@@ -721,11 +721,7 @@ export function accountUnitCarryCounted(): {
     () => w('packages/cli/src/i18n/locales/en/cli.json', '{"a":1}'),
     true
   );
-  step(
-    'CONTROL: a file outside every glob carries',
-    () => w(`${FX_CLI}/other.ts`, 'x'),
-    false
-  );
+  step('CONTROL: a file outside every glob carries', () => w(`${FX_CLI}/other.ts`, 'x'), false);
   step(
     'a new commit in a declared submodule moves the wide unit',
     () => {

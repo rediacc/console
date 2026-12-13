@@ -52,7 +52,11 @@ import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { normalizeSource } from '../../packages/ai-knowledge/src/source-hash.js';
 import { verdictRc } from '../lib/controls.js';
-import { baselineAdditions, renderRefusal, writeBaselineVerdict } from '../lib/shrink-only-baseline.js';
+import {
+  baselineAdditions,
+  renderRefusal,
+  writeBaselineVerdict,
+} from '../lib/shrink-only-baseline.js';
 
 type Severity = 'none' | 'caution' | 'destructive';
 const RANK: Record<Severity, number> = { none: 0, caution: 1, destructive: 2 };
@@ -130,17 +134,22 @@ export function evaluate(inp: Input): Verdict {
   const exempt = new Set(exemptList);
   for (const key of exemptList) {
     if (!inp.overrides.has(key) || !inp.cards.has(key)) {
-      problems.push(`STALE exemption: "${key}" no longer has both a card and an override; delete it from OVERRIDE_EXEMPT_UNTIL_CK9`);
+      problems.push(
+        `STALE exemption: "${key}" no longer has both a card and an override; delete it from OVERRIDE_EXEMPT_UNTIL_CK9`
+      );
     }
   }
 
-  if (inp.cardFileCount === 0) problems.push('NOT VACUOUS: no card file was found under packages/ai-knowledge/cards');
+  if (inp.cardFileCount === 0)
+    problems.push('NOT VACUOUS: no card file was found under packages/ai-knowledge/cards');
   if (inp.leaves.length === 0) problems.push('NOT VACUOUS: the contract has no proxy-capable leaf');
 
   const drainMissing: string[] = [];
   for (const key of inp.missingBaseline) {
     if (!leafKeys.has(key)) {
-      problems.push(`STALE baseline: missing entry "${key}" is not a proxy-capable leaf; run --write-baseline`);
+      problems.push(
+        `STALE baseline: missing entry "${key}" is not a proxy-capable leaf; run --write-baseline`
+      );
       drainMissing.push(key);
     } else if (inp.cards.has(key)) {
       problems.push(`STALE baseline: "${key}" now has a card; run --write-baseline`);
@@ -149,7 +158,9 @@ export function evaluate(inp: Input): Verdict {
   }
   for (const leaf of inp.leaves) {
     if (!inp.cards.has(leaf.pathKey) && !missingBase.has(leaf.pathKey)) {
-      problems.push(`COVERAGE: "${leaf.pathKey}" is proxy-capable and has no card (write one; the baseline never grows)`);
+      problems.push(
+        `COVERAGE: "${leaf.pathKey}" is proxy-capable and has no card (write one; the baseline never grows)`
+      );
     }
   }
 
@@ -161,50 +172,63 @@ export function evaluate(inp: Input): Verdict {
       continue;
     }
     if (inp.overrides.has(key) && !exempt.has(key)) {
-      problems.push(`NO OVERRIDE: "${key}" has a card and a descriptionOverride in command-metadata.ts; delete the override`);
+      problems.push(
+        `NO OVERRIDE: "${key}" has a card and a descriptionOverride in command-metadata.ts; delete the override`
+      );
     }
     const actual = inp.hashOf(card);
     const stored = card.review.sourceHash;
     const ok =
-      actual !== null && (stored === actual || (stored.length >= MIN_PREFIX && actual.startsWith(stored)));
+      actual !== null &&
+      (stored === actual || (stored.length >= MIN_PREFIX && actual.startsWith(stored)));
     if (!ok) {
       staleSeen.add(key);
       if (!staleBase.has(key)) {
         problems.push(
-          `SOURCES: card "${key}" review.sourceHash does not match its source files${actual === null ? ' (a source file is missing)' : ` (now ${actual.slice(0, 16)})`}; re-review and re-stamp`,
+          `SOURCES: card "${key}" review.sourceHash does not match its source files${actual === null ? ' (a source file is missing)' : ` (now ${actual.slice(0, 16)})`}; re-review and re-stamp`
         );
       }
     }
     const fromSev = severity.get(key);
     if (fromSev === undefined || !(fromSev in RANK)) {
-      problems.push(`SHAPE: card "${key}" has an unknown severity in the contract; a class is never defaulted to none`);
+      problems.push(
+        `SHAPE: card "${key}" has an unknown severity in the contract; a class is never defaulted to none`
+      );
       continue;
     }
     const from = RANK[fromSev];
     for (const nf of card.notFor) {
       if (!inp.allKeys.has(nf.use)) {
-        problems.push(`SHAPE: card "${key}" notFor.use "${nf.use}" is not a command of the contract`);
+        problems.push(
+          `SHAPE: card "${key}" notFor.use "${nf.use}" is not a command of the contract`
+        );
         continue;
       }
       if (!inp.contractLeaves.has(nf.use)) {
-        problems.push(`SHAPE: card "${key}" notFor.use "${nf.use}" is not a leaf of the contract (a group has no class; name a leaf)`);
+        problems.push(
+          `SHAPE: card "${key}" notFor.use "${nf.use}" is not a leaf of the contract (a group has no class; name a leaf)`
+        );
         continue;
       }
       const toSev = inp.contractLeaves.get(nf.use);
       if (toSev === undefined || !(toSev in RANK)) {
-        problems.push(`SHAPE: card "${key}" notFor.use "${nf.use}" has an unknown severity in the contract; a class is never defaulted to none`);
+        problems.push(
+          `SHAPE: card "${key}" notFor.use "${nf.use}" has an unknown severity in the contract; a class is never defaulted to none`
+        );
         continue;
       }
       if (RANK[toSev] > from && card.review.human !== true) {
         problems.push(
-          `REVERSIBILITY: card "${key}" points to the higher-class "${nf.use}" without review.human`,
+          `REVERSIBILITY: card "${key}" points to the higher-class "${nf.use}" without review.human`
         );
       }
     }
   }
   for (const key of inp.staleBaseline) {
     if (!inp.cards.has(key) || !staleSeen.has(key)) {
-      problems.push(`STALE baseline: stale entry "${key}" no longer needs listing; run --write-baseline`);
+      problems.push(
+        `STALE baseline: stale entry "${key}" no longer needs listing; run --write-baseline`
+      );
       drainStale.push(key);
     }
   }
@@ -227,7 +251,10 @@ export function sourceHash(root: string, card: CardLike): string | null {
   for (const f of files) {
     const p = path.join(root, f);
     if (!fs.existsSync(p)) return null;
-    h.update(f).update('\0').update(normalizeSource(f, fs.readFileSync(p, 'utf8'))).update('\0');
+    h.update(f)
+      .update('\0')
+      .update(normalizeSource(f, fs.readFileSync(p, 'utf8')))
+      .update('\0');
   }
   return h.digest('hex');
 }
@@ -245,21 +272,31 @@ function readList(root: string, rel: string, key: string): string[] {
 
 async function loadReal(root: string): Promise<Input> {
   const contract = JSON.parse(fs.readFileSync(path.join(root, CONTRACT), 'utf8')) as {
-    commands: { pathKey: string; severity: Severity; proxyCapable: boolean; hasSubcommands: boolean }[];
+    commands: {
+      pathKey: string;
+      severity: Severity;
+      proxyCapable: boolean;
+      hasSubcommands: boolean;
+    }[];
   };
   const leaves = contract.commands
     .filter((c) => c.proxyCapable && !c.hasSubcommands)
     .map((c) => ({ pathKey: c.pathKey, severity: c.severity }));
   const allKeys = new Set(contract.commands.map((c) => c.pathKey));
   const contractLeaves = new Map(
-    contract.commands.filter((c) => !c.hasSubcommands).map((c) => [c.pathKey, c.severity] as const),
+    contract.commands.filter((c) => !c.hasSubcommands).map((c) => [c.pathKey, c.severity] as const)
   );
 
   const { cardSchema } = (await import(
     pathToFileURL(path.join(root, 'packages/ai-knowledge/src/schema.ts')).href
   )) as typeof import('../../packages/ai-knowledge/src/schema.js');
   const dir = path.join(root, CARDS_DIR);
-  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort() : [];
+  const files = fs.existsSync(dir)
+    ? fs
+        .readdirSync(dir)
+        .filter((f) => f.endsWith('.json'))
+        .sort()
+    : [];
   const cards = new Map<string, CardLike>();
   const loadProblems: string[] = [];
   for (const file of files) {
@@ -333,14 +370,24 @@ function writeBaselines(root: string, v: Verdict, inp: Input): void {
       })
     );
   }
-  fs.writeFileSync(path.join(root, MISSING_FILE), `${JSON.stringify({ missing: next.missing }, null, 2)}\n`);
-  fs.writeFileSync(path.join(root, STALE_FILE), `${JSON.stringify({ stale: next.stale }, null, 2)}\n`);
+  fs.writeFileSync(
+    path.join(root, MISSING_FILE),
+    `${JSON.stringify({ missing: next.missing }, null, 2)}\n`
+  );
+  fs.writeFileSync(
+    path.join(root, STALE_FILE),
+    `${JSON.stringify({ stale: next.stale }, null, 2)}\n`
+  );
 }
 
 /** Seed both baselines from the current gaps. Used once, by `--seed-baseline`, and refused when a baseline exists. */
 function seedBaselines(root: string, inp: Input): void {
-  if (fs.existsSync(path.join(root, MISSING_FILE))) throw new Error(`${MISSING_FILE} exists; the baseline never grows`);
-  const missing = inp.leaves.map((l) => l.pathKey).filter((k) => !inp.cards.has(k)).sort();
+  if (fs.existsSync(path.join(root, MISSING_FILE)))
+    throw new Error(`${MISSING_FILE} exists; the baseline never grows`);
+  const missing = inp.leaves
+    .map((l) => l.pathKey)
+    .filter((k) => !inp.cards.has(k))
+    .sort();
   fs.writeFileSync(path.join(root, MISSING_FILE), `${JSON.stringify({ missing }, null, 2)}\n`);
   if (!fs.existsSync(path.join(root, STALE_FILE))) {
     fs.writeFileSync(path.join(root, STALE_FILE), `${JSON.stringify({ stale: [] }, null, 2)}\n`);
@@ -363,7 +410,11 @@ function selftest(): number {
       { pathKey: 'repo delete', severity: 'destructive' },
     ],
     allKeys: new Set(['repo up', 'repo list', 'repo delete', 'repo']),
-    contractLeaves: new Map<string, Severity>([['repo up', 'caution'], ['repo list', 'none'], ['repo delete', 'destructive']]),
+    contractLeaves: new Map<string, Severity>([
+      ['repo up', 'caution'],
+      ['repo list', 'none'],
+      ['repo delete', 'destructive'],
+    ]),
     cards: new Map([
       ['repo up', good()],
       ['repo list', good()],
@@ -382,12 +433,23 @@ function selftest(): number {
     { name: 'clean input is green', input: base(), expect: null },
     {
       name: 'a missing card outside the baseline',
-      input: base({ cards: new Map([['repo up', good()], ['repo list', good()]]) }),
+      input: base({
+        cards: new Map([
+          ['repo up', good()],
+          ['repo list', good()],
+        ]),
+      }),
       expect: 'COVERAGE',
     },
     {
       name: 'a missing card inside the baseline is excused',
-      input: base({ cards: new Map([['repo up', good()], ['repo list', good()]]), missingBaseline: ['repo delete'] }),
+      input: base({
+        cards: new Map([
+          ['repo up', good()],
+          ['repo list', good()],
+        ]),
+        missingBaseline: ['repo delete'],
+      }),
       expect: null,
     },
     {
@@ -397,13 +459,24 @@ function selftest(): number {
     },
     {
       name: 'a card with four questions (load problem)',
-      input: base({ loadProblems: ['SHAPE: card "repo up": questions Too small: expected array to have >=5 items'] }),
+      input: base({
+        loadProblems: [
+          'SHAPE: card "repo up": questions Too small: expected array to have >=5 items',
+        ],
+      }),
       expect: 'SHAPE',
     },
-    { name: 'a moved source hash outside the baseline', input: base({ hashOf: () => 'z'.repeat(64) }), expect: 'SOURCES' },
+    {
+      name: 'a moved source hash outside the baseline',
+      input: base({ hashOf: () => 'z'.repeat(64) }),
+      expect: 'SOURCES',
+    },
     {
       name: 'a moved source hash inside the stale baseline',
-      input: base({ hashOf: () => 'z'.repeat(64), staleBaseline: ['repo up', 'repo list', 'repo delete'] }),
+      input: base({
+        hashOf: () => 'z'.repeat(64),
+        staleBaseline: ['repo up', 'repo list', 'repo delete'],
+      }),
       expect: null,
     },
     {
@@ -411,35 +484,75 @@ function selftest(): number {
       input: base({ staleBaseline: ['repo up'] }),
       expect: 'STALE baseline',
     },
-    { name: 'a missing source file', input: base({ hashOf: () => null }), expect: 'source file is missing' },
-    { name: 'a descriptionOverride beside a card', input: base({ overrides: new Set(['repo up']) }), expect: 'NO OVERRIDE' },
-    { name: 'an override named in the CK9 exemption is excused', input: base({ overrides: new Set(['repo up']), overrideExempt: ['repo up'] }), expect: null },
+    {
+      name: 'a missing source file',
+      input: base({ hashOf: () => null }),
+      expect: 'source file is missing',
+    },
+    {
+      name: 'a descriptionOverride beside a card',
+      input: base({ overrides: new Set(['repo up']) }),
+      expect: 'NO OVERRIDE',
+    },
+    {
+      name: 'an override named in the CK9 exemption is excused',
+      input: base({ overrides: new Set(['repo up']), overrideExempt: ['repo up'] }),
+      expect: null,
+    },
     {
       name: 'an override of a different command than the exempt one is still red',
       input: base({ overrides: new Set(['repo list']), overrideExempt: ['repo up'] }),
       expect: 'NO OVERRIDE',
     },
-    { name: 'an exemption whose override is gone is stale', input: base({ overrideExempt: ['repo up'] }), expect: 'STALE exemption' },
+    {
+      name: 'an exemption whose override is gone is stale',
+      input: base({ overrideExempt: ['repo up'] }),
+      expect: 'STALE exemption',
+    },
     {
       name: 'a stored hash prefix of 12 characters is accepted',
-      input: base({ cards: new Map([['repo up', good({ review: { sourceHash: 'h'.repeat(12) } })], ['repo list', good()], ['repo delete', good()]]) }),
+      input: base({
+        cards: new Map([
+          ['repo up', good({ review: { sourceHash: 'h'.repeat(12) } })],
+          ['repo list', good()],
+          ['repo delete', good()],
+        ]),
+      }),
       expect: null,
     },
     {
       name: 'a stored hash prefix shorter than 12 characters is refused',
-      input: base({ cards: new Map([['repo up', good({ review: { sourceHash: 'hhhh' } })], ['repo list', good()], ['repo delete', good()]]) }),
+      input: base({
+        cards: new Map([
+          ['repo up', good({ review: { sourceHash: 'hhhh' } })],
+          ['repo list', good()],
+          ['repo delete', good()],
+        ]),
+      }),
       expect: 'SOURCES',
     },
     {
       name: 'notFor from a lower class to a higher one without review.human',
-      input: base({ cards: new Map([['repo list', good({ notFor: [{ use: 'repo delete', when: 'x' }] })], ['repo up', good()], ['repo delete', good()]]) }),
+      input: base({
+        cards: new Map([
+          ['repo list', good({ notFor: [{ use: 'repo delete', when: 'x' }] })],
+          ['repo up', good()],
+          ['repo delete', good()],
+        ]),
+      }),
       expect: 'REVERSIBILITY',
     },
     {
       name: 'the same pointer with review.human is allowed',
       input: base({
         cards: new Map([
-          ['repo list', good({ notFor: [{ use: 'repo delete', when: 'x' }], review: { sourceHash: 'h'.repeat(64), human: true } })],
+          [
+            'repo list',
+            good({
+              notFor: [{ use: 'repo delete', when: 'x' }],
+              review: { sourceHash: 'h'.repeat(64), human: true },
+            }),
+          ],
           ['repo up', good()],
           ['repo delete', good()],
         ]),
@@ -448,45 +561,125 @@ function selftest(): number {
     },
     {
       name: 'notFor from a higher class to a lower one is allowed',
-      input: base({ cards: new Map([['repo delete', good({ notFor: [{ use: 'repo list', when: 'x' }] })], ['repo up', good()], ['repo list', good()]]) }),
+      input: base({
+        cards: new Map([
+          ['repo delete', good({ notFor: [{ use: 'repo list', when: 'x' }] })],
+          ['repo up', good()],
+          ['repo list', good()],
+        ]),
+      }),
       expect: null,
     },
     {
       name: 'notFor naming no command',
-      input: base({ cards: new Map([['repo up', good({ notFor: [{ use: 'repo nope', when: 'x' }] })], ['repo list', good()], ['repo delete', good()]]) }),
+      input: base({
+        cards: new Map([
+          ['repo up', good({ notFor: [{ use: 'repo nope', when: 'x' }] })],
+          ['repo list', good()],
+          ['repo delete', good()],
+        ]),
+      }),
       expect: 'not a command of the contract',
     },
     {
       name: 'notFor naming a group (non-leaf) from a lower class is red, not none-ranked',
-      input: base({ cards: new Map([['repo list', good({ notFor: [{ use: 'repo', when: 'x' }] })], ['repo up', good()], ['repo delete', good()]]) }),
+      input: base({
+        cards: new Map([
+          ['repo list', good({ notFor: [{ use: 'repo', when: 'x' }] })],
+          ['repo up', good()],
+          ['repo delete', good()],
+        ]),
+      }),
       expect: 'not a leaf',
     },
     {
       name: 'notFor naming a group is red even with review.human',
-      input: base({ cards: new Map([['repo list', good({ notFor: [{ use: 'repo', when: 'x' }], review: { sourceHash: 'h'.repeat(64), human: true } })], ['repo up', good()], ['repo delete', good()]]) }),
+      input: base({
+        cards: new Map([
+          [
+            'repo list',
+            good({
+              notFor: [{ use: 'repo', when: 'x' }],
+              review: { sourceHash: 'h'.repeat(64), human: true },
+            }),
+          ],
+          ['repo up', good()],
+          ['repo delete', good()],
+        ]),
+      }),
       expect: 'not a leaf',
     },
     {
       name: 'a leaf with no severity is red, never ranked none',
-      input: base({ contractLeaves: new Map([['repo up', 'caution'], ['repo list', 'none'], ['repo delete', undefined as unknown as Severity]]), cards: new Map([['repo list', good({ notFor: [{ use: 'repo delete', when: 'x' }] })], ['repo up', good()], ['repo delete', good()]]) }),
+      input: base({
+        contractLeaves: new Map([
+          ['repo up', 'caution'],
+          ['repo list', 'none'],
+          ['repo delete', undefined as unknown as Severity],
+        ]),
+        cards: new Map([
+          ['repo list', good({ notFor: [{ use: 'repo delete', when: 'x' }] })],
+          ['repo up', good()],
+          ['repo delete', good()],
+        ]),
+      }),
       expect: 'unknown severity',
     },
     {
       name: 'notFor naming a non-proxy-capable leaf of the contract is allowed',
-      input: base({ contractLeaves: new Map([['repo up', 'caution'], ['repo list', 'none'], ['repo delete', 'destructive'], ['repo info', 'none']]), allKeys: new Set(['repo up', 'repo list', 'repo delete', 'repo', 'repo info']), cards: new Map([['repo list', good({ notFor: [{ use: 'repo info', when: 'x' }] })], ['repo up', good()], ['repo delete', good()]]) }),
+      input: base({
+        contractLeaves: new Map([
+          ['repo up', 'caution'],
+          ['repo list', 'none'],
+          ['repo delete', 'destructive'],
+          ['repo info', 'none'],
+        ]),
+        allKeys: new Set(['repo up', 'repo list', 'repo delete', 'repo', 'repo info']),
+        cards: new Map([
+          ['repo list', good({ notFor: [{ use: 'repo info', when: 'x' }] })],
+          ['repo up', good()],
+          ['repo delete', good()],
+        ]),
+      }),
       expect: null,
     },
-    { name: 'a card for a non-leaf', input: base({ cards: new Map([['repo', good()], ['repo up', good()], ['repo list', good()], ['repo delete', good()]]) }), expect: 'does not name a proxy-capable' },
-    { name: 'an empty card set (no card files) is red', input: base({ cards: new Map(), cardFileCount: 0, missingBaseline: ['repo up', 'repo list', 'repo delete'] }), expect: 'NOT VACUOUS' },
-    { name: 'a contract with no leaf is red', input: base({ leaves: [], cards: new Map() }), expect: 'NOT VACUOUS' },
+    {
+      name: 'a card for a non-leaf',
+      input: base({
+        cards: new Map([
+          ['repo', good()],
+          ['repo up', good()],
+          ['repo list', good()],
+          ['repo delete', good()],
+        ]),
+      }),
+      expect: 'does not name a proxy-capable',
+    },
+    {
+      name: 'an empty card set (no card files) is red',
+      input: base({
+        cards: new Map(),
+        cardFileCount: 0,
+        missingBaseline: ['repo up', 'repo list', 'repo delete'],
+      }),
+      expect: 'NOT VACUOUS',
+    },
+    {
+      name: 'a contract with no leaf is red',
+      input: base({ leaves: [], cards: new Map() }),
+      expect: 'NOT VACUOUS',
+    },
   ];
   let failed = 0;
   for (const c of controls) {
     const got = evaluate(c.input).problems;
-    const ok = c.expect === null ? got.length === 0 : got.some((p) => p.includes(c.expect as string));
+    const ok =
+      c.expect === null ? got.length === 0 : got.some((p) => p.includes(c.expect as string));
     if (!ok) {
       failed++;
-      console.error(`selftest FAIL: ${c.name}: expected ${c.expect ?? 'green'}, got ${got.length ? got.join(' | ') : 'green'}`);
+      console.error(
+        `selftest FAIL: ${c.name}: expected ${c.expect ?? 'green'}, got ${got.length ? got.join(' | ') : 'green'}`
+      );
     }
   }
   console.log(`selftest: ${controls.length - failed}/${controls.length} controls behaved`);
@@ -504,7 +697,13 @@ async function selftestLoader(): Promise<number> {
     purpose: 'Starts a repository.',
     for: ['start a repository'],
     notFor: [],
-    questions: ['How is a repository started?', 'What starts the app?', 'How is a stack brought up?', 'What runs the services?', 'How does a repo come up?'],
+    questions: [
+      'How is a repository started?',
+      'What starts the app?',
+      'How is a stack brought up?',
+      'What runs the services?',
+      'How does a repo come up?',
+    ],
     heldOut: [0],
     aiDescription: 'Starts the services of a repository.',
     cliOnly: null,
@@ -522,7 +721,10 @@ async function selftestLoader(): Promise<number> {
   const build = (files: Record<string, string>): string => {
     const root = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'ai-cards-selftest-'));
     fs.mkdirSync(path.join(root, 'packages/ai-knowledge'), { recursive: true });
-    fs.symlinkSync(path.join(realRoot, 'packages/ai-knowledge/src'), path.join(root, 'packages/ai-knowledge/src'));
+    fs.symlinkSync(
+      path.join(realRoot, 'packages/ai-knowledge/src'),
+      path.join(root, 'packages/ai-knowledge/src')
+    );
     fs.mkdirSync(path.join(root, CARDS_DIR), { recursive: true });
     const base: Record<string, string> = {
       [CONTRACT]: JSON.stringify({
@@ -543,12 +745,28 @@ async function selftestLoader(): Promise<number> {
     return root;
   };
   const hashRoot = build({});
-  const goodHash = sourceHash(hashRoot, { notFor: [], sources: [{ file: 'src/a.ts', symbol: 'a' }], review: { sourceHash: '' } }) as string;
+  const goodHash = sourceHash(hashRoot, {
+    notFor: [],
+    sources: [{ file: 'src/a.ts', symbol: 'a' }],
+    review: { sourceHash: '' },
+  }) as string;
   fs.rmSync(hashRoot, { recursive: true, force: true });
-  const stamped = (over: Record<string, unknown> = {}) => card({ review: { by: 'selftest', at: '2026-12-08', sourceHash: goodHash }, ...over });
-  const cardsFile = (cards: Record<string, unknown>) => ({ [`${CARDS_DIR}/repo.json`]: JSON.stringify(cards) });
-  const controls: { name: string; files: Record<string, string>; noCardDir?: boolean; expect: string | null }[] = [
-    { name: 'loader: a clean mirror is green', files: cardsFile({ 'repo up': stamped() }), expect: null },
+  const stamped = (over: Record<string, unknown> = {}) =>
+    card({ review: { by: 'selftest', at: '2026-12-08', sourceHash: goodHash }, ...over });
+  const cardsFile = (cards: Record<string, unknown>) => ({
+    [`${CARDS_DIR}/repo.json`]: JSON.stringify(cards),
+  });
+  const controls: {
+    name: string;
+    files: Record<string, string>;
+    noCardDir?: boolean;
+    expect: string | null;
+  }[] = [
+    {
+      name: 'loader: a clean mirror is green',
+      files: cardsFile({ 'repo up': stamped() }),
+      expect: null,
+    },
     {
       name: 'loader: a card with four questions is refused by the schema',
       files: cardsFile({ 'repo up': stamped({ questions: ['a?', 'b?', 'c?', 'd?'] }) }),
@@ -556,7 +774,9 @@ async function selftestLoader(): Promise<number> {
     },
     {
       name: 'loader: a card with nine questions is refused by the schema',
-      files: cardsFile({ 'repo up': stamped({ questions: ['a?', 'b?', 'c?', 'd?', 'e?', 'f?', 'g?', 'h?', 'i?'] }) }),
+      files: cardsFile({
+        'repo up': stamped({ questions: ['a?', 'b?', 'c?', 'd?', 'e?', 'f?', 'g?', 'h?', 'i?'] }),
+      }),
       expect: 'card "repo up": questions',
     },
     {
@@ -584,7 +804,11 @@ async function selftestLoader(): Promise<number> {
       files: { [`${CARDS_DIR}/machine.json`]: JSON.stringify({ 'repo up': stamped() }) },
       expect: 'belongs in repo.json',
     },
-    { name: 'loader: a card file that is not JSON is refused', files: { [`${CARDS_DIR}/repo.json`]: '{' }, expect: 'not valid JSON' },
+    {
+      name: 'loader: a card file that is not JSON is refused',
+      files: { [`${CARDS_DIR}/repo.json`]: '{' },
+      expect: 'not valid JSON',
+    },
     {
       name: 'loader: a moved source file is stale',
       files: { ...cardsFile({ 'repo up': stamped() }), 'src/a.ts': 'export const a = 2;\n' },
@@ -597,34 +821,52 @@ async function selftestLoader(): Promise<number> {
     },
     {
       name: 'loader: a changed option description is stale',
-      files: { ...cardsFile({ 'repo up': stamped() }), 'src/a.ts': SRC_A.replace("'Skip the prompt'", "'Skip the confirmation prompt'") },
+      files: {
+        ...cardsFile({ 'repo up': stamped() }),
+        'src/a.ts': SRC_A.replace("'Skip the prompt'", "'Skip the confirmation prompt'"),
+      },
       expect: 'SOURCES',
     },
     {
       name: 'loader: a renamed option is stale',
-      files: { ...cardsFile({ 'repo up': stamped() }), 'src/a.ts': SRC_A.replace("'--force'", "'--yes'") },
+      files: {
+        ...cardsFile({ 'repo up': stamped() }),
+        'src/a.ts': SRC_A.replace("'--force'", "'--yes'"),
+      },
       expect: 'SOURCES',
     },
     {
       name: 'loader: an added import is stale (the import set is hashed, only its order is not)',
-      files: { ...cardsFile({ 'repo up': stamped() }), 'src/a.ts': SRC_A.replace('import type', "import { z } from './z.js';\nimport type") },
+      files: {
+        ...cardsFile({ 'repo up': stamped() }),
+        'src/a.ts': SRC_A.replace('import type', "import { z } from './z.js';\nimport type"),
+      },
       expect: 'SOURCES',
     },
     {
       name: 'loader: a changed import source is stale',
-      files: { ...cardsFile({ 'repo up': stamped() }), 'src/a.ts': SRC_A.replace("'commander'", "'commander-lite'") },
+      files: {
+        ...cardsFile({ 'repo up': stamped() }),
+        'src/a.ts': SRC_A.replace("'commander'", "'commander-lite'"),
+      },
       expect: 'SOURCES',
     },
     {
       name: 'loader: a descriptionOverride beside a card is read from command-metadata.ts',
       files: {
         ...cardsFile({ 'repo up': stamped() }),
-        [METADATA]: "export const COMMAND_METADATA = {\n  'repo up': {\n    mcp: { descriptionOverride: 'x' },\n  },\n};\n",
+        [METADATA]:
+          "export const COMMAND_METADATA = {\n  'repo up': {\n    mcp: { descriptionOverride: 'x' },\n  },\n};\n",
       },
       expect: 'NO OVERRIDE',
     },
     { name: 'loader: an empty card directory is red', files: {}, expect: 'NOT VACUOUS' },
-    { name: 'loader: a missing card directory is red', files: {}, noCardDir: true, expect: 'NOT VACUOUS' },
+    {
+      name: 'loader: a missing card directory is red',
+      files: {},
+      noCardDir: true,
+      expect: 'NOT VACUOUS',
+    },
   ];
   let failed = 0;
   for (const c of controls) {
@@ -638,10 +880,13 @@ async function selftestLoader(): Promise<number> {
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
-    const ok = c.expect === null ? got.length === 0 : got.some((p) => p.includes(c.expect as string));
+    const ok =
+      c.expect === null ? got.length === 0 : got.some((p) => p.includes(c.expect as string));
     if (!ok) {
       failed++;
-      console.error(`selftest FAIL: ${c.name}: expected ${c.expect ?? 'green'}, got ${got.length ? got.join(' | ') : 'green'}`);
+      console.error(
+        `selftest FAIL: ${c.name}: expected ${c.expect ?? 'green'}, got ${got.length ? got.join(' | ') : 'green'}`
+      );
     }
   }
   console.log(`selftest: ${controls.length - failed}/${controls.length} loader controls behaved`);
@@ -664,12 +909,15 @@ async function main(): Promise<number> {
   const verdict = evaluate(inp);
   if (args.includes('--write-baseline')) {
     writeBaselines(ROOT, verdict, inp);
-    console.log(`baselines drained: ${verdict.drainMissing.length} missing, ${verdict.drainStale.length} stale`);
+    console.log(
+      `baselines drained: ${verdict.drainMissing.length} missing, ${verdict.drainStale.length} stale`
+    );
     return 0;
   }
   const covered = inp.leaves.filter((l) => inp.cards.has(l.pathKey)).length;
   const exempted = OVERRIDE_EXEMPT_UNTIL_CK9.filter((k) => inp.overrides.has(k));
-  if (exempted.length > 0) console.log(`exempt until CK9 (descriptionOverride beside a card): ${exempted.join(', ')}`);
+  if (exempted.length > 0)
+    console.log(`exempt until CK9 (descriptionOverride beside a card): ${exempted.join(', ')}`);
   const summary = `${inp.leaves.length} proxy-capable leaves, ${covered} with a card, ${inp.missingBaseline.length} listed missing, ${inp.staleBaseline.length} listed stale`;
   for (const p of verdict.problems) console.error(p);
   return verdictRc(
@@ -685,6 +933,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     (e: unknown) => {
       console.error(e instanceof Error ? e.message : String(e));
       process.exit(2);
-    },
+    }
   );
 }

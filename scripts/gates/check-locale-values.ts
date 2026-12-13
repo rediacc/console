@@ -82,7 +82,9 @@ function localesOf(set: LocaleSet): string[] {
   const names = fs.readdirSync(set.dir);
   return (
     set.layout === 'flat'
-      ? names.filter((f) => f.endsWith('.json') && f !== `${SOURCE}.json`).map((f) => f.slice(0, -5))
+      ? names
+          .filter((f) => f.endsWith('.json') && f !== `${SOURCE}.json`)
+          .map((f) => f.slice(0, -5))
       : names.filter((n) => n !== SOURCE && fs.statSync(path.join(set.dir, n)).isDirectory())
   ).sort();
 }
@@ -94,7 +96,9 @@ function liveCommandWords(): Set<string> {
     if (n.name) words.add(n.name.toLowerCase());
     for (const s of n.subcommands ?? []) walk(s);
   };
-  walk(JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/cli/scripts/command-tree.json'), 'utf-8')));
+  walk(
+    JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/cli/scripts/command-tree.json'), 'utf-8'))
+  );
   return words;
 }
 
@@ -103,7 +107,8 @@ let commandWords: Set<string> | undefined;
 function isPureCommandOrFormat(value: string): boolean {
   commandWords ??= liveCommandWords();
   const bare = value.replace(/\{\{\w+\}\}/g, ' ').replace(/(^|\s)-{1,2}[a-zA-Z][\w-]*/g, ' ');
-  for (const [word] of bare.matchAll(/[A-Za-z]{2,}/g)) if (!commandWords.has(word.toLowerCase())) return false;
+  for (const [word] of bare.matchAll(/[A-Za-z]{2,}/g))
+    if (!commandWords.has(word.toLowerCase())) return false;
   return true;
 }
 
@@ -144,30 +149,67 @@ const RULES: Rule[] = [
         (p) => `INVENTED {{${p}}} (renders literally to the user)`
       ),
       ...only(names(loc, SENTINEL, 0), names(en, SENTINEL, 0)).map(
-        (t) => `UNRESTORED mask sentinel ${t} (replace it with the words English has, usually the product name)`
+        (t) =>
+          `UNRESTORED mask sentinel ${t} (replace it with the words English has, usually the product name)`
       ),
     ],
     hint: "A locale's placeholders must match English's exactly, and no mask sentinel may survive.",
     controls: [
-      { name: 'the shipped tr leak "⟦0⟧ vs rakipler" fires', en: EN_TR, loc: '⟦0⟧ vs rakipler: teknik bazında', fires: true },
-      { name: 'a multi-digit sentinel beside a correct placeholder fires', en: 'Hello {{name}}', loc: 'Merhaba {{name}} ⟦12⟧', fires: true },
-      { name: 'the same tr value with the product name restored is silent', en: EN_TR, loc: 'Rediacc vs rakipler: teknik bazında', fires: false },
-      { name: 'look-alike brackets without digits, and plain [0], are silent', en: 'See note [0]', loc: 'Nota bakın [0] ⟦x⟧', fires: false },
-      { name: 'a dropped {{placeholder}} fires', en: 'Clusters: {{clusters}}', loc: 'Kümeler:', fires: true },
-      { name: 'an invented {{placeholder}} fires', en: 'Hello', loc: 'Merhaba {{companyName}}', fires: true },
+      {
+        name: 'the shipped tr leak "⟦0⟧ vs rakipler" fires',
+        en: EN_TR,
+        loc: '⟦0⟧ vs rakipler: teknik bazında',
+        fires: true,
+      },
+      {
+        name: 'a multi-digit sentinel beside a correct placeholder fires',
+        en: 'Hello {{name}}',
+        loc: 'Merhaba {{name}} ⟦12⟧',
+        fires: true,
+      },
+      {
+        name: 'the same tr value with the product name restored is silent',
+        en: EN_TR,
+        loc: 'Rediacc vs rakipler: teknik bazında',
+        fires: false,
+      },
+      {
+        name: 'look-alike brackets without digits, and plain [0], are silent',
+        en: 'See note [0]',
+        loc: 'Nota bakın [0] ⟦x⟧',
+        fires: false,
+      },
+      {
+        name: 'a dropped {{placeholder}} fires',
+        en: 'Clusters: {{clusters}}',
+        loc: 'Kümeler:',
+        fires: true,
+      },
+      {
+        name: 'an invented {{placeholder}} fires',
+        en: 'Hello',
+        loc: 'Merhaba {{companyName}}',
+        fires: true,
+      },
     ],
   },
   {
     id: 'currency',
     sets: ['www'],
     judge: (en, loc) =>
-      en.includes('$') && loc !== en && loc === en.replace(/\$\d/g, '')        ? ['lost the currency amount English carries (a `$<digit>` was eaten)']
+      en.includes('$') && loc !== en && loc === en.replace(/\$\d/g, '')
+        ? ['lost the currency amount English carries (a `$<digit>` was eaten)']
         : [],
     hint: 'Restore the amount from English. These are headline figures on the page.',
     controls: [
       { name: 'the eaten `$4.88M` fires', en: '$4.88M', loc: '.88M', fires: true },
       { name: 'the eaten range `$90K–$300K` fires', en: '$90K–$300K', loc: '0K–00K', fires: true },
-      { name: 'a wholesale rewrite of the amount is silent', en: '$4.62 million', loc: '462万ドル', fires: false },
+      {
+        name: 'a wholesale rewrite of the amount is silent',
+        en: '$4.62 million',
+        loc: '462万ドル',
+        fires: false,
+      },
       { name: 'a value equal to English is silent', en: '$200/hr', loc: '$200/hr', fires: false },
       { name: 'a repaired value is silent', en: '$90K–$300K', loc: '$90K–$300K', fires: false },
     ],
@@ -181,10 +223,25 @@ const RULES: Rule[] = [
         : [],
     hint: 'A value identical to English is the FALLBACK, not a translation.',
     controls: [
-      { name: 'a long prose value identical to English fires', en: 'To revert the promotion, run the command below.', loc: 'To revert the promotion, run the command below.', fires: true },
-      { name: 'a translated value is silent', en: 'To revert the promotion, run the command below.', loc: 'Pour annuler la promotion, lancez la commande ci-dessous.', fires: false },
+      {
+        name: 'a long prose value identical to English fires',
+        en: 'To revert the promotion, run the command below.',
+        loc: 'To revert the promotion, run the command below.',
+        fires: true,
+      },
+      {
+        name: 'a translated value is silent',
+        en: 'To revert the promotion, run the command below.',
+        loc: 'Pour annuler la promotion, lancez la commande ci-dessous.',
+        fires: false,
+      },
       { name: 'a short identical value is silent', en: 'OK', loc: 'OK', fires: false },
-      { name: 'a pure placeholder-and-flag value is silent', en: '{{alpha}} --force {{beta}} {{gamma}} {{delta}}', loc: '{{alpha}} --force {{beta}} {{gamma}} {{delta}}', fires: false },
+      {
+        name: 'a pure placeholder-and-flag value is silent',
+        en: '{{alpha}} --force {{beta}} {{gamma}} {{delta}}',
+        loc: '{{alpha}} --force {{beta}} {{gamma}} {{delta}}',
+        fires: false,
+      },
     ],
   },
 ];
@@ -208,7 +265,11 @@ function scan(): number {
     const rules = RULES.filter((r) => r.sets.includes(set.name));
     if (rules.length === 0) continue;
     // A private submodule that is not checked out skips LOCALLY and fails in CI (scripts/lib/submodule-presence.ts).
-    if (set.submoduleMarker && !requireSubmodule(`${set.name} locale values`, [set.submoduleMarker])) continue;
+    if (
+      set.submoduleMarker &&
+      !requireSubmodule(`${set.name} locale values`, [set.submoduleMarker])
+    )
+      continue;
     if (!fs.existsSync(set.dir)) {
       missing.push(`[${set.name}] ${path.relative(ROOT, set.dir)} does not exist`);
       continue;
@@ -223,7 +284,10 @@ function scan(): number {
         for (const r of rules)
           for (const f of r.judge(en, value)) {
             const k = r.id;
-            findings.set(k, [...(findings.get(k) ?? []), `[${set.name}] ${locale}  ${key}\n      ${f}`]);
+            findings.set(k, [
+              ...(findings.get(k) ?? []),
+              `[${set.name}] ${locale}  ${key}\n      ${f}`,
+            ]);
           }
       }
     }
@@ -241,7 +305,9 @@ function scan(): number {
   }
   if (findings.size > 0) return 1;
   const total = RULES.reduce((n, r) => n + r.controls.length, 0);
-  console.log(`✓ Locale values hold: ${RULES.map((r) => r.id).join(', ')} (${counts.sets} sets, ${counts.files} locale files, ${total} controls passed)`);
+  console.log(
+    `✓ Locale values hold: ${RULES.map((r) => r.id).join(', ')} (${counts.sets} sets, ${counts.files} locale files, ${total} controls passed)`
+  );
   return 0;
 }
 
@@ -253,7 +319,9 @@ if (isEntryPoint(import.meta.filename)) {
     process.exit(1);
   }
   if (process.argv.includes('--selftest')) {
-    console.log(`✓ control: ${RULES.reduce((n, r) => n + r.controls.length, 0)} cases across ${RULES.length} rules`);
+    console.log(
+      `✓ control: ${RULES.reduce((n, r) => n + r.controls.length, 0)} cases across ${RULES.length} rules`
+    );
     process.exit(0);
   }
   process.exit(scan());

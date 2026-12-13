@@ -1053,7 +1053,9 @@ export function inputHashSelftest(tmpDir: string): void {
     // THE PROBE MEMO (toolVersion): a second probe on one PATH reuses the answer, and a tool put in front of the old one on a changed PATH is probed again and moves the salt. Without the PATH in the memo key the fake node below would never be seen.
     // An extensionless `#!/bin/sh` file named node runs only where the OS honours a shebang, so on Windows the control is named as not run instead of failing or passing vacuously.
     if (process.platform === 'win32') {
-      process.stdout.write('input-hash: skipped the fake-node probe-memo control on win32 (no shebang execution)\n');
+      process.stdout.write(
+        'input-hash: skipped the fake-node probe-memo control on win32 (no shebang execution)\n'
+      );
     } else {
       const realPath = process.env.PATH ?? '';
       const realNode = toolVersion('node', ['--version']);

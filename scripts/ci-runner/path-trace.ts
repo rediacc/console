@@ -5356,7 +5356,10 @@ async function selftest(): Promise<number> {
     ],
     records: [stateRec],
   };
-  const progV = fold(attribute(mk(['a/one.txt', 'agent/programs/p/code/a.ts']), progView), progView);
+  const progV = fold(
+    attribute(mk(['a/one.txt', 'agent/programs/p/code/a.ts']), progView),
+    progView
+  );
   check(
     progV.kind === 'paths' && progV.paths.includes('agent/programs/p/code/a.ts'),
     `a scanner reading reference code under agent/programs keeps a scoped set (got ${progV.kind === 'paths' ? JSON.stringify(progV.paths) : progV.reason})`

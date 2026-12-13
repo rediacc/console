@@ -57,33 +57,31 @@
  * ---- end gate ----
  */
 
-import { execFileSync } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { type ControlCase, runControls } from "../lib/controls.js";
-import { flattenAndHash } from "../lib/crc32.js";
-import { exitWithMainIfEntryPoint } from "../lib/entry-point.js";
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { type ControlCase, runControls } from '../lib/controls.js';
+import { flattenAndHash } from '../lib/crc32.js';
+import { exitWithMainIfEntryPoint } from '../lib/entry-point.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REPO = path.resolve(HERE, "..", "..");
-const DIR = "packages/www/src/i18n/translations";
+const REPO = path.resolve(HERE, '..', '..');
+const DIR = 'packages/www/src/i18n/translations';
 const LEDGER_REL = `${DIR}/.naturalized-hashes.json`;
 
 type Flat = Record<string, string>;
 
-function flatten(node: unknown, prefix = "", out: Flat = {}): Flat {
+function flatten(node: unknown, prefix = '', out: Flat = {}): Flat {
   if (node === null || node === undefined) return out;
   if (Array.isArray(node)) {
     // Arrays are the reason this gate exists in the shape it does: the fabricated pricing values lived at `...features.1` and `...rows.2`, and an earlier ad-hoc sweep missed every one of them by walking objects only.
-    node.forEach((v, i) =>
-      flatten(v, prefix ? `${prefix}.${i}` : String(i), out),
-    );
-  } else if (typeof node === "object") {
+    node.forEach((v, i) => flatten(v, prefix ? `${prefix}.${i}` : String(i), out));
+  } else if (typeof node === 'object') {
     for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
       flatten(v, prefix ? `${prefix}.${k}` : k, out);
     }
-  } else if (typeof node === "string") {
+  } else if (typeof node === 'string') {
     out[prefix] = node;
   }
   return out;
@@ -91,9 +89,9 @@ function flatten(node: unknown, prefix = "", out: Flat = {}): Flat {
 
 function gitShow(ref: string, rel: string): string | null {
   try {
-    return execFileSync("git", ["show", `${ref}:${rel}`], {
+    return execFileSync('git', ['show', `${ref}:${rel}`], {
       cwd: REPO,
-      encoding: "utf8",
+      encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
     });
   } catch {
@@ -102,17 +100,13 @@ function gitShow(ref: string, rel: string): string | null {
 }
 
 function resolveBase(explicit: string | null): string | null {
-  const candidates = explicit ? [explicit] : ["origin/main", "HEAD"];
+  const candidates = explicit ? [explicit] : ['origin/main', 'HEAD'];
   for (const ref of candidates) {
     try {
-      execFileSync(
-        "git",
-        ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`],
-        {
-          cwd: REPO,
-          stdio: "ignore",
-        },
-      );
+      execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
+        cwd: REPO,
+        stdio: 'ignore',
+      });
       return ref;
     } catch {
       /* try the next candidate */
@@ -136,7 +130,7 @@ function resolveBase(explicit: string | null): string | null {
  * visible, and the set is bounded by "had a dash", not open-ended.
  */
 function isEmDashRepair(was: string, now: string): boolean {
-  return was.includes("\u2014") && !now.includes("\u2014");
+  return was.includes('\u2014') && !now.includes('\u2014');
 }
 
 /**
@@ -153,8 +147,8 @@ function isEmDashRepair(was: string, now: string): boolean {
  */
 export function isDiacriticRepair(was: string, now: string): boolean {
   if (was === now || !/[äöüÄÖÜß]/.test(now)) return false;
-  const lower: Record<string, string> = { ä: "ae", ö: "oe", ü: "ue", ß: "ss" };
-  const upper: Record<string, string> = { Ä: "A", Ö: "O", Ü: "U" };
+  const lower: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };
+  const upper: Record<string, string> = { Ä: 'A', Ö: 'O', Ü: 'U' };
   // Walk both values together: every character is either unchanged, or an umlaut / eszett in
   // NOW standing where OLD has its transliteration. A value that already mixed both is fine.
   let j = 0;
@@ -167,14 +161,10 @@ export function isDiacriticRepair(was: string, now: string): boolean {
     let translit: string | undefined;
     if (c in lower) translit = lower[c];
     else if (c in upper) {
-      const next = now[i + 1] ?? "";
-      translit = upper[c] + (next !== next.toLowerCase() ? "E" : "e");
+      const next = now[i + 1] ?? '';
+      translit = upper[c] + (next !== next.toLowerCase() ? 'E' : 'e');
     }
-    if (
-      translit === undefined ||
-      was.slice(j, j + translit.length) !== translit
-    )
-      return false;
+    if (translit === undefined || was.slice(j, j + translit.length) !== translit) return false;
     j += translit.length;
   }
   return j === was.length;
@@ -213,12 +203,8 @@ function isRefMarkerRepair(was: string, now: string, en: string): boolean {
   if (!REF_MARKER.test(was)) return false;
   REF_MARKER.lastIndex = 0;
   if (REF_MARKER.test(en)) return false;
-  const collapse = (t: string) =>
-    t.replace(REF_MARKER, "").replace(/\s+/g, " ").trim();
-  return (
-    collapse(was) === collapse(now) &&
-    collapse(now) === now.replace(/\s+/g, " ").trim()
-  );
+  const collapse = (t: string) => t.replace(REF_MARKER, '').replace(/\s+/g, ' ').trim();
+  return collapse(was) === collapse(now) && collapse(now) === now.replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -236,38 +222,38 @@ const REF_MARKER_CONTROLS: {
   want: boolean;
 }[] = [
   {
-    name: "the real case: two markers English never carried are dropped",
-    was: "Flexera 2024 [1] / Thales 2025 [2]",
-    now: "Flexera 2024 / Thales 2025",
-    en: "Flexera 2024 / Thales 2025",
+    name: 'the real case: two markers English never carried are dropped',
+    was: 'Flexera 2024 [1] / Thales 2025 [2]',
+    now: 'Flexera 2024 / Thales 2025',
+    en: 'Flexera 2024 / Thales 2025',
     want: true,
   },
   {
-    name: "CONTROL: a marker removed AND the wording changed is NOT exempt",
-    was: "Flexera 2024 [1] / Thales 2025",
-    now: "Flexera 2025 / Thales 2025",
-    en: "Flexera 2024 / Thales 2025",
+    name: 'CONTROL: a marker removed AND the wording changed is NOT exempt',
+    was: 'Flexera 2024 [1] / Thales 2025',
+    now: 'Flexera 2025 / Thales 2025',
+    en: 'Flexera 2024 / Thales 2025',
     want: false,
   },
   {
-    name: "CONTROL: a rewrite with no marker at all is NOT exempt",
-    was: "1 Floating-Lizenz",
-    now: "10 Floating-Lizenzen",
-    en: "1 Floating license",
+    name: 'CONTROL: a rewrite with no marker at all is NOT exempt',
+    was: '1 Floating-Lizenz',
+    now: '10 Floating-Lizenzen',
+    en: '1 Floating license',
     want: false,
   },
   {
-    name: "CONTROL: a marker ENGLISH also carries is protected, not exempt",
-    was: "IBM 2024 [3]",
-    now: "IBM 2024",
-    en: "IBM 2024 [3]",
+    name: 'CONTROL: a marker ENGLISH also carries is protected, not exempt',
+    was: 'IBM 2024 [3]',
+    now: 'IBM 2024',
+    en: 'IBM 2024 [3]',
     want: false,
   },
   {
-    name: "CONTROL: dropping a marker AND a whole clause is NOT exempt",
-    was: "Cloud provider pricing [4], as of June",
-    now: "Cloud provider pricing",
-    en: "Cloud provider pricing",
+    name: 'CONTROL: dropping a marker AND a whole clause is NOT exempt',
+    was: 'Cloud provider pricing [4], as of June',
+    now: 'Cloud provider pricing',
+    en: 'Cloud provider pricing',
     want: false,
   },
 ];
@@ -285,16 +271,16 @@ const PRODUCT_NAME_TOKEN = /^\p{Lu}[\p{L}\p{N}'\u2019_-]*$/u;
  * looser shape, because a shape loose enough to take `btrfs` also takes `lisanslar`.
  */
 const MASKED_LITERALS = new Set([
-  "btrfs",
-  "ext4",
-  "aes-xts",
-  "dm-crypt",
-  "rdc",
-  "renet",
-  "SOC 2",
-  "ISO 27001",
-  "\u201c",
-  "\u201d",
+  'btrfs',
+  'ext4',
+  'aes-xts',
+  'dm-crypt',
+  'rdc',
+  'renet',
+  'SOC 2',
+  'ISO 27001',
+  '\u201c',
+  '\u201d',
 ]);
 
 /** At most this many characters may stand where one sentinel stood. */
@@ -324,21 +310,17 @@ const SENTINEL_REPLACEMENT_MAX = 40;
  * carry no leaked sentinel at all, so swapping `⟦0⟧` for `⟦1⟧` is not a repair. A rewrite
  * that also drops a sentinel moves a byte outside the gaps and stays red.
  */
-export function isSentinelRepair(
-  was: string,
-  now: string,
-  en: string,
-): boolean {
+export function isSentinelRepair(was: string, now: string, en: string): boolean {
   const enTokens = new Set(en.match(SENTINEL) ?? []);
   const wasTokens = was.match(SENTINEL) ?? [];
   if (wasTokens.length === 0) return false;
   if (wasTokens.some((t) => enTokens.has(t))) return false;
   if ((now.match(SENTINEL) ?? []).some((t) => !enTokens.has(t))) return false;
   const segments = was.split(SENTINEL);
-  const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const shape = new RegExp(
     `^${segments.map(escape).join(`([^\\n\\r\\u2028\\u2029]{0,${SENTINEL_REPLACEMENT_MAX}}?)`)}$`,
-    "u",
+    'u'
   );
   const m = shape.exec(now);
   if (!m) return false;
@@ -346,13 +328,8 @@ export function isSentinelRepair(
     .slice(1)
     .every(
       (gap) =>
-        !/[.!?;:,\u3002\uff01\uff1f\uff1b\uff1a\uff0c\u3001\u27e6\u27e7<>]/u.test(
-          gap,
-        ) &&
-        (gap === "" ||
-          en.includes(gap) ||
-          PRODUCT_NAME_TOKEN.test(gap) ||
-          MASKED_LITERALS.has(gap)),
+        !/[.!?;:,\u3002\uff01\uff1f\uff1b\uff1a\uff0c\u3001\u27e6\u27e7<>]/u.test(gap) &&
+        (gap === '' || en.includes(gap) || PRODUCT_NAME_TOKEN.test(gap) || MASKED_LITERALS.has(gap))
     );
 }
 
@@ -378,7 +355,7 @@ export function isSentinelRepair(
 export function isRestoredToEnglish(
   now: string,
   enBase: string | undefined,
-  enNow: string | undefined,
+  enNow: string | undefined
 ): boolean {
   return enNow !== undefined && enBase === enNow && now === enNow;
 }
@@ -392,22 +369,22 @@ const RESTORE_CONTROLS: {
   want: boolean;
 }[] = [
   {
-    name: "the real case: a translated report title restored to the exact English title",
-    now: "Flexera 2024 State of the Cloud Report",
-    enBase: "Flexera 2024 State of the Cloud Report",
-    enNow: "Flexera 2024 State of the Cloud Report",
+    name: 'the real case: a translated report title restored to the exact English title',
+    now: 'Flexera 2024 State of the Cloud Report',
+    enBase: 'Flexera 2024 State of the Cloud Report',
+    enNow: 'Flexera 2024 State of the Cloud Report',
     want: true,
   },
   {
-    name: "CONTROL: a near-English string (one word differs) is NOT exempt",
-    now: "Flexera 2025 State of the Cloud Report",
-    enBase: "Flexera 2024 State of the Cloud Report",
-    enNow: "Flexera 2024 State of the Cloud Report",
+    name: 'CONTROL: a near-English string (one word differs) is NOT exempt',
+    now: 'Flexera 2025 State of the Cloud Report',
+    enBase: 'Flexera 2024 State of the Cloud Report',
+    enNow: 'Flexera 2024 State of the Cloud Report',
     want: false,
   },
   {
-    name: "CONTROL: English absent at the key is NOT exempt",
-    now: "Flexera 2024 State of the Cloud Report",
+    name: 'CONTROL: English absent at the key is NOT exempt',
+    now: 'Flexera 2024 State of the Cloud Report',
     want: false,
   },
 ];
@@ -421,136 +398,136 @@ const SENTINEL_CONTROLS: {
   want: boolean;
 }[] = [
   {
-    name: "the real tr case: ⟦0⟧ restored to the product name, nothing else moved",
-    was: "\u27e60\u27e7 vs rakipler: teknik bazında (fiyat değil)",
-    now: "Rediacc vs rakipler: teknik bazında (fiyat değil)",
-    en: "How we stack up against other vendors on the tech, not the price tag",
+    name: 'the real tr case: ⟦0⟧ restored to the product name, nothing else moved',
+    was: '\u27e60\u27e7 vs rakipler: teknik bazında (fiyat değil)',
+    now: 'Rediacc vs rakipler: teknik bazında (fiyat değil)',
+    en: 'How we stack up against other vendors on the tech, not the price tag',
     want: true,
   },
   {
-    name: "the real ja case: ⟦0⟧ inside a sentence restored",
+    name: 'the real ja case: ⟦0⟧ inside a sentence restored',
     was: '露出ウィンドウを作ります。\u27e60\u27e7は復号しません。<span class="sp-emphasis">移行</span>。',
     now: '露出ウィンドウを作ります。Rediaccは復号しません。<span class="sp-emphasis">移行</span>。',
     en: 'That leaves a window. We never unlock anything. <span class="sp-emphasis">sealed blocks</span>.',
     want: true,
   },
   {
-    name: "a leaked sentinel removed outright, nothing else moved",
-    was: "Kurulum \u27e61\u27e7tamamlandı",
-    now: "Kurulum tamamlandı",
-    en: "Setup complete",
+    name: 'a leaked sentinel removed outright, nothing else moved',
+    was: 'Kurulum \u27e61\u27e7tamamlandı',
+    now: 'Kurulum tamamlandı',
+    en: 'Setup complete',
     want: true,
   },
   {
-    name: "CONTROL: a rewrite that also drops the sentinel is NOT exempt",
-    was: "\u27e60\u27e7 vs rakipler: teknik bazında (fiyat değil)",
-    now: "Rediacc ve rakipleri: fiyat değil",
-    en: "How we stack up against other vendors on the tech, not the price tag",
+    name: 'CONTROL: a rewrite that also drops the sentinel is NOT exempt',
+    was: '\u27e60\u27e7 vs rakipler: teknik bazında (fiyat değil)',
+    now: 'Rediacc ve rakipleri: fiyat değil',
+    en: 'How we stack up against other vendors on the tech, not the price tag',
     want: false,
   },
   {
-    name: "CONTROL: sentinel restored AND a number changed elsewhere is NOT exempt",
-    was: "\u27e60\u27e7 1 Floating-Lizenz",
-    now: "Rediacc 10 Floating-Lizenz",
-    en: "Rediacc 1 Floating license",
+    name: 'CONTROL: sentinel restored AND a number changed elsewhere is NOT exempt',
+    was: '\u27e60\u27e7 1 Floating-Lizenz',
+    now: 'Rediacc 10 Floating-Lizenz',
+    en: 'Rediacc 1 Floating license',
     want: false,
   },
   {
-    name: "CONTROL: a whole clause smuggled into the sentinel gap is NOT exempt",
-    was: "\u27e60\u27e7 vs rakipler",
-    now: "Rediacc, 25 lisans dahil, vs rakipler",
-    en: "How we stack up against other vendors",
+    name: 'CONTROL: a whole clause smuggled into the sentinel gap is NOT exempt',
+    was: '\u27e60\u27e7 vs rakipler',
+    now: 'Rediacc, 25 lisans dahil, vs rakipler',
+    en: 'How we stack up against other vendors',
     want: false,
   },
   {
-    name: "CONTROL: words that are not in the English written into the sentinel gap are NOT exempt",
-    was: "\u27e60\u27e7 vs rakipler",
-    now: "Rediacc 25 lisans dahil vs rakipler",
-    en: "How we stack up against other vendors",
+    name: 'CONTROL: words that are not in the English written into the sentinel gap are NOT exempt',
+    was: '\u27e60\u27e7 vs rakipler',
+    now: 'Rediacc 25 lisans dahil vs rakipler',
+    en: 'How we stack up against other vendors',
     want: false,
   },
   {
-    name: "a product name with a Turkish apostrophe suffix is exempt",
-    was: "\u27e60\u27e7 vs rakipler",
+    name: 'a product name with a Turkish apostrophe suffix is exempt',
+    was: '\u27e60\u27e7 vs rakipler',
     now: "Rediacc'ın vs rakipler",
-    en: "How we stack up against other vendors",
+    en: 'How we stack up against other vendors',
     want: true,
   },
   {
-    name: "CONTROL: one lowercase common word written into the sentinel gap is NOT exempt",
-    was: "\u27e60\u27e7 vs rakipler",
-    now: "lisanslar vs rakipler",
-    en: "How we stack up against other vendors",
+    name: 'CONTROL: one lowercase common word written into the sentinel gap is NOT exempt',
+    was: '\u27e60\u27e7 vs rakipler',
+    now: 'lisanslar vs rakipler',
+    en: 'How we stack up against other vendors',
     want: false,
   },
   {
-    name: "a masked lowercase product name (btrfs) restored is exempt",
-    was: "\u27e60\u27e7 vs rakipler",
-    now: "btrfs vs rakipler",
-    en: "How we stack up against other vendors",
+    name: 'a masked lowercase product name (btrfs) restored is exempt',
+    was: '\u27e60\u27e7 vs rakipler',
+    now: 'btrfs vs rakipler',
+    en: 'How we stack up against other vendors',
     want: true,
   },
   {
-    name: "a masked multi-word proper noun (SOC 2) restored is exempt",
-    was: "\u27e60\u27e7 uyumluluğu",
-    now: "SOC 2 uyumluluğu",
-    en: "Compliance",
+    name: 'a masked multi-word proper noun (SOC 2) restored is exempt',
+    was: '\u27e60\u27e7 uyumluluğu',
+    now: 'SOC 2 uyumluluğu',
+    en: 'Compliance',
     want: true,
   },
   {
-    name: "a masked {{var}} placeholder restored is exempt",
-    was: "\u27e60\u27e7 lisans",
-    now: "{{count}} lisans",
-    en: "{{count}} licenses",
+    name: 'a masked {{var}} placeholder restored is exempt',
+    was: '\u27e60\u27e7 lisans',
+    now: '{{count}} lisans',
+    en: '{{count}} licenses',
     want: true,
   },
   {
-    name: "CONTROL: a {{var}} placeholder the English never had is NOT exempt",
-    was: "\u27e60\u27e7 lisans",
-    now: "{{evil}} lisans",
-    en: "{{count}} licenses",
+    name: 'CONTROL: a {{var}} placeholder the English never had is NOT exempt',
+    was: '\u27e60\u27e7 lisans',
+    now: '{{evil}} lisans',
+    en: '{{count}} licenses',
     want: false,
   },
   {
-    name: "CONTROL: a lowercase word that is not a masked noun (rdcx) is NOT exempt",
-    was: "\u27e60\u27e7 vs rakipler",
-    now: "rdcx vs rakipler",
-    en: "How we stack up against other vendors",
+    name: 'CONTROL: a lowercase word that is not a masked noun (rdcx) is NOT exempt',
+    was: '\u27e60\u27e7 vs rakipler',
+    now: 'rdcx vs rakipler',
+    en: 'How we stack up against other vendors',
     want: false,
   },
   {
-    name: "a multi-word gap that is a verbatim span of the English is exempt",
-    was: "\u27e60\u27e7 vs rakipler",
-    now: "other vendors vs rakipler",
-    en: "How we stack up against other vendors",
+    name: 'a multi-word gap that is a verbatim span of the English is exempt',
+    was: '\u27e60\u27e7 vs rakipler',
+    now: 'other vendors vs rakipler',
+    en: 'How we stack up against other vendors',
     want: true,
   },
   {
-    name: "CONTROL: a sentinel swapped for another sentinel is NOT exempt",
-    was: "\u27e60\u27e7 vs rakipler",
-    now: "\u27e61\u27e7 vs rakipler",
-    en: "How we stack up against other vendors",
+    name: 'CONTROL: a sentinel swapped for another sentinel is NOT exempt',
+    was: '\u27e60\u27e7 vs rakipler',
+    now: '\u27e61\u27e7 vs rakipler',
+    en: 'How we stack up against other vendors',
     want: false,
   },
   {
-    name: "CONTROL: an edit with no sentinel at base is NOT exempt",
-    was: "1 플로팅 라이선스",
-    now: "10 플로팅 라이선스",
-    en: "1 Floating license",
+    name: 'CONTROL: an edit with no sentinel at base is NOT exempt',
+    was: '1 플로팅 라이선스',
+    now: '10 플로팅 라이선스',
+    en: '1 Floating license',
     want: false,
   },
   {
-    name: "CONTROL: a line break smuggled into the sentinel gap is NOT exempt",
-    was: "\u27e60\u27e7 vs rakipler",
-    now: "Rediacc\r vs rakipler",
-    en: "How we stack up against other vendors",
+    name: 'CONTROL: a line break smuggled into the sentinel gap is NOT exempt',
+    was: '\u27e60\u27e7 vs rakipler',
+    now: 'Rediacc\r vs rakipler',
+    en: 'How we stack up against other vendors',
     want: false,
   },
 ];
 
 /** The ordered ASCII digit runs of a value: "Save 15%, 2 months" -> "15,2". Other digit scripts are not read, so a value written in them never qualifies (the safe direction). */
 function digitSequence(t: string): string {
-  return (t.match(/[0-9]+/g) ?? []).join(",");
+  return (t.match(/[0-9]+/g) ?? []).join(',');
 }
 
 /** A character a word boundary may not cut. Han and kana are excluded: those scripts write no spaces, so widening over them would swallow the sentence. */
@@ -568,13 +545,11 @@ const NUMERIC_SPAN_MAX_UNITS = 24;
 const NUMERIC_SPAN_MAX_WORDS = 3;
 /** Han and kana write no spaces, so their words are counted by length: two characters to a word, rounded up over the whole side. */
 const NUMERIC_UNSPACED_CHARS_PER_WORD = 2;
-const UNSPACED_CHAR =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
+const UNSPACED_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
 
 /** The letter runs glued to a token's digits in spaced scripts: "14-day" -> 1, "14-free-unlimited-day" -> 3, "15%" -> 0. Han and kana separate runs ("14-free天day" -> 2), as spanWords reads them. */
 function gluedWords(token: string): number {
-  return (token.replace(UNSPACED_CHAR, " ").match(/[\p{L}\p{M}]+/gu) ?? [])
-    .length;
+  return (token.replace(UNSPACED_CHAR, ' ').match(/[\p{L}\p{M}]+/gu) ?? []).length;
 }
 
 /** English's glued-word count per digit token ("14" -> 1 for "14-day"), the most any locale token carrying the same digits may glue. */
@@ -582,7 +557,7 @@ function englishGlue(en: string): Map<string, number> {
   const out = new Map<string, number>();
   for (const t of en.split(/\s+/)) {
     const d = digitSequence(t);
-    if (d !== "") out.set(d, Math.max(out.get(d) ?? 0, gluedWords(t)));
+    if (d !== '') out.set(d, Math.max(out.get(d) ?? 0, gluedWords(t)));
   }
   return out;
 }
@@ -596,30 +571,24 @@ function overlappingTokens(t: string, from: number, to: number): string[] {
   return t
     .slice(a, b)
     .split(/\s+/)
-    .filter((w) => w !== "");
+    .filter((w) => w !== '');
 }
 
 /** The word count of one side of the span, or null when a digit token there glues more words than English glues to the same number. */
-function spanWords(
-  side: string,
-  tokens: string[],
-  glue: Map<string, number>,
-): number | null {
+function spanWords(side: string, tokens: string[], glue: Map<string, number>): number | null {
   for (const t of tokens) {
     const d = digitSequence(t);
-    if (d !== "" && gluedWords(t) > (glue.get(d) ?? 0)) return null;
+    if (d !== '' && gluedWords(t) > (glue.get(d) ?? 0)) return null;
   }
   const unspaced = (side.match(UNSPACED_CHAR) ?? []).length;
   // A digit-free token counts one word per hyphen-joined segment ("free-unlimited-x" is three), as gluedWords counts a digit token's.
   const spaced = side
-    .replace(UNSPACED_CHAR, " ")
+    .replace(UNSPACED_CHAR, ' ')
     .split(/\s+/)
     .filter((w) => /\p{L}/u.test(w) && !/[0-9]/.test(w))
     .reduce(
-      (n, w) =>
-        n +
-        w.split(/[-\u2010-\u2015]+/).filter((seg) => /\p{L}/u.test(seg)).length,
-      0,
+      (n, w) => n + w.split(/[-\u2010-\u2015]+/).filter((seg) => /\p{L}/u.test(seg)).length,
+      0
     );
   return spaced + Math.ceil(unspaced / NUMERIC_UNSPACED_CHARS_PER_WORD);
 }
@@ -630,16 +599,13 @@ function spanWords(
  */
 function editedSpan(
   was: string,
-  now: string,
+  now: string
 ): { was: string; now: string; p: number; wasEnd: number; nowEnd: number } {
   const min = Math.min(was.length, now.length);
   let p = 0;
   while (p < min && was.charCodeAt(p) === now.charCodeAt(p)) p++;
   let s = 0;
-  while (
-    s < min - p &&
-    was.charCodeAt(was.length - 1 - s) === now.charCodeAt(now.length - 1 - s)
-  )
+  while (s < min - p && was.charCodeAt(was.length - 1 - s) === now.charCodeAt(now.length - 1 - s))
     s++;
   // Widen only a cut that splits a word: a word character on the kept side AND on either edited side.
   while (
@@ -651,8 +617,7 @@ function editedSpan(
   while (
     s > 0 &&
     isSpacedWordChar(was[was.length - s]) &&
-    (isSpacedWordChar(was[was.length - s - 1]) ||
-      isSpacedWordChar(now[now.length - s - 1]))
+    (isSpacedWordChar(was[was.length - s - 1]) || isSpacedWordChar(now[now.length - s - 1]))
   )
     s--;
   return {
@@ -698,15 +663,10 @@ function editedSpan(
  * spaced or hyphen-joined word, one per two Han or kana characters, rounded up over the side, so six Han
  * or kana characters only when no spaced word is present), plus as many words glued to the number as English glues to it; every use is printed.
  */
-export function isNumericParityRepair(
-  was: string,
-  now: string,
-  en: string,
-): boolean {
+export function isNumericParityRepair(was: string, now: string, en: string): boolean {
   if (was === now) return false;
   const want = digitSequence(en);
-  if (want === "" || digitSequence(now) !== want || digitSequence(was) === want)
-    return false;
+  if (want === '' || digitSequence(now) !== want || digitSequence(was) === want) return false;
   const span = editedSpan(was, now);
   if (digitSequence(span.was) === digitSequence(span.now)) return false;
   const glue = englishGlue(en);
@@ -745,21 +705,13 @@ export function isNumericParityRepair(
  * may become any short digit-free label, which is why every use is printed.
  */
 const BARE_COUNT_LABEL_MAX_UNITS = 30;
-export function isBareCountRepair(
-  was: string,
-  now: string,
-  en: string,
-): boolean {
-  if (/\d/u.test(en) || en === "") return false;
+export function isBareCountRepair(was: string, now: string, en: string): boolean {
+  if (/\d/u.test(en) || en === '') return false;
   if (!/^\d+(?:[.,]\d+)?\+?$/u.test(was.trim())) return false;
   if (/\d/u.test(now)) return false;
   const label = now.trim();
-  if (label === "" || label.length > BARE_COUNT_LABEL_MAX_UNITS) return false;
-  if (
-    /[.!?;:,\u3002\uff01\uff1f\uff1b\uff1a\uff0c\u3001\n\r\u2028\u2029]/u.test(
-      label,
-    )
-  )
+  if (label === '' || label.length > BARE_COUNT_LABEL_MAX_UNITS) return false;
+  if (/[.!?;:,\u3002\uff01\uff1f\uff1b\uff1a\uff0c\u3001\n\r\u2028\u2029]/u.test(label))
     return false;
   return label.split(/\s+/u).length <= 3;
 }
@@ -774,72 +726,72 @@ const BARE_COUNT_CONTROLS: {
 }[] = [
   {
     name: 'the real de case: "25+" -> "Individuell" (English "Custom")',
-    was: "25+",
-    now: "Individuell",
-    en: "Custom",
+    was: '25+',
+    now: 'Individuell',
+    en: 'Custom',
     want: true,
   },
   {
     name: 'the real ko case: "50+" -> "맞춤" (English "Custom")',
-    was: "50+",
-    now: "맞춤",
-    en: "Custom",
+    was: '50+',
+    now: '맞춤',
+    en: 'Custom',
     want: true,
   },
   {
     name: 'CONTROL: a count swapped for another count ("25+" -> "10") is NOT exempt',
-    was: "25+",
-    now: "10",
-    en: "Custom",
+    was: '25+',
+    now: '10',
+    en: 'Custom',
     want: false,
   },
   {
     name: 'CONTROL: a count swapped for a count with a word ("25+" -> "10 Lizenzen") is NOT exempt',
-    was: "25+",
-    now: "10 Lizenzen",
-    en: "Custom",
+    was: '25+',
+    now: '10 Lizenzen',
+    en: 'Custom',
     want: false,
   },
   {
-    name: "CONTROL: English that states a number is NOT exempt",
-    was: "25+",
-    now: "Individuell",
-    en: "5+",
+    name: 'CONTROL: English that states a number is NOT exempt',
+    was: '25+',
+    now: 'Individuell',
+    en: '5+',
     want: false,
   },
   {
-    name: "CONTROL: an old value that is prose, not a bare count, is NOT exempt",
-    was: "Bis zu 25 Lizenzen",
-    now: "Individuell",
-    en: "Custom",
+    name: 'CONTROL: an old value that is prose, not a bare count, is NOT exempt',
+    was: 'Bis zu 25 Lizenzen',
+    now: 'Individuell',
+    en: 'Custom',
     want: false,
   },
   {
-    name: "CONTROL: a sentence written into the cell is NOT exempt",
-    was: "25+",
-    now: "Nach Absprache, je nach Bedarf",
-    en: "Custom",
+    name: 'CONTROL: a sentence written into the cell is NOT exempt',
+    was: '25+',
+    now: 'Nach Absprache, je nach Bedarf',
+    en: 'Custom',
     want: false,
   },
   {
-    name: "CONTROL: a four-word label is NOT exempt",
-    was: "25+",
-    now: "Ganz nach deinem Bedarf",
-    en: "Custom",
+    name: 'CONTROL: a four-word label is NOT exempt',
+    was: '25+',
+    now: 'Ganz nach deinem Bedarf',
+    en: 'Custom',
     want: false,
   },
   {
-    name: "CONTROL: an empty new value is NOT exempt",
-    was: "25+",
-    now: "",
-    en: "Custom",
+    name: 'CONTROL: an empty new value is NOT exempt',
+    was: '25+',
+    now: '',
+    en: 'Custom',
     want: false,
   },
 ];
 
 /** Controls for the numeric-parity exemption, run with `--selftest` through the same function. */
 const FAQ_EN =
-  "Cancel during the 14-day trial and no charge ever lands. Cancel a paid plan later and its features stay until the end of the billing period, then the account falls back to the free Community plan. Repositories keep running the whole time.";
+  'Cancel during the 14-day trial and no charge ever lands. Cancel a paid plan later and its features stay until the end of the billing period, then the account falls back to the free Community plan. Repositories keep running the whole time.';
 const NUMERIC_PARITY_CONTROLS: {
   name: string;
   was: string;
@@ -849,121 +801,121 @@ const NUMERIC_PARITY_CONTROLS: {
 }[] = [
   {
     name: 'the real et case: "Säästa 17% - 2 kuud tasuta" -> "Säästa 15%" (English "Save 15%")',
-    was: "Säästa 17% - 2 kuud tasuta",
-    now: "Säästa 15%",
-    en: "Save 15%",
+    was: 'Säästa 17% - 2 kuud tasuta',
+    now: 'Säästa 15%',
+    en: 'Save 15%',
     want: true,
   },
   {
     name: 'the real et case: "14-päevase" inserted before prooviperioodi',
-    was: "Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu. Tühista hiljem maksavat plaani - funktsioonid kehtivad kuni arveldusperioodi lõpuni, siis langeb konto tagasi tasuta Community versioonile. Hoidlad töötavad kogu aja katkematult.",
-    now: "Tühista 14-päevase prooviperioodi ajal - sinult ei võeta kunagi tasu. Tühista hiljem maksavat plaani - funktsioonid kehtivad kuni arveldusperioodi lõpuni, siis langeb konto tagasi tasuta Community versioonile. Hoidlad töötavad kogu aja katkematult.",
+    was: 'Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu. Tühista hiljem maksavat plaani - funktsioonid kehtivad kuni arveldusperioodi lõpuni, siis langeb konto tagasi tasuta Community versioonile. Hoidlad töötavad kogu aja katkematult.',
+    now: 'Tühista 14-päevase prooviperioodi ajal - sinult ei võeta kunagi tasu. Tühista hiljem maksavat plaani - funktsioonid kehtivad kuni arveldusperioodi lõpuni, siis langeb konto tagasi tasuta Community versioonile. Hoidlad töötavad kogu aja katkematult.',
     en: FAQ_EN,
     want: true,
   },
   {
     name: 'the real ru case: "во время" -> "в течение 14-дневного"',
-    was: "Отмена во время пробного периода не приводит к списанию. При отмене платного плана функции остаются до конца цикла, потом переход на Community. Репозитории работают всё это время.",
-    now: "Отмена в течение 14-дневного пробного периода не приводит к списанию. При отмене платного плана функции остаются до конца цикла, потом переход на Community. Репозитории работают всё это время.",
+    was: 'Отмена во время пробного периода не приводит к списанию. При отмене платного плана функции остаются до конца цикла, потом переход на Community. Репозитории работают всё это время.',
+    now: 'Отмена в течение 14-дневного пробного периода не приводит к списанию. При отмене платного плана функции остаются до конца цикла, потом переход на Community. Репозитории работают всё это время.',
     en: FAQ_EN,
     want: true,
   },
   {
     name: 'the real zh case: "试用期间" -> "在 14 天试用期内"',
-    was: "试用期间取消，完全免费。之后取消付费方案的话，功能可以继续使用到计费周期结束，然后账户会降到免费的 Community 方案。你的仓库全程都在运行。",
-    now: "在 14 天试用期内取消，完全免费。之后取消付费方案的话，功能可以继续使用到计费周期结束，然后账户会降到免费的 Community 方案。你的仓库全程都在运行。",
+    was: '试用期间取消，完全免费。之后取消付费方案的话，功能可以继续使用到计费周期结束，然后账户会降到免费的 Community 方案。你的仓库全程都在运行。',
+    now: '在 14 天试用期内取消，完全免费。之后取消付费方案的话，功能可以继续使用到计费周期结束，然后账户会降到免费的 Community 方案。你的仓库全程都在运行。',
     en: FAQ_EN,
     want: true,
   },
   {
     name: 'CONTROL: the 2026-07-28 shape, "1" became "10" against English "1", is NOT exempt',
-    was: "1 플로팅 라이선스",
-    now: "10 플로팅 라이선스",
-    en: "1 Floating license",
+    was: '1 플로팅 라이선스',
+    now: '10 플로팅 라이선스',
+    en: '1 Floating license',
     want: false,
   },
   {
-    name: "CONTROL: a prose rewrite with unchanged digits is NOT exempt",
-    was: "Säästa 15% aastase maksega",
-    now: "Aastamaksega hoiad kokku 15%",
-    en: "Save 15%",
+    name: 'CONTROL: a prose rewrite with unchanged digits is NOT exempt',
+    was: 'Säästa 15% aastase maksega',
+    now: 'Aastamaksega hoiad kokku 15%',
+    en: 'Save 15%',
     want: false,
   },
   {
-    name: "CONTROL: digits moved AWAY from English (15% -> 17%) are NOT exempt",
-    was: "Säästa 15%",
-    now: "Säästa 17%",
-    en: "Save 15%",
+    name: 'CONTROL: digits moved AWAY from English (15% -> 17%) are NOT exempt',
+    was: 'Säästa 15%',
+    now: 'Säästa 17%',
+    en: 'Save 15%',
     want: false,
   },
   {
-    name: "CONTROL: digits moved to a DIFFERENT wrong value (17% -> 20%) are NOT exempt",
-    was: "Säästa 17%",
-    now: "Säästa 20%",
-    en: "Save 15%",
+    name: 'CONTROL: digits moved to a DIFFERENT wrong value (17% -> 20%) are NOT exempt',
+    was: 'Säästa 17%',
+    now: 'Säästa 20%',
+    en: 'Save 15%',
     want: false,
   },
   {
-    name: "CONTROL: the number fixed AND a far clause rewritten (two edits) is NOT exempt",
-    was: "Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu. Hoidlad töötavad kogu aja katkematult.",
-    now: "Tühista 14-päevase prooviperioodi ajal - sinult ei võeta kunagi tasu. Hoidlad seisavad.",
+    name: 'CONTROL: the number fixed AND a far clause rewritten (two edits) is NOT exempt',
+    was: 'Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu. Hoidlad töötavad kogu aja katkematult.',
+    now: 'Tühista 14-päevase prooviperioodi ajal - sinult ei võeta kunagi tasu. Hoidlad seisavad.',
     en: FAQ_EN,
     want: false,
   },
   {
-    name: "CONTROL: the number fixed AND words smuggled in beside it is NOT exempt",
-    was: "Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu.",
-    now: "Tühista 14-päevase tasuta ja piiramatu Enterprise prooviperioodi ajal - sinult ei võeta kunagi tasu.",
+    name: 'CONTROL: the number fixed AND words smuggled in beside it is NOT exempt',
+    was: 'Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu.',
+    now: 'Tühista 14-päevase tasuta ja piiramatu Enterprise prooviperioodi ajal - sinult ei võeta kunagi tasu.',
     en: FAQ_EN,
     want: false,
   },
   {
     name: 'CONTROL: words glued into the number ("14-free-unlimited-day" against English "14-day") are NOT exempt',
-    was: "Cancel during trial",
-    now: "Cancel during 14-free-unlimited-day trial",
+    was: 'Cancel during trial',
+    now: 'Cancel during 14-free-unlimited-day trial',
     en: FAQ_EN,
     want: false,
   },
   {
     name: 'CONTROL: one word glued in before a kept word ("day" -> "14-free-day") is NOT exempt',
-    was: "Cancel during day trial",
-    now: "Cancel during 14-free-day trial",
+    was: 'Cancel during day trial',
+    now: 'Cancel during 14-free-day trial',
     en: FAQ_EN,
     want: false,
   },
   {
     name: 'CONTROL: an unspaced zh clause smuggled beside the number ("在 14 天免费无限企业版试用期内") is NOT exempt',
-    was: "试用期间取消，完全免费。",
-    now: "在 14 天免费无限企业版试用期内取消，完全免费。",
+    was: '试用期间取消，完全免费。',
+    now: '在 14 天免费无限企业版试用期内取消，完全免费。',
     en: FAQ_EN,
     want: false,
   },
   {
     name: 'CONTROL: a Han character between glued letter runs ("14-free天day" against English "14-day") is NOT exempt',
-    was: "Cancel during trial",
-    now: "Cancel during 14-free\u5929day trial",
+    was: 'Cancel during trial',
+    now: 'Cancel during 14-free\u5929day trial',
     en: FAQ_EN,
     want: false,
   },
   {
     name: 'CONTROL: a digit-free hyphenated run ("so-so-so-so") beside the corrected number is NOT exempt',
-    was: "Cancel during trial",
-    now: "Cancel during 14-day so-so-so-so trial",
+    was: 'Cancel during trial',
+    now: 'Cancel during 14-day so-so-so-so trial',
     en: FAQ_EN,
     want: false,
   },
   {
     name: 'a short hyphenated word ("well-known") beside the corrected number is still exempt',
-    was: "Cancel during trial",
-    now: "Cancel during 14-day well-known trial",
+    was: 'Cancel during trial',
+    now: 'Cancel during 14-day well-known trial',
     en: FAQ_EN,
     want: true,
   },
   {
-    name: "CONTROL: an unchanged value is NOT exempt",
-    was: "Säästa 15%",
-    now: "Säästa 15%",
-    en: "Save 15%",
+    name: 'CONTROL: an unchanged value is NOT exempt',
+    was: 'Säästa 15%',
+    now: 'Säästa 15%',
+    en: 'Save 15%',
     want: false,
   },
 ];
@@ -979,13 +931,11 @@ const NUMERIC_PARITY_CONTROLS: {
 export function isProtectedAtBase(
   ledgerAtBase: Record<string, unknown>,
   key: string,
-  enBaseHash: Record<string, string>,
+  enBaseHash: Record<string, string>
 ): boolean {
   const recorded = ledgerAtBase[key];
   const want = enBaseHash[key];
-  return (
-    typeof recorded === "string" && want !== undefined && recorded === want
-  );
+  return typeof recorded === 'string' && want !== undefined && recorded === want;
 }
 
 export interface LocaleScan {
@@ -1007,7 +957,7 @@ export function scanLocale(
   enBase: Flat,
   enNow: Flat,
   ledgerAtBase: Record<string, unknown>,
-  enBaseHash: Record<string, string>,
+  enBaseHash: Record<string, string>
 ): LocaleScan {
   const out: LocaleScan = {
     findings: [],
@@ -1035,12 +985,12 @@ export function scanLocale(
 
     // An edit that ONLY removes an em dash is required by check:ci-em-dash-surfaces, which is a blocking gate in the same chain. Without this the two gates are mutually unsatisfiable: one demands the dash go, the other calls its removal an unjustified rewrite. Deliberately narrow -- the values must be identical once the dash and its surrounding spaces are normalised away, so a
     // rewrite that also changes wording is still reported.
-    if (isRefMarkerRepair(was[key], now[key], enNow[key] ?? "")) {
+    if (isRefMarkerRepair(was[key], now[key], enNow[key] ?? '')) {
       out.refMarkerRepairs.push(`  ${loc}  ${key}`);
       continue;
     }
 
-    if (isSentinelRepair(was[key], now[key], enNow[key] ?? "")) {
+    if (isSentinelRepair(was[key], now[key], enNow[key] ?? '')) {
       out.sentinelRepairs.push(`  ${loc}  ${key}`);
       continue;
     }
@@ -1056,8 +1006,8 @@ export function scanLocale(
     }
 
     if (
-      isNumericParityRepair(was[key], now[key], enNow[key] ?? "") ||
-      isBareCountRepair(was[key], now[key], enNow[key] ?? "")
+      isNumericParityRepair(was[key], now[key], enNow[key] ?? '') ||
+      isBareCountRepair(was[key], now[key], enNow[key] ?? '')
     ) {
       out.numericParityRepairs.push(`  ${loc}  ${key}`);
       continue;
@@ -1069,9 +1019,9 @@ export function scanLocale(
     }
     out.findings.push(
       `  ${loc}  ${key}\n` +
-        `      en (unchanged): ${JSON.stringify(enNow[key] ?? "<absent>").slice(0, 100)}\n` +
+        `      en (unchanged): ${JSON.stringify(enNow[key] ?? '<absent>').slice(0, 100)}\n` +
         `      was:            ${JSON.stringify(was[key]).slice(0, 100)}\n` +
-        `      now:            ${JSON.stringify(now[key]).slice(0, 100)}`,
+        `      now:            ${JSON.stringify(now[key]).slice(0, 100)}`
     );
   }
   return out;
@@ -1082,18 +1032,17 @@ export function scanLocale(
  * Each names the keys it expects reported; anything else reported, or missing, fails.
  */
 const EN = {
-  "pricing.license": "1 Floating license",
-  "pages.solutionPages.failoverTesting.techDiff.description":
-    "Rediacc clones a whole setup in seconds. The test runs on the copy.",
-  "pages.solutionPages.migrationSafety.techDiff.description":
-    "Move a whole setup safely.",
+  'pricing.license': '1 Floating license',
+  'pages.solutionPages.failoverTesting.techDiff.description':
+    'Rediacc clones a whole setup in seconds. The test runs on the copy.',
+  'pages.solutionPages.migrationSafety.techDiff.description': 'Move a whole setup safely.',
 };
 const EN_PREV_TECHDIFF =
-  "Rediacc uses btrfs copy-on-write snapshots to clone your whole infrastructure in seconds.";
+  'Rediacc uses btrfs copy-on-write snapshots to clone your whole infrastructure in seconds.';
 const EN_HASH = flattenAndHash(EN);
 const STALE_HASH = flattenAndHash({ k: EN_PREV_TECHDIFF }).k;
-const FAILOVER = "pages.solutionPages.failoverTesting.techDiff.description";
-const MIGRATION = "pages.solutionPages.migrationSafety.techDiff.description";
+const FAILOVER = 'pages.solutionPages.failoverTesting.techDiff.description';
+const MIGRATION = 'pages.solutionPages.migrationSafety.techDiff.description';
 
 const LEDGER_PROBES: {
   name: string;
@@ -1103,49 +1052,43 @@ const LEDGER_PROBES: {
   want: string[];
 }[] = [
   {
-    name: "the 2026-07-28 shape: ledger current at base, English unchanged, locale rewritten -> RED",
-    was: { "pricing.license": "1 플로팅 라이선스" },
-    now: { "pricing.license": "10 플로팅 라이선스" },
-    ledger: { "pricing.license": EN_HASH["pricing.license"] },
-    want: ["pricing.license"],
+    name: 'the 2026-07-28 shape: ledger current at base, English unchanged, locale rewritten -> RED',
+    was: { 'pricing.license': '1 플로팅 라이선스' },
+    now: { 'pricing.license': '10 플로팅 라이선스' },
+    ledger: { 'pricing.license': EN_HASH['pricing.license'] },
+    want: ['pricing.license'],
   },
   {
-    name: "ledger STALE at base (English moved in an earlier PR) + locale resync -> silent",
+    name: 'ledger STALE at base (English moved in an earlier PR) + locale resync -> silent',
     was: {
-      [FAILOVER]:
-        "Rediacc nutzt btrfs Copy-on-Write-Snapshots, um in Sekunden zu klonen.",
+      [FAILOVER]: 'Rediacc nutzt btrfs Copy-on-Write-Snapshots, um in Sekunden zu klonen.',
     },
     now: {
-      [FAILOVER]:
-        "Rediacc klont ein ganzes Setup in Sekunden. Der Test läuft auf der Kopie.",
+      [FAILOVER]: 'Rediacc klont ein ganzes Setup in Sekunden. Der Test läuft auf der Kopie.',
     },
     ledger: { [FAILOVER]: STALE_HASH },
     want: [],
   },
   {
-    name: "ledger ABSENT at base (never naturalized) + locale change -> silent",
+    name: 'ledger ABSENT at base (never naturalized) + locale change -> silent',
     was: {
-      [FAILOVER]:
-        "Rediacc nutzt btrfs Copy-on-Write-Snapshots, um in Sekunden zu klonen.",
+      [FAILOVER]: 'Rediacc nutzt btrfs Copy-on-Write-Snapshots, um in Sekunden zu klonen.',
     },
     now: {
-      [FAILOVER]:
-        "Rediacc klont ein ganzes Setup in Sekunden. Der Test läuft auf der Kopie.",
+      [FAILOVER]: 'Rediacc klont ein ganzes Setup in Sekunden. Der Test läuft auf der Kopie.',
     },
     ledger: {},
     want: [],
   },
   {
-    name: "CONTROL: one key stale at base, but the edit is to a DIFFERENT key that is current -> RED on that key only",
+    name: 'CONTROL: one key stale at base, but the edit is to a DIFFERENT key that is current -> RED on that key only',
     was: {
-      [FAILOVER]:
-        "Rediacc nutzt btrfs Copy-on-Write-Snapshots, um in Sekunden zu klonen.",
-      [MIGRATION]: "Ein ganzes Setup sicher umziehen.",
+      [FAILOVER]: 'Rediacc nutzt btrfs Copy-on-Write-Snapshots, um in Sekunden zu klonen.',
+      [MIGRATION]: 'Ein ganzes Setup sicher umziehen.',
     },
     now: {
-      [FAILOVER]:
-        "Rediacc nutzt btrfs Copy-on-Write-Snapshots, um in Sekunden zu klonen.",
-      [MIGRATION]: "Ein ganzes Setup mit 25 Klicks sicher umziehen.",
+      [FAILOVER]: 'Rediacc nutzt btrfs Copy-on-Write-Snapshots, um in Sekunden zu klonen.',
+      [MIGRATION]: 'Ein ganzes Setup mit 25 Klicks sicher umziehen.',
     },
     ledger: { [FAILOVER]: STALE_HASH, [MIGRATION]: EN_HASH[MIGRATION] },
     want: [MIGRATION],
@@ -1159,39 +1102,39 @@ const DIACRITIC_CONTROLS: {
   want: boolean;
 }[] = [
   {
-    name: "diacritic: Gewaehrleistungen -> Gewährleistungen is a repair",
-    was: "Keine Gewaehrleistungen fuer Ausfaelle.",
-    now: "Keine Gewährleistungen für Ausfälle.",
+    name: 'diacritic: Gewaehrleistungen -> Gewährleistungen is a repair',
+    was: 'Keine Gewaehrleistungen fuer Ausfaelle.',
+    now: 'Keine Gewährleistungen für Ausfälle.',
     want: true,
   },
   {
-    name: "diacritic: ausschliesslich and Groesse (ß, ö) are a repair",
-    was: "ausschliesslich die Groesse",
-    now: "ausschließlich die Größe",
+    name: 'diacritic: ausschliesslich and Groesse (ß, ö) are a repair',
+    was: 'ausschliesslich die Groesse',
+    now: 'ausschließlich die Größe',
     want: true,
   },
   {
-    name: "diacritic: ALL-CAPS AE -> Ä is a repair",
-    was: "GEWAEHRLEISTUNG",
-    now: "GEWÄHRLEISTUNG",
+    name: 'diacritic: ALL-CAPS AE -> Ä is a repair',
+    was: 'GEWAEHRLEISTUNG',
+    now: 'GEWÄHRLEISTUNG',
     want: true,
   },
   {
-    name: "CONTROL diacritic: a word changed beside the umlaut is not a repair",
-    was: "Keine Gewaehrleistungen fuer Ausfaelle.",
-    now: "Keine Garantien für Ausfälle.",
+    name: 'CONTROL diacritic: a word changed beside the umlaut is not a repair',
+    was: 'Keine Gewaehrleistungen fuer Ausfaelle.',
+    now: 'Keine Garantien für Ausfälle.',
     want: false,
   },
   {
-    name: "CONTROL diacritic: a number changed beside the umlaut is not a repair",
-    was: "fuer 30 Tage",
-    now: "für 60 Tage",
+    name: 'CONTROL diacritic: a number changed beside the umlaut is not a repair',
+    was: 'fuer 30 Tage',
+    now: 'für 60 Tage',
     want: false,
   },
   {
-    name: "CONTROL diacritic: an unchanged value is not a repair",
-    was: "für alle",
-    now: "für alle",
+    name: 'CONTROL diacritic: an unchanged value is not a repair',
+    was: 'für alle',
+    now: 'für alle',
     want: false,
   },
 ];
@@ -1223,112 +1166,107 @@ function selftest(): number {
     cases.push({ name: c.name, ok: got === c.want });
   }
   {
-    const key = "pricing.license";
+    const key = 'pricing.license';
     const vouched = { [key]: EN_HASH[key] };
     const restore = scanLocale(
-      "xx",
-      { [key]: "1 플로팅 라이선스" },
+      'xx',
+      { [key]: '1 플로팅 라이선스' },
       { [key]: EN[key] },
       EN,
       EN,
       vouched,
-      EN_HASH,
+      EN_HASH
     );
-    const ok =
-      restore.findings.length === 0 && restore.englishRestores.length === 1;
+    const ok = restore.findings.length === 0 && restore.englishRestores.length === 1;
     cases.push({
-      name: "restore-to-English on a vouched key is exempted by scanLocale",
+      name: 'restore-to-English on a vouched key is exempted by scanLocale',
       ok,
     });
     const near = scanLocale(
-      "xx",
-      { [key]: "1 플로팅 라이선스" },
-      { [key]: "10 Floating license" },
+      'xx',
+      { [key]: '1 플로팅 라이선스' },
+      { [key]: '10 Floating license' },
       EN,
       EN,
       vouched,
-      EN_HASH,
+      EN_HASH
     );
     const red = near.findings.length === 1 && near.englishRestores.length === 0;
     cases.push({
-      name: "CONTROL: a near-English rewrite is still RED through scanLocale",
+      name: 'CONTROL: a near-English rewrite is still RED through scanLocale',
       ok: red,
     });
   }
   // Through scanLocale too: the exemption must be WIRED, not merely correct in isolation.
   {
-    const key = "pricing.license";
+    const key = 'pricing.license';
     const wired = scanLocale(
-      "xx",
-      { [key]: "\u27e60\u27e7 1 플로팅 라이선스" },
-      { [key]: "Rediacc 1 플로팅 라이선스" },
+      'xx',
+      { [key]: '\u27e60\u27e7 1 플로팅 라이선스' },
+      { [key]: 'Rediacc 1 플로팅 라이선스' },
       EN,
       EN,
       { [key]: EN_HASH[key] },
-      EN_HASH,
+      EN_HASH
     );
-    const ok =
-      wired.findings.length === 0 && wired.sentinelRepairs.length === 1;
+    const ok = wired.findings.length === 0 && wired.sentinelRepairs.length === 1;
     cases.push({
-      name: "sentinel repair on a key the base ledger vouches for is exempted by scanLocale",
+      name: 'sentinel repair on a key the base ledger vouches for is exempted by scanLocale',
       ok,
     });
     const rewrite = scanLocale(
-      "xx",
-      { [key]: "\u27e60\u27e7 1 플로팅 라이선스" },
-      { [key]: "Rediacc 10 플로팅 라이선스" },
+      'xx',
+      { [key]: '\u27e60\u27e7 1 플로팅 라이선스' },
+      { [key]: 'Rediacc 10 플로팅 라이선스' },
       EN,
       EN,
       { [key]: EN_HASH[key] },
-      EN_HASH,
+      EN_HASH
     );
-    const red =
-      rewrite.findings.length === 1 && rewrite.sentinelRepairs.length === 0;
+    const red = rewrite.findings.length === 1 && rewrite.sentinelRepairs.length === 0;
     cases.push({
-      name: "CONTROL: sentinel restored plus a rewrite is still RED through scanLocale",
+      name: 'CONTROL: sentinel restored plus a rewrite is still RED through scanLocale',
       ok: red,
     });
   }
   // Numeric parity through scanLocale, on a vouched key: the real et shape exempts, 1 -> 10 stays RED.
   {
-    const key = "pricing.savings";
-    const en = { [key]: "Save 15%" };
+    const key = 'pricing.savings';
+    const en = { [key]: 'Save 15%' };
     const enHash = flattenAndHash(en);
     const vouched = { [key]: enHash[key] };
     const fix = scanLocale(
-      "xx",
-      { [key]: "Säästa 17% - 2 kuud tasuta" },
-      { [key]: "Säästa 15%" },
+      'xx',
+      { [key]: 'Säästa 17% - 2 kuud tasuta' },
+      { [key]: 'Säästa 15%' },
       en,
       en,
       vouched,
-      enHash,
+      enHash
     );
-    const ok =
-      fix.findings.length === 0 && fix.numericParityRepairs.length === 1;
+    const ok = fix.findings.length === 0 && fix.numericParityRepairs.length === 1;
     cases.push({
-      name: "numeric-parity repair on a vouched key is exempted by scanLocale",
+      name: 'numeric-parity repair on a vouched key is exempted by scanLocale',
       ok,
     });
-    const lic = "pricing.license";
+    const lic = 'pricing.license';
     const away = scanLocale(
-      "xx",
-      { [lic]: "1 플로팅 라이선스" },
-      { [lic]: "10 플로팅 라이선스" },
+      'xx',
+      { [lic]: '1 플로팅 라이선스' },
+      { [lic]: '10 플로팅 라이선스' },
       EN,
       EN,
       { [lic]: EN_HASH[lic] },
-      EN_HASH,
+      EN_HASH
     );
-    const red =
-      away.findings.length === 1 && away.numericParityRepairs.length === 0;
+    const red = away.findings.length === 1 && away.numericParityRepairs.length === 0;
     cases.push({
-      name: "CONTROL: \"1\" -> \"10\" against English \"1\" is still RED through scanLocale",
+      name: 'CONTROL: "1" -> "10" against English "1" is still RED through scanLocale',
       ok: red,
     });
   }
   for (const p of LEDGER_PROBES) {
-    const r = scanLocale("xx", p.was, p.now, EN, EN, p.ledger, EN_HASH);
+    const r = scanLocale('xx', p.was, p.now, EN, EN, p.ledger, EN_HASH);
     const got = r.findings
       .map((f) => f.trim().split(/\s+/)[1])
       .sort((a, b) => Number(a > b) - Number(a < b));
@@ -1344,7 +1282,7 @@ function selftest(): number {
   const failed = runControls(cases);
   if (failed > 0) {
     process.stderr.write(
-      `check-locale-only-edits: ${failed} control(s) failed; an exemption (marker, sentinel, restore-to-English, numeric parity) or the base-ledger rule cannot be trusted\n`,
+      `check-locale-only-edits: ${failed} control(s) failed; an exemption (marker, sentinel, restore-to-English, numeric parity) or the base-ledger rule cannot be trusted\n`
     );
     return 1;
   }
@@ -1354,8 +1292,8 @@ function selftest(): number {
 function main(argv: string[]): number {
   let explicitBase: string | null = null;
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--base") explicitBase = argv[++i] ?? null;
-    else if (argv[i] === "--selftest") {
+    if (argv[i] === '--base') explicitBase = argv[++i] ?? null;
+    else if (argv[i] === '--selftest') {
       const rc = selftest();
       if (rc !== 0) return rc;
     } else {
@@ -1368,19 +1306,17 @@ function main(argv: string[]): number {
   if (!base) {
     // Fail rather than skip. A diff gate with no baseline measures nothing, and "measured nothing" must never be reported as "found nothing".
     process.stderr.write(
-      "check-locale-only-edits: could not resolve a base ref (tried origin/main, HEAD).\n" +
-        "Pass one explicitly with --base <ref>. Refusing to run without a baseline.\n",
+      'check-locale-only-edits: could not resolve a base ref (tried origin/main, HEAD).\n' +
+        'Pass one explicitly with --base <ref>. Refusing to run without a baseline.\n'
     );
     return 1;
   }
 
   const enRel = `${DIR}/en.json`;
-  const enNowRaw = fs.readFileSync(path.join(REPO, enRel), "utf8");
+  const enNowRaw = fs.readFileSync(path.join(REPO, enRel), 'utf8');
   const enBaseRaw = gitShow(base, enRel);
   if (!enBaseRaw) {
-    process.stderr.write(
-      `check-locale-only-edits: cannot read ${enRel} at ${base}\n`,
-    );
+    process.stderr.write(`check-locale-only-edits: cannot read ${enRel} at ${base}\n`);
     return 1;
   }
   const enNow = flatten(JSON.parse(enNowRaw));
@@ -1393,7 +1329,7 @@ function main(argv: string[]): number {
   if (!ledgerRaw) {
     process.stderr.write(
       `check-locale-only-edits: cannot read the naturalization ledger ${LEDGER_REL} at ${base}.\n` +
-        "Refusing to run without it: an absent ledger protects nothing.\n",
+        'Refusing to run without it: an absent ledger protects nothing.\n'
     );
     return 1;
   }
@@ -1401,11 +1337,11 @@ function main(argv: string[]): number {
     const raw = JSON.parse(ledgerRaw) as {
       languages?: Record<string, Record<string, unknown>>;
     };
-    if (!raw.languages || typeof raw.languages !== "object") {
+    if (!raw.languages || typeof raw.languages !== 'object') {
       process.stderr.write(
         `check-locale-only-edits: ${LEDGER_REL} at ${base} has no "languages" object.\n` +
-          "The ledger shape changed. Refusing to run, because with no protected keys\n" +
-          "this gate reports OK on everything, including fabricated values.\n",
+          'The ledger shape changed. Refusing to run, because with no protected keys\n' +
+          'this gate reports OK on everything, including fabricated values.\n'
       );
       return 1;
     }
@@ -1414,14 +1350,11 @@ function main(argv: string[]): number {
     process.stderr.write(
       `check-locale-only-edits: cannot parse the naturalization ledger ${LEDGER_REL} at ${base}: ${
         (e as Error).message
-      }\n` +
-        "Refusing to run without it: an unreadable ledger protects nothing.\n",
+      }\n` + 'Refusing to run without it: an unreadable ledger protects nothing.\n'
     );
     return 1;
   }
-  const enBaseHash = flattenAndHash(
-    JSON.parse(enBaseRaw) as Record<string, unknown>,
-  );
+  const enBaseHash = flattenAndHash(JSON.parse(enBaseRaw) as Record<string, unknown>);
   let protectedAtBase = 0;
   let staleAtBase = 0;
   for (const entries of Object.values(ledger)) {
@@ -1434,15 +1367,15 @@ function main(argv: string[]): number {
   if (protectedAtBase === 0) {
     process.stderr.write(
       `check-locale-only-edits: the ledger at ${base} vouches for ZERO keys against its English.\n` +
-        "Refusing to run: with nothing protected this gate passes every rewrite, fabrications included.\n",
+        'Refusing to run: with nothing protected this gate passes every rewrite, fabrications included.\n'
     );
     return 1;
   }
 
   const locales = fs
     .readdirSync(path.join(REPO, DIR))
-    .filter((f) => f.endsWith(".json") && !f.startsWith(".") && f !== "en.json")
-    .map((f) => f.replace(/\.json$/, ""));
+    .filter((f) => f.endsWith('.json') && !f.startsWith('.') && f !== 'en.json')
+    .map((f) => f.replace(/\.json$/, ''));
 
   const findings: string[] = [];
   const emDashRepairs: string[] = [];
@@ -1457,19 +1390,9 @@ function main(argv: string[]): number {
     const rel = `${DIR}/${loc}.json`;
     const baseRaw = gitShow(base, rel);
     if (!baseRaw) continue; // new locale file: nothing to compare against
-    const now = flatten(
-      JSON.parse(fs.readFileSync(path.join(REPO, rel), "utf8")),
-    );
+    const now = flatten(JSON.parse(fs.readFileSync(path.join(REPO, rel), 'utf8')));
     const was = flatten(JSON.parse(baseRaw));
-    const r = scanLocale(
-      loc,
-      was,
-      now,
-      enBase,
-      enNow,
-      ledger[loc] ?? {},
-      enBaseHash,
-    );
+    const r = scanLocale(loc, was, now, enBase, enNow, ledger[loc] ?? {}, enBaseHash);
     findings.push(...r.findings);
     emDashRepairs.push(...r.emDashRepairs);
     refMarkerRepairs.push(...r.refMarkerRepairs);
@@ -1484,18 +1407,18 @@ function main(argv: string[]): number {
     // Printed for the same reason the em-dash advisory is: an exemption nobody can see is how an exemption becomes a blind spot.
     process.stdout.write(
       `check-locale-only-edits: ${refMarkerRepairs.length} locale value(s) exempted as ` +
-        "reference-marker repairs\n(a locale-only `[n]` that English does not carry was " +
-        "removed, and nothing else changed):\n" +
-        `${refMarkerRepairs.join("\n")}\n\n`,
+        'reference-marker repairs\n(a locale-only `[n]` that English does not carry was ' +
+        'removed, and nothing else changed):\n' +
+        `${refMarkerRepairs.join('\n')}\n\n`
     );
   }
 
   if (diacriticRepairs.length > 0) {
     process.stdout.write(
       `check-locale-only-edits: ${diacriticRepairs.length} locale value(s) exempted as ` +
-        "diacritic repairs\n(ASCII transliterations ae/oe/ue/ss restored to ä/ö/ü/ß, and nothing " +
-        "else changed):\n" +
-        `${diacriticRepairs.join("\n")}\n\n`,
+        'diacritic repairs\n(ASCII transliterations ae/oe/ue/ss restored to ä/ö/ü/ß, and nothing ' +
+        'else changed):\n' +
+        `${diacriticRepairs.join('\n')}\n\n`
     );
   }
 
@@ -1504,9 +1427,9 @@ function main(argv: string[]): number {
     // translation to English would pass through it, so every use stays countable.
     process.stdout.write(
       `check-locale-only-edits: ${englishRestores.length} locale value(s) exempted as ` +
-        "restored to the exact English value at the same key\n(English unchanged; no byte " +
-        "English does not already carry; confirm each is a title or name meant to stay English):\n" +
-        `${englishRestores.join("\n")}\n\n`,
+        'restored to the exact English value at the same key\n(English unchanged; no byte ' +
+        'English does not already carry; confirm each is a title or name meant to stay English):\n' +
+        `${englishRestores.join('\n')}\n\n`
     );
   }
 
@@ -1514,9 +1437,9 @@ function main(argv: string[]): number {
     // Printed: up to three words (spaced, hyphen-joined, or two Han or kana characters each) beside a corrected number move with it, so every use stays countable.
     process.stdout.write(
       `check-locale-only-edits: ${numericParityRepairs.length} locale value(s) exempted as ` +
-        "numeric-parity repairs\n(digits moved from a sequence English does not state to the one it " +
-        "does, in one small span; or a bare count cell replaced by the short digit-free word English states):\n" +
-        `${numericParityRepairs.join("\n")}\n\n`,
+        'numeric-parity repairs\n(digits moved from a sequence English does not state to the one it ' +
+        'does, in one small span; or a bare count cell replaced by the short digit-free word English states):\n' +
+        `${numericParityRepairs.join('\n')}\n\n`
     );
   }
 
@@ -1524,9 +1447,9 @@ function main(argv: string[]): number {
     // Printed for the same reason as the two advisories around it.
     process.stdout.write(
       `check-locale-only-edits: ${sentinelRepairs.length} locale value(s) exempted as ` +
-        "mask-sentinel repairs\n(a leaked `\u27e6n\u27e7` was replaced by a name or removed, " +
-        "and no other byte changed):\n" +
-        `${sentinelRepairs.join("\n")}\n\n`,
+        'mask-sentinel repairs\n(a leaked `\u27e6n\u27e7` was replaced by a name or removed, ' +
+        'and no other byte changed):\n' +
+        `${sentinelRepairs.join('\n')}\n\n`
     );
   }
 
@@ -1536,29 +1459,29 @@ function main(argv: string[]): number {
     process.stdout.write(
       `check-locale-only-edits: ${emDashRepairs.length} locale value(s) exempted as em-dash repairs\n` +
         `(the dash was present at base and is gone now; check:ci-em-dash-surfaces requires this):\n` +
-        `${emDashRepairs.join("\n")}\n\n`,
+        `${emDashRepairs.join('\n')}\n\n`
     );
   }
 
   if (findings.length > 0) {
     process.stderr.write(
       `check-locale-only-edits: ${findings.length} locale value(s) changed while their English did not.\n\n` +
-        `${findings.join("\n")}\n\n` +
-        "Each of these rewrote an already-naturalized translation with no English change\n" +
-        "to justify it. That is the signature of an over-scoped naturalization run: on\n" +
-        "2026-07-28 exactly this rewrote correct Korean pricing facts into invented ones\n" +
+        `${findings.join('\n')}\n\n` +
+        'Each of these rewrote an already-naturalized translation with no English change\n' +
+        'to justify it. That is the signature of an over-scoped naturalization run: on\n' +
+        '2026-07-28 exactly this rewrote correct Korean pricing facts into invented ones\n' +
         '("1 Floating license" became "10"), and every other i18n gate passed it.\n\n' +
-        "If the rewrite is genuinely wanted (a quality fix to awkward phrasing), make it\n" +
-        "in a commit that touches only translations and say so in the message, then\n" +
-        "re-run with --base pointing past it.\n",
+        'If the rewrite is genuinely wanted (a quality fix to awkward phrasing), make it\n' +
+        'in a commit that touches only translations and say so in the message, then\n' +
+        're-run with --base pointing past it.\n'
     );
     return 1;
   }
 
   process.stdout.write(
     `check-locale-only-edits: OK - ${checkedKeys} changed locale value(s) vs ${base}, ` +
-      "each backed by an English change or catch-up on a key the base ledger did not vouch for " +
-      `(${protectedAtBase} (locale, key) pairs protected at base, ${staleAtBase} stale there).\n`,
+      'each backed by an English change or catch-up on a key the base ledger did not vouch for ' +
+      `(${protectedAtBase} (locale, key) pairs protected at base, ${staleAtBase} stale there).\n`
   );
   return 0;
 }

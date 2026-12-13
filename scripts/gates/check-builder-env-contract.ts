@@ -105,7 +105,9 @@ if (process.argv.includes('--selftest')) {
   const test = join(ROOT, 'scripts', 'gates', '__tests__', 'check-builder-env-contract.test.ts');
   const r = spawnSync('npx', ['tsx', test], { cwd: ROOT, stdio: 'inherit' });
   if (r.status === null) {
-    console.error(`x builder env contract selftest did not run (${r.error?.message ?? 'killed by ' + r.signal}); run: npm ci`);
+    console.error(
+      `x builder env contract selftest did not run (${r.error?.message ?? 'killed by ' + r.signal}); run: npm ci`
+    );
     process.exit(1);
   }
   process.exit(r.status);

@@ -367,7 +367,9 @@ export function planFrom(
         );
       }
       steps.push(checkStep('packages/www/tsconfig.json', 'packages/www/tsconfig.json'));
-      skipped.push('astro sync for packages/www (run only when .astro is absent or older than the content config)');
+      skipped.push(
+        'astro sync for packages/www (run only when .astro is absent or older than the content config)'
+      );
       continue;
     }
     // The install is not a tsc project: the mirror reads node_modules as last installed, like the astro sync above.
@@ -598,9 +600,18 @@ async function selftest(): Promise<number> {
   }
   check(vacuous.startsWith('VACUOUS'), 'a plan below MIN_PROJECTS must be refused as VACUOUS');
 
-  check(wwwSyncReason({}, undefined) !== undefined, 'absent generated types must trigger astro sync');
-  check(wwwSyncReason({ types: 1, content: 1 }, 2) !== undefined, 'a content config newer than content.d.ts must trigger astro sync');
-  check(wwwSyncReason({ types: 2, content: 2 }, 1) === undefined, 'fresh generated types must not trigger astro sync');
+  check(
+    wwwSyncReason({}, undefined) !== undefined,
+    'absent generated types must trigger astro sync'
+  );
+  check(
+    wwwSyncReason({ types: 1, content: 1 }, 2) !== undefined,
+    'a content config newer than content.d.ts must trigger astro sync'
+  );
+  check(
+    wwwSyncReason({ types: 2, content: 2 }, 1) === undefined,
+    'fresh generated types must not trigger astro sync'
+  );
 
   // Both directions on the parser: a known clause becomes a step, an unknown one is REFUSED rather than skipped.
   const one = planFrom('tsc --noEmit -p a/tsconfig.json', undefined, []);
@@ -974,13 +985,20 @@ function mtime(file: string): number | undefined {
 function syncWwwIfNeeded(root: string): string | undefined {
   const www = path.join(root, 'packages', 'www');
   const reason = wwwSyncReason(
-    { types: mtime(path.join(www, '.astro', 'types.d.ts')), content: mtime(path.join(www, '.astro', 'content.d.ts')) },
+    {
+      types: mtime(path.join(www, '.astro', 'types.d.ts')),
+      content: mtime(path.join(www, '.astro', 'content.d.ts')),
+    },
     mtime(path.join(www, 'src', 'content.config.ts'))
   );
   if (reason === undefined) return undefined;
   process.stdout.write(`  astro sync for packages/www (${reason})\n`);
   const bin = path.join(root, 'node_modules', 'astro', 'bin', 'astro.mjs');
-  const r = spawnSync(process.execPath, [bin, 'sync'], { cwd: www, encoding: 'utf-8', env: process.env });
+  const r = spawnSync(process.execPath, [bin, 'sync'], {
+    cwd: www,
+    encoding: 'utf-8',
+    env: process.env,
+  });
   if (r.status !== 0) return `astro sync failed (exit ${r.status}): ${r.stderr}${r.stdout}`;
   return undefined;
 }

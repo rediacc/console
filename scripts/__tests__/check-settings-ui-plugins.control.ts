@@ -27,7 +27,11 @@ const PLANTS: { plugin: string; code: string; message: string }[] = [
   { plugin: 'no-raw-select', code: '<select />', message: 'Raw <select>' },
   { plugin: 'no-raw-checkbox', code: '<input type="checkbox" />', message: 'Raw checkbox' },
   { plugin: 'no-raw-button', code: '<button />', message: 'Raw <button>' },
-  { plugin: 'no-inline-style-prop', code: '<div style={{ color: "red" }} />', message: 'Inline styles are not allowed' },
+  {
+    plugin: 'no-inline-style-prop',
+    code: '<div style={{ color: "red" }} />',
+    message: 'Inline styles are not allowed',
+  },
 ];
 const page = (name: string, code: string) => `export const ${name} = () => ${code};\n`;
 const PAGES = 'private/account/web/src/pages';
@@ -41,7 +45,10 @@ try {
   fs.mkdirSync(path.join(mirror, 'biome-plugins'), { recursive: true });
   // biome.json names every plugin, and a missing file aborts the run, so the whole directory is copied.
   for (const f of fs.readdirSync(path.join(REPO_ROOT, 'biome-plugins'))) {
-    fs.copyFileSync(path.join(REPO_ROOT, 'biome-plugins', f), path.join(mirror, 'biome-plugins', f));
+    fs.copyFileSync(
+      path.join(REPO_ROOT, 'biome-plugins', f),
+      path.join(mirror, 'biome-plugins', f)
+    );
   }
   const plant = (rel: string, body: string) => {
     fs.mkdirSync(path.dirname(path.join(mirror, rel)), { recursive: true });
@@ -59,14 +66,20 @@ try {
   );
   const diags: { category?: string; message?: string; location?: { path?: string } }[] =
     JSON.parse(r.stdout || '{"diagnostics":[]}').diagnostics ?? [];
-  const hits = (file: string) => diags.filter((d) => d.category === 'plugin' && d.location?.path === file);
+  const hits = (file: string) =>
+    diags.filter((d) => d.category === 'plugin' && d.location?.path === file);
   if (diags.length === 0) failures.push('biome produced no diagnostics at all (mirror is broken)');
   for (const p of PLANTS) {
     const h = hits(`${PAGES}/__plant_${p.plugin}.tsx`);
-    if (!h.some((d) => (d.message ?? '').includes(p.message))) failures.push(`${p.plugin} did not go red on its planted element (${p.code})`);
-    if (hits(`${UI}/__plant_${p.plugin}.tsx`).length > 0) failures.push(`${p.plugin} fired inside components/ui/** (the shared components must stay silent)`);
+    if (!h.some((d) => (d.message ?? '').includes(p.message)))
+      failures.push(`${p.plugin} did not go red on its planted element (${p.code})`);
+    if (hits(`${UI}/__plant_${p.plugin}.tsx`).length > 0)
+      failures.push(
+        `${p.plugin} fired inside components/ui/** (the shared components must stay silent)`
+      );
   }
-  if (hits(`${PAGES}/__clean.tsx`).length > 0) failures.push('a clean page drew a plugin diagnostic (mirror is broken)');
+  if (hits(`${PAGES}/__clean.tsx`).length > 0)
+    failures.push('a clean page drew a plugin diagnostic (mirror is broken)');
 } finally {
   fs.rmSync(mirror, { recursive: true, force: true });
 }
@@ -77,6 +90,8 @@ if (failures.length > 0) {
 }
 // One PASS line per control, the report line check:ci-standalone-selftests counts.
 for (const p of PLANTS) {
-  console.log(`  ${GREEN}PASS${NC}  ${p.plugin} goes red on a planted element and stays silent in components/ui`);
+  console.log(
+    `  ${GREEN}PASS${NC}  ${p.plugin} goes red on a planted element and stays silent in components/ui`
+  );
 }
 console.log(`  ${GREEN}PASS${NC}  a clean page draws no plugin diagnostic`);

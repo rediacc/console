@@ -17,7 +17,9 @@ export function trackedFiles(root: string): Set<string> {
   });
   const set = new Set(out.split('\0').filter(Boolean));
   if (set.size < MIN_TRACKED_FILES) {
-    throw new Error(`VACUOUS: git ls-files returned ${set.size} file(s) under ${root}, floor ${MIN_TRACKED_FILES}; the gate is not seeing the tree`);
+    throw new Error(
+      `VACUOUS: git ls-files returned ${set.size} file(s) under ${root}, floor ${MIN_TRACKED_FILES}; the gate is not seeing the tree`
+    );
   }
   return set;
 }

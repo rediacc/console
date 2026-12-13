@@ -3,65 +3,61 @@
  *
  * Cases: a run on `--sched cores` over a temporary pool records kind broker with its note in the run-start event and the receipt; a run on `--sched slots` opens no lease and records kind none plainly (control).
  */
-import { spawn, spawnSync } from "node:child_process";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import process from "node:process";
-import { fileURLToPath } from "node:url";
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 
 let failed = 0;
 function check(name: string, ok: boolean): void {
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`);
   if (!ok) failed++;
 }
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const RUN = path.join(HERE, "..", "run.ts");
-const REPO_ROOT = path.resolve(HERE, "..", "..", "..");
+const RUN = path.join(HERE, '..', 'run.ts');
+const REPO_ROOT = path.resolve(HERE, '..', '..', '..');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ci-runner-events-lease-"));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-events-lease-'));
 try {
-  const ledgerDir = path.join(dir, "ledger");
+  const ledgerDir = path.join(dir, 'ledger');
   fs.mkdirSync(ledgerDir);
   const g = {
     obs: 20,
     p_red: 0.1,
     p_red_by_class: {},
     wall_ms: 200,
-    class: "real",
+    class: 'real',
   };
   fs.writeFileSync(
-    path.join(ledgerDir, "model.json"),
+    path.join(ledgerDir, 'model.json'),
     JSON.stringify({
       v: 1,
-      built_at: "fixture",
-      cold_start: { on: false, reason: "" },
+      built_at: 'fixture',
+      cold_start: { on: false, reason: '' },
       runs: 20,
-      gates: { "selftest:lease-a": g, "selftest:lease-b": g },
-      clock_set: ["selftest:lease-a", "selftest:lease-b"],
+      gates: { 'selftest:lease-a': g, 'selftest:lease-b': g },
+      clock_set: ['selftest:lease-a', 'selftest:lease-b'],
       clusters: [],
       associations: {},
       companions: [],
-    }),
+    })
   );
   const spec = (id: string) => ({
     id,
-    run: "sleep 0.2",
+    run: 'sleep 0.2',
     gate: true,
     leaves: [],
     ci: {
-      kind: "local-only",
-      blocker:
-        "BLOCKER: synthetic property-test fixture, never part of the real gate set",
+      kind: 'local-only',
+      blocker: 'BLOCKER: synthetic property-test fixture, never part of the real gate set',
     },
   });
-  const manifest = path.join(dir, "manifest.json");
-  fs.writeFileSync(
-    manifest,
-    JSON.stringify([spec("selftest:lease-a"), spec("selftest:lease-b")]),
-  );
-  const pool = path.join(dir, "pool");
+  const manifest = path.join(dir, 'manifest.json');
+  fs.writeFileSync(manifest, JSON.stringify([spec('selftest:lease-a'), spec('selftest:lease-b')]));
+  const pool = path.join(dir, 'pool');
   fs.mkdirSync(pool);
 
   const run = (name: string, sched: string) => {
@@ -71,7 +67,7 @@ try {
       ...process.env,
       REDIACC_GATE_LEDGER_DIR: ledgerDir,
       REDIACC_CORE_LEASE_DIR: pool,
-      REDIACC_CORE_LEASE_TOKENS: "4",
+      REDIACC_CORE_LEASE_TOKENS: '4',
     };
     delete env.CI_RUNNER_CACHE;
     delete env.CI_RUNNER_MANIFEST;
@@ -79,74 +75,69 @@ try {
     const child = spawn(
       process.execPath,
       [
-        "--import",
-        "tsx",
+        '--import',
+        'tsx',
         RUN,
-        "--manifest",
+        '--manifest',
         manifest,
-        "--jobs",
-        "4",
-        "--sched",
+        '--jobs',
+        '4',
+        '--sched',
         sched,
-        "--events",
+        '--events',
         events,
-        "--receipt-out",
+        '--receipt-out',
         receipt,
       ],
-      { cwd: REPO_ROOT, env, stdio: ["ignore", "pipe", "pipe"] },
+      { cwd: REPO_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] }
     );
     const out: string[] = [];
-    child.stdout.on("data", (c: Buffer) => out.push(c.toString()));
-    child.stderr.on("data", (c: Buffer) => out.push(c.toString()));
+    child.stdout.on('data', (c: Buffer) => out.push(c.toString()));
+    child.stderr.on('data', (c: Buffer) => out.push(c.toString()));
     return new Promise<{
       code: number | null;
       out: string;
       start?: Record<string, unknown>;
       receipt?: Record<string, unknown>;
     }>((resolve) => {
-      const dog = setTimeout(() => child.kill("SIGKILL"), 60_000);
-      child.on("close", (code) => {
+      const dog = setTimeout(() => child.kill('SIGKILL'), 60_000);
+      child.on('close', (code) => {
         clearTimeout(dog);
         const read = (f: string): string => {
           try {
-            return fs.readFileSync(f, "utf8");
+            return fs.readFileSync(f, 'utf8');
           } catch {
-            return "";
+            return '';
           }
         };
         const start = read(events)
-          .split("\n")
+          .split('\n')
           .filter(Boolean)
           .map((l) => JSON.parse(l) as Record<string, unknown>)
-          .find((e) => e.ev === "run-start");
+          .find((e) => e.ev === 'run-start');
         let rec: Record<string, unknown> | undefined;
         try {
           rec = JSON.parse(read(receipt)) as Record<string, unknown>;
         } catch {
           rec = undefined;
         }
-        resolve({ code, out: out.join(""), start, receipt: rec });
+        resolve({ code, out: out.join(''), start, receipt: rec });
       });
     });
   };
 
-  const [cores, slots] = await Promise.all([
-    run("cores", "cores"),
-    run("slots", "slots"),
-  ]);
+  const [cores, slots] = await Promise.all([run('cores', 'cores'), run('slots', 'slots')]);
   const lease = (o: Record<string, unknown> | undefined) =>
-    o?.lease as
-      { kind?: string; note?: string; degraded?: unknown } | undefined;
+    o?.lease as { kind?: string; note?: string; degraded?: unknown } | undefined;
   check(
     `a cores run's run-start event carries the broker lease, got ${JSON.stringify(cores.start?.lease)}; out ${cores.out.slice(0, 400)}`,
-    lease(cores.start)?.kind === "broker" &&
-      /machine-wide broker/.test(lease(cores.start)?.note ?? "") &&
-      lease(cores.start)?.degraded === null,
+    lease(cores.start)?.kind === 'broker' &&
+      /machine-wide broker/.test(lease(cores.start)?.note ?? '') &&
+      lease(cores.start)?.degraded === null
   );
   check(
     `CONTROL: a slots run records no lease plainly in the event, got ${JSON.stringify(slots.start?.lease)}`,
-    lease(slots.start)?.kind === "none" &&
-      /NONE/.test(lease(slots.start)?.note ?? ""),
+    lease(slots.start)?.kind === 'none' && /NONE/.test(lease(slots.start)?.note ?? '')
   );
 
   // The receipt is written only by a whole --quick run of the real manifest, far too heavy for a control, so its wiring is read from the source: the receipt literal passed to writeReceipt carries the lease the run returned.
@@ -199,7 +190,9 @@ try {
   const dog = setTimeout(() => child.kill('SIGKILL'), 60_000);
   await new Promise((r) => setTimeout(r, 2500));
   // Only this run's broker: its parent is the runner child.
-  const kids = spawnSync('pgrep', ['-P', String(child.pid)], { encoding: 'utf8' }).stdout.split('\n');
+  const kids = spawnSync('pgrep', ['-P', String(child.pid)], { encoding: 'utf8' }).stdout.split(
+    '\n'
+  );
   for (const pid of kids.filter(Boolean)) {
     const cmd = spawnSync('ps', ['-o', 'args=', '-p', pid], { encoding: 'utf8' }).stdout;
     if (/core_lease/.test(cmd)) process.kill(Number(pid), 'SIGKILL');

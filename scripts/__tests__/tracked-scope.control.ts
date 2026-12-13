@@ -123,8 +123,7 @@ try {
     resetTrackedCache();
     check(
       'CONTROL: a glob that reaches a submodule still lists its files',
-      trackedGlob('mods/open/**/*.ts', { root: repo, cwd: repo }).join(',') ===
-        'mods/open/inner.ts'
+      trackedGlob('mods/open/**/*.ts', { root: repo, cwd: repo }).join(',') === 'mods/open/inner.ts'
     );
     // Break one submodule: any read of it now fails, so a read that should not happen shows.
     fs.writeFileSync(path.join(repo, 'mods', 'locked', '.git'), 'gitdir: /nonexistent/gitdir\n');
@@ -150,12 +149,27 @@ try {
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-  check('staticPrefix stops at the first magic segment', staticPrefix('a/b/**/*.ts', '/r', '/r') === 'a/b');
+  check(
+    'staticPrefix stops at the first magic segment',
+    staticPrefix('a/b/**/*.ts', '/r', '/r') === 'a/b'
+  );
   check('staticPrefix of a root-wide glob is empty', staticPrefix('**/*.ts', '/r', '/r') === '');
-  check('staticPrefix resolves a cwd below the root', staticPrefix('*.ts', '/r', '/r/x/y') === 'x/y');
-  check('staticPrefix of an absolute pattern', staticPrefix('/r/p/{a,b}/*.ts', '/r', '/r/q') === 'p');
-  check('staticPrefix of a literal file is the file', staticPrefix('p/a.ts', '/r', '/r') === 'p/a.ts');
-  check('staticPrefix outside the root reaches everything', staticPrefix('/elsewhere/*.ts', '/r', '/r') === '');
+  check(
+    'staticPrefix resolves a cwd below the root',
+    staticPrefix('*.ts', '/r', '/r/x/y') === 'x/y'
+  );
+  check(
+    'staticPrefix of an absolute pattern',
+    staticPrefix('/r/p/{a,b}/*.ts', '/r', '/r/q') === 'p'
+  );
+  check(
+    'staticPrefix of a literal file is the file',
+    staticPrefix('p/a.ts', '/r', '/r') === 'p/a.ts'
+  );
+  check(
+    'staticPrefix outside the root reaches everything',
+    staticPrefix('/elsewhere/*.ts', '/r', '/r') === ''
+  );
 }
 
 const plan = [

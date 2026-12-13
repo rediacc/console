@@ -802,7 +802,10 @@ const HATCH_GEOMETRY_PROPS = (() => {
   const grit = fs.readFileSync(path.join(ROOT, 'biome-plugins/no-inline-style-prop.grit'), 'utf8');
   const m = grit.match(/\(\?:\(\?:((?:[A-Za-z]+\|)+[A-Za-z]+)\)/);
   const props = m ? m[1].split('|') : [];
-  if (props.length < 10) throw new Error('lint-rule-liveness: cannot read the inline-style hatch property list from no-inline-style-prop.grit');
+  if (props.length < 10)
+    throw new Error(
+      'lint-rule-liveness: cannot read the inline-style hatch property list from no-inline-style-prop.grit'
+    );
   return props;
 })();
 const HATCH_NON_GEOMETRY = ['color', 'background', 'fontSize', 'margin', 'padding', 'opacity'];

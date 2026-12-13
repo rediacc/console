@@ -21,7 +21,14 @@ export const FALLBACK_CATALOGS: Record<CatalogProvider, ProviderCatalog> = {
   aws: {
     provider: 'aws',
     source: 'fallback',
-    regions: r('us-east-1a', 'us-east-2a', 'us-west-2a', 'eu-west-1a', 'eu-central-1a', 'ap-southeast-1a'),
+    regions: r(
+      'us-east-1a',
+      'us-east-2a',
+      'us-west-2a',
+      'eu-west-1a',
+      'eu-central-1a',
+      'ap-southeast-1a'
+    ),
     sizes: r('t3.medium', 't3.large', 't3.xlarge', 'm5.large', 'm5.xlarge'),
     // AMI ids are region-specific, so no image fallback can be correct.
     images: [],

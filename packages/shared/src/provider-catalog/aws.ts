@@ -28,7 +28,11 @@ export interface AwsContext {
   now: Date;
 }
 
-async function ec2(ctx: AwsContext, region: string, query: Record<string, string>): Promise<string> {
+async function ec2(
+  ctx: AwsContext,
+  region: string,
+  query: Record<string, string>
+): Promise<string> {
   const { accessKeyId, secretAccessKey, sessionToken } = ctx.credentials;
   if (!accessKeyId || !secretAccessKey) throw new Error('access key and secret required');
   const signed = await signGet({
@@ -41,7 +45,9 @@ async function ec2(ctx: AwsContext, region: string, query: Record<string, string
     sessionToken,
     now: ctx.now,
   });
-  const res = await ctx.fetchImpl(signed.url, { headers: { ...signed.headers, accept: 'text/xml' } });
+  const res = await ctx.fetchImpl(signed.url, {
+    headers: { ...signed.headers, accept: 'text/xml' },
+  });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   if (!res.text) throw new Error('response has no text body');
   return res.text();

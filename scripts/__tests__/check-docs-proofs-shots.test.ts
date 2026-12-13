@@ -53,10 +53,7 @@ function tree(): string {
   };
   put(SPEC_FILE, SPEC);
   put(RUN_BLOCK, 'export const RunBlock = () => <b>Run now</b>;\n');
-  put(
-    `${RUNS_DIR}/RunList.tsx`,
-    'export const RunList = () => null;\n'
-  );
+  put(`${RUNS_DIR}/RunList.tsx`, 'export const RunList = () => null;\n');
   return root;
 }
 const specsOf = (root: string): ShotSpec[] => [

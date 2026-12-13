@@ -92,7 +92,9 @@ export function renderThemeCss(specsDir: string): string {
     .filter((f) => f.endsWith('.json') && f !== 'theme.schema.json')
     .sort();
   if (files.length === 0)
-    throw new Error(`VACUOUS: no theme spec under ${specsDir}, so the generated CSS would carry no theme`);
+    throw new Error(
+      `VACUOUS: no theme spec under ${specsDir}, so the generated CSS would carry no theme`
+    );
   let css =
     '/* Generated from themes/*.json by scripts/gen/gen-theme-css.ts. Do not edit by hand. */\n';
   for (const file of files) {

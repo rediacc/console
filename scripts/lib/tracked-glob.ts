@@ -60,7 +60,8 @@ function subListing(root: string, sub: string): Set<string> {
   if (fs.existsSync(path.join(dir, '.git'))) {
     const own = ownListing(dir);
     for (const rel of own.files) set.add(`${sub}/${rel}`);
-    for (const nested of own.gitlinks) for (const rel of subListing(dir, nested)) set.add(`${sub}/${rel}`);
+    for (const nested of own.gitlinks)
+      for (const rel of subListing(dir, nested)) set.add(`${sub}/${rel}`);
   } else {
     set.add(sub);
   }
@@ -79,13 +80,19 @@ export function staticPrefix(pattern: string, root: string, base: string): strin
     if (MAGIC.test(s)) break;
     lit.push(s);
   }
-  if (lit.length === segs.length - 1 && !MAGIC.test(segs[segs.length - 1])) lit.push(segs[segs.length - 1]);
-  const rel = path.relative(root, lit.join('/') || '/').split(path.sep).join('/');
+  if (lit.length === segs.length - 1 && !MAGIC.test(segs[segs.length - 1]))
+    lit.push(segs[segs.length - 1]);
+  const rel = path
+    .relative(root, lit.join('/') || '/')
+    .split(path.sep)
+    .join('/');
   return rel.startsWith('..') || path.isAbsolute(rel) ? '' : rel;
 }
 
 function reaches(prefix: string, sub: string): boolean {
-  return prefix === '' || prefix === sub || prefix.startsWith(`${sub}/`) || sub.startsWith(`${prefix}/`);
+  return (
+    prefix === '' || prefix === sub || prefix.startsWith(`${sub}/`) || sub.startsWith(`${prefix}/`)
+  );
 }
 
 /**

@@ -1502,7 +1502,8 @@ function selftest(): number {
   const [firstKnown] = [...WWW_KNOWN_NAMERS.keys()];
   ck(
     'planted: the liveness predicate reports an entry whose file lost its json path, and one that stopped being a hit',
-    staleNamers(liveHits, (rel) => [...WWW_KNOWN_NAMERS].map(([, v]) => v.names).join('\n') + rel).length === 0 &&
+    staleNamers(liveHits, (rel) => [...WWW_KNOWN_NAMERS].map(([, v]) => v.names).join('\n') + rel)
+      .length === 0 &&
       staleNamers(liveHits, () => 'no json path here').length === WWW_KNOWN_NAMERS.size &&
       staleNamers(
         liveHits.filter((h) => h.path !== firstKnown),
