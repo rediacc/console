@@ -533,8 +533,10 @@ async function sourceRulesUniverse() {
 }
 
 /** Repo-relative `/` paths git TRACKS, submodules included, sorted.
- *  THE SWEEPS BELOW READ THE INDEX, NOT THE DISK. A directory walk from ROOT entered untracked build output (private/bin, packages/shared/dist, .ci/cache/pytest) and a peer's checkout under .claude/worktrees, so the verdict depended on what a previous build had left behind (PLAN-push-decoupling F3). `git ls-files --cached --recurse-submodules` is what CI's checkout holds.
+ *  THE SWEEPS BELOW READ THE INDEX, NOT THE DISK. A directory walk from ROOT entered untracked build output (private/bin, packages/shared/dist, .ci/cache/pytest) and a peer's checkout under .claude/worktrees, so the verdict depended on what a previous build had left behind (PLAN-push-decoupling F3). `git ls-files --cached --recurse-submodules`, less RESTRICTED_SUBMODULES, is what CI's checkout holds.
  *  A FAILED LISTING THROWS (execFileSync raises on a non-zero git) and an EMPTY ONE THROWS TOO: an empty listing would read as "no rule file, no JSX file", which is a green without a run. */
+/** The submodules CI checks out only in an allow-list of jobs (workflow_submodule_deps.py RESTRICTED); quality-content skips them, so the sweeps leave them out locally too. The same list as `RESTRICTED_SUBMODULES` in .ci/rediacc_ci/gitx.py, pinned by test_gitx. */
+const RESTRICTED_SUBMODULES = ['private/ai-lab'];
 let trackedFilesCache;
 function trackedFiles() {
   if (trackedFilesCache) return trackedFilesCache;
@@ -546,12 +548,26 @@ function trackedFiles() {
   if (fs.realpathSync(top) !== fs.realpathSync(ROOT)) {
     throw new Error(`NOT A WORK TREE ROOT: ${ROOT} is inside the work tree at ${top}`);
   }
-  const stdout = execFileSync('git', ['ls-files', '-z', '--cached', '--recurse-submodules'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 512 * 1024 * 1024,
-  });
-  const files = stdout.split('\0').filter(Boolean).sort();
+  const ls = (cwd, args) =>
+    execFileSync('git', ['ls-files', '-z', '--cached', ...args], {
+      cwd,
+      encoding: 'utf8',
+      maxBuffer: 512 * 1024 * 1024,
+    })
+      .split('\0')
+      .filter(Boolean);
+  // The superproject name-only, then each checked-out gitlink in its own repository, the restricted ones left out: `--recurse-submodules` opens every submodule's index whatever the pathspec, so a skip has to be a skipped listing.
+  const files = [];
+  for (const entry of ls(ROOT, ['--format=%(objectmode) %(path)'])) {
+    const sp = entry.indexOf(' ');
+    const mode = entry.slice(0, sp);
+    const rel = entry.slice(sp + 1);
+    if (mode !== '160000') files.push(rel);
+    else if (!RESTRICTED_SUBMODULES.includes(rel) && fs.existsSync(path.join(ROOT, rel, '.git')))
+      // One level, no `--recurse-submodules`: no submodule nests another, and path-trace.ts reads that flag as a read of every gitlink.
+      for (const f of ls(path.join(ROOT, rel), [])) files.push(`${rel}/${f}`);
+  }
+  files.sort();
   if (files.length === 0) {
     throw new Error(
       `VACUOUS INPUT: git tracks no files under ${ROOT}; the sweeps would verify nothing`

@@ -75,7 +75,7 @@ ORDER MATTERS AND IS PRESERVED: the JS half runs FIRST and exits before the shel
 
 ---- gate ----
 needs-not: submodules
-blocker: BLOCKER: it lists tracked files with `git ls-files --recurse-submodules` and runs in quality-static, which checks out no submodule, so its corpus there is the console tree alone. That held while its header sat on the entry shim, whose source carried no such call to infer from; placing it in a submodule lane is its own change.
+blocker: BLOCKER: it lists tracked files with `gitx.tracked_cached` (`git ls-files` into every unrestricted submodule) and runs in quality-static, which checks out no submodule, so its corpus there is the console tree alone. That held while its header sat on the entry shim, whose source carried no such call to infer from; placing it in a submodule lane is its own change.
 lane: quality-static
 step: agent-browser exit status
 needs: none
@@ -144,7 +144,7 @@ class TrackedListingError(RuntimeError):
 def tracked_files(root: str) -> list[str]:
     """Repo-relative `/` paths git TRACKS under `root`, submodules included.
 
-    THE CORPUS IS THE INDEX, NOT THE DISK. A raw walk entered `private/bin`, `packages/shared/dist` and `.ci/cache/pytest`, which are untracked build output, so the verdict depended on what a previous build had left behind and the walk paid to read it (strace, PLAN-push-decoupling F3). `git ls-files --cached --recurse-submodules` is what CI's checkout holds, so the same verdict now holds on every machine.
+    THE CORPUS IS THE INDEX, NOT THE DISK. A raw walk entered `private/bin`, `packages/shared/dist` and `.ci/cache/pytest`, which are untracked build output, so the verdict depended on what a previous build had left behind and the walk paid to read it (strace, PLAN-push-decoupling F3). `git ls-files --cached --recurse-submodules`, less the restricted submodules (`gitx.tracked_cached`), is what CI's checkout holds, so the same verdict now holds on every machine.
 
     A MISSING ROOT IS AN EMPTY CORPUS, as it was under the walk. A root that EXISTS but is not itself a git toplevel RAISES: `git -C` on such a directory would otherwise answer from an enclosing repository (or fail), and an empty listing read as "nothing to scan" is the green-without-running this gate is written against. A fixture directory is made scannable with `stage`.
     """
@@ -156,12 +156,11 @@ def tracked_files(root: str) -> list[str]:
             "%s is not a git work tree root, so there is no tracked listing to scan. "
             "Run the gate from a checkout; a test fixture is staged with stage()." % root
         )
-    result = gitx.git(["ls-files", "-z", "--cached", "--recurse-submodules"], root=root)
-    if not result.ok:
-        raise TrackedListingError(
-            "git ls-files failed under %s: %s" % (root, result.stderr.strip() or "no stderr")
-        )
-    return sorted({p for p in result.stdout.split("\0") if p})
+    # The restricted submodules (gitx.RESTRICTED_SUBMODULES) stay out: CI checks them out only in an allow-list of jobs, so a local read of one is a verdict CI never reaches and a traced input the allow-list rule refuses.
+    listed = gitx.tracked_cached(root)
+    if listed is None:
+        raise TrackedListingError("git ls-files failed under %s" % root)
+    return listed
 
 
 def stage(directory: pathlib.Path | str) -> None:

@@ -32,7 +32,7 @@ from collections.abc import Iterable
 
 import yaml
 
-from rediacc_ci import record_dirs
+from rediacc_ci import gitx, record_dirs
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 WORKFLOWS = REPO / ".github" / "workflows"
@@ -1092,6 +1092,13 @@ def main() -> int:
             print(
                 f"{RED}x{NC} {path} is on RESTRICTED but .gitmodules does not register it, so its rule matches nothing"
             )
+        return 1
+    # The gates that list the tree leave gitx.RESTRICTED_SUBMODULES out so their traced inputs never name a restricted path; a key added here and not there would let those gates read it again.
+    if set(RESTRICTED) != set(gitx.RESTRICTED_SUBMODULES):
+        print(
+            f"{RED}x{NC} RESTRICTED names {sorted(RESTRICTED)} but gitx.RESTRICTED_SUBMODULES names "
+            f"{sorted(gitx.RESTRICTED_SUBMODULES)}: make them one set"
+        )
         return 1
     restricted, shape = restricted_scan(workflow_files, RESTRICTED, repos)
     try:

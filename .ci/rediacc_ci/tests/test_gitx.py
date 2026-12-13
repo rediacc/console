@@ -11,6 +11,7 @@ THE FIXTURES ARE REAL REPOSITORIES, built per test in a tmpdir with the ambient 
 
 import os
 import pathlib
+import re
 import subprocess
 
 import pytest
@@ -354,6 +355,59 @@ def test_the_three_hardcoded_submodule_lists_still_agree_with_gitmodules():
         text = (root / relative).read_text(encoding="utf-8")
         missing = sorted(path for path in declared if path not in text)
         assert not missing, "%s does not mention %s" % (relative, missing)
+
+
+def _with_submodules(repo: pathlib.Path, *names: str) -> None:
+    """Add one checked-out submodule per name under `private/`, each holding one tracked file, through `git submodule add` from a sibling repository."""
+    for name in names:
+        src = repo.parent / ("src-" + name)
+        src.mkdir()
+        rc, _out, err = sh(
+            "git init -q -b main . && printf 'x\\n' > %s.txt && git add . && git commit -q -m s"
+            % name,
+            src,
+        )
+        assert rc == 0, err
+        rc, _out, err = sh(
+            "git -c protocol.file.allow=always submodule add -q %s private/%s && git commit -q -m sub"
+            % (src, name),
+            repo,
+        )
+        assert rc == 0, err
+
+
+def test_tracked_cached_with_no_skip_is_recurse_submodules_exactly(repo):
+    """CONTROL: with nothing skipped, the listing is byte-for-byte `git ls-files --cached --recurse-submodules`, so a gate moved onto it changes only by what it skips."""
+    _with_submodules(repo, "open", "secret")
+    _rc, out, _err = sh("git ls-files -z --cached --recurse-submodules", repo)
+    assert gitx.tracked_cached(repo, skip_submodules=()) == sorted(p for p in out.split("\0") if p)
+    assert "private/secret/secret.txt" in (gitx.tracked_cached(repo, skip_submodules=()) or [])
+
+
+def test_tracked_cached_leaves_a_skipped_submodule_out_and_never_opens_it(repo):
+    """The skipped submodule's files are absent and its index is never read: with that index made unreadable, `--recurse-submodules` fails while the scoped listing does not."""
+    _with_submodules(repo, "open", "secret")
+    listed = gitx.tracked_cached(repo, skip_submodules=("private/secret",))
+    assert listed is not None
+    assert "private/open/open.txt" in listed
+    assert not any(p.startswith("private/secret") for p in listed)
+    index = repo / ".git" / "modules" / "private" / "secret" / "index"
+    index.write_bytes(b"not an index")
+    rc, _out, _err = sh("git ls-files --cached --recurse-submodules", repo)
+    assert rc != 0, "CONTROL: the plain recursive listing does open the skipped index"
+    assert gitx.tracked_cached(repo, skip_submodules=("private/secret",)) == listed
+
+
+def test_the_restricted_submodule_lists_agree():
+    """`gitx.RESTRICTED_SUBMODULES` and the copy in lint-rule-liveness.mjs name the same paths, each a declared submodule. `workflow_submodule_deps` refuses its own RESTRICTED keys drifting from gitx at run time."""
+    root = pathlib.Path(diff.repo())
+    restricted = set(gitx.RESTRICTED_SUBMODULES)
+    assert restricted, "nothing to compare against"
+    assert restricted <= {s.path for s in gitx.submodules(root)}
+    mjs = (root / ".ci/scripts/quality/lint-rule-liveness.mjs").read_text(encoding="utf-8")
+    copy = re.search(r"const RESTRICTED_SUBMODULES = \[([^\]]*)\]", mjs)
+    assert copy is not None, "lint-rule-liveness.mjs lost its RESTRICTED_SUBMODULES copy"
+    assert set(re.findall(r"'([^']+)'", copy.group(1))) == restricted
 
 
 def test_parse_gitmodules_reads_text_with_no_repository_at_all():

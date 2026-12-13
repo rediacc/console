@@ -476,6 +476,42 @@ def submodules(root: os.PathLike[str] | str | None = None) -> list[Submodule]:
         return []
 
 
+# The submodules CI checks out only in an allow-list of jobs (`workflow_submodule_deps.RESTRICTED`, PLAN-sma-foundation SF3); every other job skips them. A gate whose corpus is "what CI's checkout holds" must leave them out locally too, or its local verdict reads a suite its CI job never sees and its traced inputs name the restricted path. `workflow_submodule_deps` refuses a RESTRICTED key missing here, and `.ci/scripts/quality/lint-rule-liveness.mjs` carries the same list, pinned by test_gitx.
+RESTRICTED_SUBMODULES: tuple[str, ...] = ("private/ai-lab",)
+
+
+def tracked_cached(
+    root: os.PathLike[str] | str,
+    *,
+    skip_submodules: Iterable[str] = RESTRICTED_SUBMODULES,
+) -> list[str] | None:
+    """`git ls-files --cached --recurse-submodules` minus the submodules in `skip_submodules`, sorted. None when git cannot list the superproject.
+
+    WHY NOT `--recurse-submodules` WITH AN EXCLUDE PATHSPEC. git opens EVERY submodule's index under `--recurse-submodules`, whatever the pathspec names (git 2.53, under strace; scripts/lib/tracked-glob.ts records the same measurement), so a skipped submodule is still read. The superproject is listed name-only with its modes instead, and each gitlink outside `skip_submodules` is listed in its own repository. A gitlink that is not checked out lists nothing, as under `--recurse-submodules`.
+    """
+    base = pathlib.Path(str(root))
+    result = git(["ls-files", "-z", "--cached", "--format=%(objectmode) %(path)"], root=base)
+    if not result.ok:
+        return None
+    skip = {p.rstrip("/") for p in skip_submodules}
+    out: set[str] = set()
+    for entry in result.stdout.split("\0"):
+        if not entry:
+            continue
+        mode, _, path = entry.partition(" ")
+        if mode != "160000":
+            out.add(path)
+            continue
+        if path in skip or not (base / path / ".git").exists():
+            continue
+        # One level, with no `--recurse-submodules`: no submodule here nests another, and the flag alone makes path-trace.ts count every gitlink, the skipped ones included, as read.
+        sub = git(["ls-files", "-z", "--cached"], root=base / path)
+        if not sub.ok:
+            return None
+        out.update(path + "/" + p for p in sub.stdout.split("\0") if p)
+    return sorted(out)
+
+
 def sibling_repos(root: os.PathLike[str] | str | None = None) -> list[str]:
     """Independent git repositories under `private/` that are NOT submodules.
 
