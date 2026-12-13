@@ -35,18 +35,35 @@ describe('classifyError', () => {
   });
 
   it('classifies every code in the generated registry and the MCP layer', () => {
-    const codes = [...MCP_REGISTRY.contractErrorCodes, ...MCP_LAYER_ERROR_CODES];
-    expect(codes.length).toBeGreaterThan(0);
-    const missing = codes.filter((code) => classifyError(code) === 'unknown');
-    expect(missing).toEqual([]);
+    expect(registryCodes().length).toBeGreaterThan(0);
+    expect(unclassified(registryCodes(), CLASSIFIED_CODES)).toEqual([]);
   });
 
   it('holds no stale entry for a code that left the registry', () => {
-    const known = new Set<string>([
-      ...MCP_REGISTRY.contractErrorCodes,
-      ...MCP_LAYER_ERROR_CODES,
-      'contract_version_mismatch',
+    expect(stale(registryCodes(), CLASSIFIED_CODES)).toEqual([]);
+  });
+
+  it('control: a code planted in only one table fails the comparison', () => {
+    expect(unclassified([...registryCodes(), 'PLANTED_REGISTRY_ONLY'], CLASSIFIED_CODES)).toEqual([
+      'PLANTED_REGISTRY_ONLY',
     ]);
-    expect([...CLASSIFIED_CODES].filter((code) => !known.has(code))).toEqual([]);
+    expect(stale(registryCodes(), [...CLASSIFIED_CODES, 'PLANTED_CLASSIFIER_ONLY'])).toEqual([
+      'PLANTED_CLASSIFIER_ONLY',
+    ]);
   });
 });
+
+/** Every code the registry emits, plus the one lower-case wire code the classifier also owns. */
+function registryCodes(): string[] {
+  return [...MCP_REGISTRY.contractErrorCodes, ...MCP_LAYER_ERROR_CODES];
+}
+
+function unclassified(emitted: readonly string[], classified: readonly string[]): string[] {
+  const known = new Set(classified);
+  return emitted.filter((code) => !known.has(code));
+}
+
+function stale(emitted: readonly string[], classified: readonly string[]): string[] {
+  const known = new Set<string>([...emitted, 'contract_version_mismatch']);
+  return classified.filter((code) => !known.has(code));
+}
