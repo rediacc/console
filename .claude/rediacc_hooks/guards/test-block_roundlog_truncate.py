@@ -27,6 +27,22 @@ LOG = "agent/pr-babysit-1008-1.md"
 _HELD = "import glob\nfor p in glob.glob('agent/*.md'):\n    open(p, 'w').write('')"
 
 CASES = [
+    # #09d0791b: an f-string over a literal list is a finite set of names. The first row was refused (rc 2): the f-string hole made the path unknown. A set that holds a log, and a path from argv, stay refused.
+    (
+        "a checklist rewrite through an f-string over literal names",
+        "python3 - <<'PY'\nimport pathlib\nfor name in ['alpha', 'beta']:\n    path = f'agent/programs/{name}/CHECKLIST.md'\n    text = open(path).read()\n    with open(path, 'w') as fh:\n        fh.write(text.replace('pr-babysit', 'babysit'))\nPY",
+        False,
+    ),
+    (
+        "an f-string over a literal list that holds a round log",
+        "python3 - <<'PY'\nfor name in ['alpha', 'pr-babysit-1008-1']:\n    with open(f'agent/{name}.md', 'w') as fh:\n        fh.write('')\nPY",
+        True,
+    ),
+    (
+        "a path from argv",
+        "python3 - <<'PY'\nimport sys\nwith open(f'{sys.argv[1]}/CHECKLIST.md', 'w') as fh:\n    fh.write('pr-babysit')\nPY",
+        True,
+    ),
     ("truncate through an assigned name", "L=%s; echo x > $L" % LOG, True),
     ("truncate through a braced name", "L=%s; echo x > ${L}" % LOG, True),
     ("truncate through a directory and a name", "D=agent; echo x > $D/pr-babysit-1008-1.md", True),

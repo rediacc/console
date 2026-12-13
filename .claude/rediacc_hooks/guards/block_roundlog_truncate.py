@@ -1436,10 +1436,25 @@ class _PythonReader:
             self.scope = outer
             return _named("func", label)
         if isinstance(node, ast.JoinedStr):
+            # #09d0791b: an f-string whose every hole is a finite set of literals (a name bound by a loop over a literal list) spells a finite set of paths, so a write through it is judged on those names; one hole with no literals (argv, input) leaves the path unknown.
+            spelled: frozenset[str] | None = frozenset(("",))
             for part in node.values:
-                if isinstance(part, ast.FormattedValue):
-                    self.get(part.value)
-            return _DATA
+                if isinstance(part, ast.Constant):
+                    piece: frozenset[str] | None = frozenset((str(part.value),))
+                else:
+                    value = self.get(part.value)
+                    plain = part.conversion == -1 and part.format_spec is None
+                    piece = (
+                        value.lits if plain and value is not None and value.kind == "data" else None
+                    )
+                if spelled is not None:
+                    if piece is None:
+                        spelled = None
+                    else:
+                        spelled = frozenset(a + b for a in spelled for b in piece)
+                        if len(spelled) > _MAX_LITS or any(len(t) > 512 for t in spelled):
+                            spelled = None
+            return _V("data", spelled) if spelled else _DATA
         if isinstance(node, (ast.Compare, ast.UnaryOp)):
             for child in ast.iter_child_nodes(node):
                 if isinstance(child, ast.expr):
