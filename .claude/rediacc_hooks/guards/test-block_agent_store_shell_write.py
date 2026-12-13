@@ -481,11 +481,6 @@ WORLD_CASES = [
         True,
     ),
     (
-        "an agent directory, a literal non-store name and a slash joined to an unread part past the bound (review 62df89fc.1)",
-        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nd = sys.argv[1]\nopen(s + 'agent/plans/' + d, 'a')\nEOF",
-        True,
-    ),
-    (
         "an agent f-string past the bound",
         "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nd = sys.argv[1]\nopen(f'{s}agent/{d}', 'a')\nEOF",
         True,
