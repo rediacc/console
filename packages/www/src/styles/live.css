@@ -1,0 +1,50 @@
+/*
+ * The live chat demo (src/components/live/LiveChatDemo.tsx) inside a ProductStage. Prefix: lv-.
+ *
+ * The island fills the stage body (stage.css reserves its height, so nothing moves when it replaces the
+ * stand-in; the <astro-island> wrapper is display: contents): the message list scrolls inside, the chat
+ * bar stays pinned at the bottom as in the portal.
+ * Colours come from the portal tokens the .rdui root declares (@rediacc/account-ui/tokens.generated.css),
+ * which follow the site's light and dark theme.
+ */
+
+.lv-demo {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-family);
+  line-height: 1.5;
+}
+
+.lv-demo__inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-6) var(--space-5);
+}
+
+.lv-demo__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.lv-demo__bar {
+  flex: none;
+  /* The message list's width (max-w-3xl), so the bar lines up under it as in the portal. */
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding-top: var(--space-4);
+}
+
+@media (max-width: 760px) {
+  .lv-demo__inner {
+    padding: var(--space-4) var(--space-3) var(--space-3);
+  }
+}

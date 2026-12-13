@@ -10,7 +10,9 @@
 
 .st-stage {
   --st-stage-h: 560px;
-  --st-stage-min: 460px;
+  /* The hero hosts the live chat (live.css): on a phone the frame keeps room for one whole exchange (a question,
+     its command row and the reply text) above the chat bar. */
+  --st-stage-min: 600px;
 
   width: 100%;
   max-width: var(--max-width);

@@ -4,10 +4,10 @@
  *
  * Picture first: H1 and one line (no hero buttons, operator decision n6;
  * the nav and the closing band carry the actions), then a full-width
- * ProductStage (a static stand-in until the live chat island lands through
- * the shared UI package), then five rows that each pair one short claim with
- * one textless diagram. The step-timings row left in phase 2: the stage
- * already shows the same run card.
+ * ProductStage (the live chat demo: the portal's chat parts from the shared
+ * UI package replaying invented sample chats), then five rows that each
+ * pair one short claim with one textless diagram. The step-timings row left
+ * in phase 2: the stage already shows the same run card.
  * Claims are the shipped AI facts only (secret redaction, passkey approvals,
  * guards, bring-your-own model, the CVE watch).
  */
@@ -16,6 +16,7 @@ import SPBottomCta from '../../components/solution-pages/SPBottomCta.astro';
 import DiagramFigure from '../../components/visual/DiagramFigure.astro';
 import FeatureShowcase from '../../components/visual/FeatureShowcase.astro';
 import ProductStage from '../../components/stage/ProductStage.astro';
+import LiveChatStage from '../../components/live/LiveChatStage.astro';
 import { createTranslator } from '../../i18n/utils';
 import { getLanguagePaths } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
@@ -45,7 +46,9 @@ const features = [
         <h1 class="ai-hero__title">{t('aiPage.hero.title')}</h1>
         <p class="ai-hero__subtitle">{t('aiPage.hero.subtitle')}</p>
       </div>
-      <ProductStage lang={lang} placeholder id="ai-hero" label={t('aiPage.hero.stageLabel')} />
+      <ProductStage lang={lang} id="ai-hero" label={t('aiPage.hero.stageLabel')}>
+        <LiveChatStage lang={lang} />
+      </ProductStage>
     </section>
 
     {

@@ -1,0 +1,36 @@
+---
+/**
+ * The live chat demo, ready to drop into a ProductStage's default slot: loads the portal strings for the page's
+ * language on the server (only the namespaces the island reads), hands the island the sample chats (without their maintainer notes), and brings the
+ * shared UI's stylesheets. The island starts when the stage scrolls into view.
+ */
+import { loadUiResources } from '@rediacc/account-ui';
+import '@rediacc/account-ui/tokens.generated.css';
+import '@rediacc/account-ui/ui.generated.css';
+import { sampleChats } from '../../data/sample-chats';
+import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
+import LiveChatDemo from './LiveChatDemo';
+import '../../styles/live.css';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+// Only the namespaces the chat parts read travel in the island's props (`console` alone is about 160 KB);
+// a run animation added under a command row adds the namespaces it reads here.
+const { aiChat, aiTimeline } = await loadUiResources(lang);
+const resources = { aiChat, aiTimeline };
+const chats = sampleChats.map(({ id, family, fixture, messages }) => ({ id, family, fixture, messages }));
+---
+
+<LiveChatDemo
+  client:visible
+  lang={lang}
+  resources={resources}
+  chats={chats}
+  placeholder={t('home.stage.ask')}
+  caption={t('home.stage.illustration')}
+/>
