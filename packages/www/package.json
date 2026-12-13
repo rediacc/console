@@ -60,8 +60,11 @@
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
     "jszip": "^3.10.2",
+    "lucide-react": "^1.91.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "react-i18next": "^17.1.13",
+    "streamdown": "^2.8.2",
     "unist-util-visit": "^5.1.0",
     "zod": "^4.6.5"
   },

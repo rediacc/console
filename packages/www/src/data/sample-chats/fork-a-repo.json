@@ -1,0 +1,50 @@
+{
+  "id": "fork-a-repo",
+  "title": "Copy billing-api for the upgrade test",
+  "family": "cow-clone",
+  "fixture": "repo-fork",
+  "source": "Fork timings: packages/www/public/assets/tutorials/tutorial-forking.cast (2 GB repo)",
+  "messages": [
+    {
+      "role": "user",
+      "text": "Make a copy of billing-api so I can test the upgrade"
+    },
+    {
+      "role": "assistant",
+      "text": "billing-api:upgrade-test is ready. It starts with an empty secrets map and can only reach container registries.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-fork-01",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork billing-api@eu-1 --tag upgrade-test",
+          "ok": true,
+          "rows": 1,
+          "summary": "forked billing-api@eu-1 -> billing-api:upgrade-test (2.0 GB) flush 80 ms, copy 64 ms, mount 168 ms"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "billing-api@eu-1",
+                "tag": "upgrade-test"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "rows": 1,
+              "handle": "run-fork-01",
+              "output": "forked billing-api@eu-1 -> billing-api:upgrade-test (2.0 GB) flush 80 ms, copy 64 ms, mount 168 ms"
+            }
+          ]
+        },
+        {
+          "textChars": 111
+        }
+      ]
+    }
+  ]
+}

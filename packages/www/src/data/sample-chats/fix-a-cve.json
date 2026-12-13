@@ -1,0 +1,113 @@
+{
+  "id": "fix-a-cve",
+  "title": "Known exploited CVEs",
+  "family": "health-check",
+  "fixture": "synthetic",
+  "source": "Advisory check and fix strategies: docs security-advisories-fixes; approval: PLAN-ai-security-fixes-mobile.md. Message 1 is the reply while the fix is held, message 2 is the same reply resumed after the passkey approval.",
+  "messages": [
+    {
+      "role": "user",
+      "text": "Is anything exposed to known exploited CVEs?"
+    },
+    {
+      "role": "assistant",
+      "text": "billing-api is exposed to a known exploited CVE and mail is not. The fix is a rehearsal fork, and it waits for your passkey approval.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-cve-01",
+          "pathKey": "advisory check",
+          "commandLine": "rdc advisory check RDC-2026-0001 billing-api@eu-1 mail@eu-1",
+          "ok": false,
+          "rows": 2,
+          "summary": "billing-api@eu-1 exposed (listed in CISA KEV); mail@eu-1 unaffected"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "advisory_check",
+              "input": {
+                "advisory-id": "RDC-2026-0001",
+                "refs": [
+                  "billing-api@eu-1",
+                  "mail@eu-1"
+                ]
+              },
+              "outcome": "warnings",
+              "exitCode": 1,
+              "rows": 2,
+              "handle": "run-cve-01",
+              "output": "billing-api@eu-1  exposed (listed in CISA KEV)\nmail@eu-1         unaffected"
+            },
+            {
+              "toolCallId": "c2",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "billing-api@eu-1",
+                "tag": "fix-RDC-2026-0001"
+              },
+              "outcome": "held",
+              "reason": "Waiting for passkey approval"
+            }
+          ]
+        },
+        {
+          "textChars": 133
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "repo fork",
+          "params": {
+            "tag": "fix-RDC-2026-0001"
+          },
+          "positionals": {
+            "ref": "billing-api@eu-1"
+          },
+          "commandLine": "rdc repo fork billing-api@eu-1 --tag fix-RDC-2026-0001",
+          "label": "Rehearse the fix on a fork"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "Approved with your passkey, that one command ran and billing-api is untouched. Apply the fix on fix-RDC-2026-0001 first, then promote it.",
+      "runs": [
+        {
+          "toolCallId": "c2",
+          "runId": "run-cve-02",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork billing-api@eu-1 --tag fix-RDC-2026-0001",
+          "ok": true,
+          "rows": 1,
+          "summary": "forked billing-api@eu-1 -> billing-api:fix-RDC-2026-0001"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "billing-api@eu-1",
+                "tag": "fix-RDC-2026-0001"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "rows": 1,
+              "handle": "run-cve-02",
+              "output": "forked billing-api@eu-1 -> billing-api:fix-RDC-2026-0001"
+            }
+          ]
+        },
+        {
+          "textChars": 137
+        }
+      ]
+    }
+  ]
+}

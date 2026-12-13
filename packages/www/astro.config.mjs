@@ -194,7 +194,18 @@ export default defineConfig({
     resolve: {
       // React 19 ships its own compiler runtime. `react-compiler-runtime` is the polyfill Video.js imports (308 `import { c }` sites) so React 17 and 18 can run compiled code; on React 19 its first branch returns `React.__COMPILER_RUNTIME.c`, the same one-line `useMemoCache` call `react/compiler-runtime` exports, and the rest of its 5,465 B is a fallback that can never run.
       // The alias drops that fallback from the click-to-play player chunk (check:ci-client-bundle-budget holds it under a 300,000 B ceiling). A React below 19 has no `react/compiler-runtime`, so this fails the build loudly rather than mis-rendering. Pinned by src/__tests__/react-compiler-runtime-alias.test.ts.
-      alias: [{ find: /^react-compiler-runtime$/, replacement: 'react/compiler-runtime' }],
+      alias: [
+        { find: /^react-compiler-runtime$/, replacement: 'react/compiler-runtime' },
+        // UI shared with the account portal (private/account/ui, operator ruling 2026-12-13): source-only, so the
+        // alias is the whole link. The www build therefore needs the private/account submodule.
+        {
+          find: /^@rediacc\/account-ui(\/.*)?$/,
+          replacement: `${fileURLToPath(new URL('../../private/account/ui/src', import.meta.url))}$1`,
+        },
+      ],
+      // The shared components import React and i18next from their own folder; dedupe keeps one copy of each, so
+      // hooks and the i18n context work across both trees.
+      dedupe: ['react', 'react-dom', 'i18next', 'react-i18next'],
     },
   },
   markdown: {
