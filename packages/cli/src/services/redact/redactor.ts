@@ -8,6 +8,7 @@
  * The value list lives only in the redactor's private fields: it is never logged, serialised
  * or returned, grows as values are added and is never narrowed.
  */
+import { randomBytes } from 'node:crypto';
 import { Automaton } from './automaton.js';
 import {
   type Candidate,
@@ -42,6 +43,8 @@ export interface RedactorInput {
   secrets?: readonly KnownSecret[];
   /** Names of registered repo secrets: the value of `NAME=...` is masked however the name sounds. */
   secretNames?: readonly string[];
+  /** The key fence tokens are an HMAC under (services/ai/untrusted.ts); a fresh random one when omitted. */
+  fenceKey?: Uint8Array;
 }
 
 /** A value shorter than this is masked only as the whole value of a `KEY=value` pair. */
@@ -140,10 +143,18 @@ export class SecretRedactor {
   readonly #shortValues = new Set<string>();
   readonly #secretNames = new Set<string>();
   #automaton: Automaton | null = null;
+  /** The per-session key of the fence token: secret, so the author of an output cannot compute it. */
+  readonly #fenceKey: Uint8Array;
 
   constructor(input: RedactorInput = {}) {
+    this.#fenceKey = input.fenceKey ?? randomBytes(32);
     this.addSecrets(input.secrets ?? []);
     this.addSecretNames(input.secretNames ?? []);
+  }
+
+  /** The fence key; an accessor, so no serialisation of the redactor carries it. */
+  get fenceKey(): Uint8Array {
+    return this.#fenceKey;
   }
 
   /** Learn more values; a value once learned is masked for the redactor's whole life. */

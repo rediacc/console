@@ -904,7 +904,17 @@ describe('untrusted.ts', () => {
     expect(Buffer.byteLength(cut)).toBeLessThanOrEqual(1_001);
   });
 
-  it('mints a fresh token per call and refuses a chosen token the payload contains', () => {
+  it('derives the token from the payload under the redactor key and refuses a chosen token the payload contains', () => {
+    const key = Buffer.alloc(32, 7);
+    expect(fenceUntrusted('a', createRedactor({ fenceKey: key })).token).toBe(
+      fenceUntrusted('a', createRedactor({ fenceKey: key })).token
+    );
+    expect(fenceUntrusted('a', createRedactor({ fenceKey: key })).token).not.toBe(
+      fenceUntrusted('a', createRedactor({ fenceKey: Buffer.alloc(32, 8) })).token
+    );
+    expect(fenceUntrusted('a', createRedactor({ fenceKey: key })).token).not.toBe(
+      fenceUntrusted('b', createRedactor({ fenceKey: key })).token
+    );
     expect(fenceUntrusted('a', createRedactor()).token).not.toBe(
       fenceUntrusted('a', createRedactor()).token
     );

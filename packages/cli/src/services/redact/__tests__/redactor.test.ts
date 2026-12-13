@@ -412,3 +412,17 @@ describe('properties', () => {
     expect(elapsed).toBeLessThan(3000);
   });
 });
+
+describe('the fence key', () => {
+  it('keeps the key it is given', () => {
+    const key = Buffer.alloc(32, 3);
+    expect(Buffer.from(createRedactor({ fenceKey: key }).fenceKey).equals(key)).toBe(true);
+  });
+
+  it('draws a fresh 32-byte key per redactor when none is given', () => {
+    const a = createRedactor().fenceKey;
+    const b = createRedactor().fenceKey;
+    expect(a.byteLength).toBe(32);
+    expect(Buffer.from(a).equals(Buffer.from(b))).toBe(false);
+  });
+});
