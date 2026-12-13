@@ -1530,7 +1530,7 @@ def _merge_pending(common, entry, cap=None):
     """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names, and an area in common with it or a `Depends-On-Lease` or `Land-Group` link to it; when the batch's leases have no readable paths, only an entry with none either, or a linked one), marked running, in start order (`_start_order`), while the batch stays within `GROUP_CAP` lease ids (a linked entry, and a batch with no readable paths, within `cap`, default `BATCH_LEASE_CAP`): the first joining entry that would carry it past the cap ends the merge, and it and every entry after it wait for the next batch."""
     cap = BATCH_LEASE_CAP if cap is None else cap
     key = (entry["me"], entry["root"], tuple(entry.get("env") or ()))
-    # The `git log` of every same-key pending entry runs here, before the lock, so the queue is not held for it (review 750ae527.2); an entry that enqueues meanwhile is read under the lock.
+    # The `git log` of every same-key pending entry runs here, before the lock, so the queue is not held for it (review 06eb8ba0.2); an entry that enqueues meanwhile is read under the lock.
     inputs = {
         e["n"]: lease_group_inputs(common, e["ids"])
         for e in fold(common).values()

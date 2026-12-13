@@ -181,6 +181,22 @@ def test_the_merge_reads_the_pending_entries_before_it_takes_the_queue_lock(queu
     assert not any(locked for _ids, locked in under_lock), under_lock
 
 
+def test_an_entry_enqueued_after_the_pre_lock_read_is_read_under_the_lock(queue_dir, monkeypatch):
+    """Review cdbfef63.1: an entry that enqueues between the pre-lock read and the lock still joins, read under the lock."""
+    _inputs(monkeypatch, {"c1": CLI, "c2": CLI})
+    _enqueue(queue_dir, ["c1"])
+    entry = min(lq.fold(queue_dir).values(), key=lambda e: e["n"])
+    real = lq.lease_group_inputs
+
+    def late(common, ids):
+        if tuple(ids) == ("c1",) and not any(e["ids"] == ["c2"] for e in lq.fold(common).values()):
+            _enqueue(queue_dir, ["c2"])
+        return real(common, ids)
+
+    monkeypatch.setattr(lq, "lease_group_inputs", late)
+    assert ["c2"] in [e["ids"] for e in lq._merge_pending(queue_dir, entry)]
+
+
 # ---- the real reader of paths and trailers (review 750ae527.1, 750ae527.3)
 
 
