@@ -198,6 +198,18 @@ const RULES = [
     full: 'harness',
   },
 
+  // Referenced from .github/workflows and executed by gated jobs (check:ci-scope-scripts-reachability named all three as 'reduced').
+  {
+    name: 'scripts-docs-proof-cli',
+    match: (p) => p === 'scripts/docs-proof/cli.ts',
+    full: 'harness',
+  },
+  {
+    name: 'scripts-tofu-provider-pins',
+    match: (p) => p === 'scripts/pins/tofu-provider-pins.ts' || matchPrefix('scripts/pins/data/tofu-providers')(p),
+    full: 'harness',
+  },
+
   {
     name: 'scripts-shard-receipt',
     match: (p) => p === 'scripts/ci/write-shard-receipt.cjs',
