@@ -250,13 +250,13 @@ def collect_boxes(tree, targets):
         header = deps.parse_header(text)
         if deps.is_stub_header(header) or header.status in finished:
             continue
-        declared = header.live_proof.targets if header.live_proof is not None else ()
         lines = text.splitlines()
         for box in deps.plan_boxes(text):
             if box.done:
                 continue
-            accept = LT.accept_of(text, box.line)
-            if accept is None or accept.target not in targets or accept.target not in declared:
+            # The one rule the writers-now survey routes by too (worklist #4a985ab0).
+            accept, _why = ready.cycle_accept(text, box.line, header, checks)
+            if accept is None or accept.target not in targets:
                 continue
             if ready.post_merge(lines[box.line]):
                 continue
@@ -265,10 +265,6 @@ def collect_boxes(tree, targets):
             except LT.RegistryError:
                 machine = None
             check = checks.get(accept.check)
-            owns = header.owns.globs if header.owns is not None else ()
-            if check is not None and not LT.plan_reaches(owns, check, accept.target):
-                # The recorder would refuse this box ("touches no surface"): it is not a live box of this target.
-                continue
             rel = path.relative_to(tree).as_posix()
             deploy = check.deploy if check else ""
             phases: frozenset[str] = frozenset()

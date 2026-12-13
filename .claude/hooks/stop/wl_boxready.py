@@ -223,6 +223,40 @@ def live_tier_modules():
     )
 
 
+def cycle_accept(text: str, line: int, header=None, checks=None):
+    """`(accept, why)`: the ONE reading of whether the proof cycle collects the open box at 0-based `line` of the plan `text`, shared by `proof_cycle.collect_boxes` and the writers-now survey's route (worklist #4a985ab0: the survey staffed a bench runner for 10 boxes while the cycle collected 3). `accept` is the box's `live_tier.Accept` when the recorder would take it, else None and `why` says what refuses it: no `Accept: live-proof <target> <check>` sub-line (an `enterprise proof ... --bench` or any other command is run by hand), a target the plan's `Live-Proof:` does not declare (`live_proof` refuses "declares Live-Proof targets ..."), or a known check whose surfaces the plan's Owns do not reach ("touches no surface"). An unknown check, or a registry that cannot be read (`checks` None and `live_tier.registry` raising ValueError), keeps the box: the recorder refuses it with its own reason. The caller narrows to its targets and skips stub, finished and post-merge work. ImportError when the proof modules cannot load."""
+    import wl_plandeps as D
+
+    _surfaces, lt = live_tier_modules()
+    accept = lt.accept_of(text, line)
+    if accept is None:
+        return (
+            None,
+            "no `Accept: live-proof <target> <check>` line, so the proof cycle collects nothing",
+        )
+    if header is None:
+        header = D.parse_header(text)
+    declared = header.live_proof.targets if header.live_proof is not None else ()
+    if accept.target not in declared:
+        return None, (
+            "the plan's Live-Proof: declares %s, not %s, so the recorder refuses the box"
+            % (", ".join(declared) or "no target", accept.target)
+        )
+    if checks is None:
+        try:
+            checks = lt.registry()
+        except ValueError:
+            checks = {}
+    check = checks.get(accept.check)
+    owns = header.owns.globs if header.owns is not None else ()
+    if check is not None and not lt.plan_reaches(owns, check, accept.target):
+        return None, (
+            "the plan's Owns touches no surface check %s covers on %s, so the recorder would refuse it"
+            % (accept.check, accept.target)
+        )
+    return accept, ""
+
+
 def vmcheck_admits(root, owns=()) -> bool:
     """`rediacc_ci.proof.vm_tier.admit` admits HEAD's tree through the verified chain of HEAD, the reading `block_vm_unverified_push` takes, charged with the VM sides the `owns` globs reach (`surfaces.owns_sides`) and HEAD's per-phase digests. Owns reaching no side (the default) charge none, and the tree is judged whole-tier. A failure to import or to judge answers no.
 

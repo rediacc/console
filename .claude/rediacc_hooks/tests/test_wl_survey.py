@@ -31,7 +31,8 @@ REL = "agent/plans/PLAN-fx.md"
 
 HEAD = (
     "# PLAN\nStatus: approved\nOwner: d778be9d\nDepends-On: no-dep -- stands alone in this fixture\n"
-    "Priority: P2 -- seed\nConcurrency: parallel\nOwns: docs/fx/**, private/account/src/fx.ts, private/renet/pkg/fx.go\n\n## Boxes\n"
+    "Priority: P2 -- seed\nConcurrency: parallel\nOwns: docs/fx/**, private/account/src/fx.ts, private/renet/pkg/fx.go\n"
+    "Live-Proof: bench, hostinger -- the fixture's live-proof boxes are recorded on both\n\n## Boxes\n"
 )
 # One box per rule, in rule order. The ids are what the tests look rows up by.
 BOXES = {
@@ -245,10 +246,12 @@ def test_a_live_proof_vm_accept_stays_live_vm(root):
 
 
 def test_a_bench_accept_goes_to_bench(root):
+    """A `live-proof bench` accept the cycle collects is LIVE-BENCH; an `enterprise proof ... --bench` accept has no live-proof check, so the cycle never runs it and it is a hand drill on bench, whatever target the box text names (worklist #4a985ab0)."""
     model, sigs = _vm_model(root)
     assert _row(model, "V5", sigs).cls == "LIVE-BENCH"
     v3 = _row(model, "V3", sigs)
-    assert (v3.cls, v3.target) == ("LIVE-BENCH", "bench"), v3
+    assert (v3.cls, v3.target, v3.drill_on) == ("HAND-DRILL", "", "bench"), v3
+    assert sigs["V3"] not in {s for _o, _p, s in model.targets["bench"]["queue"]}
 
 
 def test_a_hand_run_ops_vm_command_is_a_hand_drill_with_no_runner(root):
@@ -257,7 +260,7 @@ def test_a_hand_run_ops_vm_command_is_a_hand_drill_with_no_runner(root):
     assert (row.cls, row.target) == ("HAND-DRILL", ""), row
     text = S.render(model)
     assert WN.survey_rows(text)[sigs["V4"]][0] == "HAND-DRILL"
-    assert "### HAND-DRILL (1 boxes)" in text
+    assert "### HAND-DRILL (2 boxes)" in text
     assert "### VMCHECK-SUITE (2 boxes)" in text
 
 
@@ -1207,11 +1210,24 @@ def test_control_no_note_compiles_as_before(root):
 
 
 def test_a_live_proof_box_of_a_plan_that_touches_no_surface_is_a_hand_drill_not_a_bench_box():
-    """Control (defect #397134b4): the recorder refuses `live-proof bench account-smoke` for a plan whose Owns reach no account surface, so the survey must not staff a bench runner for it. Red when `route_live` trusts the accept alone."""
-    block = "- [ ] L1 [live] smoke\n  Accept: live-proof bench account-smoke\n"
-    assert S._no_surface_reason(block, ("docs/fx/**",), "LIVE-BENCH")
-    assert S._no_surface_reason(block, (), "LIVE-BENCH")
-    assert S._no_surface_reason(block, ("private/account/src/x.ts",), "LIVE-BENCH") == ""
+    """Control (defect #397134b4): the recorder refuses `live-proof bench account-smoke` for a plan whose Owns reach no account surface, so the proof cycle's rule (`wl_boxready.cycle_accept`, which the survey routes by) must refuse it too. Red when the rule trusts the accept alone."""
+
+    def text(owns):
+        return (
+            "# PLAN\nStatus: approved\nOwns: %s\nLive-Proof: bench -- the account smoke proves the fixture\n\n## Boxes\n"
+            "- [ ] L1 [live] smoke\n  Accept: live-proof bench account-smoke\n" % owns
+        )
+
+    def verdict(owns):
+        body = text(owns)
+        return B.cycle_accept(body, D.plan_boxes(body)[0].line)
+
+    for owns in ("docs/fx/**", "none -- nothing deployed"):
+        accept, why = verdict(owns)
+        assert accept is None
+        assert "touches no surface" in why
+    accept, why = verdict("private/account/src/x.ts")
+    assert (accept.target, accept.check, why) == ("bench", "account-smoke", "")
 
 
 def test_after_re_reads_hyphenated_letter_ids():
@@ -1240,18 +1256,62 @@ def test_a_live_proof_box_of_a_plan_owning_no_surface_leaves_the_bench_queue_thr
     assert SIG["LP"] not in {s for _o, _p, s in model.targets["bench"]["queue"]}
 
 
-def test_an_unreadable_registry_keeps_the_route_and_says_so_on_stderr(monkeypatch, capsys):
-    """Review 2c04ef3b.2: the swallowed failure is reported; the control, a readable registry, is silent."""
-    block = "- [ ] L1 [live] smoke\n  Accept: live-proof bench account-smoke\n"
-    assert S._no_surface_reason(block, ("docs/fx/**",), "LIVE-BENCH")
-    assert capsys.readouterr().err == ""
+def test_an_unreadable_proof_rule_keeps_the_route_and_says_so_on_stderr(root, monkeypatch, capsys):
+    """Review 2c04ef3b.2: a proof rule that cannot load is reported, and the box keeps its accept's route; the control, a loadable rule, is silent."""
+    assert _row(_compile(root), "LP").cls == "LIVE-BENCH"
+    assert "could not be read" not in capsys.readouterr().err
 
-    def broken(*_args):
-        message = "planted registry failure"
+    def broken(*_args, **_kw):
+        message = "planted proof-module failure"
         raise ImportError(message)
 
-    monkeypatch.setattr("importlib.util.spec_from_file_location", broken)
-    assert S._no_surface_reason(block, ("docs/fx/**",), "LIVE-BENCH") == ""
+    monkeypatch.setattr(B, "live_tier_modules", broken)
+    assert _row(_compile(root), "LP").cls == "LIVE-BENCH"
     err = capsys.readouterr().err
-    assert "account-smoke" in err
-    assert "planted registry failure" in err
+    assert "could not be read" in err
+    assert "planted proof-module failure" in err
+
+
+# ---- one selection: the survey's LIVE-BENCH boxes are the boxes the proof cycle collects (worklist #4a985ab0) ----
+
+_AGREE_HEAD = (
+    "# PLAN\nStatus: approved\nOwner: d778be9d\nDepends-On: no-dep -- stands alone in this fixture\n"
+    "Priority: P2 -- seed\nConcurrency: parallel\nOwns: private/account/src/{name}.ts\n%s\n## Boxes\n"
+)
+_AGREE_PLANS = {
+    # Declares bench: its live-proof box is collected, its enterprise-proof boxes are not.
+    "agree-declared": (_AGREE_HEAD % "Live-Proof: bench -- the account smoke proves the fixture\n")
+    + "- [ ] LP-bench [live] Fresh bench receipt for the fixture.\n"
+    "  Accept: live-proof bench account-smoke\n"
+    "- [ ] V5 [live] Rings: four fake companies across the rings.\n"
+    "  Accept: `./run.sh enterprise proof release --bench` rc 0.\n"
+    "- [ ] R1 [live] Region-loss across regions. Accept: `./run.sh enterprise proof region-loss --bench` rc 0\n"
+    "- [ ] X1 [lead] Deploy the preview tier to bench.\n"
+    "  Local-route: deploy-bench -- the branch tree is deployed to bench\n"
+    "  Accept: `./run.sh enterprise proof signer --bench` rc 0.\n",
+    # Declares no live target: the recorder refuses its live-proof box, so the cycle leaves it out.
+    "agree-undeclared": (_AGREE_HEAD % "")
+    + "- [ ] LP-benchm [live] The plan's bench live proof against the eu bench deploy.\n"
+    "  Accept: live-proof bench account-smoke\n",
+}
+
+
+def test_the_survey_bench_queue_is_the_set_the_proof_cycle_collects(tmp_path):
+    """Defect #4a985ab0: the survey counted 10 startable bench boxes and the Stop hook ordered a bench runner for them, while the bench proof cycle collected 3. The survey staffed `enterprise proof ... --bench` accepts (no `live-proof` line, so the cycle never runs them) and a `live-proof bench` box of a plan whose `Live-Proof:` declares no bench (the recorder refuses it). Both sides now read one rule, `wl_boxready.cycle_accept`; red when the survey routes by its own reading of the Accept line."""
+    proof_cycle = syspath.import_from_ci("rediacc_ci.dev.proof_cycle")
+    root = _plan_root(tmp_path, _AGREE_PLANS, list(_AGREE_PLANS))
+    collected = {(b.plan, b.sig) for b in proof_cycle.collect_boxes(root, ["bench"])}
+    first = _compile(root, bindings={})
+    # The judge answers LIVE-BENCH for every box no rule decides, as it did for the survey of the defect.
+    answers = [
+        S.judgment_row(r, "LIVE-BENCH", "a bench run", "t", "2026-12-13T21:39:00Z")
+        for r in first.rows
+        if r.cls == "UNSURE"
+    ]
+    model = _compile(root, bindings={}, judgments=answers)
+    surveyed = {(r.plan, r.sig) for r in model.rows if r.cls == "LIVE-BENCH"}
+    assert surveyed == collected
+    assert len(collected) == 1
+    drills = {r.id: r for r in model.rows if r.cls == "HAND-DRILL"}
+    assert set(drills) == {"V5", "R1", "X1", "LP-benchm"}, drills
+    assert {r.drill_on for r in drills.values()} == {"bench"}

@@ -20,7 +20,7 @@ THE RULE ORDER, first match wins, and the rule's name is in each row's evidence:
 
 Boxes are keyed on (plan, sig): the `LP-<target> [live]` receipts share one sig across plans.
 
-THE ACCEPT ROUTE (worklist #e1ff7b2e). A runner is staffed for a LIVE target only to have the proof cycle record its boxes, and the cycle's collector (`proof_cycle.collect_boxes`) takes only an `Accept: live-proof <target> <check>` line; `vm` is the lane that writes the vm:check receipt, not a recorder target. So every row a rule or a judge classes LIVE-<target> is routed by its Accept lines (`accept_route`, first match wins): a `live-proof <target> <check>` accept moves it to that target, and an `enterprise proof ... --bench` accept to LIVE-BENCH. A row of any LIVE class with neither becomes VMCHECK-SUITE when an accept runs `npm run vm:check` or its `Local-route:` names the `vm-check` runner: it is owed to the VERIFIED receipt the cycle's vm lane writes, the receipt the `verified-vmcheck` need reads, and the lead ticks it from that receipt. Any other LIVE row (an `rdc` verb, a drill script, a curl, an e2e suite, no accept at all) becomes HAND-DRILL, which the lead runs by hand on the target the row names (`HAND-DRILL (on <target>)` in its group cell, `(on <target>)` in the HAND-DRILL list, `run by hand on <target>` in its evidence; `Row.drill_on`). Neither class has a target, so neither enters a target's queue or raises a runner demand. Bench, hostinger and prod rows route the same way as VM rows: the cycle collects none of them without a live-proof accept either. The row's rule is unchanged and its evidence ends with the route. Both classes are still owed a live run, so an open box of either is an "open live box" for rules 5 and 6 (LIVE_RUN_CLASSES).
+THE ACCEPT ROUTE (worklist #e1ff7b2e). A runner is staffed for a LIVE target only to have the proof cycle record its boxes, and the cycle's collector (`proof_cycle.collect_boxes`) takes only an `Accept: live-proof <target> <check>` line; `vm` is the lane that writes the vm:check receipt, not a recorder target. So every row a rule or a judge classes LIVE-<target> is routed by its Accept lines (`accept_route`, first match wins): a `live-proof <target> <check>` accept moves it to that target, and for a recorder target (bench, hostinger) only when `wl_boxready.cycle_accept`, the rule `collect_boxes` itself calls, takes the box (the sub-line form, the target in the plan's `Live-Proof:`, the plan's Owns reaching the check's surfaces); otherwise the row is a HAND-DRILL whose evidence names the refusal. An `enterprise proof ... --bench` accept is a HAND-DRILL on bench: no live-proof check records it (worklist #4a985ab0, where the survey counted 10 startable bench boxes and the cycle collected 3). A row of any LIVE class with neither becomes VMCHECK-SUITE when an accept runs `npm run vm:check` or its `Local-route:` names the `vm-check` runner: it is owed to the VERIFIED receipt the cycle's vm lane writes, the receipt the `verified-vmcheck` need reads, and the lead ticks it from that receipt. Any other LIVE row (an `rdc` verb, a drill script, a curl, an e2e suite, no accept at all) becomes HAND-DRILL, which the lead runs by hand on the target the row names (`HAND-DRILL (on <target>)` in its group cell, `(on <target>)` in the HAND-DRILL list, `run by hand on <target>` in its evidence; `Row.drill_on`). Neither class has a target, so neither enters a target's queue or raises a runner demand. Bench, hostinger and prod rows route the same way as VM rows: the cycle collects none of them without a live-proof accept either. The row's rule is unchanged and its evidence ends with the route. Both classes are still owed a live run, so an open box of either is an "open live box" for rules 5 and 6 (LIVE_RUN_CLASSES).
 
 THE ELEVEN-GROUP CELL. `wl_writersnow.survey_rows` reads a section 1 row by the first token of its group cell, and only the eleven survey groups (`wl_writersnow.SURVEY_GROUPS`, the eleven groups of /writers-now, VMCHECK-SUITE and HAND-DRILL among them) are tokens. A class outside them is therefore written behind its group, `CODE (CODE-START)`, `CODE (HELD)`, `PRESENT (IN-LEASE)`, `PRESENT (LANDED-UNTICKED local)`: a held box reads as CODE (what `held_clusters` needs to call it a cluster's own box), and a leased or landed box reads as PRESENT, the lead's group, so `missed_ready` never offers written work to a new writer. An unjudged UNSURE row names no group.
 
@@ -400,7 +400,7 @@ def accept_kind(block: str) -> str:
 
 
 def accept_route(block: str, route=()) -> tuple[str, str]:
-    """(class, why) the box's Accept lines route it to (module docstring, THE ACCEPT ROUTE), ("", "") when they name no route. First match wins: a `live-proof <target> <check>` accept -> that target's LIVE class; an `enterprise proof ... --bench` accept -> LIVE-BENCH; an `npm run vm:check` accept, or the `vm-check` runner in `route` (the box's `Local-route:` ids) -> VMCHECK-SUITE."""
+    """(class, why) the box's Accept lines route it to (module docstring, THE ACCEPT ROUTE), ("", "") when they name no route. First match wins: a `live-proof <target> <check>` accept -> that target's LIVE class (for a recorder target, only once `wl_boxready.cycle_accept` agrees, in `route_live`); an `npm run vm:check` accept, or the `vm-check` runner in `route` (the box's `Local-route:` ids) -> VMCHECK-SUITE. An `enterprise proof ... --bench` accept routes nowhere: no live-proof check records it, so the cycle never runs it and it is a hand drill on bench (`drill_target`)."""
     accepts = [a.strip() for a in ACCEPT_RE.findall(_plain(block))]
     for acc in accepts:
         m = LIVE_PROOF_ACCEPT_RE.search(acc)
@@ -410,9 +410,6 @@ def accept_route(block: str, route=()) -> tuple[str, str]:
                 "re.Match[str]", m
             ).group(1)
     for acc in accepts:
-        if ENTERPRISE_BENCH_RE.search(acc):
-            return live_class("bench"), "the accept is an enterprise proof run against bench"
-    for acc in accepts:
         if VMCHECK_ACCEPT_RE.search(acc):
             return VMCHECK_SUITE, "the accept is npm run vm:check, owed to its receipt"
     if VMCHECK_RUNNER in route:
@@ -420,43 +417,11 @@ def accept_route(block: str, route=()) -> tuple[str, str]:
     return "", ""
 
 
-_LIVE_PROOF_CHECK_RE = re.compile(r"(?<![\w-])live-proof\s+([A-Za-z][\w-]*)\s+([\w-]+)")
-
-
-def _no_surface_reason(block: str, plan_owns, routed: str) -> str:
-    """Why a box a `live-proof <target> <check>` accept routed to LIVE-<target> is not one the proof cycle can record, or "". The recorder refuses a box whose plan `Owns:` touches no surface the check covers and the target admits ("touches no surface"), and the collector leaves it out, so staffing a runner for it only produces a refusal; it is run by hand once the plan owns the surface. Any failure to read the registry leaves the route unchanged and says so on stderr."""
-    if routed not in LIVE_CLASSES:
-        return ""
-    m = _LIVE_PROOF_CHECK_RE.search(_plain(block))
-    if not m:
-        return ""
-    target = ALIAS_TARGET.get(m.group(1).lower())
-    try:
-        import importlib.util
-
-        hop = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
-        spec = importlib.util.spec_from_file_location("_rediacc_syspath", hop)
-        hopmod = importlib.util.module_from_spec(cast("importlib.machinery.ModuleSpec", spec))
-        cast("Any", spec).loader.exec_module(hopmod)
-        lt = hopmod.import_from_ci("rediacc_ci.proof.live_tier")
-        check = lt.registry().get(m.group(2))
-        if check is None or not target or lt.plan_reaches(plan_owns, check, target):
-            return ""
-    except Exception as exc:
-        print(
-            "wl_survey: the no-surface check of %s was skipped (%r), so the box keeps its accept's route"
-            % (m.group(2), exc),
-            file=sys.stderr,
-        )
-        return ""
-    return (
-        "the plan's Owns touches no surface check %s covers on %s, so the recorder would refuse it; run by hand on %s"
-        % (
-            m.group(2),
-            target,
-            target,
-        )
-    )
+def drill_target(block: str, cls: str) -> str:
+    """The target a HAND-DRILL row is run by hand on: bench for an `enterprise proof ... --bench` accept (the Enterprise tooling drives bench whatever the box text names), else the target of the LIVE class `cls` the rules or a judge gave it."""
+    if any(ENTERPRISE_BENCH_RE.search(a) for a in ACCEPT_RE.findall(_plain(block))):
+        return "bench"
+    return cls[len(LIVE_PREFIX) :].lower() if cls.startswith(LIVE_PREFIX) else ""
 
 
 def default_trees(root) -> list[str]:
@@ -696,7 +661,7 @@ class _Compiler:
         if cls in LIVE_CLASSES:
             routed, why = self.route_live(box, cls)
             if routed != cls:
-                drill_on = cls[len(LIVE_PREFIX) :].lower() if routed == HAND_DRILL else ""
+                drill_on = drill_target(box.block, cls) if routed == HAND_DRILL else ""
                 cls = routed
                 evidence = "%s; %s -> %s" % (evidence, why, routed)
                 row = dataclasses.replace(row, cls=cls, drill_on=drill_on)
@@ -728,15 +693,25 @@ class _Compiler:
         )
 
     def route_live(self, box, cls) -> tuple[str, str]:
-        """(class, why) of a box a rule or a judge classed `cls`, one of the LIVE classes, after THE ACCEPT ROUTE (module docstring): a live-proof or enterprise-bench accept moves it to the target it names; a box of any LIVE class with neither becomes VMCHECK-SUITE (a vm:check accept or `Local-route: vm-check`) or HAND-DRILL (anything else, the target named in the why), since the proof cycle collects only a live-proof accept."""
+        """(class, why) of a box a rule or a judge classed `cls`, one of the LIVE classes, after THE ACCEPT ROUTE (module docstring): a live-proof accept moves it to the target it names, and for a recorder target (`wl_plandeps.LIVE_TARGETS`) only when `wl_boxready.cycle_accept`, the proof cycle's own collector rule, takes the box; a box of any LIVE class without that becomes VMCHECK-SUITE (a vm:check accept or `Local-route: vm-check`) or HAND-DRILL (anything else, the target named in the why)."""
         route = self.D.box_github_wait(box.block, (), tuple(RUNNER_TARGET)).route
         routed, why = accept_route(box.block, route)
+        target = routed[len(LIVE_PREFIX) :].lower() if routed in LIVE_CLASSES else ""
+        if target in self.D.LIVE_TARGETS:
+            try:
+                accept, gap = self.B.cycle_accept(box.text, box.line)
+            except ImportError as exc:
+                print(
+                    "wl_survey: the proof cycle's rule could not be read for %s %s (%r), so the box keeps its accept's route"
+                    % (box.rel, box.id, exc),
+                    file=sys.stderr,
+                )
+                return routed, why
+            if accept is None:
+                return HAND_DRILL, "%s; run by hand on %s" % (gap, target)
         if routed:
-            gap = _no_surface_reason(box.block, box.plan_owns, routed)
-            if gap:
-                return HAND_DRILL, gap
             return routed, why
-        target = cls[len(LIVE_PREFIX) :].lower()
+        target = drill_target(box.block, cls)
         return HAND_DRILL, (
             "no live-proof %s accept, so the proof cycle collects nothing; run by hand on %s"
             % (target, target)
