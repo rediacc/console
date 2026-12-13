@@ -3018,3 +3018,6 @@ def test_a_lease_the_floor_set_aside_can_be_queued_again_while_the_batch_runs(
             after = True
         elif after and ev.get("event") == "deferred" and ev.get("id") == "f-2" and ev.get("n") == 1:
             raise AssertionError("entry 1's end re-listed the re-queued f-2 as deferred: %s" % ev)
+    assert after, (
+        "the re-queued enqueue (entry 3) was never read, so the loop above checked nothing"
+    )
