@@ -6,6 +6,7 @@ Nothing here touches a real checkout: `$REDIACC_CI_ROOT` points the verb at a fi
 from __future__ import annotations
 
 import datetime
+import fcntl
 import hashlib
 import json
 import os
@@ -17,13 +18,14 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 import types
 from typing import Any, NamedTuple, cast
 
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.dev import land_queue
+from rediacc_ci.dev import land_queue, lease_snapshot
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
 
@@ -597,12 +599,32 @@ def age_record(root, name):
     path.write_text(json.dumps(record), encoding="utf-8")
 
 
+def settle_snapshot(root, name, deadline_s=120.0):
+    """Wait for the detached snapshot build the `lease` verb starts (`lease_snapshot.spawn_write`) to finish. It runs `git status` with its cwd inside every lease tree, and a gc run that reads the process list meanwhile keeps the tree under rule 2 (`1 process(es) work inside it`), which under load turned `deleted 1` and `1 not fully removed` into `KEEP`. The build is done once the snapshot names the lease and its lock is free."""
+    target = lease_snapshot.snapshot_path(root)
+    lock = target.with_name(target.name + lease_snapshot.LOCK_SUFFIX)
+    stop = time.monotonic() + deadline_s
+    while time.monotonic() < stop:
+        try:
+            named = name in json.loads(target.read_text(encoding="utf-8"))["leases"]
+        except (OSError, ValueError, KeyError):
+            named = False
+        if named and lock.exists():
+            with open(lock, "a", encoding="utf-8") as handle:
+                fcntl.flock(handle, fcntl.LOCK_EX)
+            return
+        time.sleep(0.05)
+    message = "the snapshot build for lease %s did not finish in %ss" % (name, deadline_s)
+    raise AssertionError(message)
+
+
 def make_tree(repo, name, *, fresh=False):
     """A lease tree, aged by default, since most tests ask about the other rules and a fresh tree is kept whatever they say."""
     result = run_lease(repo.root, "--name", name)
     assert result.returncode == 0, result.stderr
     if not fresh:
         age_record(repo.root, name)
+    settle_snapshot(repo.root, name)
     return pathlib.Path(result.stdout.strip())
 
 
@@ -2783,7 +2805,7 @@ def test_gc_write_counts_a_tree_whose_removal_failed_as_not_deletable(gc_repo, m
     gc_in_process(monkeypatch, repo.root)
     monkeypatch.setattr(lease, "_rollback", lambda *_args: [])
     code, lines = lease.run_gc(repo.root, write=True)
-    assert code == 1
+    assert code == 1, lines
     assert lines[-1].startswith("1 row(s): 0 deletable, 0 kept, 1 not fully removed;"), lines[-1]
 
 
