@@ -34,7 +34,7 @@ describe('machine enrol passwordFrom', () => {
     delete process.env.ENROL_TEST_PW;
     vi.mocked(askPassword).mockReset();
     if (tty) Object.defineProperty(process.stdin, 'isTTY', tty);
-    else setTty(undefined);
+    else delete (process.stdin as { isTTY?: boolean }).isTTY;
   });
 
   it('reads the variable named by --password-env without prompting', async () => {

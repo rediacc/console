@@ -45,7 +45,7 @@ describe('provider add token intake', () => {
   afterEach(() => {
     delete process.env.TEST_PROVIDER_TOKEN;
     if (ttyDescriptor) Object.defineProperty(process.stdin, 'isTTY', ttyDescriptor);
-    else setTty(undefined);
+    else delete (process.stdin as { isTTY?: boolean }).isTTY;
   });
 
   it('stores the token read from the named environment variable', async () => {
