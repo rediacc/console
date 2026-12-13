@@ -1,6 +1,6 @@
 /**
  * Whether an element is on screen and its tab is shown, for the live islands: their timers run only then.
- * An element inside a `hidden` panel (a closed SystemTabs tab) is not intersecting, so it reads false too.
+ * An element inside a `hidden` container is not intersecting, so it reads false too.
  */
 import { type RefObject, useEffect, useState } from 'react';
 

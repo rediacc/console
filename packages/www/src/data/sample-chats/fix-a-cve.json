@@ -1,26 +1,53 @@
 {
   "id": "fix-a-cve",
-  "title": "Known exploited CVEs",
+  "title": "Known exploited vulnerabilities",
   "family": "health-check",
   "fixture": "synthetic",
-  "source": "Advisory check and fix strategies: docs security-advisories-fixes; approval: PLAN-ai-security-fixes-mobile.md. Message 1 is the reply while the fix is held, message 2 is the same reply resumed after the passkey approval.",
+  "source": "Strategy S1, rehearse on a fork then apply in place: agent/plans/PLAN-ai-security-fixes-mobile.md section G (the rehearsal fork is safe per riskOf and runs on its own; production waits for the passkey). The image update is told in words: no single rdc verb applies it. Message 3 resumes the held repo up after the passkey, so the site switches that row in place (live-sequence.ts resumeHeld) before its text. The check itself succeeds (exit 0) and reports the exposure in its verdicts: per contract.json `advisory check` exits 1 only when a repository could not be read.",
+  "intent": {
+    "worry": "I read about an exploited bug today. Are my servers exposed?",
+    "result": "billing-api fixed after one passkey. Re-check: not exposed."
+  },
   "messages": [
     {
       "role": "user",
-      "text": "Is anything exposed to known exploited CVEs?"
+      "text": "Is anything exposed to a known exploited vulnerability?"
     },
     {
       "role": "assistant",
-      "text": "billing-api is exposed to a known exploited CVE and mail is not. The fix is a rehearsal fork, and it waits for your passkey approval.",
+      "text": "billing-api is exposed and mail is not, so the fix is tried on a safe copy first. The copy now runs the fixed image v2.4.1.",
       "runs": [
         {
           "toolCallId": "c1",
-          "runId": "run-cve-01",
+          "runId": "run-cve-c1",
           "pathKey": "advisory check",
-          "commandLine": "rdc advisory check RDC-2026-0001 billing-api@eu-1 mail@eu-1",
-          "ok": false,
-          "rows": 2,
-          "summary": "billing-api@eu-1 exposed (listed in CISA KEV); mail@eu-1 unaffected"
+          "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1 mail@fra-1",
+          "ok": true,
+          "summary": "billing-api@fra-1  exposed (listed in CISA KEV); mail@fra-1         unaffected"
+        },
+        {
+          "toolCallId": "c2",
+          "runId": "run-cve-c2",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork billing-api@fra-1 --tag fix --up",
+          "ok": true,
+          "summary": "forked billing-api@fra-1 -> billing-api:fix, started (registry-only egress)"
+        },
+        {
+          "toolCallId": "c3",
+          "runId": "run-cve-c3",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health billing-api:fix@fra-1",
+          "ok": true,
+          "summary": "billing-api:fix@fra-1  healthy, 4 containers running"
+        },
+        {
+          "toolCallId": "c4",
+          "runId": "run-cve-c4",
+          "pathKey": "advisory check",
+          "commandLine": "rdc advisory check RDC-2026-0001 billing-api:fix@fra-1",
+          "ok": true,
+          "summary": "billing-api:fix@fra-1  unaffected (fixed image)"
         }
       ],
       "steps": [
@@ -31,81 +58,197 @@
               "toolName": "advisory_check",
               "input": {
                 "advisory-id": "RDC-2026-0001",
-                "refs": [
-                  "billing-api@eu-1",
-                  "mail@eu-1"
-                ]
+                "refs": ["billing-api@fra-1", "mail@fra-1"]
               },
-              "outcome": "warnings",
-              "exitCode": 1,
-              "rows": 2,
-              "handle": "run-cve-01",
-              "output": "billing-api@eu-1  exposed (listed in CISA KEV)\nmail@eu-1         unaffected"
-            },
-            {
-              "toolCallId": "c2",
-              "toolName": "repo_fork",
-              "input": {
-                "ref": "billing-api@eu-1",
-                "tag": "fix-RDC-2026-0001"
-              },
-              "outcome": "held",
-              "reason": "Waiting for passkey approval"
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c1",
+              "output": "billing-api@fra-1  exposed (listed in CISA KEV)\nmail@fra-1         unaffected"
             }
           ]
         },
         {
-          "textChars": 133
-        }
-      ],
-      "suggestions": [
+          "textChars": 82,
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "billing-api@fra-1",
+                "tag": "fix",
+                "up": true
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c2",
+              "output": "forked billing-api@fra-1 -> billing-api:fix, started (registry-only egress)"
+            }
+          ]
+        },
         {
-          "pathKey": "repo fork",
-          "params": {
-            "tag": "fix-RDC-2026-0001"
-          },
-          "positionals": {
-            "ref": "billing-api@eu-1"
-          },
-          "commandLine": "rdc repo fork billing-api@eu-1 --tag fix-RDC-2026-0001",
-          "label": "Rehearse the fix on a fork"
+          "textChars": 41,
+          "calls": [
+            {
+              "toolCallId": "c3",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "billing-api:fix@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c3",
+              "output": "billing-api:fix@fra-1  healthy, 4 containers running"
+            },
+            {
+              "toolCallId": "c4",
+              "toolName": "advisory_check",
+              "input": {
+                "advisory-id": "RDC-2026-0001",
+                "refs": ["billing-api:fix@fra-1"]
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c4",
+              "output": "billing-api:fix@fra-1  unaffected (fixed image)"
+            }
+          ]
         }
       ]
     },
     {
       "role": "assistant",
-      "text": "Approved with your passkey, that one command ran and billing-api is untouched. Apply the fix on fix-RDC-2026-0001 first, then promote it.",
+      "text": "The copy is not exposed, so a snapshot of billing-api comes next. Starting billing-api on the fixed image needs your passkey.",
       "runs": [
         {
-          "toolCallId": "c2",
-          "runId": "run-cve-02",
+          "toolCallId": "c5",
+          "runId": "run-cve-c5",
           "pathKey": "repo fork",
-          "commandLine": "rdc repo fork billing-api@eu-1 --tag fix-RDC-2026-0001",
+          "commandLine": "rdc repo fork billing-api@fra-1 --immutable --tag before-fix",
           "ok": true,
-          "rows": 1,
-          "summary": "forked billing-api@eu-1 -> billing-api:fix-RDC-2026-0001"
+          "summary": "forked billing-api@fra-1 -> billing-api:before-fix (immutable snapshot)"
+        }
+      ],
+      "steps": [
+        {
+          "textChars": 66,
+          "calls": [
+            {
+              "toolCallId": "c5",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "billing-api@fra-1",
+                "immutable": true,
+                "tag": "before-fix"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c5",
+              "output": "forked billing-api@fra-1 -> billing-api:before-fix (immutable snapshot)"
+            }
+          ]
+        },
+        {
+          "textChars": 59,
+          "calls": [
+            {
+              "toolCallId": "c6",
+              "toolName": "repo_up",
+              "input": {
+                "ref": "billing-api@fra-1"
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "repo up",
+          "params": {},
+          "positionals": {
+            "ref": "billing-api@fra-1"
+          },
+          "commandLine": "rdc repo up billing-api@fra-1",
+          "label": "Start billing-api on the fixed image"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "billing-api now runs the fixed image v2.4.1. It is no longer exposed, and the snapshot before-fix stays in case a rollback is needed.",
+      "runs": [
+        {
+          "toolCallId": "c6",
+          "runId": "run-cve-c6",
+          "pathKey": "repo up",
+          "commandLine": "rdc repo up billing-api@fra-1",
+          "ok": true,
+          "summary": "billing-api@fra-1  started on the fixed image"
+        },
+        {
+          "toolCallId": "c7",
+          "runId": "run-cve-c7",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health billing-api@fra-1",
+          "ok": true,
+          "summary": "billing-api@fra-1  healthy, 4 containers running"
+        },
+        {
+          "toolCallId": "c8",
+          "runId": "run-cve-c8",
+          "pathKey": "advisory check",
+          "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1",
+          "ok": true,
+          "summary": "billing-api@fra-1  unaffected (fixed image)"
         }
       ],
       "steps": [
         {
           "calls": [
             {
-              "toolCallId": "c2",
-              "toolName": "repo_fork",
+              "toolCallId": "c6",
+              "toolName": "repo_up",
               "input": {
-                "ref": "billing-api@eu-1",
-                "tag": "fix-RDC-2026-0001"
+                "ref": "billing-api@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
-              "rows": 1,
-              "handle": "run-cve-02",
-              "output": "forked billing-api@eu-1 -> billing-api:fix-RDC-2026-0001"
+              "handle": "run-cve-c6",
+              "output": "billing-api@fra-1  started on the fixed image"
             }
           ]
         },
         {
-          "textChars": 137
+          "textChars": 45,
+          "calls": [
+            {
+              "toolCallId": "c7",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "billing-api@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c7",
+              "output": "billing-api@fra-1  healthy, 4 containers running"
+            },
+            {
+              "toolCallId": "c8",
+              "toolName": "advisory_check",
+              "input": {
+                "advisory-id": "RDC-2026-0001",
+                "refs": ["billing-api@fra-1"]
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c8",
+              "output": "billing-api@fra-1  unaffected (fixed image)"
+            }
+          ]
+        },
+        {
+          "textChars": 88
         }
       ]
     }

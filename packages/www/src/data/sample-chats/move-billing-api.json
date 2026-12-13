@@ -1,0 +1,56 @@
+{
+  "id": "move-billing-api",
+  "title": "Move billing-api to {targetCity}",
+  "family": "transfer",
+  "fixture": "migrate",
+  "hero": false,
+  "source": "Live migration timings: packages/www/public/assets/tutorials/tutorial-live-migration.cast (2 GB repo, 20.5 s downtime). The home Migrate tab tells this chat.",
+  "intent": {
+    "worry": "I have to move billing-api. It can't be down for long.",
+    "result": "billing-api runs in {targetCity} after 20.5 s of downtime."
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Move billing-api to {targetCity} with as little downtime as possible"
+    },
+    {
+      "role": "assistant",
+      "text": "Moving billing-api to {targetCity} while it keeps serving. billing-api now runs in {targetCity}, after 20.5 s of downtime for the final sync.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-move-02",
+          "pathKey": "repo migrate",
+          "commandLine": "rdc repo migrate billing-api@{source} --to {target}",
+          "ok": true,
+          "summary": "migrated billing-api@{source} -> {target} (2 GiB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
+        }
+      ],
+      "steps": [
+        {
+          "textChars": 59
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_migrate",
+              "input": {
+                "ref": "billing-api@{source}",
+                "to": "{target}"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-move-02",
+              "output": "migrated billing-api@{source} -> {target} (2 GiB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
+            }
+          ]
+        },
+        {
+          "textChars": 82
+        }
+      ]
+    }
+  ]
+}

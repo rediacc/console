@@ -1,21 +1,66 @@
 /**
  * The timeline of the website's live chat demo (LiveChatDemo.tsx), pure so it is testable without a browser.
  *
- * Per sample chat: the question types into the bar one character at a time, the bar clears ("sent"), the user
- * bubble appears, then each assistant reply grows one model step at a time (a command row, then the sentence the
- * model wrote after it), the finished chat holds, and the next chat starts. The last chat loops to the first.
+ * Two modes:
+ * - tour (the heroes): per sample chat, the question types into the bar one character at a time, the bar
+ *   clears ("sent"), the user bubble appears, then each assistant reply grows one model step at a time (a
+ *   command row, then the sentence the model wrote after it), the finished chat holds, fades out, and the next
+ *   chat types. The last chat loops to the first. The first state is the first chat complete and holding: the
+ *   server renders it, reduced motion keeps it, and with motion it holds once before the next chat types.
+ * - story (one chat told on its own, the vulnerability story in the home player): the question types, the chat
+ *   holds its start frame (the question, sent), grows, holds the end, fades out and types again.
  *
- * The first state is the first chat complete and holding: the server renders it (so the page has a real
- * conversation before any script runs), reduced motion keeps it with no timers, and with motion it holds once
- * before the next chat types, so hydration never swaps a full chat for an empty one.
+ * A chat with an intent (intent.ts) starts typing after its worry's cloud has faded in and paused (about 1.6 s),
+ * and holds its finished chat long enough for its last caption and then the 3 s result. After a tour's unlock the
+ * question waits in the bar for the same time with the cloud before it sends (`wait`). Under reduced motion a
+ * chat with an intent opens on its question typed in full beside the worry (reducedState).
+ *
+ * A reply that resumes a call an earlier reply held for an approval (same tool call id) does not draw a second
+ * command row: a passkey frame shows first, then the held row switches to its result in place, and only then
+ * does the resumed reply's text appear (blind panel round 0: "Waiting for approval" next to "Succeeded").
  */
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
+import { finalHoldOf, typeStartOf } from './intent';
+import { APPROVE_SHEET_MS, passkeyBeats, UNLOCK_SHEET_MS } from './passkey-moment';
 
-/** `typing`: `n` characters of the question are in the bar. `reveal`: frame `n` of the chat is shown. */
+/**
+ * One picture of a chat: the messages shown, and what it is about: a row waits for the passkey (`held`), the
+ * passkey moment is up over it (`approval`), or the held row just switched to its result (`resolved`).
+ */
+export interface ChatFrame {
+  messages: AiMessageBody[];
+  held?: boolean;
+  approval?: boolean;
+  resolved?: boolean;
+}
+
+/** What the timeline plays: each chat's frames, each chat's question, and the mode. */
+export interface LivePlan {
+  frames: ChatFrame[][];
+  questions: string[];
+  story: boolean;
+  /**
+   * A tour opens on the locked config and unlocks it with a passkey before the first question, once per page
+   * view: the portal's chat runs nothing while the config is locked (its composer is disabled with
+   * `lockedReason`, private/account/web/src/components/ai/chat/ConversationView.tsx).
+   */
+  unlock: boolean;
+  /** Per chat: it carries an intent (its worry's cloud and its result). None by default. */
+  intents?: readonly boolean[];
+}
+
+/**
+ * `unlock`: the locked config (`n` 0) and the passkey unlocking it (`n` 1), with the first question waiting in
+ * the bar; unlocked, it sends.
+ * `typing`: `n` characters of the question are in the bar. `reveal`: frame `n` of the chat is shown. `fade`:
+ * the finished frame `n` fades out before the loop moves on.
+ */
 export interface LiveState {
   chat: number;
-  phase: 'typing' | 'reveal';
+  phase: 'unlock' | 'typing' | 'reveal' | 'fade';
   n: number;
+  /** The question typed in full waits with its worry's cloud before it sends (after a tour's unlock). */
+  wait?: boolean;
 }
 
 /** Milliseconds per beat. */
@@ -26,28 +71,50 @@ export const LIVE_TIMING = {
   perChar: 35,
   /** After the last character, before the bar clears and the bubble appears. */
   send: 450,
-  /** After the user bubble, before the first reply step. */
-  think: 1000,
+  /**
+   * After the user bubble, before the first reply step: the tour's "One real rdc command runs" beat, at least
+   * a caption's reading time (blind panel round 1, fix 1: each caption at least 2.5 s).
+   */
+  think: 2500,
+  /** A story's start frame (the question, sent) holds this long with its first caption. */
+  start: 1500,
+  /** A row waiting for the passkey (round 1: it held 9 to 12 s). */
+  waiting: 3000,
+  /** The passkey moment (a pointer presses approve, the passkey sheet signs for 2.5 s) runs this long. */
+  approval: passkeyBeats(APPROVE_SHEET_MS).done,
+  /** The held row switched to Succeeded. */
+  succeeded: 3000,
+  /** The hero's locked config, before the unlock. */
+  locked: 1500,
+  /** The hero's unlock moment (its sheet stays up 1.5 s). */
+  unlock: passkeyBeats(UNLOCK_SHEET_MS).done,
+  /** Half of the loop's reset: the finished frame fades out over this, the next one fades in over the same. */
+  fade: 300,
 } as const;
 
 /**
  * Reading time, not a fixed beat (operator feedback 2026-12-13: some frames were gone before they could be read).
  * A frame stays up for what it newly added: about 215 words a minute for text and a fixed glance per command
- * row, inside a floor and a ceiling. The finished chat holds for its last addition plus a base, so a long reply
+ * row, inside a floor and a ceiling. The finished chat holds for its last addition plus a base, inside tighter
+ * bounds (blind panel round 0: a finished answer lingering 7 to 10 s read as a stall), so a long reply still
  * gets longer than a one-line answer.
  */
 export const LIVE_READING = {
   /** Per newly shown word of reply text (about 215 words a minute). */
   perWord: 280,
-  /** Per newly shown command row (read as a unit: command, badge, rows). */
-  perRow: 1600,
+  /**
+   * Per newly shown command row, read as a unit with the run picture under it: the picture plays in about 2.2 s
+   * (LiveChatStage.astro) and settles 1.2 s later (the families' SETTLE_MS), and the sentence after the row
+   * waits until it has settled (blind panel round 0: the answer showed while the picture still ran).
+   */
+  perRow: 3500,
   /** Bounds of one reply step. */
   stepMin: 1200,
   stepMax: 7000,
   /** The finished chat: base plus its last addition, inside these bounds. */
-  holdBase: 2200,
-  holdMin: 3500,
-  holdMax: 11000,
+  holdBase: 1500,
+  holdMin: 3000,
+  holdMax: 6000,
 } as const;
 
 const words = (text: string): number => text.split(/\s+/).filter(Boolean).length;
@@ -64,9 +131,9 @@ export function contentOf(messages: readonly AiMessageBody[]): { words: number; 
 }
 
 /** Milliseconds to read what frame `n` of a chat added over frame `n - 1`. */
-export function readingMsOf(frames: readonly AiMessageBody[][], n: number): number {
-  const now = contentOf(frames[n] ?? []);
-  const before = n > 0 ? contentOf(frames[n - 1] ?? []) : { words: 0, rows: 0 };
+export function readingMsOf(frames: readonly ChatFrame[], n: number): number {
+  const now = contentOf(frames[n]?.messages ?? []);
+  const before = n > 0 ? contentOf(frames[n - 1]?.messages ?? []) : { words: 0, rows: 0 };
   return (
     Math.max(0, now.words - before.words) * LIVE_READING.perWord +
     Math.max(0, now.rows - before.rows) * LIVE_READING.perRow
@@ -76,29 +143,118 @@ export function readingMsOf(frames: readonly AiMessageBody[][], n: number): numb
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
 /**
- * An assistant reply cut after its first `k` model steps, with the text those steps wrote (their `textChars`).
- * Run refs stay whole: a row is drawn only for a call in a kept step, so later calls stay hidden.
+ * An assistant reply cut after its first `k` model steps, with the text those steps wrote (their `textChars`)
+ * and the run refs of their calls only, so later calls stay hidden.
  */
 export function partialReply(body: AiMessageBody, k: number): AiMessageBody {
   const steps = body.steps ?? [];
   if (body.role !== 'assistant' || k >= steps.length) return body;
   const kept = steps.slice(0, k);
   const chars = kept.reduce((sum, step) => sum + (step.textChars ?? 0), 0);
-  return { ...body, text: body.text.slice(0, chars), steps: kept };
+  // A run ref whose call is in a later step leaves too: the list would draw it as a row after the text.
+  const calls = new Set(kept.flatMap((step) => (step.calls ?? []).map((call) => call.toolCallId)));
+  const runs = (body.runs ?? []).filter((run) => calls.has(run.toolCallId));
+  const { runs: _runs, ...rest } = body;
+  return {
+    ...rest,
+    text: body.text.slice(0, chars),
+    steps: kept,
+    ...(runs.length > 0 ? { runs } : {}),
+  };
+}
+
+type Step = NonNullable<AiMessageBody['steps']>[number];
+type Call = NonNullable<Step['calls']>[number];
+
+const callsOf = (body: AiMessageBody): Call[] => (body.steps ?? []).flatMap((s) => s.calls ?? []);
+
+/**
+ * A reply that resumes calls an earlier reply held (same tool call id): the earlier messages with each held call
+ * replaced in place by its resumed outcome (and its run ref), and the reply without those calls. Undefined when
+ * the reply resumes nothing.
+ */
+export function resumeHeld(
+  done: readonly AiMessageBody[],
+  reply: AiMessageBody
+): { done: AiMessageBody[]; rest: AiMessageBody } | undefined {
+  if (reply.role !== 'assistant') return undefined;
+  const held = new Set(
+    done.flatMap((m) =>
+      callsOf(m)
+        .filter((c) => c.outcome === 'held')
+        .map((c) => c.toolCallId)
+    )
+  );
+  const resumed = new Map(
+    callsOf(reply)
+      .filter((c) => held.has(c.toolCallId))
+      .map((c) => [c.toolCallId, c])
+  );
+  if (resumed.size === 0) return undefined;
+  const refs = (reply.runs ?? []).filter((r) => resumed.has(r.toolCallId));
+  const updated = done.map((m) => {
+    const mine = callsOf(m).filter((c) => c.outcome === 'held' && resumed.has(c.toolCallId));
+    if (mine.length === 0) return m;
+    const ids = new Set(mine.map((c) => c.toolCallId));
+    const steps = (m.steps ?? []).map((s) =>
+      s.calls
+        ? {
+            ...s,
+            calls: s.calls.map((c) =>
+              ids.has(c.toolCallId) ? (resumed.get(c.toolCallId) ?? c) : c
+            ),
+          }
+        : s
+    );
+    const runs = [...(m.runs ?? []), ...refs.filter((r) => ids.has(r.toolCallId))];
+    return { ...m, steps, runs };
+  });
+  const steps = (reply.steps ?? [])
+    .map((s): Step => {
+      const calls = s.calls?.filter((c) => !resumed.has(c.toolCallId));
+      const { calls: _drop, ...rest } = s;
+      return calls && calls.length > 0 ? { ...rest, calls } : rest;
+    })
+    .filter((s) => (s.textChars ?? 0) > 0 || (s.calls?.length ?? 0) > 0);
+  const runs = (reply.runs ?? []).filter((r) => !resumed.has(r.toolCallId));
+  const { runs: _runs, steps: _steps, ...base } = reply;
+  const rest: AiMessageBody = {
+    ...base,
+    ...(steps.length > 0 ? { steps } : {}),
+    ...(runs.length > 0 ? { runs } : {}),
+  };
+  return { done: updated, rest };
+}
+
+/** A frame, marked `held` when its newest step holds a call for the passkey. */
+function frameOf(messages: AiMessageBody[]): ChatFrame {
+  const steps = messages.at(-1)?.steps ?? [];
+  const newest = [...steps].reverse().find((step) => (step.calls?.length ?? 0) > 0);
+  const held = (newest?.calls ?? []).some((call) => call.outcome === 'held');
+  return held ? { messages, held } : { messages };
 }
 
 /**
  * The frames of one chat, in order: the user's first message alone, then each later message added and each
- * assistant reply growing step by step. The last frame is the whole chat.
+ * assistant reply growing step by step. A reply that resumes a held call adds the passkey frame and the
+ * switched row first (resumeHeld). The last frame is the whole chat as it finally reads.
  */
-export function framesOf(messages: readonly AiMessageBody[]): AiMessageBody[][] {
-  const frames: AiMessageBody[][] = [];
-  const done: AiMessageBody[] = [];
-  for (const message of messages) {
+export function framesOf(messages: readonly AiMessageBody[]): ChatFrame[] {
+  const frames: ChatFrame[] = [];
+  let done: AiMessageBody[] = [];
+  for (const original of messages) {
+    let message = original;
+    const resumed = resumeHeld(done, message);
+    if (resumed) {
+      frames.push({ messages: [...done], approval: true });
+      done = resumed.done;
+      frames.push({ messages: [...done], resolved: true });
+      message = resumed.rest;
+    }
     const count = message.role === 'assistant' ? (message.steps?.length ?? 0) : 0;
-    for (let k = 1; k < count; k++) frames.push([...done, partialReply(message, k)]);
-    done.push(message);
-    frames.push([...done]);
+    for (let k = 1; k < count; k++) frames.push(frameOf([...done, partialReply(message, k)]));
+    done = [...done, message];
+    frames.push(frameOf([...done]));
   }
   return frames;
 }
@@ -108,67 +264,215 @@ export function questionOf(messages: readonly AiMessageBody[]): string {
   return messages.find((m) => m.role === 'user')?.text ?? '';
 }
 
-/** The first chat complete: what the server renders, reduced motion keeps, and motion starts from. */
-export function initialState(frames: readonly AiMessageBody[][][]): LiveState {
-  return { chat: 0, phase: 'reveal', n: Math.max(0, (frames[0]?.length ?? 1) - 1) };
+/** The plan of the given chats; `story` tells the first chat alone, `unlock` opens a tour on the locked config. */
+export function planOf(
+  chats: readonly { messages: readonly AiMessageBody[]; intent?: unknown }[],
+  story = false,
+  unlock = false
+): LivePlan {
+  const told = story ? chats.slice(0, 1) : chats;
+  return {
+    frames: told.map((chat) => framesOf(chat.messages)),
+    questions: told.map((chat) => questionOf(chat.messages)),
+    story,
+    unlock: unlock && !story,
+    intents: told.map((chat) => Boolean(chat.intent)),
+  };
+}
+
+/** Whether chat `chat` carries an intent. */
+export function hasIntent(plan: LivePlan, chat: number): boolean {
+  return plan.intents?.[chat] ?? false;
+}
+
+/**
+ * The first state, what the server renders and motion starts from: a story's question typing; a tour's locked
+ * config when it unlocks first, else its first chat complete.
+ */
+export function initialState(plan: LivePlan): LiveState {
+  if (plan.story) return { chat: 0, phase: 'typing', n: 0 };
+  if (plan.unlock) return { chat: 0, phase: 'unlock', n: 0 };
+  return finalState(plan);
+}
+
+/**
+ * What reduced motion opens on: with an intent, the first chat's question typed in full beside its worry (the
+ * step control reaches the rest); else the first chat complete.
+ */
+export function reducedState(plan: LivePlan): LiveState {
+  if (!hasIntent(plan, 0)) return finalState(plan);
+  return { chat: 0, phase: 'typing', n: plan.questions[0]?.length ?? 0 };
+}
+
+/** The first chat complete: what reduced motion keeps without an intent. */
+export function finalState(plan: LivePlan): LiveState {
+  return { chat: 0, phase: 'reveal', n: Math.max(0, (plan.frames[0]?.length ?? 1) - 1) };
 }
 
 /** Whether the state shows the finished chat. */
-export function isHolding(state: LiveState, frames: readonly AiMessageBody[][][]): boolean {
-  return state.phase === 'reveal' && state.n >= (frames[state.chat]?.length ?? 1) - 1;
+export function isHolding(state: LiveState, plan: LivePlan): boolean {
+  return state.phase === 'reveal' && state.n >= (plan.frames[state.chat]?.length ?? 1) - 1;
+}
+
+/** After the fade: a story types its question again, a tour types the next chat's. */
+function afterFade(state: LiveState, plan: LivePlan): LiveState {
+  if (plan.story) return { chat: state.chat, phase: 'typing', n: 0 };
+  return { chat: (state.chat + 1) % Math.max(1, plan.frames.length), phase: 'typing', n: 0 };
+}
+
+function afterTyping(state: LiveState, plan: LivePlan): LiveState {
+  if (state.wait) return { chat: state.chat, phase: 'typing', n: state.n };
+  return state.n < (plan.questions[state.chat]?.length ?? 0)
+    ? { ...state, n: state.n + 1 }
+    : { chat: state.chat, phase: 'reveal', n: 0 };
 }
 
 /** The state after this one. */
-export function nextState(
-  state: LiveState,
-  frames: readonly AiMessageBody[][][],
-  questions: readonly string[]
-): LiveState {
-  if (state.phase === 'typing') {
-    return state.n < (questions[state.chat]?.length ?? 0)
-      ? { ...state, n: state.n + 1 }
-      : { chat: state.chat, phase: 'reveal', n: 0 };
+export function nextState(state: LiveState, plan: LivePlan): LiveState {
+  switch (state.phase) {
+    case 'unlock':
+      // Unlocked: the question already waiting in the bar sends.
+      return state.n === 0
+        ? { ...state, n: 1 }
+        : {
+            chat: 0,
+            phase: 'typing',
+            n: plan.questions[0]?.length ?? 0,
+            ...(hasIntent(plan, 0) ? { wait: true } : {}),
+          };
+    case 'typing':
+      return afterTyping(state, plan);
+    case 'fade':
+      return afterFade(state, plan);
+    case 'reveal':
+      return isHolding(state, plan) ? { ...state, phase: 'fade' } : { ...state, n: state.n + 1 };
   }
-  if (!isHolding(state, frames)) return { ...state, n: state.n + 1 };
-  return { chat: (state.chat + 1) % Math.max(1, frames.length), phase: 'typing', n: 0 };
+}
+
+function typingDelay(state: LiveState, plan: LivePlan): number {
+  // A chat with an intent shows its worry's cloud for its fade in and pause first (intent.ts).
+  if (state.n === 0 || state.wait) {
+    return typeStartOf(LIVE_TIMING.typeStart, hasIntent(plan, state.chat));
+  }
+  return state.n < (plan.questions[state.chat]?.length ?? 0)
+    ? LIVE_TIMING.perChar
+    : LIVE_TIMING.send;
 }
 
 /** How long the state shows before `nextState`. */
-export function delayOf(
-  state: LiveState,
-  frames: readonly AiMessageBody[][][],
-  questions: readonly string[]
-): number {
-  if (state.phase === 'typing') {
-    if (state.n === 0) return LIVE_TIMING.typeStart;
-    return state.n < (questions[state.chat]?.length ?? 0) ? LIVE_TIMING.perChar : LIVE_TIMING.send;
+export function delayOf(state: LiveState, plan: LivePlan): number {
+  switch (state.phase) {
+    case 'unlock':
+      return state.n === 0 ? LIVE_TIMING.locked : LIVE_TIMING.unlock;
+    case 'typing':
+      return typingDelay(state, plan);
+    case 'fade':
+      return LIVE_TIMING.fade;
+    case 'reveal':
+      return revealDelay(state, plan);
   }
-  const chat = frames[state.chat] ?? [];
-  if (isHolding(state, frames)) {
+}
+
+/**
+ * The heroes (a tour) keep every step at 3 s or less and hold each finished answer 2.5 to 3 s (round 3, item 8:
+ * one caption sat about 12 s); a story keeps its reading time. The passkey moment is never cut short.
+ */
+export const TOUR_PACE = { stepMax: 3000, holdMin: 2500, holdMax: 3000 } as const;
+
+function revealDelay(state: LiveState, plan: LivePlan): number {
+  const chat = plan.frames[state.chat] ?? [];
+  const ms = storyDelay(state, plan, chat);
+  if (isHolding(state, plan)) {
+    // The finished chat also holds its result's 3 s when it carries an intent.
+    const hold = plan.story ? ms : clamp(ms, TOUR_PACE.holdMin, TOUR_PACE.holdMax);
+    return finalHoldOf(hold, hasIntent(plan, state.chat));
+  }
+  if (plan.story || chat[state.n]?.approval) return ms;
+  return Math.min(ms, TOUR_PACE.stepMax);
+}
+
+function storyDelay(state: LiveState, plan: LivePlan, chat: readonly ChatFrame[]): number {
+  if (isHolding(state, plan)) {
     return clamp(
       LIVE_READING.holdBase + readingMsOf(chat, state.n),
       LIVE_READING.holdMin,
       LIVE_READING.holdMax
     );
   }
-  if (state.n === 0) return LIVE_TIMING.think;
+  if (state.n === 0) return plan.story ? LIVE_TIMING.start : LIVE_TIMING.think;
+  const frame = chat[state.n];
+  if (frame?.approval) return LIVE_TIMING.approval;
+  if (frame?.resolved) return LIVE_TIMING.succeeded;
+  if (frame?.held) return LIVE_TIMING.waiting;
   return clamp(readingMsOf(chat, state.n), LIVE_READING.stepMin, LIVE_READING.stepMax);
 }
 
-/** What the state draws: the bar's text, the messages, and whether a turn is running (Send shows as Stop). */
-export function viewOf(
-  state: LiveState,
-  frames: readonly AiMessageBody[][][],
-  questions: readonly string[]
-): { value: string; messages: AiMessageBody[]; running: boolean } {
-  if (state.phase === 'typing') {
-    return { value: (questions[state.chat] ?? '').slice(0, state.n), messages: [], running: false };
+/** What the state draws. */
+export interface LiveView {
+  /** The bar's text. */
+  value: string;
+  messages: AiMessageBody[];
+  /** A turn is running (Send shows as Stop). */
+  running: boolean;
+  /** The passkey prompt is up. */
+  approval: boolean;
+  /** The frame is fading out before the loop moves on. */
+  fading: boolean;
+  /** The config is locked, or the passkey is unlocking it; null once unlocked. */
+  unlock: 'locked' | 'unlocking' | null;
+}
+
+export function viewOf(state: LiveState, plan: LivePlan): LiveView {
+  if (state.phase === 'unlock') {
+    // The first question waits in the bar from the first frame, as in the portal's locked composer: a person
+    // is asking before the config is even unlocked (operator feedback, round 2).
+    const unlock = state.n === 0 ? 'locked' : 'unlocking';
+    const value = plan.questions[0] ?? '';
+    return { value, messages: [], running: false, approval: false, fading: false, unlock };
   }
+  if (state.phase === 'typing') {
+    return {
+      value: (plan.questions[state.chat] ?? '').slice(0, state.n),
+      messages: [],
+      running: false,
+      approval: false,
+      fading: false,
+      unlock: null,
+    };
+  }
+  const frame = plan.frames[state.chat]?.[state.n];
   return {
     value: '',
-    messages: frames[state.chat]?.[state.n] ?? [],
-    running: !isHolding(state, frames),
+    messages: frame?.messages ?? [],
+    running: state.phase === 'reveal' && !isHolding(state, plan),
+    approval: Boolean(frame?.approval),
+    fading: state.phase === 'fade',
+    unlock: null,
   };
+}
+
+/** How many captions a tour has: ask, run, see, answer (captionOf without cues). */
+export const TOUR_CAPTIONS = 4;
+
+/** The last cue at or before frame `n`. */
+function cueAt(cues: readonly number[], n: number): number {
+  let at = 0;
+  for (const [i, cue] of cues.entries()) if (cue <= n) at = i;
+  return at;
+}
+
+/**
+ * The caption the state shows; -1 while a tour unlocks (the unlock line shows in place of the numbered one).
+ * With `cues` (the frame index each caption starts at, ascending from 0), the last cue at or before the frame;
+ * typing shows the first. Without, the tour's four beats: the question typing, the turn running, the reply's
+ * rows, the finished answer.
+ */
+export function captionOf(state: LiveState, plan: LivePlan, cues?: readonly number[]): number {
+  if (state.phase === 'unlock') return -1;
+  if (state.phase === 'typing') return 0;
+  if (cues) return cueAt(cues, state.n);
+  if (state.phase === 'fade' || isHolding(state, plan)) return TOUR_CAPTIONS - 1;
+  return state.n === 0 ? 1 : 2;
 }
 
 /** The tool call id of a chat's first command row (the first call of its first assistant reply), if any. */
@@ -181,4 +485,51 @@ export function firstCallIdOf(messages: readonly AiMessageBody[]): string | unde
     }
   }
   return undefined;
+}
+
+/** How many caption beats chat `chat` has: its cues, or the tour's four. */
+export function beatsOf(cues?: readonly number[]): number {
+  return cues ? cues.length : TOUR_CAPTIONS;
+}
+
+/**
+ * The state that shows beat `beat` of chat `chat` (the step control's jump): a story's cue frame; in a tour the
+ * question typed in full, the question sent, the first reply step, or the finished chat.
+ */
+export function seekBeat(
+  plan: LivePlan,
+  chat: number,
+  beat: number,
+  cues?: readonly number[]
+): LiveState {
+  const last = Math.max(0, (plan.frames[chat]?.length ?? 1) - 1);
+  // A story's last caption shows its finished chat (and the summary card it ends on).
+  if (cues) {
+    const n = beat >= cues.length - 1 ? last : Math.min(last, cues[beat] ?? 0);
+    return { chat, phase: 'reveal', n };
+  }
+  if (beat <= 0) return { chat, phase: 'typing', n: plan.questions[chat]?.length ?? 0 };
+  if (beat === 1) return { chat, phase: 'reveal', n: 0 };
+  if (beat === 2) return { chat, phase: 'reveal', n: Math.min(1, last) };
+  return { chat, phase: 'reveal', n: last };
+}
+
+/**
+ * The state `delta` beats from this one (the step control's previous and next): past a chat's last beat a tour
+ * moves to the next chat's first, before its first to the previous chat's last; a story wraps within itself.
+ * From the hero's unlock, next is the first question and previous stays.
+ */
+export function stepBeat(
+  plan: LivePlan,
+  state: LiveState,
+  delta: number,
+  cues?: readonly number[]
+): LiveState {
+  if (state.phase === 'unlock') return delta > 0 ? seekBeat(plan, 0, 0, cues) : state;
+  const beats = beatsOf(cues);
+  const chats = Math.max(1, plan.frames.length);
+  const flat = state.chat * beats + captionOf(state, plan, cues) + delta;
+  const total = chats * beats;
+  const at = ((flat % total) + total) % total;
+  return seekBeat(plan, Math.floor(at / beats), at % beats, cues);
 }

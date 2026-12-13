@@ -17,18 +17,32 @@
   line-height: 1.5;
 }
 
+/* The portal's centered message column (about 760px), with the bar under it. */
 .lv-demo__inner {
   display: flex;
   flex-direction: column;
   height: 100%;
-  max-width: 920px;
+  max-width: calc(760px + 2 * var(--space-6));
   margin: 0 auto;
-  padding: var(--space-6) var(--space-6) var(--space-5);
+  padding: var(--space-8) var(--space-6) var(--space-5);
 }
 
+.lv-demo__view {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/*
+ * The bottom padding keeps the last line of a reply clear of the frame's edge when the list scrolls (blind
+ * panel round 0: a text line clipped under the card).
+ */
 .lv-demo__scroll {
   flex: 1;
   min-height: 0;
+  padding-bottom: var(--space-3);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -36,11 +50,16 @@
 
 .lv-demo__bar {
   flex: none;
-  /* The message list's width (max-w-3xl), so the bar lines up under it as in the portal. */
+  /* The message column's width, so the bar lines up under it as in the portal. */
   width: 100%;
-  max-width: 48rem;
   margin: 0 auto;
   padding-top: var(--space-4);
+}
+
+/* The numbered step line under the bar. */
+.lv-demo__caption {
+  flex: none;
+  padding-top: var(--space-3);
 }
 
 @media (max-width: 760px) {
@@ -50,57 +69,425 @@
 }
 
 /*
- * A run animation family replaying a fixture (src/components/live/FamilyReplay.tsx) inside a ProductStage body.
- * The portal draws the family about 360px wide in a run card; here the same picture is scaled up with `zoom`
- * (text, strokes and spacing together, so it reads as the product, only larger), centered, with the command
- * above and the caption below.
+ * A loop's reset: the finished frame fades out, the start frame fades in (300 ms each, the island's
+ * LIVE_TIMING.fade and REPLAY_TIMING.fadeMs), so a reset never reads as a glitch.
  */
-.lv-replay {
-  --lv-replay-zoom: 1.7;
+.lv-fade {
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
 
+.lv-fade[data-fading='true'] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-fade {
+    transition: none;
+  }
+}
+
+/*
+ * The approve button under a held row (ApproveButtonSlot.tsx): the package's ApprovalTapView draws it; the
+ * wrapper only places it and gives it the pressed look while the passkey moment presses it.
+ */
+.lv-approve {
+  margin-top: var(--space-2);
+}
+
+.lv-approve__target {
+  display: inline-block;
+  transition:
+    transform 120ms ease,
+    filter 120ms ease;
+}
+
+.lv-approve__target[data-pressed] {
+  transform: scale(0.96);
+  filter: brightness(0.92);
+}
+
+/*
+ * A command row whose run picture has not settled yet (ChatRunReplay.tsx marks it): its state pill reads
+ * "Running" (`--lv-running-label`, the aiTimeline catalog's `commandRunning`) in place of the stored outcome.
+ */
+[data-lv-running] [data-testid='ai-command-state'] {
+  position: relative;
+  border-color: var(--border);
+  background: transparent;
+  color: transparent;
+}
+
+[data-lv-running] [data-testid='ai-command-state']::after {
+  content: var(--lv-running-label);
   position: absolute;
   inset: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-family);
-  line-height: 1.5;
-}
-
-/* Centered as a block; the picture's reserved height (below) keeps the command and caption still while it grows. */
-.lv-replay__inner {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-6);
-  height: 100%;
-  padding: var(--space-6);
+  color: var(--muted-foreground);
 }
 
-.lv-replay__command {
-  margin: 0;
-  max-width: 100%;
-  padding: var(--space-2) var(--space-4);
+/*
+ * The locked config at the start of the hero (UnlockGate.tsx): the portal's compact locked notice over its
+ * unlock choice, centred over the empty chat.
+ */
+.lv-unlock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.lv-unlock__card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  width: min(24rem, 100%);
+  padding: var(--space-6);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+  text-align: center;
+}
+
+.lv-unlock__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.lv-unlock__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.lv-unlock__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.lv-unlock__line {
+  margin: 0 0 var(--space-2);
+  color: var(--muted-foreground);
   font-size: var(--font-size-sm);
+}
+
+.lv-unlock__card > :last-child {
+  width: 100%;
+}
+
+/*
+ * The passkey moment (PasskeyMoment.tsx): an arrow pointer glides to the approve button and presses it with a
+ * ripple, then a neutral passkey sheet rises over the dimmed chat, fills its progress and ticks. Beats:
+ * passkey-moment.ts (the pointer's glide matches the press beat, the fill the tick beat).
+ */
+.lv-moment {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.lv-moment__pointer {
+  position: absolute;
+  top: var(--lv-pointer-y);
+  left: var(--lv-pointer-x);
+  z-index: 3;
+  transition:
+    top 700ms cubic-bezier(0.3, 0.7, 0.3, 1),
+    left 700ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.lv-moment__pointer svg {
+  display: block;
+  fill: var(--foreground);
+  stroke: var(--background);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 20%));
+  transition: transform 120ms ease;
+}
+
+.lv-moment__pointer[data-pressing='true'] svg {
+  transform: scale(0.88);
+}
+
+.lv-moment__ripple {
+  position: absolute;
+  /* Centered on the arrow's tip (5, 3 in its 24-unit box). */
+  top: -13px;
+  left: -11px;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--primary);
+  border-radius: 999px;
+  animation: lv-ripple 450ms ease-out forwards;
+}
+
+@keyframes lv-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+.lv-moment__scrim {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* A 40% dark backdrop under a fully opaque sheet (round 3, item 1: the sheet read pale). */
+  background: rgb(0 0 0 / 40%);
+  animation: lv-fade-in 150ms ease-out;
+}
+
+.lv-moment__sheet {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  width: min(26rem, 92%);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  opacity: 1;
+  animation: lv-rise 150ms ease-out;
+}
+
+/* The exact command the passkey signs. */
+.lv-moment__command {
+  grid-column: 1 / -1;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: 400;
   overflow-wrap: anywhere;
 }
 
-.lv-replay__command code {
-  font-family: var(--font-family-mono);
+.lv-moment__sheet[data-ticked='true'] .lv-moment__text {
+  color: var(--primary);
+}
+
+.lv-moment__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+
+.lv-moment__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.lv-moment__progress {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--muted);
+}
+
+.lv-moment__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transform-origin: left;
+  animation: lv-fill var(--lv-fill-ms, 1100ms) ease-in-out forwards;
+}
+
+@keyframes lv-fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes lv-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Under reduced motion: one line under a chat that held a call for a passkey, in place of the moment. */
+.lv-demo__note {
+  flex: none;
+  margin: var(--space-3) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/*
+ * The step control (StepNav.tsx): previous, a dot per step (each a button that jumps to its picture), next and
+ * pause or play, over the numbered caption line. The dots keep a 24px hit area around a 8px mark.
+ */
+.lv-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.lv-nav__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.lv-nav__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.lv-nav__button:hover {
+  border-color: var(--border);
   color: var(--foreground);
 }
 
-.lv-replay__art {
-  width: 360px;
-  /* The tallest family end frame here (cow-clone: picture, names, note, result line) at its drawn size. */
-  min-height: 185px;
-  max-width: 100%;
-  zoom: var(--lv-replay-zoom);
+.lv-nav__button svg {
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
+.lv-nav__button:focus-visible,
+.lv-caption__dot:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/*
+ * Two lines are reserved and at most two show, so a chat's result ("Result · ...", IntentCloud.tsx) or a long
+ * caption never moves the controls or the frame. Inline flow, so a right-to-left page orders label and text.
+ */
+.lv-caption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-height: 3em;
+  margin: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.lv-caption__dots {
+  display: inline-flex;
+}
+
+.lv-caption__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lv-caption__dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background-color 300ms ease;
+}
+
+.lv-caption__dot[data-on='true']::before {
+  background: var(--primary);
+}
+
+.lv-caption__dot[aria-current='step']::before {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 25%, transparent);
+}
+
+.lv-caption__count {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lv-caption__sep {
+  margin-inline: var(--space-2);
+  color: var(--muted-foreground);
+}
+
+.lv-caption__text {
+  font-weight: 500;
+}
+
+/* A small note on the caption line (the hero's "rdc = the CLI on your servers"). */
+.lv-caption__tag {
+  display: inline-block;
+  margin-inline-start: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-xs, 0.75rem);
+  white-space: nowrap;
+}
+
+/*
+ * The parts of a large run picture (TabChatDemo.tsx): the figure, the caption and the step list in plain words.
+ */
 .lv-replay__figure {
   justify-content: center;
   margin: 0;
@@ -113,7 +500,7 @@
   text-align: center;
 }
 
-/* The run's steps, a dot each: drawn only where the families drop their picture (below 400px). */
+/* The run's steps, a dot each: beside the picture on a wide stage, under it below 400px, hidden otherwise. */
 .lv-replay__steps {
   display: none;
   margin: 0;
@@ -131,6 +518,7 @@
 
 .lv-replay__step::before {
   content: '';
+  flex: none;
   width: 8px;
   height: 8px;
   border: 1.5px solid var(--border);
@@ -159,42 +547,687 @@
   background: var(--run-failed);
 }
 
-@media (max-width: 1024px) {
-  .lv-replay {
-    --lv-replay-zoom: 1.4;
-  }
-}
-
-@media (max-width: 760px) {
-  .lv-replay {
-    --lv-replay-zoom: 1;
-  }
-
-  .lv-replay__inner {
-    gap: var(--space-4);
-    padding: var(--space-4) var(--space-3);
-  }
-}
-
-/* The families' own narrow breakpoint (theme.ts NARROW_LAYOUT_MAX_PX = 400). */
+/* The families' own narrow breakpoint (theme.ts NARROW_LAYOUT_MAX_PX = 400): the list under the picture. */
 @media (max-width: 399.98px) {
-  .lv-replay__art {
-    min-height: 0;
-  }
-
-  .lv-replay__steps {
-    display: flex;
-    flex-direction: column;
+  .lv-tabpic__steps {
     gap: var(--space-1);
   }
 }
 
-/* A family under the first command row of a sample chat: the run card's own size. */
+/* A family under the first command row of a sample chat, about 1.5 times the run card's size (round 2, item 12). */
 .lv-run {
-  max-width: 360px;
+  max-width: 540px;
   margin-top: var(--space-2);
+  /* Centred in the run card (operator feedback): the picture is the focus, not a left-docked footnote. */
+  margin-inline: auto;
 }
 
 .lv-run__figure {
   margin: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/*
+ * A home player chat told with a run picture (TabChatDemo.tsx): the run picture drawn large under its command row, the steps in
+ * plain words beside it where the card is wide. The zoom keeps the question, the card and the bar in the frame
+ * together (operator feedback, round 2).
+ */
+.lv-tabpic {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-6);
+  margin-top: var(--space-2);
+  container-type: inline-size;
+}
+
+.lv-tabpic__art {
+  flex: none;
+  width: 360px;
+  max-width: 100%;
+  zoom: 1.25;
+}
+
+.lv-tabpic__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+@media (max-width: 760px) {
+  .lv-tabpic {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .lv-tabpic__art {
+    zoom: 1;
+  }
+}
+
+/* The Fork tab's browser windows take the picture's place in the run card (TabChatDemo.tsx). */
+.lv-tabpic--windows {
+  display: block;
+}
+
+/* The message list and the bar, the frame of the narrow stage's sheet. */
+.lv-tabchat__body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/*
+ * A narrow stage has no room under the question for the windows: they rise as a sheet over the reply and the idle
+ * bar, its top placed just under the question (hidden until placed).
+ */
+.lv-tabchat__sheet {
+  position: absolute;
+  /* Past the bar's ring and shadow, so none of it shows at the sheet's edges. */
+  right: -8px;
+  bottom: -8px;
+  left: -8px;
+  z-index: 2;
+  padding: 4px 8px 8px;
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+  visibility: hidden;
+}
+
+.lv-tabchat__sheet[data-placed] {
+  visibility: visible;
+}
+
+/*
+ * Two small browser windows that tell what a fork's address means (ForkWindows.tsx; prefix lv-fw-): the live
+ * shop and its fork side by side in the portal's light chrome, the fork's inserted address segment in the fork
+ * tone (`--run-fork`). Every later line is laid out from the start and only shown, so a step never moves
+ * anything. Narrow (below 520px of its own width) the live shop shrinks to a strip above the fork: its address,
+ * its orders and its tag.
+ */
+.lv-fw {
+  container: lv-fw / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.lv-fw__pair {
+  display: grid;
+  /* The fork's address is the longer one. */
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: var(--space-3);
+}
+
+.lv-fw__win {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 6%);
+}
+
+.lv-fw__chrome {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--muted);
+}
+
+.lv-fw__dots {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.lv-fw__dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.lv-fw__bar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 11px;
+}
+
+.lv-fw__lock {
+  flex: none;
+  fill: none;
+  stroke: var(--muted-foreground);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.lv-fw__url {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lv-fw__ins {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: color-mix(in oklch, var(--run-fork) 16%, transparent);
+  color: var(--run-fork);
+  font-weight: 600;
+}
+
+.lv-fw__ins:empty {
+  display: none;
+}
+
+.lv-fw__chip {
+  flex: none;
+  padding: 1px 8px;
+  border: 1px solid var(--run-fork);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--run-fork);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.lv-fw__page {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px 10px;
+}
+
+.lv-fw__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lv-fw__logo {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--primary);
+}
+
+.lv-fw__shop {
+  font-weight: 600;
+}
+
+.lv-fw__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: auto;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.lv-fw__live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--success);
+}
+
+.lv-fw__version {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  transition:
+    color 300ms ease,
+    border-color 300ms ease;
+}
+
+.lv-fw__version[data-flipped] {
+  border-color: var(--run-fork);
+  color: var(--run-fork);
+  font-weight: 600;
+}
+
+/* The orders, with the live shop's tag or the fork's copy chip on the right. */
+.lv-fw__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.lv-fw__orders {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lv-fw__total {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lv-fw__label {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.lv-fw__count {
+  align-self: flex-start;
+  padding: 0 4px;
+  margin-left: -4px;
+  border-radius: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  animation: lv-fw-tick 900ms ease-out;
+}
+
+@keyframes lv-fw-tick {
+  from {
+    color: var(--run-original);
+  }
+}
+
+.lv-fw__events {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.lv-fw__tag {
+  flex: none;
+  padding: 0 8px;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.lv-fw__tag[data-tone='original'] {
+  color: var(--run-original);
+}
+
+.lv-fw__tag[data-tone='fork'] {
+  color: var(--run-fork);
+}
+
+.lv-fw__tries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.lv-fw__try {
+  padding: 0 8px;
+  border: 1px dashed var(--run-failed);
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  text-decoration: line-through;
+}
+
+.lv-fw__blocked {
+  padding: 2px 8px;
+  border-left: 3px solid var(--run-failed);
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--run-failed) 10%, transparent);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+/* Shown lines fade in; hidden ones keep their place. */
+.lv-fw__tag,
+.lv-fw__tries,
+.lv-fw__blocked,
+.lv-fw__chip {
+  transition: opacity 300ms ease;
+}
+
+.lv-fw [data-shown='false'] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* The fork's page before it loads: grey bars in its place. */
+.lv-fw__skeleton {
+  position: absolute;
+  inset: 12px;
+  display: none;
+  border-radius: 4px;
+  background: repeating-linear-gradient(to bottom, var(--muted) 0 10px, transparent 10px 22px);
+}
+
+.lv-fw__page[data-loaded='false'] > :not(.lv-fw__skeleton) {
+  visibility: hidden;
+}
+
+.lv-fw__page[data-loaded='false'] > .lv-fw__skeleton {
+  display: block;
+}
+
+.lv-fw__note {
+  margin: 0;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+@container lv-fw (max-width: 519.98px) {
+  .lv-fw__pair {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  /* The addresses wrap; the fork's keeps room for its second line, so the morph moves nothing. */
+  .lv-fw__dots {
+    display: none;
+  }
+
+  .lv-fw__url {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .lv-fw__win[data-side='fork'] .lv-fw__url {
+    min-height: 2.8em;
+  }
+
+  .lv-fw,
+  .lv-fw__page {
+    gap: 4px;
+  }
+
+  .lv-fw__page {
+    padding: 6px 10px 8px;
+  }
+
+  .lv-fw__note {
+    font-size: 11px;
+  }
+
+  /* The live shop as a strip: its address, then its orders and its tag on one line. */
+  .lv-fw__win[data-side='original'] .lv-fw__page {
+    padding: 4px 10px;
+  }
+
+  .lv-fw__win[data-side='original'] :is(.lv-fw__head, .lv-fw__label) {
+    display: none;
+  }
+
+  .lv-fw__win[data-side='original'] .lv-fw__row {
+    align-items: center;
+  }
+
+  .lv-fw__win[data-side='original'] .lv-fw__count {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-fw__count {
+    animation: none;
+  }
+
+  .lv-fw__version,
+  .lv-fw__tag,
+  .lv-fw__tries,
+  .lv-fw__blocked,
+  .lv-fw__chip {
+    transition: none;
+  }
+}
+
+/* A subtitle under a chat's first command row (the vulnerability check's "Known exploited ... · critical"). */
+.lv-row-note {
+  margin: var(--space-1) 0 0;
+  color: var(--warning, var(--muted-foreground));
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: 500;
+}
+
+/* The card a story ends on (LiveChatDemo.tsx SummaryCard): what was wrong, what changed, the re-check. */
+.lv-summary {
+  max-width: 48rem;
+  margin: var(--space-3) auto 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--run-original, var(--primary));
+  border-radius: 8px;
+  background: var(--card);
+  font-size: var(--font-size-sm);
+}
+
+.lv-summary__title {
+  margin: 0 0 var(--space-1);
+  font-weight: 600;
+}
+
+.lv-summary__lines {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The backup tab's closing proofs over the settled picture (BackupProof.tsx). */
+.lv-proof {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  margin-top: var(--space-1);
+  animation: lv-fade-in 200ms ease-out;
+}
+
+.lv-proof__art {
+  display: block;
+  max-width: 360px;
+}
+
+.lv-proof__line {
+  stroke: var(--muted-foreground);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lv-proof__line--ok {
+  stroke: var(--run-original, var(--primary));
+}
+
+.lv-proof__strike {
+  stroke: var(--destructive);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.lv-proof__tick-bg {
+  fill: color-mix(in srgb, var(--run-original, var(--primary)) 18%, var(--card));
+  stroke: var(--run-original, var(--primary));
+  stroke-width: 2;
+}
+
+.lv-proof__tick {
+  stroke: var(--run-original, var(--primary));
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lv-proof__label {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.lv-proof__struck {
+  color: var(--destructive);
+}
+
+/* The hint's swatch, the pale teal of the picture's changed cells (round 3, item 4). */
+.lv-replay__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--space-1);
+  border: 1.5px solid var(--run-original);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--run-original) 22%, var(--card));
+  vertical-align: -1px;
+}
+
+/* The storage under the fork windows: shared blocks in the original's tone, the fork's one block in its own. */
+.lv-fw__blocks {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  height: 22px;
+  margin-top: var(--space-3);
+}
+
+.lv-fw__block {
+  width: 26px;
+  height: 18px;
+  border: 1.5px solid var(--run-original);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--run-original) 22%, var(--card));
+}
+
+.lv-fw__block[data-tone='fork'] {
+  margin-left: var(--space-2);
+  border-color: var(--run-fork);
+  background: color-mix(in srgb, var(--run-fork) 25%, var(--card));
+}
+
+/* The home hero's one player (HomeChatPlayer.tsx): one chat at a time fills the stage. */
+.lv-player {
+  height: 100%;
+}
+
+/*
+ * A chat's worry while its question types (IntentCloud.tsx): centred in the empty canvas, a talk cloud beside a
+ * small thinking person. An absolute overlay, so it never moves the input or the frame; the cloud holds at most
+ * three lines at 14px. Both fade in over 200 ms and fade out (250 ms) as the user bubble appears.
+ */
+.lv-intent {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  pointer-events: none;
+  animation: lv-fade-in 200ms ease-out;
+  transition: opacity 250ms ease;
+}
+
+.lv-intent[data-state='out'] {
+  opacity: 0;
+}
+
+/* Line art in the portal's glyph style: the ink is the muted foreground, the thought in the brand tone. */
+.lv-intent__figure {
+  flex: none;
+  width: auto;
+  height: 64px;
+  color: var(--muted-foreground);
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lv-intent[data-size='small'] .lv-intent__figure {
+  height: 40px;
+}
+
+.lv-intent__thought {
+  stroke: var(--primary);
+}
+
+.lv-cloud {
+  position: relative;
+  max-width: min(70%, 22rem);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* At most three lines. */
+.lv-cloud__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* The tail: a small corner on the cloud's start side, toward the person. */
+.lv-cloud::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 5px);
+  inset-inline-start: -6px;
+  width: 10px;
+  height: 10px;
+  border-bottom: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  background: var(--muted);
+  transform: rotate(45deg);
+}
+
+[dir='rtl'] .lv-cloud::after {
+  transform: rotate(-135deg);
+}
+
+/* The user bubble appears as the cloud fades out. */
+.lv-demo__scroll [data-role='user'] {
+  animation: lv-fade-in 250ms ease-out;
+}
+
+/* Reduced motion: the person, the cloud and the typed question show together, without a fade. */
+.lv-intent[data-intent-cloud='static'] {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-intent,
+  .lv-demo__scroll [data-role='user'] {
+    animation: none;
+    transition: none;
+  }
 }

@@ -1,0 +1,176 @@
+/**
+ * The step control under a live picture (operator feedback, round 2): the numbered caption line ("2 of 5 · Fork
+ * shares the same disk blocks"), a dot per step that jumps to that step's picture, previous and next buttons and
+ * a pause or play toggle. Every control is a real button with a label; the arrow keys move along the dots (one
+ * tab stop, roving focus). A step pauses autoplay (use-autoplay.ts).
+ *
+ * `prefix` leads the line in place of the step count, for example the hero's "Chat 1 of 4" (round 3, item 9: a
+ * second count beside it was unreadable; the dots still show the chat's steps). `line` replaces the caption (the
+ * hero's unlock). `tag` adds a small note to the line, for example "rdc = the CLI on your servers". `lead` takes the
+ * whole line for a chat's intent (IntentCloud.tsx): "Result · <result>" in its last 3 s, "Why · <worry>" where the
+ * cloud has no room; label and text are separate strings, so a right-to-left page orders them itself. Under
+ * prefers-reduced-motion nothing plays, so the toggle is left out; the steps still work.
+ */
+import { type KeyboardEvent, useRef } from 'react';
+import { fill, progressOf, type StepCaptions } from './step-captions';
+
+export interface StepNavProps {
+  captions: StepCaptions;
+  /** The step shown; -1 for none (the dots stay, none is current). */
+  index: number;
+  /** Autoplay runs (the toggle shows Pause). */
+  playing: boolean;
+  /** Leave the toggle out (reduced motion). */
+  noToggle?: boolean;
+  prefix?: string;
+  line?: string;
+  tag?: string;
+  lead?: { label: string; text: string };
+  onSelect: (index: number) => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onToggle: () => void;
+}
+
+const ICON = {
+  prev: 'm15 18-6-6 6-6',
+  next: 'm9 18 6-6-6-6',
+  pause: 'M8 5v14M16 5v14',
+  play: 'm7 4 12 8-12 8z',
+};
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
+export function StepNav({
+  captions,
+  index,
+  playing,
+  noToggle = false,
+  prefix,
+  line,
+  tag,
+  lead,
+  onSelect,
+  onPrev,
+  onNext,
+  onToggle,
+}: StepNavProps) {
+  const dots = useRef<HTMLDivElement>(null);
+  const { nav, items } = captions;
+  const { count, text } = progressOf(captions, index);
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const move = { ArrowRight: 1, ArrowLeft: -1, Home: -index, End: items.length - 1 - index }[
+      event.key
+    ];
+    if (move === undefined) return;
+    event.preventDefault();
+    const next = Math.min(items.length - 1, Math.max(0, Math.max(0, index) + move));
+    onSelect(next);
+    dots.current?.querySelectorAll<HTMLButtonElement>('button')[next]?.focus();
+  };
+  return (
+    <div className="lv-nav" data-step-nav data-step={index}>
+      <div className="lv-nav__controls">
+        <button
+          type="button"
+          className="lv-nav__button"
+          aria-label={nav.previous}
+          onClick={onPrev}
+          data-step-prev
+        >
+          <Icon d={ICON.prev} />
+        </button>
+        <div
+          ref={dots}
+          className="lv-caption__dots"
+          role="group"
+          aria-label={nav.steps}
+          onKeyDown={onKey}
+        >
+          {items.map((item, i) => (
+            <button
+              key={item}
+              type="button"
+              className="lv-caption__dot"
+              data-on={i <= index ? 'true' : 'false'}
+              aria-label={fill(nav.step, { current: i + 1, text: item })}
+              aria-current={i === index ? 'step' : undefined}
+              tabIndex={i === Math.max(0, index) ? 0 : -1}
+              onClick={() => onSelect(i)}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          className="lv-nav__button"
+          aria-label={nav.next}
+          onClick={onNext}
+          data-step-next
+        >
+          <Icon d={ICON.next} />
+        </button>
+        {!noToggle && (
+          <button
+            type="button"
+            className="lv-nav__button"
+            aria-label={playing ? nav.pause : nav.play}
+            onClick={onToggle}
+          >
+            <Icon d={playing ? ICON.pause : ICON.play} />
+          </button>
+        )}
+      </div>
+      <p className="lv-caption" aria-live="off" data-lead={lead ? 'true' : undefined}>
+        {lead ? (
+          <>
+            <span className="lv-caption__count">{lead.label}</span>
+            <span className="lv-caption__sep">·</span>
+            <span className="lv-caption__text">{lead.text}</span>
+          </>
+        ) : (
+          <StepLine prefix={prefix} line={line} count={count} text={text} tag={tag} />
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** The caption line's usual words: the chat count or the step count, the caption, the tag. */
+function StepLine({
+  prefix,
+  line,
+  count,
+  text,
+  tag,
+}: {
+  prefix: string | undefined;
+  line: string | undefined;
+  count: string;
+  text: string;
+  tag: string | undefined;
+}) {
+  return (
+    <>
+      {prefix && (
+        <>
+          <span className="lv-caption__count">{prefix}</span>
+          <span className="lv-caption__sep">·</span>
+        </>
+      )}
+      {!prefix && line === undefined && (
+        <>
+          <span className="lv-caption__count">{count}</span>
+          <span className="lv-caption__sep">·</span>
+        </>
+      )}
+      <span className="lv-caption__text">{line ?? text}</span>
+      {tag && <span className="lv-caption__tag">{tag}</span>}
+    </>
+  );
+}

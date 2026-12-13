@@ -1,0 +1,58 @@
+{
+  "id": "safe-os-testing",
+  "title": "Try the updates on a copy of mail",
+  "family": "cow-clone",
+  "fixture": "repo-fork",
+  "source": "repo fork --up: contract.json (repo fork); a fork runs its own Docker daemon on the same host, so it tests package, image and app updates, not the host kernel (fact check, safe-os-testing). Docs risk-free-upgrades.md.",
+  "intent": {
+    "worry": "I want to try these updates before the live server",
+    "result": "A running fork of mail with its own Docker daemon.",
+    "alternates": [
+      "A database major version is due this week",
+      "A new base image may break the app"
+    ],
+    "alsoWhen": "A config change could take the service down"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Start a copy of mail so I can try the package updates before the live one gets them"
+    },
+    {
+      "role": "assistant",
+      "text": "mail:patch-test is running on par-1 with its own Docker daemon. Install the package and image updates there; the live mail is not touched.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-safe-os-testing-01",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork mail@par-1 --tag patch-test --up",
+          "ok": true,
+          "summary": "forked mail@par-1 -> mail:patch-test, started (3 containers)"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "mail@par-1",
+                "tag": "patch-test",
+                "up": true
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-safe-os-testing-01",
+              "output": "forked mail@par-1 -> mail:patch-test, started (3 containers)"
+            }
+          ]
+        },
+        {
+          "textChars": 138
+        }
+      ]
+    }
+  ]
+}

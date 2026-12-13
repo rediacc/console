@@ -4,6 +4,10 @@
   "family": "cow-clone",
   "fixture": "repo-fork",
   "source": "Fork timings: packages/www/public/assets/tutorials/tutorial-forking.cast (2 GB repo)",
+  "intent": {
+    "worry": "The upgrade ships Monday. I can't try it on the live shop.",
+    "result": "Upgrade tested on the copy. billing-api was not touched."
+  },
   "messages": [
     {
       "role": "user",
@@ -11,38 +15,39 @@
     },
     {
       "role": "assistant",
-      "text": "billing-api:upgrade-test is ready. It starts with an empty secrets map and can only reach container registries.",
+      "text": "Forking billing-api now. billing-api:upgrade is ready, with an empty secrets map and only container registries reachable.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-fork-01",
           "pathKey": "repo fork",
-          "commandLine": "rdc repo fork billing-api@eu-1 --tag upgrade-test",
+          "commandLine": "rdc repo fork billing-api@fra-1 --tag upgrade",
           "ok": true,
-          "rows": 1,
-          "summary": "forked billing-api@eu-1 -> billing-api:upgrade-test (2.0 GB) flush 80 ms, copy 64 ms, mount 168 ms"
+          "summary": "forked billing-api@fra-1 -> billing-api:upgrade (2 GiB) flush 80 ms, copy 64 ms, mount 168 ms"
         }
       ],
       "steps": [
+        {
+          "textChars": 25
+        },
         {
           "calls": [
             {
               "toolCallId": "c1",
               "toolName": "repo_fork",
               "input": {
-                "ref": "billing-api@eu-1",
-                "tag": "upgrade-test"
+                "ref": "billing-api@fra-1",
+                "tag": "upgrade"
               },
               "outcome": "ok",
               "exitCode": 0,
-              "rows": 1,
               "handle": "run-fork-01",
-              "output": "forked billing-api@eu-1 -> billing-api:upgrade-test (2.0 GB) flush 80 ms, copy 64 ms, mount 168 ms"
+              "output": "forked billing-api@fra-1 -> billing-api:upgrade (2 GiB) flush 80 ms, copy 64 ms, mount 168 ms"
             }
           ]
         },
         {
-          "textChars": 111
+          "textChars": 96
         }
       ]
     }

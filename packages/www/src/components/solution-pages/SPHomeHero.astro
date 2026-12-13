@@ -30,7 +30,7 @@
 import type { Language } from '../../i18n/types';
 import { createTranslator } from '../../i18n/utils';
 import ProductStage from '../stage/ProductStage.astro';
-import LiveChatStage from '../live/LiveChatStage.astro';
+import HomeChatStage from '../live/HomeChatStage.astro';
 
 interface Props {
   lang: Language;
@@ -46,8 +46,8 @@ const { t } = createTranslator(lang);
     <p class="sp-home-hero-sub">{t('home.hero.line')}</p>
   </div>
   <div class="sp-home-hero-stage">
-    <ProductStage lang={lang} id="home-hero" label={t('home.hero.stageLabel')}>
-      <LiveChatStage lang={lang} />
+    <ProductStage lang={lang} id="home-hero" label={t('home.hero.stageLabel')} recents="home">
+      <HomeChatStage lang={lang} />
     </ProductStage>
   </div>
 </section>

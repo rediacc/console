@@ -1,0 +1,152 @@
+/**
+ * A passkey approval acted out over a live picture: an arrow pointer glides from the lower right to `target`,
+ * presses it with a small ripple, then a neutral passkey sheet (a fingerprint, `sheetText`, the exact `command`
+ * it signs, a progress that ends in a "Passkey accepted" tick) rises opaque over a dark backdrop, and `onDone`
+ * runs (round 3, item 1: the prompt holds 2 s, the tick 0.4 s). The sheet is generic on purpose: it copies no
+ * operating system's or browser's dialog.
+ *
+ * Fills its positioned parent (`position: absolute; inset: 0`) and measures `target` against itself, so any
+ * stage can use it: the AI tab's approve button now, an "Unlock with passkey" moment later. A picture: hidden from
+ * assistive technology. Under prefers-reduced-motion it draws nothing; the host shows the end state and a note.
+ * Beats: passkey-moment.ts.
+ */
+import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
+import { Check, Fingerprint } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { APPROVE_SHEET_MS, passkeyBeats } from './passkey-moment';
+
+export interface PasskeyMomentProps {
+  /** The control the pointer presses; without one the pointer stays out and the sheet still shows. */
+  target: HTMLElement | null;
+  /** The sheet's one line, for example "Use your passkey to approve this one command". */
+  sheetText: string;
+  /** Runs when the moment ends. */
+  onDone?: () => void;
+  /** Runs at each beat, for a host that mirrors it (the target's busy look while the sheet is up). */
+  onBeat?: (beat: PasskeyBeat) => void;
+  /** How long the sheet stays up (passkey-moment.ts). */
+  sheetMs?: number;
+  /** The exact command the passkey signs, shown in the sheet; none for an unlock. */
+  command?: string;
+  /** The line the tick shows, for example "Passkey accepted". */
+  acceptedText?: string;
+}
+
+export type PasskeyBeat = 'origin' | 'move' | 'press' | 'sheet' | 'tick';
+type Beat = PasskeyBeat;
+
+/** The neutral passkey sheet: a fingerprint (a tick once accepted), its line, the command, the progress. */
+function PasskeySheet({
+  ticked,
+  text,
+  command,
+}: {
+  ticked: boolean;
+  text: string;
+  command: string | undefined;
+}) {
+  return (
+    <div className="lv-moment__scrim">
+      <div className="lv-moment__sheet" data-ticked={ticked}>
+        <span className="lv-moment__icon">
+          {ticked ? <Check aria-hidden="true" /> : <Fingerprint aria-hidden="true" />}
+        </span>
+        <span className="lv-moment__text">{text}</span>
+        {command && (
+          <code className="lv-moment__command" dir="ltr" lang="en">
+            {command}
+          </code>
+        )}
+        <span className="lv-moment__progress">
+          <span className="lv-moment__fill" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function PasskeyMoment({
+  target,
+  sheetText,
+  onDone,
+  onBeat,
+  sheetMs = APPROVE_SHEET_MS,
+  command,
+  acceptedText,
+}: PasskeyMomentProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const [beat, setBeat] = useState<Beat>('origin');
+  const [aim, setAim] = useState<{ x: number; y: number } | null>(null);
+  const done = useRef(onDone);
+  done.current = onDone;
+  const beatHook = useRef(onBeat);
+  beatHook.current = onBeat;
+  useEffect(() => beatHook.current?.(beat), [beat]);
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || !target) return;
+    const box = root.getBoundingClientRect();
+    const r = target.getBoundingClientRect();
+    setAim({ x: r.left - box.left + r.width * 0.6, y: r.top - box.top + r.height * 0.55 });
+  }, [target]);
+
+  useEffect(() => {
+    if (reduced) return;
+    const beats = passkeyBeats(sheetMs);
+    const order = ['move', 'press', 'sheet', 'tick'] as const;
+    const timers = order.map((b) => window.setTimeout(() => setBeat(b), beats[b]));
+    timers.push(window.setTimeout(() => done.current?.(), beats.done));
+    return () => {
+      for (const t of timers) window.clearTimeout(t);
+    };
+  }, [reduced, sheetMs]);
+
+  // The sheet's fill runs until the tick (set on the element: the site allows no inline style attribute).
+  useLayoutEffect(() => {
+    const beats = passkeyBeats(sheetMs);
+    rootRef.current?.style.setProperty('--lv-fill-ms', `${beats.tick - beats.sheet}ms`);
+  }, [sheetMs]);
+
+  // The pressed look on the target itself, for the press and while the sheet is up.
+  useEffect(() => {
+    if (!target) return;
+    const pressed = beat === 'press' || beat === 'sheet' || beat === 'tick';
+    target.toggleAttribute('data-pressed', pressed);
+    return () => target.removeAttribute('data-pressed');
+  }, [target, beat]);
+
+  // The pointer's place, set on the element (the site allows no inline style attribute): the lower right first,
+  // then the target, so the glide is a CSS transition.
+  const pointerRef = useRef<HTMLSpanElement>(null);
+  const at = beat === 'origin' || !aim ? null : aim;
+  useLayoutEffect(() => {
+    const el = pointerRef.current;
+    if (!el) return;
+    el.style.setProperty('--lv-pointer-x', at ? `${at.x}px` : '88%');
+    el.style.setProperty('--lv-pointer-y', at ? `${at.y}px` : '92%');
+  }, [at]);
+
+  if (reduced) return null;
+  const sheetUp = beat === 'sheet' || beat === 'tick';
+  return (
+    <div ref={rootRef} className="lv-moment" aria-hidden="true" data-passkey-moment={beat}>
+      {target && (
+        <span ref={pointerRef} className="lv-moment__pointer" data-pressing={beat === 'press'}>
+          <svg viewBox="0 0 24 24" width="22" height="22">
+            <path d="M5 3l14 8-6.2 1.6L10 19z" />
+          </svg>
+          {beat === 'press' && <span className="lv-moment__ripple" />}
+        </span>
+      )}
+      {sheetUp && (
+        <PasskeySheet
+          ticked={beat === 'tick'}
+          text={beat === 'tick' && acceptedText ? acceptedText : sheetText}
+          command={command}
+        />
+      )}
+    </div>
+  );
+}

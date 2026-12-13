@@ -12,8 +12,8 @@ import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
 export const REPLAY_FAMILIES = ['cow-clone', 'backup-vault', 'transfer', 'health-check'] as const;
 export type ReplayFamily = (typeof REPLAY_FAMILIES)[number];
 
-export function isReplayFamily(name: string): name is ReplayFamily {
-  return (REPLAY_FAMILIES as readonly string[]).includes(name);
+export function isReplayFamily(name: string | null): name is ReplayFamily {
+  return name !== null && (REPLAY_FAMILIES as readonly string[]).includes(name);
 }
 
 /** The scenarios tried, in order, when the one asked for is missing: an ending that went well reads best. */
@@ -36,7 +36,8 @@ export function pickScenario(
  * A sample chat's `fixture` as a fixture file name: the chats note a `frames.ts` fixture in words
  * ("frames (frames.ts, no named JSON fixture)"), the file name is the first word.
  */
-export function fixtureFileOf(note: string): string {
+export function fixtureFileOf(note: string | null): string {
+  if (note === null) return '';
   return note.trim().split(/\s+/)[0] ?? note;
 }
 
@@ -109,30 +110,36 @@ export interface RunData {
   readonly [key: string]: string | number;
 }
 
+/** One event with the invented value in place; undefined when it leaves (a fixture name, a hoisted name). */
+function inventedEvent(event: WireEvent, data: RunData): WireEvent | undefined {
+  if (event.type !== 'run_data') return event;
+  const key = event.key;
+  if (key !== undefined && key in data) {
+    return typeof data[key] === 'string' ? undefined : { ...event, value: data[key] };
+  }
+  return typeof event.value === 'string' ? undefined : event;
+}
+
 /**
  * The events with the website's invented names: a `run_data` value whose key is in `data` takes that value, any
- * other text value is dropped (a fixture's names never reach the site), numbers stay. Keys of `data` the stream
- * never reports are added after its plan, so the picture can name `eu-1` and `eu-2`.
+ * other text value is dropped (a fixture's names never reach the site), numbers stay. Invented names (text
+ * values) are reported right after the plan, wherever the stream reported them, and so are keys the stream never
+ * reports: the picture names its objects from the first frame and the labels never change mid-run (blind panel
+ * round 0: "Source" and "Fork" turned into repo names halfway). An invented number keeps its place in the
+ * stream, since a family may read it as an arrival (bytes sent).
  */
 export function inventRunData(events: readonly WireEvent[], data: RunData = {}): WireEvent[] {
-  const reported = new Set<string>();
+  const kept = new Set<string>();
   const out: WireEvent[] = [];
   for (const event of events) {
-    if (event.type !== 'run_data') {
-      out.push(event);
-      continue;
-    }
-    const key = event.key;
-    if (key !== undefined && key in data) {
-      reported.add(key);
-      out.push({ ...event, value: data[key] });
-    } else if (typeof event.value !== 'string') {
-      out.push(event);
-    }
+    const next = inventedEvent(event, data);
+    if (next === undefined) continue;
+    if (next !== event && next.key !== undefined) kept.add(next.key);
+    out.push(next);
   }
-  const missing = Object.keys(data).filter((key) => !reported.has(key));
-  if (missing.length === 0) return out;
-  const added: WireEvent[] = missing.map((key) => ({ type: 'run_data', key, value: data[key] }));
+  const early = Object.keys(data).filter((key) => !kept.has(key));
+  if (early.length === 0) return out;
+  const added: WireEvent[] = early.map((key) => ({ type: 'run_data', key, value: data[key] }));
   const plan = out.findIndex((e) => e.type === 'run_planned');
   out.splice(plan + 1, 0, ...added);
   return out;

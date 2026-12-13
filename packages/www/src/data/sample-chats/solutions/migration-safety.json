@@ -1,0 +1,57 @@
+{
+  "id": "migration-safety",
+  "title": "Move billing-api to Helsinki",
+  "family": "transfer",
+  "fixture": "migrate",
+  "source": "repo migrate: contract.json (two-phase move); the source images are deleted strictly last (packages/cli/src/commands/repo-migrate.ts:297-301) and a failure before the final flip leaves placement on the source (repo-migrate.ts:416).",
+  "intent": {
+    "worry": "The data must stay encrypted while we change servers",
+    "result": "The encrypted image moved, started on the target, then source removed.",
+    "alternates": [
+      "A move failed once and I lost a day",
+      "I want the old server kept until the new one runs"
+    ],
+    "alsoWhen": "A server is being retired"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Move billing-api to hel-1 without its data ever leaving its encryption"
+    },
+    {
+      "role": "assistant",
+      "text": "billing-api now runs on hel-1. The encrypted image moved as is, and the copy on fra-1 was deleted only after hel-1 started it.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-migration-safety-01",
+          "pathKey": "repo migrate",
+          "commandLine": "rdc repo migrate billing-api@fra-1 --to hel-1",
+          "ok": true,
+          "summary": "migrated billing-api@fra-1 -> hel-1: bulk copy, final sync, started on hel-1, source deleted"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_migrate",
+              "input": {
+                "ref": "billing-api@fra-1",
+                "to": "hel-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-migration-safety-01",
+              "output": "migrated billing-api@fra-1 -> hel-1: bulk copy, final sync, started on hel-1, source deleted"
+            }
+          ]
+        },
+        {
+          "textChars": 126
+        }
+      ]
+    }
+  ]
+}

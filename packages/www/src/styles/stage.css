@@ -1,6 +1,6 @@
 /*
  * Product stages (src/components/stage/): the large framed product picture a
- * page leads with, and the "one system" tabs. Prefix: st-.
+ * page leads with. Prefix: st-.
  *
  * The frame's height is reserved here so a live island replacing the static
  * stand-in shifts nothing. Desktop: a fixed height. Narrow screens: content
@@ -9,33 +9,232 @@
  */
 
 .st-stage {
-  --st-stage-h: 560px;
+  /* About 1320 by 680 on desktop: wider than the page column (--max-width), so the stage breaks out of its
+     parent symmetrically, never past the viewport minus a gutter. */
+  --st-stage-w: min(1320px, calc(100vw - 2 * var(--space-6)));
+  --st-stage-h: 680px;
   /* The hero hosts the live chat (live.css): on a phone the frame keeps room for one whole exchange (a question,
-     its command row and the reply text) above the chat bar. */
-  --st-stage-min: 600px;
+     its command row with the run picture or the fork's browser windows, and the reply text) above the chat bar. */
+  --st-stage-min: 640px;
+  --st-side-w: 232px;
 
-  width: 100%;
-  max-width: var(--max-width);
-  margin: 0 auto;
+  width: var(--st-stage-w);
+  margin-inline: calc((100% - var(--st-stage-w)) / 2);
 }
 
-.st-stage--panel {
-  --st-stage-h: 560px;
-  --st-stage-min: 520px;
-}
-
+/* The portal's app shell: sidebar and main area in one rounded window. */
 .st-stage__frame {
   display: flex;
-  flex-direction: column;
   height: var(--st-stage-h);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg-alt);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
-.st-stage__frame > .vk-frame__body {
+.st-stage__main {
   position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---- The sidebar picture (portal tokens from the .rdui root) ---- */
+.st-shell {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: var(--st-side-w);
+  padding: var(--space-3) var(--space-2);
+  border-right: 1px solid var(--sidebar-border);
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+  font-family: var(--font-family);
+  font-size: 13px;
+  line-height: 1.3;
+  user-select: none;
+}
+
+.st-shell__org {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+}
+
+.st-shell__logo {
+  flex: none;
+}
+
+.st-shell__org-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.st-shell__org-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.st-shell__org-kind {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.st-shell__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.st-shell__group--ruled {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--sidebar-border);
+}
+
+.st-shell__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.st-shell__icon {
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Two classes: the shared UI's reset (`.rdui *`, ui.generated.css) clears margins at one. */
+.st-shell .st-shell__kbd {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+}
+
+.st-shell__recents {
   flex: 1;
   min-height: 0;
   overflow: hidden;
+}
+
+.st-shell__heading {
+  padding: var(--space-1) var(--space-2);
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+/* The recents: a list of real buttons that switch the stage's sample chat (ProductStage.astro). */
+.st-shell__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
   padding: 0;
+  list-style: none;
+}
+
+.st-shell__chat {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 28px;
+  text-align: left;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.st-shell__chat:hover {
+  background: color-mix(in oklch, var(--sidebar-accent) 60%, transparent);
+}
+
+/* The chat shown, as the portal marks its selected chat. */
+.st-shell__chat[aria-current='true'] {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground, inherit);
+  font-weight: var(--font-weight-medium, 500);
+}
+
+.st-shell__chat:focus-visible,
+.st-chips__chip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* Below 900px the sidebar is hidden: the same recents as a row of chips above the frame. */
+.st-chips {
+  display: none;
+}
+
+.st-chips__list {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.st-chips .st-chips__chip {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.st-chips .st-chips__chip[aria-current='true'] {
+  border-color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 12%, var(--card));
+}
+
+.st-shell__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: 6px;
+  background: var(--sidebar-accent);
+}
+
+.st-shell__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--sidebar-primary);
+  color: var(--sidebar-primary-foreground);
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.st-shell__user-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ---- The default stand-in: a prompt, a run card, a chat bar picture ---- */
@@ -43,7 +242,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  max-width: 920px;
+  max-width: calc(760px + 2 * var(--space-6));
   margin: 0 auto;
   padding: var(--space-8) var(--space-6) var(--space-6);
 }
@@ -108,105 +307,20 @@
   stroke-linejoin: round;
 }
 
-/* ---- SystemTabs ---- */
-.st-system {
-  padding: var(--space-20) var(--space-4);
-}
+/* Tablet and phone: no sidebar, the main area takes the whole frame. */
+@media (max-width: 899.98px) {
+  .st-stage {
+    --st-stage-w: 100%;
+    --st-stage-h: 600px;
+  }
 
-.st-system__head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-6);
-  max-width: var(--max-width);
-  margin: 0 auto var(--space-10);
-  text-align: center;
-}
+  .st-shell {
+    display: none;
+  }
 
-.st-system__title {
-  max-width: 100%;
-  margin: 0;
-  overflow-wrap: break-word;
-  color: var(--color-heading);
-  font-size: var(--font-size-4xl);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.1;
-}
-
-.st-system__tabs {
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-.st-system__tab {
-  flex: none;
-  min-height: 44px;
-  font-size: var(--font-size-base);
-  min-width: 6.5rem;
-  justify-content: center;
-}
-
-.st-system__panel {
-  max-width: var(--max-width);
-  margin: 0 auto;
-}
-
-.st-system__panel:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 4px;
-  border-radius: 8px;
-}
-
-.st-system__text {
-  /* Two lines of heading plus two of line fit, so switching tabs moves nothing below. */
-  min-height: 9.5rem;
-  max-width: 640px;
-  margin: 0 auto var(--space-8);
-  text-align: center;
-}
-
-.st-system__heading {
-  margin: 0;
-  overflow-wrap: break-word;
-  color: var(--color-heading);
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.2;
-}
-
-.st-system__line {
-  margin: var(--space-3) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-lg);
-  line-height: 1.5;
-}
-
-.st-system__stand-in {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  padding: var(--space-6);
-}
-
-.st-system__stand-in .vk-diagram {
-  width: 100%;
-  max-width: 620px;
-  margin: 0;
-}
-
-.st-system__run {
-  width: 100%;
-  max-width: 760px;
-}
-
-.st-system__note {
-  margin: var(--space-3) 0 0;
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  text-align: center;
+  .st-chips {
+    display: block;
+  }
 }
 
 @media (max-width: 760px) {
@@ -215,32 +329,139 @@
     min-height: var(--st-stage-min);
   }
 
+  .st-stage__main {
+    min-height: var(--st-stage-min);
+  }
+
   .st-chat {
     padding: var(--space-5) var(--space-4) var(--space-4);
   }
+}
 
-  .st-system {
-    padding: var(--space-12) var(--space-4);
+/*
+ * The full-screen view (ProductStage.astro, stage/fullscreen.ts): a small button in the frame's top-right corner;
+ * open, the stage fills the viewport (the browser's full screen, or a fixed overlay with the page's scroll
+ * locked). The sidebar shows from 900px wide as on any screen; the step controls grow to 44px hit areas.
+ */
+.st-stage__frame {
+  position: relative;
+}
+
+.st-stage__expand {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-alt);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.st-stage__expand:hover {
+  color: var(--color-heading);
+}
+
+.st-stage__expand:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.st-stage__expand-icon {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.st-stage__expand-close,
+.st-stage[data-fullscreen] .st-stage__expand-open {
+  display: none;
+}
+
+.st-stage[data-fullscreen] .st-stage__expand-close {
+  display: block;
+}
+
+.st-stage[data-fullscreen] {
+  --st-stage-w: 100dvw;
+  --st-stage-h: 100%;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  width: 100dvw;
+  height: 100dvh;
+  margin: 0;
+  background: var(--color-bg);
+}
+
+.st-stage[data-fullscreen] .st-stage__frame {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* A screen larger than the design: the frame keeps the design layout and zooms to fill it (fullscreen.ts). */
+.st-stage[data-fullscreen-zoom] {
+  justify-content: center;
+  align-items: center;
+}
+
+.st-stage[data-fullscreen-zoom] .st-stage__frame {
+  flex: none;
+  width: calc(100dvw / var(--st-fs-zoom, 1));
+  height: calc(100dvh / var(--st-fs-zoom, 1));
+  zoom: var(--st-fs-zoom, 1);
+}
+
+.st-stage[data-fullscreen] .st-chips {
+  padding: var(--space-2) var(--space-3) 0;
+}
+
+/* Touch-sized controls in full screen: at least 44px each. */
+.st-stage[data-fullscreen] .lv-nav__button,
+.st-stage[data-fullscreen] .lv-caption__dot,
+.st-stage[data-fullscreen] .st-shell__chat,
+.st-stage[data-fullscreen] .st-chips__chip,
+.st-stage[data-fullscreen] .st-stage__expand {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.st-stage[data-fullscreen] .lv-demo__view {
+  touch-action: pan-y;
+}
+
+.st-scroll-lock,
+.st-scroll-lock body {
+  overflow: hidden;
+}
+
+/* A short screen (a phone in landscape) in full screen: the chat keeps the height; the chips and the small print go. */
+@media (max-height: 500px) {
+  .st-stage[data-fullscreen] .st-chips,
+  .st-stage[data-fullscreen] .lv-replay__caption {
+    display: none;
   }
 
-  .st-system__title {
-    font-size: var(--font-size-3xl);
+  .st-stage[data-fullscreen] .lv-demo__bar {
+    zoom: 0.7;
   }
 
-  .st-system__tabs {
-    flex-wrap: nowrap;
-  }
-
-  .st-system__text {
-    min-height: 11.5rem;
-  }
-
-  .st-system__tab {
-    min-width: 0;
-    padding-inline: var(--space-2);
-  }
-
-  .st-system__stand-in {
-    padding: var(--space-4);
+  .st-stage[data-fullscreen] .lv-demo__inner {
+    padding-top: var(--space-3);
   }
 }

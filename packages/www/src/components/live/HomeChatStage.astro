@@ -1,0 +1,129 @@
+---
+/**
+ * The home hero's one player (HomeChatPlayer.tsx, home-acts.ts), ready to drop into a ProductStage's default slot
+ * with `recents="home"`. Resolves on the server what the island needs and nothing more: per chat, either its run
+ * picture (the scenario's events with invented names, the plain labels of its steps, its caption set, the fork's
+ * browser windows, the backup's proofs) or the vulnerability story (its run, cues and summary card); the portal
+ * strings the chat parts read and the families' few console strings (the lang's catalog over English).
+ *
+ * The fixtures are synthetic: the caption under every chat says the run is an illustration with made-up names
+ * and timings.
+ */
+import '@rediacc/account-ui/tokens.generated.css';
+import '@rediacc/account-ui/ui.generated.css';
+import { homeChats } from '../../data/sample-chats';
+import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
+import HomeChatPlayer, { type PlayerChat } from './HomeChatPlayer';
+import { approvalStrings, chatNotesOf, chatRunsOf, chatStrings, liveChatOf } from './chat-stage-data';
+import { pickConsoleStrings, type ReplayFamily } from './family-replay-data';
+import { forkCaptionsOf, forkWindowsLabelsOf } from './fork-windows';
+import { PICTURE_ACTS } from './home-acts';
+import { intentLabelsOf } from './intent';
+import { replayRun } from './replay-props';
+import {
+  BACKUP_PROOF_TEXT,
+  CAPTION_ANCHORS,
+  CAPTION_MS,
+  captionsOf,
+  NAV_TEXT,
+  PASSKEY_TEXT,
+  plainStepsOf,
+  SHOWN_STEPS,
+  STORY_CAPTIONS,
+  TAB_HINTS,
+} from './step-captions';
+import '../../styles/live.css';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const { aiChat, aiTimeline, catalog } = await chatStrings(lang);
+const families = new Set<ReplayFamily>();
+
+/** A chat told with a large run picture (the former home tabs). */
+function pictureChat(chat: (typeof homeChats)[number]): PlayerChat | undefined {
+  const act = PICTURE_ACTS[chat.id];
+  if (!act) return undefined;
+  const run = replayRun(act.family, act.fixture, 'succeeded', catalog, act.data);
+  families.add(act.family);
+  const { set } = act;
+  const own = captionsOf(t, set);
+  const windows = set === 'fork' ? { labels: forkWindowsLabelsOf(t) } : undefined;
+  const hint = TAB_HINTS[set];
+  // The backup's last two captions each show their proof over the settled picture (round 3, item 4).
+  const proofs =
+    set === 'backup'
+      ? {
+          labels: {
+            noDelete: t(...BACKUP_PROOF_TEXT.noDelete),
+            delete: t(...BACKUP_PROOF_TEXT.delete),
+            readBack: t(...BACKUP_PROOF_TEXT.readBack),
+          },
+          at: { 3: 'noDelete', 4: 'readBack' } as const,
+        }
+      : undefined;
+  return {
+    kind: 'picture',
+    chatId: chat.id,
+    messages: chat.messages,
+    family: act.family,
+    events: run.events,
+    // Plain words over the catalog's labels (blind panel round 1: "Cow reflink", "Repo delete").
+    stepLabels: { ...run.stepLabels, ...plainStepsOf(t, set) },
+    shownSteps: SHOWN_STEPS[set],
+    captions: windows ? { ...own, items: [...own.items, ...forkCaptionsOf(t)] } : own,
+    anchors: CAPTION_ANCHORS[set],
+    ...(hint ? { hint: t(...hint) } : {}),
+    ...(windows ? { windows } : {}),
+    ...(CAPTION_MS[set] ? { captionMs: CAPTION_MS[set] } : {}),
+    ...(proofs ? { proofs } : {}),
+    ...(chat.intent ? { intent: chat.intent } : {}),
+  };
+}
+
+/** A chat told as a story: its run under the first row, its cues, its summary card. */
+function storyChat(chat: (typeof homeChats)[number]): PlayerChat {
+  const story = STORY_CAPTIONS[chat.id];
+  if (!story) throw new Error(`No story captions for ${chat.id}`);
+  const chats = [liveChatOf(chat)];
+  const { runs, families: used } = chatRunsOf(chats, catalog);
+  for (const family of used) families.add(family);
+  const notes = chatNotesOf(t);
+  return {
+    kind: 'story',
+    chatId: chat.id,
+    chats,
+    runs,
+    captions: captionsOf(t, story.set),
+    cues: story.cues,
+    ...(notes[chat.id] ? { notes: { [chat.id]: notes[chat.id] } } : {}),
+  };
+}
+
+const chats = homeChats.map((chat) => pictureChat(chat) ?? storyChat(chat));
+const resources = {
+  aiChat,
+  aiTimeline,
+  console: { ...pickConsoleStrings(catalog, [...families]), approvals: approvalStrings(catalog) },
+};
+---
+
+<HomeChatPlayer
+  client:visible
+  lang={lang}
+  resources={resources}
+  chats={chats}
+  placeholder={t('home.stage.ask')}
+  caption={t('home.stage.illustration')}
+  chatCount={t(...NAV_TEXT.chat)}
+  intentLabels={intentLabelsOf(t)}
+  passkey={{
+    sheet: t(...PASSKEY_TEXT.sheet),
+    note: t(...PASSKEY_TEXT.note),
+    accepted: t(...PASSKEY_TEXT.accepted),
+  }}
+/>

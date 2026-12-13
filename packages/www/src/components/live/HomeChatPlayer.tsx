@@ -1,0 +1,141 @@
+/**
+ * The home hero's one player (home-acts.ts): the sample chats in turn inside the hero's ProductStage, each told
+ * by its own engine (TabChatDemo.tsx with a large run picture, or LiveChatDemo.tsx's story with its passkey
+ * moment), under one step control that reads "Chat N of M".
+ *
+ * The player owns what spans the chats: autoplay (a step pauses it for a while, use-autoplay.ts), whether the
+ * stage is on screen, the chat shown and the sidebar's recents (chat-switch.ts: a recent starts its chat from the
+ * question; the shown chat's recent is marked current). A chat hands back where it would loop (the next chat
+ * starts) and when a step goes past its first caption (the previous chat, finished) or its last (the next chat).
+ */
+import { UiI18nProvider, type UiResources } from '@rediacc/account-ui/i18n';
+import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
+import { UiRoot } from '@rediacc/account-ui/UiRoot';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import type { ChatRun } from './ChatRunReplay';
+import type { ChatHost } from './chat-host';
+import { useChatSwitch } from './chat-switch';
+import { afterEnd, FIRST_AT, type PlayerAt, pastEdge, pickedAt } from './home-acts';
+import type { IntentLabels } from './intent';
+import { type ChatNotes, LiveChat, type LiveChat as LiveChatData } from './LiveChatDemo';
+import { fill, type StepCaptions } from './step-captions';
+import { TabChat, type TabChatProps } from './TabChatDemo';
+import { useAutoplay } from './use-autoplay';
+import { useOnScreen } from './use-on-screen';
+
+/** A chat told with a large run picture. */
+export type PictureChat = { kind: 'picture' } & Omit<
+  TabChatProps,
+  'lang' | 'placeholder' | 'caption' | 'intentLabels'
+>;
+
+/** A chat told as a story (the passkey moment, the summary card). Objects are kept stable: they key the plan. */
+export interface StoryChat {
+  kind: 'story';
+  chatId: string;
+  chats: readonly LiveChatData[];
+  runs?: Readonly<Record<string, ChatRun>>;
+  captions: StepCaptions;
+  cues: readonly number[];
+  notes?: Readonly<Record<string, ChatNotes>>;
+}
+
+export type PlayerChat = PictureChat | StoryChat;
+
+export interface HomeChatPlayerProps {
+  lang: string;
+  /** The portal strings every chat reads (aiChat, aiTimeline, the families' and the approve button's console keys). */
+  resources: UiResources;
+  chats: readonly PlayerChat[];
+  placeholder: string;
+  /** "An illustration of a run; names and timings are made up." */
+  caption: string;
+  /** "Chat {{current}} of {{total}}". */
+  chatCount: string;
+  intentLabels: IntentLabels;
+  passkey: { sheet: string; note: string; accepted: string };
+}
+
+export default function HomeChatPlayer({
+  lang,
+  resources,
+  chats,
+  placeholder,
+  caption,
+  chatCount,
+  intentLabels,
+  passkey,
+}: HomeChatPlayerProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const play = useAutoplay(reduced);
+  const onScreen = useOnScreen(rootRef);
+  const [at, setAt] = useState<PlayerAt>(FIRST_AT);
+  const [values, setValues] = useState<Readonly<Record<string, string>> | undefined>(undefined);
+  const total = chats.length;
+
+  const ids = useMemo(() => chats.map((c) => c.chatId), [chats]);
+  const { resume } = play;
+  const pick = useCallback(
+    (index: number) => {
+      resume();
+      setAt((current) => pickedAt(current, index));
+    },
+    [resume]
+  );
+  useChatSwitch(rootRef, ids, ids[at.index], pick, values);
+
+  const onEnd = useCallback(() => setAt((current) => afterEnd(current, total)), [total]);
+  const onEdge = useCallback(
+    (direction: -1 | 1) => setAt((current) => pastEdge(current, direction, total)),
+    [total]
+  );
+  const host: ChatHost = {
+    play,
+    onScreen,
+    prefix: fill(chatCount, { current: at.index + 1, total }),
+    entry: at.entry,
+    onEnd,
+    onEdge,
+    onFill: setValues,
+  };
+  const chat = chats[at.index];
+
+  return (
+    <UiRoot className="lv-demo">
+      <UiI18nProvider lang={lang} resources={resources}>
+        <div ref={rootRef} className="lv-player" data-home-player data-chat={chat?.chatId}>
+          {chat?.kind === 'picture' && (
+            <TabChat
+              key={at.key}
+              {...chat}
+              lang={lang}
+              placeholder={placeholder}
+              caption={caption}
+              intentLabels={intentLabels}
+              host={host}
+            />
+          )}
+          {chat?.kind === 'story' && (
+            <LiveChat
+              key={at.key}
+              chats={chat.chats}
+              runs={chat.runs}
+              story
+              captions={chat.captions}
+              cues={chat.cues}
+              notes={chat.notes}
+              placeholder={placeholder}
+              caption={caption}
+              passkeySheet={passkey.sheet}
+              passkeyNote={passkey.note}
+              passkeyAccepted={passkey.accepted}
+              intentLabels={intentLabels}
+              host={host}
+            />
+          )}
+        </div>
+      </UiI18nProvider>
+    </UiRoot>
+  );
+}

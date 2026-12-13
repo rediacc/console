@@ -43,9 +43,11 @@
  * to `SPHomeBeforeAfter`, so the section had four names for one thing.
  *
  * Phase 2 of the cyber redesign (2026-12-13): the hero leads with a
- * ProductStage, the proof band follows, then SystemTabs (Fork, Backup,
- * Migrate, AI), each tab a large product stage. The AI tab replaced the
- * separate `HomeAi` row. `SPHomeVideo` follows the tabs.
+ * ProductStage, the proof band follows, then `SPHomeVideo`. The hero's stage
+ * is the page's one chat player (live/HomeChatStage.astro): the Fork, Backup,
+ * Migrate and vulnerability chats in turn, switched from its sidebar. It
+ * replaced the `SystemTabs` section (four tabs, each a second player of one
+ * chat) that sat under the proof band (operator decision, 2026-12-13).
  *
  * What arrived earlier: the SOLUTION CONSTELLATION, at position 1 under the hero.
  * The `/[lang]/solutions` index existed to hold exactly this figure and nothing
@@ -61,10 +63,6 @@ import SPHomeHero from './SPHomeHero.astro';
 import SPHomeVideo from './SPHomeVideo.astro';
 import SolutionConstellation from './SolutionConstellation.astro';
 import HomeProof from '../home/HomeProof.astro';
-import SystemTabs from '../stage/SystemTabs.astro';
-import { replayCommands, replayData } from '../stage/stage-data';
-import FamilyReplayStage from '../live/FamilyReplayStage.astro';
-import LiveChatStage from '../live/LiveChatStage.astro';
 import HomeDifference from '../HomeDifference.astro';
 import SPHomeBottomCta from './SPHomeBottomCta.astro';
 
@@ -79,29 +77,6 @@ const { t } = createTranslator(lang);
 <div class="sp-page">
   <SPHomeHero lang={lang} />
   <HomeProof lang={lang} />
-  {/* Each tab's stage plays the portal's own run animation over a synthetic fixture (captioned as an
-      illustration), and the AI tab a second chat demo starting on the CVE chat. Every island is
-      client:visible inside a hidden panel, so it starts when its tab opens. */}
-  <SystemTabs lang={lang}>
-    <FamilyReplayStage
-      slot="fork"
-      lang={lang}
-      family="cow-clone"
-      fixture="repo-fork"
-      data={replayData.fork}
-      command={replayCommands.fork}
-    />
-    <FamilyReplayStage slot="backup" lang={lang} family="backup-vault" fixture="frames" command={replayCommands.backup} />
-    <FamilyReplayStage
-      slot="migrate"
-      lang={lang}
-      family="transfer"
-      fixture="succeeded"
-      data={replayData.migrate}
-      command={replayCommands.migrate}
-    />
-    <LiveChatStage slot="ai" lang={lang} start="fix-a-cve" />
-  </SystemTabs>
   <SPHomeVideo lang={lang} />
   {/* The FULL constellation, not the compact 4-node variant: four nodes, one
       per role, land at the far reach of four arms of the compact geometry

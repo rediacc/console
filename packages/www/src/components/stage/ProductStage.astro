@@ -1,35 +1,46 @@
 ---
 /**
- * The large product frame a page leads with: full content width, a reserved
- * height, the portal's browser chrome.
+ * The large product frame a page leads with: the portal's app shell, about 1320 by 680 on desktop. A slim
+ * left sidebar (the logo mark and organization, New chat, Search, the console nav, a few recent chats, the
+ * signed-in user) and a main area that holds the live content, as in the portal
+ * (agent/programs/ui-refresh/package/reference/screenshots/chat/01-after-result-tab.jpg).
+ *
+ * The sidebar is mostly a picture: the organization, New chat, Search, the console nav and the user are hidden
+ * from assistive technology and inert, since they lead nowhere. Its Recents are real: a labelled list of buttons,
+ * one per sample chat (stage-data.ts HERO_RECENTS, or HOME_RECENTS with `recents="home"`), that switch the chat the
+ * stage plays (operator addition, round 3). A recent starts its chat in the island (the `lv:select-chat` window
+ * event, live/chat-events.ts); the island reports the chat it shows (`lv:chat-shown`) and the recent is marked
+ * current. Below 900px the sidebar is hidden; the same recents show as a row of chips above the frame.
+ *
+ * A small button in the frame's top-right corner opens the stage full screen (stage/fullscreen.ts): the browser's
+ * own full screen, or a fixed overlay where that is missing or refused. The stage then lays out at the viewport
+ * (the sidebar from 900px wide, a phone in landscape included), its step controls grow to 44px hit areas, and a
+ * swipe across the chat steps it. Esc, the button or the browser's back closes it.
+ *
+ * It paints from the portal's own sidebar tokens inside `.rdui` (@rediacc/account-ui/tokens.generated.css), so
+ * it follows the site's light and dark theme. Every name in it is invented (`acme`, `billing-api`, the sample
+ * regions).
  *
  * Two modes:
- *   - live (default): renders the default slot. The later wave drops a React
- *     island here (the portal chat bar, a RunAnimation replay), for example
- *     `<ProductStage lang={lang}><StageChat client:visible ... /></ProductStage>`.
- *   - `placeholder`: renders the named slot `placeholder` if given, otherwise a
- *     static stand-in: a prompt, a run card for an invented
- *     `rdc machine status eu-1 --repositories` result, and a chat bar picture.
+ *   - live (default): renders the default slot (LiveChatStage, HomeChatStage).
+ *   - `placeholder`: renders the named slot `placeholder` if given, otherwise a static stand-in: a prompt, a
+ *     run card for an invented `rdc machine status fra-1 --repositories` result, and a chat bar picture.
  *
- * The frame's height is fixed by CSS (stage.css, `--st-stage-h`) in both
- * modes, so swapping the stand-in for the island moves nothing below it. The
- * body is `position: relative` and clips overflow; an island fills it with
- * `height: 100%` (or `position: absolute; inset: 0`).
+ * The frame's height is fixed by CSS (stage.css, `--st-stage-h`) in both modes, so swapping the stand-in for
+ * the island moves nothing below it. The main area is `position: relative` and clips overflow; an island fills
+ * it with `position: absolute; inset: 0`.
  */
-import ProductFrame from '../visual/ProductFrame.astro';
+import '@rediacc/account-ui/tokens.generated.css';
 import RunCardMock from '../visual/RunCardMock.astro';
 import { runCardLabels } from '../visual/run-card-labels';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
-import { statusColumns, statusCommand, statusRows } from './stage-data';
+import { FIXED_PAIR, fillRegions, hasRegions } from '../live/regions';
+import { HERO_RECENTS, HOME_RECENTS, statusColumns, statusCommand, statusRows } from './stage-data';
 import '../../styles/stage.css';
 
 interface Props {
   lang: Language;
-  /** Text in the address pill. */
-  title?: string;
-  /** `hero` is the page's lead frame (560px); `panel` sits inside SystemTabs (560px, a smaller mobile floor). */
-  size?: 'hero' | 'panel';
   /** Render the static stand-in instead of the default slot. */
   placeholder?: boolean;
   /** Accessible name for the stage region. */
@@ -37,58 +48,326 @@ interface Props {
   /** Stable hook for islands and tests: `data-stage="<id>"`. */
   id?: string;
   class?: string;
+  /** Which sample chats the recents switch: the /ai hero's four (default) or the home player's. */
+  recents?: 'hero' | 'home';
 }
 
 const {
   lang,
-  title = 'console',
-  size = 'hero',
   placeholder = false,
   label,
   id,
   class: className,
+  recents: recentsMode = 'hero',
 } = Astro.props;
 const { t } = createTranslator(lang);
 
-// Literal class names so the dead-css gate can see each one in use.
-const sizeClass = { hero: 'st-stage--hero', panel: 'st-stage--panel' }[size];
+/** Lucide paths (the portal's icon set), drawn at 24 units. */
+const ICONS = {
+  newChat: [
+    'M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7',
+    'M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.9.5l-2.9.8a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z',
+  ],
+  search: ['M11 3a8 8 0 1 0 0 16a8 8 0 1 0 0-16', 'm21 21-4.3-4.3'],
+  inventory: [
+    'M11 21.7a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7z',
+    'M12 22V12',
+    'm3.3 7 7.7 4.7a2 2 0 0 0 2 0L20.7 7',
+  ],
+  machines: [
+    'M4 2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z',
+    'M4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z',
+    'M6 6h.01M6 18h.01',
+  ],
+  console: ['m4 17 6-6-6-6', 'M12 19h8'],
+  runs: ['m3 17 2 2 4-4', 'm3 7 2 2 4-4', 'M13 6h8M13 12h8M13 18h8'],
+  audit: ['M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z', 'M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8'],
+  chevrons: ['m7 15 5 5 5-5', 'm7 9 5-5 5 5'],
+} as const;
+
+// The English text is the fallback a dev server shows before the keys reach en.json; a production build
+// refuses fallbacks (src/i18n/translator.ts), so every locale reads its own catalog.
+const nav = (
+  [
+    ['inventory', 'Inventory'],
+    ['machines', 'Machines'],
+    ['console', 'Console'],
+    ['runs', 'Runs'],
+    ['audit', 'Audit'],
+  ] as const
+).map(([key, en]) => ({ key, label: t(`visual.shell.nav.${key}`, en) }));
+/** The sample chats the recents pick (the first one current); the first render names the move's fixed pair. */
+const recents = recentsMode === 'home' ? HOME_RECENTS : HERO_RECENTS;
+const recentList = recents.map((r, i) => {
+  const template = t(`visual.shell.recents.${r.key}`, r.en);
+  return {
+    chat: r.chat,
+    title: fillRegions(template, FIXED_PAIR),
+    template: hasRegions(template) ? template : undefined,
+    current: i === 0,
+  };
+});
+const recentsLabel = t('visual.nav.chats', 'Sample chats');
+const fullLabel = t('visual.stage.fullscreen', 'View full screen');
+const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
 ---
 
 <div
-  class:list={['st-stage', sizeClass, className]}
+  class:list={['st-stage', className]}
   data-stage={id}
   data-stage-mode={placeholder ? 'placeholder' : 'live'}
   role={label ? 'group' : undefined}
   aria-label={label}
 >
-  <ProductFrame variant="browser" title={title} class="st-stage__frame">
-    {
-      placeholder ? (
-        <slot name="placeholder">
-          <div class="st-chat">
-            <div class="st-chat__thread">
-              <p class="st-chat__bubble">{t('home.stage.prompt')}</p>
-              <RunCardMock
-                command={statusCommand}
-                status="succeeded"
-                columns={statusColumns}
-                rows={statusRows}
-                labels={runCardLabels(t)}
-              />
+  <nav class="rdui st-chips" aria-label={recentsLabel} data-recents>
+    <ul class="st-chips__list">
+      {
+        recentList.map((r) => (
+          <li>
+            <button
+              type="button"
+              class="st-chips__chip"
+              data-recent-chat={r.chat}
+              data-template={r.template}
+              aria-current={r.current ? 'true' : undefined}
+            >
+              {r.title}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="st-stage__frame">
+    <button
+      type="button"
+      class="st-stage__expand"
+      aria-label={fullLabel}
+      data-stage-fullscreen
+      data-label-open={fullLabel}
+      data-label-close={exitLabel}
+    >
+      <svg class="st-stage__expand-icon st-stage__expand-open" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+      </svg>
+      <svg class="st-stage__expand-icon st-stage__expand-close" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+        <path d="m14 10 7-7M20 10h-6V4M3 21l7-7M4 14h6v6" />
+      </svg>
+    </button>
+    <div class="rdui st-shell">
+      <div class="st-shell__org" aria-hidden="true" inert>
+        <img class="st-shell__logo" src="/assets/images/icon-rediacc.svg" alt="" width="24" height="24" />
+        <span class="st-shell__org-text">
+          <span class="st-shell__org-name">acme</span>
+          <span class="st-shell__org-kind">{t('visual.shell.orgKind', 'Customer account')}</span>
+        </span>
+      </div>
+      <div class="st-shell__group" aria-hidden="true" inert>
+        <span class="st-shell__item">
+          <svg class="st-shell__icon" viewBox="0 0 24 24" width="16" height="16" fill="none">
+            {ICONS.newChat.map((d) => <path d={d} />)}
+          </svg>
+          {t('visual.shell.newChat', 'New chat')}
+        </span>
+        <span class="st-shell__item">
+          <svg class="st-shell__icon" viewBox="0 0 24 24" width="16" height="16" fill="none">
+            {ICONS.search.map((d) => <path d={d} />)}
+          </svg>
+          {t('visual.shell.search', 'Search')}
+          <span class="st-shell__kbd">Ctrl+K</span>
+        </span>
+      </div>
+      <div class="st-shell__group st-shell__group--ruled" aria-hidden="true" inert>
+        {
+          nav.map((item) => (
+            <span class="st-shell__item">
+              <svg class="st-shell__icon" viewBox="0 0 24 24" width="16" height="16" fill="none">
+                {ICONS[item.key].map((d) => (
+                  <path d={d} />
+                ))}
+              </svg>
+              {item.label}
+            </span>
+          ))
+        }
+      </div>
+      <nav class="st-shell__group st-shell__group--ruled st-shell__recents" aria-label={recentsLabel} data-recents>
+        <span class="st-shell__heading" aria-hidden="true">{t('visual.shell.recentsHeading', 'Recents')}</span>
+        <ul class="st-shell__list">
+          {
+            recentList.map((r) => (
+              <li>
+                <button
+                  type="button"
+                  class="st-shell__item st-shell__chat"
+                  data-recent-chat={r.chat}
+                  data-template={r.template}
+                  aria-current={r.current ? 'true' : undefined}
+                >
+                  {r.title}
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="st-shell__user" aria-hidden="true" inert>
+        <span class="st-shell__avatar">AO</span>
+        <span class="st-shell__user-name">acme ops</span>
+        <svg class="st-shell__icon" viewBox="0 0 24 24" width="14" height="14" fill="none">
+          {ICONS.chevrons.map((d) => <path d={d} />)}
+        </svg>
+      </div>
+    </div>
+    <div class="st-stage__main">
+      {
+        placeholder ? (
+          <slot name="placeholder">
+            <div class="st-chat">
+              <div class="st-chat__thread">
+                <p class="st-chat__bubble">{t('home.stage.prompt')}</p>
+                <RunCardMock
+                  command={statusCommand}
+                  status="succeeded"
+                  columns={statusColumns}
+                  rows={statusRows}
+                  labels={runCardLabels(t)}
+                />
+              </div>
+              <div class="st-chat__bar" aria-hidden="true">
+                <span class="st-chat__hint">{t('home.stage.ask')}</span>
+                <span class="st-chat__send">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
+                    <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
+                  </svg>
+                </span>
+              </div>
             </div>
-            <div class="st-chat__bar" aria-hidden="true">
-              <span class="st-chat__hint">{t('home.stage.ask')}</span>
-              <span class="st-chat__send">
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
-                  <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
-                </svg>
-              </span>
-            </div>
-          </div>
-        </slot>
-      ) : (
-        <slot />
-      )
-    }
-  </ProductFrame>
+          </slot>
+        ) : (
+          <slot />
+        )
+      }
+    </div>
+  </div>
 </div>
+
+<script>
+  import { CHAT_SHOWN, type ChatSwitchDetail, SELECT_CHAT } from '../live/chat-events';
+  import { createFullscreen, fullscreenZoom, swipeStep } from './fullscreen';
+
+  const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
+
+  /** Binds one stage's full-screen button. */
+  function bindFullscreen(button: HTMLButtonElement) {
+    const stage = button.closest<HTMLElement>('.st-stage');
+    if (!stage) return;
+    // On a screen larger than the design, the open stage keeps its design layout and zooms to fill the screen.
+    const applyZoom = () => {
+      const zoom = stage.dataset.fullscreen ? fullscreenZoom(window.innerWidth, window.innerHeight) : 1;
+      if (zoom > 1) stage.style.setProperty('--st-fs-zoom', String(zoom));
+      else stage.style.removeProperty('--st-fs-zoom');
+      stage.toggleAttribute('data-fullscreen-zoom', zoom > 1);
+    };
+    window.addEventListener('resize', applyZoom);
+    const view = createFullscreen({
+      requestNative: async () => {
+        if (typeof stage.requestFullscreen !== 'function') return false;
+        try {
+          await stage.requestFullscreen();
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      exitNative: () => void document.exitFullscreen?.().catch(() => undefined),
+      nativeOn: () => document.fullscreenElement === stage,
+      pushHistory: () => history.pushState({ lvFullscreen: true }, ''),
+      backHistory: () => history.back(),
+      getScroll: () => window.scrollY,
+      setScroll: (y) => window.scrollTo(0, y),
+      lockScroll: (on) => document.documentElement.classList.toggle('st-scroll-lock', on),
+      mark: (mode) => {
+        if (mode) stage.dataset.fullscreen = mode;
+        else delete stage.dataset.fullscreen;
+        applyZoom();
+        button.setAttribute('aria-label', (mode ? button.dataset.labelClose : button.dataset.labelOpen) ?? '');
+      },
+      focusButton: () => button.focus(),
+    });
+    button.addEventListener('click', async () => {
+      if (view.isOpen()) return view.close();
+      await view.open();
+      button.focus();
+    });
+    window.addEventListener('popstate', () => {
+      if (view.isOpen()) view.onPop();
+    });
+    document.addEventListener('fullscreenchange', () => view.onNativeChange());
+    document.addEventListener('keydown', (event) => {
+      if (!view.isOpen()) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        view.close();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      // Keep focus inside the open stage.
+      const items = [...stage.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent);
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+    // A swipe across the chat steps the stage's control (which pauses autoplay for a while).
+    let from: { x: number; y: number } | null = null;
+    const main = stage.querySelector<HTMLElement>('.st-stage__main');
+    main?.addEventListener('pointerdown', (event) => {
+      from = view.isOpen() ? { x: event.clientX, y: event.clientY } : null;
+    });
+    main?.addEventListener('pointerup', (event) => {
+      if (!from) return;
+      const step = swipeStep(event.clientX - from.x, event.clientY - from.y);
+      from = null;
+      if (step) stage.querySelector<HTMLButtonElement>(`[data-step-${step}]`)?.click();
+    });
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-stage-fullscreen]')) {
+    bindFullscreen(button);
+  }
+
+  document.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-recent-chat]');
+    if (!button) return;
+    const stage = button.closest<HTMLElement>('[data-stage]')?.dataset.stage;
+    const chat = button.dataset.recentChat;
+    if (!stage || !chat) return;
+    window.dispatchEvent(new CustomEvent<ChatSwitchDetail>(SELECT_CHAT, { detail: { stage, chat } }));
+  });
+
+  // The island reports the chat it shows: mark its recent current and fill a title's region names.
+  window.addEventListener(CHAT_SHOWN, (event) => {
+    const { stage, chat, fill } = (event as CustomEvent<ChatSwitchDetail>).detail;
+    const root = document.querySelector<HTMLElement>(`[data-stage="${stage}"]`);
+    if (!root) return;
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-recent-chat]')) {
+      const mine = button.dataset.recentChat === chat;
+      if (mine) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+      const template = button.dataset.template;
+      if (mine && template && fill) {
+        button.textContent = Object.entries(fill).reduce(
+          (text, [k, v]) => text.replaceAll(`{${k}}`, v),
+          template
+        );
+      }
+    }
+  });
+</script>

@@ -1,25 +1,29 @@
 {
   "id": "move-a-repo",
-  "title": "Move mail to eu-2",
+  "title": "Move mail to {targetCity}",
   "family": "transfer",
   "fixture": "succeeded",
   "source": "Live migration timings: packages/www/public/assets/tutorials/tutorial-live-migration.cast (2 GB repo)",
+  "intent": {
+    "worry": "I have to move mail. My team can't lose email for long.",
+    "result": "mail now runs in {targetCity}."
+  },
   "messages": [
     {
       "role": "user",
-      "text": "Move mail to eu-2 with as little downtime as possible"
+      "text": "Move mail to {targetCity} with as little downtime as possible"
     },
     {
       "role": "assistant",
-      "text": "mail now runs on eu-2. It kept serving while the data copied, and the final sync took 20.5 s of downtime.",
+      "text": "mail now runs in {targetCity}. It kept serving while the data copied, and the final sync took 20.5 s of downtime.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-move-01",
           "pathKey": "repo migrate",
-          "commandLine": "rdc repo migrate mail@eu-1 --to eu-2",
+          "commandLine": "rdc repo migrate mail@{source} --to {target}",
           "ok": true,
-          "summary": "migrated mail@eu-1 -> eu-2 (2.0 GB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
+          "summary": "migrated mail@{source} -> {target} (2 GiB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
         }
       ],
       "steps": [
@@ -29,18 +33,18 @@
               "toolCallId": "c1",
               "toolName": "repo_migrate",
               "input": {
-                "ref": "mail@eu-1",
-                "to": "eu-2"
+                "ref": "mail@{source}",
+                "to": "{target}"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-move-01",
-              "output": "migrated mail@eu-1 -> eu-2 (2.0 GB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
+              "output": "migrated mail@{source} -> {target} (2 GiB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
             }
           ]
         },
         {
-          "textChars": 105
+          "textChars": 113
         }
       ]
     }

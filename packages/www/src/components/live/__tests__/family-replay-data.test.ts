@@ -117,10 +117,25 @@ describe('inventRunData', () => {
     ]);
   });
 
+  it('reports invented names right after the plan, so labels never change mid-run', () => {
+    const late: WireEvent[] = [
+      plan,
+      { type: 'step_start', name: 'cow_reflink' },
+      { type: 'run_data', key: 'fork', value: 'mail:falcon' },
+      { type: 'run_data', key: 'bytes', value: 3 },
+      { type: 'result', data: { state: 'succeeded' } },
+    ];
+    const out = inventRunData(late, { fork: 'billing-api:upgrade-test', bytes: 9 });
+    expect(out[1]).toEqual({ type: 'run_data', key: 'fork', value: 'billing-api:upgrade-test' });
+    expect(out.filter((e) => e.key === 'fork')).toHaveLength(1);
+    // An invented number keeps its place: a family may read it as an arrival.
+    expect(out[3]).toMatchObject({ type: 'run_data', key: 'bytes', value: 9 });
+  });
+
   it('adds keys the stream never reports right after its plan', () => {
-    const out = inventRunData(events, { source: 'eu-1' });
+    const out = inventRunData(events, { source: 'fra-1' });
     expect(out[0]).toBe(plan);
-    expect(out[1]).toEqual({ type: 'run_data', key: 'source', value: 'eu-1' });
+    expect(out[1]).toEqual({ type: 'run_data', key: 'source', value: 'fra-1' });
     expect(out.at(-1)?.type).toBe('result');
   });
 

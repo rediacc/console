@@ -1,0 +1,57 @@
+{
+  "id": "cloud-outage-protection",
+  "title": "Bring shop up in Paris",
+  "family": "backup-vault",
+  "fixture": "frames",
+  "source": "backup restore with an explicit snapshot id: contract.json backup restore; a snapshot id skips the probe of the down source machine (packages/cli/src/commands/backup-restore-chunk.ts:188-244); id shape backup-restore-chunk.ts:37.",
+  "intent": {
+    "worry": "Our cloud region is down and shop must run somewhere",
+    "result": "shop restored on another machine from a named snapshot.",
+    "alternates": ["Our only server burned down", "The provider locked our account"],
+    "alsoWhen": "A datacenter loses power for a day"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "fra-1 is down with its whole cloud region. Bring shop up on par-1 so customers can order"
+    },
+    {
+      "role": "assistant",
+      "text": "shop is running on par-1, restored from the backup store at the 02:00 snapshot. The restore did not need fra-1 to answer.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-cloud-outage-protection-01",
+          "pathKey": "backup restore",
+          "commandLine": "rdc backup restore shop@fra-1 -m par-1 --as shop --at 20261212T020000Z-3f9a1c0d7e2b4a65 --up",
+          "ok": true,
+          "summary": "restored shop snapshot 20261212T020000Z-3f9a1c0d7e2b4a65 -> shop@par-1, started, healthy"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_restore",
+              "input": {
+                "ref": "shop@fra-1",
+                "machine": "par-1",
+                "as": "shop",
+                "at": "20261212T020000Z-3f9a1c0d7e2b4a65",
+                "up": true
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cloud-outage-protection-01",
+              "output": "restored shop snapshot 20261212T020000Z-3f9a1c0d7e2b4a65 -> shop@par-1, started, healthy"
+            }
+          ]
+        },
+        {
+          "textChars": 121
+        }
+      ]
+    }
+  ]
+}

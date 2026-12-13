@@ -1,0 +1,57 @@
+{
+  "id": "failover-testing",
+  "title": "Rehearse a failover of prod",
+  "family": "cow-clone",
+  "fixture": "cluster-rehearse",
+  "source": "cluster rehearse --on: contract.json (\"fork the cluster onto a destination as an ephemeral throwaway ... gate on health, then discard it. The parent is never touched\"); --on required (packages/cli/src/commands/cluster/index.ts:273). k3s clusters only.",
+  "intent": {
+    "worry": "Nobody has ever tested our failover plan",
+    "result": "A throwaway copy of the cluster, a health gate, then discarded.",
+    "alternates": [
+      "I changed the cluster setup and want to check it",
+      "An auditor asks for proof of a DR test"
+    ],
+    "alsoWhen": "A new spare cluster was just added"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Rehearse a failover of the prod cluster on spare, so we know the plan works without touching prod"
+    },
+    {
+      "role": "assistant",
+      "text": "A throwaway copy of prod came up on spare and passed its health checks, then it was discarded. prod was not touched.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-failover-testing-01",
+          "pathKey": "cluster rehearse",
+          "commandLine": "rdc cluster rehearse prod --on spare",
+          "ok": true,
+          "summary": "rehearsal of prod on spare: forked, health gate passed, discarded"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "cluster_rehearse",
+              "input": {
+                "cluster": "prod",
+                "on": "spare"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-failover-testing-01",
+              "output": "rehearsal of prod on spare: forked, health gate passed, discarded"
+            }
+          ]
+        },
+        {
+          "textChars": 116
+        }
+      ]
+    }
+  ]
+}

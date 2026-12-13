@@ -4,6 +4,10 @@
   "family": "backup-vault",
   "fixture": "frames (frames.ts, no named JSON fixture)",
   "source": "Backup behaviour: PLAN-backup-program.md live records",
+  "intent": {
+    "worry": "I deploy today. I need last night's backups to be good.",
+    "result": "Every repo has last night's snapshot. The newest are verified."
+  },
   "messages": [
     {
       "role": "user",
@@ -11,15 +15,14 @@
     },
     {
       "role": "assistant",
-      "text": "Yes, all three repos have a snapshot from last night, and the newest ones are verified. Only changed 4 MiB cells were uploaded, and the store sees only ciphertext.",
+      "text": "Yes, all three repos have a snapshot from last night, and the newest ones are verified. Only changed 4 MiB cells were uploaded, and the store sees only encrypted data.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-backup-01",
           "pathKey": "backup status",
-          "commandLine": "rdc backup status -m eu-1",
+          "commandLine": "rdc backup status -m fra-1",
           "ok": true,
-          "rows": 3,
           "summary": "billing-api ok 02:10 verified; mail ok 02:14 verified; shop-web ok 02:21 verified"
         }
       ],
@@ -30,18 +33,17 @@
               "toolCallId": "c1",
               "toolName": "backup_status",
               "input": {
-                "machine": "eu-1"
+                "machine": "fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
-              "rows": 3,
               "handle": "run-backup-01",
               "output": "repo         last run   result   newest snapshot   verify\nbilling-api  02:10      ok       02:10             verified\nmail         02:14      ok       02:14             verified\nshop-web     02:21      ok       02:21             verified"
             }
           ]
         },
         {
-          "textChars": 163
+          "textChars": 167
         }
       ]
     }

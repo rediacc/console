@@ -1,0 +1,13 @@
+{
+  "slug": "environment-cloning",
+  "ref": "fork-a-repo",
+  "intent": {
+    "worry": "I need a real copy of production to work on today",
+    "result": "A fork of billing-api, ready under its own tag.",
+    "alternates": [
+      "I want to try an upgrade on real data first",
+      "My staging copy is weeks out of date"
+    ],
+    "alsoWhen": "A new developer needs a full setup on day one"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "instant-recovery",
+  "title": "Bring billing-api back from backup",
+  "family": "backup-vault",
+  "fixture": "frames",
+  "source": "backup restore --as --up: contract.json backup restore (--up gates on health, --health-window default 300 s); the page step 2 uses the same shape.",
+  "intent": {
+    "worry": "Our whole app is broken, not just a few files",
+    "result": "The latest snapshot restored as a new repo and started healthy.",
+    "alternates": [
+      "An upgrade broke the app and its database",
+      "A disk failed and took the app with it"
+    ],
+    "alsoWhen": "I need the full setup back, not a file"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "billing-api is broken beyond repair. Bring the whole setup back from the latest backup"
+    },
+    {
+      "role": "assistant",
+      "text": "billing-api-restored is running on ams-1 from the latest snapshot, and every service passed its health check. The broken billing-api stays until it is removed.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-instant-recovery-01",
+          "pathKey": "backup restore",
+          "commandLine": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+          "ok": true,
+          "summary": "restored billing-api@ams-1 latest snapshot -> billing-api-restored@ams-1, started, healthy"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_restore",
+              "input": {
+                "ref": "billing-api@ams-1",
+                "machine": "ams-1",
+                "as": "billing-api-restored",
+                "up": true
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-instant-recovery-01",
+              "output": "restored billing-api@ams-1 latest snapshot -> billing-api-restored@ams-1, started, healthy"
+            }
+          ]
+        },
+        {
+          "textChars": 159
+        }
+      ]
+    }
+  ]
+}
