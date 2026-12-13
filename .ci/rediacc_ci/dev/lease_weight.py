@@ -363,6 +363,34 @@ def _read_text(path):
         return None
 
 
+def _sub_end(line, start, backtick):
+    """The index where a substitution that opened before `start` closes: the unescaped backtick, or the `)` that matches the `$(`. A `)` inside single or double quotes, or behind a backslash, does not close it. `len(line)` when it never closes."""
+    n, k, depth, quote = len(line), start, 0, None
+    while k < n:
+        ch = line[k]
+        if ch == "\\" and quote != "'":
+            k += 2
+            continue
+        if quote:
+            if ch == quote:
+                quote = None
+        elif backtick:
+            if ch == "`":
+                return k
+            if ch in "'\"":
+                quote = ch
+        elif ch in "'\"":
+            quote = ch
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            if depth == 0:
+                return k
+            depth -= 1
+        k += 1
+    return n
+
+
 def _statements(line):
     """The statements of one shell line as word lists. Quoted text stays inside one word (`report_row x "(pytest here)"` and `echo ";" pytest` start no pytest run); `;`, `&&`, `||`, `|`, `&`, `(`, `)` and redirections end a statement only when unquoted; a `#` begins a comment only at the start of a word (`$#` does not); an unterminated quote runs to the end of the line, so what stands before it is still judged; a `$(...)` or backtick substitution inside double quotes is judged as a line of its own."""
     statements, words, word = [], [], None
@@ -384,10 +412,12 @@ def _statements(line):
                 quote = None
             elif ch == "`" or line.startswith("$(", k):
                 # A substitution inside double quotes still runs: judge its text as its own line.
-                close = "`" if ch == "`" else ")"
-                end = line.find(close, k + (1 if ch == "`" else 2))
-                end = n if end < 0 else end
-                nested.extend(_statements(line[k + (1 if ch == "`" else 2) : end]))
+                start = k + (1 if ch == "`" else 2)
+                end = _sub_end(line, start, ch == "`")
+                inner = line[start:end]
+                if ch == "`":
+                    inner = inner.replace("\\`", "`")
+                nested.extend(_statements(inner))
                 k = end
             else:
                 word += ch

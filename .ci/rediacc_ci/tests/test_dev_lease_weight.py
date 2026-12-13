@@ -524,6 +524,12 @@ def test_script_lines_split_like_the_shell(tmp_path, line, heavy):
         ('echo "`pytest -q`"', True),
         ('echo "a $(echo b) c"', False),
         ("echo '$(pytest -q)'", False),
+        ("echo \"$(echo ')'; pytest -q)\"", True),
+        ('echo "$(echo ")"; pytest -q)"', True),
+        ('echo "$(echo $(echo x); pytest -q)"', True),
+        ("echo \"`echo ')'; pytest -q`\"", True),
+        ("echo \"$(echo ')' pytest)\"", False),
+        ('echo "$(echo a) pytest -q"', False),
     ],
 )
 def test_a_substitution_inside_double_quotes_runs(tmp_path, line, heavy):
