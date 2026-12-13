@@ -646,6 +646,21 @@ def test_settle_snapshot_fails_at_its_deadline_while_a_builder_holds_the_lock(tm
         signal.signal(signal.SIGALRM, previous)
 
 
+def test_settle_snapshot_is_not_done_while_a_rebuild_mark_is_pending(tmp_path):
+    """Review 7afa9fed.1: a free lock with a `.pending` mark is a build about to run again."""
+    target = lease_snapshot.snapshot_path(tmp_path)
+    target.parent.mkdir(parents=True)
+    target.write_text(json.dumps({"leases": {"held": {}}}), encoding="utf-8")
+    lock = target.with_name(target.name + lease_snapshot.LOCK_SUFFIX)
+    lock.touch()
+    pending = target.with_name(target.name + lease_snapshot.PENDING_SUFFIX)
+    pending.touch()
+    with pytest.raises(AssertionError, match="did not finish"):
+        settle_snapshot(tmp_path, "held", deadline_s=0.3)
+    pending.unlink()
+    settle_snapshot(tmp_path, "held", deadline_s=5)
+
+
 def make_tree(repo, name, *, fresh=False):
     """A lease tree, aged by default, since most tests ask about the other rules and a fresh tree is kept whatever they say."""
     result = run_lease(repo.root, "--name", name)
