@@ -1722,9 +1722,12 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          # Each value is read into a variable first: `echo "...$(cmd)"` exits 0 whatever `cmd` did, so a refusal would pass the step and leave the value empty.
+          account_id="$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host account-id)"
+          subdomain="$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host subdomain)"
           {
-            echo "PREVIEW_CLOUDFLARE_ACCOUNT_ID=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host account-id)"
-            echo "CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host subdomain)"
+            echo "PREVIEW_CLOUDFLARE_ACCOUNT_ID=${account_id}"
+            echo "CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN=${subdomain}"
           } >> "$GITHUB_ENV"
 
       - name: Download preview pages artifact
@@ -1883,9 +1886,12 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          # Each value is read into a variable first: `echo "...$(cmd)"` exits 0 whatever `cmd` did, so a refusal would pass the step and leave the value empty.
+          account_id="$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host account-id)"
+          subdomain="$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host subdomain)"
           {
-            echo "PREVIEW_CLOUDFLARE_ACCOUNT_ID=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host account-id)"
-            echo "CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host subdomain)"
+            echo "PREVIEW_CLOUDFLARE_ACCOUNT_ID=${account_id}"
+            echo "CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN=${subdomain}"
           } >> "$GITHUB_ENV"
 
       # Derived again here, not taken from deploy-preview: a masked value cannot travel as a job output (see
@@ -1896,9 +1902,11 @@ jobs:
         run: |
           name="$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_name --pr "${PR_NUMBER}")"
           echo "::add-mask::${name}"
+          # Read into a variable first, so a preview_host failure fails the step instead of being swallowed by echo.
+          url="$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host "${name}")"
           {
             echo "PREVIEW_NAME=${name}"
-            echo "PREVIEW_URL=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host "${name}")"
+            echo "PREVIEW_URL=${url}"
           } >> "$GITHUB_ENV"
 
       # No app-token step here on purpose: this job checks out no submodules

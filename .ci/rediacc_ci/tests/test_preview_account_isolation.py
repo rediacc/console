@@ -232,3 +232,23 @@ def test_the_cleanup_sweep_refuses_the_main_account_fallback(monkeypatch, capsys
 
 def test_no_workflow_comment_claims_the_unset_subdomain_fails() -> None:
     assert "fails here with a clear message" not in CI.read_text()
+
+
+WORKFLOWS = sorted((REPO / ".github" / "workflows").glob("*.yml"))
+SWALLOWING = re.compile(r"""echo\s+["'][^"']*\$\([^)]*rediacc_ci\.deploy\.preview_host""")
+
+
+def test_no_workflow_echoes_a_preview_host_substitution() -> None:
+    """`echo "X=$(preview_host ...)"` exits 0 whatever preview_host did (the refusal is swallowed under bash -e), so each call is read into a variable first."""
+    assert WORKFLOWS, "no workflows found: this test cannot fail"
+    calls = 0
+    bad = []
+    for path in WORKFLOWS:
+        for lineno, line in enumerate(path.read_text().splitlines(), 1):
+            if "rediacc_ci.deploy.preview_host" not in line or line.lstrip().startswith("#"):
+                continue
+            calls += 1
+            if SWALLOWING.search(line):
+                bad.append("%s:%d" % (path.name, lineno))
+    assert calls, "no preview_host call found: this test cannot fail"
+    assert not bad, "preview_host exit code swallowed by echo: %s" % ", ".join(bad)
