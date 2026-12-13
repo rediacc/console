@@ -5,7 +5,7 @@ WHY. At 2026-12-07T20:59Z a session placed three `runner-hold:` items on the ben
 THE CHECK. A hold is STARVING when all three hold:
   1. this session placed it and it has stood at least AGE_MIN minutes: a `runner-hold:<target>` token on one of this session's open, deferred or leased items (target a live target or a cluster id, its age read the way `wl_writersnow.runner_status` reads it, and still inside that function's cap, so an expired hold is `ready-unstaffed`'s already), or a `./run.sh worktree hold` record whose `session` is this session (its age from `held_at`);
   2. its release condition is not moving: some clause it waits on is neither met nor being worked. An `item:<id>` clause moves while the item is leased (`[>]`) to a live worker; a `lease:<id>` clause while the lease has a pending or running land queue entry or its recorded agent is live (a lease the land queue lists as deferred is not moving, and the text names its entry and deferral reason, never "no land queue entry": on 2026-12-08 that wording read as three deferred leases, 1067, 1081 and 1093, gone from the queue, and they were queued again by hand; when the deferred listing does not read, the text says so instead of claiming no entry); a `box:<plan>#<sig8>` clause while a live `[>]` item names the sig or a queued or live lease records the box; a `commit:<sha>` clause while any land queue entry is pending or running; an `operator` clause never (only an answer releases it, and asking is /unblock's job).
-  A clause that does not read is not moving, and the text says why. A prose hold (no `until:`) has no checkable condition and is not moving. A lease hold the land tail marked `needs-decision` is not moving;
+  A `./run.sh worktree hold` on a lease moves, whatever its clauses say, while the lease took a commit past its cut point in the last ACTIVITY_MIN minutes or a `/side-start` claim with a live tmux window holds it (`lease_moving`): on 2026-12-13 lease 1566 was called starving `until item:974003bf` while a side session committed into it several times within the hour (worklist #30768519). A clause that does not read is not moving, and the text says why. A prose hold (no `until:`) has no checkable condition and is not moving. A lease hold the land tail marked `needs-decision` is not moving;
   3. the work it holds is startable: a live target's startable box count in the newest writers-now survey (`wl_writersnow.capacity` facts, `targets`), a held cluster's unticked sigs (`held_out`, the free clusters `capacity` set aside for a standing hold), or a held lease's recorded boxes (its commits past the cut point when it records none). An unread capacity model never stands the check down: the hold is reported with its work as unknown and the reason.
 `prod` is never judged: production is held by default (`wl_writersnow.PROD_HELD_DEFAULT`), so releasing a hold there frees nothing. A `never` lease hold (a superseded copy) is never judged either.
 
@@ -31,6 +31,8 @@ import wl_core as C
 
 # Minutes a hold stands before it can starve.
 AGE_MIN = 60
+# Minutes since a held lease's newest commit past its cut point within which the lease counts as moving, whoever committed it: the same hour a hold must stand before it can starve.
+ACTIVITY_MIN = AGE_MIN
 # Minutes an /unblock run of this session stands the check down.
 UNBLOCK_WINDOW_MIN = 20
 # The /unblock run ledger (THE MARKER CONTRACT above).
@@ -290,8 +292,23 @@ def _lease_clauses(hold) -> list[tuple[str, str]]:
     return clauses
 
 
-def lease_holds(holds, records, heads, session, now, resolve, world) -> list[dict]:
-    """This session's standing `./run.sh worktree hold` holds: `holds` is `wl_worktrees.read_holds`'s dict, `records` the lease records, `heads` {lease id: True when a repo of the lease moved past its cut point}. Each dict as `runner_holds`', `target` the lease id and `boxes` its recorded box sigs. A `never`, broken or released hold, and one older than none of its stamps read, is left out."""
+def lease_moving(lease_id, activity) -> str:
+    """The words for a held lease that is worked whatever its clauses say, or "": a commit past its cut point under ACTIVITY_MIN minutes old (a side session or any other writer committing into the lease, worklist #30768519), or a side session's claim on it whose tmux window lives. `activity` is `lease_activity`'s dict."""
+    row = (activity or {}).get(lease_id) or {}
+    commit = row.get("commit")
+    if commit and commit[1] is not None and commit[1] < ACTIVITY_MIN:
+        return "lease %s received commit %s %s ago" % (
+            lease_id,
+            str(commit[0])[:10],
+            _age_text(commit[1]),
+        )
+    if row.get("claim"):
+        return "lease %s is claimed by live side session %s" % (lease_id, row["claim"])
+    return ""
+
+
+def lease_holds(holds, records, heads, session, now, resolve, world, activity=None) -> list[dict]:
+    """This session's standing `./run.sh worktree hold` holds: `holds` is `wl_worktrees.read_holds`'s dict, `records` the lease records, `heads` {lease id: True when a repo of the lease moved past its cut point}, `activity` `lease_activity`'s dict (a held lease worked by a recent commit or a live side session's claim moves, `lease_moving`). Each dict as `runner_holds`', `target` the lease id and `boxes` its recorded box sigs. A `never`, broken or released hold, and one older than none of its stamps read, is left out."""
     out = []
     for lease_id, hold in sorted((holds or {}).items()):
         if hold.get("broken") or hold.get("never") or not _agrees(hold.get("session"), session):
@@ -314,6 +331,9 @@ def lease_holds(holds, records, heads, session, now, resolve, world) -> list[dic
                 hold.get("session") or "",
                 prose=not (str(hold.get("until") or "").strip() or hold.get("item")),
             )
+            worked = "" if moving else lease_moving(lease_id, activity)
+            if worked:
+                moving, why = True, [worked]
         rows = ((records or {}).get(lease_id) or {}).get("boxes") or ()
         boxes = sorted({str(r.get("sig") or "?") for r in rows if isinstance(r, dict)})
         out.append(
@@ -459,6 +479,94 @@ def lease_world(root) -> tuple[dict | None, dict | None, dict, str]:
     return world.get("holds") or {}, world.get("records") or {}, heads, ""
 
 
+def _side_claims(root) -> tuple[dict, set, str]:
+    """(the `/side-start` claims `{name: record}`, the live tmux window ids, problem). No tmux server reads as no live window."""
+    import subprocess
+
+    import wl_landqueue
+
+    try:
+        claims = wl_landqueue._syspath_ci("rediacc_ci.dev.side_session").load_claims(root)
+    except Exception as exc:
+        return (
+            {},
+            set(),
+            "the side-session claims do not read (%s: %s)"
+            % (
+                type(exc).__name__,
+                str(exc)[:120],
+            ),
+        )
+    if not claims:
+        return {}, set(), ""
+    try:
+        got = subprocess.run(
+            ["tmux", "list-windows", "-a", "-F", "#{window_id}"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        windows = set(got.stdout.split()) if got.returncode == 0 else set()
+    except (OSError, subprocess.SubprocessError):
+        windows = set()
+    return claims, windows, ""
+
+
+def lease_activity(root, lease_ids, now) -> tuple[dict, str]:
+    """({lease id: {"commit": (sha, minutes ago) or None, "claim": side session name or ""}}, problem) for `lease_ids`: the newest commit of any of the lease's repos whose head moved past its cut point (`wl_worktrees.read_world`, memoized per stop), and the `/side-start` claim on the lease whose tmux window lives."""
+    import subprocess
+
+    import wl_worktrees
+
+    ids = list(lease_ids or ())
+    if not ids:
+        return {}, ""
+    problems = []
+    try:
+        world = wl_worktrees.read_world(root)
+    except Exception as exc:
+        world = {}
+        problems.append(
+            "the lease commits do not read (%s: %s)" % (type(exc).__name__, str(exc)[:120])
+        )
+    claims, windows, cp = _side_claims(root)
+    if cp:
+        problems.append(cp)
+    out = {}
+    for lease_id in ids:
+        base = ((world.get("records") or {}).get(lease_id) or {}).get("base") or {}
+        newest = None
+        for repo, row in ((world.get("leases") or {}).get(lease_id) or {}).items():
+            head = row.get("head")
+            if not head or not base.get(repo) or head == base.get(repo):
+                continue
+            try:
+                got = subprocess.run(
+                    ["git", "-C", row["path"], "log", "-1", "--format=%ct", head],
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                    check=False,
+                )
+                stamp = int(got.stdout.strip()) if got.returncode == 0 else None
+            except (OSError, ValueError, subprocess.SubprocessError):
+                stamp = None
+            if stamp is None:
+                continue
+            minutes = (now.timestamp() - stamp) / 60.0
+            if newest is None or minutes < newest[1]:
+                newest = (head, minutes)
+        claim = ""
+        for name in sorted(claims):
+            rec = claims[name] or {}
+            if rec.get("lease") == lease_id and rec.get("window") and rec["window"] in windows:
+                claim = name
+                break
+        out[lease_id] = {"commit": newest, "claim": claim}
+    return out, "; ".join(problems)
+
+
 def queued_leases() -> tuple[set | None, str]:
     """(pending or running land queue lease ids, "") or (None, problem)."""
     import wl_landqueue
@@ -506,7 +614,7 @@ def running_leases() -> tuple[dict, str]:
 
 
 def assess(root, items, session, now, live_ids, cap, cap_problem="", readers=None) -> dict:
-    """{"starved": [...], "text": str, "stood": str, "problems": [str]} for one stop. `readers` overrides `lease_world`, `queued_leases`, `deferred_leases`, `running_leases` and the clause resolver for tests (keys `lease_world`, `queued`, `deferred`, `running`, `resolve`). `stood` names a stand-down (a recent /unblock run), and `text` is "" when nothing starves or the check stands down."""
+    """{"starved": [...], "text": str, "stood": str, "problems": [str]} for one stop. `readers` overrides `lease_world`, `queued_leases`, `deferred_leases`, `running_leases`, `lease_activity` and the clause resolver for tests (keys `lease_world`, `queued`, `deferred`, `running`, `activity`, `resolve`). `stood` names a stand-down (a recent /unblock run), and `text` is "" when nothing starves or the check stands down."""
     import wl_writersnow as W
 
     readers = readers or {}
@@ -528,7 +636,10 @@ def assess(root, items, session, now, live_ids, cap, cap_problem="", readers=Non
     resolve = readers.get("resolve") or W.hold_resolver(root, items, session)
     holds = runner_holds(items, session, now, resolve, world)
     if holds_raw:
-        holds += lease_holds(holds_raw, records, heads, session, now, resolve, world)
+        activity, ap = (readers.get("activity") or lease_activity)(root, sorted(holds_raw), now)
+        if ap:
+            problems.append(ap)
+        holds += lease_holds(holds_raw, records, heads, session, now, resolve, world, activity)
     starved = starving(holds, cap, cap_problem)
     ran, mp = unblock_ran(root, session, now)
     if mp:

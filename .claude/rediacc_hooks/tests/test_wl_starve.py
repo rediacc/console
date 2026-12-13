@@ -9,6 +9,7 @@ import datetime
 import json
 import os
 import pathlib
+import subprocess
 import types
 
 from rediacc_ci.dev import land_phase as phase
@@ -26,6 +27,7 @@ HINTS = wlfix.import_wl("wl_hints")
 STORESTATUS = wlfix.import_wl("wl_storestatus")
 BOXREADY = wlfix.import_wl("wl_boxready")
 LANDQUEUE = wlfix.import_wl("wl_landqueue")
+WORKTREES = wlfix.import_wl("wl_worktrees")
 
 KEY = "starving-hold"
 READY = "ready-unstaffed"
@@ -94,9 +96,18 @@ def cap_dict(bench=120, vm=0, cluster_sigs=("h1h1h1h1",)):
 
 
 def readers(
-    root, items, holds=None, records=None, heads=None, queued=(), deferred=None, running=None
+    root,
+    items,
+    holds=None,
+    records=None,
+    heads=None,
+    queued=(),
+    deferred=None,
+    running=None,
+    activity=None,
 ):
     return {
+        "activity": lambda _root, _ids, _now: (dict(activity or {}), ""),
         "running": lambda: (dict(running or {}), ""),
         "lease_world": lambda _root: (holds or {}, records or {}, heads or {}, ""),
         "queued": lambda: (set(queued), ""),
@@ -615,3 +626,143 @@ def test_control_a_land_lease_in_no_entry_or_with_no_drainer_still_starves(tmp_p
     rd["drainer"] = lambda: False
     got = S.assess(tmp_path, items, ME, NOW, set(), cap_dict(), "", readers=rd)
     assert [h["id"] for h in got["starved"]] == ["h1"]
+
+
+# ---- a held lease another session commits into is moving (worklist #30768519, 2026-12-13): lease d778be9d-1566 was held `until item:974003bf`, the item open with no live worker of this session, while a side session committed into the lease several times within the hour; the check called it STARVING.
+
+
+def _side_world(tmp_path, activity):
+    holds = {
+        "d778be9d-1566": lease_hold(
+            "item:974003bf", minutes_ago=134, reason="cyber continues the question-cards plan here"
+        )
+    }
+    records = {"d778be9d-1566": {"agent": "", "boxes": []}}
+    items = [
+        {
+            "id": "974003bf",
+            "state": " ",
+            "owner": ME,
+            "text": "translate the question-card English keys",
+            "first": at(300),
+            "upd": at(300),
+        }
+    ]
+    rd = readers(
+        tmp_path,
+        items,
+        holds=holds,
+        records=records,
+        heads={"d778be9d-1566": True},
+        activity=activity,
+    )
+    return S.assess(tmp_path, items, ME, NOW, set(), cap_dict(), "", readers=rd)
+
+
+def test_a_held_lease_with_a_commit_ten_minutes_old_is_moving(tmp_path) -> None:
+    got = _side_world(tmp_path, {"d778be9d-1566": {"commit": ("e3c4d0fb62aa", 10.0), "claim": ""}})
+    assert got["starved"] == []
+    assert got["text"] == ""
+
+
+def test_the_moving_reason_names_the_commit(tmp_path) -> None:
+    rd = readers(
+        tmp_path,
+        [],
+        activity={"d778be9d-1566": {"commit": ("e3c4d0fb62aa", 10.0), "claim": ""}},
+    )
+    world = S.World([], set(), set(), {}, ME, {}, {}, True)
+    holds = S.lease_holds(
+        {"d778be9d-1566": lease_hold("item:974003bf", minutes_ago=134)},
+        {},
+        {"d778be9d-1566": True},
+        ME,
+        NOW,
+        rd["resolve"],
+        world,
+        rd["activity"](tmp_path, ["d778be9d-1566"], NOW)[0],
+    )
+    assert holds[0]["moving"] is True
+    assert holds[0]["why"] == ["lease d778be9d-1566 received commit e3c4d0fb62 10m ago"]
+
+
+def test_control_a_held_lease_whose_last_commit_is_three_hours_old_starves(tmp_path) -> None:
+    got = _side_world(tmp_path, {"d778be9d-1566": {"commit": ("e3c4d0fb62aa", 180.0), "claim": ""}})
+    assert [h["id"] for h in got["starved"]] == ["d778be9d-1566"]
+    assert "item #974003bf is open with no live worker" in got["text"]
+
+
+def test_control_a_held_lease_with_no_activity_row_starves(tmp_path) -> None:
+    got = _side_world(tmp_path, {})
+    assert [h["id"] for h in got["starved"]] == ["d778be9d-1566"]
+
+
+def test_a_held_lease_a_live_side_session_claims_is_moving(tmp_path) -> None:
+    got = _side_world(
+        tmp_path, {"d778be9d-1566": {"commit": ("e3c4d0fb62aa", 180.0), "claim": "cyber"}}
+    )
+    assert got["starved"] == []
+
+
+def test_lease_activity_reads_the_newest_commit_past_the_cut_and_a_live_claim(
+    tmp_path, monkeypatch
+) -> None:
+    tree = tmp_path / "lease"
+    tree.mkdir()
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@t",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@t",
+    }
+
+    def git(*args, when=None):
+        e = dict(env)
+        if when:
+            e["GIT_COMMITTER_DATE"] = e["GIT_AUTHOR_DATE"] = when
+        return subprocess.run(
+            ["git", "-C", str(tree), *args], env=e, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    git("init", "-q")
+    git("commit", "-q", "--allow-empty", "-m", "cut", when=at(300))
+    cut = git("rev-parse", "HEAD")
+    git("commit", "-q", "--allow-empty", "-m", "side work", when=at(10))
+    head = git("rev-parse", "HEAD")
+    world = {
+        "leases": {
+            "d778be9d-1566": {"console": {"path": str(tree), "head": head}},
+            "d778be9d-7": {"console": {"path": str(tree), "head": cut}},
+        },
+        "records": {
+            "d778be9d-1566": {"base": {"console": cut}},
+            "d778be9d-7": {"base": {"console": cut}},
+        },
+    }
+    monkeypatch.setattr(WORKTREES, "read_world", lambda _root: world)
+    monkeypatch.setattr(
+        S,
+        "_side_claims",
+        lambda _root: ({"cyber": {"lease": "d778be9d-7", "window": "@9"}}, {"@9"}, ""),
+    )
+    got, problem = S.lease_activity(tmp_path, ["d778be9d-1566", "d778be9d-7"], NOW)
+    assert problem == ""
+    sha, minutes = got["d778be9d-1566"]["commit"]
+    assert sha == head
+    assert 9.0 <= minutes <= 11.0
+    assert got["d778be9d-1566"]["claim"] == ""
+    # The cut point itself is no new commit; the live claim is what moves lease 7.
+    assert got["d778be9d-7"]["commit"] is None
+    assert got["d778be9d-7"]["claim"] == "cyber"
+
+
+def test_control_a_claim_whose_window_is_gone_is_no_live_claim(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(WORKTREES, "read_world", lambda _root: {"leases": {}, "records": {}})
+    monkeypatch.setattr(
+        S,
+        "_side_claims",
+        lambda _root: ({"cyber": {"lease": "d778be9d-7", "window": "@9"}}, {"@1"}, ""),
+    )
+    got, _problem = S.lease_activity(tmp_path, ["d778be9d-7"], NOW)
+    assert got["d778be9d-7"]["claim"] == ""
