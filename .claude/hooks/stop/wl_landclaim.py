@@ -410,9 +410,18 @@ class Reader:
     def never_land(self, lease_id, text, asked):
         """(admitted, why) for closing an item on a lease that never lands (R2). `asked(text)` is True when an ASKED: in `text` is verified against the lead's transcript."""
         tokens = [_clean(m.group(1)) for m in NEVER_LAND_RE.finditer(text or "")]
+        hold = self.world["holds"].get(lease_id) or {}
+        # A lease held never with a written reason is retired (#3090c862): evidence that says `held never` closes its items without the token.
+        if (
+            lease_id not in tokens
+            and hold.get("never")
+            and not hold.get("by")
+            and str(hold.get("reason") or "").strip()
+            and RETIRED_RE.search(text or "")
+        ):
+            return True, ""
         if lease_id not in tokens:
             return False, ""
-        hold = self.world["holds"].get(lease_id) or {}
         why = []
         if hold.get("never") and hold.get("by"):
             by = str(hold["by"])

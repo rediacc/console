@@ -43,6 +43,7 @@ from rediacc_ci.dev import (
     land_phase,
     land_preflight,
     land_wait,
+    lease_snapshot,
 )
 from rediacc_ci.dev import land_resolvers as lr
 from rediacc_ci.policy_paths import policy_path, policy_rel
@@ -3778,6 +3779,12 @@ def _tree_unlanded(live, tree):
     return found
 
 
+def _never_held(live, name):
+    """True when lease `name` is held never (`worktree hold --never`): retired, it will not land, so a `Depends-On-Lease` on it holds nothing back (worklist #3090c862)."""
+    hold = lease_snapshot.read_hold(live, name)
+    return bool(hold and hold.get("never"))
+
+
 def _outside_links(live, links):
     """`(pending, absent)` for `land_delta.hold_linked`: the dependencies named by `links` that are in no batch and whose lease tree still holds an unlanded commit, and per group name the leases outside the batch whose unlanded commits carry it. Lease trees are read only for the ids and the groups the batch names; a dependency with no tree on disk has landed and been collected."""
     root = pathlib.Path(live) / WORKTREES_REL
@@ -3785,7 +3792,9 @@ def _outside_links(live, links):
     pending = {
         name: land_delta.UNLANDED_ELSEWHERE
         for name in sorted(wanted)
-        if (root / name).is_dir() and _tree_unlanded(live, root / name)
+        if (root / name).is_dir()
+        and not _never_held(live, name)
+        and _tree_unlanded(live, root / name)
     }
     groups = {link.group for link in links.values() if link.group}
     absent: dict = {}
@@ -3813,8 +3822,16 @@ def _hold_linked(live, leases, links, out, emit):
     out = [
         name
         for name in out
-        if name not in needed or not (root / name).is_dir() or _tree_unlanded(live, root / name)
+        if name not in needed
+        or not (root / name).is_dir()
+        or (not _never_held(live, name) and _tree_unlanded(live, root / name))
     ]
+    for dependency in sorted(needed):
+        if _never_held(live, dependency):
+            emit(
+                "note: lease %s is held never (retired), so a `Depends-On-Lease` on it holds nothing back; its dependents land on their own picks"
+                % dependency
+            )
     order, held = land_delta.hold_linked(
         [item.plan.lease_id for item in leases],
         links,

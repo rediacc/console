@@ -51,3 +51,23 @@ def test_a_dependency_still_unlanded_still_holds(tmp_path, monkeypatch):
     assert kept == []
     assert held == ["user"]
     assert len(lines) == 1
+
+
+def test_a_dependency_held_never_is_retired_and_holds_nothing_back(tmp_path, monkeypatch):
+    # worklist #3090c862: d778be9d-968 depended on d778be9d-593, held never, so it could never land.
+    records = tmp_path / ".git" / "rediacc-worktrees"
+    records.mkdir(parents=True)
+    (records / "dep.hold").write_text('{"reason": "superseded design", "never": true}')
+    kept, held, lines = hold(tmp_path, monkeypatch, ["msg"])
+    assert kept == ["user"]
+    assert held == []
+    assert any("dep is held never" in line and "retired" in line for line in lines), lines
+
+
+def test_control_a_plain_hold_on_the_dependency_still_defers(tmp_path, monkeypatch):
+    records = tmp_path / ".git" / "rediacc-worktrees"
+    records.mkdir(parents=True)
+    (records / "dep.hold").write_text('{"reason": "wait", "item": "abc12345"}')
+    kept, held, _lines = hold(tmp_path, monkeypatch, ["msg"])
+    assert kept == []
+    assert held == ["user"]

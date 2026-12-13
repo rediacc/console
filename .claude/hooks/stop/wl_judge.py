@@ -1383,7 +1383,7 @@ def landing_wait(note):
 LAND_WORKER_PREFIX = "land:"
 
 
-def staffing(recs, live_ids, land_entries=None):
+def staffing(recs, live_ids, land_entries=None, retired=frozenset()):
     """{item id: {status, worker, verified, latest, landing}} for every remaining record.
 
     `status` is "staffed" ([>] whose current worker is in `live_ids`, this stop's live worker set: running background tasks of any kind, shells included, and agents waiting on a shell they armed, wl_liveness.live_worker_ids), "not-live" ([>] whose worker is not in it), "unmeasured" (`live_ids` None: the caller measured nothing, and the render says so rather than guessing), "queued" (the queue placeholder), "lead" (the lead placeholder), "parked" ([?]) or "unstaffed" (open, or [>] with no worker). The worker's agent type plays no part. `verified` is the lease's own OS check (`worker_verified`); `latest` the item's LATEST note (`lastnote`); `landing` the sha `landing_wait` reads from that note, else from the current lease's note.
@@ -1410,7 +1410,12 @@ def staffing(recs, live_ids, land_entries=None):
             entries, drainer = land_entries
             hit = (entries or {}).get(worker[len(LAND_WORKER_PREFIX) :])
             if hit is None:
-                status = "land-unqueued"
+                # A lease held never (`worktree hold --never`) is retired: no landing waits on it, so it is no unstaffed landing.
+                status = (
+                    "land-retired"
+                    if worker[len(LAND_WORKER_PREFIX) :] in retired
+                    else "land-unqueued"
+                )
             else:
                 entry = hit
                 status = "land-queued" if drainer else "land-stalled"
@@ -1439,6 +1444,7 @@ _STAFFING_WORDS = {
     "land-queued": "STAFFED by land-queue entry %(entry)s (%(entry_state)s, a drainer runs it): the work is committed in lease %(lease)s and waits only on that landing; it is delegated, never order a worker or the fix for it",
     "land-stalled": "QUEUED in land-queue entry %(entry)s (%(entry_state)s) for lease %(lease)s, but no land-queue drainer runs, so nothing lands it until one starts (./run.sh worktree land --queue --status)",
     "land-unqueued": "LEASED to %(worker)s, but lease %(lease)s sits in no pending or running land-queue entry (landed, deferred or never queued); NOT STAFFED",
+    "land-retired": "LEASED to %(worker)s, but lease %(lease)s is held never (retired, it will not land): no landing waits on it, so tick the item with evidence naming the hold",
     "unmeasured": "LEASED to %(worker)s, liveness not measured this stop%(verified)s",
     "queued": "QUEUED behind a live plan's mutex or Owns (worker:queue)",
     "lead": "HELD by the lead session itself (worker:lead)",

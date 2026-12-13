@@ -24,7 +24,7 @@ STOP = _REAL.parent
 _CI = _REAL.parents[3] / ".ci" / "rediacc_ci"
 ME = "cafe0000"
 SID = ME + "-0000-4000-8000-000000000000"
-FLOOR = 82
+FLOOR = 85
 
 
 def _by_file(name):
@@ -621,6 +621,45 @@ def case_never_land_bare_with_reason_and_retirement_evidence():
     check(
         "R2: a never hold with a written reason and no --by admits when the evidence names the retirement",
         ticked(done) or tail(done),
+        True,
+    )
+
+
+def case_never_held_no_token_admitted():
+    fx, _sha = _never_fx("never-held-no-token")
+    fx.hold("cafe0000-1", never=True)
+    item = fx.seed("land cafe0000-1", workers=["land:cafe0000-1"])
+    done = fx.tick(
+        item,
+        "lease cafe0000-1 is held never (superseded design), exit 0 nocommit:no-tracked-change",
+    )
+    check(
+        "#3090c862: a never-held lease's item closes on evidence naming the hold, without the token",
+        ticked(done) or tail(done),
+        True,
+    )
+
+
+def case_never_held_evidence_must_name_hold():
+    fx, _sha = _never_fx("never-held-unnamed")
+    fx.hold("cafe0000-1", never=True)
+    item = fx.seed("land cafe0000-1", workers=["land:cafe0000-1"])
+    done = fx.tick(item, "superseded, exit 0 nocommit:no-tracked-change")
+    check(
+        "#3090c862 control: evidence that does not name the hold still refuses",
+        refused(done, "cafe0000-1", "1 unlanded") or tail(done),
+        True,
+    )
+
+
+def case_never_held_unheld_plain_hold_refuses():
+    fx, _sha = _never_fx("plain-hold-unnamed")
+    fx.hold("cafe0000-1")
+    item = fx.seed("land cafe0000-1", workers=["land:cafe0000-1"])
+    done = fx.tick(item, "lease cafe0000-1 is held never, exit 0 nocommit:no-tracked-change")
+    check(
+        "#3090c862 control: a plain hold (no never flag) keeps refusing",
+        refused(done, "cafe0000-1", "1 unlanded") or tail(done),
         True,
     )
 
@@ -1288,6 +1327,9 @@ CASES = [
     case_never_land_by_plain_commit,
     case_never_land_bare,
     case_never_land_bare_with_reason_and_retirement_evidence,
+    case_never_held_no_token_admitted,
+    case_never_held_evidence_must_name_hold,
+    case_never_held_unheld_plain_hold_refuses,
     case_control_no_hold_still_refuses,
     case_control_never_hold_without_reason_refuses,
     case_never_land_no_token,

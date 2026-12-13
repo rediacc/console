@@ -4050,6 +4050,17 @@ def armed_sweep(worklist, session_id, fold, event, root, state_doc, now=None):
     return out
 
 
+def _never_held(root):
+    """The ids of the leases held never (`worktree hold --never`): retired, so no landing waits on them. Empty when the holds do not read."""
+    import wl_worktrees
+
+    try:
+        holds = wl_worktrees.read_world(root)["holds"]
+    except (OSError, KeyError, ValueError):
+        return frozenset()
+    return frozenset(k for k, v in holds.items() if v.get("never"))
+
+
 def armed_world(ns):
     """`armed_sweep` for this stop, run once by whichever segment needs it first (the roster's lease cover, the wake-up timer, the deferral demand, the armed-actions block) and kept in `ns`."""
     got = ns.get("_armed_world")
@@ -4799,6 +4810,7 @@ def _judge_facts(
                 wl_leasehelp.is_land_worker(r.get("worker")) for r in recs if r.get("state") == ">"
             )
             else None,
+            retired=_never_held(root),
         ),
         "root": str(root),
         "finished_in_lease": _finished_in_lease(recs, worktrees, root, hold),

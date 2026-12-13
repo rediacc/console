@@ -386,3 +386,15 @@ def test_the_prompt_carries_staffing_and_the_gate_lines(judge):
     prompt = judge()
     assert "#730838bc: STAFFED by %s" % SHELL in prompt
     assert "check:ci-hook-exec-baseline: runs" in prompt
+
+
+def test_a_land_lease_held_never_is_retired_not_unstaffed():
+    # worklist #3090c862: a never-held lease sits in no entry by design, so the judge must not call its item NOT STAFFED.
+    got = J.staffing([LANDING], {SHELL}, ({}, True), retired=frozenset({LAND_LEASE}))
+    assert got["5a5a5a5a"]["status"] == "land-retired", got
+    assert "NOT STAFFED" not in J._STAFFING_WORDS["land-retired"]
+
+
+def test_control_a_lease_not_held_never_stays_unqueued():
+    got = J.staffing([LANDING], {SHELL}, ({}, True), retired=frozenset({"d778be9d-9999"}))
+    assert got["5a5a5a5a"]["status"] == "land-unqueued", got
