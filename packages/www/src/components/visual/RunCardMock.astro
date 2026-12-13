@@ -21,10 +21,12 @@ interface Props {
   columns?: string[];
   rows?: string[][];
   steps?: { label: string; ms: number }[];
+  /** Shown in the Steps tab title instead of the sum of `steps` (for a selection of steps). */
+  totalMs?: number;
   labels: RunCardLabels;
 }
 
-const { command, status, columns = [], rows = [], steps = [], labels } = Astro.props;
+const { command, status, columns = [], rows = [], steps = [], totalMs: totalOverride, labels } = Astro.props;
 const tab = Astro.props.tab ?? (rows.length === 0 && steps.length > 0 ? 'steps' : 'result');
 
 const statusClass = {
@@ -37,7 +39,7 @@ function formatMs(ms: number): string {
   return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)}s`;
 }
 
-const totalMs = steps.reduce((sum, step) => sum + step.ms, 0);
+const totalMs = totalOverride ?? steps.reduce((sum, step) => sum + step.ms, 0);
 const maxMs = Math.max(1, ...steps.map((step) => step.ms));
 const stepsTab = steps.length > 0 ? `${labels.steps} · ${formatMs(totalMs)}` : labels.steps;
 const rowsCount =

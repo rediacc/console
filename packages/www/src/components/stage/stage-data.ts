@@ -20,13 +20,21 @@ export const statusRows = [
 export const migrateCommand = 'rdc repo migrate billing-api --to eu-2 --checkpoint';
 
 /**
- * Step keys under `home.stage.migrate.steps.*`. The timings are invented for
- * the picture, not a recorded run.
+ * Step keys under `home.stage.migrate.steps.*`. Every duration is a line of
+ * packages/www/public/assets/tutorials/tutorial-live-migration.cast (a
+ * recorded 2 GB migration): "Transfer complete (40.0s)", "Checkpoint created
+ * (2.8s)", "Transfer complete (4.2s)" for the 23.1 MB final delta, "Services
+ * stopped (11.6s)", "Services started (8.6s)". The recording ends with
+ * "Total: 88.0s" and "Downtime: 20.5s"; the steps shown are a selection, so
+ * the card shows the recorded total instead of their sum.
  */
 export const migrateSteps = [
-  { key: 'bulk', ms: 41200 },
-  { key: 'checkpoint', ms: 2300 },
+  { key: 'bulk', ms: 40000 },
+  { key: 'checkpoint', ms: 2800 },
   { key: 'delta', ms: 4200 },
-  { key: 'restore', ms: 9100 },
-  { key: 'dns', ms: 600 },
+  { key: 'stop', ms: 11600 },
+  { key: 'start', ms: 8600 },
 ] as const;
+
+/** "Total: 88.0s" in the same recording. */
+export const migrateTotalMs = 88000;

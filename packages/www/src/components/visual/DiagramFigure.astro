@@ -16,7 +16,7 @@ interface Props {
   slug: string;
   alt: string;
   caption?: string;
-  legend?: { tone: 'ink' | 'accent' | 'clone' | 'alert'; text: string }[];
+  legend?: { tone: 'ink' | 'muted' | 'accent' | 'clone' | 'alert'; text: string }[];
 }
 
 const { slug, alt, caption, legend = [] } = Astro.props;
@@ -36,6 +36,7 @@ if (!svg && import.meta.env.DEV) {
 // Literal class names so the dead-css gate can see each one in use.
 const toneClass = {
   ink: 'vk-swatch--ink',
+  muted: 'vk-swatch--muted',
   accent: 'vk-swatch--accent',
   clone: 'vk-swatch--clone',
   alert: 'vk-swatch--alert',

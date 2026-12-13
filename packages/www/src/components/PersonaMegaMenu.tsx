@@ -238,7 +238,7 @@ const PersonaMegaMenu: React.FC<PersonaMegaMenuProps> = ({ isOpen, onToggle, onC
                 <div className="persona-card-icon">
                   <Icon />
                 </div>
-                <h3 className="persona-card-title">{t(`navigation.${titleKey}`)}</h3>
+                <div className="persona-card-title">{t(`navigation.${titleKey}`)}</div>
                 <p className="persona-card-tagline">{persona?.tagline ?? ''}</p>
                 <span className="persona-card-cta">
                   {persona?.cta ?? ''}

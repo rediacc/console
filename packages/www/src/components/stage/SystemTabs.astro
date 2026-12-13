@@ -22,7 +22,7 @@ import RunCardMock from '../visual/RunCardMock.astro';
 import { runCardLabels } from '../visual/run-card-labels';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
-import { migrateCommand, migrateSteps } from './stage-data';
+import { migrateCommand, migrateSteps, migrateTotalMs } from './stage-data';
 import '../../styles/stage.css';
 
 interface Props {
@@ -112,9 +112,10 @@ const steps = migrateSteps.map((step) => ({
                   status="succeeded"
                   tab="steps"
                   steps={steps}
+                  totalMs={migrateTotalMs}
                   labels={runCardLabels(t)}
                 />
-                <p class="st-system__note">{t('home.stage.illustration')}</p>
+                <p class="st-system__note">{t('home.stage.migrate.caption')}</p>
               </div>
             )}
           </div>

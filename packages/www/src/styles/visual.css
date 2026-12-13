@@ -173,11 +173,14 @@
 }
 
 .vk-stats__heading {
-  margin: 0 0 var(--space-6);
+  margin: 0 0 var(--space-8);
+  overflow-wrap: break-word;
   color: var(--color-heading);
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-4xl);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+  text-align: center;
 }
 
 .vk-stats__grid {
@@ -222,11 +225,16 @@
 }
 
 .vk-stat__source {
-  margin: var(--space-1) 0 0;
+  margin: 0;
   font-size: var(--font-size-xs);
 }
 
 .vk-stat__source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
   color: var(--color-text-tertiary);
   text-decoration: underline;
   text-decoration-color: var(--color-border);
@@ -250,6 +258,10 @@
 
   .vk-stat__value {
     font-size: var(--font-size-xl);
+  }
+
+  .vk-stats__heading {
+    font-size: var(--font-size-3xl);
   }
 }
 
@@ -301,6 +313,11 @@
   background: var(--illustration-ink);
 }
 
+.vk-swatch--muted {
+  background: var(--illustration-ink-soft);
+  opacity: 0.55;
+}
+
 .vk-swatch--accent {
   background: var(--illustration-accent);
 }
@@ -335,9 +352,11 @@
 
 .vk-run__cmd {
   min-width: 0;
-  overflow-wrap: anywhere;
+  max-width: 100%;
+  overflow-x: auto;
   padding: 0;
   background: none;
+  white-space: nowrap;
   color: var(--color-heading);
   font-family: var(--font-family-mono);
   font-size: 0.8125rem;
@@ -534,5 +553,13 @@
   .vk-run__bar {
     grid-column: 2 / -1;
     grid-row: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Drop the least important column (the third) instead of cutting it. */
+  .vk-run__table th:nth-child(n + 3),
+  .vk-run__table td:nth-child(n + 3) {
+    display: none;
   }
 }

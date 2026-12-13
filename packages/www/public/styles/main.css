@@ -244,7 +244,8 @@
 
   /* ---- 9. Typography ---- */
   --font-family:
-    'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
   --font-family-mono:
     'Geist Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono',
     monospace;
@@ -1549,6 +1550,9 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
 }
 
 .sidebar-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
   text-decoration: none;
   color: var(--color-text);
   font-size: var(--font-size-lg);

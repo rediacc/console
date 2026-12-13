@@ -73,7 +73,7 @@
     "personas": {
       "devops": {
         "tagline": "Ship faster. Recover instantly. Sleep better.",
-        "cta": "Start free trial"
+        "cta": "See how it works"
       },
       "cto": {
         "tagline": "Reduce TCO by 60%. Scale on your hardware.",
@@ -2391,10 +2391,10 @@
         "contactUsSub": "Custom limits & terms",
         "cta": {
           "assessment": {
-            "primary": "Start free trial"
+            "primary": "Start 14-day free trial"
           },
           "program": {
-            "primary": "Start free trial"
+            "primary": "Start 14-day free trial"
           },
           "retainer": {
             "primary": "Book Demo"
@@ -3171,14 +3171,14 @@
             },
             {
               "title": "App + database + config",
-              "description": "Not just code. The whole stack comes along. The system, containers, databases, and settings, all copied together. Bugs get caught at 1x cost, not 30-100x in production.",
+              "description": "Not just code. The whole stack comes along. The system, containers, databases, and settings, all copied together. Bugs are found in a copy, before they reach production.",
               "icon": "layers"
             }
           ]
         },
         "comparison": {
-          "title": "No other tool clones a full stack",
-          "description": "Developer tools clone code. Database tools clone data. Only Rediacc clones both, together, in seconds.",
+          "title": "Clone the whole stack, not just the code",
+          "description": "Developer tools clone code. Database tools clone data. Rediacc forks the whole repo, application and database together, from one snapshot.",
           "capabilityLabel": "Capability",
           "features": [
             {
@@ -3216,7 +3216,7 @@
         "bottomCta": {
           "title": "Give developers their time back",
           "description": "Clone the first app in seconds. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo fork production --tag my-first-clone"
         },
         "references": {
@@ -3492,7 +3492,7 @@
         "bottomCta": {
           "title": "Cut infrastructure costs today",
           "description": "On-demand copies are built in. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo fork production --tag dev-loadtest"
         },
         "references": {
@@ -3792,7 +3792,7 @@
         "bottomCta": {
           "title": "End environment mismatch forever",
           "description": "Match production from day one. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up"
         },
         "references": {
@@ -4010,7 +4010,7 @@
         "bottomCta": {
           "title": "Simplify the CI/CD pipeline",
           "description": "Git integration is built in. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo fork production --tag ci-build"
         },
         "references": {
@@ -4232,7 +4232,7 @@
         },
         "comparison": {
           "title": "Backups a hacked server cannot delete",
-          "description": "Other backup tools promise locked backups using software locks. Rediacc takes a different route: machines cannot delete their backups, and deletes wait a server-enforced window that can be undone.",
+          "description": "Rediacc does not rely on a software lock. Machines cannot delete their backups, and deletes wait a server-enforced window that can be undone.",
           "capabilityLabel": "Capability",
           "features": [
             {
@@ -4275,7 +4275,7 @@
         "bottomCta": {
           "title": "Stop worrying about ransomware",
           "description": "Protect the production servers. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo push production --to backup-vault"
         },
         "references": {
@@ -4639,7 +4639,7 @@
         "bottomCta": {
           "title": "Migrate safely, every time",
           "description": "Locked migration is built in. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo push production --to secondary"
         },
         "references": {
@@ -4957,7 +4957,7 @@
         "bottomCta": {
           "title": "Be back online in minutes, not days",
           "description": "Restore the first setup in minutes. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo pull production --from daily-2026-02-27"
         },
         "references": {
@@ -5233,8 +5233,8 @@
           ]
         },
         "comparison": {
-          "title": "No other tool tests patches on real production data",
-          "description": "Staging servers drift out of sync. Test VMs are missing data. Only Rediacc copies a full live stack to test patches.",
+          "title": "Test patches on a copy of real production data",
+          "description": "Staging servers drift out of sync. Test VMs are missing data. Rediacc copies a full live stack so patches are tested on it.",
           "capabilityLabel": "Capability",
           "features": [
             {
@@ -5277,7 +5277,7 @@
         "bottomCta": {
           "title": "Patch with confidence",
           "description": "Copy, test, and verify with confidence. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo fork production --tag patch-test"
         },
         "references": {
@@ -5551,7 +5551,7 @@
         "bottomCta": {
           "title": "Make compliance automatic",
           "description": "Set the first retention rule in 30 seconds. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc backup strategy set nightly --destination offsite --cron '0 2 * * *'"
         },
         "references": {
@@ -5904,7 +5904,7 @@
         "bottomCta": {
           "title": "Don’t bet the business on one cloud",
           "description": "Copy data across sites. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo push production --to secondary-dc"
         },
         "references": {
@@ -6238,7 +6238,7 @@
         "bottomCta": {
           "title": "Test the failover plan today",
           "description": "Run the first DR test in minutes. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo push production --to secondary --checkpoint"
         },
         "references": {
@@ -6499,7 +6499,7 @@
         "bottomCta": {
           "title": "Never trust an unverified backup",
           "description": "Verify the first backup in under a minute. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc backup verify my-app"
         },
         "references": {
@@ -6765,7 +6765,7 @@
         "bottomCta": {
           "title": "Patch faster. Patch safer.",
           "description": "Verify the first patch in minutes. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo fork production --tag cve-fix"
         },
         "references": {
@@ -6996,7 +6996,7 @@
         "bottomCta": {
           "title": "Find the weak spots before attackers do",
           "description": "Run the first pentest in minutes. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo fork production --tag pentest"
         },
         "references": {
@@ -7221,7 +7221,7 @@
         "bottomCta": {
           "title": "Own the encryption keys",
           "description": "Generate the first key in under a minute. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo up production"
         },
         "references": {
@@ -7519,7 +7519,7 @@
         "bottomCta": {
           "title": "Close the window attackers count on",
           "description": "Set up the first daily test in 30 seconds. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc backup restore production@primary --as production-verify -m primary --up"
         },
         "references": {
@@ -7791,7 +7791,7 @@
         "bottomCta": {
           "title": "See everything. Miss nothing.",
           "description": "Make the first audit report in under a minute. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo status production"
         },
         "references": {
@@ -8113,7 +8113,7 @@
         "bottomCta": {
           "title": "Stop renting data back from a US-owned provider.",
           "description": "Run the first key-custody check in under a minute. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc config show"
         },
         "references": {
@@ -8339,7 +8339,7 @@
           ]
         },
         "comparison": {
-          "title": "No other tool recovers this fast",
+          "title": "Recover the whole system, not just files",
           "description": "Old backup tools restore files. Rediacc restores a whole system in minutes. Containers, settings, and databases all come back together.",
           "capabilityLabel": "Capability",
           "features": [
@@ -8378,7 +8378,7 @@
         "bottomCta": {
           "title": "Don't let recovery be slower than the attack",
           "description": "Protect the production servers. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo pull production --from backup-vault --force"
         },
         "references": {
@@ -8643,7 +8643,7 @@
           ]
         },
         "comparison": {
-          "title": "Nobody else moves a running cluster with its data",
+          "title": "Move a running cluster with its data",
           "description": "Backup tools stop and restore. Cluster API clones the shape without the data. RBD mirroring copies volumes, not the cluster. Rediacc moves all of it.",
           "capabilityLabel": "Capability",
           "features": [
@@ -8682,7 +8682,7 @@
         "bottomCta": {
           "title": "Give the cluster an exit route",
           "description": "Fork it, test the move, then migrate for real. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc cluster fork prod --to staging --tag staging"
         },
         "references": {
@@ -8947,8 +8947,8 @@
           ]
         },
         "comparison": {
-          "title": "No other tool moves a full stack in minutes",
-          "description": "Cloud tools lock the stack in. Backup tools can't move it. Only Rediacc switches providers fast, any time.",
+          "title": "Move a full stack between providers",
+          "description": "Cloud tools lock the stack in. Backup tools can't move it. Rediacc moves the whole stack to another provider whenever the team chooses.",
           "capabilityLabel": "Capability",
           "features": [
             {
@@ -8991,7 +8991,7 @@
         "bottomCta": {
           "title": "Take back control of the infrastructure",
           "description": "Run it anywhere. Move it anytime. Start the 14-day free trial.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "rdc repo push production --to new-provider --checkpoint"
         },
         "references": {
@@ -9077,7 +9077,7 @@
         "hero": {
           "title": "Clone prod in a minute. Roll back in five. Stop filing tickets.",
           "subtitle": "CLI-first infrastructure that clones production in <span class=\"sp-emphasis\">seconds</span>, goes back to any commit, and runs on self-owned hardware. No tickets. No waiting. The data never leaves.",
-          "ctaLabel": "Start free trial"
+          "ctaLabel": "Start 14-day free trial"
         },
         "problem": {
           "title": "Everything is automated. Except getting a test environment.",
@@ -9255,7 +9255,7 @@
         "bottomCta": {
           "title": "Try it",
           "description": "Install the CLI. Clone the first environment. Start the 14-day free trial, no sales call.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "curl -fsSL https://www.rediacc.com/install.sh | bash"
         }
       },
@@ -9268,7 +9268,7 @@
         "hero": {
           "title": "Reduce infrastructure TCO by 60%. Scale on owned hardware.",
           "subtitle": "Self-hosted infrastructure protection. No cloud markup, no per-seat pricing, <span class=\"sp-emphasis\">recovery in minutes</span> instead of hours.",
-          "ctaLabel": "Start free trial"
+          "ctaLabel": "Start 14-day free trial"
         },
         "problem": {
           "title": "Cloud costs keep rising. Recovery keeps failing.",
@@ -9452,7 +9452,7 @@
         "hero": {
           "title": "Priced per floating license. The data never leaves.",
           "subtitle": "Protect business data on owned hardware. <span class=\"sp-emphasis\">Priced per floating license</span>. No per-seat fees, no surprise cloud bills, no vendor holding the data hostage.",
-          "ctaLabel": "Start free trial"
+          "ctaLabel": "Start 14-day free trial"
         },
         "problem": {
           "title": "Cloud bills keep growing. Someone else holds the data.",
@@ -9570,7 +9570,7 @@
         "hero": {
           "title": "Infrastructure an AI agent already knows how to use.",
           "subtitle": "CLI-first. SSH-based. JSON by default. Every rdc command is <span class=\"sp-emphasis\">built for autonomous agents</span>: no GUI, no browser automation, no custom integrations.",
-          "ctaLabel": "Start free trial"
+          "ctaLabel": "Start 14-day free trial"
         },
         "problem": {
           "title": "AI agents are powerful, but most infrastructure fights them",
@@ -9748,7 +9748,7 @@
         "bottomCta": {
           "title": "Let the AI agent manage the infrastructure",
           "description": "Install the CLI. Add the AGENTS.md template. The AI assistant handles the rest.",
-          "primaryCta": "Start free trial",
+          "primaryCta": "Start 14-day free trial",
           "command": "curl -fsSL https://www.rediacc.com/install.sh | bash"
         }
       }
@@ -10512,7 +10512,7 @@
     "diagrams": {
       "oneFileTwoLives": {
         "alt": "A grid of disk cells for a parent repository beside a fork that shares nearly every cell and changes only three, above a timeline with a tiny copy segment and a long app start segment.",
-        "caption": "A fork copies the disk in about 0.1 s; the rest is app start.",
+        "caption": "The reflink disk copy takes 64 ms; the rest is app start.",
         "legend": [
           {
             "tone": "accent",
@@ -10523,7 +10523,7 @@
             "text": "Cells the fork changed"
           },
           {
-            "tone": "ink",
+            "tone": "muted",
             "text": "Shared cells point back"
           }
         ]
@@ -10605,7 +10605,7 @@
         "caption": "A rerun uploads only changed 4 MiB cells: 92 MB, not the whole disk.",
         "legend": [
           {
-            "tone": "ink",
+            "tone": "muted",
             "text": "Unchanged cells stay put"
           },
           {
@@ -10840,12 +10840,13 @@
       "ask": "Ask about your servers",
       "illustration": "An illustration of a run; names and timings are made up.",
       "migrate": {
+        "caption": "Selected steps from a recorded 2 GB migration. Total 88.0 s, downtime 20.5 s.",
         "steps": {
-          "bulk": "Copy the bulk, source online",
-          "checkpoint": "Checkpoint the running processes",
-          "delta": "Send the final delta",
-          "restore": "Restore on eu-2",
-          "dns": "Point DNS at eu-2"
+          "bulk": "Bulk copy",
+          "checkpoint": "Checkpoint",
+          "delta": "Final delta",
+          "stop": "Stop services",
+          "start": "Start services"
         }
       }
     },
@@ -10871,7 +10872,7 @@
         "ai": {
           "label": "AI",
           "heading": "An AI that never sees your secrets",
-          "line": "Secrets are masked before the model reads anything, and a person approves every risky step."
+          "line": "Secrets are masked before the model reads them. A person approves risky steps."
         }
       }
     }

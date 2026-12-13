@@ -19,7 +19,7 @@
 
 .st-stage--panel {
   --st-stage-h: 560px;
-  --st-stage-min: 380px;
+  --st-stage-min: 520px;
 }
 
 .st-stage__frame {
@@ -139,6 +139,8 @@
 
 .st-system__tab {
   flex: none;
+  min-height: 44px;
+  font-size: var(--font-size-base);
   min-width: 6.5rem;
   justify-content: center;
 }
@@ -155,6 +157,8 @@
 }
 
 .st-system__text {
+  /* Two lines of heading plus two of line fit, so switching tabs moves nothing below. */
+  min-height: 9.5rem;
   max-width: 640px;
   margin: 0 auto var(--space-8);
   text-align: center;
@@ -225,9 +229,13 @@
     flex-wrap: nowrap;
   }
 
+  .st-system__text {
+    min-height: 11.5rem;
+  }
+
   .st-system__tab {
     min-width: 0;
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-2);
   }
 
   .st-system__stand-in {
