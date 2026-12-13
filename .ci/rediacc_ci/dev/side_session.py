@@ -1,8 +1,10 @@
-"""`./run.sh side start|finish|status`: a second AI session working one area in its own lease.
+"""`./run.sh side start|finish|resume|end|status`: a second AI session working one area in its own lease.
 
 A side session is a `claude --dangerously-skip-permissions --safe-mode --chrome` run in a tmux window (the command is `claude_command` in `.ci/config/side-areas.json` when set), so no hook fires there. Its rules travel as a file instead: `start` cuts a lease, renders `.ci/config/side-sessions.template.md` (per-area build and check commands from `.ci/config/side-areas.json`) into `<lease git dir>/side/SIDE.md`, records the claim in `<git common dir>/rediacc-side-sessions.json`, opens the window at the lease and types the first prompt once Claude's prompt is ready. The rules file sits in the git dir so it never shows as untracked work, which would make the land queue set the lease aside.
 
-`finish <name>` runs the landing's own check (`verify-changed.ts --changed`) in the lease, refuses a red floor or a dirty tree, queues the lease with `./run.sh worktree land --queue <id> --me <me>` and drops the claim. `status` lists the claims with their unlanded count, window and age.
+`finish <name>` runs the landing's own check (`verify-changed.ts --changed`) in the lease, refuses a red floor or a dirty tree, queues the lease with `./run.sh worktree land --queue <id> --me <me>` and marks the claim `queued`: one side session holds exactly one lease for its whole life (operator order 2026-12-13), so the claim outlives the finish. `resume <name> --item <id>` holds the claimed lease out of the land queue (`worktree hold`), marks the claim `working` and prints the lease path; it never cuts a lease. `end <name>` drops the claim and refuses while the lease holds unlanded commits. `start` refuses a name that has a claim in any state. `status` lists the claims with their state, unlanded count, window and age.
+
+A `queued` claim no longer holds its area: `claimed` and `overlapping` skip it, so the main session's writers may take the area again until `resume`.
 
 `claimed(paths)` answers which side session's area holds any of `paths`, for the writer round and the plan-concurrency guard.
 """
@@ -51,6 +53,8 @@ FALLBACK = {
 USAGE = (
     "usage: ./run.sh side start <name> <area-glob>... [--main <session>] [--me <prefix>] [--task <id>] [--no-tmux]\n"
     "       ./run.sh side finish <name>\n"
+    "       ./run.sh side resume <name> --item <worklist id>\n"
+    "       ./run.sh side end <name>\n"
     "       ./run.sh side status"
 )
 EXIT_USAGE = 2
@@ -151,6 +155,11 @@ def _covers(glob: str, path: str) -> bool:
     return fnmatch.fnmatchcase(path, glob) or path == glob.removesuffix("/**")
 
 
+def _held(claims: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """The claims that hold their area: every state but `queued`."""
+    return {n: c for n, c in claims.items() if c.get("state", "working") != "queued"}
+
+
 def claimed(
     paths_: Iterable[str],
     claims: dict[str, dict[str, Any]] | None = None,
@@ -161,6 +170,7 @@ def claimed(
     if claims is None:
         claims = load_claims(root if root is not None else paths.repo_root())
     wanted = list(paths_)
+    claims = _held(claims)
     for name in sorted(claims):
         globs = claims[name].get("areas", [])
         if any(_covers(glob, path) for glob in globs for path in wanted):
@@ -183,6 +193,7 @@ def overlapping(
     if claims is None:
         claims = load_claims(root if root is not None else paths.repo_root())
     areas = list(areas)
+    claims = _held(claims)
     probes = [_probe(a) for a in areas]
     hit = claimed(probes, claims)
     if hit:
@@ -356,7 +367,11 @@ def start(
         return 1
     claims = load_claims(root)
     if name in claims:
-        _err("side session %s is already claimed (lease %s)" % (name, claims[name].get("lease")))
+        _err(
+            "side session %s already has a claim (%s, lease %s): one side session, one lease; "
+            "`./run.sh side resume %s --item <id>` continues it, `./run.sh side end %s` drops it once landed"
+            % (name, claims[name].get("state", "working"), claims[name].get("lease"), name, name)
+        )
         return 1
     holder = overlapping(areas, claims)
     if holder:
@@ -399,6 +414,7 @@ def start(
         "me": me,
         "task": task,
         "rules": str(rules),
+        "state": "working",
         "started_at": _stamp(seams.now()),
         "window": "",
     }
@@ -466,13 +482,98 @@ def finish(root: pathlib.Path, name: str, *, seams: Seams | None = None) -> int:
         _err("refused: land --queue rc=%d; the claim stands" % rc)
         return 1
     with _locked_claims(root) as store:
-        store.pop(name, None)
-    print("released %s (%s)" % (name, " ".join(claim["areas"])))
+        if name in store:
+            store[name]["state"] = "queued"
+    print(
+        "queued %s (%s); the claim keeps the lease, `side resume` continues it"
+        % (name, " ".join(claim["areas"]))
+    )
     if claim.get("window"):
         print(
             "window %s is still open; close it once the side session has nothing left to say"
             % claim["window"]
         )
+    return 0
+
+
+def _unlanded(seams: Seams, root: pathlib.Path, lease: str) -> list[str] | None:
+    """The unlanded commits of `lease` as `<repo>:<sha>` names; None when the lease is gone (landed and collected)."""
+    record = seams.lease_records(root).get(lease)
+    if record is None:
+        return None
+    return [
+        "%s:%s" % (repo, sha)
+        for repo, shas in sorted((record.get("unlanded") or {}).items())
+        for sha in shas
+    ]
+
+
+def resume(root: pathlib.Path, name: str, *, item: str, seams: Seams | None = None) -> int:
+    """A follow-up plan in the same side session: hold the claimed lease out of the land queue and mark the claim `working`. Never cuts a lease."""
+    seams = seams or Seams()
+    root = pathlib.Path(root)
+    claims = load_claims(root)
+    claim = claims.get(name)
+    if claim is None:
+        _err("no side session named %s; `/side-start` is for a brand-new side session" % name)
+        return 1
+    if not item:
+        _err("resume needs --item <worklist id>: the hold names the item that releases it")
+        return EXIT_USAGE
+    holder = overlapping(claim["areas"], {n: c for n, c in claims.items() if n != name})
+    if holder:
+        _err("area %s overlaps side session %s" % (" ".join(claim["areas"]), holder))
+        return 1
+    if not pathlib.Path(claim["lease_path"]).is_dir():
+        _err(
+            "the lease %s is gone (landed and collected); `side end %s`, then `/side-start`"
+            % (claim["lease"], name)
+        )
+        return 1
+    rc, out = seams.run(
+        [
+            "./run.sh",
+            "worktree",
+            "hold",
+            claim["lease"],
+            "--item",
+            item,
+            "--reason",
+            "side session %s continues in this lease" % name,
+        ],
+        root,
+    )
+    sys.stdout.write(out if out.endswith("\n") or not out else out + "\n")
+    if rc != 0:
+        _err("refused: worktree hold rc=%d; the claim is unchanged" % rc)
+        return 1
+    with _locked_claims(root) as store:
+        if name in store:
+            store[name]["state"] = "working"
+            store[name]["item"] = item
+    print("lease  %s" % claim["lease_path"])
+    print("state  working (%s)" % name)
+    return 0
+
+
+def end(root: pathlib.Path, name: str, *, seams: Seams | None = None) -> int:
+    """Drop the claim, once the lease holds no unlanded commit."""
+    seams = seams or Seams()
+    root = pathlib.Path(root)
+    claim = load_claims(root).get(name)
+    if claim is None:
+        _err("no side session named %s" % name)
+        return 1
+    pending = _unlanded(seams, root, claim["lease"])
+    if pending:
+        _err(
+            "refused: lease %s holds %d unlanded commit(s): %s"
+            % (claim["lease"], len(pending), ", ".join(pending[:20]))
+        )
+        return 1
+    with _locked_claims(root) as store:
+        store.pop(name, None)
+    print("ended %s (%s)" % (name, claim["lease"]))
     return 0
 
 
@@ -503,12 +604,16 @@ def status(root: pathlib.Path, *, seams: Seams | None = None) -> int:
             unlanded = "?"
         else:
             unlanded = str(sum(len(v) for v in (record.get("unlanded") or {}).values()))
+        state = claim.get("state", "working")
+        if state == "queued" and (record is None or unlanded == "0"):
+            state = "landed"
         window = claim.get("window") or ""
         shown = "none" if not window else "%s %s" % (window, "alive" if window in live else "dead")
         print(
-            "%s  lease=%s  area=%s  unlanded=%s  window=%s  age=%s"
+            "%s  state=%s  lease=%s  area=%s  unlanded=%s  window=%s  age=%s"
             % (
                 name,
+                state,
                 claim["lease"],
                 ",".join(claim["areas"]),
                 unlanded,
@@ -539,6 +644,10 @@ def main(argv: list[str]) -> int:
         return status(root)
     if verb == "finish" and len(rest) == 1:
         return finish(root, rest[0])
+    if verb == "end" and len(rest) == 1:
+        return end(root, rest[0])
+    if verb == "resume" and len(rest) == 3 and rest[1] == "--item":
+        return resume(root, rest[0], item=rest[2])
     if verb != "start":
         _err(USAGE)
         return EXIT_USAGE

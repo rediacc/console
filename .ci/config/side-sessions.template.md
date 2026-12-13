@@ -15,6 +15,8 @@
 - The session's area is {{AREAS}}. The main session holds its own writers off this area while the side session works, so no one else races it there.
 - Hooks are off in this session (`--safe-mode`), so none of the usual guards run. The rules below are therefore this session's to keep. They are hard limits, not preferences.
 
+- One side session, one lease: this lease is the session's for its whole life. Follow-up plans continue here (the main session runs `./run.sh side resume {{NAME}}`); nothing cuts a second lease for it.
+
 ## Hard limits
 
 1. Commit only with `./run.sh worktree commit --msg <file> -- <paths>`, run from the lease root.
@@ -45,4 +47,4 @@
 Do not finish alone. When the work looks done:
 1. Send the main session a short summary: what changed, the commit shas, and any source keys or inputs changed.
 2. The main session sends back a list of tests, checks and fixes to run first. Run them, commit the fixes, and report each exit code.
-3. When the main session says the work is ready, it runs `./run.sh side finish {{NAME}}`, which queues the lease for landing and releases the area.
+3. When the main session says the work is ready, it runs `./run.sh side finish {{NAME}}`, which queues the lease for landing. The claim stays, so a follow-up plan resumes this same lease; `./run.sh side end {{NAME}}` drops the claim when the side session is over.

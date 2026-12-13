@@ -128,7 +128,7 @@ def test_start_writes_the_rules_file_into_the_git_dir_not_the_tree(root, tmp_pat
     assert str(rules) in out
 
 
-def test_start_records_the_claim_and_finish_removes_it(root, tmp_path, capsys):
+def test_start_records_the_claim_and_finish_keeps_it_queued(root, tmp_path, capsys):
     fake = Fake(tmp_path)
     assert _start(root, fake) == 0
     claim = ss.load_claims(root)["cyber"]
@@ -137,9 +137,11 @@ def test_start_records_the_claim_and_finish_removes_it(root, tmp_path, capsys):
     assert claim["me"] == "d778be9d"
     assert claim["started_at"] == "2026-12-13T12:00:00Z"
     assert claim["window"] == ""
+    assert claim["state"] == "working"
     assert (pathlib.Path(_git(root, "rev-parse", "--absolute-git-dir")) / ss.STORE_NAME).is_file()
     assert ss.finish(root, "cyber", seams=fake.seams()) == 0
-    assert "cyber" not in ss.load_claims(root)
+    assert ss.load_claims(root)["cyber"]["state"] == "queued"
+    assert ss.load_claims(root)["cyber"]["lease"] == claim["lease"]
     queue = [c for c in fake.calls if c[0] == "run" and "--queue" in c[1]]
     assert queue
     assert queue[0][1][-2:] == ("--me", "d778be9d")
@@ -322,3 +324,113 @@ def test_the_claude_command_comes_from_the_config_with_the_chrome_default(root, 
     new = next(c[1] for c in fake.calls if c[0] == "tmux" and c[1][0] == "new-window")
     lease = ss.load_claims(root)["cyber"]["lease_path"]
     assert new[-5:] == ("-c", lease, "claude", "--model", "opus")
+
+
+def test_a_second_start_of_a_name_is_refused_in_every_state_and_points_at_resume(
+    root, tmp_path, capsys
+):
+    fake = Fake(tmp_path)
+    assert _start(root, fake) == 0
+    assert ss.finish(root, "cyber", seams=fake.seams()) == 0
+    lease = ss.load_claims(root)["cyber"]["lease"]
+    capsys.readouterr()
+    assert _start(root, fake, areas=("docs/**",)) == 1
+    err = capsys.readouterr().err
+    assert lease in err
+    assert "side resume cyber" in err
+    assert "queued" in err
+    assert fake.cut == 1
+
+
+def test_finish_keeps_the_claim_and_a_queued_claim_frees_its_area(root, tmp_path):
+    fake = Fake(tmp_path)
+    assert _start(root, fake) == 0
+    assert ss.finish(root, "cyber", seams=fake.seams()) == 0
+    claims = ss.load_claims(root)
+    assert "cyber" in claims
+    assert ss.claimed(["packages/www/a.ts"], claims) is None
+    assert ss.overlapping(["packages/www/**"], claims) is None
+
+
+def test_resume_holds_the_lease_marks_working_and_never_cuts_a_lease(root, tmp_path, capsys):
+    fake = Fake(tmp_path)
+    assert _start(root, fake) == 0
+    assert ss.finish(root, "cyber", seams=fake.seams()) == 0
+    claim = ss.load_claims(root)["cyber"]
+    capsys.readouterr()
+    assert ss.resume(root, "cyber", item="abc12345", seams=fake.seams()) == 0
+    assert fake.cut == 1
+    hold = next(
+        c for c in fake.calls if c[0] == "run" and c[1][:3] == ("./run.sh", "worktree", "hold")
+    )
+    assert hold[1][3] == claim["lease"]
+    assert hold[1][4:6] == ("--item", "abc12345")
+    assert "--reason" in hold[1]
+    after = ss.load_claims(root)["cyber"]
+    assert after["state"] == "working"
+    assert after["lease"] == claim["lease"]
+    assert ss.claimed(["packages/www/a.ts"], ss.load_claims(root)) == "cyber"
+    assert claim["lease_path"] in capsys.readouterr().out
+
+
+def test_resume_of_an_unknown_name_or_a_refused_hold_changes_nothing(root, tmp_path):
+    fake = Fake(tmp_path)
+    assert ss.resume(root, "nobody", item="abc12345", seams=fake.seams()) == 1
+    assert _start(root, fake) == 0
+    assert ss.finish(root, "cyber", seams=fake.seams()) == 0
+    refusing = Fake(tmp_path)
+    refusing.run = lambda _argv, _cwd: (1, "hold refused\n")
+    assert ss.resume(root, "cyber", item="abc12345", seams=refusing.seams()) == 1
+    assert ss.load_claims(root)["cyber"]["state"] == "queued"
+    assert refusing.cut == 0
+
+
+def test_end_refuses_while_the_lease_holds_unlanded_commits_and_names_them(root, tmp_path, capsys):
+    fake = Fake(tmp_path)
+    assert _start(root, fake) == 0
+    lease = ss.load_claims(root)["cyber"]["lease"]
+    fake.leases = {lease: {"unlanded": {".": ["aaa111", "bbb222"]}}}
+    assert ss.end(root, "cyber", seams=fake.seams()) == 1
+    assert "cyber" in ss.load_claims(root)
+    err = capsys.readouterr().err
+    assert "aaa111" in err
+    assert "bbb222" in err
+
+
+def test_end_drops_the_claim_once_nothing_is_unlanded_or_the_lease_is_gone(root, tmp_path):
+    fake = Fake(tmp_path)
+    assert _start(root, fake) == 0
+    lease = ss.load_claims(root)["cyber"]["lease"]
+    fake.leases = {lease: {"unlanded": {}}}
+    assert ss.end(root, "cyber", seams=fake.seams()) == 0
+    assert "cyber" not in ss.load_claims(root)
+    assert _start(root, fake) == 0
+    fake.leases = {}
+    assert ss.end(root, "cyber", seams=fake.seams()) == 0
+    assert ss.end(root, "cyber", seams=fake.seams()) == 1
+
+
+def test_status_shows_the_claim_state(root, tmp_path, capsys):
+    fake = Fake(tmp_path)
+    assert _start(root, fake) == 0
+    lease = ss.load_claims(root)["cyber"]["lease"]
+    capsys.readouterr()
+    ss.status(root, seams=fake.seams())
+    assert "state=working" in capsys.readouterr().out
+    assert ss.finish(root, "cyber", seams=fake.seams()) == 0
+    fake.leases = {lease: {"unlanded": {".": ["a"]}}}
+    capsys.readouterr()
+    ss.status(root, seams=fake.seams())
+    assert "state=queued" in capsys.readouterr().out
+    fake.leases = {}
+    capsys.readouterr()
+    ss.status(root, seams=fake.seams())
+    assert "state=landed" in capsys.readouterr().out
+
+
+def test_main_routes_resume_and_end(root, monkeypatch):
+    monkeypatch.setattr(ss.paths, "repo_root", lambda: root)
+    assert ss.main(["resume", "cyber"]) == 2
+    assert ss.main(["end"]) == 2
+    assert ss.main(["end", "nobody"]) == 1
+    assert ss.main(["resume", "nobody", "--item", "x"]) == 1
