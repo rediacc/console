@@ -497,3 +497,21 @@ def test_the_bootstrap_doctor_report_is_light():
     root = pathlib.Path(__file__).resolve().parents[3]
     assert lw.heavy_reason(".ci/bootstrap.sh", ["doctor"], str(root)) is None
     assert lw.heavy_reason("bash", [".ci/bootstrap.sh", "doctor"], str(root)) is None
+
+
+@pytest.mark.parametrize(
+    ("line", "heavy"),
+    [
+        ("[ $# -gt 0 ] && pytest -q", True),
+        ('pytest -q; echo "', True),
+        ("echo ';' pytest -q", False),
+        ('echo ";" pytest -q', False),
+        ("echo hi # pytest -q", False),
+        ("cd x&&npx vitest run", True),
+        ("echo $(pytest -q)", True),
+    ],
+)
+def test_script_lines_split_like_the_shell(tmp_path, line, heavy):
+    """Review 579e078a.1/.2/.5: `$#` is no comment, an open quote keeps the statements before it, a quoted `;` splits nothing."""
+    _script(tmp_path, "l.sh", line + "\n")
+    assert bool(lw.heavy_reason("bash", ["l.sh"], str(tmp_path))) is heavy, line

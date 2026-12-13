@@ -364,24 +364,52 @@ def _read_text(path):
 
 
 def _statements(line):
-    """The statements of one shell line as word lists: quoted text stays one word (so `report_row x "(pytest here)"` runs nothing named pytest), comments are dropped, and `;`, `&&`, `||`, `|`, `&` and parentheses end a statement. An unterminated quote yields nothing."""
-    lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
-    lexer.whitespace_split = True
-    lexer.commenters = "#"
-    try:
-        words = list(lexer)
-    except ValueError:
-        return
-    current = []
-    for word in words:
-        if set(word) <= set(";&|()<>"):
-            if current:
-                yield current
-            current = []
+    """The statements of one shell line as word lists. Quoted text stays inside one word (`report_row x "(pytest here)"` and `echo ";" pytest` start no pytest run); `;`, `&&`, `||`, `|`, `&`, `(`, `)` and redirections end a statement only when unquoted; a `#` begins a comment only at the start of a word (`$#` does not); an unterminated quote runs to the end of the line, so what stands before it is still judged."""
+    statements, words, word = [], [], None
+    quote = None
+    k, n = 0, len(line)
+    while k < n:
+        ch = line[k]
+        if quote == "'":
+            if ch == "'":
+                quote = None
+            else:
+                word += ch
+        elif quote == '"':
+            if ch == "\\" and k + 1 < n and line[k + 1] in '"\\$`':
+                k += 1
+                word += line[k]
+            elif ch == '"':
+                quote = None
+            else:
+                word += ch
+        elif ch in "'\"":
+            quote = ch
+            word = word or ""
+        elif ch == "\\" and k + 1 < n:
+            k += 1
+            word = (word or "") + line[k]
+        elif ch in " \t":
+            if word is not None:
+                words.append(word)
+            word = None
+        elif ch == "#" and word is None:
+            break
+        elif ch in ";&|()<>":
+            if word is not None:
+                words.append(word)
+            word = None
+            if words:
+                statements.append(words)
+            words = []
         else:
-            current.append(word)
-    if current:
-        yield current
+            word = (word or "") + ch
+        k += 1
+    if word is not None:
+        words.append(word)
+    if words:
+        statements.append(words)
+    return statements
 
 
 def _body_reason(text, cwd, depth):
