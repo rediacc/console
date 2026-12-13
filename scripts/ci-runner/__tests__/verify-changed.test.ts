@@ -126,6 +126,12 @@ check(
   planSteps(["packages/www/src/i18n/translations/en.json"], exists).length ===
     0,
 );
+check(
+  "a cli locale json is not an account locale catalog step either",
+  planSteps(["packages/cli/src/i18n/locales/en/common.json"], exists).filter(
+    (s) => s.kind === "vitest" && s.label.includes("src/i18n"),
+  ).length === 0,
+);
 
 check(
   "py file: one pytest step, no typecheck",
