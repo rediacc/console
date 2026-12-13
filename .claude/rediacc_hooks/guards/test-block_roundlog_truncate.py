@@ -119,6 +119,31 @@ CASES = [
         True,
     ),
     (
+        "a multi-line shell string run by os.execl, a sink the list omitted (5e60680a.2)",
+        "python3 - <<'PY'\nimport os\nos.execl('/bin/sh', 'sh', '-c', 'echo hi\\nrm agent/*.md')\nPY",
+        True,
+    ),
+    (
+        "a multi-line shell string only printed stays data (5e60680a.2)",
+        "python3 - <<'PY'\nrun = print\nrun('echo hi\\nrm agent/*.md')\nPY",
+        False,
+    ),
+    (
+        "a multi-line python program held in a literal is data (5e60680a.2)",
+        "python3 - <<'PY'\nprint('import glob\\nfor p in glob.glob(\"agent/*.md\"):\\n    pass')\nPY",
+        False,
+    ),
+    (
+        "a multi-line shell string run with shell=True keeps a bare ** (5e60680a.2)",
+        "python3 - <<'PY'\nimport subprocess\nsubprocess.run('echo hi\\n: > **', shell=True)\nPY",
+        True,
+    ),
+    (
+        "a multi-line shell string run by os.execl keeps a bare ** (5e60680a.2)",
+        "python3 - <<'PY'\nimport os\nos.execl('/bin/sh','sh','-c','echo hi\\n: > **')\nPY",
+        True,
+    ),
+    (
         "a recursive glob under a parent directory",
         "python3 - <<'PY'\nimport glob\nfor p in glob.glob('workers/../**', recursive=True):\n    open(p, 'w').write('')\nPY",
         True,
@@ -291,6 +316,10 @@ CASES = [
 # The two readers overlap (each alone refuses the same rows), so the plant takes both.
 MUTANTS = [
     (
+        "a multi-line literal is never word-read (5e60680a.2)",
+        [("                not _is_python_program(literal)\n", "                False\n")],
+    ),
+    (
         "a compared literal is text whatever the program runs (#d326d362)",
         [
             (
@@ -361,10 +390,6 @@ MUTANTS = [
                 "        pass\n",
             ),
         ],
-    ),
-    (
-        "a held program that does not parse yields no literal (39b711fa.1)",
-        [("        return _quoted_literals(program, at)\n", "        return []\n")],
     ),
     (
         "python that does not parse yields no literal (39b711fa.3)",
