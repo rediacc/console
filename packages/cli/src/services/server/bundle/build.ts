@@ -6,6 +6,7 @@
  *   renet/renet-linux-<arch>                     this CLI's own renet
  *   cli/<platform>/rdc[.exe]                     with --with-cli: this CLI's release binaries
  *   models/                                      the stable detection models with their `.sig` (unless --no-models)
+ *   ai/                                          the signed AI catalog and its GGUF objects (unless --no-ai)
  *   manifest.json, SHA256SUMS
  *   manifest.sig, signer.pub                     the per-build signature; its fingerprint is printed
  */
@@ -18,6 +19,7 @@ import { outputService } from '../../core/output.js';
 import { ServerError } from '../box.js';
 import { type BundleArch, DEFAULT_BUNDLE_ARCH, type ServerDeps } from '../types.js';
 import { fetchCliBinaries, parseCliPlatforms } from './cli-binaries.js';
+import { type AiBundleOptions, fetchAi } from './ai.js';
 import { bundleImages, serverRef } from './images.js';
 import {
   BUNDLE_SCHEMA,
@@ -34,7 +36,7 @@ import {
 import { fetchModels } from './models.js';
 import { SIGNATURE_FILE, SIGNER_FILE, signBuild } from './signing.js';
 
-export interface BundleOptions {
+export interface BundleOptions extends AiBundleOptions {
   out: string;
   arch?: BundleArch;
   tag?: string;
@@ -44,6 +46,8 @@ export interface BundleOptions {
   withCli?: string;
   /** `--no-models` sets false: the detection models ship unless this is false. */
   models?: boolean;
+  /** `--no-ai` sets false: the on-prem AI models ship unless this is false. */
+  ai?: boolean;
 }
 
 async function must(
@@ -116,6 +120,7 @@ export async function serverBundle(deps: ServerDeps, opts: BundleOptions): Promi
   const renet = await deps.renetAsset(arch, join(opts.out, renetFile));
   const cli = cliPlatforms.length > 0 ? await fetchCliBinaries(deps, opts.out, cliPlatforms) : [];
   const models = opts.models === false ? [] : await fetchModels(deps, opts.out);
+  const ai = opts.ai === false ? [] : await fetchAi(deps, opts.out, opts);
   const listText = imageListText(images);
   const manifest: BundleManifest = {
     schema: BUNDLE_SCHEMA,
@@ -125,6 +130,7 @@ export async function serverBundle(deps: ServerDeps, opts: BundleOptions): Promi
     images,
     ...(cli.length > 0 && { cli }),
     ...(models.length > 0 && { models }),
+    ...(ai.length > 0 && { ai }),
     imageList: createHash('sha256').update(listText).digest('hex'),
     createdAt: new Date(deps.now()).toISOString(),
   };
@@ -137,6 +143,7 @@ export async function serverBundle(deps: ServerDeps, opts: BundleOptions): Promi
     { file: renetFile, sha256: renet.sha256 },
     ...cli.map((c) => ({ file: c.file, sha256: c.sha256 })),
     ...models,
+    ...ai,
     { file: MANIFEST_FILE, sha256: await deps.sha256File(join(opts.out, MANIFEST_FILE)) },
     { file: IMAGE_LIST_FILE, sha256: await deps.sha256File(join(opts.out, IMAGE_LIST_FILE)) },
   ];

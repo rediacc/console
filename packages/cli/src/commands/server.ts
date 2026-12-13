@@ -303,6 +303,9 @@ function registerBundle(server: Command): void {
     .option('--image <ref>', t('commands.server.bundle.optionImage'))
     .option('--with-cli <platforms>', t('commands.server.bundle.optionWithCli'))
     .option('--no-models', t('commands.server.bundle.optionNoModels'))
+    .option('--no-ai', t('commands.server.bundle.optionNoAi'))
+    .option('--ai-model <id:quant>', t('commands.server.bundle.optionAiModel'))
+    .option('--ai-for-vram <GB>', t('commands.server.bundle.optionAiForVram'))
     .action(
       async (flags: {
         out: string;
@@ -311,6 +314,9 @@ function registerBundle(server: Command): void {
         image?: string;
         withCli?: string;
         models: boolean;
+        ai: boolean;
+        aiModel?: string;
+        aiForVram?: string;
       }) => {
         try {
           const manifest = await serverBundle(liveServerDeps(), flags);

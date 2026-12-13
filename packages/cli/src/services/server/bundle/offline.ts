@@ -16,6 +16,7 @@ import type { InstallOptions } from '../install-options.js';
 import type { PreflightFacts } from '../preflight.js';
 import { requestFile } from '../state.js';
 import type { IssueOutcome, ServerDeps } from '../types.js';
+import { type AiBundleChoice, chooseBundledAi } from './ai.js';
 import { TRAEFIK_REF } from './images.js';
 import { BundleError, type BundleManifest } from './manifest.js';
 
@@ -130,6 +131,40 @@ export async function uploadBundleImages(
       '--verify',
     ]);
   }
+}
+
+/**
+ * Copy the bundled model this box's GPU serves into the repo's `data/ai/models/`: the chat GGUF as `chat.gguf` and
+ * the embedding model as `embed.gguf`. Only those two files travel; the other tiers stay in the bundle. Returns the
+ * choice, or undefined when the bundle holds no model or no tier fits.
+ */
+export async function uploadBundleAi(
+  deps: ServerDeps,
+  where: RepoOnBox,
+  dir: string,
+  manifest: BundleManifest,
+  gpu: { freeMiB: number; totalMiB: number }
+): Promise<AiBundleChoice | undefined> {
+  const choice = await chooseBundledAi(deps, dir, manifest, gpu);
+  if (!choice) return undefined;
+  const repoRef = `${where.repo}@${where.machine}`;
+  for (const [file, remote] of [
+    [choice.chatFile, 'data/ai/models/chat.gguf'],
+    [choice.embedFile, 'data/ai/models/embed.gguf'],
+  ]) {
+    await rdcMust(deps, [
+      'repo',
+      'sync',
+      'upload',
+      repoRef,
+      '--local',
+      join(dir, file),
+      '--remote-file',
+      remote,
+      '--verify',
+    ]);
+  }
+  return choice;
 }
 
 /** The request an online machine or the portal turns into a cert: the box's public key and the domain it serves. */

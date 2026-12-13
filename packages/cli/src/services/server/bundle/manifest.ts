@@ -48,6 +48,8 @@ export interface BundleManifest {
   cli?: ManifestCli[];
   /** Every file under `models/`; absent when the bundle was built with `--no-models`. */
   models?: ManifestFile[];
+  /** Every file under `ai/` (the signed catalog and the selected GGUF objects); absent with `--no-ai`. */
+  ai?: ManifestFile[];
   /** sha256 of `images/manifest.txt`, which the signed manifest binds like the images. */
   imageList: string;
   createdAt: string;
@@ -162,6 +164,7 @@ function checkedManifest(text: string) {
     images: raw.images as unknown[],
     cli: optionalArray(raw.cli, 'cli'),
     models: optionalArray(raw.models, 'models'),
+    ai: optionalArray(raw.ai, 'ai'),
   };
 }
 
@@ -173,7 +176,7 @@ function optionalArray(value: unknown, field: string): unknown[] | undefined {
 }
 
 export function parseManifest(text: string): BundleManifest {
-  const { raw, template, renet, arch, images, cli, models } = checkedManifest(text);
+  const { raw, template, renet, arch, images, cli, models, ai } = checkedManifest(text);
   return {
     schema: BUNDLE_SCHEMA,
     cliVersion: str(raw.cliVersion, 'cliVersion'),
@@ -191,6 +194,7 @@ export function parseManifest(text: string): BundleManifest {
     images: images.map(image),
     ...(cli !== undefined && { cli: cli.map(cliEntry) }),
     ...(models !== undefined && { models: models.map(fileEntry) }),
+    ...(ai !== undefined && { ai: ai.map(fileEntry) }),
     imageList: str(raw.imageList, 'imageList'),
     createdAt: str(raw.createdAt, 'createdAt'),
   };
