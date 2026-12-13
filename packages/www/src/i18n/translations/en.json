@@ -133,7 +133,6 @@
   "hero": {
     "title": "Clone Production.",
     "titleHighlight": " Break Nothing.",
-    "subtitle": "Rediacc is software you install on your <span class=\"sp-emphasis\">own servers</span>. It copies your whole live system <span class=\"sp-emphasis\">in seconds</span>: apps, databases, and settings.",
     "install": {
       "tabs": {
         "linux": "Linux",
