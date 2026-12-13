@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * How much JavaScript the homepage makes a visitor download and parse.
+ * How much JavaScript the homepage (and, since 2026-12-13, a solution page) makes a visitor download and parse.
  *
  * THE NUMBER TODAY: 576,294 decoded bytes, 1.15x the budget. Wave 1's locale chunking
  * brought this down from 7,043,755 B, so the header's old "red by a factor of fourteen"
@@ -27,8 +27,15 @@
  * gate over the exact defect it was written for.
  *
  * EVERY LOCALE IS BUDGETED, not just English. The locale set comes from `@rediacc/locales`,
- * and a homepage missing for a declared locale is a hard error rather than a locale that
+ * and a page missing for a declared locale is a hard error rather than a locale that
  * quietly scores zero.
+ *
+ * NOT ONLY THE HOMEPAGE SINCE 2026-12-13. `/<locale>/solutions/environment-cloning` is
+ * budgeted beside each homepage under the SAME two ceilings, because solution pages are
+ * getting live React islands (the portal's chat bar and run animations from
+ * `@rediacc/account-ui`), and a gate that reads only homepages would leave that weight
+ * unmeasured. See `budgetedPages`; the page list is one function so the selftest walks the
+ * list main walks.
  *
  * Usage:
  *   tsx scripts/gates/check-client-bundle-budget.ts [--dist <dir>] [--budget <bytes>] [--selftest]
@@ -93,8 +100,40 @@ const DEFAULT_BUDGET = 500_000;
  */
 const DEFERRED_CEILING = 300_000;
 
-/** A homepage that pulls in less than this is not a lean page, it is an unresolved graph. */
+/** A budgeted page that pulls in less than this is not a lean page, it is an unresolved graph. */
 const MIN_BYTES = 5_000;
+
+/**
+ * Solution pages held to the homepage's ceilings, by slug. environment-cloning since
+ * 2026-12-13: the first solution page to carry live islands (chat bar, run animation).
+ */
+const BUDGETED_SOLUTIONS = ['environment-cloning'] as const;
+
+export interface BudgetedPage {
+  locale: string;
+  kind: 'home' | 'solution';
+  /** Relative to the dist root. Astro's default `build.format: 'directory'` (astro.config.mjs sets none), so a route is `<route>/index.html`. */
+  rel: string;
+}
+
+/** Every page this gate budgets, for every declared locale. A page missing from the build is a hard error in main. */
+export function budgetedPages(locales: readonly string[]): BudgetedPage[] {
+  return locales.flatMap((locale): BudgetedPage[] => [
+    { locale, kind: 'home', rel: path.posix.join(locale, 'index.html') },
+    ...BUDGETED_SOLUTIONS.map(
+      (slug): BudgetedPage => ({
+        locale,
+        kind: 'solution',
+        rel: path.posix.join(locale, 'solutions', slug, 'index.html'),
+      })
+    ),
+  ]);
+}
+
+/** The page as a visitor addresses it: `/en/` for a homepage, `/en/solutions/<slug>` otherwise. */
+export function pageLabel(p: BudgetedPage): string {
+  return p.kind === 'home' ? `/${p.locale}/` : `/${path.posix.dirname(p.rel)}`;
+}
 
 export interface BundleMeasurement {
   page: string;
@@ -377,6 +416,34 @@ export function measurePage(dist: string, pageRel: string): BundleMeasurement {
   };
 }
 
+export type MeasuredPage = BudgetedPage & BundleMeasurement & { label: string };
+
+/** Measure every budgeted page that exists; `absent` lists the declared ones the build lacks. */
+export function measureBudgetedPages(
+  dist: string,
+  locales: readonly string[]
+): { absent: BudgetedPage[]; measured: MeasuredPage[] } {
+  const pages = budgetedPages(locales);
+  const absent = pages.filter((p) => !fs.existsSync(path.join(dist, p.rel)));
+  const measured = pages
+    .filter((p) => !absent.includes(p))
+    .map((p) => ({ ...measurePage(dist, p.rel), ...p, label: pageLabel(p) }));
+  return { absent, measured };
+}
+
+/** The verdict main acts on: pages that starved (unresolved graph), and pages over either ceiling. */
+export function evaluateBudgets(
+  measured: MeasuredPage[],
+  budget: number,
+  deferredCeiling: number = DEFERRED_CEILING
+): { starved: MeasuredPage[]; over: MeasuredPage[]; overDeferred: MeasuredPage[] } {
+  return {
+    starved: measured.filter((m) => m.eagerBytes < MIN_BYTES),
+    over: measured.filter((m) => m.eagerBytes > budget),
+    overDeferred: measured.filter((m) => m.deferredBytes > deferredCeiling),
+  };
+}
+
 function selftest(): boolean {
   const failures: string[] = [];
   const check = (name: string, ok: boolean, detail = '') => {
@@ -637,6 +704,42 @@ function selftest(): boolean {
     measurePage(dist, 'en/interp.html').unresolvable.length === 1
   );
 
+  // THE SOLUTION PAGE IS BUDGETED (2026-12-13), proven through the path main takes: the page list, the measurement and the verdict. An under-budget homepage beside an over-budget solution page at the REAL dist path; a gate that lists homepages only reports nothing over and passes.
+  const sdist = path.join(dist, 'solution-control');
+  const swrite = (rel: string, body: string) => {
+    fs.mkdirSync(path.dirname(path.join(sdist, rel)), { recursive: true });
+    fs.writeFileSync(path.join(sdist, rel), body);
+  };
+  swrite('assets/home.js', `export const h = "${'h'.repeat(6_000)}";`);
+  swrite('assets/island-heavy.js', `export const s = "${'s'.repeat(60_000)}";`);
+  swrite('en/index.html', '<html><body><script src="/assets/home.js"></script></body></html>');
+  swrite(
+    'en/solutions/environment-cloning/index.html',
+    '<html><body><astro-island component-url="/assets/island-heavy.js"></astro-island></body></html>'
+  );
+  const sol = measureBudgetedPages(sdist, ['en']);
+  const verdict = evaluateBudgets(sol.measured, 40_000, 300_000);
+  check(
+    'CONTROL: an over-budget /en/solutions/environment-cloning is reported over the ceiling beside an under-budget homepage',
+    sol.absent.length === 0 &&
+      verdict.starved.length === 0 &&
+      verdict.over.length === 1 &&
+      verdict.over[0].label === '/en/solutions/environment-cloning' &&
+      verdict.over[0].rel === 'en/solutions/environment-cloning/index.html',
+    JSON.stringify({
+      absent: sol.absent,
+      measured: sol.measured.map((p) => [p.label, p.eagerBytes]),
+      over: verdict.over.map((p) => p.label),
+    })
+  );
+  // A declared locale whose solution page was never built is ABSENT, not a page that scores zero.
+  const gone = measureBudgetedPages(sdist, ['en', 'de']);
+  check(
+    'CONTROL: a declared locale missing its solution page is listed absent, like a missing homepage',
+    gone.absent.map(pageLabel).join(',') === '/de/,/de/solutions/environment-cloning',
+    JSON.stringify(gone.absent)
+  );
+
   fs.rmSync(dist, { recursive: true, force: true });
   if (failures.length > 0) {
     console.error(`\n✗ ${failures.length} self-test failure(s)`);
@@ -666,37 +769,28 @@ function main(): void {
     process.exit(1);
   }
 
-  // The locale universe is @rediacc/locales. A homepage missing for a declared locale is a hard error: scoring zero for a locale nobody built reads exactly like scoring well.
-  const pages = SITE_LOCALES.map((l) => ({
-    locale: l,
-    rel: path.join(l, 'index.html'),
-  }));
-  const absent = pages.filter((p) => !fs.existsSync(path.join(dist, p.rel)));
+  // The locale universe is @rediacc/locales. A budgeted page (homepage or solution page) missing for a declared locale is a hard error: scoring zero for a locale nobody built reads exactly like scoring well.
+  const { absent, measured } = measureBudgetedPages(dist, SITE_LOCALES);
   if (absent.length > 0) {
     console.error(
-      `✗ Refusing to run: ${absent.length} declared locale(s) have no homepage in the build: ` +
-        `${absent.map((a) => a.locale).join(', ')}.`
+      `✗ Refusing to run: ${absent.length} declared page(s) are missing from the build: ` +
+        `${absent.map((a) => `${pageLabel(a)} (${a.rel})`).join(', ')}.`
     );
     process.exit(1);
   }
 
-  const measured = pages.map((p) => ({
-    locale: p.locale,
-    ...measurePage(dist, p.rel),
-  }));
-
-  const starved = measured.filter((m) => m.eagerBytes < MIN_BYTES);
+  const { starved, over, overDeferred } = evaluateBudgets(measured, budget);
   if (starved.length > 0) {
     console.error(
-      `✗ Refusing to run: ${starved.length} homepage(s) resolved to under ${MIN_BYTES} bytes of ` +
-        `JavaScript (${starved.map((s) => `${s.locale}=${s.eagerBytes}`).join(', ')}).\n` +
+      `✗ Refusing to run: ${starved.length} page(s) resolved to under ${MIN_BYTES} bytes of ` +
+        `JavaScript (${starved.map((s) => `${s.label}=${s.eagerBytes}`).join(', ')}).\n` +
         `  The import graph did not resolve; a near-zero figure is a broken measurement, not ` +
         `a lean page.`
     );
     process.exit(1);
   }
 
-  const missing = measured.flatMap((m) => m.missing.map((u) => `${m.locale}: ${u}`));
+  const missing = measured.flatMap((m) => m.missing.map((u) => `${m.label}: ${u}`));
   // A dynamic import whose target is a `${...}` template has unknown bytes, and unknown is not light.
   const unresolvable = [...new Set(measured.flatMap((m) => m.unresolvable))];
   if (unresolvable.length > 0) {
@@ -709,22 +803,19 @@ function main(): void {
     );
     process.exit(1);
   }
-  const over = measured.filter((m) => m.eagerBytes > budget);
-  const overDeferred = measured.filter((m) => m.deferredBytes > DEFERRED_CEILING);
-
   if (over.length === 0 && overDeferred.length === 0 && missing.length === 0) {
     const worst = measured.reduce((a, b) => (a.eagerBytes > b.eagerBytes ? a : b));
     const worstDef = measured.reduce((a, b) => (a.deferredBytes > b.deferredBytes ? a : b));
     console.log(
-      `✓ Every locale homepage is within the ${budget.toLocaleString()} B eager budget ` +
-        `(worst: ${worst.locale} at ${worst.eagerBytes.toLocaleString()} B across ` +
+      `✓ Every budgeted page (homepage and solution page, every locale) is within the ${budget.toLocaleString()} B eager budget ` +
+        `(worst: ${worst.label} at ${worst.eagerBytes.toLocaleString()} B across ` +
         `${worst.files.filter((f) => !f.deferred && !f.alternative).length} file(s) ` +
         `plus ${worst.alternatives.filter((a) => a.eager).length} eager locale choice(s)).`
     );
     const defFiles = worstDef.files.filter((f) => f.deferred && !f.alternative);
     console.log(
       `✓ Deferred (behind an import(), fetched only on interaction): worst is ` +
-        `${worstDef.locale} at ${worstDef.deferredBytes.toLocaleString()} B ` +
+        `${worstDef.label} at ${worstDef.deferredBytes.toLocaleString()} B ` +
         `(${defFiles.length} file(s), largest ${defFiles[0]?.url ?? 'none'}), ceiling ` +
         `${DEFERRED_CEILING.toLocaleString()} B. Full closure ` +
         `${worstDef.bytes.toLocaleString()} B -- reported, not budgeted.`
@@ -751,13 +842,13 @@ function main(): void {
 
   if (overDeferred.length > 0) {
     console.error(
-      `✗ ${overDeferred.length} of ${measured.length} locale homepage(s) exceed the ` +
+      `✗ ${overDeferred.length} of ${measured.length} budgeted page(s) exceed the ` +
         `${DEFERRED_CEILING.toLocaleString()} B DEFERRED ceiling:\n`
     );
     for (const m of overDeferred.sort((a, b) => b.deferredBytes - a.deferredBytes)) {
       const chunks = m.files.filter((f) => f.deferred && !f.alternative);
       console.error(
-        `  /${m.locale}/  ${m.deferredBytes.toLocaleString()} B = ${chunks.length} chunk(s)` +
+        `  ${m.label}  ${m.deferredBytes.toLocaleString()} B = ${chunks.length} chunk(s)` +
           m.alternatives
             .filter((a) => !a.eager)
             .map(
@@ -780,19 +871,19 @@ function main(): void {
 
   if (over.length > 0) {
     console.error(
-      `✗ ${over.length} of ${measured.length} locale homepage(s) exceed the ` +
+      `✗ ${over.length} of ${measured.length} budgeted page(s) exceed the ` +
         `${budget.toLocaleString()} B EAGER decoded-JavaScript budget:\n`
     );
     for (const m of over.sort((a, b) => b.eagerBytes - a.eagerBytes)) {
       console.error(
-        `  /${m.locale}/  ${m.eagerBytes.toLocaleString()} B eager  ` +
+        `  ${m.label}  ${m.eagerBytes.toLocaleString()} B eager  ` +
           `(${(m.eagerBytes / budget).toFixed(1)}x budget, ` +
           `${m.files.filter((f) => !f.deferred && !f.alternative).length} file(s); ` +
           `+${m.deferredBytes.toLocaleString()} B deferred)`
       );
     }
     const worst = over.reduce((a, b) => (a.eagerBytes > b.eagerBytes ? a : b));
-    console.error(`\n  Largest EAGER chunks on /${worst.locale}/:`);
+    console.error(`\n  Largest EAGER chunks on ${worst.label}:`);
     for (const f of worst.files.filter((f) => !f.deferred && !f.alternative).slice(0, 5)) {
       console.error(`    ${f.bytes.toLocaleString()} B  ${f.url}`);
     }
