@@ -1132,6 +1132,45 @@
               "subcommands": []
             }
           ]
+        },
+        {
+          "name": "enrol",
+          "descriptionKey": "commands.machine.enrol.description",
+          "options": [
+            {
+              "flags": "--password-env <var>",
+              "descriptionKey": "commands.machine.enrol.optionPasswordEnv",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--user <user>",
+              "descriptionKey": "commands.machine.enrol.optionUser",
+              "mandatory": false,
+              "defaultValue": "root"
+            },
+            {
+              "flags": "--role <role>",
+              "descriptionKey": "commands.machine.enrol.optionRole",
+              "mandatory": false,
+              "defaultValue": "admin"
+            },
+            {
+              "flags": "--notice-file <path>",
+              "descriptionKey": "commands.machine.enrol.optionNoticeFile",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "machine",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
         }
       ]
     },

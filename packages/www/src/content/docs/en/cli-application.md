@@ -7,7 +7,7 @@ order: 2
 language: en
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "660800af55e7c54e"
+sourceHash: "15a8555cf417fdf9"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1720,6 +1720,23 @@ rdc machine access push <machine> [options]
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
 |------|-------------|----------|---------|
 | `--dry-run` | {{t:cli.commands.machine.access.push.optionDryRun}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-machine-enrol"></a>
+### 3.17 enrol
+
+{{t:cli.commands.machine.enrol.description}}
+
+```bash
+rdc machine enrol <machine> [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--password-env <var>` | {{t:cli.commands.machine.enrol.optionPasswordEnv}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--user <user>` | {{t:cli.commands.machine.enrol.optionUser}} | {{t:cli.docs.optionLabels.no}} | `root` |
+| `--role <role>` | {{t:cli.commands.machine.enrol.optionRole}} | {{t:cli.docs.optionLabels.no}} | `admin` |
+| `--notice-file <path>` | {{t:cli.commands.machine.enrol.optionNoticeFile}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 ---
