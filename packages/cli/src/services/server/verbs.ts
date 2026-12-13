@@ -21,6 +21,7 @@ import {
   TEMPLATE_NAME,
 } from './common.js';
 import { covers, probeFreeTier, waitHealthy } from './http.js';
+import { aiEnv } from './install-ai.js';
 import {
   awaitInboxResult,
   confirmCertId,
@@ -30,7 +31,6 @@ import {
   readBootRejected,
   readLiveCert,
 } from './licence.js';
-import { aiEnv } from './install-ai.js';
 import { type AiRecord, recordFile, type ServerRecord } from './state.js';
 import { readTemplateEdits, writeTemplateSums } from './template-guard.js';
 import type { ServerDeps } from './types.js';

@@ -18,8 +18,8 @@ import { VERSION } from '../../../version.js';
 import { outputService } from '../../core/output.js';
 import { ServerError } from '../box.js';
 import { type BundleArch, DEFAULT_BUNDLE_ARCH, type ServerDeps } from '../types.js';
-import { fetchCliBinaries, parseCliPlatforms } from './cli-binaries.js';
 import { type AiBundleOptions, fetchAi } from './ai.js';
+import { fetchCliBinaries, parseCliPlatforms } from './cli-binaries.js';
 import { bundleImages, serverRef } from './images.js';
 import {
   BUNDLE_SCHEMA,

@@ -118,7 +118,6 @@ import {
   stepDurationsMs,
 } from './lanes';
 import { learnedSelftest } from './learned-selftest';
-import { startLoadSampler } from './load-sample';
 import {
   grantFromEnv,
   type LeaseRecord,
@@ -138,6 +137,7 @@ import {
   openLedger,
   outcomeOf,
 } from './ledger';
+import { startLoadSampler } from './load-sample';
 import { localWarnSelftest, softenLocalWarn, warnedExitCodeFor, warnedFor } from './local-warn';
 import { GATES, type GateSpec } from './manifest';
 import { narrowRecordSelftest, recordLeaseNarrow } from './narrow-record';
@@ -2181,7 +2181,9 @@ async function heavyLockTimerSelftest(
     const deadline = Date.now() + 120_000;
     const owned = (): boolean => {
       try {
-        return JSON.parse(fs.readFileSync(path.join(pool, 'heavy.owner'), 'utf8')).pid === holder.pid;
+        return (
+          JSON.parse(fs.readFileSync(path.join(pool, 'heavy.owner'), 'utf8')).pid === holder.pid
+        );
       } catch {
         return false;
       }
@@ -2216,7 +2218,10 @@ async function heavyLockTimerSelftest(
   const ownerDir = path.join(base, 'owner');
   fs.mkdirSync(ownerDir);
   require_(heavyHolder(ownerDir) === undefined, 'CONTROL: no heavy.owner file is no holder');
-  fs.writeFileSync(path.join(ownerDir, 'heavy.owner'), JSON.stringify({ root: '/r', pid: 2 ** 22 + 12345 }));
+  fs.writeFileSync(
+    path.join(ownerDir, 'heavy.owner'),
+    JSON.stringify({ root: '/r', pid: 2 ** 22 + 12345 })
+  );
   require_(heavyHolder(ownerDir) === undefined, 'CONTROL: a dead pid is no holder');
   fs.writeFileSync(path.join(ownerDir, 'heavy.owner'), JSON.stringify({ pid: process.pid }));
   const noRoot = heavyHolder(ownerDir) ?? '';
@@ -2224,7 +2229,10 @@ async function heavyLockTimerSelftest(
     noRoot.startsWith('an unknown checkout (pid ') && !noRoot.includes('undefined'),
     `CONTROL: an owner file without a root must read 'an unknown checkout', got ${noRoot}`
   );
-  fs.writeFileSync(path.join(ownerDir, 'heavy.owner'), JSON.stringify({ root: '/r', pid: process.pid }));
+  fs.writeFileSync(
+    path.join(ownerDir, 'heavy.owner'),
+    JSON.stringify({ root: '/r', pid: process.pid })
+  );
   require_(
     (heavyHolder(ownerDir) ?? '').startsWith(`/r (pid ${process.pid}`),
     'CONTROL: a live owner names its checkout and pid'
@@ -7641,7 +7649,9 @@ async function runGraph(
   const cpuSampler = startCpuSampler();
   // L0 of PLAN-ciquick-cpu.md: the load by process class, every 30 s, into the event stream (read-only; no scheduling input).
   const loadSampler =
-    ctx === undefined ? undefined : startLoadSampler({ emit: (e) => ctx.events.emit(e), run: ctx.runId });
+    ctx === undefined
+      ? undefined
+      : startLoadSampler({ emit: (e) => ctx.events.emit(e), run: ctx.runId });
   // W12: each elastic gate's own busy cores, so the pool can release what its tail no longer uses. `cores` only, like the release itself.
   const busySampler =
     sched === 'cores'

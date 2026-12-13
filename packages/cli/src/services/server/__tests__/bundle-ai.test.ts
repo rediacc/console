@@ -29,8 +29,8 @@ vi.mock('../ai/catalog-keys.js', () => ({
 }));
 
 import { serverBundle } from '../bundle/build.js';
-import { uploadBundleAi } from '../bundle/offline.js';
 import { parseManifest } from '../bundle/manifest.js';
+import { uploadBundleAi } from '../bundle/offline.js';
 import { verifyBundle } from '../bundle/verify.js';
 import { AI, mirror, pub, sha, TIERS } from './ai-mirror.js';
 import { makeFake, signerOf } from './fakes.js';
@@ -171,12 +171,18 @@ describe('streaming with resume, licences and flag conflicts', () => {
     expect(licences).toHaveLength(1);
     expect(licences[0].file).toMatch(/^ai\/licenses\/[\w.-]+\.txt$/);
     expect(licences[0].file).not.toContain('..');
-    expect(Object.keys(fake.files).filter((f) => f.includes('evil') && !f.startsWith(`${OUT}/ai/licenses/`))).toEqual([]);
+    expect(
+      Object.keys(fake.files).filter(
+        (f) => f.includes('evil') && !f.startsWith(`${OUT}/ai/licenses/`)
+      )
+    ).toEqual([]);
   });
 
   it('writes a licence readable and not executable (0644)', async () => {
     const { fake } = await built();
-    const modes = fake.calls.filter((c) => c.startsWith('release MODE ') && c.includes('/licenses/'));
+    const modes = fake.calls.filter(
+      (c) => c.startsWith('release MODE ') && c.includes('/licenses/')
+    );
     expect(modes).toHaveLength(1);
     expect(modes[0].endsWith(' 644')).toBe(true);
   });

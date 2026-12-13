@@ -9,8 +9,6 @@
 
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
-import { chooseBundledAi } from './bundle/ai.js';
-import type { BundleManifest } from './bundle/manifest.js';
 import { CatalogError } from './ai/catalog.js';
 import {
   type CustomRequest,
@@ -21,6 +19,8 @@ import {
   TARGET_SLOTS,
 } from './ai/sizing.js';
 import { RENET_PATH, ServerError } from './box.js';
+import { chooseBundledAi } from './bundle/ai.js';
+import type { BundleManifest } from './bundle/manifest.js';
 import { loadCatalog } from './install-ai-catalog.js';
 import type { InstallOptions } from './install-options.js';
 import type { AiRecord } from './state.js';
