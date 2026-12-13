@@ -364,8 +364,9 @@ def _read_text(path):
 
 
 def _statements(line):
-    """The statements of one shell line as word lists. Quoted text stays inside one word (`report_row x "(pytest here)"` and `echo ";" pytest` start no pytest run); `;`, `&&`, `||`, `|`, `&`, `(`, `)` and redirections end a statement only when unquoted; a `#` begins a comment only at the start of a word (`$#` does not); an unterminated quote runs to the end of the line, so what stands before it is still judged."""
+    """The statements of one shell line as word lists. Quoted text stays inside one word (`report_row x "(pytest here)"` and `echo ";" pytest` start no pytest run); `;`, `&&`, `||`, `|`, `&`, `(`, `)` and redirections end a statement only when unquoted; a `#` begins a comment only at the start of a word (`$#` does not); an unterminated quote runs to the end of the line, so what stands before it is still judged; a `$(...)` or backtick substitution inside double quotes is judged as a line of its own."""
     statements, words, word = [], [], None
+    nested = []
     quote = None
     k, n = 0, len(line)
     while k < n:
@@ -381,6 +382,13 @@ def _statements(line):
                 word += line[k]
             elif ch == '"':
                 quote = None
+            elif ch == "`" or line.startswith("$(", k):
+                # A substitution inside double quotes still runs: judge its text as its own line.
+                close = "`" if ch == "`" else ")"
+                end = line.find(close, k + (1 if ch == "`" else 2))
+                end = n if end < 0 else end
+                nested.extend(_statements(line[k + (1 if ch == "`" else 2) : end]))
+                k = end
             else:
                 word += ch
         elif ch in "'\"":
@@ -409,7 +417,7 @@ def _statements(line):
         words.append(word)
     if words:
         statements.append(words)
-    return statements
+    return statements + nested
 
 
 def _body_reason(text, cwd, depth):

@@ -515,3 +515,18 @@ def test_script_lines_split_like_the_shell(tmp_path, line, heavy):
     """Review 579e078a.1/.2/.5: `$#` is no comment, an open quote keeps the statements before it, a quoted `;` splits nothing."""
     _script(tmp_path, "l.sh", line + "\n")
     assert bool(lw.heavy_reason("bash", ["l.sh"], str(tmp_path))) is heavy, line
+
+
+@pytest.mark.parametrize(
+    ("line", "heavy"),
+    [
+        ('echo "$(pytest -q)"', True),
+        ('echo "`pytest -q`"', True),
+        ('echo "a $(echo b) c"', False),
+        ("echo '$(pytest -q)'", False),
+    ],
+)
+def test_a_substitution_inside_double_quotes_runs(tmp_path, line, heavy):
+    """Review 6c80ccd9.1."""
+    _script(tmp_path, "q.sh", line + "\n")
+    assert bool(lw.heavy_reason("bash", ["q.sh"], str(tmp_path))) is heavy, line
