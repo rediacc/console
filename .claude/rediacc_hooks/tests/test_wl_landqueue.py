@@ -806,3 +806,11 @@ def test_a_lease_enqueued_by_its_tree_path_reads_as_queued_by_its_id(common):
 def test_control_a_plain_lease_id_stays_unchanged():
     assert LQ._lease_id("d778be9d-1525") == "d778be9d-1525"
     assert LQ._lease_id("/a/b/agent-x/") == "agent-x"
+
+
+def test_land_waiting_and_queued_alive_read_a_path_enqueued_lease_by_its_id(common, monkeypatch):
+    monkeypatch.setattr(land_queue, "_drainer_alive", lambda _c: True)
+    land_queue.enqueue(common, ["/x/.claude/worktrees/Q-1"], "me", None, spawn=lambda _c: None)
+    assert "Q-1" in LQ.land_waiting(common)
+    assert "Q-1" in LQ.queued_alive(common)
+    assert not any("/" in i for i in LQ.land_waiting(common) | LQ.queued_alive(common))
