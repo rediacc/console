@@ -4,8 +4,11 @@
  */
 
 import { Command } from 'commander';
-import { describe, expect, it } from 'vitest';
-import { registerEnrolCommand } from '../machine/enrol.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { askPassword } from '../../utils/prompt.js';
+import { passwordFrom, registerEnrolCommand } from '../machine/enrol.js';
+
+vi.mock('../../utils/prompt.js', () => ({ askPassword: vi.fn() }));
 
 function enrolOptionFlags(): string[] {
   const machine = new Command('machine');
@@ -19,5 +22,41 @@ describe('machine enrol password intake', () => {
     const flags = enrolOptionFlags();
     expect(flags).toContain('--password-env');
     expect(flags).not.toContain('--password');
+  });
+});
+
+describe('machine enrol passwordFrom', () => {
+  const tty = Object.getOwnPropertyDescriptor(process.stdin, 'isTTY');
+  const setTty = (value: boolean | undefined) =>
+    Object.defineProperty(process.stdin, 'isTTY', { value, configurable: true });
+
+  afterEach(() => {
+    delete process.env.ENROL_TEST_PW;
+    vi.mocked(askPassword).mockReset();
+    if (tty) Object.defineProperty(process.stdin, 'isTTY', tty);
+    else setTty(undefined);
+  });
+
+  it('reads the variable named by --password-env without prompting', async () => {
+    process.env.ENROL_TEST_PW = 'from-env';
+    expect(await passwordFrom({ passwordEnv: 'ENROL_TEST_PW' })).toBe('from-env');
+    expect(askPassword).not.toHaveBeenCalled();
+  });
+
+  it('yields nothing for an unset variable', async () => {
+    expect(await passwordFrom({ passwordEnv: 'ENROL_TEST_PW' })).toBeUndefined();
+  });
+
+  it('prompts on a terminal when no variable is named', async () => {
+    setTty(true);
+    vi.mocked(askPassword).mockResolvedValue('typed');
+    expect(await passwordFrom({})).toBe('typed');
+    expect(askPassword).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not prompt without a terminal', async () => {
+    setTty(false);
+    expect(await passwordFrom({})).toBeUndefined();
+    expect(askPassword).not.toHaveBeenCalled();
   });
 });

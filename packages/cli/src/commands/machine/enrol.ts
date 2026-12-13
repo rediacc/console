@@ -44,7 +44,9 @@ function onceTaker(value: string | undefined): () => PasswordTake {
 }
 
 /** The password from the variable --password-env names, else a hidden prompt; never argv. */
-async function passwordFrom(options: EnrolOptions): Promise<string | undefined> {
+export async function passwordFrom(
+  options: Pick<EnrolOptions, 'passwordEnv'>
+): Promise<string | undefined> {
   if (options.passwordEnv !== undefined) return process.env[options.passwordEnv];
   if (!process.stdin.isTTY) return undefined;
   return askPassword(t('commands.machine.enrol.passwordPrompt'));
