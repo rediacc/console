@@ -1,6 +1,7 @@
 /**
  * The one password login of `machine enrol`, over ssh2. The host key is verified against the
- * lines the scan just read, so the password goes only to the host whose key was shown.
+ * lines the scan just read, so the password goes to the host that scan reached. First contact
+ * trusts that scan (trust on first use); a path attacker at that moment is not excluded.
  */
 
 import ssh2 from 'ssh2';

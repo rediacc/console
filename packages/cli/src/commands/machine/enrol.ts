@@ -23,6 +23,7 @@ import { scanHostKeys } from '../../utils/host-keys.js';
 
 interface EnrolOptions {
   password?: string;
+  passwordEnv?: string;
   user: string;
   role: EnrolRole;
   noticeFile?: string;
@@ -41,10 +42,19 @@ function onceTaker(value: string | undefined): () => PasswordTake {
   };
 }
 
+/** The password from --password or, off argv, from the variable --password-env names. */
+function passwordFrom(options: EnrolOptions): string | undefined {
+  if (options.password !== undefined && options.passwordEnv !== undefined) {
+    throw new ValidationError(t('commands.machine.enrol.passwordConflict'));
+  }
+  if (options.passwordEnv !== undefined) return process.env[options.passwordEnv];
+  return options.password;
+}
+
 function depsFor(options: EnrolOptions): EnrolDeps {
   let scanned = '';
   return {
-    takePassword: onceTaker(options.password),
+    takePassword: onceTaker(passwordFrom(options)),
     scanHostKey: async (host, port) => {
       scanned = await scanHostKeys(host, port);
       return scanned;
@@ -69,6 +79,7 @@ export function registerEnrolCommand(machine: Command): void {
     .summary(t('commands.machine.enrol.descriptionShort'))
     .description(t('commands.machine.enrol.description'))
     .option('--password <password>', t('commands.machine.enrol.optionPassword'))
+    .option('--password-env <var>', t('commands.machine.enrol.optionPasswordEnv'))
     .option('--user <user>', t('commands.machine.enrol.optionUser'), 'root')
     .option('--role <role>', t('commands.machine.enrol.optionRole'), 'admin')
     .option('--notice-file <path>', t('commands.machine.enrol.optionNoticeFile'))

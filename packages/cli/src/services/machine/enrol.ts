@@ -3,8 +3,8 @@
  *
  * One command logs in once with a password, installs the org's trust line through renet
  * (`renet sshca install --notice-file -`, the signed notice on stdin), records the host key, and
- * forgets the password. The password is a sensitive field: it arrives as a form secret taken once
- * (a second take of the same handle yields nothing and the command runs nothing), it is held in one
+ * forgets the password. The password is a sensitive field: it arrives through a take-once seam (the
+ * command's option or environment variable, or a form handle; a second take yields nothing and the command runs nothing), it is held in one
  * local for the length of the login, and it never reaches a log line, an error message or the result.
  *
  * The command is for owners and admins. Anyone else raises an approval and the run ends pending.
@@ -32,7 +32,7 @@ export interface EnrolInput {
   role: EnrolRole;
 }
 
-/** A password taken once from the form ledger, or the refusal of the take. */
+/** A password taken once (option, environment variable or form handle), or the refusal of the take. */
 export type PasswordTake = { ok: true; value: string } | { ok: false; message: string };
 
 export interface EnrolSession {
