@@ -81,6 +81,8 @@ export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
   'machine infra tls push':
     'one raw write of a local file with no renet call (J0b, proposed; the alternative is a cert-write allow-list entry)',
   'machine deprovision': 'local tofu destroy and config removal, with no SSH leg (J0b finding 6)',
+  'machine enrol':
+    'one password login from the operator side that takes the password once and never stores it, and pins the host key into the local config, so there is no machine job to run (section 24)',
   'machine scan-keys':
     'local ssh2 host-key read; the config write is the command (section 24 not-proxyable row)',
   'datastore list': 'reads config and state only, with no machine call',

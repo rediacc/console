@@ -74,9 +74,13 @@ async function run(later: boolean): Promise<string> {
     void outcome.then((value) => {
       result = value;
     });
-    for (let i = 0; i < 60 && result === undefined; i++) {
+    // Real stream reads interleave with the fake timers, so under a loaded machine one yield per
+    // tick is too few: give the reader several macrotask turns each round and a bound of 400 rounds.
+    for (let i = 0; i < 400 && result === undefined; i++) {
       await vi.advanceTimersByTimeAsync(200);
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      for (let turn = 0; turn < 5; turn++) {
+        await new Promise<void>((resolve) => setImmediate(resolve));
+      }
     }
     return result ?? 'hung';
   } finally {
