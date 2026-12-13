@@ -2888,7 +2888,7 @@ def test_a_not_finished_pytest_step_is_never_tip_compared():
     new, line = lq.floor_compare(".", 1, out, tip)
     assert new is None
     assert line == "no tip compare: a step did not finish (pytest (pytest_impact selection))"
-||||||| parent of 9e94f983b3 (fix(worktree_commit): end every refusal on a `refused:` line)
+
 
 def test_a_multi_line_queue_refusal_ends_on_a_refused_line(common, capsys, monkeypatch):
     """#9a13ef98: a refusal of several lines buried its `refused:` line above the detail."""
