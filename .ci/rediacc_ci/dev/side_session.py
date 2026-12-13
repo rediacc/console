@@ -26,6 +26,7 @@ import time
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import paths
+from rediacc_ci.dev import git_bounded
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -107,9 +108,12 @@ class Seams:
 
 
 def _git_path(cwd: str | os.PathLike[str], flag: str) -> pathlib.Path:
-    out = subprocess.run(
-        ["git", "-C", str(cwd), "rev-parse", flag], capture_output=True, text=True, check=True
-    ).stdout.strip()
+    done = git_bounded.run(
+        ["git", "-C", str(cwd), "rev-parse", flag], capture_output=True, text=True
+    )
+    if done.returncode:
+        raise subprocess.CalledProcessError(done.returncode, done.args, done.stdout, done.stderr)
+    out = done.stdout.strip()
     return pathlib.Path(cwd, out).resolve()
 
 
@@ -367,11 +371,8 @@ def start(
         _err("the lease cut was refused: %s" % exc)
         return 1
     lease_path = str(lease)
-    branch = subprocess.run(
-        ["git", "-C", str(root), "branch", "--show-current"],
-        capture_output=True,
-        text=True,
-        check=False,
+    branch = git_bounded.run(
+        ["git", "-C", str(root), "branch", "--show-current"], capture_output=True, text=True
     ).stdout.strip()
     rules = rules_path(lease)
     rules.parent.mkdir(parents=True, exist_ok=True)
