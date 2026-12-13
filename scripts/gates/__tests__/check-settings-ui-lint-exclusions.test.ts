@@ -72,9 +72,11 @@ function makeRepo(listOnMain: boolean): string {
   sh(root, 'config', 'user.email', 'ctl@example.invalid');
   sh(root, 'config', 'user.name', 'ctl');
   fs.mkdirSync(path.join(root, 'biome-plugins'));
-  for (const g of fs.readdirSync(path.join(REPO, 'biome-plugins')))
-    if (g.endsWith('.grit'))
-      fs.copyFileSync(path.join(REPO, 'biome-plugins', g), path.join(root, 'biome-plugins', g));
+  const grits = fs.readdirSync(path.join(REPO, 'biome-plugins')).filter((g) => g.endsWith('.grit'));
+  // A temp repo short of the plugins the controls plant against would make every control vacuous.
+  if (grits.length < PLUGINS.length)
+    throw new Error(`VACUOUS: ${grits.length} .grit plugin(s) under biome-plugins/, below the floor of ${PLUGINS.length}`);
+  for (const g of grits) fs.copyFileSync(path.join(REPO, 'biome-plugins', g), path.join(root, 'biome-plugins', g));
   fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(root, 'node_modules'));
   write(root, '.gitignore', 'node_modules\n');
   write(root, TABLE_FILE, 'export const A = () => <table />;\n');

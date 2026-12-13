@@ -372,9 +372,14 @@ export function lintMirror(
       JSON.stringify(strippedConfig(biome), null, 2)
     );
     fs.mkdirSync(path.join(mirror, 'biome-plugins'));
-    for (const g of fs.readdirSync(path.join(root, 'biome-plugins')))
-      if (g.endsWith('.grit'))
-        fs.copyFileSync(path.join(root, 'biome-plugins', g), path.join(mirror, 'biome-plugins', g));
+    const grits = fs.readdirSync(path.join(root, 'biome-plugins')).filter((g) => g.endsWith('.grit'));
+    // Fewer plugins than the overrides name is a mirror that cannot fire: a lint of it would pass every exclusion as dead.
+    if (grits.length < PLUGINS.length)
+      return {
+        error: `VACUOUS: ${grits.length} .grit plugin(s) under ${path.join(root, 'biome-plugins')}, below the floor of ${PLUGINS.length} (one per settings-UI plugin)`,
+      };
+    for (const g of grits)
+      fs.copyFileSync(path.join(root, 'biome-plugins', g), path.join(mirror, 'biome-plugins', g));
     for (const f of new Set(files)) {
       fs.mkdirSync(path.dirname(path.join(mirror, f)), { recursive: true });
       fs.copyFileSync(path.join(root, f), path.join(mirror, f));

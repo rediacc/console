@@ -113,7 +113,8 @@ export function sampleOnce(
     const load1 = Number(readText(`${seam.procRoot}/loadavg`).split(' ')[0]);
     if (!Number.isFinite(load1)) throw new Error('loadavg unreadable');
     const snap = readSnap(seam);
-    if (snap.ticks.size === 0) throw new Error('no processes under ' + seam.procRoot);
+    // An empty walk is a wrong procRoot, not an idle machine: the sample says VACUOUS rather than reporting zero load.
+    if (snap.ticks.size === 0) throw new Error('VACUOUS: no processes under ' + seam.procRoot);
     const now = Date.now();
     const state: LoadState = { ticks: snap.ticks, at: now };
     if (prev === undefined) return { sample: { ...empty(), load1 }, state };
