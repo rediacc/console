@@ -451,19 +451,6 @@ def project_of(start):
     return top
 
 
-def canonical_hop():
-    """The canonical `.claude` hop (rediacc_hooks/syspath.py, stdlib-only), loaded BY PATH: these hooks run as scripts with only their own directory on sys.path, so `rediacc_hooks` is not importable by name."""
-    import importlib.util
-
-    hop_file = Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
-    spec = importlib.util.spec_from_file_location("rediacc_hooks_syspath", hop_file)
-    if spec is None or spec.loader is None or not hop_file.is_file():
-        raise ImportError("no loadable %s" % hop_file)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
 def project_dir(event):
     """`CLAUDE_PROJECT_DIR`, else the project the event's `cwd` belongs to (`project_of`), else the checkout this file lives in.
 
