@@ -264,7 +264,8 @@ def status_of(main, lease_id, record, seen, now, queued=frozenset()):
 
 
 def recheck(main, rows, now=None):
-    """{lease id: (status, why)} re-derived now for the snapshot `rows` ({id: row}) that read WRITING: the spawn guard's second look before it refuses. The snapshot is built only when a lease verb runs, so it lags an agent's finished mark; on 2026-12-08 the guard refused two spawns on lease d778be9d-1125 minutes after its writer's meta file held `"finished": true` (#56adf601). A row turns FINISHED only on positive evidence: the harness's finished mark, an `enqueue` event in the land queue naming it with no unfinished agent naming it (#bebdfc5b), or every agent whose brief names the lease path carrying its own finished mark now. With no path, no agent found, or an agent whose meta cannot be read (it counts as unfinished, `_transcripts`), the row keeps WRITING. One transcript scan serves every row."""
+    """{lease id: (status, why)} re-derived now for the snapshot `rows` ({id: row}) that read WRITING: the spawn guard's second look before it refuses. The snapshot is built only when a lease verb runs, so it lags an agent's finished mark; on 2026-12-08 the guard refused two spawns on lease d778be9d-1125 minutes after its writer's meta file held `"finished": true` (#56adf601). A row turns FINISHED only on positive evidence: the harness's finished mark, an `enqueue` event in the land queue naming it with no unfinished agent naming it (#bebdfc5b), or every agent whose brief names the lease path carrying its own finished mark now.
+    With no path, no agent found, or an agent whose meta cannot be read (it counts as unfinished, `_transcripts`), the row keeps WRITING. One transcript scan serves every row."""
     now = time.time() if now is None else now
     out = {}
     pending = {}

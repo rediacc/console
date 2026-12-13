@@ -120,6 +120,10 @@
         "reason": "BLOCKER: the docs-proof map keys each entry by page and H2 heading, quoting the published docs headings verbatim; check:ci-docs-proofs matches those keys against the pages, so a heading reworded here would orphan its proof. The second person in the docs is judged in the docs, not in this index of them. Exempt rather than excluded, so the file is still counted on every run."
       },
       {
+        "glob": ".ci/config/account-i18n-casing.json",
+        "reason": "BLOCKER: the shrink-only baseline of check-account-i18n-casing.ts. Each finding id quotes the portal's English copy verbatim (`auth:reauth.title title-case:Verify Your Identity`), and the gate matches the id against the live en.json value, so rewording an id to satisfy R1 would orphan the entry and fail the casing gate; the copy itself drains through the settings-ui batches, which delete the id."
+      },
+      {
         "glob": "agent/reviews/**",
         "reason": "BLOCKER: machine-written per-commit review records (agent/plans/PLAN-per-commit-review.md section 9); each claim is haiku output quoted verbatim, not repository prose, and the renderer already normalises dashes and newlines. Exempt rather than excluded, so the files are still counted on every run."
       },

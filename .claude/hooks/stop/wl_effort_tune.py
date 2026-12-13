@@ -215,7 +215,8 @@ def precision(counts):
 
 
 def candidates(table, st, now=None):
-    """The changes the evidence supports, one per key at most: a re-promotion when a demoted key is DEMOTE_EXEMPT now (an exemption added after the demotion takes effect at the next pass, never by a hand edit) or stayed quiet before a miss, else a demotion (`on` to `none`) of a key whose shown emissions rarely led to work, else a promotion (`none` to `on`) of a key whose hidden emissions usually did. A key the tuner promoted is not demoted again before its `review_after`: without that, a re-promotion on a miss would be undone by the next pass from the same low share, and the key would flap. A DEMOTE_EXEMPT key is never demoted, a demotion needs MIN_ROWS shown rows, and at most DEMOTE_CAP demotions are kept, lowest work share first, then most firings; promotions are never capped."""
+    """The changes the evidence supports, one per key at most: a re-promotion when a demoted key is DEMOTE_EXEMPT now (an exemption added after the demotion takes effect at the next pass, never by a hand edit) or stayed quiet before a miss, else a demotion (`on` to `none`) of a key whose shown emissions rarely led to work, else a promotion (`none` to `on`) of a key whose hidden emissions usually did. A key the tuner promoted is not demoted again before its `review_after`: without that, a re-promotion on a miss would be undone by the next pass from the same low share, and the key would flap.
+    A DEMOTE_EXEMPT key is never demoted, a demotion needs MIN_ROWS shown rows, and at most DEMOTE_CAP demotions are kept, lowest work share first, then most firings; promotions are never capped."""
     now = now or _now()
     tuned = (table or {}).get("tuned") or {}
     out = []

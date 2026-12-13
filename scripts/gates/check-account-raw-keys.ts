@@ -679,9 +679,7 @@ function controls(): ControlCase[] {
   return out;
 }
 
-// VACUITY FLOORS, measured 2026-11-19 on the landed tree (see the success line for today's
-// numbers): the floors sit well below it, so a refactor never trips them, and far above zero,
-// so a glob or a property regex that goes blind cannot pass as a clean tree.
+// VACUITY FLOORS, measured 2026-11-19 on the landed tree (see the success line for today's numbers): the floors sit well below it, so a refactor never trips them, and far above zero, so a glob or a property regex that goes blind cannot pass as a clean tree.
 const MIN_FILES = 3;
 const MIN_KEYS = 40;
 const MIN_LOCALE_CHECKS = 100;
@@ -690,9 +688,7 @@ export function isVacuous(files: number, keys: number, localeChecks: number): bo
   return files < MIN_FILES || keys < MIN_KEYS || localeChecks < MIN_LOCALE_CHECKS;
 }
 
-// Layer (b2)'s floor, measured 2026-12-11 (JSX tags read across the portal's .tsx files; see the
-// success line): a tag regex that goes blind reads none. JSX text runs are too few to floor (the
-// portal renders translated labels), so the tags carry the measure.
+// Layer (b2)'s floor, measured 2026-12-11 (JSX tags read across the portal's .tsx files; see the success line): a tag regex that goes blind reads none. JSX text runs are too few to floor (the portal renders translated labels), so the tags carry the measure.
 const MIN_JSX_TAGS = 5000;
 
 export function isIdentVacuous(tags: number): boolean {

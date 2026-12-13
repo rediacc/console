@@ -154,7 +154,7 @@ finally:
     if holder is not None and holder.poll() is None:
         holder.kill()
         holder.wait()
-    # main() registers release(me) at exit; with tempdir restored below it would run against the suite's real TMPDIR and plant a lock guard there, which the leak check counts.
+    # main() registers `release(me)` at exit; with tempdir restored below it would run against the suite's real TMPDIR and plant a lock guard there, which the leak check counts.
     atexit.unregister(W.release)
     tempfile.tempdir, W.staffing_owed, W.wake_report = saved[0], saved[1], saved_report
     for name, val in (("JOIN_GRACE_S", saved[2]), ("JOIN_POLL_S", saved[3])):
