@@ -3,6 +3,7 @@
 import io
 import subprocess
 import urllib.error
+import urllib.parse
 from typing import Any, cast
 
 import pytest
@@ -64,7 +65,7 @@ def test_mints_writes_on_stdin_and_revokes_the_login():
     assert line == "BAO_PR_TOKEN written: role pr-safe, 7200 s"
     oidc_url = fake.calls[0][1]
     assert oidc_url.startswith(ENV["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=")
-    assert oidc_url.endswith("audience=https%3A%2F%2Fbao.rediacc.io")
+    assert oidc_url.endswith("audience=" + urllib.parse.quote(BAO_ORIGIN, safe=""))
     login = fake.calls[1]
     assert login[1] == BAO_ORIGIN + "/v1/auth/gha/login"
     assert login[2] == {"role": "pr-minter", "jwt": JWT}
