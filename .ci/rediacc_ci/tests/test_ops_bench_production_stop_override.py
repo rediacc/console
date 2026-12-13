@@ -197,7 +197,7 @@ def test_the_rolling_mail_backup_does_not_block_the_stop():
 def test_a_running_rolling_backup_does_not_block_the_stop():
     running = (
         "rediacc-backup-nightly-hot.repo.mail.latest.service loaded active running x\n"
-        "4242 renet backup push mail\n"
+        "4242 unit=rediacc-backup-nightly-hot.repo.mail.latest.service renet backup push mail\n"
     )
     assert (
         bp.backup_window_refusal("signer-bench-eu", EU, reader(hostinger(at(13, 9), running)))

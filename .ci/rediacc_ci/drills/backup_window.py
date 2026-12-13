@@ -26,6 +26,8 @@ UNIT_PREFIX = "rediacc-backup-"
 RUNNING_BEGIN = "RUNNING-BEGIN"
 RUNNING_END = "RUNNING-END"
 LIST_FAILED = "LIST-UNITS-FAILED"
+# A backup process row names the unit whose cgroup holds it (`<pid> unit=<name>.service <cmdline>`), or `unit=-` for one no backup unit runs.
+PROC_UNIT = "unit="
 # A per-repo timer firing at least this often is a rolling backup (`is_rolling`).
 ROLLING_MAX_PERIOD_S = 60 * 60
 # How far ahead a clear time is projected before the message gives up naming one.
@@ -78,6 +80,13 @@ def _stem(unit: str) -> str:
     return unit.removesuffix(".timer").removesuffix(".service")
 
 
+def _row_unit(row: str) -> str:
+    """The unit a running row belongs to: a service row's first word, a process row's `unit=` word (`-` when none)."""
+    words = row.split()
+    tagged = [w.removeprefix(PROC_UNIT) for w in words if w.startswith(PROC_UNIT)]
+    return tagged[0] if tagged else words[0]
+
+
 def timers_script() -> str:
     """The shell to run on the machine: the timer table in UTC, then the machine's clock as an epoch (`NOW=`)."""
     return (
@@ -85,7 +94,10 @@ def timers_script() -> str:
         "echo " + RUNNING_BEGIN + "; "
         "systemctl list-units --all --no-legend --plain '" + UNIT_PREFIX + "*.service' "
         "--state=activating,active,deactivating || echo '" + LIST_FAILED + "'; "
-        "pgrep -af '[r]enet backup (snapshot|verify|push)' || true; "
+        "for p in $(pgrep -f '[r]enet backup (snapshot|verify|push)'); do "
+        "u=$(grep -o '" + UNIT_PREFIX + "[^/]*\\.service' /proc/$p/cgroup 2>/dev/null | head -1); "
+        'echo "$p ' + PROC_UNIT + "${u:--} $(tr '\\0' ' ' < /proc/$p/cmdline 2>/dev/null)\"; "
+        "done; "
         "echo " + RUNNING_END
     )
 
@@ -174,13 +186,8 @@ def window_verdict(
                 "backup-window: the backup unit listing failed, so a running backup is unchecked",
             )
         running = [row for row in running if covers_repo(row.split()[0], repo)]
-        services = [row for row in running if row.split()[0].endswith(".service")]
-        kept = [row for row in services if _stem(row.split()[0]) not in rolling]
-        if rolling and len(kept) < len(services) and not kept:
-            # Only rolling services run: the backup processes are theirs.
-            running = []
-        else:
-            running = [row for row in running if _stem(row.split()[0]) not in rolling]
+        # A process is a rolling backup's only when its cgroup names that unit; an unattributed one still blocks.
+        running = [row for row in running if _stem(_row_unit(row)) not in rolling]
         if running:
             return False, "backup-window: refused, a backup is running: %s%s" % (
                 "; ".join(running),

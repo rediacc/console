@@ -273,9 +273,21 @@ def test_a_running_non_rolling_backup_still_blocks_under_ignore_rolling() -> Non
     assert not bw.window_verdict(adhoc, at(12, 2), run_s=600, ignore_rolling=True)[0]
     mail = no_verify.replace(
         "RUNNING-BEGIN\n",
-        "RUNNING-BEGIN\nrediacc-backup-nightly-hot.repo.mail.latest.service loaded active running x\n4242 renet backup push mail\n",
+        "RUNNING-BEGIN\nrediacc-backup-nightly-hot.repo.mail.latest.service loaded active running x\n"
+        "4242 unit=rediacc-backup-nightly-hot.repo.mail.latest.service renet backup push mail\n",
     )
     assert bw.window_verdict(mail, at(12, 2), run_s=600, ignore_rolling=True)[0]
+    # review b68f265d.1: a process no backup unit runs still blocks beside a rolling service
+    stray = mail.replace("RUNNING-END\n", "4343 unit=- renet backup snapshot x\nRUNNING-END\n")
+    clear, why = bw.window_verdict(stray, at(12, 2), run_s=600, ignore_rolling=True)
+    assert not clear
+    assert "4343 unit=-" in why
+
+
+def test_the_running_read_names_each_backup_process_unit() -> None:
+    script = bw.timers_script()
+    assert "/proc/$p/cgroup" in script
+    assert bw.PROC_UNIT in script
 
 
 def test_a_timer_repeating_inside_its_own_window_names_no_clear_time() -> None:
