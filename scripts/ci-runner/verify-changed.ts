@@ -750,13 +750,7 @@ export function narrowPytest(
   if (candidates.length === 0)
     return { kind: 'too-broad', count: Math.max(count, direct.size), file, own };
   const files = candidates.slice(0, cap);
-  const why = Object.fromEntries(
-    files.map((t) => [
-      t,
-      direct.get(t) ??
-        (path.posix.basename(t).startsWith('test-') ? `named test-${stem}[._-]*` : `named test_${stem}*.py`),
-    ])
-  );
+  const why = Object.fromEntries(files.map((t) => [t, direct.get(t) ?? `named test_${stem}*.py`]));
   return {
     kind: 'files',
     files,

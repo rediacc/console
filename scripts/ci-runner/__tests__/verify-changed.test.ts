@@ -298,10 +298,10 @@ check(
   hubFacts[hubOwnH] = { imports: [], literals: [] };
   const hubGot = narrowPytest([hubM], [...hubTests, hubOwnH], hubFacts, 3);
   check(
-    "narrow pytest: a test-<stem>_x.py own test outside the importers is labelled by the pattern that matched",
+    "narrow pytest: a test-<stem>_x.py own test outside the importers is is selected first and labelled as named after the changed module",
     hubGot.kind === "files" &&
       hubGot.files[0] === hubOwnH &&
-      hubGot.why[hubOwnH] === "named test-hub[._-]*",
+      hubGot.why[hubOwnH] === `named after ${hubM}`,
   );
   const dropHop = narrowPytest([wake], tests, facts, 2);
   check(
