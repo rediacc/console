@@ -17,6 +17,7 @@
  * The footer offers the same short-form direct download (-exec variant)
  * as the solution-page SPDownloadShort.
  */
+import { type CompanionHero, companionSentence } from './companion-hero';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
@@ -50,17 +51,12 @@ const source = `resource-${pair.resourceSlug}`;
 const companions = Object.entries(SOLUTION_PAGES)
   .filter(([, cfg]) => cfg.category === category)
   .map(([slug, cfg]) => {
-    // A solution page carries its hero sentence as `line`; two older pages still carry `subtitle`.
-    const hero = to(`pages.solutionPages.${cfg.contentKey}.hero` as never) as unknown as {
-      title: string;
-      line?: string;
-      subtitle?: string;
-    };
+    const hero = to(`pages.solutionPages.${cfg.contentKey}.hero` as never) as unknown as CompanionHero;
     return {
       slug,
       href: `/${lang}/solutions/${slug}`,
       title: hero.title,
-      subtitle: hero.line ?? hero.subtitle ?? '',
+      subtitle: companionSentence(hero),
     };
   });
 

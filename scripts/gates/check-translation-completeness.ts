@@ -395,7 +395,7 @@ const PLACEHOLDER_PATTERNS: RegExp[] = [
   /\.id$/, // Section anchor IDs (e.g. sections.introduction.id = "introduction")
   /\.cardClass$/, // CSS class names in solution pages
   /\.icon$/, // Icon identifiers
-  /\.tone$/, // Diagram legend tone enum (muted, progress, warning, done, fork, failed): DiagramFigure indexes a class table by this value, so a translated tone renders no swatch
+  /\.legend\.\d+\.tone$/, // Diagram legend tone enum (muted, progress, warning, done, fork, failed): DiagramFigure indexes a class table by this value, so a translated tone renders no swatch
   /^~?[\d.,]+\s?(?:ms|s|%)$/, // A measured value is digits and a unit symbol ("64 ms", "99.96%"), the same in every locale that writes Latin digits
   /\.command$/, // CLI command strings in bottomCta/hero sections
   /\.ctaSlug$/, // CTA slug identifiers for persona pages
@@ -1246,6 +1246,39 @@ function controlLocaleIdenticalOnly(): void {
   }
 }
 
+/**
+ * CONTROL for the diagram-legend tone and measured-value exemptions: a legend tone and a bare measurement pass
+ * identical, while the same English word under another key and a sentence that merely contains a measurement are
+ * still reported. An exemption that swallowed every `.tone` key, or every value that mentions a unit, is red.
+ */
+function controlToneAndMeasure(): void {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'completeness-tone-control-'));
+  const en = {
+    diagram: { legend: [{ tone: 'warning', text: 'Secret values in tool output' }] },
+    other: { tone: 'warning', speed: '64 ms', sentence: 'Copied in 64 ms, finishing setup' },
+  };
+  const de = {
+    diagram: { legend: [{ tone: 'warning', text: 'Geheime Werte in der Tool-Ausgabe' }] },
+    other: { tone: 'warning', speed: '64 ms', sentence: 'Copied in 64 ms, finishing setup' },
+  };
+  try {
+    fs.writeFileSync(path.join(tmp, 'en.json'), JSON.stringify(en));
+    fs.writeFileSync(path.join(tmp, 'de.json'), JSON.stringify(de));
+    const got = [...(checkLocaleDir('control', tmp, true).stats?.de?.untranslatedKeys ?? [])]
+      .sort((a, b) => Number(a > b) - Number(a < b))
+      .join(',');
+    const want = 'other.sentence,other.tone';
+    if (got !== want) {
+      console.error(
+        `\x1b[31m\u2717\x1b[0m CONTROL FAILED: tone/measure exemptions are not scoped: expected [${want}], got [${got}]`
+      );
+      process.exit(1);
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 function main(): void {
   console.log('Translation Completeness Check');
   console.log('============================================================\n');
@@ -1255,6 +1288,7 @@ function main(): void {
   controlMissingAndOrphanKeys();
   controlNumberedTitles();
   controlLocaleIdenticalOnly();
+  controlToneAndMeasure();
 
   const allErrors: string[] = [];
   const allWarnings: string[] = [];

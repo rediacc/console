@@ -63,8 +63,7 @@ const sourcesTitle = t('solutions.references.title', 'Sources');
 //
 // The label is PER PAGE, an action rather than a product noun: "Start cloning", not
 // a generic signup label. It lives in the page's own subtree so each page names the thing
-// its reader came to do. `hero.title` is the fallback only so a page whose key has not
-// landed yet renders a button instead of a raw key.
+// its reader came to do. A page without a `hero.ctaLabel` shows no hero button.
 const heroCtaLabel: string = (content as any).hero?.ctaLabel ?? '';
 const heroCta = heroCtaLabel ? { label: heroCtaLabel, href: ACCOUNT_PATH } : undefined;
 
