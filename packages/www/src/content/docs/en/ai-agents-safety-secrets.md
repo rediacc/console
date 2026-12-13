@@ -45,6 +45,16 @@ Reads such as `config show`, `config field get` and `config edit --dump --redact
 
 The 8-character suffix is a short digest. It distinguishes two values and cannot be reversed. `--reveal` works only for a human on an interactive terminal. Agents are refused, and each grant or refusal is audited.
 
+## Hidden from AI in the web portal chat
+
+The [web portal chat](/en/docs/ai-console) masks secrets in tool output before the model reads it. The redactor knows the exact values of the secrets the conversation has opened (config fields of kind `secret` or `credential`, and registered repo secrets), expanded into their common spellings, and also masks values that match known secret patterns, such as key-value pairs, command-line flags and credentials inside URLs. The model reads a placeholder in place of each value.
+
+A second check scans the whole outgoing prompt for known values. A value that slipped past the first mask is replaced there, and the event is counted as `secret_redacted_late`.
+
+The person reading the chat still sees the real output. Each masked value is drawn as a chip reading "Hidden from AI: " followed by the secret's label. Clicking the chip shows the value in that place. The value comes from the copy of the output the page already holds, and no request is made to fetch it.
+
+The chat states the limit itself: known secrets are hidden from the AI, and that is not a promise that every secret is. A secret the redactor has no value or pattern for reaches the model as plain text, so credentials stay out of files and command output where possible ([per-repo secrets](/en/docs/repositories-secrets)).
+
 ## What Rediacc does not isolate
 
 A fork is a copy-on-write clone of the parent's disk. Code, data and `.env` files are identical in the fork. A long-lived credential for a third-party service (a payment key, a cloud access key) inside the repository is therefore readable by an agent working in the fork, and the third-party service cannot tell the fork from production.

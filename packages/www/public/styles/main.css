@@ -515,8 +515,8 @@
   --link-color: var(--color-text);
   --link-hover-color: var(--color-text);
   --link-hover-bg: var(--color-hover);
-  --link-active-bg: var(--color-text);
-  --link-active-color: var(--color-bg-alt);
+  --link-active-bg: var(--color-brand-tint);
+  --link-active-color: var(--color-brand-primary);
   --link-padding: var(--space-2) var(--space-3);
   --item-margin: var(--space-2) 0;
 }
