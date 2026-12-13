@@ -10,8 +10,9 @@
      to `issues|pulls/<n>/labels` or `repos/<o>/<r>/labels[/<name>]` whose
      fields name it or whose body comes from `--input` or `@file`; a
      `gh api graphql` label mutation (labels go by node id there, so every
-     one asks); `curl`/`wget` sending to those endpoints. Removals, reads
-     and other labels pass. The plan gate's refusal names the operator as
+     one asks, a removal by `labelIds` included); `curl`/`wget` sending to
+     those endpoints a body that names it or that the text does not show.
+     REST and CLI removals, reads and other labels pass. The plan gate's refusal names the operator as
      the label's source, never the REST call that adds it.
   1. --admin is banned OUTRIGHT (no green-escape, operator ruling 2026-07-22).
      The old flow admin-merged over a still-pending pointer-bump CI run and
@@ -350,6 +351,7 @@ _LABEL_MUTATION = re.compile(r"\baddLabelsToLabelable\b|\blabelIds\b|\b(?:create
 # The `gh pr|issue edit|create` and `gh label create|edit` flags whose values name a label.
 _LABEL_FLAGS = {"--add-label": True, "--label": True, "-l": True, "--name": True, "-n": True}
 _CURL_SENDS = ("-d", "--data", "--json", "-F", "--form", "-T", "--upload-file", "--post", "--body")
+_FILE_BODIES = ("-T", "--upload-file", "--post-file", "--body-file")
 
 
 def _names_label(value):
@@ -360,10 +362,12 @@ def _names_label(value):
 
 
 def _flag_values(words):
-    """The values of every label-naming flag in `words`, `--flag v` and `--flag=v` alike."""
+    """The values of every label-naming flag in `words`: `--flag v`, `--flag=v`, and pflag's attached shorthand `-lv` and `-l=v` (review e587bc74.1)."""
     out = []
     for i, word in enumerate(words):
         name, eq, value = word.partition("=")
+        if not eq and len(word) > 2 and word[:2] in _LABEL_FLAGS and word[1] != "-":
+            name, eq, value = word[:2], "=", word[2:]
         if name in _LABEL_FLAGS:
             if eq:
                 out.append(value)
@@ -435,7 +439,13 @@ def _curl_label_add(words, text):
         for w in words
     ):
         return False
-    return bool(_LABEL.search(text)) or any("@" in w for w in words if w.startswith(("@", "-")))
+    # A body the text does not show (a file, stdin, a value the walk could not evaluate) may name the label, so it asks (review e587bc74.2).
+    return (
+        bool(_LABEL.search(text))
+        or any(shellscan.unresolved(w) for w in words)
+        or any("@" in w for w in words if w.startswith(("@", "-")))
+        or any(w.startswith(_FILE_BODIES) for w in words)
+    )
 
 
 def label_add(cmd):
