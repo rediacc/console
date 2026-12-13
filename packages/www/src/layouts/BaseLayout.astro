@@ -85,7 +85,7 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
          preference alone, so the moment the theme stopped being a function of
          that preference (see the script) the browser chrome and the page
          disagreed: dark page, green chrome, every evening. -->
-    <meta name="theme-color" content="#4a7c3f">
+    <meta name="theme-color" content="#526822">
 
     <!-- Security Headers -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
@@ -139,8 +139,7 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     <title>{title}</title>
 
     <!-- Preload critical fonts (only the two most-used weights to avoid competing preloads) -->
-    <link rel="preload" href="/fonts/inter/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/inter/Inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/geist/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- Preload critical resources -->
     <link rel="preload" href="/styles/main.css" as="style">
@@ -202,7 +201,7 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
         function apply() {
           var theme = resolve();
           root.dataset.theme = theme;
-          if (meta) meta.content = theme === 'dark' ? '#0f0f10' : '#4a7c3f';
+          if (meta) meta.content = theme === 'dark' ? '#0f0f10' : '#526822';
         }
         apply();
         root.classList.add('js-anim');

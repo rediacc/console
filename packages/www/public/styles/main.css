@@ -1,48 +1,18 @@
-/* ===== WEB FONTS ===== */
+/* ===== WEB FONTS =====
+   Geist Sans and Geist Mono, the account portal's faces (private/account/web/src/styles/app.css),
+   so the site and the portal read as one product. One variable file per family covers every weight. */
 @font-face {
-  font-family: 'Inter';
-  src: url('/fonts/inter/Inter-Regular.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Geist Sans';
+  src: url('/fonts/geist/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Inter';
-  src: url('/fonts/inter/Inter-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Inter';
-  src: url('/fonts/inter/Inter-SemiBold.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Inter';
-  src: url('/fonts/inter/Inter-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/jetbrains-mono/JetBrainsMono-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/jetbrains-mono/JetBrainsMono-Bold.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -55,7 +25,7 @@
   padding: 0;
   box-sizing: border-box;
   /* Mobile touch highlight color */
-  -webkit-tap-highlight-color: rgba(74, 124, 63, var(--opacity-20));
+  -webkit-tap-highlight-color: rgba(82, 104, 34, var(--opacity-20));
 }
 
 /* ============================================================================
@@ -94,8 +64,10 @@
   --gray-950: #111113;
 
   /* ---- 2. Brand. ONE green.
-     #556b2f and #4a7c3f were both shipping as "the brand"; they are now one
-     value, #4a7c3f, which is also the green the illustrations already use.
+     #556b2f and #4a7c3f were both shipping as "the brand"; they became one
+     value, and since 2026-12-13 that value is the account portal's primary,
+     oklch(0.485 0.1 125) = #526822 (private/account/web/src/styles/app.css), so
+     the site and the portal show one green. The illustrations use it too.
 
      Two tokens, not one, and the split is forced by arithmetic: a colour
      carrying white text needs luminance <= 0.175, a colour readable as text
@@ -104,14 +76,14 @@
        --color-brand-fill    background of a filled control; pairs with
                              --color-on-brand. Stays dark in both themes.
        --color-brand-primary text, icon, border, outline ON a surface.
-                             Brightens to #7fa03f in dark (6.39:1 on #0f0f10).
+                             Brightens to #839e4f in dark (6.36:1 on #0f0f10).
      ---- */
-  --color-brand-primary: #4a7c3f;
-  --color-brand-secondary: #3d6834;
-  --color-brand-dark: #2d5227;
-  --color-brand-tint: #eef3ea;
-  --color-brand-glow: rgba(74, 124, 63, 0.25);
-  --color-brand-fill: #4a7c3f;
+  --color-brand-primary: #526822;
+  --color-brand-secondary: #44581a;
+  --color-brand-dark: #344412;
+  --color-brand-tint: #f0f6e8;
+  --color-brand-glow: rgba(82, 104, 34, 0.25);
+  --color-brand-fill: #526822;
   --color-on-brand: #ffffff;
   --color-primary: var(--color-brand-primary);
   --color-accent-green: var(--color-brand-primary);
@@ -130,7 +102,7 @@
        page    --color-bg / --color-bg-light   #f7f7f8  the default sheet
        raised  --color-bg-alt / --color-surface #ffffff most cards, alternated
                                                         light sections
-       accent  --color-brand-tint               #eef3ea the why-now cards band
+       accent  --color-brand-tint               #f0f6e8 the why-now cards band
                                                         and the two emphasis bands
        band    --color-bg-dark                  #111113 the TERMINATOR dark:
                                                         the footer,
@@ -173,7 +145,7 @@
        --color-bg-band         the OPENING band. Its neighbour below is always
                                .sp-problem (#f7f7f8), so the raised rung reads
                                as a step. Headings land at 17.40:1 and
-                               --color-brand-primary at 4.95:1, both AA.
+                               --color-brand-primary at 6.25:1, both AA.
        --color-bg-band-accent  the EMPHASIS bands, .sp-benefits and
                                .sp-bottom-cta. Their neighbours vary by page
                                (17 pages use ALL_SECTIONS, 3 drop the
@@ -188,10 +160,10 @@
      and the closing CTA still merges with the footer there.
 
      --color-brand-on-band is the brand green for SMALL text on either band.
-     --color-brand-primary is 4.95:1 on the opening band but only 4.39:1 on the
-     accent band, which fails AA for anything under 18.66px; the secondary green
-     is 6.51:1 and 5.78:1 respectively, and in dark mode this token resolves to
-     the brightened #7fa03f at 6.29:1 on #111113.
+     --color-brand-primary is 6.25:1 on the opening band and 5.67:1 on the
+     accent band (the portal olive, oklch(0.485 0.1 125)); the secondary green
+     is 7.90:1 and 7.17:1 respectively, and in dark mode this token resolves to
+     the brightened #839e4f at 6.26:1 on #111113.
 
      The two ornament tokens carry the hero dot grid and the radial glow, which
      were authored as translucent WHITE and therefore vanished the moment the
@@ -200,7 +172,7 @@
   --color-bg-band-accent: var(--color-brand-tint);
   --color-brand-on-band: var(--color-brand-secondary);
   --color-band-dot: rgba(0, 0, 0, 0.05);
-  --color-band-glow: rgba(74, 124, 63, 0.1);
+  --color-band-glow: rgba(82, 104, 34, 0.1);
 
   /* ---- 4. Semantic foregrounds. Three levels, each AA on --color-bg. ---- */
   --color-text: var(--gray-900);
@@ -255,12 +227,26 @@
      SVGs cannot do. `--icon-stroke-width` is the one icon thickness. ---- */
   --icon-stroke-width: 1.5;
   --illustration-accent: var(--color-brand-primary);
+  /* The full drawing palette. The light values equal the fallbacks the SVG files
+     already carry, so light mode is unchanged; the dark block re-points them.
+     Roles: ink = outlines and primary marks; ink-soft = secondary lines;
+     surface = card fill; surface-alt = tinted panel; clone = a copy or fork;
+     alert = danger or a secret value (the logo bolt red); terminal = a console
+     window, dark in both themes. */
+  --illustration-ink: #1a1a1a;
+  --illustration-ink-soft: #6e6e73;
+  --illustration-surface: #ffffff;
+  --illustration-surface-alt: var(--color-brand-tint);
+  --illustration-clone: var(--color-accent-clone-text);
+  --illustration-alert: var(--color-brand-bolt);
+  --illustration-terminal: #171810;
+  --illustration-terminal-ink: #e4e4e7;
 
   /* ---- 9. Typography ---- */
   --font-family:
-    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-family-mono:
-    'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono',
+    'Geist Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono',
     monospace;
 
   /* The ladder. Eight fixed steps and nothing between them.
@@ -377,7 +363,7 @@
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   /* Focus rings are not elevation, so they are their own three-value family
      rather than seven hand-written `0 0 0 3px` strings across four files. */
-  --focus-ring: 0 0 0 3px rgba(74, 124, 63, var(--opacity-15));
+  --focus-ring: 0 0 0 3px rgba(82, 104, 34, var(--opacity-15));
   --focus-ring-error: 0 0 0 3px rgba(196, 30, 58, var(--opacity-15));
   --focus-ring-success: 0 0 0 3px var(--color-success-light);
   --shadow-md: var(--shadow);
@@ -557,6 +543,11 @@
    Rules must reference the SEMANTIC names, never `--gray-*` directly: the
    ramp is authoring input for the light theme and does not flip. */
 :root[data-theme='dark'] {
+  /* Drawing palette, dark (see section 8 of :root). */
+  --illustration-ink: #e4e4e7;
+  --illustration-ink-soft: #8f8f99;
+  --illustration-surface: #1a1a1b;
+  --illustration-terminal: #0a0b06;
   color-scheme: dark;
 
   /* Surfaces */
@@ -587,10 +578,10 @@
        --color-heading        #e4e4e7 on #111113  14.86:1
        --color-text-secondary #a1a1aa on #111113   7.36:1
        --color-text-tertiary  #8f8f99 on #111113   5.89:1
-       --color-brand-on-band  #7fa03f on #111113   6.29:1
+       --color-brand-on-band  #839e4f on #111113   6.26:1
      --color-brand-on-band must be re-pointed and cannot be left as the light
-     value: --color-brand-secondary is #3d6834 in both themes (it is a FILL
-     carrying white text) and lands at 2.90:1 on this surface. */
+     value: --color-brand-secondary is #44581a in both themes (it is a FILL
+     carrying white text) and lands at 2.39:1 on this surface. */
   --color-bg-band: var(--color-bg-dark);
   --color-bg-band-accent: var(--color-bg-dark);
   --color-brand-on-band: var(--color-brand-primary);
@@ -614,12 +605,12 @@
   /* Accents. THIS is the half that was missing.
      --color-brand-fill, --color-brand-secondary and --color-brand-dark are
      FILLS carrying white text, so they deliberately do NOT brighten: they
-     need 4.5:1 against white (4.95 / 6.51 / 8.94) and only 3:1 against the
+     need 4.5:1 against white (6.25 / 7.90 / 10.60) and only 3:1 against the
      surface as large filled shapes (3.87). Brightening them would have been
      the obvious change and the wrong one. */
-  --color-brand-primary: #7fa03f; /* was #556b2f at 2.92:1, now 5.80:1 */
-  --color-brand-tint: #1a2118;
-  --color-brand-glow: rgba(127, 160, 63, 0.25);
+  --color-brand-primary: #839e4f; /* oklch(0.66 0.11 125), 6.36:1 on #0f0f10; was #556b2f at 2.92:1 */
+  --color-brand-tint: #181d10;
+  --color-brand-glow: rgba(131, 158, 79, 0.25);
   --color-error: #f87171; /* was #c41e3a at 2.98:1, now 6.29:1 */
   /* The clone accent was ALREADY correct for dark -- 7.89:1 and 5.97:1 measured on
      #141416 -- because the single hardcoded value was tuned here and simply left to
@@ -1759,14 +1750,14 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
 }
 
 /* Dark mode: the label flips WITH the fill.
-   #3d6834 (--color-brand-secondary) and #2d5227 (--color-brand-dark) sit at
-   2.67:1 and 1.94:1 against the dark page, below the 3:1 WCAG 1.4.11 asks of
+   #44581a (--color-brand-secondary) and #344412 (--color-brand-dark) sit at
+   2.42:1 and 1.81:1 against the dark page, below the 3:1 WCAG 1.4.11 asks of
    a control boundary, so a hover that darkened the fill made the control
    disappear into the page. The resting fill therefore moves UP to the
-   on-surface accent (#7fa03f, 5.80:1 against the page) and the label flips to
-   the dark surface ink to hold 6.54:1 against it; hover steps the fill back
-   down to #4a7c3f (3.55:1 boundary) and the label flips back to white
-   (4.90:1). Both states pass both criteria, which neither did before. */
+   on-surface accent (#839e4f, 6.36:1 against the page) and the label flips to
+   the dark surface ink to hold 6.26:1 against it; hover steps the fill back
+   down to #526822 (3.07:1 boundary) and the label flips back to white
+   (6.25:1). Both states pass both criteria, which neither did before. */
 :root[data-theme='dark'] .btn--primary,
 :root[data-theme='dark'] .btn-primary,
 :root[data-theme='dark'] .nav-cta-btn,

@@ -551,7 +551,7 @@ for (const entry of toc as TocEntry[]) {
         var theme = resolve();
         document.documentElement.dataset.theme = theme;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = theme === 'dark' ? '#0f0f10' : '#4a7c3f';
+        if (meta) meta.content = theme === 'dark' ? '#0f0f10' : '#526822';
       }
 
       function syncChecked(root) {
@@ -917,7 +917,7 @@ for (const entry of toc as TocEntry[]) {
        and the five-track grid below decides where the void goes. */
     .docs-shell {
       padding: calc(var(--nav-top-offset) + var(--space-4)) var(--space-4) var(--space-8) var(--space-4);
-      font-family: 'Inter', var(--font-family);
+      font-family: var(--font-family);
 
       /* The rail's sticky top has to clear the fixed nav AND the sticky docs
          chrome under it. --docs-chrome-height is the chrome's height; it is
@@ -1790,7 +1790,7 @@ for (const entry of toc as TocEntry[]) {
 
     .article-content :global(pre .code-copy.copied) {
       opacity: 1;
-      color: var(--color-success, #7fa03f);
+      color: var(--color-success, #839e4f);
     }
 
     /* Coarse pointers have no hover, so the control is always visible there. */

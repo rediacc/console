@@ -8,8 +8,8 @@
    CSS Variables
    -------------------------------------------------------------------------- */
 .cs-cards {
-  --cs-font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --cs-font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  --cs-font: var(--font-family);
+  --cs-font-mono: var(--font-family-mono);
   --cs-font-size: 11px;
   --cs-line-height: 1.35;
 

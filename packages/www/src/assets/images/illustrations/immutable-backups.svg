@@ -10,8 +10,8 @@
     <line x1="458" y1="206" x2="600" y2="206"/>
   </g>
   <!-- Shield -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <path d="M300 140 L360 165 V230 Q360 290 300 312 Q240 290 240 230 V165 Z" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <path d="M300 140 L360 165 V230 Q360 290 300 312 Q240 290 240 230 V165 Z" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <rect x="278" y="222" width="44" height="36" rx="8"/>
     <path d="M287 222 V208 a13 13 0 0 1 26 0 V222"/>
   </g>

@@ -7,8 +7,8 @@
     <line x1="175" y1="250" x2="320" y2="250"/>
   </g>
   <!-- Your lock -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <rect x="330" y="255" width="130" height="100" rx="14" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <rect x="330" y="255" width="130" height="100" rx="14" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <path d="M357 255 V222 a38 38 0 0 1 76 0 V255"/>
     <circle cx="395" cy="298" r="10"/>
     <line x1="395" y1="308" x2="395" y2="326"/>

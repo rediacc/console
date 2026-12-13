@@ -9,11 +9,11 @@
     <path d="M150 225 L180 225 L195 205 L215 245 L230 225 L250 225"/>
   </g>
   <!-- Restore arrow with clock -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)" stroke-width="5">
+  <g style="stroke:var(--illustration-accent,#526822)" stroke-width="5">
     <line x1="330" y1="225" x2="452" y2="225"/>
     <path d="M430 203 L458 225 L430 247"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <circle cx="400" cy="110" r="34"/>
     <line x1="400" y1="110" x2="400" y2="92"/>
     <line x1="400" y1="110" x2="413" y2="120"/>
@@ -25,8 +25,8 @@
     <line x1="550" y1="225" x2="670" y2="225"/>
     <line x1="550" y1="260" x2="670" y2="260"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <circle cx="700" cy="150" r="28" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <circle cx="700" cy="150" r="28" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <path d="M687 150 L697 160 L715 140" stroke-width="4"/>
   </g>
 </svg>

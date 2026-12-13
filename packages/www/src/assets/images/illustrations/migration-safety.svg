@@ -6,7 +6,7 @@
     <line x1="146" y1="262" x2="234" y2="262"/>
     <line x1="146" y1="296" x2="234" y2="296"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <line x1="510" y1="330" x2="710" y2="330"/>
     <rect x="540" y="230" width="140" height="100" rx="12"/>
     <line x1="566" y1="262" x2="654" y2="262"/>
@@ -18,13 +18,13 @@
     <path d="M576 182 L600 210 L568 218"/>
   </g>
   <!-- Lock riding the move, closed -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <rect x="368" y="118" width="70" height="54" rx="10" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <rect x="368" y="118" width="70" height="54" rx="10" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <path d="M382 118 V100 a21 21 0 0 1 42 0 V118"/>
     <circle cx="403" cy="141" r="7"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <circle cx="700" cy="230" r="28" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <circle cx="700" cy="230" r="28" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <path d="M687 230 L697 240 L715 220" stroke-width="4"/>
   </g>
 </svg>

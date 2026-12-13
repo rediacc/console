@@ -291,14 +291,14 @@
 
 @media (hover: hover) {
   .ps-teaser-card.popular:hover {
-    border-color: rgba(127, 160, 63, var(--opacity-70));
-    background: rgba(127, 160, 63, var(--opacity-08));
+    border-color: rgba(131, 158, 79, var(--opacity-70));
+    background: rgba(131, 158, 79, var(--opacity-08));
   }
 }
 
 .ps-teaser-card.popular {
-  border-color: rgba(127, 160, 63, var(--opacity-50));
-  background: rgba(127, 160, 63, var(--opacity-05));
+  border-color: rgba(131, 158, 79, var(--opacity-50));
+  background: rgba(131, 158, 79, var(--opacity-05));
 }
 
 .ps-teaser-card.popular:focus-visible {
@@ -457,7 +457,7 @@
 }
 
 .detail-badge.priority {
-  background: rgba(127, 160, 63, var(--opacity-20));
+  background: rgba(131, 158, 79, var(--opacity-20));
   color: var(--color-accent-green);
 }
 
@@ -467,11 +467,11 @@
 }
 
 .services-benefits {
-  background: rgba(127, 160, 63, var(--opacity-10));
+  background: rgba(131, 158, 79, var(--opacity-10));
   border-radius: var(--box-border-radius);
   padding: var(--box-padding);
   margin-top: var(--space-12);
-  border: 1px solid rgba(127, 160, 63, var(--opacity-20));
+  border: 1px solid rgba(131, 158, 79, var(--opacity-20));
 }
 
 .services-benefits h4 {

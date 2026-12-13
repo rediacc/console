@@ -224,7 +224,7 @@
 }
 
 .code-block code {
-  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  font-family: var(--font-family-mono);
   font-size: var(--font-size-sm);
   line-height: 1.7;
   color: #cdd6f4;

@@ -11,11 +11,11 @@
     <line x1="21" y1="57" x2="21.5" y2="57"/>
     <line x1="36" y1="57" x2="36.5" y2="57"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)" stroke-width="4">
+  <g style="stroke:var(--illustration-accent,#526822)" stroke-width="4">
     <line x1="51" y1="57" x2="51.5" y2="57"/>
   </g>
   <!-- The answer: a cost curve falling -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <path d="M74 24 L88 38 L98 32 L110 52"/>
     <path d="M110 40 L110 52 L98 52"/>
   </g>
