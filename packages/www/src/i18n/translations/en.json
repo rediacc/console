@@ -222,7 +222,7 @@
   },
   "announcement": {
     "enabled": false,
-    "text": "New: start Rediacc with a 14-day free trial.",
+    "text": "Create a free Community account: repositories up to 10 GB on one machine.",
     "link": "/account/"
   },
   "getStarted": {
@@ -395,7 +395,7 @@
       },
       "cta": {
         "title": "Try It Free",
-        "subtitle": "Install Rediacc in under 5 minutes. Start with a 14-day free trial.",
+        "subtitle": "Create a free account and install the CLI.",
         "buttons": {
           "contact": "Get in Touch",
           "learnMore": "See How It Works"
@@ -2319,7 +2319,7 @@
       },
       "hero": {
         "title": "Built for Real Recovery Operations",
-        "subtitle": "Start with a 14-day free trial and move up only when hours offline would cost the business money. Same product, no switching."
+        "subtitle": "Start with a free account and move up only when hours offline would cost the business money. Same product, no switching."
       },
       "plans": {
         "assessment": {
@@ -2391,10 +2391,10 @@
         "contactUsSub": "Custom limits & terms",
         "cta": {
           "assessment": {
-            "primary": "Start 14-day free trial"
+            "primary": "Create free account"
           },
           "program": {
-            "primary": "Start 14-day free trial"
+            "primary": "Create free account"
           },
           "retainer": {
             "primary": "Book Demo"
@@ -3215,8 +3215,8 @@
         },
         "bottomCta": {
           "title": "Give developers their time back",
-          "description": "Clone the first app in seconds. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Clone the first app in seconds. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo fork production --tag my-first-clone"
         },
         "references": {
@@ -3491,8 +3491,8 @@
         },
         "bottomCta": {
           "title": "Cut infrastructure costs today",
-          "description": "On-demand copies are built in. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "On-demand copies are built in. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo fork production --tag dev-loadtest"
         },
         "references": {
@@ -3791,8 +3791,8 @@
         },
         "bottomCta": {
           "title": "End environment mismatch forever",
-          "description": "Match production from day one. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Match production from day one. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up"
         },
         "references": {
@@ -4009,8 +4009,8 @@
         },
         "bottomCta": {
           "title": "Simplify the CI/CD pipeline",
-          "description": "Git integration is built in. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Git integration is built in. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo fork production --tag ci-build"
         },
         "references": {
@@ -4274,8 +4274,8 @@
         },
         "bottomCta": {
           "title": "Stop worrying about ransomware",
-          "description": "Protect the production servers. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Protect the production servers. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo push production --to backup-vault"
         },
         "references": {
@@ -4638,8 +4638,8 @@
         },
         "bottomCta": {
           "title": "Migrate safely, every time",
-          "description": "Locked migration is built in. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Locked migration is built in. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo push production --to secondary"
         },
         "references": {
@@ -4956,8 +4956,8 @@
         },
         "bottomCta": {
           "title": "Be back online in minutes, not days",
-          "description": "Restore the first setup in minutes. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Restore the first setup. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo pull production --from daily-2026-02-27"
         },
         "references": {
@@ -5276,8 +5276,8 @@
         },
         "bottomCta": {
           "title": "Patch with confidence",
-          "description": "Copy, test, and verify with confidence. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Copy, test, and verify with confidence. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo fork production --tag patch-test"
         },
         "references": {
@@ -5550,8 +5550,8 @@
         },
         "bottomCta": {
           "title": "Make compliance automatic",
-          "description": "Set the first retention rule in 30 seconds. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Set the first retention rule. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc backup strategy set nightly --destination offsite --cron '0 2 * * *'"
         },
         "references": {
@@ -5903,8 +5903,8 @@
         },
         "bottomCta": {
           "title": "Don’t bet the business on one cloud",
-          "description": "Copy data across sites. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Copy data across sites. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo push production --to secondary-dc"
         },
         "references": {
@@ -6237,8 +6237,8 @@
         },
         "bottomCta": {
           "title": "Test the failover plan today",
-          "description": "Run the first DR test in minutes. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Run the first DR test. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo push production --to secondary --checkpoint"
         },
         "references": {
@@ -6498,8 +6498,8 @@
         },
         "bottomCta": {
           "title": "Never trust an unverified backup",
-          "description": "Verify the first backup in under a minute. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Verify the first backup. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc backup verify my-app"
         },
         "references": {
@@ -6764,8 +6764,8 @@
         },
         "bottomCta": {
           "title": "Patch faster. Patch safer.",
-          "description": "Verify the first patch in minutes. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Verify the first patch. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo fork production --tag cve-fix"
         },
         "references": {
@@ -6995,8 +6995,8 @@
         },
         "bottomCta": {
           "title": "Find the weak spots before attackers do",
-          "description": "Run the first pentest in minutes. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Run the first pentest. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo fork production --tag pentest"
         },
         "references": {
@@ -7220,8 +7220,8 @@
         },
         "bottomCta": {
           "title": "Own the encryption keys",
-          "description": "Generate the first key in under a minute. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Generate the first key. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo up production"
         },
         "references": {
@@ -7518,8 +7518,8 @@
         },
         "bottomCta": {
           "title": "Close the window attackers count on",
-          "description": "Set up the first daily test in 30 seconds. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Set up the first daily test. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc backup restore production@primary --as production-verify -m primary --up"
         },
         "references": {
@@ -7790,8 +7790,8 @@
         },
         "bottomCta": {
           "title": "See everything. Miss nothing.",
-          "description": "Make the first audit report in under a minute. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Make the first audit report. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo status production"
         },
         "references": {
@@ -8112,8 +8112,8 @@
         },
         "bottomCta": {
           "title": "Stop renting data back from a US-owned provider.",
-          "description": "Run the first key-custody check in under a minute. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Run the first key-custody check. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc config show"
         },
         "references": {
@@ -8377,8 +8377,8 @@
         },
         "bottomCta": {
           "title": "Don't let recovery be slower than the attack",
-          "description": "Protect the production servers. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Protect the production servers. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo pull production --from backup-vault --force"
         },
         "references": {
@@ -8681,8 +8681,8 @@
         },
         "bottomCta": {
           "title": "Give the cluster an exit route",
-          "description": "Fork it, test the move, then migrate for real. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Fork it, test the move, then migrate for real. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc cluster fork prod --to staging --tag staging"
         },
         "references": {
@@ -8990,8 +8990,8 @@
         },
         "bottomCta": {
           "title": "Take back control of the infrastructure",
-          "description": "Run it anywhere. Move it anytime. Start the 14-day free trial.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Run it anywhere. Move it anytime. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "rdc repo push production --to new-provider --checkpoint"
         },
         "references": {
@@ -9077,7 +9077,7 @@
         "hero": {
           "title": "Clone prod in a minute. Roll back in five. Stop filing tickets.",
           "subtitle": "CLI-first infrastructure that clones production in <span class=\"sp-emphasis\">seconds</span>, goes back to any commit, and runs on self-owned hardware. No tickets. No waiting. The data never leaves.",
-          "ctaLabel": "Start 14-day free trial"
+          "ctaLabel": "Create free account"
         },
         "problem": {
           "title": "Everything is automated. Except getting a test environment.",
@@ -9254,8 +9254,8 @@
         },
         "bottomCta": {
           "title": "Try it",
-          "description": "Install the CLI. Clone the first environment. Start the 14-day free trial, no sales call.",
-          "primaryCta": "Start 14-day free trial",
+          "description": "Install the CLI. Clone the first environment. Create a free account, no sales call.",
+          "primaryCta": "Create free account",
           "command": "curl -fsSL https://www.rediacc.com/install.sh | bash"
         }
       },
@@ -9268,7 +9268,7 @@
         "hero": {
           "title": "Reduce infrastructure TCO by 60%. Scale on owned hardware.",
           "subtitle": "Self-hosted infrastructure protection. No cloud markup, no per-seat pricing, <span class=\"sp-emphasis\">recovery in minutes</span> instead of hours.",
-          "ctaLabel": "Start 14-day free trial"
+          "ctaLabel": "Create free account"
         },
         "problem": {
           "title": "Cloud costs keep rising. Recovery keeps failing.",
@@ -9452,7 +9452,7 @@
         "hero": {
           "title": "Priced per floating license. The data never leaves.",
           "subtitle": "Protect business data on owned hardware. <span class=\"sp-emphasis\">Priced per floating license</span>. No per-seat fees, no surprise cloud bills, no vendor holding the data hostage.",
-          "ctaLabel": "Start 14-day free trial"
+          "ctaLabel": "Create free account"
         },
         "problem": {
           "title": "Cloud bills keep growing. Someone else holds the data.",
@@ -9557,7 +9557,7 @@
         },
         "bottomCta": {
           "title": "See the pricing",
-          "description": "Priced per floating license. No per-seat fees. No surprises. Start with a 14-day free trial.",
+          "description": "Priced per floating license. No per-seat fees. No surprises. Create a free account.",
           "primaryCta": "See Pricing"
         }
       },
@@ -9570,7 +9570,7 @@
         "hero": {
           "title": "Infrastructure an AI agent already knows how to use.",
           "subtitle": "CLI-first. SSH-based. JSON by default. Every rdc command is <span class=\"sp-emphasis\">built for autonomous agents</span>: no GUI, no browser automation, no custom integrations.",
-          "ctaLabel": "Start 14-day free trial"
+          "ctaLabel": "Create free account"
         },
         "problem": {
           "title": "AI agents are powerful, but most infrastructure fights them",
@@ -9748,7 +9748,7 @@
         "bottomCta": {
           "title": "Let the AI agent manage the infrastructure",
           "description": "Install the CLI. Add the AGENTS.md template. The AI assistant handles the rest.",
-          "primaryCta": "Start 14-day free trial",
+          "primaryCta": "Create free account",
           "command": "curl -fsSL https://www.rediacc.com/install.sh | bash"
         }
       }

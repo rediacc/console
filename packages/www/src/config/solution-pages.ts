@@ -53,13 +53,13 @@ export interface SolutionPageConfig {
 }
 
 /**
- * The bottom CTA's primary: the trial intent, so "Start free trial" opens the checkout it
- * names through the same region-picker handoff as the pricing cards.
+ * The bottom CTA's primary: the free Community sign-up, the same ACCOUNT_PATH target the home
+ * and /ai "Create free account" buttons use. It names no plan and opens no paid checkout.
  */
-export const SOLUTION_TRIAL_HREF = `${ACCOUNT_PATH}?checkout=PROFESSIONAL&period=monthly`;
+export const SOLUTION_SIGNUP_HREF = ACCOUNT_PATH;
 
-/** True when a bottom-CTA primary opens the account checkout, so it fires checkout_start. */
-export function opensCheckout(href: string): boolean {
+/** True when a bottom-CTA primary opens the account sign-up, so it is tracked as an account link. */
+export function opensAccountSignup(href: string): boolean {
   return href.startsWith(ACCOUNT_PATH);
 }
 
@@ -97,7 +97,7 @@ export function solutionBottomCtaHrefs(config: Pick<SolutionPageConfig, 'categor
   primary: string;
   secondary: string;
 } {
-  return { primary: SOLUTION_TRIAL_HREF, secondary: CATEGORY_CONTACT_MAP[config.category] };
+  return { primary: SOLUTION_SIGNUP_HREF, secondary: CATEGORY_CONTACT_MAP[config.category] };
 }
 
 export const SOLUTION_PAGES: Record<string, SolutionPageConfig> = {

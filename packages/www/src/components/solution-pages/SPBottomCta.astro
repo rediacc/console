@@ -1,7 +1,7 @@
 ---
 import type { Language } from '../../i18n/types';
 import AccountLink from '../AccountLink.astro';
-import { opensCheckout } from '../../config/solution-pages';
+import { opensAccountSignup } from '../../config/solution-pages';
 
 interface Props {
   bottomCta: {
@@ -17,21 +17,22 @@ interface Props {
 }
 
 const { bottomCta, ctaHref, secondaryHref, secondaryLabel } = Astro.props;
-// A primary that opens the checkout fires checkout_start; any other primary is a plain link.
-const isTrial = opensCheckout(ctaHref);
+// A primary that opens the account sign-up fires cta_click (as home does); any other primary is a plain link.
+const isSignup = opensAccountSignup(ctaHref);
 ---
 
 <section class="sp-bottom-cta">
   <div class="sp-bottom-cta-inner">
     <h2>{bottomCta.title}</h2>
     <p>{bottomCta.description}</p>
-    {isTrial ? (
+    {isSignup ? (
       <AccountLink
         label={bottomCta.primaryCta}
         href={ctaHref}
         className="sp-btn-primary"
-        trackEvent="checkout_start"
+        trackEvent="cta_click"
         trackLabel="solution-bottom"
+        trackDest="account"
       />
     ) : (
       <a href={ctaHref} class="sp-btn-primary">{bottomCta.primaryCta}</a>

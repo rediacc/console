@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import en from '../../i18n/translations/en.json';
+import { ACCOUNT_PATH } from '../constants';
 import {
   CATEGORY_CONTACT_MAP,
-  opensCheckout,
+  opensAccountSignup,
   SOLUTION_PAGES,
-  SOLUTION_TRIAL_HREF,
+  SOLUTION_SIGNUP_HREF,
   solutionBottomCtaHrefs,
 } from '../solution-pages';
 
@@ -14,25 +15,38 @@ const read = (rel: string): string =>
   readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 
 type Content = { bottomCta?: { primaryCta?: string } };
-const solutionContent = (en as unknown as { pages: { solutionPages: unknown } }).pages
-  .solutionPages as Record<string, Content>;
+const signupPages = Object.entries(SOLUTION_PAGES).filter(([, config]) =>
+  config.sections.includes('bottomCta')
+);
 
-const trialPages = Object.entries(SOLUTION_PAGES).filter(([, config]) => {
-  const primary = solutionContent[config.contentKey]?.bottomCta?.primaryCta ?? '';
-  return config.sections.includes('bottomCta') && /trial/i.test(primary);
-});
+const collectPrimaries = (group: Record<string, Content>): string[] =>
+  Object.values(group).flatMap((c) => (c.bottomCta?.primaryCta ? [c.bottomCta.primaryCta] : []));
 
 describe('solution bottom CTA', () => {
-  it('covers the pages whose primary label promises a trial', () => {
-    expect(trialPages.length).toBeGreaterThan(0);
+  it('covers the pages that render a bottom CTA', () => {
+    expect(signupPages.length).toBeGreaterThan(0);
   });
 
-  it.each(trialPages.map(([slug, config]) => [slug, config] as const))(
-    '%s resolves its trial primary to the checkout intent',
+  it.each(signupPages.map(([slug, config]) => [slug, config] as const))(
+    '%s resolves its primary to the free Community sign-up, not a checkout',
     (_slug, config) => {
-      expect(solutionBottomCtaHrefs(config).primary).toMatch(/^\/account\/\?checkout=/);
+      const { primary } = solutionBottomCtaHrefs(config);
+      expect(primary).toBe(ACCOUNT_PATH);
+      expect(primary).not.toContain('checkout=');
     }
   );
+
+  it('offers a free account, never a trial, in every solution and persona bottom CTA label', () => {
+    const pages = (en as unknown as { pages: Record<string, Record<string, Content>> }).pages;
+    const labels = [
+      ...collectPrimaries(pages.solutionPages),
+      ...collectPrimaries(pages.personaPages),
+    ];
+    expect(labels.length).toBeGreaterThan(20);
+    for (const label of labels) {
+      expect(label).not.toMatch(/trial/i);
+    }
+  });
 
   it('wires the bottom CTA href through solutionBottomCtaHrefs in SolutionPage.astro', () => {
     const page = read('../../components/solution-pages/SolutionPage.astro');
@@ -64,12 +78,12 @@ describe('solution bottom CTA', () => {
     expect(page).toMatch(/<SPBottomCta[^>]*ctaHref=\{bottomHrefs\.primary\}/);
   });
 
-  it('fires checkout_start only for a primary that opens the checkout', () => {
-    expect(opensCheckout(SOLUTION_TRIAL_HREF)).toBe(true);
-    expect(opensCheckout('/contact?interest=data-security')).toBe(false);
-    expect(opensCheckout('/pricing')).toBe(false);
+  it('tracks cta_click only for a primary that opens the account sign-up', () => {
+    expect(opensAccountSignup(SOLUTION_SIGNUP_HREF)).toBe(true);
+    expect(opensAccountSignup('/contact?interest=data-security')).toBe(false);
+    expect(opensAccountSignup('/pricing')).toBe(false);
     const cta = read('../../components/solution-pages/SPBottomCta.astro');
-    expect(cta).toMatch(/const isTrial = opensCheckout\(ctaHref\)/);
-    expect(cta).toMatch(/isTrial \? \(\s*<AccountLink[^>]*trackEvent="checkout_start"/);
+    expect(cta).toMatch(/const isSignup = opensAccountSignup\(ctaHref\)/);
+    expect(cta).toMatch(/isSignup \? \(\s*<AccountLink[^>]*trackEvent="cta_click"/);
   });
 });
