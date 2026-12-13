@@ -25,7 +25,7 @@ function run(biome?: string, out?: string) {
 }
 
 describe('generate-mcp-registry formatter failure', () => {
-  it('leaves the output byte-identical when biome fails, and rewrites it when biome works, on a scratch copy and never the tracked file', () => {
+  it('leaves the output byte-identical when biome fails, and rewrites it to the committed registry content when biome exits 0, on a scratch copy and never the tracked file', () => {
     const committed = fs.readFileSync(target, 'utf-8');
     const committedMtime = fs.statSync(target).mtimeMs;
     // Under the gitignored `.tmp`, so the scratch file never shows in `git status` while a land reads the tree.
@@ -42,18 +42,29 @@ describe('generate-mcp-registry formatter failure', () => {
       expect(failed.stderr).toContain('biome format failed');
       expect(fs.readFileSync(scratch, 'utf-8')).toBe(planted);
 
-      // Control: the real formatter rewrites the planted file. Biome leaves a gitignored path unformatted, so the bytes are judged by content (a registry with its tools) and by the tail (one newline, not the planted two).
+      // Control: a successful run rewrites the planted file. Biome leaves a gitignored path unformatted, so this shows biome exiting 0 and the write happening, not the line folding; the bytes are judged by content (the committed registry) and by the tail (one newline, not the planted two).
       const ok = run(undefined, scratch);
       expect(ok.status).toBe(0);
       const rewritten = fs.readFileSync(scratch, 'utf-8');
-      expect((JSON.parse(rewritten) as { tools: unknown[] }).tools.length).toBeGreaterThan(0);
+      expect(JSON.parse(rewritten)).toEqual(JSON.parse(committed));
       expect(rewritten.endsWith('}\n')).toBe(true);
 
       // The tracked file was never touched, so a land reading the tree meanwhile sees no change.
       expect(fs.readFileSync(target, 'utf-8')).toBe(committed);
       expect(fs.statSync(target).mtimeMs).toBe(committedMtime);
+      expect(ok.stderr).toContain('REDIACC_MCP_REGISTRY_TARGET is set');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  }, 120_000);
+
+  it('with no override the generator resolves the tracked registry as its target and finds it current', () => {
+    const checked = spawnSync(tsx, [script, '--check'], {
+      cwd: cliRoot,
+      encoding: 'utf-8',
+      env: { ...process.env, REDIACC_MCP_REGISTRY_TARGET: '' },
+    });
+    expect(checked.status).toBe(0);
+    expect(checked.stdout).toContain('tools.generated.json is current');
   }, 120_000);
 });

@@ -37,6 +37,9 @@ if (staleDist) {
   process.stderr.write(`${staleDist}\n`);
   process.exit(1);
 }
+if (process.env.REDIACC_MCP_REGISTRY_TARGET) {
+  process.stderr.write(`REDIACC_MCP_REGISTRY_TARGET is set: using ${shown}, not the tracked registry\n`);
+}
 const registry = buildMcpRegistry(CLI_CONTRACT);
 const problems = mcpRegistryProblems(registry);
 if (problems.length > 0) {
