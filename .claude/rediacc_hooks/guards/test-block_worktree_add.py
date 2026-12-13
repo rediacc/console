@@ -1109,6 +1109,11 @@ REFUSED += [
         "an unknown git verb, a lease verb on a lease path",
         "git $(echo worktree) remove .claude/worktrees/x",
     ),
+    # b0498b49.1: the words an alias expands to are the run's words.
+    (
+        "an alias to an unknown verb, its lease path in the alias",
+        'W=$(echo worktree); git -c "alias.x=$W remove .claude/worktrees/x" x',
+    ),
     (
         "an unknown git verb, a lease verb run inside a lease",
         "git -C .claude/worktrees/x $(echo worktree) prune",
@@ -1119,6 +1124,7 @@ LEASE_EVIDENCE_HELPER = [
     ("git $(echo worktree) remove w2-proof", ["w2-proof", "w9"], True),
     ("git $(echo worktree) move worktrees/w2-proof /tmp/y", ["w2-proof"], True),
     ("git $(echo worktree) remove w2-proof", ["other"], False),
+    ("git $(echo worktree) remove .claude/worktrees/x", [], True),
     ("git $(echo worktree) remove /tmp/w2-proof", ["w2-proof"], False),
     ("git $(echo status) --short", ["w2-proof"], False),
 ]
@@ -1662,13 +1668,13 @@ for word, here, names, want in HELPER:
 
 print("== the unknown verb's lease evidence, on the helper (%d rows)" % len(LEASE_EVIDENCE_HELPER))
 for ev_command, ev_names, ev_want in LEASE_EVIDENCE_HELPER:
+    # Each row holds one git run; a row whose git run is never reached reads None and fails.
     ev_got = None
     for ev_run in guard.shellscan.every_run(ev_command):
-        if ev_run.name != "git":
-            continue
-        ev_at, _ = guard.shellscan._git_verb_at(ev_run.argv)
+        ev_at = guard.shellscan._git_verb_at(ev_run.argv)[0] if ev_run.name == "git" else None
         if ev_at is not None:
             ev_got = guard._lease_evidence(ev_run, ev_run.argv, ev_at, ev_names)
+            break
     if ev_got is not ev_want:
         failures.append("lease evidence: %s %s" % (ev_command, ev_names))
     print(

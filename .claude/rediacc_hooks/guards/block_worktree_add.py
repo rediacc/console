@@ -355,7 +355,7 @@ def runs_worktree_add(cmd, depth=0):
         if _unknown_word(verb):
             # The git arm doubts an unknown verb beside `add` or `create` anywhere. A lease verb (`move`, `lock`, ...) anywhere is evidence only for a run that forwards its caller's words (`exec "$TOOL" "$@"`), runs inside a lease, or whose own words name a lease tree the way the lease arm reads them (#5bf7c67f: an edited lease_weight.py was refused for its docstring, `move` in one sentence and `./run.sh worktree proof` in another, around a backtick substitution read as a git run).
             if _could_spell(cmd, lease=False) or (
-                _could_spell(cmd) and _lease_evidence(run_, argv, at)
+                _could_spell(cmd) and _lease_evidence(run_, [*argv[:at], verb, *rest], at)
             ):
                 return True
             continue
