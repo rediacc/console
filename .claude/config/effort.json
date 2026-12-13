@@ -135,7 +135,7 @@
       "block": "on"
     },
     "ladder-investigate": {
-      "block": "none"
+      "block": "on"
     },
     "ladder-gone": {
       "block": "on"
@@ -429,7 +429,7 @@
       "block": "on"
     },
     "scheduled-stale": {
-      "block": "none"
+      "block": "on"
     },
     "scheduled-stale-bug": {
       "block": "on"
@@ -644,22 +644,22 @@
       "evidence": "eo-147d31a0"
     },
     "scheduled-stale": {
-      "direction": "demote",
+      "direction": "promote",
       "from": {
-        "block": "on"
+        "block": "none"
       },
-      "tuned_at": "2026-12-12T19:33:14Z",
-      "review_after": "2026-12-26T19:33:14Z",
-      "evidence": "eo-63ce92d2, eo-007baaa3, eo-526ae878, eo-d291b083, eo-20c076c1, eo-7f767088, eo-2ad20ab3, eo-91fdcc70, eo-2b388224, eo-8ab6e51c, eo-f5d119c2, eo-3e9580e9"
+      "tuned_at": "2026-12-13T14:41:09Z",
+      "review_after": "2026-12-27T14:41:09Z",
+      "evidence": ""
     },
     "ladder-investigate": {
-      "direction": "demote",
+      "direction": "promote",
       "from": {
-        "block": "on"
+        "block": "none"
       },
-      "tuned_at": "2026-12-13T06:26:40Z",
-      "review_after": "2026-12-27T06:26:40Z",
-      "evidence": "eo-f7fbebfb, eo-f7fbebfb, eo-f7fbebfb, eo-f7fbebfb, eo-d068089c, eo-29a2f4d0, eo-aa708618, eo-73e52d2a, eo-dc7ee29a, eo-81bba179, eo-81bba179, eo-177ebda8"
+      "tuned_at": "2026-12-13T14:41:09Z",
+      "review_after": "2026-12-27T14:41:09Z",
+      "evidence": "eo-f2f1a31c"
     }
   }
 }
