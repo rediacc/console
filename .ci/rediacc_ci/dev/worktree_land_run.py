@@ -1954,7 +1954,7 @@ def _recovery_line(plan, ctx, chosen, held):
     return (
         "recover: once %s is committed or put back by whoever edits it, run `%s` in the checkout and commit the moved outputs; "
         "then run each served box's Accept command (or `npm run ci -- --narrow`), then for each lease (%s): "
-        "`./run.sh worktree land <id> --ticks --run` and `./run.sh worktree gc --id <id> --write`"
+        "`./run.sh worktree land <id> --all --me <me>` and `./run.sh worktree gc --id <id> --write`"
         % (" ".join(held), "`, `".join(gens), " ".join(ids))
     )
 
@@ -2472,7 +2472,7 @@ def _retake(lock, run, state) -> int:
     if why:
         run.step("lock", 1, why)
         run.emit(
-            "stop: %s, and its judge, after-picks, review-commit and gc did not run; run `./run.sh worktree land <id> --ticks --run` and `./run.sh worktree gc --id <id> --write` once the other land is done"
+            "stop: %s, and its judge, after-picks, review-commit and gc did not run; run `./run.sh worktree land <id> --all --me <me>` and `./run.sh worktree gc --id <id> --write` once the other land is done"
             % state
         )
         return 1
@@ -3095,7 +3095,7 @@ def _batch_picks(leases, me, run, kw):
                 names = " ".join(x.item.plan.lease_id for x in landed)
                 run.emit(
                     "stop: lease(s) %s are landed and not checked, ticked or collected; settle lease %s, "
-                    "then check them (`%s --paths <their paths>`), run `./run.sh worktree land <id> --ticks --run` "
+                    "then check them (`%s --paths <their paths>`), run `./run.sh worktree land <id> --all --me <me>` "
                     "and `./run.sh worktree gc --id <id> --write` for each"
                     % (names, plan.lease_id, NARROW)
                 )
@@ -4735,7 +4735,7 @@ def _finish_line(name, why, gates_left):
     )
     return (
         "unjudged: lease %s: %s; its picks stay landed, its ticks, after-picks and gc are withheld and the lease is kept. "
-        "Once %s: `./run.sh worktree land %s --ticks --run`, then `./run.sh worktree gc --id %s --write`"
+        "Once %s: `./run.sh worktree land %s --all --me <me>`, then `./run.sh worktree gc --id %s --write`"
         % (name, why, proof, name, name)
     )
 

@@ -237,14 +237,12 @@ def _py_os_flags_read(node):
 _PY_TEMP_MAKERS = frozenset(("mkdtemp", "TemporaryDirectory"))
 # Where a temporary directory made with `dir=` stands in a folded path: the directory it names, then this marker for the fresh name. A NUL is no character of a real path.
 _TEMP_MARK = "/\0tmp\0"
-# A piece of a store path in the text a write's path reaches: the agent directory as a component, or a store directory name. An agent component that a literal non-store component follows is settled and no piece (`root / "agent" / "plans"`, `agent/plans/x.md`, #a43284ad: a long test script's `agent/plans` fixtures were refused once any name in it passed the fold's bounds). The follower must be a literal: a slash then a name char with no gap, or a quote after the slash; `"agent/" + x`, `Path("agent") / x` and `f"agent/{x}"` stay pieces, since what follows is unread.
+# A piece of a store path in the text a write's path reaches: the agent directory as a component, or a store directory name. An agent component that a literal non-store component follows is settled and no piece (`root / "agent" / "plans"`, `agent/plans/x.md`, #a43284ad: a long test script's `agent/plans` fixtures were refused once any name in it passed the fold's bounds). The follower must be literal and whole: a slash, an optional quote (with whitespace before it) or a name char, the non-store name, an optional closing quote and whitespace, then a second slash and a further name char or quote-then-name char. A name that ends the text may be cut short by an unread part (an unread part folds to nothing), so `"agent/plans" + x`, `"agent/plans/" + x`, `"agent/" + x`, `Path("agent") / x` and `f"agent/{x}"` stay pieces (review 62df89fc.1, .3).
 _NOT_STORE_DIR = r"(?!(?:reggate|worklist|ledgers)(?![\w.-]))"
 _STORE_PIECE = re.compile(
-    r"(?<![\w.-])agent(?![\w.-])(?![\"']?\s*/(?:"
+    r"(?<![\w.-])agent(?![\w.-])(?![\"']?\s*/(?:\s*[\"'])?"
     + _NOT_STORE_DIR
-    + r"[\w.-]|\s*[\"']"
-    + _NOT_STORE_DIR
-    + r"[\w.-]))"
+    + r"[\w.-]+[\"']?\s*/(?:\s*[\"'])?[\w.-])"
     r"|(?<![\w.-])(?:reggate|worklist|ledgers)(?![\w.-])"
 )
 # The `agent` component followed, across a literal separator only (`/`, or a closing quote, a `/` or `,` and an opening quote), by a literal component that names no store, is not `.` or `..`, and ends there (`agent/plans/`, `'agent' / 'plans' /`): whatever the cut fold dropped, that path lies under agent/plans, not under a store (#83e95e93: the HEAD test-block_plan_concurrency.py writes `proj / "agent" / "plans" / ...` and was refused).

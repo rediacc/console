@@ -6511,7 +6511,7 @@ def test_290_the_post_pick_stop_names_the_commands_that_finish_the_batch(
     hint = next(line for line in lines if line.startswith("recover: "))
     for part in ("queue_gen.py", "npm run ci -- --narrow", "(l1)"):
         assert part in hint, hint
-    assert "`./run.sh worktree land <id> --ticks --run`" in hint, hint
+    assert "`./run.sh worktree land <id> --all --me <me>`" in hint, hint
 
 
 # ---- item #7e880f59: a refused generated-outputs commit leaves nothing staged, and gen-docs rides the commit ----
@@ -7534,6 +7534,33 @@ def test_bb6_a_batch_judges_each_green_lease_with_the_batch_accepts(repo, tmp_pa
     assert judged == ["step judge l1 rc=0 0s", "step judge l2 rc=0 0s"], lines
     assert not any(line.startswith("step ticks") for line in lines), "the direct tick is gone"
     assert all(m[1].accepts_seen for m in made), "each judge is handed the accept results"
+    for _item, calls, _sha in made:
+        for seen in calls.accepts_seen:
+            assert all(
+                {"command", "rc", "sig", "plan"} <= set(row) and row["rc"] == 0 for row in seen
+            ), "the judge is handed the accept rows of the landing, each green: %s" % seen
+
+
+def test_bb6_no_stop_or_recover_line_sends_the_operator_to_the_direct_tick():
+    """Review 05fc7c9d.1: the judge is the only step that writes a box tick, so a line naming `land <id> --ticks --run` (which ticks without it) is gone from the retake stop, the recover hint and the unjudged line."""
+    emitted: list[str] = []
+    runner = run.Runner(emitted.append)
+
+    class Busy:
+        def take(self, _wait):
+            return "another land holds the lock"
+
+    assert run._retake(Busy(), runner, "the picks landed") == 1
+    stop = next(line for line in emitted if line.startswith("stop: "))
+    assert "--ticks --run" not in stop, stop
+    assert "land <id> --all --me <me>" in stop, stop
+    source = pathlib.Path(run.__file__).read_text()
+    emitting = [
+        line
+        for line in source.splitlines()
+        if "--ticks --run" in line and line.lstrip().startswith(('"', "'"))
+    ]
+    assert emitting == [], emitting
 
 
 def test_bb6_a_batch_red_judge_withholds_that_lease_only(repo, tmp_path):
