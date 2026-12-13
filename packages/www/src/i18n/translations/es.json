@@ -2938,7 +2938,9 @@
           "title": "2. Suscripciones de la plataforma"
         },
         "professionalServices": {
-          "content": ["Los servicios profesionales se facturan por hora, según la tarifa indicada en el presupuesto o en el pedido:"],
+          "content": [
+            "Los servicios profesionales se facturan por hora, según la tarifa indicada en el presupuesto o en el pedido:"
+          ],
           "id": "professional-services",
           "items": [
             "<strong>Antes de iniciar el trabajo:</strong> Reembolso completo",

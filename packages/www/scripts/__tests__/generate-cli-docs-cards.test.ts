@@ -31,7 +31,9 @@ describe('generate-cli-docs: command cards render on the one reference page', ()
 
   it('labels the sections with translated stable keys and links use-instead in page', () => {
     expect(doc).toContain('{{t:cli.docs.cardLabels.questions}}');
-    expect(doc).toContain('{{t:cli.docs.cardLabels.useInstead}}: [`rdc repo up`](#cli-local-repo-up)');
+    expect(doc).toContain(
+      '{{t:cli.docs.cardLabels.useInstead}}: [`rdc repo up`](#cli-local-repo-up)'
+    );
   });
 
   it('keeps the card section after the command own anchor, before the next command', () => {

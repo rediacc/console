@@ -30,7 +30,8 @@ function findRepoRoot() {
   for (const start of [path.dirname(fileURLToPath(import.meta.url)), process.cwd()]) {
     for (let dir = start; ; dir = path.dirname(dir)) {
       try {
-        if (JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).workspaces) return dir;
+        if (JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).workspaces)
+          return dir;
       } catch {
         // no readable package.json here; keep walking
       }

@@ -175,7 +175,8 @@ export function brokenRule(rules, given, valueOf) {
         if (given(rule.name) && rule.conflicts.some(given)) return rule;
         break;
       case 'shape':
-        if (given(rule.name) && rule.shape === 'place' && !hasPlace(valueOf(rule.name))) return rule;
+        if (given(rule.name) && rule.shape === 'place' && !hasPlace(valueOf(rule.name)))
+          return rule;
         break;
       default:
         break;

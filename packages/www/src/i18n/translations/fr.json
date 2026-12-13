@@ -2942,7 +2942,9 @@
           "title": "2. Abonnements à la plateforme"
         },
         "professionalServices": {
-          "content": ["Les services professionnels sont facturés à l'heure, au tarif indiqué dans le devis ou le bon de commande :"],
+          "content": [
+            "Les services professionnels sont facturés à l'heure, au tarif indiqué dans le devis ou le bon de commande :"
+          ],
           "id": "professional-services",
           "items": [
             "<strong>Avant le début des travaux :</strong> Remboursement intégral",

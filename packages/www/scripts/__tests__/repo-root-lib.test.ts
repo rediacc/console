@@ -6,11 +6,17 @@ import { afterEach, describe, expect, it } from 'vitest';
 // Astro bundles build-time modules into dist/.prerender/chunks, so import.meta.url no longer sits at the
 // source depth. A copy placed at that depth must still find the monorepo root.
 const wwwRoot = fileURLToPath(new URL('../..', import.meta.url));
-const chunkDir = path.join(wwwRoot, 'dist', '.prerender', `chunks-repo-root-lib-test-${process.pid}`);
+const chunkDir = path.join(
+  wwwRoot,
+  'dist',
+  '.prerender',
+  `chunks-repo-root-lib-test-${process.pid}`
+);
 
 function copyAsChunk(...rels: string[]): string {
   fs.mkdirSync(chunkDir, { recursive: true });
-  for (const rel of rels) fs.copyFileSync(path.join(wwwRoot, rel), path.join(chunkDir, path.basename(rel)));
+  for (const rel of rels)
+    fs.copyFileSync(path.join(wwwRoot, rel), path.join(chunkDir, path.basename(rel)));
   return pathToFileURL(path.join(chunkDir, path.basename(rels[0]))).href;
 }
 
@@ -33,7 +39,10 @@ describe('lib modules resolve the repo root after bundling', () => {
 
   it('landing-terminal-catalog finds the translations and the index page', async () => {
     const mod = await import(
-      /* @vite-ignore */ copyAsChunk('scripts/lib/landing-terminal-catalog.js', 'scripts/lib/repo-root.js')
+      /* @vite-ignore */ copyAsChunk(
+        'scripts/lib/landing-terminal-catalog.js',
+        'scripts/lib/repo-root.js'
+      )
     );
     expect(Object.keys(mod).length).toBeGreaterThan(0);
   });

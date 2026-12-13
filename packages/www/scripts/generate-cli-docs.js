@@ -341,7 +341,11 @@ function emitCard(card, anchor, ownAnchorFor) {
  * @param {any} cliJsonEn
  * @param {{ sourceHash?: string, cards?: Record<string, any>, rendered?: Set<string> }} [options]
  */
-export function generate(lang, cliJsonEn, { sourceHash, cards = loadGeneratedCards(), rendered } = {}) {
+export function generate(
+  lang,
+  cliJsonEn,
+  { sourceHash, cards = loadGeneratedCards(), rendered } = {}
+) {
   const scope = 'local';
   const cardLines = (group, ...subParts) => {
     const key = [group, ...subParts.map(toKebab)].join(' ');
@@ -538,7 +542,10 @@ export function generate(lang, cliJsonEn, { sourceHash, cards = loadGeneratedCar
               lines.push('```bash');
               lines.push(buildEnrichedSyntax(group, subKey, nestedKey, l3Key));
               lines.push('```');
-              lines.push(...emitOptionsTable(group, subKey, nestedKey, l3Key), ...cardLines(group, subKey, nestedKey, l3Key));
+              lines.push(
+                ...emitOptionsTable(group, subKey, nestedKey, l3Key),
+                ...cardLines(group, subKey, nestedKey, l3Key)
+              );
               lines.push('');
 
               // Supplements for deeply nested
@@ -567,7 +574,10 @@ export function generate(lang, cliJsonEn, { sourceHash, cards = loadGeneratedCar
             lines.push('```bash');
             lines.push(buildEnrichedSyntax(group, subKey, nestedKey));
             lines.push('```');
-            lines.push(...emitOptionsTable(group, subKey, nestedKey), ...cardLines(group, subKey, nestedKey));
+            lines.push(
+              ...emitOptionsTable(group, subKey, nestedKey),
+              ...cardLines(group, subKey, nestedKey)
+            );
             lines.push('');
 
             // Supplements

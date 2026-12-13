@@ -8,13 +8,19 @@ const route = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.me
 // Astro routes cannot be imported under this vitest config, so the shared helper is exercised directly and the routes are read as source.
 describe('raw docs routes serve resolved text (ruling R60: one command reference page)', () => {
   it('resolves a generated page placeholder to the locale text', () => {
-    const out = resolveDocBody('Label: {{t:cli.docs.cardLabels.questions}}', 'en', 'en/cli-application');
+    const out = resolveDocBody(
+      'Label: {{t:cli.docs.cardLabels.questions}}',
+      'en',
+      'en/cli-application'
+    );
     expect(out).toBe('Label: Questions this command answers');
     expect(out).not.toContain('{{t:');
   });
 
   it('resolves per locale', () => {
-    expect(resolveDocBody('{{t:cli.docs.cardLabels.for}}', 'de', 'de/cli-application')).toBe('Geeignet für');
+    expect(resolveDocBody('{{t:cli.docs.cardLabels.for}}', 'de', 'de/cli-application')).toBe(
+      'Geeignet für'
+    );
   });
 
   it('leaves text without placeholders alone', () => {
