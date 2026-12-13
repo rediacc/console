@@ -438,6 +438,12 @@ def _is_marker(text):
 def _marker_lines(tree):
     """`path:line` for each conflict marker line the staged settlement adds (read from the index diff, so a marker line a file already carried is no finding)."""
     diff = spike.git(tree, "diff", "--cached", "--no-color", "--no-ext-diff", "-U0", "--no-renames")
+    if diff.returncode != 0:
+        # A failed diff has an empty stdout, which would read as "no marker lines" and let `rebase --continue` commit one.
+        raise RefreshStoppedError(
+            "`git diff --cached` in %s exited %d, so the staged settlement could not be checked for conflict marker lines: %s"
+            % (tree, diff.returncode, (diff.stderr or "").strip())
+        )
     found = []
     path, number = "", 0
     for line in diff.stdout.splitlines():

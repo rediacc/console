@@ -663,6 +663,12 @@ def test_refresh_resolve_refuses_a_staged_conflict_marker_line(tmp_path, which):
     assert run_refresh(repo.root, "r", "--resolve").returncode == 0
 
 
+def test_marker_lines_refuses_when_the_index_diff_fails(tmp_path):
+    """A `git diff --cached` that exits nonzero is a refusal naming the command, never an empty marker list."""
+    with pytest.raises(refresh_mod.RefreshStoppedError, match=r"git diff --cached"):
+        refresh_mod._marker_lines(str(tmp_path))
+
+
 def test_refresh_resolve_admits_a_line_that_only_mentions_a_marker(tmp_path):
     repo, tree, _before, _tip, _sub_tip = stopped_lease(tmp_path)
     assert run_refresh(repo.root, "r", "--resolve").returncode == 1
