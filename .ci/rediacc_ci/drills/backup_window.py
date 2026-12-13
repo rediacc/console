@@ -81,10 +81,21 @@ def _stem(unit: str) -> str:
 
 
 def _row_unit(row: str) -> str:
-    """The unit a running row belongs to: a service row's first word, a process row's `unit=` word (`-` when none)."""
+    """The unit a running row belongs to: a process row's `unit=` word (`-` when no backup unit holds it), else the row's first word (a service row's unit; an untagged process row's pid, which no rolling unit matches, so it blocks)."""
     words = row.split()
     tagged = [w.removeprefix(PROC_UNIT) for w in words if w.startswith(PROC_UNIT)]
     return tagged[0] if tagged else words[0]
+
+
+def process_script(proc: str = "/proc") -> str:
+    """The shell loop printing one row per renet backup process, `<pid> unit=<name>.service <cmdline>`: the unit read from the process's cgroup under `proc`, or `unit=-` when no backup unit holds it."""
+    return (
+        "for p in $(pgrep -f '[r]enet backup (snapshot|verify|push)'); do "
+        "u=$(grep -o '" + UNIT_PREFIX + "[^/]*\\.service' " + proc + "/$p/cgroup 2>/dev/null"
+        " | head -1); "
+        'echo "$p ' + PROC_UNIT + "${u:--} $(tr '\\0' ' ' < " + proc + '/$p/cmdline 2>/dev/null)"; '
+        "done;"
+    )
 
 
 def timers_script() -> str:
@@ -93,12 +104,12 @@ def timers_script() -> str:
         "TZ=UTC systemctl list-timers --all --no-pager; echo NOW=$(date -u +%s); "
         "echo " + RUNNING_BEGIN + "; "
         "systemctl list-units --all --no-legend --plain '" + UNIT_PREFIX + "*.service' "
-        "--state=activating,active,deactivating || echo '" + LIST_FAILED + "'; "
-        "for p in $(pgrep -f '[r]enet backup (snapshot|verify|push)'); do "
-        "u=$(grep -o '" + UNIT_PREFIX + "[^/]*\\.service' /proc/$p/cgroup 2>/dev/null | head -1); "
-        'echo "$p ' + PROC_UNIT + "${u:--} $(tr '\\0' ' ' < /proc/$p/cmdline 2>/dev/null)\"; "
-        "done; "
-        "echo " + RUNNING_END
+        "--state=activating,active,deactivating || echo '"
+        + LIST_FAILED
+        + "'; "
+        + process_script()
+        + " echo "
+        + RUNNING_END
     )
 
 

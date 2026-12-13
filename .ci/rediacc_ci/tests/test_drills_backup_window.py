@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import subprocess
 
 from rediacc_ci.drills import backup_window as bw
 
@@ -284,10 +285,40 @@ def test_a_running_non_rolling_backup_still_blocks_under_ignore_rolling() -> Non
     assert "4343 unit=-" in why
 
 
-def test_the_running_read_names_each_backup_process_unit() -> None:
-    script = bw.timers_script()
-    assert "/proc/$p/cgroup" in script
-    assert bw.PROC_UNIT in script
+def test_the_running_read_names_each_backup_process_unit(tmp_path) -> None:
+    """Review 48e1a289.1: the process loop runs under bash against a fake /proc and a pgrep shim; each row must carry its cgroup's backup unit, or `unit=-`, and the verdict reads it."""
+    proc = tmp_path / "proc"
+    rolling = "rediacc-backup-nightly-hot.repo.mail.latest.service"
+    for pid, cgroup, argv in (
+        ("101", f"0::/system.slice/{rolling}\n", "renet\0backup\0push\0mail\0"),
+        ("202", "0::/user.slice/session-1.scope\n", "renet\0backup\0snapshot\0x\0"),
+    ):
+        (proc / pid).mkdir(parents=True)
+        (proc / pid / "cgroup").write_text(cgroup, encoding="utf-8")
+        (proc / pid / "cmdline").write_text(argv, encoding="utf-8")
+    shim = tmp_path / "bin"
+    shim.mkdir()
+    (shim / "pgrep").write_text("#!/bin/sh\necho 101\necho 202\n", encoding="utf-8")
+    (shim / "pgrep").chmod(0o755)
+    out = subprocess.run(
+        ["bash", "-c", bw.process_script(str(proc))],
+        capture_output=True,
+        text=True,
+        check=True,
+        env={"PATH": f"{shim}:/usr/bin:/bin"},
+    ).stdout.splitlines()
+    assert out == [
+        f"101 unit={rolling} renet backup push mail ",
+        "202 unit=- renet backup snapshot x ",
+    ]
+    assert bw.process_script() in bw.timers_script()
+    no_verify = "\n".join(ln for ln in ROLLING.splitlines() if ".verify." not in ln) + "\n"
+    mail = no_verify.replace(
+        "RUNNING-BEGIN\n", f"RUNNING-BEGIN\n{rolling} loaded active running x\n{out[0]}\n"
+    )
+    assert bw.window_verdict(mail, at(12, 2), run_s=600, ignore_rolling=True)[0]
+    stray = mail.replace("RUNNING-END\n", f"{out[1]}\nRUNNING-END\n")
+    assert not bw.window_verdict(stray, at(12, 2), run_s=600, ignore_rolling=True)[0]
 
 
 def test_a_timer_repeating_inside_its_own_window_names_no_clear_time() -> None:
