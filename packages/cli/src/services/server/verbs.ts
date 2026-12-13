@@ -7,7 +7,7 @@ import { t } from '../../i18n/index.js';
 import { outputService } from '../core/output.js';
 import { locateRepo, rdcMust, readBundle, readPublicFacts, ServerError, setBoxEnv } from './box.js';
 import { type BundleManifest, serverImageOf } from './bundle/manifest.js';
-import { uploadBundleImages } from './bundle/offline.js';
+import { uploadBundleImages, uploadRecordedAi } from './bundle/offline.js';
 import { verifyBundle } from './bundle/verify.js';
 import { decodeCert } from './cert.js';
 import {
@@ -244,6 +244,9 @@ export async function serverUpgrade(
     ? serverImageOf(manifest).ref
     : upgradeImage(opts, facts.values.ELITE_IMAGE ?? record.image);
   await placeUpgradeImage(deps, where, image, opts);
+  if (manifest && opts.bundle) {
+    await uploadRecordedAi(deps, where, opts.bundle, manifest, record.ai);
+  }
 
   if (reapply) {
     await reapplyTemplate(deps, where, repoRef, { from: facts.templateVersion, to: builtin });

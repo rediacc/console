@@ -59,7 +59,10 @@ async function fetchFile(deps: ServerDeps, out: string, rel: string): Promise<Ma
   return { file, sha256: await deps.sha256File(join(out, file)) };
 }
 
-/** An object, resumed at file granularity: a copy already in place that hashes to the catalog's sha256 is kept. */
+/**
+ * An object, streamed with its sha256 computed on the way and continued from a partial file with a range request.
+ * The catalog's sum decides: a finished copy in place is kept, a mismatch aborts the build.
+ */
 async function fetchObject(
   deps: ServerDeps,
   out: string,
@@ -68,14 +71,40 @@ async function fetchObject(
 ): Promise<ManifestFile> {
   const rel = objectRel(file.sha256);
   const dest = join(out, AI_DIR, rel);
-  const present = await deps.sha256File(dest).catch(() => undefined);
-  const fetched =
-    present === file.sha256
-      ? { file: `${AI_DIR}/${rel}`, sha256: present }
-      : await fetchFile(deps, out, rel);
+  await deps.makeDir(dirname(dest));
+  const sha256 = await deps.release.downloadResume(`${AI_ORIGIN}/${rel}`, dest, file.sha256);
   // The size is bound by the sha256 the signed catalog lists, so the catalog's own byte count stands in for it.
-  verifyObjectAgainst(manifest, file.sha256, { sha256: fetched.sha256, bytes: file.bytes });
-  return fetched;
+  verifyObjectAgainst(manifest, file.sha256, { sha256, bytes: file.bytes });
+  return { file: `${AI_DIR}/${rel}`, sha256 };
+}
+
+/** The licence text of each shipped model, from the link the catalog gives, checked against the catalog's `file_sha256`. */
+async function fetchLicenses(
+  deps: ServerDeps,
+  out: string,
+  entries: readonly CatalogEntry[]
+): Promise<ManifestFile[]> {
+  const records: ManifestFile[] = [];
+  const seen = new Set<string>();
+  for (const { license } of entries) {
+    if (seen.has(license.file_sha256)) continue;
+    seen.add(license.file_sha256);
+    const file = `${AI_DIR}/licenses/${license.spdx}-${license.file_sha256.slice(0, 8)}.txt`;
+    await deps.makeDir(dirname(join(out, file)));
+    await deps.release.download(license.link, join(out, file));
+    const sha256 = await deps.sha256File(join(out, file));
+    if (sha256 !== license.file_sha256) {
+      throw new ServerError(
+        t('commands.server.bundle.errors.licenseMismatch', {
+          url: license.link,
+          expected: license.file_sha256,
+          actual: sha256,
+        })
+      );
+    }
+    records.push({ file, sha256 });
+  }
+  return records;
 }
 
 function badAi(value: string): ValidationError {
@@ -125,6 +154,9 @@ export async function fetchAi(
   out: string,
   opts: AiBundleOptions
 ): Promise<ManifestFile[]> {
+  if (opts.aiModel !== undefined && opts.aiForVram !== undefined) {
+    throw new ValidationError(t('commands.server.bundle.errors.aiModelAndVram'));
+  }
   const asked = opts.aiModel !== undefined || opts.aiForVram !== undefined;
   if (PINNED_CATALOG_KEYS.length === 0 && !asked) {
     outputService.warn(t('commands.server.bundle.noCatalogKey'));
@@ -150,12 +182,14 @@ export async function fetchAi(
     },
     { channel: CHANNEL }
   );
-  const wanted = chatSelection(manifest.models, opts).map((s) => s.file);
-  for (const entry of manifest.models.filter(isEmbedding)) wanted.push(entry.files[0]);
+  const chosen = chatSelection(manifest.models, opts);
+  const embedding = manifest.models.filter(isEmbedding);
+  const wanted = [...chosen.map((s) => s.file), ...embedding.map((e) => e.files[0])];
   const records = [pointer, pointerSig, manifestFile, manifestSig];
   for (const file of new Map(wanted.map((f) => [f.sha256, f])).values()) {
     records.push(await fetchObject(deps, out, manifest, file));
   }
+  records.push(...(await fetchLicenses(deps, out, [...chosen.map((s) => s.entry), ...embedding])));
   return records;
 }
 

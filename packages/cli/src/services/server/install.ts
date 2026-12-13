@@ -81,6 +81,7 @@ import {
   loadProxyImage,
   offlinePreflight,
   uploadBundleImages,
+  uploadRecordedAi,
   writeCertRequest,
 } from './bundle/offline.js';
 import { verifyBundle } from './bundle/verify.js';
@@ -424,7 +425,10 @@ export class ServerInstall {
         this.deps,
         this.plan.machine,
         this.aiRequest,
-        this.opts.offline === true
+        this.opts.offline === true,
+        this.manifest && this.opts.bundle
+          ? { dir: this.opts.bundle, manifest: this.manifest }
+          : undefined
       );
       const ai = this.record.ai;
       outputService.info(
@@ -558,7 +562,9 @@ export class ServerInstall {
     },
     image: async () => {
       if (this.manifest && this.opts.bundle) {
-        await uploadBundleImages(this.deps, await this.box(), this.opts.bundle);
+        const where = await this.box();
+        await uploadBundleImages(this.deps, where, this.opts.bundle);
+        await uploadRecordedAi(this.deps, where, this.opts.bundle, this.manifest, this.record.ai);
         return;
       }
       await placeImage(

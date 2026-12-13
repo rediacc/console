@@ -9,6 +9,8 @@
 
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
+import { chooseBundledAi } from './bundle/ai.js';
+import type { BundleManifest } from './bundle/manifest.js';
 import { CatalogError } from './ai/catalog.js';
 import {
   type CustomRequest,
@@ -98,7 +100,7 @@ interface GpuRowJson {
 type Probe = { gpu: Gpu } | { none: 'no-gpu' | 'probe-failed'; detail?: string };
 
 /** A fresh `renet system gpu-list --live` on the machine; the largest NVIDIA card, or why there is none. */
-async function probeGpu(deps: ServerDeps, machine: string): Promise<Probe> {
+export async function probeGpu(deps: ServerDeps, machine: string): Promise<Probe> {
   const result = await deps.ssh(
     machine,
     `sudo -n ${RENET_PATH} system gpu-list --live --output json`
@@ -162,12 +164,32 @@ async function readCatalog(
   }
 }
 
+const gpuFields = (gpu: Gpu) => ({
+  gpuUuid: gpu.uuid,
+  gpuName: gpu.name,
+  gpuTotalMiB: gpu.totalMiB,
+  gpuFreeMiB: gpu.freeMiB,
+});
+
+/** The bundled model this box's card serves, recorded as an auto choice; `too-small` when no bundled tier fits. */
+async function resolveBundled(
+  deps: ServerDeps,
+  bundle: { dir: string; manifest: BundleManifest },
+  gpu: Gpu
+): Promise<AiRecord> {
+  const choice = await chooseBundledAi(deps, bundle.dir, bundle.manifest, gpu);
+  if (!choice) return off('too-small');
+  const { model, quant, slots, ctx, kv } = choice;
+  return { mode: 'auto', model, quant, slots, ctx, kv, ...gpuFields(gpu), measured: false };
+}
+
 /** The choice for this box, or the refusal of a custom value that does not fit. Runs before settings write anything. */
 export async function resolveAi(
   deps: ServerDeps,
   machine: string,
   request: AiRequest,
-  offline: boolean
+  offline: boolean,
+  bundle?: { dir: string; manifest: BundleManifest }
 ): Promise<AiRecord> {
   if (request.kind === 'off') return off('flag');
   const custom = request.kind === 'custom';
@@ -182,21 +204,17 @@ export async function resolveAi(
     }
     return off(reason, detail);
   };
-  if (offline) return unavailable('offline');
+  // An air-gapped box has no catalog to fetch; a bundle that carries models is sized from its own verified catalog.
+  const bundled = offline && !custom && (bundle?.manifest.ai?.length ?? 0) > 0 ? bundle : undefined;
+  if (offline && !bundled) return unavailable('offline');
   const probe = await probeGpu(deps, machine);
   if ('none' in probe) return unavailable(probe.none, probe.detail);
   const { gpu } = probe;
+  if (bundled) return resolveBundled(deps, bundled, gpu);
   const read = await readCatalog(deps);
   if ('failed' in read) return unavailable('catalog', read.failed);
   const { catalog } = read;
-  const base = {
-    catalogSeq: catalog.seq,
-    gpuUuid: gpu.uuid,
-    gpuName: gpu.name,
-    gpuTotalMiB: gpu.totalMiB,
-    gpuFreeMiB: gpu.freeMiB,
-    measured: false,
-  };
+  const base = { catalogSeq: catalog.seq, ...gpuFields(gpu), measured: false };
   if (request.kind === 'custom') {
     const checked = checkCustom(catalog.models, gpu.freeMiB, gpu.totalMiB, request);
     if (!checked.ok) {

@@ -34,6 +34,12 @@ export interface ReleaseHost {
   fetchText(url: string): Promise<string>;
   /** GET `url` into the file `dest`; throws a `ServerError` naming the URL when the host does not answer 2xx. */
   download(url: string, dest: string): Promise<void>;
+  /**
+   * GET `url` into `dest`, hashing as it streams and continuing a partial `dest` with a `Range` request when the host
+   * honours one. A continuation whose sha256 is not `expectedSha256` is discarded and fetched once from the start.
+   * Returns the sha256 of the file written; the caller refuses a mismatch.
+   */
+  downloadResume(url: string, dest: string, expectedSha256: string): Promise<string>;
 }
 
 export interface ProcResult {

@@ -80,6 +80,8 @@ export const FAKE_MODELS: Record<string, string> = (() => {
 export interface FakeOptions {
   /** What the release host serves, by full URL; any other URL answers like a 404. */
   release?: Record<string, string>;
+  /** The release host ignores `Range`: a partial file is fetched again from the start. */
+  releaseNoRange?: boolean;
   tty?: boolean;
   preflight?: Partial<Record<string, string>>;
   secrets?: Record<string, string>;
@@ -419,6 +421,22 @@ export function makeFake(opts: FakeOptions = {}): Fake {
         }
         files[dest] = body;
         return Promise.resolve();
+      },
+      downloadResume(url, dest, expectedSha256) {
+        const body = opts.release?.[url] ?? FAKE_MODELS[url];
+        if (body === undefined) {
+          return Promise.reject(new ServerError(`cliDownloadFailed ${url} HTTP 404`));
+        }
+        const have = files[dest];
+        if (have !== undefined && sha(have) === expectedSha256) return Promise.resolve(expectedSha256);
+        const ranged = have !== undefined && have.length > 0 && !opts.releaseNoRange;
+        calls.push(ranged ? `release RANGE ${url} from ${have.length}` : `release GET ${url}`);
+        files[dest] = ranged ? have + body.slice(have.length) : body;
+        if (sha(files[dest]) === expectedSha256 || !ranged) return Promise.resolve(sha(files[dest]));
+        // A continuation that does not hash to the catalog's sum is dropped and fetched whole once.
+        calls.push(`release GET ${url}`);
+        files[dest] = body;
+        return Promise.resolve(sha(body));
       },
     },
     uploadFile(machine, _local, remote) {

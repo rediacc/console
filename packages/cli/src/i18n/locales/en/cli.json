@@ -3056,7 +3056,9 @@
           "signerMismatch": "The bundle is signed by key {{actual}}, not the --signer {{expected}}",
           "badSignature": "manifest.sig is not the signature of the signer over manifest.json",
           "modelsShape": "The models file {{file}} is not in the expected shape",
-          "modelsSha256Mismatch": "{{url}} hashed to {{actual}}, expected {{expected}}"
+          "modelsSha256Mismatch": "{{url}} hashed to {{actual}}, expected {{expected}}",
+          "licenseMismatch": "The licence text at {{url}} hashed to {{actual}}, the catalog lists {{expected}}",
+          "aiModelAndVram": "--ai-model and --ai-for-vram choose the model two ways; give one of them"
         }
       },
       "bws": {

@@ -14,7 +14,7 @@ import { OFFLINE_ESSENTIALS, PROXY_IMAGE_LOAD, PROXY_IMAGE_PROBE } from '../box-
 import { assertCertKey, CertError, certToBase64, decodeCert, parseSignedCert } from '../cert.js';
 import type { InstallOptions } from '../install-options.js';
 import type { PreflightFacts } from '../preflight.js';
-import { requestFile } from '../state.js';
+import { type AiRecord, requestFile } from '../state.js';
 import type { IssueOutcome, ServerDeps } from '../types.js';
 import { type AiBundleChoice, chooseBundledAi } from './ai.js';
 import { TRAEFIK_REF } from './images.js';
@@ -165,6 +165,23 @@ export async function uploadBundleAi(
     ]);
   }
   return choice;
+}
+
+/** The upload for a recorded choice: the card the install or an earlier upgrade measured, and nothing when the record is off. */
+export async function uploadRecordedAi(
+  deps: ServerDeps,
+  where: RepoOnBox,
+  dir: string,
+  manifest: BundleManifest,
+  ai: AiRecord | undefined
+): Promise<AiBundleChoice | undefined> {
+  if (!ai || ai.mode === 'off' || ai.gpuFreeMiB === undefined || ai.gpuTotalMiB === undefined) {
+    return undefined;
+  }
+  return uploadBundleAi(deps, where, dir, manifest, {
+    freeMiB: ai.gpuFreeMiB,
+    totalMiB: ai.gpuTotalMiB,
+  });
 }
 
 /** The request an online machine or the portal turns into a cert: the box's public key and the domain it serves. */

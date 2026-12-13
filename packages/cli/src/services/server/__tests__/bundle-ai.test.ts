@@ -5,7 +5,6 @@
  * copies only the GGUF the box's GPU can serve. The catalog is signed here with the public, worthless test key.
  */
 
-import { createHash, createPrivateKey, createPublicKey, sign } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({ version: '1.0.0', keys: [] as { alg: 'ed25519'; key: string }[] }));
@@ -29,102 +28,14 @@ vi.mock('../ai/catalog-keys.js', () => ({
   },
 }));
 
-import { WK_PUBLIC_DATA_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { serverBundle } from '../bundle/build.js';
 import { uploadBundleAi } from '../bundle/offline.js';
 import { parseManifest } from '../bundle/manifest.js';
 import { verifyBundle } from '../bundle/verify.js';
+import { AI, mirror, pub, sha, TIERS } from './ai-mirror.js';
 import { makeFake, signerOf } from './fakes.js';
 
 const OUT = '/bundles/acme';
-const AI = `${WK_PUBLIC_DATA_ORIGIN}/ai`;
-const sha = (text: string) => createHash('sha256').update(text).digest('hex');
-
-const PKCS8_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
-const seed = createHash('sha256').update('rediacc-test-ai-catalog-key').digest();
-const priv = createPrivateKey({
-  key: Buffer.concat([PKCS8_PREFIX, seed]),
-  format: 'der',
-  type: 'pkcs8',
-});
-const pub = Buffer.from(createPublicKey(priv).export({ format: 'der', type: 'spki' }))
-  .subarray(12)
-  .toString('base64');
-const signText = (text: string) => `${sign(null, Buffer.from(text), priv).toString('base64')}\n`;
-
-const GIB = 1024 ** 3;
-const TIERS = [
-  { id: 'fx-4b', rank: 1, arch: 'fixture', bytes: 3 * GIB, body: 'weights-4b' },
-  { id: 'fx-12b', rank: 2, arch: 'fixture', bytes: 8 * GIB, body: 'weights-12b' },
-  { id: 'fx-27b', rank: 3, arch: 'fixture', bytes: 17 * GIB, body: 'weights-27b' },
-  { id: 'fx-embed', rank: 4, arch: 'bert', bytes: GIB / 2, body: 'weights-embed' },
-];
-
-const entry = (t: (typeof TIERS)[number]) => ({
-  id: t.id,
-  family: 'fixture',
-  rank: t.rank,
-  params_total: 12,
-  params_active: 12,
-  arch: t.arch,
-  files: [
-    {
-      quant: 'Q4_0',
-      qat: true,
-      repo: 'fixture/repo',
-      revision: 'a'.repeat(40),
-      path: `${t.id}-q4_0.gguf`,
-      bytes: t.bytes,
-      sha256: sha(t.body),
-      file_type: 'gguf',
-    },
-  ],
-  license: { spdx: 'apache-2.0', link: 'https://example.invalid/l', file_sha256: sha('LICENSE') },
-  ctx_max: 131072,
-  kv: {
-    block_count: 4,
-    shared_kv_layers: 0,
-    head_count_kv: [2, 2, 2, 2],
-    key_length: 256,
-    value_length: 256,
-    key_length_swa: 256,
-    value_length_swa: 256,
-    sliding_window: 1024,
-    swa_pattern: [1, 1, 1, 0],
-  },
-  overhead_mib: 1200,
-  tool_calling: { template: true, first_step_pct: 90, sim_success_pct: 80 },
-  llama_cpp_min_build: 'b13024',
-  published_at: '2026-12-01T00:00:00Z',
-});
-
-/** What the data bucket serves under `ai/`: the signed pointer and manifest, and every object. */
-function mirror(tamper?: { object?: string; unsigned?: boolean }): Record<string, string> {
-  const manifest = JSON.stringify({
-    schema: 1,
-    seq: 7,
-    alg: 'ed25519',
-    created_at: '2026-12-06T00:00:00Z',
-    models: TIERS.map(entry),
-  });
-  const pointer = JSON.stringify({
-    channel: 'stable',
-    seq: 7,
-    manifest_sha256: sha(manifest),
-    published_at: '2026-12-06T00:00:00Z',
-  });
-  const served: Record<string, string> = {
-    [`${AI}/channels/stable.json`]: pointer,
-    [`${AI}/channels/stable.json.sig`]: tamper?.unsigned ? 'AAAA\n' : signText(pointer),
-    [`${AI}/manifests/7.json`]: manifest,
-    [`${AI}/manifests/7.json.sig`]: signText(manifest),
-  };
-  for (const tier of TIERS) {
-    served[`${AI}/objects/${sha(tier.body)}`] = tamper?.object === tier.id ? 'tampered' : tier.body;
-  }
-  return served;
-}
-
 async function built(
   opts: Partial<Parameters<typeof serverBundle>[1]> = {},
   served: Record<string, string> = mirror()
@@ -201,6 +112,66 @@ describe('the all-tier AI bundle', () => {
 
   it('a bundle built from a tampered mirror fails', async () => {
     await expect(built({}, mirror({ object: 'fx-12b' }))).rejects.toThrow(/object-sha256/);
+  });
+});
+
+describe('streaming with resume, licences and flag conflicts', () => {
+  const body = TIERS[1].body;
+  const dest = `${OUT}/${objectOf('fx-12b')}`;
+  const url = `${AI}/objects/${sha(body)}`;
+
+  it('a partial object is continued with a range request and finishes with the catalog sha256', async () => {
+    m.keys = [{ alg: 'ed25519', key: pub }];
+    const fake = makeFake({ release: mirror(), files: { [dest]: body.slice(0, 5) } });
+    const manifest = await serverBundle(fake.deps, { out: OUT, tag: '1.2' });
+    expect(fake.calls).toContain(`release RANGE ${url} from 5`);
+    expect(fake.files[dest]).toBe(body);
+    expect(manifest.ai?.find((f) => f.file === objectOf('fx-12b'))?.sha256).toBe(sha(body));
+  });
+
+  it('a partial object on a host without ranges is fetched again whole', async () => {
+    m.keys = [{ alg: 'ed25519', key: pub }];
+    const fake = makeFake({
+      release: mirror(),
+      files: { [dest]: body.slice(0, 5) },
+      releaseNoRange: true,
+    });
+    await serverBundle(fake.deps, { out: OUT, tag: '1.2' });
+    expect(fake.calls.some((c) => c.startsWith('release RANGE'))).toBe(false);
+    expect(fake.files[dest]).toBe(body);
+  });
+
+  it('a continuation that does not hash to the catalog aborts the build', async () => {
+    m.keys = [{ alg: 'ed25519', key: pub }];
+    const fake = makeFake({
+      release: mirror({ object: 'fx-12b' }),
+      files: { [dest]: body.slice(0, 5) },
+    });
+    await expect(serverBundle(fake.deps, { out: OUT, tag: '1.2' })).rejects.toThrow(
+      /object-sha256/
+    );
+  });
+
+  it('ships the licence text of each shipped model under ai/licenses/, once per sum', async () => {
+    const { manifest, fake } = await built();
+    const licences = (manifest.ai ?? []).filter((f) => f.file.startsWith('ai/licenses/'));
+    expect(licences).toHaveLength(1);
+    expect(fake.files[`${OUT}/${licences[0].file}`]).toBe('LICENSE');
+  });
+
+  it('a licence text that does not hash to the catalog aborts the build', async () => {
+    const served = mirror();
+    served['https://example.invalid/l'] = 'ALTERED';
+    await expect(built({}, served)).rejects.toThrow(/licenseMismatch/);
+  });
+
+  it('--ai-model with --ai-for-vram is refused before anything is fetched', async () => {
+    m.keys = [{ alg: 'ed25519', key: pub }];
+    const fake = makeFake({ release: mirror() });
+    await expect(
+      serverBundle(fake.deps, { out: OUT, tag: '1.2', aiModel: 'fx-4b:Q4_0', aiForVram: '12' })
+    ).rejects.toThrow(/aiModelAndVram/);
+    expect(fake.calls.filter((c) => c.includes('/ai/'))).toEqual([]);
   });
 });
 
