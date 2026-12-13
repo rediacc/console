@@ -22,4 +22,4 @@ Body-Sig: 3c7c3cf7c3e1c79e
 Anchor: in-diff
 Claim: `moved` takes every tracked file matching any chosen artifact's outputs as a changed path, whether or not regenerating that artifact actually changes it, so a lease can be deferred for a dirty input of an artifact the generate step would not re-run.
 Class: other
-Resolution: not-a-bug | reviewed commit bb991ab9 is not on this branch: not an ancestor of HEAD, and no commit of aa829a19dcce2534ae162593186c4cbee33c2fa1..HEAD carries its patch-id or a cherry-pick line naming it -- .ci/rediacc_ci/dev/worktree_land_run.py:3584 over-approximation is deliberate (output change is known only by running the generator; deferring is the safe side) and now stated in the docstring, lease | d778be9d 2026-12-13T05:05:58Z
+Resolution: fixed b46c3a8035a21f34f0e0b832fa8294f69ff9f8a6 | d778be9d 2026-12-13T13:55:21Z

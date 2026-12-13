@@ -28,4 +28,4 @@ Resolution: fixed 6bf95da3b5baea9fe6dbc8e6f0e90ce6e0a35d7b | d778be9d 2026-12-12
 Anchor: in-diff
 Claim: COLOR_LITERAL also matches 3-to-8-digit hex-looking words after a space or quote, such as `#add` in href="#add" or `#123` in UI copy like "Issue #123", so a legitimate string makes the gate fail with a false color-literal finding.
 Class: other
-Resolution: fixed afb6b240ea5046c2a613249dc86cc3e9bd6e7396 | d778be9d 2026-12-12T01:16:24Z
+Resolution: fixed 7e3a5d3184e9873ff8d76b510091e1407c996e2a | d778be9d 2026-12-13T13:55:20Z
