@@ -136,6 +136,51 @@ def test_an_area_less_batch_takes_no_entry_with_readable_paths(queue_dir, monkey
     assert runs.calls == [["x1", "x2"], ["c1"]]
 
 
+def test_an_area_less_batch_takes_a_linked_entry_with_readable_paths(queue_dir, monkeypatch):
+    """Review 06eb8ba0.1: a linked entry joins an area-less batch whatever its paths, and the batch then holds its area, so a later area-less entry waits for the next batch."""
+    _inputs(monkeypatch, {"c1": CLI}, {"c1": land_delta.Link("c1", ("x1",))})
+    for lease_id in ("x1", "c1", "x2"):
+        _enqueue(queue_dir, [lease_id])
+    runs = base.FakeRuns()
+    lq.drain(queue_dir, runs.batch, runs.then)
+    assert runs.calls == [["x1", "c1"], ["x2"]]
+
+
+def test_the_merge_reads_the_pending_entries_before_it_takes_the_queue_lock(queue_dir, monkeypatch):
+    """Review 06eb8ba0.2: the `git log` of every same-key pending entry runs outside QUEUE_LOCK."""
+    held = []
+    real_flock = lq._flock
+
+    class Tracked:
+        def __init__(self, path):
+            self.inner = real_flock(path)
+
+        def __enter__(self):
+            held.append(True)
+            return self.inner.__enter__()
+
+        def __exit__(self, *exc):
+            held.pop()
+            return self.inner.__exit__(*exc)
+
+    under_lock = []
+
+    def read(_common, ids):
+        under_lock.append((tuple(ids), bool(held)))
+        return dict.fromkeys(ids, CLI), {i: land_delta.Link(i) for i in ids}
+
+    monkeypatch.setattr(lq, "lease_group_inputs", read, raising=False)
+    for lease_id in ("c1", "c2"):
+        _enqueue(queue_dir, [lease_id])
+    first = lq.fold(queue_dir)
+    entry = min(first.values(), key=lambda e: e["n"])
+    monkeypatch.setattr(lq, "_flock", Tracked)
+    under_lock.clear()
+    lq._merge_pending(queue_dir, entry)
+    assert under_lock, "the inputs were read"
+    assert not any(locked for _ids, locked in under_lock), under_lock
+
+
 # ---- the real reader of paths and trailers (review 750ae527.1, 750ae527.3)
 
 
