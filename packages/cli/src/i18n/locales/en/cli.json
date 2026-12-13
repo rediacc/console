@@ -3432,6 +3432,7 @@
       "backupUpload": "Sends a local image file with a client-side rsync and registers the repository in the local config; a remote executor cannot see the file. Run it without --proxy.",
       "clusterKubeconfig": "Caches the kubeconfig to a local 0600 file and prints that path; a remote executor would write the file onto its own disk. Run it without --proxy.",
       "interactive": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "machineEnrol": "Logs in with a first-contact password typed at the caller's terminal and pins the host key into the caller's config; an executor holds neither. Run it without --proxy.",
       "machineAccessPush": "Rewrites who may log in to the machine from the CALLER's access keys; an executor never rewrites the access it connects with, and it would push its own config's keys. Run it without --proxy.",
       "machineInfraTlsPull": "Its effect is writing the machine's acme.json into the caller's local config; a remote executor would write it into its own. Run it without --proxy.",
       "repoAdminOrphanDelete": "Refuses a GUID any config the CALLER can read still names; a remote executor would check its own configs and could delete an image the caller's config names. Run it without --proxy.",

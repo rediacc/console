@@ -1,5 +1,5 @@
 {
-  "version": "5695dc5d34e783ab",
+  "version": "c66f2086a668500e",
   "languages": [
     "ar",
     "de",
@@ -8835,6 +8835,99 @@
       "machineOption": null,
       "repoOption": null,
       "machinePositional": "name",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "machine",
+        "enrol"
+      ],
+      "pathKey": "machine enrol",
+      "domain": "machine",
+      "group": "INFRASTRUCTURE",
+      "plane": "machine",
+      "descriptionKey": "commands.machine.enrol.description",
+      "label": "First contact with a machine. Logs in once with a password, installs the organization's SSH trust line through renet, pins the host key and forgets the password. For owners and admins; an approval for other members is not available yet.",
+      "summaryKey": "commands.machine.enrol.descriptionShort",
+      "summary": "Enrol a machine: one password login installs the trust line",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--password <password>",
+          "long": "password",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.enrol.optionPassword",
+          "label": "First-contact password (sensitive; used once and never stored)"
+        },
+        {
+          "flags": "--password-env <var>",
+          "long": "password-env",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.enrol.optionPasswordEnv",
+          "label": "Read the first-contact password from this environment variable, keeping it off the command line"
+        },
+        {
+          "flags": "--user <user>",
+          "long": "user",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": "root",
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.enrol.optionUser",
+          "label": "First-contact login user"
+        },
+        {
+          "flags": "--role <role>",
+          "long": "role",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": "admin",
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.enrol.optionRole",
+          "label": "Your organization role (owner, admin or member)"
+        },
+        {
+          "flags": "--notice-file <path>",
+          "long": "notice-file",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.enrol.optionNoticeFile",
+          "label": "Path of the signed SSH notice to install"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "machine",
+          "kind": "machine",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "Logs in with a first-contact password and installs the SSH trust line on a machine. Who can log in is an operator decision.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Logs in with a first-contact password typed at the caller's terminal and pins the host key into the caller's config; an executor holds neither. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.machineEnrol",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": "machine",
       "repoPositional": null
     },
     {

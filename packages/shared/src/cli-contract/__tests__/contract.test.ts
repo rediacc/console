@@ -212,6 +212,8 @@ describe('CLI contract', () => {
     ];
     // Rewrites the machine's authorized_keys, including the executor's own key's line: an executor never changes its own access (PLAN-ssh-key-source-ranges C1).
     excluded.push('machine access push');
+    // First contact takes a password typed at the caller's terminal and pins the host key into the caller's config (PLAN-machine-access-approvals MA15).
+    excluded.push('machine enrol');
     // Client-side rsync of the encrypted repo image to or from the operator's own disk (PLAN-backup-local-image C1).
     excluded.push('backup download', 'backup upload');
     // The operator's credential or token drives them: the listing key, the passphrase checks and the repair's account calls (PLAN-backup-integrity C3 to C5, S2).

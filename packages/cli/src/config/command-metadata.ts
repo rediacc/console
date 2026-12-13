@@ -574,6 +574,11 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason:
       'Unbinds an SSH key from a machine, which changes who `machine access push` lets in. Access changes are an operator decision.',
   },
+  // First contact takes a root password and installs the organization's SSH trust line; an agent must not hold either.
+  'machine enrol': {
+    mcpExcludeReason:
+      'Logs in with a first-contact password and installs the SSH trust line on a machine. Who can log in is an operator decision.',
+  },
   'machine access show': {
     mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },

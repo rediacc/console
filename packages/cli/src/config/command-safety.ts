@@ -146,6 +146,7 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'machine access remove': 'caution',
   'machine access set': 'caution',
   'machine access show': 'none',
+  'machine enrol': 'caution',
   'machine add': 'caution',
   'machine converge': 'caution',
   'machine deprovision': 'destructive',

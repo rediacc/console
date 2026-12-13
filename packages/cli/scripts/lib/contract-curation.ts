@@ -47,6 +47,8 @@ export const PROXY_EXCLUSIONS: Record<string, string> = {
     "Its effect is writing the machine's acme.json into the caller's local config; a remote executor would write it into its own. Run it without --proxy.",
   'cluster kubeconfig':
     'Caches the kubeconfig to a local 0600 file and prints that path; a remote executor would write the file onto its own disk. Run it without --proxy.',
+  'machine enrol':
+    "Logs in with a first-contact password typed at the caller's terminal and pins the host key into the caller's config; an executor holds neither. Run it without --proxy.",
   'machine access push':
     "Rewrites who may log in to the machine from the CALLER's access keys; an executor never rewrites the access it connects with, and it would push its own config's keys. Run it without --proxy.",
 

@@ -171,8 +171,9 @@ describe('command plane coverage', () => {
     // 251 -> 257, config 58 -> 64: `config master-password set|change|remove` and `config seal status|on|off` read and write the local config file's seal and reach no machine (PLAN-config-sealed-local W5).
     // 257 -> 258, other 60 -> 61: `plan redeem` calls the account server's redeem route with the login token and reaches no machine (PLAN-pricing-coupons CP3).
     // 258 -> 259, other 61 -> 62: `plan upgrade` opens the portal Subscription page and reaches no machine (PLAN-pricing-billing-upgrade BU3).
-    expect(COMMANDS.length).toBe(259);
-    expect(counts).toEqual({ config: 64, machine: 133, other: 62 });
+    // 259 -> 260, machine 133 -> 134: `machine enrol` logs in to the machine once and installs the trust line (PLAN-machine-access-approvals MA15).
+    expect(COMMANDS.length).toBe(260);
+    expect(counts).toEqual({ config: 64, machine: 134, other: 62 });
   });
 
   it('records the interactive commands', () => {
@@ -238,7 +239,8 @@ describe('command plane coverage', () => {
     // 121 -> 122: `advisory check` runs the probe spec over the repository's Docker daemon (PLAN-ai-security-fixes-mobile CL1).
     // 122 -> 126: `repo freeze|thaw` and `repo route switch|reset` (PLAN-ai-security-fixes-mobile RV3, RV4).
     // 126 -> 127: `stack propose` (PLAN-ai-security-fixes-mobile SL2).
-    expect(machineNonInteractive.length).toBe(127);
+    // 127 -> 128: `machine enrol` is machine-plane and non-interactive (MA15).
+    expect(machineNonInteractive.length).toBe(128);
   });
 
   it('plane and interactive entries all point at real commands', () => {
