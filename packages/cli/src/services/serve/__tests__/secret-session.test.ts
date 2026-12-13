@@ -212,3 +212,20 @@ describe('the session redactor', () => {
     for (const line of logs) expect(line).not.toContain(REPO_SECRET);
   });
 });
+
+describe('the session fence key', () => {
+  it('fences the same text to the same token within one session, and differently across sessions', () => {
+    const one = createSessionRedactor();
+    const two = createSessionRedactor();
+    const text = 'disk 91% full';
+    expect(fenceUntrusted(text, one).token).toBe(fenceUntrusted(text, one).token);
+    expect(fenceUntrusted(text, one).token).not.toBe(fenceUntrusted(text, two).token);
+  });
+
+  it('carries the key through an accessor, so no serialisation of the session holds it', () => {
+    const session = createSessionRedactor();
+    expect(session.fenceKey.byteLength).toBe(32);
+    expect(Object.keys(session)).not.toContain('fenceKey');
+    expect(JSON.stringify(session)).not.toContain(Buffer.from(session.fenceKey).toString('hex'));
+  });
+});

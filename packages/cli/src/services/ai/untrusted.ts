@@ -26,7 +26,7 @@
  * {@link TOOL_OUTPUT_RULE} is the system prompt line that tells the model what
  * the fence means; the loop host puts it in every turn's system prompt.
  */
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import type { RedactedText } from '../redact/redactor.js';
 
 /**
@@ -36,15 +36,9 @@ import type { RedactedText } from '../redact/redactor.js';
 export interface FenceRedactor {
   redact(text: string): string;
   redactWithSpans(text: string): RedactedText;
-  /**
-   * The secret key the fence token is an HMAC under, one per session. A redactor without one fences
-   * under {@link PROCESS_FENCE_KEY}.
-   */
-  readonly fenceKey?: Uint8Array;
+  /** The secret key the fence token is an HMAC under, one per session. */
+  readonly fenceKey: Uint8Array;
 }
-
-/** The key of a redactor that carries none: random, drawn once per process, never written anywhere. */
-const PROCESS_FENCE_KEY = randomBytes(32);
 
 declare const FENCED: unique symbol;
 
@@ -185,7 +179,7 @@ export function fenceUntrusted(
   if (options.token !== undefined && payload.includes(options.token)) {
     throw new Error('the fence token occurs in the tool output it would fence');
   }
-  const token = options.token ?? fenceToken(redactor.fenceKey ?? PROCESS_FENCE_KEY, payload);
+  const token = options.token ?? fenceToken(redactor.fenceKey, payload);
   return {
     text: `${OPEN_WORD} ${token}\n${payload}\n${CLOSE_WORD} ${token}` as Fenced,
     token,

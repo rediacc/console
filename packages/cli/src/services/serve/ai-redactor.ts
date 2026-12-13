@@ -128,6 +128,11 @@ export class SessionRedactor {
     });
   }
 
+  /** The session's fence key (services/ai/untrusted.ts); an accessor, so no serialisation carries it. */
+  get fenceKey(): Uint8Array {
+    return this.#redactor.fenceKey;
+  }
+
   /** Learn more values; a value once learned stays masked for the session's life. */
   learn(secrets: readonly KnownSecret[], secretNames: readonly string[] = []): void {
     this.#guard(() => {

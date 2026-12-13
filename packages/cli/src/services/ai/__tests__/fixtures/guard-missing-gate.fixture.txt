@@ -10,6 +10,10 @@ export const ctx: AiToolContext = {
   principal: { orgId: 'o', teamId: null, userId: 'u', userEmail: 'u@example.com', orgRole: 'owner' },
   config: {} as AiToolContext['config'],
   run: () => Promise.reject(new Error('never dispatched')),
-  redactor: { redact: (text) => text, redactWithSpans: (text) => ({ text, spans: [] }) },
+  redactor: {
+    redact: (text) => text,
+    redactWithSpans: (text) => ({ text, spans: [] }),
+    fenceKey: new Uint8Array(32),
+  },
   /*__GATE__*/
 };
