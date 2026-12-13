@@ -1732,10 +1732,11 @@ STATIC: list[Case] = [
         bash_json("cp /tmp/a.py /tmp/wt-78afdc0b.py && python3 /tmp/wt-78afdc0b.py worktree add x"),
         "worktree-add: an unreadable script on a line naming the verb is unjudgeable (#78afdc0b)",
     ),
+    # Since #30cffe10 a script the same command writes with bytes the hook cannot read is refused whatever the line's words: the copy's source is not on disk to read, so the run is refused naming the copy.
     case(
-        "check 0 guards/block_worktree_add.py",
+        "check 2 guards/block_worktree_add.py",
         bash_json("cp /tmp/a.py /tmp/wt-78afdc0b.py && python3 /tmp/wt-78afdc0b.py"),
-        "worktree-add CONTROL: an unreadable script on a line naming no worktree verb (#78afdc0b)",
+        "worktree-add: an unreadable copy on a line naming no worktree verb is refused (#30cffe10)",
     ),
     # A noexec shell (`bash -n`, a cluster holding `n`, `-o noexec`) parses its script and runs none of it, so a syntax check of an edited script that names the phrase is not a run (#bfe569ca: `bash -n .ci/bootstrap.sh` was refused for its `per-worktree` comment). Each 0 row was rc 2 before; the 2 rows pin that only noexec is exempt.
     case(

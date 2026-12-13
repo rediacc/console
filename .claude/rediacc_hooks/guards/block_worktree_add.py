@@ -1003,6 +1003,12 @@ def _known_writer(run_):
     return bool(stages) and all(stage.kind == "data" for stage in stages)
 
 
+def _open_only(cmd):
+    """The redirect targets of `cmd` opened only by `<>`, which opens a file without truncating it: a program read through such a descriptor (`python3 - 0<&3 3<>p.py`) is the disk's bytes, read as they are."""
+    redirects = shellscan.analysis_redirects(shellscan._analyse(cmd))
+    return {t for op, t in redirects if op == "<>"} - {t for op, t in redirects if op != "<>"}
+
+
 def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
     """`(clause, appended)` for the script `run_` runs from one of `targets` (with `run_` None, a file some run of `cmd` reads on stdin, every run counted): `clause` names the first earlier run of `cmd` that may write it with bytes the walk does not know (None when none does), and `appended` says an earlier run appends to it, so the bytes that run are the disk's text followed by what `shellscan._written_scripts` recorded.
 
@@ -1025,8 +1031,11 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
     writers = {
         id(rec.run) for rec in records if rec.how not in _NOT_REWRITES and rec.how != "unknown"
     }
+    open_only = _open_only(cmd)
     for rec in records:
         if not any(rec.run is r for r in earlier) or rec.how in _NOT_REWRITES:
+            continue
+        if rec.how == "redirect" and rec.word in open_only:
             continue
         if rec.how == "unknown":
             if not rec.word or (rec.index is not None and id(rec.run) not in writers):
@@ -1229,7 +1238,7 @@ def _redirect_verdict(family, word, cmd, cwd, depth):
         clause, appended = _earlier_rewrite(None, [target], cmd, cwd, depth)
         if clause:
             return "rewritten:" + clause
-        if target in written:
+        if target in written and word not in _open_only(cmd):
             text = written[target]
             if text is not None and appended:
                 text = _with_disk(target, text)
@@ -2676,9 +2685,9 @@ UNJUDGEABLE_MESSAGE = (
 # The "rewritten:<clause>" verdict (#30cffe10): an earlier clause of the same command writes the script a later clause runs.
 REWRITTEN_MESSAGE = (
     "❌ BLOCKED: an earlier clause of this command, `%s`, may write the script a later clause "
-    "runs, and this hook reads the script before the command runs, so whether the bytes that run "
-    "call `git worktree add` cannot be judged. Run the write and the script as two separate Bash "
-    "calls; the second is judged on the file as written."
+    "runs, and this hook reads the script before the command runs, so it cannot read the bytes "
+    "that run or judge whether they call `git worktree add`. Run the write and the script as two "
+    "separate Bash calls; the second is judged on the file as written."
 )
 
 UNREAD_MESSAGE = (
