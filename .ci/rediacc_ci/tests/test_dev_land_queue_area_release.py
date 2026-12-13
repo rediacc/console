@@ -437,3 +437,42 @@ def test_a3e47bf8_control_a_lock_still_held_after_the_wait_refuses_and_names_it(
     assert "3799881" in why, why
     assert lq.open_areas(common) == {AREA}
     assert lock.exists(), "another land's lock is never removed"
+
+
+def test_an_open_area_with_green_gates_and_no_held_lease_stays_open_without_the_recheck_verb(
+    common, checkout
+):
+    """Worklist a43284ad: nothing reads such an area again, and no commit can carry `Land-Repair:` for it."""
+    _marker(common, {GATE: AREA})
+    gates = Gates("ok")
+    assert lq._recheck_held_areas(common, {"root": str(checkout)}, gates) == []
+    assert gates.ran == []
+    assert lq.open_areas(common) == {AREA}
+
+
+def test_the_recheck_verb_closes_an_open_area_whose_gates_are_green_at_the_tip(
+    common, checkout, capsys
+):
+    _marker(common, {GATE: AREA})
+    gates = Gates("ok")
+    assert lq.cmd_recheck(common, AREA, run_gates=gates, root=checkout) == 0
+    assert lq.open_areas(common) == set(), "the marker no longer holds the area"
+    tip = _git(checkout, "rev-parse", "HEAD")
+    out = capsys.readouterr().out
+    assert "closed" in out, out
+    assert tip in out, out
+    assert "%s=ok" % GATE in out, out
+    assert [ev["area"] for ev in lq._events(common) if ev.get("event") == "recheck"] == [AREA]
+
+
+def test_control_the_recheck_verb_keeps_an_area_open_while_a_gate_is_red(common, checkout):
+    _marker(common, {GATE: AREA})
+    assert lq.cmd_recheck(common, AREA, run_gates=Gates("fail"), root=checkout) == 1
+    assert lq.open_areas(common) == {AREA}
+
+
+def test_the_recheck_verb_reads_again_at_a_tip_already_read(common, checkout):
+    _marker(common, {GATE: AREA})
+    assert lq.cmd_recheck(common, AREA, run_gates=Gates("fail"), root=checkout) == 1
+    assert lq.cmd_recheck(common, AREA, run_gates=Gates("ok"), root=checkout) == 0
+    assert lq.open_areas(common) == set()

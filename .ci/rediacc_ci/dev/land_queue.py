@@ -156,7 +156,7 @@ FLOOR_TIMEOUT = 3600
 FLOOR_WORKERS = max(1, core_lease.granted_cores() // 4)
 CANARY_TIMEOUT = 1800
 FLOOR_TAIL = 600
-USAGE = "land --queue <lease id>... --me <prefix> [--keep] [--repair <area>|all] [--then proof-cycle[:vm,bench,hostinger] [--task <id>]] | land --queue --status"
+USAGE = "land --queue <lease id>... --me <prefix> [--keep] [--repair <area>|all] [--then proof-cycle[:vm,bench,hostinger] [--task <id>]] | land --queue --recheck <area>|all | land --queue --status"
 
 
 class QueueRefusedError(Exception):
@@ -2344,11 +2344,12 @@ def _close_rows(common, root, head, closing):
         path.unlink(missing_ok=True)
 
 
-def _recheck_held_areas(common, entry, run_gates):
+def _recheck_held_areas(common, entry, run_gates, areas=None):
     """READ AN OPEN AREA AGAIN ON THE TIP (worklist #dbdd4bb). A batch closes an area only when it reaches its gate run, and a batch whose every lease the red limit holds lands nothing and checks nothing, so an area whose gate turned green on the tip without a repair lease (a hand commit, a lease that landed without the trailer) held its leases until someone queued a repair by hand.
     After each batch, every open area that holds a deferred-listed lease (`AREA_HOLD_RE`) and has no repair entry queued or running (`queued_repairs`, `all` included) has its open gates (no `RECORD_STATE_GATES` gate) run in the entry's checkout at its HEAD, in one run, and not at all while the checkout holds a staged change (`_index_clean`, the land run's own refusal; an unstaged edit is tolerated as it is there).
     An area is read again at the same HEAD until a read judged it: a read is one `recheck` event (`last_rechecks`), and a run that did not finish, a gate that errored or a refused marker write writes none. A gate that reads `ok` leaves the marker (`_close_rows`, under the land lock, only while HEAD has not moved); a gate that reads anything else keeps its area open and its leases deferred.
-    Every read is a `recheck` event and a drainer log line. Returns the areas whose every open gate closed."""
+    `areas` (the `land --queue --recheck <area>|all` verb, worklist a43284ad: an area whose gates are green at the tip and that holds no lease, with no commit to carry `Land-Repair:`, stayed open for good) names the areas to read whatever holds them (`all`: every open one) and reads them again even at a HEAD already read.
+    Every read is a `recheck` event and a drainer log line naming each gate's verdict and the tip. Returns the areas whose every open gate closed."""
     root = entry["root"]
     open_delta = _marker_open_delta(common)
     if not open_delta:
@@ -2366,7 +2367,12 @@ def _recheck_held_areas(common, entry, run_gates):
         return []
     gates_of: dict[Any, Any] = {}
     for gate, area in open_delta.items():
-        if area in held and area not in in_flight and gate not in land_delta.RECORD_STATE_GATES:
+        wanted = (
+            area in held
+            if areas is None
+            else (worktree_land_run.REPAIR_ALL in areas or area in areas)
+        )
+        if wanted and area not in in_flight and gate not in land_delta.RECORD_STATE_GATES:
             gates_of.setdefault(area, []).append(gate)
     if not gates_of:
         return []
@@ -2380,7 +2386,8 @@ def _recheck_held_areas(common, entry, run_gates):
     if not clean:
         _drainer_log(common, "recheck: no open area is read again (%s)" % unclean)
         return []
-    gates_of = {a: gs for a, gs in gates_of.items() if seen.get(a) != head}
+    if areas is None:
+        gates_of = {a: gs for a, gs in gates_of.items() if seen.get(a) != head}
     if not gates_of:
         return []
     gates = sorted(g for gs in gates_of.values() for g in gs)
@@ -2408,6 +2415,10 @@ def _recheck_held_areas(common, entry, run_gates):
             head[:12],
             "closed, its leases are released" if not red else "still open (%s)" % ", ".join(red),
             "; the run %s" % why if why else "; %s" % refused if refused else "",
+        )
+        line += " [tip %s; %s]" % (
+            head,
+            ", ".join("%s=%s" % (g, verdicts.get(g) or "no verdict") for g in sorted(gs)),
         )
         _drainer_log(common, line)
         if refused or why:
@@ -2700,6 +2711,7 @@ def _drainer_log(common, text):
     """One line in the drainer's own log, `<git-common-dir>/rediacc-land-queue/drainer.log`, and on stderr. A log file that cannot be written is said on stderr and never raises, so a failed log line never stops a drain (review c8fd0aa7.2)."""
     line = "%s pid %d %s" % (_now(), os.getpid(), text)
     try:
+        _log_dir(common).mkdir(parents=True, exist_ok=True)
         with open(_log_dir(common) / DRAINER_LOG, "a", encoding="utf-8") as out:
             out.write(line + "\n")
     except OSError as exc:
@@ -3029,13 +3041,46 @@ def common_dir(root):
     return pathlib.Path(out.stdout.strip())
 
 
+def cmd_recheck(common, area, run_gates=None, root=None):
+    """`land --queue --recheck <area>|all`: run the open gates of an open area (`all`: every one) at the live tip of the queue's checkout and, when each reads ok, close the area in the green marker, so an area whose gates are green but that no lease repairs closes without a commit carrying `Land-Repair:` (worklist a43284ad). The verdict line, each gate and the tip, goes to stdout and the drainer log; leases the area held are queued again. Exit 0 when the area is closed or was not open, 1 when a gate stays red or the run did not judge."""
+    run_gates = default_candidate_gates if run_gates is None else run_gates
+    try:
+        root = queue_root(common) if root is None else root
+    except QueueRefusedError as exc:
+        log.refused(str(exc))
+        return 1
+    opened = _marker_open_delta(common)
+    if area != worktree_land_run.REPAIR_ALL and area not in set(opened.values()):
+        sys.stdout.write("recheck: the green marker does not hold %s open\n" % area)
+        return 0
+    closed = _recheck_held_areas(common, {"root": str(root)}, run_gates, areas={area})
+    log_file = _log_dir(common) / DRAINER_LOG
+    try:
+        tail = [x for x in log_file.read_text(encoding="utf-8").splitlines() if " recheck: " in x][
+            -5:
+        ]
+    except OSError:
+        tail = []
+    sys.stdout.write("".join(x + "\n" for x in tail))
+    if closed:
+        with _flock(pathlib.Path(common) / QUEUE_LOCK):
+            _requeue_released(common)
+    still = set(_marker_open_delta(common).values())
+    return 0 if area not in still and (area != worktree_land_run.REPAIR_ALL or not still) else 1
+
+
 def cmd_queue(args, me, common, spawn=_spawn_drainer):
     """The `--queue` arm of `land`: `args` still holds `--queue` and the rest, `me` was taken out by the caller."""
     rest = [a for a in args if a != "--queue"]
-    then, task, repair, tail, keep = None, None, None, [], False
+    then, task, repair, tail, keep, recheck = None, None, None, [], False, None
     it = iter(rest)
     for arg in it:
-        if arg == "--repair":
+        if arg == "--recheck":
+            recheck = next(it, "")
+            if not recheck or recheck.startswith("-"):
+                log.error("--recheck takes an open area or all: %s" % USAGE)
+                return 1
+        elif arg == "--repair":
             repair = next(it, "")
             if not repair or repair.startswith("-"):
                 log.error("--repair takes an open area or all: %s" % USAGE)
@@ -3056,6 +3101,11 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
             tail.append(arg)
     flags = [a for a in tail if a.startswith("-")]
     ids = [a for a in tail if not a.startswith("-")]
+    if recheck is not None:
+        if tail or then or task or repair or keep or me:
+            log.error("--recheck stands alone: %s" % USAGE)
+            return 1
+        return cmd_recheck(common, recheck)
     if "--status" in flags:
         if len(tail) != 1 or then or task or repair or keep or me:
             log.error("--status stands alone: %s" % USAGE)
