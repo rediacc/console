@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-
 import pytest
 
 from rediacc_hooks.tests import test_wl_lease_replace as LR
@@ -144,4 +142,4 @@ def test_land_queued_for_reads_a_land_item_that_is_not_in_flight(monkeypatch):
     assert asked == ["/r"]
     none = type("F", (), {"items": [{"id": "y", "state": ">", "worker": "w1"}]})()
     assert SS.land_queued_for(none, "/r") == ()
-    assert json.dumps(asked)
+    assert asked == ["/r"], "the in-flight non-land item asks the queue nothing"
