@@ -1721,7 +1721,7 @@ def _read_jsonl(sink: Sink, path: pathlib.Path) -> tuple[list[dict], int]:
 
 
 def _lease_and_entry_tables(sink: Sink, rows: list[dict], day: str, week: str) -> None:
-    """The two small tables under the land-queue event counts: leases by 7-day deferrals, and the newest 8 finished entries (by their last `done` stamp) with the minutes from their last `start` to that `done`, and the landed and red counts of every run of the entry."""
+    """The two small tables under the land-queue event counts: leases by 7-day deferrals, and the newest 8 finished entries (by their last `done` stamp) with the minutes from the latest `start` at or before that `done` to it (a restart still running does not move the pair), and the landed and red counts of every run of the entry."""
     lease: dict[str, list[int]] = collections.defaultdict(lambda: [0, 0, 0])
     entry: dict = collections.defaultdict(lambda: {"landed": 0, "red": 0})
     for e in rows:
@@ -1737,7 +1737,7 @@ def _lease_and_entry_tables(sink: Sink, rows: list[dict], day: str, week: str) -
             continue
         en = entry[n]
         if ev in ("start", "done"):
-            en[ev] = max(en.get(ev, ""), at)
+            en.setdefault(ev, []).append(at)
         elif ev == "landed":
             en["landed"] += 1
         elif ev == "candidate" and e.get("ok") is False:
@@ -1750,9 +1750,11 @@ def _lease_and_entry_tables(sink: Sink, rows: list[dict], day: str, week: str) -
         sink.out("| %s | %d | %d | %d |" % (lid, a, b, c))
     done = []
     for n, en in entry.items():
-        t0, t1 = _iso(en.get("start", "")), _iso(en.get("done", ""))
+        last_done = max(en.get("done", [""]))
+        starts = [t for t in en.get("start", []) if t <= last_done]
+        t0, t1 = _iso(max(starts, default="")), _iso(last_done)
         if t0 and t1:
-            done.append((en["done"], str(n), n, (t1 - t0).total_seconds() / 60, en))
+            done.append((last_done, str(n), n, (t1 - t0).total_seconds() / 60, en))
     sink.out("")
     sink.out("Entries by wall time (newest 8 with a start and a done event):")
     sink.out("| Entry | Minutes | Leases landed | Red |")

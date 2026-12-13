@@ -397,7 +397,12 @@ def test_mark_run_appends_a_row_and_last_run_reads_this_sessions_newest(
     seen: list = []
     monkeypatch.setattr(BT, "gather_numbers", lambda *a: seen.append(a) or {"unpushed_commits": 3})
     assert BT.last_run("d778be9d", p) is None
-    assert BT.main(["--mark-run", "--me", "d778be9d", "--top-fix", "land X"]) == 0
+    assert (
+        BT.main(
+            ["--mark-run", "--me", "d778be9d-a8e6-4b88-a419-e8a03e7e9888", "--top-fix", "land X"]
+        )
+        == 0
+    )
     assert BT.last_run("d778be9d", p)["numbers"] == {"unpushed_commits": 3}
     assert BT.last_run("d778be9d", p)["top_fix"] == "land X"
     assert seen == [("d778be9d",)]
@@ -407,7 +412,7 @@ def test_mark_run_appends_a_row_and_last_run_reads_this_sessions_newest(
     )
     row = BT.last_run("d778be9d", p)
     assert row is not None
-    assert row["me"] == "d778be9d"
+    assert row["me"].startswith("d778be9d")
     assert len(row["at"]) == len("2026-12-08T09:00:00Z")
     assert row["at"].endswith("Z")
     # control: another session's row is never this session's run; a full session id matches by prefix.
@@ -947,10 +952,36 @@ def test_land_queue_entry_minutes_span_its_last_run(tmp_path) -> None:
         {"at": "2026-12-09T01:10:00Z", "event": "done", "n": 7},
         {"at": "2026-12-09T02:00:00Z", "event": "start", "n": 7},
         {"at": "2026-12-09T02:30:00Z", "event": "done", "n": 7},
+        {"at": "2026-12-09T03:00:00Z", "event": "start", "n": 7},
     ]
     s = _sink()
     BT.slice_land_queue_events(s, _jsonl(tmp_path / "q.jsonl", rows), SLICE_NOW, tail=1)
     assert "| 7 | 30.0 | 0 | 0 |" in "\n".join(s.lines)
+
+
+def test_hook_refusals_without_me_rank_real_sessions_and_not_unsessioned_rows(tmp_path) -> None:
+    rows = [
+        {
+            "chain": "pre-bash",
+            "refused_by": "g_real",
+            "ts": "2026-12-09T14:00:00Z",
+            "session": "5646b51c-1",
+        },
+        {"chain": "pre-bash", "refused_by": "g_none", "ts": "2026-12-09T14:00:00Z"},
+        {
+            "chain": "pre-bash",
+            "refused_by": "g_fix",
+            "ts": "2026-12-09T14:00:00Z",
+            "session": "idx",
+        },
+    ]
+    _jsonl(tmp_path / "chains.jsonl", rows)
+    s = _sink()
+    BT.slice_hook_refusals(s, tmp_path, SLICE_NOW)
+    text = "\n".join(s.lines)
+    assert "| g_real |" in text
+    assert "| g_none |" not in text
+    assert "| g_fix |" not in text
 
 
 def test_hook_refusals_split_by_session_and_rank_this_sessions_rows_only(tmp_path) -> None:
