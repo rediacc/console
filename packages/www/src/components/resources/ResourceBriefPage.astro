@@ -37,7 +37,7 @@ interface Props {
 }
 
 const { lang, category, deckKey } = Astro.props;
-const { t, ta } = createTranslator(lang);
+const { t, ta, to } = createTranslator(lang);
 const ns = `pages.resourcesBrief.${deckKey}`;
 
 const pair = categoryToPdfPair[category];
@@ -49,12 +49,20 @@ const source = `resource-${pair.resourceSlug}`;
 // the current resource page itself.
 const companions = Object.entries(SOLUTION_PAGES)
   .filter(([, cfg]) => cfg.category === category)
-  .map(([slug, cfg]) => ({
-    slug,
-    href: `/${lang}/solutions/${slug}`,
-    title: t(`pages.solutionPages.${cfg.contentKey}.hero.title`),
-    subtitle: t(`pages.solutionPages.${cfg.contentKey}.hero.subtitle`),
-  }));
+  .map(([slug, cfg]) => {
+    // A solution page carries its hero sentence as `line`; two older pages still carry `subtitle`.
+    const hero = to(`pages.solutionPages.${cfg.contentKey}.hero` as never) as unknown as {
+      title: string;
+      line?: string;
+      subtitle?: string;
+    };
+    return {
+      slug,
+      href: `/${lang}/solutions/${slug}`,
+      title: hero.title,
+      subtitle: hero.line ?? hero.subtitle ?? '',
+    };
+  });
 
 const toc = ta(`${ns}.toc.items`) as string[];
 const faqs = ta(`${ns}.faq.items`) as unknown as Array<{ q: string; a: string }>;
