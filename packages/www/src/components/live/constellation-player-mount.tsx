@@ -1,9 +1,9 @@
 /**
  * The constellation player's lazy entry (SolutionConstellation.astro imports it with a dynamic import on the
- * first plain click of a solution node): mounts ConstellationPlayer.tsx into the player's slot, loads the page
- * language's two chat namespaces once and each solution's chat on demand (solution-chat-loader.ts), keeping the
- * ones loaded so switching back is instant. It brings the shared UI's stylesheets and the live CSS with it, so a
- * page that never plays a chat never loads them for this.
+ * first plain click of a solution node): mounts ConstellationPlayer.tsx into the player's slot. The chats, their
+ * runs and the two chat namespaces arrive with the page's player data (resolved on the server), so switching
+ * chats loads nothing but a run family's chunk (replay-families.ts). It brings the shared UI's stylesheets
+ * and the live CSS with it, so a page that never plays a chat never loads them for this.
  */
 import '@rediacc/account-ui/tokens.generated.css';
 import '@rediacc/account-ui/ui.generated.css';
@@ -17,25 +17,22 @@ import {
   type PlayerPageData,
   type PlayerSolution,
 } from './ConstellationPlayer';
-import { loadChatStrings, loadSolutionChat, type SolutionChat } from './solution-chat-loader';
+import { preloadFamilies } from './replay-families';
 
 export interface MountedPlayer {
   show: (solution: PlayerSolution) => void;
   hide: () => void;
 }
 
-/** Mounts the player into `slot`; resolves once the page language's chat strings have loaded. */
-export async function mountPlayer(
+/** Mounts the player into `slot`. */
+export function mountPlayer(
   slot: HTMLElement,
   data: PlayerPageData,
   onClose: () => void
-): Promise<MountedPlayer> {
-  const strings = await loadChatStrings(data.lang);
-  const resources: UiResources = { ...strings, console: data.console };
+): MountedPlayer {
+  const resources: UiResources = { ...data.strings, console: data.console };
   const root = createRoot(slot);
   const heading = createRef<HTMLHeadingElement>();
-  const chats = new Map<string, SolutionChat>();
-  let shown: PlayerSolution | null = null;
 
   const render = (solution: PlayerSolution) => {
     root.render(
@@ -44,7 +41,7 @@ export async function mountPlayer(
         data={data}
         resources={resources}
         solution={solution}
-        loaded={chats.get(solution.slug)}
+        loaded={data.chats[solution.slug]}
         onClose={onClose}
         headingRef={heading}
       />
@@ -53,21 +50,11 @@ export async function mountPlayer(
 
   return {
     show(solution) {
-      shown = solution;
+      preloadFamilies([data.chats[solution.slug]?.run?.family]);
       // Synchronous, so the caller can move focus to the heading right after.
       flushSync(() => render(solution));
-      if (chats.has(solution.slug)) return;
-      loadSolutionChat(solution.slug, data.stepLabels).then(
-        (chat) => {
-          chats.set(solution.slug, chat);
-          if (shown?.slug === solution.slug) render(solution);
-        },
-        // The heading and the link stay: the link still leads to the solution.
-        () => undefined
-      );
     },
     hide() {
-      shown = null;
       root.render(null);
     },
   };

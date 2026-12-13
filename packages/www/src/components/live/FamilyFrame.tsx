@@ -13,9 +13,9 @@ import {
 } from '@rediacc/account-ui/run-animations/step-label';
 import { motionFor } from '@rediacc/account-ui/run-animations/theme';
 import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
-import { useMemo } from 'react';
+import { Component, type ReactNode, Suspense, useMemo } from 'react';
 import type { ReplayFamily } from './family-replay-data';
-import { replayFamilies } from './replay-families';
+import { familyComponent } from './replay-families';
 import '@rediacc/account-ui/run-animations/animations.css';
 
 export function isEnded(frame: RunFrame): boolean {
@@ -25,6 +25,17 @@ export function isEnded(frame: RunFrame): boolean {
 /** A labeller from the catalog labels the page resolved; a step without one reads as its humanized name. */
 export function useStepLabeler(labels: Readonly<Record<string, string>>): StepLabeler {
   return useMemo(() => (name: string) => labels[name] ?? humanizeStepName(name), [labels]);
+}
+
+/** A family whose chunk failed to load draws nothing, rather than taking the whole player down. */
+class FamilyBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state: { failed: boolean } = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
 }
 
 export function FamilyFrame({
@@ -41,7 +52,8 @@ export function FamilyFrame({
   const reduced = useReducedMotion();
   const motion = motionFor(reduced || isEnded(frame));
   const label = useStepLabeler(stepLabels);
-  const Family = replayFamilies[family];
+  // Lazy in the browser for every family but the fork's (replay-families.ts); Suspense keeps the server markup while it loads.
+  const Family = familyComponent(family);
   return (
     <figure
       data-testid="run-animation"
@@ -56,12 +68,16 @@ export function FamilyFrame({
       }
     >
       <StepLabelContext.Provider value={label}>
-        <Family
-          spec={{ family, destructive: false }}
-          frame={frame}
-          motion={motion}
-          destructive={false}
-        />
+        <FamilyBoundary key={family}>
+          <Suspense fallback={null}>
+            <Family
+              spec={{ family, destructive: false }}
+              frame={frame}
+              motion={motion}
+              destructive={false}
+            />
+          </Suspense>
+        </FamilyBoundary>
       </StepLabelContext.Provider>
     </figure>
   );

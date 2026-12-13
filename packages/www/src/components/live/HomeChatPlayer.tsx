@@ -14,13 +14,14 @@
 import { UiI18nProvider, type UiResources } from '@rediacc/account-ui/i18n';
 import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
 import { UiRoot } from '@rediacc/account-ui/UiRoot';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatRun } from './ChatRunReplay';
 import type { ChatHost } from './chat-host';
 import { useChatSwitch } from './chat-switch';
 import { afterEnd, FIRST_AT, type PlayerAt, pastEdge, pickedAt } from './home-acts';
 import type { IntentLabels } from './intent';
 import { type ChatNotes, LiveChat, type LiveChat as LiveChatData } from './LiveChatDemo';
+import { preloadFamilies } from './replay-families';
 import { fill, type StepCaptions } from './step-captions';
 import { TabChat, type TabChatProps } from './TabChatDemo';
 import { useAutoplay } from './use-autoplay';
@@ -45,6 +46,14 @@ export interface StoryChat {
 }
 
 export type PlayerChat = PictureChat | StoryChat;
+
+/** The run animation families a chat plays (its picture's, or each run's under its command rows). */
+function familiesOf(chat: PlayerChat | undefined) {
+  if (!chat) return [];
+  return chat.kind === 'picture'
+    ? [chat.family]
+    : Object.values(chat.runs ?? {}).map((r) => r.family);
+}
 
 export interface HomeChatPlayerProps {
   lang: string;
@@ -104,6 +113,10 @@ export default function HomeChatPlayer({
     onFill: setValues,
   };
   const chat = chats[at.index];
+  // The shown chat's families and the next one's: each family but the fork's is its own chunk (replay-families.ts).
+  useEffect(() => {
+    preloadFamilies([...familiesOf(chats[at.index]), ...familiesOf(chats[(at.index + 1) % total])]);
+  }, [chats, at.index, total]);
 
   return (
     <UiRoot className="lv-demo">

@@ -202,6 +202,20 @@ export default defineConfig({
           find: /^@rediacc\/account-ui(\/.*)?$/,
           replacement: `${fileURLToPath(new URL('../../private/account/ui/src', import.meta.url))}$1`,
         },
+        // The shared UI's i18next and react-i18next, as the small subset its islands use (src/components/live/i18n-lite,
+        // parity pinned key by key against the real library in its test): 55 KB less in the hero player's chunk.
+        {
+          find: /^i18next$/,
+          replacement: fileURLToPath(
+            new URL('./src/components/live/i18n-lite/i18next.ts', import.meta.url)
+          ),
+        },
+        {
+          find: /^react-i18next$/,
+          replacement: fileURLToPath(
+            new URL('./src/components/live/i18n-lite/react-i18next.tsx', import.meta.url)
+          ),
+        },
       ],
       // The shared components import React and i18next from their own folder; dedupe keeps one copy of each, so
       // hooks and the i18n context work across both trees.

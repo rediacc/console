@@ -46,6 +46,7 @@ import { UiI18nProvider, type UiResources } from '@rediacc/account-ui/i18n';
 import { UiRoot } from '@rediacc/account-ui/UiRoot';
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
 import {
+  type ComponentType,
   type ReactNode,
   type RefObject,
   useCallback,
@@ -83,7 +84,7 @@ import {
   viewOf,
 } from './live-sequence';
 import { type PasskeyBeat, PasskeyMoment } from './PasskeyMoment';
-import { APPROVE_SHEET_MS, UNLOCK_SHEET_MS } from './passkey-moment';
+import { APPROVE_SHEET_MS, UNLOCK_SHEET_MS, UNLOCK_TARGET } from './passkey-moment';
 import {
   fillEvents,
   fillMessages,
@@ -95,7 +96,7 @@ import {
 import { StepNav } from './StepNav';
 import { liveTimeline } from './scene-progress';
 import { fill, type StepCaptions } from './step-captions';
-import { UNLOCK_TARGET, UnlockGate } from './UnlockGate';
+import { UnlockGate } from './UnlockGate';
 import { type Autoplay, useAutoplay } from './use-autoplay';
 import { useOnScreen } from './use-on-screen';
 import { useRegionPair } from './use-region-pair';
@@ -137,6 +138,12 @@ export interface LiveChatDemoProps {
   /** The unlock's passkey sheet line, and the line in place of the numbered caption meanwhile. */
   unlockSheet?: string;
   unlockCaption?: string;
+  /**
+   * The locked config the tour opens on (UnlockGate.tsx, the island's default). Passed in, not imported by
+   * `LiveChat`, so the players that never unlock (HomeChatPlayer.tsx, ConstellationPlayer.tsx) do not ship the
+   * portal's unlock choice in their first JavaScript.
+   */
+  lockView?: ComponentType<{ busy: boolean }>;
   /** Under reduced motion, the one line under a chat that held a call for a passkey. */
   passkeyNote: string;
   /** The passkey sheet's tick line, for example "Passkey accepted". */
@@ -266,6 +273,7 @@ function MomentLayer({
   sheets,
   accepted,
   onBeat,
+  LockView,
 }: {
   view: LiveView;
   moment: 'approve' | 'unlock' | null;
@@ -274,10 +282,11 @@ function MomentLayer({
   sheets: { approve: string; unlock: string };
   accepted: string | undefined;
   onBeat: (beat: PasskeyBeat) => void;
+  LockView: ComponentType<{ busy: boolean }> | undefined;
 }) {
   return (
     <>
-      {view.unlock && <UnlockGate busy={moment === 'unlock' && busy} />}
+      {view.unlock && LockView && <LockView busy={moment === 'unlock' && busy} />}
       {moment && (
         <PasskeyMoment
           key={moment}
@@ -546,7 +555,7 @@ export default function LiveChatDemo(props: LiveChatDemoProps) {
   return (
     <UiRoot className="lv-demo">
       <UiI18nProvider lang={props.lang} resources={props.resources}>
-        <LiveChat {...props} />
+        <LiveChat lockView={UnlockGate} {...props} />
       </UiI18nProvider>
     </UiRoot>
   );
@@ -605,6 +614,7 @@ export function LiveChat({
   unlock = false,
   unlockSheet = '',
   unlockCaption = '',
+  lockView,
   passkeyAccepted,
   tag,
   notes,
@@ -703,6 +713,7 @@ export function LiveChat({
           sheets={{ approve: passkeySheet, unlock: unlockSheet }}
           accepted={passkeyAccepted}
           onBeat={setMomentBeat}
+          LockView={lockView}
         />
       </div>
       <div className="lv-demo__bar" aria-hidden="true" inert>

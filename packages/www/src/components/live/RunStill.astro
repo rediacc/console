@@ -17,6 +17,8 @@ import { PICTURE_ACTS } from './home-acts';
 import { replayRun } from './replay-props';
 import { plainStepsOf, SHOWN_STEPS } from './step-captions';
 import '../../styles/live.css';
+// Every family held for server rendering (replay-families.ts); server only, so the island stays light.
+import './replay-families-server';
 
 interface Props {
   lang: Language;

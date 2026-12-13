@@ -8,7 +8,11 @@
  */
 import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
 
-/** The families the website draws. Each has its component in replay-families.ts. */
+/**
+ * The families the website draws. Each has its component in replay-families.ts, and every one ships in the hero
+ * player's first JavaScript, so a family is listed only while a sample chat plays it (lifecycle and traffic, 5 KB,
+ * left on 2026-12-13 when no chat did; the sample chat tests fail on a chat whose family is not listed).
+ */
 export const REPLAY_FAMILIES = [
   'cow-clone',
   'backup-vault',
@@ -16,8 +20,6 @@ export const REPLAY_FAMILIES = [
   'health-check',
   'inspect',
   'destructive',
-  'lifecycle',
-  'traffic',
 ] as const;
 export type ReplayFamily = (typeof REPLAY_FAMILIES)[number];
 

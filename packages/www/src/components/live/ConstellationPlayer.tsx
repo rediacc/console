@@ -34,8 +34,10 @@ export interface PlayerPageData {
   lang: string;
   /** The console strings the families and the approve button read (never the whole namespace). */
   console: Record<string, unknown>;
-  /** The console catalog's `stepLabel*` strings, for the runs' step names. */
-  stepLabels: Record<string, unknown>;
+  /** Every solution chat and its run, by slug, resolved on the server (solution-chat-loader.ts). */
+  chats: Record<string, SolutionChat>;
+  /** The portal's two chat namespaces in the page language (English where it has none). */
+  strings: { aiChat: Record<string, unknown>; aiTimeline: Record<string, unknown> };
   placeholder: string;
   /** "An illustration of a run; names and timings are made up." */
   caption: string;

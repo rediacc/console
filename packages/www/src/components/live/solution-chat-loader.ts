@@ -1,8 +1,10 @@
 /**
- * The constellation player's data, loaded in the browser on the first click of a solution node (the home page's
- * "How We Ensure Business Continuity", SolutionConstellation.astro), never in the page's first JS: every glob
- * below is lazy, so each solution chat, each fixture and each language's two chat namespaces is its own small
- * chunk fetched only when a chat opens.
+ * The constellation player's chats (the home page's "How We Ensure Business Continuity", SolutionConstellation.astro),
+ * resolved on the SERVER (solution-pages/constellation-player-data.ts) and passed in the page's player data, so
+ * the browser fetches no chat file and no fixture chunk: each glob below is lazy, so a build reads only the files
+ * the chats name. Until 2026-12-13 the player loaded them in the browser, and every solution chat and fixture was
+ * its own chunk, about 130 KB charged in full to the deferred ceiling of check:ci-client-bundle-budget. Never
+ * import this module from client code.
  *
  * A solution chat is a full chat (src/data/sample-chats/solutions/<slug>.json) or a ref to a chat of the parent
  * folder with the page's own intent (`{ slug, ref, intent }`). Its run, when its family is one the site draws,
@@ -81,13 +83,8 @@ const SHARED_FILES: Loaders<ChatFile> = import.meta.glob<ChatFile>(
 );
 // The families the site draws (family-replay-data.ts REPLAY_FAMILIES), one chunk per fixture file.
 const FIXTURE_FILES: Loaders<FixtureModule> = import.meta.glob<FixtureModule>(
-  '../../../../../private/account/ui/src/run-animations/families/fixtures/{cow-clone,backup-vault,transfer,health-check,inspect,destructive,lifecycle,traffic}/*.{json,ts}'
+  '../../../../../private/account/ui/src/run-animations/families/fixtures/{cow-clone,backup-vault,transfer,health-check,inspect,destructive}/*.{json,ts}'
 );
-const STRING_FILES: Loaders<Record<string, unknown>> = import.meta.glob<Record<string, unknown>>(
-  '../../../../../private/account/web/src/i18n/locales/*/{aiChat,aiTimeline}.json',
-  { import: 'default' }
-);
-
 /** The loader of the one glob key ending in `suffix`, if any. */
 function loaderOf<T>(files: Loaders<T>, suffix: string): (() => Promise<T>) | undefined {
   const key = Object.keys(files).find((k) => k.endsWith(suffix));
@@ -193,18 +190,4 @@ export async function loadSolutionChat(
   } else chat = file;
   const run = await runOf(chat, stepLabels, files.fixtures);
   return { slug, chat: liveChatOf(chat, intent), ...(run ? { run } : {}) };
-}
-
-/** The two chat namespaces of a language (English where the language has none). */
-export async function loadChatStrings(
-  lang: string,
-  files: Loaders<Record<string, unknown>> = STRING_FILES
-): Promise<{ aiChat: Record<string, unknown>; aiTimeline: Record<string, unknown> }> {
-  const one = async (ns: string) => {
-    const load =
-      loaderOf(files, `/locales/${lang}/${ns}.json`) ?? loaderOf(files, `/locales/en/${ns}.json`);
-    return load ? await load() : {};
-  };
-  const [aiChat, aiTimeline] = await Promise.all([one('aiChat'), one('aiTimeline')]);
-  return { aiChat, aiTimeline };
 }

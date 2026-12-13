@@ -17,7 +17,7 @@ const GIB_2 = 2_147_483_648;
 
 /**
  * Names a family draws even when its fixture's scenario reports none: a move's machines, a fork's two names, the
- * object an inspection, a removal or a lifecycle or route change acts on. Every other family labels only what its
+ * object an inspection or a removal acts on. Every other family labels only what its
  * fixture reports (a restore's `artifact`, `machine`, `as`; a check's `machine`).
  */
 const FAMILY_LABELS: Readonly<Record<string, readonly string[]>> = {
@@ -25,8 +25,6 @@ const FAMILY_LABELS: Readonly<Record<string, readonly string[]>> = {
   'cow-clone': ['parent', 'fork'],
   inspect: ['repo', 'machine'],
   destructive: ['repo', 'machine'],
-  lifecycle: ['repo', 'machine'],
-  traffic: ['repo', 'machine'],
 };
 
 /**

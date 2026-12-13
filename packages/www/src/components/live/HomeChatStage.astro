@@ -21,6 +21,8 @@ import { intentLabelsOf } from './intent';
 import { playerChatsOf } from './player-chats';
 import { NAV_TEXT, PASSKEY_TEXT } from './step-captions';
 import '../../styles/live.css';
+// Every family held for server rendering (replay-families.ts); server only, so the island stays light.
+import './replay-families-server';
 
 interface Props {
   lang: Language;

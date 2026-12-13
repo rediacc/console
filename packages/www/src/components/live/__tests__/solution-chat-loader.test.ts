@@ -6,7 +6,6 @@ import {
   type ChatFile,
   type ChatRefFile,
   type FixtureModule,
-  loadChatStrings,
   loadSolutionChat,
   omitRunData,
   runOf,
@@ -93,8 +92,6 @@ describe('loadSolutionChat (the real files)', () => {
   it.each([
     ['inspect', 'synthetic'],
     ['destructive', 'frames'],
-    ['lifecycle', 'repo-down'],
-    ['traffic', 'repo-route-switch'],
   ] as const)('the %s family replays its %s fixture', async (family, fixture) => {
     const run = await runOf({ id: `demo-${family}`, family, fixture, messages: [] }, LABELS);
     expect(run?.family).toBe(family);
@@ -180,15 +177,5 @@ describe('omitRunData', () => {
     ];
     expect(omitRunData(events, ['bytes'])).toEqual(events.slice(1));
     expect(omitRunData(events, [])).toEqual(events);
-  });
-});
-
-describe('loadChatStrings', () => {
-  it("loads the page language's two chat namespaces, English where it has none", async () => {
-    const en = await loadChatStrings('en');
-    expect(Object.keys(en.aiChat).length).toBeGreaterThan(0);
-    expect(Object.keys(en.aiTimeline).length).toBeGreaterThan(0);
-    const missing = await loadChatStrings('xx');
-    expect(missing).toEqual(en);
   });
 });

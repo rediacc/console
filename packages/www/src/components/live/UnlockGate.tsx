@@ -6,16 +6,12 @@
  *
  * Display only: no handler is passed, the block is inert and hidden from assistive technology, and nothing
  * behind it can unlock anything. The passkey moment (PasskeyMoment.tsx) presses its passkey button, found by
- * `UNLOCK_TARGET`; `busy` shows the button's waiting label while the passkey sheet is up.
+ * `UNLOCK_TARGET` (passkey-moment.ts); `busy` shows the button's waiting label while the passkey sheet is up.
  */
 import { UnlockChoiceView } from '@rediacc/account-ui/approvals/UnlockChoiceView';
 import { Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-
-const ID = 'lv-unlock';
-
-/** The passkey button the pointer presses. */
-export const UNLOCK_TARGET = `[data-testid="${ID}-passkey"]`;
+import { UNLOCK_ID as ID } from './passkey-moment';
 
 export function UnlockGate({ busy }: { busy: boolean }) {
   const { t } = useTranslation('configStorage');

@@ -1,4 +1,6 @@
-import Fuse, { type FuseResultMatch } from 'fuse.js';
+// The basic build: the full one adds extended search and logical queries (`$and`, `$or`), which a plain string
+// query never uses, at 6.8 KB more on every page's first JavaScript (check:ci-client-bundle-budget).
+import Fuse, { type FuseResultMatch } from 'fuse.js/basic';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../hooks/useLanguage';
 import { useTranslation } from '../i18n/react';

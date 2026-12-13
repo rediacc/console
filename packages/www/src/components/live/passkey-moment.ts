@@ -32,3 +32,8 @@ export function passkeyBeats(sheetMs: number): PasskeyBeats {
  */
 export const APPROVE_SHEET_MS = 2400;
 export const UNLOCK_SHEET_MS = 2400;
+
+/** The id prefix of the locked config's unlock choice (UnlockGate.tsx). */
+export const UNLOCK_ID = 'lv-unlock';
+/** The passkey button the pointer presses when a tour unlocks. */
+export const UNLOCK_TARGET = `[data-testid="${UNLOCK_ID}-passkey"]`;
