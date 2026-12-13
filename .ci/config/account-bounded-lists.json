@@ -68,25 +68,25 @@
     },
     {
       "file": "pages/admin/ContactOverview.tsx",
-      "site": "ContactOverview <table> rows:Object.entries(data.bySubject)",
+      "site": "ContactOverview <Table> rows:Object.entries(data.bySubject)",
       "kind": "bounded",
       "reason": "BLOCKER: counts grouped by contact subject, which the contact route validates against the contactSubjects enum in src/types/contact.ts, one row per enum value at most"
     },
     {
       "file": "pages/admin/NewsletterOverview.tsx",
-      "site": "NewsletterOverview <table> rows:Object.entries(data.bySource)",
+      "site": "NewsletterOverview <Table> rows:Object.entries(data.bySource)",
       "kind": "debt",
       "reason": "BLOCKER: counts grouped by newsletter source, a free-text field the public subscribe route accepts as any [a-zA-Z0-9_-] string up to 100 characters, so the row count is unbounded; the route needs a source enum or the table a top-N cut with an other row"
     },
     {
       "file": "pages/admin/CustomerDetail.tsx",
-      "site": "LockoutStatus <table> rows:fixed",
+      "site": "LockoutStatus <Table> rows:fixed",
       "kind": "bounded",
       "reason": "BLOCKER: a key and value table over the fixed lockout fields of one customer, written out cell by cell with no map"
     },
     {
       "file": "pages/admin/CustomerDetail.tsx",
-      "site": "CustomerDetailPage <table> rows:fixed",
+      "site": "CustomerDetailPage <Table> rows:fixed",
       "kind": "bounded",
       "reason": "BLOCKER: a key and value table over a literal array of one customer's profile fields; its row count is the length of that literal"
     },
@@ -98,37 +98,37 @@
     },
     {
       "file": "pages/admin/Overview.tsx",
-      "site": "AdminOverview <table> rows:Object.entries(data.byPlan)",
+      "site": "AdminOverview <Table> rows:Object.entries(data.byPlan)",
       "kind": "bounded",
       "reason": "BLOCKER: subscription counts grouped by plan, one row per plan of the fixed plan catalog"
     },
     {
       "file": "pages/admin/Overview.tsx",
-      "site": "AdminOverview <table> rows:Object.entries(data.byStatus)",
+      "site": "AdminOverview <Table> rows:Object.entries(data.byStatus)",
       "kind": "bounded",
       "reason": "BLOCKER: subscription counts grouped by status, one row per value of the subscription status enum"
     },
     {
       "file": "pages/admin/PartnerDetail.tsx",
-      "site": "PartnerDetailView <table> rows:fixed",
+      "site": "PartnerDetailView <Table> rows:fixed",
       "kind": "bounded",
       "reason": "BLOCKER: a key and value table over the fixed fields of one partner record, written out cell by cell with no map"
     },
     {
       "file": "pages/admin/QuoteDetail.tsx",
-      "site": "DefRow <tr> rows:fixed",
+      "site": "DefRow <TableRow> rows:fixed",
       "kind": "bounded",
       "reason": "BLOCKER: one label and value row component of the quote detail tables, each call site passing one field of one quote"
     },
     {
       "file": "pages/admin/QuoteDetail.tsx",
-      "site": "QuoteDetailView <table> rows:fixed",
+      "site": "QuoteDetailView <Table> rows:fixed",
       "kind": "bounded",
       "reason": "BLOCKER: a key and value table over the fixed fields of one quote, written out row by row with no map"
     },
     {
       "file": "pages/admin/QuoteDetail.tsx",
-      "site": "QuoteDetailView <table> rows:fixed",
+      "site": "QuoteDetailView <Table> rows:fixed",
       "kind": "bounded",
       "reason": "BLOCKER: the second key and value table of one quote, its price fields, written out row by row with no map"
     },
@@ -140,7 +140,7 @@
     },
     {
       "file": "pages/admin/QuoteDetail.tsx",
-      "site": "GrantCard <table> rows:fixed",
+      "site": "GrantCard <Table> rows:fixed",
       "kind": "bounded",
       "reason": "BLOCKER: a key and value table over the fixed fields of one partner grant, written out row by row with no map"
     },
@@ -152,13 +152,13 @@
     },
     {
       "file": "pages/admin/QuoteDetail.tsx",
-      "site": "GrantRecordTable <table> rows:fixed",
+      "site": "GrantRecordTable <Table> rows:fixed",
       "kind": "bounded",
       "reason": "BLOCKER: a key and value table over the fixed fields of one grant record, written out row by row with no map"
     },
     {
       "file": "pages/admin/SubscriptionDetail.tsx",
-      "site": "AdminSubscriptionDetail <table> rows:fixed",
+      "site": "AdminSubscriptionDetail <Table> rows:fixed",
       "kind": "bounded",
       "reason": "BLOCKER: a key and value table over the fixed fields of one subscription, written out row by row with no map"
     },
