@@ -148,7 +148,7 @@
     "personas": {
       "devops": {
         "tagline": "Tarni kiiremini. Taasta koheselt. Maga rahulikult.",
-        "cta": "Alusta tasuta"
+        "cta": "Vaata, kuidas see töötab"
       },
       "cto": {
         "tagline": "Vähenda TCO-d 60% võrra. Skaleeri oma riistvaral.",
@@ -166,7 +166,8 @@
     "forAiAgents": "AI agentidele",
     "account": "Konto",
     "learn": "Õppimine",
-    "browseAllDocs": "Sirvi kõiki dokumente"
+    "browseAllDocs": "Sirvi kõiki dokumente",
+    "ai": "AI"
   },
   "newsletter": {
     "title": "Uudiskiri",
@@ -232,7 +233,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "Klooni tootmiskeskkond 60 sekundiga"
+          "title": "Klooni tootmiskeskkond sekunditega"
         }
       },
       "infrastructureCosts": {
@@ -252,7 +253,7 @@
       },
       "immutableBackups": {
         "hero": {
-          "title": "Varukoopiad, mida lunavara ei puutu"
+          "title": "Varukoopiad, mida häkitud server kustutada ei saa"
         }
       },
       "migrationSafety": {
@@ -267,7 +268,7 @@
       },
       "safeOsTesting": {
         "hero": {
-          "title": "Testige OS-i uuendusi riskivabalt"
+          "title": "Testi uuendusi ilma riskita"
         }
       },
       "retentionCompliance": {
@@ -287,7 +288,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "Iga varukoopia kontrollitud. Automaatselt."
+          "title": "Tõesta, et varukoopia taastub, enne kui seda vaja on"
         }
       },
       "vulnerabilityManagement": {
@@ -297,7 +298,7 @@
       },
       "aiPentesting": {
         "hero": {
-          "title": "Klooni tootmiskeskkond. Lase tehisintellektil seda rünnata."
+          "title": "Klooni tootmine. Ründa koopiat."
         }
       },
       "encryption": {

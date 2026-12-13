@@ -148,7 +148,7 @@
     "personas": {
       "devops": {
         "tagline": "Entrega más rápido. Recupera al instante. Duerme mejor.",
-        "cta": "Empezar gratis"
+        "cta": "Mira cómo funciona"
       },
       "cto": {
         "tagline": "Reduce el TCO un 60 %. Escala en tu hardware.",
@@ -166,7 +166,8 @@
     "forAiAgents": "Para agentes de IA",
     "account": "Cuenta",
     "learn": "Aprender",
-    "browseAllDocs": "Ver toda la documentación"
+    "browseAllDocs": "Ver toda la documentación",
+    "ai": "IA"
   },
   "newsletter": {
     "title": "Boletín",
@@ -232,7 +233,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "Clona producción en 60 segundos"
+          "title": "Clona producción en segundos"
         }
       },
       "infrastructureCosts": {
@@ -252,7 +253,7 @@
       },
       "immutableBackups": {
         "hero": {
-          "title": "Copias de seguridad que el ransomware no puede tocar"
+          "title": "Backups que un servidor hackeado no puede borrar"
         }
       },
       "migrationSafety": {
@@ -267,7 +268,7 @@
       },
       "safeOsTesting": {
         "hero": {
-          "title": "Prueba actualizaciones del SO sin riesgo"
+          "title": "Prueba actualizaciones sin riesgo"
         }
       },
       "retentionCompliance": {
@@ -287,7 +288,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "Cada copia verificada. Automáticamente."
+          "title": "Demuestra que un backup se restaura antes de necesitarlo"
         }
       },
       "vulnerabilityManagement": {
@@ -297,7 +298,7 @@
       },
       "aiPentesting": {
         "hero": {
-          "title": "Clona producción. Deja que la IA lo ataque."
+          "title": "Clona producción. Ataca la copia."
         }
       },
       "encryption": {

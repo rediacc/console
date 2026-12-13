@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: de
-sourceHash: "82a6cbde3627f10a"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "c7b3e95c9ebc0cb7"
+sourceCommit: "86ef0311574be59789d2ede486ca99270fa26282"
 ---
 
 Sensible Änderungen folgen der Regel von `passwd(1)`: Um ein Secret zu ändern, muss man beweisen, dass man den aktuellen Wert kennt. Menschen und Agenten durchlaufen dieselbe Schranke, ohne Umweg über die Tastatur. Secrets werden außerdem beim Lesen geschwärzt, sodass ein Agent einen Wert verfolgen kann, ohne ihn zu sehen.
@@ -46,6 +46,14 @@ Lesebefehle wie `config show`, `config field get` und `config edit --dump --reda
 ```
 
 Das 8-stellige Suffix ist ein kurzer Digest. Er unterscheidet zwei Werte und lässt sich nicht umkehren. `--reveal` funktioniert nur für einen Menschen an einem interaktiven Terminal. Agenten werden abgelehnt, und jede Freigabe und jede Ablehnung wird im Audit-Log festgehalten.
+
+Der [Chat im Web-Portal](/de/docs/ai-console) schwärzt Secrets außerdem in der Tool-Ausgabe, bevor das Modell sie liest. Die Schwärzung kennt die genauen Werte der Secrets, die die Unterhaltung geöffnet hat (Config-Felder der Art `secret` oder `credential` sowie registrierte Repository-Secrets), auch in deren gängigen Schreibweisen. Zusätzlich schwärzt sie Werte, die zu bekannten Secret-Mustern passen, etwa Schlüssel-Wert-Paare, Befehlszeilen-Flags und Zugangsdaten in URLs. Das Modell liest anstelle jedes Werts einen Platzhalter.
+
+Eine zweite Prüfung durchsucht den gesamten ausgehenden Prompt nach bekannten Werten. Ein Wert, der die erste Schwärzung umgangen hat, wird dort ersetzt, und das Ereignis wird als `secret_redacted_late` gezählt.
+
+Wer den Chat liest, sieht weiterhin die echte Ausgabe. Jeder geschwärzte Wert erscheint als Chip mit dem Text „Vor der KI verborgen: “ gefolgt von der Bezeichnung des Secrets. Ein Klick auf den Chip zeigt den Wert an dieser Stelle. Der Wert stammt aus der Kopie der Ausgabe, die die Seite bereits besitzt, und es wird keine Anfrage gestellt, um ihn abzurufen.
+
+Der Chat benennt die Grenze selbst: Bekannte Secrets werden vor der KI verborgen, das ist aber kein Versprechen, dass jedes Secret verborgen ist. Ein Secret, für das die Schwärzung weder einen Wert noch ein Muster kennt, erreicht das Modell als Klartext. Halten Sie Zugangsdaten daher nach Möglichkeit aus Dateien und Befehlsausgaben heraus ([Secrets pro Repository](/de/docs/repositories-secrets)).
 
 ## Was Rediacc nicht isoliert
 

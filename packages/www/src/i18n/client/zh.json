@@ -148,7 +148,7 @@
     "personas": {
       "devops": {
         "tagline": "更快交付。即时恢复。安心入眠。",
-        "cta": "免费开始"
+        "cta": "了解工作原理"
       },
       "cto": {
         "tagline": "TCO降低60%。在自有硬件上扩展。",
@@ -166,7 +166,8 @@
     "forAiAgents": "面向AI Agent",
     "account": "账户",
     "learn": "学习",
-    "browseAllDocs": "浏览全部文档"
+    "browseAllDocs": "浏览全部文档",
+    "ai": "AI"
   },
   "newsletter": {
     "title": "通讯",
@@ -232,7 +233,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "60 秒克隆生产环境"
+          "title": "几秒钟克隆生产环境"
         }
       },
       "infrastructureCosts": {
@@ -252,7 +253,7 @@
       },
       "immutableBackups": {
         "hero": {
-          "title": "勒索软件无法触及的备份"
+          "title": "被入侵的服务器也删不掉的备份"
         }
       },
       "migrationSafety": {
@@ -267,7 +268,7 @@
       },
       "safeOsTesting": {
         "hero": {
-          "title": "零风险测试 OS 更新"
+          "title": "无风险地测试更新"
         }
       },
       "retentionCompliance": {
@@ -287,7 +288,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "每个备份都自动验证。"
+          "title": "在需要之前，先证明备份能恢复"
         }
       },
       "vulnerabilityManagement": {
@@ -297,7 +298,7 @@
       },
       "aiPentesting": {
         "hero": {
-          "title": "克隆生产环境，让 AI 攻击它。"
+          "title": "克隆生产环境，攻击副本。"
         }
       },
       "encryption": {

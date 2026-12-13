@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: tr
-sourceHash: "82a6cbde3627f10a"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "c7b3e95c9ebc0cb7"
+sourceCommit: "86ef0311574be59789d2ede486ca99270fa26282"
 ---
 
 Hassas değişiklikler `passwd(1)` kuralını izler: bir gizli değeri değiştirmek için mevcut değeri bildiğinizi kanıtlayın. İnsanlar ve ajanlar aynı kapıdan geçer, klavye için bir atlama yolu yoktur. Gizli değerler okunurken de maskelenir; böylece bir ajan bir değeri görmeden takip edebilir.
@@ -46,6 +46,14 @@ Başarısız bir ön koşul, JSON zarfında bir `errors[].next` nesnesi döndür
 ```
 
 8 karakterlik sonek kısa bir özettir. İki değeri birbirinden ayırır ve geri çevrilemez. `--reveal` yalnızca etkileşimli bir terminaldeki insan için çalışır. Ajanlar reddedilir ve her izin veya ret denetim günlüğüne işlenir.
+
+[Web portal sohbeti](/tr/docs/ai-console) de araç çıktısındaki gizli değerleri, model okumadan önce maskeler. Redactor, konuşmanın açtığı gizli değerlerin tam karşılıklarını (türü `secret` veya `credential` olan yapılandırma alanları ile kayıtlı depo gizli değerleri) yaygın yazım biçimleriyle birlikte bilir. Ayrıca anahtar-değer çiftleri, komut satırı bayrakları ve URL içindeki kimlik bilgileri gibi bilinen gizli değer kalıplarına uyan değerleri de maskeler. Model, her değerin yerine bir yer tutucu okur.
+
+İkinci bir denetim, giden istemin tamamını bilinen değerlere karşı tarar. İlk maskeden kaçan bir değer burada değiştirilir ve bu olay `secret_redacted_late` olarak sayılır.
+
+Sohbeti okuyan kişi gerçek çıktıyı görmeye devam eder. Maskelenen her değer, "Yapay zekâdan gizlendi: " ifadesi ve ardından gizli değerin etiketiyle bir çip olarak gösterilir. Çipe tıklamak değeri o noktada gösterir. Değer, sayfanın zaten elinde bulunan çıktı kopyasından gelir ve değeri getirmek için herhangi bir istek yapılmaz.
+
+Sohbet sınırı kendisi belirtir: bilinen gizli değerler yapay zekâdan gizlenir, ancak her gizli değerin gizlendiği anlamına gelmez. Redactor'ın değerini veya kalıbını bilmediği bir gizli değer modele düz metin olarak ulaşır; bu yüzden kimlik bilgilerini mümkün olduğunca dosyaların ve komut çıktısının dışında tutun ([depo başına gizli değerler](/tr/docs/repositories-secrets)).
 
 ## Rediacc'ın yalıtmadıkları
 

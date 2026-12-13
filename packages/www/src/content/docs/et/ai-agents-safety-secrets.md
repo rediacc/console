@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: et
-sourceHash: "82a6cbde3627f10a"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "c7b3e95c9ebc0cb7"
+sourceCommit: "86ef0311574be59789d2ede486ca99270fa26282"
 ---
 
 Tundlikud muudatused järgivad käsu `passwd(1)` reeglit: saladuse muutmiseks tõesta, et praegune väärtus on teada. Inimesed ja agendid läbivad sama värava, klaviatuurist möödapääsu pole. Saladused varjatakse ka lugemisel, nii et agent saab väärtust jälgida seda nägemata.
@@ -46,6 +46,14 @@ Lugemised nagu `config show`, `config field get` ja `config edit --dump --redact
 ```
 
 8-märgiline lõpp on lühike sõrmejälg. See eristab kaht väärtust ja seda ei saa tagasi pöörata. `--reveal` töötab ainult inimesele interaktiivses terminalis. Agentidele keeldutakse ning iga luba või keeldumine auditeeritakse.
+
+Veebiportaali [vestlus](/et/docs/ai-console) varjab saladused ka tööriistade väljundis enne, kui mudel seda loeb. Varjaja teab täpseid väärtusi nende saladuste kohta, mille vestlus on avanud (konfiguratsiooniväljad liigiga `secret` või `credential` ning registreeritud hoidla saladused), laiendatuna nende levinud kirjapiltideks, ning varjab ka väärtusi, mis vastavad tuntud saladusemustritele, näiteks võtme-väärtuse paarid, käsurea lipud ja URL-ides olevad mandaadid. Mudel loeb iga väärtuse asemel asendajat.
+
+Teine kontroll skaneerib kogu väljuvat viipa tuntud väärtuste suhtes. Väärtus, mis esimesest varjamisest mööda libises, asendatakse seal ning sündmus loetakse tähisena `secret_redacted_late`.
+
+Vestlust lugev inimene näeb endiselt tegelikku väljundit. Iga varjatud väärtus kuvatakse märgisena „Tehisintellektilt peidetud: ", millele järgneb saladuse silt. Märgisele klõpsamine näitab väärtust selles kohas. Väärtus pärineb väljundi koopiast, mis lehel juba olemas on, ning selle toomiseks ei tehta ühtegi päringut.
+
+Vestlus ise nimetab piiri: tuntud saladused on tehisintellektilt peidetud, kuid see ei tähenda, et iga saladus oleks. Saladus, mille jaoks varjajal pole väärtust ega mustrit, jõuab mudelini lihttekstina, seepärast hoia mandaadid võimaluse korral failidest ja käsuväljundist väljas ([hoidlapõhised saladused](/et/docs/repositories-secrets)).
 
 ## Mida Rediacc ei eralda
 

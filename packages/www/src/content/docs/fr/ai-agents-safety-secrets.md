@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: fr
-sourceHash: "82a6cbde3627f10a"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "c7b3e95c9ebc0cb7"
+sourceCommit: "86ef0311574be59789d2ede486ca99270fa26282"
 ---
 
 Les modifications sensibles suivent la règle de `passwd(1)` : pour changer un secret, il faut prouver qu'on connaît la valeur actuelle. Les humains et les agents passent par la même porte, sans contournement par le clavier. Les secrets sont aussi masqués à la lecture, de sorte qu'un agent peut suivre une valeur sans la voir.
@@ -46,6 +46,14 @@ Les lectures comme `config show`, `config field get` et `config edit --dump --re
 ```
 
 Le suffixe de 8 caractères est une courte empreinte. Il distingue deux valeurs et ne peut pas être inversé. `--reveal` ne fonctionne que pour un humain dans un terminal interactif. Les agents sont refusés, et chaque autorisation ou refus est audité.
+
+Le [chat du portail web](/fr/docs/ai-console) masque aussi les secrets dans la sortie des outils avant que le modèle ne la lise. Le masqueur connaît les valeurs exactes des secrets que la conversation a ouverts (champs de configuration de genre `secret` ou `credential`, et secrets de dépôt enregistrés), étendues à leurs graphies courantes. Il masque aussi les valeurs qui correspondent à des modèles de secrets connus, comme les paires clé-valeur, les options de ligne de commande et les identifiants présents dans les URL. Le modèle lit un marqueur à la place de chaque valeur.
+
+Un second contrôle analyse l'ensemble du prompt sortant à la recherche de valeurs connues. Une valeur qui a échappé au premier masquage y est remplacée, et l'événement est comptabilisé sous `secret_redacted_late`.
+
+La personne qui lit le chat voit toujours la sortie réelle. Chaque valeur masquée s'affiche sous la forme d'une pastille indiquant « Masqué à l'IA : » suivi du libellé du secret. Un clic sur la pastille affiche la valeur à cet endroit. La valeur provient de la copie de la sortie que la page détient déjà, et aucune requête n'est envoyée pour la récupérer.
+
+Le chat énonce lui-même la limite : les secrets connus sont masqués à l'IA, ce qui ne garantit pas que tous les secrets le soient. Un secret pour lequel le masqueur n'a ni valeur ni modèle parvient au modèle en clair. Gardez donc les identifiants hors des fichiers et de la sortie des commandes dans la mesure du possible ([secrets par dépôt](/fr/docs/repositories-secrets)).
 
 ## Ce que Rediacc n'isole pas
 

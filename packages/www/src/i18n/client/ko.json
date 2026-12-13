@@ -148,7 +148,7 @@
     "personas": {
       "devops": {
         "tagline": "더 빠르게 배포. 즉시 복구. 편안한 잠자리.",
-        "cta": "무료로 시작하기"
+        "cta": "작동 방식 보기"
       },
       "cto": {
         "tagline": "TCO 60% 절감. 자체 하드웨어로 확장.",
@@ -166,7 +166,8 @@
     "forAiAgents": "AI 에이전트용",
     "account": "계정",
     "learn": "학습",
-    "browseAllDocs": "전체 문서 보기"
+    "browseAllDocs": "전체 문서 보기",
+    "ai": "AI"
   },
   "newsletter": {
     "title": "뉴스레터",
@@ -232,7 +233,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "60초 만에 프로덕션 복제"
+          "title": "프로덕션을 몇 초 만에 복제"
         }
       },
       "infrastructureCosts": {
@@ -252,7 +253,7 @@
       },
       "immutableBackups": {
         "hero": {
-          "title": "랜섬웨어가 건드릴 수 없는 백업"
+          "title": "해킹된 서버도 지울 수 없는 백업"
         }
       },
       "migrationSafety": {
@@ -267,7 +268,7 @@
       },
       "safeOsTesting": {
         "hero": {
-          "title": "위험 없이 OS 업데이트를 테스트하세요"
+          "title": "위험 없이 업데이트를 테스트하세요"
         }
       },
       "retentionCompliance": {
@@ -287,7 +288,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "모든 백업이 자동으로 검증됩니다."
+          "title": "필요해지기 전에 백업이 복원되는지 증명하세요"
         }
       },
       "vulnerabilityManagement": {
@@ -297,7 +298,7 @@
       },
       "aiPentesting": {
         "hero": {
-          "title": "프로덕션을 복제하고, AI가 공격하게 하세요."
+          "title": "프로덕션을 복제하고, 복사본을 공격하세요."
         }
       },
       "encryption": {

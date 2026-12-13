@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: it
-sourceHash: "82a6cbde3627f10a"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "c7b3e95c9ebc0cb7"
+sourceCommit: "86ef0311574be59789d2ede486ca99270fa26282"
 ---
 
 Le modifiche sensibili seguono la regola di `passwd(1)`: per cambiare un segreto bisogna dimostrare di conoscere il valore attuale. Persone e agenti passano dallo stesso controllo, senza scorciatoie da tastiera. Inoltre i segreti vengono oscurati in lettura, così un agente può seguire un valore senza vederlo.
@@ -46,6 +46,14 @@ Le letture come `config show`, `config field get` e `config edit --dump --redact
 ```
 
 Il suffisso di 8 caratteri è un digest breve. Permette di distinguere due valori e non può essere invertito. `--reveal` funziona solo per una persona su un terminale interattivo. Gli agenti vengono rifiutati, e ogni concessione o rifiuto viene registrato nell'audit.
+
+Anche la [chat del portale web](/it/docs/ai-console) oscura i segreti nell'output degli strumenti prima che il modello lo legga. Il redattore conosce i valori esatti dei segreti che la conversazione ha aperto (i campi di configurazione di tipo `secret` o `credential` e i segreti di repository registrati), espansi nelle loro grafie più comuni, e oscura anche i valori che corrispondono a pattern di segreti noti, come coppie chiave-valore, flag della riga di comando e credenziali negli URL. Il modello legge un segnaposto al posto di ogni valore.
+
+Un secondo controllo analizza l'intero prompt in uscita alla ricerca di valori noti. Un valore sfuggito alla prima oscuratura viene sostituito in questa fase, e l'evento viene conteggiato come `secret_redacted_late`.
+
+Chi legge la chat vede comunque l'output reale. Ogni valore oscurato è mostrato come un chip con la scritta "Nascosto all'IA: " seguita dall'etichetta del segreto. Facendo clic sul chip, il valore compare in quel punto. Il valore proviene dalla copia dell'output che la pagina possiede già, e non viene effettuata alcuna richiesta per recuperarlo.
+
+La chat dichiara essa stessa il limite: i segreti noti sono nascosti all'IA, e questo non garantisce che lo siano tutti. Un segreto per cui il redattore non ha né un valore né un pattern arriva al modello come testo in chiaro, quindi, dove possibile, le credenziali vanno tenute fuori dai file e dall'output dei comandi ([segreti per repository](/it/docs/repositories-secrets)).
 
 ## Cosa Rediacc non isola
 

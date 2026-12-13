@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: pt
-sourceHash: "82a6cbde3627f10a"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "c7b3e95c9ebc0cb7"
+sourceCommit: "86ef0311574be59789d2ede486ca99270fa26282"
 ---
 
 As alterações sensíveis seguem a regra do `passwd(1)`: para mudar um segredo, é preciso provar que se conhece o valor atual. As pessoas e os agentes passam pela mesma barreira, sem atalho pelo teclado. Os segredos são também ocultados na leitura, para que um agente possa acompanhar um valor sem o ver.
@@ -46,6 +46,14 @@ As leituras como `config show`, `config field get` e `config edit --dump --redac
 ```
 
 O sufixo de 8 carateres é um digest curto. Distingue dois valores e não pode ser invertido. O `--reveal` só funciona para uma pessoa num terminal interativo. Os agentes são recusados, e cada concessão ou recusa é auditada.
+
+O [chat do portal web](/pt/docs/ai-console) também oculta segredos na saída das ferramentas antes que o modelo a leia. O redator conhece os valores exatos dos segredos que a conversa abriu (campos de configuração do tipo `secret` ou `credential`, e segredos de repositório registrados), expandidos nas suas grafias mais comuns, e também oculta valores que correspondem a padrões de segredo conhecidos, como pares chave-valor, flags de linha de comando e credenciais dentro de URLs. O modelo lê um marcador no lugar de cada valor.
+
+Uma segunda verificação examina todo o prompt de saída em busca de valores conhecidos. Um valor que escapou da primeira ocultação é substituído nesse ponto, e o evento é contabilizado como `secret_redacted_late`.
+
+Quem lê o chat continua vendo a saída real. Cada valor oculto é exibido como um chip com o texto "Oculto da IA: " seguido do rótulo do segredo. Ao clicar no chip, o valor aparece naquele lugar. O valor vem da cópia da saída que a página já possui, e nenhuma requisição é feita para buscá-lo.
+
+O próprio chat declara o limite: os segredos conhecidos são ocultados da IA, e isso não é uma promessa de que todos os segredos o sejam. Um segredo para o qual o redator não tem valor nem padrão chega ao modelo como texto simples, por isso convém manter as credenciais fora de arquivos e da saída de comandos sempre que possível ([segredos por repositório](/pt/docs/repositories-secrets)).
 
 ## O que o Rediacc não isola
 

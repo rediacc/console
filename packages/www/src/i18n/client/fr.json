@@ -148,7 +148,7 @@
     "personas": {
       "devops": {
         "tagline": "Livrez plus vite. Récupérez instantanément. Dormez mieux.",
-        "cta": "Commencer gratuitement"
+        "cta": "Voir comment ça marche"
       },
       "cto": {
         "tagline": "Réduisez le TCO de 60 %. Évoluez sur votre matériel.",
@@ -166,7 +166,8 @@
     "forAiAgents": "Pour les agents IA",
     "account": "Compte",
     "learn": "Apprendre",
-    "browseAllDocs": "Voir toute la documentation"
+    "browseAllDocs": "Voir toute la documentation",
+    "ai": "IA"
   },
   "newsletter": {
     "title": "Newsletter",
@@ -232,7 +233,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "Clonez la production en 60 secondes"
+          "title": "Clonez la production en quelques secondes"
         }
       },
       "infrastructureCosts": {
@@ -252,7 +253,7 @@
       },
       "immutableBackups": {
         "hero": {
-          "title": "Des sauvegardes que les ransomwares ne peuvent pas toucher"
+          "title": "Des sauvegardes qu'un serveur piraté ne peut pas supprimer"
         }
       },
       "migrationSafety": {
@@ -267,7 +268,7 @@
       },
       "safeOsTesting": {
         "hero": {
-          "title": "Testez les mises à jour OS sans risque"
+          "title": "Testez les mises à jour sans risque"
         }
       },
       "retentionCompliance": {
@@ -287,7 +288,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "Chaque sauvegarde vérifiée. Automatiquement."
+          "title": "Prouvez qu'une sauvegarde se restaure avant d'en avoir besoin"
         }
       },
       "vulnerabilityManagement": {
@@ -297,7 +298,7 @@
       },
       "aiPentesting": {
         "hero": {
-          "title": "Clonez la production. Laissez l’IA l’attaquer."
+          "title": "Clonez la production. Attaquez la copie."
         }
       },
       "encryption": {

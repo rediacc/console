@@ -148,7 +148,7 @@
     "personas": {
       "devops": {
         "tagline": "より速く。即座に復旧。安心して眠れる。",
-        "cta": "無料で始める"
+        "cta": "しくみを見る"
       },
       "cto": {
         "tagline": "TCOを60%削減。自社ハードウェアでスケール。",
@@ -166,7 +166,8 @@
     "forAiAgents": "AIエージェント向け",
     "account": "アカウント",
     "learn": "学ぶ",
-    "browseAllDocs": "すべてのドキュメントを見る"
+    "browseAllDocs": "すべてのドキュメントを見る",
+    "ai": "AI"
   },
   "newsletter": {
     "title": "メールマガジン",
@@ -232,7 +233,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "本番環境を60秒でクローン"
+          "title": "本番環境を数秒でクローン"
         }
       },
       "infrastructureCosts": {
@@ -252,7 +253,7 @@
       },
       "immutableBackups": {
         "hero": {
-          "title": "ランサムウェアが触れないバックアップ"
+          "title": "ハッキングされたサーバーでも削除できないバックアップ"
         }
       },
       "migrationSafety": {
@@ -267,7 +268,7 @@
       },
       "safeOsTesting": {
         "hero": {
-          "title": "リスクなしでOSアップデートをテスト"
+          "title": "リスクなしでアップデートをテスト"
         }
       },
       "retentionCompliance": {
@@ -287,7 +288,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "すべてのバックアップを自動検証。"
+          "title": "必要になる前に、バックアップが復元できると確かめる"
         }
       },
       "vulnerabilityManagement": {
@@ -297,7 +298,7 @@
       },
       "aiPentesting": {
         "hero": {
-          "title": "本番をクローン。AIに攻撃させる。"
+          "title": "本番をクローンして、コピーを攻撃する。"
         }
       },
       "encryption": {

@@ -148,7 +148,7 @@
     "personas": {
       "devops": {
         "tagline": "Schneller liefern. Sofort wiederherstellen. Besser schlafen.",
-        "cta": "Kostenlos starten"
+        "cta": "So funktioniert es"
       },
       "cto": {
         "tagline": "TCO um 60 % senken. Auf eigener Hardware skalieren.",
@@ -166,7 +166,8 @@
     "forAiAgents": "Für KI-Agenten",
     "account": "Konto",
     "learn": "Lernen",
-    "browseAllDocs": "Alle Dokumente ansehen"
+    "browseAllDocs": "Alle Dokumente ansehen",
+    "ai": "KI"
   },
   "newsletter": {
     "title": "Newsletter",
@@ -232,7 +233,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "Produktion in 60 Sekunden klonen"
+          "title": "Produktion in Sekunden klonen"
         }
       },
       "infrastructureCosts": {
@@ -252,7 +253,7 @@
       },
       "immutableBackups": {
         "hero": {
-          "title": "Backups, die Ransomware nicht anrühren kann"
+          "title": "Backups, die ein gehackter Server nicht löschen kann"
         }
       },
       "migrationSafety": {
@@ -267,7 +268,7 @@
       },
       "safeOsTesting": {
         "hero": {
-          "title": "OS-Updates ohne Risiko testen"
+          "title": "Updates ohne Risiko testen"
         }
       },
       "retentionCompliance": {
@@ -287,7 +288,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "Jedes Backup verifiziert. Automatisch."
+          "title": "Beweisen Sie, dass ein Backup wiederherstellbar ist, bevor Sie es brauchen"
         }
       },
       "vulnerabilityManagement": {
@@ -297,7 +298,7 @@
       },
       "aiPentesting": {
         "hero": {
-          "title": "Produktion klonen. KI angreifen lassen."
+          "title": "Produktion klonen. Die Kopie angreifen."
         }
       },
       "encryption": {

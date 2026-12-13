@@ -148,7 +148,7 @@
     "personas": {
       "devops": {
         "tagline": "Ship faster. Recover instantly. Sleep better.",
-        "cta": "Start free trial"
+        "cta": "See how it works"
       },
       "cto": {
         "tagline": "Reduce TCO by 60%. Scale on your hardware.",
@@ -166,7 +166,8 @@
     "forAiAgents": "For AI Agents",
     "account": "Account",
     "learn": "Learn",
-    "browseAllDocs": "Browse all docs"
+    "browseAllDocs": "Browse all docs",
+    "ai": "AI"
   },
   "newsletter": {
     "title": "Newsletter",
@@ -232,7 +233,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "Clone production in 60 seconds"
+          "title": "Clone production in seconds"
         }
       },
       "infrastructureCosts": {
@@ -252,7 +253,7 @@
       },
       "immutableBackups": {
         "hero": {
-          "title": "Backups that ransomware can’t touch"
+          "title": "Backups a hacked server cannot delete"
         }
       },
       "migrationSafety": {
@@ -267,7 +268,7 @@
       },
       "safeOsTesting": {
         "hero": {
-          "title": "Test OS updates without the risk"
+          "title": "Test updates without the risk"
         }
       },
       "retentionCompliance": {
@@ -287,7 +288,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "Every backup verified. Automatically."
+          "title": "Prove a backup restores before you need it"
         }
       },
       "vulnerabilityManagement": {
@@ -297,7 +298,7 @@
       },
       "aiPentesting": {
         "hero": {
-          "title": "Clone production. Let AI attack it."
+          "title": "Clone production. Attack the copy."
         }
       },
       "encryption": {
