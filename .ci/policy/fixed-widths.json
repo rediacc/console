@@ -97,14 +97,6 @@
       "reason": "Concurrent remote fetches of tutorial words.json files (about 180 per run, each retried on 5xx); the workers wait on the CDN, so the width bounds requests in flight, not local cores."
     },
     {
-      "file": "scripts/dev/unblock_facts.py",
-      "match": "concurrent.futures.ThreadPoolExecutor(2)",
-      "width": 2,
-      "kind": "fixture",
-      "limit": "none; one worker per named listing",
-      "reason": "Two background submissions, the worktree leases listing and the land-queue listing, each awaited where its table needs it: the count is the number of listings, not a core width."
-    },
-    {
       "file": "scripts/gates/check-external-links.ts",
       "match": "const CONCURRENCY = 5;",
       "width": 5,
