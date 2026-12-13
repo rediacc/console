@@ -12,7 +12,7 @@
  *   4. gate: a changed `.ci/config/` file that a registered gate lists in its traced `paths` (scripts/ci-runner/gates.lock.json) runs that gate's registered `run` command, so a lease that only edits a gate's config is verified by the gate that reads it.
  *   5. style: one `biome check` over the changed JS/TS files that exist, import order (`source/organizeImports`) and format only, never writing; the linter stays off so the step reports what `check:ci-import-order` and the formatter would, not every lint rule.
  *
- * `VERIFY_CHANGED_ROOT` points the change set, vitest, typecheck, gate and style steps at another checkout (the controls drive a fixture repo through it); the pytest step always runs in the checkout holding this file. Unset, that checkout is verified.
+ * `VERIFY_CHANGED_ROOT` points the change set, vitest, typecheck, gate and style steps at another checkout (the controls drive a fixture repo through it); the pytest step reads that root's changed files, impact map and pytest too. Unset, that checkout is verified.
  *
  * THE BOUND AND THE LOCK. The whole run has one deadline (`--timeout <s>`, default DEFAULT_TIMEOUT_S); every step runs under coreutils `timeout`, which signals the step's whole process group (xdist workers included), and a step that passes the deadline, or one never started because of it, ends the run as NOT FINISHED with rc 124. One run per tree: a lock in the per-user lock dir (never the temp dir, never TMPDIR-dependent; `lockDir`), keyed by the tree's git dir, refuses a second copy while the first one's pid is alive.
  *
@@ -790,28 +790,33 @@ export interface PytestIo {
   run: typeof runBounded;
 }
 
-const defaultPytestIo: PytestIo = {
-  select: (args, left) =>
-    spawnSync('timeout', ['-k', String(KILL_GRACE_S), String(left), 'python3', ...args], {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-      env: { ...process.env, PYTHONPATH: '.ci' },
-      maxBuffer: 64 * 1024 * 1024,
-    }),
-  cacheDir: path.join(REPO_ROOT, '.ci', 'cache', 'pytest-impact'),
-  readJson: (file) => readJson<unknown>(file),
-  command: (files) => pytestCommand(files),
-  run: runBounded,
-};
+/** The pytest outside world of one checkout: the selector, its cache and the command all read `root`. */
+function pytestIoFor(root: string): PytestIo {
+  return {
+    select: (args, left) =>
+      spawnSync('timeout', ['-k', String(KILL_GRACE_S), String(left), 'python3', ...args], {
+        cwd: root,
+        encoding: 'utf8',
+        env: { ...process.env, PYTHONPATH: '.ci' },
+        maxBuffer: 64 * 1024 * 1024,
+      }),
+    cacheDir: path.join(root, '.ci', 'cache', 'pytest-impact'),
+    readJson: (file) => readJson<unknown>(file),
+    command: (files) => pytestCommand(files, root),
+    run: runBounded,
+  };
+}
 
 export function runPytest(
   changed: readonly string[],
   deadline: number,
   base?: string,
-  io: PytestIo = defaultPytestIo
+  ioIn?: PytestIo,
+  root: string = REPO_ROOT
 ): Omit<Result, 'label' | 'ms'> {
+  const io = ioIn ?? pytestIoFor(root);
   // The selector runs first so the map and the per-module facts it caches describe this tree; its own verdict is the CI one and is only reported.
-  const from = resolveBase(base);
+  const from = resolveBase(base, root);
   const args = ['-m', 'rediacc_ci.pytest_impact', '--json', ...(from ? ['--base', from] : [])];
   const left = Math.floor((deadline - Date.now()) / 1000);
   if (left <= 0)
@@ -879,7 +884,7 @@ export function runPytest(
       note: 'no repo pytest at .ci/cache/toolchain/uv-tools/bin/pytest; run `bash .ci/bootstrap.sh`',
     };
   for (const f of narrow.files) process.stdout.write(`  pytest ${f} (${narrow.why[f]})\n`);
-  const r = io.run(command.cmd, command.args, REPO_ROOT, deadline, {
+  const r = io.run(command.cmd, command.args, root, deadline, {
     PYTHONPATH: '.ci',
   });
   return {
@@ -902,7 +907,7 @@ function execute(
       notFinished: true,
       note: 'not started: bound reached',
     };
-  if (step.kind === 'pytest') return runPytest(changed, deadline, base);
+  if (step.kind === 'pytest') return runPytest(changed, deadline, base, undefined, root);
   if (step.kind === 'script') return runHookScripts(step.scripts, deadline);
   let r: { rc: number; timedOut: boolean };
   if (step.kind === 'gate') r = runBounded('bash', ['-c', step.run], root, deadline);

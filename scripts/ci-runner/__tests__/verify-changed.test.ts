@@ -436,6 +436,21 @@ check(
         ranWith[0].includes(T) &&
         (ok.note ?? '').includes('1 file(s)')
     );
+    // Review e195d26b.2: the pytest run executes in the root it was given, not in the checkout holding this file.
+    let ranIn = '';
+    runPytest(
+      [C],
+      soon(),
+      'HEAD',
+      mkIo({
+        run: (_c, _a, cwd) => {
+          ranIn = cwd;
+          return { rc: 0, timedOut: false };
+        },
+      }),
+      '/other/root'
+    );
+    check('runPytest: the pytest run executes in the given root', ranIn === '/other/root');
     const late = runPytest([C], Date.now() - 1, 'HEAD', mkIo());
     check(
       'runPytest: a passed deadline is NOT FINISHED before the selector starts',
