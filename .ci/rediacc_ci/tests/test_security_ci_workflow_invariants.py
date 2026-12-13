@@ -2871,6 +2871,16 @@ def test_the_expression_write_findings_name_the_file_line() -> None:
     assert "into $GITHUB_OUTPUT" in located[0]
 
 
+def test_an_expression_write_in_a_quoted_run_scalar_falls_back_to_the_run_line() -> None:
+    """A double-quoted `run:` spells the line differently in the source, so no raw line matches; the finding names the step's run line instead of vanishing."""
+    raw = 'jobs:\n  a:\n    steps:\n      - name: q\n        run: "echo \\"k=${{ matrix.os }}\\" >> $GITHUB_ENV"\n'
+    findings, _w = ci_workflow_invariants.analyse_expr_writes(yaml_doc(raw))
+    located = ci_workflow_invariants.locate_expr_writes(raw, findings)
+    assert located == [
+        'run line 1: a step 1 (q) writes `echo "k=${{ matrix.os }}" >> $GITHUB_ENV` into $GITHUB_ENV'
+    ], located
+
+
 @pytest.mark.parametrize(("path", "count"), sorted(EXPR_FIXED_FILES.items()))
 def test_the_pre_fix_expression_writes_are_refused_and_the_fix_passes(path, count) -> None:
     """THE HISTORICAL CONTROL: each file before the sweep holds its exact count of findings; the file on the tree holds none and still writes a runner file (or the pass is vacuous)."""

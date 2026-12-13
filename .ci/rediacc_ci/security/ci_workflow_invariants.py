@@ -2355,7 +2355,10 @@ def analyse_expr_writes(doc: object) -> tuple[list[tuple[str, int, str]], int]:
 
 
 def locate_expr_writes(raw: str, findings: list[tuple[str, int, str]]) -> list[str]:
-    """Each finding as `<file line>: <label> writes ... into $VAR`, the file line found by a cursor that only moves forward, since steps and their lines appear in file order (three identical lines in one file map to three lines)."""
+    """Each finding as `<file line>: <label> writes ... into $VAR`, the file line found by a cursor that only moves forward, since steps and their lines appear in file order (three identical lines in one file map to three lines).
+
+    A script line that matches no raw file line (a quoted or folded `run:` scalar, whose source spelling differs from its value) is reported as `run line <n>` of its step, which still names the file and the step; the finding is never dropped.
+    """
     lines = raw.split("\n")
     cursor = 0
     out = []
@@ -2613,7 +2616,9 @@ def _estate_phase(root_dir: str) -> tuple[list[str], list[str]]:
             "  Blind spot: a pipe inside backticks is not read, nor a pipe in a script a run "
             "step calls, nor a job with no permissions block on a repository whose default "
             "token can write, nor a runner file written through `exec >>` or a script the step "
-            "calls."
+            "calls, nor a `${{ }}` that reaches a runner file indirectly: assigned to a shell "
+            "variable first (`X=${{ ... }}`, then `echo k=$X >>`) or passed to a function "
+            "that writes it."
         ),
     ]
 
