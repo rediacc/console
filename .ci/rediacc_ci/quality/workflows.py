@@ -586,7 +586,7 @@ def check_sudo_preserve_env(errors: Errors, root: pathlib.Path, workflow_dir: st
 
 
 ECHO_SUBST_RE = re.compile(
-    r"""\b(?:echo|printf)\b(?![ \t]+["']?::(?:error|warning)::)[^\n]*?\$\(\s*(?!date\b)(\S)"""
+    r"""\b(?:echo|printf)\b(?!(?:[ \t]+-[A-Za-z]+)*[ \t]+["']?::(?:error|warning)::)[^\n]*?\$\(\s*(?!date\b)(\S)"""
 )
 
 
@@ -1351,6 +1351,11 @@ def selftest() -> int:
         "PLANT: a # before the substitution does not hide it",
         [n for n, _ in echo_substitution_hits(['  echo "PR #${n}: $(cmd)"\n'])],
         [1],
+    )
+    ctl.check(
+        "MIRROR: an ::error:: diagnostic after an echo option is fine",
+        echo_substitution_hits(["  echo -e \"::error::node is '$(command -v node)'\"\n"]),
+        [],
     )
     ctl.check(
         "MIRROR: a commented line is skipped",
