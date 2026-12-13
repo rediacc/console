@@ -67,7 +67,7 @@ import typing
 from rediacc_ci import log
 from rediacc_ci.core import common
 from rediacc_ci.core import wrangler as wrangler_cmd
-from rediacc_ci.deploy import console_executor, deploy_proxy, migration_guard
+from rediacc_ci.deploy import console_executor, deploy_proxy, deploy_record, migration_guard
 from rediacc_ci.ops import portal_captcha, queues_audit, service_bindings_audit
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
@@ -360,8 +360,13 @@ def migration_refused(
     db_name: str,
     env: typing.Mapping[str, str],
     shown: typing.Callable[[str], str],
+    *,
+    bench: bool = False,
+    dry_run: bool = False,
 ) -> bool:
-    """True when `migration_guard` refuses: a PENDING migration whose `-- requires:` box is still open (PLAN destructive-migration guard, operator ruling ASKED:2026-12-03T11:05Z). NOT PART OF THE TWIN, and silent when no migration names an unticked box, so such a run is byte-identical to the twin's. Without Cloudflare credentials (a dry run) the applied set is unknown, which refuses."""
+    """True when `migration_guard` refuses: a PENDING migration whose `-- requires:` box is still open (PLAN destructive-migration guard, operator ruling ASKED:2026-12-03T11:05Z). NOT PART OF THE TWIN, and silent when no migration names an unticked box, so such a run is byte-identical to the twin's. Without Cloudflare credentials (a dry run) the applied set is unknown, which refuses.
+
+    A bench company (`--company-bench`, never production) is judged like `deploy_bench`: the guard only warns, because bench data is disposable, and a warned run takes a D1 time-travel bookmark of the database before any migration and prints the restore command; no bookmark refuses. Leniency needs credentials, so a dry run without them stays strict."""
     try:
         directory, table = migration_guard.d1_block(worker_dir / config)
     except migration_guard.AppliedUnknownError as exc:
@@ -374,13 +379,36 @@ def migration_refused(
         argv = migration_guard.applied_argv(wrangler_cmd.ARGV, db_name, config, table)
         return migration_guard.read_applied(argv, worker_dir)
 
-    verdict = migration_guard.judge(common.repo_root(), directory, applied, target=shown(db_name))
+    verdict = migration_guard.judge(
+        common.repo_root(),
+        directory,
+        applied,
+        target=shown(db_name),
+        bench=bench and _has_credentials(env),
+    )
     for line in verdict.lines:
         if line.startswith("x "):
             log.error(shown(line[2:]))
         else:
             print(shown(line), flush=True)
-    return verdict.refuse
+    if verdict.refuse:
+        return True
+    if not any(line.startswith("! ") for line in verdict.lines):
+        return False
+    if dry_run:
+        print("would take a D1 bookmark of %s before the migrations" % shown(db_name), flush=True)
+        return False
+    try:
+        bookmark = deploy_record.d1_bookmark(worker_dir, db_name, config)
+    except deploy_record.RecordError as exc:
+        log.error(shown(str(exc)))
+        return True
+    print(shown("D1 bookmark before migrations: %s" % bookmark), flush=True)
+    print(
+        "  restore: %s" % shown(deploy_record.restore_command(db_name, bookmark, config)),
+        flush=True,
+    )
+    return False
 
 
 def deploy_argv(config: str) -> list[str]:
@@ -585,6 +613,8 @@ def main(argv: list[str]) -> int:
         def shown(text: str) -> str:
             return text
 
+    # A bench company's guard warns instead of refusing (`migration_refused`); a production company and the shared regional Worker stay strict.
+    bench = company is not None and company.bench
     if not (worker_dir / config).is_file():
         log.error("Wrangler config not found: %s/%s" % (shown(str(worker_dir)), shown(config)))
         return 1
@@ -600,7 +630,9 @@ def main(argv: list[str]) -> int:
             log.error("Could not read database_name from %s" % shown(config))
             return 1
         log.step("DRY RUN: %s; no command is run" % label)
-        if migration_refused(worker_dir, config, db_preview, os.environ, shown):
+        if migration_refused(
+            worker_dir, config, db_preview, os.environ, shown, bench=bench, dry_run=True
+        ):
             return 1
         try:
             bound = queues_audit.config_queues(worker_dir / config)
@@ -663,7 +695,7 @@ def main(argv: list[str]) -> int:
         log.error(shown(str(exc)))
         return 1
     # After the read-only services audit (which names an unparseable config first) and before the queue check's first write.
-    if migration_refused(worker_dir, config, db_name, os.environ, shown):
+    if migration_refused(worker_dir, config, db_name, os.environ, shown, bench=bench):
         return 1
     try:
         for name in check_queues(worker_dir / config, os.environ):

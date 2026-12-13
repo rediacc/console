@@ -1,0 +1,132 @@
+"""The destructive-migration guard of a `--company-bench` deploy: a bench company warns and records a D1 bookmark before the migrations run; a production company and a dry run with no credentials stay strict."""
+
+from __future__ import annotations
+
+import typing
+
+import pytest
+
+from rediacc_ci.deploy import console_executor, deploy_record, migration_guard
+from rediacc_ci.deploy import deploy_account as port
+
+if typing.TYPE_CHECKING:
+    import pathlib
+
+ENV = {"CLOUDFLARE_API_TOKEN": "tok", "CLOUDFLARE_ACCOUNT_ID": "acct"}
+BOOKMARK = "00000085-0000024c-00004c6d-8e61117bf38d7adb71b934ebbf891683"
+CONFIG = "enterprise.acme.toml"
+TOML = 'name = "account-acme"\n[[d1_databases]]\ndatabase_name = "acme-db"\n'
+HELD = migration_guard.Guarded(
+    "0218_drop_backup_exists_pins.sql",
+    "requires PLAN-d1-scaling.md#LD1 (box LD1, sig 327ac9d3), which is still OPEN",
+)
+
+
+@pytest.fixture
+def world(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch):
+    """A company config in tmp, one pending guarded migration, and every remote seam recorded instead of run."""
+    worker_dir = tmp_path / "workers" / "account"
+    worker_dir.mkdir(parents=True)
+    (worker_dir / CONFIG).write_text(TOML)
+    events: list[str] = []
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(migration_guard, "guarded", lambda _root, _dir: [HELD])
+    monkeypatch.setattr(migration_guard, "read_applied", lambda _argv, _cwd: set())
+
+    def bookmark(_cwd: pathlib.Path, database: str, config: str) -> str:
+        events.append("bookmark %s %s" % (database, config))
+        return BOOKMARK
+
+    def run(argv: list[str]) -> int:
+        events.append(" ".join(argv))
+        return 0
+
+    monkeypatch.setattr(deploy_record, "d1_bookmark", bookmark)
+    monkeypatch.setattr(port, "_run", run)
+    monkeypatch.setattr(port, "needs_npm_install", lambda *_a: False)
+    monkeypatch.setattr(port, "portal_sitekey_refusal", lambda *_a: None)
+    monkeypatch.setattr(port, "check_services", lambda *_a: None)
+    monkeypatch.setattr(port, "check_queues", lambda *_a, **_k: [])
+    monkeypatch.setattr(port, "portal_smoke", lambda *_a: None)
+
+    def company(bench: bool) -> None:
+        target = console_executor.CompanyTarget(
+            name="acme",
+            company_id="cd33be6e4c499a226",
+            region="eu",
+            domain="rediacc.cloud",
+            account_config=worker_dir / CONFIG,
+            bench=bench,
+        )
+        monkeypatch.setattr(port, "company_from_args", lambda _root, _args: target)
+
+    return events, company
+
+
+ARGV = ["--region", "eu", "--company", "acme"]
+
+
+def _env(monkeypatch: pytest.MonkeyPatch, creds: bool) -> None:
+    for key, value in ENV.items():
+        if creds:
+            monkeypatch.setenv(key, value)
+        else:
+            monkeypatch.delenv(key, raising=False)
+
+
+def test_bench_company_warns_and_bookmarks_before_the_migrations(
+    world, monkeypatch, capsys
+) -> None:
+    events, company = world
+    company(bench=True)
+    _env(monkeypatch, creds=True)
+    assert port.main(ARGV) == 0
+    assert events[0] == "bookmark acme-db %s" % CONFIG
+    applied = [i for i, e in enumerate(events) if " d1 migrations apply " in e]
+    assert applied
+    assert applied[0] > 0
+    out = capsys.readouterr().out
+    assert "warning only" in out
+    assert BOOKMARK in out
+    assert "d1 time-travel restore" in out
+
+
+def test_bench_company_refuses_when_no_bookmark_can_be_taken(world, monkeypatch) -> None:
+    events, company = world
+    company(bench=True)
+    _env(monkeypatch, creds=True)
+
+    def no_bookmark(*_a: object) -> str:
+        raise deploy_record.RecordError("NO D1 BOOKMARK for acme-db")
+
+    monkeypatch.setattr(deploy_record, "d1_bookmark", no_bookmark)
+    assert port.main(ARGV) == 1
+    assert not [e for e in events if " d1 migrations apply " in e]
+
+
+def test_production_company_stays_strict(world, monkeypatch) -> None:
+    events, company = world
+    company(bench=False)
+    _env(monkeypatch, creds=True)
+    assert port.main(ARGV) == 1
+    assert events == []
+
+
+def test_bench_dry_run_without_credentials_stays_strict(world, monkeypatch) -> None:
+    events, company = world
+    company(bench=True)
+    _env(monkeypatch, creds=False)
+    assert port.main([*ARGV, "--dry-run"]) == 1
+    assert events == []
+
+
+def test_bench_dry_run_with_credentials_names_the_bookmark_and_takes_none(
+    world, monkeypatch, capsys
+) -> None:
+    events, company = world
+    company(bench=True)
+    _env(monkeypatch, creds=True)
+    monkeypatch.setattr(port, "_has_credentials", lambda _env: True)
+    assert port.main([*ARGV, "--dry-run"]) == 0
+    assert events == []
+    assert "would take a D1 bookmark" in capsys.readouterr().out
