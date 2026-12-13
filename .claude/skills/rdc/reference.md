@@ -395,7 +395,8 @@ Add a cloud provider
 
 - `--provider <source>`: Known provider source (e.g., linode/linode, hetznercloud/hcloud)
 - `--source <source>`: Custom OpenTofu provider source (e.g., vultr/vultr)
-- `--token-env <var>`: Name of the environment variable holding the provider API token; the token itself never goes on the command line
+- `--token <token>`: Provider API token (sensitive: masked wherever the command line is recorded; prefer --token-env to keep it off the process list)
+- `--token-env <var>`: Name of the environment variable holding the provider API token, which keeps the token off the command line
 - `--region <region>`: Default region for new machines
 - `--type <type>`: Default instance type/size
 - `--image <image>`: Default OS image

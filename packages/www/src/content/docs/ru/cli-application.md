@@ -7,7 +7,7 @@ order: 2
 language: ru
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/ru/cli.json
-sourceHash: "382eb7d0e2615eb5"
+sourceHash: "e6b4f30c520e894f"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -5965,7 +5965,8 @@ rdc provider add <name> [options]
 |------|-------------|----------|---------|
 | `--provider <source>` | {{t:cli.commands.provider.add.optionProvider}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--source <source>` | {{t:cli.commands.provider.add.optionSource}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--token-env <var>` | {{t:cli.commands.provider.add.optionTokenEnv}} | {{t:cli.docs.optionLabels.yes}} | - |
+| `--token <token>` | {{t:cli.commands.provider.add.optionToken}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--token-env <var>` | {{t:cli.commands.provider.add.optionTokenEnv}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--region <region>` | {{t:cli.commands.provider.add.optionRegion}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--type <type>` | {{t:cli.commands.provider.add.optionInstanceType}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--image <image>` | {{t:cli.commands.provider.add.optionImage}} | {{t:cli.docs.optionLabels.no}} | - |

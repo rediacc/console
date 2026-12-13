@@ -1158,9 +1158,15 @@
               "defaultValue": null
             },
             {
+              "flags": "--token <token>",
+              "descriptionKey": "commands.provider.add.optionToken",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--token-env <var>",
               "descriptionKey": "commands.provider.add.optionTokenEnv",
-              "mandatory": true,
+              "mandatory": false,
               "defaultValue": null
             },
             {

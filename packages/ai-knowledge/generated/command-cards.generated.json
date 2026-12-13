@@ -2619,7 +2619,7 @@
         "at": "2026-12-07",
         "sourceHash": "721a3b21147aebd81e7ce5faed7209a18a115a25e46bd3c9bf46e4f9bd23e719"
       },
-      "sourcesHash": "313e8273a6e8e583c4da50a504e7b0838bedbdcf3b366eefdaf7bbd3e5942559"
+      "sourcesHash": "299c308d105d88ddd1f9d61c5bd750fa6fbb3773b30ade7ac21876c0d4d3a45e"
     },
     "provider list": {
       "purpose": "Lists the configured cloud providers.",
@@ -2646,7 +2646,7 @@
         "at": "2026-12-07",
         "sourceHash": "721a3b21147aebd81e7ce5faed7209a18a115a25e46bd3c9bf46e4f9bd23e719"
       },
-      "sourcesHash": "9d71fe1bc8ce1caea362718569c2fe7686b13b4675ff4f471bdc52df172dc468"
+      "sourcesHash": "6f401f15a02e5a34664b5b82fc6139352262a79fea231c44d672ef23cc3c1eff"
     },
     "provider remove": {
       "purpose": "Removes a cloud provider configuration.",
@@ -2673,7 +2673,7 @@
         "at": "2026-12-07",
         "sourceHash": "721a3b21147aebd81e7ce5faed7209a18a115a25e46bd3c9bf46e4f9bd23e719"
       },
-      "sourcesHash": "137f50db9f8c02b3b00fe42f36d2456662e26c183b374e11214e50c11356e625"
+      "sourcesHash": "d5b957d287b6a148a1d702ae53c583c34d9789bc4875304392aac8631869fb62"
     },
     "repo admin autostart disable": {
       "purpose": "Disables autostart for a repository, or for all of them when no name is given.",

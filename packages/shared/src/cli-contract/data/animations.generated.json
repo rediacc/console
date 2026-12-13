@@ -1592,7 +1592,9 @@
         "machinePositional": null,
         "repoPositional": null
       },
-      "sensitive": []
+      "sensitive": [
+        "token"
+      ]
     },
     {
       "command": "provider list",
