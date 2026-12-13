@@ -1,14 +1,12 @@
 /**
  * Configuration for persona-targeted landing pages.
- * Parallel to solution-pages.ts. Reuses the same SP* section components
- * but with persona-specific config and translation namespace.
+ * Parallel to solution-pages.ts. A persona page renders through the same solution page template
+ * (SolutionTemplate.astro, via PersonaPage.astro) with its own subtree of the catalog,
+ * pages.personaPages.<contentKey>, as `content`.
  */
 
-import { ACCOUNT_PATH } from './constants';
-import type { SectionType } from './solution-pages';
-
-/** Persona-specific section types (extends base SectionType) */
-type PersonaSectionType = SectionType | 'relatedSolutions' | 'shareWithTeam';
+import { ACCOUNT_PATH, EXTERNAL_LINKS } from './constants';
+import type { SectionType, SolutionRole, SolutionTemplate } from './solution-pages';
 
 export type PersonaType = 'devops' | 'cto' | 'ceo' | 'ai-agent';
 
@@ -17,111 +15,105 @@ export interface PersonaPageConfig {
   contentKey: string;
   /** Which persona this page targets */
   personaType: PersonaType;
-  /** Which sections to render (in order) */
-  sections: PersonaSectionType[];
-  /** Calculator compute preset name (reuse existing presets) */
-  calculatorPreset?: string;
-  /** Competitor column headers for comparison table */
-  competitors?: string[];
-  /** Base slug of the shared problem-section illustration (textless, one file
-   * per slug under src/assets/images/illustrations/). */
-  illustrationSlug?: string;
-  /** Curated solution page slugs for the relatedSolutions section */
-  relatedSolutions?: string[];
-  /** Primary CTA destination (overrides persona default). Relative to /{lang}. Use 'CONSULTATION' for external booking link. */
-  ctaHref?: string;
+  /** The solution role the related-solutions constellation focuses on. */
+  role: SolutionRole;
+  /** Which sections to render (in the template's order) */
+  sections: readonly SectionType[];
+  /** The hero's picture: the live product playing one sample chat. */
+  template: SolutionTemplate;
+  /** The bottom band's second link, after the free Community account. Internal hrefs are relative to /{lang}. */
+  secondary: { href: string; external?: boolean; labelKey: string; labelEn: string };
 }
 
-/** Default CTA destinations by persona. 'CONSULTATION' is resolved to EXTERNAL_LINKS.SCHEDULE_CONSULTATION at render time.
- * Entries are relative to the locale root; the renderer concatenates them as
- * `/${lang}${rawCtaHref}` → `/en/pricing`. */
-export const PERSONA_CTA_MAP: Record<PersonaType, string> = {
-  devops: ACCOUNT_PATH,
-  cto: 'CONSULTATION',
-  ceo: '/pricing',
-  'ai-agent': ACCOUNT_PATH,
-};
+/** The bottom CTA's primary on every persona page: the free Community account. */
+export const PERSONA_PRIMARY_HREF = ACCOUNT_PATH;
+
+const SECTIONS = [
+  'hero',
+  'video',
+  'proof',
+  'howItWorks',
+  'problem',
+  'techDiff',
+  'exploreSolutions',
+  'bottomCta',
+] as const satisfies readonly SectionType[];
+
+const without = (...gone: SectionType[]) => SECTIONS.filter((s) => !gone.includes(s));
 
 export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
   'for-devops': {
     contentKey: 'forDevops',
     personaType: 'devops',
-    sections: [
-      'hero',
-      'video',
-      'problem',
-      'howItWorks',
-      'techDiff',
-      'benefits',
-      'relatedSolutions',
-      'bottomCta',
-    ],
-    illustrationSlug: 'environment-cloning',
-    relatedSolutions: [
-      'environment-cloning',
-      'production-parity',
-      'infrastructure-costs',
-      'integrations',
-    ],
+    role: 'copy',
+    // The same recorded fork as the environment-cloning page, so the proof band is the same sourced numbers.
+    sections: SECTIONS,
+    template: {
+      hero: {
+        kind: 'chat',
+        chat: 'environment-cloning',
+        recent: { key: 'fork', en: 'Copy billing-api for an upgrade test' },
+      },
+    },
+    secondary: {
+      href: '/docs/tutorial-forking',
+      labelKey: 'pages.personaPages.forDevops.bottomCta.secondary',
+      labelEn: 'Read the forking tutorial',
+    },
   },
   'for-ctos': {
     contentKey: 'forCtos',
     personaType: 'cto',
-    sections: [
-      'hero',
-      'video',
-      'problem',
-      'costCalculator',
-      'techDiff',
-      'benefits',
-      'competitorComparison',
-      'shareWithTeam',
-      'relatedSolutions',
-      'bottomCta',
-    ],
-    calculatorPreset: 'infrastructure-costs',
-    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Zerto'],
-    illustrationSlug: 'infrastructure-costs',
-    relatedSolutions: [
-      'immutable-backups',
-      'encryption',
-      'instant-recovery',
-      'audit-trail',
-      'vendor-lock-in',
-      'cloud-outage-protection',
-    ],
+    role: 'property',
+    sections: without('proof'),
+    template: {
+      hero: {
+        kind: 'chat',
+        chat: 'vendor-lock-in',
+        recent: { key: 'move', en: 'Move mail to another city' },
+      },
+    },
+    secondary: {
+      href: EXTERNAL_LINKS.SCHEDULE_CONSULTATION,
+      external: true,
+      labelKey: 'pages.personaPages.forCtos.bottomCta.secondary',
+      labelEn: 'Schedule an architecture review',
+    },
   },
   'for-ceos': {
     contentKey: 'forCeos',
     personaType: 'ceo',
-    sections: [
-      'hero',
-      'video',
-      'problem',
-      'costCalculator',
-      'benefits',
-      'shareWithTeam',
-      'bottomCta',
-    ],
-    calculatorPreset: 'rapid-recovery',
-    illustrationSlug: 'rapid-recovery',
-    // No `relatedSolutions` here, and that is not an omission to repair. This page's `sections` above does not list `relatedSolutions`, so PersonaPage never mounted the constellation for it -- the three slugs that used to sit here, and the `forCeos.relatedSolutions.title` string behind them in all 13 locales, rendered nowhere.
-    // The title was "How it works", which did not describe a related-solutions list either. Config and key were deleted together.
+    role: 'recover',
+    sections: without('proof', 'techDiff'),
+    template: {
+      hero: {
+        kind: 'chat',
+        chat: 'rapid-recovery',
+        recent: { key: 'restoreShop', en: 'Restore shop from before the attack' },
+      },
+    },
+    secondary: {
+      href: '/pricing',
+      labelKey: 'pages.personaPages.forCeos.bottomCta.secondary',
+      labelEn: 'See pricing',
+    },
   },
   'for-ai-agents': {
     contentKey: 'forAiAgents',
     personaType: 'ai-agent',
-    sections: [
-      'hero',
-      'video',
-      'problem',
-      'howItWorks',
-      'techDiff',
-      'benefits',
-      'relatedSolutions',
-      'bottomCta',
-    ],
-    illustrationSlug: 'environment-cloning',
-    relatedSolutions: ['environment-cloning', 'production-parity', 'integrations'],
+    role: 'test',
+    sections: without('proof'),
+    template: {
+      hero: {
+        kind: 'chat',
+        chat: 'vulnerability-management',
+        recent: { key: 'cve', en: 'Known exploited vulnerabilities on Frankfurt' },
+      },
+    },
+    secondary: {
+      href: '/docs/ai-agents-overview',
+      labelKey: 'pages.personaPages.forAiAgents.bottomCta.secondary',
+      labelEn: 'Read the agent docs',
+    },
   },
 };

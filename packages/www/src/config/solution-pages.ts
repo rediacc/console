@@ -4,6 +4,7 @@
  */
 
 import { ACCOUNT_PATH } from './constants';
+import { TEMPLATE_OVERRIDES } from './solution-templates';
 
 export type SectionType =
   | 'hero'
@@ -131,7 +132,7 @@ export function solutionBottomCtaHrefs(config: Pick<SolutionPageConfig, 'categor
   return { primary: SOLUTION_SIGNUP_HREF, secondary: CATEGORY_CONTACT_MAP[config.category] };
 }
 
-export const SOLUTION_PAGES: Record<string, SolutionPageConfig> = {
+const BASE_PAGES: Record<string, SolutionPageConfig> = {
   'environment-cloning': {
     contentKey: 'environmentCloning',
     role: 'copy',
@@ -327,3 +328,14 @@ export const SOLUTION_PAGES: Record<string, SolutionPageConfig> = {
     competitors: ['AWS Backup', 'Veeam', 'Zerto', 'Druva'],
   },
 };
+
+/**
+ * The solution pages with the template rollout applied: a page listed in a group file under
+ * config/solution-templates/ takes that file's `template` and `sections`; every other page is as above.
+ */
+export const SOLUTION_PAGES: Record<string, SolutionPageConfig> = Object.fromEntries(
+  Object.entries(BASE_PAGES).map(([slug, config]) => [
+    slug,
+    { ...config, ...TEMPLATE_OVERRIDES[slug] },
+  ])
+);

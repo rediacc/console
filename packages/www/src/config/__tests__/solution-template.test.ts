@@ -3,6 +3,7 @@ import { solutionSampleChat } from '../../components/live/solution-sample-chat';
 import { sampleChats } from '../../data/sample-chats';
 import en from '../../i18n/translations/en.json';
 import { SOLUTION_PAGES } from '../solution-pages';
+import { TEMPLATE_GROUPS } from '../solution-templates';
 
 const templated = Object.entries(SOLUTION_PAGES).filter(([, c]) => c.template);
 
@@ -21,6 +22,17 @@ describe('solution page template', () => {
     const recents = (en as unknown as { visual: { shell: { recents: Record<string, string> } } })
       .visual.shell.recents;
     expect(recents[hero.recent.key], slug).toBeTruthy();
+  });
+
+  it('lists each page in at most one group file, and only real solution slugs', () => {
+    const seen = new Map<string, number>();
+    TEMPLATE_GROUPS.forEach((group, index) => {
+      for (const slug of Object.keys(group)) {
+        expect(seen.has(slug), `${slug} is in two group files`).toBe(false);
+        expect(SOLUTION_PAGES[slug], `${slug} is not a solution page`).toBeDefined();
+        seen.set(slug, index);
+      }
+    });
   });
 
   it.each(templated)('%s drops the parts the template does not render', (_slug, config) => {

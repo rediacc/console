@@ -3205,19 +3205,18 @@
         "meta": {
           "title": "Reduce Infrastructure Costs - Stop Overpaying | Rediacc",
           "description": "Create environments on demand. Destroy them when the work is done. Pay only for what is actually used.",
-          "keywords": "infrastructure costs, idle environments, on-demand environments, cost optimization, btrfs clone, copy-on-write, TTL, auto-destroy"
+          "keywords": "infrastructure costs, idle environments, on-demand environments, cost optimization, btrfs clone, copy-on-write"
         },
         "hero": {
           "title": "Stop paying for idle environments",
-          "subtitle": "Spin up a test server <span class=\"sp-emphasis\">on demand</span>. Kill it when the work is done. Pay for what runs, not for servers sitting idle.",
-          "ctaLabel": "Start cutting costs"
+          "line": "Make a copy of production when a test needs one. Delete it when the work is done, and its disk space comes back."
         },
         "problem": {
           "title": "Always-on environments burn money",
-          "description": "15 dev environments run 24/7. The team uses them 8 hours a day, 5 days a week. That is 33% use. The other 67% is billed too. Those servers sit idle nights, weekends, and holidays. That is money gone for nothing.",
+          "description": "An environment that is used 8 hours a day, 5 days a week is used for 40 of the 168 hours in a week. The other hours are billed too. Servers sit idle nights, weekends and holidays, and that money is gone for nothing.",
           "statCallouts": [
             {
-              "number": "60–80%",
+              "number": "60-80%",
               "text": "of staging environments sit idle at any given time",
               "source": "Industry data",
               "ref": 1
@@ -3229,48 +3228,19 @@
               "ref": 2
             },
             {
-              "number": "$24K–$50K",
+              "number": "$24K-$50K",
               "text": "per developer per year lost to setting up environments and switching tasks",
               "source": "Industry composite",
               "ref": 3
             }
           ]
         },
-        "calculator": {
-          "title": "What idle environments really cost",
-          "description": "Every server running overnight is money leaving the bank account for nothing.",
-          "headerTitle": "Infrastructure Waste Calculator",
-          "sliders": {
-            "envs": "Dev environments running",
-            "cost": "Monthly cost per environment ($)",
-            "util": "Utilization rate (%)"
-          },
-          "withoutTag": "ALWAYS-ON",
-          "withTag": "WITH REDIACC",
-          "results": {
-            "monthly": "Monthly server cost",
-            "waste": "Wasted capacity",
-            "idle": "Money burned on idle"
-          },
-          "annualLabel": "Annual waste",
-          "withResults": {
-            "monthly": "$990",
-            "waste": "0%",
-            "idle": "~1%"
-          },
-          "withResultLabels": {
-            "idle": "CoW storage overhead"
-          },
-          "withAnnual": "$24,120",
-          "withAnnualLabel": "Annual savings",
-          "footnote": "Rediacc uses btrfs copy-on-write: clones share storage blocks with production, using ~1% additional disk. Environments spin up in seconds and auto-destroy via configurable TTL. The bill covers one production server, not 15 copies."
-        },
         "howItWorks": {
           "title": "One command. Zero waste.",
           "steps": [
             {
               "title": "Spin up",
-              "description": "Make an exact copy of production on demand. Takes seconds. Costs pennies, because the copy shares disk space with the original.",
+              "description": "Make an exact copy of production on demand. It takes seconds, because the copy shares disk space with the original.",
               "icon": "zap"
             },
             {
@@ -3283,83 +3253,29 @@
               "description": "Delete the copy with one command when the work is done. The disk space comes back right away. Nothing sits idle.",
               "icon": "clock"
             }
-          ],
-          "costVisual": {
-            "wasteful": {
-              "title": "Always-On",
-              "status": "Wasteful",
-              "items": [
-                {
-                  "name": "dev-alice",
-                  "detail": "idle 16h/day"
-                },
-                {
-                  "name": "dev-bob",
-                  "detail": "idle 18h/day"
-                },
-                {
-                  "name": "staging-1",
-                  "detail": "idle weekends"
-                },
-                {
-                  "name": "staging-2",
-                  "detail": "idle 3 months"
-                }
-              ],
-              "footerLeft": "15 envs",
-              "footerRight": "$3,000/mo"
-            },
-            "efficient": {
-              "title": "On-Demand",
-              "status": "Efficient",
-              "items": [
-                {
-                  "name": "dev-alice",
-                  "detail": "TTL: 8h"
-                },
-                {
-                  "name": "dev-bob",
-                  "detail": "TTL: 4h"
-                },
-                {
-                  "name": "loadtest-ci",
-                  "detail": "TTL: 1h"
-                },
-                {
-                  "name": "demo-client",
-                  "detail": "TTL: 2h"
-                }
-              ],
-              "footerLeft": "On-demand",
-              "footerRight": "$0 idle"
-            },
-            "arrow": {
-              "label": "BTRFS COW",
-              "detail": "70% Savings"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Full copies vs. shared copies",
-          "description": "Old-school dev environments copy the whole server. Every file. Every setting. Every library. Rediacc works differently. Copies <span class=\"sp-emphasis\">share unchanged data</span> with production. A 380 GB environment uses just 1% more disk.",
+          "description": "Old-school dev environments copy the whole server. Every file. Every setting. Every library. Rediacc works differently. Copies <span class=\"sp-emphasis\">share unchanged data</span> with production, and only the blocks a copy changes take new space.",
           "traditionalLabel": "Traditional (Full Copy)",
           "rediaccLabel": "Rediacc (Shared Copy)",
           "rows": [
             {
-              "traditional": "380 GB per environment, fully duplicated",
-              "rediacc": "2.1 GB per copy (0.6%), shares data with production"
+              "traditional": "Every environment duplicates the full disk",
+              "rediacc": "A copy shares its data with production, so only changes take space"
             },
             {
               "traditional": "Always-on, paying 24/7 regardless of use",
-              "rediacc": "On-demand with a set timer, deletes itself when done"
+              "rediacc": "On demand: one command makes the copy, one command deletes it"
             },
             {
               "traditional": "Manual teardown, forgotten environments accumulate",
-              "rediacc": "Automatic cleanup, storage reclaimed instantly"
+              "rediacc": "Delete the copy and its disk space comes back"
             },
             {
-              "traditional": "15–30 minutes to set up each new environment",
-              "rediacc": "Seconds to create an exact copy of production"
+              "traditional": "Each new environment is built by hand",
+              "rediacc": "Seconds to make a copy of production"
             },
             {
               "traditional": "A staging Kubernetes cluster: a second set of nodes, paid 24/7",
@@ -3373,12 +3289,12 @@
           "capabilityLabel": "Capability",
           "features": [
             {
-              "name": "Copies that share storage (near-zero space)",
+              "name": "Copies that share storage",
               "values": ["cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0]
             },
             {
-              "name": "Self-deleting copies on a timer",
+              "name": "One-command teardown of a copy",
               "values": ["check", "cross", "cross", "cross", "rediacc"],
               "refs": [4, 0, 0, 0, 0]
             },
@@ -3461,8 +3377,7 @@
         },
         "hero": {
           "title": "Dev environments that match production. Exactly.",
-          "subtitle": "Everyone knows the line: it works on my machine. Here, every dev setup is an <span class=\"sp-emphasis\">exact copy of production</span>.",
-          "ctaLabel": "Start matching production"
+          "line": "Every dev setup starts as a running copy of production: the same data, settings and services."
         },
         "problem": {
           "title": "Environment differences cause production bugs",
@@ -3481,7 +3396,7 @@
               "ref": 2
             },
             {
-              "number": "60–80%",
+              "number": "60-80%",
               "text": "of test environments sit unused while their settings drift out of date",
               "source": "Industry data",
               "ref": 3
@@ -3512,50 +3427,25 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Run one command", "Seconds", "100% match"]
+            "newSteps": ["Run one command", "A running copy", "Same data and settings"]
           }
-        },
-        "calculator": {
-          "title": "What environment mismatch really costs",
-          "description": "Every production bug caused by environment drift is a bug that should never have existed.",
-          "headerTitle": "Parity Gap Calculator",
-          "sliders": {
-            "devs": "Developers on the team",
-            "bugs": "Env-related bugs per sprint",
-            "hours": "Hours to debug per incident"
-          },
-          "withoutTag": "WITHOUT REDIACC",
-          "withTag": "WITH REDIACC",
-          "results": {
-            "debug": "Debug hours / sprint",
-            "capacity": "Sprint capacity lost",
-            "incidents": "Production incidents / quarter"
-          },
-          "annualLabel": "Annual cost of drift",
-          "withResults": {
-            "debug": "0 hrs",
-            "capacity": "0%",
-            "incidents": "0"
-          },
-          "withAnnual": "$0",
-          "footnote": "Assumes $600/day average developer cost, 10-day sprints, 26 sprints/year. Environment-related bugs eliminated by 100% production parity via btrfs copy-on-write cloning."
         },
         "howItWorks": {
           "title": "One command. Perfect parity.",
           "steps": [
             {
               "title": "Copy",
-              "description": "Start from an exact copy of production. Same OS, same settings, same data. The copy is instant and takes almost no extra disk space.",
+              "description": "Start from a copy of production. Same images, same settings, same data. The copy takes seconds and shares disk space with the original until something changes.",
               "icon": "copy"
             },
             {
               "title": "Develop",
-              "description": "Build and test against real production data. Every setting, every file, every row of data is identical.",
+              "description": "Build and test against real production data. Every setting, file and row you see is the one production has.",
               "icon": "terminal"
             },
             {
               "title": "Deploy",
-              "description": "Ship with confidence. No surprises. What works in the copy works in production.",
+              "description": "Ship what you tested. The copy had the same data and settings as production, so there are fewer surprises.",
               "icon": "check-circle"
             }
           ],
@@ -3622,11 +3512,11 @@
           "rows": [
             {
               "traditional": "Manually install OS packages, hope versions match",
-              "rediacc": "Exact OS, packages, and versions copied from production"
+              "rediacc": "The same images, packages and versions as production"
             },
             {
               "traditional": "Fake test data that doesn’t match real usage",
-              "rediacc": "Real production data copied with zero extra storage"
+              "rediacc": "Real production data, shared with the original until a copy changes it"
             },
             {
               "traditional": "Settings drift over days, weeks, months",
@@ -3634,31 +3524,11 @@
             },
             {
               "traditional": "Days to set up, with no proof it matches",
-              "rediacc": "Seconds, from a fork that matches production by construction"
+              "rediacc": "Seconds, from a fork of production"
             },
             {
               "traditional": "A staging cluster built from the same YAML still drifts from prod",
               "rediacc": "rdc cluster fork copies the running cluster, data included. About 85 seconds, and the parent keeps serving: 99.96% of health checks answered"
-            }
-          ]
-        },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
-            {
-              "title": "Exact match",
-              "description": "OS, libraries, settings, Docker config, and real production data. All identical. We verify it automatically.",
-              "icon": "check-circle"
-            },
-            {
-              "title": "No drift",
-              "description": "Each copy starts fresh from the latest production state. So the gap between dev and prod isn't just smaller. It can't happen at all.",
-              "icon": "refresh"
-            },
-            {
-              "title": "Fewer production bugs",
-              "description": "When dev and prod match exactly, setup bugs stop happening. Not fewer of them. Zero.",
-              "icon": "shield"
             }
           ]
         },
@@ -3673,7 +3543,7 @@
               "refs": [0, 0, 0, 0, 0]
             },
             {
-              "name": "Checks OS and libraries match",
+              "name": "Same OS packages and libraries as production",
               "values": ["cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0]
             },
@@ -3705,10 +3575,10 @@
           ]
         },
         "bottomCta": {
-          "title": "End environment mismatch forever",
+          "title": "Debug on a copy of production",
           "description": "Match production from day one. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up"
+          "command": "rdc repo fork production --tag dev --up"
         },
         "references": {
           "items": [
@@ -3743,6 +3613,28 @@
             {
               "text": "Railway provides instant previews with auto-config and automatic build-and-package upon source changes.",
               "url": "https://docs.railway.com/deployments/reference"
+            }
+          ]
+        },
+        "proof": {
+          "items": [
+            {
+              "value": "64 ms",
+              "label": "To copy the data of a 2 GB repository into its fork.",
+              "methodLabel": "Recorded in the forking tutorial. See the run.",
+              "methodologyHref": "/docs/tutorial-forking"
+            },
+            {
+              "value": "168 ms",
+              "label": "To mount the fork's encrypted disk.",
+              "methodLabel": "Recorded in the forking tutorial. See the run.",
+              "methodologyHref": "/docs/tutorial-forking"
+            },
+            {
+              "value": "12.3 s",
+              "label": "From the fork command to the fork's app serving, 8.5 s of it the app's own start.",
+              "methodLabel": "Recorded in the forking tutorial. See the run.",
+              "methodologyHref": "/docs/tutorial-forking"
             }
           ]
         }
@@ -3991,8 +3883,7 @@
         },
         "hero": {
           "title": "Backups a hacked server cannot delete",
-          "subtitle": "A machine can add backups but cannot delete them. <span class=\"sp-emphasis\">Deletes wait a server-enforced window</span>, 7 days by default, and can be undone.",
-          "ctaLabel": "Start protecting backups"
+          "line": "A hacked machine can add backups but cannot delete them, and deletes wait a server-enforced window you can undo."
         },
         "problem": {
           "title": "Ransomware targets backups first",
@@ -4018,33 +3909,6 @@
             }
           ]
         },
-        "calculator": {
-          "title": "What does a ransomware attack really cost?",
-          "description": "Drag the sliders to match the infrastructure. The numbers add up fast.",
-          "headerTitle": "Calculate ransomware exposure",
-          "sliders": {
-            "servers": "Servers protected",
-            "recovery": "Hours to recover (current method)",
-            "incidents": "Estimated incidents per year"
-          },
-          "withoutTag": "Without Rediacc",
-          "withTag": "With Rediacc",
-          "results": {
-            "downtime": "Downtime per incident",
-            "revenue": "Revenue at risk",
-            "labor": "Recovery labor cost",
-            "reputation": "Reputation / customer loss"
-          },
-          "annualLabel": "Annual exposure",
-          "withResults": {
-            "downtime": "Minutes",
-            "revenue": "~$0",
-            "labor": "~$200",
-            "reputation": "$0"
-          },
-          "withAnnual": "~$200",
-          "footnote": "Revenue at risk based on $9,000/min avg downtime cost (Splunk/Oxford Economics 2024). Recovery labor: 6 engineers × recovery hours × $200/hr blended rate. Reputation cost estimated as a percentage of direct costs (industry estimate). With Rediacc: a restore starts from a snapshot already in the store, so downtime is shorter."
-        },
         "howItWorks": {
           "title": "Create-only uploads. Delayed deletes.",
           "steps": [
@@ -4063,63 +3927,7 @@
               "description": "When disaster hits, the snapshots are still there. Run rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --up to bring the whole repository back.",
               "icon": "refresh"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "Production",
-              "status": "Live",
-              "services": [
-                {
-                  "name": "gitlab",
-                  "port": ":443"
-                },
-                {
-                  "name": "postgres",
-                  "port": ":5432"
-                },
-                {
-                  "name": "mailcow",
-                  "port": ":25"
-                },
-                {
-                  "name": "redis",
-                  "port": ":6379"
-                }
-              ],
-              "containerCount": "4 containers",
-              "size": "380 GB"
-            },
-            "clone": {
-              "title": "Protected Backup",
-              "status": "Retained",
-              "cardClass": "sealed",
-              "services": [
-                {
-                  "name": "gitlab",
-                  "port": "retained"
-                },
-                {
-                  "name": "postgres",
-                  "port": "retained"
-                },
-                {
-                  "name": "mailcow",
-                  "port": "retained"
-                },
-                {
-                  "name": "redis",
-                  "port": "retained"
-                }
-              ],
-              "containerCount": "4 containers",
-              "size": "380 GB · retained"
-            },
-            "arrow": {
-              "label": "Push",
-              "time": "",
-              "icon": "lock-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why a hacked server cannot erase these backups",
@@ -4140,7 +3948,7 @@
               "rediacc": "Snapshots climb from unverified to verified to proven as checks pass"
             },
             {
-              "traditional": "Full copy each time: 380 GB × 30 days = 11.4 TB of storage",
+              "traditional": "Full copy each time, so storage grows with every run",
               "rediacc": "Only changed 4 MiB cells are uploaded, so daily backups share data"
             }
           ]
@@ -4296,12 +4104,11 @@
         },
         "hero": {
           "title": "Migrate without risking the data",
-          "subtitle": "Switching servers, clouds, or providers? Backups <span class=\"sp-emphasis\">stay locked the whole way</span>. No data exposed. None lost.",
-          "ctaLabel": "Start migrating safely"
+          "line": "One command moves the encrypted repository to another server, and the old copy is deleted only after the new one starts."
         },
         "problem": {
           "title": "Migration is when data is most exposed",
-          "description": "Here is the scary part of any move. Most tools unlock the data first, then copy it. So files sit out in the open during transfer. One slip and they leak. And when the move ends, the old encryption setup is gone, waiting to be rebuilt by hand on the other side.",
+          "description": "Here is the scary part of any move. Some tools unlock the data first, then copy it, so files sit out in the open during transfer. One slip and they leak. And when the move ends, the old encryption setup is gone, waiting to be rebuilt by hand on the other side.",
           "statCallouts": [
             {
               "number": "89%",
@@ -4347,33 +4154,12 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Run one command", "Nothing exposed", "Verified"]
+            "newSteps": [
+              "Run one command",
+              "Nothing unlocked",
+              "Source kept until the new one runs"
+            ]
           }
-        },
-        "calculator": {
-          "title": "What migration risk really costs",
-          "description": "Every migration without end-to-end encryption is a compliance incident waiting to happen.",
-          "headerTitle": "Migration Risk Calculator",
-          "sliders": {
-            "data": "Data volume in TB",
-            "migrations": "Migrations per year",
-            "hours": "Hours of exposure per migration"
-          },
-          "withoutTag": "Without Rediacc",
-          "withTag": "With Rediacc",
-          "results": {
-            "windows": "Exposure windows / year",
-            "risk": "Data at risk per migration",
-            "labor": "Re-encryption labor"
-          },
-          "annualLabel": "Annual migration risk",
-          "withResults": {
-            "windows": "0 hrs",
-            "risk": "0 TB",
-            "labor": "$0"
-          },
-          "withAnnual": "$0",
-          "footnote": "Assumes $200/hr labor for re-encryption configuration, $4,880/TB breach premium (IBM 2024), and 1% breach probability per exposure window. Rediacc maintains encryption throughout: zero exposure windows, zero re-encryption needed."
         },
         "howItWorks": {
           "title": "One command. Zero exposure.",
@@ -4393,109 +4179,33 @@
               "description": "If anything fails before the cutover, the source stays where it was with all its data. The old copy is deleted only after the new server starts.",
               "icon": "check-circle"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "Source",
-              "status": "Exporting",
-              "services": [
-                {
-                  "name": "gitlab",
-                  "port": "42 GB"
-                },
-                {
-                  "name": "nextcloud",
-                  "port": "128 GB"
-                },
-                {
-                  "name": "mailcow",
-                  "port": "84 GB"
-                },
-                {
-                  "name": "mariadb",
-                  "port": "96 GB"
-                }
-              ],
-              "containerCount": "4 repos",
-              "size": "350 GB total"
-            },
-            "clone": {
-              "title": "Destination",
-              "status": "Verified",
-              "cardClass": "verified",
-              "services": [
-                {
-                  "name": "gitlab",
-                  "port": "SHA-256 ✓"
-                },
-                {
-                  "name": "nextcloud",
-                  "port": "SHA-256 ✓"
-                },
-                {
-                  "name": "mailcow",
-                  "port": "SHA-256 ✓"
-                },
-                {
-                  "name": "mariadb",
-                  "port": "SHA-256 ✓"
-                }
-              ],
-              "containerCount": "4 repos",
-              "size": "Integrity confirmed"
-            },
-            "arrow": {
-              "label": "LUKS2",
-              "time": "Encrypted Channel",
-              "icon": "arrow-right-circle-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Unlock-and-copy vs. moving it locked",
-          "description": "Old tools unlock data before they send it. That leaves a window where files sit unprotected. We never unlock anything. Locked copies move as <span class=\"sp-emphasis\">sealed blocks</span>, start to finish.",
+          "description": "Old tools unlock data before they send it. That leaves a window where files sit unprotected. Rediacc moves the encrypted image as it is, as <span class=\"sp-emphasis\">sealed blocks</span>, start to finish.",
           "traditionalLabel": "Traditional Migration",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
               "traditional": "Unlock, copy, then lock again",
-              "rediacc": "Locked copies sent and received, never unlocked"
+              "rediacc": "The encrypted image is sent and received as it is, never unlocked"
             },
             {
               "traditional": "The transfer tool demands the keys",
-              "rediacc": "Keys never leave the source machine"
+              "rediacc": "Keys stay in the owner’s config"
             },
             {
               "traditional": "Settings get rebuilt by hand on the other side",
-              "rediacc": "Encryption setup, Docker settings, and network routes move together"
+              "rediacc": "The encrypted repository and its settings move together"
             },
             {
-              "traditional": "Hopes the data arrived whole, no check",
-              "rediacc": "A fingerprint check on every repo after transfer"
+              "traditional": "A failed move can leave the data half copied",
+              "rediacc": "If anything fails before the cutover, the source stays where it was, with all its data"
             },
             {
               "traditional": "Cluster migrations need a parallel build and a leap of faith",
               "rediacc": "Fork the cluster first. Test the move before cutting over"
-            }
-          ]
-        },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
-            {
-              "icon": "lock",
-              "title": "Encryption in transit",
-              "description": "Data stays under LUKS2 encryption at every step. We never unlock it, not even for a second."
-            },
-            {
-              "icon": "package",
-              "title": "Settings travel with data",
-              "description": "Settings move with the data as one bundle. Encryption setup, keys, Docker config, network rules. All of it."
-            },
-            {
-              "icon": "eye-off",
-              "title": "No one sees the data",
-              "description": "Nothing gets unlocked along the way. No open windows. No middleman ever sees raw data."
             }
           ]
         },
@@ -4530,11 +4240,6 @@
               "refs": [0, 0, 5, 0, 0]
             },
             {
-              "name": "Checks data after transfer",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [6, 7, 8, 9, 0]
-            },
-            {
               "name": "One-command migration",
               "values": ["cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0]
@@ -4543,11 +4248,6 @@
               "name": "Move to any destination",
               "values": ["check", "check", "check", "cross", "rediacc"],
               "refs": [10, 11, 12, 0, 0]
-            },
-            {
-              "name": "Auto-undo if it fails",
-              "values": ["cross", "cross", "check", "cross", "rediacc"],
-              "refs": [0, 0, 13, 0, 0]
             }
           ]
         },
@@ -4619,13 +4319,12 @@
         "blurb": "Full environment recovery in minutes",
         "meta": {
           "title": "Instant Recovery - Full Environment Restore | Rediacc",
-          "description": "Not just files. Entire environments (servers, configs, databases) restored and running from one command.",
+          "description": "Not just files. Whole setups (servers, configs, databases) restored and running from one command.",
           "keywords": "instant recovery, full environment restore, btrfs clone, disaster recovery, backup restore, point-in-time recovery, health checks, single-command recovery"
         },
         "hero": {
           "title": "Get the whole setup back in minutes",
-          "subtitle": "Not just files. Whole setups: servers, configs, and databases. Back up and running <span class=\"sp-emphasis\">in minutes</span>.",
-          "ctaLabel": "Restore in minutes"
+          "line": "Restore a whole app, with its database and settings, as a new repository and start every service in one command."
         },
         "problem": {
           "title": "Getting files back isn’t enough",
@@ -4654,58 +4353,29 @@
             "oldLabel": "The old way",
             "oldSteps": [
               {
-                "day": "Hour 1",
+                "day": "Step 1",
                 "text": "Find the failure"
               },
               {
-                "day": "Hour 2-4",
+                "day": "Step 2",
                 "text": "Set up a new server"
               },
               {
-                "day": "Hour 5-12",
+                "day": "Step 3",
                 "text": "Restore files one by one"
               },
               {
-                "day": "Hour 13-18",
+                "day": "Step 4",
                 "text": "Set up services again"
               },
               {
-                "day": "Hour 18+",
+                "day": "Step 5",
                 "text": "Still debugging"
               }
             ],
             "newLabel": "With Rediacc",
             "newSteps": ["Run restore", "Minutes", "Running"]
           }
-        },
-        "calculator": {
-          "title": "What does slow recovery cost?",
-          "description": "Drag the sliders to match the environment. See the real cost of file-level recovery.",
-          "headerTitle": "Calculate downtime exposure",
-          "sliders": {
-            "services": "Services to restore",
-            "revenue": "Revenue per hour of downtime ($)",
-            "incidents": "Incidents per year"
-          },
-          "withoutTag": "File-Level Recovery",
-          "withTag": "With Rediacc",
-          "results": {
-            "recoveryTime": "Recovery time per incident",
-            "revenueLost": "Revenue lost per incident",
-            "labor": "Staff labor (rebuilding)",
-            "churn": "Customer churn impact"
-          },
-          "withResultLabels": {
-            "labor": "Staff labor (one command)"
-          },
-          "annualLabel": "Annual downtime cost",
-          "withResults": {
-            "recoveryTime": "Minutes",
-            "labor": "$17",
-            "churn": "Negligible"
-          },
-          "withAnnual": "$868",
-          "footnote": "File-level recovery: 2 hrs/service provisioning + reconfiguration. Revenue lost: downtime hours × hourly revenue. Staff labor: 2 engineers × recovery hours × $200/hr. Churn: 20% of lost revenue from SLA breaches. Rediacc: one command restores the full environment with no rebuilding."
         },
         "howItWorks": {
           "title": "One command. Everything back.",
@@ -4722,66 +4392,10 @@
             },
             {
               "title": "Verify",
-              "description": "Automatic health checks confirm every service is running. Not a file count. Real HTTP, SQL, and health checks.",
+              "description": "With --up, the restore waits for every service to pass its health check before it reports done.",
               "icon": "check-circle"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "daily-2026-02-27",
-              "status": "Snapshot",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": "1.2 GB"
-                },
-                {
-                  "name": "mariadb",
-                  "port": "84 GB"
-                },
-                {
-                  "name": "api-server",
-                  "port": "3.4 GB"
-                },
-                {
-                  "name": "redis",
-                  "port": "2.1 GB"
-                }
-              ],
-              "containerCount": "380 GB total",
-              "size": "02:00 UTC"
-            },
-            "clone": {
-              "title": "production",
-              "status": "Running",
-              "cardClass": "restored",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": "HTTP 200"
-                },
-                {
-                  "name": "mariadb",
-                  "port": "SELECT 1"
-                },
-                {
-                  "name": "api-server",
-                  "port": "/health"
-                },
-                {
-                  "name": "redis",
-                  "port": "PONG"
-                }
-              ],
-              "containerCount": "8/8 healthy",
-              "size": "Integrity: 100%"
-            },
-            "arrow": {
-              "label": "Restore",
-              "time": "Minutes",
-              "icon": "refresh-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why file-by-file restores fail",
@@ -4791,15 +4405,15 @@
           "rows": [
             {
               "traditional": "Restore files one by one. Miss configs, permissions, state.",
-              "rediacc": "One instant copy: drives, configs, containers, network, all together"
+              "rediacc": "One snapshot: drives, configs, containers and network, all together"
             },
             {
               "traditional": "Set up a new server, install packages, reconfigure by hand",
-              "rediacc": "Same server, same mount, same Docker. Everything restored in place."
+              "rediacc": "A new repository from the snapshot, with the same containers and Docker setup"
             },
             {
               "traditional": "Hours of manual work. Each service rebuilt and tested on its own.",
-              "rediacc": "Minutes. All services come up together with automatic health checks."
+              "rediacc": "Minutes. All services come up together, and the restore waits for their health checks."
             },
             {
               "traditional": "Settings drift between the backup and the live setup",
@@ -4807,29 +4421,9 @@
             }
           ]
         },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
-            {
-              "icon": "zap",
-              "title": "Whole setups, not just files",
-              "description": "Servers, configs, databases, network. The whole stack comes back as one unit. No rebuilding. No reconfiguring. Nothing left behind. Run Kubernetes? The whole cluster forks and moves the same way, apps and data together."
-            },
-            {
-              "icon": "clock",
-              "title": "Any point in time",
-              "description": "Roll back to any saved copy in the history. Yesterday, last week, three months ago. Pick the exact state required. No guessing which files changed."
-            },
-            {
-              "icon": "check-circle",
-              "title": "Verified recovery",
-              "description": "We health-check every restore. HTTP endpoints, database connections, service health. Not just “files restored.” Actually running and answering."
-            }
-          ]
-        },
         "comparison": {
           "title": "Recovery power, side by side",
-          "description": "Most backup tools restore files. None bring back a full running setup with verified health checks in one command.",
+          "description": "Most backup tools restore files. Rediacc brings back a full running setup in one command and waits for its health checks.",
           "capabilityLabel": "Capability",
           "features": [
             {
@@ -4938,16 +4532,15 @@
       },
       "safeOsTesting": {
         "label": "Safe OS Testing",
-        "blurb": "Test OS updates without the risk",
+        "blurb": "Test updates on a copy of the live setup",
         "meta": {
-          "title": "Safe OS Testing - Test Updates Without Risk | Rediacc",
-          "description": "Clone the production environment. Apply the patch. See what breaks. Roll back if needed. All without touching production.",
-          "keywords": "safe os testing, patch testing, os update testing, btrfs clone, production clone, zero-risk patching, update verification"
+          "title": "Safe Update Testing - Try Updates on a Copy | Rediacc",
+          "description": "Copy the live setup. Apply the update to the copy. See what breaks. Delete the copy if needed. The real servers are never touched.",
+          "keywords": "safe update testing, patch testing, package and image updates, production copy, copy-on-write, update verification"
         },
         "hero": {
-          "title": "Test OS updates without the risk",
-          "subtitle": "Make a copy of the live servers. Install the update on the copy. See what breaks. If it goes wrong, throw the copy away. The <span class=\"sp-emphasis\">real servers never get touched</span>.",
-          "ctaLabel": "Start testing safely"
+          "title": "Test updates without the risk",
+          "line": "Copy the running app, its database and its settings, install the update on the copy, and delete the copy if it breaks."
         },
         "problem": {
           "title": "Untested updates cause outages",
@@ -5000,33 +4593,6 @@
             "newSteps": ["Clone", "Seconds", "Patch & verify"]
           }
         },
-        "calculator": {
-          "title": "What does skipping patches cost?",
-          "description": "Drag the sliders to match the infrastructure. See the risk of untested updates.",
-          "headerTitle": "Calculate patch risk exposure",
-          "sliders": {
-            "servers": "Servers in production",
-            "patches": "Patches deferred per year",
-            "recovery": "Recovery hours per failed update"
-          },
-          "withoutTag": "Without Rediacc",
-          "withTag": "With Rediacc",
-          "results": {
-            "exposure": "Unpatched exposure days",
-            "downtime": "Failed update downtime",
-            "labor": "Recovery labor cost",
-            "breach": "Breach risk (unpatched)"
-          },
-          "annualLabel": "Annual risk exposure",
-          "withResults": {
-            "exposure": "0 days",
-            "downtime": "$0",
-            "labor": "$0",
-            "breach": "Minimal"
-          },
-          "withAnnual": "$0",
-          "footnote": "Exposure days: patches deferred × 30 avg days between patches. Failed update downtime: recovery hours × $9,000/min (Splunk/Oxford Economics 2024) × 10% failure rate. Recovery labor: 3 engineers × recovery hours × $200/hr. Breach risk: $4.88M avg breach (IBM 2024) × unpatched probability scaled by server count. All figures are conservative estimates."
-        },
         "howItWorks": {
           "title": "One command. Zero risk.",
           "steps": [
@@ -5045,77 +4611,21 @@
               "description": "Health checks pass? Apply the same update to the real servers. They fail? Delete the copy. Nothing happened.",
               "icon": "check-circle"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "Production",
-              "status": "Running",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": ":443"
-                },
-                {
-                  "name": "gitlab",
-                  "port": ":8929"
-                },
-                {
-                  "name": "postgres",
-                  "port": ":5432"
-                },
-                {
-                  "name": "redis",
-                  "port": ":6379"
-                }
-              ],
-              "containerCount": "8 containers",
-              "size": "380 GB"
-            },
-            "clone": {
-              "title": "patch-test",
-              "status": "Testing",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": ":443"
-                },
-                {
-                  "name": "gitlab",
-                  "port": ":8929"
-                },
-                {
-                  "name": "postgres",
-                  "port": ":5432"
-                },
-                {
-                  "name": "redis",
-                  "port": ":6379"
-                }
-              ],
-              "containerCount": "8 containers",
-              "size": "380 GB",
-              "patchInfo": "▲ apt upgrade: 47 packages · kernel 6.8.0-45"
-            },
-            "arrow": {
-              "label": "Clone",
-              "time": "Seconds",
-              "icon": "copy-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why safe testing works at the storage level",
-          "description": "Rediacc copies a whole live setup <span class=\"sp-emphasis\">in seconds</span>. That means the operating system, the apps, the databases, and all the settings. The copy runs on its own isolated network with its own Docker. Patches on the copy never touch the real servers. If the copy breaks, delete it. If it works, apply the same patch for real.",
+          "description": "Rediacc copies a whole live app <span class=\"sp-emphasis\">in seconds</span>: its containers, databases and settings. The copy runs with its own Docker daemon on its own isolated network, so updates on the copy never touch the real servers. If the copy breaks, delete it. If it works, apply the same update for real. A copy shares the host kernel, so host kernel updates are out of scope.",
           "traditionalLabel": "Traditional approach",
           "rediaccLabel": "Rediacc (btrfs storage engine)",
           "rows": [
             {
               "traditional": "Staging server: kept by hand, drifts from the real setup within days",
-              "rediacc": "Instant copy of the live setup: identical by design, zero drift"
+              "rediacc": "Instant copy of the live setup: the same images, data and settings as at the moment of the copy"
             },
             {
-              "traditional": "Test VM: partial copy, missing data, different kernel",
-              "rediacc": "Full copy: same OS, kernel, containers, databases, settings"
+              "traditional": "Test VM: partial copy, missing data, different setup",
+              "rediacc": "Full copy: the same containers, databases and settings, on the host kernel"
             },
             {
               "traditional": "Blue-green deploy: needs 2x the servers, all the time",
@@ -5123,27 +4633,7 @@
             },
             {
               "traditional": "Canary deploy: still runs untested code on some real traffic",
-              "rediacc": "Isolated copy: zero real traffic exposed, fully separate network"
-            }
-          ]
-        },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
-            {
-              "icon": "shield",
-              "title": "Zero-risk patching",
-              "description": "Test every update on an exact copy before going live. Break the copy, not the real servers. A daily check runs on its own and confirms the backups still work. Something fails? An alert lands before it hurts."
-            },
-            {
-              "icon": "layers",
-              "title": "Production-identical",
-              "description": "The test copy matches the live setup exactly. Same OS, same kernel, same data, same settings. No nasty surprises at go-live."
-            },
-            {
-              "icon": "refresh",
-              "title": "Instant rollback",
-              "description": "Something goes wrong? The copy is throwaway. Delete it with one command. The real servers were never at risk. No rollback steps. No downtime."
+              "rediacc": "Isolated copy: its own network and Docker daemon, outbound traffic limited to container registries"
             }
           ]
         },
@@ -5261,13 +4751,12 @@
         "blurb": "Keep data as long as the law requires",
         "meta": {
           "title": "Retention Compliance - Legal Data Retention | Rediacc",
-          "description": "Configurable retention policies that meet compliance requirements. HIPAA, SOC2, GDPR: covered by default.",
-          "keywords": "retention compliance, data retention, HIPAA compliance, SOC2, GDPR, backup retention, audit-ready, compliance automation"
+          "description": "Set how long to keep backups, down to yearly copies. Preview what the next clean-up would delete before it runs.",
+          "keywords": "backup retention, data retention, keep rules, retention preview, backup cleanup, audit, yearly copies"
         },
         "hero": {
           "title": "Keep data as long as the law requires",
-          "subtitle": "Set how long to keep backups, down to yearly copies. Rediacc keeps them that long, then cleans up, and <span class=\"sp-emphasis\">shows what goes before it goes</span>.",
-          "ctaLabel": "Set retention rules"
+          "line": "Set how long to keep backups, down to yearly copies, and preview what the next clean-up would delete before it runs."
         },
         "problem": {
           "title": "Compliance failures are expensive",
@@ -5293,33 +4782,6 @@
             }
           ]
         },
-        "calculator": {
-          "title": "What does manual compliance cost?",
-          "description": "Drag the sliders to match the environment. See the real cost of manual retention management.",
-          "headerTitle": "Calculate compliance exposure",
-          "sliders": {
-            "audits": "Compliance audits per year",
-            "hours": "Hours per audit (manual prep)",
-            "data": "Data volume (TB)"
-          },
-          "withoutTag": "Without Rediacc",
-          "withTag": "With Rediacc",
-          "results": {
-            "prepHours": "Audit prep hours / year",
-            "gaps": "Compliance gaps (est.)",
-            "penalty": "Penalty risk per gap",
-            "labor": "Manual retention labor"
-          },
-          "annualLabel": "Annual compliance cost",
-          "withResults": {
-            "prepHours": "4 hrs",
-            "gaps": "0",
-            "penalty": "$0",
-            "labor": "$0"
-          },
-          "withAnnual": "$0",
-          "footnote": "Prep hours: audits × hours per audit. Gaps: 1 gap per 5 TB of manually managed data (conservative estimate). Penalty: $50K per gap (median GDPR fine for SMB). Labor: prep hours × $200/hr (senior engineer). The average data breach costs $4.88M (IBM 2024). Rediacc generates audit-ready reports instantly: 2 hours per audit, automated policy enforcement."
-        },
         "howItWorks": {
           "title": "One command. Full compliance.",
           "steps": [
@@ -5338,68 +4800,11 @@
               "description": "Run rdc backup retention preview my-app to see what the rules keep and what they drop, before anything is deleted.",
               "icon": "clipboard-check"
             }
-          ],
-          "costVisual": {
-            "wasteful": {
-              "cardClass": "config",
-              "title": "Retention Policies",
-              "status": "Configured",
-              "items": [
-                {
-                  "name": "HIPAA",
-                  "detail": "7 years"
-                },
-                {
-                  "name": "SOC2",
-                  "detail": "5 years"
-                },
-                {
-                  "name": "GDPR",
-                  "detail": "3 years"
-                },
-                {
-                  "name": "Internal",
-                  "detail": "1 year"
-                }
-              ],
-              "footerLeft": "4 policies",
-              "footerRight": "Auto-cleanup: ON"
-            },
-            "efficient": {
-              "cardClass": "compliant",
-              "title": "Compliance Status",
-              "status": "Compliant",
-              "items": [
-                {
-                  "name": "HIPAA",
-                  "detail": "2,555 backups"
-                },
-                {
-                  "name": "SOC2",
-                  "detail": "1,825 backups"
-                },
-                {
-                  "name": "GDPR",
-                  "detail": "1,095 backups"
-                },
-                {
-                  "name": "Internal",
-                  "detail": "365 backups"
-                }
-              ],
-              "footerLeft": "100% compliant",
-              "footerRight": "Audit-ready"
-            },
-            "arrow": {
-              "label": "Enforce",
-              "detail": "24/7",
-              "icon": "shield-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why spreadsheet compliance fails",
-          "description": "Spreadsheet compliance means tracking backup dates by hand, running cleanup scripts, and hoping nothing slipped before the auditor shows up. Rediacc keeps, checks, and cleans up backups <span class=\"sp-emphasis\">on its own</span>. No human steps.",
+          "description": "Spreadsheet compliance means tracking backup dates by hand, running cleanup scripts, and hoping nothing slipped before the auditor shows up. Rediacc keeps and cleans up backups <span class=\"sp-emphasis\">by the rules you set</span>, and previews what the next clean-up would delete.",
           "traditionalLabel": "Manual Retention Management",
           "rediaccLabel": "Rediacc Retention",
           "rows": [
@@ -5412,12 +4817,12 @@
               "rediacc": "Automatic cleanup, zero manual steps"
             },
             {
-              "traditional": "3-6 weeks audit preparation",
+              "traditional": "Audit preparation by hand, from spreadsheets and scripts",
               "rediacc": "Preview what a rule keeps or drops via rdc backup retention preview"
             },
             {
               "traditional": "No proof backups are restorable",
-              "rediacc": "Every kept backup checked daily"
+              "rediacc": "A daily check restores one repository in full from the store, rotating through the repositories"
             }
           ]
         },
@@ -5440,16 +4845,6 @@
               "name": "Checks that kept backups still work",
               "values": ["cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0]
-            },
-            {
-              "name": "Instant audit-ready reports",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [12, 13, 14, 15, 0]
-            },
-            {
-              "name": "Covers HIPAA, SOC2, and GDPR",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [16, 17, 18, 19, 0]
             },
             {
               "name": "Runs on owned servers",
@@ -5572,8 +4967,7 @@
         },
         "hero": {
           "title": "When AWS goes down, the business stays up",
-          "subtitle": "Backups live on more than one site. When one cloud goes down, <span class=\"sp-emphasis\">restoring on another is one command</span>.",
-          "ctaLabel": "Start staying online"
+          "line": "Backups sit on more than one site, so when one cloud goes down you restore on another with one command."
         },
         "problem": {
           "title": "Single-cloud is a single point of failure",
@@ -5626,33 +5020,6 @@
             "newSteps": ["Detect", "One command", "Online"]
           }
         },
-        "calculator": {
-          "title": "What does a cloud outage cost?",
-          "description": "Drag the sliders to match the business. See the real cost of single-cloud dependency.",
-          "headerTitle": "Calculate outage exposure",
-          "sliders": {
-            "rev": "Revenue per hour ($K)",
-            "hours": "Outage hours per year",
-            "failover": "Manual failover time (hours)"
-          },
-          "withoutTag": "Without Rediacc",
-          "withTag": "With Rediacc",
-          "results": {
-            "revenue": "Revenue lost to outages",
-            "labor": "Failover labor cost",
-            "churn": "Customer churn (est.)",
-            "sla": "SLA penalty risk"
-          },
-          "annualLabel": "Annual outage cost",
-          "withResults": {
-            "revenue": "$0",
-            "labor": "$0",
-            "churn": "$0",
-            "sla": "$0"
-          },
-          "withAnnual": "$0",
-          "footnote": "Revenue loss: hourly revenue × outage hours. Failover labor: 3 engineers × failover hours × $200/hr × incidents. Customer churn: 20% of direct revenue loss (conservative estimate). SLA penalty: 10% of revenue lost. ITIC 2024 found 41% of enterprises report hourly downtime costs of $1M–$5M. Rediacc’s <30s automatic failover eliminates extended outage windows."
-        },
         "howItWorks": {
           "title": "One command. Always online.",
           "steps": [
@@ -5671,106 +5038,29 @@
               "description": "Run rdc backup restore on a healthy machine at another site. The repository comes back from the backups already stored there.",
               "icon": "refresh"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "Primary (us-east-1)",
-              "status": "Down",
-              "cardClass": "down",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": ":443"
-                },
-                {
-                  "name": "api-server",
-                  "port": ":8080"
-                },
-                {
-                  "name": "postgres",
-                  "port": ":5432"
-                },
-                {
-                  "name": "redis",
-                  "port": ":6379"
-                }
-              ],
-              "containerCount": "8 containers",
-              "size": "Unreachable"
-            },
-            "clone": {
-              "title": "Secondary (eu-west-1)",
-              "status": "Active",
-              "cardClass": "restored",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": ":443"
-                },
-                {
-                  "name": "api-server",
-                  "port": ":8080"
-                },
-                {
-                  "name": "postgres",
-                  "port": ":5432"
-                },
-                {
-                  "name": "redis",
-                  "port": ":6379"
-                }
-              ],
-              "containerCount": "8 containers",
-              "size": "380 GB"
-            },
-            "arrow": {
-              "label": "Failover",
-              "time": "One command",
-              "icon": "refresh-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
-          "title": "Why cross-cloud replication is fast and cheap",
-          "description": "Rediacc only copies the data that changed since last time. Take a 380 GB setup where a little changes today: only the changed cells move, not the whole 380 GB. It can run all the time or on a schedule.",
+          "title": "Why cross-cloud backup stays small",
+          "description": "Rediacc only copies what changed since last time: the changed 4 MiB cells move, not the whole setup. It can run on a schedule.",
           "traditionalLabel": "Traditional approach",
-          "rediaccLabel": "Rediacc (btrfs send/receive)",
+          "rediaccLabel": "Rediacc (changed cells only)",
           "rows": [
             {
-              "traditional": "Copies the full server image: 380 GB every sync, takes hours",
-              "rediacc": "Copies only what changed: about 2.4 GB a day"
+              "traditional": "Copies the full server image on every sync",
+              "rediacc": "Copies only the 4 MiB cells that changed"
             },
             {
               "traditional": "Locked to one vendor (AWS to AWS, Azure to Azure)",
               "rediacc": "Works anywhere: any Linux machine to any Linux machine"
             },
             {
-              "traditional": "Manual DNS switch: 15-60 minutes of engineer time",
+              "traditional": "Manual rebuild and DNS switch on the other site",
               "rediacc": "Restore on another site with one command"
             },
             {
-              "traditional": "Data-out fees: $0.09/GB, ~$34/sync for 380 GB full image",
-              "rediacc": "Data-out fees: $0.09/GB, ~$0.22/sync for 2.4 GB incremental diff"
-            }
-          ]
-        },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
-            {
-              "icon": "cloud",
-              "title": "Ready on another site",
-              "description": "One cloud fails and the backups on another are ready to restore. It works with the backup destinations already configured."
-            },
-            {
-              "icon": "layers",
-              "title": "More than one cloud by default",
-              "description": "AWS, Azure, GCP, Hetzner, or bare metal. Mix and match freely. Any Linux machine with our storage engine can be a backup target. Whole Kubernetes clusters can move too, with a short cutover."
-            },
-            {
-              "icon": "lock",
-              "title": "No vendor lock-in",
-              "description": "Move between clouds at any time. The saved copies use an open format. No locked-in agents. It is standard btrfs, built into Linux since 2013."
+              "traditional": "Data-out fees ($0.09/GB for S3 to the internet) on every full copy",
+              "rediacc": "Only changed cells leave the site, so the fee follows the change, not the size"
             }
           ]
         },
@@ -5793,11 +5083,6 @@
               "name": "Sends only changes",
               "values": ["cross", "check", "check", "check", "rediacc"],
               "refs": [0, 7, 8, 9, 0]
-            },
-            {
-              "name": "Fail over from any provider to any other",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
             },
             {
               "name": "Self-hosted, no cloud agent",
@@ -5893,8 +5178,7 @@
         },
         "hero": {
           "title": "Test failover before it is needed",
-          "subtitle": "Run a fake disaster on a <span class=\"sp-emphasis\">safe copy of the systems</span>. See if recovery really works. Find the gaps before a real outage does.",
-          "ctaLabel": "Start testing failover"
+          "line": "Restore a drill copy of the app on a standby machine and see whether it passes its health checks, while the live app keeps serving."
         },
         "problem": {
           "title": "Untested failover is just a hope",
@@ -5944,42 +5228,15 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Run test", "Minutes", "Report"]
+            "newSteps": ["Run the drill", "Health checks", "Pass or fail"]
           }
-        },
-        "calculator": {
-          "title": "What does untested failover cost?",
-          "description": "Drag the sliders to match the business. See the real cost of hoping a DR plan works.",
-          "headerTitle": "Calculate DR test gap exposure",
-          "sliders": {
-            "services": "Critical services",
-            "hours": "Expected downtime if failover fails (hours)",
-            "rev": "Revenue per hour ($K)"
-          },
-          "withoutTag": "Without Testing",
-          "withTag": "With Rediacc Testing",
-          "results": {
-            "revenue": "Revenue at risk per incident",
-            "labor": "Manual recovery labor",
-            "churn": "Customer churn (est.)",
-            "compliance": "Compliance penalty risk"
-          },
-          "annualLabel": "Annual DR failure exposure",
-          "withResults": {
-            "revenue": "$0",
-            "labor": "$0",
-            "churn": "$0",
-            "compliance": "$0"
-          },
-          "withAnnual": "$0",
-          "footnote": "Revenue risk: hourly revenue × expected downtime hours. Recovery labor: 3 engineers × downtime hours × $200/hr × 3 services each. Churn: 20% of revenue at risk (conservative estimate). Compliance: 10% of revenue lost. Only 13% of organizations use orchestrated DR workflows (Veeam 2024). With monthly automated testing, gaps are caught and fixed before they matter."
         },
         "howItWorks": {
           "title": "One command. Full confidence.",
           "steps": [
             {
               "title": "Simulate",
-              "description": "Run one command. We break a safe copy of the setup on purpose. Live systems never even notice.",
+              "description": "Run one command. A drill copy of the setup is restored on a standby machine. The live systems are not touched.",
               "icon": "flask"
             },
             {
@@ -5992,109 +5249,33 @@
               "description": "Get a clear pass or fail from the health checks, service by service. Fix the gaps before they turn into real outages.",
               "icon": "check-circle"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "Primary (us-east-1)",
-              "status": "Test Mode",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": ":443"
-                },
-                {
-                  "name": "api-server",
-                  "port": ":8080"
-                },
-                {
-                  "name": "mariadb",
-                  "port": ":3306"
-                },
-                {
-                  "name": "redis",
-                  "port": ":6379"
-                }
-              ],
-              "containerCount": "Simulated failure",
-              "size": "380 GB"
-            },
-            "clone": {
-              "title": "✓ TEST PASSED",
-              "status": "Passed",
-              "cardClass": "verified",
-              "services": [
-                {
-                  "name": "RTO",
-                  "port": "Seconds"
-                },
-                {
-                  "name": "RPO",
-                  "port": "0 bytes"
-                },
-                {
-                  "name": "Services",
-                  "port": "8/8"
-                },
-                {
-                  "name": "Status",
-                  "port": "PASS"
-                }
-              ],
-              "containerCount": "All checks passed",
-              "size": ""
-            },
-            "arrow": {
-              "label": "Simulate",
-              "time": "Minutes",
-              "icon": "flask-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why traditional DR testing fails",
-          "description": "Old-school DR tests need production downtime, a room full of engineers, and weeks of planning. Rediacc clones a whole setup <span class=\"sp-emphasis\">in seconds</span>. The test runs on the copy. Production never stops.",
+          "description": "Old-school DR tests need production downtime, a room full of engineers, and weeks of planning. Rediacc restores the setup as a separate copy. The test runs on the copy. Production keeps serving.",
           "traditionalLabel": "Traditional DR Testing",
           "rediaccLabel": "Rediacc DR Testing",
           "rows": [
             {
               "traditional": "Needs production downtime",
-              "rediacc": "Tests on an isolated copy, zero production impact"
+              "rediacc": "Tests on a separate copy while production keeps serving"
             },
             {
               "traditional": "3-5 days to plan, assemble team, execute",
-              "rediacc": "One command, automated"
+              "rediacc": "One command"
             },
             {
               "traditional": "Tested once a year (if ever), quarterly at best",
-              "rediacc": "Monthly, or via cron/CI: test as often as the deploys happen"
+              "rediacc": "Monthly, or from cron or CI: as often as the deploys happen"
             },
             {
               "traditional": "Manual checks: someone decides it 'looks right'",
-              "rediacc": "Automated health checks: pass or fail with exact numbers"
+              "rediacc": "Automated health checks: pass or fail per service"
             },
             {
               "traditional": "Kubernetes DR drill: keep a second cluster in sync, then hope",
               "rediacc": "Fork the whole cluster in about 85 seconds while the parent keeps serving, and run the drill on the copy"
-            }
-          ]
-        },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
-            {
-              "icon": "shield",
-              "title": "Safe simulations",
-              "description": "Test failover without touching production. The test runs on an instant copy. Live services never stop."
-            },
-            {
-              "icon": "eye",
-              "title": "Full visibility",
-              "description": "See exactly what happens during recovery, step by step. Every service, every port, every health check gets logged with exact times."
-            },
-            {
-              "icon": "check-circle",
-              "title": "Confidence before chaos",
-              "description": "Know the plan works before it is needed. The test fits right into a CI pipeline. A failure raises an alert, long before it matters."
             }
           ]
         },
@@ -6127,21 +5308,6 @@
               "name": "One-command drill",
               "values": ["cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0]
-            },
-            {
-              "name": "Automated pass or fail report",
-              "values": ["cross", "check", "check", "cross", "rediacc"],
-              "refs": [0, 6, 7, 0, 0]
-            },
-            {
-              "name": "CI/CD integration",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
-            },
-            {
-              "name": "Cross-cloud testing",
-              "values": ["cross", "check", "check", "cross", "rediacc"],
-              "refs": [0, 8, 9, 0, 0]
             },
             {
               "name": "Self-hosted on owned servers",
@@ -6207,16 +5373,15 @@
       },
       "backupVerification": {
         "label": "Backup Verification",
-        "blurb": "Every backup verified automatically",
+        "blurb": "Prove a backup restores before you need it",
         "meta": {
           "title": "Backup Verification - Automated Validation | Rediacc",
-          "description": "Don’t wait for a disaster to find out a backup is corrupted. Rediacc checks every backup the moment it’s created.",
+          "description": "Don’t wait for a disaster to find out a backup is corrupted. Rediacc restores a test copy from the store and compares it with the source.",
           "keywords": "backup verification, backup testing, restore verification, backup integrity, automated backup check, btrfs clone, backup health check"
         },
         "hero": {
-          "title": "Every backup verified. Automatically.",
-          "subtitle": "Don’t wait for a disaster to find out a backup is corrupted. Rediacc <span class=\"sp-emphasis\">checks every backup</span> the moment it’s created.",
-          "ctaLabel": "Start verifying backups"
+          "title": "Prove a backup restores before you need it",
+          "line": "A test restore from the store is compared with the source, so you know a backup opens before you need it."
         },
         "problem": {
           "title": "Corrupted backups are worse than no backups",
@@ -6242,33 +5407,6 @@
             }
           ]
         },
-        "calculator": {
-          "title": "What do unverified backups cost?",
-          "description": "Drag the sliders to match the environment. See the real cost of trusting “backup completed.”",
-          "headerTitle": "Calculate backup risk exposure",
-          "sliders": {
-            "jobs": "Backup jobs per week",
-            "corruption": "Estimated corruption rate (%)",
-            "recovery": "Recovery time if undetected (hours)"
-          },
-          "withoutTag": "Without Verification",
-          "withTag": "With Rediacc",
-          "results": {
-            "corrupted": "Corrupted backups / year",
-            "undetected": "Undetected until disaster",
-            "recoveryCost": "Recovery failure cost",
-            "dataLoss": "Data loss risk (records)"
-          },
-          "annualLabel": "Annual data risk",
-          "withResults": {
-            "corrupted": "0 undetected",
-            "undetected": "0",
-            "recoveryCost": "$0",
-            "dataLoss": "0"
-          },
-          "withAnnual": "$0",
-          "footnote": "Corrupted backups: weekly jobs × 52 × corruption rate. Recovery failure: corrupted backups × recovery hours × $100/hr (staff + lost productivity). Data loss: corrupted backups × 8 records at risk per incident × $173/record (IBM Cost of a Data Breach Report 2024). With daily automated verification, corruption is caught within 24 hours, before it compounds."
-        },
         "howItWorks": {
           "title": "One command. Zero surprises.",
           "steps": [
@@ -6287,91 +5425,35 @@
               "description": "If a backup or a check fails, the account gets a daily digest email. rdc machine health shows the failure too and exits non-zero.",
               "icon": "bell"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "daily-2026-02-27",
-              "status": "Unverified",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": "1.2 GB"
-                },
-                {
-                  "name": "mariadb",
-                  "port": "84 GB"
-                },
-                {
-                  "name": "api-server",
-                  "port": "3.4 GB"
-                },
-                {
-                  "name": "redis",
-                  "port": "2.1 GB"
-                }
-              ],
-              "containerCount": "380 GB total",
-              "size": "02:00 UTC"
-            },
-            "clone": {
-              "title": "daily-2026-02-27",
-              "status": "Verified",
-              "cardClass": "verified",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": "HTTP 200"
-                },
-                {
-                  "name": "mariadb",
-                  "port": "SELECT 1"
-                },
-                {
-                  "name": "api-server",
-                  "port": "/health"
-                },
-                {
-                  "name": "redis",
-                  "port": "PONG"
-                }
-              ],
-              "containerCount": "8/8 healthy",
-              "size": "Integrity: 100%"
-            },
-            "arrow": {
-              "label": "Verify",
-              "time": "Seconds",
-              "icon": "check-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why “backup completed” isn’t enough",
-          "description": "Most backup tools just check that files got written. Rediacc goes further. It copies the backup, boots every container, and runs health checks on every service. Then it reports pass or fail. This is not a file fingerprint check. It’s a <span class=\"sp-emphasis\">full restore test</span>.",
+          "description": "Most backup tools just check that files got written. Rediacc restores a test copy straight from the store, compares it with the source, records the result and deletes the copy. This is not a file fingerprint check. It’s a <span class=\"sp-emphasis\">real test restore</span>.",
           "traditionalLabel": "Traditional Backup Verification",
           "rediaccLabel": "Rediacc Verification",
           "rows": [
             {
               "traditional": "File fingerprint check, file integrity only",
-              "rediacc": "Full restore, boot, and health check, real service integrity"
+              "rediacc": "A test restore compared with the source: the backup is shown to open"
             },
             {
               "traditional": "“Backup completed” status, no proof it restores",
-              "rediacc": "Actually restores to an isolated copy and checks every endpoint"
+              "rediacc": "Restores a throwaway copy from the store and records the verdict"
             },
             {
               "traditional": "Manual spot-check, quarterly at best",
-              "rediacc": "Automatic and daily, every backup, every time"
+              "rediacc": "Every run spot-checks its upload, and a daily check verifies one repository in full, rotating through them"
             },
             {
-              "traditional": "Requires separate test environment and hours of setup",
-              "rediacc": "Instant copy in seconds, almost no extra storage"
+              "traditional": "Requires a separate test environment and hours of setup",
+              "rediacc": "One flag on one command: rdc backup verify my-app --restore-test"
             }
           ]
         },
         "comparison": {
           "title": "Backup verification compared",
-          "description": "Most backup tools report that the backup completed. None prove it restores. That’s the gap.",
+          "description": "Most backup tools report that the backup completed. Rediacc also restores a test copy and compares it with the source.",
           "capabilityLabel": "Capability",
           "features": [
             {
@@ -6380,17 +5462,7 @@
               "refs": [4, 0, 0, 0, 0]
             },
             {
-              "name": "Full service health check",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
-            },
-            {
               "name": "Daily automatic testing",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
-            },
-            {
-              "name": "Instant copy for testing, no extra storage",
               "values": ["cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0]
             },
@@ -6398,11 +5470,6 @@
               "name": "File fingerprint check",
               "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [5, 6, 7, 8, 0]
-            },
-            {
-              "name": "Alert integrations",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [9, 10, 11, 12, 0]
             },
             {
               "name": "Self-hosted on owned servers",
@@ -6492,12 +5559,11 @@
         },
         "hero": {
           "title": "Fix vulnerabilities before attackers arrive",
-          "subtitle": "Test the patch on an <span class=\"sp-emphasis\">exact copy of production</span> first. Then deploy the fix for real, knowing it works.",
-          "ctaLabel": "Start fixing vulnerabilities"
+          "line": "Find which apps are exposed, try the fix on a copy of production, then apply it for real."
         },
         "problem": {
           "title": "Patching in production is a gamble",
-          "description": "A vulnerability lands. It has to be patched. But will the patch break something? Production is no place to test, and the staging copy is 3 weeks behind. So the fix gets rushed on hope, or it waits and the exposure continues. Neither one is good. Both cost money.",
+          "description": "A vulnerability lands. It has to be patched. But will the patch break something? Production is no place to test, and the staging copy is behind. So the fix gets rushed on hope, or it waits and the exposure continues. Neither one is good. Both cost money.",
           "statCallouts": [
             {
               "number": "30.6 days",
@@ -6543,45 +5609,25 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Copy + patch", "Minutes", "Verified", "Deploy"]
+            "newSteps": ["Check exposure", "Fix on a copy", "Apply for real"]
           }
-        },
-        "calculator": {
-          "title": "What is slow patching costing?",
-          "description": "Every day a vulnerability sits unpatched is a day of exposure. Every rushed patch risks a production incident.",
-          "headerTitle": "Remediation cost calculator",
-          "sliders": {
-            "vulns": "Vulnerabilities found / month",
-            "fixDays": "Avg fix time without clone (days)"
-          },
-          "withoutTag": "Without Rediacc",
-          "withTag": "With Rediacc",
-          "results": {
-            "exposure": "Exposure per vuln",
-            "failedPatches": "Failed patches / year",
-            "labor": "Remediation labor"
-          },
-          "annualLabel": "Annual remediation cost",
-          "withResults": {},
-          "withAnnual": "",
-          "footnote": "Model: Traditional remediation labor at $150/hr avg (security engineer time for impact assessment, staging setup, testing, rollback). Failed patches estimated at 25% based on industry experience. Rediacc reduces fix time to <1 day with clone-based verification, eliminating patch failures."
         },
         "howItWorks": {
           "title": "One command. Verified fixes.",
           "steps": [
             {
               "title": "Detect",
-              "description": "A scan finds a problem: a CVE, a bad setting, or an exposed service. The worst ones come first.",
+              "description": "Check every running container against a signed advisory. Each one gets a verdict: exposed, vulnerable but unreachable, unaffected or unknown.",
               "icon": "eye"
             },
             {
               "title": "Copy + Patch",
-              "description": "Copy production in seconds. Apply the fix to the copy. Run full tests against real data and settings.",
+              "description": "Copy production in seconds. Apply the fix to the copy and run your tests against real data and settings.",
               "icon": "copy"
             },
             {
               "title": "Verify + Deploy",
-              "description": "Check that the hole is closed and nothing else broke. Deploy to production with confidence. Then delete the copy.",
+              "description": "Check that the hole is closed and nothing else broke. Then apply the fix in production and delete the copy.",
               "icon": "check-circle"
             }
           ],
@@ -6635,45 +5681,25 @@
         },
         "techDiff": {
           "title": "Why copy-based patching works",
-          "description": "Old patching needs a staging copy that matches production. But staging drifts within days. Rediacc makes an instant copy of the real production setup <span class=\"sp-emphasis\">in seconds</span>. Apply the patch on the copy. Test it against real data and real settings. If it works, deploy to production. If it fails, throw the copy away. Production stays untouched.",
+          "description": "Old patching needs a staging copy that matches production. But staging drifts within days. Rediacc makes a copy of the real production setup <span class=\"sp-emphasis\">in seconds</span>. Apply the patch on the copy. Test it against real data and real settings. If it works, deploy to production. If it fails, throw the copy away. Production stays untouched.",
           "traditionalLabel": "Traditional patching",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
               "traditional": "Staging (weeks old, drifted from production)",
-              "rediacc": "Production copy (seconds old, 100% match)"
+              "rediacc": "A copy of production, made when you need it"
             },
             {
               "traditional": "Days to weeks (staging setup + testing)",
-              "rediacc": "Minutes (copy, patch, verify)"
+              "rediacc": "A copy takes seconds; the testing takes as long as your tests"
             },
             {
               "traditional": "Untested patches can break production",
-              "rediacc": "0%, failures caught on the copy and thrown away"
+              "rediacc": "Failures show up on the copy, which is thrown away"
             },
             {
               "traditional": "Hope the rollback script works",
               "rediacc": "Delete the copy, production never changed"
-            }
-          ]
-        },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
-            {
-              "icon": "shield",
-              "title": "Safe patching",
-              "description": "Test every fix on an exact copy of production before deploying. If the patch breaks something, throw the copy away. Production untouched."
-            },
-            {
-              "icon": "clock",
-              "title": "Same-day fixes",
-              "description": "Go from a new CVE to a tested production fix in minutes. No more month-long exposure."
-            },
-            {
-              "icon": "check-circle",
-              "title": "Full verification",
-              "description": "Every patch gets a full check: CVE re-scan, service health, regression tests, and TLS. All on real production data."
             }
           ]
         },
@@ -6702,16 +5728,15 @@
       },
       "aiPentesting": {
         "label": "AI Pentesting",
-        "blurb": "Clone production. Let AI attack it.",
+        "blurb": "Clone production. Attack the copy.",
         "meta": {
           "title": "AI Pentesting - Automated Security Testing | Rediacc",
-          "description": "Create identical copies of the infrastructure and run AI-powered penetration tests, without risking production.",
-          "keywords": "ai pentesting, penetration testing, security testing, vulnerability scanning, clone attack"
+          "description": "Make an isolated copy of production with no stored secrets and registry-only network access. Attack the copy, then delete it, without risking production.",
+          "keywords": "pentesting, penetration testing, security testing, vulnerability scanning, clone attack"
         },
         "hero": {
-          "title": "Clone production. Let AI attack it.",
-          "subtitle": "Make an exact copy of the servers. Let AI attack the copy. The real systems <span class=\"sp-emphasis\">never get touched</span>.",
-          "ctaLabel": "Start an AI pentest"
+          "title": "Clone production. Attack the copy.",
+          "line": "Fork production into a copy with no stored secrets, point your attack tools at it, then delete it."
         },
         "problem": {
           "title": "Pentesting production is never risk-free",
@@ -6761,50 +5786,25 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Run pentest", "Seconds", "7 weak spots found"]
+            "newSteps": ["Fork production", "Attack the copy", "Delete it"]
           }
-        },
-        "calculator": {
-          "title": "What is vulnerability exposure costing?",
-          "description": "Every day a vulnerability sits unpatched is a day the infrastructure is exposed. Calculate the risk window.",
-          "headerTitle": "Security exposure calculator",
-          "sliders": {
-            "servers": "Servers in scope",
-            "frequency": "Pentest frequency / year",
-            "fixDays": "Avg vulnerability fix time (days)"
-          },
-          "withoutTag": "WITHOUT REDIACC",
-          "withTag": "WITH REDIACC",
-          "results": {
-            "exposure": "Exposure per vuln",
-            "blindspot": "Blind spot",
-            "pentestCost": "Pentest cost"
-          },
-          "annualLabel": "Annual security cost",
-          "withResults": {
-            "exposure": "Exposure per vuln",
-            "blindspot": "Blind spot",
-            "pentestCost": "Pentest cost"
-          },
-          "withAnnual": "Annual security cost",
-          "footnote": "Model: Traditional pentest cost at ~$15K per engagement per ~10 servers. Blind spot = % of year without active scanning. Rediacc cost based on $20/server/month for continuous automated testing."
         },
         "howItWorks": {
           "title": "One command. Zero risk.",
           "steps": [
             {
               "title": "Clone",
-              "description": "Make an exact copy of production in seconds. It's a real copy, not a guess. Our storage engine does it without using extra disk space.",
+              "description": "Make an exact copy of production in seconds. It has no stored secrets, and its outgoing traffic is limited to container registries. It shares disk space with the original.",
               "icon": "copy"
             },
             {
               "title": "Attack",
-              "description": "Let AI attack the copy. It runs port scans, SQL injection, and known-bug checks. Real attacks against real data.",
+              "description": "Point your own attack tools at the copy: port scans, injection tests, known-bug checks. Rediacc supplies the isolated copy; the attacker is yours.",
               "icon": "shield"
             },
             {
               "title": "Fix",
-              "description": "Get a ranked list of weak spots. Fix them before attackers do. Then throw the copy away. Production was never touched.",
+              "description": "Fix what the test found. Then throw the copy away. Production was never touched.",
               "icon": "check-circle"
             }
           ],
@@ -6858,21 +5858,21 @@
         },
         "techDiff": {
           "title": "Why this works",
-          "description": "Old-school pentests hit a staging copy. That copy drifts from production within days. So the test misses real holes. We copy actual production instead. Same data, same setup, <span class=\"sp-emphasis\">same weak spots</span>. We attack that copy, then delete it. The live systems stay safe.",
+          "description": "Old-school pentests hit a staging copy. That copy drifts from production within days. So the test misses real holes. Rediacc forks actual production instead. Same data, same setup, <span class=\"sp-emphasis\">same weak spots</span>. Attack that copy, then delete it. The live systems stay safe.",
           "traditionalLabel": "Traditional pentesting",
-          "rediaccLabel": "Rediacc (attacks a production copy)",
+          "rediaccLabel": "Rediacc (a production copy to attack)",
           "rows": [
             {
               "traditional": "Staging copy (weeks old, drifted from real)",
-              "rediacc": "Production copy (seconds old, 100% match)"
+              "rediacc": "A copy of production, made when you need it"
             },
             {
               "traditional": "High risk (testing live) or none (but wrong)",
-              "rediacc": "Zero. The copy is throwaway."
+              "rediacc": "The copy is throwaway; production is not touched"
             },
             {
               "traditional": "Cleaned-up or fake data",
-              "rediacc": "Real production data (kept isolated)"
+              "rediacc": "Real production data. Credentials baked into an image or volume are copied too"
             },
             {
               "traditional": "Days to weeks for staging",
@@ -6880,39 +5880,15 @@
             },
             {
               "traditional": "1-2x per year (manual)",
-              "rediacc": "Continuous (automatic, every deploy)"
-            },
-            {
-              "traditional": "$15,000-$50,000 per engagement",
-              "rediacc": "$0 extra (automatic)"
-            }
-          ]
-        },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
-            {
-              "icon": "shield",
-              "title": "Zero production risk",
-              "description": "Attack a throwaway copy, not production. Crash it. Break it. Exploit it. The live systems stay safe."
-            },
-            {
-              "icon": "server",
-              "title": "Real production conditions",
-              "description": "Test against the real setup and real data. Not a cleaned-up staging copy that drifted months ago."
-            },
-            {
-              "icon": "clock",
-              "title": "Continuous, not annual",
-              "description": "Run a pentest on every deploy, every week, or every code change. No more waiting 6 months between manual tests."
+              "rediacc": "Whenever you run it: one command makes the copy"
             }
           ]
         },
         "bottomCta": {
           "title": "Find the weak spots before attackers do",
-          "description": "Run the first pentest. Create a free account.",
+          "description": "Fork production for the first attack test. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo fork production --tag pentest"
+          "command": "rdc repo fork production --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7233,24 +6209,17 @@
         "blurb": "Test security continuously, not annually",
         "meta": {
           "title": "Continuous Security Testing | Rediacc",
-          "description": "Run security tests every day on fresh production clones. Find vulnerabilities when they appear, not months later.",
-          "keywords": "continuous security testing, daily pentesting, automated security, vulnerability detection"
+          "description": "Check every running container against signed security advisories, on any schedule. Fork production for a safe copy to test against.",
+          "keywords": "continuous security testing, advisory check, automated security, vulnerability detection"
         },
         "hero": {
           "title": "Test security continuously. Not annually.",
-          "subtitle": "We test security <span class=\"sp-emphasis\">every day</span> on a fresh copy of the live systems. Holes surface the day they show up, not months later.",
-          "ctaLabel": "Start testing continuously"
+          "line": "Check every running container against signed advisories as often as you run one command, not once a year."
         },
         "problem": {
-          "title": "A once-a-year test leaves 364 days open",
+          "title": "A once-a-year test leaves the rest of the year open",
           "description": "Here's the thing about a once-a-year security test. It checks the systems on one day. The findings get fixed. But what about the bug shipped next week? Or the setting someone changes next month? Nobody is watching. Attackers don't wait for a yearly review. Every day between tests is a day wide open.",
           "statCallouts": [
-            {
-              "number": "364 days",
-              "source": "Industry standard: 365 days minus testing window",
-              "ref": 0,
-              "text": "left open between yearly tests"
-            },
             {
               "number": "30.6 days",
               "source": "Qualys TruRisk Research Report 2023",
@@ -7285,37 +6254,12 @@
               },
               {
                 "day": "Reality",
-                "text": "364 days blind"
+                "text": "Months with no testing"
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Daily scans", "0 days", "Zero blind spots"]
+            "newSteps": ["Run the check on a schedule", "A verdict per container"]
           }
-        },
-        "calculator": {
-          "title": "What is the exposure window costing?",
-          "description": "The gap between annual pentests is the window attackers count on. Calculate how much risk it carries.",
-          "headerTitle": "Exposure window calculator",
-          "sliders": {
-            "servers": "Servers in scope",
-            "frequency": "Current pentest frequency / year",
-            "fixDays": "Avg vulnerability fix time (days)"
-          },
-          "withoutTag": "ANNUAL PENTESTING",
-          "withTag": "CONTINUOUS (REDIACC)",
-          "results": {
-            "exposure": "Days exposed / vuln",
-            "blindspot": "Blind spot window",
-            "pentestCost": "Annual pentest cost"
-          },
-          "annualLabel": "Annual security cost",
-          "withResults": {
-            "exposure": "Days exposed / vuln",
-            "blindspot": "Blind spot window",
-            "pentestCost": "Annual pentest cost"
-          },
-          "withAnnual": "Annual security cost",
-          "footnote": "Model: Traditional pentest at ~$15K per engagement per ~10 servers. Blind spot = % of year without active scanning. Rediacc at $20/server/month for daily automated testing. Exposure = gap between discovery cycles + fix time."
         },
         "howItWorks": {
           "title": "One command. Daily coverage.",
@@ -7331,7 +6275,7 @@
               "icon": "copy"
             },
             {
-              "title": "Report + Alert",
+              "title": "Verdicts",
               "description": "Each container gets a verdict: exposed, vulnerable but unreachable, unaffected or unknown. The advisory is signature-checked before any probe runs.",
               "icon": "clipboard-check"
             }
@@ -7381,53 +6325,25 @@
         },
         "techDiff": {
           "title": "Why continuous testing works",
-          "description": "Each test starts with a fresh copy of the live systems. The copy is built by our storage engine. It makes instant copies for <span class=\"sp-emphasis\">almost no extra space</span>. We run the full AI attack on that copy and return a ranked report with trends. Then we delete the copy. No spare environment to keep up to date. No drift. No stale data. Every test checks exactly what's running for real right now.",
+          "description": "Each check reads the real, running containers: versions and config, not a spare copy that drifts. When you want to test further, one command forks production for a <span class=\"sp-emphasis\">throwaway copy</span> that shares disk space with the original. Then you delete it.",
           "traditionalLabel": "Scheduled annual testing",
-          "rediaccLabel": "Rediacc (continuous)",
+          "rediaccLabel": "Rediacc (on any schedule)",
           "rows": [
             {
               "traditional": "1-2 times a year (booked months ahead)",
-              "rediacc": "Daily, weekly, or on every release"
-            },
-            {
-              "traditional": "300-364 days per year",
-              "rediacc": "0 days, always covered"
+              "rediacc": "Daily, weekly, or the day an advisory lands"
             },
             {
               "traditional": "Spare setups drift within days",
-              "rediacc": "Fresh copy per test (seconds old)"
+              "rediacc": "The check reads what is running now"
             },
             {
               "traditional": "Year-over-year (if the reports were kept)",
-              "rediacc": "Day-by-day trend, compared automatically"
+              "rediacc": "A verdict per container, each time you run it"
             },
             {
               "traditional": "Schedule, scope, coordinate, review",
-              "rediacc": "One-time setup, then automated"
-            },
-            {
-              "traditional": "$15,000-$50,000 per engagement",
-              "rediacc": "$0 extra (just the server cost)"
-            }
-          ]
-        },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
-            {
-              "icon": "clock",
-              "title": "Daily coverage",
-              "description": "Catch holes the day they show up. Not 6 months later at the next audit. No more blind spots."
-            },
-            {
-              "icon": "check-circle",
-              "title": "Fully automated",
-              "description": "Copying, testing, reporting, and alerts all run on their own. Set the schedule once. The results just keep coming."
-            },
-            {
-              "icon": "trending-down",
-              "title": "Measurable improvement",
-              "description": "Watch the hole count drop over time. See security improve week by week, with reports that build themselves."
+              "rediacc": "One command, run from your own scheduler"
             }
           ]
         },
@@ -7460,8 +6376,7 @@
         },
         "hero": {
           "title": "Every action logged. Nothing hidden.",
-          "subtitle": "See who did what, when, and why. Every action lands in a record <span class=\"sp-emphasis\">nobody can fake</span>.",
-          "ctaLabel": "Start the audit trail"
+          "line": "Every change, refusal and secret reveal made through rdc is logged, and one command checks that no line was edited."
         },
         "problem": {
           "title": "There is no securing what cannot be seen",
@@ -7511,35 +6426,8 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Run audit", "Instant", "Complete report"]
+            "newSteps": ["Run verify", "One command", "Intact or the first edited line"]
           }
-        },
-        "calculator": {
-          "title": "What do audit gaps cost?",
-          "description": "Drag the sliders to match the environment. See the real cost of incomplete audit trails.",
-          "headerTitle": "Audit trail risk calculator",
-          "sliders": {
-            "audits": "Compliance audits per year",
-            "hours": "Hours to compile logs per audit",
-            "servers": "Servers managed"
-          },
-          "withoutTag": "SCATTERED LOGS",
-          "withTag": "WITH REDIACC",
-          "results": {
-            "compileHours": "Hours compiling logs / year",
-            "gaps": "Audit finding risk (gaps)",
-            "delayCost": "Investigation delay cost",
-            "penaltyCost": "Non-compliance penalty risk"
-          },
-          "annualLabel": "Annual audit risk cost",
-          "withResults": {
-            "compileHours": "Hours compiling logs / year",
-            "gaps": "Audit finding risk (gaps)",
-            "delayCost": "Investigation delay cost",
-            "penaltyCost": "Non-compliance penalty risk"
-          },
-          "withAnnual": "Annual audit risk cost",
-          "footnote": "Log compilation: audits × hours per audit at $200/hr. Audit gaps: estimated 1 per 5 servers without centralized logging. Investigation delay: gaps × $12,000 (extended breach investigation). Non-compliance: $5,000 per gap per audit. With Rediacc, one CLI command generates a complete, SHA-256 verified report in seconds."
         },
         "howItWorks": {
           "title": "One command. Complete visibility.",
@@ -7556,128 +6444,52 @@
             },
             {
               "title": "Report",
-              "description": "Open the portal activity page, filter any date range, and export it as JSON. An audit-ready report takes seconds.",
+              "description": "Read the log with rdc config audit log, narrowed by time, path or actor. Follow new entries live with rdc config audit tail.",
               "icon": "file-text"
-            }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "Operations",
-              "status": "Recording",
-              "services": [
-                {
-                  "name": "backup.create",
-                  "port": "02:00:14"
-                },
-                {
-                  "name": "backup.verify",
-                  "port": "02:00:47"
-                },
-                {
-                  "name": "key.rotate",
-                  "port": "14:22:08"
-                },
-                {
-                  "name": "restore.clone",
-                  "port": "09:15:33"
-                }
-              ],
-              "containerCount": "1,847 events",
-              "size": "27 days"
-            },
-            "clone": {
-              "title": "Audit Log",
-              "status": "Tamper-Evident",
-              "cardClass": "sealed",
-              "services": [
-                {
-                  "name": "backup.create",
-                  "port": "Signed"
-                },
-                {
-                  "name": "backup.verify",
-                  "port": "Signed"
-                },
-                {
-                  "name": "key.rotate",
-                  "port": "Signed"
-                },
-                {
-                  "name": "restore.clone",
-                  "port": "Signed"
-                }
-              ],
-              "containerCount": "100% verified",
-              "size": "Tamper-evident"
-            },
-            "arrow": {
-              "label": "Seal",
-              "time": "SHA-256",
-              "icon": "shield-arrow"
-            }
-          }
-        },
-        "techDiff": {
-          "title": "Why app logs aren't audit trails",
-          "description": "App logs are built for debugging. They can be edited, they miss things, and they live in many places. Our audit trail is built for compliance. Every action is <span class=\"sp-emphasis\">signed, kept in order</span>, and exports as one report.",
-          "traditionalLabel": "Editable application logs",
-          "rediaccLabel": "Rediacc audit trail",
-          "rows": [
-            {
-              "traditional": "Editable logs: the top admin can change or delete entries",
-              "rediacc": "Signed records: tampering is caught right away"
-            },
-            {
-              "traditional": "Spread across servers, formats, and keep-times",
-              "rediacc": "One audit chain per machine: export with one command"
-            },
-            {
-              "traditional": "Opt-in logging: events get missed or filtered out",
-              "rediacc": "Always on: every action is captured"
-            },
-            {
-              "traditional": "Hours to compile: matching data by hand across systems",
-              "rediacc": "Reports in seconds: any date range, any filter"
             }
           ]
         },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
+        "techDiff": {
+          "title": "Why app logs aren't audit trails",
+          "description": "App logs are built for debugging. They can be edited, they miss things, and they live in many places. The audit log is built for review. Every line carries the hash of the line before it, so <span class=\"sp-emphasis\">an edit shows up</span>.",
+          "traditionalLabel": "Editable application logs",
+          "rediaccLabel": "Rediacc audit log",
+          "rows": [
             {
-              "icon": "eye",
-              "title": "Complete visibility",
-              "description": "Every config change, refused command and secret reveal made through rdc. Each line is stamped with the time, the actor and the command."
+              "traditional": "Editable logs: the top admin can change or delete entries",
+              "rediacc": "Each line carries the hash of the one before: an edit or a deleted line breaks the chain"
             },
             {
-              "icon": "shield",
-              "title": "Tamper-evident logs",
-              "description": "Each entry is signed and linked to the one before it. Any edit breaks the signature chain and shows up. Auditors love that."
+              "traditional": "Spread across servers, formats, and keep-times",
+              "rediacc": "One log per config, read with rdc config audit log"
             },
             {
-              "icon": "file-text",
-              "title": "Instant reports",
-              "description": "Run one command. Get an audit-ready report for any date range. No log hunting. No matching by hand. No waiting."
+              "traditional": "Opt-in logging: events get missed or filtered out",
+              "rediacc": "Always on for every change made through rdc"
+            },
+            {
+              "traditional": "Hours to compile: matching data by hand across systems",
+              "rediacc": "One command, rdc config audit verify, reports the first edited line"
             }
           ]
         },
         "comparison": {
           "title": "Audit trail compared",
-          "description": "Most backup tools just log that a backup ran. None deliver a signed record nobody can fake, with reports that take seconds.",
+          "description": "Most backup tools just log that a backup ran. Rediacc chains every line to the one before it, so an edit shows up.",
           "capabilityLabel": "Capability",
           "features": [
             {
-              "name": "Tamper-proof audit logs",
+              "name": "Tamper-evident audit log",
               "values": ["cross", "check", "cross", "cross", "rediacc"],
               "refs": [0, 2, 0, 0, 0]
             },
             {
-              "name": "Signed records (SHA-256)",
+              "name": "Entries chained by SHA-256",
               "values": ["cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0]
             },
             {
-              "name": "Instant reports (one command)",
+              "name": "Chain verified with one command",
               "values": ["cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0]
             },
@@ -7690,11 +6502,6 @@
               "name": "Who did each action",
               "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [7, 8, 9, 10, 0]
-            },
-            {
-              "name": "Tracks key changes",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
             },
             {
               "name": "Self-hosted on owned servers",
@@ -7776,8 +6583,7 @@
         },
         "hero": {
           "title": "Sovereign by design, not by certificate.",
-          "subtitle": "It runs on local servers. The only keys stay local. A US-owned provider can't hand over data it <span class=\"sp-emphasis\">never had</span>.",
-          "ctaLabel": "Start in your region"
+          "line": "Keep the keys on your side, run on servers you choose, and see which region holds your config."
         },
         "problem": {
           "title": "A cloud provider can hand over the data, without ever telling anyone.",
@@ -7830,41 +6636,16 @@
             "newSteps": [
               "Host it on local servers",
               "Hold the only keys",
-              "CLOUD Act cannot reach it"
+              "Check where the config lives"
             ]
           }
-        },
-        "calculator": {
-          "title": "What does US-jurisdictional exposure cost?",
-          "description": "Drag the sliders to match the environment. See the real cost of sovereignty gaps.",
-          "headerTitle": "Sovereignty exposure calculator",
-          "sliders": {
-            "records": "EU personal-data records (thousands)",
-            "spend": "Annual hyperscaler spend (€ thousands)",
-            "recoveryHours": "Manual DORA recovery testing (hours / year)"
-          },
-          "withoutTag": "US-JURISDICTIONAL",
-          "withTag": "WITH REDIACC",
-          "results": {
-            "transferRisk": "GDPR transfer-risk exposure",
-            "exitPenalty": "Data Act 2027 exit penalty risk",
-            "doraTesting": "DORA Article 12 testing cost"
-          },
-          "annualLabel": "Annual sovereignty exposure",
-          "withResults": {
-            "transferRisk": "GDPR transfer-risk exposure",
-            "exitPenalty": "Data Act 2027 exit penalty risk",
-            "doraTesting": "DORA Article 12 testing cost"
-          },
-          "withAnnual": "Annual sovereignty exposure",
-          "footnote": "Transfer risk: records × €0.04 × 10% probability of regulatory scrutiny. Exit penalty: 10% of hyperscaler spend as estimated switching-cost ceiling per Data Act Article 25 (zero-charge deadline 12 January 2027). DORA testing: hours × €200/hr engineer cost. With Rediacc: self-hosted eliminates transfer risk; open format eliminates exit penalty; constant-time fork reduces DORA recovery testing to minutes regardless of repo size."
         },
         "howItWorks": {
           "title": "Three steps. One sovereign stack.",
           "steps": [
             {
               "title": "Host",
-              "description": "Run it on local servers, an EU cloud, or both. Rediacc is an Estonian company. No US parent. No US control panel. Nothing for a US court order to reach.",
+              "description": "Run it on local servers, an EU cloud, or both. Rediacc is an Estonian company with no US parent and no US control panel.",
               "icon": "server"
             },
             {
@@ -7877,122 +6658,37 @@
               "description": "Run one command to see whether the config is encrypted and which data region holds it. Secrets stay redacted unless a person asks to reveal them.",
               "icon": "shield"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "US Hyperscaler",
-              "status": "CLOUD Act exposed",
-              "services": [
-                {
-                  "name": "S3 Bucket",
-                  "port": "US-controlled"
-                },
-                {
-                  "name": "KMS Key",
-                  "port": "vendor-held"
-                },
-                {
-                  "name": "IAM Policy",
-                  "port": "US-governed"
-                },
-                {
-                  "name": "Audit Log",
-                  "port": "US-accessible"
-                }
-              ],
-              "containerCount": "Contractual residency",
-              "size": "Not sovereignty"
-            },
-            "clone": {
-              "title": "A Sovereign Stack",
-              "status": "EU jurisdiction",
-              "cardClass": "sealed",
-              "services": [
-                {
-                  "name": "Local Storage",
-                  "port": "Customer-owned"
-                },
-                {
-                  "name": "Local Keys",
-                  "port": "Customer HSM"
-                },
-                {
-                  "name": "Local Policy",
-                  "port": "EU-governed"
-                },
-                {
-                  "name": "Audit Chain",
-                  "port": "SHA-256 signed"
-                }
-              ],
-              "containerCount": "Architectural sovereignty",
-              "size": "CLOUD Act immune"
-            },
-            "arrow": {
-              "label": "Migrate",
-              "time": "Open format",
-              "icon": "shield-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why data residency is not data sovereignty",
-          "description": "A US-owned provider can keep data in Frankfurt and still be forced by US courts to give it up. Our setup removes that risk at the root. There are <span class=\"sp-emphasis\">no keys for us to hand over</span>. There is no phone-home channel to tap.",
+          "description": "A US-owned provider can keep data in Frankfurt and still be forced by US courts to give it up. Rediacc keeps the keys on the customer side, so there are <span class=\"sp-emphasis\">no keys for us to hand over</span>.",
           "traditionalLabel": "US-owned provider",
           "rediaccLabel": "Rediacc (no keys to hand over)",
           "rows": [
             {
               "traditional": "Provider answers to US courts no matter where the data sits",
-              "rediacc": "Estonian operator. No US parent. Nothing for the CLOUD Act to reach."
+              "rediacc": "Estonian operator with no US parent"
             },
             {
               "traditional": "Vendor holds the keys. It can unscramble the data on legal demand.",
-              "rediacc": "Keys made on the customer side. The vendor never holds them, so there's nothing to seize."
+              "rediacc": "Keys made on the customer side. The vendor never holds them."
             },
             {
               "traditional": "Data requests logged by the vendor, never disclosed",
-              "rediacc": "SHA-256 signed audit log. Every key access is recorded and readable."
+              "rediacc": "Log of every change and secret reveal made through rdc, each line chained to the one before"
             },
             {
               "traditional": "Locked backup format. Leaving means a vendor-run migration.",
-              "rediacc": "Open format (btrfs send, tar). The exit is just a working copy. Data Act compliant."
-            },
-            {
-              "traditional": "Recovery testing grows with data size. Days for large repos.",
-              "rediacc": "Instant copy via btrfs. The copy shares blocks, so it does not grow with data size in practice."
-            }
-          ]
-        },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
-            {
-              "icon": "shield",
-              "title": "CLOUD Act immunity, built in",
-              "description": "No US parent company. No keys parked with a vendor. The design itself is the defense. The Carniaux testimony to the French Senate (18 June 2025) ended the idea that a contract can replace real immunity."
-            },
-            {
-              "icon": "globe",
-              "title": "EU Data Act 2027 ready",
-              "description": "Open data format. No fees to leave, ever. Every backup is a working copy, ready to pick up and move. That meets Data Act Articles 23-31 well before the 12 January 2027 deadline that bans switching charges. The whole Kubernetes cluster moves too, data and all. The switch takes about 16 seconds."
-            },
-            {
-              "icon": "check-circle",
-              "title": "SecNumCloud and C5:2026 aligned",
-              "description": "All four parts of the ANSSI-BSI joint declaration (17 November 2025) are covered. Data stays in the EU. Only EU law applies. No outside power can reach it. And operations continue without any non-EU tools."
+              "rediacc": "Standard Linux storage. The exit is a working copy you move with one command."
             }
           ]
         },
         "comparison": {
           "title": "Sovereignty compared",
-          "description": "Most vendors offer data residency. That just means where the data sits. None deliver what we do by design: customer-held keys, an EU-only operator, and real CLOUD Act immunity.",
+          "description": "Most vendors offer data residency. That just means where the data sits. Rediacc adds customer-held keys and an EU operator with no US parent.",
           "capabilityLabel": "Capability",
           "features": [
-            {
-              "name": "CLOUD Act immunity (no US parent company)",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [4, 4, 4, 0, 0, 0]
-            },
             {
               "name": "Customer holds the keys (provider can't read the data)",
               "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
@@ -8002,16 +6698,6 @@
               "name": "EU-only operator (no US parent company)",
               "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
               "refs": [4, 4, 4, 0, 6, 0]
-            },
-            {
-              "name": "SecNumCloud / C5:2026 certification path",
-              "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 7, 0, 0, 0]
-            },
-            {
-              "name": "Open exit format (Data Act Art. 30)",
-              "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [8, 8, 8, 0, 8, 0]
             },
             {
               "name": "Self-hosted on owned servers",
@@ -8098,8 +6784,7 @@
         },
         "hero": {
           "title": "Recover in minutes. Not days.",
-          "subtitle": "When ransomware hits, every minute costs money. Rediacc <span class=\"sp-emphasis\">restores service fast</span>, before the damage spreads.",
-          "ctaLabel": "Start recovering faster"
+          "line": "Pick the moment before the attack and restore it as a new repository, started and health-checked."
         },
         "problem": {
           "title": "Slow recovery costs more than the attack",
@@ -8125,33 +6810,6 @@
             }
           ]
         },
-        "calculator": {
-          "title": "What does slow recovery cost?",
-          "description": "Drag the sliders to match the situation. The damage adds up every minute.",
-          "headerTitle": "Downtime cost calculator",
-          "sliders": {
-            "rev": "Revenue per hour of downtime ($)",
-            "hours": "Current recovery time (hours)",
-            "inc": "Expected incidents per year"
-          },
-          "withoutTag": "WITHOUT REDIACC",
-          "withTag": "WITH REDIACC",
-          "results": {
-            "revLost": "Revenue lost / incident",
-            "labor": "Recovery labor",
-            "churn": "Customer churn cost",
-            "regulatory": "Regulatory / reputation"
-          },
-          "annualLabel": "Annual downtime cost",
-          "withResults": {
-            "revLost": "Revenue lost / incident",
-            "labor": "Recovery labor",
-            "churn": "Customer churn cost",
-            "regulatory": "Regulatory / reputation"
-          },
-          "withAnnual": "Annual downtime cost",
-          "footnote": "Revenue loss based on hourly rate × recovery hours. Recovery labor: 6 engineers × $200/hr blended rate. Customer churn: estimated 20% of direct revenue loss. Regulatory: $50K base + scales with severity. With Rediacc: restoring from a snapshot avoids extended downtime."
-        },
         "howItWorks": {
           "title": "One command. Back online.",
           "steps": [
@@ -8170,78 +6828,21 @@
               "description": "The full system is back online in minutes. Every container, all the data, all the settings.",
               "icon": "refresh"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "Production (Down)",
-              "status": "Encrypted",
-              "cardClass": "down",
-              "services": [
-                {
-                  "name": "webapp",
-                  "port": "crashed"
-                },
-                {
-                  "name": "postgres",
-                  "port": "encrypted"
-                },
-                {
-                  "name": "redis",
-                  "port": "encrypted"
-                },
-                {
-                  "name": "nginx",
-                  "port": "down"
-                }
-              ],
-              "containerCount": "4 containers",
-              "size": "All offline"
-            },
-            "clone": {
-              "title": "Production (Restored)",
-              "status": "Healthy",
-              "cardClass": "restored",
-              "services": [
-                {
-                  "name": "webapp",
-                  "port": ":443"
-                },
-                {
-                  "name": "postgres",
-                  "port": ":5432"
-                },
-                {
-                  "name": "redis",
-                  "port": ":6379"
-                },
-                {
-                  "name": "nginx",
-                  "port": ":443"
-                }
-              ],
-              "containerCount": "4 containers",
-              "size": "All healthy"
-            },
-            "arrow": {
-              "label": "Restore",
-              "time": "Minutes",
-              "icon": "refresh-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why recovery takes minutes, not days",
-          "description": "Old recovery rebuilds everything from scratch: reinstall the system, restore files, set up services again. Rediacc works differently. A clean copy <span class=\"sp-emphasis\">already sits on the disk</span>. We just flip it on. No reinstall, no setup, no slow data transfer.",
+          "description": "Old recovery rebuilds everything from scratch: reinstall the system, restore files, set up services again. Rediacc restores a whole repository from a snapshot as a new copy, <span class=\"sp-emphasis\">containers, data and settings together</span>, and starts it with one command.",
           "traditionalLabel": "Traditional rebuild",
           "rediaccLabel": "Rediacc (btrfs instant copies)",
           "rows": [
             {
-              "traditional": "Reinstall the system and software: 2-4 hours per server",
-              "rediacc": "Clean copy already on disk: switch to it in seconds"
+              "traditional": "Reinstall the system and software on every server",
+              "rediacc": "No reinstall: the repository comes back with its containers and settings"
             },
             {
-              "traditional": "Restore backup from far-away storage: hours to days for big datasets",
-              "rediacc": "Local copy, no data transfer needed"
+              "traditional": "Restore backup from far-away storage: slow for big datasets",
+              "rediacc": "Only the changed 4 MiB cells are fetched, and a local seed is reused when one exists"
             },
             {
               "traditional": "Set up network, services, and SSL again by hand: easy to get wrong",
@@ -8249,7 +6850,7 @@
             },
             {
               "traditional": "Check by hand after restore: hope nothing was missed",
-              "rediacc": "Automatic health check after restore: 8/8 services confirmed running. The copy keeps the evidence while the restore runs."
+              "rediacc": "The restore waits for the services to pass their health checks"
             }
           ]
         },
@@ -8275,11 +6876,6 @@
             },
             {
               "name": "Automatic restore testing",
-              "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0, 0]
-            },
-            {
-              "name": "No data transfer needed",
               "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0, 0]
             },
@@ -8383,8 +6979,7 @@
         },
         "hero": {
           "title": "Fork or move a running Kubernetes cluster",
-          "subtitle": "The cluster moves as one set: nodes, config, and data. To another machine or another datacenter. The cutover is <span class=\"sp-emphasis\">measured in seconds</span>, not a weekend.",
-          "ctaLabel": "Start forking clusters"
+          "line": "Fork a running Kubernetes cluster with its data while the parent keeps serving, or move it to another machine with a short cutover."
         },
         "problem": {
           "title": "The cluster is stuck where it was built",
@@ -8434,7 +7029,7 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Pre-copy", "Under a minute", "Live"]
+            "newSteps": ["Pre-copy", "Short cutover", "Live"]
           }
         },
         "howItWorks": {
@@ -8455,67 +7050,11 @@
               "description": "Rediacc pre-copies while the cluster runs. Then it stops, sends the final delta, and restarts on the new machine. The same-Ceph move took under a minute end to end.",
               "icon": "arrow-right-circle"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "prod (Datacenter A)",
-              "status": "Running",
-              "services": [
-                {
-                  "name": "Nodes",
-                  "port": "2 (k3s + Ceph)"
-                },
-                {
-                  "name": "Namespaces",
-                  "port": "8 apps"
-                },
-                {
-                  "name": "Volumes",
-                  "port": "Ceph RBD"
-                },
-                {
-                  "name": "State",
-                  "port": "Keeps running"
-                }
-              ],
-              "containerCount": "Parent",
-              "size": "Untouched"
-            },
-            "clone": {
-              "title": "prod-staging (Datacenter B)",
-              "status": "Running",
-              "cardClass": "restored",
-              "services": [
-                {
-                  "name": "Nodes",
-                  "port": "2 (k3s + Ceph)"
-                },
-                {
-                  "name": "Namespaces",
-                  "port": "8 apps"
-                },
-                {
-                  "name": "Volumes",
-                  "port": "Ceph RBD clones"
-                },
-                {
-                  "name": "State",
-                  "port": "Own identity, new IPs"
-                }
-              ],
-              "containerCount": "Fork",
-              "size": "~85s"
-            },
-            "arrow": {
-              "label": "Fork",
-              "time": "~85s",
-              "icon": "arrow-right-circle-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why a cluster can move like a file",
-          "description": "Every node runs from an image file on btrfs. Every volume is a Ceph RBD image. Copying a cluster means cloning those images, copy-on-write. No export, no conversion, no restore step. That is why a fork takes <span class=\"sp-emphasis\">seconds, not months</span>.",
+          "description": "Every node runs from an image file on btrfs. Every volume is a Ceph RBD image. Copying a cluster means cloning those images, copy-on-write. No export, no conversion, no restore step. That is why a single-node fork took <span class=\"sp-emphasis\">about 85 seconds</span> in our lab.",
           "traditionalLabel": "Backup-and-restore migration",
           "rediaccLabel": "Rediacc (copy-on-write clone)",
           "rows": [
@@ -8537,26 +7076,6 @@
             }
           ]
         },
-        "benefits": {
-          "title": "Keep Kubernetes. Gain mobility.",
-          "items": [
-            {
-              "icon": "check-circle",
-              "title": "Keep Kubernetes",
-              "description": "Rediacc runs k3s, or connects to an existing cluster. Volumes ride on ceph-csi RBD. The manifests never change."
-            },
-            {
-              "icon": "arrow-right-circle",
-              "title": "Real datacenter mobility",
-              "description": "Provision on local KVM hosts or on clouds like Linode with private VLANs. Node pools keep disk-heavy Ceph nodes apart from cpu-heavy Kubernetes nodes."
-            },
-            {
-              "icon": "git-branch",
-              "title": "One mentality for everything",
-              "description": "A Kubernetes app is a namespace. Fork it like any repo, data included. Same commands as any Docker repo."
-            }
-          ]
-        },
         "comparison": {
           "title": "Move a running cluster with its data",
           "description": "Backup tools stop and restore. Cluster API clones the shape without the data. RBD mirroring copies volumes, not the cluster. Rediacc moves all of it.",
@@ -8574,11 +7093,6 @@
             },
             {
               "name": "Forks a running cluster, data included",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
-            },
-            {
-              "name": "Clones one app (namespace) in seconds",
               "values": ["cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0]
             },
@@ -8643,6 +7157,22 @@
               "url": "https://docs.ceph.com/en/latest/rbd/rbd-mirroring/"
             }
           ]
+        },
+        "proof": {
+          "items": [
+            {
+              "value": "~85 s",
+              "label": "Time to fork a whole running single-node Kubernetes cluster. The parent kept serving: 99.96% of health checks answered.",
+              "methodLabel": "Measured in the KVM test lab. Read the method.",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            },
+            {
+              "value": "21.6 s",
+              "label": "Cutover when a running cluster moves to another machine on the same Ceph, as the orchestrator counts it. 53 to 56 s end to end.",
+              "methodLabel": "Measured in the KVM test lab. Read the method.",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
         }
       },
       "vendorLockIn": {
@@ -8655,8 +7185,7 @@
         },
         "hero": {
           "title": "Run it anywhere. Move it anytime. Always.",
-          "subtitle": "Run it on any cloud. <span class=\"sp-emphasis\">Move it anytime</span>. No long contracts. No locked-in data formats. The data stays under local control.",
-          "ctaLabel": "Start running anywhere"
+          "line": "Move a running repository to another provider with one command. Only the changes travel, and the old copy keeps running until the cutover."
         },
         "problem": {
           "title": "Vendor lock-in is a pricing trap",
@@ -8706,35 +7235,8 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Copy", "<1hr", "Live"]
+            "newSteps": ["Copy", "Final sync", "Live"]
           }
-        },
-        "calculator": {
-          "title": "What is vendor lock-in costing?",
-          "description": "Drag the sliders to match the spend. See how lock-in silently drains a budget.",
-          "headerTitle": "Lock-in tax calculator",
-          "sliders": {
-            "spend": "Monthly cloud spend ($K)",
-            "years": "Years locked in",
-            "increase": "Annual price increase (%)"
-          },
-          "withoutTag": "LOCKED IN",
-          "withTag": "WITH REDIACC",
-          "results": {
-            "markup": "Vendor markup over market",
-            "migrate": "Migration cost (on exit)",
-            "egress": "Egress data transfer fees",
-            "leverage": "Renegotiation leverage"
-          },
-          "annualLabel": "Annual lock-in tax",
-          "withResults": {
-            "markup": "Vendor markup over market",
-            "migrate": "Migration cost",
-            "egress": "Egress data transfer fees",
-            "leverage": "Renegotiation leverage"
-          },
-          "withAnnual": "Annual lock-in tax",
-          "footnote": "Vendor markup: annual spend × (price increase × years / 2), the compound effect of not switching. Migration cost: 2 engineers × 6 months × $200/hr (traditional migration project). Egress: estimated data volume × $0.09/GB. With Rediacc, migration takes <1 hour via btrfs incremental transfer."
         },
         "howItWorks": {
           "title": "One command. Total freedom.",
@@ -8754,110 +7256,33 @@
               "description": "No locked-in tools. No cloud-specific setup. Any Linux machine can be the new home.",
               "icon": "lock"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "AWS (us-east-1)",
-              "status": "Expensive",
-              "cardClass": "down",
-              "services": [
-                {
-                  "name": "Containers",
-                  "port": "10 running"
-                },
-                {
-                  "name": "Storage",
-                  "port": "420 GB"
-                },
-                {
-                  "name": "Monthly cost",
-                  "port": "$2,800"
-                },
-                {
-                  "name": "Format",
-                  "port": "Proprietary EBS"
-                }
-              ],
-              "containerCount": "Locked in",
-              "size": "3 years"
-            },
-            "clone": {
-              "title": "Hetzner (fsn1)",
-              "status": "Active",
-              "cardClass": "restored",
-              "services": [
-                {
-                  "name": "Containers",
-                  "port": "10 running"
-                },
-                {
-                  "name": "Storage",
-                  "port": "420 GB"
-                },
-                {
-                  "name": "Monthly cost",
-                  "port": "$380"
-                },
-                {
-                  "name": "Format",
-                  "port": "Standard btrfs"
-                }
-              ],
-              "containerCount": "Migrate anytime",
-              "size": "No lock-in"
-            },
-            "arrow": {
-              "label": "Migrate",
-              "time": "Minutes",
-              "icon": "arrow-right-circle-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
-          "title": "Why migration takes minutes, not months",
-          "description": "Rediacc keeps all data in standard Linux storage. No locked-in format. No vendor software. To move, it sends only the changes since the last copy. So a 420 GB system with 3.8 GB of new data transfers just <span class=\"sp-emphasis\">3.8 GB, not 420 GB</span>.",
+          "title": "Why leaving stays possible",
+          "description": "Rediacc keeps all data in standard Linux storage. No locked-in format. No vendor software. To move, it sends only the changes since the last copy, not the whole system.",
           "traditionalLabel": "Proprietary format lock-in",
           "rediaccLabel": "Rediacc (standard Linux storage)",
           "rows": [
             {
-              "traditional": "6-18 month project: assess, rebuild, convert, test, switch over",
-              "rediacc": "One command: copy, transfer, verify, switch over. Under 1 hour"
+              "traditional": "A long project: assess, rebuild, convert, test, switch over",
+              "rediacc": "One command: copy, final sync, switch over"
             },
             {
               "traditional": "Full data export: locked-in format, conversion required",
               "rediacc": "Standard Linux storage: no conversion, any Linux machine"
             },
             {
-              "traditional": "Data-out fees: $0.09/GB on 420 GB = $37.80 per full transfer",
-              "rediacc": "Changes only: $0.09/GB on 3.8 GB = $0.34 per transfer"
+              "traditional": "Data-out fee of $0.09/GB, paid on the whole system",
+              "rediacc": "The same fee, paid on the changes only"
             },
             {
               "traditional": "Needs cloud-specific tools: Terraform rewrites, API changes",
-              "rediacc": "Works anywhere: same rdc commands on AWS, Hetzner, or bare metal"
+              "rediacc": "Works anywhere: the same rdc commands on any Linux machine"
             },
             {
               "traditional": "Kubernetes clusters get rebuilt by hand on the new provider",
               "rediacc": "rdc cluster migrate moves the running cluster, data included"
-            }
-          ]
-        },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
-            {
-              "icon": "arrow-right-circle",
-              "title": "True portability",
-              "description": "Move a whole setup between clouds in under an hour. Same command, any provider. AWS to Hetzner, Azure to bare metal. No difference."
-            },
-            {
-              "icon": "file-text",
-              "title": "Open standards",
-              "description": "No locked-in formats. Just standard Linux storage, built into the system since 2013. The data is always open and always portable."
-            },
-            {
-              "icon": "dollar",
-              "title": "Price power",
-              "description": "A 38-minute exit changes the conversation. Negotiate from strength. Switch when the price jumps. No contract traps."
             }
           ]
         },
@@ -8870,11 +7295,6 @@
               "name": "Move between providers",
               "values": ["cross", "check", "check", "cross", "rediacc"],
               "refs": [0, 4, 5, 0, 0]
-            },
-            {
-              "name": "Move in under 1 hour",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
             },
             {
               "name": "No locked-in formats",
@@ -8990,28 +7410,18 @@
           "keywords": "devops, infrastructure automation, CLI, btrfs snapshots, self-hosted, environment cloning, instant rollback, production parity"
         },
         "hero": {
-          "title": "Clone prod in a minute. Roll back in five. Stop filing tickets.",
-          "subtitle": "CLI-first infrastructure that clones production in <span class=\"sp-emphasis\">seconds</span>, goes back to any commit, and runs on self-owned hardware. No tickets. No waiting. The data never leaves.",
-          "ctaLabel": "Create free account"
+          "title": "Clone prod with one command. Stop filing tickets.",
+          "line": "One command copies the app, its database and its settings. The original keeps serving."
         },
         "problem": {
           "title": "Everything is automated. Except getting a test environment.",
-          "description": "CI/CD deploys in minutes. IaC provisions in seconds. But a test environment with real data means filing a ticket and waiting three days. Meanwhile, staging is shared, flaky, and nothing like production.",
+          "description": "CI/CD deploys in minutes and IaC provisions in seconds. But a test environment with real data still means filing a ticket and waiting, while staging is shared, flaky, and nothing like production.",
           "statCallouts": [
             {
               "number": "69%",
               "text": "of developers lose 8+ hours weekly to tooling inefficiencies",
-              "source": "Atlassian 2024"
-            },
-            {
-              "number": "3 days",
-              "text": "average wait time for a new environment in enterprise teams",
-              "source": "Industry survey"
-            },
-            {
-              "number": "$50K/yr",
-              "text": "lost per developer to context switching",
-              "source": "Industry composite"
+              "source": "Atlassian 2024",
+              "ref": 1
             }
           ],
           "timeline": {
@@ -9047,12 +7457,12 @@
           "steps": [
             {
               "title": "Clone",
-              "description": "Run rdc repo fork production --tag dev-sarah. Btrfs copy-on-write makes a copy of everything that shares blocks with the original: app, database, config.",
+              "description": "Run rdc repo fork production --tag dev. Btrfs copy-on-write makes a copy of everything that shares blocks with the original: app, database, config.",
               "icon": "terminal"
             },
             {
               "title": "Work",
-              "description": "Start coding immediately against production-identical data. Push a branch, get a fresh clone.",
+              "description": "Start coding against production-identical data. The original keeps serving while the copy changes.",
               "icon": "code"
             },
             {
@@ -9060,118 +7470,72 @@
               "description": "Something breaks? Go back with rdc repo checkout production --tag v1. A commit is a fork that cannot change.",
               "icon": "shield"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "Production",
-              "status": "Running",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": ":443"
-                },
-                {
-                  "name": "api-server",
-                  "port": ":8080"
-                },
-                {
-                  "name": "postgres",
-                  "port": ":5432"
-                },
-                {
-                  "name": "redis",
-                  "port": ":6379"
-                }
-              ],
-              "containerCount": "4 containers",
-              "size": "380 GB"
-            },
-            "clone": {
-              "title": "feature-auth-v2",
-              "status": "Cloned",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": ":443"
-                },
-                {
-                  "name": "api-server",
-                  "port": ":8080"
-                },
-                {
-                  "name": "postgres",
-                  "port": ":5432"
-                },
-                {
-                  "name": "redis",
-                  "port": ":6379"
-                }
-              ],
-              "containerCount": "4 containers",
-              "size": "380 GB"
-            },
-            "arrow": {
-              "label": "Clone",
-              "time": "Seconds"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why clones take seconds",
-          "description": "Rediacc uses btrfs copy-on-write at the filesystem level. The copy shares blocks with production and uses almost no extra storage at first, so its time does not grow with data size in practice (a 2 GB repo copies in 0.1 s). As the clone diverges, only changed blocks use new space.",
+          "description": "Rediacc uses btrfs copy-on-write at the filesystem level. The copy shares blocks with production and uses almost no extra storage at first, so its time does not grow with data size in practice. As the clone diverges, only changed blocks use new space.",
           "traditionalLabel": "Traditional approach",
           "rediaccLabel": "Rediacc (btrfs CoW)",
           "rows": [
             {
-              "traditional": "Docker volume copy: full data copy, minutes to hours",
+              "traditional": "Docker volume copy: a full data copy, minutes to hours",
               "rediacc": "Metadata-only copy: shares blocks, does not grow with data size in practice"
             },
             {
-              "traditional": "pg_dump 380 GB: 12-36 hours, one DB engine at a time",
+              "traditional": "pg_dump: one database engine at a time",
               "rediacc": "Any database cloned in one atomic operation"
             },
             {
-              "traditional": "10 clones = 10x storage (3.8 TB)",
-              "rediacc": "10 clones share blocks via CoW (~15 GB delta)"
+              "traditional": "Ten clones need ten times the storage",
+              "rediacc": "Ten clones share blocks via CoW; only changes use new space"
             },
             {
-              "traditional": "Rollback: restore from backup (30+ min)",
+              "traditional": "Rollback: restore from backup",
               "rediacc": "Rollback: check out an earlier commit"
             },
             {
               "traditional": "Cloning a Kubernetes cluster: re-provision, redeploy, re-seed data",
-              "rediacc": "rdc cluster fork copies it, data included. About 85 seconds, and the parent keeps serving"
+              "rediacc": "rdc cluster fork copies it, data included. About 85 seconds in our test lab, and the parent keeps serving"
             }
           ]
-        },
-        "benefits": {
-          "title": "Built for engineers who automate everything",
-          "items": [
-            {
-              "title": "No ticket, no queue",
-              "description": "Getting an environment stops being someone else's sprint item. It is yours to create and to throw away, as often as the work actually needs one.",
-              "icon": "zap"
-            },
-            {
-              "title": "It scripts like anything else",
-              "description": "Every operation is a command with an exit code, so it drops into a pipeline, a Git hook or a Makefile without a wrapper, a browser or a service account.",
-              "icon": "terminal"
-            },
-            {
-              "title": "Mistakes stop being expensive",
-              "description": "A bad migration or a wrong DROP is undone by switching back to the snapshot, which changes how freely people are willing to try things against real data.",
-              "icon": "shield"
-            }
-          ]
-        },
-        "relatedSolutions": {
-          "title": "Related solutions"
         },
         "bottomCta": {
           "title": "Try it",
-          "description": "Install the CLI. Clone the first environment. Create a free account, no sales call.",
-          "primaryCta": "Create free account",
-          "command": "curl -fsSL https://www.rediacc.com/install.sh | bash"
+          "description": "Install the CLI and clone the first environment on a free Community account.",
+          "primaryCta": "Create a free Community account",
+          "command": "rdc repo fork production --tag my-first-clone",
+          "secondary": "Read the forking tutorial"
+        },
+        "proof": {
+          "items": [
+            {
+              "value": "64 ms",
+              "label": "To copy the data of a 2 GB repository into its fork.",
+              "methodLabel": "Recorded in the forking tutorial. See the run.",
+              "methodologyHref": "/docs/tutorial-forking"
+            },
+            {
+              "value": "168 ms",
+              "label": "To mount the fork's encrypted disk.",
+              "methodLabel": "Recorded in the forking tutorial. See the run.",
+              "methodologyHref": "/docs/tutorial-forking"
+            },
+            {
+              "value": "12.3 s",
+              "label": "From the fork command to the fork's app serving, 8.5 s of it the app's own start.",
+              "methodLabel": "Recorded in the forking tutorial. See the run.",
+              "methodologyHref": "/docs/tutorial-forking"
+            }
+          ]
+        },
+        "references": {
+          "items": [
+            {
+              "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"Sixty-nine percent of developers are losing eight hours or more per week to inefficiencies.\"",
+              "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
+            }
+          ]
         }
       },
       "forCtos": {
@@ -9181,101 +7545,70 @@
           "keywords": "CTO, infrastructure TCO, self-hosted, disaster recovery, vendor lock-in, btrfs snapshots, compliance, scalability"
         },
         "hero": {
-          "title": "Reduce infrastructure TCO by 60%. Scale on owned hardware.",
-          "subtitle": "Self-hosted infrastructure protection. No cloud markup, no per-seat pricing, <span class=\"sp-emphasis\">recovery in minutes</span> instead of hours.",
-          "ctaLabel": "Create free account"
+          "title": "Infrastructure you own. Recovery you can rehearse.",
+          "line": "Self-hosted protection on your own machines: priced per floating license, data in open formats, and a restore that is a switch to a snapshot."
         },
         "problem": {
-          "title": "Cloud costs keep rising. Recovery keeps failing.",
-          "description": "Cloud bills grow 15-20% every year. Per-seat licensing punishes team growth. When something breaks, the 'instant recovery' on the invoice takes hours, because the tool that promised RPO of minutes actually delivers RPO of days. And every renewal cycle, the locked-in vendor ecosystem gets pricier.",
+          "title": "Cloud costs keep rising. Restores nobody has rehearsed are guesses.",
+          "description": "Cloud budgets overrun, per-seat licensing punishes team growth, and a backup that has never been restored is a hope, not a plan. Every renewal makes the locked-in ecosystem harder to leave.",
           "statCallouts": [
             {
               "number": "17%",
-              "text": "average cloud budget overrun across enterprises",
-              "source": "Flexera 2025"
+              "text": "cloud budgets already exceeding their limits",
+              "source": "Flexera 2025",
+              "ref": 1
             },
             {
-              "number": "76%",
-              "text": "of organizations experienced a severe downtime event in the past year",
-              "source": "Veeam 2024"
-            },
-            {
-              "number": "$9.36M",
-              "text": "average cost of a data breach in 2024",
-              "source": "IBM 2024"
+              "number": "$4.88M",
+              "text": "global average cost of a data breach in 2024",
+              "source": "IBM 2024",
+              "ref": 2
             }
           ],
           "timeline": {
             "oldLabel": "Traditional disaster recovery",
             "oldSteps": [
               {
-                "day": "0:00",
+                "day": "Step 1",
                 "text": "Incident detected"
               },
               {
-                "day": "0:30",
+                "day": "Step 2",
                 "text": "Team assembles"
               },
               {
-                "day": "2:00",
-                "text": "Find backup"
+                "day": "Step 3",
+                "text": "Find the backup"
               },
               {
-                "day": "6:00",
+                "day": "Step 4",
                 "text": "Begin restore"
               },
               {
-                "day": "24h+",
-                "text": "Partially recovered"
+                "day": "Step 5",
+                "text": "Hope it works"
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Detect", "Rollback", "Minutes"]
+            "newSteps": ["Detect", "Switch to a snapshot", "Check health"]
           }
-        },
-        "calculator": {
-          "title": "What is the infrastructure really costing?",
-          "description": "Drag the sliders to match the setup. See how Rediacc compares to today's bill.",
-          "headerTitle": "Calculate infrastructure savings",
-          "sliders": {
-            "devs": "Servers / workloads managed",
-            "reqs": "Average cloud spend per month ($)",
-            "wait": "Hours of downtime per year"
-          },
-          "withoutTag": "Current spend",
-          "withTag": "With Rediacc",
-          "results": {
-            "blockedTime": "Annual infrastructure cost",
-            "sprintCapacity": "Downtime cost per year",
-            "contextSwitching": "Recovery time (MTTR)",
-            "quarterlySlip": "Vendor lock-in risk"
-          },
-          "annualLabel": "Total annual cost",
-          "withResults": {
-            "blockedTime": "60% less",
-            "sprintCapacity": "Near zero",
-            "contextSwitching": "Minutes",
-            "quarterlySlip": "None"
-          },
-          "withAnnual": "Calculate",
-          "footnote": "Estimates based on industry TCO models comparing self-hosted infrastructure with equivalent cloud services. Actual savings vary by workload, configuration, and scale."
         },
         "techDiff": {
           "title": "How Rediacc protects the infrastructure",
-          "description": "Rediacc runs on owned hardware, using btrfs copy-on-write snapshots for instant backups and recovery. Machines cannot delete their backups, and deletes wait a server-enforced window. Recovery means <span class=\"sp-emphasis\">flipping a pointer, not restoring terabytes</span>.",
+          "description": "Rediacc runs on owned hardware, using btrfs copy-on-write snapshots for backups and recovery. Machines cannot delete their backups, and deletes wait a server-enforced window.",
           "traditionalLabel": "Cloud / legacy DR",
           "rediaccLabel": "Rediacc (self-hosted)",
           "rows": [
             {
-              "traditional": "Per-seat licensing: costs scale with team",
-              "rediacc": "Per-machine licensing: costs scale with hardware"
+              "traditional": "Per-seat licensing: costs scale with the team",
+              "rediacc": "Priced per floating license, not per seat"
             },
             {
-              "traditional": "Recovery: hours to restore from cloud backup",
-              "rediacc": "Recovery: seconds to switch btrfs snapshot"
+              "traditional": "Recovery: restore from a cloud backup",
+              "rediacc": "Recovery: restore a snapshot onto a machine you own"
             },
             {
-              "traditional": "Vendor lock-in: data in proprietary format",
+              "traditional": "Vendor lock-in: data in a proprietary format",
               "rediacc": "Open format: data on a local filesystem"
             },
             {
@@ -9284,78 +7617,48 @@
             },
             {
               "traditional": "Kubernetes stays tied to the datacenter it was built in",
-              "rediacc": "Fork or move a running cluster to another datacenter, cutover measured in seconds"
+              "rediacc": "Fork or move a running cluster to another datacenter"
             }
           ]
         },
-        "benefits": {
-          "title": "What Rediacc means for the stack",
-          "items": [
+        "bottomCta": {
+          "title": "Run the first restore drill",
+          "description": "Restore a backup onto a spare machine and check it comes up healthy. Create a free Community account, no sales call.",
+          "primaryCta": "Create a free Community account",
+          "secondary": "Schedule an architecture review",
+          "command": "rdc backup restore my-app@server-1 -m server-2 --as my-app-drill --up"
+        },
+        "howItWorks": {
+          "title": "Protect, rehearse, and keep the way out open",
+          "steps": [
             {
-              "title": "A budget that survives hiring",
-              "description": "Licensing follows machines rather than people. Growing the team from ten to forty changes the payroll and leaves the infrastructure bill where it was.",
-              "icon": "trend-up"
+              "title": "Protect",
+              "description": "Run rdc backup snapshot my-app. Only the parts that changed are uploaded, and the store sees only encrypted data.",
+              "icon": "shield"
             },
             {
-              "title": "Recovery you can rehearse",
-              "description": "Because a restore is a pointer switch, testing one costs minutes instead of a weekend. Teams that can rehearse recovery stop finding out their backups were broken during the incident.",
+              "title": "Rehearse",
+              "description": "Restore it onto another machine with rdc backup restore my-app@server-1 -m server-2 --as my-app-drill --up. The copy has to pass its health check, then you delete it.",
               "icon": "zap"
             },
             {
-              "title": "An exit that already works",
-              "description": "The data sits on your own filesystem in open formats, so leaving is a copy rather than a migration project, and no egress invoice is attached to the decision.",
+              "title": "Keep the exit open",
+              "description": "The data sits on a filesystem you own. Moving a repository to another provider is rdc repo migrate production --to new-provider, a copy rather than a migration project.",
               "icon": "lock"
             }
           ]
         },
-        "comparison": {
-          "title": "How Rediacc compares",
-          "description": "Enterprise backup tools charge per-socket, per-VM, or per-TB. Rediacc charges per floating license, and runs on owned hardware.",
-          "capabilityLabel": "Capability",
-          "features": [
+        "references": {
+          "items": [
             {
-              "name": "Self-hosted / on-premises",
-              "values": ["check", "cross", "check", "cross", "rediacc"]
+              "text": "Flexera, \"2025 State of the Cloud Report,\" 2025. \"With cloud budgets already exceeding limits by 17%, organizations are increasingly turning to managed service providers.\"",
+              "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
             },
             {
-              "name": "Read-only commits and delayed-deletion backups",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"]
-            },
-            {
-              "name": "Fast recovery (minutes)",
-              "values": ["cross", "cross", "cross", "check", "rediacc"]
-            },
-            {
-              "name": "Zero-copy snapshots (CoW)",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"]
-            },
-            {
-              "name": "Per-floating-license pricing (no per-seat)",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"]
-            },
-            {
-              "name": "Automated restore verification",
-              "values": ["cross", "check", "cross", "cross", "rediacc"]
-            },
-            {
-              "name": "No vendor lock-in",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"]
+              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024, as breaches grow more disruptive and further expand demands on cyber teams.”",
+              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        },
-        "shareWithTeam": {
-          "title": "Get the DevOps team started",
-          "description": "Engineers care about CLI-first workflows and instant environments. Send them the technical deep-dive.",
-          "ctaText": "Open the DevOps deep-dive",
-          "ctaSlug": "for-devops"
-        },
-        "relatedSolutions": {
-          "title": "More from the platform"
-        },
-        "bottomCta": {
-          "title": "See it in action",
-          "description": "Schedule a 30-minute architecture review with our team, complete with TCO projections for the specific setup.",
-          "primaryCta": "Schedule a Demo"
         }
       },
       "forCeos": {
@@ -9366,27 +7669,23 @@
         },
         "hero": {
           "title": "Priced per floating license. The data never leaves.",
-          "subtitle": "Protect business data on owned hardware. <span class=\"sp-emphasis\">Priced per floating license</span>. No per-seat fees, no surprise cloud bills, no vendor holding the data hostage.",
-          "ctaLabel": "Create free account"
+          "line": "Protect business data on hardware you own. No per-seat fees, no surprise cloud bills, no vendor holding the data."
         },
         "problem": {
           "title": "Cloud bills keep growing. Someone else holds the data.",
-          "description": "It started with a small cloud bill. Now it is the third-largest expense and growing 20% annually. Per-seat pricing punishes hiring. The data sits in someone else's data center, in their proprietary format. Leaving means paying egress fees to get it back.",
+          "description": "It started with a small cloud bill. Per-seat pricing punishes hiring, the data sits in someone else's data center in their format, and leaving means paying to get it back.",
           "statCallouts": [
             {
-              "number": "20%",
-              "text": "annual increase in average cloud spending",
-              "source": "Flexera 2025"
+              "number": "17%",
+              "text": "cloud budgets already exceeding their limits",
+              "source": "Flexera 2025",
+              "ref": 1
             },
             {
-              "number": "98%",
-              "text": "of SMB tech decisions come directly from top executives",
-              "source": "TrustRadius 2024"
-            },
-            {
-              "number": "$9.36M",
-              "text": "average cost of a data breach",
-              "source": "IBM 2024"
+              "number": "$4.88M",
+              "text": "global average cost of a data breach in 2024",
+              "source": "IBM 2024",
+              "ref": 2
             }
           ],
           "timeline": {
@@ -9394,19 +7693,19 @@
             "oldSteps": [
               {
                 "day": "Y1",
-                "text": "$5K/mo"
+                "text": "A small bill"
               },
               {
                 "day": "Y2",
-                "text": "$8K/mo"
+                "text": "More services"
               },
               {
                 "day": "Y3",
-                "text": "$14K/mo"
+                "text": "More seats"
               },
               {
                 "day": "Y4",
-                "text": "$22K/mo"
+                "text": "Leaving costs egress"
               },
               {
                 "day": "Y5",
@@ -9414,66 +7713,46 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["$204/mo", "Flat", "Owned"]
+            "newSteps": ["Per floating license", "Your hardware", "Owned"]
           }
         },
-        "calculator": {
-          "title": "How much is there to save?",
-          "description": "Adjust the sliders to match the business. See the real cost of cloud vs self-hosted.",
-          "headerTitle": "Calculate the savings",
-          "sliders": {
-            "devs": "Team members",
-            "reqs": "Current monthly cloud spend ($)",
-            "wait": "Hours of downtime per year"
-          },
-          "withoutTag": "Current cloud costs",
-          "withTag": "With Rediacc",
-          "results": {
-            "blockedTime": "Annual infrastructure cost",
-            "sprintCapacity": "Downtime risk cost",
-            "contextSwitching": "Recovery time",
-            "quarterlySlip": "Data ownership"
-          },
-          "annualLabel": "Total annual cost",
-          "withResults": {
-            "blockedTime": "60% less",
-            "sprintCapacity": "Minimized",
-            "contextSwitching": "Minutes",
-            "quarterlySlip": "100% owned"
-          },
-          "withAnnual": "Calculate",
-          "footnote": "These numbers are estimates based on common cost models. Actual savings depend on setup and size."
+        "bottomCta": {
+          "title": "Start with a free account",
+          "description": "Priced per floating license. No per-seat fees. Create a free Community account to see it on your own machines.",
+          "primaryCta": "Create a free Community account",
+          "secondary": "See pricing"
         },
-        "benefits": {
-          "title": "What it actually includes.",
-          "items": [
+        "howItWorks": {
+          "title": "Protected, recoverable, yours",
+          "steps": [
             {
-              "title": "A bill you can forecast",
-              "description": "The price follows machines, so next year's invoice is this year's plus whatever hardware you chose to add. Nothing reprices itself because the company grew.",
-              "icon": "tag"
-            },
-            {
-              "title": "Nobody else is holding the data",
-              "description": "It lives on hardware you own, in formats any Linux machine can read. No supplier is ever in a position to negotiate over access to your own records.",
-              "icon": "lock"
-            },
-            {
-              "title": "The business keeps trading",
-              "description": "Backups are write-once at the filesystem level, so ransomware has nothing it can rewrite, and bringing systems back is a switch rather than a restore window the customers sit through.",
+              "title": "Protect",
+              "description": "Backups run on machines you own, in formats any Linux machine can read.",
               "icon": "shield"
+            },
+            {
+              "title": "Recover",
+              "description": "After an attack or a bad deploy, restore the last clean state as a new copy and check it is healthy before it goes live.",
+              "icon": "zap"
+            },
+            {
+              "title": "Stay free to leave",
+              "description": "The data is on your own filesystem, so moving to another provider is a copy, not a negotiation.",
+              "icon": "lock"
             }
           ]
         },
-        "shareWithTeam": {
-          "title": "Share with the CTO",
-          "description": "The tech team needs to check how this fits the stack. Send them the CTO deep-dive. It has the details they will ask for.",
-          "ctaText": "Open the CTO deep-dive",
-          "ctaSlug": "for-ctos"
-        },
-        "bottomCta": {
-          "title": "See the pricing",
-          "description": "Priced per floating license. No per-seat fees. No surprises. Create a free account.",
-          "primaryCta": "See Pricing"
+        "references": {
+          "items": [
+            {
+              "text": "Flexera, \"2025 State of the Cloud Report,\" 2025. \"With cloud budgets already exceeding limits by 17%, organizations are increasingly turning to managed service providers.\"",
+              "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
+            },
+            {
+              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024, as breaches grow more disruptive and further expand demands on cyber teams.”",
+              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
+            }
+          ]
         }
       },
       "forAiAgents": {
@@ -9484,12 +7763,11 @@
         },
         "hero": {
           "title": "Infrastructure an AI agent already knows how to use.",
-          "subtitle": "CLI-first. SSH-based. JSON by default. Every rdc command is <span class=\"sp-emphasis\">built for autonomous agents</span>: no GUI, no browser automation, no custom integrations.",
-          "ctaLabel": "Create free account"
+          "line": "A command line with JSON replies and an MCP server. The agent tries the fix on a copy, and the step that touches production waits for you."
         },
         "problem": {
           "title": "AI agents are powerful, but most infrastructure fights them",
-          "description": "An AI coding assistant can write, test, and debug code autonomously. But when it needs to deploy, check status, or manage infrastructure, it hits a wall: GUI-only dashboards, OAuth browser flows, unstable APIs, and responses that blow the context window.",
+          "description": "An AI coding assistant can write, test, and debug code on its own. But to deploy or check infrastructure it hits a wall: GUI-only dashboards, browser login flows, and replies that are hard to parse.",
           "statCallouts": [
             {
               "number": "73%",
@@ -9516,7 +7794,7 @@
               },
               {
                 "day": "Step 2",
-                "text": "OAuth login"
+                "text": "Browser login"
               },
               {
                 "day": "Step 3",
@@ -9528,7 +7806,7 @@
               },
               {
                 "day": "Step 5",
-                "text": "Agent fails"
+                "text": "Agent stuck"
               }
             ],
             "newLabel": "With Rediacc",
@@ -9550,82 +7828,28 @@
             },
             {
               "title": "Operate",
-              "description": "Deploy, monitor, rollback. All through CLI commands with JSON output. No GUI, no browser, no custom integration.",
+              "description": "Check, fork and restore through commands with JSON output. A risky step, like changing production, waits for a person's passkey.",
               "icon": "shield"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "AI Agent",
-              "status": "Running",
-              "services": [
-                {
-                  "name": "claude-code",
-                  "port": "CLI"
-                },
-                {
-                  "name": "rdc repo up",
-                  "port": "SSH"
-                },
-                {
-                  "name": "json-output",
-                  "port": "stdout"
-                },
-                {
-                  "name": "agent-caps",
-                  "port": "API"
-                }
-              ],
-              "containerCount": "4 commands",
-              "size": "~200 tokens"
-            },
-            "clone": {
-              "title": "Infrastructure",
-              "status": "Managed",
-              "services": [
-                {
-                  "name": "prod-1",
-                  "port": "12 repos"
-                },
-                {
-                  "name": "staging",
-                  "port": "8 repos"
-                },
-                {
-                  "name": "backups",
-                  "port": "snapshots"
-                },
-                {
-                  "name": "monitoring",
-                  "port": "health"
-                }
-              ],
-              "containerCount": "47 containers",
-              "size": "2.4 TB"
-            },
-            "arrow": {
-              "label": "rdc",
-              "time": "SSH + JSON"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why rdc is built for AI agents",
-          "description": "Every design decision in Rediacc prioritizes <span class=\"sp-emphasis\">machine-readable interfaces</span>. Non-TTY detection auto-switches to JSON. The consistent envelope format means agents parse every response the same way. SSH-based auth means no OAuth flows or token management.",
+          "description": "Every design decision in Rediacc prioritizes <span class=\"sp-emphasis\">machine-readable interfaces</span>. Non-TTY detection auto-switches to JSON, and a consistent envelope means agents parse every response the same way. SSH-based auth means no browser login flows.",
           "traditionalLabel": "Traditional platforms",
           "rediaccLabel": "Rediacc (rdc CLI)",
           "rows": [
             {
-              "traditional": "GUI dashboards: requires browser automation or screenshots",
+              "traditional": "GUI dashboards: need browser automation or screenshots",
               "rediacc": "CLI-first: every operation is a shell command"
             },
             {
-              "traditional": "OAuth/browser login: agents can't authenticate",
+              "traditional": "Browser login: built for people, not agents",
               "rediacc": "SSH keys: agents authenticate like any CLI tool"
             },
             {
-              "traditional": "HTML/unstructured output: 4x token usage, fragile parsing",
-              "rediacc": "JSON envelope: consistent schema, ~200 tokens per response"
+              "traditional": "HTML or unstructured output: fragile parsing",
+              "rediacc": "JSON envelope: the same schema on every reply"
             },
             {
               "traditional": "No discovery: agents need docs or hardcoded API calls",
@@ -9637,34 +7861,12 @@
             }
           ]
         },
-        "benefits": {
-          "title": "Built for autonomous infrastructure management",
-          "items": [
-            {
-              "title": "Nothing to integrate",
-              "description": "The agent reads one file in the project root and knows the whole command surface. There is no SDK to install, no schema to hand-write and no credentials to broker.",
-              "icon": "zap"
-            },
-            {
-              "title": "Answers stay small",
-              "description": "Replies come back structured, so an agent parses them the same way every time and spends its context on the task instead of on scraping a dashboard.",
-              "icon": "terminal"
-            },
-            {
-              "title": "Destructive work asks first",
-              "description": "Anything that removes something previews it before acting, and automation has to opt in explicitly. An agent can move quickly without one bad run being unrecoverable.",
-              "icon": "shield"
-            }
-          ]
-        },
-        "relatedSolutions": {
-          "title": "See related solutions"
-        },
         "bottomCta": {
-          "title": "Let the AI agent manage the infrastructure",
-          "description": "Install the CLI. Add the AGENTS.md template. The AI assistant handles the rest.",
-          "primaryCta": "Create free account",
-          "command": "curl -fsSL https://www.rediacc.com/install.sh | bash"
+          "title": "Let the AI agent try it on a copy",
+          "description": "Install the CLI and add the AGENTS.md template. Create a free Community account.",
+          "primaryCta": "Create a free Community account",
+          "command": "curl -fsSL https://www.rediacc.com/install.sh | bash",
+          "secondary": "Read the agent docs"
         }
       }
     },
@@ -10538,7 +8740,24 @@
         "move": "Move mail to {targetCity}",
         "cve": "Known exploited vulnerabilities on Frankfurt",
         "backupNow": "Back up billing-api now",
-        "moveBillingApi": "Move billing-api to {targetCity}"
+        "moveBillingApi": "Move billing-api to {targetCity}",
+        "debugCopy": "Debug a bug on a copy of billing-api",
+        "deleteLoadtest": "Delete the shop load-test copy",
+        "attackCopy": "A copy of shop to attack",
+        "advisoryAll": "Check every app against the new advisory",
+        "immutableBackups": "Check how backups are protected",
+        "rapidRecovery": "Restore production from before the attack",
+        "safeUpdate": "Test an update on a copy of mail",
+        "restoreApp": "Restore my-app from backup",
+        "retentionPreview": "Preview the next backup clean-up",
+        "verifyBackup": "Prove last night's backup restores",
+        "restoreElsewhere": "Bring shop up in Paris",
+        "failoverDrill": "Run a restore drill on a standby",
+        "moveCluster": "Move the prod cluster to Amsterdam",
+        "migrateEncrypted": "Move billing-api to Helsinki",
+        "auditVerify": "Prove the audit log was not edited",
+        "configWhere": "Where is our config kept?",
+        "restoreShop": "Restore shop from before the attack"
       }
     },
     "captions": {
