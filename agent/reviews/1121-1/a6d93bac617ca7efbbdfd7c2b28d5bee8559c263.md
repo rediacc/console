@@ -28,7 +28,7 @@ Resolution: fixed 836d5122b7af47ea5a060161b31f00cf28395f74 | d778be9d 2026-12-12
 Anchor: in-diff
 Claim: Both new tests replace the real reader (`lq._still_unlanded` and `run.lease_unlanded`) with monkeypatches, so no committed test exercises `worktree_land_run.lease_unlanded`, its `_repo_plan` loop, or its None fallback; a regression in that reader would still pass.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 47e130089bca81313326c1cd7e6b3a5096341594 | d778be9d 2026-12-13T11:11:51Z
 
 ### a6d93bac.3 [low] .ci/rediacc_ci/dev/worktree_land_run.py:3566
 Anchor: in-diff

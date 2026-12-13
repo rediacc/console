@@ -22,4 +22,4 @@ Body-Sig: 179cd34565722c1a
 Anchor: in-diff
 Claim: The `--abort` test unpacks the rebased tips as `_tip, _sub_tip` and never uses them, so it never asserts that the rebased tip is recorded in `replaced[SUB]`; a regression that records an empty list or a wrong sha would still pass, although the docstring says the rebased tip is entered.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 595e891f1c3413abd4ec87701764e822e9035510 | d778be9d 2026-12-13T10:45:31Z
