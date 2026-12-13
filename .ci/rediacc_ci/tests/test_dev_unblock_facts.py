@@ -12,6 +12,7 @@ import subprocess
 import threading
 import time
 import types
+from typing import Any, cast
 
 import pytest
 
@@ -405,7 +406,9 @@ def test_mark_run_appends_a_row_and_last_run_reads_this_sessions_newest(
     p = tmp_path / "unblock-runs.jsonl"
     monkeypatch.setattr(BT, "RUNS", p)
     seen: list = []
-    monkeypatch.setattr(BT, "gather_numbers", lambda *a: seen.append(a) or {"unpushed_commits": 3})
+    monkeypatch.setattr(
+        BT, "gather_numbers", lambda *a: cast("Any", seen).append(a) or {"unpushed_commits": 3}
+    )
     monkeypatch.setattr(BT, "gather_table_numbers", lambda _me: {"stuck_items": 4})
     assert BT.last_run("d778be9d", p) is None
     assert (
@@ -940,7 +943,7 @@ def test_land_queue_events_rank_leases_by_deferrals_and_time_entries(tmp_path) -
     assert "| 5 | 90.0 | 1 | 1 |" in text
     assert "| 6 |" not in text
     # control: only the top 8 leases and the newest 8 entries print.
-    many = [
+    many: list[dict[str, Any]] = [
         {"at": "2026-12-09T10:00:00Z", "event": "deferred", "id": "l-%d" % i} for i in range(12)
     ]
     many += [

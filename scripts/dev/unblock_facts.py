@@ -1765,8 +1765,8 @@ def _lease_and_entry_tables(sink: Sink, rows: list[dict], day: str, week: str) -
     sink.out("Leases by deferrals (top 8 by 7 d):")
     sink.out("| Lease | Deferred 24 h | Deferred 7 d | Landed events |")
     sink.out("|---|---|---|---|")
-    for lid, (a, b, c) in sorted(lease.items(), key=lambda kv: (-kv[1][1], kv[0]))[:8]:
-        sink.out("| %s | %d | %d | %d |" % (lid, a, b, c))
+    for lid, (d24, d7, n_landed) in sorted(lease.items(), key=lambda kv: (-kv[1][1], kv[0]))[:8]:
+        sink.out("| %s | %d | %d | %d |" % (lid, d24, d7, n_landed))
     done = []
     for n, en in entry.items():
         last_done = max(en.get("done", [""]))
@@ -1962,7 +1962,7 @@ def slice_hook_refusals(
         return
     ref: dict[tuple[str, str], list] = {}
     other: dict[tuple[str, str], list[int]] = collections.defaultdict(lambda: [0, 0])
-    split = collections.Counter()
+    split: collections.Counter[str] = collections.Counter()
     oldest, rows_read = "", 0
     for p in files:
         rows, _bad = _read_jsonl(sink, p)

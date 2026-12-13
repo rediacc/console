@@ -1182,13 +1182,14 @@ def floor_reds(common, n, entry, run_floor, path, run_tip=None):
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=max(1, FLOOR_WORKERS))
     futures = {pool.submit(one_floor, tree): lease_id for lease_id, tree in trees}
     for done in concurrent.futures.as_completed(futures):
-        exc = done.exception()
-        if exc is not None:
+        failure = done.exception()
+        if failure is not None:
             # An error no floor expects: the queued floors are cancelled (or skip themselves on `stop`) and the error surfaces now, naming its lease, rather than after every running floor's FLOOR_TIMEOUT (review acced645.1).
             pool.shutdown(wait=False, cancel_futures=True)
             raise RuntimeError(
-                "the floor of lease %s raised %s: %s" % (futures[done], type(exc).__name__, exc)
-            ) from exc
+                "the floor of lease %s raised %s: %s"
+                % (futures[done], type(failure).__name__, failure)
+            ) from failure
     pool.shutdown(wait=True)
     results = [future.result() for future in futures]
     ran = dict(zip((i for i, _ in trees), results, strict=True))
