@@ -3053,14 +3053,19 @@ def cmd_recheck(common, area, run_gates=None, root=None):
     if area != worktree_land_run.REPAIR_ALL and area not in set(opened.values()):
         sys.stdout.write("recheck: the green marker does not hold %s open\n" % area)
         return 0
-    closed = _recheck_held_areas(common, {"root": str(root)}, run_gates, areas={area})
     log_file = _log_dir(common) / DRAINER_LOG
     try:
-        tail = [x for x in log_file.read_text(encoding="utf-8").splitlines() if " recheck: " in x][
-            -5:
-        ]
+        before = log_file.stat().st_size
     except OSError:
-        tail = []
+        before = 0
+    closed = _recheck_held_areas(common, {"root": str(root)}, run_gates, areas={area})
+    try:
+        with open(log_file, "rb") as fh:
+            fh.seek(before)
+            wrote = fh.read().decode("utf-8", "replace").splitlines()
+    except OSError:
+        wrote = []
+    tail = [x for x in wrote if " recheck: " in x]
     sys.stdout.write("".join(x + "\n" for x in tail))
     if closed:
         with _flock(pathlib.Path(common) / QUEUE_LOCK):

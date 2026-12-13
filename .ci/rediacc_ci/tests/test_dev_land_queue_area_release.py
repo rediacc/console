@@ -476,3 +476,44 @@ def test_the_recheck_verb_reads_again_at_a_tip_already_read(common, checkout):
     assert lq.cmd_recheck(common, AREA, run_gates=Gates("fail"), root=checkout) == 1
     assert lq.cmd_recheck(common, AREA, run_gates=Gates("ok"), root=checkout) == 0
     assert lq.open_areas(common) == set()
+
+
+def test_the_recheck_flag_stands_alone_and_needs_an_area(common, monkeypatch):
+    """Review a7ee794c.1: the `--recheck` arm of `cmd_queue` refuses every companion and a missing area."""
+    _marker(common, {GATE: AREA})
+    gates = Gates("ok")
+    monkeypatch.setattr(lq, "default_candidate_gates", gates)
+    assert lq.cmd_queue(["--queue", "--recheck"], "me", common) == 1
+    assert lq.cmd_queue(["--queue", "--recheck", "--keep"], None, common) == 1
+    assert lq.cmd_queue(["--queue", "--recheck", AREA, "lease-1"], None, common) == 1
+    assert lq.cmd_queue(["--queue", "--recheck", AREA, "--repair", AREA], None, common) == 1
+    assert lq.cmd_queue(["--queue", "--recheck", AREA, "--then", "proof-cycle"], None, common) == 1
+    assert lq.cmd_queue(["--queue", "--recheck", AREA, "--task", "t"], None, common) == 1
+    assert lq.cmd_queue(["--queue", "--recheck", AREA, "--keep"], None, common) == 1
+    assert lq.cmd_queue(["--queue", "--recheck", AREA], "me", common) == 1
+    assert gates.ran == [], "no refused form runs a gate"
+    assert lq.open_areas(common) == {AREA}
+    assert lq.cmd_queue(["--queue", "--recheck", AREA], None, common) == 0
+    assert lq.open_areas(common) == set()
+
+
+def test_the_recheck_verb_prints_only_the_lines_this_run_wrote(common, checkout, capsys):
+    """Review a7ee794c.2: an earlier run's verdict is not shown as this run's when a repair entry in flight makes this run read nothing."""
+    _marker(common, {GATE: AREA})
+    lq._drainer_log(common, "recheck: the open area %s read again at oldtip: still open" % AREA)
+    capsys.readouterr()
+    _queue(common, ["r-1"], repair=AREA)
+    assert lq.cmd_recheck(common, AREA, run_gates=Gates("ok"), root=checkout) == 1
+    assert "oldtip" not in capsys.readouterr().out
+
+
+def test_the_drainer_log_creates_its_directory(common):
+    """Review a7ee794c.3."""
+    assert not (common / lq.LOG_DIR).exists()
+    lq._drainer_log(common, "hello")
+    assert "hello" in (common / lq.LOG_DIR / lq.DRAINER_LOG).read_text()
+
+
+def test_the_drainer_log_degrades_to_a_warning_when_its_directory_cannot_be_made(common):
+    (common / lq.LOG_DIR).write_text("a file where the directory belongs\n")
+    lq._drainer_log(common, "hello")  # must not raise
