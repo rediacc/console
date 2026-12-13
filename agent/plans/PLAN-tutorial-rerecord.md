@@ -51,8 +51,9 @@ The 30-day window is the default and an operator question. A selftest control pr
 - [ ] T4 [writer] Naturalize every `TODO: translate` entry in the 12 non-English transcript trees per `docs/i18n/CONVENTIONS.md`. Accept: `grep -rl 'TODO: translate' packages/www/src/data/tutorial-transcripts` prints nothing and `npm run check:i18n` rc 0
 - [ ] T5 [live] Restore the audio cache, then `generate` for the 10 voiced locales, quoting how many mp3s were synthesized against how many were reused. Accept: `./run.sh www tutorials generate` rc 0, `npm run check:ci-tutorial-caption-sync` rc 0 and `npm run validate:tutorial-audio -w @rediacc/www` rc 0
 - [ ] OP1 [operator] Approve rendering all 18 tutorials in the 10 voiced locales and publishing them to R2 (media-pipeline rule). Accept: the operator's answer quoted in the tick, then `./run.sh www tutorials video --jobs 6` rc 0, `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_to_r2 --tutorials-only` rc 0 and `npm run check:ci-locale-tutorial-assets` rc 0
-- [ ] LP-bench [live] Fresh bench receipt for the regenerated timelines, transcripts and manifest.
+- [x] LP-bench [live] Fresh bench receipt for the regenerated timelines, transcripts and manifest.
   Accept: live-proof bench www-smoke
+    (ticked) 2026-12-13T07:47:11Z by d778be9d: tick-proven: live-proof lp-2226db54dbc7 bench www-smoke rc=0 v=c7763a44-ecec-4f11-969e-cf82ec2225d1
 
 ## Risks
 

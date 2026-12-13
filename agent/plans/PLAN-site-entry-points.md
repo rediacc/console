@@ -148,9 +148,10 @@ Portal strings in `onboarding.json` for all 13 locales: tab labels (`installTabU
 
 ### Live queue: bench first (Ruling 4), then production after the PR merges
 
-- [ ] LP-bench [live] The home page on the bench www links to /downloads, and that page answers.
+- [x] LP-bench [live] The home page on the bench www links to /downloads, and that page answers.
   - Accept: live-proof bench www-smoke
   - Also: `curl -s https://<bench www host>/en/ | grep -c 'href="/en/downloads"'` prints at least 1.
+    (ticked) 2026-12-13T07:47:12Z by d778be9d: tick-proven: live-proof lp-5437c5cbecbd bench www-smoke rc=0 v=c7763a44-ecec-4f11-969e-cf82ec2225d1
 - [ ] BP-portal [live] On the bench portal, the Getting started page shows the install tabs, and every "Read tutorial" link points at the www origin.
   - Accept: the portal smoke against the bench passes (exact invocation recorded by the writer), with a recorded check that each docs anchor on the Getting started page has an `href` starting `https://www.rediacc.com/`, and a `curl -s -o /dev/null -w '%{http_code}' https://www.rediacc.com/en/docs/tutorial-installation` that prints 200.
 - [x] PROD-edge [live] After the release flow's edge deploy of eu is green: repeat both bench checks against production edge eu.

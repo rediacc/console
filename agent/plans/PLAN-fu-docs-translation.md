@@ -39,9 +39,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] DX4 [lead] Tick the program CHECKLIST and record the docs-sync point.
   Depends on: DX2, DX3.
   Owns: new agent/programs/fork-upgrades/CHECKLIST.md. Accept: `grep -c '^- \[ \]' agent/programs/fork-upgrades/CHECKLIST.md` prints 0
-- [ ] LP-bench [live] The bench www Worker serves the branch's docs pages in all 13 locales.
+- [x] LP-bench [live] The bench www Worker serves the branch's docs pages in all 13 locales.
   Depends on: DX1, DX3.
   Accept: live-proof bench www-smoke
+    (ticked) 2026-12-13T07:47:04Z by d778be9d: tick-proven: live-proof lp-7a6d16caecd1 bench www-smoke rc=0 v=c7763a44-ecec-4f11-969e-cf82ec2225d1
 
 ## Risks
 

@@ -136,10 +136,11 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] CT15 [live] The www pages on the local www runner: build and serve the branch, then read the built HTML of one scenario post, one per-command page and llms-full.txt in two locales for a phrase each box above wrote (a green build can render a previous page). Accept: `npm run build:www` rc 0 and the grep lines quoted in the tick evidence
   Local-route: www-local -- the branch builds and serves the site from the tree, since no bench www deploy is recorded yet
   Depends on: CT3, CT7b, CT9, CT10.
-- [ ] LP-bench [live] Deploy the branch's www to the eu bench and record the www receipt: one scenario post, one per-command page and llms-full.txt answer with the phrases CT15 names (lead decision L2 i).
+- [x] LP-bench [live] Deploy the branch's www to the eu bench and record the www receipt: one scenario post, one per-command page and llms-full.txt answer with the phrases CT15 names (lead decision L2 i).
   Accept: live-proof bench www-smoke
   Needs: bench-deploy
   Depends on: CT15.
+    (ticked) 2026-12-13T07:47:01Z by d778be9d: tick-proven: live-proof lp-ebdec14cef9d bench www-smoke rc=0 v=c7763a44-ecec-4f11-969e-cf82ec2225d1
 - [ ] CT17 [live] Deploy the branch's account Worker and CLI executor to the eu bench and record the account smoke receipt for the translated account web locales and CLI strings.
   Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof record --plan agent/plans/PLAN-sma-content-translation.md --box 534a7942 --target bench --check account-smoke --write` rc 0
   Needs: bench-deploy

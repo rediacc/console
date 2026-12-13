@@ -90,9 +90,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] LP-hostinger [live] The built renet runs on hostinger.
   Depends on: FSV1.
   Accept: live-proof hostinger renet-live
-- [ ] LP-bench [live] The www built from this branch reaches the eu bench and serves the four corrected pages in English and one other locale. Local-route: www-local -- the www site built and served from this tree, one fetch per corrected page, until a bench www deploy is recorded.
+- [x] LP-bench [live] The www built from this branch reaches the eu bench and serves the four corrected pages in English and one other locale. Local-route: www-local -- the www site built and served from this tree, one fetch per corrected page, until a bench www deploy is recorded.
   Depends on: FS10.
   Accept: live-proof bench www-smoke
+    (ticked) 2026-12-13T07:47:03Z by d778be9d: tick-proven: live-proof lp-8d93d43282a3 bench www-smoke rc=0 v=c7763a44-ecec-4f11-969e-cf82ec2225d1
 
 ## Risks
 

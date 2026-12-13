@@ -532,7 +532,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-console-dock-prompt.md` | approved | 83 | 0 | 12 | 21789 |
 | `agent/plans/PLAN-console-form-layout.md` | approved | 57 | 0 | 6 | 10612 |
 | `agent/plans/PLAN-console-ia.md` | approved | 104 | 0 | 10 | 19301 |
-| `agent/plans/PLAN-console-private.md` | proposed | 335 | 32 | 0 | 57212 |
+| `agent/plans/PLAN-console-private.md` | proposed | 336 | 31 | 1 | 57359 |
 | `agent/plans/PLAN-console-run-index.md` | approved | 139 | 1 | 14 | 27975 |
 | `agent/plans/PLAN-console-run-timings.md` | approved | 47 | 0 | 6 | 12314 |
 | `agent/plans/PLAN-consolidation-pressure.md` | compacted | 60 | 0 | 10 | 5277 |
@@ -574,13 +574,13 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-cluster-apply.md` | approved | 49 | 4 | 1 | 3968 |
 | `agent/plans/PLAN-fu-cluster-rehearsal.md` | approved | 60 | 4 | 1 | 5822 |
 | `agent/plans/PLAN-fu-detection.md` | approved | 109 | 13 | 4 | 14299 |
-| `agent/plans/PLAN-fu-docs-translation.md` | approved | 49 | 5 | 0 | 4326 |
+| `agent/plans/PLAN-fu-docs-translation.md` | approved | 50 | 4 | 1 | 4473 |
 | `agent/plans/PLAN-fu-foundation-cluster.md` | approved | 75 | 3 | 4 | 7153 |
 | `agent/plans/PLAN-fu-foundation.md` | approved | 161 | 14 | 10 | 22101 |
 | `agent/plans/PLAN-fu-legal.md` | approved | 56 | 5 | 1 | 5874 |
 | `agent/plans/PLAN-fu-rehearsal.md` | approved | 106 | 13 | 3 | 13168 |
 | `agent/plans/PLAN-fu-secrets.md` | approved | 79 | 8 | 4 | 9768 |
-| `agent/plans/PLAN-fu-security-now.md` | approved | 101 | 10 | 6 | 13605 |
+| `agent/plans/PLAN-fu-security-now.md` | approved | 102 | 9 | 7 | 13752 |
 | `agent/plans/PLAN-fu-signed-updates.md` | approved | 60 | 6 | 1 | 5508 |
 | `agent/plans/PLAN-fu-surfaces.md` | approved | 79 | 13 | 1 | 9807 |
 | `agent/plans/PLAN-funnel-metrics.md` | approved | 74 | 2 | 7 | 12915 |
@@ -652,7 +652,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-reggate-effort-cap.md` | compacted | 37 | 0 | 0 | 2804 |
 | `agent/plans/PLAN-release-channel-consistency.md` | approved | 170 | 22 | 1 | 32607 |
 | `agent/plans/PLAN-release-credits-compliance.md` | proposed | 69 | 2 | 8 | 20233 |
-| `agent/plans/PLAN-release-notes.md` | approved | 135 | 4 | 9 | 29993 |
+| `agent/plans/PLAN-release-notes.md` | approved | 136 | 3 | 10 | 30140 |
 | `agent/plans/PLAN-release-path-protection-2027.md` | approved | 58 | 4 | 0 | 4609 |
 | `agent/plans/PLAN-remove-autopilot.md` | compacted | 97 | 0 | 30 | 9220 |
 | `agent/plans/PLAN-renet-docker-running-semantics.md` | executing | 79 | 1 | 14 | 17008 |
@@ -668,7 +668,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-agent-grants.md` | approved | 140 | 3 | 16 | 33041 |
 | `agent/plans/PLAN-rmcp-config-edit-removal.md` | approved | 75 | 1 | 8 | 14069 |
 | `agent/plans/PLAN-rmcp-decide.md` | approved | 98 | 1 | 8 | 17190 |
-| `agent/plans/PLAN-rmcp-docs.md` | approved | 121 | 1 | 19 | 29047 |
+| `agent/plans/PLAN-rmcp-docs.md` | approved | 122 | 0 | 20 | 29194 |
 | `agent/plans/PLAN-rmcp-executor-hardening.md` | approved | 116 | 2 | 19 | 29172 |
 | `agent/plans/PLAN-rmcp-local-mcp.md` | approved | 84 | 2 | 11 | 20762 |
 | `agent/plans/PLAN-rmcp-orphan-recovery.md` | approved | 57 | 3 | 5 | 10058 |
@@ -692,12 +692,12 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-shell-resource-profiling.md` | compacted | 38 | 0 | 0 | 3311 |
 | `agent/plans/PLAN-silent-failure-sweep.md` | approved | 223 | 1 | 9 | 30040 |
 | `agent/plans/PLAN-simple-two-tree-loop.md` | approved | 193 | 2 | 10 | 42730 |
-| `agent/plans/PLAN-site-entry-points.md` | approved | 162 | 3 | 8 | 23469 |
+| `agent/plans/PLAN-site-entry-points.md` | approved | 163 | 2 | 9 | 23616 |
 | `agent/plans/PLAN-skip-release-gates-r2-manifest.md` | compacted | 39 | 0 | 0 | 3156 |
 | `agent/plans/PLAN-sma-byo-relay.md` | approved | 224 | 21 | 2 | 44317 |
 | `agent/plans/PLAN-sma-chat-loop.md` | approved | 144 | 16 | 4 | 33727 |
 | `agent/plans/PLAN-sma-command-knowledge.md` | approved | 164 | 12 | 10 | 38712 |
-| `agent/plans/PLAN-sma-content-translation.md` | approved | 156 | 15 | 5 | 30812 |
+| `agent/plans/PLAN-sma-content-translation.md` | approved | 157 | 14 | 6 | 30959 |
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 170 | 17 | 7 | 37445 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 118 | 5 | 7 | 25263 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 118 | 13 | 0 | 26077 |
@@ -729,7 +729,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tooling-code-reduction.md` | approved | 136 | 1 | 14 | 38935 |
 | `agent/plans/PLAN-tooling-speed.md` | approved | 99 | 1 | 7 | 18544 |
 | `agent/plans/PLAN-tutorial-recorder-licence.md` | approved | 89 | 4 | 13 | 17940 |
-| `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 62 | 7 | 0 | 11289 |
+| `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 63 | 6 | 1 | 11436 |
 | `agent/plans/PLAN-two-track-merge-dev.md` | approved | 368 | 3 | 41 | 77976 |
 | `agent/plans/PLAN-ui-defect-classes.md` | approved | 92 | 1 | 16 | 16043 |
 | `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 425 | 7 | 37 | 92149 |
@@ -748,7 +748,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-worktree-lease.md` | approved | 358 | 1 | 15 | 59821 |
 | `agent/plans/PLAN-writer-chains-and-floor.md` | approved | 48 | 6 | 4 | 11553 |
 | `agent/plans/PLAN-www-bundle-determinism.md` | compacted | 38 | 0 | 0 | 2592 |
-| `agent/plans/PLAN-www-funnel-truthfulness.md` | proposed | 79 | 2 | 10 | 19537 |
+| `agent/plans/PLAN-www-funnel-truthfulness.md` | proposed | 80 | 1 | 11 | 19684 |
 | `agent/plans/PLAN-zot-manifest-list-commit.md` | proposed | 73 | 4 | 5 | 12202 |
 | `agent/plans/_done/PLAN-account-env-to-bws.md` | done | 131 | 0 | 20 | 26622 |
 | `agent/plans/_done/PLAN-account-vm-check.md` | done | 144 | 0 | 7 | 28880 |

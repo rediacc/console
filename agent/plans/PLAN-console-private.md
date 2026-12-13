@@ -317,8 +317,9 @@ Rollback after the flip is `--visibility public` plus re-enabling console Action
   Local-route: www-local, bench-cli -- the docker, install.sh and link probes are anonymous HTTP from this machine; the package-manager matrix is read from the wrapper run
 - [ ] C6 [live] One full loop after the flip: a PR goes green in the wrapper, merges through the merge gate (which pings main), and edge releases. Accept: the `merge_gate.py` log shows both App check-runs success on the merged sha and a ping of `main`, and `curl -fsS https://releases.rediacc.com/cli/edge/manifest.json | jq -r .commit` equals the merged sha
   GitHub-only: CD -- the edge release runs only in the wrapper pipeline
-- [ ] LP-bench [live] Fresh bench receipt for the downloads page reading the R2 manifest (R4) deployed to bench.
+- [x] LP-bench [live] Fresh bench receipt for the downloads page reading the R2 manifest (R4) deployed to bench.
   Accept: live-proof bench www-smoke
+    (ticked) 2026-12-13T07:47:13Z by d778be9d: tick-proven: live-proof lp-0f32e361e3e0 bench www-smoke rc=0 v=c7763a44-ecec-4f11-969e-cf82ec2225d1
 
 ## Risks
 
