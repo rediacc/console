@@ -1078,6 +1078,38 @@ EXPECTED_REFUSED = [] if SCANNER_KEEPS_SUBST_NAME else list(SUBST_PROGRAM_ROWS)
 if SCANNER_KEEPS_SUBST_NAME:
     UNKNOWN_PROGRAM_ROWS = [*UNKNOWN_PROGRAM_ROWS, *SUBST_PROGRAM_ROWS]
     REFUSED += SUBST_PROGRAM_ROWS
+# #5bf7c67f: a git verb the walk cannot know was doubted beside a LEASE verb word anywhere in the text, and the git arm refused it as `worktree add`. An edited lease_weight.py was refused at rc 2 (lease d778be9d-1215, 2026-12-13): its docstring, read as a command line, held a run named by a backtick substitution (`(\`pool.ts\`, \`WORKER_MB\` per ...`), the prose `./run.sh worktree proof` and the word `move` in an unrelated sentence. A lease verb is evidence only for a run whose own words name a lease tree; `add` or `create` anywhere still is.
+UNKNOWN_VERB_DIR = tempfile.mkdtemp(prefix="guard-unknown-verb-")
+atexit.register(shutil.rmtree, UNKNOWN_VERB_DIR, ignore_errors=True)
+UNKNOWN_VERB_PROSE = (
+    "The runner sizes a grant by memory (`pool.ts`, `WORKER_MB` per granted worker). "
+    "A `./run.sh worktree proof` run keeps full weight, and a second scope would %s."
+)
+for _name, _tail in (
+    ("prose_move.py", "move the run out of its cap"),
+    ("prose_add.py", "add the run to its cap"),
+):
+    pathlib.Path(UNKNOWN_VERB_DIR, _name).write_text(
+        '"""%s"""\nprint(1)\n' % (UNKNOWN_VERB_PROSE % _tail), encoding="utf-8"
+    )
+UNKNOWN_VERB_ALLOWED = [
+    (
+        "an edited script whose prose holds an unknown git verb beside `move`",
+        "python3 %s/prose_move.py" % UNKNOWN_VERB_DIR,
+    ),
+]
+REFUSED += [
+    # The doubt keeps `add`: the same prose with `add` stays refused.
+    (
+        "an edited script whose prose holds an unknown git verb beside `add`",
+        "python3 %s/prose_add.py" % UNKNOWN_VERB_DIR,
+    ),
+    # A lease verb after an unknown verb is still refused when the run names a lease tree.
+    (
+        "an unknown git verb, a lease verb on a lease path",
+        "git $(echo worktree) remove .claude/worktrees/x",
+    ),
+]
 REFUSED += [
     ("the last path part git, a variable directory", '"$D/git" worktree add x'),
     ("the last path part git, an assigned name", 'B=git; "$D/$B" worktree add x'),
@@ -1401,6 +1433,7 @@ ALLOWED = [
     *ROUTER_ROWS,
     *SPLIT_DIRECTORY_CONTROLS,
     *SUBST_NAME_CONTROLS,
+    *UNKNOWN_VERB_ALLOWED,
     # A variable script path with none of the words is out of reach, and must stay allowed: every session runs these.
     ("a variable script path, no words", "python3 $G/unrelated.py"),
     # A bare name aimed at another checkout says nothing about this checkout's trees.
@@ -1799,7 +1832,7 @@ SPAWN_PLANT = (
     "        scoped = None\n",
 )
 LETTERS_PLANT = (
-    "    if SPELL_WORKTREE.search(bare) and SPELL_VERB.search(bare):\n",
+    "    if SPELL_WORKTREE.search(bare) and (SPELL_VERB if lease else SPELL_ADD_VERB).search(bare):\n",
     '    if "worktree" in bare and any(v in bare for v in ("add", "create", "move", "prune", "lock")):\n',
 )
 
@@ -2133,7 +2166,7 @@ for label, pair, rows in (
     (
         "_could_spell without the file-name evidence",
         (
-            "    return any(_spells_invocation(m.group(0), lease=True) for m in FILE_NAME.finditer(bare))\n",
+            "    return any(_spells_invocation(m.group(0), lease=lease) for m in FILE_NAME.finditer(bare))\n",
             "    return False\n",
         ),
         [_row(UNREAD_ROWS, "an unknown git verb beside a joined file name")],

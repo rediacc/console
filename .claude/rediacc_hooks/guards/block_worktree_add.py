@@ -353,7 +353,10 @@ def runs_worktree_add(cmd, depth=0):
             if words:
                 verb, rest = words[0], words[1:] + rest
         if _unknown_word(verb):
-            if _could_spell(cmd):
+            # The git arm doubts an unknown verb beside `add` or `create` anywhere. A lease verb (`move`, `lock`, ...) anywhere is evidence only for a run that forwards its caller's words (`exec "$TOOL" "$@"`) or whose own words name a lease tree (#5bf7c67f: an edited lease_weight.py was refused for its docstring, `move` in one sentence and `./run.sh worktree proof` in another, around a backtick substitution read as a git run).
+            if _could_spell(cmd, lease=False) or (
+                _could_spell(cmd) and _lease_evidence([verb, *rest])
+            ):
                 return True
             continue
         if verb != "worktree" or not rest:
@@ -2585,15 +2588,28 @@ SPELL_WORKTREE = re.compile(r"(?<![A-Za-z0-9_])worktree(?![A-Za-z0-9_])")
 SPELL_VERB = re.compile(
     r"(?<![A-Za-z0-9_])(?:%s)(?![A-Za-z0-9_])" % "|".join(sorted({"add", "create"} | LEASE_VERBS))
 )
+SPELL_ADD_VERB = re.compile(r"(?<![A-Za-z0-9_])(?:add|create)(?![A-Za-z0-9_])")
 
 
-def _could_spell(text):
-    """Does `text` hold `worktree` and a judged verb, each as a whole word, once quotes and backslashes are gone, or a file name that spells the pair? The broad reading: anywhere in the text, in either order."""
+def _could_spell(text, lease=True):
+    """Does `text` hold `worktree` and a judged verb, each as a whole word, once quotes and backslashes are gone, or a file name that spells the pair? The broad reading: anywhere in the text, in either order. With `lease` False only `add` and `create` count as the verb."""
     bare = re.sub(r"[\"'\\]", "", text)
-    if SPELL_WORKTREE.search(bare) and SPELL_VERB.search(bare):
+    if SPELL_WORKTREE.search(bare) and (SPELL_VERB if lease else SPELL_ADD_VERB).search(bare):
         return True
     # A file name keeps a joined spelling as evidence (a script copied from one whose content the hook cannot read): the name is all the hook knows of what the file holds.
-    return any(_spells_invocation(m.group(0), lease=True) for m in FILE_NAME.finditer(bare))
+    return any(_spells_invocation(m.group(0), lease=lease) for m in FILE_NAME.finditer(bare))
+
+
+POSITIONAL = re.compile(r"\$\{?[@*1-9]")
+
+
+def _lease_evidence(words):
+    """Do a git run's verb and the words after it forward the caller's words (a positional parameter, `$@`, `$1`, `${*}`), whose value the hook never sees, or name a path under `.claude/worktrees` (LEASE_PATH)?"""
+    return any(
+        POSITIONAL.search(w) or LEASE_PATH.search(os.path.normpath(w))
+        for w in words
+        if w and not w.startswith("-")
+    )
 
 
 def shell_verdict(cmd, depth=0):
