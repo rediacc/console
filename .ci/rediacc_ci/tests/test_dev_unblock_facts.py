@@ -9,6 +9,7 @@ import json
 import os
 import pathlib
 import subprocess
+import sys
 import threading
 import time
 import types
@@ -1654,3 +1655,13 @@ def test_the_plan_box_pool_width_follows_the_core_grant(monkeypatch) -> None:
     for granted, width in ((24, 8), (9, 3), (2, 1), (1, 1)):
         monkeypatch.setattr(core_lease, "granted_cores", lambda g=granted: g)
         assert BT.plan_box_workers() == width
+
+
+def test_the_plan_box_pool_leaves_sys_path_as_it_found_it(monkeypatch) -> None:
+    # Review ecfe47d8.2: the width lookup put ROOT/.ci on sys.path and left it there.
+    monkeypatch.setattr(core_lease, "granted_cores", lambda: 6)
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if p != str(BT.ROOT / ".ci")])
+    before = list(sys.path)
+    BT.plan_box_workers()
+    BT.plan_box_workers()
+    assert sys.path == before

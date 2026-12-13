@@ -48,6 +48,7 @@ import {
   runRuff,
   runTsxTests,
   type Step,
+  tooBroadAdvice,
   secureLockDir,
   siblingTest,
   stepDeadline,
@@ -62,6 +63,7 @@ import {
   wrapperGateReaders,
   wrapperModules,
 } from '../verify-changed';
+import { grantedCores } from '../lease-client';
 
 /** The repository root, from this file's own path, never the launch directory (review a0b74b14.2). */
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
@@ -505,6 +507,19 @@ check(
       JSON.stringify([...got.files].sort((a, b) => Number(a > b) - Number(a < b))) ===
         JSON.stringify([`${T}/test_dev_land_queue.py`, `${T}/test_dev_land_queue_drain.py`]) &&
       got.why[`${T}/test_dev_land_queue.py`] === `named after ${mod}`
+  );
+}
+
+{
+  // Review ecfe47d8.3: the TOO BROAD advice sizes the pool from the grant.
+  const advice = tooBroadAdvice('pkg/deep.py', ['t/test_deep.py']);
+  check(
+    'tooBroadAdvice: the own-test command sizes -n from the core grant',
+    advice.includes(`-n ${grantedCores()} t/test_deep.py`)
+  );
+  check(
+    'tooBroadAdvice: with no own test it names the missing test file',
+    tooBroadAdvice('pkg/deep.py', []).startsWith('no test_deep*.py exists')
   );
 }
 

@@ -1405,6 +1405,14 @@ function readJson<T>(file: string): T {
   return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
 }
 
+
+/** The command a TOO BROAD step names: the unit's own tests under the grant-sized pool (`-n` the cores granted, never a fixed count), or the missing-test advice. */
+export function tooBroadAdvice(file: string, own: readonly string[]): string {
+  return own.length
+    ? `python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . .ci/cache/toolchain/uv-tools/bin/pytest -q -n ${grantedCores()} ${own.join(' ')}`
+    : `no test_${path.posix.basename(file, '.py')}*.py exists; name the unit's own acceptance test`;
+}
+
 /** The outside world `runPytest` touches, so its verdicts can be driven without the repo's map or a pytest binary. */
 export interface PytestIo {
   /** Runs `rediacc_ci.pytest_impact --json` under the bound. */

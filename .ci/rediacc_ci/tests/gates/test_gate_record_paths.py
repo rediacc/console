@@ -632,3 +632,20 @@ def test_the_bare_run_still_passes_on_the_real_tree():
     result = _gate()
     assert result.rc == 0, harness.render_output(result)
     assert "record-paths: OK" in result.out, harness.render_output(result)
+
+
+def test_a_planted_literal_pool_width_in_unblock_facts_is_unlisted():
+    """Review 7c29b4e2.1: the listed `ThreadPoolExecutor(2)` entry was deleted, so the copy of unblock_facts.py with that literal planted must be refused again."""
+    record_paths = importlib.import_module("rediacc_ci.quality.record_paths")
+    rel = "scripts/dev/unblock_facts.py"
+    src = (ROOT / rel).read_text(encoding="utf-8")
+    assert "ThreadPoolExecutor(2)" not in src, "the control's subject is already in the file"
+    planted = src + "\nwith concurrent.futures.ThreadPoolExecutor(2) as planted_pool:\n    pass\n"
+    listed = record_paths.parse_widths(json.loads(WIDTHS.read_text(encoding="utf-8")))
+
+    def unlisted(text):
+        found = record_paths.width_findings(record_paths.python_widths(rel, text), listed)
+        return [f for f in found if f.startswith("UNLISTED WIDTH")]
+
+    assert unlisted(src) == [], "the real file has no unlisted width"
+    assert any(rel in f for f in unlisted(planted)), unlisted(planted)
