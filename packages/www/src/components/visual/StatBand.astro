@@ -1,0 +1,34 @@
+---
+/**
+ * A row of 3 or 4 measured numbers in the portal's StatTile look
+ * (private/account/web/src/components/ui/stat-tile.tsx): a muted label, a
+ * large tabular value, and a small footnote linking to where the number was
+ * measured. Two columns on narrow screens.
+ */
+import '../../styles/visual.css';
+
+interface Props {
+  heading?: string;
+  items: { value: string; label: string; sourceHref: string; sourceLabel: string }[];
+}
+
+const { heading, items } = Astro.props;
+const countClass = items.length === 3 ? 'vk-stats__grid--3' : 'vk-stats__grid--4';
+---
+
+<section class="vk-stats">
+  {heading && <h2 class="vk-stats__heading">{heading}</h2>}
+  <ul class:list={['vk-stats__grid', countClass]}>
+    {
+      items.map((item) => (
+        <li class="vk-stat">
+          <p class="vk-stat__label">{item.label}</p>
+          <p class="vk-stat__value">{item.value}</p>
+          <p class="vk-stat__source">
+            <a href={item.sourceHref}>{item.sourceLabel}</a>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

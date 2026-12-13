@@ -91,7 +91,8 @@
     "forAiAgents": "For AI Agents",
     "account": "Account",
     "learn": "Learn",
-    "browseAllDocs": "Browse all docs"
+    "browseAllDocs": "Browse all docs",
+    "ai": "AI"
   },
   "footer": {
     "columns": {
@@ -10499,5 +10500,347 @@
     "stepOf": "Step {{current}} of {{total}}",
     "submitted": "Submitted",
     "you": "You"
+  },
+  "visual": {
+    "runCard": {
+      "result": "Result",
+      "steps": "Steps",
+      "output": "Output",
+      "status": "Succeeded",
+      "rowsCount": "{{count}} rows"
+    },
+    "diagrams": {
+      "oneFileTwoLives": {
+        "alt": "A grid of disk cells for a parent repository beside a fork that shares nearly every cell and changes only three, above a timeline with a tiny copy segment and a long app start segment.",
+        "caption": "A fork copies the disk in about 0.1 s; the rest is app start.",
+        "legend": [
+          {
+            "tone": "accent",
+            "text": "Parent disk cells"
+          },
+          {
+            "tone": "clone",
+            "text": "Cells the fork changed"
+          },
+          {
+            "tone": "ink",
+            "text": "Shared cells point back"
+          }
+        ]
+      },
+      "sameHostIsolation": {
+        "alt": "One host holds a parent repository and a fork side by side, with a shield between them: the fork's call aimed at the parent turns back into the fork's own database and cross-repo traffic is blocked.",
+        "caption": "Each repo gets its own Docker daemon; calls to the parent stay in the fork.",
+        "legend": [
+          {
+            "tone": "accent",
+            "text": "Parent repo and its daemon"
+          },
+          {
+            "tone": "clone",
+            "text": "Fork with its own copies"
+          },
+          {
+            "tone": "alert",
+            "text": "Cross-repo traffic blocked"
+          }
+        ]
+      },
+      "whatAForkGets": {
+        "alt": "Three columns show what a fork copies, what is new, and what is locked down, ending in an empty vault and a gate that lets only registry traffic through.",
+        "caption": "A fork starts with an empty secrets map and registry-only outbound traffic.",
+        "legend": [
+          {
+            "tone": "accent",
+            "text": "Copied from the parent"
+          },
+          {
+            "tone": "clone",
+            "text": "New for the fork"
+          },
+          {
+            "tone": "alert",
+            "text": "Blocked by default"
+          }
+        ]
+      },
+      "gitForServers": {
+        "alt": "A commit graph in which each node is a server, with a branch for a fork, a diff marker between two nodes, a merge back, locked commits and an open working tip.",
+        "caption": "Commit, branch, diff and merge whole servers; a commit refuses to mount.",
+        "legend": [
+          {
+            "tone": "accent",
+            "text": "Main line commits"
+          },
+          {
+            "tone": "clone",
+            "text": "Branch created by a fork"
+          },
+          {
+            "tone": "ink",
+            "text": "Open working tip"
+          }
+        ]
+      },
+      "clusterHeartbeat": {
+        "alt": "A three-node parent cluster with an unbroken heartbeat line beneath it, while a snapshot arrow builds a fork cluster that receives its own new certificate.",
+        "caption": "The parent served 4941 of 4943 health samples during a cluster fork.",
+        "legend": [
+          {
+            "tone": "accent",
+            "text": "Parent cluster, heartbeat unbroken"
+          },
+          {
+            "tone": "clone",
+            "text": "Fork cluster from a snapshot"
+          },
+          {
+            "tone": "clone",
+            "text": "New certificate for the fork"
+          }
+        ]
+      },
+      "changedCells": {
+        "alt": "Two disk snapshots drawn as grids of cells; in the second only a few cells are highlighted, and only those travel to the cloud.",
+        "caption": "A rerun uploads only changed 4 MiB cells: 92 MB, not the whole disk.",
+        "legend": [
+          {
+            "tone": "ink",
+            "text": "Unchanged cells stay put"
+          },
+          {
+            "tone": "accent",
+            "text": "Changed cells are uploaded"
+          },
+          {
+            "tone": "ink",
+            "text": "The cloud store"
+          }
+        ]
+      },
+      "whoHoldsWhat": {
+        "alt": "A machine holds the only key and can only upload, the store holds scrambled cells, a person holds the passphrase, and deletes wait a window and can be undone.",
+        "caption": "Machines can only add backups. Deletes wait a window and can be undone.",
+        "legend": [
+          {
+            "tone": "accent",
+            "text": "Machine: key, upload only"
+          },
+          {
+            "tone": "alert",
+            "text": "No delete from the machine"
+          },
+          {
+            "tone": "clone",
+            "text": "Person: passphrase opens the index"
+          },
+          {
+            "tone": "ink",
+            "text": "Store holds only ciphertext"
+          }
+        ]
+      },
+      "oneFileBack": {
+        "alt": "An index card lists the files, a magnifier finds one entry, five cells out of many are fetched, and a single file comes back.",
+        "caption": "One file restored by fetching 5 of 256 cells, hash identical.",
+        "legend": [
+          {
+            "tone": "accent",
+            "text": "Index entry found"
+          },
+          {
+            "tone": "accent",
+            "text": "Only 5 of 256 cells fetched"
+          },
+          {
+            "tone": "ink",
+            "text": "The file, hash identical"
+          }
+        ]
+      },
+      "trustLadder": {
+        "alt": "Three rising steps: an unverified snapshot, a verified snapshot with a check over hashed cells, and a proven snapshot restored and opened.",
+        "caption": "Snapshots climb three steps: unverified, verified, proven.",
+        "legend": [
+          {
+            "tone": "ink",
+            "text": "Unverified: taken, not checked"
+          },
+          {
+            "tone": "accent",
+            "text": "Verified: cells match their hashes"
+          },
+          {
+            "tone": "accent",
+            "text": "Proven: restored and opened"
+          }
+        ]
+      },
+      "secretsRedaction": {
+        "alt": "A terminal with two highlighted secret values passes through a filter; the model card shows them masked, the person card shows them with a hidden-from-AI chip.",
+        "caption": "Secrets are masked before the model sees them; you still see the value.",
+        "legend": [
+          {
+            "tone": "alert",
+            "text": "Secret values in tool output"
+          },
+          {
+            "tone": "accent",
+            "text": "Redactor, plus a second scan of the prompt"
+          },
+          {
+            "tone": "ink",
+            "text": "Hidden-from-AI chip for the person"
+          }
+        ]
+      },
+      "approvals": {
+        "alt": "An AI proposes one command, it waits for a passkey approval on a phone, then runs once; a changed target voids the approval.",
+        "caption": "An approval signs exactly one command, once, and is void if the target changed.",
+        "legend": [
+          {
+            "tone": "ink",
+            "text": "Command waits for a person"
+          },
+          {
+            "tone": "accent",
+            "text": "Passkey approval, one run"
+          },
+          {
+            "tone": "alert",
+            "text": "Target changed: approval void"
+          }
+        ]
+      },
+      "guards": {
+        "alt": "A model sends several requests at three guards; only the one that passes every guard reaches the server.",
+        "caption": "Guards hold even when the model is wrong.",
+        "legend": [
+          {
+            "tone": "accent",
+            "text": "Only targets you named"
+          },
+          {
+            "tone": "ink",
+            "text": "Shell allow-list"
+          },
+          {
+            "tone": "alert",
+            "text": "Disguised commands refused"
+          }
+        ]
+      },
+      "byoModel": {
+        "alt": "Several model providers plug into one socket on the console, while the key stays in an encrypted vault and never travels to the cloud.",
+        "caption": "Bring Anthropic or any OpenAI-compatible endpoint; keys never reach Rediacc.",
+        "legend": [
+          {
+            "tone": "ink",
+            "text": "Any provider, one socket"
+          },
+          {
+            "tone": "accent",
+            "text": "Key in your encrypted config"
+          },
+          {
+            "tone": "alert",
+            "text": "No key sent to Rediacc"
+          }
+        ]
+      },
+      "watchOver": {
+        "alt": "A radar sweeps a list of repositories, one finding opens a chat with a proposed fix, a phone approves it and the repository gets a check mark.",
+        "caption": "The babysitter checks known exploited CVEs and waits for your approval to fix.",
+        "legend": [
+          {
+            "tone": "alert",
+            "text": "Finding from KEV and OSV"
+          },
+          {
+            "tone": "clone",
+            "text": "Chat opened with a proposed fix"
+          },
+          {
+            "tone": "accent",
+            "text": "Approved on phone, repo fixed"
+          }
+        ]
+      }
+    }
+  },
+  "aiPage": {
+    "meta": {
+      "title": "AI for your servers, with limits | Rediacc",
+      "description": "The console AI never sees secrets, asks a person to approve anything risky, works inside guards, runs on your own model and watches for known exploited CVEs."
+    },
+    "hero": {
+      "eyebrow": "Console AI",
+      "title": "AI that runs your servers, safely",
+      "subtitle": "Ask in plain words. The AI never sees your secrets, and nothing risky runs without your approval.",
+      "docs": "Read the AI docs"
+    },
+    "rows": {
+      "secrets": {
+        "heading": "The AI never sees your secrets",
+        "body": "One redactor sits between tool output and the model, and the outgoing prompt is scanned again. A chip shows what stayed hidden."
+      },
+      "approvals": {
+        "heading": "You approve anything risky",
+        "body": "An approval signs exactly one command, once, with your passkey. If the target changed, the approval is void."
+      },
+      "guards": {
+        "heading": "Guards hold when the model is wrong",
+        "body": "Only targets you named, a shell allow-list, and disguised commands refused. The model proposes; the guards decide."
+      },
+      "byoModel": {
+        "heading": "Bring your own model",
+        "body": "Use Anthropic or any OpenAI-compatible endpoint. Your keys never reach Rediacc."
+      },
+      "watchOver": {
+        "heading": "A watch that finds problems first",
+        "body": "It checks known exploited CVEs, opens a chat per finding, proposes a fix and waits for your approval. Push alerts tell you."
+      }
+    },
+    "steps": {
+      "heading": "See every step and how long it took",
+      "body": "Each answer lists its steps with timings, from the account server to the command run on your machine."
+    },
+    "cta": {
+      "title": "Put an AI you trust to work",
+      "description": "Your secrets stay hidden, risky steps wait for your passkey, and the model is yours to choose.",
+      "primaryCta": "Create free account",
+      "secondaryLabel": "Read the AI docs"
+    }
+  },
+  "home": {
+    "proof": {
+      "heading": "Measured, not promised",
+      "fork": {
+        "value": "64 ms",
+        "label": "Reflink copy of a 2 GB repo",
+        "source": "Fork tutorial"
+      },
+      "migration": {
+        "value": "20.5 s",
+        "label": "Live migration downtime, 2 GB repo",
+        "source": "Migration tutorial"
+      },
+      "delta": {
+        "value": "4.2 s",
+        "label": "Final 23.1 MB delta during that migration",
+        "source": "Migration tutorial"
+      },
+      "cluster": {
+        "value": "99.96%",
+        "label": "Parent health checks answered during a cluster fork",
+        "source": "Field notes"
+      }
+    },
+    "ai": {
+      "eyebrow": "AI",
+      "heading": "An AI that never sees your secrets",
+      "body": "Secrets are masked before the model reads anything, and a person approves every risky step with a passkey.",
+      "cta": "How the AI stays safe"
+    }
   }
 }

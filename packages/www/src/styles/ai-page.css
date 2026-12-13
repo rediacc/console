@@ -1,0 +1,63 @@
+/*
+ * The AI page (/[lang]/ai). Only the hero is page-specific; the rows, frames,
+ * diagrams and run cards come from the shared visual kit (visual.css).
+ * Tokens only, so dark mode follows the theme.
+ */
+
+.ai-hero {
+  padding: 72px 24px 40px;
+}
+
+.ai-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.ai-hero__eyebrow {
+  margin: 0 0 12px;
+  font-family: var(--font-family-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-brand-primary);
+}
+
+.ai-hero__title {
+  margin: 0 0 16px;
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--color-heading);
+}
+
+.ai-hero__subtitle {
+  margin: 0 0 28px;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.ai-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ai-hero__visual {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .ai-hero {
+    padding: 40px 16px 24px;
+  }
+
+  .ai-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}

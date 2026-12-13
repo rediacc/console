@@ -55,6 +55,8 @@ import { createTranslator } from '../../i18n/utils';
 import SPHomeHero from './SPHomeHero.astro';
 import SPHomeVideo from './SPHomeVideo.astro';
 import SolutionConstellation from './SolutionConstellation.astro';
+import HomeProof from '../home/HomeProof.astro';
+import HomeAi from '../home/HomeAi.astro';
 import HomeDifference from '../HomeDifference.astro';
 import SPHomeBottomCta from './SPHomeBottomCta.astro';
 
@@ -68,6 +70,7 @@ const { t } = createTranslator(lang);
 
 <div class="sp-page">
   <SPHomeHero lang={lang} />
+  <HomeProof lang={lang} />
   {/* THE CONSTELLATION LEADS, and it is the `full` one, not a compact variant.
       Decision L9.4 called for "the compact 4-node variant ... dropped into the
       hero slot L5 vacates". Built and measured, that does not work: the compact
@@ -90,6 +93,7 @@ const { t } = createTranslator(lang);
       one <h1> is SPHomeHero's, so a second one here would be wrong anyway. */}
   <SolutionConstellation lang={lang} id="solutions" preset="full" heading={t('solutions.title')} />
   <SPHomeVideo lang={lang} />
+  <HomeAi lang={lang} />
   <HomeDifference lang={lang} />
   <SPHomeBottomCta lang={lang} />
 </div>

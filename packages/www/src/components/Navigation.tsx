@@ -378,6 +378,15 @@ const Navigation: React.FC<NavigationProps> = ({ lang, origin }) => {
               onClose={closeLearnMenu}
             />
             <a
+              href={`/${currentLang}/ai`}
+              className="nav-link"
+              data-track="cta_click"
+              data-track-label="nav-link"
+              data-track-dest="ai"
+            >
+              {t('navigation.ai')}
+            </a>
+            <a
               href={`/${currentLang}/blog`}
               className="nav-link"
               data-track="cta_click"

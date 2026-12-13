@@ -1,0 +1,39 @@
+---
+/**
+ * One "picture first, words second" section: a short text column and a larger
+ * visual column (named slot `visual`). `reverse` puts the visual on the left;
+ * on narrow screens the visual always sits under the text.
+ */
+import '../../styles/visual.css';
+
+interface Props {
+  eyebrow?: string;
+  heading: string;
+  body?: string;
+  reverse?: boolean;
+  id?: string;
+}
+
+const { eyebrow, heading, body, reverse = false, id } = Astro.props;
+const hasActions = Astro.slots.has('actions');
+---
+
+<section id={id} class:list={['vk-showcase', reverse && 'vk-showcase--reverse']}>
+  <div class="vk-showcase__inner">
+    <div class="vk-showcase__text">
+      {eyebrow && <p class="vk-showcase__eyebrow">{eyebrow}</p>}
+      <h2 class="vk-showcase__heading">{heading}</h2>
+      {body && <p class="vk-showcase__body">{body}</p>}
+      {
+        hasActions && (
+          <div class="vk-showcase__actions">
+            <slot name="actions" />
+          </div>
+        )
+      }
+    </div>
+    <div class="vk-showcase__visual">
+      <slot name="visual" />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,67 @@
+---
+/**
+ * A textless diagram (operator decision L4) with its words in HTML.
+ *
+ * The SVG is inlined, not referenced through <img>, because it paints from the
+ * `--illustration-*` custom properties that flip with the theme; an external
+ * SVG document cannot see them. Same pattern as src/utils/solution-illustration.ts.
+ *
+ * The accessible name sits on the picture wrapper rather than on <figure>: a
+ * role="img" element hides its descendants from assistive technology, and the
+ * caption and legend must stay readable.
+ */
+import '../../styles/visual.css';
+
+interface Props {
+  slug: string;
+  alt: string;
+  caption?: string;
+  legend?: { tone: 'ink' | 'accent' | 'clone' | 'alert'; text: string }[];
+}
+
+const { slug, alt, caption, legend = [] } = Astro.props;
+
+const diagramModules = import.meta.glob<string>('../../assets/images/diagrams/*.svg', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+  // A missing key is `undefined` at runtime, so widen the record type.
+}) as Record<string, string | undefined>;
+
+const svg = diagramModules[`../../assets/images/diagrams/${slug}.svg`] ?? null;
+if (!svg && import.meta.env.DEV) {
+  console.warn(`[DiagramFigure] no diagram at src/assets/images/diagrams/${slug}.svg`);
+}
+
+// Literal class names so the dead-css gate can see each one in use.
+const toneClass = {
+  ink: 'vk-swatch--ink',
+  accent: 'vk-swatch--accent',
+  clone: 'vk-swatch--clone',
+  alert: 'vk-swatch--alert',
+};
+const hasCaption = Boolean(caption) || legend.length > 0;
+---
+
+{
+  svg && (
+    <figure class="vk-diagram">
+      <div class="vk-diagram__art" role="img" aria-label={alt} set:html={svg} />
+      {hasCaption && (
+        <figcaption class="vk-diagram__caption">
+          {caption && <p class="vk-diagram__text">{caption}</p>}
+          {legend.length > 0 && (
+            <ol class="vk-legend">
+              {legend.map((item) => (
+                <li class="vk-legend__item">
+                  <span class:list={['vk-swatch', toneClass[item.tone]]} aria-hidden="true" />
+                  <span>{item.text}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </figcaption>
+      )}
+    </figure>
+  )
+}

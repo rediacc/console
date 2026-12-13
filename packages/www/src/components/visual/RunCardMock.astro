@@ -1,0 +1,154 @@
+---
+/**
+ * A static copy of the portal's AI run card: the command, a status chip, the
+ * Result / Steps / Output tab row, then a compact table, timed steps, or the
+ * raw output. Invented data only. No client JS: the tab row is a picture of
+ * tabs, not a control, so it carries no tab roles.
+ *
+ * Every chrome string comes from `labels`; fill it with `runCardLabels(t)`
+ * from ./run-card-labels.ts.
+ *
+ * Status dots in the table: a cell that starts with "● " draws a filled green
+ * dot, "○ " a hollow one; the glyph itself is not rendered.
+ */
+import '../../styles/visual.css';
+import type { RunCardLabels } from './run-card-labels';
+
+interface Props {
+  command: string;
+  status: 'succeeded' | 'running' | 'held';
+  tab?: 'result' | 'steps' | 'output';
+  columns?: string[];
+  rows?: string[][];
+  steps?: { label: string; ms: number }[];
+  labels: RunCardLabels;
+}
+
+const { command, status, columns = [], rows = [], steps = [], labels } = Astro.props;
+const tab = Astro.props.tab ?? (rows.length === 0 && steps.length > 0 ? 'steps' : 'result');
+
+const statusClass = {
+  succeeded: 'vk-run__status--succeeded',
+  running: 'vk-run__status--running',
+  held: 'vk-run__status--held',
+}[status];
+
+function formatMs(ms: number): string {
+  return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)}s`;
+}
+
+const totalMs = steps.reduce((sum, step) => sum + step.ms, 0);
+const maxMs = Math.max(1, ...steps.map((step) => step.ms));
+const stepsTab = steps.length > 0 ? `${labels.steps} · ${formatMs(totalMs)}` : labels.steps;
+const rowsCount =
+  rows.length > 0 ? labels.rowsCount.replaceAll('{{count}}', String(rows.length)) : null;
+
+type Cell = { text: string; dot: 'on' | 'off' | null };
+function parseCell(raw: string): Cell {
+  if (raw.startsWith('● ')) return { text: raw.slice(2), dot: 'on' };
+  if (raw.startsWith('○ ')) return { text: raw.slice(2), dot: 'off' };
+  return { text: raw, dot: null };
+}
+
+// The Output tab shows the same rows as plain, column-aligned text.
+const plainRows = [columns, ...rows].filter((r) => r.length > 0).map((r) => r.map((c) => parseCell(c).text));
+const widths = plainRows.reduce<number[]>(
+  (acc, r) => r.map((c, i) => Math.max(acc[i] ?? 0, c.length)),
+  []
+);
+const outputText = plainRows
+  .map((r) => r.map((c, i) => (i < r.length - 1 ? c.padEnd(widths[i] + 2) : c)).join(''))
+  .join('\n');
+
+const tabs = [
+  { id: 'result', text: labels.result },
+  { id: 'steps', text: stepsTab },
+  { id: 'output', text: labels.output },
+];
+---
+
+<div class="vk-run">
+  <div class="vk-run__head">
+    <code class="vk-run__cmd">{command}</code>
+    <span class="vk-run__meta">
+      <span class:list={['vk-run__status', statusClass]}>
+        <span class="vk-run__status-dot" aria-hidden="true"></span>
+        {labels.status}
+      </span>
+      {rowsCount && <span class="vk-run__count">{rowsCount}</span>}
+    </span>
+  </div>
+  <div class="vk-run__tabs">
+    {
+      tabs.map((item) => (
+        <span
+          class:list={['vk-run__tab', item.id === tab && 'vk-run__tab--active']}
+          aria-current={item.id === tab ? 'true' : undefined}
+        >
+          {item.text}
+        </span>
+      ))
+    }
+  </div>
+  {
+    tab === 'result' && rows.length > 0 && (
+      <div class="vk-run__scroll">
+        <table class="vk-run__table">
+          {columns.length > 0 && (
+            <thead>
+              <tr>
+                {columns.map((col) => (
+                  <th scope="col">{col}</th>
+                ))}
+              </tr>
+            </thead>
+          )}
+          <tbody>
+            {rows.map((row) => (
+              <tr>
+                {row.map((raw) => {
+                  const cell = parseCell(raw);
+                  return (
+                    <td>
+                      {cell.dot && (
+                        <span
+                          class:list={['vk-run__dot', cell.dot === 'off' && 'vk-run__dot--off']}
+                          aria-hidden="true"
+                        />
+                      )}
+                      {cell.text}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+  {
+    tab === 'steps' && steps.length > 0 && (
+      <ol class="vk-run__steps">
+        {steps.map((step) => (
+          <li class="vk-run__step">
+            <span class="vk-run__check" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none">
+                <path d="M3.5 8.5l3 3 6-7" />
+              </svg>
+            </span>
+            <span class="vk-run__step-label">{step.label}</span>
+            <span class="vk-run__bar" aria-hidden="true">
+              <span
+                class="vk-run__bar-fill"
+                style={`width:${Math.max(1.5, (step.ms / maxMs) * 100).toFixed(1)}%`}
+              />
+            </span>
+            <span class="vk-run__ms">{formatMs(step.ms)}</span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  {tab === 'output' && <pre class="vk-run__output">{outputText}</pre>}
+</div>
