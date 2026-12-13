@@ -12,7 +12,7 @@
  *   4. gate: a changed `.ci/config/` file that a registered gate lists in its traced `paths` (scripts/ci-runner/gates.lock.json) runs that gate's registered `run` command, so a lease that only edits a gate's config is verified by the gate that reads it.
  *   5. style: one `biome check` over the changed JS/TS files that exist, import order (`source/organizeImports`) and format only, never writing; the linter stays off so the step reports what `check:ci-import-order` and the formatter would, not every lint rule.
  *
- * `VERIFY_CHANGED_ROOT` points the change set, vitest, typecheck, gate and style steps at another checkout (the controls drive a fixture repo through it); the pytest step reads that root's changed files, impact map and pytest too. Unset, that checkout is verified.
+ * `VERIFY_CHANGED_ROOT` points the change set, vitest, typecheck, gate and style steps at another checkout (the controls drive a fixture repo through it); the pytest step reads that root's changed files, impact map and pytest too, and the hook-script step lists that root's control scripts and runs them there under its python. Unset, that checkout is verified.
  *
  * THE BOUND AND THE LOCK. The whole run has one deadline (`--timeout <s>`, default DEFAULT_TIMEOUT_S); every step runs under coreutils `timeout`, which signals the step's whole process group (xdist workers included), and a step that passes the deadline, or one never started because of it, ends the run as NOT FINISHED with rc 124. One run per tree: a lock in the per-user lock dir (never the temp dir, never TMPDIR-dependent; `lockDir`), keyed by the tree's git dir, refuses a second copy while the first one's pid is alive.
  *
@@ -607,12 +607,13 @@ export function hookPython(
   return candidates.find((c) => exists(c));
 }
 
-/** Runs each control script once, the way test_hooks_delegates.py does (no argv, a private TMPDIR, exit 0 to pass), one after another under the deadline; the first failure is the step's rc. */
+/** Runs each control script once in `root`, the way test_hooks_delegates.py does (no argv, a private TMPDIR, exit 0 to pass), one after another under the deadline; the first failure is the step's rc. */
 export function runHookScripts(
   scripts: readonly string[],
   deadline: number,
   python: string | undefined = hookPython(),
-  run: typeof runBounded = runBounded
+  run: typeof runBounded = runBounded,
+  root: string = REPO_ROOT
 ): Omit<Result, 'label' | 'ms'> {
   if (!python)
     return {
@@ -625,7 +626,7 @@ export function runHookScripts(
     const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-hook-script-'));
     let r: { rc: number; timedOut: boolean };
     try {
-      r = run(python, [script], REPO_ROOT, deadline, { TMPDIR: scratch });
+      r = run(python, [script], root, deadline, { TMPDIR: scratch });
     } finally {
       fs.rmSync(scratch, { recursive: true, force: true });
     }
@@ -913,7 +914,8 @@ function execute(
       note: 'not started: bound reached',
     };
   if (step.kind === 'pytest') return runPytest(changed, deadline, base, undefined, root);
-  if (step.kind === 'script') return runHookScripts(step.scripts, deadline);
+  if (step.kind === 'script')
+    return runHookScripts(step.scripts, deadline, hookPython(root), runBounded, root);
   let r: { rc: number; timedOut: boolean };
   if (step.kind === 'gate') r = runBounded('bash', ['-c', step.run], root, deadline);
   else if (step.kind === 'vitest')
@@ -1049,7 +1051,8 @@ export function main(argv: string[], root: string = REPO_ROOT): number {
     (p) => fs.existsSync(path.join(root, p)),
     // The lock and the tree its `run` commands execute in come from the same checkout.
     gateReaders(path.join(root, 'scripts/ci-runner/gates.lock.json')),
-    hookScriptsIn()
+    // The hook scripts a step lists are the ones the root holds, and they run there (review ca73a422.1).
+    hookScriptsIn(root)
   );
   if (root !== REPO_ROOT)
     process.stdout.write(`verify: root ${root} (set by ${ROOT_ENV}), not this checkout\n`);

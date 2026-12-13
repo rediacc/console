@@ -1030,6 +1030,23 @@ try {
   );
   if (!/gate echo FIXTURE-GATE/.test(renamed.stdout))
     console.log(`  rc=${renamed.status}\n${renamed.stdout}${renamed.stderr}`);
+  // Review ca73a422.1: the hook scripts are listed in the root verified, so a control script only that root holds is planned as a changed script.
+  fs.mkdirSync(path.join(fixtureRoot, '.claude/hooks'), { recursive: true });
+  fs.writeFileSync(path.join(fixtureRoot, '.claude/hooks/test-fixture-root.py'), 'pass\n');
+  const hooked = spawnSync(
+    'npx',
+    ['tsx', path.join(repoRoot, 'scripts/ci-runner/verify-changed.ts'), '--changed', '--dry-run'],
+    { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, VERIFY_CHANGED_ROOT: fixtureRoot } }
+  );
+  check(
+    "hook step: a VERIFY_CHANGED_ROOT run lists the root's own hook scripts",
+    hooked.status === 0 &&
+      /hook scripts \(1\): \.claude\/hooks\/test-fixture-root\.py \(changed script\)/.test(
+        hooked.stdout
+      )
+  );
+  if (!/test-fixture-root\.py \(changed script\)/.test(hooked.stdout))
+    console.log(`  rc=${hooked.status}\n${hooked.stdout}${hooked.stderr}`);
 } finally {
   fs.rmSync(path.join(fixtureRoot, 'node_modules'), { force: true });
   fs.rmSync(fixtureRoot, { recursive: true, force: true });
