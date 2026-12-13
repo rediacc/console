@@ -80,7 +80,7 @@ Infra lives under `rdc machine infra` (`set`, `show`, `push`, and `cert {pull,pu
 ## Cloud provisioning (OpenTofu)
 
 ### Add a cloud provider
-`rdc provider add <name> --provider <source> --token <token>` registers a cloud provider for automated VM provisioning. Known providers: `linode/linode`, `hetznercloud/hcloud`. Use `--source` instead of `--provider` for custom providers with manual attribute mapping.
+`rdc provider add <name> --provider <source> --token-env <var>` (the token comes from that environment variable; on a terminal without it the command prompts) registers a cloud provider for automated VM provisioning. Known providers: `linode/linode`, `hetznercloud/hcloud`. Use `--source` instead of `--provider` for custom providers with manual attribute mapping.
 
 ### List cloud providers
 `rdc provider list`
@@ -97,7 +97,7 @@ Infra lives under `rdc machine infra` (`set`, `show`, `push`, and `cert {pull,pu
 ### Workflow: Cloud-provisioned machine
 ```bash
 rdc config ssh set --key ~/.ssh/id_ed25519
-rdc provider add my-linode --provider linode/linode --token $TOKEN --region us-east
+PROVIDER_TOKEN=... rdc provider add my-linode --provider linode/linode --token-env PROVIDER_TOKEN --region us-east
 rdc machine provision prod-1 --provider my-linode
 # baseDomain auto-detected from sibling machines (or pass --base-domain example.com)
 # Now ready for: rdc repo create <name> -m prod-1 --size 5G

@@ -38,7 +38,7 @@ outbound mail), plus exam/study seeding. Headless auth chain precedent: .ci/redi
 - `./rdc.sh --dev ...` (or RDC_DEV=1): reads the gateway port from .account-state and the
 X25519 public key from the running gateway's /.well-known/server-info, seeds/patches ~/.config/rediacc/dev.json, runs with REDIACC_CONFIG=dev, and FAILS FAST if no dev gateway is running. Bare ./rdc.sh targets PRODUCTION config.
 - Explicit config against a chosen gateway: `rdc config init <name> --server
-http://127.0.0.1:<port>` now also syncs that server's E2E public key at init (an unreachable server only warns; the first successful request heals). Then `rdc auth login --token <api-token> --server <url>`.
+http://127.0.0.1:<port>` now also syncs that server's E2E public key at init (an unreachable server only warns; the first successful request heals). Then `printf '%s' "$API_TOKEN" | rdc auth login --token - --server <url>` (or `--token-env <var>`).
 - ORDERING TRAP: any CLI invocation auto-creates the config named by an exported
 REDIACC_CONFIG. Run the explicit `config init` BEFORE exporting, or init dies with "already exists" (and the auto-created config gets the PRODUCTION server's key, since a bare config has no accountServer).
 - API tokens bind to the client IP on FIRST use: mixing curl (direct) and CLI

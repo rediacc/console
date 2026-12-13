@@ -78,6 +78,12 @@ function setTty(value: boolean | undefined): void {
   Object.defineProperty(process.stdin, 'isTTY', { value, configurable: true });
 }
 
+/** Put `isTTY` back: an originally absent property is deleted, not left behind as an own undefined one. */
+function restoreTty(original: boolean | undefined): void {
+  if (original === undefined) delete (process.stdin as { isTTY?: boolean }).isTTY;
+  else setTty(original);
+}
+
 describe('plan retire', () => {
   const originalTty = process.stdin.isTTY;
 
@@ -119,7 +125,7 @@ describe('plan retire', () => {
   });
 
   afterEach(() => {
-    setTty(originalTty);
+    restoreTty(originalTty);
   });
 
   it('posts nothing when the operator answers n at the prompt', async () => {
@@ -286,7 +292,7 @@ describe('plan retire --expired', () => {
   });
 
   afterEach(() => {
-    setTty(originalTty);
+    restoreTty(originalTty);
     process.exitCode = undefined;
     setOutputFormat('table');
   });
