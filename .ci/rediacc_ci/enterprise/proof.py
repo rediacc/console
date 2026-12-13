@@ -110,7 +110,7 @@ GONE_SKIP = (
 # Why `signer` asks a company Worker nothing when it does not run the version edge runs: a company Worker keeps the code it was first deployed with until `enterprise release` redeploys it (`deploy_bench` redeploys account-bench only), so an older one answers for an older signer contract.
 STALE_SKIP = (
     "its Worker runs %s, not the %s edge runs, so its answers describe older code; redeploy it with "
-    "`./run.sh enterprise release --bench --company <id>` and run the proof again; when the answer is "
+    "`./run.sh enterprise release --version %s --bench --company <id>` and run the proof again; when the answer is "
     "still SIGNER_FOREIGN_SUBSCRIPTION, its subscription id differs from the one onboarding now binds, "
     "so remove it with --delete-data and add it again"
 )
@@ -593,7 +593,7 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
             if not _runs(running, target):
                 p.skip(
                     f"{caller}: signing",
-                    STALE_SKIP % (running or "no recorded version", target)
+                    STALE_SKIP % (running or "no recorded version", target, target)
                     + " (basis: release label)",
                 )
                 continue
