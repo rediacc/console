@@ -15,7 +15,7 @@
 - The session's area is {{AREAS}}. The main session holds its own writers off this area while the side session works, so no one else races it there.
 - Hooks are off in this session (`--safe-mode`), so none of the usual guards run. The rules below are therefore this session's to keep. They are hard limits, not preferences.
 
-- One side session, one lease: this lease is the session's for its whole life. Follow-up plans continue here (the main session runs `./run.sh side resume {{NAME}}`); nothing cuts a second lease for it.
+- One side session, one lease: this lease is the session's for its whole life. Follow-up plans continue here (the main session runs `./run.sh side resume {{NAME}} --item <worklist id>`); nothing cuts a second lease for it.
 
 ## Hard limits
 

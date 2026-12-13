@@ -388,6 +388,9 @@ def test_resume_of_an_unknown_name_or_a_refused_hold_changes_nothing(root, tmp_p
 def test_end_refuses_while_the_lease_holds_unlanded_commits_and_names_them(root, tmp_path, capsys):
     fake = Fake(tmp_path)
     assert _start(root, fake) == 0
+    assert ss.end(root, "cyber", seams=fake.seams()) == 1
+    assert "still working" in capsys.readouterr().err
+    assert ss.finish(root, "cyber", seams=fake.seams()) == 0
     lease = ss.load_claims(root)["cyber"]["lease"]
     fake.leases = {lease: {"unlanded": {".": ["aaa111", "bbb222"]}}}
     assert ss.end(root, "cyber", seams=fake.seams()) == 1
@@ -400,11 +403,13 @@ def test_end_refuses_while_the_lease_holds_unlanded_commits_and_names_them(root,
 def test_end_drops_the_claim_once_nothing_is_unlanded_or_the_lease_is_gone(root, tmp_path):
     fake = Fake(tmp_path)
     assert _start(root, fake) == 0
+    assert ss.finish(root, "cyber", seams=fake.seams()) == 0
     lease = ss.load_claims(root)["cyber"]["lease"]
     fake.leases = {lease: {"unlanded": {}}}
     assert ss.end(root, "cyber", seams=fake.seams()) == 0
     assert "cyber" not in ss.load_claims(root)
     assert _start(root, fake) == 0
+    assert ss.finish(root, "cyber", seams=fake.seams()) == 0
     fake.leases = {}
     assert ss.end(root, "cyber", seams=fake.seams()) == 0
     assert ss.end(root, "cyber", seams=fake.seams()) == 1

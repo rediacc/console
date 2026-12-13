@@ -557,12 +557,18 @@ def resume(root: pathlib.Path, name: str, *, item: str, seams: Seams | None = No
 
 
 def end(root: pathlib.Path, name: str, *, seams: Seams | None = None) -> int:
-    """Drop the claim, once the lease holds no unlanded commit."""
+    """Drop the claim of a finished (queued) side session, once the lease holds no unlanded commit."""
     seams = seams or Seams()
     root = pathlib.Path(root)
     claim = load_claims(root).get(name)
     if claim is None:
         _err("no side session named %s" % name)
+        return 1
+    if claim.get("state", "working") == "working":
+        _err(
+            "refused: side session %s is still working; `./run.sh side finish %s` queues its lease first"
+            % (name, name)
+        )
         return 1
     pending = _unlanded(seams, root, claim["lease"])
     if pending:
