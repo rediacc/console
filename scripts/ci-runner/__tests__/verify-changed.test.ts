@@ -999,9 +999,11 @@ try {
     gated.status === 0 && /gate echo FIXTURE-GATE/.test(gated.stdout)
   );
   // Review 8ad4bc29.2: a committed config the lease deletes stays in the change set and plans its reader gate.
-  sh(fixtureRoot, 'add', '.ci/config/fixture.json');
+  fs.writeFileSync(path.join(fixtureRoot, 'notes.txt'), 'gone\n');
+  sh(fixtureRoot, 'add', '.ci/config/fixture.json', 'notes.txt');
   sh(fixtureRoot, 'commit', '-q', '-m', 'config');
   fs.rmSync(path.join(fixtureRoot, '.ci/config/fixture.json'));
+  fs.rmSync(path.join(fixtureRoot, 'notes.txt'));
   const removed = spawnSync(
     'npx',
     ['tsx', path.join(repoRoot, 'scripts/ci-runner/verify-changed.ts'), '--changed', '--dry-run'],
@@ -1012,6 +1014,11 @@ try {
     removed.status === 0 &&
       removed.stdout.includes('changed .ci/config/fixture.json') &&
       /gate echo FIXTURE-GATE/.test(removed.stdout)
+  );
+  // Review 287645c9.1: only a deleted .ci/config path joins the change set; any other deleted file stays out.
+  check(
+    'change set: a deleted file outside .ci/config stays out',
+    removed.status === 0 && !removed.stdout.includes('changed notes.txt')
   );
   if (!/gate echo FIXTURE-GATE/.test(removed.stdout))
     console.log(`  rc=${removed.status}\n${removed.stdout}${removed.stderr}`);
