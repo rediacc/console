@@ -1,4 +1,18 @@
 """Merge discipline for `gh pr merge`:
+  0. Who adds the `operational-reason` label (review f4b0e9f3.2). The label
+     admits a merge the plan gate (arm 4) refused, so the session the gate
+     refused cannot grant it: an agent command that adds it is refused
+     unless it carries an `ASKED:<YYYY-MM-DDTHH:MM>Z` minute matching an
+     AskUserQuestion answer in the payload's transcript within 300 s
+     (`wl_checks._asked_in_transcript`, the proof block_unasked_release
+     uses). The adds read: `gh pr|issue edit|create` with `--add-label`,
+     `--label` or `-l`; `gh label create|edit`; `gh api` POST, PUT or PATCH
+     to `issues|pulls/<n>/labels` or `repos/<o>/<r>/labels[/<name>]` whose
+     fields name it or whose body comes from `--input` or `@file`; a
+     `gh api graphql` label mutation (labels go by node id there, so every
+     one asks); `curl`/`wget` sending to those endpoints. Removals, reads
+     and other labels pass. The plan gate's refusal names the operator as
+     the label's source, never the REST call that adds it.
   1. --admin is banned OUTRIGHT (no green-escape, operator ruling 2026-07-22).
      The old flow admin-merged over a still-pending pointer-bump CI run and
      left every merged PR permanently red; the pointer-bump fast path makes
@@ -101,9 +115,20 @@ PLAN_MESSAGE = (
     "%s. A console PR merges when no plan group it lights or reopens still has an open box "
     "(`npm run check:ci-plan-groups` prints every row); no body line admits a merge. Tick the boxes "
     "with their commits, keep the half-built group dark, or put new work in a new phase. A merge "
-    "with the group open carries the `operational-reason` label, added with "
-    "`gh api repos/%s/issues/%s/labels -X POST -f 'labels[]=operational-reason'` once the reason "
-    "is a row of agent/ledgers/operational-reasons.jsonl."
+    "with the group open carries the `operational-reason` label, which is the operator's to "
+    "add on %s#%s, never this session's: ask the operator, and add it only on their answer, "
+    "with that answer's minute on the command (`OPERATIONAL_REASON_ASKED=ASKED:<YYYY-MM-DDTHH:MM>Z`), "
+    "its reason a row of agent/ledgers/operational-reasons.jsonl."
+)
+
+LABEL_MESSAGE = (
+    "❌ BLOCKED: %s adds the `operational-reason` label, which admits a merge the plan gate "
+    "refused (CLAUDE.md pr.merge-condition, ruling ASKED:2026-12-09T11:13Z). The session the "
+    "gate refused cannot grant its own exception (review f4b0e9f3.2): the label is the "
+    "operator's to add. Ask the operator; on their answer, carry its minute on the command, "
+    "`OPERATIONAL_REASON_ASKED=ASKED:<YYYY-MM-DDTHH:MM>Z <the command>`, matched against an "
+    "AskUserQuestion answer in this session's transcript within 300 s, and record the reason as "
+    "a row of agent/ledgers/operational-reasons.jsonl."
 )
 
 PREVIEW_MESSAGE = (
@@ -307,8 +332,159 @@ def _rest_merge(scan, cmd):
     return bool(api_segs and hookio.grep_q(API_PUT_METHOD, api_segs))
 
 
+# --------------------------------------------------------------------------- arm 0: who adds the label (review f4b0e9f3.2)
+
+# Labels are case-insensitive on GitHub, so `Operational-Reason` is the same label.
+_LABEL = re.compile(re.escape(plan_gate.OPERATIONAL_LABEL), re.IGNORECASE)
+# The REST endpoints that put a label on a PR or create or rename one: `repos/<o>/<r>/issues|pulls/<n>/labels` and `repos/<o>/<r>/labels[/<name>]`, as `shellscan.gh_api_endpoint` returns them.
+_LABELS_PATH = re.compile(
+    r"^(?:api/v3/)?repos/[^/]+/[^/]+/(?:(?:issues|pulls)/[^/]+/labels|labels(?:/[^/]+)?)$"
+)
+_LABELS_URL = re.compile(
+    r"^(?:https?://)?api\.github\.com/repos/[^/?#]+/[^/?#]+/"
+    r"(?:(?:issues|pulls)/[^/?#]+/labels|labels(?:/[^/?#]+)?)/?(?:[?#].*)?$",
+    re.IGNORECASE,
+)
+# GraphQL names a label by its node id, which no text read can resolve, so every label-setting mutation is judged as an add.
+_LABEL_MUTATION = re.compile(r"\baddLabelsToLabelable\b|\blabelIds\b|\b(?:create|update)Label\b")
+# The `gh pr|issue edit|create` and `gh label create|edit` flags whose values name a label.
+_LABEL_FLAGS = {"--add-label": True, "--label": True, "-l": True, "--name": True, "-n": True}
+_CURL_SENDS = ("-d", "--data", "--json", "-F", "--form", "-T", "--upload-file", "--post", "--body")
+
+
+def _names_label(value):
+    """Whether one flag value or operand names the label: a comma list (`bug,operational-reason`), or a value the walk could not evaluate, which may."""
+    if shellscan.unresolved(value):
+        return True
+    return any(_LABEL.fullmatch(part.strip().strip("'\"")) for part in re.split(r"[,=]", value))
+
+
+def _flag_values(words):
+    """The values of every label-naming flag in `words`, `--flag v` and `--flag=v` alike."""
+    out = []
+    for i, word in enumerate(words):
+        name, eq, value = word.partition("=")
+        if name in _LABEL_FLAGS:
+            if eq:
+                out.append(value)
+            elif i + 1 < len(words):
+                out.append(words[i + 1])
+    return out
+
+
+def _verb(words):
+    """The verb of `gh <group> ...` (`words` after the group), skipping `-R/--repo <x>` as gh does."""
+    i = 0
+    while i < len(words):
+        word = words[i]
+        if word in ("-R", "--repo"):
+            i += 2
+            continue
+        if word.startswith("-"):
+            i += 1
+            continue
+        return word, words[i + 1 :]
+    return "", []
+
+
+def _gh_label_add(words, text):
+    """Which label-adding shape a walked `gh` call is (`words` after `gh`), or ""."""
+    if not words:
+        return ""
+    group = words[0]
+    if group in ("pr", "issue"):
+        verb, rest = _verb(words[1:])
+        if verb in ("edit", "create", "new") and any(_names_label(v) for v in _flag_values(rest)):
+            return "`gh %s %s`" % (group, verb)
+        return ""
+    if group == "label":
+        verb, rest = _verb(words[1:])
+        if verb == "create" and rest and _names_label(rest[0]):
+            return "`gh label create`"
+        if verb == "edit" and any(_names_label(v) for v in _flag_values(rest)):
+            return "`gh label edit`"
+        return ""
+    if group != "api":
+        return ""
+    parsed = shellscan.gh_args(words)
+    endpoint = shellscan.gh_api_endpoint(parsed)
+    if endpoint == "graphql":
+        return "a `gh api graphql` label mutation" if _LABEL_MUTATION.search(text) else ""
+    if not _LABELS_PATH.match(endpoint) or shellscan.gh_api_method(parsed) not in (
+        "POST",
+        "PUT",
+        "PATCH",
+    ):
+        return ""
+    fields = [*parsed.values("field"), *parsed.values("raw-field")]
+    # A body read from a file or stdin is not judged by its text: an `--input` add of any label asks.
+    if parsed.values("input") or any(
+        _LABEL.search(f) or shellscan.unresolved(f) or f.partition("=")[2].startswith("@")
+        for f in fields
+    ):
+        return "`gh api` %s to `%s`" % (shellscan.gh_api_method(parsed), endpoint)
+    return ""
+
+
+def _curl_label_add(words, text):
+    """Whether a walked `curl`/`wget` sends to a GitHub labels endpoint a body naming the label or read from a file."""
+    if not any(_LABELS_URL.match(w) for w in words):
+        return False
+    if not any(w.startswith(_CURL_SENDS) for w in words) and not any(
+        w in ("-X", "--request", "--method") or w.startswith(("-X", "--request=", "--method="))
+        for w in words
+    ):
+        return False
+    return bool(_LABEL.search(text)) or any("@" in w for w in words if w.startswith(("@", "-")))
+
+
+def label_add(cmd):
+    """The label-adding shape `cmd` runs, or "": each walked call is read from its typed and its expanded words, a `sh -c` payload included."""
+    if not re.search(r"gh|curl|wget", cmd):
+        return ""
+    runs = shellscan.every_run(cmd)
+    for run_ in runs:
+        name = shellscan._base(run_.name)
+        if name not in ("gh", "curl", "wget"):
+            continue
+        views = [list(run_.argv)]
+        if run_.xargv is not None:
+            views.append(list(run_.xargv))
+        text = "\n".join([*(w for v in views for w in v), run_.feed or ""])
+        for words in views:
+            if name == "gh":
+                found = _gh_label_add(words, text)
+                if found:
+                    return found
+            elif _curl_label_add(words, text):
+                return "`%s` to a GitHub labels endpoint" % name
+    return ""
+
+
+def _operator_answered(ev, cmd):
+    """True when an `ASKED:` minute on `cmd` matches an AskUserQuestion answer in the payload's transcript (`wl_checks._asked_in_transcript`, imported, never copied)."""
+    transcript = ev.field("transcript_path")
+    if not transcript:
+        return False
+    syspath.on_sys_path(STOP_DIR)
+    try:
+        import wl_checks
+    except ImportError as exc:
+        ev.warn(
+            "block-admin-merge: wl_checks could not import (%s), so no ASKED: minute can be "
+            "proven." % exc
+        )
+        return False
+    return bool(wl_checks._asked_in_transcript(cmd, transcript))
+
+
 def run(ev):
     cmd = ev.field("tool_input", "command")
+    # Arm 0, before every merge anchor: a label add is no merge, and the label it adds admits one.
+    found = label_add(cmd)
+    if found and not _operator_answered(ev, cmd):
+        ev.warn(LABEL_MESSAGE % found)
+        return hookio.DENY
     # Bypass-resistant command scanning (unwraps sh -c/eval payloads, strips
     # heredocs+prose, matches --flag=value forms). A commit message MENTIONING
     # "gh pr merge --admin" must not trip the ban, but `sh -c 'gh pr merge
