@@ -262,6 +262,7 @@ export const commitBaselineOnDisk = (
     ...input,
     firstSeed: process.argv.includes('--first-seed'),
     read: (p) => (existsSync(p) ? readFileSync(p, 'utf8') : null),
+    // tree-write: mode --write-baseline every caller reaches this only from its --write-baseline branch, and no gate run passes that flag
     write: (p, body) => writeFileSync(p, body),
   });
 
