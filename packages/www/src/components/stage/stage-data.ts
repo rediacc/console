@@ -23,6 +23,13 @@ export const statusRows = [
  * src/data/sample-chats HOME_CHAT_IDS order, a test keeps them equal). Keys `visual.shell.recents.<key>`;
  * `{targetCity}` follows the move chat's drawn pair (live/regions.ts).
  */
+/** One recent: its key under `visual.shell.recents`, the English fallback and the sample chat it plays. */
+export interface StageRecent {
+  readonly key: string;
+  readonly en: string;
+  readonly chat: string;
+}
+
 export const HERO_RECENTS = [
   { key: 'fork', en: 'Copy billing-api for an upgrade test', chat: 'fork-a-repo' },
   { key: 'backups', en: "Are last night's backups OK?", chat: 'check-backups' },

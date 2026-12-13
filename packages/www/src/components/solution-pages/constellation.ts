@@ -21,7 +21,7 @@
  */
 import { SOLUTION_PAGES, type SolutionRole } from '../../config/solution-pages';
 
-export type ConstellationPreset = 'full' | 'compact';
+export type ConstellationPreset = 'full' | 'compact' | 'related';
 
 interface CxPlaced {
   kind: 'centre' | 'anchor' | 'solution';
@@ -78,6 +78,23 @@ interface Geometry {
   holeB: number;
 }
 
+/**
+ * The `related` preset (the solution page template's "Explore Other Solutions", SolutionTemplate.astro): the
+ * page's own role is the subject, so its arm opens across the top of the frame instead of crowding one side,
+ * its nodes fanning up from an anchor just above the centre; the other two arms' anchors sit low left and low right as
+ * links to their groups on the homepage. The compact preset drew one full arm against three bare words
+ * (measured at 1440 on environment-cloning: four nodes packed into the left 420px of a 1440px frame).
+ */
+const RELATED = {
+  /** The focus anchor's distance from the centre, as a fraction of the ellipse. */
+  focusReach: 0.3,
+  /** The focus arm's widest spread, degrees, and its largest step between nodes. */
+  spread: 120,
+  maxStep: 40,
+  /** The other two anchors, in canonical role order. */
+  otherTheta: [215, 325],
+} as const;
+
 const GEOMETRY: Record<ConstellationPreset, Geometry> = {
   full: {
     width: 1440,
@@ -106,6 +123,19 @@ const GEOMETRY: Record<ConstellationPreset, Geometry> = {
     ringY: 0.95,
     holeA: 140,
     holeB: 55,
+  },
+  related: {
+    width: 1440,
+    height: 440,
+    rx: 520,
+    ry: 175,
+    step: { copy: 40, test: 40, recover: 40 },
+    reach: { copy: 0.92, test: 0.92, recover: 0.92 },
+    stagger: { copy: 0.06, test: 0.06, recover: 0.06 },
+    ringX: 0.85,
+    ringY: 0.95,
+    holeA: 150,
+    holeB: 40,
   },
 };
 
@@ -164,11 +194,14 @@ export function slugsForRole(role: SolutionRole): string[] {
  *                (the 4-object hero density). Order within an arm always follows
  *                config key order regardless of the caller's order.
  * @param rtl     mirror the whole coordinate field once.
+ * @param focus   the `related` preset's subject: the page's own role, whose arm opens across the top. A
+ *                `property` page (an inner ring, no arm) keeps the usual bearings.
  */
 export function buildConstellation(
   preset: ConstellationPreset,
   include: readonly string[],
-  rtl: boolean
+  rtl: boolean,
+  focus?: SolutionRole
 ): CxLayout {
   const g = GEOMETRY[preset];
   const cx = g.width / 2;
@@ -203,15 +236,25 @@ export function buildConstellation(
     });
   };
 
-  for (const role of ['copy', 'test', 'recover'] as const) {
-    const theta = ANCHOR_THETA[role];
+  const arcRoles = ['copy', 'test', 'recover'] as const;
+  const focused = preset === 'related' && focus && focus !== 'property' ? focus : undefined;
+  const others = arcRoles.filter((r) => r !== focused);
+  /** An anchor's bearing and its distance from the centre (1 = on the ellipse). */
+  const bearingOf = (role: (typeof arcRoles)[number]): { theta: number; reach: number } => {
+    if (!focused) return { theta: ANCHOR_THETA[role], reach: 1 };
+    if (role === focused) return { theta: 90, reach: RELATED.focusReach };
+    return { theta: RELATED.otherTheta[others.indexOf(role)] ?? 270, reach: 1 };
+  };
+
+  for (const role of arcRoles) {
+    const { theta, reach } = bearingOf(role);
     const anchor = place(
       g,
       'anchor',
       role,
       null,
-      cx + g.rx * Math.cos(theta * DEG),
-      cy - g.ry * Math.sin(theta * DEG),
+      cx + g.rx * reach * Math.cos(theta * DEG),
+      cy - g.ry * reach * Math.sin(theta * DEG),
       rtl
     );
     anchors.push(anchor);
@@ -219,9 +262,15 @@ export function buildConstellation(
 
     const armSlugs = slugsForRole(role).filter((s) => wanted.has(s));
     const n = armSlugs.length;
+    // The focus arm spreads evenly over the top, at most RELATED.spread degrees wide, first node on the left,
+    // each node tied to the anchor (a fan) rather than to the node before it (a chain).
+    const fan = role === focused;
+    const step = fan
+      ? -Math.min(RELATED.maxStep, n > 1 ? RELATED.spread / (n - 1) : 0)
+      : g.step[role];
     let prev = anchor;
     armSlugs.forEach((slug, i) => {
-      const phi = theta + (i - (n - 1) / 2) * g.step[role];
+      const phi = theta + (i - (n - 1) / 2) * step;
       const s = g.reach[role] + (i % 2) * g.stagger[role];
       const node = place(
         g,
@@ -232,9 +281,11 @@ export function buildConstellation(
         cy - g.ry * s * Math.sin(phi * DEG),
         rtl
       );
+      // A fan's edges rise to the dots from below, so its labels sit above them, clear of the lines.
+      if (fan) node.flip = true;
       arms[role].push(node);
       edge(prev, node);
-      prev = node;
+      if (!fan) prev = node;
     });
   }
 

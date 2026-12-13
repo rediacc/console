@@ -15,6 +15,7 @@ import SPBottomCta from './SPBottomCta.astro';
 import SPDownloadShort from './SPDownloadShort.astro';
 import SPSources from './SPSources.astro';
 import SolutionConstellation from './SolutionConstellation.astro';
+import SolutionTemplate from './SolutionTemplate.astro';
 import { slugsForRole } from './constellation';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
@@ -87,6 +88,23 @@ const breadcrumbItems = [
 >
   <div class="sp-page">
     <Breadcrumb items={breadcrumbItems} class="sp-breadcrumb" />
+    {/* A page with a `template` (src/config/solution-pages.ts) renders the solution page template: the stage,
+        the film, the measured proof, the steps with their disclosures, the related solutions and the free
+        account. The others keep the long form below. */}
+    {config.template ? (
+      <SolutionTemplate
+        lang={lang}
+        slug={slug}
+        role={config.role}
+        template={config.template}
+        sections={config.sections}
+        content={content as any}
+        contentPath={`pages.solutionPages.${config.contentKey}`}
+        competitors={config.competitors}
+        bottom={{ primary: bottomHrefs.primary, secondaryHref, secondaryLabel }}
+      />
+    ) : (
+    <Fragment>
     {/* The video rides INSIDE the hero as its media column (operator item n7).
         A ternary, not a falsy expression child: an expression child would count
         as passed slot content in SPHero's `Astro.slots.has('default')` even
@@ -183,6 +201,8 @@ const breadcrumbItems = [
 
     {has('bottomCta') && (
       <SPBottomCta bottomCta={(content as any).bottomCta} ctaHref={bottomHrefs.primary} secondaryHref={secondaryHref} secondaryLabel={secondaryLabel} lang={lang} />
+    )}
+    </Fragment>
     )}
   </div>
 

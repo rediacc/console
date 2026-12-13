@@ -25,9 +25,23 @@ interface Props {
   };
   competitors: string[];
   referenceItems?: ReferenceItem[];
+  /**
+   * `disclosure`: only the trigger and its popover, the description moved inside it, for a row of disclosures
+   * (the solution page template, SolutionTemplate.astro). Default `section`: the section as before.
+   */
+  variant?: 'section' | 'disclosure';
 }
 
-const { comparison, competitors, referenceItems = [], triggerLabel, popId } = Astro.props;
+const {
+  comparison,
+  competitors,
+  referenceItems = [],
+  triggerLabel,
+  popId,
+  variant = 'section',
+} = Astro.props;
+const bare = variant === 'disclosure';
+const Outer = bare ? 'div' : 'section';
 const cmpTitleId = `${popId}-title`;
 const thumb = resolveDisclosureThumb('trigger-comparison');
 
@@ -65,10 +79,10 @@ function renderValue(val: string, ref?: number) {
 }
 ---
 
-<section class="sp-comparison-section">
-  <div class="sp-comparison-section-inner">
-    <h2>{comparison.title}</h2>
-    <p>{comparison.description}</p>
+<Outer class={bare ? 'sp-detail' : 'sp-comparison-section'}>
+  <div class={bare ? 'sp-detail-inner' : 'sp-comparison-section-inner'}>
+    {!bare && <h2>{comparison.title}</h2>}
+    {!bare && <p>{comparison.description}</p>}
 
     {/* A real block wrapper owns the horizontal scroll. It used to be
         `display: block; overflow-x: auto` on the <table> itself, which does
@@ -91,6 +105,7 @@ function renderValue(val: string, ref?: number) {
 
     <div class="sp-disclosure-pop" id={popId} popover="auto" role="dialog" aria-labelledby={cmpTitleId}>
       <h3 class="sp-disclosure-pop-title" id={cmpTitleId}>{comparison.title}</h3>
+      {bare && <p class="sp-disclosure-pop-lead">{comparison.description}</p>}
     <div
       class="sp-comparison-scroll"
       tabindex="0"
@@ -123,4 +138,4 @@ function renderValue(val: string, ref?: number) {
     </div>
     </div>
   </div>
-</section>
+</Outer>

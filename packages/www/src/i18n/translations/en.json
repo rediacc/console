@@ -171,13 +171,16 @@
       "comparison": "Compare all tools"
     },
     "mechanism": {
-      "cow": "Rediacc copies at the storage layer with btrfs, so a copy points at the same data instead of duplicating it, and 100 GB takes the same seconds as 1 GB."
+      "cow": "Rediacc copies at the storage layer with btrfs, so a copy points at the same data instead of duplicating it. Only the blocks a copy changes take new space."
     },
     "proof": {
       "title": "Measured, with the method shown"
     },
     "references": {
       "title": "Sources"
+    },
+    "template": {
+      "stageLabel": "The Rediacc console playing a sample chat"
     }
   },
   "whyNow": {
@@ -2965,12 +2968,11 @@
         },
         "hero": {
           "title": "Clone production in seconds",
-          "subtitle": "Make an exact copy of production <span class=\"sp-emphasis\">in seconds</span>. The app, the database, and the settings. No tickets. No waiting.",
-          "ctaLabel": "Start cloning"
+          "line": "One command copies the app, its database and its settings. The original keeps serving."
         },
         "problem": {
           "title": "Developers waste days waiting for environments",
-          "description": "A developer needs a test setup. So they file a ticket. Ops sets up a server. Someone configures it. Three days later, it still doesn't match production. That developer has been stuck since Monday. And every interruption costs 23 minutes to refocus.",
+          "description": "A developer needs a test setup, so they file a ticket. Ops sets up a server and someone configures it. Days later, it still does not match production.",
           "statCallouts": [
             {
               "number": "69%",
@@ -3019,33 +3021,6 @@
             "newSteps": ["Run", "Seconds", "Done"]
           }
         },
-        "calculator": {
-          "title": "What is this costing the team?",
-          "description": "Drag the sliders to match the team. The numbers are usually a surprise.",
-          "headerTitle": "Calculate environment wait cost",
-          "sliders": {
-            "devs": "Developers on the team",
-            "reqs": "Env requests per sprint",
-            "wait": "Avg wait per request (days)"
-          },
-          "withoutTag": "Without Rediacc",
-          "withTag": "With Rediacc",
-          "results": {
-            "blockedTime": "Blocked time / sprint",
-            "sprintCapacity": "Sprint capacity lost",
-            "contextSwitching": "Context switching cost",
-            "quarterlySlip": "Quarterly project slip"
-          },
-          "annualLabel": "Annual team cost",
-          "withResults": {
-            "blockedTime": "0 days",
-            "sprintCapacity": "0%",
-            "contextSwitching": "Minimal",
-            "quarterlySlip": "0 days"
-          },
-          "withAnnual": "$0",
-          "footnote": "Based on $160K avg total compensation ($92/hr fully loaded). Env wait cost: blocked time × 60% productivity impact. Context switching: $24K-$50K/dev/year. 69% of developers lose 8+ hours weekly to inefficiencies (Atlassian 2024). Developers aren't fully idle while waiting, but cascading dependencies compound across sprints. Conservative estimates; actual savings are often higher."
-        },
         "howItWorks": {
           "title": "One command. A few seconds.",
           "steps": [
@@ -3064,115 +3039,33 @@
               "description": "Start coding right away. No setup. No config files. Just work.",
               "icon": "code"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "Production",
-              "status": "Running",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": ":443"
-                },
-                {
-                  "name": "api-server",
-                  "port": ":8080"
-                },
-                {
-                  "name": "postgres",
-                  "port": ":5432"
-                },
-                {
-                  "name": "redis",
-                  "port": ":6379"
-                },
-                {
-                  "name": "worker",
-                  "port": ":9090"
-                }
-              ],
-              "containerCount": "5 containers",
-              "size": "241 GB"
-            },
-            "clone": {
-              "title": "dev-sarah",
-              "status": "Cloned",
-              "services": [
-                {
-                  "name": "nginx",
-                  "port": ":443"
-                },
-                {
-                  "name": "api-server",
-                  "port": ":8080"
-                },
-                {
-                  "name": "postgres",
-                  "port": ":5432"
-                },
-                {
-                  "name": "redis",
-                  "port": ":6379"
-                },
-                {
-                  "name": "worker",
-                  "port": ":9090"
-                }
-              ],
-              "containerCount": "5 containers",
-              "size": "241 GB"
-            },
-            "arrow": {
-              "label": "Clone",
-              "time": "Seconds"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why clones take seconds",
-          "description": "Here's the trick: Rediacc copies at the <span class=\"sp-emphasis\">storage layer</span>, not the file level. The copy shares blocks, so its time does not grow with data size in practice (a 2 GB repo copies in 0.1 s). For example, ten copies of a 241 GB setup can fit in under 12 GB of extra space if little changes.",
+          "description": "Rediacc copies at the <span class=\"sp-emphasis\">storage layer</span>, not file by file. A fork points at the original's blocks, and only what it changes takes new space. On the recorded tutorial run, the data of a 2 GB repository copied in 64 ms.",
           "traditionalLabel": "Traditional approach",
           "rediaccLabel": "Rediacc (storage-layer clones)",
           "rows": [
             {
-              "traditional": "Docker volume copy: full data copy, takes minutes to hours",
-              "rediacc": "Storage-layer copy: shares blocks, does not grow with data size in practice"
+              "traditional": "Docker volume copy: every byte copied again, minutes to hours",
+              "rediacc": "Storage-layer copy: the fork shares the original's blocks"
             },
             {
               "traditional": "AWS EBS snapshot: slow first reads, $0.75/snap/AZ/hr for fast restore",
-              "rediacc": "Fast reads right away, no lag, near-zero cost"
+              "rediacc": "Reads come from the same local disk, with no warm-up"
             },
             {
-              "traditional": "Copying 241 GB with pg_dump: ~12-36 hours, PostgreSQL only",
-              "rediacc": "Any database, all cloned at once in one step"
+              "traditional": "pg_dump and restore: a logical copy of one PostgreSQL database",
+              "rediacc": "Every database in the repository, copied together in one step"
             },
             {
-              "traditional": "10 clones = 10x storage (2.4 TB)",
-              "rediacc": "10 clones share storage (~12 GB extra)"
+              "traditional": "Ten full copies take ten times the space",
+              "rediacc": "Forks share blocks; only their changes take space"
             },
             {
               "traditional": "Staging a Kubernetes app means building a second cluster",
-              "rediacc": "A namespace forks like any repo"
-            }
-          ]
-        },
-        "benefits": {
-          "title": "What it includes",
-          "items": [
-            {
-              "title": "Environments in seconds",
-              "description": "Go from request to a working setup in under a minute. No more waiting days for a server.",
-              "icon": "zap"
-            },
-            {
-              "title": "Self-service, Git-integrated",
-              "description": "Push a branch and get a copy of production with real data. No setup scripts. No fake test data. No ops tickets.",
-              "icon": "terminal"
-            },
-            {
-              "title": "App + database + config",
-              "description": "Not just code. The whole stack comes along. The system, containers, databases, and settings, all copied together. Bugs are found in a copy, before they reach production.",
-              "icon": "layers"
+              "rediacc": "A running cluster forks with one command (about 85 s on one node, measured in the lab)"
             }
           ]
         },
@@ -3215,8 +3108,8 @@
         },
         "bottomCta": {
           "title": "Give developers their time back",
-          "description": "Clone the first app in seconds. Create a free account.",
-          "primaryCta": "Create free account",
+          "description": "Clone the first app in seconds on a free Community account.",
+          "primaryCta": "Create a free Community account",
           "command": "rdc repo fork production --tag my-first-clone"
         },
         "references": {
@@ -3280,6 +3173,28 @@
             {
               "text": "Neon branches include all parent data by default providing instant production-identical copies.",
               "url": "https://neon.com/docs/introduction/branching"
+            }
+          ]
+        },
+        "proof": {
+          "items": [
+            {
+              "value": "64 ms",
+              "label": "To copy the data of a 2 GB repository into its fork.",
+              "methodLabel": "Recorded in the forking tutorial. See the run.",
+              "methodologyHref": "/docs/tutorial-forking"
+            },
+            {
+              "value": "168 ms",
+              "label": "To mount the fork's encrypted disk.",
+              "methodLabel": "Recorded in the forking tutorial. See the run.",
+              "methodologyHref": "/docs/tutorial-forking"
+            },
+            {
+              "value": "12.3 s",
+              "label": "From the fork command to the fork's app serving, 8.5 s of it the app's own start.",
+              "methodLabel": "Recorded in the forking tutorial. See the run.",
+              "methodologyHref": "/docs/tutorial-forking"
             }
           ]
         }

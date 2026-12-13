@@ -7,6 +7,9 @@
  * stage is on screen, the chat shown and the sidebar's recents (chat-switch.ts: a recent starts its chat from the
  * question; the shown chat's recent is marked current). A chat hands back where it would loop (the next chat
  * starts) and when a step goes past its first caption (the previous chat, finished) or its last (the next chat).
+ *
+ * A solution page's hero (SolutionChatStage.astro) plays one chat with it: the chat loops, and the step control
+ * shows the step count instead of "Chat 1 of 1".
  */
 import { UiI18nProvider, type UiResources } from '@rediacc/account-ui/i18n';
 import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
@@ -36,7 +39,8 @@ export interface StoryChat {
   chats: readonly LiveChatData[];
   runs?: Readonly<Record<string, ChatRun>>;
   captions: StepCaptions;
-  cues: readonly number[];
+  /** The story's own caption beats; without them the captions follow the plain ask, run, see, answer. */
+  cues?: readonly number[];
   notes?: Readonly<Record<string, ChatNotes>>;
 }
 
@@ -50,7 +54,7 @@ export interface HomeChatPlayerProps {
   placeholder: string;
   /** "An illustration of a run; names and timings are made up." */
   caption: string;
-  /** "Chat {{current}} of {{total}}". */
+  /** "Chat {{current}} of {{total}}"; not shown when the player plays one chat (a solution page's hero). */
   chatCount: string;
   intentLabels: IntentLabels;
   passkey: { sheet: string; note: string; accepted: string };
@@ -93,7 +97,7 @@ export default function HomeChatPlayer({
   const host: ChatHost = {
     play,
     onScreen,
-    prefix: fill(chatCount, { current: at.index + 1, total }),
+    prefix: total > 1 ? fill(chatCount, { current: at.index + 1, total }) : '',
     entry: at.entry,
     onEnd,
     onEdge,
@@ -123,7 +127,7 @@ export default function HomeChatPlayer({
               runs={chat.runs}
               story
               captions={chat.captions}
-              cues={chat.cues}
+              {...(chat.cues ? { cues: chat.cues } : {})}
               notes={chat.notes}
               placeholder={placeholder}
               caption={caption}

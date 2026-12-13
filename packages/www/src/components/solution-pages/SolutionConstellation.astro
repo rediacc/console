@@ -50,7 +50,7 @@
  */
 import type { Language } from '../../i18n/types';
 import { createTranslator } from '../../i18n/utils';
-import { SOLUTION_PAGES } from '../../config/solution-pages';
+import { SOLUTION_PAGES, type SolutionRole } from '../../config/solution-pages';
 import {
   buildConstellation,
   LEGACY_EXPLORE_SOURCE,
@@ -62,8 +62,13 @@ interface Props {
   lang: Language;
   /** Anchor id for the section, so the header and footer can link to the mount. */
   id?: string;
-  /** 'full' = the homepage mount (all 21, in-page group ids). 'compact' = a shorter frame. */
+  /**
+   * 'full' = the homepage mount (all 21, in-page group ids). 'compact' = a shorter frame. 'related' = the
+   * solution page template's frame: the `focus` role's arm opens across the top (constellation.ts RELATED).
+   */
   preset?: ConstellationPreset;
+  /** The `related` preset's subject: the page's own role. */
+  focus?: SolutionRole;
   /** Solution slugs to render as nodes. Omit for all; [] for anchors + centre only. */
   slugs?: readonly string[];
   /** Rendered inert with aria-current="page" instead of as a link. */
@@ -90,7 +95,10 @@ interface Props {
    * held at all widths instead of only small ones.
    */
   geometry?: boolean;
-  /** Plain clicks play the node's sample chat (see the header). Default: on for the `full` preset only. */
+  /**
+   * Plain clicks play the node's sample chat (see the header). Default: on for the `full` preset only; the
+   * solution page template turns it on for its `related` mount.
+   */
   player?: boolean;
 }
 
@@ -104,13 +112,14 @@ const {
   onDark = false,
   geometry = true,
   player: playerProp,
+  focus,
 } = Astro.props as Props;
 
 const { t, to } = createTranslator(lang);
 const rtl = lang === 'ar';
 const full = preset === 'full';
 
-const layout = buildConstellation(preset, slugs, rtl);
+const layout = buildConstellation(preset, slugs, rtl, focus);
 const player = playerProp ?? full;
 const playerData = player ? await constellationPlayerData(lang) : null;
 const playerSlotId = `cx-player-${preset}`;

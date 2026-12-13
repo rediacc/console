@@ -48,6 +48,12 @@ interface Props {
      "Open formats / Move with one command / Nothing to lock in"). Those pages
      render an unnumbered list; copy/test/recover pages keep the numbers. */
   role?: SolutionRole;
+  /**
+   * The mock pictures under the steps (cloneVisual, costVisual, pipelineVisual). The solution page template
+   * (SolutionTemplate.astro) passes false: its hero stage is the picture, and the mocks carried invented sizes and
+   * names. Default true.
+   */
+  visuals?: boolean;
   howItWorks: {
     title: string;
     steps: { title: string; description: string; icon: string }[];
@@ -68,7 +74,7 @@ interface Props {
   };
 }
 
-const { howItWorks, role } = Astro.props;
+const { howItWorks, role, visuals = true } = Astro.props;
 
 /* One marker per step, weighted so it reads as one thing, not two competing ones.
    Earlier this was a flat numbered circle with no icon at all for ordered steps
@@ -105,7 +111,7 @@ const numbered = role !== 'property';
       ))}
     </div>
 
-    {howItWorks.cloneVisual && (
+    {visuals && howItWorks.cloneVisual && (
       <div class="sp-clone-visual reveal">
         <div class:list={['sp-server-card', howItWorks.cloneVisual.production.cardClass ?? 'production']}>
           <div class="sp-server-card-header">
@@ -160,7 +166,7 @@ const numbered = role !== 'property';
       </div>
     )}
 
-    {howItWorks.costVisual && (
+    {visuals && howItWorks.costVisual && (
       <div class="sp-cost-visual reveal">
         <div class:list={['sp-cost-card', howItWorks.costVisual.wasteful.cardClass ?? 'wasteful']}>
           <div class="sp-cost-card-header">
@@ -210,7 +216,7 @@ const numbered = role !== 'property';
       </div>
     )}
 
-    {howItWorks.pipelineVisual && (
+    {visuals && howItWorks.pipelineVisual && (
       <div class="sp-pipeline-visual reveal">
         {howItWorks.pipelineVisual.cards.map((card, i) => (
           <Fragment>
@@ -247,6 +253,8 @@ const numbered = role !== 'property';
         ))}
       </div>
     )}
+    {/* The template's row of disclosures under the steps (SolutionTemplate.astro); empty elsewhere. */}
+    <slot />
   </div>
 </section>
 

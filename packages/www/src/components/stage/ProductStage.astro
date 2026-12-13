@@ -36,7 +36,14 @@ import { runCardLabels } from '../visual/run-card-labels';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import { FIXED_PAIR, fillRegions, hasRegions } from '../live/regions';
-import { HERO_RECENTS, HOME_RECENTS, statusColumns, statusCommand, statusRows } from './stage-data';
+import {
+  HERO_RECENTS,
+  HOME_RECENTS,
+  type StageRecent,
+  statusColumns,
+  statusCommand,
+  statusRows,
+} from './stage-data';
 import '../../styles/stage.css';
 
 interface Props {
@@ -48,8 +55,11 @@ interface Props {
   /** Stable hook for islands and tests: `data-stage="<id>"`. */
   id?: string;
   class?: string;
-  /** Which sample chats the recents switch: the /ai hero's four (default) or the home player's. */
-  recents?: 'hero' | 'home';
+  /**
+   * Which sample chats the recents switch: the /ai hero's four (default), the home player's, or a page's own
+   * list (a solution page's hero lists its one chat, SolutionTemplate.astro).
+   */
+  recents?: 'hero' | 'home' | readonly StageRecent[];
 }
 
 const {
@@ -97,7 +107,8 @@ const nav = (
   ] as const
 ).map(([key, en]) => ({ key, label: t(`visual.shell.nav.${key}`, en) }));
 /** The sample chats the recents pick (the first one current); the first render names the move's fixed pair. */
-const recents = recentsMode === 'home' ? HOME_RECENTS : HERO_RECENTS;
+const recents: readonly StageRecent[] =
+  typeof recentsMode !== 'string' ? recentsMode : recentsMode === 'home' ? HOME_RECENTS : HERO_RECENTS;
 const recentList = recents.map((r, i) => {
   const template = t(`visual.shell.recents.${r.key}`, r.en);
   return {

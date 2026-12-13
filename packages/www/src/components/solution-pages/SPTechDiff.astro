@@ -24,20 +24,27 @@ interface Props {
     rediaccLabel: string;
     rows: { traditional: string; rediacc: string }[];
   };
+  /**
+   * `disclosure`: only the trigger and its popover, the title and description moved inside it, for a row of
+   * disclosures (the solution page template, SolutionTemplate.astro). Default `section`: the section as before.
+   */
+  variant?: 'section' | 'disclosure';
 }
 
-const { techDiff, triggerLabel, popId, mechanismNote } = Astro.props;
+const { techDiff, triggerLabel, popId, mechanismNote, variant = 'section' } = Astro.props;
+const bare = variant === 'disclosure';
+const Outer = bare ? 'div' : 'section';
 const titleId = `${popId}-title`;
 const thumb = resolveDisclosureThumb('trigger-tech-diff');
 const cowDiagram = resolveDisclosureThumb('mechanism-cow');
 ---
 
-<section class="sp-tech-detail">
-  <div class="sp-tech-detail-inner">
-    <h2>{techDiff.title}</h2>
+<Outer class={bare ? 'sp-detail' : 'sp-tech-detail'}>
+  <div class={bare ? 'sp-detail-inner' : 'sp-tech-detail-inner'}>
+    {!bare && <h2>{techDiff.title}</h2>}
     {/* set:html: techDiff.description carries a `<span class="sp-emphasis">` wrap
         around its speed/mechanism claim, same trust boundary as SPHero's subtitle. */}
-    <p set:html={techDiff.description} />
+    {!bare && <p set:html={techDiff.description} />}
 
     {/* A real <table>, not a CSS grid, and the labels are repeated INSIDE every
         cell for the single-column collapse.
@@ -68,6 +75,7 @@ const cowDiagram = resolveDisclosureThumb('mechanism-cow');
 
     <div class="sp-disclosure-pop" id={popId} popover="auto" role="dialog" aria-labelledby={titleId}>
       <h3 class="sp-disclosure-pop-title" id={titleId}>{techDiff.title}</h3>
+      {bare && <p class="sp-disclosure-pop-lead" set:html={techDiff.description} />}
 
     {/* The mechanism, once, as a picture and a sentence. The drawing carries what the
         sentence deliberately leaves out -- that only what a fork CHANGES gets a new
@@ -102,4 +110,4 @@ const cowDiagram = resolveDisclosureThumb('mechanism-cow');
     </table>
     </div>
   </div>
-</section>
+</Outer>

@@ -50,6 +50,37 @@ export interface SolutionPageConfig {
   calculatorPreset?: string;
   /** Competitor column headers for comparison table */
   competitors?: string[];
+  /**
+   * The solution page template (SolutionTemplate.astro, phase 4 of the www redesign): set, the page leads with a
+   * product stage and folds its details into disclosures; unset, it renders the long-form sections as before.
+   * `sections` still decides which parts appear.
+   */
+  template?: SolutionTemplate;
+}
+
+/**
+ * The hero's picture, in the operator's order of preference: the live product (a sample chat whose run the site
+ * draws large), else a chat told as a story, else a textless diagram. Both chat kinds are `chat`: the player picks
+ * the engine from the chat (live/player-chats.ts).
+ */
+export type SolutionHeroVisual =
+  | {
+      kind: 'chat';
+      /** A file under src/data/sample-chats/solutions/ (a full chat, or a ref with the page's intent). */
+      chat: string;
+      /** The sidebar recent naming the chat: its key under `visual.shell.recents` and its English fallback. */
+      recent: { key: string; en: string };
+    }
+  | {
+      kind: 'diagram';
+      /** A file under src/assets/images/diagrams/. */
+      slug: string;
+      /** The diagram's key under `visual.diagrams` (its alt text is `visual.diagrams.<key>.alt`), e.g. `approvals`. */
+      diagramKey: string;
+    };
+
+export interface SolutionTemplate {
+  hero: SolutionHeroVisual;
 }
 
 /**
@@ -105,9 +136,28 @@ export const SOLUTION_PAGES: Record<string, SolutionPageConfig> = {
     contentKey: 'environmentCloning',
     role: 'copy',
     category: 'dev-env',
-    sections: ALL_SECTIONS,
-    calculatorPreset: 'environment-cloning',
+    // The template pilot: the stage, the film, the measured fork, the steps with the timeline, the mechanism and
+    // the comparison folded under them, the related solutions and the free account. The cost calculator, the
+    // benefit cards and the PDF brief left with the long form.
+    sections: [
+      'hero',
+      'video',
+      'proof',
+      'howItWorks',
+      'problem',
+      'techDiff',
+      'competitorComparison',
+      'exploreSolutions',
+      'bottomCta',
+    ],
     competitors: ['Codespaces', 'Coder', 'Vercel', 'Delphix', 'Neon'],
+    template: {
+      hero: {
+        kind: 'chat',
+        chat: 'environment-cloning',
+        recent: { key: 'fork', en: 'Copy billing-api for an upgrade test' },
+      },
+    },
   },
   'infrastructure-costs': {
     contentKey: 'infrastructureCosts',

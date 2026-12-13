@@ -1,0 +1,260 @@
+---
+/**
+ * The solution page template (phase 4 of the www redesign, aikido.dev as the reference for "picture first, words
+ * second"). A page opts in with `template` in src/config/solution-pages.ts; `sections` still decides which parts
+ * show. Top to bottom:
+ *
+ *   1. Hero: the H1, one line, then the page's picture at full content width. No button in the hero (operator
+ *      decision n6): the call to action is the free Community account at the end and the nav's Get Started.
+ *      The picture, in the operator's order: the live product (a ProductStage playing the page's sample chat
+ *      with its large run picture, SolutionChatStage.astro), else the chat told as a story, else a textless
+ *      diagram (DiagramFigure).
+ *   2. The page's film, right after the stage (`video`).
+ *   3. The measured proof band (`proof`): numbers with a published method only (SPProof).
+ *   4. The steps (`howItWorks`, without the mock pictures: the stage is the picture), and under them one row of
+ *      disclosures, each from its section: the timeline with the problem and its cited numbers (`problem`), the
+ *      mechanism (`techDiff`), the comparison (`competitorComparison`).
+ *   5. The sources, the related solutions (`exploreSolutions`: the `related` constellation with the click-to-play
+ *      player) and the closing band with the free Community account (`bottomCta`).
+ *
+ * Persona pages can adopt it by passing their own subtree in `content` with the same shape (hero, proof,
+ * howItWorks, problem, techDiff, comparison, references, bottomCta) and a `template`.
+ */
+import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
+import type { SectionType, SolutionRole, SolutionTemplate } from '../../config/solution-pages';
+import { sampleChats } from '../../data/sample-chats';
+import ProductStage from '../stage/ProductStage.astro';
+import SolutionChatStage from '../live/SolutionChatStage.astro';
+import { solutionSampleChat } from '../live/solution-sample-chat';
+import DiagramFigure from '../visual/DiagramFigure.astro';
+import SPSolutionVideo from './SPSolutionVideo.astro';
+import SPProof from './SPProof.astro';
+import SPHowItWorks from './SPHowItWorks.astro';
+import SPProblem from './SPProblem.astro';
+import SPTechDiff from './SPTechDiff.astro';
+import SPComparisonTable from './SPComparisonTable.astro';
+import SPSources from './SPSources.astro';
+import SPBottomCta from './SPBottomCta.astro';
+import SolutionConstellation from './SolutionConstellation.astro';
+import { slugsForRole } from './constellation';
+
+interface Props {
+  lang: Language;
+  /** The page's slug: the film, the ids, the constellation's current node. */
+  slug: string;
+  role: SolutionRole;
+  template: SolutionTemplate;
+  sections: readonly SectionType[];
+  /** The page's subtree of the catalog (pages.solutionPages.<key>). */
+  content: Record<string, any>;
+  /** The page's key under pages.solutionPages, for the template's per-page keys (the diagram's alt). */
+  contentPath: string;
+  competitors?: string[];
+  bottom: { primary: string; secondaryHref: string; secondaryLabel: string };
+}
+
+const { lang, slug, role, template, sections, content, contentPath, competitors, bottom } =
+  Astro.props;
+const { t } = createTranslator(lang);
+const has = (section: SectionType) => sections.includes(section);
+
+const visual = template.hero;
+// The sidebar's one recent names the chat the stage plays (a ref's chat id, e.g. fork-a-repo).
+const recentChat = visual.kind === 'chat' ? solutionSampleChat(visual.chat, sampleChats) : undefined;
+if (visual.kind === 'chat' && !recentChat) throw new Error(`No sample chat for ${slug}`);
+const recents =
+  visual.kind === 'chat' && recentChat
+    ? [{ key: visual.recent.key, en: visual.recent.en, chat: recentChat.id }]
+    : [];
+
+const hero = content.hero ?? {};
+const references = content.references?.items;
+const showProblem = has('problem') && Boolean(content.problem?.timeline);
+const showMechanism = has('techDiff') && Boolean(content.techDiff);
+const showComparison = has('competitorComparison') && Boolean(content.comparison && competitors);
+const hasDetails = showProblem || showMechanism || showComparison;
+---
+
+<section class="spt-hero">
+  <div class="spt-hero-inner">
+    <h1>{hero.title}</h1>
+    {/* `line` is the template's one line; the long-form `subtitle` (with its emphasis span) is the fallback. */}
+    {hero.line ? <p class="spt-hero-line">{hero.line}</p> : <p class="spt-hero-line" set:html={hero.subtitle} />}
+  </div>
+  <div class="spt-hero-stage">
+    {
+      visual.kind === 'chat' ? (
+        <ProductStage
+          lang={lang}
+          id={`solution-${slug}`}
+          label={t('solutions.template.stageLabel', 'The Rediacc console playing a sample chat')}
+          recents={recents}
+        >
+          <SolutionChatStage lang={lang} chat={visual.chat} />
+        </ProductStage>
+      ) : (
+        <DiagramFigure slug={visual.slug} alt={t(`visual.diagrams.${visual.diagramKey}.alt` as any)} />
+      )
+    }
+  </div>
+</section>
+
+{
+  has('video') && (
+    <section class="spt-video">
+      <div class="spt-video-inner sp-hero-media">
+        <SPSolutionVideo lang={lang} slug={slug} />
+      </div>
+    </section>
+  )
+}
+
+{has('proof') && <SPProof lang={lang} title={t('solutions.proof.title')} proof={content.proof} />}
+
+{
+  has('howItWorks') && content.howItWorks && (
+    <SPHowItWorks howItWorks={content.howItWorks} role={role} visuals={false}>
+      {hasDetails && (
+        <div class="spt-details">
+          {showProblem && (
+            <SPProblem
+              variant="disclosure"
+              timelineLabel={t('solutions.disclosure.timeline')}
+              problem={content.problem}
+              referenceItems={references}
+              slug={slug}
+            />
+          )}
+          {showMechanism && (
+            <SPTechDiff
+              variant="disclosure"
+              techDiff={content.techDiff}
+              triggerLabel={t('solutions.disclosure.mechanism')}
+              mechanismNote={t('solutions.mechanism.cow')}
+              popId="sp-pop-mechanism"
+            />
+          )}
+          {showComparison && competitors && (
+            <SPComparisonTable
+              variant="disclosure"
+              triggerLabel={t('solutions.disclosure.comparison')}
+              popId="sp-pop-comparison"
+              comparison={content.comparison}
+              competitors={competitors}
+              referenceItems={references}
+            />
+          )}
+        </div>
+      )}
+    </SPHowItWorks>
+  )
+}
+
+<SPSources items={references} title={t('solutions.references.title', 'Sources')} />
+
+{
+  has('exploreSolutions') && (
+    <SolutionConstellation
+      lang={lang}
+      preset="related"
+      focus={role}
+      slugs={slugsForRole(role)}
+      currentSlug={slug}
+      heading={t('solutions.constellation.title', 'Explore Other Solutions')}
+      player
+    />
+  )
+}
+
+{
+  has('bottomCta') && content.bottomCta && (
+    <SPBottomCta
+      bottomCta={content.bottomCta}
+      ctaHref={bottom.primary}
+      secondaryHref={bottom.secondaryHref}
+      secondaryLabel={bottom.secondaryLabel}
+      lang={lang}
+    />
+  )
+}
+
+<style>
+  /* The hero's height comes from its content (the stage's own height is fixed by stage.css), like the home
+     hero (SPHomeHero.astro), not the long form's `min-height: 100dvh`. */
+  .spt-hero {
+    background: var(--color-bg-band);
+    padding: var(--space-12) var(--space-6) var(--space-16);
+    text-align: center;
+  }
+
+  .spt-hero-inner {
+    max-width: var(--sp-hero-max);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .spt-hero h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-heading);
+  }
+
+  .spt-hero-line {
+    margin: 0;
+    max-width: 640px;
+    font-size: var(--font-size-lg);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  .spt-hero-stage {
+    max-width: var(--max-width);
+    margin: var(--space-12) auto 0;
+    text-align: left;
+  }
+
+  .spt-video {
+    padding: var(--space-16) var(--space-12);
+    background: var(--sp-bg-white, var(--color-bg));
+  }
+
+  .spt-video-inner {
+    max-width: 48rem;
+    margin: 0 auto;
+  }
+
+  /* The disclosures sit in one row under the steps, centred, wrapping on a narrow screen. */
+  .spt-details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-12);
+  }
+
+  @media (max-width: 900px) {
+    .spt-hero {
+      padding: var(--space-8) var(--space-4) var(--space-10);
+    }
+
+    .spt-hero-stage {
+      margin-top: var(--space-8);
+    }
+
+    .spt-video {
+      padding: var(--space-10) var(--space-6);
+    }
+
+    .spt-details {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>

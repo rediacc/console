@@ -2839,6 +2839,76 @@ button.sp-illustration-trigger:focus-visible {
   }
 }
 
+/* ===== TEMPLATE DISCLOSURES =====
+   The solution page template (SolutionTemplate.astro) sets SPProblem, SPTechDiff and SPComparisonTable as
+   `variant="disclosure"`: each renders only its trigger and popover, in one row under the steps, and what its
+   section said around the trigger (title, description, cited numbers) moves into the popover. */
+.sp-detail .sp-disclosure-trigger {
+  margin-top: 0;
+}
+
+.sp-disclosure-pop-lead {
+  margin: 0 0 20px;
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  color: var(--sp-text-muted-light);
+}
+
+.sp-detail-problem {
+  margin-bottom: 24px;
+}
+
+.sp-detail-problem-title {
+  margin: 0 0 8px;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--sp-text-primary);
+}
+
+.sp-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-detail-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--sp-border-light);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--sp-text-body);
+}
+
+.sp-detail-stat-number {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--sp-text-primary);
+}
+
+.sp-detail-stat-source {
+  font-size: var(--font-size-xs);
+  color: var(--sp-text-muted-light);
+}
+
+a.sp-detail-stat-source {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .sp-detail .sp-disclosure-trigger {
+    width: 100%;
+  }
+}
+
 /* ===== STAT CALLOUT SOURCE TOOLTIP =====
    Gives back the attribution B4 removed, at zero layout cost.
 
