@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { AiMessageBodySchema } from '@rediacc/shared/ai/seal';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error plain JS module without types
 import { parseRdcCommand } from '../../../../scripts/lib/cli-reference-catalog.js';
 import { SampleChatSchema, sampleChats } from '../index';
 
