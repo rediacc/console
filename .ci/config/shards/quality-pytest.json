@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-12T17:30:43.124Z",
+  "generatedAt": "2026-12-13T08:39:20.954Z",
   "legs": [
     {
       "index": 1,
@@ -830,6 +830,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_brief_facts.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_blame.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_followups.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_lock_fairness.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_resolvers.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_shard_step.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_pytest.py",
