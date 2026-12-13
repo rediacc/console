@@ -99,6 +99,15 @@ export function buildMcpRegistry(
   return registry;
 }
 
+/**
+ * The registry is built from two readers of the CLI contract: the generator and the test pass the source module, while `buildAllTools` (tool-factory, executor) reads the built `@rediacc/shared` dist. A dist built before the last contract regeneration makes the two disagree, so the freshness check failed on a registry the generator would not change. Returns the refusal naming the real fix, or null when both carry the same contract.
+ */
+export function staleSharedDistProblem(sourceVersion: string, distVersion: string): string | null {
+  return sourceVersion === distVersion
+    ? null
+    : `the built @rediacc/shared dist carries contract ${distVersion}, the source ${sourceVersion}; run: npm run build:packages`;
+}
+
 /** The registry as JSON text, before the generator's biome pass reformats it. */
 export function serializeMcpRegistry(registry: RegistryDocument): string {
   return `${JSON.stringify(registry, null, 2)}\n`;

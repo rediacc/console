@@ -3,13 +3,15 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { CLI_CONTRACT } from '@rediacc/shared/cli-contract';
+import { CLI_CONTRACT, CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import { describe, expect, it } from 'vitest';
+import { CLI_CONTRACT_VERSION as SOURCE_CONTRACT_VERSION } from '../../../../../shared/src/cli-contract/data/contract-version.generated.js';
 import {
   buildMcpRegistry,
   compareCodeUnits,
   isRegistryCurrent,
   serializeMcpRegistry,
+  staleSharedDistProblem,
   surfaceDisagreement,
 } from '../../../../scripts/lib/mcp-registry-build.js';
 import { buildAllTools } from '../tools.js';
@@ -19,6 +21,11 @@ const REGISTRY_PATH = fileURLToPath(
 );
 
 describe('MCP registry', () => {
+  it('the built @rediacc/shared dist carries the source contract', () => {
+    expect(staleSharedDistProblem(SOURCE_CONTRACT_VERSION, CLI_CONTRACT_VERSION)).toBeNull();
+    expect(staleSharedDistProblem('aaaa', 'bbbb')).toContain('npm run build:packages');
+  });
+
   it('the committed tools.generated.json is current against metadata and the contract', () => {
     const committed = readFileSync(REGISTRY_PATH, 'utf-8');
     expect(

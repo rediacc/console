@@ -14,18 +14,26 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CLI_CONTRACT_VERSION as DIST_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import { CLI_CONTRACT } from '../../shared/src/cli-contract/data/contract.generated.js';
+import { CLI_CONTRACT_VERSION } from '../../shared/src/cli-contract/data/contract-version.generated.js';
 import { mcpRegistryProblems } from '../../shared/src/mcp/schema.js';
 import {
   buildMcpRegistry,
   isRegistryCurrent,
   REGISTRY_REL_PATH,
   serializeMcpRegistry,
+  staleSharedDistProblem,
 } from './lib/mcp-registry-build.js';
 
 const cliRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const target = path.resolve(cliRoot, REGISTRY_REL_PATH);
 const shown = path.relative(process.cwd(), target);
+const staleDist = staleSharedDistProblem(CLI_CONTRACT_VERSION, DIST_CONTRACT_VERSION);
+if (staleDist) {
+  process.stderr.write(`${staleDist}\n`);
+  process.exit(1);
+}
 const registry = buildMcpRegistry(CLI_CONTRACT);
 const problems = mcpRegistryProblems(registry);
 if (problems.length > 0) {
