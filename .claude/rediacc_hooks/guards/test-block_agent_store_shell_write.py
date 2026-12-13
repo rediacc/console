@@ -476,8 +476,8 @@ WORLD_CASES = [
         True,
     ),
     (
-        "a spaced agent path object with a literal plans component past the bound (review 0f000416.1)",
-        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nroot = pathlib.Path('r')\n(root / s / 'agent' / 'plans' / 'x.md').write_text('x')\nEOF",
+        "a spaced agent path object with a literal plans component and an unread name past the bound, settled by the cut-fold ruling (review 0f000416.1)",
+        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nroot = pathlib.Path('r')\nd = sys.argv[1]\n(root / s / 'agent' / 'plans' / d).write_text('x')\nEOF",
         False,
     ),
     (
