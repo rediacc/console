@@ -204,6 +204,7 @@ const RULES = [
     match: (p) => p === 'scripts/docs-proof/cli.ts',
     full: 'harness',
   },
+  // The tofu provider pins script and its data snapshot feed the pins freshness jobs in .github/workflows, so a delta touching only them changes what those jobs read.
   {
     name: 'scripts-tofu-provider-pins',
     match: (p) => p === 'scripts/pins/tofu-provider-pins.ts' || matchPrefix('scripts/pins/data/tofu-providers')(p),
