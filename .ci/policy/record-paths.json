@@ -2969,6 +2969,10 @@
         {
           "id": "check:ci-reggate-debt",
           "reason": "It imports the Stop hook's wl_reggate and wl_core to fold the debt ledgers, and the derivation follows those hook modules to their other citations (wl_checks, wl_boxaudit, plan_lifecycle, trap_registry). The gate's verdict is computed from agent/reggate/*.jsonl (a declared reader) and .ci/policy/reggate-debt-legacy.json alone; this record is never opened by it."
+        },
+        {
+          "id": "check:ci-paths-origin",
+          "reason": "Its only citation of .ci/config/ is GATE_CONFIG_PREFIX in scripts/ci-runner/verify-changed.ts:53, a path prefix the floor compares a changed file against to pick its reader gates; it is reached through the import of the runner's floor and no file under .ci/config/ is opened by this gate, whose verdict is computed over the gate table's declared and traced paths."
         }
       ]
     },
@@ -5503,6 +5507,10 @@
         {
           "id": "check:ci-durable-paths-tracked",
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:30 (cite) agent/programs/<slug>/state/reports/"
+        },
+        {
+          "id": "check:ci-editorconfig",
+          "evidence": ".ci/rediacc_ci/quality/editorconfig.py:82 (cite) agent/programs/[^/."
         },
         {
           "id": "check:ci-env-registry",
