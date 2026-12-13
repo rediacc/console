@@ -1013,6 +1013,22 @@ try {
   );
   if (!/gate echo FIXTURE-GATE/.test(removed.stdout))
     console.log(`  rc=${removed.status}\n${removed.stdout}${removed.stderr}`);
+  // Review 8291d65b.1: a renamed config leaves its old path, so the old path's reader gate runs; git's rename detection would report only the new path.
+  fs.writeFileSync(path.join(fixtureRoot, '.ci/config/fixture.json'), '{}\n');
+  sh(fixtureRoot, 'mv', '.ci/config/fixture.json', '.ci/config/renamed.json');
+  const renamed = spawnSync(
+    'npx',
+    ['tsx', path.join(repoRoot, 'scripts/ci-runner/verify-changed.ts'), '--changed', '--dry-run'],
+    { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, VERIFY_CHANGED_ROOT: fixtureRoot } }
+  );
+  check(
+    "gate step: a renamed gate-read config plans the old path's reader gate",
+    renamed.status === 0 &&
+      renamed.stdout.includes('changed .ci/config/fixture.json') &&
+      /gate echo FIXTURE-GATE/.test(renamed.stdout)
+  );
+  if (!/gate echo FIXTURE-GATE/.test(renamed.stdout))
+    console.log(`  rc=${renamed.status}\n${renamed.stdout}${renamed.stderr}`);
 } finally {
   fs.rmSync(path.join(fixtureRoot, 'node_modules'), { force: true });
   fs.rmSync(fixtureRoot, { recursive: true, force: true });

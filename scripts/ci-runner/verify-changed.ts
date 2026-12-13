@@ -434,7 +434,10 @@ export function changedFiles(base?: string, root: string = REPO_ROOT): string[] 
   const git = (args: string[]): string => gitIn(root, args);
   const from = resolveBase(base, root);
   const set = new Set(lines(git(['diff', '--name-only', '--diff-filter=d', from ?? 'HEAD'])));
-  for (const f of lines(git(['diff', '--name-only', '--diff-filter=D', from ?? 'HEAD'])))
+  // `--no-renames`: a renamed config is its old path deleted, and rename detection would hide that path (review 8291d65b.1).
+  for (const f of lines(
+    git(['diff', '--name-only', '--no-renames', '--diff-filter=D', from ?? 'HEAD'])
+  ))
     if (f.startsWith(GATE_CONFIG_PREFIX)) set.add(f);
   for (const f of lines(git(['ls-files', '--others', '--exclude-standard']))) set.add(f);
   // A gitlink path carries no file a step can map: replace it with what changed inside the submodule.
