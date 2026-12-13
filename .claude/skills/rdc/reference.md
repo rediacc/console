@@ -395,7 +395,7 @@ First contact with a machine. Logs in once with a password, installs the organiz
 
 - `--password-env <var>`: Read the first-contact password from this environment variable instead of prompting for it
 - `--user <user>`: First-contact login user (default: root)
-- `--role <role>`: Your organization role (owner, admin or member) (default: admin)
+- `--role <role>`: Organization role of the enrolling user (owner, admin or member) (default: admin)
 - `--notice-file <path>`: Path of the signed SSH notice to install
 
 > MCP excluded: Logs in with a first-contact password and installs the SSH trust line on a machine. Who can log in is an operator decision.

@@ -1601,6 +1601,18 @@ def test_a_quote_key_is_skipped_only_in_the_exception_list():
     assert "quote" not in ps.JSON_SKIP_KEYS
 
 
+def test_the_casing_baseline_findings_array_is_identifiers_not_prose():
+    """The casing gate's baseline holds finding ids whose token is product copy (`Verify Your Identity`). Control first: the same element under another key, or in another file, is read as prose."""
+    text = '{\n  "findings": [\n    "auth:reauth.title title-case:Verify Your Identity"\n  ],\n  "other": [\n    "Verify Your Identity"\n  ]\n}\n'
+    listed = ".ci/config/account-i18n-casing.json"
+    lines, why = ps.extract(listed, text)
+    assert why is None
+    assert [ln.lineno for ln in lines] == [6]
+    lines, why = ps.extract(".ci/config/other.json", text)
+    assert why is None
+    assert [ln.lineno for ln in lines] == [3, 6]
+
+
 def _cache_rules(pattern):
     return ps.load_rules(
         json.dumps(

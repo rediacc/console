@@ -931,7 +931,7 @@
         "descriptionShort": "Enrol a machine: one password login installs the trust line",
         "description": "First contact with a machine. Logs in once with a password, installs the organization's SSH trust line through renet, pins the host key and forgets the password. For owners and admins; an approval for other members is not available yet.",
         "optionUser": "First-contact login user",
-        "optionRole": "Your organization role (owner, admin or member)",
+        "optionRole": "Organization role of the enrolling user (owner, admin or member)",
         "optionNoticeFile": "Path of the signed SSH notice to install",
         "passwordMissing": "No password was given or it was already used; set the variable named by --password-env or run in a terminal to be prompted",
         "noticeMissing": "--notice-file is required",

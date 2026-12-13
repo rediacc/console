@@ -172,7 +172,8 @@ def window_verdict(
     repo: str | None = None,
     ignore_rolling: bool = False,
 ) -> tuple[bool, str]:
-    """(clear, why) from a `timers_script` read. `ignore_rolling` leaves rolling per-repo timers (`is_rolling`), their services and the backup processes they account for out (see the module docstring). `now` defaults to the read's own `NOW=` line. With `repo` (name or name:tag) a per-repo timer or service of ANOTHER repo is not judged: a repo on a 5-minute rolling timer would otherwise hold every other repo's run inside its 45-minute tail forever. A timer that covers no one repo (the nightly) and the target's own still count. Refuses when a backup is running now (`check_running`), and inside [trigger - LEAD_S - run_s, trigger + TAIL_S] of any backup timer, naming the next clear time. `run_s` is the time the caller's own run needs; 0 re-checks a moment before one destructive step. `require_timer` refuses a machine that lists no backup timer at all."""
+    """(clear, why) from a `timers_script` read. `ignore_rolling` leaves rolling per-repo timers (`is_rolling`), their services and the backup processes they account for out (see the module docstring). `now` defaults to the read's own `NOW=` line. With `repo` (name or name:tag) a per-repo timer or service of ANOTHER repo is not judged: a repo on a 5-minute rolling timer would otherwise hold every other repo's run inside its 45-minute tail forever. A timer that covers no one repo (the nightly) and the target's own still count. Refuses when a backup is running now (`check_running`), and inside [trigger - LEAD_S - run_s, trigger + TAIL_S] of any backup timer, naming the next clear time.
+    `run_s` is the time the caller's own run needs; 0 re-checks a moment before one destructive step. `require_timer` refuses a machine that lists no backup timer at all."""
     if now is None:
         now = parse_now(text)
     if now is None:

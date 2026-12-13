@@ -1169,7 +1169,7 @@
   "commands.machine.enrol.noticeMissing": "--notice-file is required",
   "commands.machine.enrol.optionNoticeFile": "Path of the signed SSH notice to install",
   "commands.machine.enrol.optionPasswordEnv": "Read the first-contact password from this environment variable instead of prompting for it",
-  "commands.machine.enrol.optionRole": "Your organization role (owner, admin or member)",
+  "commands.machine.enrol.optionRole": "Organization role of the enrolling user (owner, admin or member)",
   "commands.machine.enrol.optionUser": "First-contact login user",
   "commands.machine.enrol.passwordMissing": "No password was given or it was already used; set the variable named by --password-env or run in a terminal to be prompted",
   "commands.machine.enrol.passwordPrompt": "First-contact password (used once, never stored)",

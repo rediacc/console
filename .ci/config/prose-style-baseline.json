@@ -15,14 +15,13 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2043,
+ "count": 2037,
  "files": 547,
  "by_rule": {
-  "R1": 997,
+  "R1": 996,
   "R11": 97,
-  "R14": 1,
   "R18": 1,
-  "R2": 561,
+  "R2": 557,
   "R7": 386
  },
  "findings": {
@@ -57,21 +56,13 @@
     "a372293b257a3584",
     "a43d1ee56aaf4f12",
     "ad2492b83de9c858",
-    "ed04c0f3c667e61e",
     "f95c2f42ee8e4ed2",
     "fbd72edbd99d0d2e"
    ],
-   "R14": [
-    "98c86c0cdc78d756"
-   ],
    "R2": [
-    "4e07df087368fb91",
     "57ad69724668c864",
-    "678a1fba893e1615",
     "77fdfe74cbf16cab",
     "82e4a0ba4b812b3c",
-    "8f74488e589dc134",
-    "ce868a0f37c8086c",
     "e5038611286af891"
    ]
   },

@@ -1,5 +1,5 @@
 {
-  "version": "8296407d5c70ab11",
+  "version": "9aa8042fa4089044",
   "languages": [
     "ar",
     "de",
@@ -8894,7 +8894,7 @@
           "defaultValue": "admin",
           "tier": "advanced",
           "descriptionKey": "commands.machine.enrol.optionRole",
-          "label": "Your organization role (owner, admin or member)"
+          "label": "Organization role of the enrolling user (owner, admin or member)"
         },
         {
           "flags": "--notice-file <path>",

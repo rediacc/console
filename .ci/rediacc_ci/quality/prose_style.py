@@ -640,6 +640,8 @@ JSON_SKIP_KEYS = frozenset(
 # KEYS SKIPPED IN ONE FILE ONLY. `quote` in the model-invocation exception list is an operator ruling quoted VERBATIM (`ruling.quote`): somebody else's words, which the module docstring already places out of this gate's reach, and restyling them would falsify the ruling. A `quote` key anywhere else (the www translations carry testimonial `quote` strings) is prose like any other value, so the skip is keyed by the file, not global (review finding cac47d16.3).
 JSON_FILE_SKIP_KEYS = {
     ".ci/config/model-invocation-exceptions.json": frozenset(("quote",)),
+    # `findings` is the casing gate's baseline: an array of finding ids (`ns:key title-case:Verify Your Identity`), identifiers whose token is the product copy itself, never prose about the work.
+    ".ci/config/account-i18n-casing.json": frozenset(("findings",)),
 }
 
 
@@ -655,6 +657,8 @@ def json_skip_keys_for(path):
 
 _JSON_KEYED_STRING = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,?\s*$')
 _JSON_ARRAY_STRING = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*,?\s*$')
+_JSON_ARRAY_OPEN = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*:\s*\[\s*$')
+_JSON_ARRAY_CLOSE = re.compile(r"^\s*\],?\s*$")
 
 
 def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS):
@@ -670,7 +674,15 @@ def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS):
     KEYS ARE NEVER PROSE, only the string VALUE beside one is -- catches a key like `"glob": "agent/pr/*.md"` before it is scanned as a sentence. An ARRAY ELEMENT has no key at all: this is the wrapped-prose shape `exempt_why`/`exclude_why`/an array-form `reason` already use, and each element is measured on its own line exactly the way a hand-wrapped paragraph in a `.md` file is.
     """
     lines = []
+    array_key = None
     for lineno, raw in enumerate(text.splitlines(), start=1):
+        opened = _JSON_ARRAY_OPEN.match(raw)
+        if opened:
+            array_key = opened.group(1)
+            continue
+        if _JSON_ARRAY_CLOSE.match(raw):
+            array_key = None
+            continue
         keyed = _JSON_KEYED_STRING.match(raw)
         if keyed:
             key, value = keyed.groups()
@@ -678,7 +690,7 @@ def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS):
                 continue
         else:
             arrayed = _JSON_ARRAY_STRING.match(raw)
-            if not arrayed:
+            if not arrayed or array_key in skip_keys:
                 continue
             (value,) = arrayed.groups()
         if is_marked(raw, markers) or BAD_EXAMPLE.match(value):

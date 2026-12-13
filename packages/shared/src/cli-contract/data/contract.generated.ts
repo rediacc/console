@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '8296407d5c70ab11';
+export const CLI_CONTRACT_VERSION = '9aa8042fa4089044';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "8296407d5c70ab11",
+  "version": "9aa8042fa4089044",
   "languages": [
     "ar",
     "de",
@@ -8902,7 +8902,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": "admin",
           "tier": "advanced",
           "descriptionKey": "commands.machine.enrol.optionRole",
-          "label": "Your organization role (owner, admin or member)"
+          "label": "Organization role of the enrolling user (owner, admin or member)"
         },
         {
           "flags": "--notice-file <path>",
