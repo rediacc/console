@@ -22,4 +22,4 @@ Body-Sig: 29c01255581bac4a
 Anchor: in-diff
 Claim: Inside double quotes the code treats `$(` as literal text, so a script line `echo "$(pytest -q)"` (where bash runs pytest) is not judged heavy; the rewrite models `\$` escapes but not command substitution. This gap predates the commit, but the rewrite keeps it while claiming shell fidelity.
 Class: other
-Resolution: open
+Resolution: fixed 50b8ee9c7c5d3dc5abf8f299e89c24b9896bbb97 | d778be9d 2026-12-14T04:05:32Z
