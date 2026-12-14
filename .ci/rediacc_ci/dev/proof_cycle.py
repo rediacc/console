@@ -595,12 +595,10 @@ def run_owed(tree, main, box):
         globs, _problems = conc.normalize_owns(globs)
         if not head or not globs:
             return ""
-        done = subprocess.run(
+        done = git_bounded.run(
             ["git", "-C", str(tree), "diff", "--name-only", head, "HEAD"],
             capture_output=True,
             text=True,
-            timeout=120,
-            check=False,
         )
         if done.returncode != 0:
             return ""
