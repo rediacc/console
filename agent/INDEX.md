@@ -704,7 +704,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-foundation.md` | approved | 118 | 5 | 7 | 25263 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 118 | 13 | 0 | 26077 |
 | `agent/plans/PLAN-sma-guardrails.md` | approved | 201 | 18 | 8 | 42630 |
-| `agent/plans/PLAN-sma-onprem-ai.md` | approved | 193 | 15 | 4 | 32910 |
+| `agent/plans/PLAN-sma-onprem-ai.md` | approved | 193 | 16 | 3 | 33010 |
 | `agent/plans/PLAN-sma-secrets.md` | approved | 116 | 6 | 5 | 21260 |
 | `agent/plans/PLAN-sma-security-first.md` | approved | 89 | 2 | 8 | 16293 |
 | `agent/plans/PLAN-ssr-nav-locale.md` | compacted | 36 | 0 | 0 | 1976 |
@@ -744,7 +744,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-w7p5a-deploy-release-port.md` | compacted | 53 | 0 | 8 | 3914 |
 | `agent/plans/PLAN-website-routing-and-mail.md` | executing | 145 | 5 | 15 | 27643 |
 | `agent/plans/PLAN-weekly-lessons.md` | approved | 70 | 1 | 7 | 9455 |
-| `agent/plans/PLAN-windows-lane.md` | executing | 289 | 14 | 18 | 77015 |
+| `agent/plans/PLAN-windows-lane.md` | executing | 289 | 15 | 17 | 77115 |
 | `agent/plans/PLAN-wire-account-vitest-ci.md` | compacted | 39 | 0 | 0 | 3063 |
 | `agent/plans/PLAN-wl-report-liveness-oracle.md` | compacted | 52 | 0 | 7 | 3665 |
 | `agent/plans/PLAN-worktree-lease.md` | approved | 358 | 1 | 15 | 59821 |
