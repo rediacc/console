@@ -606,7 +606,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
 | `agent/plans/PLAN-lint-rule-matrix-probe.md` | compacted | 50 | 0 | 0 | 3583 |
 | `agent/plans/PLAN-local-first-delivery.md` | approved | 117 | 1 | 14 | 26550 |
-| `agent/plans/PLAN-local-load-github-feed.md` | approved | 72 | 7 | 5 | 25441 |
+| `agent/plans/PLAN-local-load-github-feed.md` | approved | 74 | 5 | 7 | 25770 |
 | `agent/plans/PLAN-localize-cheat-sheet-rendering.md` | compacted | 50 | 0 | 0 | 4436 |
 | `agent/plans/PLAN-machine-access-approvals.md` | approved | 204 | 23 | 6 | 28608 |
 | `agent/plans/PLAN-multi-region-bench.md` | approved | 348 | 2 | 21 | 60245 |
