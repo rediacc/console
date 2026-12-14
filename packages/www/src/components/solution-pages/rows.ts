@@ -59,8 +59,8 @@ const diagram = (key: string): RowPicture => ({ kind: 'diagram', key });
  * page's own chat uses (as in mechanism.ts). No two rows of a page share a picture.
  */
 export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPicture>>>> = {
-  // Rows review r1: no row draws a run or status card any more, and a picture is shared between pages only
-  // where the claim is the same (forkTimeline: the measured fork timing, on three pages).
+  // Rows review r1: no row draws a run or status card any more. Rows review r2: no picture is shared between
+  // pages; forkTimeline stays environment-cloning's own.
   // Copies that share the original's blocks.
   [`${SP}environmentCloning`]: {
     // The fork run stays in the page's mechanism disclosure; the row shows the measured timing.
@@ -71,7 +71,8 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
   [`${SP}productionParity`]: {
     data: MECHANISM,
     running: diagram('liveContainers'),
-    ready: diagram('forkTimeline'),
+    // The copy is quick, the app's start is the wait.
+    ready: diagram('parityReady'),
   },
   [`${SP}infrastructureCosts`]: {
     changes: MECHANISM,
@@ -95,7 +96,8 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
   },
   [`${PP}forDevops`]: {
     sharedBlocks: diagram('devopsManyCopies'),
-    copyServes: diagram('forkTimeline'),
+    // The 12 s split into its steps: 8.5 s is the app's own start.
+    copyServes: diagram('devopsForkSteps'),
     goBack: diagram('devopsCheckout'),
     clusterCopy: diagram('clusterNoReprovision'),
   },
@@ -103,7 +105,8 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
   [`${SP}continuousSecurityTesting`]: {
     schedule: MECHANISM,
     signed: diagram('advisoryProbe'),
-    scanner: diagram('watchOver'),
+    // The finding opens a case, its chat proposes the fix (watchOver stays the /ai page's).
+    scanner: diagram('findingCase'),
   },
   [`${SP}vulnerabilityManagement`]: {
     copy: diagram('patchTestClosed'),
@@ -111,7 +114,8 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
     promote: diagram('promoteKeepsOld'),
   },
   [`${PP}forAiAgents`]: {
-    oneShape: MECHANISM,
+    // Several commands, one reply shape; the copy and the passkey are the later rows'.
+    oneShape: diagram('agentOneShape'),
     listsTools: diagram('agentMcpTools'),
     checkOnCopy: diagram('agentFixOnCopy'),
     passkeyOnce: diagram('approvals'),
