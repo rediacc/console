@@ -25,9 +25,9 @@ export interface Sector {
 
 // One literal per sector, so the bundler folds INDUSTRIES_LIVE below: while no sector is published, the nav island
 // ships none of the Industries code (about 4 KB of the client bundle budget, check-client-bundle-budget.ts).
-const PUBLIC_SECTOR_PUBLISHED = false;
-const HEALTHCARE_PUBLISHED = false;
-const FINANCIAL_SERVICES_PUBLISHED = false;
+const PUBLIC_SECTOR_PUBLISHED = true;
+const HEALTHCARE_PUBLISHED = true;
+const FINANCIAL_SERVICES_PUBLISHED = true;
 
 export const SECTORS: readonly Sector[] = [
   { slug: 'public-sector', key: 'publicSector', published: PUBLIC_SECTOR_PUBLISHED },
