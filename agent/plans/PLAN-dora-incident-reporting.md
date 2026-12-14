@@ -1,5 +1,5 @@
 # PLAN: Regulatory regimes for incident reporting -- an abstract regime layer (NIS2 by default, further regimes per incident, one report set per regime), DORA as the first added regime with its clocks, classification helper and Annex I drafts, a separately priced regime add-on, and Rediacc's own 4 hour provider notice
-Status: proposed -- drafted by the cyber side session with the operator 2026-12-14 (decisions in ## Decided; research /tmp/cyber-work/dora/); promotion waits on the operator confirming in the lead session
+Status: approved -- ASKED:2026-12-14T15:40Z (operator: promote it now, asked in the lead session after the cyber side session drafted it with the operator; decisions in ## Decided)
 Owner: d778be9d
 First-Seen: 2026-12-14
 Updated: 2026-12-14 (operator decisions 1 to 7, contract study G1)

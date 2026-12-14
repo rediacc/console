@@ -421,9 +421,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 25 of 202.
-- Boxes done: 2551 of 3375 (75%).
-- Boxes open: 824.
+- Plans done: 25 of 203.
+- Boxes done: 2551 of 3407 (74%).
+- Boxes open: 856.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -629,6 +629,7 @@ Promoted, from the plan files:
 | 200 | PLAN-machine-access-approvals.md | 6/29 | 23 open |
 | 201 | PLAN-writer-chains-and-floor.md | 6/10 | 4 open |
 | 202 | PLAN-route-selftests-through-controls-lib.md | 0/5 | 5 open |
+| 203 | PLAN-dora-incident-reporting.md | 0/32 | 32 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -833,6 +834,7 @@ Promoted, from the plan files:
 200. agent/plans/PLAN-machine-access-approvals.md -- operator ruling ASKED:2026-12-10T20:03Z, approved and promoted
 201. agent/plans/PLAN-writer-chains-and-floor.md -- operator ruling ASKED:2026-12-11T04:03Z, writer chains plus verification floor as one plan
 202. agent/plans/PLAN-route-selftests-through-controls-lib.md -- triage verdict PLAN+SUBAGENT on #eeca0e01: 45 hand-rolled gate self-tests move onto scripts/lib/controls.ts
+203. agent/plans/PLAN-dora-incident-reporting.md -- operator ruling ASKED:2026-12-14T15:40Z, promote it now: regime layer, DORA clocks and reports, the priced add-on
 
 ## Generated
 
@@ -845,7 +847,6 @@ Promoted, from the plan files:
 6. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (2 of 19 boxes ticked), dep-blocked
 7. agent/plans/PLAN-stripe-removal.md -- P3, active, in progress (1 of 3 boxes ticked), dep-blocked
 8. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, in progress (1 of 7 boxes ticked), dep-blocked
-9. agent/plans/PLAN-dora-incident-reporting.md -- P2, proposed, not started, dep-blocked
-10. agent/plans/PLAN-stop-hook-retro-20261209.md -- P2, ready, not started
-11. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
+9. agent/plans/PLAN-stop-hook-retro-20261209.md -- P2, ready, not started
+10. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
 <!-- queue:generated:end -->
