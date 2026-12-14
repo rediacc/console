@@ -2,13 +2,14 @@
 /**
  * `npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run]`, or `--list-unmapped [--verbose]`: the one verify command for a unit of work.
  *
- * WHY (agent/plans/PLAN-drain-throughput.md DT6, Design B). A writer used to assemble its own checks from three selectors and a typecheck, one command per step and several turns per unit. This maps the changed files to the five step kinds and runs them one after another (CPU stays low), one summary line per step, one exit code.
+ * WHY (agent/plans/PLAN-drain-throughput.md DT6, Design B). A writer used to assemble its own checks from three selectors and a typecheck, one command per step and several turns per unit. This maps the changed files to the six step kinds and runs them in lanes, one lane per kind, all lanes side by side and each lane's steps one after another (`runLanes`), one output block and one summary line per step, one exit code. Run one after another, a pytest selection that took the whole 1500 s bound left the hook scripts, typechecks and gates NOT FINISHED and never started (#99bb9b17, four leases on 2026-12-13).
  *
  *   1. vitest: a changed `.ts`/`.tsx` file under a vitest package runs its sibling test (`__tests__/<name>.test.ts` or `<name>.test.ts`); a changed test runs itself; a file with no sibling falls back to `vitest related`.
  *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step says TOO BROAD, names the command to run, and is skipped. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
  *      The tests named after a changed module run too (`ownTests`: `test_<stem>.py`, `test_<stem>_*.py`, `test-<stem>` then `.`, `_` or `-`, and `test_<pkg>_<stem>.py`, `test_<pkg>_<stem>_*.py` for `.ci/rediacc_ci/<pkg>/<stem>.py`), since a test may reach its module only through a subprocess or a path the map cannot read.
- *   2b. hook scripts: the colocated `test-*.py` control scripts under `.claude/hooks/` and `.claude/rediacc_hooks/` (outside its `tests/` pytest root) are run as subprocesses by test_hooks_delegates.py and check:ci-guard-mutations, never imported, so the pytest-impact map never lists them and a hook-only change once planned a pytest step that selected nothing (NOTHING RAN, lease d778be9d-1536). A changed script runs itself; a changed hook module runs its `test-<stem>.py`, the scripts that import it, and the scripts that name it; a module none of them reaches runs its directory's first scripts (`hookScriptsFor`). Each runs once under the toolchain python with a private TMPDIR, as test_hooks_delegates.py runs it.
+ *   2b. hook scripts: the colocated `test-*.py` control scripts under `.claude/hooks/` and `.claude/rediacc_hooks/` (outside its `tests/` pytest root) are run as subprocesses by test_hooks_delegates.py and check:ci-guard-mutations, never imported, so the pytest-impact map never lists them and a hook-only change once planned a pytest step that selected nothing (NOTHING RAN, lease d778be9d-1536). A changed script runs itself; a changed hook module runs its `test-<stem>.py`, the scripts that import it, and the scripts that name it; a module none of them reaches runs its directory's first scripts (`hookScriptsFor`). Each runs once under the toolchain python with a private TMPDIR, as test_hooks_delegates.py runs it, several at a time (the xdist worker count), as that test and check:ci-guard-mutations run them.
  *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in the checkout's typecheck cache directory (typecheck-cache-dir.ts). A package-less file touches no project. In a project that is ESM under NodeNext (`type: module`), a relative import without its `.js` is a TS2835 here.
+ *   2c. ruff: the changed `.py` files outside `private/` (check:ci-python-lint's set) run `ruff check` and `ruff format --check` with the commit hook's ruff (`ruffBin`), so a lint finding or a format diff is red here rather than at the commit hook (#a9525646).
  *   4. gate: a changed `.ci/config/` file that a registered gate lists in its traced `paths` (scripts/ci-runner/gates.lock.json) runs that gate's registered `run` command, so a lease that only edits a gate's config is verified by the gate that reads it.
  *   5. style: one `biome check` over the changed JS/TS files that exist, import order (`source/organizeImports`) and format only, never writing; the linter stays off so the step reports what `check:ci-import-order` and the formatter would, not every lint rule.
  *
@@ -20,7 +21,7 @@
  *
  * THE CHANGE SET. In a lease (the git dir differs from the common dir) it is the commit the lease was cut at, read from its record (`<common>/rediacc-worktrees/<id>.json`), against the working tree, so the lease's own commits count; only a lease with no record falls back to the merge-base of HEAD with the main checkout's HEAD, and a record that exists but cannot be read stops the run. In the main checkout it is the working tree against HEAD plus untracked files. `--base <ref>` overrides the base in both.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -56,7 +57,8 @@ export type Step =
   | { kind: 'tsx'; label: string; tests: string[] }
   | { kind: 'typecheck'; label: string; config: string }
   | { kind: 'gate'; label: string; run: string }
-  | { kind: 'style'; label: string; files: string[] };
+  | { kind: 'style'; label: string; files: string[] }
+  | { kind: 'ruff'; label: string; files: string[] };
 
 /** Only a config under this prefix maps to its reader gates: a root file such as package.json is read by hundreds of gates, which is not a unit's check. */
 const GATE_CONFIG_PREFIX = '.ci/config/';
@@ -312,6 +314,13 @@ export function hookScriptsIn(root: string = REPO_ROOT): HookScripts {
   };
 }
 
+/** The changed `.py` files `check:ci-python-lint` lints (its `enumerate_py`: every `*.py` outside `private/**`, whose submodules carry their own CI), sorted. */
+export function ruffFiles(changed: readonly string[]): string[] {
+  return changed
+    .filter((f) => f.endsWith('.py') && !f.startsWith('private/'))
+    .sort((a, b) => a.localeCompare(b));
+}
+
 function put(map: Map<string, Set<string>>, key: string, value: string): void {
   map.set(key, (map.get(key) ?? new Set()).add(value));
 }
@@ -410,6 +419,13 @@ export function planSteps(
       args: ['vitest', 'run', '--reporter=dot', 'src/i18n'],
     });
   if (anyPy) steps.push({ kind: 'pytest', label: 'pytest (pytest_impact selection)' });
+  const lint = ruffFiles(changed);
+  if (lint.length > 0)
+    steps.push({
+      kind: 'ruff',
+      label: `ruff check + format --check (${lint.length} file(s))`,
+      files: lint,
+    });
   const hook = hookScriptsFor(changed, hooks);
   if (hook.scripts.length > 0)
     steps.push({
@@ -696,6 +712,11 @@ interface Result {
   skipped?: boolean;
   /** The step passed the run's deadline, or was never started because of it. */
   notFinished?: boolean;
+  /** What the step's commands printed, written as one block when the step ends. */
+  output?: string;
+  /** When the step started and ended, in ms from the run's start, so the summary shows which steps overlapped. */
+  startMs?: number;
+  endMs?: number;
 }
 
 /** The exit code of a run that passed its bound, the one coreutils `timeout` uses. */
@@ -744,7 +765,7 @@ export const PYTEST_CAP = 60;
 /** The `-k` grace `runBounded` hands `timeout`: the KILL follows the TERM by this many seconds. */
 const KILL_GRACE_S = 10;
 
-/** What `spawnSync` reported for one bounded child, as far as the verdict needs it. */
+/** What the spawn reported for one bounded child, as far as the verdict needs it. */
 export interface SpawnOutcome {
   status: number | null;
   signal?: string | null;
@@ -755,7 +776,7 @@ export interface SpawnOutcome {
  * Reads one `timeout`-wrapped child's outcome. Only the bound itself reads NOT FINISHED:
  * - 124 is `timeout`'s own "the bound fired" code;
  * - 137 (the `-k` KILL) counts only once the KILL could have fired: `timeout` sends it KILL_GRACE_S after the TERM at the bound, so a 137 earlier than bound + grace (a child the OOM killer, an operator or the step itself ended with 137, late in the bound included) keeps its own failure;
- * - `spawnSync`'s own belt (error ETIMEDOUT) counts too;
+ * - the runner's own JS-side belt (error ETIMEDOUT, `spawnBounded`) counts too;
  * - any other spawn error (a missing `timeout` binary, ENOENT) and a signal death with no status are failed steps with rc 1, named in `why`.
  */
 export function classifyBound(
@@ -782,26 +803,97 @@ export function classifyBound(
   return { rc: r.status, timedOut: false };
 }
 
-/** One spawned step under the deadline: coreutils `timeout` signals the child's whole process group, so pytest's xdist workers and vitest's pool die with it. */
-export function runBounded(
+/** What one bounded child left: its verdict and its stdout and stderr, kept apart and in arrival order together (`output`), so concurrent steps print whole blocks instead of interleaved lines. */
+export interface Bounded {
+  rc: number;
+  timedOut: boolean;
+  output: string;
+}
+
+type MaybePromise<T> = T | Promise<T>;
+
+/** A bounded runner: `runBounded`, or a test's fake of it (the output is optional there). */
+export type BoundedRun = (
   cmd: string,
   args: string[],
   cwd: string,
   deadline: number,
   env?: NodeJS.ProcessEnv
-): { rc: number; timedOut: boolean } {
-  const left = Math.floor((deadline - Date.now()) / 1000);
-  if (left <= 0) return { rc: NOT_FINISHED_RC, timedOut: true };
-  const started = Date.now();
-  const r = spawnSync('timeout', ['-k', String(KILL_GRACE_S), String(left), cmd, ...args], {
-    cwd,
-    stdio: 'inherit',
-    env: { ...process.env, ...env },
-    timeout: (left + 30) * 1000,
+) => MaybePromise<{ rc: number; timedOut: boolean; output?: string }>;
+
+/** The most output one step keeps, from its end: a failure's traceback is at the end, and a runaway step cannot grow the runner without bound. */
+const OUTPUT_CAP = 4 * 1024 * 1024;
+
+/** Spawns one child under coreutils `timeout` with LEFT seconds and collects its outcome, stdout, stderr and combined output, never blocking the event loop, so other steps run beside it. A JS-side belt kills it 30 s past the bound and reports ETIMEDOUT, as `spawnSync`'s `timeout` option did. */
+export function spawnBounded(
+  cmd: string,
+  args: readonly string[],
+  cwd: string,
+  leftS: number,
+  env?: NodeJS.ProcessEnv
+): Promise<SpawnOutcome & { stdout: string; stderr: string; output: string }> {
+  return new Promise((resolve) => {
+    const out: Buffer[] = [];
+    const err: Buffer[] = [];
+    const all: Buffer[] = [];
+    let kept = 0;
+    let settled = false;
+    const keep = (into: Buffer[], b: Buffer): void => {
+      into.push(b);
+      all.push(b);
+      kept += b.length;
+      while (kept > OUTPUT_CAP && all.length > 1) kept -= all.shift()?.length ?? 0;
+    };
+    const child = spawn('timeout', ['-k', String(KILL_GRACE_S), String(leftS), cmd, ...args], {
+      cwd,
+      env: { ...process.env, ...env },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const finish = (o: SpawnOutcome): void => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(belt);
+      resolve({
+        ...o,
+        stdout: Buffer.concat(out).toString('utf8'),
+        stderr: Buffer.concat(err).toString('utf8'),
+        output: Buffer.concat(all).toString('utf8'),
+      });
+    };
+    const belt = setTimeout(
+      () => {
+        child.kill('SIGKILL');
+        finish({ status: null, error: { code: 'ETIMEDOUT' } });
+      },
+      (leftS + 30) * 1000
+    );
+    child.stdout?.on('data', (b: Buffer) => keep(out, b));
+    child.stderr?.on('data', (b: Buffer) => keep(err, b));
+    child.on('error', (e: NodeJS.ErrnoException) =>
+      finish({ status: null, error: { code: e.code, message: e.message } })
+    );
+    child.on('close', (status, signal) => finish({ status, signal }));
   });
+}
+
+/** One spawned step under the deadline: coreutils `timeout` signals the child's whole process group, so pytest's xdist workers and vitest's pool die with it. Asynchronous, so the runner's lanes (`runLanes`) overlap. */
+export async function runBounded(
+  cmd: string,
+  args: string[],
+  cwd: string,
+  deadline: number,
+  env?: NodeJS.ProcessEnv
+): Promise<Bounded> {
+  const left = Math.floor((deadline - Date.now()) / 1000);
+  if (left <= 0) return { rc: NOT_FINISHED_RC, timedOut: true, output: '' };
+  const started = Date.now();
+  const r = await spawnBounded(cmd, args, cwd, left, env);
   const v = classifyBound(r, Date.now() - started, left);
-  if (v.why) process.stderr.write(`verify: ${cmd}: ${v.why}\n`);
-  return { rc: v.rc, timedOut: v.timedOut };
+  return {
+    rc: v.rc,
+    timedOut: v.timedOut,
+    output: v.why ? `${r.output}verify: ${cmd}: ${v.why}\n` : r.output,
+  };
 }
 
 /**
@@ -846,62 +938,94 @@ export function hookPython(
   return candidates.find((c) => exists(c));
 }
 
-/** Runs each control script once in `root`, the way test_hooks_delegates.py does (no argv, a private TMPDIR, exit 0 to pass), one after another under the deadline; the first failure is the step's rc. */
-export function runHookScripts(
+/** Runs FN over ITEMS with at most WIDTH in flight; results keep the items' order. */
+export async function pool<T, R>(
+  items: readonly T[],
+  width: number,
+  fn: (item: T) => Promise<R>
+): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(width, items.length)) }, worker));
+  return out;
+}
+
+/**
+ * Runs each control script once in `root`, the way test_hooks_delegates.py does (no argv, a private TMPDIR, exit 0 to pass), WIDTH at a time under the deadline (test_hooks_delegates.py and check:ci-guard-mutations run them side by side too, each in its own TMPDIR, so they share no state); the first failure in script order is the step's rc.
+ * A script that passed the bound makes the step NOT FINISHED and is named; every other script still reports its own rc, and a failing script's output is kept for the step's block.
+ */
+export async function runHookScripts(
   scripts: readonly string[],
   deadline: number,
   root: string = REPO_ROOT,
   // The root's own python or none: an explicit `undefined` here takes this default, so it must read `root`, never this checkout (review 463aba8b.1).
   python: string | undefined = hookPython(root),
-  run: typeof runBounded = runBounded
-): Omit<Result, 'label' | 'ms'> {
+  run: BoundedRun = runBounded,
+  width: number = pytestWorkers()
+): Promise<Omit<Result, 'label' | 'ms'>> {
   if (!python)
     return {
       rc: 1,
       note: 'no repo python at .ci/cache/toolchain/uv-tools/pytest/bin/python; run `bash .ci/bootstrap.sh`',
     };
-  const failed: string[] = [];
-  let rc = 0;
-  for (const script of scripts) {
+  const runs = await pool(scripts, width, async (script) => {
     const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-hook-script-'));
-    let r: { rc: number; timedOut: boolean };
     try {
-      r = run(python, [script], root, deadline, { TMPDIR: scratch });
+      return await run(python, [script], root, deadline, { TMPDIR: scratch });
     } finally {
       fs.rmSync(scratch, { recursive: true, force: true });
     }
-    process.stdout.write(`  script rc=${r.rc} ${script}\n`);
-    if (r.timedOut)
-      return {
-        rc: NOT_FINISHED_RC,
-        notFinished: true,
-        note: `${script} passed the bound`,
-      };
-    if (r.rc !== 0) {
+  });
+  const lines: string[] = [];
+  const failed: string[] = [];
+  const late: string[] = [];
+  let rc = 0;
+  scripts.forEach((script, i) => {
+    const r = runs[i];
+    lines.push(`  script rc=${r.rc} ${script}\n`);
+    if (r.timedOut) late.push(script);
+    else if (r.rc !== 0) {
       failed.push(script);
       if (rc === 0) rc = r.rc;
+      if (r.output) lines.push(r.output.endsWith('\n') ? r.output : `${r.output}\n`);
     }
-  }
+  });
+  const failNote = failed.length ? `; failed: ${failed.join(' ')}` : '';
+  if (late.length > 0)
+    return {
+      rc: NOT_FINISHED_RC,
+      notFinished: true,
+      note: `${late.join(' ')} passed the bound${failNote}`,
+      output: lines.join(''),
+    };
   return {
     rc,
-    note: `${scripts.length} script(s)${failed.length ? `; failed: ${failed.join(' ')}` : ''}`,
+    note: `${scripts.length} script(s), ${Math.min(width, scripts.length)} at a time${failNote}`,
+    output: lines.join(''),
   };
 }
 
 /** Runs each tsx test as `npx tsx <file>` from the repo root, one after another under the deadline; the first failure is the step's rc. */
-export function runTsxTests(
+export async function runTsxTests(
   tests: readonly string[],
   deadline: number,
-  run: typeof runBounded = runBounded,
+  run: BoundedRun = runBounded,
   root: string = REPO_ROOT
-): Omit<Result, 'label' | 'ms'> {
+): Promise<Omit<Result, 'label' | 'ms'>> {
   const failed: string[] = [];
   let rc = 0;
+  let output = '';
   for (const t of tests) {
-    const r = run('npx', ['tsx', t], root, deadline);
-    process.stdout.write(`  tsx rc=${r.rc} ${t}\n`);
+    const r = await run('npx', ['tsx', t], root, deadline);
+    output += `  tsx rc=${r.rc} ${t}\n${r.rc !== 0 ? (r.output ?? '') : ''}`;
     if (r.timedOut)
-      return { rc: NOT_FINISHED_RC, notFinished: true, note: `${t} passed the bound` };
+      return { rc: NOT_FINISHED_RC, notFinished: true, note: `${t} passed the bound`, output };
     if (r.rc !== 0) {
       failed.push(t);
       if (rc === 0) rc = r.rc;
@@ -910,6 +1034,7 @@ export function runTsxTests(
   return {
     rc,
     note: `${tests.length} test(s)${failed.length ? `; failed: ${failed.join(' ')}` : ''}`,
+    output,
   };
 }
 
@@ -1137,8 +1262,9 @@ export function unmappedFiles(
 ): string[] {
   return files.filter((f) => {
     const steps = planSteps([f], exists, readers, hooks, exact, tsx);
-    // The style step checks form, not behaviour: it does not map a file.
-    if (steps.some((st) => st.kind !== 'pytest' && st.kind !== 'style')) return false;
+    // The style and ruff steps check form, not behaviour: they do not map a file.
+    if (steps.some((st) => st.kind !== 'pytest' && st.kind !== 'style' && st.kind !== 'ruff'))
+      return false;
     return steps.length === 0 || !reach(f);
   });
 }
@@ -1150,24 +1276,21 @@ function readJson<T>(file: string): T {
 /** The outside world `runPytest` touches, so its verdicts can be driven without the repo's map or a pytest binary. */
 export interface PytestIo {
   /** Runs `rediacc_ci.pytest_impact --json` under the bound. */
-  select: (args: string[], leftS: number) => SpawnOutcome & { stdout?: string; stderr?: string };
+  select: (
+    args: string[],
+    leftS: number
+  ) => MaybePromise<SpawnOutcome & { stdout?: string; stderr?: string }>;
   /** The directory holding `map.json` and `facts.json`. */
   cacheDir: string;
   readJson: (file: string) => unknown;
   command: (files: readonly string[]) => { cmd: string; args: string[] } | undefined;
-  run: typeof runBounded;
+  run: BoundedRun;
 }
 
 /** The pytest outside world of one checkout: the selector, its cache and the command all read `root`. */
 export function pytestIoFor(root: string): PytestIo {
   return {
-    select: (args, left) =>
-      spawnSync('timeout', ['-k', String(KILL_GRACE_S), String(left), 'python3', ...args], {
-        cwd: root,
-        encoding: 'utf8',
-        env: { ...process.env, PYTHONPATH: '.ci' },
-        maxBuffer: 64 * 1024 * 1024,
-      }),
+    select: (args, left) => spawnBounded('python3', args, root, left, { PYTHONPATH: '.ci' }),
     cacheDir: path.join(root, '.ci', 'cache', 'pytest-impact'),
     readJson: (file) => readJson<unknown>(file),
     command: (files) => pytestCommand(files, root),
@@ -1175,13 +1298,13 @@ export function pytestIoFor(root: string): PytestIo {
   };
 }
 
-export function runPytest(
+export async function runPytest(
   changed: readonly string[],
   deadline: number,
   base?: string,
   ioIn?: PytestIo,
   root: string = REPO_ROOT
-): Omit<Result, 'label' | 'ms'> {
+): Promise<Omit<Result, 'label' | 'ms'>> {
   const io = ioIn ?? pytestIoFor(root);
   // The selector runs first so the map and the per-module facts it caches describe this tree; its own verdict is the CI one and is only reported.
   const from = resolveBase(base, root);
@@ -1194,7 +1317,7 @@ export function runPytest(
       note: 'not started: bound reached',
     };
   const started = Date.now();
-  const sel = io.select(args, left);
+  const sel = await io.select(args, left);
   const verdict = classifyBound(sel, Date.now() - started, left);
   if (verdict.timedOut)
     return {
@@ -1202,10 +1325,8 @@ export function runPytest(
       notFinished: true,
       note: 'the pytest-impact map build passed the bound',
     };
-  if (verdict.rc !== 0) {
-    if (sel.stderr) process.stderr.write(sel.stderr);
-    return { rc: verdict.rc, note: verdict.why ?? 'selector failed' };
-  }
+  if (verdict.rc !== 0)
+    return { rc: verdict.rc, note: verdict.why ?? 'selector failed', output: sel.stderr };
   const ci = JSON.parse(sel.stdout ?? '') as {
     pytestScope: string;
     reason: string;
@@ -1251,24 +1372,97 @@ export function runPytest(
       rc: 1,
       note: 'no repo pytest at .ci/cache/toolchain/uv-tools/bin/pytest; run `bash .ci/bootstrap.sh`',
     };
-  for (const f of narrow.files) process.stdout.write(`  pytest ${f} (${narrow.why[f]})\n`);
-  const r = io.run(command.cmd, command.args, root, deadline, {
+  const picked = narrow.files.map((f) => `  pytest ${f} (${narrow.why[f]})\n`).join('');
+  const r = await io.run(command.cmd, command.args, root, deadline, {
     PYTHONPATH: '.ci',
   });
   return {
     rc: r.rc,
     notFinished: r.timedOut,
+    output: `${picked}${r.output ?? ''}`,
     note: `${narrow.files.length} file(s), ${narrow.level}${narrow.skipped ? `; SKIPPED ${narrow.skipped} test file(s) past the cap ${PYTEST_CAP}` : ''}; ${ciNote}`,
   };
 }
 
-function execute(
+/**
+ * The ruff the commit hook runs, in its order (githooks.py `resolve_ruff`): `RUFF_BIN` alone when set, else the bootstrap install `.ci/cache/toolchain/uv-tools/bin/ruff` of this tree, else of the main checkout, else a `ruff` on PATH (the CI lanes pip-install the pinned one there). Undefined when none is there.
+ */
+export function ruffBin(
+  root: string = REPO_ROOT,
+  env: NodeJS.ProcessEnv = process.env,
+  executable: (p: string) => boolean = isExecutable
+): string | undefined {
+  if (env.RUFF_BIN) return executable(env.RUFF_BIN) ? env.RUFF_BIN : undefined;
+  const rel = path.join('.ci', 'cache', 'toolchain', 'uv-tools', 'bin', 'ruff');
+  const candidates = [path.join(root, rel)];
+  try {
+    const common = path.resolve(root, gitIn(root, ['rev-parse', '--git-common-dir']).trim());
+    candidates.push(path.join(path.dirname(common), rel));
+  } catch {
+    // not a git tree: the root's own install is the only candidate
+  }
+  for (const dir of (env.PATH ?? '').split(path.delimiter))
+    if (dir) candidates.push(path.join(dir, 'ruff'));
+  return candidates.find(executable);
+}
+
+function isExecutable(p: string): boolean {
+  try {
+    fs.accessSync(p, fs.constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The ruff step: `ruff check` and `ruff format --check` over FILES under the root pyproject.toml (the commit hook's and `check:ci-python-lint`'s pair, run from ROOT so ruff discovers that config), the two side by side. Either one failing fails the step and is named; no ruff is rc 1 naming the bootstrap.
+ */
+export async function runRuff(
+  files: readonly string[],
+  deadline: number,
+  root: string = REPO_ROOT,
+  ruff: string | null = ruffBin(root) ?? null,
+  run: BoundedRun = runBounded
+): Promise<Omit<Result, 'label' | 'ms'>> {
+  if (!ruff)
+    return {
+      rc: 1,
+      note: 'no ruff (RUFF_BIN, .ci/cache/toolchain/uv-tools/bin/ruff, PATH); run `bash .ci/bootstrap.sh`',
+    };
+  const common = ['--no-cache', '--color', 'never', '--', ...files];
+  const [check, fmt] = await Promise.all([
+    run(ruff, ['check', '--output-format', 'concise', ...common], root, deadline),
+    run(ruff, ['format', '--check', ...common], root, deadline),
+  ]);
+  const output = `${check.output ?? ''}${fmt.output ?? ''}`;
+  if (check.timedOut || fmt.timedOut)
+    return {
+      rc: NOT_FINISHED_RC,
+      notFinished: true,
+      note: `${check.timedOut ? 'ruff check' : 'ruff format --check'} passed the bound`,
+      output,
+    };
+  const bad = [
+    ...(check.rc !== 0 ? [`ruff check rc=${check.rc}`] : []),
+    ...(fmt.rc !== 0 ? [`ruff format --check rc=${fmt.rc}`] : []),
+  ];
+  return {
+    rc: check.rc !== 0 ? check.rc : fmt.rc,
+    note: bad.length
+      ? `${bad.join(', ')}; fix with \`${ruff} check --fix\` and \`${ruff} format\` on the files named`
+      : `${files.length} file(s) clean`,
+    output,
+  };
+}
+
+async function execute(
   step: Step,
   root: string,
   changed: readonly string[],
   deadline: number,
   base?: string
-): Omit<Result, 'label' | 'ms'> {
+): Promise<Omit<Result, 'label' | 'ms'>> {
   if (Date.now() >= deadline)
     return {
       rc: NOT_FINISHED_RC,
@@ -1278,12 +1472,13 @@ function execute(
   if (step.kind === 'pytest') return runPytest(changed, deadline, base, undefined, root);
   if (step.kind === 'script') return runHookScripts(step.scripts, deadline, root);
   if (step.kind === 'tsx') return runTsxTests(step.tests, deadline, undefined, root);
-  let r: { rc: number; timedOut: boolean };
-  if (step.kind === 'gate') r = runBounded('bash', ['-c', step.run], root, deadline);
+  if (step.kind === 'ruff') return runRuff(step.files, deadline, root);
+  let r: Bounded;
+  if (step.kind === 'gate') r = await runBounded('bash', ['-c', step.run], root, deadline);
   else if (step.kind === 'vitest')
-    r = runBounded('npx', step.args, path.join(root, step.cwd), deadline);
+    r = await runBounded('npx', step.args, path.join(root, step.cwd), deadline);
   else if (step.kind === 'style')
-    r = runBounded(
+    r = await runBounded(
       'npx',
       [
         'biome',
@@ -1300,14 +1495,49 @@ function execute(
     const cacheDir = cacheDirFor(root);
     fs.mkdirSync(cacheDir, { recursive: true });
     const info = cacheFile(step.config, cacheDir);
-    r = runBounded(
+    r = await runBounded(
       'npx',
       ['tsc', '--noEmit', '--incremental', '--tsBuildInfoFile', info, '-p', step.config],
       root,
       deadline
     );
   }
-  return { rc: r.rc, notFinished: r.timedOut };
+  return { rc: r.rc, notFinished: r.timedOut, output: r.output };
+}
+
+/**
+ * The lane a step runs in. Lanes run side by side; the steps of one lane run one after another. A lane is a step kind: two typechecks or two vitest runs would each take the whole memory and core grant, and two gates may write one cache, while a pytest selection, the hook scripts, ruff, a typecheck, a vitest run and a gate share no state with each other.
+ * Measured 2026-12-14 (#99bb9b17): run one after another, the hook-script step started only at 1499 s of a 1500 s bound, behind a pytest step that took the whole of it.
+ */
+export function laneOf(step: Step): string {
+  return step.kind;
+}
+
+/**
+ * Runs STEPS with EXEC, one lane per kind (`laneOf`) all started at once, each lane in plan order; ON_DONE hears each step as it ends. Results keep the plan's order, each with its start and end in ms from the call.
+ */
+export async function runLanes<R extends object>(
+  steps: readonly Step[],
+  exec: (step: Step) => Promise<R>,
+  onDone: (step: Step, r: R & { startMs: number; endMs: number }) => void = () => {}
+): Promise<(R & { startMs: number; endMs: number })[]> {
+  const t0 = Date.now();
+  const out: (R & { startMs: number; endMs: number })[] = new Array(steps.length);
+  const lanes = new Map<string, number[]>();
+  steps.forEach((s, i) => {
+    lanes.set(laneOf(s), [...(lanes.get(laneOf(s)) ?? []), i]);
+  });
+  await Promise.all(
+    [...lanes.values()].map(async (idx) => {
+      for (const i of idx) {
+        const startMs = Date.now() - t0;
+        const r = await exec(steps[i]);
+        out[i] = { ...r, startMs, endMs: Date.now() - t0 };
+        onDone(steps[i], out[i]);
+      }
+    })
+  );
+  return out;
 }
 
 /**
@@ -1391,14 +1621,14 @@ function pidAlive(pid: number): boolean {
 /**
  * `--list-unmapped [--verbose]`: every tracked file of this repository (submodules left out) the floor would verify nothing for, counted by class (`fileClass`), largest first; `--verbose` lists the files too. Builds the pytest-impact cache first, as the pytest step does. Exits 0: it is a report, not a gate.
  */
-function listUnmapped(
+async function listUnmapped(
   exists: (p: string) => boolean,
   lockPath: string,
   verbose: boolean,
   root: string
-): number {
+): Promise<number> {
   const io = pytestIoFor(root);
-  const sel = io.select(['-m', 'rediacc_ci.pytest_impact', '--json'], DEFAULT_TIMEOUT_S);
+  const sel = await io.select(['-m', 'rediacc_ci.pytest_impact', '--json'], DEFAULT_TIMEOUT_S);
   if (sel.status !== 0) {
     process.stderr.write(sel.stderr ?? '');
     process.stderr.write('verify: the pytest-impact selector failed; no listing\n');
@@ -1426,7 +1656,7 @@ function listUnmapped(
   return 0;
 }
 
-export function main(argv: string[], root: string = REPO_ROOT): number {
+export async function main(argv: string[], root: string = REPO_ROOT): Promise<number> {
   if (!argv.includes('--changed') && !argv.includes('--list-unmapped')) {
     process.stderr.write(
       'usage: npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run] | --list-unmapped [--verbose]\n'
@@ -1486,15 +1716,26 @@ export function main(argv: string[], root: string = REPO_ROOT): number {
   }
   try {
     const deadline = Date.now() + boundS * 1000;
-    const results: Result[] = [];
-    for (const step of steps) {
-      const t0 = Date.now();
-      const r = execute(step, root, changed, deadline, base);
-      results.push({ label: step.label, ms: Date.now() - t0, ...r });
-    }
+    const lanes = new Set(steps.map(laneOf)).size;
+    process.stdout.write(`verify: ${steps.length} step(s) in ${lanes} lane(s), side by side\n`);
+    const ran = await runLanes(
+      steps,
+      (step) => execute(step, root, changed, deadline, base),
+      (step, r) => {
+        const out = r.output ?? '';
+        process.stdout.write(
+          `--- ${step.label.slice(0, 160)} (+${(r.startMs / 1000).toFixed(1)}s..+${(r.endMs / 1000).toFixed(1)}s rc=${r.rc})\n${out}${out && !out.endsWith('\n') ? '\n' : ''}`
+        );
+      }
+    );
+    const results: Result[] = ran.map((r, i) => ({
+      ...r,
+      label: steps[i].label,
+      ms: r.endMs - r.startMs,
+    }));
     for (const r of results)
       process.stdout.write(
-        `verify: rc=${r.rc} ${(r.ms / 1000).toFixed(1)}s ${r.label}${r.notFinished ? ' NOT-FINISHED' : ''}${r.note ? ` [${r.note}]` : ''}\n`
+        `verify: rc=${r.rc} ${(r.ms / 1000).toFixed(1)}s (+${((r.startMs ?? 0) / 1000).toFixed(1)}s) ${r.label}${r.notFinished ? ' NOT-FINISHED' : ''}${r.note ? ` [${r.note}]` : ''}\n`
       );
     const sum = summarize(results, boundS);
     process.stdout.write(`${sum.line}\n`);
@@ -1505,4 +1746,10 @@ export function main(argv: string[], root: string = REPO_ROOT): number {
 }
 
 if (isEntryPoint(import.meta.filename))
-  process.exit(main(process.argv.slice(2), process.env[ROOT_ENV] || REPO_ROOT));
+  main(process.argv.slice(2), process.env[ROOT_ENV] || REPO_ROOT).then(
+    (rc) => process.exit(rc),
+    (err: unknown) => {
+      process.stderr.write(`verify: ${(err as Error).stack ?? String(err)}\n`);
+      process.exit(1);
+    }
+  );

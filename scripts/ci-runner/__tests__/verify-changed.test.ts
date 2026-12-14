@@ -34,10 +34,15 @@ import {
   pytestReach,
   releaseLock,
   resolveBase,
+  ruffBin,
+  ruffFiles,
   runBounded,
   runHookScripts,
+  runLanes,
   runPytest,
+  runRuff,
   runTsxTests,
+  type Step,
   secureLockDir,
   siblingTest,
   summarize,
@@ -150,8 +155,15 @@ check(
 );
 
 check(
-  'py file: one pytest step, no typecheck',
-  JSON.stringify(kinds(['.ci/rediacc_ci/x.py'])) === JSON.stringify(['pytest'])
+  'py file: one pytest step and one ruff step, no typecheck',
+  JSON.stringify(kinds(['.ci/rediacc_ci/x.py'])) === JSON.stringify(['pytest', 'ruff'])
+);
+// #a9525646: the ruff step lints check:ci-python-lint's set, the changed `.py` outside `private/` (submodules carry their own CI).
+check(
+  "ruff step: the changed console .py files, never a submodule's, never a non-.py file",
+  JSON.stringify(ruffFiles(['.ci/b.py', 'private/account/x.py', 'a.ts', '.claude/a.py'])) ===
+    JSON.stringify(['.ci/b.py', '.claude/a.py']) &&
+    planSteps(['private/account/x.py'], () => true).every((s) => s.kind !== 'ruff')
 );
 
 const none = planSteps([`${CLI}/b.ts`], exists);
@@ -453,7 +465,7 @@ check(
   const stderrWrite = process.stderr.write.bind(process.stderr);
   process.stderr.write = (() => true) as typeof process.stderr.write;
   try {
-    const ok = runPytest([C], soon(), 'HEAD', mkIo());
+    const ok = await runPytest([C], soon(), 'HEAD', mkIo());
     check(
       'runPytest: a selected test runs under the repo pytest with the narrow note',
       ok.rc === 0 &&
@@ -465,7 +477,7 @@ check(
     );
     // Review e195d26b.2: the pytest run executes in the root it was given, not in the checkout holding this file.
     let ranIn = '';
-    runPytest(
+    await runPytest(
       [C],
       soon(),
       'HEAD',
@@ -478,19 +490,19 @@ check(
       '/other/root'
     );
     check('runPytest: the pytest run executes in the given root', ranIn === '/other/root');
-    const late = runPytest([C], Date.now() - 1, 'HEAD', mkIo());
+    const late = await runPytest([C], Date.now() - 1, 'HEAD', mkIo());
     check(
       'runPytest: a passed deadline is NOT FINISHED before the selector starts',
       late.notFinished === true && late.rc === NOT_FINISHED_RC
     );
-    const slow = runPytest([C], soon(), 'HEAD', mkIo({ select: () => ({ status: 124 }) }));
+    const slow = await runPytest([C], soon(), 'HEAD', mkIo({ select: () => ({ status: 124 }) }));
     check(
       'runPytest: a selector past the bound is NOT FINISHED, named as the map build',
       slow.notFinished === true &&
         slow.rc === NOT_FINISHED_RC &&
         (slow.note ?? '').includes('map build')
     );
-    const bad = runPytest(
+    const bad = await runPytest(
       [C],
       soon(),
       'HEAD',
@@ -500,7 +512,7 @@ check(
       'runPytest: a failing selector keeps its rc',
       bad.rc === 2 && !bad.notFinished && bad.note === 'selector failed'
     );
-    const gone = runPytest(
+    const gone = await runPytest(
       [C],
       soon(),
       'HEAD',
@@ -515,7 +527,7 @@ check(
       'runPytest: a selector that could not spawn is rc 1 with the cause, not NOT FINISHED',
       gone.rc === 1 && !gone.notFinished && (gone.note ?? '').includes('ENOENT')
     );
-    const noCache = runPytest(
+    const noCache = await runPytest(
       [C],
       soon(),
       'HEAD',
@@ -530,13 +542,13 @@ check(
       noCache.rc === 1 && (noCache.note ?? '').includes('no map')
     );
     ranWith.length = 0;
-    const none = runPytest(['tools/orphan.py'], soon(), 'HEAD', mkIo());
+    const none = await runPytest(['tools/orphan.py'], soon(), 'HEAD', mkIo());
     check(
       'runPytest: a change no test imports or names is SKIPPED rc 0 and runs nothing',
       none.rc === 0 && none.skipped === true && ranWith.length === 0
     );
     const many = Array.from({ length: 70 }, (_, i) => `tests/test_x_${i}.py`);
-    const broad = runPytest(
+    const broad = await runPytest(
       [C],
       soon(),
       'HEAD',
@@ -571,7 +583,7 @@ check(
               },
       });
     ranWith.length = 0;
-    const hub = runPytest([C], soon(), 'HEAD', hubIo());
+    const hub = await runPytest([C], soon(), 'HEAD', hubIo());
     check(
       'runPytest: past the cap, the tests named after the changed module run first, within the cap, and a pass is rc 0 not skipped',
       hub.rc === 0 &&
@@ -584,7 +596,7 @@ check(
         (hub.note ?? '').includes('SKIPPED 12 test file(s) past the cap')
     );
     ranWith.length = 0;
-    const hubBad = runPytest([C], soon(), 'HEAD', {
+    const hubBad = await runPytest([C], soon(), 'HEAD', {
       ...hubIo(),
       run: () => ({ rc: 1, timedOut: false }),
     });
@@ -592,14 +604,14 @@ check(
       'runPytest: a failing named-after subset keeps its rc 1',
       hubBad.rc === 1 && !hubBad.skipped
     );
-    const noBin = runPytest([C], soon(), 'HEAD', mkIo({ command: () => undefined }));
+    const noBin = await runPytest([C], soon(), 'HEAD', mkIo({ command: () => undefined }));
     check(
       'runPytest: no repo pytest is rc 1 naming the bootstrap',
       noBin.rc === 1 && (noBin.note ?? '').includes('bootstrap.sh')
     );
     let seenDeadline = 0;
     const dl = soon();
-    runPytest(
+    await runPytest(
       [C],
       dl,
       'HEAD',
@@ -610,7 +622,7 @@ check(
         },
       })
     );
-    const cut = runPytest(
+    const cut = await runPytest(
       [C],
       dl,
       'HEAD',
@@ -627,15 +639,15 @@ check(
 
 {
   const t0 = Date.now();
-  const r = runBounded('sleep', ['30'], REPO_ROOT, Date.now() + 1500);
+  const r = await runBounded('sleep', ['30'], REPO_ROOT, Date.now() + 1500);
   check(
     'run bound: a step past the deadline is killed and reads NOT FINISHED rc 124',
     r.timedOut && r.rc === NOT_FINISHED_RC && Date.now() - t0 < 10_000
   );
-  const ok = runBounded('true', [], REPO_ROOT, Date.now() + 10_000);
+  const ok = await runBounded('true', [], REPO_ROOT, Date.now() + 10_000);
   check('run bound: a step inside the deadline keeps its own rc', !ok.timedOut && ok.rc === 0);
   // Review d00fab4c.1: a spawn failure and a kill from outside the bound are failures, never "passed the bound".
-  const noTimeout = runBounded('true', [], REPO_ROOT, Date.now() + 10_000, {
+  const noTimeout = await runBounded('true', [], REPO_ROOT, Date.now() + 10_000, {
     PATH: '/nonexistent-dir',
   });
   check(
@@ -643,12 +655,12 @@ check(
     !noTimeout.timedOut && noTimeout.rc === 1
   );
   // `timeout` re-raises a child's fatal signal on itself, so a SIGKILL from outside reaches spawnSync as a null status with a signal.
-  const killed = runBounded('sh', ['-c', 'kill -9 $$'], REPO_ROOT, Date.now() + 60_000);
+  const killed = await runBounded('sh', ['-c', 'kill -9 $$'], REPO_ROOT, Date.now() + 60_000);
   check(
     'run bound: a SIGKILL from outside the bound is a failed step (rc 1), not NOT FINISHED',
     !killed.timedOut && killed.rc === 1
   );
-  const exit137 = runBounded('sh', ['-c', 'exit 137'], REPO_ROOT, Date.now() + 60_000);
+  const exit137 = await runBounded('sh', ['-c', 'exit 137'], REPO_ROOT, Date.now() + 60_000);
   check(
     'run bound: an exit 137 well inside the bound keeps its own rc, not NOT FINISHED',
     !exit137.timedOut && exit137.rc === 137
@@ -666,6 +678,201 @@ check(
       classifyBound({ status: null, error: { code: 'ETIMEDOUT' } }, 40_000, 5).timedOut &&
       !classifyBound({ status: null, signal: 'SIGKILL' }, 10, 5).timedOut &&
       classifyBound({ status: null, signal: 'SIGKILL' }, 10, 5).rc === 1
+  );
+}
+
+// #a9525646: the ruff step, its verdicts through a fake runner, then the real pinned ruff on planted files under the repo's own config.
+{
+  const calls: string[][] = [];
+  const fake = (rcFor: (args: string[]) => number) => (cmd: string, args: string[]) => {
+    calls.push([cmd, ...args]);
+    return { rc: rcFor(args), timedOut: false, output: '' };
+  };
+  const soon = Date.now() + 60_000;
+  const clean = await runRuff(
+    ['a.py'],
+    soon,
+    REPO_ROOT,
+    'ruff',
+    fake(() => 0)
+  );
+  check(
+    'ruff: both ruff check and ruff format --check run over the files, and clean is rc 0',
+    clean.rc === 0 &&
+      calls.some((c) => c[1] === 'check' && c.includes('a.py')) &&
+      calls.some((c) => c[1] === 'format' && c[2] === '--check' && c.includes('a.py'))
+  );
+  const lint = await runRuff(
+    ['a.py'],
+    soon,
+    REPO_ROOT,
+    'ruff',
+    fake((a) => (a[0] === 'check' ? 1 : 0))
+  );
+  const fmt = await runRuff(
+    ['a.py'],
+    soon,
+    REPO_ROOT,
+    'ruff',
+    fake((a) => (a[0] === 'format' ? 1 : 0))
+  );
+  check(
+    'ruff: a lint finding fails the step naming ruff check; a format diff fails it naming ruff format --check',
+    lint.rc === 1 &&
+      (lint.note ?? '').includes('ruff check rc=1') &&
+      fmt.rc === 1 &&
+      (fmt.note ?? '').includes('ruff format --check rc=1') &&
+      !(fmt.note ?? '').includes('ruff check rc=')
+  );
+  const none = await runRuff(['a.py'], soon, REPO_ROOT, null);
+  check(
+    'ruff: no ruff is a failed step naming the bootstrap, never a pass',
+    none.rc === 1 && (none.note ?? '').includes('bootstrap.sh')
+  );
+  const late = await runRuff(['a.py'], soon, REPO_ROOT, 'ruff', () => ({
+    rc: NOT_FINISHED_RC,
+    timedOut: true,
+  }));
+  check(
+    'ruff: past the bound is NOT FINISHED',
+    late.notFinished === true && late.rc === NOT_FINISHED_RC
+  );
+  check(
+    'ruff: RUFF_BIN alone when set; an unusable one resolves nothing',
+    ruffBin(REPO_ROOT, { RUFF_BIN: '/x/ruff' }, (p) => p === '/x/ruff') === '/x/ruff' &&
+      ruffBin(REPO_ROOT, { RUFF_BIN: '/x/ruff' }, () => false) === undefined
+  );
+  check(
+    'ruff: the bootstrap install wins over PATH; PATH is the last rung',
+    ruffBin(REPO_ROOT, { PATH: '/p' }, () => true) ===
+      path.join(REPO_ROOT, '.ci/cache/toolchain/uv-tools/bin/ruff') &&
+      ruffBin(REPO_ROOT, { PATH: '/p' }, (p) => p === '/p/ruff') === '/p/ruff'
+  );
+  // The real ruff under a copy of the repo's pyproject.toml, so the planted files are judged by this repo's rules (select ALL), not ruff's defaults.
+  const real = ruffBin();
+  check('ruff: a ruff resolves here (RUFF_BIN, bootstrap, PATH)', real !== undefined);
+  if (real) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-ruff-'));
+    try {
+      fs.copyFileSync(path.join(REPO_ROOT, 'pyproject.toml'), path.join(dir, 'pyproject.toml'));
+      fs.mkdirSync(path.join(dir, 'pkg'));
+      const put = (name: string, text: string): string => {
+        fs.writeFileSync(path.join(dir, 'pkg', name), text);
+        return `pkg/${name}`;
+      };
+      put('__init__.py', '"""A package."""\n');
+      const ok = put('clean.py', '"""A clean module."""\n\nVALUE = 1\n');
+      const unused = put('unused.py', '"""An unused import."""\n\nimport os\n\nVALUE = 1\n');
+      const spaced = put('spaced.py', '"""A format diff."""\n\nVALUE=1\n');
+      const dl = Date.now() + 120_000;
+      const a = await runRuff([ok], dl, dir, real);
+      const b = await runRuff([unused], dl, dir, real);
+      const c = await runRuff([spaced], dl, dir, real);
+      check('ruff (real): a clean file passes', a.rc === 0 && !a.notFinished);
+      check(
+        'ruff (real): a planted lint finding (F401) fails the step and the finding is in its output',
+        b.rc !== 0 && (b.output ?? '').includes('F401')
+      );
+      check(
+        'ruff (real): a planted format diff fails the step naming ruff format --check',
+        c.rc !== 0 && (c.note ?? '').includes('ruff format --check')
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+}
+
+// #99bb9b17: the lanes. Steps of different kinds overlap in time; two of one kind run one after another; results keep the plan order.
+{
+  const steps: Step[] = [
+    { kind: 'pytest', label: 'p' },
+    { kind: 'script', label: 's', scripts: [] },
+    { kind: 'typecheck', label: 't1', config: 'a' },
+    { kind: 'typecheck', label: 't2', config: 'b' },
+    { kind: 'ruff', label: 'r', files: [] },
+  ];
+  const t0 = Date.now();
+  const ran = await runLanes(steps, async (s) => {
+    await new Promise((r) => setTimeout(r, 300));
+    return { label: s.label };
+  });
+  const by = (l: string) => ran[steps.findIndex((s) => s.label === l)];
+  const wall = Date.now() - t0;
+  check(
+    'lanes: pytest, the hook scripts and ruff start together and overlap in time',
+    by('s').startMs < by('p').endMs &&
+      by('r').startMs < by('p').endMs &&
+      by('p').startMs < by('s').endMs
+  );
+  check('lanes: two steps of one kind run one after another', by('t2').startMs >= by('t1').endMs);
+  check(
+    'lanes: the run takes the longest lane, not the sum (5 steps of 300 ms, 2 in one lane)',
+    wall < 1100 && wall >= 590
+  );
+  check(
+    'lanes: results keep the plan order',
+    JSON.stringify(ran.map((r) => r.label)) === JSON.stringify(steps.map((s) => s.label))
+  );
+}
+
+// #99bb9b17: the hook scripts run side by side, each in its own TMPDIR; a script past the bound is named and the rest still report.
+{
+  let inFlight = 0;
+  let peak = 0;
+  const tmpdirs = new Set<string>();
+  const run = async (
+    _c: string,
+    args: string[],
+    _cwd: string,
+    _dl: number,
+    env?: NodeJS.ProcessEnv
+  ) => {
+    inFlight++;
+    peak = Math.max(peak, inFlight);
+    tmpdirs.add(env?.TMPDIR ?? '');
+    await new Promise((r) => setTimeout(r, 150));
+    inFlight--;
+    if (args[0] === 'late.py') return { rc: NOT_FINISHED_RC, timedOut: true, output: '' };
+    if (args[0] === 'bad.py') return { rc: 3, timedOut: false, output: 'bad said why\n' };
+    return { rc: 0, timedOut: false, output: 'fine\n' };
+  };
+  const scripts = ['a.py', 'b.py', 'c.py', 'd.py', 'e.py', 'f.py'];
+  const t0 = Date.now();
+  const ok = await runHookScripts(scripts, Date.now() + 60_000, REPO_ROOT, 'python', run, 3);
+  const wall = Date.now() - t0;
+  check(
+    'hook scripts: WIDTH run at once (3 of 6), each in its own TMPDIR, in about two rounds rather than six',
+    peak === 3 && tmpdirs.size === 6 && ok.rc === 0 && wall < 700
+  );
+  const bad = await runHookScripts(
+    ['a.py', 'bad.py', 'late.py'],
+    Date.now() + 60_000,
+    REPO_ROOT,
+    'python',
+    run,
+    3
+  );
+  check(
+    'hook scripts: a script past the bound is NOT FINISHED and named, the failure beside it is named and its output kept',
+    bad.notFinished === true &&
+      bad.rc === NOT_FINISHED_RC &&
+      (bad.note ?? '').includes('late.py passed the bound') &&
+      (bad.note ?? '').includes('failed: bad.py') &&
+      (bad.output ?? '').includes('bad said why') &&
+      (bad.output ?? '').includes('script rc=0 a.py')
+  );
+  const failed = await runHookScripts(
+    ['a.py', 'bad.py'],
+    Date.now() + 60_000,
+    REPO_ROOT,
+    'python',
+    run,
+    3
+  );
+  check(
+    "hook scripts: a failing script's rc is the step's",
+    failed.rc === 3 && !failed.notFinished
   );
 }
 
@@ -1086,7 +1293,7 @@ try {
     fs.mkdirSync(path.dirname(bin), { recursive: true });
     fs.writeFileSync(bin, '');
     const io = pytestIoFor(ioRoot);
-    const sel = io.select(['-c', 'import os; print(os.getcwd())'], 30);
+    const sel = await io.select(['-c', 'import os; print(os.getcwd())'], 30);
     check(
       'pytest io: the selector runs in the root, and the cache and the pytest binary are taken from the root',
       sel.status === 0 &&
@@ -1108,7 +1315,7 @@ try {
       ran++;
       return { rc: 0, timedOut: false };
     }) as unknown as typeof runBounded;
-    const r = runHookScripts(
+    const r = await runHookScripts(
       ['.claude/hooks/test-x.py'],
       Date.now() + 60_000,
       bare,
@@ -1324,13 +1531,13 @@ try {
   const steps = planSteps([WRAP], () => true, new Map(), undefined, m);
   check(
     'a changed wrapper plans the pytest step and its module gate (it ran nothing before)',
-    JSON.stringify(steps.map((st) => st.kind)) === JSON.stringify(['pytest', 'gate']) &&
+    JSON.stringify(steps.map((st) => st.kind)) === JSON.stringify(['pytest', 'ruff', 'gate']) &&
       steps.some((st) => st.kind === 'gate' && st.run.endsWith('quality.widget'))
   );
   check(
-    'control: with no wrapper readers a changed wrapper plans only pytest',
+    'control: with no wrapper readers a changed wrapper plans only pytest and ruff',
     JSON.stringify(planSteps([WRAP], () => true).map((st) => st.kind)) ===
-      JSON.stringify(['pytest'])
+      JSON.stringify(['pytest', 'ruff'])
   );
   const real = floorGateReaders('scripts/ci-runner/gates.lock.json', REPO_ROOT);
   check(
@@ -1425,13 +1632,16 @@ try {
     calls.push(args.join(' '));
     return { rc: args[1] === T2 ? 3 : 0, timedOut: false };
   };
-  const r = runTsxTests([T, T2, T3], Date.now() + 60_000, fake as never);
+  const r = await runTsxTests([T, T2, T3], Date.now() + 60_000, fake as never);
   check(
     'runTsxTests runs every test through tsx and reports the first failing rc and the failed names',
     calls.length === 3 && calls[0] === `tsx ${T}` && r.rc === 3 && (r.note ?? '').includes(T2)
   );
   const cut: string[] = [];
-  const timed = runTsxTests([T, T2, T3], Date.now() + 60_000, ((_c: string, args: string[]) => {
+  const timed = await runTsxTests([T, T2, T3], Date.now() + 60_000, ((
+    _c: string,
+    args: string[]
+  ) => {
     cut.push(args[1]);
     return { rc: 124, timedOut: true };
   }) as never);
