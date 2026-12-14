@@ -16,6 +16,7 @@
  * Usage (from packages/www, so tsx reads its tsconfig paths):
  *   npx tsx scripts/build-scenes.ts            write every scene's SVG
  *   npx tsx scripts/build-scenes.ts --check    exit 1 if any scene is invalid or its SVG is missing or stale
+ *   npx tsx scripts/build-scenes.ts --group <g>  (with any mode) only the scenes under src/scenes/<g>/
  *   npx tsx scripts/build-scenes.ts --report   print { id, group, issues, figures, legend }[] as JSON (tests)
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -130,7 +131,12 @@ async function main(): Promise<number> {
     : process.argv.includes('--report')
       ? 'report'
       : 'write';
-  const results = await loadScenes();
+  // --group <name>: only that group's scenes (parallel writers each build their own group).
+  const gi = process.argv.indexOf('--group');
+  const only = gi >= 0 ? process.argv[gi + 1] : undefined;
+  const results = await loadScenes(
+    only ? sceneFiles().filter((f) => f.group === only) : sceneFiles()
+  );
   if (mode === 'report') {
     const report = results.map(({ svg: _svg, file: _file, ...r }) => r);
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
