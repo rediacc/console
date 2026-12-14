@@ -7978,25 +7978,6 @@
         "fcedcc15"
       ]
     },
-    "agent/plans/_done/PLAN-per-flavor-renet-binary-paths.md": {
-      "status": "done",
-      "owner": "d778be9d",
-      "folder": "agent/plans/_done",
-      "moved_at": "2026-11-03",
-      "open": 0,
-      "done": 8,
-      "open_sigs": [],
-      "done_sigs": [
-        "4e19e176",
-        "5c2201f1",
-        "67c1c48b",
-        "766dce3d",
-        "7bae58a9",
-        "7d1b9895",
-        "a30e43e0",
-        "e8a5f3ff"
-      ]
-    },
     "agent/plans/_done/PLAN-pin-awscli-toolchain-python-compatible.md": {
       "status": "done",
       "owner": "d778be9d",
