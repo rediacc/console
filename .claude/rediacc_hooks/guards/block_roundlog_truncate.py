@@ -1441,7 +1441,7 @@ class _PythonReader:
             for part in node.values:
                 if isinstance(part, ast.Constant):
                     piece: frozenset[str] | None = frozenset((str(part.value),))
-                else:
+                elif isinstance(part, ast.FormattedValue):
                     value = self.get(part.value)
                     plain = part.conversion == -1 and part.format_spec is None
                     piece = (
