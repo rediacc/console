@@ -572,11 +572,11 @@ def _peer_exit(event, event_ok):
 
     BEFORE every other arm of the Stop path, the broken-sibling block and the operation stand-down included: each of those blocks, and the ruling is that only the master is ever blocked. A peer still gets its `.lastevent-<me8>.json` (the liveness and roster record `--lease`, `--reassign` and the dead-session sweep read), and one advisory line that says no check ran.
 
-    A stop carrying `agent_id` is decided on its `session_id`, the session that owns the agent, so an agent of a peer session exits unblocked too (review 61ff0ae5.1). Not decided, so the full battery runs as before: an unparseable payload (the battery names it), a payload with no session id, and a broken wl_master or wl_core, where `_BROKEN` blocks with the module named. A decision that raises reaches the crash handler, which blocks; a start with no git repository is undecidable and runs the battery (wl_master.decide): an undecidable role is never a pass.
+    A stop carrying `agent_id` is decided on its `session_id`, the session that owns the agent, so an agent of a peer session exits unblocked too (review 61ff0ae5.1). Not decided, so the full battery runs as before: an unparseable payload (the battery names it), a payload with no session id, and any broken sibling module (wl_master and wl_core included), where `_BROKEN` blocks with the module named for a peer as for the master (review 18aaa924.1). A decision that raises reaches the crash handler, which blocks; a start with no git repository is undecidable and runs the battery (wl_master.decide): an undecidable role is never a pass.
     """
     if not event_ok or not event.get("session_id"):
         return
-    if "wl_master" in _BROKEN or "wl_core" in _BROKEN:
+    if _BROKEN:
         return
     sid = str(event["session_id"])
     verdict = MS.decide(sid, C.project_start(event), transcript=event.get("transcript_path"))

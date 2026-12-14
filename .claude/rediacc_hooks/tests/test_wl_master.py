@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import time
 
@@ -435,3 +436,20 @@ def test_master_set_is_refused_from_a_lease_tree_and_taken_from_the_main_checkou
     assert not (wl.proj / ".git" / "rediacc-master.json").exists()
     ok = wl.cli("--master-set", wlfix.ME)
     assert ok.rc == 0, ok.out + ok.err
+
+
+def test_a_peer_stop_with_a_broken_sibling_module_still_blocks_loudly(wl, tmp_path):
+    """Review 18aaa924.1: `_peer_exit` runs before the broken-sibling block, so a peer session with ANY broken sibling exited allowed and was never told. The header invariant (a broken sibling blocks loudly, naming the module) holds for a peer too. Control: the same peer on the intact hook still exits with the peer line."""
+    assert wl.cli("--master-set", wlfix.ME).rc == 0
+    sid = wlfix.peer_id(PEER)
+    env = wl.stop_env({"WORKLIST_SESSION_ID": sid})
+    ok = wl.python([], stdin=wl.event(sid), env=env)
+    assert ok.decision == "allow", ok.out[:1500]
+    assert "is a peer" in ok.out, ok.out[:1500]
+    copy = tmp_path / "stop"
+    shutil.copytree(wlfix.STOP_DIR, copy, ignore=shutil.ignore_patterns("__pycache__"))
+    (copy / "wl_retro.py").write_text("def broken(:\n", encoding="utf-8")
+    wl.hook = copy / "worklist.py"
+    got = wl.python([], stdin=wl.event(sid), env=env)
+    assert got.decision == "block", got.out[:1500]
+    assert "wl_retro" in got.out, got.out[:1500]
