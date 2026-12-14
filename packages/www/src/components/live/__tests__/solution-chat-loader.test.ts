@@ -72,7 +72,9 @@ describe('loadSolutionChat (the real files)', () => {
     const loaded = await loadSolutionChat('failover-testing', LABELS);
     expect(loaded.chat.family).toBe('backup-vault');
     const rows = loaded.chat.messages.flatMap((m) => m.runs ?? []);
+    // It reads hel-1 first (cards fix 2026-12-14), then restores the drill copy there.
     expect(rows.map((r) => r.commandLine)).toEqual([
+      'rdc machine health hel-1',
       expect.stringMatching(
         /^rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --at \S+ --up$/
       ),
@@ -113,7 +115,10 @@ describe('loadSolutionChat (the real files)', () => {
 
   it('labels the run steps from the page strings', async () => {
     const loaded = await loadSolutionChat('rapid-recovery', LABELS);
-    expect(loaded.run?.stepLabels).toEqual({ ssh_connect: 'Connect to the machine' });
+    // The backup read comes first, so the restore's picture is keyed by its own row (c1).
+    expect(loaded.runs?.['rapid-recovery/c1']?.stepLabels).toEqual({
+      ssh_connect: 'Connect to the machine',
+    });
   });
 
   it.each([
@@ -123,10 +128,10 @@ describe('loadSolutionChat (the real files)', () => {
     'infrastructure-costs',
   ])('%s draws its picture (inspect, destructive)', async (slug) => {
     const loaded = await loadSolutionChat(slug, LABELS);
-    expect(loaded.run?.family).toBe(loaded.chat.family);
-    expect(loaded.run?.events.some((e) => e.type === 'result' || e.type === 'step_done')).toBe(
-      true
-    );
+    // A chat that reads first keys its picture by the row that plays it (infrastructure-costs: the delete, c1).
+    const run = loaded.run ?? loaded.runs?.[`${slug}/c1`];
+    expect(run?.family).toBe(loaded.chat.family);
+    expect(run?.events.some((e) => e.type === 'result' || e.type === 'step_done')).toBe(true);
   });
 
   it.each([

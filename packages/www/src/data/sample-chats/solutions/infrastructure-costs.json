@@ -3,7 +3,7 @@
   "title": "Delete the shop load-test copy",
   "family": "destructive",
   "fixture": "frames",
-  "source": "repo delete name:tag: contract.json (repo delete, \"pass name:tag to target a fork\"); overlay repo.delete.json (destructive). No TTL exists, so the copy is deleted on request. Cards v2 (2026-12-14): repo delete is destructive and always waits for a fresh passkey tap (autonomy.ts AI_HOLD_DESTRUCTIVE; console-ai.ts step-up). No card: the person named the copy, and a card must not duplicate the one command approval (alignment study rule 6).",
+  "source": "repo delete name:tag: contract.json (repo delete, \"pass name:tag to target a fork\"); overlay repo.delete.json (destructive). No TTL exists, so the copy is deleted on request. Cards v2 (2026-12-14): repo delete is destructive and always waits for a fresh passkey tap (autonomy.ts AI_HOLD_DESTRUCTIVE; console-ai.ts step-up). No card: the person named the copy, and a card must not duplicate the one command approval (alignment study rule 6). Cards fix (2026-12-14): rdc repo status shop:loadtest@fra-1 reads first and runs on its own (a read, autonomy.ts severity none).",
   "intent": {
     "worry": "My load test is done and its copy still takes disk",
     "result": "The fork is stopped, unmounted and erased; shop keeps running.",
@@ -20,10 +20,35 @@
     },
     {
       "role": "assistant",
-      "text": "Deleting shop:loadtest keeps no copy, so it needs your passkey.",
+      "text": "shop:loadtest is stopped and is a copy of shop. Deleting it keeps no copy, so it needs your passkey.",
+      "runs": [
+        {
+          "toolCallId": "r1",
+          "runId": "run-infrastructure-costs-r1",
+          "pathKey": "repo status",
+          "commandLine": "rdc repo status shop:loadtest@fra-1",
+          "ok": true,
+          "summary": "shop:loadtest@fra-1  stopped, a fork of shop"
+        }
+      ],
       "steps": [
         {
-          "textChars": 63,
+          "calls": [
+            {
+              "toolCallId": "r1",
+              "toolName": "repo_status",
+              "input": {
+                "ref": "shop:loadtest@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-infrastructure-costs-r1",
+              "output": "shop:loadtest@fra-1  stopped, a fork of shop"
+            }
+          ]
+        },
+        {
+          "textChars": 100,
           "calls": [
             {
               "toolCallId": "c1",

@@ -46,16 +46,18 @@ export const CAPTION_SETS = {
   ai: {
     exposure: 'Exposure to known exploited vulnerability',
     asks: 'Asks before it changes anything',
-    scope: 'Asks approval scope and copy network',
+    scope: 'Asks two questions before the copy',
     scopeOnly: 'Asks what one approval covers',
-    safeCopy: 'Fix tried on a safe copy',
-    click: 'One click starts the copy',
+    safeCopy: 'A final copy gets the fix',
+    click: 'One click starts the test copy',
     copyClean: 'Copy checked: not exposed',
-    snapshot: 'Snapshot before touching production',
+    snapshot: 'A saved copy comes first',
+    saved: 'Saved copy first, then your passkey',
     dataLoss: 'Asks again before losing any data',
     waiting: 'Waiting for your passkey',
     signs: 'Passkey signs exactly one command',
-    signsPlan: 'One passkey approves the plan',
+    signsPlan: 'One passkey approves the whole plan',
+    restarted: 'billing-api restarts on the fixed version',
     fixed: 'Production fixed and checked again',
     paused: 'Shop paused behind a maintenance page',
     promoted: 'The fix is live, orders reopen',
@@ -69,13 +71,14 @@ export const CAPTION_SETS = {
   osUpdate: {
     copy: 'Updates tried on a mail copy',
     asks: 'Asks how live mail gets them',
-    snapshot: 'Snapshot before touching live mail',
+    snapshot: 'Saved copy before live mail changes',
     dataLoss: 'Asks again before losing any mail',
     waiting: 'Waiting for your passkey',
     signs: 'Passkey signs exactly one command',
     updated: 'Live mail updated, every message kept',
     swapped: 'The tested copy is now live',
     deleted: 'Copy deleted, live mail unchanged',
+    liveChecked: 'Live mail checked: healthy',
   },
   /** The backup check (no card: reads and the snapshot run on their own). */
   backupCheck: {
@@ -197,7 +200,7 @@ export const CVE_SUMMARY_TEXT = {
     'visual.summary.cve.promoted',
     'Fixed: the copy with v2.4.1 now serves as billing-api',
   ],
-  lostOrders: ['visual.summary.cve.lostOrders', 'Orders after 14:02: only in the backup fork'],
+  lostOrders: ['visual.summary.cve.lostOrders', 'Orders after 14:02: only in the kept old copy'],
   unchanged: ['visual.summary.cve.unchanged', 'Changed: nothing, as asked'],
 } as const;
 
@@ -212,6 +215,17 @@ export const QUESTION_TEXT = {
   yourTurn: ['visual.question.yourTurn', 'Your turn: pick an answer'],
   picking: ['visual.question.picking', 'Picking the recommended answer'],
   typing: ['visual.question.typing', 'Typing a different answer'],
+  follow: ['visual.question.follow', 'The demo answers with the marked option'],
+} as const;
+
+/**
+ * The answered record's two lines on the site (the portal's aiChat `questionAsked` and `questionAnswer`, overridden by
+ * chat-stage-data.ts chatStrings): the record sits in the person's bubble, so it names who asked and who answered
+ * (cards fix 2026-12-14, item 6: "Asked: ..." read as if the person had asked). Keys `visual.question.*`.
+ */
+export const ANSWER_TEXT = {
+  questionAsked: ['visual.question.asked', 'The AI asked: {{question}}'],
+  questionAnswer: ['visual.question.answered', 'You answered: {{answer}}'],
 } as const;
 
 export type CardWords = { -readonly [K in keyof typeof QUESTION_TEXT]: string };
@@ -311,21 +325,22 @@ export function progressOf(captions: StepCaptions, index: number): { count: stri
 /**
  * A story chat's caption set and the frame each caption starts at (live-sequence.ts framesOf). fix-a-cve asks a
  * question card and plays one path at a time: its cues are its default path's (question-path.ts, with the card's
- * asking and picking beats), and question-captions.ts gives every path its own captions and cues (a test holds the
- * two equal). fix-a-cve, recommended answer: 0 the question, 1 the check's row, 2 the card asking, 3 the pointer
- * picking, 4 the answer, 5 the scope and egress card, 6 its answer, 7 the fork of a safe copy, 8 its start held for
- * a click, 9 the click, 10 the start switched to Succeeded, 11 the copy checked, 12 the snapshot of production,
- * 13 the held start on production, 14 the passkey, 15 the row switched, 16 production checked again, 17 the
- * closing line. The backup check and the move have no card: their cues are frames of their one path. The first
- * caption waits for the first row (or the card); the question alone shows the intro line (F5 review, item 1).
+ * asking and picking beats and each follow-up card's beat), and question-captions.ts gives every path its own
+ * captions and cues (a test holds the two equal). fix-a-cve, recommended answer: 0 the question, 1 the check's row,
+ * 2 the card asking, 3 the pointer picking, 4 the answer, 5 the approval scope card, 6 its answer, 7 the network
+ * card, 8 its answer, 9 the fork of the test copy, 10 its start held for a click, 11 the click, 12 the start
+ * switched to Succeeded, 13 the copy's checks, 14 the copy checked, 15 the saved copy of production, 16 the held
+ * start on production, 17 the passkey, 18 the row switched, 19 production checked again, 20 the closing line. The
+ * backup check and the move have no card: their cues are frames of their one path. The first caption waits for the
+ * first row (or the card); the question alone shows the intro line (F5 review, item 1).
  */
 export const STORY_CAPTIONS: Readonly<
   Record<string, { set: CaptionSet; cues: readonly number[] }>
 > = {
-  'fix-a-cve': { set: 'ai', cues: [1, 2, 5, 7, 8, 11, 12, 13, 14, 16] },
+  'fix-a-cve': { set: 'ai', cues: [1, 2, 5, 10, 13, 15, 17, 19] },
   'check-backups': { set: 'backupCheck', cues: [1, 2, 3] },
   'move-a-repo': { set: 'moveCheck', cues: [1, 2, 3, 4] },
-  'safe-os-testing': { set: 'osUpdate', cues: [1, 2, 5, 6, 7, 9] },
+  'safe-os-testing': { set: 'osUpdate', cues: [1, 3, 6, 7, 8, 10] },
 };
 
 /**
@@ -336,5 +351,5 @@ export const PASSKEY_TEXT = {
   sheet: ['visual.passkey.sheet', 'Use your passkey to approve this one command'],
   note: ['visual.passkey.note', 'A passkey tap approved this one command.'],
   accepted: ['visual.passkey.accepted', 'Passkey accepted'],
-  approve: ['visual.passkey.approve', 'Approve'],
+  approve: ['visual.passkey.approve', 'Approve this step'],
 } as const;

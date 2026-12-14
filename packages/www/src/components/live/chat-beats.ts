@@ -26,8 +26,11 @@ export const LIVE_TIMING = {
   waiting: 3000,
   /** The passkey moment (a pointer presses approve, the passkey sheet signs for 2.5 s) runs this long. */
   approval: passkeyBeats(APPROVE_SHEET_MS).done,
-  /** The held row switched to Succeeded. */
-  succeeded: 3000,
+  /**
+   * The held row switched to its result, its picture playing: about 2.2 s and the families' 1.2 s settle, so the
+   * sentence after it never shows over a "Running" row (cards fix 2026-12-14, item 1).
+   */
+  succeeded: 3600,
   /** Half of the loop's reset: the finished frame fades out over this, the next one fades in over the same. */
   fade: 300,
 } as const;

@@ -4,6 +4,7 @@ import { questionAnswerText } from '@rediacc/shared/ai/question';
 import { type AiMessageBody, AiMessageBodySchema } from '@rediacc/shared/ai/seal';
 import { describe, expect, it } from 'vitest';
 import { parseRdcCommand } from '../../../../scripts/lib/cli-reference-catalog.js';
+import { PICTURE_ACTS } from '../../../components/live/home-acts';
 import { allPairs, fillMessages, fillRegions, REGIONS } from '../../../components/live/regions';
 import {
   branchIdOf,
@@ -20,7 +21,13 @@ import {
   sampleChats,
   TYPED_ORDER_MAX,
 } from '../index';
-import { chatForkProblems, chatHoldProblems, NOTHING_LOST } from './hold-rules';
+import {
+  chatClaimProblems,
+  chatForkProblems,
+  chatHoldProblems,
+  chatReadFirstProblems,
+  NOTHING_LOST,
+} from './hold-rules';
 
 /**
  * The chats with a question card (PLAN-question-cards Step 2): the card, one branch per option, each branch a full
@@ -325,22 +332,37 @@ describe('sample chats with a question card', () => {
     expect(recommendedBranchId(chat)).not.toBe(typed.branch);
   });
 
-  it("mirrors the product's strategy card: S1, S2, S3, S3a, the rest named in the question", () => {
+  it("mirrors the product's strategy card in plain words: S1, S2, S3, S3a, and no option it does not offer", () => {
     const chat = carded.find((c) => c.id === 'fix-a-cve');
     const question = chat ? questionOf(chat)?.questions[0] : undefined;
     expect(question?.header).toBe('Strategy');
-    expect(question?.question).toMatch(/Also possible: a route switch, a backup first, or skip\.$/);
+    // Cards fix (2026-12-14): the "Also possible" line named options the card does not offer.
+    expect(question?.question).toBe('How should billing-api get the fix?');
     expect(question?.options.map((o) => o.label)).toEqual([
-      'Rehearse on a copy, then apply',
-      'Apply in place, after a snapshot',
-      'Fix a copy, then make it live',
-      'Pause writes, final copy, make it live',
+      'Test the fix on a copy first',
+      'Fix the live app, after a saved copy',
+      'Fix a copy, then switch billing-api to it',
+      'Pause orders, then switch to a fixed copy',
     ]);
-    // S1 and S2 roll back to a snapshot (data loss possible), S3 loses writes (certain): said plainly.
+    // S1 says why it is recommended; S1 and S2 go back to a saved copy (data loss possible); S3 leaves later orders
+    // in the kept old copy (certain), as its summary says; S3a states its downtime.
     const lines = question?.options.map((o) => o.description ?? '') ?? [];
-    expect(lines[0]).toMatch(/drops orders made after it/);
-    expect(lines[1]).toMatch(/drops orders made after it/);
-    expect(lines[2]).toMatch(/are lost/);
+    expect(lines[0]).toMatch(/^Safest while orders keep coming/);
+    expect(lines[0]).toMatch(/saved copy later loses newer orders/);
+    expect(lines[1]).toMatch(/saved copy later loses newer orders/);
+    expect(lines[2]).toMatch(/stay only in the kept old copy/);
+    expect(lines[3]).toMatch(/takes no orders until the switch is done/);
+    // No jargon on the card: plain words with an example.
+    const text = JSON.stringify(question);
+    for (const word of [
+      /snapshot/i,
+      /roll ?back/i,
+      /make it live/i,
+      /frozen/i,
+      /route switch/i,
+      /also possible/i,
+    ])
+      expect(text).not.toMatch(word);
   });
 
   it('offers the commands each strategy runs', () => {
@@ -381,18 +403,44 @@ describe('sample chats with a question card', () => {
     ]);
   });
 
-  it('asks the approval scope and the fork egress before a copy starts, registry only first', () => {
+  it('asks the approval scope, then the copy network on its own card, before a copy starts', () => {
     const chat = carded.find((c) => c.id === 'fix-a-cve');
     for (const id of ['rehearse', 'promote-copy', 'pause-and-promote']) {
       const messages = chat?.branches?.[id]?.messages ?? [];
-      const asked = messages.findIndex((m) => m.question?.toolCallId === 'q2');
+      const scope = messages.findIndex((m) => m.question?.toolCallId === 'q2');
+      const egress = messages.findIndex((m) => m.question?.toolCallId === 'q3');
       const firstFork = messages.findIndex(runsFork);
-      expect(asked, id).toBeGreaterThan(0);
-      expect(asked, id).toBeLessThan(firstFork);
-      const headers = messages[asked]?.question?.questions.map((q) => q.header);
-      expect(headers, id).toEqual(['Approval scope', 'Fork egress']);
-      const egress = messages[asked]?.question?.questions[1]?.options[0];
-      expect(egress).toEqual({ label: 'Registry only', recommended: true });
+      expect(scope, id).toBeGreaterThan(0);
+      expect(egress, id).toBe(scope + 2);
+      expect(egress, id).toBeLessThan(firstFork);
+      expect(messages[scope]?.question?.questions.map((q) => q.header)).toEqual(['Approval scope']);
+      expect(messages[egress]?.question?.questions.map((q) => q.header)).toEqual([
+        'Network access',
+      ]);
+      expect(messages[egress]?.question?.questions[0]?.options[0]).toMatchObject({
+        label: 'Registry only',
+        recommended: true,
+      });
+    }
+  });
+
+  it('honours the approval scope answered: one approval per step, or one passkey for the whole plan', () => {
+    const chat = carded.find((c) => c.id === 'fix-a-cve');
+    const held = (m: AiMessageBody) => callsOf(m).filter((c) => c.outcome === 'held').length;
+    for (const [id, branch] of branchesOf(chat as SampleChat)) {
+      const answer = branch.messages.find((m) => m.questionAnswer?.toolCallId === 'q2');
+      if (!answer) continue;
+      const scope = answer.questionAnswer?.answers[0]?.selected[0];
+      const holds = branch.messages.reduce((sum, m) => sum + held(m), 0);
+      const changes = branch.messages
+        .flatMap((m) => m.runs ?? [])
+        .filter((r) => ['repo up', 'repo promote', 'repo freeze', 'repo thaw'].includes(r.pathKey));
+      // "This step only": every change was held on its own. "The whole plan": one passkey, then the plan runs.
+      if (scope === 'This step only') expect(holds, id).toBe(changes.length);
+      else {
+        expect(scope, id).toBe('The whole plan on billing-api');
+        expect(holds, id).toBe(1);
+      }
     }
   });
 
@@ -419,6 +467,12 @@ describe('sample chats with a question card', () => {
 
       it('never says "Nothing is lost"', () => {
         expect(JSON.stringify(chat)).not.toMatch(NOTHING_LOST);
+      });
+
+      it('reads first, then asks for the passkey; tells a result only after the check it rests on', () => {
+        // A home picture tab tells one command with its large picture (tab-sequence.ts: line, row, answer).
+        if (!(id in PICTURE_ACTS)) expect(chatReadFirstProblems(chat)).toEqual([]);
+        expect(chatClaimProblems(chat)).toEqual([]);
       });
     }
   );

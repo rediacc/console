@@ -12,8 +12,9 @@
  */
 import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
 import { Check, Fingerprint } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { APPROVE_SHEET_MS, passkeyBeats } from './passkey-moment';
+import type { PickAct } from './question-path';
 
 export interface PasskeyMomentProps {
   /** The control the pointer presses; without one the pointer stays out and the sheet still shows. */
@@ -147,6 +148,58 @@ export function PasskeyMoment({
           command={command}
         />
       )}
+    </div>
+  );
+}
+
+/** The control the pointer aims at, inside the docked card. */
+function aimElement(
+  card: HTMLElement | null,
+  aim: PickAct['aim'],
+  option: number
+): HTMLElement | null {
+  if (!card || !aim) return null;
+  if (aim === 'option')
+    return card.querySelectorAll<HTMLElement>('[data-testid="ai-question-option"]')[option] ?? null;
+  const id = aim === 'other' ? 'ai-question-other' : 'ai-question-submit';
+  return card.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+}
+
+/**
+ * The passkey moment's arrow and ripple (the same live.css look) over the question card docked by QuestionChat.tsx:
+ * it starts at the lower right and glides to the control `aim` names. A picture: hidden from assistive technology.
+ * It lives here, in the player's first JavaScript beside the moment it borrows from, so the card's lazy chunk stays
+ * under the deferred ceiling (check:ci-client-bundle-budget; cards fix 2026-12-14).
+ */
+export function PickPointer({
+  cardRef,
+  act,
+  option,
+}: {
+  cardRef: RefObject<HTMLDivElement | null>;
+  act: PickAct;
+  option: number;
+}) {
+  const pointerRef = useRef<HTMLSpanElement>(null);
+  // The place is set on the element (the site allows no inline style attribute); the glide is a CSS transition.
+  useLayoutEffect(() => {
+    const el = pointerRef.current;
+    const card = cardRef.current;
+    if (!el || !card) return;
+    const target = aimElement(card, act.aim, option);
+    const box = card.getBoundingClientRect();
+    const r = target?.getBoundingClientRect();
+    el.style.setProperty('--lv-pointer-x', r ? `${r.left - box.left + r.width * 0.3}px` : '88%');
+    el.style.setProperty('--lv-pointer-y', r ? `${r.top - box.top + r.height * 0.55}px` : '92%');
+  }, [cardRef, act.aim, option]);
+  return (
+    <div className="lv-moment" aria-hidden="true" data-pick-pointer={act.aim ?? 'origin'}>
+      <span ref={pointerRef} className="lv-moment__pointer" data-pressing={act.pressing}>
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <path d="M5 3l14 8-6.2 1.6L10 19z" />
+        </svg>
+        {act.pressing && <span className="lv-moment__ripple" />}
+      </span>
     </div>
   );
 }

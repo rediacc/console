@@ -61,7 +61,7 @@ export async function constellationPlayerData(lang: Language): Promise<PlayerPag
       approvals: approvalStrings(catalog),
     },
     chats,
-    strings: { aiChat: aiChat ?? {}, aiTimeline: aiTimeline ?? {} },
+    strings: { aiChat, aiTimeline: aiTimeline ?? {} },
     placeholder: t('home.stage.ask'),
     caption: t('home.stage.illustration'),
     intentLabels: intentLabelsOf(t),

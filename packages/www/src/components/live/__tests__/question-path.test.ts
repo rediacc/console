@@ -193,7 +193,7 @@ describe('the question card path', () => {
     const replan = planFor(cve, 'in-place');
     const next = pickedStateOf(replan, 0, false, 0);
     expect(viewOf(next, replan).messages.at(-1)?.text).toBe(
-      'Strategy: Apply in place, after a snapshot'
+      'Strategy: Fix the live app, after a saved copy'
     );
   });
 
@@ -257,9 +257,7 @@ describe('the idle pick (fake timers)', () => {
     const answer = viewOf(run.state, run.plan).messages.find(
       (m) => m.questionAnswer?.toolCallId === 'q1'
     );
-    expect(answer?.questionAnswer?.answers[0]?.selected).toEqual([
-      'Rehearse on a copy, then apply',
-    ]);
+    expect(answer?.questionAnswer?.answers[0]?.selected).toEqual(['Test the fix on a copy first']);
     run.stop();
   });
 
@@ -305,12 +303,46 @@ describe('the step captions of every path', () => {
         // The card's caption starts on the asking frame.
         expect(cues[items.indexOf(steps.indexOf('asks'))]).toBe(askAtOf(frames));
       }
+      // Every option's answer plays the same number of steps: the count never shrinks after the pick (the skip,
+      // typed by the visitor, ends at once).
+      const counts = optionBranchesOf(chat).map((b) => paths[b ?? '']?.items.length);
+      expect(new Set(counts).size, `${id} ${counts}`).toBe(1);
       // The opening (server) cues are the default path's.
       const fallback = defaultBranchOf(chat) ?? '';
       expect(story.cues).toEqual(paths[fallback]?.cues);
       expect(storyOf(chat)?.cues).toEqual(paths[fallback]?.cues);
     }
   );
+});
+
+describe('a follow-up card of the answer', () => {
+  it('docks each follow-up card for its reading time, the answer the path plays shown marked next', () => {
+    for (const [branch, ids] of [
+      ['rehearse', ['q2', 'q3']],
+      ['in-place', ['q2']],
+      ['promote-copy', ['q2', 'q3', 'q4']],
+      ['pause-and-promote', ['q2', 'q3']],
+    ] as const) {
+      const frames = pathFramesOf(cve, branch);
+      const follows = frames.flatMap((f, i) => (f.ask === 'follow' ? [i] : []));
+      expect(
+        follows.map((i) => frames[i]?.messages.at(-1)?.question?.toolCallId),
+        branch
+      ).toEqual([...ids]);
+      for (const i of follows) {
+        expect(frames[i]?.ms ?? 0, branch).toBeGreaterThanOrEqual(ASK_TIMING.askMin);
+        // The next frame is the answer, so the docked card can mark it.
+        const card = frames[i]?.messages.at(-1)?.question?.toolCallId;
+        expect(frames[i + 1]?.messages.at(-1)?.questionAnswer?.toolCallId, branch).toBe(card);
+      }
+    }
+  });
+
+  it('marks no follow-up beat before the answer, nor on a chat without one', () => {
+    const frames = pathFramesOf(cve, 'skip');
+    expect(frames.filter((f) => f.ask === 'follow')).toEqual([]);
+    expect(frames.findIndex((f) => f.ask === 'follow')).toBe(-1);
+  });
 });
 
 describe('the run picture row', () => {

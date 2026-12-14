@@ -146,3 +146,52 @@ export function forkRuleProblems(messages: readonly AiMessageBody[]): string[] {
 
 /** Words the chats never say: "Nothing is lost" (a rollback to a snapshot loses later writes). */
 export const NOTHING_LOST = /nothing is lost/i;
+
+/** Reads whose result a reply's sentence reports (cards fix 2026-12-14, item 1). */
+const CHECKS = new Set([
+  'advisory_check',
+  'backup_status',
+  'cluster_status',
+  'machine_health',
+  'repo_health',
+  'repo_status',
+]);
+
+/**
+ * Why a path would show a sentence before the check it reports: a model step writes its text before its calls, so a
+ * step that holds both a sentence and a check draws the result while the check has not run (blind panels of cards
+ * v2: a result sentence above a row that still read "Running"). The sentence goes in the step after the check.
+ */
+export function claimOrderProblems(messages: readonly AiMessageBody[]): string[] {
+  return messages.flatMap((m) =>
+    (m.steps ?? [])
+      .filter((s) => (s.textChars ?? 0) > 0 && (s.calls ?? []).some((c) => CHECKS.has(c.toolName)))
+      .map(
+        (s) => `a sentence shares a step with ${(s.calls ?? []).map((c) => c.toolName).join(', ')}`
+      )
+  );
+}
+
+/** The claim order problems of every path of a chat, each named by its path. */
+export function chatClaimProblems(chat: Parameters<typeof pathsOfChat>[0]): string[] {
+  return pathsOfChat(chat).flatMap(([id, m]) => claimOrderProblems(m).map((p) => `${id}: ${p}`));
+}
+
+/**
+ * Why a path asks for the passkey before the AI has done anything: a short chat went straight from the question to a
+ * passkey and the AI read as a typing front end (cards fix 2026-12-14, item 9). The product reads first where it
+ * would (a status or health read runs on its own), so the first passkey hold comes after at least one run.
+ */
+export function readFirstProblems(messages: readonly AiMessageBody[]): string[] {
+  const calls = messages.flatMap(callsOf);
+  const first = calls.findIndex((c) => c.outcome === 'held' && c.reason === PASSKEY_REASON);
+  if (first < 0) return [];
+  return calls.slice(0, first).some((c) => c.outcome === 'ok')
+    ? []
+    : [`${calls[first]?.toolCallId} waits for the passkey before any read`];
+}
+
+/** The read-first problems of every path of a chat, each named by its path. */
+export function chatReadFirstProblems(chat: Parameters<typeof pathsOfChat>[0]): string[] {
+  return pathsOfChat(chat).flatMap(([id, m]) => readFirstProblems(m).map((p) => `${id}: ${p}`));
+}

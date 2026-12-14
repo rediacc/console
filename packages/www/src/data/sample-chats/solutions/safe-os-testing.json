@@ -3,10 +3,10 @@
   "title": "Try the updates on a copy of mail",
   "family": "cow-clone",
   "fixture": "repo-fork",
-  "source": "repo fork --up: contract.json (repo fork); a fork runs its own Docker daemon on the same host, so it tests package, image and app updates, not the host kernel (fact check, safe-os-testing). Docs risk-free-upgrades.md. The updates are told in words: no rdc verb applies them. Cards v2 (2026-12-14): the card maps to strategies.ts S2 (in place with a snapshot), S3 (promote the tested copy, data loss certain) and a discard. The fork and the before-update snapshot run on their own (autonomy.ts readsGrandOnly; operator correction 2026-12-14). S3 asks its own data-loss card at the promote (fix-questions.ts dataLossQuestion; alignment study, safe-os-testing). repo up and repo promote change the live mail and wait for the passkey (planned flow, CL13); repo delete is destructive and waits for the passkey. repo promote keeps the old data as a backup fork (contract.json).",
+  "source": "repo fork --up: contract.json (repo fork); a fork runs its own Docker daemon on the same host, so it tests package, image and app updates, not the host kernel (fact check, safe-os-testing). Docs risk-free-upgrades.md. The updates are told in words: no rdc verb applies them. Cards v2 (2026-12-14): the card maps to strategies.ts S2 (in place with a snapshot), S3 (promote the tested copy, data loss certain) and a discard. The fork and the before-update snapshot run on their own (autonomy.ts readsGrandOnly; operator correction 2026-12-14). S3 asks its own data-loss card at the promote (fix-questions.ts dataLossQuestion; alignment study, safe-os-testing). repo up and repo promote change the live mail and wait for the passkey (planned flow, CL13); repo delete is destructive and waits for the passkey. repo promote keeps the old data as a backup fork (contract.json). Cards fix (2026-12-14): the cards in plain words (a saved copy, switch, pause), each claim after the check it rests on, and the discard reads the live mail's health after the delete.",
   "intent": {
     "worry": "I want to try these updates before the live server",
-    "result": "Snapshot kept, then live mail updated after one passkey.",
+    "result": "Saved copy kept, then live mail updated after one passkey.",
     "alternates": [
       "A database major version is due this week",
       "A new base image may break the app"
@@ -20,7 +20,7 @@
     },
     {
       "role": "assistant",
-      "text": "A snapshot of mail comes first. Restarting the live mail on the updated packages needs your passkey.",
+      "text": "A saved copy of mail comes first. Restarting the live mail on the updated packages needs your passkey.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -44,7 +44,7 @@
           "pathKey": "repo fork",
           "commandLine": "rdc repo fork mail@par-1 --immutable --tag before-update",
           "ok": true,
-          "summary": "forked mail@par-1 -> mail:before-update (read-only snapshot)"
+          "summary": "forked mail@par-1 -> mail:before-update (read-only saved copy)"
         }
       ],
       "steps": [
@@ -81,7 +81,7 @@
           ]
         },
         {
-          "textChars": 32,
+          "textChars": 34,
           "calls": [
             {
               "toolCallId": "c3",
@@ -94,7 +94,7 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-os-c3",
-              "output": "forked mail@par-1 -> mail:before-update (read-only snapshot)"
+              "output": "forked mail@par-1 -> mail:before-update (read-only saved copy)"
             }
           ]
         },
@@ -127,7 +127,7 @@
     },
     {
       "role": "assistant",
-      "text": "The live mail runs the updates and kept every message. before-update stays for a rollback.",
+      "text": "The live mail runs the updates and kept every message. The saved copy stays in case the update has to be undone.",
       "runs": [
         {
           "toolCallId": "c4",
@@ -163,7 +163,6 @@
           ]
         },
         {
-          "textChars": 55,
           "calls": [
             {
               "toolCallId": "c5",
@@ -179,7 +178,7 @@
           ]
         },
         {
-          "textChars": 35
+          "textChars": 112
         }
       ]
     }
@@ -212,7 +211,6 @@
       ],
       "steps": [
         {
-          "textChars": 92,
           "calls": [
             {
               "toolCallId": "c1",
@@ -230,7 +228,6 @@
           ]
         },
         {
-          "textChars": 52,
           "calls": [
             {
               "toolCallId": "c2",
@@ -244,6 +241,9 @@
               "output": "mail:patch-test@par-1  healthy, 3 containers running"
             }
           ]
+        },
+        {
+          "textChars": 144
         }
       ],
       "question": {
@@ -254,17 +254,17 @@
             "question": "The updated copy passed its checks. How should the live mail get the update?",
             "options": [
               {
-                "label": "Update live mail, snapshot first",
-                "description": "Live mail keeps every message. A snapshot from before stays for a rollback.",
+                "label": "Update live mail, saved copy first",
+                "description": "Live mail keeps every message. Going back to the saved copy later loses mail that arrived since.",
                 "recommended": true
               },
               {
-                "label": "Swap in the tested copy",
-                "description": "Fastest, but mail that arrived on the live server after the copy was made is lost."
+                "label": "Switch live mail to the tested copy",
+                "description": "Fastest, but mail that reached the live server after the copy was made stays only in the kept old copy."
               },
               {
                 "label": "Throw the copy away",
-                "description": "Nothing changes on the live mail. The copy's disk comes back."
+                "description": "Nothing changes on the live mail. Deleting the copy frees its disk."
               }
             ]
           }
@@ -274,13 +274,13 @@
   ],
   "branches": {
     "in-place": {
-      "result": "Snapshot kept, then live mail updated after one passkey.",
+      "result": "Saved copy kept, then live mail updated after one passkey.",
       "family": "health-check",
       "fixture": "synthetic",
       "messages": [
         {
           "role": "user",
-          "text": "Update: Update live mail, snapshot first",
+          "text": "Update: Update live mail, saved copy first",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
@@ -289,31 +289,31 @@
                 "question": "The updated copy passed its checks. How should the live mail get the update?",
                 "options": [
                   {
-                    "label": "Update live mail, snapshot first",
-                    "description": "Live mail keeps every message. A snapshot from before stays for a rollback.",
+                    "label": "Update live mail, saved copy first",
+                    "description": "Live mail keeps every message. Going back to the saved copy later loses mail that arrived since.",
                     "recommended": true
                   },
                   {
-                    "label": "Swap in the tested copy",
-                    "description": "Fastest, but mail that arrived on the live server after the copy was made is lost."
+                    "label": "Switch live mail to the tested copy",
+                    "description": "Fastest, but mail that reached the live server after the copy was made stays only in the kept old copy."
                   },
                   {
                     "label": "Throw the copy away",
-                    "description": "Nothing changes on the live mail. The copy's disk comes back."
+                    "description": "Nothing changes on the live mail. Deleting the copy frees its disk."
                   }
                 ]
               }
             ],
             "answers": [
               {
-                "selected": ["Update live mail, snapshot first"]
+                "selected": ["Update live mail, saved copy first"]
               }
             ]
           }
         },
         {
           "role": "assistant",
-          "text": "A snapshot of mail comes first. Restarting the live mail on the updated packages needs your passkey.",
+          "text": "A saved copy of mail comes first. Restarting the live mail on the updated packages needs your passkey.",
           "runs": [
             {
               "toolCallId": "c3",
@@ -321,12 +321,12 @@
               "pathKey": "repo fork",
               "commandLine": "rdc repo fork mail@par-1 --immutable --tag before-update",
               "ok": true,
-              "summary": "forked mail@par-1 -> mail:before-update (read-only snapshot)"
+              "summary": "forked mail@par-1 -> mail:before-update (read-only saved copy)"
             }
           ],
           "steps": [
             {
-              "textChars": 32,
+              "textChars": 34,
               "calls": [
                 {
                   "toolCallId": "c3",
@@ -339,7 +339,7 @@
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-os-c3",
-                  "output": "forked mail@par-1 -> mail:before-update (read-only snapshot)"
+                  "output": "forked mail@par-1 -> mail:before-update (read-only saved copy)"
                 }
               ]
             },
@@ -372,7 +372,7 @@
         },
         {
           "role": "assistant",
-          "text": "The live mail runs the updates and kept every message. before-update stays for a rollback.",
+          "text": "The live mail runs the updates and kept every message. The saved copy stays in case the update has to be undone.",
           "runs": [
             {
               "toolCallId": "c4",
@@ -408,7 +408,6 @@
               ]
             },
             {
-              "textChars": 55,
               "calls": [
                 {
                   "toolCallId": "c5",
@@ -424,20 +423,20 @@
               ]
             },
             {
-              "textChars": 35
+              "textChars": 112
             }
           ]
         }
       ]
     },
     "swap": {
-      "result": "mail runs the tested copy. Mail after 09:40 is only in the backup fork.",
+      "result": "mail runs the tested copy. Mail after 09:40 is only in the kept old copy.",
       "family": "traffic",
       "fixture": "repo-promote",
       "messages": [
         {
           "role": "user",
-          "text": "Update: Swap in the tested copy",
+          "text": "Update: Switch live mail to the tested copy",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
@@ -446,34 +445,34 @@
                 "question": "The updated copy passed its checks. How should the live mail get the update?",
                 "options": [
                   {
-                    "label": "Update live mail, snapshot first",
-                    "description": "Live mail keeps every message. A snapshot from before stays for a rollback.",
+                    "label": "Update live mail, saved copy first",
+                    "description": "Live mail keeps every message. Going back to the saved copy later loses mail that arrived since.",
                     "recommended": true
                   },
                   {
-                    "label": "Swap in the tested copy",
-                    "description": "Fastest, but mail that arrived on the live server after the copy was made is lost."
+                    "label": "Switch live mail to the tested copy",
+                    "description": "Fastest, but mail that reached the live server after the copy was made stays only in the kept old copy."
                   },
                   {
                     "label": "Throw the copy away",
-                    "description": "Nothing changes on the live mail. The copy's disk comes back."
+                    "description": "Nothing changes on the live mail. Deleting the copy frees its disk."
                   }
                 ]
               }
             ],
             "answers": [
               {
-                "selected": ["Swap in the tested copy"]
+                "selected": ["Switch live mail to the tested copy"]
               }
             ]
           }
         },
         {
           "role": "assistant",
-          "text": "Swapping in the copy loses mail that reached the live server after 09:40.",
+          "text": "Switching to the copy leaves out mail that reached the live server after 09:40.",
           "steps": [
             {
-              "textChars": 73
+              "textChars": 79
             }
           ],
           "question": {
@@ -481,19 +480,21 @@
             "questions": [
               {
                 "header": "Data loss",
-                "question": "rdc repo promote on mail can lose data (certain): mail received after 09:40 is lost unless mail is frozen first.",
+                "question": "Switching to the copy leaves out mail that reached the live server after 09:40. Pause mail first?",
                 "options": [
                   {
-                    "label": "Run it and accept the loss",
+                    "label": "Switch now, accept the loss",
+                    "description": "Mail after 09:40 stays only in the kept old copy.",
                     "proceed": true
                   },
                   {
-                    "label": "Freeze writes first",
-                    "description": "rdc repo freeze before the step.",
+                    "label": "Pause mail first",
+                    "description": "Live mail takes no new mail until the switch, so none is left out.",
                     "recommended": true
                   },
                   {
-                    "label": "Stop here"
+                    "label": "Stop here",
+                    "description": "Live mail is not changed."
                   }
                 ]
               }
@@ -502,42 +503,44 @@
         },
         {
           "role": "user",
-          "text": "Data loss: Run it and accept the loss",
+          "text": "Data loss: Switch now, accept the loss",
           "questionAnswer": {
             "toolCallId": "q2",
             "questions": [
               {
                 "header": "Data loss",
-                "question": "rdc repo promote on mail can lose data (certain): mail received after 09:40 is lost unless mail is frozen first.",
+                "question": "Switching to the copy leaves out mail that reached the live server after 09:40. Pause mail first?",
                 "options": [
                   {
-                    "label": "Run it and accept the loss",
+                    "label": "Switch now, accept the loss",
+                    "description": "Mail after 09:40 stays only in the kept old copy.",
                     "proceed": true
                   },
                   {
-                    "label": "Freeze writes first",
-                    "description": "rdc repo freeze before the step.",
+                    "label": "Pause mail first",
+                    "description": "Live mail takes no new mail until the switch, so none is left out.",
                     "recommended": true
                   },
                   {
-                    "label": "Stop here"
+                    "label": "Stop here",
+                    "description": "Live mail is not changed."
                   }
                 ]
               }
             ],
             "answers": [
               {
-                "selected": ["Run it and accept the loss"]
+                "selected": ["Switch now, accept the loss"]
               }
             ]
           }
         },
         {
           "role": "assistant",
-          "text": "Making the copy the live mail changes a live repo, so it needs your passkey.",
+          "text": "Switching the live mail to the copy changes a live repo, so it needs your passkey.",
           "steps": [
             {
-              "textChars": 76,
+              "textChars": 82,
               "calls": [
                 {
                   "toolCallId": "c3",
@@ -559,13 +562,13 @@
                 "fork-ref": "mail:patch-test@par-1"
               },
               "commandLine": "rdc repo promote mail:patch-test@par-1",
-              "label": "Make the tested copy the live mail"
+              "label": "Switch the live mail to the tested copy"
             }
           ]
         },
         {
           "role": "assistant",
-          "text": "The live mail now runs the tested copy. Mail received after 09:40 stays only in the backup fork of the old data.",
+          "text": "The live mail now runs the tested copy. Mail received after 09:40 stays only in the kept old copy.",
           "runs": [
             {
               "toolCallId": "c3",
@@ -593,7 +596,7 @@
               ]
             },
             {
-              "textChars": 112
+              "textChars": 98
             }
           ]
         }
@@ -615,17 +618,17 @@
                 "question": "The updated copy passed its checks. How should the live mail get the update?",
                 "options": [
                   {
-                    "label": "Update live mail, snapshot first",
-                    "description": "Live mail keeps every message. A snapshot from before stays for a rollback.",
+                    "label": "Update live mail, saved copy first",
+                    "description": "Live mail keeps every message. Going back to the saved copy later loses mail that arrived since.",
                     "recommended": true
                   },
                   {
-                    "label": "Swap in the tested copy",
-                    "description": "Fastest, but mail that arrived on the live server after the copy was made is lost."
+                    "label": "Switch live mail to the tested copy",
+                    "description": "Fastest, but mail that reached the live server after the copy was made stays only in the kept old copy."
                   },
                   {
                     "label": "Throw the copy away",
-                    "description": "Nothing changes on the live mail. The copy's disk comes back."
+                    "description": "Nothing changes on the live mail. Deleting the copy frees its disk."
                   }
                 ]
               }
@@ -670,7 +673,7 @@
         },
         {
           "role": "assistant",
-          "text": "mail:patch-test is deleted, and the live mail was not changed.",
+          "text": "mail:patch-test is deleted and its disk is free. The live mail was not changed and is healthy.",
           "runs": [
             {
               "toolCallId": "c3",
@@ -679,6 +682,14 @@
               "commandLine": "rdc repo delete mail:patch-test@par-1",
               "ok": true,
               "summary": "deleted mail:patch-test@par-1 (stopped, unmounted, erased)"
+            },
+            {
+              "toolCallId": "c4",
+              "runId": "run-os-c4",
+              "pathKey": "repo health",
+              "commandLine": "rdc repo health mail@par-1",
+              "ok": true,
+              "summary": "mail@par-1  healthy, 3 containers running"
             }
           ],
           "steps": [
@@ -698,7 +709,22 @@
               ]
             },
             {
-              "textChars": 62
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_health",
+                  "input": {
+                    "ref": "mail@par-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c4",
+                  "output": "mail@par-1  healthy, 3 containers running"
+                }
+              ]
+            },
+            {
+              "textChars": 94
             }
           ]
         }

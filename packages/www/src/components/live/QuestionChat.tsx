@@ -12,7 +12,7 @@
  * ("Picking the recommended answer"), then the simulated pointer (the passkey moment's pointer and press, live.css
  * .lv-moment) glides to the recommended option and clicks it, on every card. No countdown shows: the
  * product has none, its "Recommended" mark is what shows. The card then leaves and the person's message shows as
- * the portal's answered record ("Asked: ... / Answered: ...", at full contrast), and the answer's run plays, with
+ * the portal's answered record, in the site's words ("The AI asked: ... / You answered: ...", at full contrast), and the answer's run plays, with
  * its own captions, step dots, run pictures, summary card and "Result" line.
  *
  * Until the answer, the step control shows the steps so far and "Step 2" without a total (the path's length
@@ -23,21 +23,17 @@
  * says the demo plays the options shown. Skip and close are left out on the
  * site (live.css): the demo has no path for them.
  *
+ * A follow-up card of the answer (the fix's approval scope, the copy's network, a data-loss step) docks the same way
+ * for its reading time, with the answer the path plays marked and the cue "The demo answers with the marked option";
+ * a pick there changes nothing.
+ *
  * Stepping back to the card's caption shows the card unanswered again, so the visitor can pick again; a new play,
  * a recent or a chat switch starts unanswered. Under prefers-reduced-motion nothing moves: the chat opens on the
  * card with the recommended option marked, and a pick shows that answer's end frame.
  */
 import { ChatBarView } from '@rediacc/account-ui/chat/ChatBarView';
 import { QuestionCardView } from '@rediacc/account-ui/chat/QuestionCardView';
-import {
-  type RefObject,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ChatRun } from './ChatRunReplay';
 import {
@@ -48,6 +44,7 @@ import {
   type LiveChatProps,
 } from './LiveChatDemo';
 import type { LivePlan } from './live-sequence';
+import { PickPointer } from './PasskeyMoment';
 import {
   type AskFrame,
   askAtOf,
@@ -153,56 +150,6 @@ function usePickAct(picking: boolean, reduced: boolean, typed: boolean, chars: n
   return act;
 }
 
-/** The control the pointer aims at, inside the docked card. */
-function aimElement(
-  card: HTMLElement | null,
-  aim: PickAct['aim'],
-  option: number
-): HTMLElement | null {
-  if (!card || !aim) return null;
-  if (aim === 'option')
-    return card.querySelectorAll<HTMLElement>('[data-testid="ai-question-option"]')[option] ?? null;
-  const id = aim === 'other' ? 'ai-question-other' : 'ai-question-submit';
-  return card.querySelector<HTMLElement>(`[data-testid="${id}"]`);
-}
-
-/**
- * The passkey moment's arrow and ripple (PasskeyMoment.tsx, the same live.css look), over the docked card: it
- * starts at the lower right and glides to the control `aim` names. A picture: hidden from assistive technology.
- */
-function PickPointer({
-  cardRef,
-  act,
-  option,
-}: {
-  cardRef: RefObject<HTMLDivElement | null>;
-  act: PickAct;
-  option: number;
-}) {
-  const pointerRef = useRef<HTMLSpanElement>(null);
-  // The place is set on the element (the site allows no inline style attribute); the glide is a CSS transition.
-  useLayoutEffect(() => {
-    const el = pointerRef.current;
-    const card = cardRef.current;
-    if (!el || !card) return;
-    const target = aimElement(card, act.aim, option);
-    const box = card.getBoundingClientRect();
-    const r = target?.getBoundingClientRect();
-    el.style.setProperty('--lv-pointer-x', r ? `${r.left - box.left + r.width * 0.3}px` : '88%');
-    el.style.setProperty('--lv-pointer-y', r ? `${r.top - box.top + r.height * 0.55}px` : '92%');
-  }, [cardRef, act.aim, option]);
-  return (
-    <div className="lv-moment" aria-hidden="true" data-pick-pointer={act.aim ?? 'origin'}>
-      <span ref={pointerRef} className="lv-moment__pointer" data-pressing={act.pressing}>
-        <svg viewBox="0 0 24 24" width="22" height="22">
-          <path d="M5 3l14 8-6.2 1.6L10 19z" />
-        </svg>
-        {act.pressing && <span className="lv-moment__ripple" />}
-      </span>
-    </div>
-  );
-}
-
 /** The option a key event picks: a number key, not typed into a field nor with a modifier. */
 function keyPickOf(event: KeyboardEvent, count: number): number | undefined {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return undefined;
@@ -279,8 +226,9 @@ function useCardPicks(
 ) {
   const { plan, state, setState, play, reduced } = context;
   const order = typesOrder(chat) ? chat.typedOrder : undefined;
+  // A follow-up card shows the path's own answer: a pick there changes nothing.
   const choose = (branch: string | undefined) => {
-    if (!branch) return;
+    if (!branch || beat === 'follow') return;
     onChoose(branch);
     const end = pathFramesOf(chat, branch).length - 1;
     setState(pickedStateOf(plan, state.chat, reduced, end));
@@ -288,7 +236,7 @@ function useCardPicks(
   };
   const branches = optionBranchesOf(chat);
   const startOrder = () => {
-    if (!order || beat === 'picking') return;
+    if (!order || beat !== 'asking') return;
     if (reduced) return choose(order.branch);
     onChoose(order.branch);
     setState({ chat: state.chat, phase: 'reveal', n: askAt + 1 });
@@ -303,8 +251,18 @@ function useCardPicks(
   };
 }
 
-/** The option the card shows picked: the recommended one under reduced motion, or once the pointer pressed it. */
-function selectedOf(reduced: boolean, act: PickAct, typed: boolean, label: string | undefined) {
+/**
+ * The option the card shows picked: a follow-up card's own answer; else the recommended one under reduced motion, or
+ * once the pointer pressed it.
+ */
+function selectedOf(
+  reduced: boolean,
+  act: PickAct,
+  typed: boolean,
+  label: string | undefined,
+  answered: readonly string[] | undefined
+) {
+  if (answered) return answered;
   const shown = reduced || (act.picked && !typed);
   return shown && label ? [label] : [];
 }
@@ -323,13 +281,20 @@ function AskCue({
   words: CardWords | undefined;
 }) {
   if (!words) return null;
-  const demo = beat === 'picking';
-  const text = typed ? words.typing : words.picking;
+  const demo = beat !== 'asking';
+  let text = typed ? words.typing : words.picking;
+  if (beat === 'follow') text = words.follow;
   return (
     <p className="lv-ask__cue" data-cue={demo ? 'demo' : 'visitor'}>
       {demo ? text : words.yourTurn}
     </p>
   );
+}
+
+/** A follow-up card's marked answer: the path's answered record in the next frame. */
+function answerAfter(beat: AskFrame['ask'], frames: readonly AskFrame[] | undefined, n: number) {
+  if (beat !== 'follow') return undefined;
+  return frames?.[n + 1]?.messages.at(-1)?.questionAnswer?.answers[0]?.selected;
 }
 
 function QuestionDock({
@@ -358,9 +323,9 @@ function QuestionDock({
   const { beat } = timeline;
   const { pickOption, startOrder, submitOrder } = useCardPicks(context, chat, onChoose, timeline);
   // The card as drawn: the asking reply of the frame, its region names filled.
-  const question = beat
-    ? plan.frames[state.chat]?.[state.n]?.messages.at(-1)?.question?.questions[0]
-    : undefined;
+  const frames = plan.frames[state.chat];
+  const question = beat && frames?.[state.n]?.messages.at(-1)?.question?.questions[0];
+  const answered = answerAfter(beat, frames, state.n);
   const recommended = recommendedIndexOf(chat);
   const typed = typesOrder(chat);
   const text = chat.typedOrder?.text ?? '';
@@ -381,7 +346,13 @@ function QuestionDock({
         >
           <QuestionCardView
             questions={[question]}
-            selected={selectedOf(reduced, act, typing, question.options[recommended]?.label)}
+            selected={selectedOf(
+              reduced,
+              act,
+              typing,
+              question.options[recommended]?.label,
+              answered
+            )}
             other={typing && beat === 'picking' ? text.slice(0, act.chars) : ''}
             otherDisabled={!typed}
             {...(typed ? {} : { otherTitle })}

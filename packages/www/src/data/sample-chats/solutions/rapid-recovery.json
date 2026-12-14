@@ -3,7 +3,7 @@
   "title": "Restore shop from before the attack",
   "family": "backup-vault",
   "fixture": "backup-restore",
-  "source": "backup restore --at <RFC3339 time>: contract.json backup restore (\"a snapshot id or an RFC3339 time\"); docs backup-restore.md (a time resolves to the newest snapshot at or before it). Cards v2 (2026-12-14): an agent restore is always judged a grand change (PLAN-sma-chat-loop LOOP:32), so it waits for the passkey (planned flow, operator decision 2026-12-14 a; CL13). No card: the person named what to restore, and the passkey approval is the decision (alignment study rule 6). The restore makes a new repo and never overwrites (PLAN-backup-program E1).",
+  "source": "backup restore --at <RFC3339 time>: contract.json backup restore (\"a snapshot id or an RFC3339 time\"); docs backup-restore.md (a time resolves to the newest snapshot at or before it). Cards v2 (2026-12-14): an agent restore is always judged a grand change (PLAN-sma-chat-loop LOOP:32), so it waits for the passkey (planned flow, operator decision 2026-12-14 a; CL13). No card: the person named what to restore, and the passkey approval is the decision (alignment study rule 6). The restore makes a new repo and never overwrites (PLAN-backup-program E1). Cards fix (2026-12-14): rdc backup status -m fra-1 reads first and runs on its own (a read, autonomy.ts severity none).",
   "intent": {
     "worry": "We were hit overnight and need the last clean state",
     "result": "A new repo from the snapshot before the chosen time, started.",
@@ -20,10 +20,35 @@
     },
     {
       "role": "assistant",
-      "text": "Restoring shop from before 03:40 needs your passkey.",
+      "text": "The 03:30 snapshot is the newest before 03:40. Restoring it as shop-clean needs your passkey.",
+      "runs": [
+        {
+          "toolCallId": "r1",
+          "runId": "run-rapid-recovery-r1",
+          "pathKey": "backup status",
+          "commandLine": "rdc backup status -m fra-1",
+          "ok": true,
+          "summary": "shop  snapshots 03:00, 03:30, 04:00; newest before 03:40: 03:30"
+        }
+      ],
       "steps": [
         {
-          "textChars": 52,
+          "calls": [
+            {
+              "toolCallId": "r1",
+              "toolName": "backup_status",
+              "input": {
+                "machine": "fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-rapid-recovery-r1",
+              "output": "shop  snapshots 03:00, 03:30, 04:00; newest before 03:40: 03:30"
+            }
+          ]
+        },
+        {
+          "textChars": 93,
           "calls": [
             {
               "toolCallId": "c1",

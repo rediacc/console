@@ -78,7 +78,14 @@ describe('the question card waits for the visitor', () => {
   it('gives the card its cue words in every caption set (a solution chat plays its card with the plain set)', () => {
     expect(captionsOf(en, 'ai').card?.yourTurn).toBe('Your turn: pick an answer');
     expect(captionsOf(en, 'hero').card?.picking).toBe('Picking the recommended answer');
-    expect(Object.keys(QUESTION_TEXT)).toEqual(['otherDemo', 'yourTurn', 'picking', 'typing']);
+    expect(Object.keys(QUESTION_TEXT)).toEqual([
+      'otherDemo',
+      'yourTurn',
+      'picking',
+      'typing',
+      'follow',
+    ]);
+    expect(captionsOf(en, 'ai').card?.follow).toBe('The demo answers with the marked option');
   });
 
   it('enters at full contrast: the card and the passkey sheet never fade in', () => {

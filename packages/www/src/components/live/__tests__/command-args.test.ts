@@ -108,12 +108,17 @@ describe('runDataOf', () => {
   ];
 
   it("labels each restore picture with its own chat's names", () => {
-    expect(runDataOf(chat('failover-testing'), restoreFixture)).toEqual({
+    // Each restore chat reads first (cards fix 2026-12-14): the picture names the restore's run (picture-run.ts).
+    const restore = (id: string) => {
+      const c = chat(id);
+      return runDataOf(c, restoreFixture, pictureRunOf(c.messages, 'backup-vault'));
+    };
+    expect(restore('failover-testing')).toEqual({
       artifact: 'shop',
       machine: 'hel-1',
       as: 'shop-drill',
     });
-    expect(runDataOf(chat('cloud-outage-protection'), restoreFixture)).toEqual({
+    expect(restore('cloud-outage-protection')).toEqual({
       artifact: 'shop',
       machine: 'par-1',
       as: 'shop',
@@ -133,7 +138,8 @@ describe('runDataOf', () => {
       target: '{target}',
       bytes: 2_147_483_648,
     });
-    expect(runDataOf(chat('migration-safety'), [])).toMatchObject({
+    const migration = chat('migration-safety');
+    expect(runDataOf(migration, [], pictureRunOf(migration.messages, 'transfer'))).toMatchObject({
       repo: 'billing-api',
       source: 'fra-1',
       target: 'hel-1',
@@ -167,10 +173,10 @@ describe('runDataOf', () => {
 
   it('the restore drill draws shop on hel-1 as shop-drill, never the fixture names', async () => {
     const loaded = await loadSolutionChat('failover-testing', {});
+    // The drill reads hel-1 first: its picture is keyed by the restore's row (c1).
+    const run = loaded.runs?.['failover-testing/c1'];
     const data = Object.fromEntries(
-      (loaded.run?.events ?? []).flatMap((e) =>
-        e.type === 'run_data' && e.key ? [[e.key, e.value]] : []
-      )
+      (run?.events ?? []).flatMap((e) => (e.type === 'run_data' && e.key ? [[e.key, e.value]] : []))
     );
     expect(data).toMatchObject({ artifact: 'shop', machine: 'hel-1', as: 'shop-drill' });
     expect(JSON.stringify(data)).not.toMatch(/billing-api|eu-1/);

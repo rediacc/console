@@ -1,0 +1,47 @@
+/*
+ * The live chat's question cards and command rows after the blind panels of cards v2 (cards fix 2026-12-14, item 8),
+ * loaded beside live.css wherever a chat plays. The classes matched by attribute are the portal's (account-ui).
+ */
+
+/* An option's example line reads at 4.5:1 or more in both themes and at a readable size. */
+.lv-ask [data-testid='ai-question-options'] [class~='text-muted-foreground'] {
+  color: color-mix(in oklch, var(--muted-foreground) 45%, var(--foreground));
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/*
+ * The option the demo picked, or the answer a follow-up card shows (QuestionChat.tsx), reads as chosen at a glance:
+ * a brand bar on its edge and its number filled.
+ */
+.lv-ask [data-testid='ai-question-option']:has(input:checked) {
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.lv-ask [data-testid='ai-question-option']:has(input:checked) > span[aria-hidden='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/*
+ * A command row's words (chat-shell.tsx wordsOf) never break inside: a narrow row wraps a command between its words
+ * only, and when its longest word and the state pill do not fit one line, the pill moves under the command.
+ */
+.lv-demo__scroll [data-testid='ai-command'] code > span {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .lv-demo__scroll [data-testid='ai-command'] > div {
+    flex-wrap: wrap;
+  }
+
+  .lv-demo__scroll [data-testid='ai-command'] code[class~='truncate'] {
+    min-width: auto;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+}

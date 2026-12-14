@@ -8,6 +8,7 @@
 import '@rediacc/account-ui/tokens.generated.css';
 import '@rediacc/account-ui/ui.generated.css';
 import '../../styles/live.css';
+import './live-cards.css';
 import type { UiResources } from '@rediacc/account-ui/i18n';
 import { createRef } from 'react';
 import { flushSync } from 'react-dom';

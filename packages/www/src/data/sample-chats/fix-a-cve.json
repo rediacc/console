@@ -3,10 +3,10 @@
   "title": "Known exploited vulnerabilities",
   "family": "health-check",
   "fixture": "synthetic",
-  "source": "The strategy card mirrors packages/cli/src/services/ai/fix-questions.ts strategyQuestion over packages/shared/src/advisory/strategies.ts eligibleStrategies with a fixed image: S1 (recommended), S2, S3, S3a shown, S4, S6 and S8 named in the question; the skip is the own answer (S8, a reason). After the strategy the approval scope card (scopeQuestion, \"This step only\" recommended) and, before a fork starts, the egress card (egressQuestions, registry only recommended) come as one follow-up card (fix-prompt.ts order). A fork and the before-fix snapshot run on their own (autonomy.ts readsGrandOnly; operator correction 2026-12-14: a snapshot is a safe step). Starting the rehearsal fork is a caution command on a fork: one approval click in Ask mode. A change to billing-api waits for the passkey (planned flow, operator decision 2026-12-14 a; PLAN-sma-chat-loop CL13/CL14); in S3a the plan is approved once and its later steps run (autonomy.ts planApproved). S3 promote is data loss certain: its own data-loss card when it runs (dataLossQuestion). The image update is told in words: no single rdc verb applies it. repo promote keeps the old data as a backup fork (contract.json).",
+  "source": "The strategy card mirrors packages/cli/src/services/ai/fix-questions.ts strategyQuestion over packages/shared/src/advisory/strategies.ts eligibleStrategies with a fixed image: S1 (recommended), S2, S3, S3a, in plain words (cards fix 2026-12-14: no \"Also possible\" line, it named options the card does not offer); the skip is the own answer (S8, a reason). After the strategy the approval scope card (scopeQuestion, \"This step only\" recommended) and, before a fork starts, the egress card (egressQuestions, registry only recommended) follow, each its own card (fix-prompt.ts order). The scope answered is the scope honoured: one approval per step in S1, S2 and S3; the whole plan in S3a, approved once with the passkey (autonomy.ts planApproved). A fork and the before-fix saved copy (an immutable fork) run on their own (autonomy.ts readsGrandOnly; operator correction 2026-12-14: a snapshot is a safe step). Starting the test copy is a caution command on a fork: one approval click in Ask mode. A change to billing-api waits for the passkey (planned flow, operator decision 2026-12-14 a; PLAN-sma-chat-loop CL13/CL14). S3 promote is data loss certain: its own data-loss card when it runs (dataLossQuestion). The image update is told in words: no single rdc verb applies it. repo promote keeps the old data as a backup fork (contract.json).",
   "intent": {
     "worry": "I read about an exploited bug today. Are my servers exposed?",
-    "result": "Fix rehearsed on a copy, then billing-api fixed after one passkey."
+    "result": "Fix tested on a copy, then billing-api fixed after one passkey."
   },
   "messages": [
     {
@@ -52,38 +52,24 @@
         "questions": [
           {
             "header": "Approval scope",
-            "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+            "question": "What should one approval cover? Steps that could lose data always ask again.",
             "options": [
               {
                 "label": "This step only",
+                "description": "Each change waits for its own approval.",
                 "recommended": true
               },
               {
-                "label": "Every non-data-loss step on this repository",
-                "description": "Bound to this plan on billing-api@fra-1."
+                "label": "The whole plan on billing-api",
+                "description": "One passkey covers every step of this fix that cannot lose data."
               },
               {
-                "label": "This strategy on every affected repository of the team"
+                "label": "This fix on every affected app",
+                "description": "The same plan on each exposed app."
               },
               {
-                "label": "A standing allowance for its non-data-loss steps"
-              }
-            ],
-            "approver": true
-          },
-          {
-            "header": "Fork egress",
-            "question": "Which network access should the rehearsal fork get?",
-            "options": [
-              {
-                "label": "Registry only",
-                "recommended": true
-              },
-              {
-                "label": "Open internet"
-              },
-              {
-                "label": "No egress (pull on the host and load)"
+                "label": "Always allow its safe steps",
+                "description": "A standing allowance, until withdrawn."
               }
             ],
             "approver": true
@@ -93,44 +79,30 @@
     },
     {
       "role": "user",
-      "text": "Approval scope: This step only\nFork egress: Registry only",
+      "text": "Approval scope: This step only",
       "questionAnswer": {
         "toolCallId": "q2",
         "questions": [
           {
             "header": "Approval scope",
-            "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+            "question": "What should one approval cover? Steps that could lose data always ask again.",
             "options": [
               {
                 "label": "This step only",
+                "description": "Each change waits for its own approval.",
                 "recommended": true
               },
               {
-                "label": "Every non-data-loss step on this repository",
-                "description": "Bound to this plan on billing-api@fra-1."
+                "label": "The whole plan on billing-api",
+                "description": "One passkey covers every step of this fix that cannot lose data."
               },
               {
-                "label": "This strategy on every affected repository of the team"
+                "label": "This fix on every affected app",
+                "description": "The same plan on each exposed app."
               },
               {
-                "label": "A standing allowance for its non-data-loss steps"
-              }
-            ],
-            "approver": true
-          },
-          {
-            "header": "Fork egress",
-            "question": "Which network access should the rehearsal fork get?",
-            "options": [
-              {
-                "label": "Registry only",
-                "recommended": true
-              },
-              {
-                "label": "Open internet"
-              },
-              {
-                "label": "No egress (pull on the host and load)"
+                "label": "Always allow its safe steps",
+                "description": "A standing allowance, until withdrawn."
               }
             ],
             "approver": true
@@ -139,7 +111,72 @@
         "answers": [
           {
             "selected": ["This step only"]
-          },
+          }
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "And one about the copy's network.",
+      "steps": [
+        {
+          "textChars": 33
+        }
+      ],
+      "question": {
+        "toolCallId": "q3",
+        "questions": [
+          {
+            "header": "Network access",
+            "question": "Which network access should the copy get?",
+            "options": [
+              {
+                "label": "Registry only",
+                "description": "It can pull app images and reach nothing else.",
+                "recommended": true
+              },
+              {
+                "label": "Open internet",
+                "description": "It can reach any site."
+              },
+              {
+                "label": "No network",
+                "description": "Images are loaded on the server first."
+              }
+            ],
+            "approver": true
+          }
+        ]
+      }
+    },
+    {
+      "role": "user",
+      "text": "Network access: Registry only",
+      "questionAnswer": {
+        "toolCallId": "q3",
+        "questions": [
+          {
+            "header": "Network access",
+            "question": "Which network access should the copy get?",
+            "options": [
+              {
+                "label": "Registry only",
+                "description": "It can pull app images and reach nothing else.",
+                "recommended": true
+              },
+              {
+                "label": "Open internet",
+                "description": "It can reach any site."
+              },
+              {
+                "label": "No network",
+                "description": "Images are loaded on the server first."
+              }
+            ],
+            "approver": true
+          }
+        ],
+        "answers": [
           {
             "selected": ["Registry only"]
           }
@@ -148,7 +185,7 @@
     },
     {
       "role": "assistant",
-      "text": "The copy gets registry access only. Starting it on the fixed version (v2.4.1) needs one approval click.",
+      "text": "The copy can reach the image registry only. Starting it on the fixed version (v2.4.1) needs one approval click.",
       "runs": [
         {
           "toolCallId": "c2",
@@ -161,7 +198,7 @@
       ],
       "steps": [
         {
-          "textChars": 36,
+          "textChars": 44,
           "calls": [
             {
               "toolCallId": "c2",
@@ -250,7 +287,6 @@
           ]
         },
         {
-          "textChars": 51,
           "calls": [
             {
               "toolCallId": "c4",
@@ -276,12 +312,15 @@
               "output": "billing-api:fix@fra-1  unaffected (fixed image)"
             }
           ]
+        },
+        {
+          "textChars": 51
         }
       ]
     },
     {
       "role": "assistant",
-      "text": "A snapshot of billing-api comes first. Starting billing-api on the fixed version needs your passkey.",
+      "text": "A saved copy of billing-api comes first. Starting billing-api on the fixed version needs your passkey.",
       "runs": [
         {
           "toolCallId": "c6",
@@ -289,12 +328,12 @@
           "pathKey": "repo fork",
           "commandLine": "rdc repo fork billing-api@fra-1 --immutable --tag before-fix",
           "ok": true,
-          "summary": "forked billing-api@fra-1 -> billing-api:before-fix (read-only snapshot)"
+          "summary": "forked billing-api@fra-1 -> billing-api:before-fix (read-only saved copy)"
         }
       ],
       "steps": [
         {
-          "textChars": 39,
+          "textChars": 41,
           "calls": [
             {
               "toolCallId": "c6",
@@ -307,7 +346,7 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c6",
-              "output": "forked billing-api@fra-1 -> billing-api:before-fix (read-only snapshot)"
+              "output": "forked billing-api@fra-1 -> billing-api:before-fix (read-only saved copy)"
             }
           ]
         },
@@ -340,7 +379,7 @@
     },
     {
       "role": "assistant",
-      "text": "billing-api now runs the fixed version and is no longer exposed. Rolling back to before-fix would drop orders made after it.",
+      "text": "billing-api now runs the fixed version and is no longer exposed. Going back to the saved copy would lose orders placed after it.",
       "runs": [
         {
           "toolCallId": "c7",
@@ -384,7 +423,6 @@
           ]
         },
         {
-          "textChars": 65,
           "calls": [
             {
               "toolCallId": "c8",
@@ -412,7 +450,7 @@
           ]
         },
         {
-          "textChars": 59
+          "textChars": 128
         }
       ]
     }
@@ -461,24 +499,24 @@
         "questions": [
           {
             "header": "Strategy",
-            "question": "How should billing-api get the fix? Also possible: a route switch, a backup first, or skip.",
+            "question": "How should billing-api get the fix?",
             "options": [
               {
-                "label": "Rehearse on a copy, then apply",
-                "description": "A copy gets the fix and is tested first. Rolling back to the snapshot drops orders made after it.",
+                "label": "Test the fix on a copy first",
+                "description": "Safest while orders keep coming: a copy proves the fix first. Going back to the saved copy later loses newer orders.",
                 "recommended": true
               },
               {
-                "label": "Apply in place, after a snapshot",
-                "description": "For a small version bump, with no rehearsal. Rolling back to the snapshot drops orders made after it."
+                "label": "Fix the live app, after a saved copy",
+                "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
               },
               {
-                "label": "Fix a copy, then make it live",
-                "description": "Orders placed on the live billing-api after the copy was made are lost when the copy takes over."
+                "label": "Fix a copy, then switch billing-api to it",
+                "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
               },
               {
-                "label": "Pause writes, final copy, make it live",
-                "description": "A maintenance page shows while a final copy with the fix takes over. No orders are lost."
+                "label": "Pause orders, then switch to a fixed copy",
+                "description": "No orders are lost, but billing-api takes no orders until the switch is done. A maintenance page shows."
               }
             ],
             "approver": true
@@ -489,36 +527,36 @@
   ],
   "branches": {
     "rehearse": {
-      "result": "Fix rehearsed on a copy, then billing-api fixed after one passkey.",
+      "result": "Fix tested on a copy, then billing-api fixed after one passkey.",
       "family": "health-check",
       "fixture": "synthetic",
       "messages": [
         {
           "role": "user",
-          "text": "Strategy: Rehearse on a copy, then apply",
+          "text": "Strategy: Test the fix on a copy first",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
               {
                 "header": "Strategy",
-                "question": "How should billing-api get the fix? Also possible: a route switch, a backup first, or skip.",
+                "question": "How should billing-api get the fix?",
                 "options": [
                   {
-                    "label": "Rehearse on a copy, then apply",
-                    "description": "A copy gets the fix and is tested first. Rolling back to the snapshot drops orders made after it.",
+                    "label": "Test the fix on a copy first",
+                    "description": "Safest while orders keep coming: a copy proves the fix first. Going back to the saved copy later loses newer orders.",
                     "recommended": true
                   },
                   {
-                    "label": "Apply in place, after a snapshot",
-                    "description": "For a small version bump, with no rehearsal. Rolling back to the snapshot drops orders made after it."
+                    "label": "Fix the live app, after a saved copy",
+                    "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
                   },
                   {
-                    "label": "Fix a copy, then make it live",
-                    "description": "Orders placed on the live billing-api after the copy was made are lost when the copy takes over."
+                    "label": "Fix a copy, then switch billing-api to it",
+                    "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
                   },
                   {
-                    "label": "Pause writes, final copy, make it live",
-                    "description": "A maintenance page shows while a final copy with the fix takes over. No orders are lost."
+                    "label": "Pause orders, then switch to a fixed copy",
+                    "description": "No orders are lost, but billing-api takes no orders until the switch is done. A maintenance page shows."
                   }
                 ],
                 "approver": true
@@ -526,7 +564,7 @@
             ],
             "answers": [
               {
-                "selected": ["Rehearse on a copy, then apply"]
+                "selected": ["Test the fix on a copy first"]
               }
             ]
           }
@@ -544,38 +582,24 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "question": "What should one approval cover? Steps that could lose data always ask again.",
                 "options": [
                   {
                     "label": "This step only",
+                    "description": "Each change waits for its own approval.",
                     "recommended": true
                   },
                   {
-                    "label": "Every non-data-loss step on this repository",
-                    "description": "Bound to this plan on billing-api@fra-1."
+                    "label": "The whole plan on billing-api",
+                    "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
-                    "label": "This strategy on every affected repository of the team"
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
                   },
                   {
-                    "label": "A standing allowance for its non-data-loss steps"
-                  }
-                ],
-                "approver": true
-              },
-              {
-                "header": "Fork egress",
-                "question": "Which network access should the rehearsal fork get?",
-                "options": [
-                  {
-                    "label": "Registry only",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Open internet"
-                  },
-                  {
-                    "label": "No egress (pull on the host and load)"
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
                   }
                 ],
                 "approver": true
@@ -585,44 +609,30 @@
         },
         {
           "role": "user",
-          "text": "Approval scope: This step only\nFork egress: Registry only",
+          "text": "Approval scope: This step only",
           "questionAnswer": {
             "toolCallId": "q2",
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "question": "What should one approval cover? Steps that could lose data always ask again.",
                 "options": [
                   {
                     "label": "This step only",
+                    "description": "Each change waits for its own approval.",
                     "recommended": true
                   },
                   {
-                    "label": "Every non-data-loss step on this repository",
-                    "description": "Bound to this plan on billing-api@fra-1."
+                    "label": "The whole plan on billing-api",
+                    "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
-                    "label": "This strategy on every affected repository of the team"
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
                   },
                   {
-                    "label": "A standing allowance for its non-data-loss steps"
-                  }
-                ],
-                "approver": true
-              },
-              {
-                "header": "Fork egress",
-                "question": "Which network access should the rehearsal fork get?",
-                "options": [
-                  {
-                    "label": "Registry only",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Open internet"
-                  },
-                  {
-                    "label": "No egress (pull on the host and load)"
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
                   }
                 ],
                 "approver": true
@@ -631,7 +641,72 @@
             "answers": [
               {
                 "selected": ["This step only"]
-              },
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "And one about the copy's network.",
+          "steps": [
+            {
+              "textChars": 33
+            }
+          ],
+          "question": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Network access",
+                "question": "Which network access should the copy get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "description": "It can pull app images and reach nothing else.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet",
+                    "description": "It can reach any site."
+                  },
+                  {
+                    "label": "No network",
+                    "description": "Images are loaded on the server first."
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Network access: Registry only",
+          "questionAnswer": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Network access",
+                "question": "Which network access should the copy get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "description": "It can pull app images and reach nothing else.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet",
+                    "description": "It can reach any site."
+                  },
+                  {
+                    "label": "No network",
+                    "description": "Images are loaded on the server first."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
               {
                 "selected": ["Registry only"]
               }
@@ -640,7 +715,7 @@
         },
         {
           "role": "assistant",
-          "text": "The copy gets registry access only. Starting it on the fixed version (v2.4.1) needs one approval click.",
+          "text": "The copy can reach the image registry only. Starting it on the fixed version (v2.4.1) needs one approval click.",
           "runs": [
             {
               "toolCallId": "c2",
@@ -653,7 +728,7 @@
           ],
           "steps": [
             {
-              "textChars": 36,
+              "textChars": 44,
               "calls": [
                 {
                   "toolCallId": "c2",
@@ -742,7 +817,6 @@
               ]
             },
             {
-              "textChars": 51,
               "calls": [
                 {
                   "toolCallId": "c4",
@@ -768,12 +842,15 @@
                   "output": "billing-api:fix@fra-1  unaffected (fixed image)"
                 }
               ]
+            },
+            {
+              "textChars": 51
             }
           ]
         },
         {
           "role": "assistant",
-          "text": "A snapshot of billing-api comes first. Starting billing-api on the fixed version needs your passkey.",
+          "text": "A saved copy of billing-api comes first. Starting billing-api on the fixed version needs your passkey.",
           "runs": [
             {
               "toolCallId": "c6",
@@ -781,12 +858,12 @@
               "pathKey": "repo fork",
               "commandLine": "rdc repo fork billing-api@fra-1 --immutable --tag before-fix",
               "ok": true,
-              "summary": "forked billing-api@fra-1 -> billing-api:before-fix (read-only snapshot)"
+              "summary": "forked billing-api@fra-1 -> billing-api:before-fix (read-only saved copy)"
             }
           ],
           "steps": [
             {
-              "textChars": 39,
+              "textChars": 41,
               "calls": [
                 {
                   "toolCallId": "c6",
@@ -799,7 +876,7 @@
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c6",
-                  "output": "forked billing-api@fra-1 -> billing-api:before-fix (read-only snapshot)"
+                  "output": "forked billing-api@fra-1 -> billing-api:before-fix (read-only saved copy)"
                 }
               ]
             },
@@ -832,7 +909,7 @@
         },
         {
           "role": "assistant",
-          "text": "billing-api now runs the fixed version and is no longer exposed. Rolling back to before-fix would drop orders made after it.",
+          "text": "billing-api now runs the fixed version and is no longer exposed. Going back to the saved copy would lose orders placed after it.",
           "runs": [
             {
               "toolCallId": "c7",
@@ -876,7 +953,6 @@
               ]
             },
             {
-              "textChars": 65,
               "calls": [
                 {
                   "toolCallId": "c8",
@@ -904,43 +980,43 @@
               ]
             },
             {
-              "textChars": 59
+              "textChars": 128
             }
           ]
         }
       ]
     },
     "in-place": {
-      "result": "billing-api fixed in place after a snapshot and one passkey.",
+      "result": "billing-api fixed in place after a saved copy and one passkey.",
       "family": "health-check",
       "fixture": "synthetic",
       "messages": [
         {
           "role": "user",
-          "text": "Strategy: Apply in place, after a snapshot",
+          "text": "Strategy: Fix the live app, after a saved copy",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
               {
                 "header": "Strategy",
-                "question": "How should billing-api get the fix? Also possible: a route switch, a backup first, or skip.",
+                "question": "How should billing-api get the fix?",
                 "options": [
                   {
-                    "label": "Rehearse on a copy, then apply",
-                    "description": "A copy gets the fix and is tested first. Rolling back to the snapshot drops orders made after it.",
+                    "label": "Test the fix on a copy first",
+                    "description": "Safest while orders keep coming: a copy proves the fix first. Going back to the saved copy later loses newer orders.",
                     "recommended": true
                   },
                   {
-                    "label": "Apply in place, after a snapshot",
-                    "description": "For a small version bump, with no rehearsal. Rolling back to the snapshot drops orders made after it."
+                    "label": "Fix the live app, after a saved copy",
+                    "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
                   },
                   {
-                    "label": "Fix a copy, then make it live",
-                    "description": "Orders placed on the live billing-api after the copy was made are lost when the copy takes over."
+                    "label": "Fix a copy, then switch billing-api to it",
+                    "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
                   },
                   {
-                    "label": "Pause writes, final copy, make it live",
-                    "description": "A maintenance page shows while a final copy with the fix takes over. No orders are lost."
+                    "label": "Pause orders, then switch to a fixed copy",
+                    "description": "No orders are lost, but billing-api takes no orders until the switch is done. A maintenance page shows."
                   }
                 ],
                 "approver": true
@@ -948,7 +1024,7 @@
             ],
             "answers": [
               {
-                "selected": ["Apply in place, after a snapshot"]
+                "selected": ["Fix the live app, after a saved copy"]
               }
             ]
           }
@@ -966,21 +1042,24 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "question": "What should one approval cover? Steps that could lose data always ask again.",
                 "options": [
                   {
                     "label": "This step only",
+                    "description": "Each change waits for its own approval.",
                     "recommended": true
                   },
                   {
-                    "label": "Every non-data-loss step on this repository",
-                    "description": "Bound to this plan on billing-api@fra-1."
+                    "label": "The whole plan on billing-api",
+                    "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
-                    "label": "This strategy on every affected repository of the team"
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
                   },
                   {
-                    "label": "A standing allowance for its non-data-loss steps"
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
                   }
                 ],
                 "approver": true
@@ -996,21 +1075,24 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "question": "What should one approval cover? Steps that could lose data always ask again.",
                 "options": [
                   {
                     "label": "This step only",
+                    "description": "Each change waits for its own approval.",
                     "recommended": true
                   },
                   {
-                    "label": "Every non-data-loss step on this repository",
-                    "description": "Bound to this plan on billing-api@fra-1."
+                    "label": "The whole plan on billing-api",
+                    "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
-                    "label": "This strategy on every affected repository of the team"
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
                   },
                   {
-                    "label": "A standing allowance for its non-data-loss steps"
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
                   }
                 ],
                 "approver": true
@@ -1025,7 +1107,7 @@
         },
         {
           "role": "assistant",
-          "text": "A snapshot of billing-api comes first. Starting billing-api on the fixed version needs your passkey.",
+          "text": "A saved copy of billing-api comes first. Starting billing-api on the fixed version needs your passkey.",
           "runs": [
             {
               "toolCallId": "c2",
@@ -1033,12 +1115,12 @@
               "pathKey": "repo fork",
               "commandLine": "rdc repo fork billing-api@fra-1 --immutable --tag before-fix",
               "ok": true,
-              "summary": "forked billing-api@fra-1 -> billing-api:before-fix (read-only snapshot)"
+              "summary": "forked billing-api@fra-1 -> billing-api:before-fix (read-only saved copy)"
             }
           ],
           "steps": [
             {
-              "textChars": 39,
+              "textChars": 41,
               "calls": [
                 {
                   "toolCallId": "c2",
@@ -1051,7 +1133,7 @@
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c2",
-                  "output": "forked billing-api@fra-1 -> billing-api:before-fix (read-only snapshot)"
+                  "output": "forked billing-api@fra-1 -> billing-api:before-fix (read-only saved copy)"
                 }
               ]
             },
@@ -1084,7 +1166,7 @@
         },
         {
           "role": "assistant",
-          "text": "billing-api now runs the fixed version and is no longer exposed. Rolling back to before-fix would drop orders made after it.",
+          "text": "billing-api now runs the fixed version and is no longer exposed. Going back to the saved copy would lose orders placed after it.",
           "runs": [
             {
               "toolCallId": "c3",
@@ -1128,7 +1210,6 @@
               ]
             },
             {
-              "textChars": 65,
               "calls": [
                 {
                   "toolCallId": "c4",
@@ -1156,43 +1237,43 @@
               ]
             },
             {
-              "textChars": 59
+              "textChars": 128
             }
           ]
         }
       ]
     },
     "promote-copy": {
-      "result": "The copy with the fix is live. Orders after 14:02 are only in the backup.",
+      "result": "The copy with the fix is live. Orders after 14:02 are only in the kept old copy.",
       "family": "traffic",
       "fixture": "repo-promote",
       "messages": [
         {
           "role": "user",
-          "text": "Strategy: Fix a copy, then make it live",
+          "text": "Strategy: Fix a copy, then switch billing-api to it",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
               {
                 "header": "Strategy",
-                "question": "How should billing-api get the fix? Also possible: a route switch, a backup first, or skip.",
+                "question": "How should billing-api get the fix?",
                 "options": [
                   {
-                    "label": "Rehearse on a copy, then apply",
-                    "description": "A copy gets the fix and is tested first. Rolling back to the snapshot drops orders made after it.",
+                    "label": "Test the fix on a copy first",
+                    "description": "Safest while orders keep coming: a copy proves the fix first. Going back to the saved copy later loses newer orders.",
                     "recommended": true
                   },
                   {
-                    "label": "Apply in place, after a snapshot",
-                    "description": "For a small version bump, with no rehearsal. Rolling back to the snapshot drops orders made after it."
+                    "label": "Fix the live app, after a saved copy",
+                    "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
                   },
                   {
-                    "label": "Fix a copy, then make it live",
-                    "description": "Orders placed on the live billing-api after the copy was made are lost when the copy takes over."
+                    "label": "Fix a copy, then switch billing-api to it",
+                    "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
                   },
                   {
-                    "label": "Pause writes, final copy, make it live",
-                    "description": "A maintenance page shows while a final copy with the fix takes over. No orders are lost."
+                    "label": "Pause orders, then switch to a fixed copy",
+                    "description": "No orders are lost, but billing-api takes no orders until the switch is done. A maintenance page shows."
                   }
                 ],
                 "approver": true
@@ -1200,7 +1281,7 @@
             ],
             "answers": [
               {
-                "selected": ["Fix a copy, then make it live"]
+                "selected": ["Fix a copy, then switch billing-api to it"]
               }
             ]
           }
@@ -1218,38 +1299,24 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "question": "What should one approval cover? Steps that could lose data always ask again.",
                 "options": [
                   {
                     "label": "This step only",
+                    "description": "Each change waits for its own approval.",
                     "recommended": true
                   },
                   {
-                    "label": "Every non-data-loss step on this repository",
-                    "description": "Bound to this plan on billing-api@fra-1."
+                    "label": "The whole plan on billing-api",
+                    "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
-                    "label": "This strategy on every affected repository of the team"
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
                   },
                   {
-                    "label": "A standing allowance for its non-data-loss steps"
-                  }
-                ],
-                "approver": true
-              },
-              {
-                "header": "Fork egress",
-                "question": "Which network access should the rehearsal fork get?",
-                "options": [
-                  {
-                    "label": "Registry only",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Open internet"
-                  },
-                  {
-                    "label": "No egress (pull on the host and load)"
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
                   }
                 ],
                 "approver": true
@@ -1259,44 +1326,30 @@
         },
         {
           "role": "user",
-          "text": "Approval scope: This step only\nFork egress: Registry only",
+          "text": "Approval scope: This step only",
           "questionAnswer": {
             "toolCallId": "q2",
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "question": "What should one approval cover? Steps that could lose data always ask again.",
                 "options": [
                   {
                     "label": "This step only",
+                    "description": "Each change waits for its own approval.",
                     "recommended": true
                   },
                   {
-                    "label": "Every non-data-loss step on this repository",
-                    "description": "Bound to this plan on billing-api@fra-1."
+                    "label": "The whole plan on billing-api",
+                    "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
-                    "label": "This strategy on every affected repository of the team"
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
                   },
                   {
-                    "label": "A standing allowance for its non-data-loss steps"
-                  }
-                ],
-                "approver": true
-              },
-              {
-                "header": "Fork egress",
-                "question": "Which network access should the rehearsal fork get?",
-                "options": [
-                  {
-                    "label": "Registry only",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Open internet"
-                  },
-                  {
-                    "label": "No egress (pull on the host and load)"
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
                   }
                 ],
                 "approver": true
@@ -1305,7 +1358,72 @@
             "answers": [
               {
                 "selected": ["This step only"]
-              },
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "And one about the copy's network.",
+          "steps": [
+            {
+              "textChars": 33
+            }
+          ],
+          "question": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Network access",
+                "question": "Which network access should the copy get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "description": "It can pull app images and reach nothing else.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet",
+                    "description": "It can reach any site."
+                  },
+                  {
+                    "label": "No network",
+                    "description": "Images are loaded on the server first."
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Network access: Registry only",
+          "questionAnswer": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Network access",
+                "question": "Which network access should the copy get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "description": "It can pull app images and reach nothing else.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet",
+                    "description": "It can reach any site."
+                  },
+                  {
+                    "label": "No network",
+                    "description": "Images are loaded on the server first."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
               {
                 "selected": ["Registry only"]
               }
@@ -1314,7 +1432,7 @@
         },
         {
           "role": "assistant",
-          "text": "The copy gets registry access only. Starting it on the fixed version (v2.4.1) needs one approval click.",
+          "text": "The copy can reach the image registry only. Starting it on the fixed version (v2.4.1) needs one approval click.",
           "runs": [
             {
               "toolCallId": "c2",
@@ -1327,7 +1445,7 @@
           ],
           "steps": [
             {
-              "textChars": 36,
+              "textChars": 44,
               "calls": [
                 {
                   "toolCallId": "c2",
@@ -1416,7 +1534,6 @@
               ]
             },
             {
-              "textChars": 51,
               "calls": [
                 {
                   "toolCallId": "c4",
@@ -1442,35 +1559,40 @@
                   "output": "billing-api:fix@fra-1  unaffected (fixed image)"
                 }
               ]
+            },
+            {
+              "textChars": 51
             }
           ]
         },
         {
           "role": "assistant",
-          "text": "Making the copy live loses orders placed on billing-api since 14:02.",
+          "text": "Switching billing-api to the copy leaves out orders placed since 14:02.",
           "steps": [
             {
-              "textChars": 68
+              "textChars": 71
             }
           ],
           "question": {
-            "toolCallId": "q3",
+            "toolCallId": "q4",
             "questions": [
               {
                 "header": "Data loss",
-                "question": "rdc repo promote on billing-api can lose data (certain): orders placed after 14:02 are lost unless billing-api is frozen first.",
+                "question": "Switching to the copy leaves out orders placed on billing-api after 14:02. Pause orders first?",
                 "options": [
                   {
-                    "label": "Run it and accept the loss",
+                    "label": "Switch now, accept the loss",
+                    "description": "Orders after 14:02 stay only in the kept old copy.",
                     "proceed": true
                   },
                   {
-                    "label": "Freeze writes first",
-                    "description": "rdc repo freeze before the step.",
+                    "label": "Pause orders first",
+                    "description": "A maintenance page stops new orders, so none are left out.",
                     "recommended": true
                   },
                   {
-                    "label": "Stop here"
+                    "label": "Stop here",
+                    "description": "billing-api is not changed."
                   }
                 ],
                 "approver": true
@@ -1480,25 +1602,27 @@
         },
         {
           "role": "user",
-          "text": "Data loss: Run it and accept the loss",
+          "text": "Data loss: Switch now, accept the loss",
           "questionAnswer": {
-            "toolCallId": "q3",
+            "toolCallId": "q4",
             "questions": [
               {
                 "header": "Data loss",
-                "question": "rdc repo promote on billing-api can lose data (certain): orders placed after 14:02 are lost unless billing-api is frozen first.",
+                "question": "Switching to the copy leaves out orders placed on billing-api after 14:02. Pause orders first?",
                 "options": [
                   {
-                    "label": "Run it and accept the loss",
+                    "label": "Switch now, accept the loss",
+                    "description": "Orders after 14:02 stay only in the kept old copy.",
                     "proceed": true
                   },
                   {
-                    "label": "Freeze writes first",
-                    "description": "rdc repo freeze before the step.",
+                    "label": "Pause orders first",
+                    "description": "A maintenance page stops new orders, so none are left out.",
                     "recommended": true
                   },
                   {
-                    "label": "Stop here"
+                    "label": "Stop here",
+                    "description": "billing-api is not changed."
                   }
                 ],
                 "approver": true
@@ -1506,17 +1630,17 @@
             ],
             "answers": [
               {
-                "selected": ["Run it and accept the loss"]
+                "selected": ["Switch now, accept the loss"]
               }
             ]
           }
         },
         {
           "role": "assistant",
-          "text": "Making the copy live changes billing-api, so it needs your passkey.",
+          "text": "Switching billing-api to the copy changes the live app, so it needs your passkey.",
           "steps": [
             {
-              "textChars": 67,
+              "textChars": 81,
               "calls": [
                 {
                   "toolCallId": "c6",
@@ -1538,13 +1662,13 @@
                 "fork-ref": "billing-api:fix@fra-1"
               },
               "commandLine": "rdc repo promote billing-api:fix@fra-1",
-              "label": "Make the copy with the fix the live billing-api"
+              "label": "Switch billing-api to the copy with the fix"
             }
           ]
         },
         {
           "role": "assistant",
-          "text": "billing-api now runs the copy with the fix. Orders placed after 14:02 stay only in the backup fork of the old data.",
+          "text": "billing-api now runs the copy with the fix. Orders placed after 14:02 stay only in the kept old copy.",
           "runs": [
             {
               "toolCallId": "c6",
@@ -1580,7 +1704,6 @@
               ]
             },
             {
-              "textChars": 44,
               "calls": [
                 {
                   "toolCallId": "c7",
@@ -1597,43 +1720,43 @@
               ]
             },
             {
-              "textChars": 71
+              "textChars": 101
             }
           ]
         }
       ]
     },
     "pause-and-promote": {
-      "result": "Writes paused, no orders lost. billing-api runs the copy with the fix.",
+      "result": "Orders paused, none lost. billing-api runs the copy with the fix.",
       "family": "traffic",
       "fixture": "repo-promote",
       "messages": [
         {
           "role": "user",
-          "text": "Strategy: Pause writes, final copy, make it live",
+          "text": "Strategy: Pause orders, then switch to a fixed copy",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
               {
                 "header": "Strategy",
-                "question": "How should billing-api get the fix? Also possible: a route switch, a backup first, or skip.",
+                "question": "How should billing-api get the fix?",
                 "options": [
                   {
-                    "label": "Rehearse on a copy, then apply",
-                    "description": "A copy gets the fix and is tested first. Rolling back to the snapshot drops orders made after it.",
+                    "label": "Test the fix on a copy first",
+                    "description": "Safest while orders keep coming: a copy proves the fix first. Going back to the saved copy later loses newer orders.",
                     "recommended": true
                   },
                   {
-                    "label": "Apply in place, after a snapshot",
-                    "description": "For a small version bump, with no rehearsal. Rolling back to the snapshot drops orders made after it."
+                    "label": "Fix the live app, after a saved copy",
+                    "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
                   },
                   {
-                    "label": "Fix a copy, then make it live",
-                    "description": "Orders placed on the live billing-api after the copy was made are lost when the copy takes over."
+                    "label": "Fix a copy, then switch billing-api to it",
+                    "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
                   },
                   {
-                    "label": "Pause writes, final copy, make it live",
-                    "description": "A maintenance page shows while a final copy with the fix takes over. No orders are lost."
+                    "label": "Pause orders, then switch to a fixed copy",
+                    "description": "No orders are lost, but billing-api takes no orders until the switch is done. A maintenance page shows."
                   }
                 ],
                 "approver": true
@@ -1641,17 +1764,17 @@
             ],
             "answers": [
               {
-                "selected": ["Pause writes, final copy, make it live"]
+                "selected": ["Pause orders, then switch to a fixed copy"]
               }
             ]
           }
         },
         {
           "role": "assistant",
-          "text": "Two questions before the copy starts.",
+          "text": "Two questions before anything changes.",
           "steps": [
             {
-              "textChars": 37
+              "textChars": 38
             }
           ],
           "question": {
@@ -1659,38 +1782,24 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "question": "What should one approval cover? Steps that could lose data always ask again.",
                 "options": [
                   {
                     "label": "This step only",
+                    "description": "Each change waits for its own approval.",
                     "recommended": true
                   },
                   {
-                    "label": "Every non-data-loss step on this repository",
-                    "description": "Bound to this plan on billing-api@fra-1."
+                    "label": "The whole plan on billing-api",
+                    "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
-                    "label": "This strategy on every affected repository of the team"
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
                   },
                   {
-                    "label": "A standing allowance for its non-data-loss steps"
-                  }
-                ],
-                "approver": true
-              },
-              {
-                "header": "Fork egress",
-                "question": "Which network access should the rehearsal fork get?",
-                "options": [
-                  {
-                    "label": "Registry only",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Open internet"
-                  },
-                  {
-                    "label": "No egress (pull on the host and load)"
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
                   }
                 ],
                 "approver": true
@@ -1700,44 +1809,30 @@
         },
         {
           "role": "user",
-          "text": "Approval scope: This step only\nFork egress: Registry only",
+          "text": "Approval scope: The whole plan on billing-api",
           "questionAnswer": {
             "toolCallId": "q2",
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "question": "What should one approval cover? Steps that could lose data always ask again.",
                 "options": [
                   {
                     "label": "This step only",
+                    "description": "Each change waits for its own approval.",
                     "recommended": true
                   },
                   {
-                    "label": "Every non-data-loss step on this repository",
-                    "description": "Bound to this plan on billing-api@fra-1."
+                    "label": "The whole plan on billing-api",
+                    "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
-                    "label": "This strategy on every affected repository of the team"
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
                   },
                   {
-                    "label": "A standing allowance for its non-data-loss steps"
-                  }
-                ],
-                "approver": true
-              },
-              {
-                "header": "Fork egress",
-                "question": "Which network access should the rehearsal fork get?",
-                "options": [
-                  {
-                    "label": "Registry only",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Open internet"
-                  },
-                  {
-                    "label": "No egress (pull on the host and load)"
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
                   }
                 ],
                 "approver": true
@@ -1745,8 +1840,73 @@
             ],
             "answers": [
               {
-                "selected": ["This step only"]
-              },
+                "selected": ["The whole plan on billing-api"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "And one about the copy's network.",
+          "steps": [
+            {
+              "textChars": 33
+            }
+          ],
+          "question": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Network access",
+                "question": "Which network access should the copy get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "description": "It can pull app images and reach nothing else.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet",
+                    "description": "It can reach any site."
+                  },
+                  {
+                    "label": "No network",
+                    "description": "Images are loaded on the server first."
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Network access: Registry only",
+          "questionAnswer": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Network access",
+                "question": "Which network access should the copy get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "description": "It can pull app images and reach nothing else.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet",
+                    "description": "It can reach any site."
+                  },
+                  {
+                    "label": "No network",
+                    "description": "Images are loaded on the server first."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
               {
                 "selected": ["Registry only"]
               }
@@ -1755,10 +1915,10 @@
         },
         {
           "role": "assistant",
-          "text": "Pausing writes and making the copy live change billing-api, so the plan waits for your passkey.",
+          "text": "As chosen, one passkey approves the whole plan: pause orders, fix a final copy, switch to it, reopen.",
           "steps": [
             {
-              "textChars": 95,
+              "textChars": 101,
               "calls": [
                 {
                   "toolCallId": "c2",
@@ -1783,13 +1943,13 @@
                 "ref": "billing-api@fra-1"
               },
               "commandLine": "rdc repo freeze billing-api@fra-1 --maintenance-page",
-              "label": "Pause writes on billing-api behind a maintenance page"
+              "label": "Pause orders on billing-api behind a maintenance page"
             }
           ]
         },
         {
           "role": "assistant",
-          "text": "The shop shows a maintenance page while a final copy gets the fix.",
+          "text": "billing-api shows a maintenance page while a final copy gets the fix.",
           "runs": [
             {
               "toolCallId": "c2",
@@ -1850,7 +2010,7 @@
               ]
             },
             {
-              "textChars": 66,
+              "textChars": 69,
               "calls": [
                 {
                   "toolCallId": "c3",
@@ -1908,7 +2068,7 @@
         },
         {
           "role": "assistant",
-          "text": "The copy is not exposed, so it becomes the live billing-api. The shop takes orders again, and the old data stays as a backup fork.",
+          "text": "The copy is not exposed, so billing-api switches to it. Orders open again, and the old data is kept as a copy.",
           "runs": [
             {
               "toolCallId": "c7",
@@ -1937,7 +2097,7 @@
           ],
           "steps": [
             {
-              "textChars": 61,
+              "textChars": 56,
               "calls": [
                 {
                   "toolCallId": "c7",
@@ -1953,7 +2113,6 @@
               ]
             },
             {
-              "textChars": 69,
               "calls": [
                 {
                   "toolCallId": "c8",
@@ -1979,6 +2138,9 @@
                   "output": "billing-api@fra-1  unaffected (fixed image)"
                 }
               ]
+            },
+            {
+              "textChars": 54
             }
           ]
         }
@@ -1997,24 +2159,24 @@
             "questions": [
               {
                 "header": "Strategy",
-                "question": "How should billing-api get the fix? Also possible: a route switch, a backup first, or skip.",
+                "question": "How should billing-api get the fix?",
                 "options": [
                   {
-                    "label": "Rehearse on a copy, then apply",
-                    "description": "A copy gets the fix and is tested first. Rolling back to the snapshot drops orders made after it.",
+                    "label": "Test the fix on a copy first",
+                    "description": "Safest while orders keep coming: a copy proves the fix first. Going back to the saved copy later loses newer orders.",
                     "recommended": true
                   },
                   {
-                    "label": "Apply in place, after a snapshot",
-                    "description": "For a small version bump, with no rehearsal. Rolling back to the snapshot drops orders made after it."
+                    "label": "Fix the live app, after a saved copy",
+                    "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
                   },
                   {
-                    "label": "Fix a copy, then make it live",
-                    "description": "Orders placed on the live billing-api after the copy was made are lost when the copy takes over."
+                    "label": "Fix a copy, then switch billing-api to it",
+                    "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
                   },
                   {
-                    "label": "Pause writes, final copy, make it live",
-                    "description": "A maintenance page shows while a final copy with the fix takes over. No orders are lost."
+                    "label": "Pause orders, then switch to a fixed copy",
+                    "description": "No orders are lost, but billing-api takes no orders until the switch is done. A maintenance page shows."
                   }
                 ],
                 "approver": true

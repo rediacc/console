@@ -17,7 +17,7 @@
     },
     {
       "role": "assistant",
-      "text": "ams-cluster is ready for prod. A cluster move is the team's to run, so here is the command: it copies prod while it runs, then stops it briefly for the switch.",
+      "text": "ams-cluster has room for prod. A cluster move is the team's to run, with this command:\n\nrdc cluster migrate prod --to ams-cluster\n\nIt copies prod while it runs, then stops it briefly for the switch.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -49,7 +49,11 @@
               "exitCode": 0,
               "handle": "run-k8s-c1",
               "output": "prod  3 nodes ready, 12 repos running"
-            },
+            }
+          ]
+        },
+        {
+          "calls": [
             {
               "toolCallId": "c2",
               "toolName": "cluster_status",
@@ -64,7 +68,7 @@
           ]
         },
         {
-          "textChars": 159
+          "textChars": 198
         }
       ],
       "suggestions": [

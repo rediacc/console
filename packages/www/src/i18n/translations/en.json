@@ -3181,6 +3181,20 @@
         },
         "mechanism": {
           "note": "A copy of billing-api is a copy-on-write copy of its encrypted disk image: it points at the same blocks as the original, and only what the copy changes takes new space. In the recorded tutorial, the data of a 2 GB repo copied in 64 ms, and the copy was serving about 12 s after the command, most of it the app’s own start."
+        },
+        "rows": {
+          "fork": {
+            "heading": "A running copy of production in about 12 seconds",
+            "body": "One command copies the app, its database and its settings together. On the recorded tutorial run, the data of a 2 GB repository copied in 64 ms."
+          },
+          "perTask": {
+            "heading": "Every developer gets a copy of their own",
+            "body": "Each copy keeps only its own changes and shares the original's blocks, so ten copies do not take ten times the space. The original keeps serving while they work."
+          },
+          "startLater": {
+            "heading": "Copy now, start it when you need it",
+            "body": "A copy that is not started takes almost no disk and no memory until someone starts it. Delete it when the test is done, and production is not changed."
+          }
         }
       },
       "infrastructureCosts": {
@@ -3339,6 +3353,20 @@
         },
         "mechanism": {
           "note": "A copy shares the original's blocks and takes new disk only for what it changes. Deleting the copy gives exactly that space back. A stopped copy keeps its disk until it is deleted."
+        },
+        "rows": {
+          "changes": {
+            "heading": "A copy takes disk only for what it changes",
+            "body": "The copy shares the original's blocks, so a test, a demo or a load run adds only its own changes. Hosted platforms bill for running time and storage; this copy runs on your own servers."
+          },
+          "delete": {
+            "heading": "Delete a copy and its space comes back",
+            "body": "Deleting gives exactly that disk space back. A copy that is only stopped keeps its disk until it is deleted."
+          },
+          "find": {
+            "heading": "See which copies are still using disk",
+            "body": "One status command lists the copies on a machine, so an idle one is easy to spot. Delete the ones you no longer need."
+          }
         }
       },
       "productionParity": {
@@ -3544,6 +3572,20 @@
         },
         "mechanism": {
           "note": "The copy is made from the running repo's own disk image, so the app, its data and its settings match. It shares the original's blocks and takes new space only for what it changes. Anything held only in memory does not come along."
+        },
+        "rows": {
+          "data": {
+            "heading": "Debug on the data production has",
+            "body": "The copy has the same images, settings and data as at the moment of the copy. Anything held only in memory does not come along."
+          },
+          "running": {
+            "heading": "Start from what is really running",
+            "body": "A status command shows the containers production runs now, and the copy starts from that running system. It is not rebuilt from a declared setup."
+          },
+          "ready": {
+            "heading": "Ready in about 12 seconds, app start included",
+            "body": "The copy shares disk space with the original until something changes. Ship what you tested, so fewer surprises reach users."
+          }
         }
       },
       "integrations": {
@@ -3689,6 +3731,20 @@
         },
         "mechanism": {
           "note": "Each pipeline run makes its own copy of the repo, so tests hit real data while production keeps serving. The copy shares the original's blocks and starts without stored secrets. A cleanup step at the end of the pipeline deletes it."
+        },
+        "rows": {
+          "pipeline": {
+            "heading": "Every pipeline run tests on a copy of production",
+            "body": "The job forks production on your own servers, and the tests reach the copy at its own address. Production keeps serving the whole time."
+          },
+          "cleanup": {
+            "heading": "The copy is deleted even when tests fail",
+            "body": "Put the delete in a step that always runs. A failed test leaves no copy behind."
+          },
+          "health": {
+            "heading": "A health check you can read from the pipeline",
+            "body": "The health check reports the copy's state through its exit code. A job can stop on it without parsing any output."
+          }
         }
       },
       "immutableBackups": {
@@ -3916,6 +3972,20 @@
         },
         "mechanism": {
           "note": "A backup uploads only the 4 MiB cells that changed, encrypted before they leave, so the store sees only ciphertext. Machines can create backups but cannot delete them. A delete goes through the account server, waits 7 days by default and can be cancelled."
+        },
+        "rows": {
+          "delayedDelete": {
+            "heading": "A delete waits a window, and you can undo it",
+            "body": "A delete goes through the account server and waits 7 days by default, up to 30. The owner and admins are told within the hour, and it can be undone until the window ends."
+          },
+          "changedCells": {
+            "heading": "Only what changed leaves the machine, encrypted",
+            "body": "Each backup uploads just the 4 MiB cells that changed, encrypted before they go. The store sees only ciphertext."
+          },
+          "restoreWhole": {
+            "heading": "A restore brings the whole repository back as a new copy",
+            "body": "The snapshots are still there when you need them. A restore returns containers, data and settings as a new copy and starts it."
+          }
         }
       },
       "migrationSafety": {
@@ -4107,6 +4177,20 @@
         },
         "mechanism": {
           "note": "The encrypted image is copied while the app keeps serving, then the app stops briefly for a final sync of what changed. In the recorded live migration tutorial, a 2 GB repo moved with 20.5 s of downtime. The key stays in your config and does not travel with the data."
+        },
+        "rows": {
+          "encrypted": {
+            "heading": "The data moves encrypted",
+            "body": "The image is copied as it is and is not unlocked for the transfer. The key stays in your config."
+          },
+          "failsafe": {
+            "heading": "A failed move leaves the source as it was",
+            "body": "If anything fails before the cutover, the source keeps all its data. The old copy is deleted only after the new server starts."
+          },
+          "status": {
+            "heading": "See where it runs and how big it is first",
+            "body": "One command shows the repository's machine and size before you move it."
+          }
         }
       },
       "instantRecovery": {
@@ -4313,6 +4397,20 @@
         },
         "mechanism": {
           "note": "A restore brings the latest snapshot of the whole repository back as a new copy with its own name, next to the broken one or on another machine, and starts it. In Rediacc's own disaster-recovery test (October 2026), a 4 GB repository came back from the backup store onto a fresh server in 63 s, before its apps started."
+        },
+        "rows": {
+          "wholeBack": {
+            "heading": "The whole app comes back from one snapshot",
+            "body": "Containers, data, settings and network return together as a new copy. No files restored one by one, no services set up again by hand."
+          },
+          "healthChecked": {
+            "heading": "Every service is checked before the restore says done",
+            "body": "With --up, the restore starts the copy and waits until each service passes its health check. One command shows its health again at any time."
+          },
+          "whereItLands": {
+            "heading": "Restore next to the broken app or on another machine",
+            "body": "The new copy has its own name, so the broken one stays for a look. Delete it once the restored copy serves."
+          }
         }
       },
       "safeOsTesting": {
@@ -4525,6 +4623,20 @@
         },
         "mechanism": {
           "note": "The update goes onto a copy that shares the original's blocks and runs with its own Docker daemon and network. The live app changes only after the copy passes its health check and a passkey approves the step. The copy shares the host kernel, so kernel updates are out of scope."
+        },
+        "rows": {
+          "copyFirst": {
+            "heading": "The update lands on a copy before the live app",
+            "body": "The copy runs with its own Docker daemon and network. The live app changes only after the copy passes its health check and a passkey approves the step."
+          },
+          "wholeApp": {
+            "heading": "The copy holds the app, its database and its settings",
+            "body": "One command copies the running app into a separate copy. Break things on purpose there; the live app is not changed."
+          },
+          "smallCopy": {
+            "heading": "The copy costs little disk and goes when the test ends",
+            "body": "It shares disk with the original, so only what you change takes new space. Delete it when the test is done."
+          }
         }
       },
       "retentionCompliance": {
@@ -4724,6 +4836,20 @@
         },
         "mechanism": {
           "note": "Retention rules say how many daily, weekly, monthly and yearly snapshots to keep. Before a clean-up runs, a preview lists the snapshots it would delete."
+        },
+        "rows": {
+          "previewFirst": {
+            "heading": "See what the next clean-up deletes before it runs",
+            "body": "Set how many recent, daily, weekly, monthly and yearly snapshots to keep. A preview lists the snapshots the clean-up would drop."
+          },
+          "newestKept": {
+            "heading": "Clean-up keeps the newest verified and proven snapshots",
+            "body": "Retention always keeps the newest verified snapshot and the newest proven one. A clean-up does not leave you with only unchecked copies."
+          },
+          "ruleChangeWaits": {
+            "heading": "Keeping less waits the delete window first",
+            "body": "A rule change that keeps fewer snapshots does not delete them at once. The delete waits its window, 7 days by default."
+          }
         }
       },
       "cloudOutageProtection": {
@@ -4935,6 +5061,20 @@
         },
         "mechanism": {
           "note": "Backups sit in a store outside the machine, as encrypted 4 MiB cells. When a machine is down, a snapshot is restored onto another machine as a new copy and started. Anything written after that snapshot is not in it."
+        },
+        "rows": {
+          "restore": {
+            "heading": "Your app comes back on a healthy site",
+            "body": "Pick one snapshot from a store outside the failed site and restore it on another machine as a new copy. Anything written after that snapshot is not in it."
+          },
+          "offsite": {
+            "heading": "Only the changed cells travel offsite",
+            "body": "Backups go to a store on another site, and only the changed 4 MiB cells are uploaded, not the whole disk."
+          },
+          "monitor": {
+            "heading": "A failing backup site shows up early",
+            "body": "A machine's backup status lists every destination with its last run and result, so a stale site is seen before you need it."
+          }
         }
       },
       "failoverTesting": {
@@ -5139,6 +5279,20 @@
         },
         "mechanism": {
           "note": "The drill restores the newest snapshot onto the standby machine as a separate copy and checks its health. Production keeps serving the whole time. Deleting the drill copy gives the standby's disk back."
+        },
+        "rows": {
+          "drill": {
+            "heading": "Test the recovery plan without touching production",
+            "body": "The newest snapshot is restored on a standby machine as a separate copy, while the live app keeps serving."
+          },
+          "checks": {
+            "heading": "Every service gets its own pass or fail",
+            "body": "The drill copy has to pass each service's health check. You fix the gaps before a real outage finds them."
+          },
+          "cleanup": {
+            "heading": "The standby gets its disk back",
+            "body": "Delete the drill copy when you are done, and the space it used is free again."
+          }
         }
       },
       "backupVerification": {
@@ -5366,6 +5520,20 @@
         },
         "mechanism": {
           "note": "A test restore brings the snapshot back from the store under a throwaway name, compares it with the source and deletes it. Snapshots climb from unverified (nothing checked yet) to verified (stored pieces match their hashes) to proven (a restore opened real content)."
+        },
+        "rows": {
+          "testRestore": {
+            "heading": "A test restore shows the backup opens",
+            "body": "The snapshot comes back from the store under a throwaway name and is compared with the source. The copy is deleted afterwards."
+          },
+          "checkCadence": {
+            "heading": "Every run is spot-checked, and each repository gets a full check",
+            "body": "After each run, a few random pieces of the snapshot are checked against their recorded hashes. A daily check re-hashes one repository in full, taking each in turn."
+          },
+          "failureReaches": {
+            "heading": "A failed backup or check reaches you",
+            "body": "It reaches the owner and admins as a daily digest email. The machine's health check flags a failed check or a backup that fell behind and exits non-zero."
+          }
         }
       },
       "vulnerabilityManagement": {
@@ -5600,6 +5768,20 @@
               "refs": [6, 7, 0]
             }
           ]
+        },
+        "rows": {
+          "copy": {
+            "heading": "Try the fix on a copy of production first",
+            "body": "Apply the fix to the copy and run your tests against real data and settings. Then check that the hole is closed and nothing else broke."
+          },
+          "verdict": {
+            "heading": "Know which apps are really exposed",
+            "body": "Each running container gets a verdict: exposed, vulnerable but unreachable, unaffected or unknown. You start with the ones that matter."
+          },
+          "promote": {
+            "heading": "The live change waits for your passkey",
+            "body": "Promoting the copy to production waits for a passkey, a device sign-in that approves exactly that command, once. The old data stays as a backup copy."
+          }
         }
       },
       "aiPentesting": {
@@ -5779,6 +5961,20 @@
               "refs": [5, 8, 0]
             }
           ]
+        },
+        "rows": {
+          "copy": {
+            "heading": "Your attack tools hit a copy, not production",
+            "body": "Fork production into a copy with its own Docker and network, then point your own tools at it. Rediacc supplies the copy; the attacker is yours."
+          },
+          "reach": {
+            "heading": "Choose what the copy can reach",
+            "body": "By default the copy reaches only container registries, and it can be set to reach nothing at all. A read-only copy cannot be changed by the attack, so a hole that needs writes stays hidden."
+          },
+          "delete": {
+            "heading": "Fix what the test found, then delete the copy",
+            "body": "The copy starts without the repository's stored secrets, but credentials built into an image or a volume come along. Delete it when the test is done."
+          }
         }
       },
       "encryption": {
@@ -6037,6 +6233,20 @@
         },
         "mechanism": {
           "note": "Each repository gets its own random key, kept in your config and not on Rediacc’s servers. Forks share their parent’s key. With autostart, a key file also stays on the machine so the repo can start after a reboot. A lost key means the data cannot be recovered."
+        },
+        "rows": {
+          "key": {
+            "heading": "Your key opens the data, not ours",
+            "body": "The repository is a LUKS disk image and its key is kept in your config. Rediacc's servers do not hold it."
+          },
+          "perRepo": {
+            "heading": "Each repository has its own key",
+            "body": "Creating a repository makes a random key of its own. Forks share their parent's key."
+          },
+          "backups": {
+            "heading": "Backups leave your machine as ciphertext",
+            "body": "Only encrypted cells reach the backup store, so the store holds ciphertext it cannot read."
+          }
         }
       },
       "continuousSecurityTesting": {
@@ -6195,6 +6405,20 @@
               "refs": [2, 4, 0]
             }
           ]
+        },
+        "rows": {
+          "schedule": {
+            "heading": "Every running container checked on your schedule",
+            "body": "The check compares the versions your running containers use with one advisory, as often as your scheduler runs the command. It only reads, so the live systems are not changed."
+          },
+          "signed": {
+            "heading": "An advisory is verified before its check runs",
+            "body": "The signature is checked first, then a read-only probe looks at versions, settings and exposure. The probe attacks nothing."
+          },
+          "scanner": {
+            "heading": "A finding opens a case, and AI proposes the fix",
+            "body": "Fix with AI starts a team chat that proposes a fix, and it asks before every change to the live app. For a deeper test, make a copy for your own scanner and delete it afterwards."
+          }
         }
       },
       "auditTrail": {
@@ -6414,6 +6638,20 @@
         },
         "mechanism": {
           "note": "Every line of the audit log carries the hash of the line before it, so an edited or removed line breaks the chain. One command checks the whole chain and names the first line that does not match."
+        },
+        "rows": {
+          "chain": {
+            "heading": "An edited log line shows up",
+            "body": "Each line carries the hash of the line before it, so an edited or deleted line breaks the chain. One command names the first line that does not match."
+          },
+          "events": {
+            "heading": "Config changes, refusals and secret reveals are logged",
+            "body": "Every config change, refusal and secret reveal made through rdc is written to the log, and it is on by default. Read it narrowed by time, path, or human versus agent."
+          },
+          "portal": {
+            "heading": "Sign-ins and account events are recorded too",
+            "body": "The portal keeps its own record of sign-ins and account events, next to the rdc log."
+          }
         }
       },
       "dataSovereignty": {
@@ -6600,6 +6838,20 @@
         },
         "mechanism": {
           "note": "Each repository's key stays in your config, not on Rediacc's servers, and the backup store sees only encrypted data. Who may open the config is managed on the portal's Members page."
+        },
+        "rows": {
+          "keys": {
+            "heading": "The keys stay on your side",
+            "body": "A repository's key is made on your side and kept in your config. Rediacc's servers do not hold it."
+          },
+          "host": {
+            "heading": "Run on servers you choose",
+            "body": "Use local servers, an EU cloud, or both. Add a Linux server you reach over SSH, and one command prepares it."
+          },
+          "prove": {
+            "heading": "See where your config lives",
+            "body": "One command shows whether the config is encrypted and, for a synced config, its data region. Secrets stay hidden unless a person asks to reveal them."
+          }
         }
       },
       "rapidRecovery": {
@@ -6836,6 +7088,24 @@
         },
         "mechanism": {
           "note": "Every snapshot keeps its time. A restore picks the last one from before the attack and brings it back as a new copy, containers, data and settings together, then starts it. The attacked copy stays as it is for the investigation."
+        },
+        "rows": {
+          "lastClean": {
+            "heading": "Come back from the last snapshot before the attack",
+            "body": "Every snapshot keeps its time, so you pick the last one taken before the attack. The newest backup may already hold the attacker's changes."
+          },
+          "sixtyThreeSeconds": {
+            "heading": "A 4 GB repository came back in 63 seconds",
+            "body": "That was Rediacc's own disaster-recovery test (October 2026), onto a fresh server, before its apps started. The restore then waits for the services' health checks."
+          },
+          "evidenceKept": {
+            "heading": "The attacked copy stays for the investigation",
+            "body": "A restore is a new copy, so nothing is rebuilt over the attacked one. On paid plans, declaring an incident holds its records and keeps a copy of the attacked repository."
+          },
+          "deleteWaits": {
+            "heading": "The attacker cannot erase the backups first",
+            "body": "Machines cannot delete their backups. A delete waits 7 days by default and can be undone."
+          }
         }
       },
       "kubernetesClusterMobility": {
@@ -7019,6 +7289,16 @@
         },
         "mechanism": {
           "note": "Each node of a cluster runs from an image file, so a cluster moves or forks as a set of images. A rehearsal can check a throwaway copy on the target first. A single-node cluster fork took about 85 s in our lab."
+        },
+        "rows": {
+          "move": {
+            "heading": "A cluster moves as one set of images",
+            "body": "Each node runs from an image file and each volume is a Ceph image. Move the set and the apps, config and data come with it."
+          },
+          "fork": {
+            "heading": "Fork a running cluster while it keeps serving",
+            "body": "One command clones every image copy-on-write. A single-node cluster forked in about 85 seconds in our lab."
+          }
         }
       },
       "vendorLockIn": {
@@ -7221,6 +7501,20 @@
         },
         "mechanism": {
           "note": "The bulk copy runs while the app serves; only the last changes move during the short stop. In the recorded live migration tutorial, a 2 GB repo moved with 20.5 s of downtime. The data stays in standard Linux storage, so there is no export step."
+        },
+        "rows": {
+          "move": {
+            "heading": "Leave with one command and a short stop",
+            "body": "The bulk copy runs while the app serves, then it stops briefly for the last changes. A 2 GB repository moved with 20.5 s of downtime in the recorded tutorial."
+          },
+          "formats": {
+            "heading": "Standard tools open your data",
+            "body": "Each repository is a LUKS-encrypted disk image on btrfs, both built into Linux. There is no export step."
+          },
+          "anyLinux": {
+            "heading": "Any Linux machine can be the new home",
+            "body": "No cloud-specific setup is needed. Add a Linux machine you reach over SSH, and one command prepares it."
+          }
         }
       },
       "leadMagnetModal": {
@@ -7447,6 +7741,24 @@
               "refs": [0, 0, 0, 8, 0, 0]
             }
           ]
+        },
+        "rows": {
+          "sharedBlocks": {
+            "heading": "Ten copies of production share one set of disk blocks",
+            "body": "Each copy points at the original's blocks, and only what it changes takes new space. A copy you are done with is deleted."
+          },
+          "copyServes": {
+            "heading": "The copy of a 2 GB repository serves in about 12 seconds",
+            "body": "In a recorded run, 64 ms copied the data and 168 ms mounted the fork's disk. Most of the rest, 8.5 s, was the app's own start."
+          },
+          "goBack": {
+            "heading": "Going back is checking out a commit you saved",
+            "body": "When a change breaks the copy, check out the last good commit as a new copy. A saved commit stays as it was."
+          },
+          "clusterCopy": {
+            "heading": "A whole Kubernetes cluster copies in about 85 seconds",
+            "body": "rdc cluster fork copies the cluster with its data in our test lab, and the parent keeps serving. No re-provisioning and no re-seeding."
+          }
         }
       },
       "forCtos": {
@@ -7629,6 +7941,24 @@
               "refs": [11, 0, 0, 0, 0, 0]
             }
           ]
+        },
+        "rows": {
+          "drill": {
+            "heading": "A drill copy passes its health check while production serves",
+            "body": "Restore the backup onto a spare machine as a copy, and check that it comes up healthy. Then delete the copy."
+          },
+          "encryptedStore": {
+            "heading": "The backup store holds only encrypted data",
+            "body": "Backups upload only the parts that changed, to the hosted store by default or to a bucket you register. The keys stay in your config."
+          },
+          "exitIsCopy": {
+            "heading": "Moving to another provider is a copy",
+            "body": "The data sits on a filesystem you own, in standard Linux storage. The app keeps serving during the bulk copy, then stops briefly for the last changes."
+          },
+          "clusterMove": {
+            "heading": "A running cluster copies with its data in about 85 seconds",
+            "body": "In our test lab, rdc cluster fork copied a cluster while the parent kept serving. The nodes and their volumes come up together."
+          }
         }
       },
       "forCeos": {
@@ -7820,6 +8150,24 @@
               "refs": [10, 11, 12, 13, 0]
             }
           ]
+        },
+        "rows": {
+          "cleanRestore": {
+            "heading": "After an attack, the last clean snapshot comes back as a new copy",
+            "body": "It is checked for health before it goes live. In Rediacc's October 2026 disaster-recovery test, a 4 GB repository came back onto a fresh server in 63 s."
+          },
+          "keysStayHome": {
+            "heading": "The keys stay in your company's config",
+            "body": "Backups leave your machines only as encrypted data. The store holds ciphertext and cannot read it."
+          },
+          "freeToLeave": {
+            "heading": "Changing provider starts with a copy you make yourself",
+            "body": "Your data sits on your own filesystem in standard Linux storage. The app keeps serving while the bulk copy runs."
+          },
+          "deleteWaits": {
+            "heading": "A backup delete can be undone for 7 days",
+            "body": "Machines cannot delete their backups. A delete waits a server-enforced window, 7 days by default, and can be undone inside it."
+          }
         }
       },
       "forAiAgents": {
@@ -7984,6 +8332,24 @@
               "url": "https://agents.md"
             }
           ]
+        },
+        "rows": {
+          "oneShape": {
+            "heading": "The agent reads every reply the same way",
+            "body": "Every rdc reply is one JSON envelope in the same shape, and output switches to JSON by itself without a terminal. The agent works on a copy directly."
+          },
+          "listsTools": {
+            "heading": "The agent lists the tools itself",
+            "body": "Connected to the MCP server, an agent gets typed tools for the operations and calls them by name. It can also read each command group's help, which lists every subcommand and option."
+          },
+          "checkOnCopy": {
+            "heading": "The agent checks the fix on a copy before production",
+            "body": "It forks the app, applies the fix and runs the health check on the copy. Production keeps serving."
+          },
+          "passkeyOnce": {
+            "heading": "A passkey approves one command, once",
+            "body": "The command that changes production waits for a person. The approval is void if the target changed."
+          }
         }
       }
     },
@@ -9340,6 +9706,382 @@
             "text": "Its services start and pass health checks"
           }
         ]
+      },
+      "pentestReach": {
+        "alt": "A test tool attacks three copies of one app: the first reaches only a container registry, the second reaches nothing, and the third has locked, read-only data.",
+        "legend": [
+          {
+            "tone": "fork",
+            "text": "Test copy, own Docker and network"
+          },
+          {
+            "tone": "muted",
+            "text": "Default: container registries only"
+          },
+          {
+            "tone": "progress",
+            "text": "Or no outbound traffic at all"
+          },
+          {
+            "tone": "warning",
+            "text": "Read-only data the attack cannot change"
+          },
+          {
+            "tone": "failed",
+            "text": "Your own tool attacking"
+          }
+        ]
+      },
+      "advisoryProbe": {
+        "alt": "A signed advisory passes a signature check, then a read-only probe looks at a running container's versions, settings and exposure without writing anything.",
+        "legend": [
+          {
+            "tone": "progress",
+            "text": "Signed advisory, checked first"
+          },
+          {
+            "tone": "done",
+            "text": "Signature verified"
+          },
+          {
+            "tone": "muted",
+            "text": "Read-only probe, writes nothing"
+          },
+          {
+            "tone": "original",
+            "text": "Versions, settings and exposure"
+          }
+        ]
+      },
+      "exposureVerdicts": {
+        "alt": "One advisory is compared with four running containers, and each gets a verdict: exposed, vulnerable but unreachable, unaffected or unknown.",
+        "legend": [
+          {
+            "tone": "failed",
+            "text": "Exposed"
+          },
+          {
+            "tone": "warning",
+            "text": "Vulnerable but unreachable"
+          },
+          {
+            "tone": "done",
+            "text": "Unaffected"
+          },
+          {
+            "tone": "muted",
+            "text": "Unknown, could not be read"
+          }
+        ]
+      },
+      "pipelineAlwaysCleanup": {
+        "alt": "A pipeline enrolls, forks a copy and tests it; the test fails, the cleanup step still runs and the copy is deleted.",
+        "legend": [
+          {
+            "tone": "done",
+            "text": "Step done"
+          },
+          {
+            "tone": "failed",
+            "text": "Test failed"
+          },
+          {
+            "tone": "progress",
+            "text": "Cleanup step always runs"
+          },
+          {
+            "tone": "muted",
+            "text": "Copy deleted"
+          }
+        ]
+      },
+      "rapidRecoveryEvidence": {
+        "alt": "The attacked repository stays on the machine as it was, under a hold, while a snapshot from the store comes back beside it as a new copy whose services each pass a check.",
+        "legend": [
+          {
+            "tone": "failed",
+            "text": "The attacked copy, kept as it was"
+          },
+          {
+            "tone": "warning",
+            "text": "Incident hold on its records"
+          },
+          {
+            "tone": "muted",
+            "text": "Snapshot from the encrypted store"
+          },
+          {
+            "tone": "fork",
+            "text": "New copy, each service checked"
+          }
+        ]
+      },
+      "instantRecoveryTargets": {
+        "alt": "A snapshot from the encrypted store comes back as a new copy beside the broken repository, or on a second machine instead; the broken one stays until it is deleted.",
+        "legend": [
+          {
+            "tone": "failed",
+            "text": "The broken repository stays for a look"
+          },
+          {
+            "tone": "muted",
+            "text": "Snapshot in the encrypted store"
+          },
+          {
+            "tone": "fork",
+            "text": "New copy, here or on another machine"
+          }
+        ]
+      },
+      "retentionNewestKept": {
+        "alt": "A row of snapshots: a clean-up strikes the oldest, while the newest proven and the newest verified snapshot are ringed and stay.",
+        "legend": [
+          {
+            "tone": "failed",
+            "text": "Past the rules, listed for deletion"
+          },
+          {
+            "tone": "original",
+            "text": "Snapshots the rules keep"
+          },
+          {
+            "tone": "done",
+            "text": "Newest verified and newest proven stay"
+          }
+        ]
+      },
+      "retentionRuleChange": {
+        "alt": "A rule changes to keep three monthly snapshots instead of six; the three outside it wait out the delete window, can be brought back, and only then are removed.",
+        "legend": [
+          {
+            "tone": "progress",
+            "text": "Rule changed to keep fewer"
+          },
+          {
+            "tone": "warning",
+            "text": "Waiting the delete window"
+          },
+          {
+            "tone": "done",
+            "text": "Can be undone inside the window"
+          },
+          {
+            "tone": "muted",
+            "text": "Removed after the window"
+          }
+        ]
+      },
+      "backupCheckCadence": {
+        "alt": "Three lanes: after each run a few random pieces are checked, each day one repository is checked in full before the next one's turn, and on demand a test restore is compared with the source.",
+        "legend": [
+          {
+            "tone": "progress",
+            "text": "Every run: a few random pieces"
+          },
+          {
+            "tone": "done",
+            "text": "Daily: one repository in full, in turn"
+          },
+          {
+            "tone": "fork",
+            "text": "On demand: a test restore"
+          }
+        ]
+      },
+      "backupFailureAlert": {
+        "alt": "A failed backup sends a daily digest email to the account, and the machine's health check flags it with a non-zero exit that stops a script.",
+        "legend": [
+          {
+            "tone": "failed",
+            "text": "A failed backup or check"
+          },
+          {
+            "tone": "progress",
+            "text": "Daily digest email to owners and admins"
+          },
+          {
+            "tone": "warning",
+            "text": "Health check exits non-zero"
+          }
+        ]
+      },
+      "changedCellsOffsite": {
+        "alt": "A disk drawn as cells: only the four changed cells travel to a store at another site, where they are kept encrypted; the unchanged cells stay behind.",
+        "legend": [
+          {
+            "tone": "progress",
+            "text": "Changed 4 MiB cells travel"
+          },
+          {
+            "tone": "original",
+            "text": "Unchanged cells stay behind"
+          },
+          {
+            "tone": "muted",
+            "text": "Encrypted at the other site"
+          }
+        ]
+      },
+      "openFormats": {
+        "alt": "A repository drawn as layers, a LUKS-encrypted image on btrfs, opened by standard Linux tools with the key from the config.",
+        "legend": [
+          {
+            "tone": "original",
+            "text": "Repository on btrfs, built into Linux"
+          },
+          {
+            "tone": "muted",
+            "text": "LUKS image, standard encryption"
+          },
+          {
+            "tone": "warning",
+            "text": "Key from your config"
+          },
+          {
+            "tone": "progress",
+            "text": "Standard Linux tools open it"
+          }
+        ]
+      },
+      "auditEvents": {
+        "alt": "Three rdc commands, a config change, a refusal and a secret reveal, each write a line to one log that is on by default and filtered by time, path and actor.",
+        "legend": [
+          {
+            "tone": "progress",
+            "text": "Config change"
+          },
+          {
+            "tone": "warning",
+            "text": "Refusal"
+          },
+          {
+            "tone": "failed",
+            "text": "Secret reveal"
+          },
+          {
+            "tone": "done",
+            "text": "On by default"
+          }
+        ]
+      },
+      "serverChoice": {
+        "alt": "One terminal reaches local servers, an EU cloud, or both, over SSH, with one setup command.",
+        "legend": [
+          {
+            "tone": "original",
+            "text": "Local servers"
+          },
+          {
+            "tone": "muted",
+            "text": "EU cloud servers, or both"
+          },
+          {
+            "tone": "progress",
+            "text": "One setup command over SSH"
+          }
+        ]
+      },
+      "repoKeys": {
+        "alt": "Three repositories, each locked with a key of its own from the config, and a fork beside the first that shares its parent's key.",
+        "legend": [
+          {
+            "tone": "warning",
+            "text": "One key per repository, in your config"
+          },
+          {
+            "tone": "original",
+            "text": "Each repository locked with its key"
+          },
+          {
+            "tone": "fork",
+            "text": "A fork shares its parent's key"
+          }
+        ]
+      },
+      "devopsCheckout": {
+        "alt": "A row of saved commits with the last good one ringed and a later broken one; a new copy is checked out from the good commit while the original keeps serving.",
+        "legend": [
+          {
+            "tone": "done",
+            "text": "Last good commit, saved as it was"
+          },
+          {
+            "tone": "failed",
+            "text": "Later change that broke the copy"
+          },
+          {
+            "tone": "fork",
+            "text": "New copy checked out from it"
+          },
+          {
+            "tone": "original",
+            "text": "Original keeps serving"
+          }
+        ]
+      },
+      "agentMcpTools": {
+        "alt": "An agent asks the MCP server for its tools, gets a list of typed tools back, calls one by name and receives one JSON reply; a browser dashboard beside it is crossed out.",
+        "legend": [
+          {
+            "tone": "progress",
+            "text": "Typed tools listed, one called by name"
+          },
+          {
+            "tone": "original",
+            "text": "One call, one JSON reply"
+          },
+          {
+            "tone": "muted",
+            "text": "No browser dashboard needed"
+          }
+        ]
+      },
+      "backupSiteStatus": {
+        "alt": "A machine's backup status lists three destinations with their last run and result: two fresh with a check, one stale with a clock.",
+        "legend": [
+          {
+            "tone": "muted",
+            "text": "Each destination, last run and result"
+          },
+          {
+            "tone": "done",
+            "text": "Fresh destination"
+          },
+          {
+            "tone": "warning",
+            "text": "Stale destination"
+          }
+        ]
+      },
+      "portalRecord": {
+        "alt": "The hash-linked rdc log beside the portal's separate record of sign-ins and account events.",
+        "legend": [
+          {
+            "tone": "progress",
+            "text": "rdc log, each line linked"
+          },
+          {
+            "tone": "original",
+            "text": "Portal record: sign-ins, account events"
+          }
+        ]
+      },
+      "clusterFork": {
+        "alt": "A running cluster and its fork side by side: every node image and volume is cloned copy-on-write, while the parent keeps answering its health checks.",
+        "legend": [
+          {
+            "tone": "original",
+            "text": "The running cluster, nodes and volumes"
+          },
+          {
+            "tone": "fork",
+            "text": "The fork, sharing blocks until changed"
+          },
+          {
+            "tone": "done",
+            "text": "The parent keeps answering health checks"
+          }
+        ]
       }
     },
     "shell": {
@@ -9413,24 +10155,26 @@
       },
       "ai": {
         "exposure": "Exposure to known exploited vulnerability",
-        "safeCopy": "Fix tried on a safe copy",
+        "safeCopy": "A final copy gets the fix",
         "waiting": "Waiting for your passkey",
         "signs": "Passkey signs exactly one command",
         "copyClean": "Copy checked: not exposed",
-        "snapshot": "Snapshot before touching production",
+        "snapshot": "A saved copy comes first",
         "fixed": "Production fixed and checked again",
         "asks": "Asks before it changes anything",
         "paused": "Shop paused behind a maintenance page",
         "promoted": "The fix is live, orders reopen",
         "switched": "Visitors now reach the fixed version",
         "reported": "Only reported, nothing changed",
-        "scope": "Asks approval scope and copy network",
+        "scope": "Asks two questions before the copy",
         "scopeOnly": "Asks what one approval covers",
-        "click": "One click starts the copy",
+        "click": "One click starts the test copy",
         "dataLoss": "Asks again before losing any data",
-        "signsPlan": "One passkey approves the plan",
+        "signsPlan": "One passkey approves the whole plan",
         "promotedCopy": "The fixed version is now live",
-        "skipped": "Skipped with a reason, nothing changed"
+        "skipped": "Skipped with a reason, nothing changed",
+        "saved": "Saved copy first, then your passkey",
+        "restarted": "billing-api restarts on the fixed version"
       },
       "forkWindows": {
         "address": "Fork live at its own address",
@@ -9451,13 +10195,14 @@
       "osUpdate": {
         "copy": "Updates tried on a mail copy",
         "asks": "Asks how live mail gets them",
-        "snapshot": "Snapshot before touching live mail",
+        "snapshot": "Saved copy before live mail changes",
         "dataLoss": "Asks again before losing any mail",
         "waiting": "Waiting for your passkey",
         "signs": "Passkey signs exactly one command",
         "updated": "Live mail updated, every message kept",
         "swapped": "The tested copy is now live",
-        "deleted": "Copy deleted, live mail unchanged"
+        "deleted": "Copy deleted, live mail unchanged",
+        "liveChecked": "Live mail checked: healthy"
       },
       "backupCheck": {
         "status": "Reads each repo's newest backup",
@@ -9475,7 +10220,7 @@
       "sheet": "Use your passkey to approve this one command",
       "note": "A passkey tap approved this one command.",
       "accepted": "Passkey accepted",
-      "approve": "Approve"
+      "approve": "Approve this step"
     },
     "nav": {
       "previous": "Previous step",
@@ -9538,7 +10283,7 @@
         "recheck": "Re-check: not exposed",
         "promoted": "Fixed: the copy with v2.4.1 now serves as billing-api",
         "unchanged": "Changed: nothing, as asked",
-        "lostOrders": "Orders after 14:02: only in the backup fork"
+        "lostOrders": "Orders after 14:02: only in the kept old copy"
       }
     },
     "stage": {
@@ -9560,7 +10305,10 @@
       "otherDemo": "In this demo, pick one of the options above",
       "yourTurn": "Your turn: pick an answer",
       "picking": "Picking the recommended answer",
-      "typing": "Typing a different answer"
+      "typing": "Typing a different answer",
+      "follow": "The demo answers with the marked option",
+      "asked": "The AI asked: {{question}}",
+      "answered": "You answered: {{answer}}"
     }
   },
   "aiPage": {

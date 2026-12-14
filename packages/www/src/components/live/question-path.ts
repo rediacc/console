@@ -47,9 +47,13 @@ export interface AskingChat {
   path?: string;
 }
 
-/** A frame of a path, with the card's beat when it shows. */
+/**
+ * A frame of a path, with the card's beat when it shows: the chat's card asking and picking, or a follow-up card of
+ * the answer (the fix's approval scope, the copy's network, a data-loss step) shown docked with the answer the
+ * path plays marked (`follow`).
+ */
 export interface AskFrame extends ChatFrame {
-  ask?: 'asking' | 'picking';
+  ask?: 'asking' | 'picking' | 'follow';
 }
 
 /** The card's beats, in milliseconds. */
@@ -154,8 +158,9 @@ export function typedEndOf(chars: number): number {
 
 /**
  * The asking frame of a chat's frames: the last frame of the first reply that asks (-1 without a card). A later
- * reply of an answer may ask a follow-up card (the fix's approval scope and egress, a data-loss step): it is drawn
- * as asked and answered in the messages, never docked.
+ * reply of an answer may ask a follow-up card (the fix's approval scope and egress, a data-loss step): askFramesOf
+ * docks it for its reading time with the path's answer marked (cards fix 2026-12-14, item 3: "Asking a question"
+ * alone hid what was asked).
  */
 export function askingIndexOf(frames: readonly ChatFrame[]): number {
   const first = frames.findIndex((f) => f.messages.at(-1)?.question !== undefined);
@@ -185,7 +190,10 @@ function withoutCard(frame: ChatFrame): ChatFrame {
   return { ...frame, messages: [...frame.messages.slice(0, -1), rest] };
 }
 
-/** A chat's frames with the card's two beats (no change without a card). */
+/**
+ * A chat's frames with the card's two beats, and a follow-up card's frame (its asking reply, complete: each is one
+ * step) held for its reading time (no change without a card).
+ */
 export function askFramesOf(frames: readonly ChatFrame[], pickingMs: number): AskFrame[] {
   const at = askingIndexOf(frames);
   if (at < 0) return [...frames];
@@ -194,7 +202,14 @@ export function askFramesOf(frames: readonly ChatFrame[], pickingMs: number): As
     ...frames.slice(0, at).map(withoutCard),
     { ...asking, ask: 'asking', ms: askingMsOf(frames, at) },
     { ...asking, ask: 'picking', ms: pickingMs },
-    ...frames.slice(at + 1),
+    ...frames
+      .slice(at + 1)
+      .map(
+        (f, i): AskFrame =>
+          f.messages.at(-1)?.question
+            ? { ...f, ask: 'follow', ms: askingMsOf(frames, at + 1 + i) }
+            : f
+      ),
   ];
 }
 

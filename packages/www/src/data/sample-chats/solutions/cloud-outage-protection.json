@@ -3,7 +3,7 @@
   "title": "Bring shop up in Paris",
   "family": "backup-vault",
   "fixture": "backup-restore",
-  "source": "backup restore with an explicit snapshot id: contract.json backup restore; a snapshot id skips the probe of the down source machine (packages/cli/src/commands/backup-restore-chunk.ts:188-244); id shape backup-restore-chunk.ts:37. Cards v2 (2026-12-14): an agent restore is always judged a grand change (PLAN-sma-chat-loop LOOP:32), so it waits for the passkey (planned flow, operator decision 2026-12-14 a; CL13). No card: the person named what to restore, and the passkey approval is the decision (alignment study rule 6).",
+  "source": "backup restore with an explicit snapshot id: contract.json backup restore; a snapshot id skips the probe of the down source machine (packages/cli/src/commands/backup-restore-chunk.ts:188-244); id shape backup-restore-chunk.ts:37. Cards v2 (2026-12-14): an agent restore is always judged a grand change (PLAN-sma-chat-loop LOOP:32), so it waits for the passkey (planned flow, operator decision 2026-12-14 a; CL13). No card: the person named what to restore, and the passkey approval is the decision (alignment study rule 6). Cards fix (2026-12-14): rdc machine health par-1 reads first and runs on its own (a read, autonomy.ts severity none).",
   "intent": {
     "worry": "Our cloud region is down and shop must run somewhere",
     "result": "shop restored on another machine from a named snapshot.",
@@ -17,10 +17,35 @@
     },
     {
       "role": "assistant",
-      "text": "Restoring shop on par-1 from the 02:00 snapshot needs your passkey.",
+      "text": "par-1 is healthy and can take shop. Restoring shop there from the 02:00 snapshot needs your passkey.",
+      "runs": [
+        {
+          "toolCallId": "r1",
+          "runId": "run-cloud-outage-protection-r1",
+          "pathKey": "machine health",
+          "commandLine": "rdc machine health par-1",
+          "ok": true,
+          "summary": "par-1  healthy, room for shop"
+        }
+      ],
       "steps": [
         {
-          "textChars": 67,
+          "calls": [
+            {
+              "toolCallId": "r1",
+              "toolName": "machine_health",
+              "input": {
+                "name": "par-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cloud-outage-protection-r1",
+              "output": "par-1  healthy, room for shop"
+            }
+          ]
+        },
+        {
+          "textChars": 100,
           "calls": [
             {
               "toolCallId": "c1",

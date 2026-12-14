@@ -31,6 +31,7 @@ export const PATH_FAMILY: Readonly<Record<string, string>> = {
   'repo migrate': 'transfer',
   'repo admin autostart list': 'inspect',
   'repo promote': 'traffic',
+  'repo status': 'inspect',
   'repo route reset': 'traffic',
   'repo route switch': 'traffic',
   'repo thaw': 'lifecycle',

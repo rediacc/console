@@ -15,7 +15,9 @@
  *      disclosures, each from its section: the timeline with the problem and its cited numbers (`problem`), the
  *      mechanism (`techDiff`, with the page's own note and picture, mechanism.ts), the comparison
  *      (`competitorComparison`).
- *   5. The sources, the related solutions (`exploreSolutions`: the `related` constellation with the click-to-play
+ *   5. The showcase rows (`<page>.rows`, rows.ts): a heading, a short body and a large picture each, the picture
+ *      side alternating as on the AI page; a page with no rows in the catalog renders none.
+ *   6. The sources, the related solutions (`exploreSolutions`: the `related` constellation with the click-to-play
  *      player) and the closing band with the free Community account (`bottomCta`).
  *
  * Persona pages can adopt it by passing their own subtree in `content` with the same shape (hero, proof,
@@ -41,6 +43,8 @@ import SolutionConstellation from './SolutionConstellation.astro';
 import RunStill from '../live/RunStill.astro';
 import { relatedSlugs } from './constellation';
 import { mechanismOf } from './mechanism';
+import { rowsOf } from './rows';
+import FeatureShowcase from '../visual/FeatureShowcase.astro';
 
 interface Props {
   lang: Language;
@@ -94,6 +98,10 @@ const showMechanism =
 const showComparison =
   Boolean(content.comparison?.features?.length) && Boolean(competitors && competitors.length > 0);
 const hasDetails = showProblem || showMechanism || showComparison;
+// The showcase rows (rows.ts). A run picture is a synthetic fixture: the first one says so once, as the hero's
+// chat does, because a page with a diagram hero has no caption above it.
+const rows = rowsOf(lang, contentPath);
+const firstRunRow = rows.find((row) => row.picture?.kind === 'run')?.key;
 // What a visitor installs and where, once per page under the steps (round 2 review: "what I install, where, what
 // it needs"): the shared solutions.template.requirements words, from docs/requirements.
 ---
@@ -196,6 +204,36 @@ const hasDetails = showProblem || showMechanism || showComparison;
   )
 }
 
+{
+  rows.length > 0 && (
+    <div class="spt-rows">
+      {rows.map((row, i) => (
+        <FeatureShowcase heading={row.heading} body={row.body} reverse={i % 2 === 1} id={`${slug}-${row.key}`}>
+          {row.picture && (
+            <div slot="visual">
+              {row.picture.kind === 'run' ? (
+                <figure class="spt-row-run">
+                  <RunStill lang={lang} picture={row.picture.still} />
+                  {row.key === firstRunRow && (
+                    <figcaption class="spt-row-caption">
+                      {t(
+                        'solutions.template.illustration',
+                        'An illustration with made-up names. Numbers with a source are measured; the rest are examples.'
+                      )}
+                    </figcaption>
+                  )}
+                </figure>
+              ) : (
+                <DiagramFigure slug={row.picture.slug} alt={row.picture.alt} legend={row.picture.legend} />
+              )}
+            </div>
+          )}
+        </FeatureShowcase>
+      ))}
+    </div>
+  )
+}
+
 <SPSources items={references} title={t('solutions.references.title', 'Sources')} />
 
 {
@@ -279,6 +317,24 @@ const hasDetails = showProblem || showMechanism || showComparison;
   .spt-mechanism-run {
     margin: 0;
     min-width: 0;
+  }
+
+  /* The showcase rows sit on the page band between the steps (white) and the sources. */
+  .spt-rows {
+    background: var(--color-bg);
+  }
+
+  /* A row's run picture at rest, with the one illustration caption under the first. */
+  .spt-row-run {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .spt-row-caption {
+    margin-top: var(--space-3);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
   }
 
   /* The shared "What you need" line under the steps: small, centred, the commands in code. */

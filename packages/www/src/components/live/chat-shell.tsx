@@ -10,6 +10,7 @@
  * - `useHoldMoment`: a held row's approve button and the passkey moment that presses it.
  * - `usePlayPair`: the move's machine pair, one per play, reported to the player for the recents' titles.
  * - `heldStepOf`, `passkeyHeldIn`: the held row, and whether it waits for the passkey.
+ * - `FreshRows`: the rows drawn last in the frame; a picture under any other row shows its end (ChatRunReplay.tsx).
  * - `ChatRunReplay`: a run picture under a story's command row, re-exported from here on purpose. It is small, and in
  *   the player's first JavaScript it keeps the story's lazy chunk under the deferred ceiling (the story chunk sits
  *   behind an import() beside the video player's, check:ci-client-bundle-budget).
@@ -18,17 +19,26 @@ import { ChatBarView } from '@rediacc/account-ui/chat/ChatBarView';
 import { ChatMessageList } from '@rediacc/account-ui/chat/ChatMessageList';
 import { type ChatStep, chatStepsOf } from '@rediacc/account-ui/chat/message-steps';
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
-import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { ApproveButtonSlot } from './ApproveButtonSlot';
 import type { ChatHost } from './chat-host';
 import { useFollowNewest } from './chat-scroll';
+import { FreshRows, freshRowsOf } from './fresh-rows';
 import type { PasskeyText } from './HomeChatPlayer';
 import { CLICK_REASON } from './hold-reasons';
 import { type PasskeyBeat, PasskeyMoment } from './PasskeyMoment';
 import { pairValues } from './regions';
 import { StepNav } from './StepNav';
 import type { SceneTimeline } from './scene-progress';
-import { progressOf, type StepCaptions } from './step-captions';
+import type { StepCaptions } from './step-captions';
 import { useRegionPair } from './use-region-pair';
 import { useSceneRing, useStateTimer } from './use-scene-ring';
 
@@ -82,9 +92,10 @@ export function useChatTimeline<S>(
 }
 
 /**
- * The step control under the bar: the chat's caption beats, led by the player's chat count (or, in a player of one
- * chat, by the step count before the first caption: "Step 1 of 9 · Ask in plain words"). A step past either end hands
- * over to the player (`step` returns null there); a step pauses autoplay.
+ * The step control under the bar: the chat's caption beats, led by the player's chat count. Before the first caption
+ * the intro line shows alone, its dots none current: it carries no "Step 1", which the first caption then repeated
+ * (cards fix 2026-12-14, item 7). A step past either end hands over to the player (`step` returns null there); a
+ * step pauses autoplay.
  */
 export function ChatNav<S>({
   captions,
@@ -130,7 +141,7 @@ export function ChatNav<S>({
         index={index}
         playing={play.auto}
         noToggle={reduced}
-        prefix={host.prefix || (index < 0 ? progressOf(captions, 0).count : undefined)}
+        prefix={host.prefix}
         line={index < 0 ? (captions.intro ?? '') : undefined}
         lead={lead}
         ring={reduced ? undefined : ring}
@@ -178,19 +189,42 @@ export function ChatView({
   useEffect(() => {
     scrollRef.current?.querySelector('[role="log"]')?.setAttribute('aria-live', 'off');
   });
+  useLayoutEffect(() => wordsOf(scrollRef.current));
+  // The newest step's rows: only their pictures may still play (cards fix 2026-12-14, item 1).
+  const fresh = useMemo(() => freshRowsOf(messages), [messages]);
   return (
     <div ref={viewRef} className="lv-demo__view lv-fade" data-fading={fading ? 'true' : 'false'}>
       <div ref={scrollRef} className="lv-demo__scroll">
-        <ChatMessageList
-          messages={messages}
-          renderStep={renderStep}
-          {...(showQuestions ? { showQuestions } : {})}
-        />
+        <FreshRows.Provider value={fresh}>
+          <ChatMessageList
+            messages={messages}
+            renderStep={renderStep}
+            {...(showQuestions ? { showQuestions } : {})}
+          />
+        </FreshRows.Provider>
         {end}
       </div>
       {over}
     </div>
   );
+}
+
+/**
+ * Each command's words as unbreakable spans, so a narrow row wraps a command only between its words, never inside
+ * `billing-api@fra-1` (cards fix 2026-12-14, item 8; live-cards.css). The row's <code> holds one string, which React
+ * writes as the element's text: a new command replaces the spans, and the next frame splits it again.
+ */
+function wordsOf(root: HTMLElement | null) {
+  for (const code of root?.querySelectorAll('[data-testid="ai-command"] code') ?? []) {
+    if (code.childElementCount > 0) continue;
+    code.replaceChildren(
+      ...(code.textContent ?? '').split(' ').flatMap((word, i) => {
+        const span = document.createElement('span');
+        span.textContent = word;
+        return i > 0 ? [' ', span] : [span];
+      })
+    );
+  }
 }
 
 /** The bar: a picture of the portal's input, inert and hidden from assistive technology. */

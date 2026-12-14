@@ -19,15 +19,15 @@ type Cue = readonly [step: string, at: CueAnchor];
 /** Per chat and answer: the captions in order, each with the frame it starts at. */
 export const PATH_CAPTIONS: Readonly<Record<string, Readonly<Record<string, readonly Cue[]>>>> = {
   'fix-a-cve': {
+    // Every answer of the card plays the same number of steps, so the count never shrinks after the pick (cards fix
+    // 2026-12-14, item 7); the skip, typed by the visitor, ends at once.
     rehearse: [
       ['exposure', 'row:c1'],
       ['asks', 'asking'],
       ['scope', 'ask:q2'],
-      ['safeCopy', 'row:c2'],
       ['click', 'held'],
       ['copyClean', 'row:c4'],
-      ['snapshot', 'row:c6'],
-      ['waiting', 'lastHeld'],
+      ['saved', 'row:c6'],
       ['signs', 'lastApproval'],
       ['fixed', 'row:c8'],
     ],
@@ -38,17 +38,16 @@ export const PATH_CAPTIONS: Readonly<Record<string, Readonly<Record<string, read
       ['snapshot', 'row:c2'],
       ['waiting', 'held'],
       ['signs', 'approval'],
+      ['restarted', 'resolved'],
       ['fixed', 'row:c4'],
     ],
     'promote-copy': [
       ['exposure', 'row:c1'],
       ['asks', 'asking'],
       ['scope', 'ask:q2'],
-      ['safeCopy', 'row:c2'],
       ['click', 'held'],
       ['copyClean', 'row:c4'],
-      ['dataLoss', 'ask:q3'],
-      ['waiting', 'lastHeld'],
+      ['dataLoss', 'ask:q4'],
       ['signs', 'lastApproval'],
       ['promotedCopy', 'row:c7'],
     ],
@@ -56,8 +55,7 @@ export const PATH_CAPTIONS: Readonly<Record<string, Readonly<Record<string, read
       ['exposure', 'row:c1'],
       ['asks', 'asking'],
       ['scope', 'ask:q2'],
-      ['waiting', 'held'],
-      ['signsPlan', 'approval'],
+      ['signsPlan', 'held'],
       ['paused', 'resolved'],
       ['safeCopy', 'row:c3'],
       ['copyClean', 'row:c5'],
@@ -92,6 +90,7 @@ export const PATH_CAPTIONS: Readonly<Record<string, Readonly<Record<string, read
       ['waiting', 'held'],
       ['signs', 'approval'],
       ['deleted', 'resolved'],
+      ['liveChecked', 'row:c4'],
     ],
   },
 };

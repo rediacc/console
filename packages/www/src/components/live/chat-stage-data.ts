@@ -6,23 +6,34 @@
 import { loadUiResources } from '@rediacc/account-ui';
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
 import type { SampleChat } from '../../data/sample-chats';
+import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
 import type { ChatRun } from './ChatRunReplay';
 import { omitRunData, RUN_DATA_OMIT, runDataOf, SCENARIO } from './chat-run-data';
 import { fixtureFileOf, isReplayFamily, paceOf, type ReplayFamily } from './family-replay-data';
 import type { ChatNotes, LiveChat } from './LiveChatDemo';
 import { familyRunOf, pictureRunOf } from './picture-run';
 import { replayRun } from './replay-props';
-import { CVE_SUMMARY_TEXT } from './step-captions';
+import { ANSWER_TEXT, CVE_SUMMARY_TEXT } from './step-captions';
 
 type Translate = (key: string, fallback?: string) => string;
 type Catalog = Readonly<Record<string, unknown>>;
 
-/** The portal strings for a page: its language over English, as the islands read them. */
+/**
+ * The portal strings for a page: its language over English, as the islands read them; the answered record's two
+ * lines are the site's own (step-captions.ts ANSWER_TEXT).
+ */
 export async function chatStrings(lang: string) {
   const [en, local] = await Promise.all([loadUiResources('en'), loadUiResources(lang)]);
   const catalog: Catalog = { ...(en.console ?? {}), ...(local.console ?? {}) };
   const storage: Catalog = { ...(en.configStorage ?? {}), ...(local.configStorage ?? {}) };
-  return { aiChat: local.aiChat, aiTimeline: local.aiTimeline, catalog, storage };
+  const { t } = createTranslator(lang as Language);
+  const aiChat = {
+    ...local.aiChat,
+    questionAsked: t(...ANSWER_TEXT.questionAsked),
+    questionAnswer: t(...ANSWER_TEXT.questionAnswer),
+  };
+  return { aiChat, aiTimeline: local.aiTimeline, catalog, storage };
 }
 
 /** The few named strings of a catalog object, never the whole namespace. */

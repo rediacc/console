@@ -5,7 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { parseRdcCommand } from '../../../../../scripts/lib/cli-reference-catalog.js';
 import { SOLUTION_PAGES } from '../../../../config/solution-pages';
-import { chatForkProblems, chatHoldProblems, NOTHING_LOST } from '../../__tests__/hold-rules';
+import {
+  chatClaimProblems,
+  chatForkProblems,
+  chatHoldProblems,
+  chatReadFirstProblems,
+  NOTHING_LOST,
+} from '../../__tests__/hold-rules';
 import { SampleChatSchema, sampleChats } from '../../index';
 
 /**
@@ -218,6 +224,11 @@ describe('solution sample chats', () => {
 
     it('waits for the passkey on a live change and a delete, and for nothing on a read, fork or snapshot', () => {
       expect(chatHoldProblems(chat)).toEqual([]);
+    });
+
+    it('reads first, then asks for the passkey; tells a result only after the check it rests on', () => {
+      expect(chatReadFirstProblems(chat)).toEqual([]);
+      expect(chatClaimProblems(chat)).toEqual([]);
     });
 
     it('runs a fork before a path changes the live repo, when it asks a card', () => {
