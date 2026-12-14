@@ -52,25 +52,6 @@ const PP = 'pages.personaPages.';
 
 const MECHANISM: RowPicture = { kind: 'mechanism' };
 const diagram = (key: string): RowPicture => ({ kind: 'diagram', key });
-const run = (
-  family: StillPicture['family'],
-  fixture: string,
-  data?: StillPicture['data']
-): RowPicture => ({
-  kind: 'run',
-  family,
-  fixture,
-  data,
-});
-const fork = (parent: string, copy: string): RowPicture => ({
-  kind: 'run',
-  family: 'cow-clone',
-  fixture: 'repo-fork',
-  set: 'fork',
-  data: { parent, fork: copy },
-});
-const restore = (artifact: string, as: string, machine: string): RowPicture =>
-  run('backup-vault', 'backup-restore', { artifact, as, machine });
 
 /**
  * Each page's row pictures, by its catalog path, then by row key. Filled by the lead from the copy tracks'
@@ -78,54 +59,45 @@ const restore = (artifact: string, as: string, machine: string): RowPicture =>
  * page's own chat uses (as in mechanism.ts). No two rows of a page share a picture.
  */
 export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPicture>>>> = {
+  // Rows review r1: no row draws a run or status card any more, and a picture is shared between pages only
+  // where the claim is the same (forkTimeline: the measured fork timing, on three pages).
   // Copies that share the original's blocks.
   [`${SP}environmentCloning`]: {
-    fork: MECHANISM,
+    // The fork run stays in the page's mechanism disclosure; the row shows the measured timing.
+    fork: diagram('forkTimeline'),
     perTask: diagram('forDevops'),
-    // A copy not yet started: it takes only its own changes on disk (the lifecycle family is not drawn on the site).
-    startLater: diagram('infrastructureCosts'),
+    startLater: diagram('copyStartLater'),
   },
   [`${SP}productionParity`]: {
     data: MECHANISM,
-    running: run('inspect', 'synthetic', {
-      repo: 'billing-api',
-      machine: 'fra-1',
-    }),
-    ready: fork('billing-api', 'billing-api:debug'),
+    running: diagram('liveContainers'),
+    ready: diagram('forkTimeline'),
   },
   [`${SP}infrastructureCosts`]: {
     changes: MECHANISM,
-    delete: run('destructive', 'frames', { repo: 'shop:loadtest' }),
-    find: run('inspect', 'synthetic', {
-      repo: 'shop:loadtest',
-      machine: 'fra-1',
-    }),
+    delete: diagram('spaceReturned'),
+    find: diagram('copiesWithSizes'),
   },
   [`${SP}aiPentesting`]: {
     copy: MECHANISM,
     reach: diagram('pentestReach'),
-    delete: run('destructive', 'frames', { repo: 'shop:pentest' }),
+    delete: diagram('secretsStripped'),
   },
   [`${SP}safeOsTesting`]: {
     copyFirst: MECHANISM,
-    wholeApp: fork('mail', 'mail:patch-test'),
-    // The chat deletes mail:patch-test@par-1 when the test ends.
-    smallCopy: run('destructive', 'frames', { repo: 'mail:patch-test' }),
+    wholeApp: diagram('wholeAppCopy'),
+    smallCopy: diagram('smallCopyDisk'),
   },
   [`${SP}integrations`]: {
-    // The pipeline's own fork (the chat forks shop --tag pr-482); the mechanism shows the whole lane.
-    pipeline: fork('shop', 'shop:pr-482'),
+    pipeline: diagram('ciJobCopy'),
     cleanup: diagram('pipelineAlwaysCleanup'),
-    health: run('health-check', 'synthetic', {
-      repo: 'shop:pr-482',
-      machine: 'fra-1',
-    }),
+    health: diagram('exitCodeGate'),
   },
   [`${PP}forDevops`]: {
-    sharedBlocks: MECHANISM,
-    copyServes: fork('billing-api', 'billing-api:upgrade'),
+    sharedBlocks: diagram('devopsManyCopies'),
+    copyServes: diagram('forkTimeline'),
     goBack: diagram('devopsCheckout'),
-    clusterCopy: diagram('clusterFork'),
+    clusterCopy: diagram('clusterNoReprovision'),
   },
   // Findings and fixes.
   [`${SP}continuousSecurityTesting`]: {
@@ -134,40 +106,33 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
     scanner: diagram('watchOver'),
   },
   [`${SP}vulnerabilityManagement`]: {
-    // The fix on a copy, as the chat makes it (billing-api --tag fix).
-    copy: fork('billing-api', 'billing-api:fix'),
+    copy: diagram('patchTestClosed'),
     verdict: diagram('exposureVerdicts'),
-    promote: diagram('approvals'),
+    promote: diagram('promoteKeepsOld'),
   },
   [`${PP}forAiAgents`]: {
     oneShape: MECHANISM,
     listsTools: diagram('agentMcpTools'),
-    checkOnCopy: run('health-check', 'synthetic', {
-      repo: 'billing-api:fix',
-      machine: 'fra-1',
-    }),
+    checkOnCopy: diagram('agentFixOnCopy'),
     passkeyOnce: diagram('approvals'),
   },
   // Backups.
   [`${SP}immutableBackups`]: {
     delayedDelete: MECHANISM,
-    changedCells: {
-      kind: 'run',
-      family: 'backup-vault',
-      fixture: 'frames',
-      set: 'backup',
-    },
-    restoreWhole: diagram('instantRecovery'),
+    changedCells: diagram('backupRunsIncremental'),
+    restoreWhole: diagram('storeSurvivesRestore'),
   },
   [`${SP}rapidRecovery`]: {
     lastClean: MECHANISM,
-    sixtyThreeSeconds: restore('shop', 'shop-clean', 'fra-1'),
+    sixtyThreeSeconds: diagram('restoreMeasured'),
     evidenceKept: diagram('rapidRecoveryEvidence'),
-    deleteWaits: diagram('immutableBackups'),
+    // The row's claim (copy track RFC): a machine's own grant can only add backups.
+    deleteWaits: diagram('createOnly'),
   },
   [`${SP}instantRecovery`]: {
+    // The page's own picture: containers, data, settings and network back from one snapshot.
     wholeBack: MECHANISM,
-    healthChecked: restore('billing-api', 'billing-api-restored', 'ams-1'),
+    healthChecked: diagram('restoreHealthGate'),
     whereItLands: diagram('instantRecoveryTargets'),
   },
   [`${SP}retentionCompliance`]: {
@@ -181,38 +146,30 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
     failureReaches: diagram('backupFailureAlert'),
   },
   [`${SP}cloudOutageProtection`]: {
-    // The chat's restore: shop back on par-1.
-    restore: restore('shop', 'shop', 'par-1'),
+    // The failed site, the outside store, the app restored on a healthy site.
+    restore: MECHANISM,
     offsite: diagram('changedCellsOffsite'),
     monitor: diagram('backupSiteStatus'),
   },
   [`${SP}failoverTesting`]: {
-    // The chat's drill: shop restored on hel-1 as shop-drill.
-    drill: restore('shop', 'shop-drill', 'hel-1'),
-    checks: run('health-check', 'synthetic', {
-      repo: 'shop-drill',
-      machine: 'hel-1',
-    }),
-    cleanup: run('destructive', 'frames', { repo: 'shop-drill' }),
+    // Production serving beside the drill on the standby.
+    drill: MECHANISM,
+    checks: diagram('perServiceVerdicts'),
+    cleanup: diagram('standbyDiskFreed'),
   },
   [`${PP}forCtos`]: {
-    // The drill as a diagram; the run picture is the page's mechanism.
-    drill: diagram('failoverTesting'),
-    encryptedStore: diagram('encryption'),
-    exitIsCopy: run('transfer', 'migrate', {
-      repo: 'shop',
-      source: 'fra-1',
-      target: 'hel-1',
-      bytes: 2_147_483_648,
-    }),
-    clusterMove: diagram('kubernetesClusterMobility'),
+    drill: diagram('ctoDrillCycle'),
+    encryptedStore: diagram('ctoStoreChoice'),
+    exitIsCopy: diagram('ctoProviderCopy'),
+    // The row's claim (copy track RFC): agents get fewer rights, and every decision is logged.
+    clusterMove: diagram('agentRightsLog'),
   },
   [`${PP}forCeos`]: {
-    // The page plays the rapid-recovery chat: the last clean snapshot back as a new copy.
-    cleanRestore: diagram('rapidRecovery'),
-    keysStayHome: diagram('dataSovereignty'),
-    freeToLeave: diagram('vendorLockIn'),
-    deleteWaits: diagram('immutableBackups'),
+    // One flow each, three legend lines at most.
+    cleanRestore: diagram('ceoRecover'),
+    keysStayHome: diagram('ceoKeys'),
+    freeToLeave: diagram('ceoLeave'),
+    deleteWaits: diagram('ceoDeleteUndo'),
   },
   // Moves.
   [`${SP}kubernetesClusterMobility`]: {
@@ -222,22 +179,12 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
   [`${SP}vendorLockIn`]: {
     move: MECHANISM,
     formats: diagram('openFormats'),
-    // Any Linux machine reached over SSH (the machine-lifecycle family is not drawn on the site).
-    anyLinux: diagram('serverChoice'),
+    anyLinux: diagram('plainLinuxBox'),
   },
   [`${SP}migrationSafety`]: {
     encrypted: MECHANISM,
-    failsafe: run('transfer', 'migrate', {
-      repo: 'billing-api',
-      source: 'fra-1',
-      target: 'hel-1',
-      bytes: 2_147_483_648,
-    }),
-    status: run('inspect', 'synthetic', {
-      repo: 'billing-api',
-      machine: 'fra-1',
-      size: '2 GB',
-    }),
+    failsafe: diagram('failedMove'),
+    status: diagram('moveStatusFirst'),
   },
   // Keys and the audit chain.
   [`${SP}auditTrail`]: {
@@ -248,17 +195,12 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
   [`${SP}dataSovereignty`]: {
     keys: MECHANISM,
     host: diagram('serverChoice'),
-    // The values the page's chat shows (rdc config show).
-    prove: run('inspect', 'synthetic', {
-      name: 'acme',
-      encrypted: 'master-password',
-      dataRegion: 'eu',
-    }),
+    prove: diagram('configWhereLives'),
   },
   [`${SP}encryption`]: {
     key: MECHANISM,
     perRepo: diagram('repoKeys'),
-    backups: diagram('changedCellsOffsite'),
+    backups: diagram('cellsLockedBeforeLeave'),
   },
 };
 
