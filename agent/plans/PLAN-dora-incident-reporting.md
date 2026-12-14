@@ -202,7 +202,7 @@ A future regime (for example a Japan or Turkey profile) is one directory under `
 ## Tasks
 
 ### Phase 1 -- regime registry, calendars, templates and catalog groundwork
-Wire: none -- data, catalog concepts and library code with no caller yet
+Wire: none -- data, catalog concepts and library code with no caller yet; DR7 edits partner-facing explainer text only
 
 - [ ] DR1 [writer] Regime registry and NIS2 adapter (D1, D3): `regimes/types.ts`, `regimes/registry.ts`, `regimes/nis2/regime.ts` wrapping `incidentClocks`, `clockState` and `IncidentReport` unchanged, a contract test over every registered regime, and a test-only fixture regime that passes the contract with no code outside its own directory.
   Owns: packages/shared/src/incident/regimes/types.ts, packages/shared/src/incident/regimes/registry.ts, packages/shared/src/incident/regimes/nis2/**, packages/shared/src/incident/__tests__/regime-registry.test.ts
@@ -237,7 +237,7 @@ Wire: none -- data, catalog concepts and library code with no caller yet
   Depends on: operator.
   Accept: `test -s private/account/docs/security/provider-incident-on-call.md && grep -c "4 hours" private/account/docs/security/provider-incident-on-call.md` rc 0 with a count of at least 1; the operator's approval of the note quoted in the tick.
 ### Phase 2 -- clocks, schema, entitlement and services
-Wire: none -- services and routes stay unreachable until the Phase 3 surfaces call them
+Wire: none -- services stay unreachable until the Phase 3 surfaces call them; DR20's root-only, elevated admin routes are mounted in this phase
 
 - [ ] DR9 [writer] DORA clocks (D3): `regimes/dora/clocks.ts` registered in `regimes/dora/regime.ts`, one test case per paragraph of 2025/301 Art. 5: classified 1 hour after awareness gives initial at plus 5 hours; 22 hours after gives plus 24 hours; 30 hours after gives plus 34 hours; intermediate at initial submission plus 72 hours; recovery after the last intermediate gives `update_due`; final at the latest intermediate plus one month with month-end clamping; Saturday due gives Monday 12:00 local relaxed due when not strict and only the strict due when strict; the final report relaxed even when strict; a Friday holiday chain rolls to the next working day; a customer override date applies; DST changes in the local zone; strict always listed first.
   Owns: packages/shared/src/incident/regimes/dora/clocks.ts, packages/shared/src/incident/regimes/dora/regime.ts, packages/shared/src/incident/__tests__/dora-clocks.test.ts
