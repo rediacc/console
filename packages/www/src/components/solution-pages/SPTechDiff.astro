@@ -1,5 +1,6 @@
 ---
 import { resolveDisclosureThumb } from '../../utils/disclosure-thumb';
+import { keepUnits } from './units';
 
 interface Props {
   /** Button label, from the shared `solutions.disclosure.*` nouns. */
@@ -79,14 +80,14 @@ const rows = techDiff?.rows ?? [];
 
     <div class="sp-disclosure-pop" id={popId} popover="auto" role="dialog" aria-labelledby={titleId}>
       <h3 class="sp-disclosure-pop-title" id={titleId}>{popTitle}</h3>
-      {bare && techDiff && <p class="sp-disclosure-pop-lead" set:html={techDiff.description} />}
+      {bare && techDiff && <p class="sp-disclosure-pop-lead" set:html={keepUnits(techDiff.description)} />}
 
     {/* The page's mechanism as a picture and a few words. The drawing is textless (operator
         decision L4) and inlined so its `--illustration-*` tokens resolve against the page. */}
     {(runPicture || mechanismNote) && (
       <div class="sp-mechanism-page">
         {runPicture && <slot />}
-        {mechanismNote && <p class="sp-mechanism-note">{mechanismNote}</p>}
+        {mechanismNote && <p class="sp-mechanism-note">{keepUnits(mechanismNote)}</p>}
       </div>
     )}
     {techDiff && rows.length > 0 && (
@@ -102,11 +103,11 @@ const rows = techDiff?.rows ?? [];
           <tr>
             <td class="sp-tech-detail-cell">
               <span class="sp-tech-detail-cell-label" aria-hidden="true">{techDiff.traditionalLabel}</span>
-              {row.traditional}
+              {keepUnits(row.traditional)}
             </td>
             <td class="sp-tech-detail-cell">
               <span class="sp-tech-detail-cell-label" aria-hidden="true">{techDiff.rediaccLabel}</span>
-              {row.rediacc}
+              {keepUnits(row.rediacc)}
             </td>
           </tr>
         ))}

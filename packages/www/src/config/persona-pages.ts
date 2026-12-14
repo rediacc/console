@@ -85,18 +85,18 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     role: 'property',
     sections: without('proof'),
     competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva', 'Zerto'],
+    // The restore drill (shop from fra-1 onto the standby hel-1), to match the headline's "Recovery you can
+    // rehearse"; the page's step commands use the same names.
     template: {
       hero: {
         kind: 'chat',
-        chat: 'vendor-lock-in',
-        recent: { key: 'move', en: 'Move mail to another city' },
+        chat: 'failover-testing',
+        recent: { key: 'failoverDrill', en: 'Run a restore drill on a standby' },
       },
     },
-    // Fits the move chat it plays today; with the failover-testing card chat (fact-check, personas) it becomes
-    // "Can we prove a restore works before anyone asks?".
     worry: {
       key: 'pages.personaPages.forCtos.worry',
-      en: 'I need a way off this cloud without a long outage.',
+      en: 'Can we prove a restore works before anyone asks?',
     },
     secondary: {
       href: EXTERNAL_LINKS.SCHEDULE_CONSULTATION,
@@ -135,11 +135,13 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     sections: without('proof'),
     // Two kinds of tool, not named vendors: the repo holds no vendor sources for agent tooling.
     competitors: ['Web dashboard', 'Cloud CLI'],
+    // The agent's own run: it checks the advisory, tries the fix on a copy, and the production step waits for a
+    // person's passkey (fix-a-cve). The recent names it from the agent's side.
     template: {
       hero: {
         kind: 'chat',
         chat: 'vulnerability-management',
-        recent: { key: 'cve', en: 'Known exploited vulnerabilities on Frankfurt' },
+        recent: { key: 'agentFix', en: 'Let an agent fix the exposed app on a copy' },
       },
     },
     worry: {

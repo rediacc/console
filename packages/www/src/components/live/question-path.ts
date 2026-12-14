@@ -28,7 +28,6 @@ import {
   type LiveState,
   readingMsOf,
 } from './live-sequence';
-import type { StepCaptions } from './step-captions';
 
 /** What one pick plays (the sample chat's branch, src/data/sample-chats ChatBranch). */
 export interface AskBranch {
@@ -311,20 +310,4 @@ export function runScript(
   return () => {
     for (const id of ids) timers.clearTimeout(id);
   };
-}
-
-/**
- * The step control's captions before the answer (`open`): the steps up to the card's (those whose cue is at or
- * before the asking frame `askAt`) and the count without a total. The cues stay whole, so "next" from the card
- * still plays on into the default answer.
- */
-export function openCaptionsOf(
-  captions: StepCaptions,
-  cues: readonly number[] | undefined,
-  askAt: number
-): StepCaptions {
-  const open = captions.card?.stepOpen;
-  if (!open || !cues || askAt < 0) return captions;
-  const trunk = cues.filter((cue) => cue <= askAt).length;
-  return { ...captions, items: captions.items.slice(0, trunk), progress: open };
 }

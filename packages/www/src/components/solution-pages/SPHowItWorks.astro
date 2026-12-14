@@ -2,6 +2,7 @@
 import { getIcon } from './icons';
 import SPCloneSpark from './SPCloneSpark.astro';
 import type { SolutionRole } from '../../config/solution-pages';
+import { keepUnits } from './units';
 
 interface Service {
   name: string;
@@ -96,7 +97,7 @@ const { howItWorks, visuals = true } = Astro.props;
             <span class="sp-step-number-badge">{i + 1}</span>
           </div>
           <h3>{step.title}</h3>
-          <p>{step.description}</p>
+          <p>{keepUnits(step.description)}</p>
           {/* Each token unbreakable (a hyphen is a break point otherwise: `--destination` broke as "-- destination"),
               the spaces between them the only places a line may wrap. */}
           {step.command && (

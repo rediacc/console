@@ -94,6 +94,8 @@ const showMechanism =
 const showComparison =
   Boolean(content.comparison?.features?.length) && Boolean(competitors && competitors.length > 0);
 const hasDetails = showProblem || showMechanism || showComparison;
+// What a visitor installs and where, once per page under the steps (round 2 review: "what I install, where, what
+// it needs"): the shared solutions.template.requirements words, from docs/requirements.
 ---
 
 <section class="spt-hero">
@@ -135,6 +137,12 @@ const hasDetails = showProblem || showMechanism || showComparison;
 {
   has('howItWorks') && content.howItWorks && (
     <SPHowItWorks howItWorks={content.howItWorks} role={role} visuals={false}>
+      <p class="spt-needs">
+        <strong>{t('solutions.template.requirements.title')}</strong>{' '}
+        {t('solutions.template.requirements.text')}{' '}
+        <code>{t('solutions.template.requirements.command')}</code>{' '}
+        <a href={`/${lang}/docs/requirements`}>{t('solutions.template.requirements.linkLabel')}</a>
+      </p>
       {hasDetails && (
         <div class="spt-details">
           {showProblem && (
@@ -271,6 +279,38 @@ const hasDetails = showProblem || showMechanism || showComparison;
   .spt-mechanism-run {
     margin: 0;
     min-width: 0;
+  }
+
+  /* The shared "What you need" line under the steps: small, centred, the commands in code. */
+  .spt-needs {
+    max-width: 44rem;
+    margin: var(--space-10) auto 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    text-align: center;
+    color: var(--color-text-secondary);
+  }
+
+  .spt-needs code {
+    padding: 1px 5px;
+    border: 1px solid var(--sp-border-light);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-alt);
+    font-family: var(--sp-font-mono);
+    font-size: 0.95em;
+    white-space: nowrap;
+  }
+
+  .spt-needs strong {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--color-heading);
+  }
+
+  .spt-needs a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   /* The disclosures sit in one row under the steps, centred, wrapping on a narrow screen. */

@@ -183,14 +183,13 @@ export const CVE_SUMMARY_TEXT = {
  * The question card's website lines (QuestionChat.tsx), keys `visual.question.*`: the "Something else" field's
  * tooltip where the demo cannot type an order; the cue on the card while it waits for the visitor, and the cue
  * that says the demo itself answers when nobody picks (blind panel QC: the pointer read as the visitor's own
- * click); the step count before the answer, when the path's length is not known yet.
+ * click).
  */
 export const QUESTION_TEXT = {
   otherDemo: ['visual.question.otherDemo', 'In this demo, pick one of the options above'],
   yourTurn: ['visual.question.yourTurn', 'Your turn: pick an answer'],
   picking: ['visual.question.picking', 'Picking the recommended answer'],
   typing: ['visual.question.typing', 'Typing a different answer'],
-  stepOpen: ['visual.question.stepOpen', 'Step {{current}}'],
 } as const;
 
 export type CardWords = { -readonly [K in keyof typeof QUESTION_TEXT]: string };

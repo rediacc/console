@@ -1398,6 +1398,38 @@
   transform: rotate(-135deg);
 }
 
+/*
+ * A solution page's hero (SolutionTemplate.astro): the canvas is tall and the worry is the first frame's only
+ * content, so the person stands above a larger cloud (pages review r2: about 60% of the window read as empty at
+ * Step 1). The question types in the input below it meanwhile.
+ */
+.spt-hero-stage .lv-intent[data-size='large'] {
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.spt-hero-stage .lv-intent[data-size='large'] .lv-intent__figure {
+  height: 112px;
+  stroke-width: 1.5;
+}
+
+.spt-hero-stage .lv-intent[data-size='large'] .lv-cloud {
+  max-width: min(92%, 28rem);
+  padding: var(--space-3) var(--space-5);
+  font-size: 18px;
+  text-align: center;
+}
+
+/* The tail on the cloud's top edge, toward the person above it. */
+.spt-hero-stage .lv-intent[data-size='large'] .lv-cloud::after,
+[dir='rtl'] .spt-hero-stage .lv-intent[data-size='large'] .lv-cloud::after {
+  top: -6px;
+  inset-inline-start: calc(50% - 5px);
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+  transform: rotate(45deg);
+}
+
 /* The user bubble appears as the cloud fades out. */
 .lv-demo__scroll [data-role='user'] {
   animation: lv-fade-in 250ms ease-out;

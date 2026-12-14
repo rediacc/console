@@ -177,7 +177,13 @@
     },
     "template": {
       "stageLabel": "The Rediacc console playing a sample chat",
-      "illustration": "An illustration with made-up names. Numbers with a source are measured; the rest are examples."
+      "illustration": "An illustration with made-up names. Numbers with a source are measured; the rest are examples.",
+      "requirements": {
+        "title": "What you need",
+        "text": "The rdc command-line tool on a workstation (macOS, Linux or Windows), and a Linux server it reaches over SSH, with a sudo user and at least 20 GB of free disk. Ubuntu 24.04 is recommended. One command installs Docker and the rest on the server.",
+        "command": "rdc machine setup server-1",
+        "linkLabel": "Read the requirements"
+      }
     }
   },
   "whyNow": {
@@ -2971,13 +2977,7 @@
           "statCallouts": [
             {
               "number": "69%",
-              "text": "of developers lose 8+ hours weekly to tooling inefficiencies",
-              "source": "Atlassian 2024",
-              "ref": 1
-            },
-            {
-              "number": "$6.9M/yr",
-              "text": "cost of developer inefficiency per 500 developers",
+              "text": "of developers lose 8 or more hours a week to inefficiencies",
               "source": "Atlassian 2024",
               "ref": 1
             }
@@ -3017,17 +3017,19 @@
               "title": "Run",
               "description": "A developer runs one command. No ticket to file. Only risky steps wait for a passkey, a device sign-in that approves exactly one command.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade-test --up"
+              "command": "rdc repo fork billing-api --tag upgrade --up"
             },
             {
               "title": "Copy",
-              "description": "A copy of production starts: the same app, settings and data as at the moment of the copy. The original keeps serving.",
-              "icon": "copy"
+              "description": "A copy of production starts: the same app, settings and data as at the moment of the copy. The original keeps serving, and one command shows the copy’s state.",
+              "icon": "copy",
+              "command": "rdc repo status billing-api:upgrade"
             },
             {
               "title": "Work",
               "description": "Work on the copy and delete it when the test is done. Production is not changed.",
-              "icon": "code"
+              "icon": "code",
+              "command": "rdc repo delete billing-api:upgrade"
             }
           ]
         },
@@ -3095,9 +3097,9 @@
         },
         "bottomCta": {
           "title": "Give developers their time back",
-          "description": "Clone the first app in seconds on a free Community account.",
-          "primaryCta": "Create a free Community account",
-          "command": "rdc repo fork production --tag my-first-clone"
+          "description": "Clone the first app in seconds. Create a free account.",
+          "primaryCta": "Create free account",
+          "command": "rdc repo fork billing-api --tag upgrade --up"
         },
         "references": {
           "items": [
@@ -3196,14 +3198,7 @@
         "problem": {
           "title": "Always-on environments burn money",
           "description": "An environment that is used 8 hours a day, 5 days a week is used for 40 of the 168 hours in a week. The other hours are billed too. Servers sit idle nights, weekends and holidays, and that money is gone for nothing.",
-          "statCallouts": [
-            {
-              "number": "$6.9M/yr",
-              "text": "cost of developer inefficiency per 500 developers",
-              "source": "Atlassian 2024",
-              "ref": 1
-            }
-          ],
+          "statCallouts": [],
           "timeline": {
             "oldLabel": "Always-on test servers",
             "oldSteps": [
@@ -3294,7 +3289,7 @@
             {
               "name": "Stops or removes idle environments on its own",
               "values": ["check", "check", "check", "Deleted by a command or a pipeline step"],
-              "refs": [2, 4, 5, 0]
+              "refs": [1, 3, 4, 0]
             },
             {
               "name": "Where an idle environment costs money",
@@ -3304,22 +3299,18 @@
                 "Railway’s hosted platform",
                 "Your servers: disk for its changes, until deleted"
               ],
-              "refs": [6, 3, 7, 0]
+              "refs": [5, 2, 6, 0]
             }
           ]
         },
         "bottomCta": {
-          "title": "Cut infrastructure costs today",
+          "title": "Pay for copies only while you use them",
           "description": "On-demand copies are built in. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo fork production --tag dev-loadtest"
+          "command": "rdc repo fork shop --tag loadtest --up"
         },
         "references": {
           "items": [
-            {
-              "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"For an organization with 500 developers, losing 8 hours per week costs roughly $6.9 million over the course of a year.\"",
-              "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
             {
               "text": "Stopped codespaces are automatically deleted after a configurable retention period (0-30 days, default 30).",
               "url": "https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces"
@@ -3367,16 +3358,10 @@
           "description": "The test setup never quite matches the real one. Different OS. Different settings. Different data. So the code passes every test, then breaks the moment real users hit it. Those bugs hide for days. They cost real money. And they only exist because dev and production don't match.",
           "statCallouts": [
             {
-              "number": "182x",
-              "text": "more frequent deployments by elite performers vs. low performers",
-              "source": "DORA State of DevOps, 2024",
-              "ref": 1
-            },
-            {
               "number": "69%",
-              "text": "of developers lose 8+ hours weekly to maintenance and environment issues",
+              "text": "of developers lose 8 or more hours a week to inefficiencies",
               "source": "Atlassian 2024",
-              "ref": 2
+              "ref": 1
             }
           ],
           "timeline": {
@@ -3418,8 +3403,9 @@
             },
             {
               "title": "Develop",
-              "description": "Build and test against real production data. The settings, files and rows are the ones production had at the moment of the copy.",
-              "icon": "terminal"
+              "description": "Open a shell in the copy, then build and test against real production data. The settings, files and rows are the ones production had at the moment of the copy.",
+              "icon": "terminal",
+              "command": "rdc term connect billing-api:debug"
             },
             {
               "title": "Deploy",
@@ -3470,12 +3456,12 @@
                 "Built from the code",
                 "Copied from the running system"
               ],
-              "refs": [7, 3, 10, 11, 0]
+              "refs": [6, 2, 9, 10, 0]
             },
             {
               "name": "Runs on your own servers",
               "values": ["cross", "check", "cross", "cross", "rediacc"],
-              "refs": [0, 4, 0, 0, 0]
+              "refs": [0, 3, 0, 0, 0]
             },
             {
               "name": "Time to a ready environment",
@@ -3486,7 +3472,7 @@
                 "Instant previews",
                 "About 12 s, app start included"
               ],
-              "refs": [8, 9, 5, 6, 0]
+              "refs": [7, 8, 4, 5, 0]
             }
           ]
         },
@@ -3494,14 +3480,10 @@
           "title": "Debug on a copy of production",
           "description": "Match production from day one. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo fork production --tag dev --up"
+          "command": "rdc repo fork billing-api --tag debug --up"
         },
         "references": {
           "items": [
-            {
-              "text": "DORA (Google Cloud), \"Accelerate State of DevOps Report,\" 2024. \"Elite performers deploy 182 times more frequently, suffer an 8 times lower change failure rate, and recover from failed deployments 2,293 times faster than their low-performing peers.\"",
-              "url": "https://dora.dev/research/2024/dora-report/"
-            },
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"Sixty-nine percent of developers are losing eight hours or more per week to inefficiencies.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
@@ -3565,15 +3547,15 @@
         }
       },
       "integrations": {
-        "label": "CI/CD Integrations",
-        "blurb": "Plug into the existing workflow",
+        "label": "CI Pipelines",
+        "blurb": "Fork production in every CI run",
         "meta": {
-          "title": "CI/CD Integrations - Fork Production From Any Pipeline | Rediacc",
+          "title": "CI Pipelines - Fork Production in Every Run | Rediacc",
           "description": "Fork production from any pipeline that can run the CLI, test on the copy with real data, then delete it.",
           "keywords": "CI/CD integration, GitLab CI, GitHub Actions, pipeline, production copy, test environment, pipeline automation"
         },
         "hero": {
-          "title": "Plug into the existing workflow",
+          "title": "Fork production in every CI run",
           "line": "A pipeline that can run the CLI forks production, tests on the copy and deletes it afterwards."
         },
         "problem": {
@@ -3582,19 +3564,7 @@
           "statCallouts": [
             {
               "number": "69%",
-              "text": "of developers lose 8+ hours weekly to tooling inefficiencies",
-              "source": "Atlassian 2024",
-              "ref": 1
-            },
-            {
-              "number": "182x",
-              "text": "more frequent deployments by elite performers vs. low performers",
-              "source": "DORA State of DevOps, 2024",
-              "ref": 2
-            },
-            {
-              "number": "$6.9M/yr",
-              "text": "cost of developer inefficiency per 500 developers",
+              "text": "of developers lose 8 or more hours a week to inefficiencies",
               "source": "Atlassian 2024",
               "ref": 1
             }
@@ -3628,20 +3598,21 @@
           "steps": [
             {
               "title": "Connect",
-              "description": "The job signs in with an API token and a machine secret. A token is tied to its first IP address, so use a self-hosted runner or a fixed IP.",
-              "icon": "git-branch"
+              "description": "The job enrolls with a machine secret and an API token, with no browser. A token is tied to its first IP address, so use a self-hosted runner or a fixed IP.",
+              "icon": "git-branch",
+              "command": "rdc vault enable --machine-secret <id>"
             },
             {
               "title": "Fork",
               "description": "The job forks production into a running copy that tests reach at its own address. The copy starts without the repository’s stored secrets; credentials built into an image or a volume come along.",
               "icon": "bolt",
-              "command": "rdc repo fork shop --tag pr-12 --up"
+              "command": "rdc repo fork shop --tag pr-482 --up"
             },
             {
               "title": "Test and clean up",
               "description": "The health check reports the copy’s state through its exit code. Put the delete in a step that always runs, so the copy goes even when tests fail.",
               "icon": "check-circle",
-              "command": "rdc repo health shop:pr-12"
+              "command": "rdc repo health shop:pr-482"
             }
           ]
         },
@@ -3677,30 +3648,26 @@
             {
               "name": "Environment per pull request, made by the platform",
               "values": ["check", "check", "Made by a pipeline step"],
-              "refs": [3, 4, 0]
+              "refs": [2, 3, 0]
             },
             {
               "name": "Where it runs",
               "values": ["Vercel’s network", "Railway’s platform", "Your own servers"],
-              "refs": [5, 6, 0]
+              "refs": [4, 5, 0]
             }
           ]
         },
         "bottomCta": {
-          "title": "Simplify the CI/CD pipeline",
+          "title": "Fork production in the next pipeline run",
           "description": "Fork production from your first pipeline. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo fork production --tag ci-build"
+          "command": "rdc repo fork shop --tag pr-482 --up"
         },
         "references": {
           "items": [
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"Sixty-nine percent of developers are losing eight hours or more per week to inefficiencies.\" \"For an organization with 500 developers, losing 8 hours per week costs roughly $6.9 million over the course of a year.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "DORA (Google Cloud), \"Accelerate State of DevOps Report,\" 2024. \"Elite performers deploy 182 times more frequently than their low-performing peers.\"",
-              "url": "https://dora.dev/research/2024/dora-report/"
             },
             {
               "text": "Vercel preview deployments create unique live URLs for every push/PR for isolated frontend review.",
@@ -3725,16 +3692,16 @@
         }
       },
       "immutableBackups": {
-        "label": "Delayed-Deletion Backups",
-        "blurb": "Backups a hacked server cannot delete",
+        "label": "Backups a Server Cannot Delete",
+        "blurb": "A hacked server cannot delete its backups",
         "meta": {
           "title": "Ransomware-Resistant Backups with Delayed Deletion | Rediacc",
           "description": "Machines cannot delete their backups. A delete waits a server-enforced window and can be undone. The store only sees ciphertext.",
           "keywords": "delayed deletion backups, ransomware protection, btrfs snapshots, backup verification, disaster recovery, copy-on-write"
         },
         "hero": {
-          "title": "Backups a hacked server cannot delete",
-          "line": "A hacked machine can add backups but cannot delete them. A delete waits a window the account server enforces, and it can be undone."
+          "title": "A hacked server cannot delete its backups",
+          "line": "A machine can add backups but cannot delete them. A delete waits a window the account server enforces, 7 days by default, and can be undone until then. An owner or admin who waits the window out can still delete."
         },
         "problem": {
           "title": "Ransomware targets backups first",
@@ -3742,21 +3709,15 @@
           "statCallouts": [
             {
               "number": "94%",
-              "text": "of attacks target backups",
+              "text": "of organizations hit by ransomware saw attackers try to compromise their backups",
               "source": "Sophos 2024",
               "ref": 1
-            },
-            {
-              "number": "$4.88M",
-              "text": "average breach cost",
-              "source": "IBM Cost of a Data Breach Report 2024",
-              "ref": 2
             },
             {
               "number": "24 days",
               "text": "average days of downtime after a ransomware attack (Q2 2022)",
               "source": "Coveware Quarterly Report",
-              "ref": 3
+              "ref": 2
             }
           ],
           "timeline": {
@@ -3846,12 +3807,12 @@
             {
               "name": "Deletion blocked by the storage itself (immutable or WORM)",
               "values": ["check", "check", "check", "check", "Delayed deletion instead"],
-              "refs": [4, 5, 6, 7, 0]
+              "refs": [3, 4, 5, 6, 0]
             },
             {
               "name": "Test a restore from the backup",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [8, 9, 10, 11, 0]
+              "refs": [7, 8, 9, 10, 0]
             },
             {
               "name": "Time to a running restore",
@@ -3860,14 +3821,14 @@
                 "Under 5 min",
                 "Under 5 min",
                 "Under 5 min",
-                "About 1 min for 4 GB, before apps start"
+                "63 s for 4 GB in Rediacc's own test, before apps start"
               ],
-              "refs": [12, 13, 14, 15, 0]
+              "refs": [11, 12, 13, 14, 0]
             },
             {
               "name": "Runs on your own servers",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [16, 17, 18, 19, 0]
+              "refs": [15, 16, 17, 18, 0]
             }
           ]
         },
@@ -3882,10 +3843,6 @@
             {
               "text": "Sophos, “The Impact of Compromised Backups on Ransomware Outcomes,” March 2024. “94% of organizations hit by ransomware in the past year said that the cybercriminals attempted to compromise their backups during the attack.”",
               "url": "https://www.sophos.com/en-us/blog/the-impact-of-compromised-backups-on-ransomware-outcomes/"
-            },
-            {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024, as breaches grow more disruptive and further expand demands on cyber teams.”",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             },
             {
               "text": "Coveware, “Quarterly Ransomware Report Q2 2022,” July 2022. “In Q2, the average days of downtime was measured at 24 days, a decrease of 8% from Q1 2022.”",
@@ -3984,16 +3941,10 @@
               "ref": 1
             },
             {
-              "number": "$4.88M",
-              "text": "average cost of one data breach worldwide",
-              "source": "IBM Cost of a Data Breach Report 2024",
-              "ref": 2
-            },
-            {
               "number": "$0.09/GB",
               "text": "to move data out of Amazon S3 to the internet (first 10 TB a month)",
               "source": "AWS S3 pricing",
-              "ref": 3
+              "ref": 2
             }
           ],
           "timeline": {
@@ -4033,19 +3984,21 @@
           "steps": [
             {
               "title": "Pack",
-              "description": "The encrypted image moves as it is. The key stays in your config.",
-              "icon": "package"
+              "description": "The encrypted image moves as it is, and the key stays in your config. One command shows where the repository runs and how big it is before the move.",
+              "icon": "package",
+              "command": "rdc repo status billing-api@fra-1"
             },
             {
               "title": "Move",
               "description": "Send it to another server, cloud or provider. The image stays encrypted with LUKS2, the standard Linux disk encryption, and is not unlocked for the transfer.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate billing-api --to server-2"
+              "command": "rdc repo migrate billing-api@fra-1 --to hel-1"
             },
             {
               "title": "Verify",
-              "description": "If anything fails before the cutover, the source stays where it was with all its data. The old copy is deleted only after the new server starts.",
-              "icon": "check-circle"
+              "description": "If anything fails before the cutover, the source stays where it was with all its data. The old copy is deleted only after the new server starts, and one command checks the moved app’s health.",
+              "icon": "check-circle",
+              "command": "rdc repo health billing-api@hel-1"
             }
           ]
         },
@@ -4101,12 +4054,12 @@
             {
               "name": "Restore to another platform or cloud",
               "values": ["check", "check", "check", "Any Linux machine"],
-              "refs": [4, 5, 6, 0]
+              "refs": [3, 4, 5, 0]
             },
             {
               "name": "Converts VMs between hypervisors and clouds",
               "values": ["check", "check", "check", "cross"],
-              "refs": [7, 8, 9, 0]
+              "refs": [6, 7, 8, 0]
             }
           ]
         },
@@ -4114,17 +4067,13 @@
           "title": "Move the first app without unlocking it",
           "description": "Locked migration is built in. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo migrate production --to server-2"
+          "command": "rdc repo migrate billing-api@fra-1 --to hel-1"
         },
         "references": {
           "items": [
             {
               "text": "Thales, “2025 Cloud Security Study,” conducted by S&P Global 451 Research, 2025. “Only 8% of organizations encrypt 80% or more of their cloud data.”",
               "url": "https://cpl.thalesgroup.com/about-us/newsroom/thales-2025-cloud-security-study-reveals-ai-tool-sprawl-security-gap"
-            },
-            {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024.”",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             },
             {
               "text": "AWS, “Amazon S3 Pricing: Data Transfer,” 2024. “Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.”",
@@ -4157,42 +4106,36 @@
           ]
         },
         "mechanism": {
-          "note": "The encrypted image is copied while the app keeps serving, then the app stops briefly for a final sync of what changed. A 2 GB repo moved with 20.5 s of downtime. The key stays in your config and does not travel with the data."
+          "note": "The encrypted image is copied while the app keeps serving, then the app stops briefly for a final sync of what changed. In the recorded live migration tutorial, a 2 GB repo moved with 20.5 s of downtime. The key stays in your config and does not travel with the data."
         }
       },
       "instantRecovery": {
-        "label": "Instant Recovery",
-        "blurb": "Full environment recovery in minutes",
+        "label": "Whole-Setup Restore",
+        "blurb": "Get the whole setup back from the latest backup",
         "meta": {
-          "title": "Instant Recovery - Full Environment Restore | Rediacc",
+          "title": "Whole-Setup Restore - Bring an App Back From the Latest Backup | Rediacc",
           "description": "Not just files. Whole setups (servers, configs, databases) restored and running from one command.",
           "keywords": "instant recovery, full environment restore, btrfs clone, disaster recovery, backup restore, point-in-time recovery, health checks, single-command recovery"
         },
         "hero": {
-          "title": "Get the whole setup back in minutes",
-          "line": "Restore a whole app, with its database and settings, as a new repository and start every service in one command."
+          "title": "Get the whole setup back from the latest backup",
+          "line": "A bad upgrade, a failed disk, a deleted volume: whatever broke the app, one command restores the latest backup as a fresh copy of the whole setup, with its database and settings, and starts it."
         },
         "problem": {
           "title": "Getting files back isn’t enough",
           "description": "Restoring files one by one takes hours, and rebuilding a whole setup takes days. When the main server dies, files alone are not enough: the configs, the database and the network have to come back too.",
           "statCallouts": [
             {
-              "number": "3.4 weeks",
-              "text": "average ransomware recovery time",
-              "source": "Sophos State of Ransomware 2024",
-              "ref": 1
-            },
-            {
               "number": "$9,000",
               "text": "per minute of downtime ($540,000 per hour)",
               "source": "Splunk/Oxford Economics 2024",
-              "ref": 2
+              "ref": 1
             },
             {
               "number": "Only 13%",
               "text": "of organizations use an orchestrated workflow in disaster recovery",
               "source": "Veeam Data Protection Trends Report 2024",
-              "ref": 3
+              "ref": 2
             }
           ],
           "timeline": {
@@ -4220,28 +4163,33 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Run the restore", "About a minute for 4 GB", "Started and checked"]
+            "newSteps": [
+              "Run the restore",
+              "The latest snapshot comes back whole",
+              "Started and checked"
+            ]
           }
         },
         "howItWorks": {
           "title": "Restore the whole app as a new copy",
           "steps": [
             {
-              "title": "Select",
-              "description": "List every saved point in the app’s backup history.",
-              "icon": "clock",
-              "command": "rdc backup manifests my-app"
-            },
-            {
               "title": "Restore",
-              "description": "A restore brings back the whole repository, containers, data and settings, as a new copy with its own name.",
-              "icon": "refresh",
-              "command": "rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --at <snapshot-id> --up"
+              "icon": "clock",
+              "description": "A restore brings back the latest snapshot of the whole repository, containers, data and settings, as a new copy with its own name, next to the broken one or on another machine.",
+              "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up"
             },
             {
-              "title": "Verify",
-              "description": "The restore starts the copy and waits for every service to pass its health check before it reports done.",
-              "icon": "check-circle"
+              "title": "Check",
+              "icon": "refresh",
+              "description": "The restore starts the copy and waits for every service to pass its health check before it reports done. One command shows its health again at any time.",
+              "command": "rdc repo health billing-api-restored@ams-1"
+            },
+            {
+              "title": "Clean up",
+              "icon": "check-circle",
+              "description": "The broken repository stays until it is removed. Delete it once the restored copy serves.",
+              "command": "rdc repo delete billing-api@ams-1"
             }
           ]
         },
@@ -4281,19 +4229,19 @@
                 "Under 5 min",
                 "Under 5 min",
                 "Under 5 min",
-                "About 1 min for 4 GB, before apps start"
+                "63 s for 4 GB in Rediacc's own test, before apps start"
               ],
-              "refs": [4, 5, 6, 7, 0]
+              "refs": [3, 4, 5, 6, 0]
             },
             {
               "name": "Restore to any saved moment",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [8, 9, 10, 11, 0]
+              "refs": [7, 8, 9, 10, 0]
             },
             {
               "name": "Runs on your own servers",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [12, 13, 14, 15, 0]
+              "refs": [11, 12, 13, 14, 0]
             }
           ]
         },
@@ -4301,14 +4249,10 @@
           "title": "Get the whole app back, not just its files",
           "description": "Restore the first setup. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc backup restore my-app@server-1 -m server-1 --as my-app-restored --up"
+          "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up"
         },
         "references": {
           "items": [
-            {
-              "text": "Sophos, “The State of Ransomware 2024,” April 2024. “The average recovery time was 3.4 weeks; recovery costs averaged $2.73 million excluding ransom payments.”",
-              "url": "https://www.sophos.com/en-us/blog/the-state-of-ransomware-2024"
-            },
             {
               "text": "Splunk & Oxford Economics, “The Hidden Costs of Downtime,” June 2024. “Each minute of downtime costs $9,000 or $540,000 per hour.”",
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
@@ -4368,11 +4312,11 @@
           ]
         },
         "mechanism": {
-          "note": "A restore brings the whole repository back from a snapshot as a new copy with its own name, next to the broken one or on another machine. In a recorded test, a 4 GB repository came back from the backup store onto a fresh server in 63 s, before its apps were started."
+          "note": "A restore brings the latest snapshot of the whole repository back as a new copy with its own name, next to the broken one or on another machine, and starts it. In Rediacc's own disaster-recovery test (October 2026), a 4 GB repository came back from the backup store onto a fresh server in 63 s, before its apps started."
         }
       },
       "safeOsTesting": {
-        "label": "Safe OS Testing",
+        "label": "Safe Update Testing",
         "blurb": "Test updates on a copy of the live setup",
         "meta": {
           "title": "Safe Update Testing - Try Updates on a Copy | Rediacc",
@@ -4388,8 +4332,8 @@
           "description": "Patching is mandatory, and every update can break something. Many teams wait for a quiet weekend, patch the live servers and hope, or test on servers that do not match the real ones.",
           "statCallouts": [
             {
-              "number": "3x",
-              "text": "more break-ins that started with an unpatched flaw",
+              "number": "180%",
+              "text": "rise in breaches that began by exploiting a vulnerability",
               "source": "Verizon DBIR 2024",
               "ref": 1
             },
@@ -4400,8 +4344,8 @@
               "ref": 2
             },
             {
-              "number": "$9,000/min",
-              "text": "average cost of IT downtime",
+              "number": "$9,000",
+              "text": "per minute of downtime",
               "source": "Splunk/Oxford Economics 2024",
               "ref": 3
             }
@@ -4441,23 +4385,24 @@
               "title": "Copy",
               "description": "One command copies the live app, its data and its settings into a separate copy.",
               "icon": "terminal",
-              "command": "rdc repo fork mail --tag update-test --up"
+              "command": "rdc repo fork mail --tag patch-test --up"
             },
             {
               "title": "Test",
-              "description": "Install package and image updates, database upgrades and config changes on the copy. Break things on purpose. The live app is not changed.",
-              "icon": "flask"
+              "description": "Open a shell in the copy and install package and image updates, database upgrades and config changes. Break things on purpose. The live app is not changed.",
+              "icon": "flask",
+              "command": "rdc term connect mail:patch-test"
             },
             {
               "title": "Confirm",
               "description": "Health checks pass? Apply the same update to the live app; that step waits for a passkey. They fail? Delete the copy.",
               "icon": "check-circle",
-              "command": "rdc repo health mail:update-test"
+              "command": "rdc repo health mail:patch-test"
             }
           ]
         },
         "techDiff": {
-          "title": "Why safe testing works at the storage level",
+          "title": "Why a copy is a safe place to test updates",
           "description": "Rediacc copies a whole live app: its containers, databases and settings. The copy runs with its own Docker daemon on its own isolated network, so updates on the copy do not touch the real servers. If the copy breaks, delete it. If it works, apply the same update for real. A copy shares the host kernel, so host kernel updates are out of scope.",
           "traditionalLabel": "Traditional approach",
           "rediaccLabel": "Rediacc (a copy of the live app)",
@@ -4512,7 +4457,7 @@
           "title": "Try the next update on a copy",
           "description": "Copy, update, check, then apply. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo fork production --tag patch-test"
+          "command": "rdc repo fork mail --tag patch-test --up"
         },
         "references": {
           "items": [
@@ -4583,15 +4528,15 @@
         }
       },
       "retentionCompliance": {
-        "label": "Retention Compliance",
-        "blurb": "Keep data as long as the law requires",
+        "label": "Backup Retention",
+        "blurb": "Keep backups as long as your policy says",
         "meta": {
-          "title": "Retention Compliance - Legal Data Retention | Rediacc",
+          "title": "Backup Retention - Keep Backups by Your Own Rules | Rediacc",
           "description": "Set how long to keep backups, down to yearly copies. Preview what the next clean-up would delete before it runs.",
           "keywords": "backup retention, data retention, keep rules, retention preview, backup cleanup, audit, yearly copies"
         },
         "hero": {
-          "title": "Keep data as long as the law requires",
+          "title": "Keep backups as long as your policy says",
           "line": "Set how long to keep backups, down to yearly copies, and preview what the next clean-up would delete before it runs."
         },
         "problem": {
@@ -4599,22 +4544,16 @@
           "description": "The law says keep some data for years. Miss it and fines, audits or lawsuits can follow. When retention is tracked by hand in a spreadsheet, nobody can show the auditor what was kept and why.",
           "statCallouts": [
             {
-              "number": "$4.88M",
-              "text": "average cost of a data breach globally",
-              "source": "IBM Cost of a Data Breach Report 2024",
-              "ref": 1
-            },
-            {
               "number": "$2.13M",
               "text": "maximum HIPAA penalty per violation category per year",
               "source": "HHS HIPAA Enforcement",
-              "ref": 2
+              "ref": 1
             },
             {
               "number": "€1.2B",
               "text": "in GDPR fines issued across Europe in 2024 alone",
               "source": "CMS GDPR Enforcement Tracker 2024/2025",
-              "ref": 3
+              "ref": 2
             }
           ],
           "timeline": {
@@ -4667,7 +4606,7 @@
               "title": "Audit",
               "description": "See what the rules keep and what they drop, before anything is deleted.",
               "icon": "clipboard-check",
-              "command": "rdc backup retention preview my-app"
+              "command": "rdc backup retention preview mail"
             }
           ]
         },
@@ -4703,32 +4642,28 @@
             {
               "name": "Keep daily, weekly, monthly and yearly copies",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 7, 0]
+              "refs": [3, 4, 5, 6, 0]
             },
             {
               "name": "Ready-made compliance reports",
               "values": ["check", "check", "check", "check", "Preview of each clean-up"],
-              "refs": [8, 9, 10, 11, 0]
+              "refs": [7, 8, 9, 10, 0]
             },
             {
               "name": "Runs on your own servers",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [12, 13, 14, 15, 0]
+              "refs": [11, 12, 13, 14, 0]
             }
           ]
         },
         "bottomCta": {
           "title": "Set the first retention rule",
-          "description": "Set the first retention rule. Create a free account.",
+          "description": "Keep snapshots by your own rules. Create a free account.",
           "primaryCta": "Create free account",
           "command": "rdc backup strategy set nightly --retention last=7,daily=7,weekly=4,monthly=6"
         },
         "references": {
           "items": [
-            {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024.”",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
             {
               "text": "U.S. Department of Health & Human Services, “HIPAA Enforcement Rule,” 2024. “Civil money penalties up to $2,134,831 per violation category per calendar year.”",
               "url": "https://www.hhs.gov/hipaa/for-professionals/compliance-enforcement/index.html"
@@ -4862,7 +4797,7 @@
           "title": "Restore on another site when one goes down",
           "steps": [
             {
-              "title": "Replicate",
+              "title": "Back up offsite",
               "description": "Back up to a store on another site. Only the changed 4 MiB cells are uploaded, not the whole disk.",
               "icon": "copy",
               "command": "rdc backup strategy set daily --destination offsite"
@@ -4936,7 +4871,7 @@
           "title": "Don’t bet the business on one cloud",
           "description": "Restore on another site. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc backup restore my-app@server-1 -m server-2 --as my-app --at <snapshot-id> --up"
+          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5016,23 +4951,23 @@
         },
         "problem": {
           "title": "Untested failover is just a hope",
-          "description": "Most companies have a disaster recovery plan. Far fewer test it, and an untested plan is a hope: the outage at 3 AM is when the gaps show.",
+          "description": "Most companies have a disaster recovery plan, and few know it works: only 32% of organizations believe they could recover 50 workloads within a business week (Veeam 2024). An untested plan is a hope, and an outage at 3 AM is when the gaps show.",
           "statCallouts": [
             {
               "number": "Only 13%",
-              "text": "of teams use automated DR workflows",
+              "text": "of organizations use an orchestrated workflow in disaster recovery",
               "source": "Veeam 2024 Data Protection Trends Report",
               "ref": 1
             },
             {
               "number": "Only 32%",
-              "text": "of teams can recover 50 servers within one work week",
+              "text": "of organizations believe they could recover 50 workloads within a business week",
               "source": "Veeam 2024 Data Protection Trends Report",
               "ref": 1
             },
             {
               "number": "Only 58%",
-              "text": "of servers came back on time during recovery tests",
+              "text": "of servers met their recovery target in the last large-scale attack",
               "source": "Veeam 2024 Data Protection Trends Report",
               "ref": 1
             }
@@ -5072,17 +5007,19 @@
               "title": "Simulate",
               "description": "A drill copy of the setup is restored on a standby machine. The live systems are not touched.",
               "icon": "flask",
-              "command": "rdc backup restore my-app@server-1 -m standby-1 --as my-app-drill --up"
+              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
             },
             {
               "title": "Observe",
-              "description": "The copy comes up on the standby, and every service has to pass its health check. Then the copy is thrown away.",
-              "icon": "eye"
+              "description": "The copy comes up on the standby, and every service has to pass its health check. One command shows its health again at any time.",
+              "icon": "eye",
+              "command": "rdc repo health shop-drill@hel-1"
             },
             {
-              "title": "Verify",
-              "description": "Read the pass or fail per service, and fix the gaps before a real outage finds them.",
-              "icon": "check-circle"
+              "title": "Fix and clean up",
+              "description": "Read the pass or fail per service and fix the gaps before a real outage finds them. Then delete the drill copy to give the standby its disk back.",
+              "icon": "check-circle",
+              "command": "rdc repo delete shop-drill@hel-1"
             }
           ]
         },
@@ -5110,7 +5047,7 @@
             },
             {
               "traditional": "Kubernetes DR drill: keep a second cluster in sync, then hope",
-              "rediacc": "Fork the whole cluster in about 85 seconds while the parent keeps serving, and run the drill on the copy"
+              "rediacc": "Fork the whole cluster in about 85 seconds in Rediacc’s KVM test lab while the parent keeps serving, and run the drill on the copy"
             }
           ]
         },
@@ -5150,7 +5087,7 @@
           "title": "Test the failover plan today",
           "description": "Run the first DR test. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc backup restore my-app@server-1 -m standby-1 --as my-app-drill --up"
+          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
         },
         "references": {
           "items": [
@@ -5217,12 +5154,12 @@
           "line": "A test restore from the store is compared with the source, so you know a backup opens before you need it."
         },
         "problem": {
-          "title": "Corrupted backups are worse than no backups",
-          "description": "Backups run every night, but are they any good? Many teams first find out when a restore is needed, and a bad backup only gives false confidence.",
+          "title": "A finished backup job does not prove it restores",
+          "description": "Backups run every night, but are they any good? Many teams first find out when a restore is needed.",
           "statCallouts": [
             {
               "number": "58%",
-              "text": "of backups fail on restore",
+              "text": "of data backups were failing",
               "source": "Veeam Data Protection Trends Report 2021",
               "ref": 1
             },
@@ -5231,12 +5168,6 @@
               "text": "of organizations use an orchestrated workflow in disaster recovery",
               "source": "Veeam Data Protection Trends Report 2024",
               "ref": 2
-            },
-            {
-              "number": "$173/record",
-              "text": "average cost for each stolen record",
-              "source": "IBM Cost of a Data Breach Report 2024",
-              "ref": 3
             }
           ],
           "timeline": {
@@ -5276,21 +5207,21 @@
           "steps": [
             {
               "title": "Back up",
-              "description": "Only the parts that changed are uploaded, and the store sees only encrypted data.",
+              "description": "Only the parts that changed are uploaded, and the backup store (the hosted store or a bucket you register) sees only encrypted data.",
               "icon": "download",
-              "command": "rdc backup snapshot my-app"
+              "command": "rdc backup snapshot billing-api"
             },
             {
               "title": "Verify",
-              "description": "Each run spot-checks what it uploaded, and a daily check verifies one repository in full, taking each repository in turn. A test restore, run from the command line, brings the backup back under a throwaway name and compares it with the source.",
+              "description": "Each run spot-checks a few random pieces of what it uploaded, and a daily check verifies one repository in full, taking each repository in turn. A test restore, run from the command line, brings the backup back under a throwaway name and compares it with the source.",
               "icon": "check-circle",
-              "command": "rdc backup verify my-app --restore-test"
+              "command": "rdc backup verify billing-api --restore-test"
             },
             {
               "title": "Alert",
               "description": "A failed backup or check reaches the account as a daily digest email. The machine’s health check shows it too and exits non-zero, so a script sees the failure.",
               "icon": "bell",
-              "command": "rdc machine health eu-1"
+              "command": "rdc machine health fra-1"
             }
           ]
         },
@@ -5332,22 +5263,22 @@
                 "On demand (Instant Restore)",
                 "On demand from the CLI"
               ],
-              "refs": [4, 17, 18, 19, 0]
+              "refs": [3, 16, 17, 18, 0]
             },
             {
               "name": "Integrity check of stored data",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [5, 6, 7, 8, 0]
+              "refs": [4, 5, 6, 7, 0]
             },
             {
               "name": "Alerts when a backup or check fails",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [9, 10, 11, 12, 0]
+              "refs": [8, 9, 10, 11, 0]
             },
             {
               "name": "Runs on your own servers",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [13, 14, 15, 16, 0]
+              "refs": [12, 13, 14, 15, 0]
             }
           ]
         },
@@ -5355,7 +5286,7 @@
           "title": "Prove the next backup opens",
           "description": "Verify the first backup. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc backup verify my-app --restore-test"
+          "command": "rdc backup verify billing-api --restore-test"
         },
         "references": {
           "items": [
@@ -5366,10 +5297,6 @@
             {
               "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “Costs associated with stolen records jumped nearly 11% from the prior year to $173 per record.”",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             },
             {
               "text": "Veeam SureBackup automatically verifies backup recoverability by booting VMs in an isolated Virtual Lab environment.",
@@ -5459,13 +5386,13 @@
           "statCallouts": [
             {
               "number": "30.6 days",
-              "text": "average time to patch weaponized vulnerabilities",
+              "text": "average time to patch a vulnerability attackers already use",
               "source": "Qualys TruRisk Research Report 2023",
               "ref": 1
             },
             {
               "number": "180%",
-              "text": "more breaches that started with an unpatched vulnerability",
+              "text": "rise in breaches that began by exploiting a vulnerability",
               "source": "Verizon DBIR 2024",
               "ref": 2
             },
@@ -5517,12 +5444,13 @@
               "title": "Copy + Patch",
               "description": "Copy production, apply the fix to the copy and run your tests against real data and settings.",
               "icon": "copy",
-              "command": "rdc repo fork mail --tag cve-fix --up"
+              "command": "rdc repo fork billing-api --tag fix --up"
             },
             {
               "title": "Verify + Deploy",
-              "description": "Check that the hole is closed and nothing else broke. Then apply the fix in production, which waits for a passkey, and delete the copy.",
-              "icon": "check-circle"
+              "description": "Check on the copy that the hole is closed and nothing else broke. Then promote the copy to production, which waits for a passkey; the old data stays as a backup copy.",
+              "icon": "check-circle",
+              "command": "rdc repo promote billing-api:fix"
             }
           ],
           "pipelineVisual": {
@@ -5601,7 +5529,7 @@
           "title": "Try the next patch on a copy first",
           "description": "Check exposure and test the first fix. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo fork production --tag cve-fix"
+          "command": "rdc repo fork billing-api --tag fix --up"
         },
         "references": {
           "items": [
@@ -5675,10 +5603,10 @@
         }
       },
       "aiPentesting": {
-        "label": "AI Pentesting",
+        "label": "Pentest on a Copy",
         "blurb": "Clone production. Attack the copy.",
         "meta": {
-          "title": "AI Pentesting - Automated Security Testing | Rediacc",
+          "title": "Pentest on a Copy - Attack a Copy of Production | Rediacc",
           "description": "Make an isolated copy of production with no stored secrets and registry-only network access. Attack the copy, then delete it, without risking production.",
           "keywords": "pentesting, penetration testing, security testing, vulnerability scanning, clone attack"
         },
@@ -5700,13 +5628,7 @@
               "number": "180%",
               "source": "Verizon DBIR 2024",
               "ref": 2,
-              "text": "rise in attacks that break in through an unpatched hole"
-            },
-            {
-              "number": "$4.88M",
-              "source": "IBM Cost of a Data Breach Report 2024",
-              "ref": 1,
-              "text": "average cost of a data breach"
+              "text": "rise in breaches that began by exploiting a vulnerability"
             }
           ],
           "timeline": {
@@ -5791,7 +5713,7 @@
           "title": "Find the weak spots on a copy first",
           "description": "Fork production for the first attack test. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo fork production --tag pentest --up"
+          "command": "rdc repo fork shop --tag pentest --up"
         },
         "references": {
           "items": [
@@ -5860,10 +5782,10 @@
         }
       },
       "encryption": {
-        "label": "Full Encryption Control",
-        "blurb": "Own the keys. Own the encryption.",
+        "label": "A Key per Repository",
+        "blurb": "Each repository locked with its own key",
         "meta": {
-          "title": "Full Encryption Control | Rediacc",
+          "title": "A Key per Repository - Encryption You Control | Rediacc",
           "description": "Each repository is encrypted with a key held in your config, not on Rediacc servers. Backups leave as ciphertext.",
           "keywords": "encryption, customer-held keys, LUKS, backup encryption, key custody"
         },
@@ -5929,25 +5851,26 @@
           "steps": [
             {
               "title": "Create",
-              "description": "Creating a repository makes its own random key and keeps it in your config. Forks share their parent repository’s key. A lost key cannot be recovered, and neither can the data.",
+              "description": "Creating a repository makes its own random key and keeps it in your config. Forks share their parent repository’s key. Keep a copy of the config somewhere safe: a lost key cannot be recovered, and neither can the data.",
               "icon": "key",
-              "command": "rdc repo create my-app -m server-1 --size 10G"
+              "command": "rdc repo create billing-api -m fra-1 --size 10G"
             },
             {
               "title": "Encrypt",
-              "description": "The repository is a disk image encrypted with LUKS, the standard Linux disk encryption, and backups leave as ciphertext. With the Ceph backend (a distributed storage system), LUKS is not used at the datastore layer.",
-              "icon": "lock"
+              "description": "The repository is a disk image encrypted with LUKS, the standard Linux disk encryption, and backups leave as ciphertext. One exception: on Ceph, a storage system spread over many machines, this disk encryption is not used at the storage layer.",
+              "icon": "lock",
+              "command": "rdc backup snapshot billing-api"
             },
             {
               "title": "Control",
               "description": "Rediacc’s servers do not hold the key. With autostart on, a key file stays on your machine so the repository can start after a reboot, and anyone with root there can open it. Turning autostart off removes the file.",
               "icon": "eye-off",
-              "command": "rdc repo admin autostart disable my-app"
+              "command": "rdc repo admin autostart disable billing-api"
             }
           ]
         },
         "techDiff": {
-          "title": "Why vendor-managed encryption fails",
+          "title": "Who can open the data",
           "description": "When the vendor holds the keys, they can open the data. Rediacc keeps the repository key in <span class=\"sp-emphasis\">your config</span>, not on its servers.",
           "traditionalLabel": "Vendor-held keys",
           "rediaccLabel": "Rediacc (customer-held keys)",
@@ -6018,7 +5941,7 @@
           "title": "Create a repository with its own key",
           "description": "Create the first repository and its key. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo create my-app -m server-1 --size 10G"
+          "command": "rdc repo create billing-api -m fra-1 --size 10G"
         },
         "references": {
           "items": [
@@ -6117,16 +6040,16 @@
         }
       },
       "continuousSecurityTesting": {
-        "label": "Continuous Security Testing",
-        "blurb": "Test security continuously, not annually",
+        "label": "Scheduled Advisory Checks",
+        "blurb": "Check every app against new advisories, not once a year",
         "meta": {
-          "title": "Continuous Security Testing | Rediacc",
+          "title": "Scheduled Advisory Checks - Running Apps Against New Advisories | Rediacc",
           "description": "Check every running container against signed security advisories, on any schedule. Fork production for a safe copy to test against.",
           "keywords": "continuous security testing, advisory check, automated security, vulnerability detection"
         },
         "hero": {
           "title": "Check every app against new advisories, not once a year",
-          "line": "Check every running container against signed advisories as often as you run one command, not once a year."
+          "line": "Check every running container against the advisories Rediacc publishes as a signed feed, as often as your own scheduler runs one command."
         },
         "problem": {
           "title": "A once-a-year test leaves the rest of the year open",
@@ -6136,13 +6059,7 @@
               "number": "30.6 days",
               "source": "Qualys TruRisk Research Report 2023",
               "ref": 1,
-              "text": "average time to fix a hole attackers can use"
-            },
-            {
-              "number": "$4.88M",
-              "source": "IBM Cost of a Data Breach Report 2024",
-              "ref": 2,
-              "text": "average cost of a data breach"
+              "text": "average time to patch a vulnerability attackers already use"
             }
           ],
           "timeline": {
@@ -6190,13 +6107,14 @@
             },
             {
               "title": "Verdicts",
-              "description": "Each container gets a verdict: exposed, vulnerable but unreachable, unaffected or unknown. The advisory’s signature is checked before any probe runs.",
-              "icon": "clipboard-check"
+              "description": "Each container gets a verdict: exposed, vulnerable but unreachable, unaffected or unknown (it could not be read). The advisory’s signature is checked before its probe, a read-only check of versions, settings and exposure, runs. After a fix, run the check on the copy to see the verdict change.",
+              "icon": "clipboard-check",
+              "command": "rdc advisory check RDC-2026-0001 mail:scan"
             }
           ]
         },
         "techDiff": {
-          "title": "Why continuous testing works",
+          "title": "Why checks on your own schedule work",
           "description": "Each check reads the real, running containers: versions and config, not a spare copy that drifts. When you want to test further, one command forks production for a <span class=\"sp-emphasis\">throwaway copy</span> that shares disk space with the original. Then you delete it.",
           "traditionalLabel": "Scheduled annual testing",
           "rediaccLabel": "Rediacc (on any schedule)",
@@ -6232,10 +6150,6 @@
               "url": "https://www.qualys.com/forms/tru-research-report"
             },
             {
-              "text": "IBM Security, \"Cost of a Data Breach Report,\" July 2024. \"The global average cost of a data breach reached USD 4.88 million in 2024.\"",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
               "text": "The Trivy Operator leverages Trivy to continuously scan a Kubernetes cluster for security issues.",
               "url": "https://aquasecurity.github.io/trivy-operator/latest/"
             },
@@ -6268,32 +6182,32 @@
             {
               "name": "Runs without a person starting it",
               "values": ["check", "check", "From your own scheduler"],
-              "refs": [4, 6, 0]
+              "refs": [3, 5, 0]
             },
             {
               "name": "Checks the workloads that are running now",
               "values": ["check", "check", "rediacc"],
-              "refs": [3, 7, 0]
+              "refs": [2, 6, 0]
             },
             {
               "name": "Proves a weakness can be exploited",
-              "values": ["cross", "check", "Exposure probe per advisory"],
-              "refs": [3, 5, 0]
+              "values": ["cross", "check", "A read-only probe per advisory, no attack"],
+              "refs": [2, 4, 0]
             }
           ]
         }
       },
       "auditTrail": {
         "label": "Audit Trail",
-        "blurb": "A tamper-evident log of every change",
+        "blurb": "A log where any edited line shows up",
         "meta": {
           "title": "Audit Trail - Complete Activity Logging | Rediacc",
           "description": "Complete visibility into who did what, when, and why. Tamper-proof audit logs for every operation.",
           "keywords": "audit trail, compliance logging, tamper-proof logs, SHA-256 signed, audit report"
         },
         "hero": {
-          "title": "A log of every change, with proof no line was edited",
-          "line": "Every change, refusal and secret reveal made through rdc is logged, and one command checks that no line was edited."
+          "title": "A log of every change, where any edited line shows up",
+          "line": "Every change, refusal and secret reveal made through rdc is logged, and one command checks the chain and names the first edited line."
         },
         "problem": {
           "title": "Without a full record, an incident is a guess",
@@ -6351,17 +6265,19 @@
           "steps": [
             {
               "title": "Log",
-              "description": "Every change, refusal and secret reveal made through rdc is logged, and the portal records sign-ins and account events. It is on by default.",
-              "icon": "eye"
+              "description": "Every change, refusal and secret reveal made through rdc is logged, and the portal records sign-ins and account events. It is on by default. Read the log narrowed by time, path or actor.",
+              "icon": "eye",
+              "command": "rdc config audit log"
             },
             {
-              "title": "Protect",
-              "description": "Each log line carries a SHA-256 hash (a fingerprint) of the line before it. An edited or deleted line breaks the chain and shows up.",
-              "icon": "shield"
+              "title": "Chain",
+              "description": "Each log line carries a SHA-256 hash (a fingerprint) of the line before it, so an edited or deleted line breaks the chain and shows up. New entries can be followed live.",
+              "icon": "shield",
+              "command": "rdc config audit tail"
             },
             {
-              "title": "Report",
-              "description": "Read the log narrowed by time, path or actor, follow new entries live, and check the whole chain with one command.",
+              "title": "Verify",
+              "description": "Check the whole chain with one command. It names the first line that does not match.",
               "icon": "file-text",
               "command": "rdc config audit verify"
             }
@@ -6562,7 +6478,7 @@
             "newLabel": "WITH REDIACC",
             "newSteps": [
               "Host it on local servers",
-              "Hold the only keys",
+              "Keys stay on your side",
               "Check where the config lives"
             ]
           }
@@ -6572,13 +6488,15 @@
           "steps": [
             {
               "title": "Host",
-              "description": "Run it on local servers, an EU cloud, or both. Rediacc is an Estonian company with no US parent and no US control panel.",
-              "icon": "server"
+              "description": "Run it on local servers, an EU cloud, or both: one command prepares a Linux server reached over SSH. Rediacc is an Estonian company with no US parent and no US control panel.",
+              "icon": "server",
+              "command": "rdc machine setup fra-1"
             },
             {
-              "title": "Hold keys",
-              "description": "Repository keys are made on the customer side and kept in the customer’s config; Rediacc’s servers do not hold them. The portal lists who can open each config.",
-              "icon": "key"
+              "title": "Keep the keys",
+              "description": "A repository’s key is made on the customer side when the repository is created and kept in the customer’s config; Rediacc’s servers do not hold it. With autostart on, a key file also stays on that server so the repository can start after a reboot. The portal lists who can open each config.",
+              "icon": "key",
+              "command": "rdc repo create billing-api -m fra-1 --size 10G"
             },
             {
               "title": "Prove it",
@@ -6685,19 +6603,19 @@
         }
       },
       "rapidRecovery": {
-        "label": "Rapid Recovery",
-        "blurb": "Recover in minutes, not days",
+        "label": "Restore Before the Attack",
+        "blurb": "Restore from before the attack in about a minute",
         "meta": {
-          "title": "Rapid Recovery - Fast Disaster Response | Rediacc",
+          "title": "Restore Before the Attack - Ransomware Recovery | Rediacc",
           "description": "When ransomware hits, every minute costs money. Rediacc restores service before the damage spreads.",
           "keywords": "rapid recovery, ransomware recovery, disaster recovery, btrfs restore, fast recovery"
         },
         "hero": {
           "title": "Restore from before the attack in about a minute",
-          "line": "Pick the last snapshot before the attack and restore it as a new repository. In a recorded test, a 4 GB repository came back onto a fresh server in 63 s, before its apps started."
+          "line": "After an attack, pick the last snapshot taken before it and restore that as a new copy; the attacked one stays for the investigation. In Rediacc's own disaster-recovery test (October 2026), a 4 GB repository came back onto a fresh server in 63 s, before its apps started."
         },
         "problem": {
-          "title": "Slow recovery costs more than the attack",
+          "title": "Slow recovery can cost more than the attack",
           "description": "Ransomware locks the servers. Then comes the rebuild: customers cannot get through, revenue stops, and the attack that took an hour turns into weeks of cleanup. Ransomware victims averaged 24 days of downtime (Coveware, Q2 2022).",
           "statCallouts": [
             {
@@ -6755,41 +6673,42 @@
           "title": "Pick a snapshot, restore it as a new copy",
           "steps": [
             {
-              "title": "Detect",
-              "description": "List every snapshot of the app with its time.",
+              "title": "Find the clean point",
               "icon": "eye",
+              "description": "List every snapshot of shop with its time, and find the last one taken before the attack.",
               "command": "rdc backup manifests shop"
             },
             {
-              "title": "Select",
-              "description": "Pick the last snapshot taken before the attack. The attacked copy stays as it is, for a look later.",
-              "icon": "arrow-right-circle"
+              "title": "Restore",
+              "icon": "refresh",
+              "description": "Restore that snapshot as a new copy: every container, all the data, all the settings. The restore waits for the services’ health checks.",
+              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
             },
             {
-              "title": "Restore",
-              "description": "A new copy starts from that snapshot: every container, all the data, all the settings. The restore waits for the services’ health checks.",
-              "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "title": "Keep the evidence",
+              "icon": "arrow-right-circle",
+              "description": "The attacked shop stays as it was. On paid plans, declaring an incident holds its records for the investigation and keeps a snapshot of it.",
+              "command": "rdc incident declare shop"
             }
           ]
         },
         "techDiff": {
-          "title": "Why the restore brings back the whole system",
-          "description": "Old recovery rebuilds everything from scratch: reinstall the system, restore files, set up services again. Rediacc restores a whole repository from a snapshot as a new copy, <span class=\"sp-emphasis\">containers, data and settings together</span>, and starts it with one command.",
+          "title": "Why restoring from before the attack works",
+          "description": "The newest backup may already hold the attacker’s changes. Every Rediacc snapshot keeps its time, so the restore picks the last one <span class=\"sp-emphasis\">from before the attack</span> and brings it back as a new copy, next to the attacked one.",
           "traditionalLabel": "Traditional rebuild",
-          "rediaccLabel": "Rediacc (restore a whole repository)",
+          "rediaccLabel": "Rediacc (restore from a point in time)",
           "rows": [
             {
-              "traditional": "Reinstall the system and software on every server",
-              "rediacc": "No reinstall: the repository comes back with its containers and settings"
+              "traditional": "Restore the newest backup, which may already be encrypted or tampered with",
+              "rediacc": "Pick any snapshot by its time: the last one before the attack"
             },
             {
-              "traditional": "Restore backup from far-away storage: slow for big datasets",
-              "rediacc": "Only the changed 4 MiB cells are fetched, and a local seed is reused when one exists"
+              "traditional": "Rebuild over the attacked servers and lose the evidence",
+              "rediacc": "The restore is a new copy; the attacked one stays for the investigation"
             },
             {
-              "traditional": "Set up network, services, and SSL again by hand: easy to get wrong",
-              "rediacc": "Whole-system copy: network, services, and SSL all included"
+              "traditional": "The attacker deletes the backups first",
+              "rediacc": "Machines cannot delete their backups; a delete waits 7 days by default and can be undone"
             },
             {
               "traditional": "Check by hand after restore: hope nothing was missed",
@@ -6810,7 +6729,7 @@
                 "Under 5 min",
                 "Under 5 min",
                 "Minutes",
-                "About 1 min for 4 GB, before apps start"
+                "63 s for 4 GB in Rediacc's own test, before apps start"
               ],
               "refs": [4, 5, 6, 7, 8, 0]
             },
@@ -6835,9 +6754,9 @@
         },
         "bottomCta": {
           "title": "Make the restore faster than the rebuild",
-          "description": "Protect the production servers. Create a free account.",
+          "description": "Restore the first app from a clean point. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc backup restore production@server-1 -m server-1 --as production-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -6916,7 +6835,7 @@
           ]
         },
         "mechanism": {
-          "note": "Every snapshot keeps its time. A restore picks one from before the attack and brings it back as a new copy, containers, data and settings together, then starts it. The attacked copy stays as it is. In a recorded test, a 4 GB repository came back onto a fresh server in 63 s, before its apps started."
+          "note": "Every snapshot keeps its time. A restore picks the last one from before the attack and brings it back as a new copy, containers, data and settings together, then starts it. The attacked copy stays as it is for the investigation."
         }
       },
       "kubernetesClusterMobility": {
@@ -6936,21 +6855,9 @@
           "description": "Kubernetes made the apps portable. The cluster itself is not. The data lives in one datacenter. Moving it means a rebuild project: new nodes, new storage, restore from backup, retest everything. So most teams never move. And their provider knows it.",
           "statCallouts": [
             {
-              "number": "27%",
-              "source": "Flexera 2024 State of the Cloud Report",
-              "ref": 1,
-              "text": "of cloud spend gets wasted every year"
-            },
-            {
-              "number": "17%",
-              "source": "Flexera 2025 State of the Cloud Report",
-              "ref": 2,
-              "text": "average amount companies blow past their cloud budget"
-            },
-            {
               "number": "$0.09/GB",
               "source": "AWS/Azure/GCP Pricing 2024",
-              "ref": 3,
+              "ref": 1,
               "text": "in fees to move data out, built to make leaving costly"
             }
           ],
@@ -6987,8 +6894,9 @@
           "steps": [
             {
               "title": "Cluster images plus volumes",
-              "description": "Each node runs from an image file. Each volume is a Ceph RBD image, a block device in Ceph, a distributed storage system. Together they are the whole cluster: apps, config and data.",
-              "icon": "layers"
+              "description": "Each node runs from an image file. Each volume is a Ceph RBD image, a block device in Ceph, a distributed storage system. Together they are the whole cluster: apps, config and data. One command shows the cluster’s state.",
+              "icon": "layers",
+              "command": "rdc cluster status prod"
             },
             {
               "title": "Fork in place",
@@ -7042,12 +6950,12 @@
                 "Ceph volumes only",
                 "Clusters Rediacc runs"
               ],
-              "refs": [4, 5, 10, 9, 0]
+              "refs": [2, 3, 8, 7, 0]
             },
             {
               "name": "Moves a whole cluster with its data",
               "values": ["Stop and restore", "Stop and restore", "Shape only", "cross", "rediacc"],
-              "refs": [6, 7, 8, 0, 0]
+              "refs": [4, 5, 6, 0, 0]
             }
           ]
         },
@@ -7059,14 +6967,6 @@
         },
         "references": {
           "items": [
-            {
-              "text": "Flexera, \"2024 State of the Cloud Report,\" 2024. \"27% of cloud spend continues to be wasted.\"",
-              "url": "https://www.flexera.com/about-us/press-center/flexera-2024-state-of-the-cloud-managing-spending-top-challenge"
-            },
-            {
-              "text": "Flexera, \"2025 State of the Cloud Report,\" 2025. \"With cloud budgets already exceeding limits by 17%, organizations are increasingly turning to managed service providers.\"",
-              "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
-            },
             {
               "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
               "url": "https://aws.amazon.com/s3/pricing/"
@@ -7122,10 +7022,10 @@
         }
       },
       "vendorLockIn": {
-        "label": "Vendor Lock-in Freedom",
+        "label": "Move Between Providers",
         "blurb": "Move a running app to another provider",
         "meta": {
-          "title": "Vendor Lock-in Freedom | Rediacc",
+          "title": "Move Between Providers - No Proprietary Format | Rediacc",
           "description": "Deploy anywhere. Migrate anytime. No lock-in contracts. No proprietary formats. The data stays under local control.",
           "keywords": "vendor lock-in, cloud migration, multi-cloud, portability, btrfs migration"
         },
@@ -7194,20 +7094,21 @@
             },
             {
               "title": "Move with one command",
-              "description": "The bulk copy runs while the app serves, then the app stops briefly for the last changes. In the recorded tutorial, a 2 GB repository moved with 20.5 s of downtime.",
+              "description": "The bulk copy runs while the app serves, then the app stops briefly for the last changes. In the recorded live migration tutorial (see Sources), a 2 GB repository moved with 20.5 s of downtime.",
               "icon": "arrow-right-circle",
               "command": "rdc repo migrate mail --to new-provider"
             },
             {
               "title": "Any Linux machine",
-              "description": "No cloud-specific setup. Any Linux machine you can reach can be the new home.",
-              "icon": "lock"
+              "description": "No cloud-specific setup. Any Linux machine reached over SSH can be the new home, and one command prepares it.",
+              "icon": "lock",
+              "command": "rdc machine setup new-provider"
             }
           ]
         },
         "techDiff": {
           "title": "Why leaving stays possible",
-          "description": "Rediacc keeps all data in standard Linux storage. No locked-in format. No vendor software. To move, it sends only the changes since the last copy, not the whole system.",
+          "description": "Rediacc keeps all data in standard Linux storage: no proprietary format, so there is no export step. To move, it sends only the changes since the last copy, not the whole system.",
           "traditionalLabel": "Proprietary format lock-in",
           "rediaccLabel": "Rediacc (standard Linux storage)",
           "rows": [
@@ -7264,7 +7165,7 @@
           "title": "Take back control of the infrastructure",
           "description": "Move the first app to a machine you choose. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo migrate production --to new-provider"
+          "command": "rdc repo migrate mail --to new-provider"
         },
         "references": {
           "items": [
@@ -7311,11 +7212,15 @@
             {
               "text": "Veeam continuous data protection replicates VMs continuously for recovery points seconds old.",
               "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
+            },
+            {
+              "text": "Rediacc live migration tutorial, recorded run: a running 2 GB repository moved to another machine with 20.5 s of downtime.",
+              "url": "https://www.rediacc.com/en/docs/tutorial-live-migration"
             }
           ]
         },
         "mechanism": {
-          "note": "The bulk copy runs while the app serves; only the last changes move during the short stop. A 2 GB repo moved with 20.5 s of downtime. The data stays in standard Linux storage, so there is no export step."
+          "note": "The bulk copy runs while the app serves; only the last changes move during the short stop. In the recorded live migration tutorial, a 2 GB repo moved with 20.5 s of downtime. The data stays in standard Linux storage, so there is no export step."
         }
       },
       "leadMagnetModal": {
@@ -7359,7 +7264,7 @@
           "statCallouts": [
             {
               "number": "69%",
-              "text": "of developers lose 8+ hours weekly to tooling inefficiencies",
+              "text": "of developers lose 8 or more hours a week to inefficiencies",
               "source": "Atlassian 2024",
               "ref": 1
             }
@@ -7389,7 +7294,11 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["rdc repo fork production --tag dev", "About 12 s on a 2 GB repo", "Done"]
+            "newSteps": [
+              "rdc repo fork billing-api --tag upgrade",
+              "About 12 s on a 2 GB repo",
+              "Done"
+            ]
           }
         },
         "howItWorks": {
@@ -7397,18 +7306,21 @@
           "steps": [
             {
               "title": "Clone",
-              "description": "Run rdc repo fork production --tag dev. The copy points at the original's disk blocks instead of duplicating them (btrfs copy-on-write), so the app, its database and its config come along.",
-              "icon": "terminal"
+              "description": "One command copies production. The copy points at the original’s disk blocks instead of duplicating them (btrfs copy-on-write), so the app, its database and its config come along.",
+              "icon": "terminal",
+              "command": "rdc repo fork billing-api --tag upgrade --up"
             },
             {
               "title": "Work",
-              "description": "Start coding against a copy of production's data. The original keeps serving while the copy changes.",
-              "icon": "code"
+              "description": "Open a shell in the copy and work against production’s data. The original keeps serving while the copy changes.",
+              "icon": "code",
+              "command": "rdc term connect billing-api:upgrade"
             },
             {
               "title": "Recover",
-              "description": "Something breaks? Check out the last good commit with rdc repo checkout 4f3c2a1b9d8e --tag rollback. A saved commit stays as it was, so it is there to return to.",
-              "icon": "shield"
+              "description": "Something breaks? Check out the last good commit. A saved commit stays as it was, so it is there to return to.",
+              "icon": "shield",
+              "command": "rdc repo checkout 4f3c2a1b9d8e --tag rollback"
             }
           ]
         },
@@ -7442,9 +7354,9 @@
         },
         "bottomCta": {
           "title": "Try it",
-          "description": "Install the CLI and clone the first environment on a free Community account.",
-          "primaryCta": "Create a free Community account",
-          "command": "rdc repo fork production --tag my-first-clone",
+          "description": "Install the CLI and clone the first environment on a free account.",
+          "primaryCta": "Create free account",
+          "command": "rdc repo fork billing-api --tag upgrade --up",
           "secondary": "Read the forking tutorial"
         },
         "proof": {
@@ -7556,12 +7468,6 @@
               "text": "average amount by which cloud budgets already exceed their limits",
               "source": "Flexera 2025",
               "ref": 1
-            },
-            {
-              "number": "$4.88M",
-              "text": "global average cost of a data breach in 2024",
-              "source": "IBM 2024",
-              "ref": 2
             }
           ],
           "timeline": {
@@ -7622,28 +7528,31 @@
         },
         "bottomCta": {
           "title": "Run the first restore drill",
-          "description": "Restore a backup onto a spare machine and check it comes up healthy. Create a free Community account, no sales call.",
-          "primaryCta": "Create a free Community account",
+          "description": "Restore a backup onto a spare machine and check it comes up healthy. Create a free account, no sales call.",
+          "primaryCta": "Create free account",
           "secondary": "Schedule an architecture review",
-          "command": "rdc backup restore my-app@server-1 -m server-2 --as my-app-drill --up"
+          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
         },
         "howItWorks": {
           "title": "Protect, rehearse, and keep the way out open",
           "steps": [
             {
               "title": "Protect",
-              "description": "Run rdc backup snapshot my-app. Only the parts that changed are uploaded, and the store sees only encrypted data.",
-              "icon": "shield"
+              "description": "Only the parts that changed are uploaded, and the backup store sees only encrypted data.",
+              "icon": "shield",
+              "command": "rdc backup snapshot shop"
             },
             {
               "title": "Rehearse",
-              "description": "Restore it onto another machine with rdc backup restore my-app@server-1 -m server-2 --as my-app-drill --up. The copy has to pass its health check, then you delete it.",
-              "icon": "zap"
+              "description": "Restore it onto a standby machine as a drill copy. The copy has to pass its health check while the live app keeps serving, then you delete it.",
+              "icon": "zap",
+              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
             },
             {
               "title": "Keep the exit open",
-              "description": "The data sits on a filesystem you own. Moving a repository to another provider is rdc repo migrate production --to new-provider, a copy rather than a migration project.",
-              "icon": "lock"
+              "description": "The data sits on a filesystem you own, in standard Linux storage, so moving a repository to another provider is one command rather than a migration project.",
+              "icon": "lock",
+              "command": "rdc repo migrate shop --to new-provider"
             }
           ]
         },
@@ -7652,10 +7561,6 @@
             {
               "text": "Flexera, \"2025 State of the Cloud Report,\" 2025. \"With cloud budgets already exceeding limits by 17%, organizations are increasingly turning to managed service providers.\"",
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
-            },
-            {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024, as breaches grow more disruptive and further expand demands on cyber teams.”",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             },
             {
               "text": "Veeam Backup & Replication is deployed on-premises on Windows Server with full customer control over infrastructure.",
@@ -7699,7 +7604,7 @@
             }
           ]
         },
-        "worry": "I need a way off this cloud without a long outage.",
+        "worry": "Can we prove a restore works before anyone asks?",
         "mechanism": {
           "note": "A restore drill brings a snapshot back on a spare machine as a separate copy and checks its health while production keeps serving. Backups upload only the parts that changed, encrypted, to the hosted store by default or to a bucket you register."
         },
@@ -7711,17 +7616,17 @@
             {
               "name": "Runs on owned servers",
               "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [3, 4, 5, 0, 6, 0]
+              "refs": [2, 3, 4, 0, 5, 0]
             },
             {
               "name": "Instant copy for testing",
               "values": ["check", "check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 11, 0]
+              "refs": [6, 7, 8, 9, 10, 0]
             },
             {
               "name": "Automatic restore tests",
-              "values": ["check", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [12, 0, 0, 0, 0, 0]
+              "values": ["check", "cross", "cross", "cross", "cross", "One command"],
+              "refs": [11, 0, 0, 0, 0, 0]
             }
           ]
         }
@@ -7783,8 +7688,8 @@
         },
         "bottomCta": {
           "title": "Start with a free account",
-          "description": "Priced per floating license: a license is used only while a machine creates or copies a server, and it frees up after 5 hours with no action. There are no per-seat fees. The pricing page lists plans and prices.",
-          "primaryCta": "Create a free Community account",
+          "description": "You pay per machine, not per employee. The pricing page lists plans and prices.",
+          "primaryCta": "Create free account",
           "secondary": "See pricing"
         },
         "howItWorks": {
@@ -7793,17 +7698,20 @@
             {
               "title": "Protect",
               "description": "Backups run on machines you own and upload only encrypted changes. The store holds ciphertext, and the keys stay in your config.",
-              "icon": "shield"
+              "icon": "shield",
+              "command": "rdc backup snapshot shop"
             },
             {
               "title": "Recover",
-              "description": "After an attack or a bad deploy, restore the last clean snapshot as a new copy and check that it is healthy before it goes live. A restore onto a fresh server took 63 s in a recorded test.",
-              "icon": "zap"
+              "description": "After an attack or a bad deploy, restore the last clean snapshot as a new copy and check that it is healthy before it goes live. In Rediacc's own disaster-recovery test (October 2026), a 4 GB repository came back onto a fresh server in 63 s, before its apps started.",
+              "icon": "zap",
+              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
             },
             {
               "title": "Stay free to leave",
-              "description": "The data is on your own filesystem, so moving to another provider is a copy, not a negotiation.",
-              "icon": "lock"
+              "description": "The data sits on your own filesystem in standard Linux storage, so moving to another provider starts with a copy you make yourself.",
+              "icon": "lock",
+              "command": "rdc repo migrate shop --to new-provider"
             }
           ]
         },
@@ -7883,7 +7791,7 @@
             },
             {
               "traditional": "After an attack: rebuild, then hunt for a clean backup",
-              "rediacc": "Restore the last clean snapshot as a new copy. A restore onto a fresh server took 63 s in a recorded test"
+              "rediacc": "Restore the last clean snapshot as a new copy. In Rediacc's own disaster-recovery test (October 2026), a 4 GB repository came back onto a fresh server in 63 s"
             },
             {
               "traditional": "Leaving: pay to get the data out",
@@ -7966,13 +7874,15 @@
             },
             {
               "title": "Discover",
-              "description": "Connect the assistant to rdc mcp serve, and MCP (the Model Context Protocol) gives it typed tools for the operations. Or run rdc --help-all for the full command reference.",
-              "icon": "code"
+              "description": "Connect the assistant to the MCP server, and MCP (the Model Context Protocol) gives it typed tools for the operations. Or have it print the full command reference.",
+              "icon": "code",
+              "command": "rdc mcp serve"
             },
             {
               "title": "Operate",
               "description": "Check, fork and restore through commands with JSON output. A risky step, like changing production, waits for a person's passkey (a device sign-in that replaces a password).",
-              "icon": "shield"
+              "icon": "shield",
+              "command": "rdc repo fork billing-api --tag fix --up -o json"
             }
           ]
         },
@@ -8006,8 +7916,8 @@
         },
         "bottomCta": {
           "title": "Let the AI agent try it on a copy",
-          "description": "Install the CLI and add the AGENTS.md template. Create a free Community account.",
-          "primaryCta": "Create a free Community account",
+          "description": "Install the CLI and add the AGENTS.md template. Create a free account.",
+          "primaryCta": "Create free account",
           "command": "curl -fsSL https://www.rediacc.com/install.sh | bash",
           "secondary": "Read the agent docs"
         },
@@ -8946,7 +8856,7 @@
         ]
       },
       "encryption": {
-        "alt": "A key in the customer's config opens a locked repository volume on the machine; a dashed amber card on the machine holds the autostart key file, and only grey encrypted cells reach the backup store.",
+        "alt": "A key in the customer's config opens a locked repository volume on the machine; a dashed red card on the machine holds the autostart key file, and only grey encrypted cells reach the backup store.",
         "legend": [
           {
             "tone": "warning",
@@ -8957,8 +8867,8 @@
             "text": "Volume locked on the machine"
           },
           {
-            "tone": "warning",
-            "text": "With autostart: a key file on the machine"
+            "tone": "failed",
+            "text": "With autostart: a key file on the machine, readable by root"
           },
           {
             "tone": "muted",
@@ -8971,7 +8881,7 @@
         "legend": [
           {
             "tone": "warning",
-            "text": "Keys and config stay with you"
+            "text": "Keys, config and the people who may open them stay with you"
           },
           {
             "tone": "original",
@@ -8979,7 +8889,7 @@
           },
           {
             "tone": "failed",
-            "text": "No key path to Rediacc"
+            "text": "Rediacc's side holds no key: the path is closed"
           },
           {
             "tone": "muted",
@@ -8990,6 +8900,10 @@
       "backupVerification": {
         "alt": "A snapshot from the store is restored as a dashed throwaway copy, compared with the source repository, and the result turns into a green badge at the top of three rising steps.",
         "legend": [
+          {
+            "tone": "original",
+            "text": "The source repository"
+          },
           {
             "tone": "muted",
             "text": "Snapshot in the backup store"
@@ -9004,13 +8918,17 @@
           },
           {
             "tone": "done",
-            "text": "Climbs to proven; the copy is deleted"
+            "text": "Climbs from unverified to proven; the copy is deleted"
           }
         ]
       },
       "retentionCompliance": {
         "alt": "Four rows of snapshots for daily, weekly, monthly and yearly rules; the ones past each rule are struck through and listed in a preview card, and a clock shows the delete waiting its window.",
         "legend": [
+          {
+            "tone": "progress",
+            "text": "One row per rule: daily, weekly, monthly, yearly"
+          },
           {
             "tone": "original",
             "text": "Snapshots the rules keep"
@@ -9113,26 +9031,38 @@
         "alt": "An update is applied to a copy of the live app and checked; a pass leads to a passkey on a phone for the live step, a fail leads to the copy being deleted while the live app stays as it was.",
         "legend": [
           {
-            "tone": "progress",
-            "text": "Update applied to the copy"
+            "tone": "original",
+            "text": "The live app, untouched until approved"
           },
           {
             "tone": "fork",
             "text": "Copy with its own Docker and network"
           },
           {
+            "tone": "progress",
+            "text": "Update applied to the copy, then checked"
+          },
+          {
             "tone": "done",
-            "text": "Health pass, then a passkey for live"
+            "text": "Health pass"
+          },
+          {
+            "tone": "warning",
+            "text": "A passkey on a phone approves the live step"
           },
           {
             "tone": "failed",
-            "text": "Health fail: the live app is untouched"
+            "text": "Health fail: the copy is deleted, live untouched"
           }
         ]
       },
       "integrations": {
         "alt": "A pull request gets its own copy of the production repository, health checks run on the copy, and a cleanup step deletes it while production keeps serving above.",
         "legend": [
+          {
+            "tone": "original",
+            "text": "Production keeps serving"
+          },
           {
             "tone": "progress",
             "text": "A pull request starts a pipeline run"
@@ -9268,6 +9198,148 @@
             "text": "Finished: the copy is deleted"
           }
         ]
+      },
+      "aiPentesting": {
+        "alt": "The live app keeps serving at the top while a copy of it sits below in its own network; the customer's own test tool fires at the copy and lists its findings, and the copy's network reaches only a container registry.",
+        "legend": [
+          {
+            "tone": "original",
+            "text": "Live app keeps serving, untouched"
+          },
+          {
+            "tone": "fork",
+            "text": "Test copy with its own Docker and network"
+          },
+          {
+            "tone": "failed",
+            "text": "Your own test tool attacks the copy"
+          },
+          {
+            "tone": "warning",
+            "text": "What the tool found, to fix"
+          },
+          {
+            "tone": "muted",
+            "text": "The copy reaches only container registries"
+          }
+        ]
+      },
+      "forCeos": {
+        "alt": "The keys stay in the company's config; the shop is hit by an attack; from encrypted backups the last clean snapshot comes back as a new copy, is checked, and goes live.",
+        "legend": [
+          {
+            "tone": "warning",
+            "text": "The keys stay with you"
+          },
+          {
+            "tone": "muted",
+            "text": "Encrypted backups on storage you choose"
+          },
+          {
+            "tone": "failed",
+            "text": "The shop hit by an attack"
+          },
+          {
+            "tone": "fork",
+            "text": "Last clean snapshot back as a new copy"
+          },
+          {
+            "tone": "progress",
+            "text": "Checked before it goes live"
+          },
+          {
+            "tone": "done",
+            "text": "Live again"
+          }
+        ]
+      },
+      "immutableBackups": {
+        "alt": "A hacked server can send a new backup to the store, but its delete is stopped. A delete made through the account server waits a window of days; cancelled inside it, the backup stays, and only after it does the backup go.",
+        "legend": [
+          {
+            "tone": "failed",
+            "text": "A hacked server cannot delete or overwrite backups"
+          },
+          {
+            "tone": "progress",
+            "text": "New backups: create only"
+          },
+          {
+            "tone": "muted",
+            "text": "Encrypted backups in the store; gone only after the window"
+          },
+          {
+            "tone": "warning",
+            "text": "A delete waits its window, 7 days by default"
+          },
+          {
+            "tone": "done",
+            "text": "Cancelled in the window: the backup stays"
+          }
+        ]
+      },
+      "infrastructureCosts": {
+        "alt": "One repository with three copies: a running one with a small change of its own, a stopped one that keeps its change, and a deleted one; the disk bar below shows the original's blocks, each copy's small share, and the space the delete gave back.",
+        "legend": [
+          {
+            "tone": "original",
+            "text": "The original's blocks, shared by its copies"
+          },
+          {
+            "tone": "fork",
+            "text": "A copy takes new disk only for its changes"
+          },
+          {
+            "tone": "warning",
+            "text": "A stopped copy keeps its disk"
+          },
+          {
+            "tone": "muted",
+            "text": "Deleted: that space comes back"
+          }
+        ]
+      },
+      "vendorLockIn": {
+        "alt": "An app moves from a machine at one provider to a machine at another: the bulk copy runs while the app serves, then a short stop moves the last changes; the timeline below shows serving, a short stop, and serving again.",
+        "legend": [
+          {
+            "tone": "original",
+            "text": "The app's repository, moved whole"
+          },
+          {
+            "tone": "done",
+            "text": "The app keeps serving"
+          },
+          {
+            "tone": "progress",
+            "text": "Bulk copy while it serves"
+          },
+          {
+            "tone": "warning",
+            "text": "A short stop for the last changes"
+          }
+        ]
+      },
+      "instantRecovery": {
+        "alt": "A broken repository stays as it is; from a snapshot in the encrypted store the whole repository comes back as a new copy with its containers, data, settings and network, each part checked.",
+        "legend": [
+          {
+            "tone": "failed",
+            "text": "The broken repository stays as it is"
+          },
+          {
+            "tone": "muted",
+            "text": "Snapshot in the encrypted backup store"
+          },
+          {
+            "tone": "fork",
+            "text": "Back as a new copy: app, data, settings, network"
+          },
+          {
+            "tone": "done",
+            "text": "Its services start and pass health checks"
+          }
+        ]
       }
     },
     "shell": {
@@ -9294,9 +9366,9 @@
         "attackCopy": "A copy of shop to attack",
         "advisoryAll": "Check every app against the new advisory",
         "immutableBackups": "Check how backups are protected",
-        "rapidRecovery": "Restore production from before the attack",
+        "rapidRecovery": "Restore shop from before the attack",
         "safeUpdate": "Test an update on a copy of mail",
-        "restoreApp": "Restore my-app from backup",
+        "restoreApp": "Restore billing-api from backup",
         "retentionPreview": "Preview the next backup clean-up",
         "verifyBackup": "Prove last night's backup restores",
         "restoreElsewhere": "Bring shop up in Paris",
@@ -9307,7 +9379,8 @@
         "configWhere": "Where is our config kept?",
         "restoreShop": "Restore shop from before the attack",
         "pipelineCopy": "Give every pull request its own copy of shop",
-        "keyHolders": "Who can open billing-api?"
+        "keyHolders": "Who can open billing-api?",
+        "agentFix": "Let an agent fix the exposed app on a copy"
       }
     },
     "captions": {
@@ -9459,8 +9532,7 @@
       "otherDemo": "In this demo, pick one of the options above",
       "yourTurn": "Your turn: pick an answer",
       "picking": "Picking the recommended answer",
-      "typing": "Typing a different answer",
-      "stepOpen": "Step {{current}}"
+      "typing": "Typing a different answer"
     }
   },
   "aiPage": {

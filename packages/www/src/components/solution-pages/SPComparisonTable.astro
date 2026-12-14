@@ -1,5 +1,6 @@
 ---
 import { resolveDisclosureThumb } from '../../utils/disclosure-thumb';
+import { keepUnits } from './units';
 
 interface Feature {
   name: string;
@@ -75,7 +76,17 @@ function renderValue(val: string, ref?: number) {
   // Text values like "Minutes", "<60s"
   if (val.startsWith('<'))
     return cite(`<span class="sp-comparison-rediacc">${attr(val)}</span>`, val);
-  return cite(attr(val), val);
+  return cite(attr(keepUnits(val)), val);
+}
+
+/**
+ * A row's cells in the order drawn: Rediacc's (the last value in the catalog) right after the capability, then
+ * the competitors' (pages review r2: on a phone the Rediacc column sat off-screen at the end of a scrolling row).
+ */
+function columnsOf(feature: Feature) {
+  const cells = feature.values.map((val, i) => ({ val, ref: feature.refs?.[i], ours: false }));
+  const ours = cells.pop();
+  return ours ? [{ ...ours, ours: true }, ...cells] : cells;
 }
 ---
 
@@ -116,19 +127,19 @@ function renderValue(val: string, ref?: number) {
       <thead>
         <tr>
           <th>{comparison.capabilityLabel}</th>
+          <th class="sp-comparison-ours">Rediacc</th>
           {competitors.map((name) => (
             <th>{name}</th>
           ))}
-          <th>Rediacc</th>
         </tr>
       </thead>
       <tbody>
         {comparison.features.map((feature) => (
           <tr>
             <td>{feature.name}</td>
-            {feature.values.map((val, i) => (
-              <td>
-                <Fragment set:html={renderValue(val, feature.refs?.[i])} />
+            {columnsOf(feature).map(({ val, ref, ours }) => (
+              <td class={ours ? 'sp-comparison-ours' : undefined}>
+                <Fragment set:html={renderValue(val, ref)} />
               </td>
             ))}
           </tr>

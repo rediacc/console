@@ -1740,6 +1740,24 @@ button.sp-illustration-trigger:focus-visible {
   background-attachment: local, local, scroll, scroll;
 }
 
+/* In dark the cue's shade is a light one: a black shade on a near-black page does not show (pages review r2). */
+:root[data-theme='dark'] .sp-comparison-scroll {
+  background:
+    linear-gradient(to right, var(--color-bg) 30%, rgba(0, 0, 0, 0)) left center,
+    linear-gradient(to left, var(--color-bg) 30%, rgba(0, 0, 0, 0)) right center,
+    radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)) left
+    center,
+    radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0))
+    right center;
+  background-repeat: no-repeat;
+  background-size:
+    32px 100%,
+    32px 100%,
+    14px 100%,
+    14px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
 .sp-comparison-scroll:focus-visible {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
@@ -1771,11 +1789,11 @@ button.sp-illustration-trigger:focus-visible {
   color: var(--sp-text-primary);
   min-width: 200px;
 }
-.sp-comparison-table th:last-child {
+.sp-comparison-table th.sp-comparison-ours {
   color: var(--sp-brand-primary);
   background: var(--sp-brand-light);
 }
-.sp-comparison-table td:last-child {
+.sp-comparison-table td.sp-comparison-ours {
   background: rgba(232, 245, 227, 0.4);
   font-weight: 700;
 }
@@ -1796,11 +1814,11 @@ button.sp-illustration-trigger:focus-visible {
 /* Dark-theme contrast overrides for comparison table — sp-* tokens are light-only,
    so the highlighted Rediacc column collapses to a fixed light-green tint that
    hides the (dark-green) check on the (dark) page. Override the offending cells. */
-:root[data-theme='dark'] .sp-comparison-table th:last-child {
+:root[data-theme='dark'] .sp-comparison-table th.sp-comparison-ours {
   background: rgba(82, 104, 34, 0.18);
   color: var(--color-success);
 }
-:root[data-theme='dark'] .sp-comparison-table td:last-child {
+:root[data-theme='dark'] .sp-comparison-table td.sp-comparison-ours {
   background: rgba(82, 104, 34, 0.12);
 }
 :root[data-theme='dark'] .sp-comparison-rediacc,
@@ -1910,31 +1928,34 @@ button.sp-illustration-trigger:focus-visible {
   font-size: var(--font-size-sm);
   color: var(--color-text-tertiary);
 }
+/* The command wraps between whole tokens, never inside one, at every width (pages review r2: a `white-space: pre`
+   line was cut on a laptop, and `overflow-wrap: anywhere` broke "-m" on a phone). Wrapped lines hang under the
+   first word, not under the prompt; a token wider than the line (none today) scrolls in the box. */
 .sp-cta-command-line {
   display: inline-block;
-  padding: 4px 0;
+  max-width: 100%;
+  padding: 4px 0 4px 1.25em;
   border: 0;
   font: inherit;
   color: inherit;
   background: none;
-  white-space: pre;
+  white-space: normal;
+  text-indent: -1.25em;
   text-align: start;
 }
-
-/* A phone wraps the command instead of scrolling it: a scroller with no visible edge read as a cut command
-   ("production@server-", pages review 2026-12-14). It breaks at spaces first, inside a long token only when it
-   must, and the wrapped lines hang under the first word, not under the prompt. */
-@media (max-width: 640px) {
+.sp-cta-command-token {
+  white-space: nowrap;
+}
+/* On a wide screen the line may run past the band's 600 px text column, so a command fits on one line. */
+@media (min-width: 641px) {
   .sp-cta-command {
-    overflow-x: visible;
+    width: min(92vw, 60rem);
+    max-width: none;
+    margin-inline-start: 50%;
+    translate: -50% 0;
   }
-
-  .sp-cta-command-line {
-    max-width: 100%;
-    padding-inline-start: 1.25em;
-    text-indent: -1.25em;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+  [dir='rtl'] .sp-cta-command {
+    translate: 50% 0;
   }
 }
 .sp-cta-command-prompt {
@@ -2811,6 +2832,25 @@ button.sp-illustration-trigger:focus-visible {
   color: var(--sp-text-body);
 }
 
+/* The scroll cue (pages review r2: rows cut at the popover's bottom edge read as the end of the table). A fade
+   pinned to the bottom of the scrolling popover covers the last 40 px of what is in view; at the end of the
+   content it rests over the popover's bottom padding, where there is nothing to cover. A popover that fits
+   has the fade over its padding only. */
+.sp-disclosure-pop {
+  padding-bottom: 40px;
+}
+
+.sp-disclosure-pop::after {
+  content: '';
+  position: sticky;
+  bottom: -40px;
+  display: block;
+  height: 40px;
+  margin: 0 -28px -40px;
+  background: linear-gradient(to bottom, transparent, var(--color-bg) 85%);
+  pointer-events: none;
+}
+
 .sp-disclosure-pop-title {
   margin: 0 0 20px;
   font-size: var(--font-size-xl);
@@ -2820,7 +2860,11 @@ button.sp-illustration-trigger:focus-visible {
 @media (max-width: 768px) {
   .sp-disclosure-pop {
     width: 94vw;
-    padding: 20px 16px;
+    padding: 20px 16px 40px;
+  }
+
+  .sp-disclosure-pop::after {
+    margin-inline: -16px;
   }
 }
 

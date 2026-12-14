@@ -6,20 +6,24 @@ import { framesOf, LIVE_READING } from '../live-sequence';
 import { pathCuesOf } from '../question-captions';
 import {
   ASK_TIMING,
-  askAtOf,
   askingIndexOf,
   askingMsOf,
-  openCaptionsOf,
   pathChatOf,
   pathFramesOf,
   pickScript,
 } from '../question-path';
-import { CAPTION_SETS, CVE_SUMMARY_TEXT, captionsOf, QUESTION_TEXT } from '../step-captions';
+import {
+  CAPTION_SETS,
+  CVE_SUMMARY_TEXT,
+  captionsOf,
+  progressOf,
+  QUESTION_TEXT,
+} from '../step-captions';
 
 /**
  * Blind panel QC, fixes 2 to 7: the card reads as the visitor's turn and holds long enough to read, the demo says
  * when it answers itself, the card and the passkey sheet are opaque from their first frame, the tag and the option
- * lines read in dark, the step count has no jump at the answer, and the option lines and summaries speak plainly.
+ * lines read in dark, the step count holds the shown path's total from the first frame, and the option lines and summaries speak plainly.
  */
 const carded = sampleChats.filter((chat) => chat.trunk && chat.branches);
 const css = readFileSync(
@@ -75,13 +79,7 @@ describe('the question card waits for the visitor', () => {
     expect(captionsOf(en, 'ai').card?.yourTurn).toBe('Your turn: pick an answer');
     expect(captionsOf(en, 'question').card?.picking).toBe('Picking the recommended answer');
     expect(captionsOf(en, 'hero').card).toBeUndefined();
-    expect(Object.keys(QUESTION_TEXT)).toEqual([
-      'otherDemo',
-      'yourTurn',
-      'picking',
-      'typing',
-      'stepOpen',
-    ]);
+    expect(Object.keys(QUESTION_TEXT)).toEqual(['otherDemo', 'yourTurn', 'picking', 'typing']);
   });
 
   it('enters at full contrast: the card and the passkey sheet never fade in', () => {
@@ -164,31 +162,17 @@ describe.skipIf(!existsSync(tokensPath))('the card reads in both themes', () => 
   );
 });
 
-describe('the step count before and after the answer', () => {
-  const captions = captionsOf(en, 'ai');
-
+describe('the step count on the card chats', () => {
   it.each(carded.map((c) => [c.id, c] as const))(
-    '%s: the steps so far and no total until the answer, then the whole path; no step renumbers',
+    '%s: "Step 1 of N" from the first frame, N the steps of the shown path (the default answer until a pick)',
     (_id, chat) => {
+      const own = captionsOf(en, chat.id === 'fix-a-cve' ? 'ai' : 'question');
       for (const [branch, path] of Object.entries(pathCuesOf(chat) ?? {})) {
-        const askAt = askAtOf(pathFramesOf(chat, branch));
-        const own = { ...captionsOf(en, chat.id === 'fix-a-cve' ? 'ai' : 'question') };
         const items = path.items.map((i) => own.items[i] ?? '');
-        const open = openCaptionsOf({ ...own, items }, path.cues, askAt);
-        const trunk = path.cues.filter((c) => c <= askAt).length;
-        expect(open.items, branch).toEqual(items.slice(0, trunk));
-        expect(open.progress).toBe('Step {{current}}');
-        // Every answer shares the steps before the card, so the open count is the same on every path.
-        expect(trunk).toBe(chat.id === 'move-a-repo' ? 1 : 2);
+        expect(progressOf({ ...own, items }, -1).count, branch).toBe(`Step 1 of ${items.length}`);
       }
     }
   );
-
-  it('leaves a caption set without the card words untouched', () => {
-    const hero = captionsOf(en, 'hero');
-    expect(openCaptionsOf(hero, [1, 2], 1)).toBe(hero);
-    expect(openCaptionsOf(captions, undefined, 1)).toBe(captions);
-  });
 });
 
 /** A branch's Result line and the AI's words in it. */

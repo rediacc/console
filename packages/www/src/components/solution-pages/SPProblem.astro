@@ -2,6 +2,7 @@
 import { resolveSolutionIllustration } from '../../utils/solution-illustration';
 import { resolveDisclosureThumb } from '../../utils/disclosure-thumb';
 import { getIcon } from './icons';
+import { keepUnits } from './units';
 
 interface StatCallout {
   number: string;
@@ -214,7 +215,7 @@ function calloutGlyph(value: string): string | null {
                   return (
                     <li class="sp-detail-stat">
                       <span class="sp-detail-stat-number">{callout.number}</span>
-                      <span>{callout.text}</span>
+                      <span>{keepUnits(callout.text)}</span>
                       {cited ? (
                         <a class="sp-detail-stat-source" href={cited.url} target="_blank" rel="noopener noreferrer">
                           {callout.source}
@@ -235,7 +236,7 @@ function calloutGlyph(value: string): string | null {
           {problem.timeline.oldSteps.map((step) => (
             <div class="sp-timeline-old-step">
               <span class="sp-timeline-old-day">{step.day}</span>
-              {step.text}
+              {keepUnits(step.text)}
             </div>
           ))}
         </div>
@@ -243,7 +244,7 @@ function calloutGlyph(value: string): string | null {
         <div class="sp-timeline-label new">{problem.timeline.newLabel}</div>
         <div class="sp-timeline-new">
           {problem.timeline.newSteps.map((step) => (
-            <div class="sp-timeline-new-step">{step}</div>
+            <div class="sp-timeline-new-step">{keepUnits(step)}</div>
           ))}
         </div>
       </div>

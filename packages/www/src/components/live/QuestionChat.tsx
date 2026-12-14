@@ -56,7 +56,6 @@ import {
   askPlanOf,
   defaultBranchOf,
   IDLE_ACT,
-  openCaptionsOf,
   optionAtKey,
   optionBranchesOf,
   type PickAct,
@@ -102,20 +101,16 @@ export default function QuestionChat(props: QuestionChatProps) {
   const { chats: templates, captions, cues, notes, runs, placeholder, caption } = props;
   const template = templates[0];
   const [choice, setChoice] = useState<string | undefined>(undefined);
-  // Before the answer (the play starts there): the steps so far, no total (openCaptionsOf).
-  const [open, setOpen] = useState(true);
   const branch = choice ?? (template ? defaultBranchOf(template) : undefined);
   const chats = useMemo(() => templates.map((c) => pathChatOf(c, branch)), [templates, branch]);
   const nav = branch ? template?.paths?.[branch] : undefined;
   const pathCues = nav?.cues ?? cues;
-  const askAt = useMemo(
-    () => (template ? askAtOf(pathFramesOf(template, branch)) : -1),
-    [template, branch]
+  // The count runs over the shown path from its first step: the default answer's until the visitor picks another
+  // ("Step 1 of 6" in the hero, pages review r2: "Step 1" alone read as a chat of one step).
+  const pathCaptions = useMemo(
+    () => (nav && captions ? { ...captions, items: nav.items } : captions),
+    [nav, captions]
   );
-  const pathCaptions = useMemo(() => {
-    const own = nav && captions ? { ...captions, items: nav.items } : captions;
-    return own && open ? openCaptionsOf(own, pathCues, askAt) : own;
-  }, [nav, captions, open, pathCues, askAt]);
   const pathNotes = useMemo(
     () => pathNotesOf(notes, template?.id, branch),
     [notes, template, branch]
@@ -129,7 +124,6 @@ export default function QuestionChat(props: QuestionChatProps) {
         context={context}
         chat={template}
         onChoose={setChoice}
-        onOpen={setOpen}
         placeholder={placeholder}
         words={captions?.card}
         otherTitle={captions?.card?.otherDemo ?? caption}
@@ -271,13 +265,6 @@ function useCardTimeline(
   return { askAt, beat };
 }
 
-/** Whether the state is before the answer frame (the card's two beats and all before them): the open count. */
-function useOpenCount(state: DockContext['state'], askAt: number, onOpen: (open: boolean) => void) {
-  const before = state.phase === 'typing' || (state.phase === 'reveal' && state.n < askAt + 2);
-  const open = askAt >= 0 && before;
-  useEffect(() => onOpen(open), [onOpen, open]);
-}
-
 /**
  * What the visitor's input does: a pick plays its answer (from the answer on, or its end frame under reduced
  * motion) and plays on; "Something else" on the backup chat starts the scripted order, and its Submit sends it.
@@ -347,7 +334,6 @@ function QuestionDock({
   context,
   chat,
   onChoose,
-  onOpen,
   placeholder,
   words,
   otherTitle,
@@ -355,7 +341,6 @@ function QuestionDock({
   context: DockContext;
   chat: LiveChatData;
   onChoose: (branch: string | undefined) => void;
-  onOpen: (open: boolean) => void;
   placeholder: string;
   words: CardWords | undefined;
   otherTitle: string;
@@ -366,7 +351,6 @@ function QuestionDock({
   const timeline = useCardTimeline(context, chat, onChoose);
   const { beat } = timeline;
   const { pickOption, startOrder, submitOrder } = useCardPicks(context, chat, onChoose, timeline);
-  useOpenCount(state, timeline.askAt, onOpen);
   // The card as drawn: the asking reply of the frame, its region names filled.
   const question = beat
     ? plan.frames[state.chat]?.[state.n]?.messages.at(-1)?.question?.questions[0]

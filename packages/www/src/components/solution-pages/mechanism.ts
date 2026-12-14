@@ -53,13 +53,10 @@ const PP = 'pages.personaPages.';
 export const MECHANISM_PICTURES: Readonly<Record<string, MechanismPicture>> = {
   // Copies that share the original's blocks: the fork run where the page is about the copy itself.
   [`${SP}environmentCloning`]: fork('billing-api', 'billing-api:upgrade'),
-  [`${SP}aiPentesting`]: fork('shop', 'shop:pentest'),
-  [`${SP}infrastructureCosts`]: {
-    kind: 'run',
-    family: 'destructive',
-    fixture: 'frames',
-    data: { repo: 'shop:loadtest' },
-  },
+  // The pentest's own picture (pages review r2: the fork run was environment-cloning's): the customer's tool
+  // attacks a copy while live serves untouched.
+  [`${SP}aiPentesting`]: diagram('ai-pentesting', 'aiPentesting'),
+  [`${SP}infrastructureCosts`]: diagram('infrastructure-costs', 'infrastructureCosts'),
   [`${SP}productionParity`]: diagram('production-parity', 'productionParity'),
   [`${SP}safeOsTesting`]: diagram('safe-os-testing', 'safeOsTesting'),
   [`${SP}integrations`]: diagram('integrations', 'integrations'),
@@ -72,29 +69,20 @@ export const MECHANISM_PICTURES: Readonly<Record<string, MechanismPicture>> = {
   [`${SP}vulnerabilityManagement`]: diagram('vulnerability-management', 'vulnerabilityManagement'),
   [`${PP}forAiAgents`]: diagram('for-ai-agents', 'forAiAgents'),
   // Backups: changed cells uploaded, encrypted; a restore as a new copy; a backup checked; the rules kept.
-  [`${SP}immutableBackups`]: {
-    kind: 'run',
-    family: 'backup-vault',
-    fixture: 'frames',
-    set: 'backup',
-  },
-  [`${SP}instantRecovery`]: restore('billing-api', 'billing-api-restored', 'ams-1'),
-  [`${PP}forCeos`]: restore('shop', 'shop-clean', 'fra-1'),
-  [`${PP}forCtos`]: restore('mail', 'mail-drill', 'par-1'),
+  // The delayed delete and its undo window, not the upload (pages review r2).
+  [`${SP}immutableBackups`]: diagram('immutable-backups', 'immutableBackups'),
+  [`${SP}instantRecovery`]: diagram('instant-recovery', 'instantRecovery'),
+  // The business view of a restore, apart from the CTO's drill run below.
+  [`${PP}forCeos`]: diagram('for-ceos', 'forCeos'),
+  // The page plays the failover-testing chat: shop restored on hel-1.
+  [`${PP}forCtos`]: restore('shop', 'shop-drill', 'hel-1'),
   [`${SP}rapidRecovery`]: diagram('rapid-recovery', 'rapidRecovery'),
   [`${SP}cloudOutageProtection`]: diagram('cloud-outage-protection', 'cloudOutageProtection'),
   [`${SP}failoverTesting`]: diagram('failover-testing', 'failoverTesting'),
   [`${SP}backupVerification`]: diagram('backup-verification', 'backupVerification'),
   [`${SP}retentionCompliance`]: diagram('retention-compliance', 'retentionCompliance'),
   // Moves: copied while it serves, a short stop at the end.
-  [`${SP}vendorLockIn`]: {
-    kind: 'run',
-    family: 'transfer',
-    fixture: 'migrate',
-    set: 'migrate',
-    // The move chat's fixed pair on the server (regions.ts FIXED_PAIR).
-    data: { repo: 'mail', source: 'fra-1', target: 'par-1', bytes: 2_147_483_648 },
-  },
+  [`${SP}vendorLockIn`]: diagram('vendor-lock-in', 'vendorLockIn'),
   [`${SP}migrationSafety`]: diagram('migration-safety', 'migrationSafety'),
   [`${SP}kubernetesClusterMobility`]: diagram(
     'kubernetes-cluster-mobility',

@@ -8,6 +8,8 @@
  * `methodologyHref` is relative to the language, like the other in-site hrefs, and a test
  * (`config/__tests__/solution-proof.test.ts`) resolves every one against the blog and docs content.
  */
+import { keepUnits } from './units';
+
 interface ProofItem {
   value: string;
   label: string;
@@ -34,8 +36,8 @@ const items = (proof?.items ?? []).slice(0, 3);
       <ul class="sp-proof-list">
         {items.map((item) => (
           <li class="sp-proof-item">
-            <span class="sp-proof-value">{item.value}</span>
-            <span class="sp-proof-label">{item.label}</span>
+            <span class="sp-proof-value">{keepUnits(item.value)}</span>
+            <span class="sp-proof-label">{keepUnits(item.label)}</span>
             <a class="sp-proof-method" href={`/${lang}${item.methodologyHref}`}>{item.methodLabel}</a>
           </li>
         ))}

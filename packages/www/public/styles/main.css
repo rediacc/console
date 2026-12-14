@@ -1445,13 +1445,18 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
     grid-column: 2;
   }
 
+  /* Row 1 explicitly: the collapsed breadcrumb spans 3 / 5 in row 1, and an item with only a column set is
+     placed after it in the first row with that column free, so the CTA dropped onto an implicit second row,
+     4 px under the bar, over the page (measured at 1440 after any scroll, pages review r2). */
   .nav-links {
     display: flex;
     grid-column: 4;
+    grid-row: 1;
   }
 
   .nav-right {
     grid-column: 5;
+    grid-row: 1;
   }
 
   /* The collapsed breadcrumb borrows the link cluster's track, and ONLY in this
