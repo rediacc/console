@@ -1165,7 +1165,9 @@ for _name, _text in (
     pathlib.Path(ROUTER_DIR, _name).write_text(_text, encoding="utf-8")
 # A script re-running itself through the memory-cap wrapper names `$0` as the command: no git run, though the script spells worktree and a verb.
 pathlib.Path(ROUTER_DIR, "reexec_self.sh").write_text(
-    'if [ -z "$X" ]; then\n  X=1 exec python3 "$ROOT/.ci/rediacc_ci/dev/lease_weight.py" "$ROOT" "$0" "$@"\nfi\n'
+    'ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"\n'
+    'if [[ "${1:-}" == worktree && -z "${W:-}" ]]; then\n'
+    '  exec python3 "$ROOT_DIR/.ci/rediacc_ci/dev/lease_weight.py" "$ROOT_DIR" "$0" "$@"\nfi\n'
     'echo "worktree leases and worktree add are other verbs"\n',
     encoding="utf-8",
 )
