@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: pt
-sourceHash: "18420e7e33cfeb06"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b8b4753d2bab81c4"
+sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 ---
 
 # Requisitos
@@ -67,6 +67,15 @@ O setup não instala nenhuma política SELinux nem perfil AppArmor personalizado
 ### Instalado pelo setup
 
 O `rdc machine setup` instala o Docker, o containerd, o cryptsetup e o binário `renet`. Nenhum deles precisa de instalação manual. Com `--offline`, o Docker e as suas ferramentas já têm de estar presentes.
+
+**Mais do que uma máquina.** Um servidor basta para começar. Crescer para além dele dá até quatro passos, todos opcionais:
+
+1. **Um servidor.** O `rdc machine setup` cria um datastore local, um sistema de ficheiros btrfs apoiado num ficheiro no disco do próprio servidor. Consulte [Datastores](/pt/docs/setup-datastore).
+2. **Vários servidores.** O `rdc repo push <repo> --to <machine>` copia um repositório para outro servidor, e o `rdc repo migrate <repo> --to <machine>` move-o para lá enquanto continua a funcionar. Consulte [Cópias de Máquina para Máquina](/pt/docs/backup-restore-machine-copy) e [Migrar um repositório](/pt/docs/repositories-migrate).
+3. **Armazenamento partilhado.** Um datastore num cluster Ceph externo distribui os seus dados por muitos discos e máquinas. Uma máquina de cada vez detém-no, e o `rdc datastore attach <datastore> --to <machine>` passa-o para outra, de modo que o armazenamento de uma máquina avariada possa ser assumido (o `--force` isola um detentor que não o largou de forma limpa). Consulte [Usar o Ceph para armazenamento partilhado](/pt/docs/setup-datastore#usar-o-ceph-para-armazenamento-partilhado).
+4. **Clusters.** O `rdc cluster create` constrói um cluster Kubernetes (k3s). Com os volumes no Ceph, o `rdc cluster fork` e o `rdc cluster migrate` copiam ou movem um cluster inteiro em execução para outras máquinas no mesmo armazenamento Ceph. Consulte [Kubernetes](/pt/docs/kubernetes) e [Clusters Kubernetes](/pt/docs/kubernetes-clusters).
+
+Cada máquina de um cluster usa uma licença flutuante. Consulte [Slots de Máquina e Clusters](/pt/docs/subscription-licensing-slots#clusters).
 
 ## Máquinas virtuais locais
 

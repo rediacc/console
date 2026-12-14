@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: pt
-sourceHash: "da431d9a5449310c"
+sourceHash: "7ffde01b9485581f"
 sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
 ---
 
@@ -36,7 +36,7 @@ Todas as páginas de quadros de referência remetem para as mesmas capacidades.
 - **Isolamento.** Cada repositório corre no seu próprio daemon Docker com a sua própria rede, pelo que os contentores de repositórios diferentes não comunicam.
 - **Forks locais.** O `rdc repo fork` faz uma cópia copy-on-write na mesma máquina, sem transferência pela rede.
 - **Backup encriptado.** O `rdc repo push` e o `rdc repo pull` movem volumes encriptados por SSH. Consulte [Destinos de Backup](/pt/docs/backup-destinations).
-- **Registo de auditoria.** A autenticação, os tokens de API, as operações do armazenamento de configuração, o licenciamento e as operações de máquinas pela CLI ficam registados. Os administradores da organização leem-nos e exportam-nos a partir da página de atividade do portal.
+- **Registo de auditoria.** A autenticação, os tokens de API, as operações do armazenamento de configuração, o licenciamento e as operações de máquinas pela CLI ficam registados. Os administradores da organização leem-nos na página de atividade do portal; uma exportação é fornecida a pedido através do suporte.
 - **Armazenamento de configuração opcional.** As configurações são encriptadas no cliente antes do envio, e o servidor guarda apenas texto cifrado. Consulte [Armazenamento de Configuração](/pt/docs/config-storage).
 - **Provas de incidentes.** Os planos pagos acrescentam registos de fluxos de rede por repositório, uma linha cronológica de investigação e relógios de incidentes. Consulte [Resposta a Incidentes](/pt/docs/incident-response).
 
