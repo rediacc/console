@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { SITE_LOCALES } from '@rediacc/locales';
-import { syncLocaleDir } from '../gen/sync-translations.ts';
+import { parseTrees, selectConfigs, syncLocaleDir, syncTrees } from '../gen/sync-translations.ts';
 
 const TARGETS = SITE_LOCALES.filter((l) => l !== 'en');
 const roots: string[] = [];
@@ -81,7 +81,11 @@ const realSync: Sync = (root) => {
   const quiet = console.log;
   console.log = () => undefined;
   try {
-    syncLocaleDir({ name: 'flat', dir: path.join(root, 'flat'), flatFiles: true });
+    syncLocaleDir({
+      name: 'flat',
+      dir: path.join(root, 'flat'),
+      flatFiles: true,
+    });
     syncLocaleDir({ name: 'dir', dir: path.join(root, 'dir') });
   } finally {
     console.log = quiet;
@@ -96,7 +100,12 @@ const legacySync: Sync = (root) => {
       const o = v as Record<string, unknown>;
       return Object.fromEntries(
         Object.keys(o)
-          .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
+          .sort((a, b) =>
+            a.localeCompare(b, undefined, {
+              numeric: true,
+              sensitivity: 'base',
+            })
+          )
           .map((k) => [k, sortKeys(o[k])])
       );
     }
@@ -189,7 +198,10 @@ function violations(run: Sync): string[] {
   }
   const parsed = (() => {
     try {
-      return JSON.parse(flatDe) as { alpha?: { mid?: string; tags?: string[] }; newTop?: string };
+      return JSON.parse(flatDe) as {
+        alpha?: { mid?: string; tags?: string[] };
+        newTop?: string;
+      };
     } catch {
       return {};
     }
@@ -265,6 +277,42 @@ const shaped = JSON.parse(fs.readFileSync(path.join(shape.root, 'flat/de.json'),
 if (probe(shaped.zeta?.nested !== 'N'))
   fail('a leaf that became a container in English was not reshaped');
 if (probe(shaped.greeting !== 'hi-de')) fail('an unrelated existing translation was rewritten');
+
+// 6. Tree scope: a run scoped to one tree leaves the other byte-identical; no scope syncs both.
+const scope = build();
+const enDelta = JSON.stringify({ zeta: 'z', greeting: 'hello', added: 'NEW' }, null, 2) + '\n';
+fs.writeFileSync(path.join(scope.root, 'flat/en.json'), enDelta);
+fs.writeFileSync(path.join(scope.root, 'dir/en/ns.json'), enDelta);
+const treeConfigs = [
+  { name: 'www', dir: path.join(scope.root, 'flat'), flatFiles: true },
+  { name: 'cli', dir: path.join(scope.root, 'dir') },
+];
+const quietScope = console.log;
+console.log = () => undefined;
+try {
+  const scoped = parseTrees(['--tree', 'cli']);
+  if (probe(scoped.join() !== 'cli')) fail(`parseTrees gave ${scoped.join()}, want cli`);
+  syncTrees(selectConfigs(treeConfigs, scoped));
+} finally {
+  console.log = quietScope;
+}
+if (
+  probe(
+    fs.readFileSync(path.join(scope.root, 'flat/de.json'), 'utf-8') !==
+      scope.files.get('flat/de.json')
+  )
+)
+  fail('a run scoped to --tree cli rewrote the www tree');
+if (probe(!fs.readFileSync(path.join(scope.root, 'dir/de/ns.json'), 'utf-8').includes('"added"')))
+  fail('a run scoped to --tree cli did not sync the cli tree');
+if (probe(selectConfigs(treeConfigs, []).length !== 2)) fail('no --tree must select every tree');
+let unknownTree = '';
+try {
+  selectConfigs(treeConfigs, ['nope']);
+} catch (e) {
+  unknownTree = e instanceof Error ? e.message : String(e);
+}
+if (probe(!unknownTree.includes('unknown --tree'))) fail('an unknown --tree name was accepted');
 cleanup();
 
 console.log(

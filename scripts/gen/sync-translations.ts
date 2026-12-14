@@ -10,6 +10,9 @@
  * leaf whose English counterpart became an object or array takes English's shape, because
  * a string cannot stand where English now has a container. Keys a locale has and English
  * lacks are reported, never deleted: removal is the documented manual procedure.
+ *
+ * Scope: `--tree <cli|www|account-web|account-email>` (repeatable) limits the run to the
+ * named trees and leaves every other tree unread and unwritten; no flag syncs them all.
  */
 
 import fs from 'node:fs';
@@ -46,7 +49,7 @@ const LOCALE_CONFIGS: LocaleConfig[] = [
     dir: path.join(__dirname, '../../private/account/web/src/i18n/locales'),
   },
   {
-    name: 'account-emails',
+    name: 'account-email',
     dir: path.join(__dirname, '../../private/account/src/i18n/locales'),
   },
 ];
@@ -93,7 +96,10 @@ function syncFile(
   return { added: result.added, extras, written: result.text !== text };
 }
 
-export function syncLocaleDir(config: LocaleConfig): { added: number; extras: number } {
+export function syncLocaleDir(config: LocaleConfig): {
+  added: number;
+  extras: number;
+} {
   const { name, dir, flatFiles } = config;
   let totalAdded = 0;
   let totalExtras = 0;
@@ -154,17 +160,58 @@ export function syncLocaleDir(config: LocaleConfig): { added: number; extras: nu
   return { added: totalAdded, extras: totalExtras };
 }
 
+/** The tree names a `--tree` scope accepts. */
+export const TREE_NAMES = LOCALE_CONFIGS.map((c) => c.name);
+
+/** Reads every `--tree <name>` / `--tree=<name>` (repeatable, comma lists allowed) from argv. */
+export function parseTrees(argv: string[]): string[] {
+  const trees: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--tree') {
+      const v = argv[i + 1];
+      if (v === undefined || v.startsWith('--')) throw new Error('--tree needs a tree name');
+      trees.push(...v.split(','));
+      i++;
+    } else if (a.startsWith('--tree=')) {
+      trees.push(...a.slice('--tree='.length).split(','));
+    }
+  }
+  return trees.filter((t) => t !== '');
+}
+
+/** No scope means every tree; a scope keeps only the named trees and refuses an unknown name. */
+export function selectConfigs(configs: LocaleConfig[], trees: string[]): LocaleConfig[] {
+  if (trees.length === 0) return configs;
+  const known = configs.map((c) => c.name);
+  const unknown = trees.filter((t) => !known.includes(t));
+  if (unknown.length > 0) {
+    throw new Error(`unknown --tree ${unknown.join(', ')}; known: ${known.join(', ')}`);
+  }
+  return configs.filter((c) => trees.includes(c.name));
+}
+
+export function syncTrees(configs: LocaleConfig[]): {
+  added: number;
+  extras: number;
+} {
+  let added = 0;
+  let extras = 0;
+  for (const config of configs) {
+    const result = syncLocaleDir(config);
+    added += result.added;
+    extras += result.extras;
+  }
+  return { added, extras };
+}
+
 async function main(): Promise<void> {
+  const configs = selectConfigs(LOCALE_CONFIGS, parseTrees(process.argv.slice(2)));
   console.log('Translation Sync Script\n');
   console.log(`Source language: ${SOURCE_LANG}`);
+  console.log(`Trees: ${configs.map((c) => c.name).join(', ')}`);
   console.log('\u2500'.repeat(60));
-  let totalAdded = 0;
-  let totalExtras = 0;
-  for (const config of LOCALE_CONFIGS) {
-    const result = syncLocaleDir(config);
-    totalAdded += result.added;
-    totalExtras += result.extras;
-  }
+  const { added: totalAdded, extras: totalExtras } = syncTrees(configs);
   console.log('\n' + '\u2500'.repeat(60));
   console.log(`\nSync complete!`);
   console.log(`   Total keys added: ${totalAdded}`);
