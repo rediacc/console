@@ -5608,8 +5608,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 10,
-      "done": 1,
+      "open": 9,
+      "done": 2,
       "open_sigs": [
         "2d7cd699",
         "4ff309a6",
@@ -5618,12 +5618,12 @@
         "8b0c0234",
         "a90c377d",
         "b6fbfb36",
-        "cad8bbae",
         "d9858ce7",
         "dd264104"
       ],
       "done_sigs": [
-        "135b1179"
+        "135b1179",
+        "cad8bbae"
       ]
     },
     "agent/plans/PLAN-shell-command-gate-regex-fix.md": {
