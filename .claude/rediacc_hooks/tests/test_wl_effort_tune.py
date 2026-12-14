@@ -1053,17 +1053,26 @@ def test_an_exempt_key_demoted_before_its_exemption_is_promoted_back_by_the_next
 
 
 def test_a_full_tuner_pass_keeps_every_exempt_check_on_in_the_state_file(proj):
-    """Regression-gate debt 333fca01: nothing compared the effort table's contents after a tuner pass with DEMOTE_EXEMPT. The live table must hold every exempt key `on` and not demoted, and one automatic pass over a ledger that would demote them all (0 of 100 led to work, beside a non-exempt control) leaves each on in the file it wrote. CONTROL: the non-exempt key is demoted in the same pass."""
-    live = json.loads((REPO / E.TABLE_REL).read_text(encoding="utf-8"))
+    """Regression-gate debt 333fca01: nothing compared the effort table's contents after a tuner pass with DEMOTE_EXEMPT. A scratch table holds every exempt key `on`, and one automatic pass over a ledger that would demote them all (0 of 100 led to work, beside a non-exempt control) leaves each on in the file it wrote. CONTROL: the non-exempt key is demoted in the same pass."""
+    # Hermetic: the exempt rows are set here on the fixture's table (only the rule's skeleton is the live file's), never taken from the live rows, so a real tuner run cannot turn this red.
+    base = table_of(proj)
+    for key in T.DEMOTE_EXEMPT:
+        base["checks"][key] = {"block": "on"}
+    base["tuned"] = {}
+
+    def one_pass(keys):
+        (proj / E.TABLE_REL).write_text(T.render(base), encoding="utf-8")
+        rows = []
+        for n, key in enumerate([*keys, SPARSE]):
+            rows += share_rows(key, 0, 100, start=1 + 1000 * n)
+        lines = T.auto_pass(proj, ME, "test", now=NOW, rows=rows)
+        after = table_of(proj)
+        for key in keys:
+            assert after["checks"][key] == {"block": "on"}, (key, lines)
+            assert (after.get("tuned") or {}).get(key, {}).get("direction") != "demote", key
+        assert after["checks"][SPARSE] == {"block": "none"}, lines
+
+    one_pass(sorted(T.DEMOTE_EXEMPT))
+    # DEMOTE_CAP bounds one pass to a few demotions, so one pass per key is what catches a single key dropped from the set.
     for key in sorted(T.DEMOTE_EXEMPT):
-        assert live["checks"][key] == {"block": "on"}, key
-        assert (live.get("tuned") or {}).get(key, {}).get("direction") != "demote", key
-    rows = []
-    for n, key in enumerate([*sorted(T.DEMOTE_EXEMPT), SPARSE]):
-        rows += share_rows(key, 0, 100, start=1 + 1000 * n)
-    lines = T.auto_pass(proj, ME, "test", now=NOW, rows=rows)
-    after = table_of(proj)
-    for key in sorted(T.DEMOTE_EXEMPT):
-        assert after["checks"][key] == {"block": "on"}, (key, lines)
-        assert (after.get("tuned") or {}).get(key, {}).get("direction") != "demote", key
-    assert after["checks"][SPARSE] == {"block": "none"}, lines
+        one_pass([key])
