@@ -834,6 +834,7 @@
   "commands.config.ssh.show.description": "Kuva praegune SSH-võtme konfiguratsioon",
   "commands.config.ssh.show.descriptionShort": "Kuva praegune SSH-võtme konfiguratsioon",
   "commands.config.ssh.show.noKey": "SSH-võtit ei ole seadistatud",
+  "commands.config.storedKeyPushPrompt": "Kas saata salvestatud SSH-võti siiski?",
   "commands.credits.bundledTitle": "Käitusaeg ja kaasas olevad sõltuvused:",
   "commands.credits.description": "Prindi rdc-ga kaasas olevad kolmandate osapoolte komponendid: renet-i põimitud ja edastatud binaarid (CRIU, rsync), põimitud Node.js käitusaeg ja kaasas olevad npm-sõltuvused. Näitab versioone, SPDX litsentsi identifikaatoreid ja GPL-vastavuseks nõutavaid täpse versiooni lähtearhiivi URL-e. Kasuta lippu --licenses, et printida väljalaske ehitistega kaasas olev täielik THIRD_PARTY_LICENSES tekst.",
   "commands.credits.descriptionShort": "Kuva kolmandate osapoolte autorlus ja litsentsi vastavuse teave",

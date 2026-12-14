@@ -834,6 +834,7 @@
   "commands.config.ssh.show.description": "显示当前 SSH 密钥配置",
   "commands.config.ssh.show.descriptionShort": "显示当前的 SSH 密钥配置",
   "commands.config.ssh.show.noKey": "未配置 SSH 密钥",
+  "commands.config.storedKeyPushPrompt": "仍要发送已保存的 SSH 密钥吗？",
   "commands.credits.bundledTitle": "运行时及打包依赖项：",
   "commands.credits.description": "打印随 rdc 一起分发的第三方组件：renet 内嵌并传递的二进制文件（CRIU、rsync）、内嵌的 Node.js 运行时，以及打包的 npm 依赖项。显示版本号、SPDX 许可证标识符，以及 GPL 合规所需的精确版本源码归档 URL。使用 --licenses 打印随发行版打包的完整 THIRD_PARTY_LICENSES 文本。",
   "commands.credits.descriptionShort": "显示第三方归属信息和许可证合规信息",

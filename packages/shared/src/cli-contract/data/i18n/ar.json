@@ -834,6 +834,7 @@
   "commands.config.ssh.show.description": "عرض إعدادات مفتاح SSH الحالية",
   "commands.config.ssh.show.descriptionShort": "عرض إعدادات مفتاح SSH الحالية",
   "commands.config.ssh.show.noKey": "لم يتم تكوين مفتاح SSH",
+  "commands.config.storedKeyPushPrompt": "هل تريد إرسال مفتاح SSH المخزَّن على أي حال؟",
   "commands.credits.bundledTitle": "بيئة التشغيل والتبعيات المرفقة:",
   "commands.credits.description": "طباعة مكونات الأطراف الثالثة المرفقة مع rdc: الملفات التنفيذية التي يضمّنها renet وينقلها (CRIU وrsync)، وبيئة تشغيل Node.js المضمّنة، وتبعيات npm المرفقة. يعرض الإصدارات ومعرّفات ترخيص SPDX وعناوين URL لأرشيف المصدر بالإصدار الدقيق المطلوبة للامتثال لـ GPL. استخدم --licenses لطباعة نص THIRD_PARTY_LICENSES الكامل المرفق مع إصدارات الإطلاق.",
   "commands.credits.descriptionShort": "عرض إسنادات الأطراف الثالثة ومعلومات الامتثال للترخيص",

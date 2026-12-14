@@ -834,6 +834,7 @@
   "commands.config.ssh.show.description": "Aktuelle SSH-Schlüsselkonfiguration anzeigen",
   "commands.config.ssh.show.descriptionShort": "Aktuelle SSH-Schlüsselkonfiguration anzeigen",
   "commands.config.ssh.show.noKey": "Kein SSH-Schlüssel konfiguriert",
+  "commands.config.storedKeyPushPrompt": "Gespeicherten SSH-Schlüssel trotzdem übertragen?",
   "commands.credits.bundledTitle": "Laufzeitumgebung und gebündelte Abhängigkeiten:",
   "commands.credits.description": "Die mit rdc gebündelten Drittanbieter-Komponenten ausgeben: die von renet eingebetteten und übertragenen Binaries (CRIU, rsync), die eingebettete Node.js-Laufzeitumgebung und die gebündelten npm-Abhängigkeiten. Zeigt Versionen, SPDX-Lizenzkennungen und die für GPL-Compliance erforderlichen versionsgenauen Quellarchiv-URLs. Verwenden Sie --licenses, um den vollständigen THIRD_PARTY_LICENSES-Text auszugeben, der mit Release-Builds gebündelt ist.",
   "commands.credits.descriptionShort": "Zuordnungen von Drittanbietern und Lizenz-Compliance-Informationen anzeigen",

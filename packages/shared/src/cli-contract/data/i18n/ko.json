@@ -834,6 +834,7 @@
   "commands.config.ssh.show.description": "현재 SSH 키 설정을 표시합니다",
   "commands.config.ssh.show.descriptionShort": "현재 SSH 키 설정을 표시합니다",
   "commands.config.ssh.show.noKey": "SSH 키가 설정되어 있지 않습니다",
+  "commands.config.storedKeyPushPrompt": "저장된 SSH 키를 그래도 보내시겠습니까?",
   "commands.credits.bundledTitle": "런타임 및 번들 의존성:",
   "commands.credits.description": "rdc에 번들된 서드파티 구성 요소를 출력합니다: renet이 내장하고 전달하는 바이너리(CRIU, rsync), 내장된 Node.js 런타임, 번들된 npm 의존성입니다. 버전, SPDX 라이선스 식별자, GPL 준수에 필요한 정확한 버전의 소스 아카이브 URL을 표시합니다. 릴리스 빌드에 포함된 THIRD_PARTY_LICENSES 전문을 출력하려면 --licenses를 사용하십시오.",
   "commands.credits.descriptionShort": "서드파티 크레딧과 라이선스 준수 정보를 표시합니다",

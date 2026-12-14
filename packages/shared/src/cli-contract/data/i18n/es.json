@@ -834,6 +834,7 @@
   "commands.config.ssh.show.description": "Mostrar la configuración actual de clave SSH",
   "commands.config.ssh.show.descriptionShort": "Mostrar la configuración actual de clave SSH",
   "commands.config.ssh.show.noKey": "No hay clave SSH configurada",
+  "commands.config.storedKeyPushPrompt": "¿Enviar de todos modos la clave SSH almacenada?",
   "commands.credits.bundledTitle": "Runtime y dependencias incluidas:",
   "commands.credits.description": "Imprimir los componentes de terceros incluidos con rdc: los binarios que renet integra y transporta (CRIU, rsync), el runtime de Node.js integrado y las dependencias npm incluidas. Muestra versiones, identificadores de licencia SPDX y las URLs de archivo fuente de versión exacta requeridas para el cumplimiento de GPL. Usa --licenses para imprimir el texto completo de THIRD_PARTY_LICENSES incluido con las compilaciones de lanzamiento.",
   "commands.credits.descriptionShort": "Mostrar atribuciones de terceros e información de cumplimiento de licencias",

@@ -834,6 +834,7 @@
   "commands.config.ssh.show.description": "Afficher la configuration actuelle de la clé SSH",
   "commands.config.ssh.show.descriptionShort": "Afficher la configuration actuelle de la clé SSH",
   "commands.config.ssh.show.noKey": "Aucune clé SSH configurée",
+  "commands.config.storedKeyPushPrompt": "Envoyer quand même la clé SSH stockée ?",
   "commands.credits.bundledTitle": "Runtime et dépendances embarquées :",
   "commands.credits.description": "Affiche les composants tiers embarqués avec rdc : les binaires que renet intègre et redistribue (CRIU, rsync), le runtime Node.js embarqué, et les dépendances npm embarquées. Indique les versions, les identifiants de licence SPDX, et les URLs d'archives sources à version exacte requises pour la conformité GPL. Utilisez --licenses pour afficher le texte complet THIRD_PARTY_LICENSES fourni avec les builds de release.",
   "commands.credits.descriptionShort": "Afficher les attributions tierces et les informations de conformité des licences",

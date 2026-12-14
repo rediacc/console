@@ -834,6 +834,7 @@
   "commands.config.ssh.show.description": "Показать текущую конфигурацию SSH-ключа",
   "commands.config.ssh.show.descriptionShort": "Показывает текущие настройки SSH-ключа",
   "commands.config.ssh.show.noKey": "SSH-ключ не настроен",
+  "commands.config.storedKeyPushPrompt": "Всё равно отправить сохранённый SSH-ключ?",
   "commands.credits.bundledTitle": "Среда выполнения и подключённые зависимости:",
   "commands.credits.description": "Вывести сторонние компоненты, поставляемые вместе с rdc: бинарные файлы, которые renet встраивает и передаёт (CRIU, rsync), встроенную среду выполнения Node.js и подключённые npm-зависимости. Показывает версии, идентификаторы лицензий SPDX и URL архивов исходного кода точной версии, требуемые для соответствия GPL. Используйте --licenses, чтобы вывести полный текст THIRD_PARTY_LICENSES, поставляемый со сборками релизов.",
   "commands.credits.descriptionShort": "Показать сторонние атрибуции и информацию о соответствии лицензиям",
