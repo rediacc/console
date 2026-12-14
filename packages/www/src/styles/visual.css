@@ -338,7 +338,11 @@
 
 .vk-swatch--waiting {
   --vk-swatch-ink: var(--vk-warn, var(--run-partial));
+}
 
+/* The outline and line-style swatches set borders, and the figure sits in `.rdui`, whose base reset (`.rdui *`,
+   one class) zeroes every border; the figure class in front keeps these rules ahead of it. */
+.vk-diagram .vk-swatch--waiting {
   border: 2px solid var(--vk-swatch-ink);
   background: none;
 }
@@ -370,7 +374,7 @@
 
 /* The kit's line styles, one meaning each: dashed (being created or shared) is a short dashed stroke, struck
    (removed) an outline crossed by one diagonal. */
-.vk-swatch--dashed {
+.vk-diagram .vk-swatch--dashed {
   width: 16px;
   height: 0;
   border: none;
@@ -379,7 +383,7 @@
   background: none;
 }
 
-.vk-swatch--struck {
+.vk-diagram .vk-swatch--struck {
   border: 2px solid var(--vk-swatch-ink);
   background: linear-gradient(
     to top right,
