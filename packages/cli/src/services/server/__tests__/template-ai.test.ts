@@ -79,7 +79,10 @@ const BASE: Env = {
 };
 
 /** What the Rediaccfile's `up` leaves in the environment of `renet compose`: secrets.env, then `ai_prepare`. */
-function composeEnv(secrets: Env, models = true): { env: Env; status: number | null; stderr: string } {
+function composeEnv(
+  secrets: Env,
+  models = true
+): { env: Env; status: number | null; stderr: string } {
   const work = mkdtempSync(join(tmpdir(), 'elite-ai-'));
   writeFileSync(
     join(work, 'secrets.env'),
@@ -162,9 +165,18 @@ describe('the elite template AI services', () => {
       const service = services[name];
       expect(service.ports, `${name} publishes a port`).toBeUndefined();
       const labels = service.labels ?? [];
-      expect(labels.filter((l) => l.startsWith('traefik.')), name).toEqual([]);
-      expect(labels.filter((l) => l.startsWith('rediacc.domain')), name).toEqual([]);
-      expect(labels.filter((l) => l.startsWith('rediacc.tls')), name).toEqual([]);
+      expect(
+        labels.filter((l) => l.startsWith('traefik.')),
+        name
+      ).toEqual([]);
+      expect(
+        labels.filter((l) => l.startsWith('rediacc.domain')),
+        name
+      ).toEqual([]);
+      expect(
+        labels.filter((l) => l.startsWith('rediacc.tls')),
+        name
+      ).toEqual([]);
     }
     expect(compose).not.toMatch(/traefik\./);
   });
@@ -182,7 +194,9 @@ describe('the elite template AI services', () => {
     const services = render(env);
     for (const name of AI_SERVICES) {
       expect(services[name].devices).toEqual(['nvidia.com/gpu=all']);
-      expect(services[name].image).toMatch(/^ghcr\.io\/ggml-org\/llama\.cpp:server-cuda-b\d+@sha256:[0-9a-f]{64}$/);
+      expect(services[name].image).toMatch(
+        /^ghcr\.io\/ggml-org\/llama\.cpp:server-cuda-b\d+@sha256:[0-9a-f]{64}$/
+      );
       expect(services[name].environment).toEqual([`LLAMA_API_KEY=${env.AI_API_KEY}`]);
     }
     expect(env.AI_API_KEY).toMatch(/^[0-9a-f]{64}$/);
