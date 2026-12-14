@@ -371,12 +371,74 @@ def run_slim(root, *, write=False, only="", cmdlines=None, live=None, size=False
     return (1 if stuck else 0), lines
 
 
+def lock_difference(lock_text, hidden_text):
+    """quick-clone.ts `lockDifference` for a lease: the first installed package the lockfile does not hold at that version, or the first locked one (optional, peer and link entries aside) that `node_modules/.package-lock.json` lacks. "" means the install matches."""
+    lock = json.loads(lock_text).get("packages") or {}
+    hidden = json.loads(hidden_text).get("packages") or {}
+    for key, entry in hidden.items():
+        if entry.get("link") is True:
+            continue
+        if key not in lock:
+            return "%s is installed but not locked" % key
+        if lock[key].get("version") != entry.get("version"):
+            return "%s is installed at %s, locked at %s" % (
+                key,
+                entry.get("version"),
+                lock[key].get("version"),
+            )
+    for key, entry in lock.items():
+        if (
+            "node_modules/" not in key
+            or entry.get("link") is True
+            or entry.get("optional")
+            or entry.get("peer")
+        ):
+            continue
+        if key not in hidden:
+            return "%s is locked but not installed" % key
+    return ""
+
+
+def stale_install(path):
+    """The first seeded lockfile directory of the lease tree whose `node_modules` no longer matches its `package-lock.json`, as "<dir>: <difference>", or "". A refresh moves the trees onto a tip whose lockfile may name a package the old seed never installed (`@axe-core/playwright` in private/account/e2e, 2026-12-13), and only the lockfile says so. A directory with no hidden lockfile was never seeded and is not judged."""
+    tree = pathlib.Path(path)
+    listed = spike.out(
+        tree,
+        "--no-optional-locks",
+        "ls-files",
+        "--recurse-submodules",
+        "--",
+        "package-lock.json",
+        "**/package-lock.json",
+    )
+    for rel in sorted((listed or "").split("\n")):
+        if not rel:
+            continue
+        directory = pathlib.PurePosixPath(rel).parent
+        hidden = tree / directory / MODULES / ".package-lock.json"
+        lockfile = tree / rel
+        if not hidden.is_file() or not lockfile.is_file():
+            continue
+        try:
+            difference = lock_difference(
+                lockfile.read_text(encoding="utf-8"), hidden.read_text(encoding="utf-8")
+            )
+        except (OSError, ValueError, AttributeError):
+            continue
+        if difference:
+            return "%s: %s" % (directory, difference)
+    return ""
+
+
 def needs_seed(root, path, record):
-    """Why the lease needs its dependency seed again, or "": its record says slimmed, or its root `node_modules` is gone while the live checkout has one."""
+    """Why the lease needs its dependency seed again, or "": its record says slimmed, its root `node_modules` is gone while the live checkout has one, or a seeded `node_modules` no longer matches its lockfile."""
     if (record or {}).get(SLIMMED):
         return "its record says it was slimmed"
     if (pathlib.Path(root) / MODULES).is_dir() and not (pathlib.Path(path) / MODULES).is_dir():
         return "its root node_modules is missing"
+    stale = stale_install(path)
+    if stale:
+        return "a seeded install is stale (%s)" % stale
     return ""
 
 

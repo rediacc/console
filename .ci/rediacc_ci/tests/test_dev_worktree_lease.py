@@ -25,7 +25,7 @@ from typing import Any, NamedTuple, cast
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.dev import land_queue, lease_snapshot
+from rediacc_ci.dev import land_queue, lease_slim, lease_snapshot
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
 
@@ -5509,3 +5509,33 @@ def test_record_deferrals_writes_the_hand_batch_deferrals_to_the_land_queue(tmp_
     events = [json.loads(line) for line in (tmp_path / land_queue.QUEUE).read_text().splitlines()]
     assert [(e["event"], e["id"]) for e in events] == [("deferred", "B")]
     assert land_queue.AREA_HOLD_RE.match(events[0]["why"])
+
+
+def test_needs_seed_names_a_nested_install_the_lockfile_outgrew(tmp_path):
+    """A refresh moves a lease onto a lockfile that names a package the old seed never installed (`@axe-core/playwright` in private/account/e2e, defect 9df61fc7): `needs_seed` reads each seeded lockfile directory's hidden lockfile, so the nested directory is seeded again while a matching one is left alone."""
+    tree = tmp_path / "tree"
+    nested = tree / "sub" / "e2e"
+    (nested / "node_modules").mkdir(parents=True)
+    spike.must(tree, "init", "-q")
+    lock = {
+        "packages": {
+            "": {},
+            "node_modules/a": {"version": "1.0.0"},
+            "node_modules/@axe-core/playwright": {"version": "4.14.1"},
+        }
+    }
+    (nested / "package-lock.json").write_text(json.dumps(lock), encoding="utf-8")
+    seeded = {"packages": {"node_modules/a": {"version": "1.0.0"}}}
+    (nested / "node_modules" / ".package-lock.json").write_text(
+        json.dumps(seeded), encoding="utf-8"
+    )
+    spike.must(tree, "add", "-A")
+    root = tmp_path / "live"
+    root.mkdir()
+    why = lease_slim.needs_seed(root, tree, {})
+    assert "sub/e2e" in why, why
+    assert "@axe-core/playwright is locked but not installed" in why, why
+    (nested / "node_modules" / ".package-lock.json").write_text(
+        json.dumps({"packages": lock["packages"]}), encoding="utf-8"
+    )
+    assert lease_slim.needs_seed(root, tree, {}) == ""
