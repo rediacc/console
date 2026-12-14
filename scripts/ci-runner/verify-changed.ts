@@ -1398,10 +1398,7 @@ function listUnmapped(
   root: string
 ): number {
   const io = pytestIoFor(root);
-  const sel = io.select(
-    ['-m', 'rediacc_ci.pytest_impact', '--json'],
-    DEFAULT_TIMEOUT_S
-  );
+  const sel = io.select(['-m', 'rediacc_ci.pytest_impact', '--json'], DEFAULT_TIMEOUT_S);
   if (sel.status !== 0) {
     process.stderr.write(sel.stderr ?? '');
     process.stderr.write('verify: the pytest-impact selector failed; no listing\n');
@@ -1415,9 +1412,7 @@ function listUnmapped(
     path.join(cache, 'facts.json')
   ).entries;
   const gitlinks = new Set(gitlinkPaths(root));
-  const tracked = lines(gitIn(root, ['ls-files'])).filter(
-    (f) => !gitlinks.has(f) && exists(f)
-  );
+  const tracked = lines(gitIn(root, ['ls-files'])).filter((f) => !gitlinks.has(f) && exists(f));
   const left = unmappedFiles(
     tracked,
     exists,

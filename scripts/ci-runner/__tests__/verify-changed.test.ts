@@ -421,7 +421,7 @@ check(
   check(
     'narrow pytest: .ci/rediacc_ci/dev/<stem>.py runs test_dev_<stem>*.py by name',
     got.kind === 'files' &&
-      JSON.stringify([...got.files].sort()) ===
+      JSON.stringify([...got.files].sort((a, b) => Number(a > b) - Number(a < b))) ===
         JSON.stringify([`${T}/test_dev_land_queue.py`, `${T}/test_dev_land_queue_drain.py`]) &&
       got.why[`${T}/test_dev_land_queue.py`] === `named after ${mod}`
   );
@@ -579,7 +579,7 @@ check(
         ranWith.length === 1 &&
         JSON.stringify(ranWith[0]?.slice(1, 3)) === JSON.stringify(hubOwn) &&
         ranWith[0]?.length === 61 &&
-        !ranWith[0]?.includes(lookalike) &&
+        !ranWith[0].includes(lookalike) &&
         (hub.note ?? '').includes('60 file(s)') &&
         (hub.note ?? '').includes('SKIPPED 12 test file(s) past the cap')
     );
@@ -1401,7 +1401,8 @@ try {
   );
   check(
     'planSteps adds a tsx step before the typecheck for a changed scripts source',
-    JSON.stringify(planned.map((st) => st.kind)) === JSON.stringify(['tsx', 'typecheck', 'style']) &&
+    JSON.stringify(planned.map((st) => st.kind)) ===
+      JSON.stringify(['tsx', 'typecheck', 'style']) &&
       planned.some((st) => st.kind === 'tsx' && st.tests.length === 3)
   );
   check(
