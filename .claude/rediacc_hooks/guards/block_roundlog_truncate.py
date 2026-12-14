@@ -1439,8 +1439,9 @@ class _PythonReader:
             # #09d0791b: an f-string whose every hole is a finite set of literals (a name bound by a loop over a literal list) spells a finite set of paths, so a write through it is judged on those names; one hole with no literals (argv, input) leaves the path unknown.
             spelled: frozenset[str] | None = frozenset(("",))
             for part in node.values:
+                piece: frozenset[str] | None = None
                 if isinstance(part, ast.Constant):
-                    piece: frozenset[str] | None = frozenset((str(part.value),))
+                    piece = frozenset((str(part.value),))
                 elif isinstance(part, ast.FormattedValue):
                     value = self.get(part.value)
                     plain = part.conversion == -1 and part.format_spec is None

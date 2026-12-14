@@ -214,9 +214,9 @@ def arm_command(me: str, minutes: int = WAKE_DEFAULT_MIN) -> str:
     return "python3 .claude/hooks/stop/wl_wake.py %s --minutes %d" % (me, minutes)
 
 
-def harness_timeout_ms(minutes: int = WAKE_DEFAULT_MIN) -> int:
+def harness_timeout_ms(minutes: float = WAKE_DEFAULT_MIN) -> int:
     """The Bash `timeout` an arm must pass, so the harness lets the timer fire instead of killing it."""
-    return min((minutes + TIMEOUT_MARGIN_MIN) * 60000, HARNESS_MAX_MS)
+    return int(min((minutes + TIMEOUT_MARGIN_MIN) * 60000, HARNESS_MAX_MS))
 
 
 def _hhmm(epoch: float) -> str:
@@ -665,7 +665,7 @@ def main(argv) -> int:
             flush=True,
         )
         # Leave one minute inside the harness timeout this start was armed with, so the harness never kills a waiting duplicate.
-        ended = join(me, doc, limit=time.time() + harness_timeout_ms(int(minutes)) / 1000.0 - 60.0)
+        ended = join(me, doc, limit=time.time() + harness_timeout_ms(minutes) / 1000.0 - 60.0)
         print(
             "JOINED: session %s's timer (pid %s) ended at %s" % (me, doc.get("pid"), _hhmm(ended))
         )
