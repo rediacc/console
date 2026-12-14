@@ -64,6 +64,33 @@ describe('riskOf', () => {
     // Control: the same call without the contract flag is still held as a grand change.
     expect(riskOf({ severity: 'caution', preview: false, target: grand })).toBe('grand');
   });
+
+  it('reads a snapshot of a live repo and an immutable fork as safe (operator ruling 2026-12-14)', () => {
+    for (const target of [grand, unresolved]) {
+      expect(
+        riskOf({ severity: 'caution', preview: false, target, pathKey: 'backup snapshot' })
+      ).toBe('safe');
+      expect(riskOf({ severity: 'caution', preview: false, target, pathKey: 'repo fork' })).toBe(
+        'safe'
+      );
+    }
+  });
+
+  it('still holds each live-repo change at the grand class', () => {
+    const live = [
+      'repo up',
+      'repo migrate',
+      'repo promote',
+      'repo route switch',
+      'backup restore',
+      'repo delete',
+    ];
+    for (const pathKey of live) {
+      for (const severity of ['caution', 'destructive'] as const) {
+        expect(riskOf({ severity, preview: false, target: grand, pathKey })).toBe('grand');
+      }
+    }
+  });
 });
 
 describe('autonomyHold', () => {
