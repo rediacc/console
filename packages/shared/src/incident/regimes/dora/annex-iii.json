@@ -1,0 +1,177 @@
+{
+  "regime": "dora",
+  "template": "annex-iii",
+  "source": {
+    "instrument": "Commission Implementing Regulation (EU) 2025/302 of 23 October 2024, Annex III (template) and Annex IV (data glossary)",
+    "eli": "http://data.europa.eu/eli/reg_impl/2025/302/oj",
+    "official_journal": "OJ L, 20.2.2025",
+    "retrievedAt": "2026-12-14",
+    "copiedFrom": "Publications Office text of the Official Journal, field numbers and labels from Annex III, types, choice lists and the mandatory column from Annex IV"
+  },
+  "fields": [
+    {
+      "number": "1",
+      "label": "Name of the entity submitting the notification",
+      "type": "text",
+      "required": "yes"
+    },
+    {
+      "number": "2",
+      "label": "Identification code of the entity submitting the notification",
+      "type": "text",
+      "required": "yes"
+    },
+    {
+      "number": "3",
+      "label": "Type of the financial entity submitting the notification",
+      "type": "multichoice",
+      "choices": [
+        "credit institution",
+        "payment institution",
+        "exempted payment institution",
+        "account information service provider",
+        "electronic money institution",
+        "exempted electronic money institution",
+        "investment firm",
+        "crypto-asset service provider",
+        "issuer of asset-referenced tokens",
+        "central securities depository",
+        "central counterparty",
+        "trading venue",
+        "trade repository",
+        "manager of alternative investment fund",
+        "management company",
+        "data reporting service provider",
+        "insurance and reinsurance undertaking",
+        "insurance intermediary, reinsurance intermediary and ancillary insurance intermediary",
+        "institution for occupational retirement provision",
+        "credit rating agency",
+        "administrator of critical benchmarks",
+        "crowdfunding service provider",
+        "securitisation repository"
+      ],
+      "required": "conditional",
+      "condition": "Yes, if the report is not provided by the affected financial entity directly."
+    },
+    {
+      "number": "4",
+      "label": "Name of the financial entity",
+      "type": "text",
+      "required": "conditional",
+      "condition": "Yes, if the financial entity is different from the entity submitting the notification"
+    },
+    {
+      "number": "5",
+      "label": "LEI code of the financial entity",
+      "type": "lei",
+      "required": "conditional",
+      "condition": "Yes, if the financial entity notifying the significant cyber threat is different from the entity submitting the report"
+    },
+    {
+      "number": "6",
+      "label": "Primary contact person name",
+      "type": "text",
+      "required": "yes"
+    },
+    {
+      "number": "7",
+      "label": "Primary contact person email",
+      "type": "text",
+      "required": "yes"
+    },
+    {
+      "number": "8",
+      "label": "Primary contact person telephone",
+      "type": "text",
+      "required": "yes"
+    },
+    {
+      "number": "9",
+      "label": "Second contact person name",
+      "type": "text",
+      "required": "conditional",
+      "condition": "Yes, if name and surname of the second contact person of the financial entity or an entity submitting the notification for the financial entity is available"
+    },
+    {
+      "number": "10",
+      "label": "Second contact person email",
+      "type": "text",
+      "required": "conditional",
+      "condition": "Yes, if email address of the second contact person or a functional email address of the team that can be used by the competent authority for follow-up communication is available"
+    },
+    {
+      "number": "11",
+      "label": "Second contact person telephone",
+      "type": "text",
+      "required": "conditional",
+      "condition": "Yes, if the telephone number of the second contact person that can be used by the competent authority for follow-up communication is available"
+    },
+    {
+      "number": "12",
+      "label": "Date and time of detection of the cyber threat",
+      "type": "datetime",
+      "required": "yes"
+    },
+    {
+      "number": "13",
+      "label": "Description of the significant cyber threat",
+      "type": "text",
+      "required": "yes"
+    },
+    {
+      "number": "14",
+      "label": "Information about potential impact",
+      "type": "text",
+      "required": "yes"
+    },
+    {
+      "number": "15",
+      "label": "Potential incident classification criteria",
+      "type": "multichoice",
+      "choices": [
+        "clients, financial counterparts and transactions affected",
+        "reputational impact",
+        "duration and service downtime",
+        "geographical spread",
+        "data losses",
+        "critical services affected",
+        "economic impact"
+      ],
+      "required": "yes"
+    },
+    {
+      "number": "16",
+      "label": "Status of the cyber threat",
+      "type": "choice",
+      "choices": ["active", "inactive"],
+      "required": "yes"
+    },
+    {
+      "number": "17",
+      "label": "Actions taken to prevent materialisation",
+      "type": "text",
+      "required": "yes"
+    },
+    {
+      "number": "18",
+      "label": "Notification to other stakeholders",
+      "type": "text",
+      "required": "conditional",
+      "condition": "Yes, if other financial entities or authorities have been informed about the cyber threat)"
+    },
+    {
+      "number": "19",
+      "label": "Indicators of compromise",
+      "type": "text",
+      "required": "conditional",
+      "condition": "Yes, if information about indicators of compromise connected with the cyber threat are available)"
+    },
+    {
+      "number": "20",
+      "label": "Other relevant information",
+      "type": "text",
+      "required": "conditional",
+      "condition": "Yes, if applicable and if there is other information available, not covered in the template"
+    }
+  ]
+}

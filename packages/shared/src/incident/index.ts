@@ -26,6 +26,22 @@ export {
   releaseAt,
 } from './incident.js';
 export {
+  ANNEX_I_FIELDS,
+  ANNEX_III_FIELDS,
+  DORA_MANUAL_CONDITION_FIELDS,
+  DORA_REPORT_STAGES,
+  DORA_TEMPLATE_SOURCE,
+  type DoraContext,
+  type DoraFact,
+  type DoraFields,
+  type DoraProblem,
+  type DoraReport,
+  type DoraReportStage,
+  type DoraValidation,
+  validateDoraReport,
+  validateDoraThreatNotice,
+} from './regimes/dora/report.js';
+export {
   fact,
   type IncidentReport,
   IncidentReportSchema,
