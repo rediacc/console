@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-14T02:25:04.731Z",
+  "generatedAt": "2026-12-14T12:34:46.526Z",
   "legs": [
     {
       "index": 1,
@@ -821,6 +821,7 @@
         "pytest:.ci/rediacc_ci/tests/test_core_local_common_renet_key.py",
         "pytest:.ci/rediacc_ci/tests/test_core_platform.py",
         "pytest:.ci/rediacc_ci/tests/test_core_proxyx.py",
+        "pytest:.ci/rediacc_ci/tests/test_deploy_account_bench_guard.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_deploy_proxy.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_mcp.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_promote_r2_to_stable_backfill.py",
