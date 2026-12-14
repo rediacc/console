@@ -5,7 +5,7 @@
 
 WHY. Writers in leases, gates and a fleet `vm:check` share the same CPUs and the same RAM. Writers beside a fleet run made load 70-90 and false timeouts, and on 2026-12-03 one agent pane's vitest, tsc, esbuild and pytest workers reached 31 GB and set off a global OOM that took a VM and the desktop app (docs/workstation-resources.md, the third incident). Peak memory is workers x per-worker size, so the cure is a cap the kernel enforces on the whole tree of a run, not a hope that each tool sizes itself.
 
-WHAT IT DOES. Every scope this module makes is `systemd-run --user --scope` with `MemoryMax` and `MemorySwapMax`, so a runaway run is OOM-killed inside its own scope at the max, and with its own systemd-oomd pressure policy (`ManagedOOMMemoryPressure=kill`, a limit of 20% for 10 s), so oomd acts on the run before the pressure it causes reaches the user service's threshold. The scope carries no `MemoryHigh`: on 2026-12-09 a `npm run ci -- --narrow` scope sat pinned at its high mark from 05:44 to 06:05Z (24 GiB plus 3.8 GiB swap), the throttling counted as memory pressure for user@1000.service (77-90% some against Ubuntu's oomd limit of 50% for 20 s), and oomd killed firefox, chromium, the Claude desktop app and the session bus, never the run; the journal holds 34 oomd kills since 2026-12-04, mostly CI scopes at 21-24 GiB. A command started from a lease root (`.claude/worktrees/<id>`, any child but `landing`) also gets `CPUWeight=20` and `VITEST_MAX_WORKERS=4`, so a fleet run keeps its share; `vm:check` from a lease keeps full weight. `--heavy` (the `ci` and `ci:quick` npm entries) wraps from any root. The main checkout, the proof tree and the landing tree run plain commands unwrapped.
+WHAT IT DOES. Every scope this module makes is `systemd-run --user --scope` with `MemoryMax` and `MemorySwapMax`, so a runaway run is OOM-killed inside its own scope at the max, and with its own systemd-oomd pressure policy (`ManagedOOMMemoryPressure=kill`, a limit of 20% for 10 s), so oomd acts on the run before the pressure it causes reaches the user service's threshold. The scope carries no `MemoryHigh`: on 2026-12-09 a `npm run ci -- --narrow` scope sat pinned at its high mark from 05:44 to 06:05Z (24 GiB plus 3.8 GiB swap), the throttling counted as memory pressure for user@1000.service (77-90% some against Ubuntu's oomd limit of 50% for 20 s), and oomd killed firefox, chromium, the Claude desktop app and the session bus, never the run; the journal holds 34 oomd kills since 2026-12-04, mostly CI scopes at 21-24 GiB. A command started from a lease root (`.claude/worktrees/<id>`, any child but `landing`) also gets `CPUWeight=20` and `VITEST_MAX_WORKERS=4`, so a fleet run keeps its share, except a writer's floor (`verify-changed.ts`), which gets `CPUWeight=200` and workers sized to the free cores (FLOOR_WEIGHT); `vm:check` from a lease keeps full weight. `--heavy` (the `ci` and `ci:quick` npm entries) wraps from any root. The main checkout, the proof tree and the landing tree run plain commands unwrapped.
 
 LIMITS. Derived from MemTotal unless set: `MemoryMax` = 40%, `MemorySwapMax` = 6.25% (24.4 / 3.8 GiB on a 61 GiB host); the scope carries no ManagedOOMPreference: on 2026-12-09 `avoid` made systemd-oomd kill the operator's desktop app and the session bus instead of the landing check. The oomd policy rides the memory cap and is measured on systemd 259: `systemd-run --user --scope` accepts all three properties, `oomctl` lists the scope as monitored, and a test scope throttled to 48% pressure was killed by oomd on its own 20% limit after its 5 s duration (journal: `Killed .../run-p2277167-i203480381.scope due to memory pressure for ... being 48.81% > 20.00% for > 5s`); a leaf scope is its own kill candidate. The measurement behind the caps: libvirt's `machine.slice` is capped at 28 GiB (about 46% of that host), the largest single gate peak in `.ci/cache/gate-durations.json` is 8.4 GiB (`check:ci-account-backup` at 24 workers; `check:test-cli` 7.3 GiB at 13), and the 24 largest gate peaks sum to 76 GiB, which is why an uncapped full run can overrun the host. The ci runner reads the scope's limit back (`scripts/lib/host-memory.mjs`), admits gates only into 75% of the headroom left under it, and sizes an elastic gate's worker grant by memory as well as cores (`scripts/ci-runner/pool.ts`, `WORKER_MB` per granted worker). `REDIACC_SCOPE_MEMORY_MAX` and `REDIACC_SCOPE_MEMORY_SWAP_MAX` override one each, in systemd's syntax (`20G`, `512M`, a byte count, or `infinity`).
 
@@ -40,6 +40,10 @@ QUICK_WEIGHT = 1000
 # A heavy run outside a lease takes its CPUWeight from this variable when set (the land batch's gate cycle and blame runs).
 CPU_WEIGHT_ENV = "REDIACC_SCOPE_CPU_WEIGHT"
 QUICK_ENTRY = "scripts/ci-runner/quick-clone.ts"
+# A writer's verification floor (scripts/ci-runner/verify-changed.ts) from a lease: a higher share than other lease runs, still a fifth of a ci:quick run's QUICK_WEIGHT, and workers sized to the free cores (`floor_workers`). At CPUWeight=20 and 4 workers its pytest step took 1398 s of a 1500 s bound at load 15-33 (#99bb9b17, #c92d436f, lease d778be9d-1638). The weight is relative to the scope's siblings in its own slice (the heavy pool, else the user's), so libvirt's machine.slice keeps its share.
+FLOOR_ENTRY = "scripts/ci-runner/verify-changed.ts"
+FLOOR_WEIGHT = 200
+FLOOR_MAX_WORKERS = 8
 PROOF_VERB = ("worktree", "proof")
 # Set on a proof run once it is placed (or found unplaceable), so run.sh's re-exec of that run happens once.
 POOL_MARK = "REDIACC_HEAVY_POOL"
@@ -602,7 +606,28 @@ def nested_weight(argv, root, scope, which, is_lease=is_lease_root):
     systemctl = which("systemctl")
     if not systemctl:
         return None
-    return [systemctl, "--user", "set-property", "--runtime", str(scope).rsplit("/", 1)[-1], WEIGHT]
+    weight = "CPUWeight=%d" % FLOOR_WEIGHT if any(a.endswith(FLOOR_ENTRY) for a in argv) else WEIGHT
+    return [systemctl, "--user", "set-property", "--runtime", str(scope).rsplit("/", 1)[-1], weight]
+
+
+def cpu_count(cpu_list):
+    """The number of CPUs a cpuset list names (`0-15`, `0-3,8` -> 16, 5)."""
+    total = 0
+    for part in cpu_list.split(","):
+        lo, _, hi = part.partition("-")
+        total += int(hi or lo) - int(lo) + 1
+    return total
+
+
+def floor_workers(cores, load):
+    """The xdist and vitest worker count of a floor run: the cores the load average leaves free, at most half the cores and FLOOR_MAX_WORKERS, never below a lease's WORKERS."""
+    return max(int(WORKERS), min(FLOOR_MAX_WORKERS, cores // 2, int(cores - load)))
+
+
+def host_capacity(pools):
+    """(cores, one-minute load) for `floor_workers`: the heavy pool's cores when the host has a core split, else every CPU."""
+    cores = cpu_count(pools.heavy) if pools else os.cpu_count() or int(WORKERS)
+    return cores, os.getloadavg()[0]
 
 
 def plan(
@@ -617,10 +642,14 @@ def plan(
     bus=None,
     scoped=False,
     pools=None,
+    capacity=None,
 ):
     """The (argv, env, note) to run. A lease root (unless the verb is `vm:check`) or a `heavy` run is wrapped in one user scope carrying the memory limits, plus the low CPU weight for a lease; anything else is unchanged. With `pools` and a delegated cpuset controller the scope lands in the heavy pool (`pool_placement`), and a proof run gets a scope carrying only that placement. A run already inside such a scope (`scoped`, the enclosing scope's cgroup path or True, or `MARK` in `env`) is not wrapped again, since a second `systemd-run --scope` would leave the enclosing cap for a cap of its own; a lease run there still gets `VITEST_MAX_WORKERS`, and `nested_weight` names the call that lowers the enclosing scope's CPU weight. `note` is the one stderr line of a fallback, else None; it is also set when no memory limit is known (MemTotal unreadable, no override), where a heavy run goes unscoped and a lease keeps its CPU-weight scope without a memory cap, and when the cpuset controller is not delegated."""
     env = dict(env)
     lease = lease_run(argv, root, is_lease)
+    floor = lease and any(a.endswith(FLOOR_ENTRY) for a in argv)
+    if floor and capacity:
+        env.setdefault("VITEST_MAX_WORKERS", str(floor_workers(*capacity)))
     if lease:
         env.setdefault("VITEST_MAX_WORKERS", WORKERS)
     if env.get(MARK) or scoped:
@@ -661,7 +690,7 @@ def plan(
     if not (has_bus(env) if bus is None else bus):
         return list(argv), env, "lease_weight: no user session bus" + tail
     pool_slice, cpus, pool_note = pool_placement(controllers, pools)
-    weight = [WEIGHT] if lease else []
+    weight = ["CPUWeight=%d" % FLOOR_WEIGHT] if floor else [WEIGHT] if lease else []
     if cpus and heavy and any(a.endswith(QUICK_ENTRY) for a in argv):
         weight = ["CPUWeight=%d" % QUICK_WEIGHT]
     if env_weight:
@@ -730,6 +759,7 @@ def main(argv):
     root = pathlib.Path(args[0]).resolve()
     scope = capped_scope()
     try:
+        pools = core_pools(os.environ)
         cmd, env, note = plan(
             args[1:],
             root,
@@ -739,7 +769,8 @@ def main(argv):
             mem_total_bytes(),
             heavy=heavy,
             scoped=scope,
-            pools=core_pools(os.environ),
+            pools=pools,
+            capacity=host_capacity(pools),
         )
     except ValueError as exc:
         sys.stderr.write("lease_weight: %s\n" % exc)
@@ -755,7 +786,7 @@ def main(argv):
         if not lowered:
             sys.stderr.write(
                 "lease_weight: could not lower %s to %s; running at its weight\n"
-                % (weigh[4], WEIGHT)
+                % (weigh[4], weigh[5])
             )
     try:
         return finish(subprocess.run(cmd, env=env, check=False).returncode, cmd)

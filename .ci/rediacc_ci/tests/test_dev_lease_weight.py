@@ -538,3 +538,35 @@ def test_a_substitution_inside_double_quotes_runs(tmp_path, line, heavy):
     """Review 6c80ccd9.1."""
     _script(tmp_path, "q.sh", line + "\n")
     assert bool(lw.heavy_reason("bash", ["q.sh"], str(tmp_path))) is heavy, line
+
+
+FLOOR = ["npx", "tsx", "scripts/ci-runner/verify-changed.ts", "--changed", "--timeout", "1500"]
+
+
+def test_a_floor_run_from_a_lease_gets_the_floor_weight_and_workers_sized_to_free_cores():
+    """#c92d436f: a writer's floor gets CPUWeight=200 (above a lease's 20, below ci:quick's 1000) and workers sized to the free cores."""
+    argv, env, _ = _plan(FLOOR, capacity=(16, 2.0))
+    assert _props(argv) == ["CPUWeight=200", *FAKE_LIMITS]
+    assert env["VITEST_MAX_WORKERS"] == "8"
+    assert lw.WEIGHT == "CPUWeight=20"
+    assert lw.FLOOR_WEIGHT < lw.QUICK_WEIGHT
+
+
+def test_floor_workers_never_drop_below_a_lease_nor_pass_half_the_cores():
+    assert lw.floor_workers(16, 30.0) == 4
+    assert lw.floor_workers(16, 10.5) == 5
+    assert lw.floor_workers(16, 0.0) == 8
+    assert lw.floor_workers(24, 0.0) == 8
+    assert lw.floor_workers(6, 0.0) == 4
+    assert lw.cpu_count("0-15") == 16
+    assert lw.cpu_count("0-3,8") == 5
+
+
+def test_control_other_lease_runs_and_an_explicit_worker_cap_are_unchanged():
+    argv, env, _ = _plan(capacity=(16, 0.0))
+    assert _props(argv) == ["CPUWeight=20", *FAKE_LIMITS]
+    assert env["VITEST_MAX_WORKERS"] == "4"
+    _, env2, _ = _plan(FLOOR, env={**BUS, "VITEST_MAX_WORKERS": "2"}, capacity=(16, 0.0))
+    assert env2["VITEST_MAX_WORKERS"] == "2"
+    argv3, _, _ = _plan(FLOOR, root=pathlib.Path("/repo"), heavy=True, capacity=(16, 0.0))
+    assert "CPUWeight=200" not in _props(argv3)
