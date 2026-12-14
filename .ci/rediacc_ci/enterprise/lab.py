@@ -424,8 +424,8 @@ class LiveLab:
             return ""
         return worker_uploaded_at(caller)
 
-    def commit_time(self, commit: str) -> str:
-        return commit_time(commit)
+    def commit_time(self, repo: str, commit: str) -> str:
+        return commit_time(repo, commit)
 
     def caller_of(self, company: str) -> str:
         return "account-%s" % self._row(company)["name"]
@@ -2938,9 +2938,9 @@ def worker_uploaded_at(worker: str, *, run: Runner = run_process) -> str:
     return str(rows[0].get("created_on") or "") if rows else ""
 
 
-def commit_time(commit: str, *, run: Runner = run_process) -> str:
-    """The committer time (ISO 8601) of `commit` in this checkout, or "" when the commit is not in it."""
-    done = run(["git", "show", "-s", "--format=%cI", commit], None, None)
+def commit_time(repo: str, commit: str, *, run: Runner = run_process) -> str:
+    """The committer time (ISO 8601) of `commit` in the repository `repo` (a path under the checkout root, "" for the root itself), or "" when that repository does not hold it."""
+    done = run(["git", "show", "-s", "--format=%cI", commit], root().joinpath(repo), None)
     return done.stdout.strip() if done.rc == 0 else ""
 
 

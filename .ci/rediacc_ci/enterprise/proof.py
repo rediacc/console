@@ -115,6 +115,8 @@ STALE_SKIP = (
     "so remove it with --delete-data and add it again"
 )
 # Why a company Worker is stale by upload time: the release label can be current while the deployed code predates a fix that is not released yet (bench company acme, release 4.0.1, deployed before the signer fix commit), so a label never proves the code. The proof compares the Worker's deployed upload time with the commit time of this fix, and reads the label only when either time is unknown.
+# The signer fix is a commit of the private/account submodule, so its time is read in that repository.
+SIGNER_FIX_REPO = "private/account"
 SIGNER_FIX_COMMIT = "1a83aded"
 STALE_BY_UPLOAD_SKIP = (
     "its Worker was uploaded %s, before %s (the commit time of signer fix %s), so its answers describe "
@@ -248,7 +250,7 @@ class Lab(Protocol):
     def versions(self, targets: Sequence[str]) -> dict[str, str]: ...
     def caller_version(self, caller: str) -> str: ...
     def caller_uploaded_at(self, caller: str) -> str: ...
-    def commit_time(self, commit: str) -> str: ...
+    def commit_time(self, repo: str, commit: str) -> str: ...
     def release(
         self,
         *,
@@ -581,7 +583,7 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
         return
     target = lab.target_version()
     judged: list[str] = []
-    fix_time = _parse_time(lab.commit_time(SIGNER_FIX_COMMIT))
+    fix_time = _parse_time(lab.commit_time(SIGNER_FIX_REPO, SIGNER_FIX_COMMIT))
     for caller in callers:
         want = lab.expected_props(caller)
         if want.get("tier") == "enterprise":

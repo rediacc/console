@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import os
 import pathlib
+import subprocess
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
-from rediacc_ci.enterprise import proof
+from rediacc_ci.enterprise import lab, proof
 from rediacc_ci.enterprise.proof import AddResult, Answer, LabError, ReleaseResult, Reply
 
 UNSETTLED = "the release did not settle in 1200 s (1 runs)"
@@ -179,8 +181,8 @@ class FakeLab:
     def caller_uploaded_at(self, caller: str) -> str:
         return self.uploaded.get(caller, "")
 
-    def commit_time(self, commit: str) -> str:
-        return self.fix_time if commit else ""
+    def commit_time(self, repo: str, commit: str) -> str:
+        return self.fix_time if repo and commit else ""
 
     def signer_of(self, caller: str) -> str:
         return (
@@ -1988,3 +1990,34 @@ def test_a_composite_action_named_workflows_keeps_its_path(tmp_path: pathlib.Pat
         "runs:\n  steps:\n    - run: ./run.sh enterprise remove c1\n", encoding="utf-8"
     )
     assert proof.workflow_remove_calls(tmp_path) == ["actions/workflows/action.yml:3"]
+
+
+def test_commit_time_resolves_a_submodule_sha_in_the_repository_that_owns_it(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The signer fix is a private/account commit: the console root cannot resolve it, so the lookup must run in the named repository."""
+    sub = tmp_path / "private" / "account"
+    sub.mkdir(parents=True)
+    env = {
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@example.invalid",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@example.invalid",
+        "GIT_COMMITTER_DATE": "2026-12-08T16:55:04+01:00",
+        "PATH": os.environ["PATH"],
+    }
+    for argv in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "fix"]):
+        subprocess.run(["git", *argv], cwd=sub, env=env, check=True, capture_output=True)
+    sha = subprocess.run(
+        ["git", "rev-parse", "--short=8", "HEAD"],
+        cwd=sub,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True, capture_output=True)
+    monkeypatch.setattr(lab, "root", lambda: tmp_path)
+    assert lab.commit_time("private/account", sha).startswith("2026-12-08T16:55:04")
+    # control: the console root alone does not resolve it, and an unknown sha reads as ""
+    assert lab.commit_time("", sha) == ""
+    assert lab.commit_time("private/account", "0" * 8) == ""
