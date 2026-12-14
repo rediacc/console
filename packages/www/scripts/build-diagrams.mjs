@@ -390,6 +390,634 @@ diagrams['watch-over'] = () => {
   return s;
 };
 
+// ---- parts for the solution and persona mechanism pictures ---------------------------------
+
+/** Disk cells: a grid of small rounded squares (4 MiB backup cells, image blocks). */
+function cells(x, y, cols, rows, tone, { size = 7, gap = 3, opacity } = {}) {
+  let s = '';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      s += rect(x + c * (size + gap), y + r * (size + gap), size, size, { rx: 2, fill: col(tone) });
+    }
+  }
+  return g(s, { opacity });
+}
+
+/** A status dot. */
+const dot = (cx, cy, tone, r = 3.5) => circle(cx, cy, r, { fill: col(tone) });
+
+/** A clock: a schedule or a waiting window. */
+function clock(cx, cy, r, tone) {
+  return (
+    circle(cx, cy, r, { fill: tint(tone), stroke: col(tone), 'stroke-width': SW }) +
+    path_(`M${cx} ${cy - r * 0.55} V${cy} L${cx + r * 0.4} ${cy + r * 0.25}`, {
+      stroke: col(tone),
+      'stroke-width': SW,
+      'stroke-linecap': 'round',
+    })
+  );
+}
+
+/** A red line struck through something the rules drop. */
+const strike = (x1, y1, x2, y2) =>
+  path_(`M${x1} ${y1} L${x2} ${y2}`, {
+    stroke: col('failed'),
+    'stroke-width': 2,
+    'stroke-linecap': 'round',
+  });
+
+/** A red ring with a cross: an attack, an outage, a finding. */
+const alertMark = (cx, cy, r) =>
+  circle(cx, cy, r, { fill: tint('failed', 22), stroke: col('failed'), 'stroke-width': SW }) +
+  cross(cx, cy, r * 0.42);
+
+/** A chain link between two hash-linked lines, centred on (x, y). */
+const chainLink = (x, y, tone) =>
+  rect(x - 9, y - 4, 11, 8, { rx: 4, stroke: col(tone), 'stroke-width': SW }) +
+  rect(x - 2, y - 4, 11, 8, { rx: 4, stroke: col(tone), 'stroke-width': SW });
+
+/** A pending card in grey: a copy that was deleted, or a slot left empty. */
+const ghost = (x, y, w, h) =>
+  rect(x, y, w, h, {
+    stroke: col('cancelled'),
+    'stroke-width': SW,
+    'stroke-dasharray': '5 4',
+    opacity: 0.7,
+  });
+
+/** A curve between two points that leaves and arrives vertically, with a head pointing down or up. */
+function drop(from, to, tone, { pending = false, head = true } = {}) {
+  const midY = (from.y + to.y) / 2;
+  const d = `M${from.x} ${from.y} C${from.x} ${midY},${to.x} ${midY},${to.x} ${to.y}`;
+  const s = path_(d, {
+    stroke: col(tone),
+    'stroke-width': SW,
+    'stroke-dasharray': pending ? '4 3' : undefined,
+  });
+  return head ? s + arrowHead(to, to.y > from.y ? Math.PI / 2 : -Math.PI / 2, tone) : s;
+}
+
+/** A health row: a container square, a text bar, and its verdict. */
+const healthRow = (x, y, w, tone, ok = true) =>
+  rect(x, y - 4, 8, 8, { rx: 2, fill: col(tone) }) +
+  bar(x + 14, y - 2, w) +
+  (ok ? check(x + w + 20, y, 7, 'done') : cross(x + w + 24, y, 3.5));
+
+/** A pull request: two branch dots joined by a curve. */
+const branchIcon = (x, y, tone) =>
+  g(
+    circle(x, y, 4) +
+      circle(x, y + 26, 4) +
+      circle(x + 22, y + 8, 4) +
+      path_(
+        `M${x} ${y + 4} V${y + 22} M${x + 22} ${y + 12} C${x + 22} ${y + 20},${x} ${y + 16},${x} ${y + 22}`
+      ),
+    { stroke: col(tone), 'stroke-width': SW }
+  );
+
+/** A person: a head and shoulders. */
+const person = (x, y, tone) =>
+  g(
+    circle(x, y, 5) +
+      path_(`M${x - 9} ${y + 17} C${x - 9} ${y + 7},${x + 9} ${y + 7},${x + 9} ${y + 17}`),
+    {
+      stroke: col(tone),
+      'stroke-width': SW,
+    }
+  );
+
+/** A store outside the machine: a grey panel of encrypted cells under a lock. */
+function store(x, y, w, h, cols, rows) {
+  return (
+    rect(x, y, w, h, { fill: tint('cancelled'), stroke: col('cancelled'), 'stroke-width': SW }) +
+    lockIcon(x + w / 2 - 8, y + 6, 16, 'cancelled') +
+    cells(x + (w - (cols * 10 - 3)) / 2, y + 28, cols, rows, 'cancelled', { opacity: 0.8 })
+  );
+}
+
+// ---- the solution and persona mechanisms ----------------------------------------------------
+
+/** Every audit line carries the hash of the one before; an edited line breaks the chain and verify finds it. */
+diagrams['audit-trail'] = () => {
+  let s = '';
+  const xs = [16, 94, 172, 250, 328];
+  xs.forEach((x, i) => {
+    s += rect(x, 52, 58, 76, { fill: CARD, stroke: col('cancelled'), 'stroke-width': SW });
+    // The previous line's hash, then the line's own words.
+    s += chip(x + 8, 62, 30, 'done');
+    s += bar(x + 8, 84, 40);
+    s += i === 3 ? chip(x + 8, 96, 36, 'partial') : bar(x + 8, 98, 30);
+    s += bar(x + 8, 112, 36);
+  });
+  // Links: intact between the first four lines, broken after the edited one.
+  [84, 162, 240].forEach((x) => {
+    s += chainLink(x, 90, 'done');
+  });
+  s += rect(306, 86, 8, 8, { rx: 4, stroke: col('failed'), 'stroke-width': SW });
+  s += rect(320, 86, 8, 8, { rx: 4, stroke: col('failed'), 'stroke-width': SW });
+  // The verify walk under the chain: a check at each good link, a stop at the broken one.
+  s += path_('M16 168 H306', { stroke: col('progress'), 'stroke-width': SW });
+  s += path_('M330 168 H386', {
+    stroke: col('cancelled'),
+    'stroke-width': SW,
+    'stroke-dasharray': '4 3',
+  });
+  [84, 162, 240].forEach((x) => {
+    s += check(x - 6, 168, 8, 'done');
+  });
+  s += alertMark(318, 168, 11);
+  return s;
+};
+
+/** The key lives in the config; the volume is locked on the machine; the store holds only ciphertext. */
+diagrams.encryption = () => {
+  let s = '';
+  // The customer's config, holding the key.
+  s += windowCard(16, 42, 100, 80);
+  s += bar(26, 70, 56) + keyIcon(28, 84, 38, 'partial');
+  // The machine: the repo's volume, locked.
+  s += machineBox(144, 24, 136, 178);
+  s += repoCard(158, 50, 108, 62, 'original', { blocks: 4 });
+  s += lockIcon(240, 58, 18, 'original');
+  // Autostart only: a key file kept on the machine, drawn as a dashed amber card.
+  s += rect(158, 136, 108, 46, {
+    stroke: col('partial'),
+    'stroke-width': SW,
+    'stroke-dasharray': '5 4',
+  });
+  s += keyIcon(166, 146, 26, 'partial') + bar(200, 157, 52);
+  s += flow({ x: 118, y: 82 }, { x: 154, y: 81 }, 'partial', { pending: true });
+  // The backup store: ciphertext cells only.
+  s += flow({ x: 268, y: 81 }, { x: 310, y: 100 }, 'cancelled');
+  s += store(314, 62, 72, 96, 4, 4);
+  return s;
+};
+
+/** Keys and config stay on the customer side; the provider holds no key; the store gets ciphertext. */
+diagrams['data-sovereignty'] = () => {
+  let s = '';
+  // The customer side: config with the keys, the people who may open it, the machine and its repos.
+  s += machineBox(16, 20, 206, 186);
+  s += windowCard(30, 44, 92, 70);
+  s += bar(40, 70, 48) + keyIcon(40, 82, 32, 'partial');
+  s += person(150, 94, 'cancelled') + person(184, 94, 'cancelled');
+  s += repoCard(30, 132, 178, 56, 'original', { blocks: 5 });
+  s += lockIcon(184, 140, 16, 'original');
+  // The provider: a card with an empty key slot, and the way there closed.
+  s += windowCard(262, 30, 122, 76);
+  s += bar(272, 56, 60) + ghost(272, 70, 52, 24);
+  s += path_('M122 79 H260', {
+    stroke: col('cancelled'),
+    'stroke-width': SW,
+    'stroke-dasharray': '4 3',
+  });
+  s += stop(242, 79, 18);
+  // The backup store: what leaves the machine is ciphertext.
+  s += flow({ x: 208, y: 160 }, { x: 286, y: 164 }, 'cancelled');
+  s += store(290, 126, 94, 76, 6, 3);
+  return s;
+};
+
+/** A snapshot is restored under a throwaway name, compared with the source, then marked proven. */
+diagrams['backup-verification'] = () => {
+  let s = '';
+  // The source and its snapshot in the store.
+  s += repoCard(16, 30, 76, 52, 'original', { blocks: 3 });
+  s += vault(26, 132, 56, 'cancelled');
+  // The test restore: a throwaway copy.
+  s += flow({ x: 84, y: 160 }, { x: 116, y: 160 }, 'fork');
+  s += repoCard(120, 130, 80, 60, 'fork', { pending: true, blocks: 3 });
+  // The compare.
+  s += flow({ x: 94, y: 56 }, { x: 226, y: 100 }, 'progress', { head: false });
+  s += flow({ x: 202, y: 160 }, { x: 226, y: 116 }, 'progress', { head: false });
+  s += circle(240, 108, 16, {
+    fill: tint('progress'),
+    stroke: col('progress'),
+    'stroke-width': SW,
+  });
+  s += path_('M232 103 H248 M232 113 H248', {
+    stroke: col('progress'),
+    'stroke-width': 2,
+    'stroke-linecap': 'round',
+  });
+  // Proven: a green badge, and the climb unverified, verified, proven.
+  s += flow({ x: 258, y: 108 }, { x: 300, y: 82 }, 'done');
+  s += repoCard(304, 54, 64, 56, 'done');
+  s += check(326, 82, 12, 'done');
+  s += rect(290, 178, 30, 10, {
+    rx: 3,
+    fill: tint('cancelled', 30),
+    stroke: col('cancelled'),
+    'stroke-width': 1,
+  });
+  s += rect(322, 164, 30, 24, {
+    rx: 3,
+    fill: tint('progress', 30),
+    stroke: col('progress'),
+    'stroke-width': 1,
+  });
+  s += rect(354, 150, 30, 38, {
+    rx: 3,
+    fill: tint('done', 30),
+    stroke: col('done'),
+    'stroke-width': 1,
+  });
+  return s;
+};
+
+/** Daily, weekly, monthly and yearly rules; what falls outside is struck and previewed; keeping less waits. */
+diagrams['retention-compliance'] = () => {
+  let s = '';
+  const rows = [
+    { y: 30, n: 9, keep: 7, gap: 4 },
+    { y: 72, n: 6, keep: 4, gap: 12 },
+    { y: 114, n: 5, keep: 4, gap: 22 },
+    { y: 156, n: 3, keep: 3, gap: 40 },
+  ];
+  rows.forEach(({ y, n: count, keep, gap }, r) => {
+    // The ladder: each rule's rung starts a step further in.
+    s += rect(16, y + 4, 6 + r * 6, 8, { rx: 4, fill: tint('original', 30) });
+    for (let i = 0; i < count; i++) {
+      const x = 46 + i * (16 + gap);
+      if (i < keep) {
+        s += rect(x, y, 16, 16, {
+          rx: 3,
+          fill: tint('original', 30),
+          stroke: col('original'),
+          'stroke-width': 1,
+        });
+      } else {
+        s += rect(x, y, 16, 16, { rx: 3, stroke: col('failed'), 'stroke-width': 1, opacity: 0.6 });
+        s += strike(x - 2, y + 18, x + 18, y - 2);
+      }
+    }
+  });
+  // The preview lists what a clean-up would delete before it runs.
+  s += flow({ x: 236, y: 38 }, { x: 270, y: 62 }, 'failed', { pending: true });
+  s += windowCard(274, 26, 110, 96);
+  s += chip(284, 54, 30, 'failed') + bar(320, 56, 50);
+  s += chip(284, 74, 30, 'failed') + bar(320, 76, 40);
+  s += chip(284, 94, 30, 'failed') + bar(320, 96, 46);
+  // A rule that keeps less waits the delete window, and can be undone until then.
+  s += clock(292, 168, 16, 'partial');
+  s += path_('M314 168 H364', {
+    stroke: col('partial'),
+    'stroke-width': SW,
+    'stroke-dasharray': '4 3',
+  });
+  s += ghost(366, 158, 20, 20);
+  return s;
+};
+
+/** Snapshots keep their time; the clean one before the attack comes back as a new copy. */
+diagrams['rapid-recovery'] = () => {
+  let s = '';
+  s += path_('M16 58 H384', { stroke: TRACK, 'stroke-width': 1.5 });
+  const xs = [28, 78, 128, 178, 262, 312, 362];
+  xs.forEach((x, i) => {
+    const hit = i >= 4;
+    s += rect(x - 9, 49, 18, 18, {
+      rx: 4,
+      fill: tint(hit ? 'failed' : 'cancelled', 22),
+      stroke: col(hit ? 'failed' : 'cancelled'),
+      'stroke-width': SW,
+    });
+  });
+  // The attack, and the last clean snapshot before it.
+  s += alertMark(220, 58, 12);
+  s += rect(165, 45, 26, 26, { rx: 6, stroke: col('done'), 'stroke-width': 2 });
+  // The attacked copy stays as it is.
+  s += repoCard(16, 128, 128, 62, 'failed', { blocks: 4 });
+  // The clean snapshot restored as a new copy, started.
+  s += drop({ x: 178, y: 73 }, { x: 290, y: 124 }, 'fork');
+  s += repoCard(226, 128, 158, 62, 'fork', { blocks: 4 });
+  s += dot(370, 142, 'done');
+  return s;
+};
+
+/** Site A is down; a chosen snapshot from the outside store comes up on site B as a new copy. */
+diagrams['cloud-outage-protection'] = () => {
+  let s = '';
+  // Site A, down.
+  s += machineBox(16, 26, 124, 104);
+  s += repoCard(30, 54, 96, 58, 'failed', { blocks: 3 });
+  s += alertMark(132, 30, 12);
+  // Site B, the new copy running.
+  s += machineBox(260, 26, 124, 104);
+  s += repoCard(274, 54, 96, 58, 'fork', { blocks: 3 });
+  s += dot(358, 66, 'done');
+  // The store outside both, its snapshots; one is chosen.
+  s += rect(140, 150, 120, 56, {
+    fill: tint('cancelled'),
+    stroke: col('cancelled'),
+    'stroke-width': SW,
+  });
+  [156, 182, 208, 234].forEach((x) => {
+    s += rect(x - 8, 170, 16, 16, {
+      rx: 3,
+      fill: tint('cancelled', 30),
+      stroke: col('cancelled'),
+      'stroke-width': 1,
+    });
+  });
+  s += rect(200, 164, 28, 28, { rx: 6, stroke: col('progress'), 'stroke-width': 2 });
+  s += drop({ x: 78, y: 132 }, { x: 138, y: 178 }, 'cancelled', { pending: true, head: false });
+  s += drop({ x: 214, y: 162 }, { x: 322, y: 132 }, 'progress');
+  return s;
+};
+
+/** A restore drill on the standby: per-service health checks while production keeps serving. */
+diagrams['failover-testing'] = () => {
+  let s = '';
+  // Production, serving the whole time.
+  s += machineBox(16, 22, 156, 108);
+  s += repoCard(30, 50, 128, 58, 'original', { blocks: 4 });
+  s += dot(146, 62, 'done');
+  s += path_('M138 54 A12 12 0 0 1 154 54', {
+    stroke: col('done'),
+    'stroke-width': 1,
+    opacity: 0.6,
+  });
+  // The store with the newest snapshot.
+  s += store(40, 148, 108, 60, 7, 2);
+  // The standby: the drill copy and one check per service.
+  s += machineBox(212, 22, 172, 186);
+  s += repoCard(226, 48, 144, 52, 'fork', { blocks: 4 });
+  s += flow({ x: 150, y: 178 }, { x: 222, y: 76 }, 'progress');
+  s += healthRow(234, 126, 70, 'fork');
+  s += healthRow(234, 152, 56, 'fork');
+  s += healthRow(234, 178, 64, 'fork');
+  return s;
+};
+
+/** The copy is made from the running repo's own disk: app, data and settings match; memory does not come. */
+diagrams['production-parity'] = () => {
+  let s = '';
+  const side = (x, tone) => {
+    let p = repoCard(x, 24, 140, 128, tone);
+    p += rect(x + 12, 50, 12, 12, { rx: 3, fill: col(tone) }) + bar(x + 32, 54, 60);
+    p += cells(x + 12, 80, 9, 1, tone, { size: 9, gap: 4 });
+    p += chip(x + 12, 112, 34, tone) + bar(x + 54, 114, 48);
+    return p;
+  };
+  s += side(24, 'original') + side(236, 'fork');
+  // Each row matches.
+  [56, 84, 116].forEach((y) => {
+    s += path_(`M190 ${y - 3} H210 M190 ${y + 3} H210`, {
+      stroke: col('done'),
+      'stroke-width': 2,
+      'stroke-linecap': 'round',
+    });
+  });
+  // Held only in memory: on the original, an empty slot on the copy.
+  s += chip(126, 32, 30, 'cancelled', { 'stroke-dasharray': '3 2' });
+  s += ghost(338, 32, 30, 9);
+  // One set of blocks under both: solid owns, dashed shares.
+  s += path_('M94 154 V180', { stroke: col('original'), 'stroke-width': SW });
+  s += path_('M306 154 V170 H262 V180', {
+    stroke: col('fork'),
+    'stroke-width': SW,
+    'stroke-dasharray': '4 3',
+  });
+  s += cells(80, 184, 18, 1, 'original', { size: 9, gap: 4 });
+  return s;
+};
+
+/** The update goes onto a copy; a health pass leads to a passkey for live, a fail leaves live untouched. */
+diagrams['safe-os-testing'] = () => {
+  let s = '';
+  // The live app, untouched.
+  s += repoCard(16, 82, 84, 60, 'original', { blocks: 3 });
+  s += dot(88, 94, 'done');
+  // The copy, with the update applied.
+  s += flow({ x: 102, y: 112 }, { x: 126, y: 112 }, 'fork');
+  s += repoCard(130, 82, 88, 60, 'fork', { blocks: 3 });
+  s += chip(140, 92, 48, 'progress');
+  // The health check.
+  s += flow({ x: 220, y: 112 }, { x: 236, y: 112 }, 'progress', { head: false });
+  s += circle(250, 112, 14, {
+    fill: tint('progress'),
+    stroke: col('progress'),
+    'stroke-width': SW,
+  });
+  s += path_('M240 112 H245 L248 105 L253 119 L256 112 H260', {
+    stroke: col('progress'),
+    'stroke-width': 1.5,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+  });
+  // Pass: a passkey approves the step for live.
+  s += flow({ x: 264, y: 106 }, { x: 290, y: 58 }, 'done');
+  s += repoCard(294, 40, 34, 36, 'done');
+  s += check(304, 58, 9, 'done');
+  s += flow({ x: 330, y: 58 }, { x: 342, y: 58 }, 'partial', { pending: true });
+  s += phone(344, 26, 40, 66) + keyIcon(348, 46, 30, 'partial');
+  // Fail: the copy is deleted, nothing changes on live.
+  s += flow({ x: 264, y: 118 }, { x: 290, y: 166 }, 'failed');
+  s += repoCard(294, 148, 34, 36, 'failed');
+  s += cross(311, 166, 6);
+  s += flow({ x: 330, y: 166 }, { x: 342, y: 166 }, 'cancelled', { head: false });
+  s += ghost(344, 146, 40, 40);
+  return s;
+};
+
+/** A pull request gets its own copy of the repo, health checks run on it, a cleanup step deletes it. */
+diagrams.integrations = () => {
+  let s = '';
+  // Production keeps serving above the lane.
+  s += repoCard(140, 16, 120, 46, 'original', { blocks: 4 });
+  s += dot(248, 28, 'done');
+  // The pull request.
+  s += windowCard(16, 106, 80, 76);
+  s += branchIcon(36, 132, 'progress') + bar(66, 160, 20);
+  // Its own copy, sharing production's blocks.
+  s += path_('M200 64 C200 90,166 84,166 108', {
+    stroke: col('fork'),
+    'stroke-width': SW,
+    'stroke-dasharray': '4 3',
+  });
+  s += flow({ x: 98, y: 144 }, { x: 122, y: 144 }, 'fork');
+  s += repoCard(126, 112, 80, 64, 'fork', { blocks: 3 });
+  // Health checks on real data.
+  s += flow({ x: 208, y: 144 }, { x: 228, y: 144 }, 'progress');
+  s += windowCard(232, 106, 92, 76);
+  s +=
+    healthRow(242, 134, 34, 'fork') +
+    healthRow(242, 152, 44, 'fork') +
+    healthRow(242, 170, 28, 'fork');
+  // The cleanup step deletes the copy.
+  s += flow({ x: 326, y: 144 }, { x: 344, y: 144 }, 'cancelled');
+  s += ghost(348, 118, 36, 52);
+  return s;
+};
+
+/** A move copies the encrypted image while the app serves; the key stays in the config. */
+diagrams['migration-safety'] = () => {
+  let s = '';
+  // The key, in the customer's config, apart from the data path.
+  s += windowCard(150, 14, 100, 56);
+  s += keyIcon(176, 34, 40, 'partial');
+  // Both machines: the repo locked at either end.
+  s += machineBox(16, 86, 124, 116);
+  s += repoCard(30, 114, 96, 64, 'original', { blocks: 3 });
+  s += lockIcon(102, 120, 16, 'original');
+  s += machineBox(260, 86, 124, 116);
+  s += repoCard(274, 114, 96, 64, 'original', { pending: true, blocks: 3 });
+  s += lockIcon(346, 120, 16, 'original');
+  // Encrypted cells on the way, the bulk copy and the short final sync.
+  s += flow({ x: 128, y: 138 }, { x: 270, y: 138 }, 'cancelled');
+  s += cells(160, 126, 3, 1, 'cancelled', { size: 9, gap: 14 });
+  s += rect(146, 168, 108, 6, { rx: 3, stroke: TRACK, 'stroke-width': 1 });
+  s += rect(146, 168, 90, 6, { rx: 3, fill: col('progress') });
+  s += rect(238, 168, 16, 6, { rx: 3, fill: col('partial') });
+  return s;
+};
+
+/** Each node runs from an image file, so the cluster moves as a set of images, volumes with them. */
+diagrams['kubernetes-cluster-mobility'] = () => {
+  let s = '';
+  const ys = [44, 96, 148];
+  const cluster = (x, pending) => {
+    let c = machineBox(x, 20, 150, 186);
+    ys.forEach((y) => {
+      c += repoCard(x + 12, y, 84, 40, 'original', { pending, blocks: 3 });
+      // The node's volume, a disk beside it.
+      c += rect(x + 104, y + 6, 34, 28, {
+        rx: 6,
+        fill: tint('original', pending ? 8 : 22),
+        stroke: col('original'),
+        'stroke-width': SW,
+        'stroke-dasharray': pending ? '5 4' : undefined,
+      });
+      c += path_(`M${x + 110} ${y + 16} H${x + 132} M${x + 110} ${y + 24} H${x + 126}`, {
+        stroke: col('original'),
+        'stroke-width': 1,
+        opacity: 0.6,
+      });
+    });
+    return c;
+  };
+  s += cluster(16, false) + cluster(234, true);
+  ys.forEach((y) => {
+    s += flow({ x: 168, y: y + 20 }, { x: 242, y: y + 20 }, 'progress');
+    s += dot(330, y + 10, 'done');
+  });
+  return s;
+};
+
+/** On a schedule, the versions running containers use are compared with known-exploited lists. */
+diagrams['continuous-security-testing'] = () => {
+  let s = '';
+  // The schedule.
+  s += clock(38, 112, 20, 'progress');
+  s += path_('M38 84 A28 28 0 1 1 12 102', {
+    stroke: col('progress'),
+    'stroke-width': 1,
+    'stroke-dasharray': '3 3',
+  });
+  s += flow({ x: 62, y: 112 }, { x: 74, y: 112 }, 'progress', { head: false });
+  // The running containers and their versions.
+  s += repoCard(76, 34, 104, 156, 'original');
+  const ys = [64, 112, 160];
+  ys.forEach((y, i) => {
+    s += rect(88, y - 6, 12, 12, { rx: 3, fill: col('original') });
+    s += chip(108, y - 4.5, 60, i === 1 ? 'partial' : 'cancelled');
+  });
+  // The list of known exploited vulnerabilities.
+  s += windowCard(206, 34, 82, 156);
+  ys.forEach((y, i) => {
+    s += bar(216, y - 10, 56);
+    s += i === 1 ? chip(216, y + 2, 50, 'failed') : bar(216, y + 4, 40);
+  });
+  ys.forEach((y, i) => {
+    s += path_(`M170 ${y} H204`, {
+      stroke: col(i === 1 ? 'partial' : 'progress'),
+      'stroke-width': SW,
+      'stroke-dasharray': i === 1 ? undefined : '3 3',
+    });
+  });
+  // A match opens a chat with a proposed fix.
+  s += flow({ x: 290, y: 112 }, { x: 306, y: 112 }, 'partial');
+  s += windowCard(310, 64, 74, 96);
+  s += bar(320, 90, 46) + bar(320, 102, 34) + chip(320, 118, 50, 'fork') + bar(320, 140, 28);
+  return s;
+};
+
+/** The fix is tried on a copy and checked again; the live step waits for a passkey. */
+diagrams['vulnerability-management'] = () => {
+  let s = '';
+  // The live app with a finding.
+  s += repoCard(16, 80, 88, 64, 'original', { blocks: 3 });
+  s += alertMark(100, 82, 10);
+  // The fix on a copy, checked again.
+  s += flow({ x: 106, y: 112 }, { x: 130, y: 112 }, 'fork');
+  s += repoCard(134, 80, 88, 64, 'fork', { blocks: 3 });
+  s += chip(144, 90, 40, 'progress');
+  s += check(196, 94, 10, 'done');
+  // One passkey, one command.
+  s += flow({ x: 224, y: 112 }, { x: 250, y: 112 }, 'partial', { pending: true });
+  s += phone(254, 72, 46, 80) + keyIcon(260, 98, 34, 'partial');
+  // The live app, fixed.
+  s += flow({ x: 302, y: 112 }, { x: 322, y: 112 }, 'done');
+  s += repoCard(326, 84, 58, 56, 'done', { blocks: 2 });
+  s += check(344, 100, 12, 'done');
+  return s;
+};
+
+/** An agent reads JSON replies of one shape; copies are free to try, production waits for a passkey. */
+diagrams['for-ai-agents'] = () => {
+  let s = '';
+  // The agent.
+  s += repoCard(16, 84, 64, 56, 'progress');
+  s += progressTrack(26, 104, 44, 0.7) + progressTrack(26, 118, 44, 0.4);
+  // rdc, answering in rows of the same shape.
+  s += flow({ x: 82, y: 102 }, { x: 108, y: 102 }, 'progress');
+  s += path_('M108 122 H86', { stroke: col('progress'), 'stroke-width': SW });
+  s += arrowHead({ x: 82, y: 122 }, Math.PI, 'progress');
+  s += rect(112, 60, 96, 104, {
+    fill: 'var(--muted)',
+    stroke: col('cancelled'),
+    'stroke-width': SW,
+  });
+  [82, 102, 122, 142].forEach((y) => {
+    s += chip(122, y - 4.5, 26, 'cancelled') + bar(154, y - 2, 42);
+  });
+  // A copy: the agent may try things there.
+  s += flow({ x: 210, y: 92 }, { x: 250, y: 50 }, 'fork');
+  s += repoCard(254, 22, 130, 56, 'fork', { blocks: 3 });
+  // Production: the command waits for a person's passkey.
+  s += flow({ x: 210, y: 132 }, { x: 240, y: 172 }, 'partial', { pending: true });
+  s += phone(244, 136, 40, 70) + keyIcon(248, 158, 32, 'partial');
+  s += flow({ x: 286, y: 172 }, { x: 300, y: 172 }, 'done');
+  s += repoCard(304, 144, 80, 56, 'original', { blocks: 3 });
+  return s;
+};
+
+/** A copy per task off one repo: each shares the blocks and keeps only its own changes. */
+diagrams['for-devops'] = () => {
+  let s = '';
+  s += repoCard(16, 82, 96, 62, 'original', { blocks: 4 });
+  s += cells(16, 162, 9, 1, 'original', { size: 7, gap: 4 });
+  s += path_('M64 146 V158', { stroke: col('original'), 'stroke-width': SW });
+  const ys = [22, 88, 154];
+  ys.forEach((y, i) => {
+    const deleted = i === 2;
+    s += path_(`M114 113 C170 113,170 ${y + 24},${deleted ? 232 : 236} ${y + 24}`, {
+      stroke: col(deleted ? 'cancelled' : 'fork'),
+      'stroke-width': SW,
+      'stroke-dasharray': '4 3',
+    });
+    if (deleted) {
+      s += ghost(240, y, 144, 48);
+    } else {
+      s += repoCard(240, y, 144, 48, 'fork', { blocks: 3 });
+      // The copy's own change: the only new space it takes.
+      s += rect(352, y + 26, 16, 12, { rx: 3, fill: col('fork') });
+    }
+  });
+  return s;
+};
+
 mkdirSync(OUT, { recursive: true });
 for (const [slug, draw] of Object.entries(diagrams)) {
   const svg =

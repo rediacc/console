@@ -1,5 +1,11 @@
-import type { SectionType } from '../solution-pages';
+import type { SectionType, SolutionPageConfig } from '../solution-pages';
 import type { SolutionTemplateOverride } from './types';
+
+/**
+ * A group entry may also set the comparison's columns (`competitors`): each column names a product whose every
+ * cell is backed by one of the page's references, so a page keeps only the competitors its sources cover.
+ */
+type GroupOverride = SolutionTemplateOverride & Pick<SolutionPageConfig, 'competitors'>;
 
 /**
  * Template overrides for the "backups-ransomware" page group (phase 5 rollout of the solution-page template). Each entry switches
@@ -19,8 +25,10 @@ const SECTIONS = [
   'bottomCta',
 ] as const satisfies readonly SectionType[];
 
-export const overrides: Record<string, SolutionTemplateOverride> = {
+export const overrides: Record<string, GroupOverride> = {
   'immutable-backups': {
+    // Zerto left: no reference on the page covers how it locks backups against deletion.
+    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva'],
     template: {
       hero: {
         kind: 'chat',

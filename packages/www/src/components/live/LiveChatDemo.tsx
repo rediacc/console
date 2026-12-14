@@ -83,6 +83,7 @@ import {
   planOf,
   type ResultPace,
   reducedState,
+  restState,
   resultMsAt,
   seekBeat,
   stepBeat,
@@ -93,7 +94,7 @@ import { APPROVE_SHEET_MS, UNLOCK_SHEET_MS, UNLOCK_TARGET } from './passkey-mome
 import { fillEvents, fillMessages, fillRegions, pairValues, type RegionPair } from './regions';
 import { StepNav } from './StepNav';
 import { liveTimeline } from './scene-progress';
-import { fill, type StepCaptions } from './step-captions';
+import { fill, progressOf, type StepCaptions } from './step-captions';
 import { UnlockGate } from './UnlockGate';
 import { type Autoplay, useAutoplay } from './use-autoplay';
 import { useOnScreen } from './use-on-screen';
@@ -378,11 +379,13 @@ function DemoNav({
   };
   // Before the first caption: the unlock's line, or the intro line while the worry and the question show.
   const introLine = state.phase === 'unlock' ? unlockCaption : (captions.intro ?? '');
-  const prefix =
-    host?.prefix ??
-    (plan.story
-      ? undefined
-      : fill(captions.nav.chat, { current: state.chat + 1, total: plan.frames.length }));
+  // A story in a player of one chat (a solution page's hero) has no chat count: its intro line leads with the
+  // step count instead, "Step 1 of 9 · Ask in plain words" (pages review 2026-12-14: the label was missing).
+  const stepCount = plan.story && index < 0 ? progressOf(captions, 0).count : undefined;
+  const tourCount = plan.story
+    ? stepCount
+    : fill(captions.nav.chat, { current: state.chat + 1, total: plan.frames.length });
+  const prefix = host?.prefix ? host.prefix : tourCount;
   return (
     <div className="lv-demo__caption">
       <StepNav
@@ -479,7 +482,7 @@ function useLiveTimeline(
 ): [LiveState, (state: LiveState) => void] {
   const story = plan.story;
   const [state, setState] = useState<LiveState>(() =>
-    entry === 'end' ? finalState(plan) : initialState(plan)
+    entry === 'end' ? finalState(plan) : restState(plan)
   );
   const endRef = useRef(onEnd);
   endRef.current = onEnd;
@@ -495,7 +498,7 @@ function useLiveTimeline(
 
   // A story leaving the screen (its tab closed) starts again from its question when it comes back.
   useEffect(() => {
-    if (story && !onScreen && !reduced) setState(initialState(plan));
+    if (story && !onScreen && !reduced) setState(restState(plan));
   }, [story, onScreen, reduced, plan]);
 
   // The scene ring (scene-progress.ts) is drawn from this timer's schedule; a pause keeps the state's remaining

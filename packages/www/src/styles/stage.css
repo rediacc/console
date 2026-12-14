@@ -479,3 +479,15 @@
     padding-top: var(--space-3);
   }
 }
+
+/* A run card's command row truncates its command (the portal's `truncate` on the row's <code>), which at a phone's
+   width cut the one thing the row is for: "rdc repo fork billing-a..." (pages review 2026-12-14). In the stage the
+   command wraps instead, at spaces first. Matched as an attribute: the class is the portal's (account-ui). */
+@media (max-width: 640px) {
+  .st-stage code[class~='truncate'] {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

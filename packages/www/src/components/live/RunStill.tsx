@@ -36,7 +36,7 @@ export default function RunStill({
   return (
     <UiRoot>
       <UiI18nProvider lang={lang} resources={resources}>
-        <div className="lv-tabpic">
+        <div className="lv-tabpic lv-still">
           <div className="lv-tabpic__art">
             <FamilyFrame
               family={family}

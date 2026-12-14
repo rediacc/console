@@ -1920,6 +1920,23 @@ button.sp-illustration-trigger:focus-visible {
   white-space: pre;
   text-align: start;
 }
+
+/* A phone wraps the command instead of scrolling it: a scroller with no visible edge read as a cut command
+   ("production@server-", pages review 2026-12-14). It breaks at spaces first, inside a long token only when it
+   must, and the wrapped lines hang under the first word, not under the prompt. */
+@media (max-width: 640px) {
+  .sp-cta-command {
+    overflow-x: visible;
+  }
+
+  .sp-cta-command-line {
+    max-width: 100%;
+    padding-inline-start: 1.25em;
+    text-indent: -1.25em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
 .sp-cta-command-prompt {
   color: var(--color-brand-on-band);
   font-weight: 600;
@@ -2877,6 +2894,94 @@ a.sp-detail-stat-source {
   }
 }
 
+/* THE TIMELINE INSIDE ITS POPOVER (pages review 2026-12-14: uneven tiles, the "With Rediacc" strip half width).
+   The long form capped the strip at 700 px and the new one at 340 px, and centred each tile on its own text, so
+   a two-line tile stood taller than its neighbours and the three new steps sat in a third of the popover. In the
+   popover both strips take its full width, every tile of a strip takes the strip's height (stretch) with its text
+   centred in it, and the old strip's tiles share the width equally. */
+.sp-disclosure-pop .sp-timeline-contrast {
+  max-width: none;
+  margin-top: 8px;
+}
+
+.sp-disclosure-pop .sp-timeline-old,
+.sp-disclosure-pop .sp-timeline-new {
+  align-items: stretch;
+  max-width: none;
+}
+
+.sp-disclosure-pop .sp-timeline-old-step,
+.sp-disclosure-pop .sp-timeline-new-step {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Dark theme: --sp-brand-dark is a light-theme ink (dark olive) and read at about 1.5:1 on the dark tile. The
+   brand ink made for dark surfaces takes its place. */
+:root[data-theme='dark'] .sp-disclosure-pop .sp-timeline-new-step:not(:nth-child(2)) {
+  color: var(--color-brand-on-band);
+}
+
+/* The one command stays the widest tile, as in the long form, without pushing the other two to their text. */
+.sp-disclosure-pop .sp-timeline-new-step:nth-child(2) {
+  flex-grow: 1.4;
+}
+
+/* A phone stacks both strips: five tiles side by side at 340 px are 60 px each. The arrows turn down. */
+@media (max-width: 640px) {
+  .sp-disclosure-pop .sp-timeline-old,
+  .sp-disclosure-pop .sp-timeline-new {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .sp-disclosure-pop .sp-timeline-old-step,
+  .sp-disclosure-pop .sp-timeline-new-step {
+    flex: none;
+    padding: 12px 16px;
+    border-radius: 0;
+  }
+
+  .sp-disclosure-pop .sp-timeline-old-step + .sp-timeline-old-step,
+  .sp-disclosure-pop .sp-timeline-new-step + .sp-timeline-new-step {
+    border-left: 1px solid var(--color-error-border);
+    border-top: none;
+  }
+
+  .sp-disclosure-pop .sp-timeline-new-step + .sp-timeline-new-step {
+    border-left-color: var(--color-success-border);
+  }
+
+  .sp-disclosure-pop .sp-timeline-new-step:nth-child(2) {
+    border-left-color: var(--sp-brand-primary);
+  }
+
+  .sp-disclosure-pop .sp-timeline-old-step:first-child,
+  .sp-disclosure-pop .sp-timeline-new-step:first-child {
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  .sp-disclosure-pop .sp-timeline-old-step:last-child,
+  .sp-disclosure-pop .sp-timeline-new-step:last-child {
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+
+  .sp-disclosure-pop .sp-timeline-old-step:not(:last-child)::after {
+    inset-inline-end: auto;
+    left: 50%;
+    top: auto;
+    bottom: -1px;
+    transform: translate(-50%, 50%);
+    border-top: 6px solid var(--color-error-border);
+    border-bottom: none;
+    border-inline-start: 6px solid transparent;
+    border-inline-end: 6px solid transparent;
+  }
+}
+
 /* ===== STAT CALLOUT SOURCE TOOLTIP =====
    Gives back the attribution B4 removed, at zero layout cost.
 
@@ -2962,4 +3067,40 @@ a.sp-detail-stat-source {
 /* One column, equal widths: the ragged right edge is gone and the three read as a set. */
 .sp-stat-callout {
   width: 100%;
+}
+
+/* The mechanism's run picture at rest: a command row wraps rather than truncating at a phone's width, as in the
+   hero's stage (stage.css). The class is the portal's (account-ui), so it is matched as an attribute: no rule
+   here names a class this package does not render. */
+@media (max-width: 640px) {
+  .sp-mechanism-page code[class~='truncate'] {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* A step's command (SPHowItWorks `command`): a code chip under the step's sentence. It wraps at spaces on a
+   narrow column and never inside a token (`--destination` stays whole); a token longer than the column scrolls
+   inside the chip rather than breaking. */
+.sp-step-command {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 6px 10px;
+  overflow-x: auto;
+  border: 1px solid var(--sp-border-light);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
+  color: var(--sp-text-primary);
+  font-family: var(--sp-font-mono);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  white-space: normal;
+  text-align: start;
+}
+
+.sp-step-token {
+  white-space: nowrap;
 }

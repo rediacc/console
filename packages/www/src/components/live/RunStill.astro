@@ -46,3 +46,15 @@ const shownSteps = act.set ? SHOWN_STEPS[act.set] : [];
   stepLabels={stepLabels}
   shownSteps={shownSteps}
 />
+
+<style>
+  /*
+    The backup and delete families hide their picture below a 400px viewport (the portal's narrow rule,
+    `max-[399px]:hidden`) and keep only their step list. A picture at rest is shown for its drawing, which still
+    reads at a phone's column width, so it stays (as components/HomeDifference.astro keeps it).
+  */
+  :global(.lv-still [data-testid='vault-picture']),
+  :global(.lv-still [data-testid='gone-picture']) {
+    display: block;
+  }
+</style>

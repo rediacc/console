@@ -13,7 +13,13 @@ interface Props {
    * off-topic on every page where nothing forks).
    */
   mechanismNote?: string;
-  techDiff: {
+  /**
+   * The popover's title when the page has no techDiff table (for-ceos: a note and a picture only). A page with a
+   * techDiff keeps its own title.
+   */
+  title?: string;
+  /** The traditional-versus-Rediacc table; optional, a page may explain its mechanism with the note alone. */
+  techDiff?: {
     title: string;
     description: string;
     traditionalLabel: string;
@@ -27,20 +33,22 @@ interface Props {
   variant?: 'section' | 'disclosure';
 }
 
-const { techDiff, triggerLabel, popId, mechanismNote, variant = 'section' } = Astro.props;
+const { techDiff, triggerLabel, popId, mechanismNote, title, variant = 'section' } = Astro.props;
 const bare = variant === 'disclosure';
 const Outer = bare ? 'div' : 'section';
 const titleId = `${popId}-title`;
 const thumb = resolveDisclosureThumb('trigger-tech-diff');
 const runPicture = Astro.slots.has('default');
+const popTitle = techDiff?.title ?? title ?? triggerLabel;
+const rows = techDiff?.rows ?? [];
 ---
 
 <Outer class={bare ? 'sp-detail' : 'sp-tech-detail'}>
   <div class={bare ? 'sp-detail-inner' : 'sp-tech-detail-inner'}>
-    {!bare && <h2>{techDiff.title}</h2>}
+    {!bare && techDiff && <h2>{techDiff.title}</h2>}
     {/* set:html: techDiff.description carries a `<span class="sp-emphasis">` wrap
         around its speed/mechanism claim, same trust boundary as SPHero's subtitle. */}
-    {!bare && <p set:html={techDiff.description} />}
+    {!bare && techDiff && <p set:html={techDiff.description} />}
 
     {/* A real <table>, not a CSS grid, and the labels are repeated INSIDE every
         cell for the single-column collapse.
@@ -70,8 +78,8 @@ const runPicture = Astro.slots.has('default');
     </button>
 
     <div class="sp-disclosure-pop" id={popId} popover="auto" role="dialog" aria-labelledby={titleId}>
-      <h3 class="sp-disclosure-pop-title" id={titleId}>{techDiff.title}</h3>
-      {bare && <p class="sp-disclosure-pop-lead" set:html={techDiff.description} />}
+      <h3 class="sp-disclosure-pop-title" id={titleId}>{popTitle}</h3>
+      {bare && techDiff && <p class="sp-disclosure-pop-lead" set:html={techDiff.description} />}
 
     {/* The page's mechanism as a picture and a few words. The drawing is textless (operator
         decision L4) and inlined so its `--illustration-*` tokens resolve against the page. */}
@@ -81,6 +89,7 @@ const runPicture = Astro.slots.has('default');
         {mechanismNote && <p class="sp-mechanism-note">{mechanismNote}</p>}
       </div>
     )}
+    {techDiff && rows.length > 0 && (
     <table class="sp-tech-detail-compare">
       <thead>
         <tr>
@@ -89,7 +98,7 @@ const runPicture = Astro.slots.has('default');
         </tr>
       </thead>
       <tbody>
-        {techDiff.rows.map((row) => (
+        {rows.map((row) => (
           <tr>
             <td class="sp-tech-detail-cell">
               <span class="sp-tech-detail-cell-label" aria-hidden="true">{techDiff.traditionalLabel}</span>
@@ -103,6 +112,7 @@ const runPicture = Astro.slots.has('default');
         ))}
       </tbody>
     </table>
+    )}
     </div>
   </div>
 </Outer>
@@ -118,5 +128,17 @@ const runPicture = Astro.slots.has('default');
     background: var(--color-bg);
     border: 1px solid var(--sp-border-light);
     border-radius: var(--radius-md);
+  }
+
+  /* The table under the picture and its note keeps a gap from their box. */
+  .sp-mechanism-page + .sp-tech-detail-compare {
+    margin-top: 16px;
+  }
+
+  /* A diagram stays about the size of a run picture: at 1440 it otherwise filled the whole popover. */
+  .sp-mechanism-page :global(.vk-diagram) {
+    width: 100%;
+    max-width: 36rem;
+    margin-inline: auto;
   }
 </style>

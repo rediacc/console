@@ -297,7 +297,12 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
                     still names it -- the same sighted/screen-reader split the note above
                     describes, inverted. Rendered as a plain span, not a link: there is no
                     anchor, so there is no fragment to send anyone to. */}
-                {!g.anchor && !geometry && <span class="cx-anchor">{g.label}</span>}
+                {/* With the geometry on, the same label shows in the list (below 1200px) and hides on the figure,
+                    where the ring has no arm to carry it: without it the list ran the five platform pages straight
+                    on under Recover, as if they were part of it (pages review 2026-12-14). */}
+                {!g.anchor && (
+                  <span class:list={['cx-anchor', geometry && 'cx-anchor--list']}>{g.label}</span>
+                )}
                 {g.anchor &&
                   (full ? (
                     <span
@@ -475,6 +480,17 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
   a.cx-centre--link:hover {
     text-decoration: underline;
   }
+  /* The list's way to every solution comes after the groups, as their closing link, not between the heading and
+     the first group, where it read as a stray line (pages review 2026-12-14). The homepage's `full` mount keeps
+     its centre sentence first: there it introduces the list. The figure (>=1200px) places it absolutely. */
+  .cx-nav {
+    display: flex;
+    flex-direction: column;
+  }
+  .cx-centre--link {
+    order: 1;
+    margin-top: 24px;
+  }
   .cx-anchor {
     display: block;
     font-size: var(--font-size-sm);
@@ -627,6 +643,9 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
       display: inline-flex;
       align-items: center;
       min-height: var(--touch-target-min, 44px);
+    }
+    .cx--geo .cx-nav .cx-anchor--list {
+      display: none;
     }
     .cx--geo .cx-nav .cx-n {
       flex-direction: column;

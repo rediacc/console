@@ -60,16 +60,16 @@ import { frameIndexOf, trackOf } from './replay-sequence';
 import { useRunningMark } from './running-mark';
 import { StepNav } from './StepNav';
 import { tabTimeline } from './scene-progress';
-import type { CaptionAnchor, StepCaptions } from './step-captions';
+import { type CaptionAnchor, progressOf, type StepCaptions } from './step-captions';
 import {
   captionOfTab,
   delayOfTab,
   finalHoldMsOf,
   finalTab,
-  initialTab,
   isFinalTab,
   nextTab,
   reducedTab,
+  restTab,
   seekTab,
   type TabPlan,
   type TabState,
@@ -259,7 +259,7 @@ function useTabTimeline(plan: TabPlan, host: ChatHost, reduced: boolean) {
   const { onScreen, entry } = host;
   const auto = host.play.auto;
   const [state, setState] = useState<TabState>(() =>
-    entry === 'end' ? finalTab(plan) : initialTab()
+    entry === 'end' ? finalTab(plan) : restTab(plan)
   );
   const endRef = useRef(host.onEnd);
   endRef.current = host.onEnd;
@@ -274,7 +274,7 @@ function useTabTimeline(plan: TabPlan, host: ChatHost, reduced: boolean) {
   // keeps the finished chat); a stage scrolled back into view starts from the question.
   useEffect(() => {
     if (reduced) setState(entry === 'end' ? finalTab(plan) : reducedTab(plan));
-    else if (!onScreen) setState(initialTab());
+    else if (!onScreen) setState(restTab(plan));
   }, [reduced, onScreen, plan, entry]);
   return [state, setState] as const;
 }
@@ -327,6 +327,15 @@ function useFilledTab(
     [templateCaptions, pair]
   );
   return { pair, markPlay, messages, events, captions };
+}
+
+/**
+ * The step line's lead: the player's chat count, or in a player of one chat (a solution page's hero, no chat count)
+ * the step count before the first caption, as the story chats show it: "Step 1 of 5 · Ask in plain words".
+ */
+function navPrefixOf(prefix: string, step: number, captions: StepCaptions): string | undefined {
+  if (prefix) return prefix;
+  return step < 0 ? progressOf(captions, 0).count : undefined;
 }
 
 export function TabChat({
@@ -475,7 +484,7 @@ export function TabChat({
           index={step}
           playing={play.auto}
           noToggle={reduced}
-          prefix={host.prefix}
+          prefix={navPrefixOf(host.prefix, step, captions)}
           line={step < 0 ? (captions.intro ?? '') : undefined}
           lead={intentShown.lead}
           ring={reduced ? undefined : ring}

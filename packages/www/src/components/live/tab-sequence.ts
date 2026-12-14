@@ -51,6 +51,11 @@ export interface TabState {
   n: number;
   pos: number;
   beat: number;
+  /**
+   * The first frame at rest (restTab): the question already in the bar beside the worry. It holds for the worry's
+   * fade in and pause, then sends; a loop's next play types the question again from nothing.
+   */
+  rest?: boolean;
 }
 
 export const TAB_TIMING = {
@@ -100,6 +105,16 @@ export function initialTab(): TabState {
   return { phase: 'typing', n: 0, pos: 0, beat: 0 };
 }
 
+/**
+ * The first frame, what the server renders and a stage scrolled back into view shows (pages review 2026-12-14:
+ * an empty bar under the worry read as a blank panel at rest): with an intent, the question in full beside the
+ * worry, as reduced motion opens; else the question typing from nothing.
+ */
+export function restTab(plan: TabPlan): TabState {
+  if (!plan.intent) return initialTab();
+  return { phase: 'typing', n: plan.question.length, pos: 0, beat: 0, rest: true };
+}
+
 const lastPos = (plan: TabPlan) => positionsOf(plan.track) - 1;
 
 /** The finished chat, the picture settled. */
@@ -118,7 +133,7 @@ export function nextTab(state: TabState, plan: TabPlan): TabState {
     case 'typing':
       return state.n < plan.question.length
         ? { ...state, n: state.n + 1 }
-        : { ...state, phase: 'sent' };
+        : { phase: 'sent', n: state.n, pos: state.pos, beat: state.beat };
     case 'sent':
       return { ...state, phase: 'line' };
     case 'line':
@@ -163,11 +178,16 @@ export function reducedTab(plan: TabPlan): TabState {
   return { phase: 'typing', n: plan.question.length, pos: 0, beat: 0 };
 }
 
+/** The bar's beat: the worry's hold first (and at rest), then each character, then the send. */
+function typingDelayOfTab(state: TabState, plan: TabPlan): number {
+  if (state.n === 0 || state.rest) return typeStartOf(LIVE_TIMING.typeStart, plan.intent);
+  return state.n < plan.question.length ? LIVE_TIMING.perChar : LIVE_TIMING.send;
+}
+
 export function delayOfTab(state: TabState, plan: TabPlan): number {
   switch (state.phase) {
     case 'typing':
-      if (state.n === 0) return typeStartOf(LIVE_TIMING.typeStart, plan.intent);
-      return state.n < plan.question.length ? LIVE_TIMING.perChar : LIVE_TIMING.send;
+      return typingDelayOfTab(state, plan);
     case 'sent':
       return TAB_TIMING.sent;
     case 'line':

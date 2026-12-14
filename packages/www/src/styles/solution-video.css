@@ -119,52 +119,20 @@
 /* (The mobile poster aspect mismatch is handled on the MOUNT, not here; see the
    pre-hydration aspect-ratio note further down.) */
 
-/* DARK MODE: the poster is a BAKED LIGHT-MODE JPEG. It is rendered by
-   private/growth/video_pipeline (a separate repo this one cannot see -- see
-   CLAUDE.md "Media Assets"), so its white ground and its large orange numeral
-   cannot be re-authored from here. On #0f0f10 that lands as a bright slab
-   with an accent no token on this site owns.
-
-   What IS ownable here is the frame around it. 0.92 brightness was measured
-   first and was not enough -- the poster still read as a lit panel on #0f0f10
-   in a screenshot. 0.72 was the second try and, measured rather than eyeballed,
-   it did not get there either: sampling the RENDERED 576x324 poster on
-   /en/for-ctos in dark mode put its mean luminance at 174.8 (8.59:1 against
-   #111113) with peaks at a flat 255 (18.88:1). That is brighter on average than
-   the page's own secondary ink (#a1a1aa, ~161) and peaks brighter than its
-   primary ink (#e4e4e7, ~228) -- so the largest object above the fold was also
-   the brightest thing on the page, which is the exact failure 0.92 -> 0.72 was
-   already trying to fix. 0.55 lands the mean near 134 (~5.3:1), below every ink
-   on the page while the frame still reads as a preview. Same treatment, one more
-   step in the direction this comment was already walking.
-
-   The play control on top of it carries its own colour and is unaffected. Hover
-   and focus restore the image to full, so nothing is hidden from anyone actually
-   looking at it, and the restore is what a pointer or a keyboard both get.
-   Duplicated for .media-poster in tutorial-video.css -- the hydrator DELETES this
-   element on first click, so treating only this one makes the effect vanish the
-   moment you press play. */
+/* DARK MODE: the poster is a BAKED LIGHT-MODE JPEG (rendered by private/growth/video_pipeline, a separate repo:
+   CLAUDE.md "Media Assets"), a near-white ground with dark and orange ink. Dimming it (brightness 0.92, 0.72, then
+   0.55) only ever turned the white slab grey: the pages review (2026-12-14) still saw a light panel on every page.
+   The dark treatment inverts the lightness and turns the hue back by half a circle, so the ground lands near
+   #111 and the ink near white while the orange and green keep their hue. Brightness 0.9 keeps the inverted ink
+   below the page's own heading ink. Hover and focus change nothing: the poster is one picture in both states. */
 :root[data-theme='dark'] .video-poster-preview {
-  filter: brightness(0.55) saturate(0.9);
-  transition: filter var(--duration-fast, 150ms) var(--ease-out, ease);
-}
-
-/* Hover and focus lift the poster, never to full white (F5 review, item 8: the full restore flashed a white
-   slab on the dark page). */
-:root[data-theme='dark'] .video-player-mount:hover .video-poster-preview,
-:root[data-theme='dark'] .video-player-mount:focus-within .video-poster-preview {
-  filter: brightness(0.75) saturate(0.95);
+  filter: invert(1) hue-rotate(180deg) brightness(0.9);
 }
 
 :root[data-theme='dark'] .video-player-mount[data-click-to-load]:not([data-hydrated]) {
   box-shadow: inset 0 0 0 1px var(--color-border-subtle);
   border-radius: var(--radius-md);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root[data-theme='dark'] .video-poster-preview {
-    transition: none;
-  }
+  background: var(--color-bg-alt);
 }
 
 /* In the poster's bottom corner, 48px (F5 review, item 8: centred, it covered the headline baked into the
@@ -232,5 +200,23 @@
     aspect-ratio: 16 / 9;
     max-width: 420px;
     margin-inline: auto;
+  }
+}
+
+/* THE BAKED CAPTION AT PHONE WIDTH. Each poster carries its first caption in a chip about 40 px tall at 1920 px
+   wide (measured on encryption.poster.jpg: glyph rows 957 to 991), which a 342 px column draws at about 7 px: the
+   pages review's "~8 px text" at 390. The JPEG cannot be re-set from here, and the zoom that would make the chip
+   readable (1.75x) would crop the posters whose headline spans 70% of the frame ($540,000 / hour). So a phone
+   shows the frame without its bottom band (the window from y = 0 to y = 900 of 1080, aspect 32 / 15; the chip
+   starts near y = 940): the text left in it is the headline, set at 90 px or more, about 16 px here, and the
+   corner wordmark. The film itself plays the caption at full size. */
+@media (max-width: 640px) {
+  .video-player-mount[data-click-to-load]:not([data-hydrated]) {
+    aspect-ratio: 32 / 15;
+  }
+
+  .video-player-mount[data-click-to-load]:not([data-hydrated]) .video-poster-preview {
+    object-fit: cover;
+    object-position: 50% 0%;
   }
 }

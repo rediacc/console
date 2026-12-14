@@ -19,6 +19,12 @@ export interface PersonaPageConfig {
   role: SolutionRole;
   /** Which sections to render (in the template's order) */
   sections: readonly SectionType[];
+  /**
+   * The comparison disclosure's competitor columns, in the order of `comparison.features[].values` in the page's
+   * catalog subtree (the last value is Rediacc's). Every persona page carries the same three disclosures as a
+   * solution page, so this is required.
+   */
+  competitors: readonly string[];
   /** The hero's picture: the live product playing one sample chat. */
   template: SolutionTemplate;
   /**
@@ -41,6 +47,7 @@ const SECTIONS = [
   'howItWorks',
   'problem',
   'techDiff',
+  'competitorComparison',
   'exploreSolutions',
   'bottomCta',
 ] as const satisfies readonly SectionType[];
@@ -54,6 +61,7 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     role: 'copy',
     // The same recorded fork as the environment-cloning page, so the proof band is the same sourced numbers.
     sections: SECTIONS,
+    competitors: ['Codespaces', 'Coder', 'Vercel', 'Delphix', 'Neon'],
     template: {
       hero: {
         kind: 'chat',
@@ -76,6 +84,7 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     personaType: 'cto',
     role: 'property',
     sections: without('proof'),
+    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva', 'Zerto'],
     template: {
       hero: {
         kind: 'chat',
@@ -101,6 +110,7 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     personaType: 'ceo',
     role: 'recover',
     sections: without('proof'),
+    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva'],
     template: {
       hero: {
         kind: 'chat',
@@ -123,6 +133,8 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     personaType: 'ai-agent',
     role: 'test',
     sections: without('proof'),
+    // Two kinds of tool, not named vendors: the repo holds no vendor sources for agent tooling.
+    competitors: ['Web dashboard', 'Cloud CLI'],
     template: {
       hero: {
         kind: 'chat',

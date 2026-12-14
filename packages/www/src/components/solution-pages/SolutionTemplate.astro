@@ -53,7 +53,8 @@ interface Props {
   content: Record<string, any>;
   /** The page's key under pages.solutionPages, for the template's per-page keys (the diagram's alt). */
   contentPath: string;
-  competitors?: string[];
+  /** The comparison's competitor columns (solution-pages.ts or persona-pages.ts `competitors`). */
+  competitors?: readonly string[];
   /** A persona page's own worry for the hero chat (persona-pages.ts `worry`), in place of the chat's. */
   worry?: string;
   bottom: { primary: string; secondaryHref: string; secondaryLabel: string };
@@ -61,7 +62,7 @@ interface Props {
 
 const { lang, slug, role, template, sections, content, contentPath, competitors, worry, bottom } =
   Astro.props;
-const { t } = createTranslator(lang);
+const { t, to } = createTranslator(lang);
 const has = (section: SectionType) => sections.includes(section);
 
 const visual = template.hero;
@@ -79,8 +80,19 @@ const showProblem = has('problem') && Boolean(content.problem?.timeline);
 // The page's own mechanism: its note (`<page>.mechanism.note`) and its picture (mechanism.ts).
 const mechanism = mechanismOf(lang, contentPath);
 const mechanismPicture = mechanism?.picture;
-const showMechanism = has('techDiff') && Boolean(content.techDiff);
-const showComparison = has('competitorComparison') && Boolean(content.comparison && competitors);
+// The diagram's legend, as ai.astro passes it; a diagram whose legend key is not in the catalog yet gets none.
+const legendValue =
+  mechanismPicture?.kind === 'diagram'
+    ? to(`visual.diagrams.${mechanismPicture.diagramKey}.legend` as 'visual.diagrams.approvals.legend')
+    : undefined;
+const mechanismLegend = Array.isArray(legendValue) ? legendValue : undefined;
+// Every page carries the same three disclosures where it has the content for them (operator direction
+// 2026-12-14): the mechanism shows for a page with its own note or picture even without a techDiff table
+// (for-ceos), and the comparison for a page with comparison rows and competitor columns.
+const showMechanism =
+  has('techDiff') && Boolean(content.techDiff || mechanism?.note || mechanismPicture);
+const showComparison =
+  Boolean(content.comparison?.features?.length) && Boolean(competitors && competitors.length > 0);
 const hasDetails = showProblem || showMechanism || showComparison;
 ---
 
@@ -138,20 +150,24 @@ const hasDetails = showProblem || showMechanism || showComparison;
             <SPTechDiff
               variant="disclosure"
               techDiff={content.techDiff}
+              title={t('solutions.disclosure.mechanism')}
               triggerLabel={t('solutions.disclosure.mechanism')}
               mechanismNote={mechanism?.note}
               popId="sp-pop-mechanism"
             >
+              {/* No illustration caption here: the popover's own words carry measured figures (64 ms, 63 s), and
+                  "names and timings are made up" beside them read as a contradiction (pages review). The page says
+                  once, under the hero's chat, that its chat and run pictures are illustrations. */}
               {mechanismPicture?.kind === 'run' && (
-                <figure class="spt-mechanism-run">
+                <div class="spt-mechanism-run">
                   <RunStill lang={lang} picture={mechanismPicture} />
-                  <figcaption>{t('home.stage.illustration')}</figcaption>
-                </figure>
+                </div>
               )}
               {mechanismPicture?.kind === 'diagram' && (
                 <DiagramFigure
                   slug={mechanismPicture.slug}
                   alt={t(`visual.diagrams.${mechanismPicture.diagramKey}.alt` as any)}
+                  legend={mechanismLegend}
                 />
               )}
             </SPTechDiff>
@@ -251,18 +267,13 @@ const hasDetails = showProblem || showMechanism || showComparison;
     margin: 0 auto;
   }
 
-  /* The disclosures sit in one row under the steps, centred, wrapping on a narrow screen. */
-  /* The mechanism's run picture and its "illustration" caption (the fixtures are synthetic). */
+  /* The mechanism's run picture (no caption of its own: the hero's caption covers the page's run pictures). */
   .spt-mechanism-run {
     margin: 0;
+    min-width: 0;
   }
 
-  .spt-mechanism-run figcaption {
-    margin-top: var(--space-2);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-secondary);
-  }
-
+  /* The disclosures sit in one row under the steps, centred, wrapping on a narrow screen. */
   .spt-details {
     display: flex;
     flex-wrap: wrap;

@@ -331,6 +331,17 @@ export function initialState(plan: LivePlan): LiveState {
 }
 
 /**
+ * The first frame at rest, what the server renders and a story scrolled back into view shows (pages review
+ * 2026-12-14: an empty bar under the worry read as a blank panel): a story with an intent opens on its question in
+ * full beside the worry, held for the worry's fade in and pause (`wait`), then sends; a loop's next play types the
+ * question again from nothing. Anything else opens as initialState.
+ */
+export function restState(plan: LivePlan): LiveState {
+  if (!plan.story || !hasIntent(plan, 0)) return initialState(plan);
+  return { chat: 0, phase: 'typing', n: plan.questions[0]?.length ?? 0, wait: true };
+}
+
+/**
  * What reduced motion opens on: with an intent, the first chat's question typed in full beside its worry (the
  * step control reaches the rest); else the first chat complete.
  */

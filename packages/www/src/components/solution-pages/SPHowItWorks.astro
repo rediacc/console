@@ -54,7 +54,9 @@ interface Props {
   visuals?: boolean;
   howItWorks: {
     title: string;
-    steps: { title: string; description: string; icon: string }[];
+    /** `command`: the step's one rdc command, shown as a code chip under its sentence (plain words in the
+     *  sentence, the command in the chip). */
+    steps: { title: string; description: string; icon: string; command?: string }[];
     cloneVisual?: {
       production: ServerCard & { cardClass?: string };
       clone: ServerCard & { cardClass?: string; patchInfo?: string };
@@ -95,6 +97,18 @@ const { howItWorks, visuals = true } = Astro.props;
           </div>
           <h3>{step.title}</h3>
           <p>{step.description}</p>
+          {/* Each token unbreakable (a hyphen is a break point otherwise: `--destination` broke as "-- destination"),
+              the spaces between them the only places a line may wrap. */}
+          {step.command && (
+            <code class="sp-step-command">
+              {step.command.split(' ').map((token, j) => (
+                <Fragment>
+                  {j > 0 && ' '}
+                  <span class="sp-step-token">{token}</span>
+                </Fragment>
+              ))}
+            </code>
+          )}
         </div>
       ))}
     </div>

@@ -24,34 +24,22 @@ export interface PageMechanism {
   picture: MechanismPicture | undefined;
 }
 
-// Invented names only (BRIEF section 1). A fixture's own names never reach the page (family-replay-data.ts).
-const FORK: MechanismPicture = {
+// Invented names only (BRIEF section 1), the names each page's own chat uses (src/data/sample-chats/solutions/,
+// config/persona-pages.ts), so the picture and the chat above it name the same repo. A fixture's own names never
+// reach the page (family-replay-data.ts). No two pages draw the same picture.
+const fork = (parent: string, copy: string): MechanismPicture => ({
   kind: 'run',
   family: 'cow-clone',
   fixture: 'repo-fork',
   set: 'fork',
-  data: { parent: 'billing-api', fork: 'billing-api:copy' },
-};
-const UPLOAD: MechanismPicture = {
-  kind: 'run',
-  family: 'backup-vault',
-  fixture: 'frames',
-  set: 'backup',
-};
-const RESTORE: MechanismPicture = {
+  data: { parent, fork: copy },
+});
+const restore = (artifact: string, as: string, machine: string): MechanismPicture => ({
   kind: 'run',
   family: 'backup-vault',
   fixture: 'backup-restore',
-};
-const MOVE: MechanismPicture = {
-  kind: 'run',
-  family: 'transfer',
-  fixture: 'migrate',
-  set: 'migrate',
-  data: { repo: 'billing-api', source: 'fra-1', target: 'hel-1', bytes: 2_147_483_648 },
-};
-const CHECK: MechanismPicture = { kind: 'run', family: 'health-check', fixture: 'synthetic' };
-const READ: MechanismPicture = { kind: 'run', family: 'inspect', fixture: 'synthetic' };
+  data: { artifact, as, machine },
+});
 const diagram = (slug: string, diagramKey: string): MechanismPicture => ({
   kind: 'diagram',
   slug,
@@ -63,39 +51,59 @@ const PP = 'pages.personaPages.';
 
 /** Each page's picture, by its catalog path: what honestly shows that page's mechanism. */
 export const MECHANISM_PICTURES: Readonly<Record<string, MechanismPicture>> = {
-  // A copy that shares the original's blocks.
-  [`${SP}environmentCloning`]: FORK,
-  [`${SP}productionParity`]: FORK,
-  [`${SP}infrastructureCosts`]: FORK,
-  [`${SP}aiPentesting`]: FORK,
-  [`${SP}safeOsTesting`]: FORK,
-  [`${SP}integrations`]: FORK,
-  [`${PP}forDevops`]: FORK,
-  // A finding checked again and again; a fix whose production step waits for the passkey.
-  [`${SP}continuousSecurityTesting`]: diagram('watch-over', 'watchOver'),
-  [`${SP}vulnerabilityManagement`]: diagram('approvals', 'approvals'),
-  [`${PP}forAiAgents`]: diagram('approvals', 'approvals'),
-  // Backups: changed cells uploaded, encrypted; a restore as a new copy; a backup checked.
-  [`${SP}immutableBackups`]: UPLOAD,
-  [`${SP}cloudOutageProtection`]: RESTORE,
-  [`${SP}rapidRecovery`]: RESTORE,
-  [`${SP}instantRecovery`]: RESTORE,
-  [`${SP}failoverTesting`]: RESTORE,
-  [`${PP}forCtos`]: RESTORE,
-  [`${PP}forCeos`]: RESTORE,
-  [`${SP}backupVerification`]: CHECK,
-  [`${SP}retentionCompliance`]: READ,
-  // A move: copied while it serves, a short stop at the end.
-  [`${SP}migrationSafety`]: MOVE,
-  [`${SP}vendorLockIn`]: MOVE,
-  [`${SP}kubernetesClusterMobility`]: {
-    ...MOVE,
-    data: { repo: 'prod', source: 'fra-1', target: 'ams-1' },
+  // Copies that share the original's blocks: the fork run where the page is about the copy itself.
+  [`${SP}environmentCloning`]: fork('billing-api', 'billing-api:upgrade'),
+  [`${SP}aiPentesting`]: fork('shop', 'shop:pentest'),
+  [`${SP}infrastructureCosts`]: {
+    kind: 'run',
+    family: 'destructive',
+    fixture: 'frames',
+    data: { repo: 'shop:loadtest' },
   },
-  // Reads: the audit chain, where the keys are.
-  [`${SP}auditTrail`]: READ,
-  [`${SP}dataSovereignty`]: READ,
-  [`${SP}encryption`]: READ,
+  [`${SP}productionParity`]: diagram('production-parity', 'productionParity'),
+  [`${SP}safeOsTesting`]: diagram('safe-os-testing', 'safeOsTesting'),
+  [`${SP}integrations`]: diagram('integrations', 'integrations'),
+  [`${PP}forDevops`]: diagram('for-devops', 'forDevops'),
+  // Findings and fixes.
+  [`${SP}continuousSecurityTesting`]: diagram(
+    'continuous-security-testing',
+    'continuousSecurityTesting'
+  ),
+  [`${SP}vulnerabilityManagement`]: diagram('vulnerability-management', 'vulnerabilityManagement'),
+  [`${PP}forAiAgents`]: diagram('for-ai-agents', 'forAiAgents'),
+  // Backups: changed cells uploaded, encrypted; a restore as a new copy; a backup checked; the rules kept.
+  [`${SP}immutableBackups`]: {
+    kind: 'run',
+    family: 'backup-vault',
+    fixture: 'frames',
+    set: 'backup',
+  },
+  [`${SP}instantRecovery`]: restore('billing-api', 'billing-api-restored', 'ams-1'),
+  [`${PP}forCeos`]: restore('shop', 'shop-clean', 'fra-1'),
+  [`${PP}forCtos`]: restore('mail', 'mail-drill', 'par-1'),
+  [`${SP}rapidRecovery`]: diagram('rapid-recovery', 'rapidRecovery'),
+  [`${SP}cloudOutageProtection`]: diagram('cloud-outage-protection', 'cloudOutageProtection'),
+  [`${SP}failoverTesting`]: diagram('failover-testing', 'failoverTesting'),
+  [`${SP}backupVerification`]: diagram('backup-verification', 'backupVerification'),
+  [`${SP}retentionCompliance`]: diagram('retention-compliance', 'retentionCompliance'),
+  // Moves: copied while it serves, a short stop at the end.
+  [`${SP}vendorLockIn`]: {
+    kind: 'run',
+    family: 'transfer',
+    fixture: 'migrate',
+    set: 'migrate',
+    // The move chat's fixed pair on the server (regions.ts FIXED_PAIR).
+    data: { repo: 'mail', source: 'fra-1', target: 'par-1', bytes: 2_147_483_648 },
+  },
+  [`${SP}migrationSafety`]: diagram('migration-safety', 'migrationSafety'),
+  [`${SP}kubernetesClusterMobility`]: diagram(
+    'kubernetes-cluster-mobility',
+    'kubernetesClusterMobility'
+  ),
+  // Where the keys are, and the audit chain.
+  [`${SP}auditTrail`]: diagram('audit-trail', 'auditTrail'),
+  [`${SP}dataSovereignty`]: diagram('data-sovereignty', 'dataSovereignty'),
+  [`${SP}encryption`]: diagram('encryption', 'encryption'),
 };
 
 /** The page's mechanism in `lang`, or undefined when the catalog has no note for it. */
