@@ -4527,7 +4527,7 @@
             },
             {
               "traditional": "Canary deploy: still runs untested code on some real traffic",
-              "rediacc": "Isolated copy: its own network and Docker daemon, outbound traffic limited to container registries"
+              "rediacc": "Isolated copy: its own Docker daemon and local addresses, outbound traffic limited to container registries"
             }
           ]
         },
@@ -9585,7 +9585,7 @@
         ]
       },
       "aiPentesting": {
-        "alt": "Production on the left keeps serving; its copy sits inside its own network in the middle, and your own test tool on the right attacks only the copy.",
+        "alt": "Production on the left keeps serving; its copy sits apart from it in the middle, and your own test tool on the right attacks only the copy.",
         "legend": [
           {
             "tone": "original",
