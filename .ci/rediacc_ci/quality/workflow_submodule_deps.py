@@ -529,6 +529,9 @@ RESTRICTED: dict[str, dict[str, str]] = {
         "ci-quality.yml:quality-submodule-branches": (
             "check_submodule_branches.py reads every submodule's gitlink, history and PRs"
         ),
+        "ci-quality.yml:quality-code": (
+            "check:ci-npmrc reads ai-lab's .npmrc and project files; operator ruling ASKED:2026-12-14T04:59Z"
+        ),
         "ci-quality.yml:quality-ai-lab": (
             "runs ai-lab's own lint, format, typecheck and vitest (PLAN-sma-foundation SF4)"
         ),

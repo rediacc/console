@@ -277,3 +277,22 @@ def test_expression_submodules_value_fails_closed(gate):
             found = judge(root, "fx.yml", workflow("other", checkout(value), run("echo hi")))
             gate.assert_eq(joined(found), "", f"submodules: {value} still counts as none")
     gate.log_pass("an expression submodules value fails closed; false and none stay none")
+
+
+def test_quality_code_is_admitted_with_its_reason(gate):
+    gate.log_test(
+        "quality-code is on the real ai-lab allow-list, with the operator ruling as reason"
+    )
+    allow = wsd.RESTRICTED[AI_LAB]
+    gate.assert_eq(
+        wsd._allowed("ci-quality.yml", "quality-code", allow),
+        "ci-quality.yml:quality-code",
+        "quality-code is admitted",
+    )
+    gate.assert_contains(allow["ci-quality.yml:quality-code"], "ASKED:2026-12-14T04:59Z", "reason")
+    gate.assert_contains(allow["ci-quality.yml:quality-code"], "npmrc", "reason names the reader")
+    text = (paths.repo_root() / ".github/workflows/ci-quality.yml").read_text(encoding="utf-8")
+    start = text.index("\n  quality-code:")
+    body = text[start : text.index("\n  quality-", start + 1)]
+    gate.assert_contains(body, "homebrew-tap,ai-lab", "the quality-code token names ai-lab")
+    gate.log_pass("quality-code is admitted and its token names ai-lab")

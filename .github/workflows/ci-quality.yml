@@ -991,15 +991,14 @@ jobs:
       - name: Block non-executable invoked scripts
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.script_exec_bit
 
+      # ai-lab: quality-code is on the private/ai-lab allow-list (RESTRICTED in workflow_submodule_deps.py), because the ai-lab .npmrc check reads its source (operator ruling ASKED:2026-12-14T04:59Z).
       - uses: ./.github/actions/app-token
         id: app-token
         with:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           preset: readonly
-          repositories: console,renet,account,elite,homebrew-tap
-      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
-        run: git config --global submodule.private/ai-lab.update none
+          repositories: console,renet,account,elite,homebrew-tap,ai-lab
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
