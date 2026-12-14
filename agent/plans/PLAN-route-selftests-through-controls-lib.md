@@ -21,6 +21,9 @@ On 2026-12-14 the stop-gate judge counted a third new copy of one shape: a `self
 
 ## Boxes
 
+### Phase 1 -- port the self-tests
+Wire: none -- gate self-test ports only, nothing goes live on merge
+
 - [ ] RC1 [writer] Port the self-tests of `check-anchor-integrity.ts`, `check-baseline-key-semantics.ts`, `check-ceph-image-pin.ts`, `check-changed-selection.ts`, `check-cli-docs.ts`, `check-client-bundle-budget.ts`, `check-control-in-string.ts`, `check-css-dom-refs.ts`, `check-dead-css.ts`, `check-dead-translation-keys.ts`, `check-deps.ts` and `check-docker-image-freshness.ts` (all under `scripts/gates/`) onto `scripts/lib/controls.ts`, or mark a divergent one with its reason. Red first: plant one failing case in each ported gate and see its `--selftest` exit 1, then remove it. Accept: each gate's `--selftest` exits 0 and `npx tsx scripts/ci-runner/verify-changed.ts --changed` exits 0.
 - [ ] RC2 [writer] The same for `check-docs-structure-parity.ts`, `check-domain-partition.ts`, `check-em-dash-surfaces.ts`, `check-fixture-event-timestamps.ts`, `check-form-validation.ts`, `check-gate-contract.ts`, `check-gate-cwd-independence.ts`, `check-hydration-clean.ts`, `check-i18n-cross-locale.ts`, `check-landmarks.ts`, `check-layout-overflow.ts` and `check-lint-rule-units.ts`. Red first and Accept as RC1.
 - [ ] RC3 [writer] The same for `check-locale-config-divergence.ts`, `check-locale-de-contamination.ts`, `check-locale-only-edits.ts`, `check-locale-sources.ts`, `check-max-lines.ts`, `check-naturalization-model-policy.ts`, `check-override-ranges.ts`, `check-paths-origin.ts`, `check-player-css-scope.ts`, `check-secret-scope.ts` and `check-settings-ui-lint-exclusions.ts`. Red first and Accept as RC1.

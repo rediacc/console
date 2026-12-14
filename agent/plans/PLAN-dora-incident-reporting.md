@@ -201,6 +201,9 @@ A future regime (for example a Japan or Turkey profile) is one directory under `
 
 ## Tasks
 
+### Phase 1 -- regime registry, calendars, templates and catalog groundwork
+Wire: none -- data, catalog concepts and library code with no caller yet
+
 - [ ] DR1 [writer] Regime registry and NIS2 adapter (D1, D3): `regimes/types.ts`, `regimes/registry.ts`, `regimes/nis2/regime.ts` wrapping `incidentClocks`, `clockState` and `IncidentReport` unchanged, a contract test over every registered regime, and a test-only fixture regime that passes the contract with no code outside its own directory.
   Owns: packages/shared/src/incident/regimes/types.ts, packages/shared/src/incident/regimes/registry.ts, packages/shared/src/incident/regimes/nis2/**, packages/shared/src/incident/__tests__/regime-registry.test.ts
   Depends on: none.
@@ -233,6 +236,9 @@ A future regime (for example a Japan or Turkey profile) is one directory under `
   Owns: private/account/docs/security/provider-incident-on-call.md
   Depends on: operator.
   Accept: `test -s private/account/docs/security/provider-incident-on-call.md && grep -c "4 hours" private/account/docs/security/provider-incident-on-call.md` rc 0 with a count of at least 1; the operator's approval of the note quoted in the tick.
+### Phase 2 -- clocks, schema, entitlement and services
+Wire: none -- services and routes stay unreachable until the Phase 3 surfaces call them
+
 - [ ] DR9 [writer] DORA clocks (D3): `regimes/dora/clocks.ts` registered in `regimes/dora/regime.ts`, one test case per paragraph of 2025/301 Art. 5: classified 1 hour after awareness gives initial at plus 5 hours; 22 hours after gives plus 24 hours; 30 hours after gives plus 34 hours; intermediate at initial submission plus 72 hours; recovery after the last intermediate gives `update_due`; final at the latest intermediate plus one month with month-end clamping; Saturday due gives Monday 12:00 local relaxed due when not strict and only the strict due when strict; the final report relaxed even when strict; a Friday holiday chain rolls to the next working day; a customer override date applies; DST changes in the local zone; strict always listed first.
   Owns: packages/shared/src/incident/regimes/dora/clocks.ts, packages/shared/src/incident/regimes/dora/regime.ts, packages/shared/src/incident/__tests__/dora-clocks.test.ts
   Depends on: DR1, DR2.
@@ -285,6 +291,9 @@ A future regime (for example a Japan or Turkey profile) is one directory under `
   Owns: private/account/src/middleware/require-regime.ts, private/account/src/routes/incident-reports.ts, private/account/src/routes/incident-regimes.ts, private/account/src/errors.ts (REGIME_NOT_ENTITLED only), private/account/tests/integration/regime-gate.test.ts
   Depends on: DR13, DR14, DR17.
   Accept: `(cd private/account && npx vitest run tests/integration/regime-gate.test.ts tests/integration/incident-report-routes.test.ts)` rc 0 (table-driven over the route list: every DORA write is 403 without an entitlement and passes with one; after a downgrade to PROFESSIONAL the DORA report list, download and verify still answer 200; every NIS2 route answers as before).
+### Phase 3 -- reports, surfaces, docs and translations
+Wire: none -- the CLI, web and report routes ship in the normal edge release behind the add-on entitlement gate (DR21); no separate switch turns them on
+
 - [ ] DR22 [writer] Report builder per regime (D7, D9): `regime-report.service.ts` dispatching by regime; `dora-report.service.ts` filling each DORA stage from the incident, timeline, steps, audit, submissions and assessments; completeness counts per stage; the DORA disclaimer.
   Owns: private/account/src/services/regime-report.service.ts, private/account/src/services/dora-report.service.ts, private/account/tests/integration/dora-report-build.test.ts
   Depends on: DR3, DR12, DR14, DR17.
