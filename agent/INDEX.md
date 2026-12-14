@@ -460,7 +460,7 @@ What `--plan-why <path>` answers from. Each row is a path a compacted plan cited
 
 ## Plan census
 
-Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 386 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
+Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 385 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
@@ -796,7 +796,6 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-licence-expiry-notices.md` | done | 70 | 0 | 7 | 16688 |
 | `agent/plans/_done/PLAN-local-release.md` | done | 295 | 0 | 14 | 25682 |
 | `agent/plans/_done/PLAN-org-executor-connect-timeout-relocate.md` | done | 357 | 0 | 17 | 55169 |
-| `agent/plans/_done/PLAN-per-flavor-renet-binary-paths.md` | done | 158 | 0 | 8 | 27063 |
 | `agent/plans/_done/PLAN-pin-awscli-toolchain-python-compatible.md` | done | 83 | 0 | 7 | 16560 |
 | `agent/plans/_done/PLAN-pins-command.md` | done | 87 | 0 | 13 | 28197 |
 | `agent/plans/_done/PLAN-plan-compaction-bindings.md` | done | 61 | 0 | 7 | 10245 |
@@ -851,7 +850,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-www-solution-video-gaps.md` | done | 65 | 0 | 0 | 6663 |
 | `agent/plans/_removed/PLAN-deletion-budget.md` | removed | 418 | 28 | 0 | 55796 |
 
-386 plan(s), 324 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
+385 plan(s), 323 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
 
 ## Expired plans
 
@@ -910,6 +909,7 @@ A plan whose retention ran out. The FILE is gone and the full text is the blob b
 | `agent/plans/_done/PLAN-npm11-everywhere.md` | PLAN: npm 11 is the only npm, in console and in private/account, locally and in CI | 2026-09-24 | 2026-11-04 | `81bb3d8281b0897f1c4a3ec6782270332cd28b3a` |
 | `agent/plans/_done/PLAN-parallel-writer-roster.md` | PLAN: Parallel-writer roster, where the Stop hook and the main session share supervision of the writers | 2026-09-24 | 2026-11-12 | `396eb852daa4ae884467395d8bf35fe1083622f3` |
 | `agent/plans/_done/PLAN-per-commit-review.md` | PLAN: per-commit reviews replace the GitHub review | 2026-09-25 | 2026-11-12 | `93887c785dbdeaa2c761eb7ee7c614606852a1fe` |
+| `agent/plans/_done/PLAN-per-flavor-renet-binary-paths.md` | PLAN: each renet build flavor gets its own binary path and stamp, so a plain ./rdc.sh can never change the flavor of the enforcing binary another process is using | 2026-10-28 | 2026-12-14 | `14b82f8b68b5262d5d0524281225a62a82221bd2` |
 | `agent/plans/_done/PLAN-pid-fallback-liveness-check.md` | PLAN: block_unsatisfiable_pid_wait.py -- a /proc/$(cat X // echo <always-alive-PID>) liveness-check guard | 2026-09-22 | 2026-11-03 | `f00cb5e85d86ff0dc444a7f75f156f05eb169f96` |
 | `agent/plans/_done/PLAN-pipefail-grep-q-renet-gate.md` | PLAN: give private/renet its own pipefail/grep -q gate | 2026-09-17 | 2026-11-04 | `09d751cad070971e15d4a7f4b1f0b0e4d88553ca` |
 | `agent/plans/_done/PLAN-plan-file-lifecycle.md` | Plan files: a lifecycle nobody has to remember | 2026-09-17 | 2026-11-04 | `f8986ac0b9a0faa28a6aa9bc6301b96cd845525b` |
@@ -949,4 +949,4 @@ A plan whose retention ran out. The FILE is gone and the full text is the blob b
 | `agent/plans/_done/PLAN-wl-wait-duplicate-listener.md` | PLAN: wl_wait duplicate listeners -- `--timeout 60` is SIXTY MINUTES and nothing refuses a second instance | 2026-09-23 | 2026-11-03 | `d95c15b4c60f39f75ab14f3e9e294745e280071a` |
 | `agent/plans/_removed/PLAN-uncommitted-work-exposure-check.md` | PLAN: a Stop-hook uncommitted-work exposure check (a push to commit, session-attributed) | 2026-10-04 | 2026-11-16 | `849e7060c1d52adf5602070c91b5096c723f41d7` |
 
-89 expired plan(s). The row is the receipt; the blob is the text.
+90 expired plan(s). The row is the receipt; the blob is the text.
