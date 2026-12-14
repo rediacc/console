@@ -572,6 +572,51 @@ def run_deploy(tree, kind):
     return rc
 
 
+# A box whose plan's feature code is absent or partial cannot be ticked, and proving it again changes nothing: a run costs a deploy and a ledger row per box, every cycle (2026-12-14: two runs proved the same 25 hostinger boxes, 11 of them owed code).
+OWED_VERDICTS = ("absent", "partial")
+
+
+def run_owed(tree, main, box):
+    """The reason `box` is skipped, or "" to prove it. Skipped while the LATEST investigation row of the box says its code is absent, or partial owing `code` (a legacy partial row without `owed` counts as code), and no commit since that row's `head` touched the plan's `Owns:`. A newer row replaces the verdict (the latest wins), so a fresh investigation or a commit in the Owns brings the box back. Anything unreadable proves the box: this skip never hides a box it cannot explain."""
+    try:
+        planrec = _hooks_module("wl_planrec")
+        deps = _hooks_module("wl_plandeps")
+        conc = _hooks_module("wl_planconc")
+        row = planrec.investigation_for(pathlib.Path(main), box.plan, box.sig)
+        if row is None or row.get("retro"):
+            return ""
+        verdict = str(row.get("verdict") or "").strip().lower()
+        owed = str(row.get("owed") or "").strip().lower()
+        if verdict not in OWED_VERDICTS or (verdict == "partial" and owed not in ("", "code")):
+            return ""
+        head = str(row.get("head") or "")
+        header = deps.parse_header((pathlib.Path(tree) / box.plan).read_text(encoding="utf-8"))
+        globs = list(header.owns.globs) if header.owns is not None else []
+        globs, _problems = conc.normalize_owns(globs)
+        if not head or not globs:
+            return ""
+        done = subprocess.run(
+            ["git", "-C", str(tree), "diff", "--name-only", head, "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        if done.returncode != 0:
+            return ""
+        patterns = [conc.glob_regex(g) for g in globs]
+        for path in done.stdout.split():
+            # A submodule moves as its gitlink path alone: `private/renet` stands for `private/renet/**`.
+            if any(r.match(path) or r.match(path + "/x") for r in patterns):
+                return ""
+        return "%s (investigated at %s)" % (
+            "code owed" if verdict == "partial" else "code absent",
+            head[:10],
+        )
+    except (OSError, ValueError, ImportError, AttributeError, subprocess.SubprocessError):
+        return ""
+
+
 def run_bench_preflight(tree):
     """`bench_access preflight` before the bench lane's first deploy, the way `ci:quick` runs it: a read-only probe that adds this machine to the bench IP allowlist only on a 403. Never fails the cycle: a preflight that cannot run prints one line and the deploy still runs."""
     try:
@@ -1124,6 +1169,8 @@ class Runners:
     rows: Callable[[Any], list[dict]] = ledger_rows
     snapshot: Callable[[Any], dict | None] = worktree_proof.read_snapshot
     lock: Callable[[str], Any] = worktree_proof.proof_lock
+    # `owed(tree, main, box)` answers why the box is skipped ("" proves it): its plan's feature code is absent or owed.
+    owed: Callable[[Any, Any, LiveBox], str] = run_owed
     # `procs` answers `[(pid, cwd)]` of the live processes: the cycle stops what started under the proof tree during it.
     procs: Callable[[], list] = worktree_proof.live_processes
     # `deps_open(main, plans)` answers the plans whose tick lines need DEPS_WAIVER.
@@ -1730,6 +1777,9 @@ def _preflight(ctx, boxes, vm_asked):
     """`(Outcome, boxes to run, unadmitted ladders)`, before anything is deployed: the boxes no run can verify are held, and the VM ladder of every other box is judged over the snapshot tree."""
     held = [b for b in boxes if b.deploy == LT.UNRECORDED]
     rest = [b for b in boxes if b.deploy != LT.UNRECORDED]
+    owed = {(b.plan, b.sig): ctx.runners.owed(ctx.tree, ctx.main, b) for b in rest}
+    skipped = [b for b in rest if owed[(b.plan, b.sig)]]
+    rest = [b for b in rest if not owed[(b.plan, b.sig)]]
     memo: dict[Any, Any] = {}
     ladders: dict[Any, Any] = {}
     for box in rest:
@@ -1744,6 +1794,12 @@ def _preflight(ctx, boxes, vm_asked):
             ladders.setdefault(memo[key], Ladder(memo[key])).boxes.append(box)
     missing = _judge(ctx, list(ladders.values()))
     parts = ["%d box(es) to prove" % len(rest)]
+    if skipped:
+        plans = sorted({b.plan.rsplit("/", 1)[-1] for b in skipped})
+        parts.append(
+            "%d skipped, never run: the feature code of %d plan(s) is absent or owed (%s), until a newer investigation row or a commit in the plan's Owns"
+            % (len(skipped), len(plans), ", ".join(plans))
+        )
     if held:
         checks = ", ".join(sorted({b.check for b in held}))
         parts.append(

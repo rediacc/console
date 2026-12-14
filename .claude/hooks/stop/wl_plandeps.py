@@ -925,6 +925,27 @@ def box_depends(block: str) -> tuple[str, ...] | None:
     return tuple(out)
 
 
+# A box that waits on sibling boxes without a `Depends on:` clause: "after WL3 and WL9", "waits on OP1", "waits for OP1, OP2", "once OP1". Only a run of box ids counts, so prose after the word ("after the merge") names no ref.
+_WAIT_ID = r"(?:%s)" % BOX_ID_PATTERN
+BOX_WAIT_RE = re.compile(
+    r"\b(?:after|waits?\s+(?:on|for)|once)\s+(%s(?:\s*(?:,|and|&)\s*%s)*)" % (_WAIT_ID, _WAIT_ID),
+    re.IGNORECASE,
+)
+
+
+def box_waits(block: str) -> tuple[str, ...]:
+    """The same-plan box ids a box's prose says it comes after (`BOX_WAIT_RE`), ranges not expanded. A box that states a `Depends on:` clause is judged by that clause alone (`box_depends`), so this reads only the lines outside it. Ids are case-sensitive: `after setup` is no ref."""
+    plain = re.sub(r"[*`]+", "", block or "")
+    plain = BOX_DEPENDS_RE.sub("", plain)
+    out: list[str] = []
+    for m in BOX_WAIT_RE.finditer(plain):
+        for tok in re.findall(r"(?<![\w-])(%s)" % BOX_ID_PATTERN, m.group(1)):
+            ident = tok.rstrip(".-")
+            if ident and ident not in out:
+                out.append(ident)
+    return tuple(out)
+
+
 def box_block(text: str, line: int) -> str:
     """The box at `line` with its continuation lines (following non-blank lines indented deeper than the box's bullet, up to the next box), emphasis left in place for the caller to strip."""
     lines = (text or "").splitlines()
@@ -1421,6 +1442,22 @@ class Graph:
             if t.state == LIVE and clear is not None and clear(t, edge):
                 continue
             out.append((str(edge), t.detail or t.state))
+        return out
+
+    def box_wait_blockers(self, rel: str, sig: str) -> list[tuple[str, str]]:
+        """[(ref, why)] for the open box of `rel` with signature `sig`: its own `Depends on:` refs and the ids its prose says it comes after (`box_waits`) that are not ticked with evidence. A same-plan id naming no box is no wait (prose is not a dependency); a `Depends on:` ref naming none is held, as `box_blockers` holds it."""
+        text = self._full_text(rel)
+        box = next((b for b in plan_boxes(text) if b.sig == sig and not b.done), None)
+        if box is None:
+            return []
+        block = box_block(text, box.line)
+        out = self.box_blockers(rel, block) if box_depends(block) is not None else []
+        for ref in box_waits(block):
+            if ref == box.id or any(r == ref for r, _w in out):
+                continue
+            verdict = self.task_verdict(rel, ref)
+            if verdict.state not in (TASK_DONE, TASK_MISSING):
+                out.append((ref, verdict.detail or verdict.state))
         return out
 
     def own_line_free(self, rel: str, sig: str) -> bool:

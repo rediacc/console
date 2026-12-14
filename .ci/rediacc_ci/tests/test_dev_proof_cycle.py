@@ -9,6 +9,7 @@ import dataclasses
 import datetime
 import hashlib
 import importlib
+import json
 import os
 import pathlib
 import re
@@ -3409,3 +3410,82 @@ def test_a_box_ticked_on_the_live_tip_is_not_re_proved_and_an_empty_cycle_says_s
     # Review 30ffcd99.3: with no ledger-proven box there is no tick line and no "nothing to tick" line either.
     assert not any(line.startswith("no VERIFIED row") for line in out), out
     assert not [c for c in fake.calls if c[0] in ("record", "prepare", "vm")]
+
+
+# --------------------------------------------------------------------------- boxes whose plan's code is owed (item #0a176b06)
+
+
+def _owed_fixture(tmp_path, verdict, owed=None, owns="src/a/**"):
+    """A main checkout holding one investigation row for PLAN_A box aaaa0001 and a git tree whose plan owns `owns`; returns (tree, main, head)."""
+    tree = tmp_path / "otree"
+    main = tmp_path / "omain"
+    (tree / "agent" / "plans").mkdir(parents=True)
+    (main / "agent" / "ledgers").mkdir(parents=True)
+    git(tree, "init", "-q", "-b", "x")
+    (tree / PLAN_A).write_text(
+        "# PLAN: a\n\nStatus: in-progress\nOwner: %s\nDepends-On: no-dep -- stands alone\n"
+        "Priority: P2\nConcurrency: parallel\nOwns: %s\n\n## Tasks\n\n- [ ] T1 a box\n"
+        % (ME, owns),
+        encoding="utf-8",
+    )
+    git(tree, "add", PLAN_A)
+    git(tree, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "plan")
+    head = git(tree, "rev-parse", "HEAD")
+    row = {"plan": PLAN_A, "sig": "aaaa0001", "verdict": verdict, "head": head, "br": "x"}
+    if owed:
+        row["owed"] = owed
+    (main / "agent" / "ledgers" / "plan-investigation.jsonl").write_text(
+        json.dumps(row) + "\n", encoding="utf-8"
+    )
+    return tree, main, head
+
+
+@pytest.mark.parametrize(
+    ("verdict", "owed", "skipped"),
+    [
+        ("absent", None, True),
+        ("partial", "code", True),
+        ("partial", None, True),
+        ("partial", "live", False),
+        ("present", None, False),
+    ],
+)
+def test_run_owed_skips_a_box_whose_code_is_absent_or_owed(tmp_path, verdict, owed, skipped):
+    tree, main, _head = _owed_fixture(tmp_path, verdict, owed)
+    assert bool(proof_cycle.run_owed(tree, main, BENCH_BOX)) is skipped
+
+
+def test_run_owed_proves_the_box_again_after_a_commit_in_the_owns(tmp_path):
+    tree, main, _head = _owed_fixture(tmp_path, "absent")
+    (tree / "src" / "b").mkdir(parents=True)
+    commit(tree, "src/b/other.txt")
+    assert proof_cycle.run_owed(tree, main, BENCH_BOX)
+    (tree / "src" / "a").mkdir(parents=True)
+    commit(tree, "src/a/code.txt")
+    assert proof_cycle.run_owed(tree, main, BENCH_BOX) == ""
+
+
+def test_run_owed_yields_to_a_newer_investigation_row(tmp_path):
+    tree, main, head = _owed_fixture(tmp_path, "absent")
+    ledger = main / "agent" / "ledgers" / "plan-investigation.jsonl"
+    newer = {"plan": PLAN_A, "sig": "aaaa0001", "verdict": "present", "head": head, "br": "x"}
+    ledger.write_text(
+        ledger.read_text(encoding="utf-8") + json.dumps(newer) + "\n", encoding="utf-8"
+    )
+    assert proof_cycle.run_owed(tree, main, BENCH_BOX) == ""
+
+
+def test_the_preflight_skips_an_owed_box_and_says_so(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=ALL)
+    runners = dataclasses.replace(
+        fake.runners(), owed=lambda _t, _m, box: "code absent" if box.sig == "aaaa0002" else ""
+    )
+    out: list[Any] = []
+    rc = proof_cycle.run_cycle(
+        repo, me=ME, runners=runners, emit=out.append, targets=["vm", "bench", "hostinger"]
+    )
+    assert rc == 0, out
+    assert "2 box(es) to prove" in line_of(out, "preflight")
+    assert "1 skipped, never run" in line_of(out, "preflight")
+    assert ("record", "bench", "aaaa0002") not in fake.calls
+    assert ("record", "bench", "aaaa0001") in fake.calls

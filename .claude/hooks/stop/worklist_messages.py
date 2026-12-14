@@ -1581,6 +1581,12 @@ CLI_DEPS_REFUSED = (
     "  3. DEPS-WAIVED: <reason, 12+ characters> in the note or the evidence (registered in "
     "docs/agent-reference/suppressions.md; the waiver is stored verbatim and shown in the guide)"
 )
+CLI_BOXDEPS_REFUSED = (
+    "REFUSED: a box of %(rel)s waits on boxes of its own plan that are not ticked, and --plan-tick "
+    "is the end of that wait.\n%(refs)s\n"
+    "Exits: tick those boxes first, or DEPS-WAIVED: <reason, 12+ characters> in the evidence "
+    "(registered in docs/agent-reference/suppressions.md)."
+)
 CLI_DEPS_ROOT = (
     "  needs %(root)s [Status: %(status)s]  chain: %(chain)s\n    first open box: %(box)s"
 )

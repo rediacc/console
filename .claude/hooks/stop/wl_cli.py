@@ -705,11 +705,22 @@ def _review_cli(argv):
     sys.exit(rc)
 
 
+def _plantick_present(planrec, root, rel, sig):
+    """True when the box holds a non-retro `present` investigation row: the work was already in the tree."""
+    row = planrec.investigation_for(root, rel, sig)
+    return (
+        row is not None
+        and not row.get("retro")
+        and str(row.get("verdict") or "").strip().lower() == "present"
+    )
+
+
 def _plantick_dep_gate(planrec, root, rel, selector, evidence):
     """REFUSE (exit 2) a box tick in a plan whose dependencies are unfinished, unless the box holds a `present` investigation row (the work was already in the tree, so recording it starts nothing) or the evidence carries `DEPS-WAIVED: <reason>` (agent/plans/PLAN-plan-dependencies.md section 2c)."""
     graph = _dep_graph(root)
-    if graph is None or rel not in graph.plans or not graph.roots(rel):
+    if graph is None or rel not in graph.plans:
         return
+    plan_level = bool(graph.roots(rel))
     reason, bad = PD.waiver(evidence)
     if reason:
         return
@@ -721,17 +732,26 @@ def _plantick_dep_gate(planrec, root, rel, selector, evidence):
         except planrec.RecordError:
             # No open box matches (already ticked, or a bad selector): the tick path names that exactly, where a dependency refusal would send the reader after the wrong cause.
             return
+    if not plan_level:
+        # The plan's header holds nothing: the box's own `Depends on:` refs and its "after X" prose are the only edges left (a `no-dep` plan keeps its edges in the boxes).
+        held = graph.box_wait_blockers(rel, sig) if sig is not None else []
+        if not held or _plantick_present(planrec, root, rel, sig):
+            return
+        print(
+            M.CLI_BOXDEPS_REFUSED
+            % {
+                "rel": rel,
+                "refs": "\n".join("  waits on %s: %s" % (r, w or "open") for r, w in held),
+            }
+            + ("\n" + M.CLI_DEPS_WAIVER_BAD % bad if bad else ""),
+            file=sys.stderr,
+        )
+        sys.exit(2)
     if sig is not None and graph.writer_box_free(rel, sig):
         # A ready `[writer]` box: its prerequisites hold only non-writer work (ruling KEEP), the verdict IDLE CAPACITY and --lease read.
         return
-    if sig is not None:
-        row = planrec.investigation_for(root, rel, sig)
-        if (
-            row is not None
-            and not row.get("retro")
-            and str(row.get("verdict") or "").strip().lower() == "present"
-        ):
-            return
+    if sig is not None and _plantick_present(planrec, root, rel, sig):
+        return
     deps = PD.ItemDeps(
         rel.rsplit("/", 1)[-1],
         rel,

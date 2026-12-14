@@ -471,6 +471,82 @@ check(
     2,
 )
 
+
+# ---- --plan-tick in a plan whose header says `no-dep`: the box's own `Depends on:` refs and its "after X" prose still hold it (item #b0cc0150; sma-onprem-ai LP-hostinger `Depends on: OP1`, windows-lane LP-hostinger "after WL3 and WL9" both ticked with rc 0).
+def boxlevel_gate(boxes, selector, evidence="ran it rc 0"):
+    import wl_planrec
+
+    root = pathlib.Path(runtmp.run_dir("depgate-boxlevel-"))
+    folder = root / "agent" / "plans"
+    folder.mkdir(parents=True)
+    head = PLAN % {"name": "bx", "status": "in-progress", "ME": ME, "dep": NOSIG}
+    (folder / "PLAN-bx.md").write_text(
+        head.replace("- [ ] T1 the first box of bx\n", boxes), encoding="utf-8"
+    )
+    with contextlib.redirect_stderr(io.StringIO()):
+        try:
+            W._plantick_dep_gate(wl_planrec, root, "agent/plans/PLAN-bx.md", selector, evidence)
+        except SystemExit as exc:
+            return exc.code
+    return "allowed"
+
+
+DEP_BOXES = (
+    "- [ ] OP1 [writer] the code of bx\n"
+    "- [ ] LP1 [live] receipt for bx\n  Depends on: OP1.\n  Accept: live-proof x y\n"
+)
+check(
+    "plan-tick gate: a no-dep plan's box with `Depends on:` an open box is refused",
+    boxlevel_gate(DEP_BOXES, "LP1"),
+    2,
+)
+check(
+    "plan-tick gate: ...and the waiver frees it",
+    boxlevel_gate(DEP_BOXES, "LP1", "ran it DEPS-WAIVED: OP1 is replaced by a rewrite"),
+    "allowed",
+)
+check(
+    "plan-tick gate: ...and a ticked prerequisite frees it",
+    boxlevel_gate(
+        DEP_BOXES.replace(
+            "- [ ] OP1 [writer] the code of bx\n",
+            "- [x] OP1 [writer] the code of bx\n  (ticked) 2026-12-01T00:00:00Z by x: done\n",
+        ),
+        "LP1",
+    ),
+    "allowed",
+)
+AFTER_BOXES = (
+    "- [ ] WL3 [writer] first code\n"
+    "- [ ] WL9 [live] hostinger leg\n"
+    "- [ ] LP2 [live] A fresh receipt after WL3 and WL9: record and tick.\n  Accept: live-proof x y\n"
+)
+check(
+    "plan-tick gate: a no-dep plan's box that comes `after WL3 and WL9` is refused",
+    boxlevel_gate(AFTER_BOXES, "LP2"),
+    2,
+)
+check(
+    "plan-tick gate: `waits on WL9` is refused too",
+    boxlevel_gate(AFTER_BOXES.replace("after WL3 and WL9", "waits on WL9"), "LP2"),
+    2,
+)
+check(
+    "plan-tick gate: prose `after the merge` names no box and is allowed",
+    boxlevel_gate(AFTER_BOXES.replace("after WL3 and WL9", "after the merge"), "LP2"),
+    "allowed",
+)
+check(
+    "plan-tick gate: `after WL99`, a box that does not exist, is allowed",
+    boxlevel_gate(AFTER_BOXES.replace("after WL3 and WL9", "after WL99"), "LP2"),
+    "allowed",
+)
+check(
+    "box_waits: reads the id run, case-sensitive",
+    D.box_waits("- [ ] LP2 x after WL3, OP1 and WL9: go. after setup"),
+    ("WL3", "OP1", "WL9"),
+)
+
 # ---- the messages exist and take their substitutions.
 check(
     "messages: UNBLOCKED_PLAN formats",
