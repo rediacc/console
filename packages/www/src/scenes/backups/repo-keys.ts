@@ -3,7 +3,7 @@
  * repository, so it uses the same key.
  * Rows review r3 (sonnet: the tree of keys was detail nobody needs): two repositories, one key each, and one fork
  * sharing its parent's key by a dashed (shared) link.
- * Rows review r4 (sonnet: "the dashed line between two locks lost me"): the shared key's two links are `shares`
+ * Rows review r4 (sonnet: "the dashed line between two locks left the reviewer lost"): the shared key's two links are `shares`
  * in the key's own amber, the other key's link is a plain `links`; the legend names the dashed amber line.
  * Rows review r5: "amber used as a line". Amber stays on the keys and locks only: the shared key's two links are
  * `shares` in grey (dashed: shared), the other key's link plain grey (solid).

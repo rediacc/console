@@ -2,7 +2,7 @@ import type React from 'react';
 import { INDUSTRIES_SEGMENT, liveSectors } from '../config/sectors';
 
 /**
- * The "Industries" column of the "Built for you" menu (PersonaMegaMenu.tsx), beside the four role cards, and the
+ * The "Industries" column of the nav's persona menu (PersonaMegaMenu.tsx), beside the four role cards, and the
  * same links for the drawer's own Industries group (Sidebar.tsx). Operator decision N2; round 1 review fix 1: the
  * side menu this replaced opened over the For CTOs and For CEOs cards, so the sectors now have a column of their
  * own, always shown, with the overview first. Its links join the menu's one roving list (arrow keys, Home, End),

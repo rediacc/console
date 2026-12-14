@@ -12,8 +12,8 @@ type GroupOverride = SolutionTemplateOverride & Pick<SolutionPageConfig, 'compet
  * one solution page to SolutionTemplate.astro: its `template` and the `sections` it keeps. Pages not listed keep
  * the long form. `encryption` moved to the template with a single-turn chat that reads who holds billing-api's key.
  */
-// The pilot's sections (see 'environment-cloning' in config/solution-pages.ts), with and without the proof band.
-// Every page keeps "See the mechanism" ('techDiff'): its note and picture are the page's own
+// The pilot's sections (see 'environment-cloning' in config/solution-pages.ts), with and without the proof band. Every
+// page keeps "See the mechanism" ('techDiff'): its note and picture are the page's own
 // (components/solution-pages/mechanism.ts), so all solution pages carry the same objects.
 const SECTIONS = [
   'hero',
@@ -26,9 +26,7 @@ const SECTIONS = [
   'bottomCta',
 ] as const satisfies readonly SectionType[];
 
-// Proof only where the page's en.json carries its own sourced item: the Kubernetes fork and move (measured in the KVM
-// test lab, blog post fork-a-running-kubernetes-cluster) and the repository move (20.5 s of downtime for 2 GB,
-// recorded in the live migration tutorial, public/assets/tutorials/tutorial-live-migration.cast).
+// Proof only where the page's en.json carries its own sourced item: the Kubernetes fork and move (measured in the KVM test lab, blog post fork-a-running-kubernetes-cluster) and the repository move (20.5 s of downtime for 2 GB, recorded in the live migration tutorial, public/assets/tutorials/tutorial-live-migration.cast).
 const SECTIONS_WITH_PROOF = [
   'hero',
   'video',

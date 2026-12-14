@@ -24,9 +24,7 @@ export interface PageMechanism {
   picture: MechanismPicture | undefined;
 }
 
-// Invented names only (BRIEF section 1), the names each page's own chat uses (src/data/sample-chats/solutions/,
-// config/persona-pages.ts), so the picture and the chat above it name the same repo. A fixture's own names never
-// reach the page (family-replay-data.ts). No two pages draw the same picture.
+// Invented names only (BRIEF section 1), the names each page's own chat uses (src/data/sample-chats/solutions/, config/persona-pages.ts), so the picture and the chat above it name the same repo. A fixture's own names never reach the page (family-replay-data.ts). No two pages draw the same picture.
 const fork = (parent: string, copy: string): MechanismPicture => ({
   kind: 'run',
   family: 'cow-clone',

@@ -3,7 +3,7 @@
  * along. Rows review r3 (Sonnet): "could not tell what moved where"; the two sides now hold the same two slots, so
  * only the stored secret's slot differs. Rows review r4 (level 2): the empty slot says what it means (nothing
  * there), and the fork is the kit's creates-copy (dashed). Rows review r5: keys drawn inside the copy contradicted
- * the heading ("starts without your stored secrets"); the copy now holds the same app and an empty slot where each
+ * the heading ("starts without the stored secrets"); the copy now holds the same app and an empty slot where each
  * stored key was, and no key at all. (Credentials built into an image still come along: the row body says so.)
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';

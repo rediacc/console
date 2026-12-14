@@ -1,6 +1,6 @@
 /**
- * instant-recovery, row `whereItLands`: the new copy lands where you choose, on the broken app's own machine or on
- * another machine; it has its own name, so the broken one stays for a look until you delete it.
+ * instant-recovery, row `whereItLands`: the new copy lands where the user chooses, on the broken app's own machine or on
+ * another machine; it has its own name, so the broken one stays for a look until the user deletes it.
  * Rows review r3: the red-X box beside a purple copy appeared three times (immutable r3, instant r3, rapid r3); rapid
  * r3 keeps that composition. Here the choice of machine is the picture: one store, two machines, a copy on either.
  */

@@ -4,7 +4,7 @@
  * copy and the page's mechanism note (4 MiB cells).
  * Rows review r3 (and the sonnet read): the "16 pieces, 3 changed" story was two unreadable stacks. Now one grid of
  * pieces with three marked, three pieces travelling, and the store's earlier backup as one block of grey.
- * Rows review r4: "the moving blue pieces carry no lock". The upload carries your key's lock (secret) on its way; the
+ * Rows review r4: "the moving blue pieces carry no lock". The upload carries the key's lock (secret) on its way; the
  * store draws no lock of its own (an unexplained amber mark). "4 MiB" is the copy's, not a drawn figure: no figure.
  * Rows review r5 ("blue at rest"): blue is only the changed pieces on their way out and the upload; once in the store
  * they are at rest, grey like the earlier backup they join.
@@ -54,7 +54,7 @@ export const scene: Scene = {
     },
     { id: 'earlier', kind: 'card', x: 280, y: 64, w: 88, h: 48, role: 'neutral' },
     { id: 'new', kind: 'row', x: 284, y: 128, count: 3, role: 'neutral' },
-    // Locked with your key before they leave.
+    // Locked with the key before they leave.
     { id: 'sealed', kind: 'lock', x: 184, y: 64, size: 24, role: 'secret' },
   ],
   edges: [{ id: 'upload', from: 'machine', to: 'store', means: 'moves-data' }],

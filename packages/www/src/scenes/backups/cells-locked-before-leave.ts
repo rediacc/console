@@ -1,11 +1,11 @@
 /**
  * encryption, row `backups`, the home of "the store cannot read it": only encrypted pieces reach the backup store, and
- * reading them there, without your key, gives nothing readable.
+ * reading them there, without the key, gives nothing readable.
  * Rows review r3: one home for "store can't read it" (this row); immutable-backups r2 is re-angled to "only what
- * changed", and the encryption mechanism to "your key, not ours".
+ * changed", and the encryption mechanism to the key being the customer's, not Rediacc's.
  * Rows review r4 (one minus box, three meanings): "cannot read" is an EmptySlot of meaning `no-access` (a keyhole).
- * Rows review r5: "rows 1 and 3 repeat each other" (your side with the key, the outside with an empty slot), and
- * "data leaves encrypted" was drawn three times. This row now has no key, no lock and no "your side": it is drawn from
+ * Rows review r5: "rows 1 and 3 repeat each other" (the customer's side with the key, the outside with an empty slot), and
+ * "data leaves encrypted" was drawn three times. This row now has no key, no lock and no customer side: it is drawn from
  * the store's side. The store holds the pieces; read back out of it, they land in a window as a keyhole: nothing
  * readable.
  */

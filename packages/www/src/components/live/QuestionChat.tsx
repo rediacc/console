@@ -6,13 +6,13 @@
  *
  * The beats: the question types and the reply that asks grows as before; then the card docks above the bar (the
  * bar, docked as under a conversation, reads the portal's "Or reply directly") at full contrast at once, with the
- * cue "Your turn: pick an answer" on it, and waits, with no "Running" state, for the reading time of the question
+ * cue that asks the visitor to pick an answer on it, and waits, with no "Running" state, for the reading time of the question
  * and its options (at least 5 s). The VISITOR picks: a click on an option, or its number key, plays that answer's
  * path to its end (and plays on if autoplay was paused by a step). Nobody picks: the cue says the demo answers
  * ("Picking the recommended answer"), then the simulated pointer (the passkey moment's pointer and press, live.css
  * .lv-moment) glides to the recommended option and clicks it, on every card. No countdown shows: the
  * product has none, its "Recommended" mark is what shows. The card then leaves and the person's message shows as
- * the portal's answered record, in the site's words ("The AI asked: ... / You answered: ...", at full contrast), and the answer's run plays, with
+ * the portal's answered record, in the site's words (the AI's question, then the visitor's answer, at full contrast), and the answer's run plays, with
  * its own captions, step dots, run pictures, summary card and "Result" line.
  *
  * Until the answer, the step control shows the steps so far and "Step 2" without a total (the path's length

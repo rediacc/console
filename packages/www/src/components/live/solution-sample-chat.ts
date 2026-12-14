@@ -10,9 +10,7 @@ type SolutionFile =
   | SampleChat
   | { slug: string; ref: string; intent: NonNullable<SampleChat['intent']> };
 
-// Validated by src/data/sample-chats/solutions/__tests__ (the shapes and every command), so not parsed again here.
-// A sector page's chat (/<lang>/industries/<slug>) lives in sectors/, one file per sector, takes the same two
-// shapes and passes the same tests; no slug is in both folders.
+// Validated by src/data/sample-chats/solutions/__tests__ (the shapes and every command), so not parsed again here. A sector page's chat (/<lang>/industries/<slug>) lives in sectors/, one file per sector, takes the same two shapes and passes the same tests; no slug is in both folders.
 const SOLUTION_FILES = {
   ...import.meta.glob<SolutionFile>('../../data/sample-chats/solutions/*.json', {
     eager: true,

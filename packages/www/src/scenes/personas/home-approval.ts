@@ -1,5 +1,5 @@
 /**
- * Home page, third difference ("Anything risky waits for your passkey: one command, approved once"): a risky command
+ * Home page, third difference ("Anything risky waits for the user's passkey: one command, approved once"): a risky command
  * from a script or an AI does not go straight to production; it detours through a person's phone, waits there, and
  * runs once the passkey approves it. Source: agent/plans/PLAN-console-ai-*.md, PLAN-sma-security-first.md (passkey
  * approvals, one command, once).

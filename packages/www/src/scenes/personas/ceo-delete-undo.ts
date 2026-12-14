@@ -2,8 +2,8 @@
  * for-ceos, row `deleteWaits`: a delete request against the backups tells the owner and the admins within the hour,
  * and the delete waits 7 days by default, so there is time to cancel it. Source: agent/plans/PLAN-backup-program.md
  * (delete through the account server, 7-day delay by default, cancellable; email to the owner and admins).
- * Rows review r4: "the 7-day wait is not drawn"; the review's rewrite "A deleted backup waits 7 days, and you hear
- * within the hour".
+ * Rows review r4: "the 7-day wait is not drawn"; the review's rewrite that a deleted backup waits 7 days, with the
+ * team told within the hour.
  * Rows review r5 (for-ceos r4): two phones and seven amber squares were unexplained, and the picture looked like
  * backups' failure alert. Now one notice (the request, a command window, tells one phone) and the 7 days as a scale:
  * a waiting bar over an axis with a tick a day. immutable-backups keeps the undo and the backup's fate; this row is

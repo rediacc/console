@@ -4,7 +4,7 @@
  * data-regions.md: encryption keys never leave the client device).
  * Rows review r4 (data-sovereignty r1, the only fail): "holds no key" drew no key. Now the key is drawn on the
  * customer's side, and Rediacc holds a no-access slot (a keyhole, not a bare minus). Angle against encryption r1
- * (the home of "your key opens it, not ours"): this is the vendor-access outcome, top and bottom, many repositories
+ * (the home of "the customer's key opens it, not Rediacc's"): this is the vendor-access outcome, top and bottom, many repositories
  * and one key, no locked volume.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';

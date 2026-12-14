@@ -5,7 +5,7 @@
  * mount 168 ms). Scale: 0 s at x 32, 1 s at x 352 (320 units a second, a tick every 100 ms = 32 units): 64 ms is 20
  * units, 168 ms 52 units.
  * Rows review r4: for-devops r2 repeated environment-cloning r1 (the same run on the same 12 s time line). This row is
- * the DevOps angle on that run: the copy's own part fits inside the first second, so the wait is your app's boot.
+ * the DevOps angle on that run: the copy's own part fits inside the first second, so the wait is the app's boot.
  * Rows review r5: the copy steps were purple (purple is a copy, not motion): they are running steps, so blue; the
  * app's boot is the neutral rest of the start; the axis has a scale, a tick every 100 ms from 0 to 1 s.
  */

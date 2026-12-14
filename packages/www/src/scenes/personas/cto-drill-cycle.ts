@@ -4,7 +4,7 @@
  * passed health check. Source: the failover-testing flow (restore onto a standby as a separate copy, health checks,
  * delete when done; agent/plans/PLAN-backup-program.md live records).
  * Rows review r4: for-ctos r1 repeated failover-testing r1/r3 (production machine beside the standby, the deleted
- * drill copy), and "production is not shown serving". The CTO angle: a drill you can run again and again, production
+ * drill copy), and "production is not shown serving". The CTO angle: a drill that can be run again and again, production
  * serving the whole time. failover-testing keeps the standby machine and the cleanup.
  * Rows review r5 (for-ctos r1): "three ticks and a long bar" did not say what either was. Production is now a machine
  * whose serving bar runs on to the right edge, the backup is drawn, and each drill's restore comes out of it: three

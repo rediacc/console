@@ -1,6 +1,6 @@
 /**
  * for-devops, row `sharedBlocks`: every copy points at production's one set of disk blocks, holds only its own change,
- * and is deleted when you are done with it. Source: src/content/docs/en/tutorial-forking.mdx (btrfs reflinks).
+ * and is deleted when its user is done with it. Source: src/content/docs/en/tutorial-forking.mdx (btrfs reflinks).
  * Rows review r4: the arrows hit different blocks, contradicting "same blocks": every copy now points at one shared
  * rail with a tooth into each of production's blocks; a finished copy is drawn removed (the row's second sentence).
  * Rows review r5 (for-devops r1): twelve 20-unit cells read as tiny. Production's disk is now six large blocks (cards,

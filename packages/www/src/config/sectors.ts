@@ -1,6 +1,6 @@
 /**
  * The sector pages (operator decision N2, 2026-12-14): /<lang>/industries/<slug> for three sectors, an
- * /<lang>/industries overview, and an "Industries" side menu inside the nav's "Built for you" menu.
+ * /<lang>/industries overview, and an "Industries" side menu inside the nav's persona menu.
  *
  * This file is the one switch for what ships. It stays tiny on purpose, because the nav island imports it:
  * the page configs (src/config/sector-pages/<slug>.ts), their copy (pages.sectorPages.<key> in the catalog) and

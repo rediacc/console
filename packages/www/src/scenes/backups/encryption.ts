@@ -1,10 +1,10 @@
 /**
- * encryption, row `key` (the page's mechanism picture), the home of "your key, not ours": the key is kept in your
- * config and locks the repository's volume on your machine; Rediacc's servers hold no key (an empty slot).
- * Rows review r3: "not ours is not drawn (no keyless Rediacc server)". Now the Rediacc side is drawn, outside your
- * side, holding nothing. The store that cannot read the data is the `backups` row's picture (its one home).
- * Rows review r4 (one minus box, three meanings): the empty slot at Rediacc names its meaning, `nothing` (no key
- * stored there), with its own legend swatch; the key unlocks the volume by a plain link.
+ * encryption, row `key` (the page's mechanism picture), the home of "the key is the customer's, not Rediacc's": the
+ * key is kept in the customer's config and locks the repository's volume on the customer's machine; Rediacc's servers
+ * hold no key (an empty slot). Rows review r3: "not ours is not drawn (no keyless Rediacc server)". Now the Rediacc
+ * side is drawn, outside the customer's side, holding nothing. The store that cannot read the data is the `backups`
+ * row's picture (its one home). Rows review r4 (one minus box, three meanings): the empty slot at Rediacc names its
+ * meaning, `nothing` (no key stored there), with its own legend swatch; the key unlocks the volume by a plain link.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -13,7 +13,7 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
-    // Your side: your config with the key, and your machine with the locked volume.
+    // The customer side: the config with the key, and the machine with the locked volume.
     {
       id: 'yours',
       kind: 'region',

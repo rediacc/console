@@ -225,7 +225,7 @@ const PersonaMegaMenu: React.FC<PersonaMegaMenuProps> = ({ isOpen, onToggle, onC
         aria-label={t('navigation.builtForYou')}
       >
         <div className="persona-menu-grid">
-          {/* The role cards' own heading, the drawer's "Built for your role" (round 2 review fix 8), level with the
+          {/* The role cards' own heading, the drawer's role-group heading (round 2 review fix 8), level with the
               Industries column's heading. The group box takes no space: the cards stay items of the menu grid. */}
           <div className="persona-roles" role="group" aria-labelledby="persona-roles-title">
             <span id="persona-roles-title" className="persona-roles-title">

@@ -4,7 +4,7 @@
  * second, 4 units a second (252 units for 63 s), so the time is drawn on the axis, not counted from ticks.
  * Source of both figures: Rediacc's own disaster-recovery test, October 2026 (the row copy and the instant-recovery
  * mechanism note cite it).
- * Rows review r3: "63 s is not in the picture; you have to count ticks". Now two ticks mark start and 63 seconds.
+ * Rows review r3: "63 s is not in the picture; the ticks have to be counted". Now two ticks mark start and 63 seconds.
  * Rows review r4: "4 GB and 63 s appear only in the legend". Both are drawn: the store holds four blocks, one per GB,
  * and the bar's length is the 63 seconds between the two ticks.
  * Rows review r5 (sonnet: "a timing bar with no units"): the axis carries a tick every 10 seconds (40 units) from the

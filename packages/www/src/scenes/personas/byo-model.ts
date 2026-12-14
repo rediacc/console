@@ -1,5 +1,5 @@
 /**
- * /ai page row `byoModel`: bring your own model. Any provider (Anthropic or any OpenAI-compatible endpoint) plugs into
+ * /ai page row `byoModel`: bring a model of one's own. Any provider (Anthropic or any OpenAI-compatible endpoint) plugs into
  * one socket on the console; the key stays in the customer's encrypted config and is never sent to Rediacc. Source:
  * BRIEF facts sheet, AI shipped (agent/plans/PLAN-console-ai-*.md). Moved faithfully from build-diagrams.mjs
  * (operator: "All is wonderful"): three providers, one socket, the key in a locked config, the way out closed;

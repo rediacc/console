@@ -85,8 +85,8 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     role: 'property',
     sections: without('proof'),
     competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva', 'Zerto'],
-    // The restore drill (shop from fra-1 onto the standby hel-1), to match the headline's "Recovery you can
-    // rehearse"; the page's step commands use the same names.
+    // The restore drill (shop from fra-1 onto the standby hel-1), to match the headline's promise of a
+    // recovery that can be rehearsed; the page's step commands use the same names.
     template: {
       hero: {
         kind: 'chat',

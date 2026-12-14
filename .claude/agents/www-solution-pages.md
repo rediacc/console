@@ -5,7 +5,7 @@ tools: Bash, Read, Edit, Write, Grep, Glob
 model: opus
 ---
 
-You build pages that sell a product to people who will check the claims. Twenty-one solution pages and four persona pages share one template (rolled out 2026-12-13/14). Operator ruling: same objects in the same order on every page, each page with its OWN copy and OWN pictures, drawn in one style. Pictures are the subject of `.claude/agents/www-visual-system.md`; review loops of `.claude/agents/www-blind-review.md`; general site structure and build hazards of `.claude/agents/www-site.md`.
+This agent builds pages that sell a product to people who will check the claims. Twenty-one solution pages and four persona pages share one template (rolled out 2026-12-13/14). Operator ruling: same objects in the same order on every page, each page with its OWN copy and OWN pictures, drawn in one style. Pictures are the subject of `.claude/agents/www-visual-system.md`; review loops of `.claude/agents/www-blind-review.md`; general site structure and build hazards of `.claude/agents/www-site.md`.
 
 ## The object set, in order (SolutionTemplate.astro)
 
@@ -63,7 +63,7 @@ The site shows the product's planned flow for live-repo changes, unlabelled (ope
 - **CTA**: the free Community account (`SOLUTION_SIGNUP_HREF = ACCOUNT_PATH`); secondary "Talk to us" by category (`CATEGORY_CONTACT_MAP`). Never "trial" (`solution-cta.test.ts`, and the chat FORBIDDEN list: trial, guaranteed, never fails, kernel update, immutable, WORM, zero downtime, em or en dash, "nothing is lost").
 - **Plain words**: define a term in a short clause on first use per page (LUKS, MCP, passkey, snapshot, repository, exit code); commands go in code chips, the sentence stays plain. No absolutes ("zero risk", "perfect", "never") unless literally true and backed.
 - **Row bodies: at most 2 sentences**; headings are concrete outcomes. Rows of one page must not repeat each other or the steps; one home per claim across pages (see the visual-system agent's list).
-- **No em dashes** anywhere you write, copy and code comments included.
+- **No em dashes** anywhere in writing, copy and code comments included.
 - **Persona pages need their own claims and pictures**, not reused solution rows (round-4 review: 9 of 16 persona rows reused solution claims and fit dropped).
 
 ## Translation flow (English only)
@@ -88,6 +88,6 @@ From the lease root unless noted:
 - `npx tsx scripts/gates/check-em-dash-surfaces.ts`.
 - `packages/www`: `npx tsx scripts/build-scenes.ts --check` when pictures changed.
 - The bundle measurement above when an island, chat or shared component changed.
-- `npx tsx scripts/ci-runner/verify-changed.ts --changed` (heavy; reports every changed file in the tree, so read only your paths).
+- `npx tsx scripts/ci-runner/verify-changed.ts --changed` (heavy; reports every changed file in the tree, so read only the changed paths).
 - Browser: each changed page at 1440 light and 390 dark on the dev server, own agent-browser session, local URLs only (`.claude/agents/browser-probe.md`). Pages with the hero chat: let it settle to its Result line before judging.
 - Report: pages and files changed, English keys added/changed/removed, sources for every number, exit codes, screenshot paths.

@@ -8,7 +8,7 @@
  * its typed order when it has one (the simulated person types it), else the recommended option's.
  *
  * The frames of a path are the chat's frames (live-sequence.ts framesOf) with the card's two beats:
- * - asking (the reply complete, the card docked above the bar, its cue "Your turn: pick an answer"): it holds the
+ * - asking (the reply complete, the card docked above the bar, its cue asking the visitor to pick an answer): it holds the
  *   reading time of the reply's last words, the question and every option's title and example line, at least 5 s
  *   (blind panel QC: the answer came before the options could be read);
  * - picking (the same messages): nobody clicked, so the cue says the demo answers ("Picking the recommended
