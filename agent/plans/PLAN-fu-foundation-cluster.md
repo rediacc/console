@@ -65,9 +65,10 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] FCL1 [live] KVM fleet: egress-deny including same-node host traffic, test 6 of agent/programs/fork-upgrades/package/02-review-r4.md section 4. No check id exists.
   Depends on: FCV1.
   Accept: suite 15 rc 0 on the KVM fleet (e2e-local recipe), its egress-deny case included
-- [ ] LP-hostinger [live] The built renet runs on hostinger.
+- [x] LP-hostinger [live] The built renet runs on hostinger.
   Depends on: FCV1.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-12-14T20:45:54Z by d778be9d: live-proof lp-c4e68f861939 VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f
 
 ## Risks
 

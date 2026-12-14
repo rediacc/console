@@ -49,9 +49,10 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] KRL1 [live] KVM fleet: a rollout rehearsal of a stateless and of a single-volume kube repo, each with a planted failing image that is reported as failed. No check id exists.
   Depends on: KRV1, PLAN-fu-foundation-cluster.md#FCL1.
   Accept: evidence recorded on this box: each repo, the rehearsal job id, the rollout verdict against the control and the planted-failure verdict
-- [ ] LP-hostinger [live] The built renet runs on hostinger.
+- [x] LP-hostinger [live] The built renet runs on hostinger.
   Depends on: KRV1.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-12-14T20:45:50Z by d778be9d: live-proof lp-c17ff4f55a00 VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f
 
 ## Risks
 

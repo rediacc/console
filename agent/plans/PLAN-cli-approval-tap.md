@@ -123,8 +123,9 @@ Not gained: live same-user malware inside an open elevation window can run windo
 - [x] LP-bench [live] Deploy the branch's account Worker and executor to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), then: run a destructive `--proxy` command from the CLI, see the push on a Chromium profile, match the printed code on the approve page and approve with a passkey; decline a second one and see the CLI exit non-zero; let an MCP grant hit a gated command, see `PENDING_APPROVAL`, approve as the owner and see the retry run, and see a non-owner member refused; set the org maximum to 0 and see a member's 15 minute choice still tap per command. Accept: screenshots, the event rows read back, and `live_proof record`.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:25Z by d778be9d: tick-proven: live-proof lp-87aa01e68867 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
-- [ ] LP-hostinger [live] Deploy the branch's renet to hostinger in monitor mode, run one gated command with a receipt and one without, and read the renet log lines `verified` and `missing` with both commands having run. Accept: the log lines and `live_proof record`.
+- [x] LP-hostinger [live] Deploy the branch's renet to hostinger in monitor mode, run one gated command with a receipt and one without, and read the renet log lines `verified` and `missing` with both commands having run. Accept: the log lines and `live_proof record`.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-12-14T20:44:54Z by d778be9d: live-proof lp-376aab1be7c7 VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f
 
 ## Open questions
 

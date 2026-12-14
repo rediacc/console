@@ -197,8 +197,9 @@ D15. The stable fix for the Windows host keys (operator decision a). The 3.0.1 b
 - [ ] WL15 [lead] Hand the v2 bake findings to console-6c: the VS Code winget failure (Context 5) and the handbook line it contradicts, the missing MSYS2 install (Context 8), and the plaintext password in `cfg/autounattend.xml` (Context 3).
     Accept: the message is sent and its answer recorded on #3ccfd0ec.
     (corrected 2026-11-27) The handoff of 2026-11-27 answers all three. Findings lesson 6 explains the winget failure, P1 replaces MSYS2 with `rdc tools install rsync`, and the handbook attachment's header keeps the bake inputs out of the tree because of the password. The lead records those lines on #3ccfd0ec and ticks.
-- [ ] LP-hostinger [live] A fresh hostinger receipt after WL3 and WL9: record and tick through `worklist.py --live-proof`.
+- [x] LP-hostinger [live] A fresh hostinger receipt after WL3 and WL9: record and tick through `worklist.py --live-proof`.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-12-14T20:46:28Z by d778be9d: live-proof lp-2e98227e649e VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f
 - [x] LP-bench [live] A fresh bench receipt after WL4: deploy the branch to bench with deploy_bench so the regenerated CLI contract is served, then record and tick through `worklist.py --live-proof`.
   Accept: live-proof bench account-smoke
   (corrected 2026-11-27) Also after WL17, whose `packages/shared/src/config/network.ts` change rides the same bench deploy.

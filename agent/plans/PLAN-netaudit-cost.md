@@ -96,8 +96,9 @@ D5. Rejected, with the reason:
     Needs: pushed-head
   Accept: `.ci/scripts/ci/ci-trace.py --wait` on the PR run reports ci-ops-test green, and `--job <id> --log` shows every `budget:` line with `verdict=pass`.
 - [ ] NC6 [writer] CONTINGENCY, opened only if NC1's loopback floor CI upper bound exceeds 2.5% or M1/M2 still fail after NC2-NC3: TCP accounting leaves cgroup_skb (sockops reads skops->bytes_received/bytes_acked/data_segs_in/out at ESTABLISHED and close; a bpf_iter/tcp program reads them per interval), UDP moves to fentry on udp_send_skb / udp_queue_rcv_one_skb and their v6 twins gated by sk_storage, and the cgroup_skb programs are no longer attached. It changes what TCP byte totals mean (payload, not wire), so it is built only after an operator `/ask` answer recorded under Rulings. Accept: the NC3 controls rc 0 on the new path, plus M1 and M2 re-run green.
-- [ ] LP-hostinger [live] On hostinger, set one paid repo to Full, generate outbound traffic, a DNS lookup through the stub and a `.env` read, and show the flow (with exact bytes against the client's count), the DNS name, the file open and a valid chain through `renet netaudit status` and the spool verifier, on the renet carrying NC2, NC3 and FC1.
+- [x] LP-hostinger [live] On hostinger, set one paid repo to Full, generate outbound traffic, a DNS lookup through the stub and a `.env` read, and show the flow (with exact bytes against the client's count), the DNS name, the file open and a valid chain through `renet netaudit status` and the spool verifier, on the renet carrying NC2, NC3 and FC1.
   Accept: live-proof hostinger renet-live machine=hostinger
+    (ticked) 2026-12-14T20:45:58Z by d778be9d: live-proof lp-44eb8c6dcb78 VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f
 
 ## Expected savings (estimates to be replaced by M1 numbers)
 

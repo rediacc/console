@@ -454,8 +454,9 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
 - [x] LP-bench [live] Deploy the account and proxy Workers to the eu bench and record the receipt after LV1-LV3 and LV5.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:30Z by d778be9d: tick-proven: live-proof lp-ec1060579c33 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
-- [ ] LP-hostinger [live] Deploy renet to hostinger and record the receipt after LV4.
+- [x] LP-hostinger [live] Deploy renet to hostinger and record the receipt after LV4.
   Accept: live-proof hostinger renet-live machine=hostinger
+    (ticked) 2026-12-14T20:44:59Z by d778be9d: live-proof lp-ea04970a046c VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f DEPS-WAIVED: the box ran its own live proof VERIFIED
 
 ## Risks
 

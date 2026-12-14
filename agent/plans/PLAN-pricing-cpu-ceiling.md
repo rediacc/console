@@ -51,8 +51,9 @@ Live-Proof: bench, hostinger -- bench runs the account worker's ceiling, grace a
 - [x] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after CC2 and CC3 land.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:27Z by d778be9d: tick-proven: live-proof lp-3b6ff489cdae bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
-- [ ] LP-hostinger [live] Install the branch's renet on hostinger and run the live renet check after CC1 lands.
+- [x] LP-hostinger [live] Install the branch's renet on hostinger and run the live renet check after CC1 lands.
   Accept: live-proof hostinger renet-live machine=hostinger
+    (ticked) 2026-12-14T20:46:03Z by d778be9d: live-proof lp-f443d4548781 VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f DEPS-WAIVED: the box ran its own live proof VERIFIED
 - [ ] CC-L1 [live] eu bench with hostinger: a test subscription with a ceiling temporarily set below hostinger's count issues with the warning, its `first_over_at` back-dated 31 days refuses a new create while `up` and a backup of an existing repo succeed, and one pass covering the gap restores issuance.
   Accept: the transcripts with their rc recorded under `## Outcome`
 

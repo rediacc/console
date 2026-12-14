@@ -287,3 +287,5 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-openbao-migration.md","sig":"f73dfd6b","clause":"all","state":"landed","ref":"20bda04f96a8c111528058182c8a93eb63d656ee","at":"2026-12-11T17:00:41Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-openbao-migration.md","sig":"f73dfd6b","clause":"all","state":"landed","ref":"11cd21b00d92ab07b4b5cc0ab891014369bbf579","at":"2026-12-11T17:00:41Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-openbao-migration.md","sig":"f73dfd6b","clause":"all","state":"landed","ref":"c068d2a8adbcbf603ac299b62cd9c0c5c940c851","at":"2026-12-11T17:00:41Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-chat-surface.md","sig":"fd5cc553","clause":"all","state":"landed","ref":"82701457be973f865ad37b8b3593387e9c3ed56a","at":"2026-12-13T07:44:32Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-chat-surface.md","sig":"fd5cc553","clause":"all","state":"landed","ref":"611947caab604ed85e6f6b3462616463a74b2479","at":"2026-12-13T07:44:32Z"}

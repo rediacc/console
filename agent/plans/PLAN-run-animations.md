@@ -207,16 +207,18 @@ D7. Gate `check:ci-run-animation-coverage` (.ci/rediacc_ci/quality/run_animation
   Accept: live-proof bench account-smoke
   Depends on: RA-L1.
     (ticked) 2026-12-09T20:11:33Z by d778be9d: tick-proven: live-proof lp-76e194098f85 bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
-- [ ] RA-L3 [live] After a VERIFIED `npm run vm:check -- --changed` covering the RA7 renet, the branch renet on hostinger emits `step_progress` on a `repo push` and `run_data` on a `repo fork` of a throwaway fork, which is deleted afterwards; hostinger repos are compared by `repo list` before and after.
+- [x] RA-L3 [live] After a VERIFIED `npm run vm:check -- --changed` covering the RA7 renet, the branch renet on hostinger emits `step_progress` on a `repo push` and `run_data` on a `repo fork` of a throwaway fork, which is deleted afterwards; hostinger repos are compared by `repo list` before and after.
   Accept: live-proof hostinger renet-live
   Depends on: RA7, RA8.
+    (ticked) 2026-12-14T20:46:07Z by d778be9d: live-proof lp-0ffeed96dba4 VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f DEPS-WAIVED: the box ran its own live proof VERIFIED
 - [x] LP-bench [live] The plan's bench live proof: RA-L1 and RA-L2 recorded as one live-proof row against the eu bench deploy of the branch.
   Accept: live-proof bench account-smoke
   Depends on: RA-L1, RA-L2.
     (ticked) 2026-12-09T20:11:34Z by d778be9d: tick-proven: live-proof lp-8da6b922171f bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
-- [ ] LP-hostinger [live] The plan's hostinger live proof: RA-L3 recorded as one live-proof row against the branch renet on hostinger.
+- [x] LP-hostinger [live] The plan's hostinger live proof: RA-L3 recorded as one live-proof row against the branch renet on hostinger.
   Accept: live-proof hostinger renet-live
   Depends on: RA-L3.
+    (ticked) 2026-12-14T20:46:11Z by d778be9d: live-proof lp-238e84e67ea8 VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f DEPS-WAIVED: the box ran its own live proof VERIFIED
 
 ## Risks
 

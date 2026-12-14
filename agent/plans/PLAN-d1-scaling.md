@@ -172,9 +172,10 @@ Two resume paths keep the invariant "every exists answer the commit relies on wa
 
 ### Live
 
-- [ ] LR1 [live] renet release carrying R1: edge release, then hostinger takes it through a mutating verb, and the resume re-ask is recorded from a killed-and-resumed backup there.
+- [x] LR1 [live] renet release carrying R1: edge release, then hostinger takes it through a mutating verb, and the resume re-ask is recorded from a killed-and-resumed backup there.
   Depends on: R1.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-12-14T20:36:55Z by d778be9d: live-proof lp-8f4e5c8b1505 VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f
 - [x] LB1 [live] Bench deploy of waves 1-2 (`npm run release:local -- --channel edge --workers-only --regions bench`): a backup run, a GC run with a live session skipping the lineage, a replicator batch, the nightly sweeps (counts logged), AE points visible through the SQL API, a 429 from a looping config pull. Then one more release with no pin reads or writes on bench before P3.
   Depends on: LR1, P1, P2, W1, W2.
   Accept: live-proof bench account-smoke
