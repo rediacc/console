@@ -2094,7 +2094,7 @@
         "comparison": {
           "title": "Cómo se compara Rediacc con los proveedores consolidados de copias de seguridad",
           "description": "Los proveedores consolidados de copias de seguridad funcionan en servidores propios y pueden arrancar una copia como réplica de pruebas, y Veeam prueba las restauraciones automáticamente. Rediacc es más pequeño y más nuevo: sus diferencias son una licencia por máquina, restauraciones como copias nuevas de una aplicación entera y un ensayo que lanzas con un solo comando. Las celdas salen de la documentación de cada proveedor, enumerada en Fuentes.",
-          "capabilityLabel": "Capability",
+          "capabilityLabel": "Capacidad",
           "features": [
             {
               "name": "Funciona en servidores propios",
@@ -11864,7 +11864,7 @@
       "steps": "Pasos",
       "step": "Paso {{current}}: {{text}}",
       "chat": "Chat {{current}} de {{total}}",
-      "rdcTag": "rdc = the CLI on your servers",
+      "rdcTag": "rdc = la CLI en tus servidores",
       "chats": "Chats de ejemplo"
     },
     "steps": {

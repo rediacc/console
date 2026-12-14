@@ -11707,7 +11707,7 @@
       "steps": "步骤",
       "step": "第 {{current}} 步：{{text}}",
       "chat": "对话 {{current}} / {{total}}",
-      "rdcTag": "rdc = the CLI on your servers",
+      "rdcTag": "rdc = 您服务器上的 CLI",
       "chats": "示例对话"
     },
     "steps": {

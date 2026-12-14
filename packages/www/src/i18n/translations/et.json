@@ -11838,7 +11838,7 @@
       "steps": "Sammud",
       "step": "Samm {{current}}: {{text}}",
       "chat": "Vestlus {{current}} / {{total}}",
-      "rdcTag": "rdc = the CLI on your servers",
+      "rdcTag": "rdc = CLI sinu serverites",
       "chats": "Näidisvestlused"
     },
     "steps": {

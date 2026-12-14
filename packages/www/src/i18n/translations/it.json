@@ -9864,7 +9864,7 @@
     "runCard": {
       "result": "Risultato",
       "steps": "Passi",
-      "output": "Output",
+      "output": "Uscita",
       "status": "Riuscito",
       "rowsCount": "{{count}} righe"
     },
@@ -11748,9 +11748,9 @@
       "nav": {
         "inventory": "Inventario",
         "machines": "Macchine",
-        "console": "Console",
+        "console": "Console web",
         "runs": "Esecuzioni",
-        "audit": "Audit"
+        "audit": "Registro audit"
       },
       "recents": {
         "backups": "I backup di ieri notte sono a posto?",

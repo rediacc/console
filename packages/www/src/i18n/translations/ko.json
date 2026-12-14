@@ -2091,7 +2091,7 @@
         "comparison": {
           "title": "Rediacc와 기존 백업 업체 비교",
           "description": "기존 백업 업체들도 자체 보유 서버에서 실행되고 백업을 테스트용 사본으로 부팅할 수 있으며, Veeam은 복원 테스트를 자동으로 해요. Rediacc는 더 작고 새로운 제품이에요. 차이는 머신당 라이선스, 앱 전체를 새 사본으로 복원하는 방식, 명령 하나로 하는 복원 훈련이에요. 각 항목은 업체별 문서를 근거로 하며, 출처에 나열했어요.",
-          "capabilityLabel": "Capability",
+          "capabilityLabel": "기능",
           "features": [
             {
               "name": "직접 소유한 서버에서 실행",
@@ -11779,7 +11779,7 @@
       "steps": "단계",
       "step": "{{current}}단계: {{text}}",
       "chat": "채팅 {{current}} / {{total}}",
-      "rdcTag": "rdc = the CLI on your servers",
+      "rdcTag": "rdc = 내 서버의 CLI",
       "chats": "샘플 채팅"
     },
     "steps": {

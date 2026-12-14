@@ -2080,7 +2080,7 @@
         "comparison": {
           "title": "Rediacc köklü yedekleme üreticileriyle nasıl karşılaştırılır",
           "description": "Köklü yedekleme üreticileri sahip olduğunuz sunucularda çalışır ve bir yedeği test kopyası olarak başlatabilir; Veeam ayrıca geri yüklemeleri otomatik test eder. Rediacc daha küçük ve daha yenidir: farkları makine başına lisans, bir uygulamanın tamamının yeni kopya olarak geri yüklenmesi ve tek komutla yaptığınız bir tatbikattır. Hücreler, Kaynaklar altında listelenen her üreticinin dokümantasyonundan gelir.",
-          "capabilityLabel": "Capability",
+          "capabilityLabel": "Yetenek",
           "features": [
             {
               "name": "Sahip olunan sunucularda çalışır",
@@ -11827,7 +11827,7 @@
       "steps": "Adımlar",
       "step": "Adım {{current}}: {{text}}",
       "chat": "Sohbet {{current}} / {{total}}",
-      "rdcTag": "rdc = the CLI on your servers",
+      "rdcTag": "rdc = sunucularınızdaki CLI",
       "chats": "Örnek sohbetler"
     },
     "steps": {
@@ -11863,7 +11863,7 @@
       "blocked": "Engellendi: test kopyaları müşterilere e-posta gönderemez veya ödeme alamaz",
       "note": "Orijinalin diskini paylaşır; yalnızca değişiklikler yer kaplar. Orijinal hizmet vermeye devam eder.",
       "atFork": "Fork'ta {{count}}",
-      "plusTest": "+ 1 test",
+      "plusTest": "+ 1 deneme",
       "stillTaking": "hâlâ sipariş alıyor"
     },
     "backupProof": {

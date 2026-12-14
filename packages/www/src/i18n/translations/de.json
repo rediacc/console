@@ -11729,7 +11729,7 @@
         "machines": "Maschinen",
         "console": "Konsole",
         "runs": "Läufe",
-        "audit": "Audit"
+        "audit": "Audit-Protokoll"
       },
       "recents": {
         "backups": "Sind die Backups der letzten Nacht in Ordnung?",
@@ -11863,12 +11863,12 @@
     "nav": {
       "previous": "Vorheriger Schritt",
       "next": "Nächster Schritt",
-      "pause": "Pause",
+      "pause": "Anhalten",
       "play": "Abspielen",
       "steps": "Schritte",
       "step": "Schritt {{current}}: {{text}}",
       "chat": "Chat {{current}} von {{total}}",
-      "rdcTag": "rdc = the CLI on your servers",
+      "rdcTag": "rdc = die CLI auf Ihren Servern",
       "chats": "Beispiel-Chats"
     },
     "steps": {

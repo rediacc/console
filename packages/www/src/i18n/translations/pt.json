@@ -2097,7 +2097,7 @@
         "comparison": {
           "title": "Como a Rediacc se compara com os fornecedores de backup estabelecidos",
           "description": "Os fornecedores de backup estabelecidos correm em servidores próprios e conseguem arrancar um backup como cópia de teste, e a Veeam testa restauros automaticamente. A Rediacc é mais pequena e mais recente: as suas diferenças são uma licença por máquina, restauros como cópias novas de uma aplicação inteira e um ensaio que se executa com um só comando. As células vêm da documentação de cada fornecedor, indicada em Fontes.",
-          "capabilityLabel": "Capability",
+          "capabilityLabel": "Capacidade",
           "features": [
             {
               "name": "Corre em servidores próprios",
@@ -11879,7 +11879,7 @@
       "steps": "Passos",
       "step": "Passo {{current}}: {{text}}",
       "chat": "Conversa {{current}} de {{total}}",
-      "rdcTag": "rdc = the CLI on your servers",
+      "rdcTag": "rdc = a CLI nos seus servidores",
       "chats": "Conversas de exemplo"
     },
     "steps": {

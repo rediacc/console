@@ -2096,7 +2096,7 @@
         "comparison": {
           "title": "Rediacc face aux éditeurs de sauvegarde établis",
           "description": "Les éditeurs de sauvegarde établis tournent sur des serveurs que vous possédez et peuvent démarrer une sauvegarde comme copie de test, et Veeam teste les restaurations automatiquement. Rediacc est plus petit et plus récent : ses différences sont une licence par machine, des restaurations sous forme de nouvelles copies d'une application entière, et un exercice que vous lancez en une commande. Les cellules proviennent de la documentation de chaque éditeur, listée sous Sources.",
-          "capabilityLabel": "Capability",
+          "capabilityLabel": "Capacité",
           "features": [
             {
               "name": "Tourne sur des serveurs que vous possédez",
@@ -4222,7 +4222,7 @@
         "techDiff": {
           "title": "DORA et NIS2 : ce que fournit Rediacc et ce qui reste à la banque",
           "description": "Rediacc fournit des contrôles techniques et des preuves de test pour les applications qu'il fait tourner. Le programme de tests, la qualification et la déclaration des incidents, et le registre des prestataires TIC restent du ressort de l'établissement.",
-          "traditionalLabel": "Article",
+          "traditionalLabel": "Article du règlement",
           "rediaccLabel": "Ce que fournit Rediacc, ce que garde la banque",
           "rows": [
             {
@@ -5410,7 +5410,7 @@
               "command": "rdc repo fork mail --tag scan --up"
             },
             {
-              "title": "Verdicts",
+              "title": "Verdicts par conteneur",
               "description": "Chaque conteneur reçoit un verdict : exposé, vulnérable mais inaccessible, non concerné ou inconnu (il n'a pas pu être lu). La signature de l'avis est vérifiée avant l'exécution de sa sonde, une vérification en lecture seule des versions, des réglages et de l'exposition. Après un correctif, relancez la vérification sur la copie pour voir le verdict changer.",
               "icon": "clipboard-check",
               "command": "rdc advisory check RDC-2026-0001 mail:scan"
@@ -6038,7 +6038,7 @@
                 "Plus rapide avec les préconstructions",
                 "Moins d'une minute avec les préconstructions",
                 "Secondes",
-                "Minutes",
+                "Quelques minutes",
                 "Environ 1 s",
                 "Environ 12 s, démarrage de l'application compris"
               ],
@@ -8267,7 +8267,7 @@
                 "text": "Un script supprime trop, ou rien"
               },
               {
-                "day": "Audit",
+                "day": "Jour d'audit",
                 "text": "Reconstituer le dossier à partir de notes"
               },
               {
@@ -11728,9 +11728,9 @@
       "nav": {
         "inventory": "Inventaire",
         "machines": "Machines",
-        "console": "Console",
+        "console": "Console web",
         "runs": "Exécutions",
-        "audit": "Audit"
+        "audit": "Journal d'audit"
       },
       "recents": {
         "backups": "Les sauvegardes de cette nuit sont-elles correctes ?",
@@ -11864,12 +11864,12 @@
     "nav": {
       "previous": "Étape précédente",
       "next": "Étape suivante",
-      "pause": "Pause",
+      "pause": "Mettre en pause",
       "play": "Lecture",
       "steps": "Étapes",
       "step": "Étape {{current}} : {{text}}",
       "chat": "Chat {{current}} sur {{total}}",
-      "rdcTag": "rdc = the CLI on your servers",
+      "rdcTag": "rdc = la CLI sur vos serveurs",
       "chats": "Exemples de chats"
     },
     "steps": {
@@ -11905,7 +11905,7 @@
       "blocked": "Bloqué : les copies de test ne peuvent ni envoyer d'e-mails aux clients ni encaisser de paiements",
       "note": "Partage le disque de l'original ; seules les modifications prennent de la place. L'original continue de servir.",
       "atFork": "{{count}} au moment du fork",
-      "plusTest": "+ 1 test",
+      "plusTest": "+ 1 d'essai",
       "stillTaking": "prend toujours des commandes"
     },
     "backupProof": {

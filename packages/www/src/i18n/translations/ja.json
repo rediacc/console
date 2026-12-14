@@ -2089,7 +2089,7 @@
         "comparison": {
           "title": "Rediaccと老舗バックアップベンダーの比較",
           "description": "老舗のバックアップベンダーも自社所有のサーバーで動作し、バックアップをテスト用コピーとして起動できます。Veeamは復元テストを自動で行います。Rediaccは規模も歴史も小さい製品です。違いは、マシン単位のライセンス、アプリ全体を新しいコピーとして行う復元、そしてコマンド1つで実行できる予行演習です。各セルは出典に挙げた各ベンダーのドキュメントに基づいています。",
-          "capabilityLabel": "Capability",
+          "capabilityLabel": "機能",
           "features": [
             {
               "name": "自社所有のサーバーで動作",
@@ -11790,7 +11790,7 @@
       "steps": "手順",
       "step": "手順{{current}}:{{text}}",
       "chat": "チャット{{current}}/{{total}}",
-      "rdcTag": "rdc = the CLI on your servers",
+      "rdcTag": "rdc = お客様のサーバー上のCLI",
       "chats": "サンプルチャット"
     },
     "steps": {
@@ -11814,7 +11814,7 @@
     },
     "forkWindows": {
       "alt": "2つのブラウザウィンドウです。稼働中のショップは自分のアドレスで注文を受け付け続けます。そのフォークは、同じアドレスに-fork-upgradeが付き、すぐにHTTPSで開き、アップグレードとテスト注文を受けますが、顧客へのメール送信やカードへの課金はブロックされます。",
-      "shop": "acme shop",
+      "shop": "acme ショップ",
       "live": "稼働中",
       "orders": "本日の注文",
       "copied": "64ミリ秒でコピー",
