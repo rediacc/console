@@ -21,6 +21,7 @@ export const PATH_FAMILY: Readonly<Record<string, string>> = {
   'backup status': 'inspect',
   'backup verify': 'health-check',
   'cluster migrate': 'transfer',
+  'cluster status': 'inspect',
   'config show': 'inspect',
   'machine health': 'health-check',
   'repo delete': 'destructive',

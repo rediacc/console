@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { questionAnswerText } from '@rediacc/shared/ai/question';
-import type { AiMessageBody } from '@rediacc/shared/ai/seal';
+import { type AiMessageBody, AiMessageBodySchema } from '@rediacc/shared/ai/seal';
 import { describe, expect, it } from 'vitest';
 import { parseRdcCommand } from '../../../../scripts/lib/cli-reference-catalog.js';
 import { allPairs, fillMessages, fillRegions, REGIONS } from '../../../components/live/regions';
@@ -20,6 +20,7 @@ import {
   sampleChats,
   TYPED_ORDER_MAX,
 } from '../index';
+import { chatForkProblems, chatHoldProblems, NOTHING_LOST } from './hold-rules';
 
 /**
  * The chats with a question card (PLAN-question-cards Step 2): the card, one branch per option, each branch a full
@@ -30,7 +31,13 @@ const repoRoot = fileURLToPath(new URL('../../../../../../', import.meta.url));
 const overlayDir = `${repoRoot}packages/shared/src/cli-contract/animations/overlay/`;
 const fixturesDir = `${repoRoot}private/account/ui/src/run-animations/families/fixtures/`;
 
-const CARD_CHATS = ['check-backups', 'fix-a-cve', 'move-a-repo'];
+/**
+ * Cards v2 (2026-12-14, /tmp/cyber-work/cards-alignment.md): only the fix asks a card (the product's strategy
+ * card). The backup check and the move act under the AI's rules with no card: reads and the snapshot run on their
+ * own, the move waits for the passkey.
+ */
+const CARD_CHATS = ['fix-a-cve'];
+const NO_CARD = ['check-backups', 'move-a-repo'];
 const carded = sampleChats.filter((chat) => chat.branches !== undefined);
 const byName = (a: string, b: string) => a.localeCompare(b);
 
@@ -42,6 +49,7 @@ const FORBIDDEN = [
   /auto-?pick/i,
   /\bauto(matically)? (chosen|picked|selected)\b/i,
   /\u2014|\u2013/,
+  NOTHING_LOST,
 ];
 
 const callsOf = (m: AiMessageBody) => (m.steps ?? []).flatMap((s) => s.calls ?? []);
@@ -49,6 +57,10 @@ const linesOf = (m: AiMessageBody) => [
   ...(m.runs ?? []).flatMap((r) => (r.commandLine ? [r.commandLine] : [])),
   ...(m.suggestions ?? []).map((s) => s.commandLine),
 ];
+/** Whether a message calls repo promote (held or run). */
+const promotes = (m: AiMessageBody) => callsOf(m).some((c) => c.toolName === 'repo_promote');
+/** Whether a message runs a fork. */
+const runsFork = (m: AiMessageBody) => (m.runs ?? []).some((r) => r.pathKey === 'repo fork');
 const branchesOf = (chat: SampleChat): [string, ChatBranch][] =>
   Object.entries(chat.branches ?? {});
 const optionsOf = (chat: SampleChat) => questionOf(chat)?.questions[0]?.options ?? [];
@@ -192,14 +204,23 @@ const repliesOf = (chat: SampleChat): AiMessageBody[] =>
 
 /** Why `messages` is not the inlined branch told as one turn, with that branch's Result line. */
 function inlineProblems(chat: SampleChat): string[] {
+  const card = questionOf(chat)?.toolCallId;
   const branch = chat.branches?.[chat.inline ?? recommendedBranchId(chat) ?? ''];
   if (!branch) return ['no inlined branch'];
   const same =
-    JSON.stringify(chat.messages) === JSON.stringify(inlineMessages(chat.trunk ?? [], branch));
+    JSON.stringify(chat.messages) ===
+    JSON.stringify(
+      inlineMessages(chat.trunk ?? [], branch).map((m) => AiMessageBodySchema.parse(m))
+    );
   return [
     ...(same ? [] : ['messages differ from the inlined branch']),
     ...(chat.intent?.result === branch.result ? [] : ['the result is not the branch result']),
-    ...(chat.messages.some((m) => m.question || m.questionAnswer) ? ['a card in messages'] : []),
+    // A follow-up card of the answer (the fix's scope and egress) stays; the chat's own card never shows.
+    ...(chat.messages.some(
+      (m) => m.question?.toolCallId === card || m.questionAnswer?.toolCallId === card
+    )
+      ? ['the card in messages']
+      : []),
   ];
 }
 
@@ -283,46 +304,52 @@ describe('sample chats with a question card', () => {
     });
   });
 
-  it('inlines another branch than the recommended one only in the move chat (its source says why)', () => {
-    expect(carded.filter((c) => c.inline !== undefined).map((c) => c.id)).toEqual(['move-a-repo']);
+  it('inlines the recommended branch everywhere', () => {
+    expect(carded.filter((c) => c.inline !== undefined).map((c) => c.id)).toEqual([]);
   });
 
-  it('types an order into "Something else" only on the backup check', () => {
-    expect(carded.filter((c) => c.typedOrder).map((c) => c.id)).toEqual(['check-backups']);
-    const chat = carded.find((c) => c.id === 'check-backups');
-    const typed = chat?.typedOrder;
-    const answer = typed ? chat?.branches?.[typed.branch]?.messages[0]?.questionAnswer : undefined;
-    expect(answer?.answers[0]).toEqual({
-      selected: [],
-      other: 'Back up mail, then test a restore of it',
-    });
-  });
-
-  it('types an order the buttons do not offer, and its path runs other commands than any option', () => {
-    const chat = carded.find((c) => c.id === 'check-backups');
+  it('types the skip with a reason into "Something else", never as the default', () => {
+    expect(carded.filter((c) => c.typedOrder).map((c) => c.id)).toEqual(['fix-a-cve']);
+    const chat = carded.find((c) => c.id === 'fix-a-cve');
     const typed = chat?.typedOrder;
     if (!chat || !typed) throw new Error('no typed order');
+    const branch = chat.branches?.[typed.branch];
+    expect(branch?.messages[0]?.questionAnswer?.answers[0]).toEqual({
+      selected: [],
+      other: 'Skip for now, we patch at the weekend',
+    });
+    // The product's way out (S8, with a reason): nothing runs.
+    expect(pathsOf(chat, typed.branch)).toEqual([]);
     const labels = optionsOf(chat).map((o) => o.label.toLowerCase());
     expect(labels).not.toContain(typed.text.toLowerCase());
-    const lines = (id: string) => (chat.branches?.[id]?.messages ?? []).flatMap(linesOf).join('\n');
-    const own = lines(typed.branch);
-    for (const option of optionsOf(chat)) {
-      const id = branchIdOf(chat, option.label) ?? '';
-      expect(lines(id), option.label).not.toBe(own);
-    }
-    // A test restore: the shipped `backup verify --restore-test` (contract.json), after the fresh snapshot.
-    expect(own).toBe('rdc backup snapshot mail@fra-1\nrdc backup verify mail@fra-1 --restore-test');
+    expect(recommendedBranchId(chat)).not.toBe(typed.branch);
   });
 
-  it('offers the shipped fix strategies on the CVE card, and the commands each one runs', () => {
+  it("mirrors the product's strategy card: S1, S2, S3, S3a, the rest named in the question", () => {
+    const chat = carded.find((c) => c.id === 'fix-a-cve');
+    const question = chat ? questionOf(chat)?.questions[0] : undefined;
+    expect(question?.header).toBe('Strategy');
+    expect(question?.question).toMatch(/Also possible: a route switch, a backup first, or skip\.$/);
+    expect(question?.options.map((o) => o.label)).toEqual([
+      'Rehearse on a copy, then apply',
+      'Apply in place, after a snapshot',
+      'Fix a copy, then make it live',
+      'Pause writes, final copy, make it live',
+    ]);
+    // S1 and S2 roll back to a snapshot (data loss possible), S3 loses writes (certain): said plainly.
+    const lines = question?.options.map((o) => o.description ?? '') ?? [];
+    expect(lines[0]).toMatch(/drops orders made after it/);
+    expect(lines[1]).toMatch(/drops orders made after it/);
+    expect(lines[2]).toMatch(/are lost/);
+  });
+
+  it('offers the commands each strategy runs', () => {
     const chat = carded.find((c) => c.id === 'fix-a-cve');
     const paths = (id: string) => pathsOf(chat, id);
-    expect(chat ? questionOf(chat)?.questions[0]?.question : '').toBe(
-      'billing-api runs a version with a known, actively exploited hole. How should I fix it?'
-    );
-    // S1: rehearse on a fork, snapshot, production after the passkey.
-    expect(paths('copy-first')).toEqual([
+    // S1: the rehearsal fork, its start after a click, its checks; the snapshot; production after the passkey.
+    expect(paths('rehearse')).toEqual([
       'repo fork',
+      'repo up',
       'repo health',
       'advisory check',
       'repo fork',
@@ -330,35 +357,94 @@ describe('sample chats with a question card', () => {
       'repo health',
       'advisory check',
     ]);
-    // S3a: freeze, the final fork and its check, promote after the passkey, thaw.
-    expect(paths('pause-and-switch')).toEqual([
+    // S2: the snapshot, then production after the passkey.
+    expect(paths('in-place')).toEqual(['repo fork', 'repo up', 'repo health', 'advisory check']);
+    // S3: the rehearsal, its data-loss card, the promote after the passkey.
+    expect(paths('promote-copy')).toEqual([
+      'repo fork',
+      'repo up',
+      'repo health',
+      'advisory check',
+      'repo promote',
+      'advisory check',
+    ]);
+    // S3a: the plan's passkey on the freeze, then the final fork, its checks, the promote and the thaw.
+    expect(paths('pause-and-promote')).toEqual([
       'repo freeze',
       'repo fork',
+      'repo up',
       'repo health',
       'advisory check',
       'repo promote',
       'repo thaw',
       'advisory check',
     ]);
-    // S4: fork and its check, the route switch after the passkey; switching back is offered.
-    expect(paths('switch-now')).toEqual([
-      'repo fork',
-      'repo health',
-      'advisory check',
-      'repo route switch',
-    ]);
-    const back = chat?.branches?.['switch-now']?.messages.at(-1)?.suggestions?.[0];
-    expect(back?.pathKey).toBe('repo route reset');
-    // S8: the findings only.
-    expect(paths('report')).toEqual([]);
+  });
+
+  it('asks the approval scope and the fork egress before a copy starts, registry only first', () => {
+    const chat = carded.find((c) => c.id === 'fix-a-cve');
+    for (const id of ['rehearse', 'promote-copy', 'pause-and-promote']) {
+      const messages = chat?.branches?.[id]?.messages ?? [];
+      const asked = messages.findIndex((m) => m.question?.toolCallId === 'q2');
+      const firstFork = messages.findIndex(runsFork);
+      expect(asked, id).toBeGreaterThan(0);
+      expect(asked, id).toBeLessThan(firstFork);
+      const headers = messages[asked]?.question?.questions.map((q) => q.header);
+      expect(headers, id).toEqual(['Approval scope', 'Fork egress']);
+      const egress = messages[asked]?.question?.questions[1]?.options[0];
+      expect(egress).toEqual({ label: 'Registry only', recommended: true });
+    }
+  });
+
+  it('asks the data-loss card right before the promote that loses writes (S3)', () => {
+    const chat = carded.find((c) => c.id === 'fix-a-cve');
+    const messages = chat?.branches?.['promote-copy']?.messages ?? [];
+    const asked = messages.findIndex((m) => m.question?.questions[0]?.header === 'Data loss');
+    const promote = messages.findIndex(promotes);
+    expect(asked).toBeGreaterThan(0);
+    expect(promote).toBe(asked + 2);
+  });
+
+  describe.each(sampleChats.map((c) => [c.id, c] as const))(
+    '%s under the hold rules',
+    (id, chat) => {
+      const fix = id === 'fix-a-cve';
+      // move-billing-api is a picture chat (TabChatDemo.tsx draws no held row): its unheld migrate is reported.
+      const exempt = id === 'move-billing-api';
+      it.skipIf(exempt)(
+        'holds a live change for the passkey and a fork change for a click, never a safe step',
+        () => {
+          expect(chatHoldProblems(chat, fix)).toEqual([]);
+        }
+      );
+
+      it.runIf(fix)('runs a fork before every change to the live repo', () => {
+        expect(chatForkProblems(chat)).toEqual([]);
+      });
+
+      it('never says "Nothing is lost"', () => {
+        expect(JSON.stringify(chat)).not.toMatch(NOTHING_LOST);
+      });
+    }
+  );
+
+  it('asks no card on the backup check or the move', () => {
+    for (const id of NO_CARD) {
+      const chat = sampleChats.find((c) => c.id === id);
+      expect(chat?.trunk, id).toBeUndefined();
+      expect(
+        chat?.messages.some((m) => m.question !== undefined),
+        id
+      ).toBe(false);
+    }
   });
 
   it('refuses a card whose option has no branch, or whose recommended option is not first', () => {
-    const chat = carded.find((c) => c.id === 'move-a-repo');
+    const chat = carded.find((c) => c.id === 'fix-a-cve');
     const ask = chat?.trunk?.at(-1);
     const asked = ask?.question;
-    if (!chat || !ask || !asked) throw new Error('no move-a-repo card');
-    const { 'check-target': _gone, ...rest } = chat.branches ?? {};
+    if (!chat || !ask || !asked) throw new Error('no fix-a-cve card');
+    const { 'in-place': _gone, ...rest } = chat.branches ?? {};
     expect(SampleChatSchema.safeParse({ ...chat, branches: rest }).success).toBe(false);
     const options = [...(asked.questions[0]?.options ?? [])].reverse();
     const swapped = { ...asked, questions: [{ ...asked.questions[0], options }] };

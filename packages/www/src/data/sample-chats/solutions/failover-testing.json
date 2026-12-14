@@ -3,7 +3,7 @@
   "title": "Run a restore drill on a standby",
   "family": "backup-vault",
   "fixture": "backup-restore",
-  "source": "Restore drill on a standby machine, the page's own bottomCta (failoverTesting.bottomCta.command): contract.json backup restore (--as restores beside the original, --at a snapshot id, --up starts it and gates on health with --health-window, C:1357); snapshot id shape packages/cli/src/commands/backup-restore-chunk.ts:37; drill then delete, docs backup-restore-verify.md:46-53. Replaces cluster rehearse (k3s clusters only, fact check failover-testing).",
+  "source": "Restore drill on a standby machine, the page's own bottomCta (failoverTesting.bottomCta.command): contract.json backup restore (--as restores beside the original, --at a snapshot id, --up starts it and gates on health with --health-window, C:1357); snapshot id shape packages/cli/src/commands/backup-restore-chunk.ts:37; drill then delete, docs backup-restore-verify.md:46-53. Replaces cluster rehearse (k3s clusters only, fact check failover-testing). Cards v2 (2026-12-14): an agent restore is always judged a grand change (PLAN-sma-chat-loop LOOP:32), so it waits for the passkey (planned flow, operator decision 2026-12-14 a; CL13). No card: the person named what to restore, and the passkey approval is the decision (alignment study rule 6).",
   "intent": {
     "worry": "Nobody has ever tested our failover plan",
     "result": "A drill copy of shop restored on a standby machine and healthy.",
@@ -17,6 +17,46 @@
     {
       "role": "user",
       "text": "Run a failover drill: restore shop from last night's backup on hel-1, without touching the live shop"
+    },
+    {
+      "role": "assistant",
+      "text": "Restoring a drill copy of shop on hel-1 needs your passkey.",
+      "steps": [
+        {
+          "textChars": 59,
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_restore",
+              "input": {
+                "ref": "shop@fra-1",
+                "machine": "hel-1",
+                "as": "shop-drill",
+                "at": "20261212T020000Z-7c41e9a2b5d03f18",
+                "up": true
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "backup restore",
+          "params": {
+            "machine": "hel-1",
+            "as": "shop-drill",
+            "at": "20261212T020000Z-7c41e9a2b5d03f18",
+            "up": true
+          },
+          "positionals": {
+            "ref": "shop@fra-1"
+          },
+          "commandLine": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --at 20261212T020000Z-7c41e9a2b5d03f18 --up",
+          "label": "Restore shop-drill on hel-1"
+        }
+      ]
     },
     {
       "role": "assistant",

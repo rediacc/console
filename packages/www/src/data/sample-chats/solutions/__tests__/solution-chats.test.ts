@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { parseRdcCommand } from '../../../../../scripts/lib/cli-reference-catalog.js';
 import { SOLUTION_PAGES } from '../../../../config/solution-pages';
+import { chatForkProblems, chatHoldProblems, NOTHING_LOST } from '../../__tests__/hold-rules';
 import { SampleChatSchema, sampleChats } from '../../index';
 
 /**
@@ -59,7 +60,15 @@ const FORBIDDEN = [
   /\bWORM\b/,
   /zero downtime/i,
   /—|–/,
+  NOTHING_LOST,
 ];
+
+/**
+ * The pages whose chat asks a question card (cards v2, 2026-12-14, /tmp/cyber-work/cards-alignment.md): only where
+ * the product asks. safe-os-testing: how the tested update reaches the live mail, with the swap's own data-loss
+ * card before its promote. Every other page shows the AI acting under its rules with no card.
+ */
+const CARD_PAGES = ['safe-os-testing'];
 
 const read = (file: string) =>
   ChatFileSchema.parse(JSON.parse(readFileSync(`${dir}${file}`, 'utf8')));
@@ -84,18 +93,35 @@ function replyProblems(message: Message): string[] {
 function renderedText(chat: z.infer<typeof ChatFileSchema>): string {
   const { worry, result, alternates = [], alsoWhen = '' } = chat.intent;
   const parts = [worry, result, ...alternates, alsoWhen];
-  if (isFull(chat)) {
-    parts.push(chat.title);
-    for (const m of chat.messages) {
-      parts.push(m.text, ...(m.runs ?? []).map((r) => r.summary ?? ''));
-    }
-  }
+  if (isFull(chat)) parts.push(chat.title, ...fullChatText(chat));
   return parts.join('\n');
 }
 
+/** A message's words: its text, its run summaries and its card's question and option lines. */
+function messageText(m: Message): string[] {
+  const card = (m.question?.questions ?? []).flatMap((q) => [
+    q.question,
+    ...q.options.flatMap((o) => [o.label, o.description ?? '']),
+  ]);
+  return [m.text, ...(m.runs ?? []).map((r) => r.summary ?? ''), ...card];
+}
+
+/** Every message of a full chat (its single turn, its trunk and every answer) and every answer's Result line. */
+function fullChatText(chat: FullChat): string[] {
+  const branches = Object.values(chat.branches ?? {});
+  const all = [...chat.messages, ...(chat.trunk ?? []), ...branches.flatMap((b) => b.messages)];
+  return [...all.flatMap(messageText), ...branches.map((b) => b.result)];
+}
+
 const byName = (a: string, b: string) => a.localeCompare(b);
+const isRecommended = (o: { recommended?: boolean }) => o.recommended === true;
 const EXPORTED_IDS = sampleChats.map((c) => c.id);
-const runsOf = (chat: FullChat) => chat.messages.flatMap((m) => m.runs ?? []);
+const runsOf = (messages: readonly Message[]) => messages.flatMap((m) => m.runs ?? []);
+/** Every path a visitor can play: the single turn, or the trunk with each answer of the card. */
+const pathsOf = (chat: FullChat): [string, Message[]][] =>
+  chat.trunk && chat.branches
+    ? Object.entries(chat.branches).map(([id, b]) => [id, [...(chat.trunk ?? []), ...b.messages]])
+    : [['messages', chat.messages]];
 const chatProblems = (chat: FullChat) =>
   chat.messages.filter((m) => m.role === 'assistant').flatMap(replyProblems);
 
@@ -105,6 +131,44 @@ function overlayFamily(pathKey: string): string | undefined {
   if (!existsSync(path)) return undefined;
   return (JSON.parse(readFileSync(path, 'utf8')) as { family?: string }).family;
 }
+
+/** Each picture of a chat: the single turn's, or each answer's, with its family and messages. */
+function picturesOf(chat: FullChat): [string, string | null, Message[]][] {
+  if (!chat.branches) return [['messages', chat.family, chat.messages]];
+  return Object.entries(chat.branches).map(([id, b]) => [id, b.family, b.messages]);
+}
+
+/** Why one picture's commands do not fit: a line the catalog refuses, a wrong path, no run of its family. */
+function commandProblems([id, family, messages]: [string, string | null, Message[]]): string[] {
+  const runs = runsOf(messages);
+  const offered = messages.flatMap((m) => m.suggestions ?? []).map((x) => x.commandLine);
+  const lines = [...runs.map((r) => r.commandLine ?? ''), ...offered];
+  const problems = lines.filter((line) => !parseRdcCommand(line).ok).map((l) => `${id}: ${l}`);
+  for (const run of runs) {
+    const line = run.commandLine ?? '';
+    if (!(line.startsWith(`rdc ${run.pathKey} `) || line === `rdc ${run.pathKey}`))
+      problems.push(`${id}: ${line} is not ${run.pathKey}`);
+  }
+  const families = runs.map((r) => overlayFamily(r.pathKey) ?? null);
+  // A chat with no picture runs only commands with no overlay (audit-trail's config audit verify).
+  if (family === null && families.some((f) => f !== null)) problems.push(`${id}: runs a family`);
+  if (family !== null && !families.includes(family)) problems.push(`${id}: no run of ${family}`);
+  return problems;
+}
+
+/** The cluster operations a path runs (only `cluster status`, a read, may run: a move from the chat is in no plan). */
+function clusterRunsOf(chat: FullChat): string[] {
+  const runs = pathsOf(chat).flatMap(([, messages]) => runsOf(messages));
+  return runs
+    .filter((r) => r.pathKey.startsWith('cluster ') && r.pathKey !== 'cluster status')
+    .map((r) => r.commandLine ?? r.pathKey);
+}
+
+/** Every reply of every path that breaks the step and length rules. */
+const pathReplyProblems = (chat: FullChat) =>
+  pathsOf(chat).flatMap(([, messages]) =>
+    messages.filter((m) => m.role === 'assistant').flatMap(replyProblems)
+  );
 
 describe('solution sample chats', () => {
   it('has exactly one file per solution page', () => {
@@ -136,21 +200,33 @@ describe('solution sample chats', () => {
     it('opens with the user and answers within the step and length rules', () => {
       expect(chat.messages[0]?.role).toBe('user');
       expect(chatProblems(chat)).toEqual([]);
+      expect(pathReplyProblems(chat)).toEqual([]);
     });
 
-    it('runs only commands the CLI catalog parses, of the chat family', () => {
-      const runs = runsOf(chat);
-      expect(runs.length).toBeGreaterThan(0);
-      for (const run of runs) {
-        expect(run.commandLine, run.pathKey).toBeDefined();
-        const parsed = parseRdcCommand(run.commandLine ?? '');
-        expect(parsed.ok, `${run.commandLine} ${JSON.stringify(parsed)}`).toBe(true);
-        expect(
-          run.commandLine?.startsWith(`rdc ${run.pathKey} `) ||
-            run.commandLine === `rdc ${run.pathKey}`
-        ).toBe(true);
-        expect(overlayFamily(run.pathKey) ?? null, run.pathKey).toBe(chat.family);
-      }
+    it('runs only commands the CLI catalog parses, one of them of the picture family', () => {
+      expect(picturesOf(chat).flatMap(commandProblems)).toEqual([]);
+      expect(runsOf(chat.messages).length).toBeGreaterThan(0);
+    });
+
+    it('asks a card only where the product asks, the recommended option first and alone', () => {
+      expect(chat.trunk !== undefined, chat.id).toBe(CARD_PAGES.includes(chat.id));
+      const options = chat.trunk?.at(-1)?.question?.questions[0]?.options;
+      if (!options) return;
+      expect(options[0]?.recommended).toBe(true);
+      expect(options.filter(isRecommended)).toHaveLength(1);
+    });
+
+    it('waits for the passkey on a live change and a delete, and for nothing on a read, fork or snapshot', () => {
+      expect(chatHoldProblems(chat)).toEqual([]);
+    });
+
+    it('runs a fork before a path changes the live repo, when it asks a card', () => {
+      if (!chat.trunk) return;
+      expect(chatForkProblems(chat)).toEqual([]);
+    });
+
+    it('lets the AI run no cluster operation from the chat (in no plan): it suggests them', () => {
+      expect(clusterRunsOf(chat)).toEqual([]);
     });
 
     it('names a fixture of its family, or none with no family', () => {

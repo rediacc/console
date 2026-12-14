@@ -3,10 +3,10 @@
   "title": "Try the updates on a copy of mail",
   "family": "cow-clone",
   "fixture": "repo-fork",
-  "source": "repo fork --up: contract.json (repo fork); a fork runs its own Docker daemon on the same host, so it tests package, image and app updates, not the host kernel (fact check, safe-os-testing). Docs risk-free-upgrades.md.",
+  "source": "repo fork --up: contract.json (repo fork); a fork runs its own Docker daemon on the same host, so it tests package, image and app updates, not the host kernel (fact check, safe-os-testing). Docs risk-free-upgrades.md. The updates are told in words: no rdc verb applies them. Cards v2 (2026-12-14): the card maps to strategies.ts S2 (in place with a snapshot), S3 (promote the tested copy, data loss certain) and a discard. The fork and the before-update snapshot run on their own (autonomy.ts readsGrandOnly; operator correction 2026-12-14). S3 asks its own data-loss card at the promote (fix-questions.ts dataLossQuestion; alignment study, safe-os-testing). repo up and repo promote change the live mail and wait for the passkey (planned flow, CL13); repo delete is destructive and waits for the passkey. repo promote keeps the old data as a backup fork (contract.json).",
   "intent": {
     "worry": "I want to try these updates before the live server",
-    "result": "A running fork of mail with its own Docker daemon.",
+    "result": "Snapshot kept, then live mail updated after one passkey.",
     "alternates": [
       "A database major version is due this week",
       "A new base image may break the app"
@@ -16,19 +16,35 @@
   "messages": [
     {
       "role": "user",
-      "text": "Start a copy of mail so I can try the package updates before the live one gets them"
+      "text": "Try the package updates on a copy of mail before the live one gets them"
     },
     {
       "role": "assistant",
-      "text": "mail:patch-test is running on par-1 with its own Docker daemon. Install the package and image updates there; the live mail is not touched.",
+      "text": "A snapshot of mail comes first. Restarting the live mail on the updated packages needs your passkey.",
       "runs": [
         {
           "toolCallId": "c1",
-          "runId": "run-safe-os-testing-01",
+          "runId": "run-os-c1",
           "pathKey": "repo fork",
           "commandLine": "rdc repo fork mail@par-1 --tag patch-test --up",
           "ok": true,
           "summary": "forked mail@par-1 -> mail:patch-test, started (3 containers)"
+        },
+        {
+          "toolCallId": "c2",
+          "runId": "run-os-c2",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health mail:patch-test@par-1",
+          "ok": true,
+          "summary": "mail:patch-test@par-1  healthy, 3 containers running"
+        },
+        {
+          "toolCallId": "c3",
+          "runId": "run-os-c3",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork mail@par-1 --immutable --tag before-update",
+          "ok": true,
+          "summary": "forked mail@par-1 -> mail:before-update (read-only snapshot)"
         }
       ],
       "steps": [
@@ -44,15 +60,649 @@
               },
               "outcome": "ok",
               "exitCode": 0,
-              "handle": "run-safe-os-testing-01",
+              "handle": "run-os-c1",
               "output": "forked mail@par-1 -> mail:patch-test, started (3 containers)"
             }
           ]
         },
         {
-          "textChars": 138
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "mail:patch-test@par-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c2",
+              "output": "mail:patch-test@par-1  healthy, 3 containers running"
+            }
+          ]
+        },
+        {
+          "textChars": 32,
+          "calls": [
+            {
+              "toolCallId": "c3",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "mail@par-1",
+                "immutable": true,
+                "tag": "before-update"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c3",
+              "output": "forked mail@par-1 -> mail:before-update (read-only snapshot)"
+            }
+          ]
+        },
+        {
+          "textChars": 68,
+          "calls": [
+            {
+              "toolCallId": "c4",
+              "toolName": "repo_up",
+              "input": {
+                "ref": "mail@par-1"
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "repo up",
+          "params": {},
+          "positionals": {
+            "ref": "mail@par-1"
+          },
+          "commandLine": "rdc repo up mail@par-1",
+          "label": "Start mail on the updated packages"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "The live mail runs the updates and kept every message. before-update stays for a rollback.",
+      "runs": [
+        {
+          "toolCallId": "c4",
+          "runId": "run-os-c4",
+          "pathKey": "repo up",
+          "commandLine": "rdc repo up mail@par-1",
+          "ok": true,
+          "summary": "mail@par-1  started on the updated packages"
+        },
+        {
+          "toolCallId": "c5",
+          "runId": "run-os-c5",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health mail@par-1",
+          "ok": true,
+          "summary": "mail@par-1  healthy, 3 containers running"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c4",
+              "toolName": "repo_up",
+              "input": {
+                "ref": "mail@par-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c4",
+              "output": "mail@par-1  started on the updated packages"
+            }
+          ]
+        },
+        {
+          "textChars": 55,
+          "calls": [
+            {
+              "toolCallId": "c5",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "mail@par-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c5",
+              "output": "mail@par-1  healthy, 3 containers running"
+            }
+          ]
+        },
+        {
+          "textChars": 35
         }
       ]
     }
-  ]
+  ],
+  "trunk": [
+    {
+      "role": "user",
+      "text": "Try the package updates on a copy of mail before the live one gets them"
+    },
+    {
+      "role": "assistant",
+      "text": "mail:patch-test runs on par-1 with its own Docker daemon, and the updates went on it there. It passed its health checks on the updated packages.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-os-c1",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork mail@par-1 --tag patch-test --up",
+          "ok": true,
+          "summary": "forked mail@par-1 -> mail:patch-test, started (3 containers)"
+        },
+        {
+          "toolCallId": "c2",
+          "runId": "run-os-c2",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health mail:patch-test@par-1",
+          "ok": true,
+          "summary": "mail:patch-test@par-1  healthy, 3 containers running"
+        }
+      ],
+      "steps": [
+        {
+          "textChars": 92,
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "mail@par-1",
+                "tag": "patch-test",
+                "up": true
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c1",
+              "output": "forked mail@par-1 -> mail:patch-test, started (3 containers)"
+            }
+          ]
+        },
+        {
+          "textChars": 52,
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "mail:patch-test@par-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c2",
+              "output": "mail:patch-test@par-1  healthy, 3 containers running"
+            }
+          ]
+        }
+      ],
+      "question": {
+        "toolCallId": "q1",
+        "questions": [
+          {
+            "header": "Update",
+            "question": "The updated copy passed its checks. How should the live mail get the update?",
+            "options": [
+              {
+                "label": "Update live mail, snapshot first",
+                "description": "Live mail keeps every message. A snapshot from before stays for a rollback.",
+                "recommended": true
+              },
+              {
+                "label": "Swap in the tested copy",
+                "description": "Fastest, but mail that arrived on the live server after the copy was made is lost."
+              },
+              {
+                "label": "Throw the copy away",
+                "description": "Nothing changes on the live mail. The copy's disk comes back."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "branches": {
+    "in-place": {
+      "result": "Snapshot kept, then live mail updated after one passkey.",
+      "family": "health-check",
+      "fixture": "synthetic",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Update: Update live mail, snapshot first",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Update",
+                "question": "The updated copy passed its checks. How should the live mail get the update?",
+                "options": [
+                  {
+                    "label": "Update live mail, snapshot first",
+                    "description": "Live mail keeps every message. A snapshot from before stays for a rollback.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Swap in the tested copy",
+                    "description": "Fastest, but mail that arrived on the live server after the copy was made is lost."
+                  },
+                  {
+                    "label": "Throw the copy away",
+                    "description": "Nothing changes on the live mail. The copy's disk comes back."
+                  }
+                ]
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Update live mail, snapshot first"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "A snapshot of mail comes first. Restarting the live mail on the updated packages needs your passkey.",
+          "runs": [
+            {
+              "toolCallId": "c3",
+              "runId": "run-os-c3",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork mail@par-1 --immutable --tag before-update",
+              "ok": true,
+              "summary": "forked mail@par-1 -> mail:before-update (read-only snapshot)"
+            }
+          ],
+          "steps": [
+            {
+              "textChars": 32,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "mail@par-1",
+                    "immutable": true,
+                    "tag": "before-update"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c3",
+                  "output": "forked mail@par-1 -> mail:before-update (read-only snapshot)"
+                }
+              ]
+            },
+            {
+              "textChars": 68,
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "mail@par-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo up",
+              "params": {},
+              "positionals": {
+                "ref": "mail@par-1"
+              },
+              "commandLine": "rdc repo up mail@par-1",
+              "label": "Start mail on the updated packages"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "The live mail runs the updates and kept every message. before-update stays for a rollback.",
+          "runs": [
+            {
+              "toolCallId": "c4",
+              "runId": "run-os-c4",
+              "pathKey": "repo up",
+              "commandLine": "rdc repo up mail@par-1",
+              "ok": true,
+              "summary": "mail@par-1  started on the updated packages"
+            },
+            {
+              "toolCallId": "c5",
+              "runId": "run-os-c5",
+              "pathKey": "repo health",
+              "commandLine": "rdc repo health mail@par-1",
+              "ok": true,
+              "summary": "mail@par-1  healthy, 3 containers running"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "mail@par-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c4",
+                  "output": "mail@par-1  started on the updated packages"
+                }
+              ]
+            },
+            {
+              "textChars": 55,
+              "calls": [
+                {
+                  "toolCallId": "c5",
+                  "toolName": "repo_health",
+                  "input": {
+                    "ref": "mail@par-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c5",
+                  "output": "mail@par-1  healthy, 3 containers running"
+                }
+              ]
+            },
+            {
+              "textChars": 35
+            }
+          ]
+        }
+      ]
+    },
+    "swap": {
+      "result": "mail runs the tested copy. Mail after 09:40 is only in the backup fork.",
+      "family": "traffic",
+      "fixture": "repo-promote",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Update: Swap in the tested copy",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Update",
+                "question": "The updated copy passed its checks. How should the live mail get the update?",
+                "options": [
+                  {
+                    "label": "Update live mail, snapshot first",
+                    "description": "Live mail keeps every message. A snapshot from before stays for a rollback.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Swap in the tested copy",
+                    "description": "Fastest, but mail that arrived on the live server after the copy was made is lost."
+                  },
+                  {
+                    "label": "Throw the copy away",
+                    "description": "Nothing changes on the live mail. The copy's disk comes back."
+                  }
+                ]
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Swap in the tested copy"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "Swapping in the copy loses mail that reached the live server after 09:40.",
+          "steps": [
+            {
+              "textChars": 73
+            }
+          ],
+          "question": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Data loss",
+                "question": "rdc repo promote on mail can lose data (certain): mail received after 09:40 is lost unless mail is frozen first.",
+                "options": [
+                  {
+                    "label": "Run it and accept the loss",
+                    "proceed": true
+                  },
+                  {
+                    "label": "Freeze writes first",
+                    "description": "rdc repo freeze before the step.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Stop here"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Data loss: Run it and accept the loss",
+          "questionAnswer": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Data loss",
+                "question": "rdc repo promote on mail can lose data (certain): mail received after 09:40 is lost unless mail is frozen first.",
+                "options": [
+                  {
+                    "label": "Run it and accept the loss",
+                    "proceed": true
+                  },
+                  {
+                    "label": "Freeze writes first",
+                    "description": "rdc repo freeze before the step.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Stop here"
+                  }
+                ]
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Run it and accept the loss"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "Making the copy the live mail changes a live repo, so it needs your passkey.",
+          "steps": [
+            {
+              "textChars": 76,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_promote",
+                  "input": {
+                    "fork-ref": "mail:patch-test@par-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo promote",
+              "params": {},
+              "positionals": {
+                "fork-ref": "mail:patch-test@par-1"
+              },
+              "commandLine": "rdc repo promote mail:patch-test@par-1",
+              "label": "Make the tested copy the live mail"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "The live mail now runs the tested copy. Mail received after 09:40 stays only in the backup fork of the old data.",
+          "runs": [
+            {
+              "toolCallId": "c3",
+              "runId": "run-os-c3",
+              "pathKey": "repo promote",
+              "commandLine": "rdc repo promote mail:patch-test@par-1",
+              "ok": true,
+              "summary": "mail:patch-test promoted to mail@par-1; old data kept as a backup fork"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_promote",
+                  "input": {
+                    "fork-ref": "mail:patch-test@par-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c3",
+                  "output": "mail:patch-test promoted to mail@par-1; old data kept as a backup fork"
+                }
+              ]
+            },
+            {
+              "textChars": 112
+            }
+          ]
+        }
+      ]
+    },
+    "discard": {
+      "result": "Copy deleted after one passkey. The live mail was not changed.",
+      "family": "destructive",
+      "fixture": "frames",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Update: Throw the copy away",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Update",
+                "question": "The updated copy passed its checks. How should the live mail get the update?",
+                "options": [
+                  {
+                    "label": "Update live mail, snapshot first",
+                    "description": "Live mail keeps every message. A snapshot from before stays for a rollback.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Swap in the tested copy",
+                    "description": "Fastest, but mail that arrived on the live server after the copy was made is lost."
+                  },
+                  {
+                    "label": "Throw the copy away",
+                    "description": "Nothing changes on the live mail. The copy's disk comes back."
+                  }
+                ]
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Throw the copy away"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "Deleting mail:patch-test keeps no copy, so it needs your passkey.",
+          "steps": [
+            {
+              "textChars": 65,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_delete",
+                  "input": {
+                    "ref": "mail:patch-test@par-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo delete",
+              "params": {},
+              "positionals": {
+                "ref": "mail:patch-test@par-1"
+              },
+              "commandLine": "rdc repo delete mail:patch-test@par-1",
+              "label": "Delete mail:patch-test"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "mail:patch-test is deleted, and the live mail was not changed.",
+          "runs": [
+            {
+              "toolCallId": "c3",
+              "runId": "run-os-c3",
+              "pathKey": "repo delete",
+              "commandLine": "rdc repo delete mail:patch-test@par-1",
+              "ok": true,
+              "summary": "deleted mail:patch-test@par-1 (stopped, unmounted, erased)"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_delete",
+                  "input": {
+                    "ref": "mail:patch-test@par-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c3",
+                  "output": "deleted mail:patch-test@par-1 (stopped, unmounted, erased)"
+                }
+              ]
+            },
+            {
+              "textChars": 62
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

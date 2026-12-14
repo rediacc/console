@@ -66,6 +66,7 @@ import { type ChatRun, ChatRunReplay } from './ChatRunReplay';
 import type { ChatHost } from './chat-host';
 import { useFollowNewest } from './chat-scroll';
 import { useChatSwitch } from './chat-switch';
+import { CLICK_REASON } from './hold-reasons';
 import { useIntent } from './IntentCloud';
 import { continuedLine, type IntentLabels } from './intent';
 import {
@@ -196,11 +197,11 @@ export interface ChatNotes {
   summary?: { title: string; lines: readonly string[] };
 }
 
-/** The command a held row would run: what the passkey sheet shows it signs. */
-export function heldCommandOf(messages: readonly AiMessageBody[]): string | undefined {
+/** The row a held call draws: its command is what the passkey sheet shows it signs. */
+export function heldStepOf(messages: readonly AiMessageBody[]) {
   for (const body of [...messages].reverse()) {
     const held = chatStepsOf(body).find((step) => step.state === 'awaiting');
-    if (held) return held.commandLine;
+    if (held) return held;
   }
   return undefined;
 }
@@ -312,6 +313,9 @@ function MomentLayer({
   onBeat: (beat: PasskeyBeat) => void;
   LockView: ComponentType<{ busy: boolean }> | undefined;
 }) {
+  const held = heldStepOf(view.messages);
+  // A plain approval click (a change to a fork) shows no passkey sheet.
+  const approveSheet = held?.reason === CLICK_REASON ? '' : sheets.approve;
   return (
     <>
       {view.unlock && LockView && <LockView busy={moment === 'unlock' && busy} />}
@@ -319,9 +323,9 @@ function MomentLayer({
         <PasskeyMoment
           key={moment}
           target={target}
-          sheetText={moment === 'approve' ? sheets.approve : sheets.unlock}
+          sheetText={moment === 'approve' ? approveSheet : sheets.unlock}
           sheetMs={moment === 'approve' ? APPROVE_SHEET_MS : UNLOCK_SHEET_MS}
-          {...(moment === 'approve' ? { command: heldCommandOf(view.messages) ?? '' } : {})}
+          {...(moment === 'approve' ? { command: held?.commandLine ?? '' } : {})}
           {...(accepted ? { acceptedText: accepted } : {})}
           onBeat={onBeat}
         />
@@ -545,7 +549,9 @@ function stepRenderer({
     <>
       {note && step.id === firstCall && <p className="lv-row-note">{note}</p>}
       {animation(step)}
-      {step.state === 'awaiting' && <ApproveButtonSlot busy={approveBusy} />}
+      {step.state === 'awaiting' && (
+        <ApproveButtonSlot busy={approveBusy} click={step.reason === CLICK_REASON} />
+      )}
     </>
   );
 }

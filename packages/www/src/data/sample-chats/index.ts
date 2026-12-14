@@ -122,9 +122,12 @@ const SampleChatBaseSchema = z.strictObject({
   trunk: z.array(AiMessageBodySchema).min(2).optional(),
   /** What each pick plays, by branch id; each branch answers one option of the card (or the typed order). */
   branches: z.record(z.string().regex(/^[a-z0-9-]+$/), BranchSchema).optional(),
-  /** The "Something else" path: the order typed when the visitor stays idle on this chat's card. */
+  /**
+   * The "Something else" path: the order the field types when the visitor presses it (fix-a-cve: the skip with a
+   * reason). Never the default: an idle card picks the recommended option.
+   */
   typedOrder: TypedOrderSchema.optional(),
-  /** The branch `messages` inlines when not the recommended one (move-a-repo: see its `source`). */
+  /** The branch `messages` inlines when not the recommended one (none today; a chat's `source` says why). */
   inline: z
     .string()
     .regex(/^[a-z0-9-]+$/)

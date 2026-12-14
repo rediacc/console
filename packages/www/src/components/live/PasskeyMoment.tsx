@@ -18,7 +18,7 @@ import { APPROVE_SHEET_MS, passkeyBeats } from './passkey-moment';
 export interface PasskeyMomentProps {
   /** The control the pointer presses; without one the pointer stays out and the sheet still shows. */
   target: HTMLElement | null;
-  /** The sheet's one line (visual.passkey.sheet in en.json). */
+  /** The sheet's one line (visual.passkey.sheet in en.json); empty for a plain approval click (no sheet). */
   sheetText: string;
   /** Runs when the moment ends. */
   onDone?: () => void;
@@ -140,7 +140,7 @@ export function PasskeyMoment({
           {beat === 'press' && <span className="lv-moment__ripple" />}
         </span>
       )}
-      {sheetUp && (
+      {sheetUp && sheetText && (
         <PasskeySheet
           ticked={beat === 'tick'}
           text={beat === 'tick' && acceptedText ? acceptedText : sheetText}

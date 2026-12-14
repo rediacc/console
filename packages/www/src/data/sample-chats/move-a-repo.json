@@ -3,10 +3,10 @@
   "title": "Move mail to {targetCity}",
   "family": "transfer",
   "fixture": "succeeded",
-  "source": "Live migration timings: packages/www/public/assets/tutorials/tutorial-live-migration.cast (2 GB repo). A grand with forks moves together with them (packages/cli/src/commands/repo-migrate.ts migrateFamily). `messages` inlines move-now, not the recommended snapshot-first: the transfer picture is labelled from the first run (live/chat-run-data.ts firstCommand), and snapshot-first opens with the fork.",
+  "source": "No card (alignment study, move-a-repo: a restore point before the move is invented; migrate keeps the source until mail starts on the target and moves forks along, packages/cli/src/commands/repo-migrate.ts). The target check is a read and runs on its own; repo migrate changes a live repo and waits for the passkey (planned flow, operator decision 2026-12-14 a; PLAN-sma-chat-loop CL13). Live migration timings: packages/www/public/assets/tutorials/tutorial-live-migration.cast (2 GB repo).",
   "intent": {
     "worry": "I have to move mail. My team can't lose email for long.",
-    "result": "mail now runs in {targetCity}."
+    "result": "mail runs in {targetCity} after one passkey."
   },
   "messages": [
     {
@@ -15,11 +15,70 @@
     },
     {
       "role": "assistant",
-      "text": "mail now runs in {targetCity}. It kept serving while the data copied, and the final sync took 20.5 s of downtime.",
+      "text": "{targetCity} is healthy and ready for mail. Moving mail needs your passkey, and its old copy is removed only after mail starts in {targetCity}.",
       "runs": [
         {
           "toolCallId": "c1",
-          "runId": "run-move-01",
+          "runId": "run-move-c1",
+          "pathKey": "machine health",
+          "commandLine": "rdc machine health {target}",
+          "ok": true,
+          "summary": "{target}  healthy"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "machine_health",
+              "input": {
+                "name": "{target}"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-move-c1",
+              "output": "{target}  healthy"
+            }
+          ]
+        },
+        {
+          "textChars": 143,
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "repo_migrate",
+              "input": {
+                "ref": "mail@{source}",
+                "to": "{target}"
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "repo migrate",
+          "params": {
+            "to": "{target}"
+          },
+          "positionals": {
+            "ref": "mail@{source}"
+          },
+          "commandLine": "rdc repo migrate mail@{source} --to {target}",
+          "label": "Move mail to {targetCity}"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "mail now runs in {targetCity}. It kept serving while the data copied, then stopped 20.5 s.",
+      "runs": [
+        {
+          "toolCallId": "c2",
+          "runId": "run-move-c2",
           "pathKey": "repo migrate",
           "commandLine": "rdc repo migrate mail@{source} --to {target}",
           "ok": true,
@@ -30,7 +89,7 @@
         {
           "calls": [
             {
-              "toolCallId": "c1",
+              "toolCallId": "c2",
               "toolName": "repo_migrate",
               "input": {
                 "ref": "mail@{source}",
@@ -38,307 +97,15 @@
               },
               "outcome": "ok",
               "exitCode": 0,
-              "handle": "run-move-01",
+              "handle": "run-move-c2",
               "output": "migrated mail@{source} -> {target} (2 GiB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
             }
           ]
         },
         {
-          "textChars": 113
+          "textChars": 90
         }
       ]
     }
-  ],
-  "trunk": [
-    {
-      "role": "user",
-      "text": "Move mail to {targetCity} with as little downtime as possible"
-    },
-    {
-      "role": "assistant",
-      "text": "mail runs in {sourceCity} today. Nothing moves until you choose.",
-      "steps": [
-        {
-          "textChars": 64
-        }
-      ],
-      "question": {
-        "toolCallId": "q1",
-        "questions": [
-          {
-            "header": "Move",
-            "question": "Move mail to {targetCity}?",
-            "options": [
-              {
-                "label": "Keep a restore point first, then move",
-                "description": "A read-only copy of mail is kept, for example to go back if the move goes wrong. Then both move.",
-                "recommended": true
-              },
-              {
-                "label": "Move now",
-                "description": "mail moves at once, with about 20 s of downtime at the end."
-              },
-              {
-                "label": "Just check the target machine",
-                "description": "Nothing moves. You see whether {targetCity} is ready."
-              }
-            ]
-          }
-        ]
-      }
-    }
-  ],
-  "branches": {
-    "snapshot-first": {
-      "result": "mail runs in {targetCity}, with its restore point from before the move.",
-      "family": "transfer",
-      "fixture": "succeeded",
-      "messages": [
-        {
-          "role": "user",
-          "text": "Move: Keep a restore point first, then move",
-          "questionAnswer": {
-            "toolCallId": "q1",
-            "questions": [
-              {
-                "header": "Move",
-                "question": "Move mail to {targetCity}?",
-                "options": [
-                  {
-                    "label": "Keep a restore point first, then move",
-                    "description": "A read-only copy of mail is kept, for example to go back if the move goes wrong. Then both move.",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Move now",
-                    "description": "mail moves at once, with about 20 s of downtime at the end."
-                  },
-                  {
-                    "label": "Just check the target machine",
-                    "description": "Nothing moves. You see whether {targetCity} is ready."
-                  }
-                ]
-              }
-            ],
-            "answers": [
-              {
-                "selected": ["Keep a restore point first, then move"]
-              }
-            ]
-          }
-        },
-        {
-          "role": "assistant",
-          "text": "The restore point before-move is ready, so mail moves next. mail now runs in {targetCity}, with the restore point beside it.",
-          "runs": [
-            {
-              "toolCallId": "c1",
-              "runId": "run-move-01",
-              "pathKey": "repo fork",
-              "commandLine": "rdc repo fork mail@{source} --immutable --tag before-move",
-              "ok": true,
-              "summary": "forked mail@{source} -> mail:before-move (immutable snapshot)"
-            },
-            {
-              "toolCallId": "c2",
-              "runId": "run-move-02",
-              "pathKey": "repo migrate",
-              "commandLine": "rdc repo migrate mail@{source} --to {target}",
-              "ok": true,
-              "summary": "migrated mail@{source} with mail:before-move -> {target} (2 GiB)"
-            }
-          ],
-          "steps": [
-            {
-              "calls": [
-                {
-                  "toolCallId": "c1",
-                  "toolName": "repo_fork",
-                  "input": {
-                    "ref": "mail@{source}",
-                    "immutable": true,
-                    "tag": "before-move"
-                  },
-                  "outcome": "ok",
-                  "exitCode": 0,
-                  "handle": "run-move-01",
-                  "output": "forked mail@{source} -> mail:before-move (immutable snapshot)"
-                }
-              ]
-            },
-            {
-              "textChars": 60,
-              "calls": [
-                {
-                  "toolCallId": "c2",
-                  "toolName": "repo_migrate",
-                  "input": {
-                    "ref": "mail@{source}",
-                    "to": "{target}"
-                  },
-                  "outcome": "ok",
-                  "exitCode": 0,
-                  "handle": "run-move-02",
-                  "output": "migrated mail@{source} with mail:before-move -> {target} (2 GiB)"
-                }
-              ]
-            },
-            {
-              "textChars": 64
-            }
-          ]
-        }
-      ]
-    },
-    "move-now": {
-      "result": "mail now runs in {targetCity}.",
-      "family": "transfer",
-      "fixture": "succeeded",
-      "messages": [
-        {
-          "role": "user",
-          "text": "Move: Move now",
-          "questionAnswer": {
-            "toolCallId": "q1",
-            "questions": [
-              {
-                "header": "Move",
-                "question": "Move mail to {targetCity}?",
-                "options": [
-                  {
-                    "label": "Keep a restore point first, then move",
-                    "description": "A read-only copy of mail is kept, for example to go back if the move goes wrong. Then both move.",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Move now",
-                    "description": "mail moves at once, with about 20 s of downtime at the end."
-                  },
-                  {
-                    "label": "Just check the target machine",
-                    "description": "Nothing moves. You see whether {targetCity} is ready."
-                  }
-                ]
-              }
-            ],
-            "answers": [
-              {
-                "selected": ["Move now"]
-              }
-            ]
-          }
-        },
-        {
-          "role": "assistant",
-          "text": "mail now runs in {targetCity}. It kept serving while the data copied, and the final sync took 20.5 s of downtime.",
-          "runs": [
-            {
-              "toolCallId": "c1",
-              "runId": "run-move-01",
-              "pathKey": "repo migrate",
-              "commandLine": "rdc repo migrate mail@{source} --to {target}",
-              "ok": true,
-              "summary": "migrated mail@{source} -> {target} (2 GiB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
-            }
-          ],
-          "steps": [
-            {
-              "calls": [
-                {
-                  "toolCallId": "c1",
-                  "toolName": "repo_migrate",
-                  "input": {
-                    "ref": "mail@{source}",
-                    "to": "{target}"
-                  },
-                  "outcome": "ok",
-                  "exitCode": 0,
-                  "handle": "run-move-01",
-                  "output": "migrated mail@{source} -> {target} (2 GiB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
-                }
-              ]
-            },
-            {
-              "textChars": 113
-            }
-          ]
-        }
-      ]
-    },
-    "check-target": {
-      "result": "{targetCity} checked and ready. mail stays where it is.",
-      "family": "health-check",
-      "fixture": "synthetic",
-      "messages": [
-        {
-          "role": "user",
-          "text": "Move: Just check the target machine",
-          "questionAnswer": {
-            "toolCallId": "q1",
-            "questions": [
-              {
-                "header": "Move",
-                "question": "Move mail to {targetCity}?",
-                "options": [
-                  {
-                    "label": "Keep a restore point first, then move",
-                    "description": "A read-only copy of mail is kept, for example to go back if the move goes wrong. Then both move.",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Move now",
-                    "description": "mail moves at once, with about 20 s of downtime at the end."
-                  },
-                  {
-                    "label": "Just check the target machine",
-                    "description": "Nothing moves. You see whether {targetCity} is ready."
-                  }
-                ]
-              }
-            ],
-            "answers": [
-              {
-                "selected": ["Just check the target machine"]
-              }
-            ]
-          }
-        },
-        {
-          "role": "assistant",
-          "text": "{targetCity} is healthy and ready for mail. Nothing was moved.",
-          "runs": [
-            {
-              "toolCallId": "c1",
-              "runId": "run-move-01",
-              "pathKey": "machine health",
-              "commandLine": "rdc machine health {target}",
-              "ok": true,
-              "summary": "{target}  healthy"
-            }
-          ],
-          "steps": [
-            {
-              "calls": [
-                {
-                  "toolCallId": "c1",
-                  "toolName": "machine_health",
-                  "input": {
-                    "name": "{target}"
-                  },
-                  "outcome": "ok",
-                  "exitCode": 0,
-                  "handle": "run-move-01",
-                  "output": "{target}  healthy"
-                }
-              ]
-            },
-            {
-              "textChars": 62
-            }
-          ]
-        }
-      ]
-    }
-  },
-  "inline": "move-now"
+  ]
 }

@@ -31,6 +31,7 @@ import {
   stepNamesOf,
 } from './family-replay-data';
 import type { LiveChat } from './LiveChatDemo';
+import { firstCallIdOf } from './live-sequence';
 import { familyRunOf, pictureRunOf } from './picture-run';
 import { type PathCues, pathCuesOf, storyOf } from './question-captions';
 import type { CaptionSet } from './step-captions';
@@ -251,5 +252,10 @@ export async function loadSolutionChat(
     return { slug, chat: live, runs, ...(story ? { story } : {}), ...(paths ? { paths } : {}) };
   }
   const run = await runOf(chat, stepLabels, files.fixtures);
-  return { slug, chat: live, ...(run ? { run } : {}) };
+  if (!run) return { slug, chat: live };
+  // The player draws `run` under the first command row; a chat that first reads (the move checks its target)
+  // keys its picture by the row that plays it (LiveChatDemo.tsx `<chat id>/<call id>`).
+  if (run.at && run.at !== firstCallIdOf(chat.messages))
+    return { slug, chat: live, runs: { [`${chat.id}/${run.at}`]: run } };
+  return { slug, chat: live, run };
 }

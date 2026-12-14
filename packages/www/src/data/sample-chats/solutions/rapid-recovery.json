@@ -3,7 +3,7 @@
   "title": "Restore shop from before the attack",
   "family": "backup-vault",
   "fixture": "backup-restore",
-  "source": "backup restore --at <RFC3339 time>: contract.json backup restore (\"a snapshot id or an RFC3339 time\"); docs backup-restore.md (a time resolves to the newest snapshot at or before it).",
+  "source": "backup restore --at <RFC3339 time>: contract.json backup restore (\"a snapshot id or an RFC3339 time\"); docs backup-restore.md (a time resolves to the newest snapshot at or before it). Cards v2 (2026-12-14): an agent restore is always judged a grand change (PLAN-sma-chat-loop LOOP:32), so it waits for the passkey (planned flow, operator decision 2026-12-14 a; CL13). No card: the person named what to restore, and the passkey approval is the decision (alignment study rule 6). The restore makes a new repo and never overwrites (PLAN-backup-program E1).",
   "intent": {
     "worry": "We were hit overnight and need the last clean state",
     "result": "A new repo from the snapshot before the chosen time, started.",
@@ -17,6 +17,46 @@
     {
       "role": "user",
       "text": "We got hit overnight. Restore shop from before 03:40 so we can serve customers again"
+    },
+    {
+      "role": "assistant",
+      "text": "Restoring shop from before 03:40 needs your passkey.",
+      "steps": [
+        {
+          "textChars": 52,
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_restore",
+              "input": {
+                "ref": "shop@fra-1",
+                "machine": "fra-1",
+                "as": "shop-clean",
+                "at": "2026-12-12T03:40:00Z",
+                "up": true
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "backup restore",
+          "params": {
+            "machine": "fra-1",
+            "as": "shop-clean",
+            "at": "2026-12-12T03:40:00Z",
+            "up": true
+          },
+          "positionals": {
+            "ref": "shop@fra-1"
+          },
+          "commandLine": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at 2026-12-12T03:40:00Z --up",
+          "label": "Restore shop from before 03:40 as shop-clean"
+        }
+      ]
     },
     {
       "role": "assistant",

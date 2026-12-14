@@ -40,33 +40,55 @@ export const CAPTION_SETS = {
     done: 'Now live on {targetCity}',
   },
   /**
-   * The vulnerability chat's captions for all four answers of its card; each path shows its own in order
-   * (question-captions.ts).
+   * The vulnerability chat's captions for every answer of its strategy card; each path shows its own in order
+   * (question-captions.ts). A click approves a change to the copy; the passkey approves a change to production.
    */
   ai: {
     exposure: 'Exposure to known exploited vulnerability',
     asks: 'Asks before it changes anything',
+    scope: 'Asks approval scope and copy network',
+    scopeOnly: 'Asks what one approval covers',
     safeCopy: 'Fix tried on a safe copy',
+    click: 'One click starts the copy',
     copyClean: 'Copy checked: not exposed',
     snapshot: 'Snapshot before touching production',
+    dataLoss: 'Asks again before losing any data',
     waiting: 'Waiting for your passkey',
     signs: 'Passkey signs exactly one command',
+    signsPlan: 'One passkey approves the plan',
     fixed: 'Production fixed and checked again',
     paused: 'Shop paused behind a maintenance page',
     promoted: 'The fix is live, orders reopen',
-    switched: 'Visitors now reach the fixed version',
-    reported: 'Only reported, nothing changed',
+    promotedCopy: 'The fixed version is now live',
+    skipped: 'Skipped with a reason, nothing changed',
   },
-  /** The backup and move chats' captions, for every answer of their cards (question-captions.ts). */
-  question: {
-    asks: 'Asks before it changes anything',
+  /**
+   * The OS update chat of the safe-os-testing page: tried on a copy, then a card on how live mail gets it (the
+   * swap asks its own data-loss card before the promote).
+   */
+  osUpdate: {
+    copy: 'Updates tried on a mail copy',
+    asks: 'Asks how live mail gets them',
+    snapshot: 'Snapshot before touching live mail',
+    dataLoss: 'Asks again before losing any mail',
+    waiting: 'Waiting for your passkey',
+    signs: 'Passkey signs exactly one command',
+    updated: 'Live mail updated, every message kept',
+    swapped: 'The tested copy is now live',
+    deleted: 'Copy deleted, live mail unchanged',
+  },
+  /** The backup check (no card: reads and the snapshot run on their own). */
+  backupCheck: {
     status: "Reads each repo's newest backup",
     snapshot: 'Backs up mail, changed cells only',
     verify: 'Reads snapshots back to verify them',
-    moveSnap: 'Restore point kept before the move',
+  },
+  /** The move (no card: the target check runs on its own, the move waits for the passkey). */
+  moveCheck: {
+    target: 'Checks the target machine first',
+    waiting: 'The move waits for your passkey',
+    signs: 'Passkey signs exactly one command',
     moving: 'Copies data while mail keeps running',
-    checkTarget: 'Checks the target machine, moves nothing',
-    restoreTest: 'Test restore proves the backup',
   },
 } as const;
 
@@ -175,7 +197,7 @@ export const CVE_SUMMARY_TEXT = {
     'visual.summary.cve.promoted',
     'Fixed: the copy with v2.4.1 now serves as billing-api',
   ],
-  switched: ['visual.summary.cve.switched', 'Visitors moved to the copy with v2.4.1'],
+  lostOrders: ['visual.summary.cve.lostOrders', 'Orders after 14:02: only in the backup fork'],
   unchanged: ['visual.summary.cve.unchanged', 'Changed: nothing, as asked'],
 } as const;
 
@@ -256,8 +278,8 @@ export function captionsOf(t: Translate, set: CaptionSet): StepCaptions {
     progress: t(PROGRESS_KEY, PROGRESS_EN),
     nav: navLabelsOf(t),
     intro: t(...INTRO_TEXT),
-    // Only the sets of the chats with a question card carry its words.
-    ...(set === 'ai' || set === 'question' ? { card } : {}),
+    // Any chat may ask a question card (a solution chat plays its card with the plain set), so every set carries its words.
+    card,
   };
 }
 
@@ -287,21 +309,23 @@ export function progressOf(captions: StepCaptions, index: number): { count: stri
 }
 
 /**
- * A story chat's caption set and the frame each caption starts at (live-sequence.ts framesOf). The three chats
- * with a question card play one path at a time: these cues are their default path's (question-path.ts, with the
- * card's asking and picking beats), and question-captions.ts gives every path its own captions and cues (a test
- * holds the two equal). fix-a-cve, recommended answer: 0 the question, 1 the check's row, 2 the card asking,
- * 3 the pointer picking, 4 the answer, 5 the fork of a safe copy, 6 the copy fixed and checked, 7 the snapshot of
- * production, 8 the held start on production, 9 the passkey, 10 the same row switched to Succeeded, 11 production
- * checked again, 12 the closing line. The first caption waits for the first row (or the card); the question alone
- * shows the intro line (F5 review, item 1).
+ * A story chat's caption set and the frame each caption starts at (live-sequence.ts framesOf). fix-a-cve asks a
+ * question card and plays one path at a time: its cues are its default path's (question-path.ts, with the card's
+ * asking and picking beats), and question-captions.ts gives every path its own captions and cues (a test holds the
+ * two equal). fix-a-cve, recommended answer: 0 the question, 1 the check's row, 2 the card asking, 3 the pointer
+ * picking, 4 the answer, 5 the scope and egress card, 6 its answer, 7 the fork of a safe copy, 8 its start held for
+ * a click, 9 the click, 10 the start switched to Succeeded, 11 the copy checked, 12 the snapshot of production,
+ * 13 the held start on production, 14 the passkey, 15 the row switched, 16 production checked again, 17 the
+ * closing line. The backup check and the move have no card: their cues are frames of their one path. The first
+ * caption waits for the first row (or the card); the question alone shows the intro line (F5 review, item 1).
  */
 export const STORY_CAPTIONS: Readonly<
   Record<string, { set: CaptionSet; cues: readonly number[] }>
 > = {
-  'fix-a-cve': { set: 'ai', cues: [1, 2, 5, 6, 7, 8, 9, 11] },
-  'check-backups': { set: 'question', cues: [1, 2, 5, 6] },
-  'move-a-repo': { set: 'question', cues: [1, 4, 5] },
+  'fix-a-cve': { set: 'ai', cues: [1, 2, 5, 7, 8, 11, 12, 13, 14, 16] },
+  'check-backups': { set: 'backupCheck', cues: [1, 2, 3] },
+  'move-a-repo': { set: 'moveCheck', cues: [1, 2, 3, 4] },
+  'safe-os-testing': { set: 'osUpdate', cues: [1, 2, 5, 6, 7, 9] },
 };
 
 /** The passkey moment's sheet (PasskeyMoment.tsx) and the reduced-motion note in its place (LiveChatDemo.tsx). */

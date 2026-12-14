@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { parseRdcCommand } from '../../../../scripts/lib/cli-reference-catalog.js';
 import { firstCommand, RUN_DATA_EXTRA, runDataOf } from '../chat-run-data';
 import { commandArgs, commandLabels, refParts } from '../command-args';
+import { pictureRunOf } from '../picture-run';
 import { FIXED_PAIR, fillRegions } from '../regions';
 import { loadSolutionChat } from '../solution-chat-loader';
 
@@ -124,7 +125,9 @@ describe('runDataOf', () => {
       parent: 'billing-api',
       fork: 'billing-api:upgrade',
     });
-    expect(runDataOf(chat('move-a-repo'), [])).toEqual({
+    // The move first checks its target: the picture names the move's run (picture-run.ts).
+    const move = chat('move-a-repo');
+    expect(runDataOf(move, [], pictureRunOf(move.messages, 'transfer'))).toEqual({
       repo: 'mail',
       source: '{source}',
       target: '{target}',
@@ -138,11 +141,8 @@ describe('runDataOf', () => {
     expect(
       runDataOf(chat('fix-a-cve'), [{ type: 'run_data', key: 'machine', value: 'bench-1' }])
     ).toEqual({ machine: 'fra-1' });
-    expect(runDataOf(chat('kubernetes-cluster-mobility'), [])).toEqual({
-      repo: 'prod',
-      source: 'fra-cluster',
-      target: 'ams-cluster',
-    });
+    // The cluster chat reads both clusters and suggests the move (no AI cluster move from the chat).
+    expect(runDataOf(chat('kubernetes-cluster-mobility'), [])).toEqual({ repo: 'prod' });
   });
 
   it('labels only what the family draws or the fixture reports', () => {

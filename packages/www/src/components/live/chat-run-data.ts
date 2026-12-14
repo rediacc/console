@@ -37,7 +37,6 @@ export const RUN_DATA_EXTRA: Readonly<Record<string, RunData>> = {
   'migration-safety': { bytes: GIB_2 },
   'backup-verification': { machine: 'fra-1' },
   'continuous-security-testing': { machine: 'par-1' },
-  'kubernetes-cluster-mobility': { source: 'fra-cluster' },
 };
 
 /** The chat fields the run data reads. */
@@ -104,8 +103,6 @@ export const RUN_DATA_OMIT: Readonly<Record<string, readonly string[]>> = {
 
 /** The scenario a chat's run plays when not the one that succeeded. */
 export const SCENARIO: Readonly<Record<string, string>> = {
-  // The backup question is a status check (the verification variant).
-  'check-backups': 'status',
   // The check succeeds (exit 0) and finds an exposure: the picture finishes with warnings for the finding.
   'fix-a-cve': 'warnings',
   'continuous-security-testing': 'warnings',

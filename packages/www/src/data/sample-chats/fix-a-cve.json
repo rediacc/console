@@ -3,10 +3,10 @@
   "title": "Known exploited vulnerabilities",
   "family": "health-check",
   "fixture": "synthetic",
-  "source": "Fix strategies: packages/shared/src/advisory/strategies.ts (copy-first S1, pause-and-switch S3a, switch-now S4, report S8; S3b is not shipped and not offered) and agent/plans/PLAN-ai-security-fixes-mobile.md section G (the rehearsal fork is safe per riskOf and runs on its own; the production change waits for the passkey). The image update is told in words: no single rdc verb applies it. A held row resumes in the next reply under the same call id (live-sequence.ts resumeHeld). The check itself succeeds (exit 0) and reports the exposure in its verdicts: per contract.json `advisory check` exits 1 only when a repository could not be read. repo freeze / thaw (RV3) and repo route switch / reset (RV4): packages/cli/src/commands/repo-freeze.ts; repo promote keeps the old data as a backup fork (contract.json).",
+  "source": "The strategy card mirrors packages/cli/src/services/ai/fix-questions.ts strategyQuestion over packages/shared/src/advisory/strategies.ts eligibleStrategies with a fixed image: S1 (recommended), S2, S3, S3a shown, S4, S6 and S8 named in the question; the skip is the own answer (S8, a reason). After the strategy the approval scope card (scopeQuestion, \"This step only\" recommended) and, before a fork starts, the egress card (egressQuestions, registry only recommended) come as one follow-up card (fix-prompt.ts order). A fork and the before-fix snapshot run on their own (autonomy.ts readsGrandOnly; operator correction 2026-12-14: a snapshot is a safe step). Starting the rehearsal fork is a caution command on a fork: one approval click in Ask mode. A change to billing-api waits for the passkey (planned flow, operator decision 2026-12-14 a; PLAN-sma-chat-loop CL13/CL14); in S3a the plan is approved once and its later steps run (autonomy.ts planApproved). S3 promote is data loss certain: its own data-loss card when it runs (dataLossQuestion). The image update is told in words: no single rdc verb applies it. repo promote keeps the old data as a backup fork (contract.json).",
   "intent": {
     "worry": "I read about an exploited bug today. Are my servers exposed?",
-    "result": "billing-api fixed after one passkey. Re-check: not exposed."
+    "result": "Fix rehearsed on a copy, then billing-api fixed after one passkey."
   },
   "messages": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "role": "assistant",
-      "text": "The fix is tried on a safe copy first. The copy now runs the fixed version (v2.4.1).",
+      "text": "Two questions before the copy starts.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -24,30 +24,6 @@
           "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1 mail@fra-1",
           "ok": true,
           "summary": "billing-api@fra-1  exposed (listed in CISA KEV); mail@fra-1         unaffected"
-        },
-        {
-          "toolCallId": "c2",
-          "runId": "run-cve-c2",
-          "pathKey": "repo fork",
-          "commandLine": "rdc repo fork billing-api@fra-1 --tag fix --up",
-          "ok": true,
-          "summary": "forked billing-api@fra-1 -> billing-api:fix, started (registry-only egress)"
-        },
-        {
-          "toolCallId": "c3",
-          "runId": "run-cve-c3",
-          "pathKey": "repo health",
-          "commandLine": "rdc repo health billing-api:fix@fra-1",
-          "ok": true,
-          "summary": "billing-api:fix@fra-1  healthy, 4 containers running"
-        },
-        {
-          "toolCallId": "c4",
-          "runId": "run-cve-c4",
-          "pathKey": "advisory check",
-          "commandLine": "rdc advisory check RDC-2026-0001 billing-api:fix@fra-1",
-          "ok": true,
-          "summary": "billing-api:fix@fra-1  unaffected (fixed image)"
         }
       ],
       "steps": [
@@ -68,39 +44,227 @@
           ]
         },
         {
-          "textChars": 39,
+          "textChars": 37
+        }
+      ],
+      "question": {
+        "toolCallId": "q2",
+        "questions": [
+          {
+            "header": "Approval scope",
+            "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+            "options": [
+              {
+                "label": "This step only",
+                "recommended": true
+              },
+              {
+                "label": "Every non-data-loss step on this repository",
+                "description": "Bound to this plan on billing-api@fra-1."
+              },
+              {
+                "label": "This strategy on every affected repository of the team"
+              },
+              {
+                "label": "A standing allowance for its non-data-loss steps"
+              }
+            ],
+            "approver": true
+          },
+          {
+            "header": "Fork egress",
+            "question": "Which network access should the rehearsal fork get?",
+            "options": [
+              {
+                "label": "Registry only",
+                "recommended": true
+              },
+              {
+                "label": "Open internet"
+              },
+              {
+                "label": "No egress (pull on the host and load)"
+              }
+            ],
+            "approver": true
+          }
+        ]
+      }
+    },
+    {
+      "role": "user",
+      "text": "Approval scope: This step only\nFork egress: Registry only",
+      "questionAnswer": {
+        "toolCallId": "q2",
+        "questions": [
+          {
+            "header": "Approval scope",
+            "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+            "options": [
+              {
+                "label": "This step only",
+                "recommended": true
+              },
+              {
+                "label": "Every non-data-loss step on this repository",
+                "description": "Bound to this plan on billing-api@fra-1."
+              },
+              {
+                "label": "This strategy on every affected repository of the team"
+              },
+              {
+                "label": "A standing allowance for its non-data-loss steps"
+              }
+            ],
+            "approver": true
+          },
+          {
+            "header": "Fork egress",
+            "question": "Which network access should the rehearsal fork get?",
+            "options": [
+              {
+                "label": "Registry only",
+                "recommended": true
+              },
+              {
+                "label": "Open internet"
+              },
+              {
+                "label": "No egress (pull on the host and load)"
+              }
+            ],
+            "approver": true
+          }
+        ],
+        "answers": [
+          {
+            "selected": ["This step only"]
+          },
+          {
+            "selected": ["Registry only"]
+          }
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "The copy gets registry access only. Starting it on the fixed version (v2.4.1) needs one approval click.",
+      "runs": [
+        {
+          "toolCallId": "c2",
+          "runId": "run-cve-c2",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork billing-api@fra-1 --tag fix",
+          "ok": true,
+          "summary": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+        }
+      ],
+      "steps": [
+        {
+          "textChars": 36,
           "calls": [
             {
               "toolCallId": "c2",
               "toolName": "repo_fork",
               "input": {
                 "ref": "billing-api@fra-1",
-                "tag": "fix",
-                "up": true
+                "tag": "fix"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c2",
-              "output": "forked billing-api@fra-1 -> billing-api:fix, started (registry-only egress)"
+              "output": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
             }
           ]
         },
         {
-          "textChars": 45,
+          "textChars": 67,
           "calls": [
             {
               "toolCallId": "c3",
-              "toolName": "repo_health",
+              "toolName": "repo_up",
+              "input": {
+                "ref": "billing-api:fix@fra-1"
+              },
+              "outcome": "held",
+              "reason": "Waiting for your approval"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "repo up",
+          "params": {},
+          "positionals": {
+            "ref": "billing-api:fix@fra-1"
+          },
+          "commandLine": "rdc repo up billing-api:fix@fra-1",
+          "label": "Start the copy on the fixed image"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "The copy runs the fixed version and is not exposed.",
+      "runs": [
+        {
+          "toolCallId": "c3",
+          "runId": "run-cve-c3",
+          "pathKey": "repo up",
+          "commandLine": "rdc repo up billing-api:fix@fra-1",
+          "ok": true,
+          "summary": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+        },
+        {
+          "toolCallId": "c4",
+          "runId": "run-cve-c4",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health billing-api:fix@fra-1",
+          "ok": true,
+          "summary": "billing-api:fix@fra-1  healthy, 4 containers running"
+        },
+        {
+          "toolCallId": "c5",
+          "runId": "run-cve-c5",
+          "pathKey": "advisory check",
+          "commandLine": "rdc advisory check RDC-2026-0001 billing-api:fix@fra-1",
+          "ok": true,
+          "summary": "billing-api:fix@fra-1  unaffected (fixed image)"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c3",
+              "toolName": "repo_up",
               "input": {
                 "ref": "billing-api:fix@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c3",
+              "output": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+            }
+          ]
+        },
+        {
+          "textChars": 51,
+          "calls": [
+            {
+              "toolCallId": "c4",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "billing-api:fix@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c4",
               "output": "billing-api:fix@fra-1  healthy, 4 containers running"
             },
             {
-              "toolCallId": "c4",
+              "toolCallId": "c5",
               "toolName": "advisory_check",
               "input": {
                 "advisory-id": "RDC-2026-0001",
@@ -108,7 +272,7 @@
               },
               "outcome": "ok",
               "exitCode": 0,
-              "handle": "run-cve-c4",
+              "handle": "run-cve-c5",
               "output": "billing-api:fix@fra-1  unaffected (fixed image)"
             }
           ]
@@ -117,23 +281,23 @@
     },
     {
       "role": "assistant",
-      "text": "The copy is not exposed, so a snapshot of billing-api comes next. Starting billing-api on the fixed version needs your passkey.",
+      "text": "A snapshot of billing-api comes first. Starting billing-api on the fixed version needs your passkey.",
       "runs": [
         {
-          "toolCallId": "c5",
-          "runId": "run-cve-c5",
+          "toolCallId": "c6",
+          "runId": "run-cve-c6",
           "pathKey": "repo fork",
           "commandLine": "rdc repo fork billing-api@fra-1 --immutable --tag before-fix",
           "ok": true,
-          "summary": "forked billing-api@fra-1 -> billing-api:before-fix (immutable snapshot)"
+          "summary": "forked billing-api@fra-1 -> billing-api:before-fix (read-only snapshot)"
         }
       ],
       "steps": [
         {
-          "textChars": 66,
+          "textChars": 39,
           "calls": [
             {
-              "toolCallId": "c5",
+              "toolCallId": "c6",
               "toolName": "repo_fork",
               "input": {
                 "ref": "billing-api@fra-1",
@@ -142,8 +306,8 @@
               },
               "outcome": "ok",
               "exitCode": 0,
-              "handle": "run-cve-c5",
-              "output": "forked billing-api@fra-1 -> billing-api:before-fix (immutable snapshot)"
+              "handle": "run-cve-c6",
+              "output": "forked billing-api@fra-1 -> billing-api:before-fix (read-only snapshot)"
             }
           ]
         },
@@ -151,7 +315,7 @@
           "textChars": 61,
           "calls": [
             {
-              "toolCallId": "c6",
+              "toolCallId": "c7",
               "toolName": "repo_up",
               "input": {
                 "ref": "billing-api@fra-1"
@@ -176,27 +340,27 @@
     },
     {
       "role": "assistant",
-      "text": "billing-api now runs the fixed version (v2.4.1). It is no longer exposed, and the snapshot before-fix stays in case a rollback is needed.",
+      "text": "billing-api now runs the fixed version and is no longer exposed. Rolling back to before-fix would drop orders made after it.",
       "runs": [
-        {
-          "toolCallId": "c6",
-          "runId": "run-cve-c6",
-          "pathKey": "repo up",
-          "commandLine": "rdc repo up billing-api@fra-1",
-          "ok": true,
-          "summary": "billing-api@fra-1  started on the fixed image"
-        },
         {
           "toolCallId": "c7",
           "runId": "run-cve-c7",
+          "pathKey": "repo up",
+          "commandLine": "rdc repo up billing-api@fra-1",
+          "ok": true,
+          "summary": "billing-api@fra-1  started on the fixed image (v2.4.1)"
+        },
+        {
+          "toolCallId": "c8",
+          "runId": "run-cve-c8",
           "pathKey": "repo health",
           "commandLine": "rdc repo health billing-api@fra-1",
           "ok": true,
           "summary": "billing-api@fra-1  healthy, 4 containers running"
         },
         {
-          "toolCallId": "c8",
-          "runId": "run-cve-c8",
+          "toolCallId": "c9",
+          "runId": "run-cve-c9",
           "pathKey": "advisory check",
           "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1",
           "ok": true,
@@ -207,34 +371,34 @@
         {
           "calls": [
             {
-              "toolCallId": "c6",
+              "toolCallId": "c7",
               "toolName": "repo_up",
               "input": {
                 "ref": "billing-api@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
-              "handle": "run-cve-c6",
-              "output": "billing-api@fra-1  started on the fixed image"
+              "handle": "run-cve-c7",
+              "output": "billing-api@fra-1  started on the fixed image (v2.4.1)"
             }
           ]
         },
         {
-          "textChars": 49,
+          "textChars": 65,
           "calls": [
             {
-              "toolCallId": "c7",
+              "toolCallId": "c8",
               "toolName": "repo_health",
               "input": {
                 "ref": "billing-api@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
-              "handle": "run-cve-c7",
+              "handle": "run-cve-c8",
               "output": "billing-api@fra-1  healthy, 4 containers running"
             },
             {
-              "toolCallId": "c8",
+              "toolCallId": "c9",
               "toolName": "advisory_check",
               "input": {
                 "advisory-id": "RDC-2026-0001",
@@ -242,13 +406,13 @@
               },
               "outcome": "ok",
               "exitCode": 0,
-              "handle": "run-cve-c8",
+              "handle": "run-cve-c9",
               "output": "billing-api@fra-1  unaffected (fixed image)"
             }
           ]
         },
         {
-          "textChars": 88
+          "textChars": 59
         }
       ]
     }
@@ -296,98 +460,265 @@
         "toolCallId": "q1",
         "questions": [
           {
-            "header": "Fix",
-            "question": "billing-api runs a version with a known, actively exploited hole. How should I fix it?",
+            "header": "Strategy",
+            "question": "How should billing-api get the fix? Also possible: a route switch, a backup first, or skip.",
             "options": [
               {
-                "label": "Try the fix on a copy first",
-                "description": "A copy of billing-api gets the fix and is tested. If it works, the live app gets it too. Nothing is lost.",
+                "label": "Rehearse on a copy, then apply",
+                "description": "A copy gets the fix and is tested first. Rolling back to the snapshot drops orders made after it.",
                 "recommended": true
               },
               {
-                "label": "Pause orders, then switch to the fixed copy",
-                "description": "The shop shows a short maintenance page while the fixed copy takes over. No orders are lost."
+                "label": "Apply in place, after a snapshot",
+                "description": "For a small version bump, with no rehearsal. Rolling back to the snapshot drops orders made after it."
               },
               {
-                "label": "Send visitors to the fixed copy now",
-                "description": "Traffic moves at once, and one click moves it back. Orders made on the old app after the copy stay there."
+                "label": "Fix a copy, then make it live",
+                "description": "Orders placed on the live billing-api after the copy was made are lost when the copy takes over."
               },
               {
-                "label": "Just tell me what is exposed",
-                "description": "Nothing changes. You get the list."
+                "label": "Pause writes, final copy, make it live",
+                "description": "A maintenance page shows while a final copy with the fix takes over. No orders are lost."
               }
-            ]
+            ],
+            "approver": true
           }
         ]
       }
     }
   ],
   "branches": {
-    "copy-first": {
-      "result": "billing-api fixed after one passkey. Re-check: not exposed.",
+    "rehearse": {
+      "result": "Fix rehearsed on a copy, then billing-api fixed after one passkey.",
       "family": "health-check",
       "fixture": "synthetic",
       "messages": [
         {
           "role": "user",
-          "text": "Fix: Try the fix on a copy first",
+          "text": "Strategy: Rehearse on a copy, then apply",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
               {
-                "header": "Fix",
-                "question": "billing-api runs a version with a known, actively exploited hole. How should I fix it?",
+                "header": "Strategy",
+                "question": "How should billing-api get the fix? Also possible: a route switch, a backup first, or skip.",
                 "options": [
                   {
-                    "label": "Try the fix on a copy first",
-                    "description": "A copy of billing-api gets the fix and is tested. If it works, the live app gets it too. Nothing is lost.",
+                    "label": "Rehearse on a copy, then apply",
+                    "description": "A copy gets the fix and is tested first. Rolling back to the snapshot drops orders made after it.",
                     "recommended": true
                   },
                   {
-                    "label": "Pause orders, then switch to the fixed copy",
-                    "description": "The shop shows a short maintenance page while the fixed copy takes over. No orders are lost."
+                    "label": "Apply in place, after a snapshot",
+                    "description": "For a small version bump, with no rehearsal. Rolling back to the snapshot drops orders made after it."
                   },
                   {
-                    "label": "Send visitors to the fixed copy now",
-                    "description": "Traffic moves at once, and one click moves it back. Orders made on the old app after the copy stay there."
+                    "label": "Fix a copy, then make it live",
+                    "description": "Orders placed on the live billing-api after the copy was made are lost when the copy takes over."
                   },
                   {
-                    "label": "Just tell me what is exposed",
-                    "description": "Nothing changes. You get the list."
+                    "label": "Pause writes, final copy, make it live",
+                    "description": "A maintenance page shows while a final copy with the fix takes over. No orders are lost."
                   }
-                ]
+                ],
+                "approver": true
               }
             ],
             "answers": [
               {
-                "selected": ["Try the fix on a copy first"]
+                "selected": ["Rehearse on a copy, then apply"]
               }
             ]
           }
         },
         {
           "role": "assistant",
-          "text": "The fix is tried on a safe copy first. The copy now runs the fixed version (v2.4.1).",
+          "text": "Two questions before the copy starts.",
+          "steps": [
+            {
+              "textChars": 37
+            }
+          ],
+          "question": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Every non-data-loss step on this repository",
+                    "description": "Bound to this plan on billing-api@fra-1."
+                  },
+                  {
+                    "label": "This strategy on every affected repository of the team"
+                  },
+                  {
+                    "label": "A standing allowance for its non-data-loss steps"
+                  }
+                ],
+                "approver": true
+              },
+              {
+                "header": "Fork egress",
+                "question": "Which network access should the rehearsal fork get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet"
+                  },
+                  {
+                    "label": "No egress (pull on the host and load)"
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Approval scope: This step only\nFork egress: Registry only",
+          "questionAnswer": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Every non-data-loss step on this repository",
+                    "description": "Bound to this plan on billing-api@fra-1."
+                  },
+                  {
+                    "label": "This strategy on every affected repository of the team"
+                  },
+                  {
+                    "label": "A standing allowance for its non-data-loss steps"
+                  }
+                ],
+                "approver": true
+              },
+              {
+                "header": "Fork egress",
+                "question": "Which network access should the rehearsal fork get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet"
+                  },
+                  {
+                    "label": "No egress (pull on the host and load)"
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["This step only"]
+              },
+              {
+                "selected": ["Registry only"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "The copy gets registry access only. Starting it on the fixed version (v2.4.1) needs one approval click.",
           "runs": [
             {
               "toolCallId": "c2",
               "runId": "run-cve-c2",
               "pathKey": "repo fork",
-              "commandLine": "rdc repo fork billing-api@fra-1 --tag fix --up",
+              "commandLine": "rdc repo fork billing-api@fra-1 --tag fix",
               "ok": true,
-              "summary": "forked billing-api@fra-1 -> billing-api:fix, started (registry-only egress)"
+              "summary": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+            }
+          ],
+          "steps": [
+            {
+              "textChars": 36,
+              "calls": [
+                {
+                  "toolCallId": "c2",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "billing-api@fra-1",
+                    "tag": "fix"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c2",
+                  "output": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+                }
+              ]
             },
+            {
+              "textChars": 67,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "billing-api:fix@fra-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your approval"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo up",
+              "params": {},
+              "positionals": {
+                "ref": "billing-api:fix@fra-1"
+              },
+              "commandLine": "rdc repo up billing-api:fix@fra-1",
+              "label": "Start the copy on the fixed image"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "The copy runs the fixed version and is not exposed.",
+          "runs": [
             {
               "toolCallId": "c3",
               "runId": "run-cve-c3",
+              "pathKey": "repo up",
+              "commandLine": "rdc repo up billing-api:fix@fra-1",
+              "ok": true,
+              "summary": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+            },
+            {
+              "toolCallId": "c4",
+              "runId": "run-cve-c4",
               "pathKey": "repo health",
               "commandLine": "rdc repo health billing-api:fix@fra-1",
               "ok": true,
               "summary": "billing-api:fix@fra-1  healthy, 4 containers running"
             },
             {
-              "toolCallId": "c4",
-              "runId": "run-cve-c4",
+              "toolCallId": "c5",
+              "runId": "run-cve-c5",
               "pathKey": "advisory check",
               "commandLine": "rdc advisory check RDC-2026-0001 billing-api:fix@fra-1",
               "ok": true,
@@ -396,39 +727,36 @@
           ],
           "steps": [
             {
-              "textChars": 39,
-              "calls": [
-                {
-                  "toolCallId": "c2",
-                  "toolName": "repo_fork",
-                  "input": {
-                    "ref": "billing-api@fra-1",
-                    "tag": "fix",
-                    "up": true
-                  },
-                  "outcome": "ok",
-                  "exitCode": 0,
-                  "handle": "run-cve-c2",
-                  "output": "forked billing-api@fra-1 -> billing-api:fix, started (registry-only egress)"
-                }
-              ]
-            },
-            {
-              "textChars": 45,
               "calls": [
                 {
                   "toolCallId": "c3",
-                  "toolName": "repo_health",
+                  "toolName": "repo_up",
                   "input": {
                     "ref": "billing-api:fix@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c3",
+                  "output": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+                }
+              ]
+            },
+            {
+              "textChars": 51,
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_health",
+                  "input": {
+                    "ref": "billing-api:fix@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c4",
                   "output": "billing-api:fix@fra-1  healthy, 4 containers running"
                 },
                 {
-                  "toolCallId": "c4",
+                  "toolCallId": "c5",
                   "toolName": "advisory_check",
                   "input": {
                     "advisory-id": "RDC-2026-0001",
@@ -436,7 +764,7 @@
                   },
                   "outcome": "ok",
                   "exitCode": 0,
-                  "handle": "run-cve-c4",
+                  "handle": "run-cve-c5",
                   "output": "billing-api:fix@fra-1  unaffected (fixed image)"
                 }
               ]
@@ -445,23 +773,23 @@
         },
         {
           "role": "assistant",
-          "text": "The copy is not exposed, so a snapshot of billing-api comes next. Starting billing-api on the fixed version needs your passkey.",
+          "text": "A snapshot of billing-api comes first. Starting billing-api on the fixed version needs your passkey.",
           "runs": [
             {
-              "toolCallId": "c5",
-              "runId": "run-cve-c5",
+              "toolCallId": "c6",
+              "runId": "run-cve-c6",
               "pathKey": "repo fork",
               "commandLine": "rdc repo fork billing-api@fra-1 --immutable --tag before-fix",
               "ok": true,
-              "summary": "forked billing-api@fra-1 -> billing-api:before-fix (immutable snapshot)"
+              "summary": "forked billing-api@fra-1 -> billing-api:before-fix (read-only snapshot)"
             }
           ],
           "steps": [
             {
-              "textChars": 66,
+              "textChars": 39,
               "calls": [
                 {
-                  "toolCallId": "c5",
+                  "toolCallId": "c6",
                   "toolName": "repo_fork",
                   "input": {
                     "ref": "billing-api@fra-1",
@@ -470,8 +798,8 @@
                   },
                   "outcome": "ok",
                   "exitCode": 0,
-                  "handle": "run-cve-c5",
-                  "output": "forked billing-api@fra-1 -> billing-api:before-fix (immutable snapshot)"
+                  "handle": "run-cve-c6",
+                  "output": "forked billing-api@fra-1 -> billing-api:before-fix (read-only snapshot)"
                 }
               ]
             },
@@ -479,7 +807,7 @@
               "textChars": 61,
               "calls": [
                 {
-                  "toolCallId": "c6",
+                  "toolCallId": "c7",
                   "toolName": "repo_up",
                   "input": {
                     "ref": "billing-api@fra-1"
@@ -504,27 +832,27 @@
         },
         {
           "role": "assistant",
-          "text": "billing-api now runs the fixed version (v2.4.1). It is no longer exposed, and the snapshot before-fix stays in case a rollback is needed.",
+          "text": "billing-api now runs the fixed version and is no longer exposed. Rolling back to before-fix would drop orders made after it.",
           "runs": [
-            {
-              "toolCallId": "c6",
-              "runId": "run-cve-c6",
-              "pathKey": "repo up",
-              "commandLine": "rdc repo up billing-api@fra-1",
-              "ok": true,
-              "summary": "billing-api@fra-1  started on the fixed image"
-            },
             {
               "toolCallId": "c7",
               "runId": "run-cve-c7",
+              "pathKey": "repo up",
+              "commandLine": "rdc repo up billing-api@fra-1",
+              "ok": true,
+              "summary": "billing-api@fra-1  started on the fixed image (v2.4.1)"
+            },
+            {
+              "toolCallId": "c8",
+              "runId": "run-cve-c8",
               "pathKey": "repo health",
               "commandLine": "rdc repo health billing-api@fra-1",
               "ok": true,
               "summary": "billing-api@fra-1  healthy, 4 containers running"
             },
             {
-              "toolCallId": "c8",
-              "runId": "run-cve-c8",
+              "toolCallId": "c9",
+              "runId": "run-cve-c9",
               "pathKey": "advisory check",
               "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1",
               "ok": true,
@@ -535,34 +863,34 @@
             {
               "calls": [
                 {
-                  "toolCallId": "c6",
+                  "toolCallId": "c7",
                   "toolName": "repo_up",
                   "input": {
                     "ref": "billing-api@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
-                  "handle": "run-cve-c6",
-                  "output": "billing-api@fra-1  started on the fixed image"
+                  "handle": "run-cve-c7",
+                  "output": "billing-api@fra-1  started on the fixed image (v2.4.1)"
                 }
               ]
             },
             {
-              "textChars": 49,
+              "textChars": 65,
               "calls": [
                 {
-                  "toolCallId": "c7",
+                  "toolCallId": "c8",
                   "toolName": "repo_health",
                   "input": {
                     "ref": "billing-api@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
-                  "handle": "run-cve-c7",
+                  "handle": "run-cve-c8",
                   "output": "billing-api@fra-1  healthy, 4 containers running"
                 },
                 {
-                  "toolCallId": "c8",
+                  "toolCallId": "c9",
                   "toolName": "advisory_check",
                   "input": {
                     "advisory-id": "RDC-2026-0001",
@@ -570,79 +898,489 @@
                   },
                   "outcome": "ok",
                   "exitCode": 0,
-                  "handle": "run-cve-c8",
+                  "handle": "run-cve-c9",
                   "output": "billing-api@fra-1  unaffected (fixed image)"
                 }
               ]
             },
             {
-              "textChars": 88
+              "textChars": 59
             }
           ]
         }
       ]
     },
-    "pause-and-switch": {
-      "result": "Orders paused for the switch and none lost. billing-api runs the fixed version.",
-      "family": "traffic",
-      "fixture": "repo-promote",
+    "in-place": {
+      "result": "billing-api fixed in place after a snapshot and one passkey.",
+      "family": "health-check",
+      "fixture": "synthetic",
       "messages": [
         {
           "role": "user",
-          "text": "Fix: Pause orders, then switch to the fixed copy",
+          "text": "Strategy: Apply in place, after a snapshot",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
               {
-                "header": "Fix",
-                "question": "billing-api runs a version with a known, actively exploited hole. How should I fix it?",
+                "header": "Strategy",
+                "question": "How should billing-api get the fix? Also possible: a route switch, a backup first, or skip.",
                 "options": [
                   {
-                    "label": "Try the fix on a copy first",
-                    "description": "A copy of billing-api gets the fix and is tested. If it works, the live app gets it too. Nothing is lost.",
+                    "label": "Rehearse on a copy, then apply",
+                    "description": "A copy gets the fix and is tested first. Rolling back to the snapshot drops orders made after it.",
                     "recommended": true
                   },
                   {
-                    "label": "Pause orders, then switch to the fixed copy",
-                    "description": "The shop shows a short maintenance page while the fixed copy takes over. No orders are lost."
+                    "label": "Apply in place, after a snapshot",
+                    "description": "For a small version bump, with no rehearsal. Rolling back to the snapshot drops orders made after it."
                   },
                   {
-                    "label": "Send visitors to the fixed copy now",
-                    "description": "Traffic moves at once, and one click moves it back. Orders made on the old app after the copy stay there."
+                    "label": "Fix a copy, then make it live",
+                    "description": "Orders placed on the live billing-api after the copy was made are lost when the copy takes over."
                   },
                   {
-                    "label": "Just tell me what is exposed",
-                    "description": "Nothing changes. You get the list."
+                    "label": "Pause writes, final copy, make it live",
+                    "description": "A maintenance page shows while a final copy with the fix takes over. No orders are lost."
                   }
-                ]
+                ],
+                "approver": true
               }
             ],
             "answers": [
               {
-                "selected": ["Pause orders, then switch to the fixed copy"]
+                "selected": ["Apply in place, after a snapshot"]
               }
             ]
           }
         },
         {
           "role": "assistant",
-          "text": "The shop now shows a maintenance page. A final copy of billing-api runs the fixed version (v2.4.1).",
+          "text": "One question before anything changes.",
+          "steps": [
+            {
+              "textChars": 37
+            }
+          ],
+          "question": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Every non-data-loss step on this repository",
+                    "description": "Bound to this plan on billing-api@fra-1."
+                  },
+                  {
+                    "label": "This strategy on every affected repository of the team"
+                  },
+                  {
+                    "label": "A standing allowance for its non-data-loss steps"
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Approval scope: This step only",
+          "questionAnswer": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Every non-data-loss step on this repository",
+                    "description": "Bound to this plan on billing-api@fra-1."
+                  },
+                  {
+                    "label": "This strategy on every affected repository of the team"
+                  },
+                  {
+                    "label": "A standing allowance for its non-data-loss steps"
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["This step only"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "A snapshot of billing-api comes first. Starting billing-api on the fixed version needs your passkey.",
           "runs": [
             {
               "toolCallId": "c2",
               "runId": "run-cve-c2",
-              "pathKey": "repo freeze",
-              "commandLine": "rdc repo freeze billing-api@fra-1 --maintenance-page",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork billing-api@fra-1 --immutable --tag before-fix",
               "ok": true,
-              "summary": "billing-api@fra-1  frozen, maintenance page on (self-thaw in 30m)"
+              "summary": "forked billing-api@fra-1 -> billing-api:before-fix (read-only snapshot)"
+            }
+          ],
+          "steps": [
+            {
+              "textChars": 39,
+              "calls": [
+                {
+                  "toolCallId": "c2",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "billing-api@fra-1",
+                    "immutable": true,
+                    "tag": "before-fix"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c2",
+                  "output": "forked billing-api@fra-1 -> billing-api:before-fix (read-only snapshot)"
+                }
+              ]
             },
+            {
+              "textChars": 61,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "billing-api@fra-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo up",
+              "params": {},
+              "positionals": {
+                "ref": "billing-api@fra-1"
+              },
+              "commandLine": "rdc repo up billing-api@fra-1",
+              "label": "Start billing-api on the fixed image"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "billing-api now runs the fixed version and is no longer exposed. Rolling back to before-fix would drop orders made after it.",
+          "runs": [
             {
               "toolCallId": "c3",
               "runId": "run-cve-c3",
-              "pathKey": "repo fork",
-              "commandLine": "rdc repo fork billing-api@fra-1 --tag fix --up",
+              "pathKey": "repo up",
+              "commandLine": "rdc repo up billing-api@fra-1",
               "ok": true,
-              "summary": "forked billing-api@fra-1 -> billing-api:fix, started (registry-only egress)"
+              "summary": "billing-api@fra-1  started on the fixed image (v2.4.1)"
+            },
+            {
+              "toolCallId": "c4",
+              "runId": "run-cve-c4",
+              "pathKey": "repo health",
+              "commandLine": "rdc repo health billing-api@fra-1",
+              "ok": true,
+              "summary": "billing-api@fra-1  healthy, 4 containers running"
+            },
+            {
+              "toolCallId": "c5",
+              "runId": "run-cve-c5",
+              "pathKey": "advisory check",
+              "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1",
+              "ok": true,
+              "summary": "billing-api@fra-1  unaffected (fixed image)"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "billing-api@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c3",
+                  "output": "billing-api@fra-1  started on the fixed image (v2.4.1)"
+                }
+              ]
+            },
+            {
+              "textChars": 65,
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_health",
+                  "input": {
+                    "ref": "billing-api@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c4",
+                  "output": "billing-api@fra-1  healthy, 4 containers running"
+                },
+                {
+                  "toolCallId": "c5",
+                  "toolName": "advisory_check",
+                  "input": {
+                    "advisory-id": "RDC-2026-0001",
+                    "refs": ["billing-api@fra-1"]
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c5",
+                  "output": "billing-api@fra-1  unaffected (fixed image)"
+                }
+              ]
+            },
+            {
+              "textChars": 59
+            }
+          ]
+        }
+      ]
+    },
+    "promote-copy": {
+      "result": "The copy with the fix is live. Orders after 14:02 are only in the backup.",
+      "family": "traffic",
+      "fixture": "repo-promote",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Strategy: Fix a copy, then make it live",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Strategy",
+                "question": "How should billing-api get the fix? Also possible: a route switch, a backup first, or skip.",
+                "options": [
+                  {
+                    "label": "Rehearse on a copy, then apply",
+                    "description": "A copy gets the fix and is tested first. Rolling back to the snapshot drops orders made after it.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Apply in place, after a snapshot",
+                    "description": "For a small version bump, with no rehearsal. Rolling back to the snapshot drops orders made after it."
+                  },
+                  {
+                    "label": "Fix a copy, then make it live",
+                    "description": "Orders placed on the live billing-api after the copy was made are lost when the copy takes over."
+                  },
+                  {
+                    "label": "Pause writes, final copy, make it live",
+                    "description": "A maintenance page shows while a final copy with the fix takes over. No orders are lost."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Fix a copy, then make it live"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "Two questions before the copy starts.",
+          "steps": [
+            {
+              "textChars": 37
+            }
+          ],
+          "question": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Every non-data-loss step on this repository",
+                    "description": "Bound to this plan on billing-api@fra-1."
+                  },
+                  {
+                    "label": "This strategy on every affected repository of the team"
+                  },
+                  {
+                    "label": "A standing allowance for its non-data-loss steps"
+                  }
+                ],
+                "approver": true
+              },
+              {
+                "header": "Fork egress",
+                "question": "Which network access should the rehearsal fork get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet"
+                  },
+                  {
+                    "label": "No egress (pull on the host and load)"
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Approval scope: This step only\nFork egress: Registry only",
+          "questionAnswer": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Every non-data-loss step on this repository",
+                    "description": "Bound to this plan on billing-api@fra-1."
+                  },
+                  {
+                    "label": "This strategy on every affected repository of the team"
+                  },
+                  {
+                    "label": "A standing allowance for its non-data-loss steps"
+                  }
+                ],
+                "approver": true
+              },
+              {
+                "header": "Fork egress",
+                "question": "Which network access should the rehearsal fork get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet"
+                  },
+                  {
+                    "label": "No egress (pull on the host and load)"
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["This step only"]
+              },
+              {
+                "selected": ["Registry only"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "The copy gets registry access only. Starting it on the fixed version (v2.4.1) needs one approval click.",
+          "runs": [
+            {
+              "toolCallId": "c2",
+              "runId": "run-cve-c2",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork billing-api@fra-1 --tag fix",
+              "ok": true,
+              "summary": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+            }
+          ],
+          "steps": [
+            {
+              "textChars": 36,
+              "calls": [
+                {
+                  "toolCallId": "c2",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "billing-api@fra-1",
+                    "tag": "fix"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c2",
+                  "output": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+                }
+              ]
+            },
+            {
+              "textChars": 67,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "billing-api:fix@fra-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your approval"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo up",
+              "params": {},
+              "positionals": {
+                "ref": "billing-api:fix@fra-1"
+              },
+              "commandLine": "rdc repo up billing-api:fix@fra-1",
+              "label": "Start the copy on the fixed image"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "The copy runs the fixed version and is not exposed.",
+          "runs": [
+            {
+              "toolCallId": "c3",
+              "runId": "run-cve-c3",
+              "pathKey": "repo up",
+              "commandLine": "rdc repo up billing-api:fix@fra-1",
+              "ok": true,
+              "summary": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
             },
             {
               "toolCallId": "c4",
@@ -665,39 +1403,20 @@
             {
               "calls": [
                 {
-                  "toolCallId": "c2",
-                  "toolName": "repo_freeze",
-                  "input": {
-                    "ref": "billing-api@fra-1",
-                    "maintenance-page": true
-                  },
-                  "outcome": "ok",
-                  "exitCode": 0,
-                  "handle": "run-cve-c2",
-                  "output": "billing-api@fra-1  frozen, maintenance page on (self-thaw in 30m)"
-                }
-              ]
-            },
-            {
-              "textChars": 39,
-              "calls": [
-                {
                   "toolCallId": "c3",
-                  "toolName": "repo_fork",
+                  "toolName": "repo_up",
                   "input": {
-                    "ref": "billing-api@fra-1",
-                    "tag": "fix",
-                    "up": true
+                    "ref": "billing-api:fix@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c3",
-                  "output": "forked billing-api@fra-1 -> billing-api:fix, started (registry-only egress)"
+                  "output": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
                 }
               ]
             },
             {
-              "textChars": 60,
+              "textChars": 51,
               "calls": [
                 {
                   "toolCallId": "c4",
@@ -728,10 +1447,76 @@
         },
         {
           "role": "assistant",
-          "text": "The copy is not exposed. Making it the live billing-api needs your passkey.",
+          "text": "Making the copy live loses orders placed on billing-api since 14:02.",
           "steps": [
             {
-              "textChars": 75,
+              "textChars": 68
+            }
+          ],
+          "question": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Data loss",
+                "question": "rdc repo promote on billing-api can lose data (certain): orders placed after 14:02 are lost unless billing-api is frozen first.",
+                "options": [
+                  {
+                    "label": "Run it and accept the loss",
+                    "proceed": true
+                  },
+                  {
+                    "label": "Freeze writes first",
+                    "description": "rdc repo freeze before the step.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Stop here"
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Data loss: Run it and accept the loss",
+          "questionAnswer": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Data loss",
+                "question": "rdc repo promote on billing-api can lose data (certain): orders placed after 14:02 are lost unless billing-api is frozen first.",
+                "options": [
+                  {
+                    "label": "Run it and accept the loss",
+                    "proceed": true
+                  },
+                  {
+                    "label": "Freeze writes first",
+                    "description": "rdc repo freeze before the step.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Stop here"
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Run it and accept the loss"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "Making the copy live changes billing-api, so it needs your passkey.",
+          "steps": [
+            {
+              "textChars": 67,
               "calls": [
                 {
                   "toolCallId": "c6",
@@ -759,7 +1544,7 @@
         },
         {
           "role": "assistant",
-          "text": "billing-api now runs the copy with the fix. The shop takes orders again, and the old data is kept as a backup fork.",
+          "text": "billing-api now runs the copy with the fix. Orders placed after 14:02 stay only in the backup fork of the old data.",
           "runs": [
             {
               "toolCallId": "c6",
@@ -772,14 +1557,6 @@
             {
               "toolCallId": "c7",
               "runId": "run-cve-c7",
-              "pathKey": "repo thaw",
-              "commandLine": "rdc repo thaw billing-api@fra-1",
-              "ok": true,
-              "summary": "billing-api@fra-1  thawed, routes restored"
-            },
-            {
-              "toolCallId": "c8",
-              "runId": "run-cve-c8",
               "pathKey": "advisory check",
               "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1",
               "ok": true,
@@ -807,17 +1584,6 @@
               "calls": [
                 {
                   "toolCallId": "c7",
-                  "toolName": "repo_thaw",
-                  "input": {
-                    "ref": "billing-api@fra-1"
-                  },
-                  "outcome": "ok",
-                  "exitCode": 0,
-                  "handle": "run-cve-c7",
-                  "output": "billing-api@fra-1  thawed, routes restored"
-                },
-                {
-                  "toolCallId": "c8",
                   "toolName": "advisory_check",
                   "input": {
                     "advisory-id": "RDC-2026-0001",
@@ -825,7 +1591,7 @@
                   },
                   "outcome": "ok",
                   "exitCode": 0,
-                  "handle": "run-cve-c8",
+                  "handle": "run-cve-c7",
                   "output": "billing-api@fra-1  unaffected (fixed image)"
                 }
               ]
@@ -837,71 +1603,229 @@
         }
       ]
     },
-    "switch-now": {
-      "result": "Visitors reach the copy with the fix. Switching back is one click.",
+    "pause-and-promote": {
+      "result": "Writes paused, no orders lost. billing-api runs the copy with the fix.",
       "family": "traffic",
-      "fixture": "repo-route-switch",
+      "fixture": "repo-promote",
       "messages": [
         {
           "role": "user",
-          "text": "Fix: Send visitors to the fixed copy now",
+          "text": "Strategy: Pause writes, final copy, make it live",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
               {
-                "header": "Fix",
-                "question": "billing-api runs a version with a known, actively exploited hole. How should I fix it?",
+                "header": "Strategy",
+                "question": "How should billing-api get the fix? Also possible: a route switch, a backup first, or skip.",
                 "options": [
                   {
-                    "label": "Try the fix on a copy first",
-                    "description": "A copy of billing-api gets the fix and is tested. If it works, the live app gets it too. Nothing is lost.",
+                    "label": "Rehearse on a copy, then apply",
+                    "description": "A copy gets the fix and is tested first. Rolling back to the snapshot drops orders made after it.",
                     "recommended": true
                   },
                   {
-                    "label": "Pause orders, then switch to the fixed copy",
-                    "description": "The shop shows a short maintenance page while the fixed copy takes over. No orders are lost."
+                    "label": "Apply in place, after a snapshot",
+                    "description": "For a small version bump, with no rehearsal. Rolling back to the snapshot drops orders made after it."
                   },
                   {
-                    "label": "Send visitors to the fixed copy now",
-                    "description": "Traffic moves at once, and one click moves it back. Orders made on the old app after the copy stay there."
+                    "label": "Fix a copy, then make it live",
+                    "description": "Orders placed on the live billing-api after the copy was made are lost when the copy takes over."
                   },
                   {
-                    "label": "Just tell me what is exposed",
-                    "description": "Nothing changes. You get the list."
+                    "label": "Pause writes, final copy, make it live",
+                    "description": "A maintenance page shows while a final copy with the fix takes over. No orders are lost."
                   }
-                ]
+                ],
+                "approver": true
               }
             ],
             "answers": [
               {
-                "selected": ["Send visitors to the fixed copy now"]
+                "selected": ["Pause writes, final copy, make it live"]
               }
             ]
           }
         },
         {
           "role": "assistant",
-          "text": "A copy of billing-api now runs the fixed version (v2.4.1). Sending visitors to it needs your passkey.",
+          "text": "Two questions before the copy starts.",
+          "steps": [
+            {
+              "textChars": 37
+            }
+          ],
+          "question": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Every non-data-loss step on this repository",
+                    "description": "Bound to this plan on billing-api@fra-1."
+                  },
+                  {
+                    "label": "This strategy on every affected repository of the team"
+                  },
+                  {
+                    "label": "A standing allowance for its non-data-loss steps"
+                  }
+                ],
+                "approver": true
+              },
+              {
+                "header": "Fork egress",
+                "question": "Which network access should the rehearsal fork get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet"
+                  },
+                  {
+                    "label": "No egress (pull on the host and load)"
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Approval scope: This step only\nFork egress: Registry only",
+          "questionAnswer": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? Steps that can lose data are always asked again when they run.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Every non-data-loss step on this repository",
+                    "description": "Bound to this plan on billing-api@fra-1."
+                  },
+                  {
+                    "label": "This strategy on every affected repository of the team"
+                  },
+                  {
+                    "label": "A standing allowance for its non-data-loss steps"
+                  }
+                ],
+                "approver": true
+              },
+              {
+                "header": "Fork egress",
+                "question": "Which network access should the rehearsal fork get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet"
+                  },
+                  {
+                    "label": "No egress (pull on the host and load)"
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["This step only"]
+              },
+              {
+                "selected": ["Registry only"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "Pausing writes and making the copy live change billing-api, so the plan waits for your passkey.",
+          "steps": [
+            {
+              "textChars": 95,
+              "calls": [
+                {
+                  "toolCallId": "c2",
+                  "toolName": "repo_freeze",
+                  "input": {
+                    "ref": "billing-api@fra-1",
+                    "maintenance-page": true
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo freeze",
+              "params": {
+                "maintenance-page": true
+              },
+              "positionals": {
+                "ref": "billing-api@fra-1"
+              },
+              "commandLine": "rdc repo freeze billing-api@fra-1 --maintenance-page",
+              "label": "Pause writes on billing-api behind a maintenance page"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "The shop shows a maintenance page while a final copy gets the fix.",
           "runs": [
             {
               "toolCallId": "c2",
               "runId": "run-cve-c2",
-              "pathKey": "repo fork",
-              "commandLine": "rdc repo fork billing-api@fra-1 --tag fix --up",
+              "pathKey": "repo freeze",
+              "commandLine": "rdc repo freeze billing-api@fra-1 --maintenance-page",
               "ok": true,
-              "summary": "forked billing-api@fra-1 -> billing-api:fix, started (registry-only egress)"
+              "summary": "billing-api@fra-1  frozen, maintenance page on (self-thaw in 30m)"
             },
             {
               "toolCallId": "c3",
               "runId": "run-cve-c3",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork billing-api@fra-1 --tag fix",
+              "ok": true,
+              "summary": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+            },
+            {
+              "toolCallId": "c4",
+              "runId": "run-cve-c4",
+              "pathKey": "repo up",
+              "commandLine": "rdc repo up billing-api:fix@fra-1",
+              "ok": true,
+              "summary": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+            },
+            {
+              "toolCallId": "c5",
+              "runId": "run-cve-c5",
               "pathKey": "repo health",
               "commandLine": "rdc repo health billing-api:fix@fra-1",
               "ok": true,
               "summary": "billing-api:fix@fra-1  healthy, 4 containers running"
             },
             {
-              "toolCallId": "c4",
-              "runId": "run-cve-c4",
+              "toolCallId": "c6",
+              "runId": "run-cve-c6",
               "pathKey": "advisory check",
               "commandLine": "rdc advisory check RDC-2026-0001 billing-api:fix@fra-1",
               "ok": true,
@@ -913,35 +1837,61 @@
               "calls": [
                 {
                   "toolCallId": "c2",
-                  "toolName": "repo_fork",
+                  "toolName": "repo_freeze",
                   "input": {
                     "ref": "billing-api@fra-1",
-                    "tag": "fix",
-                    "up": true
+                    "maintenance-page": true
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c2",
-                  "output": "forked billing-api@fra-1 -> billing-api:fix, started (registry-only egress)"
+                  "output": "billing-api@fra-1  frozen, maintenance page on (self-thaw in 30m)"
                 }
               ]
             },
             {
-              "textChars": 59,
+              "textChars": 66,
               "calls": [
                 {
                   "toolCallId": "c3",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "billing-api@fra-1",
+                    "tag": "fix"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c3",
+                  "output": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+                },
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "billing-api:fix@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c4",
+                  "output": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+                }
+              ]
+            },
+            {
+              "calls": [
+                {
+                  "toolCallId": "c5",
                   "toolName": "repo_health",
                   "input": {
                     "ref": "billing-api:fix@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
-                  "handle": "run-cve-c3",
+                  "handle": "run-cve-c5",
                   "output": "billing-api:fix@fra-1  healthy, 4 containers running"
                 },
                 {
-                  "toolCallId": "c4",
+                  "toolCallId": "c6",
                   "toolName": "advisory_check",
                   "input": {
                     "advisory-id": "RDC-2026-0001",
@@ -949,141 +1899,149 @@
                   },
                   "outcome": "ok",
                   "exitCode": 0,
-                  "handle": "run-cve-c4",
+                  "handle": "run-cve-c6",
                   "output": "billing-api:fix@fra-1  unaffected (fixed image)"
                 }
               ]
-            },
-            {
-              "textChars": 42,
-              "calls": [
-                {
-                  "toolCallId": "c5",
-                  "toolName": "repo_route_switch",
-                  "input": {
-                    "parent": "billing-api@fra-1",
-                    "to": "billing-api:fix@fra-1"
-                  },
-                  "outcome": "held",
-                  "reason": "Waiting for your passkey"
-                }
-              ]
-            }
-          ],
-          "suggestions": [
-            {
-              "pathKey": "repo route switch",
-              "params": {
-                "to": "billing-api:fix@fra-1"
-              },
-              "positionals": {
-                "parent": "billing-api@fra-1"
-              },
-              "commandLine": "rdc repo route switch billing-api@fra-1 --to billing-api:fix@fra-1",
-              "label": "Send visitors to the copy with the fix"
             }
           ]
         },
         {
           "role": "assistant",
-          "text": "Visitors now reach the copy with the fix at billing-api's usual address. Switch back returns them to the old app at once.",
+          "text": "The copy is not exposed, so it becomes the live billing-api. The shop takes orders again, and the old data stays as a backup fork.",
           "runs": [
             {
-              "toolCallId": "c5",
-              "runId": "run-cve-c5",
-              "pathKey": "repo route switch",
-              "commandLine": "rdc repo route switch billing-api@fra-1 --to billing-api:fix@fra-1",
+              "toolCallId": "c7",
+              "runId": "run-cve-c7",
+              "pathKey": "repo promote",
+              "commandLine": "rdc repo promote billing-api:fix@fra-1",
               "ok": true,
-              "summary": "billing-api@fra-1  routes -> billing-api:fix (same hostnames and certificates)"
+              "summary": "billing-api:fix promoted to billing-api@fra-1; old data kept as a backup fork"
+            },
+            {
+              "toolCallId": "c8",
+              "runId": "run-cve-c8",
+              "pathKey": "repo thaw",
+              "commandLine": "rdc repo thaw billing-api@fra-1",
+              "ok": true,
+              "summary": "billing-api@fra-1  thawed, routes restored"
+            },
+            {
+              "toolCallId": "c9",
+              "runId": "run-cve-c9",
+              "pathKey": "advisory check",
+              "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1",
+              "ok": true,
+              "summary": "billing-api@fra-1  unaffected (fixed image)"
             }
           ],
           "steps": [
             {
+              "textChars": 61,
               "calls": [
                 {
-                  "toolCallId": "c5",
-                  "toolName": "repo_route_switch",
+                  "toolCallId": "c7",
+                  "toolName": "repo_promote",
                   "input": {
-                    "parent": "billing-api@fra-1",
-                    "to": "billing-api:fix@fra-1"
+                    "fork-ref": "billing-api:fix@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
-                  "handle": "run-cve-c5",
-                  "output": "billing-api@fra-1  routes -> billing-api:fix (same hostnames and certificates)"
+                  "handle": "run-cve-c7",
+                  "output": "billing-api:fix promoted to billing-api@fra-1; old data kept as a backup fork"
                 }
               ]
             },
             {
-              "textChars": 121
-            }
-          ],
-          "suggestions": [
-            {
-              "pathKey": "repo route reset",
-              "params": {},
-              "positionals": {
-                "parent": "billing-api@fra-1"
-              },
-              "commandLine": "rdc repo route reset billing-api@fra-1",
-              "label": "Switch back"
+              "textChars": 69,
+              "calls": [
+                {
+                  "toolCallId": "c8",
+                  "toolName": "repo_thaw",
+                  "input": {
+                    "ref": "billing-api@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c8",
+                  "output": "billing-api@fra-1  thawed, routes restored"
+                },
+                {
+                  "toolCallId": "c9",
+                  "toolName": "advisory_check",
+                  "input": {
+                    "advisory-id": "RDC-2026-0001",
+                    "refs": ["billing-api@fra-1"]
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c9",
+                  "output": "billing-api@fra-1  unaffected (fixed image)"
+                }
+              ]
             }
           ]
         }
       ]
     },
-    "report": {
-      "result": "Listed only: billing-api is exposed, mail is not. Nothing changed.",
+    "skip": {
+      "result": "Skipped with a reason. Nothing changed, billing-api stays exposed.",
       "family": null,
       "fixture": null,
       "messages": [
         {
           "role": "user",
-          "text": "Fix: Just tell me what is exposed",
+          "text": "Strategy: Skip for now, we patch at the weekend",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
               {
-                "header": "Fix",
-                "question": "billing-api runs a version with a known, actively exploited hole. How should I fix it?",
+                "header": "Strategy",
+                "question": "How should billing-api get the fix? Also possible: a route switch, a backup first, or skip.",
                 "options": [
                   {
-                    "label": "Try the fix on a copy first",
-                    "description": "A copy of billing-api gets the fix and is tested. If it works, the live app gets it too. Nothing is lost.",
+                    "label": "Rehearse on a copy, then apply",
+                    "description": "A copy gets the fix and is tested first. Rolling back to the snapshot drops orders made after it.",
                     "recommended": true
                   },
                   {
-                    "label": "Pause orders, then switch to the fixed copy",
-                    "description": "The shop shows a short maintenance page while the fixed copy takes over. No orders are lost."
+                    "label": "Apply in place, after a snapshot",
+                    "description": "For a small version bump, with no rehearsal. Rolling back to the snapshot drops orders made after it."
                   },
                   {
-                    "label": "Send visitors to the fixed copy now",
-                    "description": "Traffic moves at once, and one click moves it back. Orders made on the old app after the copy stay there."
+                    "label": "Fix a copy, then make it live",
+                    "description": "Orders placed on the live billing-api after the copy was made are lost when the copy takes over."
                   },
                   {
-                    "label": "Just tell me what is exposed",
-                    "description": "Nothing changes. You get the list."
+                    "label": "Pause writes, final copy, make it live",
+                    "description": "A maintenance page shows while a final copy with the fix takes over. No orders are lost."
                   }
-                ]
+                ],
+                "approver": true
               }
             ],
             "answers": [
               {
-                "selected": ["Just tell me what is exposed"]
+                "selected": [],
+                "other": "Skip for now, we patch at the weekend"
               }
             ]
           }
         },
         {
           "role": "assistant",
-          "text": "billing-api@fra-1 is exposed (listed in CISA KEV), and mail@fra-1 is not. Nothing was changed.",
+          "text": "Skipped with your reason, and nothing was changed. billing-api stays exposed until it gets the fix.",
           "steps": [
             {
-              "textChars": 94
+              "textChars": 99
             }
           ]
         }
       ]
     }
+  },
+  "typedOrder": {
+    "text": "Skip for now, we patch at the weekend",
+    "branch": "skip"
   }
 }

@@ -10,8 +10,7 @@
  * and its options (at least 5 s). The VISITOR picks: a click on an option, or its number key, plays that answer's
  * path to its end (and plays on if autoplay was paused by a step). Nobody picks: the cue says the demo answers
  * ("Picking the recommended answer"), then the simulated pointer (the passkey moment's pointer and press, live.css
- * .lv-moment) glides to the recommended option and clicks it; on the backup chat the simulated person instead
- * types its own order into "Something else" ("Typing a different answer") and submits it. No countdown shows: the
+ * .lv-moment) glides to the recommended option and clicks it, on every card. No countdown shows: the
  * product has none, its "Recommended" mark is what shows. The card then leaves and the person's message shows as
  * the portal's answered record ("Asked: ... / Answered: ...", at full contrast), and the answer's run plays, with
  * its own captions, step dots, run pictures, summary card and "Result" line.
@@ -19,8 +18,9 @@
  * Until the answer, the step control shows the steps so far and "Step 2" without a total (the path's length
  * depends on the answer); from the answer on, the dots of the whole path and "Step 3 of 8".
  *
- * "Something else" is a picture of the field: on the backup chat a click on it starts the scripted order; elsewhere
- * it is disabled with a tooltip that says the demo plays the options shown. Skip and close are left out on the
+ * "Something else" is a picture of the field: on a chat with a typed order (the fix's skip with a reason) a click on
+ * it types that order ("Typing a different answer") and submits it; elsewhere it is disabled with a tooltip that
+ * says the demo plays the options shown. Skip and close are left out on the
  * site (live.css): the demo has no path for them.
  *
  * Stepping back to the card's caption shows the card unanswered again, so the visitor can pick again; a new play,
@@ -66,6 +66,7 @@ import {
   pickScript,
   recommendedIndexOf,
   runScript,
+  typedBranch,
   typesOrder,
 } from './question-path';
 import type { CardWords } from './step-captions';
@@ -116,13 +117,14 @@ export default function QuestionChat(props: QuestionChatProps) {
     [notes, template, branch]
   );
   const pathRuns = useMemo(() => pathRunsOf(runs, template?.id, branch), [runs, template, branch]);
-  const pickingMs = template ? pickingMsOf(template) : 0;
+  const pickingMs = template ? pickingMsOf(template, branch) : 0;
   const decorate = useCallback((plan: LivePlan) => askPlanOf(plan, pickingMs), [pickingMs]);
   const dock = (context: DockContext) =>
     template && (
       <QuestionDock
         context={context}
         chat={template}
+        branch={branch}
         onChoose={setChoice}
         placeholder={placeholder}
         words={captions?.card}
@@ -248,7 +250,8 @@ function useOptionKeys(
 function useCardTimeline(
   context: DockContext,
   chat: LiveChatData,
-  onChoose: (branch: string | undefined) => void
+  onChoose: (branch: string | undefined) => void,
+  typing: boolean
 ) {
   const { plan, state, setState, reduced } = context;
   const askAt = askAtOf(plan.frames[state.chat] ?? []);
@@ -259,15 +262,17 @@ function useCardTimeline(
     if (reduced && askAt >= 0) setState({ chat: state.chat, phase: 'reveal', n: askAt });
   }, [state, reduced, askAt, setState, onChoose]);
   const fallback = defaultBranchOf(chat);
+  // The visitor's own "Something else" order keeps its path; nobody's pick plays the recommended answer.
   useEffect(() => {
-    if (beat === 'picking') onChoose(fallback);
-  }, [beat, fallback, onChoose]);
+    if (beat === 'picking' && !typing) onChoose(fallback);
+  }, [beat, fallback, onChoose, typing]);
   return { askAt, beat };
 }
 
 /**
  * What the visitor's input does: a pick plays its answer (from the answer on, or its end frame under reduced
- * motion) and plays on; "Something else" on the backup chat starts the scripted order, and its Submit sends it.
+ * motion) and plays on; "Something else" on a chat with a typed order starts the scripted order, and its Submit
+ * sends it.
  */
 function useCardPicks(
   context: DockContext,
@@ -333,6 +338,7 @@ function AskCue({
 function QuestionDock({
   context,
   chat,
+  branch,
   onChoose,
   placeholder,
   words,
@@ -340,15 +346,18 @@ function QuestionDock({
 }: {
   context: DockContext;
   chat: LiveChatData;
+  branch: string | undefined;
   onChoose: (branch: string | undefined) => void;
   placeholder: string;
   words: CardWords | undefined;
   otherTitle: string;
 }) {
   const { t } = useTranslation('aiChat');
+  // The field takes a typed order when the chat has one; the picking beat types it only on that order's path.
+  const typing = typedBranch(chat, branch);
   const { plan, state, view, reduced } = context;
   const cardRef = useRef<HTMLDivElement>(null);
-  const timeline = useCardTimeline(context, chat, onChoose);
+  const timeline = useCardTimeline(context, chat, onChoose, typing);
   const { beat } = timeline;
   const { pickOption, startOrder, submitOrder } = useCardPicks(context, chat, onChoose, timeline);
   // The card as drawn: the asking reply of the frame, its region names filled.
@@ -358,7 +367,7 @@ function QuestionDock({
   const recommended = recommendedIndexOf(chat);
   const typed = typesOrder(chat);
   const text = chat.typedOrder?.text ?? '';
-  const act = usePickAct(beat === 'picking', reduced, typed, text.length);
+  const act = usePickAct(beat === 'picking', reduced, typing, text.length);
   useOptionKeys(cardRef, question !== undefined, question?.options.length ?? 0, pickOption);
 
   return (
@@ -375,8 +384,8 @@ function QuestionDock({
         >
           <QuestionCardView
             questions={[question]}
-            selected={selectedOf(reduced, act, typed, question.options[recommended]?.label)}
-            other={typed && beat === 'picking' ? text.slice(0, act.chars) : ''}
+            selected={selectedOf(reduced, act, typing, question.options[recommended]?.label)}
+            other={typing && beat === 'picking' ? text.slice(0, act.chars) : ''}
             otherDisabled={!typed}
             {...(typed ? {} : { otherTitle })}
             autoFocus={false}
@@ -384,7 +393,7 @@ function QuestionDock({
             onOther={startOrder}
             onSubmit={submitOrder}
           />
-          <AskCue beat={beat} typed={typed} words={words} />
+          <AskCue beat={beat} typed={typing} words={words} />
           {beat === 'picking' && !reduced && (
             <PickPointer cardRef={cardRef} act={act} option={recommended} />
           )}

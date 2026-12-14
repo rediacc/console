@@ -102,15 +102,23 @@ export function recommendedIndexOf(chat: AskingChat): number {
   return askedOf(chat)?.options.findIndex((o) => o.recommended === true) ?? -1;
 }
 
-/** Whether the chat's default is its typed order (the simulated person types into "Something else"). */
+/**
+ * Whether the chat has a typed order (the "Something else" field types it when the visitor presses the field). It
+ * is never the default: the demo itself always picks the recommended option (cards v2, 2026-12-14: the fix card's
+ * own answer is the skip with a reason, which must not play by itself).
+ */
 export function typesOrder(chat: AskingChat): boolean {
   const branch = chat.typedOrder?.branch;
   return branch !== undefined && chat.branches?.[branch] !== undefined;
 }
 
-/** The branch a path plays when nobody picks: the typed order's, else the recommended option's, else the first. */
+/** Whether `branch` is the chat's typed order (its picking beat types the order instead of clicking). */
+export function typedBranch(chat: AskingChat, branch: string | undefined): boolean {
+  return branch !== undefined && typesOrder(chat) && chat.typedOrder?.branch === branch;
+}
+
+/** The branch a path plays when nobody picks: the recommended option's, else the first. */
 export function defaultBranchOf(chat: AskingChat): string | undefined {
-  if (typesOrder(chat)) return chat.typedOrder?.branch;
   const recommended = optionBranchesOf(chat)[recommendedIndexOf(chat)];
   return recommended ?? Object.keys(chat.branches ?? {})[0];
 }
@@ -133,9 +141,9 @@ export function pathChatOf<C extends AskingChat>(chat: C, branch?: string): C & 
   };
 }
 
-/** How long the picking beat runs for the chat's default: a click, or the typed order and its Submit. */
-export function pickingMsOf(chat: AskingChat): number {
-  if (!typesOrder(chat)) return ASK_TIMING.pick;
+/** How long the picking beat runs for a path: a click, or the typed order and its Submit. */
+export function pickingMsOf(chat: AskingChat, branch?: string): number {
+  if (!typedBranch(chat, branch)) return ASK_TIMING.pick;
   return typedEndOf(chat.typedOrder?.text.length ?? 0) + ASK_TIMING.submitEnd;
 }
 
@@ -144,9 +152,18 @@ export function typedEndOf(chars: number): number {
   return ASK_TIMING.typeStart + chars * ASK_TIMING.perChar;
 }
 
-/** The asking frame of a chat's frames: the last whose newest message asks (-1 without a card). */
+/**
+ * The asking frame of a chat's frames: the last frame of the first reply that asks (-1 without a card). A later
+ * reply of an answer may ask a follow-up card (the fix's approval scope and egress, a data-loss step): it is drawn
+ * as asked and answered in the messages, never docked.
+ */
 export function askingIndexOf(frames: readonly ChatFrame[]): number {
-  return frames.findLastIndex((f) => f.messages.at(-1)?.question !== undefined);
+  const first = frames.findIndex((f) => f.messages.at(-1)?.question !== undefined);
+  if (first < 0) return -1;
+  const count = frames[first]?.messages.length;
+  let at = first;
+  while (frames[at + 1]?.messages.length === count) at += 1;
+  return at;
 }
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
@@ -188,7 +205,8 @@ export function askPlanOf(plan: LivePlan, pickingMs: number): LivePlan {
 
 /** The frames a chat's path plays, card beats included (the server's caption cues, a pick's end frame). */
 export function pathFramesOf(chat: AskingChat, branch?: string): AskFrame[] {
-  return askFramesOf(framesOf(pathChatOf(chat, branch).messages), pickingMsOf(chat));
+  const path = pathChatOf(chat, branch);
+  return askFramesOf(framesOf(path.messages), pickingMsOf(chat, path.path));
 }
 
 /** The asking frame of a path's frames, card beats included (-1 without a card). */
@@ -234,6 +252,9 @@ export type CueAnchor =
   | 'approval'
   | 'resolved'
   | 'end'
+  | 'lastHeld'
+  | 'lastApproval'
+  | `ask:${string}`
   | `row:${string}`;
 
 const hasCall = (frame: ChatFrame, id: string): boolean =>
@@ -249,6 +270,14 @@ export function cueOf(frames: readonly AskFrame[], anchor: CueAnchor): number {
   if (anchor === 'end') return frames.length - 1;
   if (anchor === 'held' || anchor === 'approval' || anchor === 'resolved')
     return frames.findIndex((f) => f[anchor] === true);
+  // A path with two holds (the fix's click on the copy, then the passkey on production): the second's beats.
+  if (anchor === 'lastHeld') return frames.findLastIndex((f) => f.held === true);
+  if (anchor === 'lastApproval') return frames.findLastIndex((f) => f.approval === true);
+  // A follow-up card of an answer (its tool call id): the first frame its asking reply shows.
+  if (anchor.startsWith('ask:')) {
+    const card = anchor.slice('ask:'.length);
+    return frames.findIndex((f) => f.messages.at(-1)?.question?.toolCallId === card);
+  }
   const id = anchor.slice('row:'.length);
   return frames.findIndex((f) => hasCall(f, id));
 }

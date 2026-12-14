@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sampleChats } from '../../../data/sample-chats';
+import { SampleChatSchema, sampleChats } from '../../../data/sample-chats';
+import safeOs from '../../../data/sample-chats/solutions/safe-os-testing.json';
 import {
   delayOf,
   initialState,
@@ -32,24 +33,35 @@ import {
   pickScript,
   recommendedIndexOf,
   runScript,
+  typedBranch,
   typedEndOf,
   typesOrder,
 } from '../question-path';
 import { CAPTION_SETS, STORY_CAPTIONS } from '../step-captions';
 
-const carded = sampleChats.filter((chat) => chat.trunk && chat.branches);
+// The card chats (cards v2, 2026-12-14): the fix of the main chats and the OS update of the safe-os-testing page.
+const carded = [
+  ...sampleChats.filter((chat) => chat.trunk && chat.branches),
+  SampleChatSchema.parse(safeOs),
+];
 const chatOf = (id: string) => {
   const chat = carded.find((c) => c.id === id);
   if (!chat) throw new Error(`no card chat ${id}`);
   return chat;
 };
 const cve = chatOf('fix-a-cve');
-const backups = chatOf('check-backups');
-const move = chatOf('move-a-repo');
+const os = chatOf('safe-os-testing');
+const plainOf = (id: string) => {
+  const chat = sampleChats.find((c) => c.id === id);
+  if (!chat) throw new Error(`no chat ${id}`);
+  return chat;
+};
+const backups = plainOf('check-backups');
+const move = plainOf('move-a-repo');
 
 /** A story plan of one chat's path, as QuestionChat.tsx builds it. */
 const planFor = (chat: (typeof carded)[number], branch?: string): LivePlan =>
-  askPlanOf(planOf([pathChatOf(chat, branch)], true), pickingMsOf(chat));
+  askPlanOf(planOf([pathChatOf(chat, branch)], true), pickingMsOf(chat, branch));
 
 const branchesOf = (chat: (typeof carded)[number]) => Object.keys(chat.branches ?? {});
 const byName = (a: string | undefined, b: string | undefined) => (a ?? '').localeCompare(b ?? '');
@@ -73,16 +85,16 @@ function overlayFamilyOf(dir: string, key: string): string | undefined {
 }
 
 describe('the question card path', () => {
-  it('gives the three card chats a default: the typed order on the backup chat, else the recommended', () => {
-    expect(carded.map((c) => c.id).sort(byName)).toEqual([
-      'check-backups',
-      'fix-a-cve',
-      'move-a-repo',
-    ]);
-    expect(defaultBranchOf(backups)).toBe('typed');
-    expect(typesOrder(backups)).toBe(true);
-    expect(defaultBranchOf(cve)).toBe('copy-first');
-    expect(defaultBranchOf(move)).toBe('snapshot-first');
+  it('gives the card chats the recommended answer as their default, never the typed order', () => {
+    expect(carded.map((c) => c.id).sort(byName)).toEqual(['fix-a-cve', 'safe-os-testing']);
+    expect(backups.trunk).toBeUndefined();
+    expect(move.trunk).toBeUndefined();
+    // The fix's own answer (the skip with a reason) plays only when the visitor presses "Something else".
+    expect(typesOrder(cve)).toBe(true);
+    expect(defaultBranchOf(cve)).toBe('rehearse');
+    expect(typedBranch(cve, 'skip')).toBe(true);
+    expect(typedBranch(cve, 'rehearse')).toBe(false);
+    expect(defaultBranchOf(os)).toBe('in-place');
     expect(recommendedIndexOf(cve)).toBe(0);
   });
 
@@ -123,7 +135,7 @@ describe('the question card path', () => {
       expect(asking).toMatchObject({ ask: 'asking' });
       expect(asking.ms).toBeGreaterThanOrEqual(ASK_TIMING.askMin);
       expect(asking.ms).toBeLessThanOrEqual(ASK_TIMING.askMax);
-      expect(picking).toMatchObject({ ask: 'picking', ms: pickingMsOf(chat) });
+      expect(picking).toMatchObject({ ask: 'picking', ms: pickingMsOf(chat, branch) });
       expect(picking.messages).toEqual(asking.messages);
       // The answer is the person's message with the answered record, then the branch to its last message.
       const own = chat.branches?.[branch]?.messages ?? [];
@@ -140,7 +152,7 @@ describe('the question card path', () => {
   );
 
   it('waits on the person: no Running state, its own time, never cut by the tour pace', () => {
-    const tour = askPlanOf(planOf([pathChatOf(cve)]), pickingMsOf(cve));
+    const tour = askPlanOf(planOf([pathChatOf(cve)]), pickingMsOf(cve, 'rehearse'));
     const at = askAtOf(tour.frames[0] ?? []);
     for (const n of [at, at + 1]) {
       const state: LiveState = { chat: 0, phase: 'reveal', n };
@@ -164,28 +176,30 @@ describe('the question card path', () => {
   });
 
   it('picks: the answer next, or under reduced motion the branch end frame', () => {
-    const plan = planFor(cve, 'report');
+    const plan = planFor(cve, 'skip');
     const at = askAtOf(plan.frames[0] ?? []);
     expect(pickedStateOf(plan, 0, false, 99)).toEqual({ chat: 0, phase: 'reveal', n: at + 2 });
-    const end = pathFramesOf(cve, 'switch-now').length - 1;
+    const end = pathFramesOf(cve, 'promote-copy').length - 1;
     expect(pickedStateOf(plan, 0, true, end)).toEqual({ chat: 0, phase: 'reveal', n: end });
   });
 
   it('steps back to the card unanswered, so the visitor can pick again', () => {
-    const cues = pathCuesOf(cve)?.['pause-and-switch']?.cues ?? [];
-    const plan = planFor(cve, 'pause-and-switch');
+    const cues = pathCuesOf(cve)?.['pause-and-promote']?.cues ?? [];
+    const plan = planFor(cve, 'pause-and-promote');
     const card = seekBeat(plan, 0, 1, cues);
     expect(askBeatOf(plan, card)).toBe('asking');
     expect(viewOf(card, plan).messages.at(-1)?.question).toBeDefined();
     // A new pick there plays the new branch from its answer.
-    const replan = planFor(cve, 'report');
+    const replan = planFor(cve, 'in-place');
     const next = pickedStateOf(replan, 0, false, 0);
-    expect(viewOf(next, replan).messages.at(-1)?.text).toBe('Fix: Just tell me what is exposed');
+    expect(viewOf(next, replan).messages.at(-1)?.text).toBe(
+      'Strategy: Apply in place, after a snapshot'
+    );
   });
 
   it('opens a new play unanswered: the default path again', () => {
-    expect(pathChatOf(cve, undefined).path).toBe('copy-first');
-    expect(pathChatOf(cve, 'no-such-branch').path).toBe('copy-first');
+    expect(pathChatOf(cve, undefined).path).toBe('rehearse');
+    expect(pathChatOf(cve, 'no-such-branch').path).toBe('rehearse');
     const plain = sampleChats.find((c) => !c.trunk);
     if (plain) expect(pathChatOf(plain, 'x')).toBe(plain);
   });
@@ -215,7 +229,7 @@ describe('the idle pick (fake timers)', () => {
         if (askBeatOf(out.plan, out.state) === 'picking') {
           out.branch = defaultBranchOf(chat);
           out.plan = planFor(chat, out.branch);
-          const typed = typesOrder(chat);
+          const typed = typedBranch(chat, out.branch);
           out.stop = runScript(pickScript(typed, chat.typedOrder?.text.length ?? 0), (a) => {
             out.act = { ...out.act, ...a };
           });
@@ -228,7 +242,7 @@ describe('the idle pick (fake timers)', () => {
   }
 
   it('leaves the card alone about 4 s, then the pointer clicks the recommended option', () => {
-    const run = drive(cve, 'report');
+    const run = drive(cve, 'skip');
     const ask = run.plan.frames[0]?.[run.state.n]?.ms ?? 0;
     vi.advanceTimersByTime(ASK_TIMING.askMin - 1);
     expect(askBeatOf(run.plan, run.state)).toBe('asking');
@@ -239,27 +253,29 @@ describe('the idle pick (fake timers)', () => {
     vi.advanceTimersByTime(ASK_TIMING.select);
     expect(run.act.picked).toBe(true);
     vi.advanceTimersByTime(ASK_TIMING.pick);
-    expect(run.branch).toBe('copy-first');
-    const answer = viewOf(run.state, run.plan).messages.at(-1);
-    expect(answer?.questionAnswer?.answers[0]?.selected).toEqual(['Try the fix on a copy first']);
+    expect(run.branch).toBe('rehearse');
+    const answer = viewOf(run.state, run.plan).messages.find(
+      (m) => m.questionAnswer?.toolCallId === 'q1'
+    );
+    expect(answer?.questionAnswer?.answers[0]?.selected).toEqual([
+      'Rehearse on a copy, then apply',
+    ]);
     run.stop();
   });
 
-  it('types the order into "Something else" on the backup chat, then submits it', () => {
-    const run = drive(backups, undefined);
-    const ask = run.plan.frames[0]?.[run.state.n]?.ms ?? 0;
-    const text = backups.typedOrder?.text ?? '';
-    vi.advanceTimersByTime(ask + ASK_TIMING.move);
-    expect(run.act.aim).toBe('other');
-    vi.advanceTimersByTime(typedEndOf(text.length) - ASK_TIMING.move);
-    expect(run.act.chars).toBe(text.length);
-    vi.advanceTimersByTime(ASK_TIMING.submitMove);
-    expect(run.act.aim).toBe('submit');
-    vi.advanceTimersByTime(ASK_TIMING.submitEnd - ASK_TIMING.submitMove);
-    expect(run.act.picked).toBe(true);
-    const answer = viewOf(run.state, run.plan).messages.at(-1);
+  it('types the skip into "Something else" only on its own path, then submits it', () => {
+    const text = cve.typedOrder?.text ?? '';
+    expect(pickingMsOf(cve, 'skip')).toBe(typedEndOf(text.length) + ASK_TIMING.submitEnd);
+    expect(pickingMsOf(cve, 'rehearse')).toBe(ASK_TIMING.pick);
+    const acts: Partial<PickAct>[] = [];
+    const stop = runScript(pickScript(true, text.length), (a) => acts.push(a));
+    vi.advanceTimersByTime(pickingMsOf(cve, 'skip'));
+    const act = acts.reduce<PickAct>((sum, a) => ({ ...sum, ...a }), IDLE_ACT);
+    expect(act).toMatchObject({ aim: 'submit', picked: true, chars: text.length });
+    const end = pathFramesOf(cve, 'skip').at(-1)?.messages ?? [];
+    const answer = end.find((m) => m.questionAnswer);
     expect(answer?.questionAnswer?.answers[0]?.other).toBe(text);
-    run.stop();
+    stop();
   });
 });
 
@@ -312,9 +328,8 @@ describe('the run picture row', () => {
     for (const key of keys) expect(PATH_FAMILY[key], key).toBe(overlayFamilyOf(overlayDir, key));
   });
 
-  it('plays a move under the move, after its snapshot fork; a backup under the snapshot', () => {
-    const snap = move.branches?.['snapshot-first']?.messages ?? [];
-    expect(pictureRunOf(snap, 'transfer')?.toolCallId).toBe('c2');
+  it('plays a move under the move, after its target check; a backup under the snapshot', () => {
+    expect(pictureRunOf(move.messages, 'transfer')?.toolCallId).toBe('c2');
     expect(pictureRunOf(backups.messages, 'backup-vault')?.toolCallId).toBe('c2');
     // No run of the family: the first run.
     expect(pictureRunOf(cve.messages, 'transfer')?.toolCallId).toBe('c1');

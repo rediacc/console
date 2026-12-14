@@ -85,21 +85,23 @@ describe('sample chats', () => {
     });
   });
 
-  it('rehearses the CVE fix on its own and holds only production for the passkey', () => {
+  it('rehearses the CVE fix: the fork runs, its start waits for a click, production for the passkey', () => {
     const chat = sampleChats.find((c) => c.id === 'fix-a-cve');
     const outcomes = (chat?.messages ?? [])
       .flatMap(callsOf)
-      .map((c) => `${c.toolCallId}:${c.outcome}`);
+      .map((c) => `${c.toolCallId}:${c.outcome}${c.outcome === 'held' ? ` ${c.reason}` : ''}`);
     expect(outcomes).toEqual([
       'c1:ok',
       'c2:ok',
+      'c3:held Waiting for your approval',
       'c3:ok',
       'c4:ok',
       'c5:ok',
-      'c6:held',
       'c6:ok',
+      'c7:held Waiting for your passkey',
       'c7:ok',
       'c8:ok',
+      'c9:ok',
     ]);
   });
 

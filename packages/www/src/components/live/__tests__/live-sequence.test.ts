@@ -1,6 +1,7 @@
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
 import { describe, expect, it } from 'vitest';
 import { heroChats as sampleChats } from '../../../data/sample-chats';
+import { CLICK_REASON } from '../hold-reasons';
 import {
   captionOf,
   contentOf,
@@ -57,6 +58,9 @@ function playOneLoop() {
   return { started, typed, total, phases: states.map((s) => s.phase), before };
 }
 
+/** Whether a message holds a call for an approval. */
+const holdsACall = (m: AiMessageBody) => callsOf(m).some((c) => c.outcome === 'held');
+
 describe('live chat sequence (tour)', () => {
   it('starts on the first chat complete: the server render and the reduced-motion view', () => {
     const state = initialState(plan);
@@ -71,7 +75,9 @@ describe('live chat sequence (tour)', () => {
     for (const [i, chat] of sampleChats.entries()) {
       const chatFrames = plan.frames[i] ?? [];
       expect(chatFrames[0]?.messages).toEqual([chat.messages[0]]);
-      if (chat.id !== 'fix-a-cve') expect(chatFrames.at(-1)?.messages).toEqual(chat.messages);
+      // A chat that holds a call merges its resumed row in place (resumeHeld): its last frame is shorter.
+      const holds = chat.messages.some(holdsACall);
+      if (!holds) expect(chatFrames.at(-1)?.messages).toEqual(chat.messages);
     }
     const reply = cve.messages[1];
     if (!reply) throw new Error('fix-a-cve has no reply');
@@ -177,41 +183,55 @@ describe('the vulnerability story: rehearse on a safe copy, then production afte
     messages.flatMap((m) => m.runs ?? []).find((r) => r.toolCallId === id)?.commandLine;
 
   it('checks, rehearses on its own, snapshots, waits for the passkey, then fixes production and checks again', () => {
+    const r = (n: number) => Array.from({ length: n }, (_, i) => `c${i + 1}:ok`);
     expect(frames.map((f) => rowStates(f.messages))).toEqual([
       [],
-      ['c1:ok'],
-      ['c1:ok', 'c2:ok'],
-      ['c1:ok', 'c2:ok', 'c3:ok', 'c4:ok'],
-      ['c1:ok', 'c2:ok', 'c3:ok', 'c4:ok', 'c5:ok'],
-      ['c1:ok', 'c2:ok', 'c3:ok', 'c4:ok', 'c5:ok', 'c6:held'],
-      ['c1:ok', 'c2:ok', 'c3:ok', 'c4:ok', 'c5:ok', 'c6:held'],
-      ['c1:ok', 'c2:ok', 'c3:ok', 'c4:ok', 'c5:ok', 'c6:ok'],
-      ['c1:ok', 'c2:ok', 'c3:ok', 'c4:ok', 'c5:ok', 'c6:ok', 'c7:ok', 'c8:ok'],
-      ['c1:ok', 'c2:ok', 'c3:ok', 'c4:ok', 'c5:ok', 'c6:ok', 'c7:ok', 'c8:ok'],
+      r(1),
+      // The scope and egress card is asked and answered before the copy starts.
+      r(1),
+      r(1),
+      r(2),
+      [...r(2), 'c3:held'],
+      [...r(2), 'c3:held'],
+      r(3),
+      r(5),
+      r(6),
+      [...r(6), 'c7:held'],
+      [...r(6), 'c7:held'],
+      r(7),
+      r(9),
+      r(9),
     ]);
     const marked = (key: 'held' | 'approval' | 'resolved') =>
       frames.flatMap((f, i) => (f[key] ? [i] : []));
-    expect(marked('held')).toEqual([5]);
-    expect(marked('approval')).toEqual([6]);
-    expect(marked('resolved')).toEqual([7]);
+    // Two holds: one click starts the copy, the passkey starts production.
+    expect(marked('held')).toEqual([5, 10]);
+    expect(marked('approval')).toEqual([6, 11]);
+    expect(marked('resolved')).toEqual([7, 12]);
     const last = frames.at(-1)?.messages ?? [];
-    // Strategy S1: the rehearsal fork runs the copy, the snapshot is an immutable fork, production waits.
-    expect(lineOf(last, 'c2')).toBe('rdc repo fork billing-api@fra-1 --tag fix --up');
-    expect(lineOf(last, 'c5')).toBe('rdc repo fork billing-api@fra-1 --immutable --tag before-fix');
-    expect(lineOf(last, 'c6')).toBe('rdc repo up billing-api@fra-1');
+    // Strategy S1: the rehearsal fork, its start, the snapshot (an immutable fork), production waits.
+    expect(lineOf(last, 'c2')).toBe('rdc repo fork billing-api@fra-1 --tag fix');
+    expect(lineOf(last, 'c3')).toBe('rdc repo up billing-api:fix@fra-1');
+    expect(lineOf(last, 'c6')).toBe('rdc repo fork billing-api@fra-1 --immutable --tag before-fix');
+    expect(lineOf(last, 'c7')).toBe('rdc repo up billing-api@fra-1');
+    const held = frames[5]?.messages.flatMap(callsOf).find((c) => c.outcome === 'held');
+    expect(held?.reason).toBe(CLICK_REASON);
+    const production = frames[10]?.messages.flatMap(callsOf).find((c) => c.outcome === 'held');
+    expect(production?.reason).toBe('Waiting for your passkey');
   });
 
   it('switches the held row in place, and shows the answer only after it switched', () => {
-    const [question, a1, a2, resumed] = cve.messages;
-    if (!question || !a1 || !a2 || !resumed) throw new Error('fix-a-cve has four messages');
-    const out = resumeHeld([question, a1, a2], resumed);
-    expect(out?.done[2]?.runs?.map((r) => r.toolCallId)).toEqual(['c5', 'c6']);
-    expect(out?.rest.runs?.map((r) => r.toolCallId)).toEqual(['c7', 'c8']);
+    const before = cve.messages.slice(0, 6);
+    const resumed = cve.messages[6];
+    if (before.length !== 6 || !resumed) throw new Error('fix-a-cve has seven messages');
+    const out = resumeHeld(before, resumed);
+    expect(out?.done[5]?.runs?.map((r) => r.toolCallId)).toEqual(['c6', 'c7']);
+    expect(out?.rest.runs?.map((r) => r.toolCallId)).toEqual(['c8', 'c9']);
     expect(out?.rest.text).toBe(resumed.text);
-    expect(resumeHeld([question], a1)).toBeUndefined();
+    expect(resumeHeld(cve.messages.slice(0, 1), cve.messages[1] as AiMessageBody)).toBeUndefined();
     const texts = (i: number) => frames[i]?.messages.map((m) => m.text).join(' ') ?? '';
-    expect(texts(7)).not.toContain('no longer exposed');
-    expect(texts(9)).toContain('no longer exposed');
+    expect(texts(12)).not.toContain('no longer exposed');
+    expect(texts(14)).toContain('no longer exposed');
   });
 
   it('paces the approval: waiting 3 s, the passkey moment (prompt 2 s, tick 0.4 s), Succeeded 3 s', () => {
@@ -253,14 +273,16 @@ describe('live chat sequence (story)', () => {
   it('cues each AI caption on its frame of the recommended path', () => {
     const story0 = STORY_CAPTIONS['fix-a-cve'];
     if (!story0) throw new Error('no fix-a-cve story captions');
-    expect(story0.cues).toHaveLength(8);
+    expect(story0.cues).toHaveLength(10);
     const at = (n: number) => captionOf({ chat: 0, phase: 'reveal', n }, pathStory, story0.cues);
     const frames = Array.from({ length: pathStory.frames[0]?.length ?? 0 }, (_, n) => n);
-    expect(frames.map(at)).toEqual([-1, 0, 1, 1, 1, 2, 3, 4, 5, 6, 6, 7, 7]);
+    expect(frames.map(at)).toEqual([-1, 0, 1, 1, 1, 2, 2, 3, 4, 4, 4, 5, 6, 7, 8, 8, 9, 9]);
     // The exposure caption starts with the check's row, the second with the card.
     expect(firstRowFrameOf(pathStory.frames[0] ?? [])).toBe(story0.cues[0]);
     expect(pathStory.frames[0]?.[story0.cues[1] ?? -1]?.ms).toBeGreaterThanOrEqual(4000);
-    expect(pathStory.frames[0]?.[story0.cues[6] ?? -1]?.approval).toBe(true);
+    // The click on the copy (caption 4), then the passkey on production (caption 8).
+    expect(pathStory.frames[0]?.[story0.cues[4] ?? -1]?.held).toBe(true);
+    expect(pathStory.frames[0]?.[story0.cues[8] ?? -1]?.approval).toBe(true);
   });
 });
 

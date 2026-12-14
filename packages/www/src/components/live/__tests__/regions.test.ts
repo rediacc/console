@@ -33,9 +33,16 @@ function problemsOf(templates: readonly AiMessageBody[], pair: RegionPair): stri
 function commandProblems(messages: readonly AiMessageBody[], pair: RegionPair): string[] {
   const lines = messages.flatMap((m) => m.runs ?? []).map((r) => r.commandLine ?? '');
   const wanted = `@${pair.source.id} --to ${pair.target.id}`;
+  // The move names the pair; a check before it (the target's health) names the target alone.
+  const moves = lines.filter((line) => line.includes(' migrate '));
+  const checks = lines.filter((line) => !line.includes(' migrate '));
   return [
     ...lines.filter((line) => !parseRdcCommand(line).ok).map((line) => `does not parse: ${line}`),
-    ...lines.filter((line) => !line.includes(wanted)).map((line) => `wrong pair: ${line}`),
+    ...moves.filter((line) => !line.includes(wanted)).map((line) => `wrong pair: ${line}`),
+    ...checks
+      .filter((line) => !line.endsWith(` ${pair.target.id}`))
+      .map((line) => `wrong target: ${line}`),
+    ...(moves.length === 1 ? [] : ['not one move']),
   ];
 }
 

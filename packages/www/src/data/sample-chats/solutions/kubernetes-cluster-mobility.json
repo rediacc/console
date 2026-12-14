@@ -1,12 +1,12 @@
 {
   "id": "kubernetes-cluster-mobility",
-  "title": "Move the prod cluster to Amsterdam",
-  "family": "transfer",
-  "fixture": "migrate",
-  "source": "cluster migrate --to: contract.json (\"hot pre-copy, then stop-and-restart on the destination\"); --to required (packages/cli/src/commands/cluster/index.ts:260). Fixture transfer/migrate is the repo move; the cluster overlay steps differ (overlay cluster.migrate.json).",
+  "title": "Plan the prod cluster move to Amsterdam",
+  "family": "inspect",
+  "fixture": "synthetic",
+  "source": "cluster status: contract.json (inspect). Cards v2 (2026-12-14): an agent's cluster operation needs allowClusterOps and a cluster opt-in (packages/shared/src/policy/decide.ts), and no plan brings cluster moves to the chat (alignment study rule 8), so the AI checks both clusters and suggests cluster migrate --to (contract.json: hot pre-copy, then stop-and-restart on the destination) for the team to run.",
   "intent": {
     "worry": "Our cluster has to leave this datacenter",
-    "result": "The cluster pre-copied, switched over and health-checked on the target.",
+    "result": "Both clusters checked. The move command is ready for the team to run.",
     "alternates": ["I want the cluster closer to our users", "Our hardware lease ends next month"],
     "alsoWhen": "A new site is ready and the old one closes"
   },
@@ -17,15 +17,23 @@
     },
     {
       "role": "assistant",
-      "text": "prod now runs on ams-cluster and passed its health gate. It was copied while running, then stopped briefly for the switch.",
+      "text": "ams-cluster is ready for prod. A cluster move is the team's to run, so here is the command: it copies prod while it runs, then stops it briefly for the switch.",
       "runs": [
         {
           "toolCallId": "c1",
-          "runId": "run-kubernetes-cluster-mobility-01",
-          "pathKey": "cluster migrate",
-          "commandLine": "rdc cluster migrate prod --to ams-cluster",
+          "runId": "run-k8s-c1",
+          "pathKey": "cluster status",
+          "commandLine": "rdc cluster status prod",
           "ok": true,
-          "summary": "migrated prod -> ams-cluster: pre-copy, cutover, health gate passed, source forgotten"
+          "summary": "prod  3 nodes ready, 12 repos running"
+        },
+        {
+          "toolCallId": "c2",
+          "runId": "run-k8s-c2",
+          "pathKey": "cluster status",
+          "commandLine": "rdc cluster status ams-cluster",
+          "ok": true,
+          "summary": "ams-cluster  3 nodes ready, room for prod"
         }
       ],
       "steps": [
@@ -33,20 +41,43 @@
           "calls": [
             {
               "toolCallId": "c1",
-              "toolName": "cluster_migrate",
+              "toolName": "cluster_status",
               "input": {
-                "cluster": "prod",
-                "to": "ams-cluster"
+                "cluster": "prod"
               },
               "outcome": "ok",
               "exitCode": 0,
-              "handle": "run-kubernetes-cluster-mobility-01",
-              "output": "migrated prod -> ams-cluster: pre-copy, cutover, health gate passed, source forgotten"
+              "handle": "run-k8s-c1",
+              "output": "prod  3 nodes ready, 12 repos running"
+            },
+            {
+              "toolCallId": "c2",
+              "toolName": "cluster_status",
+              "input": {
+                "cluster": "ams-cluster"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-k8s-c2",
+              "output": "ams-cluster  3 nodes ready, room for prod"
             }
           ]
         },
         {
-          "textChars": 122
+          "textChars": 159
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "cluster migrate",
+          "params": {
+            "to": "ams-cluster"
+          },
+          "positionals": {
+            "cluster": "prod"
+          },
+          "commandLine": "rdc cluster migrate prod --to ams-cluster",
+          "label": "Move prod to ams-cluster"
         }
       ]
     }

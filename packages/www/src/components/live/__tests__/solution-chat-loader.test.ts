@@ -25,6 +25,19 @@ const LABELS = { stepLabelSshConnect: 'Connect to the machine' };
  */
 const FIXTURE_NAMES = ['mail:falcon', 'bench-1', 'hunter2', 'eu-1', 'eu-2', 'snap-0001'];
 
+/**
+ * A drawn chat's one run: under the first row (`run`), or keyed by its own row when the chat first reads (`runs`,
+ * the move), with the chat's invented names and none of the fixture's.
+ */
+function expectOwnRun(loaded: Awaited<ReturnType<typeof loadSolutionChat>>) {
+  const run = loaded.run ?? Object.values(loaded.runs ?? {})[0];
+  expect(run?.family).toBe(loaded.chat.family);
+  expect(run?.events.length).toBeGreaterThan(1);
+  expect(run?.stepMs).toBeGreaterThanOrEqual(120);
+  const text = JSON.stringify(run?.events.filter((e) => e.type === 'run_data'));
+  for (const name of FIXTURE_NAMES) expect(text).not.toContain(name);
+}
+
 describe('loadSolutionChat (the real files)', () => {
   it.each(SLUGS)('%s loads its chat, its intent and its run', async (slug) => {
     const loaded = await loadSolutionChat(slug, LABELS);
@@ -40,11 +53,7 @@ describe('loadSolutionChat (the real files)', () => {
         Object.keys(loaded.chat.branches ?? {}).sort(byName)
       );
     } else if (isReplayFamily(loaded.chat.family)) {
-      expect(loaded.run?.family).toBe(loaded.chat.family);
-      expect(loaded.run?.events.length).toBeGreaterThan(1);
-      expect(loaded.run?.stepMs).toBeGreaterThanOrEqual(120);
-      const text = JSON.stringify(loaded.run?.events.filter((e) => e.type === 'run_data'));
-      for (const name of FIXTURE_NAMES) expect(text).not.toContain(name);
+      expectOwnRun(loaded);
     } else {
       // A plain answer (no family) draws the row alone.
       expect(loaded.chat.family).toBeNull();
@@ -70,12 +79,13 @@ describe('loadSolutionChat (the real files)', () => {
     ]);
   });
 
-  it('the cluster move shows no repo size or downtime', async () => {
+  it('the cluster chat reads both clusters and shows no repo size or downtime', async () => {
     const loaded = await loadSolutionChat('kubernetes-cluster-mobility', LABELS);
     const keys = (loaded.run?.events ?? []).flatMap((e) => (e.type === 'run_data' ? [e.key] : []));
     expect(keys).not.toContain('bytes');
     expect(keys).not.toContain('downtimeMs');
-    expect(keys).toEqual(expect.arrayContaining(['repo', 'source', 'target']));
+    expect(loaded.chat.family).toBe('inspect');
+    expect(keys).toContain('repo');
   });
 
   it('a ref to a chat with a question card carries its trunk, its answers, their runs and captions', async () => {
@@ -84,20 +94,19 @@ describe('loadSolutionChat (the real files)', () => {
     expect(cve.story?.set).toBe('ai');
     // The trunk's check row plays its health picture; each answer that runs a drawn family plays its own.
     expect(cve.runs?.['fix-a-cve']).toMatchObject({ family: 'health-check', at: 'c1' });
-    expect(cve.runs?.['fix-a-cve/copy-first']).toMatchObject({ family: 'health-check', at: 'c3' });
-    // Traffic is not a family the site draws (family-replay-data.ts), and the report runs nothing.
-    expect(cve.runs?.['fix-a-cve/pause-and-switch']).toBeUndefined();
-    expect(cve.runs?.['fix-a-cve/switch-now']).toBeUndefined();
-    expect(cve.runs?.['fix-a-cve/report']).toBeUndefined();
-    expect(cve.paths?.report?.cues).toEqual([1, 2, 5]);
-    // The move draws its transfer picture under the move, after the snapshot fork.
+    expect(cve.runs?.['fix-a-cve/rehearse']).toMatchObject({ family: 'health-check', at: 'c4' });
+    expect(cve.runs?.['fix-a-cve/in-place']).toMatchObject({ family: 'health-check', at: 'c4' });
+    // Traffic is not a family the site draws (family-replay-data.ts), and the skip runs nothing.
+    expect(cve.runs?.['fix-a-cve/promote-copy']).toBeUndefined();
+    expect(cve.runs?.['fix-a-cve/pause-and-promote']).toBeUndefined();
+    expect(cve.runs?.['fix-a-cve/skip']).toBeUndefined();
+    expect(cve.paths?.skip?.cues).toEqual([1, 2, 5]);
+    // The move (no card) draws its transfer picture under the move, after the target check.
     const move = await loadSolutionChat('vendor-lock-in', LABELS);
-    expect(move.runs?.['move-a-repo']).toBeUndefined();
-    expect(move.runs?.['move-a-repo/snapshot-first']).toMatchObject({
-      family: 'transfer',
-      at: 'c2',
-    });
-    const names = JSON.stringify(move.runs?.['move-a-repo/snapshot-first']?.events);
+    expect(move.chat.trunk).toBeUndefined();
+    expect(move.run).toBeUndefined();
+    expect(move.runs?.['move-a-repo/c2']).toMatchObject({ family: 'transfer', at: 'c2' });
+    const names = JSON.stringify(move.runs?.['move-a-repo/c2']?.events);
     expect(names).toContain('{source}');
     expect(names).toContain('{target}');
   });

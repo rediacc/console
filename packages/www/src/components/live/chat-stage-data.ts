@@ -109,7 +109,9 @@ export function chatRunsOf(
     const scenario = SCENARIO[chat.id] ?? 'succeeded';
     const { trunk, branches } = chat;
     if (!trunk || !branches) {
-      add(chat.id, runOfSource(chat, scenario, catalog));
+      // Under the row that plays the family (a move that first checks its target draws the move under the move).
+      const run = runOfSource(chat, scenario, catalog);
+      add(run?.at ? `${chat.id}/${run.at}` : chat.id, run);
       continue;
     }
     add(chat.id, runOfSource({ ...chat, messages: trunk }, scenario, catalog, true));
@@ -137,9 +139,10 @@ export function chatNotesOf(t: Translate): Record<string, ChatNotes> {
   // The check row is the trunk's, on every path; each answer of the card ends on its own summary.
   return {
     'fix-a-cve': { firstRow: cve('severity') },
-    'fix-a-cve/copy-first': summary('exposed', 'fixed', 'recheck'),
-    'fix-a-cve/pause-and-switch': summary('exposed', 'promoted', 'recheck'),
-    'fix-a-cve/switch-now': summary('exposed', 'switched'),
-    'fix-a-cve/report': summary('exposed', 'unchanged'),
+    'fix-a-cve/rehearse': summary('exposed', 'fixed', 'recheck'),
+    'fix-a-cve/in-place': summary('exposed', 'fixed', 'recheck'),
+    'fix-a-cve/promote-copy': summary('exposed', 'promoted', 'lostOrders', 'recheck'),
+    'fix-a-cve/pause-and-promote': summary('exposed', 'promoted', 'recheck'),
+    'fix-a-cve/skip': summary('exposed', 'unchanged'),
   };
 }

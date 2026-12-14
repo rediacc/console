@@ -19,73 +19,79 @@ type Cue = readonly [step: string, at: CueAnchor];
 /** Per chat and answer: the captions in order, each with the frame it starts at. */
 export const PATH_CAPTIONS: Readonly<Record<string, Readonly<Record<string, readonly Cue[]>>>> = {
   'fix-a-cve': {
-    'copy-first': [
+    rehearse: [
       ['exposure', 'row:c1'],
       ['asks', 'asking'],
+      ['scope', 'ask:q2'],
       ['safeCopy', 'row:c2'],
-      ['copyClean', 'row:c3'],
-      ['snapshot', 'row:c5'],
-      ['waiting', 'held'],
-      ['signs', 'approval'],
-      ['fixed', 'row:c7'],
+      ['click', 'held'],
+      ['copyClean', 'row:c4'],
+      ['snapshot', 'row:c6'],
+      ['waiting', 'lastHeld'],
+      ['signs', 'lastApproval'],
+      ['fixed', 'row:c8'],
     ],
-    'pause-and-switch': [
+    'in-place': [
       ['exposure', 'row:c1'],
       ['asks', 'asking'],
-      ['paused', 'row:c2'],
-      ['safeCopy', 'row:c3'],
-      ['copyClean', 'row:c4'],
+      ['scopeOnly', 'ask:q2'],
+      ['snapshot', 'row:c2'],
       ['waiting', 'held'],
       ['signs', 'approval'],
+      ['fixed', 'row:c4'],
+    ],
+    'promote-copy': [
+      ['exposure', 'row:c1'],
+      ['asks', 'asking'],
+      ['scope', 'ask:q2'],
+      ['safeCopy', 'row:c2'],
+      ['click', 'held'],
+      ['copyClean', 'row:c4'],
+      ['dataLoss', 'ask:q3'],
+      ['waiting', 'lastHeld'],
+      ['signs', 'lastApproval'],
+      ['promotedCopy', 'row:c7'],
+    ],
+    'pause-and-promote': [
+      ['exposure', 'row:c1'],
+      ['asks', 'asking'],
+      ['scope', 'ask:q2'],
+      ['waiting', 'held'],
+      ['signsPlan', 'approval'],
+      ['paused', 'resolved'],
+      ['safeCopy', 'row:c3'],
+      ['copyClean', 'row:c5'],
       ['promoted', 'row:c7'],
     ],
-    'switch-now': [
+    skip: [
       ['exposure', 'row:c1'],
       ['asks', 'asking'],
-      ['safeCopy', 'row:c2'],
-      ['copyClean', 'row:c3'],
+      ['skipped', 'end'],
+    ],
+  },
+  'safe-os-testing': {
+    'in-place': [
+      ['copy', 'row:c1'],
+      ['asks', 'asking'],
+      ['snapshot', 'row:c3'],
       ['waiting', 'held'],
       ['signs', 'approval'],
-      ['switched', 'resolved'],
+      ['updated', 'row:c5'],
     ],
-    report: [
-      ['exposure', 'row:c1'],
+    swap: [
+      ['copy', 'row:c1'],
       ['asks', 'asking'],
-      ['reported', 'end'],
+      ['dataLoss', 'ask:q2'],
+      ['waiting', 'held'],
+      ['signs', 'approval'],
+      ['swapped', 'resolved'],
     ],
-  },
-  'check-backups': {
-    'back-up-and-verify': [
-      ['status', 'row:c1'],
+    discard: [
+      ['copy', 'row:c1'],
       ['asks', 'asking'],
-      ['snapshot', 'row:c2'],
-      ['verify', 'row:c3'],
-    ],
-    'verify-others': [
-      ['status', 'row:c1'],
-      ['asks', 'asking'],
-      ['verify', 'row:c2'],
-    ],
-    typed: [
-      ['status', 'row:c1'],
-      ['asks', 'asking'],
-      ['snapshot', 'row:c2'],
-      ['restoreTest', 'row:c3'],
-    ],
-  },
-  'move-a-repo': {
-    'snapshot-first': [
-      ['asks', 'asking'],
-      ['moveSnap', 'row:c1'],
-      ['moving', 'row:c2'],
-    ],
-    'move-now': [
-      ['asks', 'asking'],
-      ['moving', 'row:c1'],
-    ],
-    'check-target': [
-      ['asks', 'asking'],
-      ['checkTarget', 'row:c1'],
+      ['waiting', 'held'],
+      ['signs', 'approval'],
+      ['deleted', 'resolved'],
     ],
   },
 };

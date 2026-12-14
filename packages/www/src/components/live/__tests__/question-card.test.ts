@@ -75,10 +75,9 @@ describe('the question card waits for the visitor', () => {
     }
   });
 
-  it('gives the card its cue words in the card chats caption sets only', () => {
+  it('gives the card its cue words in every caption set (a solution chat plays its card with the plain set)', () => {
     expect(captionsOf(en, 'ai').card?.yourTurn).toBe('Your turn: pick an answer');
-    expect(captionsOf(en, 'question').card?.picking).toBe('Picking the recommended answer');
-    expect(captionsOf(en, 'hero').card).toBeUndefined();
+    expect(captionsOf(en, 'hero').card?.picking).toBe('Picking the recommended answer');
     expect(Object.keys(QUESTION_TEXT)).toEqual(['otherDemo', 'yourTurn', 'picking', 'typing']);
   });
 
@@ -166,7 +165,7 @@ describe('the step count on the card chats', () => {
   it.each(carded.map((c) => [c.id, c] as const))(
     '%s: "Step 1 of N" from the first frame, N the steps of the shown path (the default answer until a pick)',
     (_id, chat) => {
-      const own = captionsOf(en, chat.id === 'fix-a-cve' ? 'ai' : 'question');
+      const own = captionsOf(en, 'ai');
       for (const [branch, path] of Object.entries(pathCuesOf(chat) ?? {})) {
         const items = path.items.map((i) => own.items[i] ?? '');
         expect(progressOf({ ...own, items }, -1).count, branch).toBe(`Step 1 of ${items.length}`);
@@ -187,17 +186,20 @@ describe('plain words on the cards and in the summaries', () => {
     return (q?.options ?? []).flatMap((o) => [o.label, o.description ?? '']);
   };
 
-  it('says "restore point" with an example, never "Snapshot first"', () => {
-    const move = carded.find((c) => c.id === 'move-a-repo');
-    const [label, line] = move ? texts(move) : [];
-    expect(label).toBe('Keep a restore point first, then move');
-    expect(line).toMatch(/for example/);
-    for (const chat of carded) expect(texts(chat).join(' ')).not.toMatch(/snapshot first/i);
+  it('never says "Snapshot first" or "Nothing is lost" (a rollback to a snapshot loses later writes)', () => {
+    for (const chat of carded) {
+      expect(texts(chat).join(' ')).not.toMatch(/snapshot first/i);
+      expect(texts(chat).join(' ')).not.toMatch(/nothing is lost/i);
+    }
   });
 
   it('names the fixed version, not the image, and "fixed copy" only on the approved CVE card', () => {
     const summaries = Object.values(CVE_SUMMARY_TEXT).map(([, text]) => text);
-    const captions = [...Object.values(CAPTION_SETS.ai), ...Object.values(CAPTION_SETS.question)];
+    const captions = [
+      ...Object.values(CAPTION_SETS.ai),
+      ...Object.values(CAPTION_SETS.backupCheck),
+      ...Object.values(CAPTION_SETS.moveCheck),
+    ];
     // The AI's words and each answer's Result line; the person's answer repeats the approved option title.
     const replies = carded.flatMap((c) => Object.values(c.branches ?? {}).flatMap(aiWordsOf));
     for (const text of [...summaries, ...captions, ...replies]) {

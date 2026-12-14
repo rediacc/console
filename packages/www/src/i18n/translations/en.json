@@ -9423,7 +9423,14 @@
         "paused": "Shop paused behind a maintenance page",
         "promoted": "The fix is live, orders reopen",
         "switched": "Visitors now reach the fixed version",
-        "reported": "Only reported, nothing changed"
+        "reported": "Only reported, nothing changed",
+        "scope": "Asks approval scope and copy network",
+        "scopeOnly": "Asks what one approval covers",
+        "click": "One click starts the copy",
+        "dataLoss": "Asks again before losing any data",
+        "signsPlan": "One passkey approves the plan",
+        "promotedCopy": "The fixed version is now live",
+        "skipped": "Skipped with a reason, nothing changed"
       },
       "forkWindows": {
         "address": "Fork live at its own address",
@@ -9440,6 +9447,28 @@
         "moving": "Copies data while mail keeps running",
         "checkTarget": "Checks the target machine, moves nothing",
         "restoreTest": "Test restore proves the backup"
+      },
+      "osUpdate": {
+        "copy": "Updates tried on a mail copy",
+        "asks": "Asks how live mail gets them",
+        "snapshot": "Snapshot before touching live mail",
+        "dataLoss": "Asks again before losing any mail",
+        "waiting": "Waiting for your passkey",
+        "signs": "Passkey signs exactly one command",
+        "updated": "Live mail updated, every message kept",
+        "swapped": "The tested copy is now live",
+        "deleted": "Copy deleted, live mail unchanged"
+      },
+      "backupCheck": {
+        "status": "Reads each repo's newest backup",
+        "snapshot": "Backs up mail, changed cells only",
+        "verify": "Reads snapshots back to verify them"
+      },
+      "moveCheck": {
+        "target": "Checks the target machine first",
+        "waiting": "The move waits for your passkey",
+        "signs": "Passkey signs exactly one command",
+        "moving": "Copies data while mail keeps running"
       }
     },
     "passkey": {
@@ -9509,8 +9538,8 @@
         "fixed": "Fixed: billing-api runs the fixed version (v2.4.1)",
         "recheck": "Re-check: not exposed",
         "promoted": "Fixed: the copy with v2.4.1 now serves as billing-api",
-        "switched": "Visitors moved to the copy with v2.4.1",
-        "unchanged": "Changed: nothing, as asked"
+        "unchanged": "Changed: nothing, as asked",
+        "lostOrders": "Orders after 14:02: only in the backup fork"
       }
     },
     "stage": {
