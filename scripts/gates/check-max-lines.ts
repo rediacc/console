@@ -74,6 +74,7 @@ import { fileURLToPath } from 'node:url';
 import { minimatch } from 'minimatch';
 import { parseSync } from 'oxc-parser';
 import { GREEN, NC, RED } from '../lib/console.js';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { exitWithMainIfEntryPoint } from '../lib/entry-point.js';
 import { reportFindings } from '../lib/findings-report.js';
 import { trackedGlob } from '../lib/tracked-glob.js';
@@ -255,13 +256,9 @@ export function checkFile(relPath: string): Finding | undefined {
 const MIN_SUBJECTS = 500;
 
 function selftest(): boolean {
-  let bad = 0;
+  const cases: ControlCase[] = [];
   const check = (label: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${label}`);
-    else {
-      console.error(`  FAIL  ${label}${detail ? `\n        ${detail}` : ''}`);
-      bad++;
-    }
+    cases.push({ name: label, ok, detail });
   };
 
   const countText = (source: string, filename = 'x.ts') => countFile(source, filename);
@@ -385,12 +382,7 @@ function selftest(): boolean {
     check(`${certCache} is in the scanned scope`, false, 'selftest fixture assumption changed');
   }
 
-  if (bad > 0) {
-    console.error(`\n${RED}✗ ${bad} self-test failure(s)${NC}`);
-    return false;
-  }
-  console.log(`${GREEN}✓ max-lines detector: self-test passed${NC}`);
-  return true;
+  return summarizeControls(cases) === 0;
 }
 
 function main(argv: string[]): number {

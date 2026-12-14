@@ -36,6 +36,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { summarizeControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { baselineAdditions } from '../lib/shrink-only-baseline.js';
 import { requireSubmodule } from '../lib/submodule-presence.js';
@@ -581,16 +582,7 @@ function selftest(): number {
     'a non-plugin diagnostic does not keep an entry alive',
     deadEntries([{ ...diag('Raw <table>', ok.file), category: 'lint/x' }], [ok], msgs).length === 1,
   ]);
-  const failed = cases.filter(([, pass]) => !pass);
-  for (const [name, pass] of cases) console.log(`  ${pass ? 'PASS' : 'FAIL'} ${name}`);
-  if (failed.length > 0) {
-    console.error(
-      `x settings-ui lint exclusions selftest: ${failed.length} of ${cases.length} case(s) failed`
-    );
-    return 1;
-  }
-  console.log(`settings-ui lint exclusions selftest: ${cases.length} case(s) passed`);
-  return 0;
+  return summarizeControls(cases.map(([name, ok]) => ({ name, ok })));
 }
 
 async function main(): Promise<number> {

@@ -61,6 +61,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { type ControlCase, runControls } from "../lib/controls.js";
 import { flattenAndHash } from "../lib/crc32.js";
 import { exitWithMainIfEntryPoint } from "../lib/entry-point.js";
 
@@ -1196,42 +1197,30 @@ const DIACRITIC_CONTROLS: {
 ];
 
 function selftest(): number {
-  let bad = 0;
+  const cases: ControlCase[] = [];
   for (const c of DIACRITIC_CONTROLS) {
     const got = isDiacriticRepair(c.was, c.now);
-    const ok = got === c.want;
-    if (!ok) bad++;
-    process.stdout.write(`  ${ok ? "PASS" : "FAIL"}  ${c.name}\n`);
+    cases.push({ name: c.name, ok: got === c.want });
   }
   for (const c of REF_MARKER_CONTROLS) {
     const got = isRefMarkerRepair(c.was, c.now, c.en);
-    const ok = got === c.want;
-    if (!ok) bad++;
-    process.stdout.write(`  ${ok ? "PASS" : "FAIL"}  ${c.name}\n`);
+    cases.push({ name: c.name, ok: got === c.want });
   }
   for (const c of SENTINEL_CONTROLS) {
     const got = isSentinelRepair(c.was, c.now, c.en);
-    const ok = got === c.want;
-    if (!ok) bad++;
-    process.stdout.write(`  ${ok ? "PASS" : "FAIL"}  ${c.name}\n`);
+    cases.push({ name: c.name, ok: got === c.want });
   }
   for (const c of NUMERIC_PARITY_CONTROLS) {
     const got = isNumericParityRepair(c.was, c.now, c.en);
-    const ok = got === c.want;
-    if (!ok) bad++;
-    process.stdout.write(`  ${ok ? "PASS" : "FAIL"}  ${c.name}\n`);
+    cases.push({ name: c.name, ok: got === c.want });
   }
   for (const c of BARE_COUNT_CONTROLS) {
     const got = isBareCountRepair(c.was, c.now, c.en);
-    const ok = got === c.want;
-    if (!ok) bad++;
-    process.stdout.write(`  ${ok ? "PASS" : "FAIL"}  ${c.name}\n`);
+    cases.push({ name: c.name, ok: got === c.want });
   }
   for (const c of RESTORE_CONTROLS) {
     const got = isRestoredToEnglish(c.now, c.enBase, c.enNow);
-    const ok = got === c.want;
-    if (!ok) bad++;
-    process.stdout.write(`  ${ok ? "PASS" : "FAIL"}  ${c.name}\n`);
+    cases.push({ name: c.name, ok: got === c.want });
   }
   {
     const key = "pricing.license";
@@ -1247,10 +1236,10 @@ function selftest(): number {
     );
     const ok =
       restore.findings.length === 0 && restore.englishRestores.length === 1;
-    if (!ok) bad++;
-    process.stdout.write(
-      `  ${ok ? "PASS" : "FAIL"}  restore-to-English on a vouched key is exempted by scanLocale\n`,
-    );
+    cases.push({
+      name: "restore-to-English on a vouched key is exempted by scanLocale",
+      ok,
+    });
     const near = scanLocale(
       "xx",
       { [key]: "1 플로팅 라이선스" },
@@ -1261,10 +1250,10 @@ function selftest(): number {
       EN_HASH,
     );
     const red = near.findings.length === 1 && near.englishRestores.length === 0;
-    if (!red) bad++;
-    process.stdout.write(
-      `  ${red ? "PASS" : "FAIL"}  CONTROL: a near-English rewrite is still RED through scanLocale\n`,
-    );
+    cases.push({
+      name: "CONTROL: a near-English rewrite is still RED through scanLocale",
+      ok: red,
+    });
   }
   // Through scanLocale too: the exemption must be WIRED, not merely correct in isolation.
   {
@@ -1280,10 +1269,10 @@ function selftest(): number {
     );
     const ok =
       wired.findings.length === 0 && wired.sentinelRepairs.length === 1;
-    if (!ok) bad++;
-    process.stdout.write(
-      `  ${ok ? "PASS" : "FAIL"}  sentinel repair on a key the base ledger vouches for is exempted by scanLocale\n`,
-    );
+    cases.push({
+      name: "sentinel repair on a key the base ledger vouches for is exempted by scanLocale",
+      ok,
+    });
     const rewrite = scanLocale(
       "xx",
       { [key]: "\u27e60\u27e7 1 플로팅 라이선스" },
@@ -1295,10 +1284,10 @@ function selftest(): number {
     );
     const red =
       rewrite.findings.length === 1 && rewrite.sentinelRepairs.length === 0;
-    if (!red) bad++;
-    process.stdout.write(
-      `  ${red ? "PASS" : "FAIL"}  CONTROL: sentinel restored plus a rewrite is still RED through scanLocale\n`,
-    );
+    cases.push({
+      name: "CONTROL: sentinel restored plus a rewrite is still RED through scanLocale",
+      ok: red,
+    });
   }
   // Numeric parity through scanLocale, on a vouched key: the real et shape exempts, 1 -> 10 stays RED.
   {
@@ -1317,10 +1306,10 @@ function selftest(): number {
     );
     const ok =
       fix.findings.length === 0 && fix.numericParityRepairs.length === 1;
-    if (!ok) bad++;
-    process.stdout.write(
-      `  ${ok ? "PASS" : "FAIL"}  numeric-parity repair on a vouched key is exempted by scanLocale\n`,
-    );
+    cases.push({
+      name: "numeric-parity repair on a vouched key is exempted by scanLocale",
+      ok,
+    });
     const lic = "pricing.license";
     const away = scanLocale(
       "xx",
@@ -1333,10 +1322,10 @@ function selftest(): number {
     );
     const red =
       away.findings.length === 1 && away.numericParityRepairs.length === 0;
-    if (!red) bad++;
-    process.stdout.write(
-      `  ${red ? "PASS" : "FAIL"}  CONTROL: "1" -> "10" against English "1" is still RED through scanLocale\n`,
-    );
+    cases.push({
+      name: "CONTROL: \"1\" -> \"10\" against English \"1\" is still RED through scanLocale",
+      ok: red,
+    });
   }
   for (const p of LEDGER_PROBES) {
     const r = scanLocale("xx", p.was, p.now, EN, EN, p.ledger, EN_HASH);
@@ -1346,14 +1335,16 @@ function selftest(): number {
     const ok =
       JSON.stringify(got) ===
       JSON.stringify([...p.want].sort((a, b) => Number(a > b) - Number(a < b)));
-    if (!ok) bad++;
-    process.stdout.write(
-      `  ${ok ? "PASS" : "FAIL"}  ${p.name}${ok ? "" : ` (reported ${JSON.stringify(got)})`}\n`,
-    );
+    cases.push({
+      name: p.name,
+      ok,
+      detail: `reported ${JSON.stringify(got)}`,
+    });
   }
-  if (bad > 0) {
+  const failed = runControls(cases);
+  if (failed > 0) {
     process.stderr.write(
-      `check-locale-only-edits: ${bad} control(s) failed; an exemption (marker, sentinel, restore-to-English, numeric parity) or the base-ledger rule cannot be trusted\n`,
+      `check-locale-only-edits: ${failed} control(s) failed; an exemption (marker, sentinel, restore-to-English, numeric parity) or the base-ledger rule cannot be trusted\n`,
     );
     return 1;
   }

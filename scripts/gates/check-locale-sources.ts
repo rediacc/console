@@ -30,6 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { excludeArgs } from '../lib/record-dirs.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -210,15 +211,13 @@ function trackedFiles(root: string): string[] {
 }
 
 function selftest(): void {
-  const failures: string[] = [];
+  const cases: ControlCase[] = [];
   const check = (name: string, actual: unknown, expected: unknown) => {
-    if (JSON.stringify(actual) === JSON.stringify(expected)) console.log(`  PASS  ${name}`);
-    else {
-      console.error(
-        `  FAIL  ${name}\n        expected ${JSON.stringify(expected)}\n        got      ${JSON.stringify(actual)}`
-      );
-      failures.push(name);
-    }
+    cases.push({
+      name,
+      ok: JSON.stringify(actual) === JSON.stringify(expected),
+      detail: `expected ${JSON.stringify(expected)}\n        got      ${JSON.stringify(actual)}`,
+    });
   };
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'locale-src-'));
   const w = (rel: string, body: string) => {
@@ -306,14 +305,11 @@ function selftest(): void {
     const got = checkDeclarationMatchesSource(r);
     if (expectMatch === null) check(name, got, []);
     else {
-      const hit = got.some((g) => expectMatch.test(g));
-      if (hit) console.log(`  PASS  ${name}`);
-      else {
-        console.error(
-          `  FAIL  ${name}\n        expected /${expectMatch.source}/\n        got      ${JSON.stringify(got)}`
-        );
-        failures.push(name);
-      }
+      cases.push({
+        name,
+        ok: got.some((g) => expectMatch.test(g)),
+        detail: `expected /${expectMatch.source}/\n        got      ${JSON.stringify(got)}`,
+      });
     }
     fs.rmSync(r, { recursive: true, force: true });
   };
@@ -367,11 +363,7 @@ function selftest(): void {
   );
 
   fs.rmSync(root, { recursive: true, force: true });
-  if (failures.length) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    process.exit(1);
-  }
-  console.log('\n✓ check-locale-sources self-test passed');
+  if (summarizeControls(cases) !== 0) process.exit(1);
 }
 
 function main(): void {

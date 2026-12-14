@@ -47,6 +47,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { nameInputProblem } from '../ci-runner/input-hash';
 import { globToRegExp } from '../ci-runner/run';
 
@@ -196,10 +197,9 @@ function pathsOriginFindings(
 }
 
 function selftest(): number {
-  let fail = 0;
+  const cases: ControlCase[] = [];
   const check = (name: string, ok: boolean): void => {
-    if (!ok) fail += 1;
-    process.stdout.write(`  ${ok ? 'PASS' : 'FAIL'}  ${name}\n`);
+    cases.push({ name, ok });
   };
   const run = (
     entries: LockEntry[],
@@ -393,7 +393,7 @@ function selftest(): number {
     );
   }
 
-  return fail === 0 ? 0 : 1;
+  return summarizeControls(cases);
 }
 
 function main(): number {

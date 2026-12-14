@@ -63,6 +63,7 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 import { envRoot } from '../lib/repo-root.js';
 import {
@@ -198,15 +199,9 @@ function readBaseline(): string[] {
 }
 
 function selftest(): number {
-  let n = 0;
-  let bad = 0;
+  const cases: ControlCase[] = [];
   const check = (label: string, ok: boolean, detail?: string) => {
-    n += 1;
-    if (ok) console.log(`  ok    ${label}`);
-    else {
-      bad += 1;
-      console.error(`  FAIL  ${label}${detail ? `: ${detail}` : ''}`);
-    }
+    cases.push({ name: label, ok, detail });
   };
 
   // The shared cases assert the guard itself behaves; importing them is what
@@ -270,12 +265,12 @@ function selftest(): number {
     ].join() === 'OTHER_THING'
   );
 
-  if (n < 10) {
-    console.error(`FAIL  only ${n} control(s) ran; the battery is not being executed as written`);
-    bad += 1;
-  }
-  console.log(bad ? `FAIL: ${bad} of ${n} control(s) failed` : `${n} control(s) passed`);
-  return bad ? 1 : 0;
+  check(
+    'the battery ran as written (at least 10 controls before this one)',
+    cases.length >= 10,
+    `only ${cases.length} control(s) ran; the battery is not being executed as written`
+  );
+  return summarizeControls(cases);
 }
 
 function main(): number {
