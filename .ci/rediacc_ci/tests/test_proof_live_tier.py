@@ -1262,3 +1262,24 @@ def test_a_hostinger_row_at_a_tree_without_the_vm_target_is_not_asked_for_a_vm_r
     _edit_map(world, lambda raw: raw["tiers"]["live"]["targets"].pop("vm"))
     _commit(world.root, "the registry had no vm target yet")
     assert not _vm_row_problems(_hostinger_row_here(world), world)
+
+
+def _needs_vm_row(row: dict[str, Any], root: Any) -> list[str]:
+    return [p for p in LT.validate_row(row, root=root) if "needs ladder.vm_row" in p]
+
+
+def test_a_non_hostinger_row_is_not_asked_for_a_vm_row_at_a_tree_with_the_vm_target(
+    world: World,
+) -> None:
+    assert "vm" in json.loads((world.root / S.MAP_REL).read_text())["tiers"]["live"]["targets"]
+    row = _account_row_here(world, _today_argv())
+    assert row["target"] == "bench"
+    assert not _needs_vm_row(row, world.root), "only VM_FIRST_TARGETS rows are asked"
+    # The control: the same row on the hostinger target is asked.
+    assert _needs_vm_row(_hostinger_row_here(world), world.root)
+
+
+def test_a_hostinger_row_judged_without_a_root_is_not_asked_for_a_vm_row(world: World) -> None:
+    row = _hostinger_row_here(world)
+    assert _needs_vm_row(row, world.root), "with a root it is asked"
+    assert not _needs_vm_row(row, None), "without a root there is no registry to ask"

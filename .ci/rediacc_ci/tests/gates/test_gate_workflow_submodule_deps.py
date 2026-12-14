@@ -8,6 +8,7 @@ WHY BOTH DIRECTIONS. A rule that only refuses an unlisted grant passes a listed 
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -297,6 +298,9 @@ def test_quality_code_is_admitted_with_its_reason(gate):
     gate.assert_contains(allow["ci-quality.yml:quality-code"], "npmrc", "reason names the reader")
     text = (paths.repo_root() / ".github/workflows/ci-quality.yml").read_text(encoding="utf-8")
     start = text.index("\n  quality-code:")
-    body = text[start : text.index("\n  quality-", start + 1)]
+    # The job ends at the next key at job indent (any name), or at the end of the file.
+    nxt = re.search(r"\n  [A-Za-z0-9_-]+:\n", text[start + 1 :])
+    body = text[start : start + 1 + nxt.start()] if nxt else text[start:]
+    gate.assert_not_contains(body, "\n  quality-content:", "the body is one job")
     gate.assert_contains(body, "homebrew-tap,ai-lab", "the quality-code token names ai-lab")
     gate.log_pass("quality-code is admitted and its token names ai-lab")
