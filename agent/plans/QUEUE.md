@@ -219,9 +219,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4436 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 2176 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 2179 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 2 live (session d778be9d): worker:ac274ad4e8a84999c, worker:a76c4a8be890b74b3.
+- Writers: 2 live (session d778be9d): worker:a76c4a8be890b74b3, worker:ac274ad4e8a84999c.
 - Leased items: 158: #01b826c4 (worker:land:d778be9d-1676, d778be9d), #02e7af86 (worker:land:d778be9d-1676, d778be9d), #04f91167 (worker:land:d778be9d-1015, d778be9d), #08890205 (worker:land:d778be9d-1654, d778be9d), #0a0883f7 (worker:land:d778be9d-1221, d778be9d), #0a08d8bd (worker:land:d778be9d-1668, d778be9d), #0e83f3c1 (worker:land:d778be9d-1536, d778be9d), #0f0682b0 (worker:land:d778be9d-1671, d778be9d), #0f3f1afc (worker:land:d778be9d-1486, d778be9d), #10064e38 (worker:land:d778be9d-1610, d778be9d), #10614e41 (worker:land:d778be9d-1464, d778be9d), #11784ec5 (worker:land:d778be9d-1531, d778be9d), and 146 more.
 - Next plan: agent/plans/PLAN-console-private.md, Generated entry 1 (every Promoted plan is live work already); starts once it is promoted into ## Promoted, beside the live plans.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
@@ -232,12 +232,12 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-14T16:44Z): 39 ticked/day, 51 added/day, net -12/day.
   - Estimated completion: no net date, the queue is growing (adding 51 boxes/day, ticking 39/day).
   - Estimated completion at the ticking pace alone: 2027-01-05 (852 open boxes at 39 ticked/day).
-  - Leases open: 132 (1 with a live writer; gc reading as of 2026-12-14T16:49Z, 7m old).
-  - Leases finished and waiting to land (not queued, deferred or held): 7.
+  - Leases open: 129 (3 with a live writer; gc reading as of 2026-12-14T17:13Z, 4m old).
+  - Leases finished and waiting to land (not queued, deferred or held): 5.
   - Leases in the landing queue: 66 (62 pending, 4 running).
   - Leases deferred by a landing batch: 24 (other 8, needs hand resolution 6, held 6, waits on another lease 2, batch refused before picking 1, uncommitted work 1).
   - Leases held, do not land: 22.
-  - Leases collectable by gc: 2.
+  - Leases collectable by gc: 0.
   - Oldest finished lease waiting to land: d778be9d-661, 8d 11h since its writer finished.
   - PLAN-ciquick-cpu.md: code 2, live run 5; no recent ticks.
   - PLAN-backup-program.md: code 1, GitHub 1; no recent ticks.
@@ -424,8 +424,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 25 of 203.
-- Boxes done: 2555 of 3407 (74%).
-- Boxes open: 852.
+- Boxes done: 2556 of 3407 (75%).
+- Boxes open: 851.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -631,7 +631,7 @@ Promoted, from the plan files:
 | 200 | PLAN-machine-access-approvals.md | 6/29 | 23 open |
 | 201 | PLAN-writer-chains-and-floor.md | 6/10 | 4 open |
 | 202 | PLAN-route-selftests-through-controls-lib.md | 0/5 | 5 open |
-| 203 | PLAN-dora-incident-reporting.md | 0/32 | 32 open |
+| 203 | PLAN-dora-incident-reporting.md | 1/32 | 31 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
