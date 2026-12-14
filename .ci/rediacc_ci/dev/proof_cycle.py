@@ -80,6 +80,8 @@ NOT_LIVE_RE = re.compile(r"%s %s:" % (R.NOT_VERIFIED, R.NOT_LIVE))
 # The recorder's held refusal (`live_proof.CODE_HELD`): a standing guard held the run, so the box is HELD, not red.
 CODE_HELD = "held"
 HELD_RE = re.compile(r"%s %s:" % (R.NOT_VERIFIED, CODE_HELD))
+# The recorder's refusal of a hostinger box whose check has no `vm` row in the ledger (live_proof.CODE_VM_FIRST). The vm step's vm:check receipt is no such row: the row is a recorder run of the check itself on the ops VMs (`--target vm`), so the lane takes that run, once per check, and retries the box.
+VM_FIRST_RE = re.compile(r"%s vm-first:" % R.NOT_VERIFIED)
 SEAT_SHA_ENV = "PROOF_CYCLE_SEAT_SHA"
 SEAT_MODULE_ENV = "PROOF_CYCLE_SEAT_MODULE"
 QUICK_CLONE_REL = pathlib.PurePath("scripts", "ci-runner", "quick-clone.ts")
@@ -1122,6 +1124,8 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
     held: list[tuple[str, str]] = []
     carried: dict[tuple[str, str | None], tuple[str, str]] = {}
     provisioned: set[str] = set()
+    # The `vm` recorder run of each check a hostinger box needed first: `{check id: (rc, reason)}`.
+    vm_runs: dict[str, tuple[int, str]] = {}
     # The first red preflight `(cause, fix)` of the target; once set, no box of the target runs and none is held on its own.
     pre_red: list[tuple[str, str]] = []
     pre_skipped: list[str] = []
@@ -1178,6 +1182,26 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
             return
         answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me)
         rc, reason = answer if isinstance(answer, tuple) else (answer, "")
+        if rc != 0 and box.target in LT.VM_FIRST_TARGETS and VM_FIRST_RE.match(reason or ""):
+            if box.check not in vm_runs:
+                vm_box = dataclasses.replace(
+                    box, target=LT.VM_TARGET, machine=None, phases=frozenset()
+                )
+                vm_answer = ctx.runners.record(ctx.tree, ctx.main, vm_box, ctx.me)
+                vm_runs[box.check] = vm_answer if isinstance(vm_answer, tuple) else (vm_answer, "")
+            vm_rc, vm_reason = vm_runs[box.check]
+            if vm_rc != 0:
+                rc, reason = (
+                    vm_rc,
+                    "%s (the vm run of check %s on the ops VMs is red)"
+                    % (
+                        vm_reason or "rc=%d, no refusal line in its log" % vm_rc,
+                        box.check,
+                    ),
+                )
+            else:
+                answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me)
+                rc, reason = answer if isinstance(answer, tuple) else (answer, "")
         if rc != 0:
             if HELD_RE.match(reason or ""):
                 held.append((box.sig, reason))

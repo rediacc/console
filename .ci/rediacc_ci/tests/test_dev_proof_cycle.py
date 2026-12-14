@@ -2865,3 +2865,53 @@ def test_the_vm_ledger_target_is_no_cycle_lane():
     assert "vm" in proof_cycle.S.MAP.live["targets"], "the recorder knows the vm target"
     assert "vm" not in proof_cycle.live_targets()
     assert proof_cycle.known_targets().count("vm") == 1
+
+
+VM_FIRST_WHY = "NOT_VERIFIED vm-first: a hostinger run needs the same check passed on the local ops VMs first: no `vm` row of check c is in the ledger"
+
+
+def vm_first_fake(repo, *, vm_rc=0):
+    """A hostinger box whose recorder refuses with vm-first until a VERIFIED `vm` row of its check is in the ledger, as the real recorder does."""
+    boxes = same_check_boxes()[:2]
+    fake = Fake(repo.parent / "console-proof", boxes=boxes)
+    plain = fake.record
+
+    def has_vm_row(check):
+        return any(
+            r.get("target") == "vm" and (r.get("check") or {}).get("id") == check
+            for r in fake.ledger
+        )
+
+    def record(tree, main, box, me):
+        if box.target == "vm":
+            fake.log("record", "vm", box.sig)
+            if vm_rc == 0:
+                fake.ledger.append(
+                    {"status": "VERIFIED", "target": "vm", "check": {"id": box.check}}
+                )
+                return 0
+            return vm_rc, "FAILED failed: a step exited 1"
+        if not has_vm_row(box.check):
+            fake.log("record", box.target, box.sig)
+            return 1, VM_FIRST_WHY
+        return plain(tree, main, box, me)
+
+    fake.record = record
+    return fake
+
+
+def test_a_vm_first_refusal_takes_the_vm_run_once_and_retries_the_box(repo):
+    fake = vm_first_fake(repo)
+    rc, _out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0
+    assert (
+        len([c for c in fake.calls if c[:2] == ("record", "vm")]) == 1
+    )  # one per check, not per box
+
+
+def test_control_a_red_vm_run_reds_the_hostinger_boxes_without_retrying(repo):
+    fake = vm_first_fake(repo, vm_rc=1)
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 1
+    assert len([c for c in fake.calls if c[:2] == ("record", "vm")]) == 1
+    assert "ops VMs is red" in "\n".join(out)
