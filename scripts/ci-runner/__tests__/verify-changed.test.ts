@@ -11,7 +11,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
-import { grantedCores } from '../lease-client';
 import { cacheDirFor } from '../typecheck-cache-dir';
 import {
   changedFiles,
@@ -512,10 +511,15 @@ check(
 
 {
   // Review ecfe47d8.3: the TOO BROAD advice sizes the pool from the grant.
+  // Review 5870a8d9.1: a grant no host would report, so a hard-coded `-n N` cannot pass by matching this host's cores.
+  const savedGrant = process.env.CI_RUNNER_CORES;
+  process.env.CI_RUNNER_CORES = '37';
   const advice = tooBroadAdvice('pkg/deep.py', ['t/test_deep.py']);
+  if (savedGrant === undefined) delete process.env.CI_RUNNER_CORES;
+  else process.env.CI_RUNNER_CORES = savedGrant;
   check(
     'tooBroadAdvice: the own-test command sizes -n from the core grant',
-    advice.includes(`-n ${grantedCores()} t/test_deep.py`)
+    advice.includes('-n 37 t/test_deep.py')
   );
   check(
     'tooBroadAdvice: with no own test it names the missing test file',

@@ -1665,3 +1665,16 @@ def test_the_plan_box_pool_leaves_sys_path_as_it_found_it(monkeypatch) -> None:
     BT.plan_box_workers()
     BT.plan_box_workers()
     assert sys.path == before
+
+
+def test_the_plan_box_pool_restores_sys_path_when_the_import_fails(monkeypatch) -> None:
+    # Review 5870a8d9.2: the `finally` that removes ROOT/.ci runs on the failing import too.
+    def boom(name):
+        raise ImportError(name)
+
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if p != str(BT.ROOT / ".ci")])
+    before = list(sys.path)
+    monkeypatch.setattr(BT.importlib, "import_module", boom)
+    with pytest.raises(ImportError):
+        BT.plan_box_workers()
+    assert sys.path == before
