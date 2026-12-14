@@ -1,0 +1,134 @@
+{
+  "country": "RO",
+  "source": {
+    "name": "National public-holiday statute of RO, as a rule table in packages/shared/scripts/refresh-holiday-calendars.ts",
+    "url": "https://europa.eu/youreurope/citizens/work/work-abroad/public-holidays/index_en.htm"
+  },
+  "retrievedAt": "2026-12-14",
+  "years": {
+    "2026": [
+      {
+        "date": "2026-01-01",
+        "name": "New Year's Day"
+      },
+      {
+        "date": "2026-01-02",
+        "name": "Day after New Year"
+      },
+      {
+        "date": "2026-01-24",
+        "name": "Union Day"
+      },
+      {
+        "date": "2026-04-10",
+        "name": "Orthodox Good Friday"
+      },
+      {
+        "date": "2026-04-12",
+        "name": "Orthodox Easter Sunday"
+      },
+      {
+        "date": "2026-04-13",
+        "name": "Orthodox Easter Monday"
+      },
+      {
+        "date": "2026-05-01",
+        "name": "Labour Day"
+      },
+      {
+        "date": "2026-05-31",
+        "name": "Orthodox Whit Sunday"
+      },
+      {
+        "date": "2026-06-01",
+        "name": "Children's Day"
+      },
+      {
+        "date": "2026-06-01",
+        "name": "Orthodox Whit Monday"
+      },
+      {
+        "date": "2026-08-15",
+        "name": "Assumption Day"
+      },
+      {
+        "date": "2026-11-30",
+        "name": "St Andrew's Day"
+      },
+      {
+        "date": "2026-12-01",
+        "name": "National Day"
+      },
+      {
+        "date": "2026-12-25",
+        "name": "Christmas Day"
+      },
+      {
+        "date": "2026-12-26",
+        "name": "Boxing Day"
+      }
+    ],
+    "2027": [
+      {
+        "date": "2027-01-01",
+        "name": "New Year's Day"
+      },
+      {
+        "date": "2027-01-02",
+        "name": "Day after New Year"
+      },
+      {
+        "date": "2027-01-24",
+        "name": "Union Day"
+      },
+      {
+        "date": "2027-04-30",
+        "name": "Orthodox Good Friday"
+      },
+      {
+        "date": "2027-05-01",
+        "name": "Labour Day"
+      },
+      {
+        "date": "2027-05-02",
+        "name": "Orthodox Easter Sunday"
+      },
+      {
+        "date": "2027-05-03",
+        "name": "Orthodox Easter Monday"
+      },
+      {
+        "date": "2027-06-01",
+        "name": "Children's Day"
+      },
+      {
+        "date": "2027-06-20",
+        "name": "Orthodox Whit Sunday"
+      },
+      {
+        "date": "2027-06-21",
+        "name": "Orthodox Whit Monday"
+      },
+      {
+        "date": "2027-08-15",
+        "name": "Assumption Day"
+      },
+      {
+        "date": "2027-11-30",
+        "name": "St Andrew's Day"
+      },
+      {
+        "date": "2027-12-01",
+        "name": "National Day"
+      },
+      {
+        "date": "2027-12-25",
+        "name": "Christmas Day"
+      },
+      {
+        "date": "2027-12-26",
+        "name": "Boxing Day"
+      }
+    ]
+  }
+}
