@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: it
-sourceHash: "18420e7e33cfeb06"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b8b4753d2bab81c4"
+sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 ---
 
 # Requisiti
@@ -67,6 +67,15 @@ La configurazione non installa alcuna policy SELinux o profilo AppArmor personal
 ### Installato dalla configurazione
 
 `rdc machine setup` installa Docker, containerd, cryptsetup e il binario `renet`. Nessuno di questi richiede un'installazione manuale. Con `--offline`, Docker e i suoi strumenti devono essere già presenti.
+
+**Più di una macchina.** Un solo server basta per iniziare. Andare oltre richiede fino a quattro passi, ciascuno facoltativo:
+
+1. **Un server.** `rdc machine setup` crea un datastore locale, un filesystem btrfs su file sul disco del server stesso. Vedi [Datastore](/it/docs/setup-datastore).
+2. **Più server.** `rdc repo push <repo> --to <machine>` copia un repository su un altro server, e `rdc repo migrate <repo> --to <machine>` lo sposta lì mentre continua a girare. Vedi [Copie da macchina a macchina](/it/docs/backup-restore-machine-copy) e [Migrare un repository](/it/docs/repositories-migrate).
+3. **Storage condiviso.** Un datastore su un cluster Ceph esterno distribuisce i suoi dati su molti dischi e macchine. Una macchina alla volta lo tiene, e `rdc datastore attach <datastore> --to <machine>` lo sposta su un'altra, così lo storage di una macchina guasta può essere preso in carico (`--force` isola un detentore che non lo ha rilasciato in modo pulito). Vedi [Usare Ceph per lo storage condiviso](/it/docs/setup-datastore#usare-ceph-per-lo-storage-condiviso).
+4. **Cluster.** `rdc cluster create` crea un cluster Kubernetes (k3s). Con i volumi su Ceph, `rdc cluster fork` e `rdc cluster migrate` copiano o spostano un intero cluster in esecuzione su altre macchine sullo stesso storage Ceph. Vedi [Kubernetes](/it/docs/kubernetes) e [Cluster Kubernetes](/it/docs/kubernetes-clusters).
+
+Ogni macchina di un cluster usa una licenza flottante. Vedi [Slot delle macchine e cluster](/it/docs/subscription-licensing-slots#cluster).
 
 ## Macchine virtuali locali
 

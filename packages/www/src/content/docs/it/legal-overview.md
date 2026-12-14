@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: it
-sourceHash: "da431d9a5449310c"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "7ffde01b9485581f"
+sourceCommit: "879f55282c54db448d05af356d2527a8995f861f"
 ---
 
 Rediacc gira sulle macchine del cliente. Ogni dato dei repository resta su quelle macchine durante fork, backup e distribuzioni, e il cliente ne è sia titolare sia responsabile del trattamento. Le pagine di questa sezione associano le funzionalità tecniche di Rediacc a normative specifiche, con link al testo ufficiale.
@@ -36,7 +36,7 @@ Ogni pagina di framework rimanda alle stesse funzionalità.
 - **Isolamento.** Ogni repository gira nel proprio daemon Docker con la propria rete, quindi i container di repository diversi non comunicano.
 - **Fork locali.** `rdc repo fork` crea una copia copy-on-write sulla stessa macchina, senza trasferimento di rete.
 - **Backup cifrato.** `rdc repo push` e `rdc repo pull` spostano volumi cifrati via SSH. Vedi [Destinazioni di backup](/it/docs/backup-destinations).
-- **Registro di audit.** Vengono registrati autenticazione, token API, operazioni sull'archivio di configurazione, licenze e operazioni sulle macchine dalla CLI. Gli admin dell'organizzazione li leggono ed esportano dalla pagina delle attività del portale.
+- **Registro di audit.** Vengono registrati autenticazione, token API, operazioni sull'archivio di configurazione, licenze e operazioni sulle macchine dalla CLI. Gli admin dell'organizzazione li leggono dalla pagina delle attività del portale; un'esportazione è disponibile su richiesta tramite il supporto.
 - **Archivio di configurazione facoltativo.** Le configurazioni vengono cifrate sul client prima del caricamento, e il server conserva solo testo cifrato. Vedi [Archivio di configurazione](/it/docs/config-storage).
 - **Prove sugli incidenti.** Un piano a pagamento aggiunge record dei flussi di rete per repository, una timeline dell'indagine e i timer degli incidenti. Vedi [Risposta agli incidenti](/it/docs/incident-response).
 
