@@ -81,6 +81,11 @@ def test_a_run_nested_under_the_cap_wrapper_says_so():
         ("strace -fo/tmp/t.txt cat foo", [("/tmp/t.txt", "option")]),
         ("strace --output=/tmp/t.txt cat -o x", [("/tmp/t.txt", "option")]),
         ("strace -f cat foo", []),
+        # A trace piped to a command is no file: the run stays an unread command handed every word.
+        (
+            "strace -o '|sh' cat x",
+            [("-o", "unread"), ("|sh", "unread"), ("cat", "unread"), ("x", "unread")],
+        ),
     ],
 )
 def test_strace_writes_only_its_output_file(cmd, landings):

@@ -1322,6 +1322,21 @@ def _wrapper_start(table, argv):
     return (k, argv[:k], frozenset(named)) if k < len(argv) else None
 
 
+def _strace_pipes(argv):
+    """Does a strace argv pipe its trace to a command (`-o '|cmd'`, `-o '!cmd'`)? Such a run stays an unread command handed every word (block_gate_contract_shell_write's `strace -o '|sh'` row)."""
+    found = _wrapper_start(_STRACE_VALUES, argv)
+    options = found[1] if found else argv
+    values = []
+    for at, word in enumerate(options):
+        if word in ("-o", "--output") and at + 1 < len(options):
+            values.append(options[at + 1])
+        elif word.startswith("--output="):
+            values.append(word[len("--output=") :])
+        elif word[:1] == "-" and word[1:2] != "-" and "o" in word[1:]:
+            values.append(word[word.index("o", 1) + 1 :])
+    return any(v.startswith(("|", "!")) for v in values)
+
+
 def _lease_weight_start(base, argv):
     """The index of the command word in a `lease_weight.py [--heavy] <root> <command>` run (by path, or as a Python script), or None."""
     at = 0 if base == "lease_weight.py" else 1 if base.startswith("python") and argv else None
@@ -5759,7 +5774,7 @@ def output_landings(run, argv=None, cwd=None):
             words = words[at + 1 :]
     elif base == "run.sh" and tuple(words[:2]) in _RUN_SH_INDEX_VERBS:
         spec = _READS
-    elif base == "strace" and run.launched:
+    elif base == "strace" and run.launched and not _strace_pipes(words):
         found_at = _wrapper_start(_STRACE_VALUES, words)
         spec, words = _STRACE_OUTPUT, found_at[1] if found_at else words
     fed: list[str] = []
