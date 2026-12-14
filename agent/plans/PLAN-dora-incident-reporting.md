@@ -353,7 +353,7 @@ Stubs, goals and rough tasks are in /tmp/cyber-work/dora/contract/gap-plans.md s
 ## Open questions for the operator
 
 None open. Decided by the operator on 2026-12-14 (second round):
-- Q1 and Q2 decided: the DORA reporting add-on costs EUR 9,900 per organisation per year. On a multi-year term it is the yearly price times the years, with no term, upfront or volume discount and no seller discount on the add-on line. DR6 and DR16 use this price; catalog version 2 may publish.
+- Q1 and Q2 decided: the DORA reporting add-on costs USD 9,900 per organisation per year (operator ruling ASKED:2026-12-14T16:26Z: the same number in the catalog's US dollar currency, replacing the earlier EUR figure). On a multi-year term it is the yearly price times the years, with no term, upfront or volume discount and no seller discount on the add-on line. DR6 and DR16 use this price; catalog version 2 may publish.
 - Q3 decided: a regime can be removed from an incident only before its first report or submission for that regime.
 - Q4 decided: GDPR Art. 33 stays a reference map on the NIS2 report; the next country regime (for example Japan or Turkey) becomes its own plan when a customer asks.
 - Q5 decided: the 4 hour provider notice follows the signed DORA contract addendum, not the paid reporting add-on. A root-set organisation flag ("DORA addendum signed") turns on the 4 hour first stage of Rediacc's own notices (DR18) for that organisation; the paid add-on gates only the DORA report drafts (DR21). DR18 and DR20 read the flag; add its admin route and audit event to DR20.
