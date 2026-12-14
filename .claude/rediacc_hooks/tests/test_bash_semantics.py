@@ -2723,7 +2723,11 @@ def test_an_unknowable_launched_word_claims_no_value_156caed2(bash, tmp_path):
 
 # THE PLANTS. Each puts one piece of the #156caed2 reading back the way it was (or breaks it the way a careless version would) in a copy of shellscan loaded from source, and must turn at least one row of the tables above red. A plant that turns none means the tables cannot see that piece.
 LAUNCHED_PLANTS = [
-    ("the launcher parses the typed words", "_launches(base, mixed)", "_launches(base, argv)"),
+    (
+        "the launcher parses the typed words",
+        "_launches(base, mixed, name)",
+        "_launches(base, argv, name)",
+    ),
     ("the -c payload read as typed", "_shell_payload(mixed)", "_shell_payload(argv)"),
     (
         "the command name read as typed",
