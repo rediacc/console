@@ -18,12 +18,20 @@
  *   npx tsx scripts/build-scenes.ts --check    exit 1 if any scene is invalid or its SVG is missing or stale
  *   npx tsx scripts/build-scenes.ts --group <g>  (with any mode) only the scenes under src/scenes/<g>/
  *   npx tsx scripts/build-scenes.ts --report   print { id, group, issues, figures, legend }[] as JSON (tests)
+ *   npx tsx scripts/build-scenes.ts --level 2  (with any mode) also the kit's level-2 meaning rules
+ *                                               (validate(scene, { level: 2 })); the default is level 1
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
-import { type Issue, type Scene, staticSvg, validate } from '@rediacc/account-ui/visual-kit';
+import {
+  figureTexts,
+  type Issue,
+  type Scene,
+  staticSvg,
+  validate,
+} from '@rediacc/account-ui/visual-kit';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const WWW = path.resolve(import.meta.dirname, '..');
@@ -87,7 +95,10 @@ export interface SceneResult extends SceneFile {
   svg: string | undefined;
 }
 
-export async function loadScenes(files: SceneFile[] = sceneFiles()): Promise<SceneResult[]> {
+export async function loadScenes(
+  files: SceneFile[] = sceneFiles(),
+  level: 1 | 2 = 1
+): Promise<SceneResult[]> {
   const results: SceneResult[] = [];
   for (const file of files) {
     const mod = (await import(pathToFileURL(file.file).href)) as { scene?: Scene };
@@ -102,11 +113,11 @@ export async function loadScenes(files: SceneFile[] = sceneFiles()): Promise<Sce
       });
       continue;
     }
-    const issues = [...validate(scene), ...buildIssues(scene, file)];
+    const issues = [...validate(scene, { level }), ...buildIssues(scene, file)];
     results.push({
       ...file,
       issues,
-      figures: scene.figures ?? [],
+      figures: figureTexts(scene),
       legend: scene.legend,
       svg: issues.length === 0 ? renderScene(scene) : undefined,
     });
@@ -134,8 +145,17 @@ async function main(): Promise<number> {
   // --group <name>: only that group's scenes (parallel writers each build their own group).
   const gi = process.argv.indexOf('--group');
   const only = gi >= 0 ? process.argv[gi + 1] : undefined;
+  // --level 2: the kit's meaning rules too (the default stays 1 until every scene meets them).
+  const li = process.argv.indexOf('--level');
+  const levelArg = li >= 0 ? process.argv[li + 1] : '1';
+  if (levelArg !== '1' && levelArg !== '2') {
+    console.error(`--level takes 1 or 2, not "${levelArg}"`);
+    return 1;
+  }
+  const level = levelArg === '2' ? 2 : 1;
   const results = await loadScenes(
-    only ? sceneFiles().filter((f) => f.group === only) : sceneFiles()
+    only ? sceneFiles().filter((f) => f.group === only) : sceneFiles(),
+    level
   );
   if (mode === 'report') {
     const report = results.map(({ svg: _svg, file: _file, ...r }) => r);

@@ -12,7 +12,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // The kit's legend helper is pure TypeScript (no React, no alias), so the test reads it by path.
-import { type LegendDiff, legendDiff } from '../../../../private/account/ui/src/visual-kit/legend';
+import {
+  LEGEND_TONES,
+  type LegendDiff,
+  legendDiff,
+  ROLE_TONE,
+} from '../../../../private/account/ui/src/visual-kit/legend';
 import { MECHANISM_PICTURES } from '../../src/components/solution-pages/mechanism';
 import { diagramSlug, ROW_PICTURES } from '../../src/components/solution-pages/rows';
 
@@ -161,6 +166,44 @@ describe('scene-drawn diagrams', () => {
     expect(src).not.toMatch(/\.match\(\/<svg/);
   });
 
+  it('--level 2 adds the kit meaning rules on top of level 1; any other level is refused', () => {
+    const level2 = JSON.parse(
+      execFileSync(TSX, [SCRIPT, '--report', '--level', '2'], {
+        cwd: WWW,
+        encoding: 'utf8',
+        timeout: 60_000,
+      })
+    ) as Reported[];
+    expect(level2.map((r) => r.id)).toEqual(report.map((r) => r.id));
+    const KNOWN = new Set([
+      'colour',
+      'role',
+      'ref',
+      'grid',
+      'padding',
+      'contain',
+      'mark-size',
+      'stroke',
+      'legend',
+      'caption',
+      'cause',
+      'null-outcome',
+      'meaning',
+      'strip',
+      'figure',
+    ]);
+    for (const r of level2) for (const i of r.issues) expect(KNOWN.has(i.rule), i.rule).toBe(true);
+    // the report lists each figure as its text, whatever form the scene declares
+    for (const r of level2) for (const f of r.figures) expect(typeof f).toBe('string');
+    const bad = spawnSync(TSX, [SCRIPT, '--check', '--level', '3'], {
+      cwd: WWW,
+      encoding: 'utf8',
+      timeout: 60_000,
+    });
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toContain('--level takes 1 or 2');
+  }, 120_000);
+
   it('build-scenes --check is clean (the committed SVGs are the build output)', () => {
     const run = spawnSync(TSX, [SCRIPT, '--check'], {
       cwd: WWW,
@@ -169,5 +212,35 @@ describe('scene-drawn diagrams', () => {
     });
     expect(run.stderr).toBe('');
     expect(run.status).toBe(0);
+  });
+});
+
+describe('DiagramFigure legend', () => {
+  const figure = readFileSync(path.join(WWW, 'src/components/visual/DiagramFigure.astro'), 'utf8');
+  const css = readFileSync(path.join(WWW, 'src/styles/visual.css'), 'utf8');
+
+  it('always draws a swatch: no item is an orphan line of text', () => {
+    const start = figure.indexOf('<li class="vk-legend__item"');
+    const item = figure.slice(start, figure.indexOf('</li>', start));
+    // an EmptySlot item draws its mark; every other item a tone swatch, whatever its tone
+    expect(item).toContain('class="vk-swatch vk-swatch--empty"');
+    expect(item).toContain("'vk-swatch', toneClass[toneOf(item)]");
+  });
+
+  it("takes each item's tone from its role (ROLE_TONE), unknown tones fall back to muted", () => {
+    expect(figure).toContain('ROLE_TONE');
+    expect(figure).toMatch(/'muted'/);
+  });
+
+  it('paints every tone with its kit role colour, the colour the picture uses', () => {
+    for (const [role, tone] of Object.entries(ROLE_TONE)) {
+      const rule = css.match(new RegExp(`\\.vk-swatch--${tone} \\{([^}]*)\\}`))?.[1] ?? '';
+      expect(rule, tone).toContain(`var(--vk-${role}`);
+    }
+    expect(LEGEND_TONES.length).toBe(Object.keys(ROLE_TONE).length);
+  });
+
+  it('draws an EmptySlot item with the mark its meaning has', () => {
+    for (const m of ['nothing', 'no-access', 'not-run']) expect(figure).toContain(`'${m}'`);
   });
 });

@@ -11,8 +11,20 @@
  * The accessible name sits on the picture wrapper rather than on <figure>: a
  * role="img" element hides its descendants from assistive technology, and the
  * caption and legend must stay readable.
+ *
+ * Every legend item draws a swatch (round-4 review: items without one read as orphaned text). Its tone is the kit's
+ * ROLE_TONE of the item's role (a catalog item carries the tone ROLE_TONE gave it; an item may name the role
+ * itself); a tone the kit does not know draws the muted swatch rather than none. Each tone paints with its role's
+ * kit colour, `--vk-<role>`, the same colour the picture uses. An item that explains an EmptySlot (`empty`) draws
+ * that slot's mark.
  */
 import '@rediacc/account-ui/tokens.generated.css';
+import {
+  LEGEND_TONES,
+  type LegendTone,
+  ROLE_TONE,
+} from '@rediacc/account-ui/visual-kit/legend';
+import { RADIUS, type Role, STROKE } from '@rediacc/account-ui/visual-kit/tokens';
 import '../../styles/visual.css';
 
 interface Props {
@@ -20,14 +32,26 @@ interface Props {
   alt: string;
   caption?: string;
   legend?: {
-    tone: 'muted' | 'original' | 'fork' | 'progress' | 'warning' | 'waiting' | 'done' | 'failed';
+    /** The catalog tone (ROLE_TONE of the scene item's role). */
+    tone?: string;
+    /** The scene item's role; when set, its ROLE_TONE wins over `tone`. */
+    role?: Role;
     text: string;
     /** The kit line style the item's role is drawn with (a scene's legend `line`); solid when absent. */
     line?: 'solid' | 'dashed' | 'struck';
+    /** The item explains an EmptySlot of this meaning (a scene legend item's `empty`). */
+    empty?: 'nothing' | 'no-access' | 'not-run';
   }[];
 }
 
 const { slug, alt, caption, legend = [] } = Astro.props;
+
+const toneOf = (item: NonNullable<Props['legend']>[number]): LegendTone =>
+  item.role && item.role in ROLE_TONE
+    ? ROLE_TONE[item.role]
+    : (LEGEND_TONES as readonly string[]).includes(item.tone ?? '')
+      ? (item.tone as LegendTone)
+      : 'muted';
 
 const diagramModules = import.meta.glob<string>('../../assets/images/diagrams/*.svg', {
   eager: true,
@@ -53,6 +77,12 @@ const toneClass = {
   failed: 'vk-swatch--failed',
 };
 const lineClass = { solid: undefined, dashed: 'vk-swatch--dashed', struck: 'vk-swatch--struck' };
+// An EmptySlot swatch: the slot (a 16-unit box) and its meaning's mark, as the kit's EmptySlot draws them.
+const emptyMark = {
+  nothing: 'M5 8H11',
+  'no-access': 'M8 6V12',
+  'not-run': 'M6 4.8L11.2 8L6 11.2Z',
+};
 const hasCaption = Boolean(caption) || legend.length > 0;
 ---
 
@@ -67,10 +97,18 @@ const hasCaption = Boolean(caption) || legend.length > 0;
             <ol class="vk-legend">
               {legend.map((item) => (
                 <li class="vk-legend__item">
-                  <span
-                    class:list={['vk-swatch', toneClass[item.tone], item.line && lineClass[item.line]]}
-                    aria-hidden="true"
-                  />
+                  {item.empty ? (
+                    <svg class="vk-swatch vk-swatch--empty" viewBox="0 0 16 16" aria-hidden="true">
+                      <rect x="1" y="1" width="14" height="14" rx={RADIUS.cell} stroke-width={STROKE.object} />
+                      <path d={emptyMark[item.empty] ?? emptyMark.nothing} stroke-width={STROKE.object} />
+                      {item.empty === 'no-access' && <circle class="vk-swatch__dot" cx="8" cy="6" r="2" />}
+                    </svg>
+                  ) : (
+                    <span
+                      class:list={['vk-swatch', toneClass[toneOf(item)], item.line && lineClass[item.line]]}
+                      aria-hidden="true"
+                    />
+                  )}
                   <span>{item.text}</span>
                 </li>
               ))}

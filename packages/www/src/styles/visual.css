@@ -312,42 +312,60 @@
   background: var(--vk-swatch-ink);
 }
 
-/* Swatches match the run legend (the portal's run animations) and the visual kit's ROLE_TONE map: teal original,
-   purple fork or copy, blue in progress, amber filled for keys and secrets (warning), amber outline for stale or
-   waiting, green done, red failed, grey retired or encrypted. */
+/* Swatches paint with the visual kit's role colours, through its ROLE_TONE map (one tone per role), so a swatch is
+   the colour the picture uses: teal original (live), purple fork or copy (copy), blue in progress (flow), amber
+   filled for keys and secrets (secret, tone warning), amber outline for stale or waiting (warn, tone waiting), green
+   done (pass), red failed (danger), grey everything else (neutral). The run token is the fallback outside the kit. */
 .vk-swatch--muted {
-  --vk-swatch-ink: var(--run-cancelled);
+  --vk-swatch-ink: var(--vk-neutral, var(--run-cancelled));
 }
 
 .vk-swatch--original {
-  --vk-swatch-ink: var(--run-original);
+  --vk-swatch-ink: var(--vk-live, var(--run-original));
 }
 
 .vk-swatch--fork {
-  --vk-swatch-ink: var(--run-fork);
+  --vk-swatch-ink: var(--vk-copy, var(--run-fork));
 }
 
 .vk-swatch--progress {
-  --vk-swatch-ink: var(--run-progress);
+  --vk-swatch-ink: var(--vk-flow, var(--run-progress));
 }
 
 .vk-swatch--warning {
-  --vk-swatch-ink: var(--run-partial);
+  --vk-swatch-ink: var(--vk-secret, var(--run-partial));
 }
 
 .vk-swatch--waiting {
-  --vk-swatch-ink: var(--run-partial);
+  --vk-swatch-ink: var(--vk-warn, var(--run-partial));
 
   border: 2px solid var(--vk-swatch-ink);
   background: none;
 }
 
 .vk-swatch--done {
-  --vk-swatch-ink: var(--run-done);
+  --vk-swatch-ink: var(--vk-pass, var(--run-done));
 }
 
 .vk-swatch--failed {
-  --vk-swatch-ink: var(--run-failed);
+  --vk-swatch-ink: var(--vk-danger, var(--run-failed));
+}
+
+/* An EmptySlot item: the neutral slot with its meaning's mark (nothing, no access, not run), as the picture draws it. */
+.vk-swatch--empty {
+  width: 14px;
+  height: 14px;
+  border-radius: 0;
+  background: none;
+  fill: none;
+  stroke: var(--vk-neutral, var(--run-cancelled));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vk-swatch__dot {
+  fill: var(--vk-neutral, var(--run-cancelled));
+  stroke: none;
 }
 
 /* The kit's line styles, one meaning each: dashed (being created or shared) is a short dashed stroke, struck
