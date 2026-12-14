@@ -9521,7 +9521,7 @@
         ]
       },
       "forDevops": {
-        "alt": "One repository with its disk blocks below, and a copy for each task branching off it; each copy keeps only its own change, and a finished copy is deleted.",
+        "alt": "One repository with its blocks below, and a copy for each task branching off it; each copy keeps only its own change, and a finished copy is deleted.",
         "legend": [
           {
             "tone": "original",
@@ -10016,7 +10016,7 @@
         ]
       },
       "forkTimeline": {
-        "alt": "A fork of a 2 GB repository on one time axis: the data copy and the mount are a thin sliver at the start, shown wider in a zoom above, the app's own start takes most of the time, and the copy serves at about 12 seconds.",
+        "alt": "A fork on one time line: the data copy is a single mark at the start, the app's own start fills most of the line, and the copy serves at the end.",
         "legend": [
           {
             "tone": "fork",
@@ -10024,11 +10024,7 @@
           },
           {
             "tone": "progress",
-            "text": "Disk mounted in 168 ms"
-          },
-          {
-            "tone": "progress",
-            "text": "The app's start (dashed): most of it"
+            "text": "The app's own start: most of the time"
           },
           {
             "tone": "done",
@@ -10037,18 +10033,18 @@
         ]
       },
       "copyStartLater": {
-        "alt": "A copy made from the original waits unstarted with an empty memory bar and only a sliver of its own disk; started later, it uses memory and runs.",
+        "alt": "A copy made from the original waits unstarted, marked as paused; later it is started and runs.",
         "legend": [
           {
             "tone": "fork",
-            "text": "Copy made, not started yet"
+            "text": "A copy made now"
           },
           {
-            "tone": "muted",
-            "text": "Memory stays empty until it starts"
+            "tone": "warning",
+            "text": "Not started: no memory, almost no disk"
           },
           {
-            "tone": "progress",
+            "tone": "done",
             "text": "Started when someone needs it"
           }
         ]

@@ -18,6 +18,7 @@
     "test:unit": "vitest run",
     "test:tutorial-player": "node scripts/check-video-source.js && node scripts/test-tutorial-player-release-gate.js",
     "scale:svg": "node scripts/scale-svg-viewbox.cjs",
+    "build:scenes": "tsx scripts/build-scenes.ts",
     "transcripts:scaffold-locales": "node scripts/scaffold-tutorial-transcript-locales.js",
     "transcripts:extract": "node scripts/extract-tutorial-events.js",
     "tutorials:tts:generate": "tsx scripts/generate-tutorial-audio.ts",

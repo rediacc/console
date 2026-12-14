@@ -21,10 +21,25 @@
  *
  * Usage: node packages/www/scripts/build-diagrams.mjs
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const OUT = path.resolve(import.meta.dirname, '../src/assets/images/diagrams');
+
+/**
+ * The diagram ids drawn by scripts/build-scenes.ts from visual-kit scene files, src/scenes/<group>/<id>.ts (agent
+ * plan "one visual system", step 3). This script skips them; their drawings below are dead until removed.
+ */
+const SCENES = path.resolve(import.meta.dirname, '../src/scenes');
+export const SCENE_OWNED = new Set(
+  existsSync(SCENES)
+    ? readdirSync(SCENES, { withFileTypes: true })
+        .filter((d) => d.isDirectory() && !d.name.startsWith('_') && !d.name.startsWith('.'))
+        .flatMap((d) => readdirSync(path.join(SCENES, d.name)))
+        .filter((f) => f.endsWith('.ts') && !f.startsWith('_'))
+        .map((f) => f.slice(0, -'.ts'.length))
+    : []
+);
 const W = 400;
 const H = 225;
 const SW = 1.5;
@@ -3358,11 +3373,14 @@ diagrams['finding-case'] = () => {
 };
 
 mkdirSync(OUT, { recursive: true });
-for (const [slug, draw] of Object.entries(diagrams)) {
+const written = Object.entries(diagrams).filter(([slug]) => !SCENE_OWNED.has(slug));
+for (const [slug, draw] of written) {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="1200" height="675" ` +
     `fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" ` +
     `style="display:block;width:100%;height:auto">${draw()}</svg>\n`;
   writeFileSync(path.join(OUT, `${slug}.svg`), svg);
 }
-console.log(`wrote ${Object.keys(diagrams).length} diagrams to ${OUT}`);
+console.log(
+  `wrote ${written.length} diagrams to ${OUT} (${SCENE_OWNED.size} drawn by build-scenes.ts)`
+);
