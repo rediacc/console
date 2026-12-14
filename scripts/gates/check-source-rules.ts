@@ -27,6 +27,7 @@ import {
   RULE_INSTANCES,
   type RuleInstance,
 } from '../data/source-rules.ts';
+import { type ControlCase, runControls, verdictRc } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import {
   type AnyNode,
@@ -1035,49 +1036,55 @@ async function sharedParseControl(probes: Probe[]): Promise<number> {
 }
 
 async function selftest(): Promise<number> {
-  let bad = 0;
   const probes = [...buildProbes(), ...buildNewHostRuleProbes()];
-  bad += await sharedParseControl(probes);
+  // sharedParseControl keeps its own report and returns its failure count; the probe and scanner controls run through the shared runner.
+  let bad = await sharedParseControl(probes);
+  const cases: ControlCase[] = [];
   for (const probe of probes) {
     const problem = probe.precondition?.();
     if (problem) {
-      console.error(`⚠ ${probe.ruleId}: SPECIMEN STALE: ${problem}`);
-      bad++;
+      cases.push({
+        name: `${probe.ruleId}: specimen is current`,
+        ok: false,
+        detail: `SPECIMEN STALE: ${problem}`,
+      });
       continue;
     }
     const redFindings = await runProbe(probe, probe.bad, 'bad');
     const greenFindings = await runProbe(probe, probe.good, 'good');
     const red = redFindings.length > 0;
     const green = greenFindings.length === 0;
-    if (red && green) {
-      console.log(`✓ ${probe.ruleId}: red with the planted defect, green on the clean sibling`);
-    } else {
-      bad++;
-      if (!red) console.error(`✗ ${probe.ruleId}: did NOT fire on its planted defect`);
-      if (!green)
-        console.error(
-          `✗ ${probe.ruleId}: fired on its CLEAN sibling (${JSON.stringify(greenFindings.map((f) => f.messageId))})`
-        );
-    }
+    const why = [
+      red ? '' : 'did NOT fire on its planted defect',
+      green
+        ? ''
+        : `fired on its CLEAN sibling (${JSON.stringify(greenFindings.map((f) => f.messageId))})`,
+    ]
+      .filter(Boolean)
+      .join('; ');
+    cases.push({
+      name: `${probe.ruleId}: red with the planted defect, green on the clean sibling`,
+      ok: red && green,
+      detail: why,
+    });
   }
 
   const disableHits = findStaleDirectives([
     'scripts/gates/check-source-rules.ts',
     'scripts/lib/rule-host.ts',
   ]);
-  if (disableHits.length > 0) {
-    bad++;
-    console.error(
-      `✗ stale-directive scanner found a token in its own source: ${disableHits.join(', ')}`
-    );
-  } else {
-    console.log('✓ stale-directive scanner finds no eslint-disable/enable token in its own source');
-  }
+  cases.push({
+    name: 'stale-directive scanner finds no eslint-disable/enable token in its own source',
+    ok: disableHits.length === 0,
+    detail: `stale-directive scanner found a token in its own source: ${disableHits.join(', ')}`,
+  });
+  bad += runControls(cases);
 
-  console.log(
-    `${bad === 0 ? '✓' : '✗'} check-source-rules selftest: ${probes.length} probe(s) covering ${RULE_IDS.length} rule id(s)`
+  return verdictRc(
+    bad,
+    `✗ check-source-rules selftest: ${bad} control(s) failed across ${probes.length} probe(s) covering ${RULE_IDS.length} rule id(s)`,
+    `✓ check-source-rules selftest: ${probes.length} probe(s) covering ${RULE_IDS.length} rule id(s)`
   );
-  return bad === 0 ? 0 : 1;
 }
 
 async function main(): Promise<number> {

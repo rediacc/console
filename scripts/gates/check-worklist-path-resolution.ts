@@ -47,6 +47,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { type ControlCase, runControls } from '../lib/controls.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const HOOKS = path.join(ROOT, '.claude', 'hooks');
@@ -396,6 +397,7 @@ function landingPins(core: string, cli: string): string[] {
 }
 
 function selftest(): void {
+  const cases: ControlCase[] = [];
   const tmp = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'wlpr-'));
   const w = (name: string, body: string): string => {
     const p = path.join(tmp, name);
@@ -404,18 +406,18 @@ function selftest(): void {
   };
 
   const good = w('good.py', 'def f():\n    wl = C.worklist_for(C.project_start())\n');
-  if (scan([good]).length !== 0) {
-    console.error('  FAIL  CONTROL: the sanctioned form was reported');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: worklist_for(project_start()) is accepted');
+  cases.push({
+    name: 'CONTROL: worklist_for(project_start()) is accepted',
+    ok: !(scan([good]).length !== 0),
+    detail: 'CONTROL: the sanctioned form was reported',
+  });
 
   const evt = w('evt.py', 'def f(event):\n    wl = C.worklist_for(C.project_start(event))\n');
-  if (scan([evt]).length !== 0) {
-    console.error('  FAIL  CONTROL: project_start(event) was reported');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: project_start(event) is accepted too');
+  cases.push({
+    name: 'CONTROL: project_start(event) is accepted too',
+    ok: !(scan([evt]).length !== 0),
+    detail: 'CONTROL: project_start(event) was reported',
+  });
 
   // PLANT 1: the exact --migrate defect.
   const doubled = w(
@@ -423,31 +425,31 @@ function selftest(): void {
     'def f():\n    wl = C.worklist_for(C.project_root(C.project_start()))\n'
   );
   const d = scan([doubled]);
-  if (d.length !== 1 || !d[0]?.why.includes('project_root')) {
-    console.error(`  FAIL  the doubled form was not caught: ${JSON.stringify(d)}`);
-    process.exit(1);
-  }
-  console.log('  PASS  the doubled project_root form is caught, and named');
+  cases.push({
+    name: 'the doubled project_root form is caught, and named',
+    ok: !(d.length !== 1 || !d[0]?.why.includes('project_root')),
+    detail: `the doubled form was not caught: ${JSON.stringify(d)}`,
+  });
 
   // PLANT 2: the --publish/--epic defect.
   const cwd = w('cwd.py', 'def f():\n    wl = C.worklist_for(os.getcwd())\n');
   const c = scan([cwd]);
-  if (c.length !== 1 || !c[0]?.why.includes('cwd')) {
-    console.error(`  FAIL  the getcwd form was not caught: ${JSON.stringify(c)}`);
-    process.exit(1);
-  }
-  console.log('  PASS  the getcwd form is caught, and named');
+  cases.push({
+    name: 'the getcwd form is caught, and named',
+    ok: !(c.length !== 1 || !c[0]?.why.includes('cwd')),
+    detail: `the getcwd form was not caught: ${JSON.stringify(c)}`,
+  });
 
   // The definition itself, and prose about the rule, must not be policed.
   const def = w(
     'def.py',
     'def worklist_for(start):\n    return start\n# use worklist_for(os.getcwd()) is WRONG, says this comment\n'
   );
-  if (scan([def]).length !== 0) {
-    console.error('  FAIL  CONTROL: the definition or a comment was policed');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: the definition and prose about it are out of scope');
+  cases.push({
+    name: 'CONTROL: the definition and prose about it are out of scope',
+    ok: !(scan([def]).length !== 0),
+    detail: 'CONTROL: the definition or a comment was policed',
+  });
 
   // PLANT 5: a root derived from the hook file's own location, in a file where another function takes `root` as a parameter (the wl_schedred `_main` shape: the parameter rule used to excuse it).
   const fileRoot = w(
@@ -455,21 +457,21 @@ function selftest(): void {
     'def other(root):\n    return root\n\n\ndef _main():\n    root = pathlib.Path(__file__).resolve().parents[3]\n    wl = C.worklist_for(root)\n'
   );
   const fr = scan([fileRoot]);
-  if (fr.length !== 1 || !fr[0]?.why.includes('__file__')) {
-    console.error(`  FAIL  a __file__-derived root was not caught: ${JSON.stringify(fr)}`);
-    process.exit(1);
-  }
-  console.log('  PASS  a root derived from __file__ is caught, and named');
+  cases.push({
+    name: 'a root derived from __file__ is caught, and named',
+    ok: !(fr.length !== 1 || !fr[0]?.why.includes('__file__')),
+    detail: `a __file__-derived root was not caught: ${JSON.stringify(fr)}`,
+  });
   // CONTROL: the same shape through project_start is accepted, and a str() wrapper around a parameter is read through.
   const viaStart = w(
     'viastart.py',
     'def other(root):\n    return root\n\n\ndef _main():\n    root = C.project_start()\n    wl = C.worklist_for(root)\n    return C.worklist_for(str(root))\n'
   );
-  if (scan([viaStart]).length !== 0) {
-    console.error('  FAIL  CONTROL: a project_start-bound root (also under str()) was reported');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: a project_start-bound root is accepted, also under str()');
+  cases.push({
+    name: 'CONTROL: a project_start-bound root is accepted, also under str()',
+    ok: !(scan([viaStart]).length !== 0),
+    detail: 'CONTROL: a project_start-bound root (also under str()) was reported',
+  });
 
   // PLANT 6/7 + CONTROL: the rediacc_hooks scope and the githooks admission.
   const rh = path.join(tmp, '.claude', 'rediacc_hooks');
@@ -481,47 +483,39 @@ function selftest(): void {
   fs.writeFileSync(path.join(rh, 'test_a.py'), 'x = 1\n');
   fs.writeFileSync(path.join(rh, 'conftest.py'), 'x = 1\n');
   const picked = rhookSources(rh).map((p) => path.relative(rh, p));
-  if (picked.join(',') !== ['guards/g.py', 'pr_freeze.py'].join(',')) {
-    console.error(`  FAIL  rediacc_hooks scope is wrong: ${JSON.stringify(picked)}`);
-    process.exit(1);
-  }
-  console.log(
-    '  PASS  the rediacc_hooks scope takes the non-test sources and skips tests, test_*.py and conftest.py'
-  );
+  cases.push({
+    name: 'the rediacc_hooks scope takes the non-test sources and skips tests, test_*.py and conftest.py',
+    ok: !(picked.join(',') !== ['guards/g.py', 'pr_freeze.py'].join(',')),
+    detail: `rediacc_hooks scope is wrong: ${JSON.stringify(picked)}`,
+  });
   const planted = w(
     'planted.py',
     'HERE = pathlib.Path(__file__).resolve()\nROOT = HERE.parents[2]\n\n\ndef g():\n    return C.worklist_for(ROOT)\n'
   );
   const pl = scan([planted]);
-  if (pl.length !== 1 || !pl[0]?.why.includes('__file__')) {
-    console.error(
-      `  FAIL  a transitively __file__-derived store lookup was not caught: ${JSON.stringify(pl)}`
-    );
-    process.exit(1);
-  }
-  console.log('  PASS  a __file__-derived store lookup (through an intermediate name) is caught');
+  cases.push({
+    name: 'a __file__-derived store lookup (through an intermediate name) is caught',
+    ok: !(pl.length !== 1 || !pl[0]?.why.includes('__file__')),
+    detail: `a transitively __file__-derived store lookup was not caught: ${JSON.stringify(pl)}`,
+  });
   const githooksShape =
     'HERE = pathlib.Path(__file__).resolve().parent\nCONSOLE_ROOT = HERE.parents[2]\n\n\ndef pr_freeze_refusal(msg, repo, branch, paths):\n    ok, reason = freeze.check(repo, CONSOLE_ROOT, branch, msg, paths)\n    return ok\n';
   const gh = w('githooks.py', githooksShape);
-  if (scan([gh], () => GITHOOKS_REL).length !== 0) {
-    console.error('  FAIL  CONTROL: the admitted githooks shape was reported');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: the githooks pr_freeze_refusal shape is admitted');
+  cases.push({
+    name: 'CONTROL: the githooks pr_freeze_refusal shape is admitted',
+    ok: !(scan([gh], () => GITHOOKS_REL).length !== 0),
+    detail: 'CONTROL: the admitted githooks shape was reported',
+  });
   const copy = scan([gh], () => '.claude/rediacc_hooks/guards/other.py');
   const copy2 = scan(
     [w('g2.py', githooksShape.replace('pr_freeze_refusal', 'other_fn'))],
     () => GITHOOKS_REL
   );
-  if (copy.length !== 1 || copy2.length !== 1 || !copy[0]?.why.includes('PR freeze')) {
-    console.error(
-      `  FAIL  a copy of the admitted shape elsewhere was not caught: ${JSON.stringify([copy, copy2])}`
-    );
-    process.exit(1);
-  }
-  console.log(
-    '  PASS  the same shape in another file, or another function of githooks.py, is caught'
-  );
+  cases.push({
+    name: 'the same shape in another file, or another function of githooks.py, is caught',
+    ok: !(copy.length !== 1 || copy2.length !== 1 || !copy[0]?.why.includes('PR freeze')),
+    detail: `a copy of the admitted shape elsewhere was not caught: ${JSON.stringify([copy, copy2])}`,
+  });
   // PLANT (f0fa7149.1): the freeze call split across lines, and one whose arguments hold a `)` (an inline Path(__file__) root, or a call before the root).
   const multi = scan(
     [
@@ -550,15 +544,11 @@ function selftest(): void {
     ],
     () => '.claude/rediacc_hooks/guards/inline.py'
   );
-  if (multi.length !== 1 || multi[0]?.line !== 5 || paren.length !== 1 || inline.length !== 1) {
-    console.error(
-      `  FAIL  a multi-line freeze call, or one with \`)\` in its arguments, was not caught: ${JSON.stringify([multi, paren, inline])}`
-    );
-    process.exit(1);
-  }
-  console.log(
-    '  PASS  a freeze call split across lines, or with `)` in its arguments, is caught at its first line'
-  );
+  cases.push({
+    name: 'a freeze call split across lines, or with `)` in its arguments, is caught at its first line',
+    ok: !(multi.length !== 1 || multi[0]?.line !== 5 || paren.length !== 1 || inline.length !== 1),
+    detail: `a multi-line freeze call, or one with \`)\` in its arguments, was not caught: ${JSON.stringify([multi, paren, inline])}`,
+  });
   const multiOk = scan(
     [
       w(
@@ -580,15 +570,11 @@ function selftest(): void {
     ],
     () => '.claude/rediacc_hooks/guards/proj.py'
   );
-  if (multiOk.length !== 0 || projOk.length !== 0) {
-    console.error(
-      `  FAIL  CONTROL: a multi-line admitted or project_start-rooted freeze call was reported: ${JSON.stringify([multiOk, projOk])}`
-    );
-    process.exit(1);
-  }
-  console.log(
-    '  PASS  CONTROL: the admitted githooks shape split across lines, and a project_start root, stay silent'
-  );
+  cases.push({
+    name: 'CONTROL: the admitted githooks shape split across lines, and a project_start root, stay silent',
+    ok: !(multiOk.length !== 0 || projOk.length !== 0),
+    detail: `CONTROL: a multi-line admitted or project_start-rooted freeze call was reported: ${JSON.stringify([multiOk, projOk])}`,
+  });
   // PLANT (f0fa7149.2): the admitted call copied past pr_freeze_refusal's body, at module level or inside a following `async def`, is not inside pr_freeze_refusal.
   const afterBody =
     githooksShape + '\n\nok2 = freeze.check(repo, CONSOLE_ROOT, branch, msg, paths)\n';
@@ -597,28 +583,20 @@ function selftest(): void {
     '\n\nasync def later(repo):\n    return freeze.check(repo, CONSOLE_ROOT, b, m, p)\n';
   const ab = scan([w('githooks.py', afterBody)], () => GITHOOKS_REL);
   const aa = scan([w('githooks.py', afterAsync)], () => GITHOOKS_REL);
-  if (ab.length !== 1 || ab[0]?.line !== 10 || aa.length !== 1 || aa[0]?.line !== 11) {
-    console.error(
-      `  FAIL  a freeze call after pr_freeze_refusal's body was attributed to it: ${JSON.stringify([ab, aa])}`
-    );
-    process.exit(1);
-  }
-  console.log(
-    '  PASS  a freeze call at module level or in a later `async def` after pr_freeze_refusal is caught'
-  );
+  cases.push({
+    name: 'a freeze call at module level or in a later `async def` after pr_freeze_refusal is caught',
+    ok: !(ab.length !== 1 || ab[0]?.line !== 10 || aa.length !== 1 || aa[0]?.line !== 11),
+    detail: `a freeze call after pr_freeze_refusal's body was attributed to it: ${JSON.stringify([ab, aa])}`,
+  });
   const nested = githooksShape.replace(
     '    ok, reason =',
     '    if repo:\n        pass\n    ok, reason ='
   );
-  if (scan([w('githooks.py', nested)], () => GITHOOKS_REL).length !== 0) {
-    console.error(
-      '  FAIL  CONTROL: the admitted call after a nested block inside pr_freeze_refusal was reported'
-    );
-    process.exit(1);
-  }
-  console.log(
-    '  PASS  CONTROL: the admitted call after a nested block inside pr_freeze_refusal stays silent'
-  );
+  cases.push({
+    name: 'CONTROL: the admitted call after a nested block inside pr_freeze_refusal stays silent',
+    ok: !(scan([w('githooks.py', nested)], () => GITHOOKS_REL).length !== 0),
+    detail: 'CONTROL: the admitted call after a nested block inside pr_freeze_refusal was reported',
+  });
 
   // CWD RULE plants and controls.
   const cw = (name: string, body: string): string => w(name, body);
@@ -634,15 +612,11 @@ function selftest(): void {
     [],
     none
   );
-  if (bareCwd.length !== 1 || pathCwd.length !== 1 || fedCwd.length !== 1) {
-    console.error(
-      `  FAIL  a bare cwd root was not caught: ${JSON.stringify([bareCwd, pathCwd, fedCwd])}`
-    );
-    process.exit(1);
-  }
-  console.log(
-    '  PASS  a bare os.getcwd()/Path.cwd() root, and project_root(os.getcwd()), are caught'
-  );
+  cases.push({
+    name: 'a bare os.getcwd()/Path.cwd() root, and project_root(os.getcwd()), are caught',
+    ok: !(bareCwd.length !== 1 || pathCwd.length !== 1 || fedCwd.length !== 1),
+    detail: `a bare cwd root was not caught: ${JSON.stringify([bareCwd, pathCwd, fedCwd])}`,
+  });
   const okCwd = scanCwd(
     [
       cw(
@@ -653,15 +627,11 @@ function selftest(): void {
     [],
     none
   );
-  if (okCwd.length !== 0) {
-    console.error(
-      `  FAIL  CONTROL: the project_start fallback or a comment was reported: ${JSON.stringify(okCwd)}`
-    );
-    process.exit(1);
-  }
-  console.log(
-    '  PASS  CONTROL: the trailing `or os.getcwd()` after project_start() and prose are silent'
-  );
+  cases.push({
+    name: 'CONTROL: the trailing `or os.getcwd()` after project_start() and prose are silent',
+    ok: !(okCwd.length !== 0),
+    detail: `CONTROL: the project_start fallback or a comment was reported: ${JSON.stringify(okCwd)}`,
+  });
   // PLANT (f514a662.1): the fallback exempts only its own `or os.getcwd()`, never another cwd call on the same line.
   const sharedLine = scanCwd(
     [
@@ -683,67 +653,61 @@ function selftest(): void {
     [],
     none
   );
-  if (sharedLine.length !== 1 || sharedPath.length !== 1) {
-    console.error(
-      `  FAIL  a second cwd call on a fallback's line was exempted with it: ${JSON.stringify([sharedLine, sharedPath])}`
-    );
-    process.exit(1);
-  }
-  console.log(
-    '  PASS  a bare cwd call sharing a line with the `or os.getcwd()` fallback is caught'
-  );
+  cases.push({
+    name: 'a bare cwd call sharing a line with the `or os.getcwd()` fallback is caught',
+    ok: !(sharedLine.length !== 1 || sharedPath.length !== 1),
+    detail: `a second cwd call on a fallback's line was exempted with it: ${JSON.stringify([sharedLine, sharedPath])}`,
+  });
   const entry = { file: 'wl_al.py', text: 'return os.getcwd()', why: 'floor' };
   const used = new Set<{ file: string; text: string; why: string }>();
-  if (
-    scanCwd([cw('wl_al.py', 'def f():\n    return os.getcwd()\n')], [entry], used).length !== 0 ||
-    !used.has(entry)
-  ) {
-    console.error('  FAIL  CONTROL: an allowlisted site was reported or not recorded as used');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: an allowlisted site is silent and recorded as used');
+  cases.push({
+    name: 'CONTROL: an allowlisted site is silent and recorded as used',
+    ok: !(
+      scanCwd([cw('wl_al.py', 'def f():\n    return os.getcwd()\n')], [entry], used).length !== 0 ||
+      !used.has(entry)
+    ),
+    detail: 'CONTROL: an allowlisted site was reported or not recorded as used',
+  });
   const unused = scanCwd([cw('wl_al2.py', 'def f():\n    return 1\n')], [entry], new Set());
-  if (unused.length !== 0) {
-    console.error('  FAIL  CONTROL: a clean file was reported');
-    process.exit(1);
-  }
+  cases.push({
+    name: 'CONTROL: a clean file is not reported',
+    ok: unused.length === 0,
+    detail: 'CONTROL: a clean file was reported',
+  });
 
   const core = `LANDING_RECORD_NAME = "${LANDING_RECORD}"\n\n\ndef project_root(start):\n    tree = checkout_root(start)\n    return landing_main(tree) or tree\n\n\ndef landing_main(tree):\n    return None\n`;
   const cli = `def _local_landing_main(tree):\n    return tree / ".git" / "${LANDING_RECORD}"\n\n\ndef _local_worklist_path(start):\n    root = _local_landing_main(start) or start\n    return root\n`;
   const ok = landingPins(core, cli);
-  if (ok.length !== 0) {
-    console.error(`  FAIL  CONTROL: the landing mapping was reported: ${JSON.stringify(ok)}`);
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: a resolver pair carrying the landing redirect is accepted');
+  cases.push({
+    name: 'CONTROL: a resolver pair carrying the landing redirect is accepted',
+    ok: !(ok.length !== 0),
+    detail: `CONTROL: the landing mapping was reported: ${JSON.stringify(ok)}`,
+  });
   // PLANT 3: the twin loses its redirect while the hook keeps it.
   const lost = landingPins(
     core,
     cli.replace('root = _local_landing_main(start) or start', 'root = start')
   );
-  if (lost.length !== 1 || !lost[0]?.includes('_local_worklist_path')) {
-    console.error(
-      `  FAIL  a twin without the landing redirect was not caught: ${JSON.stringify(lost)}`
-    );
-    process.exit(1);
-  }
-  console.log('  PASS  a twin without the landing redirect is caught, and named');
+  cases.push({
+    name: 'a twin without the landing redirect is caught, and named',
+    ok: !(lost.length !== 1 || !lost[0]?.includes('_local_worklist_path')),
+    detail: `a twin without the landing redirect was not caught: ${JSON.stringify(lost)}`,
+  });
   // PLANT 4: project_root loses its redirect.
   const bare = landingPins(core.replace('return landing_main(tree) or tree', 'return tree'), cli);
-  if (bare.length !== 1 || !bare[0]?.includes('project_root')) {
-    console.error(
-      `  FAIL  a project_root without the landing redirect was not caught: ${JSON.stringify(bare)}`
-    );
-    process.exit(1);
-  }
-  console.log('  PASS  a project_root without the landing redirect is caught, and named');
+  cases.push({
+    name: 'a project_root without the landing redirect is caught, and named',
+    ok: !(bare.length !== 1 || !bare[0]?.includes('project_root')),
+    detail: `a project_root without the landing redirect was not caught: ${JSON.stringify(bare)}`,
+  });
   fs.rmSync(tmp, { recursive: true, force: true });
+  if (runControls(cases) !== 0) process.exit(1);
 }
 
 function main(): void {
   if (process.argv.includes('--selftest')) {
     selftest();
-    console.log('check-worklist-path-resolution: selftest ok (23 controls)');
+    console.log('check-worklist-path-resolution: selftest ok');
     return;
   }
   if (!fs.existsSync(HOOKS)) {

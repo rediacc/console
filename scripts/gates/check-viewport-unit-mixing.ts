@@ -49,6 +49,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { summarizeControls } from '../lib/controls.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -127,20 +128,12 @@ const CONTROLS: { name: string; css: string; want: number }[] = [
 ];
 
 function selftest(): number {
-  let bad = 0;
-  for (const c of CONTROLS) {
-    const got = judgeCss('control.css', c.css).length;
-    const ok = got === c.want;
-    if (!ok) bad++;
-    process.stdout.write(
-      `  ${ok ? 'PASS' : 'FAIL'}  ${c.name}${ok ? '' : ` (want ${c.want}, got ${got})`}\n`
-    );
-  }
-  if (bad > 0) {
-    process.stderr.write(`check-viewport-unit-mixing: ${bad} control(s) failed\n`);
-    return 1;
-  }
-  return 0;
+  return summarizeControls(
+    CONTROLS.map((c) => {
+      const got = judgeCss('control.css', c.css).length;
+      return { name: c.name, ok: got === c.want, detail: `want ${c.want}, got ${got}` };
+    })
+  );
 }
 
 function main(argv: string[]): number {

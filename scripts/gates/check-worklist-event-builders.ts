@@ -34,6 +34,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { type ControlCase, runControls } from '../lib/controls.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIR = path.join(ROOT, '.claude', 'hooks', 'stop');
@@ -141,6 +142,7 @@ function staleAllowances(allowed: Record<string, string>, root: string): string[
 }
 
 function selftest(): void {
+  const cases: ControlCase[] = [];
   const tmp = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'wleb-'));
   const clean = path.join(tmp, 'clean.py');
   fs.writeFileSync(
@@ -153,11 +155,11 @@ function selftest(): void {
       '',
     ].join('\n')
   );
-  if (scan([clean], tmp, { 'clean.py::snapshot_events': 'selftest' }).length !== 0) {
-    console.error('  FAIL  CONTROL: the shared builder itself was reported');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: an emission inside the shared builder is allowed');
+  cases.push({
+    name: 'CONTROL: an emission inside the shared builder is allowed',
+    ok: !(scan([clean], tmp, { 'clean.py::snapshot_events': 'selftest' }).length !== 0),
+    detail: 'CONTROL: the shared builder itself was reported',
+  });
 
   // EVERY DECLARED VARIANT, not a sample. The plant is the exact defect -- a
   // second rebuild path of its own -- but running it for `lease` alone leaves
@@ -177,16 +179,12 @@ function selftest(): void {
       ].join('\n')
     );
     const found = scan([planted]);
-    if (found.length !== 1 || found[0]?.fn !== 'some_other_rebuild' || found[0].ev !== kind) {
-      console.error(
-        `  FAIL  the planted "${kind}" builder was NOT caught: ${JSON.stringify(found)}`
-      );
-      process.exit(1);
-    }
+    cases.push({
+      name: `a second hand-rolled builder is caught for the "${kind}" stateful kind`,
+      ok: found.length === 1 && found[0]?.fn === 'some_other_rebuild' && found[0].ev === kind,
+      detail: `the planted "${kind}" builder was NOT caught: ${JSON.stringify(found)}`,
+    });
   }
-  console.log(
-    `  PASS  a second hand-rolled builder is caught for all ${STATEFUL.size} stateful kind(s)`
-  );
 
   // AN ALLOWED NAME IN A FOREIGN FILE IS STILL REFUSED. Each allowance names
   // one function in one file; the same name defined anywhere else has earned
@@ -200,16 +198,12 @@ function selftest(): void {
       [`def ${fn}(fold):`, '    return [{"ev": "lease", "id": r} for r in fold]', ''].join('\n')
     );
     const found = scan([foreign]);
-    if (found.length !== 1 || found[0]?.fn !== fn) {
-      console.error(
-        `  FAIL  "${fn}" in a file the allowlist does not name was NOT caught: ${JSON.stringify(found)}`
-      );
-      process.exit(1);
-    }
+    cases.push({
+      name: `the allowed function name "${fn}" is refused outside its own file`,
+      ok: found.length === 1 && found[0]?.fn === fn,
+      detail: `"${fn}" in a file the allowlist does not name was NOT caught: ${JSON.stringify(found)}`,
+    });
   }
-  console.log(
-    `  PASS  each of the ${Object.keys(ALLOWED).length} allowed function name(s) is refused outside its own file`
-  );
 
   // A non-stateful event must not be policed: over-blocking teaches people to
   // route around the gate, which is how a guard dies.
@@ -218,11 +212,11 @@ function selftest(): void {
     brief,
     ['def anything(x):', '    return {"ev": "brief", "by": x}', ''].join('\n')
   );
-  if (scan([brief]).length !== 0) {
-    console.error('  FAIL  CONTROL: a non-stateful event was policed');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: a report-only event is out of scope');
+  cases.push({
+    name: 'CONTROL: a report-only event is out of scope',
+    ok: !(scan([brief]).length !== 0),
+    detail: 'CONTROL: a non-stateful event was policed',
+  });
 
   // The stale-allowance check, both directions: the live key passes, and a
   // bare name, a missing file and a vanished function are each reported.
@@ -233,18 +227,19 @@ function selftest(): void {
     'clean.py::vanished_fn': 'missing function',
   };
   const stale = staleAllowances(staleProbe, tmp);
-  if (stale.join(',') !== 'snapshot_events,gone.py::snapshot_events,clean.py::vanished_fn') {
-    console.error(`  FAIL  stale-allowance check misjudged: ${JSON.stringify(stale)}`);
-    process.exit(1);
-  }
-  console.log('  PASS  a stale or bare ALLOWED key is reported, a live one is not');
+  cases.push({
+    name: 'a stale or bare ALLOWED key is reported, a live one is not',
+    ok: !(stale.join(',') !== 'snapshot_events,gone.py::snapshot_events,clean.py::vanished_fn'),
+    detail: `stale-allowance check misjudged: ${JSON.stringify(stale)}`,
+  });
   fs.rmSync(tmp, { recursive: true, force: true });
+  if (runControls(cases) !== 0) process.exit(1);
 }
 
 function main(): void {
   if (process.argv.includes('--selftest')) {
     selftest();
-    console.log('check-worklist-event-builders: selftest ok (5 controls)');
+    console.log('check-worklist-event-builders: selftest ok');
     return;
   }
   if (!fs.existsSync(DIR)) {

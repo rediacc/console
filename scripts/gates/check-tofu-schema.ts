@@ -60,6 +60,7 @@ import {
 import { OPENTOFU_PIN } from '../../packages/cli/src/services/tools/opentofu-pin.generated.js';
 import type { ProviderMapping } from '../../packages/cli/src/types/index.js';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
 
@@ -443,10 +444,8 @@ async function main(argv: string[]): Promise<number> {
 // ---------------------------------------------------------------- selftest
 
 function selftest(): number {
-  const fails: string[] = [];
-  const expect = (name: string, ok: boolean) => {
-    if (!ok) fails.push(name);
-  };
+  const cases: ControlCase[] = [];
+  const expect = (name: string, ok: boolean) => cases.push({ name, ok });
   const block: SchemaBlock = {
     attributes: {
       name: { type: 'string' },
@@ -543,12 +542,7 @@ function selftest(): number {
   );
   expect('REDIACC_TOFU wins', tofuBinary({ REDIACC_TOFU: '/x/tofu' }) === '/x/tofu');
 
-  if (fails.length > 0) {
-    console.error(`${RED}check-tofu-schema selftest FAILED: ${fails.join(', ')}${NC}`);
-    return 1;
-  }
-  console.log(`${GREEN}check-tofu-schema selftest: ok${NC}`);
-  return 0;
+  return summarizeControls(cases);
 }
 
 if (isEntryPoint(import.meta.filename)) {

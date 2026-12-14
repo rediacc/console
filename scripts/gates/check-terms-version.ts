@@ -87,6 +87,7 @@ import {
   US_OPT_OUT_KEY,
   WELL_KNOWN_REL,
 } from '../gen/gen-legal.ts';
+import { type ControlCase, summarizeControls } from '../lib/controls.ts';
 import { exitWithMainIfEntryPoint } from '../lib/entry-point.ts';
 
 const NAME = 'check:ci-terms-version';
@@ -679,7 +680,7 @@ function writeFixture(
 }
 
 function selftest(): number {
-  let failures = 0;
+  const cases: ControlCase[] = [];
   const run = (
     label: string,
     setup: (dir: string) => void,
@@ -692,10 +693,7 @@ function selftest(): number {
       const v = check(dir, FIXTURE_LOCALES, superseded);
       const rc = verdictRc(v);
       const ok = expect(v, rc, dir);
-      console.log(
-        `  ${ok ? 'PASS' : 'FAIL'}  ${label}${ok ? '' : ` -- rc=${rc} findings=${JSON.stringify(v.findings)}`}`
-      );
-      if (!ok) failures += 1;
+      cases.push({ name: label, ok, detail: `rc=${rc} findings=${JSON.stringify(v.findings)}` });
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -898,8 +896,7 @@ function selftest(): number {
     (v, rc) => rc === 1 && has(v, '6:')
   );
   const control = (label: string, ok: boolean) => {
-    console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${label}`);
-    if (!ok) failures += 1;
+    cases.push({ name: label, ok });
   };
   const wrongHero = 'Effective Date: February 2, 2026';
   // A wrong-hero archive 2026-01-01, then a corrected version 2026-02-01 that supersedes it.
@@ -1049,12 +1046,7 @@ function selftest(): number {
     rendered.includes("import { LEGAL_ENTITY } from './entity.generated.js';") &&
       rendered.includes('${LEGAL_ENTITY.legalName}')
   );
-  console.log(
-    failures === 0
-      ? `OK  ${NAME} selftest: all controls fired`
-      : `✗ ${NAME} selftest: ${failures} control(s) did not fire`
-  );
-  return failures === 0 ? 0 : 1;
+  return summarizeControls(cases);
 }
 
 function main(argv: string[]): number {

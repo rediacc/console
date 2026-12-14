@@ -71,6 +71,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { envRoot } from '../lib/repo-root.js';
 import {
   baselineAdditions,
@@ -286,16 +287,8 @@ export function noteProblem(note: readonly string[], floor: number = NOTE_LINE_F
 }
 
 function selftest(): number {
-  let n = 0;
-  let bad = 0;
-  const check = (label: string, ok: boolean, detail?: string) => {
-    n += 1;
-    if (ok) console.log(`  ok    ${label}`);
-    else {
-      bad += 1;
-      console.error(`  FAIL  ${label}${detail ? `: ${detail}` : ''}`);
-    }
-  };
+  const cases: ControlCase[] = [];
+  const check = (name: string, ok: boolean, detail?: string) => cases.push({ name, ok, detail });
 
   for (const c of sharedSelftestCases()) check(`shared: ${c.name}`, c.ok, c.detail);
 
@@ -483,12 +476,12 @@ function selftest(): number {
     )
   );
 
-  if (n < 32) {
-    console.error(`FAIL  only ${n} control(s) ran; the battery is not being executed as written`);
-    bad += 1;
-  }
-  console.log(bad ? `FAIL: ${bad} of ${n} control(s) failed` : `${n} control(s) passed`);
-  return bad ? 1 : 0;
+  check(
+    'the battery ran as written (at least 32 controls)',
+    cases.length >= 32,
+    `only ${cases.length} control(s) ran; the battery is not being executed as written`
+  );
+  return summarizeControls(cases);
 }
 
 function main(): number {

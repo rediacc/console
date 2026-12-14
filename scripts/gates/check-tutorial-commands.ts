@@ -51,6 +51,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { type ControlCase, runControls } from '../lib/controls.js';
 
 import { parseRdcCommand } from '../../packages/www/scripts/lib/cli-reference-catalog.js';
 
@@ -330,10 +331,9 @@ const RULES: TutorialRule[] = [
 
 /** The control: each rule's planted defect must be found, and its clean twin must stay silent. */
 function selftest(): number {
-  let bad = 0;
-  const check = (label: string, ok: boolean): void => {
-    console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${label}`);
-    if (!ok) bad += 1;
+  const cases: ControlCase[] = [];
+  const check = (name: string, ok: boolean): void => {
+    cases.push({ name, ok });
   };
   const board = (cmd: string, key = 'commandFull'): { file: string; json: unknown }[] => [
     { file: 'planted.json', json: { cards: [{ [key]: cmd }] } },
@@ -425,7 +425,7 @@ function selftest(): number {
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
-  return bad;
+  return runControls(cases);
 }
 
 function main(): void {

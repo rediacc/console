@@ -39,6 +39,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { type ControlCase, runControls } from '../lib/controls.js';
 import { reportFindings } from '../lib/findings-report.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -100,26 +101,24 @@ const PLANT = [
  *  the controls themselves -- the count is what exposed 14 unfalsifiable controls
  *  in this repo on 2026-09-05, and a hand-written number would have hidden it. */
 function selftest(): number {
-  let ran = 0;
+  const cases: ControlCase[] = [];
   const planted = scan(PLANT);
-  if (planted.length !== 1 || !planted[0]?.text.startsWith('env:')) {
-    console.error(`  FAIL  the real orphan was not caught: ${JSON.stringify(planted)}`);
-    process.exit(1);
-  }
-  ran += 1;
-  console.log('  PASS  the orphan 1e8026bd left behind is caught');
+  cases.push({
+    name: 'the orphan 1e8026bd left behind is caught',
+    ok: planted.length === 1 && Boolean(planted[0]?.text.startsWith('env:')),
+    detail: `the real orphan was not caught: ${JSON.stringify(planted)}`,
+  });
 
   // CONTROL: the same file with the orphan removed -- the fix that landed.
   const fixed = PLANT.split('\n')
     .filter((l) => !l.includes('external_quality (not the old') && !l.includes('normal PR, absent'))
     .filter((l) => !l.trim().startsWith('env:') && !l.includes('EXTERNAL_QUALITY_MODE'))
     .join('\n');
-  if (scan(fixed).length !== 0) {
-    console.error('  FAIL  CONTROL: the fixed shape was still reported');
-    process.exit(1);
-  }
-  ran += 1;
-  console.log('  PASS  CONTROL: removing the orphan clears it');
+  cases.push({
+    name: 'CONTROL: removing the orphan clears it',
+    ok: scan(fixed).length === 0,
+    detail: 'the fixed shape was still reported',
+  });
 
   // CONTROL: a comment introducing a REAL next step is the normal shape and by far the commonest one in this tree. Policing it would make the usual outcome a false positive.
   const legit = [
@@ -133,12 +132,11 @@ function selftest(): number {
     '        run: echo bye',
     '',
   ].join('\n');
-  if (scan(legit).length !== 0) {
-    console.error('  FAIL  CONTROL: a comment before a real step was policed');
-    process.exit(1);
-  }
-  ran += 1;
-  console.log('  PASS  CONTROL: a comment before a real step is not policed');
+  cases.push({
+    name: 'CONTROL: a comment before a real step is not policed',
+    ok: scan(legit).length === 0,
+    detail: 'a comment before a real step was policed',
+  });
 
   // CONTROL: an env block INSIDE a step, with no boundary comment, is normal.
   const inline = [
@@ -148,13 +146,13 @@ function selftest(): number {
     '          FOO: bar',
     '',
   ].join('\n');
-  if (scan(inline).length !== 0) {
-    console.error('  FAIL  CONTROL: an ordinary step env block was policed');
-    process.exit(1);
-  }
-  ran += 1;
-  console.log('  PASS  CONTROL: an ordinary step env block is not policed');
-  return ran;
+  cases.push({
+    name: 'CONTROL: an ordinary step env block is not policed',
+    ok: scan(inline).length === 0,
+    detail: 'an ordinary step env block was policed',
+  });
+  if (runControls(cases) !== 0) process.exit(1);
+  return cases.length;
 }
 
 function main(): void {
