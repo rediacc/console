@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: es
-sourceHash: "da431d9a5449310c"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "7ffde01b9485581f"
+sourceCommit: "879f55282c54db448d05af356d2527a8995f861f"
 ---
 
 Rediacc se ejecuta en las máquinas del propio cliente. Los datos de los repositorios permanecen en esas máquinas durante los forks, las copias de seguridad y los despliegues, y el cliente es a la vez responsable y encargado del tratamiento de esos datos. Las páginas de esta sección relacionan las capacidades técnicas de Rediacc con normativas concretas, con enlaces al texto oficial.
@@ -36,7 +36,7 @@ Todas las páginas de marcos remiten a las mismas capacidades.
 - **Aislamiento.** Cada repositorio se ejecuta en su propio daemon de Docker con su propia red, de modo que los contenedores de repositorios distintos no se comunican.
 - **Forks locales.** `rdc repo fork` hace una copia copy-on-write en la misma máquina, sin transferencia por red.
 - **Copia de seguridad cifrada.** `rdc repo push` y `rdc repo pull` mueven volúmenes cifrados por SSH. Consulta [Destinos de copia de seguridad](/es/docs/backup-destinations).
-- **Registro de auditoría.** Se registran la autenticación, los tokens de API, las operaciones del almacén de configuración, las licencias y las operaciones de máquinas de la CLI. Los administradores de la organización los leen y exportan desde la página de actividad del portal.
+- **Registro de auditoría.** Se registran la autenticación, los tokens de API, las operaciones del almacén de configuración, las licencias y las operaciones de máquinas de la CLI. Los administradores de la organización los leen en la página de actividad del portal; la exportación se facilita bajo petición a través de soporte.
 - **Almacén de configuración opcional.** Las configuraciones se cifran en el cliente antes de subirse, y el servidor guarda solo texto cifrado. Consulta [Almacenamiento de configuración](/es/docs/config-storage).
 - **Pruebas de incidentes.** Los planes de pago añaden registros de flujos de red por repositorio, una línea de tiempo de investigación y relojes de incidentes. Consulta [Respuesta a incidentes](/es/docs/incident-response).
 
