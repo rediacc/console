@@ -1163,6 +1163,12 @@ for _name, _text in (
     ("forward_glob.sh", ROUTER_TEXT.replace(".ci/media/media-entry.sh", "bin/gi?")),
 ):
     pathlib.Path(ROUTER_DIR, _name).write_text(_text, encoding="utf-8")
+# A script re-running itself through the memory-cap wrapper names `$0` as the command: no git run, though the script spells worktree and a verb.
+pathlib.Path(ROUTER_DIR, "reexec_self.sh").write_text(
+    'if [ -z "$X" ]; then\n  X=1 exec python3 "$ROOT/.ci/rediacc_ci/dev/lease_weight.py" "$ROOT" "$0" "$@"\nfi\n'
+    'echo "worktree leases and worktree add are other verbs"\n',
+    encoding="utf-8",
+)
 ROUTER_ROWS = [
     (
         "an edited router: %s %s" % (which, verb),
@@ -1172,6 +1178,7 @@ ROUTER_ROWS = [
     for verb in ("worktree commit --msg - -- a.py", "worktree leases", "ci --narrow")
 ]
 ROUTER_ROWS += [
+    ("a script re-running itself through lease_weight ($0)", "bash %s/reexec_self.sh" % ROUTER_DIR),
     (
         "an edited router, run by bash",
         "bash %s/real/run.sh worktree commit --msg - -- a.py" % ROUTER_DIR,
