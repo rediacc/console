@@ -351,3 +351,40 @@ def test_slim_listing_reads_proc_once_and_walks_no_seeded_tree(slim_repo, monkey
     _code, sized = lease_slim.run_slim(repo.root, size=True, progress=lambda _t: None)
     assert walks, "size=True walks"
     assert "hold " in sized[-1], sized
+
+
+def _lock(**packages):
+    return json.dumps({"packages": packages})
+
+
+def test_lock_difference_names_each_kind_of_mismatch():
+    """Every branch of `lock_difference`: a version mismatch, a missing lock entry, and the link, optional and peer entries that are skipped."""
+    diff = lease_slim.lock_difference
+    locked = _lock(**{"node_modules/a": {"version": "2.0.0"}})
+    assert (
+        diff(locked, _lock(**{"node_modules/a": {"version": "1.0.0"}}))
+        == "node_modules/a is installed at 1.0.0, locked at 2.0.0"
+    )
+    assert (
+        diff(locked, _lock(**{"node_modules/b": {"version": "1.0.0"}}))
+        == "node_modules/b is installed but not locked"
+    )
+    assert diff(locked, _lock(**{"node_modules/a": {"version": "2.0.0"}})) == ""
+    # A linked install is not judged, whatever the lockfile holds.
+    linked = _lock(**{"node_modules/x": {"link": True}, "node_modules/a": {"version": "2.0.0"}})
+    assert diff(locked, linked) == ""
+    for flag in ("link", "optional", "peer"):
+        skipped = _lock(
+            **{
+                "node_modules/a": {"version": "2.0.0"},
+                "node_modules/o": {"version": "1.0.0", flag: True},
+            }
+        )
+        assert diff(skipped, _lock(**{"node_modules/a": {"version": "2.0.0"}})) == "", flag
+    required = _lock(
+        **{"node_modules/a": {"version": "2.0.0"}, "node_modules/o": {"version": "1.0.0"}}
+    )
+    assert (
+        diff(required, _lock(**{"node_modules/a": {"version": "2.0.0"}}))
+        == "node_modules/o is locked but not installed"
+    )

@@ -210,7 +210,11 @@ class Fx:
 
     def gitlink(self, lid):
         self.git(self.root, "add", "private/sm")
-        self.git(self.root, "commit", "-q", "-m", "chore(sm): land lease %s commits" % lid)
+        message = (
+            "chore(sm): land lease %s commits\n\n"
+            "Submodule private/sm landed 0123456789ab from lease %s.\n" % (lid, lid)
+        )
+        self.git(self.root, "commit", "-q", "-m", message)
         return self.head()
 
     def ledger(self, *rows):

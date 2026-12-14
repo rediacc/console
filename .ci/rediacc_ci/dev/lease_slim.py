@@ -400,7 +400,7 @@ def lock_difference(lock_text, hidden_text):
 
 
 def stale_install(path):
-    """The first seeded lockfile directory of the lease tree whose `node_modules` no longer matches its `package-lock.json`, as "<dir>: <difference>", or "". A refresh moves the trees onto a tip whose lockfile may name a package the old seed never installed (`@axe-core/playwright` in private/account/e2e, 2026-12-13), and only the lockfile says so. A directory with no hidden lockfile was never seeded and is not judged."""
+    """The first seeded lockfile directory of the lease tree whose `node_modules` no longer matches its `package-lock.json`, as "<dir>: <difference>", or "". A refresh moves the trees onto a tip whose lockfile may name a package the old seed never installed (`@axe-core/playwright` in private/account/e2e, 2026-12-13), and only the lockfile says so. A directory with no hidden lockfile was never seeded and is not judged; one whose lockfile is unreadable or malformed counts as stale."""
     tree = pathlib.Path(path)
     listed = spike.out(
         tree,
@@ -424,7 +424,8 @@ def stale_install(path):
                 lockfile.read_text(encoding="utf-8"), hidden.read_text(encoding="utf-8")
             )
         except (OSError, ValueError, AttributeError):
-            continue
+            # A lockfile that cannot be read cannot be judged, which is when a reseed repairs it.
+            difference = "a lockfile is unreadable"
         if difference:
             return "%s: %s" % (directory, difference)
     return ""

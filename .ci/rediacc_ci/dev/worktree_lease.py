@@ -3682,9 +3682,9 @@ HOLD_COMMIT_RE = re.compile(r"[0-9a-f]{10,40}")
 ASKED_ID_RE = re.compile(r"^ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$")
 # `--by commit:<sha>`: the landed commit that carries a superseder, read by the Stop hook's never-land admission (wl_landclaim) with the same rule.
 BY_COMMIT_RE = re.compile(r"^commit:([0-9a-fA-F]{10,40})$")
-# What marks a landed commit as a pick or a land batch: a cherry-pick record, a `Lease:` trailer, the batch subject, or the gitlink commit's own subject (`chore(<sub>): land lease <id> commits`, worktree_land_run.py), anchored to the first line.
+# What marks a landed commit as a pick or a land batch: a cherry-pick record, a `Lease:` trailer, the batch subject, or the gitlink commit worktree_land_run.py writes: its subject (`chore(<sub>): land lease <id> commits`) followed by the body line `Submodule <path> landed <shas> from lease <id>.` naming the same lease. `wl_landclaim` holds a copy; a test keeps the two equal.
 LANDED_MARK_RE = re.compile(
-    r"\(cherry picked from commit [0-9a-f]{7,40}\)|^Lease: |after lease batch|\A[a-z]+\([^)\n]*\): land lease \S+ commits[ \t]*$",
+    r"\(cherry picked from commit [0-9a-f]{7,40}\)|^Lease: |after lease batch|\A[a-z]+\([^)\n]*\): land lease (\S+) commits[ \t]*\n\nSubmodule \S+ landed [0-9a-f]{7,40}(?:, [0-9a-f]{7,40})* from lease \1\.[ \t]*$",
     re.MULTILINE,
 )
 SUPERSEDES_RE = re.compile(r"^Supersedes-Lease:\s*(\S+)\s*$", re.MULTILINE)

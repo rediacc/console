@@ -5546,17 +5546,62 @@ def test_needs_seed_names_a_nested_install_the_lockfile_outgrew(tmp_path):
     assert lease_slim.needs_seed(root, tree, {}) == ""
 
 
+@pytest.mark.parametrize("which", ["lock", "hidden"])
+def test_needs_seed_treats_an_unreadable_lockfile_as_stale(tmp_path, which):
+    """A seeded directory whose lockfile (or hidden lockfile) is malformed cannot be judged, which is exactly when a reseed repairs it: `needs_seed` names it instead of skipping it (review 7b7b88c6.1)."""
+    tree = tmp_path / "tree"
+    nested = tree / "sub" / "e2e"
+    (nested / "node_modules").mkdir(parents=True)
+    spike.must(tree, "init", "-q")
+    good = json.dumps({"packages": {"node_modules/a": {"version": "1.0.0"}}})
+    bad = "{not json"
+    (nested / "package-lock.json").write_text(bad if which == "lock" else good, encoding="utf-8")
+    (nested / "node_modules" / ".package-lock.json").write_text(
+        bad if which == "hidden" else good, encoding="utf-8"
+    )
+    spike.must(tree, "add", "-A")
+    root = tmp_path / "live"
+    root.mkdir()
+    why = lease_slim.needs_seed(root, tree, {})
+    assert "sub/e2e" in why, why
+    assert "unreadable" in why, why
+
+
+def _gitlink_message(lease_id="d778be9d-1594", sub="private/account"):
+    """The message `worktree_land_run._gitlink_message` writes."""
+    return (
+        "chore(account): land lease %s commits\n\nSubmodule %s landed 0123456789ab from lease %s.\n"
+        % (lease_id, sub, lease_id)
+    )
+
+
 def test_never_by_a_gitlink_landing_commit_is_admitted_and_an_unrelated_chore_is_not(unlanded_tree):
-    """The gitlink commit a land writes (`chore(<sub>): land lease <id> commits`) carries no pick record, yet it is a landing; a plain `chore:` subject, or the phrase outside the first line, is not."""
+    """The gitlink commit a land writes (subject and `Submodule ... landed ... from lease <id>.` body) carries no pick record, yet it is a landing; a plain `chore:` subject, the phrase outside the first line, the bare subject forged without the body, and a body naming another lease are not."""
     repo = unlanded_tree
     spike.write(repo.root / "gitlink", "x\n")
-    spike.commit_all(repo.root, "chore(account): land lease d778be9d-1594 commits")
+    spike.commit_all(repo.root, _gitlink_message())
     landing = spike.must(repo.root, "rev-parse", "HEAD")
-    spike.write(repo.root / "other", "x\n")
-    spike.commit_all(repo.root, "chore: tidy\n\nchore(account): land lease d778be9d-1594 commits")
-    other = spike.must(repo.root, "rev-parse", "HEAD")
-    done = hold_until(repo, "--never", "--by", "commit:" + other[:12], "--reason", "superseded")
-    assert done.returncode == 1, done.stdout
-    assert "no landing" in done.stderr, done.stderr
+    forged = [
+        "chore: tidy",
+        "chore: tidy\n\nchore(account): land lease d778be9d-1594 commits",
+        "chore(account): land lease d778be9d-1594 commits",
+        _gitlink_message().replace("from lease d778be9d-1594.", "from lease other-1."),
+    ]
+    for n, message in enumerate(forged):
+        spike.write(repo.root / ("other%d" % n), "x\n")
+        spike.commit_all(repo.root, message)
+        other = spike.must(repo.root, "rev-parse", "HEAD")
+        done = hold_until(repo, "--never", "--by", "commit:" + other[:12], "--reason", "superseded")
+        assert done.returncode == 1, (message, done.stdout)
+        assert "no landing" in done.stderr, done.stderr
     done = hold_until(repo, "--never", "--by", "commit:" + landing[:12], "--reason", "superseded")
     assert done.returncode == 0, done.stderr
+
+
+def test_the_stop_hook_and_the_hold_command_share_one_landing_mark():
+    """`wl_landclaim` holds the Stop hook's copy of `LANDED_MARK_RE`; a drift between the two admits a superseder in one place and refuses it in the other (review 85fa3e3d.2)."""
+    hook = lease._hook_module("wl_landclaim")
+    assert hook.LANDED_MARK_RE.pattern == lease.LANDED_MARK_RE.pattern
+    assert hook.LANDED_MARK_RE.flags == lease.LANDED_MARK_RE.flags
+    assert hook.LANDED_MARK_RE.search(_gitlink_message())
+    assert not hook.LANDED_MARK_RE.search("chore: tidy")
