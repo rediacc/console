@@ -2681,6 +2681,26 @@ WRAPPED_ROWS = [
         False,
         "%s --heavy %s python3 %s/test-temp_repo_helper.py" % (WRAP, ROOT, FIXTURE_DIR),
     ),
+    (
+        "wrapped: four nested lease_weight wrappers hide the verb",
+        True,
+        " ".join([WRAP + " " + ROOT] * 4) + " git worktree add ../x",
+    ),
+    (
+        "wrapped: three nested lease_weight wrappers run the verb",
+        True,
+        " ".join([WRAP + " " + ROOT] * 3) + " git worktree add ../x",
+    ),
+    (
+        "wrapped: four nested wrappers around git status stay refused as too deep",
+        True,
+        " ".join([WRAP + " " + ROOT] * 5) + " git status",
+    ),
+    (
+        "wrapped: two nested wrappers around git status stay allowed",
+        False,
+        " ".join([WRAP + " " + ROOT] * 2) + " git status",
+    ),
     ("wrapped: lease_weight runs git status", False, "%s --heavy %s git status" % (WRAP, ROOT)),
     ("wrapped: systemd-run runs true", False, "systemd-run --user --scope -p MemoryMax=1G true"),
 ]

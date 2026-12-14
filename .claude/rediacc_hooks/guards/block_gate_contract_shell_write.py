@@ -493,7 +493,8 @@ def _strace_run(argv):
             key, eq, value = arg[2:].partition("=")
             if not eq:
                 return None
-            if key == "output":
+            # getopt_long takes an unambiguous prefix (`--out=`), so any key that is a prefix of `output` or extends it (`--output-append-mode`) is read as an output file.
+            if key and ("output".startswith(key) or key.startswith("output")):
                 outputs.append(value)
             k += 1
             continue

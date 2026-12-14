@@ -2731,12 +2731,14 @@ UNREAD_STDIN_MESSAGE = (
 
 # A WRAPPER'S COMMAND IS JUDGED TOO (#2271ce1b). The memory-cap wrapper `block_uncapped_heavy_run` demands, `python3 .ci/rediacc_ci/dev/lease_weight.py [--heavy] <root> <command>`, and `systemd-run [<options>] <command>` start their command from their own argv, which the walk does not open: an edited test-block_lease_boundary.py was refused bare and ran wrapped, and `systemd-run --user --scope git worktree add ../x` ran (rc 0, 2026-12-14). The wrapper's command is judged as a command typed in `<root>`; for `systemd-run`, whose options this does not parse, every tail that starts at a word without a dash is judged, an over-reading that refuses only a tail which itself would be refused.
 WRAPPER_DEPTH = 3
+TOO_DEEP = "<wrapper nesting beyond WRAPPER_DEPTH>"
+TOO_DEEP_MESSAGE = "❌ BLOCKED: wrappers (lease_weight.py, systemd-run) are nested deeper than this hook opens, so the command they start cannot be judged. Run the command with fewer wrappers."
 
 
 def _wrapped(cmd, cwd, depth=0):
     """`(command, cwd)` for each command a `lease_weight.py` or `systemd-run` run in `cmd` starts, nested wrappers included."""
     found = []
-    for run_ in shellscan.every_run(cmd) if depth < WRAPPER_DEPTH else ():
+    for run_ in shellscan.every_run(cmd):
         words = [run_.name, *run_.argv]
         bases = [shellscan._base(w) for w in words]
         here = os.path.join(cwd or "", run_.cwd) if run_.cwd else cwd
@@ -2753,6 +2755,10 @@ def _wrapped(cmd, cwd, depth=0):
             ]
         for tail, where in tails:
             inner = shlex.join(tail)
+            if depth >= WRAPPER_DEPTH:
+                # Nesting past the cap is refused, never passed unjudged.
+                found.append((TOO_DEEP, where))
+                continue
             found.append((inner, where))
             found += _wrapped(inner, where, depth + 1)
     return found
@@ -2802,6 +2808,9 @@ def run(ev):
         return hookio.ALLOW
     cwd = ev.field("cwd") or None
     for each, where in [(cmd, cwd), *_wrapped(cmd, cwd)]:
+        if each == TOO_DEEP:
+            ev.warn(TOO_DEEP_MESSAGE)
+            return hookio.DENY
         message = _refusal(ev, each, where)
         if message:
             ev.warn(message)

@@ -459,6 +459,12 @@ ARGUMENTS = [
         here("strace --output=%s true" % LOCK),
         True,
     ),
+    (
+        "strace writing its trace into the lock by --out prefix",
+        here("strace --out=%s true" % LOCK),
+        True,
+    ),
+    ("strace --out prefix to a scratch file", here("strace --out=/tmp/st.txt true"), False),
     ("strace tracing sed -i on the lock", here("strace -f sed -i s/a/b/ " + LOCK), True),
     ("strace piping its trace to a command", here("strace -o '|sh' cat " + LOCK), True),
     ("strace with an option it does not know", here("strace -Q x cat " + LOCK), True),
