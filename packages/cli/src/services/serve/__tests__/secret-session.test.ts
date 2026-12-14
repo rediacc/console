@@ -222,6 +222,13 @@ describe('the session fence key', () => {
     expect(fenceUntrusted(text, one).token).not.toBe(fenceUntrusted(text, two).token);
   });
 
+  it('keeps its key when a caller writes into the one it read', () => {
+    const session = createSessionRedactor();
+    const before = Buffer.from(session.fenceKey);
+    session.fenceKey.fill(0);
+    expect(Buffer.from(session.fenceKey).equals(before)).toBe(true);
+  });
+
   it('carries the key through an accessor, so no serialisation of the session holds it', () => {
     const session = createSessionRedactor();
     expect(session.fenceKey.byteLength).toBe(32);

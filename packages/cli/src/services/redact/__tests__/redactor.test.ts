@@ -414,6 +414,14 @@ describe('properties', () => {
 });
 
 describe('the fence key', () => {
+  it('is not changed by a write into the returned key or into the key it was given', () => {
+    const given = Buffer.alloc(32, 3);
+    const redactor = createRedactor({ fenceKey: given });
+    redactor.fenceKey.fill(0);
+    given.fill(9);
+    expect(Buffer.from(redactor.fenceKey).equals(Buffer.alloc(32, 3))).toBe(true);
+  });
+
   it('keeps the key it is given', () => {
     const key = Buffer.alloc(32, 3);
     expect(Buffer.from(createRedactor({ fenceKey: key }).fenceKey).equals(key)).toBe(true);

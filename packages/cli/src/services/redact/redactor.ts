@@ -147,14 +147,15 @@ export class SecretRedactor {
   readonly #fenceKey: Uint8Array;
 
   constructor(input: RedactorInput = {}) {
-    this.#fenceKey = input.fenceKey ?? randomBytes(32);
+    this.#fenceKey = input.fenceKey ? Uint8Array.from(input.fenceKey) : randomBytes(32);
     this.addSecrets(input.secrets ?? []);
     this.addSecretNames(input.secretNames ?? []);
   }
 
   /** The fence key; an accessor, so no serialisation of the redactor carries it. */
   get fenceKey(): Uint8Array {
-    return this.#fenceKey;
+    // A copy: a caller that writes into it must not change the session's later fence tokens.
+    return Uint8Array.from(this.#fenceKey);
   }
 
   /** Learn more values; a value once learned is masked for the redactor's whole life. */
