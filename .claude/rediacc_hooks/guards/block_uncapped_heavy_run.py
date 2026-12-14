@@ -95,7 +95,8 @@ def run(ev):
     prev = None
     for one in shellscan.every_run(cmd):
         launcher, prev = prev, one
-        if "lease_weight" in one.via:
+        # Only `--heavy` caps a run from any root; a plain launch caps a lease root's run alone (review 4361b4ef.1).
+        if "lease_weight_heavy" in one.via:
             continue
         where = os.path.join(cwd, one.cwd) if getattr(one, "cwd", None) else cwd
         reason = lw.heavy_reason(one.name, list(one.argv), where)

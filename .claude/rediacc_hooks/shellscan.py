@@ -1337,16 +1337,29 @@ def _strace_pipes(argv):
     return any(v.startswith(("|", "!")) for v in values)
 
 
-def _lease_weight_start(base, argv):
-    """The index of the command word in a `lease_weight.py [--heavy] <root> <command>` run (by path, or as a Python script), or None."""
-    at = 0 if base == "lease_weight.py" else 1 if base.startswith("python") and argv else None
-    if at is None or (at and _base(argv[0]) != "lease_weight.py"):
+# The repository's own wrapper, by the path suffix every spelling of it carries (`.ci/rediacc_ci/dev/lease_weight.py` under any root, review 4361b4ef.2): a file merely named lease_weight.py elsewhere is no memory-cap wrapper, and what it starts is judged as any command.
+_LEASE_WEIGHT_PATH = ".ci/rediacc_ci/dev/lease_weight.py"
+
+
+def _is_lease_weight(word):
+    return word == _LEASE_WEIGHT_PATH or word.endswith("/" + _LEASE_WEIGHT_PATH)
+
+
+def _lease_weight_start(name, argv):
+    """`(index of the command word, heavy)` in a `<root>/.ci/rediacc_ci/dev/lease_weight.py [--heavy] <root> <command>` run (by path, or as a Python script), or None. Only `--heavy` puts the command in a memory-capped scope everywhere: without it the wrapper caps a run from a lease root alone, so `heavy` tells the two apart (review 4361b4ef.1)."""
+    base = _base(name)
+    if _is_lease_weight(name):
+        at = 0
+    elif base.startswith("python") and argv and _is_lease_weight(argv[0]):
+        at = 1
+    else:
         return None
-    k = at + (2 if argv[at : at + 1] == ["--heavy"] else 1)
-    return k if k < len(argv) else None
+    heavy = argv[at : at + 1] == ["--heavy"]
+    k = at + (2 if heavy else 1)
+    return (k, heavy) if k < len(argv) else None
 
 
-def _launches(base, argv):
+def _launches(base, argv, name=None):
     """The commands a launcher run starts, each with its `Launch`: a list of `(how, what, Launch, span)`, `how` "argv" (`what` a word list) or "text" (`what` a shell string), empty for anything that is not a launcher. `span` is `(first, last)`, the argv indexes of the launched words, None for a shell string."""
     if base in ("npx", "npm"):
         found = _npm_launch(base, argv)
@@ -1373,11 +1386,11 @@ def _launches(base, argv):
                 out.append(("argv", argv[k + 1 : j], launch, (k + 1, j - 1)))
             k = j + 1
         return out
-    start = _lease_weight_start(base, argv)
-    if start is not None:
-        return [
-            ("argv", argv[start:], Launch("lease_weight", "", (), False), (start, len(argv) - 1))
-        ]
+    found_lw = _lease_weight_start(name if name is not None else "", argv) if name else None
+    if found_lw is not None:
+        start, heavy = found_lw
+        launch = Launch("lease_weight", "heavy" if heavy else "", (), False)
+        return [("argv", argv[start:], launch, (start, len(argv) - 1))]
     if base in _WRAP_LAUNCHERS:
         found = _wrapper_start(_WRAP_LAUNCHERS[base], argv)
         if found is None:
@@ -4240,7 +4253,7 @@ class _Walker:
             self.analysis.names.append((words[0].start, words[0].end, words[-1].end))
         # WHAT A RUN STARTS, STARTS WHERE THE RUN IS (review ec6ec533.1 sweep). `env -C` and `sudo -D` move the run itself and not the shell, so a launched program, a child shell's script and git's own `-C` base start from `run.cwd`. Each read the shell's directory instead: `cd sub && env -C .. git push` gave git `sub` while its run said `.`, and `env -C .. npx prettier` put prettier in `sub`.
         # The launcher reads the words bash hands it (`_launch_words`); a span indexes those, and is mapped back through `keep` to the typed word it came from, since a vanished word shifts every index after it.
-        for how, launched, launch, span in _launches(base, mixed):
+        for how, launched, launch, span in _launches(base, mixed, name):
             if at_root and span is not None:
                 first, last = words[1 + keep[span[0]]], words[1 + keep[span[1]]]
                 self.analysis.names.append((first.start, first.end, last.end))
@@ -4263,7 +4276,11 @@ class _Walker:
             # The innermost launcher names the run; an outer `elsewhere` still holds for everything nested under it (`find -execdir npx -c '...'`). The memory-cap wrapper is also recorded in `via` (#eab6bd3f), so a run nested under another launcher inside it (`lease_weight.py --heavy . npx vitest`) still says it runs capped.
             for inner_run in _every_run(sub):
                 if launch.launcher == "lease_weight":
-                    inner_run.via = (*inner_run.via, "lease_weight")
+                    inner_run.via = (
+                        *inner_run.via,
+                        "lease_weight",
+                        *(("lease_weight_heavy",) if launch.action == "heavy" else ()),
+                    )
                 if inner_run.launch is None:
                     inner_run.launch = launch
                 elif launch.elsewhere and not inner_run.launch.elsewhere:

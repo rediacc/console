@@ -37,7 +37,13 @@ def _launched(cmd):
             "lease_weight",
             False,
         ),
-        ("lease_weight.py /r pytest -q", "pytest", ["-q"], "lease_weight", False),
+        (
+            "./.ci/rediacc_ci/dev/lease_weight.py /r pytest -q",
+            "pytest",
+            ["-q"],
+            "lease_weight",
+            False,
+        ),
     ],
 )
 def test_the_wrapped_command_is_a_run(cmd, name, argv, launcher, elsewhere):
@@ -53,6 +59,11 @@ def test_the_wrapped_command_is_a_run(cmd, name, argv, launcher, elsewhere):
         "systemd-run --user --scope",
         "strace -o /tmp/x",
         "python3 lease_weight.py --heavy .",
+        # A file merely named lease_weight.py is no memory-cap wrapper (review 4361b4ef.2).
+        "python3 lease_weight.py --heavy . pytest -q",
+        "python3 /tmp/x/lease_weight.py --heavy . pytest -q",
+        "/tmp/lease_weight.py . pytest -q",
+        "python3 dev/lease_weight.py --heavy . pytest -q",
         "python3 other.py --heavy . pytest",
     ],
 )
@@ -92,3 +103,14 @@ def test_strace_writes_only_its_output_file(cmd, landings):
     """The traced command's words are its own; strace writes only `-o`/`--output`, read from the words before the command."""
     outer = next(r for r in shellscan.every_run(cmd) if r.name == "strace")
     assert shellscan.output_landings(outer) == landings
+
+
+def test_only_a_heavy_launch_is_marked_capped_everywhere():
+    """`via` names the cap `block_uncapped_heavy_run` trusts: `lease_weight_heavy` for `--heavy` alone (review 4361b4ef.1)."""
+    plain = shellscan.every_run("python3 .ci/rediacc_ci/dev/lease_weight.py . pytest -q")[-1]
+    heavy = shellscan.every_run("python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . pytest -q")[
+        -1
+    ]
+    assert "lease_weight" in plain.via
+    assert "lease_weight_heavy" not in plain.via
+    assert "lease_weight_heavy" in heavy.via
