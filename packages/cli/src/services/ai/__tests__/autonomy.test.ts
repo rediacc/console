@@ -4,6 +4,8 @@
  * chat allow rules.
  */
 
+import { targetsGrand } from '@rediacc/shared/auth';
+import { getCommand } from '@rediacc/shared/cli-contract';
 import type { DecisionTarget } from '@rediacc/shared/policy';
 import { describe, expect, it } from 'vitest';
 import {
@@ -65,18 +67,32 @@ describe('riskOf', () => {
     expect(riskOf({ severity: 'caution', preview: false, target: grand })).toBe('grand');
   });
 
-  it('reads a snapshot of a live repo and an immutable fork as safe (operator ruling 2026-12-14)', () => {
+  // The executor's own path: run.ts feeds the contract entry's severity and readsGrandOnly to riskOf, and
+  // the approval surface reads targetsGrand on the same entry (operator ruling ASKED:2026-12-14T08:59Z).
+  const executorRisk = (pathKey: string, target: DecisionTarget) => {
+    const entry = getCommand(pathKey);
+    if (!entry) throw new Error(`no contract entry ${pathKey}`);
+    return {
+      risk: riskOf({
+        severity: entry.severity,
+        preview: false,
+        target,
+        readsGrandOnly: entry.readsGrandOnly === true,
+      }),
+      grand: targetsGrand(entry, { params: {}, positionals: { repo: 'shop' } }),
+    };
+  };
+
+  it('asks no passkey for a snapshot or a fork of a live repo through the executor path', () => {
     for (const target of [grand, unresolved]) {
-      expect(
-        riskOf({ severity: 'caution', preview: false, target, pathKey: 'backup snapshot' })
-      ).toBe('safe');
-      expect(riskOf({ severity: 'caution', preview: false, target, pathKey: 'repo fork' })).toBe(
-        'safe'
-      );
+      for (const pathKey of ['backup snapshot', 'repo fork']) {
+        expect(executorRisk(pathKey, target).risk).toBe('safe');
+      }
     }
+    expect(executorRisk('backup snapshot', grand).grand).toBe(false);
   });
 
-  it('still holds each live-repo change at the grand class', () => {
+  it('still asks a passkey for each live-repo change through the executor path', () => {
     const live = [
       'repo up',
       'repo migrate',
@@ -86,9 +102,8 @@ describe('riskOf', () => {
       'repo delete',
     ];
     for (const pathKey of live) {
-      for (const severity of ['caution', 'destructive'] as const) {
-        expect(riskOf({ severity, preview: false, target: grand, pathKey })).toBe('grand');
-      }
+      if (!getCommand(pathKey)) throw new Error(`no contract entry ${pathKey}`);
+      expect(executorRisk(pathKey, grand).risk, pathKey).toBe('grand');
     }
   });
 });

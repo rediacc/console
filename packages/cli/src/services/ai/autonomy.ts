@@ -122,13 +122,6 @@ export function isGrandTarget(target: DecisionTarget): boolean {
 }
 
 /**
- * Commands that never change the repo they name and run on their own on any target (operator
- * ruling ASKED:2026-12-14T08:59Z): a backup snapshot of a live repo, and a fork (also `--immutable`).
- * Up, migrate, promote, route switch, restore over live data and delete stay at the grand class.
- */
-const SAFE_ON_ANY_TARGET: ReadonlySet<string> = new Set(['backup snapshot', 'repo fork']);
-
-/**
  * The risk of a command as the approval surfaces show it. `destructive` is the contract's own
  * severity with a preview run excluded by the caller; a changing command on a grand target is
  * `grand` whatever its severity. A command that only reads the repo it names and writes a new one
@@ -140,11 +133,8 @@ export function riskOf(args: {
   preview: boolean;
   target: DecisionTarget;
   readsGrandOnly?: boolean;
-  /** The command path; a snapshot never changes the repo it reads, so it is safe like a fork. */
-  pathKey?: string;
 }): AiApprovalRisk {
   if (args.severity === 'none' || args.preview || args.readsGrandOnly) return 'safe';
-  if (args.pathKey && SAFE_ON_ANY_TARGET.has(args.pathKey)) return 'safe';
   if (isGrandTarget(args.target)) return 'grand';
   return args.severity === 'destructive' ? 'destructive' : 'caution';
 }
