@@ -124,8 +124,9 @@ def live_entries(common):
     """`({lease id: (entry number, state)}, drainer alive)` under the git common dir `common`: every lease of an entry whose batch has not run yet or still runs (pending, or running with no `batch` event, the reading of `queued_ids`), each with the first such entry that lists it, and whether a drainer holds its lock now. A lease the queue set aside (`set_aside_ids`: its latest event is a `deferred` one) is not listed even while an entry that still names it is open, since a fresh `--queue` may take it. Keys are lease ids: a path-enqueued id is reduced through `_lease_id`, on both the entries and the set-aside ids, before they are compared. One fold of the queue log."""
     lq = _land_queue()
     out: dict[str, tuple] = {}
-    aside = {_lease_id(i) for i in lq.set_aside_ids(common)}
-    for n, entry in sorted(lq.fold(common).items(), key=lambda kv: str(kv[0]).zfill(12)):
+    entries = lq.fold(common)
+    aside = {_lease_id(i) for i in lq.set_aside_ids(common, entries)}
+    for n, entry in sorted(entries.items(), key=lambda kv: str(kv[0]).zfill(12)):
         if entry.get("state") == "done" or "batch_rc" in entry:
             continue
         for lease_id in entry.get("ids") or ():
