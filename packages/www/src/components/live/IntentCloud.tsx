@@ -8,6 +8,7 @@
  * from assistive technology: a screen reader meets the worry once per chat in a visually hidden line that changes
  * only when the chat does, never on each loop.
  */
+import { RADIUS } from '@rediacc/account-ui/visual-kit/tokens';
 import type { RefObject } from 'react';
 import { useEffect, useState } from 'react';
 import {
@@ -81,10 +82,10 @@ function ThinkingFigure() {
       <circle cx="24" cy="24" r="11" />
       <path d="M4 70c0-12 9-20 20-20s20 8 20 20" />
       <path d="M39 70l-6-27" />
-      <rect x="25" y="34" width="11" height="8" rx="4" />
-      <circle className="lv-intent__thought" cx="40" cy="13" r="1.8" />
-      <circle className="lv-intent__thought" cx="47" cy="8" r="2.6" />
-      <circle className="lv-intent__thought" cx="56" cy="5" r="3.4" />
+      <rect x="25" y="34" width="11" height="8" rx={RADIUS.chip} />
+      <circle cx="40" cy="13" r="1.8" />
+      <circle cx="47" cy="8" r="2.6" />
+      <circle cx="56" cy="5" r="3.4" />
     </svg>
   );
 }

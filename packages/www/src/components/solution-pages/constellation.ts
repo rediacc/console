@@ -63,14 +63,18 @@ const DEG = Math.PI / 180;
 interface Geometry {
   width: number;
   height: number;
-  rx: number;
-  ry: number;
+  /**
+   * The layout ellipse's half-axes: where the arms sit, not a corner radius of anything drawn (the drawing's
+   * strokes and radii come from the visual kit).
+   */
+  halfX: number;
+  halfY: number;
   /** Arc step between adjacent arm nodes, degrees. */
   step: Record<'copy' | 'test' | 'recover', number>;
   /** Radial reach of arm nodes: base + alternating stagger (the "scatter"). */
   reach: Record<'copy' | 'test' | 'recover', number>;
   stagger: Record<'copy' | 'test' | 'recover', number>;
-  /** Property ring reach as a fraction of rx / ry. */
+  /** Property ring reach as a fraction of halfX / halfY. */
   ringX: number;
   ringY: number;
   /** Centre exclusion ellipse half-axes (the headline's footprint). */
@@ -100,7 +104,7 @@ const RELATED = {
   sideGap: 150,
   sideDrop: 82,
   sideStagger: 22,
-  /** A property page's three anchors: a row below the centre, spread as a fraction of rx, dropped as one of ry. */
+  /** A property page's three anchors: a row below the centre, spread as a fraction of halfX, dropped as one of halfY. */
   propertyRow: { spread: 0.9, drop: 0.55 },
 } as const;
 
@@ -132,8 +136,8 @@ const GEOMETRY: Record<ConstellationPreset, Geometry> = {
   full: {
     width: 1440,
     height: 800,
-    rx: 470,
-    ry: 250,
+    halfX: 470,
+    halfY: 250,
     step: { copy: 21, test: 16, recover: 19 },
     reach: { copy: 1.34, test: 1.34, recover: 1.28 },
     stagger: { copy: 0.12, test: 0.12, recover: 0.1 },
@@ -147,8 +151,8 @@ const GEOMETRY: Record<ConstellationPreset, Geometry> = {
   compact: {
     width: 1440,
     height: 580,
-    rx: 470,
-    ry: 172,
+    halfX: 470,
+    halfY: 172,
     step: { copy: 20, test: 21, recover: 20 },
     reach: { copy: 1.35, test: 1.32, recover: 1.38 },
     stagger: { copy: 0.1, test: 0.13, recover: 0.09 },
@@ -160,8 +164,8 @@ const GEOMETRY: Record<ConstellationPreset, Geometry> = {
   related: {
     width: 1440,
     height: 520,
-    rx: 520,
-    ry: 175,
+    halfX: 520,
+    halfY: 175,
     step: { copy: 40, test: 40, recover: 40 },
     reach: { copy: 0.92, test: 0.92, recover: 0.92 },
     stagger: { copy: 0.06, test: 0.06, recover: 0.06 },
@@ -247,14 +251,14 @@ function anchorPoint(
   const cy = g.height / 2;
   if (preset === 'related' && focus === 'property') {
     return {
-      x: cx + (ARC_ROLES.indexOf(role) - 1) * g.rx * RELATED.propertyRow.spread,
-      y: cy + g.ry * RELATED.propertyRow.drop,
+      x: cx + (ARC_ROLES.indexOf(role) - 1) * g.halfX * RELATED.propertyRow.spread,
+      y: cy + g.halfY * RELATED.propertyRow.drop,
     };
   }
   const { theta, reach } = bearingOf(role, preset === 'related' ? focus : undefined);
   return {
-    x: cx + g.rx * reach * Math.cos(theta * DEG),
-    y: cy - g.ry * reach * Math.sin(theta * DEG),
+    x: cx + g.halfX * reach * Math.cos(theta * DEG),
+    y: cy - g.halfY * reach * Math.sin(theta * DEG),
   };
 }
 
@@ -276,8 +280,8 @@ function arcPoints(
     const phi = theta + (i - (n - 1) / 2) * step;
     const s = reach + (i % 2) * stagger;
     return {
-      x: g.width / 2 + g.rx * s * Math.cos(phi * DEG),
-      y: g.height / 2 - g.ry * s * Math.sin(phi * DEG),
+      x: g.width / 2 + g.halfX * s * Math.cos(phi * DEG),
+      y: g.height / 2 - g.halfY * s * Math.sin(phi * DEG),
     };
   });
 }
@@ -362,8 +366,8 @@ function ringLayout(
   const points = Array.from({ length: n }, (_, i) => {
     const psi = RING_PSI[i % RING_PSI.length] as number;
     return {
-      x: g.width / 2 + g.rx * g.ringX * Math.cos(psi * DEG),
-      y: g.height / 2 - g.ry * g.ringY * Math.sin(psi * DEG),
+      x: g.width / 2 + g.halfX * g.ringX * Math.cos(psi * DEG),
+      y: g.height / 2 - g.halfY * g.ringY * Math.sin(psi * DEG),
     };
   });
   return { points, flip: undefined };

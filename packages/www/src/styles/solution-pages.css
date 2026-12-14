@@ -450,6 +450,10 @@ button.sp-illustration-trigger:focus-visible {
   stroke-linejoin: round;
   opacity: 0.65;
 }
+/* The stroke a stat glyph emphasises (the share's arc, the tallest bar): one step heavier than its outline. */
+.sp-stat-callout-glyph svg .sp-glyph-em {
+  stroke-width: 2.75;
+}
 
 .sp-stat-callout-number {
   font-variant-numeric: tabular-nums;
@@ -1189,8 +1193,10 @@ button.sp-illustration-trigger:focus-visible {
 .sp-clone-arrow-bolt svg {
   width: 22px;
   height: 22px;
+  /* The icons paint with currentColor (icons.ts), so their outline and their pale fill follow this one ink. */
+  color: var(--color-on-brand);
   fill: none;
-  stroke: white;
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;

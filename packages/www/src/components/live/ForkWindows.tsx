@@ -12,6 +12,7 @@
  * under prefers-reduced-motion, each step shows its settled picture.
  */
 import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
+import { RADIUS } from '@rediacc/account-ui/visual-kit/tokens';
 import { type ReactNode, useEffect, useState } from 'react';
 import {
   FORK_MORPH_TIMING,
@@ -76,7 +77,7 @@ function useTicks(animate: boolean) {
 function Padlock() {
   return (
     <svg className="lv-fw__lock" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-      <rect x="3" y="7" width="10" height="7" rx="1.5" />
+      <rect x="3" y="7" width="10" height="7" rx={RADIUS.cell} />
       <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" />
     </svg>
   );

@@ -13,9 +13,13 @@
  * page subject. A `titleTag` prop was tried first and removed, because a level
  * that is configurable but only ever set one way is a knob with no hand on it,
  * and it also hid the heading from check-seo's source-level scan.
+ *
+ * The three card pictures carry no text (operator ruling L4: words live in the card's HTML, translated) and take
+ * their strokes and dash from the visual kit (private/account/ui/src/visual-kit/tokens.ts).
  */
 import type { Language } from '../../i18n/types';
 import { createTranslator } from '../../i18n/utils';
+import { DASH, STROKE } from '@rediacc/account-ui/visual-kit/tokens';
 import Sentences from '../Sentences.astro';
 
 interface Props {
@@ -43,31 +47,28 @@ const cards = (to('whyNow.cards') as Card[] | undefined) ?? [];
           <div class="sp-why-now-icon">
             {i === 0 && (
               <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M30 90 A50 50 0 0 1 130 90" stroke="currentColor" stroke-width="2" opacity="0.4" stroke-linecap="round"/>
-                <path d="M30 90 A50 50 0 0 1 60 47" stroke="currentColor" stroke-width="2" opacity="0.25" stroke-linecap="round"/>
-                <line x1="30" y1="90" x2="36" y2="78" stroke="currentColor" stroke-width="1.5" opacity="0.3" stroke-linecap="round"/>
-                <line x1="80" y1="38" x2="80" y2="46" stroke="currentColor" stroke-width="1.5" opacity="0.3" stroke-linecap="round"/>
-                <line x1="130" y1="90" x2="124" y2="78" stroke="currentColor" stroke-width="1.5" opacity="0.3" stroke-linecap="round"/>
-                <line x1="80" y1="90" x2="116" y2="58" stroke="var(--illustration-accent)" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M30 90 A50 50 0 0 1 130 90" stroke="currentColor" stroke-width={STROKE.object} opacity="0.4" stroke-linecap="round"/>
+                <path d="M30 90 A50 50 0 0 1 60 47" stroke="currentColor" stroke-width={STROKE.object} opacity="0.25" stroke-linecap="round"/>
+                <line x1="30" y1="90" x2="36" y2="78" stroke="currentColor" stroke-width={STROKE.object} opacity="0.3" stroke-linecap="round"/>
+                <line x1="80" y1="38" x2="80" y2="46" stroke="currentColor" stroke-width={STROKE.object} opacity="0.3" stroke-linecap="round"/>
+                <line x1="130" y1="90" x2="124" y2="78" stroke="currentColor" stroke-width={STROKE.object} opacity="0.3" stroke-linecap="round"/>
+                <line x1="80" y1="90" x2="116" y2="58" stroke="var(--illustration-accent)" stroke-width={STROKE.mark} stroke-linecap="round"/>
                 <circle cx="80" cy="90" r="4" fill="var(--illustration-accent)"/>
-                <text x="80" y="108" font-size="9" fill="currentColor" opacity="0.5" font-family="sans-serif" text-anchor="middle">10× faster</text>
               </svg>
             )}
             {i === 1 && (
               <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M80 20 L112 32 L112 60 C112 80 96 96 80 102 C64 96 48 80 48 60 L48 32 Z" stroke="currentColor" stroke-width="1.5" opacity="0.35" fill="none"/>
-                <path d="M74 48 L88 48 L80 66 L92 66 L76 88 L82 72 L70 72 Z" fill="var(--illustration-accent)" stroke="var(--illustration-accent)" stroke-width="1" stroke-linejoin="round"/>
-                <text x="80" y="115" font-size="9" fill="currentColor" opacity="0.5" font-family="sans-serif" text-anchor="middle">seconds, not months</text>
+                <path d="M80 20 L112 32 L112 60 C112 80 96 96 80 102 C64 96 48 80 48 60 L48 32 Z" stroke="currentColor" stroke-width={STROKE.object} opacity="0.35" fill="none"/>
+                <path d="M74 48 L88 48 L80 66 L92 66 L76 88 L82 72 L70 72 Z" fill="var(--illustration-accent)" stroke="var(--illustration-accent)" stroke-width={STROKE.hair} stroke-linejoin="round"/>
               </svg>
             )}
             {i === 2 && (
               <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M40 42 Q34 42 34 36 Q34 28 44 28 Q46 20 56 20 Q66 20 68 28 Q76 28 76 36 Q76 42 70 42 Z" stroke="var(--illustration-accent)" stroke-width="1.5" fill="none"/>
-                <path d="M96 42 Q90 42 90 36 Q90 28 100 28 Q102 20 112 20 Q122 20 124 28 Q132 28 132 36 Q132 42 126 42 Z" stroke="currentColor" stroke-width="1.5" opacity="0.3" fill="none"/>
-                <path d="M68 86 Q62 86 62 80 Q62 72 72 72 Q74 64 84 64 Q94 64 96 72 Q104 72 104 80 Q104 86 98 86 Z" stroke="currentColor" stroke-width="1.5" opacity="0.3" fill="none"/>
-                <line x1="56" y1="42" x2="80" y2="64" stroke="currentColor" stroke-width="1" opacity="0.25" stroke-dasharray="4 3"/>
-                <line x1="112" y1="42" x2="88" y2="64" stroke="currentColor" stroke-width="1" opacity="0.25" stroke-dasharray="4 3"/>
-                <text x="80" y="108" font-size="9" fill="currentColor" opacity="0.5" font-family="sans-serif" text-anchor="middle">many clouds, no copy</text>
+                <path d="M40 42 Q34 42 34 36 Q34 28 44 28 Q46 20 56 20 Q66 20 68 28 Q76 28 76 36 Q76 42 70 42 Z" stroke="var(--illustration-accent)" stroke-width={STROKE.object} fill="none"/>
+                <path d="M96 42 Q90 42 90 36 Q90 28 100 28 Q102 20 112 20 Q122 20 124 28 Q132 28 132 36 Q132 42 126 42 Z" stroke="currentColor" stroke-width={STROKE.object} opacity="0.3" fill="none"/>
+                <path d="M68 86 Q62 86 62 80 Q62 72 72 72 Q74 64 84 64 Q94 64 96 72 Q104 72 104 80 Q104 86 98 86 Z" stroke="currentColor" stroke-width={STROKE.object} opacity="0.3" fill="none"/>
+                <line x1="56" y1="42" x2="80" y2="64" stroke="currentColor" stroke-width={STROKE.hair} opacity="0.25" stroke-dasharray={DASH}/>
+                <line x1="112" y1="42" x2="88" y2="64" stroke="currentColor" stroke-width={STROKE.hair} opacity="0.25" stroke-dasharray={DASH}/>
               </svg>
             )}
           </div>

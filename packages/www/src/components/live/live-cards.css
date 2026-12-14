@@ -6,7 +6,8 @@
 /* An option's example line reads at 4.5:1 or more in both themes and at a readable size. */
 .lv-ask [data-testid='ai-question-options'] [class~='text-muted-foreground'] {
   color: color-mix(in oklch, var(--muted-foreground) 45%, var(--foreground));
-  font-size: 13px;
+  /* The kit's text size (13 px, 12 px under 480 px; --vk-text from the .rdui root). */
+  font-size: var(--vk-text);
   line-height: 18px;
 }
 

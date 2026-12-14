@@ -1,3 +1,4 @@
+import { RADIUS } from '@rediacc/account-ui/visual-kit/tokens';
 import React, { useCallback, useMemo, useState } from 'react';
 import Overlay from '../Overlay';
 import { PRESETS, SLIDER_CONFIGS } from './cost-presets';
@@ -77,7 +78,7 @@ const SPCostCalculator: React.FC<Props> = ({ content, preset, closeLabel, thumb 
     <div className="sp-calculator">
       <div className="sp-calc-header">
         <svg viewBox="0 0 24 24">
-          <rect x="4" y="2" width="16" height="20" rx="2" />
+          <rect x="4" y="2" width="16" height="20" rx={RADIUS.cell} />
           <line x1="8" y1="6" x2="16" y2="6" />
           <line x1="8" y1="10" x2="10" y2="10" />
           <line x1="12" y1="10" x2="14" y2="10" />
