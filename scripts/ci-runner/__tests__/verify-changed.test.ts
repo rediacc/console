@@ -15,6 +15,10 @@ import { cacheDirFor } from '../typecheck-cache-dir';
 import {
   changedFiles,
   classifyBound,
+  exactGateReaders,
+  exactRunsFor,
+  fileClass,
+  floorGateReaders,
   gateReaders,
   leaseBase,
   literalNames,
@@ -27,15 +31,23 @@ import {
   planSteps,
   pytestCommand,
   pytestIoFor,
+  pytestReach,
   releaseLock,
   resolveBase,
   runBounded,
   runHookScripts,
   runPytest,
+  runTsxTests,
   secureLockDir,
   siblingTest,
   summarize,
+  TSX_TEST_CAP,
   takeLock,
+  tsxTestsFor,
+  unmappedFiles,
+  unmappedReport,
+  wrapperGateReaders,
+  wrapperModules,
 } from '../verify-changed';
 
 /** The repository root, from this file's own path, never the launch directory (review a0b74b14.2). */
@@ -93,8 +105,9 @@ check(
     gateOnly[0].label === 'gate npm run check:ci-settings-ui-lint-exclusions'
 );
 check(
-  'control: the same file with no reader plans nothing (still vacuous)',
-  planSteps([GATE_CFG], (p) => p === GATE_CFG).length === 0
+  'control: the same file with no reader plans no gate, only the pytest literal selection (vacuous unless a test names it)',
+  JSON.stringify(planSteps([GATE_CFG], (p) => p === GATE_CFG).map((s) => s.kind)) ===
+    JSON.stringify(['pytest'])
 );
 // Review 8ad4bc29.2: a lease that deletes a config its gate reads must run that gate, which proves nothing still needs the file; the reader list comes from the lock, never from the file's existence.
 const deleted = planSteps([GATE_CFG], () => false, readers);
@@ -109,8 +122,10 @@ check(
   planSteps([GATE_CFG], () => false).length === 0
 );
 check(
-  'control: a file outside .ci/config never maps to a gate',
-  planSteps(['biome.json'], () => true, new Map([['biome.json', ['x']]])).length === 0
+  'control: a file outside .ci/config never maps to a config-reader gate',
+  !planSteps(['biome.json'], () => true, new Map([['biome.json', ['x']]])).some(
+    (s) => s.kind === 'gate'
+  )
 );
 const realReaders = gateReaders('scripts/ci-runner/gates.lock.json');
 check(
@@ -146,13 +161,13 @@ check(
 );
 
 check(
-  'package with no vitest and no project (www): only the style step',
-  JSON.stringify(kinds([`${WWW}/w.ts`])) === JSON.stringify(['style'])
+  'package with no vitest and no project (www): only the pytest literal selection and the style step',
+  JSON.stringify(kinds([`${WWW}/w.ts`])) === JSON.stringify(['pytest', 'style'])
 );
 
 check(
-  'package-less file: only the style step, no typecheck or vitest',
-  JSON.stringify(kinds(['tools/x.ts', 'tools/x.txt'])) === JSON.stringify(['style'])
+  'package-less file: only the pytest literal selection and the style step, no typecheck or vitest',
+  JSON.stringify(kinds(['tools/x.ts', 'tools/x.txt'])) === JSON.stringify(['pytest', 'style'])
 );
 check(
   'style step names only the changed JS/TS files that exist',
@@ -164,6 +179,8 @@ check(
     )?.files
   ) === JSON.stringify(['tools/x.ts'])
 );
+
+check('control: a file that does not exist joins no step', kinds(['tools/gone.txt']).length === 0);
 
 check(
   'scripts file: typecheck of scripts/tsconfig.json then style, no vitest',
@@ -781,8 +798,8 @@ try {
     planSteps(changedFiles(undefined, parent), () => true).length > 0
   );
   check(
-    'control: the bare gitlink path maps to no step (the old VACUOUS shape)',
-    planSteps([SUB], () => true).length === 0
+    'control: the bare gitlink path maps to no deterministic step (the old VACUOUS shape)',
+    planSteps([SUB], () => true).every((s) => s.kind === 'pytest')
   );
 
   sh(subDir, 'commit', '-q', '-am', 'sub change');
@@ -1105,6 +1122,330 @@ try {
   } finally {
     fs.rmSync(bare, { recursive: true, force: true });
   }
+}
+
+// A file no deterministic step covers (floor defect #01b826c4: leases 1482 and 1572 read NOTHING RAN / VACUOUS though each file has a real check).
+{
+  const HOOK_SUITE = ['.claude', 'hooks', 'stop', 'test-landwait.py'].join('/');
+  const CJS = ['.ci', 'scripts', 'ci', 'scope-map.cjs'].join('/');
+  const all = (): boolean => true;
+  const exact = new Map([[CJS, ['npm run check:reach']]]);
+  const cjs = planSteps([CJS], all, new Map(), undefined, exact);
+  check(
+    'an uncovered file runs the gates that name it exactly, and the pytest literal selection',
+    JSON.stringify(cjs.map((st) => st.kind).sort((a, b) => a.localeCompare(b))) ===
+      JSON.stringify(['gate', 'pytest', 'style']) &&
+      cjs.some((st) => st.label === 'gate npm run check:reach')
+  );
+  check(
+    'an uncovered file with no exact gate still joins the pytest step',
+    JSON.stringify(planSteps([CJS], all).map((st) => st.kind)) ===
+      JSON.stringify(['pytest', 'style'])
+  );
+  check(
+    'control: a covered TS file never takes its exact gates',
+    !planSteps(
+      [`${CLI}/a.ts`],
+      exists,
+      new Map(),
+      undefined,
+      new Map([[`${CLI}/a.ts`, ['npm run check:x']]])
+    ).some((st) => st.kind === 'gate')
+  );
+  const realExact = exactGateReaders('scripts/ci-runner/gates.lock.json');
+  check(
+    'the real lock maps scope-map.cjs to the scope-scripts-reachability gate',
+    (realExact.get(CJS) ?? []).some((r) => r.includes('scope_scripts_reachability'))
+  );
+  check(
+    'control: package.json, which hundreds of gates read, maps to no exact gate',
+    !realExact.has('package.json')
+  );
+  check(
+    'control: no .ci/config file enters the exact map (its own rule covers it)',
+    ![...realExact.keys()].some((k) => k.startsWith('.ci/config/'))
+  );
+  const tmpLock = fs.mkdtempSync(path.join(os.tmpdir(), 'vc-lock-'));
+  try {
+    const lockFile_ = path.join(tmpLock, 'gates.lock.json');
+    const g = (id: string, paths: string[], extra = {}) => ({
+      id,
+      run: `run ${id}`,
+      gate: true,
+      paths,
+      ...extra,
+    });
+    fs.writeFileSync(
+      lockFile_,
+      JSON.stringify([
+        g('a', ['one.cjs', 'many.cjs', 'glob/**']),
+        g('b', ['many.cjs']),
+        g('c', ['many.cjs']),
+        g('d', ['many.cjs']),
+        g('slow', ['one.cjs'], { slow: true }),
+        g('built', ['one.cjs'], { needs: ['build:www'] }),
+        g('e', ['twice.cjs', 'twice.cjs']),
+        g('f', ['twice.cjs']),
+        g('g', ['twice.cjs']),
+      ])
+    );
+    const m = exactGateReaders(lockFile_);
+    check(
+      'exact readers keep the cheap gates only, and drop a file above the cap',
+      JSON.stringify(m.get('one.cjs')) === JSON.stringify(['run a']) &&
+        !m.has('many.cjs') &&
+        !m.has('glob/**')
+    );
+    check(
+      'a gate listing a path twice counts once toward the cap (review 28532d65.1)',
+      JSON.stringify(m.get('twice.cjs')) === JSON.stringify(['run e', 'run f', 'run g'])
+    );
+  } finally {
+    fs.rmSync(tmpLock, { recursive: true, force: true });
+  }
+
+  // The listing's index agrees with narrowPytest file by file.
+  const T1 = 't/test_a.py';
+  const T2 = 't/test_b.py';
+  const facts: Record<string, ModuleFacts> = {
+    [T1]: { imports: ['lib/m.py'], literals: ['ci/scope-map.cjs', 'my_stem_name'] },
+    [T2]: { imports: [], literals: ['./data/'] },
+    'lib/m.py': { imports: ['lib/deep.py'], literals: [] },
+    'lib/deep.py': { imports: ['lib/deeper.py'], literals: [] },
+  };
+  const T3 = 't/test_widget_extra.py';
+  const T4 = 't/test_dev_land.py';
+  const reach = pytestReach([T1, T2, T3, T4], facts);
+  const probe = [
+    T1,
+    'lib/m.py',
+    'lib/deep.py',
+    'lib/deeper.py',
+    '.ci/scripts/ci/scope-map.cjs',
+    'x/my_stem_name.json',
+    'data',
+    'data/inner.json',
+    't/conftest.py',
+    'elsewhere/conftest.py',
+    'unrelated.cjs',
+    'lib/widget.py',
+    'lib/gadget.py',
+    '.ci/rediacc_ci/dev/land.py',
+    '.ci/rediacc_ci/dev/lan.py',
+    'lib/test_dev.py',
+  ];
+  const disagree = probe.filter(
+    (f) => reach(f) !== (narrowPytest([f], [T1, T2, T3, T4], facts).kind !== 'none')
+  );
+  check(
+    `pytestReach agrees with narrowPytest on every probe (disagree: ${disagree.join(' ') || 'none'})`,
+    disagree.length === 0
+  );
+  check(
+    'unmappedFiles keeps only the file no step and no test reaches (a hook script is reached by its script step)',
+    JSON.stringify(
+      unmappedFiles(
+        ['unrelated.cjs', 'x/my_stem_name.json', HOOK_SUITE],
+        all,
+        new Map(),
+        new Map(),
+        reach,
+        { scripts: [HOOK_SUITE], read: () => '' }
+      )
+    ) === JSON.stringify(['unrelated.cjs'])
+  );
+  const report = unmappedReport(['a/b/x.md', 'a/b/y.md', 'c.json'], 10, false);
+  check(
+    'unmappedReport counts, then lists classes largest first',
+    report ===
+      'verify: 3 of 10 tracked file(s) map to no step, in 2 class(es)\n     2  a/b/*.md\n     1  ./*.json\n'
+  );
+  check(
+    "--verbose lists each class's files under it",
+    unmappedReport(['c.json'], 1, true).endsWith('     1  ./*.json\n          c.json\n')
+  );
+  check(
+    'control: an empty listing says zero and lists no class',
+    unmappedReport([], 5, true) ===
+      'verify: 0 of 5 tracked file(s) map to no step, in 0 class(es)\n'
+  );
+  check(
+    'fileClass groups by two directories and the extension',
+    fileClass(HOOK_SUITE) === '.claude/hooks/*.py' && fileClass('README') === './*(none)'
+  );
+}
+
+// The wrappers `.ci/scripts/quality/check_*.py` import the module their gate runs: a changed wrapper runs that gate.
+{
+  const WRAP = '.ci/scripts/quality/check_widget.py';
+  const WRAP_BARE = '.ci/scripts/quality/check_bare.py';
+  const WRAP_SLOW = '.ci/scripts/quality/check_slow.py';
+  const texts: Record<string, string> = {
+    [WRAP]: 'import sys\n\nimport _cipath\nfrom rediacc_ci.quality import widget\n',
+    [WRAP_BARE]: 'import rediacc_ci.core.bare\n',
+    [WRAP_SLOW]: 'from rediacc_ci.quality import slowpoke\n',
+  };
+  const lockDir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-wrapper-'));
+  const lockPath = path.join(lockDir2, 'gates.lock.json');
+  fs.writeFileSync(
+    lockPath,
+    JSON.stringify([
+      { id: 'a', gate: true, run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.widget' },
+      { id: 'b', gate: true, run: 'python3 .ci/rediacc_ci/core/bare.py' },
+      {
+        id: 'c',
+        gate: true,
+        slow: true,
+        run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.slowpoke',
+      },
+      { id: 'd', gate: true, run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.widget_other' },
+    ])
+  );
+  const read = (p: string): string => texts[p] ?? '';
+  check(
+    'wrapperModules: a from-import and a plain import both name their dotted module',
+    JSON.stringify(wrapperModules(texts[WRAP])) === JSON.stringify(['rediacc_ci.quality.widget']) &&
+      JSON.stringify(wrapperModules(texts[WRAP_BARE])) === JSON.stringify(['rediacc_ci.core.bare'])
+  );
+  const m = wrapperGateReaders(lockPath, [WRAP, WRAP_BARE, WRAP_SLOW, 'x/check_other.py'], read);
+  check(
+    'a wrapper maps to the gate that runs its module with -m, not to a gate whose module only shares a prefix',
+    JSON.stringify(m.get(WRAP)) ===
+      JSON.stringify(['PYTHONPATH=.ci python3 -m rediacc_ci.quality.widget'])
+  );
+  check(
+    'a wrapper maps to the gate that runs its module file by path',
+    JSON.stringify(m.get(WRAP_BARE)) === JSON.stringify(['python3 .ci/rediacc_ci/core/bare.py'])
+  );
+  check(
+    'control: a wrapper whose only gate is slow, and a path outside the wrapper dir, map to nothing',
+    !m.has(WRAP_SLOW) && !m.has('x/check_other.py')
+  );
+  const steps = planSteps([WRAP], () => true, new Map(), undefined, m);
+  check(
+    'a changed wrapper plans the pytest step and its module gate (it ran nothing before)',
+    JSON.stringify(steps.map((st) => st.kind)) === JSON.stringify(['pytest', 'gate']) &&
+      steps.some((st) => st.kind === 'gate' && st.run.endsWith('quality.widget'))
+  );
+  check(
+    'control: with no wrapper readers a changed wrapper plans only pytest',
+    JSON.stringify(planSteps([WRAP], () => true).map((st) => st.kind)) ===
+      JSON.stringify(['pytest'])
+  );
+  const real = floorGateReaders('scripts/ci-runner/gates.lock.json', REPO_ROOT);
+  check(
+    'the real tree: check_npmrc.py maps to the gate that runs rediacc_ci.quality.npmrc',
+    (real.get('.ci/scripts/quality/check_npmrc.py') ?? []).some((r) =>
+      r.includes('rediacc_ci.quality.npmrc')
+    )
+  );
+  const cardFiles = [
+    'packages/ai-knowledge/cards/auth.json',
+    'packages/ai-knowledge/generated/command-cards.generated.json',
+  ];
+  check(
+    'a changed AI command card or its generated bundle plans the command-cards gate (it was VACUOUS)',
+    cardFiles.every((f) =>
+      planSteps([f], () => true, new Map(), undefined, real).some(
+        (x) => x.kind === 'gate' && x.run.includes('check-ai-command-cards.ts')
+      )
+    )
+  );
+  check(
+    'a directory key maps the files under it and not a sibling directory',
+    exactRunsFor(new Map([['a/cards/', ['g']]]), 'a/cards/x.json').length === 1 &&
+      exactRunsFor(new Map([['a/cards/', ['g']]]), 'a/cards2/x.json').length === 0
+  );
+  check(
+    'control: with no card readers the same card plans no gate',
+    planSteps([cardFiles[0]], () => true).every((x) => x.kind !== 'gate')
+  );
+  fs.rmSync(lockDir2, { recursive: true, force: true });
+}
+
+// Tests under scripts/ that run as `tsx <file>`: a changed file runs the tests related to it.
+{
+  const T = 'scripts/__tests__/alpha.test.ts';
+  const T2 = 'scripts/__tests__/alpha.control.test.ts';
+  const T3 = 'scripts/gates/__tests__/importer.test.ts';
+  const T4 = 'scripts/gates/__tests__/beta-extra.test.ts';
+  const T5 = 'scripts/gates/__tests__/unrelated.test.ts';
+  const texts: Record<string, string> = {
+    [T3]: "import { x } from '../alpha.js';\n",
+    [T5]: "import { y } from '../gamma';\n",
+  };
+  const tsx = { tests: [T, T2, T3, T4, T5], read: (p: string): string => texts[p] ?? '' };
+  const names = (files: string[]): string[] => tsxTestsFor(files, tsx).tests;
+  check(
+    'a changed source runs the tests named after it and the tests that import it',
+    JSON.stringify(names(['scripts/gates/alpha.ts'])) ===
+      JSON.stringify([T2, T, T3].sort((a, b) => a.localeCompare(b)))
+  );
+  check(
+    'a hyphen-suffixed test belongs to its stem, and an unrelated test does not run',
+    JSON.stringify(names(['scripts/beta.ts'])) === JSON.stringify([T4])
+  );
+  check('a changed test runs itself only', JSON.stringify(names([T5])) === JSON.stringify([T5]));
+  check(
+    'control: a file outside scripts/, a .d.ts and a source with no related test run nothing',
+    names(['packages/cli/src/alpha.ts', 'scripts/alpha.d.ts', 'scripts/zzz.ts']).length === 0
+  );
+  const files = new Set(['scripts/gates/alpha.ts', T, T2, T3]);
+  const planned = planSteps(
+    ['scripts/gates/alpha.ts'],
+    (p) => files.has(p),
+    new Map(),
+    undefined,
+    new Map(),
+    tsx
+  );
+  check(
+    'planSteps adds a tsx step before the typecheck for a changed scripts source',
+    JSON.stringify(planned.map((st) => st.kind)) === JSON.stringify(['tsx', 'typecheck', 'style']) &&
+      planned.some((st) => st.kind === 'tsx' && st.tests.length === 3)
+  );
+  check(
+    'control: without tsx tests the same change plans only the typecheck',
+    JSON.stringify(
+      planSteps(['scripts/gates/alpha.ts'], (p) => files.has(p)).map((st) => st.kind)
+    ) === JSON.stringify(['typecheck', 'style'])
+  );
+  const many = Array.from(
+    { length: TSX_TEST_CAP + 3 },
+    (_, i) => `scripts/__tests__/mm.n${i}.test.ts`
+  );
+  const capped = tsxTestsFor(['scripts/mm.ts'], { tests: many, read: () => '' });
+  check(
+    'the cap holds and the skipped count is reported',
+    capped.tests.length === TSX_TEST_CAP && capped.skipped === 3
+  );
+  const calls: string[] = [];
+  const fake = (_c: string, args: string[]): { rc: number; timedOut: boolean } => {
+    calls.push(args.join(' '));
+    return { rc: args[1] === T2 ? 3 : 0, timedOut: false };
+  };
+  const r = runTsxTests([T, T2, T3], Date.now() + 60_000, fake as never);
+  check(
+    'runTsxTests runs every test through tsx and reports the first failing rc and the failed names',
+    calls.length === 3 && calls[0] === `tsx ${T}` && r.rc === 3 && (r.note ?? '').includes(T2)
+  );
+  const cut: string[] = [];
+  const timed = runTsxTests([T, T2, T3], Date.now() + 60_000, ((_c: string, args: string[]) => {
+    cut.push(args[1]);
+    return { rc: 124, timedOut: true };
+  }) as never);
+  check(
+    'runTsxTests stops at a test that passes the bound and reads NOT FINISHED',
+    cut.length === 1 &&
+      timed.rc === NOT_FINISHED_RC &&
+      timed.notFinished === true &&
+      (timed.note ?? '').includes(T)
+  );
+  const real = tsxTestsFor(['scripts/ci-runner/verify-changed.ts'], {
+    tests: ['scripts/ci-runner/__tests__/verify-changed.test.ts'],
+    read: () => '',
+  });
+  check('verify-changed.ts runs its own test', real.tests.length === 1);
 }
 
 process.exit(failed === 0 ? 0 : 1);

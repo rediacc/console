@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * `npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run]`: the one verify command for a unit of work.
+ * `npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run]`, or `--list-unmapped [--verbose]`: the one verify command for a unit of work.
  *
  * WHY (agent/plans/PLAN-drain-throughput.md DT6, Design B). A writer used to assemble its own checks from three selectors and a typecheck, one command per step and several turns per unit. This maps the changed files to the five step kinds and runs them one after another (CPU stays low), one summary line per step, one exit code.
  *
@@ -13,6 +13,8 @@
  *   5. style: one `biome check` over the changed JS/TS files that exist, import order (`source/organizeImports`) and format only, never writing; the linter stays off so the step reports what `check:ci-import-order` and the formatter would, not every lint rule.
  *
  * `VERIFY_CHANGED_ROOT` points the change set, vitest, typecheck, gate and style steps at another checkout (the controls drive a fixture repo through it); the pytest step reads that root's changed files, impact map and pytest too, and the hook-script step lists that root's control scripts and runs them there under the root's own toolchain python, refusing the step when the root has none. Unset, that checkout is verified.
+ *
+ * A FILE NO STEP ABOVE COVERS (not a vitest or typecheck file, not a `.ci/config/` file with a reader) is not left to read as vacuous: it runs the gates that name it exactly in their traced `paths` when at most EXACT_GATE_CAP gates do and the gate is cheap and local (`exactGateReaders`), and it joins the pytest step, whose selection takes the tests that name it in a literal. A `.cjs` a gate reads and nine tests name ran nothing before (lease 1572, `.ci/scripts/ci/scope-map.cjs`, VACUOUS). `--list-unmapped` prints the tracked files that still map to nothing, by class.
  *
  * THE BOUND AND THE LOCK. The whole run has one deadline (`--timeout <s>`, default DEFAULT_TIMEOUT_S); every step runs under coreutils `timeout`, which signals the step's whole process group (xdist workers included), and a step that passes the deadline, or one never started because of it, ends the run as NOT FINISHED with rc 124. One run per tree: a lock in the per-user lock dir (never the temp dir, never TMPDIR-dependent; `lockDir`), keyed by the tree's git dir, refuses a second copy while the first one's pid is alive.
  *
@@ -51,12 +53,10 @@ export type Step =
   | { kind: 'vitest'; label: string; cwd: string; args: string[] }
   | { kind: 'pytest'; label: string }
   | { kind: 'script'; label: string; scripts: string[] }
+  | { kind: 'tsx'; label: string; tests: string[] }
   | { kind: 'typecheck'; label: string; config: string }
   | { kind: 'gate'; label: string; run: string }
   | { kind: 'style'; label: string; files: string[] };
-
-/** A changed file mapped to the `run` commands of the gates that read it. */
-export type GateReaders = ReadonlyMap<string, readonly string[]>;
 
 /** Only a config under this prefix maps to its reader gates: a root file such as package.json is read by hundreds of gates, which is not a unit's check. */
 const GATE_CONFIG_PREFIX = '.ci/config/';
@@ -64,6 +64,9 @@ const GATE_CONFIG_PREFIX = '.ci/config/';
 /** An account portal locale catalog: JSON no tsconfig includes, so it needs its own step (the i18n tests that read the catalogs). */
 const ACCOUNT_LOCALE_RE = /^private\/account\/web\/src\/i18n\/locales\/.+\.json$/;
 const ACCOUNT_WEB = 'private/account/web';
+
+/** At most this many gates may name a file exactly for it to run them: a file many gates read is shared plumbing, not a unit's own check. */
+export const EXACT_GATE_CAP = 3;
 
 const TS_RE = /\.(ts|tsx|mts)$/;
 /** The files biome formats and orders imports in (biome.json `files.includes` narrows further; `--no-errors-on-unmatched` skips the rest). */
@@ -92,6 +95,81 @@ const HOOK_SCRIPT_RE = /^test-[^/]+\.py$/;
 export const HOOK_SCRIPT_CAP = 20;
 /** A hook module no script imports, names or sits beside runs this many of its directory's scripts rather than none. */
 export const HOOK_FALLBACK_CAP = 4;
+
+/** The tests under `scripts/` that run as `tsx <file>` (never vitest, which the root config refuses) and a reader for their text. */
+export interface TsxTests {
+  tests: readonly string[];
+  read: (p: string) => string;
+}
+
+const TSX_TEST_ROOT = 'scripts/';
+/** At most this many tsx tests run in one step; the rest are counted in its label. */
+export const TSX_TEST_CAP = 12;
+
+/** The tsx tests a changed `scripts/` file reaches: a changed test runs itself; a source file runs the tests named after it (`<stem>.test.ts`, `<stem>.<x>.test.ts`, `<stem>-<x>.test.ts`) and the tests that import it. */
+export function tsxTestsFor(
+  changed: readonly string[],
+  tsx: TsxTests
+): { tests: string[]; skipped: number } {
+  const all = new Set(tsx.tests);
+  const picked = new Set<string>();
+  for (const file of changed) {
+    if (!file.startsWith(TSX_TEST_ROOT) || !TS_RE.test(file) || file.endsWith('.d.ts')) continue;
+    if (TEST_RE.test(file)) {
+      if (all.has(file)) picked.add(file);
+      continue;
+    }
+    const stem = path.posix.basename(file).replace(TS_RE, '');
+    const imports = new RegExp(
+      `from ['"][^'"]*/${stem.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\.[jt]s)?['"]`
+    );
+    for (const t of tsx.tests) {
+      const base = path.posix.basename(t);
+      if (
+        base === `${stem}.test.ts` ||
+        base.startsWith(`${stem}.`) ||
+        base.startsWith(`${stem}-`) ||
+        imports.test(tsx.read(t))
+      )
+        picked.add(t);
+    }
+  }
+  const sorted = [...picked].sort((a, b) => a.localeCompare(b));
+  return {
+    tests: sorted.slice(0, TSX_TEST_CAP),
+    skipped: Math.max(0, sorted.length - TSX_TEST_CAP),
+  };
+}
+
+/** Every `.test.ts` file under `scripts/` of the tree with a reader for its text. */
+export function tsxTestsIn(root: string = REPO_ROOT): TsxTests {
+  const tests: string[] = [];
+  const walk = (rel: string): void => {
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(path.join(root, rel), { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      const child = `${rel}/${e.name}`;
+      if (e.isDirectory()) {
+        if (e.name !== 'node_modules') walk(child);
+      } else if (e.isFile() && TEST_RE.test(e.name)) tests.push(child);
+    }
+  };
+  walk(TSX_TEST_ROOT.replace(/\/$/, ''));
+  return {
+    tests: tests.sort((a, b) => a.localeCompare(b)),
+    read: (p) => {
+      try {
+        return fs.readFileSync(path.join(root, p), 'utf8');
+      } catch {
+        return '';
+      }
+    },
+  };
+}
 
 /** The colocated control scripts of the hook trees and a reader for their text, so the planner can trace what each one imports. */
 export interface HookScripts {
@@ -238,12 +316,32 @@ function put(map: Map<string, Set<string>>, key: string, value: string): void {
   map.set(key, (map.get(key) ?? new Set()).add(value));
 }
 
-/** The plan for a change set: vitest steps per package, one pytest step when a `.py` changed, one step for the hook control scripts it reaches, one typecheck per touched project, one gate per reader of a changed or deleted config, one style step over the changed JS/TS files that exist. */
+/** The runs a file maps to in an `exact` map: its own entry, and the entries whose key ends in `/` (a directory) that hold it. */
+export function exactRunsFor(
+  exact: ReadonlyMap<string, readonly string[]>,
+  file: string
+): readonly string[] {
+  const runs = new Set(exact.get(file) ?? []);
+  for (const [key, r] of exact)
+    if (key.endsWith('/') && file.startsWith(key)) for (const x of r) runs.add(x);
+  return [...runs];
+}
+
+/** The AI command cards (a directory of JSON files and their generated bundle) are read by the command-cards gate through a `packages/ai-knowledge/**` glob, which no exact name reaches. */
+export const AI_CARDS_GATE_ID = 'check:ci-ai-command-cards';
+export const AI_CARDS_PATHS = [
+  'packages/ai-knowledge/cards/',
+  'packages/ai-knowledge/generated/command-cards.generated.json',
+] as const;
+
+/** The plan for a change set: vitest steps per package, one pytest step when a `.py` or an otherwise uncovered file changed, one step for the hook control scripts it reaches, one typecheck per touched project, one gate per reader of a changed or deleted config, the gates that name an uncovered file exactly (`exact`), one style step over the changed JS/TS files that exist. */
 export function planSteps(
   changed: readonly string[],
   exists: (p: string) => boolean,
-  readers: GateReaders = new Map(),
-  hooks: HookScripts = { scripts: [], read: () => '' }
+  readers: ReadonlyMap<string, readonly string[]> = new Map(),
+  hooks: HookScripts = { scripts: [], read: () => '' },
+  exact: ReadonlyMap<string, readonly string[]> = new Map(),
+  tsx: TsxTests = { tests: [], read: () => '' }
 ): Step[] {
   const steps: Step[] = [];
   const gates = new Set<string>();
@@ -254,16 +352,33 @@ export function planSteps(
   let anyPy = false;
   let anyAccountLocale = false;
   for (const file of [...changed].sort((a, b) => a.localeCompare(b))) {
+    let covered = false;
     if (file.endsWith('.py')) anyPy = true;
     // A deleted config maps too: the gate that reads it fails on the missing file, which is the check (review 8ad4bc29.2).
     if (file.startsWith(GATE_CONFIG_PREFIX))
-      for (const run of readers.get(file) ?? []) gates.add(run);
-    if (ACCOUNT_LOCALE_RE.test(file)) anyAccountLocale = true;
+      for (const run of readers.get(file) ?? []) {
+        gates.add(run);
+        covered = true;
+      }
+    if (ACCOUNT_LOCALE_RE.test(file)) {
+      anyAccountLocale = true;
+      covered = true;
+    }
     if (STYLE_RE.test(file) && exists(file)) styled.push(file);
     const project = projectOf(file);
-    if (project && (TS_RE.test(file) || PROJECT_CONFIG_RE.test(file))) touched.add(project.config);
+    if (project && (TS_RE.test(file) || PROJECT_CONFIG_RE.test(file))) {
+      touched.add(project.config);
+      covered = true;
+    }
     const pkg = VITEST_PACKAGES.find((p) => file.startsWith(`${p}/`));
-    if (!pkg || !TS_RE.test(file) || !exists(file)) continue;
+    if (!pkg || !TS_RE.test(file) || !exists(file)) {
+      // Nothing deterministic covers it: the gates naming it exactly, and the tests naming it in a literal (the pytest step).
+      if (!covered && exists(file)) {
+        for (const run of exactRunsFor(exact, file)) gates.add(run);
+        anyPy = true;
+      }
+      continue;
+    }
     const rel = (f: string): string => f.slice(pkg.length + 1);
     if (TEST_RE.test(file)) {
       put(direct, pkg, rel(file));
@@ -302,6 +417,16 @@ export function planSteps(
       label: `hook scripts (${hook.scripts.length}${hook.skipped ? `, SKIPPED ${hook.skipped} past the cap ${HOOK_SCRIPT_CAP}` : ''}${hook.fallback.length ? `; directory fallback for ${hook.fallback.join(' ')}` : ''}): ${hook.scripts.map((s) => `${s} (${hook.why[s]})`).join(', ')}`,
       scripts: hook.scripts,
     });
+  const tsxRun = tsxTestsFor(
+    changed.filter((f) => exists(f)),
+    tsx
+  );
+  if (tsxRun.tests.length > 0)
+    steps.push({
+      kind: 'tsx',
+      label: `tsx tests (${tsxRun.tests.length}${tsxRun.skipped ? `, SKIPPED ${tsxRun.skipped} past the cap ${TSX_TEST_CAP}` : ''}): ${tsxRun.tests.join(', ')}`,
+      tests: tsxRun.tests,
+    });
   for (const config of [...touched].sort((a, b) => a.localeCompare(b)))
     steps.push({ kind: 'typecheck', label: `typecheck ${config}`, config });
   for (const run of [...gates].sort((a, b) => a.localeCompare(b)))
@@ -315,8 +440,122 @@ export function planSteps(
   return steps;
 }
 
+/** The lock fields that make a gate too costly or too environment-bound for a unit's floor: a slow or heavy gate, one that needs a build, writes the tree, holds a mutex, or reads CI-only env. */
+const NOT_A_FLOOR_GATE = [
+  'slow',
+  'heavy',
+  'needs',
+  'writesTree',
+  'mutex',
+  'env',
+  'when',
+  'ciOnly',
+] as const;
+
+/**
+ * Each file outside `.ci/config/` that at most `cap` registered gates name exactly (no glob) in their traced `paths`, with the `run` commands of those of them a floor may run (none of NOT_A_FLOOR_GATE set). A file more gates name maps to none.
+ */
+export function exactGateReaders(
+  lockPath: string,
+  cap: number = EXACT_GATE_CAP
+): ReadonlyMap<string, readonly string[]> {
+  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as ({
+    id: string;
+    run?: string;
+    gate?: boolean;
+    paths?: string[];
+  } & Record<string, unknown>)[];
+  const named = new Map<string, number>();
+  const runs = new Map<string, string[]>();
+  for (const g of lock) {
+    if (!g.gate) continue;
+    const cheap = g.run !== undefined && NOT_A_FLOOR_GATE.every((k) => g[k] === undefined);
+    for (const p of new Set(g.paths ?? [])) {
+      if (p.startsWith(GATE_CONFIG_PREFIX) || /[*?[]/.test(p)) continue;
+      named.set(p, (named.get(p) ?? 0) + 1);
+      if (cheap && g.run) runs.set(p, [...(runs.get(p) ?? []), g.run]);
+    }
+  }
+  const out = new Map<string, string[]>();
+  for (const [p, r] of runs) if ((named.get(p) ?? 0) <= cap) out.set(p, r);
+  return out;
+}
+
+/** The wrappers `.ci/scripts/quality/check_*.py`: each only imports the `rediacc_ci` module its gate runs, so the wrapper's own changes are verified by the gate that runs that module. */
+const WRAPPER_RE = /^\.ci\/scripts\/quality\/check_[^/]+\.py$/;
+const WRAPPER_IMPORT_RE =
+  /^(?:from (rediacc_ci[\w.]*) import (\w+)|import (rediacc_ci[\w.]*))\s*$/gm;
+
+/** The dotted `rediacc_ci` modules a wrapper's text imports (`from rediacc_ci.quality import npmrc` is `rediacc_ci.quality.npmrc`). */
+export function wrapperModules(text: string): string[] {
+  const out: string[] = [];
+  for (const m of text.matchAll(WRAPPER_IMPORT_RE)) out.push(m[3] ?? `${m[1]}.${m[2]}`);
+  return out;
+}
+
+/**
+ * Each wrapper under `.ci/scripts/quality/` mapped to the `run` commands of the floor-cheap gates that run the module it imports (`-m <module>` or the module's file by path). A wrapper whose module no cheap gate runs maps to none, and `exactGateReaders` keeps whatever gate names the wrapper itself.
+ */
+export function wrapperGateReaders(
+  lockPath: string,
+  wrappers: readonly string[],
+  read: (p: string) => string
+): ReadonlyMap<string, readonly string[]> {
+  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as ({
+    run?: string;
+    gate?: boolean;
+  } & Record<string, unknown>)[];
+  const cheap = lock.filter(
+    (g) => g.gate && g.run !== undefined && NOT_A_FLOOR_GATE.every((k) => g[k] === undefined)
+  );
+  const out = new Map<string, string[]>();
+  for (const w of wrappers) {
+    if (!WRAPPER_RE.test(w)) continue;
+    const runs = new Set<string>();
+    for (const mod of wrapperModules(read(w))) {
+      const file = `${mod.replaceAll('.', '/')}.py`;
+      const re = new RegExp(`(^|\\s)-m ${mod.replaceAll('.', '\\.')}(\\s|$)`);
+      for (const g of cheap)
+        if (re.test(g.run ?? '') || (g.run ?? '').includes(file)) runs.add(g.run as string);
+    }
+    if (runs.size > 0) out.set(w, [...runs]);
+  }
+  return out;
+}
+
+/** The wrapper readers of the real tree merged over the exact-name readers: the one map a floor and the unmapped listing both plan from. */
+export function floorGateReaders(
+  lockPath: string,
+  root: string = REPO_ROOT
+): ReadonlyMap<string, readonly string[]> {
+  const exact = new Map(exactGateReaders(lockPath));
+  const cardGate = (
+    JSON.parse(fs.readFileSync(lockPath, 'utf8')) as { id: string; run?: string }[]
+  ).find((g) => g.id === AI_CARDS_GATE_ID);
+  if (cardGate?.run) for (const k of AI_CARDS_PATHS) exact.set(k, [cardGate.run]);
+  let names: string[] = [];
+  try {
+    names = fs
+      .readdirSync(path.join(root, '.ci/scripts/quality'))
+      .map((n) => `.ci/scripts/quality/${n}`)
+      .filter((n) => WRAPPER_RE.test(n));
+  } catch {
+    // no quality dir: no wrappers
+  }
+  const read = (p: string): string => {
+    try {
+      return fs.readFileSync(path.join(root, p), 'utf8');
+    } catch {
+      return '';
+    }
+  };
+  for (const [w, runs] of wrapperGateReaders(lockPath, names, read))
+    exact.set(w, [...new Set([...(exact.get(w) ?? []), ...runs])]);
+  return exact;
+}
+
 /** Each `.ci/config/` file a registered gate lists in its traced `paths`, with the `run` commands of the gates that read it. A gate with no `run` stops the run, never skipped. */
-export function gateReaders(lockPath: string): GateReaders {
+export function gateReaders(lockPath: string): ReadonlyMap<string, readonly string[]> {
   const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as {
     id: string;
     run?: string;
@@ -649,6 +888,31 @@ export function runHookScripts(
   };
 }
 
+/** Runs each tsx test as `npx tsx <file>` from the repo root, one after another under the deadline; the first failure is the step's rc. */
+export function runTsxTests(
+  tests: readonly string[],
+  deadline: number,
+  run: typeof runBounded = runBounded,
+  root: string = REPO_ROOT
+): Omit<Result, 'label' | 'ms'> {
+  const failed: string[] = [];
+  let rc = 0;
+  for (const t of tests) {
+    const r = run('npx', ['tsx', t], root, deadline);
+    process.stdout.write(`  tsx rc=${r.rc} ${t}\n`);
+    if (r.timedOut)
+      return { rc: NOT_FINISHED_RC, notFinished: true, note: `${t} passed the bound` };
+    if (r.rc !== 0) {
+      failed.push(t);
+      if (rc === 0) rc = r.rc;
+    }
+  }
+  return {
+    rc,
+    note: `${tests.length} test(s)${failed.length ? `; failed: ${failed.join(' ')}` : ''}`,
+  };
+}
+
 /** The xdist worker count: the lease's own worker cap (lease_weight.py sets VITEST_MAX_WORKERS=4 in a lease), else 4. */
 function pytestWorkers(): number {
   const n = Number.parseInt(process.env.VITEST_MAX_WORKERS ?? '', 10);
@@ -670,16 +934,22 @@ export function literalNames(literal: string, file: string): boolean {
   return lit === stem && stem.length >= 6 && /[_-]/.test(stem);
 }
 
+/** The test-name stems `ownTests` matches for FILE: `test_<stem>`, plus `test_<pkg>_<stem>` under `.ci/rediacc_ci/<pkg>/`; none for a non-`.py`, an `__init__` or a conftest. */
+export function ownTestNames(file: string): string[] {
+  if (!file.endsWith('.py')) return [];
+  const stem = path.posix.basename(file).replace(/\.py$/, '');
+  if (stem === '__init__' || stem === 'conftest') return [];
+  const pkg = /^\.ci\/rediacc_ci\/([a-z0-9_]+)\/[^/]+\.py$/.exec(file)?.[1];
+  return [`test_${stem}`, ...(pkg ? [`test_${pkg}_${stem}`] : [])];
+}
+
 /**
  * The tests named after a module: `test_<stem>.py` and `test_<stem>_*.py`, and for `.ci/rediacc_ci/<pkg>/<stem>.py` also `test_<pkg>_<stem>.py` and `test_<pkg>_<stem>_*.py` (the `.ci/rediacc_ci/tests` naming, `test_dev_land_queue.py` for `dev/land_queue.py`).
  * They run even when they reach the module only through a subprocess or a path the map cannot read.
  */
 export function ownTests(file: string, tests: readonly string[]): string[] {
-  if (!file.endsWith('.py')) return [];
-  const stem = path.posix.basename(file).replace(/\.py$/, '');
-  if (stem === '__init__' || stem === 'conftest') return [];
-  const pkg = /^\.ci\/rediacc_ci\/([a-z0-9_]+)\/[^/]+\.py$/.exec(file)?.[1];
-  const names = [`test_${stem}`, ...(pkg ? [`test_${pkg}_${stem}`] : [])];
+  const names = ownTestNames(file);
+  if (names.length === 0) return [];
   return tests.filter((t) => {
     const b = path.posix.basename(t);
     return names.some(
@@ -780,6 +1050,97 @@ export function narrowPytest(
     level: `bounded to ${files.length} of ${candidates.length} direct importers and own tests of ${file}`,
     skipped: candidates.length - files.length,
   };
+}
+
+/**
+ * Whether `narrowPytest` would select any test for FILE alone, answered for many files at once: the per-file scan over every test's literals is too slow for a whole tree (20k files by 1.3k tests), so the literals are indexed by the keys `literalNames` accepts (the path, each path suffix after a `/`, the name-shaped stem). The same six rules: a test file itself, a test importing it, a conftest above a test, a literal naming it, a test importing a direct importer, and a test named after it (`ownTests`).
+ */
+export function pytestReach(
+  tests: readonly string[],
+  facts: Readonly<Record<string, ModuleFacts>>
+): (file: string) => boolean {
+  const testSet = new Set(tests);
+  const importedByTest = new Set<string>();
+  const named = new Set<string>();
+  for (const t of tests) {
+    for (const m of facts[t]?.imports ?? []) importedByTest.add(m);
+    for (const l of facts[t]?.literals ?? []) {
+      const lit = l.replace(/^\.\//, '').replace(/\/+$/, '');
+      if (lit) named.add(lit);
+    }
+  }
+  // `ownTests` matches a test whose basename is `<n>.py` or starts with `<n>_`: index each basename's stem and every prefix of it that ends before a `_`.
+  const ownPrefixes = new Set<string>();
+  for (const t of tests) {
+    const b = path.posix.basename(t).replace(/\.py$/, '');
+    ownPrefixes.add(b);
+    for (let i = b.indexOf('_'); i > 0; i = b.indexOf('_', i + 1)) ownPrefixes.add(b.slice(0, i));
+  }
+  const hopReached = new Set<string>();
+  for (const [m, f] of Object.entries(facts))
+    if (importedByTest.has(m)) for (const i of f.imports) if (i !== m) hopReached.add(i);
+  const testDirs = new Set<string>();
+  for (const t of tests) {
+    let d = path.posix.dirname(t);
+    for (;;) {
+      testDirs.add(d);
+      if (d === '.') break;
+      d = path.posix.dirname(d);
+    }
+  }
+  return (file) => {
+    if (testSet.has(file) || importedByTest.has(file) || hopReached.has(file)) return true;
+    if (ownTestNames(file).some((n) => ownPrefixes.has(n))) return true;
+    if (path.posix.basename(file) === 'conftest.py' && testDirs.has(path.posix.dirname(file)))
+      return true;
+    const parts = file.split('/');
+    for (let i = 0; i < parts.length; i++) if (named.has(parts.slice(i).join('/'))) return true;
+    const stem = path.posix.basename(file).replace(/\.[^.]+$/, '');
+    return named.has(stem) && literalNames(stem, file);
+  };
+}
+
+/** The `--list-unmapped` text: one count line, then one row per class (largest first, ties by name), each class's files under it when VERBOSE. */
+export function unmappedReport(left: readonly string[], total: number, verbose: boolean): string {
+  const byClass = new Map<string, string[]>();
+  for (const f of left) byClass.set(fileClass(f), [...(byClass.get(fileClass(f)) ?? []), f]);
+  const rows = [...byClass].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const out = [
+    `verify: ${left.length} of ${total} tracked file(s) map to no step, in ${rows.length} class(es)`,
+  ];
+  for (const [cls, members] of rows) {
+    out.push(`${String(members.length).padStart(6)}  ${cls}`);
+    if (verbose) for (const f of members) out.push(`          ${f}`);
+  }
+  return `${out.join('\n')}\n`;
+}
+
+/** A file's class for the unmapped listing: its first two directories and its extension. */
+export function fileClass(file: string): string {
+  const dirs = file.split('/').slice(0, -1).slice(0, 2);
+  const base = path.posix.basename(file);
+  const ext = base.includes('.') ? base.slice(base.lastIndexOf('.')) : '(none)';
+  return `${dirs.length ? dirs.join('/') : '.'}/*${ext}`;
+}
+
+/**
+ * The files of FILES the floor would verify nothing for: no step plans for it alone, or only the pytest step plans and `reach` selects no test for it.
+ */
+export function unmappedFiles(
+  files: readonly string[],
+  exists: (p: string) => boolean,
+  readers: ReadonlyMap<string, readonly string[]>,
+  exact: ReadonlyMap<string, readonly string[]>,
+  reach: (file: string) => boolean,
+  hooks: HookScripts = { scripts: [], read: () => '' },
+  tsx: TsxTests = { tests: [], read: () => '' }
+): string[] {
+  return files.filter((f) => {
+    const steps = planSteps([f], exists, readers, hooks, exact, tsx);
+    // The style step checks form, not behaviour: it does not map a file.
+    if (steps.some((st) => st.kind !== 'pytest' && st.kind !== 'style')) return false;
+    return steps.length === 0 || !reach(f);
+  });
 }
 
 function readJson<T>(file: string): T {
@@ -916,6 +1277,7 @@ function execute(
     };
   if (step.kind === 'pytest') return runPytest(changed, deadline, base, undefined, root);
   if (step.kind === 'script') return runHookScripts(step.scripts, deadline, root);
+  if (step.kind === 'tsx') return runTsxTests(step.tests, deadline, undefined, root);
   let r: { rc: number; timedOut: boolean };
   if (step.kind === 'gate') r = runBounded('bash', ['-c', step.run], root, deadline);
   else if (step.kind === 'vitest')
@@ -1026,10 +1388,53 @@ function pidAlive(pid: number): boolean {
   }
 }
 
+/**
+ * `--list-unmapped [--verbose]`: every tracked file of this repository (submodules left out) the floor would verify nothing for, counted by class (`fileClass`), largest first; `--verbose` lists the files too. Builds the pytest-impact cache first, as the pytest step does. Exits 0: it is a report, not a gate.
+ */
+function listUnmapped(
+  exists: (p: string) => boolean,
+  lockPath: string,
+  verbose: boolean,
+  root: string
+): number {
+  const io = pytestIoFor(root);
+  const sel = io.select(
+    ['-m', 'rediacc_ci.pytest_impact', '--json'],
+    DEFAULT_TIMEOUT_S
+  );
+  if (sel.status !== 0) {
+    process.stderr.write(sel.stderr ?? '');
+    process.stderr.write('verify: the pytest-impact selector failed; no listing\n');
+    return 1;
+  }
+  const cache = io.cacheDir;
+  const tests = Object.keys(
+    readJson<{ tests: Record<string, unknown> }>(path.join(cache, 'map.json')).tests
+  );
+  const facts = readJson<{ entries: Record<string, ModuleFacts> }>(
+    path.join(cache, 'facts.json')
+  ).entries;
+  const gitlinks = new Set(gitlinkPaths(root));
+  const tracked = lines(gitIn(root, ['ls-files'])).filter(
+    (f) => !gitlinks.has(f) && exists(f)
+  );
+  const left = unmappedFiles(
+    tracked,
+    exists,
+    gateReaders(lockPath),
+    floorGateReaders(lockPath, root),
+    pytestReach(tests, facts),
+    hookScriptsIn(root),
+    tsxTestsIn(root)
+  );
+  process.stdout.write(unmappedReport(left, tracked.length, verbose));
+  return 0;
+}
+
 export function main(argv: string[], root: string = REPO_ROOT): number {
-  if (!argv.includes('--changed')) {
+  if (!argv.includes('--changed') && !argv.includes('--list-unmapped')) {
     process.stderr.write(
-      'usage: npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run]\n'
+      'usage: npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run] | --list-unmapped [--verbose]\n'
     );
     return 2;
   }
@@ -1045,14 +1450,20 @@ export function main(argv: string[], root: string = REPO_ROOT): number {
     process.stderr.write('--timeout needs a whole number of seconds above 0\n');
     return 2;
   }
+  const lockPath = path.join(root, 'scripts/ci-runner/gates.lock.json');
+  const existsRel = (p: string): boolean => fs.existsSync(path.join(root, p));
+  if (argv.includes('--list-unmapped'))
+    return listUnmapped(existsRel, lockPath, argv.includes('--verbose'), root);
   const changed = changedFiles(base, root);
   const steps = planSteps(
     changed,
-    (p) => fs.existsSync(path.join(root, p)),
+    existsRel,
     // The lock and the tree its `run` commands execute in come from the same checkout.
-    gateReaders(path.join(root, 'scripts/ci-runner/gates.lock.json')),
+    gateReaders(lockPath),
     // The hook scripts a step lists are the ones the root holds, and they run there (review ca73a422.1).
-    hookScriptsIn(root)
+    hookScriptsIn(root),
+    floorGateReaders(lockPath, root),
+    tsxTestsIn(root)
   );
   if (root !== REPO_ROOT)
     process.stdout.write(`verify: root ${root} (set by ${ROOT_ENV}), not this checkout\n`);
