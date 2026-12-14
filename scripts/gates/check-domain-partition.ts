@@ -58,7 +58,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import {
   type Classification,
   classify,
@@ -226,13 +226,9 @@ const readBaseline = (root: string): string[] | null => {
 };
 
 function selftest(): boolean {
-  let ok = true;
+  const cases: ControlCase[] = [];
   const check = (label: string, cond: boolean, detail = ''): void => {
-    if (cond) console.log(`  PASS  ${label}`);
-    else {
-      ok = false;
-      console.error(`  FAIL  ${label}${detail ? ` -- ${detail}` : ''}`);
-    }
+    cases.push({ name: label, ok: cond, detail: detail || undefined });
   };
 
   const fixture: DomainPartition = {
@@ -319,7 +315,7 @@ function selftest(): boolean {
   );
 
   for (const c of sharedSelftestCases()) check(c.name, c.ok, c.detail);
-  return ok;
+  return summarizeControls(cases) === 0;
 }
 
 function main(argv: string[]): number {

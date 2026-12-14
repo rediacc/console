@@ -60,6 +60,7 @@ import {
   scanHeadings,
   stripFrontmatter,
 } from '../../packages/www/src/plugins/heading-anchors.mjs';
+import { summarizeControls } from '../lib/controls.js';
 import { exitWithMainIfEntryPoint } from '../lib/entry-point.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
@@ -274,13 +275,7 @@ function selftest(): number {
     tableRows('| a |\n|---|\n| b |\ntext | x\n') === 3,
   ]);
 
-  let failed = 0;
-  for (const [name, ok] of cases) {
-    console.log(`  ${ok ? 'PASS' : 'FAIL'} ${name}`);
-    if (!ok) failed++;
-  }
-  console.log(`selftest: ${cases.length - failed} passed, ${failed} failed`);
-  return failed === 0 ? 0 : 1;
+  return summarizeControls(cases.map(([name, ok]) => ({ name, ok })));
 }
 
 // ---------------------------------------------------------------- main

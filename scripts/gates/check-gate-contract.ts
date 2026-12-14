@@ -31,6 +31,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { EXEMPT_KINDS, exemptRowsOf } from '../ci-runner/input-hash';
 import { TRACE_LEDGER, type TraceRow } from '../ci-runner/trace-ledger';
+import { type ControlCase, summarizeControls } from '../lib/controls';
 import { policyPath } from '../lib/policy-paths';
 import { renderRefusal, writeBaselineVerdict } from '../lib/shrink-only-baseline';
 
@@ -333,13 +334,9 @@ function readInputs(root: string): Inputs {
 // ---------------------------------------------------------------------------
 
 async function selftest(): Promise<number> {
-  let fail = 0;
+  const cases: ControlCase[] = [];
   const check = (name: string, ok: boolean, detail = ''): void => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      fail++;
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-    }
+    cases.push({ name, ok, detail: detail || undefined });
   };
   const good: LockEntry[] = [
     { id: 'g:scoped', gate: true, paths: ['src/**'], pathsOrigin: 'declared' },
@@ -543,7 +540,7 @@ async function selftest(): Promise<number> {
       .map((f) => `${f.id}: ${f.what}`)
       .join('; ')
   );
-  return fail === 0 ? 0 : 1;
+  return summarizeControls(cases);
 }
 
 // ---------------------------------------------------------------------------

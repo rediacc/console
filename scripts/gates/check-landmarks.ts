@@ -33,6 +33,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { globSync } from 'glob';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
+import { type ControlCase, selftestThenControls } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -56,35 +57,25 @@ export function countMain(html: string): number {
   return (withoutComments.match(/<main(?:\s[^>]*)?>/gi) ?? []).length;
 }
 
-function selftest(): number {
-  let bad = 0;
-  const check = (label: string, ok: boolean) => {
-    console.log(`  ${ok ? `${GREEN}PASS${NC}` : `${RED}FAIL${NC}`}  ${label}`);
-    if (!ok) bad++;
-  };
-  check('one main is counted', countMain('<body><main id="x">hi</main></body>') === 1);
-  check('CONTROL: two mains are counted', countMain('<main><main class="y"></main></main>') === 2);
-  check(
-    'a main inside an HTML COMMENT is not counted',
-    countMain('<!-- <main> --><main></main>') === 1
-  );
-  check('the word main in prose is not counted', countMain('<p>the main thing</p>') === 0);
-  check('a class named main is not counted', countMain('<div class="main"></div>') === 0);
-  check('a closing tag alone is not counted', countMain('</main>') === 0);
-  return bad;
+function selftestCases(): ControlCase[] {
+  return [
+    { name: 'one main is counted', ok: countMain('<body><main id="x">hi</main></body>') === 1 },
+    {
+      name: 'CONTROL: two mains are counted',
+      ok: countMain('<main><main class="y"></main></main>') === 2,
+    },
+    {
+      name: 'a main inside an HTML COMMENT is not counted',
+      ok: countMain('<!-- <main> --><main></main>') === 1,
+    },
+    { name: 'the word main in prose is not counted', ok: countMain('<p>the main thing</p>') === 0 },
+    { name: 'a class named main is not counted', ok: countMain('<div class="main"></div>') === 0 },
+    { name: 'a closing tag alone is not counted', ok: countMain('</main>') === 0 },
+  ];
 }
 
 function main(): void {
-  if (process.argv.includes('--selftest')) {
-    console.log('landmark gate selftest');
-    const bad = selftest();
-    console.log(bad === 0 ? '\n${GREEN}✓${NC} 6/6 controls pass' : `\n${RED}✗${NC} ${bad} failed`);
-    process.exit(bad === 0 ? 0 : 1);
-  }
-  if (selftest() !== 0) {
-    console.error('controls failed; the gate cannot be trusted');
-    process.exit(1);
-  }
+  if (selftestThenControls('check-landmarks', 'landmark gate selftest', selftestCases)) return;
 
   if (!existsSync(DIST)) {
     console.error(

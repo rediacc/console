@@ -46,6 +46,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { subset } from '@rediacc/locales';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 import { flatten } from '../lib/language-detect.js';
 import {
@@ -394,13 +395,9 @@ function loadBaseline(file: string): string[] {
  * flag would be the same defect one level up.
  */
 function selftest(): boolean {
-  const failures: string[] = [];
+  const cases: ControlCase[] = [];
   const check = (name: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-      failures.push(name);
-    }
+    cases.push({ name, ok, detail: detail || undefined });
   };
 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'em-dash-'));
@@ -623,11 +620,7 @@ function selftest(): boolean {
   );
 
   fs.rmSync(root, { recursive: true, force: true });
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    return false;
-  }
-  return true;
+  return summarizeControls(cases) === 0;
 }
 
 function main(): void {

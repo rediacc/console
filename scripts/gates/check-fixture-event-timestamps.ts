@@ -39,6 +39,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { type ControlCase, dispatchSelftest, requireControls } from '../lib/controls.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const CASES = path.join(ROOT, '.claude', 'rediacc_hooks', 'tests');
@@ -118,7 +119,7 @@ function scan(files: string[]): Finding[] {
   return out;
 }
 
-function selftest(): void {
+function selftestCases(): ControlCase[] {
   const tmp = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'fxts-'));
   const w = (n: string, b: string): string => {
     const p = path.join(tmp, n);
@@ -127,28 +128,30 @@ function selftest(): void {
   };
 
   // EVERY DECLARED VARIANT, not a sample. The plant is the exact 189c defect, but running it for `state` alone leaves the other seven kinds in FOLDED untested -- and a kind added to that set later would arrive with no control at all. Looping over the set itself makes the set the test plan.
+  const cases: ControlCase[] = [];
+  const missed: string[] = [];
   for (const kind of FOLDED) {
     const bad = w(
       `bad-${kind}.sh`,
       `fh.write(json.dumps({"ev": "${kind}", "id": i, "at": "2026-08-05T00:00:00Z"}))\n`
     );
     const b = scan([bad]);
-    if (b.length !== 1 || b[0]?.ev !== kind) {
-      console.error(`  FAIL  a literal-dated "${kind}" event was not caught: ${JSON.stringify(b)}`);
-      process.exit(1);
-    }
+    if (b.length !== 1 || b[0]?.ev !== kind)
+      missed.push(`a literal-dated "${kind}" event was not caught: ${JSON.stringify(b)}`);
   }
-  console.log(
-    `  PASS  a literal-dated fold event is caught for all ${FOLDED.length} declared kind(s)`
-  );
+  cases.push({
+    name: `a literal-dated fold event is caught for all ${FOLDED.length} declared kind(s)`,
+    ok: missed.length === 0,
+    detail: missed.join('; '),
+  });
 
   // Wrapped across two lines, which is how the formatter leaves them.
   const wrapped = w('wrap.sh', '{"ev": "lease", "id": i,\n "at": "2026-01-01T00:00:00Z"}\n');
-  if (scan([wrapped]).length !== 1) {
-    console.error('  FAIL  the wrapped form was missed, so the matcher is line-blind');
-    process.exit(1);
-  }
-  console.log('  PASS  it reads the kind from the previous line too');
+  cases.push({
+    name: 'it reads the kind from the previous line too',
+    ok: scan([wrapped]).length === 1,
+    detail: 'the wrapped form was missed, so the matcher is line-blind',
+  });
 
   // THE SHAPE THE REAL CORPUS IS IN: a json.dumps block, one key per line, with `"ev"` several lines above `"at"`. This is the control that would have been red for the whole time the gate pointed at the deleted bash directory.
   const block = w(
@@ -156,52 +159,54 @@ function selftest(): void {
     'handle.write(\n    json.dumps(\n        {\n            "ev": "add",\n            "id": "aaaaaaaa",\n            "by": "deadbeef",\n            "at": "2020-01-01T00:00:00Z",\n        }\n    )\n)\n'
   );
   const blockFound = scan([block]);
-  if (blockFound.length !== 1 || blockFound[0]?.ev !== 'add') {
-    console.error(
-      `  FAIL  the multi-line python block was missed, so the gate is blind on its own corpus: ${JSON.stringify(blockFound)}`
-    );
-    process.exit(1);
-  }
-  console.log('  PASS  it reads the kind across a multi-line python literal');
+  cases.push({
+    name: 'it reads the kind across a multi-line python literal',
+    ok: blockFound.length === 1 && blockFound[0]?.ev === 'add',
+    detail: `the multi-line python block was missed, so the gate is blind on its own corpus: ${JSON.stringify(blockFound)}`,
+  });
 
   // CONTROL: the walk stops at `}`, so a folded kind in the PRECEDING literal is never attached to an out-of-scope event that follows it.
   const sibling = w(
     'sibling.py',
     '[\n    {\n        "ev": "add",\n        "at": now,\n    },\n    {\n        "ev": "report",\n        "at": "2026-08-05T10:00:00Z",\n    },\n]\n'
   );
-  if (scan([sibling]).length !== 0) {
-    console.error('  FAIL  CONTROL: the lookback leaked across a sibling literal boundary');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: the lookback stops at the end of the previous literal');
+  cases.push({
+    name: 'CONTROL: the lookback stops at the end of the previous literal',
+    ok: scan([sibling]).length === 0,
+    detail: 'the lookback leaked across a sibling literal boundary',
+  });
 
   // CONTROL: derived from now is the correct shape and must pass.
   const good = w(
     'good.sh',
     'now = datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ")\nfh.write(json.dumps({"ev": "state", "at": now}))\n'
   );
-  if (scan([good]).length !== 0) {
-    console.error('  FAIL  CONTROL: a now-derived timestamp was reported');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: a now-derived timestamp is accepted');
+  cases.push({
+    name: 'CONTROL: a now-derived timestamp is accepted',
+    ok: scan([good]).length === 0,
+    detail: 'a now-derived timestamp was reported',
+  });
 
   // CONTROL: a report event lives in a different store and is out of scope.
   const rep = w('rep.sh', '{"ev": "report", "id": "x", "at": "2026-08-05T10:00:00Z"}\n');
-  if (scan([rep]).length !== 0) {
-    console.error('  FAIL  CONTROL: a report event was policed');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: a report event is out of scope');
+  cases.push({
+    name: 'CONTROL: a report event is out of scope',
+    ok: scan([rep]).length === 0,
+    detail: 'a report event was policed',
+  });
   fs.rmSync(tmp, { recursive: true, force: true });
+  return cases;
 }
 
 function main(): void {
-  if (process.argv.includes('--selftest')) {
-    selftest();
-    console.log('check-fixture-event-timestamps: selftest ok (6 controls)');
+  if (
+    dispatchSelftest(
+      'check-fixture-event-timestamps',
+      () => requireControls('check-fixture-event-timestamps controls', selftestCases),
+      ' (6 controls)'
+    )
+  )
     return;
-  }
   if (!fs.existsSync(CASES)) {
     console.error(`✗ ${path.relative(ROOT, CASES)} does not exist, so this gate checked NOTHING`);
     process.exit(1);

@@ -59,6 +59,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_LOCALE, isSiteLocale, SITE_LOCALES } from '@rediacc/locales';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 import {
   assertDetectionCoverage,
@@ -253,15 +254,13 @@ export function isCitationKey(key: string): boolean {
 }
 
 function selftest(): void {
-  const failures: string[] = [];
+  const cases: ControlCase[] = [];
   const check = (name: string, actual: unknown, expected: unknown) => {
-    if (JSON.stringify(actual) === JSON.stringify(expected)) console.log(`  PASS  ${name}`);
-    else {
-      console.error(
-        `  FAIL  ${name}\n        expected ${JSON.stringify(expected)}\n        got      ${JSON.stringify(actual)}`
-      );
-      failures.push(name);
-    }
+    cases.push({
+      name,
+      ok: JSON.stringify(actual) === JSON.stringify(expected),
+      detail: `expected ${JSON.stringify(expected)}\n        got      ${JSON.stringify(actual)}`,
+    });
   };
 
   const GERMAN = 'Bitte wählen Sie eine Option aus der Liste';
@@ -490,11 +489,7 @@ function selftest(): void {
   );
 
   fs.rmSync(root, { recursive: true, force: true });
-  if (failures.length) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    process.exit(1);
-  }
-  console.log('\n✓ check-i18n-cross-locale self-test passed');
+  if (summarizeControls(cases) !== 0) process.exit(1);
 }
 
 function main(): void {
