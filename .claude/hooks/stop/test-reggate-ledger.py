@@ -1283,7 +1283,52 @@ with tempfile.TemporaryDirectory() as td:
         "",
     )
 
-if Tally.count < 143:
+
+# --- the stop path itself: _stop_reggate_detect settles a fix-set from the last message (review 3a66c50b.2)
+def _stop_detect(td, message):
+    """The fix-set verdict `_stop_reggate_detect` stores after a stop whose last message is `message`: ("" when the fix-set stays unsettled)."""
+    import types
+
+    import wl_checks
+
+    root, sha = own_test_repo(td, "x = 1\n", MUT_SCRIPTS)
+    # Rewind the marker to the seed so the fix commit is the unit asked about.
+    seed = C._git(root, "rev-parse", "HEAD~1")
+    wl = pathlib.Path(td) / "wl.jsonl"
+    marker = R.reggate_path(wl, "abcd1234")
+    state = {"head": seed, "seen_ticks": [], "fixsets": {}, "gate_runs": {}, "task_status": {}}
+    R.save_reggate(marker, state)
+    ns = {
+        "event": {"last_assistant_message": message.replace("SHA", sha[:10])},
+        "fold": types.SimpleNamespace(items=[]),
+        "root": str(root),
+        "session_id": "abcd1234",
+        "state_doc": {},
+        "worklist": wl,
+    }
+    wl_checks._stop_reggate_detect(ns)
+    got, _forgot = R.load_reggate(marker)
+    return [v.get("verdict", "") for v in got["fixsets"].values()]
+
+
+for label, msg, want in (
+    (
+        "a message naming the fix sha and a real key settles it covered",
+        "SHA check:ci-guard-mutations-hooks",
+        ["covered"],
+    ),
+    ("CONTROL: a message naming only the sha settles nothing", "SHA landed", []),
+    (
+        "CONTROL: a message naming the key and another sha settles nothing",
+        "deadbee check:ci-guard-mutations-hooks",
+        [],
+    ),
+    ("CONTROL: an unknown key settles nothing", "SHA check:ci-no-such-gate", []),
+):
+    with tempfile.TemporaryDirectory() as td:
+        check("stop path: " + label, _stop_detect(td, msg), want)
+
+if Tally.count < 147:
     Tally.fails += 1
     print(
         "FAIL  only %d control(s) ran; the file is not being executed as written" % Tally.count,

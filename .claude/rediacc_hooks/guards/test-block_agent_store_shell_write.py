@@ -775,6 +775,23 @@ WORLD_CASES += [
         True,
     ),
     (
+        "a cut fold over a literal agent/plans then an unread tail (review 62df89fc.1)",
+        _PY
+        + "import pathlib\n"
+        + "s = pathlib.Path('.')\n" * 5
+        + "d = '/../reg' 'gate/main.jsonl'\n"
+        + "open(str(s) + 'agent/plans' + d, 'a').write('x')\nEOF",
+        True,
+    ),
+    (
+        "a cut fold over a literal agent/plans file (control, no unread tail)",
+        _PY
+        + "import pathlib\n"
+        + "s = pathlib.Path('.')\n" * 5
+        + "open(str(s) + 'agent/plans/PLAN-x.md', 'a').write('x')\nEOF",
+        False,
+    ),
+    (
         "a cut fold through agent/.. into a store",
         _PY
         + "import pathlib\n"
