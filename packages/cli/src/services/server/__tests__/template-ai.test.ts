@@ -16,7 +16,35 @@ const dir = new URL('../../../../templates/elite/', import.meta.url);
 const compose = readFileSync(new URL('docker-compose.yml', dir), 'utf8');
 const AI_SERVICES = ['ai-chat', 'ai-embed'];
 
-type Env = Record<string, string>;
+type Env = Record<string, string | undefined>;
+
+/** The index just past the `}` that closes the `${` opening at `start`, honouring nesting. */
+function closeOf(text: string, start: number): number {
+  let depth = 1;
+  let j = start + 2;
+  while (j < text.length && depth > 0) {
+    if (text.startsWith('${', j)) {
+      depth++;
+      j += 2;
+    } else {
+      if (text[j] === '}') depth--;
+      j += 1;
+    }
+  }
+  return j;
+}
+
+/** One `NAME`, `NAME:-default` or `NAME:?message` body, resolved against `env`. */
+function expand(inner: string, env: Env): string {
+  const op = /^([A-Za-z_][A-Za-z0-9_]*)(?::([-?])(.*))?$/s.exec(inner);
+  if (!op) throw new Error(`cannot read ${inner}`);
+  const [, name, kind, rest] = op;
+  const value = env[name] ?? '';
+  if (value !== '') return value;
+  if (kind === '-') return interpolate(rest, env);
+  if (kind === '?') throw new Error(`${name}: ${rest}`);
+  return '';
+}
 
 /** `${NAME}`, `${NAME:-default}` and `${NAME:?message}`, nested, and `$$` for a literal dollar. */
 function interpolate(text: string, env: Env): string {
@@ -26,22 +54,9 @@ function interpolate(text: string, env: Env): string {
       out += '$';
       i += 1;
     } else if (text.startsWith('${', i)) {
-      let depth = 1;
-      let j = i + 2;
-      while (j < text.length && depth > 0) {
-        if (text.startsWith('${', j)) depth++;
-        else if (text[j] === '}') depth--;
-        j += text.startsWith('${', j) ? 2 : 1;
-      }
-      const inner = text.slice(i + 2, j - 1);
-      const op = /^([A-Za-z_][A-Za-z0-9_]*)(?::([-?])(.*))?$/s.exec(inner);
-      if (!op) throw new Error(`cannot read ${inner}`);
-      const [, name, kind, rest] = op;
-      const value = env[name] ?? '';
-      if (value !== '') out += value;
-      else if (kind === '-') out += interpolate(rest, env);
-      else if (kind === '?') throw new Error(`${name}: ${rest}`);
-      i = j - 1;
+      const end = closeOf(text, i);
+      out += expand(text.slice(i + 2, end - 1), env);
+      i = end - 1;
     } else out += text[i];
   }
   return out;
