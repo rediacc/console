@@ -682,7 +682,7 @@ def deferred_leases(common):
 
 
 def set_aside_ids(common, entries=None):
-    """The lease ids the running batch has already set aside (worklist a43284ad, entry 1459: batch 1457 set lease d778be9d-1423 aside at 10:27Z and the lease stayed "running" until 10:42Z, so `land --queue` refused it): a `deferred` event of a running entry (the floor's, `floor_reds`, written before the batch starts) or a `deferred: lease <id>` line in a running entry's log (`worktree_land_run._deferred_line`, final for that batch: `batch_outcome` lets the deferral win over any pick). Such a lease no longer belongs to its entry and can be queued again at once; the batch's other leases stay held."""
+    """The lease ids the running batch has already set aside (worklist a43284ad, entry 1459: batch 1457 set lease d778be9d-1423 aside at 10:27Z and the lease stayed "running" until 10:42Z, so `land --queue` refused it): a `deferred` event under any entry that names a lease a running entry holds (the floor's, `floor_reds`, written before the batch starts, or a later batch's that merged the entry; a later `enqueue` of the id forgets it) or a `deferred: lease <id>` line in a running entry's log (`worktree_land_run._deferred_line`, final for that batch: `batch_outcome` lets the deferral win over any pick). Such a lease no longer belongs to its entry and can be queued again at once; the batch's other leases stay held."""
     entries = fold(common) if entries is None else entries
     running = {n: e for n, e in entries.items() if e["state"] == "running" and "batch_rc" not in e}
     held = {lease_id for e in running.values() for lease_id in e.get("ids") or ()}
@@ -693,7 +693,7 @@ def set_aside_ids(common, entries=None):
         if ev.get("event") == "enqueue":
             found.difference_update(ev.get("ids") or ())  # queued again after an older deferral
         elif ev.get("event") == "deferred" and ev.get("id") in held:
-            found.add(ev["id"])  # under any entry: a later batch that merged this one may defer it (lease 1494)
+            found.add(ev["id"])  # under any entry (lease 1494)
     for n in running:
         try:
             text = log_path(common, n).read_text(encoding="utf-8", errors="replace")
