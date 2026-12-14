@@ -5,6 +5,8 @@
  * sharing its parent's key by a dashed (shared) link.
  * Rows review r4 (sonnet: "the dashed line between two locks lost me"): the shared key's two links are `shares`
  * in the key's own amber, the other key's link is a plain `links`; the legend names the dashed amber line.
+ * Rows review r5: "amber used as a line". Amber stays on the keys and locks only: the shared key's two links are
+ * `shares` in grey (dashed: shared), the other key's link plain grey (solid).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -48,7 +50,7 @@ export const scene: Scene = {
       from: 'key-a',
       to: 'repo-a',
       means: 'shares',
-      role: 'secret',
+      role: 'neutral',
       head: false,
       side: 'left',
     },
@@ -57,7 +59,7 @@ export const scene: Scene = {
       from: 'key-a',
       to: 'fork',
       means: 'shares',
-      role: 'secret',
+      role: 'neutral',
       head: false,
       side: 'right',
     },
@@ -66,7 +68,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'secret', text: 'A random key for each new repository' },
-    { role: 'secret', line: 'dashed', text: "A fork shares its parent's key" },
+    { role: 'neutral', line: 'dashed', text: "A fork shares its parent's key" },
     { role: 'copy', text: 'The fork: a copy of the repository' },
   ],
   timeline: [],

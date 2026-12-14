@@ -5,6 +5,9 @@
  * the same terminal, redactor and two windows; colour-role fixes only (the masked value is the kit's null outcome).
  * Level 2: the redactor is a neutral card with blue scan lines (blue is data, not a component); the lock is secret;
  * the masked value is an EmptySlot `nothing` with its own legend line; the data paths are `moves-data`.
+ * Rows review r5 (/ai r2): two alike windows on the right left open which output reaches the AI. The AI model is now
+ * a cloud (its provider) holding the blank, the person keeps the console window with the locked value, and the
+ * legend's last line says what the AI gets.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -42,10 +45,10 @@ export const scene: Scene = {
     { id: 'scan-1', kind: 'line', x: 172, y: 96, to: [{ x: 212, y: 96 }], role: 'flow' },
     { id: 'scan-2', kind: 'line', x: 172, y: 112, to: [{ x: 200, y: 112 }], role: 'flow' },
     { id: 'scan-3', kind: 'line', x: 172, y: 128, to: [{ x: 208, y: 128 }], role: 'flow' },
-    // The model: the values are not there.
+    // The AI model (a cloud: the model provider): the values are not there.
     {
       id: 'model',
-      kind: 'window',
+      kind: 'cloud',
       x: 264,
       y: 16,
       w: 120,
@@ -56,8 +59,8 @@ export const scene: Scene = {
     {
       id: 'masked',
       kind: 'empty',
-      x: 276,
-      y: 72,
+      x: 304,
+      y: 56,
       w: 40,
       h: 24,
       role: 'neutral',
@@ -87,9 +90,9 @@ export const scene: Scene = {
   legend: [
     { role: 'secret', text: 'Secrets in tool output, kept locked for you' },
     { role: 'flow', text: 'Redactor, plus a second scan of the prompt' },
-    { role: 'neutral', empty: 'nothing', text: 'Hidden from the AI' },
+    { role: 'neutral', empty: 'nothing', text: 'What the AI model gets: a blank' },
   ],
   timeline: [],
   description:
-    'A terminal with two secret values passes through a redactor; the model window gets an empty slot where the values were, and the person window keeps a value behind a lock.',
+    'A terminal with two secret values passes through a redactor; the AI model, a cloud, gets an empty slot where the values were, and the person window keeps a value behind a lock.',
 };

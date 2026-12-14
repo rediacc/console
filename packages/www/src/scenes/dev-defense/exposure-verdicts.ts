@@ -2,7 +2,9 @@
  * vulnerability-management, row `verdict`: an exposed container, a vulnerable one walled off, and an unaffected one
  * side by side; the exposed container stands out. Rows review r3: "walled off" and "unknown" were the same grey; the
  * picture draws one grey thing only (the wall). Rows review r4: the body listed four verdicts and the picture three;
- * the row copy now names the three drawn, and the marks are 24 units.
+ * the row copy now names the three drawn, and the marks are 24 units. Rows review r5: the vulnerable container
+ * behind the wall carried no mark; both vulnerable containers now carry the hole (a cross), and what tells them apart
+ * is drawn: a way in from outside reaches the exposed one (attacks), and stops at the wall of the other (denied).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -11,39 +13,54 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
-    { id: 'exposed', kind: 'card', x: 16, y: 84, w: 96, h: 56, role: 'live', children: ['open'] },
-    { id: 'open', kind: 'cross', x: 52, y: 100, size: 24, role: 'danger' },
+    // Outside: where a way in would come from.
+    { id: 'outside', kind: 'cloud', x: 152, y: 16, w: 96, h: 56, role: 'neutral' },
+    { id: 'exposed', kind: 'card', x: 16, y: 136, w: 96, h: 56, role: 'live', children: ['open'] },
+    { id: 'open', kind: 'cross', x: 52, y: 152, size: 24, role: 'danger' },
     {
       id: 'wall',
       kind: 'region',
       x: 140,
-      y: 56,
+      y: 112,
       w: 120,
-      h: 112,
+      h: 96,
       role: 'neutral',
-      children: ['walled'],
+      children: ['walled', 'walled-hole'],
     },
-    { id: 'walled', kind: 'card', x: 152, y: 84, w: 96, h: 56, role: 'live' },
+    {
+      id: 'walled',
+      kind: 'card',
+      x: 152,
+      y: 136,
+      w: 96,
+      h: 56,
+      role: 'live',
+      children: ['walled-hole'],
+    },
+    { id: 'walled-hole', kind: 'cross', x: 188, y: 152, size: 24, role: 'danger' },
     {
       id: 'unaffected',
       kind: 'card',
       x: 288,
-      y: 84,
+      y: 136,
       w: 96,
       h: 56,
       role: 'live',
       children: ['fine'],
     },
-    { id: 'fine', kind: 'check', x: 324, y: 100, size: 24, role: 'pass' },
+    { id: 'fine', kind: 'check', x: 324, y: 152, size: 24, role: 'pass' },
   ],
-  edges: [],
+  edges: [
+    { id: 'way-in', from: 'outside', to: 'exposed', means: 'attacks' },
+    { id: 'walled-off', from: 'outside', to: 'wall', means: 'denied' },
+  ],
   labels: [],
   legend: [
-    { role: 'danger', text: 'Exposed: a way in, start here' },
-    { role: 'neutral', text: 'Vulnerable, but walled off' },
+    { role: 'danger', text: 'Vulnerable; exposed where a way in reaches' },
+    { role: 'neutral', text: 'Walled off: the way in stops' },
     { role: 'pass', text: 'Unaffected' },
   ],
   timeline: [],
   description:
-    'Three running containers with their verdicts: one exposed and marked, one vulnerable but inside a wall, and one unaffected with a check.',
+    'Three running containers with their verdicts: two carry a known hole, and a way in from outside reaches the first (exposed) but stops at the wall around the second; the third is unaffected, with a check.',
 };

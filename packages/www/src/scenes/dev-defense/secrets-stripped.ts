@@ -2,7 +2,9 @@
  * ai-pentesting, row `delete`: the repository's stored secrets are not copied, but a key built into an image comes
  * along. Rows review r3 (Sonnet): "could not tell what moved where"; the two sides now hold the same two slots, so
  * only the stored secret's slot differs. Rows review r4 (level 2): the empty slot says what it means (nothing
- * there), and the fork is the kit's creates-copy (dashed).
+ * there), and the fork is the kit's creates-copy (dashed). Rows review r5: keys drawn inside the copy contradicted
+ * the heading ("starts without your stored secrets"); the copy now holds the same app and an empty slot where each
+ * stored key was, and no key at all. (Credentials built into an image still come along: the row body says so.)
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -19,11 +21,12 @@ export const scene: Scene = {
       w: 152,
       h: 144,
       role: 'live',
-      children: ['stored', 'repo-image', 'repo-image-key'],
+      children: ['key-a', 'key-b', 'app'],
     },
-    { id: 'stored', kind: 'key', x: 32, y: 56, role: 'secret' },
-    { id: 'repo-image', kind: 'card', x: 32, y: 108, w: 120, h: 60, role: 'live' },
-    { id: 'repo-image-key', kind: 'key', x: 112, y: 124, role: 'secret' },
+    // The repository's stored secrets.
+    { id: 'key-a', kind: 'key', x: 36, y: 60, size: 24, role: 'secret' },
+    { id: 'key-b', kind: 'key', x: 76, y: 60, size: 24, role: 'secret' },
+    { id: 'app', kind: 'row', x: 36, y: 140, count: 4, role: 'live' },
     {
       id: 'copy',
       kind: 'card',
@@ -32,30 +35,41 @@ export const scene: Scene = {
       w: 152,
       h: 144,
       role: 'copy',
-      children: ['not-copied', 'copy-image', 'copy-image-key'],
+      children: ['no-key-a', 'no-key-b', 'copy-app'],
     },
+    // Where the stored secrets were: nothing.
     {
-      id: 'not-copied',
+      id: 'no-key-a',
       kind: 'empty',
-      x: 248,
-      y: 56,
+      x: 252,
+      y: 60,
       w: 24,
       h: 24,
       role: 'neutral',
       outcome: 'none',
       meaning: 'nothing',
     },
-    { id: 'copy-image', kind: 'card', x: 248, y: 108, w: 120, h: 60, role: 'copy' },
-    { id: 'copy-image-key', kind: 'key', x: 328, y: 124, role: 'secret' },
+    {
+      id: 'no-key-b',
+      kind: 'empty',
+      x: 292,
+      y: 60,
+      w: 24,
+      h: 24,
+      role: 'neutral',
+      outcome: 'none',
+      meaning: 'nothing',
+    },
+    { id: 'copy-app', kind: 'row', x: 252, y: 140, count: 4, role: 'copy' },
   ],
   edges: [{ id: 'fork', from: 'repo', to: 'copy', means: 'creates-copy' }],
   labels: [],
   legend: [
-    { role: 'secret', text: 'Keys: stored, or built into an image' },
-    { role: 'neutral', empty: 'nothing', text: 'Stored keys do not reach the copy' },
-    { role: 'copy', text: 'The test copy' },
+    { role: 'secret', text: "The repository's stored secrets" },
+    { role: 'neutral', empty: 'nothing', text: 'The copy starts without them' },
+    { role: 'copy', text: 'The test copy: the same app' },
   ],
   timeline: [],
   description:
-    'The repository holds a stored key and an image with a key inside; its test copy has the image and its key, and an empty slot where the stored key was.',
+    'The repository holds two stored keys and its app; its test copy has the same app, and an empty slot where each stored key was.',
 };

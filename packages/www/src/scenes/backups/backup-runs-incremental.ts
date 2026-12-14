@@ -6,6 +6,8 @@
  * pieces with three marked, three pieces travelling, and the store's earlier backup as one block of grey.
  * Rows review r4: "the moving blue pieces carry no lock". The upload carries your key's lock (secret) on its way; the
  * store draws no lock of its own (an unexplained amber mark). "4 MiB" is the copy's, not a drawn figure: no figure.
+ * Rows review r5 ("blue at rest"): blue is only the changed pieces on their way out and the upload; once in the store
+ * they are at rest, grey like the earlier backup they join.
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -51,7 +53,7 @@ export const scene: Scene = {
       children: ['earlier', 'new'],
     },
     { id: 'earlier', kind: 'card', x: 280, y: 64, w: 88, h: 48, role: 'neutral' },
-    { id: 'new', kind: 'row', x: 284, y: 128, count: 3, role: 'flow' },
+    { id: 'new', kind: 'row', x: 284, y: 128, count: 3, role: 'neutral' },
     // Locked with your key before they leave.
     { id: 'sealed', kind: 'lock', x: 184, y: 64, size: 24, role: 'secret' },
   ],
@@ -64,5 +66,5 @@ export const scene: Scene = {
   ],
   timeline: [],
   description:
-    'Sixteen pieces of data on the machine, three of them changed; only those three travel, locked with your key, to the store, where an earlier backup already holds the rest.',
+    'Sixteen pieces of data on the machine, three of them changed; only those three travel, locked with your key, to the store, where they rest beside an earlier backup that already holds the rest.',
 };

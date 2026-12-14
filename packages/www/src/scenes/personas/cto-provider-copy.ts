@@ -5,11 +5,13 @@
  * Rows review r4: for-ctos r3 repeated vendor-lock-in r2 (open the image with the standard tools), and "not ours" was
  * not drawn. The CTO angle: the exit. The same locked image at one provider and, copied as it is, at the next; the
  * conversion step between them is an EmptySlot that never runs. vendor-lock-in keeps "open it without us".
- * Level 2: the move is `creates-copy`; the locks are secret; the skipped step is `not-run`.
+ * Level 2: the locks are secret; the skipped step is `not-run`.
+ * Rows review r5 (for-ctos r3): leaving was drawn as a purple copy; leaving is moving. The image now moves
+ * (`moves-data`, blue) and arrives as the same teal image, the same lock and the same blocks at the next provider.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const image = (prefix: string, x: number, role: 'live' | 'copy') => [
+const image = (prefix: string, x: number, role: 'live') => [
   {
     id: `${prefix}-provider`,
     kind: 'region' as const,
@@ -38,7 +40,7 @@ export const scene: Scene = {
   h: 225,
   nodes: [
     ...image('old', 16, 'live'),
-    ...image('new', 248, 'copy'),
+    ...image('new', 248, 'live'),
     // The conversion a proprietary format would need: it never runs.
     {
       id: 'convert',
@@ -52,14 +54,14 @@ export const scene: Scene = {
       meaning: 'not-run',
     },
   ],
-  edges: [{ id: 'move', from: 'old-provider', to: 'new-provider', means: 'creates-copy' }],
+  edges: [{ id: 'move', from: 'old-provider', to: 'new-provider', means: 'moves-data' }],
   labels: [],
   legend: [
     { role: 'secret', text: 'LUKS on btrfs, both built into Linux' },
-    { role: 'copy', line: 'dashed', text: 'Copied to the next provider as it is' },
+    { role: 'flow', text: 'Moved to the next provider as it is' },
     { role: 'neutral', empty: 'not-run', text: 'Nothing converted or rebuilt' },
   ],
   timeline: [],
   description:
-    'A locked disk image at one provider is copied as it is to a second provider, where the same locked image arrives; the conversion step between them is an empty slot that never runs.',
+    'A locked disk image at one provider moves as it is to a second provider, where the same locked image arrives; the conversion step between them is an empty slot that never runs.',
 };

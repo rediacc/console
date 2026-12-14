@@ -2,7 +2,8 @@
  * environment-cloning, row `perTask` (also the for-devops page's mechanism picture): every developer works on a copy
  * of their own, made from the original, which keeps serving. Rows review r4: "ten copies" was drawn as two, and the
  * shared-blocks claim repeated infrastructure-costs (its home, row `changes`); this row is re-angled to one copy per
- * developer with the original serving, the copies drawn with the kit's creates-copy (dashed).
+ * developer with the original serving, the copies drawn with the kit's creates-copy (dashed). Rows review r5: the
+ * teal original had a green legend swatch; it is now teal (live).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -41,7 +42,7 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'pass', text: 'The original keeps serving' },
+    { role: 'live', text: 'The original keeps serving' },
     { role: 'copy', line: 'dashed', text: 'A copy of its own per developer' },
     { role: 'neutral', text: "Each developer's own workspace" },
   ],

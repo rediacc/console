@@ -7,6 +7,8 @@
  * Rows review r3: "63 s is not in the picture; you have to count ticks". Now two ticks mark start and 63 seconds.
  * Rows review r4: "4 GB and 63 s appear only in the legend". Both are drawn: the store holds four blocks, one per GB,
  * and the bar's length is the 63 seconds between the two ticks.
+ * Rows review r5 (sonnet: "a timing bar with no units"): the axis carries a tick every 10 seconds (40 units) from the
+ * start to 70; the bar ends between the 60 and 70 ticks, at 63. The legend names the unit.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -41,7 +43,7 @@ export const scene: Scene = {
       x: START,
       y: 160,
       w: 368,
-      ticks: [START, RESTORED],
+      ticks: Array.from({ length: 8 }, (_, i) => START + i * 40),
       tick: 20,
       role: 'neutral',
     },
@@ -50,12 +52,12 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'neutral', text: '4 GB, one block per GB' },
-    { role: 'flow', text: 'Restored in 63 seconds, tick to tick' },
+    { role: 'flow', text: 'Restored in 63 seconds; ticks every 10 s' },
     { role: 'warn', text: 'Then it waits for the health checks' },
   ],
   timeline: [],
   description:
-    'A 4 GB repository, four blocks of one GB each, comes back from the store onto a fresh server; below, the restore bar runs from the start tick to a second tick at 63 seconds, and a pause after it is the wait for the health checks.',
+    'A 4 GB repository, four blocks of one GB each, comes back from the store onto a fresh server; below, the restore bar runs along a time axis with a tick every ten seconds and ends at 63 seconds, between the 60 and 70 ticks, and a pause after it is the wait for the health checks.',
   figures: [
     { text: '4 GB', drawn: 'gigabytes' },
     { text: '63 seconds', drawn: 'restore' },

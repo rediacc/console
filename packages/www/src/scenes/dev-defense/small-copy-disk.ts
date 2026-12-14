@@ -1,9 +1,10 @@
 /**
- * safe-os-testing, row `smallCopy`: the test copy is thrown away when the test is done, and the live app was not
- * changed by it. Rows review r3: the freed disk blocks were infrastructure-costs' claim (its row `delete`); this row
- * shows the deleted copy and the live app untouched. Rows review r4: the arrow ran from the live app straight to the
- * struck card, which read as "the live app becomes deleted"; now the live app makes a test copy (creates-copy,
- * dashed), and that copy, not the live app, is what is deleted (the kit's removed state).
+ * safe-os-testing, row `smallCopy`: a bad update breaks only the copy, and deleting the copy throws the update away
+ * with it; the live app never got it. Rows review r3: the freed disk blocks were infrastructure-costs' claim (its row
+ * `delete`). Rows review r4: the live app makes a test copy (creates-copy, dashed), and that copy, not the live app,
+ * is what is deleted (the kit's removed state). Rows review r5: the picture was generic (live, copy, struck copy)
+ * and put a green swatch on a teal box; now the update is drawn going onto the copy only, it breaks the copy (a
+ * cross), and the broken copy is deleted. Heading per the r5 rewrite ("A bad update dies with its copy").
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -12,24 +13,25 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
+    { id: 'live', kind: 'card', x: 140, y: 24, w: 112, h: 56, role: 'live' },
+    { id: 'update', kind: 'window', x: 16, y: 132, w: 88, h: 64, role: 'neutral' },
     {
-      id: 'live',
+      id: 'test-copy',
       kind: 'card',
-      x: 16,
-      y: 32,
-      w: 144,
+      x: 140,
+      y: 136,
+      w: 112,
       h: 56,
-      role: 'live',
-      children: ['untouched'],
+      role: 'copy',
+      children: ['broken'],
     },
-    { id: 'untouched', kind: 'check', x: 120, y: 48, size: 24, role: 'pass' },
-    { id: 'test-copy', kind: 'card', x: 16, y: 136, w: 144, h: 56, role: 'copy' },
+    { id: 'broken', kind: 'cross', x: 184, y: 152, size: 24, role: 'danger' },
     {
       id: 'thrown-away',
       kind: 'card',
-      x: 240,
+      x: 288,
       y: 136,
-      w: 144,
+      w: 96,
       h: 56,
       role: 'neutral',
       state: 'removed',
@@ -37,15 +39,16 @@ export const scene: Scene = {
   ],
   edges: [
     { id: 'fork', from: 'live', to: 'test-copy', means: 'creates-copy' },
-    { id: 'done', from: 'test-copy', to: 'thrown-away', means: 'links' },
+    { id: 'apply', from: 'update', to: 'test-copy', means: 'moves-data' },
+    { id: 'delete', from: 'test-copy', to: 'thrown-away', means: 'links' },
   ],
   labels: [],
   legend: [
-    { role: 'pass', text: 'Live app: not changed by the test' },
-    { role: 'copy', line: 'dashed', text: 'A test copy made from it' },
-    { role: 'neutral', line: 'struck', text: 'The test copy, deleted when done' },
+    { role: 'flow', text: 'The update is tried on the copy' },
+    { role: 'danger', text: 'A bad update breaks only the copy' },
+    { role: 'neutral', line: 'struck', text: 'Delete the copy; the update goes with it' },
   ],
   timeline: [],
   description:
-    'The live app with a check; below it a test copy made from it, and beside that the same copy struck through: deleted when the test is done, with the live app unchanged.',
+    'The live app above makes a test copy; an update goes onto the copy only and breaks it, and the broken copy is deleted, struck through, taking the update with it. The live app never got the update.',
 };

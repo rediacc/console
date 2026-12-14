@@ -1,18 +1,26 @@
 /**
  * immutable-backups, row `delayedDelete` (the page's mechanism picture): a delete request does not remove the backup;
- * it waits a window of 7 days, one tick per day, and an undo inside the window keeps the backup. Only after the
- * window is it gone. Source of the figure: the row copy (pages.solutionPages.immutableBackups.rows.delayedDelete,
- * "waits 7 days by default, up to 30").
+ * it waits a window of 7 days by default (settable up to 30), and an undo inside the window keeps the backup. Only
+ * after the window is it gone. Source of the figures: the row copy (pages.solutionPages.immutableBackups.rows
+ * .delayedDelete, "waits 7 days by default, up to 30").
  * Rows review r3: the window is the warn role (waiting), not grey; the legend names the number.
- * Level 2 (r5): the wait is a warn bar 7 days long over a neutral day axis (the figure is drawn by the axis's eight
- * ticks); the gone backup is `removed`; the undo is a plain link back to the backup it keeps.
+ * Level 2 (r5): the wait is a warn bar over a neutral day axis; the gone backup is `removed`; the undo is a plain link
+ * back to the backup it keeps.
+ * Rows review r5: "30" was named but not drawn. The day axis now runs to day 30 on one scale (12 units a day): a tick
+ * a day through the default 7-day window and one at day 30, the longest window. The red request cross is gone (a
+ * request is not a failure).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
-// One tick per day: day 0 at x = 64, day 7 at x = 344.
-const DAY = 40;
-const START = 64;
-const ticks = Array.from({ length: 8 }, (_, d) => START + d * DAY);
+// One scale, 12 units a day: day 0 at x = 20, day 7 at x = 104, day 30 at x = 380.
+const DAY = 12;
+const START = 20;
+const DEFAULT = 7;
+const LONGEST = 30;
+const ticks = [
+  ...Array.from({ length: DEFAULT + 1 }, (_, d) => START + d * DAY),
+  START + LONGEST * DAY,
+];
 
 export const scene: Scene = {
   id: 'immutable-backups',
@@ -23,21 +31,37 @@ export const scene: Scene = {
     {
       id: 'store',
       kind: 'store',
-      x: 16,
+      x: 136,
       y: 24,
       w: 128,
       h: 64,
       role: 'neutral',
       children: ['backup'],
     },
-    { id: 'backup', kind: 'row', x: 40, y: 52, count: 3, role: 'neutral' },
-    // The delete request, then the window it waits (a day per tick), then gone.
-    { id: 'request', kind: 'cross', x: 24, y: 148, size: 20, role: 'danger' },
-    { id: 'wait', kind: 'bar', x: START, y: 148, w: 7 * DAY, h: 20, role: 'warn' },
-    { id: 'days', kind: 'axis', x: START, y: 176, w: 7 * DAY, ticks, tick: 20, role: 'neutral' },
-    { id: 'gone', kind: 'block', x: 360, y: 148, role: 'neutral', state: 'removed' },
+    { id: 'backup', kind: 'row', x: 164, y: 52, count: 3, role: 'neutral' },
+    // The delete waits the default window, then the backup is gone.
+    { id: 'wait', kind: 'bar', x: START, y: 144, w: DEFAULT * DAY, h: 20, role: 'warn' },
+    {
+      id: 'gone',
+      kind: 'block',
+      x: START + DEFAULT * DAY + 8,
+      y: 144,
+      role: 'neutral',
+      state: 'removed',
+    },
+    // The day scale, to the longest window.
+    {
+      id: 'days',
+      kind: 'axis',
+      x: START,
+      y: 176,
+      w: LONGEST * DAY,
+      ticks,
+      tick: 20,
+      role: 'neutral',
+    },
     // Undone inside the window: the backup stays.
-    { id: 'undo', kind: 'check', x: 176, y: 116, size: 24, role: 'pass' },
+    { id: 'undo', kind: 'check', x: 56, y: 100, size: 24, role: 'pass' },
   ],
   edges: [
     {
@@ -46,20 +70,23 @@ export const scene: Scene = {
       to: 'store',
       means: 'links',
       points: [
-        { x: 188, y: 112 },
-        { x: 188, y: 56 },
-        { x: 148, y: 56 },
+        { x: 68, y: 96 },
+        { x: 68, y: 56 },
+        { x: 132, y: 56 },
       ],
     },
   ],
   labels: [],
   legend: [
-    { role: 'danger', text: 'A delete request' },
-    { role: 'warn', text: 'It waits 7 days, one tick a day' },
+    { role: 'warn', text: 'A delete waits 7 days, up to 30' },
+    { role: 'neutral', line: 'struck', text: 'Gone only after the window ends' },
     { role: 'pass', text: 'Undone inside the window: the backup stays' },
   ],
   timeline: [],
   description:
-    'A delete request for a backup in the store waits a window of seven days, one tick per day; undone inside the window, the backup stays; only after the window is it gone, struck through.',
-  figures: [{ text: '7 days', drawn: 'days' }],
+    'A delete of a backup in the store waits a window of seven days, one tick per day, on a day scale that runs on to day 30, the longest window; undone inside the window, the backup stays; only after the window is it gone, struck through.',
+  figures: [
+    { text: '7 days', drawn: 'wait' },
+    { text: '30', drawn: 'days' },
+  ],
 };

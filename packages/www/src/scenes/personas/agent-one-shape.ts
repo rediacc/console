@@ -3,60 +3,90 @@
  * answers in JSON in the same envelope for every command (packages/cli output handling).
  * Rows review r3: not three identical rows any more (three different commands converge on one reply shape), and green
  * no longer means "the same": the only check is the parser reading every reply.
- * Level 2: the reply is a neutral card whose fields are the blue data; the replies are `moves-data`; check 24 units.
+ * Rows review r5 (for-ai-agents r1): three windows funnelling into one card did not read as "one reply shape". Each
+ * command now gets its own reply, side by side: the commands differ (sizes, chrome), the three replies are drawn
+ * identical (the same fields in the same order), and one parser reads all three.
  */
-import type { Scene } from '@rediacc/account-ui/visual-kit/core';
+import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
+
+/** Each command's row: y, and the command window's width (different commands look different). */
+const ROWS = [
+  { y: 16, w: 112 },
+  { y: 84, w: 72 },
+  { y: 152, w: 96 },
+];
+/** The reply's fields: the same lengths in every reply. */
+const FIELDS = [
+  { dy: 16, len: 64 },
+  { dy: 28, len: 40 },
+  { dy: 40, len: 52 },
+];
 
 export const scene: Scene = {
   id: 'agent-one-shape',
   w: 400,
   h: 225,
   nodes: [
-    // Three different commands (different sizes, different command chips).
-    { id: 'command-a', kind: 'window', x: 16, y: 16, w: 112, h: 56, role: 'neutral' },
-    { id: 'command-b', kind: 'window', x: 16, y: 84, w: 80, h: 56, role: 'neutral' },
-    { id: 'command-c', kind: 'window', x: 16, y: 152, w: 96, h: 56, role: 'neutral' },
-    // One reply shape: the same fields in the same order.
-    {
-      id: 'reply',
-      kind: 'card',
-      x: 176,
-      y: 56,
-      w: 96,
-      h: 112,
-      role: 'neutral',
-      children: ['field-1', 'field-2', 'field-3', 'field-4'],
-    },
-    { id: 'field-1', kind: 'line', x: 192, y: 80, to: [{ x: 256, y: 80 }], role: 'flow' },
-    { id: 'field-2', kind: 'line', x: 192, y: 100, to: [{ x: 240, y: 100 }], role: 'flow' },
-    { id: 'field-3', kind: 'line', x: 192, y: 120, to: [{ x: 248, y: 120 }], role: 'flow' },
-    { id: 'field-4', kind: 'line', x: 192, y: 140, to: [{ x: 232, y: 140 }], role: 'flow' },
+    ...ROWS.flatMap(({ y, w }, i): NodeSpec[] => [
+      // A command.
+      { id: `command-${i}`, kind: 'window', x: 16, y, w, h: 56, role: 'neutral' },
+      // Its reply: the same fields, in the same order, as every other reply.
+      {
+        id: `reply-${i}`,
+        kind: 'card',
+        x: 168,
+        y,
+        w: 88,
+        h: 56,
+        role: 'neutral',
+        children: FIELDS.map((_, f) => `reply-${i}-field-${f}`),
+      },
+      ...FIELDS.map(
+        ({ dy, len }, f): NodeSpec => ({
+          id: `reply-${i}-field-${f}`,
+          kind: 'line',
+          x: 180,
+          y: y + dy,
+          to: [{ x: 180 + len, y: y + dy }],
+          role: 'flow',
+        })
+      ),
+    ]),
     // One parser reads every reply.
     {
       id: 'parser',
       kind: 'card',
-      x: 320,
-      y: 88,
-      w: 64,
-      h: 48,
+      x: 312,
+      y: 84,
+      w: 72,
+      h: 56,
       role: 'neutral',
       children: ['parsed'],
     },
-    { id: 'parsed', kind: 'check', x: 340, y: 100, size: 24, role: 'pass' },
+    { id: 'parsed', kind: 'check', x: 336, y: 100, size: 24, role: 'pass' },
   ],
   edges: [
-    { id: 'reply-a', from: 'command-a', to: 'reply', means: 'moves-data', side: 'right' },
-    { id: 'reply-b', from: 'command-b', to: 'reply', means: 'moves-data', side: 'right' },
-    { id: 'reply-c', from: 'command-c', to: 'reply', means: 'moves-data', side: 'right' },
-    { id: 'read', from: 'reply', to: 'parser', means: 'moves-data' },
+    ...ROWS.map((_, i) => ({
+      id: `answer-${i}`,
+      from: `command-${i}`,
+      to: `reply-${i}`,
+      means: 'moves-data' as const,
+    })),
+    ...ROWS.map((_, i) => ({
+      id: `read-${i}`,
+      from: `reply-${i}`,
+      to: 'parser',
+      means: 'moves-data' as const,
+      side: 'right' as const,
+    })),
   ],
   labels: [],
   legend: [
-    { role: 'neutral', text: 'Different commands' },
-    { role: 'flow', text: 'Every reply in the same JSON shape' },
-    { role: 'pass', text: 'One parser reads them all' },
+    { role: 'neutral', text: 'Three different commands' },
+    { role: 'flow', text: 'Each reply: the same JSON fields, same order' },
+    { role: 'pass', text: 'One parser reads every reply' },
   ],
   timeline: [],
   description:
-    'Three different commands each send their reply into one reply shape with the same fields in the same order, which one parser reads.',
+    'Three different commands, each answering with its own reply; the three replies have the same fields in the same order, and one parser reads all three.',
 };

@@ -6,6 +6,8 @@
  * Rows review r4: for-ceos r1 repeated rapid-recovery r1 (snapshots on a time line, the attack, the drop to a copy).
  * The CEO angle is the decision, not the time line: two candidates, one refused, one restored. rapid-recovery keeps
  * the time line. Level 2: `denied` stops before the copy with a stop mark; the restore is `restores`; check 24 units.
+ * Rows review r5 (for-ceos r1): the green swatch named the purple copy; the swatch is now the copy's (the check
+ * sits on it).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -61,7 +63,7 @@ export const scene: Scene = {
   legend: [
     { role: 'danger', text: "The newest may hold the attacker's changes" },
     { role: 'flow', text: 'The last clean one comes back' },
-    { role: 'pass', text: 'A new copy, checked before going live' },
+    { role: 'copy', text: 'A new copy, checked before going live' },
   ],
   timeline: [],
   description:

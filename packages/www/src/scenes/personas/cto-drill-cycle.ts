@@ -6,11 +6,13 @@
  * Rows review r4: for-ctos r1 repeated failover-testing r1/r3 (production machine beside the standby, the deleted
  * drill copy), and "production is not shown serving". The CTO angle: a drill you can run again and again, production
  * serving the whole time. failover-testing keeps the standby machine and the cleanup.
- * Level 2: the time line is a neutral axis; checks are 20 units; no struck line.
+ * Rows review r5 (for-ctos r1): "three ticks and a long bar" did not say what either was. Production is now a machine
+ * whose serving bar runs on to the right edge, the backup is drawn, and each drill's restore comes out of it: three
+ * drills along production's bar, each a restored copy with its passed health check. No axis.
  */
-import type { Scene } from '@rediacc/account-ui/visual-kit/core';
+import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const DRILLS = [48, 168, 288];
+const DRILLS = [136, 224, 312];
 
 export const scene: Scene = {
   id: 'cto-drill-cycle',
@@ -18,48 +20,43 @@ export const scene: Scene = {
   h: 225,
   nodes: [
     // Production, serving the whole time.
-    { id: 'production', kind: 'bar', x: 16, y: 32, w: 368, h: 20, role: 'live' },
-    // The drills: each a backup restored as a copy, checked for health.
-    ...DRILLS.flatMap((x, i) => [
+    { id: 'production', kind: 'machine', x: 16, y: 16, w: 96, h: 64, role: 'live' },
+    { id: 'serving', kind: 'bar', x: 120, y: 36, w: 264, h: 24, role: 'live' },
+    // The backup every drill restores.
+    { id: 'backup', kind: 'store', x: 16, y: 128, w: 96, h: 64, role: 'neutral' },
+    // The drills: each the backup restored as a copy, checked for health.
+    ...DRILLS.flatMap((x, i): NodeSpec[] => [
       {
         id: `drill-${i}`,
-        kind: 'card' as const,
+        kind: 'card',
         x,
-        y: 84,
+        y: 92,
         w: 64,
         h: 56,
-        role: 'copy' as const,
+        role: 'copy',
         children: [`healthy-${i}`],
       },
-      {
-        id: `healthy-${i}`,
-        kind: 'check' as const,
-        x: x + 20,
-        y: 100,
-        size: 24,
-        role: 'pass' as const,
-      },
+      { id: `healthy-${i}`, kind: 'check', x: x + 20, y: 108, size: 24, role: 'pass' },
     ]),
-    // Time, one tick per drill.
-    {
-      id: 'time',
-      kind: 'axis',
-      x: 16,
-      y: 168,
-      w: 368,
-      ticks: DRILLS.map((x) => x + 32),
-      tick: 20,
-      role: 'neutral',
-    },
   ],
-  edges: [],
+  edges: DRILLS.map((x, i) => ({
+    id: `restore-${i}`,
+    from: 'backup',
+    to: `drill-${i}`,
+    means: 'restores' as const,
+    points: [
+      { x: 112, y: 176 },
+      { x: x + 32, y: 176 },
+      { x: x + 32, y: 152 },
+    ],
+  })),
   labels: [],
   legend: [
     { role: 'live', text: 'Production serves the whole time' },
-    { role: 'copy', text: 'Each drill: the backup restored as a copy' },
+    { role: 'copy', text: 'Each drill restores the backup as a copy' },
     { role: 'pass', text: 'Each drill copy passes its health check' },
   ],
   timeline: [],
   description:
-    "Production's bar runs unbroken across the top; below it, along a time line, three drills, each a restored copy with a passed health check.",
+    "Production's machine with its serving bar running on to the right; below it, the backup is restored three times, each a drill copy with a passed health check, while production serves.",
 };

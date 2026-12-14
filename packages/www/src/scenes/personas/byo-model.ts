@@ -6,6 +6,8 @@
  * colour-role fixes only (the closed way out is the kit's null outcome).
  * Level 2: the socket is neutral (blue is data, not a component); the config lock is secret; the way out ends on an
  * EmptySlot `nothing` with its own legend line; the provider links are `moves-data`.
+ * Rows review r5 (/ai r5): the providers were unlabelled; the legend's first line now names them (grey, the
+ * providers' own swatch) instead of the socket's blue lines.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -66,11 +68,11 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'flow', text: 'Any provider, one socket' },
+    { role: 'neutral', text: 'Anthropic or any OpenAI-compatible endpoint' },
     { role: 'secret', text: 'Key in your encrypted config' },
     { role: 'neutral', empty: 'nothing', text: 'No key sent to Rediacc' },
   ],
   timeline: [],
   description:
-    'Three model providers plug into one socket on the console, while the key stays in a locked config and the way out to Rediacc leads to nothing.',
+    'Three model providers, Anthropic or any OpenAI-compatible endpoint, plug into one socket on the console, while the key stays in a locked config and the way out to Rediacc leads to nothing.',
 };

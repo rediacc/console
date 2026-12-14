@@ -6,6 +6,7 @@
  * Rows review r4: for-ceos r2 repeated encryption r1 (a machine holding the key and the volume, the cloud outside).
  * The CEO angle is who gets in: two parties, one data. encryption keeps the key-in-the-machine picture.
  * Level 2: the vendor's try is `denied`; its missing key is an EmptySlot `no-access`; the key is secret (filled).
+ * Rows review r5 (copy): "So there is no vendor to ask" became "So the vendor cannot open it" (legend and row body).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -82,7 +83,7 @@ export const scene: Scene = {
   legend: [
     { role: 'secret', text: "Keys made and kept in your company's config" },
     { role: 'neutral', empty: 'no-access', text: 'A vendor holds no key' },
-    { role: 'danger', text: 'So there is no vendor to ask' },
+    { role: 'danger', text: 'So the vendor cannot open it' },
   ],
   timeline: [],
   description:

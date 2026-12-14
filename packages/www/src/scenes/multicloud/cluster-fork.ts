@@ -5,6 +5,8 @@
  * Rows review r4 (kubernetes r2): the fork arrow was solid and the health checks were not tied to the parent. Now
  * the checks sit inside the parent's own card, over the same span as the 85 s bar, and the fork is dashed purple
  * (`creates-copy`).
+ * Rows review r5 (kubernetes r2): the 85 s bar had no scale. Now a time axis runs under it with a tick every half
+ * minute (72 units per 30 s, so 85 s is 204 units long), and the bar ends just short of the third half minute.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -47,17 +49,28 @@ export const scene: Scene = {
       children: ['fork-data'],
     },
     { id: 'fork-data', kind: 'row', x: 32, y: 156, count: 3, role: 'copy' },
-    { id: 'forking', kind: 'bar', x: 160, y: 156, w: 224, h: 20, role: 'flow' },
+    { id: 'forking', kind: 'bar', x: 160, y: 144, w: 204, h: 20, role: 'flow' },
+    // The scale: a tick every 30 s (0, 30, 60, 90 s).
+    {
+      id: 'scale',
+      kind: 'axis',
+      x: 160,
+      y: 172,
+      w: 216,
+      ticks: [160, 232, 304, 376],
+      tick: 20,
+      role: 'neutral',
+    },
   ],
   edges: [{ id: 'clone', from: 'parent', to: 'fork', means: 'creates-copy', atX: 72 }],
   labels: [],
   legend: [
     { role: 'copy', text: 'The fork, sharing unchanged data' },
-    { role: 'flow', text: 'Forking took about 85 s' },
+    { role: 'flow', text: 'Forked in about 85 s, half-minute ticks' },
     { role: 'pass', text: 'The parent keeps answering health checks' },
   ],
   timeline: [],
   description:
-    'A running cluster whose own health checks keep passing while it is forked; below, its fork, and a bar for the fork, about 85 s, under the same span as the checks.',
+    'A running cluster whose own health checks keep passing while it is forked; below, its fork, and a bar for the fork, about 85 s, over a time axis ticked every half minute, under the same span as the checks.',
   figures: [{ text: '85 s', drawn: 'forking' }],
 };

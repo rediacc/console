@@ -129,7 +129,7 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
     oneShape: diagram('agentOneShape'),
     listsTools: diagram('agentMcpTools'),
     checkOnCopy: diagram('agentFixOnCopy'),
-    passkeyOnce: diagram('approvals'),
+    passkeyOnce: diagram('agentTargetChanged'),
   },
   // Backups.
   [`${SP}immutableBackups`]: {

@@ -1,11 +1,13 @@
 /**
- * /ai page row `approvals`, the home page's third difference, and for-ai-agents row `passkeyOnce`: an approval signs
+ * /ai page row `approvals`: an approval signs
  * exactly one command, once, with a passkey, and is void if the target changed (BRIEF facts sheet, AI shipped:
  * agent/plans/PLAN-console-ai-*.md). Moved faithfully from build-diagrams.mjs: the same two rows, with colour-role
  * fixes only. Rows review r3: production is teal (live), not green; the passkey is the amber key (secrets and keys
  * only); the void lane ends on a null outcome instead of a red changed target; four legend lines cut to three.
  * Rows review r4 / level 2: the void lane's key is a filled secret key too (an outline read as waiting), and its red
  * arrow is `denied`: it stops before production with a stop mark instead of pointing into a box. Marks 20-24 units.
+ * Rows review r5: for-ai-agents r4 showed this same picture; that row now has its own (agent-target-changed), so this
+ * picture is the /ai page's alone.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 

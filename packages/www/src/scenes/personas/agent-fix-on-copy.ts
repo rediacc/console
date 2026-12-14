@@ -1,45 +1,59 @@
 /**
  * for-ai-agents, row `checkOnCopy`: the agent forks the app, applies its fix on the copy and runs the health check
- * there, while production keeps serving untouched. Source: the fork facts (BRIEF facts sheet) and the AI approval
- * flow (agent/plans/PLAN-console-ai-*.md).
+ * there, so a wrong fix costs a copy, while production keeps serving untouched. Source: the fork facts (BRIEF facts
+ * sheet) and the AI approval flow (agent/plans/PLAN-console-ai-*.md).
  * Rows review r4: the fork was a solid arrow; level 2 makes it `creates-copy` (dashed purple). Check 24 units.
+ * Rows review r5: "production -> purple copy -> check" was the composition of about eight rows, and the agent's
+ * window meant "agent" here but "command" elsewhere. This row now proves its own clause, "a wrong fix costs a copy":
+ * two fixes, each on its own copy; the wrong one fails its health check on its copy, the right one passes, and
+ * production above is untouched by either. No agent window.
  */
-import type { Scene } from '@rediacc/account-ui/visual-kit/core';
+import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
+
+const TRIES = [
+  { x: 16, ok: false },
+  { x: 216, ok: true },
+];
 
 export const scene: Scene = {
   id: 'agent-fix-on-copy',
   w: 400,
   h: 225,
   nodes: [
-    // The agent.
-    { id: 'agent', kind: 'window', x: 16, y: 120, w: 96, h: 64, role: 'neutral' },
     // Production, serving, untouched.
-    { id: 'production', kind: 'card', x: 200, y: 32, w: 184, h: 48, role: 'live' },
-    // The copy: the fix (filled block) and its passed health check.
-    {
-      id: 'copy',
-      kind: 'card',
-      x: 200,
-      y: 128,
-      w: 184,
-      h: 48,
-      role: 'copy',
-      children: ['fix', 'healthy'],
-    },
-    { id: 'fix', kind: 'block', x: 220, y: 144, role: 'copy', strong: true },
-    { id: 'healthy', kind: 'check', x: 348, y: 140, size: 24, role: 'pass' },
+    { id: 'production', kind: 'card', x: 16, y: 20, w: 368, h: 48, role: 'live' },
+    // Two fixes, each on its own copy, each with its health check.
+    ...TRIES.flatMap(({ x, ok }, i): NodeSpec[] => [
+      {
+        id: `copy-${i}`,
+        kind: 'card',
+        x,
+        y: 120,
+        w: 168,
+        h: 72,
+        role: 'copy',
+        children: [`fix-${i}`, `health-${i}`],
+      },
+      { id: `fix-${i}`, kind: 'block', x: x + 24, y: 144, role: 'copy', strong: true },
+      ok
+        ? { id: `health-${i}`, kind: 'check', x: x + 120, y: 140, size: 24, role: 'pass' }
+        : { id: `health-${i}`, kind: 'cross', x: x + 120, y: 140, size: 24, role: 'danger' },
+    ]),
   ],
-  edges: [
-    { id: 'fork', from: 'production', to: 'copy', means: 'creates-copy', atX: 292 },
-    { id: 'apply', from: 'agent', to: 'copy', means: 'links' },
-  ],
+  edges: TRIES.map(({ x }, i) => ({
+    id: `fork-${i}`,
+    from: 'production',
+    to: `copy-${i}`,
+    means: 'creates-copy' as const,
+    atX: x + 84,
+  })),
   labels: [],
   legend: [
-    { role: 'copy', text: 'The fix, tried on a copy' },
-    { role: 'pass', text: 'Health check passes on the copy' },
-    { role: 'live', text: 'Production keeps serving, untouched' },
+    { role: 'copy', text: 'Each fix tried on its own copy' },
+    { role: 'danger', text: 'A wrong fix fails and costs one copy' },
+    { role: 'pass', text: 'The right fix passes its health check' },
   ],
   timeline: [],
   description:
-    'An agent applies its fix to a copy forked from production; the copy holds the fix and passes its health check, while production above is untouched.',
+    'Production across the top, untouched; below it two copies, each holding a fix: the wrong fix fails its health check on its copy, the right one passes.',
 };

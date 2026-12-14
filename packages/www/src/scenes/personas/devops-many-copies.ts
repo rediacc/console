@@ -3,54 +3,68 @@
  * and is deleted when you are done with it. Source: src/content/docs/en/tutorial-forking.mdx (btrfs reflinks).
  * Rows review r4: the arrows hit different blocks, contradicting "same blocks": every copy now points at one shared
  * rail with a tooth into each of production's blocks; a finished copy is drawn removed (the row's second sentence).
- * Level 2: the share links are `shares` (copy, dashed); the removed copy is `state: 'removed'`.
+ * Rows review r5 (for-devops r1): twelve 20-unit cells read as tiny. Production's disk is now six large blocks (cards,
+ * 40 x 32) on one shared rail, and each copy's own change is a large block too; three copies and one deleted copy.
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const COPIES = [16, 92, 168, 244, 320];
-const DONE = 4;
+const BLOCKS = [40, 96, 152, 208, 264, 320];
+const COPIES = [16, 112, 208, 304];
+const DONE = 3;
 
 export const scene: Scene = {
   id: 'devops-many-copies',
   w: 400,
   h: 225,
   nodes: [
-    // Production's disk blocks, and the one rail every copy points at.
-    { id: 'production-blocks', kind: 'row', x: 36, y: 32, count: 12, role: 'live' },
-    { id: 'shared', kind: 'rail', x: 36, y: 60, w: 328, row: 'production-blocks', role: 'live' },
+    // Production's disk blocks, each tied to the one rail every copy points at.
+    ...BLOCKS.flatMap((x, i): NodeSpec[] => [
+      { id: `block-${i}`, kind: 'card', x, y: 16, w: 40, h: 32, role: 'live' },
+      {
+        id: `tooth-${i}`,
+        kind: 'line',
+        x: x + 20,
+        y: 48,
+        to: [{ x: x + 20, y: 72 }],
+        role: 'neutral',
+      },
+    ]),
+    { id: 'shared', kind: 'rail', x: 40, y: 72, w: 320, role: 'live' },
     // The copies; the filled block in each is that copy's own change. The last one is done and deleted.
     ...COPIES.flatMap((x, i): NodeSpec[] =>
       i === DONE
         ? [
             {
               id: `copy-${i}`,
-              kind: 'card' as const,
+              kind: 'card',
               x,
-              y: 136,
-              w: 64,
-              h: 56,
-              role: 'neutral' as const,
-              state: 'removed' as const,
+              y: 128,
+              w: 80,
+              h: 72,
+              role: 'neutral',
+              state: 'removed',
             },
           ]
         : [
             {
               id: `copy-${i}`,
-              kind: 'card' as const,
+              kind: 'card',
               x,
-              y: 136,
-              w: 64,
-              h: 56,
-              role: 'copy' as const,
+              y: 128,
+              w: 80,
+              h: 72,
+              role: 'copy',
               children: [`change-${i}`],
             },
             {
               id: `change-${i}`,
-              kind: 'block' as const,
+              kind: 'card',
               x: x + 20,
-              y: 156,
-              role: 'copy' as const,
-              strong: true,
+              y: 148,
+              w: 40,
+              h: 32,
+              role: 'copy',
+              fillRole: 'copy',
             },
           ]
     ),
@@ -62,8 +76,8 @@ export const scene: Scene = {
     means: 'shares' as const,
     role: 'copy' as const,
     points: [
-      { x: x + 32, y: 136 },
-      { x: x + 32, y: 64 },
+      { x: x + 40, y: 128 },
+      { x: x + 40, y: 76 },
     ],
   })),
   labels: [],
@@ -74,5 +88,5 @@ export const scene: Scene = {
   ],
   timeline: [],
   description:
-    "Production's row of disk blocks with one shared rail under it; four copies point up at that rail, each holding one filled block of its own changes, and a fifth copy, finished, is struck out.",
+    "Production's six disk blocks tied to one shared rail; three copies point up at that rail, each holding one block of its own changes, and a fourth copy, finished, is struck out.",
 };
