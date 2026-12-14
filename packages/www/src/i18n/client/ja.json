@@ -148,10 +148,10 @@
     "personas": {
       "devops": {
         "tagline": "より速く。即座に復旧。安心して眠れる。",
-        "cta": "しくみを見る"
+        "cta": "仕組みを見る"
       },
       "cto": {
-        "tagline": "TCOを60%削減。自社ハードウェアでスケール。",
+        "tagline": "データを変換せずにプロバイダーを乗り換えられます。予備のマシンで復元のリハーサルもできます。",
         "cta": "デモを予約"
       },
       "ceo": {
@@ -167,7 +167,16 @@
     "account": "アカウント",
     "learn": "学ぶ",
     "browseAllDocs": "すべてのドキュメントを見る",
-    "ai": "AI"
+    "ai": "AI",
+    "industries": {
+      "label": "業種",
+      "overview": "すべての業種",
+      "sectors": {
+        "publicSector": "公共機関",
+        "healthcare": "病院・クリニック",
+        "financialServices": "銀行・金融サービス"
+      }
+    }
   },
   "newsletter": {
     "title": "メールマガジン",
@@ -233,7 +242,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "本番環境を数秒でクローン"
+          "title": "数秒で本番をクローン"
         }
       },
       "infrastructureCosts": {
@@ -243,17 +252,17 @@
       },
       "productionParity": {
         "hero": {
-          "title": "本番環境と完全に一致する開発環境。"
+          "title": "本番の稼働中のコピーでデバッグ"
         }
       },
       "integrations": {
         "hero": {
-          "title": "既存のワークフローに接続"
+          "title": "CIの実行ごとに本番をフォーク"
         }
       },
       "immutableBackups": {
         "hero": {
-          "title": "ハッキングされたサーバーでも削除できないバックアップ"
+          "title": "侵害されたサーバーはバックアップを削除できず、削除は既定で7日待たされる"
         }
       },
       "migrationSafety": {
@@ -263,22 +272,22 @@
       },
       "instantRecovery": {
         "hero": {
-          "title": "数分で環境全体を復旧"
+          "title": "最新のバックアップから、環境まるごとを復元"
         }
       },
       "safeOsTesting": {
         "hero": {
-          "title": "リスクなしでアップデートをテスト"
+          "title": "稼働中のアプリに適用する前に、コピーで更新を試す"
         }
       },
       "retentionCompliance": {
         "hero": {
-          "title": "法律で求められる期間データを保持"
+          "title": "ポリシーが定める期間、バックアップを保持する"
         }
       },
       "cloudOutageProtection": {
         "hero": {
-          "title": "AWSがダウンしても、あなたはダウンしない"
+          "title": "クラウドが落ちても、別のクラウドで復元。"
         }
       },
       "failoverTesting": {
@@ -288,7 +297,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "必要になる前に、バックアップが復元できると確かめる"
+          "title": "必要になる前に、バックアップが復元できることを確かめる"
         }
       },
       "vulnerabilityManagement": {
@@ -298,32 +307,32 @@
       },
       "aiPentesting": {
         "hero": {
-          "title": "本番をクローンして、コピーを攻撃する。"
+          "title": "本番をクローンして、コピーを攻撃。"
         }
       },
       "encryption": {
         "hero": {
-          "title": "あなたの鍵。あなたの暗号化。例外なし。"
+          "title": "リポジトリごとに専用の鍵で保護"
         }
       },
       "continuousSecurityTesting": {
         "hero": {
-          "title": "セキュリティを継続的にテスト。年1回ではなく。"
+          "title": "年に1度ではなく、新しい勧告のたびにすべてのアプリをチェック"
         }
       },
       "auditTrail": {
         "hero": {
-          "title": "すべてのアクション記録。隠しごとなし。"
+          "title": "すべての変更を記録し、編集された行が見つかるログ"
         }
       },
       "dataSovereignty": {
         "hero": {
-          "title": "証明書ではなく、アーキテクチャによるソブリン。"
+          "title": "鍵は自分の手元、サーバーは自分で選び、運営はEUの事業者"
         }
       },
       "rapidRecovery": {
         "hero": {
-          "title": "数日ではなく数分で復旧。"
+          "title": "攻撃の前の状態へ、約1分で復元"
         }
       },
       "kubernetesClusterMobility": {
@@ -333,7 +342,7 @@
       },
       "vendorLockIn": {
         "hero": {
-          "title": "あなたのインフラ。あなたの選択。常に。"
+          "title": "稼働中のアプリを、コマンド1つで別のプロバイダーへ移す"
         }
       }
     }

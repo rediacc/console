@@ -151,7 +151,7 @@
         "cta": "See how it works"
       },
       "cto": {
-        "tagline": "Reduce TCO by 60%. Scale on your hardware.",
+        "tagline": "Leave a provider without converting your data. Rehearse restores on a spare machine.",
         "cta": "Schedule a Demo"
       },
       "ceo": {
@@ -167,7 +167,16 @@
     "account": "Account",
     "learn": "Learn",
     "browseAllDocs": "Browse all docs",
-    "ai": "AI"
+    "ai": "AI",
+    "industries": {
+      "label": "Industries",
+      "overview": "All industries",
+      "sectors": {
+        "publicSector": "Public sector",
+        "healthcare": "Hospitals and clinics",
+        "financialServices": "Banks and financial services"
+      }
+    }
   },
   "newsletter": {
     "title": "Newsletter",
@@ -243,17 +252,17 @@
       },
       "productionParity": {
         "hero": {
-          "title": "Dev environments that match production. Exactly."
+          "title": "Debug on a running copy of production"
         }
       },
       "integrations": {
         "hero": {
-          "title": "Plug into the existing workflow"
+          "title": "Fork production in every CI run"
         }
       },
       "immutableBackups": {
         "hero": {
-          "title": "Backups a hacked server cannot delete"
+          "title": "A hacked server cannot delete backups, and a delete waits 7 days by default"
         }
       },
       "migrationSafety": {
@@ -263,22 +272,22 @@
       },
       "instantRecovery": {
         "hero": {
-          "title": "Get the whole setup back in minutes"
+          "title": "Get the whole setup back from the latest backup"
         }
       },
       "safeOsTesting": {
         "hero": {
-          "title": "Test updates without the risk"
+          "title": "Try an update on a copy before the live app gets it"
         }
       },
       "retentionCompliance": {
         "hero": {
-          "title": "Keep data as long as the law requires"
+          "title": "Keep backups as long as your policy says"
         }
       },
       "cloudOutageProtection": {
         "hero": {
-          "title": "When AWS goes down, the business stays up"
+          "title": "When a cloud goes down, restore on another one."
         }
       },
       "failoverTesting": {
@@ -303,27 +312,27 @@
       },
       "encryption": {
         "hero": {
-          "title": "Own the keys. Own the encryption. No exceptions."
+          "title": "Each repository locked with its own key"
         }
       },
       "continuousSecurityTesting": {
         "hero": {
-          "title": "Test security continuously. Not annually."
+          "title": "Check every app against new advisories, not once a year"
         }
       },
       "auditTrail": {
         "hero": {
-          "title": "Every action logged. Nothing hidden."
+          "title": "A log of every change, where any edited line shows up"
         }
       },
       "dataSovereignty": {
         "hero": {
-          "title": "Sovereign by design, not by certificate."
+          "title": "Keys on your side, servers you choose, an EU operator"
         }
       },
       "rapidRecovery": {
         "hero": {
-          "title": "Recover in minutes. Not days."
+          "title": "Restore from before the attack in about a minute"
         }
       },
       "kubernetesClusterMobility": {
@@ -333,7 +342,7 @@
       },
       "vendorLockIn": {
         "hero": {
-          "title": "Run it anywhere. Move it anytime. Always."
+          "title": "Move a running app to another provider with one command"
         }
       }
     }

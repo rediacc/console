@@ -151,7 +151,7 @@
         "cta": "Scopri come funziona"
       },
       "cto": {
-        "tagline": "Riduci il TCO del 60%. Scala sul tuo hardware.",
+        "tagline": "Lascia un provider senza convertire i tuoi dati. Prova i ripristini su una macchina di riserva.",
         "cta": "Prenota una demo"
       },
       "ceo": {
@@ -167,7 +167,16 @@
     "account": "Il mio account",
     "learn": "Impara",
     "browseAllDocs": "Sfoglia tutta la documentazione",
-    "ai": "AI"
+    "ai": "AI",
+    "industries": {
+      "label": "Settori",
+      "overview": "Tutti i settori",
+      "sectors": {
+        "publicSector": "Settore pubblico",
+        "healthcare": "Ospedali e cliniche",
+        "financialServices": "Banche e servizi finanziari"
+      }
+    }
   },
   "newsletter": {
     "title": "Newsletter",
@@ -243,17 +252,17 @@
       },
       "productionParity": {
         "hero": {
-          "title": "Ambienti di sviluppo identici alla produzione. Esattamente."
+          "title": "Fai il debug su una copia in esecuzione della produzione"
         }
       },
       "integrations": {
         "hero": {
-          "title": "Integrati nel tuo workflow esistente"
+          "title": "Fai il fork della produzione a ogni esecuzione CI"
         }
       },
       "immutableBackups": {
         "hero": {
-          "title": "Backup che un server compromesso non può eliminare"
+          "title": "Un server violato non può eliminare i backup, e un'eliminazione attende 7 giorni per impostazione predefinita"
         }
       },
       "migrationSafety": {
@@ -263,22 +272,22 @@
       },
       "instantRecovery": {
         "hero": {
-          "title": "Ripristino completo dell'ambiente in pochi minuti"
+          "title": "Riporta l'intera configurazione dall'ultimo backup"
         }
       },
       "safeOsTesting": {
         "hero": {
-          "title": "Testa gli aggiornamenti senza rischi"
+          "title": "Prova un aggiornamento su una copia prima che arrivi all'app in produzione"
         }
       },
       "retentionCompliance": {
         "hero": {
-          "title": "Conserva i tuoi dati per tutto il tempo richiesto dalla legge"
+          "title": "Conserva i backup per tutto il tempo che la tua policy prevede"
         }
       },
       "cloudOutageProtection": {
         "hero": {
-          "title": "Quando AWS è giù, tu no"
+          "title": "Quando un cloud cade, ripristina su un altro."
         }
       },
       "failoverTesting": {
@@ -288,7 +297,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "Dimostra che un backup si ripristina prima di averne bisogno"
+          "title": "Dimostra che un backup si ripristina prima che serva"
         }
       },
       "vulnerabilityManagement": {
@@ -303,27 +312,27 @@
       },
       "encryption": {
         "hero": {
-          "title": "Le tue chiavi. La tua crittografia. Nessuna eccezione."
+          "title": "Ogni repository chiuso con la sua chiave"
         }
       },
       "continuousSecurityTesting": {
         "hero": {
-          "title": "Testa la sicurezza in modo continuo. Non annuale."
+          "title": "Controlla ogni app con i nuovi advisory, non una volta l'anno"
         }
       },
       "auditTrail": {
         "hero": {
-          "title": "Ogni azione registrata. Nulla nascosto."
+          "title": "Un registro di ogni modifica, in cui ogni riga alterata salta fuori"
         }
       },
       "dataSovereignty": {
         "hero": {
-          "title": "Sovrano per architettura, non per certificato."
+          "title": "Chiavi dalla tua parte, server a tua scelta, un operatore UE"
         }
       },
       "rapidRecovery": {
         "hero": {
-          "title": "Ripristina in minuti. Non in giorni."
+          "title": "Ripristina da prima dell'attacco in circa un minuto"
         }
       },
       "kubernetesClusterMobility": {
@@ -333,7 +342,7 @@
       },
       "vendorLockIn": {
         "hero": {
-          "title": "La tua infrastruttura. La tua scelta. Sempre."
+          "title": "Sposta un'app in esecuzione su un altro provider con un solo comando"
         }
       }
     }

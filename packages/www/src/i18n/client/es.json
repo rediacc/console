@@ -148,10 +148,10 @@
     "personas": {
       "devops": {
         "tagline": "Entrega más rápido. Recupera al instante. Duerme mejor.",
-        "cta": "Mira cómo funciona"
+        "cta": "Ver cómo funciona"
       },
       "cto": {
-        "tagline": "Reduce el TCO un 60 %. Escala en tu hardware.",
+        "tagline": "Deja un proveedor sin convertir tus datos. Ensaya las restauraciones en una máquina de repuesto.",
         "cta": "Solicitar demo"
       },
       "ceo": {
@@ -167,7 +167,16 @@
     "account": "Cuenta",
     "learn": "Aprender",
     "browseAllDocs": "Ver toda la documentación",
-    "ai": "IA"
+    "ai": "AI",
+    "industries": {
+      "label": "Sectores",
+      "overview": "Todos los sectores",
+      "sectors": {
+        "publicSector": "Sector público",
+        "healthcare": "Hospitales y clínicas",
+        "financialServices": "Bancos y servicios financieros"
+      }
+    }
   },
   "newsletter": {
     "title": "Boletín",
@@ -243,17 +252,17 @@
       },
       "productionParity": {
         "hero": {
-          "title": "Entornos de desarrollo que coinciden con producción. Exactamente."
+          "title": "Depura en una copia en ejecución de producción"
         }
       },
       "integrations": {
         "hero": {
-          "title": "Intégrate en tu flujo de trabajo existente"
+          "title": "Haz un fork de producción en cada ejecución de CI"
         }
       },
       "immutableBackups": {
         "hero": {
-          "title": "Backups que un servidor hackeado no puede borrar"
+          "title": "Un servidor hackeado no puede borrar copias de seguridad, y un borrado espera 7 días por defecto"
         }
       },
       "migrationSafety": {
@@ -263,22 +272,22 @@
       },
       "instantRecovery": {
         "hero": {
-          "title": "Recuperación completa del entorno en minutos"
+          "title": "Recupera toda la instalación desde la última copia de seguridad"
         }
       },
       "safeOsTesting": {
         "hero": {
-          "title": "Prueba actualizaciones sin riesgo"
+          "title": "Prueba una actualización en una copia antes de que la reciba la app en producción"
         }
       },
       "retentionCompliance": {
         "hero": {
-          "title": "Conserva tus datos el tiempo que la ley exige"
+          "title": "Conserva las copias de seguridad el tiempo que diga tu política"
         }
       },
       "cloudOutageProtection": {
         "hero": {
-          "title": "Cuando AWS cae, tú no"
+          "title": "Cuando una nube cae, restaura en otra."
         }
       },
       "failoverTesting": {
@@ -288,7 +297,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "Demuestra que un backup se restaura antes de necesitarlo"
+          "title": "Demuestra que una copia de seguridad se restaura antes de necesitarla"
         }
       },
       "vulnerabilityManagement": {
@@ -303,27 +312,27 @@
       },
       "encryption": {
         "hero": {
-          "title": "Tus claves. Tu cifrado. Sin excepciones."
+          "title": "Cada repositorio cerrado con su propia clave"
         }
       },
       "continuousSecurityTesting": {
         "hero": {
-          "title": "Prueba la seguridad continuamente. No anualmente."
+          "title": "Comprueba cada app frente a los avisos nuevos, no una vez al año"
         }
       },
       "auditTrail": {
         "hero": {
-          "title": "Cada acción registrada. Nada oculto."
+          "title": "Un registro de cada cambio, donde se nota cualquier línea editada"
         }
       },
       "dataSovereignty": {
         "hero": {
-          "title": "Soberano por arquitectura, no por certificado."
+          "title": "Las claves de tu lado, los servidores que elijas, un operador de la UE"
         }
       },
       "rapidRecovery": {
         "hero": {
-          "title": "Recupérate en minutos. No en días."
+          "title": "Restaura desde antes del ataque en alrededor de un minuto"
         }
       },
       "kubernetesClusterMobility": {
@@ -333,7 +342,7 @@
       },
       "vendorLockIn": {
         "hero": {
-          "title": "Tu infraestructura. Tu elección. Siempre."
+          "title": "Traslada una app en ejecución a otro proveedor con un comando"
         }
       }
     }

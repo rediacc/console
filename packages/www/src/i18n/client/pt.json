@@ -151,7 +151,7 @@
         "cta": "Veja como funciona"
       },
       "cto": {
-        "tagline": "Reduza o TCO em 60%. Escale no seu hardware.",
+        "tagline": "Deixe um fornecedor sem converter os seus dados. Ensaie restauros numa máquina sobresselente.",
         "cta": "Agendar uma Demo"
       },
       "ceo": {
@@ -167,7 +167,16 @@
     "account": "Conta",
     "learn": "Aprender",
     "browseAllDocs": "Ver toda a documentação",
-    "ai": "IA"
+    "ai": "IA",
+    "industries": {
+      "label": "Setores",
+      "overview": "Todos os setores",
+      "sectors": {
+        "publicSector": "Setor público",
+        "healthcare": "Hospitais e clínicas",
+        "financialServices": "Bancos e serviços financeiros"
+      }
+    }
   },
   "newsletter": {
     "title": "Boletim",
@@ -243,17 +252,17 @@
       },
       "productionParity": {
         "hero": {
-          "title": "Ambientes de desenvolvimento que correspondem à produção. Exatamente."
+          "title": "Depure numa cópia em execução da produção"
         }
       },
       "integrations": {
         "hero": {
-          "title": "Integre-se no seu fluxo de trabalho existente"
+          "title": "Faça fork da produção em cada execução de CI"
         }
       },
       "immutableBackups": {
         "hero": {
-          "title": "Backups que um servidor invadido não consegue apagar"
+          "title": "Um servidor invadido não consegue eliminar backups, e uma eliminação espera 7 dias por predefinição"
         }
       },
       "migrationSafety": {
@@ -263,22 +272,22 @@
       },
       "instantRecovery": {
         "hero": {
-          "title": "Recuperação completa do ambiente em minutos"
+          "title": "Recupere a configuração inteira a partir do último backup"
         }
       },
       "safeOsTesting": {
         "hero": {
-          "title": "Teste atualizações sem o risco"
+          "title": "Experimente uma atualização numa cópia antes de a aplicação em produção a receber"
         }
       },
       "retentionCompliance": {
         "hero": {
-          "title": "Conserve os seus dados durante o tempo que a lei exige"
+          "title": "Mantenha backups pelo tempo que a sua política indicar"
         }
       },
       "cloudOutageProtection": {
         "hero": {
-          "title": "Quando a AWS cai, você não cai"
+          "title": "Quando uma cloud cai, restaure noutra."
         }
       },
       "failoverTesting": {
@@ -288,7 +297,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "Prove que um backup restaura antes de precisar dele"
+          "title": "Comprove que um backup restaura antes de precisar dele"
         }
       },
       "vulnerabilityManagement": {
@@ -303,27 +312,27 @@
       },
       "encryption": {
         "hero": {
-          "title": "As suas chaves. A sua encriptação. Sem exceções."
+          "title": "Cada repositório trancado com a sua própria chave"
         }
       },
       "continuousSecurityTesting": {
         "hero": {
-          "title": "Teste a segurança de forma contínua. Não anual."
+          "title": "Verifique cada aplicação contra novos avisos, não uma vez por ano"
         }
       },
       "auditTrail": {
         "hero": {
-          "title": "Cada ação registada. Nada escondido."
+          "title": "Um registo de cada alteração, onde qualquer linha editada fica à vista"
         }
       },
       "dataSovereignty": {
         "hero": {
-          "title": "Soberano por arquitetura, não por certificado."
+          "title": "Chaves do seu lado, servidores à sua escolha, um operador da UE"
         }
       },
       "rapidRecovery": {
         "hero": {
-          "title": "Recupere em minutos. Não em dias."
+          "title": "Restaure a partir de antes do ataque em cerca de um minuto"
         }
       },
       "kubernetesClusterMobility": {
@@ -333,7 +342,7 @@
       },
       "vendorLockIn": {
         "hero": {
-          "title": "A sua infraestrutura. A sua escolha. Sempre."
+          "title": "Mova uma aplicação em execução para outro fornecedor com um comando"
         }
       }
     }

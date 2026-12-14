@@ -151,7 +151,7 @@
         "cta": "So funktioniert es"
       },
       "cto": {
-        "tagline": "TCO um 60 % senken. Auf eigener Hardware skalieren.",
+        "tagline": "Wechseln Sie den Anbieter, ohne Ihre Daten zu konvertieren. Proben Sie Wiederherstellungen auf einer Ersatzmaschine.",
         "cta": "Demo vereinbaren"
       },
       "ceo": {
@@ -167,7 +167,16 @@
     "account": "Konto",
     "learn": "Lernen",
     "browseAllDocs": "Alle Dokumente ansehen",
-    "ai": "KI"
+    "ai": "AI",
+    "industries": {
+      "label": "Branchen",
+      "overview": "Alle Branchen",
+      "sectors": {
+        "publicSector": "Öffentlicher Sektor",
+        "healthcare": "Krankenhäuser und Kliniken",
+        "financialServices": "Banken und Finanzdienstleister"
+      }
+    }
   },
   "newsletter": {
     "title": "Newsletter",
@@ -243,17 +252,17 @@
       },
       "productionParity": {
         "hero": {
-          "title": "Entwicklungsumgebungen, die der Produktion entsprechen. Exakt."
+          "title": "Auf einer laufenden Kopie der Produktion debuggen"
         }
       },
       "integrations": {
         "hero": {
-          "title": "In Ihren bestehenden Workflow einfügen"
+          "title": "Bei jedem CI-Lauf die Produktion forken"
         }
       },
       "immutableBackups": {
         "hero": {
-          "title": "Backups, die ein gehackter Server nicht löschen kann"
+          "title": "Ein gehackter Server kann Backups nicht löschen, und ein Löschen wartet standardmäßig 7 Tage"
         }
       },
       "migrationSafety": {
@@ -263,22 +272,22 @@
       },
       "instantRecovery": {
         "hero": {
-          "title": "Vollständige Umgebungswiederherstellung in Minuten"
+          "title": "Die ganze Umgebung aus dem neuesten Backup zurückholen"
         }
       },
       "safeOsTesting": {
         "hero": {
-          "title": "Updates ohne Risiko testen"
+          "title": "Ein Update an einer Kopie testen, bevor die Live-App es bekommt"
         }
       },
       "retentionCompliance": {
         "hero": {
-          "title": "Bewahren Sie Ihre Daten so lange auf, wie das Gesetz es verlangt"
+          "title": "Backups so lange aufbewahren, wie Ihre Richtlinie es vorsieht"
         }
       },
       "cloudOutageProtection": {
         "hero": {
-          "title": "Wenn AWS ausfällt, Sie nicht"
+          "title": "Fällt eine Cloud aus, stellen Sie auf einer anderen wieder her."
         }
       },
       "failoverTesting": {
@@ -288,7 +297,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "Beweisen Sie, dass ein Backup wiederherstellbar ist, bevor Sie es brauchen"
+          "title": "Beweisen, dass ein Backup wiederherstellbar ist, bevor Sie es brauchen"
         }
       },
       "vulnerabilityManagement": {
@@ -303,27 +312,27 @@
       },
       "encryption": {
         "hero": {
-          "title": "Ihre Schlüssel. Ihre Verschlüsselung. Keine Ausnahmen."
+          "title": "Jedes Repository mit eigenem Schlüssel gesichert"
         }
       },
       "continuousSecurityTesting": {
         "hero": {
-          "title": "Sicherheit kontinuierlich testen. Nicht jährlich."
+          "title": "Jede Anwendung gegen neue Sicherheitshinweise prüfen, nicht einmal im Jahr"
         }
       },
       "auditTrail": {
         "hero": {
-          "title": "Jede Aktion protokolliert. Nichts verborgen."
+          "title": "Ein Protokoll jeder Änderung, in dem jede bearbeitete Zeile auffällt"
         }
       },
       "dataSovereignty": {
         "hero": {
-          "title": "Souverän durch Architektur, nicht durch Zertifikat."
+          "title": "Schlüssel auf Ihrer Seite, Server Ihrer Wahl, ein EU-Betreiber"
         }
       },
       "rapidRecovery": {
         "hero": {
-          "title": "Wiederherstellung in Minuten. Nicht Tagen."
+          "title": "In etwa einer Minute von vor dem Angriff wiederherstellen"
         }
       },
       "kubernetesClusterMobility": {
@@ -333,7 +342,7 @@
       },
       "vendorLockIn": {
         "hero": {
-          "title": "Ihre Infrastruktur. Ihre Wahl. Immer."
+          "title": "Eine laufende App mit einem Befehl zu einem anderen Anbieter verschieben"
         }
       }
     }

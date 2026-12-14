@@ -151,7 +151,7 @@
         "cta": "了解工作原理"
       },
       "cto": {
-        "tagline": "TCO降低60%。在自有硬件上扩展。",
+        "tagline": "更换服务商时无需转换数据。在备用机器上演练恢复。",
         "cta": "预约演示"
       },
       "ceo": {
@@ -167,7 +167,16 @@
     "account": "账户",
     "learn": "学习",
     "browseAllDocs": "浏览全部文档",
-    "ai": "AI"
+    "ai": "AI",
+    "industries": {
+      "label": "行业",
+      "overview": "全部行业",
+      "sectors": {
+        "publicSector": "公共部门",
+        "healthcare": "医院与诊所",
+        "financialServices": "银行与金融服务"
+      }
+    }
   },
   "newsletter": {
     "title": "通讯",
@@ -233,7 +242,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "几秒钟克隆生产环境"
+          "title": "几秒内克隆生产环境"
         }
       },
       "infrastructureCosts": {
@@ -243,17 +252,17 @@
       },
       "productionParity": {
         "hero": {
-          "title": "开发环境与生产环境完全一致。"
+          "title": "在生产环境的运行副本上调试"
         }
       },
       "integrations": {
         "hero": {
-          "title": "无缝融入您的现有工作流"
+          "title": "在每次 CI 运行中分叉生产环境"
         }
       },
       "immutableBackups": {
         "hero": {
-          "title": "被入侵的服务器也删不掉的备份"
+          "title": "被入侵的服务器无法删除备份，删除默认要等待 7 天"
         }
       },
       "migrationSafety": {
@@ -263,22 +272,22 @@
       },
       "instantRecovery": {
         "hero": {
-          "title": "几分钟内完成全环境恢复"
+          "title": "从最新备份找回整套环境"
         }
       },
       "safeOsTesting": {
         "hero": {
-          "title": "无风险地测试更新"
+          "title": "线上应用更新之前，先在副本上试一试"
         }
       },
       "retentionCompliance": {
         "hero": {
-          "title": "按法律要求保留数据"
+          "title": "按您的策略要求的时长保留备份"
         }
       },
       "cloudOutageProtection": {
         "hero": {
-          "title": "AWS 宕机时，你不会"
+          "title": "一个云宕机时，在另一个云上恢复。"
         }
       },
       "failoverTesting": {
@@ -288,7 +297,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "在需要之前，先证明备份能恢复"
+          "title": "在需要之前，先证明备份可以恢复"
         }
       },
       "vulnerabilityManagement": {
@@ -298,32 +307,32 @@
       },
       "aiPentesting": {
         "hero": {
-          "title": "克隆生产环境，攻击副本。"
+          "title": "克隆生产环境。攻击副本。"
         }
       },
       "encryption": {
         "hero": {
-          "title": "你的密钥，你的加密，没有例外。"
+          "title": "每个仓库用各自的密钥上锁"
         }
       },
       "continuousSecurityTesting": {
         "hero": {
-          "title": "持续测试安全性，而非每年一次。"
+          "title": "用新的安全公告检查每个应用，而不是一年一次"
         }
       },
       "auditTrail": {
         "hero": {
-          "title": "每项操作都有记录，无处隐藏。"
+          "title": "记录每一次变更的日志，任何被改动的行都会暴露"
         }
       },
       "dataSovereignty": {
         "hero": {
-          "title": "以架构实现主权，而非依赖证书。"
+          "title": "密钥在您手中，服务器由您选择，运营商在欧盟"
         }
       },
       "rapidRecovery": {
         "hero": {
-          "title": "几分钟内恢复，而非数天。"
+          "title": "约一分钟内恢复到攻击之前"
         }
       },
       "kubernetesClusterMobility": {
@@ -333,7 +342,7 @@
       },
       "vendorLockIn": {
         "hero": {
-          "title": "你的基础设施，你的选择，始终如此。"
+          "title": "一条命令，把运行中的应用迁到另一家服务商"
         }
       }
     }

@@ -148,10 +148,10 @@
     "personas": {
       "devops": {
         "tagline": "더 빠르게 배포. 즉시 복구. 편안한 잠자리.",
-        "cta": "작동 방식 보기"
+        "cta": "동작 방식 보기"
       },
       "cto": {
-        "tagline": "TCO 60% 절감. 자체 하드웨어로 확장.",
+        "tagline": "데이터를 변환하지 않고 공급업체를 바꿀 수 있습니다. 예비 머신에서 복원을 미리 연습해 보세요.",
         "cta": "데모 예약"
       },
       "ceo": {
@@ -167,7 +167,16 @@
     "account": "계정",
     "learn": "학습",
     "browseAllDocs": "전체 문서 보기",
-    "ai": "AI"
+    "ai": "AI",
+    "industries": {
+      "label": "산업",
+      "overview": "모든 산업",
+      "sectors": {
+        "publicSector": "공공 부문",
+        "healthcare": "병원 및 의원",
+        "financialServices": "은행 및 금융 서비스"
+      }
+    }
   },
   "newsletter": {
     "title": "뉴스레터",
@@ -233,7 +242,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "프로덕션을 몇 초 만에 복제"
+          "title": "프로덕션을 몇 초 만에 복제하세요"
         }
       },
       "infrastructureCosts": {
@@ -243,17 +252,17 @@
       },
       "productionParity": {
         "hero": {
-          "title": "프로덕션과 정확히 일치하는 개발 환경."
+          "title": "실행 중인 프로덕션 사본에서 디버깅하세요"
         }
       },
       "integrations": {
         "hero": {
-          "title": "기존 워크플로에 바로 연결"
+          "title": "CI 실행마다 프로덕션을 포크하세요"
         }
       },
       "immutableBackups": {
         "hero": {
-          "title": "해킹된 서버도 지울 수 없는 백업"
+          "title": "해킹당한 서버도 백업을 지울 수 없고, 삭제는 기본 7일을 기다려요"
         }
       },
       "migrationSafety": {
@@ -263,22 +272,22 @@
       },
       "instantRecovery": {
         "hero": {
-          "title": "전체 환경을 몇 분 안에 복구"
+          "title": "최신 백업에서 설정 전체를 되살리세요"
         }
       },
       "safeOsTesting": {
         "hero": {
-          "title": "위험 없이 업데이트를 테스트하세요"
+          "title": "운영 앱에 적용하기 전에 사본에서 업데이트를 먼저 해 보세요"
         }
       },
       "retentionCompliance": {
         "hero": {
-          "title": "법이 요구하는 기간만큼 데이터를 보관하세요"
+          "title": "정책이 정한 기간만큼 백업을 보관하세요"
         }
       },
       "cloudOutageProtection": {
         "hero": {
-          "title": "AWS가 다운되어도 귀사는 계속 운영됩니다"
+          "title": "클라우드가 다운되면 다른 곳에서 복원하세요."
         }
       },
       "failoverTesting": {
@@ -298,32 +307,32 @@
       },
       "aiPentesting": {
         "hero": {
-          "title": "프로덕션을 복제하고, 복사본을 공격하세요."
+          "title": "프로덕션을 복제하고, 사본을 공격하세요."
         }
       },
       "encryption": {
         "hero": {
-          "title": "귀하의 키. 귀하의 암호화. 예외 없음."
+          "title": "저장소마다 고유한 키로 잠가요"
         }
       },
       "continuousSecurityTesting": {
         "hero": {
-          "title": "연간이 아닌 지속적으로 보안을 테스트하세요."
+          "title": "모든 앱을 1년에 한 번이 아니라 새 권고가 나올 때마다 점검하세요"
         }
       },
       "auditTrail": {
         "hero": {
-          "title": "모든 작업이 기록됩니다. 숨겨진 것은 없습니다."
+          "title": "모든 변경의 로그, 수정된 줄은 바로 드러나요"
         }
       },
       "dataSovereignty": {
         "hero": {
-          "title": "인증서가 아닌 아키텍처로 주권을 실현합니다."
+          "title": "키는 사용자 쪽에, 서버는 사용자가 고르고, 사업자는 EU 기업"
         }
       },
       "rapidRecovery": {
         "hero": {
-          "title": "며칠이 아닌 몇 분 안에 복구."
+          "title": "공격 이전 시점으로 약 1분 만에 복원해요"
         }
       },
       "kubernetesClusterMobility": {
@@ -333,7 +342,7 @@
       },
       "vendorLockIn": {
         "hero": {
-          "title": "귀사의 인프라. 귀사의 선택. 언제나."
+          "title": "명령 하나로 실행 중인 앱을 다른 제공업체로 옮기세요"
         }
       }
     }

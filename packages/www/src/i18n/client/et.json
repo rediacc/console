@@ -151,7 +151,7 @@
         "cta": "Vaata, kuidas see töötab"
       },
       "cto": {
-        "tagline": "Vähenda TCO-d 60% võrra. Skaleeri oma riistvaral.",
+        "tagline": "Lahku pakkujast ilma andmeid teisendamata. Harjuta taastamist varumasinal.",
         "cta": "Broneeri demo"
       },
       "ceo": {
@@ -167,7 +167,16 @@
     "account": "Konto",
     "learn": "Õppimine",
     "browseAllDocs": "Sirvi kõiki dokumente",
-    "ai": "AI"
+    "ai": "Tehisintellekt",
+    "industries": {
+      "label": "Valdkonnad",
+      "overview": "Kõik valdkonnad",
+      "sectors": {
+        "publicSector": "Avalik sektor",
+        "healthcare": "Haiglad ja kliinikud",
+        "financialServices": "Pangad ja finantsteenused"
+      }
+    }
   },
   "newsletter": {
     "title": "Uudiskiri",
@@ -233,7 +242,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "Klooni tootmiskeskkond sekunditega"
+          "title": "Klooni tootmine sekunditega"
         }
       },
       "infrastructureCosts": {
@@ -243,42 +252,42 @@
       },
       "productionParity": {
         "hero": {
-          "title": "Arenduskeskkonnad, mis vastavad tootmisele. Täpselt."
+          "title": "Silu tootmise töötaval koopial"
         }
       },
       "integrations": {
         "hero": {
-          "title": "Ühenda oma olemasoleva töövooguga"
+          "title": "Forgi tootmine igas CI käivituses"
         }
       },
       "immutableBackups": {
         "hero": {
-          "title": "Varukoopiad, mida häkitud server kustutada ei saa"
+          "title": "Häkitud server ei saa varukoopiaid kustutada ja kustutamine ootab vaikimisi 7 päeva"
         }
       },
       "migrationSafety": {
         "hero": {
-          "title": "Migreeri turvaliselt – andmeid ei paljastuks"
+          "title": "Migreeri turvaliselt, andmeid paljastamata"
         }
       },
       "instantRecovery": {
         "hero": {
-          "title": "Täieliku keskkonna taastamine minutitega"
+          "title": "Saa kogu seadistus tagasi viimasest varukoopiast"
         }
       },
       "safeOsTesting": {
         "hero": {
-          "title": "Testi uuendusi ilma riskita"
+          "title": "Proovi uuendust koopial enne, kui töötav rakendus selle saab"
         }
       },
       "retentionCompliance": {
         "hero": {
-          "title": "Hoidke andmeid nii kaua, kui seadus nõuab"
+          "title": "Hoia varukoopiaid nii kaua, kui sinu poliitika ütleb"
         }
       },
       "cloudOutageProtection": {
         "hero": {
-          "title": "Kui AWS läheb alla, teie ei lähe"
+          "title": "Kui pilv kukub ära, taasta teises."
         }
       },
       "failoverTesting": {
@@ -303,27 +312,27 @@
       },
       "encryption": {
         "hero": {
-          "title": "Teie võtmed. Teie krüpteerimine. Ilma eranditeta."
+          "title": "Iga hoidla lukustatud oma võtmega"
         }
       },
       "continuousSecurityTesting": {
         "hero": {
-          "title": "Testa turvalisust pidevalt. Mitte aastase intervalliga."
+          "title": "Kontrolli iga rakendust uute turvateadete vastu, mitte kord aastas"
         }
       },
       "auditTrail": {
         "hero": {
-          "title": "Iga tegevus logitud. Mitte midagi peidetud."
+          "title": "Iga muudatuse logi, kus iga muudetud rida on nähtav"
         }
       },
       "dataSovereignty": {
         "hero": {
-          "title": "Suveräänne arhitektuuri järgi, mitte sertifikaadi järgi."
+          "title": "Võtmed sinu käes, serverid sinu valitud, ELi operaator"
         }
       },
       "rapidRecovery": {
         "hero": {
-          "title": "Taasta minutitega. Mitte päevadega."
+          "title": "Taasta enne rünnakut olnud seis umbes minutiga"
         }
       },
       "kubernetesClusterMobility": {
@@ -333,7 +342,7 @@
       },
       "vendorLockIn": {
         "hero": {
-          "title": "Teie taristu. Teie valik. Alati."
+          "title": "Vii töötav rakendus ühe käsuga teise pakkuja juurde"
         }
       }
     }

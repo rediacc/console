@@ -151,7 +151,7 @@
         "cta": "Nasıl çalıştığını görün"
       },
       "cto": {
-        "tagline": "TCO'yu %60 azaltın. Kendi donanımınızda ölçeklendirin.",
+        "tagline": "Verilerinizi dönüştürmeden sağlayıcı değiştirin. Geri yüklemeleri yedek bir makinede deneyin.",
         "cta": "Demo planlayın"
       },
       "ceo": {
@@ -167,7 +167,16 @@
     "account": "Hesap",
     "learn": "Öğrenme",
     "browseAllDocs": "Tüm dokümanları görüntüle",
-    "ai": "AI"
+    "ai": "AI",
+    "industries": {
+      "label": "Sektörler",
+      "overview": "Tüm sektörler",
+      "sectors": {
+        "publicSector": "Kamu sektörü",
+        "healthcare": "Hastaneler ve klinikler",
+        "financialServices": "Bankalar ve finansal hizmetler"
+      }
+    }
   },
   "newsletter": {
     "title": "Haberler",
@@ -233,7 +242,7 @@
       },
       "environmentCloning": {
         "hero": {
-          "title": "Üretim ortamını saniyeler içinde klonlayın"
+          "title": "Üretimi saniyeler içinde klonlayın"
         }
       },
       "infrastructureCosts": {
@@ -243,17 +252,17 @@
       },
       "productionParity": {
         "hero": {
-          "title": "Üretim ortamıyla birebir eşleşen geliştirme ortamları."
+          "title": "Üretimin çalışan bir kopyasında hata ayıklayın"
         }
       },
       "integrations": {
         "hero": {
-          "title": "Mevcut iş akışınıza bağlanın"
+          "title": "Her CI çalıştırmasında üretimi fork'layın"
         }
       },
       "immutableBackups": {
         "hero": {
-          "title": "Ele geçirilmiş bir sunucunun silemeyeceği yedekler"
+          "title": "Ele geçirilen bir sunucu yedekleri silemez ve silme işlemi varsayılan olarak 7 gün bekler"
         }
       },
       "migrationSafety": {
@@ -263,22 +272,22 @@
       },
       "instantRecovery": {
         "hero": {
-          "title": "Dakikalar içinde tam ortam kurtarma"
+          "title": "Tüm kurulumu son yedekten geri alın"
         }
       },
       "safeOsTesting": {
         "hero": {
-          "title": "Güncellemeleri risksiz test edin"
+          "title": "Bir güncellemeyi canlı uygulama almadan önce bir kopyada deneyin"
         }
       },
       "retentionCompliance": {
         "hero": {
-          "title": "Verilerinizi yasanın gerektirdiği sürece saklayın"
+          "title": "Yedekleri politikanızın dediği süre kadar saklayın"
         }
       },
       "cloudOutageProtection": {
         "hero": {
-          "title": "AWS çökünce siz çökmezsiniz"
+          "title": "Bir bulut çöktüğünde, bir başkasında geri yükleyin."
         }
       },
       "failoverTesting": {
@@ -288,7 +297,7 @@
       },
       "backupVerification": {
         "hero": {
-          "title": "Yedeğin geri yüklendiğini ihtiyaç duymadan önce kanıtlayın"
+          "title": "Bir yedeğin geri yüklendiğini, ihtiyaç duymadan önce kanıtlayın"
         }
       },
       "vulnerabilityManagement": {
@@ -298,32 +307,32 @@
       },
       "aiPentesting": {
         "hero": {
-          "title": "Üretimi klonlayın. Kopyaya saldırın."
+          "title": "Canlı ortamı klonlayın. Kopyaya saldırın."
         }
       },
       "encryption": {
         "hero": {
-          "title": "Sizin anahtarlarınız. Sizin şifrelemeniz. İstisnasız."
+          "title": "Her depo kendi anahtarıyla kilitli"
         }
       },
       "continuousSecurityTesting": {
         "hero": {
-          "title": "Güvenliği sürekli test edin. Yılda bir değil."
+          "title": "Her uygulamayı yılda bir kez değil, yeni güvenlik uyarılarına karşı kontrol edin"
         }
       },
       "auditTrail": {
         "hero": {
-          "title": "Her eylem kaydedilir. Hiçbir şey gizlenmez."
+          "title": "Her değişikliğin günlüğü, düzenlenen her satır ortada"
         }
       },
       "dataSovereignty": {
         "hero": {
-          "title": "Sertifikayla değil, mimariyle egemen."
+          "title": "Anahtarlar sizde, sunucuları siz seçersiniz, işletmeci AB'den"
         }
       },
       "rapidRecovery": {
         "hero": {
-          "title": "Günler değil dakikalar içinde kurtarın."
+          "title": "Saldırıdan öncesine yaklaşık bir dakikada geri yükleyin"
         }
       },
       "kubernetesClusterMobility": {
@@ -333,7 +342,7 @@
       },
       "vendorLockIn": {
         "hero": {
-          "title": "Sizin altyapınız. Sizin seçiminiz. Her zaman."
+          "title": "Çalışan bir uygulamayı tek komutla başka bir sağlayıcıya taşıyın"
         }
       }
     }

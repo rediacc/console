@@ -151,7 +151,7 @@
         "cta": "Voir comment ça marche"
       },
       "cto": {
-        "tagline": "Réduisez le TCO de 60 %. Évoluez sur votre matériel.",
+        "tagline": "Quittez un fournisseur sans convertir vos données. Répétez les restaurations sur une machine de rechange.",
         "cta": "Planifier une démo"
       },
       "ceo": {
@@ -167,7 +167,16 @@
     "account": "Compte",
     "learn": "Apprendre",
     "browseAllDocs": "Voir toute la documentation",
-    "ai": "IA"
+    "ai": "IA",
+    "industries": {
+      "label": "Secteurs",
+      "overview": "Tous les secteurs",
+      "sectors": {
+        "publicSector": "Secteur public",
+        "healthcare": "Hôpitaux et cliniques",
+        "financialServices": "Banques et services financiers"
+      }
+    }
   },
   "newsletter": {
     "title": "Newsletter",
@@ -243,17 +252,17 @@
       },
       "productionParity": {
         "hero": {
-          "title": "Des environnements de développement identiques à la production. Exactement."
+          "title": "Déboguez sur une copie en marche de la production"
         }
       },
       "integrations": {
         "hero": {
-          "title": "Intégrez-vous à votre workflow existant"
+          "title": "Forkez la production à chaque exécution de CI"
         }
       },
       "immutableBackups": {
         "hero": {
-          "title": "Des sauvegardes qu'un serveur piraté ne peut pas supprimer"
+          "title": "Un serveur piraté ne peut pas supprimer les sauvegardes, et une suppression attend 7 jours par défaut"
         }
       },
       "migrationSafety": {
@@ -263,22 +272,22 @@
       },
       "instantRecovery": {
         "hero": {
-          "title": "Récupération complète d’environnement en quelques minutes"
+          "title": "Retrouvez toute la configuration à partir de la dernière sauvegarde"
         }
       },
       "safeOsTesting": {
         "hero": {
-          "title": "Testez les mises à jour sans risque"
+          "title": "Essayez une mise à jour sur une copie avant que l'application en production la reçoive"
         }
       },
       "retentionCompliance": {
         "hero": {
-          "title": "Conservez vos données aussi longtemps que la loi l’exige"
+          "title": "Conservez les sauvegardes aussi longtemps que votre politique l'exige"
         }
       },
       "cloudOutageProtection": {
         "hero": {
-          "title": "Quand AWS tombe en panne, pas vous"
+          "title": "Quand un cloud tombe, restaurez sur un autre."
         }
       },
       "failoverTesting": {
@@ -303,27 +312,27 @@
       },
       "encryption": {
         "hero": {
-          "title": "Vos clés. Votre chiffrement. Sans exception."
+          "title": "Chaque dépôt verrouillé par sa propre clé"
         }
       },
       "continuousSecurityTesting": {
         "hero": {
-          "title": "Testez la sécurité en continu. Pas annuellement."
+          "title": "Vérifiez chaque application face aux nouveaux avis, pas une fois par an"
         }
       },
       "auditTrail": {
         "hero": {
-          "title": "Chaque action journalisée. Rien de caché."
+          "title": "Un journal de chaque changement, où toute ligne modifiée se voit"
         }
       },
       "dataSovereignty": {
         "hero": {
-          "title": "Souverain par architecture, pas par certificat."
+          "title": "Les clés de votre côté, les serveurs de votre choix, un opérateur européen"
         }
       },
       "rapidRecovery": {
         "hero": {
-          "title": "Récupérez en minutes. Pas en jours."
+          "title": "Restaurez l'état d'avant l'attaque en une minute environ"
         }
       },
       "kubernetesClusterMobility": {
@@ -333,7 +342,7 @@
       },
       "vendorLockIn": {
         "hero": {
-          "title": "Votre infrastructure. Votre choix. Toujours."
+          "title": "Déplacez une application en marche vers un autre fournisseur avec une seule commande"
         }
       }
     }
