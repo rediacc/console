@@ -6913,16 +6913,16 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 5,
+      "open": 4,
+      "done": 6,
       "open_sigs": [
-        "4012004c",
         "595e4cd4",
         "7ae9c250",
         "95d4effc",
         "d147c66f"
       ],
       "done_sigs": [
+        "4012004c",
         "65406b98",
         "a92f8fe9",
         "c8feb8c2",

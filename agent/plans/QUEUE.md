@@ -422,8 +422,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 25 of 202.
-- Boxes done: 2550 of 3375 (75%).
-- Boxes open: 825.
+- Boxes done: 2551 of 3375 (75%).
+- Boxes open: 824.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -627,7 +627,7 @@ Promoted, from the plan files:
 | 198 | PLAN-openbao-migration.md | 2/10 | 8 open |
 | 199 | PLAN-local-load-github-feed.md | 5/12 | 7 open |
 | 200 | PLAN-machine-access-approvals.md | 6/29 | 23 open |
-| 201 | PLAN-writer-chains-and-floor.md | 5/10 | 5 open |
+| 201 | PLAN-writer-chains-and-floor.md | 6/10 | 4 open |
 | 202 | PLAN-route-selftests-through-controls-lib.md | 0/5 | 5 open |
 <!-- queue:progress:end -->
 
