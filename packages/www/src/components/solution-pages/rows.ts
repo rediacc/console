@@ -27,7 +27,18 @@ export type RowPicture =
   | { kind: 'diagram'; key: string; slug?: string }
   | ({ kind: 'run' } & StillPicture);
 
-export type LegendTone = 'muted' | 'original' | 'fork' | 'progress' | 'warning' | 'done' | 'failed';
+export type LegendTone =
+  | 'muted'
+  | 'original'
+  | 'fork'
+  | 'progress'
+  | 'warning'
+  | 'waiting'
+  | 'done'
+  | 'failed';
+
+/** A legend item: its tone, its words and, for a kit scene, the line style its role is drawn with. */
+export type LegendItem = { tone: LegendTone; text: string; line?: 'solid' | 'dashed' | 'struck' };
 
 /** A row's picture, ready to draw: a run at rest, or a diagram with its alt and legend. */
 export type ResolvedRowPicture =
@@ -37,7 +48,7 @@ export type ResolvedRowPicture =
       slug: string;
       diagramKey: string;
       alt: string;
-      legend: { tone: LegendTone; text: string }[] | undefined;
+      legend: LegendItem[] | undefined;
     };
 
 export interface ShowcaseRow {
@@ -225,9 +236,7 @@ function diagramOf(
     | undefined;
   // A diagram without its alt is not drawn: the picture's words are its only text (operator ruling L4).
   if (typeof node?.alt !== 'string' || node.alt.length === 0) return undefined;
-  const legend = Array.isArray(node.legend)
-    ? (node.legend as { tone: LegendTone; text: string }[])
-    : undefined;
+  const legend = Array.isArray(node.legend) ? (node.legend as LegendItem[]) : undefined;
   return { kind: 'diagram', slug, diagramKey, alt: node.alt, legend };
 }
 
