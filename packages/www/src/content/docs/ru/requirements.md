@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ru
-sourceHash: "18420e7e33cfeb06"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b8b4753d2bab81c4"
+sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 ---
 
 # Требования
@@ -67,6 +67,15 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 ### Что устанавливает настройка
 
 `rdc machine setup` устанавливает Docker, containerd, cryptsetup и бинарный файл `renet`. Ничего из этого вручную устанавливать не нужно. С `--offline` Docker и его инструменты должны уже присутствовать.
+
+**Больше одной машины.** Для начала достаточно одного сервера. Рост за его пределы занимает до четырёх шагов, каждый необязателен:
+
+1. **Один сервер.** `rdc machine setup` создаёт локальное хранилище данных: файловую систему btrfs на основе файла на собственном диске сервера. См. [Хранилища данных](/ru/docs/setup-datastore).
+2. **Несколько серверов.** `rdc repo push <repo> --to <machine>` копирует репозиторий на другой сервер, а `rdc repo migrate <repo> --to <machine>` переносит его туда, пока он продолжает работать. См. [Копии между машинами](/ru/docs/backup-restore-machine-copy) и [Перенос репозитория](/ru/docs/repositories-migrate).
+3. **Общее хранилище.** Хранилище данных на внешнем кластере Ceph распределяет данные по многим дискам и машинам. В каждый момент его держит одна машина, а `rdc datastore attach <datastore> --to <machine>` передаёт его другой, поэтому хранилище вышедшей из строя машины можно перехватить (`--force` отсекает держателя, который не отдал его чисто). См. [Общее хранилище на Ceph](/ru/docs/setup-datastore#use-ceph-for-shared-storage).
+4. **Кластеры.** `rdc cluster create` создаёт кластер Kubernetes (k3s). Если его тома лежат на Ceph, `rdc cluster fork` и `rdc cluster migrate` копируют или переносят весь работающий кластер на другие машины на том же хранилище Ceph. См. [Kubernetes](/ru/docs/kubernetes) и [Кластеры Kubernetes](/ru/docs/kubernetes-clusters).
+
+Каждая машина в кластере использует одну плавающую лицензию. См. [Слоты машин и кластеры](/ru/docs/subscription-licensing-slots#clusters).
 
 ## Локальные виртуальные машины
 
