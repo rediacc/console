@@ -3316,6 +3316,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-no-admin-role
 
+      - name: Check account provider logo assets
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npx tsx scripts/gates/check-account-provider-assets.ts --selftest && npx tsx scripts/gates/check-account-provider-assets.ts
+
       - name: Check scope registry audit
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-scope-audit
