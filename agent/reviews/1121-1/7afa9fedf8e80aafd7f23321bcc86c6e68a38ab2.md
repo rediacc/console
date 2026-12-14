@@ -22,4 +22,4 @@ Body-Sig: c3e31aa319504b56
 Anchor: in-diff
 Claim: The new pending-rebuild-mark branch (`if not target.with_name(... PENDING_SUFFIX).exists(): return`) changes when settle_snapshot returns, but no test covers it: the only new test holds the flock and never creates a pending mark, so a regression that returns early while a mark is pending would still pass the suite.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed a1f0f55437e5f8ef0272690eb109c9b317cff030 | d778be9d 2026-12-14T03:09:36Z
