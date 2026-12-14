@@ -62,6 +62,9 @@ class FakeLab:
     secret_fails: list[str] = dataclasses.field(default_factory=list)
     # company Worker -> the version it last rolled out; an absent one has no rollout row.
     caller_versions: dict[str, str] = dataclasses.field(default_factory=dict)
+    # The upload time per caller ("" when unknown) and the fix commit's time the proof compares it with.
+    uploaded: dict[str, str] = dataclasses.field(default_factory=dict)
+    fix_time: str = ""
     # The callers caller_version was asked about, in order.
     version_asked: list[str] = dataclasses.field(default_factory=list)
     # signer -> why it must not be stopped (bench_production declares a subscription).
@@ -172,6 +175,12 @@ class FakeLab:
         self._rec("caller_version")
         self.version_asked.append(caller)
         return self.caller_versions.get(caller, "0.9.1")
+
+    def caller_uploaded_at(self, caller: str) -> str:
+        return self.uploaded.get(caller, "")
+
+    def commit_time(self, commit: str) -> str:
+        return self.fix_time if commit else ""
 
     def signer_of(self, caller: str) -> str:
         return (
@@ -889,6 +898,32 @@ def test_signer_skips_a_stale_company_caller_by_name_and_judges_a_current_one() 
     assert rc == 0, lines
     assert not any(line.startswith("skipped") for line in lines)
     assert any("account-cabc123: a legitimate licence is issued" in line for line in lines)
+
+
+def test_signer_reads_a_current_label_with_an_upload_before_the_fix_as_stale() -> None:
+    """Finding 0f0682b0: a company Worker whose label is the current release but whose upload predates the fix commit runs old code; the upload time decides, and the output names that basis."""
+    lab = FakeLab(
+        uploaded={"account-cabc123": "2026-12-01T10:00:00Z"}, fix_time="2026-12-10T09:00:00+00:00"
+    )
+    rc, lines = run("signer", lab)
+    assert rc == 0, lines
+    skipped = [line for line in lines if line.startswith("skipped account-cabc123: signing:")]
+    assert len(skipped) == 1, lines
+    assert "uploaded 2026-12-01" in skipped[0]
+    assert "0.9.1" in skipped[0]
+    assert not any("legitimate licence" in line and "account-cabc123" in line for line in lines)
+    # control: an upload after the fix stays current, and the output names the upload-time basis
+    lab = FakeLab(
+        uploaded={"account-cabc123": "2026-12-11T10:00:00Z"}, fix_time="2026-12-10T09:00:00+00:00"
+    )
+    rc, lines = run("signer", lab)
+    assert rc == 0, lines
+    assert not any(line.startswith("skipped") for line in lines)
+    assert any("basis: upload time" in line for line in lines)
+    assert any("account-cabc123: a legitimate licence is issued" in line for line in lines)
+    # fallback: no upload time reads the label, and the skip says so
+    rc, lines = run("signer", FakeLab(caller_versions={"account-cabc123": "0.8.0"}))
+    assert any("basis: release label" in line for line in lines if line.startswith("skipped"))
 
 
 def test_signer_asks_no_version_of_a_shared_caller() -> None:

@@ -107,7 +107,9 @@ _GROUPS: dict[str, tuple[str, ...]] = {
         "fetch", "expected_worker", "region_hosts", "specific_hosts", "cert_log_names",
         "turnstile_domains",
     ),
-    "K2": ("target_version", "versions", "caller_version", "release"),
+    "K2": (
+        "target_version", "versions", "caller_version", "caller_uploaded_at", "commit_time", "release",
+    ),
     "V5": ("reset_release",),
     "V6": ("mint", "present"),
     "V7": (
@@ -414,6 +416,16 @@ class LiveLab:
         if row is None:
             return ""
         return str(self.versions([str(row["id"])]).get(str(row["id"]), ""))
+
+    def caller_uploaded_at(self, caller: str) -> str:
+        """When the caller's company Worker was last uploaded, or "" when it is no company's Worker."""
+        name = caller.removeprefix("account-")
+        if self._live_find(name) is None:
+            return ""
+        return worker_uploaded_at(caller)
+
+    def commit_time(self, commit: str) -> str:
+        return commit_time(commit)
 
     def caller_of(self, company: str) -> str:
         return "account-%s" % self._row(company)["name"]
@@ -2891,8 +2903,8 @@ def _json_value(text: str, open_ch: str) -> object:
     return best[1] if best else None
 
 
-def worker_versions(worker: str, *, run: Runner = run_process) -> list[str]:
-    """The 100% version of each deployment of `worker`, newest first, each version once."""
+def _deployments(worker: str, run: Runner) -> list[dict]:
+    """The deployments of `worker`, newest first (`wrangler deployments list --json`)."""
     argv = [*wrangler.ARGV, "deployments", "list", "--json", "--name", worker]
     done = run(argv, root().joinpath(*WRANGLER_REL), None)
     if done.rc != 0:
@@ -2902,18 +2914,34 @@ def worker_versions(worker: str, *, run: Runner = run_process) -> list[str]:
     data = _json_value(done.stdout, "[")
     if not isinstance(data, list):
         raise proof.LabError("wrangler deployments list printed no JSON list")
-    rows = sorted(
+    return sorted(
         (d for d in data if isinstance(d, dict)),
         key=lambda d: str(d.get("created_on", "")),
         reverse=True,
     )
+
+
+def worker_versions(worker: str, *, run: Runner = run_process) -> list[str]:
+    """The 100% version of each deployment of `worker`, newest first, each version once."""
     out: list[str] = []
-    for row in rows:
+    for row in _deployments(worker, run):
         for v in row.get("versions") or []:
             vid = str(v.get("version_id") or "") if isinstance(v, dict) else ""
             if vid and v.get("percentage") in (100, 100.0) and vid not in out:
                 out.append(vid)
     return out
+
+
+def worker_uploaded_at(worker: str, *, run: Runner = run_process) -> str:
+    """When the newest deployment of `worker` was created (its `created_on`), or "" when none carries one."""
+    rows = _deployments(worker, run)
+    return str(rows[0].get("created_on") or "") if rows else ""
+
+
+def commit_time(commit: str, *, run: Runner = run_process) -> str:
+    """The committer time (ISO 8601) of `commit` in this checkout, or "" when the commit is not in it."""
+    done = run(["git", "show", "-s", "--format=%cI", commit], None, None)
+    return done.stdout.strip() if done.rc == 0 else ""
 
 
 def put_version(worker: str, version_id: str, *, run: Runner = run_process) -> None:

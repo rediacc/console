@@ -114,6 +114,13 @@ STALE_SKIP = (
     "still SIGNER_FOREIGN_SUBSCRIPTION, its subscription id differs from the one onboarding now binds, "
     "so remove it with --delete-data and add it again"
 )
+# Why a company Worker is stale by upload time: the release label can be current while the deployed code predates a fix that is not released yet (bench company acme, release 4.0.1, deployed before the signer fix commit), so a label never proves the code. The proof compares the Worker's deployed upload time with the commit time of this fix, and reads the label only when either time is unknown.
+SIGNER_FIX_COMMIT = "1a83aded"
+STALE_BY_UPLOAD_SKIP = (
+    "its Worker was uploaded %s, before %s (the commit time of signer fix %s), so its answers describe "
+    "older code even though it reports %s; redeploy it with "
+    "`./run.sh enterprise release --bench --company <id>` and run the proof again"
+)
 # The bench region every bench company sits in, and the other bench signer region the bench form cuts first.
 BENCH_COMPANY_REGION = "eu"
 BENCH_OTHER_REGION = "us"
@@ -240,6 +247,8 @@ class Lab(Protocol):
     def target_version(self) -> str: ...
     def versions(self, targets: Sequence[str]) -> dict[str, str]: ...
     def caller_version(self, caller: str) -> str: ...
+    def caller_uploaded_at(self, caller: str) -> str: ...
+    def commit_time(self, commit: str) -> str: ...
     def release(
         self,
         *,
@@ -538,6 +547,17 @@ def _no_key_on_account(lab: Lab, p: Proof, *, bench: bool) -> None:
         p.check(f"{s} holds {PRIVATE_KEY}", ok=PRIVATE_KEY in held, detail="absent")
 
 
+def _parse_time(text: str) -> datetime.datetime | None:
+    """A UTC-aware time from an ISO-8601 string, or None when it is empty or unparseable."""
+    try:
+        when = datetime.datetime.fromisoformat(text) if text else None
+    except ValueError:
+        return None
+    if when is not None and when.tzinfo is None:
+        when = when.replace(tzinfo=datetime.UTC)
+    return when
+
+
 def _runs(running: str, target: str) -> bool:
     """Whether a Worker's recorded version is at least `target`; an empty or unparseable one is not."""
     try:
@@ -561,13 +581,31 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
         return
     target = lab.target_version()
     judged: list[str] = []
+    fix_time = _parse_time(lab.commit_time(SIGNER_FIX_COMMIT))
     for caller in callers:
         want = lab.expected_props(caller)
         if want.get("tier") == "enterprise":
             running = lab.caller_version(caller)
-            if not _runs(running, target):
+            uploaded = _parse_time(lab.caller_uploaded_at(caller))
+            if uploaded is not None and fix_time is not None:
+                if uploaded < fix_time:
+                    p.skip(
+                        f"{caller}: signing",
+                        STALE_BY_UPLOAD_SKIP
+                        % (
+                            uploaded.isoformat(),
+                            fix_time.isoformat(),
+                            SIGNER_FIX_COMMIT,
+                            running or "no recorded version",
+                        ),
+                    )
+                    continue
+                p.check(f"{caller}: its Worker is current (basis: upload time)", ok=True)
+            elif not _runs(running, target):
                 p.skip(
-                    f"{caller}: signing", STALE_SKIP % (running or "no recorded version", target)
+                    f"{caller}: signing",
+                    STALE_SKIP % (running or "no recorded version", target)
+                    + " (basis: release label, no upload time or fix commit time known)",
                 )
                 continue
         judged.append(caller)
