@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: tr
-sourceHash: "da431d9a5449310c"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "7ffde01b9485581f"
+sourceCommit: "879f55282c54db448d05af356d2527a8995f861f"
 ---
 
 Rediacc müşterinin kendi makinelerinde çalışır. Depo verileri fork'lar, yedekler ve dağıtımlar sırasında bu makinelerde kalır ve müşteri hem veri sorumlusu hem veri işleyendir. Bu bölümdeki sayfalar Rediacc'ın teknik yeteneklerini, resmi metne bağlantılarla birlikte belirli düzenlemelerle eşleştirir.
@@ -36,7 +36,7 @@ Her çerçeve sayfası aynı yeteneklere geri eşlenir.
 - **Yalıtım.** Her depo kendi ağına sahip kendi Docker daemon'unda çalışır; bu yüzden farklı depoların konteynerleri iletişim kurmaz.
 - **Yerel fork'lar.** `rdc repo fork`, ağ aktarımı olmadan aynı makinede copy-on-write bir kopya yapar.
 - **Şifreli yedek.** `rdc repo push` ve `rdc repo pull`, şifreli birimleri SSH üzerinden taşır. Bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations).
-- **Denetim günlüğü.** Kimlik doğrulama, API token'ları, yapılandırma deposu işlemleri, lisanslama ve CLI makine işlemleri kaydedilir. Organizasyon yöneticileri bunları portal etkinlik sayfasından okur ve dışa aktarır.
+- **Denetim günlüğü.** Kimlik doğrulama, API token'ları, yapılandırma deposu işlemleri, lisanslama ve CLI makine işlemleri kaydedilir. Organizasyon yöneticileri bunları portal etkinlik sayfasından okur; dışa aktarma, istek üzerine destek aracılığıyla sağlanır.
 - **İsteğe bağlı yapılandırma deposu.** Yapılandırmalar yüklenmeden önce istemcide şifrelenir ve sunucu yalnızca şifreli veri tutar. Bkz. [Yapılandırma Depolama](/en/docs/config-storage).
 - **Olay kanıtı.** Ücretli planlar depo başına ağ akışı kayıtları, bir soruşturma zaman çizelgesi ve olay sayaçları ekler. Bkz. [Olay Müdahalesi](/en/docs/incident-response).
 

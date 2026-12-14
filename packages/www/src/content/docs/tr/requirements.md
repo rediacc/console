@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: tr
-sourceHash: "18420e7e33cfeb06"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b8b4753d2bab81c4"
+sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 ---
 
 # Gereksinimler
@@ -67,6 +67,15 @@ Kurulum özel bir SELinux politikası veya AppArmor profili yüklemez. Depo kont
 ### Kurulum tarafından yüklenenler
 
 `rdc machine setup`, Docker'ı, containerd'yi, cryptsetup'ı ve `renet` ikili dosyasını yükler. Hiçbirinin elle kurulması gerekmez. `--offline` ile Docker ve araçları zaten mevcut olmalıdır.
+
+**Birden fazla makine.** Başlamak için tek sunucu yeterlidir. Bunun ötesine geçmek, her biri isteğe bağlı en fazla dört adım gerektirir:
+
+1. **Tek sunucu.** `rdc machine setup`, sunucunun kendi diskinde dosya tabanlı bir btrfs dosya sistemi olan yerel bir datastore oluşturur. Bkz. [Datastore'lar](/en/docs/setup-datastore).
+2. **Birkaç sunucu.** `rdc repo push <repo> --to <machine>` bir depoyu başka bir sunucuya kopyalar, `rdc repo migrate <repo> --to <machine>` ise depoyu çalışmaya devam ederken oraya taşır. Bkz. [Makineden Makineye Kopyalar](/en/docs/backup-restore-machine-copy) ve [Bir depoyu taşıma](/en/docs/repositories-migrate).
+3. **Paylaşılan depolama.** Harici bir Ceph kümesindeki datastore, verisini birçok diske ve makineye yayar. Onu aynı anda tek makine tutar ve `rdc datastore attach <datastore> --to <machine>` onu başka bir makineye taşır; böylece arızalanan bir makinenin depolaması devralınabilir (`--force`, onu temiz biçimde bırakmayan bir tutucuyu devre dışı bırakır). Bkz. [Paylaşılan depolama için Ceph kullanma](/en/docs/setup-datastore#use-ceph-for-shared-storage).
+4. **Kümeler.** `rdc cluster create` bir Kubernetes (k3s) kümesi oluşturur. Birimleri Ceph üzerindeyse `rdc cluster fork` ve `rdc cluster migrate`, çalışan bir kümenin tamamını aynı Ceph depolamasındaki başka makinelere kopyalar veya taşır. Bkz. [Kubernetes](/en/docs/kubernetes) ve [Kubernetes kümeleri](/en/docs/kubernetes-clusters).
+
+Bir kümedeki her makine bir yüzer lisans kullanır. Bkz. [Makine Slotları ve Kümeler](/en/docs/subscription-licensing-slots#clusters).
 
 ## Yerel sanal makineler
 
