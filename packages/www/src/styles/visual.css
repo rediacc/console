@@ -305,39 +305,70 @@
 
 .vk-swatch {
   flex: none;
+  box-sizing: border-box;
   width: 10px;
   height: 10px;
   border-radius: 3px;
+  background: var(--vk-swatch-ink);
 }
 
-/* Swatches match the run legend (the portal's run animations): teal original, purple fork or copy,
-   blue in progress, amber warning or waiting, green done, red failed, grey retired or encrypted. */
+/* Swatches match the run legend (the portal's run animations) and the visual kit's ROLE_TONE map: teal original,
+   purple fork or copy, blue in progress, amber filled for keys and secrets (warning), amber outline for stale or
+   waiting, green done, red failed, grey retired or encrypted. */
 .vk-swatch--muted {
-  background: var(--run-cancelled);
+  --vk-swatch-ink: var(--run-cancelled);
 }
 
 .vk-swatch--original {
-  background: var(--run-original);
+  --vk-swatch-ink: var(--run-original);
 }
 
 .vk-swatch--fork {
-  background: var(--run-fork);
+  --vk-swatch-ink: var(--run-fork);
 }
 
 .vk-swatch--progress {
-  background: var(--run-progress);
+  --vk-swatch-ink: var(--run-progress);
 }
 
 .vk-swatch--warning {
-  background: var(--run-partial);
+  --vk-swatch-ink: var(--run-partial);
+}
+
+.vk-swatch--waiting {
+  --vk-swatch-ink: var(--run-partial);
+
+  border: 2px solid var(--vk-swatch-ink);
+  background: none;
 }
 
 .vk-swatch--done {
-  background: var(--run-done);
+  --vk-swatch-ink: var(--run-done);
 }
 
 .vk-swatch--failed {
-  background: var(--run-failed);
+  --vk-swatch-ink: var(--run-failed);
+}
+
+/* The kit's line styles, one meaning each: dashed (being created or shared) is a short dashed stroke, struck
+   (removed) an outline crossed by one diagonal. */
+.vk-swatch--dashed {
+  width: 16px;
+  height: 0;
+  border: none;
+  border-top: 2px dashed var(--vk-swatch-ink);
+  border-radius: 0;
+  background: none;
+}
+
+.vk-swatch--struck {
+  border: 2px solid var(--vk-swatch-ink);
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    var(--vk-swatch-ink) calc(50% - 1px) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
 }
 
 /* ---- RunCardMock ---- */

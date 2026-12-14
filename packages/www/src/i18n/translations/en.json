@@ -9529,11 +9529,13 @@
           },
           {
             "tone": "fork",
-            "text": "A copy per task, own changes only"
+            "text": "A copy per task, own changes only",
+            "line": "dashed"
           },
           {
             "tone": "muted",
-            "text": "Finished: the copy is deleted"
+            "text": "Finished: the copy is deleted",
+            "line": "struck"
           }
         ]
       },
@@ -10040,7 +10042,7 @@
             "text": "A copy made now"
           },
           {
-            "tone": "warning",
+            "tone": "waiting",
             "text": "Not started: no memory, almost no disk"
           },
           {

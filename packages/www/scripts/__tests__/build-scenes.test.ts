@@ -11,6 +11,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+// The kit's legend helper is pure TypeScript (no React, no alias), so the test reads it by path.
+import { type LegendDiff, legendDiff } from '../../../../private/account/ui/src/visual-kit/legend';
 import { MECHANISM_PICTURES } from '../../src/components/solution-pages/mechanism';
 import { diagramSlug, ROW_PICTURES } from '../../src/components/solution-pages/rows';
 
@@ -23,6 +25,7 @@ interface Reported {
   id: string;
   issues: { rule: string; at: string; message: string }[];
   figures: string[];
+  legend: { role: string; line?: string; text: string }[];
 }
 
 const report = JSON.parse(
@@ -69,6 +72,18 @@ function rowsShowing(slug: string): Use[] {
 const isMechanism = (slug: string) =>
   Object.values(MECHANISM_PICTURES).some((m) => m.kind === 'diagram' && m.slug === slug);
 
+/** Every catalog key whose words go with diagram `slug` (row pictures and mechanism pictures). */
+function diagramKeys(slug: string): string[] {
+  const keys = new Set<string>();
+  for (const rows of Object.values(ROW_PICTURES))
+    for (const picture of Object.values(rows))
+      if (picture.kind === 'diagram' && (picture.slug ?? diagramSlug(picture.key)) === slug)
+        keys.add(picture.key);
+  for (const m of Object.values(MECHANISM_PICTURES))
+    if (m.kind === 'diagram' && m.slug === slug) keys.add(m.diagramKey);
+  return [...keys].sort((a, b) => a.localeCompare(b));
+}
+
 const words = (s: string) => s.replace(/ /g, ' ');
 
 describe('scene-drawn diagrams', () => {
@@ -100,6 +115,30 @@ describe('scene-drawn diagrams', () => {
       }
     }
   );
+
+  it.each(report.map((r) => [r.id, r] as const))(
+    '%s: the catalog legend has one entry per scene legend item',
+    (_, r) => {
+      const keys = diagramKeys(r.id);
+      expect(keys.length, `${r.id} has no catalog key`).toBeGreaterThan(0);
+      for (const key of keys) {
+        const entries = at(en, `visual.diagrams.${key}.legend`);
+        expect(Array.isArray(entries), `visual.diagrams.${key}.legend is missing`).toBe(true);
+        const diffs: LegendDiff[] = legendDiff(
+          r.legend as Parameters<typeof legendDiff>[0],
+          entries as Parameters<typeof legendDiff>[1]
+        );
+        expect(diffs.filter((d) => d.kind === 'count')).toEqual([]);
+      }
+    }
+  );
+
+  it('the build takes the picture from the kit (staticSvg) and needs no global React', () => {
+    const src = readFileSync(path.join(WWW, SCRIPT), 'utf8');
+    expect(src).toContain('staticSvg(');
+    expect(src).not.toMatch(/globalThis/);
+    expect(src).not.toMatch(/\.match\(\/<svg/);
+  });
 
   it('build-scenes --check is clean (the committed SVGs are the build output)', () => {
     const run = spawnSync(TSX, [SCRIPT, '--check'], {

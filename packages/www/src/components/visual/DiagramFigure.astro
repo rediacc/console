@@ -19,7 +19,12 @@ interface Props {
   slug: string;
   alt: string;
   caption?: string;
-  legend?: { tone: 'muted' | 'original' | 'fork' | 'progress' | 'warning' | 'done' | 'failed'; text: string }[];
+  legend?: {
+    tone: 'muted' | 'original' | 'fork' | 'progress' | 'warning' | 'waiting' | 'done' | 'failed';
+    text: string;
+    /** The kit line style the item's role is drawn with (a scene's legend `line`); solid when absent. */
+    line?: 'solid' | 'dashed' | 'struck';
+  }[];
 }
 
 const { slug, alt, caption, legend = [] } = Astro.props;
@@ -43,9 +48,11 @@ const toneClass = {
   fork: 'vk-swatch--fork',
   progress: 'vk-swatch--progress',
   warning: 'vk-swatch--warning',
+  waiting: 'vk-swatch--waiting',
   done: 'vk-swatch--done',
   failed: 'vk-swatch--failed',
 };
+const lineClass = { solid: undefined, dashed: 'vk-swatch--dashed', struck: 'vk-swatch--struck' };
 const hasCaption = Boolean(caption) || legend.length > 0;
 ---
 
@@ -60,7 +67,10 @@ const hasCaption = Boolean(caption) || legend.length > 0;
             <ol class="vk-legend">
               {legend.map((item) => (
                 <li class="vk-legend__item">
-                  <span class:list={['vk-swatch', toneClass[item.tone]]} aria-hidden="true" />
+                  <span
+                    class:list={['vk-swatch', toneClass[item.tone], item.line && lineClass[item.line]]}
+                    aria-hidden="true"
+                  />
                   <span>{item.text}</span>
                 </li>
               ))}

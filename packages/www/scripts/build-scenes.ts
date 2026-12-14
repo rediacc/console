@@ -3,9 +3,9 @@
  * Writes the textless diagrams that are drawn from visual-kit scene files (agent plan "one visual system", step 3).
  *
  * Each `src/scenes/<group>/<diagram-id>.ts` exports `scene: Scene` (@rediacc/account-ui/visual-kit). The build
- * validates it with the kit's validate() (any issue fails the build), renders the settled frame with
- * frame(scene) and react-dom/server, and writes the picture alone to src/assets/images/diagrams/<diagram-id>.svg with
- * the root DiagramFigure inlines today (the same attributes build-diagrams.mjs writes). The picture paints from the
+ * validates it with the kit's validate() (any issue fails the build), renders the kit's staticSvg(scene) (the settled
+ * picture alone, with the root attributes build-diagrams.mjs writes and DiagramFigure inlines) with react-dom/server,
+ * and writes it to src/assets/images/diagrams/<diagram-id>.svg. The picture paints from the
  * kit roles, `var(--vk-<role>,var(--run-<token>))`, which the `.rdui` root declares in light and dark
  * (tokens.generated.css, imported by DiagramFigure), so the SVG follows the theme and must stay inline.
  *
@@ -22,14 +22,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
-import { frame, type Issue, type Scene, validate } from '@rediacc/account-ui/visual-kit';
-import * as React from 'react';
+import { type Issue, type Scene, staticSvg, validate } from '@rediacc/account-ui/visual-kit';
 import { renderToStaticMarkup } from 'react-dom/server';
-
-// The kit's .tsx files sit outside this package's tsconfig, so tsx compiles their JSX with the classic transform
-// (React.createElement); the kit reads React from the global scope here. A kit `@jsxImportSource` pragma would
-// make this unnecessary.
-(globalThis as { React?: typeof React }).React = React;
 
 const WWW = path.resolve(import.meta.dirname, '..');
 export const SCENES_DIR = path.join(WWW, 'src/scenes');
@@ -77,21 +71,12 @@ export function buildIssues(scene: Scene, file: SceneFile): Issue[] {
   return out;
 }
 
-const ROOT_ATTRS =
-  'xmlns="http://www.w3.org/2000/svg" width="1200" height="675" fill="none" stroke-linecap="round" ' +
-  'stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block;width:100%;height:auto"';
-
-/** The settled frame as a standalone SVG: the kit's picture without its HTML wrapper, legend and description. */
+/** The settled frame as a standalone SVG file: the kit's staticSvg(scene), one trailing newline. */
 export function renderScene(scene: Scene): string {
-  const html = renderToStaticMarkup(frame(scene));
-  const svgs = html.match(/<svg\b[^>]*>[\s\S]*?<\/svg>/g) ?? [];
-  // The kit's legend draws one small <svg> per item after the picture; the picture is the first one.
-  const picture = svgs[0];
-  if (!picture) throw new Error(`${scene.id}: frame() drew no <svg>`);
-  const inner = picture.replace(/^<svg\b[^>]*>/, '').replace(/<\/svg>$/, '');
-  if (/<(?:text|tspan|foreignObject|image|script)\b/i.test(inner))
+  const svg = renderToStaticMarkup(staticSvg(scene));
+  if (/<(?:text|tspan|foreignObject|image|script)\b/i.test(svg))
     throw new Error(`${scene.id}: the picture holds text, an image or a script`);
-  return `<svg ${ROOT_ATTRS} viewBox="0 0 ${scene.w} ${scene.h}">${inner}</svg>\n`;
+  return `${svg}\n`;
 }
 
 export interface SceneResult extends SceneFile {
