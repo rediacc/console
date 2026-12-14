@@ -5539,3 +5539,19 @@ def test_needs_seed_names_a_nested_install_the_lockfile_outgrew(tmp_path):
         json.dumps({"packages": lock["packages"]}), encoding="utf-8"
     )
     assert lease_slim.needs_seed(root, tree, {}) == ""
+
+
+def test_never_by_a_gitlink_landing_commit_is_admitted_and_an_unrelated_chore_is_not(unlanded_tree):
+    """The gitlink commit a land writes (`chore(<sub>): land lease <id> commits`) carries no pick record, yet it is a landing; a plain `chore:` subject, or the phrase outside the first line, is not."""
+    repo = unlanded_tree
+    spike.write(repo.root / "gitlink", "x\n")
+    spike.commit_all(repo.root, "chore(account): land lease d778be9d-1594 commits")
+    landing = spike.must(repo.root, "rev-parse", "HEAD")
+    spike.write(repo.root / "other", "x\n")
+    spike.commit_all(repo.root, "chore: tidy\n\nchore(account): land lease d778be9d-1594 commits")
+    other = spike.must(repo.root, "rev-parse", "HEAD")
+    done = hold_until(repo, "--never", "--by", "commit:" + other[:12], "--reason", "superseded")
+    assert done.returncode == 1, done.stdout
+    assert "no landing" in done.stderr, done.stderr
+    done = hold_until(repo, "--never", "--by", "commit:" + landing[:12], "--reason", "superseded")
+    assert done.returncode == 0, done.stderr
