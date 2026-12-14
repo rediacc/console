@@ -88,7 +88,6 @@ export const SCOPE = [
   'packages/www/src/components/live',
   'packages/www/src/components/visual',
   'packages/www/src/components/solution-pages',
-  'packages/www/scripts/build-diagrams.mjs',
   'packages/www/scripts/build-scenes.ts',
   'packages/www/src/scenes',
 ] as const;
@@ -485,7 +484,8 @@ function controls(): ControlCase[] {
   }));
   const scope: [string, boolean][] = [
     ['private/account/ui/src/run-animations/families/x.tsx', true],
-    ['packages/www/scripts/build-diagrams.mjs', true],
+    ['packages/www/scripts/build-scenes.ts', true],
+    ['packages/www/scripts/build-diagrams.mjs', false],
     ['packages/www/src/scenes/fork.ts', true],
     ['private/account/ui/src/visual-kit/tokens.ts', false],
     ['packages/www/src/components/live/__tests__/x.test.tsx', false],

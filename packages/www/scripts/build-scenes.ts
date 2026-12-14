@@ -4,14 +4,14 @@
  *
  * Each `src/scenes/<group>/<diagram-id>.ts` exports `scene: Scene` (@rediacc/account-ui/visual-kit). The build
  * validates it with the kit's validate() (any issue fails the build), renders the kit's staticSvg(scene) (the settled
- * picture alone, with the root attributes build-diagrams.mjs writes and DiagramFigure inlines) with react-dom/server,
+ * picture alone, with the root attributes DiagramFigure inlines) with react-dom/server,
  * and writes it to src/assets/images/diagrams/<diagram-id>.svg. The picture paints from the
  * kit roles, `var(--vk-<role>,var(--run-<token>))`, which the `.rdui` root declares in light and dark
  * (tokens.generated.css, imported by DiagramFigure), so the SVG follows the theme and must stay inline.
  *
  * Pictures hold no text (operator ruling L4): a scene with labels fails. Its words (alt, legend) live in the catalog,
- * visual.diagrams.<key>. Files named `_*.ts` under src/scenes are shared helpers, not scenes. build-diagrams.mjs skips
- * every id this build owns (its SCENE_OWNED set reads the same folder).
+ * visual.diagrams.<key>. Files named `_*.ts` under src/scenes are shared helpers, not scenes. Every
+ * diagram is a scene (the hand-drawn build-diagrams.mjs was retired once the last one moved).
  *
  * Usage (from packages/www, so tsx reads its tsconfig paths):
  *   npx tsx scripts/build-scenes.ts            write every scene's SVG
