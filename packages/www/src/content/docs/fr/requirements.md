@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: fr
-sourceHash: "18420e7e33cfeb06"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b8b4753d2bab81c4"
+sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 ---
 
 # Prérequis
@@ -67,6 +67,15 @@ La configuration n'installe aucune politique SELinux ni aucun profil AppArmor pe
 ### Installé par la configuration
 
 `rdc machine setup` installe Docker, containerd, cryptsetup et le binaire `renet`. Aucun ne demande d'installation manuelle. Avec `--offline`, Docker et ses outils doivent déjà être présents.
+
+**Plus d'une machine.** Un seul serveur suffit pour commencer. Aller au-delà demande jusqu'à quatre étapes, chacune facultative :
+
+1. **Un serveur.** `rdc machine setup` crée un datastore local, un système de fichiers btrfs adossé à un fichier sur le disque propre du serveur. Voir [Datastores](/fr/docs/setup-datastore).
+2. **Plusieurs serveurs.** `rdc repo push <repo> --to <machine>` copie un dépôt vers un autre serveur, et `rdc repo migrate <repo> --to <machine>` l'y déplace pendant qu'il continue de tourner. Voir [Copies de machine à machine](/fr/docs/backup-restore-machine-copy) et [Migrer un dépôt](/fr/docs/repositories-migrate).
+3. **Stockage partagé.** Un datastore sur un cluster Ceph externe répartit ses données sur de nombreux disques et machines. Une seule machine le détient à la fois, et `rdc datastore attach <datastore> --to <machine>` le déplace vers une autre : le stockage d'une machine en panne peut ainsi être repris (`--force` écarte un détenteur qui ne l'a pas libéré proprement). Voir [Utiliser Ceph pour un stockage partagé](/fr/docs/setup-datastore#use-ceph-for-shared-storage).
+4. **Clusters.** `rdc cluster create` construit un cluster Kubernetes (k3s). Avec ses volumes sur Ceph, `rdc cluster fork` et `rdc cluster migrate` copient ou déplacent un cluster entier en marche vers d'autres machines sur le même stockage Ceph. Voir [Kubernetes](/fr/docs/kubernetes) et [Clusters Kubernetes](/fr/docs/kubernetes-clusters).
+
+Chaque machine d'un cluster utilise une licence flottante. Voir [Emplacements de machine et clusters](/fr/docs/subscription-licensing-slots#clusters).
 
 ## Machines virtuelles locales
 

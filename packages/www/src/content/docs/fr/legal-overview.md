@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: fr
-sourceHash: "da431d9a5449310c"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "7ffde01b9485581f"
+sourceCommit: "879f55282c54db448d05af356d2527a8995f861f"
 ---
 
 Rediacc s'exécute sur les propres machines du client. Les données des dépôts restent sur ces machines pendant les forks, les sauvegardes et les déploiements, et le client en est à la fois responsable du traitement et sous-traitant. Les pages de cette section mettent en correspondance les capacités techniques de Rediacc avec des réglementations précises, avec des liens vers le texte officiel.
@@ -36,7 +36,7 @@ Chaque page de cadre renvoie aux mêmes capacités.
 - **Isolation.** Chaque dépôt s'exécute dans son propre daemon Docker avec son propre réseau : les conteneurs de dépôts différents ne communiquent donc pas.
 - **Forks locaux.** `rdc repo fork` fait une copie en copie sur écriture sur la même machine, sans transfert réseau.
 - **Sauvegarde chiffrée.** `rdc repo push` et `rdc repo pull` déplacent des volumes chiffrés par SSH. Voir [Destinations de sauvegarde](/fr/docs/backup-destinations).
-- **Journal d'audit.** L'authentification, les tokens d'API, les opérations du stockage de configuration, les licences et les opérations de la CLI sur les machines sont enregistrés. Les administrateurs de l'organisation les lisent et les exportent depuis la page d'activité du portail.
+- **Journal d'audit.** L'authentification, les tokens d'API, les opérations du stockage de configuration, les licences et les opérations de la CLI sur les machines sont enregistrés. Les administrateurs de l'organisation les lisent sur la page d'activité du portail ; un export est fourni sur demande par l'intermédiaire du support.
 - **Stockage de configuration facultatif.** Les configurations sont chiffrées côté client avant l'envoi, et le serveur ne détient que du texte chiffré. Voir [Stockage de configuration](/fr/docs/config-storage).
 - **Preuves d'incident.** Les offres payantes ajoutent des enregistrements de flux réseau par dépôt, une chronologie d'investigation et des horloges d'incident. Voir [Réponse aux incidents](/fr/docs/incident-response).
 
