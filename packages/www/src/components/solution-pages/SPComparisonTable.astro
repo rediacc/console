@@ -31,6 +31,14 @@ interface Props {
    * (the solution page template, SolutionTemplate.astro). Default `section`: the section as before.
    */
   variant?: 'section' | 'disclosure';
+  /**
+   * `stack` (the sector pages, round 2 review fix 1): Rediacc in the last column, after the rivals, and on a phone
+   * each row becomes its own block, the capability over one line per product (its name, then its cell), so a table
+   * of long text cells reads at 390 px with nothing cut off. Default `scroll`: Rediacc right after the capability,
+   * and on a phone the row scrolls sideways under a sticky capability column (the solution and persona pages,
+   * whose cells are mostly ticks).
+   */
+  layout?: 'scroll' | 'stack';
 }
 
 const {
@@ -40,7 +48,9 @@ const {
   triggerLabel,
   popId,
   variant = 'section',
+  layout = 'scroll',
 } = Astro.props;
+const stacked = layout === 'stack';
 const bare = variant === 'disclosure';
 const Outer = bare ? 'div' : 'section';
 const cmpTitleId = `${popId}-title`;
@@ -82,11 +92,20 @@ function renderValue(val: string, ref?: number) {
 /**
  * A row's cells in the order drawn: Rediacc's (the last value in the catalog) right after the capability, then
  * the competitors' (pages review r2: on a phone the Rediacc column sat off-screen at the end of a scrolling row).
+ * A stacked table keeps the catalog's order, Rediacc last, since its phone layout leaves no column off-screen.
+ * Each cell carries its product's name for the stacked phone layout's per-line label.
  */
 function columnsOf(feature: Feature) {
-  const cells = feature.values.map((val, i) => ({ val, ref: feature.refs?.[i], ours: false }));
+  const cells = feature.values.map((val, i) => ({
+    val,
+    ref: feature.refs?.[i],
+    ours: false,
+    name: competitors[i] ?? '',
+  }));
   const ours = cells.pop();
-  return ours ? [{ ...ours, ours: true }, ...cells] : cells;
+  if (!ours) return cells;
+  const rediacc = { ...ours, ours: true, name: 'Rediacc' };
+  return stacked ? [...cells, rediacc] : [rediacc, ...cells];
 }
 ---
 
@@ -123,22 +142,23 @@ function columnsOf(feature: Feature) {
       role="region"
       aria-label={comparison.title}
     >
-    <table class="sp-comparison-table">
+    <table class:list={['sp-comparison-table', { 'sp-comparison-table--stack': stacked }]}>
       <thead>
         <tr>
           <th>{comparison.capabilityLabel}</th>
-          <th class="sp-comparison-ours">Rediacc</th>
+          {!stacked && <th class="sp-comparison-ours">Rediacc</th>}
           {competitors.map((name) => (
             <th>{name}</th>
           ))}
+          {stacked && <th class="sp-comparison-ours">Rediacc</th>}
         </tr>
       </thead>
       <tbody>
         {comparison.features.map((feature) => (
           <tr>
             <td>{feature.name}</td>
-            {columnsOf(feature).map(({ val, ref, ours }) => (
-              <td class={ours ? 'sp-comparison-ours' : undefined}>
+            {columnsOf(feature).map(({ val, ref, ours, name }) => (
+              <td class={ours ? 'sp-comparison-ours' : undefined} data-label={stacked ? name : undefined}>
                 <Fragment set:html={renderValue(val, ref)} />
               </td>
             ))}

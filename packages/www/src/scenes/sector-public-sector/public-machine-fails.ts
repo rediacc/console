@@ -5,7 +5,9 @@
  * `rdc datastore attach <datastore> --to <machine>`), packages/cli/src/commands/datastore.ts (attach relocates a
  * shared datastore), src/content/docs/en/backup-restore-machine-copy.md (`rdc repo push` copies a repository to
  * another machine). Round 1 review: the storage is drawn attached to the failed machine, and the copy is a solid
- * purple machine of its own (it already exists), no longer a dashed line out of the failed machine.
+ * purple machine of its own (it already exists), no longer a dashed line out of the failed machine. Round 2 review:
+ * the move is a step the team runs (one `rdc datastore attach`), not automatic, and the legend says so; no recovery
+ * time or data-loss figure is drawn or written, because none is measured.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -53,10 +55,10 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'danger', mark: 'cross', text: 'A machine fails' },
-    { role: 'flow', mark: 'arrow', text: 'Its shared storage moves to a healthy machine' },
+    { role: 'flow', mark: 'arrow', text: 'The team moves its shared storage over' },
     { role: 'copy', text: 'Or a copy made earlier, on another server' },
   ],
   timeline: [],
   description:
-    'A failed machine, crossed out, with locked shared storage attached below it; the storage moves to a healthy machine, and below that, a copy made earlier already sits on another server.',
+    'A failed machine, crossed out, with locked shared storage attached below it; the team moves the storage to a healthy machine, and below that, a copy made earlier already sits on another server.',
 };

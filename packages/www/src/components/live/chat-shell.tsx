@@ -5,6 +5,7 @@
  *
  * - `useChatTimeline`: the chat's state over time, on the player's autoplay and visibility (`host`, chat-host.ts).
  * - `ChatNav`: the step control under the bar (StepNav.tsx) with its scene ring, its jumps and its steps.
+ * - `useResultStep`: the chat's result as one more step after its last caption, held while paused.
  * - `ChatView`: the message list in its fading view, its worry's cloud and its passkey moment over it.
  * - `ChatBar`: the bar, a picture of the portal's input (inert, hidden from assistive technology).
  * - `useHoldMoment`: a held row's approve button and the passkey moment that presses it.
@@ -39,6 +40,7 @@ import { pairValues } from './regions';
 import { StepNav } from './StepNav';
 import type { SceneTimeline } from './scene-progress';
 import type { StepCaptions } from './step-captions';
+import { type ResultStep, stepTarget } from './use-autoplay';
 import { useRegionPair } from './use-region-pair';
 import { useSceneRing, useStateTimer } from './use-scene-ring';
 
@@ -92,9 +94,25 @@ export function useChatTimeline<S>(
 }
 
 /**
+ * The chat's result as a step of its own (sector pages round 2 capture: Next went from the last caption straight to
+ * the first, so a visitor stepping by hand never saw the "Result" line, and the line showed only in the last
+ * seconds of autoplay). A step past the last caption first shows the finished chat with its result (`ask`, given
+ * the finished chat's state); the timeline does not move, since the step paused autoplay, so the result stays until
+ * play is pressed or another step is taken. `asked` is true while the asked state is the one shown.
+ */
+export function useResultStep<S extends object>(state: S, final: boolean) {
+  const [askedAt, setAskedAt] = useState<S | undefined>(undefined);
+  return {
+    asked: final && askedAt !== undefined && askedAt === state,
+    ask: (at: S) => setAskedAt(() => at),
+  };
+}
+
+/**
  * The step control under the bar: the chat's caption beats, led by the player's chat count. Before the first caption
  * the intro line shows alone, its dots none current: it carries no "Step 1", which the first caption then repeated
- * (cards fix 2026-12-14, item 7). A step past either end hands over to the player (`step` returns null there); a
+ * (cards fix 2026-12-14, item 7). A step past the last caption shows the chat's result when it has one not yet shown
+ * (`result`, useResultStep); a step past either end then hands over to the player (`step` returns null there); a
  * step pauses autoplay.
  */
 export function ChatNav<S>({
@@ -109,6 +127,7 @@ export function ChatNav<S>({
   onState,
   seek,
   step,
+  result,
   children,
 }: {
   captions: StepCaptions;
@@ -123,6 +142,8 @@ export function ChatNav<S>({
   onState: (state: S) => void;
   seek: (index: number) => S;
   step: (delta: -1 | 1) => S | null;
+  /** The chat's result as the step after the last caption (useResultStep); none: no such step. */
+  result?: ResultStep<S>;
   children?: ReactNode;
 }) {
   const { play } = host;
@@ -130,9 +151,11 @@ export function ChatNav<S>({
   const ring = useSceneRing(timeline, state, manualState, playing);
   const go = (next: S | null, delta: -1 | 1 = 1) => {
     play.interact();
-    if (next === null) return host.onEdge(delta);
-    setManualState(next);
-    onState(next);
+    const target = stepTarget(next, delta, result);
+    if (target === null) return host.onEdge(delta);
+    if (target.asked) result?.ask(target.state);
+    setManualState(target.state);
+    onState(target.state);
   };
   return (
     <div className="lv-demo__caption">

@@ -63,6 +63,10 @@ describe('the home player (one player in the hero)', () => {
       entry: 'start',
       key: 1,
     });
+    // A player of one chat (a solution or sector hero) does not wrap forward past its end: it keeps the finished
+    // chat and its result; a step back still shows it finished.
+    expect(pastEdge(FIRST_AT, 1, 1)).toBe(FIRST_AT);
+    expect(pastEdge(FIRST_AT, -1, 1)).toEqual({ index: 0, entry: 'end', key: 1 });
     // Picking the chat shown starts it again (a new key remounts it).
     expect(pickedAt({ index: 2, entry: 'end', key: 7 }, 2)).toEqual({
       index: 2,

@@ -4,9 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { solutionSampleChat } from '../../components/live/solution-sample-chat';
 import { SECTOR_ROW_PICTURES, sectorRowsOf } from '../../components/solution-pages/rows-sectors';
 import {
-  type SectorProofItem,
+  SECTOR_PROOF_FIELDS,
+  sectorBandLinks,
   sectorContactHref,
   sectorProofHref,
+  sectorProofItems,
 } from '../../components/solution-pages/sector-proof';
 import { sampleChats, WORRY_MAX } from '../../data/sample-chats';
 import en from '../../i18n/translations/en.json';
@@ -18,6 +20,7 @@ const PLACEHOLDER = 'This page is being written.';
 
 const pagesDir = fileURLToPath(new URL('../../pages/[lang]/', import.meta.url));
 const chatsDir = fileURLToPath(new URL('../../data/sample-chats/sectors/', import.meta.url));
+const docsDir = fileURLToPath(new URL('../../content/docs/en/', import.meta.url));
 const diagramDir = fileURLToPath(new URL('../../assets/images/diagrams/', import.meta.url));
 const fixturesDir = fileURLToPath(
   new URL(
@@ -33,36 +36,48 @@ const subtree = (path: string): Record<string, unknown> | undefined =>
     | Record<string, unknown>
     | undefined;
 
-/** The first proof item must say plainly that there is no certification yet (operator decision 2026-12-14). */
+/** The certifications text must say plainly that there is no certification yet (operator decision 2026-12-14). */
 const NO_CERTIFICATION = /\bno\b[^.]*\bISO 27001\b[^.]*\bSOC 2\b[^.]*\bC5\b/i;
 
-/** What is wrong with one proof item: a missing label or text, or a link to no page. */
-const itemProblems = (item: SectorProofItem): string[] => [
-  ...(item.label && item.text ? [] : ['a proof item without its label or text']),
-  ...(item.href && !routeExists(item.href) ? [`proof link ${item.href} has no page`] : []),
-];
+const PROOF_FIELDS: readonly string[] = SECTOR_PROOF_FIELDS.map((spec) => spec.field);
 
-/** What is wrong with a sector's proof block (SPSectorProof.astro), if it has one. */
+/**
+ * What is wrong with a sector's proof block (SPSectorProof.astro, one shape on every page): a required field without
+ * its text, a certifications text that does not say there is none, a field the shape does not have (the retired
+ * `title` and `items` included: the heading and the labels are shared now).
+ */
 function proofProblems(proof: unknown): string[] {
-  const items = (proof as { items?: SectorProofItem[] } | undefined)?.items;
-  if (!Array.isArray(items)) return ['proof has no items'];
-  const problems: string[] = [];
-  if (items.length < 3 || items.length > 6)
-    problems.push(`${items.length} proof items, not 3 to 6`);
-  const first = items[0];
-  if (first && !NO_CERTIFICATION.test(`${first.label} ${first.text}`))
-    problems.push(
-      'the first proof item does not say there is no ISO 27001, SOC 2 or C5 certification'
-    );
-  return [...problems, ...items.flatMap(itemProblems)];
+  if (!proof || typeof proof !== 'object') return ['proof is not one text per field'];
+  const copy = proof as Record<string, unknown>;
+  return [
+    ...SECTOR_PROOF_FIELDS.flatMap((spec) => fieldProblem(spec, copy[spec.field])),
+    ...Object.keys(copy)
+      .filter((key) => !PROOF_FIELDS.includes(key))
+      .map((key) => `proof.${key} is not a proof field`),
+    ...certificationProblem(copy.certifications),
+  ];
 }
 
-/** Whether an internal proof link (`/{lang}/x` or `/x`) is a page of this site; an https link passes. */
+/** A required field without its text (an optional one may be left out). */
+function fieldProblem(spec: (typeof SECTOR_PROOF_FIELDS)[number], text: unknown): string[] {
+  if (text === undefined && 'optional' in spec) return [];
+  return typeof text === 'string' && text ? [] : [`proof.${spec.field} has no text`];
+}
+
+function certificationProblem(text: unknown): string[] {
+  return typeof text === 'string' && !NO_CERTIFICATION.test(text)
+    ? ['proof.certifications does not say there is no ISO 27001, SOC 2 or C5 certification']
+    : [];
+}
+
+/** Whether an internal link (`/{lang}/x`, `/x`, `/{lang}/docs/<slug>`) is a page of this site; an https link passes. */
 function routeExists(href: string): boolean {
   if (href.startsWith('https://')) return true;
   const path = sectorProofHref('en', href)
     .replace(/^\/en\//, '')
     .replace(/[#?].*$/, '');
+  const doc = /^docs\/(.+)$/.exec(path)?.[1];
+  if (doc) return existsSync(`${docsDir}${doc}.md`) || existsSync(`${docsDir}${doc}.mdx`);
   return existsSync(`${pagesDir}${path}.astro`) || existsSync(`${pagesDir}${path}/index.astro`);
 }
 
@@ -127,19 +142,13 @@ describe('the sector registry (src/config/sectors.ts)', () => {
 
   it('refuses a stub, a page short of rows or of its sector parts (the readiness check itself)', () => {
     const proof = {
-      title: 'What you can check today',
-      items: [
-        {
-          label: 'Certification',
-          text: 'Rediacc holds no ISO 27001, SOC 2 or C5 certification today.',
-        },
-        {
-          label: 'Data processing agreement',
-          text: 'x',
-          href: '/{lang}/data-processing-agreement',
-        },
-        { label: 'Service levels', text: 'x', href: '/service-level-agreement' },
-      ],
+      certifications: 'Rediacc holds no ISO 27001, SOC 2 or C5 certification today.',
+      company: 'x',
+      dpa: 'x',
+      sla: 'x',
+      support: 'x',
+      references: 'x',
+      exit: 'x',
     };
     const ready = {
       meta: {},
@@ -154,28 +163,73 @@ describe('the sector registry (src/config/sectors.ts)', () => {
       rows: { a: {}, b: {}, c: {} },
     };
     expect(readinessProblems(ready)).toEqual([]);
+    expect(readinessProblems({ ...ready, proof: { ...proof, offlineUpdates: 'x' } })).toEqual([]);
     const { whatItIs: _w, proof: _p, ...bare } = ready;
     expect(readinessProblems({ ...bare, bottomCta: {} })).toEqual([
       'no whatItIs',
       'no proof',
       'no bottomCta.contact',
     ]);
-    expect(
-      readinessProblems({ ...ready, proof: { items: [...proof.items.slice(1), proof.items[0]] } })
-    ).toEqual([
-      'the first proof item does not say there is no ISO 27001, SOC 2 or C5 certification',
-    ]);
+    const { company: _c, ...noCompany } = proof;
     expect(
       readinessProblems({
         ...ready,
-        proof: { items: [...proof.items, { label: 'x', text: 'x', href: '/no-such-page' }] },
+        proof: { ...noCompany, certifications: 'Certified.', title: 'x', items: [] },
       })
-    ).toEqual(['proof link /no-such-page has no page']);
+    ).toEqual([
+      'proof.company has no text',
+      'proof.title is not a proof field',
+      'proof.items is not a proof field',
+      'proof.certifications does not say there is no ISO 27001, SOC 2 or C5 certification',
+    ]);
     expect(readinessProblems({ ...ready, hero: { line: PLACEHOLDER } })).toEqual([
       'carries the scaffold placeholder',
     ]);
     expect(readinessProblems({ ...ready, rows: { a: {} } })).toEqual(['1 rows, not 3 or 4']);
     expect(readinessProblems(undefined)).toEqual(['no copy in the catalog']);
+  });
+});
+
+describe('the proof block and the closing band (one shape on every sector page)', () => {
+  it('links every proof field that has a page to a page of this site', () => {
+    for (const spec of SECTOR_PROOF_FIELDS) {
+      if ('href' in spec) expect(routeExists(spec.href), spec.href).toBe(true);
+    }
+  });
+
+  it('lists the fields a copy writes in the fixed order, with the shared labels and links, none empty', () => {
+    const items = sectorProofItems(
+      'de',
+      { exit: 'e', certifications: 'c', dpa: 'd', references: '' },
+      (field) => `label:${field}`
+    );
+    expect(items).toEqual([
+      { field: 'certifications', label: 'label:certifications', text: 'c' },
+      {
+        field: 'dpa',
+        label: 'label:dpa',
+        text: 'd',
+        href: '/de/data-processing-agreement',
+      },
+      {
+        field: 'exit',
+        label: 'label:exit',
+        text: 'e',
+        href: '/de/docs/architecture-storage',
+      },
+    ]);
+  });
+
+  it('has a shared label for every field and the shared heading in the catalog', () => {
+    const labels = subtree('pages.industries.proof.labels');
+    for (const field of PROOF_FIELDS) expect(labels?.[field], field).toBeTypeOf('string');
+    expect(subtree('pages.industries.proof')?.title).toBeTypeOf('string');
+  });
+
+  it('ends every band with the same small links: on-premises pricing, then the partner directory', () => {
+    const links = sectorBandLinks('fr', (key) => key);
+    expect(links.map((l) => l.href)).toEqual(['/fr/pricing', '/fr/partners/find']);
+    for (const link of links) expect(routeExists(link.href.replace(/^\/fr/, ''))).toBe(true);
   });
 });
 

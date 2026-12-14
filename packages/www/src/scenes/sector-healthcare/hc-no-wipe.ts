@@ -1,5 +1,5 @@
 /**
- * healthcare, row `noWipe`: ransomware on a department server cannot wipe the backups. A machine holds only a backup
+ * healthcare, row `noWipe`: ransomware on a department server cannot quietly wipe the backups. A machine holds only a backup
  * session that can add backups, not delete them; a delete from an admin's account waits a server-enforced window, 7
  * days by default, and can be undone inside it (`rdc backup undelete`). A stolen admin account meets the same wait, and a
  * shortening of the window waits out the old one (backup-storage.service.ts setImmutability); owners and admins are
@@ -10,7 +10,8 @@
  * packages/cli/src/commands/backup-immutability.ts:150 (undelete).
  * Re-angle: backups/create-only (the refused delete alone), backups/immutable-backups (the undo) and
  * personas/ceo-delete-undo (the notice and the week) each draw one half; this picture is the hospital's question,
- * can anyone wipe the backups in one night, with both ways a delete could come.
+ * can anyone wipe the backups in one night, with both ways a delete could come. Review r2: the store carries the
+ * secret lock (encrypted, as the hero's store), and the copy says the store itself does not lock the files.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -24,20 +25,21 @@ export const scene: Scene = {
   nodes: [
     // The hacked department server.
     { id: 'dept', kind: 'machine', x: 16, y: 16, w: 96, h: 64, role: 'danger' },
-    // The backups.
+    // The backups, encrypted (the lock: review r2 fix 7; it stands for encryption, not a storage lock).
     {
       id: 'store',
       kind: 'store',
-      x: 264,
+      x: 248,
       y: 16,
-      w: 120,
+      w: 136,
       h: 104,
       role: 'neutral',
-      children: ['kept-a', 'kept-b', 'kept-c'],
+      children: ['kept-a', 'kept-b', 'kept-c', 'store-lock'],
     },
-    { id: 'kept-a', kind: 'row', x: 284, y: 36, count: 3, role: 'neutral' },
-    { id: 'kept-b', kind: 'row', x: 284, y: 64, count: 3, role: 'neutral' },
-    { id: 'kept-c', kind: 'row', x: 284, y: 92, count: 3, role: 'neutral' },
+    { id: 'kept-a', kind: 'row', x: 264, y: 36, count: 3, role: 'neutral' },
+    { id: 'kept-b', kind: 'row', x: 264, y: 64, count: 3, role: 'neutral' },
+    { id: 'kept-c', kind: 'row', x: 264, y: 92, count: 3, role: 'neutral' },
+    { id: 'store-lock', kind: 'lock', x: 348, y: 60, size: 24, role: 'secret' },
     // An admin's delete request, and the 7 days it waits, one tick a day.
     { id: 'request', kind: 'window', x: 16, y: 128, w: 96, h: 64, role: 'neutral' },
     { id: 'wait', kind: 'bar', x: 152, y: 148, w: 224, h: 20, role: 'warn' },
@@ -51,7 +53,7 @@ export const scene: Scene = {
       means: 'denied',
       points: [
         { x: 112, y: 48 },
-        { x: 252, y: 48 },
+        { x: 236, y: 48 },
       ],
     },
     {
@@ -69,10 +71,10 @@ export const scene: Scene = {
   legend: [
     { role: 'danger', mark: 'stop', text: 'A hacked department server: its delete is refused' },
     { role: 'warn', text: 'Any admin delete waits 7 days, undoable' },
-    { role: 'neutral', text: 'The backups stay in the store meanwhile' },
+    { role: 'secret', mark: 'lock', text: 'The backups stay in the store, encrypted' },
   ],
   timeline: [],
   description:
-    "A hacked department server's delete stops short of the backup store, refused; an admin's delete request below waits on a scale of seven days, one tick a day, while the backups stay in the store.",
+    "A hacked department server's delete stops short of the locked backup store, refused; an admin's delete request below waits on a scale of seven days, one tick a day, while the encrypted backups stay in the store.",
   figures: [{ text: '7 days', drawn: 'days' }],
 };

@@ -94,6 +94,27 @@
   gap: var(--space-4);
 }
 
+/* The role cards' group (PersonaMegaMenu.tsx) takes no box of its own, so its heading and cards stay items of the
+   grid: the heading on the first row over the four cards (round 2 review fix 8: the drawer named the roles, the
+   desktop menu did not). It reads as the Industries column's heading does. */
+.persona-roles {
+  display: contents;
+}
+
+.persona-roles-title {
+  grid-column: 1 / -1;
+}
+
+.persona-roles-title,
+.persona-industries-title {
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
 /* Individual card */
 .persona-card {
   display: flex;
@@ -174,7 +195,7 @@
 
 /* The Industries column beside the role cards (IndustriesColumn.tsx; round 1 review fix 1: the side menu it replaced
    opened over the For CTOs and For CEOs cards). The panel widens for it, so the cards keep their width; on a narrow
-   desktop the column drops under the cards as one row of links, still covering nothing. */
+   desktop the column drops under the cards as its heading line over one row of links, still covering nothing. */
 .persona-menu-panel--industries {
   width: min(calc(100vw - var(--space-8) * 2), 1200px);
 }
@@ -183,7 +204,15 @@
   grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(12rem, 0.8fr);
 }
 
+/* Beside the column: the roles heading spans the four card columns, the column spans both rows, so the two
+   headings sit on one line. */
+.persona-menu-panel--industries .persona-roles-title {
+  grid-column: 1 / span 4;
+}
+
 .persona-industries {
+  grid-column: 5;
+  grid-row: 1 / span 2;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -193,12 +222,6 @@
 
 .persona-industries-title {
   margin-bottom: var(--space-2);
-  padding: 0 var(--space-3);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
 }
 
 .persona-industries-item {
@@ -231,8 +254,13 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
+  .persona-menu-panel--industries .persona-roles-title {
+    grid-column: 1 / -1;
+  }
+
   .persona-industries {
     grid-column: 1 / -1;
+    grid-row: auto;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
@@ -242,7 +270,10 @@
     border-top: 1px solid var(--color-border-subtle);
   }
 
+  /* The heading takes a line of its own above the links (round 2 review fix 8: on one baseline with them it read
+     as a footer). */
   .persona-industries-title {
+    flex-basis: 100%;
     margin-bottom: 0;
   }
 

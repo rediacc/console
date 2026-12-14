@@ -82,6 +82,8 @@ interface Props {
    */
   pageMechanism?: PageMechanism;
   pageRows?: ShowcaseRow[];
+  /** The comparison's layout (SPComparisonTable `layout`): a sector page stacks it on a phone, Rediacc last. */
+  comparisonLayout?: 'scroll' | 'stack';
 }
 
 const {
@@ -97,6 +99,7 @@ const {
   bottom,
   pageMechanism,
   pageRows,
+  comparisonLayout,
 } = Astro.props;
 const { t, to } = createTranslator(lang);
 const has = (section: SectionType) => sections.includes(section);
@@ -245,6 +248,7 @@ const needsCommand = needs.command ?? t('solutions.template.requirements.command
               comparison={content.comparison}
               competitors={competitors}
               referenceItems={references}
+              layout={comparisonLayout}
             />
           )}
         </div>

@@ -40,7 +40,9 @@ export function useCanvasHeight(ref: RefObject<HTMLElement | null>): number | un
 
 /**
  * Whether the result shows: from the last `resultMs` of the finished chat's hold (`holdMs`) while it plays, through
- * its fade; at once on the end frame under reduced motion. A paused end frame keeps its own caption.
+ * its fade; at once on the end frame under reduced motion, or when a step asked for it (`asked`, chat-shell.ts
+ * useResultStep). A paused end frame keeps its own caption until a step asks; a result once shown stays while the
+ * chat is paused on its end frame.
  */
 export function useResultShown({
   final,
@@ -48,12 +50,14 @@ export function useResultShown({
   resultMs,
   playing,
   reduced,
+  asked = false,
 }: {
   final: boolean;
   holdMs: number;
   resultMs?: number;
   playing: boolean;
   reduced: boolean;
+  asked?: boolean;
 }): boolean {
   const [shown, setShown] = useState(false);
   useEffect(() => {
@@ -61,14 +65,14 @@ export function useResultShown({
       setShown(false);
       return;
     }
-    if (reduced) {
+    if (reduced || asked) {
       setShown(true);
       return;
     }
     if (!playing) return;
     const timer = window.setTimeout(() => setShown(true), resultDelayOf(holdMs, resultMs));
     return () => window.clearTimeout(timer);
-  }, [final, holdMs, resultMs, playing, reduced]);
+  }, [final, holdMs, resultMs, playing, reduced, asked]);
   return shown;
 }
 
@@ -170,6 +174,7 @@ export function useIntent({
   resultMs,
   playing,
   reduced,
+  asked,
 }: {
   worry: string | undefined;
   result: string | undefined;
@@ -182,6 +187,8 @@ export function useIntent({
   resultMs?: number;
   playing: boolean;
   reduced: boolean;
+  /** A step asked for the result (chat-shell.ts useResultStep): it shows at once. */
+  asked?: boolean;
 }) {
   const height = useCanvasHeight(viewRef);
   const intent = shownIntentOf(worry, result, labels);
@@ -191,11 +198,14 @@ export function useIntent({
     ...(resultMs === undefined ? {} : { resultMs }),
     playing,
     reduced,
+    asked: Boolean(asked),
   });
   const mode = cloudModeOf(reduced, height);
   const lead = leadTextOf(leadOf({ mode, typing, resultShown }), intent);
-  if (!intent) return { cloud: null, srLine: null, lead: undefined, resultShown: false };
+  if (!intent)
+    return { cloud: null, srLine: null, lead: undefined, resultShown: false, hasResult: false };
   return {
+    hasResult: true,
     cloud: <IntentCloud text={intent.worry} typing={typing} mode={mode} canvasHeight={height} />,
     srLine: <p className="sr-only">{intent.worry}</p>,
     lead,

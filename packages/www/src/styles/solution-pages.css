@@ -1950,9 +1950,20 @@ button.sp-illustration-trigger:focus-visible {
   .sp-cta-actions {
     flex-direction: column;
   }
-  .sp-cta-actions > a {
+  /* A smaller size and padding so a sector's named action ("Plan an offline install with us") stays on one line
+     in a 390 px band (round 2 review: it wrapped as "...with / us"). */
+  .sp-cta-actions > a,
+  .sp-bottom-cta .sp-cta-actions > .sp-btn-primary,
+  .sp-bottom-cta .sp-cta-actions > .sp-cta-account {
     justify-content: center;
     white-space: normal;
+    font-size: var(--font-size-base);
+    line-height: var(--leading-tight);
+    padding: 14px 20px;
+  }
+  /* The outline button's 1 px border, matched, so the stacked pair is one height. */
+  .sp-bottom-cta .sp-cta-actions > .sp-btn-primary {
+    border: 1px solid transparent;
   }
 }
 /* These three were translucent white and translucent green over #111113, which
@@ -2181,6 +2192,65 @@ button.sp-illustration-trigger:focus-visible {
     /* The header cell sits above both its own column and the scrolling row, so
        it needs to win against the sticky body cells as well. */
     z-index: 2;
+  }
+}
+
+/* The stacked comparison (SPComparisonTable `layout="stack"`, the sector pages; round 2 review fix 1). Its cells
+   are sentences, not ticks, so a sideways scroll cut them off at 390 px with no cue. On a phone each row is a block:
+   the capability as its heading, then one line per product, the product's name (the cell's `data-label`) beside
+   its cell, Rediacc last and tinted as in the column. The header row stays for screen readers only. */
+@media (max-width: 768px) {
+  .sp-comparison-table.sp-comparison-table--stack {
+    min-width: 0;
+  }
+
+  .sp-comparison-table--stack,
+  .sp-comparison-table--stack tbody,
+  .sp-comparison-table--stack tr {
+    display: block;
+  }
+
+  .sp-comparison-table--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sp-comparison-table--stack tr {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--sp-border-light);
+  }
+
+  .sp-comparison-table--stack td {
+    display: grid;
+    grid-template-columns: minmax(6rem, 2fr) 3fr;
+    gap: var(--space-3);
+    align-items: baseline;
+    padding: var(--space-1) var(--space-2);
+    border-bottom: 0;
+    text-align: start;
+  }
+
+  .sp-comparison-table--stack td:first-child {
+    position: static;
+    display: block;
+    min-width: 0;
+    padding: 0 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    background: none;
+  }
+
+  .sp-comparison-table--stack td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: var(--sp-text-muted-light);
+  }
+
+  .sp-comparison-table--stack td.sp-comparison-ours {
+    border-radius: var(--radius-sm);
   }
 }
 

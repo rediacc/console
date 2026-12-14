@@ -65,7 +65,7 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'flow', mark: 'arrow', text: 'A signed bundle, built online, carried in' },
+    { role: 'flow', mark: 'arrow', text: 'The bundle, built online, carried in' },
     { role: 'pass', mark: 'tick', text: 'Bundle verified, server installed' },
     { role: 'danger', mark: 'stop', text: 'The install calls nothing outside' },
   ],

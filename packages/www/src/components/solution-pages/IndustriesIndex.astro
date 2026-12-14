@@ -3,7 +3,8 @@
  * The industries overview (/<lang>/industries, operator decision N2): a short intro, one card per published sector
  * (its name, one line, a link), one plain proof line (what is not certified yet; round 1 review fix 6) and the
  * contact-first closing band (fix 5: the contact action leads, the free Community account follows, then pricing
- * and Find a partner as small links; SPBottomCta `contact`). The cards are the site's one
+ * and Find a partner as small links; SPBottomCta `contact`), the same band as on every sector page
+ * (sectorBandLinks). The cards in a row are the same height, their links on one line at the foot. The cards are the site's one
  * card shell (`.card`, public/styles/main.css); a sector's line is its own copy (pages.sectorPages.<key>.card.line),
  * so each sector's writer owns its card.
  */
@@ -14,7 +15,7 @@ import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import { INDUSTRIES_SEGMENT, liveSectors } from '../../config/sectors';
 import { PERSONA_PRIMARY_HREF } from '../../config/persona-pages';
-import { sectorContactHref } from './sector-proof';
+import { sectorBandLinks, sectorContactHref } from './sector-proof';
 import { STROKE } from '@rediacc/account-ui/visual-kit/tokens';
 import '../../styles/solution-pages.css';
 
@@ -95,10 +96,7 @@ const breadcrumbItems = [
         label: t(`${ns}.bottomCta.contact.label`),
         trackLabel: 'industries-contact',
       }}
-      links={[
-        { href: `/${lang}/pricing`, label: t(`${ns}.bottomCta.pricing.label`) },
-        { href: `/${lang}/partners/find`, label: t(`${ns}.bottomCta.secondary`) },
-      ]}
+      links={sectorBandLinks(lang, t)}
       lang={lang}
     />
   </div>

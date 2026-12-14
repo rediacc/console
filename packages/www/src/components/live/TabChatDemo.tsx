@@ -60,6 +60,7 @@ import {
   useChatTimeline,
   useHoldMoment,
   usePlayPair,
+  useResultStep,
 } from './chat-shell';
 import { FamilyFrame, useStepLabeler } from './FamilyFrame';
 import { ForkWindows } from './ForkWindows';
@@ -354,17 +355,20 @@ export function TabChat({
   const firstCall = firstCallIdOf(messages);
   const narrow = useNarrow();
   const sheet = windows !== undefined && narrow && view.beat >= 0;
+  const finished = isFinalTab(state, plan);
+  const resultStep = useResultStep(state, finished);
   const intentShown = useIntent({
     worry: intent ? fillRegions(intent.worry, pair) : undefined,
     result,
     labels: intentLabels,
     viewRef,
     typing: state.phase === 'typing',
-    final: isFinalTab(state, plan),
+    final: finished,
     holdMs: finalHoldMsOf(plan),
     resultMs: plan.resultMs,
     playing,
     reduced,
+    asked: resultStep.asked,
   });
   // A command held for an approval (the move): its approve button, the passkey moment, the reduced-motion note.
   const held = plan.shown.held ?? [];
@@ -438,6 +442,11 @@ export function TabChat({
         step={(delta) =>
           (delta < 0 ? step <= 0 : step >= last) ? null : seekTab(plan, step + delta)
         }
+        result={{
+          pending: intentShown.hasResult && !intentShown.resultShown,
+          final: () => seekTab(plan, last),
+          ask: resultStep.ask,
+        }}
       >
         <p className="lv-replay__caption">
           {hint && (

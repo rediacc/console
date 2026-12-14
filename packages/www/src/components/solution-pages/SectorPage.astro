@@ -9,10 +9,11 @@
  *
  * Three parts only a sector page has (round 1 review fixes 5, 6 and 8; operator decision 2026-12-14):
  * - `whatItIs`: one plain sentence under the hero line, what Rediacc is and is not.
- * - `proof`: what a regulated buyer can check today (SPSectorProof.astro), after the rows and before the map.
+ * - `proof`: what a regulated buyer can check today (SPSectorProof.astro), after the rows and before the map: one
+ *   text per fixed field (sector-proof.ts), under the shared heading and labels (pages.industries.proof).
  * - A contact-first closing band: the sector's own contact action (`bottomCta.contact.label`) is the button, the
- *   free Community account follows as the outline button, then pricing and Find a partner as small links. Still
- *   no button in the hero.
+ *   free Community account follows as the outline button, then pricing and Find a partner as small links
+ *   (sectorBandLinks, shared with the overview). Still no button in the hero.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StructuredData from '../StructuredData.astro';
@@ -26,7 +27,11 @@ import { PERSONA_PRIMARY_HREF } from '../../config/persona-pages';
 import { SITE_URL } from '../../config/constants';
 import { sectorMechanismOf, sectorRowsOf } from './rows-sectors';
 import SPSectorProof from './SPSectorProof.astro';
-import { sectorContactHref, type SectorProofItem } from './sector-proof';
+import {
+  sectorBandLinks,
+  sectorContactHref,
+  sectorProofItems,
+} from './sector-proof';
 import '../../styles/solution-pages.css';
 
 interface Props {
@@ -44,41 +49,25 @@ const content = to(`pages.sectorPages.${config.contentKey}` as any) as Record<st
 const metaTitle = t(`pages.sectorPages.${config.contentKey}.meta.title` as any);
 const metaDescription = t(`pages.sectorPages.${config.contentKey}.meta.description` as any);
 
-// The closing band, contact first. Each label is the sector's own when its copy has it, else the overview's (the
-// sector tests require a published sector's own contact label).
-const bottomCta = (content.bottomCta ?? {}) as {
-  contact?: { label?: string };
-  pricing?: { label?: string };
-};
+// The closing band, contact first, the same on every sector page and the overview (round 2 review fixes 8 and
+// 10): the sector's own named contact action (the sector tests require it), the free Community account, then the
+// shared small links (on-premises pricing, Find a partner) and no command line. The sector config's `secondary`
+// link no longer shows in the band.
+const bottomCta = (content.bottomCta ?? {}) as { contact?: { label?: string } };
 const contact = {
   href: sectorContactHref(lang, slug),
-  label:
-    bottomCta.contact?.label ?? t('pages.industries.bottomCta.contact.label'),
+  label: bottomCta.contact?.label ?? t('pages.industries.bottomCta.contact.label'),
   trackLabel: `sector-contact-${slug}`,
 };
-// Find a partner: the sector's link, unless it is the contact page the button already leads to (then the partner
-// directory, /partners/find, with the overview's label).
-const { secondary } = config;
-const secondaryIsContact = !secondary.external && secondary.href.startsWith('/contact');
-const secondaryHref = secondaryIsContact
-  ? `/${lang}/partners/find`
-  : secondary.external || /^https?:\/\//.test(secondary.href)
-    ? secondary.href
-    : `/${lang}${secondary.href}`;
-const secondaryLabel = secondaryIsContact
-  ? t('pages.industries.bottomCta.secondary')
-  : t(secondary.labelKey as any, secondary.labelEn);
-const links = [
-  {
-    href: `/${lang}/pricing`,
-    label: bottomCta.pricing?.label ?? t('pages.industries.bottomCta.pricing.label'),
-  },
-  { href: secondaryHref, label: secondaryLabel },
-];
+const links = sectorBandLinks(lang, t);
+const [, partner] = links;
 
-// The proof block and the "what it is" line, when the sector's copy has them.
-const proof = content.proof as { title?: string; items?: SectorProofItem[] } | undefined;
-const proofTitle = proof?.title ?? t('pages.industries.proof.title');
+// The proof block, one shape on every sector page (the sector writes the texts; heading, labels, order and links
+// are shared), and the "what it is" line, when the sector's copy has them.
+const proofItems = sectorProofItems(lang, content.proof, (field) =>
+  t(`pages.industries.proof.labels.${field}`)
+);
+const proofTitle = t('pages.industries.proof.title');
 const whatItIs = typeof content.whatItIs === 'string' ? content.whatItIs : undefined;
 
 const pagePath = `/${lang}/${INDUSTRIES_SEGMENT}/${slug}`;
@@ -109,12 +98,19 @@ const breadcrumbItems = [
       contentPath={contentPath}
       competitors={config.competitors}
       worry={t(config.worry.key as any, config.worry.en)}
-      bottom={{ primary: PERSONA_PRIMARY_HREF, secondaryHref, secondaryLabel, contact, links }}
+      bottom={{
+        primary: PERSONA_PRIMARY_HREF,
+        secondaryHref: partner.href,
+        secondaryLabel: partner.label,
+        contact,
+        links,
+      }}
       pageMechanism={sectorMechanismOf(lang, contentPath, config.mechanism)}
       pageRows={sectorRowsOf(lang, contentPath, config.mechanism)}
+      comparisonLayout="stack"
     >
       {whatItIs && <p slot="after-hero-line" class="sector-what">{whatItIs}</p>}
-      <SPSectorProof slot="after-rows" lang={lang} title={proofTitle} items={proof?.items} />
+      <SPSectorProof slot="after-rows" title={proofTitle} items={proofItems} />
     </SolutionTemplate>
   </div>
 
@@ -132,21 +128,5 @@ const breadcrumbItems = [
     font-size: var(--font-size-sm);
     line-height: 1.6;
     color: var(--color-text-secondary);
-  }
-
-  /* The comparison on a phone (round 1 review fix 4: the competitor columns were clipped with no cue). The table
-     already scrolls inside .sp-comparison-scroll, but its edge shade sits under the cells' own backgrounds. The
-     trailing edge fades out instead, the way the stage's chip row does (stage.css .st-chips__list, F5 review item
-     9), with room past the last column so it scrolls clear of the fade, and a thin visible scrollbar. */
-  @media (max-width: 768px) {
-    [data-sector] :global(.sp-comparison-scroll) {
-      padding-inline-end: var(--space-8);
-      scrollbar-width: thin;
-      mask-image: linear-gradient(to right, black calc(100% - var(--space-8)), transparent);
-    }
-
-    :global([dir='rtl']) [data-sector] :global(.sp-comparison-scroll) {
-      mask-image: linear-gradient(to left, black calc(100% - var(--space-8)), transparent);
-    }
   }
 </style>

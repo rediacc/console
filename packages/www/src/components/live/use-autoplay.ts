@@ -11,6 +11,32 @@ export type AutoplayMode = 'auto' | 'paused';
 /** What the visitor did: took a step, pressed the play/pause button, or picked a chat to play. */
 export type AutoplayEvent = 'step' | 'toggle' | 'resume';
 
+/**
+ * What a step past the last caption holds before it leaves the chat (chat-shell.ts ChatNav, useResultStep): whether
+ * the chat's result is still to show, and the finished chat's state it shows on.
+ */
+export interface ResultStep<S> {
+  pending: boolean;
+  final: () => S;
+  ask: (state: S) => void;
+}
+
+/**
+ * Where a step lands (pure): the state it asked for; past the last caption, the finished chat with its result
+ * (`asked`) while the result has not shown; else null, past the chat's edge, which the player handles (home-acts.ts
+ * pastEdge: a player of one chat stays). Autoplay is paused by the step either way (`step` below), so the result
+ * stays until play is pressed.
+ */
+export function stepTarget<S>(
+  next: S | null,
+  delta: -1 | 1,
+  result?: ResultStep<S>
+): { state: S; asked: boolean } | null {
+  if (next !== null) return { state: next, asked: false };
+  if (delta > 0 && result?.pending) return { state: result.final(), asked: true };
+  return null;
+}
+
 /** The autoplay mode after an event; pure, so the rules are testable without a browser. */
 export function nextAutoplayMode(mode: AutoplayMode, event: AutoplayEvent): AutoplayMode {
   if (event === 'step') return 'paused';

@@ -13,9 +13,9 @@ const diagram = (key: string): RowPicture => ({ kind: 'diagram', key });
 export const financialServices: Readonly<Record<string, RowPicture>> = {
   // The resilience test on a working copy: one check fails there, production serving the whole time.
   testOnCopy: diagram('bankTestOnCopy'),
-  // Applications, data and the account service, all inside the institution's site.
+  // Applications and their data on the institution's machines; backups, encrypted, to stores it chooses.
   ownMachines: diagram('bankOwnMachines'),
-  // The organisation's two-factor rule: signs in, grace period, suspended.
+  // The organisation's two-factor rule: a 14-day grace period, then suspension.
   twoFactor: diagram('bankTwoFactor'),
   // An API token accepted from its own address, refused from any other.
   tokenAddress: diagram('bankTokenAddress'),

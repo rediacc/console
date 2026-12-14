@@ -26,7 +26,8 @@
  *
  * The step control under the bar (StepNav.tsx) jumps to any caption's beat of the chat shown, steps back and
  * forth and pauses; a step pauses autoplay until play is pressed
- * (use-autoplay.ts). Under reduced motion nothing plays by itself and the control still steps.
+ * (use-autoplay.ts). A step past the last caption shows the chat's result, held until play or another step
+ * (chat-shell.ts useResultStep). Under reduced motion nothing plays by itself and the control still steps.
  *
  * `runs` puts the chat's run animation (a shared family replaying its synthetic fixture once, ChatRunReplay.tsx)
  * under the chat's first command row, or under the row its key names (`<chat id>/<call id>`), never while that row
@@ -52,6 +53,7 @@ import {
   useChatTimeline,
   useHoldMoment,
   usePlayPair,
+  useResultStep,
 } from './chat-shell';
 import type { PasskeyText } from './HomeChatPlayer';
 import { useIntent } from './IntentCloud';
@@ -315,12 +317,14 @@ export function LiveChat({
   const hold = useHoldMoment(heldStepOf(view.messages), view.approval, viewRef, passkey);
   const chat = chats[state.chat];
   const ended = isHolding(state, plan) || state.phase === 'fade';
+  const resultStep = useResultStep(state, ended);
   const intent = useIntent({
     ...storyIntentOf(chat?.intent, pair, plan, state),
     labels: intentLabels,
     viewRef,
     playing,
     reduced,
+    asked: resultStep.asked,
   });
 
   const chatNotes = notesOf(chat, notes);
@@ -378,6 +382,11 @@ export function LiveChat({
           onState={setState}
           seek={(i) => seekBeat(plan, state.chat, i, cues)}
           step={(delta) => (atEdge(delta) ? null : stepBeat(plan, state, delta, cues))}
+          result={{
+            pending: intent.hasResult && !intent.resultShown,
+            final: () => seekBeat(plan, state.chat, beatsOf(cues) - 1, cues),
+            ask: resultStep.ask,
+          }}
         />
       )}
       {resultNote && <ResultNote note={resultNote} shown={intent.resultShown} />}

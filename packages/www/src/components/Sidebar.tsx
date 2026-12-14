@@ -236,7 +236,9 @@ const Sidebar: React.FC<SidebarProps> = ({ lang, isOpen, onClose, origin, onSear
           </button>
         </div>
         <nav className="sidebar-nav">
-          {/* Get Started (primary) above Account (secondary). */}
+          {/* Get Started (primary) above Log in (secondary). Log in is the site's brand outline button, not a
+              variant of the drawer's filled one: the dark theme refills every .sidebar-account-cta, so the two read
+              as equal there (round 2 review fix 8). */}
           <AccountCta
             origin={origin}
             label={t('common.buttons.getStarted')}
@@ -249,7 +251,7 @@ const Sidebar: React.FC<SidebarProps> = ({ lang, isOpen, onClose, origin, onSear
           <AccountCta
             origin={origin}
             label={t('navigation.login')}
-            className="sidebar-account-cta sidebar-account-cta--secondary"
+            className="btn btn--brand-outline sidebar-account-cta--secondary"
             ariaLabel={t('navigation.login')}
             tabIndex={isOpen ? 0 : -1}
             track={{ event: 'cta_click', label: 'sidebar-login', dest: 'account' }}

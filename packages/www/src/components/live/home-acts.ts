@@ -78,9 +78,12 @@ export function afterEnd(at: PlayerAt, total: number): PlayerAt {
 
 /**
  * A step past a chat's first caption shows the previous chat finished; past its last, the next chat from its
- * question.
+ * question. A player of one chat (a solution or sector page's hero) does not wrap forward: a step past the end
+ * keeps the finished chat and its result (sector pages round 2 capture: Next wrapped from the last step to the
+ * question). Play, or a step's dot, starts it again.
  */
 export function pastEdge(at: PlayerAt, direction: -1 | 1, total: number): PlayerAt {
+  if (total <= 1 && direction > 0) return at;
   return {
     index: wrap(at.index + direction, total),
     entry: direction < 0 ? 'end' : 'start',

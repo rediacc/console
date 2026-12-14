@@ -7,7 +7,7 @@
  * Re-angle: backups/repo-keys shows a new key per repository and the fork sharing it; for-ceos/ceo-keys shows who
  * holds the key. This picture is about blast radius between a hospital's systems: one key, one system.
  * Sector review r1: the systems are named left to right in the legend (the picture carries no text), and the lock and
- * key glyphs are 32 units, not 24, so they stay readable at 390 px.
+ * key glyphs are 32 units, not 24, so they stay readable at 390 px. Review r2: the legend's first item names the boxes.
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -55,7 +55,7 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'live', text: 'Left to right: records (EHR), lab, imaging (PACS)' },
+    { role: 'live', text: 'Boxes, left to right: records, lab, imaging' },
     { role: 'secret', mark: 'lock', text: 'Each one locked with its own key' },
     { role: 'danger', mark: 'stop', text: "One system's key cannot open the next" },
   ],

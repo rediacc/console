@@ -3,9 +3,10 @@
  * hand (USB or encrypted email): a renewal request out to the portal, the new certificate back; the install keeps
  * issuing licenses while the file is in transit. Source: src/content/docs/en/license-chain-air-gapped.md (Renew a
  * certificate offline, steps 1 to 5, and "The install keeps issuing licenses while the file is in transit").
- * Round 1 review: no line crosses the network's edge any more. Each file is drawn on both sides of the edge (a
- * block handed over inside, the same block picked up outside), so the gap between them is the hand carry, not a
- * live link.
+ * Round 1 review: no solid line crosses the network's edge. Each file is drawn on both sides of the edge (a
+ * block handed over inside, the same block picked up outside). Round 2 review: the carry between them is a dashed
+ * flow line across the edge (by hand, not a live link), and the legend names how (USB or encrypted email) and
+ * where the file goes (Rediacc's portal). Pictures hold no text, so the names live in the legend and the alt.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -43,6 +44,25 @@ export const scene: Scene = {
     { id: 'request-out', kind: 'block', x: 232, y: 36, role: 'flow' },
     { id: 'cert-out', kind: 'block', x: 232, y: 72, role: 'flow' },
     { id: 'portal', kind: 'cloud', x: 288, y: 36, w: 96, h: 56, role: 'neutral' },
+    // The hand carry across the network's edge: dashed, a file moved by hand, not a live link.
+    {
+      id: 'carry-out',
+      kind: 'line',
+      x: 188,
+      y: 48,
+      to: [{ x: 228, y: 48 }],
+      role: 'flow',
+      line: 'dashed',
+    },
+    {
+      id: 'carry-back',
+      kind: 'line',
+      x: 228,
+      y: 80,
+      to: [{ x: 188, y: 80 }],
+      role: 'flow',
+      line: 'dashed',
+    },
   ],
   edges: [
     // The renewal request: handed to the edge inside, taken to the portal outside.
@@ -92,11 +112,11 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'flow', mark: 'block', text: 'A signed file, carried across by hand' },
+    { role: 'flow', mark: 'block', text: "A signed file, to and from Rediacc's portal" },
+    { role: 'flow', mark: 'block', line: 'dashed', text: 'Carried by USB or encrypted email' },
     { role: 'pass', mark: 'tick', text: 'Licenses keep being issued meanwhile' },
-    { role: 'neutral', text: "The institution's network, no internet link" },
   ],
   timeline: [],
   description:
-    "Inside the institution's network the account server hands a renewal file to the network's edge; outside, with no line across the edge, the file reaches the portal and a new certificate comes back the same way, while the machine below keeps its license, checked.",
+    "Inside the institution's network the account server hands a renewal file to the network's edge; a dashed line, the file carried by hand on USB or by encrypted email, crosses to Rediacc's portal on a connected machine outside, and the new certificate comes back the same way, while the machine below keeps its license, checked.",
 };

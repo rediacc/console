@@ -1,24 +1,23 @@
 ---
 /**
- * A sector page's proof block (round 1 review fix 6, operator decision 2026-12-14): what a regulated buyer can
- * check today, said plainly, including what is not there yet. The words are the sector's own
- * (pages.sectorPages.<key>.proof: `title` and 3 to 6 `items` of { label, text, href? }); the first item states that
- * Rediacc holds no ISO 27001, SOC 2 or C5 certification today. No logo, no quote, no badge: the invented social
- * proof this site once carried was deleted (SPSocialProof.astro), and this block must not grow it back.
- *
- * An item's `href` is a page of this site, written `/{lang}/data-processing-agreement` or `/data-processing-agreement`
- * (both become the visitor's language), or an https URL. The sector tests resolve every internal one to a route.
+ * A sector page's proof block: what a regulated buyer can check today, said plainly, including what is not there
+ * yet. ONE shape on every sector page (round 2 review fix 4): the items come from sectorProofItems() in their fixed
+ * order (certifications, company, data processing agreement, service level, support and incident response,
+ * updates at an offline site, reference customers, leaving), under the shared headings and with the links fixed
+ * in sector-proof.ts; only the texts are the sector's own. The block is one list of rows (heading beside its text
+ * on a wide screen, above it on a phone), so seven or eight items leave no empty grid cell. No logo, no quote, no
+ * badge: the invented social proof this site once carried was deleted (SPSocialProof.astro), and this block must
+ * not grow it back.
  */
-import { sectorProofHref, type SectorProofItem } from './sector-proof';
+import type { SectorProofItem } from './sector-proof';
 
 interface Props {
-  lang: string;
-  /** The sector's own heading, else the shared fallback. */
+  /** The shared heading (pages.industries.proof.title). */
   title: string;
-  items?: SectorProofItem[];
+  items: SectorProofItem[];
 }
 
-const { lang, title, items = [] } = Astro.props;
+const { title, items } = Astro.props;
 ---
 
 {
@@ -28,9 +27,9 @@ const { lang, title, items = [] } = Astro.props;
         <h2 id="spt-proof-title">{title}</h2>
         <ul class="spt-proof-list" role="list">
           {items.map((item) => (
-            <li class="spt-proof-item">
+            <li class="spt-proof-item" data-proof={item.field}>
               <h3 class="spt-proof-label">
-                {item.href ? <a href={sectorProofHref(lang, item.href)}>{item.label}</a> : item.label}
+                {item.href ? <a href={item.href}>{item.label}</a> : item.label}
               </h3>
               <p class="spt-proof-text">{item.text}</p>
             </li>
@@ -48,7 +47,7 @@ const { lang, title, items = [] } = Astro.props;
   }
 
   .spt-proof-inner {
-    max-width: var(--max-width);
+    max-width: 60rem;
     margin: 0 auto;
   }
 
@@ -63,24 +62,26 @@ const { lang, title, items = [] } = Astro.props;
   }
 
   .spt-proof-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-    gap: var(--space-6) var(--space-8);
     margin: 0;
     padding: 0;
     list-style: none;
+    border-bottom: 1px solid var(--color-border);
   }
 
+  /* One row per item: the heading in a fixed column, its text beside it. */
   .spt-proof-item {
-    padding-top: var(--space-4);
+    display: grid;
+    grid-template-columns: 16rem 1fr;
+    gap: var(--space-2) var(--space-8);
+    padding: var(--space-4) 0;
     border-top: 1px solid var(--color-border);
   }
 
   .spt-proof-label {
-    margin: 0 0 var(--space-2);
+    margin: 0;
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-semibold);
-    line-height: 1.4;
+    line-height: 1.5;
     color: var(--color-heading);
   }
 
@@ -97,13 +98,17 @@ const { lang, title, items = [] } = Astro.props;
   .spt-proof-text {
     margin: 0;
     font-size: var(--font-size-sm);
-    line-height: 1.6;
+    line-height: 1.7;
     color: var(--color-text-secondary);
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 768px) {
     .spt-proof {
       padding: var(--space-10) var(--space-4);
+    }
+
+    .spt-proof-item {
+      grid-template-columns: 1fr;
     }
   }
 </style>

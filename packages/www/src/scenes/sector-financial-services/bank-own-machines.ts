@@ -1,12 +1,14 @@
 /**
- * financial-services, row `ownMachines`: the applications and their data run on the institution's own machines, and
- * the Rediacc account service can be installed on a server of the institution too, so the whole set sits inside
- * the institution's site. Sources: packages/www/src/content/docs/en/legal-nis2-dora.md (Third-party ICT risk:
- * repository data stays on the institution's infrastructure; the account service may still need registering) and
- * docs/en/on-premise.md (`rdc server install`: account server, portal and CLI distribution on a machine the
- * customer controls).
- * Angle against data-sovereignty (the key on your side, Rediacc holds no access) and server-choice (own site or an
- * EU cloud): here nothing sits outside the site, the account service included.
+ * financial-services, row `ownMachines`: the applications and their data run on the institution's own machines,
+ * and backups leave them, encrypted, for one or more stores the institution chooses, each a separate recovery
+ * point. Sources: packages/www/src/content/docs/en/legal-nis2-dora.md (Third-party ICT risk: repository data stays
+ * on the institution's infrastructure), docs/en/backup-destinations.md (a strategy writes to more than one store,
+ * `customer-s3` included; each destination a separate recovery point) and docs/en/backup-restore-retention.md
+ * (backups are encrypted before upload).
+ * Sector review r2: "grey arrows and no store; the stores you choose and the encryption are not drawn". Now blue
+ * backup arrows (moves-data) leave the site for two locked stores; the account service stays in the row copy.
+ * Angle against data-sovereignty (the key on your side) and server-choice (own site or an EU cloud): here the
+ * site keeps the data and the backups go only where the institution sends them.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -15,32 +17,43 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
+    // The institution's site: two machines running the applications with their data.
     {
       id: 'site',
       kind: 'region',
       x: 16,
-      y: 16,
-      w: 368,
-      h: 192,
+      y: 24,
+      w: 160,
+      h: 176,
       role: 'neutral',
-      children: ['account', 'app-a', 'app-b'],
+      children: ['app-a', 'app-b'],
     },
-    // The account service, installed on the institution's own server.
-    { id: 'account', kind: 'machine', x: 48, y: 80, w: 96, h: 64, role: 'neutral' },
-    // The applications and their data.
-    { id: 'app-a', kind: 'machine', x: 256, y: 36, w: 96, h: 64, role: 'live' },
-    { id: 'app-b', kind: 'machine', x: 256, y: 124, w: 96, h: 64, role: 'live' },
+    { id: 'app-a', kind: 'machine', x: 48, y: 40, w: 96, h: 64, role: 'live' },
+    { id: 'app-b', kind: 'machine', x: 48, y: 120, w: 96, h: 64, role: 'live' },
+    // Two stores the institution chose, each locked: separate recovery points.
+    { id: 'store-a', kind: 'store', x: 240, y: 40, w: 144, h: 56, role: 'neutral', lock: 'closed' },
+    {
+      id: 'store-b',
+      kind: 'store',
+      x: 240,
+      y: 128,
+      w: 144,
+      h: 56,
+      role: 'neutral',
+      lock: 'closed',
+    },
   ],
   edges: [
-    { id: 'to-a', from: 'account', to: 'app-a', means: 'links', side: 'right' },
-    { id: 'to-b', from: 'account', to: 'app-b', means: 'links', side: 'right' },
+    { id: 'to-a', from: 'site', to: 'store-a', means: 'moves-data', side: 'right' },
+    { id: 'to-b', from: 'site', to: 'store-b', means: 'moves-data', side: 'right' },
   ],
   labels: [],
   legend: [
-    { role: 'neutral', text: 'Your site, the account service included' },
     { role: 'live', text: 'Applications and their data, on your machines' },
+    { role: 'flow', mark: 'arrow', text: 'Backups to one or more stores you choose' },
+    { role: 'secret', mark: 'lock', text: 'Encrypted before they leave' },
   ],
   timeline: [],
   description:
-    "One site holds everything: the account service on the institution's own server, linked to two machines that run the applications and hold their data.",
+    "The institution's site holds two machines running the applications with their data; blue backup arrows leave the site for two separate stores, each locked.",
 };
