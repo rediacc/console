@@ -15,7 +15,7 @@ REFUSED IN A LEASE:
 
 `merge`, `pull`, `am`, `update-ref`, `symbolic-ref` and a branch delete are beyond the plan's list: each is the same act by another verb, and a lease's refs are the live checkout's.
 
-THE SHARED SUBMODULE STORE (#fc1415d1, 2026-12-13). A submodule's git dir lives once under the common dir (`.git/modules/<path>`), so its config is the main checkout's too. A writer's `git submodule update --checkout private/account` in a lease rewrote that store's `core.worktree` to the lease path and broke the main checkout's submodule until a hand repair. The verbs that write the store or the superproject's shared config are refused. `status`, `summary`, a bare `git submodule` and `foreach` pass, and so does a `git config` that only reads `core.worktree` (one operand, `--get*`, `get`, `--list`) or a transient `git -c core.worktree=...`.
+THE SHARED SUBMODULE STORE (#fc1415d1, 2026-12-13). A submodule's git dir lives once under the common dir (`.git/modules/<path>`), so its config is the main checkout's too. A writer's `git submodule update --checkout private/account` in a lease rewrote that store's `core.worktree` to the lease path and broke the main checkout's submodule until a hand repair. The verbs that write the store or the superproject's shared config are refused. `status`, `summary` and a bare `git submodule` pass. `foreach` passes only when the command it runs is itself allowed: its string is judged act by act as if typed in the lease (`git submodule foreach 'git submodule update'` and `... 'git config core.worktree /x'` are refused). A `git config` that removes or renames the whole `core` section is a write of `core.worktree` too. A read of `core.worktree` passes, and so does a `git config` that only reads `core.worktree` (one operand, `--get*`, `get`, `--list`) or a transient `git -c core.worktree=...`.
 
 THE GIT-LEVEL TWIN. `pre-commit` and `pre-push` in `.claude/rediacc_hooks/git/` refuse a lease's gitlink and `agent/**` commits and every push, for a subprocess this hook never sees, and refuse a pin push from every repository.
 
@@ -65,6 +65,8 @@ CONFIG_READ_FLAGS = frozenset(
     ("--get", "--get-all", "--get-regexp", "--get-urlmatch", "--list", "-l", "--show-origin")
 )
 CONFIG_WRITE_FLAGS = frozenset(("--unset", "--unset-all", "--replace-all", "--add", "--edit", "-e"))
+SECTION_FLAGS = frozenset(("--remove-section", "--rename-section"))
+SECTION_VERBS = frozenset(("remove-section", "rename-section"))
 CONFIG_WITH_VALUE = frozenset(
     ("--file", "-f", "--blob", "--type", "--default", "--comment", "--value")
 )
@@ -112,9 +114,12 @@ def _config_writes_worktree(args):
         if not word.startswith("-"):
             operands.append(word)
         k += 1
+    flags = {word.split("=", 1)[0] for word in args if word.startswith("-")}
+    sections = flags & SECTION_FLAGS or {operands[0]} & SECTION_VERBS if operands else set()
+    if sections and any(word.lower() == "core" for word in operands):
+        return True
     if not any(word.lower() == "core.worktree" for word in operands):
         return False
-    flags = {word.split("=", 1)[0] for word in args if word.startswith("-")}
     if flags & CONFIG_WRITE_FLAGS:
         return True
     if operands[0] in ("set", "unset", "rename-section", "remove-section", "edit"):
@@ -122,6 +127,21 @@ def _config_writes_worktree(args):
     if flags & CONFIG_READ_FLAGS or operands[0] in ("get", "list"):
         return False
     return len(operands) > 1
+
+
+def _foreach_reason(args, repo, here, base):
+    """The first refusal among the acts of a `git submodule foreach` command string, judged as if typed in the lease."""
+    words = [word for word in args if not word.startswith("-")]
+    inner = " ".join(words[1:])
+    for run_ in shellscan.every_run(inner):
+        if _judged(run_):
+            if run_.name.rsplit("/", 1)[-1] == "gh":
+                reason = _gh_reason(run_)
+            else:
+                reason = _git_reason(run_, inner, repo, here, base)
+            if reason:
+                return "inside `git submodule foreach`: " + reason
+    return ""
 
 
 def _commit_reason(run_, cmd, repo, base):
@@ -156,6 +176,8 @@ def _git_reason(run_, cmd, repo, here, base):
             _submodule_verb(args),
             SHARED_STORE,
         )
+    if sub == "submodule" and _submodule_verb(args) == "foreach":
+        return _foreach_reason(args, repo, here, base)
     if sub == "config" and _config_writes_worktree(args):
         return "a `git config` write of core.worktree does not run in a lease: %s" % SHARED_STORE
     if sub == "commit":

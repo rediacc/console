@@ -479,8 +479,13 @@ def lease_world(root) -> tuple[dict | None, dict | None, dict, str]:
     return world.get("holds") or {}, world.get("records") or {}, heads, ""
 
 
+NO_TMUX_SERVER = re.compile(
+    r"no server running|error connecting to|no current client", re.IGNORECASE
+)
+
+
 def _side_claims(root) -> tuple[dict, set, str]:
-    """(the `/side-start` claims `{name: record}`, the live tmux window ids, problem). No tmux server reads as no live window."""
+    """(the `/side-start` claims `{name: record}`, the live tmux window ids, problem). No tmux server reads as no live window; a tmux that fails or does not run is a problem."""
     import subprocess
 
     import wl_landqueue
@@ -507,9 +512,24 @@ def _side_claims(root) -> tuple[dict, set, str]:
             timeout=5,
             check=False,
         )
-        windows = set(got.stdout.split()) if got.returncode == 0 else set()
-    except (OSError, subprocess.SubprocessError):
-        windows = set()
+        if got.returncode == 0:
+            windows = set(got.stdout.split())
+        elif NO_TMUX_SERVER.search(got.stderr or ""):
+            windows = set()
+        else:
+            return (
+                claims,
+                set(),
+                "tmux list-windows failed (rc=%d: %s), so no side-session claim reads as live"
+                % (got.returncode, (got.stderr or "").strip()[:120]),
+            )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return (
+            claims,
+            set(),
+            "tmux does not run (%s: %s), so no side-session claim reads as live"
+            % (type(exc).__name__, str(exc)[:120]),
+        )
     return claims, windows, ""
 
 
@@ -553,6 +573,10 @@ def lease_activity(root, lease_ids, now) -> tuple[dict, str]:
             except (OSError, ValueError, subprocess.SubprocessError):
                 stamp = None
             if stamp is None:
+                problems.append(
+                    "the newest commit of %s (%s) does not read, so its activity is unknown"
+                    % (lease_id, repo)
+                )
                 continue
             minutes = (now.timestamp() - stamp) / 60.0
             if newest is None or minutes < newest[1]:

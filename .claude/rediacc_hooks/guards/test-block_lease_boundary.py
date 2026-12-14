@@ -261,6 +261,17 @@ REFUSED = [
     ("git config --unset core.worktree", "git config --unset core.worktree"),
     ("git config --file core.worktree", "git config --file .git/config core.worktree /tmp/x"),
     ("git config, mixed case key", "git config Core.WorkTree /tmp/x"),
+    ("git config --remove-section core", "git config --remove-section core"),
+    ("git config remove-section core", "git config remove-section core"),
+    ("git config --rename-section core", "git config --rename-section core gone"),
+    ("git config rename-section core", "git config rename-section core gone"),
+    ("foreach running a submodule update", "git submodule foreach 'git submodule update'"),
+    (
+        "foreach, options before the command",
+        "git submodule foreach --recursive 'git submodule init'",
+    ),
+    ("foreach writing core.worktree", "git submodule foreach 'git config core.worktree /x'"),
+    ("foreach pushing", "git submodule foreach git push"),
     ("git -C config core.worktree", "git -C %s config core.worktree /tmp/x" % SUBPATH),
 ]
 
@@ -287,7 +298,13 @@ REFUSED_ELSEWHERE = [
     ("cd into its submodule tree", "cd %s && git switch main" % SUBPATH, LEASE),
 ]
 
-ALLOWED = load_table("block_lease_boundary", "ALLOWED")
+ALLOWED = [
+    *load_table("block_lease_boundary", "ALLOWED"),
+    ("control: foreach, a read", "git submodule foreach 'git status'"),
+    ("control: foreach, recursive status", "git submodule foreach --recursive git log -1"),
+    ("control: config get of core.bare", "git config --get core.bare"),
+    ("control: config remove-section of another section", "git config --remove-section user"),
+]
 
 ALLOWED_ELSEWHERE = [
     ("a pathspec beside a staged agent path", "git commit -F m -- src/x.ts", STAGED_AGENT),

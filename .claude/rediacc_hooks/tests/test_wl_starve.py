@@ -766,3 +766,63 @@ def test_control_a_claim_whose_window_is_gone_is_no_live_claim(tmp_path, monkeyp
     )
     got, _problem = S.lease_activity(tmp_path, ["d778be9d-7"], NOW)
     assert got["d778be9d-7"]["claim"] == ""
+
+
+def _claims_module(monkeypatch, claims):
+    mod = types.SimpleNamespace(load_claims=lambda _root: claims)
+    monkeypatch.setattr(LANDQUEUE, "_syspath_ci", lambda _name: mod)
+
+
+def _tmux(monkeypatch, *, rc=0, out="", err="", raises=None):
+    def fake(argv, **_kw):
+        assert argv[0] == "tmux"
+        if raises:
+            raise raises
+        return types.SimpleNamespace(returncode=rc, stdout=out, stderr=err)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+
+
+CLAIM = {"cyber": {"lease": "d778be9d-7", "window": "@9"}}
+
+
+def test_side_claims_parses_the_tmux_window_list(monkeypatch) -> None:
+    _claims_module(monkeypatch, CLAIM)
+    _tmux(monkeypatch, out="@1\n@9\n")
+    claims, windows, problem = S._side_claims(None)
+    assert (claims, windows, problem) == (CLAIM, {"@1", "@9"}, "")
+
+
+def test_control_side_claims_with_no_tmux_server_is_quiet(monkeypatch) -> None:
+    _claims_module(monkeypatch, CLAIM)
+    _tmux(monkeypatch, rc=1, err="no server running on /tmp/tmux-1000/default")
+    assert S._side_claims(None) == (CLAIM, set(), "")
+
+
+def test_side_claims_names_a_tmux_failure_and_a_missing_tmux(monkeypatch) -> None:
+    _claims_module(monkeypatch, CLAIM)
+    _tmux(monkeypatch, rc=2, err="protocol version mismatch")
+    assert "tmux list-windows failed" in S._side_claims(None)[2]
+    _tmux(monkeypatch, raises=FileNotFoundError("tmux"))
+    assert "tmux does not run" in S._side_claims(None)[2]
+
+
+def test_side_claims_names_unreadable_claims(monkeypatch) -> None:
+    def boom(_name):
+        raise RuntimeError("bad json")
+
+    monkeypatch.setattr(LANDQUEUE, "_syspath_ci", boom)
+    assert "claims do not read" in S._side_claims(None)[2]
+
+
+def test_a_commit_that_does_not_read_is_named_not_dropped(tmp_path, monkeypatch) -> None:
+    world = {
+        "leases": {"d778be9d-1": {"console": {"path": str(tmp_path), "head": "bbb"}}},
+        "records": {"d778be9d-1": {"base": {"console": "aaa"}}},
+    }
+    monkeypatch.setattr(WORKTREES, "read_world", lambda _root: world)
+    monkeypatch.setattr(S, "_side_claims", lambda _root: ({}, set(), ""))
+    got, problem = S.lease_activity(tmp_path, ["d778be9d-1"], NOW)
+    assert got["d778be9d-1"]["commit"] is None
+    assert "d778be9d-1" in problem
+    assert "does not read" in problem
