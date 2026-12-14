@@ -45,6 +45,7 @@ import {
   type Step,
   secureLockDir,
   siblingTest,
+  stepDeadline,
   summarize,
   TSX_TEST_CAP,
   takeLock,
@@ -813,6 +814,31 @@ check(
   check(
     'lanes: results keep the plan order',
     JSON.stringify(ran.map((r) => r.label)) === JSON.stringify(steps.map((s) => s.label))
+  );
+  const after: Record<string, number> = {};
+  await runLanes(steps, async (s, n) => {
+    after[s.label] = n;
+    return {};
+  });
+  check(
+    'lanes: each step is told how many steps of its own lane follow it (the other lanes run beside it)',
+    after.p === 0 && after.s === 0 && after.t1 === 1 && after.t2 === 0 && after.r === 0
+  );
+}
+
+// A first step may not consume the whole bound: later steps keep their minimum share, and the run's own deadline stays the hard cap.
+{
+  const now = 1_000_000;
+  const end = now + 600_000;
+  check('first of 3 steps leaves 2 minimum shares', stepDeadline(now, end, 2) === end - 120_000);
+  check('last step gets the whole remainder', stepDeadline(now, end, 0) === end);
+  check(
+    'short bound never passes the run deadline',
+    stepDeadline(now, now + 30_000, 3) === now + 30_000
+  );
+  check(
+    'starved remainder still gives one minimum',
+    stepDeadline(now, now + 100_000, 5) === now + 60_000
   );
 }
 

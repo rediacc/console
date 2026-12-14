@@ -762,6 +762,18 @@ export const DEFAULT_TIMEOUT_S = 600;
 /** Above this many selected test files the one-hop importers are dropped; above it again the pytest step is TOO BROAD. Measured 2026-12-11: hook tests run about 25 s each serially, so 60 files at 4 workers is about 6 minutes. */
 export const PYTEST_CAP = 60;
 
+/** The least share of the bound a step is held back for, per step still to run after the current one in its lane. */
+export const MIN_STEP_S = 60;
+
+/**
+ * The deadline one step runs under: the run's deadline less a reserve of MIN_STEP_S for each step still to run after it in its lane, so a long step (pytest over many hook tests) cannot leave the later ones of its lane seconds. The step may still use everything else; the reserve never pushes the deadline past the run's own or below one MIN_STEP_S of its own. The run's deadline stays the hard bound, and a step cut by its share reads NOT FINISHED under its own name.
+ */
+export function stepDeadline(now: number, deadline: number, stepsAfter: number): number {
+  const left = deadline - now;
+  const own = Math.max(MIN_STEP_S * 1000, left - stepsAfter * MIN_STEP_S * 1000);
+  return now + Math.min(left, own);
+}
+
 /** The `-k` grace `runBounded` hands `timeout`: the KILL follows the TERM by this many seconds. */
 const KILL_GRACE_S = 10;
 
@@ -1514,11 +1526,11 @@ export function laneOf(step: Step): string {
 }
 
 /**
- * Runs STEPS with EXEC, one lane per kind (`laneOf`) all started at once, each lane in plan order; ON_DONE hears each step as it ends. Results keep the plan's order, each with its start and end in ms from the call.
+ * Runs STEPS with EXEC, one lane per kind (`laneOf`) all started at once, each lane in plan order, EXEC told how many steps of its lane still follow (`stepDeadline` reserves a share for them); ON_DONE hears each step as it ends. Results keep the plan's order, each with its start and end in ms from the call.
  */
 export async function runLanes<R extends object>(
   steps: readonly Step[],
-  exec: (step: Step) => Promise<R>,
+  exec: (step: Step, stepsAfter: number) => Promise<R>,
   onDone: (step: Step, r: R & { startMs: number; endMs: number }) => void = () => {}
 ): Promise<(R & { startMs: number; endMs: number })[]> {
   const t0 = Date.now();
@@ -1529,9 +1541,9 @@ export async function runLanes<R extends object>(
   });
   await Promise.all(
     [...lanes.values()].map(async (idx) => {
-      for (const i of idx) {
+      for (const [n, i] of idx.entries()) {
         const startMs = Date.now() - t0;
-        const r = await exec(steps[i]);
+        const r = await exec(steps[i], idx.length - 1 - n);
         out[i] = { ...r, startMs, endMs: Date.now() - t0 };
         onDone(steps[i], out[i]);
       }
@@ -1720,7 +1732,8 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
     process.stdout.write(`verify: ${steps.length} step(s) in ${lanes} lane(s), side by side\n`);
     const ran = await runLanes(
       steps,
-      (step) => execute(step, root, changed, deadline, base),
+      (step, after) =>
+        execute(step, root, changed, stepDeadline(Date.now(), deadline, after), base),
       (step, r) => {
         const out = r.output ?? '';
         process.stdout.write(
