@@ -1593,8 +1593,8 @@
             "billing": {
               "title": "7.1 Fees and Billing",
               "content": [
-                "Paid Subscriptions begin with a 14-day free trial. A payment method is required at signup, and the first charge is placed when the trial ends. Cancelling before the trial ends costs nothing.",
-                "Paid Subscriptions are billed monthly or annually in advance. Annual billing is offered at a 15% discount off twelve (12) months of the monthly price. All fees are stated in US dollars. Payments are processed by Stripe; Rediacc does not store full payment card details. Enterprise fees are set in the Order Form.",
+                "Paid Subscriptions are arranged with Rediacc or an authorised partner and are invoiced. There is no free trial of a paid plan; the free Community plan is available without payment.",
+                "Paid Subscriptions are invoiced monthly or annually in advance. Annual billing is offered at a 15% discount off twelve (12) months of the monthly price. All fees are stated in US dollars unless an Order Form or a partner offer states otherwise. Enterprise fees are set in the Order Form.",
                 "Rediacc may change its prices with thirty (30) days' notice. A price change takes effect at the start of the next billing period, never during the current one, and you may cancel before it takes effect."
               ]
             },
