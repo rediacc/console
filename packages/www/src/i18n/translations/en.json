@@ -1696,7 +1696,7 @@
             "<strong>You own your Customer Data.</strong> Customer Data stays on Machines you control, encrypted with credentials only you hold. Rediacc does not have access to Customer Data at rest and does not access, use or share it except as strictly necessary to provide the Services you request.",
             "The On-Premise Software uses LUKS full-disk encryption for Repository data, and encrypted configuration storage and hosted backups are encrypted with keys derived on your devices (zero-knowledge encryption). <strong>Rediacc cannot read, reset or recover these keys. Losing your encryption credentials, master password, passkeys and recovery codes means losing the data they protect, and Rediacc cannot restore it.</strong>",
             "<strong>Backups are your responsibility.</strong> You are responsible for keeping current backups of your Customer Data and your Configuration, whether or not you use hosted backup storage. Hosted backup storage, where included in your plan, is a tool to help you do so and not a guarantee that data can be restored.",
-            "On termination of an Account, Account data can be exported within thirty (30) days and is then deleted from active systems. Customer Data on your Machines is unaffected by termination. Under the EU Data Act (Regulation 2023/2854), you may switch providers or move to a fully self-hosted setup, Account data is exportable in machine-readable formats, and Rediacc provides reasonable assistance for up to thirty (30) days after a request."
+            "On termination of an Account, Rediacc provides a copy of the Account data on request within thirty (30) days; it is then deleted from active systems. Customer Data on your Machines is unaffected by termination. Under the EU Data Act (Regulation 2023/2854), you may switch providers or move to a fully self-hosted setup, Rediacc provides Account data in a machine-readable format on request, and Rediacc provides reasonable assistance for up to thirty (30) days after a request."
           ]
         },
         "privacy": {
@@ -2656,7 +2656,6 @@
           "items": [
             "<strong>Cloudflare, Inc.</strong> (United States; global network): hosting of the account portal and API (Workers), the account database (D1), hosted backup and object storage (R2), content delivery and DNS, and bot protection on forms (Turnstile)",
             "<strong>Amazon Web Services, Inc.</strong> (Amazon Simple Email Service, in the AWS region that serves the Customer's account region): delivery of transactional email such as sign-in links, notices and invoices",
-            "<strong>Stripe, Inc. and its affiliates</strong> (United States and Ireland): payment processing, subscription billing, invoicing and tax calculation for paid Subscriptions",
             "<strong>Hostinger</strong> (virtual servers in the European Union): hosting of the telemetry and observability endpoint (<code>otlp.rediacc.io</code>) that receives Telemetry Data and service logs"
           ],
           "content2": [
