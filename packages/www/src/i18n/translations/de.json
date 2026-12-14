@@ -5026,7 +5026,7 @@
               "url": "https://www.veeam.com/company/press-release/cxo-research-58-percent-of-data-backups-are-failing-creating-data-protection-challenges-and-limiting-digital-transformation-initiatives.html"
             },
             {
-              "text": "Veeam, “Data Protection Trends Report — BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
+              "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
             },
             {
@@ -7889,7 +7889,7 @@
           }
         },
         "techDiff": {
-          "description": "Traditionelle Entwicklungsumgebungen sind von Grund auf gebaute Annäherungen — manuell bereitgestellt, separat konfiguriert, mit synthetischen Testdaten. Rediacc klont das tatsächliche Produktionsdateisystem auf Blockebene via btrfs Copy-on-Write.",
+          "description": "Traditionelle Entwicklungsumgebungen sind von Grund auf gebaute Annäherungen: manuell bereitgestellt, separat konfiguriert, mit synthetischen Testdaten. Rediacc klont das tatsächliche Produktionsdateisystem auf Blockebene via btrfs Copy-on-Write.",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
@@ -8750,7 +8750,7 @@
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
             },
             {
-              "text": "AWS, \"Amazon S3 Pricing — Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
+              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
               "url": "https://aws.amazon.com/s3/pricing/"
             },
             {
@@ -9095,7 +9095,7 @@
       "meta": {
         "description": "Welche Telemetriedaten Rediacc-Produkte erfassen, warum, wie sie verarbeitet werden und wie Sie widersprechen. Gilt für CLI und Renet-Agent.",
         "keywords": "Telemetrie-Richtlinie, Datenerfassung, OpenTelemetry, Abmeldung, Datenschutz, DSGVO, Rediacc",
-        "title": "Telemetrie-Richtlinie — Rediacc"
+        "title": "Telemetrie-Richtlinie - Rediacc"
       },
       "related": {
         "title": "Verwandte Richtlinien"
@@ -9158,7 +9158,7 @@
               "content": ["Die CLI erfasst die folgenden Datenkategorien:"],
               "items": [
                 "<strong>Befehlsnutzung:</strong> Befehlsname, CLI-Version, Exit-Code, Erfolgs- oder Fehlerstatus",
-                "<strong>Anonymisierte Argumente:</strong> Befehlsoptionen mit geschwärzten sensiblen Werten — Passwörter, Token, Geheimnisse, API-Schlüssel und Anmeldedaten werden durch <code>[REDACTED]</code> ersetzt",
+                "<strong>Anonymisierte Argumente:</strong> Befehlsoptionen mit geschwärzten sensiblen Werten: Passwörter, Token, Geheimnisse, API-Schlüssel und Anmeldedaten werden durch <code>[REDACTED]</code> ersetzt",
                 "<strong>Umgebung:</strong> Betriebssystemtyp, Node.js-Laufzeitversion, Bereitstellungsumgebung",
                 "<strong>Fehlerinformationen:</strong> Fehlertyp, Fehlermeldung und begrenzter Stack-Trace bei Befehlsfehlern",
                 "<strong>API-Interaktionen:</strong> HTTP-Methode, URL-Pfad, Antwortstatuscode, Anfragedauer",

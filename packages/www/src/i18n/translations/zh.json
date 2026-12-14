@@ -4945,7 +4945,7 @@
               "url": "https://www.veeam.com/company/press-release/cxo-research-58-percent-of-data-backups-are-failing-creating-data-protection-challenges-and-limiting-digital-transformation-initiatives.html"
             },
             {
-              "text": "Veeam, “Data Protection Trends Report — BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
+              "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
             },
             {
@@ -7639,7 +7639,7 @@
         "meta": {
           "description": "彻底告别\"在我机器上能跑\"的问题。每个开发和测试环境都是生产环境的完全克隆，确保开发与生产环境完全一致。",
           "keywords": "生产一致性, 环境偏差, 开发环境, 完全克隆, btrfs clone, copy-on-write, 配置匹配",
-          "title": "生产一致性——与生产环境完全匹配的开发环境 | Rediacc"
+          "title": "生产一致性：与生产环境完全匹配的开发环境 | Rediacc"
         },
         "problem": {
           "description": "你的开发环境运行着不同的操作系统版本、不同的库版本、不同的配置。代码在开发环境通过了所有测试，然后在生产环境崩溃了。这些 Bug 难以发现且修复成本高昂。它们的发生正是因为开发环境与生产环境不一致。",
@@ -7758,7 +7758,7 @@
           }
         },
         "techDiff": {
-          "description": "传统开发环境是从零构建的近似模拟——手动配置、单独设置、使用合成测试数据。Rediacc 通过 btrfs 写时复制在数据块层面克隆实际的生产文件系统。",
+          "description": "传统开发环境是从零构建的近似模拟：手动配置、单独设置、使用合成测试数据。Rediacc 通过 btrfs 写时复制在数据块层面克隆实际的生产文件系统。",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
@@ -8597,7 +8597,7 @@
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
             },
             {
-              "text": "AWS, \"Amazon S3 Pricing — Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
+              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
               "url": "https://aws.amazon.com/s3/pricing/"
             },
             {
@@ -9005,7 +9005,7 @@
               "content": ["CLI 收集以下类别的数据："],
               "items": [
                 "<strong>命令使用：</strong>命令名称、CLI版本、退出码、成功或失败状态",
-                "<strong>匿名化参数：</strong>命令选项中敏感值已编辑——密码、令牌、机密信息、API密钥和凭据被替换为<code>[REDACTED]</code>",
+                "<strong>匿名化参数：</strong>命令选项中敏感值已编辑：密码、令牌、机密信息、API密钥和凭据被替换为<code>[REDACTED]</code>",
                 "<strong>环境：</strong>操作系统类型、Node.js运行时版本、部署环境",
                 "<strong>错误信息：</strong>命令失败时的错误类型、错误消息和有限的堆栈追踪",
                 "<strong>API交互：</strong>HTTP方法、URL路径、响应状态码、请求持续时间",

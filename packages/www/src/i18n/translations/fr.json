@@ -5028,7 +5028,7 @@
               "url": "https://www.veeam.com/company/press-release/cxo-research-58-percent-of-data-backups-are-failing-creating-data-protection-challenges-and-limiting-digital-transformation-initiatives.html"
             },
             {
-              "text": "Veeam, “Data Protection Trends Report — BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
+              "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
             },
             {
@@ -7888,7 +7888,7 @@
           }
         },
         "techDiff": {
-          "description": "Les environnements de développement traditionnels sont des approximations construites de zéro — provisionnés manuellement, configurés séparément, avec des données de test synthétiques. Rediacc clone le système de fichiers de production réel au niveau des blocs via btrfs copy-on-write.",
+          "description": "Les environnements de développement traditionnels sont des approximations construites de zéro : provisionnés manuellement, configurés séparément, avec des données de test synthétiques. Rediacc clone le système de fichiers de production réel au niveau des blocs via btrfs copy-on-write.",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
@@ -8745,7 +8745,7 @@
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
             },
             {
-              "text": "AWS, \"Amazon S3 Pricing — Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
+              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
               "url": "https://aws.amazon.com/s3/pricing/"
             },
             {
@@ -9094,7 +9094,7 @@
       "meta": {
         "description": "Données de télémétrie collectées par les produits Rediacc : pourquoi, comment elles sont traitées et comment s'y opposer. Couvre le CLI et le Renet Agent.",
         "keywords": "politique de télémétrie, collecte de données, OpenTelemetry, désinscription, confidentialité, RGPD, Rediacc",
-        "title": "Politique de Télémétrie — Rediacc"
+        "title": "Politique de Télémétrie - Rediacc"
       },
       "related": {
         "title": "Politiques associées"
@@ -9157,7 +9157,7 @@
               "content": ["Le CLI collecte les catégories de données suivantes :"],
               "items": [
                 "<strong>Utilisation des commandes :</strong> nom de la commande, version du CLI, code de sortie, statut de réussite ou d'échec",
-                "<strong>Arguments anonymisés :</strong> options de commande avec les valeurs sensibles expurgées — les mots de passe, jetons, secrets, clés API et identifiants sont remplacés par <code>[REDACTED]</code>",
+                "<strong>Arguments anonymisés :</strong> options de commande avec les valeurs sensibles expurgées : les mots de passe, jetons, secrets, clés API et identifiants sont remplacés par <code>[REDACTED]</code>",
                 "<strong>Environnement :</strong> type de système d'exploitation, version du runtime Node.js, environnement de déploiement",
                 "<strong>Informations d'erreur :</strong> type d'erreur, message d'erreur et trace de pile limitée en cas d'échec des commandes",
                 "<strong>Interactions API :</strong> méthode HTTP, chemin URL, code de statut de réponse, durée de la requête",

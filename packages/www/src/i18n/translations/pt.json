@@ -5031,7 +5031,7 @@
               "url": "https://www.veeam.com/company/press-release/cxo-research-58-percent-of-data-backups-are-failing-creating-data-protection-challenges-and-limiting-digital-transformation-initiatives.html"
             },
             {
-              "text": "Veeam, \"Data Protection Trends Report — BC/DR Trends\", 2024. \"Apenas 13% das organizações utilizam fluxos de trabalho orquestrados como parte dos seus processos de recuperação de desastres.\"",
+              "text": "Veeam, \"Data Protection Trends Report: BC/DR Trends\", 2024. \"Apenas 13% das organizações utilizam fluxos de trabalho orquestrados como parte dos seus processos de recuperação de desastres.\"",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
             },
             {
@@ -6084,7 +6084,7 @@
         },
         "label": "Clonagem de Ambientes",
         "meta": {
-          "description": "Crie cópias exatas da produção — aplicação, base de dados e configuração — para desenvolvimento e testes. Sem tickets. Sem esperas.",
+          "description": "Crie cópias exatas da produção (aplicação, base de dados e configuração) para desenvolvimento e testes. Sem tickets. Sem esperas.",
           "keywords": "clonagem de ambientes, clone de produção, ambiente de desenvolvimento, aprovisionamento instantâneo, clone btrfs, copy-on-write, ambientes efémeros",
           "title": "Clonagem de Ambientes - Clone a Produção | Rediacc"
         },
@@ -7891,7 +7891,7 @@
           }
         },
         "techDiff": {
-          "description": "Os ambientes de desenvolvimento tradicionais são aproximações construídas do zero — provisionadas manualmente, configuradas separadamente, com dados de teste sintéticos. A Rediacc clona o sistema de ficheiros real da produção ao nível do bloco via btrfs copy-on-write.",
+          "description": "Os ambientes de desenvolvimento tradicionais são aproximações construídas do zero: provisionadas manualmente, configuradas separadamente, com dados de teste sintéticos. A Rediacc clona o sistema de ficheiros real da produção ao nível do bloco via btrfs copy-on-write.",
           "rediaccLabel": "Rediacc",
           "rows": [
             {

@@ -4867,7 +4867,7 @@
               "rediacc": "Одна команда сообщает первую изменённую строку"
             }
           ],
-          "title": "Почему логи приложений — не аудиторские следы"
+          "title": "Почему логи приложений не заменяют аудиторские следы"
         }
       },
       "backupVerification": {
@@ -5003,7 +5003,7 @@
               "url": "https://www.veeam.com/company/press-release/cxo-research-58-percent-of-data-backups-are-failing-creating-data-protection-challenges-and-limiting-digital-transformation-initiatives.html"
             },
             {
-              "text": "Veeam, “Data Protection Trends Report — BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
+              "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
             },
             {
@@ -5856,7 +5856,7 @@
               "Бэкапы уходят в виде шифртекста"
             ]
           },
-          "title": "Ключи, управляемые вендором — не ваши ключи"
+          "title": "Ключи, управляемые вендором: это не ваши ключи"
         },
         "references": {
           "items": [
@@ -7298,7 +7298,7 @@
               "command": "rdc cluster migrate prod --to ams-cluster"
             }
           ],
-          "title": "Весь кластер — это один набор файлов"
+          "title": "Весь кластер представляет собой один набор файлов"
         },
         "label": "Мобильность кластера Kubernetes",
         "meta": {
@@ -7733,7 +7733,7 @@
         },
         "label": "Идентичность с продакшном",
         "meta": {
-          "description": "Никакого «у меня на машине работает». Каждая среда разработки — это точный клон продакшена.",
+          "description": "Никакого «у меня на машине работает». Каждая среда разработки является точным клоном продакшена.",
           "keywords": "паритет с продакшеном, дрейф среды, среда разработки, точный клон, btrfs clone, copy-on-write, совпадение конфигурации",
           "title": "Паритет с продакшеном - идентичные среды | Rediacc"
         },
@@ -7854,7 +7854,7 @@
           }
         },
         "techDiff": {
-          "description": "Традиционные среды разработки — это приближения, созданные с нуля: вручную развёрнутые, отдельно настроенные, с синтетическими тестовыми данными. Rediacc клонирует реальную файловую систему продакшена на уровне блоков через btrfs copy-on-write.",
+          "description": "Традиционные среды разработки являются лишь приближениями, созданными с нуля: вручную развёрнутые, отдельно настроенные, с синтетическими тестовыми данными. Rediacc клонирует реальную файловую систему продакшена на уровне блоков через btrfs copy-on-write.",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
@@ -8715,7 +8715,7 @@
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
             },
             {
-              "text": "AWS, \"Amazon S3 Pricing — Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
+              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
               "url": "https://aws.amazon.com/s3/pricing/"
             },
             {
@@ -9123,7 +9123,7 @@
               "content": ["CLI собирает следующие категории данных:"],
               "items": [
                 "<strong>Использование команд:</strong> имя команды, версия CLI, код выхода, статус успеха или неудачи",
-                "<strong>Анонимизированные аргументы:</strong> параметры команды с удалёнными конфиденциальными значениями — пароли, токены, секреты, API-ключи и учётные данные заменяются на <code>[REDACTED]</code>",
+                "<strong>Анонимизированные аргументы:</strong> параметры команды с удалёнными конфиденциальными значениями: пароли, токены, секреты, API-ключи и учётные данные заменяются на <code>[REDACTED]</code>",
                 "<strong>Среда:</strong> тип операционной системы, версия среды выполнения Node.js, среда развёртывания",
                 "<strong>Информация об ошибках:</strong> тип ошибки, сообщение об ошибке и ограниченный стек вызовов при сбое команд",
                 "<strong>Взаимодействие с API:</strong> HTTP-метод, путь URL, код статуса ответа, длительность запроса",
@@ -9766,7 +9766,7 @@
         "title": "Разработчики в 10 раз быстрее"
       },
       {
-        "description": "ИИ атакует за секунды. Тестирование на проникновение раз в три месяца — этого мало.",
+        "description": "ИИ атакует за секунды. Тестирование на проникновение раз в три месяца: этого мало.",
         "title": "Хакеры в 10 раз быстрее"
       },
       {
@@ -9774,9 +9774,9 @@
         "title": "Инфраструктура разбросана"
       }
     ],
-    "footer": "Бизнес работает в минутах, копия — в днях.",
+    "footer": "Бизнес работает в минутах, а копия в днях.",
     "overline": "Почему сейчас",
-    "title": "Ваш мир движется быстро. Тестовая копия — нет."
+    "title": "Ваш мир движется быстро. Тестовая копия не поспевает."
   },
   "legal": {
     "consent": {

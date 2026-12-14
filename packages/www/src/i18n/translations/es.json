@@ -4723,7 +4723,7 @@
         "meta": {
           "description": "Visibilidad completa de quién hizo qué, cuándo y por qué. Registros de auditoría a prueba de manipulaciones para cada operación.",
           "keywords": "registro de auditoría, logging de cumplimiento, logs a prueba de manipulaciones, firmado SHA-256, informe de auditoría",
-          "title": "Registro de auditoría — Rediacc"
+          "title": "Registro de auditoría - Rediacc"
         },
         "problem": {
           "description": "Algo falla y la primera pregunta es qué pasó. Sin registros completos, la respuesta es una conjetura, los huecos en los registros se convierten en puntos ciegos y un auditor no acepta un \"creemos que\" como respuesta.",
@@ -5024,7 +5024,7 @@
               "url": "https://www.veeam.com/company/press-release/cxo-research-58-percent-of-data-backups-are-failing-creating-data-protection-challenges-and-limiting-digital-transformation-initiatives.html"
             },
             {
-              "text": "Veeam, “Data Protection Trends Report — BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
+              "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
             },
             {
@@ -7883,7 +7883,7 @@
           }
         },
         "techDiff": {
-          "description": "Los entornos de desarrollo tradicionales son aproximaciones construidas desde cero — aprovisionados manualmente, configurados por separado, con datos de prueba sintéticos. Rediacc clona el sistema de archivos de producción real a nivel de bloques mediante btrfs copy-on-write.",
+          "description": "Los entornos de desarrollo tradicionales son aproximaciones construidas desde cero: aprovisionados manualmente, configurados por separado, con datos de prueba sintéticos. Rediacc clona el sistema de archivos de producción real a nivel de bloques mediante btrfs copy-on-write.",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
@@ -8744,7 +8744,7 @@
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
             },
             {
-              "text": "AWS, \"Amazon S3 Pricing — Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
+              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
               "url": "https://aws.amazon.com/s3/pricing/"
             },
             {
@@ -9089,7 +9089,7 @@
       "meta": {
         "description": "Detalles sobre qué datos de telemetría recopilan los productos de Rediacc, por qué, cómo se procesan y cómo darse de baja. Abarca la CLI y el Agente Renet.",
         "keywords": "política de telemetría, recopilación de datos, OpenTelemetry, darse de baja, privacidad, RGPD, Rediacc",
-        "title": "Política de Telemetría — Rediacc"
+        "title": "Política de Telemetría - Rediacc"
       },
       "related": {
         "title": "Políticas relacionadas"
@@ -9152,7 +9152,7 @@
               "content": ["La CLI recopila las siguientes categorías de datos:"],
               "items": [
                 "<strong>Uso de comandos:</strong> nombre del comando, versión de la CLI, código de salida, estado de éxito o fallo",
-                "<strong>Argumentos anonimizados:</strong> opciones de comando con valores sensibles redactados — contraseñas, tokens, secretos, claves API y credenciales se reemplazan con <code>[REDACTED]</code>",
+                "<strong>Argumentos anonimizados:</strong> opciones de comando con valores sensibles redactados: contraseñas, tokens, secretos, claves API y credenciales se reemplazan con <code>[REDACTED]</code>",
                 "<strong>Entorno:</strong> tipo de sistema operativo, versión del entorno de ejecución Node.js, entorno de despliegue",
                 "<strong>Información de errores:</strong> tipo de error, mensaje de error y traza de pila limitada cuando los comandos fallan",
                 "<strong>Interacciones API:</strong> método HTTP, ruta URL, código de estado de respuesta, duración de la solicitud",

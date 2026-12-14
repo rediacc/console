@@ -4987,7 +4987,7 @@
               "url": "https://www.veeam.com/company/press-release/cxo-research-58-percent-of-data-backups-are-failing-creating-data-protection-challenges-and-limiting-digital-transformation-initiatives.html"
             },
             {
-              "text": "Veeam, “Data Protection Trends Report — BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
+              "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
             },
             {
@@ -7492,7 +7492,7 @@
         "meta": {
           "description": "تنقل إلى خوادم أو سحابات أخرى؟ نسخك المشفرة محمية كل الطريق. بدون تعرض. بدون فقد.",
           "keywords": "ترحيل مشفر, نقل بدون تعريض, أمن ترحيل البيانات, نقل نسخ مشفرة, ترحيل btrfs, ترحيل الخوادم, تشفير ترحيل السحابة",
-          "title": "أمان الترحيل — رحّل بياناتك بدون مخاطر | Rediacc"
+          "title": "أمان الترحيل - رحّل بياناتك بدون مخاطر | Rediacc"
         },
         "problem": {
           "description": "بعض عمليات الترحيل تفتح قفل البيانات أولًا ثم تنسخها، فتسافر الملفات وتنتظر بلا حماية. وحين ينتهي النقل يجب إعادة بناء إعداد التشفير يدويًا في الطرف الآخر.",
@@ -7816,7 +7816,7 @@
           }
         },
         "techDiff": {
-          "description": "بيئات التطوير التقليدية هي تقريبات مبنية من الصفر — مُجهزة يدوياً، مُعدة بشكل منفصل، ببيانات اختبار اصطناعية. Rediacc ينسخ نظام ملفات الإنتاج الفعلي على مستوى الكتل عبر btrfs copy-on-write.",
+          "description": "بيئات التطوير التقليدية هي تقريبات مبنية من الصفر: مُجهزة يدوياً، مُعدة بشكل منفصل، ببيانات اختبار اصطناعية. Rediacc ينسخ نظام ملفات الإنتاج الفعلي على مستوى الكتل عبر btrfs copy-on-write.",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
@@ -8661,7 +8661,7 @@
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
             },
             {
-              "text": "AWS, \"Amazon S3 Pricing — Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
+              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
               "url": "https://aws.amazon.com/s3/pricing/"
             },
             {
@@ -9006,7 +9006,7 @@
       "meta": {
         "description": "تفاصيل عن بيانات القياس عن بُعد التي تجمعها منتجات Rediacc، وسبب جمعها، وكيفية معالجتها، وكيفية إلغاء الاشتراك. تشمل CLI ووكيل Renet.",
         "keywords": "سياسة القياس عن بُعد, جمع البيانات, OpenTelemetry, إلغاء الاشتراك, الخصوصية, GDPR, Rediacc",
-        "title": "سياسة القياس عن بُعد — Rediacc"
+        "title": "سياسة القياس عن بُعد - Rediacc"
       },
       "related": {
         "title": "السياسات ذات الصلة"
@@ -9069,7 +9069,7 @@
               "content": ["يجمع CLI الفئات التالية من البيانات:"],
               "items": [
                 "<strong>استخدام الأوامر:</strong> اسم الأمر، إصدار CLI، رمز الخروج، حالة النجاح أو الفشل",
-                "<strong>الوسائط المجهولة:</strong> خيارات الأوامر مع حذف القيم الحساسة — يتم استبدال كلمات المرور والرموز المميزة والأسرار ومفاتيح API وبيانات الاعتماد بـ <code>[REDACTED]</code>",
+                "<strong>الوسائط المجهولة:</strong> خيارات الأوامر مع حذف القيم الحساسة: يتم استبدال كلمات المرور والرموز المميزة والأسرار ومفاتيح API وبيانات الاعتماد بـ <code>[REDACTED]</code>",
                 "<strong>البيئة:</strong> نوع نظام التشغيل، إصدار بيئة تشغيل Node.js، بيئة النشر",
                 "<strong>معلومات الأخطاء:</strong> نوع الخطأ، رسالة الخطأ، وتتبع مكدس محدود عند فشل الأوامر",
                 "<strong>تفاعلات API:</strong> طريقة HTTP، مسار URL، رمز حالة الاستجابة، مدة الطلب",

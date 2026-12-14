@@ -4992,7 +4992,7 @@
               "url": "https://www.veeam.com/company/press-release/cxo-research-58-percent-of-data-backups-are-failing-creating-data-protection-challenges-and-limiting-digital-transformation-initiatives.html"
             },
             {
-              "text": "Veeam, “Data Protection Trends Report — BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
+              "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
             },
             {
@@ -7843,7 +7843,7 @@
           }
         },
         "techDiff": {
-          "description": "Geleneksel geliştirme ortamları sıfırdan oluşturulan yaklaşıklıklardır — manuel olarak hazırlanır, ayrı yapılandırılır, sentetik test verileriyle doldurulur. Rediacc, gerçek üretim dosya sistemini btrfs copy-on-write ile blok seviyesinde klonlar.",
+          "description": "Geleneksel geliştirme ortamları sıfırdan oluşturulan yaklaşıklıklardır: manuel olarak hazırlanır, ayrı yapılandırılır, sentetik test verileriyle doldurulur. Rediacc, gerçek üretim dosya sistemini btrfs copy-on-write ile blok seviyesinde klonlar.",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
@@ -8700,7 +8700,7 @@
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
             },
             {
-              "text": "AWS, \"Amazon S3 Pricing — Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
+              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
               "url": "https://aws.amazon.com/s3/pricing/"
             },
             {
@@ -9108,7 +9108,7 @@
               "content": ["CLI aşağıdaki veri kategorilerini toplar:"],
               "items": [
                 "<strong>Komut kullanımı:</strong> komut adı, CLI sürümü, çıkış kodu, başarı veya başarısızlık durumu",
-                "<strong>Anonimleştirilmiş argümanlar:</strong> hassas değerleri gizlenmiş komut seçenekleri — şifreler, tokenlar, gizli bilgiler, API anahtarları ve kimlik bilgileri <code>[REDACTED]</code> ile değiştirilir",
+                "<strong>Anonimleştirilmiş argümanlar:</strong> hassas değerleri gizlenmiş komut seçenekleri: şifreler, tokenlar, gizli bilgiler, API anahtarları ve kimlik bilgileri <code>[REDACTED]</code> ile değiştirilir",
                 "<strong>Ortam:</strong> işletim sistemi türü, Node.js çalışma zamanı sürümü, dağıtım ortamı",
                 "<strong>Hata bilgileri:</strong> komutlar başarısız olduğunda hata türü, hata mesajı ve sınırlı yığın izleme",
                 "<strong>API etkileşimleri:</strong> HTTP yöntemi, URL yolu, yanıt durum kodu, istek süresi",
