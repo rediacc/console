@@ -1,12 +1,12 @@
 {
   "id": "financial-services",
   "title": "Run the quarterly recovery test on payments",
-  "family": "cow-clone",
-  "fixture": "repo-fork",
-  "source": "Resilience test on a fork while production serves, then the fork deleted: packages/www/src/content/docs/en/legal-nis2-dora.md (Testing against a fork: fork, test, delete with rdc repo delete name:tag; same-machine copy holding production data). repo fork --up forks and starts the copy (safe-os-testing uses the same line); repo health runs the Rediaccfile health() checks, a read (packages/shared/src/mcp/tools.generated.json repo_health readOnlyHint). backup snapshot and repo fork run on their own (hold-rules.ts SAFE); repo delete always waits for the passkey (hold-rules.ts ALWAYS_PASSKEY; autonomy.ts AI_HOLD_DESTRUCTIVE), its output line as infrastructure-costs has it. Runs and their output stay on the portal's Runs pages (docs/en/portal-run-detail.md). The fork is 2 GiB so the hero picture's measured 64 ms (tutorial-forking.cast, a 2 GB repo) matches the copy drawn. No card: the person asked for the test and the passkey approval of the delete is the decision. Sectors review r1 fix 7: a working copy that shares blocks, not a full copy; the clean-up ends the chat. Names invented.",
+  "family": "backup-vault",
+  "fixture": "frames",
+  "source": "Recovery test: a fresh snapshot, then that snapshot restored beside production as a separate repository, its health checked while production serves, then the drill copy deleted. backup snapshot runs on its own (hold-rules.ts SAFE). backup restore: packages/cli/src/commands/backup.ts registerBackupRestore (--as names the restored repository, -m the machine, --at a snapshot id or an RFC3339 time, --up deploys it after the transfer and gates on health); --at is given because without it a restore on a machine that still holds the source image takes that image, not the backup (backup.ts defaultRestoreAt); snapshot id shape backup-restore-chunk.ts:37; the failover-testing and healthcare chats use the same line. An agent restore always waits for the passkey (hold-rules.ts ALWAYS_PASSKEY backup_restore; PLAN-sma-chat-loop LOOP:32), and so does repo delete (ALWAYS_PASSKEY; autonomy.ts AI_HOLD_DESTRUCTIVE). repo health runs the Rediaccfile health() checks, a read (packages/shared/src/mcp/tools.generated.json repo_health readOnlyHint). Runs and their output stay on the portal's Runs pages (docs/en/portal-run-detail.md). Drill then delete: docs backup-restore-verify.md. No card: the person asked for the test, and the passkey approvals of the restore and the delete are the decisions. Sectors review r3 fix 1: the recovery test restores the backup; the fork-based test on the page is named a resilience test. Picture: the backup-vault family plays under the first backup run (picture-run.ts pictureRunOf), the snapshot, so the fixture is the snapshot's own frames (back-up-now uses the same), not backup-restore, which would draw a restore under the snapshot command. Names invented.",
   "intent": {
     "worry": "We have to prove our recovery works every quarter.",
-    "result": "Test passed on a working copy; production served; copy deleted, results kept.",
+    "result": "Backup restored and healthy while payments served; drill copy deleted.",
     "alternates": [
       "The auditor wants this quarter's resilience test",
       "We changed payments and want to test recovery"
@@ -20,7 +20,7 @@
     },
     {
       "role": "assistant",
-      "text": "payments:drill, a working copy made after a fresh snapshot, passed its health checks, and the live payments app passed its own. Deleting the copy needs your passkey.",
+      "text": "A fresh snapshot of payments is in the backup store. Restoring it beside production as payments-drill needs your passkey.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -28,31 +28,7 @@
           "pathKey": "backup snapshot",
           "commandLine": "rdc backup snapshot payments@fra-1",
           "ok": true,
-          "summary": "payments  snapshot 09:14  uploaded 214 MiB of changed cells  encrypted"
-        },
-        {
-          "toolCallId": "c2",
-          "runId": "run-financial-services-c2",
-          "pathKey": "repo fork",
-          "commandLine": "rdc repo fork payments@fra-1 --tag drill --up",
-          "ok": true,
-          "summary": "forked payments@fra-1 -> payments:drill (2 GiB, shares blocks with payments), started (4 containers)"
-        },
-        {
-          "toolCallId": "c3",
-          "runId": "run-financial-services-c3",
-          "pathKey": "repo health",
-          "commandLine": "rdc repo health payments:drill@fra-1",
-          "ok": true,
-          "summary": "payments:drill@fra-1  healthy, 4 containers running"
-        },
-        {
-          "toolCallId": "c4",
-          "runId": "run-financial-services-c4",
-          "pathKey": "repo health",
-          "commandLine": "rdc repo health payments@fra-1",
-          "ok": true,
-          "summary": "payments@fra-1  healthy, 4 containers running"
+          "summary": "payments  snapshot 20261214T091402Z-6d2c8e4a1b7f3095  uploaded 214 MiB of changed cells  encrypted"
         }
       ],
       "steps": [
@@ -67,24 +43,92 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-financial-services-c1",
-              "output": "payments  snapshot 09:14  uploaded 214 MiB of changed cells  encrypted"
+              "output": "payments  snapshot 20261214T091402Z-6d2c8e4a1b7f3095  uploaded 214 MiB of changed cells  encrypted"
             }
           ]
         },
         {
+          "textChars": 121,
           "calls": [
             {
               "toolCallId": "c2",
-              "toolName": "repo_fork",
+              "toolName": "backup_restore",
               "input": {
                 "ref": "payments@fra-1",
-                "tag": "drill",
+                "machine": "fra-1",
+                "as": "payments-drill",
+                "at": "20261214T091402Z-6d2c8e4a1b7f3095",
+                "up": true
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "backup restore",
+          "params": {
+            "machine": "fra-1",
+            "as": "payments-drill",
+            "at": "20261214T091402Z-6d2c8e4a1b7f3095",
+            "up": true
+          },
+          "positionals": {
+            "ref": "payments@fra-1"
+          },
+          "commandLine": "rdc backup restore payments@fra-1 -m fra-1 --as payments-drill --at 20261214T091402Z-6d2c8e4a1b7f3095 --up",
+          "label": "Restore payments-drill on fra-1"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "payments-drill came back from the 09:14 backup and passed its health checks, and the live payments app passed its own. Deleting the drill copy needs your passkey.",
+      "runs": [
+        {
+          "toolCallId": "c2",
+          "runId": "run-financial-services-c2",
+          "pathKey": "backup restore",
+          "commandLine": "rdc backup restore payments@fra-1 -m fra-1 --as payments-drill --at 20261214T091402Z-6d2c8e4a1b7f3095 --up",
+          "ok": true,
+          "summary": "restored payments snapshot 20261214T091402Z-6d2c8e4a1b7f3095 -> payments-drill@fra-1, started, healthy"
+        },
+        {
+          "toolCallId": "c3",
+          "runId": "run-financial-services-c3",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health payments-drill@fra-1",
+          "ok": true,
+          "summary": "payments-drill@fra-1  healthy, 4 containers running"
+        },
+        {
+          "toolCallId": "c4",
+          "runId": "run-financial-services-c4",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health payments@fra-1",
+          "ok": true,
+          "summary": "payments@fra-1  healthy, 4 containers running"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "backup_restore",
+              "input": {
+                "ref": "payments@fra-1",
+                "machine": "fra-1",
+                "as": "payments-drill",
+                "at": "20261214T091402Z-6d2c8e4a1b7f3095",
                 "up": true
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-financial-services-c2",
-              "output": "forked payments@fra-1 -> payments:drill (2 GiB, shares blocks with payments), started (4 containers)"
+              "output": "restored payments snapshot 20261214T091402Z-6d2c8e4a1b7f3095 -> payments-drill@fra-1, started, healthy"
             }
           ]
         },
@@ -94,12 +138,12 @@
               "toolCallId": "c3",
               "toolName": "repo_health",
               "input": {
-                "ref": "payments:drill@fra-1"
+                "ref": "payments-drill@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-financial-services-c3",
-              "output": "payments:drill@fra-1  healthy, 4 containers running"
+              "output": "payments-drill@fra-1  healthy, 4 containers running"
             },
             {
               "toolCallId": "c4",
@@ -115,13 +159,13 @@
           ]
         },
         {
-          "textChars": 165,
+          "textChars": 162,
           "calls": [
             {
               "toolCallId": "c5",
               "toolName": "repo_delete",
               "input": {
-                "ref": "payments:drill@fra-1"
+                "ref": "payments-drill@fra-1"
               },
               "outcome": "held",
               "reason": "Waiting for your passkey"
@@ -134,24 +178,24 @@
           "pathKey": "repo delete",
           "params": {},
           "positionals": {
-            "ref": "payments:drill@fra-1"
+            "ref": "payments-drill@fra-1"
           },
-          "commandLine": "rdc repo delete payments:drill@fra-1",
-          "label": "Delete payments:drill"
+          "commandLine": "rdc repo delete payments-drill@fra-1",
+          "label": "Delete payments-drill"
         }
       ]
     },
     {
       "role": "assistant",
-      "text": "Deleted payments:drill on fra-1; payments was not touched. Each run above stays in Runs with its output for the test report.",
+      "text": "Deleted payments-drill on fra-1; payments was not touched. Each run above stays in Runs with its output for the test report.",
       "runs": [
         {
           "toolCallId": "c5",
           "runId": "run-financial-services-c5",
           "pathKey": "repo delete",
-          "commandLine": "rdc repo delete payments:drill@fra-1",
+          "commandLine": "rdc repo delete payments-drill@fra-1",
           "ok": true,
-          "summary": "deleted payments:drill@fra-1 (stopped, unmounted, erased)"
+          "summary": "deleted payments-drill@fra-1 (stopped, unmounted, erased)"
         }
       ],
       "steps": [
@@ -161,12 +205,12 @@
               "toolCallId": "c5",
               "toolName": "repo_delete",
               "input": {
-                "ref": "payments:drill@fra-1"
+                "ref": "payments-drill@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-financial-services-c5",
-              "output": "deleted payments:drill@fra-1 (stopped, unmounted, erased)"
+              "output": "deleted payments-drill@fra-1 (stopped, unmounted, erased)"
             }
           ]
         },

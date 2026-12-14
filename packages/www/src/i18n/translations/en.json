@@ -9071,7 +9071,7 @@
           "statCallouts": [
             {
               "number": "38.2%",
-              "text": "of the 4,875 incidents ENISA analysed in the EU from July 2024 to June 2025 targeted public administration, more than any other sector",
+              "text": "of the 4,875 incidents ENISA analysed in the EU from July 2024 to June 2025 targeted public administration, more than any other sector; its rise came from more hacktivist DDoS attacks",
               "source": "ENISA Threat Landscape 2025",
               "ref": 3
             }
@@ -9180,7 +9180,7 @@
               "url": "https://gdpr-info.eu/art-32-gdpr/"
             },
             {
-              "text": "ENISA Threat Landscape 2025, 1 October 2025: 4,875 incidents from 1 July 2024 to 30 June 2025; public administration the most targeted sector (38.2%), its rise driven mostly by hacktivist DDoS attacks.",
+              "text": "ENISA Threat Landscape 2025, 1 October 2025: 4,875 incidents from 1 July 2024 to 30 June 2025; public administration the most targeted sector (38.2%), its rise in incidents driven by more hacktivist DDoS attacks.",
               "url": "https://www.enisa.europa.eu/news/etl-2025-eu-consistently-targeted-by-diverse-yet-convergent-threat-groups"
             },
             {
@@ -9251,7 +9251,7 @@
           "sla": "99.5% monthly uptime for the hosted account portal and API on paid plans, with service credits. It does not cover the software running on the institution's own machines.",
           "support": "If Rediacc itself has a security incident, affected organisations get an early warning within 24 hours, a notification within 72 hours and a final report within a month. A suspected incident is reported to security@rediacc.com.",
           "offlineUpdates": "Upgrades arrive like the install, as a bundle carried in and refused unless it matches the signer fingerprint, and the command-line tool updates from the institution's own server. The bundle carries no operating system packages; those patches stay with the institution's own update process.",
-          "references": "No public body or other customer is named on this site yet.",
+          "references": "No customer is named on this site yet.",
           "exit": "On the default storage, each application's data is one LUKS disk image, the standard Linux disk encryption, opened with the standard cryptsetup tool, on the institution's own machines."
         }
       },
@@ -9452,27 +9452,28 @@
         },
         "proof": {
           "certifications": "Rediacc holds no ISO 27001, SOC 2 or C5 certification today, and offers no HIPAA business associate agreement (BAA).",
-          "company": "Rediacc OÜ, registered in Estonia (registry code 17363830).",
+          "company": "Rediacc OÜ, a company registered in Estonia, registry code 17363830.",
           "dpa": "A GDPR Article 28 agreement is published with its subprocessor list: the account service and the hosted backup store run on Cloudflare, Inc., a US company. With no BAA, a US hospital should not keep patient data backups in the hosted store; back up to a bucket the hospital owns instead.",
-          "sla": "Paid plans carry a 99.5% monthly availability commitment for the account portal and API only. Your servers and clinical systems keep running while that service is down.",
-          "support": "For a security incident at Rediacc, affected organisations get an early warning within 24 hours, a notification within 72 hours and a final report within a month, by portal notice and email. Suspected incidents go to security@rediacc.com.",
-          "references": "None named yet.",
+          "sla": "99.5% monthly uptime for the account portal and API on paid plans, with service credits. Your servers and clinical systems keep running while that service is down.",
+          "support": "If Rediacc itself has a security incident, affected organisations get an early warning within 24 hours, a notification within 72 hours and a final report within a month. A suspected incident is reported to security@rediacc.com.",
+          "offlineUpdates": "An account server with no internet link is installed and upgraded from a signed bundle carried in, and the command-line tool updates from that server.",
+          "references": "No customer is named on this site yet.",
           "exit": "Each system is a standard LUKS disk image holding ordinary Docker containers and files, readable with common Linux tools and its key. The account server can also run on your own premises, renewed by a signed file every 6 or 12 months on the Business and Custom plans."
         }
       },
       "financialServices": {
         "meta": {
-          "title": "Banks and financial services: test recovery on a copy of production | Rediacc",
-          "description": "Rediacc for banks, payment and e-money institutions and insurers: recovery tests on a working copy of production while production serves, applications on your own machines, and tighter sign-in.",
+          "title": "Banks and financial services: test recovery while production serves | Rediacc",
+          "description": "Rediacc for banks, payment and e-money institutions and insurers: recovery tests that restore a backup beside production while it serves, resilience tests on a working copy, applications on your own machines, and tighter sign-in.",
           "keywords": "bank, payment institution, e-money, insurance, operational resilience, DORA, resilience testing, recovery testing, self-hosted, on-premises"
         },
         "hero": {
-          "title": "Banks and financial services: test recovery on a copy of production",
-          "line": "For banks, payment and e-money institutions and insurers: each resilience test runs on a full working copy of a live application, while the original keeps serving."
+          "title": "Banks and financial services: test recovery while production serves",
+          "line": "For banks, payment and e-money institutions and insurers: each recovery test restores a backup beside the live application, which keeps serving."
         },
         "worry": "Our recovery test must not put payments at risk.",
         "card": {
-          "line": "Recovery tests run on a working copy of production while payments keep serving. Applications stay on machines you own, and every member can be required to use a second factor."
+          "line": "Recovery tests restore a backup beside production while payments keep serving. Applications stay on machines you own, and every member can be required to use a second factor."
         },
         "problem": {
           "title": "A recovery test on production risks the payments it is meant to protect",
@@ -9512,7 +9513,12 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Back up", "Copy production", "Test the copy", "Delete the copy"]
+            "newSteps": [
+              "Back up",
+              "Restore it beside production",
+              "Check the restored copy",
+              "Delete the drill copy"
+            ]
           }
         },
         "techDiff": {
@@ -9527,7 +9533,7 @@
             },
             {
               "traditional": "DORA Art. 11 and 12, response, recovery and backups",
-              "rediacc": "Rediacc: encrypted backups to one or more stores the bank chooses, each a separate recovery point, a delete that waits 0 to 30 days (7 by default) and can be undone, and restore tests that can run on another machine. The bank: the backup policy, recovery time and point objectives, and a restore system kept apart from the source."
+              "rediacc": "Rediacc: encrypted backups to one or more stores the bank chooses, each a separate recovery point, a delete that waits 0 to 30 days (7 by default) and can be undone, and restore tests beside production or on another machine. The bank: the backup policy, recovery time and point objectives, and a restore system kept apart from the source."
             },
             {
               "traditional": "DORA Art. 24 to 27, resilience testing",
@@ -9547,7 +9553,7 @@
           "note": "A fork is a full working copy of a repository (an application with its data) that shares the original's disk blocks until either one changes, so making it copies no data and production keeps serving. It runs on the same machine and shares its processor and disk while the test runs; it holds production data, so the same access rules apply, and masking personal data in it is the bank's own step, for example in the application's start script."
         },
         "howItWorks": {
-          "title": "Back up, test on a copy, clean up",
+          "title": "Back up, restore beside production, clean up",
           "steps": [
             {
               "title": "Keep a recovery point",
@@ -9556,16 +9562,16 @@
               "command": "rdc backup snapshot payments"
             },
             {
-              "title": "Test on a working copy",
-              "description": "Fork the live application and run the resilience test against the copy.",
-              "icon": "copy",
-              "command": "rdc repo fork payments --tag drill --up"
+              "title": "Restore the backup beside production",
+              "description": "Restore the snapshot as a separate application, payments-drill, and check that it comes up healthy. Production keeps serving and is not touched.",
+              "icon": "refresh",
+              "command": "rdc backup restore payments@fra-1 -m fra-1 --as payments-drill --at <snapshot-id> --up"
             },
             {
               "title": "Check, then clean up",
-              "description": "Keep the copy's check results for the test report, then delete the copy.",
+              "description": "Keep the drill copy's health results for the test report, then delete the copy.",
               "icon": "clipboard-check",
-              "command": "rdc repo delete payments:drill"
+              "command": "rdc repo delete payments-drill"
             }
           ]
         },
@@ -9614,12 +9620,16 @@
             {
               "text": "Rediacc documentation, \"Backup Destinations\": one backup strategy can write to more than one store, a customer's own S3-compatible bucket included, each a separate recovery point.",
               "url": "https://www.rediacc.com/en/docs/backup-destinations"
+            },
+            {
+              "text": "Rediacc documentation, \"Verify and Repair Backups\", Prove the restore on each machine: take a snapshot, restore it under a new name with --at <snapshot-id>, check the copy, then delete it; the live repository is untouched.",
+              "url": "https://www.rediacc.com/en/docs/backup-restore-verify"
             }
           ]
         },
         "rows": {
           "testOnCopy": {
-            "heading": "A check that fails on the copy leaves payments serving",
+            "heading": "A resilience test that fails on a copy leaves payments serving",
             "body": "The resilience test runs against a working copy on the same machine, so a check that fails there fails only the copy; while the test runs, the copy shares the machine's processor and disk with production. The copy uses its own database, never production's, and cannot reach a payment network unless that host is added."
           },
           "ownMachines": {
@@ -9636,8 +9646,8 @@
           }
         },
         "bottomCta": {
-          "title": "Run the first recovery test on a copy",
-          "description": "Tell us which application to start with, or let an engineer try a fork first on a free Community account.",
+          "title": "Run the first recovery test beside production",
+          "description": "Tell us which application to start with, or let an engineer rehearse a restore first on a free Community account.",
           "contact": {
             "label": "Plan a recovery test with us"
           },
@@ -9647,7 +9657,7 @@
             "label": "On-premises pricing"
           }
         },
-        "whatItIs": "Rediacc runs containerised applications and their data on Linux servers you choose and makes working copies of them for tests; it is not a core banking system, and it does not classify or report incidents for you.",
+        "whatItIs": "Rediacc runs containerised applications and their data on Linux servers you choose, restores their backups beside them for recovery tests and makes working copies for resilience tests; it is not a core banking system, and it does not classify or report incidents for you.",
         "proof": {
           "certifications": "Rediacc holds no ISO 27001, SOC 2 or C5 certification today.",
           "company": "Rediacc OÜ, a company registered in Estonia, registry code 17363830.",
@@ -11484,7 +11494,7 @@
         ]
       },
       "publicMachineFails": {
-        "alt": "A failed machine, crossed out, with locked shared storage attached below it; the team moves the storage to a healthy machine, and below that, a copy made earlier already sits on another server.",
+        "alt": "A failed machine, crossed out, linked to locked shared storage that sits outside both machines; the team attaches that storage to a healthy machine, and below it, a copy made earlier already sits on another server.",
         "legend": [
           {
             "tone": "failed",
@@ -11494,7 +11504,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "The team moves its shared storage over"
+            "text": "The team attaches the storage to another machine"
           },
           {
             "tone": "fork",
@@ -11522,16 +11532,16 @@
         ]
       },
       "hcApart": {
-        "alt": "One server holding three clinical systems. The first system's direct connection to the second is refused, while its data reaches the second through the port the second publishes on the server; the third is untouched.",
+        "alt": "One server holding three clinical systems, each apart. The first system's direct connection to the second is refused, while its data reaches the second through the grey port the second publishes on the server; the third system is untouched.",
         "legend": [
           {
-            "tone": "muted",
-            "text": "One hospital server and its published port"
+            "tone": "original",
+            "text": "Three clinical systems, each apart, on one server"
           },
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Through the published port: delivered"
+            "text": "Via the grey port a system publishes: delivered"
           },
           {
             "tone": "failed",
@@ -11550,7 +11560,7 @@
           },
           {
             "tone": "waiting",
-            "text": "Any admin delete waits 7 days, undoable"
+            "text": "Admin deletes can be undone for 7 days"
           },
           {
             "tone": "warning",

@@ -11,7 +11,8 @@
  * Re-angle: backups/create-only (the refused delete alone), backups/immutable-backups (the undo) and
  * personas/ceo-delete-undo (the notice and the week) each draw one half; this picture is the hospital's question,
  * can anyone wipe the backups in one night, with both ways a delete could come. Review r2: the store carries the
- * secret lock (encrypted, as the hero's store), and the copy says the store itself does not lock the files.
+ * secret lock (encrypted, as the hero's store), and the copy says the store itself does not lock the files. Review r3:
+ * the wait's legend says what it buys, "can be undone for 7 days", not "cannot delete".
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -70,7 +71,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'danger', mark: 'stop', text: 'A hacked department server: its delete is refused' },
-    { role: 'warn', text: 'Any admin delete waits 7 days, undoable' },
+    { role: 'warn', text: 'Admin deletes can be undone for 7 days' },
     { role: 'secret', mark: 'lock', text: 'The backups stay in the store, encrypted' },
   ],
   timeline: [],

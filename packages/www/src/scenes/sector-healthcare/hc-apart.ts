@@ -14,6 +14,8 @@
  * FHIR and DICOM) reads as wrong; this draws the published path too.
  * Re-angle: dev-defense/ai-pentesting shows a copy with its own Docker and network apart from production; this
  * picture is two peer systems on one hospital server exchanging data through a published door, and nothing else.
+ * Sector review r3: the third box had no label; the first legend item now names all three systems, and the flow item
+ * names the grey port (the server frame needs none).
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -86,8 +88,8 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'neutral', text: 'One hospital server and its published port' },
-    { role: 'flow', mark: 'arrow', text: 'Through the published port: delivered' },
+    { role: 'live', text: 'Three clinical systems, each apart, on one server' },
+    { role: 'flow', mark: 'arrow', text: 'Via the grey port a system publishes: delivered' },
     { role: 'danger', mark: 'stop', text: "Straight to another system's address: refused" },
   ],
   timeline: [],
