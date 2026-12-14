@@ -5402,6 +5402,22 @@
         "fe733d0b"
       ]
     },
+    "agent/plans/PLAN-route-selftests-through-controls-lib.md": {
+      "status": "executing",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 5,
+      "done": 0,
+      "open_sigs": [
+        "368858e7",
+        "8f96be7d",
+        "e90e4478",
+        "f50b0c6b",
+        "fb760010"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-run-animations.md": {
       "status": "approved",
       "owner": "d778be9d",
