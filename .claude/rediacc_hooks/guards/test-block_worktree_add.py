@@ -1168,7 +1168,7 @@ pathlib.Path(ROUTER_DIR, "reexec_self.sh").write_text(
     'ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"\n'
     'if [[ "${1:-}" == worktree && -z "${W:-}" ]]; then\n'
     '  exec python3 "$ROOT_DIR/.ci/rediacc_ci/dev/lease_weight.py" "$ROOT_DIR" "$0" "$@"\nfi\n'
-    'echo "worktree leases and worktree add are other verbs"\n',
+    'case "${2:-}" in leases | proof | create) echo "$2" ;; esac\n',
     encoding="utf-8",
 )
 ROUTER_ROWS = [
