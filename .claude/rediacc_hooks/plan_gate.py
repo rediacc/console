@@ -465,7 +465,7 @@ def _ledger_texts(root: str, rev: str) -> list[str]:
 
 
 def operational_reason_row(root: str, pr, rev: str = "") -> dict | None:
-    """The OPERATIONAL_LEDGER row that gives PR `pr` its reason: a JSON object whose `pr` names that number and whose `reason` is a non-empty string, read at `rev` (`_ledger_texts`). None when there is none, or when `pr` names no number (review f4b0e9f3.1)."""
+    """The OPERATIONAL_LEDGER row that gives PR `pr` its reason: a JSON object whose `pr` names that number and whose `reason` is a non-empty string, read at `rev` when one is named, else from the working tree and HEAD (`_ledger_texts`). None when there is none, or when `pr` names no number (review f4b0e9f3.1)."""
     want = _pr_number(pr)
     if not want:
         return None
