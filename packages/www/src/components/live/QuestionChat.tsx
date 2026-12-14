@@ -5,14 +5,19 @@
  * is in the player's first JavaScript.
  *
  * The beats: the question types and the reply that asks grows as before; then the card docks above the bar (the
- * bar, docked as under a conversation, reads the portal's "Or reply directly") and waits, with no "Running" state, for the reading time of the
- * question and its options (at least about 4 s). The VISITOR picks: a click on an option, or its number key, plays
- * that answer's path to its end (and plays on if autoplay was paused by a step). Nobody picks: the simulated
- * pointer (the passkey moment's pointer and press, live.css .lv-moment) glides to the recommended option and
- * clicks it; on the backup chat the simulated person instead types its order into "Something else" and submits
- * it. No countdown shows: the product has none, its "Recommended" mark is what shows. The card then leaves and the
- * person's message shows as the portal's answered record ("Asked: ... / Answered: ..."), and the answer's run
- * plays, with its own captions, step dots, run pictures, summary card and "Result" line.
+ * bar, docked as under a conversation, reads the portal's "Or reply directly") at full contrast at once, with the
+ * cue "Your turn: pick an answer" on it, and waits, with no "Running" state, for the reading time of the question
+ * and its options (at least 5 s). The VISITOR picks: a click on an option, or its number key, plays that answer's
+ * path to its end (and plays on if autoplay was paused by a step). Nobody picks: the cue says the demo answers
+ * ("Picking the recommended answer"), then the simulated pointer (the passkey moment's pointer and press, live.css
+ * .lv-moment) glides to the recommended option and clicks it; on the backup chat the simulated person instead
+ * types its own order into "Something else" ("Typing a different answer") and submits it. No countdown shows: the
+ * product has none, its "Recommended" mark is what shows. The card then leaves and the person's message shows as
+ * the portal's answered record ("Asked: ... / Answered: ...", at full contrast), and the answer's run plays, with
+ * its own captions, step dots, run pictures, summary card and "Result" line.
+ *
+ * Until the answer, the step control shows the steps so far and "Step 2" without a total (the path's length
+ * depends on the answer); from the answer on, the dots of the whole path and "Step 3 of 8".
  *
  * "Something else" is a picture of the field: on the backup chat a click on it starts the scripted order; elsewhere
  * it is disabled with a tooltip that says the demo plays the options shown. Skip and close are left out on the
@@ -51,6 +56,7 @@ import {
   askPlanOf,
   defaultBranchOf,
   IDLE_ACT,
+  openCaptionsOf,
   optionAtKey,
   optionBranchesOf,
   type PickAct,
@@ -63,6 +69,7 @@ import {
   runScript,
   typesOrder,
 } from './question-path';
+import type { CardWords } from './step-captions';
 
 export type QuestionChatProps = Omit<LiveChatDemoProps, 'lang' | 'resources'> & { host?: ChatHost };
 
@@ -92,16 +99,23 @@ function pathRunsOf(
 }
 
 export default function QuestionChat(props: QuestionChatProps) {
-  const { chats: templates, captions, cues, notes, runs, placeholder, otherTitle, caption } = props;
+  const { chats: templates, captions, cues, notes, runs, placeholder, caption } = props;
   const template = templates[0];
   const [choice, setChoice] = useState<string | undefined>(undefined);
+  // Before the answer (the play starts there): the steps so far, no total (openCaptionsOf).
+  const [open, setOpen] = useState(true);
   const branch = choice ?? (template ? defaultBranchOf(template) : undefined);
   const chats = useMemo(() => templates.map((c) => pathChatOf(c, branch)), [templates, branch]);
   const nav = branch ? template?.paths?.[branch] : undefined;
-  const pathCaptions = useMemo(
-    () => (nav && captions ? { ...captions, items: nav.items } : captions),
-    [nav, captions]
+  const pathCues = nav?.cues ?? cues;
+  const askAt = useMemo(
+    () => (template ? askAtOf(pathFramesOf(template, branch)) : -1),
+    [template, branch]
   );
+  const pathCaptions = useMemo(() => {
+    const own = nav && captions ? { ...captions, items: nav.items } : captions;
+    return own && open ? openCaptionsOf(own, pathCues, askAt) : own;
+  }, [nav, captions, open, pathCues, askAt]);
   const pathNotes = useMemo(
     () => pathNotesOf(notes, template?.id, branch),
     [notes, template, branch]
@@ -115,8 +129,10 @@ export default function QuestionChat(props: QuestionChatProps) {
         context={context}
         chat={template}
         onChoose={setChoice}
+        onOpen={setOpen}
         placeholder={placeholder}
-        otherTitle={otherTitle ?? caption}
+        words={captions?.card}
+        otherTitle={captions?.card?.otherDemo ?? caption}
       />
     );
   return (
@@ -124,7 +140,7 @@ export default function QuestionChat(props: QuestionChatProps) {
       {...props}
       chats={chats}
       {...(pathCaptions ? { captions: pathCaptions } : {})}
-      {...((nav?.cues ?? cues) ? { cues: nav?.cues ?? cues } : {})}
+      {...(pathCues ? { cues: pathCues } : {})}
       {...(pathNotes ? { notes: pathNotes } : {})}
       {...(pathRuns ? { runs: pathRuns } : {})}
       decorate={decorate}
@@ -255,6 +271,13 @@ function useCardTimeline(
   return { askAt, beat };
 }
 
+/** Whether the state is before the answer frame (the card's two beats and all before them): the open count. */
+function useOpenCount(state: DockContext['state'], askAt: number, onOpen: (open: boolean) => void) {
+  const before = state.phase === 'typing' || (state.phase === 'reveal' && state.n < askAt + 2);
+  const open = askAt >= 0 && before;
+  useEffect(() => onOpen(open), [onOpen, open]);
+}
+
 /**
  * What the visitor's input does: a pick plays its answer (from the answer on, or its end frame under reduced
  * motion) and plays on; "Something else" on the backup chat starts the scripted order, and its Submit sends it.
@@ -297,17 +320,44 @@ function selectedOf(reduced: boolean, act: PickAct, typed: boolean, label: strin
   return shown && label ? [label] : [];
 }
 
+/**
+ * The cue on the waiting card: the visitor's turn while it asks; on the picking beat, that the demo itself answers
+ * (the pointer's click then never reads as the visitor's own). Decorative words over the card's own labels.
+ */
+function AskCue({
+  beat,
+  typed,
+  words,
+}: {
+  beat: AskFrame['ask'];
+  typed: boolean;
+  words: CardWords | undefined;
+}) {
+  if (!words) return null;
+  const demo = beat === 'picking';
+  const text = typed ? words.typing : words.picking;
+  return (
+    <p className="lv-ask__cue" data-cue={demo ? 'demo' : 'visitor'}>
+      {demo ? text : words.yourTurn}
+    </p>
+  );
+}
+
 function QuestionDock({
   context,
   chat,
   onChoose,
+  onOpen,
   placeholder,
+  words,
   otherTitle,
 }: {
   context: DockContext;
   chat: LiveChatData;
   onChoose: (branch: string | undefined) => void;
+  onOpen: (open: boolean) => void;
   placeholder: string;
+  words: CardWords | undefined;
   otherTitle: string;
 }) {
   const { t } = useTranslation('aiChat');
@@ -316,6 +366,7 @@ function QuestionDock({
   const timeline = useCardTimeline(context, chat, onChoose);
   const { beat } = timeline;
   const { pickOption, startOrder, submitOrder } = useCardPicks(context, chat, onChoose, timeline);
+  useOpenCount(state, timeline.askAt, onOpen);
   // The card as drawn: the asking reply of the frame, its region names filled.
   const question = beat
     ? plan.frames[state.chat]?.[state.n]?.messages.at(-1)?.question?.questions[0]
@@ -349,6 +400,7 @@ function QuestionDock({
             onOther={startOrder}
             onSubmit={submitOrder}
           />
+          <AskCue beat={beat} typed={typed} words={words} />
           {beat === 'picking' && !reduced && (
             <PickPointer cardRef={cardRef} act={act} option={recommended} />
           )}

@@ -55,7 +55,7 @@ import { FORK_STEP_MS, FORK_STEPS, type ForkAddress, type ForkWindowsLabels } fr
 import { useIntent } from './IntentCloud';
 import { type IntentLabels, resultMsOf } from './intent';
 import { firstCallIdOf } from './live-sequence';
-import { fillEvents, fillMessages, fillRegions, pairValues } from './regions';
+import { fillEvents, fillMessages, fillRegions, pairValues, type RegionPair } from './regions';
 import { frameIndexOf, trackOf } from './replay-sequence';
 import { useRunningMark } from './running-mark';
 import { StepNav } from './StepNav';
@@ -76,7 +76,7 @@ import {
   tabPlanOf,
   viewOfTab,
 } from './tab-sequence';
-import { useRegionPair } from './use-region-pair';
+import { playKeyOf, usePlayMark, useRegionPair } from './use-region-pair';
 import { useSceneRing, useStateTimer } from './use-scene-ring';
 
 export interface TabChatProps {
@@ -292,7 +292,7 @@ function useTabIntent({
 }: {
   intent: TabChatProps['intent'];
   labels: IntentLabels | undefined;
-  pair: ReturnType<typeof useRegionPair>;
+  pair: RegionPair;
   plan: TabPlan;
   state: TabState;
   viewRef: RefObject<HTMLDivElement | null>;
@@ -317,17 +317,16 @@ function useTabIntent({
 function useFilledTab(
   templateMessages: readonly AiMessageBody[],
   templateEvents: readonly WireEvent[],
-  templateCaptions: StepCaptions,
-  playKey: number
+  templateCaptions: StepCaptions
 ) {
-  const pair = useRegionPair(playKey);
+  const [pair, markPlay] = useRegionPair();
   const messages = useMemo(() => fillMessages(templateMessages, pair), [templateMessages, pair]);
   const events = useMemo(() => fillEvents(templateEvents, pair), [templateEvents, pair]);
   const captions = useMemo(
     () => ({ ...templateCaptions, items: templateCaptions.items.map((c) => fillRegions(c, pair)) }),
     [templateCaptions, pair]
   );
-  return { pair, messages, events, captions };
+  return { pair, markPlay, messages, events, captions };
 }
 
 export function TabChat({
@@ -355,13 +354,11 @@ export function TabChat({
   const viewRef = useRef<HTMLDivElement>(null);
   const { onScreen, play } = host;
   const reduced = useReducedMotion();
-  // The move chat names a machine pair (regions.ts): drawn after mount and at each new play.
-  const [playKey, setPlayKey] = useState(0);
-  const { pair, messages, events, captions } = useFilledTab(
+  // The move chat names a machine pair (regions.ts): one per play, drawn after mount and at each new play.
+  const { pair, markPlay, messages, events, captions } = useFilledTab(
     templateMessages,
     templateEvents,
-    templateCaptions,
-    playKey
+    templateCaptions
   );
   const plan = useMemo(
     () =>
@@ -376,10 +373,7 @@ export function TabChat({
   );
   const frames = useMemo(() => framesOf(events), [events]);
   const [state, setState] = useTabTimeline(plan, host, reduced);
-  const fresh = state.phase === 'typing' && state.n === 0;
-  useEffect(() => {
-    if (fresh) setPlayKey((k) => k + 1);
-  }, [fresh]);
+  usePlayMark(markPlay, playKeyOf(state));
 
   // The recents' titles follow the drawn pair.
   const values = useMemo(() => pairValues(pair), [pair]);

@@ -171,7 +171,6 @@ function PlayerChat({
       intentLabels={data.intentLabels}
       {...(alsoWhen ? { resultNote: { label: data.labels.alsoWhen, text: alsoWhen } } : {})}
       resultPace={PLAYER_RESULT_PACE}
-      otherTitle={data.caption}
       host={host}
     />
   );

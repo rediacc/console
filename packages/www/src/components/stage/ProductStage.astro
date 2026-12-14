@@ -265,6 +265,7 @@ const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
 
 <script>
   import { CHAT_SHOWN, type ChatSwitchDetail, SELECT_CHAT } from '../live/chat-events';
+  import { chipScrollBy } from './chip-scroll';
   import { createFullscreen, fullscreenZoom, swipeStep } from './fullscreen';
 
   const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
@@ -372,6 +373,12 @@ const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
       const mine = button.dataset.recentChat === chat;
       if (mine) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
+      // The phone's chip row scrolls the current chip into view, sideways only (the page stays where it is).
+      const row = button.closest<HTMLElement>('.st-chips__list');
+      if (mine && row) {
+        const left = chipScrollBy(button.getBoundingClientRect(), row.getBoundingClientRect());
+        row.scrollBy({ left, behavior: 'smooth' });
+      }
       const template = button.dataset.template;
       if (mine && template && fill) {
         button.textContent = Object.entries(fill).reduce(

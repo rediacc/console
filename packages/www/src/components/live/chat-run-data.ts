@@ -86,7 +86,12 @@ export function runDataOf(
   const labels = args ? commandLabels(args) : {};
   const out: Record<string, string | number> = {};
   for (const [key, value] of Object.entries(labels)) if (wanted.has(key)) out[key] = value;
-  return { ...out, ...(RUN_DATA_EXTRA[chat.id] ?? {}) };
+  // A move's size belongs to its transfer picture only: another answer of the move chat (the target's health
+  // check) would print it as a raw "bytes 2147483648" row (blind panel QC).
+  const extra = Object.entries(RUN_DATA_EXTRA[chat.id] ?? {}).filter(
+    ([key]) => key !== 'bytes' || chat.family === 'transfer'
+  );
+  return { ...out, ...Object.fromEntries(extra) };
 }
 
 /**

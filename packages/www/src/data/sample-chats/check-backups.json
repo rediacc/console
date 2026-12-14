@@ -3,7 +3,7 @@
   "title": "Last night's backups",
   "family": "backup-vault",
   "fixture": "frames (frames.ts, no named JSON fixture)",
-  "source": "Backup behaviour: PLAN-backup-program.md live records (changed cells only, encrypted store; snapshots climb unverified, verified, proven). backup snapshot uploads a chunk-store snapshot (changed cells after the first inventory) and backup verify checks the anchor against the chunk store, a sample of cells by default (contract.json; docs backup-restore.md names backup snapshot the main path).",
+  "source": "Backup behaviour: PLAN-backup-program.md live records (changed cells only, encrypted store; snapshots climb unverified, verified, proven). backup snapshot uploads a chunk-store snapshot (changed cells after the first inventory) and backup verify checks the anchor against the chunk store, a sample of cells by default (contract.json; docs backup-restore.md names backup snapshot the main path). The typed order asks for what no option offers, a test restore: backup verify --restore-test restores the anchor snapshot under a throwaway name from the store, compares it and deletes the copy, which makes the snapshot proven (contract.json, docs backup-restore-verify.md).",
   "intent": {
     "worry": "I deploy today. I need last night's backups to be good.",
     "result": "mail backed up today. All three newest snapshots verified."
@@ -416,13 +416,13 @@
       ]
     },
     "typed": {
-      "result": "mail backed up today and verified.",
+      "result": "mail backed up today, and a test restore of it matched.",
       "family": "backup-vault",
       "fixture": "frames",
       "messages": [
         {
           "role": "user",
-          "text": "Backup: Back up mail, then verify it",
+          "text": "Backup: Back up mail, then test a restore of it",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
@@ -445,14 +445,14 @@
             "answers": [
               {
                 "selected": [],
-                "other": "Back up mail, then verify it"
+                "other": "Back up mail, then test a restore of it"
               }
             ]
           }
         },
         {
           "role": "assistant",
-          "text": "mail has a fresh snapshot, and only changed cells were uploaded. It is read back and verified.",
+          "text": "mail has a fresh snapshot, and only changed cells were uploaded. A throwaway copy restored from the store matched it and was deleted.",
           "runs": [
             {
               "toolCallId": "c2",
@@ -466,9 +466,9 @@
               "toolCallId": "c3",
               "runId": "run-backup-03",
               "pathKey": "backup verify",
-              "commandLine": "rdc backup verify mail@fra-1",
+              "commandLine": "rdc backup verify mail@fra-1 --restore-test",
               "ok": true,
-              "summary": "mail@fra-1  verified (sampled cells match the store)"
+              "summary": "mail@fra-1  restore test passed: a throwaway copy matched the snapshot, then deleted (proven)"
             }
           ],
           "steps": [
@@ -494,17 +494,18 @@
                   "toolCallId": "c3",
                   "toolName": "backup_verify",
                   "input": {
-                    "repo-ref": "mail@fra-1"
+                    "repo-ref": "mail@fra-1",
+                    "restore-test": true
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-backup-03",
-                  "output": "mail@fra-1  verified (sampled cells match the store)"
+                  "output": "mail@fra-1  restore test passed: a throwaway copy matched the snapshot, then deleted (proven)"
                 }
               ]
             },
             {
-              "textChars": 29
+              "textChars": 68
             }
           ]
         }
@@ -512,7 +513,7 @@
     }
   },
   "typedOrder": {
-    "text": "Back up mail, then verify it",
+    "text": "Back up mail, then test a restore of it",
     "branch": "typed"
   }
 }

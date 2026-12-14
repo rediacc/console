@@ -19,7 +19,7 @@ import { approvalStrings, chatStrings } from './chat-stage-data';
 import { pickConsoleStrings } from './family-replay-data';
 import { intentLabelsOf } from './intent';
 import { playerChatsOf } from './player-chats';
-import { NAV_TEXT, PASSKEY_TEXT, QUESTION_TEXT } from './step-captions';
+import { NAV_TEXT, PASSKEY_TEXT } from './step-captions';
 import '../../styles/live.css';
 // Every family held for server rendering (replay-families.ts); server only, so the island stays light.
 import './replay-families-server';
@@ -58,5 +58,4 @@ const resources = {
     note: t(...PASSKEY_TEXT.note),
     accepted: t(...PASSKEY_TEXT.accepted),
   }}
-  otherTitle={t(...QUESTION_TEXT.otherDemo)}
 />

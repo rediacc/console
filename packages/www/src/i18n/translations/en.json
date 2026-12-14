@@ -8781,8 +8781,8 @@
         "fixed": "Production fixed and checked again",
         "asks": "Asks before it changes anything",
         "paused": "Shop paused behind a maintenance page",
-        "promoted": "Fixed copy live, orders open again",
-        "switched": "Visitors now reach the fixed copy",
+        "promoted": "The fix is live, orders reopen",
+        "switched": "Visitors now reach the fixed version",
         "reported": "Only reported, nothing changed"
       },
       "forkWindows": {
@@ -8796,9 +8796,10 @@
         "status": "Reads each repo's newest backup",
         "snapshot": "Backs up mail, changed cells only",
         "verify": "Reads snapshots back to verify them",
-        "moveSnap": "Read-only snapshot before the move",
+        "moveSnap": "Restore point kept before the move",
         "moving": "Copies data while mail keeps running",
-        "checkTarget": "Checks the target machine, moves nothing"
+        "checkTarget": "Checks the target machine, moves nothing",
+        "restoreTest": "Test restore proves the backup"
       }
     },
     "passkey": {
@@ -8865,10 +8866,10 @@
         "severity": "Known exploited vulnerability · critical",
         "title": "Summary",
         "exposed": "Was exposed: RDC-2026-0001 (known exploited, critical)",
-        "fixed": "Fixed: image v2.4 → v2.4.1",
+        "fixed": "Fixed: billing-api runs the fixed version (v2.4.1)",
         "recheck": "Re-check: not exposed",
-        "promoted": "Fixed: the fixed copy now serves as billing-api",
-        "switched": "Visitors moved to the fixed copy (v2.4.1)",
+        "promoted": "Fixed: the copy with v2.4.1 now serves as billing-api",
+        "switched": "Visitors moved to the copy with v2.4.1",
         "unchanged": "Changed: nothing, as asked"
       }
     },
@@ -8888,7 +8889,11 @@
       "loading": "Loading the chat"
     },
     "question": {
-      "otherDemo": "In this demo, pick one of the options above"
+      "otherDemo": "In this demo, pick one of the options above",
+      "yourTurn": "Your turn: pick an answer",
+      "picking": "Picking the recommended answer",
+      "typing": "Typing a different answer",
+      "stepOpen": "Step {{current}}"
     }
   },
   "aiPage": {

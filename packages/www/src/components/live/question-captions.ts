@@ -70,7 +70,7 @@ export const PATH_CAPTIONS: Readonly<Record<string, Readonly<Record<string, read
       ['status', 'row:c1'],
       ['asks', 'asking'],
       ['snapshot', 'row:c2'],
-      ['verify', 'row:c3'],
+      ['restoreTest', 'row:c3'],
     ],
   },
   'move-a-repo': {

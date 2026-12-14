@@ -254,7 +254,8 @@
   justify-content: center;
   /* A 40% dark backdrop under a fully opaque sheet (round 3, item 1: the sheet read pale). */
   background: rgb(0 0 0 / 40%);
-  animation: lv-fade-in 150ms ease-out;
+  /* Only the backdrop fades: an opacity fade here would show the chat through the sheet (blind panel QC). */
+  animation: lv-dim 150ms ease-out;
 }
 
 .lv-moment__sheet {
@@ -272,7 +273,8 @@
   font-size: var(--font-size-sm);
   font-weight: 500;
   opacity: 1;
-  animation: lv-rise 150ms ease-out;
+  /* Opaque from its first frame: it lifts in, it never fades in (blind panel QC: the command under it showed through). */
+  animation: lv-lift 150ms ease-out;
 }
 
 /* The exact command the passkey signs. */
@@ -341,19 +343,25 @@
   }
 }
 
-@keyframes lv-rise {
+@keyframes lv-dim {
   from {
-    opacity: 0;
+    background: transparent;
+  }
+}
+
+@keyframes lv-lift {
+  from {
     transform: translateY(8px);
   }
 }
 
 /*
  * The question card (QuestionChat.tsx): the portal's card (@rediacc/account-ui QuestionCardView) docked above the
- * chat bar while the reply asks, as the portal's ConversationView docks it. It rises in, and the passkey moment's
- * pointer (.lv-moment) glides over it when nobody picks. Skip and close are left out: the demo has no path for
- * them. The card keeps to 60% of the chat's height (72% on a phone, where it matters more than the history above
- * it) and scrolls inside past that.
+ * chat bar while the reply asks, as the portal's ConversationView docks it. It lifts in at full contrast (blind
+ * panel QC: a fade read as a disabled card), and the passkey moment's pointer (.lv-moment) glides over it when
+ * nobody picks. Skip and close are left out: the demo has no path for them. The card keeps to 60% of the chat's
+ * height (the whole chat on a phone, where the card matters more than the history above it) and scrolls inside
+ * past that.
  */
 .lv-ask {
   position: relative;
@@ -362,7 +370,63 @@
   padding-top: var(--space-3);
   overflow-y: auto;
   scrollbar-width: thin;
-  animation: lv-rise 250ms ease-out;
+  animation: lv-lift 200ms ease-out;
+}
+
+/*
+ * The cue on the waiting card, in the card's empty top corner beside its header (no extra height): the visitor's
+ * turn (a pulsing dot), then that the demo answers when nobody picked.
+ */
+.lv-ask__cue {
+  position: absolute;
+  top: calc(var(--space-3) + 9px);
+  inset-inline-end: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--primary) 14%, var(--background));
+  color: color-mix(in oklch, var(--primary) 70%, var(--foreground));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  pointer-events: none;
+}
+
+.lv-ask__cue::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentcolor;
+  animation: lv-cue 1.2s ease-in-out infinite;
+}
+
+.lv-ask__cue[data-cue='demo'] {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.lv-ask__cue[data-cue='demo']::before {
+  animation: none;
+}
+
+@keyframes lv-cue {
+  50% {
+    transform: scale(0.55);
+  }
+}
+
+/* The answered record ("Asked: ... / Answered: ...") at full contrast, both lines (blind panel QC). */
+.lv-demo__scroll [data-testid='ai-question-answered'] p {
+  color: var(--foreground);
+}
+
+/* The "Recommended" tag reads at 4.5:1 or more in both themes (the primary alone is 4.4:1 on its tint in dark). */
+.lv-ask [class~='text-primary'] {
+  color: color-mix(in oklch, var(--primary) 70%, var(--foreground));
 }
 
 .lv-ask [data-testid='ai-question-skip'],
@@ -370,10 +434,52 @@
   display: none;
 }
 
+/*
+ * On a phone the card takes the chat's room (the history above it waits behind it) and draws denser rows, and the
+ * bar under it keeps its line without the tool row, so the last option and the step line stay in view (blind
+ * panel QC: the fifth row and the caption were cut at 390 px).
+ */
 @media (max-width: 760px) {
   .lv-ask {
-    max-height: 72%;
+    max-height: none;
+    flex-shrink: 1;
+    min-height: 0;
     padding-top: var(--space-2);
+  }
+
+  /* Clear of the stage's full-screen button in the top corner. */
+  .lv-ask__cue {
+    top: calc(var(--space-2) + 7px);
+    inset-inline-end: 48px;
+  }
+
+  .lv-ask [data-testid='ai-question-card'] {
+    padding: var(--space-2) 10px;
+  }
+
+  .lv-ask [data-testid='ai-question-options'] label,
+  .lv-ask [data-testid='ai-question-options'] > div {
+    padding-block: 5px;
+  }
+
+  .lv-ask [data-testid='ai-question-options'] [class~='text-xs'] {
+    line-height: 15px;
+  }
+
+  .lv-demo__inner:has(> .lv-ask) {
+    padding-top: var(--space-2);
+  }
+
+  .lv-demo__inner:has(> .lv-ask) .lv-replay__caption {
+    font-size: 12px;
+  }
+
+  .lv-ask + .lv-demo__bar [data-testid='ai-composer-form'] > :last-child {
+    display: none;
+  }
+
+  .lv-ask + .lv-demo__bar textarea {
+    min-height: 0;
   }
 }
 
@@ -383,7 +489,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lv-ask {
+  .lv-ask,
+  .lv-ask__cue::before {
     animation: none;
   }
 }

@@ -53,8 +53,8 @@ export const CAPTION_SETS = {
     signs: 'Passkey signs exactly one command',
     fixed: 'Production fixed and checked again',
     paused: 'Shop paused behind a maintenance page',
-    promoted: 'Fixed copy live, orders open again',
-    switched: 'Visitors now reach the fixed copy',
+    promoted: 'The fix is live, orders reopen',
+    switched: 'Visitors now reach the fixed version',
     reported: 'Only reported, nothing changed',
   },
   /** The backup and move chats' captions, for every answer of their cards (question-captions.ts). */
@@ -63,9 +63,10 @@ export const CAPTION_SETS = {
     status: "Reads each repo's newest backup",
     snapshot: 'Backs up mail, changed cells only',
     verify: 'Reads snapshots back to verify them',
-    moveSnap: 'Read-only snapshot before the move',
+    moveSnap: 'Restore point kept before the move',
     moving: 'Copies data while mail keeps running',
     checkTarget: 'Checks the target machine, moves nothing',
+    restoreTest: 'Test restore proves the backup',
   },
 } as const;
 
@@ -168,20 +169,31 @@ export const CVE_SUMMARY_TEXT = {
   severity: ['visual.summary.cve.severity', 'Known exploited vulnerability · critical'],
   title: ['visual.summary.cve.title', 'Summary'],
   exposed: ['visual.summary.cve.exposed', 'Was exposed: RDC-2026-0001 (known exploited, critical)'],
-  fixed: ['visual.summary.cve.fixed', 'Fixed: image v2.4 → v2.4.1'],
+  fixed: ['visual.summary.cve.fixed', 'Fixed: billing-api runs the fixed version (v2.4.1)'],
   recheck: ['visual.summary.cve.recheck', 'Re-check: not exposed'],
-  promoted: ['visual.summary.cve.promoted', 'Fixed: the fixed copy now serves as billing-api'],
-  switched: ['visual.summary.cve.switched', 'Visitors moved to the fixed copy (v2.4.1)'],
+  promoted: [
+    'visual.summary.cve.promoted',
+    'Fixed: the copy with v2.4.1 now serves as billing-api',
+  ],
+  switched: ['visual.summary.cve.switched', 'Visitors moved to the copy with v2.4.1'],
   unchanged: ['visual.summary.cve.unchanged', 'Changed: nothing, as asked'],
 } as const;
 
 /**
- * The question card's one website line: the "Something else" field's tooltip where the demo cannot type an order
- * (QuestionChat.tsx). Key `visual.question.otherDemo`.
+ * The question card's website lines (QuestionChat.tsx), keys `visual.question.*`: the "Something else" field's
+ * tooltip where the demo cannot type an order; the cue on the card while it waits for the visitor, and the cue
+ * that says the demo itself answers when nobody picks (blind panel QC: the pointer read as the visitor's own
+ * click); the step count before the answer, when the path's length is not known yet.
  */
 export const QUESTION_TEXT = {
   otherDemo: ['visual.question.otherDemo', 'In this demo, pick one of the options above'],
+  yourTurn: ['visual.question.yourTurn', 'Your turn: pick an answer'],
+  picking: ['visual.question.picking', 'Picking the recommended answer'],
+  typing: ['visual.question.typing', 'Typing a different answer'],
+  stepOpen: ['visual.question.stepOpen', 'Step {{current}}'],
 } as const;
+
+export type CardWords = { -readonly [K in keyof typeof QUESTION_TEXT]: string };
 
 /** The words of the step control (StepNav.tsx). */
 export const NAV_TEXT = {
@@ -218,6 +230,8 @@ export interface StepCaptions {
   nav: NavLabels;
   /** The line shown before the first caption (no step is current then). */
   intro?: string;
+  /** The question card's words, for the chats that ask one (QUESTION_TEXT). */
+  card?: CardWords;
 }
 
 type Translate = (key: string, fallback?: string) => string;
@@ -235,11 +249,16 @@ export function captionsOf(t: Translate, set: CaptionSet): StepCaptions {
   const items = Object.entries(CAPTION_SETS[set]).map(([step, en]) =>
     t(`visual.captions.${set}.${step}`, en)
   );
+  const card = {} as CardWords;
+  for (const [name, [key, en]] of Object.entries(QUESTION_TEXT))
+    card[name as keyof CardWords] = t(key, en);
   return {
     items,
     progress: t(PROGRESS_KEY, PROGRESS_EN),
     nav: navLabelsOf(t),
     intro: t(...INTRO_TEXT),
+    // Only the sets of the chats with a question card carry its words.
+    ...(set === 'ai' || set === 'question' ? { card } : {}),
   };
 }
 

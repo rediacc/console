@@ -56,10 +56,10 @@
     },
     {
       "role": "assistant",
-      "text": "mail keeps serving while its data copies, then stops briefly for the last changes.",
+      "text": "mail runs in {sourceCity} today. Nothing moves until you choose.",
       "steps": [
         {
-          "textChars": 82
+          "textChars": 64
         }
       ],
       "question": {
@@ -70,8 +70,8 @@
             "question": "Move mail to {targetCity}?",
             "options": [
               {
-                "label": "Snapshot first, then move",
-                "description": "A read-only snapshot of mail is taken, then both move. The state before the move stays at hand.",
+                "label": "Keep a restore point first, then move",
+                "description": "A read-only copy of mail is kept, for example to go back if the move goes wrong. Then both move.",
                 "recommended": true
               },
               {
@@ -90,13 +90,13 @@
   ],
   "branches": {
     "snapshot-first": {
-      "result": "mail runs in {targetCity}, with its snapshot from before the move.",
+      "result": "mail runs in {targetCity}, with its restore point from before the move.",
       "family": "transfer",
       "fixture": "succeeded",
       "messages": [
         {
           "role": "user",
-          "text": "Move: Snapshot first, then move",
+          "text": "Move: Keep a restore point first, then move",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
@@ -105,8 +105,8 @@
                 "question": "Move mail to {targetCity}?",
                 "options": [
                   {
-                    "label": "Snapshot first, then move",
-                    "description": "A read-only snapshot of mail is taken, then both move. The state before the move stays at hand.",
+                    "label": "Keep a restore point first, then move",
+                    "description": "A read-only copy of mail is kept, for example to go back if the move goes wrong. Then both move.",
                     "recommended": true
                   },
                   {
@@ -122,14 +122,14 @@
             ],
             "answers": [
               {
-                "selected": ["Snapshot first, then move"]
+                "selected": ["Keep a restore point first, then move"]
               }
             ]
           }
         },
         {
           "role": "assistant",
-          "text": "The snapshot before-move is ready, so mail moves next. mail now runs in {targetCity}, with the snapshot beside it.",
+          "text": "The restore point before-move is ready, so mail moves next. mail now runs in {targetCity}, with the restore point beside it.",
           "runs": [
             {
               "toolCallId": "c1",
@@ -167,7 +167,7 @@
               ]
             },
             {
-              "textChars": 55,
+              "textChars": 60,
               "calls": [
                 {
                   "toolCallId": "c2",
@@ -184,7 +184,7 @@
               ]
             },
             {
-              "textChars": 59
+              "textChars": 64
             }
           ]
         }
@@ -206,8 +206,8 @@
                 "question": "Move mail to {targetCity}?",
                 "options": [
                   {
-                    "label": "Snapshot first, then move",
-                    "description": "A read-only snapshot of mail is taken, then both move. The state before the move stays at hand.",
+                    "label": "Keep a restore point first, then move",
+                    "description": "A read-only copy of mail is kept, for example to go back if the move goes wrong. Then both move.",
                     "recommended": true
                   },
                   {
@@ -281,8 +281,8 @@
                 "question": "Move mail to {targetCity}?",
                 "options": [
                   {
-                    "label": "Snapshot first, then move",
-                    "description": "A read-only snapshot of mail is taken, then both move. The state before the move stays at hand.",
+                    "label": "Keep a restore point first, then move",
+                    "description": "A read-only copy of mail is kept, for example to go back if the move goes wrong. Then both move.",
                     "recommended": true
                   },
                   {

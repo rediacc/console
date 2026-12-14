@@ -15,7 +15,7 @@
     },
     {
       "role": "assistant",
-      "text": "The fix is tried on a safe copy first. The copy now runs the fixed image v2.4.1.",
+      "text": "The fix is tried on a safe copy first. The copy now runs the fixed version (v2.4.1).",
       "runs": [
         {
           "toolCallId": "c1",
@@ -86,7 +86,7 @@
           ]
         },
         {
-          "textChars": 41,
+          "textChars": 45,
           "calls": [
             {
               "toolCallId": "c3",
@@ -117,7 +117,7 @@
     },
     {
       "role": "assistant",
-      "text": "The copy is not exposed, so a snapshot of billing-api comes next. Starting billing-api on the fixed image needs your passkey.",
+      "text": "The copy is not exposed, so a snapshot of billing-api comes next. Starting billing-api on the fixed version needs your passkey.",
       "runs": [
         {
           "toolCallId": "c5",
@@ -148,7 +148,7 @@
           ]
         },
         {
-          "textChars": 59,
+          "textChars": 61,
           "calls": [
             {
               "toolCallId": "c6",
@@ -176,7 +176,7 @@
     },
     {
       "role": "assistant",
-      "text": "billing-api now runs the fixed image v2.4.1. It is no longer exposed, and the snapshot before-fix stays in case a rollback is needed.",
+      "text": "billing-api now runs the fixed version (v2.4.1). It is no longer exposed, and the snapshot before-fix stays in case a rollback is needed.",
       "runs": [
         {
           "toolCallId": "c6",
@@ -220,7 +220,7 @@
           ]
         },
         {
-          "textChars": 45,
+          "textChars": 49,
           "calls": [
             {
               "toolCallId": "c7",
@@ -367,7 +367,7 @@
         },
         {
           "role": "assistant",
-          "text": "The fix is tried on a safe copy first. The copy now runs the fixed image v2.4.1.",
+          "text": "The fix is tried on a safe copy first. The copy now runs the fixed version (v2.4.1).",
           "runs": [
             {
               "toolCallId": "c2",
@@ -414,7 +414,7 @@
               ]
             },
             {
-              "textChars": 41,
+              "textChars": 45,
               "calls": [
                 {
                   "toolCallId": "c3",
@@ -445,7 +445,7 @@
         },
         {
           "role": "assistant",
-          "text": "The copy is not exposed, so a snapshot of billing-api comes next. Starting billing-api on the fixed image needs your passkey.",
+          "text": "The copy is not exposed, so a snapshot of billing-api comes next. Starting billing-api on the fixed version needs your passkey.",
           "runs": [
             {
               "toolCallId": "c5",
@@ -476,7 +476,7 @@
               ]
             },
             {
-              "textChars": 59,
+              "textChars": 61,
               "calls": [
                 {
                   "toolCallId": "c6",
@@ -504,7 +504,7 @@
         },
         {
           "role": "assistant",
-          "text": "billing-api now runs the fixed image v2.4.1. It is no longer exposed, and the snapshot before-fix stays in case a rollback is needed.",
+          "text": "billing-api now runs the fixed version (v2.4.1). It is no longer exposed, and the snapshot before-fix stays in case a rollback is needed.",
           "runs": [
             {
               "toolCallId": "c6",
@@ -548,7 +548,7 @@
               ]
             },
             {
-              "textChars": 45,
+              "textChars": 49,
               "calls": [
                 {
                   "toolCallId": "c7",
@@ -583,7 +583,7 @@
       ]
     },
     "pause-and-switch": {
-      "result": "Orders paused for the switch and none lost. billing-api runs the fixed copy.",
+      "result": "Orders paused for the switch and none lost. billing-api runs the fixed version.",
       "family": "traffic",
       "fixture": "repo-promote",
       "messages": [
@@ -626,7 +626,7 @@
         },
         {
           "role": "assistant",
-          "text": "The shop now shows a maintenance page. A final copy of billing-api runs the fixed image v2.4.1.",
+          "text": "The shop now shows a maintenance page. A final copy of billing-api runs the fixed version (v2.4.1).",
           "runs": [
             {
               "toolCallId": "c2",
@@ -697,7 +697,7 @@
               ]
             },
             {
-              "textChars": 56,
+              "textChars": 60,
               "calls": [
                 {
                   "toolCallId": "c4",
@@ -753,13 +753,13 @@
                 "fork-ref": "billing-api:fix@fra-1"
               },
               "commandLine": "rdc repo promote billing-api:fix@fra-1",
-              "label": "Make the fixed copy the live billing-api"
+              "label": "Make the copy with the fix the live billing-api"
             }
           ]
         },
         {
           "role": "assistant",
-          "text": "billing-api now runs the fixed copy. The shop takes orders again, and the old data is kept as a backup fork.",
+          "text": "billing-api now runs the copy with the fix. The shop takes orders again, and the old data is kept as a backup fork.",
           "runs": [
             {
               "toolCallId": "c6",
@@ -803,7 +803,7 @@
               ]
             },
             {
-              "textChars": 37,
+              "textChars": 44,
               "calls": [
                 {
                   "toolCallId": "c7",
@@ -838,7 +838,7 @@
       ]
     },
     "switch-now": {
-      "result": "Visitors reach the fixed copy. Switching back is one click.",
+      "result": "Visitors reach the copy with the fix. Switching back is one click.",
       "family": "traffic",
       "fixture": "repo-route-switch",
       "messages": [
@@ -881,7 +881,7 @@
         },
         {
           "role": "assistant",
-          "text": "A copy of billing-api now runs the fixed image v2.4.1. Sending visitors to it needs your passkey.",
+          "text": "A copy of billing-api now runs the fixed version (v2.4.1). Sending visitors to it needs your passkey.",
           "runs": [
             {
               "toolCallId": "c2",
@@ -927,7 +927,7 @@
               ]
             },
             {
-              "textChars": 55,
+              "textChars": 59,
               "calls": [
                 {
                   "toolCallId": "c3",
@@ -980,13 +980,13 @@
                 "parent": "billing-api@fra-1"
               },
               "commandLine": "rdc repo route switch billing-api@fra-1 --to billing-api:fix@fra-1",
-              "label": "Send visitors to the fixed copy"
+              "label": "Send visitors to the copy with the fix"
             }
           ]
         },
         {
           "role": "assistant",
-          "text": "Visitors now reach the fixed copy at billing-api's usual address. Switch back returns them to the old app at once.",
+          "text": "Visitors now reach the copy with the fix at billing-api's usual address. Switch back returns them to the old app at once.",
           "runs": [
             {
               "toolCallId": "c5",
@@ -1015,7 +1015,7 @@
               ]
             },
             {
-              "textChars": 114
+              "textChars": 121
             }
           ],
           "suggestions": [

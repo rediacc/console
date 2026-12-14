@@ -292,7 +292,26 @@ describe('sample chats with a question card', () => {
     const chat = carded.find((c) => c.id === 'check-backups');
     const typed = chat?.typedOrder;
     const answer = typed ? chat?.branches?.[typed.branch]?.messages[0]?.questionAnswer : undefined;
-    expect(answer?.answers[0]).toEqual({ selected: [], other: 'Back up mail, then verify it' });
+    expect(answer?.answers[0]).toEqual({
+      selected: [],
+      other: 'Back up mail, then test a restore of it',
+    });
+  });
+
+  it('types an order the buttons do not offer, and its path runs other commands than any option', () => {
+    const chat = carded.find((c) => c.id === 'check-backups');
+    const typed = chat?.typedOrder;
+    if (!chat || !typed) throw new Error('no typed order');
+    const labels = optionsOf(chat).map((o) => o.label.toLowerCase());
+    expect(labels).not.toContain(typed.text.toLowerCase());
+    const lines = (id: string) => (chat.branches?.[id]?.messages ?? []).flatMap(linesOf).join('\n');
+    const own = lines(typed.branch);
+    for (const option of optionsOf(chat)) {
+      const id = branchIdOf(chat, option.label) ?? '';
+      expect(lines(id), option.label).not.toBe(own);
+    }
+    // A test restore: the shipped `backup verify --restore-test` (contract.json), after the fresh snapshot.
+    expect(own).toBe('rdc backup snapshot mail@fra-1\nrdc backup verify mail@fra-1 --restore-test');
   });
 
   it('offers the shipped fix strategies on the CVE card, and the commands each one runs', () => {

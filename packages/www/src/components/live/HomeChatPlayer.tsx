@@ -81,8 +81,6 @@ export interface HomeChatPlayerProps {
   chatCount: string;
   intentLabels: IntentLabels;
   passkey: { sheet: string; note: string; accepted: string };
-  /** The question card's "Something else" tooltip where the demo cannot type (step-captions.ts QUESTION_TEXT). */
-  otherTitle: string;
 }
 
 export default function HomeChatPlayer({
@@ -94,7 +92,6 @@ export default function HomeChatPlayer({
   chatCount,
   intentLabels,
   passkey,
-  otherTitle,
 }: HomeChatPlayerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -170,7 +167,6 @@ export default function HomeChatPlayer({
                 passkeyNote={passkey.note}
                 passkeyAccepted={passkey.accepted}
                 intentLabels={intentLabels}
-                otherTitle={otherTitle}
                 host={host}
               />
             </Suspense>

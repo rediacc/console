@@ -8,10 +8,12 @@
  * its typed order when it has one (the simulated person types it), else the recommended option's.
  *
  * The frames of a path are the chat's frames (live-sequence.ts framesOf) with the card's two beats:
- * - asking (the reply complete, the card docked above the bar): it holds the reading time of the reply's last words,
- *   the question and the option titles, 4 to 6 s, so a visitor has time to read and click;
- * - picking (the same messages): nobody clicked, so the simulated pointer moves to the default option and clicks it,
- *   or types the order into "Something else" and submits it.
+ * - asking (the reply complete, the card docked above the bar, its cue "Your turn: pick an answer"): it holds the
+ *   reading time of the reply's last words, the question and every option's title and example line, at least 5 s
+ *   (blind panel QC: the answer came before the options could be read);
+ * - picking (the same messages): nobody clicked, so the cue says the demo answers ("Picking the recommended
+ *   answer"), then the simulated pointer moves to the default option and clicks it, or types the order into
+ *   "Something else" and submits it.
  * Then the answer (the person's message, drawn as the answered record) and the branch's replies. Both card beats
  * carry their own time (`ms`): no turn runs while the card waits, and the tour's pace never cuts them. The
  * reply's frames before the asking one carry no card: it shows only once the reply is complete.
@@ -26,6 +28,7 @@ import {
   type LiveState,
   readingMsOf,
 } from './live-sequence';
+import type { StepCaptions } from './step-captions';
 
 /** What one pick plays (the sample chat's branch, src/data/sample-chats ChatBranch). */
 export interface AskBranch {
@@ -52,17 +55,23 @@ export interface AskFrame extends ChatFrame {
 
 /** The card's beats, in milliseconds. */
 export const ASK_TIMING = {
-  /** The asking beat's bounds: at least about 4 s before the pointer moves (operator decision, 2026-12-13). */
-  askMin: 4000,
-  askMax: 6000,
-  /** The pointer glides to the option (the passkey moment's beats, passkey-moment.ts) and presses it. */
-  move: 60,
-  press: 800,
+  /**
+   * The asking beat's bounds: the card's reading time, at least 5 s (operator decision, 2026-12-13, raised after
+   * the blind panel QC) and at most 15 s, so an idle visitor still sees the demo move on.
+   */
+  askMin: 5000,
+  askMax: 15000,
+  /**
+   * The cue first says the demo answers; then the pointer glides to the option (700 ms, the passkey moment's
+   * glide, live.css .lv-moment__pointer) and presses it.
+   */
+  move: 600,
+  press: 1400,
   /** The option shows picked, then the beat ends and the answer appears. */
-  select: 900,
-  pick: 1500,
+  select: 1500,
+  pick: 2200,
   /** The typed order: the pointer presses the field, the text types, the pointer presses Submit. */
-  typeStart: 900,
+  typeStart: 1500,
   perChar: 45,
   submitMove: 100,
   submitPress: 800,
@@ -143,10 +152,11 @@ export function askingIndexOf(frames: readonly ChatFrame[]): number {
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
-/** The asking beat's time: the reply's last words, the question and the option titles, read. */
-function askingMsOf(frames: readonly ChatFrame[], at: number): number {
+/** The asking beat's time: the reply's last words, the question and each option's title and example line, read. */
+export function askingMsOf(frames: readonly ChatFrame[], at: number): number {
   const question = frames[at]?.messages.at(-1)?.question?.questions[0];
-  const text = [question?.question ?? '', ...(question?.options ?? []).map((o) => o.label)];
+  const options = (question?.options ?? []).flatMap((o) => [o.label, o.description ?? '']);
+  const text = [question?.question ?? '', ...options];
   const read = readingMsOf(frames, at) + words(text.join(' ')) * LIVE_READING.perWord;
   return clamp(read, ASK_TIMING.askMin, ASK_TIMING.askMax);
 }
@@ -301,4 +311,20 @@ export function runScript(
   return () => {
     for (const id of ids) timers.clearTimeout(id);
   };
+}
+
+/**
+ * The step control's captions before the answer (`open`): the steps up to the card's (those whose cue is at or
+ * before the asking frame `askAt`) and the count without a total. The cues stay whole, so "next" from the card
+ * still plays on into the default answer.
+ */
+export function openCaptionsOf(
+  captions: StepCaptions,
+  cues: readonly number[] | undefined,
+  askAt: number
+): StepCaptions {
+  const open = captions.card?.stepOpen;
+  if (!open || !cues || askAt < 0) return captions;
+  const trunk = cues.filter((cue) => cue <= askAt).length;
+  return { ...captions, items: captions.items.slice(0, trunk), progress: open };
 }

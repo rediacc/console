@@ -90,21 +90,14 @@ import {
 } from './live-sequence';
 import { type PasskeyBeat, PasskeyMoment } from './PasskeyMoment';
 import { APPROVE_SHEET_MS, UNLOCK_SHEET_MS, UNLOCK_TARGET } from './passkey-moment';
-import {
-  fillEvents,
-  fillMessages,
-  fillRegions,
-  hasRegions,
-  pairValues,
-  type RegionPair,
-} from './regions';
+import { fillEvents, fillMessages, fillRegions, pairValues, type RegionPair } from './regions';
 import { StepNav } from './StepNav';
 import { liveTimeline } from './scene-progress';
 import { fill, type StepCaptions } from './step-captions';
 import { UnlockGate } from './UnlockGate';
 import { type Autoplay, useAutoplay } from './use-autoplay';
 import { useOnScreen } from './use-on-screen';
-import { useRegionPair } from './use-region-pair';
+import { playKeyOf, usePlayMark, useRegionPair } from './use-region-pair';
 import { useSceneRing, useStateTimer } from './use-scene-ring';
 
 /** What the demo needs of a sample chat (the page leaves out the maintainer notes). */
@@ -195,8 +188,6 @@ export interface LiveChatDemoProps {
   decorate?: (plan: LivePlan) => LivePlan;
   /** Draws the chat bar and what docks above it, in place of the plain bar (QuestionChat.tsx's card). */
   dock?: (context: DockContext) => ReactNode;
-  /** The "Something else" field's tooltip where a demo cannot type an order (read by QuestionChat.tsx). */
-  otherTitle?: string;
 }
 
 export interface ChatNotes {
@@ -414,15 +405,11 @@ function DemoNav({
 }
 
 /**
- * The chats and runs with the move's machine pair filled (regions.ts): the fixed pair on the first render, a
- * drawn one after mount and at each new play (`playKey`).
+ * The chats and runs with the move's machine pair filled (regions.ts): one pair per play, drawn after mount and
+ * when a play starts (`play`, use-region-pair.ts).
  */
-function useFilledChats(
-  templates: readonly LiveChat[],
-  templateRuns: LiveChatDemoProps['runs'],
-  playKey: number
-) {
-  const pair = useRegionPair(playKey);
+function useFilledChats(templates: readonly LiveChat[], templateRuns: LiveChatDemoProps['runs']) {
+  const [pair, markPlay] = useRegionPair();
   const chats = useMemo(
     () => templates.map((c) => ({ ...c, messages: fillMessages(c.messages, pair) })),
     [templates, pair]
@@ -435,25 +422,7 @@ function useFilledChats(
     ]);
     return Object.fromEntries(filled) as Record<string, ChatRun>;
   }, [templateRuns, pair]);
-  return { pair, chats, runs };
-}
-
-/** A new play of a chat with region placeholders draws a new pair. */
-function useRedraw(
-  templates: readonly LiveChat[],
-  plan: LivePlan,
-  state: LiveState,
-  setPlayKey: (update: (k: number) => number) => void
-) {
-  const fresh = state.phase === 'typing' && state.n === 0;
-  const startsMove = fresh || (plan.story && state.phase === 'reveal' && state.n === 0);
-  const templated = useMemo(
-    () => templates.map((c) => c.messages.some((m) => hasRegions(JSON.stringify(m)))),
-    [templates]
-  );
-  useEffect(() => {
-    if (startsMove && templated[state.chat]) setPlayKey((k) => k + 1);
-  }, [startsMove, templated, state.chat, setPlayKey]);
+  return { pair, markPlay, chats, runs };
 }
 
 /** A recent picked in the sidebar starts that chat from its question and plays it; the chat shown is reported. */
@@ -669,8 +638,7 @@ export function LiveChat({
   dock,
   host,
 }: Omit<LiveChatDemoProps, 'lang' | 'resources'> & { host?: ChatHost }) {
-  const [playKey, setPlayKey] = useState(0);
-  const { pair, chats, runs } = useFilledChats(templates, templateRuns, playKey);
+  const { pair, markPlay, chats, runs } = useFilledChats(templates, templateRuns);
   const plan = useMemo(() => {
     const built = planOf(chats, story, unlock, resultPace);
     return decorate ? decorate(built) : built;
@@ -692,7 +660,8 @@ export function LiveChat({
   });
 
   useRecents({ rootRef, chats, plan, state, setState, resume: play.resume, pair, host });
-  useRedraw(templates, plan, state, setPlayKey);
+  // A play starts where a chat's question is about to type (its loop, a recent): one pair per play.
+  usePlayMark(markPlay, playKeyOf(state));
 
   // The list is a loop that never ends: its implicit live region would announce every beat, forever.
   useEffect(() => {
