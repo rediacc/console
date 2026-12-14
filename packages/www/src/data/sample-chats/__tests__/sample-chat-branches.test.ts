@@ -409,14 +409,9 @@ describe('sample chats with a question card', () => {
     '%s under the hold rules',
     (id, chat) => {
       const fix = id === 'fix-a-cve';
-      // move-billing-api is a picture chat (TabChatDemo.tsx draws no held row): its unheld migrate is reported.
-      const exempt = id === 'move-billing-api';
-      it.skipIf(exempt)(
-        'holds a live change for the passkey and a fork change for a click, never a safe step',
-        () => {
-          expect(chatHoldProblems(chat, fix)).toEqual([]);
-        }
-      );
+      it('holds a live change for the passkey and a fork change for a click, never a safe step', () => {
+        expect(chatHoldProblems(chat, fix)).toEqual([]);
+      });
 
       it.runIf(fix)('runs a fork before every change to the live repo', () => {
         expect(chatForkProblems(chat)).toEqual([]);

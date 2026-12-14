@@ -149,7 +149,6 @@ describe('live chat sequence (tour)', () => {
         frames: [[...chat, { messages: [q] }]],
         questions: ['q'],
         story: true,
-        unlock: false,
       };
       return delayOf({ chat: 0, phase: 'reveal', n: 1 }, one);
     };
@@ -286,48 +285,6 @@ describe('live chat sequence (story)', () => {
   });
 });
 
-describe('live chat sequence (tour that unlocks first)', () => {
-  const locked = planOf(sampleChats, false, true);
-
-  it('opens on the locked config, unlocks with the passkey moment, then types the first question', () => {
-    const start = initialState(locked);
-    expect(start).toEqual({ chat: 0, phase: 'unlock', n: 0 });
-    expect(viewOf(start, locked)).toMatchObject({
-      unlock: 'locked',
-      messages: [],
-      value: locked.questions[0],
-    });
-    expect(delayOf(start, locked)).toBe(1500);
-    const unlocking = nextState(start, locked);
-    expect(viewOf(unlocking, locked).unlock).toBe('unlocking');
-    expect(delayOf(unlocking, locked)).toBe(LIVE_TIMING.unlock);
-    expect(LIVE_TIMING.unlock).toBe(1150 + 2000 + 400);
-    // The question waits in the bar beside its worry's cloud, then sends (intent.ts).
-    const sent = { chat: 0, phase: 'typing', n: locked.questions[0]?.length ?? 0, wait: true };
-    expect(nextState(unlocking, locked)).toEqual(sent);
-    expect(delayOf(nextState(unlocking, locked), locked)).toBe(1600);
-    expect(captionOf(start, locked)).toBe(-1);
-  });
-
-  it('unlocks once per page view: the loop comes back to the first question, never to the lock', () => {
-    let state = initialState(locked);
-    let unlocks = 0;
-    let firstQuestions = 0;
-    for (let i = 0; i < 5000 && firstQuestions < 2; i++) {
-      state = nextState(state, locked);
-      if (state.phase === 'unlock') unlocks++;
-      if (state.phase === 'typing' && state.chat === 0 && state.n === 0) firstQuestions++;
-    }
-    expect(firstQuestions).toBe(2);
-    expect(unlocks).toBe(1);
-  });
-
-  it('never unlocks a story, and reduced motion keeps the first chat complete', () => {
-    expect(planOf([cve], true, true).unlock).toBe(false);
-    expect(finalState(locked)).toEqual(finalState(plan));
-  });
-});
-
 describe('the step control (navigation)', () => {
   it('jumps to each tour beat of a chat: question typed, first row, the frame after it, finished', () => {
     const q = plan.questions[1]?.length ?? 0;
@@ -350,17 +307,13 @@ describe('the step control (navigation)', () => {
     );
   });
 
-  it('steps across chats in a tour and wraps; from the unlock, next is the first question', () => {
+  it('steps across chats in a tour and wraps', () => {
     const lastBeat = seekBeat(plan, 0, 3);
     expect(stepBeat(plan, lastBeat, 1)).toEqual(seekBeat(plan, 1, 0));
     expect(stepBeat(plan, seekBeat(plan, 1, 0), -1)).toEqual(lastBeat);
     expect(stepBeat(plan, seekBeat(plan, 0, 0), -1)).toEqual(
       seekBeat(plan, plan.frames.length - 1, 3)
     );
-    const locked = planOf(sampleChats, false, true);
-    const start = initialState(locked);
-    expect(stepBeat(locked, start, 1)).toEqual(seekBeat(locked, 0, 0));
-    expect(stepBeat(locked, start, -1)).toEqual(start);
   });
 
   it('jumps to each story cue and wraps within the story', () => {

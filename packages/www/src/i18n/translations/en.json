@@ -9474,9 +9474,8 @@
     "passkey": {
       "sheet": "Use your passkey to approve this one command",
       "note": "A passkey tap approved this one command.",
-      "unlockSheet": "Use your passkey to unlock the config",
-      "unlockCaption": "Unlock once; your keys stay on your device",
-      "accepted": "Passkey accepted"
+      "accepted": "Passkey accepted",
+      "approve": "Approve"
     },
     "nav": {
       "previous": "Previous step",

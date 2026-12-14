@@ -9,6 +9,12 @@
  *
  * The reply has three model steps: the short line, the command, the closing text (src/data/sample-chats).
  *
+ * A command that waits for an approval (the move: a live repo waits for the passkey) is told as the story chats tell
+ * it: the chat's first reply ends on the held call, a second reply resumes it under the same tool call id
+ * (chat-beats.ts resumeHeld). After the short line the held row shows with its approve button (`held`), the passkey
+ * moment presses it (`approve`), and the row switches in place to its result, with the picture under it (`run`);
+ * the resumed reply's text is the closing text.
+ *
  * A tab may tell more after its picture settles: `after` lists the hold of each later step (the Fork tab's two
  * browser windows, fork-windows.ts FORK_STEP_MS). Their captions follow the picture's own in the step control.
  *
@@ -17,8 +23,8 @@
  * opens on its question typed in full beside the worry (reducedTab).
  */
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
+import { LIVE_READING, LIVE_TIMING, partialReply, questionOf, resumeHeld } from './chat-beats';
 import { finalHoldOf, INTENT_TIMING, typeStartOf } from './intent';
-import { LIVE_READING, LIVE_TIMING, partialReply, questionOf } from './live-sequence';
 import {
   captionAt,
   positionsOf,
@@ -26,11 +32,23 @@ import {
   type ReplayTrack,
   replayDelay,
 } from './replay-sequence';
+import type { SceneTimeline } from './scene-progress';
+
+/** What the chat shows before its answer: the short line, the held row (a held command only), the running row. */
+export interface TabShown {
+  line: AiMessageBody[];
+  held?: AiMessageBody[];
+  run: AiMessageBody[];
+  /** The words of the short line and of the closing text (their reading holds). */
+  lineWords: number;
+  closingWords: number;
+}
 
 export interface TabPlan {
   question: string;
-  /** The question and the reply. */
+  /** The finished chat: the question and the reply (with a held command, its two replies). */
   messages: readonly AiMessageBody[];
+  shown: TabShown;
   track: ReplayTrack;
   /** The hold of each step told after the picture settled, in ms; empty for most tabs. */
   after: readonly number[];
@@ -42,12 +60,12 @@ export interface TabPlan {
 
 /**
  * `typing`: `n` characters in the bar. `sent`: the bubble, the turn running. `line`: the assistant's short line.
- * `run`: the command row with the picture at track position `pos`. `answer`: the closing text, the picture
+ * `held`: the command row waits for its approval. `approve`: the passkey moment presses its approve button. `run`: the command row with the picture at track position `pos`. `answer`: the closing text, the picture
  * settled. `after`: the later step `beat` (TabPlan.after) in place of the settled picture. `fade`: the finished
  * chat fades out.
  */
 export interface TabState {
-  phase: 'typing' | 'sent' | 'line' | 'run' | 'answer' | 'after' | 'fade';
+  phase: 'typing' | 'sent' | 'line' | 'held' | 'approve' | 'run' | 'answer' | 'after' | 'fade';
   n: number;
   pos: number;
   beat: number;
@@ -75,6 +93,36 @@ export const TAB_TIMING = {
   readMax: 8000,
 } as const;
 
+const wordsOf = (text: string): number => text.split(/\s+/).filter(Boolean).length;
+
+/**
+ * What the chat shows before its answer. One reply: its first step, then its first two. A held command (a first
+ * reply ending on the held call, a second resuming it): the first reply's line, the first reply whole (the held
+ * row), then that reply with the row switched to its result; the second reply's text closes.
+ */
+export function tabShownOf(messages: readonly AiMessageBody[]): TabShown {
+  const [question, reply, resumes] = messages;
+  if (!question || !reply) return { line: [], run: [], lineWords: 0, closingWords: 0 };
+  const line = partialReply(reply, 1);
+  const lineWords = wordsOf(line.text);
+  const resumed = resumes ? resumeHeld([question, reply], resumes) : undefined;
+  if (resumed && resumes) {
+    return {
+      line: [question, line],
+      held: [question, reply],
+      run: resumed.done,
+      lineWords,
+      closingWords: wordsOf(resumes.text),
+    };
+  }
+  return {
+    line: [question, line],
+    run: [question, partialReply(reply, 2)],
+    lineWords,
+    closingWords: wordsOf(reply.text.slice(partialReply(reply, 2).text.length)),
+  };
+}
+
 export function tabPlanOf(
   messages: readonly AiMessageBody[],
   track: ReplayTrack,
@@ -82,18 +130,8 @@ export function tabPlanOf(
   intent = false,
   resultMs: number = INTENT_TIMING.resultMs
 ): TabPlan {
-  return { question: questionOf(messages), messages, track, after, intent, resultMs };
-}
-
-const wordsOf = (text: string): number => text.split(/\s+/).filter(Boolean).length;
-
-/** The words of the reply's model step `k` (0: the short line, 2: the closing text). */
-function stepWords(plan: TabPlan, k: number): number {
-  const reply = plan.messages[1];
-  const steps = reply?.steps ?? [];
-  if (!reply || k >= steps.length) return 0;
-  const from = steps.slice(0, k).reduce((sum, step) => sum + (step.textChars ?? 0), 0);
-  return wordsOf(reply.text.slice(from, from + (steps[k]?.textChars ?? 0)));
+  const shown = tabShownOf(messages);
+  return { question: questionOf(messages), messages, shown, track, after, intent, resultMs };
 }
 
 /** A hold of at least `least`, longer when its `words` take longer to read (LIVE_READING.perWord). */
@@ -128,6 +166,13 @@ export function finalTab(plan: TabPlan): TabState {
   return plan.after.length > 0 ? { ...done, phase: 'after', beat: plan.after.length - 1 } : done;
 }
 
+/** After the short line: the held row and the passkey moment when the command waits, then the picture runs. */
+function afterLine(state: TabState, plan: TabPlan): TabState {
+  if (state.phase === 'line' && plan.shown.held) return { ...state, phase: 'held' };
+  if (state.phase === 'held') return { ...state, phase: 'approve' };
+  return { ...state, phase: 'run', pos: 0 };
+}
+
 export function nextTab(state: TabState, plan: TabPlan): TabState {
   switch (state.phase) {
     case 'typing':
@@ -137,7 +182,9 @@ export function nextTab(state: TabState, plan: TabPlan): TabState {
     case 'sent':
       return { ...state, phase: 'line' };
     case 'line':
-      return { ...state, phase: 'run', pos: 0 };
+    case 'held':
+    case 'approve':
+      return afterLine(state, plan);
     case 'run':
       return state.pos < lastPos(plan)
         ? { ...state, pos: state.pos + 1 }
@@ -158,7 +205,7 @@ export function nextTab(state: TabState, plan: TabPlan): TabState {
 /** The finished chat's hold, the state its result shows in (isFinalTab): its closing text read, then the result. */
 export function finalHoldMsOf(plan: TabPlan): number {
   const last = plan.after.at(-1);
-  const answer = readHold(TAB_TIMING.answer, stepWords(plan, 2), LIVE_READING.holdBase);
+  const answer = readHold(TAB_TIMING.answer, plan.shown.closingWords, LIVE_READING.holdBase);
   return finalHoldOf(last ?? answer, plan.intent, plan.resultMs);
 }
 
@@ -191,7 +238,11 @@ export function delayOfTab(state: TabState, plan: TabPlan): number {
     case 'sent':
       return TAB_TIMING.sent;
     case 'line':
-      return readHold(TAB_TIMING.line, stepWords(plan, 0));
+      return readHold(TAB_TIMING.line, plan.shown.lineWords);
+    case 'held':
+      return LIVE_TIMING.waiting;
+    case 'approve':
+      return LIVE_TIMING.approval;
     case 'run':
       return replayDelay({ pos: state.pos, fading: false }, plan.track, {
         ...REPLAY_TIMING,
@@ -200,7 +251,7 @@ export function delayOfTab(state: TabState, plan: TabPlan): number {
       });
     case 'answer':
       return plan.after.length > 0
-        ? readHold(TAB_TIMING.answerBeforeAfter, stepWords(plan, 2))
+        ? readHold(TAB_TIMING.answerBeforeAfter, plan.shown.closingWords)
         : finalHoldMsOf(plan);
     case 'after':
       return state.beat >= plan.after.length - 1
@@ -212,8 +263,8 @@ export function delayOfTab(state: TabState, plan: TabPlan): number {
 }
 
 /**
- * What the state draws: the bar's text, the messages, a turn running, the picture's position, a fade, and the
- * later step shown in the picture's place (-1 for none).
+ * What the state draws: the bar's text, the messages, a turn running, the picture's position, a fade, the later
+ * step shown in the picture's place (-1 for none), and the passkey moment over a held row (`approval`).
  */
 export function viewOfTab(
   state: TabState,
@@ -225,23 +276,32 @@ export function viewOfTab(
   pos: number;
   fading: boolean;
   beat: number;
+  approval: boolean;
 } {
   const [question, reply] = plan.messages;
-  const base = { value: '', running: true, pos: 0, fading: false, beat: -1 };
+  const base = { value: '', running: true, pos: 0, fading: false, beat: -1, approval: false };
   if (!question || !reply) return { ...base, messages: [...plan.messages] };
+  const { shown } = plan;
   switch (state.phase) {
     case 'typing':
       return { ...base, value: plan.question.slice(0, state.n), messages: [], running: false };
     case 'sent':
       return { ...base, messages: [question] };
     case 'line':
-      return { ...base, messages: [question, partialReply(reply, 1)] };
+      return { ...base, messages: shown.line };
+    case 'held':
+    case 'approve':
+      return {
+        ...base,
+        messages: shown.held ?? shown.line,
+        approval: state.phase === 'approve',
+      };
     case 'run':
-      return { ...base, messages: [question, partialReply(reply, 2)], pos: state.pos };
+      return { ...base, messages: shown.run, pos: state.pos };
     default:
       return {
         ...base,
-        messages: [question, reply],
+        messages: [...plan.messages],
         running: false,
         pos: lastPos(plan),
         fading: state.phase === 'fade',
@@ -282,4 +342,14 @@ export function seekTab(plan: TabPlan, i: number): TabState {
 /** The picture is still moving: the row's pill reads Running. */
 export function isRunning(state: TabState, plan: TabPlan): boolean {
   return state.phase === 'run' && state.pos < lastPos(plan);
+}
+
+/** A picture chat's timeline for the scene ring (scene-progress.ts). */
+export function tabTimeline(plan: TabPlan): SceneTimeline<TabState> {
+  return {
+    next: (s) => nextTab(s, plan),
+    delay: (s) => delayOfTab(s, plan),
+    scene: (s) => String(captionOfTab(s, plan)),
+    same: (a, b) => a.phase === b.phase && a.n === b.n && a.pos === b.pos && a.beat === b.beat,
+  };
 }

@@ -22,9 +22,12 @@
  *
  * A chat's intent (IntentCloud.tsx) shows its worry as a talk cloud while the question types and its result on
  * the caption line in the chat's last 3 s.
+ *
+ * A command that waits for an approval (the move changes a live repo, so it waits for the passkey) shows its held
+ * row with the portal's approve button, then the passkey moment presses it and signs, as in the story chats
+ * (chat-shell.tsx); only then does the row run with its picture (tab-sequence.ts). Under reduced motion a one-line
+ * note says a passkey approved it.
  */
-import { ChatBarView } from '@rediacc/account-ui/chat/ChatBarView';
-import { ChatMessageList } from '@rediacc/account-ui/chat/ChatMessageList';
 import type { ChatStep } from '@rediacc/account-ui/chat/message-steps';
 import {
   initialTimeline,
@@ -46,21 +49,29 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { SampleChat } from '../../data/sample-chats';
 import { BackupProof, type BackupProofKind, type BackupProofLabels } from './BackupProof';
+import { firstCallIdOf } from './chat-beats';
 import type { ChatHost } from './chat-host';
-import { useFollowNewest } from './chat-scroll';
+import {
+  ChatBar,
+  ChatNav,
+  ChatView,
+  heldStepOf,
+  passkeyHeldIn,
+  useChatTimeline,
+  useHoldMoment,
+  usePlayPair,
+} from './chat-shell';
 import { FamilyFrame, useStepLabeler } from './FamilyFrame';
 import { ForkWindows } from './ForkWindows';
 import type { ReplayFamily } from './family-replay-data';
 import { FORK_STEP_MS, FORK_STEPS, type ForkAddress, type ForkWindowsLabels } from './fork-windows';
+import type { PasskeyText } from './HomeChatPlayer';
 import { useIntent } from './IntentCloud';
 import { type IntentLabels, resultMsOf } from './intent';
-import { firstCallIdOf } from './live-sequence';
-import { fillEvents, fillMessages, fillRegions, pairValues, type RegionPair } from './regions';
+import { fillEvents, fillMessages, fillRegions, type RegionPair } from './regions';
 import { frameIndexOf, trackOf } from './replay-sequence';
 import { useRunningMark } from './running-mark';
-import { StepNav } from './StepNav';
-import { tabTimeline } from './scene-progress';
-import { type CaptionAnchor, progressOf, type StepCaptions } from './step-captions';
+import type { CaptionAnchor, StepCaptions } from './step-captions';
 import {
   captionOfTab,
   delayOfTab,
@@ -71,19 +82,21 @@ import {
   reducedTab,
   restTab,
   seekTab,
-  type TabPlan,
   type TabState,
   tabPlanOf,
+  tabTimeline,
   viewOfTab,
 } from './tab-sequence';
-import { playKeyOf, usePlayMark, useRegionPair } from './use-region-pair';
-import { useSceneRing, useStateTimer } from './use-scene-ring';
+import { playKeyOf, usePlayMark } from './use-region-pair';
 
 export interface TabChatProps {
   lang: string;
   /** The sample chat's id (the sidebar's recent picks it). */
   chatId: string;
-  /** The question and the reply (three model steps: a short line, the command, the closing text). */
+  /**
+   * The question and the reply (three model steps: a short line, the command, the closing text); or, for a command
+   * held for an approval, the reply that holds it and the reply that resumes it (tab-sequence.ts).
+   */
   messages: readonly AiMessageBody[];
   family: ReplayFamily;
   events: readonly WireEvent[];
@@ -112,6 +125,8 @@ export interface TabChatProps {
   intent?: SampleChat['intent'];
   /** The caption line's intent labels ("Result", "Why"). */
   intentLabels?: IntentLabels;
+  /** The passkey moment's lines and the approval click's label, for a held command. */
+  passkey: PasskeyText;
 }
 
 const NO_AFTER: readonly number[] = [];
@@ -218,11 +233,11 @@ function useNarrow(): boolean {
  * the question stays in view.
  */
 function ForkSheet({
-  scrollRef,
+  viewRef,
   fading,
   children,
 }: {
-  scrollRef: RefObject<HTMLDivElement | null>;
+  viewRef: RefObject<HTMLDivElement | null>;
   fading: boolean;
   children: ReactNode;
 }) {
@@ -231,14 +246,14 @@ function ForkSheet({
   useLayoutEffect(() => {
     const sheet = ref.current;
     const body = sheet?.parentElement;
-    const questions = scrollRef.current?.querySelectorAll('[data-role="user"]');
+    const questions = viewRef.current?.querySelectorAll('[data-role="user"]');
     const question = questions?.[questions.length - 1];
     if (!sheet || !body || !question) return;
     // Computed geometry: the question's bottom, measured once the sheet mounts.
     const top = question.getBoundingClientRect().bottom - body.getBoundingClientRect().top + 8;
     sheet.style.top = `${top}px`;
     setPlaced(true);
-  }, [scrollRef]);
+  }, [viewRef]);
   return (
     <div
       ref={ref}
@@ -251,91 +266,26 @@ function ForkSheet({
   );
 }
 
-/**
- * The chat's state over time, advancing while autoplay runs and the stage is on screen; where it would loop, the
- * player moves on (`onEnd`).
- */
-function useTabTimeline(plan: TabPlan, host: ChatHost, reduced: boolean) {
-  const { onScreen, entry } = host;
-  const auto = host.play.auto;
-  const [state, setState] = useState<TabState>(() =>
-    entry === 'end' ? finalTab(plan) : restTab(plan)
-  );
-  const endRef = useRef(host.onEnd);
-  endRef.current = host.onEnd;
-  // The scene ring (scene-progress.ts) is drawn from this timer's schedule; a pause keeps the state's remaining
-  // time, so the state and the ring resume where they stopped.
-  useStateTimer(state, auto && onScreen, delayOfTab(state, plan), () => {
-    if (state.phase === 'fade') endRef.current();
-    else setState((s) => nextTab(s, plan));
-  });
-
-  // Reduced motion opens on the question beside its worry (or the finished chat; a step back from the next chat
-  // keeps the finished chat); a stage scrolled back into view starts from the question.
-  useEffect(() => {
-    if (reduced) setState(entry === 'end' ? finalTab(plan) : reducedTab(plan));
-    else if (!onScreen) setState(restTab(plan));
-  }, [reduced, onScreen, plan, entry]);
-  return [state, setState] as const;
-}
-
-/** The intent of the chat, its region names filled (IntentCloud.tsx). */
-function useTabIntent({
-  intent,
-  labels,
-  pair,
-  plan,
-  state,
-  viewRef,
-  playing,
-  reduced,
-}: {
-  intent: TabChatProps['intent'];
-  labels: IntentLabels | undefined;
-  pair: RegionPair;
-  plan: TabPlan;
-  state: TabState;
-  viewRef: RefObject<HTMLDivElement | null>;
-  playing: boolean;
-  reduced: boolean;
-}) {
-  return useIntent({
-    worry: intent ? fillRegions(intent.worry, pair) : undefined,
-    result: intent ? fillRegions(intent.result, pair) : undefined,
-    labels,
-    viewRef,
-    typing: state.phase === 'typing',
-    final: isFinalTab(state, plan),
-    holdMs: finalHoldMsOf(plan),
-    resultMs: plan.resultMs,
-    playing,
-    reduced,
-  });
+/** The backup's proof shown over the picture at caption `step`, as TabPicture props (none at most captions). */
+function proofAt(proofs: TabChatProps['proofs'], step: number) {
+  const kind = proofs?.at[step];
+  return kind && proofs ? { proof: { kind, labels: proofs.labels } } : {};
 }
 
 /** The chat's messages, run events and captions with the move's machine pair filled, redrawn at each new play. */
 function useFilledTab(
   templateMessages: readonly AiMessageBody[],
   templateEvents: readonly WireEvent[],
-  templateCaptions: StepCaptions
+  templateCaptions: StepCaptions,
+  pair: RegionPair
 ) {
-  const [pair, markPlay] = useRegionPair();
   const messages = useMemo(() => fillMessages(templateMessages, pair), [templateMessages, pair]);
   const events = useMemo(() => fillEvents(templateEvents, pair), [templateEvents, pair]);
   const captions = useMemo(
     () => ({ ...templateCaptions, items: templateCaptions.items.map((c) => fillRegions(c, pair)) }),
     [templateCaptions, pair]
   );
-  return { pair, markPlay, messages, events, captions };
-}
-
-/**
- * The step line's lead: the player's chat count, or in a player of one chat (a solution page's hero, no chat count)
- * the step count before the first caption, as the story chats show it: "Step 1 of 5 · Ask in plain words".
- */
-function navPrefixOf(prefix: string, step: number, captions: StepCaptions): string | undefined {
-  if (prefix) return prefix;
-  return step < 0 ? progressOf(captions, 0).count : undefined;
+  return { messages, events, captions };
 }
 
 export function TabChat({
@@ -356,19 +306,21 @@ export function TabChat({
   proofs,
   intent,
   intentLabels,
+  passkey,
   host,
 }: TabChatProps & { host: ChatHost }) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   const { onScreen, play } = host;
   const reduced = useReducedMotion();
   // The move chat names a machine pair (regions.ts): one per play, drawn after mount and at each new play.
-  const { pair, markPlay, messages, events, captions } = useFilledTab(
+  const [pair, markPlay] = usePlayPair(host.onFill);
+  const { messages, events, captions } = useFilledTab(
     templateMessages,
     templateEvents,
-    templateCaptions
+    templateCaptions,
+    pair
   );
+  const result = intent ? fillRegions(intent.result, pair) : undefined;
   const plan = useMemo(
     () =>
       tabPlanOf(
@@ -376,98 +328,91 @@ export function TabChat({
         trackOf(events, anchors, captionMs),
         windows ? FORK_AFTER : NO_AFTER,
         Boolean(intent),
-        resultMsOf([intent ? fillRegions(intent.result, pair) : undefined])
+        resultMsOf([result])
       ),
-    [messages, events, anchors, windows, captionMs, intent, pair]
+    [messages, events, anchors, windows, captionMs, intent, result]
   );
   const frames = useMemo(() => framesOf(events), [events]);
-  const [state, setState] = useTabTimeline(plan, host, reduced);
+  const playing = play.auto && onScreen;
+  const [state, setState] = useChatTimeline<TabState>(
+    {
+      next: (s) => nextTab(s, plan),
+      delay: (s) => delayOfTab(s, plan),
+      fading: (s) => s.phase === 'fade',
+      rest: () => restTab(plan),
+      final: () => finalTab(plan),
+      reducedStart: () => reducedTab(plan),
+    },
+    host,
+    reduced,
+    playing
+  );
   usePlayMark(markPlay, playKeyOf(state));
 
-  // The recents' titles follow the drawn pair.
-  const values = useMemo(() => pairValues(pair), [pair]);
-  const { onFill } = host;
-  useEffect(() => onFill(values), [onFill, values]);
   const view = viewOfTab(state, plan);
   const step = captionOfTab(state, plan);
-  const firstCall = useMemo(() => firstCallIdOf([...messages]), [messages]);
-  useFollowNewest(scrollRef, state, reduced);
+  const firstCall = firstCallIdOf(messages);
   const narrow = useNarrow();
-  const playing = play.auto && onScreen;
   const sheet = windows !== undefined && narrow && view.beat >= 0;
-  const intentShown = useTabIntent({
-    intent,
+  const intentShown = useIntent({
+    worry: intent ? fillRegions(intent.worry, pair) : undefined,
+    result,
     labels: intentLabels,
-    pair,
-    plan,
-    state,
     viewRef,
+    typing: state.phase === 'typing',
+    final: isFinalTab(state, plan),
+    holdMs: finalHoldMsOf(plan),
+    resultMs: plan.resultMs,
     playing,
     reduced,
   });
-
-  // The list is a loop that never ends: its implicit live region would announce every beat, forever.
-  useEffect(() => {
-    scrollRef.current?.querySelector('[role="log"]')?.setAttribute('aria-live', 'off');
-  });
+  // A command held for an approval (the move): its approve button, the passkey moment, the reduced-motion note.
+  const held = plan.shown.held ?? [];
+  const hold = useHoldMoment(heldStepOf(held), view.approval, viewRef, passkey);
 
   const frame = frames[frameIndexOf(plan.track, view.pos)];
-  const proofKind = proofs?.at[step];
+  const proof = proofAt(proofs, step);
+  const pictureBeat = narrow ? -1 : view.beat;
   const renderStep = (row: ChatStep) =>
-    row.id === firstCall && frame ? (
+    hold.slot(row) ??
+    (row.id === firstCall && frame ? (
       <TabPicture
         family={family}
         frame={frame}
         running={!reduced}
         stepLabels={stepLabels}
         shownSteps={shownSteps}
-        beat={narrow ? -1 : view.beat}
+        beat={pictureBeat}
         playing={playing}
         windows={windows}
         lang={lang}
-        {...(proofKind && proofs ? { proof: { kind: proofKind, labels: proofs.labels } } : {})}
+        {...proof}
       />
-    ) : null;
-  const [manualState, setManualState] = useState<TabState | undefined>(undefined);
-  const go = (next: TabState) => {
-    play.interact();
-    setManualState(next);
-    setState(next);
-  };
+    ) : null);
   const timeline = useMemo(() => tabTimeline(plan), [plan]);
-  const ring = useSceneRing(timeline, state, manualState, playing);
   const last = captions.items.length - 1;
-  const stepBy = (delta: -1 | 1) => {
-    if ((delta < 0 && step <= 0) || (delta > 0 && step >= last)) {
-      play.interact();
-      host.onEdge(delta);
-    } else go(seekTab(plan, step + delta));
-  };
 
   return (
-    <div ref={rootRef} className="lv-demo__inner" data-tab-chat={family} data-chat={chatId}>
+    <div className="lv-demo__inner" data-tab-chat={family} data-chat={chatId}>
       {intentShown.srLine}
       <div className="lv-tabchat__body">
-        <div
-          ref={viewRef}
-          className="lv-demo__view lv-fade"
-          data-fading={view.fading ? 'true' : 'false'}
-        >
-          <div ref={scrollRef} className="lv-demo__scroll">
-            <ChatMessageList messages={view.messages} renderStep={renderStep} />
-          </div>
-          {intentShown.cloud}
-        </div>
-        <div className="lv-demo__bar" aria-hidden="true" inert>
-          <ChatBarView
-            value={view.value}
-            placeholder={placeholder}
-            running={view.running}
-            variant="hero"
-          />
-        </div>
+        <ChatView
+          viewRef={viewRef}
+          fading={view.fading}
+          messages={view.messages}
+          renderStep={renderStep}
+          state={state}
+          reduced={reduced}
+          over={
+            <>
+              {intentShown.cloud}
+              {hold.moment}
+            </>
+          }
+        />
+        <ChatBar value={view.value} placeholder={placeholder} running={view.running} />
         {sheet && windows && (
-          <ForkSheet scrollRef={scrollRef} fading={view.fading}>
+          <ForkSheet viewRef={viewRef} fading={view.fading}>
             <ForkWindows
               step={view.beat}
               playing={playing}
@@ -478,21 +423,22 @@ export function TabChat({
           </ForkSheet>
         )}
       </div>
-      <div className="lv-demo__caption">
-        <StepNav
-          captions={captions}
-          index={step}
-          playing={play.auto}
-          noToggle={reduced}
-          prefix={navPrefixOf(host.prefix, step, captions)}
-          line={step < 0 ? (captions.intro ?? '') : undefined}
-          lead={intentShown.lead}
-          ring={reduced ? undefined : ring}
-          onSelect={(i) => go(seekTab(plan, i))}
-          onPrev={() => stepBy(-1)}
-          onNext={() => stepBy(1)}
-          onToggle={play.toggle}
-        />
+      {reduced && passkeyHeldIn(held) && <p className="lv-demo__note">{passkey.note}</p>}
+      <ChatNav
+        captions={captions}
+        index={step}
+        host={host}
+        lead={intentShown.lead}
+        playing={playing}
+        reduced={reduced}
+        timeline={timeline}
+        state={state}
+        onState={setState}
+        seek={(i) => seekTab(plan, i)}
+        step={(delta) =>
+          (delta < 0 ? step <= 0 : step >= last) ? null : seekTab(plan, step + delta)
+        }
+      >
         <p className="lv-replay__caption">
           {hint && (
             <>
@@ -502,7 +448,7 @@ export function TabChat({
           )}
           {caption}
         </p>
-      </div>
+      </ChatNav>
     </div>
   );
 }

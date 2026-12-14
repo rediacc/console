@@ -73,6 +73,7 @@ export async function constellationPlayerData(lang: Language): Promise<PlayerPag
       sheet: t(...PASSKEY_TEXT.sheet),
       note: t(...PASSKEY_TEXT.note),
       accepted: t(...PASSKEY_TEXT.accepted),
+      approve: t(...PASSKEY_TEXT.approve),
     },
     labels,
   };

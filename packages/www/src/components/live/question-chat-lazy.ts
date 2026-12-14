@@ -8,19 +8,19 @@
  * the server HTML is complete and never streams a fallback; the same pattern as replay-families.ts.
  */
 import { type ComponentType, lazy } from 'react';
-import type { QuestionChatProps } from './QuestionChat';
+import type { LiveChatProps } from './LiveChatDemo';
 
-type Module = { default: ComponentType<QuestionChatProps> };
+type Module = { default: ComponentType<LiveChatProps> };
 
-let held: ComponentType<QuestionChatProps> | undefined;
-let made: ComponentType<QuestionChatProps> | undefined;
+let held: ComponentType<LiveChatProps> | undefined;
+let made: ComponentType<LiveChatProps> | undefined;
 let request: Promise<Module> | undefined;
 
 // One request for the page's life: React.lazy keeps the first promise anyway.
 const load = (): Promise<Module> => (request ??= import('./QuestionChat'));
 
 /** The question card's player: the held one, or a lazy one (one wrapper for the page's life). */
-export function questionChat(): ComponentType<QuestionChatProps> {
+export function questionChat(): ComponentType<LiveChatProps> {
   if (held) return held;
   made ??= lazy(load);
   return made;
@@ -32,6 +32,6 @@ export function preloadQuestionChat(): void {
 }
 
 /** Server only (question-chat-server.ts): holds the player, so server rendering never suspends. */
-export function holdQuestionChat(component: ComponentType<QuestionChatProps>): void {
+export function holdQuestionChat(component: ComponentType<LiveChatProps>): void {
   held = component;
 }

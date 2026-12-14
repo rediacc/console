@@ -25,6 +25,7 @@ import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedM
 import { UiRoot } from '@rediacc/account-ui/UiRoot';
 import { type RefObject, Suspense, useCallback, useId, useMemo, useRef, useState } from 'react';
 import type { ChatHost } from './chat-host';
+import type { PasskeyText } from './HomeChatPlayer';
 import { type IntentLabels, worryOf } from './intent';
 import { type ChatNotes, LiveChat, questionChat } from './LiveChatDemo';
 import type { ResultPace } from './live-sequence';
@@ -49,7 +50,7 @@ export interface PlayerPageData {
   /** The caption sets the chats use: `hero` (ask, run, see, answer) and the stories' own. */
   captions: Partial<Record<CaptionSet, StepCaptions>>;
   notes: Record<string, ChatNotes>;
-  passkey: { sheet: string; note: string; accepted: string };
+  passkey: PasskeyText;
   labels: { alsoWhen: string; readFull: string; close: string; replay: string; loading: string };
 }
 
@@ -159,15 +160,12 @@ function PlayerChat({
       key={at.key}
       chats={chats}
       {...(runs ? { runs } : {})}
-      story
       {...(captions ? { captions } : {})}
       {...(own && story ? { cues: story.cues } : {})}
       {...(notes ? { notes } : {})}
       placeholder={data.placeholder}
       caption={data.caption}
-      passkeySheet={data.passkey.sheet}
-      passkeyNote={data.passkey.note}
-      passkeyAccepted={data.passkey.accepted}
+      passkey={data.passkey}
       intentLabels={data.intentLabels}
       {...(alsoWhen ? { resultNote: { label: data.labels.alsoWhen, text: alsoWhen } } : {})}
       resultPace={PLAYER_RESULT_PACE}

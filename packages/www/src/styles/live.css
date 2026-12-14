@@ -129,64 +129,6 @@
 }
 
 /*
- * The locked config at the start of the hero (UnlockGate.tsx): the portal's compact locked notice over its
- * unlock choice, centred over the empty chat.
- */
-.lv-unlock {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
-}
-
-.lv-unlock__card {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-  width: min(24rem, 100%);
-  padding: var(--space-6);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
-  color: var(--card-foreground);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
-  text-align: center;
-}
-
-.lv-unlock__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  background: var(--muted);
-  color: var(--muted-foreground);
-}
-
-.lv-unlock__icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.lv-unlock__title {
-  margin: 0;
-  font-weight: 600;
-}
-
-.lv-unlock__line {
-  margin: 0 0 var(--space-2);
-  color: var(--muted-foreground);
-  font-size: var(--font-size-sm);
-}
-
-.lv-unlock__card > :last-child {
-  width: 100%;
-}
-
-/*
  * The passkey moment (PasskeyMoment.tsx): an arrow pointer glides to the approve button and presses it with a
  * ripple, then a neutral passkey sheet rises over the dimmed chat, fills its progress and ticks. Beats:
  * passkey-moment.ts (the pointer's glide matches the press beat, the fill the tick beat).

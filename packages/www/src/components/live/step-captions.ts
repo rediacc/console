@@ -328,11 +328,13 @@ export const STORY_CAPTIONS: Readonly<
   'safe-os-testing': { set: 'osUpdate', cues: [1, 2, 5, 6, 7, 9] },
 };
 
-/** The passkey moment's sheet (PasskeyMoment.tsx) and the reduced-motion note in its place (LiveChatDemo.tsx). */
+/**
+ * The passkey moment's sheet (PasskeyMoment.tsx), the reduced-motion note in its place (LiveChatDemo.tsx,
+ * TabChatDemo.tsx), and the plain approval click's one-command label (ApproveButtonSlot.tsx).
+ */
 export const PASSKEY_TEXT = {
   sheet: ['visual.passkey.sheet', 'Use your passkey to approve this one command'],
   note: ['visual.passkey.note', 'A passkey tap approved this one command.'],
-  unlockSheet: ['visual.passkey.unlockSheet', 'Use your passkey to unlock the config'],
-  unlockCaption: ['visual.passkey.unlockCaption', 'Unlock once; your keys stay on your device'],
   accepted: ['visual.passkey.accepted', 'Passkey accepted'],
+  approve: ['visual.passkey.approve', 'Approve'],
 } as const;

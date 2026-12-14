@@ -25,6 +25,8 @@ import '../../styles/live.css';
 import './replay-families-server';
 // The question card's player held for server rendering (question-chat-lazy.ts); server only, like the families.
 import './question-chat-server';
+// The story chat held for server rendering (live-chat-lazy.ts); server only, like the question card's player.
+import './live-chat-server';
 
 interface Props {
   lang: Language;
@@ -57,5 +59,6 @@ const resources = {
     sheet: t(...PASSKEY_TEXT.sheet),
     note: t(...PASSKEY_TEXT.note),
     accepted: t(...PASSKEY_TEXT.accepted),
+    approve: t(...PASSKEY_TEXT.approve),
   }}
 />

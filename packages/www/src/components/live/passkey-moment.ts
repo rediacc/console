@@ -28,12 +28,6 @@ export function passkeyBeats(sheetMs: number): PasskeyBeats {
 
 /**
  * The sheet's time on screen: the prompt 2 s, then the 0.4 s "Passkey accepted" tick (round 3, item 1: the trust
- * moment must be seen), for an approval and the hero's unlock alike.
+ * moment must be seen).
  */
 export const APPROVE_SHEET_MS = 2400;
-export const UNLOCK_SHEET_MS = 2400;
-
-/** The id prefix of the locked config's unlock choice (UnlockGate.tsx). */
-export const UNLOCK_ID = 'lv-unlock';
-/** The passkey button the pointer presses when a tour unlocks. */
-export const UNLOCK_TARGET = `[data-testid="${UNLOCK_ID}-passkey"]`;

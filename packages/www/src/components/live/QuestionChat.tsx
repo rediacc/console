@@ -40,13 +40,12 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ChatRun } from './ChatRunReplay';
-import type { ChatHost } from './chat-host';
 import {
   type ChatNotes,
   type DockContext,
   LiveChat,
   type LiveChat as LiveChatData,
-  type LiveChatDemoProps,
+  type LiveChatProps,
 } from './LiveChatDemo';
 import type { LivePlan } from './live-sequence';
 import {
@@ -71,14 +70,12 @@ import {
 } from './question-path';
 import type { CardWords } from './step-captions';
 
-export type QuestionChatProps = Omit<LiveChatDemoProps, 'lang' | 'resources'> & { host?: ChatHost };
-
 /** The path's notes under the chat's id: the chat's own (the check row's line) and the answer's summary card. */
 function pathNotesOf(
-  notes: QuestionChatProps['notes'],
+  notes: LiveChatProps['notes'],
   id: string | undefined,
   branch: string | undefined
-): QuestionChatProps['notes'] {
+): LiveChatProps['notes'] {
   if (!notes || !id) return notes;
   return { ...notes, [id]: { ...notes[id], ...notes[`${id}/${branch}`] } as ChatNotes };
 }
@@ -88,7 +85,7 @@ function pathNotesOf(
  * trunk's (key `<chat id>`) and the answer's (key `<chat id>/<branch id>`, player-chats.ts).
  */
 function pathRunsOf(
-  runs: QuestionChatProps['runs'],
+  runs: LiveChatProps['runs'],
   id: string | undefined,
   branch: string | undefined
 ): Record<string, ChatRun> | undefined {
@@ -98,7 +95,7 @@ function pathRunsOf(
   return out;
 }
 
-export default function QuestionChat(props: QuestionChatProps) {
+export default function QuestionChat(props: LiveChatProps) {
   const { chats: templates, captions, cues, notes, runs, placeholder, caption } = props;
   const template = templates[0];
   const [choice, setChoice] = useState<string | undefined>(undefined);
@@ -404,7 +401,6 @@ function QuestionDock({
           value={view.value}
           placeholder={question ? t('questionReplyDirectly') : placeholder}
           running={view.running}
-          disabled={view.unlock !== null}
           variant={question ? 'docked' : 'hero'}
         />
       </div>

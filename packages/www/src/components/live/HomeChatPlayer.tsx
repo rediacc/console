@@ -11,9 +11,10 @@
  * A solution page's hero (SolutionChatStage.astro) plays one chat with it: the chat loops, and the step control
  * shows the step count instead of "Chat 1 of 1".
  *
- * A story chat with a question card is told by QuestionChat.tsx, a lazy chunk fetched when such a chat is shown or
- * is next (question-chat-lazy.ts; held statically on the server, so the server HTML is complete and hydration keeps
- * it until the chunk arrives).
+ * A story chat is told by LiveChatDemo.tsx's `LiveChat`, and one with a question card by QuestionChat.tsx: each a
+ * lazy chunk fetched when such a chat is shown or is next (live-chat-lazy.ts, question-chat-lazy.ts; held statically
+ * on the server, so the server HTML is complete and hydration keeps it until the chunk arrives). The first chat of
+ * the home hero and of the environment-cloning page is a picture chat, so neither is in the first JavaScript.
  */
 import { UiI18nProvider, type UiResources } from '@rediacc/account-ui/i18n';
 import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
@@ -24,13 +25,9 @@ import type { ChatHost } from './chat-host';
 import { useChatSwitch } from './chat-switch';
 import { afterEnd, FIRST_AT, type PlayerAt, pastEdge, pickedAt } from './home-acts';
 import type { IntentLabels } from './intent';
-import {
-  type ChatNotes,
-  LiveChat,
-  type LiveChat as LiveChatData,
-  preloadQuestionChat,
-  questionChat,
-} from './LiveChatDemo';
+import type { ChatNotes, LiveChat as LiveChatData } from './LiveChatDemo';
+import { liveChat, preloadLiveChat } from './live-chat-lazy';
+import { preloadQuestionChat, questionChat } from './question-chat-lazy';
 import { preloadFamilies } from './replay-families';
 import { fill, type StepCaptions } from './step-captions';
 import { TabChat, type TabChatProps } from './TabChatDemo';
@@ -40,7 +37,7 @@ import { useOnScreen } from './use-on-screen';
 /** A chat told with a large run picture. */
 export type PictureChat = { kind: 'picture' } & Omit<
   TabChatProps,
-  'lang' | 'placeholder' | 'caption' | 'intentLabels'
+  'lang' | 'placeholder' | 'caption' | 'intentLabels' | 'passkey'
 >;
 
 /** A chat told as a story (the passkey moment, the summary card). Objects are kept stable: they key the plan. */
@@ -80,7 +77,15 @@ export interface HomeChatPlayerProps {
   /** "Chat {{current}} of {{total}}"; not shown when the player plays one chat (a solution page's hero). */
   chatCount: string;
   intentLabels: IntentLabels;
-  passkey: { sheet: string; note: string; accepted: string };
+  passkey: PasskeyText;
+}
+
+/** The passkey moment's lines and the plain approval click's label (step-captions.ts PASSKEY_TEXT). */
+export interface PasskeyText {
+  sheet: string;
+  note: string;
+  accepted: string;
+  approve: string;
 }
 
 export default function HomeChatPlayer({
@@ -133,8 +138,9 @@ export default function HomeChatPlayer({
     const next = chats[(at.index + 1) % total];
     preloadFamilies([...familiesOf(chats[at.index]), ...familiesOf(next)]);
     if (asks(chats[at.index]) || asks(next)) preloadQuestionChat();
+    else if (chats[at.index]?.kind === 'story' || next?.kind === 'story') preloadLiveChat();
   }, [chats, at.index, total]);
-  const Story = asks(chat) ? questionChat() : LiveChat;
+  const Story = asks(chat) ? questionChat() : liveChat();
 
   return (
     <UiRoot className="lv-demo">
@@ -148,6 +154,7 @@ export default function HomeChatPlayer({
               placeholder={placeholder}
               caption={caption}
               intentLabels={intentLabels}
+              passkey={passkey}
               host={host}
             />
           )}
@@ -157,15 +164,12 @@ export default function HomeChatPlayer({
                 key={at.key}
                 chats={chat.chats}
                 runs={chat.runs}
-                story
                 captions={chat.captions}
                 {...(chat.cues ? { cues: chat.cues } : {})}
                 notes={chat.notes}
                 placeholder={placeholder}
                 caption={caption}
-                passkeySheet={passkey.sheet}
-                passkeyNote={passkey.note}
-                passkeyAccepted={passkey.accepted}
+                passkey={passkey}
                 intentLabels={intentLabels}
                 host={host}
               />

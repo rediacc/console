@@ -7,6 +7,7 @@ import {
   firstRowFrameOf,
   type LivePlan,
   type LiveState,
+  liveTimeline,
   nextState,
   planOf,
   seekBeat,
@@ -14,7 +15,7 @@ import {
 import { trackOf } from '../replay-sequence';
 import { ringOffset } from '../StepNav';
 import { CAPTION_ANCHORS } from '../step-captions';
-import { initialTab, type TabState, tabPlanOf } from '../tab-sequence';
+import { initialTab, type TabState, tabPlanOf, tabTimeline } from '../tab-sequence';
 
 const backupEvents: WireEvent[] = [
   { type: 'run_planned', steps: ['config', 'ssh_connect', 'backup_push'] },
@@ -45,11 +46,9 @@ const sceneStartOf = (
 
 import {
   leftAt,
-  liveTimeline,
   resumeDelay,
   sceneSegment as segmentOf,
   sceneStartOf as startOf,
-  tabTimeline,
 } from '../scene-progress';
 
 /** Plays the timeline from `state` for `count` states, tracking the scene start as the island does. */

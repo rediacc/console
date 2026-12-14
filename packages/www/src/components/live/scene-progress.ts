@@ -1,7 +1,8 @@
 /**
  * The scene progress ring around the step control's play or pause button (StepNav.tsx, operator request
  * 2026-12-13), pure so it is testable without a browser. A scene is one caption beat of one chat
- * (live-sequence.ts captionOf). The ring fills over the scene's scheduled time, the sum of `delayOf` over the
+ * (live-sequence.ts captionOf). Each timeline gives its own SceneTimeline (live-sequence.ts liveTimeline,
+ * tab-sequence.ts tabTimeline), so this module ships neither timeline with the other. The ring fills over the scene's scheduled time, the sum of `delayOf` over the
  * states the timeline passes through in that beat, and is full exactly when the beat ends.
  *
  * There is no second clock: the timeline's own timer (LiveChatDemo.tsx useLiveTimeline) moves the state, and each
@@ -13,8 +14,6 @@
  * The scene starts where the timeline entered the beat: its first state when it played into it, or the state a
  * manual step or a chat switch landed on (`sceneStartOf`), so a step always starts an empty ring.
  */
-import { captionOf, delayOf, type LivePlan, type LiveState, nextState } from './live-sequence';
-import { captionOfTab, delayOfTab, nextTab, type TabPlan, type TabState } from './tab-sequence';
 
 /** One state's part of the ring: shares of the scene (0 to 1) at the state's start and end, over `ms`. */
 export interface SceneSegment {
@@ -30,30 +29,6 @@ export interface SceneTimeline<S> {
   /** The scene a state belongs to: its chat and its caption beat. */
   scene: (state: S) => string;
   same: (a: S, b: S) => boolean;
-}
-
-/** The chats' timeline (live-sequence.ts): the heroes, the stories, the constellation's player. */
-export function liveTimeline(plan: LivePlan, cues?: readonly number[]): SceneTimeline<LiveState> {
-  return {
-    next: (s) => nextState(s, plan),
-    delay: (s) => delayOf(s, plan),
-    scene: (s) => `${s.chat}:${captionOf(s, plan, cues)}`,
-    same: (a, b) =>
-      a.chat === b.chat &&
-      a.phase === b.phase &&
-      a.n === b.n &&
-      Boolean(a.wait) === Boolean(b.wait),
-  };
-}
-
-/** A home player picture chat's timeline (tab-sequence.ts). */
-export function tabTimeline(plan: TabPlan): SceneTimeline<TabState> {
-  return {
-    next: (s) => nextTab(s, plan),
-    delay: (s) => delayOfTab(s, plan),
-    scene: (s) => String(captionOfTab(s, plan)),
-    same: (a, b) => a.phase === b.phase && a.n === b.n && a.pos === b.pos && a.beat === b.beat,
-  };
 }
 
 /** The most states a scene walk visits (a question types one state per character). */

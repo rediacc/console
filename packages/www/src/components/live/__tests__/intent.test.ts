@@ -156,19 +156,6 @@ describe('reduced motion', () => {
   });
 });
 
-describe('after a tour unlock', () => {
-  it('waits with the cloud as long as a fresh question, then sends', () => {
-    const plan = planOf(homeChats, false, true);
-    const unlocking = nextState({ chat: 0, phase: 'unlock', n: 0 }, plan);
-    const waiting = nextState(unlocking, plan);
-    expect(waiting.wait).toBe(true);
-    expect(delayOf(waiting, plan)).toBe(1600);
-    const ready = nextState(waiting, plan);
-    expect(ready).toEqual({ chat: 0, phase: 'typing', n: plan.questions[0]?.length });
-    expect(delayOf(ready, plan)).toBe(LIVE_TIMING.send);
-  });
-});
-
 describe('where the worry and the result show', () => {
   it('draws the person smaller on a short canvas before the caption fallback', () => {
     expect(figureSizeOf(undefined)).toBe('large');
@@ -216,7 +203,7 @@ describe('where the worry and the result show', () => {
     const chat = homeChats.find((c) => c.intent);
     if (!chat?.intent) throw new Error('no chat with an intent');
     const withAlso = { ...chat, intent: { ...chat.intent, alsoWhen: 'A server is being retired' } };
-    const plan = planOf([withAlso], true, false, { leastMs: 6000, withAlsoWhen: true });
+    const plan = planOf([withAlso], true, { leastMs: 6000, withAlsoWhen: true });
     const last = (plan.frames[0]?.length ?? 1) - 1;
     const hold = delayOf({ chat: 0, phase: 'reveal', n: last }, plan);
     const result = plan.resultMs?.[0] ?? 0;

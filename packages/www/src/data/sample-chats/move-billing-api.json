@@ -4,10 +4,10 @@
   "family": "transfer",
   "fixture": "migrate",
   "hero": false,
-  "source": "Live migration timings: packages/www/public/assets/tutorials/tutorial-live-migration.cast (2 GB repo, 20.5 s downtime). The home Migrate tab tells this chat.",
+  "source": "Live migration timings: packages/www/public/assets/tutorials/tutorial-live-migration.cast (2 GB repo, 20.5 s downtime). repo migrate changes a live repo, so it waits for the passkey (operator decision 2026-12-14 a; PLAN-sma-chat-loop CL13), as in move-a-repo. The home Migrate tab tells this chat.",
   "intent": {
     "worry": "I have to move billing-api. It can't be down for long.",
-    "result": "billing-api runs in {targetCity} after 20.5 s of downtime."
+    "result": "billing-api runs in {targetCity} after one passkey and 20.5 s of downtime."
   },
   "messages": [
     {
@@ -16,7 +16,43 @@
     },
     {
       "role": "assistant",
-      "text": "Moving billing-api to {targetCity} while it keeps serving. billing-api now runs in {targetCity}, after 20.5 s of downtime for the final sync.",
+      "text": "Moving billing-api to {targetCity} changes the live repo, so it waits for your passkey.",
+      "steps": [
+        {
+          "textChars": 87
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_migrate",
+              "input": {
+                "ref": "billing-api@{source}",
+                "to": "{target}"
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "repo migrate",
+          "params": {
+            "to": "{target}"
+          },
+          "positionals": {
+            "ref": "billing-api@{source}"
+          },
+          "commandLine": "rdc repo migrate billing-api@{source} --to {target}",
+          "label": "Move billing-api to {targetCity}"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "billing-api now runs in {targetCity}, after 20.5 s of downtime for the final sync.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -28,9 +64,6 @@
         }
       ],
       "steps": [
-        {
-          "textChars": 59
-        },
         {
           "calls": [
             {

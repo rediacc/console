@@ -1,8 +1,8 @@
 import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
 import { describe, expect, it } from 'vitest';
 import { sampleChats } from '../../../data/sample-chats';
+import { LIVE_READING, LIVE_TIMING } from '../chat-beats';
 import { PICTURE_ACTS } from '../home-acts';
-import { LIVE_READING } from '../live-sequence';
 import { positionsOf, trackOf } from '../replay-sequence';
 import { CAPTION_ANCHORS } from '../step-captions';
 import {
@@ -84,11 +84,58 @@ describe('a home tab told as a chat', () => {
   it('tells the picture chats with the command each one stands for', () => {
     for (const [id, act] of Object.entries(PICTURE_ACTS)) {
       const tab = sampleChats.find((c) => c.id === id);
-      const line = tab?.messages[1]?.runs?.[0]?.commandLine;
+      // The run is the first reply's, or with a held command the resuming reply's (its two steps: run, close).
+      const reply = tab?.messages.at(-1);
+      const line = reply?.runs?.[0]?.commandLine;
       expect(line, id).toBe(act.command);
-      expect(tab?.messages[1]?.steps).toHaveLength(3);
+      expect(reply?.steps, id).toHaveLength(tab?.messages.length === 3 ? 2 : 3);
       expect(tab?.family, id).toBe(act.family);
     }
+  });
+});
+
+describe('a picture chat whose command waits for the passkey (the move)', () => {
+  const move = sampleChats.find((c) => c.id === 'move-billing-api');
+  if (!move) throw new Error('no move chat');
+  const held = tabPlanOf(move.messages, plan.track);
+  const pass = (): TabState[] => {
+    const states: TabState[] = [initialTab()];
+    for (let i = 0; i < 500; i++) {
+      const next = nextTab(states[states.length - 1] as TabState, held);
+      if (next.phase === 'typing' && next.n === 0) break;
+      states.push(next);
+    }
+    return states;
+  };
+  const at = (phase: TabState['phase']) => pass().find((s) => s.phase === phase) as TabState;
+  const callsIn = (state: TabState) =>
+    viewOfTab(state, held)
+      .messages.flatMap((m) => m.steps ?? [])
+      .flatMap((step) => step.calls ?? [])
+      .map((c) => `${c.toolName}:${c.outcome}`);
+
+  it('shows the held row and the passkey moment before the picture plays', () => {
+    const phases = [...new Set(pass().map((s) => s.phase))];
+    expect(phases).toEqual(['typing', 'sent', 'line', 'held', 'approve', 'run', 'answer', 'fade']);
+    expect(callsIn(at('line'))).toEqual([]);
+    expect(callsIn(at('held'))).toEqual(['repo_migrate:held']);
+    expect(viewOfTab(at('held'), held).approval).toBe(false);
+    expect(viewOfTab(at('approve'), held).approval).toBe(true);
+    expect(delayOfTab(at('held'), held)).toBe(LIVE_TIMING.waiting);
+    expect(delayOfTab(at('approve'), held)).toBe(LIVE_TIMING.approval);
+    // The row switches in place: one row, now run, with the picture under it.
+    expect(callsIn(at('run'))).toEqual(['repo_migrate:ok']);
+    expect(viewOfTab(at('run'), held).messages).toHaveLength(2);
+  });
+
+  it('closes with the resuming reply, and its step control never lands on the hold', () => {
+    const answer = viewOfTab(at('answer'), held).messages;
+    expect(answer).toHaveLength(3);
+    expect(answer[2]?.text).toBe(move.messages[2]?.text);
+    for (let i = 0; i < held.track.anchors.length; i++) {
+      expect(['run', 'answer']).toContain(seekTab(held, i).phase);
+    }
+    expect(finalTab(held).phase).toBe('answer');
   });
 });
 
