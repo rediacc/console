@@ -13,6 +13,7 @@ import json
 import os
 import pathlib
 import subprocess
+import time
 from typing import Any
 
 from rediacc_hooks import plan_gate, syspath
@@ -1068,3 +1069,37 @@ def test_a_land_worker_tracks_its_box_and_an_unknown_worker_does_not():
 def test_control_without_land_workers_only_live_agents_track():
     items = [{"id": "b1", "state": ">", "worker": "gone999", "text": "dead agent"}]
     assert B.tracking_items(items, ["abc123"]) == []
+
+
+def _snapshot(root, leases, age=0):
+    path = pathlib.Path(root) / ".ci" / "cache" / "leases-snapshot.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"written_at": time.time() - age, "leases": leases}))
+
+
+def test_a_held_lease_changing_a_boxs_files_hides_the_box(tmp_path):
+    """2026-12-14 misfire: IDLE CAPACITY offered a box whose file a held, unlanded lease already changed."""
+    root = _root(tmp_path, {"ent": ENT}, ["ent"])
+    held = {
+        "status": "finished",
+        "owner": "x",
+        "hold": {"reason": "side session"},
+        "changed": ["docs/ent/rings.py"],
+        "dirty": [],
+    }
+    _snapshot(root, {"x-1": held})
+    ready, skipped = B.ready_boxes(root)
+    assert _ids(ready) == [("PLAN-ent.md", "S2")]
+    why = {s.id: s.why for s in skipped}
+    assert "lease x-1 (held)" in why["K2"]
+    assert "docs/ent/rings.py" in why["K2"]
+
+
+def test_a_lease_on_other_files_or_a_stale_snapshot_hides_nothing(tmp_path):
+    root = _root(tmp_path, {"ent": ENT}, ["ent"])
+    other = {"status": "writing", "changed": ["docs/other.py"], "dirty": []}
+    _snapshot(root, {"x-1": other})
+    assert _ids(B.ready_boxes(root)[0]) == [("PLAN-ent.md", "S2"), ("PLAN-ent.md", "K2")]
+    same = {"status": "writing", "changed": [], "dirty": ["docs/ent/rings.py"]}
+    _snapshot(root, {"x-1": same}, age=100000)
+    assert _ids(B.ready_boxes(root)[0]) == [("PLAN-ent.md", "S2"), ("PLAN-ent.md", "K2")]

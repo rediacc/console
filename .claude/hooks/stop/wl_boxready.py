@@ -23,6 +23,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -397,6 +398,7 @@ def _vm_key(where, head, tree, sides, vm_tier) -> str:
             sorted(sides),
             stat_rows(vm_tier.receipt_dir(where)),
             file_row(where / ".ci" / "config" / "proof-tiers.json"),
+            file_row(where / ".ci" / "cache" / "leases-snapshot.json"),
             code_stamp(),
         ]
     )
@@ -782,6 +784,35 @@ def _decode_ready(doc):
     return ready, skipped
 
 
+def lease_files(root) -> list[tuple[str, list[str]]]:
+    """[(who, repo-root paths)] of every lease in the lease snapshot that changed or dirtied a path, read through the writer-brief guard's own `read_snapshot` and `shared_globs` (one source of truth); never git. Console and submodule paths come as the snapshot spells them (`private/account/web/...`). A missing, stale or unreadable snapshot, or a guard that will not import, gives [] (the guard itself fails open the same way)."""
+    try:
+        hop = _syspath_hop()
+        hop.on_sys_path(pathlib.Path(__file__).resolve().parents[2])
+        guard = importlib.import_module("rediacc_hooks.guards.block_writer_brief")
+        import wl_planconc
+
+        snap, _why = guard.read_snapshot(root, time.time())
+        if snap is None:
+            return []
+        shared, _w = guard.shared_globs(root)
+        shared_res = [wl_planconc.glob_regex(g) for g in shared]
+    except (ImportError, OSError, ValueError, AttributeError):
+        return []
+    out: list[tuple[str, list[str]]] = []
+    for lease_id in sorted(snap.get("leases") or {}):
+        row = snap["leases"][lease_id] or {}
+        touched = [*(row.get("changed") or ()), *(row.get("dirty") or ())]
+        touched = [
+            str(t) for t in dict.fromkeys(touched) if not any(r.match(str(t)) for r in shared_res)
+        ]
+        if not touched:
+            continue
+        hold = row.get("hold")
+        out.append(("lease %s (%s)" % (lease_id, "held" if hold else "in flight"), touched))
+    return out
+
+
 def ready_boxes(
     root,
     plans=None,
@@ -845,6 +876,7 @@ def ready_boxes(
         owns = graph.plans[found].header.owns if found else None
         if owns is not None and not owns.none:
             busy.append(("%s (a live writer's plan)" % base, tuple(owns.globs)))
+    leases = lease_files(root)
     clear = writer_clear(root)
     if probe is None:
         probe = default_probe(root)
@@ -896,6 +928,12 @@ def ready_boxes(
                 ),
                 None,
             )
+            if clash is None and box.owns:
+                for who, paths in leases:
+                    hits = wl_planconc.materialise(box.owns, paths)
+                    if hits:
+                        clash = (who, hits[0])
+                        break
             if clash is not None:
                 skip("Owns overlap with %s at %s" % clash)
                 continue
