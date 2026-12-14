@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: zh
-sourceHash: "da431d9a5449310c"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "7ffde01b9485581f"
+sourceCommit: "879f55282c54db448d05af356d2527a8995f861f"
 ---
 
 Rediacc 运行在客户自己的机器上。在分叉、备份和部署期间，仓库数据始终保留在这些机器上，客户既是这些数据的控制者，也是处理者。本节的各页把 Rediacc 的技术能力对应到具体的法规，并附上官方文本的链接。
@@ -36,7 +36,7 @@ Rediacc 运行在客户自己的机器上。在分叉、备份和部署期间，
 - **隔离。** 每个仓库运行在自己的 Docker 守护进程和网络中，所以不同仓库的容器之间不会通信。
 - **本地分叉。** `rdc repo fork` 在同一台机器上制作写时复制的副本，无需网络传输。
 - **加密备份。** `rdc repo push` 和 `rdc repo pull` 通过 SSH 传输加密的卷。参见[备份目标位置](/zh/docs/backup-destinations)。
-- **审计日志。** 记录身份验证、API 令牌、配置存储操作、许可和 CLI 机器操作。组织管理员可在门户活动页面读取和导出。
+- **审计日志。** 记录身份验证、API 令牌、配置存储操作、许可和 CLI 机器操作。组织管理员可在门户活动页面读取；如需导出，可通过支持渠道申请。
 - **可选的配置存储。** 配置在上传之前在客户端加密，服务器只持有密文。参见[配置存储](/zh/docs/config-storage)。
 - **事件证据。** 付费套餐增加了每个仓库的网络流量记录、调查时间线和事件计时。参见[事件响应](/zh/docs/incident-response)。
 
