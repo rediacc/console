@@ -7647,3 +7647,25 @@ def test_bb6_box_judge_wiring_names_a_red_verb_an_unwritable_file_and_a_failed_s
     lines, rc = lease._box_judge(tmp_path, "d778", "l1", [])
     assert rc == 1
     assert "accept results could not be written" in lines[0]
+
+
+def test_bb6_a_batch_withholds_the_judge_for_the_lease_the_bisect_blames(
+    repo, tmp_path, monkeypatch
+):
+    """Two leases select one red gate; the bisect (`land_confirm.confirm`) clears l1 and keeps the blame on l2. l2's judge never runs and no `judge l2` step is printed, so a red lease cannot be ticked; l1's tail runs whole."""
+    rules = [("check:shared", ["f1.txt", "f2.txt"], True)]
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+
+    def bisected(gates, _lock, _before, _landed, _delta, _cycle, _outcome, own, *_rest):
+        blamed = {"l2": "new red: check:shared"}
+        return run.land_delta.Outcome(("l1",), blamed, {}), own, gates.selects
+
+    monkeypatch.setattr(run.land_confirm, "confirm", bisected)
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 1, lines
+    assert made[0][1].ran == FULL, lines
+    assert made[1][1].ran == [], "the blamed lease's judge, review-commit and gc never run"
+    assert not any("judge l2" in line for line in lines), lines
+    assert "step judge l1 rc=0 0s" in lines, lines
+    assert made[1][1].accepts_seen == [], "its judge is handed nothing"

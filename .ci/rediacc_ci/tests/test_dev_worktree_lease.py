@@ -5605,3 +5605,27 @@ def test_the_stop_hook_and_the_hold_command_share_one_landing_mark():
     assert hook.LANDED_MARK_RE.flags == lease.LANDED_MARK_RE.flags
     assert hook.LANDED_MARK_RE.search(_gitlink_message())
     assert not hook.LANDED_MARK_RE.search("chore: tidy")
+
+
+def test_bb6_land_all_wires_the_judge_for_its_lease_with_the_landings_accepts(
+    landing, monkeypatch, capsys, stub_box_judge
+):
+    lease_commit(landing.tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
+    rc, out, _seen = land_all_in_process(landing.repo, monkeypatch, capsys)
+    assert rc == 0, out.out + out.err
+    assert [(me, lid) for me, lid, _accepts in stub_box_judge] == [("feedface", LAND_ID)]
+    assert isinstance(stub_box_judge[0][2], list), "the judge is handed the landing's accept rows"
+
+
+def test_bb6_land_batch_wires_the_judge_per_green_lease_and_none_for_the_red_one(
+    landing, monkeypatch, capsys, stub_box_judge
+):
+    lease_commit(landing.tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
+    second_lease(landing.repo, "exit 3")
+    rc, out, _seen = land_batch_in_process(
+        landing.repo, monkeypatch, capsys, "--batch", LAND_ID, "ld2", "--all", "--me", "feedface"
+    )
+    assert rc == 1, out.out
+    assert [(me, lid) for me, lid, _accepts in stub_box_judge] == [("feedface", LAND_ID)], (
+        "the judge runs for the green lease alone, with this session's id"
+    )
