@@ -4022,7 +4022,7 @@
             {
               "number": "22%",
               "text": "der von Ransomware getroffenen Gesundheitsorganisationen waren innerhalb einer Woche vollständig wiederhergestellt",
-              "source": "Sophos 2024, 402 Organisationen",
+              "source": "Sophos 2024, 402 organisations",
               "ref": 5
             },
             {
@@ -4177,13 +4177,13 @@
           "statCallouts": [
             {
               "number": "Mindestens jährlich",
-              "source": "DORA Art. 11 Abs. 6",
+              "source": "DORA Art. 11(6)",
               "ref": 1,
               "text": "wie oft DORA verlangt, dass die IKT-Reaktions- und Wiederherstellungspläne getestet werden"
             },
             {
               "number": "64 ms",
-              "source": "Rediacc-Forking-Tutorial, aufgezeichneter Lauf",
+              "source": "Rediacc forking tutorial, recorded run",
               "ref": 6,
               "text": "für den Copy-on-Write-Klon der Daten einer 2-GB-Anwendung in ihre Arbeitskopie: Es werden keine Bytes dupliziert, daher dauert eine große Datenbank etwa gleich lang"
             }
@@ -4670,7 +4670,7 @@
           "features": [
             {
               "name": "Protokolliert jede Aktion",
-              "values": ["check", "cross", "check", "check", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [0, 2, 0, 0, 0]
             },
             {
@@ -5163,7 +5163,7 @@
             },
             {
               "name": "Läuft auf Ihren eigenen Servern",
-              "values": ["check", "check", "check", "rediacc"],
+              "values": ["check", "check", "cross", "rediacc"],
               "refs": [0, 10, 11, 0]
             }
           ],
@@ -5211,7 +5211,7 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "ITIC 2024 Hourly Cost of Downtime Survey",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "pro Minute Ausfallzeit (540.000 $ pro Stunde)"
             },
             {
@@ -5263,7 +5263,7 @@
         "references": {
           "items": [
             {
-              "text": "ITIC, “2024 Hourly Cost of Downtime Report,” 2024. “Die durchschnittlichen Kosten einer Ausfallstunde übersteigen nun 300.000 $ für über 90 % der mittleren bis großen Unternehmen.”",
+              "text": "Splunk & Oxford Economics, „The Hidden Costs of Downtime“, Juni 2024. „Each minute of downtime costs $9,000 or $540,000 per hour.“",
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
             },
             {
@@ -5563,7 +5563,7 @@
             },
             {
               "name": "Sichert SaaS-Anwendungen (Microsoft 365, Salesforce)",
-              "values": ["check", "check", "cross"],
+              "values": ["cross", "check", "cross"],
               "refs": [9, 0, 0]
             }
           ],
@@ -5611,19 +5611,19 @@
             {
               "number": "\"Nein, ich kann das nicht garantieren\" (frz. Original: \"Non, je ne peux pas le garantir\")",
               "ref": 1,
-              "source": "Französischer Senat, 18. Juni 2025",
+              "source": "French Senate, 18 June 2025",
               "text": "Der Direktor für öffentliche und rechtliche Angelegenheiten von Microsoft Frankreich, unter Eid, ob Daten französischer Bürger in EU-Microsoft-Rechenzentren vor US-Behörden geschützt wären"
             },
             {
               "number": "12,6 Mrd. $",
               "ref": 2,
-              "source": "Gartner, Februar 2026",
+              "source": "Gartner, February 2026",
               "text": "prognostizierte Ausgaben für souveräne EU-Clouds im Jahr 2026, steigend auf 23,1 Mrd. $ im Jahr 2027"
             },
             {
               "number": "4 EU-geführte Gruppen",
               "ref": 3,
-              "source": "Europäische Kommission, 17. April 2026",
+              "source": "European Commission, 17 April 2026",
               "text": "gewannen den Auftrag der Europäischen Kommission über 180 Mio. € für die souveräne Cloud Cloud III; keine hat ihren Hauptsitz in den USA"
             }
           ],
@@ -6273,7 +6273,7 @@
             },
             {
               "name": "Geplante Tests integriert",
-              "values": ["check", "cross", "Per Cron oder CI"],
+              "values": ["check", "check", "Per Cron oder CI"],
               "refs": [0, 3, 4]
             },
             {
@@ -6561,7 +6561,7 @@
             {
               "number": "24 Tage",
               "ref": 2,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "Coveware Quarterly Report",
               "text": "durchschnittliche Ausfalltage nach einem Ransomware-Angriff (Q2 2022)"
             }
           ],
@@ -6909,7 +6909,7 @@
             },
             {
               "name": "Auf jeden gespeicherten Zeitpunkt wiederherstellen",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 5, 6, 7, 0]
             },
             {
@@ -6962,13 +6962,13 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "Sophos State of Ransomware 2024",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "pro Minute Ausfallzeit (540.000 $ pro Stunde)"
             },
             {
               "number": "Nur 13 %",
               "ref": 2,
-              "source": "ITIC Hourly Cost of Downtime Survey 2024",
+              "source": "Veeam Data Protection Trends Report 2024",
               "text": "der Organisationen nutzen bei der Notfallwiederherstellung einen orchestrierten Ablauf"
             }
           ],
@@ -7343,7 +7343,7 @@
             {
               "number": "0,09 $/GB",
               "ref": 1,
-              "source": "Flexera 2024 State of the Cloud Report",
+              "source": "AWS/Azure/GCP Pricing 2024",
               "text": "Gebühren fürs Herausholen von Daten, gemacht, um das Verlassen teuer zu machen"
             }
           ],
@@ -7353,23 +7353,23 @@
             "oldLabel": "DER ALTE WEG",
             "oldSteps": [
               {
-                "day": "Month 1",
+                "day": "Monat 1",
                 "text": "Neuen Cluster aufsetzen"
               },
               {
-                "day": "Month 2",
+                "day": "Monat 2",
                 "text": "Manifeste und Secrets neu aufbauen"
               },
               {
-                "day": "Month 3",
+                "day": "Monat 3",
                 "text": "Volumes aus dem Backup wiederherstellen"
               },
               {
-                "day": "Month 4",
+                "day": "Monat 4",
                 "text": "Jede App erneut testen"
               },
               {
-                "day": "Month 5+",
+                "day": "Monat 5+",
                 "text": "Umschalten und hoffen"
               }
             ]
@@ -7569,13 +7569,13 @@
             {
               "number": "Nur 8 %",
               "ref": 2,
-              "source": "Flexera 2024 / Thales 2025",
+              "source": "Thales 2025 Cloud Security Study",
               "text": "der Unternehmen verschlüsseln 80 % oder mehr ihrer Cloud-Daten"
             },
             {
               "number": "0,09 $/GB",
               "ref": 3,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "AWS S3 pricing",
               "text": "um Daten aus Amazon S3 ins Internet zu übertragen (erste 10 TB im Monat)"
             }
           ],
@@ -7774,7 +7774,7 @@
             {
               "number": "69%",
               "text": "der Entwickler verlieren pro Woche 8 oder mehr Stunden durch Ineffizienz",
-              "source": "DORA State of DevOps, 2024",
+              "source": "Atlassian 2024",
               "ref": 1
             }
           ],
@@ -8242,13 +8242,13 @@
             {
               "number": "2,13 Mio. $",
               "ref": 1,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "HHS HIPAA Enforcement",
               "text": "maximale HIPAA-Strafe pro Verstoßkategorie und Jahr"
             },
             {
               "number": "1,2 Mrd. €",
               "ref": 2,
-              "source": "HHS HIPAA Enforcement",
+              "source": "CMS GDPR Enforcement Tracker 2024/2025",
               "text": "an DSGVO-Bußgeldern allein im Jahr 2024 in ganz Europa verhängt"
             }
           ],
@@ -8414,7 +8414,7 @@
             },
             {
               "name": "Läuft auf Ihren eigenen Servern",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 0, 5, 6, 0]
             }
           ],
@@ -8526,8 +8526,8 @@
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
             },
             {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024.”",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
+              "text": "Veeam Virtual Lab erstellt isolierte Netzwerkumgebungen für SureBackup-Tests, ohne die Produktionsnetzwerke zu beeinträchtigen.",
+              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
             },
             {
               "text": "Commvault Cleanroom Recovery schafft isolierte Wiederherstellungsumgebungen (IREs) mit Netzwerkisolation, die ausgehende Kommunikation verhindert.",
@@ -9870,17 +9870,17 @@
         "alt": "Ein Befehl wartet auf einen Passkey auf dem Smartphone und läuft dann einmal in der Produktion; in der zweiten Zeile hat sich das Ziel geändert, die Freigabe ist also ungültig, ihr Pfeil stoppt vor der Produktion, und die Produktion zeigt ein Schlüsselloch: außer Reichweite.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "warning",
             "text": "Der Passkey gibt einen Befehl einmal frei",
             "mark": "key"
           },
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "Ziel geändert: Freigabe ungültig",
             "mark": "stop"
           },
           {
-            "tone": "done",
+            "tone": "muted",
             "text": "Die Produktion bleibt außer Reichweite",
             "empty": "no-access"
           }
@@ -9890,7 +9890,7 @@
         "alt": "Ein Modell sendet vier Anfragen; drei werden vor einer Schranke abgelehnt, und nur die, die alle drei Schranken passiert, erreicht den Server.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "Drei Schranken hintereinander"
           },
           {
@@ -9909,7 +9909,7 @@
         "alt": "Drei Modellanbieter, Anthropic oder jeder OpenAI-kompatible Endpunkt, stecken in einer Buchse der Konsole, während der Schlüssel in einer gesperrten Konfiguration bleibt und der Weg zu Rediacc ins Leere führt.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "Anthropic oder jeder OpenAI-kompatible Endpunkt"
           },
           {
@@ -9928,11 +9928,11 @@
         "alt": "Eine überwachte Liste von Repositories mit einem roten Befund öffnet einen Chat mit einem vorgeschlagenen Fix; eine Person gibt auf einem Smartphone frei, und das Repository bekommt ein Häkchen.",
         "legend": [
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "Befund aus KEV und OSV"
           },
           {
-            "tone": "fork",
+            "tone": "progress",
             "text": "Chat mit einem vorgeschlagenen Fix geöffnet"
           },
           {

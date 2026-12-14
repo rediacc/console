@@ -4015,7 +4015,7 @@
             {
               "number": "22%",
               "text": "lunavaraga kimpus olnud tervishoiuorganisatsioonidest taastus nädala jooksul täielikult",
-              "source": "Sophos 2024, 402 organisatsiooni",
+              "source": "Sophos 2024, 402 organisations",
               "ref": 5
             },
             {
@@ -4170,13 +4170,13 @@
           "statCallouts": [
             {
               "number": "Vähemalt kord aastas",
-              "source": "DORA art 11 lg 6",
+              "source": "DORA Art. 11(6)",
               "ref": 1,
               "text": "kui sageli nõuab DORA IKT reageerimis- ja taastamisplaanide testimist"
             },
             {
               "number": "64 ms",
-              "source": "Rediacci forkimise õpetus, salvestatud käivitus",
+              "source": "Rediacc forking tutorial, recorded run",
               "ref": 6,
               "text": "2 GB rakenduse andmete copy-on-write kloonimiseks selle töökoopiasse: ühtki baiti ei dubleerita, nii et suur andmebaas võtab ligikaudu sama kaua"
             }
@@ -5152,7 +5152,7 @@
             },
             {
               "name": "Töötab sinu enda serverites",
-              "values": ["check", "check", "check", "rediacc"],
+              "values": ["check", "check", "cross", "rediacc"],
               "refs": [0, 10, 11, 0]
             }
           ],
@@ -5200,7 +5200,7 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "ITIC 2024 Hourly Cost of Downtime Survey",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "seisakuminuti kohta (540 000 $ tunnis)"
             },
             {
@@ -5552,7 +5552,7 @@
             },
             {
               "name": "Varundab SaaS-rakendusi (Microsoft 365, Salesforce)",
-              "values": ["check", "check", "cross"],
+              "values": ["cross", "check", "cross"],
               "refs": [9, 0, 0]
             }
           ],
@@ -5600,19 +5600,19 @@
             {
               "number": "\"Ei, ma ei saa seda garanteerida\"",
               "ref": 1,
-              "source": "Prantsuse Senat, 18. juuni 2025",
+              "source": "French Senate, 18 June 2025",
               "text": "Microsoft Prantsusmaa avalike ja õigusasjade direktor vande all selle kohta, kas Prantsuse kodanike andmed EL-i Microsofti andmekeskustes oleksid kaitstud USA ametiasutuste eest (algne avaldus prantsuse keeles: \"Non, je ne peux pas le garantir\")"
             },
             {
               "number": "12,6 mld $",
               "ref": 2,
-              "source": "Gartner, veebruar 2026",
+              "source": "Gartner, February 2026",
               "text": "prognoositav ELi suveräänse pilve kulutus 2026. aastal, mis kasvab 2027. aastaks 23,1 miljardi dollarini"
             },
             {
               "number": "4 ELi juhitud konsortsiumi",
               "ref": 3,
-              "source": "Euroopa Komisjon, 17. aprill 2026",
+              "source": "European Commission, 17 April 2026",
               "text": "võitsid Euroopa Komisjoni 180 mln euro suuruse suveräänse pilve lepingu Cloud III; ükski neist ei asu peakontoriga USAs"
             }
           ],
@@ -6546,7 +6546,7 @@
             {
               "number": "24 päeva",
               "ref": 2,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "Coveware Quarterly Report",
               "text": "keskmine seisakuaeg päevades pärast lunavararünnakut (2022. aasta II kvartal)"
             }
           ],
@@ -6590,7 +6590,7 @@
               "url": "https://www.sophos.com/en-us/blog/the-impact-of-compromised-backups-on-ransomware-outcomes/"
             },
             {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” juuli 2024. “Andmeleke globaalne keskmine kulu ulatus 2024. aastal $4,88 miljonini, kuna rünnakud muutuvad häirivamaks ja kübermeeskondade koormus kasvab.”",
+              "text": "Coveware, \"Quarterly Ransomware Report Q2 2022\", juuli 2022. \"2. kvartalis oli keskmine seisakuaeg 24 päeva, mis on 8% vähem kui 2022. aasta 1. kvartalis.\"",
               "url": "https://www.coveware.com/blog/2022/7/27/fewer-ransomware-victims-pay-as-medium-ransom-falls-in-q2-2022"
             },
             {
@@ -6943,13 +6943,13 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "Sophos State of Ransomware 2024",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "seisakuminuti kohta (540 000 $ tunnis)"
             },
             {
               "number": "Ainult 13%",
               "ref": 2,
-              "source": "ITIC Hourly Cost of Downtime Survey 2024",
+              "source": "Veeam Data Protection Trends Report 2024",
               "text": "organisatsioonidest kasutab katastroofitaaste puhul orkestreeritud töövoogu"
             }
           ],
@@ -6989,11 +6989,11 @@
         "references": {
           "items": [
             {
-              "text": "Sophos, \"The State of Ransomware 2024\", aprill 2024. \"Keskmine taastamisaeg oli 3,4 nädalat; taastamiskulud olid keskmiselt 2,73 miljonit dollarit, välja arvatud lunavaramaksed.\"",
+              "text": "Splunk & Oxford Economics, \"The Hidden Costs of Downtime\", juuni 2024. \"Iga seisakuminut maksab $9 000 ehk $540 000 tunnis.\"",
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
             },
             {
-              "text": "ITIC, \"2024 Hourly Cost of Downtime Report\", 2024. \"Ühe seisakutunni keskmine kulu ületab nüüd 300 000 dollarit üle 90% keskmiste ja suurettevõtete puhul.\"",
+              "text": "Veeam, \"Data Protection Trends Report - BC/DR Trends,\" 2024. \"Ainult 13% organisatsioonidest kasutab orkestreeritud töövooge oma katastroofirestauratsiooniprotsesside osana.\"",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
             },
             {
@@ -7320,7 +7320,7 @@
             {
               "number": "0,09 $/GB",
               "ref": 1,
-              "source": "AWS/Azure/GCP hinnakirjad 2024",
+              "source": "AWS/Azure/GCP Pricing 2024",
               "text": "tasudena andmete väljaviimise eest, mis on mõeldud lahkumise kalliks tegemiseks"
             }
           ],
@@ -7330,23 +7330,23 @@
             "oldLabel": "VANA VIIS",
             "oldSteps": [
               {
-                "day": "Month 1",
+                "day": "Kuu 1",
                 "text": "Ehita üles uus klaster"
               },
               {
-                "day": "Month 2",
+                "day": "Kuu 2",
                 "text": "Ehita uuesti üles manifestid ja saladused"
               },
               {
-                "day": "Month 3",
+                "day": "Kuu 3",
                 "text": "Taasta mahud varukoopiast"
               },
               {
-                "day": "Month 4",
+                "day": "Kuu 4",
                 "text": "Testi iga rakendus uuesti"
               },
               {
-                "day": "Month 5+",
+                "day": "Kuu 5+",
                 "text": "Lülitu üle ja looda parimat"
               }
             ]
@@ -7356,7 +7356,7 @@
         "references": {
           "items": [
             {
-              "text": "Flexera, \"2024 State of the Cloud Report,\" 2024. \"27% of cloud spend continues to be wasted.\"",
+              "text": "AWS, \"Amazon S3 Pricing - Data Transfer\", 2024. \"Andmeedastus Amazon S3-st internetti: $0,09 GB kohta esimese 10 TB/kuu eest.\"",
               "url": "https://aws.amazon.com/s3/pricing/"
             },
             {
@@ -7546,13 +7546,13 @@
             {
               "number": "Ainult 8%",
               "ref": 2,
-              "source": "Flexera 2024 / Thales 2025",
+              "source": "Thales 2025 Cloud Security Study",
               "text": "ettevõtetest krüpteerib 80% või rohkem oma pilveandmetest"
             },
             {
               "number": "0,09 $/GB",
               "ref": 3,
-              "source": "AWS S3 hinnakiri",
+              "source": "AWS S3 pricing",
               "text": "andmete viimise eest Amazon S3-st internetti (esimesed 10 TB kuus)"
             }
           ],
@@ -7592,11 +7592,11 @@
         "references": {
           "items": [
             {
-              "text": "Flexera, \"2024 State of the Cloud Report\", 2024. \"Mitme pilve kasutamine kasvas eelmise aasta 87%-lt 89%-le.\"",
+              "text": "Thales, \"2025 Cloud Security Study\", läbi viinud S&P Global 451 Research, 2025. \"Ainult 8% organisatsioonidest krüpteerib 80% või rohkem oma pilveandmetest.\"",
               "url": "https://cpl.thalesgroup.com/about-us/newsroom/thales-2025-cloud-security-study-reveals-ai-tool-sprawl-security-gap"
             },
             {
-              "text": "Thales, \"2025 Cloud Security Study\", läbi viinud S&P Global 451 Research, 2025. \"Ainult 8% organisatsioonidest krüpteerib 80% või rohkem oma pilveandmetest.\"",
+              "text": "AWS, \"Amazon S3 Pricing - Data Transfer\", 2024. \"Andmeedastus Amazon S3-st internetti: $0,09 GB kohta esimese 10 TB/kuu eest.\"",
               "url": "https://aws.amazon.com/s3/pricing/"
             },
             {
@@ -7751,7 +7751,7 @@
             {
               "number": "69%",
               "text": "arendajatest kaotab ebatõhususe tõttu nädalas 8 või rohkem tundi",
-              "source": "DORA State of DevOps, 2024",
+              "source": "Atlassian 2024",
               "ref": 1
             }
           ],
@@ -7787,7 +7787,7 @@
         "references": {
           "items": [
             {
-              "text": "DORA (Google Cloud), \"Accelerate State of DevOps Report\", 2024. \"Eliitsooritajad juurutavad 182 korda sagedamini, kannatavad 8 korda madalama muutuse ebaõnnestumise määra all ja taastuvad ebaõnnestunud juurutustest 2293 korda kiiremini kui madala tulemusega eakaaslased.\"",
+              "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report\", 2024. \"69% arendajatest kaotab ebaefektiivsuse tõttu nädalas kaheksa tundi või rohkem.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
             },
             {
@@ -8211,13 +8211,13 @@
             {
               "number": "2,13 mln $",
               "ref": 1,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "HHS HIPAA Enforcement",
               "text": "HIPAA maksimaalne trahv rikkumiskategooria kohta aastas"
             },
             {
               "number": "1,2 mld €",
               "ref": 2,
-              "source": "HHS HIPAA Enforcement",
+              "source": "CMS GDPR Enforcement Tracker 2024/2025",
               "text": "GDPR-i trahve määrati Euroopas ainuüksi 2024. aastal"
             }
           ],
@@ -8257,11 +8257,11 @@
         "references": {
           "items": [
             {
-              "text": "IBM Security, \"Cost of a Data Breach Report 2024\", juuli 2024. \"Andmemurde ülemaailmne keskmine maksumus jõudis 2024. aastal 4,88 miljoni dollarini.\"",
+              "text": "U.S. Department of Health & Human Services, \"HIPAA Enforcement Rule\", 2024. \"Tsiviilrahaliselt kuni 2 134 831 dollarit rikkumiskategooria kohta kalendriaastas.\"",
               "url": "https://www.hhs.gov/hipaa/for-professionals/compliance-enforcement/index.html"
             },
             {
-              "text": "U.S. Department of Health & Human Services, \"HIPAA Enforcement Rule\", 2024. \"Tsiviilrahaliselt kuni 2 134 831 dollarit rikkumiskategooria kohta kalendriaastas.\"",
+              "text": "CMS Law, \"GDPR Enforcement Tracker Report 2024/2025\", 2025. \"2024. aastal määrati kogu Euroopas trahve kokku 1,2 miljardit eurot.\"",
               "url": "https://cms.law/en/int/publication/gdpr-enforcement-tracker-report/numbers-and-figures"
             },
             {
@@ -8491,7 +8491,7 @@
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
             },
             {
-              "text": "Veeam Virtual Lab loob isoleeritud võrgukeskkonnad SureBackup testimiseks ilma tootmisvõrke mõjutamata.",
+              "text": "Veeam Virtual Lab loob SureBackupi testimiseks eraldatud võrgukeskkonnad, ilma et see mõjutaks tootmisvõrke.",
               "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
             },
             {
@@ -9840,17 +9840,17 @@
         "alt": "Käsk ootab telefonis pääsuvõtit ja käivitub siis ühe korra toodangus; teises reas sihtmärk muutus, seega kinnitus on kehtetu, selle nool peatub enne toodangut ja toodang näitab võtmeauku: kättesaamatu.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "warning",
             "text": "Pääsuvõti kinnitab ühe käsu, ühe korra",
             "mark": "key"
           },
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "Siht muutus: kinnitus kehtetu",
             "mark": "stop"
           },
           {
-            "tone": "done",
+            "tone": "muted",
             "text": "Toodang jääb tema käeulatusest välja",
             "empty": "no-access"
           }
@@ -9860,7 +9860,7 @@
         "alt": "Mudel saadab neli päringut; kolm lükatakse enne valvurit tagasi ja ainult see, mis läbib kõik kolm valvurit, jõuab serverisse.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "Kolm valvurit järjest"
           },
           {
@@ -9879,7 +9879,7 @@
         "alt": "Kolm mudelipakkujat, Anthropic või mis tahes OpenAI-ühilduv lõpp-punkt, ühenduvad konsooli ühte pesasse, samal ajal kui võti jääb lukustatud konfiguratsiooni ja tee Rediacci poole ei vii kuhugi.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "Anthropic või mis tahes OpenAI-ühilduv lõpp-punkt"
           },
           {
@@ -9898,11 +9898,11 @@
         "alt": "Jälgitud hoidlate loend ühe punase leiuga avab vestluse pakutud parandusega; inimene kinnitab telefonis ja hoidla saab linnukese.",
         "legend": [
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "Leid KEV-ist ja OSV-st"
           },
           {
-            "tone": "fork",
+            "tone": "progress",
             "text": "Vestlus avatud pakutud parandusega"
           },
           {

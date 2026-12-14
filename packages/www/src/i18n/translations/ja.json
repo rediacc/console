@@ -3751,7 +3751,7 @@
             {
               "number": "38.2%",
               "text": "ENISAが2024年7月から2025年6月にEUで分析した4,875件のインシデントのうち、公共行政を標的としたものの割合。どの業種よりも多く、増加の要因はハクティビストによるDDoS攻撃の増加でした",
-              "source": "ENISA脅威ランドスケープ2025",
+              "source": "ENISA Threat Landscape 2025",
               "ref": 3
             }
           ]
@@ -3997,13 +3997,13 @@
             {
               "number": "22%",
               "text": "ランサムウェアの被害に遭った医療機関のうち、1週間以内に完全に復旧できた割合",
-              "source": "Sophos 2024年、402組織",
+              "source": "Sophos 2024, 402 organisations",
               "ref": 5
             },
             {
               "number": "95%",
               "text": "被害に遭った組織のうち、攻撃者がバックアップの侵害を試みたと答えた割合",
-              "source": "Sophos 2024年",
+              "source": "Sophos 2024",
               "ref": 5
             }
           ]
@@ -4152,13 +4152,13 @@
           "statCallouts": [
             {
               "number": "少なくとも年1回",
-              "source": "DORA第11条(6)",
+              "source": "DORA Art. 11(6)",
               "ref": 1,
               "text": "DORAがICTの対応・復旧計画のテストを求める頻度"
             },
             {
               "number": "64ミリ秒",
-              "source": "Rediaccのフォークのチュートリアル、記録した実行",
+              "source": "Rediacc forking tutorial, recorded run",
               "ref": 6,
               "text": "2 GBのアプリケーションのデータを、コピーオンライトのクローンとして稼働用コピーに作るまで。バイトは複製されないため、大きなデータベースでもほぼ同じ時間です"
             }
@@ -4642,7 +4642,7 @@
           "features": [
             {
               "name": "各操作を記録",
-              "values": ["check", "cross", "check", "check", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [0, 2, 0, 0, 0]
             },
             {
@@ -5131,7 +5131,7 @@
             },
             {
               "name": "自社のサーバーで動作",
-              "values": ["check", "check", "check", "rediacc"],
+              "values": ["check", "check", "cross", "rediacc"],
               "refs": [0, 10, 11, 0]
             }
           ],
@@ -5179,7 +5179,7 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "ITIC 2024 Hourly Cost of Downtime Survey",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "ダウンタイム1分あたり(1時間あたり$540,000)"
             },
             {
@@ -5527,7 +5527,7 @@
             },
             {
               "name": "SaaSアプリ(Microsoft 365、Salesforce)をバックアップ",
-              "values": ["check", "check", "cross"],
+              "values": ["cross", "check", "cross"],
               "refs": [9, 0, 0]
             }
           ],
@@ -5575,19 +5575,19 @@
             {
               "number": "「いいえ、保証できません」",
               "ref": 1,
-              "source": "フランス上院、2025年6月18日",
+              "source": "French Senate, 18 June 2025",
               "text": "Microsoft Franceの公共法務部長（アントン・カルニオ、\"Non, je ne peux pas le garantir\"）、宣誓証言において: EUのMicrosoftデータセンターにあるフランス市民のデータが米国当局から保護されるかという問いへの回答"
             },
             {
               "number": "$12.6B",
               "ref": 2,
-              "source": "Gartner、2026年2月",
+              "source": "Gartner, February 2026",
               "text": "2026年のEUソブリンクラウド支出の予測。2027年には$23.1Bに増加"
             },
             {
               "number": "EU主導の4グループ",
               "ref": 3,
-              "source": "欧州委員会、2026年4月17日",
+              "source": "European Commission, 17 April 2026",
               "text": "が、欧州委員会の€180Mのソブリンクラウド契約「Cloud III」を受注。いずれも本社は米国にない"
             }
           ],
@@ -6229,7 +6229,7 @@
             },
             {
               "name": "スケジュールテストを標準搭載",
-              "values": ["check", "cross", "cronまたはCIから"],
+              "values": ["check", "check", "cronまたはCIから"],
               "refs": [0, 3, 4]
             },
             {
@@ -6517,7 +6517,7 @@
             {
               "number": "24日",
               "ref": 2,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "Coveware Quarterly Report",
               "text": "ランサムウェア攻撃後の平均ダウンタイム日数(2022年第2四半期)"
             }
           ],
@@ -6861,7 +6861,7 @@
             },
             {
               "name": "保存した任意の時点に復元",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 5, 6, 7, 0]
             },
             {
@@ -6914,13 +6914,13 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "Sophos State of Ransomware 2024",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "ダウンタイム1分あたり(1時間あたり$540,000)"
             },
             {
               "number": "わずか13%",
               "ref": 2,
-              "source": "ITIC Hourly Cost of Downtime Survey 2024",
+              "source": "Veeam Data Protection Trends Report 2024",
               "text": "の組織が、災害復旧でオーケストレーションされたワークフローを使っている"
             }
           ],
@@ -7281,7 +7281,7 @@
             {
               "number": "1GBあたり$0.09",
               "ref": 1,
-              "source": "Flexera 2024 State of the Cloud Report",
+              "source": "AWS/Azure/GCP Pricing 2024",
               "text": "データを外へ出すための料金。乗り換えを高くつかせる仕組み"
             }
           ],
@@ -7291,23 +7291,23 @@
             "oldLabel": "従来のやり方",
             "oldSteps": [
               {
-                "day": "Month 1",
+                "day": "1か月目",
                 "text": "新しいクラスタを構築"
               },
               {
-                "day": "Month 2",
+                "day": "2か月目",
                 "text": "マニフェストとシークレットを再構築"
               },
               {
-                "day": "Month 3",
+                "day": "3か月目",
                 "text": "バックアップからボリュームを復元"
               },
               {
-                "day": "Month 4",
+                "day": "4か月目",
                 "text": "すべてのアプリを再テスト"
               },
               {
-                "day": "Month 5+",
+                "day": "5か月目以降",
                 "text": "切り替えて祈るだけ"
               }
             ]
@@ -7507,13 +7507,13 @@
             {
               "number": "わずか8%",
               "ref": 2,
-              "source": "Flexera 2024 / Thales 2025",
+              "source": "Thales 2025 Cloud Security Study",
               "text": "の企業しか、クラウドデータの80%以上を暗号化していない"
             },
             {
               "number": "1GBあたり$0.09",
               "ref": 3,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "AWS S3 pricing",
               "text": "Amazon S3からインターネットへデータを移す料金(月の最初の10 TB)"
             }
           ],
@@ -7708,7 +7708,7 @@
             {
               "number": "69%",
               "text": "の開発者が、非効率のせいで週に8時間以上を失っている",
-              "source": "DORA State of DevOps, 2024",
+              "source": "Atlassian 2024",
               "ref": 1
             }
           ],
@@ -8172,13 +8172,13 @@
             {
               "number": "約213万ドル",
               "ref": 1,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "HHS HIPAA Enforcement",
               "text": "HIPAA違反の1区分あたりの年間の罰金上限"
             },
             {
               "number": "12億ユーロ",
               "ref": 2,
-              "source": "HHS HIPAA Enforcement",
+              "source": "CMS GDPR Enforcement Tracker 2024/2025",
               "text": "2024年の1年だけで、ヨーロッパ全体で科されたGDPR制裁金"
             }
           ],
@@ -8344,7 +8344,7 @@
             },
             {
               "name": "自社のサーバーで動く",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 0, 5, 6, 0]
             }
           ],
@@ -8452,8 +8452,8 @@
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
             },
             {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024.”",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
+              "text": "Veeam Virtual Lab は、本番ネットワークに影響を与えずに SureBackup のテストを行うための、隔離されたネットワーク環境を作成します。",
+              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
             },
             {
               "text": "Commvault Cleanroom Recovery は、ネットワーク分離によるアウトバウンド通信を防止した隔離復旧環境（IRE）を構築します。",
@@ -9792,17 +9792,17 @@
         "alt": "コマンドはスマートフォンのパスキーを待ち、本番で1回だけ実行されます。2行目では対象が変わっているため承認は無効になり、矢印は本番の手前で止まって、本番には鍵穴が表示されます。手が届かない、という意味です。",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "warning",
             "text": "パスキーは1つのコマンドを1回だけ承認",
             "mark": "key"
           },
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "対象が変わった:承認は無効",
             "mark": "stop"
           },
           {
-            "tone": "done",
+            "tone": "muted",
             "text": "本番には手が届かない",
             "empty": "no-access"
           }
@@ -9812,7 +9812,7 @@
         "alt": "モデルが4つのリクエストを送ります。3つはガードの手前で拒否され、3つのガードをすべて通過した1つだけがサーバーに届きます。",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "3つのガードが連なる"
           },
           {
@@ -9831,7 +9831,7 @@
         "alt": "3つのモデルプロバイダー、つまりAnthropicまたはOpenAI互換のエンドポイントが、コンソールの1つのソケットに接続します。キーはロックされた設定に残り、Rediaccへ向かう道は行き止まりです。",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "AnthropicまたはOpenAI互換のエンドポイント"
           },
           {
@@ -9850,11 +9850,11 @@
         "alt": "監視中のリポジトリ一覧で赤い検出が1件あり、修正案付きのチャットが開きます。人がスマートフォンで承認すると、リポジトリにチェックマークが付きます。",
         "legend": [
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "KEVとOSVからの検出"
           },
           {
-            "tone": "fork",
+            "tone": "progress",
             "text": "修正案付きでチャットが開く"
           },
           {

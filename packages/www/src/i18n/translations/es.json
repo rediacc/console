@@ -1974,7 +1974,7 @@
             {
               "number": "$4.88M",
               "text": "coste medio global de una filtración de datos en 2024",
-              "source": "Informe IBM 2024",
+              "source": "IBM 2024",
               "ref": 2
             }
           ],
@@ -4020,7 +4020,7 @@
             {
               "number": "22 %",
               "text": "de las organizaciones sanitarias afectadas por ransomware se recuperaron por completo en una semana",
-              "source": "Sophos 2024, 402 organizaciones",
+              "source": "Sophos 2024, 402 organisations",
               "ref": 5
             },
             {
@@ -4175,13 +4175,13 @@
           "statCallouts": [
             {
               "number": "Al menos una vez al año",
-              "source": "DORA, art. 11(6)",
+              "source": "DORA Art. 11(6)",
               "ref": 1,
               "text": "con qué frecuencia exige DORA probar los planes de respuesta y recuperación de las TIC"
             },
             {
               "number": "64 ms",
-              "source": "Tutorial de fork de Rediacc, ejecución grabada",
+              "source": "Rediacc forking tutorial, recorded run",
               "ref": 6,
               "text": "para el clon copy-on-write de los datos de una aplicación de 2 GB en su copia de trabajo: no se duplica ningún byte, así que una base de datos grande tarda más o menos lo mismo"
             }
@@ -4668,7 +4668,7 @@
           "features": [
             {
               "name": "Registra cada acción",
-              "values": ["check", "cross", "check", "check", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [0, 2, 0, 0, 0]
             },
             {
@@ -5161,7 +5161,7 @@
             },
             {
               "name": "Se ejecuta en tus propios servidores",
-              "values": ["check", "check", "check", "rediacc"],
+              "values": ["check", "check", "cross", "rediacc"],
               "refs": [0, 10, 11, 0]
             }
           ],
@@ -5209,7 +5209,7 @@
             {
               "number": "9000 $",
               "ref": 1,
-              "source": "ITIC 2024 Hourly Cost of Downtime Survey",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "por minuto de inactividad (540 000 $ por hora)"
             },
             {
@@ -5560,7 +5560,7 @@
             },
             {
               "name": "Copia de seguridad de apps SaaS (Microsoft 365, Salesforce)",
-              "values": ["check", "check", "cross"],
+              "values": ["cross", "check", "cross"],
               "refs": [9, 0, 0]
             }
           ],
@@ -5608,19 +5608,19 @@
             {
               "number": "\"No, no puedo garantizarlo\" (frz. Original: \"Non, je ne peux pas le garantir\")",
               "ref": 1,
-              "source": "Senado francés, 18 de junio de 2025",
+              "source": "French Senate, 18 June 2025",
               "text": "El director de Asuntos Públicos y Jurídicos de Microsoft Francia, bajo juramento, al ser preguntado si los datos de los ciudadanos franceses en los centros de datos europeos de Microsoft estarían protegidos frente a las autoridades estadounidenses"
             },
             {
               "number": "12 600 M$",
               "ref": 2,
-              "source": "Gartner, febrero de 2026",
+              "source": "Gartner, February 2026",
               "text": "gasto previsto en nube soberana de la UE en 2026, que subirá a 23 100 M$ en 2027"
             },
             {
               "number": "4 grupos liderados por la UE",
               "ref": 3,
-              "source": "Comisión Europea, 17 de abril de 2026",
+              "source": "European Commission, 17 April 2026",
               "text": "ganaron el contrato de nube soberana Cloud III de la Comisión Europea, de 180 M€; ninguno tiene su sede en EE. UU."
             }
           ],
@@ -6270,7 +6270,7 @@
             },
             {
               "name": "Pruebas programadas integradas",
-              "values": ["check", "cross", "Desde cron o CI"],
+              "values": ["check", "check", "Desde cron o CI"],
               "refs": [0, 3, 4]
             },
             {
@@ -6558,7 +6558,7 @@
             {
               "number": "24 días",
               "ref": 2,
-              "source": "Informe trimestral de Coveware",
+              "source": "Coveware Quarterly Report",
               "text": "días medios de inactividad tras un ataque de ransomware (2.º trimestre de 2022)"
             }
           ],
@@ -6911,7 +6911,7 @@
             },
             {
               "name": "Restaurar a cualquier momento guardado",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 5, 6, 7, 0]
             },
             {
@@ -6964,13 +6964,13 @@
             {
               "number": "9000 $",
               "ref": 1,
-              "source": "Sophos State of Ransomware 2024",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "por minuto de inactividad (540 000 $ por hora)"
             },
             {
               "number": "Solo el 13 %",
               "ref": 2,
-              "source": "ITIC Hourly Cost of Downtime Survey 2024",
+              "source": "Veeam Data Protection Trends Report 2024",
               "text": "de las organizaciones usan un flujo de trabajo orquestado en la recuperación ante desastres"
             }
           ],
@@ -7341,7 +7341,7 @@
             {
               "number": "0,09 $/GB",
               "ref": 1,
-              "source": "Precios de AWS/Azure/GCP 2024",
+              "source": "AWS/Azure/GCP Pricing 2024",
               "text": "en tarifas por sacar datos, pensadas para que marcharse salga caro"
             }
           ],
@@ -7351,23 +7351,23 @@
             "oldLabel": "LA FORMA ANTIGUA",
             "oldSteps": [
               {
-                "day": "Month 1",
+                "day": "Mes 1",
                 "text": "Levantar el nuevo clúster"
               },
               {
-                "day": "Month 2",
+                "day": "Mes 2",
                 "text": "Reconstruir manifiestos y secretos"
               },
               {
-                "day": "Month 3",
+                "day": "Mes 3",
                 "text": "Restaurar volúmenes desde backup"
               },
               {
-                "day": "Month 4",
+                "day": "Mes 4",
                 "text": "Volver a probar cada app"
               },
               {
-                "day": "Month 5+",
+                "day": "Mes 5+",
                 "text": "Hacer el corte y esperar lo mejor"
               }
             ]
@@ -7567,13 +7567,13 @@
             {
               "number": "Solo el 8 %",
               "ref": 2,
-              "source": "Flexera 2024 / Thales 2025",
+              "source": "Thales 2025 Cloud Security Study",
               "text": "de las empresas cifran el 80 % o más de sus datos en la nube"
             },
             {
               "number": "0,09 $/GB",
               "ref": 3,
-              "source": "Precios de AWS S3",
+              "source": "AWS S3 pricing",
               "text": "por sacar datos de Amazon S3 a internet (primeros 10 TB al mes)"
             }
           ],
@@ -7772,7 +7772,7 @@
             {
               "number": "69 %",
               "text": "de los desarrolladores pierden 8 o más horas a la semana por ineficiencias",
-              "source": "DORA State of DevOps, 2024",
+              "source": "Atlassian 2024",
               "ref": 1
             }
           ],
@@ -8236,13 +8236,13 @@
             {
               "number": "2,13 M$",
               "ref": 1,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "HHS HIPAA Enforcement",
               "text": "sanción máxima de HIPAA por categoría de infracción y año"
             },
             {
               "number": "1200 M€",
               "ref": 2,
-              "source": "HHS HIPAA Enforcement",
+              "source": "CMS GDPR Enforcement Tracker 2024/2025",
               "text": "en multas del RGPD impuestas en Europa solo en 2024"
             }
           ],
@@ -8408,7 +8408,7 @@
             },
             {
               "name": "Se ejecuta en tus propios servidores",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 0, 5, 6, 0]
             }
           ],
@@ -8520,8 +8520,8 @@
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
             },
             {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024.”",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
+              "text": "Veeam Virtual Lab crea entornos de red aislados para las pruebas de SureBackup sin afectar a las redes de producción.",
+              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
             },
             {
               "text": "Commvault Cleanroom Recovery crea Entornos de Recuperación Aislados (IREs) con aislamiento de red que previene comunicación saliente.",
@@ -9866,17 +9866,17 @@
         "alt": "Un comando espera una passkey en un teléfono y luego se ejecuta una vez en producción; en la segunda fila el destino cambió, así que la aprobación queda anulada, su flecha se detiene antes de producción y producción muestra un ojo de cerradura: fuera de su alcance.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "warning",
             "text": "La passkey aprueba un comando, una sola vez",
             "mark": "key"
           },
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "El destino cambió: aprobación anulada",
             "mark": "stop"
           },
           {
-            "tone": "done",
+            "tone": "muted",
             "text": "Producción queda fuera de su alcance",
             "empty": "no-access"
           }
@@ -9886,7 +9886,7 @@
         "alt": "Un modelo envía cuatro solicitudes; tres se rechazan ante una barrera y solo la que supera las tres llega al servidor.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "Tres barreras seguidas"
           },
           {
@@ -9905,7 +9905,7 @@
         "alt": "Tres proveedores de modelos, Anthropic o cualquier endpoint compatible con OpenAI, se conectan a un mismo enchufe de la consola, mientras la clave permanece en una configuración cerrada y la salida hacia Rediacc no lleva a nada.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "Anthropic o cualquier endpoint compatible con OpenAI"
           },
           {
@@ -9924,11 +9924,11 @@
         "alt": "Una lista vigilada de repositorios con un hallazgo en rojo abre un chat con una corrección propuesta; una persona la aprueba en un teléfono y el repositorio recibe una marca de verificación.",
         "legend": [
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "Hallazgo de KEV y OSV"
           },
           {
-            "tone": "fork",
+            "tone": "progress",
             "text": "Chat abierto con una corrección propuesta"
           },
           {

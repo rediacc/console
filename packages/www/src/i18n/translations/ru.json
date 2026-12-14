@@ -3999,7 +3999,7 @@
             {
               "number": "22%",
               "text": "медицинских организаций, пострадавших от вымогателей, полностью восстановились в течение недели",
-              "source": "Sophos 2024, 402 организации",
+              "source": "Sophos 2024, 402 organisations",
               "ref": 5
             },
             {
@@ -4154,13 +4154,13 @@
           "statCallouts": [
             {
               "number": "Не реже раза в год",
-              "source": "DORA, ст. 11(6)",
+              "source": "DORA Art. 11(6)",
               "ref": 1,
               "text": "как часто DORA требует проверять планы реагирования на сбои ИКТ и восстановления"
             },
             {
               "number": "64 мс",
-              "source": "Руководство Rediacc по форкам, записанный запуск",
+              "source": "Rediacc forking tutorial, recorded run",
               "ref": 6,
               "text": "на copy-on-write клон данных приложения в 2 GB в его рабочую копию: ни один байт не дублируется, так что большая база занимает примерно столько же"
             }
@@ -4647,7 +4647,7 @@
           "features": [
             {
               "name": "Журналирует каждое действие",
-              "values": ["check", "cross", "check", "check", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [0, 2, 0, 0, 0]
             },
             {
@@ -5140,7 +5140,7 @@
             },
             {
               "name": "Работает на ваших серверах",
-              "values": ["check", "check", "check", "rediacc"],
+              "values": ["check", "check", "cross", "rediacc"],
               "refs": [0, 10, 11, 0]
             }
           ],
@@ -5188,7 +5188,7 @@
             {
               "number": "9000 $",
               "ref": 1,
-              "source": "ITIC 2024 Hourly Cost of Downtime Survey",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "за минуту простоя (540 000 $ в час)"
             },
             {
@@ -5540,7 +5540,7 @@
             },
             {
               "name": "Бэкап SaaS-приложений (Microsoft 365, Salesforce)",
-              "values": ["check", "check", "cross"],
+              "values": ["cross", "check", "cross"],
               "refs": [9, 0, 0]
             }
           ],
@@ -5588,19 +5588,19 @@
             {
               "number": "\"Нет, я не могу гарантировать\"",
               "ref": 1,
-              "source": "Сенат Франции, 18 июня 2025 г.",
+              "source": "French Senate, 18 June 2025",
               "text": "Директор Microsoft France по публичным и правовым вопросам (Антон Карниу, \"Non, je ne peux pas le garantir\"), под присягой - о том, будут ли данные французских граждан в европейских дата-центрах Microsoft защищены от властей США"
             },
             {
               "number": "12,6 млрд $",
               "ref": 2,
-              "source": "Gartner, февраль 2026 г.",
+              "source": "Gartner, February 2026",
               "text": "прогноз расходов ЕС на суверенные облака в 2026 году, с ростом до 23,1 млрд $ в 2027"
             },
             {
               "number": "4 группы из ЕС",
               "ref": 3,
-              "source": "Европейская комиссия, 17 апреля 2026 г.",
+              "source": "European Commission, 17 April 2026",
               "text": "выиграли контракт Европейской комиссии Cloud III на суверенное облако на 180 млн €; ни одна не имеет штаб-квартиры в США"
             }
           ],
@@ -6250,7 +6250,7 @@
             },
             {
               "name": "Встроенные тесты по расписанию",
-              "values": ["check", "cross", "Из cron или CI"],
+              "values": ["check", "check", "Из cron или CI"],
               "refs": [0, 3, 4]
             },
             {
@@ -6538,7 +6538,7 @@
             {
               "number": "24 дня",
               "ref": 2,
-              "source": "Квартальный отчёт Coveware",
+              "source": "Coveware Quarterly Report",
               "text": "в среднем длится простой после атаки программы-вымогателя (2 кв. 2022)"
             }
           ],
@@ -6882,7 +6882,7 @@
             },
             {
               "name": "Восстановление на любой сохранённый момент",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 5, 6, 7, 0]
             },
             {
@@ -6935,13 +6935,13 @@
             {
               "number": "9000 $",
               "ref": 1,
-              "source": "Sophos State of Ransomware 2024",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "за минуту простоя (540 000 $ в час)"
             },
             {
               "number": "Всего 13%",
               "ref": 2,
-              "source": "Отчёт Veeam о тенденциях защиты данных 2024",
+              "source": "Veeam Data Protection Trends Report 2024",
               "text": "организаций применяют оркестрованный процесс аварийного восстановления"
             }
           ],
@@ -7312,7 +7312,7 @@
             {
               "number": "0,09 $/ГБ",
               "ref": 1,
-              "source": "Тарифы AWS/Azure/GCP, 2024",
+              "source": "AWS/Azure/GCP Pricing 2024",
               "text": "берут за вывод данных, чтобы уход обходился дорого"
             }
           ],
@@ -7322,23 +7322,23 @@
             "oldLabel": "СТАРЫЙ ПОДХОД",
             "oldSteps": [
               {
-                "day": "Month 1",
+                "day": "Месяц 1",
                 "text": "Разверните новый кластер"
               },
               {
-                "day": "Month 2",
+                "day": "Месяц 2",
                 "text": "Пересоберите манифесты и секреты"
               },
               {
-                "day": "Month 3",
+                "day": "Месяц 3",
                 "text": "Восстановите тома из бэкапа"
               },
               {
-                "day": "Month 4",
+                "day": "Месяц 4",
                 "text": "Перетестируйте каждое приложение"
               },
               {
-                "day": "Month 5+",
+                "day": "Месяц 5+",
                 "text": "Переключитесь и надейтесь"
               }
             ]
@@ -7538,13 +7538,13 @@
             {
               "number": "Лишь 8%",
               "ref": 2,
-              "source": "Исследование Thales по безопасности облаков, 2025",
+              "source": "Thales 2025 Cloud Security Study",
               "text": "компаний шифруют 80% и более своих облачных данных"
             },
             {
               "number": "0,09 $/ГБ",
               "ref": 3,
-              "source": "Тарифы AWS S3",
+              "source": "AWS S3 pricing",
               "text": "за вывод данных из Amazon S3 в интернет (первые 10 ТБ в месяц)"
             }
           ],
@@ -7743,7 +7743,7 @@
             {
               "number": "69%",
               "text": "разработчиков теряют 8 и более часов в неделю из-за неэффективности",
-              "source": "DORA State of DevOps, 2024",
+              "source": "Atlassian 2024",
               "ref": 1
             }
           ],
@@ -8207,13 +8207,13 @@
             {
               "number": "2,13 млн $",
               "ref": 1,
-              "source": "Правоприменение HIPAA, HHS",
+              "source": "HHS HIPAA Enforcement",
               "text": "максимальный штраф HIPAA за категорию нарушений в год"
             },
             {
               "number": "1,2 млрд €",
               "ref": 2,
-              "source": "Трекер правоприменения GDPR, CMS, 2024/2025",
+              "source": "CMS GDPR Enforcement Tracker 2024/2025",
               "text": "штрафов по GDPR наложено в Европе только в 2024 году"
             }
           ],
@@ -8379,7 +8379,7 @@
             },
             {
               "name": "Работает на ваших серверах",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 0, 5, 6, 0]
             }
           ],
@@ -8491,8 +8491,8 @@
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
             },
             {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024.”",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
+              "text": "Veeam Virtual Lab создаёт изолированные сетевые среды для тестирования SureBackup, не затрагивая производственные сети.",
+              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
             },
             {
               "text": "Commvault Cleanroom Recovery создаёт изолированные среды восстановления (IRE) с сетевой изоляцией, исключающей исходящий трафик.",
@@ -9846,17 +9846,17 @@
         "alt": "Команда ждёт passkey на телефоне, затем один раз выполняется в продакшне; во второй строке цель изменилась, поэтому подтверждение недействительно, его стрелка останавливается перед продакшном, а продакшн показан с замочной скважиной: вне досягаемости.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "warning",
             "text": "Passkey подтверждает одну команду, один раз",
             "mark": "key"
           },
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "Цель изменилась: подтверждение недействительно",
             "mark": "stop"
           },
           {
-            "tone": "done",
+            "tone": "muted",
             "text": "Продакшн остаётся вне её досягаемости",
             "empty": "no-access"
           }
@@ -9866,7 +9866,7 @@
         "alt": "Модель отправляет четыре запроса; три отклоняются перед одним из защитных барьеров, и только тот, который проходит все три барьера, достигает сервера.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "Три барьера подряд"
           },
           {
@@ -9885,7 +9885,7 @@
         "alt": "Три провайдера моделей, Anthropic или любая конечная точка, совместимая с OpenAI, подключаются к одному разъёму консоли, пока ключ остаётся в запертой конфигурации, а выход к Rediacc ведёт в никуда.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "Anthropic или любая конечная точка, совместимая с OpenAI"
           },
           {
@@ -9904,11 +9904,11 @@
         "alt": "Отслеживаемый список репозиториев с одной красной находкой открывает чат с предложенным исправлением; человек подтверждает на телефоне, и репозиторий получает галочку.",
         "legend": [
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "Находка из KEV и OSV"
           },
           {
-            "tone": "fork",
+            "tone": "progress",
             "text": "Открыт чат с предложенным исправлением"
           },
           {

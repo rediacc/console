@@ -3992,7 +3992,7 @@
             {
               "number": "%22",
               "text": "fidye yazılımından etkilenen sağlık kuruluşunun bir hafta içinde tamamen toparlanabilmesi",
-              "source": "Sophos 2024, 402 kuruluş",
+              "source": "Sophos 2024, 402 organisations",
               "ref": 5
             },
             {
@@ -4147,13 +4147,13 @@
           "statCallouts": [
             {
               "number": "En az yılda bir",
-              "source": "DORA md. 11(6)",
+              "source": "DORA Art. 11(6)",
               "ref": 1,
               "text": "DORA'nın BİT müdahale ve kurtarma planlarının ne sıklıkla test edilmesini istediği"
             },
             {
               "number": "64 ms",
-              "source": "Rediacc fork'lama eğitimi, kayıtlı çalıştırma",
+              "source": "Rediacc forking tutorial, recorded run",
               "ref": 6,
               "text": "2 GB'lık bir uygulamanın verilerinin çalışma kopyasına copy-on-write ile klonlanması için: hiçbir bayt çoğaltılmaz, bu yüzden büyük bir veritabanı da yaklaşık aynı süreyi alır"
             }
@@ -4640,7 +4640,7 @@
           "features": [
             {
               "name": "Her eylemi kaydeder",
-              "values": ["check", "cross", "check", "check", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [0, 2, 0, 0, 0]
             },
             {
@@ -5129,7 +5129,7 @@
             },
             {
               "name": "Kendi sunucularınızda çalışır",
-              "values": ["check", "check", "check", "rediacc"],
+              "values": ["check", "check", "cross", "rediacc"],
               "refs": [0, 10, 11, 0]
             }
           ],
@@ -5177,7 +5177,7 @@
             {
               "number": "$9.000",
               "ref": 1,
-              "source": "ITIC 2024 Hourly Cost of Downtime Survey",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "kesinti dakikası başına ($540.000 saat başına)"
             },
             {
@@ -5525,7 +5525,7 @@
             },
             {
               "name": "SaaS uygulamalarını yedekler (Microsoft 365, Salesforce)",
-              "values": ["check", "check", "cross"],
+              "values": ["cross", "check", "cross"],
               "refs": [9, 0, 0]
             }
           ],
@@ -5573,19 +5573,19 @@
             {
               "number": "\"Hayır, garanti edemem\"",
               "ref": 1,
-              "source": "Fransız Senatosu, 18 Haziran 2025",
+              "source": "French Senate, 18 June 2025",
               "text": "Microsoft Fransa Kamu ve Hukuk İşleri Direktörü (Anton Carniaux, \"Non, je ne peux pas le garantir\"), yemin altında: AB Microsoft veri merkezlerindeki Fransız vatandaşlarının verilerinin ABD makamlarından korunup korunmayacağı sorusu üzerine"
             },
             {
               "number": "$12,6 milyar",
               "ref": 2,
-              "source": "Gartner, Şubat 2026",
+              "source": "Gartner, February 2026",
               "text": "AB egemen bulut harcamasının 2026 için tahmini; 2027'de $23,1 milyara yükselecek"
             },
             {
               "number": "AB liderliğinde 4 grup",
               "ref": 3,
-              "source": "Avrupa Komisyonu, 17 Nisan 2026",
+              "source": "European Commission, 17 April 2026",
               "text": "Avrupa Komisyonu'nun €180 milyonluk Cloud III egemen bulut sözleşmesini kazandı; hiçbirinin merkezi ABD'de değil"
             }
           ],
@@ -6235,7 +6235,7 @@
             },
             {
               "name": "Yerleşik zamanlanmış testler",
-              "values": ["check", "cross", "cron veya CI üzerinden"],
+              "values": ["check", "check", "cron veya CI üzerinden"],
               "refs": [0, 3, 4]
             },
             {
@@ -6523,7 +6523,7 @@
             {
               "number": "24 gün",
               "ref": 2,
-              "source": "Coveware Üç Aylık Raporu",
+              "source": "Coveware Quarterly Report",
               "text": "bir fidye yazılımı saldırısından sonra ortalama kesinti günü (2022 2. çeyrek)"
             }
           ],
@@ -6871,7 +6871,7 @@
             },
             {
               "name": "Kayıtlı herhangi bir ana geri yükleme",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 5, 6, 7, 0]
             },
             {
@@ -6924,13 +6924,13 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "Sophos State of Ransomware 2024",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "kesinti dakikası başına (saat başına 540.000 $)"
             },
             {
               "number": "Yalnızca %13",
               "ref": 2,
-              "source": "ITIC Hourly Cost of Downtime Survey 2024",
+              "source": "Veeam Data Protection Trends Report 2024",
               "text": "kuruluş, felaket kurtarmada orkestre edilmiş bir iş akışı kullanıyor"
             }
           ],
@@ -7301,7 +7301,7 @@
             {
               "number": "0,09 $/GB",
               "ref": 1,
-              "source": "AWS/Azure/GCP Fiyatları 2024",
+              "source": "AWS/Azure/GCP Pricing 2024",
               "text": "verinin dışarı taşınması için alınan ücretler; ayrılmayı pahalı kılmak için tasarlanmıştır"
             }
           ],
@@ -7311,23 +7311,23 @@
             "oldLabel": "ESKİ YÖNTEM",
             "oldSteps": [
               {
-                "day": "Month 1",
+                "day": "1. ay",
                 "text": "Yeni cluster'ı kur"
               },
               {
-                "day": "Month 2",
+                "day": "2. ay",
                 "text": "Manifest'leri ve secret'ları yeniden oluştur"
               },
               {
-                "day": "Month 3",
+                "day": "3. ay",
                 "text": "Volume'ları yedekten geri yükle"
               },
               {
-                "day": "Month 4",
+                "day": "4. ay",
                 "text": "Her uygulamayı yeniden test et"
               },
               {
-                "day": "Month 5+",
+                "day": "5. ay ve sonrası",
                 "text": "Kesintiyi yap ve umut et"
               }
             ]
@@ -7527,13 +7527,13 @@
             {
               "number": "Yalnızca %8",
               "ref": 2,
-              "source": "Thales 2025 Bulut Güvenliği Çalışması",
+              "source": "Thales 2025 Cloud Security Study",
               "text": "şirket, bulut verisinin %80 veya daha fazlasını şifreliyor"
             },
             {
               "number": "0,09 $/GB",
               "ref": 3,
-              "source": "AWS S3 fiyatlandırması",
+              "source": "AWS S3 pricing",
               "text": "verinin Amazon S3'ten internete taşınması için (ayda ilk 10 TB)"
             }
           ],
@@ -7732,7 +7732,7 @@
             {
               "number": "69%",
               "text": "geliştirici, verimsizlikler yüzünden haftada 8 saat veya daha fazlasını kaybediyor",
-              "source": "DORA State of DevOps, 2024",
+              "source": "Atlassian 2024",
               "ref": 1
             }
           ],
@@ -8196,13 +8196,13 @@
             {
               "number": "2,13 milyon $",
               "ref": 1,
-              "source": "HHS HIPAA Uygulaması",
+              "source": "HHS HIPAA Enforcement",
               "text": "ihlal kategorisi başına yıllık azami HIPAA cezası"
             },
             {
               "number": "1,2 milyar €",
               "ref": 2,
-              "source": "CMS GDPR Uygulama Takipçisi 2024/2025",
+              "source": "CMS GDPR Enforcement Tracker 2024/2025",
               "text": "yalnızca 2024'te Avrupa genelinde kesilen GDPR para cezaları"
             }
           ],
@@ -8368,7 +8368,7 @@
             },
             {
               "name": "Kendi sunucularınızda çalışır",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 0, 5, 6, 0]
             }
           ],
@@ -8480,8 +8480,8 @@
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
             },
             {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024.”",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
+              "text": "Veeam Virtual Lab, üretim ağlarını etkilemeden SureBackup testleri için yalıtılmış ağ ortamları oluşturur.",
+              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
             },
             {
               "text": "Commvault Cleanroom Recovery, çıkış iletişimini engelleyen ağ izolasyonu ile İzole Kurtarma Ortamları (IRE'ler) oluşturur.",
@@ -9849,7 +9849,7 @@
         "alt": "Bir model dört istek gönderir; üçü bir koruma önünde reddedilir ve yalnızca üç korumanın hepsini geçen istek sunucuya ulaşır.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "Arka arkaya üç koruma"
           },
           {
@@ -9887,11 +9887,11 @@
         "alt": "Bir bulgusu kırmızı olan, izlenen bir depo listesi, önerilen bir düzeltmeyle bir sohbet açar; bir kişi telefonda onaylar ve depo bir onay işareti alır.",
         "legend": [
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "KEV ve OSV'den bulgu"
           },
           {
-            "tone": "fork",
+            "tone": "progress",
             "text": "Önerilen düzeltmeyle sohbet açıldı"
           },
           {

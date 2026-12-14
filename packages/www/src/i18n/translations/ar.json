@@ -3987,7 +3987,7 @@
             {
               "number": "22%",
               "text": "من المؤسسات الصحية التي أصابها برنامج فدية تعافت كليًا خلال أسبوع",
-              "source": "Sophos 2024، 402 مؤسسة",
+              "source": "Sophos 2024, 402 organisations",
               "ref": 5
             },
             {
@@ -4142,13 +4142,13 @@
           "statCallouts": [
             {
               "number": "سنويًا على الأقل",
-              "source": "DORA المادة 11(6)",
+              "source": "DORA Art. 11(6)",
               "ref": 1,
               "text": "وتيرة الاختبار التي يفرضها DORA لخطط الاستجابة والتعافي في تقنية المعلومات"
             },
             {
               "number": "64 ms",
-              "source": "الدرس التعليمي لتفريع Rediacc، تشغيل مسجَّل",
+              "source": "Rediacc forking tutorial, recorded run",
               "ref": 6,
               "text": "لاستنساخ بيانات تطبيق حجمها 2 GB بالنسخ عند الكتابة إلى نسخته العاملة: لا تُكرَّر أي بايتات، فتستغرق قاعدة البيانات الكبيرة المدة نفسها تقريبًا"
             }
@@ -4635,7 +4635,7 @@
           "features": [
             {
               "name": "تسجّل كل إجراء",
-              "values": ["check", "cross", "check", "check", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [0, 2, 0, 0, 0]
             },
             {
@@ -5124,7 +5124,7 @@
             },
             {
               "name": "تعمل على خوادمك الخاصة",
-              "values": ["check", "check", "check", "rediacc"],
+              "values": ["check", "check", "cross", "rediacc"],
               "refs": [0, 10, 11, 0]
             }
           ],
@@ -5172,7 +5172,7 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "ITIC 2024 Hourly Cost of Downtime Survey",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "لكل دقيقة من التوقف (540,000 دولار في الساعة)"
             },
             {
@@ -5516,7 +5516,7 @@
             },
             {
               "name": "تنسخ تطبيقات SaaS احتياطيًا (Microsoft 365 وSalesforce)",
-              "values": ["check", "check", "cross"],
+              "values": ["cross", "check", "cross"],
               "refs": [9, 0, 0]
             }
           ],
@@ -5564,19 +5564,19 @@
             {
               "number": "\"لا، لا أستطيع ضمان ذلك\" (Non, je ne peux pas le garantir)",
               "ref": 1,
-              "source": "مجلس الشيوخ الفرنسي، 18 يونيو 2025",
+              "source": "French Senate, 18 June 2025",
               "text": "مدير الشؤون العامة والقانونية في Microsoft France، تحت القسم، بشأن ما إذا كانت بيانات المواطنين الفرنسيين في مراكز بيانات Microsoft الأوروبية محمية من السلطات الأمريكية"
             },
             {
               "number": "12.6 مليار دولار",
               "ref": 2,
-              "source": "Gartner، فبراير 2026",
+              "source": "Gartner, February 2026",
               "text": "الإنفاق المتوقع على السحابة السيادية الأوروبية في 2026، ويرتفع إلى 23.1 مليار دولار في 2027"
             },
             {
               "number": "4 مجموعات بقيادة أوروبية",
               "ref": 3,
-              "source": "المفوضية الأوروبية، 17 أبريل 2026",
+              "source": "European Commission, 17 April 2026",
               "text": "فازت بعقد المفوضية الأوروبية للسحابة السيادية Cloud III بقيمة 180 مليون يورو؛ ولا يقع مقر أي منها في الولايات المتحدة"
             }
           ],
@@ -6222,7 +6222,7 @@
             },
             {
               "name": "اختبارات مجدولة مدمجة",
-              "values": ["check", "cross", "من cron أو CI"],
+              "values": ["check", "check", "من cron أو CI"],
               "refs": [0, 3, 4]
             },
             {
@@ -6510,7 +6510,7 @@
             {
               "number": "24 يومًا",
               "ref": 2,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "Coveware Quarterly Report",
               "text": "متوسط أيام التوقف بعد هجوم ببرنامج فدية (الربع الثاني من 2022)"
             }
           ],
@@ -6854,7 +6854,7 @@
             },
             {
               "name": "الاستعادة إلى أي لحظة محفوظة",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 5, 6, 7, 0]
             },
             {
@@ -6907,13 +6907,13 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "Sophos State of Ransomware 2024",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "في الدقيقة الواحدة من التوقف (540,000 دولار في الساعة)"
             },
             {
               "number": "13% فقط",
               "ref": 2,
-              "source": "ITIC Hourly Cost of Downtime Survey 2024",
+              "source": "Veeam Data Protection Trends Report 2024",
               "text": "من المؤسسات تستخدم سير عمل منسقًا في التعافي من الكوارث"
             }
           ],
@@ -7274,7 +7274,7 @@
             {
               "number": "$0.09/GB",
               "ref": 1,
-              "source": "Flexera 2024 State of the Cloud Report",
+              "source": "AWS/Azure/GCP Pricing 2024",
               "text": "رسوم لنقل البيانات إلى الخارج، وُضعت لتجعل المغادرة مكلفة"
             }
           ],
@@ -7284,23 +7284,23 @@
             "oldLabel": "الطريقة القديمة",
             "oldSteps": [
               {
-                "day": "Month 1",
+                "day": "الشهر 1",
                 "text": "إنشاء الكلاستر الجديد"
               },
               {
-                "day": "Month 2",
+                "day": "الشهر 2",
                 "text": "إعادة بناء ملفات التعريف والأسرار (secrets)"
               },
               {
-                "day": "Month 3",
+                "day": "الشهر 3",
                 "text": "استعادة الأحجام من النسخة الاحتياطية"
               },
               {
-                "day": "Month 4",
+                "day": "الشهر 4",
                 "text": "إعادة اختبار كل تطبيق"
               },
               {
-                "day": "Month 5+",
+                "day": "الشهر 5+",
                 "text": "التحويل النهائي ثم الأمل بأن ينجح"
               }
             ]
@@ -7500,13 +7500,13 @@
             {
               "number": "8% فقط",
               "ref": 2,
-              "source": "Flexera 2024 / Thales 2025",
+              "source": "Thales 2025 Cloud Security Study",
               "text": "من الشركات تشفّر 80% أو أكثر من بياناتها السحابية"
             },
             {
               "number": "$0.09/GB",
               "ref": 3,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "AWS S3 pricing",
               "text": "لنقل البيانات من Amazon S3 إلى الإنترنت (أول 10 TB شهريًا)"
             }
           ],
@@ -7705,7 +7705,7 @@
             {
               "number": "69%",
               "text": "من المطورين يفقدون 8 ساعات أو أكثر أسبوعيًا بسبب نقص الكفاءة",
-              "source": "DORA State of DevOps, 2024",
+              "source": "Atlassian 2024",
               "ref": 1
             }
           ],
@@ -8165,13 +8165,13 @@
             {
               "number": "$2.13M",
               "ref": 1,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "HHS HIPAA Enforcement",
               "text": "الحد الأقصى لعقوبة HIPAA لكل فئة مخالفة في السنة"
             },
             {
               "number": "€1.2B",
               "ref": 2,
-              "source": "HHS HIPAA Enforcement",
+              "source": "CMS GDPR Enforcement Tracker 2024/2025",
               "text": "غرامات GDPR صدرت في أنحاء أوروبا في عام 2024 وحده"
             }
           ],
@@ -8333,7 +8333,7 @@
             },
             {
               "name": "تعمل على خوادمك الخاصة",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 0, 5, 6, 0]
             }
           ],
@@ -8441,8 +8441,8 @@
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
             },
             {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024.”",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
+              "text": "ينشئ Veeam Virtual Lab بيئات شبكة معزولة لاختبارات SureBackup دون التأثير على شبكات الإنتاج.",
+              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
             },
             {
               "text": "ينشئ Commvault Cleanroom Recovery بيئات استعادة معزولة (IREs) مع عزل شبكي يمنع الاتصال الصادر.",
@@ -9781,17 +9781,17 @@
         "alt": "أمر ينتظر مفتاح مرور على هاتف، ثم يعمل مرة واحدة على الإنتاج؛ وفي الصف الثاني تغيّر الهدف فتبطل الموافقة، ويتوقف سهمها قبل الإنتاج، ويظهر على الإنتاج ثقب مفتاح: بعيد المنال.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "warning",
             "text": "مفتاح المرور يوافق على أمر واحد، مرة واحدة",
             "mark": "key"
           },
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "تغيّر الهدف: الموافقة باطلة",
             "mark": "stop"
           },
           {
-            "tone": "done",
+            "tone": "muted",
             "text": "يبقى الإنتاج بعيدًا عن متناولها",
             "empty": "no-access"
           }
@@ -9801,7 +9801,7 @@
         "alt": "يرسل نموذج أربعة طلبات؛ ثلاثة منها تُرفض أمام حارس، ولا يصل إلى الخادم إلا الذي يجتاز الحرّاس الثلاثة.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "ثلاثة حرّاس على التوالي"
           },
           {
@@ -9820,7 +9820,7 @@
         "alt": "ثلاثة مزوّدي نماذج، Anthropic أو أي نقطة نهاية متوافقة مع OpenAI، تتصل بمقبس واحد في وحدة التحكم، بينما يبقى المفتاح في إعدادات مقفلة وتؤدي الطريق إلى Rediacc إلى لا شيء.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "Anthropic أو أي نقطة نهاية متوافقة مع OpenAI"
           },
           {
@@ -9839,11 +9839,11 @@
         "alt": "قائمة مستودعات مراقَبة بنتيجة حمراء واحدة تفتح محادثة بإصلاح مقترح؛ ويوافق شخص على هاتف فينال المستودع علامة صح.",
         "legend": [
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "نتيجة من KEV وOSV"
           },
           {
-            "tone": "fork",
+            "tone": "progress",
             "text": "فُتحت محادثة بإصلاح مقترح"
           },
           {

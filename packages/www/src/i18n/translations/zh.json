@@ -3719,7 +3719,7 @@
             {
               "number": "38.2%",
               "text": "ENISA 分析的 2024 年 7 月至 2025 年 6 月欧盟 4,875 起事件中，针对公共管理部门的占比，高于其他任何行业；其增长源自更多的黑客行动主义 DDoS 攻击",
-              "source": "ENISA 威胁态势 2025",
+              "source": "ENISA Threat Landscape 2025",
               "ref": 3
             }
           ]
@@ -3961,7 +3961,7 @@
             {
               "number": "22%",
               "text": "遭受勒索软件攻击的医疗机构在一周内完全恢复的比例",
-              "source": "Sophos 2024，402 家机构",
+              "source": "Sophos 2024, 402 organisations",
               "ref": 5
             },
             {
@@ -4116,13 +4116,13 @@
           "statCallouts": [
             {
               "number": "至少每年一次",
-              "source": "DORA 第 11(6) 条",
+              "source": "DORA Art. 11(6)",
               "ref": 1,
               "text": "DORA 要求 ICT 响应和恢复计划接受测试的频率"
             },
             {
               "number": "64 毫秒",
-              "source": "Rediacc 分叉教程，实际录制的运行",
+              "source": "Rediacc forking tutorial, recorded run",
               "ref": 6,
               "text": "将一个 2 GB 应用的数据以写时复制方式克隆为可运行副本所用的时间：不会复制任何字节，因此大型数据库所需时间也大致相同"
             }
@@ -4597,7 +4597,7 @@
           "features": [
             {
               "name": "记录每个操作",
-              "values": ["check", "cross", "check", "check", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [0, 2, 0, 0, 0]
             },
             {
@@ -5082,7 +5082,7 @@
             },
             {
               "name": "运行在您自己的服务器上",
-              "values": ["check", "check", "check", "rediacc"],
+              "values": ["check", "check", "cross", "rediacc"],
               "refs": [0, 10, 11, 0]
             }
           ],
@@ -5130,7 +5130,7 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "ITIC 2024 Hourly Cost of Downtime Survey",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "每分钟的停机损失（每小时 540,000 美元）"
             },
             {
@@ -5345,7 +5345,7 @@
           "statCallouts": [
             {
               "number": "30.6 天",
-              "source": "Qualys TruRisk 研究报告 2023",
+              "source": "Qualys TruRisk Research Report 2023",
               "ref": 1,
               "text": "修补攻击者已在利用的漏洞所需的平均时间"
             }
@@ -5470,7 +5470,7 @@
             },
             {
               "name": "备份 SaaS 应用（Microsoft 365、Salesforce）",
-              "values": ["check", "check", "cross"],
+              "values": ["cross", "check", "cross"],
               "refs": [9, 0, 0]
             }
           ],
@@ -5518,19 +5518,19 @@
             {
               "number": "\"不，我无法保证\" (Non, je ne peux pas le garantir)",
               "ref": 1,
-              "source": "法国参议院，2025年6月18日",
+              "source": "French Senate, 18 June 2025",
               "text": "Microsoft France公共与法律事务总监在宣誓作证时，就EU Microsoft数据中心中的法国公民数据是否能免受美国当局查阅所作的回答"
             },
             {
               "number": "126 亿美元",
               "ref": 2,
-              "source": "Gartner，2026年2月",
+              "source": "Gartner, February 2026",
               "text": "预计 2026 年欧盟主权云支出，2027 年将升至 231 亿美元"
             },
             {
               "number": "4 个欧盟主导的联合体",
               "ref": 3,
-              "source": "欧盟委员会，2026年4月17日",
+              "source": "European Commission, 17 April 2026",
               "text": "赢得了欧盟委员会价值 1.8 亿欧元的 Cloud III 主权云合同；没有一家总部设在美国"
             }
           ],
@@ -6168,7 +6168,7 @@
             },
             {
               "name": "内置定期测试",
-              "values": ["check", "cross", "通过 cron 或 CI"],
+              "values": ["check", "check", "通过 cron 或 CI"],
               "refs": [0, 3, 4]
             },
             {
@@ -6456,7 +6456,7 @@
             {
               "number": "24 天",
               "ref": 2,
-              "source": "Coveware 季度报告",
+              "source": "Coveware Quarterly Report",
               "text": "遭受勒索软件攻击后的平均停机天数（2022 年第二季度）"
             }
           ],
@@ -6800,7 +6800,7 @@
             },
             {
               "name": "恢复到任意已保存的时刻",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 5, 6, 7, 0]
             },
             {
@@ -6853,13 +6853,13 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "Sophos State of Ransomware 2024",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "每分钟的停机损失（每小时 540,000 美元）"
             },
             {
               "number": "仅 13%",
               "ref": 2,
-              "source": "ITIC Hourly Cost of Downtime Survey 2024",
+              "source": "Veeam Data Protection Trends Report 2024",
               "text": "的组织在灾难恢复中使用编排好的工作流"
             }
           ],
@@ -7220,7 +7220,7 @@
             {
               "number": "$0.09/GB",
               "ref": 1,
-              "source": "AWS/Azure/GCP 定价 2024",
+              "source": "AWS/Azure/GCP Pricing 2024",
               "text": "的数据流出费用，其设计就是让离开变得昂贵"
             }
           ],
@@ -7230,23 +7230,23 @@
             "oldLabel": "传统方式",
             "oldSteps": [
               {
-                "day": "Month 1",
+                "day": "第 1 个月",
                 "text": "搭建新集群"
               },
               {
-                "day": "Month 2",
+                "day": "第 2 个月",
                 "text": "重建配置文件和密钥"
               },
               {
-                "day": "Month 3",
+                "day": "第 3 个月",
                 "text": "从备份恢复存储卷"
               },
               {
-                "day": "Month 4",
+                "day": "第 4 个月",
                 "text": "逐个重新测试应用"
               },
               {
-                "day": "Month 5+",
+                "day": "第 5 个月起",
                 "text": "切换上线，祈祷顺利"
               }
             ]
@@ -7446,13 +7446,13 @@
             {
               "number": "仅 8%",
               "ref": 2,
-              "source": "Thales 2025 云安全研究",
+              "source": "Thales 2025 Cloud Security Study",
               "text": "的公司对其 80% 或更多的云数据加密"
             },
             {
               "number": "$0.09/GB",
               "ref": 3,
-              "source": "AWS S3 定价",
+              "source": "AWS S3 pricing",
               "text": "把数据从 Amazon S3 传出到互联网的费用（每月前 10 TB）"
             }
           ],
@@ -7647,7 +7647,7 @@
             {
               "number": "69%",
               "text": "的开发者每周因效率低下损失 8 小时以上",
-              "source": "DORA State of DevOps, 2024",
+              "source": "Atlassian 2024",
               "ref": 1
             }
           ],
@@ -8107,13 +8107,13 @@
             {
               "number": "$2.13M",
               "ref": 1,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "HHS HIPAA Enforcement",
               "text": "每个违规类别每年的 HIPAA 最高罚款"
             },
             {
               "number": "€1.2B",
               "ref": 2,
-              "source": "HHS HIPAA Enforcement",
+              "source": "CMS GDPR Enforcement Tracker 2024/2025",
               "text": "仅 2024 年，欧洲各地开出的 GDPR 罚款总额"
             }
           ],
@@ -8269,7 +8269,7 @@
             },
             {
               "name": "可在自己的服务器上运行",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
+              "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 0, 5, 6, 0]
             }
           ],
@@ -8377,8 +8377,8 @@
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
             },
             {
-              "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024.”",
-              "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
+              "text": "Veeam Virtual Lab 为 SureBackup 测试创建隔离的网络环境，不会影响生产网络。",
+              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
             },
             {
               "text": "Commvault Cleanroom Recovery 创建隔离恢复环境（IRE），通过网络隔离阻止所有出站通信。",

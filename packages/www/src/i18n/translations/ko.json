@@ -4009,7 +4009,7 @@
             {
               "number": "22%",
               "text": "랜섬웨어 피해를 입은 의료 기관 중 일주일 안에 완전히 복구한 비율",
-              "source": "Sophos 2024, 402개 기관",
+              "source": "Sophos 2024, 402 organisations",
               "ref": 5
             },
             {
@@ -4164,13 +4164,13 @@
           "statCallouts": [
             {
               "number": "최소 연 1회",
-              "source": "DORA 제11조 6항",
+              "source": "DORA Art. 11(6)",
               "ref": 1,
               "text": "DORA가 ICT 대응 및 복구 계획을 테스트하도록 요구하는 주기"
             },
             {
               "number": "64ms",
-              "source": "Rediacc 포킹 튜토리얼, 녹화된 실행",
+              "source": "Rediacc forking tutorial, recorded run",
               "ref": 6,
               "text": "2GB 애플리케이션 데이터를 작업 사본으로 copy-on-write 복제하는 데 걸린 시간이에요. 바이트를 복제하지 않으므로 큰 데이터베이스도 거의 같은 시간이 걸려요"
             }
@@ -5138,7 +5138,7 @@
             },
             {
               "name": "자체 서버에서 실행",
-              "values": ["check", "check", "check", "rediacc"],
+              "values": ["check", "check", "cross", "rediacc"],
               "refs": [0, 10, 11, 0]
             }
           ],
@@ -5186,7 +5186,7 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "ITIC 2024 Hourly Cost of Downtime Survey",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "다운타임 1분당 (시간당 $540,000)"
             },
             {
@@ -5526,7 +5526,7 @@
             },
             {
               "name": "SaaS 앱(Microsoft 365, Salesforce) 백업",
-              "values": ["check", "check", "cross"],
+              "values": ["cross", "check", "cross"],
               "refs": [9, 0, 0]
             }
           ],
@@ -5574,19 +5574,19 @@
             {
               "number": "\"아니요, 보장할 수 없습니다\" (Non, je ne peux pas le garantir)",
               "ref": 1,
-              "source": "프랑스 상원, 2025년 6월 18일",
+              "source": "French Senate, 18 June 2025",
               "text": "Microsoft France의 공공·법무 담당 이사가 선서 하에, EU Microsoft 데이터센터에 있는 프랑스 시민 데이터가 미국 당국으로부터 보호받을 수 있는지에 대한 답변"
             },
             {
               "number": "$126억",
               "ref": 2,
-              "source": "Gartner, 2026년 2월",
+              "source": "Gartner, February 2026",
               "text": "2026년 EU 주권 클라우드 지출 전망치이며, 2027년에는 $231억으로 늘어날 전망이에요"
             },
             {
               "number": "EU 주도 그룹 4곳",
               "ref": 3,
-              "source": "유럽 위원회, 2026년 4월 17일",
+              "source": "European Commission, 17 April 2026",
               "text": "유럽 집행위원회의 1억 8천만 유로 규모 Cloud III 주권 클라우드 계약을 따냈고, 본사가 미국에 있는 곳은 없어요"
             }
           ],
@@ -6516,7 +6516,7 @@
             {
               "number": "24일",
               "ref": 2,
-              "source": "IBM Cost of a Data Breach Report 2024",
+              "source": "Coveware Quarterly Report",
               "text": "랜섬웨어 공격 뒤 평균 다운타임(2022년 2분기)"
             }
           ],
@@ -6913,13 +6913,13 @@
             {
               "number": "$9,000",
               "ref": 1,
-              "source": "Sophos State of Ransomware 2024",
+              "source": "Splunk/Oxford Economics 2024",
               "text": "다운타임 1분당 (시간당 $540,000)"
             },
             {
               "number": "단 13%",
               "ref": 2,
-              "source": "ITIC Hourly Cost of Downtime Survey 2024",
+              "source": "Veeam Data Protection Trends Report 2024",
               "text": "재해 복구에 조율된 워크플로를 쓰는 조직"
             }
           ],
@@ -7280,7 +7280,7 @@
             {
               "number": "$0.09/GB",
               "ref": 1,
-              "source": "AWS/Azure/GCP 요금 2024",
+              "source": "AWS/Azure/GCP Pricing 2024",
               "text": "데이터를 내보낼 때 내는 요금으로, 떠나기 어렵게 만들려는 설계예요"
             }
           ],
@@ -7290,23 +7290,23 @@
             "oldLabel": "기존 방식",
             "oldSteps": [
               {
-                "day": "Month 1",
+                "day": "1개월 차",
                 "text": "새 클러스터 구축"
               },
               {
-                "day": "Month 2",
+                "day": "2개월 차",
                 "text": "매니페스트와 시크릿 재구축"
               },
               {
-                "day": "Month 3",
+                "day": "3개월 차",
                 "text": "백업에서 볼륨 복원"
               },
               {
-                "day": "Month 4",
+                "day": "4개월 차",
                 "text": "모든 앱 재테스트"
               },
               {
-                "day": "Month 5+",
+                "day": "5개월 차 이후",
                 "text": "전환하고 기도하기"
               }
             ]
@@ -7316,7 +7316,7 @@
         "references": {
           "items": [
             {
-              "text": "AWS, “Amazon S3 Pricing: Data Transfer,” 2024. “Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.”",
+              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Amazon S3에서 인터넷으로 나가는 데이터 전송(OUT): 처음 10TB/월까지 GB당 0.09달러.\"",
               "url": "https://aws.amazon.com/s3/pricing/"
             },
             {
@@ -7506,13 +7506,13 @@
             {
               "number": "단 8%",
               "ref": 2,
-              "source": "Flexera 2024 / Thales 2025",
+              "source": "Thales 2025 Cloud Security Study",
               "text": "클라우드 데이터의 80% 이상을 암호화하는 기업의 비율"
             },
             {
               "number": "$0.09/GB",
               "ref": 3,
-              "source": "AWS S3 요금",
+              "source": "AWS S3 pricing",
               "text": "Amazon S3에서 인터넷으로 데이터를 내보낼 때(월 처음 10 TB)"
             }
           ],
@@ -7552,11 +7552,11 @@
         "references": {
           "items": [
             {
-              "text": "Flexera, \"2024 State of the Cloud Report,\" 2024. \"멀티 클라우드 사용률이 지난해 87%에서 올해 89%로 증가.\"",
+              "text": "Thales, \"2025 Cloud Security Study,\" S&P Global 451 Research 수행, 2025. \"조직의 8%만이 클라우드 데이터의 80% 이상을 암호화합니다.\"",
               "url": "https://cpl.thalesgroup.com/about-us/newsroom/thales-2025-cloud-security-study-reveals-ai-tool-sprawl-security-gap"
             },
             {
-              "text": "Thales, \"2025 Cloud Security Study,\" S&P Global 451 Research 수행, 2025. \"조직의 8%만이 클라우드 데이터의 80% 이상을 암호화합니다.\"",
+              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Amazon S3에서 인터넷으로 나가는 데이터 전송(OUT): 처음 10TB/월까지 GB당 0.09달러.\"",
               "url": "https://aws.amazon.com/s3/pricing/"
             },
             {
@@ -7711,7 +7711,7 @@
             {
               "number": "69%",
               "text": "비효율 때문에 주당 8시간 이상을 잃는 개발자의 비율",
-              "source": "DORA State of DevOps, 2024",
+              "source": "Atlassian 2024",
               "ref": 1
             }
           ],
@@ -8171,13 +8171,13 @@
             {
               "number": "$2.13M",
               "ref": 1,
-              "source": "HHS HIPAA 집행",
+              "source": "HHS HIPAA Enforcement",
               "text": "위반 범주당 연간 HIPAA 최대 과징금"
             },
             {
               "number": "€1.2B",
               "ref": 2,
-              "source": "HHS HIPAA Enforcement",
+              "source": "CMS GDPR Enforcement Tracker 2024/2025",
               "text": "2024년 한 해에만 유럽에서 부과된 GDPR 과태료"
             }
           ],
@@ -8213,11 +8213,11 @@
         "references": {
           "items": [
             {
-              "text": "IBM Security, \"Cost of a Data Breach Report 2024,\" 2024년 7월. \"2024년 데이터 침해 평균 비용이 전 세계적으로 488만 달러에 달했습니다.\"",
+              "text": "미국 보건복지부, \"HIPAA Enforcement Rule,\" 2024. \"위반 카테고리별 연간 최대 민사 제재금은 213만 4,831달러입니다.\"",
               "url": "https://www.hhs.gov/hipaa/for-professionals/compliance-enforcement/index.html"
             },
             {
-              "text": "미국 보건복지부, \"HIPAA Enforcement Rule,\" 2024. \"위반 카테고리별 연간 최대 민사 제재금은 213만 4,831달러입니다.\"",
+              "text": "CMS Law, \"GDPR Enforcement Tracker Report 2024/2025,\" 2025. \"2024년 유럽 전역에서 부과된 과징금은 총 12억 유로입니다.\"",
               "url": "https://cms.law/en/int/publication/gdpr-enforcement-tracker-report/numbers-and-figures"
             },
             {
@@ -8441,7 +8441,7 @@
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
             },
             {
-              "text": "Veeam Virtual Lab은 프로덕션 네트워크에 영향을 주지 않고 SureBackup 테스트를 위한 격리된 네트워크 환경을 생성합니다.",
+              "text": "Veeam Virtual Lab은 운영 네트워크에 영향을 주지 않고 SureBackup 테스트를 할 수 있도록 격리된 네트워크 환경을 만듭니다.",
               "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
             },
             {
@@ -9781,17 +9781,17 @@
         "alt": "명령이 휴대폰의 패스키를 기다린 뒤 프로덕션에서 한 번 실행돼요. 두 번째 줄에서는 대상이 바뀌어 승인이 무효가 되고, 화살표는 프로덕션 앞에서 멈추며, 프로덕션에는 열쇠 구멍이 보여요. 손이 닿지 않는다는 뜻이에요.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "warning",
             "text": "패스키는 명령 하나를 한 번만 승인해요",
             "mark": "key"
           },
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "대상이 바뀜: 승인 무효",
             "mark": "stop"
           },
           {
-            "tone": "done",
+            "tone": "muted",
             "text": "프로덕션은 손이 닿지 않아요",
             "empty": "no-access"
           }
@@ -9801,7 +9801,7 @@
         "alt": "모델이 요청 네 개를 보내요. 셋은 가드 앞에서 거부되고, 가드 세 개를 모두 통과한 하나만 서버에 닿아요.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "가드 세 개가 줄지어 있어요"
           },
           {
@@ -9820,7 +9820,7 @@
         "alt": "Anthropic이나 OpenAI 호환 엔드포인트 등 모델 제공업체 세 곳이 콘솔의 소켓 하나에 연결돼요. 키는 잠긴 설정 안에 머물고, Rediacc로 향하는 길은 아무 데도 이어지지 않아요.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "Anthropic 또는 모든 OpenAI 호환 엔드포인트"
           },
           {
@@ -9839,11 +9839,11 @@
         "alt": "감시 중인 저장소 목록에서 빨간 발견 항목 하나가 제안된 수정과 함께 채팅을 열어요. 사람이 휴대폰에서 승인하면 저장소에 체크 표시가 붙어요.",
         "legend": [
           {
-            "tone": "warning",
+            "tone": "failed",
             "text": "KEV와 OSV에서 발견된 항목"
           },
           {
-            "tone": "fork",
+            "tone": "progress",
             "text": "제안된 수정과 함께 열린 채팅"
           },
           {
