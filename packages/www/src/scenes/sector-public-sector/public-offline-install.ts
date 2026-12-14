@@ -34,9 +34,9 @@ export const scene: Scene = {
       w: 96,
       h: 64,
       role: 'live',
-      children: ['verified'],
     },
-    { id: 'verified', kind: 'check', x: 296, y: 52, size: 20, role: 'pass' },
+    // The check sits under the server, beside the incoming bundle, clear of the machine's slots (round 1 review).
+    { id: 'verified', kind: 'check', x: 320, y: 116, size: 20, role: 'pass' },
   ],
   edges: [
     // The bundle is carried in.
@@ -71,5 +71,5 @@ export const scene: Scene = {
   ],
   timeline: [],
   description:
-    "A connected machine outside sends a bundle into the institution's network to a server there, which shows a check; the server's line towards the internet stops short, refused.",
+    "A connected machine outside sends a bundle into the institution's network to a server there, with a check beside it; the server's line towards the internet stops short, refused.",
 };

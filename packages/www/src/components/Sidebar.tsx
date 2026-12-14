@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { INDUSTRIES_LIVE, INDUSTRIES_SEGMENT, liveSectors } from '../config/sectors';
+import { INDUSTRIES_LIVE } from '../config/sectors';
 import { useLanguage } from '../hooks/useLanguage';
 import { useTranslation } from '../i18n/react';
 import type { Language } from '../i18n/types';
 import { AccountCta } from './AccountCta';
+import { industryLinks } from './IndustriesColumn';
 
 interface SidebarProps {
   /** Locale from Navigation; authoritative on the server, where useLanguage() returns 'en'. */
@@ -134,9 +135,6 @@ const SidebarNavLink: React.FC<SidebarNavLinkProps> = ({
   </a>
 );
 
-/** The sector pages a build may show (sectors.ts): the drawer's Industries group, or none while none ships. */
-const SECTORS = INDUSTRIES_LIVE ? liveSectors() : [];
-
 const Sidebar: React.FC<SidebarProps> = ({ lang, isOpen, onClose, origin, onSearch }) => {
   const detectedLang = useLanguage();
   const currentLang = lang ?? detectedLang;
@@ -144,9 +142,6 @@ const Sidebar: React.FC<SidebarProps> = ({ lang, isOpen, onClose, origin, onSear
   const sidebarRef = useRef<HTMLElement>(null);
   const [currentPath, setCurrentPath] = useState('');
   const [currentHash, setCurrentHash] = useState('');
-  // The Industries group (the nav's side menu, IndustriesFlyout.tsx, as an expandable group): collapsed, and open
-  // on its own pages once the path is known.
-  const [industriesOpen, setIndustriesOpen] = useState(false);
 
   // The solutions accordion (6 category groups x 21 titles) is gone: the constellation is the one browse surface, so the sidebar links to it like any other top-level destination. It moved onto the homepage under `#solutions` when the `/[lang]/solutions` index route was deleted.
   const topNavItems = [
@@ -161,21 +156,9 @@ const Sidebar: React.FC<SidebarProps> = ({ lang, isOpen, onClose, origin, onSear
     { href: `/${currentLang}/for-ai-agents`, label: t('navigation.forAiAgents') },
   ];
 
-  const industryItems = INDUSTRIES_LIVE
-    ? [
-        ...SECTORS.map(({ slug, key }) => ({
-          href: `/${currentLang}/${INDUSTRIES_SEGMENT}/${slug}`,
-          label: t(`navigation.industries.sectors.${key}`),
-          exact: false,
-        })),
-        // Exact: the overview is not "current" on a sector page as well, which would mark two rows.
-        {
-          href: `/${currentLang}/${INDUSTRIES_SEGMENT}`,
-          label: t('navigation.industries.overview'),
-          exact: true,
-        },
-      ]
-    : [];
+  // The drawer's own Industries group (round 1 review fix 1: a sector is not a role), the overview first: the same
+  // links as the menu's column (IndustriesColumn.tsx), or none while no sector ships.
+  const industryItems = INDUSTRIES_LIVE ? industryLinks(currentLang, t) : [];
 
   const bottomNavItems = [
     { href: `/${currentLang}/pricing`, label: t('navigation.pricing') },
@@ -191,7 +174,6 @@ const Sidebar: React.FC<SidebarProps> = ({ lang, isOpen, onClose, origin, onSear
     requestAnimationFrame(() => {
       setCurrentPath(window.location.pathname);
       setCurrentHash(window.location.hash);
-      if (window.location.pathname.includes(`/${INDUSTRIES_SEGMENT}`)) setIndustriesOpen(true);
     });
   }, []);
 
@@ -327,55 +309,28 @@ const Sidebar: React.FC<SidebarProps> = ({ lang, isOpen, onClose, origin, onSear
                 trackLabel="sidebar-persona"
               />
             ))}
-            {INDUSTRIES_LIVE && (
-              <div>
-                <button
-                  type="button"
-                  className="sidebar-link sidebar-persona-link sidebar-industries-toggle"
-                  onClick={() => setIndustriesOpen((prev) => !prev)}
-                  tabIndex={isOpen ? 0 : -1}
-                  aria-expanded={industriesOpen}
-                  aria-controls="sidebar-industries-list"
-                  data-track="cta_click"
-                  data-track-label="sidebar-industries"
-                >
-                  {t('navigation.industries.label')}
-                  <svg
-                    className="sidebar-industries-chevron"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    aria-hidden="true"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-                <div
-                  id="sidebar-industries-list"
-                  className="sidebar-industries-list"
-                  hidden={!industriesOpen}
-                >
-                  {industryItems.map((item) => (
-                    <SidebarNavLink
-                      key={item.href}
-                      href={item.href}
-                      label={item.label}
-                      active={
-                        item.exact ? normalizePath(currentPath) === item.href : isActive(item.href)
-                      }
-                      tabbable={isOpen && industriesOpen}
-                      onLinkClick={handleLinkClick}
-                      className="sidebar-link sidebar-persona-link"
-                      trackLabel="sidebar-industry"
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
+
+          {INDUSTRIES_LIVE && (
+            <div className="sidebar-personas-group">
+              <span className="sidebar-personas-label">{t('navigation.industries.label')}</span>
+              {industryItems.map((item) => (
+                <SidebarNavLink
+                  key={item.href}
+                  href={item.href}
+                  label={item.label}
+                  // Exact for the overview: it is not "current" on a sector page as well, which would mark two rows.
+                  active={
+                    item.overview ? normalizePath(currentPath) === item.href : isActive(item.href)
+                  }
+                  tabbable={isOpen}
+                  onLinkClick={handleLinkClick}
+                  className="sidebar-link sidebar-persona-link"
+                  trackLabel="sidebar-industry"
+                />
+              ))}
+            </div>
+          )}
 
           {/* Blog, Docs, Contact */}
           {bottomNavItems.map((item) => (

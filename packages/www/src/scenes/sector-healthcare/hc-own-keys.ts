@@ -6,6 +6,8 @@
  * per-repository key is in the sector report.
  * Re-angle: backups/repo-keys shows a new key per repository and the fork sharing it; for-ceos/ceo-keys shows who
  * holds the key. This picture is about blast radius between a hospital's systems: one key, one system.
+ * Sector review r1: the systems are named left to right in the legend (the picture carries no text), and the lock and
+ * key glyphs are 32 units, not 24, so they stay readable at 390 px.
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -27,8 +29,8 @@ export const scene: Scene = {
       role: 'live',
       children: [`lock-${i}`],
     },
-    { id: `lock-${i}`, kind: 'lock', x: x + 36, y: 56, size: 24, role: 'secret' },
-    { id: `key-${i}`, kind: 'key', x: x + 36, y: 164, size: 24, role: 'secret' },
+    { id: `lock-${i}`, kind: 'lock', x: x + 32, y: 48, size: 32, role: 'secret' },
+    { id: `key-${i}`, kind: 'key', x: x + 32, y: 160, size: 32, role: 'secret' },
   ]),
   edges: [
     ...COLUMNS.map((_, i) => ({
@@ -44,7 +46,7 @@ export const scene: Scene = {
       to: 'system-1',
       means: 'denied',
       points: [
-        { x: 76, y: 176 },
+        { x: 80, y: 176 },
         { x: 128, y: 176 },
         { x: 128, y: 64 },
         { x: 140, y: 64 },
@@ -53,7 +55,7 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'live', text: 'Records, lab, imaging: three clinical systems' },
+    { role: 'live', text: 'Left to right: records (EHR), lab, imaging (PACS)' },
     { role: 'secret', mark: 'lock', text: 'Each one locked with its own key' },
     { role: 'danger', mark: 'stop', text: "One system's key cannot open the next" },
   ],

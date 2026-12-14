@@ -1912,6 +1912,49 @@ button.sp-illustration-trigger:focus-visible {
 .sp-cta-secondary:hover {
   color: var(--color-text-primary);
 }
+/* The contact-first band (SPBottomCta `contact`: sector pages and the industries overview). The contact action is
+   the filled button, the free account the brand outline beside it at the same height, and pricing and Find a
+   partner sit under both as small links. On a phone the two buttons stack at full width. */
+.sp-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+.sp-bottom-cta .sp-cta-account {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  padding: 16px 32px;
+  border-radius: var(--radius-md);
+}
+.sp-cta-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+.sp-cta-links a {
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sp-cta-links a:hover {
+  color: var(--color-text);
+}
+@media (max-width: 640px) {
+  .sp-cta-actions {
+    flex-direction: column;
+  }
+  .sp-cta-actions > a {
+    justify-content: center;
+    white-space: normal;
+  }
+}
 /* These three were translucent white and translucent green over #111113, which
    is unreadable on a light band and was already thin on the dark one. Their
    composites and what replaced them, all measured on #111113:

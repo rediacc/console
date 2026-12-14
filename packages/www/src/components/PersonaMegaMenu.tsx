@@ -4,7 +4,7 @@ import { useTranslation } from '../i18n/react';
 import '../styles/persona-mega-menu.css';
 import { INDUSTRIES_LIVE } from '../config/sectors';
 import type { Language } from '../i18n/types';
-import IndustriesFlyout from './IndustriesFlyout';
+import IndustriesColumn from './IndustriesColumn';
 
 interface PersonaMegaMenuProps {
   /** Locale from Navigation, which gets it from BaseLayout. Authoritative on the server:
@@ -99,7 +99,8 @@ const PersonaMegaMenu: React.FC<PersonaMegaMenuProps> = ({ isOpen, onToggle, onC
   const { t, to } = useTranslation(currentLang);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  // The role cards, then the Industries entry (IndustriesFlyout.tsx) when the build has one: one roving list.
+  // The role cards, then the Industries column's links (IndustriesColumn.tsx) when the build has them: one roving
+  // list.
   const cardRefs = useRef<(HTMLAnchorElement | HTMLButtonElement | null)[]>([]);
 
   const personas = to('navigation.personas') as
@@ -218,7 +219,7 @@ const PersonaMegaMenu: React.FC<PersonaMegaMenuProps> = ({ isOpen, onToggle, onC
       <div
         ref={panelRef}
         id="persona-menu-panel"
-        className="persona-menu-panel"
+        className={`persona-menu-panel${INDUSTRIES_LIVE ? ' persona-menu-panel--industries' : ''}`}
         popover="auto"
         role="menu"
         aria-label={t('navigation.builtForYou')}
@@ -261,18 +262,17 @@ const PersonaMegaMenu: React.FC<PersonaMegaMenuProps> = ({ isOpen, onToggle, onC
               </a>
             );
           })}
+          {INDUSTRIES_LIVE && (
+            <IndustriesColumn
+              lang={currentLang}
+              t={t}
+              itemRef={(idx, el) => {
+                cardRefs.current[PERSONA_CARDS.length + idx] = el;
+              }}
+              onNavigate={onClose}
+            />
+          )}
         </div>
-        {INDUSTRIES_LIVE && (
-          <IndustriesFlyout
-            lang={currentLang}
-            menuOpen={isOpen}
-            t={t}
-            entryRef={(el) => {
-              cardRefs.current[PERSONA_CARDS.length] = el;
-            }}
-            onNavigate={onClose}
-          />
-        )}
       </div>
     </div>
   );

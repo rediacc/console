@@ -76,7 +76,7 @@
         "cta": "See how it works"
       },
       "cto": {
-        "tagline": "Reduce TCO by 60%. Scale on your hardware.",
+        "tagline": "Leave a provider without converting your data. Rehearse restores on a spare machine.",
         "cta": "Schedule a Demo"
       },
       "ceo": {
@@ -9001,33 +9001,36 @@
       },
       "cardCta": "Read the page",
       "bottomCta": {
-        "title": "Start on one server",
-        "description": "Create a free Community account and run Rediacc on a machine of your own.",
+        "title": "Tell us what your sector requires",
+        "description": "We go through your machines, your rules and a first restore drill with you. Or create a free Community account and try Rediacc on a server of your own.",
         "primaryCta": "Create free account",
-        "secondary": "Find a partner"
+        "secondary": "Find a partner",
+        "contact": {
+          "label": "Talk to us"
+        },
+        "pricing": {
+          "label": "Pricing, including on-premises"
+        }
+      },
+      "proof": {
+        "title": "What you can check today",
+        "short": "Rediacc holds no ISO 27001, SOC 2 or C5 certification yet; each sector page lists what you can check today."
       }
     },
     "sectorPages": {
       "publicSector": {
         "meta": {
-          "title": "For the Public Sector: Your Own Machines, Even Offline | Rediacc",
-          "description": "For ministries, agencies and municipalities: the account server, portal and applications run on machines the institution controls, install and renew with no internet link, and keep their data when a machine fails.",
+          "title": "For the public sector: your own machines, even offline | Rediacc",
+          "description": "For ministries, agencies and municipalities: the account server, portal and applications run on machines the institution controls, install and renew with no internet link once installed, and keep their data on storage that outlives a server.",
           "keywords": "public sector, government, municipality, ministry, self-hosted, on-premise, air-gapped, offline install, data sovereignty, NIS2"
         },
         "hero": {
-          "title": "Your own machines, your own keys. No internet needed.",
-          "line": "The account server, its portal and every application run on machines the institution controls. Each application is encrypted with its own key, and a failed machine does not take the data with it."
+          "title": "Your own machines, no internet link, and data that outlives a server",
+          "line": "The account server that issues licenses, its portal and every application run on machines the institution controls, and need no internet link once installed."
         },
         "worry": "Our records must survive when one of our servers dies.",
         "card": {
           "line": "Runs on the institution's own machines, installs and renews with no internet link, and keeps the data when a machine fails."
-        },
-        "bottomCta": {
-          "title": "Start on one server",
-          "description": "Create a free Community account, then install the account server on a machine of your own. Institutions usually buy through a partner.",
-          "primaryCta": "Create free account",
-          "secondary": "Find a partner",
-          "command": "rdc server install server-1 --domain accounts.example.com --owner owner@example.com --yes"
         },
         "problem": {
           "title": "Public services must stay in the country, stay up, and stand up to the law",
@@ -9045,28 +9048,28 @@
               },
               {
                 "day": "Step 3",
-                "text": "Lawyers ask who could be ordered to hand the data over"
-              },
-              {
-                "day": "Step 4",
-                "text": "A server fails with the data on its own disk"
-              },
-              {
-                "day": "Step 5",
-                "text": "Services wait while a backup is found and restored"
+                "text": "Legal reviews whether a foreign parent can be compelled to disclose the data (US CLOUD Act)"
               }
             ],
             "newLabel": "With Rediacc",
             "newSteps": [
               "Install from a signed bundle",
               "Renew by a file carried by hand",
-              "Move storage when a machine fails"
+              "Keep the keys and the data on the institution's machines"
             ]
-          }
+          },
+          "statCallouts": [
+            {
+              "number": "38.2%",
+              "text": "of the 4,875 incidents ENISA analysed in the EU from July 2024 to June 2025 targeted public administration, more than any other sector",
+              "source": "ENISA Threat Landscape 2025",
+              "ref": 3
+            }
+          ]
         },
         "techDiff": {
           "title": "How Rediacc runs inside an institution",
-          "description": "The account server that issues licenses runs on the institution's own machine, with its web portal and the CLI downloads. With no internet link, installs and upgrades come from a signed bundle and the license renews by a file. Each application is encrypted with its own key.",
+          "description": "What changes when the service runs inside the institution's network instead of at a provider.",
           "traditionalLabel": "Hosted service",
           "rediaccLabel": "Rediacc (on your machines)",
           "rows": [
@@ -9076,71 +9079,79 @@
             },
             {
               "traditional": "Installs and updates come over the internet",
-              "rediacc": "Install and upgrade from a signed bundle; the install calls nothing outside"
+              "rediacc": "Installs and upgrades arrive in a signed bundle, carried in"
             },
             {
               "traditional": "License checks need a live connection",
-              "rediacc": "A signed renewal file carried by hand; licenses keep being issued meanwhile"
+              "rediacc": "Renewal by a signed file, with no live connection"
             },
             {
               "traditional": "Account email goes through the provider's mail service",
-              "rediacc": "Account email goes through your own mail server, such as Exchange or Postfix"
-            },
-            {
-              "traditional": "Data tied to the machine it runs on",
-              "rediacc": "Shared storage moves to a healthy machine, or a copy waits on another server"
+              "rediacc": "Account email can go through your own mail server, such as Exchange or Postfix"
             }
           ]
         },
         "mechanism": {
-          "note": "The account server, its web portal and the CLI downloads run on a machine the institution controls, and that server issues each machine's license. Its signing keys are made on that server and leave it only in a recovery file the institution keeps."
+          "note": "The account server (Rediacc's sign-in and license service), its web portal and the CLI downloads run on a machine the institution controls, and that server issues each machine's license. Its signing keys are made on that server and leave it only in a recovery file the institution keeps."
         },
         "howItWorks": {
           "title": "Bring it in, run it, keep it running",
           "steps": [
             {
               "title": "Build the bundle",
-              "description": "On a machine with internet access, build a signed bundle of the server and the CLI. Carry it into the institution's network, and carry its signer fingerprint (what the signature is checked against) by another path.",
+              "description": "On a machine with internet access, build a signed bundle. Carry it into the institution's network, and carry its signer fingerprint (what the signature is checked against) by another path.",
               "icon": "package",
-              "command": "rdc server bundle --out ./bundle --arch amd64"
+              "command": "rdc server bundle --out ./bundle --arch amd64 --with-cli linux-x64"
             },
             {
               "title": "Install with no internet",
-              "description": "The install checks the bundle first and calls nothing outside. The license certificate is made once on a connected machine and carried in as a file.",
-              "icon": "server",
-              "command": "rdc server install server-1 --domain accounts.example.com --offline --bundle ./bundle --signer <fingerprint>"
+              "description": "The install stops at the license step and writes a request file. A connected machine turns that file into the license certificate, which is carried back in.",
+              "icon": "server"
             },
             {
-              "title": "Keep the data when a machine fails",
-              "description": "Shared storage, spread over several disks and machines, moves to a healthy machine with one command. A copy of an application can also wait on another server.",
-              "icon": "layers",
-              "command": "rdc datastore attach ds-city-1 --to city-2"
+              "title": "Run the applications",
+              "description": "Each department's application runs on the institution's servers from its Docker Compose file, in storage of its own.",
+              "icon": "layers"
             }
           ]
         },
         "comparison": {
-          "title": "Rediacc beside a sovereign cloud and an EU backup service",
-          "description": "A sovereign cloud region keeps data in Europe, and an EU backup service has no US parent. Rediacc runs on the institution's own machines, also with no internet link. Cells come from each vendor's documentation, listed under Sources.",
+          "title": "Rediacc beside a sovereign cloud and an on-premises platform",
+          "description": "AWS European Sovereign Cloud is a cloud region run for EU customers; Proxmox VE is open-source virtualisation an institution runs on its own servers. Each does things the others do not. Cells come from each vendor's documentation, listed under Sources.",
           "capabilityLabel": "Capability",
           "features": [
             {
-              "name": "Runs on the institution's own machines",
-              "values": ["cross", "cross", "rediacc"],
-              "refs": [3, 4, 0]
+              "name": "Where it runs",
+              "values": [
+                "An AWS region in Brandenburg, Germany",
+                "The institution's machines",
+                "The institution's machines"
+              ],
+              "refs": [5, 8, 0]
             },
             {
               "name": "Installs and renews with no internet link",
-              "values": ["cross", "cross", "Signed bundle and file"],
-              "refs": [3, 4, 0]
+              "values": ["A cloud service, used over a network", "check", "Signed bundle and file"],
+              "refs": [5, 8, 0]
             },
             {
-              "name": "Who runs the servers",
+              "name": "Run and patched for the institution",
               "values": [
-                "AWS, through German subsidiaries",
-                "Keepit, in the EU",
-                "The institution"
+                "check",
+                "The institution, with paid support",
+                "The institution's own team"
               ],
-              "refs": [3, 5, 0]
+              "refs": [5, 7, 0]
+            },
+            {
+              "name": "Runs Windows and other virtual machines",
+              "values": ["A full cloud service portfolio", "check", "Linux containers only"],
+              "refs": [5, 7, 0]
+            },
+            {
+              "name": "Security certifications",
+              "values": ["SOC 2, C5 and seven ISO", "None on its product page", "None yet"],
+              "refs": [6, 7, 0]
             }
           ]
         },
@@ -9155,71 +9166,124 @@
               "url": "https://gdpr-info.eu/art-32-gdpr/"
             },
             {
-              "text": "AWS European Sovereign Cloud, GA 15 January 2026: cloud infrastructure located in the EU, operated under four German GmbHs. The US-headquartered parent (Amazon.com Inc.) remains subject to the CLOUD Act.",
-              "url": "https://aws.amazon.com/government-education/european-sovereign-cloud/"
+              "text": "ENISA Threat Landscape 2025, 1 October 2025: 4,875 incidents from 1 July 2024 to 30 June 2025; public administration the most targeted sector (38.2%), its rise driven mostly by hacktivist DDoS attacks.",
+              "url": "https://www.enisa.europa.eu/news/etl-2025-eu-consistently-targeted-by-diverse-yet-convergent-threat-groups"
             },
             {
-              "text": "Keepit A/S, Copenhagen. SaaS-only backup for Microsoft 365, Salesforce, and Google Workspace. EU-incorporated, no US parent. Does not back up self-hosted or on-prem workloads.",
-              "url": "https://keepit.com"
+              "text": "18 U.S.C. 2713 (CLOUD Act, 2018): a US provider must disclose data in its possession, custody or control whether it is located inside or outside the United States.",
+              "url": "https://www.law.cornell.edu/uscode/text/18/2713"
             },
             {
-              "text": "Keepit data residency policy: customer data stored exclusively in EU datacentres (Frankfurt, Amsterdam, Copenhagen). SaaS-only model with EU-only operator and EU-only storage.",
-              "url": "https://www.keepit.com/trust/"
+              "text": "AWS European Sovereign Cloud: first region in Brandenburg, Germany; operated by EU residents under a parent company and three German subsidiaries (GmbH); a cloud managed, operated and secured in the EU with a full service portfolio.",
+              "url": "https://www.aws.eu/"
+            },
+            {
+              "text": "AWS Security Blog: \"AWS European Sovereign Cloud achieves first compliance milestone: SOC 2 and C5 reports plus seven ISO certifications\".",
+              "url": "https://aws.amazon.com/blogs/security/aws-european-sovereign-cloud-achieves-first-compliance-milestone-soc-2-and-c5-reports-plus-seven-iso-certifications/"
+            },
+            {
+              "text": "Proxmox VE (Proxmox Server Solutions GmbH, Vienna): an open-source server management platform with KVM virtual machines for Windows and Linux and Linux containers, and commercial support; the product page names no security certification.",
+              "url": "https://www.proxmox.com/en/products/proxmox-virtual-environment/overview"
+            },
+            {
+              "text": "Proxmox Offline Mirror, offline subscription keys: manages subscription keys for air-gapped systems; the subscription information is carried to the offline system on a medium.",
+              "url": "https://pom.proxmox.com/offline-keys.html"
             }
           ]
         },
         "rows": {
           "offlineInstall": {
             "heading": "Installs and upgrades with no internet link",
-            "body": "A signed bundle, built on a connected machine, is carried into the institution's network. The install checks it first and calls nothing outside, and upgrades arrive the same way."
+            "body": "A signed bundle, built on a connected machine, is carried into the institution's network. The install checks its signature first and calls nothing outside, and upgrades arrive the same way."
           },
           "licenseByHand": {
             "heading": "The license renews by a file carried by hand",
-            "body": "A signed renewal file goes out by USB or encrypted email, and the new certificate comes back the same way. The server keeps issuing licenses while the file travels."
+            "body": "A signed renewal file goes out by USB or encrypted email and the new certificate comes back the same way, while the server keeps issuing licenses. A renewal lasts up to 180 days on Business and 365 days on Custom."
           },
           "departmentKeys": {
             "heading": "Departments share a server, not keys",
-            "body": "Each application is encrypted with its own key, and it runs with its own storage, containers and local addresses; connections from other applications on the machine are refused. One department's application cannot read another's."
+            "body": "Each application's storage is encrypted with its own key, and a direct connection from one application to another's local addresses on the machine is refused by default. What an application publishes on purpose, such as its web address, still reaches it."
           },
           "machineFails": {
-            "heading": "A failed machine does not take the data with it",
-            "body": "Shared storage, spread over several disks and machines, moves to a healthy machine with one command. Without it, a copy of an application can wait on another server, ready to be restored there."
+            "heading": "When a machine fails, its storage goes to another",
+            "body": "Data on shared storage, spread over other disks and machines, is not on the failed machine's own disk, so the team attaches it to a healthy one. Without shared storage, a copy pushed earlier to another server can be started there."
           }
+        },
+        "bottomCta": {
+          "title": "Plan an install with no internet link",
+          "description": "Tell us about the network and the servers, and we plan the offline install with you. Or try Rediacc first on one connected server with a free Community account; institutions usually buy through a partner.",
+          "contact": {
+            "label": "Plan an offline install with us"
+          },
+          "primaryCta": "Create free account",
+          "secondary": "Find a partner",
+          "pricing": {
+            "label": "On-premises pricing"
+          },
+          "command": "rdc server install server-1 --domain accounts.example.com --offline --bundle ./bundle --signer <fingerprint> --tls-cert host.crt --tls-key host.key"
+        },
+        "whatItIs": "Rediacc runs containerised applications on Linux servers the institution owns, each application's data encrypted with its own key, backed up and movable between machines; it is not a hosted service, and Windows servers stay outside it.",
+        "requirements": {
+          "title": "What you need",
+          "text": "The rdc tool on a workstation, and a Linux server it reaches over SSH, with a sudo user and at least 20 GB of free disk. The bundle carries Rediacc's server images, its machine software and the rdc tool; Docker and the standard Linux tools must already be on the server, from the institution's own package mirror, with a TLS certificate for the server's name.",
+          "command": "",
+          "linkLabel": "Read the offline install guide",
+          "href": "/docs/on-premise-offline"
+        },
+        "proof": {
+          "title": "What you can check today",
+          "items": [
+            {
+              "label": "Certifications",
+              "text": "Rediacc holds no ISO 27001, SOC 2 or C5 certification today. The controls it supplies are listed per row above, with their sources."
+            },
+            {
+              "label": "Data processing agreement",
+              "text": "GDPR Article 28 terms for business customers: instructions, security, subprocessors, transfers, breach notice and deletion.",
+              "href": "/{lang}/data-processing-agreement"
+            },
+            {
+              "label": "Where the data lives",
+              "text": "Installed on premises, applications, their data and their keys stay on the institution's machines. The renewal file carried out holds the license chain position, not application data."
+            },
+            {
+              "label": "With no internet link",
+              "text": "Running on the institution's premises with no internet link is part of the Business and Custom plans.",
+              "href": "/{lang}/pricing"
+            },
+            {
+              "label": "Open formats",
+              "text": "Each application's data is a LUKS2 disk image, the standard Linux disk encryption, and its services are described in Docker Compose files."
+            }
+          ]
         }
       },
       "healthcare": {
         "meta": {
-          "title": "For Hospitals and Clinics: Clinical Systems Apart, Restores Rehearsed | Rediacc",
-          "description": "Rediacc for hospitals, clinic groups and health networks: each clinical system encrypted with its own key on your own servers, backups a ward server cannot delete, and restores rehearsed beside the live system.",
-          "keywords": "hospital, clinic, health network, patient records, HIPAA Security Rule, GDPR health data, encrypted backups, restore drill, self-hosted"
+          "title": "For Hospitals and Clinics: Each System Under Its Own Key, Restores Rehearsed | Rediacc",
+          "description": "Rediacc for hospitals, clinic groups and health networks: clinical applications in Linux containers on your own servers, each encrypted with its own key, backups a department server cannot delete, and restores rehearsed beside the live system.",
+          "keywords": "hospital, clinic, health network, patient records, HIPAA Security Rule, contingency plan, GDPR health data, encrypted backups, restore drill, self-hosted"
         },
         "hero": {
-          "title": "Clinical systems locked apart. Restores rehearsed.",
-          "line": "Rediacc runs your record, lab and imaging systems on your own servers, each encrypted with its own key. Backups leave encrypted, and a restore can be rehearsed on a copy while the live system serves."
+          "title": "Each clinical system under its own key. Restores rehearsed.",
+          "line": "Your record, lab and imaging applications on your own servers, each encrypted with its own key. Backups leave encrypted, and a restore can be rehearsed on a copy while the live system serves."
         },
         "worry": "Can our patient records come back after an attack?",
         "card": {
-          "line": "Each clinical system encrypted with its own key, backups a ward server cannot delete, and restores rehearsed on a copy."
-        },
-        "bottomCta": {
-          "title": "Rehearse your first restore",
-          "description": "Create a free Community account, run Rediacc on a server of your own, and restore a backup beside the live system.",
-          "primaryCta": "Create free account",
-          "secondary": "Talk to us",
-          "command": "rdc backup restore ehr@ward-1 -m ward-1 --as ehr-drill --up"
+          "line": "Each clinical system encrypted with its own key, backups a department server cannot delete, and restores rehearsed on a copy."
         },
         "howItWorks": {
           "title": "Lock each system, guard the backups, rehearse the restore",
           "steps": [
             {
               "title": "Lock each system",
-              "description": "Each clinical system is a repository: its containers, data and settings in one disk image, encrypted with LUKS (the standard Linux disk encryption) under a key of its own. The key stays in your config.",
+              "description": "Each clinical system is a repository: one disk image holding its containers, data and settings, encrypted with LUKS, the standard Linux disk encryption. The key is made for that system alone and stays in your config.",
               "icon": "lock",
-              "command": "rdc repo create ehr -m ward-1 --size 100G"
+              "command": "rdc repo create ehr -m hospital-1 --size 100G"
             },
             {
               "title": "Guard the backups",
-              "description": "Backups upload only encrypted data. A ward server can add backups but cannot delete them, and an admin's delete waits 7 days by default.",
+              "description": "Backups upload only encrypted data, under keys Rediacc does not hold. A department server can add backups but cannot delete them.",
               "icon": "shield",
               "command": "rdc backup snapshot ehr"
             },
@@ -9227,13 +9291,13 @@
               "title": "Rehearse the restore",
               "description": "Restore last night's backup beside the live system as a separate copy, and check that it comes up healthy. The wards keep working on the original.",
               "icon": "refresh",
-              "command": "rdc backup restore ehr@ward-1 -m ward-1 --as ehr-drill --up"
+              "command": "rdc backup restore ehr@hospital-1 -m hospital-1 --as ehr-drill --up"
             }
           ]
         },
         "problem": {
-          "title": "Health data needs the strictest care, and the wards cannot stop for a restore.",
-          "description": "The HIPAA Security Rule lists access control, audit controls, integrity and encryption among its technical safeguards. GDPR treats health data as a special category and names encryption and a timely restore after an incident among its security measures. Rediacc supplies technical controls for these; the risk analysis, policies and agreements stay with the hospital.",
+          "title": "Ransomware hit two in three healthcare organisations surveyed in 2024, and the wards cannot stop for a restore.",
+          "description": "The HIPAA Security Rule asks for a contingency plan with data backup, disaster recovery and testing of those plans, and lists access control, audit controls, integrity and encryption among its technical safeguards. GDPR treats health data as a special category and names encryption and a timely restore after an incident among its security measures. Rediacc supplies technical controls for some of these: each system encrypted under its own key, backups a server cannot delete, and restore drills. The risk analysis, policies, agreements and the audit of who opens a patient record stay with the hospital and its clinical systems.",
           "timeline": {
             "oldLabel": "Shared servers, untested restores",
             "oldSteps": [
@@ -9257,15 +9321,29 @@
             "newLabel": "With Rediacc",
             "newSteps": [
               "Each system under its own key",
-              "Backups a ward server cannot delete",
+              "Backups a department server cannot delete",
               "Restore rehearsed on a copy"
             ]
-          }
+          },
+          "statCallouts": [
+            {
+              "number": "22%",
+              "text": "of healthcare organisations hit by ransomware fully recovered within a week",
+              "source": "Sophos 2024, 402 organisations",
+              "ref": 5
+            },
+            {
+              "number": "95%",
+              "text": "of those hit said attackers tried to compromise their backups",
+              "source": "Sophos 2024",
+              "ref": 5
+            }
+          ]
         },
         "techDiff": {
           "title": "How the systems stay apart, in plain words",
           "description": "Each clinical system is a repository: one disk image, encrypted with LUKS under its own key and run by its own Docker engine. Remote work runs over SSH (encrypted remote login), and backups carry only encrypted data.",
-          "traditionalLabel": "A typical shared server",
+          "traditionalLabel": "Systems sharing one server and one backup job",
           "rediaccLabel": "Rediacc on your servers",
           "rows": [
             {
@@ -9273,12 +9351,12 @@
               "rediacc": "Each system has its own encrypted disk image and its own key, made by the rdc command-line tool and kept in your config"
             },
             {
-              "traditional": "Systems share one container engine",
-              "rediacc": "Each system runs its own Docker engine and storage; a connection to another system's internal addresses is refused"
+              "traditional": "Systems share one container engine and reach each other's ports directly",
+              "rediacc": "Each system runs its own Docker engine. Another system's internal addresses are refused; it is reached only through a port or HTTPS route it publishes on the server's address, such as an HL7 or DICOM port"
             },
             {
               "traditional": "The backup job can also delete backups",
-              "rediacc": "A server can add backups, not delete them; an admin's delete waits 7 days by default and can be undone"
+              "rediacc": "A server can add backups, not delete them; an admin's delete waits and can be undone"
             },
             {
               "traditional": "Changes made straight on the live system",
@@ -9286,7 +9364,7 @@
             },
             {
               "traditional": "Who did what is spread over many servers",
-              "rediacc": "One activity log of sign-ins, API tokens, licensing and machine operations, for one person or the whole organization, filtered by team"
+              "rediacc": "One activity log of sign-ins, API tokens, licensing and machine operations, filtered by team. It does not record who opened a patient record: that stays in the clinical system's own audit trail"
             }
           ]
         },
@@ -9295,6 +9373,10 @@
         },
         "references": {
           "items": [
+            {
+              "text": "45 CFR 164.308(a)(7), Contingency plan (HIPAA Security Rule): a data backup plan, a disaster recovery plan, an emergency mode operation plan, and testing and revision procedures.",
+              "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.308"
+            },
             {
               "text": "45 CFR 164.312, Technical safeguards (HIPAA Security Rule): access control, including encryption and decryption (a), audit controls (b), integrity (c), person or entity authentication (d) and transmission security (e).",
               "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312"
@@ -9306,48 +9388,138 @@
             {
               "text": "GDPR Art. 32, Security of processing: \"the pseudonymisation and encryption of personal data\" and \"the ability to restore the availability and access to personal data in a timely manner in the event of a physical or technical incident\".",
               "url": "https://gdpr-info.eu/art-32-gdpr/"
+            },
+            {
+              "text": "Sophos, The State of Ransomware in Healthcare 2024 (402 healthcare organisations, surveyed January to February 2024): 67% hit by ransomware in the past year, 22% of those hit fully recovered in a week or less, 95% said attackers tried to compromise their backups.",
+              "url": "https://www.sophos.com/en-us/press/press-releases/2024/09/two-thirds-healthcare-organizations-hit-ransomware-four-year-high"
+            },
+            {
+              "text": "Veeam Backup & Replication 13 User Guide, Workloads: Microsoft Hyper-V, VMware vSphere and Microsoft Windows computers among the protected platforms.",
+              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/platform_support.html"
+            },
+            {
+              "text": "Veeam Backup & Replication 13 User Guide, How Immutability Works: backup files on a hardened repository cannot be deleted or modified for a set period of 7 to 9999 days.",
+              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository_immutability.html"
+            },
+            {
+              "text": "Veeam Backup & Replication 13 User Guide, Using SureBackup: runs machines from backup in an isolated environment and tests the live applications.",
+              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/recovery_verification_surebackup_job.html"
             }
           ]
+        },
+        "bottomCta": {
+          "title": "Plan your first restore drill",
+          "description": "Talk to us about a drill on one clinical system, or create a free Community account and rehearse a restore on a server of your own.",
+          "contact": {
+            "label": "Plan a restore drill with us"
+          },
+          "primaryCta": "Create free account",
+          "secondary": "How restore checks work",
+          "pricing": {
+            "label": "On-premises pricing"
+          },
+          "command": "rdc backup verify ehr --restore-test"
         },
         "rows": {
           "ownKeys": {
             "heading": "One system's key opens that system only",
-            "body": "The record, lab and imaging systems are each encrypted with a key of their own. A key taken from one of them does not open the others."
+            "body": "The record (EHR), lab and imaging (PACS) systems are each encrypted with a key of their own. A key taken from one of them does not open the others."
           },
           "apart": {
-            "heading": "Systems on one server run apart",
-            "body": "Each clinical system runs its own Docker engine and storage. The server refuses a connection from one system to another's internal addresses."
+            "heading": "Systems on one server talk only through the ports they publish",
+            "body": "Each clinical system runs its own Docker engine, and the server refuses a connection to another system's internal addresses. Results still flow through the ports a system publishes on the server's address, such as an HL7 or DICOM port, which your firewall governs like any other."
           },
           "noWipe": {
-            "heading": "Ransomware on a ward server cannot wipe the backups",
-            "body": "A server can add backups but cannot delete them. A delete from an admin waits 7 days by default and can be undone in that time."
+            "heading": "Ransomware on a department server cannot wipe the backups",
+            "body": "A server can add backups but not delete them, and every backup delete, even from a stolen admin account, waits 7 days by default, as does shortening that wait. Owners and admins are mailed at once and can undo it; the storage itself does not lock the files, so a delete nobody notices goes through."
           }
+        },
+        "whatItIs": "Rediacc runs clinical applications packaged as Linux containers on servers you own, each in its own encrypted disk image, and backs them up and restores them; it is not a record system and does not run Windows virtual machines, so a vendor-installed EHR on Windows keeps its own platform and backup.",
+        "comparison": {
+          "title": "Rediacc beside a virtual machine backup product",
+          "description": "Most hospitals back up their Windows servers and virtual machines with a product such as Veeam, and it stays the right tool for those. Rediacc covers clinical applications that run in Linux containers. Veeam's cells come from its own user guide, listed under Sources.",
+          "capabilityLabel": "Capability",
+          "features": [
+            {
+              "name": "Backs up Windows servers and virtual machines (Hyper-V, VMware)",
+              "values": ["check", "cross"],
+              "refs": [6, 0]
+            },
+            {
+              "name": "Backup files locked on the storage itself, even against an admin",
+              "values": ["check", "cross"],
+              "refs": [7, 0]
+            },
+            {
+              "name": "Starts a backup apart from production and tests it running",
+              "values": ["check", "rediacc"],
+              "refs": [8, 0]
+            }
+          ]
+        },
+        "proof": {
+          "title": "What you can check today",
+          "items": [
+            {
+              "label": "Certifications",
+              "text": "Rediacc holds no ISO 27001, SOC 2 or C5 certification today, and publishes no HIPAA business associate agreement."
+            },
+            {
+              "label": "Data processing agreement",
+              "text": "A GDPR Article 28 agreement is published. Rediacc does not process the data on your servers, and hosted backups are encrypted with keys it does not hold.",
+              "href": "/{lang}/data-processing-agreement"
+            },
+            {
+              "label": "Where data lives",
+              "text": "Patient data stays on your servers. The account service and the hosted backup store run on the subprocessors the agreement names, and backups reach them already encrypted."
+            },
+            {
+              "label": "On your premises",
+              "text": "The account server can run on a machine of your own with no internet connection, renewed by a signed file every 6 or 12 months on the Business and Custom plans."
+            },
+            {
+              "label": "Open formats",
+              "text": "Each system is a standard LUKS disk image holding ordinary Docker containers and files, so its data opens with common Linux tools and its key."
+            },
+            {
+              "label": "Service level",
+              "text": "Paid plans carry a 99.5% monthly availability commitment for the account portal and API. Your servers and clinical systems keep running while that service is down.",
+              "href": "/{lang}/service-level-agreement"
+            }
+          ]
         }
       },
       "financialServices": {
         "meta": {
-          "title": "For Banks and Financial Services: Test Recovery on a Copy | Rediacc",
-          "description": "Rediacc for banks, payment firms, fintechs and insurers: resilience tests on a full copy of production while production serves, applications on your own machines, and tighter sign-in.",
-          "keywords": "bank, fintech, payments, insurance, operational resilience, DORA, resilience testing, recovery testing, self-hosted, on-premise"
+          "title": "For banks and financial services: test recovery on a copy | Rediacc",
+          "description": "Rediacc for banks, payment and e-money institutions and insurers: recovery tests on a working copy of production while production serves, applications on your own machines, and tighter sign-in.",
+          "keywords": "bank, payment institution, e-money, insurance, operational resilience, DORA, resilience testing, recovery testing, self-hosted, on-premises"
         },
         "hero": {
           "title": "Test recovery on a copy of production, not on production",
-          "line": "For banks, payment firms, fintechs and insurers: each resilience test runs on a full copy of a live application while the original keeps serving, on machines you own."
+          "line": "For banks, payment and e-money institutions and insurers: each resilience test runs on a full working copy of a live application, which shares the original's disk blocks until either one changes, while the original keeps serving."
         },
         "worry": "Our recovery test must not put payments at risk.",
         "card": {
-          "line": "Resilience tests on a full copy of production while it serves, on machines you own."
-        },
-        "bottomCta": {
-          "title": "Run the first recovery test on a copy",
-          "description": "Fork one application, test the copy and keep production serving. Create a free Community account, no sales call.",
-          "primaryCta": "Create free account",
-          "secondary": "Find a partner",
-          "command": "rdc repo fork payments --tag drill --up"
+          "line": "Recovery tests run on a working copy of production while payments keep serving. Applications stay on machines you own, and every member can be required to use a second factor."
         },
         "problem": {
           "title": "A recovery test on production risks the payments it is meant to protect",
-          "description": "DORA, the EU's Digital Operational Resilience Act, asks banks, payment firms and insurers to test that they can recover from ICT disruption and to manage their dependence on ICT providers. Testing on production puts live payments at risk; testing on a staging system weeks behind production proves little.",
+          "description": "DORA, the EU's Digital Operational Resilience Act, requires banks, payment and e-money institutions, insurers and other financial entities to test that they can respond to and recover from ICT disruption. Testing on production puts live payments at risk, and a staging system may no longer match production.",
+          "statCallouts": [
+            {
+              "number": "At least yearly",
+              "source": "DORA Art. 11(6)",
+              "ref": 1,
+              "text": "how often DORA requires the ICT response and recovery plans to be tested"
+            },
+            {
+              "number": "64 ms",
+              "source": "Rediacc forking tutorial, recorded run",
+              "ref": 6,
+              "text": "to copy the data of a 2 GB application into its working copy"
+            }
+          ],
           "timeline": {
             "oldLabel": "A recovery test today",
             "oldSteps": [
@@ -9365,7 +9537,7 @@
               },
               {
                 "day": "Step 4",
-                "text": "Or test on production and hope"
+                "text": "Or test on production inside the window"
               }
             ],
             "newLabel": "With Rediacc",
@@ -9373,35 +9545,35 @@
           }
         },
         "techDiff": {
-          "title": "How Rediacc supports a resilience programme",
-          "description": "Rediacc runs each application with its data as an encrypted repository on machines you choose. It supplies technical controls and test evidence; classifying incidents, filing reports and keeping the register of ICT providers stay with the institution.",
-          "traditionalLabel": "Typical setup",
-          "rediaccLabel": "Rediacc",
+          "title": "DORA and NIS2: what Rediacc supplies and what stays with the bank",
+          "description": "Rediacc supplies technical controls and test evidence for the applications it runs. The test programme, classifying and reporting incidents, and the register of ICT providers stay with the institution.",
+          "traditionalLabel": "Article",
+          "rediaccLabel": "Rediacc supplies; the bank keeps",
           "rows": [
             {
-              "traditional": "Resilience tests on a staging system that lags production",
-              "rediacc": "Tests on a fork: a full copy of the live application, made on the same machine while production serves"
+              "traditional": "DORA Art. 9, protection and prevention",
+              "rediacc": "Rediacc: each application's data encrypted at rest with LUKS, its own local addresses, address-bound API tokens and required two-factor sign-in. The bank: its access policy and who holds which keys."
             },
             {
-              "traditional": "Applications and their data at a hosting provider",
-              "rediacc": "Applications and their data on your machines; the account service can run there too"
+              "traditional": "DORA Art. 11 and 12, response, recovery and backups",
+              "rediacc": "Rediacc: encrypted backups to stores the bank chooses, a delete that waits up to 30 days and can be undone, and restore tests that can run on another machine. The bank: the backup policy, recovery time and point objectives, and a restore system kept apart from the source."
             },
             {
-              "traditional": "Disks encrypted by the host, if at all",
-              "rediacc": "Each repository encrypted at rest with LUKS, standard Linux disk encryption, with its own local addresses that other applications cannot connect to"
+              "traditional": "DORA Art. 24 to 27, resilience testing",
+              "rediacc": "Rediacc: a working copy of a live application to test on while production serves. The bank: the test programme, independent testers, threat-led tests on live systems and fixing what they find."
             },
             {
-              "traditional": "A compromised server can wipe its own backups",
-              "rediacc": "A machine cannot delete its backups; a delete waits a window you set, up to 30 days, and can be undone"
+              "traditional": "DORA Art. 28 to 30, ICT third-party risk",
+              "rediacc": "Rediacc: application data on the bank's machines, and an account service that can run there too. The bank: the register of information, the contracts and the exit plan."
             },
             {
-              "traditional": "Long-lived API keys that work from anywhere",
-              "rediacc": "API tokens bound to the address of their first request; two-factor sign-in can be required for everyone"
+              "traditional": "NIS2 Art. 21, risk management measures",
+              "rediacc": "Rediacc: encryption, access control, backups and an activity log of sign-ins, tokens and machine commands. The bank: the risk analysis, incident handling and reporting."
             }
           ]
         },
         "mechanism": {
-          "note": "A fork is a full copy of a repository (an application with its data), made on the same machine while the original keeps serving, with its own local addresses. The copy holds production data, so the same access rules apply to it as to production; delete it when the test is done."
+          "note": "A fork is a full working copy of a repository (an application with its data) that shares the original's disk blocks until either one changes, so making it copies no data and production keeps serving. It runs on the same machine and shares its processor and disk while the test runs; it holds production data, so the same access rules apply, and masking personal data in it is the bank's own step, for example in the application's start script."
         },
         "howItWorks": {
           "title": "Back up, test on a copy, clean up",
@@ -9413,14 +9585,14 @@
               "command": "rdc backup snapshot payments"
             },
             {
-              "title": "Test on a full copy",
-              "description": "Fork the live application and start the copy beside it. The resilience test runs against the copy while production serves.",
+              "title": "Test on a working copy",
+              "description": "Fork the live application and run the resilience test against the copy.",
               "icon": "copy",
               "command": "rdc repo fork payments --tag drill --up"
             },
             {
               "title": "Check, then clean up",
-              "description": "Run the copy's health checks and keep the results for the test report. Then delete the copy.",
+              "description": "Keep the copy's check results for the test report, then delete the copy.",
               "icon": "clipboard-check",
               "command": "rdc repo delete payments:drill"
             }
@@ -9429,11 +9601,11 @@
         "references": {
           "items": [
             {
-              "text": "Regulation (EU) 2022/2554 on digital operational resilience for the financial sector (DORA): Art. 11 response and recovery, Art. 24 to 27 resilience testing, Art. 28 to 30 ICT third-party risk.",
+              "text": "Regulation (EU) 2022/2554 on digital operational resilience for the financial sector (DORA): Art. 9 protection, Art. 11 response and recovery (11(6): tests at least yearly), Art. 12 backups and restoration, Art. 24 to 27 resilience testing, Art. 28 to 30 ICT third-party risk.",
               "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
             },
             {
-              "text": "Directive (EU) 2022/2555 (NIS2): banking and financial market infrastructures are listed sectors in Annex I.",
+              "text": "Directive (EU) 2022/2555 (NIS2): Art. 21 cybersecurity risk management measures; banking and financial market infrastructures are listed sectors in Annex I.",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
             },
             {
@@ -9447,26 +9619,92 @@
             {
               "text": "Rediacc documentation, \"Organization Security\" and \"Account Security & API\": required two-factor sign-in and address-bound API tokens.",
               "url": "https://www.rediacc.com/en/docs/organization-security"
+            },
+            {
+              "text": "Rediacc documentation, \"Forking\" tutorial: in the recorded run, the data of the tutorial's 2 GB repository copied into its fork in 64 ms.",
+              "url": "https://www.rediacc.com/en/docs/tutorial-forking"
+            },
+            {
+              "text": "Rediacc documentation, \"Backup retention\": a delete waits a window of 0 to 30 days and can be undone; the account server enforces it, so it is delayed deletion, not WORM storage.",
+              "url": "https://www.rediacc.com/en/docs/backup-restore-retention"
+            },
+            {
+              "text": "Rediacc documentation, \"Networking Rules\": a fork's connections to its parent's addresses reach the fork's own services, never the parent's.",
+              "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
+            },
+            {
+              "text": "Rediacc documentation, \"Repository limits\", Fork egress: a new fork reaches only container registries until its policy adds hosts.",
+              "url": "https://www.rediacc.com/en/docs/repositories-limits"
+            },
+            {
+              "text": "Rediacc documentation, \"GDPR\": a fork carries production data; scripts that remove personal data from it are the customer's own, not run by Rediacc.",
+              "url": "https://www.rediacc.com/en/docs/legal-gdpr"
             }
           ]
         },
         "rows": {
           "testOnCopy": {
-            "heading": "The resilience test runs on a full copy while payments keep serving",
-            "body": "A fork copies the live application, data included, on the same machine, and the test runs against the copy. A test that breaks something breaks the copy."
+            "heading": "A check that fails on the copy leaves payments serving",
+            "body": "The resilience test runs against a working copy on the same machine, so a check that fails there fails only the copy. The copy uses its own database, never production's, and cannot reach a payment network unless that host is added."
           },
           "ownMachines": {
             "heading": "Applications and their data stay on your machines",
-            "body": "Application data does not pass through Rediacc or another cloud, so the account service is the one Rediacc service your register of ICT providers may need to list. Install it on a server of your own and it runs inside too."
+            "body": "Applications and their data run on your machines, and backups go only to stores you choose, encrypted before they leave. The account service is the one Rediacc service your register of ICT providers may need to list, and it can run on a server of your own."
           },
           "twoFactor": {
-            "heading": "Two-factor sign-in, required for the whole organisation",
-            "body": "An owner or admin can require a second factor for every member. A member without one gets a grace period to add it, then is suspended."
+            "heading": "An admin can require a second factor for every member",
+            "body": "Once an owner or admin turns the rule on, a member without a second factor gets a grace period, 14 days by default, to add one. After it, that member is suspended in the organisation until they do; owners are never suspended."
           },
           "tokenAddress": {
             "heading": "A copied API token is refused from another address",
-            "body": "An API token, the key a script signs in with, is bound to the address of its first request. Used from anywhere else, it is refused."
+            "body": "An API token, the key a script signs in with, works only from the address of its first request, so a copy used anywhere else is refused. Moving it to a new address takes a two-factor code, and each move is in the activity log."
           }
+        },
+        "bottomCta": {
+          "title": "Run the first recovery test on a copy",
+          "description": "Tell us which application to start with, or let an engineer try a fork first on a free Community account.",
+          "contact": {
+            "label": "Plan a recovery test with us"
+          },
+          "primaryCta": "Create free account",
+          "secondary": "Find a partner",
+          "pricing": {
+            "label": "On-premises pricing"
+          }
+        },
+        "whatItIs": "Rediacc runs containerised applications and their data on Linux servers you choose and makes working copies of them for tests; it is not a core banking system, and it does not classify or report incidents for you.",
+        "proof": {
+          "title": "What a risk committee can check today",
+          "items": [
+            {
+              "label": "Certifications",
+              "text": "Rediacc holds no ISO 27001, SOC 2 or C5 certification today. The items below can be checked now."
+            },
+            {
+              "label": "Data processing agreement",
+              "text": "GDPR Article 28 terms: the subprocessors named, 30 days' notice before a new one, and an audit at most once a year where written answers are not enough.",
+              "href": "/{lang}/data-processing-agreement"
+            },
+            {
+              "label": "Where data lives",
+              "text": "Applications and their data stay on your machines. Account data stays in the region chosen at sign-up, and only the EU region's configuration storage is held to a guaranteed jurisdiction.",
+              "href": "https://www.rediacc.com/en/docs/data-regions"
+            },
+            {
+              "label": "On your premises",
+              "text": "The account service can run on a server of your own, with no internet, renewed by a signed file every 6 or 12 months on the Business and Custom plans.",
+              "href": "https://www.rediacc.com/en/docs/on-premise"
+            },
+            {
+              "label": "Service level",
+              "text": "99.5% monthly uptime for the account portal and API on paid plans, with service credits. Running applications keep working while the portal is down.",
+              "href": "/{lang}/service-level-agreement"
+            },
+            {
+              "label": "Open formats",
+              "text": "Each application's data is one disk image in LUKS, the standard Linux disk encryption, opened with the standard cryptsetup tool."
+            }
+          ]
         }
       }
     }
@@ -11234,7 +11472,7 @@
         ]
       },
       "publicOfflineInstall": {
-        "alt": "A connected machine outside sends a bundle into the institution's network to a server there, which shows a check; the server's line towards the internet stops short, refused.",
+        "alt": "A connected machine outside sends a bundle into the institution's network to a server there, with a check beside it; the server's line towards the internet stops short, refused.",
         "legend": [
           {
             "tone": "progress",
@@ -11254,12 +11492,12 @@
         ]
       },
       "publicLicenseByHand": {
-        "alt": "Inside the institution's network an account server sends a renewal file out to the portal and gets a new certificate back, while the machine below it keeps its license, checked.",
+        "alt": "Inside the institution's network the account server hands a renewal file to the network's edge; outside, with no line across the edge, the file reaches the portal and a new certificate comes back the same way, while the machine below keeps its license, checked.",
         "legend": [
           {
             "tone": "progress",
-            "mark": "arrow",
-            "text": "Renewal file out, new certificate back, by hand"
+            "mark": "block",
+            "text": "A signed file, carried across by hand"
           },
           {
             "tone": "done",
@@ -11273,17 +11511,17 @@
         ]
       },
       "publicDepartmentKeys": {
-        "alt": "One server holds three applications side by side, each with a key of its own; a line from the first towards the second stops short, refused.",
+        "alt": "One server holds three applications side by side, each with its own key and its own locked storage below it; a direct line from the first towards the second stops short, refused.",
         "legend": [
           {
             "tone": "warning",
             "mark": "key",
-            "text": "Each department's application has its own key"
+            "text": "Each application's own key"
           },
           {
             "tone": "failed",
             "mark": "stop",
-            "text": "One application cannot open another's"
+            "text": "A direct connection is refused by default"
           },
           {
             "tone": "muted",
@@ -11292,10 +11530,11 @@
         ]
       },
       "publicMachineFails": {
-        "alt": "A failed machine, crossed out; its shared storage beside it moves to a healthy machine, and below, a copy made earlier waits on another server.",
+        "alt": "A failed machine, crossed out, with locked shared storage attached below it; the storage moves to a healthy machine, and below that, a copy made earlier already sits on another server.",
         "legend": [
           {
             "tone": "failed",
+            "mark": "cross",
             "text": "A machine fails"
           },
           {
@@ -11305,16 +11544,16 @@
           },
           {
             "tone": "fork",
-            "text": "Or a copy waits on another server"
+            "text": "Or a copy made earlier, on another server"
           }
         ]
       },
       "hcOwnKeys": {
-        "alt": "Three locked clinical systems side by side, each opened by its own key below it, while the first system's key, tried on the second system, is refused before it.",
+        "alt": "Three locked clinical systems side by side, records, lab and imaging, each opened by its own key below it, while the first system's key, tried on the second system, is refused before it.",
         "legend": [
           {
             "tone": "original",
-            "text": "Records, lab, imaging: three clinical systems"
+            "text": "Left to right: records (EHR), lab, imaging (PACS)"
           },
           {
             "tone": "warning",
@@ -11329,34 +11568,35 @@
         ]
       },
       "hcApart": {
-        "alt": "One server holding three clinical systems side by side, where the first system's connections to the second and the third are both refused before they arrive.",
+        "alt": "One server holding three clinical systems. The first system's direct connection to the second is refused, while its data reaches the second through the port the second publishes on the server; the third is untouched.",
         "legend": [
           {
             "tone": "muted",
-            "text": "One hospital server"
+            "text": "One hospital server and its published port"
           },
           {
-            "tone": "original",
-            "text": "Each system: its own Docker engine and storage"
+            "tone": "progress",
+            "mark": "arrow",
+            "text": "Through the published port: delivered"
           },
           {
             "tone": "failed",
             "mark": "stop",
-            "text": "A connection to another system's address: refused"
+            "text": "Straight to another system's address: refused"
           }
         ]
       },
       "hcNoWipe": {
-        "alt": "A hacked ward server's delete stops short of the backup store, while an admin's delete request waits on a scale of seven days, one tick a day, and the backups stay in the store.",
+        "alt": "A hacked department server's delete stops short of the backup store, while an admin's delete request waits on a scale of seven days, one tick a day, and the backups stay in the store.",
         "legend": [
           {
             "tone": "failed",
             "mark": "stop",
-            "text": "A hacked ward server: its delete is refused"
+            "text": "A hacked department server: its delete is refused"
           },
           {
             "tone": "waiting",
-            "text": "An admin's delete waits 7 days, undoable"
+            "text": "Any admin delete waits 7 days, undoable"
           },
           {
             "tone": "muted",
@@ -11365,7 +11605,7 @@
         ]
       },
       "bankTestOnCopy": {
-        "alt": "Production, with its data, keeps a serving bar running to the right; below it a full copy with the same data, made from production, passes three checks of the test.",
+        "alt": "Production, with its data, keeps a serving bar running to the right; below it a working copy with the same data, made from production, passes two of the test's checks and fails the third, while production keeps serving.",
         "legend": [
           {
             "tone": "original",
@@ -11373,12 +11613,12 @@
           },
           {
             "tone": "fork",
-            "text": "A full copy of production takes the test"
+            "text": "The working copy the test runs on"
           },
           {
-            "tone": "done",
-            "mark": "tick",
-            "text": "The copy passes the test's checks"
+            "tone": "failed",
+            "mark": "cross",
+            "text": "A failed check stays on the copy"
           }
         ]
       },
@@ -11415,7 +11655,7 @@
         ]
       },
       "bankTokenAddress": {
-        "alt": "The same API token on two machines: from the machine whose address it first used it is accepted by the account service, from the other machine it is refused short of the service.",
+        "alt": "The same API token on two grey machines: from the machine whose address it first used it is accepted by the account service, a larger grey server; from the other machine the request is refused short of the service.",
         "legend": [
           {
             "tone": "warning",
@@ -11423,14 +11663,13 @@
             "text": "One API token, copied to a second machine"
           },
           {
-            "tone": "done",
-            "mark": "tick",
-            "text": "Accepted from the address it first used"
+            "tone": "muted",
+            "text": "The account service: the large grey server"
           },
           {
             "tone": "failed",
             "mark": "stop",
-            "text": "Refused from any other address"
+            "text": "Refused from any address but its first"
           }
         ]
       },

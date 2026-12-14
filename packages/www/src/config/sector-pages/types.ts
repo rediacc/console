@@ -4,6 +4,16 @@
  * (SolutionTemplate.astro, via SectorPage.astro), with its own subtree of the catalog, pages.sectorPages.<key>, as
  * `content`: hero, howItWorks, problem, techDiff, mechanism, comparison, references, bottomCta, rows, worry, card
  * and meta, the same shape pages.personaPages.<key> has.
+ *
+ * Three more parts only a sector page has (round 1 review, operator decision 2026-12-14; SectorPage.astro). The
+ * sector tests refuse to publish a sector without them:
+ * - `whatItIs`: one plain sentence under the hero line, what Rediacc does and what it is not.
+ * - `proof`: { title?, items: [{ label, text, href? }] }, 3 to 6 items, the first saying plainly that Rediacc holds
+ *   no ISO 27001, SOC 2 or C5 certification today (SPSectorProof.astro; not the `proof` section, which is the
+ *   measured-number band and stays off sector pages). An `href` is `/{lang}/<page>`, `/<page>` or an https URL.
+ * - `bottomCta.contact.label`: the closing band's button, in the sector's words, to /<lang>/contact. The free
+ *   Community account (`bottomCta.primaryCta`) follows as the outline button; `bottomCta.pricing.label` (optional,
+ *   else the overview's) and `secondary` below are the small links under them.
  */
 import type { MechanismPicture } from '../../components/solution-pages/mechanism';
 import type { SectionType, SolutionRole, SolutionTemplate } from '../solution-pages';
@@ -37,8 +47,9 @@ export interface SectorPageConfig {
    */
   mechanism?: MechanismPicture;
   /**
-   * The closing band's second, smaller link after the free Community account. Internal hrefs are relative to
-   * /{lang}. Public sector and banks may link "Find a partner" (/partners/find), handover D4.
+   * The closing band's "Find a partner" link, small, beside pricing under the two buttons. Internal hrefs are
+   * relative to /{lang}; the partner directory is /partners/find. A link to /contact is replaced by the directory
+   * (the band's button already leads to the contact page).
    */
   secondary: { href: string; external?: boolean; labelKey: string; labelEn: string };
 }

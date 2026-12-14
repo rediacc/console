@@ -1,7 +1,9 @@
 /**
- * healthcare, row `noWipe`: ransomware on a ward server cannot wipe the backups. A machine holds only a backup
+ * healthcare, row `noWipe`: ransomware on a department server cannot wipe the backups. A machine holds only a backup
  * session that can add backups, not delete them; a delete from an admin's account waits a server-enforced window, 7
- * days by default, and can be undone inside it (`rdc backup undelete`). Drawn as two delete attempts: the hacked
+ * days by default, and can be undone inside it (`rdc backup undelete`). A stolen admin account meets the same wait, and a
+ * shortening of the window waits out the old one (backup-storage.service.ts setImmutability); owners and admins are
+ * mailed when a delete is requested (backup-gc.service.ts BACKUP_INTENT_EVENTS); those two facts are the row's words. Drawn as two delete attempts: the hacked
  * server's is refused before the store, the admin's waits on a scale of seven days while the backups stay.
  * Sources: private/account/src/routes/backups.ts:5-39 (machine session scope; deletes need backup:manage and an
  * owner or admin), private/account/src/services/backup-ledger.ts:20-22 (BACKUP_IMMUTABLE_DEFAULT_DAYS = 7),
@@ -20,8 +22,8 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
-    // The hacked ward server.
-    { id: 'ward', kind: 'machine', x: 16, y: 16, w: 96, h: 64, role: 'danger' },
+    // The hacked department server.
+    { id: 'dept', kind: 'machine', x: 16, y: 16, w: 96, h: 64, role: 'danger' },
     // The backups.
     {
       id: 'store',
@@ -43,8 +45,8 @@ export const scene: Scene = {
   ],
   edges: [
     {
-      id: 'ward-delete',
-      from: 'ward',
+      id: 'dept-delete',
+      from: 'dept',
       to: 'store',
       means: 'denied',
       points: [
@@ -65,12 +67,12 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'danger', mark: 'stop', text: 'A hacked ward server: its delete is refused' },
-    { role: 'warn', text: "An admin's delete waits 7 days, undoable" },
+    { role: 'danger', mark: 'stop', text: 'A hacked department server: its delete is refused' },
+    { role: 'warn', text: 'Any admin delete waits 7 days, undoable' },
     { role: 'neutral', text: 'The backups stay in the store meanwhile' },
   ],
   timeline: [],
   description:
-    "A hacked ward server's delete stops short of the backup store, refused; an admin's delete request below waits on a scale of seven days, one tick a day, while the backups stay in the store.",
+    "A hacked department server's delete stops short of the backup store, refused; an admin's delete request below waits on a scale of seven days, one tick a day, while the backups stay in the store.",
   figures: [{ text: '7 days', drawn: 'days' }],
 };

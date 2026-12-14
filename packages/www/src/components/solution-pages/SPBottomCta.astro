@@ -14,9 +14,17 @@ interface Props {
   secondaryHref?: string;
   secondaryLabel?: string;
   lang?: Language;
+  /**
+   * The contact-first variant (sector pages and the industries overview, operator decision 2026-12-14, round 1
+   * review fix 5): this action leads as the band's button, the free Community account (`ctaHref`,
+   * `bottomCta.primaryCta`) follows as the quieter outline button, and `links` (pricing, Find a partner) sit under
+   * both as small links in place of the one `secondaryHref` link. Unset: the band as every other page has it.
+   */
+  contact?: { href: string; label: string; trackLabel: string };
+  links?: { href: string; label: string }[];
 }
 
-const { bottomCta, ctaHref, secondaryHref, secondaryLabel } = Astro.props;
+const { bottomCta, ctaHref, secondaryHref, secondaryLabel, contact, links = [] } = Astro.props;
 // A primary that opens the account sign-up fires cta_click (as home does); any other primary is a plain link.
 const isSignup = opensAccountSignup(ctaHref);
 ---
@@ -25,20 +33,55 @@ const isSignup = opensAccountSignup(ctaHref);
   <div class="sp-bottom-cta-inner">
     <h2>{bottomCta.title}</h2>
     <p>{bottomCta.description}</p>
-    {isSignup ? (
-      <AccountLink
-        label={bottomCta.primaryCta}
-        href={ctaHref}
-        className="sp-btn-primary"
-        trackEvent="cta_click"
-        trackLabel="solution-bottom"
-        trackDest="account"
-      />
+    {contact ? (
+      <Fragment>
+        <div class="sp-cta-actions">
+          <a
+            href={contact.href}
+            class="sp-btn-primary"
+            data-track="cta_click"
+            data-track-label={contact.trackLabel}
+            data-track-dest="contact"
+          >
+            {contact.label}
+          </a>
+          <AccountLink
+            label={bottomCta.primaryCta}
+            href={ctaHref}
+            className="btn btn--brand-outline sp-cta-account"
+            trackEvent="cta_click"
+            trackLabel="solution-bottom"
+            trackDest="account"
+          />
+        </div>
+        {links.length > 0 && (
+          <ul class="sp-cta-links" role="list">
+            {links.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Fragment>
     ) : (
-      <a href={ctaHref} class="sp-btn-primary">{bottomCta.primaryCta}</a>
-    )}
-    {secondaryHref && secondaryLabel && (
-      <a href={secondaryHref} class="sp-cta-secondary">{secondaryLabel}</a>
+      <Fragment>
+        {isSignup ? (
+          <AccountLink
+            label={bottomCta.primaryCta}
+            href={ctaHref}
+            className="sp-btn-primary"
+            trackEvent="cta_click"
+            trackLabel="solution-bottom"
+            trackDest="account"
+          />
+        ) : (
+          <a href={ctaHref} class="sp-btn-primary">{bottomCta.primaryCta}</a>
+        )}
+        {secondaryHref && secondaryLabel && (
+          <a href={secondaryHref} class="sp-cta-secondary">{secondaryLabel}</a>
+        )}
+      </Fragment>
     )}
     {bottomCta.command && (
       <div class="sp-cta-command">

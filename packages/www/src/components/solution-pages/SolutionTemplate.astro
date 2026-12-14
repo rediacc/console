@@ -20,6 +20,10 @@
  *   6. The related solutions (`exploreSolutions`: the `related` constellation with the click-to-play
  *      player) and the closing band with the free Community account (`bottomCta`).
  *
+ * Two named slots, filled only by a sector page (SectorPage.astro): `after-hero-line` (its plain "what it is"
+ * line) and `after-rows` (its proof block, between the rows and the map). The closing band takes the contact-first
+ * variant when `bottom.contact` is set.
+ *
  * Persona pages can adopt it by passing their own subtree in `content` with the same shape (hero, proof,
  * howItWorks, problem, techDiff, mechanism, comparison, references, bottomCta) and a `template`.
  */
@@ -61,7 +65,17 @@ interface Props {
   competitors?: readonly string[];
   /** A persona page's own worry for the hero chat (persona-pages.ts `worry`), in place of the chat's. */
   worry?: string;
-  bottom: { primary: string; secondaryHref: string; secondaryLabel: string };
+  /**
+   * The closing band. `contact` and `links` switch it to the contact-first variant (SPBottomCta.astro): a sector
+   * page passes them, the solution and persona pages do not.
+   */
+  bottom: {
+    primary: string;
+    secondaryHref: string;
+    secondaryLabel: string;
+    contact?: { href: string; label: string; trackLabel: string };
+    links?: { href: string; label: string }[];
+  };
   /**
    * A page whose pictures are not in mechanism.ts and rows.ts (a sector page, SectorPage.astro) passes its own
    * mechanism and rows, resolved the same way; unset, the template looks them up by `contentPath`.
@@ -121,7 +135,16 @@ const hasDetails = showProblem || showMechanism || showComparison;
 const rows = pageRows ?? rowsOf(lang, contentPath);
 const firstRunRow = rows.find((row) => row.picture?.kind === 'run')?.key;
 // What a visitor installs and where, once per page under the steps (round 2 review: "what I install, where, what
-// it needs"): the shared solutions.template.requirements words, from docs/requirements.
+// it needs"): the shared solutions.template.requirements words, from docs/requirements. A page may override any of
+// them in its own `requirements` subtree (the public-sector page installs offline); an empty command prints none.
+const needs = (content.requirements ?? {}) as {
+  title?: string;
+  text?: string;
+  command?: string;
+  linkLabel?: string;
+  href?: string;
+};
+const needsCommand = needs.command ?? t('solutions.template.requirements.command');
 ---
 
 <section class="spt-hero">
@@ -129,6 +152,8 @@ const firstRunRow = rows.find((row) => row.picture?.kind === 'run')?.key;
     <h1>{hero.title}</h1>
     {/* `line` is the template's one line; the long-form `subtitle` (with its emphasis span) is the fallback. */}
     {hero.line ? <p class="spt-hero-line">{hero.line}</p> : <p class="spt-hero-line" set:html={hero.subtitle} />}
+    {/* A sector page's plain "what it is" line (SectorPage.astro); no other page fills this slot. */}
+    <slot name="after-hero-line" />
   </div>
   <div class="spt-hero-stage">
     {
@@ -164,10 +189,16 @@ const firstRunRow = rows.find((row) => row.picture?.kind === 'run')?.key;
   has('howItWorks') && content.howItWorks && (
     <SPHowItWorks howItWorks={content.howItWorks} role={role} visuals={false}>
       <p class="spt-needs">
-        <strong>{t('solutions.template.requirements.title')}</strong>{' '}
-        {t('solutions.template.requirements.text')}{' '}
-        <code>{t('solutions.template.requirements.command')}</code>{' '}
-        <a href={`/${lang}/docs/requirements`}>{t('solutions.template.requirements.linkLabel')}</a>
+        <strong>{needs.title ?? t('solutions.template.requirements.title')}</strong>{' '}
+        {needs.text ?? t('solutions.template.requirements.text')}{' '}
+        {needsCommand && (
+          <>
+            <code>{needsCommand}</code>{' '}
+          </>
+        )}
+        <a href={`/${lang}${needs.href ?? '/docs/requirements'}`}>
+          {needs.linkLabel ?? t('solutions.template.requirements.linkLabel')}
+        </a>
       </p>
       {hasDetails && (
         <div class="spt-details">
@@ -258,6 +289,8 @@ const firstRunRow = rows.find((row) => row.picture?.kind === 'run')?.key;
   )
 }
 
+{/* A sector page's proof block (SectorPage.astro, SPSectorProof.astro), after the rows and before the map. */}
+<slot name="after-rows" />
 
 {
   has('exploreSolutions') && (
@@ -280,6 +313,8 @@ const firstRunRow = rows.find((row) => row.picture?.kind === 'run')?.key;
       ctaHref={bottom.primary}
       secondaryHref={bottom.secondaryHref}
       secondaryLabel={bottom.secondaryLabel}
+      contact={bottom.contact}
+      links={bottom.links}
       lang={lang}
     />
   )

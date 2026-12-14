@@ -3,10 +3,10 @@
   "title": "Run the quarterly recovery test on payments",
   "family": "cow-clone",
   "fixture": "repo-fork",
-  "source": "Resilience test on a fork while production serves: packages/www/src/content/docs/en/legal-nis2-dora.md (Testing against a fork: fork, test, delete; same-machine copy holding production data). repo fork --up forks and starts the copy (safe-os-testing uses the same line); repo health runs the Rediaccfile health() checks, a read (packages/shared/src/mcp/tools.generated.json repo_health readOnlyHint). backup snapshot and repo fork run on their own (hold-rules.ts SAFE); reads run on their own; nothing here changes the live repo, so nothing waits for a passkey. Handover for-financial-services.md section 4, ended at step 3 (no live move in a test). Names and sizes invented.",
+  "source": "Resilience test on a fork while production serves, then the fork deleted: packages/www/src/content/docs/en/legal-nis2-dora.md (Testing against a fork: fork, test, delete with rdc repo delete name:tag; same-machine copy holding production data). repo fork --up forks and starts the copy (safe-os-testing uses the same line); repo health runs the Rediaccfile health() checks, a read (packages/shared/src/mcp/tools.generated.json repo_health readOnlyHint). backup snapshot and repo fork run on their own (hold-rules.ts SAFE); repo delete always waits for the passkey (hold-rules.ts ALWAYS_PASSKEY; autonomy.ts AI_HOLD_DESTRUCTIVE), its output line as infrastructure-costs has it. Runs and their output stay on the portal's Runs pages (docs/en/portal-run-detail.md). The fork is 2 GiB so the hero picture's measured 64 ms (tutorial-forking.cast, a 2 GB repo) matches the copy drawn. No card: the person asked for the test and the passkey approval of the delete is the decision. Sectors review r1 fix 7: a working copy that shares blocks, not a full copy; the clean-up ends the chat. Names invented.",
   "intent": {
     "worry": "We have to prove our recovery works every quarter.",
-    "result": "Recovery test passed on a full copy. Production kept serving.",
+    "result": "Test passed on a working copy; production served; copy deleted, results kept.",
     "alternates": [
       "The auditor wants this quarter's resilience test",
       "We changed payments and want to test recovery"
@@ -16,11 +16,11 @@
   "messages": [
     {
       "role": "user",
-      "text": "Run this quarter's recovery test for payments on fra-1, without touching the live app"
+      "text": "Run the quarterly recovery test for payments on fra-1. Production must keep taking payments."
     },
     {
       "role": "assistant",
-      "text": "payments:drill, a full copy started from the live data after a fresh snapshot, passed its health checks on fra-1. The live payments app stayed up and passed its own check.",
+      "text": "payments:drill, a working copy made after a fresh snapshot, passed its health checks, and the live payments app passed its own. Deleting the copy needs your passkey.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -36,7 +36,7 @@
           "pathKey": "repo fork",
           "commandLine": "rdc repo fork payments@fra-1 --tag drill --up",
           "ok": true,
-          "summary": "forked payments@fra-1 -> payments:drill (6 GiB), started (4 containers)"
+          "summary": "forked payments@fra-1 -> payments:drill (2 GiB, shares blocks with payments), started (4 containers)"
         },
         {
           "toolCallId": "c3",
@@ -84,7 +84,7 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-financial-services-c2",
-              "output": "forked payments@fra-1 -> payments:drill (6 GiB), started (4 containers)"
+              "output": "forked payments@fra-1 -> payments:drill (2 GiB, shares blocks with payments), started (4 containers)"
             }
           ]
         },
@@ -115,7 +115,63 @@
           ]
         },
         {
-          "textChars": 171
+          "textChars": 165,
+          "calls": [
+            {
+              "toolCallId": "c5",
+              "toolName": "repo_delete",
+              "input": {
+                "ref": "payments:drill@fra-1"
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "repo delete",
+          "params": {},
+          "positionals": {
+            "ref": "payments:drill@fra-1"
+          },
+          "commandLine": "rdc repo delete payments:drill@fra-1",
+          "label": "Delete payments:drill"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "Deleted payments:drill on fra-1; payments was not touched. Each run above stays in Runs with its output for the test report.",
+      "runs": [
+        {
+          "toolCallId": "c5",
+          "runId": "run-financial-services-c5",
+          "pathKey": "repo delete",
+          "commandLine": "rdc repo delete payments:drill@fra-1",
+          "ok": true,
+          "summary": "deleted payments:drill@fra-1 (stopped, unmounted, erased)"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c5",
+              "toolName": "repo_delete",
+              "input": {
+                "ref": "payments:drill@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-financial-services-c5",
+              "output": "deleted payments:drill@fra-1 (stopped, unmounted, erased)"
+            }
+          ]
+        },
+        {
+          "textChars": 124
         }
       ]
     }

@@ -1,7 +1,9 @@
 ---
 /**
  * The industries overview (/<lang>/industries, operator decision N2): a short intro, one card per published sector
- * (its name, one line, a link) and the closing band with the free Community account. The cards are the site's one
+ * (its name, one line, a link), one plain proof line (what is not certified yet; round 1 review fix 6) and the
+ * contact-first closing band (fix 5: the contact action leads, the free Community account follows, then pricing
+ * and Find a partner as small links; SPBottomCta `contact`). The cards are the site's one
  * card shell (`.card`, public/styles/main.css); a sector's line is its own copy (pages.sectorPages.<key>.card.line),
  * so each sector's writer owns its card.
  */
@@ -12,6 +14,7 @@ import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import { INDUSTRIES_SEGMENT, liveSectors } from '../../config/sectors';
 import { PERSONA_PRIMARY_HREF } from '../../config/persona-pages';
+import { sectorContactHref } from './sector-proof';
 import { STROKE } from '@rediacc/account-ui/visual-kit/tokens';
 import '../../styles/solution-pages.css';
 
@@ -79,6 +82,7 @@ const breadcrumbItems = [
         ))
       }
     </ul>
+    <p class="ind-proof">{t(`${ns}.proof.short`)}</p>
     <SPBottomCta
       bottomCta={{
         title: t(`${ns}.bottomCta.title`),
@@ -86,8 +90,15 @@ const breadcrumbItems = [
         primaryCta: t(`${ns}.bottomCta.primaryCta`),
       }}
       ctaHref={PERSONA_PRIMARY_HREF}
-      secondaryHref={`/${lang}/partners/find`}
-      secondaryLabel={t(`${ns}.bottomCta.secondary`)}
+      contact={{
+        href: sectorContactHref(lang, INDUSTRIES_SEGMENT),
+        label: t(`${ns}.bottomCta.contact.label`),
+        trackLabel: 'industries-contact',
+      }}
+      links={[
+        { href: `/${lang}/pricing`, label: t(`${ns}.bottomCta.pricing.label`) },
+        { href: `/${lang}/partners/find`, label: t(`${ns}.bottomCta.secondary`) },
+      ]}
       lang={lang}
     />
   </div>
@@ -120,8 +131,18 @@ const breadcrumbItems = [
     gap: var(--space-6);
     max-width: var(--max-width);
     margin: 0 auto;
-    padding: 0 var(--space-6) var(--space-16);
+    padding: 0 var(--space-6) var(--space-8);
     list-style: none;
+  }
+  /* The one proof line between the cards and the band: plain, centred, quieter than the cards. */
+  .ind-proof {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 0 var(--space-6) var(--space-16);
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    text-align: center;
+    color: var(--color-text-secondary);
   }
   .ind-cards > li {
     display: flex;

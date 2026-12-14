@@ -1,10 +1,11 @@
 /**
- * public-sector, row `machineFails`: a failed machine does not take the data with it. Shared storage, spread over
- * other disks and machines, is attached to a healthy machine; or a copy already sits on another server. Sources:
- * src/content/docs/en/setup-datastore.md (shared storage "movable between machines"; `rdc datastore attach
- * <datastore> --to <machine>`), packages/cli/src/commands/datastore.ts (attach relocates a shared datastore; the
- * old holder gives it up first), src/content/docs/en/backup-restore-machine-copy.md (`rdc repo push` copies a
- * repository to another machine, restored there as a running one).
+ * public-sector, row `machineFails`: data on shared storage is not on the failed machine's own disk, so the team
+ * attaches it to a healthy machine; without shared storage, a copy pushed earlier to another server can be started
+ * there. Sources: src/content/docs/en/setup-datastore.md (shared storage "movable between machines";
+ * `rdc datastore attach <datastore> --to <machine>`), packages/cli/src/commands/datastore.ts (attach relocates a
+ * shared datastore), src/content/docs/en/backup-restore-machine-copy.md (`rdc repo push` copies a repository to
+ * another machine). Round 1 review: the storage is drawn attached to the failed machine, and the copy is a solid
+ * purple machine of its own (it already exists), no longer a dashed line out of the failed machine.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -25,34 +26,37 @@ export const scene: Scene = {
       children: ['failed-mark'],
     },
     { id: 'failed-mark', kind: 'cross', x: 52, y: 44, size: 20, role: 'danger' },
-    // Shared storage, not on the failed machine's own disk.
-    { id: 'storage', kind: 'store', x: 152, y: 24, w: 96, h: 64, role: 'neutral' },
+    // Shared storage, attached to the failed machine but not on its own disk.
+    { id: 'storage', kind: 'store', x: 16, y: 136, w: 96, h: 64, role: 'neutral', lock: 'closed' },
     // The healthy machine that takes the storage over.
     { id: 'takes-over', kind: 'machine', x: 288, y: 24, w: 96, h: 64, role: 'live' },
-    // Or: another server that already holds a copy (the machine drawn in the copy's colour).
+    // Or: another server that already holds a copy made earlier (solid: it exists).
     { id: 'copy', kind: 'machine', x: 288, y: 136, w: 96, h: 64, role: 'copy' },
   ],
   edges: [
-    { id: 'attach', from: 'storage', to: 'takes-over', means: 'moves-data' },
+    // The storage hangs off the failed machine...
+    { id: 'attached', from: 'failed', to: 'storage', means: 'links', head: false },
+    // ...and is attached to the healthy one.
     {
-      id: 'copied',
-      from: 'failed',
-      to: 'copy',
-      means: 'creates-copy',
+      id: 'attach',
+      from: 'storage',
+      to: 'takes-over',
+      means: 'moves-data',
       points: [
-        { x: 64, y: 88 },
-        { x: 64, y: 168 },
-        { x: 284, y: 168 },
+        { x: 112, y: 168 },
+        { x: 200, y: 168 },
+        { x: 200, y: 56 },
+        { x: 284, y: 56 },
       ],
     },
   ],
   labels: [],
   legend: [
-    { role: 'danger', text: 'A machine fails' },
+    { role: 'danger', mark: 'cross', text: 'A machine fails' },
     { role: 'flow', mark: 'arrow', text: 'Its shared storage moves to a healthy machine' },
-    { role: 'copy', text: 'Or a copy waits on another server' },
+    { role: 'copy', text: 'Or a copy made earlier, on another server' },
   ],
   timeline: [],
   description:
-    'A failed machine, crossed out; its shared storage beside it moves to a healthy machine, and below, a copy made earlier waits on another server.',
+    'A failed machine, crossed out, with locked shared storage attached below it; the storage moves to a healthy machine, and below that, a copy made earlier already sits on another server.',
 };

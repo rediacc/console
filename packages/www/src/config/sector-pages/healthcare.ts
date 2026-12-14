@@ -6,9 +6,14 @@
  * Hospital and clinic-group IT leads, health-network security officers, vendors hosting clinical systems.
  *
  * Shipped claims only (handover for-healthcare.md, checked against the code): each repository its own key, each its
- * own Docker engine and storage, machines cannot delete backups and a delete waits 7 days by default, restores beside
- * the live repository with a health gate. No breach-evidence claims (forensics is plan-open). Laws named: HIPAA and
- * GDPR only (handover D5), never "compliant".
+ * own Docker engine and storage; a connection to another repository's internal (loopback) addresses is refused, and
+ * repositories reach each other only through what one publishes on the server's address, an HTTPS route or a
+ * forwarded TCP/UDP port (private/renet/pkg/ebpf/socket_isolation.c:136-177 filters 127.0.0.0/8 only; docs
+ * rules-of-rediacc-networking.md, limits-networking.md); machines cannot delete backups, a delete (and a shortening of
+ * the window) waits 7 days by default, owners and admins are mailed, and it can be undone (private/account/src/
+ * services/backup-storage.service.ts setImmutability, backup-gc.service.ts BACKUP_INTENT_EVENTS); restores beside the
+ * live repository with a health gate. No breach-evidence claims (forensics is plan-open). Laws named: HIPAA and GDPR
+ * only (handover D5), never "compliant".
  *
  * No mechanism picture: the hero already plays the restore run, and the rows draw the keys, the separation and the
  * backups; the disclosure shows the note and techDiff. The page is not built in production until `published` is
@@ -20,8 +25,11 @@ export const healthcare: SectorPageConfig = {
   contentKey: 'healthcare',
   role: 'recover',
   sections: SECTOR_SECTIONS,
-  competitors: [],
-  // The restore drill on ward-1: last night's backup of ehr restored beside the live ehr as ehr-drill, health-gated.
+  // Each Veeam cell cites Veeam's own user guide (pages.sectorPages.healthcare.references 6-8). Veeam wins the rows
+  // on Windows and virtual machines and on storage-locked backup files; Rediacc's column is the catalog's last value.
+  competitors: ['Veeam'],
+  // The restore drill on hospital-1: last night's backup of ehr restored beside the live ehr as ehr-drill, health-gated,
+  // then a health read of the live ehr.
   template: {
     hero: {
       kind: 'chat',
@@ -33,9 +41,10 @@ export const healthcare: SectorPageConfig = {
     key: 'pages.sectorPages.healthcare.worry',
     en: 'Can our patient records come back after an attack?',
   },
+  // The contact action leads the closing band (bottomCta.contact), so the small link goes to the next read instead.
   secondary: {
-    href: '/contact',
+    href: '/solutions/backup-verification',
     labelKey: 'pages.sectorPages.healthcare.bottomCta.secondary',
-    labelEn: 'Talk to us',
+    labelEn: 'How restore checks work',
   },
 };

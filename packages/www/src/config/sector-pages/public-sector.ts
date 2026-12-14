@@ -10,6 +10,9 @@
  * bundle with no internet (on-premise-offline.md); renewal by a file carried by hand
  * (license-chain-air-gapped.md); one key per application (rules-of-rediacc-security.md); shared storage or a
  * copy on another server when a machine fails (setup-datastore.md, backup-restore-machine-copy.md).
+ * The offline install needs Docker and the standard Linux tools already on the server (the bundle carries Rediacc's
+ * images, renet and the CLI: packages/cli/src/services/server/box-scripts-offline.ts OFFLINE_ESSENTIALS), so the
+ * page's "What you need" says so in pages.sectorPages.publicSector.requirements.
  */
 import { SECTOR_SECTIONS, type SectorPageConfig } from './types';
 
@@ -17,8 +20,10 @@ export const publicSector: SectorPageConfig = {
   contentKey: 'publicSector',
   role: 'property',
   sections: SECTOR_SECTIONS,
-  // Every cell is backed by the page's references (AWS European Sovereign Cloud, Keepit).
-  competitors: ['AWS European Sovereign Cloud', 'Keepit'],
+  // Every cell is backed by the page's references: a sovereign cloud (AWS European Sovereign Cloud, refs 5 and 6) and
+  // an on-premises platform (Proxmox VE, refs 7 and 8), each winning rows of its own (round 1 review: no SaaS-only
+  // rival). Rediacc's value is the last in each row.
+  competitors: ['AWS European Sovereign Cloud', 'Proxmox VE'],
   // A municipality's server is failing: the AI reads the shared storage and the spare machine, then suggests the
   // storage move for the team to run (an agent runs no datastore move: decide.ts rule 4).
   template: {

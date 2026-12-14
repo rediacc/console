@@ -1,0 +1,109 @@
+---
+/**
+ * A sector page's proof block (round 1 review fix 6, operator decision 2026-12-14): what a regulated buyer can
+ * check today, said plainly, including what is not there yet. The words are the sector's own
+ * (pages.sectorPages.<key>.proof: `title` and 3 to 6 `items` of { label, text, href? }); the first item states that
+ * Rediacc holds no ISO 27001, SOC 2 or C5 certification today. No logo, no quote, no badge: the invented social
+ * proof this site once carried was deleted (SPSocialProof.astro), and this block must not grow it back.
+ *
+ * An item's `href` is a page of this site, written `/{lang}/data-processing-agreement` or `/data-processing-agreement`
+ * (both become the visitor's language), or an https URL. The sector tests resolve every internal one to a route.
+ */
+import { sectorProofHref, type SectorProofItem } from './sector-proof';
+
+interface Props {
+  lang: string;
+  /** The sector's own heading, else the shared fallback. */
+  title: string;
+  items?: SectorProofItem[];
+}
+
+const { lang, title, items = [] } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <section class="spt-proof" aria-labelledby="spt-proof-title">
+      <div class="spt-proof-inner">
+        <h2 id="spt-proof-title">{title}</h2>
+        <ul class="spt-proof-list" role="list">
+          {items.map((item) => (
+            <li class="spt-proof-item">
+              <h3 class="spt-proof-label">
+                {item.href ? <a href={sectorProofHref(lang, item.href)}>{item.label}</a> : item.label}
+              </h3>
+              <p class="spt-proof-text">{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .spt-proof {
+    padding: var(--space-16) var(--space-6);
+    background: var(--color-bg-band);
+  }
+
+  .spt-proof-inner {
+    max-width: var(--max-width);
+    margin: 0 auto;
+  }
+
+  .spt-proof h2 {
+    margin: 0 0 var(--space-8);
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: var(--tracking-tight);
+    text-align: center;
+    color: var(--color-heading);
+  }
+
+  .spt-proof-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-6) var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .spt-proof-item {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .spt-proof-label {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.4;
+    color: var(--color-heading);
+  }
+
+  .spt-proof-label a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .spt-proof-label a:hover {
+    color: var(--color-brand-primary);
+  }
+
+  .spt-proof-text {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 900px) {
+    .spt-proof {
+      padding: var(--space-10) var(--space-4);
+    }
+  }
+</style>

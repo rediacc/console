@@ -20,7 +20,7 @@
     },
     {
       "role": "assistant",
-      "text": "permits keeps its data on shared storage, ds-city-1, not on city-1's disk, and city-2 is healthy. Moving storage is a step your team runs, with this command:\n\nrdc datastore attach ds-city-1 --to city-2",
+      "text": "The permits app keeps its data on shared storage, ds-city-1, not on city-1's own disk, and city-2 is healthy. Moving the storage is a step your team runs, with this command:\n\nrdc datastore attach ds-city-1 --to city-2",
       "runs": [
         {
           "toolCallId": "c1",
@@ -71,7 +71,7 @@
           ]
         },
         {
-          "textChars": 201
+          "textChars": 217
         }
       ],
       "suggestions": [

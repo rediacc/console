@@ -13,8 +13,8 @@ export const publicSector: Readonly<Record<string, RowPicture>> = {
   offlineInstall: { kind: 'diagram', key: 'publicOfflineInstall' },
   // The renewal file out and the certificate back by hand, licenses issued meanwhile.
   licenseByHand: { kind: 'diagram', key: 'publicLicenseByHand' },
-  // Departments on one server, each application with its own key, none opening another's.
+  // Departments on one server, each application with its own key and storage; a direct connection refused by default.
   departmentKeys: { kind: 'diagram', key: 'publicDepartmentKeys' },
-  // A failed machine: shared storage moves to a healthy one, or a copy waits on another server.
+  // A failed machine: its attached shared storage moves to a healthy one, or a copy made earlier sits elsewhere.
   machineFails: { kind: 'diagram', key: 'publicMachineFails' },
 };

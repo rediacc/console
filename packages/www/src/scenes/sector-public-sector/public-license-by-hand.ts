@@ -3,6 +3,9 @@
  * hand (USB or encrypted email): a renewal request out to the portal, the new certificate back; the install keeps
  * issuing licenses while the file is in transit. Source: src/content/docs/en/license-chain-air-gapped.md (Renew a
  * certificate offline, steps 1 to 5, and "The install keeps issuing licenses while the file is in transit").
+ * Round 1 review: no line crosses the network's edge any more. Each file is drawn on both sides of the edge (a
+ * block handed over inside, the same block picked up outside), so the gap between them is the hand carry, not a
+ * live link.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -11,52 +14,77 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
-    // The institution's network: its account server and a machine it licenses.
+    // The institution's network: its account server, the files at its edge, and a machine it licenses.
     {
       id: 'institution',
       kind: 'region',
       x: 16,
       y: 16,
-      w: 176,
+      w: 192,
       h: 192,
       role: 'neutral',
-      children: ['account-server', 'app', 'licensed'],
+      children: ['account-server', 'request-in', 'cert-in', 'app', 'licensed'],
     },
-    { id: 'account-server', kind: 'machine', x: 48, y: 32, w: 96, h: 64, role: 'live' },
+    { id: 'account-server', kind: 'machine', x: 32, y: 32, w: 96, h: 64, role: 'live' },
+    { id: 'request-in', kind: 'block', x: 164, y: 36, role: 'flow' },
+    { id: 'cert-in', kind: 'block', x: 164, y: 72, role: 'flow' },
     {
       id: 'app',
       kind: 'machine',
-      x: 48,
+      x: 32,
       y: 128,
       w: 96,
       h: 64,
       role: 'live',
-      children: ['licensed'],
     },
-    { id: 'licensed', kind: 'check', x: 88, y: 148, size: 20, role: 'pass' },
-    // The portal, outside.
+    // Its license, checked: beside the machine, clear of its slots.
+    { id: 'licensed', kind: 'check', x: 144, y: 148, size: 20, role: 'pass' },
+    // Outside: the same files, carried across, and the portal on a connected machine.
+    { id: 'request-out', kind: 'block', x: 232, y: 36, role: 'flow' },
+    { id: 'cert-out', kind: 'block', x: 232, y: 72, role: 'flow' },
     { id: 'portal', kind: 'cloud', x: 288, y: 36, w: 96, h: 56, role: 'neutral' },
   ],
   edges: [
-    // The renewal request goes out, the new certificate comes back: both as files carried by hand.
+    // The renewal request: handed to the edge inside, taken to the portal outside.
     {
       id: 'request',
       from: 'account-server',
-      to: 'portal',
+      to: 'request-in',
       means: 'moves-data',
       points: [
-        { x: 144, y: 48 },
-        { x: 284, y: 48 },
+        { x: 128, y: 48 },
+        { x: 160, y: 48 },
       ],
     },
     {
+      id: 'request-on',
+      from: 'request-out',
+      to: 'portal',
+      means: 'moves-data',
+      points: [
+        { x: 252, y: 48 },
+        { x: 284, y: 48 },
+      ],
+    },
+    // The new certificate: from the portal to the edge outside, from the edge to the server inside.
+    {
       id: 'certificate',
       from: 'portal',
-      to: 'account-server',
+      to: 'cert-out',
       means: 'moves-data',
       points: [
         { x: 288, y: 80 },
-        { x: 148, y: 80 },
+        { x: 256, y: 80 },
+      ],
+    },
+    {
+      id: 'certificate-on',
+      from: 'cert-in',
+      to: 'account-server',
+      means: 'moves-data',
+      points: [
+        { x: 164, y: 80 },
+        { x: 132, y: 80 },
       ],
     },
     // Meanwhile the account server keeps licensing its machines.
@@ -64,11 +92,11 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'flow', mark: 'arrow', text: 'Renewal file out, new certificate back, by hand' },
+    { role: 'flow', mark: 'block', text: 'A signed file, carried across by hand' },
     { role: 'pass', mark: 'tick', text: 'Licenses keep being issued meanwhile' },
     { role: 'neutral', text: "The institution's network, no internet link" },
   ],
   timeline: [],
   description:
-    "Inside the institution's network an account server sends a renewal file out to the portal and gets a new certificate back, while the machine below it keeps its license, checked.",
+    "Inside the institution's network the account server hands a renewal file to the network's edge; outside, with no line across the edge, the file reaches the portal and a new certificate comes back the same way, while the machine below keeps its license, checked.",
 };

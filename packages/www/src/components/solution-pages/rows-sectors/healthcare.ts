@@ -14,8 +14,8 @@ const diagram = (key: string): RowPicture => ({ kind: 'diagram', key });
 export const healthcare: Readonly<Record<string, RowPicture>> = {
   // One key per clinical system: the key of one system opens that system only.
   ownKeys: diagram('hcOwnKeys'),
-  // One server, three systems, connections between them refused.
+  // One server, three systems: a direct connection refused, data through a published port delivered.
   apart: diagram('hcApart'),
-  // The hacked ward server's delete refused; an admin's delete waits 7 days.
+  // The hacked department server's delete refused; an admin's delete waits 7 days.
   noWipe: diagram('hcNoWipe'),
 };

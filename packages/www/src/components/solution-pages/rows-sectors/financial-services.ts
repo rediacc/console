@@ -11,7 +11,7 @@ import type { RowPicture } from '../rows';
 const diagram = (key: string): RowPicture => ({ kind: 'diagram', key });
 
 export const financialServices: Readonly<Record<string, RowPicture>> = {
-  // The resilience test on a full copy, production serving the whole time.
+  // The resilience test on a working copy: one check fails there, production serving the whole time.
   testOnCopy: diagram('bankTestOnCopy'),
   // Applications, data and the account service, all inside the institution's site.
   ownMachines: diagram('bankOwnMachines'),
