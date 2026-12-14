@@ -46,7 +46,8 @@ COMMIT_REF_RE = re.compile(r"(?<![\w-])commit:([0-9a-fA-F]{7,40})(?![\w])")
 PICKED_RE = re.compile(r"\(cherry picked from commit ([0-9a-f]{40})\)")
 BY_COMMIT_RE = re.compile(r"^commit:([0-9a-fA-F]{10,40})$")
 LANDED_MARK_RE = re.compile(
-    r"\(cherry picked from commit [0-9a-f]{7,40}\)|^Lease: |after lease batch", re.MULTILINE
+    r"\(cherry picked from commit [0-9a-f]{7,40}\)|^Lease: |after lease batch|\A[a-z]+\([^)\n]*\): land lease \S+ commits[ \t]*$",
+    re.MULTILINE,
 )
 ASKED_RE = re.compile(r"\bASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z")
 # A claimed token is a lease when the tree knows it, the item is bound to it, or it has a lease id's shape: `<session8>-<n>` or `agent-<hex>`.
