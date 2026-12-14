@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-13T19:20:30.539Z",
+  "generatedAt": "2026-12-14T02:25:04.731Z",
   "legs": [
     {
       "index": 1,
@@ -1295,6 +1295,7 @@
         "pytest:.ci/rediacc_ci/tests/test_version_inject_env.py",
         "pytest:.ci/rediacc_ci/tests/test_vitest_cache_isolation.py",
         "pytest:.ci/rediacc_ci/tests/test_workflows.py",
+        "pytest:.claude/rediacc_hooks/tests/test_block_admin_merge_label.py",
         "pytest:.claude/rediacc_hooks/tests/test_docs_sync_status.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_core_slot.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_lease_generated.py",
