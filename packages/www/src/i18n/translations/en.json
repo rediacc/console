@@ -713,7 +713,7 @@
     "pricing": {
       "meta": {
         "title": "Pricing | Built for Real Operations",
-        "description": "Choose the plan that fits the team. Every paid plan starts with a 14-day free trial. No hidden fees.",
+        "description": "Choose the plan that fits the team. Start free on Community; paid plans are invoiced. No hidden fees.",
         "keywords": "pricing, infrastructure automation, CI/CD pricing, DevOps plans, task execution"
       },
       "freeLicense": {
@@ -817,7 +817,7 @@
           },
           {
             "question": "Is there a free trial?",
-            "answer": "Yes. Professional and Business both start with a 14-day free trial. Both ask for a card at signup so the trial can roll into a subscription, and the first charge only lands when the trial ends. Cancel before then and nothing is charged."
+            "answer": "There is no trial of a paid plan. The Community plan is free and needs no payment details, and a Rediacc partner can issue a time-boxed evaluation license for a larger plan."
           },
           {
             "question": "How does billing work?",
@@ -825,7 +825,7 @@
           },
           {
             "question": "What happens if I cancel?",
-            "answer": "Cancel during the 14-day trial and no charge ever lands. Cancel a paid plan later and its features stay until the end of the billing period, then the account falls back to the free Community plan. Repositories keep running the whole time."
+            "answer": "Cancel a paid plan and its features stay until the end of the billing period, then the account falls back to the free Community plan. Repositories keep running the whole time."
           }
         ]
       },
@@ -2079,7 +2079,7 @@
                 "However, we offer refunds in the following circumstances:"
               ],
               "items": [
-                "<strong>14-day free trial:</strong> Professional and Business begin with a 14-day free trial. Cancel before the trial ends and you are never charged, so there is nothing to refund.",
+                "<strong>Invoiced in advance:</strong> Professional and Business are invoiced monthly or annually in advance. The free Community plan needs no payment, so a team can try the product before buying.",
                 "<strong>Service outage:</strong> If the platform experiences extended downtime (more than 48 consecutive hours) not caused by scheduled maintenance, you may request a pro-rated credit for the affected period.",
                 "<strong>Billing errors:</strong> If you were charged incorrectly (e.g., duplicate charges, wrong tier), we will issue a full refund for the erroneous charge."
               ]
@@ -2132,7 +2132,7 @@
           "title": "6. Non-Refundable Items",
           "content": ["The following are not eligible for refunds:"],
           "items": [
-            "Billing periods already charged after the free trial has ended",
+            "Billing periods already invoiced that have started",
             "Usage-based charges (e.g., overage fees) for resources already consumed",
             "Professional services hours that have already been delivered and accepted",
             "Account reactivation fees",
@@ -2368,7 +2368,7 @@
         "items": [
           {
             "question": "Is there a free trial available?",
-            "answer": "Yes. Recovery Assessment and Recovery Program both start with a 14-day free trial. A card is added at signup and only charged when the trial ends. Cancel before then and nothing is charged."
+            "answer": "No paid trial. Recovery Assessment and Recovery Program are arranged with Rediacc or a partner and invoiced; the free Community plan lets a team try the product first."
           },
           {
             "question": "What's included in support?",
