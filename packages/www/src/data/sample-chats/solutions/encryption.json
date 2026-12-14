@@ -1,0 +1,53 @@
+{
+  "id": "encryption",
+  "title": "Who can open billing-api?",
+  "family": "inspect",
+  "fixture": "synthetic",
+  "source": "Each repository gets a random credential (packages/cli/src/commands/repo-create-delete.ts:39-40, 260) used with cryptsetup luksFormat (private/renet/pkg/luks/luks.go:197-207). The credential stays in the CLI config and not on the server, except that autostart leaves a keyfile on the machine (docs architecture-storage.md:21-25; renet orchestration/workflows.go:50, 783-787). `repo admin autostart list` is a read (contract.json, inspect overlay).",
+  "intent": {
+    "worry": "I need to know who can open our data",
+    "result": "The key is in your config; a key file also sits on fra-1.",
+    "alternates": ["An auditor asks who holds the keys", "I do not want a key file on the server"],
+    "alsoWhen": "A server is shared with other teams"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Who can open billing-api's data?"
+    },
+    {
+      "role": "assistant",
+      "text": "billing-api's key lives in your config, not on Rediacc's servers. Because it starts on its own after a reboot, a key file for it also sits on fra-1.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-encryption-01",
+          "pathKey": "repo admin autostart list",
+          "commandLine": "rdc repo admin autostart list -m fra-1",
+          "ok": true,
+          "summary": "billing-api@fra-1  autostart on"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_admin_autostart_list",
+              "input": {
+                "machine": "fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-encryption-01",
+              "output": "billing-api@fra-1  autostart on"
+            }
+          ]
+        },
+        {
+          "textChars": 148
+        }
+      ]
+    }
+  ]
+}

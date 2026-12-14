@@ -442,7 +442,9 @@
           {
             "name": "Registered",
             "tagline": "Where every partner starts",
-            "requirements": ["Apply and get approved"],
+            "requirements": [
+              "Apply and get approved"
+            ],
             "benefits": [
               "Access to the partner portal",
               "Deal registration with margin protection",
@@ -458,7 +460,10 @@
               "Two valid certificates held across the team",
               "Certificates stay valid for 6 months"
             ],
-            "benefits": ["Everything in Registered", "A deeper discount on registered deals"]
+            "benefits": [
+              "Everything in Registered",
+              "A deeper discount on registered deals"
+            ]
           },
           {
             "name": "Gold",
@@ -467,7 +472,10 @@
               "Everything a Silver partner does",
               "Earned as the business with us grows"
             ],
-            "benefits": ["Everything in Silver", "A higher discount tier"]
+            "benefits": [
+              "Everything in Silver",
+              "A higher discount tier"
+            ]
           },
           {
             "name": "Platinum",
@@ -476,7 +484,10 @@
               "Everything a Gold partner does",
               "Reserved for our most active partners"
             ],
-            "benefits": ["Everything in Gold", "Our best partner discount"]
+            "benefits": [
+              "Everything in Gold",
+              "Our best partner discount"
+            ]
           }
         ]
       },
@@ -1236,7 +1247,9 @@
       "description": "Sorry, the page you're looking for doesn't exist or has been moved. This might happen if you followed an outdated link or typed the URL incorrectly.",
       "suggestions": {
         "title": "What you can do:",
-        "items": ["Check the URL for any typos"],
+        "items": [
+          "Check the URL for any typos"
+        ],
         "links": {
           "homepage": "homepage",
           "solutions": "infrastructure automation solutions",
@@ -1349,7 +1362,9 @@
         "howWeUseInformation": {
           "id": "how-we-use-information",
           "title": "3. How We Use Your Information",
-          "content": ["We use the information we collect for the following purposes:"],
+          "content": [
+            "We use the information we collect for the following purposes:"
+          ],
           "items": [
             "To respond to your inquiries submitted through the contact form",
             "To provide, operate, and maintain the Rediacc platform",
@@ -1461,7 +1476,9 @@
         "definitions": {
           "id": "definitions",
           "title": "1. Definitions",
-          "content": ["The following definitions apply throughout these Terms of Service:"],
+          "content": [
+            "The following definitions apply throughout these Terms of Service:"
+          ],
           "items": [
             "<strong>\"Account\"</strong> means the user account created to access the Platform and manage a Subscription.",
             "<strong>\"Authorized User\"</strong> means any individual granted access to the Services under an Account, including team members, employees and contractors acting on the Customer's behalf.",
@@ -1677,7 +1694,9 @@
         "customerResponsibilities": {
           "id": "customer-responsibilities",
           "title": "12. Your Servers, Agents and Automation",
-          "content": ["You are solely responsible for:"],
+          "content": [
+            "You are solely responsible for:"
+          ],
           "items": [
             "the security, operation and maintenance of your Machines, including SSH access, firewalls, operating system updates and physical security",
             "every script, CI pipeline, AI agent and other automation that runs the CLI or calls the Platform with your credentials or on your Machines, and for everything it does",
@@ -1938,7 +1957,9 @@
         "cookiesWeUse": {
           "id": "cookies-we-use",
           "title": "3. Cookies We Use",
-          "content": ["We use a minimal number of cookies. In fact, we use only one:"],
+          "content": [
+            "We use a minimal number of cookies. In fact, we use only one:"
+          ],
           "subsections": {
             "languageCookie": {
               "title": "3.1 Language Preference Cookie",
@@ -2104,7 +2125,9 @@
             "The reason for your refund request",
             "Any relevant order or invoice numbers"
           ],
-          "content2": ["We aim to respond to all refund requests within 5 business days."]
+          "content2": [
+            "We aim to respond to all refund requests within 5 business days."
+          ]
         },
         "refundProcessing": {
           "id": "refund-processing",
@@ -2117,7 +2140,9 @@
         "nonRefundable": {
           "id": "non-refundable",
           "title": "6. Non-Refundable Items",
-          "content": ["The following are not eligible for refunds:"],
+          "content": [
+            "The following are not eligible for refunds:"
+          ],
           "items": [
             "Billing periods already charged after the free trial has ended",
             "Usage-based charges (e.g., overage fees) for resources already consumed",
@@ -2167,7 +2192,9 @@
         "principles": {
           "id": "principles",
           "title": "2. Our Telemetry Principles",
-          "content": ["All telemetry collection at Rediacc follows these principles:"],
+          "content": [
+            "All telemetry collection at Rediacc follows these principles:"
+          ],
           "items": [
             "<strong>Privacy by design:</strong> Personal identifiers are anonymized before transmission. Email addresses are reduced to domain only, user IDs are hashed (SHA-256) and truncated, passwords and secrets are never collected.",
             "<strong>Minimal collection:</strong> We collect only what is necessary to improve product quality and diagnose issues. We do not collect file contents, database contents, query results, or business data.",
@@ -2194,7 +2221,9 @@
           "subsections": {
             "cliDataCollected": {
               "title": "4.1 Data Collected",
-              "content": ["The CLI collects the following categories of data:"],
+              "content": [
+                "The CLI collects the following categories of data:"
+              ],
               "items": [
                 "<strong>Command usage:</strong> command name, CLI version, exit code, success or failure status",
                 "<strong>Anonymized arguments:</strong> command options with sensitive values redacted, so passwords, tokens, secrets, API keys, and credentials are replaced with <code>[REDACTED]</code>",
@@ -2227,7 +2256,9 @@
           "subsections": {
             "bridgeDataCollected": {
               "title": "5.1 Data Collected",
-              "content": ["The Renet Agent collects the following categories of data:"],
+              "content": [
+                "The Renet Agent collects the following categories of data:"
+              ],
               "items": [
                 "<strong>Queue operations:</strong> task ID, priority level, operation type, execution duration, success or failure status",
                 "<strong>SSH operations:</strong> target host, username, port number, exit code, execution duration (no command content or output is collected)",
@@ -2384,7 +2415,10 @@
         }
       },
       "trust": {
-        "items": ["AES-256 encryption standard", "99.99% uptime SLA"]
+        "items": [
+          "AES-256 encryption standard",
+          "99.99% uptime SLA"
+        ]
       },
       "ui": {
         "contactUs": "Contact us",
@@ -2494,7 +2528,9 @@
         "prohibitedContent": {
           "id": "prohibited-content",
           "title": "2. Prohibited Content",
-          "content": ["The Services must not be used to store, host, distribute or process:"],
+          "content": [
+            "The Services must not be used to store, host, distribute or process:"
+          ],
           "items": [
             "child sexual abuse material, or content that sexually exploits or endangers minors",
             "content that infringes or misappropriates intellectual property, privacy or other rights of others",
@@ -2506,7 +2542,9 @@
         "prohibitedActivities": {
           "id": "prohibited-activities",
           "title": "3. Prohibited Activities",
-          "content": ["The Services must not be used to:"],
+          "content": [
+            "The Services must not be used to:"
+          ],
           "items": [
             "gain or attempt unauthorized access to any system, network, account or data, including Rediacc's",
             "scan, probe, penetration test or load test Rediacc infrastructure without Rediacc's prior written permission",
@@ -2521,7 +2559,9 @@
         "platformAbuse": {
           "id": "platform-abuse",
           "title": "4. Abuse of the Platform and of Free Plans",
-          "content": ["The following are prohibited:"],
+          "content": [
+            "The following are prohibited:"
+          ],
           "items": [
             "circumventing or attempting to circumvent license validation, Machine activation limits, rate limits, size limits or other technical limits",
             "obtaining Free Licenses or Accounts in volume, through rotating network addresses or Machine identifiers, or by other means designed to evade the Free License limits",
@@ -2776,7 +2816,9 @@
         "exclusions": {
           "id": "exclusions",
           "title": "5. Exclusions",
-          "content": ["Downtime does not include unavailability caused by:"],
+          "content": [
+            "Downtime does not include unavailability caused by:"
+          ],
           "items": [
             "scheduled maintenance announced at least forty-eight (48) hours in advance, up to four (4) hours a month",
             "emergency maintenance needed to address a security vulnerability or an active attack",
@@ -2982,12 +3024,6 @@
               "text": "cost of developer inefficiency per 500 developers",
               "source": "Atlassian 2024",
               "ref": 1
-            },
-            {
-              "number": "$50K/yr",
-              "text": "lost per dev to context switching",
-              "source": "Industry composite estimate",
-              "ref": 2
             }
           ],
           "timeline": {
@@ -3015,7 +3051,11 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Run", "Seconds", "Done"]
+            "newSteps": [
+              "Run",
+              "Seconds",
+              "Done"
+            ]
           }
         },
         "howItWorks": {
@@ -3049,7 +3089,7 @@
               "rediacc": "Storage-layer copy: the fork shares the original's blocks"
             },
             {
-              "traditional": "AWS EBS snapshot: slow first reads, $0.75/snap/AZ/hr for fast restore",
+              "traditional": "AWS EBS snapshot: slow first reads until the data is warmed up",
               "rediacc": "Reads come from the same local disk, with no warm-up"
             },
             {
@@ -3073,33 +3113,117 @@
           "features": [
             {
               "name": "Application cloning",
-              "values": ["check", "check", "check", "cross", "cross", "rediacc"],
-              "refs": [3, 4, 5, 0, 0, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                2,
+                3,
+                4,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Database cloning",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 6, 7, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                5,
+                6,
+                0
+              ]
             },
             {
               "name": "Combined app + DB clone",
-              "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Any database engine",
-              "values": ["cross", "cross", "cross", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 8, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                7,
+                0,
+                0
+              ]
             },
             {
               "name": "Setup time",
-              "values": ["Minutes", "Minutes", "Minutes", "Minutes", "Seconds", "Seconds"],
-              "refs": [9, 10, 11, 12, 13, 0]
+              "values": [
+                "Minutes",
+                "Minutes",
+                "Minutes",
+                "Minutes",
+                "Seconds",
+                "Seconds"
+              ],
+              "refs": [
+                8,
+                9,
+                10,
+                11,
+                12,
+                0
+              ]
             },
             {
               "name": "Production-identical data",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 14, 15, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                13,
+                14,
+                0
+              ]
             }
           ]
         },
@@ -3114,10 +3238,6 @@
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"Sixty-nine percent of developers are losing eight hours or more per week to inefficiencies.\" \"For an organization with 500 developers, losing 8 hours per week costs roughly $6.9 million over the course of a year.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "Industry composite from vendor surveys and published benchmarks. \"Context switching costs $24K–$50K per developer per year in lost productivity.\"",
-              "url": "https://release.com/blog/hidden-costs-of-staging"
             },
             {
               "text": "GitHub Codespaces creates a dedicated VM and clones the repository into a dev container for instant cloud development.",
@@ -3194,6 +3314,10 @@
               "methodologyHref": "/docs/tutorial-forking"
             }
           ]
+        },
+        "mechanism": {
+          "note": "A copy of billing-api is a copy-on-write copy of its encrypted disk image: it points at the same blocks as the original, and only what the copy changes takes new space. A 2 GB repo was copied and started in about 12 s.",
+          "figure": "cow"
         }
       },
       "infrastructureCosts": {
@@ -3213,22 +3337,10 @@
           "description": "An environment that is used 8 hours a day, 5 days a week is used for 40 of the 168 hours in a week. The other hours are billed too. Servers sit idle nights, weekends and holidays, and that money is gone for nothing.",
           "statCallouts": [
             {
-              "number": "60-80%",
-              "text": "of staging environments sit idle at any given time",
-              "source": "Industry data",
-              "ref": 1
-            },
-            {
               "number": "$6.9M/yr",
               "text": "cost of developer inefficiency per 500 developers",
               "source": "Atlassian 2024",
-              "ref": 2
-            },
-            {
-              "number": "$24K-$50K",
-              "text": "per developer per year lost to setting up environments and switching tasks",
-              "source": "Industry composite",
-              "ref": 3
+              "ref": 1
             }
           ]
         },
@@ -3282,38 +3394,110 @@
         },
         "comparison": {
           "title": "What others charge for idle capacity",
-          "description": "Cloud providers and dev platforms bill per running server. Rediacc only charges for the disk space the changes use.",
+          "description": "Cloud providers and dev platforms bill per running server. A copy only takes disk for what it changes.",
           "capabilityLabel": "Capability",
           "features": [
             {
               "name": "Copies that share storage",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "One-command teardown of a copy",
-              "values": ["check", "cross", "cross", "cross", "rediacc"],
-              "refs": [4, 0, 0, 0, 0]
+              "values": [
+                "check",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Full production data in the copy",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Multi-service environments",
-              "values": ["cross", "check", "cross", "check", "rediacc"],
-              "refs": [0, 5, 0, 6, 0]
+              "values": [
+                "cross",
+                "check",
+                "cross",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                3,
+                0,
+                4,
+                0
+              ]
             },
             {
               "name": "Self-hosted / no per-seat pricing",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
-              "refs": [0, 7, 0, 0, 0]
+              "values": [
+                "cross",
+                "check",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                5,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Setup in seconds",
-              "values": ["cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 8, 9, 0]
+              "values": [
+                "cross",
+                "cross",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                6,
+                7,
+                0
+              ]
             }
           ]
         },
@@ -3326,16 +3510,8 @@
         "references": {
           "items": [
             {
-              "text": "Industry composite from vendor surveys and published benchmarks (ParkMyCloud, Release.com, Northflank). \"60–80% of staging environments sit idle at any given time.\"",
-              "url": "https://release.com/blog/hidden-costs-of-staging"
-            },
-            {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"For an organization with 500 developers, losing 8 hours per week costs roughly $6.9 million over the course of a year.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "Industry composite from multiple sources on context switching costs. \"Context switching costs $24K–$50K per developer per year in lost productivity.\"",
-              "url": "https://release.com/blog/hidden-costs-of-staging"
             },
             {
               "text": "Stopped codespaces are automatically deleted after a configurable retention period (0-30 days, default 30).",
@@ -3362,6 +3538,10 @@
               "url": "https://docs.railway.com/deployments/reference"
             }
           ]
+        },
+        "mechanism": {
+          "note": "A copy shares the original's blocks and takes new disk only for what it changes. Deleting the copy gives exactly that space back. A stopped copy keeps its disk until it is deleted.",
+          "figure": "cow"
         }
       },
       "productionParity": {
@@ -3391,12 +3571,6 @@
               "text": "of developers lose 8+ hours weekly to maintenance and environment issues",
               "source": "Atlassian 2024",
               "ref": 2
-            },
-            {
-              "number": "60-80%",
-              "text": "of test environments sit unused while their settings drift out of date",
-              "source": "Industry data",
-              "ref": 3
             }
           ],
           "timeline": {
@@ -3424,7 +3598,11 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Run one command", "A running copy", "Same data and settings"]
+            "newSteps": [
+              "Run one command",
+              "A running copy",
+              "Same data and settings"
+            ]
           }
         },
         "howItWorks": {
@@ -3445,61 +3623,7 @@
               "description": "Ship what you tested. The copy had the same data and settings as production, so there are fewer surprises.",
               "icon": "check-circle"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "Production",
-              "status": "Live",
-              "services": [
-                {
-                  "name": "GitLab CE",
-                  "port": ":443"
-                },
-                {
-                  "name": "Nextcloud",
-                  "port": ":443"
-                },
-                {
-                  "name": "MariaDB 11.4",
-                  "port": ":3306"
-                },
-                {
-                  "name": "Mailcow",
-                  "port": ":25/587"
-                }
-              ],
-              "containerCount": "4 repos",
-              "size": "380 GB"
-            },
-            "clone": {
-              "title": "Dev-Sarah",
-              "status": "100% Match",
-              "services": [
-                {
-                  "name": "GitLab CE",
-                  "port": ":443"
-                },
-                {
-                  "name": "Nextcloud",
-                  "port": ":443"
-                },
-                {
-                  "name": "MariaDB 11.4",
-                  "port": ":3306"
-                },
-                {
-                  "name": "Mailcow",
-                  "port": ":25/587"
-                }
-              ],
-              "containerCount": "4 repos",
-              "size": "2.1 GB (CoW)"
-            },
-            "arrow": {
-              "label": "BTRFS COW",
-              "time": "Seconds"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "A rough guess vs. an exact copy",
@@ -3536,38 +3660,122 @@
           "features": [
             {
               "name": "Full copy of production data",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Same OS packages and libraries as production",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Any database engine (MariaDB, Postgres, Mongo)",
-              "values": ["cross", "check", "cross", "check", "rediacc"],
-              "refs": [0, 4, 0, 5, 0]
+              "values": [
+                "cross",
+                "check",
+                "cross",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                3,
+                0,
+                4,
+                0
+              ]
             },
             {
               "name": "Copies many services at once (app, DB, mail, storage)",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Copies that use almost no extra storage",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Self-hosted / no vendor lock-in",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
-              "refs": [0, 6, 0, 0, 0]
+              "values": [
+                "cross",
+                "check",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                5,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Ready in seconds",
-              "values": ["cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 7, 8, 0]
+              "values": [
+                "cross",
+                "cross",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                6,
+                7,
+                0
+              ]
             }
           ]
         },
@@ -3586,10 +3794,6 @@
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"Sixty-nine percent of developers are losing eight hours or more per week to inefficiencies.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "Industry composite from vendor surveys and published benchmarks. \"60–80% of staging environments sit idle at any given time.\"",
-              "url": "https://release.com/blog/hidden-costs-of-staging"
             },
             {
               "text": "Coder Terraform templates can provision any database engine as part of the workspace infrastructure.",
@@ -3634,24 +3838,27 @@
               "methodologyHref": "/docs/tutorial-forking"
             }
           ]
+        },
+        "mechanism": {
+          "note": "The copy is made from the running repo's own disk image, so the app, its data and its settings match. It shares the original's blocks and takes new space only for what it changes. Anything held only in memory does not come along.",
+          "figure": "cow"
         }
       },
       "integrations": {
         "label": "CI/CD Integrations",
         "blurb": "Plug into the existing workflow",
         "meta": {
-          "title": "CI/CD Integrations - Works With Any Pipeline | Rediacc",
-          "description": "Git push triggers a fresh environment. Tests run on production clones. CI/CD just works, with no custom scripting required.",
-          "keywords": "CI/CD integration, GitLab CI, GitHub Actions, webhook, production clone, test environment, pipeline automation"
+          "title": "CI/CD Integrations - Fork Production From Any Pipeline | Rediacc",
+          "description": "Fork production from any pipeline that can run the CLI, test on the copy with real data, then delete it.",
+          "keywords": "CI/CD integration, GitLab CI, GitHub Actions, pipeline, production copy, test environment, pipeline automation"
         },
         "hero": {
           "title": "Plug into the existing workflow",
-          "subtitle": "Push the code. Rediacc spins up a fresh copy of production. Tests run on <span class=\"sp-emphasis\">real data, not fake data</span>. No custom scripts to write.",
-          "ctaLabel": "Start connecting"
+          "line": "A pipeline that can run the CLI forks production, tests on the copy and deletes it afterwards."
         },
         "problem": {
           "title": "Custom CI/CD scripts break and no one maintains them",
-          "description": "Someone wrote a 200-line script to build test environments in the pipeline. Then they left the company. Now the script breaks every month, and nobody understands it. The pipeline runs on duct tape and hope.",
+          "description": "A setup script written for the pipeline grows over time. Then its author moves on, it breaks, and nobody understands it. The pipeline keeps depending on it.",
           "statCallouts": [
             {
               "number": "69%",
@@ -3661,7 +3868,7 @@
             },
             {
               "number": "182x",
-              "text": "more frequent deployments by teams with streamlined CI/CD",
+              "text": "more frequent deployments by elite performers vs. low performers",
               "source": "DORA State of DevOps, 2024",
               "ref": 2
             },
@@ -3671,149 +3878,140 @@
               "source": "Atlassian 2024",
               "ref": 1
             }
-          ]
-        },
-        "calculator": {
-          "title": "What broken CI/CD really costs",
-          "description": "Every test that passes on synthetic data but fails in production is a CI pipeline that lied.",
-          "headerTitle": "CI/CD Maintenance Calculator",
-          "sliders": {
-            "devs": "Developers on the team",
-            "failures": "CI script failures per month",
-            "hours": "Hours to debug per failure"
-          },
-          "withoutTag": "CUSTOM SCRIPTS",
-          "withTag": "WITH REDIACC",
-          "results": {
-            "debug": "Debug hours / month",
-            "blocked": "Blocked dev-hours / month",
-            "bugs": "Prod bugs from bad test data"
-          },
-          "annualLabel": "Annual cost",
-          "withResults": {
-            "debug": "0 hrs",
-            "blocked": "0 hrs",
-            "bugs": "0"
-          },
-          "withAnnual": "$0",
-          "footnote": "Assumes $75/hr developer cost. Blocked hours estimated at 1hr per developer per CI failure due to context switching. Production bugs from test data mismatch estimated at 1.5x monthly failure rate per quarter."
-        },
-        "howItWorks": {
-          "title": "One command. Zero scripts.",
-          "steps": [
-            {
-              "title": "Connect",
-              "description": "Add one line to the Git config. Works with GitLab CI, GitHub Actions, or any system that can send a webhook.",
-              "icon": "git-branch"
-            },
-            {
-              "title": "Trigger",
-              "description": "Every push makes a fresh copy of production on its own. Real data. Real settings. Real services.",
-              "icon": "bolt"
-            },
-            {
-              "title": "Test",
-              "description": "Tests run on a copy that matches production exactly. The copy deletes itself when the tests finish.",
-              "icon": "check-circle"
-            }
           ],
-          "pipelineVisual": {
-            "cards": [
+          "timeline": {
+            "oldLabel": "A CI script of your own",
+            "oldSteps": [
               {
-                "title": "Git Push",
-                "status": "Trigger",
-                "items": ["branch: feature/auth-v2", "commit: a3f7b2c", "author: sarah"],
-                "footer": "webhook → rdc"
+                "day": "Day 1",
+                "text": "Write the setup script"
               },
               {
-                "title": "Clone",
-                "status": "CoW",
-                "items": ["gitlab · nextcloud", "mariadb · mailcow", "380 GB → 2.1 GB"],
-                "footer": "ci-auth-v2"
+                "day": "Day 2",
+                "text": "Add fake test data"
               },
               {
-                "title": "Tests",
-                "status": "Passed",
-                "items": ["247 unit tests ✓", "38 integration ✓", "auto-cleanup ✓"],
-                "footer": "285 passed"
+                "day": "Later",
+                "text": "It drifts from production"
+              },
+              {
+                "day": "Later",
+                "text": "Nobody owns it"
               }
             ],
-            "arrows": [
-              {
-                "icon": "bolt",
-                "label": "Seconds"
-              },
-              {
-                "icon": "check-circle",
-                "label": "Minutes"
-              }
+            "newLabel": "With Rediacc",
+            "newSteps": [
+              "Fork production",
+              "Check its health",
+              "Delete the copy"
             ]
           }
         },
+        "howItWorks": {
+          "title": "A short pipeline job. Nothing new to maintain.",
+          "steps": [
+            {
+              "title": "Connect",
+              "description": "The job logs in with an API token and a machine secret. A token is tied to its first IP address, so use a self-hosted runner or a fixed IP.",
+              "icon": "git-branch"
+            },
+            {
+              "title": "Fork",
+              "description": "rdc repo fork makes a running copy of production data with no stored secrets. Tests reach it at its own address.",
+              "icon": "bolt"
+            },
+            {
+              "title": "Test and clean up",
+              "description": "rdc repo health reports the copy’s state through its exit code. Put rdc repo delete in a step that always runs, so the copy goes even when tests fail.",
+              "icon": "check-circle"
+            }
+          ]
+        },
         "techDiff": {
-          "title": "Custom scripts vs. built-in integration",
-          "description": "Most CI tools spin up empty containers and fill them with fake data. Rediacc works deeper, at the server level. Every push gets a <span class=\"sp-emphasis\">full copy of production</span>: real data, real settings, real services.",
+          "title": "Custom scripts vs. the CLI in a pipeline",
+          "description": "Most CI tools start empty containers and fill them with fake data. Rediacc forks <span class=\"sp-emphasis\">a copy of production</span>: real data and settings, with no stored secrets.",
           "traditionalLabel": "Custom CI Scripts",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
-              "traditional": "200+ lines of bash setup scripts",
-              "rediacc": "One webhook line. Zero custom scripts."
+              "traditional": "Bash that builds a test environment from scratch",
+              "rediacc": "Three commands: fork, health, delete"
             },
             {
               "traditional": "Fake test data that doesn’t match production",
-              "rediacc": "Real production data from an instant copy"
+              "rediacc": "Real production data from a fork"
             },
             {
-              "traditional": "15 to 30 min to set up a test environment",
-              "rediacc": "Seconds to copy an entire production stack"
+              "traditional": "The setup time is whatever the script takes",
+              "rediacc": "About 12 s for a 2 GB repository, app start included (recorded)"
             },
             {
               "traditional": "Manual cleanup, forgotten environments",
-              "rediacc": "Automatic cleanup after pipeline completes"
+              "rediacc": "One delete command in the pipeline’s always-run step"
             }
           ]
         },
         "comparison": {
           "title": "Fake test data vs. production copies",
-          "description": "Every CI platform can spin up containers. None deliver a real copy of production with real data.",
+          "description": "Every CI platform can start containers. None hand the pipeline a real copy of production with real data.",
           "capabilityLabel": "Capability",
           "features": [
             {
               "name": "Production data in CI copies",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
-            },
-            {
-              "name": "One-line webhook integration",
-              "values": ["check", "cross", "check", "check", "rediacc"],
-              "refs": [3, 0, 4, 5, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Multi-service CI environment",
-              "values": ["cross", "check", "cross", "check", "rediacc"],
-              "refs": [0, 6, 0, 7, 0]
-            },
-            {
-              "name": "Auto-delete after pipeline",
-              "values": ["check", "cross", "check", "cross", "rediacc"],
-              "refs": [8, 0, 9, 0, 0]
-            },
-            {
-              "name": "Zero custom setup scripts",
-              "values": ["cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 10, 11, 0]
+              "values": [
+                "cross",
+                "check",
+                "cross",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                3,
+                0,
+                4,
+                0
+              ]
             },
             {
               "name": "Self-hosted / no vendor lock-in",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
-              "refs": [0, 12, 0, 0, 0]
+              "values": [
+                "cross",
+                "check",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                5,
+                0,
+                0,
+                0
+              ]
             }
           ]
         },
         "bottomCta": {
           "title": "Simplify the CI/CD pipeline",
-          "description": "Git integration is built in. Create a free account.",
+          "description": "Fork production from your first pipeline. Create a free account.",
           "primaryCta": "Create free account",
           "command": "rdc repo fork production --tag ci-build"
         },
@@ -3828,18 +4026,6 @@
               "url": "https://dora.dev/research/2024/dora-report/"
             },
             {
-              "text": "GitHub webhooks deliver HTTP POST payloads for codespace lifecycle events enabling CI/CD integration.",
-              "url": "https://docs.github.com/en/webhooks/about-webhooks"
-            },
-            {
-              "text": "Vercel webhooks support deployment, project, and domain events; deploy hooks trigger deployments from external systems.",
-              "url": "https://vercel.com/docs/webhooks"
-            },
-            {
-              "text": "Railway webhooks notify applications of deployment status changes across all environments.",
-              "url": "https://docs.railway.com/guides/webhooks"
-            },
-            {
               "text": "Coder templates extend with Docker Compose and Terraform for multi-service CI environments with databases and caches.",
               "url": "https://coder.com/docs/admin/templates/extending-templates"
             },
@@ -3848,26 +4034,14 @@
               "url": "https://docs.railway.com/guides/environments"
             },
             {
-              "text": "Stopped codespaces are automatically deleted after a configurable retention period (0-30 days, default 30).",
-              "url": "https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces"
-            },
-            {
-              "text": "Vercel deployment retention policies auto-delete deployments after a configurable period.",
-              "url": "https://vercel.com/docs/deployment-retention"
-            },
-            {
-              "text": "Vercel Zero Config works for any framework with a build script requiring no additional configuration.",
-              "url": "https://vercel.com/blog/zero-config"
-            },
-            {
-              "text": "Railway uses Nixpacks for zero-configuration builds that auto-detect language and dependencies.",
-              "url": "https://docs.railway.com/builds/nixpacks"
-            },
-            {
               "text": "Coder is a self-hosted open-source (AGPL v3.0) platform deployed in private data centers or cloud services.",
               "url": "https://coder.com/docs/about"
             }
           ]
+        },
+        "mechanism": {
+          "note": "Each pipeline run makes its own copy of the repo, so tests hit real data while production keeps serving. The copy shares the original's blocks and starts without stored secrets. A cleanup step at the end of the pipeline deletes it.",
+          "figure": "cow"
         }
       },
       "immutableBackups": {
@@ -3957,38 +4131,136 @@
           "features": [
             {
               "name": "Protected from deletion",
-              "values": ["check", "check", "check", "check", "cross", "rediacc"],
-              "refs": [4, 5, 6, 7, 0, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                4,
+                5,
+                6,
+                7,
+                0,
+                0
+              ]
             },
             {
               "name": "Create-only uploads from machines",
-              "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Automatic restore tests",
-              "values": ["check", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [8, 0, 0, 0, 0, 0]
+              "values": [
+                "check",
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                8,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Shortcut copies that save space",
-              "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Instant copy for testing",
-              "values": ["check", "check", "check", "check", "check", "rediacc"],
-              "refs": [9, 10, 11, 12, 13, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                0
+              ]
             },
             {
               "name": "Recovery time",
-              "values": ["Minutes", "Minutes", "Minutes", "Minutes", "Seconds", "Minutes"],
-              "refs": [14, 15, 16, 17, 18, 0]
+              "values": [
+                "Minutes",
+                "Minutes",
+                "Minutes",
+                "Minutes",
+                "Seconds",
+                "Minutes"
+              ],
+              "refs": [
+                14,
+                15,
+                16,
+                17,
+                18,
+                0
+              ]
             },
             {
               "name": "Runs on owned servers, no cloud needed",
-              "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [19, 20, 21, 0, 22, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "cross",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                19,
+                20,
+                21,
+                0,
+                22,
+                0
+              ]
             }
           ]
         },
@@ -4163,7 +4435,7 @@
           "steps": [
             {
               "title": "Pack",
-              "description": "Saved copies stay locked. Keys, settings, and rules travel with them. Nothing gets unlocked.",
+              "description": "The encrypted image moves as it is. The key stays in your config.",
               "icon": "package"
             },
             {
@@ -4223,28 +4495,88 @@
           "features": [
             {
               "name": "Move data without unlocking it",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Keys stay put during transfer",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Settings and data move together",
-              "values": ["cross", "cross", "check", "cross", "rediacc"],
-              "refs": [0, 0, 5, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                5,
+                0,
+                0
+              ]
             },
             {
               "name": "One-command migration",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Move to any destination",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [10, 11, 12, 0, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                10,
+                11,
+                12,
+                0,
+                0
+              ]
             }
           ]
         },
@@ -4371,7 +4703,11 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Run restore", "Minutes", "Running"]
+            "newSteps": [
+              "Run restore",
+              "Minutes",
+              "Running"
+            ]
           }
         },
         "howItWorks": {
@@ -4379,7 +4715,7 @@
           "steps": [
             {
               "title": "Select",
-              "description": "Run rdc backup list my-app@eu-1 -m eu-1. Pick any saved point in the backup history.",
+              "description": "Run rdc backup manifests my-app to see every saved point in the backup history.",
               "icon": "clock"
             },
             {
@@ -4425,38 +4761,122 @@
           "features": [
             {
               "name": "Restores the whole setup (not just files)",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Recovery in minutes",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 7, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                4,
+                5,
+                6,
+                7,
+                0
+              ]
             },
             {
               "name": "Automatic health checks after restore",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Restore to any saved moment",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [8, 9, 10, 11, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                8,
+                9,
+                10,
+                11,
+                0
+              ]
             },
             {
               "name": "Instant copy with no extra storage",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Recovery in one command",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Self-hosted on owned servers",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [12, 13, 14, 0, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                12,
+                13,
+                14,
+                0,
+                0
+              ]
             }
           ]
         },
@@ -4587,7 +5007,11 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Clone", "Seconds", "Patch & verify"]
+            "newSteps": [
+              "Clone",
+              "Seconds",
+              "Patch & verify"
+            ]
           }
         },
         "howItWorks": {
@@ -4641,38 +5065,122 @@
           "features": [
             {
               "name": "Full-stack copy for testing",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Copy ready in seconds",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Separate network per copy",
-              "values": ["check", "cross", "check", "check", "rediacc"],
-              "refs": [4, 0, 5, 6, 0]
+              "values": [
+                "check",
+                "cross",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                4,
+                0,
+                5,
+                6,
+                0
+              ]
             },
             {
-              "name": "No extra storage used",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "name": "Little extra storage",
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
-              "name": "Auto health check after patch",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "name": "Health check on the copy (rdc repo health)",
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                7,
+                8,
+                9,
+                10,
+                0
+              ]
             },
             {
               "name": "Self-hosted, no cloud needed",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                11,
+                12,
+                13,
+                14,
+                0
+              ]
             },
             {
               "name": "One-command workflow",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ]
         },
@@ -4830,28 +5338,88 @@
           "features": [
             {
               "name": "Choose how long to keep backups",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 7, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                4,
+                5,
+                6,
+                7,
+                0
+              ]
             },
             {
               "name": "Automatic cleanup of old backups",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [8, 9, 10, 11, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                8,
+                9,
+                10,
+                11,
+                0
+              ]
             },
             {
               "name": "Checks that kept backups still work",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Runs on owned servers",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [20, 21, 22, 0, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                20,
+                21,
+                22,
+                0,
+                0
+              ]
             },
             {
               "name": "Built for the command line",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ]
         },
@@ -4956,14 +5524,14 @@
       },
       "cloudOutageProtection": {
         "label": "Cloud Outage Protection",
-        "blurb": "When AWS goes down, the business stays up",
+        "blurb": "When a cloud goes down, restore on another one",
         "meta": {
-          "title": "Cloud Outage Protection - Stay Online Always | Rediacc",
+          "title": "Cloud Outage Protection - Back Online Elsewhere | Rediacc",
           "description": "Keep backups on more than one site. When one cloud fails, restore on another with one command.",
           "keywords": "cloud outage protection, multi-cloud, cross-cloud backup, disaster recovery, cloud redundancy, btrfs replication"
         },
         "hero": {
-          "title": "When AWS goes down, the business stays up",
+          "title": "When a cloud goes down, restore on another one.",
           "line": "Backups sit on more than one site, so when one cloud goes down you restore on another with one command."
         },
         "problem": {
@@ -5014,11 +5582,15 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Detect", "One command", "Online"]
+            "newSteps": [
+              "Detect",
+              "One command",
+              "Online"
+            ]
           }
         },
         "howItWorks": {
-          "title": "One command. Always online.",
+          "title": "One command. Back online elsewhere.",
           "steps": [
             {
               "title": "Replicate",
@@ -5068,33 +5640,105 @@
           "features": [
             {
               "name": "Copies across clouds",
-              "values": ["cross", "check", "check", "check", "rediacc"],
-              "refs": [0, 4, 5, 6, 0]
+              "values": [
+                "cross",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                4,
+                5,
+                6,
+                0
+              ]
             },
             {
               "name": "Restore on another site, one command",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Sends only changes",
-              "values": ["cross", "check", "check", "check", "rediacc"],
-              "refs": [0, 7, 8, 9, 0]
+              "values": [
+                "cross",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                7,
+                8,
+                9,
+                0
+              ]
             },
             {
               "name": "Self-hosted, no cloud agent",
-              "values": ["cross", "check", "check", "cross", "rediacc"],
-              "refs": [0, 10, 11, 0, 0]
+              "values": [
+                "cross",
+                "check",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                10,
+                11,
+                0,
+                0
+              ]
             },
             {
               "name": "Restore on another site, no rebuild",
-              "values": ["cross", "cross", "check", "cross", "rediacc"],
-              "refs": [0, 0, 12, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                12,
+                0,
+                0
+              ]
             },
             {
               "name": "Copies the whole stack (app and database)",
-              "values": ["cross", "check", "check", "cross", "rediacc"],
-              "refs": [0, 13, 14, 0, 0]
+              "values": [
+                "cross",
+                "check",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                13,
+                14,
+                0,
+                0
+              ]
             }
           ]
         },
@@ -5225,7 +5869,11 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Run the drill", "Health checks", "Pass or fail"]
+            "newSteps": [
+              "Run the drill",
+              "Health checks",
+              "Pass or fail"
+            ]
           }
         },
         "howItWorks": {
@@ -5278,28 +5926,76 @@
         },
         "comparison": {
           "title": "DR testing tools compared",
-          "description": "Most DR tools back up data. Few test the full failover. None do it from one command with zero production impact.",
+          "description": "Most DR tools back up data. Few test the full failover. Rediacc runs the drill on a separate copy with one command.",
           "capabilityLabel": "Capability",
           "features": [
             {
               "name": "Full failover test",
-              "values": ["cross", "cross", "check", "cross", "rediacc"],
-              "refs": [0, 0, 2, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                2,
+                0,
+                0
+              ]
             },
             {
               "name": "Zero production impact",
-              "values": ["cross", "check", "check", "check", "rediacc"],
-              "refs": [0, 3, 4, 5, 0]
+              "values": [
+                "cross",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                3,
+                4,
+                5,
+                0
+              ]
             },
             {
               "name": "One-command drill",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Self-hosted on owned servers",
-              "values": ["cross", "check", "check", "cross", "rediacc"],
-              "refs": [0, 10, 11, 0, 0]
+              "values": [
+                "cross",
+                "check",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                10,
+                11,
+                0,
+                0
+              ]
             }
           ]
         },
@@ -5445,23 +6141,71 @@
           "features": [
             {
               "name": "Automatic restore testing",
-              "values": ["check", "cross", "cross", "cross", "rediacc"],
-              "refs": [4, 0, 0, 0, 0]
+              "values": [
+                "check",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                4,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Daily automatic testing",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "File fingerprint check",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [5, 6, 7, 8, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                5,
+                6,
+                7,
+                8,
+                0
+              ]
             },
             {
               "name": "Self-hosted on owned servers",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [13, 14, 15, 0, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                13,
+                14,
+                15,
+                0,
+                0
+              ]
             }
           ]
         },
@@ -5596,7 +6340,11 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Check exposure", "Fix on a copy", "Apply for real"]
+            "newSteps": [
+              "Check exposure",
+              "Fix on a copy",
+              "Apply for real"
+            ]
           }
         },
         "howItWorks": {
@@ -5711,6 +6459,10 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
+        },
+        "mechanism": {
+          "note": "The fix is tried on a copy that shares the original's blocks, so it is ready in seconds. The copy starts with no stored secrets and reaches only container registries. It is checked before anything touches the live app.",
+          "figure": "cow"
         }
       },
       "aiPentesting": {
@@ -5773,7 +6525,11 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Fork production", "Attack the copy", "Delete it"]
+            "newSteps": [
+              "Fork production",
+              "Attack the copy",
+              "Delete it"
+            ]
           }
         },
         "howItWorks": {
@@ -5794,54 +6550,7 @@
               "description": "Fix what the test found. Then throw the copy away. Production was never touched.",
               "icon": "check-circle"
             }
-          ],
-          "pipelineVisual": {
-            "cards": [
-              {
-                "title": "Production",
-                "status": "Live",
-                "items": [
-                  "🔒 GitLab :443",
-                  "🔒 Nextcloud :443",
-                  "🔒 Keycloak :8443",
-                  "🔒 MariaDB :3306"
-                ],
-                "footer": "380 GB · 4 services · untouched"
-              },
-              {
-                "title": "Clone",
-                "status": "Under Attack",
-                "items": [
-                  "⚔️ Port scan · 847 ports",
-                  "⚔️ SQLi probing · 186 queries",
-                  "⚔️ XSS detection · 94 vectors",
-                  "⚔️ CVE scanning · 2,847 sigs"
-                ],
-                "footer": "2.1 GB CoW · disposable"
-              },
-              {
-                "title": "Vulnerability Report",
-                "status": "7 Found",
-                "items": [
-                  "CRIT: SQLi in auth endpoint",
-                  "HIGH: Outdated OpenSSL",
-                  "HIGH: CORS misconfiguration",
-                  "MED: +3 medium, +1 low"
-                ],
-                "footer": "Prioritized · actionable · exportable"
-              }
-            ],
-            "arrows": [
-              {
-                "icon": "bolt",
-                "label": "btrfs CoW · seconds"
-              },
-              {
-                "icon": "arrow-right-circle",
-                "label": "Report · 7 found"
-              }
-            ]
-          }
+          ]
         },
         "techDiff": {
           "title": "Why this works",
@@ -5888,20 +6597,25 @@
               "url": "https://www.verizon.com/about/news/feed/2024-data-breach-investigations-report-vulnerability-exploitation-boom"
             }
           ]
+        },
+        "mechanism": {
+          "note": "The test copy shares the original's blocks, so it is ready in seconds. It runs with its own Docker daemon and network, starts with no stored secrets and reaches only container registries. Credentials inside an image or a volume are copied with it.",
+          "figure": "cow"
         }
       },
       "encryption": {
         "label": "Full Encryption Control",
-        "blurb": "Own the keys. Own the encryption. No exceptions.",
+        "blurb": "Own the keys. Own the encryption.",
         "meta": {
           "title": "Full Encryption Control | Rediacc",
-          "description": "Every backup is encrypted with locally owned keys. Not the vendor's keys. Not shared keys. One owner only.",
-          "keywords": "encryption, zero-knowledge, customer-held keys, LUKS2, backup encryption"
+          "description": "Each repository is encrypted with a key held in your config, not on Rediacc servers. Backups leave as ciphertext.",
+          "keywords": "encryption, customer-held keys, LUKS, backup encryption, key custody"
         },
         "hero": {
-          "title": "Own the keys. Own the encryption. No exceptions.",
-          "subtitle": "Every backup is encrypted with <span class=\"sp-emphasis\">locally owned keys</span>. Not the vendor's keys. Not shared keys. One owner only.",
-          "ctaLabel": "Start owning your keys"
+          "title": "Own the keys. Own the encryption.",
+          "subtitle": "Each repository is encrypted with its own key. The key is kept in <span class=\"sp-emphasis\">your config</span>, not on Rediacc servers.",
+          "ctaLabel": "Start owning your keys",
+          "line": "Each repository is encrypted with its own key. The key is kept in your config, not on Rediacc servers."
         },
         "problem": {
           "title": "Vendor-managed keys belong to the vendor",
@@ -5925,132 +6639,76 @@
               "ref": 1,
               "text": "of companies juggle 5+ key systems, leaving blind spots"
             }
-          ]
-        },
-        "calculator": {
-          "title": "What does weak encryption governance cost?",
-          "description": "Drag the sliders to match the environment. See the real cost of vendor-managed encryption.",
-          "headerTitle": "Encryption governance calculator",
-          "sliders": {
-            "data": "Data volume (TB)",
-            "audits": "Compliance audits per year",
-            "hours": "Hours per audit (key management)"
-          },
-          "withoutTag": "VENDOR-MANAGED KEYS",
-          "withTag": "WITH REDIACC",
-          "results": {
-            "prepHours": "Audit prep hours / year",
-            "gaps": "Compliance gaps (key access)",
-            "exposure": "Exposure windows per year",
-            "premium": "Breach risk premium"
-          },
-          "annualLabel": "Annual compliance cost",
-          "withResults": {
-            "prepHours": "Audit prep hours / year",
-            "gaps": "Compliance gaps (key access)",
-            "exposure": "Exposure windows per year",
-            "premium": "Breach risk premium"
-          },
-          "withAnnual": "Annual compliance cost",
-          "footnote": "Audit prep: audits × hours per audit. Compliance gaps: 1 per 5 TB of vendor-managed data. Breach risk premium: $4,880/TB × risk factor (industry average from IBM). With customer-held keys and zero-knowledge architecture, key access audit is a single CLI command."
+          ],
+          "timeline": {
+            "oldLabel": "Vendor-held keys",
+            "oldSteps": [
+              {
+                "day": "Step 1",
+                "text": "The tool encrypts with the vendor's key"
+              },
+              {
+                "day": "Step 2",
+                "text": "The vendor can open the data"
+              },
+              {
+                "day": "Step 3",
+                "text": "A breach on the vendor's side reaches it"
+              },
+              {
+                "day": "Result",
+                "text": "Whoever holds the key controls the data"
+              }
+            ],
+            "newLabel": "With Rediacc",
+            "newSteps": [
+              "A key for each repository",
+              "Kept in your config",
+              "Backups leave as ciphertext"
+            ]
+          }
         },
         "howItWorks": {
-          "title": "One command. Total control.",
+          "title": "Create it. Lock it. Keep the key.",
           "steps": [
             {
-              "title": "Generate",
-              "description": "Every repository is created with its own LUKS2 key, held in the owner's config. No one else gets a copy.",
+              "title": "Create",
+              "description": "Creating a repository makes its own random key and keeps it in your config. Forks share their parent repository's key.",
               "icon": "key"
             },
             {
               "title": "Encrypt",
-              "description": "Every repository is stored under LUKS2 encryption using that key. Data stays encrypted on disk and on the move. It happens automatically.",
+              "description": "The repository is a LUKS-encrypted disk image opened with that key, and backups leave as ciphertext. With the Ceph backend, LUKS is not used at the datastore layer.",
               "icon": "lock"
             },
             {
               "title": "Control",
-              "description": "We never see the key. We never see the raw data. Only the key holder can unlock it. That's what zero-knowledge means: we hold nothing.",
+              "description": "Rediacc's servers do not hold the key. With autostart on, a key file also stays on your own machine so the repository can start after a reboot, and you can remove it.",
               "icon": "eye-off"
             }
-          ],
-          "cloneVisual": {
-            "production": {
-              "title": "Backup Data",
-              "status": "Plaintext",
-              "services": [
-                {
-                  "name": "gitlab",
-                  "port": "42 GB"
-                },
-                {
-                  "name": "nextcloud",
-                  "port": "128 GB"
-                },
-                {
-                  "name": "mailcow",
-                  "port": "84 GB"
-                },
-                {
-                  "name": "mariadb",
-                  "port": "96 GB"
-                }
-              ],
-              "containerCount": "350 GB total",
-              "size": "Readable"
-            },
-            "clone": {
-              "title": "Encrypted Backup",
-              "status": "Sealed",
-              "cardClass": "sealed",
-              "services": [
-                {
-                  "name": "gitlab",
-                  "port": "LUKS2"
-                },
-                {
-                  "name": "nextcloud",
-                  "port": "LUKS2"
-                },
-                {
-                  "name": "mailcow",
-                  "port": "LUKS2"
-                },
-                {
-                  "name": "mariadb",
-                  "port": "LUKS2"
-                }
-              ],
-              "containerCount": "Local key only",
-              "size": "Zero-knowledge"
-            },
-            "arrow": {
-              "label": "Encrypt",
-              "time": "LUKS2",
-              "icon": "lock-arrow"
-            }
-          }
+          ]
         },
         "techDiff": {
           "title": "Why vendor-managed encryption fails",
-          "description": "When the vendor holds the keys, they can open the data. Their staff can too. One breach on their side and everything spills out. We do it the opposite way. The <span class=\"sp-emphasis\">keys stay with the customer</span>. We never see raw data or keys. Honestly, that's how it should have always worked.",
+          "description": "When the vendor holds the keys, they can open the data. Rediacc keeps the repository key in <span class=\"sp-emphasis\">your config</span>, not on its servers.",
           "traditionalLabel": "Vendor-held keys",
           "rediaccLabel": "Rediacc (customer-held keys)",
           "rows": [
             {
               "traditional": "Vendor holds the keys, so they can open the data",
-              "rediacc": "Keys stay local, so only the owner can open it"
+              "rediacc": "The key is in your config, not on Rediacc's servers"
             },
             {
               "traditional": "Keys shared across many customers",
-              "rediacc": "A separate key for each app, on local servers"
+              "rediacc": "A separate key for each repository; forks share their parent's"
             },
             {
               "traditional": "One vendor breach exposes all the data",
-              "rediacc": "Zero-knowledge, so a breach finds nothing usable"
+              "rediacc": "Rediacc stores backups as ciphertext without the key"
             },
             {
               "traditional": "Changing keys needs the vendor's help",
-              "rediacc": "Rotate keys with one command. Every read is verified, so tampering shows up immediately."
+              "rediacc": "rdc vault rotate-key rotates the organization config key yourself"
             }
           ]
         },
@@ -6061,46 +6719,130 @@
           "features": [
             {
               "name": "Customer holds the encryption keys",
-              "values": ["Via KMS", "Via KMS", "Via KMS", "Via KMS", "rediacc"],
-              "refs": [3, 4, 5, 6, 0]
+              "values": [
+                "Via KMS",
+                "Via KMS",
+                "Via KMS",
+                "Via KMS",
+                "rediacc"
+              ],
+              "refs": [
+                3,
+                4,
+                5,
+                6,
+                0
+              ]
             },
             {
-              "name": "Zero-knowledge architecture",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "name": "Rediacc's servers never hold the key",
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
-              "name": "Self-service key rotation",
-              "values": ["Via KMS", "Via KMS", "Via KMS", "Via KMS", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "name": "Rotate the organization config key",
+              "values": [
+                "Via KMS",
+                "Via KMS",
+                "Via KMS",
+                "Via KMS",
+                "rediacc"
+              ],
+              "refs": [
+                7,
+                8,
+                9,
+                10,
+                0
+              ]
             },
             {
-              "name": "LUKS2 encryption on disk",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "Encrypted disk image (LUKS)",
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                11,
+                12,
+                13,
+                14,
+                0
+              ]
             },
             {
-              "name": "A separate key per app",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "name": "A separate key per repository",
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Encryption while data moves",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [15, 16, 17, 18, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                15,
+                16,
+                17,
+                18,
+                0
+              ]
             },
             {
               "name": "Self-hosted on owned servers",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [19, 20, 21, 0, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                19,
+                20,
+                21,
+                0,
+                0
+              ]
             }
           ]
         },
         "bottomCta": {
           "title": "Own the encryption keys",
-          "description": "Generate the first key. Create a free account.",
+          "description": "Create the first repository and its key. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo up production"
+          "command": "rdc repo create my-app -m server-1 --size 10G"
         },
         "references": {
           "items": [
@@ -6245,11 +6987,14 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Run the check on a schedule", "A verdict per container"]
+            "newSteps": [
+              "Run the check on a schedule",
+              "A verdict per container"
+            ]
           }
         },
         "howItWorks": {
-          "title": "One command. Daily coverage.",
+          "title": "One command. Run it as often as you like.",
           "steps": [
             {
               "title": "Schedule",
@@ -6266,49 +7011,7 @@
               "description": "Each container gets a verdict: exposed, vulnerable but unreachable, unaffected or unknown. The advisory is signature-checked before any probe runs.",
               "icon": "clipboard-check"
             }
-          ],
-          "pipelineVisual": {
-            "cards": [
-              {
-                "title": "Schedule",
-                "status": "Active",
-                "items": [
-                  "🕐 Frequency: Daily",
-                  "⏰ Time: 02:00 UTC",
-                  "🔔 Notify: #security",
-                  "🎯 Scope: Full stack"
-                ],
-                "footer": "Scan #147 · next: 02:00 UTC"
-              },
-              {
-                "title": "Scan History",
-                "status": "7 Days",
-                "items": [
-                  "✓ Today #147 · 3 vulns",
-                  "✓ Yesterday #146 · 4 vulns",
-                  "✓ Mon #145 · 5 vulns",
-                  "✓ Sun #144 · 7 vulns"
-                ],
-                "footer": "147 consecutive scans · 0 missed"
-              },
-              {
-                "title": "4-Week Trend",
-                "status": "-87%",
-                "items": ["W1: ████████ 23", "W2: ████ 12", "W3: ██ 7", "W4: █ 3"],
-                "footer": "Continuous improvement · automated"
-              }
-            ],
-            "arrows": [
-              {
-                "icon": "bolt",
-                "label": "Auto"
-              },
-              {
-                "icon": "arrow-right-circle",
-                "label": "Trend"
-              }
-            ]
-          }
+          ]
         },
         "techDiff": {
           "title": "Why continuous testing works",
@@ -6413,7 +7116,11 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Run verify", "One command", "Intact or the first edited line"]
+            "newSteps": [
+              "Run verify",
+              "One command",
+              "Intact or the first edited line"
+            ]
           }
         },
         "howItWorks": {
@@ -6467,33 +7174,105 @@
           "features": [
             {
               "name": "Tamper-evident audit log",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
-              "refs": [0, 2, 0, 0, 0]
+              "values": [
+                "cross",
+                "check",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                2,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Entries chained by SHA-256",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Chain verified with one command",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Basic action logging",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [3, 4, 5, 6, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                3,
+                4,
+                5,
+                6,
+                0
+              ]
             },
             {
               "name": "Who did each action",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                7,
+                8,
+                9,
+                10,
+                0
+              ]
             },
             {
               "name": "Self-hosted on owned servers",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [11, 12, 13, 0, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                11,
+                12,
+                13,
+                0,
+                0
+              ]
             }
           ]
         },
@@ -6678,23 +7457,79 @@
           "features": [
             {
               "name": "Customer holds the keys (provider can't read the data)",
-              "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 5, 5, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                5,
+                5,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "EU-only operator (no US parent company)",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [4, 4, 4, 0, 6, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                4,
+                4,
+                4,
+                0,
+                6,
+                0
+              ]
             },
             {
               "name": "Self-hosted on owned servers",
-              "values": ["check", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [9, 0, 0, 0, 0, 0]
+              "values": [
+                "check",
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                9,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "EU data residency by default",
-              "values": ["cross", "cross", "check", "check", "check", "rediacc"],
-              "refs": [0, 0, 10, 0, 13, 0]
+              "values": [
+                "cross",
+                "cross",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                10,
+                0,
+                13,
+                0
+              ]
             }
           ]
         },
@@ -6802,17 +7637,17 @@
           "steps": [
             {
               "title": "Detect",
-              "description": "Run rdc backup list to find the last clean backup.",
+              "description": "Run rdc backup manifests shop to see every snapshot and its time.",
               "icon": "eye"
             },
             {
               "title": "Select",
-              "description": "Pick the exact moment before the attack. Down to the minute.",
+              "description": "Pick the last snapshot before the attack.",
               "icon": "arrow-right-circle"
             },
             {
               "title": "Restore",
-              "description": "The full system is back online in minutes. Every container, all the data, all the settings.",
+              "description": "A new copy of the system starts from that snapshot: every container, all the data, all the settings.",
               "icon": "refresh"
             }
           ]
@@ -6848,28 +7683,98 @@
           "features": [
             {
               "name": "Recover the whole system",
-              "values": ["cross", "cross", "cross", "cross", "check", "rediacc"],
-              "refs": [0, 0, 0, 0, 4, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                4,
+                0
+              ]
             },
             {
               "name": "Whole-system recovery in minutes",
-              "values": ["check", "check", "check", "check", "check", "rediacc"],
-              "refs": [5, 6, 7, 8, 9, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                5,
+                6,
+                7,
+                8,
+                9,
+                0
+              ]
             },
             {
               "name": "Roll back to any minute",
-              "values": ["check", "check", "check", "check", "check", "rediacc"],
-              "refs": [10, 11, 12, 13, 14, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                0
+              ]
             },
             {
               "name": "Automatic restore testing",
-              "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Self-hosted, no cloud needed",
-              "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [15, 16, 17, 0, 18, 0]
+              "values": [
+                "check",
+                "check",
+                "check",
+                "cross",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                15,
+                16,
+                17,
+                0,
+                18,
+                0
+              ]
             }
           ]
         },
@@ -7016,7 +7921,11 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Pre-copy", "Short cutover", "Live"]
+            "newSteps": [
+              "Pre-copy",
+              "Short cutover",
+              "Live"
+            ]
           }
         },
         "howItWorks": {
@@ -7070,28 +7979,88 @@
           "features": [
             {
               "name": "Backs up apps and volumes",
-              "values": ["check", "check", "cross", "Volumes only", "rediacc"],
-              "refs": [4, 5, 0, 9, 0]
+              "values": [
+                "check",
+                "check",
+                "cross",
+                "Volumes only",
+                "rediacc"
+              ],
+              "refs": [
+                4,
+                5,
+                0,
+                9,
+                0
+              ]
             },
             {
               "name": "Moves a whole cluster with its data",
-              "values": ["Stop and restore", "Stop and restore", "Shape only", "cross", "rediacc"],
-              "refs": [6, 7, 8, 0, 0]
+              "values": [
+                "Stop and restore",
+                "Stop and restore",
+                "Shape only",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                6,
+                7,
+                8,
+                0,
+                0
+              ]
             },
             {
               "name": "Forks a running cluster, data included",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Copies data without a full rewrite",
-              "values": ["cross", "cross", "cross", "Async copy", "rediacc"],
-              "refs": [0, 0, 0, 10, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "Async copy",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                10,
+                0
+              ]
             },
             {
               "name": "Short measured cutover for a planned move",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ]
         },
@@ -7222,7 +8191,11 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Copy", "Final sync", "Live"]
+            "newSteps": [
+              "Copy",
+              "Final sync",
+              "Live"
+            ]
           }
         },
         "howItWorks": {
@@ -7280,33 +8253,105 @@
           "features": [
             {
               "name": "Move between providers",
-              "values": ["cross", "check", "check", "cross", "rediacc"],
-              "refs": [0, 4, 5, 0, 0]
+              "values": [
+                "cross",
+                "check",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                4,
+                5,
+                0,
+                0
+              ]
             },
             {
               "name": "No locked-in formats",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Sends only changes",
-              "values": ["cross", "check", "check", "check", "rediacc"],
-              "refs": [0, 6, 7, 8, 0]
+              "values": [
+                "cross",
+                "check",
+                "check",
+                "check",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                6,
+                7,
+                8,
+                0
+              ]
             },
             {
               "name": "No vendor software needed",
-              "values": ["cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "cross",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "name": "Moves the full stack (app + database)",
-              "values": ["cross", "check", "check", "cross", "rediacc"],
-              "refs": [0, 9, 10, 0, 0]
+              "values": [
+                "cross",
+                "check",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                9,
+                10,
+                0,
+                0
+              ]
             },
             {
               "name": "Move with a short, measured cutover",
-              "values": ["cross", "cross", "check", "cross", "rediacc"],
-              "refs": [0, 0, 11, 0, 0]
+              "values": [
+                "cross",
+                "cross",
+                "check",
+                "cross",
+                "rediacc"
+              ],
+              "refs": [
+                0,
+                0,
+                11,
+                0,
+                0
+              ]
             }
           ]
         },
@@ -7436,7 +8481,11 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["rdc repo fork production --tag dev", "Seconds", "Done"]
+            "newSteps": [
+              "rdc repo fork production --tag dev",
+              "Seconds",
+              "Done"
+            ]
           }
         },
         "howItWorks": {
@@ -7454,7 +8503,7 @@
             },
             {
               "title": "Recover",
-              "description": "Something breaks? Go back with rdc repo checkout production --tag v1. A commit is a fork that cannot change.",
+              "description": "Something breaks? Go back with rdc repo checkout 4f3c2a1b9d8e --tag rollback. A commit is a fork that cannot change.",
               "icon": "shield"
             }
           ]
@@ -7523,6 +8572,11 @@
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
             }
           ]
+        },
+        "worry": "I need a copy of production today, not after a ticket.",
+        "mechanism": {
+          "note": "A copy is a copy-on-write copy of the repo's encrypted disk image: it shares the original's blocks, and only what the copy changes takes new space. A 2 GB repo was copied and started in about 12 s.",
+          "figure": "cow"
         }
       },
       "forCtos": {
@@ -7533,7 +8587,7 @@
         },
         "hero": {
           "title": "Infrastructure you own. Recovery you can rehearse.",
-          "line": "Self-hosted protection on your own machines: priced per floating license, data in open formats, and a restore that is a switch to a snapshot."
+          "line": "Self-hosted protection on your own machines: priced per floating license, data in open formats, and a restore you can rehearse on a spare machine."
         },
         "problem": {
           "title": "Cloud costs keep rising. Restores nobody has rehearsed are guesses.",
@@ -7577,12 +8631,16 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Detect", "Switch to a snapshot", "Check health"]
+            "newSteps": [
+              "Detect",
+              "Restore on a spare machine",
+              "Check health"
+            ]
           }
         },
         "techDiff": {
           "title": "How Rediacc protects the infrastructure",
-          "description": "Rediacc runs on owned hardware, using btrfs copy-on-write snapshots for backups and recovery. Machines cannot delete their backups, and deletes wait a server-enforced window.",
+          "description": "Rediacc runs on owned hardware. Backups upload only the parts that changed, encrypted. Machines cannot delete their backups, and deletes wait a server-enforced window.",
           "traditionalLabel": "Cloud / legacy DR",
           "rediaccLabel": "Rediacc (self-hosted)",
           "rows": [
@@ -7646,16 +8704,17 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        }
+        },
+        "worry": "I need a way off this cloud without a long outage."
       },
       "forCeos": {
         "meta": {
           "title": "For CEOs - Predictable Costs, Zero Lock-In | Rediacc",
-          "description": "Back up and recover systems on owned servers. Priced per floating license, not per seat. No surprise cloud bills. The data never leaves.",
+          "description": "Back up and recover systems on owned servers. Priced per floating license, not per seat. No surprise cloud bills. Backups leave only as encrypted data, and the keys stay with you.",
           "keywords": "CEO, infrastructure costs, self-hosted, data protection, vendor lock-in, predictable pricing, business continuity, SMB"
         },
         "hero": {
-          "title": "Priced per floating license. The data never leaves.",
+          "title": "Priced per floating license. The keys stay with you.",
           "line": "Protect business data on hardware you own. No per-seat fees, no surprise cloud bills, no vendor holding the data."
         },
         "problem": {
@@ -7700,7 +8759,11 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Per floating license", "Your hardware", "Owned"]
+            "newSteps": [
+              "Per floating license",
+              "Your hardware",
+              "Owned"
+            ]
           }
         },
         "bottomCta": {
@@ -7740,12 +8803,13 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        }
+        },
+        "worry": "If we are hit tonight, how soon do we sell again?"
       },
       "forAiAgents": {
         "meta": {
           "title": "For AI Agents - CLI-Native Automation | Rediacc",
-          "description": "Rediacc is built for AI coding assistants. CLI-first operations, structured JSON, SSH-based access, and a built-in MCP server for tool use.",
+          "description": "Rediacc is built for AI coding assistants. CLI-first operations, structured JSON, API tokens and machine secrets for sign-in, and a built-in MCP server for tool use.",
           "keywords": "AI agents, Claude Code, Cursor, Cline, infrastructure automation, CLI, JSON output, self-hosted, agent-native, MCP"
         },
         "hero": {
@@ -7760,16 +8824,6 @@
               "number": "73%",
               "text": "of developers plan to use AI agents for infrastructure tasks by 2026",
               "source": "GitHub 2025"
-            },
-            {
-              "number": "4x",
-              "text": "more context window used by unstructured vs. JSON output",
-              "source": "Industry analysis"
-            },
-            {
-              "number": "0%",
-              "text": "of traditional infrastructure platforms designed for AI agents",
-              "source": "Market survey"
             }
           ],
           "timeline": {
@@ -7797,7 +8851,11 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["rdc repo up", "JSON", "Done"]
+            "newSteps": [
+              "rdc repo up",
+              "JSON",
+              "Done"
+            ]
           }
         },
         "howItWorks": {
@@ -7822,7 +8880,7 @@
         },
         "techDiff": {
           "title": "Why rdc is built for AI agents",
-          "description": "Every design decision in Rediacc prioritizes <span class=\"sp-emphasis\">machine-readable interfaces</span>. Non-TTY detection auto-switches to JSON, and a consistent envelope means agents parse every response the same way. SSH-based auth means no browser login flows.",
+          "description": "Every design decision in Rediacc prioritizes <span class=\"sp-emphasis\">machine-readable interfaces</span>. Non-TTY detection auto-switches to JSON, and a consistent envelope means agents parse every response the same way. API tokens and machine secrets mean no browser login flows.",
           "traditionalLabel": "Traditional platforms",
           "rediaccLabel": "Rediacc (rdc CLI)",
           "rows": [
@@ -7832,7 +8890,7 @@
             },
             {
               "traditional": "Browser login: built for people, not agents",
-              "rediacc": "SSH keys: agents authenticate like any CLI tool"
+              "rediacc": "API tokens and machine secrets: no browser needed"
             },
             {
               "traditional": "HTML or unstructured output: fragile parsing",
@@ -7854,6 +8912,11 @@
           "primaryCta": "Create a free Community account",
           "command": "curl -fsSL https://www.rediacc.com/install.sh | bash",
           "secondary": "Read the agent docs"
+        },
+        "worry": "Can an agent fix this but leave production to me?",
+        "mechanism": {
+          "note": "The agent tries the fix on a copy that shares the original's blocks, so it is ready in seconds. The copy starts with no stored secrets and reaches only container registries. The step that changes production waits for a person's passkey.",
+          "figure": "cow"
         }
       }
     },
@@ -8740,7 +9803,9 @@
         "migrateEncrypted": "Move billing-api to Helsinki",
         "auditVerify": "Prove the audit log was not edited",
         "configWhere": "Where is our config kept?",
-        "restoreShop": "Restore shop from before the attack"
+        "restoreShop": "Restore shop from before the attack",
+        "pipelineCopy": "Give every pull request its own copy of shop",
+        "keyHolders": "Who can open billing-api?"
       }
     },
     "captions": {

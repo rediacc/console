@@ -19,7 +19,8 @@ const fixturesDir = `${repoRoot}private/account/ui/src/run-animations/families/f
 const files = readdirSync(dir).filter((name) => name.endsWith('.json'));
 
 /** Pages without a chat of their own: properties with no single command. */
-const NO_CHAT = new Set(['integrations', 'encryption']);
+// Every solution page has a chat (integrations and encryption joined the template, 2026-12-14).
+const NO_CHAT = new Set<string>();
 const SLUGS = Object.keys(SOLUTION_PAGES).filter((slug) => !NO_CHAT.has(slug));
 
 const SHORT = 60;
@@ -107,7 +108,7 @@ function overlayFamily(pathKey: string): string | undefined {
 
 describe('solution sample chats', () => {
   it('has exactly one file per solution page', () => {
-    expect(SLUGS).toHaveLength(19);
+    expect(SLUGS).toHaveLength(21);
     expect(files.map(slugOf).sort(byName)).toEqual([...SLUGS].sort(byName));
   });
 

@@ -4,16 +4,17 @@ import type { SolutionTemplateOverride } from './types';
 /**
  * Template overrides for the "multicloud-encryption" page group (phase 5 rollout of the solution-page template). Each entry switches
  * one solution page to SolutionTemplate.astro: its `template` and the `sections` it keeps. Pages not listed keep
- * the long form. `encryption` stays on the long form: it has no chat, and none of the five redrawn diagrams
- * (secrets-redaction, approvals, guards, byo-model, watch-over) shows repository encryption.
+ * the long form. `encryption` moved to the template with a single-turn chat that reads who holds billing-api's key.
  */
 // The pilot's sections (see 'environment-cloning' in config/solution-pages.ts), with and without the proof band.
+// No 'techDiff' (fact check, images): the template's mechanism popover always draws mechanism-cow.svg with the
+// btrfs copy-on-write note (SolutionTemplate.astro), and no page of this group forks a repository. The page's
+// techDiff copy stays in en.json for the long form; it returns here when the template takes a per-page note.
 const SECTIONS = [
   'hero',
   'video',
   'howItWorks',
   'problem',
-  'techDiff',
   'competitorComparison',
   'exploreSolutions',
   'bottomCta',
@@ -27,7 +28,6 @@ const SECTIONS_WITH_PROOF = [
   'proof',
   'howItWorks',
   'problem',
-  'techDiff',
   'competitorComparison',
   'exploreSolutions',
   'bottomCta',
@@ -65,6 +65,16 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
       },
     },
     sections: SECTIONS_WITH_PROOF,
+  },
+  encryption: {
+    template: {
+      hero: {
+        kind: 'chat',
+        chat: 'encryption',
+        recent: { key: 'keyHolders', en: 'Who can open billing-api?' },
+      },
+    },
+    sections: SECTIONS,
   },
   'vendor-lock-in': {
     template: {

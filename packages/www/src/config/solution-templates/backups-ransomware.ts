@@ -19,6 +19,11 @@ const SECTIONS = [
   'bottomCta',
 ] as const satisfies readonly SectionType[];
 
+// Pages where no fork happens (everything but safe-os-testing) drop 'techDiff': its popover shows the shared
+// copy-on-write drawing and note (SPTechDiff.astro), which is off-topic for a restore, a delete delay, a retention
+// rule or a verification. safe-os-testing forks a copy, so its figure stays.
+const SECTIONS_NO_FORK = SECTIONS.filter((s) => s !== 'techDiff');
+
 export const overrides: Record<string, SolutionTemplateOverride> = {
   'immutable-backups': {
     template: {
@@ -28,7 +33,7 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
         recent: { key: 'immutableBackups', en: 'Check how backups are protected' },
       },
     },
-    sections: SECTIONS,
+    sections: SECTIONS_NO_FORK,
   },
   'rapid-recovery': {
     template: {
@@ -38,7 +43,7 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
         recent: { key: 'rapidRecovery', en: 'Restore production from before the attack' },
       },
     },
-    sections: SECTIONS,
+    sections: SECTIONS_NO_FORK,
   },
   'safe-os-testing': {
     template: {
@@ -58,7 +63,7 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
         recent: { key: 'restoreApp', en: 'Restore my-app from backup' },
       },
     },
-    sections: SECTIONS,
+    sections: SECTIONS_NO_FORK,
   },
   'retention-compliance': {
     template: {
@@ -68,7 +73,7 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
         recent: { key: 'retentionPreview', en: 'Preview the next backup clean-up' },
       },
     },
-    sections: SECTIONS,
+    sections: SECTIONS_NO_FORK,
   },
   'backup-verification': {
     template: {
@@ -78,6 +83,6 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
         recent: { key: 'verifyBackup', en: "Prove last night's backup restores" },
       },
     },
-    sections: SECTIONS,
+    sections: SECTIONS_NO_FORK,
   },
 };

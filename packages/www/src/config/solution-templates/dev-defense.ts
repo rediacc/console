@@ -5,10 +5,6 @@ import type { SolutionTemplateOverride } from './types';
  * Template overrides for the "dev-defense" page group (phase 5 rollout of the solution-page template). Each entry switches
  * one solution page to SolutionTemplate.astro: its `template` and the `sections` it keeps. Pages not listed keep
  * the long form.
- *
- * Not switched: `integrations`. It has no sample chat, none of the five diagrams fits it (a CI webhook, not a
- * redactor, an approval, a guard, a model or a watcher), and its webhook claims have no shipped command behind
- * them yet.
  */
 
 /** The pilot's sections: the stage, the film, the steps with the disclosures, the related solutions, the free account. */
@@ -84,12 +80,33 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
     },
   },
   'continuous-security-testing': {
-    sections: BASE,
+    // No techDiff: its mechanism popover shows the copy-on-write drawing, and the main path forks nothing.
+    sections: BASE.filter((s) => s !== 'techDiff'),
     template: {
       hero: {
         kind: 'chat',
         chat: 'continuous-security-testing',
         recent: { key: 'advisoryAll', en: 'Check every app against the new advisory' },
+      },
+    },
+  },
+  integrations: {
+    // CI from the CLI: fork, health, delete. No cost calculator, benefit cards or PDF brief (unbacked webhook claims).
+    sections: [
+      'hero',
+      'video',
+      'howItWorks',
+      'problem',
+      'techDiff',
+      'competitorComparison',
+      'exploreSolutions',
+      'bottomCta',
+    ],
+    template: {
+      hero: {
+        kind: 'chat',
+        chat: 'integrations',
+        recent: { key: 'pipelineCopy', en: 'Give every pull request its own copy of shop' },
       },
     },
   },

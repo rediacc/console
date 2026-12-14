@@ -20,7 +20,7 @@
     },
     {
       "role": "assistant",
-      "text": "The config is encrypted with a master password and kept in the eu data region. Secrets stay redacted in this view.",
+      "text": "The config is encrypted with a master password and held in the eu data region. Who holds its keys is listed in the portal, not in this view.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -46,7 +46,7 @@
           ]
         },
         {
-          "textChars": 114
+          "textChars": 140
         }
       ]
     }

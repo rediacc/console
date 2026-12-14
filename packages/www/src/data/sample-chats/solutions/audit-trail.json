@@ -20,7 +20,7 @@
     },
     {
       "role": "assistant",
-      "text": "The audit chain is intact across 1,284 entries, so no line was edited or removed. It covers:\n- every change made through rdc\n- every refused command\n- every secret reveal",
+      "text": "The audit chain is intact across 1,284 entries, so no line in it was edited. It covers what was done through rdc:\n- every change\n- every refused command\n- every secret reveal",
       "runs": [
         {
           "toolCallId": "c1",
@@ -46,7 +46,7 @@
           ]
         },
         {
-          "textChars": 170
+          "textChars": 174
         }
       ]
     }
