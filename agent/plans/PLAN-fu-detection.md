@@ -94,9 +94,10 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] DTL1 [live] Bench: a planted outdated image is found by the daily scan; a read-only scan runs on hostinger. No check id exists.
   Depends on: DTV1, DT4.
   Accept: evidence recorded on this box: the planted image, the scan job id and its finding, and the hostinger scan command with its rc
-- [ ] LP-hostinger [live] The built renet runs on hostinger.
+- [x] LP-hostinger [live] The built renet runs on hostinger.
   Depends on: DTV1.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-12-14T22:49:18Z by d778be9d: tick-proven: live-proof lp-c81df2eafb25 hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
 - [x] LP-bench [live] The bench account Worker serves the branch: the change-case schema and the on-prem /vulndb/ route.
   Depends on: DTV1.
   Accept: live-proof bench account-smoke

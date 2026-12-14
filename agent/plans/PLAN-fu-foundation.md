@@ -146,9 +146,10 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] FDV1 [live] renet and account vm:check.
   Depends on: FD1, FD2, FD3, FD4, FD5, FD6, FD7, FD8, FD9, FD10, FD11, FD12, FD13, FD14, FD15, FD16, FD17, FDC1.
   Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt
-- [ ] LP-hostinger [live] The built renet runs on hostinger.
+- [x] LP-hostinger [live] The built renet runs on hostinger.
   Depends on: FDV1.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-12-14T22:49:16Z by d778be9d: tick-proven: live-proof lp-c6f2db98cdf5 hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
 - [x] LP-bench [live] The bench account Worker serves the machine report ingest route.
   Depends on: FDV1.
   Accept: live-proof bench account-smoke

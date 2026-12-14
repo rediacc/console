@@ -64,9 +64,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: AKV1.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:11:48Z by d778be9d: tick-proven: live-proof lp-a9680739ebf2 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
-- [ ] LP-hostinger [live] The built renet runs on hostinger and its approval verifier answers a fresh receipt.
+- [x] LP-hostinger [live] The built renet runs on hostinger and its approval verifier answers a fresh receipt.
   Depends on: AKV1.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-12-14T22:49:20Z by d778be9d: tick-proven: live-proof lp-3a851bc78482 hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
 
 ## Risks
 

@@ -186,10 +186,11 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Accept: live-proof bench account-smoke
   Needs: bench-deploy
     (ticked) 2026-12-09T20:11:29Z by d778be9d: tick-proven: live-proof lp-9f1e4f8cf9d7 bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
-- [ ] LP-hostinger [live] Through `./rdc.sh --config eu-bench` on hostinger, on a disposable test repo: make a recovery point, run `rdc repo recovery list` and `prune` and see each removed point printed, and see `repo gc --apply` refuse while a live point exists.
+- [x] LP-hostinger [live] Through `./rdc.sh --config eu-bench` on hostinger, on a disposable test repo: make a recovery point, run `rdc repo recovery list` and `prune` and see each removed point printed, and see `repo gc --apply` refuse while a live point exists.
   Depends on: GR12, GR13.
   Accept: live-proof hostinger renet-live
   Needs: verified-vmcheck
+    (ticked) 2026-12-14T22:49:11Z by d778be9d: tick-proven: live-proof lp-0f4a9ff8e4b6 hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
 
 ## Risks
 

@@ -147,10 +147,11 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Needs: bench-deploy
   Depends on: CK19.
     (ticked) 2026-12-09T20:11:25Z by d778be9d: tick-proven: live-proof lp-54e7b37b9505 bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
-- [ ] LP-hostinger [live] Through `./rdc.sh --config eu-bench`, record the renet-live receipt on hostinger for the CLI rule validator and the renamed MCP keys.
+- [x] LP-hostinger [live] Through `./rdc.sh --config eu-bench`, record the renet-live receipt on hostinger for the CLI rule validator and the renamed MCP keys.
   Accept: live-proof hostinger renet-live machine=hostinger
   Needs: verified-vmcheck
   Depends on: CK19.
+    (ticked) 2026-12-14T22:49:12Z by d778be9d: tick-proven: live-proof lp-02a60bbe017c hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
 
 ## Risks
 

@@ -66,9 +66,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] FAL1 [live] Bench: a tapped apply end to end; a planted failure restores the rollback point; a standing rule in a dry window. No check id exists.
   Depends on: FAV1.
   Owns: none. Accept: the evidence recorded in the tick: the apply journal entry, the restored rollback point, and the dry-window verdict
-- [ ] LP-hostinger [live] The built renet runs on hostinger with the apply verb present.
+- [x] LP-hostinger [live] The built renet runs on hostinger with the apply verb present.
   Depends on: FAV1.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-12-14T22:49:22Z by d778be9d: tick-proven: live-proof lp-462147bcba1e hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
 - [x] LP-bench [live] The bench account Worker serves the branch: "Fix with AI" opens a fix turn with the case context.
   Depends on: FAV1.
   Accept: live-proof bench account-smoke

@@ -423,9 +423,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 25 of 203.
-- Boxes done: 2568 of 3407 (75%).
-- Boxes open: 839.
+- Plans done: 26 of 203.
+- Boxes done: 2581 of 3407 (75%).
+- Boxes open: 826.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -435,7 +435,7 @@ Promoted, from the plan files:
 | 4 | PLAN-gpu-device-grants.md | 13/14 | 1 open |
 | 5 | PLAN-proxy-cd-six-targets.md | 30/31 | 1 open |
 | 6 | PLAN-tested-on-bench.md | 18/20 | 2 open |
-| 7 | PLAN-backup-restore-path.md | 9/10 | 1 open |
+| 7 | PLAN-backup-restore-path.md | 10/10 | done |
 | 8 | PLAN-production-key-only.md | 15/17 | 2 open |
 | 9 | PLAN-detached-jobs.md | 33/41 | 8 open |
 | 10 | PLAN-backup-local-image.md | 12/14 | 2 open |
@@ -530,7 +530,7 @@ Promoted, from the plan files:
 | 99 | PLAN-release-notes.md | 10/13 | 3 open |
 | 100 | PLAN-pr-path-ephemeral-credentials.md | 8/13 | 5 open |
 | 101 | PLAN-plan-verbs.md | 3/3 | done |
-| 102 | PLAN-windows-lane.md | 17/32 | 15 open |
+| 102 | PLAN-windows-lane.md | 18/32 | 14 open |
 | 103 | PLAN-config-sealed-local.md | 9/10 | 1 open |
 | 104 | PLAN-proxied-licence-tunnel-auth-fix.md | 5/6 | 1 open |
 | 105 | PLAN-executor-account-routes.md | 6/8 | 2 open |
@@ -603,28 +603,28 @@ Promoted, from the plan files:
 | 172 | PLAN-chat-surface.md | 4/14 | 10 open |
 | 173 | PLAN-sma-foundation.md | 8/12 | 4 open |
 | 174 | PLAN-sma-security-first.md | 8/10 | 2 open |
-| 175 | PLAN-sma-guardrails.md | 8/26 | 18 open |
+| 175 | PLAN-sma-guardrails.md | 9/26 | 17 open |
 | 176 | PLAN-sma-secrets.md | 5/11 | 6 open |
-| 177 | PLAN-sma-command-knowledge.md | 10/22 | 12 open |
+| 177 | PLAN-sma-command-knowledge.md | 11/22 | 11 open |
 | 178 | PLAN-sma-chat-loop.md | 5/20 | 15 open |
 | 179 | PLAN-sma-gpu-check.md | 0/13 | 13 open |
 | 180 | PLAN-sma-executor-cost.md | 7/24 | 17 open |
-| 181 | PLAN-sma-onprem-ai.md | 3/19 | 16 open |
+| 181 | PLAN-sma-onprem-ai.md | 4/19 | 15 open |
 | 182 | PLAN-sma-byo-relay.md | 2/23 | 21 open |
 | 183 | PLAN-sma-content-translation.md | 6/20 | 14 open |
-| 184 | PLAN-fu-security-now.md | 7/16 | 9 open |
+| 184 | PLAN-fu-security-now.md | 8/16 | 8 open |
 | 185 | PLAN-fu-signed-updates.md | 1/7 | 6 open |
 | 186 | PLAN-fu-legal.md | 1/6 | 5 open |
 | 187 | PLAN-fu-secrets.md | 4/12 | 8 open |
-| 188 | PLAN-fu-foundation.md | 10/24 | 14 open |
+| 188 | PLAN-fu-foundation.md | 11/24 | 13 open |
 | 189 | PLAN-fu-foundation-cluster.md | 5/7 | 2 open |
-| 190 | PLAN-fu-detection.md | 4/17 | 13 open |
-| 191 | PLAN-fu-rehearsal.md | 3/16 | 13 open |
+| 190 | PLAN-fu-detection.md | 5/17 | 12 open |
+| 191 | PLAN-fu-rehearsal.md | 4/16 | 12 open |
 | 192 | PLAN-fu-cluster-rehearsal.md | 2/5 | 3 open |
-| 193 | PLAN-fu-approvals.md | 3/11 | 8 open |
-| 194 | PLAN-fu-apply.md | 1/14 | 13 open |
-| 195 | PLAN-fu-surfaces.md | 1/14 | 13 open |
-| 196 | PLAN-fu-cluster-apply.md | 1/5 | 4 open |
+| 193 | PLAN-fu-approvals.md | 4/11 | 7 open |
+| 194 | PLAN-fu-apply.md | 2/14 | 12 open |
+| 195 | PLAN-fu-surfaces.md | 2/14 | 12 open |
+| 196 | PLAN-fu-cluster-apply.md | 2/5 | 3 open |
 | 197 | PLAN-fu-docs-translation.md | 1/5 | 4 open |
 | 198 | PLAN-openbao-migration.md | 2/10 | 8 open |
 | 199 | PLAN-local-load-github-feed.md | 5/12 | 7 open |
@@ -844,7 +844,7 @@ Promoted, from the plan files:
 1. agent/plans/PLAN-console-private.md -- P1, proposed, in progress (1 of 32 boxes ticked)
 2. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, in progress (6 of 19 boxes ticked), dep-blocked
 3. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
-4. agent/plans/PLAN-post-quantum.md -- P1, approved, in progress (1 of 28 boxes ticked)
+4. agent/plans/PLAN-post-quantum.md -- P1, approved, in progress (2 of 28 boxes ticked)
 5. agent/plans/PLAN-release-channel-consistency.md -- P1, approved, in progress (1 of 23 boxes ticked)
 6. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (2 of 19 boxes ticked), dep-blocked
 7. agent/plans/PLAN-stripe-removal.md -- P3, active, in progress (1 of 3 boxes ticked), dep-blocked

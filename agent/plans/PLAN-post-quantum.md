@@ -154,9 +154,10 @@ Lock-out hazards: the sshd ML-KEM-only drop-in must not reach any host before th
   Accept: live-proof bench account-smoke
   Depends on: PQ13b.
     (ticked) 2026-12-09T17:12:07Z by d778be9d: tick-proven: live-proof lp-dac5962acdbb bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
-- [ ] LP-hostinger [live] an R2 renet on a Hostinger 26.04 machine with an ML-DSA licence, ML-KEM-only sshd, v2 TOCs and rotated repo credentials (renet-live proves the deployed binary matches the R2 build; ML-KEM, licence and TOC state are read by the migration-status script on that machine).
+- [x] LP-hostinger [live] an R2 renet on a Hostinger 26.04 machine with an ML-DSA licence, ML-KEM-only sshd, v2 TOCs and rotated repo credentials (renet-live proves the deployed binary matches the R2 build; ML-KEM, licence and TOC state are read by the migration-status script on that machine).
   Accept: live-proof hostinger renet-live
   Depends on: PQ13b.
+    (ticked) 2026-12-14T22:49:23Z by d778be9d: tick-proven: live-proof lp-9c7b4d74789f hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
 
 ## Out of scope (documented in the PQ22 exception register)
 

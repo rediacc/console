@@ -177,10 +177,11 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: OP5, OP6, OP8, OP12.
   Accept: live-proof bench cli-bench
     (ticked) 2026-12-07T03:37:00Z by d778be9d: tick-proven: live-proof lp-2b5f02938c49 bench cli-bench rc=0 v=cli:f2d22e346b9f825e76b0b1607c325601aa3193f0
-- [ ] LP-hostinger [live] Fresh hostinger receipt through `--config eu-bench` for the inventory v2 fields after `rdc machine setup` with this branch's renet.
+- [x] LP-hostinger [live] Fresh hostinger receipt through `--config eu-bench` for the inventory v2 fields after `rdc machine setup` with this branch's renet.
   Depends on: OP1.
   Accept: live-proof hostinger renet-live
     (reopened 2026-12-14: an open dependency was skipped by the tick dep check, fixed in lease 1688; was ticked) 2026-12-14T20:46:24Z by d778be9d: live-proof lp-9d7d00ef255f VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f
+    (ticked) 2026-12-14T22:49:07Z by d778be9d: tick-proven: live-proof lp-e0409b2a7b10 hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
 
 ## Risks
 

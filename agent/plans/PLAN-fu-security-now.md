@@ -87,9 +87,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] FSL1 [live] Bench: the S1, S3 and S2a controls and reboot test 4; KVM fleet: the S7 control (test 5). No live check id exists for these.
   Depends on: FSV1.
   Accept: the evidence recorded under the box
-- [ ] LP-hostinger [live] The built renet runs on hostinger.
+- [x] LP-hostinger [live] The built renet runs on hostinger.
   Depends on: FSV1.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-12-14T22:49:09Z by d778be9d: tick-proven: live-proof lp-339b2f865948 hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
 - [x] LP-bench [live] The www built from this branch reaches the eu bench and serves the four corrected pages in English and one other locale. Local-route: www-local -- the www site built and served from this tree, one fetch per corrected page, until a bench www deploy is recorded.
   Depends on: FS10.
   Accept: live-proof bench www-smoke

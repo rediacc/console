@@ -91,9 +91,10 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] RHL1 [live] Bench: a real patch upgrade rehearsed, the replay matches and the pause is measured. No check id exists.
   Depends on: RHV1.
   Accept: evidence recorded on this box: the repo, the rehearsal job id, the replay match verdict and the measured pause
-- [ ] LP-hostinger [live] The built renet runs on hostinger.
+- [x] LP-hostinger [live] The built renet runs on hostinger.
   Depends on: RHV1.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-12-14T22:49:15Z by d778be9d: tick-proven: live-proof lp-31926fdb48ba hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
 - [x] LP-bench [live] The bench account Worker builds and serves the branch with RH10's regenerated contract in packages/shared.
   Depends on: RHV1.
   Accept: live-proof bench account-smoke
