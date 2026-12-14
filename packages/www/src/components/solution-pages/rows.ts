@@ -133,10 +133,11 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
     promote: diagram('promoteKeepsOld'),
   },
   [`${PP}forAiAgents`]: {
-    // Several commands, one reply shape; the copy and the passkey are the later rows'.
-    oneShape: diagram('agentOneShape'),
+    // MCP tools and the one JSON reply shape in one row; the copy, its reach and the passkey follow.
     listsTools: diagram('agentMcpTools'),
     checkOnCopy: diagram('agentFixOnCopy'),
+    // The agent's copy reaches only registries and listed hosts; the original is never restricted.
+    copyReach: diagram('agentCopyReach'),
     passkeyOnce: diagram('agentTargetChanged'),
   },
   // Backups.
@@ -182,10 +183,11 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
   },
   [`${PP}forCtos`]: {
     drill: diagram('ctoDrillCycle'),
-    encryptedStore: diagram('ctoStoreChoice'),
     exitIsCopy: diagram('ctoProviderCopy'),
     // The row's claim (copy track RFC): agents get fewer rights, and every decision is logged.
     clusterMove: diagram('agentRightsLog'),
+    // One server, several servers, shared storage, clusters, in plain words.
+    beyondOneServer: diagram('ctoBeyondOneServer'),
   },
   [`${PP}forCeos`]: {
     // One flow each, three legend lines at most.
