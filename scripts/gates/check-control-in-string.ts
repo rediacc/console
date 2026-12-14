@@ -38,6 +38,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseSync, Visitor } from 'oxc-parser';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCAN_DIR = 'scripts';
@@ -118,13 +119,9 @@ export function scanFile(source: string, fileName: string): Finding[] {
 }
 
 function selftest(): boolean {
-  let bad = 0;
-  const check = (label: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${label}`);
-    else {
-      console.error(`  FAIL  ${label}${detail ? `\n        ${detail}` : ''}`);
-      bad++;
-    }
+  const cases: ControlCase[] = [];
+  const check = (name: string, ok: boolean, detail = '') => {
+    cases.push({ name, ok, detail });
   };
 
   const CLEAN = [
@@ -177,12 +174,7 @@ function selftest(): boolean {
     scanFile("const m = 'see check(\\'x\\', true)';", 'e.ts').length === 0
   );
 
-  if (bad > 0) {
-    console.error(`\n✗ ${bad} self-test failure(s)`);
-    return false;
-  }
-  console.log(`✓ control-in-string detector: 6 control(s) passed`);
-  return true;
+  return summarizeControls(cases) === 0;
 }
 
 function main(argv: string[]): number {

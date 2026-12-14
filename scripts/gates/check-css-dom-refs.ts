@@ -34,6 +34,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { type ControlCase, runControls } from '../lib/controls.js';
 import {
   baselineAdditions,
   renderRefusal,
@@ -117,10 +118,9 @@ function collect(): { used: Map<string, string>; styled: Set<string> } {
 }
 
 function selftest(): number {
-  let failures = 0;
-  const check = (label: string, ok: boolean) => {
-    console.log(`  ${ok ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  ${label}`);
-    if (!ok) failures++;
+  const cases: ControlCase[] = [];
+  const check = (name: string, ok: boolean) => {
+    cases.push({ name, ok });
   };
   check('a static class literal is collected', usedClasses('<p class="alpha beta">').has('alpha'));
   check(
@@ -158,7 +158,7 @@ function selftest(): number {
   // THE SHRINK-ONLY COMPOSITION RULE, shared with every other baselined gate here.
   for (const c of sharedSelftestCases()) check(c.name, c.ok);
 
-  return failures;
+  return runControls(cases);
 }
 
 function main(): void {

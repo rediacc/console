@@ -70,6 +70,7 @@ import process from 'node:process';
 import { WK_IMAGE_REGISTRY } from '../../packages/shared/src/config/well-known.generated.js';
 import { emitFinding } from '../ci-runner/findings.js';
 import { errorLines, GREEN, NC, RED, YELLOW } from '../lib/console.js';
+import { type ControlCase, runControls } from '../lib/controls.js';
 import {
   HUB_DEFAULT_BASE,
   hubReader,
@@ -568,12 +569,9 @@ export function unclaimedPins(pins: Pin[], entries: PinEntry[]): string[] {
 }
 
 async function selftest(): Promise<{ bad: number; total: number }> {
-  let bad = 0;
-  let total = 0;
-  const check = (label: string, ok: boolean) => {
-    console.log(`  ${ok ? `${GREEN}PASS${NC}` : `${RED}FAIL${NC}`}  ${label}`);
-    total++;
-    if (!ok) bad++;
+  const cases: ControlCase[] = [];
+  const check = (name: string, ok: boolean) => {
+    cases.push({ name, ok });
   };
   const pins = parsePins(
     `FROM node:22-slim AS build\nFROM ${WK_IMAGE_REGISTRY}/renet:latest\n`,
@@ -971,7 +969,7 @@ async function selftest(): Promise<{ bad: number; total: number }> {
   // The shared Docker Hub read path both Hub-reading gates use (scripts/lib/docker-hub-selftest.ts).
   for (const c of await hubReaderCases()) check(`read path: ${c.label}`, c.ok);
 
-  return { bad, total };
+  return { bad: runControls(cases), total: cases.length };
 }
 
 async function main(): Promise<void> {

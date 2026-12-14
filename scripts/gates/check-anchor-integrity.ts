@@ -46,6 +46,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { isSiteLocale, SITE_LOCALES } from '@rediacc/locales';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { printTruncated, truncatedLines } from '../lib/findings-report.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -241,13 +242,9 @@ export function assertLocaleCoverage(dist: string): string[] {
 }
 
 function selftest(): boolean {
-  const failures: string[] = [];
+  const cases: ControlCase[] = [];
   const check = (name: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-      failures.push(name);
-    }
+    cases.push({ name, ok, detail });
   };
 
   // ---- PLANT 1: an `&` heading. github-slugger keeps one hyphen, stringToSlug leaves a doubled one, so the href misses the id by a single character.
@@ -356,11 +353,7 @@ function selftest(): boolean {
   );
 
   fs.rmSync(dist, { recursive: true, force: true });
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    return false;
-  }
-  return true;
+  return summarizeControls(cases) === 0;
 }
 
 function main(): void {

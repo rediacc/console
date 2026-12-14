@@ -37,6 +37,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { GREEN, NC, RED } from '../lib/console.js';
+import { type ControlCase, runControls } from '../lib/controls.js';
 import { refuseFindings } from '../lib/findings-report.js';
 import {
   baselineAdditions,
@@ -204,10 +205,9 @@ function findDead(): string[] {
 }
 
 function selftest(): number {
-  let bad = 0;
-  const check = (label: string, ok: boolean) => {
-    console.log(`  ${ok ? `${GREEN}PASS${NC}` : `${RED}FAIL${NC}`}  ${label}`);
-    if (!ok) bad++;
+  const cases: ControlCase[] = [];
+  const check = (name: string, ok: boolean) => {
+    cases.push({ name, ok });
   };
   const d = definedClasses(
     '.alpha { color: red } /* .commented {} */ .beta:hover, .gamma::after {}'
@@ -294,7 +294,7 @@ function selftest(): number {
   // THE SHRINK-ONLY COMPOSITION RULE, shared with every other baselined gate here.
   for (const c of sharedSelftestCases()) check(c.name, c.ok);
 
-  return bad;
+  return runControls(cases);
 }
 
 function main(): void {

@@ -2114,6 +2114,7 @@ function runFixture(
 /**
  * Controls: prove this gate can still FAIL, and that its --upgrade path holds a breaking bump in EVERY manifest while still applying the safe ones. Run by `--selftest`.
  */
+// Divergent from scripts/lib/controls.ts: expect() fails fast (exits at the first failed control, with its detail) and the controls are async, interleaved steps, not a {name, ok} list.
 async function selftest(): Promise<void> {
   let checks = 0;
   const fail = (what: string, detail = ''): never => {

@@ -93,6 +93,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { printTruncated, truncatedLines } from '../lib/findings-report.js';
 import {
   baselineAdditions,
@@ -421,13 +422,9 @@ export function missingConsumers(
 }
 
 function selftest(): boolean {
-  const failures: string[] = [];
+  const cases: ControlCase[] = [];
   const check = (name: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-      failures.push(name);
-    }
+    cases.push({ name, ok, detail });
   };
 
   const reach = (src: string, key: string) => buildMatcher(referencePatterns(src))(key);
@@ -627,11 +624,7 @@ const body = (content as any).problem;`;
   check('the walker finds source files on disk', walk(tmp).length === 1);
   fs.rmSync(tmp, { recursive: true, force: true });
 
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    return false;
-  }
-  return true;
+  return summarizeControls(cases) === 0;
 }
 
 function main(): void {
