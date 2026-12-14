@@ -53,9 +53,9 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'flow', text: 'A restore reads one snapshot out' },
+    { role: 'flow', mark: 'arrow', text: 'A restore reads one snapshot out' },
     { role: 'copy', text: 'It starts as a new copy' },
-    { role: 'pass', text: 'Afterwards: every snapshot still in the store' },
+    { role: 'pass', mark: 'tick', text: 'Afterwards: every snapshot still in the store' },
   ],
   timeline: [],
   description:

@@ -46,9 +46,9 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'secret', text: 'The keys stay with you' },
-    { role: 'flow', text: 'Backups out locked, a clean one back' },
-    { role: 'pass', text: 'Checked before it goes live' },
+    { role: 'secret', mark: 'key', text: 'The keys stay with you' },
+    { role: 'flow', mark: 'arrow', text: 'Backups out locked, a clean one back' },
+    { role: 'pass', mark: 'tick', text: 'Checked before it goes live' },
   ],
   timeline: [],
   description:

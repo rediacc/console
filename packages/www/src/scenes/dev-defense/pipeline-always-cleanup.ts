@@ -42,7 +42,7 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'danger', text: 'A test fails' },
+    { role: 'danger', mark: 'cross', text: 'A test fails' },
     { role: 'flow', text: 'The cleanup step runs anyway' },
     { role: 'neutral', line: 'struck', text: 'The copy is deleted' },
   ],

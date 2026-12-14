@@ -43,8 +43,8 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'live', text: 'The original keeps serving' },
-    { role: 'copy', line: 'dashed', text: 'A copy of its own per developer' },
-    { role: 'neutral', text: "Each developer's own workspace" },
+    { role: 'copy', line: 'dashed', mark: 'arrow', text: 'A copy of its own per developer' },
+    { role: 'neutral', mark: 'window', text: "Each developer's own workspace" },
   ],
   timeline: [],
   description:

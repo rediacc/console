@@ -59,7 +59,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'live', text: 'The cluster and its data' },
-    { role: 'copy', line: 'dashed', text: 'One command copies it, data included' },
+    { role: 'copy', line: 'dashed', mark: 'arrow', text: 'One command copies it, data included' },
     { role: 'neutral', empty: 'not-run', text: 'No provisioning, no re-seeding' },
   ],
   timeline: [],

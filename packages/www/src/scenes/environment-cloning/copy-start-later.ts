@@ -44,11 +44,11 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'copy', line: 'dashed', text: 'A copy made now' },
-    { role: 'warn', text: 'Not started: no memory, almost no disk' },
-    { role: 'pass', text: 'Started when someone needs it' },
+    { role: 'copy', line: 'dashed', mark: 'arrow', text: 'A copy made now' },
+    { role: 'warn', mark: 'pause', text: 'Waits, not started yet' },
+    { role: 'pass', mark: 'tick', text: 'Started when someone needs it' },
   ],
   timeline: [],
   description:
-    'A copy made from the original waits unstarted, marked as paused; later it is started and runs.',
+    'A copy made from the original waits unstarted, marked as waiting; later it is started and runs.',
 };

@@ -53,7 +53,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'live', text: 'Node and volume images, one set' },
-    { role: 'flow', text: 'The set moves as one' },
+    { role: 'flow', mark: 'arrow', text: 'The set moves as one' },
     { role: 'live', line: 'dashed', text: 'The target cluster runs it after' },
   ],
   timeline: [],

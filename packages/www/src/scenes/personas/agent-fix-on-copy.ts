@@ -50,8 +50,8 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'copy', text: 'Each fix tried on its own copy' },
-    { role: 'danger', text: 'A wrong fix fails and costs one copy' },
-    { role: 'pass', text: 'The right fix passes its health check' },
+    { role: 'danger', mark: 'cross', text: 'A wrong fix fails and costs one copy' },
+    { role: 'pass', mark: 'tick', text: 'The right fix passes its health check' },
   ],
   timeline: [],
   description:

@@ -16,7 +16,7 @@ You draw product pictures for the website and the portal. Every picture comes fr
 | Glyphs (pure SVG, role-painted, no text, no motion) | `.../visual-kit/glyphs.tsx` |
 | Renderer: `frame(scene, t)`, `animated(scene)`, `staticSvg(scene)`, `routeOf` | `.../visual-kit/render.tsx` |
 | Checks: `validate(scene, { level })` | `.../visual-kit/validate.ts` |
-| Legend tones, `ROLE_TONE`, `legendDiff()` | `.../visual-kit/legend.ts` |
+| Legend tones, `ROLE_TONE`, `legendDiff()`, swatch marks `swatchOf()` | `.../visual-kit/legend.ts` |
 | Contrast of every role, both themes | `.../visual-kit/contrast.ts` |
 | React-free entry (build scripts, gates, scenes) | `@rediacc/account-ui/visual-kit/core` |
 | Kit tests (run from the portal's vitest) | `private/account/web/src/__tests__/account-ui-visual-kit.test.tsx` |
@@ -26,10 +26,10 @@ You draw product pictures for the website and the portal. Every picture comes fr
 | Output SVGs (committed, generated) | `packages/www/src/assets/images/diagrams/<diagram-id>.svg` |
 | Words: alt and legend | `visual.diagrams.<diagramKey>.{alt,legend}` in `packages/www/src/i18n/translations/en.json` |
 | Which row or mechanism shows which diagram | `packages/www/src/components/solution-pages/rows.ts` (`ROW_PICTURES`), `mechanism.ts` (`MECHANISM_PICTURES`) |
-| HTML figure + legend swatches | `packages/www/src/components/visual/DiagramFigure.astro`, `packages/www/src/styles/visual.css` |
+| HTML figure + legend swatches (mini marks) | `packages/www/src/components/visual/DiagramFigure.astro`, `packages/www/src/styles/visual.css` |
 | Gate | `scripts/gates/check-visual-kit.ts`, baseline `.ci/config/visual-kit.json`, CI id `check:ci-visual-kit` |
 
-Scene groups today: `environment-cloning` (3, the pilot), `dev-defense` (23), `backups` (25), `multicloud` (14), `personas` (22, also home and /ai rows): 87 scenes. Files or folders starting with `_` under `src/scenes` are helpers, not scenes. The /ai page's rows are listed in `src/pages/[lang]/ai.astro` and mirrored by `AI_PAGE_ROWS` in the scene test; keep both in step.
+Scene groups today: `environment-cloning` (3, the pilot), `dev-defense` (23), `backups` (25), `multicloud` (14), `personas` (24, also home and /ai rows), and the sector pages `sector-public-sector` (5), `sector-healthcare` (3), `sector-financial-services` (4): 101 scenes. Files or folders starting with `_` under `src/scenes` are helpers, not scenes. The /ai page's rows are listed in `src/pages/[lang]/ai.astro` and mirrored by `AI_PAGE_ROWS` in the scene test; keep both in step.
 
 ## Roles: the only colours, one meaning each
 
@@ -40,12 +40,13 @@ Scene groups today: `environment-cloning` (3, the pilot), `dev-defense` (23), `b
 | `secret` | keys and secrets only (amber, FILLED); only on key, lock, block, row | `warning` | - |
 | `flow` | data moving, a running step, every restore arrow (blue) | `progress` | progress |
 | `danger` | failure, threat, denied, void (red) | `failed` | failed |
-| `warn` | stale or waiting (amber OUTLINE, never filled) | `waiting` | partial |
+| `warn` | waiting or stale (amber OUTLINE, never filled); its pause means waiting only | `waiting` | partial |
 | `pass` | healthy, approved, done (green) | `done` | done |
 | `neutral` | everything else (grey) | `muted` | cancelled |
 
 - Paint is `var(--vk-<role>, var(--run-<token>))` (tokens.ts `role()`); the website declares `--vk-*` through `@rediacc/account-ui/tokens.generated.css`, the portal declares only `--run-*`, so both paint the same meaning. Never a colour literal, `var(...)`, or a `fill`/`stroke`/`colour`/`tone` key in a scene: validate() fails it (`colour`).
-- A check is always `pass`, a cross always `danger`, an EmptySlot always `neutral`, key and lock `secret`, clock and pause (`gap`) `warn`, axis `neutral`.
+- A check is always `pass`, a cross always `danger`, an EmptySlot always `neutral`, key and lock `secret`, clock and pause (`gap`) `warn`, axis `neutral`. Level 1 already refuses a key or lock that is not `secret` and a pause that is not `warn`.
+- **The glyph grammar (VK7, level 2; round-6 review fix 1).** A key or lock is always the filled secret glyph: no `line`, never `state: 'removed'` (the bow is a filled disc a quarter of the key wide). Removed is always struck neutral grey, in the picture and in the legend. The pause means ONE thing, waiting (`PAUSE_MEANING`, tokens.ts: a step held until an approval, a check or a start on demand); never "uses disk", "idle" or "almost no disk"; it is two hollow warn bars and never fills. A step skipped after a failure is `skipped: true` and must be the not-run EmptySlot. An EmptySlot a `denied` edge ends on must be `no-access`; a halted pipeline is not a denial, so it draws no denied edge.
 - One blue per picture. A second shade of `flow` for another meaning is the drift the reviews flagged.
 - Every role a reader must decode has a legend item. `live` and `copy` may go unlisted when the picture also shows other roles and the legend is full.
 
@@ -66,12 +67,17 @@ Edges carry a `means`; the kit derives paint and line from it (`EDGE_MEANS`, sce
 
 A deleted, retired or scheduled-away thing is `state: 'removed'` with `role: 'neutral'` (the kit's one strike), its legend item `{ role: 'neutral', line: 'struck' }`. A null outcome is an EmptySlot (`kind: 'empty'`, `outcome: 'none'`) with `meaning: 'nothing' | 'no-access' | 'not-run'` and a legend item carrying `empty: '<meaning>'` (DiagramFigure draws that mark as the swatch).
 
+## Legend marks: each swatch is a mini version of its mark (VK7, round-6 fix 2)
+
+A legend item names the `mark` its swatch draws (scene.ts `LEGEND_MARKS`): `block` (the default: a thing such as a card, block, row, bar, store, machine, cloud, region, phone, pin, rail, axis, line or clock), `tick` (check, check badge), `cross` (cross, cross badge), `arrow` (any edge; dashed for creates-copy and shares, so a copy-arrow item is `{ role: 'copy', line: 'dashed', mark: 'arrow' }`), `stop` (a denied edge's T-stop), `pause` (gap), `window`, `key`, `lock` (also a store's lock), and the EmptySlot marks `keyhole`, `slash`, `bar` (an `empty` item names its own: `markOf()`). validate() level 2 fails an item whose (mark, role, line) is not in `drawnMarks(scene)` (line absent = solid), and a scene that draws a denied edge without a `{ role: 'danger', mark: 'stop' }` item. Two items of one role can differ by mark (migration-safety: secret `lock` for the pieces, secret `key` for the key). The kit's `swatchOf(mark, line, role)` (legend.ts) is the one 14 x 14 drawing of each mark; DiagramFigure and the kit's own legend both draw from it. Warn never fills (an outline square or the hollow pause); a dashed block is a short dashed stroke; struck is the outline plus the strike.
+
 ## Sizes (tokens.ts; checked by validate())
 
 - 4-unit grid for every x, y, w, h, axis tick and line point. Diagram box `w: 400, h: 225`; the build writes `viewBox="0 0 400 225" width="1200" height="675"` (`STATIC_SCALE = 3`).
 - 16-unit inner padding (`PAD`): x >= 16, y >= 16, x + w <= 384, y + h <= 209, explicit edge points included.
 - Marks render >= 12 px at a 390 px page (level 1, `MARK`) and >= 16 px (level 2, `LEVEL2.markMin`): a 400-wide diagram scales by about 0.815 at 390, so level 2 needs 20-unit marks (`size: 20`, bar `h: 20`, axis `tick: 20`).
-- Strokes: object 1.5, mark 2, hair 1 (decoration only); level 2 requires >= 1.5 rendered. Radii: cell 2, chip 4, card 8, container 12. Block 20 with gap 8.
+- Strokes: object 1.5, mark 2, hair 1 (decoration only), bold 3 (the removed strike, axis ticks, the keyhole stem: 1.5x the mark so they read at 390, round-6 fix 5); level 2 requires >= 1.5 rendered. Radii: cell 2, chip 4, card 8, container 12. Block 20 with gap 8.
+- EmptySlot marks scale with the slot (`u = min(w, h) / 20`): keyhole disc 3.75u with a bold stem, not-run ring 6.75u, nothing bar 12u long (1.5x the round-6 sizes). Pause bars are hollow, each a quarter of the gap's width.
 - Level 2 `strip`: drawn content spans >= 40% of the picture height (90 of 225); thin strips vanish on phones.
 - Defaults: card 160x48, store 144x56, machine and window 96x64, phone 48x80, cloud 96x56, gap 24x16, key 24, mark 16.
 - Legend: at most 3 items, at most 8 words each (`LEGEND`). Captions at most 14 words; alt is one sentence.
@@ -79,7 +85,7 @@ A deleted, retired or scheduled-away thing is `state: 'removed'` with `role: 'ne
 
 ## Contrast (contrast.ts, tested in the portal kit test)
 
-Graphics >= 3:1 against `--card`, `--background` and their own 20% tint, in light and dark; caption and name text >= 4.5:1. Values live in `ROLE_COLOURS` and `CAPTION` (tokens.ts). After changing a role value or adding a token, regenerate with `node private/account/ui/scripts/build-css.mjs` and confirm `node private/account/ui/scripts/build-css.mjs --check`; never hand-edit `tokens.generated.css` or `ui.generated.css`. Teal and purple tints are hard to tell apart on dark (round-4 mobile finding): the outline carries the difference, so never rely on fill alone.
+Graphics >= 3:1 against `--card`, `--background` and their own 20% tint, in light and dark; caption and name text >= 4.5:1. Measured on the dark card (2026-12-14, contrast.ts): live 7.92, secret and warn 8.28, copy 6.66, neutral 6.48, danger 6.43, pass 6.35, flow 6.01; light card: copy 5.90, danger 5.38, pass 5.17, flow 5.05, live 5.04, secret and warn 4.78, neutral 4.72. Purple on dark is above four of the other roles, so its value stayed; the round-6 "purple too dim on dark" is a hue impression, not a contrast shortfall. Values live in `ROLE_COLOURS` and `CAPTION` (tokens.ts). After changing a role value or adding a token, regenerate with `node private/account/ui/scripts/build-css.mjs` and confirm `node private/account/ui/scripts/build-css.mjs --check`; never hand-edit `tokens.generated.css` or `ui.generated.css`. Teal and purple tints are hard to tell apart on dark (round-4 mobile finding): the outline carries the difference, so never rely on fill alone.
 
 ## A scene, worked example (level 2 clean, verified 2026-12-14)
 
@@ -134,13 +140,14 @@ npx tsx scripts/build-scenes.ts --check --level 2   # add the meaning rules
 
 Build rules on top of validate(): `scene.id` equals the file name; `labels` empty; no `narrow`; `timeline` empty; a duplicate id across groups fails; the rendered SVG may hold no `<text>`, `<tspan>`, `<foreignObject>`, `<image>` or `<script>`.
 
-**Level 2 status (2026-12-14):** the build, test and gate run level 1 and are green (87 scenes). `--check --level 2` reports 310 issues over 83 scenes (meaning 229, mark-size 56, strip 14, figure 10, legend 1). The `--level` flag and its test were uncommitted work in progress that day. The plan is to fix every group to level 2, then flip the default. Re-measure before quoting.
+**Level 2 status (2026-12-14, after VK7):** level 2 is the build's default (`--level 1` opts down). The 89 scenes of the five original groups are clean at level 2 with the VK7 rules; the three sector groups were being written in parallel that day (their open items: /tmp/cyber-work/vk/VK7-sector-notes.md). Re-measure before quoting.
 
 ## Copy and figure match (scene test)
 
 - Every scene is some row's, mechanism's or /ai row's picture (`rowsShowing` / `isMechanism`); an orphan scene fails.
 - `figures`: each number the picture stands for, written exactly as the row copy writes it. The test fails unless each figure appears in the heading or body of EVERY row that shows the picture. A number the copy does not say is not drawn. Level 2 also wants each figure DRAWN (`{ text, drawn: '<bar | axis with ticks | row id>' }`; a row's block count must equal the number). Legend-only numbers failed review (rapid-recovery "4 GB in 63 s" was only in the legend).
-- Legends: `legendDiff()` compares the scene's legend with every catalog key that shows it; the count must match today, and tone (`ROLE_TONE` of the role), text and line should. Catalog items are `{ tone, text, line?, empty? }`.
+- Legends: `legendDiff()` compares the scene's legend with every catalog key that shows it. The test fails on any difference: count, tone (`ROLE_TONE` of the role), text, line, empty and mark (a grey swatch for an amber key was a tone difference). Catalog items are `{ tone, text, line?, empty?, mark? }`.
+- Marks: the test also checks each scene legend item's mark against the report's `marks` (the kit's `drawnMarks`), and that a scene drawing a red T-stop has a stop item.
 
 ## The gate: check-visual-kit
 
@@ -177,7 +184,8 @@ Validators passed all of these; blind reviewers found them. Most are level-2 rul
 7. **Numbers drawn, not legend-only**, and every number in the picture is in the row copy (63 s, 85 s, 64 ms / 12 s).
 8. **No text in pictures.** Words go to the HTML legend and alt (ruling L4); three untranslated English phrases were removed from the why-now pictures.
 9. **Draw the whole claim**: "ten copies" drawn as 2, "fell behind" not drawn, "target changed" never shown, a passkey claimed but no key drawn, arrows continuing past a failure, a denied arrow pointing INTO its target (reads as "went through") all failed.
-10. **Every legend item has a swatch** and every swatch explains something drawn; one meaning per EmptySlot mark (the minus-in-a-box once meant three things).
+10. **Every legend item has a swatch** and every swatch explains something drawn; one meaning per EmptySlot mark (the minus-in-a-box once meant three things). Round 6: filled squares stood in for ticks, crosses, arrows, pauses and windows, and red T-stops had no entry; swatches are now mini marks (`mark`).
+12. **Round 6 grammar breaks** (all now validate() failures): a key read as an outline (small bow), not-run steps drawn as a bar, a denied target without the keyhole, the pause meaning "disk in use" on one page and "almost no disk" on another, a circled X (badge) where every other failure is a plain cross, a red legend swatch for a filter (audit-events: the red lines are refusals).
 11. **Mobile**: 6 to 12 px glyphs, hairlines and dark-mode halo discs failed at 390 dark; wide thin pictures shrink to strips.
 
 ## Before handing back

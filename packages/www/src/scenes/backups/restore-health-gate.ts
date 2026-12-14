@@ -47,7 +47,7 @@ export const scene: Scene = {
   legend: [
     { role: 'copy', text: 'The restored copy and its services' },
     { role: 'neutral', text: 'One command, run whenever you ask' },
-    { role: 'pass', text: 'Every service healthy, each time' },
+    { role: 'pass', mark: 'tick', text: 'Every service healthy, each time' },
   ],
   timeline: [],
   description:

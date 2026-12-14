@@ -44,8 +44,8 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'flow', text: 'The update is tried on the copy' },
-    { role: 'danger', text: 'A bad update breaks only the copy' },
+    { role: 'flow', mark: 'arrow', text: 'The update is tried on the copy' },
+    { role: 'danger', mark: 'cross', text: 'A bad update breaks only the copy' },
     { role: 'neutral', line: 'struck', text: 'Delete the copy; the update goes with it' },
   ],
   timeline: [],

@@ -38,7 +38,15 @@ export type LegendTone =
   | 'failed';
 
 /** A legend item: its tone, its words and, for a kit scene, the line style its role is drawn with. */
-export type LegendItem = { tone: LegendTone; text: string; line?: 'solid' | 'dashed' | 'struck' };
+export type LegendItem = {
+  tone: LegendTone;
+  text: string;
+  line?: 'solid' | 'dashed' | 'struck';
+  /** The kit legend mark the swatch draws (tick, cross, stop, key ...); a block when absent. */
+  mark?: string;
+  /** The EmptySlot meaning the item explains. */
+  empty?: 'nothing' | 'no-access' | 'not-run';
+};
 
 /** A row's picture, ready to draw: a run at rest, or a diagram with its alt and legend. */
 export type ResolvedRowPicture =

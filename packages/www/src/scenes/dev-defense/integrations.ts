@@ -25,8 +25,8 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'live', text: 'Production keeps serving' },
-    { role: 'copy', line: 'dashed', text: 'Each pipeline run gets its own copy' },
-    { role: 'flow', text: "A run's tests use only its copy" },
+    { role: 'copy', line: 'dashed', mark: 'arrow', text: 'Each pipeline run gets its own copy' },
+    { role: 'flow', mark: 'arrow', text: "A run's tests use only its copy" },
   ],
   timeline: [],
   description:

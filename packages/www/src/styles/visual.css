@@ -305,17 +305,30 @@
 
 .vk-swatch {
   flex: none;
-  box-sizing: border-box;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--vk-swatch-ink);
+  width: 14px;
+  height: 14px;
+  overflow: visible;
 }
 
-/* Swatches paint with the visual kit's role colours, through its ROLE_TONE map (one tone per role), so a swatch is
-   the colour the picture uses: teal original (live), purple fork or copy (copy), blue in progress (flow), amber
-   filled for keys and secrets (secret, tone warning), amber outline for stale or waiting (warn, tone waiting), green
-   done (pass), red failed (danger), grey everything else (neutral). The run token is the fallback outside the kit. */
+/* A swatch is a mini version of the mark it explains (tick, cross, arrow, stop, pause, window, key, lock, the three
+   EmptySlot marks, or a block for a thing), drawn from the visual kit's swatchOf(). Its parts fill or stroke with the
+   tone's ink. Swatches paint with the visual kit's role colours, through its ROLE_TONE map (one tone per role), so a
+   swatch is the colour the picture uses: teal original (live), purple fork or copy (copy), blue in progress (flow),
+   amber filled for keys and secrets (secret, tone warning), amber outline for waiting (warn, tone waiting; the kit
+   never fills it), green done (pass), red failed (danger), grey everything else (neutral). The run token is the
+   fallback outside the kit. */
+.vk-swatch__fill {
+  fill: var(--vk-swatch-ink);
+  stroke: none;
+}
+
+.vk-swatch__line {
+  fill: none;
+  stroke: var(--vk-swatch-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .vk-swatch--muted {
   --vk-swatch-ink: var(--vk-neutral, var(--run-cancelled));
 }
@@ -340,57 +353,12 @@
   --vk-swatch-ink: var(--vk-warn, var(--run-partial));
 }
 
-/* The outline and line-style swatches set borders, and the figure sits in `.rdui`, whose base reset (`.rdui *`,
-   one class) zeroes every border; the figure class in front keeps these rules ahead of it. */
-.vk-diagram .vk-swatch--waiting {
-  border: 2px solid var(--vk-swatch-ink);
-  background: none;
-}
-
 .vk-swatch--done {
   --vk-swatch-ink: var(--vk-pass, var(--run-done));
 }
 
 .vk-swatch--failed {
   --vk-swatch-ink: var(--vk-danger, var(--run-failed));
-}
-
-/* An EmptySlot item: the neutral slot with its meaning's mark (nothing, no access, not run), as the picture draws it. */
-.vk-swatch--empty {
-  width: 14px;
-  height: 14px;
-  border-radius: 0;
-  background: none;
-  fill: none;
-  stroke: var(--vk-neutral, var(--run-cancelled));
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.vk-swatch__dot {
-  fill: var(--vk-neutral, var(--run-cancelled));
-  stroke: none;
-}
-
-/* The kit's line styles, one meaning each: dashed (being created or shared) is a short dashed stroke, struck
-   (removed) an outline crossed by one diagonal. */
-.vk-diagram .vk-swatch--dashed {
-  width: 16px;
-  height: 0;
-  border: none;
-  border-top: 2px dashed var(--vk-swatch-ink);
-  border-radius: 0;
-  background: none;
-}
-
-.vk-diagram .vk-swatch--struck {
-  border: 2px solid var(--vk-swatch-ink);
-  background: linear-gradient(
-    to top right,
-    transparent calc(50% - 1px),
-    var(--vk-swatch-ink) calc(50% - 1px) calc(50% + 1px),
-    transparent calc(50% + 1px)
-  );
 }
 
 /* ---- RunCardMock ---- */

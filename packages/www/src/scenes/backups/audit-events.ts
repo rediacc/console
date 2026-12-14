@@ -71,7 +71,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'neutral', text: 'Every event logged, on by default' },
-    { role: 'danger', text: 'A filter narrows it, here to refusals' },
+    { role: 'danger', text: 'Refusals, and a view filtered to them' },
     { role: 'secret', text: 'A secret reveal' },
   ],
   timeline: [],

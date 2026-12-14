@@ -81,9 +81,9 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'secret', text: "Keys made and kept in your company's config" },
+    { role: 'secret', mark: 'key', text: "Keys made and kept in your company's config" },
     { role: 'neutral', empty: 'no-access', text: 'A vendor holds no key' },
-    { role: 'danger', text: 'So the vendor cannot open it' },
+    { role: 'danger', mark: 'stop', text: 'So the vendor cannot open it' },
   ],
   timeline: [],
   description:

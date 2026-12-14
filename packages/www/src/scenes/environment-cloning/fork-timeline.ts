@@ -39,7 +39,7 @@ export const scene: Scene = {
   legend: [
     { role: 'neutral', text: 'First tick: data copied in 64 ms' },
     { role: 'flow', text: "The app's own start, to about 12 s" },
-    { role: 'pass', text: 'Then the copy serves' },
+    { role: 'pass', mark: 'tick', text: 'Then the copy serves' },
   ],
   timeline: [],
   description:

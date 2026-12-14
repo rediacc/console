@@ -31,7 +31,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'neutral', text: 'Your own servers' },
-    { role: 'flow', text: "The job's tests reach the copy" },
+    { role: 'flow', mark: 'arrow', text: "The job's tests reach the copy" },
     { role: 'live', text: 'Production keeps serving' },
   ],
   timeline: [],

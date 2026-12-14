@@ -37,9 +37,9 @@ export const scene: Scene = {
   edges: [{ id: 'opens', from: 'container', to: 'case', means: 'links' }],
   labels: [],
   legend: [
-    { role: 'danger', text: 'A finding on a running container' },
-    { role: 'neutral', text: 'Its own case with a proposed fix' },
-    { role: 'warn', text: "The fix waits for a person's review" },
+    { role: 'danger', mark: 'cross', text: 'A finding on a running container' },
+    { role: 'neutral', mark: 'window', text: 'Its own case with a proposed fix' },
+    { role: 'warn', mark: 'pause', text: "The fix waits for a person's review" },
   ],
   timeline: [],
   description:

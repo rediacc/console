@@ -1,8 +1,122 @@
 {
-  "slug": "healthcare",
-  "ref": "check-backups",
+  "id": "healthcare",
+  "title": "Restore ehr beside the live system",
+  "family": "backup-vault",
+  "fixture": "backup-restore",
+  "source": "Restore drill on the same machine, beside the live repository: contract.json backup restore (--as restores beside the original, --at a snapshot id, --up starts it and gates on health), as the failover-testing and rapid-recovery chats run it; snapshot id shape packages/cli/src/commands/backup-restore-chunk.ts:37. backup status is a read and runs on its own (autonomy.ts, severity none); an agent restore always waits for the passkey (hold-rules.ts ALWAYS_PASSKEY). No card: the person named what to restore, and the passkey approval is the decision. Invented data: ehr (a record system) on ward-1.",
   "intent": {
-    "worry": "Did our record system back up last night?",
-    "result": "mail backed up today. All three newest snapshots verified."
-  }
+    "worry": "Our record system must come back, and the wards can't stop",
+    "result": "ehr restored beside the live system as ehr-drill, and healthy.",
+    "alternates": ["An auditor asks how we know a restore works"],
+    "alsoWhen": "Before a change to the record system"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Show me that last night's backup of ehr really restores, without touching the live system"
+    },
+    {
+      "role": "assistant",
+      "text": "ehr has a backup from 02:00 on ward-1. Restoring it beside the live ehr as ehr-drill needs your passkey.",
+      "runs": [
+        {
+          "toolCallId": "r1",
+          "runId": "run-healthcare-r1",
+          "pathKey": "backup status",
+          "commandLine": "rdc backup status -m ward-1",
+          "ok": true,
+          "summary": "ehr ok 02:00 verified; lab ok 02:05 verified"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "r1",
+              "toolName": "backup_status",
+              "input": {
+                "machine": "ward-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-healthcare-r1",
+              "output": "repo  last run  result  newest snapshot  verify\nehr   02:00     ok      02:00            verified\nlab   02:05     ok      02:05            verified"
+            }
+          ]
+        },
+        {
+          "textChars": 104,
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_restore",
+              "input": {
+                "ref": "ehr@ward-1",
+                "machine": "ward-1",
+                "as": "ehr-drill",
+                "at": "20261214T020000Z-4e8b2d6a91c3f057",
+                "up": true
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "backup restore",
+          "params": {
+            "machine": "ward-1",
+            "as": "ehr-drill",
+            "at": "20261214T020000Z-4e8b2d6a91c3f057",
+            "up": true
+          },
+          "positionals": {
+            "ref": "ehr@ward-1"
+          },
+          "commandLine": "rdc backup restore ehr@ward-1 -m ward-1 --as ehr-drill --at 20261214T020000Z-4e8b2d6a91c3f057 --up",
+          "label": "Restore ehr-drill on ward-1"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "ehr-drill came back from the 02:00 backup and passed its health checks. The live ehr kept serving the wards the whole time.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-healthcare-01",
+          "pathKey": "backup restore",
+          "commandLine": "rdc backup restore ehr@ward-1 -m ward-1 --as ehr-drill --at 20261214T020000Z-4e8b2d6a91c3f057 --up",
+          "ok": true,
+          "summary": "restored ehr snapshot 20261214T020000Z-4e8b2d6a91c3f057 -> ehr-drill@ward-1, started, healthy"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_restore",
+              "input": {
+                "ref": "ehr@ward-1",
+                "machine": "ward-1",
+                "as": "ehr-drill",
+                "at": "20261214T020000Z-4e8b2d6a91c3f057",
+                "up": true
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-healthcare-01",
+              "output": "restored ehr snapshot 20261214T020000Z-4e8b2d6a91c3f057 -> ehr-drill@ward-1, started, healthy"
+            }
+          ]
+        },
+        {
+          "textChars": 123
+        }
+      ]
+    }
+  ]
 }

@@ -8,6 +8,8 @@
  * arrow is `denied`: it stops before production with a stop mark instead of pointing into a box. Marks 20-24 units.
  * Rows review r5: for-ai-agents r4 showed this same picture; that row now has its own (agent-target-changed), so this
  * picture is the /ai page's alone.
+ * VK7 (round-6 review): the denied target is the no-access slot (a keyhole on production), and the stop has its own
+ * legend item; the row-1 tick needs none (three items at most).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -43,8 +45,28 @@ export const scene: Scene = {
     },
     { id: 'passkey-2', kind: 'key', x: 164, y: 140, role: 'secret' },
     { id: 'void', kind: 'cross', x: 164, y: 176, size: 20, role: 'danger' },
-    // The target: the void approval stops before it, so nothing runs.
-    { id: 'production-2', kind: 'card', x: 240, y: 136, w: 144, h: 64, role: 'live' },
+    // The target: the void approval stops before it, so production stays out of its reach.
+    {
+      id: 'production-2',
+      kind: 'card',
+      x: 240,
+      y: 136,
+      w: 144,
+      h: 64,
+      role: 'live',
+      children: ['out-of-reach'],
+    },
+    {
+      id: 'out-of-reach',
+      kind: 'empty',
+      x: 300,
+      y: 156,
+      w: 24,
+      h: 24,
+      role: 'neutral',
+      outcome: 'none',
+      meaning: 'no-access',
+    },
   ],
   edges: [
     { id: 'wait', from: 'command', to: 'phone', means: 'links' },
@@ -54,11 +76,11 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'secret', text: 'Passkey approves one command, once' },
-    { role: 'pass', text: 'Ran once on production' },
-    { role: 'danger', text: 'Target changed: approval void' },
+    { role: 'secret', mark: 'key', text: 'Passkey approves one command, once' },
+    { role: 'danger', mark: 'stop', text: 'Target changed: approval void' },
+    { role: 'neutral', empty: 'no-access', text: 'Production stays out of its reach' },
   ],
   timeline: [],
   description:
-    'A command waits for a passkey on a phone, then runs once on production; in the second row the target changed, so the approval is void and its arrow stops before production.',
+    'A command waits for a passkey on a phone, then runs once on production; in the second row the target changed, so the approval is void, its arrow stops before production, and production shows a keyhole: out of reach.',
 };

@@ -8996,65 +8996,463 @@
     "sectorPages": {
       "publicSector": {
         "meta": {
-          "title": "For the Public Sector | Rediacc",
-          "description": "Rediacc for ministries, agencies and municipalities: it runs on machines the institution controls.",
-          "keywords": "public sector, government, municipality, self-hosted, data sovereignty, on-premise"
+          "title": "For the Public Sector: Your Own Machines, Even Offline | Rediacc",
+          "description": "For ministries, agencies and municipalities: the account server, portal and applications run on machines the institution controls, install and renew with no internet link, and keep their data when a machine fails.",
+          "keywords": "public sector, government, municipality, ministry, self-hosted, on-premise, air-gapped, offline install, data sovereignty, NIS2"
         },
         "hero": {
-          "title": "For the public sector",
-          "line": "This page is being written."
+          "title": "Your own machines, your own keys. No internet needed.",
+          "line": "The account server, its portal and every application run on machines the institution controls. Each application is encrypted with its own key, and a failed machine does not take the data with it."
         },
-        "worry": "We must keep citizens' data in our own country.",
+        "worry": "Our records must survive when one of our servers dies.",
         "card": {
-          "line": "This page is being written."
+          "line": "Runs on the institution's own machines, installs and renews with no internet link, and keeps the data when a machine fails."
         },
         "bottomCta": {
           "title": "Start on one server",
-          "description": "Create a free Community account and run Rediacc on a machine of your own.",
+          "description": "Create a free Community account, then install the account server on a machine of your own. Institutions usually buy through a partner.",
           "primaryCta": "Create free account",
-          "secondary": "Find a partner"
+          "secondary": "Find a partner",
+          "command": "rdc server install server-1 --domain accounts.example.com --owner owner@example.com --yes"
+        },
+        "problem": {
+          "title": "Public services must stay in the country, stay up, and stand up to the law",
+          "description": "Ministries, agencies and municipalities hold citizens' records, often in networks with no internet link. NIS2, the EU's cybersecurity directive, lists public administration among the bodies that must manage these risks, and GDPR asks for security that fits the risk to personal data.",
+          "timeline": {
+            "oldLabel": "A hosted service",
+            "oldSteps": [
+              {
+                "day": "Step 1",
+                "text": "Pick a service run on the provider's servers"
+              },
+              {
+                "day": "Step 2",
+                "text": "Open an internet link for installs, updates and licenses"
+              },
+              {
+                "day": "Step 3",
+                "text": "Lawyers ask who could be ordered to hand the data over"
+              },
+              {
+                "day": "Step 4",
+                "text": "A server fails with the data on its own disk"
+              },
+              {
+                "day": "Step 5",
+                "text": "Services wait while a backup is found and restored"
+              }
+            ],
+            "newLabel": "With Rediacc",
+            "newSteps": [
+              "Install from a signed bundle",
+              "Renew by a file carried by hand",
+              "Move storage when a machine fails"
+            ]
+          }
+        },
+        "techDiff": {
+          "title": "How Rediacc runs inside an institution",
+          "description": "The account server that issues licenses runs on the institution's own machine, with its web portal and the CLI downloads. With no internet link, installs and upgrades come from a signed bundle and the license renews by a file. Each application is encrypted with its own key.",
+          "traditionalLabel": "Hosted service",
+          "rediaccLabel": "Rediacc (on your machines)",
+          "rows": [
+            {
+              "traditional": "Accounts and licenses live on the provider's servers",
+              "rediacc": "The account server and portal run on your machine and issue licenses there"
+            },
+            {
+              "traditional": "Installs and updates come over the internet",
+              "rediacc": "Install and upgrade from a signed bundle; the install calls nothing outside"
+            },
+            {
+              "traditional": "License checks need a live connection",
+              "rediacc": "A signed renewal file carried by hand; licenses keep being issued meanwhile"
+            },
+            {
+              "traditional": "Account email goes through the provider's mail service",
+              "rediacc": "Account email goes through your own mail server, such as Exchange or Postfix"
+            },
+            {
+              "traditional": "Data tied to the machine it runs on",
+              "rediacc": "Shared storage moves to a healthy machine, or a copy waits on another server"
+            }
+          ]
+        },
+        "mechanism": {
+          "note": "The account server, its web portal and the CLI downloads run on a machine the institution controls, and that server issues each machine's license. Its signing keys are made on that server and leave it only in a recovery file the institution keeps."
+        },
+        "howItWorks": {
+          "title": "Bring it in, run it, keep it running",
+          "steps": [
+            {
+              "title": "Build the bundle",
+              "description": "On a machine with internet access, build a signed bundle of the server and the CLI. Carry it into the institution's network, and carry its signer fingerprint (what the signature is checked against) by another path.",
+              "icon": "package",
+              "command": "rdc server bundle --out ./bundle --arch amd64"
+            },
+            {
+              "title": "Install with no internet",
+              "description": "The install checks the bundle first and calls nothing outside. The license certificate is made once on a connected machine and carried in as a file.",
+              "icon": "server",
+              "command": "rdc server install server-1 --domain accounts.example.com --offline --bundle ./bundle --signer <fingerprint>"
+            },
+            {
+              "title": "Keep the data when a machine fails",
+              "description": "Shared storage, spread over several disks and machines, moves to a healthy machine with one command. A copy of an application can also wait on another server.",
+              "icon": "layers",
+              "command": "rdc datastore attach ds-city-1 --to city-2"
+            }
+          ]
+        },
+        "comparison": {
+          "title": "Rediacc beside a sovereign cloud and an EU backup service",
+          "description": "A sovereign cloud region keeps data in Europe, and an EU backup service has no US parent. Rediacc runs on the institution's own machines, also with no internet link. Cells come from each vendor's documentation, listed under Sources.",
+          "capabilityLabel": "Capability",
+          "features": [
+            {
+              "name": "Runs on the institution's own machines",
+              "values": ["cross", "cross", "rediacc"],
+              "refs": [3, 4, 0]
+            },
+            {
+              "name": "Installs and renews with no internet link",
+              "values": ["cross", "cross", "Signed bundle and file"],
+              "refs": [3, 4, 0]
+            },
+            {
+              "name": "Who runs the servers",
+              "values": [
+                "AWS, through German subsidiaries",
+                "Keepit, in the EU",
+                "The institution"
+              ],
+              "refs": [3, 5, 0]
+            }
+          ]
+        },
+        "references": {
+          "items": [
+            {
+              "text": "Directive (EU) 2022/2555 (NIS2), 14 December 2022. Annex I lists public administration among the sectors in scope; Article 21 sets the cybersecurity risk-management measures.",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            },
+            {
+              "text": "Regulation (EU) 2016/679 (GDPR), Article 32: security of processing, with measures appropriate to the risk.",
+              "url": "https://gdpr-info.eu/art-32-gdpr/"
+            },
+            {
+              "text": "AWS European Sovereign Cloud, GA 15 January 2026: cloud infrastructure located in the EU, operated under four German GmbHs. The US-headquartered parent (Amazon.com Inc.) remains subject to the CLOUD Act.",
+              "url": "https://aws.amazon.com/government-education/european-sovereign-cloud/"
+            },
+            {
+              "text": "Keepit A/S, Copenhagen. SaaS-only backup for Microsoft 365, Salesforce, and Google Workspace. EU-incorporated, no US parent. Does not back up self-hosted or on-prem workloads.",
+              "url": "https://keepit.com"
+            },
+            {
+              "text": "Keepit data residency policy: customer data stored exclusively in EU datacentres (Frankfurt, Amsterdam, Copenhagen). SaaS-only model with EU-only operator and EU-only storage.",
+              "url": "https://www.keepit.com/trust/"
+            }
+          ]
+        },
+        "rows": {
+          "offlineInstall": {
+            "heading": "Installs and upgrades with no internet link",
+            "body": "A signed bundle, built on a connected machine, is carried into the institution's network. The install checks it first and calls nothing outside, and upgrades arrive the same way."
+          },
+          "licenseByHand": {
+            "heading": "The license renews by a file carried by hand",
+            "body": "A signed renewal file goes out by USB or encrypted email, and the new certificate comes back the same way. The server keeps issuing licenses while the file travels."
+          },
+          "departmentKeys": {
+            "heading": "Departments share a server, not keys",
+            "body": "Each application is encrypted with its own key, and it runs with its own storage, containers and local addresses; connections from other applications on the machine are refused. One department's application cannot read another's."
+          },
+          "machineFails": {
+            "heading": "A failed machine does not take the data with it",
+            "body": "Shared storage, spread over several disks and machines, moves to a healthy machine with one command. Without it, a copy of an application can wait on another server, ready to be restored there."
+          }
         }
       },
       "healthcare": {
         "meta": {
-          "title": "For Hospitals and Clinics | Rediacc",
-          "description": "Rediacc for hospitals, clinic groups and health networks: each clinical application runs encrypted with its own key on your own machines.",
-          "keywords": "hospital, clinic, healthcare, patient records, encrypted backups, self-hosted"
+          "title": "For Hospitals and Clinics: Clinical Systems Apart, Restores Rehearsed | Rediacc",
+          "description": "Rediacc for hospitals, clinic groups and health networks: each clinical system encrypted with its own key on your own servers, backups a ward server cannot delete, and restores rehearsed beside the live system.",
+          "keywords": "hospital, clinic, health network, patient records, HIPAA Security Rule, GDPR health data, encrypted backups, restore drill, self-hosted"
         },
         "hero": {
-          "title": "For hospitals and clinics",
-          "line": "This page is being written."
+          "title": "Clinical systems locked apart. Restores rehearsed.",
+          "line": "Rediacc runs your record, lab and imaging systems on your own servers, each encrypted with its own key. Backups leave encrypted, and a restore can be rehearsed on a copy while the live system serves."
         },
         "worry": "Can our patient records come back after an attack?",
         "card": {
-          "line": "This page is being written."
+          "line": "Each clinical system encrypted with its own key, backups a ward server cannot delete, and restores rehearsed on a copy."
         },
         "bottomCta": {
-          "title": "Start on one server",
-          "description": "Create a free Community account and run Rediacc on a machine of your own.",
+          "title": "Rehearse your first restore",
+          "description": "Create a free Community account, run Rediacc on a server of your own, and restore a backup beside the live system.",
           "primaryCta": "Create free account",
-          "secondary": "Talk to us"
+          "secondary": "Talk to us",
+          "command": "rdc backup restore ehr@ward-1 -m ward-1 --as ehr-drill --up"
+        },
+        "howItWorks": {
+          "title": "Lock each system, guard the backups, rehearse the restore",
+          "steps": [
+            {
+              "title": "Lock each system",
+              "description": "Each clinical system is a repository: its containers, data and settings in one disk image, encrypted with LUKS (the standard Linux disk encryption) under a key of its own. The key stays in your config.",
+              "icon": "lock",
+              "command": "rdc repo create ehr -m ward-1 --size 100G"
+            },
+            {
+              "title": "Guard the backups",
+              "description": "Backups upload only encrypted data. A ward server can add backups but cannot delete them, and an admin's delete waits 7 days by default.",
+              "icon": "shield",
+              "command": "rdc backup snapshot ehr"
+            },
+            {
+              "title": "Rehearse the restore",
+              "description": "Restore last night's backup beside the live system as a separate copy, and check that it comes up healthy. The wards keep working on the original.",
+              "icon": "refresh",
+              "command": "rdc backup restore ehr@ward-1 -m ward-1 --as ehr-drill --up"
+            }
+          ]
+        },
+        "problem": {
+          "title": "Health data needs the strictest care, and the wards cannot stop for a restore.",
+          "description": "The HIPAA Security Rule lists access control, audit controls, integrity and encryption among its technical safeguards. GDPR treats health data as a special category and names encryption and a timely restore after an incident among its security measures. Rediacc supplies technical controls for these; the risk analysis, policies and agreements stay with the hospital.",
+          "timeline": {
+            "oldLabel": "Shared servers, untested restores",
+            "oldSteps": [
+              {
+                "day": "Step 1",
+                "text": "Systems share one server and one backup job"
+              },
+              {
+                "day": "Step 2",
+                "text": "An attacker reaches the backup job"
+              },
+              {
+                "day": "Step 3",
+                "text": "The first real restore, during the incident"
+              },
+              {
+                "day": "Step 4",
+                "text": "Wards on paper until it works"
+              }
+            ],
+            "newLabel": "With Rediacc",
+            "newSteps": [
+              "Each system under its own key",
+              "Backups a ward server cannot delete",
+              "Restore rehearsed on a copy"
+            ]
+          }
+        },
+        "techDiff": {
+          "title": "How the systems stay apart, in plain words",
+          "description": "Each clinical system is a repository: one disk image, encrypted with LUKS under its own key and run by its own Docker engine. Remote work runs over SSH (encrypted remote login), and backups carry only encrypted data.",
+          "traditionalLabel": "A typical shared server",
+          "rediaccLabel": "Rediacc on your servers",
+          "rows": [
+            {
+              "traditional": "One disk key, if any, for every system on the server",
+              "rediacc": "Each system has its own encrypted disk image and its own key, made by the rdc command-line tool and kept in your config"
+            },
+            {
+              "traditional": "Systems share one container engine",
+              "rediacc": "Each system runs its own Docker engine and storage; a connection to another system's internal addresses is refused"
+            },
+            {
+              "traditional": "The backup job can also delete backups",
+              "rediacc": "A server can add backups, not delete them; an admin's delete waits 7 days by default and can be undone"
+            },
+            {
+              "traditional": "Changes made straight on the live system",
+              "rediacc": "A fork (an instant copy) keeps the original as it was before a change"
+            },
+            {
+              "traditional": "Who did what is spread over many servers",
+              "rediacc": "One activity log of sign-ins, API tokens, licensing and machine operations, for one person or the whole organization, filtered by team"
+            }
+          ]
+        },
+        "mechanism": {
+          "note": "A repository is one encrypted disk image holding a system's containers, data and settings. A restore brings a backup back as a new repository beside the live one, starts it and checks its health, so the original keeps serving."
+        },
+        "references": {
+          "items": [
+            {
+              "text": "45 CFR 164.312, Technical safeguards (HIPAA Security Rule): access control, including encryption and decryption (a), audit controls (b), integrity (c), person or entity authentication (d) and transmission security (e).",
+              "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312"
+            },
+            {
+              "text": "GDPR Art. 9, Processing of special categories of personal data: data concerning health is a special category.",
+              "url": "https://gdpr-info.eu/art-9-gdpr/"
+            },
+            {
+              "text": "GDPR Art. 32, Security of processing: \"the pseudonymisation and encryption of personal data\" and \"the ability to restore the availability and access to personal data in a timely manner in the event of a physical or technical incident\".",
+              "url": "https://gdpr-info.eu/art-32-gdpr/"
+            }
+          ]
+        },
+        "rows": {
+          "ownKeys": {
+            "heading": "One system's key opens that system only",
+            "body": "The record, lab and imaging systems are each encrypted with a key of their own. A key taken from one of them does not open the others."
+          },
+          "apart": {
+            "heading": "Systems on one server run apart",
+            "body": "Each clinical system runs its own Docker engine and storage. The server refuses a connection from one system to another's internal addresses."
+          },
+          "noWipe": {
+            "heading": "Ransomware on a ward server cannot wipe the backups",
+            "body": "A server can add backups but cannot delete them. A delete from an admin waits 7 days by default and can be undone in that time."
+          }
         }
       },
       "financialServices": {
         "meta": {
-          "title": "For Banks and Financial Services | Rediacc",
-          "description": "Rediacc for banks, payment firms and insurers: recovery tests on a full copy of production while production serves.",
-          "keywords": "bank, fintech, payments, insurance, operational resilience, recovery testing, self-hosted"
+          "title": "For Banks and Financial Services: Test Recovery on a Copy | Rediacc",
+          "description": "Rediacc for banks, payment firms, fintechs and insurers: resilience tests on a full copy of production while production serves, applications on your own machines, and tighter sign-in.",
+          "keywords": "bank, fintech, payments, insurance, operational resilience, DORA, resilience testing, recovery testing, self-hosted, on-premise"
         },
         "hero": {
-          "title": "For banks and financial services",
-          "line": "This page is being written."
+          "title": "Test recovery on a copy of production, not on production",
+          "line": "For banks, payment firms, fintechs and insurers: each resilience test runs on a full copy of a live application while the original keeps serving, on machines you own."
         },
-        "worry": "Can we test recovery without touching production?",
+        "worry": "Our recovery test must not put payments at risk.",
         "card": {
-          "line": "This page is being written."
+          "line": "Resilience tests on a full copy of production while it serves, on machines you own."
         },
         "bottomCta": {
-          "title": "Start on one server",
-          "description": "Create a free Community account and run Rediacc on a machine of your own.",
+          "title": "Run the first recovery test on a copy",
+          "description": "Fork one application, test the copy and keep production serving. Create a free Community account, no sales call.",
           "primaryCta": "Create free account",
-          "secondary": "Find a partner"
+          "secondary": "Find a partner",
+          "command": "rdc repo fork payments --tag drill --up"
+        },
+        "problem": {
+          "title": "A recovery test on production risks the payments it is meant to protect",
+          "description": "DORA, the EU's Digital Operational Resilience Act, asks banks, payment firms and insurers to test that they can recover from ICT disruption and to manage their dependence on ICT providers. Testing on production puts live payments at risk; testing on a staging system weeks behind production proves little.",
+          "timeline": {
+            "oldLabel": "A recovery test today",
+            "oldSteps": [
+              {
+                "day": "Step 1",
+                "text": "Book a change window"
+              },
+              {
+                "day": "Step 2",
+                "text": "Refresh an old staging system"
+              },
+              {
+                "day": "Step 3",
+                "text": "Test on data that has drifted"
+              },
+              {
+                "day": "Step 4",
+                "text": "Or test on production and hope"
+              }
+            ],
+            "newLabel": "With Rediacc",
+            "newSteps": ["Back up", "Copy production", "Test the copy", "Delete the copy"]
+          }
+        },
+        "techDiff": {
+          "title": "How Rediacc supports a resilience programme",
+          "description": "Rediacc runs each application with its data as an encrypted repository on machines you choose. It supplies technical controls and test evidence; classifying incidents, filing reports and keeping the register of ICT providers stay with the institution.",
+          "traditionalLabel": "Typical setup",
+          "rediaccLabel": "Rediacc",
+          "rows": [
+            {
+              "traditional": "Resilience tests on a staging system that lags production",
+              "rediacc": "Tests on a fork: a full copy of the live application, made on the same machine while production serves"
+            },
+            {
+              "traditional": "Applications and their data at a hosting provider",
+              "rediacc": "Applications and their data on your machines; the account service can run there too"
+            },
+            {
+              "traditional": "Disks encrypted by the host, if at all",
+              "rediacc": "Each repository encrypted at rest with LUKS, standard Linux disk encryption, with its own local addresses that other applications cannot connect to"
+            },
+            {
+              "traditional": "A compromised server can wipe its own backups",
+              "rediacc": "A machine cannot delete its backups; a delete waits a window you set, up to 30 days, and can be undone"
+            },
+            {
+              "traditional": "Long-lived API keys that work from anywhere",
+              "rediacc": "API tokens bound to the address of their first request; two-factor sign-in can be required for everyone"
+            }
+          ]
+        },
+        "mechanism": {
+          "note": "A fork is a full copy of a repository (an application with its data), made on the same machine while the original keeps serving, with its own local addresses. The copy holds production data, so the same access rules apply to it as to production; delete it when the test is done."
+        },
+        "howItWorks": {
+          "title": "Back up, test on a copy, clean up",
+          "steps": [
+            {
+              "title": "Keep a recovery point",
+              "description": "Take a snapshot, a backup of the application at this moment. Only the changed parts upload, encrypted before they leave the machine.",
+              "icon": "shield",
+              "command": "rdc backup snapshot payments"
+            },
+            {
+              "title": "Test on a full copy",
+              "description": "Fork the live application and start the copy beside it. The resilience test runs against the copy while production serves.",
+              "icon": "copy",
+              "command": "rdc repo fork payments --tag drill --up"
+            },
+            {
+              "title": "Check, then clean up",
+              "description": "Run the copy's health checks and keep the results for the test report. Then delete the copy.",
+              "icon": "clipboard-check",
+              "command": "rdc repo delete payments:drill"
+            }
+          ]
+        },
+        "references": {
+          "items": [
+            {
+              "text": "Regulation (EU) 2022/2554 on digital operational resilience for the financial sector (DORA): Art. 11 response and recovery, Art. 24 to 27 resilience testing, Art. 28 to 30 ICT third-party risk.",
+              "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
+            },
+            {
+              "text": "Directive (EU) 2022/2555 (NIS2): banking and financial market infrastructures are listed sectors in Annex I.",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            },
+            {
+              "text": "Rediacc documentation, \"NIS2 and DORA\": what Rediacc supplies for each requirement, and testing against a fork.",
+              "url": "https://www.rediacc.com/en/docs/legal-nis2-dora"
+            },
+            {
+              "text": "Rediacc documentation, \"On-Premise Installation\": the account server on a machine the customer controls.",
+              "url": "https://www.rediacc.com/en/docs/on-premise"
+            },
+            {
+              "text": "Rediacc documentation, \"Organization Security\" and \"Account Security & API\": required two-factor sign-in and address-bound API tokens.",
+              "url": "https://www.rediacc.com/en/docs/organization-security"
+            }
+          ]
+        },
+        "rows": {
+          "testOnCopy": {
+            "heading": "The resilience test runs on a full copy while payments keep serving",
+            "body": "A fork copies the live application, data included, on the same machine, and the test runs against the copy. A test that breaks something breaks the copy."
+          },
+          "ownMachines": {
+            "heading": "Applications and their data stay on your machines",
+            "body": "Application data does not pass through Rediacc or another cloud, so the account service is the one Rediacc service your register of ICT providers may need to list. Install it on a server of your own and it runs inside too."
+          },
+          "twoFactor": {
+            "heading": "Two-factor sign-in, required for the whole organisation",
+            "body": "An owner or admin can require a second factor for every member. A member without one gets a grace period to add it, then is suspended."
+          },
+          "tokenAddress": {
+            "heading": "A copied API token is refused from another address",
+            "body": "An API token, the key a script signs in with, is bound to the address of its first request. Used from anywhere else, it is refused."
+          }
         }
       }
     }
@@ -9220,19 +9618,22 @@
         ]
       },
       "approvals": {
-        "alt": "A command waits for a passkey on a phone, then runs once on production; in the second row the target changed, so the approval is void and its arrow stops before production.",
+        "alt": "A command waits for a passkey on a phone, then runs once on production; in the second row the target changed, so the approval is void, its arrow stops before production, and production shows a keyhole: out of reach.",
         "legend": [
           {
             "tone": "warning",
-            "text": "Passkey approves one command, once"
-          },
-          {
-            "tone": "done",
-            "text": "Ran once on production"
+            "text": "Passkey approves one command, once",
+            "mark": "key"
           },
           {
             "tone": "failed",
-            "text": "Target changed: approval void"
+            "text": "Target changed: approval void",
+            "mark": "stop"
+          },
+          {
+            "tone": "muted",
+            "text": "Production stays out of its reach",
+            "empty": "no-access"
           }
         ]
       },
@@ -9245,11 +9646,13 @@
           },
           {
             "tone": "failed",
-            "text": "Refused at a guard"
+            "text": "Refused at a guard",
+            "mark": "stop"
           },
           {
             "tone": "done",
-            "text": "Cleared every guard"
+            "text": "Cleared every guard",
+            "mark": "tick"
           }
         ]
       },
@@ -9262,7 +9665,8 @@
           },
           {
             "tone": "warning",
-            "text": "Key in your encrypted config"
+            "text": "Key in your encrypted config",
+            "mark": "key"
           },
           {
             "tone": "muted",
@@ -9284,7 +9688,8 @@
           },
           {
             "tone": "done",
-            "text": "Approved on phone, repo fixed"
+            "text": "Approved on phone, repo fixed",
+            "mark": "tick"
           }
         ]
       },
@@ -9310,7 +9715,8 @@
         "legend": [
           {
             "tone": "warning",
-            "text": "Your key, kept in your config"
+            "text": "Your key, kept in your config",
+            "mark": "key"
           },
           {
             "tone": "original",
@@ -9328,7 +9734,8 @@
         "legend": [
           {
             "tone": "warning",
-            "text": "The key, made and kept on your side"
+            "text": "The key, made and kept on your side",
+            "mark": "key"
           },
           {
             "tone": "original",
@@ -9350,7 +9757,8 @@
           },
           {
             "tone": "done",
-            "text": "Compared with the source: it matches"
+            "text": "Compared with the source: it matches",
+            "mark": "tick"
           },
           {
             "tone": "muted",
@@ -9441,7 +9849,8 @@
           },
           {
             "tone": "failed",
-            "text": "The same bug, reproduced on the copy"
+            "text": "The same bug, reproduced on the copy",
+            "mark": "cross"
           }
         ]
       },
@@ -9450,15 +9859,18 @@
         "legend": [
           {
             "tone": "progress",
-            "text": "The update runs on the copy first"
+            "text": "The update runs on the copy first",
+            "mark": "arrow"
           },
           {
             "tone": "done",
-            "text": "The copy passes its health check"
+            "text": "The copy passes its health check",
+            "mark": "tick"
           },
           {
             "tone": "waiting",
-            "text": "The live step waits for a passkey"
+            "text": "The live step waits for a passkey",
+            "mark": "pause"
           }
         ]
       },
@@ -9472,11 +9884,13 @@
           {
             "tone": "fork",
             "text": "Each pipeline run gets its own copy",
-            "line": "dashed"
+            "line": "dashed",
+            "mark": "arrow"
           },
           {
             "tone": "progress",
-            "text": "A run's tests use only its copy"
+            "text": "A run's tests use only its copy",
+            "mark": "arrow"
           }
         ]
       },
@@ -9489,11 +9903,13 @@
           },
           {
             "tone": "warning",
-            "text": "Pieces copied as they are, still locked"
+            "text": "Pieces copied as they are, still locked",
+            "mark": "lock"
           },
           {
-            "tone": "muted",
-            "text": "The key stays in your config"
+            "tone": "warning",
+            "text": "The key stays in your config",
+            "mark": "key"
           }
         ]
       },
@@ -9506,7 +9922,8 @@
           },
           {
             "tone": "progress",
-            "text": "The set moves as one"
+            "text": "The set moves as one",
+            "mark": "arrow"
           },
           {
             "tone": "original",
@@ -9524,11 +9941,13 @@
           },
           {
             "tone": "done",
-            "text": "No match"
+            "text": "No match",
+            "mark": "tick"
           },
           {
             "tone": "failed",
-            "text": "A running version matches an advisory"
+            "text": "A running version matches an advisory",
+            "mark": "cross"
           }
         ]
       },
@@ -9537,15 +9956,18 @@
         "legend": [
           {
             "tone": "failed",
-            "text": "A known exploited hole in the live app"
+            "text": "A known exploited hole in the live app",
+            "mark": "cross"
           },
           {
             "tone": "warning",
-            "text": "One passkey approval on a phone"
+            "text": "One passkey approval on a phone",
+            "mark": "key"
           },
           {
             "tone": "done",
-            "text": "Checked on the copy, then live"
+            "text": "Checked on the copy, then live",
+            "mark": "tick"
           }
         ]
       },
@@ -9558,11 +9980,13 @@
           },
           {
             "tone": "done",
-            "text": "Checked on the copy"
+            "text": "Checked on the copy",
+            "mark": "tick"
           },
           {
             "tone": "warning",
-            "text": "Production waits for a person's passkey"
+            "text": "Production waits for a person's passkey",
+            "mark": "key"
           }
         ]
       },
@@ -9576,11 +10000,13 @@
           {
             "tone": "fork",
             "text": "A copy of its own per developer",
-            "line": "dashed"
+            "line": "dashed",
+            "mark": "arrow"
           },
           {
             "tone": "muted",
-            "text": "Each developer's own workspace"
+            "text": "Each developer's own workspace",
+            "mark": "window"
           }
         ]
       },
@@ -9597,7 +10023,8 @@
           },
           {
             "tone": "failed",
-            "text": "Your own tool attacks only the copy"
+            "text": "Your own tool attacks only the copy",
+            "mark": "window"
           }
         ]
       },
@@ -9606,15 +10033,18 @@
         "legend": [
           {
             "tone": "warning",
-            "text": "The keys stay with you"
+            "text": "The keys stay with you",
+            "mark": "key"
           },
           {
             "tone": "progress",
-            "text": "Backups out locked, a clean one back"
+            "text": "Backups out locked, a clean one back",
+            "mark": "arrow"
           },
           {
             "tone": "done",
-            "text": "Checked before it goes live"
+            "text": "Checked before it goes live",
+            "mark": "tick"
           }
         ]
       },
@@ -9632,7 +10062,8 @@
           },
           {
             "tone": "done",
-            "text": "Undone inside the window: the backup stays"
+            "text": "Undone inside the window: the backup stays",
+            "mark": "tick"
           }
         ]
       },
@@ -9646,7 +10077,8 @@
           {
             "tone": "fork",
             "text": "Every copy shares those same blocks",
-            "line": "dashed"
+            "line": "dashed",
+            "mark": "arrow"
           },
           {
             "tone": "fork",
@@ -9680,7 +10112,8 @@
           },
           {
             "tone": "progress",
-            "text": "One restore, not file by file"
+            "text": "One restore, not file by file",
+            "mark": "arrow"
           },
           {
             "tone": "fork",
@@ -9697,11 +10130,13 @@
           },
           {
             "tone": "progress",
-            "text": "By default: container registries only"
+            "text": "By default: container registries only",
+            "mark": "arrow"
           },
           {
             "tone": "failed",
-            "text": "Calls to any other system are blocked"
+            "text": "Calls to any other system are blocked",
+            "mark": "stop"
           }
         ]
       },
@@ -9710,11 +10145,13 @@
         "legend": [
           {
             "tone": "done",
-            "text": "The advisory's signature, verified first"
+            "text": "The advisory's signature, verified first",
+            "mark": "tick"
           },
           {
             "tone": "progress",
-            "text": "The probe only reads versions, settings, exposure"
+            "text": "The probe only reads versions, settings, exposure",
+            "mark": "arrow"
           },
           {
             "tone": "original",
@@ -9727,15 +10164,18 @@
         "legend": [
           {
             "tone": "failed",
-            "text": "Vulnerable; exposed where a way in reaches"
+            "text": "Vulnerable; exposed where a way in reaches",
+            "mark": "cross"
           },
           {
-            "tone": "muted",
-            "text": "Walled off: the way in stops"
+            "tone": "failed",
+            "text": "Walled off: the way in stops",
+            "mark": "stop"
           },
           {
             "tone": "done",
-            "text": "Unaffected"
+            "text": "Unaffected",
+            "mark": "tick"
           }
         ]
       },
@@ -9744,7 +10184,8 @@
         "legend": [
           {
             "tone": "failed",
-            "text": "A test fails"
+            "text": "A test fails",
+            "mark": "cross"
           },
           {
             "tone": "progress",
@@ -9787,7 +10228,8 @@
           },
           {
             "tone": "progress",
-            "text": "Restored from the store"
+            "text": "Restored from the store",
+            "mark": "arrow"
           }
         ]
       },
@@ -9849,7 +10291,8 @@
         "legend": [
           {
             "tone": "failed",
-            "text": "A failed check fails the health check"
+            "text": "A failed check fails the health check",
+            "mark": "cross"
           },
           {
             "tone": "waiting",
@@ -9870,7 +10313,8 @@
           },
           {
             "tone": "progress",
-            "text": "Each backup leaves for another site"
+            "text": "Each backup leaves for another site",
+            "mark": "arrow"
           },
           {
             "tone": "muted",
@@ -9883,7 +10327,8 @@
         "legend": [
           {
             "tone": "warning",
-            "text": "Your key, with standard cryptsetup and mount"
+            "text": "Your key, with standard cryptsetup and mount",
+            "mark": "key"
           },
           {
             "tone": "muted",
@@ -9904,7 +10349,7 @@
           },
           {
             "tone": "failed",
-            "text": "A filter narrows it, here to refusals"
+            "text": "Refusals, and a view filtered to them"
           },
           {
             "tone": "warning",
@@ -9925,7 +10370,8 @@
           },
           {
             "tone": "progress",
-            "text": "One setup command reaches either, or both"
+            "text": "One setup command reaches either, or both",
+            "mark": "arrow"
           }
         ]
       },
@@ -9934,12 +10380,14 @@
         "legend": [
           {
             "tone": "warning",
-            "text": "A random key for each new repository"
+            "text": "A random key for each new repository",
+            "mark": "key"
           },
           {
             "tone": "muted",
             "text": "A fork shares its parent's key",
-            "line": "dashed"
+            "line": "dashed",
+            "mark": "arrow"
           },
           {
             "tone": "fork",
@@ -9961,7 +10409,8 @@
           {
             "tone": "fork",
             "text": "Checked out as a new copy",
-            "line": "dashed"
+            "line": "dashed",
+            "mark": "arrow"
           }
         ]
       },
@@ -9987,7 +10436,8 @@
           },
           {
             "tone": "done",
-            "text": "Last run recent: up to date"
+            "text": "Last run recent: up to date",
+            "mark": "tick"
           },
           {
             "tone": "waiting",
@@ -10021,7 +10471,8 @@
           },
           {
             "tone": "done",
-            "text": "The parent keeps answering health checks"
+            "text": "The parent keeps answering health checks",
+            "mark": "tick"
           }
         ]
       },
@@ -10038,33 +10489,37 @@
           },
           {
             "tone": "done",
-            "text": "Then the copy serves"
+            "text": "Then the copy serves",
+            "mark": "tick"
           }
         ]
       },
       "copyStartLater": {
-        "alt": "A copy made from the original waits unstarted, marked as paused; later it is started and runs.",
+        "alt": "A copy made from the original waits unstarted, marked as waiting; later it is started and runs.",
         "legend": [
           {
             "tone": "fork",
             "text": "A copy made now",
-            "line": "dashed"
+            "line": "dashed",
+            "mark": "arrow"
           },
           {
             "tone": "waiting",
-            "text": "Not started: no memory, almost no disk"
+            "text": "Waits, not started yet",
+            "mark": "pause"
           },
           {
             "tone": "done",
-            "text": "Started when someone needs it"
+            "text": "Started when someone needs it",
+            "mark": "tick"
           }
         ]
       },
       "spaceReturned": {
-        "alt": "A stopped copy, marked as paused, still holds its blocks on the disk; a deleted copy's places on the disk are empty, its space free again.",
+        "alt": "A stopped copy still holds its blocks on the disk; a deleted copy's places on the disk are empty, its space free again.",
         "legend": [
           {
-            "tone": "waiting",
+            "tone": "fork",
             "text": "Stopped copy: its disk stays in use"
           },
           {
@@ -10080,7 +10535,7 @@
         ]
       },
       "copiesWithSizes": {
-        "alt": "A status list of the copies on one machine, each with the disk blocks it uses; two are running (a blue running bar), and the idle one, the largest, is marked as paused.",
+        "alt": "A status list of the copies on one machine, each with the disk blocks it uses; two are running (a blue running bar), and the idle one, the largest, has nothing running.",
         "legend": [
           {
             "tone": "fork",
@@ -10091,8 +10546,9 @@
             "text": "Running"
           },
           {
-            "tone": "waiting",
-            "text": "Idle: easy to spot and delete"
+            "tone": "muted",
+            "text": "Idle: nothing running, easy to delete",
+            "empty": "nothing"
           }
         ]
       },
@@ -10110,7 +10566,8 @@
           {
             "tone": "fork",
             "text": "The copy starts from those same ones",
-            "line": "dashed"
+            "line": "dashed",
+            "mark": "arrow"
           }
         ]
       },
@@ -10123,7 +10580,8 @@
           },
           {
             "tone": "progress",
-            "text": "The job's tests reach the copy"
+            "text": "The job's tests reach the copy",
+            "mark": "arrow"
           },
           {
             "tone": "original",
@@ -10132,11 +10590,12 @@
         ]
       },
       "exitCodeGate": {
-        "alt": "A pipeline job's steps top to bottom: the health check on the copy fails, the flow stops short, and the next two steps are marked as not run.",
+        "alt": "A pipeline job's steps top to bottom: the health check on the copy fails, and the next two steps are marked as not run.",
         "legend": [
           {
             "tone": "failed",
-            "text": "The check on the copy fails: nonzero exit"
+            "text": "The check on the copy fails: nonzero exit",
+            "mark": "cross"
           },
           {
             "tone": "muted",
@@ -10154,7 +10613,8 @@
         "legend": [
           {
             "tone": "failed",
-            "text": "The hole, found on the copy"
+            "text": "The hole, found on the copy",
+            "mark": "cross"
           },
           {
             "tone": "progress",
@@ -10162,7 +10622,8 @@
           },
           {
             "tone": "done",
-            "text": "Hole closed, other checks still pass"
+            "text": "Hole closed, other checks still pass",
+            "mark": "tick"
           }
         ]
       },
@@ -10171,7 +10632,8 @@
         "legend": [
           {
             "tone": "warning",
-            "text": "One passkey, then the tested copy goes live"
+            "text": "One passkey, then the tested copy goes live",
+            "mark": "key"
           },
           {
             "tone": "muted",
@@ -10180,7 +10642,8 @@
           {
             "tone": "fork",
             "text": "Its old data stays as a backup",
-            "line": "dashed"
+            "line": "dashed",
+            "mark": "arrow"
           }
         ]
       },
@@ -10189,7 +10652,8 @@
         "legend": [
           {
             "tone": "warning",
-            "text": "The repository's stored secrets"
+            "text": "The repository's stored secrets",
+            "mark": "key"
           },
           {
             "tone": "muted",
@@ -10212,7 +10676,8 @@
           {
             "tone": "fork",
             "text": "One command copies all three together",
-            "line": "dashed"
+            "line": "dashed",
+            "mark": "arrow"
           }
         ]
       },
@@ -10221,11 +10686,13 @@
         "legend": [
           {
             "tone": "progress",
-            "text": "The update is tried on the copy"
+            "text": "The update is tried on the copy",
+            "mark": "arrow"
           },
           {
             "tone": "failed",
-            "text": "A bad update breaks only the copy"
+            "text": "A bad update breaks only the copy",
+            "mark": "cross"
           },
           {
             "tone": "muted",
@@ -10262,7 +10729,8 @@
           {
             "tone": "fork",
             "text": "One command copies it, data included",
-            "line": "dashed"
+            "line": "dashed",
+            "mark": "arrow"
           },
           {
             "tone": "muted",
@@ -10280,11 +10748,13 @@
           },
           {
             "tone": "failed",
-            "text": "A wrong fix fails and costs one copy"
+            "text": "A wrong fix fails and costs one copy",
+            "mark": "cross"
           },
           {
             "tone": "done",
-            "text": "The right fix passes its health check"
+            "text": "The right fix passes its health check",
+            "mark": "tick"
           }
         ]
       },
@@ -10297,7 +10767,8 @@
           },
           {
             "tone": "warning",
-            "text": "Locked with your key before they go"
+            "text": "Locked with your key before they go",
+            "mark": "lock"
           },
           {
             "tone": "muted",
@@ -10310,7 +10781,8 @@
         "legend": [
           {
             "tone": "progress",
-            "text": "A restore reads one snapshot out"
+            "text": "A restore reads one snapshot out",
+            "mark": "arrow"
           },
           {
             "tone": "fork",
@@ -10318,7 +10790,8 @@
           },
           {
             "tone": "done",
-            "text": "Afterwards: every snapshot still in the store"
+            "text": "Afterwards: every snapshot still in the store",
+            "mark": "tick"
           }
         ]
       },
@@ -10335,7 +10808,8 @@
           },
           {
             "tone": "waiting",
-            "text": "Then it waits for the health checks"
+            "text": "Then it waits for the health checks",
+            "mark": "pause"
           }
         ]
       },
@@ -10344,7 +10818,8 @@
         "legend": [
           {
             "tone": "failed",
-            "text": "A hacked machine: delete or overwrite refused"
+            "text": "A hacked machine: delete or overwrite refused",
+            "mark": "stop"
           },
           {
             "tone": "progress",
@@ -10369,7 +10844,8 @@
           },
           {
             "tone": "done",
-            "text": "Every service healthy, each time"
+            "text": "Every service healthy, each time",
+            "mark": "tick"
           }
         ]
       },
@@ -10382,11 +10858,13 @@
           },
           {
             "tone": "done",
-            "text": "Passed its health check"
+            "text": "Passed its health check",
+            "mark": "tick"
           },
           {
             "tone": "failed",
-            "text": "Failed: a gap to fix first"
+            "text": "Failed: a gap to fix first",
+            "mark": "cross"
           }
         ]
       },
@@ -10421,7 +10899,8 @@
           },
           {
             "tone": "done",
-            "text": "Each drill copy passes its health check"
+            "text": "Each drill copy passes its health check",
+            "mark": "tick"
           }
         ]
       },
@@ -10430,11 +10909,13 @@
         "legend": [
           {
             "tone": "progress",
-            "text": "Backups: hosted by default, or your bucket"
+            "text": "Backups: hosted by default, or your bucket",
+            "mark": "arrow"
           },
           {
             "tone": "warning",
-            "text": "Only encrypted data arrives"
+            "text": "Only encrypted data arrives",
+            "mark": "lock"
           },
           {
             "tone": "muted",
@@ -10447,11 +10928,13 @@
         "legend": [
           {
             "tone": "warning",
-            "text": "LUKS on btrfs, both built into Linux"
+            "text": "LUKS on btrfs, both built into Linux",
+            "mark": "lock"
           },
           {
             "tone": "progress",
-            "text": "Moved to the next provider as it is"
+            "text": "Moved to the next provider as it is",
+            "mark": "arrow"
           },
           {
             "tone": "muted",
@@ -10469,11 +10952,13 @@
           },
           {
             "tone": "done",
-            "text": "Rights the command gets"
+            "text": "Rights the command gets",
+            "mark": "tick"
           },
           {
             "tone": "failed",
-            "text": "Withheld when an agent runs it"
+            "text": "Withheld when an agent runs it",
+            "mark": "cross"
           }
         ]
       },
@@ -10482,11 +10967,13 @@
         "legend": [
           {
             "tone": "failed",
-            "text": "The newest may hold the attacker's changes"
+            "text": "Not the newest: it may hold attacker changes",
+            "mark": "stop"
           },
           {
             "tone": "progress",
-            "text": "The last clean one comes back"
+            "text": "The last clean one comes back",
+            "mark": "arrow"
           },
           {
             "tone": "fork",
@@ -10499,7 +10986,8 @@
         "legend": [
           {
             "tone": "warning",
-            "text": "Keys made and kept in your company's config"
+            "text": "Keys made and kept in your company's config",
+            "mark": "key"
           },
           {
             "tone": "muted",
@@ -10508,7 +10996,8 @@
           },
           {
             "tone": "failed",
-            "text": "So the vendor cannot open it"
+            "text": "So the vendor cannot open it",
+            "mark": "stop"
           }
         ]
       },
@@ -10551,7 +11040,8 @@
         "legend": [
           {
             "tone": "progress",
-            "text": "One command over SSH"
+            "text": "One command over SSH",
+            "mark": "arrow"
           },
           {
             "tone": "original",
@@ -10559,7 +11049,8 @@
           },
           {
             "tone": "done",
-            "text": "Prepared as the new home"
+            "text": "Prepared as the new home",
+            "mark": "tick"
           }
         ]
       },
@@ -10568,11 +11059,13 @@
         "legend": [
           {
             "tone": "done",
-            "text": "Source keeps serving with all its data"
+            "text": "Source keeps serving with all its data",
+            "mark": "tick"
           },
           {
             "tone": "failed",
-            "text": "Move fails before the cutover"
+            "text": "Move fails before the cutover",
+            "mark": "cross"
           },
           {
             "tone": "fork",
@@ -10586,7 +11079,8 @@
         "legend": [
           {
             "tone": "muted",
-            "text": "One command reads it first"
+            "text": "One command reads it first",
+            "mark": "window"
           },
           {
             "tone": "original",
@@ -10608,7 +11102,8 @@
           },
           {
             "tone": "progress",
-            "text": "Read back out by the store"
+            "text": "Read back out by the store",
+            "mark": "arrow"
           },
           {
             "tone": "muted",
@@ -10661,11 +11156,13 @@
           },
           {
             "tone": "progress",
-            "text": "Calls aimed at production land in the copy"
+            "text": "Calls aimed at production land in the copy",
+            "mark": "arrow"
           },
           {
             "tone": "failed",
-            "text": "Production itself is never reached"
+            "text": "Production itself is never reached",
+            "mark": "cross"
           }
         ]
       },
@@ -10682,7 +11179,8 @@
           },
           {
             "tone": "done",
-            "text": "One parser reads every reply"
+            "text": "One parser reads every reply",
+            "mark": "tick"
           }
         ]
       },
@@ -10691,15 +11189,18 @@
         "legend": [
           {
             "tone": "failed",
-            "text": "A finding on a running container"
+            "text": "A finding on a running container",
+            "mark": "cross"
           },
           {
             "tone": "muted",
-            "text": "Its own case with a proposed fix"
+            "text": "Its own case with a proposed fix",
+            "mark": "window"
           },
           {
             "tone": "waiting",
-            "text": "The fix waits for a person's review"
+            "text": "The fix waits for a person's review",
+            "mark": "pause"
           }
         ]
       },
@@ -10712,11 +11213,13 @@
           },
           {
             "tone": "warning",
-            "text": "Your passkey approves one command, once"
+            "text": "Your passkey approves one command, once",
+            "mark": "key"
           },
           {
             "tone": "done",
-            "text": "Then it runs on production"
+            "text": "Then it runs on production",
+            "mark": "tick"
           }
         ]
       },
@@ -10725,16 +11228,232 @@
         "legend": [
           {
             "tone": "warning",
-            "text": "Passkey signs one command and its target"
+            "text": "Passkey signs one command and its target",
+            "mark": "key"
           },
           {
             "tone": "failed",
-            "text": "Target changed since: the approval is void"
+            "text": "Target changed since: the approval is void",
+            "mark": "stop"
           },
           {
             "tone": "muted",
             "text": "The command does not run",
             "empty": "not-run"
+          }
+        ]
+      },
+      "publicOwnPremises": {
+        "alt": "Inside one outline, the institution's network, the account server stands beside its web portal and is linked to three application machines below it; nothing outside the outline is needed.",
+        "legend": [
+          {
+            "tone": "muted",
+            "text": "The institution's own network"
+          },
+          {
+            "tone": "original",
+            "text": "Account server, portal and application machines"
+          }
+        ]
+      },
+      "publicOfflineInstall": {
+        "alt": "A connected machine outside sends a bundle into the institution's network to a server there, which shows a check; the server's line towards the internet stops short, refused.",
+        "legend": [
+          {
+            "tone": "progress",
+            "mark": "arrow",
+            "text": "A signed bundle, built online, carried in"
+          },
+          {
+            "tone": "done",
+            "mark": "tick",
+            "text": "Bundle verified, server installed"
+          },
+          {
+            "tone": "failed",
+            "mark": "stop",
+            "text": "The install calls nothing outside"
+          }
+        ]
+      },
+      "publicLicenseByHand": {
+        "alt": "Inside the institution's network an account server sends a renewal file out to the portal and gets a new certificate back, while the machine below it keeps its license, checked.",
+        "legend": [
+          {
+            "tone": "progress",
+            "mark": "arrow",
+            "text": "Renewal file out, new certificate back, by hand"
+          },
+          {
+            "tone": "done",
+            "mark": "tick",
+            "text": "Licenses keep being issued meanwhile"
+          },
+          {
+            "tone": "muted",
+            "text": "The institution's network, no internet link"
+          }
+        ]
+      },
+      "publicDepartmentKeys": {
+        "alt": "One server holds three applications side by side, each with a key of its own; a line from the first towards the second stops short, refused.",
+        "legend": [
+          {
+            "tone": "warning",
+            "mark": "key",
+            "text": "Each department's application has its own key"
+          },
+          {
+            "tone": "failed",
+            "mark": "stop",
+            "text": "One application cannot open another's"
+          },
+          {
+            "tone": "muted",
+            "text": "One shared server"
+          }
+        ]
+      },
+      "publicMachineFails": {
+        "alt": "A failed machine, crossed out; its shared storage beside it moves to a healthy machine, and below, a copy made earlier waits on another server.",
+        "legend": [
+          {
+            "tone": "failed",
+            "text": "A machine fails"
+          },
+          {
+            "tone": "progress",
+            "mark": "arrow",
+            "text": "Its shared storage moves to a healthy machine"
+          },
+          {
+            "tone": "fork",
+            "text": "Or a copy waits on another server"
+          }
+        ]
+      },
+      "hcOwnKeys": {
+        "alt": "Three locked clinical systems side by side, each opened by its own key below it, while the first system's key, tried on the second system, is refused before it.",
+        "legend": [
+          {
+            "tone": "original",
+            "text": "Records, lab, imaging: three clinical systems"
+          },
+          {
+            "tone": "warning",
+            "mark": "lock",
+            "text": "Each one locked with its own key"
+          },
+          {
+            "tone": "failed",
+            "mark": "stop",
+            "text": "One system's key cannot open the next"
+          }
+        ]
+      },
+      "hcApart": {
+        "alt": "One server holding three clinical systems side by side, where the first system's connections to the second and the third are both refused before they arrive.",
+        "legend": [
+          {
+            "tone": "muted",
+            "text": "One hospital server"
+          },
+          {
+            "tone": "original",
+            "text": "Each system: its own Docker engine and storage"
+          },
+          {
+            "tone": "failed",
+            "mark": "stop",
+            "text": "A connection to another system's address: refused"
+          }
+        ]
+      },
+      "hcNoWipe": {
+        "alt": "A hacked ward server's delete stops short of the backup store, while an admin's delete request waits on a scale of seven days, one tick a day, and the backups stay in the store.",
+        "legend": [
+          {
+            "tone": "failed",
+            "mark": "stop",
+            "text": "A hacked ward server: its delete is refused"
+          },
+          {
+            "tone": "waiting",
+            "text": "An admin's delete waits 7 days, undoable"
+          },
+          {
+            "tone": "muted",
+            "text": "The backups stay in the store meanwhile"
+          }
+        ]
+      },
+      "bankTestOnCopy": {
+        "alt": "Production, with its data, keeps a serving bar running to the right; below it a full copy with the same data, made from production, passes three checks of the test.",
+        "legend": [
+          {
+            "tone": "original",
+            "text": "Production keeps serving through the test"
+          },
+          {
+            "tone": "fork",
+            "text": "A full copy of production takes the test"
+          },
+          {
+            "tone": "done",
+            "mark": "tick",
+            "text": "The copy passes the test's checks"
+          }
+        ]
+      },
+      "bankOwnMachines": {
+        "alt": "One site holds everything: the account service on the institution's own server, linked to two machines that run the applications and hold their data.",
+        "legend": [
+          {
+            "tone": "muted",
+            "text": "Your site, the account service included"
+          },
+          {
+            "tone": "original",
+            "text": "Applications and their data, on your machines"
+          }
+        ]
+      },
+      "bankTwoFactor": {
+        "alt": "Three members of one organisation: the first has a second factor and signs in, the second has none and waits in a grace period, the third still has none and is suspended.",
+        "legend": [
+          {
+            "tone": "done",
+            "mark": "tick",
+            "text": "With a second factor: signs in"
+          },
+          {
+            "tone": "waiting",
+            "text": "Without one: a grace period to add it"
+          },
+          {
+            "tone": "failed",
+            "mark": "cross",
+            "text": "Still without one: suspended"
+          }
+        ]
+      },
+      "bankTokenAddress": {
+        "alt": "The same API token on two machines: from the machine whose address it first used it is accepted by the account service, from the other machine it is refused short of the service.",
+        "legend": [
+          {
+            "tone": "warning",
+            "mark": "key",
+            "text": "One API token, copied to a second machine"
+          },
+          {
+            "tone": "done",
+            "mark": "tick",
+            "text": "Accepted from the address it first used"
+          },
+          {
+            "tone": "failed",
+            "mark": "stop",
+            "text": "Refused from any other address"
           }
         ]
       }
@@ -10777,7 +11496,10 @@
         "restoreShop": "Restore shop from before the attack",
         "pipelineCopy": "Give every pull request its own copy of shop",
         "keyHolders": "Who can open billing-api?",
-        "agentFix": "Let an agent fix the exposed app on a copy"
+        "agentFix": "Let an agent fix the exposed app on a copy",
+        "permitsTakeOver": "Keep permits running when city-1 fails",
+        "ehrDrill": "Restore ehr beside the live system",
+        "financialServices": "Run the quarterly recovery test on payments"
       }
     },
     "captions": {

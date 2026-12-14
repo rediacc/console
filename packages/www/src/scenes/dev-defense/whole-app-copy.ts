@@ -41,7 +41,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'live', text: 'Live app: containers, database, settings, top down' },
-    { role: 'copy', line: 'dashed', text: 'One command copies all three together' },
+    { role: 'copy', line: 'dashed', mark: 'arrow', text: 'One command copies all three together' },
   ],
   timeline: [],
   description:

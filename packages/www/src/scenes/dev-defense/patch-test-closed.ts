@@ -31,9 +31,9 @@ export const scene: Scene = {
   edges: [],
   labels: [],
   legend: [
-    { role: 'danger', text: 'The hole, found on the copy' },
+    { role: 'danger', mark: 'cross', text: 'The hole, found on the copy' },
     { role: 'flow', text: 'The fix applied, then tested' },
-    { role: 'pass', text: 'Hole closed, other checks still pass' },
+    { role: 'pass', mark: 'tick', text: 'Hole closed, other checks still pass' },
   ],
   timeline: [],
   description:

@@ -65,7 +65,7 @@ export const scene: Scene = {
   edges: [{ id: 'fork', from: 'repo', to: 'copy', means: 'creates-copy' }],
   labels: [],
   legend: [
-    { role: 'secret', text: "The repository's stored secrets" },
+    { role: 'secret', mark: 'key', text: "The repository's stored secrets" },
     { role: 'neutral', empty: 'nothing', text: 'The copy starts without them' },
     { role: 'copy', text: 'The test copy: the same app' },
   ],

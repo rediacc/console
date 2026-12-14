@@ -26,7 +26,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'neutral', text: 'Each backup destination of one machine' },
-    { role: 'pass', text: 'Last run recent: up to date' },
+    { role: 'pass', mark: 'tick', text: 'Last run recent: up to date' },
     { role: 'warn', text: 'Fallen behind: its last run is old' },
   ],
   timeline: [],

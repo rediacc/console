@@ -27,9 +27,9 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'secret', text: 'One passkey, then the tested copy goes live' },
+    { role: 'secret', mark: 'key', text: 'One passkey, then the tested copy goes live' },
     { role: 'neutral', text: 'Production as it was before the swap' },
-    { role: 'copy', line: 'dashed', text: 'Its old data stays as a backup' },
+    { role: 'copy', line: 'dashed', mark: 'arrow', text: 'Its old data stays as a backup' },
   ],
   timeline: [],
   description:

@@ -69,8 +69,8 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'warn', text: 'Anything risky waits for you' },
-    { role: 'secret', text: 'Your passkey approves one command, once' },
-    { role: 'pass', text: 'Then it runs on production' },
+    { role: 'secret', mark: 'key', text: 'Your passkey approves one command, once' },
+    { role: 'pass', mark: 'tick', text: 'Then it runs on production' },
   ],
   timeline: [],
   description:

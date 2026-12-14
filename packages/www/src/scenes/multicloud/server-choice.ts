@@ -36,7 +36,7 @@ export const scene: Scene = {
   legend: [
     { role: 'live', text: 'Machines you add, wherever they sit' },
     { role: 'neutral', text: 'Your own site, or an EU cloud region' },
-    { role: 'flow', text: 'One setup command reaches either, or both' },
+    { role: 'flow', mark: 'arrow', text: 'One setup command reaches either, or both' },
   ],
   timeline: [],
   description:

@@ -80,7 +80,7 @@ export const scene: Scene = {
   legend: [
     { role: 'warn', text: 'A delete waits 7 days, up to 30' },
     { role: 'neutral', line: 'struck', text: 'Gone only after the window ends' },
-    { role: 'pass', text: 'Undone inside the window: the backup stays' },
+    { role: 'pass', mark: 'tick', text: 'Undone inside the window: the backup stays' },
   ],
   timeline: [],
   description:

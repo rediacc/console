@@ -53,7 +53,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'live', text: "The original's blocks, stored once" },
-    { role: 'copy', line: 'dashed', text: 'Every copy shares those same blocks' },
+    { role: 'copy', line: 'dashed', mark: 'arrow', text: 'Every copy shares those same blocks' },
     { role: 'copy', text: 'Each copy adds only its own changes' },
   ],
   timeline: [],

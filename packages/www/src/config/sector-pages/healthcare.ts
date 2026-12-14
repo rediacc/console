@@ -1,12 +1,18 @@
 /**
  * For hospitals and clinics (/<lang>/industries/healthcare). Owned by this sector's content writer, together with:
  * - the copy: pages.sectorPages.healthcare.* in an English fragment (never en.json directly);
- * - the row pictures: src/components/solution-pages/rows-sectors/healthcare.ts;
+ * - the row pictures: src/components/solution-pages/rows-sectors/healthcare.ts (scenes in src/scenes/sector-healthcare);
  * - the hero chat: src/data/sample-chats/sectors/healthcare.json.
- * Hospital and clinic-group IT leads, health-network security officers.
+ * Hospital and clinic-group IT leads, health-network security officers, vendors hosting clinical systems.
  *
- * SCAFFOLD PLACEHOLDER: the hero plays a ref to a shared chat and the copy is a stub. The page is not built in
- * production until `published` is set in src/config/sectors.ts (the lead's switch, after content and review).
+ * Shipped claims only (handover for-healthcare.md, checked against the code): each repository its own key, each its
+ * own Docker engine and storage, machines cannot delete backups and a delete waits 7 days by default, restores beside
+ * the live repository with a health gate. No breach-evidence claims (forensics is plan-open). Laws named: HIPAA and
+ * GDPR only (handover D5), never "compliant".
+ *
+ * No mechanism picture: the hero already plays the restore run, and the rows draw the keys, the separation and the
+ * backups; the disclosure shows the note and techDiff. The page is not built in production until `published` is
+ * set in src/config/sectors.ts (the lead's switch, after content and review).
  */
 import { SECTOR_SECTIONS, type SectorPageConfig } from './types';
 
@@ -15,11 +21,12 @@ export const healthcare: SectorPageConfig = {
   role: 'recover',
   sections: SECTOR_SECTIONS,
   competitors: [],
+  // The restore drill on ward-1: last night's backup of ehr restored beside the live ehr as ehr-drill, health-gated.
   template: {
     hero: {
       kind: 'chat',
       chat: 'healthcare',
-      recent: { key: 'backups', en: "Are last night's backups OK?" },
+      recent: { key: 'ehrDrill', en: 'Restore ehr beside the live system' },
     },
   },
   worry: {

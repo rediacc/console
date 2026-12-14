@@ -3,6 +3,8 @@
  * not run. Rows review r4: arrows ran on past the stop, the next steps were empty boxes with a dash, and the row
  * looked like `cleanup` (a row of steps). Now the job is one frame with its steps top to bottom: the failed check
  * on the copy, a denied flow that stops short, and two steps marked not run.
+ * VK7 (round-6 review): the later steps are `skipped` (the kit draws only the not-run slot for those), and the red
+ * stop is gone: a denied flow means a refused attempt and ends on the no-access slot, which a halted job is not.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -44,6 +46,7 @@ export const scene: Scene = {
       role: 'neutral',
       outcome: 'none',
       meaning: 'not-run',
+      skipped: true,
     },
     {
       id: 'next-b',
@@ -55,16 +58,17 @@ export const scene: Scene = {
       role: 'neutral',
       outcome: 'none',
       meaning: 'not-run',
+      skipped: true,
     },
   ],
-  edges: [{ id: 'stop', from: 'health', to: 'next-a', means: 'denied', outcome: 'none' }],
+  edges: [],
   labels: [],
   legend: [
-    { role: 'danger', text: 'The check on the copy fails: nonzero exit' },
+    { role: 'danger', mark: 'cross', text: 'The check on the copy fails: nonzero exit' },
     { role: 'neutral', empty: 'not-run', text: 'The next steps do not run' },
     { role: 'neutral', text: 'The pipeline job' },
   ],
   timeline: [],
   description:
-    "A pipeline job's steps top to bottom: the health check on the copy fails, the flow stops short, and the next two steps are marked as not run.",
+    "A pipeline job's steps top to bottom: the health check on the copy fails, and the next two steps are marked as not run.",
 };

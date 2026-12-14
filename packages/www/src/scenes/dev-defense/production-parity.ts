@@ -40,7 +40,7 @@ export const scene: Scene = {
   legend: [
     { role: 'live', text: 'Production and its real data' },
     { role: 'copy', text: 'A copy with the same data' },
-    { role: 'danger', text: 'The same bug, reproduced on the copy' },
+    { role: 'danger', mark: 'cross', text: 'The same bug, reproduced on the copy' },
   ],
   timeline: [],
   description:

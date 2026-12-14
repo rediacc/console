@@ -53,7 +53,7 @@ export const scene: Scene = {
   legend: [
     { role: 'neutral', text: '4 GB, one block per GB' },
     { role: 'flow', text: 'Restored in 63 seconds; ticks every 10 s' },
-    { role: 'warn', text: 'Then it waits for the health checks' },
+    { role: 'warn', mark: 'pause', text: 'Then it waits for the health checks' },
   ],
   timeline: [],
   description:

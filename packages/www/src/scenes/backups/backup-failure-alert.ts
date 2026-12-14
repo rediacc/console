@@ -71,7 +71,8 @@ export const scene: Scene = {
     },
     // The machine's health check fails.
     { id: 'machine', kind: 'machine', x: 256, y: 136, w: 96, h: 64, role: 'neutral' },
-    { id: 'health', kind: 'badge', x: 360, y: 156, size: 24, mark: 'cross', role: 'danger' },
+    // VK7: the kit's plain cross, as every other picture draws a failure (a circled one stood out in round 6).
+    { id: 'health', kind: 'cross', x: 360, y: 156, size: 24, role: 'danger' },
   ],
   edges: [
     { id: 'digest', from: 'backups', to: 'email', means: 'notifies', side: 'right' },
@@ -79,7 +80,7 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'danger', text: 'A failed check fails the health check' },
+    { role: 'danger', mark: 'cross', text: 'A failed check fails the health check' },
     { role: 'warn', text: 'So does a backup that fell behind' },
     { role: 'neutral', text: 'Both reach the daily digest email' },
   ],

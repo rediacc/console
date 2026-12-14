@@ -25,9 +25,9 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'flow', text: 'The update runs on the copy first' },
-    { role: 'pass', text: 'The copy passes its health check' },
-    { role: 'warn', text: 'The live step waits for a passkey' },
+    { role: 'flow', mark: 'arrow', text: 'The update runs on the copy first' },
+    { role: 'pass', mark: 'tick', text: 'The copy passes its health check' },
+    { role: 'warn', mark: 'pause', text: 'The live step waits for a passkey' },
   ],
   timeline: [],
   description:

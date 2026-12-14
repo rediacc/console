@@ -84,7 +84,7 @@ export const scene: Scene = {
   legend: [
     { role: 'neutral', text: 'Three different commands' },
     { role: 'flow', text: 'Each reply: the same JSON fields, same order' },
-    { role: 'pass', text: 'One parser reads every reply' },
+    { role: 'pass', mark: 'tick', text: 'One parser reads every reply' },
   ],
   timeline: [],
   description:

@@ -46,7 +46,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'neutral', text: 'One snapshot: one saved point in time' },
-    { role: 'flow', text: 'One restore, not file by file' },
+    { role: 'flow', mark: 'arrow', text: 'One restore, not file by file' },
     { role: 'copy', text: 'Back together: containers, data, settings, network' },
   ],
   timeline: [],

@@ -61,7 +61,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'flow', text: 'Only the changed pieces upload' },
-    { role: 'secret', text: 'Locked with your key before they go' },
+    { role: 'secret', mark: 'lock', text: 'Locked with your key before they go' },
     { role: 'neutral', text: 'Earlier backups already hold the rest' },
   ],
   timeline: [],

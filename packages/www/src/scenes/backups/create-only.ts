@@ -57,7 +57,7 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'danger', text: 'A hacked machine: delete or overwrite refused' },
+    { role: 'danger', mark: 'stop', text: 'A hacked machine: delete or overwrite refused' },
     { role: 'flow', text: 'It can only add a new backup' },
     { role: 'neutral', text: 'Stored backups stay as they are' },
   ],

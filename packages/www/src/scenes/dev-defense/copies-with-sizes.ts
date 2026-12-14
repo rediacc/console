@@ -39,16 +39,27 @@ export const scene: Scene = {
     // The idle copy: the most disk, and nobody is using it.
     { id: 'copy-c', kind: 'card', x: 32, y: 144, w: 112, h: 44, role: 'copy' },
     { id: 'disk-c', kind: 'row', x: 168, y: 156, count: 4, role: 'copy' },
-    { id: 'idle', kind: 'gap', x: 336, y: 156, w: 24, h: 20, role: 'warn' },
+    // VK7: nothing runs on it (the empty slot where a running bar would be); the pause means waiting only.
+    {
+      id: 'idle',
+      kind: 'empty',
+      x: 336,
+      y: 156,
+      w: 32,
+      h: 20,
+      role: 'neutral',
+      outcome: 'none',
+      meaning: 'nothing',
+    },
   ],
   edges: [],
   labels: [],
   legend: [
     { role: 'copy', text: 'Each copy and the disk it uses' },
     { role: 'flow', text: 'Running' },
-    { role: 'warn', text: 'Idle: easy to spot and delete' },
+    { role: 'neutral', empty: 'nothing', text: 'Idle: nothing running, easy to delete' },
   ],
   timeline: [],
   description:
-    'A status list of the copies on one machine, each with the disk blocks it uses; two are running (a blue running bar), and the idle one, the largest, is marked as paused.',
+    'A status list of the copies on one machine, each with the disk blocks it uses; two are running (a blue running bar), and the idle one, the largest, has nothing running.',
 };

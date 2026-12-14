@@ -56,9 +56,9 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'danger', text: 'Vulnerable; exposed where a way in reaches' },
-    { role: 'neutral', text: 'Walled off: the way in stops' },
-    { role: 'pass', text: 'Unaffected' },
+    { role: 'danger', mark: 'cross', text: 'Vulnerable; exposed where a way in reaches' },
+    { role: 'danger', mark: 'stop', text: 'Walled off: the way in stops' },
+    { role: 'pass', mark: 'tick', text: 'Unaffected' },
   ],
   timeline: [],
   description:

@@ -71,7 +71,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'copy', text: 'A temporary copy, restored from the store' },
-    { role: 'pass', text: 'Compared with the source: it matches' },
+    { role: 'pass', mark: 'tick', text: 'Compared with the source: it matches' },
     { role: 'neutral', line: 'struck', text: 'Only then is the copy deleted' },
   ],
   timeline: [],

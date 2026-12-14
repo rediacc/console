@@ -39,8 +39,8 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'copy', text: 'Fixes tried on a copy first' },
-    { role: 'pass', text: 'Checked on the copy' },
-    { role: 'secret', text: "Production waits for a person's passkey" },
+    { role: 'pass', mark: 'tick', text: 'Checked on the copy' },
+    { role: 'secret', mark: 'key', text: "Production waits for a person's passkey" },
   ],
   timeline: [],
   description:

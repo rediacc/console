@@ -57,8 +57,8 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'copy', text: "The copy, production's settings unchanged" },
-    { role: 'flow', text: 'Calls aimed at production land in the copy' },
-    { role: 'danger', text: 'Production itself is never reached' },
+    { role: 'flow', mark: 'arrow', text: 'Calls aimed at production land in the copy' },
+    { role: 'danger', mark: 'cross', text: 'Production itself is never reached' },
   ],
   timeline: [],
   description:

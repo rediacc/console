@@ -69,7 +69,7 @@ export const scene: Scene = {
   legend: [
     { role: 'danger', text: 'The broken app stays for a look' },
     { role: 'copy', text: 'The new copy: this machine or another' },
-    { role: 'flow', text: 'Restored from the store' },
+    { role: 'flow', mark: 'arrow', text: 'Restored from the store' },
   ],
   timeline: [],
   description:

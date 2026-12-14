@@ -1,8 +1,123 @@
 {
-  "slug": "financial-services",
-  "ref": "check-backups",
+  "id": "financial-services",
+  "title": "Run the quarterly recovery test on payments",
+  "family": "cow-clone",
+  "fixture": "repo-fork",
+  "source": "Resilience test on a fork while production serves: packages/www/src/content/docs/en/legal-nis2-dora.md (Testing against a fork: fork, test, delete; same-machine copy holding production data). repo fork --up forks and starts the copy (safe-os-testing uses the same line); repo health runs the Rediaccfile health() checks, a read (packages/shared/src/mcp/tools.generated.json repo_health readOnlyHint). backup snapshot and repo fork run on their own (hold-rules.ts SAFE); reads run on their own; nothing here changes the live repo, so nothing waits for a passkey. Handover for-financial-services.md section 4, ended at step 3 (no live move in a test). Names and sizes invented.",
   "intent": {
-    "worry": "We need proof our backups are good today.",
-    "result": "mail backed up today. All three newest snapshots verified."
-  }
+    "worry": "We have to prove our recovery works every quarter.",
+    "result": "Recovery test passed on a full copy. Production kept serving.",
+    "alternates": [
+      "The auditor wants this quarter's resilience test",
+      "We changed payments and want to test recovery"
+    ],
+    "alsoWhen": "Before a major release of a payment service"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Run this quarter's recovery test for payments on fra-1, without touching the live app"
+    },
+    {
+      "role": "assistant",
+      "text": "payments:drill, a full copy started from the live data after a fresh snapshot, passed its health checks on fra-1. The live payments app stayed up and passed its own check.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-financial-services-c1",
+          "pathKey": "backup snapshot",
+          "commandLine": "rdc backup snapshot payments@fra-1",
+          "ok": true,
+          "summary": "payments  snapshot 09:14  uploaded 214 MiB of changed cells  encrypted"
+        },
+        {
+          "toolCallId": "c2",
+          "runId": "run-financial-services-c2",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork payments@fra-1 --tag drill --up",
+          "ok": true,
+          "summary": "forked payments@fra-1 -> payments:drill (6 GiB), started (4 containers)"
+        },
+        {
+          "toolCallId": "c3",
+          "runId": "run-financial-services-c3",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health payments:drill@fra-1",
+          "ok": true,
+          "summary": "payments:drill@fra-1  healthy, 4 containers running"
+        },
+        {
+          "toolCallId": "c4",
+          "runId": "run-financial-services-c4",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health payments@fra-1",
+          "ok": true,
+          "summary": "payments@fra-1  healthy, 4 containers running"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_snapshot",
+              "input": {
+                "repo-ref": "payments@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-financial-services-c1",
+              "output": "payments  snapshot 09:14  uploaded 214 MiB of changed cells  encrypted"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "payments@fra-1",
+                "tag": "drill",
+                "up": true
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-financial-services-c2",
+              "output": "forked payments@fra-1 -> payments:drill (6 GiB), started (4 containers)"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c3",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "payments:drill@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-financial-services-c3",
+              "output": "payments:drill@fra-1  healthy, 4 containers running"
+            },
+            {
+              "toolCallId": "c4",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "payments@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-financial-services-c4",
+              "output": "payments@fra-1  healthy, 4 containers running"
+            }
+          ]
+        },
+        {
+          "textChars": 171
+        }
+      ]
+    }
+  ]
 }

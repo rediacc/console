@@ -74,8 +74,8 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'neutral', text: 'Three guards in a row' },
-    { role: 'danger', text: 'Refused at a guard' },
-    { role: 'pass', text: 'Cleared every guard' },
+    { role: 'danger', mark: 'stop', text: 'Refused at a guard' },
+    { role: 'pass', mark: 'tick', text: 'Cleared every guard' },
   ],
   timeline: [],
   description:

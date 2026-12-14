@@ -12,19 +12,24 @@
  * role="img" element hides its descendants from assistive technology, and the
  * caption and legend must stay readable.
  *
- * Every legend item draws a swatch (round-4 review: items without one read as orphaned text). Its tone is the kit's
- * ROLE_TONE of the item's role (a catalog item carries the tone ROLE_TONE gave it; an item may name the role
- * itself); a tone the kit does not know draws the muted swatch rather than none. Each tone paints with its role's
- * kit colour, `--vk-<role>`, the same colour the picture uses. An item that explains an EmptySlot (`empty`) draws
- * that slot's mark.
+ * Every legend item draws a swatch (round-4 review: items without one read as orphaned text), and the swatch is a
+ * 14 px mini version of the mark it explains (round-6 review, fix 2: filled squares stood in for ticks, crosses,
+ * arrows, pauses, stops and windows): the item's `mark` (the kit's LEGEND_MARKS, a block when absent; an EmptySlot
+ * item's `empty` names its slot's mark), drawn from the kit's swatchOf(), the same table the kit's own legend uses.
+ * Its colour is the kit's ROLE_TONE of the item's role (a catalog item carries the tone ROLE_TONE gave it; an item
+ * may name the role itself); a tone the kit does not know draws muted rather than nothing. Each tone paints with its
+ * role's kit colour, `--vk-<role>`, the same colour the picture uses.
  */
 import '@rediacc/account-ui/tokens.generated.css';
 import {
+  entrySwatchMark,
   LEGEND_TONES,
   type LegendTone,
   ROLE_TONE,
+  roleOfTone,
+  swatchOf,
 } from '@rediacc/account-ui/visual-kit/legend';
-import { RADIUS, type Role, STROKE } from '@rediacc/account-ui/visual-kit/tokens';
+import { DASH, type Role, STROKE } from '@rediacc/account-ui/visual-kit/tokens';
 import '../../styles/visual.css';
 
 interface Props {
@@ -41,6 +46,8 @@ interface Props {
     line?: 'solid' | 'dashed' | 'struck';
     /** The item explains an EmptySlot of this meaning (a scene legend item's `empty`). */
     empty?: 'nothing' | 'no-access' | 'not-run';
+    /** The mark the swatch draws (the kit's LEGEND_MARKS); a block when absent. */
+    mark?: string;
   }[];
 }
 
@@ -76,13 +83,15 @@ const toneClass = {
   done: 'vk-swatch--done',
   failed: 'vk-swatch--failed',
 };
-const lineClass = { solid: undefined, dashed: 'vk-swatch--dashed', struck: 'vk-swatch--struck' };
-// An EmptySlot swatch: the slot (a 16-unit box) and its meaning's mark, as the kit's EmptySlot draws them.
-const emptyMark = {
-  nothing: 'M5 8H11',
-  'no-access': 'M8 6V12',
-  'not-run': 'M8 3.5A4.5 4.5 0 1 1 7.99 3.5ZM4.8 11.2L11.2 4.8',
-};
+// Each item's swatch: its mark's parts (fill or stroke), as the kit draws that mark in miniature.
+const swatches = legend.map((item) => {
+  const tone = toneOf(item);
+  return {
+    item,
+    tone,
+    parts: swatchOf(entrySwatchMark(item), item.line, roleOfTone(tone)),
+  };
+});
 const hasCaption = Boolean(caption) || legend.length > 0;
 ---
 
@@ -95,20 +104,18 @@ const hasCaption = Boolean(caption) || legend.length > 0;
           {caption && <p class="vk-diagram__text">{caption}</p>}
           {legend.length > 0 && (
             <ol class="vk-legend">
-              {legend.map((item) => (
+              {swatches.map(({ item, tone, parts }) => (
                 <li class="vk-legend__item">
-                  {item.empty ? (
-                    <svg class="vk-swatch vk-swatch--empty" viewBox="0 0 16 16" aria-hidden="true">
-                      <rect x="1" y="1" width="14" height="14" rx={RADIUS.cell} stroke-width={STROKE.object} />
-                      <path d={emptyMark[item.empty] ?? emptyMark.nothing} stroke-width={STROKE.object} />
-                      {item.empty === 'no-access' && <circle class="vk-swatch__dot" cx="8" cy="6" r="2" />}
-                    </svg>
-                  ) : (
-                    <span
-                      class:list={['vk-swatch', toneClass[toneOf(item)], item.line && lineClass[item.line]]}
-                      aria-hidden="true"
-                    />
-                  )}
+                  <svg class:list={['vk-swatch', toneClass[tone]]} viewBox="0 0 14 14" aria-hidden="true">
+                    {parts.map((part) => (
+                      <path
+                        class={part.paint === 'fill' ? 'vk-swatch__fill' : 'vk-swatch__line'}
+                        d={part.d}
+                        stroke-width={part.paint === 'fill' ? undefined : STROKE.object}
+                        stroke-dasharray={part.dashed ? DASH : undefined}
+                      />
+                    ))}
+                  </svg>
                   <span>{item.text}</span>
                 </li>
               ))}

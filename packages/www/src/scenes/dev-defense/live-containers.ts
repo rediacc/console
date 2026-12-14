@@ -45,7 +45,7 @@ export const scene: Scene = {
   legend: [
     { role: 'neutral', text: 'The declared setup: not what the copy uses' },
     { role: 'live', text: 'Containers production really runs now' },
-    { role: 'copy', line: 'dashed', text: 'The copy starts from those same ones' },
+    { role: 'copy', line: 'dashed', mark: 'arrow', text: 'The copy starts from those same ones' },
   ],
   timeline: [],
   description:

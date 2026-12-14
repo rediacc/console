@@ -75,7 +75,7 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'secret', text: 'Your key, kept in your config' },
+    { role: 'secret', mark: 'key', text: 'Your key, kept in your config' },
     { role: 'live', text: 'Your volume, locked with it' },
     { role: 'neutral', empty: 'nothing', text: "Rediacc's servers: no key stored" },
   ],

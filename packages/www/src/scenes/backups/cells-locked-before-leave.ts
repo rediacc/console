@@ -64,7 +64,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'neutral', text: 'The store holds only encrypted pieces' },
-    { role: 'flow', text: 'Read back out by the store' },
+    { role: 'flow', mark: 'arrow', text: 'Read back out by the store' },
     { role: 'neutral', empty: 'no-access', text: 'Without your key: nothing readable' },
   ],
   timeline: [],

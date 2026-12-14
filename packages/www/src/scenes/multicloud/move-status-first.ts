@@ -28,7 +28,7 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'neutral', text: 'One command reads it first' },
+    { role: 'neutral', mark: 'window', text: 'One command reads it first' },
     { role: 'live', text: 'Its machine; 2 GB, one block per GB' },
     { role: 'copy', line: 'dashed', text: 'The move comes after' },
   ],

@@ -54,7 +54,7 @@ export const scene: Scene = {
   legend: [
     { role: 'live', text: 'Production serves the whole time' },
     { role: 'copy', text: 'Each drill restores the backup as a copy' },
-    { role: 'pass', text: 'Each drill copy passes its health check' },
+    { role: 'pass', mark: 'tick', text: 'Each drill copy passes its health check' },
   ],
   timeline: [],
   description:

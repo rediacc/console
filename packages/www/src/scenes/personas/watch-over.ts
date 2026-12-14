@@ -44,7 +44,7 @@ export const scene: Scene = {
   legend: [
     { role: 'danger', text: 'Finding from KEV and OSV' },
     { role: 'flow', text: 'Chat opened with a proposed fix' },
-    { role: 'pass', text: 'Approved on phone, repo fixed' },
+    { role: 'pass', mark: 'tick', text: 'Approved on phone, repo fixed' },
   ],
   timeline: [],
   description:

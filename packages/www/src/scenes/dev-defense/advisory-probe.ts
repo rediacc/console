@@ -35,8 +35,8 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'pass', text: "The advisory's signature, verified first" },
-    { role: 'flow', text: 'The probe only reads versions, settings, exposure' },
+    { role: 'pass', mark: 'tick', text: "The advisory's signature, verified first" },
+    { role: 'flow', mark: 'arrow', text: 'The probe only reads versions, settings, exposure' },
     { role: 'live', text: 'A running container, not changed' },
   ],
   timeline: [],

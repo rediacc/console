@@ -41,7 +41,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'live', text: 'Your machine, on its own site' },
-    { role: 'flow', text: 'Each backup leaves for another site' },
+    { role: 'flow', mark: 'arrow', text: 'Each backup leaves for another site' },
     { role: 'neutral', text: 'The backup store, on that other site' },
   ],
   timeline: [],

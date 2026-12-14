@@ -33,7 +33,7 @@ export const scene: Scene = {
   edges: [{ id: 'open', from: 'key', to: 'image', means: 'links' }],
   labels: [],
   legend: [
-    { role: 'secret', text: 'Your key, with standard cryptsetup and mount' },
+    { role: 'secret', mark: 'key', text: 'Your key, with standard cryptsetup and mount' },
     { role: 'neutral', text: 'Encrypted disk image on your filesystem' },
     { role: 'live', text: 'Files readable in place, no export step' },
   ],

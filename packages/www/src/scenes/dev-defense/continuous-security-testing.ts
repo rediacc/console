@@ -43,8 +43,8 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'neutral', text: 'Each tick: one run on your schedule' },
-    { role: 'pass', text: 'No match' },
-    { role: 'danger', text: 'A running version matches an advisory' },
+    { role: 'pass', mark: 'tick', text: 'No match' },
+    { role: 'danger', mark: 'cross', text: 'A running version matches an advisory' },
   ],
   timeline: [],
   description:

@@ -69,7 +69,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'neutral', text: 'Anthropic or any OpenAI-compatible endpoint' },
-    { role: 'secret', text: 'Key in your encrypted config' },
+    { role: 'secret', mark: 'key', text: 'Key in your encrypted config' },
     { role: 'neutral', empty: 'nothing', text: 'No key sent to Rediacc' },
   ],
   timeline: [],

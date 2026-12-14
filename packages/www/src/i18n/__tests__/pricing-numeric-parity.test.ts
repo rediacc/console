@@ -59,17 +59,23 @@ describe('pricing numeric facts match English', () => {
     expect(drift).toEqual([]);
   });
 
-  // The trial length sits in one FAQ answer. A locale may reorder its items, so the answer is found by content, never by position.
-  it.each(locales)('%s keeps the 14-day trial length in its FAQ', (file) => {
+  // A FAQ answer naming a 14-day trial: English names none since the card trial ended with Stripe (2026-12-14), so a
+  // locale that still names one is stale. Items may be reordered, so answers are found by content, never by position.
+  it.each(locales)('%s names the 14-day trial in as many FAQ answers as English', (file) => {
     expect(trialAnswers(load(file).pages.pricing.faq.items)).toHaveLength(
       trialAnswers(en.faq.items).length
     );
   });
 
   it('the trial lookup ignores item order and finds nothing when no answer names 14', () => {
-    const items = en.faq.items;
+    const items = [
+      { answer: 'Plans start with a 14-day trial.' },
+      { answer: 'Cancel any time.' },
+      { answer: 'A 14-day window applies.' },
+    ];
     expect(sorted(trialAnswers([...items].reverse()))).toEqual(sorted(trialAnswers(items)));
     expect(trialAnswers([{ answer: 'no trial length here' }])).toEqual([]);
-    expect(trialAnswers(items).length).toBeGreaterThan(0);
+    expect(trialAnswers(items)).toHaveLength(2);
+    expect(trialAnswers(en.faq.items)).toEqual([]);
   });
 });

@@ -61,8 +61,8 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'danger', text: "The newest may hold the attacker's changes" },
-    { role: 'flow', text: 'The last clean one comes back' },
+    { role: 'danger', mark: 'stop', text: 'Not the newest: it may hold attacker changes' },
+    { role: 'flow', mark: 'arrow', text: 'The last clean one comes back' },
     { role: 'copy', text: 'A new copy, checked before going live' },
   ],
   timeline: [],

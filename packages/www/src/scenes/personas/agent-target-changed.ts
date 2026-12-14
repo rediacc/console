@@ -85,8 +85,8 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'secret', text: 'Passkey signs one command and its target' },
-    { role: 'danger', text: 'Target changed since: the approval is void' },
+    { role: 'secret', mark: 'key', text: 'Passkey signs one command and its target' },
+    { role: 'danger', mark: 'stop', text: 'Target changed since: the approval is void' },
     { role: 'neutral', empty: 'not-run', text: 'The command does not run' },
   ],
   timeline: [],

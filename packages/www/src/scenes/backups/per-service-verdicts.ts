@@ -44,8 +44,8 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'copy', text: 'Each service of the drill copy' },
-    { role: 'pass', text: 'Passed its health check' },
-    { role: 'danger', text: 'Failed: a gap to fix first' },
+    { role: 'pass', mark: 'tick', text: 'Passed its health check' },
+    { role: 'danger', mark: 'cross', text: 'Failed: a gap to fix first' },
   ],
   timeline: [],
   description:

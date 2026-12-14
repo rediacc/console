@@ -3,6 +3,9 @@
  * validate() and the build's own rules, every scene is some row's or mechanism's picture (or an /ai row's or the home page's), the numbers a scene declares
  * (`figures`) appear in the words of every row that shows it, and the committed SVGs are what the build writes.
  *
+ * Each legend item's swatch is a mini version of something the scene draws in that role (its `mark`), a denied
+ * flow's stop has its legend item, and the catalog legend carries the same marks, so the HTML swatch is that mark.
+ *
  * The scenes import @rediacc/account-ui, which only tsx resolves here (the website tsconfig paths; vitest has no alias
  * for it), so the test runs the build script in its --report and --check modes instead of importing it.
  */
@@ -18,8 +21,24 @@ import {
   legendDiff,
   ROLE_TONE,
 } from '../../../../private/account/ui/src/visual-kit/legend';
-import { MECHANISM_PICTURES } from '../../src/components/solution-pages/mechanism';
+import { markOf } from '../../../../private/account/ui/src/visual-kit/scene';
+import { MECHANISM_PICTURES as BASE_MECHANISM } from '../../src/components/solution-pages/mechanism';
 import { diagramSlug, ROW_PICTURES } from '../../src/components/solution-pages/rows';
+import { SECTOR_ROW_PICTURES } from '../../src/components/solution-pages/rows-sectors';
+import { SECTOR_PAGES, sectorContentPath } from '../../src/config/sector-pages';
+
+/** Every page's row pictures: solution and persona pages, and the sector pages (each sector's own file). */
+const ALL_ROW_PICTURES = { ...ROW_PICTURES, ...SECTOR_ROW_PICTURES };
+
+/** Every page's mechanism picture: the solution and persona pages', and each sector config's own. */
+const MECHANISM_PICTURES: typeof BASE_MECHANISM = {
+  ...BASE_MECHANISM,
+  ...Object.fromEntries(
+    Object.values(SECTOR_PAGES).flatMap((c) =>
+      c.mechanism ? [[sectorContentPath(c), c.mechanism]] : []
+    )
+  ),
+};
 
 const WWW = fileURLToPath(new URL('../..', import.meta.url));
 const TSX = path.join(WWW, '../../node_modules/.bin/tsx');
@@ -30,7 +49,9 @@ interface Reported {
   id: string;
   issues: { rule: string; at: string; message: string }[];
   figures: string[];
-  legend: { role: string; line?: string; text: string }[];
+  legend: { role: string; line?: string; empty?: string; mark?: string; text: string }[];
+  /** What the picture draws: each legend swatch must be one of these (the kit's drawnMarks). */
+  marks: { mark: string; role: string; line: string }[];
 }
 
 const report = JSON.parse(
@@ -74,7 +95,7 @@ const HOME_DIAGRAMS = [['home-approval', 'homeApproval']] as const;
 function rowsShowing(slug: string): Use[] {
   const out: Use[] = [];
   for (const [row, s] of AI_PAGE_ROWS) if (s === slug) out.push({ page: 'aiPage', row });
-  for (const [page, rows] of Object.entries(ROW_PICTURES)) {
+  for (const [page, rows] of Object.entries(ALL_ROW_PICTURES)) {
     for (const [row, picture] of Object.entries(rows)) {
       const mechanism = MECHANISM_PICTURES[page];
       const shown =
@@ -96,7 +117,7 @@ const isMechanism = (slug: string) =>
 /** Every catalog key whose words go with diagram `slug` (row pictures and mechanism pictures). */
 function diagramKeys(slug: string): string[] {
   const keys = new Set<string>();
-  for (const rows of Object.values(ROW_PICTURES))
+  for (const rows of Object.values(ALL_ROW_PICTURES))
     for (const picture of Object.values(rows))
       if (picture.kind === 'diagram' && (picture.slug ?? diagramSlug(picture.key)) === slug)
         keys.add(picture.key);
@@ -171,6 +192,40 @@ describe('scene-drawn diagrams', () => {
     }
   );
 
+  it.each(report.map((r) => [r.id, r] as const))(
+    "%s: each legend item's mark is a mark the scene draws in that role",
+    (_, r) => {
+      for (const it of r.legend) {
+        const mark = markOf(it as Parameters<typeof markOf>[0]);
+        const line = it.line ?? 'solid';
+        const drawn = r.marks.some((d) => d.mark === mark && d.role === it.role && d.line === line);
+        expect(drawn, `"${it.text}": ${mark} ${line} in ${it.role} is not drawn`).toBe(true);
+      }
+      // a red T-stop (a denied flow) is explained when it is used
+      if (r.marks.some((d) => d.mark === 'stop'))
+        expect(r.legend.some((it) => it.mark === 'stop' && it.role === 'danger')).toBe(true);
+    }
+  );
+
+  it.each(report.map((r) => [r.id, r] as const))(
+    "%s: the catalog legend matches item by item: tone, text, line, empty slot and mark (the HTML swatch is the picture's mark)",
+    (_, r) => {
+      for (const key of diagramKeys(r.id)) {
+        const entries = at(en, `visual.diagrams.${key}.legend`);
+        if (!Array.isArray(entries)) continue;
+        const diffs: LegendDiff[] = legendDiff(
+          r.legend as Parameters<typeof legendDiff>[0],
+          entries as Parameters<typeof legendDiff>[1]
+        );
+        // the count has its own test above; a grey swatch for an amber key (round 6) is a tone diff
+        expect(
+          diffs.filter((d) => d.kind !== 'count'),
+          `visual.diagrams.${key}.legend`
+        ).toEqual([]);
+      }
+    }
+  );
+
   it('the build takes the picture from the kit (staticSvg) and needs no global React', () => {
     const src = readFileSync(path.join(WWW, SCRIPT), 'utf8');
     expect(src).toContain('staticSvg(');
@@ -234,9 +289,17 @@ describe('DiagramFigure legend', () => {
   it('always draws a swatch: no item is an orphan line of text', () => {
     const start = figure.indexOf('<li class="vk-legend__item"');
     const item = figure.slice(start, figure.indexOf('</li>', start));
-    // an EmptySlot item draws its mark; every other item a tone swatch, whatever its tone
-    expect(item).toContain('class="vk-swatch vk-swatch--empty"');
-    expect(item).toContain("'vk-swatch', toneClass[toneOf(item)]");
+    // every item draws its mark in miniature, in its tone, whatever the tone
+    expect(item).toContain("class:list={['vk-swatch', toneClass[tone]]}");
+    expect(item).toContain('viewBox="0 0 14 14"');
+  });
+
+  it("draws each item's mark from the kit's swatch table (swatchOf), never a filled square for every item", () => {
+    expect(figure).toContain('swatchOf(entrySwatchMark(item), item.line, roleOfTone(tone))');
+    expect(css).toMatch(/\.vk-swatch__fill \{[^}]*fill: var\(--vk-swatch-ink\)/);
+    expect(css).toMatch(/\.vk-swatch__line \{[^}]*stroke: var\(--vk-swatch-ink\)/);
+    // the round-6 filled square is gone
+    expect(css).not.toMatch(/\.vk-swatch \{[^}]*background:/);
   });
 
   it("takes each item's tone from its role (ROLE_TONE), unknown tones fall back to muted", () => {
@@ -254,5 +317,7 @@ describe('DiagramFigure legend', () => {
 
   it('draws an EmptySlot item with the mark its meaning has', () => {
     for (const m of ['nothing', 'no-access', 'not-run']) expect(figure).toContain(`'${m}'`);
+    // the item's `empty` names the mark (entrySwatchMark), so the swatch is the slot's own
+    expect(figure).toContain('entrySwatchMark(item)');
   });
 });

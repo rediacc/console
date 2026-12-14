@@ -17,7 +17,8 @@
  *   npx tsx scripts/build-scenes.ts            write every scene's SVG
  *   npx tsx scripts/build-scenes.ts --check    exit 1 if any scene is invalid or its SVG is missing or stale
  *   npx tsx scripts/build-scenes.ts --group <g>  (with any mode) only the scenes under src/scenes/<g>/
- *   npx tsx scripts/build-scenes.ts --report   print { id, group, issues, figures, legend }[] as JSON (tests)
+ *   npx tsx scripts/build-scenes.ts --report   print { id, group, issues, figures, legend, marks }[] as JSON (tests);
+ *                                               `marks` are the kit's drawnMarks(scene), what a legend swatch can show
  *   npx tsx scripts/build-scenes.ts --level 1  (with any mode) only the level-1 rules; the default is level 2,
  *                                               the kit's meaning rules (validate(scene, { level: 2 }))
  */
@@ -26,6 +27,8 @@ import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import {
+  type DrawnMark,
+  drawnMarks,
   figureTexts,
   type Issue,
   type Scene,
@@ -92,6 +95,8 @@ export interface SceneResult extends SceneFile {
   issues: Issue[];
   figures: string[];
   legend: Scene['legend'];
+  /** Every mark the picture draws (mark, role, line): what each legend item's swatch must be one of. */
+  marks: DrawnMark[];
   svg: string | undefined;
 }
 
@@ -109,6 +114,7 @@ export async function loadScenes(
         issues: [{ rule: 'ref', at: file.id, message: 'the module exports no `scene`' }],
         figures: [],
         legend: [],
+        marks: [],
         svg: undefined,
       });
       continue;
@@ -119,6 +125,7 @@ export async function loadScenes(
       issues,
       figures: figureTexts(scene),
       legend: scene.legend,
+      marks: drawnMarks(scene),
       svg: issues.length === 0 ? renderScene(scene) : undefined,
     });
   }

@@ -50,7 +50,7 @@ export const scene: Scene = {
   legend: [
     { role: 'pass', text: 'The last good commit, kept as saved' },
     { role: 'danger', text: 'A later change broke the copy' },
-    { role: 'copy', line: 'dashed', text: 'Checked out as a new copy' },
+    { role: 'copy', line: 'dashed', mark: 'arrow', text: 'Checked out as a new copy' },
   ],
   timeline: [],
   description:

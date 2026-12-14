@@ -45,8 +45,8 @@ export const scene: Scene = {
   edges: [{ id: 'move', from: 'source', to: 'target', means: 'creates-copy' }],
   labels: [],
   legend: [
-    { role: 'pass', text: 'Source keeps serving with all its data' },
-    { role: 'danger', text: 'Move fails before the cutover' },
+    { role: 'pass', mark: 'tick', text: 'Source keeps serving with all its data' },
+    { role: 'danger', mark: 'cross', text: 'Move fails before the cutover' },
     { role: 'copy', line: 'dashed', text: 'Unfinished copy, never switched to' },
   ],
   timeline: [],

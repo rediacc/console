@@ -67,8 +67,8 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'secret', text: 'A random key for each new repository' },
-    { role: 'neutral', line: 'dashed', text: "A fork shares its parent's key" },
+    { role: 'secret', mark: 'key', text: 'A random key for each new repository' },
+    { role: 'neutral', line: 'dashed', mark: 'arrow', text: "A fork shares its parent's key" },
     { role: 'copy', text: 'The fork: a copy of the repository' },
   ],
   timeline: [],

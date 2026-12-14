@@ -5,8 +5,11 @@
  * - the hero chat: src/data/sample-chats/sectors/public-sector.json.
  * Ministries, agencies, municipalities and their IT integrators.
  *
- * SCAFFOLD PLACEHOLDER: the hero plays a ref to a shared chat and the copy is a stub. The page is not built in
- * production until `published` is set in src/config/sectors.ts (the lead's switch, after content and review).
+ * Shipped claims only (handover for-public-sector.md, checked against the docs and the CLI): the account server,
+ * portal and CLI downloads on the institution's machines (docs/en/on-premise.md); install and upgrade from a signed
+ * bundle with no internet (on-premise-offline.md); renewal by a file carried by hand
+ * (license-chain-air-gapped.md); one key per application (rules-of-rediacc-security.md); shared storage or a
+ * copy on another server when a machine fails (setup-datastore.md, backup-restore-machine-copy.md).
  */
 import { SECTOR_SECTIONS, type SectorPageConfig } from './types';
 
@@ -14,18 +17,23 @@ export const publicSector: SectorPageConfig = {
   contentKey: 'publicSector',
   role: 'property',
   sections: SECTOR_SECTIONS,
-  competitors: [],
+  // Every cell is backed by the page's references (AWS European Sovereign Cloud, Keepit).
+  competitors: ['AWS European Sovereign Cloud', 'Keepit'],
+  // A municipality's server is failing: the AI reads the shared storage and the spare machine, then suggests the
+  // storage move for the team to run (an agent runs no datastore move: decide.ts rule 4).
   template: {
     hero: {
       kind: 'chat',
       chat: 'public-sector',
-      recent: { key: 'backups', en: "Are last night's backups OK?" },
+      recent: { key: 'permitsTakeOver', en: 'Keep permits running when city-1 fails' },
     },
   },
   worry: {
     key: 'pages.sectorPages.publicSector.worry',
-    en: "We must keep citizens' data in our own country.",
+    en: 'Our records must survive when one of our servers dies.',
   },
+  // Everything inside the institution: the account server, its portal and the application machines.
+  mechanism: { kind: 'diagram', slug: 'public-own-premises', diagramKey: 'publicOwnPremises' },
   secondary: {
     href: '/partners/find',
     labelKey: 'pages.sectorPages.publicSector.bottomCta.secondary',

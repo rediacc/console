@@ -56,8 +56,8 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'flow', text: 'Backups: hosted by default, or your bucket' },
-    { role: 'secret', text: 'Only encrypted data arrives' },
+    { role: 'flow', mark: 'arrow', text: 'Backups: hosted by default, or your bucket' },
+    { role: 'secret', mark: 'lock', text: 'Only encrypted data arrives' },
     { role: 'neutral', text: 'Your side: your machine and your bucket' },
   ],
   timeline: [],

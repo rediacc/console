@@ -17,9 +17,9 @@ export const scene: Scene = {
   edges: [{ id: 'ssh', from: 'command', to: 'server', means: 'moves-data' }],
   labels: [],
   legend: [
-    { role: 'flow', text: 'One command over SSH' },
+    { role: 'flow', mark: 'arrow', text: 'One command over SSH' },
     { role: 'live', text: 'Any Linux server, no cloud setup' },
-    { role: 'pass', text: 'Prepared as the new home' },
+    { role: 'pass', mark: 'tick', text: 'Prepared as the new home' },
   ],
   timeline: [],
   description:

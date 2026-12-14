@@ -67,7 +67,7 @@ export const scene: Scene = {
   legend: [
     { role: 'copy', text: 'The fork, sharing unchanged data' },
     { role: 'flow', text: 'Forked in about 85 s, half-minute ticks' },
-    { role: 'pass', text: 'The parent keeps answering health checks' },
+    { role: 'pass', mark: 'tick', text: 'The parent keeps answering health checks' },
   ],
   timeline: [],
   description:

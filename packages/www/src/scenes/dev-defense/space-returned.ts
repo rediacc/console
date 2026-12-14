@@ -22,18 +22,8 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
-    // A stopped copy: waiting, its own blocks still on the disk.
-    {
-      id: 'stopped',
-      kind: 'card',
-      x: 16,
-      y: 40,
-      w: 128,
-      h: 56,
-      role: 'copy',
-      children: ['paused'],
-    },
-    { id: 'paused', kind: 'gap', x: 104, y: 56, w: 24, h: 24, role: 'warn' },
+    // A stopped copy: its own blocks still on the disk. VK7: no pause mark (the pause means waiting only).
+    { id: 'stopped', kind: 'card', x: 16, y: 40, w: 128, h: 56, role: 'copy' },
     { id: 'stopped-blocks', kind: 'row', x: 200, y: 56, count: 3, role: 'copy' },
     // A deleted copy: its places on the disk are empty, the space free again.
     {
@@ -56,11 +46,11 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'warn', text: 'Stopped copy: its disk stays in use' },
+    { role: 'copy', text: 'Stopped copy: its disk stays in use' },
     { role: 'neutral', line: 'struck', text: 'A deleted copy' },
     { role: 'neutral', empty: 'nothing', text: 'Its disk space is free again' },
   ],
   timeline: [],
   description:
-    "A stopped copy, marked as paused, still holds its blocks on the disk; a deleted copy's places on the disk are empty, its space free again.",
+    "A stopped copy still holds its blocks on the disk; a deleted copy's places on the disk are empty, its space free again.",
 };

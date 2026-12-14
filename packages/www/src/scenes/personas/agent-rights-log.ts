@@ -50,8 +50,8 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'neutral', text: "A person's phone, then an agent's machine" },
-    { role: 'pass', text: 'Rights the command gets' },
-    { role: 'danger', text: 'Withheld when an agent runs it' },
+    { role: 'pass', mark: 'tick', text: 'Rights the command gets' },
+    { role: 'danger', mark: 'cross', text: 'Withheld when an agent runs it' },
   ],
   timeline: [],
   description:

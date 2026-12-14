@@ -57,8 +57,8 @@ export const scene: Scene = {
   edges: [{ id: 'move', from: 'old-provider', to: 'new-provider', means: 'moves-data' }],
   labels: [],
   legend: [
-    { role: 'secret', text: 'LUKS on btrfs, both built into Linux' },
-    { role: 'flow', text: 'Moved to the next provider as it is' },
+    { role: 'secret', mark: 'lock', text: 'LUKS on btrfs, both built into Linux' },
+    { role: 'flow', mark: 'arrow', text: 'Moved to the next provider as it is' },
     { role: 'neutral', empty: 'not-run', text: 'Nothing converted or rebuilt' },
   ],
   timeline: [],

@@ -63,7 +63,7 @@ export const scene: Scene = {
   edges: [],
   labels: [],
   legend: [
-    { role: 'secret', text: 'The key, made and kept on your side' },
+    { role: 'secret', mark: 'key', text: 'The key, made and kept on your side' },
     { role: 'live', text: 'Your repositories, on your machines' },
     { role: 'neutral', empty: 'no-access', text: 'Rediacc: nothing that opens them' },
   ],

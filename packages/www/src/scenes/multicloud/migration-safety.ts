@@ -51,8 +51,8 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'live', text: 'Encrypted repository on both machines' },
-    { role: 'secret', text: 'Pieces copied as they are, still locked' },
-    { role: 'neutral', text: 'The key stays in your config' },
+    { role: 'secret', mark: 'lock', text: 'Pieces copied as they are, still locked' },
+    { role: 'secret', mark: 'key', text: 'The key stays in your config' },
   ],
   timeline: [],
   description:
