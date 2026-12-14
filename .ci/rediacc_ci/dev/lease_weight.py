@@ -598,7 +598,7 @@ def lease_run(argv, root, is_lease=is_lease_root):
 
 
 def nested_weight(argv, root, scope, which, is_lease=is_lease_root):
-    """The `systemctl --user set-property --runtime <scope> CPUWeight=20` argv that gives a lease run inside the memory-capped `scope` (a cgroup path from `capped_scope`) the lease CPU weight, or None: not a lease run, no scope, a scope outside this user's manager (`systemctl --user` cannot reach it), or no systemctl. The weight lands on the enclosing scope, the one cgroup the run can have without leaving that scope's cap; a transient `run-*.scope` lives as long as the run that made it, and a lower CPU weight never costs memory."""
+    """The `systemctl --user set-property --runtime <scope> CPUWeight=20` argv that gives a lease run inside the memory-capped `scope` (a cgroup path from `capped_scope`) the lease CPU weight (FLOOR_WEIGHT for a floor run), or None: not a lease run, no scope, a scope outside this user's manager (`systemctl --user` cannot reach it), or no systemctl. The weight lands on the enclosing scope, the one cgroup the run can have without leaving that scope's cap; a transient `run-*.scope` lives as long as the run that made it, and a lower CPU weight never costs memory."""
     if not (scope and lease_run(argv, root, is_lease)):
         return None
     if "/user@%d.service/" % os.getuid() not in str(scope):
@@ -627,7 +627,11 @@ def floor_workers(cores, load):
 def host_capacity(pools):
     """(cores, one-minute load) for `floor_workers`: the heavy pool's cores when the host has a core split, else every CPU."""
     cores = cpu_count(pools.heavy) if pools else os.cpu_count() or int(WORKERS)
-    return cores, os.getloadavg()[0]
+    try:
+        load = os.getloadavg()[0]
+    except OSError:
+        load = 0.0
+    return cores, load
 
 
 def plan(
