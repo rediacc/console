@@ -511,3 +511,32 @@ def test_liveness_ladder_reads_worker_lead_by_the_lead_covered_rule(
     event = {"background_tasks": tasks, "cwd": str(store.root), "session_id": sid}
     gones = LV.ladder(items(store), sid, event, {})[3]
     assert bool([g for g in gones if rid in g]) is gone, gones
+
+
+def _fake_world(monkeypatch, holds):
+    wt = wlfix.import_wl("wl_worktrees")
+    world = {
+        "records": {"d778be9d-1": {}, "d778be9d-2": {}},
+        "leases": {"d778be9d-1": {}, "d778be9d-2": {}},
+        "holds": holds,
+    }
+    monkeypatch.setattr(wt, "read_world", lambda _root: world)
+    monkeypatch.setattr(
+        wt,
+        "lease_commits",
+        lambda _root, w: {k: {"commits": {"console": ["aaa"]}} for k in w["records"]},
+    )
+
+
+def test_unlanded_of_counts_a_lease_held_never_as_retired(monkeypatch):
+    # Sibling of 18f76c14ae: a never-held lease will not land, so no fold says its commits wait for a landing.
+    _fake_world(monkeypatch, {"d778be9d-1": {"never": True, "reason": "superseded"}})
+    assert RF.unlanded_of("/x", ["d778be9d-1", "d778be9d-2"]) == {"d778be9d-2": 1}
+
+
+def test_control_unlanded_of_counts_a_plainly_held_lease(monkeypatch):
+    _fake_world(monkeypatch, {"d778be9d-1": {"never": False, "reason": "wait", "item": "abc"}})
+    assert RF.unlanded_of("/x", ["d778be9d-1", "d778be9d-2"]) == {
+        "d778be9d-1": 1,
+        "d778be9d-2": 1,
+    }

@@ -156,6 +156,9 @@ def _warn(root: Path, lease_id: str, paths: list[str]) -> list[str]:
             continue
         if _unlanded(row) <= 0 and not row.get("dirty"):
             continue
+        hold = row.get("hold")
+        if isinstance(hold, dict) and hold.get("never"):
+            continue  # held never: retired, it cannot conflict at landing and `Depends-On-Lease` on it defers nothing
         hit = _row_paths(row)
         state = "finished" if _is_finished(row) else "being written"
         lines.extend(

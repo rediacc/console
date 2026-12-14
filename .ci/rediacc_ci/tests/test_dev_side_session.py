@@ -415,6 +415,20 @@ def test_end_drops_the_claim_once_nothing_is_unlanded_or_the_lease_is_gone(root,
     assert ss.end(root, "cyber", seams=fake.seams()) == 1
 
 
+def test_end_treats_a_lease_held_never_as_retired(root, tmp_path):
+    # Sibling of 18f76c14ae: a lease held never will not land, so its unlanded commits do not keep the claim.
+    fake = Fake(tmp_path)
+    assert _start(root, fake) == 0
+    assert ss.finish(root, "cyber", seams=fake.seams()) == 0
+    lease = ss.load_claims(root)["cyber"]["lease"]
+    fake.leases = {lease: {"unlanded": {".": ["aaa111"]}}}
+    records = root / ".git" / "rediacc-worktrees"
+    records.mkdir(parents=True, exist_ok=True)
+    (records / (lease + ".hold")).write_text('{"reason": "superseded design", "never": true}')
+    assert ss.end(root, "cyber", seams=fake.seams()) == 0
+    assert "cyber" not in ss.load_claims(root)
+
+
 def test_status_shows_the_claim_state(root, tmp_path, capsys):
     fake = Fake(tmp_path)
     assert _start(root, fake) == 0

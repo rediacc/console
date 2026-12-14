@@ -239,7 +239,8 @@ def unlanded_of(root, leases):
     import wl_worktrees as W
 
     world = W.read_world(root)
-    keep = set(leases)
+    # A lease held never is retired: it will not land, so no report waits on it.
+    keep = set(leases) - W.never_held(world.get("holds"))
     world = dict(
         world,
         records={k: v for k, v in world["records"].items() if k in keep},

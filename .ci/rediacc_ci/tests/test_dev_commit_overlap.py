@@ -100,3 +100,18 @@ def test_shared_list_file_overrides_builtin_and_bad_list_falls_back(tmp_path: pa
     assert commit_overlap._shared_patterns(tmp_path) == list(commit_overlap.BUILTIN_SHARED)
     (cfg / "shared-generated.json").write_text("{bad", encoding="utf-8")
     assert commit_overlap._shared_patterns(tmp_path) == list(commit_overlap.BUILTIN_SHARED)
+
+
+def test_a_lease_held_never_is_retired_and_names_no_overlap(tmp_path: pathlib.Path) -> None:
+    # It never lands, so it cannot conflict at landing and `Depends-On-Lease` on it would defer nothing (sibling of 18f76c14ae).
+    row = {"owner": "x", "status": "idle", "commits": 2, "dirty": [], "changed": [PATH]}
+    _snap(
+        tmp_path,
+        rows={
+            "never-1": {**row, "hold": {"item": "", "reason": "superseded", "never": True}},
+            "plain-1": {**row, "hold": {"item": "abc", "reason": "wait", "never": False}},
+        },
+    )
+    lines = commit_overlap.warn(tmp_path, "me", [PATH])
+    assert not any("never-1" in line for line in lines), lines
+    assert any("plain-1" in line for line in lines), lines

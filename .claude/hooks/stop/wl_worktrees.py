@@ -322,6 +322,11 @@ def read_holds(common):
     return out
 
 
+def never_held(holds):
+    """The ids among `holds` (`read_holds`' dict) held never (`worktree hold --never`): retired, they will not land, so no landing, deferral or unlanded count waits on them."""
+    return frozenset(k for k, v in (holds or {}).items() if v.get("never"))
+
+
 def hold_target(hold):
     """The words a report names a hold by: `#<item>`, `until <spec>` or `never`, joined."""
     if hold.get("never"):

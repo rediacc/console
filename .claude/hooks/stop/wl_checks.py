@@ -3666,9 +3666,7 @@ def resume_author_stop_rows(event, session_id, root, items):
     # A lease held never (`worktree hold --never`) is retired: no writer cures its deferral, so it is never routed (2026-12-13, lease d778be9d-979).
     import wl_worktrees
 
-    retired = {
-        k for k, h in wl_worktrees.read_holds(pathlib.Path(common)).items() if h.get("never")
-    }
+    retired = wl_worktrees.never_held(wl_worktrees.read_holds(pathlib.Path(common)))
     deferred = {k: v for k, v in (deferred or {}).items() if k not in retired}
     landed = collected_landed(common)
     head = (pathlib.Path(gitdir) / "HEAD").read_text(encoding="utf-8").strip()
@@ -4067,7 +4065,7 @@ def _never_held(root):
         holds = wl_worktrees.read_world(root)["holds"]
     except (OSError, KeyError, ValueError):
         return frozenset()
-    return frozenset(k for k, v in holds.items() if v.get("never"))
+    return wl_worktrees.never_held(holds)
 
 
 def armed_world(ns):

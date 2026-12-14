@@ -28,7 +28,7 @@ import time
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import paths
-from rediacc_ci.dev import git_bounded
+from rediacc_ci.dev import git_bounded, lease_snapshot
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -501,6 +501,9 @@ def _unlanded(seams: Seams, root: pathlib.Path, lease: str) -> list[str] | None:
     record = seams.lease_records(root).get(lease)
     if record is None:
         return None
+    hold = lease_snapshot.read_hold(root, lease)
+    if hold and hold.get("never"):
+        return []  # held never (`worktree hold --never`): retired, it will not land
     return [
         "%s:%s" % (repo, sha)
         for repo, shas in sorted((record.get("unlanded") or {}).items())
