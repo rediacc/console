@@ -15,7 +15,6 @@ WHICH package.json GOVERNS, in npm's own order:
 IT FAILS OPEN, and every open door is a case below: a name carrying `$`, a backtick or `{` (computed at run time), a directory carrying any of those, a directory that does not exist, no package.json found, an unparseable one, `--if-present` (npm exits 0 on a missing name), `--workspaces` (every workspace, and a name missing from some of them is normal), and a repeated `-w`. A guard that refused a command it could not judge would be a guard sessions learn to route around.
 """
 
-import copy
 import difflib
 import json
 import os
@@ -183,30 +182,14 @@ def _display(pkg, ev):
         return str(pkg)
 
 
-def _wrapped(item):
-    """The npm run inside `lease_weight.py [--heavy] <root> npm ...` (#bf5218fc: it passed this guard and exited 1 silently), as a copy of the wrapper's run standing in `<root>`; None when `item` is no such wrapper or the inner command is not npm."""
-    names = [shellscan._base(w) for w in item.argv]
-    if "lease_weight.py" not in names:
-        return None
-    rest = item.argv[names.index("lease_weight.py") + 1 :]
-    rest = rest[1:] if rest[:1] == ["--heavy"] else rest
-    if len(rest) < 2 or shellscan._base(rest[1]) != "npm" or _dynamic(rest[0]):
-        return None
-    inner = copy.copy(item)
-    inner.name, inner.argv = rest[1], rest[2:]
-    inner.cwd = os.path.join(item.cwd or "", rest[0]) if item.cwd else rest[0]
-    return inner
-
-
 def run(ev):
     cmd = ev.field("tool_input", "command")
     if "npm" not in cmd:
         return hookio.ALLOW
-    for found in shellscan.every_run(cmd):
-        item = found if shellscan._base(found.name) == "npm" else _wrapped(found)
-        if item is None:
+    for item in shellscan.every_run(cmd):
+        if shellscan._base(item.name) != "npm":
             continue
-        # A LAUNCHED npm (#503f0ba8) is judged where it runs: `npx -c '...'` and `find -exec` keep this run's cwd. One that runs ELSEWHERE is left open (`shellscan.Launch`): `find -execdir` runs it in each match's own directory and `npx -w/--prefix` in another package, neither of which this walk can name, and judging it against this cwd would refuse a script that exists where it really runs.
+        # A LAUNCHED npm (#503f0ba8) is judged where it runs: `npx -c '...'`, `find -exec` and the memory-cap wrapper `lease_weight.py [--heavy] <root> npm ...` (#bf5218fc, #eab6bd3f) keep this run's cwd. One that runs ELSEWHERE is left open (`shellscan.Launch`): `find -execdir` runs it in each match's own directory and `npx -w/--prefix` in another package, neither of which this walk can name, and judging it against this cwd would refuse a script that exists where it really runs.
         if item.launch is not None and item.launch.elsewhere:
             continue
         name, prefix, ws, fail_open = _parse(item.argv)

@@ -4,7 +4,7 @@ WHY (2026-12-09, PR-TASK a43284ad). Agent shells run inside the terminal pane's 
 
 WHAT IS READ. Every command bash would run (`shellscan.every_run`: behind prefixes such as `timeout`, `env`, `nice`, `sudo`, inside `bash -c`, `eval` and a substitution, and the command `npx` or `npm exec` starts) is asked `lease_weight.heavy_reason`, the predicate the wrapper shares. A heavy run is refused when this shell is not already inside a capped `run-*.scope` (`lease_weight.in_capped_scope`, from `/proc/self/cgroup`) and the wrapper could cap it here (`lease_weight.cap_blocker` is None: systemd-run, a delegated memory controller, a user bus and a known MemTotal). Where no cap can be made (CI, a container, a host without a user manager) the guard allows, since the wrapper would run the command unscoped anyway.
 
-WHAT PASSES. Light commands (git, grep, the worklist and land tools, a short python script, `--version` and `--help` asks), `npm run ci` and `npm run ci:quick` (their package.json body wraps itself), `vm` and `vm:check`, and any command already handed to the wrapper: `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <command>` starts the heavy command as its own argv, which the walk does not open.
+WHAT PASSES. Light commands (git, grep, the worklist and land tools, a short python script, `--version` and `--help` asks), `npm run ci` and `npm run ci:quick` (their package.json body wraps itself), `vm` and `vm:check`, and any command already handed to the wrapper: `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <command>` is a launcher (`shellscan.Launch`, #eab6bd3f), so the walk lists the command it starts (and every run nested in it) with "lease_weight" in its `via`, and a run the wrapper starts is the capped run itself.
 
 THE PROBE IS NEVER READ FROM THE ENVIRONMENT (51ecdb82.1). The test suites judge the guard in a fake cgroup world: a directory holding `proc-self-cgroup`, a `sys-fs-cgroup` tree, and an `available` file when a cap can be made. They name it in the event's own top-level `rediacc_cap_probe` key, which the Claude Code harness writes and a Bash call cannot: the command reaches the event only inside `tool_input`, and a key there is ignored. An environment variable was the seam before, and any process environment that set it pointed the live guard at a world that allowed every heavy run.
 
@@ -95,6 +95,8 @@ def run(ev):
     prev = None
     for one in shellscan.every_run(cmd):
         launcher, prev = prev, one
+        if "lease_weight" in one.via:
+            continue
         where = os.path.join(cwd, one.cwd) if getattr(one, "cwd", None) else cwd
         reason = lw.heavy_reason(one.name, list(one.argv), where)
         if not reason:

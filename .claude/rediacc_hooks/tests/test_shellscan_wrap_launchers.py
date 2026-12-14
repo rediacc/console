@@ -1,0 +1,89 @@
+"""`systemd-run`, `strace` and the memory-cap wrapper `lease_weight.py` start the command in their own argv (#eab6bd3f).
+
+No guard read that command: `systemd-run --user --scope git worktree add ../x` ran past block_worktree_add, and a read under `strace -o <file>` was refused as an unread command handed every word. Each is now a launcher like `npx`: `every_run` lists the command it starts, with its `Launch`.
+"""
+
+import pytest
+
+from rediacc_hooks import shellscan
+
+
+def _launched(cmd):
+    return [r for r in shellscan.every_run(cmd) if r.launch is not None]
+
+
+@pytest.mark.parametrize(
+    ("cmd", "name", "argv", "launcher", "elsewhere"),
+    [
+        (
+            "systemd-run --user --scope git worktree add ../x",
+            "git",
+            ["worktree", "add", "../x"],
+            "systemd-run",
+            False,
+        ),
+        ("systemd-run --user -d git status", "git", ["status"], "systemd-run", False),
+        ("systemd-run -qd --same-dir git status", "git", ["status"], "systemd-run", False),
+        # A service runs in `/`, or the directory it is told: never this cwd. A value word holding a `d` is not `-d`.
+        ("systemd-run --user git status", "git", ["status"], "systemd-run", True),
+        ("systemd-run --user -u myd git status", "git", ["status"], "systemd-run", True),
+        ("systemd-run --working-directory=/x git status", "git", ["status"], "systemd-run", True),
+        ("strace -f -o /tmp/t.txt cat foo", "cat", ["foo"], "strace", False),
+        ("strace -fo/tmp/t.txt -e trace=open -- cat foo", "cat", ["foo"], "strace", False),
+        (
+            "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npm run gen:gates",
+            "npm",
+            ["run", "gen:gates"],
+            "lease_weight",
+            False,
+        ),
+        ("lease_weight.py /r pytest -q", "pytest", ["-q"], "lease_weight", False),
+    ],
+)
+def test_the_wrapped_command_is_a_run(cmd, name, argv, launcher, elsewhere):
+    runs = _launched(cmd)
+    assert [(r.name, r.argv) for r in runs] == [(name, argv)], runs
+    assert runs[0].launch.launcher == launcher
+    assert runs[0].launch.elsewhere is elsewhere
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "systemd-run --user --scope",
+        "strace -o /tmp/x",
+        "python3 lease_weight.py --heavy .",
+        "python3 other.py --heavy . pytest",
+    ],
+)
+def test_no_command_named_launches_nothing(cmd):
+    assert _launched(cmd) == []
+
+
+def test_a_run_nested_under_the_cap_wrapper_says_so():
+    """`lease_weight.py --heavy . npx vitest` names vitest's launcher `npx`; `via` still carries the cap, which block_uncapped_heavy_run reads."""
+    runs = {
+        r.name: r
+        for r in shellscan.every_run(
+            "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npx vitest run"
+        )
+    }
+    assert runs["vitest"].launch.launcher == "npx"
+    assert "lease_weight" in runs["vitest"].via
+    assert "lease_weight" in runs["npx"].via
+    assert "lease_weight" not in shellscan.every_run("npx vitest run")[-1].via
+
+
+@pytest.mark.parametrize(
+    ("cmd", "landings"),
+    [
+        ("strace -f -o /tmp/t.txt cat foo", [("/tmp/t.txt", "option")]),
+        ("strace -fo/tmp/t.txt cat foo", [("/tmp/t.txt", "option")]),
+        ("strace --output=/tmp/t.txt cat -o x", [("/tmp/t.txt", "option")]),
+        ("strace -f cat foo", []),
+    ],
+)
+def test_strace_writes_only_its_output_file(cmd, landings):
+    """The traced command's words are its own; strace writes only `-o`/`--output`, read from the words before the command."""
+    outer = next(r for r in shellscan.every_run(cmd) if r.name == "strace")
+    assert shellscan.output_landings(outer) == landings

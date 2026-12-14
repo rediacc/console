@@ -1230,6 +1230,107 @@ def _npm_launch(base, argv):
     return ("argv", [word for word, _at in operands], None if None in span else span), launch
 
 
+# WRAPPERS THAT RUN THEIR OPERANDS ARE LAUNCHERS (#eab6bd3f, 2026-12-14). `systemd-run [<options>] <command>`, `strace [<options>] <command>` and the repository's memory-cap wrapper `python3 .ci/rediacc_ci/dev/lease_weight.py [--heavy] <root> <command>` (the form block_uncapped_heavy_run demands) start their command from their own argv, which no guard read: `systemd-run --user --scope git worktree add ../x` ran (rc 0, block_worktree_add #2271ce1b) and a read under `strace -o <file>` was refused as an unread command handed every word. Each is walked like an `npx` launch. The option tables are systemd 259's and strace 6's `--help`; an option a table does not list is read as taking no value. `strace -o`/`--output` is its one file write (`output_landings`). A systemd-run service runs in `/` (a user one in the home directory, `--working-directory` in the one it names) unless `--scope` or `-d`/`--same-dir` keeps the caller's, so such a launch is `elsewhere`.
+_SYSTEMD_RUN_VALUES = (
+    "HMupE",
+    frozenset(
+        (
+            "host",
+            "machine",
+            "unit",
+            "property",
+            "setenv",
+            "description",
+            "slice",
+            "expand-environment",
+            "service-type",
+            "uid",
+            "gid",
+            "nice",
+            "working-directory",
+            "root-directory",
+            "job-mode",
+            "background",
+            "path-property",
+            "socket-property",
+            "on-active",
+            "on-boot",
+            "on-startup",
+            "on-unit-active",
+            "on-unit-inactive",
+            "on-calendar",
+            "timer-property",
+        )
+    ),
+)
+_STRACE_VALUES = (
+    "abeEIoOpPsSuUX",
+    frozenset(
+        (
+            "output",
+            "env",
+            "attach",
+            "user",
+            "interruptible",
+            "signal",
+            "status",
+            "trace-fds",
+            "trace-path",
+            "columns",
+            "abbrev",
+            "verbose",
+            "raw",
+            "read",
+            "write",
+            "quiet",
+            "decode-fds",
+            "string-limit",
+            "const-print-style",
+            "summary-syscall-overhead",
+            "summary-sort-by",
+            "summary-columns",
+            "syscall-limit",
+            "inject",
+            "fault",
+        )
+    ),
+)
+_WRAP_LAUNCHERS = {"systemd-run": _SYSTEMD_RUN_VALUES, "strace": _STRACE_VALUES}
+
+
+def _wrapper_start(table, argv):
+    """`(index of the command word, the option words, the options named)` for a `_WRAP_LAUNCHERS` argv, or None when it names no command. The options named are each long option's name and each short letter, never a value word (`-u myd` names `u`, not `d`)."""
+    letters, longs = table
+    named: set[str] = set()
+    k = 0
+    while k < len(argv) and argv[k].startswith("-") and argv[k] != "-":
+        arg = argv[k]
+        k += 1
+        if arg == "--":
+            break
+        if arg.startswith("--"):
+            name = arg[2:].split("=", 1)[0]
+            named.add(name)
+            if "=" not in arg and name in longs:
+                k += 1
+            continue
+        for at, letter in enumerate(arg[1:], 1):
+            named.add(letter)
+            if letter in letters:
+                k += 0 if arg[at + 1 :] else 1
+                break
+    return (k, argv[:k], frozenset(named)) if k < len(argv) else None
+
+
+def _lease_weight_start(base, argv):
+    """The index of the command word in a `lease_weight.py [--heavy] <root> <command>` run (by path, or as a Python script), or None."""
+    at = 0 if base == "lease_weight.py" else 1 if base.startswith("python") and argv else None
+    if at is None or (at and _base(argv[0]) != "lease_weight.py"):
+        return None
+    k = at + (2 if argv[at : at + 1] == ["--heavy"] else 1)
+    return k if k < len(argv) else None
+
+
 def _launches(base, argv):
     """The commands a launcher run starts, each with its `Launch`: a list of `(how, what, Launch, span)`, `how` "argv" (`what` a word list) or "text" (`what` a shell string), empty for anything that is not a launcher. `span` is `(first, last)`, the argv indexes of the launched words, None for a shell string."""
     if base in ("npx", "npm"):
@@ -1257,6 +1358,18 @@ def _launches(base, argv):
                 out.append(("argv", argv[k + 1 : j], launch, (k + 1, j - 1)))
             k = j + 1
         return out
+    start = _lease_weight_start(base, argv)
+    if start is not None:
+        return [
+            ("argv", argv[start:], Launch("lease_weight", "", (), False), (start, len(argv) - 1))
+        ]
+    if base in _WRAP_LAUNCHERS:
+        found = _wrapper_start(_WRAP_LAUNCHERS[base], argv)
+        if found is None:
+            return []
+        k, _options, named = found
+        moved = base == "systemd-run" and not named & {"scope", "d", "same-dir"}
+        return [("argv", argv[k:], Launch(base, "", (), moved), (k, len(argv) - 1))]
     return []
 
 
@@ -4132,8 +4245,10 @@ class _Walker:
                             *inner_run.feed_stages,
                             FeedStage("data", " ".join(mixed)),
                         )
-            # The innermost launcher names the run; an outer `elsewhere` still holds for everything nested under it (`find -execdir npx -c '...'`).
+            # The innermost launcher names the run; an outer `elsewhere` still holds for everything nested under it (`find -execdir npx -c '...'`). The memory-cap wrapper is also recorded in `via` (#eab6bd3f), so a run nested under another launcher inside it (`lease_weight.py --heavy . npx vitest`) still says it runs capped.
             for inner_run in _every_run(sub):
+                if launch.launcher == "lease_weight":
+                    inner_run.via = (*inner_run.via, "lease_weight")
                 if inner_run.launch is None:
                     inner_run.launch = launch
                 elif launch.elsewhere and not inner_run.launch.elsewhere:
@@ -4944,6 +5059,7 @@ class _Writes(typing.NamedTuple):
 
 _READS = _Writes()
 _GIT_OUTPUT = _Writes(longs=("output",))
+_STRACE_OUTPUT = _Writes(letters="o", longs=("output",))
 _AWK_SHORT_VALUES = ("f", "F", "v", "e", "i", "l", "E", "W")
 _AWK_LONG_VALUES = ("file", "field-separator", "assign", "source", "include", "load", "exec")
 _AWK_WRITE_LONGS = ("pretty-print", "profile", "dump-variables")
@@ -5617,7 +5733,7 @@ def _judged_elsewhere(run, base, argv):
         return True
     if base in SHELL_NAMES:
         return _shell_payload(argv)[0] == "c"
-    return base in ("npx", "npm") and bool(run.launched)
+    return base in ("npx", "npm", "systemd-run") and bool(run.launched)
 
 
 def output_landings(run, argv=None, cwd=None):
@@ -5643,6 +5759,9 @@ def output_landings(run, argv=None, cwd=None):
             words = words[at + 1 :]
     elif base == "run.sh" and tuple(words[:2]) in _RUN_SH_INDEX_VERBS:
         spec = _READS
+    elif base == "strace" and run.launched:
+        found_at = _wrapper_start(_STRACE_VALUES, words)
+        spec, words = _STRACE_OUTPUT, found_at[1] if found_at else words
     fed: list[str] = []
     markers: list[str] = []
     options = run.xargs if run.xargs is not None else ()
