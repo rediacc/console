@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import { grantedCores } from '../lease-client';
 import { cacheDirFor } from '../typecheck-cache-dir';
 import {
   changedFiles,
@@ -63,7 +64,6 @@ import {
   wrapperGateReaders,
   wrapperModules,
 } from '../verify-changed';
-import { grantedCores } from '../lease-client';
 
 /** The repository root, from this file's own path, never the launch directory (review a0b74b14.2). */
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..', '..');

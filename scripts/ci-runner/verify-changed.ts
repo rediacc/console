@@ -1405,7 +1405,6 @@ function readJson<T>(file: string): T {
   return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
 }
 
-
 /** The command a TOO BROAD step names: the unit's own tests under the grant-sized pool (`-n` the cores granted, never a fixed count), or the missing-test advice. */
 export function tooBroadAdvice(file: string, own: readonly string[]): string {
   return own.length
