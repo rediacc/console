@@ -451,10 +451,11 @@ def _pr_number(value) -> str:
 
 
 def _ledger_texts(root: str, rev: str) -> list[str]:
-    """The OPERATIONAL_LEDGER text in `root`'s working tree and at `rev` ("" reads HEAD), each that exists."""
+    """The OPERATIONAL_LEDGER text the judged revision carries: the file at `rev` alone when one is named, so a row only this checkout holds never admits a revision that does not carry it (review 74d24f08.1); with no `rev`, the working tree's copy and HEAD's, each that exists."""
     out = []
-    with contextlib.suppress(OSError, UnicodeDecodeError):
-        out.append((pathlib.Path(root) / OPERATIONAL_LEDGER).read_text(encoding="utf-8"))
+    if not rev:
+        with contextlib.suppress(OSError, UnicodeDecodeError):
+            out.append((pathlib.Path(root) / OPERATIONAL_LEDGER).read_text(encoding="utf-8"))
     committed = commit_policy.git(
         ["show", "%s:%s" % (rev or "HEAD", OPERATIONAL_LEDGER)], cwd=root, lazy=True
     )
@@ -464,7 +465,7 @@ def _ledger_texts(root: str, rev: str) -> list[str]:
 
 
 def operational_reason_row(root: str, pr, rev: str = "") -> dict | None:
-    """The OPERATIONAL_LEDGER row that gives PR `pr` its reason: a JSON object whose `pr` names that number and whose `reason` is a non-empty string, read from `root`'s working tree and from `rev`. None when there is none, or when `pr` names no number (review f4b0e9f3.1)."""
+    """The OPERATIONAL_LEDGER row that gives PR `pr` its reason: a JSON object whose `pr` names that number and whose `reason` is a non-empty string, read at `rev` (`_ledger_texts`). None when there is none, or when `pr` names no number (review f4b0e9f3.1)."""
     want = _pr_number(pr)
     if not want:
         return None

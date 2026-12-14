@@ -869,6 +869,14 @@ def _reason_row(root, pr=PR, reason="GitHub cannot rebase; the open boxes settle
         fh.write(json.dumps({"pr": pr, "reason": reason}) + "\n")
 
 
+def _commit_reason_row(root, pr=PR):
+    """A reason row committed on the PR branch; returns the new head."""
+    _reason_row(root, pr=pr)
+    _group_git(pathlib.Path(root), "add", "--", plan_gate.OPERATIONAL_LEDGER)
+    _group_git(pathlib.Path(root), "commit", "-q", "-m", "row")
+    return _group_git(pathlib.Path(root), "rev-parse", "HEAD")
+
+
 def test_an_operational_reason_body_line_changes_nothing(tmp_path):
     """R7: no body line admits a merge. The body is not an argument any more, and the body-line parser is gone."""
     root, head = _lighting(tmp_path, "block")
@@ -885,7 +893,7 @@ def test_an_operational_reason_body_line_changes_nothing(tmp_path):
 def test_the_operational_reason_label_admits_a_refused_group(tmp_path, labels, capsys):
     """Ruling ASKED:2026-12-09T11:13Z: the open-box escape is the PR label, read from `gh pr view --json labels`."""
     root, head = _lighting(tmp_path, "block")
-    _reason_row(root)
+    head = _commit_reason_row(root)
     assert plan_gate.plan_merge_refusal(root, labels, rev=head, pr=PR) == ""
     err = capsys.readouterr().err
     assert "operational-reason" in err, err
@@ -908,6 +916,9 @@ def test_the_label_without_a_ledger_row_for_the_pr_refuses_and_names_the_row(tmp
     path = pathlib.Path(root) / plan_gate.OPERATIONAL_LEDGER
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(r) + "\n" for r in rows) + "{broken\n", encoding="utf-8")
+    _group_git(pathlib.Path(root), "add", "--", plan_gate.OPERATIONAL_LEDGER)
+    _group_git(pathlib.Path(root), "commit", "-q", "-m", "rows")
+    head = _group_git(pathlib.Path(root), "rev-parse", "HEAD")
     got = plan_gate.plan_merge_refusal(root, LABEL, rev=head, pr=PR)
     assert "PLAN-v.md#phase-1-vault-verb" in got, got
     assert plan_gate.OPERATIONAL_LEDGER in got, got
@@ -918,6 +929,16 @@ def test_the_label_with_no_ledger_file_refuses(tmp_path):
     root, head = _lighting(tmp_path, "block")
     got = plan_gate.plan_merge_refusal(root, LABEL, rev=head, pr=PR)
     assert plan_gate.OPERATIONAL_LEDGER in got, got
+
+
+def test_a_working_tree_row_never_admits_a_named_revision(tmp_path):
+    """Review 74d24f08.1: with a revision named, only the ledger that revision carries counts; a row this checkout holds uncommitted admits nothing there, and admits the working-tree reading (`rev=""`)."""
+    root, head = _lighting(tmp_path, "block")
+    _reason_row(root)
+    assert plan_gate.OPERATIONAL_LEDGER in plan_gate.plan_merge_refusal(
+        root, LABEL, rev=head, pr=PR
+    )
+    assert plan_gate.plan_merge_refusal(root, LABEL, pr=PR) == ""
 
 
 def test_the_label_with_no_pr_number_refuses(tmp_path):
@@ -932,10 +953,7 @@ def test_the_label_with_no_pr_number_refuses(tmp_path):
 def test_a_ledger_row_committed_at_the_head_counts(tmp_path, pr):
     """A row committed on the PR branch counts as well as one in the working tree, and the PR number may be spelled as a string."""
     root, head = _lighting(tmp_path, "block")
-    _reason_row(root, pr=pr)
-    _group_git(pathlib.Path(root), "add", "--", plan_gate.OPERATIONAL_LEDGER)
-    _group_git(pathlib.Path(root), "commit", "-q", "-m", "row")
-    head = _group_git(pathlib.Path(root), "rev-parse", "HEAD")
+    head = _commit_reason_row(root, pr=pr)
     (pathlib.Path(root) / plan_gate.OPERATIONAL_LEDGER).unlink()
     assert plan_gate.plan_merge_refusal(root, LABEL, rev=head, pr=PR) == ""
 
@@ -968,7 +986,7 @@ def test_the_label_admits_a_shipped_group_reopened(tmp_path):
         {"agent/plans/PLAN-s.md": _group_plan(done + "- [ ] A2 [writer] one more thing\n")},
     )
     assert "SHIPPED-REOPENED" in plan_gate.plan_merge_refusal(root, [], rev=head)
-    _reason_row(root)
+    head = _commit_reason_row(root)
     assert plan_gate.plan_merge_refusal(root, LABEL, rev=head, pr=PR) == ""
 
 

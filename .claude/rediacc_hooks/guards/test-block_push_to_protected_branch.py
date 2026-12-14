@@ -190,13 +190,15 @@ LIVE_TWO_SHA = _tip(LIVE_TWO, "origin/0914-1")
 LIVE_BLOCK = _make_live(mode="block")
 LIVE_BLOCK_SHA = _tip(LIVE_BLOCK, "origin/0914-1")
 # LIVE_BLOCK's twin with a row of the operational-reason ledger giving PR #7 its reason (review f4b0e9f3.1): the label admits the lit group only beside it.
-LIVE_BLOCK_REASON = _make_live(mode="block")
+REASON_LEDGER = "agent/ledgers/operational-reasons.jsonl"
+REASON_ROW = json.dumps({"pr": 7, "reason": "fixture: the open box settles after the merge"}) + "\n"
+LIVE_BLOCK_REASON = _make_live(mode="block", plans={**PLANS, REASON_LEDGER: REASON_ROW})
 LIVE_BLOCK_REASON_SHA = _tip(LIVE_BLOCK_REASON, "origin/0914-1")
-(pathlib.Path(LIVE_BLOCK_REASON) / "agent" / "ledgers").mkdir(parents=True, exist_ok=True)
-(pathlib.Path(LIVE_BLOCK_REASON) / "agent" / "ledgers" / "operational-reasons.jsonl").write_text(
-    json.dumps({"pr": 7, "reason": "fixture: the open box settles after the merge"}) + "\n",
-    encoding="utf-8",
-)
+# The same row only in the working tree, never pushed: the gate reads the pushed commit, so it admits nothing (review 74d24f08.1).
+LIVE_BLOCK_LOCAL_ROW = _make_live(mode="block")
+LIVE_BLOCK_LOCAL_ROW_SHA = _tip(LIVE_BLOCK_LOCAL_ROW, "origin/0914-1")
+(LIVE_BLOCK_LOCAL_ROW / REASON_LEDGER).parent.mkdir(parents=True, exist_ok=True)
+(LIVE_BLOCK_LOCAL_ROW / REASON_LEDGER).write_text(REASON_ROW, encoding="utf-8")
 # Block mode with every plan ticked: nothing to refuse.
 LIVE_BLOCK_DONE = _make_live(mode="block", plans={PLAN_DONE: PLANS[PLAN_DONE]})
 LIVE_BLOCK_DONE_SHA = _tip(LIVE_BLOCK_DONE, "origin/0914-1")
@@ -615,6 +617,14 @@ CASES = [
         LIVE_BLOCK,
         True,
         fx(head=LIVE_BLOCK_SHA, labels="operational-reason"),
+        "operational-reasons.jsonl",
+    ),
+    (
+        "L2 block: the label with an unpushed ledger row refuses",
+        "git push origin 0914-1:%s" % MAIN,
+        LIVE_BLOCK_LOCAL_ROW,
+        True,
+        fx(head=LIVE_BLOCK_LOCAL_ROW_SHA, labels="operational-reason"),
         "operational-reasons.jsonl",
     ),
     (
