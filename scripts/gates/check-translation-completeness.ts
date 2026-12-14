@@ -395,7 +395,7 @@ const PLACEHOLDER_PATTERNS: RegExp[] = [
   /\.id$/, // Section anchor IDs (e.g. sections.introduction.id = "introduction")
   /\.cardClass$/, // CSS class names in solution pages
   /\.icon$/, // Icon identifiers
-  /\.legend\.\d+\.tone$/, // Diagram legend tone enum (muted, progress, warning, done, fork, failed): DiagramFigure indexes a class table by this value, so a translated tone renders no swatch
+  /\.legend\.\d+\.(?:tone|mark|line|empty)$/, // Diagram legend lookup enums: tone (muted, progress, warning, done, fork, failed) indexes DiagramFigure's class table; mark (arrow, block, ...) goes to entrySwatchMark and line (solid, dashed, struck) / empty (nothing, no-access, not-run) to swatchOf, all against the kit's LEGEND_MARKS and swatch table, so a translated value draws a block or no swatch. Only the legend `text` is displayed, and stays checked
   /^~?[\d.,]+\s?(?:ms|s|%)$/, // A measured value is digits and a unit symbol ("64 ms", "99.96%"), the same in every locale that writes Latin digits
   /\.command$/, // CLI command strings in bottomCta/hero sections
   /\.ctaSlug$/, // CTA slug identifiers for persona pages
@@ -1247,18 +1247,30 @@ function controlLocaleIdenticalOnly(): void {
 }
 
 /**
- * CONTROL for the diagram-legend tone and measured-value exemptions: a legend tone and a bare measurement pass
- * identical, while the same English word under another key and a sentence that merely contains a measurement are
- * still reported. An exemption that swallowed every `.tone` key, or every value that mentions a unit, is red.
+ * CONTROL for the diagram-legend lookup exemptions (tone, mark, line, empty) and the measured-value one: a legend
+ * lookup and a bare measurement pass identical, while the same English word under another key, a legend `text` left
+ * in English and a sentence that merely contains a measurement are still reported. An exemption that swallowed every
+ * legend key, every `.tone` key, or every value that mentions a unit, is red.
  */
 function controlToneAndMeasure(): void {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'completeness-tone-control-'));
   const en = {
-    diagram: { legend: [{ tone: 'warning', text: 'Secret values in tool output' }] },
+    diagram: {
+      legend: [
+        { tone: 'warning', text: 'Secret values in tool output' },
+        { tone: 'muted', mark: 'arrow', line: 'dashed', empty: 'no-access', text: 'Blocked by policy' },
+      ],
+    },
     other: { tone: 'warning', speed: '64 ms', sentence: 'Copied in 64 ms, finishing setup' },
   };
   const de = {
-    diagram: { legend: [{ tone: 'warning', text: 'Geheime Werte in der Tool-Ausgabe' }] },
+    diagram: {
+      legend: [
+        { tone: 'warning', text: 'Geheime Werte in der Tool-Ausgabe' },
+        // mark/line/empty stay English (lookup keys); text is left in English on purpose and must be reported
+        { tone: 'muted', mark: 'arrow', line: 'dashed', empty: 'no-access', text: 'Blocked by policy' },
+      ],
+    },
     other: { tone: 'warning', speed: '64 ms', sentence: 'Copied in 64 ms, finishing setup' },
   };
   try {
@@ -1267,7 +1279,7 @@ function controlToneAndMeasure(): void {
     const got = [...(checkLocaleDir('control', tmp, true).stats?.de?.untranslatedKeys ?? [])]
       .sort((a, b) => Number(a > b) - Number(a < b))
       .join(',');
-    const want = 'other.sentence,other.tone';
+    const want = 'diagram.legend.1.text,other.sentence,other.tone';
     if (got !== want) {
       console.error(
         `\x1b[31m\u2717\x1b[0m CONTROL FAILED: tone/measure exemptions are not scoped: expected [${want}], got [${got}]`
