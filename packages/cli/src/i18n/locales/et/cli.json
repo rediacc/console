@@ -1709,6 +1709,20 @@
           "noKeys": "Masinaga \"{{name}}\" pole seotud ühtegi juurdepääsuvõtit",
           "path": "Kasutaja {{user}} authorized_keys fail masinas \"{{name}}\" (~/.ssh/authorized_keys)"
         }
+      },
+      "enrol": {
+        "descriptionShort": "Registreeri masin: üks parooliga sisselogimine paigaldab usaldusrea",
+        "description": "Esimene kontakt masinaga. Logib korra parooliga sisse, paigaldab renet'i kaudu organisatsiooni SSH usaldusrea, kinnitab hosti võtme ja unustab parooli. Omanikele ja administraatoritele; teiste liikmete kinnitus pole veel saadaval.",
+        "optionUser": "Esmakontakti sisselogimiskasutaja",
+        "optionRole": "Teie roll organisatsioonis (owner, admin või member)",
+        "optionNoticeFile": "Paigaldatava allkirjastatud SSH-teate asukoht",
+        "passwordMissing": "Parooli ei antud või see on juba kasutatud; määrake muutuja, mille nimi on --password-env juures, või käivitage terminalis, et seda küsitaks",
+        "noticeMissing": "--notice-file on kohustuslik",
+        "approvalUnavailable": "Registreerimise kinnituse taotlemine pole veel saadaval",
+        "success": "Masin \"{{name}}\" registreeritud",
+        "pending": "Registreerimine ootab kinnitust (taotlus {{id}})",
+        "optionPasswordEnv": "Loe esmakontakti parool sellest keskkonnamuutujast, mitte küsi seda",
+        "passwordPrompt": "Esmakontakti parool (kasutatakse üks kord, ei salvestata kunagi)"
       }
     },
     "mcp": {
@@ -2888,7 +2902,12 @@
         "pulling": "Tõmban kujutist {{image}} ({{platform}})",
         "saving": "Salvestan kujutise {{image}} faili {{file}}",
         "optionNoModels": "Jäta tuvastusmudelid paketist välja",
+        "optionNoAi": "Jäta kohapealsed tehisintellekti mudelid paketist välja",
+        "optionAiModel": "Lisa üks tehisintellekti mudel kujul <id>:<quant> kõigi tasemete asemel",
+        "optionAiForVram": "Lisa tehisintellekti mudel, mida teenindab nii mitme GB VRAM-iga GPU",
         "fetchingModels": "Laadin alla stabiilsed tuvastusmudelid",
+        "fetchingAi": "Allkirjastatud tehisintellekti mudelikataloogi ja selle mudelite allalaadimine ning kontrollimine",
+        "noCatalogKey": "Selles CLI-s pole veel tehisintellekti kataloogi võtit kinnitatud, seega ei sisalda pakett tehisintellekti mudeleid",
         "signer": "Paketi allkirjastaja sõrmejälg: {{fingerprint}}. Anna see eraldatud poolel üle võtmega --signer ja vii see kohale muud teed kui pakett.",
         "written": "Komplekt kirjutati kausta {{dir}} ({{arch}})",
         "errors": {
@@ -2915,7 +2934,9 @@
           "signerMismatch": "Pakett on allkirjastatud võtmega {{actual}}, mitte antud --signer {{expected}} võtmega",
           "badSignature": "manifest.sig ei ole allkirjastaja allkiri failile manifest.json",
           "modelsShape": "Mudelifail {{file}} ei ole oodatud kujul",
-          "modelsSha256Mismatch": "{{url}} räsi on {{actual}}, oodati {{expected}}"
+          "modelsSha256Mismatch": "{{url}} räsi on {{actual}}, oodati {{expected}}",
+          "licenseMismatch": "Litsentsi tekst aadressil {{url}} andis räsi {{actual}}, kataloog loetleb {{expected}}",
+          "aiModelAndVram": "--ai-model ja --ai-for-vram valivad mudeli kahel viisil; andke ainult üks"
         }
       },
       "bws": {
@@ -3390,6 +3411,7 @@
       "backupUpload": "Saadab kohaliku kujutisefaili kliendipoolse rsync'iga ja registreerib hoidla kohalikus seadistuses; kaugtäitja ei näe faili. Käivita see ilma valikuta --proxy.",
       "clusterKubeconfig": "Salvestab kubeconfigi vahemällu kohalikku 0600-faili ja prindib selle tee; kaugtäitja kirjutaks faili oma kettale. Käivita see ilma valikuta --proxy.",
       "interactive": "Vajab terminali või ei lõpe iseenesest (interaktiivne kest, redaktor, tunnel, voog või deemon), seega ei saa peata täitja seda käivitada. Käivita see ilma valikuta --proxy.",
+      "machineEnrol": "Logib sisse esmakontakti parooliga, mis sisestatakse kutsuja terminalis, ja kinnitab hosti võtme kutsuja konfiguratsiooni; täitjal pole kumbagi. Käivitage ilma --proxy-ta.",
       "machineAccessPush": "Kirjutab KUTSUJA juurdepääsuvõtmete põhjal ümber, kes masinasse sisse logida tohib; täitja ei kirjuta kunagi ümber juurdepääsu, millega ta ise ühendub, ja saadaks oma seadistuse võtmed. Käivita see ilma valikuta --proxy.",
       "machineInfraTlsPull": "Selle mõju on masina acme.json'i kirjutamine kutsuja kohalikku seadistusse; kaugtäitja kirjutaks selle enda omasse. Käivita see ilma valikuta --proxy.",
       "repoAdminOrphanDelete": "Keeldub GUID-ist, mida mõni KUTSUJA loetav seadistus veel nimetab; kaugtäitja kontrolliks oma seadistusi ja võiks kustutada kujutise, mida kutsuja seadistus nimetab. Käivita see ilma valikuta --proxy.",

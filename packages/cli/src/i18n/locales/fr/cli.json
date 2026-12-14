@@ -1709,6 +1709,20 @@
           "noKeys": "Aucune clé d'accès liée à \"{{name}}\"",
           "path": "authorized_keys de l'utilisateur {{user}} sur \"{{name}}\" (~/.ssh/authorized_keys)"
         }
+      },
+      "enrol": {
+        "descriptionShort": "Enrôler une machine : une connexion par mot de passe installe la ligne de confiance",
+        "description": "Premier contact avec une machine. Se connecte une fois avec un mot de passe, installe via renet la ligne de confiance SSH de l'organisation, épingle la clé d'hôte et oublie le mot de passe. Pour les propriétaires et les administrateurs ; une approbation pour les autres membres n'est pas encore disponible.",
+        "optionUser": "Utilisateur de connexion du premier contact",
+        "optionRole": "Votre rôle dans l'organisation (owner, admin ou member)",
+        "optionNoticeFile": "Chemin de l'avis SSH signé à installer",
+        "passwordMissing": "Aucun mot de passe n'a été fourni ou il a déjà été utilisé ; définissez la variable nommée par --password-env ou lancez la commande dans un terminal pour qu'il vous soit demandé",
+        "noticeMissing": "--notice-file est obligatoire",
+        "approvalUnavailable": "Demander une approbation pour l'enrôlement n'est pas encore disponible",
+        "success": "Machine \"{{name}}\" enrôlée",
+        "pending": "L'enrôlement attend une approbation (demande {{id}})",
+        "optionPasswordEnv": "Lire le mot de passe du premier contact dans cette variable d'environnement au lieu de le demander",
+        "passwordPrompt": "Mot de passe du premier contact (utilisé une fois, jamais stocké)"
       }
     },
     "mcp": {
@@ -2888,7 +2902,12 @@
         "pulling": "Téléchargement de {{image}} ({{platform}})",
         "saving": "Enregistrement de {{image}} dans {{file}}",
         "optionNoModels": "Ne pas inclure les modèles de détection dans le bundle",
+        "optionNoAi": "Ne pas inclure les modèles d'IA locaux dans le bundle",
+        "optionAiModel": "Inclure un seul modèle d'IA, sous la forme <id>:<quant>, au lieu de tous les niveaux",
+        "optionAiForVram": "Inclure le modèle d'IA qu'un GPU disposant de ce nombre de Go de VRAM peut servir",
         "fetchingModels": "Téléchargement des modèles de détection stables",
+        "fetchingAi": "Téléchargement et vérification du catalogue signé des modèles d'IA et de ses modèles",
+        "noCatalogKey": "Aucune clé de catalogue d'IA n'est encore épinglée dans cette CLI, le bundle ne contient donc aucun modèle d'IA",
         "signer": "Empreinte du signataire du bundle : {{fingerprint}}. À passer en --signer côté air-gap, transmise par un autre canal que le bundle.",
         "written": "Bundle écrit dans {{dir}} ({{arch}})",
         "errors": {
@@ -2915,7 +2934,9 @@
           "signerMismatch": "Le bundle est signé par la clé {{actual}}, et non par le --signer {{expected}}",
           "badSignature": "manifest.sig n'est pas la signature du signataire sur manifest.json",
           "modelsShape": "Le fichier de modèles {{file}} n'a pas la forme attendue",
-          "modelsSha256Mismatch": "{{url}} a donné le hachage {{actual}}, attendu {{expected}}"
+          "modelsSha256Mismatch": "{{url}} a donné le hachage {{actual}}, attendu {{expected}}",
+          "licenseMismatch": "Le texte de licence à l'adresse {{url}} a pour hachage {{actual}}, le catalogue indique {{expected}}",
+          "aiModelAndVram": "--ai-model et --ai-for-vram choisissent le modèle de deux façons ; n'en donnez qu'un"
         }
       },
       "bws": {
@@ -3390,6 +3411,7 @@
       "backupUpload": "Envoie un fichier image local avec un rsync côté client et enregistre le dépôt dans la configuration locale ; un exécuteur distant ne voit pas le fichier. Lancez-la sans --proxy.",
       "clusterKubeconfig": "Met le kubeconfig en cache dans un fichier local 0600 et affiche son chemin ; un exécuteur distant écrirait le fichier sur son propre disque. Lancez-la sans --proxy.",
       "interactive": "Exige un terminal ou ne rend jamais la main d'elle-même (shell interactif, éditeur, tunnel, flux ou démon) : un exécuteur sans terminal ne peut pas la lancer. Lancez-la sans --proxy.",
+      "machineEnrol": "Se connecte avec un mot de passe de premier contact saisi dans le terminal de l'appelant et épingle la clé d'hôte dans la configuration de l'appelant ; un exécuteur n'a ni l'un ni l'autre. À exécuter sans --proxy.",
       "machineAccessPush": "Réécrit qui peut se connecter à la machine à partir des clés d'accès de l'APPELANT ; un exécuteur ne réécrit jamais l'accès avec lequel il se connecte, et il pousserait les clés de sa propre configuration. Lancez-la sans --proxy.",
       "machineInfraTlsPull": "Son effet est d'écrire l'acme.json de la machine dans la configuration locale de l'appelant ; un exécuteur distant l'écrirait dans la sienne. Lancez-la sans --proxy.",
       "repoAdminOrphanDelete": "Refuse un GUID que toute configuration lisible par l'APPELANT nomme encore ; un exécuteur distant vérifierait ses propres configurations et pourrait supprimer une image que la configuration de l'appelant nomme. Lancez-la sans --proxy.",

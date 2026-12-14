@@ -1709,6 +1709,20 @@
           "noKeys": "Nenhuma chave de acesso associada a \"{{name}}\"",
           "path": "authorized_keys do utilizador {{user}} em \"{{name}}\" (~/.ssh/authorized_keys)"
         }
+      },
+      "enrol": {
+        "descriptionShort": "Registar uma máquina: um login com palavra-passe instala a linha de confiança",
+        "description": "Primeiro contacto com uma máquina. Inicia sessão uma vez com uma palavra-passe, instala através do renet a linha de confiança SSH da organização, fixa a chave do host e esquece a palavra-passe. Para proprietários e administradores; a aprovação para outros membros ainda não está disponível.",
+        "optionUser": "Utilizador de login do primeiro contacto",
+        "optionRole": "A sua função na organização (owner, admin ou member)",
+        "optionNoticeFile": "Caminho do aviso SSH assinado a instalar",
+        "passwordMissing": "Não foi indicada nenhuma palavra-passe ou já foi usada; defina a variável indicada em --password-env ou execute num terminal para ser solicitada",
+        "noticeMissing": "--notice-file é obrigatório",
+        "approvalUnavailable": "Pedir uma aprovação para o registo ainda não está disponível",
+        "success": "Máquina \"{{name}}\" registada",
+        "pending": "O registo aguarda uma aprovação (pedido {{id}})",
+        "optionPasswordEnv": "Ler a palavra-passe do primeiro contacto desta variável de ambiente em vez de a pedir",
+        "passwordPrompt": "Palavra-passe do primeiro contacto (usada uma vez, nunca guardada)"
       }
     },
     "mcp": {
@@ -2888,7 +2902,12 @@
         "pulling": "Baixando {{image}} ({{platform}})",
         "saving": "Salvando {{image}} em {{file}}",
         "optionNoModels": "Deixar os modelos de detecção fora do bundle",
+        "optionNoAi": "Deixar de fora do pacote os modelos de IA locais",
+        "optionAiModel": "Incluir um único modelo de IA, como <id>:<quant>, em vez de todos os níveis",
+        "optionAiForVram": "Incluir o modelo de IA que uma GPU com este número de GB de VRAM serve",
         "fetchingModels": "Baixando os modelos de detecção estáveis",
+        "fetchingAi": "A transferir e verificar o catálogo assinado de modelos de IA e os seus modelos",
+        "noCatalogKey": "Esta CLI ainda não tem fixada uma chave do catálogo de IA, por isso o pacote não inclui modelos de IA",
         "signer": "Impressão digital do signatário do bundle: {{fingerprint}}. Informe-a como --signer no lado isolado, levada por um caminho diferente do bundle.",
         "written": "Pacote gravado em {{dir}} ({{arch}})",
         "errors": {
@@ -2915,7 +2934,9 @@
           "signerMismatch": "O bundle está assinado pela chave {{actual}}, não pelo --signer {{expected}}",
           "badSignature": "manifest.sig não é a assinatura do signatário sobre manifest.json",
           "modelsShape": "O arquivo de modelos {{file}} não está no formato esperado",
-          "modelsSha256Mismatch": "{{url}} resultou no hash {{actual}}, esperado {{expected}}"
+          "modelsSha256Mismatch": "{{url}} resultou no hash {{actual}}, esperado {{expected}}",
+          "licenseMismatch": "O texto da licença em {{url}} gerou o hash {{actual}}, o catálogo indica {{expected}}",
+          "aiModelAndVram": "--ai-model e --ai-for-vram escolhem o modelo de duas formas; indique apenas uma"
         }
       },
       "bws": {
@@ -3390,6 +3411,7 @@
       "backupUpload": "Envia um arquivo de imagem local com um rsync no lado do cliente e registra o repositório na configuração local; um executor remoto não enxerga o arquivo. Execute sem --proxy.",
       "clusterKubeconfig": "Guarda o kubeconfig em cache em um arquivo local 0600 e imprime esse caminho; um executor remoto gravaria o arquivo no próprio disco. Execute sem --proxy.",
       "interactive": "Precisa de um terminal ou nunca termina sozinho (shell interativo, editor, túnel, stream ou daemon), então um executor sem interface não consegue executá-lo. Execute sem --proxy.",
+      "machineEnrol": "Inicia sessão com uma palavra-passe de primeiro contacto escrita no terminal de quem chama e fixa a chave do host na configuração de quem chama; um executor não tem nenhuma das duas. Execute sem --proxy.",
       "machineAccessPush": "Reescreve quem pode entrar na máquina a partir das chaves de acesso de QUEM CHAMA; um executor nunca reescreve o acesso com que se conecta e enviaria as chaves da própria configuração. Execute sem --proxy.",
       "machineInfraTlsPull": "Seu efeito é gravar o acme.json da máquina na configuração local de quem chama; um executor remoto o gravaria na própria. Execute sem --proxy.",
       "repoAdminOrphanDelete": "Recusa um GUID que ainda conste em qualquer configuração que QUEM CHAMA consiga ler; um executor remoto verificaria as próprias configurações e poderia excluir uma imagem que a configuração de quem chama cita. Execute sem --proxy.",

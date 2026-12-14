@@ -1709,6 +1709,20 @@
           "noKeys": "Nessuna chiave di accesso associata a \"{{name}}\"",
           "path": "authorized_keys dell'utente {{user}} su \"{{name}}\" (~/.ssh/authorized_keys)"
         }
+      },
+      "enrol": {
+        "descriptionShort": "Registrare una macchina: un accesso con password installa la riga di fiducia",
+        "description": "Primo contatto con una macchina. Accede una volta con una password, installa tramite renet la riga di fiducia SSH dell'organizzazione, fissa la chiave host e dimentica la password. Per proprietari e amministratori; l'approvazione per gli altri membri non è ancora disponibile.",
+        "optionUser": "Utente di accesso del primo contatto",
+        "optionRole": "Il tuo ruolo nell'organizzazione (owner, admin o member)",
+        "optionNoticeFile": "Percorso dell'avviso SSH firmato da installare",
+        "passwordMissing": "Non è stata fornita alcuna password o è già stata usata; imposta la variabile indicata da --password-env oppure esegui in un terminale per ricevere la richiesta",
+        "noticeMissing": "--notice-file è obbligatorio",
+        "approvalUnavailable": "Richiedere un'approvazione per la registrazione non è ancora disponibile",
+        "success": "Macchina \"{{name}}\" registrata",
+        "pending": "La registrazione è in attesa di un'approvazione (richiesta {{id}})",
+        "optionPasswordEnv": "Leggi la password del primo contatto da questa variabile d'ambiente invece di chiederla",
+        "passwordPrompt": "Password del primo contatto (usata una volta, mai salvata)"
       }
     },
     "mcp": {
@@ -2888,7 +2902,12 @@
         "pulling": "Download di {{image}} ({{platform}})",
         "saving": "Salvataggio di {{image}} in {{file}}",
         "optionNoModels": "Lascia fuori dal bundle i modelli di rilevamento",
+        "optionNoAi": "Escludi dal bundle i modelli di IA locali",
+        "optionAiModel": "Includi un solo modello di IA, come <id>:<quant>, invece di tutti i livelli",
+        "optionAiForVram": "Includi il modello di IA servito da una GPU con questa quantità di GB di VRAM",
         "fetchingModels": "Scarico i modelli di rilevamento stabili",
+        "fetchingAi": "Download e verifica del catalogo firmato dei modelli di IA e dei suoi modelli",
+        "noCatalogKey": "In questa CLI non è ancora fissata alcuna chiave del catalogo IA, quindi il bundle non contiene modelli di IA",
         "signer": "Impronta del firmatario del bundle: {{fingerprint}}. Passala come --signer sul lato air-gapped, trasmessa per una via diversa dal bundle.",
         "written": "Bundle scritto in {{dir}} ({{arch}})",
         "errors": {
@@ -2915,7 +2934,9 @@
           "signerMismatch": "Il bundle è firmato con la chiave {{actual}}, non con il --signer {{expected}}",
           "badSignature": "manifest.sig non è la firma del firmatario su manifest.json",
           "modelsShape": "Il file di modelli {{file}} non ha il formato previsto",
-          "modelsSha256Mismatch": "{{url}} ha dato l'hash {{actual}}, atteso {{expected}}"
+          "modelsSha256Mismatch": "{{url}} ha dato l'hash {{actual}}, atteso {{expected}}",
+          "licenseMismatch": "Il testo della licenza in {{url}} ha l'hash {{actual}}, il catalogo indica {{expected}}",
+          "aiModelAndVram": "--ai-model e --ai-for-vram scelgono il modello in due modi; indicane uno solo"
         }
       },
       "bws": {
@@ -3390,6 +3411,7 @@
       "backupUpload": "Invia un file immagine locale con un rsync lato client e registra il repository nella configurazione locale; un executor remoto non può vedere il file. Eseguilo senza --proxy.",
       "clusterKubeconfig": "Salva il kubeconfig in un file locale 0600 e stampa quel percorso; un executor remoto scriverebbe il file sul proprio disco. Eseguilo senza --proxy.",
       "interactive": "Richiede un terminale o non termina da solo (shell interattiva, editor, tunnel, stream o demone), quindi un executor senza terminale non può eseguirlo. Eseguilo senza --proxy.",
+      "machineEnrol": "Accede con una password di primo contatto digitata nel terminale del chiamante e fissa la chiave host nella configurazione del chiamante; un esecutore non ha né l'una né l'altra. Esegui senza --proxy.",
       "machineAccessPush": "Riscrive chi può accedere alla macchina a partire dalle chiavi di accesso del CHIAMANTE; un executor non riscrive mai l'accesso con cui si connette e invierebbe le chiavi della propria configurazione. Eseguilo senza --proxy.",
       "machineInfraTlsPull": "Il suo effetto è scrivere l'acme.json della macchina nella configurazione locale del chiamante; un executor remoto lo scriverebbe nella propria. Eseguilo senza --proxy.",
       "repoAdminOrphanDelete": "Rifiuta un GUID che una configurazione leggibile dal CHIAMANTE nomina ancora; un executor remoto controllerebbe le proprie configurazioni e potrebbe eliminare un'immagine che la configurazione del chiamante nomina. Eseguilo senza --proxy.",

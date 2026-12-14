@@ -1709,6 +1709,20 @@
           "noKeys": "Keine Zugriffsschlüssel an \"{{name}}\" gebunden",
           "path": "authorized_keys von Benutzer {{user}} auf \"{{name}}\" (~/.ssh/authorized_keys)"
         }
+      },
+      "enrol": {
+        "descriptionShort": "Maschine registrieren: ein Passwort-Login installiert die Vertrauenszeile",
+        "description": "Erstkontakt mit einer Maschine. Meldet sich einmal mit einem Passwort an, installiert die SSH-Vertrauenszeile der Organisation über renet, hinterlegt den Host-Schlüssel und vergisst das Passwort. Für Inhaber und Administratoren; eine Freigabe für andere Mitglieder ist noch nicht verfügbar.",
+        "optionUser": "Benutzer für den Erstkontakt-Login",
+        "optionRole": "Ihre Rolle in der Organisation (owner, admin oder member)",
+        "optionNoticeFile": "Pfad der signierten SSH-Mitteilung, die installiert wird",
+        "passwordMissing": "Es wurde kein Passwort angegeben oder es wurde bereits verwendet; setzen Sie die mit --password-env benannte Variable oder starten Sie in einem Terminal, um danach gefragt zu werden",
+        "noticeMissing": "--notice-file ist erforderlich",
+        "approvalUnavailable": "Eine Freigabe für die Registrierung anzufordern ist noch nicht verfügbar",
+        "success": "Maschine \"{{name}}\" registriert",
+        "pending": "Die Registrierung wartet auf eine Freigabe (Anfrage {{id}})",
+        "optionPasswordEnv": "Das Erstkontakt-Passwort aus dieser Umgebungsvariable lesen, statt danach zu fragen",
+        "passwordPrompt": "Erstkontakt-Passwort (einmal verwendet, nie gespeichert)"
       }
     },
     "mcp": {
@@ -2888,7 +2902,12 @@
         "pulling": "{{image}} ({{platform}}) wird gepullt",
         "saving": "{{image}} wird nach {{file}} gespeichert",
         "optionNoModels": "Die Erkennungsmodelle nicht ins Bundle aufnehmen",
+        "optionNoAi": "Die lokalen KI-Modelle nicht ins Bundle aufnehmen",
+        "optionAiModel": "Ein einzelnes KI-Modell als <id>:<quant> mitliefern statt aller Stufen",
+        "optionAiForVram": "Das KI-Modell mitliefern, das eine GPU mit dieser Anzahl GB VRAM bedient",
         "fetchingModels": "Lade die stabilen Erkennungsmodelle herunter",
+        "fetchingAi": "Lade den signierten KI-Modellkatalog und seine Modelle herunter und prüfe sie",
+        "noCatalogKey": "In dieser CLI ist noch kein KI-Katalogschlüssel hinterlegt, daher enthält das Bundle keine KI-Modelle",
         "signer": "Fingerabdruck des Bundle-Signierers: {{fingerprint}}. Auf der Air-Gap-Seite als --signer angeben, auf einem anderen Weg als dem Bundle übermittelt.",
         "written": "Bundle nach {{dir}} geschrieben ({{arch}})",
         "errors": {
@@ -2915,7 +2934,9 @@
           "signerMismatch": "Das Bundle ist mit dem Schlüssel {{actual}} signiert, nicht mit dem angegebenen --signer {{expected}}",
           "badSignature": "manifest.sig ist nicht die Signatur des Signierers über manifest.json",
           "modelsShape": "Die Modelldatei {{file}} hat nicht das erwartete Format",
-          "modelsSha256Mismatch": "{{url}} ergab den Hash {{actual}}, erwartet war {{expected}}"
+          "modelsSha256Mismatch": "{{url}} ergab den Hash {{actual}}, erwartet war {{expected}}",
+          "licenseMismatch": "Der Lizenztext unter {{url}} ergab den Hash {{actual}}, der Katalog nennt {{expected}}",
+          "aiModelAndVram": "--ai-model und --ai-for-vram wählen das Modell auf zwei Arten; geben Sie nur eines an"
         }
       },
       "bws": {
@@ -3390,6 +3411,7 @@
       "backupUpload": "Sendet eine lokale Image-Datei per clientseitigem rsync und trägt das Repository in die lokale Konfiguration ein; ein entfernter Executor kann die Datei nicht sehen. Ohne --proxy ausführen.",
       "clusterKubeconfig": "Legt die kubeconfig in einer lokalen 0600-Datei ab und gibt deren Pfad aus; ein entfernter Executor würde die Datei auf seine eigene Platte schreiben. Ohne --proxy ausführen.",
       "interactive": "Braucht ein Terminal oder kehrt nie von selbst zurück (interaktive Shell, Editor, Tunnel, Stream oder Daemon), daher kann ihn ein Headless-Executor nicht ausführen. Ohne --proxy ausführen.",
+      "machineEnrol": "Meldet sich mit einem Erstkontakt-Passwort an, das am Terminal des Aufrufers eingegeben wird, und hinterlegt den Host-Schlüssel in der Konfiguration des Aufrufers; ein Executor hat beides nicht. Ohne --proxy ausführen.",
       "machineAccessPush": "Schreibt anhand der Zugriffsschlüssel des AUFRUFERS neu, wer sich an der Maschine anmelden darf; ein Executor ändert nie den Zugang, über den er selbst verbindet, und würde die Schlüssel seiner eigenen Konfiguration übertragen. Ohne --proxy ausführen.",
       "machineInfraTlsPull": "Sein Ergebnis ist, dass die acme.json der Maschine in die lokale Konfiguration des Aufrufers geschrieben wird; ein entfernter Executor würde sie in seine eigene schreiben. Ohne --proxy ausführen.",
       "repoAdminOrphanDelete": "Lehnt eine GUID ab, die eine vom AUFRUFER lesbare Konfiguration noch nennt; ein entfernter Executor würde seine eigenen Konfigurationen prüfen und könnte ein Image löschen, das die Konfiguration des Aufrufers nennt. Ohne --proxy ausführen.",

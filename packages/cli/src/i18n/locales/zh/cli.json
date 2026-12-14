@@ -1709,6 +1709,20 @@
           "noKeys": "\"{{name}}\" 没有绑定任何访问密钥",
           "path": "\"{{name}}\" 上用户 {{user}} 的 authorized_keys (~/.ssh/authorized_keys)"
         }
+      },
+      "enrol": {
+        "descriptionShort": "登记机器：一次密码登录即可安装信任行",
+        "description": "与机器的首次接触。用密码登录一次，通过 renet 安装组织的 SSH 信任行，固定主机密钥，然后忘记密码。适用于所有者和管理员；针对其他成员的审批尚不可用。",
+        "optionUser": "首次接触的登录用户",
+        "optionRole": "您在组织中的角色（owner、admin 或 member）",
+        "optionNoticeFile": "要安装的已签名 SSH 通知的路径",
+        "passwordMissing": "未提供密码或密码已被使用；请设置 --password-env 指定的变量，或在终端中运行以接收提示",
+        "noticeMissing": "必须提供 --notice-file",
+        "approvalUnavailable": "为登记发起审批尚不可用",
+        "success": "机器 \"{{name}}\" 已登记",
+        "pending": "登记正在等待审批（请求 {{id}}）",
+        "optionPasswordEnv": "从此环境变量读取首次接触密码，而不是提示输入",
+        "passwordPrompt": "首次接触密码（仅使用一次，从不保存）"
       }
     },
     "mcp": {
@@ -2888,7 +2902,12 @@
         "pulling": "正在拉取 {{image}}（{{platform}}）",
         "saving": "正在将 {{image}} 保存到 {{file}}",
         "optionNoModels": "不在离线包中包含检测模型",
+        "optionNoAi": "不将本地部署的 AI 模型放入捆绑包",
+        "optionAiModel": "以 <id>:<quant> 的形式只附带一个 AI 模型，而不是所有层级",
+        "optionAiForVram": "附带具有这么多 GB 显存的 GPU 所能运行的 AI 模型",
         "fetchingModels": "正在下载稳定版检测模型",
+        "fetchingAi": "正在下载并验证已签名的 AI 模型目录及其模型",
+        "noCatalogKey": "此 CLI 中尚未固定 AI 目录密钥，因此捆绑包不含 AI 模型",
         "signer": "离线包签名者指纹：{{fingerprint}}。请在隔离网络一侧作为 --signer 传入，并通过与离线包不同的途径传递。",
         "written": "安装包已写入 {{dir}}（{{arch}}）",
         "errors": {
@@ -2915,7 +2934,9 @@
           "signerMismatch": "离线包由密钥 {{actual}} 签名，而不是指定的 --signer {{expected}}",
           "badSignature": "manifest.sig 不是签名者对 manifest.json 的签名",
           "modelsShape": "模型文件 {{file}} 的格式不符合预期",
-          "modelsSha256Mismatch": "{{url}} 的哈希为 {{actual}}，预期为 {{expected}}"
+          "modelsSha256Mismatch": "{{url}} 的哈希为 {{actual}}，预期为 {{expected}}",
+          "licenseMismatch": "{{url}} 处的许可证文本哈希为 {{actual}}，而目录列出的是 {{expected}}",
+          "aiModelAndVram": "--ai-model 和 --ai-for-vram 以两种方式选择模型；请只给出其中一个"
         }
       },
       "bws": {
@@ -3390,6 +3411,7 @@
       "backupUpload": "通过客户端侧的 rsync 发送本地镜像文件，并在本地配置中登记仓库；远程执行端看不到该文件。请不要加 --proxy 运行。",
       "clusterKubeconfig": "将 kubeconfig 缓存到本地权限为 0600 的文件并输出其路径；远程执行端会把文件写到它自己的磁盘上。请不要加 --proxy 运行。",
       "interactive": "需要终端，或自身不会结束 (交互式 shell、编辑器、隧道、流或守护进程)，因此无头执行端无法运行。请不要加 --proxy 运行。",
+      "machineEnrol": "使用在调用方终端输入的首次接触密码登录，并将主机密钥固定到调用方的配置中；执行器两者都没有。请不带 --proxy 运行。",
       "machineAccessPush": "根据调用方的访问密钥重写谁可以登录该机器；执行端从不改写自己用来连接的访问权限，而且会推送它自己配置中的密钥。请不要加 --proxy 运行。",
       "machineInfraTlsPull": "它的作用是把机器的 acme.json 写入调用方的本地配置；远程执行端会把它写入自己的配置。请不要加 --proxy 运行。",
       "repoAdminOrphanDelete": "拒绝调用方能读取的任一配置仍然引用的 GUID；远程执行端只检查它自己的配置，可能删除调用方配置所引用的镜像。请不要加 --proxy 运行。",

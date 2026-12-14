@@ -1709,6 +1709,20 @@
           "noKeys": "\"{{name}}\" に紐付けられたアクセスキーはありません",
           "path": "\"{{name}}\" 上のユーザー {{user}} の authorized_keys (~/.ssh/authorized_keys)"
         }
+      },
+      "enrol": {
+        "descriptionShort": "マシンを登録する: パスワードでのログイン1回で信頼行をインストールします",
+        "description": "マシンへの初回接続です。パスワードで1度ログインし、renet経由で組織のSSH信頼行をインストールし、ホストキーを固定して、パスワードを破棄します。オーナーと管理者向けで、他のメンバー向けの承認はまだ利用できません。",
+        "optionUser": "初回接続のログインユーザー",
+        "optionRole": "組織でのあなたのロール (owner、admin、member)",
+        "optionNoticeFile": "インストールする署名付きSSH通知のパス",
+        "passwordMissing": "パスワードが指定されていないか、すでに使用済みです。--password-envで指定した変数を設定するか、ターミナルで実行して入力を求めてください",
+        "noticeMissing": "--notice-fileは必須です",
+        "approvalUnavailable": "登録の承認申請はまだ利用できません",
+        "success": "マシン \"{{name}}\" を登録しました",
+        "pending": "登録は承認待ちです (リクエスト {{id}})",
+        "optionPasswordEnv": "初回接続のパスワードを、入力を求める代わりにこの環境変数から読み取ります",
+        "passwordPrompt": "初回接続のパスワード (1回だけ使用され、保存されません)"
       }
     },
     "mcp": {
@@ -2888,7 +2902,12 @@
         "pulling": "{{image}} ({{platform}}) を pull しています",
         "saving": "{{image}} を {{file}} に保存しています",
         "optionNoModels": "検知モデルをバンドルに含めない",
+        "optionNoAi": "オンプレミスのAIモデルをバンドルに含めません",
+        "optionAiModel": "全ティアではなく、<id>:<quant>形式で1つのAIモデルを同梱します",
+        "optionAiForVram": "このGB数のVRAMを持つGPUが処理できるAIモデルを同梱します",
         "fetchingModels": "安定版の検知モデルをダウンロードしています",
+        "fetchingAi": "署名付きAIモデルカタログとそのモデルをダウンロードして検証しています",
+        "noCatalogKey": "このCLIにはAIカタログキーがまだ固定されていないため、バンドルにAIモデルは含まれません",
         "signer": "バンドル署名者のフィンガープリント: {{fingerprint}}。エアギャップ側で --signer として渡してください。バンドルとは別の経路で届けます。",
         "written": "バンドルを {{dir}} に書き出しました ({{arch}})",
         "errors": {
@@ -2915,7 +2934,9 @@
           "signerMismatch": "バンドルは鍵 {{actual}} で署名されており、指定の --signer {{expected}} とは異なります",
           "badSignature": "manifest.sig は manifest.json に対する署名者の署名ではありません",
           "modelsShape": "モデルファイル {{file}} が想定の形式ではありません",
-          "modelsSha256Mismatch": "{{url}} のハッシュは {{actual}} で、期待値は {{expected}} でした"
+          "modelsSha256Mismatch": "{{url}} のハッシュは {{actual}} で、期待値は {{expected}} でした",
+          "licenseMismatch": "{{url}} のライセンステキストのハッシュは {{actual}} でしたが、カタログでは {{expected}} です",
+          "aiModelAndVram": "--ai-modelと--ai-for-vramはモデルを2通りで指定します。どちらか一方だけを指定してください"
         }
       },
       "bws": {
@@ -3390,6 +3411,7 @@
       "backupUpload": "ローカルのイメージファイルをクライアント側の rsync で送信し、ローカルの設定にリポジトリを登録します。リモート実行側はそのファイルを参照できません。--proxy なしで実行してください。",
       "clusterKubeconfig": "kubeconfig をローカルの 0600 ファイルにキャッシュし、そのパスを出力します。リモート実行側ではファイルがその実行側のディスクに書き込まれます。--proxy なしで実行してください。",
       "interactive": "端末が必要、または自力では終了しません (対話シェル、エディター、トンネル、ストリーム、デーモン)。そのためヘッドレスの実行側では実行できません。--proxy なしで実行してください。",
+      "machineEnrol": "呼び出し側のターミナルで入力した初回接続のパスワードでログインし、ホストキーを呼び出し側の設定に固定します。エグゼキューターにはどちらもありません。--proxyなしで実行してください。",
       "machineAccessPush": "呼び出し元のアクセスキーに基づいて、マシンにログインできる対象を書き換えます。実行側は自分が接続に使っているアクセスを書き換えることはなく、自分の設定のキーをプッシュしてしまいます。--proxy なしで実行してください。",
       "machineInfraTlsPull": "実際の動作はマシンの acme.json を呼び出し元のローカル設定に書き込むことです。リモート実行側では自分の設定に書き込まれます。--proxy なしで実行してください。",
       "repoAdminOrphanDelete": "呼び出し元が読み取れるいずれかの設定がまだ参照している GUID は拒否します。リモート実行側は自分の設定だけを確認し、呼び出し元の設定が参照しているイメージを削除しかねません。--proxy なしで実行してください。",

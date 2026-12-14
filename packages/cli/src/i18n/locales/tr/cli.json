@@ -1709,6 +1709,20 @@
           "noKeys": "\"{{name}}\" makinesine bağlı erişim anahtarı yok",
           "path": "\"{{name}}\" üzerinde {{user}} kullanıcısının authorized_keys dosyası (~/.ssh/authorized_keys)"
         }
+      },
+      "enrol": {
+        "descriptionShort": "Makineyi kaydet: tek bir parola girişi güven satırını kurar",
+        "description": "Bir makineyle ilk temas. Parolayla bir kez oturum açar, kuruluşun SSH güven satırını renet üzerinden kurar, ana makine anahtarını sabitler ve parolayı unutur. Sahipler ve yöneticiler içindir; diğer üyeler için onay henüz kullanılamıyor.",
+        "optionUser": "İlk temas oturum açma kullanıcısı",
+        "optionRole": "Kuruluştaki rolünüz (owner, admin veya member)",
+        "optionNoticeFile": "Kurulacak imzalı SSH bildiriminin yolu",
+        "passwordMissing": "Parola verilmedi veya zaten kullanıldı; --password-env ile adlandırılan değişkeni ayarlayın ya da sorulması için bir terminalde çalıştırın",
+        "noticeMissing": "--notice-file gereklidir",
+        "approvalUnavailable": "Kayıt için onay istemek henüz kullanılamıyor",
+        "success": "\"{{name}}\" makinesi kaydedildi",
+        "pending": "Kayıt bir onay bekliyor (istek {{id}})",
+        "optionPasswordEnv": "İlk temas parolasını sormak yerine bu ortam değişkeninden oku",
+        "passwordPrompt": "İlk temas parolası (bir kez kullanılır, asla saklanmaz)"
       }
     },
     "mcp": {
@@ -2888,7 +2902,12 @@
         "pulling": "{{image}} çekiliyor ({{platform}})",
         "saving": "{{image}}, {{file}} dosyasına kaydediliyor",
         "optionNoModels": "Algılama modellerini paketin dışında bırak",
+        "optionNoAi": "Yerel yapay zekâ modellerini pakete dahil etme",
+        "optionAiModel": "Tüm katmanlar yerine <id>:<quant> biçiminde tek bir yapay zekâ modeli ekle",
+        "optionAiForVram": "Bu kadar GB VRAM'e sahip bir GPU'nun çalıştırdığı yapay zekâ modelini ekle",
         "fetchingModels": "Kararlı algılama modelleri indiriliyor",
+        "fetchingAi": "İmzalı yapay zekâ model kataloğu ve modelleri indirilip doğrulanıyor",
+        "noCatalogKey": "Bu CLI'da henüz sabitlenmiş bir yapay zekâ katalog anahtarı yok, bu yüzden paket yapay zekâ modeli içermiyor",
         "signer": "Paket imzalayıcısının parmak izi: {{fingerprint}}. Bunu hava boşluklu tarafta --signer olarak verin, paketten farklı bir yoldan taşıyın.",
         "written": "Paket {{dir}} dizinine yazıldı ({{arch}})",
         "errors": {
@@ -2915,7 +2934,9 @@
           "signerMismatch": "Paket {{actual}} anahtarıyla imzalanmış, verilen --signer {{expected}} ile değil",
           "badSignature": "manifest.sig, imzalayıcının manifest.json üzerindeki imzası değil",
           "modelsShape": "{{file}} model dosyası beklenen biçimde değil",
-          "modelsSha256Mismatch": "{{url}} için özet {{actual}} çıktı, beklenen {{expected}}"
+          "modelsSha256Mismatch": "{{url}} için özet {{actual}} çıktı, beklenen {{expected}}",
+          "licenseMismatch": "{{url}} adresindeki lisans metninin özeti {{actual}} çıktı, katalog {{expected}} diyor",
+          "aiModelAndVram": "--ai-model ve --ai-for-vram modeli iki yolla seçer; yalnızca birini verin"
         }
       },
       "bws": {
@@ -3390,6 +3411,7 @@
       "backupUpload": "Yerel bir imaj dosyasını istemci tarafı bir rsync ile gönderir ve depoyu yerel yapılandırmaya kaydeder; uzak bir yürütücü bu dosyayı göremez. --proxy olmadan çalıştırın.",
       "clusterKubeconfig": "kubeconfig'i yerel bir 0600 dosyasına önbelleğe alır ve bu yolu yazdırır; uzak bir yürütücü dosyayı kendi diskine yazardı. --proxy olmadan çalıştırın.",
       "interactive": "Bir terminal gerektirir veya kendiliğinden hiç bitmez (etkileşimli kabuk, düzenleyici, tünel, akış veya daemon), bu yüzden arayüzsüz bir yürütücü çalıştıramaz. --proxy olmadan çalıştırın.",
+      "machineEnrol": "Çağıranın terminalinde yazılan ilk temas parolasıyla oturum açar ve ana makine anahtarını çağıranın yapılandırmasına sabitler; bir yürütücüde bunların hiçbiri yoktur. --proxy olmadan çalıştırın.",
       "machineAccessPush": "Makineye kimlerin giriş yapabileceğini ÇAĞIRANIN erişim anahtarlarından yeniden yazar; bir yürütücü bağlandığı erişimi asla yeniden yazmaz ve kendi yapılandırmasının anahtarlarını iterdi. --proxy olmadan çalıştırın.",
       "machineInfraTlsPull": "Etkisi, makinenin acme.json dosyasını çağıranın yerel yapılandırmasına yazmaktır; uzak bir yürütücü bunu kendi yapılandırmasına yazardı. --proxy olmadan çalıştırın.",
       "repoAdminOrphanDelete": "ÇAĞIRANIN okuyabildiği herhangi bir yapılandırmanın hâlâ andığı bir GUID'i reddeder; uzak bir yürütücü kendi yapılandırmalarına bakar ve çağıranın yapılandırmasının andığı bir imajı silebilirdi. --proxy olmadan çalıştırın.",

@@ -1709,6 +1709,20 @@
           "noKeys": "\"{{name}}\"에 연결된 액세스 키가 없습니다",
           "path": "\"{{name}}\"의 사용자 {{user}} authorized_keys (~/.ssh/authorized_keys)"
         }
+      },
+      "enrol": {
+        "descriptionShort": "머신 등록: 비밀번호 로그인 한 번으로 신뢰 줄을 설치합니다",
+        "description": "머신과의 첫 접속입니다. 비밀번호로 한 번 로그인하고, renet을 통해 조직의 SSH 신뢰 줄을 설치하고, 호스트 키를 고정한 뒤 비밀번호를 잊습니다. 소유자와 관리자용이며, 다른 구성원을 위한 승인은 아직 제공되지 않습니다.",
+        "optionUser": "첫 접속 로그인 사용자",
+        "optionRole": "조직에서의 내 역할 (owner, admin 또는 member)",
+        "optionNoticeFile": "설치할 서명된 SSH 공지의 경로",
+        "passwordMissing": "비밀번호가 주어지지 않았거나 이미 사용되었습니다. --password-env로 지정한 변수를 설정하거나 터미널에서 실행해 입력을 요청받으세요",
+        "noticeMissing": "--notice-file이 필요합니다",
+        "approvalUnavailable": "등록 승인 요청은 아직 제공되지 않습니다",
+        "success": "머신 \"{{name}}\" 등록됨",
+        "pending": "등록이 승인을 기다리고 있습니다 (요청 {{id}})",
+        "optionPasswordEnv": "첫 접속 비밀번호를 묻는 대신 이 환경 변수에서 읽습니다",
+        "passwordPrompt": "첫 접속 비밀번호 (한 번만 사용되며 저장되지 않음)"
       }
     },
     "mcp": {
@@ -2888,7 +2902,12 @@
         "pulling": "{{image}} ({{platform}}) pull 중",
         "saving": "{{image}}을(를) {{file}}에 저장 중",
         "optionNoModels": "탐지 모델을 번들에서 제외",
+        "optionNoAi": "온프레미스 AI 모델을 번들에서 제외합니다",
+        "optionAiModel": "모든 티어 대신 <id>:<quant> 형식으로 AI 모델 하나만 포함합니다",
+        "optionAiForVram": "이 GB 수의 VRAM을 가진 GPU가 서비스하는 AI 모델을 포함합니다",
         "fetchingModels": "안정 버전 탐지 모델을 다운로드하는 중",
+        "fetchingAi": "서명된 AI 모델 카탈로그와 모델을 다운로드하고 검증하는 중",
+        "noCatalogKey": "이 CLI에는 AI 카탈로그 키가 아직 고정되어 있지 않아 번들에 AI 모델이 포함되지 않습니다",
         "signer": "번들 서명자 지문: {{fingerprint}}. 에어갭 쪽에서 --signer로 전달하세요. 번들과는 다른 경로로 옮겨야 합니다.",
         "written": "번들을 {{dir}}에 썼습니다 ({{arch}})",
         "errors": {
@@ -2915,7 +2934,9 @@
           "signerMismatch": "번들은 키 {{actual}}(으)로 서명되었으며, 지정한 --signer {{expected}}와(과) 다릅니다",
           "badSignature": "manifest.sig가 manifest.json에 대한 서명자의 서명이 아닙니다",
           "modelsShape": "모델 파일 {{file}}의 형식이 예상과 다릅니다",
-          "modelsSha256Mismatch": "{{url}}의 해시는 {{actual}}이고, 기대값은 {{expected}}였습니다"
+          "modelsSha256Mismatch": "{{url}}의 해시는 {{actual}}이고, 기대값은 {{expected}}였습니다",
+          "licenseMismatch": "{{url}}의 라이선스 텍스트 해시는 {{actual}}이지만 카탈로그에는 {{expected}}로 되어 있습니다",
+          "aiModelAndVram": "--ai-model과 --ai-for-vram은 모델을 두 가지 방식으로 선택합니다. 하나만 지정하세요"
         }
       },
       "bws": {
@@ -3390,6 +3411,7 @@
       "backupUpload": "로컬 이미지 파일을 클라이언트 측 rsync로 보내고 로컬 설정에 리포지토리를 등록합니다. 원격 실행기는 그 파일을 볼 수 없습니다. --proxy 없이 실행하세요.",
       "clusterKubeconfig": "kubeconfig를 로컬의 0600 파일에 캐시하고 그 경로를 출력합니다. 원격 실행기는 파일을 자기 디스크에 기록하게 됩니다. --proxy 없이 실행하세요.",
       "interactive": "터미널이 필요하거나 스스로 끝나지 않습니다 (대화형 셸, 편집기, 터널, 스트림, 데몬). 그래서 헤드리스 실행기는 실행할 수 없습니다. --proxy 없이 실행하세요.",
+      "machineEnrol": "호출자의 터미널에서 입력한 첫 접속 비밀번호로 로그인하고 호스트 키를 호출자의 설정에 고정합니다. 실행기는 둘 다 가지고 있지 않습니다. --proxy 없이 실행하세요.",
       "machineAccessPush": "호출자의 액세스 키를 기준으로 머신에 로그인할 수 있는 대상을 다시 씁니다. 실행기는 자신이 접속에 쓰는 액세스를 바꾸지 않으며, 자기 설정의 키를 푸시하게 됩니다. --proxy 없이 실행하세요.",
       "machineInfraTlsPull": "실제 동작은 머신의 acme.json을 호출자의 로컬 설정에 기록하는 것입니다. 원격 실행기는 자기 설정에 기록하게 됩니다. --proxy 없이 실행하세요.",
       "repoAdminOrphanDelete": "호출자가 읽을 수 있는 설정 중 하나라도 아직 이름을 올린 GUID는 거부합니다. 원격 실행기는 자기 설정만 확인하므로 호출자의 설정이 쓰는 이미지를 삭제할 수 있습니다. --proxy 없이 실행하세요.",
