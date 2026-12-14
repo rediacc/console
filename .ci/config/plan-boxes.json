@@ -4706,12 +4706,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 19,
+      "open": 3,
+      "done": 20,
       "open_sigs": [
         "1fc992df",
         "31a903ee",
-        "8d218ccc",
         "d5789763"
       ],
       "done_sigs": [
@@ -4725,6 +4724,7 @@
         "650c4e79",
         "7428fa28",
         "77f740eb",
+        "8d218ccc",
         "8e7a76f5",
         "afa91934",
         "b589c4ea",

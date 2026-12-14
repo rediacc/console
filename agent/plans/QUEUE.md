@@ -424,8 +424,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 25 of 203.
-- Boxes done: 2566 of 3407 (75%).
-- Boxes open: 841.
+- Boxes done: 2567 of 3407 (75%).
+- Boxes open: 840.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -443,7 +443,7 @@ Promoted, from the plan files:
 | 12 | PLAN-free-license.md | 12/13 | 1 open |
 | 13 | PLAN-backup-integrity.md | 53/56 | 3 open |
 | 14 | PLAN-backup-critical-tier.md | 49/51 | 2 open |
-| 15 | PLAN-rediaccfile-unprivileged.md | 19/23 | 4 open |
+| 15 | PLAN-rediaccfile-unprivileged.md | 20/23 | 3 open |
 | 16 | PLAN-worktree-lease.md | 15/16 | 1 open |
 | 17 | PLAN-tick-tracking.md | 13/15 | 2 open |
 | 18 | PLAN-renet-down-before-kill.md | 13/15 | 2 open |
