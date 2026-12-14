@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ja
-sourceHash: "18420e7e33cfeb06"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b8b4753d2bab81c4"
+sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 ---
 
 # 要件
@@ -67,6 +67,15 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 ### セットアップでインストールされるもの
 
 `rdc machine setup`は、Docker、containerd、cryptsetup、`renet`バイナリをインストールします。手動でインストールする必要があるものはありません。`--offline`を指定した場合は、Dockerとそのツールが、すでに存在している必要があります。
+
+**複数のマシン。** まずは1台のサーバーで十分です。それを超えて広げるには、最大4つの手順があり、どれも任意です。
+
+1. **1台のサーバー。** `rdc machine setup`は、ローカルのデータストアを作成します。サーバー自身のディスク上にある、ファイルベースのbtrfsファイルシステムです。[データストア](/ja/docs/setup-datastore)を参照してください。
+2. **複数のサーバー。** `rdc repo push <repo> --to <machine>`は、リポジトリを別のサーバーへコピーし、`rdc repo migrate <repo> --to <machine>`は、動かしたまま移します。[マシン間のコピー](/ja/docs/backup-restore-machine-copy)と[リポジトリを移行する](/ja/docs/repositories-migrate)を参照してください。
+3. **共有ストレージ。** 外部のCephクラスター上のデータストアは、データを多数のディスクとマシンに分散します。同時にデータストアを保持するのは1台のマシンで、`rdc datastore attach <datastore> --to <machine>`で別のマシンへ移せるため、故障したマシンのストレージを引き継げます(`--force`は、きれいに手放さなかった保持元を遮断します)。[Cephで共有ストレージを使う](/ja/docs/setup-datastore#use-ceph-for-shared-storage)を参照してください。
+4. **クラスター。** `rdc cluster create`は、Kubernetes(k3s)クラスターを構築します。ボリュームがCeph上にあれば、`rdc cluster fork`と`rdc cluster migrate`で、稼働中のクラスター全体を、同じCephストレージ上のほかのマシンへコピーまたは移動できます。[Kubernetes](/ja/docs/kubernetes)と[Kubernetesクラスター](/ja/docs/kubernetes-clusters)を参照してください。
+
+クラスター内の各マシンは、フローティングライセンスを1つ使います。[マシンスロットとクラスター](/ja/docs/subscription-licensing-slots#clusters)を参照してください。
 
 ## ローカルの仮想マシン
 
