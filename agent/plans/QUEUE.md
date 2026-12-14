@@ -424,8 +424,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 26 of 203.
-- Boxes done: 2581 of 3407 (75%).
-- Boxes open: 826.
+- Boxes done: 2582 of 3407 (75%).
+- Boxes open: 825.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -600,7 +600,7 @@ Promoted, from the plan files:
 | 169 | PLAN-app-chrome.md | 7/9 | 2 open |
 | 170 | PLAN-ui-themes.md | 6/6 | done |
 | 171 | PLAN-run-result-store.md | 7/7 | done |
-| 172 | PLAN-chat-surface.md | 4/14 | 10 open |
+| 172 | PLAN-chat-surface.md | 5/14 | 9 open |
 | 173 | PLAN-sma-foundation.md | 8/12 | 4 open |
 | 174 | PLAN-sma-security-first.md | 8/10 | 2 open |
 | 175 | PLAN-sma-guardrails.md | 9/26 | 17 open |
