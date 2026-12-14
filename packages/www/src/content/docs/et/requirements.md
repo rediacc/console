@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: et
-sourceHash: "18420e7e33cfeb06"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b8b4753d2bab81c4"
+sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 ---
 
 # Nõuded
@@ -67,6 +67,15 @@ Seadistus ei paigalda kohandatud SELinuxi poliitikat ega AppArmori profiili. Hoi
 ### Seadistusega paigaldatu
 
 `rdc machine setup` paigaldab Dockeri, containerd'i, cryptsetupi ja binaarfaili `renet`. Ühtegi neist pole vaja käsitsi paigaldada. Lipuga `--offline` peavad Docker ja selle tööriistad juba olemas olema.
+
+**Rohkem kui üks masin.** Alustamiseks piisab ühest serverist. Sellest kaugemale kasvamine võtab kuni neli sammu, kõik valikulised:
+
+1. **Üks server.** `rdc machine setup` loob kohaliku andmehoidla, failipõhise btrfs-failisüsteemi serveri enda kettal. Vaata [Andmehoidlad](/et/docs/setup-datastore).
+2. **Mitu serverit.** `rdc repo push <repo> --to <machine>` kopeerib hoidla teise serverisse ja `rdc repo migrate <repo> --to <machine>` viib selle sinna, samal ajal kui see töötab edasi. Vaata [Masinatevahelised koopiad](/et/docs/backup-restore-machine-copy) ja [Hoidla migreerimine](/et/docs/repositories-migrate).
+3. **Jagatud salvestus.** Välise Cephi klastri andmehoidla jaotab oma andmed paljude ketaste ja masinate vahel. Seda hoiab korraga üks masin ning `rdc datastore attach <datastore> --to <machine>` viib selle teisele, nii et rikkis masina salvestuse saab üle võtta (`--force` blokeerib hoidja, kes seda puhtalt ei loovutanud). Vaata [Cephi kasutamine jagatud salvestuseks](/et/docs/setup-datastore#cephi-kasutamine-jagatud-salvestuseks).
+4. **Klastrid.** `rdc cluster create` ehitab Kubernetese (k3s) klastri. Kui selle köited on Cephis, kopeerivad `rdc cluster fork` ja `rdc cluster migrate` terve töötava klastri teistele samas Cephi salvestuses olevatele masinatele või viivad selle sinna. Vaata [Kubernetes](/et/docs/kubernetes) ja [Kubernetese klastrid](/et/docs/kubernetes-clusters).
+
+Iga klastri masin kasutab ühte ujuvat litsentsi. Vaata [Masinapesad ja klastrid](/et/docs/subscription-licensing-slots#klastrid).
 
 ## Kohalikud virtuaalmasinad
 

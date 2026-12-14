@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: et
-sourceHash: "da431d9a5449310c"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "7ffde01b9485581f"
+sourceCommit: "879f55282c54db448d05af356d2527a8995f861f"
 ---
 
 Rediacc töötab kliendi enda masinatel. Hoidla andmed jäävad nendesse masinatesse hargnemiste, varukoopiate ja juurutuste ajal ning klient on nende nii vastutav kui volitatud töötleja. Selle jaotise lehed vastendavad Rediacci tehnilisi võimekusi konkreetsetele regulatsioonidele, koos linkidega ametlikule tekstile.
@@ -36,7 +36,7 @@ Iga raamistiku leht vastendub tagasi samadele võimekustele.
 - **Eraldatus.** Iga hoidla töötab oma Dockeri deemonis oma võrguga, seega erinevate hoidlate konteinerid omavahel ei suhtle.
 - **Kohalikud hargnemised.** `rdc repo fork` teeb kirjutamisel kopeeriva koopia samas masinas, ilma võrguedastuseta.
 - **Krüptitud varukoopia.** `rdc repo push` ja `rdc repo pull` liigutavad krüptitud köiteid SSH kaudu. Vaata [Varunduse sihtkohad](/et/docs/backup-destinations).
-- **Auditilogi.** Autentimine, API tokenid, konfiguratsioonisalve toimingud, litsentsimine ja CLI masinatoimingud salvestatakse. Organisatsiooni administraatorid loevad ja ekspordivad neid portaali tegevuslehelt.
+- **Auditilogi.** Autentimine, API tokenid, konfiguratsioonisalve toimingud, litsentsimine ja CLI masinatoimingud salvestatakse. Organisatsiooni administraatorid loevad neid portaali tegevuslehelt; eksport antakse taotluse korral toe kaudu.
 - **Valikuline konfiguratsioonisalv.** Konfiguratsioonid krüptitakse kliendis enne üleslaadimist ja server hoiab ainult šifritesti. Vaata [Konfiguratsioonisalv](/et/docs/config-storage).
 - **Intsidenditõendid.** Tasulised plaanid lisavad hoidlapõhised võrguvoo kirjed, uurimise ajajoone ja intsidendikellad. Vaata [Intsidentidele reageerimine](/et/docs/incident-response).
 
