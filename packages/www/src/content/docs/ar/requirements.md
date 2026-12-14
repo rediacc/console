@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ar
-sourceHash: "18420e7e33cfeb06"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b8b4753d2bab81c4"
+sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 ---
 
 # المتطلبات
@@ -67,6 +67,15 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 ### ما يثبّته الإعداد
 
 يثبّت `rdc machine setup` كلاً من Docker وcontainerd وcryptsetup والملف التنفيذي `renet`. لا يحتاج أي منها إلى تثبيت يدوي. ومع `--offline`، يجب أن يكون Docker وأدواته موجودة أصلاً.
+
+**أكثر من جهاز واحد.** يكفي خادم واحد للبدء. والتوسع بعده يمر بما يصل إلى أربع خطوات، كل منها اختيارية:
+
+1. **خادم واحد.** ينشئ `rdc machine setup` مخزن بيانات محلياً، أي نظام ملفات btrfs مدعوماً بملف على قرص الخادم نفسه. راجع [مخازن البيانات](/ar/docs/setup-datastore).
+2. **عدة خوادم.** ينسخ `rdc repo push <repo> --to <machine>` مستودعاً إلى خادم آخر، وينقله `rdc repo migrate <repo> --to <machine>` إلى هناك وهو يواصل العمل. راجع [النسخ من جهاز إلى جهاز](/ar/docs/backup-restore-machine-copy) و[ترحيل مستودع](/ar/docs/repositories-migrate).
+3. **تخزين مشترك.** يوزع مخزن البيانات على عنقود Ceph خارجي بياناته على أقراص وأجهزة كثيرة. يحمله جهاز واحد في كل مرة، وينقله `rdc datastore attach <datastore> --to <machine>` إلى جهاز آخر، فيمكن لجهاز آخر أن يتولى تخزين جهاز تعطل (ويعزل `--force` الحامل الذي لم يتخلَّ عنه بشكل سليم). راجع [استخدام Ceph لتخزين مشترك](/ar/docs/setup-datastore#استخدام-ceph-لتخزين-مشترك).
+4. **العناقيد.** ينشئ `rdc cluster create` عنقود Kubernetes (k3s). ومع وجود وحدات تخزينه على Ceph، ينسخ `rdc cluster fork` و`rdc cluster migrate` عنقوداً كاملاً يعمل أو ينقلانه إلى أجهزة أخرى على تخزين Ceph نفسه. راجع [Kubernetes](/ar/docs/kubernetes) و[عناقيد Kubernetes](/ar/docs/kubernetes-clusters).
+
+يستخدم كل جهاز في العنقود ترخيصاً عائماً واحداً. راجع [خانات الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots#العناقيد).
 
 ## الأجهزة الافتراضية المحلية
 
