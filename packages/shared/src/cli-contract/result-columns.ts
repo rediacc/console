@@ -128,7 +128,9 @@ export function assertResultColumnKeys(
   for (const key of Object.keys(sets)) {
     const path = commandPathOf(key);
     if (!pathKeys.has(path)) {
-      throw new Error(`result-columns: "${key}" names no command ("${path}" is not in the contract)`);
+      throw new Error(
+        `result-columns: "${key}" names no command ("${path}" is not in the contract)`
+      );
     }
   }
 }

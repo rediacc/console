@@ -78,7 +78,13 @@ const sha256 = (value: string) => createHash('sha256').update(canonicalJson(valu
 const { registerRepoSecretCommands } = await import('../repo-secret.js');
 const { Command } = await import('commander');
 
-const AGENT_KEYS = ['REDIACC_AGENT', 'CLAUDECODE', 'GEMINI_CLI', 'COPILOT_CLI', 'CURSOR_TRACE_ID'] as const;
+const AGENT_KEYS = [
+  'REDIACC_AGENT',
+  'CLAUDECODE',
+  'GEMINI_CLI',
+  'COPILOT_CLI',
+  'CURSOR_TRACE_ID',
+] as const;
 const CONFIG_ID = '00000000-0000-0000-0000-0000000000a1';
 const OLD_VALUE = 'old-SECRET-7d1e-value';
 const NEW_VALUE = 'new-SECRET-4b2a-value';

@@ -69,27 +69,54 @@ async function getJson(
 }
 
 function fallback(provider: CatalogProvider, reason: string): ProviderCatalog {
-  return { ...structuredClone(FALLBACK_CATALOGS[provider]), source: 'fallback', fallbackReason: reason };
+  return {
+    ...structuredClone(FALLBACK_CATALOGS[provider]),
+    source: 'fallback',
+    fallbackReason: reason,
+  };
 }
 
-async function fetchSigned(provider: 'aws' | 'azure', options: FetchCatalogOptions): Promise<ProviderCatalog> {
+async function fetchSigned(
+  provider: 'aws' | 'azure',
+  options: FetchCatalogOptions
+): Promise<ProviderCatalog> {
   const credentials = options.credentials ?? {};
   const fetchImpl = options.fetchImpl ?? (globalThis.fetch as unknown as FetchLike | undefined);
   if (provider === 'aws' && !(credentials.accessKeyId && credentials.secretAccessKey)) {
     return fallback(provider, 'access key and secret required');
   }
-  if (provider === 'azure' && !(credentials.subscriptionId && (credentials.token || (credentials.tenantId && credentials.clientId && credentials.clientSecret)))) {
+  if (
+    provider === 'azure' &&
+    !(
+      credentials.subscriptionId &&
+      (credentials.token ||
+        (credentials.tenantId && credentials.clientId && credentials.clientSecret))
+    )
+  ) {
     return fallback(provider, 'subscription id and access token or client credentials required');
   }
   if (!fetchImpl) return fallback(provider, 'no fetch available');
   try {
     let lists: { regions: CatalogRegion[]; sizes: CatalogSize[]; images: CatalogImage[] };
     if (provider === 'aws') {
-      const ctx = { credentials, fetchImpl, region: options.queryRegion ?? DEFAULT_AWS_QUERY_REGION, now: (options.now ?? (() => new Date()))() };
-      const [regions, sizes, images] = await Promise.all([awsRegions(ctx), awsSizes(ctx), awsImages(ctx)]);
+      const ctx = {
+        credentials,
+        fetchImpl,
+        region: options.queryRegion ?? DEFAULT_AWS_QUERY_REGION,
+        now: (options.now ?? (() => new Date()))(),
+      };
+      const [regions, sizes, images] = await Promise.all([
+        awsRegions(ctx),
+        awsSizes(ctx),
+        awsImages(ctx),
+      ]);
       lists = { regions, sizes, images };
     } else {
-      lists = await azureLists({ credentials, fetchImpl, location: options.queryRegion ?? DEFAULT_AZURE_QUERY_REGION });
+      lists = await azureLists({
+        credentials,
+        fetchImpl,
+        location: options.queryRegion ?? DEFAULT_AZURE_QUERY_REGION,
+      });
     }
     if (lists.regions.length === 0 || lists.sizes.length === 0) throw new Error('empty list');
     return { provider, source: 'live', ...lists };
