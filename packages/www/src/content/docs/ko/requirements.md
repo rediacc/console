@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ko
-sourceHash: "18420e7e33cfeb06"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b8b4753d2bab81c4"
+sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 ---
 
 # 요구 사항
@@ -67,6 +67,15 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 ### 설정이 설치하는 것
 
 `rdc machine setup`은 Docker, containerd, cryptsetup, `renet` 바이너리를 설치합니다. 어느 것도 직접 설치할 필요가 없습니다. `--offline`을 쓰면 Docker와 도구가 이미 있어야 합니다.
+
+**머신이 둘 이상일 때.** 시작하려면 서버 한 대로 충분합니다. 그 이상으로 키우려면 최대 네 단계를 거치며, 각 단계는 선택 사항입니다.
+
+1. **서버 한 대.** `rdc machine setup`은 서버 자체 디스크 위의 파일 기반 btrfs 파일 시스템인 로컬 데이터스토어를 만듭니다. [데이터스토어](/en/docs/setup-datastore)를 참고하세요.
+2. **서버 여러 대.** `rdc repo push <repo> --to <machine>`은 리포지토리를 다른 서버로 복사하고, `rdc repo migrate <repo> --to <machine>`은 실행 중인 상태로 그 서버에 옮깁니다. [머신 간 복사](/en/docs/backup-restore-machine-copy)와 [리포지토리 마이그레이션](/en/docs/repositories-migrate)을 참고하세요.
+3. **공유 스토리지.** 외부 Ceph 클러스터의 데이터스토어는 데이터를 여러 디스크와 머신에 분산합니다. 한 번에 한 머신이 이를 보유하며, `rdc datastore attach <datastore> --to <machine>`으로 다른 머신에 옮길 수 있어서 고장 난 머신의 스토리지를 넘겨받을 수 있습니다(`--force`는 깔끔하게 놓지 않은 보유자를 격리합니다). [공유 스토리지에 Ceph 사용](/en/docs/setup-datastore#use-ceph-for-shared-storage)을 참고하세요.
+4. **클러스터.** `rdc cluster create`는 Kubernetes(k3s) 클러스터를 만듭니다. 볼륨이 Ceph에 있으면 `rdc cluster fork`와 `rdc cluster migrate`로 실행 중인 클러스터 전체를 같은 Ceph 스토리지의 다른 머신으로 복사하거나 옮길 수 있습니다. [Kubernetes](/en/docs/kubernetes)와 [Kubernetes 클러스터](/en/docs/kubernetes-clusters)를 참고하세요.
+
+클러스터의 각 머신은 플로팅 라이선스 하나를 사용합니다. [머신 슬롯과 클러스터](/en/docs/subscription-licensing-slots#clusters)를 참고하세요.
 
 ## 로컬 가상 머신
 
