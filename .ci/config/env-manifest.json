@@ -986,6 +986,7 @@
       "REDIACC_KEY_USAGE_PROBE",
       "REDIACC_LEASE_TMP_BASE",
       "REDIACC_MCP_JOB_WAIT_INTERVAL_MS",
+      "REDIACC_MCP_REGISTRY_TARGET",
       "REDIACC_PROC_BACKEND",
       "REDIACC_PROXY_HEARTBEAT_MS",
       "REDIACC_SMOKE_DOH_URL",
@@ -1045,6 +1046,7 @@
       "TMP_CAPACITY_MIN_FREE_INODES",
       "TRACE",
       "TRACE_HONEST_FREE_BYTES",
+      "TRACE_HONEST_MODULE",
       "TRACKED_CRED_ROOT",
       "TRACKED_GLOB_SANDBOX",
       "TRANSLATION_FRESHNESS_CHANGED_FILES",
@@ -1515,7 +1517,6 @@
       "PYTEST_XDIST_WORKER",
       "RDC_BINARY",
       "REDIACC_BWS_PROFILES",
-      "REDIACC_CAP_PROBE_ROOT",
       "REDIACC_CI_REGOLDEN",
       "REDIACC_CI_REGOLDEN_ONLY",
       "REDIACC_DEV_BIND",
@@ -4814,9 +4815,6 @@
       ],
       ".claude/rediacc_hooks/guards/block_review_file_shell_write.py": [
         "REDIACC_REVIEW_STDIN_PROCFS"
-      ],
-      ".claude/rediacc_hooks/guards/block_uncapped_heavy_run.py": [
-        "REDIACC_CAP_PROBE_ROOT"
       ],
       ".claude/rediacc_hooks/guards/block_unproven_bulk_transform.py": [
         "WORKLIST_BULK_FILE_THRESHOLD"
