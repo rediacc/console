@@ -421,9 +421,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 26 of 203.
-- Boxes done: 2567 of 3407 (75%).
-- Boxes open: 840.
+- Plans done: 25 of 203.
+- Boxes done: 2566 of 3407 (75%).
+- Boxes open: 841.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -433,7 +433,7 @@ Promoted, from the plan files:
 | 4 | PLAN-gpu-device-grants.md | 13/14 | 1 open |
 | 5 | PLAN-proxy-cd-six-targets.md | 30/31 | 1 open |
 | 6 | PLAN-tested-on-bench.md | 18/20 | 2 open |
-| 7 | PLAN-backup-restore-path.md | 10/10 | done |
+| 7 | PLAN-backup-restore-path.md | 9/10 | 1 open |
 | 8 | PLAN-production-key-only.md | 15/17 | 2 open |
 | 9 | PLAN-detached-jobs.md | 33/41 | 8 open |
 | 10 | PLAN-backup-local-image.md | 12/14 | 2 open |
