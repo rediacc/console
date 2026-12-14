@@ -22,4 +22,4 @@ Body-Sig: 47ea7890c0d5932a
 Anchor: in-diff
 Claim: WC2 is ticked [x] although its written accept (npx vitest run scripts/ci-runner/__tests__/verify-changed.test.ts via lease_weight) was not run; the tick at line 38 substitutes npx tsx, so the box is closed against a different command than the one the plan names.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | the written accept cannot run anywhere: vitest.config.mjs:12 makes a vitest run at the repository root fail at startup by design, and scripts/ci-runner/__tests__/verify-changed.test.ts is a tsx script, run as such by package.json:95 (check:ci-runner-selftest); the tick ran that same file the way CI runs it, rc=0, 94 PASS | d778be9d 2026-12-14T14:41:36Z
