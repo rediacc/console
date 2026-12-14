@@ -1,8 +1,11 @@
 /**
- * for-ceos, row `cleanRestore`: after an attack, the restore skips the newer backups (they may already hold the
- * attacker's changes) for the last clean one, which comes back as a new copy and is checked before it goes live.
- * Source: agent/plans/PLAN-backup-program.md (restore as a new copy; snapshots climb unverified, verified, proven).
- * Rows review r3: legend cut to three lines; one restore arrow (flow), kit blocks on one time line.
+ * for-ceos, row `cleanRestore`: after an attack the newest backups may already hold the attacker's changes, so an
+ * earlier, clean one is chosen; the restore is a new copy, checked for health before it goes live. Drawn as the choice
+ * a CEO signs off: the newest backup is refused, the last clean one comes back as a checked copy. Source:
+ * agent/plans/PLAN-backup-program.md (restore as a new copy, health-checked).
+ * Rows review r4: for-ceos r1 repeated rapid-recovery r1 (snapshots on a time line, the attack, the drop to a copy).
+ * The CEO angle is the decision, not the time line: two candidates, one refused, one restored. rapid-recovery keeps
+ * the time line. Level 2: `denied` stops before the copy with a stop mark; the restore is `restores`; check 24 units.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -11,37 +14,56 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
-    // The backups in time, oldest left.
-    { id: 'time', kind: 'axis', x: 16, y: 64, w: 368, role: 'neutral' },
-    { id: 'backup-1', kind: 'block', x: 32, y: 44, role: 'neutral' },
-    { id: 'backup-2', kind: 'block', x: 80, y: 44, role: 'neutral' },
-    { id: 'last-clean', kind: 'block', x: 128, y: 44, role: 'neutral', strong: true },
-    // The attack, and the newer backups that already hold it.
-    { id: 'attack', kind: 'line', x: 176, y: 32, to: [{ x: 176, y: 96 }], role: 'danger' },
-    { id: 'backup-4', kind: 'block', x: 216, y: 44, role: 'danger' },
-    { id: 'backup-5', kind: 'block', x: 264, y: 44, role: 'danger' },
-    { id: 'backup-6', kind: 'block', x: 312, y: 44, role: 'danger' },
-    // The restore: a new copy of the last clean backup, checked before it goes live.
+    // The newest backup: it may already hold the attacker's changes.
+    { id: 'newest', kind: 'store', x: 16, y: 24, w: 128, h: 64, role: 'danger' },
+    // The last clean backup, from before the attack.
+    { id: 'last-clean', kind: 'store', x: 16, y: 136, w: 128, h: 64, role: 'neutral' },
+    // The restore: a new copy, checked before it goes live.
     {
       id: 'restored',
       kind: 'card',
-      x: 76,
-      y: 144,
-      w: 128,
-      h: 48,
+      x: 240,
+      y: 80,
+      w: 144,
+      h: 64,
       role: 'copy',
       children: ['checked'],
     },
-    { id: 'checked', kind: 'check', x: 172, y: 160, role: 'pass' },
+    { id: 'checked', kind: 'check', x: 300, y: 100, size: 24, role: 'pass' },
   ],
-  edges: [{ id: 'restore', from: 'last-clean', to: 'restored', role: 'flow', atX: 140 }],
+  edges: [
+    {
+      id: 'not-newest',
+      from: 'newest',
+      to: 'restored',
+      means: 'denied',
+      points: [
+        { x: 144, y: 56 },
+        { x: 192, y: 56 },
+        { x: 192, y: 96 },
+        { x: 228, y: 96 },
+      ],
+    },
+    {
+      id: 'restore',
+      from: 'last-clean',
+      to: 'restored',
+      means: 'restores',
+      points: [
+        { x: 144, y: 168 },
+        { x: 192, y: 168 },
+        { x: 192, y: 128 },
+        { x: 236, y: 128 },
+      ],
+    },
+  ],
   labels: [],
   legend: [
-    { role: 'danger', text: 'Newer backups may hold the attack' },
-    { role: 'flow', text: 'Restored from the last clean one' },
-    { role: 'pass', text: 'Checked before it goes live' },
+    { role: 'danger', text: "The newest may hold the attacker's changes" },
+    { role: 'flow', text: 'The last clean one comes back' },
+    { role: 'pass', text: 'A new copy, checked before going live' },
   ],
   timeline: [],
   description:
-    'Backups on a time line; after the attack line the newer backups are red, so the restore goes from the last clean one before it to a new copy, which is checked.',
+    'Two backups on the left: the newest, red, is refused before it reaches the restore; the last clean one comes back as a new copy, which is checked before it goes live.',
 };

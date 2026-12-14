@@ -2,6 +2,7 @@
  * for-ai-agents, row `checkOnCopy`: the agent forks the app, applies its fix on the copy and runs the health check
  * there, while production keeps serving untouched. Source: the fork facts (BRIEF facts sheet) and the AI approval
  * flow (agent/plans/PLAN-console-ai-*.md).
+ * Rows review r4: the fork was a solid arrow; level 2 makes it `creates-copy` (dashed purple). Check 24 units.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -26,11 +27,11 @@ export const scene: Scene = {
       children: ['fix', 'healthy'],
     },
     { id: 'fix', kind: 'block', x: 220, y: 144, role: 'copy', strong: true },
-    { id: 'healthy', kind: 'check', x: 352, y: 144, role: 'pass' },
+    { id: 'healthy', kind: 'check', x: 348, y: 140, size: 24, role: 'pass' },
   ],
   edges: [
-    { id: 'fork', from: 'production', to: 'copy', role: 'copy', atX: 292 },
-    { id: 'apply', from: 'agent', to: 'copy', role: 'neutral' },
+    { id: 'fork', from: 'production', to: 'copy', means: 'creates-copy', atX: 292 },
+    { id: 'apply', from: 'agent', to: 'copy', means: 'links' },
   ],
   labels: [],
   legend: [

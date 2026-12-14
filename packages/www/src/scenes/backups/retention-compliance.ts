@@ -1,8 +1,10 @@
 /**
  * retention-compliance, row `previewFirst` (the page's mechanism picture): one row of snapshots per rule (recent,
- * daily, weekly, monthly, yearly), each keeping its own count; the snapshots past a rule are struck, and the preview
+ * daily, weekly, monthly, yearly), each keeping its own count; the snapshot past each rule is struck, and the preview
  * lists exactly those before the clean-up runs.
- * Rows review r3: the kept snapshots were teal (live); they are grey now, and the preview is the warn role (pending).
+ * Rows review r3: the kept snapshots were teal (live); they are grey now.
+ * Rows review r4 / level 2: routine deletion is struck grey (`removed`), not red; the preview is a plain grey card (it
+ * is not waiting), and the snapshots it lists are the ones waiting for the clean-up (warn).
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -15,8 +17,8 @@ const rows: NodeSpec[] = KEPT.flatMap((n, i): NodeSpec[] => [
     kind: 'block',
     x: 16 + n * 28,
     y: 36 + i * 32,
-    role: 'danger',
-    line: 'struck',
+    role: 'neutral',
+    state: 'removed',
   },
 ]);
 const listed: NodeSpec[] = KEPT.map((_, i) => ({
@@ -24,8 +26,7 @@ const listed: NodeSpec[] = KEPT.map((_, i) => ({
   kind: 'block',
   x: 300,
   y: 36 + i * 32,
-  role: 'danger',
-  line: 'struck',
+  role: 'warn',
 }));
 
 export const scene: Scene = {
@@ -34,7 +35,7 @@ export const scene: Scene = {
   h: 225,
   nodes: [
     ...rows,
-    // The preview: the struck snapshots, listed before the clean-up runs.
+    // The preview: the snapshots past the rules, listed before the clean-up runs.
     {
       id: 'preview',
       kind: 'card',
@@ -42,19 +43,19 @@ export const scene: Scene = {
       y: 20,
       w: 76,
       h: 184,
-      role: 'warn',
+      role: 'neutral',
       children: listed.map((n) => n.id),
     },
     ...listed,
   ],
-  edges: [{ id: 'list', from: 'past-2', to: 'preview', role: 'warn', side: 'right' }],
+  edges: [{ id: 'list', from: 'past-2', to: 'preview', means: 'links', side: 'right' }],
   labels: [],
   legend: [
     { role: 'neutral', text: 'One row per rule, recent to yearly' },
-    { role: 'danger', line: 'struck', text: 'Past the rule: the clean-up drops it' },
+    { role: 'neutral', line: 'struck', text: 'Past the rule: the clean-up drops it' },
     { role: 'warn', text: 'The preview lists them before it runs' },
   ],
   timeline: [],
   description:
-    'Five rows of snapshots, one per rule from recent to yearly; the snapshot past each rule is struck, and a preview beside them lists those struck ones before the clean-up runs.',
+    'Five rows of snapshots, one per rule from recent to yearly; the snapshot past each rule is struck, and a preview beside them lists those snapshots, waiting, before the clean-up runs.',
 };

@@ -35,7 +35,7 @@ export const scene: Scene = {
     // The last clean snapshot, back as a new copy.
     { id: 'copy', kind: 'card', x: 140, y: 128, w: 124, h: 64, role: 'copy' },
   ],
-  edges: [{ id: 'restore', from: 'last-clean', to: 'copy', role: 'flow' }],
+  edges: [{ id: 'restore', from: 'last-clean', to: 'copy', means: 'restores' }],
   labels: [],
   legend: [
     { role: 'neutral', text: 'Snapshots, each with its time' },

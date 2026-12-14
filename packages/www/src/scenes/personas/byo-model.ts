@@ -4,6 +4,8 @@
  * BRIEF facts sheet, AI shipped (agent/plans/PLAN-console-ai-*.md). Moved faithfully from build-diagrams.mjs
  * (operator: "All is wonderful"): three providers, one socket, the key in a locked config, the way out closed;
  * colour-role fixes only (the closed way out is the kit's null outcome).
+ * Level 2: the socket is neutral (blue is data, not a component); the config lock is secret; the way out ends on an
+ * EmptySlot `nothing` with its own legend line; the provider links are `moves-data`.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -35,9 +37,9 @@ export const scene: Scene = {
       role: 'neutral',
       children: ['socket', 'config', 'key', 'config-lock'],
     },
-    { id: 'socket', kind: 'card', x: 144, y: 92, w: 32, h: 40, role: 'flow' },
+    { id: 'socket', kind: 'card', x: 144, y: 92, w: 32, h: 40, role: 'neutral' },
     { id: 'config', kind: 'card', x: 216, y: 72, w: 88, h: 80, role: 'neutral' },
-    { id: 'config-lock', kind: 'lock', x: 228, y: 84, size: 20, role: 'neutral' },
+    { id: 'config-lock', kind: 'lock', x: 228, y: 84, size: 20, role: 'secret' },
     { id: 'key', kind: 'key', x: 248, y: 112, size: 32, role: 'secret' },
     // The way to Rediacc: nothing leaves.
     {
@@ -49,6 +51,7 @@ export const scene: Scene = {
       h: 24,
       role: 'neutral',
       outcome: 'none',
+      meaning: 'nothing',
     },
   ],
   edges: [
@@ -56,16 +59,16 @@ export const scene: Scene = {
       id: `plug-${i}`,
       from: `provider-${i}`,
       to: 'socket',
-      role: 'flow' as const,
+      means: 'moves-data' as const,
       side: 'right' as const,
     })),
-    { id: 'no-key-out', from: 'config', to: 'nothing-sent', role: 'neutral', outcome: 'none' },
+    { id: 'no-key-out', from: 'config', to: 'nothing-sent', means: 'links', outcome: 'none' },
   ],
   labels: [],
   legend: [
     { role: 'flow', text: 'Any provider, one socket' },
     { role: 'secret', text: 'Key in your encrypted config' },
-    { role: 'neutral', text: 'No key sent to Rediacc' },
+    { role: 'neutral', empty: 'nothing', text: 'No key sent to Rediacc' },
   ],
   timeline: [],
   description:

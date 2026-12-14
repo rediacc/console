@@ -1,7 +1,11 @@
 /**
- * for-ceos, row `deleteWaits`: someone deletes a backup, and the owner and the admins hear within the hour. Source:
- * agent/plans/PLAN-backup-critical-tier.md (delete requests notify the owner and admins; deletes wait a server-enforced
- * window, default 7 days). The picture draws the notice (the heading's claim), not the 7-day wait.
+ * for-ceos, row `deleteWaits`: a delete request against the backups tells the owner and the admins within the hour,
+ * and the delete waits 7 days by default, so there is time to cancel it. Source: agent/plans/PLAN-backup-program.md
+ * (delete through the account server, 7-day delay by default, cancellable; email to the owner and admins).
+ * Rows review r4: "the 7-day wait is not drawn"; the review's rewrite "A deleted backup waits 7 days, and you hear
+ * within the hour". The wait is a row of 7 amber-outline days under the backups (immutable-backups keeps its delete
+ * time line with the undo).
+ * Level 2: the alerts are `notifies`; the 7 days are drawn as a row of 7 blocks (figure); the request is a threat.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -15,32 +19,33 @@ export const scene: Scene = {
       id: 'backups',
       kind: 'store',
       x: 16,
-      y: 84,
-      w: 112,
-      h: 56,
+      y: 40,
+      w: 188,
+      h: 64,
       role: 'neutral',
       children: ['delete'],
     },
-    { id: 'delete', kind: 'cross', x: 96, y: 104, size: 20, role: 'danger' },
-    // Within the hour.
-    { id: 'hour', kind: 'clock', x: 196, y: 100, size: 24, role: 'neutral' },
+    { id: 'delete', kind: 'cross', x: 168, y: 64, size: 24, role: 'danger' },
+    // The 7 days the delete waits, one block a day.
+    { id: 'wait', kind: 'row', x: 16, y: 148, count: 7, role: 'warn' },
     // The owner's and an admin's phones, each with the email.
-    { id: 'owner', kind: 'phone', x: 320, y: 16, role: 'neutral', children: ['owner-mail'] },
-    { id: 'owner-mail', kind: 'block', x: 332, y: 44, role: 'flow' },
-    { id: 'admin', kind: 'phone', x: 320, y: 128, role: 'neutral', children: ['admin-mail'] },
-    { id: 'admin-mail', kind: 'block', x: 332, y: 156, role: 'flow' },
+    { id: 'owner', kind: 'phone', x: 336, y: 16, role: 'neutral', children: ['owner-mail'] },
+    { id: 'owner-mail', kind: 'block', x: 348, y: 44, role: 'flow' },
+    { id: 'admin', kind: 'phone', x: 336, y: 120, role: 'neutral', children: ['admin-mail'] },
+    { id: 'admin-mail', kind: 'block', x: 348, y: 148, role: 'flow' },
   ],
   edges: [
-    { id: 'tell-owner', from: 'backups', to: 'owner', role: 'flow', side: 'right' },
-    { id: 'tell-admin', from: 'backups', to: 'admin', role: 'flow', side: 'right' },
+    { id: 'tell-owner', from: 'backups', to: 'owner', means: 'notifies', side: 'right' },
+    { id: 'tell-admin', from: 'backups', to: 'admin', means: 'notifies', side: 'right' },
   ],
   labels: [],
   legend: [
-    { role: 'danger', text: 'Someone deletes a backup' },
-    { role: 'flow', text: 'An email goes out within the hour' },
-    { role: 'neutral', text: 'The owner and the admins are told' },
+    { role: 'danger', text: 'Someone asks to delete a backup' },
+    { role: 'flow', text: 'The owner and admins hear within the hour' },
+    { role: 'warn', text: 'The delete waits 7 days: time to cancel' },
   ],
   timeline: [],
   description:
-    'A delete request against the backups sends an email at once to the owner and the admins on their phones, within the hour.',
+    'A delete request against the backups sends an email to the owner and an admin on their phones, while under the backups a row of seven days shows how long the delete waits before it can happen.',
+  figures: [{ text: '7 days', drawn: 'wait' }],
 };

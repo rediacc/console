@@ -1,6 +1,6 @@
 /**
  * The scene-drawn diagrams (scripts/build-scenes.ts, src/scenes/<group>/<id>.ts): every scene passes the kit's
- * validate() and the build's own rules, every scene is some row's or mechanism's picture (or an /ai row's), the numbers a scene declares
+ * validate() and the build's own rules, every scene is some row's or mechanism's picture (or an /ai row's or the home page's), the numbers a scene declares
  * (`figures`) appear in the words of every row that shows it, and the committed SVGs are what the build writes.
  *
  * The scenes import @rediacc/account-ui, which only tsx resolves here (the website tsconfig paths; vitest has no alias
@@ -67,6 +67,9 @@ const AI_PAGE_ROWS = [
   ['watchOver', 'watch-over', 'watchOver'],
 ] as const;
 
+/** The home page's diagram pictures (src/components/HomeDifference.astro `pictures`): [slug, visual.diagrams key]. */
+const HOME_DIAGRAMS = [['home-approval', 'homeApproval']] as const;
+
 /** Every row that shows diagram `slug`: directly, or through its page's mechanism picture, or on /ai. */
 function rowsShowing(slug: string): Use[] {
   const out: Use[] = [];
@@ -100,6 +103,7 @@ function diagramKeys(slug: string): string[] {
   for (const m of Object.values(MECHANISM_PICTURES))
     if (m.kind === 'diagram' && m.slug === slug) keys.add(m.diagramKey);
   for (const [, s, key] of AI_PAGE_ROWS) if (s === slug) keys.add(key);
+  for (const [s, key] of HOME_DIAGRAMS) if (s === slug) keys.add(key);
   return [...keys].sort((a, b) => a.localeCompare(b));
 }
 
@@ -108,6 +112,13 @@ const words = (s: string) => s.replace(/ /g, ' ');
 describe('scene-drawn diagrams', () => {
   it('finds the scene files', () => {
     expect(report.length).toBeGreaterThan(0);
+  });
+
+  it("knows the home page's diagrams as HomeDifference.astro lists them", () => {
+    const home = readFileSync(path.join(WWW, 'src/components/HomeDifference.astro'), 'utf8');
+    for (const [slug, key] of HOME_DIAGRAMS)
+      expect(home).toContain(`{ kind: 'diagram', slug: '${slug}', key: '${key}' }`);
+    expect(home.match(/kind: 'diagram'/g)?.length).toBe(HOME_DIAGRAMS.length);
   });
 
   it("knows the /ai page's rows as ai.astro lists them", () => {
@@ -122,7 +133,8 @@ describe('scene-drawn diagrams', () => {
   });
 
   it.each(report.map((r) => [r.id, r] as const))('%s is a row or mechanism picture', (_, r) => {
-    expect(rowsShowing(r.id).length > 0 || isMechanism(r.id)).toBe(true);
+    const onHome = HOME_DIAGRAMS.some(([s]) => s === r.id);
+    expect(rowsShowing(r.id).length > 0 || isMechanism(r.id) || onHome).toBe(true);
   });
 
   const declared = report.filter((r) => r.figures.length > 0);

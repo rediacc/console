@@ -1,8 +1,10 @@
 /**
- * audit-trail, row `portal`: the portal keeps its own record of sign-ins and account events, next to the command-line
- * log.
- * Rows review r3: teal meant "portal" (teal is only the live original now); the generic window mocks are two plain
- * records side by side: the linked command-line log, and the portal's record of sign-ins (a key) and account events.
+ * audit-trail, row `portal`: the portal keeps its own record of sign-ins and account events, apart from the
+ * command-line log.
+ * Rows review r3: teal meant "portal" (teal is only the live original now).
+ * Rows review r4: sign-ins were drawn as keys (amber is keys only), and the two grey panels could not be told apart.
+ * Now the command-line log is a card of linked lines and the portal is a window (a web page) whose record lines each
+ * carry a check: a sign-in let through. The heading names the sign-ins (copy reworded).
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -16,12 +18,17 @@ const cliLines: NodeSpec[] = ROWS.map((i) => ({
   h: 28,
   role: 'neutral',
 }));
-const SIGN_INS = [0, 2];
-const portalLines: NodeSpec[] = ROWS.flatMap((i): NodeSpec[] =>
-  SIGN_INS.includes(i)
-    ? [{ id: `portal-${i}`, kind: 'key', x: 248, y: 36 + i * 44, size: 24, role: 'secret' }]
-    : [{ id: `portal-${i}`, kind: 'block', x: 252, y: 40 + i * 44, role: 'neutral', strong: true }]
-);
+const portalLines: NodeSpec[] = ROWS.flatMap((i): NodeSpec[] => [
+  { id: `sign-in-${i}`, kind: 'check', x: 248, y: 76 + i * 32, size: 20, role: 'pass' },
+  {
+    id: `sign-in-${i}-text`,
+    kind: 'line',
+    x: 280,
+    y: 84 + i * 32,
+    to: [{ x: 352, y: 84 + i * 32 }],
+    role: 'neutral',
+  },
+]);
 
 export const scene: Scene = {
   id: 'portal-record',
@@ -43,7 +50,7 @@ export const scene: Scene = {
     // The portal's own record, apart from it.
     {
       id: 'portal',
-      kind: 'card',
+      kind: 'window',
       x: 232,
       y: 20,
       w: 144,
@@ -53,20 +60,19 @@ export const scene: Scene = {
     },
     ...portalLines,
   ],
-  edges: [0, 1, 2].map((i) => ({
+  edges: ROWS.slice(0, 3).map((i) => ({
     id: `link-${i}`,
     from: `cli-${i}`,
     to: `cli-${i + 1}`,
-    role: 'pass' as const,
+    means: 'links' as const,
     head: false,
   })),
   labels: [],
   legend: [
-    { role: 'pass', text: 'Command-line log, each line linked' },
-    { role: 'secret', text: 'Portal record: sign-ins' },
-    { role: 'neutral', text: 'Portal record: account events' },
+    { role: 'neutral', text: 'The command-line log, each line linked' },
+    { role: 'pass', text: "The portal's own record of sign-ins" },
   ],
   timeline: [],
   description:
-    "The command-line log with its lines linked, and beside it the portal's own record of sign-ins, drawn with a key, and account events.",
+    'The command-line log with its lines linked, and apart from it a portal window with its own record, one line per sign-in, each with a check.',
 };

@@ -19,9 +19,9 @@ export const scene: Scene = {
     { id: 'behind', kind: 'clock', x: 344, y: 160, size: 20, role: 'warn' },
   ],
   edges: [
-    { id: 'to-1', from: 'machine', to: 'dest-1', role: 'neutral', side: 'right' },
-    { id: 'to-2', from: 'machine', to: 'dest-2', role: 'neutral', side: 'right' },
-    { id: 'to-3', from: 'machine', to: 'dest-3', role: 'neutral', side: 'right' },
+    { id: 'to-1', from: 'machine', to: 'dest-1', means: 'links', side: 'right' },
+    { id: 'to-2', from: 'machine', to: 'dest-2', means: 'links', side: 'right' },
+    { id: 'to-3', from: 'machine', to: 'dest-3', means: 'links', side: 'right' },
   ],
   labels: [],
   legend: [

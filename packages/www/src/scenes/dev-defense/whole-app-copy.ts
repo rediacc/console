@@ -1,6 +1,7 @@
 /**
  * safe-os-testing, row `wholeApp`: one command copies the whole running app, its containers, its database and its
- * settings, as one unit.
+ * settings, as one unit. Rows review r4: the layers were unlabelled (the legend now names them top down) and the
+ * copy arrow is the kit's creates-copy (dashed).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -36,11 +37,11 @@ export const scene: Scene = {
     { id: 'copy-db', kind: 'store', x: 240, y: 100, w: 128, h: 40, role: 'copy' },
     { id: 'copy-settings', kind: 'row', x: 240, y: 152, count: 4, role: 'copy' },
   ],
-  edges: [{ id: 'one-command', from: 'live', to: 'copy', role: 'copy' }],
+  edges: [{ id: 'one-command', from: 'live', to: 'copy', means: 'creates-copy' }],
   labels: [],
   legend: [
-    { role: 'live', text: 'Live app: containers, database, settings' },
-    { role: 'copy', text: 'One command copies all of it' },
+    { role: 'live', text: 'Live app: containers, database, settings, top down' },
+    { role: 'copy', line: 'dashed', text: 'One command copies all three together' },
   ],
   timeline: [],
   description:

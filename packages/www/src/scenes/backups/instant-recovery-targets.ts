@@ -12,7 +12,7 @@ export const scene: Scene = {
   h: 225,
   nodes: [
     // The store the snapshot comes from.
-    { id: 'store', kind: 'store', x: 136, y: 16, w: 128, h: 48, role: 'neutral', lock: 'closed' },
+    { id: 'store', kind: 'store', x: 136, y: 16, w: 128, h: 48, role: 'neutral' },
     // This machine: the broken app stays, the new copy lands beside it.
     {
       id: 'here',
@@ -44,7 +44,7 @@ export const scene: Scene = {
       id: 'restore-here',
       from: 'store',
       to: 'copy-here',
-      role: 'flow',
+      means: 'restores',
       points: [
         { x: 160, y: 64 },
         { x: 160, y: 96 },
@@ -56,7 +56,7 @@ export const scene: Scene = {
       id: 'restore-there',
       from: 'store',
       to: 'copy-there',
-      role: 'flow',
+      means: 'restores',
       points: [
         { x: 240, y: 64 },
         { x: 240, y: 96 },

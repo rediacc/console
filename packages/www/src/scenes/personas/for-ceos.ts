@@ -3,6 +3,7 @@
  * only locked, and after an attack the last clean snapshot comes back as a new copy, checked before it goes live.
  * Source: agent/plans/PLAN-backup-program.md live records (the store sees only ciphertext; restore as a new copy).
  * Rows review r3: six legend lines cut to three; the attack itself is the `cleanRestore` row's picture.
+ * Level 2: the backup is `moves-data`, the way back `restores`; the check is 24 units.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -27,15 +28,15 @@ export const scene: Scene = {
       role: 'copy',
       children: ['checked'],
     },
-    { id: 'checked', kind: 'check', x: 240, y: 168, role: 'pass' },
+    { id: 'checked', kind: 'check', x: 236, y: 164, size: 24, role: 'pass' },
   ],
   edges: [
-    { id: 'backup', from: 'app', to: 'store', role: 'flow' },
+    { id: 'backup', from: 'app', to: 'store', means: 'moves-data' },
     {
       id: 'restore',
       from: 'store',
       to: 'restored',
-      role: 'flow',
+      means: 'restores',
       points: [
         { x: 312, y: 100 },
         { x: 312, y: 176 },

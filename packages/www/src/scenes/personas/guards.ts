@@ -4,6 +4,8 @@
  * server. Source: BRIEF facts sheet, AI shipped (agent/plans/PLAN-sma-security-first.md). Moved faithfully from
  * build-diagrams.mjs (operator: "All is wonderful"); colour-role fixes only (a refused request ends on the kit's null
  * outcome; the server is teal, live).
+ * Level 2: the guards are neutral (blue is data moving, not a component); each refused request is `denied`, stopping
+ * before its guard with a stop mark (no EmptySlot); the cleared one is a plain link with a check at the server.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -24,64 +26,58 @@ export const scene: Scene = {
       y: 24,
       w: 16,
       h: 176,
-      role: 'flow' as const,
+      role: 'neutral' as const,
     })),
-    // Each refused request stops before its guard.
-    { id: 'refused-0', kind: 'empty', x: 108, y: 32, role: 'neutral', outcome: 'none' },
-    { id: 'refused-1', kind: 'empty', x: 172, y: 160, role: 'neutral', outcome: 'none' },
-    { id: 'refused-2', kind: 'empty', x: 236, y: 56, role: 'neutral', outcome: 'none' },
     // The server the cleared request reaches.
     { id: 'server', kind: 'machine', x: 304, y: 80, w: 80, h: 64, role: 'live' },
+    { id: 'cleared-check', kind: 'check', x: 332, y: 156, size: 24, role: 'pass' },
   ],
   edges: [
     {
       id: 'request-0',
       from: 'model',
-      to: 'refused-0',
-      role: 'danger',
-      outcome: 'none',
+      to: 'guard-0',
+      means: 'denied',
       points: [
         { x: 80, y: 112 },
         { x: 96, y: 112 },
-        { x: 96, y: 42 },
-        { x: 104, y: 42 },
+        { x: 96, y: 40 },
+        { x: 120, y: 40 },
       ],
     },
     {
       id: 'request-1',
       from: 'model',
-      to: 'refused-1',
-      role: 'danger',
-      outcome: 'none',
+      to: 'guard-1',
+      means: 'denied',
       points: [
         { x: 80, y: 112 },
         { x: 96, y: 112 },
-        { x: 96, y: 170 },
-        { x: 168, y: 170 },
+        { x: 96, y: 172 },
+        { x: 184, y: 172 },
       ],
     },
     {
       id: 'request-2',
       from: 'model',
-      to: 'refused-2',
-      role: 'danger',
-      outcome: 'none',
+      to: 'guard-2',
+      means: 'denied',
       points: [
         { x: 80, y: 112 },
         { x: 96, y: 112 },
-        { x: 96, y: 66 },
-        { x: 232, y: 66 },
+        { x: 96, y: 64 },
+        { x: 248, y: 64 },
       ],
     },
-    { id: 'cleared', from: 'model', to: 'server', role: 'pass' },
+    { id: 'cleared', from: 'model', to: 'server', means: 'links' },
   ],
   labels: [],
   legend: [
-    { role: 'flow', text: 'Three guards in a row' },
+    { role: 'neutral', text: 'Three guards in a row' },
     { role: 'danger', text: 'Refused at a guard' },
     { role: 'pass', text: 'Cleared every guard' },
   ],
   timeline: [],
   description:
-    'A model sends four requests; three stop at a guard and end on nothing, and only the one that clears all three guards reaches the server.',
+    'A model sends four requests; three are refused before a guard, and only the one that clears all three guards reaches the server.',
 };

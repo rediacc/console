@@ -1,41 +1,65 @@
 /**
- * for-ctos, row `exitIsCopy`: the data is a standard Linux disk image: LUKS encryption on a btrfs filesystem, both
- * built into Linux, so nothing has to be converted before it moves. Source: packages/www/src/content/docs/en/
- * architecture.md (LUKS-encrypted btrfs volume per repository) and server-reference.md (datastore).
- * Rows review r3: the provider-to-provider copy is vendor-lock-in's picture; this row now shows the standard format
- * itself (the parts the data is made of), and the moved copy is no longer dashed teal.
+ * for-ctos, row `exitIsCopy`: the data is a standard Linux disk image (LUKS on btrfs), so it moves to another provider
+ * as it is: nothing is converted or rebuilt on the way. Source: the encryption and vendor-lock-in facts (LUKS on btrfs,
+ * both built into Linux).
+ * Rows review r4: for-ctos r3 repeated vendor-lock-in r2 (open the image with the standard tools), and "not ours" was
+ * not drawn. The CTO angle: the exit. The same locked image at one provider and, copied as it is, at the next; the
+ * conversion step between them is an EmptySlot that never runs. vendor-lock-in keeps "open it without us".
+ * Level 2: the move is `creates-copy`; the locks are secret; the skipped step is `not-run`.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
+
+const image = (prefix: string, x: number, role: 'live' | 'copy') => [
+  {
+    id: `${prefix}-provider`,
+    kind: 'region' as const,
+    x,
+    y: 24,
+    w: 136,
+    h: 120,
+    role: 'neutral' as const,
+    children: [`${prefix}-image`, `${prefix}-lock`, `${prefix}-data`],
+  },
+  { id: `${prefix}-image`, kind: 'card' as const, x: x + 16, y: 40, w: 104, h: 88, role },
+  {
+    id: `${prefix}-lock`,
+    kind: 'lock' as const,
+    x: x + 56,
+    y: 52,
+    size: 24,
+    role: 'secret' as const,
+  },
+  { id: `${prefix}-data`, kind: 'row' as const, x: x + 28, y: 96, count: 3, role },
+];
 
 export const scene: Scene = {
   id: 'cto-provider-copy',
   w: 400,
   h: 225,
   nodes: [
-    // The filesystem the image lives on (btrfs, a standard Linux filesystem).
+    ...image('old', 16, 'live'),
+    ...image('new', 248, 'copy'),
+    // The conversion a proprietary format would need: it never runs.
     {
-      id: 'filesystem',
-      kind: 'region',
-      x: 64,
-      y: 24,
-      w: 272,
-      h: 176,
+      id: 'convert',
+      kind: 'empty',
+      x: 160,
+      y: 164,
+      w: 80,
+      h: 40,
       role: 'neutral',
-      children: ['image', 'luks', 'data'],
+      outcome: 'none',
+      meaning: 'not-run',
     },
-    // The disk image, locked with LUKS (standard Linux encryption), holding the app's data.
-    { id: 'image', kind: 'card', x: 104, y: 56, w: 192, h: 112, role: 'live' },
-    { id: 'luks', kind: 'lock', x: 184, y: 72, size: 32, role: 'secret' },
-    { id: 'data', kind: 'row', x: 144, y: 124, count: 4, role: 'live' },
   ],
-  edges: [],
+  edges: [{ id: 'move', from: 'old-provider', to: 'new-provider', means: 'creates-copy' }],
   labels: [],
   legend: [
-    { role: 'live', text: 'Your data: one disk image' },
-    { role: 'secret', text: 'Locked with LUKS, standard Linux encryption' },
-    { role: 'neutral', text: 'On btrfs, a standard Linux filesystem' },
+    { role: 'secret', text: 'LUKS on btrfs, both built into Linux' },
+    { role: 'copy', line: 'dashed', text: 'Copied to the next provider as it is' },
+    { role: 'neutral', empty: 'not-run', text: 'Nothing converted or rebuilt' },
   ],
   timeline: [],
   description:
-    'A disk image holding the app data, locked with a padlock, sits inside a plain filesystem: each layer a standard Linux part.',
+    'A locked disk image at one provider is copied as it is to a second provider, where the same locked image arrives; the conversion step between them is an empty slot that never runs.',
 };

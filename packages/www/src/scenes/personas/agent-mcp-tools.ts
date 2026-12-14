@@ -2,6 +2,7 @@
  * for-ai-agents, row `listsTools`: the agent asks Rediacc's tool server (MCP) for its tools and gets the list back,
  * each tool with its inputs. Rows review r3: the abstract loop is now the ask and the answer, and the reply is no
  * longer teal (live means the running original only).
+ * Level 2: the list is a neutral card holding the blue tool entries; the ask and the answer are `moves-data`.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -23,7 +24,7 @@ export const scene: Scene = {
       y: 84,
       w: 96,
       h: 104,
-      role: 'flow',
+      role: 'neutral',
       children: TOOLS.flatMap((_, i) => [`tool-${i}`, `tool-${i}-name`]),
     },
     ...TOOLS.flatMap((y, i) => [
@@ -44,7 +45,7 @@ export const scene: Scene = {
       id: 'ask',
       from: 'agent',
       to: 'tool-server',
-      role: 'flow',
+      means: 'moves-data',
       points: [
         { x: 112, y: 56 },
         { x: 284, y: 56 },
@@ -54,7 +55,7 @@ export const scene: Scene = {
       id: 'answer',
       from: 'tool-server',
       to: 'tool-list',
-      role: 'flow',
+      means: 'moves-data',
       points: [
         { x: 336, y: 104 },
         { x: 336, y: 136 },
@@ -65,7 +66,7 @@ export const scene: Scene = {
       id: 'received',
       from: 'tool-list',
       to: 'agent',
-      role: 'flow',
+      means: 'moves-data',
       points: [
         { x: 152, y: 136 },
         { x: 64, y: 136 },

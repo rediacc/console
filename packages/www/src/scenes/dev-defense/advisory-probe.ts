@@ -1,7 +1,8 @@
 /**
  * continuous-security-testing, row `signed`: the advisory's signature is verified first, then a probe only reads a
- * running container's versions, settings and exposure. Rows review r3: the probe is a running step (blue), no longer
- * teal; teal is the running container alone.
+ * running container's versions, settings and exposure. Rows review r4: no signature mark was drawn; the advisory now
+ * carries a verified seal (a check badge), the probe is a tool (neutral) and blue is only the data it reads out of
+ * the container (moves-data), and the picture fills the height.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -14,20 +15,20 @@ export const scene: Scene = {
       id: 'advisory',
       kind: 'card',
       x: 16,
-      y: 84,
+      y: 64,
       w: 96,
-      h: 56,
+      h: 96,
       role: 'neutral',
       children: ['verified'],
     },
-    { id: 'verified', kind: 'check', x: 84, y: 104, role: 'pass' },
-    { id: 'probe', kind: 'card', x: 152, y: 84, w: 96, h: 56, role: 'flow' },
-    { id: 'container', kind: 'card', x: 288, y: 84, w: 96, h: 56, role: 'live' },
+    { id: 'verified', kind: 'badge', mark: 'check', x: 52, y: 100, size: 24, role: 'pass' },
+    { id: 'probe', kind: 'window', x: 152, y: 64, w: 96, h: 96, role: 'neutral' },
+    { id: 'container', kind: 'card', x: 288, y: 64, w: 96, h: 96, role: 'live' },
   ],
   edges: [
-    { id: 'then-probe', from: 'advisory', to: 'probe', role: 'neutral' },
+    { id: 'then-probe', from: 'advisory', to: 'probe', means: 'links' },
     // Data comes out of the container; nothing goes in.
-    { id: 'read', from: 'container', to: 'probe', role: 'flow' },
+    { id: 'read', from: 'container', to: 'probe', means: 'moves-data' },
   ],
   labels: [],
   legend: [
@@ -37,5 +38,5 @@ export const scene: Scene = {
   ],
   timeline: [],
   description:
-    'An advisory with a verified mark leads to a probe; the probe only reads from a running container, and nothing goes back into it.',
+    'An advisory with a verified seal leads to a probe; data only flows out of the running container into the probe, and nothing goes back into it.',
 };

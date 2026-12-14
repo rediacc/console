@@ -1,7 +1,8 @@
 /**
  * infrastructure-costs, row `changes` and the page's mechanism picture: one disk holds the original's blocks once
  * and, per copy, only that copy's own changes. Rows review r3: this page is the home of "disk only for changes"
- * (env-cloning's perTask and for-devops draw copies per task, not the disk).
+ * (env-cloning's perTask and for-devops draw copies per task, not the disk). Rows review r4 (level 2): the ties
+ * from each card to its blocks are plain relations (links, grey), not teal or purple connectors.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -31,10 +32,10 @@ export const scene: Scene = {
     { id: 'own-c', kind: 'block', x: 328, y: 152, role: 'copy', strong: true },
   ],
   edges: [
-    { id: 'original-blocks', from: 'original', to: 'shared', role: 'live', head: false, atX: 96 },
-    { id: 'a-blocks', from: 'copy-a', to: 'own-a', role: 'copy', head: false },
-    { id: 'b-blocks', from: 'copy-b', to: 'own-b', role: 'copy', head: false },
-    { id: 'c-blocks', from: 'copy-c', to: 'own-c', role: 'copy', head: false },
+    { id: 'original-blocks', from: 'original', to: 'shared', means: 'links', head: false, atX: 96 },
+    { id: 'a-blocks', from: 'copy-a', to: 'own-a', means: 'links', head: false },
+    { id: 'b-blocks', from: 'copy-b', to: 'own-b', means: 'links', head: false },
+    { id: 'c-blocks', from: 'copy-c', to: 'own-c', means: 'links', head: false },
   ],
   labels: [],
   legend: [

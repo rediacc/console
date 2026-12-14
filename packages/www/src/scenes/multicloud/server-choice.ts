@@ -29,8 +29,8 @@ export const scene: Scene = {
     { id: 'cloud-machine', kind: 'machine', x: 264, y: 152, w: 64, h: 44, role: 'live' },
   ],
   edges: [
-    { id: 'to-site', from: 'command', to: 'own-site', role: 'flow', side: 'right' },
-    { id: 'to-cloud', from: 'command', to: 'cloud-machine', role: 'flow', side: 'right' },
+    { id: 'to-site', from: 'command', to: 'own-site', means: 'moves-data', side: 'right' },
+    { id: 'to-cloud', from: 'command', to: 'cloud-machine', means: 'moves-data', side: 'right' },
   ],
   labels: [],
   legend: [

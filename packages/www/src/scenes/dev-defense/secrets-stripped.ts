@@ -1,7 +1,8 @@
 /**
  * ai-pentesting, row `delete`: the repository's stored secrets are not copied, but a key built into an image comes
  * along. Rows review r3 (Sonnet): "could not tell what moved where"; the two sides now hold the same two slots, so
- * only the stored secret's slot differs.
+ * only the stored secret's slot differs. Rows review r4 (level 2): the empty slot says what it means (nothing
+ * there), and the fork is the kit's creates-copy (dashed).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -42,15 +43,16 @@ export const scene: Scene = {
       h: 24,
       role: 'neutral',
       outcome: 'none',
+      meaning: 'nothing',
     },
     { id: 'copy-image', kind: 'card', x: 248, y: 108, w: 120, h: 60, role: 'copy' },
     { id: 'copy-image-key', kind: 'key', x: 328, y: 124, role: 'secret' },
   ],
-  edges: [{ id: 'fork', from: 'repo', to: 'copy', role: 'copy' }],
+  edges: [{ id: 'fork', from: 'repo', to: 'copy', means: 'creates-copy' }],
   labels: [],
   legend: [
     { role: 'secret', text: 'Keys: stored, or built into an image' },
-    { role: 'neutral', text: 'Stored keys do not reach the copy' },
+    { role: 'neutral', empty: 'nothing', text: 'Stored keys do not reach the copy' },
     { role: 'copy', text: 'The test copy' },
   ],
   timeline: [],

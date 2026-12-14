@@ -3,6 +3,7 @@
  * answers in JSON in the same envelope for every command (packages/cli output handling).
  * Rows review r3: not three identical rows any more (three different commands converge on one reply shape), and green
  * no longer means "the same": the only check is the parser reading every reply.
+ * Level 2: the reply is a neutral card whose fields are the blue data; the replies are `moves-data`; check 24 units.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -23,7 +24,7 @@ export const scene: Scene = {
       y: 56,
       w: 96,
       h: 112,
-      role: 'flow',
+      role: 'neutral',
       children: ['field-1', 'field-2', 'field-3', 'field-4'],
     },
     { id: 'field-1', kind: 'line', x: 192, y: 80, to: [{ x: 256, y: 80 }], role: 'flow' },
@@ -41,13 +42,13 @@ export const scene: Scene = {
       role: 'neutral',
       children: ['parsed'],
     },
-    { id: 'parsed', kind: 'check', x: 344, y: 104, role: 'pass' },
+    { id: 'parsed', kind: 'check', x: 340, y: 100, size: 24, role: 'pass' },
   ],
   edges: [
-    { id: 'reply-a', from: 'command-a', to: 'reply', role: 'flow', side: 'right' },
-    { id: 'reply-b', from: 'command-b', to: 'reply', role: 'flow', side: 'right' },
-    { id: 'reply-c', from: 'command-c', to: 'reply', role: 'flow', side: 'right' },
-    { id: 'read', from: 'reply', to: 'parser', role: 'flow' },
+    { id: 'reply-a', from: 'command-a', to: 'reply', means: 'moves-data', side: 'right' },
+    { id: 'reply-b', from: 'command-b', to: 'reply', means: 'moves-data', side: 'right' },
+    { id: 'reply-c', from: 'command-c', to: 'reply', means: 'moves-data', side: 'right' },
+    { id: 'read', from: 'reply', to: 'parser', means: 'moves-data' },
   ],
   labels: [],
   legend: [

@@ -2,6 +2,8 @@
  * migration-safety, row `failsafe`: a move that breaks off before the cutover leaves the source serving with all its
  * data, and the half-made copy on the target is never switched to.
  * Rows review r3 (migration R2): the serving state is a check with its own legend entry.
+ * Round 5 (level 2): the move is the copy being made (dashed purple, `creates-copy`), and the cards are taller so
+ * the picture is not a thin strip.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -15,31 +17,32 @@ export const scene: Scene = {
       id: 'source',
       kind: 'card',
       x: 16,
-      y: 64,
+      y: 56,
       w: 128,
-      h: 80,
+      h: 112,
       role: 'live',
-      children: ['source-data', 'serving'],
+      children: ['source-data', 'source-data-2', 'serving'],
     },
-    { id: 'source-data', kind: 'row', x: 28, y: 108, count: 4, role: 'live' },
-    { id: 'serving', kind: 'check', x: 116, y: 72, size: 20, role: 'pass' },
+    { id: 'serving', kind: 'check', x: 112, y: 68, size: 24, role: 'pass' },
+    { id: 'source-data', kind: 'row', x: 28, y: 104, count: 4, role: 'live' },
+    { id: 'source-data-2', kind: 'row', x: 28, y: 132, count: 4, role: 'live' },
     // The move breaks off.
-    { id: 'failed', kind: 'cross', x: 188, y: 92, size: 24, role: 'danger' },
+    { id: 'failed', kind: 'cross', x: 188, y: 100, size: 24, role: 'danger' },
     // The unfinished copy on the target, never switched to.
     {
       id: 'target',
       kind: 'card',
       x: 256,
-      y: 64,
+      y: 56,
       w: 128,
-      h: 80,
+      h: 112,
       role: 'copy',
       line: 'dashed',
       children: ['target-data'],
     },
-    { id: 'target-data', kind: 'row', x: 268, y: 108, count: 2, role: 'copy' },
+    { id: 'target-data', kind: 'row', x: 268, y: 104, count: 2, role: 'copy' },
   ],
-  edges: [{ id: 'move', from: 'source', to: 'target', role: 'neutral' }],
+  edges: [{ id: 'move', from: 'source', to: 'target', means: 'creates-copy' }],
   labels: [],
   legend: [
     { role: 'pass', text: 'Source keeps serving with all its data' },

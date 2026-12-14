@@ -1,9 +1,11 @@
 /**
- * for-ceos, row `keysStayHome`: the business outcome of keeping the keys: the company opens its own data, and a vendor
- * has no key, so there is nothing to ask a vendor for. Source: the encryption facts (keys made on the customer side
- * and kept in the config; the store sees only ciphertext).
- * Rows review r3: re-angled to a vendor-access outcome with its own composition (the locked store with a magnifier
- * was encryption's `backups` picture; "your key, not ours" is encryption's `key` row).
+ * for-ceos, row `keysStayHome`: the company controls who can open its data. The keys are made on the company's side
+ * and kept in its config; Rediacc's servers do not store them, so no vendor is asked for access (encryption facts:
+ * the key lives in the customer's config). Drawn as two ways to the data: the company's config, holding the key,
+ * opens it; a vendor, holding no key, is refused before it.
+ * Rows review r4: for-ceos r2 repeated encryption r1 (a machine holding the key and the volume, the cloud outside).
+ * The CEO angle is who gets in: two parties, one data. encryption keeps the key-in-the-machine picture.
+ * Level 2: the vendor's try is `denied`; its missing key is an EmptySlot `no-access`; the key is secret (filled).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -12,37 +14,77 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
-    // The company, with the key in its config.
-    { id: 'company', kind: 'card', x: 16, y: 80, w: 96, h: 64, role: 'neutral', children: ['key'] },
-    { id: 'key', kind: 'key', x: 52, y: 100, role: 'secret' },
-    // The company's data: locked, opened by the company.
+    // The company's config, holding the key.
     {
-      id: 'data',
+      id: 'company',
       kind: 'card',
-      x: 160,
-      y: 80,
-      w: 96,
+      x: 16,
+      y: 24,
+      w: 112,
+      h: 72,
+      role: 'neutral',
+      children: ['key'],
+    },
+    { id: 'key', kind: 'key', x: 56, y: 44, size: 32, role: 'secret' },
+    // A vendor: no key.
+    {
+      id: 'vendor',
+      kind: 'cloud',
+      x: 16,
+      y: 136,
+      w: 112,
       h: 64,
       role: 'neutral',
-      children: ['lock', 'opened'],
+      children: ['no-key'],
     },
-    { id: 'lock', kind: 'lock', x: 176, y: 100, size: 24, role: 'secret' },
-    { id: 'opened', kind: 'check', x: 220, y: 104, role: 'pass' },
-    // A vendor: no key, so its way in leads to nothing.
-    { id: 'no-access', kind: 'empty', x: 272, y: 100, role: 'neutral', outcome: 'none' },
-    { id: 'vendor', kind: 'cloud', x: 312, y: 84, w: 72, h: 56, role: 'neutral' },
+    {
+      id: 'no-key',
+      kind: 'empty',
+      x: 56,
+      y: 164,
+      w: 32,
+      h: 24,
+      role: 'neutral',
+      outcome: 'none',
+      meaning: 'no-access',
+    },
+    // The company's data, locked.
+    { id: 'data', kind: 'store', x: 240, y: 80, w: 144, h: 64, role: 'live', children: ['lock'] },
+    { id: 'lock', kind: 'lock', x: 300, y: 104, size: 24, role: 'secret' },
   ],
   edges: [
-    { id: 'opens', from: 'company', to: 'data', role: 'pass' },
-    { id: 'vendor-try', from: 'vendor', to: 'no-access', role: 'neutral', outcome: 'none' },
+    {
+      id: 'opens',
+      from: 'company',
+      to: 'data',
+      means: 'links',
+      points: [
+        { x: 128, y: 60 },
+        { x: 192, y: 60 },
+        { x: 192, y: 96 },
+        { x: 236, y: 96 },
+      ],
+    },
+    {
+      id: 'vendor-try',
+      from: 'vendor',
+      to: 'data',
+      means: 'denied',
+      points: [
+        { x: 128, y: 168 },
+        { x: 192, y: 168 },
+        { x: 192, y: 128 },
+        { x: 228, y: 128 },
+      ],
+    },
   ],
   labels: [],
   legend: [
-    { role: 'secret', text: "The key, kept in your company's config" },
-    { role: 'pass', text: 'Your company opens its own data' },
-    { role: 'neutral', text: 'A vendor holds no key: nothing to ask' },
+    { role: 'secret', text: "Keys made and kept in your company's config" },
+    { role: 'neutral', empty: 'no-access', text: 'A vendor holds no key' },
+    { role: 'danger', text: 'So there is no vendor to ask' },
   ],
   timeline: [],
   description:
-    'A company holds the key and opens its own locked data; a vendor on the other side has no key, and its way in leads to an empty slot.',
+    "The company's config holds the key and reaches its locked data; a vendor below holds no key, and its way to the data is refused before it gets there.",
 };

@@ -3,7 +3,7 @@
  * services, so it reads its own data and never production's. Source: packages/www/src/content/docs/en/
  * rules-of-rediacc-networking.md ("a fork, whose connections into its parent's range are redirected to the fork's
  * own services"). Rows review r3: the 12 s timing has its home on environment-cloning (forkTimeline); this row is
- * re-angled from timing to what the copy's calls reach.
+ * re-angled from timing to what the copy's calls reach. Rows review r4 (level 2): the call is moves-data.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -45,7 +45,7 @@ export const scene: Scene = {
       id: 'call',
       from: 'copy-app',
       to: 'copy-db',
-      role: 'flow',
+      means: 'moves-data',
       points: [
         { x: 134, y: 160 },
         { x: 134, y: 116 },

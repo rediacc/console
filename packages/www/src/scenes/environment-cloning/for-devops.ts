@@ -1,6 +1,8 @@
 /**
- * environment-cloning, row `perTask` (also the for-devops page's mechanism picture): one repository and its blocks,
- * a copy per task that shares them and keeps only its own change, and a finished copy deleted.
+ * environment-cloning, row `perTask` (also the for-devops page's mechanism picture): every developer works on a copy
+ * of their own, made from the original, which keeps serving. Rows review r4: "ten copies" was drawn as two, and the
+ * shared-blocks claim repeated infrastructure-costs (its home, row `changes`); this row is re-angled to one copy per
+ * developer with the original serving, the copies drawn with the kit's creates-copy (dashed).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -9,71 +11,41 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
-    // One repository and the blocks every copy shares.
-    { id: 'original', kind: 'card', x: 16, y: 88, w: 112, h: 48, role: 'live' },
-    { id: 'blocks', kind: 'row', x: 16, y: 160, count: 4, role: 'live' },
-    // A copy per task; the filled block is the copy's own change, the only new space it takes.
-    { id: 'task-a', kind: 'card', x: 240, y: 24, w: 144, h: 48, role: 'copy' },
-    { id: 'task-a-change', kind: 'block', x: 352, y: 36, role: 'copy', strong: true },
-    { id: 'task-b', kind: 'card', x: 240, y: 92, w: 144, h: 48, role: 'copy' },
-    { id: 'task-b-change', kind: 'block', x: 352, y: 104, role: 'copy', strong: true },
-    // A finished task: its copy is deleted.
+    // The original keeps serving.
     {
-      id: 'task-done',
+      id: 'original',
       kind: 'card',
-      x: 240,
-      y: 160,
-      w: 144,
-      h: 48,
-      role: 'neutral',
-      line: 'struck',
+      x: 16,
+      y: 84,
+      w: 112,
+      h: 56,
+      role: 'live',
+      children: ['serving'],
     },
+    { id: 'serving', kind: 'check', x: 88, y: 100, size: 24, role: 'pass' },
+    // A copy per developer, each with that developer's own workspace beside it.
+    { id: 'copy-a', kind: 'card', x: 192, y: 24, w: 88, h: 48, role: 'copy' },
+    { id: 'copy-b', kind: 'card', x: 192, y: 88, w: 88, h: 48, role: 'copy' },
+    { id: 'copy-c', kind: 'card', x: 192, y: 152, w: 88, h: 48, role: 'copy' },
+    { id: 'dev-a', kind: 'window', x: 320, y: 24, w: 64, h: 48, role: 'neutral' },
+    { id: 'dev-b', kind: 'window', x: 320, y: 88, w: 64, h: 48, role: 'neutral' },
+    { id: 'dev-c', kind: 'window', x: 320, y: 152, w: 64, h: 48, role: 'neutral' },
   ],
   edges: [
-    { id: 'own-blocks', from: 'original', to: 'blocks', role: 'live', head: false, atX: 54 },
-    // A fan from the original's right side to each copy (explicit routes: the kit drops a link to a node fully
-    // above or below from the top or bottom edge).
-    {
-      id: 'copy-task-a',
-      from: 'original',
-      to: 'task-a',
-      role: 'copy',
-      line: 'dashed',
-      points: [
-        { x: 128, y: 112 },
-        { x: 236, y: 48 },
-      ],
-    },
-    {
-      id: 'copy-task-b',
-      from: 'original',
-      to: 'task-b',
-      role: 'copy',
-      line: 'dashed',
-      points: [
-        { x: 128, y: 112 },
-        { x: 236, y: 116 },
-      ],
-    },
-    {
-      id: 'copy-task-done',
-      from: 'original',
-      to: 'task-done',
-      role: 'neutral',
-      line: 'dashed',
-      points: [
-        { x: 128, y: 112 },
-        { x: 236, y: 184 },
-      ],
-    },
+    { id: 'copy-a-make', from: 'original', to: 'copy-a', means: 'creates-copy', side: 'right' },
+    { id: 'copy-b-make', from: 'original', to: 'copy-b', means: 'creates-copy', side: 'right' },
+    { id: 'copy-c-make', from: 'original', to: 'copy-c', means: 'creates-copy', side: 'right' },
+    { id: 'dev-a-works', from: 'dev-a', to: 'copy-a', means: 'links' },
+    { id: 'dev-b-works', from: 'dev-b', to: 'copy-b', means: 'links' },
+    { id: 'dev-c-works', from: 'dev-c', to: 'copy-c', means: 'links' },
   ],
   labels: [],
   legend: [
-    { role: 'live', text: 'One repository, its blocks shared' },
-    { role: 'copy', line: 'dashed', text: 'A copy per task, own changes only' },
-    { role: 'neutral', line: 'struck', text: 'Finished: the copy is deleted' },
+    { role: 'pass', text: 'The original keeps serving' },
+    { role: 'copy', line: 'dashed', text: 'A copy of its own per developer' },
+    { role: 'neutral', text: "Each developer's own workspace" },
   ],
   timeline: [],
   description:
-    'One repository with its blocks below, and a copy for each task branching off it; each copy keeps only its own change, and a finished copy is deleted.',
+    'The original, still serving, with three copies made from it; each copy is linked to one developer, and no copy is shared.',
 };

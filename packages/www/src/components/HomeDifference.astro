@@ -13,7 +13,7 @@
  *      unverified to verified by being read back. Source: agent/plans/PLAN-backup-program.md live records.
  *      Picture: the Backup chat's run at rest (backup-vault family).
  *   3. Approval: an approval signs exactly one command, once, with a passkey.
- *      Source: agent/plans/PLAN-console-ai-*.md, PLAN-sma-security-first.md. Picture: the approvals diagram.
+ *      Source: agent/plans/PLAN-console-ai-*.md, PLAN-sma-security-first.md. Picture: the home approval diagram (its own, not /ai's).
  * The run pictures replay SYNTHETIC fixtures, so each is captioned as an illustration (home.stage.illustration).
  *
  * The rows are server-rendered: no island, no script.
@@ -38,7 +38,7 @@ const after = (ta('beforeAfter.after.points') as string[]) ?? [];
 const pictures = [
   { kind: 'run', chat: 'fork-a-repo' },
   { kind: 'run', chat: 'back-up-now' },
-  { kind: 'diagram', slug: 'approvals', key: 'approvals' },
+  { kind: 'diagram', slug: 'home-approval', key: 'homeApproval' },
 ] as const;
 
 // A catalogue that grew or shrank shortens the section rather than render a row without its picture.
@@ -103,8 +103,7 @@ const rows = pictures
                 <DiagramFigure
                   slug={row.picture.slug}
                   alt={t(`visual.diagrams.${row.picture.key}.alt`)}
-                  caption={t(`visual.diagrams.${row.picture.key}.caption`)}
-                  legend={to('visual.diagrams.approvals.legend')}
+                  legend={to('visual.diagrams.homeApproval.legend')}
                 />
               )}
             </div>

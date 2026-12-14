@@ -18,8 +18,8 @@
  *   npx tsx scripts/build-scenes.ts --check    exit 1 if any scene is invalid or its SVG is missing or stale
  *   npx tsx scripts/build-scenes.ts --group <g>  (with any mode) only the scenes under src/scenes/<g>/
  *   npx tsx scripts/build-scenes.ts --report   print { id, group, issues, figures, legend }[] as JSON (tests)
- *   npx tsx scripts/build-scenes.ts --level 2  (with any mode) also the kit's level-2 meaning rules
- *                                               (validate(scene, { level: 2 })); the default is level 1
+ *   npx tsx scripts/build-scenes.ts --level 1  (with any mode) only the level-1 rules; the default is level 2,
+ *                                               the kit's meaning rules (validate(scene, { level: 2 }))
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -97,7 +97,7 @@ export interface SceneResult extends SceneFile {
 
 export async function loadScenes(
   files: SceneFile[] = sceneFiles(),
-  level: 1 | 2 = 1
+  level: 1 | 2 = 2
 ): Promise<SceneResult[]> {
   const results: SceneResult[] = [];
   for (const file of files) {
@@ -145,9 +145,9 @@ async function main(): Promise<number> {
   // --group <name>: only that group's scenes (parallel writers each build their own group).
   const gi = process.argv.indexOf('--group');
   const only = gi >= 0 ? process.argv[gi + 1] : undefined;
-  // --level 2: the kit's meaning rules too (the default stays 1 until every scene meets them).
+  // The kit's meaning rules (level 2) are the default; --level 1 checks colours and sizes only.
   const li = process.argv.indexOf('--level');
-  const levelArg = li >= 0 ? process.argv[li + 1] : '1';
+  const levelArg = li >= 0 ? process.argv[li + 1] : '2';
   if (levelArg !== '1' && levelArg !== '2') {
     console.error(`--level takes 1 or 2, not "${levelArg}"`);
     return 1;

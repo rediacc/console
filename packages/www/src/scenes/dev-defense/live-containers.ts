@@ -1,6 +1,7 @@
 /**
  * production-parity, row `running`: a status command lists the containers production runs now, and the copy starts
  * from the same ones. Rows review r3: live production is drawn teal and solid (it was a grey dashed frame).
+ * Rows review r4 (level 2): the listing is a plain relation (links) and the copy the kit's creates-copy (dashed).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -25,14 +26,14 @@ export const scene: Scene = {
     { id: 'same', kind: 'row', x: 252, y: 156, count: 3, role: 'copy' },
   ],
   edges: [
-    { id: 'list', from: 'production', to: 'status', role: 'neutral', side: 'right' },
-    { id: 'fork', from: 'production', to: 'copy', role: 'copy', side: 'right' },
+    { id: 'list', from: 'production', to: 'status', means: 'links', side: 'right' },
+    { id: 'fork', from: 'production', to: 'copy', means: 'creates-copy', side: 'right' },
   ],
   labels: [],
   legend: [
     { role: 'live', text: 'Containers production runs now' },
     { role: 'neutral', text: 'A status command lists them' },
-    { role: 'copy', text: 'The copy starts from the same ones' },
+    { role: 'copy', line: 'dashed', text: 'The copy starts from the same ones' },
   ],
   timeline: [],
   description:

@@ -1,5 +1,7 @@
 /**
- * integrations, row `cleanup`: a test fails, the cleanup step runs anyway, and the copy is deleted.
+ * integrations, row `cleanup`: a test fails, the cleanup step runs anyway, and the copy is deleted. Rows review r4:
+ * the deleted copy is the kit's removed state (struck neutral), the cleanup is a running step (a blue bar), not a
+ * blue card, and the steps fill the height.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -8,25 +10,35 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
-    { id: 'copy', kind: 'card', x: 16, y: 88, w: 72, h: 48, role: 'copy' },
+    { id: 'copy', kind: 'card', x: 16, y: 64, w: 72, h: 96, role: 'copy' },
     {
       id: 'test',
       kind: 'card',
       x: 112,
-      y: 88,
+      y: 64,
       w: 72,
-      h: 48,
+      h: 96,
       role: 'neutral',
       children: ['failed'],
     },
-    { id: 'failed', kind: 'cross', x: 140, y: 104, role: 'danger' },
-    { id: 'cleanup', kind: 'card', x: 208, y: 88, w: 72, h: 48, role: 'flow' },
-    { id: 'deleted', kind: 'card', x: 304, y: 88, w: 80, h: 48, role: 'neutral', line: 'struck' },
+    { id: 'failed', kind: 'cross', x: 136, y: 100, size: 24, role: 'danger' },
+    // The cleanup step, which always runs.
+    { id: 'cleanup', kind: 'bar', x: 208, y: 104, w: 72, h: 20, role: 'flow' },
+    {
+      id: 'deleted',
+      kind: 'card',
+      x: 304,
+      y: 64,
+      w: 80,
+      h: 96,
+      role: 'neutral',
+      state: 'removed',
+    },
   ],
   edges: [
-    { id: 'to-test', from: 'copy', to: 'test', role: 'neutral' },
-    { id: 'to-cleanup', from: 'test', to: 'cleanup', role: 'flow' },
-    { id: 'to-delete', from: 'cleanup', to: 'deleted', role: 'flow' },
+    { id: 'to-test', from: 'copy', to: 'test', means: 'links' },
+    { id: 'to-cleanup', from: 'test', to: 'cleanup', means: 'links' },
+    { id: 'to-delete', from: 'cleanup', to: 'deleted', means: 'links' },
   ],
   labels: [],
   legend: [

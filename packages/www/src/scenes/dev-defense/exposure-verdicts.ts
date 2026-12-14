@@ -1,7 +1,8 @@
 /**
- * vulnerability-management, row `verdict`: three of the verdicts side by side; the exposed container stands out.
- * Rows review r3: "walled off" and "unknown" were the same grey; the picture now draws one grey thing only (the wall),
- * and "unknown" stays in the row's words.
+ * vulnerability-management, row `verdict`: an exposed container, a vulnerable one walled off, and an unaffected one
+ * side by side; the exposed container stands out. Rows review r3: "walled off" and "unknown" were the same grey; the
+ * picture draws one grey thing only (the wall). Rows review r4: the body listed four verdicts and the picture three;
+ * the row copy now names the three drawn, and the marks are 24 units.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -11,7 +12,7 @@ export const scene: Scene = {
   h: 225,
   nodes: [
     { id: 'exposed', kind: 'card', x: 16, y: 84, w: 96, h: 56, role: 'live', children: ['open'] },
-    { id: 'open', kind: 'cross', x: 56, y: 104, role: 'danger' },
+    { id: 'open', kind: 'cross', x: 52, y: 100, size: 24, role: 'danger' },
     {
       id: 'wall',
       kind: 'region',
@@ -33,7 +34,7 @@ export const scene: Scene = {
       role: 'live',
       children: ['fine'],
     },
-    { id: 'fine', kind: 'check', x: 328, y: 104, role: 'pass' },
+    { id: 'fine', kind: 'check', x: 324, y: 100, size: 24, role: 'pass' },
   ],
   edges: [],
   labels: [],

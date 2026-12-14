@@ -26,7 +26,6 @@ export const scene: Scene = {
       w: 112,
       h: 72,
       role: 'neutral',
-      lock: 'closed',
       children: ['snapshot'],
     },
     { id: 'snapshot', kind: 'block', x: 72, y: 104, role: 'neutral', strong: true },
@@ -43,7 +42,7 @@ export const scene: Scene = {
     },
     ...parts,
   ],
-  edges: [{ id: 'restore', from: 'store', to: 'copy', role: 'flow' }],
+  edges: [{ id: 'restore', from: 'store', to: 'copy', means: 'restores' }],
   labels: [],
   legend: [
     { role: 'neutral', text: 'One snapshot: one saved point in time' },
@@ -52,5 +51,5 @@ export const scene: Scene = {
   ],
   timeline: [],
   description:
-    'One snapshot in the locked store comes back in a single restore as a new copy holding all four parts of the app: containers, data, settings and network.',
+    'One snapshot in the store comes back in a single restore as a new copy holding all four parts of the app: containers, data, settings and network.',
 };

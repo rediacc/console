@@ -2,6 +2,7 @@
  * migration-safety, row `encrypted` (the page's mechanism picture): the image is copied as it is, so its pieces
  * travel still locked, and the key stays apart in the config. The provider move with its timed stop is
  * vendor-lock-in's picture (rows review r3, repeats: one home for the provider move), so this one draws no timing.
+ * Round 5 (level 2): the machine locks grow to 24 (16 px at 390); the transfer edges say they move data.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -24,7 +25,7 @@ export const scene: Scene = {
       role: 'live',
       children: ['source-lock'],
     },
-    { id: 'source-lock', kind: 'lock', x: 56, y: 136, size: 16, role: 'secret' },
+    { id: 'source-lock', kind: 'lock', x: 52, y: 136, size: 24, role: 'secret' },
     {
       id: 'target',
       kind: 'card',
@@ -35,7 +36,7 @@ export const scene: Scene = {
       role: 'live',
       children: ['target-lock'],
     },
-    { id: 'target-lock', kind: 'lock', x: 328, y: 136, size: 16, role: 'secret' },
+    { id: 'target-lock', kind: 'lock', x: 324, y: 136, size: 24, role: 'secret' },
     // Two pieces on the way, each still locked.
     { id: 'piece-a', kind: 'block', x: 168, y: 136, role: 'flow', children: ['piece-a-lock'] },
     { id: 'piece-a-lock', kind: 'lock', x: 168, y: 136, size: 20, role: 'secret' },
@@ -43,8 +44,8 @@ export const scene: Scene = {
     { id: 'piece-b-lock', kind: 'lock', x: 212, y: 136, size: 20, role: 'secret' },
   ],
   edges: [
-    { id: 'out', from: 'source', to: 'piece-a', role: 'flow', head: false },
-    { id: 'in', from: 'piece-b', to: 'target', role: 'flow' },
+    { id: 'out', from: 'source', to: 'piece-a', means: 'moves-data', head: false },
+    { id: 'in', from: 'piece-b', to: 'target', means: 'moves-data' },
   ],
   labels: [],
   legend: [

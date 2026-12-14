@@ -3189,7 +3189,7 @@
           },
           "perTask": {
             "heading": "Every developer gets a copy of their own",
-            "body": "Each copy keeps only its own changes and shares the original's blocks, so ten copies do not take ten times the space. The original keeps serving while they work."
+            "body": "Each developer works on a separate copy of the app, its data and its settings, and changes in one copy never reach another. The original keeps serving while they work."
           },
           "startLater": {
             "heading": "Copy now, start it when you need it",
@@ -3756,7 +3756,7 @@
           "keywords": "delayed deletion backups, ransomware protection, btrfs snapshots, backup verification, disaster recovery, copy-on-write"
         },
         "hero": {
-          "title": "A hacked server cannot delete its backups",
+          "title": "A hacked server cannot delete backups, and a delete waits 7 days by default",
           "line": "A machine can add backups but cannot delete them. A delete waits a window the account server enforces, 7 days by default, and can be undone until then. An owner or admin who waits the window out can still delete."
         },
         "problem": {
@@ -3983,8 +3983,8 @@
             "body": "Each backup uploads just the small pieces (4 MiB each) that changed, encrypted before they go. The store receives only data it cannot read."
           },
           "restoreWhole": {
-            "heading": "A restore comes back as a new copy beside the old one",
-            "body": "A restore returns the repository's containers, data and settings as a new copy and starts it. The saved snapshots stay where they are."
+            "heading": "A restore leaves every saved snapshot in place",
+            "body": "A restore returns the repository's containers, data and settings as a new copy and starts it. The snapshot it came from, and every other one, stays in the store."
           }
         }
       },
@@ -4188,8 +4188,8 @@
             "body": "If anything fails before the cutover, the source still has all its data. The old copy is removed only after the app starts on the new server."
           },
           "status": {
-            "heading": "See where it runs and how big it is first",
-            "body": "One command shows the repository's machine and size before you move it."
+            "heading": "One command shows the machine and the size",
+            "body": "Before you move a repository, one command shows the machine it runs on and its size, such as 2 GB."
           }
         }
       },
@@ -5068,8 +5068,8 @@
             "body": "Pick one snapshot (a saved point in time) from a store outside the failed site and restore it on another machine as a new copy. Anything written after that snapshot is not in it."
           },
           "offsite": {
-            "heading": "Each backup sends only what changed",
-            "body": "Backups go to a store on another site, and only the pieces that changed (4 MiB each) are uploaded, not the whole disk."
+            "heading": "Backups live on another site",
+            "body": "Each backup goes to a store on another site, so the site that fails does not take its backups with it."
           },
           "monitor": {
             "heading": "A backup site that falls behind shows up early",
@@ -5527,11 +5527,11 @@
             "body": "The snapshot (one saved point in time) is restored from the store as a temporary copy and compared with the source. The copy is deleted afterwards."
           },
           "checkCadence": {
-            "heading": "Every run is spot-checked, and each repository gets a full check",
-            "body": "After each run, a few random pieces of the snapshot are checked against fingerprints (checksums) saved at backup time. A daily check fully re-checks one repository, taking each in turn."
+            "heading": "Random pieces are checked after every run, and one repository in full each day",
+            "body": "The pieces are compared with fingerprints (checksums) saved at backup time. The daily full check takes each repository in turn."
           },
           "failureReaches": {
-            "heading": "A failed backup shows in your daily email and fails the health check",
+            "heading": "A failed or late backup shows in your daily email and fails the health check",
             "body": "The owner and admins get a daily digest email. The machine's health check reports a failed check or a backup that fell behind."
           }
         }
@@ -5776,10 +5776,10 @@
           },
           "verdict": {
             "heading": "Know which apps are really exposed",
-            "body": "Each container gets one verdict: exposed, vulnerable but unreachable, unaffected or unknown. You start with the ones that matter."
+            "body": "Each running container gets a verdict, such as exposed, vulnerable but unreachable, or unaffected. You start with the exposed ones."
           },
           "promote": {
-            "heading": "Promoting the fix keeps the old data",
+            "heading": "Going live takes one passkey; the old data stays as a backup",
             "body": "Promoting the copy to production waits for a passkey, a device sign-in that approves exactly that command, once. The old data stays as a backup copy."
           }
         }
@@ -6649,8 +6649,8 @@
             "body": "Every config change, refusal and secret reveal made with the command-line tool is written to the log, and it is on by default. Read it narrowed by time, path, or human versus agent."
           },
           "portal": {
-            "heading": "Sign-ins and account events are recorded too",
-            "body": "The portal keeps its own record of sign-ins and account events, next to the command-line log."
+            "heading": "The portal records sign-ins apart from the command log",
+            "body": "The portal keeps its own record of sign-ins and account events, separate from the command-line log."
           }
         }
       },
@@ -6849,8 +6849,8 @@
             "body": "Your repositories run on the machines you add, so where they sit is your choice: servers on your own site, an EU cloud region, or both."
           },
           "prove": {
-            "heading": "See which region holds your config",
-            "body": "For a config synced to your account, one command shows the data region it is stored in. The region is chosen at sign-up and does not change."
+            "heading": "Your config stays in the region you picked",
+            "body": "For a config synced to your account, one command shows the data region it is stored in, such as EU. The region is chosen at sign-up and does not change."
           }
         }
       },
@@ -7100,7 +7100,7 @@
           },
           "evidenceKept": {
             "heading": "The attacked copy stays for the investigation",
-            "body": "A restore is a new copy, so nothing is rebuilt over the attacked one. On paid plans, declaring an incident holds its records and keeps a copy of the attacked repository."
+            "body": "Nothing is rebuilt over the attacked repository. On paid plans, declaring an incident holds its records and keeps a copy of the attacked repository."
           },
           "deleteWaits": {
             "heading": "A hacked machine's credentials can only add backups",
@@ -7756,8 +7756,8 @@
             "body": "When a change breaks the copy, check out the last good commit as a new copy. A saved commit stays as it was."
           },
           "clusterCopy": {
-            "heading": "A copied cluster brings its data, with no re-seeding",
-            "body": "One command copies the cluster with its data, and the original keeps serving. Nothing is re-provisioned and no data is re-seeded."
+            "heading": "A copied cluster brings its data: nothing to provision or re-seed",
+            "body": "One command copies the cluster with its data. The steps a rebuild needs, provisioning nodes and loading the data again, do not run."
           }
         }
       },
@@ -7948,11 +7948,11 @@
             "body": "Restore the backup onto a spare machine as a copy, and check that it comes up healthy. Then delete the copy."
           },
           "encryptedStore": {
-            "heading": "Backups go to our store or to a bucket you register",
+            "heading": "Backups can land in a bucket you own, already encrypted",
             "body": "The hosted store is the default; register a bucket of your own and backups go there instead. Either way, only encrypted data arrives."
           },
           "exitIsCopy": {
-            "heading": "The data is a standard Linux disk image, not a format of ours",
+            "heading": "Leaving needs no conversion: the data is a standard Linux disk image",
             "body": "Each repository is a disk image encrypted with LUKS on btrfs, both built into Linux. Nothing has to be converted or rebuilt before it moves to another provider."
           },
           "clusterMove": {
@@ -8158,14 +8158,14 @@
           },
           "keysStayHome": {
             "heading": "Your company controls who can open its data",
-            "body": "The keys are made on your side and kept in your company's config, so you do not have to ask a vendor for access."
+            "body": "The keys are made on your side and kept in your company's config, and Rediacc's servers do not store them. There is no vendor to ask for access."
           },
           "freeToLeave": {
-            "heading": "Changing provider is a planned copy, and the app stops only briefly",
-            "body": "Your data sits on your own filesystem in standard Linux storage, so nothing has to be exported first. The app keeps serving during the main copy and stops only for the last changes."
+            "heading": "If you stop paying, your apps keep running",
+            "body": "Cancel a paid plan and its features stay until the end of the billing period, then the account falls back to the free Community plan. Repositories keep running the whole time."
           },
           "deleteWaits": {
-            "heading": "If someone deletes your backups, you hear within the hour",
+            "heading": "A deleted backup waits 7 days, and you hear within the hour",
             "body": "The owner and admins are told within the hour of a delete request. It waits 7 days by default, so there is time to cancel it."
           }
         }
@@ -9115,7 +9115,7 @@
         "legend": [
           {
             "tone": "warning",
-            "text": "Secret values in tool output"
+            "text": "Secrets in tool output, kept locked for you"
           },
           {
             "tone": "progress",
@@ -9123,13 +9123,13 @@
           },
           {
             "tone": "muted",
-            "text": "Hidden from the AI, locked for you"
+            "text": "Hidden from the AI",
+            "empty": "nothing"
           }
         ]
       },
       "approvals": {
-        "alt": "A command waits for a passkey on a phone, then runs once on production; in the second row the target changed, so the approval is void and nothing runs.",
-        "caption": "An approval signs exactly one command, once, and is void if the target changed.",
+        "alt": "A command waits for a passkey on a phone, then runs once on production; in the second row the target changed, so the approval is void and its arrow stops before production.",
         "legend": [
           {
             "tone": "warning",
@@ -9146,10 +9146,10 @@
         ]
       },
       "guards": {
-        "alt": "A model sends four requests; three stop at a guard and end on nothing, and only the one that clears all three guards reaches the server.",
+        "alt": "A model sends four requests; three are refused before a guard, and only the one that clears all three guards reaches the server.",
         "legend": [
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "Three guards in a row"
           },
           {
@@ -9175,7 +9175,8 @@
           },
           {
             "tone": "muted",
-            "text": "No key sent to Rediacc"
+            "text": "No key sent to Rediacc",
+            "empty": "nothing"
           }
         ]
       },
@@ -9197,10 +9198,10 @@
         ]
       },
       "auditTrail": {
-        "alt": "Five audit log lines joined by links, each carrying the previous line's hash; the fourth line was edited and the link after it is broken; the verify walk below checks the links and stops at the break.",
+        "alt": "Five audit log lines joined by links, each carrying the previous line's hash; the fourth line was edited and the link after it is broken; the verify walk below runs along the chain and stops at the break.",
         "legend": [
           {
-            "tone": "done",
+            "tone": "muted",
             "text": "Each line holds the previous line's hash"
           },
           {
@@ -9226,25 +9227,31 @@
           },
           {
             "tone": "muted",
-            "text": "Rediacc's servers: no key stored"
+            "text": "Rediacc's servers: no key stored",
+            "empty": "nothing"
           }
         ]
       },
       "dataSovereignty": {
-        "alt": "Rediacc's side reaches toward your machines, and its path ends on an empty slot short of them: it holds no key.",
+        "alt": "On your side, one key beside your machines and repositories; above them, Rediacc's side holds only a no-access slot: nothing that opens them.",
         "legend": [
           {
+            "tone": "warning",
+            "text": "The key, made and kept on your side"
+          },
+          {
             "tone": "original",
-            "text": "Your machines and repositories"
+            "text": "Your repositories, on your machines"
           },
           {
             "tone": "muted",
-            "text": "Rediacc: no key, so no way in"
+            "text": "Rediacc: nothing that opens them",
+            "empty": "no-access"
           }
         ]
       },
       "backupVerification": {
-        "alt": "The source repository above, its snapshot in the store below; the snapshot is restored as a temporary copy, compared with the source, the two match, and the copy is deleted.",
+        "alt": "The source repository above, its snapshot in the store below; the snapshot is restored as a temporary copy, compared with the source, the two match, and the copy is deleted, struck through.",
         "legend": [
           {
             "tone": "progress",
@@ -9255,21 +9262,21 @@
             "text": "Compared: it matches the source"
           },
           {
-            "tone": "fork",
+            "tone": "muted",
             "text": "The copy is deleted afterwards",
             "line": "struck"
           }
         ]
       },
       "retentionCompliance": {
-        "alt": "Five rows of snapshots, one per rule from recent to yearly; the snapshot past each rule is struck, and a preview beside them lists those struck ones before the clean-up runs.",
+        "alt": "Five rows of snapshots, one per rule from recent to yearly; the snapshot past each rule is struck, and a preview beside them lists those snapshots, waiting, before the clean-up runs.",
         "legend": [
           {
             "tone": "muted",
             "text": "One row per rule, recent to yearly"
           },
           {
-            "tone": "failed",
+            "tone": "muted",
             "text": "Past the rule: the clean-up drops it",
             "line": "struck"
           },
@@ -9297,19 +9304,19 @@
         ]
       },
       "cloudOutageProtection": {
-        "alt": "Site A is marked down; from a store outside both sites one snapshot is restored on site B as a new copy.",
+        "alt": "Site A has failed, outlined red with its app down; from a store outside it one snapshot is restored on a healthy site as a new copy.",
         "legend": [
           {
             "tone": "failed",
-            "text": "Site A down"
+            "text": "The failed site, its app down"
           },
           {
             "tone": "progress",
-            "text": "A snapshot restored from an outside store"
+            "text": "One snapshot restored from an outside store"
           },
           {
             "tone": "fork",
-            "text": "A new copy started on site B"
+            "text": "A new copy on a healthy site"
           }
         ]
       },
@@ -9373,7 +9380,8 @@
           },
           {
             "tone": "fork",
-            "text": "Each pipeline run gets its own copy"
+            "text": "Each pipeline run gets its own copy",
+            "line": "dashed"
           },
           {
             "tone": "progress",
@@ -9399,15 +9407,15 @@
         ]
       },
       "kubernetesClusterMobility": {
-        "alt": "A cluster of three nodes, each with its volume, moves as one set to a second cluster, where the same nodes and volumes run.",
+        "alt": "A cluster's node images and volume images sit in one set, which moves as one to a second cluster, where it runs.",
         "legend": [
           {
             "tone": "original",
-            "text": "Nodes and volumes, each an image file"
+            "text": "Node and volume images, one set"
           },
           {
             "tone": "progress",
-            "text": "Moved together as one set"
+            "text": "The set moves as one"
           },
           {
             "tone": "done",
@@ -9419,8 +9427,8 @@
         "alt": "A schedule line with four runs over the running containers below: three runs find no match, the fourth finds a running version that an advisory names.",
         "legend": [
           {
-            "tone": "progress",
-            "text": "Each run on your schedule"
+            "tone": "muted",
+            "text": "Each tick: one run on your schedule"
           },
           {
             "tone": "done",
@@ -9433,19 +9441,19 @@
         ]
       },
       "vulnerabilityManagement": {
-        "alt": "Left to right: the live app with a hole, the fix checked on a copy, one approval on a phone, and the live app healthy.",
+        "alt": "Left to right: the live app with a hole, the fix checked on a copy, one passkey approval on a phone, and the live app healthy.",
         "legend": [
           {
             "tone": "failed",
             "text": "A known exploited hole in the live app"
           },
           {
-            "tone": "fork",
-            "text": "The fix tried on a copy first"
+            "tone": "warning",
+            "text": "One passkey approval on a phone"
           },
           {
             "tone": "done",
-            "text": "Checked, approved once, then live"
+            "text": "Checked on the copy, then live"
           }
         ]
       },
@@ -9467,29 +9475,28 @@
         ]
       },
       "forDevops": {
-        "alt": "One repository with its blocks below, and a copy for each task branching off it; each copy keeps only its own change, and a finished copy is deleted.",
+        "alt": "The original, still serving, with three copies made from it; each copy is linked to one developer, and no copy is shared.",
         "legend": [
           {
-            "tone": "original",
-            "text": "One repository, its blocks shared"
+            "tone": "done",
+            "text": "The original keeps serving"
           },
           {
             "tone": "fork",
-            "text": "A copy per task, own changes only",
+            "text": "A copy of its own per developer",
             "line": "dashed"
           },
           {
             "tone": "muted",
-            "text": "Finished: the copy is deleted",
-            "line": "struck"
+            "text": "Each developer's own workspace"
           }
         ]
       },
       "aiPentesting": {
-        "alt": "Production above and its copy below; your own test tool on the left attacks only the copy.",
+        "alt": "Production on the left keeps serving; its copy sits inside its own network in the middle, and your own test tool on the right attacks only the copy.",
         "legend": [
           {
-            "tone": "original",
+            "tone": "done",
             "text": "Production keeps serving, untouched"
           },
           {
@@ -9520,7 +9527,7 @@
         ]
       },
       "immutableBackups": {
-        "alt": "A delete request for a backup in the store waits a window of seven days, one tick per day; undone inside the window, the backup stays; only after the window is it gone.",
+        "alt": "A delete request for a backup in the store waits a window of seven days, one tick per day; undone inside the window, the backup stays; only after the window is it gone, struck through.",
         "legend": [
           {
             "tone": "failed",
@@ -9550,7 +9557,7 @@
         ]
       },
       "vendorLockIn": {
-        "alt": "One command copies the repository from provider A to provider B while the app serves; the serving line has one short gap, the 20.5 s stop, before it continues on B.",
+        "alt": "One command copies the repository from provider A to provider B while the app serves; the serving line has one short amber stop, 20.5 s, before it continues on B.",
         "legend": [
           {
             "tone": "progress",
@@ -9558,16 +9565,16 @@
           },
           {
             "tone": "original",
-            "text": "The app serving, on A, then on B"
+            "text": "Serving on provider A, then provider B"
           },
           {
             "tone": "waiting",
-            "text": "The gap: a 20.5 s stop"
+            "text": "One stop of 20.5 s"
           }
         ]
       },
       "instantRecovery": {
-        "alt": "One snapshot in the locked store comes back in a single restore as a new copy holding all four parts of the app: containers, data, settings and network.",
+        "alt": "One snapshot in the store comes back in a single restore as a new copy holding all four parts of the app: containers, data, settings and network.",
         "legend": [
           {
             "tone": "muted",
@@ -9584,20 +9591,24 @@
         ]
       },
       "pentestReach": {
-        "alt": "A test copy with two ways out: one reaches a container registry, the other stops at a blocked mark before another system.",
+        "alt": "A test copy with two ways out: one reaches a container registry, the other is stopped short of another system.",
         "legend": [
+          {
+            "tone": "fork",
+            "text": "The test copy"
+          },
           {
             "tone": "progress",
             "text": "By default: container registries only"
           },
           {
             "tone": "failed",
-            "text": "Every other call is blocked"
+            "text": "Calls to any other system are blocked"
           }
         ]
       },
       "advisoryProbe": {
-        "alt": "An advisory with a verified mark leads to a probe; the probe only reads from a running container, and nothing goes back into it.",
+        "alt": "An advisory with a verified seal leads to a probe; data only flows out of the running container into the probe, and nothing goes back into it.",
         "legend": [
           {
             "tone": "done",
@@ -9649,7 +9660,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "On the left the store restores a separate new copy; on the right the attacked repository stays as it was, and a held copy of it, carrying the attacked data, is kept below it for the investigation.",
+        "alt": "The attacked repository stays as it was; a held copy of it, carrying the attacked data, is made below it for the investigation, and the incident's records are held beside it.",
         "legend": [
           {
             "tone": "failed",
@@ -9660,8 +9671,8 @@
             "text": "A held copy of it, for the investigation"
           },
           {
-            "tone": "progress",
-            "text": "The restore lands as a separate copy"
+            "tone": "muted",
+            "text": "The incident's records, held too"
           }
         ]
       },
@@ -9683,10 +9694,10 @@
         ]
       },
       "retentionNewestKept": {
-        "alt": "Ten snapshots on a line: of the six oldest, past the rules, four are struck and two are kept with a check, the newest verified one and the newest proven one; the four newest are kept by the rules.",
+        "alt": "Ten snapshots on a time line, oldest on the left: of the six oldest, past the rules, four are struck and two are kept with a check, the newest verified one and the newest proven one; the four newest are kept by the rules.",
         "legend": [
           {
-            "tone": "failed",
+            "tone": "muted",
             "text": "Past the rules: deleted",
             "line": "struck"
           },
@@ -9701,7 +9712,7 @@
         ]
       },
       "retentionRuleChange": {
-        "alt": "One line of snapshots: the ones the new rule keeps, then the extra ones waiting at the start of the delete window, the window, and the same snapshots removed only at its end.",
+        "alt": "Snapshots on a time line: the ones the new rule keeps, the extra ones waiting from the rule change through the delete window, and the same snapshots struck only when the window ends.",
         "legend": [
           {
             "tone": "muted",
@@ -9712,7 +9723,7 @@
             "text": "The extra ones wait the delete window"
           },
           {
-            "tone": "failed",
+            "tone": "muted",
             "text": "Removed only when the window ends",
             "line": "struck"
           }
@@ -9722,12 +9733,12 @@
         "alt": "Above, one snapshot with two random pieces checked after the run; below, three repositories, today one of them checked in full and the next two waiting their turn.",
         "legend": [
           {
-            "tone": "progress",
-            "text": "After each run: a few random pieces"
+            "tone": "muted",
+            "text": "One run's pieces; a few random ones checked"
           },
           {
             "tone": "done",
-            "text": "Daily: one repository checked in full"
+            "text": "Checked: one repository in full each day"
           },
           {
             "tone": "waiting",
@@ -9736,36 +9747,36 @@
         ]
       },
       "backupFailureAlert": {
-        "alt": "A failed backup on the left reaches two places: a phone that gets the daily digest email, and the machine whose health check fails.",
+        "alt": "A failed check and a backup that fell behind, on the left, each reach two places: a phone that gets the daily digest email, and the machine whose health check fails.",
         "legend": [
           {
             "tone": "failed",
-            "text": "A failed backup fails the health check"
+            "text": "A failed check fails the health check"
+          },
+          {
+            "tone": "waiting",
+            "text": "So does a backup that fell behind"
           },
           {
             "tone": "progress",
-            "text": "And reaches the daily digest email"
-          },
-          {
-            "tone": "muted",
-            "text": "Once a day, to owners and admins"
+            "text": "Both reach the daily digest email"
           }
         ]
       },
       "changedCellsOffsite": {
-        "alt": "A disk of many cells, two of them changed; only those two travel to a backup store on another site.",
+        "alt": "Two sites: your machine on one, the backup store on the other; each backup crosses from your machine's site to the store's.",
         "legend": [
           {
             "tone": "original",
-            "text": "The disk, never uploaded whole"
+            "text": "Your machine, on its own site"
           },
           {
             "tone": "progress",
-            "text": "Only the changed 4 MiB pieces travel"
+            "text": "Each backup leaves for another site"
           },
           {
             "tone": "muted",
-            "text": "The backup store, on another site"
+            "text": "The backup store, on that other site"
           }
         ]
       },
@@ -9828,12 +9839,13 @@
             "text": "A random key for each new repository"
           },
           {
-            "tone": "original",
-            "text": "Each repository, locked with its own key"
+            "tone": "warning",
+            "text": "A fork shares its parent's key",
+            "line": "dashed"
           },
           {
             "tone": "fork",
-            "text": "A fork shares its parent's key"
+            "text": "The fork: a copy of the repository"
           }
         ]
       },
@@ -9886,24 +9898,20 @@
         ]
       },
       "portalRecord": {
-        "alt": "The command-line log with its lines linked, and beside it the portal's own record of sign-ins, drawn with a key, and account events.",
+        "alt": "The command-line log with its lines linked, and apart from it a portal window with its own record, one line per sign-in, each with a check.",
         "legend": [
           {
-            "tone": "done",
-            "text": "Command-line log, each line linked"
-          },
-          {
-            "tone": "warning",
-            "text": "Portal record: sign-ins"
-          },
-          {
             "tone": "muted",
-            "text": "Portal record: account events"
+            "text": "The command-line log, each line linked"
+          },
+          {
+            "tone": "done",
+            "text": "The portal's own record of sign-ins"
           }
         ]
       },
       "clusterFork": {
-        "alt": "A running cluster and its fork; under them one bar for the fork, about 85 s, and a row of passing health checks for the parent over the same time.",
+        "alt": "A running cluster whose own health checks keep passing while it is forked; below, its fork, made along a dashed arrow, and a bar for the fork, about 85 s, under the same span as the checks.",
         "legend": [
           {
             "tone": "fork",
@@ -9920,7 +9928,7 @@
         ]
       },
       "forkTimeline": {
-        "alt": "A fork on one time line: the data copy is a single mark at the start, the app's own start fills most of the line, and the copy serves at the end.",
+        "alt": "A fork on one time line: the data copy is a thin sliver at the start, the app's own start fills most of the line, and the copy serves at the end.",
         "legend": [
           {
             "tone": "fork",
@@ -9941,7 +9949,8 @@
         "legend": [
           {
             "tone": "fork",
-            "text": "A copy made now"
+            "text": "A copy made now",
+            "line": "dashed"
           },
           {
             "tone": "waiting",
@@ -9954,7 +9963,7 @@
         ]
       },
       "spaceReturned": {
-        "alt": "A stopped copy, marked as paused, still holds its blocks on the disk; a deleted copy's places on the disk are empty and its space is free again.",
+        "alt": "A stopped copy, marked as paused, still holds its blocks on the disk; a deleted copy's places on the disk are empty, its space free again.",
         "legend": [
           {
             "tone": "waiting",
@@ -9962,24 +9971,25 @@
           },
           {
             "tone": "muted",
-            "text": "Deleted copy: nothing left on disk",
+            "text": "A deleted copy",
             "line": "struck"
           },
           {
-            "tone": "done",
-            "text": "Its space is free again"
+            "tone": "muted",
+            "text": "Its disk space is free again",
+            "empty": "nothing"
           }
         ]
       },
       "copiesWithSizes": {
-        "alt": "A status list of the copies on one machine, each with the disk blocks it uses; two are running, and the idle one, the largest, is marked as paused.",
+        "alt": "A status list of the copies on one machine, each with the disk blocks it uses; two are running (a blue running bar), and the idle one, the largest, is marked as paused.",
         "legend": [
           {
             "tone": "fork",
             "text": "Each copy and the disk it uses"
           },
           {
-            "tone": "done",
+            "tone": "progress",
             "text": "Running"
           },
           {
@@ -10001,7 +10011,8 @@
           },
           {
             "tone": "fork",
-            "text": "The copy starts from the same ones"
+            "text": "The copy starts from the same ones",
+            "line": "dashed"
           }
         ]
       },
@@ -10023,24 +10034,25 @@
         ]
       },
       "exitCodeGate": {
-        "alt": "A health check on the copy fails, and the pipeline's next steps are empty slots: they do not run.",
+        "alt": "A pipeline job's steps top to bottom: the health check on the copy fails, the flow stops short, and the next two steps are marked as not run.",
         "legend": [
           {
-            "tone": "progress",
-            "text": "The health check on the copy"
-          },
-          {
             "tone": "failed",
-            "text": "It fails: a nonzero exit code"
+            "text": "The check on the copy fails: nonzero exit"
           },
           {
             "tone": "muted",
-            "text": "The next steps do not run"
+            "text": "The next steps do not run",
+            "empty": "not-run"
+          },
+          {
+            "tone": "muted",
+            "text": "The pipeline job"
           }
         ]
       },
       "patchTestClosed": {
-        "alt": "A copy with a hole marked, an arrow for the fix applied and tested, and the same copy with three passing checks.",
+        "alt": "A copy with a hole marked, a bar for the fix being applied and tested, and the same copy with three passing checks.",
         "legend": [
           {
             "tone": "failed",
@@ -10057,19 +10069,20 @@
         ]
       },
       "promoteKeepsOld": {
-        "alt": "A tested copy with a passing check is promoted to production, and production's old data goes down into a kept backup copy.",
+        "alt": "A tested copy goes live in production on one passkey, drawn on the step, and production's old data goes down into a kept backup copy.",
         "legend": [
           {
-            "tone": "done",
-            "text": "Tested on the copy: checks pass"
+            "tone": "warning",
+            "text": "One passkey approves going live"
           },
           {
             "tone": "progress",
-            "text": "Promoted: the copy goes live"
+            "text": "The tested copy goes live"
           },
           {
             "tone": "fork",
-            "text": "The old data, kept as a backup copy"
+            "text": "The old data stays as a backup",
+            "line": "dashed"
           }
         ]
       },
@@ -10082,7 +10095,8 @@
           },
           {
             "tone": "muted",
-            "text": "Stored keys do not reach the copy"
+            "text": "Stored keys do not reach the copy",
+            "empty": "nothing"
           },
           {
             "tone": "fork",
@@ -10095,48 +10109,54 @@
         "legend": [
           {
             "tone": "original",
-            "text": "Live app: containers, database, settings"
+            "text": "Live app: containers, database, settings, top down"
           },
           {
             "tone": "fork",
-            "text": "One command copies all of it"
+            "text": "One command copies all three together",
+            "line": "dashed"
           }
         ]
       },
       "smallCopyDisk": {
-        "alt": "The live app with a check, and below it the test copy made from it, struck through: deleted, with the live app unchanged.",
+        "alt": "The live app with a check; below it a test copy made from it, and beside that the same copy struck through: deleted when the test is done, with the live app unchanged.",
         "legend": [
+          {
+            "tone": "done",
+            "text": "Live app: not changed by the test"
+          },
+          {
+            "tone": "fork",
+            "text": "A test copy made from it",
+            "line": "dashed"
+          },
           {
             "tone": "muted",
             "text": "The test copy, deleted when done",
             "line": "struck"
-          },
-          {
-            "tone": "done",
-            "text": "Live app: not changed by the test"
           }
         ]
       },
       "devopsManyCopies": {
-        "alt": "Six copies in a row, each pointing down at the same row of production's disk blocks; each copy holds one filled block of its own changes.",
+        "alt": "Production's row of disk blocks with one shared rail under it; four copies point up at that rail, each holding one filled block of its own changes, and a fifth copy, finished, is struck out.",
         "legend": [
           {
             "tone": "original",
-            "text": "Production's disk blocks"
+            "text": "Production's blocks, shared by every copy"
           },
           {
             "tone": "fork",
-            "text": "Every copy points at the same blocks",
-            "line": "dashed"
+            "text": "A copy holds only its own changes"
           },
           {
-            "tone": "fork",
-            "text": "Filled block: a copy's own changes"
+            "tone": "muted",
+            "text": "A copy you are done with is deleted",
+            "line": "struck"
           }
         ]
       },
       "clusterNoReprovision": {
-        "alt": "A cluster of two nodes and its data blocks is copied whole into a second cluster with the same data; below, a rebuild step is struck out.",
+        "alt": "A cluster of two nodes and its data is copied whole, data included, into a second cluster; below, the two rebuild steps, provisioning and re-seeding, are empty slots that never run.",
         "legend": [
           {
             "tone": "original",
@@ -10144,12 +10164,13 @@
           },
           {
             "tone": "fork",
-            "text": "One command: a copy, data included"
+            "text": "One command copies it, data included",
+            "line": "dashed"
           },
           {
             "tone": "muted",
-            "text": "No re-provisioning, no re-seeding",
-            "line": "struck"
+            "text": "No provisioning, no re-seeding",
+            "empty": "not-run"
           }
         ]
       },
@@ -10171,15 +10192,15 @@
         ]
       },
       "backupRunsIncremental": {
-        "alt": "Sixteen pieces of data on the machine, three of them changed; only those three travel to the locked store, where an earlier backup already holds the rest.",
+        "alt": "Sixteen pieces of data on the machine, three of them changed; only those three travel, locked with your key, to the store, where an earlier backup already holds the rest.",
         "legend": [
-          {
-            "tone": "original",
-            "text": "Your data, in 4 MiB pieces"
-          },
           {
             "tone": "progress",
             "text": "Only the changed pieces upload"
+          },
+          {
+            "tone": "warning",
+            "text": "Locked with your key before they go"
           },
           {
             "tone": "muted",
@@ -10188,7 +10209,7 @@
         ]
       },
       "storeSurvivesRestore": {
-        "alt": "A locked store full of snapshots; one restore arrow brings a new copy out with its containers, data and settings, started, and every snapshot is still in the store.",
+        "alt": "A store full of snapshots; one restore arrow brings a snapshot out as a new, started copy, and every snapshot is still in the store afterwards.",
         "legend": [
           {
             "tone": "muted",
@@ -10196,20 +10217,20 @@
           },
           {
             "tone": "progress",
-            "text": "Restored: containers, data and settings"
+            "text": "A restore reads one snapshot out"
           },
           {
-            "tone": "done",
-            "text": "The new copy is started"
+            "tone": "fork",
+            "text": "It starts as a new copy"
           }
         ]
       },
       "restoreMeasured": {
-        "alt": "A 4 GB repository flows from the store onto a fresh server; below, the restore bar runs from the start tick to a second tick at 63 seconds, and a pause after it is the wait for the health checks.",
+        "alt": "A 4 GB repository, four blocks of one GB each, comes back from the store onto a fresh server; below, the restore bar runs from the start tick to a second tick at 63 seconds, and a pause after it is the wait for the health checks.",
         "legend": [
           {
             "tone": "muted",
-            "text": "4 GB, store to a fresh server"
+            "text": "4 GB, one block per GB"
           },
           {
             "tone": "progress",
@@ -10222,7 +10243,7 @@
         ]
       },
       "createOnly": {
-        "alt": "A hacked machine sends two requests: a delete or overwrite ends on nothing, while a new backup is added to the store, whose earlier backups stay as they are.",
+        "alt": "A hacked machine sends two requests: a delete or overwrite stops short of the store, refused, while a new backup is added to the store, whose earlier backups stay as they are.",
         "legend": [
           {
             "tone": "failed",
@@ -10246,7 +10267,7 @@
             "text": "The restored copy and its services"
           },
           {
-            "tone": "progress",
+            "tone": "muted",
             "text": "One command, run whenever you ask"
           },
           {
@@ -10284,61 +10305,62 @@
             "text": "The standby machine, apart from production"
           },
           {
-            "tone": "fork",
+            "tone": "muted",
             "text": "The drill copy, deleted when done",
             "line": "struck"
           }
         ]
       },
       "ctoDrillCycle": {
-        "alt": "Production serves along the top; below, a backup is restored as a drill copy, which passes its health check and is then deleted.",
+        "alt": "Production's bar runs unbroken across the top; below it, along a time line, three drills, each a restored copy with a passed health check.",
         "legend": [
           {
-            "tone": "progress",
-            "text": "Backup restored as a drill copy"
+            "tone": "original",
+            "text": "Production serves the whole time"
+          },
+          {
+            "tone": "fork",
+            "text": "Each drill: the backup restored as a copy"
           },
           {
             "tone": "done",
-            "text": "Health check passes"
-          },
-          {
-            "tone": "muted",
-            "text": "Then the copy is deleted",
-            "line": "struck"
+            "text": "Each drill copy passes its health check"
           }
         ]
       },
       "ctoStoreChoice": {
-        "alt": "Backups leave the machine for one of two stores, the hosted store or the customer's own bucket; both hold only locked data.",
+        "alt": "A machine on the customer's side sends backups either up to the hosted store outside or across to the customer's own bucket beside it; both hold only locked data.",
         "legend": [
           {
             "tone": "progress",
-            "text": "Backups leave the machine"
+            "text": "Backups: hosted by default, or your bucket"
           },
           {
             "tone": "warning",
-            "text": "Encrypted: only locked data arrives"
+            "text": "Only encrypted data arrives"
           },
           {
             "tone": "muted",
-            "text": "The hosted store, or your own bucket"
+            "text": "Your side: your machine and your bucket"
           }
         ]
       },
       "ctoProviderCopy": {
-        "alt": "A disk image holding the app data, locked with a padlock, sits inside a plain filesystem: each layer a standard Linux part.",
+        "alt": "A locked disk image at one provider is copied as it is to a second provider, where the same locked image arrives; the conversion step between them is an empty slot that never runs.",
         "legend": [
           {
-            "tone": "original",
-            "text": "Your data: one disk image"
+            "tone": "warning",
+            "text": "LUKS on btrfs, both built into Linux"
           },
           {
-            "tone": "warning",
-            "text": "Locked with LUKS, standard Linux encryption"
+            "tone": "fork",
+            "text": "Copied to the next provider as it is",
+            "line": "dashed"
           },
           {
             "tone": "muted",
-            "text": "On btrfs, a standard Linux filesystem"
+            "text": "Nothing converted or rebuilt",
+            "empty": "not-run"
           }
         ]
       },
@@ -10360,70 +10382,71 @@
         ]
       },
       "ceoRecover": {
-        "alt": "Backups on a time line; after the attack line the newer backups are red, so the restore goes from the last clean one before it to a new copy, which is checked.",
+        "alt": "Two backups on the left: the newest, red, is refused before it reaches the restore; the last clean one comes back as a new copy, which is checked before it goes live.",
         "legend": [
           {
             "tone": "failed",
-            "text": "Newer backups may hold the attack"
+            "text": "The newest may hold the attacker's changes"
           },
           {
             "tone": "progress",
-            "text": "Restored from the last clean one"
+            "text": "The last clean one comes back"
           },
           {
             "tone": "done",
-            "text": "Checked before it goes live"
+            "text": "A new copy, checked before going live"
           }
         ]
       },
       "ceoKeys": {
-        "alt": "A company holds the key and opens its own locked data; a vendor on the other side has no key, and its way in leads to an empty slot.",
+        "alt": "The company's config holds the key and reaches its locked data; a vendor below holds no key, and its way to the data is refused before it gets there.",
         "legend": [
           {
             "tone": "warning",
-            "text": "The key, kept in your company's config"
-          },
-          {
-            "tone": "done",
-            "text": "Your company opens its own data"
+            "text": "Keys made and kept in your company's config"
           },
           {
             "tone": "muted",
-            "text": "A vendor holds no key: nothing to ask"
+            "text": "A vendor holds no key",
+            "empty": "no-access"
+          },
+          {
+            "tone": "failed",
+            "text": "So there is no vendor to ask"
           }
         ]
       },
       "ceoLeave": {
-        "alt": "Under the old provider the app serves on one long bar while the main copy runs beneath it; a short pause follows, and the app serves on under the new provider.",
+        "alt": "On a time line with a cancel and the end of the billing period, the paid plan bar stops at the period end, while the bar of running apps carries on unbroken to the end and ends with a check.",
         "legend": [
           {
-            "tone": "progress",
-            "text": "The main copy runs while the app serves"
+            "tone": "muted",
+            "text": "Paid features stay until the period ends"
           },
           {
-            "tone": "waiting",
-            "text": "A short stop for the last changes"
+            "tone": "original",
+            "text": "Your apps keep running the whole time"
           },
           {
-            "tone": "fork",
-            "text": "Serving at the new provider"
+            "tone": "done",
+            "text": "Still serving after you leave"
           }
         ]
       },
       "ceoDeleteUndo": {
-        "alt": "A delete request against the backups sends an email at once to the owner and the admins on their phones, within the hour.",
+        "alt": "A delete request against the backups sends an email to the owner and an admin on their phones, while under the backups a row of seven days shows how long the delete waits before it can happen.",
         "legend": [
           {
             "tone": "failed",
-            "text": "Someone deletes a backup"
+            "text": "Someone asks to delete a backup"
           },
           {
             "tone": "progress",
-            "text": "An email goes out within the hour"
+            "text": "The owner and admins hear within the hour"
           },
           {
-            "tone": "muted",
-            "text": "The owner and the admins are told"
+            "tone": "waiting",
+            "text": "The delete waits 7 days: time to cancel"
           }
         ]
       },
@@ -10445,7 +10468,7 @@
         ]
       },
       "failedMove": {
-        "alt": "A move breaks off half way, marked with a red cross: the source keeps all its data and keeps serving, and the unfinished copy on the target is never switched to.",
+        "alt": "A move breaks off half way, marked with a red cross on its dashed arrow: the source keeps all its data and keeps serving, and the unfinished copy on the target is never switched to.",
         "legend": [
           {
             "tone": "done",
@@ -10463,25 +10486,25 @@
         ]
       },
       "moveStatusFirst": {
-        "alt": "A repository on its machine, with its machine and a measure across its blocks read first; the move to a dashed target comes after.",
+        "alt": "One command reads a repository's machine and its size, 2 GB, drawn as a bar under the machine; the move to a dashed target comes after.",
         "legend": [
           {
-            "tone": "original",
-            "text": "The repository on its machine"
-          },
-          {
-            "tone": "progress",
-            "text": "Read first: its machine and its size"
-          },
-          {
             "tone": "muted",
+            "text": "One command reads it first"
+          },
+          {
+            "tone": "original",
+            "text": "Its machine, and its size: 2 GB"
+          },
+          {
+            "tone": "fork",
             "text": "The move comes after",
             "line": "dashed"
           }
         ]
       },
       "cellsLockedBeforeLeave": {
-        "alt": "Readable pieces on your machine are locked with your key at its edge; only locked pieces reach the backup store, and reading them there gives nothing.",
+        "alt": "Readable pieces on your machine are locked with your key at its edge; only locked pieces reach the backup store, which holds them without the key to read them.",
         "legend": [
           {
             "tone": "original",
@@ -10493,41 +10516,43 @@
           },
           {
             "tone": "muted",
-            "text": "The store holds data it cannot read"
+            "text": "The store holds data it cannot read",
+            "empty": "no-access"
           }
         ]
       },
       "configWhereLives": {
-        "alt": "One command points at the data region that holds a synced config, marked with a pin.",
+        "alt": "Three data regions: the one you picked, for example EU, holds your synced config, and the other two hold nothing; one command points at the region that holds it.",
         "legend": [
           {
             "tone": "original",
-            "text": "Your config, synced to your account"
+            "text": "Your config, in your region, e.g. EU"
           },
           {
             "tone": "muted",
-            "text": "The data region it is stored in"
+            "text": "The other regions hold none of it",
+            "empty": "nothing"
           },
           {
-            "tone": "progress",
-            "text": "One command shows that region"
+            "tone": "muted",
+            "text": "One command shows which region"
           }
         ]
       },
       "devopsForkSteps": {
-        "alt": "Two lanes from one start line: the copy is a short bar that is ready almost at once; the app booting is a long bar that fills the rest of the line before it is ready.",
+        "alt": "The first second of a fork, from 0 to 1 second: a very short bar for the data copy, a short bar for the disk mount and a check, then a long bar for the app booting that runs on past the second.",
         "legend": [
           {
             "tone": "fork",
-            "text": "The copy: ready in under a second"
-          },
-          {
-            "tone": "progress",
-            "text": "The rest: your app booting"
+            "text": "Data in 64 ms, disk in 168 ms"
           },
           {
             "tone": "done",
-            "text": "Ready"
+            "text": "Copy ready inside the first second"
+          },
+          {
+            "tone": "progress",
+            "text": "After that: your app booting"
           }
         ]
       },
@@ -10579,6 +10604,23 @@
           {
             "tone": "waiting",
             "text": "The fix waits for a person's review"
+          }
+        ]
+      },
+      "homeApproval": {
+        "alt": "A risky command from a script or an AI does not go straight to production: it dips down to a person's phone, waits there for the passkey, and only then runs on production.",
+        "legend": [
+          {
+            "tone": "waiting",
+            "text": "Anything risky waits for you"
+          },
+          {
+            "tone": "warning",
+            "text": "Your passkey approves one command, once"
+          },
+          {
+            "tone": "done",
+            "text": "Then it runs on production"
           }
         ]
       }

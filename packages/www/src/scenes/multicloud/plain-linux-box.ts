@@ -14,7 +14,7 @@ export const scene: Scene = {
     { id: 'server', kind: 'machine', x: 256, y: 64, w: 128, h: 88, role: 'live' },
     { id: 'ready', kind: 'check', x: 308, y: 168, size: 24, role: 'pass' },
   ],
-  edges: [{ id: 'ssh', from: 'command', to: 'server', role: 'flow' }],
+  edges: [{ id: 'ssh', from: 'command', to: 'server', means: 'moves-data' }],
   labels: [],
   legend: [
     { role: 'flow', text: 'One command over SSH' },

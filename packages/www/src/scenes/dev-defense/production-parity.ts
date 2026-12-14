@@ -1,6 +1,7 @@
 /**
  * production-parity, row `data` and the page's mechanism picture: the copy holds production's real data, so a bug
- * that needs that data shows up on the copy too.
+ * that needs that data shows up on the copy too. Rows review r4 (level 2): the fork is the kit's creates-copy
+ * (dashed), the bug marks are 24 units, and the cards fill the height.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -13,28 +14,28 @@ export const scene: Scene = {
       id: 'production',
       kind: 'card',
       x: 16,
-      y: 80,
+      y: 64,
       w: 152,
-      h: 60,
+      h: 96,
       role: 'live',
       children: ['production-data', 'production-bug'],
     },
-    { id: 'production-data', kind: 'row', x: 36, y: 100, count: 3, role: 'live' },
-    { id: 'production-bug', kind: 'cross', x: 128, y: 100, role: 'danger' },
+    { id: 'production-data', kind: 'row', x: 32, y: 100, count: 3, role: 'live' },
+    { id: 'production-bug', kind: 'cross', x: 124, y: 100, size: 24, role: 'danger' },
     {
       id: 'copy',
       kind: 'card',
       x: 232,
-      y: 80,
+      y: 64,
       w: 152,
-      h: 60,
+      h: 96,
       role: 'copy',
       children: ['copy-data', 'copy-bug'],
     },
-    { id: 'copy-data', kind: 'row', x: 252, y: 100, count: 3, role: 'copy' },
-    { id: 'copy-bug', kind: 'cross', x: 344, y: 100, role: 'danger' },
+    { id: 'copy-data', kind: 'row', x: 248, y: 100, count: 3, role: 'copy' },
+    { id: 'copy-bug', kind: 'cross', x: 340, y: 100, size: 24, role: 'danger' },
   ],
-  edges: [{ id: 'fork', from: 'production', to: 'copy', role: 'copy' }],
+  edges: [{ id: 'fork', from: 'production', to: 'copy', means: 'creates-copy' }],
   labels: [],
   legend: [
     { role: 'live', text: 'Production and its real data' },

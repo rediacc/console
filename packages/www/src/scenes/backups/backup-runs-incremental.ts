@@ -4,6 +4,8 @@
  * copy and the page's mechanism note (4 MiB cells).
  * Rows review r3 (and the sonnet read): the "16 pieces, 3 changed" story was two unreadable stacks. Now one grid of
  * pieces with three marked, three pieces travelling, and the store's earlier backup as one block of grey.
+ * Rows review r4: "the moving blue pieces carry no lock". The upload carries your key's lock (secret) on its way; the
+ * store draws no lock of its own (an unexplained amber mark). "4 MiB" is the copy's, not a drawn figure: no figure.
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -46,21 +48,21 @@ export const scene: Scene = {
       w: 144,
       h: 136,
       role: 'neutral',
-      lock: 'closed',
       children: ['earlier', 'new'],
     },
     { id: 'earlier', kind: 'card', x: 280, y: 64, w: 88, h: 48, role: 'neutral' },
     { id: 'new', kind: 'row', x: 284, y: 128, count: 3, role: 'flow' },
+    // Locked with your key before they leave.
+    { id: 'sealed', kind: 'lock', x: 184, y: 64, size: 24, role: 'secret' },
   ],
-  edges: [{ id: 'upload', from: 'machine', to: 'store', role: 'flow' }],
+  edges: [{ id: 'upload', from: 'machine', to: 'store', means: 'moves-data' }],
   labels: [],
   legend: [
-    { role: 'live', text: 'Your data, in 4 MiB pieces' },
     { role: 'flow', text: 'Only the changed pieces upload' },
+    { role: 'secret', text: 'Locked with your key before they go' },
     { role: 'neutral', text: 'Earlier backups already hold the rest' },
   ],
   timeline: [],
   description:
-    'Sixteen pieces of data on the machine, three of them changed; only those three travel to the locked store, where an earlier backup already holds the rest.',
-  figures: ['4 MiB'],
+    'Sixteen pieces of data on the machine, three of them changed; only those three travel, locked with your key, to the store, where an earlier backup already holds the rest.',
 };

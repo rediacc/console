@@ -40,7 +40,7 @@ export const scene: Scene = {
     },
     ...entries,
   ],
-  edges: [{ id: 'writes', from: 'cli', to: 'log', role: 'flow' }],
+  edges: [{ id: 'writes', from: 'cli', to: 'log', means: 'moves-data' }],
   labels: [],
   legend: [
     { role: 'neutral', text: 'A config change' },

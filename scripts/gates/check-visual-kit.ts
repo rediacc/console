@@ -286,7 +286,7 @@ export async function checkScenes(
     for (const [name, value] of Object.entries(mod)) {
       for (const scene of (Array.isArray(value) ? value : [value]).filter(isScene)) {
         scenes++;
-        for (const i of kit.validate(scene))
+        for (const i of kit.validate(scene, { level: 2 }))
           problems.push(
             `${rel}: export ${name}, scene "${scene.id}": [${i.rule}] ${i.at}: ${i.message}`
           );

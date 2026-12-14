@@ -1,8 +1,9 @@
 /**
- * cloud-outage-protection, row `offsite`: a backup uploads only the changed 4 MiB pieces of the disk to a store on
- * another site. Source of the figure: agent/plans/PLAN-backup-program.md live records (only changed 4 MiB cells are
- * hashed and uploaded); the row body names it.
- * Rows review r3 (cloud-outage R2): the picture now draws the row's claim, the changed pieces, not a lost site.
+ * cloud-outage-protection, row `offsite`: backups go to a store on another site, so losing the machine's site does
+ * not lose its backups.
+ * Rows review r4 (repeats: cloud-outage r2 ~ immutable-backups r2, same picture and same claim). "Only the changed
+ * 4 MiB pieces" has its one home on immutable-backups r2 (backup-runs-incremental); this row now claims the other
+ * site: two sites, the machine on one, the store on the other, each backup crossing between them. No pieces drawn.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -11,51 +12,39 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
-    // The disk: most cells unchanged, two changed.
+    // The machine's own site.
     {
-      id: 'disk',
-      kind: 'card',
+      id: 'site-a',
+      kind: 'region',
       x: 16,
-      y: 48,
-      w: 128,
-      h: 116,
-      role: 'live',
-      children: ['cells-1', 'cell-2a', 'changed-1', 'cell-2c', 'changed-2', 'cells-3'],
+      y: 40,
+      w: 144,
+      h: 144,
+      role: 'neutral',
+      children: ['machine'],
     },
-    { id: 'cells-1', kind: 'row', x: 28, y: 68, count: 4, role: 'live' },
-    { id: 'cell-2a', kind: 'block', x: 28, y: 96, role: 'live' },
-    { id: 'changed-1', kind: 'block', x: 56, y: 96, role: 'flow', strong: true },
-    { id: 'cell-2c', kind: 'block', x: 84, y: 96, role: 'live' },
-    { id: 'changed-2', kind: 'block', x: 112, y: 96, role: 'flow', strong: true },
-    { id: 'cells-3', kind: 'row', x: 28, y: 124, count: 4, role: 'live' },
-    // Only those two travel.
-    { id: 'sent-1', kind: 'block', x: 184, y: 96, role: 'flow', strong: true },
-    { id: 'sent-2', kind: 'block', x: 212, y: 96, role: 'flow', strong: true },
-    // The store, on another site.
+    { id: 'machine', kind: 'machine', x: 40, y: 80, w: 96, h: 64, role: 'live' },
+    // Another site, with the backup store.
     {
       id: 'site-b',
       kind: 'region',
-      x: 272,
+      x: 240,
       y: 40,
-      w: 112,
-      h: 132,
+      w: 144,
+      h: 144,
       role: 'neutral',
       children: ['store'],
     },
-    { id: 'store', kind: 'store', x: 284, y: 76, w: 88, h: 60, role: 'neutral' },
+    { id: 'store', kind: 'store', x: 256, y: 84, w: 112, h: 56, role: 'neutral' },
   ],
-  edges: [
-    { id: 'out', from: 'disk', to: 'sent-1', role: 'flow', head: false },
-    { id: 'in', from: 'sent-2', to: 'store', role: 'flow' },
-  ],
+  edges: [{ id: 'backup', from: 'machine', to: 'store', means: 'moves-data' }],
   labels: [],
   legend: [
-    { role: 'live', text: 'The disk, never uploaded whole' },
-    { role: 'flow', text: 'Only the changed 4 MiB pieces travel' },
-    { role: 'neutral', text: 'The backup store, on another site' },
+    { role: 'live', text: 'Your machine, on its own site' },
+    { role: 'flow', text: 'Each backup leaves for another site' },
+    { role: 'neutral', text: 'The backup store, on that other site' },
   ],
   timeline: [],
   description:
-    'A disk of many cells, two of them changed; only those two travel to a backup store on another site.',
-  figures: ['4 MiB'],
+    "Two sites: the machine on one, the backup store on the other; each backup crosses from the machine's site to the store's.",
 };

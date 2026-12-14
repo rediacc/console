@@ -4,6 +4,7 @@
  * BRIEF facts sheet, AI shipped (agent/plans/PLAN-ai-security-fixes-mobile.md). Moved faithfully from
  * build-diagrams.mjs (operator: "All is wonderful"): the watched list, the red finding, the chat, the phone, the fixed
  * repository; colour-role fixes only (approval is pass, not a second amber key).
+ * Level 2: the finding and the ask are `notifies`, the approval a plain link (green only on the check); check 24.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -32,12 +33,12 @@ export const scene: Scene = {
     // A person approves on the phone; the repository is fixed.
     { id: 'phone', kind: 'phone', x: 264, y: 72, role: 'neutral' },
     { id: 'fixed', kind: 'card', x: 336, y: 92, w: 48, h: 40, role: 'live', children: ['healthy'] },
-    { id: 'healthy', kind: 'check', x: 352, y: 104, role: 'pass' },
+    { id: 'healthy', kind: 'check', x: 348, y: 100, size: 24, role: 'pass' },
   ],
   edges: [
-    { id: 'open-chat', from: 'finding', to: 'chat', role: 'flow' },
-    { id: 'ask', from: 'chat', to: 'phone', role: 'neutral' },
-    { id: 'approved', from: 'phone', to: 'fixed', role: 'pass' },
+    { id: 'open-chat', from: 'finding', to: 'chat', means: 'notifies' },
+    { id: 'ask', from: 'chat', to: 'phone', means: 'notifies' },
+    { id: 'approved', from: 'phone', to: 'fixed', means: 'links' },
   ],
   labels: [],
   legend: [

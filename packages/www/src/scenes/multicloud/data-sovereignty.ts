@@ -1,30 +1,73 @@
 /**
- * data-sovereignty, row `keys` (the page's mechanism picture): Rediacc holds no key, so it has no way into the
- * customer's repositories: its path ends on an empty slot short of them.
- * Rows review r3 (data-sovereignty R1): no red barrier for a good thing, and the "key stays with you" picture is
- * encryption's (one home per claim); this one is the vendor-access outcome.
+ * data-sovereignty, row `keys` (the page's mechanism picture): the repository key is made and kept on the customer's
+ * side, and Rediacc's side holds nothing that opens the repositories (packages/www/src/content/docs/en/
+ * data-regions.md: encryption keys never leave the client device).
+ * Rows review r4 (data-sovereignty r1, the only fail): "holds no key" drew no key. Now the key is drawn on the
+ * customer's side, and Rediacc holds a no-access slot (a keyhole, not a bare minus). Angle against encryption r1
+ * (the home of "your key opens it, not ours"): this is the vendor-access outcome, top and bottom, many repositories
+ * and one key, no locked volume.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
+
+const REPO_X = [136, 216, 296];
 
 export const scene: Scene = {
   id: 'data-sovereignty',
   w: 400,
   h: 225,
   nodes: [
-    // The customer's machines and repositories.
-    { id: 'machine-a', kind: 'machine', x: 16, y: 40, w: 96, h: 64, role: 'live' },
-    { id: 'machine-b', kind: 'machine', x: 16, y: 124, w: 96, h: 64, role: 'live' },
-    // Rediacc's side: its way toward them leads to nothing.
-    { id: 'rediacc', kind: 'cloud', x: 272, y: 84, w: 112, h: 64, role: 'neutral' },
-    { id: 'nothing', kind: 'empty', x: 176, y: 104, outcome: 'none', role: 'neutral' },
+    // Rediacc's side: nothing that opens anything.
+    {
+      id: 'rediacc',
+      kind: 'cloud',
+      x: 144,
+      y: 16,
+      w: 112,
+      h: 64,
+      role: 'neutral',
+      children: ['no-access'],
+    },
+    {
+      id: 'no-access',
+      kind: 'empty',
+      x: 188,
+      y: 36,
+      w: 24,
+      h: 24,
+      outcome: 'none',
+      meaning: 'no-access',
+      role: 'neutral',
+    },
+    // The customer's side: the key, and the repositories on their machines.
+    {
+      id: 'yours',
+      kind: 'region',
+      x: 16,
+      y: 104,
+      w: 368,
+      h: 104,
+      role: 'neutral',
+      children: ['key', ...REPO_X.map((_, i) => `repo-${i}`)],
+    },
+    { id: 'key', kind: 'key', x: 44, y: 136, size: 40, role: 'secret' },
+    ...REPO_X.map((x, i) => ({
+      id: `repo-${i}`,
+      kind: 'machine' as const,
+      x,
+      y: 124,
+      w: 64,
+      h: 64,
+      role: 'live' as const,
+    })),
   ],
-  edges: [{ id: 'no-way-in', from: 'rediacc', to: 'nothing', role: 'neutral', outcome: 'none' }],
+  edges: [],
   labels: [],
   legend: [
-    { role: 'live', text: 'Your machines and repositories' },
-    { role: 'neutral', text: 'Rediacc: no key, so no way in' },
+    { role: 'secret', text: 'The key, made and kept on your side' },
+    { role: 'live', text: 'Your repositories, on your machines' },
+    { role: 'neutral', empty: 'no-access', text: 'Rediacc: nothing that opens them' },
   ],
   timeline: [],
   description:
-    "Rediacc's side reaches toward the customer's machines, and its path ends on an empty slot short of them: it holds no key.",
+    "On the customer's side, one key beside their machines and repositories; above, Rediacc's side holds only a no-access slot: nothing that opens them.",
 };

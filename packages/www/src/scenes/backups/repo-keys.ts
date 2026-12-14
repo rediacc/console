@@ -3,6 +3,8 @@
  * repository, so it uses the same key.
  * Rows review r3 (sonnet: the tree of keys was detail nobody needs): two repositories, one key each, and one fork
  * sharing its parent's key by a dashed (shared) link.
+ * Rows review r4 (sonnet: "the dashed line between two locks lost me"): the shared key's two links are `shares`
+ * in the key's own amber, the other key's link is a plain `links`; the legend names the dashed amber line.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -45,8 +47,8 @@ export const scene: Scene = {
       id: 'key-a-repo',
       from: 'key-a',
       to: 'repo-a',
-      role: 'neutral',
-      line: 'dashed',
+      means: 'shares',
+      role: 'secret',
       head: false,
       side: 'left',
     },
@@ -54,18 +56,18 @@ export const scene: Scene = {
       id: 'key-a-fork',
       from: 'key-a',
       to: 'fork',
-      role: 'neutral',
-      line: 'dashed',
+      means: 'shares',
+      role: 'secret',
       head: false,
       side: 'right',
     },
-    { id: 'key-b-repo', from: 'key-b', to: 'repo-b', role: 'neutral', head: false, side: 'left' },
+    { id: 'key-b-repo', from: 'key-b', to: 'repo-b', means: 'links', head: false, side: 'left' },
   ],
   labels: [],
   legend: [
     { role: 'secret', text: 'A random key for each new repository' },
-    { role: 'live', text: 'Each repository, locked with its own key' },
-    { role: 'copy', text: "A fork shares its parent's key" },
+    { role: 'secret', line: 'dashed', text: "A fork shares its parent's key" },
+    { role: 'copy', text: 'The fork: a copy of the repository' },
   ],
   timeline: [],
   description:

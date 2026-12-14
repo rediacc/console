@@ -3,6 +3,8 @@
  * config and locks the repository's volume on your machine; Rediacc's servers hold no key (an empty slot).
  * Rows review r3: "not ours is not drawn (no keyless Rediacc server)". Now the Rediacc side is drawn, outside your
  * side, holding nothing. The store that cannot read the data is the `backups` row's picture (its one home).
+ * Rows review r4 (one minus box, three meanings): the empty slot at Rediacc names its meaning, `nothing` (no key
+ * stored there), with its own legend swatch; the key unlocks the volume by a plain link.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -46,14 +48,24 @@ export const scene: Scene = {
       role: 'neutral',
       children: ['no-key'],
     },
-    { id: 'no-key', kind: 'empty', x: 324, y: 104, role: 'neutral', outcome: 'none' },
+    {
+      id: 'no-key',
+      kind: 'empty',
+      x: 320,
+      y: 100,
+      w: 24,
+      h: 24,
+      role: 'neutral',
+      outcome: 'none',
+      meaning: 'nothing',
+    },
   ],
   edges: [
     {
       id: 'unlocks',
       from: 'config',
       to: 'volume',
-      role: 'neutral',
+      means: 'links',
       points: [
         { x: 72, y: 96 },
         { x: 72, y: 148 },
@@ -65,7 +77,7 @@ export const scene: Scene = {
   legend: [
     { role: 'secret', text: 'Your key, kept in your config' },
     { role: 'live', text: 'Your volume, locked with it' },
-    { role: 'neutral', text: "Rediacc's servers: no key stored" },
+    { role: 'neutral', empty: 'nothing', text: "Rediacc's servers: no key stored" },
   ],
   timeline: [],
   description:

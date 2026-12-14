@@ -1,11 +1,11 @@
 /**
- * for-devops, row `copyServes`: of a fork's start, the copy itself is a short first lane; the long lane is the app
- * booting. Drawn as two lanes from one start line (environment-cloning's `fork` row owns the 12 s time line).
- *
- * Source: packages/www/public/assets/tutorials/tutorial-forking.cast (2 GB repo: reflink copy 64 ms, mount 168 ms,
- * about 12 s until the app serves): the copy is ready in well under a second, the rest is the app's own start.
- * Rows review r3: rewritten as "A copy is ready in under a second; the rest is your app booting"; the 12 s figure
- * and its axis moved to environment-cloning (one home per claim); the dark-blue dashed bar is gone.
+ * for-devops, row `copyServes`: the first second of a fork, zoomed in. The data copies in 64 ms and the copy's disk
+ * mounts in 168 ms, both well inside the first second; everything after that is the app's own boot, which runs on past
+ * the second. Source: packages/www/public/assets/tutorials/tutorial-forking.cast (2 GB repo: reflink copy 64 ms,
+ * mount 168 ms). Scale: 0 s at x 32, 1 s at x 352 (320 units a second): 64 ms is 20 units, 168 ms 52 units.
+ * Rows review r4: for-devops r2 repeated environment-cloning r1 (the same run on the same 12 s time line). This row is
+ * the DevOps angle on that run: the copy's own part fits inside the first second, so the wait is your app's boot.
+ * environment-cloning keeps the 12 s line. Level 2: the three figures are drawn (two bars and the one-second axis).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -14,26 +14,37 @@ export const scene: Scene = {
   w: 400,
   h: 225,
   nodes: [
-    // The start line both lanes begin at.
-    { id: 'start', kind: 'line', x: 96, y: 48, to: [{ x: 96, y: 176 }], role: 'neutral' },
-    // Lane 1: the copy, ready at once.
-    { id: 'copy', kind: 'card', x: 16, y: 60, w: 64, h: 40, role: 'copy' },
-    { id: 'copy-time', kind: 'bar', x: 96, y: 72, w: 24, role: 'copy' },
-    { id: 'copy-ready', kind: 'check', x: 132, y: 72, role: 'pass' },
-    // Lane 2: the app booting inside the copy, most of the time.
-    { id: 'app', kind: 'window', x: 16, y: 124, w: 64, h: 48, role: 'neutral' },
-    { id: 'boot-time', kind: 'bar', x: 96, y: 140, w: 252, role: 'flow' },
-    { id: 'serving', kind: 'check', x: 360, y: 140, role: 'pass' },
+    // The copy: the data (64 ms), then its disk mounted (168 ms).
+    { id: 'data-copied', kind: 'bar', x: 32, y: 40, w: 20, h: 20, role: 'copy' },
+    { id: 'disk-mounted', kind: 'bar', x: 52, y: 80, w: 52, h: 20, role: 'copy' },
+    { id: 'copy-ready', kind: 'check', x: 112, y: 80, size: 20, role: 'pass' },
+    // Then the app boots, on past the first second.
+    { id: 'app-boot', kind: 'bar', x: 104, y: 120, w: 280, h: 20, role: 'flow' },
+    // The first second: 0 s and 1 s.
+    {
+      id: 'first-second',
+      kind: 'axis',
+      x: 32,
+      y: 164,
+      w: 320,
+      ticks: [32, 352],
+      tick: 20,
+      role: 'neutral',
+    },
   ],
   edges: [],
   labels: [],
   legend: [
-    { role: 'copy', text: 'The copy: ready in under a second' },
-    { role: 'flow', text: 'The rest: your app booting' },
-    { role: 'pass', text: 'Ready' },
+    { role: 'copy', text: 'Data in 64 ms, disk in 168 ms' },
+    { role: 'pass', text: 'Copy ready inside the first second' },
+    { role: 'flow', text: 'After that: your app booting' },
   ],
   timeline: [],
   description:
-    'Two lanes from one start line: the copy is a short bar that is ready almost at once; the app booting is a long bar that fills the rest of the line before it is ready.',
-  figures: ['under a second'],
+    'The first second of a fork, from 0 to 1 second: a very short bar for the data copy, a short bar for the disk mount and a check, then a long bar for the app booting that runs on past the second.',
+  figures: [
+    { text: '64 ms', drawn: 'data-copied' },
+    { text: '168 ms', drawn: 'disk-mounted' },
+    { text: 'under a second', drawn: 'first-second' },
+  ],
 };

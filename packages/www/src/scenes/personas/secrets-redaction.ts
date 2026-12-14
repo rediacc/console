@@ -3,6 +3,8 @@
  * the outgoing prompt again); the person keeps the values behind a hidden-from-AI lock. Source: BRIEF facts sheet, AI
  * shipped (agent/plans/PLAN-sma-secrets.md). Moved faithfully from build-diagrams.mjs (operator: "All is wonderful"):
  * the same terminal, redactor and two windows; colour-role fixes only (the masked value is the kit's null outcome).
+ * Level 2: the redactor is a neutral card with blue scan lines (blue is data, not a component); the lock is secret;
+ * the masked value is an EmptySlot `nothing` with its own legend line; the data paths are `moves-data`.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -34,7 +36,7 @@ export const scene: Scene = {
       y: 80,
       w: 64,
       h: 64,
-      role: 'flow',
+      role: 'neutral',
       children: ['scan-1', 'scan-2', 'scan-3'],
     },
     { id: 'scan-1', kind: 'line', x: 172, y: 96, to: [{ x: 212, y: 96 }], role: 'flow' },
@@ -51,7 +53,17 @@ export const scene: Scene = {
       role: 'neutral',
       children: ['masked'],
     },
-    { id: 'masked', kind: 'empty', x: 276, y: 72, w: 40, h: 24, role: 'neutral', outcome: 'none' },
+    {
+      id: 'masked',
+      kind: 'empty',
+      x: 276,
+      y: 72,
+      w: 40,
+      h: 24,
+      role: 'neutral',
+      outcome: 'none',
+      meaning: 'nothing',
+    },
     // The person: the value, behind a hidden-from-AI lock.
     {
       id: 'person',
@@ -64,18 +76,18 @@ export const scene: Scene = {
       children: ['value', 'hidden'],
     },
     { id: 'value', kind: 'block', x: 276, y: 176, role: 'secret' },
-    { id: 'hidden', kind: 'lock', x: 352, y: 176, size: 20, role: 'neutral' },
+    { id: 'hidden', kind: 'lock', x: 352, y: 176, size: 20, role: 'secret' },
   ],
   edges: [
-    { id: 'into-redactor', from: 'output', to: 'redactor', role: 'flow' },
-    { id: 'to-model', from: 'redactor', to: 'model', role: 'flow', side: 'right' },
-    { id: 'to-person', from: 'redactor', to: 'person', role: 'flow', side: 'right' },
+    { id: 'into-redactor', from: 'output', to: 'redactor', means: 'moves-data' },
+    { id: 'to-model', from: 'redactor', to: 'model', means: 'moves-data', side: 'right' },
+    { id: 'to-person', from: 'redactor', to: 'person', means: 'moves-data', side: 'right' },
   ],
   labels: [],
   legend: [
-    { role: 'secret', text: 'Secret values in tool output' },
+    { role: 'secret', text: 'Secrets in tool output, kept locked for you' },
     { role: 'flow', text: 'Redactor, plus a second scan of the prompt' },
-    { role: 'neutral', text: 'Hidden from the AI, locked for you' },
+    { role: 'neutral', empty: 'nothing', text: 'Hidden from the AI' },
   ],
   timeline: [],
   description:

@@ -4,6 +4,8 @@
  * window is it gone. Source of the figure: the row copy (pages.solutionPages.immutableBackups.rows.delayedDelete,
  * "waits 7 days by default, up to 30").
  * Rows review r3: the window is the warn role (waiting), not grey; the legend names the number.
+ * Level 2 (r5): the wait is a warn bar 7 days long over a neutral day axis (the figure is drawn by the axis's eight
+ * ticks); the gone backup is `removed`; the undo is a plain link back to the backup it keeps.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -18,12 +20,22 @@ export const scene: Scene = {
   h: 225,
   nodes: [
     // The backup in the store.
-    { id: 'store', kind: 'store', x: 16, y: 24, w: 128, h: 64, role: 'neutral', lock: 'closed' },
-    { id: 'backup', kind: 'row', x: 52, y: 52, count: 3, role: 'neutral' },
-    // The delete request, then the window it waits, then gone.
+    {
+      id: 'store',
+      kind: 'store',
+      x: 16,
+      y: 24,
+      w: 128,
+      h: 64,
+      role: 'neutral',
+      children: ['backup'],
+    },
+    { id: 'backup', kind: 'row', x: 40, y: 52, count: 3, role: 'neutral' },
+    // The delete request, then the window it waits (a day per tick), then gone.
     { id: 'request', kind: 'cross', x: 24, y: 148, size: 20, role: 'danger' },
-    { id: 'window', kind: 'axis', x: START, y: 148, w: 7 * DAY, ticks, tick: 20, role: 'warn' },
-    { id: 'gone', kind: 'block', x: 360, y: 148, role: 'neutral', line: 'struck' },
+    { id: 'wait', kind: 'bar', x: START, y: 148, w: 7 * DAY, h: 20, role: 'warn' },
+    { id: 'days', kind: 'axis', x: START, y: 176, w: 7 * DAY, ticks, tick: 20, role: 'neutral' },
+    { id: 'gone', kind: 'block', x: 360, y: 148, role: 'neutral', state: 'removed' },
     // Undone inside the window: the backup stays.
     { id: 'undo', kind: 'check', x: 176, y: 116, size: 24, role: 'pass' },
   ],
@@ -32,7 +44,7 @@ export const scene: Scene = {
       id: 'undo-keeps',
       from: 'undo',
       to: 'store',
-      role: 'pass',
+      means: 'links',
       points: [
         { x: 188, y: 112 },
         { x: 188, y: 56 },
@@ -48,6 +60,6 @@ export const scene: Scene = {
   ],
   timeline: [],
   description:
-    'A delete request for a backup in the store waits a window of seven days, one tick per day; undone inside the window, the backup stays; only after the window is it gone.',
-  figures: ['7 days'],
+    'A delete request for a backup in the store waits a window of seven days, one tick per day; undone inside the window, the backup stays; only after the window is it gone, struck through.',
+  figures: [{ text: '7 days', drawn: 'days' }],
 };

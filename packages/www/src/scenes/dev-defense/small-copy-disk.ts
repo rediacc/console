@@ -1,7 +1,9 @@
 /**
  * safe-os-testing, row `smallCopy`: the test copy is thrown away when the test is done, and the live app was not
- * changed by it. Rows review r3: the picture showed freed disk blocks, infrastructure-costs' claim (its row `delete`
- * is that claim's home); it now shows the deleted copy and the live app untouched.
+ * changed by it. Rows review r3: the freed disk blocks were infrastructure-costs' claim (its row `delete`); this row
+ * shows the deleted copy and the live app untouched. Rows review r4: the arrow ran from the live app straight to the
+ * struck card, which read as "the live app becomes deleted"; now the live app makes a test copy (creates-copy,
+ * dashed), and that copy, not the live app, is what is deleted (the kit's removed state).
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -14,43 +16,36 @@ export const scene: Scene = {
       id: 'live',
       kind: 'card',
       x: 16,
-      y: 40,
+      y: 32,
       w: 144,
       h: 56,
       role: 'live',
       children: ['untouched'],
     },
-    { id: 'untouched', kind: 'check', x: 124, y: 56, size: 20, role: 'pass' },
+    { id: 'untouched', kind: 'check', x: 120, y: 48, size: 24, role: 'pass' },
+    { id: 'test-copy', kind: 'card', x: 16, y: 136, w: 144, h: 56, role: 'copy' },
     {
-      id: 'test-copy',
+      id: 'thrown-away',
       kind: 'card',
-      x: 224,
-      y: 128,
-      w: 160,
+      x: 240,
+      y: 136,
+      w: 144,
       h: 56,
       role: 'neutral',
-      line: 'struck',
+      state: 'removed',
     },
   ],
   edges: [
-    {
-      id: 'fork',
-      from: 'live',
-      to: 'test-copy',
-      role: 'copy',
-      points: [
-        { x: 88, y: 96 },
-        { x: 88, y: 156 },
-        { x: 220, y: 156 },
-      ],
-    },
+    { id: 'fork', from: 'live', to: 'test-copy', means: 'creates-copy' },
+    { id: 'done', from: 'test-copy', to: 'thrown-away', means: 'links' },
   ],
   labels: [],
   legend: [
-    { role: 'neutral', line: 'struck', text: 'The test copy, deleted when done' },
     { role: 'pass', text: 'Live app: not changed by the test' },
+    { role: 'copy', line: 'dashed', text: 'A test copy made from it' },
+    { role: 'neutral', line: 'struck', text: 'The test copy, deleted when done' },
   ],
   timeline: [],
   description:
-    'The live app with a check, and below it the test copy made from it, struck through: deleted, with the live app unchanged.',
+    'The live app with a check; below it a test copy made from it, and beside that the same copy struck through: deleted when the test is done, with the live app unchanged.',
 };

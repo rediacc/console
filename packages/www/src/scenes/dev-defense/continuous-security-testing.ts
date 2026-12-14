@@ -1,7 +1,8 @@
 /**
  * continuous-security-testing, row `schedule` and the page's mechanism picture: the check runs again and again on the
  * customer's schedule over the running containers; most runs find no match, one run finds a running version that an
- * advisory names.
+ * advisory names. Rows review r4: the schedule's hairline ticks vanished at 390; the axis is neutral with 20-unit
+ * ticks, and the run marks are 24 units.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -15,32 +16,33 @@ export const scene: Scene = {
       id: 'schedule',
       kind: 'axis',
       x: 16,
-      y: 40,
+      y: 32,
       w: 368,
       ticks: [64, 152, 240, 328],
-      role: 'flow',
+      tick: 20,
+      role: 'neutral',
     },
-    { id: 'run-1', kind: 'check', x: 56, y: 84, role: 'pass' },
-    { id: 'run-2', kind: 'check', x: 144, y: 84, role: 'pass' },
-    { id: 'run-3', kind: 'check', x: 232, y: 84, role: 'pass' },
-    { id: 'run-4', kind: 'cross', x: 320, y: 84, role: 'danger' },
+    { id: 'run-1', kind: 'check', x: 52, y: 80, size: 24, role: 'pass' },
+    { id: 'run-2', kind: 'check', x: 140, y: 80, size: 24, role: 'pass' },
+    { id: 'run-3', kind: 'check', x: 228, y: 80, size: 24, role: 'pass' },
+    { id: 'run-4', kind: 'cross', x: 316, y: 80, size: 24, role: 'danger' },
     // The running containers each run reads.
     {
       id: 'containers',
       kind: 'card',
       x: 16,
-      y: 144,
+      y: 140,
       w: 368,
-      h: 52,
+      h: 56,
       role: 'live',
       children: ['versions'],
     },
-    { id: 'versions', kind: 'row', x: 32, y: 160, count: 12, role: 'live' },
+    { id: 'versions', kind: 'row', x: 32, y: 156, count: 12, role: 'live' },
   ],
   edges: [],
   labels: [],
   legend: [
-    { role: 'flow', text: 'Each run on your schedule' },
+    { role: 'neutral', text: 'Each tick: one run on your schedule' },
     { role: 'pass', text: 'No match' },
     { role: 'danger', text: 'A running version matches an advisory' },
   ],

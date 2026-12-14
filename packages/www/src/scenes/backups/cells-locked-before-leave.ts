@@ -3,6 +3,8 @@
  * your key before they leave; only locked pieces reach the backup store, and reading them there gives nothing.
  * Rows review r3: one home for "store can't read it" (this row); immutable-backups r2 is re-angled to "only what
  * changed", and the encryption mechanism to "your key, not ours".
+ * Rows review r4 (one minus box, three meanings): the store's "cannot read" is an EmptySlot of meaning `no-access`
+ * (a keyhole) inside the store, with its own legend swatch; the pieces leave by a `moves-data` edge.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
@@ -34,23 +36,29 @@ export const scene: Scene = {
       w: 136,
       h: 88,
       role: 'neutral',
-      lock: 'closed',
-      children: ['locked'],
+      children: ['locked', 'unread'],
     },
-    { id: 'locked', kind: 'row', x: 280, y: 84, count: 3, role: 'neutral' },
-    { id: 'unread', kind: 'empty', x: 304, y: 172, w: 24, h: 20, role: 'neutral', outcome: 'none' },
+    { id: 'locked', kind: 'row', x: 264, y: 76, count: 3, role: 'neutral' },
+    {
+      id: 'unread',
+      kind: 'empty',
+      x: 348,
+      y: 72,
+      w: 24,
+      h: 28,
+      role: 'neutral',
+      outcome: 'none',
+      meaning: 'no-access',
+    },
   ],
-  edges: [
-    { id: 'leave', from: 'locks', to: 'store', role: 'flow', side: 'right' },
-    { id: 'read', from: 'store', to: 'unread', role: 'neutral', outcome: 'none', atX: 316 },
-  ],
+  edges: [{ id: 'leave', from: 'locks', to: 'store', means: 'moves-data', side: 'right' }],
   labels: [],
   legend: [
     { role: 'live', text: 'Readable data on your machine' },
     { role: 'secret', text: 'Your key locks it before it leaves' },
-    { role: 'neutral', text: 'The store holds data it cannot read' },
+    { role: 'neutral', empty: 'no-access', text: 'The store holds data it cannot read' },
   ],
   timeline: [],
   description:
-    'Readable pieces on your machine are locked with your key at its edge; only locked pieces reach the backup store, and reading them there gives nothing.',
+    'Readable pieces on your machine are locked with your key at its edge; only locked pieces reach the backup store, which holds them without the key to read them.',
 };
