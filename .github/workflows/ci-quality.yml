@@ -3348,6 +3348,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-no-raw-fetch
 
+      - name: Product pictures draw from the visual kit
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npx tsx scripts/gates/check-visual-kit.ts --selftest && npx tsx scripts/gates/check-visual-kit.ts
+
       - name: Account live states carry a lease and a reconciler
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-live-state-leases

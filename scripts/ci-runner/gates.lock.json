@@ -34837,5 +34837,19 @@
       "job": "quality-code",
       "step": "Removed env vars stay removed"
     }
+  },
+  {
+    "id": "check:ci-visual-kit",
+    "run": "tsx scripts/gates/check-visual-kit.ts --selftest && tsx scripts/gates/check-visual-kit.ts",
+    "gate": true,
+    "leaves": [
+      "scripts/gates/check-visual-kit.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-account",
+      "step": "Product pictures draw from the visual kit"
+    }
   }
 ]
