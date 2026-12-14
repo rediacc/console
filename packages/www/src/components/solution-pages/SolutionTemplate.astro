@@ -13,12 +13,13 @@
  *   3. The measured proof band (`proof`): numbers with a published method only (SPProof).
  *   4. The steps (`howItWorks`, without the mock pictures: the stage is the picture), and under them one row of
  *      disclosures, each from its section: the timeline with the problem and its cited numbers (`problem`), the
- *      mechanism (`techDiff`), the comparison (`competitorComparison`).
+ *      mechanism (`techDiff`, with the page's own note and picture, mechanism.ts), the comparison
+ *      (`competitorComparison`).
  *   5. The sources, the related solutions (`exploreSolutions`: the `related` constellation with the click-to-play
  *      player) and the closing band with the free Community account (`bottomCta`).
  *
  * Persona pages can adopt it by passing their own subtree in `content` with the same shape (hero, proof,
- * howItWorks, problem, techDiff, comparison, references, bottomCta) and a `template`.
+ * howItWorks, problem, techDiff, mechanism, comparison, references, bottomCta) and a `template`.
  */
 import type { Language } from '../../i18n/types';
 import { createTranslator } from '../../i18n/utils';
@@ -37,7 +38,9 @@ import SPComparisonTable from './SPComparisonTable.astro';
 import SPSources from './SPSources.astro';
 import SPBottomCta from './SPBottomCta.astro';
 import SolutionConstellation from './SolutionConstellation.astro';
+import RunStill from '../live/RunStill.astro';
 import { relatedSlugs } from './constellation';
+import { mechanismOf } from './mechanism';
 
 interface Props {
   lang: Language;
@@ -51,10 +54,12 @@ interface Props {
   /** The page's key under pages.solutionPages, for the template's per-page keys (the diagram's alt). */
   contentPath: string;
   competitors?: string[];
+  /** A persona page's own worry for the hero chat (persona-pages.ts `worry`), in place of the chat's. */
+  worry?: string;
   bottom: { primary: string; secondaryHref: string; secondaryLabel: string };
 }
 
-const { lang, slug, role, template, sections, content, contentPath, competitors, bottom } =
+const { lang, slug, role, template, sections, content, contentPath, competitors, worry, bottom } =
   Astro.props;
 const { t } = createTranslator(lang);
 const has = (section: SectionType) => sections.includes(section);
@@ -71,6 +76,9 @@ const recents =
 const hero = content.hero ?? {};
 const references = content.references?.items;
 const showProblem = has('problem') && Boolean(content.problem?.timeline);
+// The page's own mechanism: its note (`<page>.mechanism.note`) and its picture (mechanism.ts).
+const mechanism = mechanismOf(lang, contentPath);
+const mechanismPicture = mechanism?.picture;
 const showMechanism = has('techDiff') && Boolean(content.techDiff);
 const showComparison = has('competitorComparison') && Boolean(content.comparison && competitors);
 const hasDetails = showProblem || showMechanism || showComparison;
@@ -91,7 +99,7 @@ const hasDetails = showProblem || showMechanism || showComparison;
           label={t('solutions.template.stageLabel', 'The Rediacc console playing a sample chat')}
           recents={recents}
         >
-          <SolutionChatStage lang={lang} chat={visual.chat} />
+          <SolutionChatStage lang={lang} chat={visual.chat} worry={worry} />
         </ProductStage>
       ) : (
         <DiagramFigure slug={visual.slug} alt={t(`visual.diagrams.${visual.diagramKey}.alt` as any)} />
@@ -131,9 +139,22 @@ const hasDetails = showProblem || showMechanism || showComparison;
               variant="disclosure"
               techDiff={content.techDiff}
               triggerLabel={t('solutions.disclosure.mechanism')}
-              mechanismNote={t('solutions.mechanism.cow')}
+              mechanismNote={mechanism?.note}
               popId="sp-pop-mechanism"
-            />
+            >
+              {mechanismPicture?.kind === 'run' && (
+                <figure class="spt-mechanism-run">
+                  <RunStill lang={lang} picture={mechanismPicture} />
+                  <figcaption>{t('home.stage.illustration')}</figcaption>
+                </figure>
+              )}
+              {mechanismPicture?.kind === 'diagram' && (
+                <DiagramFigure
+                  slug={mechanismPicture.slug}
+                  alt={t(`visual.diagrams.${mechanismPicture.diagramKey}.alt` as any)}
+                />
+              )}
+            </SPTechDiff>
           )}
           {showComparison && competitors && (
             <SPComparisonTable
@@ -231,6 +252,17 @@ const hasDetails = showProblem || showMechanism || showComparison;
   }
 
   /* The disclosures sit in one row under the steps, centred, wrapping on a narrow screen. */
+  /* The mechanism's run picture and its "illustration" caption (the fixtures are synthetic). */
+  .spt-mechanism-run {
+    margin: 0;
+  }
+
+  .spt-mechanism-run figcaption {
+    margin-top: var(--space-2);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+  }
+
   .spt-details {
     display: flex;
     flex-wrap: wrap;

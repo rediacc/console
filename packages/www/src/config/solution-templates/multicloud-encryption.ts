@@ -7,14 +7,14 @@ import type { SolutionTemplateOverride } from './types';
  * the long form. `encryption` moved to the template with a single-turn chat that reads who holds billing-api's key.
  */
 // The pilot's sections (see 'environment-cloning' in config/solution-pages.ts), with and without the proof band.
-// No 'techDiff' (fact check, images): the template's mechanism popover always draws mechanism-cow.svg with the
-// btrfs copy-on-write note (SolutionTemplate.astro), and no page of this group forks a repository. The page's
-// techDiff copy stays in en.json for the long form; it returns here when the template takes a per-page note.
+// Every page keeps "See the mechanism" ('techDiff'): its note and picture are the page's own
+// (components/solution-pages/mechanism.ts), so all solution pages carry the same objects.
 const SECTIONS = [
   'hero',
   'video',
   'howItWorks',
   'problem',
+  'techDiff',
   'competitorComparison',
   'exploreSolutions',
   'bottomCta',
@@ -28,6 +28,7 @@ const SECTIONS_WITH_PROOF = [
   'proof',
   'howItWorks',
   'problem',
+  'techDiff',
   'competitorComparison',
   'exploreSolutions',
   'bottomCta',

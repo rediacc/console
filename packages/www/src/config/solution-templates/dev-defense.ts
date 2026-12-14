@@ -80,8 +80,7 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
     },
   },
   'continuous-security-testing': {
-    // No techDiff: its mechanism popover shows the copy-on-write drawing, and the main path forks nothing.
-    sections: BASE.filter((s) => s !== 'techDiff'),
+    sections: BASE,
     template: {
       hero: {
         kind: 'chat',

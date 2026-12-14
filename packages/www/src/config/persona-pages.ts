@@ -21,6 +21,12 @@ export interface PersonaPageConfig {
   sections: readonly SectionType[];
   /** The hero's picture: the live product playing one sample chat. */
   template: SolutionTemplate;
+  /**
+   * The persona's own worry, the talk cloud before the hero chat's question (live/intent.ts), in place of the
+   * solution chat's: the same chat, told from this reader's side. `key` is its catalog key, `en` the English
+   * (at most WORRY_MAX characters, first person, no statistics: src/data/sample-chats/index.ts).
+   */
+  worry: { key: string; en: string };
   /** The bottom band's second link, after the free Community account. Internal hrefs are relative to /{lang}. */
   secondary: { href: string; external?: boolean; labelKey: string; labelEn: string };
 }
@@ -55,6 +61,10 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
         recent: { key: 'fork', en: 'Copy billing-api for an upgrade test' },
       },
     },
+    worry: {
+      key: 'pages.personaPages.forDevops.worry',
+      en: 'I need a copy of production today, not after a ticket.',
+    },
     secondary: {
       href: '/docs/tutorial-forking',
       labelKey: 'pages.personaPages.forDevops.bottomCta.secondary',
@@ -73,6 +83,12 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
         recent: { key: 'move', en: 'Move mail to another city' },
       },
     },
+    // Fits the move chat it plays today; with the failover-testing card chat (fact-check, personas) it becomes
+    // "Can we prove a restore works before anyone asks?".
+    worry: {
+      key: 'pages.personaPages.forCtos.worry',
+      en: 'I need a way off this cloud without a long outage.',
+    },
     secondary: {
       href: EXTERNAL_LINKS.SCHEDULE_CONSULTATION,
       external: true,
@@ -84,13 +100,17 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     contentKey: 'forCeos',
     personaType: 'ceo',
     role: 'recover',
-    sections: without('proof', 'techDiff'),
+    sections: without('proof'),
     template: {
       hero: {
         kind: 'chat',
         chat: 'rapid-recovery',
         recent: { key: 'restoreShop', en: 'Restore shop from before the attack' },
       },
+    },
+    worry: {
+      key: 'pages.personaPages.forCeos.worry',
+      en: 'If we are hit tonight, how soon do we sell again?',
     },
     secondary: {
       href: '/pricing',
@@ -109,6 +129,10 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
         chat: 'vulnerability-management',
         recent: { key: 'cve', en: 'Known exploited vulnerabilities on Frankfurt' },
       },
+    },
+    worry: {
+      key: 'pages.personaPages.forAiAgents.worry',
+      en: 'Can an agent fix this but leave production to me?',
     },
     secondary: {
       href: '/docs/ai-agents-overview',

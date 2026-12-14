@@ -32,3 +32,13 @@ export function solutionSampleChat(
   if (!chat) throw new Error(`No sample chat ${file.ref} for the solution ${slug}`);
   return { ...chat, intent: file.intent };
 }
+
+/**
+ * The chat told with another reader's worry (a persona page, config/persona-pages.ts): the worry replaced, the
+ * alternates dropped so a manual replay never shows the solution's own worry; the result stays the chat's.
+ */
+export function withWorry(chat: SampleChat, worry: string): SampleChat {
+  if (!chat.intent) return chat;
+  const { alternates: _alternates, ...intent } = chat.intent;
+  return { ...chat, intent: { ...intent, worry } };
+}

@@ -27,6 +27,15 @@ export interface PictureAct {
   data?: RunData;
 }
 
+/**
+ * A picture with no chat of its own (a solution page's mechanism, solution-pages/mechanism.ts, drawn by
+ * RunStill.astro): a family's fixture, its invented names, and the caption set whose plain step list shows beside
+ * it (none: no list).
+ */
+export type StillPicture = Pick<PictureAct, 'family' | 'fixture' | 'data'> & {
+  set?: PictureAct['set'];
+};
+
 /** The chats told with a large run picture, by sample chat id. */
 export const PICTURE_ACTS: Readonly<Record<string, PictureAct>> = {
   'fork-a-repo': {

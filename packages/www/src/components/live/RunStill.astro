@@ -13,7 +13,7 @@ import { createTranslator } from '../../i18n/utils';
 import RunStill from './RunStill';
 import { chatStrings } from './chat-stage-data';
 import { pickConsoleStrings } from './family-replay-data';
-import { PICTURE_ACTS } from './home-acts';
+import { PICTURE_ACTS, type StillPicture } from './home-acts';
 import { replayRun } from './replay-props';
 import { plainStepsOf, SHOWN_STEPS } from './step-captions';
 import '../../styles/live.css';
@@ -23,16 +23,19 @@ import './replay-families-server';
 interface Props {
   lang: Language;
   /** A sample chat with a large run picture (home-acts.ts PICTURE_ACTS). */
-  chat: string;
+  chat?: string;
+  /** Or a family's fixture with no chat. */
+  picture?: StillPicture;
 }
 
-const { lang, chat } = Astro.props;
-const act = PICTURE_ACTS[chat];
-if (!act) throw new Error(`No run picture for ${chat}`);
+const { lang, chat, picture } = Astro.props;
+const act: StillPicture | undefined = chat ? PICTURE_ACTS[chat] : picture;
+if (!act) throw new Error(`No run picture for ${chat ?? 'a missing picture'}`);
 const { t } = createTranslator(lang);
 const { catalog } = await chatStrings(lang);
 const run = replayRun(act.family, act.fixture, 'succeeded', catalog, act.data);
-const stepLabels = { ...run.stepLabels, ...plainStepsOf(t, act.set) };
+const stepLabels = { ...run.stepLabels, ...(act.set ? plainStepsOf(t, act.set) : {}) };
+const shownSteps = act.set ? SHOWN_STEPS[act.set] : [];
 ---
 
 <RunStill
@@ -41,5 +44,5 @@ const stepLabels = { ...run.stepLabels, ...plainStepsOf(t, act.set) };
   family={act.family}
   events={run.events}
   stepLabels={stepLabels}
-  shownSteps={SHOWN_STEPS[act.set]}
+  shownSteps={shownSteps}
 />

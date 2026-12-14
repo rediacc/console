@@ -7,16 +7,12 @@ interface Props {
   /** Unique per mount: a popover needs an id, and two on one page must not collide. */
   popId: string;
   /**
-   * The ONE shared copy-on-write explainer, `solutions.mechanism.cow`.
-   *
-   * Twelve solution pages used to carry their own version of it, wedged mid-paragraph
-   * into a section about something else ("It uses btrfs, the storage engine that makes
-   * cheap instant copies possible." appeared verbatim on seven of them). A reader sees
-   * exactly one of those pages, so the repetition bought them nothing and cost every one
-   * of them a sentence. It lives here now, behind the same click as the table it
-   * explains, next to a drawing of the thing.
+   * The page's own explainer (`<page>.mechanism.note`, mechanism.ts), behind the same click as the table it
+   * explains. Its picture (a run at rest or a diagram, mechanism.ts MECHANISM_PICTURES) comes in the default slot
+   * and shows above the note (fact-check section C, 2026-12-14: one shared copy-on-write note and drawing was
+   * off-topic on every page where nothing forks).
    */
-  mechanismNote: string;
+  mechanismNote?: string;
   techDiff: {
     title: string;
     description: string;
@@ -36,7 +32,7 @@ const bare = variant === 'disclosure';
 const Outer = bare ? 'div' : 'section';
 const titleId = `${popId}-title`;
 const thumb = resolveDisclosureThumb('trigger-tech-diff');
-const cowDiagram = resolveDisclosureThumb('mechanism-cow');
+const runPicture = Astro.slots.has('default');
 ---
 
 <Outer class={bare ? 'sp-detail' : 'sp-tech-detail'}>
@@ -77,15 +73,14 @@ const cowDiagram = resolveDisclosureThumb('mechanism-cow');
       <h3 class="sp-disclosure-pop-title" id={titleId}>{techDiff.title}</h3>
       {bare && <p class="sp-disclosure-pop-lead" set:html={techDiff.description} />}
 
-    {/* The mechanism, once, as a picture and a sentence. The drawing carries what the
-        sentence deliberately leaves out -- that only what a fork CHANGES gets a new
-        block -- because a second sentence about storage is a second sentence a
-        45-second reader does not spend. It is textless (operator decision L4) and
-        inlined so its `--illustration-*` tokens resolve against the page. */}
-    <figure class="sp-mechanism">
-      {cowDiagram && <div class="sp-mechanism-figure" set:html={cowDiagram} />}
-      <figcaption class="sp-mechanism-note">{mechanismNote}</figcaption>
-    </figure>
+    {/* The page's mechanism as a picture and a few words. The drawing is textless (operator
+        decision L4) and inlined so its `--illustration-*` tokens resolve against the page. */}
+    {(runPicture || mechanismNote) && (
+      <div class="sp-mechanism-page">
+        {runPicture && <slot />}
+        {mechanismNote && <p class="sp-mechanism-note">{mechanismNote}</p>}
+      </div>
+    )}
     <table class="sp-tech-detail-compare">
       <thead>
         <tr>
@@ -111,3 +106,17 @@ const cowDiagram = resolveDisclosureThumb('mechanism-cow');
     </div>
   </div>
 </Outer>
+
+<style>
+  /* The page's picture takes the popover's full width, its note under it. */
+  .sp-mechanism-page {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 24px 0 0;
+    padding: 16px 20px;
+    background: var(--color-bg);
+    border: 1px solid var(--sp-border-light);
+    border-radius: var(--radius-md);
+  }
+</style>

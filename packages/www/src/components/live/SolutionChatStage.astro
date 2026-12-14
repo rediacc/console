@@ -19,7 +19,7 @@ import { approvalStrings, chatStrings } from './chat-stage-data';
 import { pickConsoleStrings } from './family-replay-data';
 import { intentLabelsOf } from './intent';
 import { playerChatsOf } from './player-chats';
-import { solutionSampleChat } from './solution-sample-chat';
+import { solutionSampleChat, withWorry } from './solution-sample-chat';
 import { NAV_TEXT, PASSKEY_TEXT } from './step-captions';
 import '../../styles/live.css';
 // Every family held for server rendering (replay-families.ts); server only, so the island stays light.
@@ -31,11 +31,14 @@ interface Props {
   lang: Language;
   /** The solution chat's slug (a file under src/data/sample-chats/solutions/). */
   chat: string;
+  /** A persona page's own worry (persona-pages.ts), in place of the chat's worry and its alternates. */
+  worry?: string;
 }
 
-const { lang, chat: slug } = Astro.props;
-const sample = solutionSampleChat(slug, sampleChats);
-if (!sample) throw new Error(`No solution chat ${slug}`);
+const { lang, chat: slug, worry } = Astro.props;
+const solved = solutionSampleChat(slug, sampleChats);
+if (!solved) throw new Error(`No solution chat ${slug}`);
+const sample = worry && solved.intent ? withWorry(solved, worry) : solved;
 const { t } = createTranslator(lang);
 const { aiChat, aiTimeline, catalog } = await chatStrings(lang);
 const { chats, families } = playerChatsOf([sample], t, catalog);

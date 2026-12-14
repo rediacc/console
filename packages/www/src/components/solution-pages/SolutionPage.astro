@@ -17,6 +17,7 @@ import SPSources from './SPSources.astro';
 import SolutionConstellation from './SolutionConstellation.astro';
 import SolutionTemplate from './SolutionTemplate.astro';
 import { slugsForRole } from './constellation';
+import { mechanismOf } from './mechanism';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import { SOLUTION_PAGES, solutionBottomCtaHrefs } from '../../config/solution-pages';
@@ -137,7 +138,7 @@ const breadcrumbItems = [
       <SPTechDiff
         techDiff={(content as any).techDiff}
         triggerLabel={t('solutions.disclosure.mechanism')}
-        mechanismNote={t('solutions.mechanism.cow')}
+        mechanismNote={mechanismOf(lang, `pages.solutionPages.${config.contentKey}`)?.note}
         popId="sp-pop-mechanism"
       />
     )}
