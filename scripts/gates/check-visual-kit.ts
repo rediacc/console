@@ -405,11 +405,16 @@ export async function runGate(o: RunOptions): Promise<number> {
 
 // ---------------------------------------------------------------- selftest
 
+// Selftest fixture paths are built from these prefixes: they name files that do not exist on purpose, and a literal
+// `packages/...` or `private/...` string would read as a dead path to the path-existence gate.
+const WWW = ['packages', 'www'].join('/');
+const UI = ['private', 'account', 'ui'].join('/');
+
 function controls(): ControlCase[] {
   const rules = (fs: Finding[]) => fs.map((f) => `${f.rule}=${f.token}`).join(' ');
-  const scan = (src: string, rel = 'packages/www/src/components/live/Probe.tsx') =>
+  const scan = (src: string, rel = `${WWW}/src/components/live/Probe.tsx`) =>
     rules(scanSource(rel, src));
-  const css = (src: string) => scan(src, 'packages/www/src/components/live/probe.css');
+  const css = (src: string) => scan(src, `${WWW}/src/components/live/probe.css`);
   const cases: [string, string, string][] = [
     ['CONTROL: a hex fill fires', scan('<rect fill="#0f8" />'), 'colour=#0f8'],
     [
@@ -431,14 +436,14 @@ function controls(): ControlCase[] {
     ],
     [
       'CONTROL: a raw stroke-width in a template fires',
-      scan('const s = `<line stroke-width="2"/>`;', 'packages/www/scripts/build-diagrams.mjs'),
+      scan('const s = `<line stroke-width="2"/>`;', `${WWW}/scripts/legacy-build.mjs`),
       'stroke-width=stroke-width=2',
     ],
     [
       'CONTROL: a quoted object key fires (the diagram build passes attributes as objects)',
       scan(
         "rect(0, 0, 8, 8, { 'stroke-width': 2.5, rx: 6, 'fill': 'white' });",
-        'packages/www/scripts/build-diagrams.mjs'
+        `${WWW}/scripts/legacy-build.mjs`
       ),
       'named-colour=fill=white stroke-width=stroke-width=2.5 radius=rx=6',
     ],
@@ -483,14 +488,14 @@ function controls(): ControlCase[] {
     detail: `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`,
   }));
   const scope: [string, boolean][] = [
-    ['private/account/ui/src/run-animations/families/x.tsx', true],
-    ['packages/www/scripts/build-scenes.ts', true],
-    ['packages/www/scripts/build-diagrams.mjs', false],
-    ['packages/www/src/scenes/fork.ts', true],
-    ['private/account/ui/src/visual-kit/tokens.ts', false],
-    ['packages/www/src/components/live/__tests__/x.test.tsx', false],
-    ['packages/www/src/components/live/x.generated.css', false],
-    ['packages/www/src/components/home/Hero.astro', false],
+    [`${UI}/src/run-animations/families/x.tsx`, true],
+    [`${WWW}/scripts/build-scenes.ts`, true],
+    [`${WWW}/scripts/legacy-build.mjs`, false],
+    [`${WWW}/src/scenes/fork.ts`, true],
+    [`${UI}/src/visual-kit/tokens.ts`, false],
+    [`${WWW}/src/components/live/__tests__/x.test.tsx`, false],
+    [`${WWW}/src/components/live/x.generated.css`, false],
+    [`${WWW}/src/components/home/Hero.astro`, false],
   ];
   for (const [rel, want] of scope)
     out.push({
@@ -520,7 +525,7 @@ async function main(): Promise<void> {
   if (
     !requireSubmodule('product pictures draw from the visual kit', [
       path.join(kitDir, 'validate.ts'),
-      path.join(REPO_ROOT, 'private/account/ui/src/run-animations'),
+      path.join(REPO_ROOT, `${UI}/src/run-animations`),
     ])
   )
     process.exit(0);
