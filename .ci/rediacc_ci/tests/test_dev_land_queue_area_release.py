@@ -542,3 +542,11 @@ def test_the_recheck_verb_prints_every_line_of_a_run_over_all_areas(common, chec
     _marker(common, {"check:g%d" % i: "area:a%d" % i for i in range(6)})
     assert lq.cmd_recheck(common, "all", run_gates=Gates("ok"), root=checkout) == 0
     assert capsys.readouterr().out.count(" recheck: the open area ") == 6
+
+
+def test_the_recheck_verb_names_a_drainer_log_it_cannot_read(common, checkout, capsys):
+    """Review d45fbebf.2/.3 sweep: a log the verb cannot read back is said on stderr, not printed as an empty verdict."""
+    _marker(common, {GATE: AREA})
+    (common / lq.LOG_DIR / lq.DRAINER_LOG).mkdir(parents=True)
+    lq.cmd_recheck(common, AREA, run_gates=Gates("ok"), root=checkout)
+    assert "cannot be read" in capsys.readouterr().err

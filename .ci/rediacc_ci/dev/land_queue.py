@@ -3080,7 +3080,11 @@ def cmd_recheck(common, area, run_gates=None, root=None):
         with open(log_file, "rb") as fh:
             fh.seek(before)
             wrote = fh.read().decode("utf-8", "replace").splitlines()
-    except OSError:
+    except OSError as exc:
+        log.warn(
+            "recheck: the drainer log cannot be read back (%s); its verdict lines are not printed"
+            % exc
+        )
         wrote = []
     mine = " pid %d recheck: " % os.getpid()
     tail = [x for x in wrote if mine in x]
