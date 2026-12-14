@@ -1,0 +1,8 @@
+{
+  "slug": "healthcare",
+  "ref": "check-backups",
+  "intent": {
+    "worry": "Did our record system back up last night?",
+    "result": "mail backed up today. All three newest snapshots verified."
+  }
+}

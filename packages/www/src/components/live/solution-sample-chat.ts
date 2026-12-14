@@ -11,14 +11,22 @@ type SolutionFile =
   | { slug: string; ref: string; intent: NonNullable<SampleChat['intent']> };
 
 // Validated by src/data/sample-chats/solutions/__tests__ (the shapes and every command), so not parsed again here.
-const SOLUTION_FILES = import.meta.glob<SolutionFile>('../../data/sample-chats/solutions/*.json', {
-  eager: true,
-  import: 'default',
-});
+// A sector page's chat (/<lang>/industries/<slug>) lives in sectors/, one file per sector, takes the same two
+// shapes and passes the same tests; no slug is in both folders.
+const SOLUTION_FILES = {
+  ...import.meta.glob<SolutionFile>('../../data/sample-chats/solutions/*.json', {
+    eager: true,
+    import: 'default',
+  }),
+  ...import.meta.glob<SolutionFile>('../../data/sample-chats/sectors/*.json', {
+    eager: true,
+    import: 'default',
+  }),
+};
 
 /**
- * The sample chat a solution page's hero plays (src/data/sample-chats/solutions/<slug>.json): the file's own chat,
- * or the chat it refers to carrying the page's intent. Undefined when the page has no chat.
+ * The sample chat a solution or sector page's hero plays (src/data/sample-chats/{solutions,sectors}/<slug>.json):
+ * the file's own chat, or the chat it refers to carrying the page's intent. Undefined when the page has no chat.
  */
 export function solutionSampleChat(
   slug: string,

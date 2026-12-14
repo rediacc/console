@@ -1,0 +1,8 @@
+{
+  "slug": "financial-services",
+  "ref": "check-backups",
+  "intent": {
+    "worry": "We need proof our backups are good today.",
+    "result": "mail backed up today. All three newest snapshots verified."
+  }
+}

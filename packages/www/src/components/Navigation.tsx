@@ -27,6 +27,7 @@ const SEGMENT_KEYS: Record<string, string> = {
   'for-ctos': 'navigation.forCtos',
   'for-ceos': 'navigation.forCeos',
   'for-ai-agents': 'navigation.forAiAgents',
+  industries: 'navigation.industries.label',
   'disaster-recovery': 'navigation.disasterRecovery',
   'roi-calculator': 'navigation.roiCalculator',
 };

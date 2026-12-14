@@ -1,0 +1,82 @@
+---
+/**
+ * A sector landing page (/<lang>/industries/<slug>, operator decision N2). A thin wrapper like PersonaPage.astro:
+ * the sector's subtree of the catalog (pages.sectorPages.<key>) goes to SolutionTemplate.astro as `content`, the
+ * same template and the same object set as the persona pages (the hero stage with the sector's sample chat, the
+ * steps with "What you need", the disclosures with their sources, the showcase rows, the map, the closing band
+ * with the free Community account). The sector's mechanism and row pictures come from its own files
+ * (config/sector-pages/<slug>.ts, rows-sectors/<slug>.ts), so the template gets them resolved.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StructuredData from '../StructuredData.astro';
+import SolutionTemplate from './SolutionTemplate.astro';
+import Breadcrumb from '../Breadcrumb.astro';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { SECTOR_PAGES, sectorContentPath } from '../../config/sector-pages';
+import { INDUSTRIES_SEGMENT } from '../../config/sectors';
+import { PERSONA_PRIMARY_HREF } from '../../config/persona-pages';
+import { SITE_URL } from '../../config/constants';
+import { sectorMechanismOf, sectorRowsOf } from './rows-sectors';
+import '../../styles/solution-pages.css';
+
+interface Props {
+  lang: Language;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const config = SECTOR_PAGES[slug];
+if (!config) throw new Error(`No sector page ${slug}`);
+
+const { t, to } = createTranslator(lang);
+const contentPath = sectorContentPath(config);
+const content = to(`pages.sectorPages.${config.contentKey}` as any) as Record<string, any>;
+const metaTitle = t(`pages.sectorPages.${config.contentKey}.meta.title` as any);
+const metaDescription = t(`pages.sectorPages.${config.contentKey}.meta.description` as any);
+
+// The bottom band: the free Community account first, then this sector's one smaller link.
+const { secondary } = config;
+const secondaryHref =
+  secondary.external || /^https?:\/\//.test(secondary.href) ? secondary.href : `/${lang}${secondary.href}`;
+const secondaryLabel = t(secondary.labelKey as any, secondary.labelEn);
+
+const pagePath = `/${lang}/${INDUSTRIES_SEGMENT}/${slug}`;
+const pageTitle = content.hero?.title ?? slug;
+const breadcrumbItems = [
+  { name: t('navigation.home'), url: `/${lang}` },
+  { name: t('navigation.industries.label'), url: `/${lang}/${INDUSTRIES_SEGMENT}` },
+  { name: pageTitle, url: pagePath },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={metaTitle}
+  description={metaDescription}
+  keywords={t(`pages.sectorPages.${config.contentKey}.meta.keywords` as any)}
+  ogType="website"
+>
+  <div class="sp-page" data-sector={slug}>
+    <Breadcrumb items={breadcrumbItems} class="sp-breadcrumb" />
+    <SolutionTemplate
+      lang={lang}
+      slug={slug}
+      role={config.role}
+      template={config.template}
+      sections={config.sections}
+      content={content}
+      contentPath={contentPath}
+      competitors={config.competitors}
+      worry={t(config.worry.key as any, config.worry.en)}
+      bottom={{ primary: PERSONA_PRIMARY_HREF, secondaryHref, secondaryLabel }}
+      pageMechanism={sectorMechanismOf(lang, contentPath, config.mechanism)}
+      pageRows={sectorRowsOf(lang, contentPath, config.mechanism)}
+    />
+  </div>
+
+  <StructuredData
+    type="service"
+    data={{ name: pageTitle, description: metaDescription, url: `${SITE_URL}${pagePath}` }}
+  />
+</BaseLayout>

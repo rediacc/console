@@ -1,0 +1,8 @@
+{
+  "slug": "public-sector",
+  "ref": "check-backups",
+  "intent": {
+    "worry": "Are our backups from last night good?",
+    "result": "mail backed up today. All three newest snapshots verified."
+  }
+}

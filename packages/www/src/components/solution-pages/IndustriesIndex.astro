@@ -1,0 +1,163 @@
+---
+/**
+ * The industries overview (/<lang>/industries, operator decision N2): a short intro, one card per published sector
+ * (its name, one line, a link) and the closing band with the free Community account. The cards are the site's one
+ * card shell (`.card`, public/styles/main.css); a sector's line is its own copy (pages.sectorPages.<key>.card.line),
+ * so each sector's writer owns its card.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../Breadcrumb.astro';
+import SPBottomCta from './SPBottomCta.astro';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { INDUSTRIES_SEGMENT, liveSectors } from '../../config/sectors';
+import { PERSONA_PRIMARY_HREF } from '../../config/persona-pages';
+import { STROKE } from '@rediacc/account-ui/visual-kit/tokens';
+import '../../styles/solution-pages.css';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const ns = 'pages.industries';
+
+const cards = liveSectors().map(({ slug, key }) => ({
+  href: `/${lang}/${INDUSTRIES_SEGMENT}/${slug}`,
+  title: t(`navigation.industries.sectors.${key}` as any),
+  line: t(`pages.sectorPages.${key}.card.line` as any),
+}));
+
+const title = t(`${ns}.hero.title`);
+const breadcrumbItems = [
+  { name: t('navigation.home'), url: `/${lang}` },
+  { name: t('navigation.industries.label'), url: `/${lang}/${INDUSTRIES_SEGMENT}` },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(`${ns}.meta.title`)}
+  description={t(`${ns}.meta.description`)}
+  keywords={t(`${ns}.meta.keywords`)}
+  ogType="website"
+>
+  <div class="sp-page">
+    <Breadcrumb items={breadcrumbItems} class="sp-breadcrumb" />
+    <section class="ind-hero">
+      <h1>{title}</h1>
+      <p class="ind-line">{t(`${ns}.hero.line`)}</p>
+    </section>
+    <ul class="ind-cards" role="list">
+      {
+        cards.map((card) => (
+          <li>
+            <a
+              class="card ind-card"
+              href={card.href}
+              data-track="cta_click"
+              data-track-label="industries-card"
+              data-track-dest={card.href.split('/').pop()}
+            >
+              <h2 class="ind-card-title">{card.title}</h2>
+              <p class="ind-card-line">{card.line}</p>
+              <span class="ind-card-cta" aria-hidden="true">
+                {t(`${ns}.cardCta`)}
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M3 8h10m0 0L9 4m4 4L9 12"
+                    stroke="currentColor"
+                    stroke-width={STROKE.mark}
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <SPBottomCta
+      bottomCta={{
+        title: t(`${ns}.bottomCta.title`),
+        description: t(`${ns}.bottomCta.description`),
+        primaryCta: t(`${ns}.bottomCta.primaryCta`),
+      }}
+      ctaHref={PERSONA_PRIMARY_HREF}
+      secondaryHref={`/${lang}/partners/find`}
+      secondaryLabel={t(`${ns}.bottomCta.secondary`)}
+      lang={lang}
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .ind-hero {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: var(--space-12) var(--space-6) var(--space-8);
+    text-align: center;
+  }
+  .ind-hero h1 {
+    margin: 0 0 var(--space-4);
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-heading);
+  }
+  .ind-line {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+  .ind-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-6);
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 var(--space-6) var(--space-16);
+    list-style: none;
+  }
+  .ind-cards > li {
+    display: flex;
+  }
+  .ind-card {
+    flex: 1;
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color var(--transition-duration-fast) var(--ease-standard);
+  }
+  .ind-card:hover {
+    border-color: var(--color-brand-primary);
+  }
+  .ind-card:focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+  }
+  .ind-card-title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-heading);
+  }
+  .ind-card-line {
+    flex: 1;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+  .ind-card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-brand-primary);
+  }
+</style>

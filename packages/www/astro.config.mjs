@@ -93,8 +93,8 @@ export default defineConfig({
           item.priority = 1.0;
           item.changefreq = ChangeFreqEnum.WEEKLY;
         }
-        // Solutions pages - high priority
-        else if (url.includes('/solutions/')) {
+        // Solutions and sector pages - high priority (a sector builds only once published, src/config/sectors.ts)
+        else if (url.includes('/solutions/') || url.match(/\/industries(\/|$)/)) {
           item.priority = 0.9;
           item.changefreq = ChangeFreqEnum.MONTHLY;
         }

@@ -92,7 +92,16 @@
     "account": "Account",
     "learn": "Learn",
     "browseAllDocs": "Browse all docs",
-    "ai": "AI"
+    "ai": "AI",
+    "industries": {
+      "label": "Industries",
+      "overview": "All industries",
+      "sectors": {
+        "publicSector": "Public sector",
+        "healthcare": "Hospitals and clinics",
+        "financialServices": "Banks and financial services"
+      }
+    }
   },
   "footer": {
     "columns": {
@@ -8963,6 +8972,89 @@
           "body": "Rediacc is a Tallinn-based company. We build backup and disaster recovery on btrfs and commodity Linux. Our engineering team wrote this brief. We edited it against an anti-slop style guide. Then we checked every claim before publishing.",
           "cta": "Have a question we should add to this page? Tell us at hello@rediacc.com.",
           "downloadButton": "Download the brief"
+        }
+      }
+    },
+    "industries": {
+      "meta": {
+        "title": "Industries: Public Sector, Healthcare and Financial Services | Rediacc",
+        "description": "How Rediacc fits public bodies, hospitals and clinics, and banks and financial services: it runs on machines you choose, and each application is encrypted with its own key.",
+        "keywords": "public sector, hospitals, clinics, banks, financial services, self-hosted, data sovereignty, disaster recovery"
+      },
+      "hero": {
+        "title": "Built for regulated work",
+        "line": "Rediacc runs on machines you choose and keeps each application encrypted with its own key. Pick your sector to see what that means for your work."
+      },
+      "cardCta": "Read the page",
+      "bottomCta": {
+        "title": "Start on one server",
+        "description": "Create a free Community account and run Rediacc on a machine of your own.",
+        "primaryCta": "Create free account",
+        "secondary": "Find a partner"
+      }
+    },
+    "sectorPages": {
+      "publicSector": {
+        "meta": {
+          "title": "For the Public Sector | Rediacc",
+          "description": "Rediacc for ministries, agencies and municipalities: it runs on machines the institution controls.",
+          "keywords": "public sector, government, municipality, self-hosted, data sovereignty, on-premise"
+        },
+        "hero": {
+          "title": "For the public sector",
+          "line": "This page is being written."
+        },
+        "worry": "We must keep citizens' data in our own country.",
+        "card": {
+          "line": "This page is being written."
+        },
+        "bottomCta": {
+          "title": "Start on one server",
+          "description": "Create a free Community account and run Rediacc on a machine of your own.",
+          "primaryCta": "Create free account",
+          "secondary": "Find a partner"
+        }
+      },
+      "healthcare": {
+        "meta": {
+          "title": "For Hospitals and Clinics | Rediacc",
+          "description": "Rediacc for hospitals, clinic groups and health networks: each clinical application runs encrypted with its own key on your own machines.",
+          "keywords": "hospital, clinic, healthcare, patient records, encrypted backups, self-hosted"
+        },
+        "hero": {
+          "title": "For hospitals and clinics",
+          "line": "This page is being written."
+        },
+        "worry": "Can our patient records come back after an attack?",
+        "card": {
+          "line": "This page is being written."
+        },
+        "bottomCta": {
+          "title": "Start on one server",
+          "description": "Create a free Community account and run Rediacc on a machine of your own.",
+          "primaryCta": "Create free account",
+          "secondary": "Talk to us"
+        }
+      },
+      "financialServices": {
+        "meta": {
+          "title": "For Banks and Financial Services | Rediacc",
+          "description": "Rediacc for banks, payment firms and insurers: recovery tests on a full copy of production while production serves.",
+          "keywords": "bank, fintech, payments, insurance, operational resilience, recovery testing, self-hosted"
+        },
+        "hero": {
+          "title": "For banks and financial services",
+          "line": "This page is being written."
+        },
+        "worry": "Can we test recovery without touching production?",
+        "card": {
+          "line": "This page is being written."
+        },
+        "bottomCta": {
+          "title": "Start on one server",
+          "description": "Create a free Community account and run Rediacc on a machine of your own.",
+          "primaryCta": "Create free account",
+          "secondary": "Find a partner"
         }
       }
     }

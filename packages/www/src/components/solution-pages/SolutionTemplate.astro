@@ -42,8 +42,8 @@ import SPBottomCta from './SPBottomCta.astro';
 import SolutionConstellation from './SolutionConstellation.astro';
 import RunStill from '../live/RunStill.astro';
 import { relatedSlugs } from './constellation';
-import { mechanismOf } from './mechanism';
-import { rowsOf } from './rows';
+import { mechanismOf, type PageMechanism } from './mechanism';
+import { rowsOf, type ShowcaseRow } from './rows';
 import FeatureShowcase from '../visual/FeatureShowcase.astro';
 
 interface Props {
@@ -62,10 +62,28 @@ interface Props {
   /** A persona page's own worry for the hero chat (persona-pages.ts `worry`), in place of the chat's. */
   worry?: string;
   bottom: { primary: string; secondaryHref: string; secondaryLabel: string };
+  /**
+   * A page whose pictures are not in mechanism.ts and rows.ts (a sector page, SectorPage.astro) passes its own
+   * mechanism and rows, resolved the same way; unset, the template looks them up by `contentPath`.
+   */
+  pageMechanism?: PageMechanism;
+  pageRows?: ShowcaseRow[];
 }
 
-const { lang, slug, role, template, sections, content, contentPath, competitors, worry, bottom } =
-  Astro.props;
+const {
+  lang,
+  slug,
+  role,
+  template,
+  sections,
+  content,
+  contentPath,
+  competitors,
+  worry,
+  bottom,
+  pageMechanism,
+  pageRows,
+} = Astro.props;
 const { t, to } = createTranslator(lang);
 const has = (section: SectionType) => sections.includes(section);
 
@@ -82,7 +100,7 @@ const hero = content.hero ?? {};
 const references = content.references?.items;
 const showProblem = has('problem') && Boolean(content.problem?.timeline);
 // The page's own mechanism: its note (`<page>.mechanism.note`) and its picture (mechanism.ts).
-const mechanism = mechanismOf(lang, contentPath);
+const mechanism = pageMechanism ?? mechanismOf(lang, contentPath);
 const mechanismPicture = mechanism?.picture;
 // The diagram's legend, as ai.astro passes it; a diagram whose legend key is not in the catalog yet gets none.
 const legendValue =
@@ -100,7 +118,7 @@ const showComparison =
 const hasDetails = showProblem || showMechanism || showComparison;
 // The showcase rows (rows.ts). A run picture is a synthetic fixture: the first one says so once, as the hero's
 // chat does, because a page with a diagram hero has no caption above it.
-const rows = rowsOf(lang, contentPath);
+const rows = pageRows ?? rowsOf(lang, contentPath);
 const firstRunRow = rows.find((row) => row.picture?.kind === 'run')?.key;
 // What a visitor installs and where, once per page under the steps (round 2 review: "what I install, where, what
 // it needs"): the shared solutions.template.requirements words, from docs/requirements.

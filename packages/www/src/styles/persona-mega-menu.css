@@ -171,3 +171,119 @@
 
 /* Reduced motion is handled once, in public/styles/main.css. A local copy of
    that block only ever covers the selectors that existed the day it was written. */
+
+/* The Industries entry under the role cards, and its side menu (IndustriesFlyout.tsx). The side menu opens beside
+   the entry, inline-end, inside the same popover, so the popover's top layer and light-dismiss cover it. */
+.persona-industries {
+  display: flex;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.persona-industries-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.persona-industries-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.persona-industries-trigger:hover,
+.persona-industries-trigger[aria-expanded='true'] {
+  background-color: var(--color-hover);
+}
+
+.persona-industries-trigger:focus-visible,
+.persona-industries-item:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: -2px;
+}
+
+.persona-industries-chevron {
+  flex-shrink: 0;
+  color: var(--color-brand-primary);
+}
+
+[dir='rtl'] .persona-industries-chevron {
+  transform: scaleX(-1);
+}
+
+.persona-industries-menu {
+  position: absolute;
+  inset-inline-start: 100%;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 16rem;
+  padding: var(--space-2);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+
+/* `display: flex` above would otherwise override the hidden attribute. */
+.persona-industries-menu[hidden] {
+  display: none;
+}
+
+.persona-industries-item {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.persona-industries-item:hover {
+  background-color: var(--color-hover);
+}
+
+.persona-industries-overview {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--color-border-subtle);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  color: var(--color-brand-primary);
+}
+
+/* The same entry in the mobile drawer (Sidebar.tsx): an expandable group under the role links. This sheet rides the
+   nav island with the drawer, so the group's few rules live here rather than in the shared main.css. */
+.sidebar-industries-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sidebar-industries-chevron {
+  flex-shrink: 0;
+  transition: transform var(--transition-duration-base) var(--ease-standard);
+}
+
+.sidebar-industries-toggle[aria-expanded='true'] .sidebar-industries-chevron {
+  transform: rotate(180deg);
+}
+
+.sidebar-industries-list {
+  padding-inline-start: var(--space-4);
+}

@@ -4,6 +4,7 @@ import { ANIMATION_FAMILIES } from '@rediacc/shared/cli-contract/animation-spec'
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { parseRdcCommand } from '../../../../../scripts/lib/cli-reference-catalog.js';
+import { SECTORS } from '../../../../config/sectors';
 import { SOLUTION_PAGES } from '../../../../config/solution-pages';
 import {
   chatClaimProblems,
@@ -24,6 +25,10 @@ const repoRoot = fileURLToPath(new URL('../../../../../../../', import.meta.url)
 const overlayDir = `${repoRoot}packages/shared/src/cli-contract/animations/overlay/`;
 const fixturesDir = `${repoRoot}private/account/ui/src/run-animations/families/fixtures/`;
 const files = readdirSync(dir).filter((name) => name.endsWith('.json'));
+/** The sector pages' chats (/<lang>/industries/<slug>), held to every rule below like a solution page's. */
+const sectorFiles = readdirSync(fileURLToPath(new URL('../../sectors/', import.meta.url)))
+  .filter((name) => name.endsWith('.json'))
+  .map((name) => `../sectors/${name}`);
 
 /** Pages without a chat of their own: properties with no single command. */
 // Every solution page has a chat (integrations and encryption joined the template, 2026-12-14).
@@ -78,7 +83,7 @@ const CARD_PAGES = ['safe-os-testing'];
 
 const read = (file: string) =>
   ChatFileSchema.parse(JSON.parse(readFileSync(`${dir}${file}`, 'utf8')));
-const slugOf = (file: string) => file.replace(/\.json$/, '');
+const slugOf = (file: string) => file.replace(/^.*\//, '').replace(/\.json$/, '');
 const isFull = (chat: z.infer<typeof ChatFileSchema>): chat is FullChat => 'messages' in chat;
 const callsOf = (m: Message) => (m.steps ?? []).flatMap((s) => s.calls ?? []);
 
@@ -182,7 +187,13 @@ describe('solution sample chats', () => {
     expect(files.map(slugOf).sort(byName)).toEqual([...SLUGS].sort(byName));
   });
 
-  describe.each(files)('%s', (file) => {
+  it('has exactly one file per sector page, none named like a solution chat', () => {
+    const sectors = SECTORS.map((s) => s.slug).sort(byName);
+    expect(sectorFiles.map(slugOf).sort(byName)).toEqual(sectors);
+    expect(sectors.filter((slug) => files.map(slugOf).includes(slug))).toEqual([]);
+  });
+
+  describe.each([...files, ...sectorFiles])('%s', (file) => {
     const chat = read(file);
 
     it('names its own page', () => {

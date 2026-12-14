@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { useLanguage } from '../hooks/useLanguage';
 import { useTranslation } from '../i18n/react';
 import '../styles/persona-mega-menu.css';
+import { INDUSTRIES_LIVE } from '../config/sectors';
 import type { Language } from '../i18n/types';
+import IndustriesFlyout from './IndustriesFlyout';
 
 interface PersonaMegaMenuProps {
   /** Locale from Navigation, which gets it from BaseLayout. Authoritative on the server:
@@ -97,7 +99,8 @@ const PersonaMegaMenu: React.FC<PersonaMegaMenuProps> = ({ isOpen, onToggle, onC
   const { t, to } = useTranslation(currentLang);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  // The role cards, then the Industries entry (IndustriesFlyout.tsx) when the build has one: one roving list.
+  const cardRefs = useRef<(HTMLAnchorElement | HTMLButtonElement | null)[]>([]);
 
   const personas = to('navigation.personas') as
     | Record<string, { tagline: string; cta: string }>
@@ -126,6 +129,11 @@ const PersonaMegaMenu: React.FC<PersonaMegaMenuProps> = ({ isOpen, onToggle, onC
     return () => panel.removeEventListener('toggle', onToggleEvent);
   }, [onClose]);
 
+  const rovingItems = useCallback(
+    () => cardRefs.current.filter((el): el is HTMLAnchorElement | HTMLButtonElement => el !== null),
+    []
+  );
+
   // Keyboard navigation. The popover closes ITSELF on Esc, but roving focus across the cards is a menu behaviour the Popover API does not provide, so this listener stays. Deleting it wholesale (which the line count invites) would strip arrow-key navigation
   // from the nav on every page.
   const handleKeyDown = useCallback(
@@ -140,32 +148,30 @@ const PersonaMegaMenu: React.FC<PersonaMegaMenuProps> = ({ isOpen, onToggle, onC
         case 'ArrowDown':
         case 'ArrowRight': {
           event.preventDefault();
-          const focused = document.activeElement;
-          const currentIdx = cardRefs.current.indexOf(focused as HTMLAnchorElement);
-          const nextIdx = currentIdx < PERSONA_CARDS.length - 1 ? currentIdx + 1 : 0;
-          cardRefs.current[nextIdx]?.focus();
+          const items = rovingItems();
+          const currentIdx = items.indexOf(document.activeElement as HTMLAnchorElement);
+          items[currentIdx < items.length - 1 ? currentIdx + 1 : 0]?.focus();
           break;
         }
         case 'ArrowUp':
         case 'ArrowLeft': {
           event.preventDefault();
-          const focused = document.activeElement;
-          const currentIdx = cardRefs.current.indexOf(focused as HTMLAnchorElement);
-          const prevIdx = currentIdx > 0 ? currentIdx - 1 : PERSONA_CARDS.length - 1;
-          cardRefs.current[prevIdx]?.focus();
+          const items = rovingItems();
+          const currentIdx = items.indexOf(document.activeElement as HTMLAnchorElement);
+          items[currentIdx > 0 ? currentIdx - 1 : items.length - 1]?.focus();
           break;
         }
         case 'Home':
           event.preventDefault();
-          cardRefs.current[0]?.focus();
+          rovingItems()[0]?.focus();
           break;
         case 'End':
           event.preventDefault();
-          cardRefs.current[PERSONA_CARDS.length - 1]?.focus();
+          rovingItems().at(-1)?.focus();
           break;
       }
     },
-    [isOpen]
+    [isOpen, rovingItems]
   );
 
   useEffect(() => {
@@ -256,6 +262,17 @@ const PersonaMegaMenu: React.FC<PersonaMegaMenuProps> = ({ isOpen, onToggle, onC
             );
           })}
         </div>
+        {INDUSTRIES_LIVE && (
+          <IndustriesFlyout
+            lang={currentLang}
+            menuOpen={isOpen}
+            t={t}
+            entryRef={(el) => {
+              cardRefs.current[PERSONA_CARDS.length] = el;
+            }}
+            onNavigate={onClose}
+          />
+        )}
       </div>
     </div>
   );
