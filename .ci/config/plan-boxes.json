@@ -5630,19 +5630,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 3,
+      "open": 5,
+      "done": 4,
       "open_sigs": [
         "2ce35679",
         "5ff7e451",
         "a5116485",
         "a70c2f77",
-        "b03bc4cd",
         "df968090"
       ],
       "done_sigs": [
         "16fbea01",
         "5caedb6e",
+        "b03bc4cd",
         "fee5d7ab"
       ]
     },
@@ -5651,22 +5651,22 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 9,
-      "done": 2,
+      "open": 7,
+      "done": 4,
       "open_sigs": [
         "2d7cd699",
         "4ff309a6",
         "685ca0cd",
-        "7dead78e",
         "8b0c0234",
         "a90c377d",
         "b6fbfb36",
-        "d9858ce7",
         "dd264104"
       ],
       "done_sigs": [
         "135b1179",
-        "cad8bbae"
+        "7dead78e",
+        "cad8bbae",
+        "d9858ce7"
       ]
     },
     "agent/plans/PLAN-shell-command-gate-regex-fix.md": {
