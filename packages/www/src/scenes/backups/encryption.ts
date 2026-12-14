@@ -1,0 +1,73 @@
+/**
+ * encryption, row `key` (the page's mechanism picture), the home of "your key, not ours": the key is kept in your
+ * config and locks the repository's volume on your machine; Rediacc's servers hold no key (an empty slot).
+ * Rows review r3: "not ours is not drawn (no keyless Rediacc server)". Now the Rediacc side is drawn, outside your
+ * side, holding nothing. The store that cannot read the data is the `backups` row's picture (its one home).
+ */
+import type { Scene } from '@rediacc/account-ui/visual-kit/core';
+
+export const scene: Scene = {
+  id: 'encryption',
+  w: 400,
+  h: 225,
+  nodes: [
+    // Your side: your config with the key, and your machine with the locked volume.
+    {
+      id: 'yours',
+      kind: 'region',
+      x: 16,
+      y: 24,
+      w: 232,
+      h: 176,
+      role: 'neutral',
+      children: ['config', 'key', 'volume', 'volume-lock'],
+    },
+    { id: 'config', kind: 'card', x: 32, y: 48, w: 80, h: 48, role: 'neutral', children: ['key'] },
+    { id: 'key', kind: 'key', x: 60, y: 60, size: 24, role: 'secret' },
+    {
+      id: 'volume',
+      kind: 'card',
+      x: 136,
+      y: 112,
+      w: 96,
+      h: 72,
+      role: 'live',
+      children: ['volume-lock'],
+    },
+    { id: 'volume-lock', kind: 'lock', x: 172, y: 136, size: 24, role: 'secret' },
+    // Rediacc's servers: no key.
+    {
+      id: 'rediacc',
+      kind: 'cloud',
+      x: 280,
+      y: 72,
+      w: 104,
+      h: 72,
+      role: 'neutral',
+      children: ['no-key'],
+    },
+    { id: 'no-key', kind: 'empty', x: 324, y: 104, role: 'neutral', outcome: 'none' },
+  ],
+  edges: [
+    {
+      id: 'unlocks',
+      from: 'config',
+      to: 'volume',
+      role: 'neutral',
+      points: [
+        { x: 72, y: 96 },
+        { x: 72, y: 148 },
+        { x: 132, y: 148 },
+      ],
+    },
+  ],
+  labels: [],
+  legend: [
+    { role: 'secret', text: 'Your key, kept in your config' },
+    { role: 'live', text: 'Your volume, locked with it' },
+    { role: 'neutral', text: "Rediacc's servers: no key stored" },
+  ],
+  timeline: [],
+  description:
+    "On your side, the key in your config locks your repository's volume on your machine; outside it, Rediacc's servers hold an empty slot where a key would be.",
+};

@@ -1,6 +1,6 @@
 /**
  * The scene-drawn diagrams (scripts/build-scenes.ts, src/scenes/<group>/<id>.ts): every scene passes the kit's
- * validate() and the build's own rules, every scene is some row's or mechanism's picture, the numbers a scene declares
+ * validate() and the build's own rules, every scene is some row's or mechanism's picture (or an /ai row's), the numbers a scene declares
  * (`figures`) appear in the words of every row that shows it, and the committed SVGs are what the build writes.
  *
  * The scenes import @rediacc/account-ui, which only tsx resolves here (the website tsconfig paths; vitest has no alias
@@ -50,9 +50,22 @@ interface Use {
   row: string;
 }
 
-/** Every row that shows diagram `slug`: directly, or through its page's mechanism picture. */
+/**
+ * The /ai page's rows: [aiPage.rows key, diagram slug, visual.diagrams key], as `features` in
+ * src/pages/[lang]/ai.astro lists them (a test below keeps the two lists equal).
+ */
+const AI_PAGE_ROWS = [
+  ['secrets', 'secrets-redaction', 'secretsRedaction'],
+  ['approvals', 'approvals', 'approvals'],
+  ['guards', 'guards', 'guards'],
+  ['byoModel', 'byo-model', 'byoModel'],
+  ['watchOver', 'watch-over', 'watchOver'],
+] as const;
+
+/** Every row that shows diagram `slug`: directly, or through its page's mechanism picture, or on /ai. */
 function rowsShowing(slug: string): Use[] {
   const out: Use[] = [];
+  for (const [row, s] of AI_PAGE_ROWS) if (s === slug) out.push({ page: 'aiPage', row });
   for (const [page, rows] of Object.entries(ROW_PICTURES)) {
     for (const [row, picture] of Object.entries(rows)) {
       const mechanism = MECHANISM_PICTURES[page];
@@ -81,6 +94,7 @@ function diagramKeys(slug: string): string[] {
         keys.add(picture.key);
   for (const m of Object.values(MECHANISM_PICTURES))
     if (m.kind === 'diagram' && m.slug === slug) keys.add(m.diagramKey);
+  for (const [, s, key] of AI_PAGE_ROWS) if (s === slug) keys.add(key);
   return [...keys].sort((a, b) => a.localeCompare(b));
 }
 
@@ -89,6 +103,13 @@ const words = (s: string) => s.replace(/ /g, ' ');
 describe('scene-drawn diagrams', () => {
   it('finds the scene files', () => {
     expect(report.length).toBeGreaterThan(0);
+  });
+
+  it("knows the /ai page's rows as ai.astro lists them", () => {
+    const page = readFileSync(path.join(WWW, 'src/pages/[lang]/ai.astro'), 'utf8');
+    for (const [row, slug, key] of AI_PAGE_ROWS)
+      expect(page).toContain(`['${row}', '${slug}', '${key}']`);
+    expect(page.match(/^\s+\['\w+', '[\w-]+', '\w+'\],$/gm)?.length).toBe(AI_PAGE_ROWS.length);
   });
 
   it.each(report.map((r) => [`${r.group}/${r.id}`, r] as const))('%s validates', (_, r) => {

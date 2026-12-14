@@ -1,0 +1,53 @@
+/**
+ * infrastructure-costs, row `find`: one status list of a machine's copies, each with the disk it uses; the idle one
+ * (the largest here) stands out with the kit's waiting mark.
+ */
+import type { Scene } from '@rediacc/account-ui/visual-kit/core';
+
+export const scene: Scene = {
+  id: 'copies-with-sizes',
+  w: 400,
+  h: 225,
+  nodes: [
+    {
+      id: 'status',
+      kind: 'card',
+      x: 16,
+      y: 16,
+      w: 368,
+      h: 192,
+      role: 'neutral',
+      children: [
+        'copy-a',
+        'disk-a',
+        'run-a',
+        'copy-b',
+        'disk-b',
+        'run-b',
+        'copy-c',
+        'disk-c',
+        'idle',
+      ],
+    },
+    { id: 'copy-a', kind: 'card', x: 32, y: 32, w: 112, h: 44, role: 'copy' },
+    { id: 'disk-a', kind: 'row', x: 168, y: 44, count: 2, role: 'copy' },
+    { id: 'run-a', kind: 'check', x: 340, y: 44, size: 20, role: 'pass' },
+    { id: 'copy-b', kind: 'card', x: 32, y: 88, w: 112, h: 44, role: 'copy' },
+    { id: 'disk-b', kind: 'row', x: 168, y: 100, count: 1, role: 'copy' },
+    { id: 'run-b', kind: 'check', x: 340, y: 100, size: 20, role: 'pass' },
+    // The idle copy: the most disk, and nobody is using it.
+    { id: 'copy-c', kind: 'card', x: 32, y: 144, w: 112, h: 44, role: 'copy' },
+    { id: 'disk-c', kind: 'row', x: 168, y: 156, count: 4, role: 'copy' },
+    { id: 'idle', kind: 'gap', x: 336, y: 156, w: 24, h: 20, role: 'warn' },
+  ],
+  edges: [],
+  labels: [],
+  legend: [
+    { role: 'copy', text: 'Each copy and the disk it uses' },
+    { role: 'pass', text: 'Running' },
+    { role: 'warn', text: 'Idle: easy to spot and delete' },
+  ],
+  timeline: [],
+  description:
+    'A status list of the copies on one machine, each with the disk blocks it uses; two are running, and the idle one, the largest, is marked as paused.',
+};
