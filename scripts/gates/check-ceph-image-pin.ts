@@ -48,6 +48,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WK_CEPH_IMAGE_REPO } from '../../packages/shared/src/config/well-known.generated.js';
+import { runControls } from '../lib/controls.js';
 import { bumpRemedy } from '../lib/pins/remedy.js';
 
 // The seam: CEPH_IMAGE_PIN_ROOT stands a fixture tree (private/renet/.ceph-image-pin and the two Go files) in for the console, so the remedy test can drive an overdue review without editing the submodule.
@@ -204,6 +205,9 @@ const HEALTHY_GO = `var hostPins = map[string]string{
 }`;
 const TODAY = new Date('2026-09-29T00:00:00Z');
 
+/** True when a problem list holds exactly one finding. */
+const one = (problems: readonly unknown[]): boolean => problems.length === 1;
+
 function selftest(): boolean {
   const cases: { name: string; ok: boolean }[] = [
     {
@@ -269,21 +273,23 @@ function selftest(): boolean {
     },
     {
       name: 'CONTROL: one host line at 19.2.6 is reported',
-      ok:
+      ok: one(
         hostProblems(
           parsePin(
             HEALTHY_PIN.replace('host.fedora-43=19.2.3-8.fc43', 'host.fedora-43=19.2.6-1.fc43')
           ),
           undefined
-        ).length === 1,
+        )
+      ),
     },
     {
       name: 'CONTROL: a Go table at a different version than the file is reported',
-      ok:
+      ok: one(
         hostProblems(
           parsePin(HEALTHY_PIN),
           goHostPins(HEALTHY_GO.replace('19.2.3-lp160.2.98', '19.2.6-lp160.1.1'))
-        ).length === 1,
+        )
+      ),
     },
     {
       name: 'CONTROL: a Go table target missing from the file is reported',
@@ -316,35 +322,32 @@ function selftest(): boolean {
     },
     {
       name: 'CONTROL: an override with no reason is refused',
-      ok:
+      ok: one(
         hostProblems(
           parsePin(
             `${HEALTHY_PIN.replace('19.2.3-lp160.2.98', '19.2.9-lp160.1.1')}\nhost-version.opensuse-16.0=19.2.9`
           ),
           undefined
-        ).length === 1,
+        )
+      ),
     },
     {
       name: 'CONTROL: an override that the host line does not match is reported',
-      ok:
+      ok: one(
         hostProblems(
           parsePin(
             `${HEALTHY_PIN}\nhost-version.opensuse-16.0=19.2.9\nhost-version-reason.opensuse-16.0=ruling`
           ),
           undefined
-        ).length === 1,
+        )
+      ),
     },
     {
       name: 'a key expiring in 31 days is NOT reported (control)',
       ok: expiryProblems(parsePin(HEALTHY_PIN), new Date('2027-04-06T00:00:00Z')).length === 0,
     },
   ];
-  let bad = 0;
-  for (const c of cases) {
-    console.log(`  ${c.ok ? 'PASS' : 'FAIL'}  ${c.name}`);
-    if (!c.ok) bad++;
-  }
-  return bad === 0;
+  return runControls(cases) === 0;
 }
 
 function main(): number {
