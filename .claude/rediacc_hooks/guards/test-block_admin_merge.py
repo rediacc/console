@@ -131,6 +131,13 @@ CHECKOUT = _make_checkout()
 BLOCK_OPEN = _make_checkout("block")
 # Block mode with every plan ticked: nothing to refuse.
 BLOCK_DONE = _make_checkout("block", {k: v for k, v in PLANS.items() if k != PLAN_OPEN})
+# BLOCK_OPEN with a row of the operational-reason ledger giving PR #7 its reason (review f4b0e9f3.1): the label admits the lit group only beside it.
+BLOCK_OPEN_REASON = _make_checkout("block")
+(BLOCK_OPEN_REASON / "agent" / "ledgers").mkdir(parents=True, exist_ok=True)
+(BLOCK_OPEN_REASON / "agent" / "ledgers" / "operational-reasons.jsonl").write_text(
+    json.dumps({"pr": 7, "reason": "fixture: the open box settles after the merge"}) + "\n",
+    encoding="utf-8",
+)
 
 
 def _with_worktree_mode(root, mode):
@@ -209,6 +216,14 @@ CASES = [
         MERGE,
         "",
         "past",
+        BLOCK_OPEN_REASON,
+        "operational-reason",
+    ),
+    (
+        "block: the label with no ledger row for the PR refuses",
+        MERGE,
+        "",
+        "plan",
         BLOCK_OPEN,
         "operational-reason",
     ),
@@ -219,7 +234,7 @@ CASES = [
         "gh pr merge 7 --repo %s --rebase" % GH_REPO,
         "",
         "past",
-        BLOCK_OPEN,
+        BLOCK_OPEN_REASON,
         "operational-reason",
     ),
     ("block: every box ticked, unreadable labels", MERGE, "", "past", BLOCK_DONE, None),

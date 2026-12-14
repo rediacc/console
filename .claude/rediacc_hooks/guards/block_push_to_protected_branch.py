@@ -475,7 +475,7 @@ def _pr_refusal(repo, branch, sha):
             pr.get("number"),
             str(pr.get("headRefOid"))[:12],
         )
-    plan = plan_gate.plan_merge_refusal(repo, pr.get("labels"), rev=sha)
+    plan = plan_gate.plan_merge_refusal(repo, pr.get("labels"), rev=sha, pr=pr.get("number"))
     if plan:
         return "PR #%s fails the plan gate: %s" % (pr.get("number"), plan)
     return _ci_green(branch, pr.get("number"), sha)

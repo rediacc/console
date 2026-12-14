@@ -604,7 +604,7 @@ def run(ev):
                 ["rev-parse", "--verify", "-q", "refs/remotes/origin/%s^{commit}" % head], cwd=tree
             ):
                 rev = "refs/remotes/origin/%s" % head
-            refusal = plan_gate.plan_merge_refusal(tree, _jq_labels(prdata), rev=rev)
+            refusal = plan_gate.plan_merge_refusal(tree, _jq_labels(prdata), rev=rev, pr=num)
             if refusal:
                 ev.warn(PLAN_MESSAGE % (num, refusal, repo, num))
                 return hookio.DENY
