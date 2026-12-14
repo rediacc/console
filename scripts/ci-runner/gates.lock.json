@@ -34797,6 +34797,59 @@
     }
   },
   {
+    "id": "check:ci-visual-kit",
+    "run": "tsx scripts/gates/check-visual-kit.ts --selftest && tsx scripts/gates/check-visual-kit.ts",
+    "gate": true,
+    "paths": [
+      ".ci/config/visual-kit.json",
+      "package.json",
+      "packages/www/package.json",
+      "packages/www/scripts/build-diagrams.mjs",
+      "packages/www/scripts/build-scenes.ts",
+      "packages/www/src/components/**",
+      "packages/www/src/scenes/environment-cloning/copy-start-later.ts",
+      "packages/www/src/scenes/environment-cloning/for-devops.ts",
+      "packages/www/src/scenes/environment-cloning/fork-timeline.ts",
+      "private/account",
+      "scripts/gates/__tests__/check-visual-kit.test.ts",
+      "scripts/gates/check-account-style-tokens.ts",
+      "scripts/gates/check-translation-key-usage.ts",
+      "scripts/gates/check-visual-kit.ts",
+      "scripts/gates/lib/run-control.ts",
+      "scripts/lib/account-baseline.ts",
+      "scripts/lib/account-web-files.ts",
+      "scripts/lib/console.ts",
+      "scripts/lib/controls.ts",
+      "scripts/lib/entry-point.ts",
+      "scripts/lib/findings-report.ts",
+      "scripts/lib/repo-root.ts",
+      "scripts/lib/shrink-only-baseline.ts",
+      "scripts/lib/submodule-presence.ts",
+      "scripts/lib/tracked-glob.ts",
+      "tsconfig.json"
+    ],
+    "lists": [
+      "packages/www/src",
+      "packages/www/src/scenes",
+      "packages/www/src/scenes/environment-cloning",
+      "scripts",
+      "scripts/gates",
+      "scripts/gates/__tests__",
+      "scripts/gates/lib",
+      "scripts/lib"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      "scripts/gates/check-visual-kit.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-account",
+      "step": "Product pictures draw from the visual kit"
+    }
+  },
+  {
     "id": "check:ci-detect-wasm",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.detect_wasm",
     "gate": true,
@@ -34836,20 +34889,6 @@
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-code",
       "step": "Removed env vars stay removed"
-    }
-  },
-  {
-    "id": "check:ci-visual-kit",
-    "run": "tsx scripts/gates/check-visual-kit.ts --selftest && tsx scripts/gates/check-visual-kit.ts",
-    "gate": true,
-    "leaves": [
-      "scripts/gates/check-visual-kit.ts"
-    ],
-    "ci": {
-      "kind": "step",
-      "workflow": ".github/workflows/ci-quality.yml",
-      "job": "quality-account",
-      "step": "Product pictures draw from the visual kit"
     }
   }
 ]
