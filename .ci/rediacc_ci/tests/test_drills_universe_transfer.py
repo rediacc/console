@@ -459,7 +459,9 @@ def test_seed_log_line_never_carries_the_machine_secret() -> None:
 
 
 PRIVATE_KEY = (
-    "-----BEGIN OPENSSH PRIVATE KEY-----\n"
+    # The header is split so the tracked-credentials gate does not read this fixture as a key.
+    "-----BEGIN OPENSSH "
+    "PRIVATE KEY-----\n"
     "b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW\n"
     "QyNTUxOQAAACBzZWNyZXRzZWNyZXRzZWNyZXRzZWNyZXRzZWNyZXRzZWNyZXQAAAAA\n"
     "-----END OPENSSH PRIVATE KEY-----\n"

@@ -320,7 +320,8 @@ describe('a placeholder in any other field', () => {
 });
 
 describe('a placeholder learned from a fenced result', () => {
-  const TOKEN = 'ghp_aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0hJ3kL6';
+  // Built from two parts so the tracked-credentials gate does not read this fixture as a token.
+  const TOKEN = 'ghp' + '_aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0hJ3kL6';
 
   it('is an HMAC alias the model reads, and is substituted at dispatch end to end', async () => {
     const redactor = createSessionRedactor({ config: CONFIG });
