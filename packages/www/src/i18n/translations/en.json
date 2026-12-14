@@ -240,7 +240,7 @@
   },
   "getStarted": {
     "title": "Ready to Clone Your First Stack?",
-    "subtitle": "Most teams test in fake staging, then pray. Copy your live system in seconds. Run the risky change on real data. Production never feels it. Start on one server, then grow to many, up to whole clusters.",
+    "subtitle": "Most teams test in fake staging, then pray. Copy your live system in seconds. Run the risky change on real data. Production never feels it. Start on one server and add more when you need them.",
     "cta": {
       "primary": "Create free account",
       "secondary": "Talk to Sales"
@@ -813,11 +813,11 @@
           },
           {
             "question": "How are machines counted in a cluster?",
-            "answer": "Each machine in a cluster uses one floating license, the same as a standalone server. Building the cluster uses none: a machine starts counting when the first app is placed on it. Clusters are set up through our partners on the Custom plan."
+            "answer": "Each machine in a cluster uses one license, the same as a standalone server, from the moment the first app and its data are placed on it. Building the cluster uses none. Clusters are not self-serve: they are sold through our partners on the Custom plan."
           },
           {
             "question": "Can Rediacc run with no internet connection?",
-            "answer": "Yes. The account server can run fully on your premises with no internet connection, and it is renewed with a signed file carried in by hand. A renewal lasts up to 180 days on Business and up to 365 days on Custom, so once or twice a year with annual billing; on Professional it lasts up to 120 days."
+            "answer": "Yes. Rediacc's account and license server, which issues the licenses your machines use, can run fully on your premises with no internet connection. It is renewed with a signed license file carried in by hand. A renewal lasts up to 180 days on Business and up to 365 days on Custom, so once or twice a year with annual billing; on Professional it lasts up to 120 days."
           },
           {
             "question": "What does Enterprise include?",
@@ -1015,7 +1015,7 @@
             "enterprise": true
           },
           {
-            "label": "On your premises with no internet, renewed by a signed file every 6 or 12 months",
+            "label": "Runs on your premises with no internet; a signed license file is brought in by hand every 6 or 12 months",
             "professional": false,
             "business": true,
             "enterprise": true
@@ -3835,7 +3835,7 @@
           "steps": [
             {
               "title": "Back up",
-              "description": "Each backup uploads only the 4 MiB cells (fixed-size pieces of the disk) that changed, encrypted before they leave. The machine’s access is create-only: it can add backups, not delete or overwrite them.",
+              "description": "Each backup uploads only the 4 MiB pieces of the disk that changed, encrypted before they leave. The machine can add backups but cannot delete or overwrite them.",
               "icon": "download",
               "command": "rdc backup snapshot my-app"
             },
@@ -3847,7 +3847,7 @@
             },
             {
               "title": "Recover",
-              "description": "The snapshots are still there. They sit outside the machine, so a failed machine does not take them with it, and a restore brings the whole repository back as a new copy on any server and starts it.",
+              "description": "The backup points are still there. They are stored off the machine, so a failed machine does not take them with it, and a restore brings the whole app and its data back as a new copy on any server and starts the app.",
               "icon": "refresh",
               "command": "rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --up"
             }
@@ -5091,7 +5091,7 @@
           },
           "offsite": {
             "heading": "Backups live on another site",
-            "body": "Each backup goes to a store on another site, so the site that fails does not take its backups with it. Within a site, a failed machine does not take the data with it either: storage spread over several machines can be taken over by another one."
+            "body": "Each backup goes to a store on another site, so the site that fails does not take its backups with it. Inside a site, apps on shared storage, which keeps copies of the data on several machines, can be handed to another machine with one command when one fails."
           },
           "monitor": {
             "heading": "A backup site that falls behind shows up early",
@@ -6868,7 +6868,7 @@
           },
           "host": {
             "heading": "Run on local servers, an EU cloud, or both",
-            "body": "Your repositories run on the machines you add, so where they sit is your choice: servers on your own site, an EU cloud region, or both. Storage can also be spread over several of your machines, so a failed machine does not take the data with it."
+            "body": "Your apps and their data run on the machines you add, so where they sit is your choice: servers on your own site, an EU cloud region, or both. On shared storage across several of your machines, copies of the data sit on more than one of them, so a failed machine does not take the data with it."
           },
           "prove": {
             "heading": "Your config stays in the region you picked",
@@ -6968,7 +6968,7 @@
         },
         "techDiff": {
           "title": "Why restoring from before the attack works",
-          "description": "The newest backup may already hold the attacker’s changes. Every Rediacc snapshot keeps its time, so the restore picks the last one <span class=\"sp-emphasis\">from before the attack</span> and brings it back as a new copy, next to the attacked one. A failed machine does not take the data with it: the snapshots sit outside it, and the restore can land on another server.",
+          "description": "The newest backup may already hold the attacker’s changes. Every Rediacc backup point (a snapshot: the app and its data saved at one moment) keeps its time, so the restore picks the last one <span class=\"sp-emphasis\">from before the attack</span> and brings it back as a new copy, next to the attacked one. A failed server does not take the backups with it: they are stored off the machine, and the restore can run on any other server.",
           "traditionalLabel": "Traditional rebuild",
           "rediaccLabel": "Rediacc (restore from a point in time)",
           "rows": [
@@ -7978,8 +7978,8 @@
             "body": "Each command is classed as human or agent, and an agent gets a reduced permission set."
           },
           "beyondOneServer": {
-            "heading": "Starts on one server and grows to many, up to whole clusters",
-            "body": "Apps copy and move between your servers, and storage spread over many disks and machines lets another machine take over when one fails. A whole running cluster can be copied, or moved to other machines on the same storage with 21.6 s of downtime in our test."
+            "heading": "Starts on one server and grows to many",
+            "body": "On shared storage that keeps copies of the data on several of your machines, one command hands a failed machine's apps and data to another machine. In our test lab, a whole running cluster with its data moved to another machine on the same storage with 21.6 s of downtime."
           }
         }
       },
@@ -8366,7 +8366,7 @@
           },
           "copyReach": {
             "heading": "The agent's copy reaches only the hosts you allow",
-            "body": "A new copy can reach only container registries (where app images come from), and one setting cuts it off entirely or adds the hosts you list. Anything else is refused at once by a rule kept outside the copy, where nothing inside can change it; the original app's network is not limited."
+            "body": "A new copy can reach only the places app images are downloaded from, and one setting cuts it off entirely or adds the hosts you list. Anything else is refused at once by a rule kept outside the copy, where nothing inside can change it; the original app's network is not limited."
           },
           "passkeyOnce": {
             "heading": "The agent's change to production waits for a person's passkey",
