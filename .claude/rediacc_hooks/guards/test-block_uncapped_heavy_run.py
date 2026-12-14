@@ -130,15 +130,10 @@ ROWS: list[Any] = [
         "cd packages/cli && python3 /ROOT/.ci/rediacc_ci/dev/lease_weight.py --heavy /ROOT pytest -q",
         False,
     ),
-    # Review 4361b4ef.1/.2/.3: only the repository's wrapper with --heavy is a capped scope everywhere.
+    # Review 4361b4ef.1/.3 (a stray lease_weight.py launches nothing, shellscan's suite holds that): only the repository's wrapper with --heavy is a capped scope everywhere.
     (
         "the wrapper without --heavy caps a lease root alone",
         "python3 .ci/rediacc_ci/dev/lease_weight.py /ROOT pytest -q",
-        True,
-    ),
-    (
-        "a file named lease_weight.py elsewhere is no wrapper",
-        "python3 /tmp/lease_weight.py --heavy /ROOT pytest -q",
         True,
     ),
     ("tsc --version", "npx tsc --version", False),
