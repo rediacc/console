@@ -34,13 +34,19 @@ interface Props {
   items?: ReferenceItem[];
   /** Localized noun for the disclosure, e.g. "Sources". The count is appended. */
   title: string;
+  /**
+   * `band` (default): its own section on the page band. `inline`: right under the panel whose numbers it cites
+   * (the solution template's steps and disclosures; operator 2026-12-14: the sources belong beside what they
+   * support, not sections away), with no band of its own.
+   */
+  variant?: 'band' | 'inline';
 }
 
-const { items = [], title } = Astro.props;
+const { items = [], title, variant = 'band' } = Astro.props;
 ---
 
 {items.length > 0 && (
-  <section class="sp-sources" id="sources">
+  <section class:list={['sp-sources', variant === 'inline' && 'sp-sources--inline']} id="sources">
     <div class="sp-sources-inner">
       <details class="sp-sources-details">
         <summary class="sp-sources-summary">

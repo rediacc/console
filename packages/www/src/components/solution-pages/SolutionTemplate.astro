@@ -14,10 +14,10 @@
  *   4. The steps (`howItWorks`, without the mock pictures: the stage is the picture), and under them one row of
  *      disclosures, each from its section: the timeline with the problem and its cited numbers (`problem`), the
  *      mechanism (`techDiff`, with the page's own note and picture, mechanism.ts), the comparison
- *      (`competitorComparison`).
+ *      (`competitorComparison`), and right under them the sources those disclosures cite (SPSources, collapsed).
  *   5. The showcase rows (`<page>.rows`, rows.ts): a heading, a short body and a large picture each, the picture
  *      side alternating as on the AI page; a page with no rows in the catalog renders none.
- *   6. The sources, the related solutions (`exploreSolutions`: the `related` constellation with the click-to-play
+ *   6. The related solutions (`exploreSolutions`: the `related` constellation with the click-to-play
  *      player) and the closing band with the free Community account (`bottomCta`).
  *
  * Persona pages can adopt it by passing their own subtree in `content` with the same shape (hero, proof,
@@ -200,6 +200,12 @@ const firstRunRow = rows.find((row) => row.picture?.kind === 'run')?.key;
           )}
         </div>
       )}
+      {/* The sources sit right under the panel whose timeline and comparison cite them (operator 2026-12-14). */}
+      <SPSources
+        items={references}
+        title={t('solutions.references.title', 'Sources')}
+        variant="inline"
+      />
     </SPHowItWorks>
   )
 }
@@ -234,7 +240,6 @@ const firstRunRow = rows.find((row) => row.picture?.kind === 'run')?.key;
   )
 }
 
-<SPSources items={references} title={t('solutions.references.title', 'Sources')} />
 
 {
   has('exploreSolutions') && (
@@ -319,7 +324,7 @@ const firstRunRow = rows.find((row) => row.picture?.kind === 'run')?.key;
     min-width: 0;
   }
 
-  /* The showcase rows sit on the page band between the steps (white) and the sources. */
+  /* The showcase rows sit on the page band between the steps (white, with the sources under them) and the map. */
   .spt-rows {
     background: var(--color-bg);
   }

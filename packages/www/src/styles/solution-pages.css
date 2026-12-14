@@ -2710,6 +2710,20 @@ button.sp-illustration-trigger:focus-visible {
     padding: 32px 20px;
   }
 }
+/* Inline: inside the panel whose numbers it cites, so no band and no padding of its own; the label is
+   centred under the disclosure row it belongs to, and the opened list reads left-aligned at its own width. */
+.sp-sources.sp-sources--inline {
+  background: transparent;
+  padding: var(--space-8) 0 0;
+  text-align: center;
+}
+.sp-sources--inline .sp-sources-summary {
+  margin-inline-start: 0;
+}
+.sp-sources--inline .sp-sources-list {
+  margin-inline: auto;
+  text-align: start;
+}
 
 /* Mobile breakpoint. */
 @media (max-width: 600px) {
