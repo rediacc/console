@@ -15,6 +15,7 @@ import react from '@astrojs/react';
 import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
 import { WK_SITE_ORIGIN } from '../shared/src/config/well-known.generated.ts';
 import jsonGeneratorIntegration from './src/integrations/json-generator.ts';
+import minifyPublicScriptsIntegration from './src/integrations/minify-public-scripts.ts';
 import routeManifestIntegration from './src/integrations/route-manifest-generator.ts';
 import { rehypeStableHeadingIds } from './src/plugins/rehype-stable-heading-ids.mjs';
 import { remarkDocsCliLinks } from './src/plugins/remark-docs-cli-links.ts';
@@ -145,6 +146,8 @@ export default defineConfig({
     searchIndexIntegration,
     jsonGeneratorIntegration(),
     routeManifestIntegration(),
+    // public/scripts/*.js are copied verbatim; this minifies the copies in dist (16.5 KB of every page's eager JavaScript, check:ci-client-bundle-budget).
+    minifyPublicScriptsIntegration(),
   ],
   output: 'static',
   // Astro 7 defaults to 'jsx', which drops whitespace that spans a line break between inline elements: a 'jsx' build of this site rendered the skip links as "Skip to main contentSkip to navigation" and the docs breadcrumb as "Home/". true keeps the HTML-collapsing behavior the templates were written against.
