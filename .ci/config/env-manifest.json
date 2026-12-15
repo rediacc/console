@@ -186,11 +186,21 @@
       "CF_EMAIL",
       "CF_GLOBAL_API_KEY",
       "CHECKS_TOKEN",
+      "CLAUDE_CODE_OAUTH_TOKEN",
       "CLOUDFLARE_ACCOUNT_ID",
       "CLOUDFLARE_API_TOKEN",
       "CLOUDFLARE_API_TOKEN_PREVIEW",
       "CLOUDFLARE_BREAKPOINT_TUNNEL_TOKEN",
       "CLOUDFLARE_INVENTORY_TOKEN",
+      "CLOUDFLARE_JOB_BACKUP_D1_TOKEN",
+      "CLOUDFLARE_JOB_BENCH_ACCESS_TOKEN",
+      "CLOUDFLARE_JOB_DEPLOY_BENCH_TOKEN",
+      "CLOUDFLARE_JOB_MIRROR_CONFIG_STORE_TOKEN",
+      "CLOUDFLARE_JOB_NOTIFICATIONS_TOKEN",
+      "CLOUDFLARE_JOB_OPS_HEALTH_TOKEN",
+      "CLOUDFLARE_JOB_R2_LIFECYCLE_TOKEN",
+      "CLOUDFLARE_JOB_RESET_BENCH_TOKEN",
+      "CLOUDFLARE_JOB_USAGE_REPORT_TOKEN",
       "CLOUDFLARE_R2_ACCESS_KEY_ID",
       "CLOUDFLARE_R2_ENDPOINT",
       "CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID",
@@ -402,6 +412,8 @@
     ],
     "ci-runner": [
       "ACCOUNT_ENTRY",
+      "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+      "ACTIONS_ID_TOKEN_REQUEST_URL",
       "ALLOW_STALE",
       "APPLY_RC",
       "APP_TOKEN_OWNER",
@@ -419,6 +431,13 @@
       "AWS_RETRY_MODE",
       "BACKUP_BUCKET_EDGE",
       "BACKUP_BUCKET_STABLE",
+      "BAO_ADDR",
+      "BAO_FETCH",
+      "BAO_INPUT_TOKEN",
+      "BAO_ROLE",
+      "BAO_TOKEN_ROLE",
+      "BAO_TTL_SECONDS",
+      "BASE_REF",
       "BASE_SHA",
       "BEFORE_SHA",
       "BENCH",
@@ -447,6 +466,7 @@
       "CI_RUNNER_BASE",
       "CI_RUNNER_CACHE",
       "CI_RUNNER_CORES",
+      "CI_RUNNER_HEAVY_WAIT_S",
       "CI_RUNNER_IMAGE",
       "CI_RUNNER_MANIFEST",
       "CI_RUN_ID",
@@ -467,6 +487,7 @@
       "COMMIT_SHA",
       "COMPANY",
       "CONFIRMATION",
+      "DATE_TAG",
       "DEFAULT_BRANCH",
       "DEPLOY_RECORD_BRANCH",
       "DEPLOY_SCRIPT",
@@ -539,6 +560,7 @@
       "MAX_DELETES_PER_RUN",
       "MERGE_SHA",
       "MIRROR_URL",
+      "MOBILE_DIR",
       "MODE",
       "NAMES",
       "NEEDS",
@@ -551,6 +573,7 @@
       "NOTICE",
       "NPM_DIR",
       "OBS_MIRROR_EVR",
+      "OS_IMAGE",
       "OUTPUT_FILE",
       "OUT_DIR",
       "PENDING_RERUN",
@@ -565,6 +588,7 @@
       "PKG_PRIORITY",
       "PKG_REPO_MIN_DEBS",
       "PKG_SECTION",
+      "PLAN_GROUPS_DRAFT",
       "PLATFORM",
       "POINTER_BUMP_ONLY",
       "PRESET",
@@ -631,6 +655,7 @@
       "RESULT_MACOS_X64",
       "RESULT_OPS_TESTS",
       "RESULT_PACKAGE_TESTS",
+      "RESULT_PLAN_GROUPS",
       "RESULT_QUALITY",
       "RESULT_REVIEW_GATE",
       "RESULT_RUN_SH_TESTS",
@@ -638,6 +663,7 @@
       "RESULT_STAGE_ARTIFACTS",
       "RESULT_STAGE_ARTIFACTS_RELEASE",
       "RESULT_TESTS",
+      "RESULT_TRACE_ROTATION",
       "RESULT_UPDATE_FLOW_TEST",
       "RESULT_VALIDATE_INSTALL",
       "RESULT_VALIDATE_PROMOTE",
@@ -664,6 +690,9 @@
       "SM_ACTION_BIN",
       "SNAPSHOT_VERSION",
       "SOAK_DAYS",
+      "SOAK_PATH",
+      "SOAK_READY",
+      "SOAK_VERSION",
       "SOURCE_DATE_EPOCH",
       "SRC_PREFIX",
       "STABLE_VERSION",
@@ -674,6 +703,7 @@
       "STATE_skip",
       "STATE_start",
       "STATE_strict",
+      "STATUS_TOKEN",
       "STEPS_JSON",
       "STUCK_THRESHOLD_MIN",
       "SUFFIX",
@@ -722,6 +752,7 @@
     "gate-seam": [
       "ABAD_KEPT",
       "ABAD_NEW",
+      "ACCOUNT_I18N_CASING_BASELINE",
       "ACCOUNT_PAGE_DOCS_CONTENT",
       "ACCOUNT_PAGE_DOCS_EXEMPTIONS",
       "ACCOUNT_PAGE_DOCS_WWW",
@@ -734,9 +765,11 @@
       "AGENT_SESSION_ARCHIVAL_ROOT",
       "AGE_FAIL_DAYS",
       "AGE_WARN_DAYS",
+      "AI_COMMAND_CARDS_ROOT",
       "API_SMOKE_STUB_RED",
       "APP_TOKEN_ACTION_FILE",
       "APP_TOKEN_PERMS_FILE",
+      "BAO_MAP_ROOT",
       "BRANCH",
       "BWS_ENV_ROOT",
       "BWS_MAP_ROOT",
@@ -747,6 +780,7 @@
       "CAPTURE_DIR",
       "CAPTURE_EXTRA_ARGS",
       "CAPTURE_NIGHT",
+      "CD_STAGE_WORKFLOW_FILE",
       "CD_WORKFLOW_FILE",
       "CEPH_IMAGE_PIN_ROOT",
       "CHECK_DEPS_DRAIN_PROBE",
@@ -772,12 +806,6 @@
       "DECISION_IDS_ROOT",
       "DEPLOY_RECORD_OUT",
       "DEPLOY_RECORD_VERSION",
-      "DEVCONTAINER_API_BASE",
-      "DEVCONTAINER_BLOCKLIST_FILE",
-      "DEVCONTAINER_DOCKERFILE",
-      "DEVCONTAINER_FRESHNESS_FIXTURE",
-      "DEVCONTAINER_GOMOD_FIXTURE",
-      "DEVCONTAINER_TOOLCHAIN_ENV",
       "DKIM_MANIFEST_FILE",
       "DKIM_RESOLVERS",
       "DOCKER_FRESHNESS_ROOT",
@@ -786,6 +814,7 @@
       "DOCKER_NPM_PINS_MIN_WORKFLOWS",
       "DOCKER_NPM_PINS_ROOT",
       "DOCS_FRONTMATTER_CONTENT_DIR",
+      "DOCS_PROOF_BASE",
       "DOCS_RENDER_PARITY_ROOT",
       "DOMAIN_PARTITION_ROOT",
       "E2E_COV_ALLOWLIST",
@@ -900,9 +929,6 @@
       "RDC_MCP_LIVE",
       "RDC_MCP_LIVE_FORK",
       "RDC_MCP_LIVE_GRAND",
-      "REAL_PROVIDER_API_BASE",
-      "REAL_PROVIDER_FRESHNESS_FIXTURE",
-      "REAL_PROVIDER_LOCK_FILE",
       "REDIACC_CI_ROOT",
       "REDIACC_GATE_CLOCK",
       "REDIACC_GUARD_DIFF_FULL",
@@ -929,6 +955,8 @@
       "RUNNER_ADVICE_ALLOWLIST",
       "RUNNER_ADVICE_BASELINE",
       "RUNNER_ADVICE_WORKFLOW_DIR",
+      "SCENARIO_REPLAY_DECISIONS",
+      "SCENARIO_REPLAY_DIR",
       "SCOPE_SHADOW_OUT",
       "SCOPE_SHADOW_RETRY_DELAY",
       "SCOPE_SHADOW_TIMEOUT",
@@ -966,6 +994,7 @@
       "TMP_CAPACITY_MIN_FREE_INODES",
       "TRACE",
       "TRACKED_CRED_ROOT",
+      "TRACKED_GLOB_SANDBOX",
       "TRANSLATION_FRESHNESS_CHANGED_FILES",
       "TRAPGUARD_DIR",
       "TRAPGUARD_FAULT",
@@ -988,6 +1017,7 @@
       "WORKFLOW_DIR",
       "WORKFLOW_FILE",
       "WORKFLOW_INLINE_ONLY",
+      "WORKFLOW_SUBMODULE_DEPS_LOCK",
       "WORKLIST_EPICS_LEDGER",
       "WORKLIST_SOURCE_OVERRIDE_FILE",
       "WORKTREE_TODAY",
@@ -1020,6 +1050,8 @@
       "FFPROBE_BIN",
       "GH_BIN",
       "GOCACHE",
+      "GOFLAGS",
+      "GOMAXPROCS",
       "GOTOOLCHAIN",
       "GO_VERSION",
       "GRADLE_SHA256",
@@ -1027,6 +1059,8 @@
       "JDK_SHA256_LINUX_AARCH64",
       "JDK_SHA256_LINUX_X86_64",
       "JDK_VERSION",
+      "MAESTRO_SHA256",
+      "MAESTRO_VERSION",
       "MYPY_BIN",
       "MYPY_VERSION",
       "NODE_COMPILE_CACHE",
@@ -1066,6 +1100,7 @@
       "WK_ADMIN_EMAIL_DEFAULT",
       "WK_ANTHROPIC_API_BASE",
       "WK_APEX_DOMAIN",
+      "WK_BAO_ORIGIN",
       "WK_BENCH_ORIGIN",
       "WK_CEPH_IMAGE_REPO",
       "WK_CF_API_BASE",
@@ -1083,6 +1118,7 @@
       "WK_GH_API_BASE",
       "WK_GH_ORIGIN",
       "WK_GH_REPO",
+      "WK_GITLAB_MIRROR_HOST",
       "WK_GO_DL_BASE",
       "WK_HOMEBREW_TAP",
       "WK_HOMEBREW_TAP_REPO",
@@ -1118,7 +1154,8 @@
       "WK_SUPPORT_EMAIL",
       "WK_UBUNTU_ARCHIVE",
       "WK_UBUNTU_AZURE_MIRROR",
-      "WK_WEB_IMAGE_REPO"
+      "WK_WEB_IMAGE_REPO",
+      "WK_WWW_BENCH_HOST"
     ],
     "machine-local": [
       "ACCOUNT_BACKUP_R2_GRANT_PARENT_SECRET",
@@ -1157,6 +1194,7 @@
       "TEMP",
       "TMP",
       "TMPDIR",
+      "TMUX",
       "TZ",
       "USER",
       "USERPROFILE",
@@ -1192,6 +1230,7 @@
       "PUBLIC_VIDEO_CDN_BASE_URL",
       "R2_JURISDICTION",
       "RDC_ACCEPT_TERMS",
+      "RDC_ALLOW_STORED_KEY",
       "RDC_TUTORIAL_HWENC",
       "REDIACC_ACCOUNT_SERVER",
       "REDIACC_AGENT",
@@ -1251,6 +1290,9 @@
       "BACKUP_LARGE_REPO_SUITE",
       "BACKUP_STORAGE_SUITE",
       "BAKED_IMAGE_KEY",
+      "BAO_ACTION_DIR",
+      "BAO_ENV_ROOT",
+      "BAO_RETRY_DELAYS",
       "BASHCOV_CALL",
       "BENCH_LOCK_WAIT_S",
       "BENCH_LOGIN_NO_FANOUT",
@@ -1298,11 +1340,14 @@
       "CLAUDE_CONFIG_DIR",
       "CLAUDE_PID",
       "CLAUDE_PROJECT_DIR",
+      "CLAUDE_SESSION_ID",
       "CLAUDE_TRANSCRIPT_PATH",
       "CLI_SUITE",
+      "CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN",
       "CLUSTER_LICENSING_SUITE",
       "CLUSTER_NAME",
       "CLUSTER_POOLS",
+      "CMD",
       "COMMIT_ATTRIBUTIONS_LEDGER",
       "COMMIT_POLICY_OK",
       "COMMIT_REVIEW_CHILD",
@@ -1329,6 +1374,7 @@
       "DESKTOP_RESOLUTION",
       "DEVBOX_OFFSET_STUDIO",
       "DISKS_PATH",
+      "DOCS_PROOF_MODEL_CMD",
       "DRILL_EXPECT_NO_KEYRING",
       "DRILL_FLEET_WAIT_S",
       "DRILL_HOST",
@@ -1352,11 +1398,14 @@
       "E2E_PORT",
       "E2E_SSH_USER",
       "ENABLE_HTTPS",
+      "ENROL_TEST_PW",
       "ENTERPRISE_PROOF_BAO_PATH",
       "ENTERPRISE_PROOF_CONFIG",
+      "ENTERPRISE_PROOF_PROTECTED_STOP_ASKED",
       "ENTERPRISE_PROOF_REF",
       "FAKE_SSH_LOG",
       "FULL_INTEGRATION",
+      "FX_GH_PRS",
       "GATEWAY_PORT",
       "GEN_DOCS_PRECOMMIT_VERBOSE",
       "GIT_AUTHOR_DATE",
@@ -1373,14 +1422,17 @@
       "HOST_TEMP_LOCK_HANDOFF",
       "HTTPS_PORT",
       "HTTP_PORT",
+      "INTAKE_CMD_PATH",
       "K10_SEED_GB",
       "K8S_MODE",
       "KEEP_CLUSTER",
       "KEEP_GROUPS",
       "LEAKED_BY_MEMBER",
+      "LIFECYCLE_SENTINEL",
       "LOCAL_CI_DIR",
       "LOCAL_LIB_DIR",
       "LOCAL_ROOT_DIR",
+      "LOGIN_TEST_TOKEN",
       "LOG_DIR",
       "MACHINE_NAME",
       "MULTICLUSTER_CONCURRENT",
@@ -1388,6 +1440,7 @@
       "NETWORK_CIDR",
       "NET_SRC",
       "ONBOARD_NOTICE",
+      "ONLY_IN_EXPLICIT",
       "OPS_HEALTH_LOCK_HANDOFF",
       "PROBE_BUCKET",
       "PROVIDER",
@@ -1396,27 +1449,36 @@
       "PYTEST_CURRENT_TEST",
       "PYTEST_JOBS",
       "PYTEST_RUN_TIMEOUT_S",
+      "PYTEST_XDIST_WORKER",
       "RDC_BINARY",
       "REDIACC_BWS_PROFILES",
       "REDIACC_CI_REGOLDEN",
       "REDIACC_CI_REGOLDEN_ONLY",
       "REDIACC_DEV_BIND",
       "REDIACC_DEV_PORT_BASE",
+      "REDIACC_DRILL_RAW_READ",
+      "REDIACC_GITHOOK_PROCFS",
       "REDIACC_GUARD_BUDGET_S",
       "REDIACC_HOOK_INPROCESS",
       "REDIACC_HOOK_SETTINGS",
       "REDIACC_IN_DEVBOX",
+      "REDIACC_LAND_CONFIRM_DIR",
+      "REDIACC_LAND_LOCK_WAIT",
+      "REDIACC_LAND_REPAIR",
       "REDIACC_LANE",
       "REDIACC_LIVE_MACHINE",
+      "REDIACC_MCP_REGISTRY_TARGET",
       "REDIACC_NO_DOCKER",
       "REDIACC_NPM_RUNTIME",
       "REDIACC_PID_WAIT_PROCFS",
       "REDIACC_PYTEST_REAL_DIST",
+      "REDIACC_REVIEW_LAND_TEST_PROCFS",
       "REDIACC_SMOKE_NO_DOCKER",
       "REDIACC_STARTUP_TIMEOUT",
       "REDIACC_TEST_DROP_FIRST_JOB_START",
       "REDIACC_TIMEOUT_BIN",
       "REDIACC_TRANSCRIPT_PATH",
+      "REDIACC_VITEST_LEASE_WORKERS",
       "RELEASE_ASKED",
       "RELEASE_RED_WAIVER",
       "RENET_BINARY_PATH",
@@ -1443,16 +1505,19 @@
       "TEST_CLUSTER_PROJECT_ID",
       "TEST_PROVIDER_TOKEN",
       "TF_CLI_CONFIG_FILE",
+      "TRACE_HONEST_MODULE",
       "TUTORIAL_BACKUP_HOST",
       "TUTORIAL_CHAR_DELAY",
       "TUTORIAL_LOG_DIR",
       "TUTORIAL_MACHINE_IP",
       "TUTORIAL_RDC_CMD",
       "UPDATE_GOLDEN",
+      "VITEST_MAX_WORKERS",
       "VITE_PORT",
       "VM",
       "VM_BRIDGE",
       "VM_CEPH_NODES",
+      "VM_CHECK_IN_PROOF_CYCLE",
       "VM_CONTROL",
       "VM_IMAGE",
       "VM_NET",
@@ -1468,6 +1533,8 @@
       "WHY_ON_EDIT_SIMILAR",
       "WINDOWS_CLIENT_USER",
       "WL_AWAY_STATE",
+      "WL_BENCHBLOCK_NO_PROBE",
+      "WL_STAFFING_STATE",
       "WORK",
       "WORKER2_IP",
       "WORKER_IDLE_BLOCK_MIN",
@@ -1535,6 +1602,7 @@
       "WORKLIST_LADDER_RESOLVE_MIN",
       "WORKLIST_LIVE_MIN",
       "WORKLIST_LKG_CHILD",
+      "WORKLIST_MIGRATE_ALL_FOREIGN_MIN",
       "WORKLIST_MIGRATE_PLANS_SHOW",
       "WORKLIST_MIGRATE_PLAN_MIN_OPEN",
       "WORKLIST_OUTQ_MAX",
@@ -1554,6 +1622,7 @@
       "WORKLIST_PLAN_DRIFT_MIN",
       "WORKLIST_PLAN_ORIENT_BYTES",
       "WORKLIST_PLAN_ORIENT_FILES",
+      "WORKLIST_POLL_WAIT_MIN",
       "WORKLIST_POPUP_PROBABILITY",
       "WORKLIST_PROFILE",
       "WORKLIST_PROGRAM_SURFACE",
@@ -1766,6 +1835,7 @@
       ],
       ".ci/rediacc_ci/ci/assert_ci_complete.py": [
         "*'RESULT_%s' % job",
+        "GITHUB_EVENT_NAME",
         "POINTER_BUMP_ONLY"
       ],
       ".ci/rediacc_ci/ci/assert_install_methods_complete.py": [
@@ -1929,6 +1999,16 @@
         "PATH",
         "REDIACC_TOOLCHAIN_ROOT"
       ],
+      ".ci/rediacc_ci/core/bao_env.py": [
+        "*local",
+        "BAO_ACTION_DIR",
+        "BAO_ADDR",
+        "BAO_ENV_ROOT",
+        "BAO_RETRY_DELAYS",
+        "HOME",
+        "REDIACC_BWS_PROFILES",
+        "XDG_CONFIG_HOME"
+      ],
       ".ci/rediacc_ci/core/bws_env.py": [
         "*local",
         "*s[1]",
@@ -2016,6 +2096,7 @@
       ],
       ".ci/rediacc_ci/core_lease.py": [
         "CI_CORE_LEASE_HELD",
+        "CI_RUNNER_HEAVY_WAIT_S",
         "PYTEST_ADDOPTS"
       ],
       ".ci/rediacc_ci/deploy/console_executor.py": [
@@ -2070,6 +2151,10 @@
       ".ci/rediacc_ci/deploy/executor_artifacts.py": [
         "ACCOUNT_ED25519_PUBLIC_KEY",
         "CLOUDFLARE_R2_ENDPOINT"
+      ],
+      ".ci/rediacc_ci/deploy/preview_host.py": [
+        "CLOUDFLARE_ACCOUNT_ID",
+        "CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN"
       ],
       ".ci/rediacc_ci/deploy/preview_keys.py": [
         "*name",
@@ -2181,6 +2266,9 @@
         "CLOUDFLARE_TURNSTILE_SECRET_KEY",
         "TURNSTILE_SITE_KEY"
       ],
+      ".ci/rediacc_ci/deploy/upload_mobile_to_r2.py": [
+        "CLOUDFLARE_R2_ENDPOINT"
+      ],
       ".ci/rediacc_ci/deploy/upload_repos_to_r2.py": [
         "SNAPSHOT_VERSION"
       ],
@@ -2216,15 +2304,38 @@
         "CLAUDE_CODE_TMPDIR",
         "HOST_TEMP_LOCK_HANDOFF"
       ],
+      ".ci/rediacc_ci/dev/land_confirm.py": [
+        "*name",
+        "REDIACC_LAND_CONFIRM_DIR",
+        "XDG_CACHE_HOME"
+      ],
+      ".ci/rediacc_ci/dev/land_queue.py": [
+        "PYTHONPATH"
+      ],
+      ".ci/rediacc_ci/dev/land_wait.py": [
+        "*name"
+      ],
       ".ci/rediacc_ci/dev/measure_page_density.py": [
         "XDG_RUNTIME_DIR"
+      ],
+      ".ci/rediacc_ci/dev/proof_cycle.py": [
+        "*env_name"
+      ],
+      ".ci/rediacc_ci/dev/side_session.py": [
+        "TMUX"
       ],
       ".ci/rediacc_ci/dev/worktree.py": [
         "WORKTREE_TODAY"
       ],
+      ".ci/rediacc_ci/dev/worktree_land_run.py": [
+        "REDIACC_LAND_REPAIR"
+      ],
       ".ci/rediacc_ci/dev/worktree_lease.py": [
         "GOCACHE",
         "REDIACC_LEASE_TMP_BASE"
+      ],
+      ".ci/rediacc_ci/dev/worktree_refresh.py": [
+        "REDIACC_LAND_LOCK_WAIT"
       ],
       ".ci/rediacc_ci/diagnostics/collect_drill_diagnostics.py": [
         "RUNNER_TEMP",
@@ -2321,6 +2432,7 @@
         "REDIACC_CONFIG",
         "REDIACC_VM_DISK_DIR",
         "TMPDIR",
+        "VM_CHECK_IN_PROOF_CYCLE",
         "VM_IMAGE",
         "XDG_CACHE_HOME"
       ],
@@ -2345,6 +2457,11 @@
         "CLOUDFLARE_ACCOUNT_ID",
         "CLOUDFLARE_API_TOKEN"
       ],
+      ".ci/rediacc_ci/enterprise/proof.py": [
+        "CLAUDE_CODE_SESSION_ID",
+        "CLAUDE_CONFIG_DIR",
+        "ENTERPRISE_PROOF_PROTECTED_STOP_ASKED"
+      ],
       ".ci/rediacc_ci/env/create_e2e_env.py": [
         "*name",
         "BRIDGE_TIMEOUT",
@@ -2358,6 +2475,13 @@
       ],
       ".ci/rediacc_ci/gitx.py": [
         "*name"
+      ],
+      ".ci/rediacc_ci/go_lease.py": [
+        "CI",
+        "CI_CORE_LEASE_HELD",
+        "CI_RUNNER_CORES",
+        "GOFLAGS",
+        "GOMAXPROCS"
       ],
       ".ci/rediacc_ci/housekeeping/cf_leftovers.py": [
         "CLOUDFLARE_ACCOUNT_ID",
@@ -2565,6 +2689,12 @@
       ".ci/rediacc_ci/ops/enterprise_lookup.py": [
         "ENTERPRISE_LOOKUP_PEPPER"
       ],
+      ".ci/rediacc_ci/ops/executor_idle_drill.py": [
+        "REDIACC_TOKEN"
+      ],
+      ".ci/rediacc_ci/ops/executor_memory_drill.py": [
+        "REDIACC_TOKEN"
+      ],
       ".ci/rediacc_ci/ops/executor_orphans.py": [
         "CLOUDFLARE_ACCOUNT_ID"
       ],
@@ -2603,10 +2733,12 @@
         "PROVIDER"
       ],
       ".ci/rediacc_ci/ops/live_proof.py": [
+        "*n",
         "CF_EMAIL",
         "CF_GLOBAL_API_KEY",
         "CLAUDE_CODE_SESSION_ID",
         "CLOUDFLARE_API_TOKEN",
+        "ENTERPRISE_PROOF_PROTECTED_STOP_ASKED",
         "REDIACC_BWS_PROFILES",
         "REDIACC_TRANSCRIPT_PATH",
         "WORKLIST_SESSION_ID"
@@ -2624,6 +2756,7 @@
         "*src_name",
         "CF_EMAIL",
         "CF_GLOBAL_API_KEY",
+        "CF_JOB_TOKEN",
         "CF_MANAGEMENT_TOKEN"
       ],
       ".ci/rediacc_ci/ops/notices_drill.py": [
@@ -2723,6 +2856,12 @@
       ".ci/rediacc_ci/proxies/rdc_update.py": [
         "RDC_BINARY"
       ],
+      ".ci/rediacc_ci/pytest_lease_reexec.py": [
+        "CI",
+        "CI_CORE_LEASE_HELD",
+        "PYTEST_ADDOPTS",
+        "PYTEST_XDIST_WORKER"
+      ],
       ".ci/rediacc_ci/quality/account_portal.py": [
         "*key",
         "PATH"
@@ -2751,6 +2890,9 @@
       ],
       ".ci/rediacc_ci/quality/audit_coverage.py": [
         "REDIACC_CI_ROOT"
+      ],
+      ".ci/rediacc_ci/quality/bao_map.py": [
+        "BAO_MAP_ROOT"
       ],
       ".ci/rediacc_ci/quality/branch.py": [
         "*k",
@@ -2942,6 +3084,9 @@
       ".ci/rediacc_ci/quality/plan_deps.py": [
         "GITHUB_BASE_REF"
       ],
+      ".ci/rediacc_ci/quality/plan_groups.py": [
+        "GITHUB_ACTIONS"
+      ],
       ".ci/rediacc_ci/quality/plan_housekeeping.py": [
         "*k",
         "CI",
@@ -3118,6 +3263,9 @@
       ],
       ".ci/rediacc_ci/quality/vendored_blocker_derivation.py": [
         "VENDORED_BLOCKER_ROOT"
+      ],
+      ".ci/rediacc_ci/quality/workflow_submodule_deps.py": [
+        "WORKFLOW_SUBMODULE_DEPS_LOCK"
       ],
       ".ci/rediacc_ci/quality/workflows.py": [
         "INLINE_MAX_LOGIC",
@@ -3312,6 +3460,7 @@
       ".ci/rediacc_ci/security/ci_workflow_invariants.py": [
         "APP_TOKEN_ACTION_FILE",
         "APP_TOKEN_PERMS_FILE",
+        "CD_STAGE_WORKFLOW_FILE",
         "CD_WORKFLOW_FILE",
         "HOUSEKEEPING_WORKFLOW_FILE",
         "PINS_SOAKED_WORKFLOW_FILE",
@@ -3684,6 +3833,9 @@
         "HOME",
         "PATH"
       ],
+      ".ci/rediacc_ci/tests/test_core_bao_env.py": [
+        "PATH"
+      ],
       ".ci/rediacc_ci/tests/test_core_bws_env_token_file.py": [
         "PATH"
       ],
@@ -3804,6 +3956,15 @@
       ".ci/rediacc_ci/tests/test_deploy_write_release_sentinel.py": [
         "PATH"
       ],
+      ".ci/rediacc_ci/tests/test_dev_capped_scope.py": [
+        "XDG_RUNTIME_DIR"
+      ],
+      ".ci/rediacc_ci/tests/test_dev_land_queue.py": [
+        "PATH"
+      ],
+      ".ci/rediacc_ci/tests/test_dev_proof_cycle.py": [
+        "ENTERPRISE_PROOF_PROTECTED_STOP_ASKED"
+      ],
       ".ci/rediacc_ci/tests/test_dev_worktree_land_run.py": [
         "PATH"
       ],
@@ -3860,6 +4021,9 @@
       ".ci/rediacc_ci/tests/test_enterprise_add.py": [
         "PATH"
       ],
+      ".ci/rediacc_ci/tests/test_enterprise_proof.py": [
+        "PATH"
+      ],
       ".ci/rediacc_ci/tests/test_housekeeping_cleanup_cf_preview.py": [
         "HOME"
       ],
@@ -3893,6 +4057,9 @@
       ".ci/rediacc_ci/tests/test_ops_build_server.py": [
         "HOME"
       ],
+      ".ci/rediacc_ci/tests/test_ops_cf_auth.py": [
+        "CF_BREAK_GLASS"
+      ],
       ".ci/rediacc_ci/tests/test_ops_cf_notifications.py": [
         "PATH"
       ],
@@ -3917,7 +4084,8 @@
         "PATH"
       ],
       ".ci/rediacc_ci/tests/test_path_trace_honest.py": [
-        "PATH"
+        "PATH",
+        "TRACE_HONEST_MODULE"
       ],
       ".ci/rediacc_ci/tests/test_private_renet_build_vcs_stamp.py": [
         "GOCACHE"
@@ -4056,6 +4224,9 @@
         "HOME",
         "PATH"
       ],
+      ".ci/rediacc_ci/tests/test_security_shfmt.py": [
+        "PATH"
+      ],
       ".ci/rediacc_ci/tests/test_security_workflow_gates.py": [
         "HOME",
         "PATH"
@@ -4068,6 +4239,9 @@
       ],
       ".ci/rediacc_ci/tests/test_setup_install_deps.py": [
         "HOME"
+      ],
+      ".ci/rediacc_ci/tests/test_sweep_swallowed_status.py": [
+        "PATH"
       ],
       ".ci/rediacc_ci/tests/test_testrun_e2e.py": [
         "RENET_DATA_DIR"
@@ -4122,6 +4296,7 @@
         "PLAN_RECORD_ROOT"
       ],
       ".ci/scripts/quality/check_release_note_trailers.py": [
+        "GITHUB_EVENT_NAME",
         "GITHUB_HEAD_REF",
         "PR_BASE_REF",
         "PR_HEAD_REF",
@@ -4132,7 +4307,9 @@
       ],
       ".claude/hooks/context/ctx_budget.py": [
         "CLAUDE_CODE_AUTO_COMPACT_WINDOW",
+        "CLAUDE_CONFIG_DIR",
         "CLAUDE_PROJECT_DIR",
+        "CLAUDE_SESSION_ID",
         "CTX_BAND_STATE_DIR",
         "HOME"
       ],
@@ -4142,6 +4319,7 @@
         "ONBOARD_NOTICE"
       ],
       ".claude/hooks/context/test-context-bands.py": [
+        "CLAUDE_CONFIG_DIR",
         "PATH"
       ],
       ".claude/hooks/post-bash/loop_speed_note.py": [
@@ -4156,6 +4334,10 @@
         "TMPDIR"
       ],
       ".claude/hooks/post-bash/writers_now_note.py": [
+        "COMMIT_REVIEW_CHILD",
+        "STOPHOOK_CHILD"
+      ],
+      ".claude/hooks/post-tool/agent_spawn.py": [
         "COMMIT_REVIEW_CHILD",
         "STOPHOOK_CHILD"
       ],
@@ -4198,8 +4380,17 @@
       ".claude/hooks/stop/test-reggate-ledger.py": [
         "WORKLIST_STORE_DIR"
       ],
+      ".claude/hooks/stop/test-wl_roster_liveness.py": [
+        "CLAUDE_CONFIG_DIR"
+      ],
       ".claude/hooks/stop/test-wl_worktrees.py": [
         "WL_WORKTREES_TEST_CLAUDE"
+      ],
+      ".claude/hooks/stop/test-wl_writersnow-refill.py": [
+        "TMPDIR"
+      ],
+      ".claude/hooks/stop/wl_admit.py": [
+        "WORKLIST_STORE_DIR"
       ],
       ".claude/hooks/stop/wl_agents.py": [
         "WORKLIST_AGENTS_DIR",
@@ -4211,6 +4402,9 @@
       ".claude/hooks/stop/wl_away.py": [
         "WL_AWAY_STATE"
       ],
+      ".claude/hooks/stop/wl_benchblock.py": [
+        "WL_BENCHBLOCK_NO_PROBE"
+      ],
       ".claude/hooks/stop/wl_bgsweep.py": [
         "CLAUDE_PID",
         "TMPDIR",
@@ -4220,6 +4414,12 @@
         "WORKLIST_HARNESS_PID"
       ],
       ".claude/hooks/stop/wl_boxaudit.py": [
+        "TMPDIR"
+      ],
+      ".claude/hooks/stop/wl_boxjudge.py": [
+        "TMPDIR"
+      ],
+      ".claude/hooks/stop/wl_boxready.py": [
         "TMPDIR"
       ],
       ".claude/hooks/stop/wl_bravedefault.py": [
@@ -4278,6 +4478,7 @@
       ],
       ".claude/hooks/stop/wl_cli.py": [
         "CLAUDE_TRANSCRIPT_PATH",
+        "WORKLIST_MIGRATE_ALL_FOREIGN_MIN",
         "WORKLIST_MIGRATE_PLANS_SHOW",
         "WORKLIST_PUBLISH_ROOT"
       ],
@@ -4351,6 +4552,9 @@
         "WORKLIST_BIG_OPEN_FLOOR",
         "WORKLIST_BIG_TOP_N"
       ],
+      ".claude/hooks/stop/wl_planqueue.py": [
+        "TMPDIR"
+      ],
       ".claude/hooks/stop/wl_planrec.py": [
         "TMPDIR",
         "WORKLIST_RECORD_BLOB_RATIO",
@@ -4360,6 +4564,9 @@
         "WORKLIST_TICK_EVIDENCE_MIN",
         "WORKLIST_WHY_MAX_CHARS",
         "WORKLIST_WHY_MAX_RECORDS"
+      ],
+      ".claude/hooks/stop/wl_pollwait.py": [
+        "WORKLIST_POLL_WAIT_MIN"
       ],
       ".claude/hooks/stop/wl_popup.py": [
         "WORKLIST_POPUP_PROBABILITY"
@@ -4413,7 +4620,6 @@
         "TMPDIR"
       ],
       ".claude/hooks/stop/wl_ruling.py": [
-        "CLAUDE_PROJECT_DIR",
         "WORKLIST_STORE_DIR"
       ],
       ".claude/hooks/stop/wl_schedred.py": [
@@ -4448,8 +4654,14 @@
         "WORKLIST_MIGRATE_PLAN_MIN_OPEN",
         "WORKLIST_STORE_DIR"
       ],
+      ".claude/hooks/stop/wl_survey.py": [
+        "TMPDIR"
+      ],
       ".claude/hooks/stop/wl_trapfires.py": [
         "TRAPGUARD_DIR"
+      ],
+      ".claude/hooks/stop/wl_wake.py": [
+        "WL_STAFFING_STATE"
       ],
       ".claude/hooks/stop/worklist.py": [
         "CLAUDE_PROJECT_DIR",
@@ -4483,7 +4695,9 @@
         "BACKUP_CHECK_PUSH_REASON",
         "COMMIT_POLICY_OK",
         "GEN_DOCS_PRECOMMIT_VERBOSE",
+        "GIT_INDEX_FILE",
         "PYTHONPATH",
+        "REDIACC_GITHOOK_PROCFS",
         "RUFF_BIN"
       ],
       ".claude/rediacc_hooks/git/release_run.py": [
@@ -4491,6 +4705,13 @@
         "PYTHONPATH",
         "PYTHONPYCACHEPREFIX",
         "PYTHONSAFEPATH"
+      ],
+      ".claude/rediacc_hooks/guards/_write_rules.py": [
+        "CLAUDE_PROJECT_DIR"
+      ],
+      ".claude/rediacc_hooks/guards/block_commit_on_main.py": [
+        "HOME",
+        "PATH"
       ],
       ".claude/rediacc_hooks/guards/block_host_toolchain_run.py": [
         "AWS_BIN"
@@ -4523,10 +4744,14 @@
       ".claude/rediacc_hooks/guards/test-block_pr_freeze_commit.py": [
         "PATH"
       ],
+      ".claude/rediacc_hooks/guards/test-block_premature_ready.py": [
+        "PATH"
+      ],
       ".claude/rediacc_hooks/guards/test-block_push_to_protected_branch.py": [
         "PATH"
       ],
       ".claude/rediacc_hooks/guards/test-block_push_with_unrecorded_reviews.py": [
+        "PATH",
         "TMPDIR"
       ],
       ".claude/rediacc_hooks/guards/test-block_rebase_over_foreign_dirt.py": [
@@ -4539,6 +4764,9 @@
         "PATH"
       ],
       ".claude/rediacc_hooks/guards/test-block_unverified_push.py": [
+        "PATH"
+      ],
+      ".claude/rediacc_hooks/guards/test-block_vm_unverified_push.py": [
         "PATH"
       ],
       ".claude/rediacc_hooks/guards/test-two-tree-scope.py": [
@@ -4581,6 +4809,9 @@
       ".claude/rediacc_hooks/tests/test_githook_backup_ref.py": [
         "PATH"
       ],
+      ".claude/rediacc_hooks/tests/test_githook_hotfix_push_protected_branch.py": [
+        "PATH"
+      ],
       ".claude/rediacc_hooks/tests/test_githook_pr_freeze.py": [
         "PATH"
       ],
@@ -4607,10 +4838,13 @@
       ".claude/rediacc_hooks/tests/test_hooks_procs.py": [
         "REDIACC_TIMEOUT_BIN"
       ],
-      ".claude/rediacc_hooks/tests/test_lifecycle_inprocess.py": [
-        "LEAKED_BY_MEMBER"
+      ".claude/rediacc_hooks/tests/test_intake_command.py": [
+        "INTAKE_CMD_PATH"
       ],
-      ".claude/rediacc_hooks/tests/test_plan_gate.py": [
+      ".claude/rediacc_hooks/tests/test_lifecycle_inprocess.py": [
+        "LEAKED_BY_MEMBER",
+        "LIFECYCLE_SENTINEL",
+        "ONLY_IN_EXPLICIT",
         "PATH"
       ],
       ".claude/rediacc_hooks/tests/test_post_bash_differential.py": [
@@ -4625,6 +4859,9 @@
       ],
       ".claude/rediacc_hooks/tests/test_resprofile_trust.py": [
         "PATH"
+      ],
+      ".claude/rediacc_hooks/tests/test_review_commit_hook.py": [
+        "REDIACC_REVIEW_LAND_TEST_PROCFS"
       ],
       ".claude/rediacc_hooks/tests/test_settings_collapse.py": [
         "PATH"
@@ -4653,12 +4890,27 @@
       ".claude/rediacc_hooks/tests/test_wl_review_check.py": [
         "PATH"
       ],
+      ".claude/rediacc_hooks/tests/test_wl_review_land_marker.py": [
+        "REDIACC_REVIEW_LAND_TEST_PROCFS"
+      ],
       ".claude/rediacc_hooks/tests/test_wl_review_two_trees.py": [
         "PATH"
       ],
       ".github/actions/app-token/perms.py": [
         "GITHUB_OUTPUT",
         "PRESET"
+      ],
+      ".github/actions/bao-secrets/fetch.py": [
+        "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+        "ACTIONS_ID_TOKEN_REQUEST_URL",
+        "BAO_ADDR",
+        "BAO_INPUT_TOKEN",
+        "BAO_RETRY_DELAYS",
+        "BAO_ROLE",
+        "GITHUB_ENV",
+        "GITHUB_OUTPUT",
+        "MAP",
+        "REQUESTED"
       ],
       ".github/actions/bws-scrub/scrub.py": [
         "GITHUB_ENV",
@@ -4682,6 +4934,12 @@
       ],
       "packages/json/templates/networking/cloud-switch/web/app.py": [
         "FLASK_DEBUG"
+      ],
+      "scripts/dev/bao-rotate.py": [
+        "BAO_RETRY_DELAYS"
+      ],
+      "scripts/dev/brief_facts.py": [
+        "CLAUDE_CODE_SESSION_ID"
       ],
       "scripts/dev/bws-rotate.py": [
         "BWS_BIN",
@@ -5202,6 +5460,13 @@
         ],
         "why": "The last-known-good recursion guard (wl_lkg.py, agent/plans/PLAN-stop-hook-continuity.md P2.5), set only by worklist.py on the snapshot child it spawns after a live-tree crash. Unset is the normal state. A misspelled read would read as unset inside the child, so a crashing snapshot would try to fall back again; the child's own crash then emits the ordinary crash block, which is the fail-closed direction."
       },
+      "WORKLIST_MIGRATE_ALL_FOREIGN_MIN": {
+        "kind": "tuning",
+        "class": "harness",
+        "defaults": [
+          "'360'"
+        ]
+      },
       "WORKLIST_MIGRATE_PLANS_SHOW": {
         "kind": "tuning",
         "class": "harness",
@@ -5333,6 +5598,13 @@
         "class": "harness",
         "defaults": [
           "'4'"
+        ]
+      },
+      "WORKLIST_POLL_WAIT_MIN": {
+        "kind": "tuning",
+        "class": "harness",
+        "defaults": [
+          "'20'"
         ]
       },
       "WORKLIST_POPUP_PROBABILITY": {
