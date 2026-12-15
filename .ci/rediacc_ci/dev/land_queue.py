@@ -1368,6 +1368,7 @@ FLOOR_VACUOUS_RE = re.compile(
 FLOOR_STEP_RE = re.compile(
     r"^verify: rc=(-?\d+) [\d.]+s (?:\(\+[\d.]+s\) )?(.+?)( NOT-FINISHED)?(?: \[.*\])?\s*$"
 )
+FLOOR_NOTHING_RAN_RE = re.compile(r"^verify: NOTHING RAN ", re.MULTILINE)
 TIP_ID_RE = re.compile(r"^(PASSED|FAILED|ERROR) (\S+?::[^\[\s]+(?:\[.*?\])?)(?= - |\s*$)")
 TIP_ABSENT_RE = re.compile(r"^ERROR: (?:file or directory )?not found: (\S.*?)\s*$")
 TIP_PYTEST = ".ci/cache/toolchain/uv-tools/bin/pytest"
@@ -1668,6 +1669,12 @@ def floor_compare(root, rc, out, run_tip, run_step=None, is_foreign=None, skip=(
         if step_new is None:
             return None, "no tip compare: %s" % why
     failing = floor_failing_ids(out)
+    # NOTHING RAN: every step skipped, so no test failed; the reason says so, since its tail is the `changed <path>` listing, which read as files the floor rewrote (lease d778be9d-1717).
+    if FLOOR_NOTHING_RAN_RE.search(out or ""):
+        return (
+            None,
+            "no tip compare: the floor ran nothing (every step skipped; the `changed` lines are the change set, not rewrites)",
+        )
     if other and not failing:
         count = len(step_new)
         return step_new, "%d new finding(s) in %s" % (count, ", ".join(other)) + (

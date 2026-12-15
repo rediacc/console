@@ -3224,6 +3224,23 @@ def test_a_not_finished_pytest_step_is_never_tip_compared():
     assert line == "no tip compare: a step did not finish (pytest (pytest_impact selection))"
 
 
+def test_a_nothing_ran_floor_says_so_not_no_failing_test_id():
+    """Lease d778be9d-1717: a doc-only floor skipped its one step; the reason named no failing test id and its tail was the `changed` listing, read as files the floor rewrote."""
+    out = (
+        "verify: 1 changed file(s), 1 step(s)\n"
+        "  changed packages/www/src/content/docs/pt/sheet.md\n"
+        "verify: rc=0 3.1s pytest (pytest_impact selection) [no test imports or names the changed files]\n"
+        "verify: NOTHING RAN (all 1 step(s) skipped); name the unit's own acceptance check\n"
+    )
+
+    def tip(_root, _ids):
+        raise AssertionError("no tip run for a floor that ran nothing")
+
+    new, line = lq.floor_compare(".", 1, out, tip)
+    assert new is None
+    assert line.startswith("no tip compare: the floor ran nothing")
+
+
 def test_a_multi_line_queue_refusal_ends_on_a_refused_line(common, tmp_path, capsys, monkeypatch):
     """#9a13ef98: a refusal of several lines buried its `refused:` line above the detail."""
     subprocess.run(["git", "init", "-q", str(_lease_record(common, tmp_path, "w1"))], check=True)
