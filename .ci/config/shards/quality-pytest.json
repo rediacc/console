@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-15T00:50:50.356Z",
+  "generatedAt": "2026-12-15T21:18:53.234Z",
   "legs": [
     {
       "index": 1,
@@ -185,6 +185,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_queue_progress.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_ready_ticks_refused.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_retro.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_set_aside_sweep.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_standdown_class.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_state_document.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_off_fast.py",
