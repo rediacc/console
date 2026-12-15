@@ -90,6 +90,13 @@ export function resetFreeLicenseStateForTests(): void {
 /** Record the `--license-region <id>` flag so the free path honours it without every caller threading it. */
 export function setFreeLicenseRegion(regionId: string | undefined): void {
   requestedRegion = regionId;
+  // Also in the environment, as `--accept-terms` is: the licence pre-flight of `repo create` runs in the executor daemon, which inherits the environment it was spawned under and never sees this module state.
+  if (regionId !== undefined) process.env.RDC_LICENSE_REGION = regionId;
+}
+
+/** The region the run asked for: the flag in this process, else `RDC_LICENSE_REGION` (the form a daemon inherits). */
+function requestedLicenseRegion(): string | undefined {
+  return requestedRegion ?? (process.env.RDC_LICENSE_REGION || undefined);
 }
 
 /** The account server a FREE licence is issued by and renews at: the run's pick, else the configured one. */
@@ -128,7 +135,7 @@ export async function resolveLicenseAuthority(
   if (autoTakesFree()) {
     // The terms come first: an unattended run without `--accept-terms` refuses before any network call.
     await ensureTermsAcceptance();
-    await chooseFreeLicenseRegion(options.region ?? requestedRegion, false);
+    await chooseFreeLicenseRegion(options.region ?? requestedLicenseRegion(), false);
     outputService.warn(
       t('errors.freeLicense.autoTaken', {
         ...communityHintVars(),
@@ -150,7 +157,7 @@ export async function resolveLicenseAuthority(
     ]);
     if (choice === 'free') {
       await ensureTermsAcceptance();
-      await chooseFreeLicenseRegion(options.region ?? requestedRegion, true);
+      await chooseFreeLicenseRegion(options.region ?? requestedLicenseRegion(), true);
       chosenAuthority = 'free';
       return 'free';
     }

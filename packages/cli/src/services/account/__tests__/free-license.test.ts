@@ -85,6 +85,7 @@ import {
   renewInstalledLicenses,
   resetFreeLicenseStateForTests,
   resolveLicenseAuthority,
+  setFreeLicenseRegion,
 } from '../free-license.js';
 
 const MACHINE = { ip: '10.0.0.1', user: 'root' } as never;
@@ -367,6 +368,27 @@ describe('free licence region pick', () => {
     expect(m.promptRegion).not.toHaveBeenCalled();
     expect(m.update).not.toHaveBeenCalled();
     expect(m.info).not.toHaveBeenCalled();
+  });
+
+  it('RDC_LICENSE_REGION picks the region like --license-region, for a daemon that inherits only the environment (bug #1a0062f1)', async () => {
+    m.isAgent.mockReturnValue(true);
+    process.env.RDC_LICENSE_REGION = 'us';
+    try {
+      await resolveLicenseAuthority(vi.fn());
+    } finally {
+      delete process.env.RDC_LICENSE_REGION;
+    }
+    expect(m.promptRegion).not.toHaveBeenCalled();
+    expect(m.update.mock.calls[0][2]({}).account.accountServer).toBe(US_ORIGIN);
+  });
+
+  it('setFreeLicenseRegion also sets RDC_LICENSE_REGION', () => {
+    setFreeLicenseRegion('us');
+    try {
+      expect(process.env.RDC_LICENSE_REGION).toBe('us');
+    } finally {
+      delete process.env.RDC_LICENSE_REGION;
+    }
   });
 
   it('--region us uses us without asking, and a configured server wins over it', async () => {
