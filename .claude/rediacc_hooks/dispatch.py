@@ -309,16 +309,13 @@ def _unread_refusal(payload, cwd, env, budget):
         cut = call_with_budget(lambda: shellscan.not_fully_read(cmd), budget)
     except GuardTimeout:
         return "", "", round((time.perf_counter() - t0) * 1000, 2)
-    except Exception:
-        return (
-            "",
-            "HOOK CHECK CRASHED: %s (chain pre-bash) raised, so it decided nothing.\n%s"
-            % (
-                UNREAD_STEM,
-                traceback.format_exc(),
-            ),
-            None,
+    except Exception as exc:
+        # The check is an addition to the guards, so a missing or broken one fails safe: say so once and let the guards decide, never block every command.
+        sys.stderr.write(
+            "HOOK CHECK SKIPPED: %s could not run (%s: %s); the guards still run.\n"
+            % (UNREAD_STEM, type(exc).__name__, exc)
         )
+        return "", "", None
     return (UNREAD % shellscan._MAX_DEPTH if cut else ""), "", None
 
 

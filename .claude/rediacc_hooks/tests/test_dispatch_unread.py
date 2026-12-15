@@ -64,3 +64,23 @@ def test_control_nested_command_under_the_cap_is_allowed():
         assert not shellscan.not_fully_read(cmd)
         rc, _out, err = dispatch.run_chain("pre-bash", payload(cmd))
         assert rc == 0, (cmd, err)
+
+
+def test_missing_unread_check_fails_safe(monkeypatch, capsys):
+    """A shellscan without `not_fully_read` must not break the chain: one stderr line, then the guards decide."""
+    monkeypatch.delattr(shellscan, "not_fully_read", raising=False)
+    rc, _out, _err = dispatch.run_chain("pre-bash", payload("echo hi"))
+    assert rc == 0
+    assert "dispatch_not_fully_read" in capsys.readouterr().err
+    rc, _out, _err = dispatch.run_chain("pre-bash", payload(_sh_c(3, AMEND)))
+    assert rc == 2
+
+
+def test_raising_unread_check_fails_safe(monkeypatch, capsys):
+    def boom(_cmd):
+        raise RuntimeError("broken scan")
+
+    monkeypatch.setattr(shellscan, "not_fully_read", boom, raising=False)
+    rc, _out, _err = dispatch.run_chain("pre-bash", payload("echo hi"))
+    assert rc == 0
+    assert "RuntimeError: broken scan" in capsys.readouterr().err
