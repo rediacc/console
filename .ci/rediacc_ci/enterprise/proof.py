@@ -589,6 +589,14 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
         if want.get("tier") == "enterprise":
             running = lab.caller_version(caller)
             uploaded = _parse_time(lab.caller_uploaded_at(caller))
+            # Both must hold: a rollback creates a new deployment after the fix, so a late upload never clears an old label.
+            if not _runs(running, target):
+                p.skip(
+                    f"{caller}: signing",
+                    STALE_SKIP % (running or "no recorded version", target)
+                    + " (basis: release label)",
+                )
+                continue
             if uploaded is not None and fix_time is not None:
                 if uploaded < fix_time:
                     p.skip(
@@ -598,18 +606,19 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
                             uploaded.isoformat(),
                             fix_time.isoformat(),
                             SIGNER_FIX_COMMIT,
-                            running or "no recorded version",
+                            running,
                         ),
                     )
                     continue
-                p.check(f"{caller}: its Worker is current (basis: upload time)", ok=True)
-            elif not _runs(running, target):
-                p.skip(
-                    f"{caller}: signing",
-                    STALE_SKIP % (running or "no recorded version", target)
-                    + " (basis: release label, no upload time or fix commit time known)",
+                p.check(
+                    f"{caller}: its Worker is current (basis: upload time and release label)",
+                    ok=True,
                 )
-                continue
+            else:
+                p.check(
+                    f"{caller}: its Worker is current (basis: release label only, no upload time or fix commit time known)",
+                    ok=True,
+                )
         judged.append(caller)
     callers = judged
     if not p.check("a signer caller is current", ok=callers, detail="every caller is stale"):

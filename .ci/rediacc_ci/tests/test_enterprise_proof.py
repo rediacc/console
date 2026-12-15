@@ -67,6 +67,8 @@ class FakeLab:
     # The upload time per caller ("" when unknown) and the fix commit's time the proof compares it with.
     uploaded: dict[str, str] = dataclasses.field(default_factory=dict)
     fix_time: str = ""
+    # The (repo, commit) pairs commit_time was asked about.
+    commit_asked: list[tuple[str, str]] = dataclasses.field(default_factory=list)
     # The callers caller_version was asked about, in order.
     version_asked: list[str] = dataclasses.field(default_factory=list)
     # signer -> why it must not be stopped (bench_production declares a subscription).
@@ -182,7 +184,9 @@ class FakeLab:
         return self.uploaded.get(caller, "")
 
     def commit_time(self, repo: str, commit: str) -> str:
-        return self.fix_time if repo and commit else ""
+        self.commit_asked.append((repo, commit))
+        known = (repo, commit) == (proof.SIGNER_FIX_REPO, proof.SIGNER_FIX_COMMIT)
+        return self.fix_time if known else ""
 
     def signer_of(self, caller: str) -> str:
         return (
@@ -2021,3 +2025,29 @@ def test_commit_time_resolves_a_submodule_sha_in_the_repository_that_owns_it(
     # control: the console root alone does not resolve it, and an unknown sha reads as ""
     assert lab.commit_time("", sha) == ""
     assert lab.commit_time("private/account", "0" * 8) == ""
+
+
+def test_signer_reads_a_stale_label_with_a_late_upload_as_stale() -> None:
+    """Review 264e9de8.1: a rollback makes a new deployment after the fix, so a late upload alone must not clear an old label."""
+    lab = FakeLab(
+        caller_versions={"account-cabc123": "0.8.0"},
+        uploaded={"account-cabc123": "2026-12-11T10:00:00Z"},
+        fix_time="2026-12-10T09:00:00+00:00",
+    )
+    rc, lines = run("signer", lab)
+    assert rc == 0, lines
+    skipped = [line for line in lines if line.startswith("skipped account-cabc123: signing:")]
+    assert len(skipped) == 1, lines
+    assert "0.8.0" in skipped[0]
+    assert "basis: release label" in skipped[0]
+
+
+def test_signer_asks_the_fix_time_of_the_signer_fix_repository_and_says_when_it_is_unknown() -> (
+    None
+):
+    """Reviews 0569cb7d.1 and 264e9de8.2: the proof names the owning repository, and a current label with no fix time prints that the label was the basis."""
+    lab = FakeLab(uploaded={"account-cabc123": "2026-12-11T10:00:00Z"})
+    rc, lines = run("signer", lab)
+    assert rc == 0, lines
+    assert (proof.SIGNER_FIX_REPO, proof.SIGNER_FIX_COMMIT) in lab.commit_asked
+    assert any("current (basis: release label" in line for line in lines), lines

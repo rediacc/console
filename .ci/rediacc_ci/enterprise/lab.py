@@ -418,7 +418,7 @@ class LiveLab:
         return str(self.versions([str(row["id"])]).get(str(row["id"]), ""))
 
     def caller_uploaded_at(self, caller: str) -> str:
-        """When the caller's company Worker was last uploaded, or "" when it is no company's Worker."""
+        """When the newest deployment of the caller's company Worker was created (an upload or a rollback), or "" when it is no company's Worker."""
         name = caller.removeprefix("account-")
         if self._live_find(name) is None:
             return ""
@@ -2940,7 +2940,10 @@ def worker_uploaded_at(worker: str, *, run: Runner = run_process) -> str:
 
 def commit_time(repo: str, commit: str, *, run: Runner = run_process) -> str:
     """The committer time (ISO 8601) of `commit` in the repository `repo` (a path under the checkout root, "" for the root itself), or "" when that repository does not hold it."""
-    done = run(["git", "show", "-s", "--format=%cI", commit], root().joinpath(repo), None)
+    cwd = root().joinpath(repo)
+    if not cwd.is_dir():
+        return ""
+    done = run(["git", "show", "-s", "--format=%cI", commit], cwd, None)
     return done.stdout.strip() if done.rc == 0 else ""
 
 

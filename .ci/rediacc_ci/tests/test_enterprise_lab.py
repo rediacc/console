@@ -4952,3 +4952,50 @@ def test_cert_log_names_certspotter_failing_after_page_one_discards_the_partial_
     with pytest.raises(proof.LabError) as err:
         lab.cert_log_names(fetch_url=fetch, sleep=lambda _s: None, attempts=1, backoff_s=0.0)
     assert "certspotter answered 429" in str(err.value)
+
+
+def test_worker_uploaded_at_reads_the_newest_deployment_created_on():
+    """Review 264e9de8.3: the upload time is the created_on of the newest deployment, and empty when none exists or the run fails."""
+    rows = json.dumps(
+        [
+            {"created_on": "2026-12-01T10:00:00Z", "versions": []},
+            {"created_on": "2026-12-09T10:00:00Z", "versions": []},
+        ]
+    )
+
+    def listed(*_a):
+        return lab.Proc(0, rows, "")
+
+    def empty(*_a):
+        return lab.Proc(0, "[]", "")
+
+    def failed(*_a):
+        return lab.Proc(1, "", "boom")
+
+    assert lab.worker_uploaded_at("account-acme", run=listed) == "2026-12-09T10:00:00Z"
+    assert lab.worker_uploaded_at("account-acme", run=empty) == ""
+    with pytest.raises(proof.LabError):
+        lab.worker_uploaded_at("account-acme", run=failed)
+
+
+def test_commit_time_is_empty_for_a_missing_repository_directory_and_a_failed_git(
+    tmp_path, monkeypatch
+):
+    """Review 0569cb7d.2 and 264e9de8.3: an absent directory and a failing git both read as no time, and the git call runs in the named repository."""
+    monkeypatch.setattr(lab, "root", lambda: tmp_path)
+    seen = []
+
+    def run(argv, cwd, _env):
+        seen.append((list(argv), cwd))
+        return lab.Proc(0, "2026-12-08T16:55:04+01:00\n", "")
+
+    def failed(*_a):
+        return lab.Proc(128, "", "x")
+
+    assert lab.commit_time("private/account", "abc", run=run) == ""  # no such directory
+    (tmp_path / "private" / "account").mkdir(parents=True)
+    assert lab.commit_time("private/account", "abc", run=run) == "2026-12-08T16:55:04+01:00"
+    assert seen == [
+        (["git", "show", "-s", "--format=%cI", "abc"], tmp_path / "private" / "account")
+    ]
+    assert lab.commit_time("private/account", "abc", run=failed) == ""
