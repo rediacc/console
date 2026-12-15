@@ -642,12 +642,12 @@ def floor_workers(cores, load, granted=None):
 
 
 def host_capacity(pools):
-    """(cores, one-minute load) for `floor_workers`: the heavy pool's cores when the host has a core split, else every CPU."""
+    """(cores, one-minute load) for `floor_workers`: the heavy pool's cores when the host has a core split, else every CPU. An unreadable load average counts as a fully busy host (all but a lease's WORKERS cores in use), so the floor falls back to the lease's own worker count rather than the maximum."""
     cores = cpu_count(pools.heavy) if pools else os.cpu_count() or int(WORKERS)
     try:
         load = os.getloadavg()[0]
     except OSError:
-        load = 0.0
+        load = float(max(0, cores - int(WORKERS)))
     return cores, load
 
 

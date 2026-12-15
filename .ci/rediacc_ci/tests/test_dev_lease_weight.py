@@ -597,3 +597,14 @@ def test_the_trees_node_modules_bin_leads_the_path_of_a_wrapped_run(tmp_path):
         _plan(argv, root=tmp_path / "none", env={"PATH": "/usr/bin"}, heavy=True)[1]["PATH"]
         == "/usr/bin"
     )
+
+
+def test_an_unreadable_load_average_does_not_raise_the_floor_to_its_maximum(monkeypatch):
+    def broken():
+        raise OSError("no loadavg")
+
+    monkeypatch.setattr(lw.os, "getloadavg", broken)
+    monkeypatch.setattr(lw.os, "cpu_count", lambda: 24)
+    cores, load = lw.host_capacity(None)
+    assert cores == 24
+    assert lw.floor_workers(cores, load) == int(lw.WORKERS)

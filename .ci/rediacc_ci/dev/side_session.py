@@ -497,7 +497,7 @@ def finish(root: pathlib.Path, name: str, *, seams: Seams | None = None) -> int:
 
 
 def _unlanded(seams: Seams, root: pathlib.Path, lease: str) -> list[str] | None:
-    """The unlanded commits of `lease` as `<repo>:<sha>` names; None when the lease is gone (landed and collected)."""
+    """The unlanded commits of `lease` as `<repo>:<sha>` names; None when the lease is gone (landed and collected); an empty list when the lease is held `never` (retired, it will not land), whatever it still holds."""
     record = seams.lease_records(root).get(lease)
     if record is None:
         return None

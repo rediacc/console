@@ -71,7 +71,12 @@ def plan_box_workers() -> int:
             raise ImportError("cannot load core_lease")
         core_lease = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = core_lease
-        spec.loader.exec_module(core_lease)
+        try:
+            spec.loader.exec_module(core_lease)
+        except BaseException:
+            # A half-initialised module must not stay behind for the next call to reuse.
+            sys.modules.pop(spec.name, None)
+            raise
     return max(1, core_lease.granted_cores() // CORES_PER_PLAN_BOX_WORKER)
 
 

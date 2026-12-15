@@ -1960,3 +1960,22 @@ def test_ci_quick_runs_mark_a_head_taken_from_a_receipt_as_inferred(tmp_path) ->
     BT.slice_ci_quick_runs(s, [tmp_path], SLICE_NOW)
     text = "\n".join(s.lines)
     assert "| 20261209-130000-2 | fedcba987654~ |" in text, text
+
+
+def test_the_plan_box_pool_loads_core_lease_by_path_when_it_is_not_imported(monkeypatch) -> None:
+    monkeypatch.delitem(sys.modules, "rediacc_ci.core_lease", raising=False)
+    assert BT.plan_box_workers() >= 1
+    assert "rediacc_ci.core_lease" in sys.modules
+
+
+def test_a_failed_core_lease_load_leaves_no_half_loaded_module_behind(
+    monkeypatch, tmp_path
+) -> None:
+    (tmp_path / ".ci" / "rediacc_ci").mkdir(parents=True)
+    (tmp_path / ".ci" / "rediacc_ci" / "core_lease.py").write_text("raise RuntimeError('boom')\n")
+    monkeypatch.delitem(sys.modules, "rediacc_ci.core_lease", raising=False)
+    monkeypatch.setattr(BT, "ROOT", tmp_path)
+    for _ in range(2):  # the second call must raise again, not reuse a broken module
+        with pytest.raises(RuntimeError, match="boom"):
+            BT.plan_box_workers()
+        assert "rediacc_ci.core_lease" not in sys.modules
