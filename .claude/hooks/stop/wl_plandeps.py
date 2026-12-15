@@ -29,7 +29,7 @@ THE LIVE-PROOF FIELD (agent/plans/PLAN-tested-on-bench.md Design item 2, box V3)
     Live-Proof: bench|hostinger[, <target>...] -- <reason, 12+ chars>
     Live-Proof: none -- <reason, 12+ chars, citing #<item id> or "<operator quote>" in <path>>
 
-The targets are the live tier's (`LIVE_TARGETS`); `edge` and `stable` are refused by name, because the operator ruling of 2026-10-27 admits bench and hostinger only. A `none` reason must CITE a ruling (operator ruling 2: an opt-out passes only under a closed worklist item or a committed operator quote), in the `Ruling:` reference grammar `wl_planfile` owns; the grammar refuses a rulingless `none`, and `resolve_live_proof_waiver` resolves the citation against the worklist store and the quoted file. WHICH plans must carry the line is not this module's question: the surface map lives under `.ci` (`rediacc_ci.proof.surfaces`), read by the pre-edit guard and the CI gate.
+The targets are the live tier's (`LIVE_TARGETS`); `edge` and `stable` are refused by name, because the operator ruling of 2026-10-27 admits bench and hostinger only; `vm` (the local ops fleet) joined with 4be1d90820 (PLAN-local-load-github-feed.md LG6, ruling R4). A `none` reason must CITE a ruling (operator ruling 2: an opt-out passes only under a closed worklist item or a committed operator quote), in the `Ruling:` reference grammar `wl_planfile` owns; the grammar refuses a rulingless `none`, and `resolve_live_proof_waiver` resolves the citation against the worklist store and the quoted file. WHICH plans must carry the line is not this module's question: the surface map lives under `.ci` (`rediacc_ci.proof.surfaces`), read by the pre-edit guard and the CI gate.
 
 STDLIB ONLY AT IMPORT. The guard runs this in the pre-edit chain on every plan edit. `wl_planfile` (for `FINISHED_STATES`) is imported lazily inside `finished_states`, so a broken sibling module costs the guard its completeness answer, never its import. Reads no environment variable.
 
@@ -81,7 +81,7 @@ REVALIDATED = "Revalidated"
 LIVE_PROOF = "Live-Proof"
 LIVE_NONE = "none"
 # The live tier's targets (proof-tiers.json `surfaces.<name>.live`); test-plandeps.py compares this tuple with the map.
-LIVE_TARGETS = ("bench", "hostinger")
+LIVE_TARGETS = ("bench", "hostinger", "vm")
 # Targets a plan might reach for that the operator ruling of 2026-10-27 shut out of the live tier, each with the reason the refusal names.
 REFUSED_TARGETS = {
     "edge": "edge is not a live-proof target (operator ruling 2026-10-27: bench and hostinger only)",
