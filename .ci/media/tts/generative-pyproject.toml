@@ -21,8 +21,10 @@ tts = [
   "qwen-asr",
   # VoxCPM2 backs the DEFAULT engine (audio.py::get_engine, engine_voxcpm.py:75).
   # It was declared in no dependency file and no run.sh pip line until 2026-08-27, so a
-  # clean venv could not import the engine it defaults to.
-  "voxcpm",
+  # clean venv could not import the engine it defaults to. voxcpm 2.0 is the first release
+  # that loads VoxCPM2 (1.5.0 reports the 16 kHz input rate and fails the 48 kHz check in
+  # engine_voxcpm.py); an unpinned image build picked 1.5.0 on 2026-12-15.
+  "voxcpm>=2.0.3,<3",
 ]
 thumbnail = [
   "diffusers>=0.30",
