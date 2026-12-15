@@ -3,7 +3,7 @@
  *
  * PURE, AND IT NAMES NO GATE. Every decision here is derived from `model.json` (written by `.ci/rediacc_ci/ci/gate_model.py`, contract v1 in the plan's section 9), the gate lock's declared inputs and the diff. A gate id written into this file would be a static list, which the plan forbids; the runner's selftest (`learnedSelftest`, T9) reads this file and fails on any id the lock declares.
  *
- * WHAT IT RETURNS: {pinned, preflight, stage1, value}. The pool (pool.ts `planAdmission`) ranks pinned gates first by today's priority, then preflight in its admission order, then everything else by value = p_red / max(wall, 1 s), with today's priority breaking ties. Ordering only: the selected set is never changed, so a full receipt still runs every gate.
+ * WHAT IT RETURNS: {pinned, preflight, stage1, value}. The pool (pool.ts `planAdmission`) ranks preflight first in its admission order, then pinned gates by today's priority, then everything else by value = p_red / max(wall, 1 s), with today's priority breaking ties. Ordering only: the selected set is never changed, so a full receipt still runs every gate.
  *
  * WALL IS NEVER LENGTHENED. `planRanking` simulates today's order and the proposed one through the pool's own admission rule (sim.ts `predictMakespan`); when the proposal is more than WALL_SLACK_MS slower it pins the gate whose start moved latest and simulates again, up to PIN_ITERATIONS times, and otherwise turns ranking OFF for the run and says by how much.
  *

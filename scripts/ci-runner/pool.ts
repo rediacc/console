@@ -154,14 +154,7 @@ function jobsBudget(jobs: number): CoreBudget {
  * Why a ready gate was held back. `slot` and `heavy` are the slots rule's; `cpu`, `mem` and `count` are the core budget's three dimensions; `reservation` is a gate that would fit now but would delay the reserved start of a wider gate ahead of it (EASY backfill); `claim` is the isolation contract, the same in both; `lease` is the machine-wide core lease (lease-client.ts) holding fewer free cores than the gate needs, so another run on this machine has them.
  */
 export type HoldReason =
-  | 'slot'
-  | 'heavy'
-  | 'claim'
-  | 'cpu'
-  | 'mem'
-  | 'count'
-  | 'reservation'
-  | 'lease';
+  'slot' | 'heavy' | 'claim' | 'cpu' | 'mem' | 'count' | 'reservation' | 'lease';
 
 /** What the duration cache measured for one gate (run.ts DurationRecord, reduced). */
 export interface GateCost {
@@ -247,7 +240,7 @@ export const realClock: PoolClock = {
 };
 
 /**
- * THE LEARNED ORDER as the pool reads it (agent/plans/PLAN-gate-scheduling-learned.md section 5, built by rank.ts). Two keys over today's priority: pinned gates first, by today's priority; then preflight, in its admission order; then every other gate by `value` (p_red / wall), highest first, today's priority breaking ties. Ordering only: admission, budgets and claims are untouched.
+ * THE LEARNED ORDER as the pool reads it (agent/plans/PLAN-gate-scheduling-learned.md section 5, built by rank.ts). Two keys over today's priority: preflight first, in its admission order; then pinned gates, by today's priority; then every other gate by `value` (p_red / wall), highest first, today's priority breaking ties. Ordering only: admission, budgets and claims are untouched.
  */
 export interface ScheduleOrder {
   readonly pinned: ReadonlySet<string>;
@@ -262,12 +255,13 @@ function withOrder(
 ): (a: GateSpec, b: GateSpec) => number {
   if (order === undefined) return base;
   const pre = new Map(order.preflight.map((id, i) => [id, i]));
-  const tier = (id: string): number => (order.pinned.has(id) ? 0 : pre.has(id) ? 1 : 2);
+  // Preflight leads, ahead of the pins: a pinned gate is long by definition (rank.ts LONG_FRACTION), and ordered first under a constrained budget it took every core while the preflight waited out its whole wall (#cd56b23f: a 4104 s check:ci-pytest ahead of 5 s preflight gates). Preflight is capped at PREFLIGHT_TARGET_MS, so a pin waits at most that.
+  const tier = (id: string): number => (pre.has(id) ? 0 : order.pinned.has(id) ? 1 : 2);
   return (a, b) => {
     const ta = tier(a.id);
     const tb = tier(b.id);
     if (ta !== tb) return ta - tb;
-    if (ta === 1) return (pre.get(a.id) ?? 0) - (pre.get(b.id) ?? 0);
+    if (ta === 0) return (pre.get(a.id) ?? 0) - (pre.get(b.id) ?? 0);
     if (ta === 2) {
       const d = (order.value.get(b.id) ?? 0) - (order.value.get(a.id) ?? 0);
       if (d !== 0) return d;

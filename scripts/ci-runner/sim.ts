@@ -1575,6 +1575,40 @@ export function schedulerSelftest(): { failures: string[]; assertions: number; t
     `CONTROL: with M unbounded the same gate must keep a grant past ${memFit}, or the bound above proves nothing: ${JSON.stringify(memFree)}`
   );
 
+  // PREFLIGHT BEFORE THE LONG PINS (#cd56b23f): under a constrained core budget (2026-12-15's batch ci:quick had 3 of 16 tokens free), a pinned 900 s elastic gate shaped like check:ci-pytest and a 5 s preflight gate are ready together. The preflight must start first and settle within a minute, so a --stop-on-stage-red=preflight red stops the run before the long gate has spent its wall; ordered pinned-first,
+  // the 5 s gate started after the 68-minute pytest. CONTROL: with no learned order the same graph runs longest-first, so it is the order, not the budget, that puts the preflight in front.
+  const preCfg = {
+    sched: 'cores' as const,
+    machineCores: 16,
+    jobs: 2,
+    heavyLimit: 2,
+    budget: { cores: 2, epsilon: 0, maxProcs: 8, memMb: 64 * 1024 },
+  };
+  const preGates: SimGate[] = [
+    { id: 'long', cores: 2, wallMs: 900_000, elastic: { min: 2, max: 'all' } },
+    { id: 'pre', cores: 1, wallMs: 5_000 },
+  ];
+  const preOrder: ScheduleOrder = {
+    pinned: new Set(['long']),
+    preflight: ['pre'],
+    value: new Map([
+      ['long', 0],
+      ['pre', 0],
+    ]),
+  };
+  const ranked = simulate(preGates, { ...preCfg, order: preOrder });
+  const rankedPre = ranked.starts.get('pre') ?? Number.POSITIVE_INFINITY;
+  check(
+    rankedPre < (ranked.starts.get('long') ?? 0) &&
+      (ranked.ends.get('pre') ?? Number.POSITIVE_INFINITY) <= 60_000,
+    `a preflight gate must start before a pinned long gate under a constrained budget and settle within 60 s, got pre ${rankedPre} ms, long ${ranked.starts.get('long')} ms`
+  );
+  const unranked = simulate(preGates, preCfg);
+  check(
+    (unranked.starts.get('pre') ?? 0) >= (unranked.ends.get('long') ?? Number.POSITIVE_INFINITY),
+    `CONTROL: with no learned order the long gate runs first and the 5 s gate waits it out, got pre ${unranked.starts.get('pre')} ms, long ends ${unranked.ends.get('long')} ms`
+  );
+
   return { failures, assertions, table };
 }
 

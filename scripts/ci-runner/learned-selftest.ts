@@ -301,8 +301,8 @@ export async function learnedSelftest(): Promise<{
         `${sched}: today's order is longest first, got ${today}`
       );
       check(
-        learned === 'po:long,po:pre,po:cheap,po:mid',
-        `${sched}: the learned order must run pinned, then preflight, then by value, got ${learned}`
+        learned === 'po:pre,po:long,po:cheap,po:mid',
+        `${sched}: the learned order must run preflight, then pinned, then by value, got ${learned}`
       );
       check(
         [...specs]
