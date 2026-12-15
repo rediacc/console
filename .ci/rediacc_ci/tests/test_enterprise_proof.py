@@ -2063,4 +2063,7 @@ def test_the_upload_time_stale_hint_names_the_edge_version_in_the_redeploy_comma
     assert rc == 0, lines
     skipped = [line for line in lines if line.startswith("skipped account-cabc123: signing:")]
     assert len(skipped) == 1, lines
-    assert "`./run.sh enterprise reapply <id> --deploy --bao-path enterprise/<company> --bench`" in skipped[0]
+    assert (
+        "`./run.sh enterprise reapply <id> --deploy --bao-path enterprise/<company> --bench`"
+        in skipped[0]
+    )
