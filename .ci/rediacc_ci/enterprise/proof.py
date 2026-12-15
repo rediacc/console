@@ -132,6 +132,12 @@ BUILD_UNREADABLE_SKIP = (
     + REAPPLY_LINE
     + " and run the proof again"
 )
+# Why a company Worker is stale by its binding: the props the signer's whoami sees lack a key its template requires (`hosts`, added after some Workers were deployed), so the upload time cannot clear it. The props decide before the upload time.
+STALE_BY_PROPS_SKIP = (
+    "its LICENSE_SIGNER binding lacks the prop(s) %s that the signer sees for a current company Worker, so "
+    "it was deployed before they were required, whatever its upload time (basis: binding props); "
+    "redeploy it with `./run.sh enterprise release --version %s --bench --company <id>` and run the proof again"
+)
 # The bench region every bench company sits in, and the other bench signer region the bench form cuts first.
 BENCH_COMPANY_REGION = "eu"
 BENCH_OTHER_REGION = "us"
@@ -609,6 +615,10 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
     for caller in callers:
         want = lab.expected_props(caller)
         if want.get("tier") == "enterprise":
+            missing = sorted(set(want) - set(lab.signer_props(caller)))
+            if missing:
+                p.skip(f"{caller}: signing", STALE_BY_PROPS_SKIP % (", ".join(missing), target))
+                continue
             running = lab.caller_version(caller)
             # Both must hold: the label and the build commit; a late upload clears neither.
             if not _runs(running, target):

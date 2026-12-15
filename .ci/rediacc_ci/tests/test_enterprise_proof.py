@@ -2101,3 +2101,23 @@ def test_an_unreadable_standing_declaration_refuses(monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr(bench_production, "load_standing", broken)
     assert "cannot be read" in proof.asked_refusal("signer-bench-eu", ASKED)
+
+
+def test_signer_reads_a_late_upload_whose_binding_lacks_a_required_prop_as_stale() -> None:
+    """Worklist 8a62faff: account-acme was uploaded after the signer fix yet its LICENSE_SIGNER binding lacked the `hosts` props the template requires; the props the signer sees decide before the upload time, and the skip carries the redeploy command with the edge version."""
+    late = {"account-cabc123": "2026-12-11T10:00:00Z"}
+    lab = FakeLab(
+        uploaded=late,
+        fix_time="2026-12-10T09:00:00+00:00",
+        props_override={"account-cabc123": {"tier": "enterprise"}},
+    )
+    rc, lines = run("signer", lab)
+    assert rc == 0, lines
+    skipped = [line for line in lines if line.startswith("skipped account-cabc123: signing:")]
+    assert len(skipped) == 1, lines
+    assert "caller" in skipped[0]
+    assert "binding" in skipped[0]
+    assert "--version" in skipped[0]
+    assert "basis: binding props" in skipped[0]
+    assert not any("sees its binding props" in line and "account-cabc123" in line for line in lines)
+    assert not any("basis: upload time" in line for line in lines)
