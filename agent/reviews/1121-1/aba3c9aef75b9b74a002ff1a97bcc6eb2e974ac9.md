@@ -22,10 +22,10 @@ Body-Sig: 623ac56bcfe4458c
 Anchor: in-diff
 Claim: The `company is None` branch of unreached_reason returns the reason without the exact reaching command, although the commit message and the function docstring promise every unreached named company gets that command.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed e992ba464818ce2ffd954e608325c7b9d09113d1 | d778be9d 2026-12-15T22:55:29Z
 
 ### aba3c9ae.2 [low] .ci/rediacc_ci/release/rings_run.py:759
 Anchor: in-diff
 Claim: When no --company is given and nothing is due, the run now breaks silently; the removed `nothing due` line was the only output for that case, so a scheduled run that deploys nothing prints nothing and no test pins the new silence.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed e992ba464818ce2ffd954e608325c7b9d09113d1 | d778be9d 2026-12-15T22:55:30Z
