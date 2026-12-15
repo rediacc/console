@@ -567,7 +567,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-forensics-detection.md` | approved | 137 | 2 | 13 | 26142 |
 | `agent/plans/PLAN-forensics-docs-legal.md` | approved | 123 | 0 | 13 | 23868 |
 | `agent/plans/PLAN-forensics-investigation.md` | approved | 149 | 1 | 16 | 35118 |
-| `agent/plans/PLAN-forensics-reports.md` | approved | 128 | 1 | 13 | 25628 |
+| `agent/plans/PLAN-forensics-reports.md` | approved | 129 | 1 | 13 | 26105 |
 | `agent/plans/PLAN-forensics-shipping.md` | approved | 142 | 1 | 15 | 36219 |
 | `agent/plans/PLAN-free-license.md` | approved | 128 | 1 | 12 | 32022 |
 | `agent/plans/PLAN-fu-apply.md` | approved | 81 | 12 | 2 | 10559 |
