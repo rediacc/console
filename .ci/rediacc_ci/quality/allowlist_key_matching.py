@@ -53,7 +53,7 @@ TS_SUBSTRING = re.compile(
 
 
 def _keyish(arg: str) -> bool:
-    """Is `arg` a name that holds an allowlist key? A one-letter stem (`t`, `k`) counts only as the whole name, since a prefix test on it would claim `text` and `target`. A single capital letter (`T`, `C`) is a fixture constant in a test, not a loop variable over entries; a longer capitalised name such as `TOKEN` is still read by its stem."""
+    """Is `arg` a name that holds an allowlist key? A one-letter stem (`t`, `k`) counts only as the whole name, since a prefix test on it would claim `text` and `target`. A single capital letter (`T`, `C`) is a fixture constant in a test, not a loop variable over entries; a longer capitalised name such as `TOKEN` is read by its stem like any other name."""
     if len(arg) == 1 and arg.isupper():
         return False
     name = arg.lower()
