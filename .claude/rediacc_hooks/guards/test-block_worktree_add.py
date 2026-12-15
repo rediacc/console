@@ -2949,6 +2949,16 @@ WRAPPED_ROWS = [
         False,
         " ".join([WRAP + " " + ROOT] * 2) + " git status",
     ),
+    (
+        "wrapped: four nested systemd-run wrappers around a benign command are refused as too deep",
+        True,
+        "systemd-run --user --scope " * 4 + "true",
+    ),
+    (
+        "wrapped: three nested systemd-run wrappers around a benign command stay allowed",
+        False,
+        "systemd-run --user --scope " * 3 + "true",
+    ),
     ("wrapped: lease_weight runs git status", False, "%s --heavy %s git status" % (WRAP, ROOT)),
     ("wrapped: systemd-run runs true", False, "systemd-run --user --scope -p MemoryMax=1G true"),
     # Review f8f468d7.1: a `-c` payload binds `$0` to the word after it, so its `$0` re-exec is the git run that word names.
