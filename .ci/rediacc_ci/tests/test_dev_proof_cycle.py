@@ -734,6 +734,63 @@ def test_control_a_renet_ladder_without_vm_in_targets_still_runs_the_renet_side(
     assert ("record", "hostinger", "bbbb0002") in fake.calls
 
 
+def test_a_renet_only_ladder_without_vm_in_targets_runs_the_renet_side_alone(repo):
+    """Renet side first: no full run takes the account legs the waiting boxes do not need."""
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=(LADDER_BOX,),
+        phases={"bbbb0002": RENET},
+        admit_after=SIDE_ADMITS,
+    )
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    assert ("vm", SHA, ("renet",)) in fake.calls
+    assert ("vm", SHA) not in fake.calls
+    assert ("vm", SHA, ("account",)) not in fake.calls
+    assert "--sides renet" in line_of(out, "vm")
+    assert ("record", "hostinger", "bbbb0002") in fake.calls
+
+
+def test_control_with_vm_in_targets_a_renet_only_ladder_takes_the_full_run(repo):
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=(LADDER_BOX,),
+        phases={"bbbb0002": RENET},
+        admit_after=SIDE_ADMITS,
+    )
+    rc, out = cycle(repo, fake, targets=["vm", "hostinger"])
+    assert rc == 0, out
+    assert ("vm", SHA) in fake.calls
+    assert ("vm", SHA, ("renet",)) not in fake.calls
+
+
+BOTH_BOX = proof_cycle.LiveBox(
+    PLAN_B, "bbbb0005", "hostinger", "renet-both", "eu-bench", "renet-hash"
+)
+
+
+def test_a_red_account_side_still_opens_the_renet_only_gate(repo):
+    """The account run is red: the renet-only ladder still takes the renet side and its box runs; the account-charged and the both-phase boxes stay refused (the narrowed receipt reads phase-missing for account)."""
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=(BENCH_BOX, LADDER_BOX, BOTH_BOX),
+        rcs={"vm-sides": 1},
+        phases={"aaaa0001": ACCOUNT, "bbbb0002": RENET, "bbbb0005": ACCOUNT | RENET},
+        # The both-phase ladder admits only on a full run's receipt, which never comes.
+        admit_after={**SIDE_ADMITS, ("account", "renet"): ("vm-full",)},
+    )
+    rc, out = cycle(repo, fake, targets=["bench", "hostinger"])
+    assert rc == 1
+    calls = fake.calls
+    assert calls.index(("vm", SHA, ("account",))) < calls.index(("vm", SHA, ("renet",)))
+    assert ("vm", SHA) not in calls
+    assert step_of(out, "vm") == ["vm", "rc=1"]
+    assert "the renet side alone" in line_of(out, "vm")
+    assert ("record", "hostinger", "bbbb0002") in calls
+    assert ("record", "bench", "aaaa0001") not in calls
+    assert ("record", "hostinger", "bbbb0005") not in calls
+
+
 def test_a_red_renet_run_still_records_the_account_ladder_box(repo):
     fake = sided_fake(repo, rcs={"vm-renet": 1})
     rc, _out = cycle(repo, fake)

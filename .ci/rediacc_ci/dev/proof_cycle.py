@@ -127,7 +127,9 @@ then three kinds of lane at once:
                  <snapshot> --changed (target vm, or added by the preflight); a
                  red run whose receipt a --failed rerun repairs (no failed P0-P4,
                  a clean teardown) takes one `vm:check --commit <snapshot> --failed`;
-                 a ladder still unadmitted after it prints a red `ladder` line
+                 a ladder still unadmitted after it prints a red `ladder` line;
+                 without vm in --targets, renet-only ladders take `--sides renet`
+                 alone, and still do after a red account-side run
   bench          deploy_bench / deploy_proxy --target bench when a bench box needs
                  it, then live:bench, the bench boxes
   live:<target>  each other live target's boxes, recorded with
@@ -1347,7 +1349,7 @@ def _vm_lane(ctx, targets, gate, missing):
                     return out
             early = _account_first(ctx, asked, missing, gate)
             if early is not None and early.rc != 0:
-                out.append((VM, early))
+                out.append((VM, _renet_beside_red_account(ctx, asked, missing, early, gate)))
                 return out
             if early is not None and not asked and all(ladder.ok for ladder in missing):
                 out.append((VM, early))
@@ -1662,9 +1664,29 @@ def _account_first(ctx, asked, missing, gate):
     return result
 
 
+def renet_only(ladders):
+    """The ladders whose phase set is the renet side alone."""
+    return [ladder for ladder in ladders if ladder.phases == RENET_SIDE]
+
+
+def _renet_beside_red_account(ctx, asked, missing, early, gate):
+    """The vm step's Outcome after a red account run `early`: the renet-only ladders still take `vm_check --commit <sha> --changed --sides renet` and open their own gate on its receipt (a narrowed receipt reads phase-missing for account, so an account-charged box still refuses); the step stays red."""
+    renet = renet_only(missing)
+    if not renet:
+        return early
+    result = _vm_step(ctx, asked, renet, sides=RENET_SIDE)
+    if result.rc == 0:
+        _judge(ctx, renet)
+        for ladder in renet:
+            gate.open_ladder(ladder.phases, ladder.ok)
+    return Outcome(early.rc, "%s; the renet side alone: %s" % (early.detail, result.detail))
+
+
 def _renet_after(ctx, asked, missing, early):
-    """The vm step's Outcome after the account run `early` (None: no account run, so the full `--changed` run as before). After a green account run, `vm_check --commit <sha> --changed --sides renet`: its VERIFIED receipt pairs with the account run's into one full proof of the snapshot (operator ruling ASKED:2026-12-09T08:20Z, vm_tier A NARROWED PAIR), so the account legs run once. When the snapshot then holds no full proof of the sha (`Runners.full`: the pair was refused, as for two runs of different commits), the full run follows, as it did before the pair."""
+    """The vm step's Outcome after the account run `early` (None: no account run, so the full `--changed` run as before, except that when vm is not in --targets and every waiting ladder is renet-only, `--sides renet` alone runs, so the hostinger boxes start on the renet half). After a green account run, `vm_check --commit <sha> --changed --sides renet`: its VERIFIED receipt pairs with the account run's into one full proof of the snapshot (operator ruling ASKED:2026-12-09T08:20Z, vm_tier A NARROWED PAIR), so the account legs run once. When the snapshot then holds no full proof of the sha (`Runners.full`: the pair was refused, as for two runs of different commits), the full run follows, as it did before the pair."""
     if early is None:
+        if not asked and missing and len(renet_only(missing)) == len(missing):
+            return _vm_step(ctx, asked, missing, sides=RENET_SIDE)
         return _vm_step(ctx, asked, missing)
     renet = _vm_step(ctx, asked, missing, sides=RENET_SIDE)
     detail = "%s, then %s" % (early.detail, renet.detail)
