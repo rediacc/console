@@ -53,8 +53,8 @@ TS_SUBSTRING = re.compile(
 
 
 def _keyish(arg: str) -> bool:
-    """Is `arg` a name that holds an allowlist key? A one-letter stem (`t`, `k`) counts only as the whole name, since a prefix test on it would claim `text` and `target`; an ALL-CAPS name is a module constant, not a loop variable over entries."""
-    if arg.isupper():
+    """Is `arg` a name that holds an allowlist key? A one-letter stem (`t`, `k`) counts only as the whole name, since a prefix test on it would claim `text` and `target`. A single capital letter (`T`, `C`) is a fixture constant in a test, not a loop variable over entries; a longer capitalised name such as `TOKEN` is still read by its stem."""
+    if len(arg) == 1 and arg.isupper():
         return False
     name = arg.lower()
     return name in TS_KEYISH or any(name.startswith(k) for k in TS_KEYISH if len(k) > 1)
@@ -170,7 +170,7 @@ def selftest() -> int:
         ts_substring_matches(" * An entry matches when url.includes(token) is true.") == [],
     )
     ck(
-        "CONTROL: an ALL-CAPS constant is not a key (verify-changed.test.ts: line.includes(T))",
+        "CONTROL: a one-letter capital constant is not a key (verify-changed.test.ts: line.includes(T))",
         ts_substring_matches("ok = summary.line.includes(T);") == [],
     )
     ck(
@@ -180,6 +180,10 @@ def selftest() -> int:
     ck(
         "the key stem still counts as a whole name and as a longer prefix",
         len(ts_substring_matches("ok = line.includes(t) || raw.includes(tokens);")) == 2,
+    )
+    ck(
+        "a capitalised key constant longer than one letter is still flagged",
+        len(ts_substring_matches("ok = line.includes(TOKEN);")) == 1,
     )
     return bad
 
