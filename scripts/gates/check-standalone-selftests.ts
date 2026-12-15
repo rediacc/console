@@ -116,6 +116,8 @@ export const SELFTESTS: Readonly<Record<string, Standalone>> = {
   'scripts/__tests__/run-control.control.ts': { args: [] },
   // verdictRc (scripts/lib/controls.ts): rc 1 with the failure line on stderr for failed above zero, rc 0 with the ok line on stdout otherwise.
   'scripts/__tests__/verdict-rc.control.ts': { args: [] },
+  // summarizeControls (scripts/lib/controls.ts) returns an exit status of 0 or 1, never the failure count, so 256 failures cannot wrap to 0.
+  'scripts/__tests__/summarize-controls-rc.control.ts': { args: [] },
   // retryUpstream (scripts/lib/upstream.ts) keeps its retry note on stderr, so a --json stdout stays parseable.
   'scripts/__tests__/upstream-retry-note.control.ts': { args: [] },
   // loadScripts (scripts/gates/check-ci-parity.ts) reads a tracked listing past Node's 1 MiB spawn default whole (08861a0c34).
