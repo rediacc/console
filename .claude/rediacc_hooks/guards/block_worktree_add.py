@@ -2764,6 +2764,23 @@ UNREAD_STDIN_MESSAGE = (
 
 # A WRAPPER'S COMMAND IS JUDGED TOO (#2271ce1b), by the walk itself: `shellscan` opens what `lease_weight.py [--heavy] <root> <command>`, `systemd-run` and `strace` launch, so the command they start is a run like any other. One launch is no program to doubt: a script re-running itself through the memory-cap wrapper (`exec python3 .../lease_weight.py "$ROOT" "$0" "$@"`, run.sh), whose command word is `$0`; `_may_be_git` reads it as no git run. Any other launched program is judged as typed.
 
+# A LAUNCH THE WALK LEFT UNOPENED IS REFUSED (review f640f91f.1). Past `shellscan._MAX_DEPTH` the walk treats the rest as opaque, so fourteen nested `lease_weight.py` wrappers hid `git worktree add` (rc 0). A launcher run whose argv names a command (`shellscan._launches`) but whose walked launches hold no run was cut there, and is refused rather than passed unjudged.
+UNOPENED_MESSAGE = (
+    "❌ BLOCKED: wrappers (lease_weight.py, systemd-run, strace, npx, find -exec) are nested deeper "
+    "than the hook's walk opens, so the command they start cannot be judged. Run it with fewer wrappers."
+)
+
+
+def _unopened_launch(cmd):
+    """Does a launcher run in `cmd` name a command the walk did not open?"""
+    for run_ in shellscan.every_run(cmd):
+        if any(sub.runs for sub in run_.launched):
+            continue
+        base = shellscan._base(run_.name)
+        if shellscan._launches(base, list(run_.argv), run_.name):
+            return True
+    return False
+
 
 def _refusal(ev, cmd, cwd):
     """The message refusing `cmd` run in `cwd`, or None."""
@@ -2808,7 +2825,7 @@ def run(ev):
     if cmd == "":
         return hookio.ALLOW
     cwd = ev.field("cwd") or None
-    message = _refusal(ev, cmd, cwd)
+    message = UNOPENED_MESSAGE if _unopened_launch(cmd) else _refusal(ev, cmd, cwd)
     if message:
         ev.warn(message)
         return hookio.DENY

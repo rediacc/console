@@ -2704,10 +2704,21 @@ WRAPPED_ROWS = [
         True,
         " ".join([WRAP + " " + ROOT] * 3) + " git worktree add ../x",
     ),
+    # #eab6bd3f: shellscan walks each launch, so a harmless command five wrappers deep is read and allowed; past the walk's own nesting cap a launch is left unopened, and an unopened launch is refused (f640f91f.1).
     (
-        "wrapped: four nested wrappers around git status stay refused as too deep",
-        True,
+        "wrapped: five nested wrappers around git status are walked and allowed",
+        False,
         " ".join([WRAP + " " + ROOT] * 5) + " git status",
+    ),
+    (
+        "wrapped: wrappers nested past the walk's cap hide the verb",
+        True,
+        " ".join([WRAP + " " + ROOT] * 14) + " git worktree add ../x",
+    ),
+    (
+        "wrapped: wrappers nested past the walk's cap around git status",
+        True,
+        " ".join([WRAP + " " + ROOT] * 14) + " git status",
     ),
     (
         "wrapped: two nested wrappers around git status stay allowed",
