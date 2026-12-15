@@ -3503,6 +3503,11 @@ def collected_landed(common):
     return out
 
 
+def held_leases(holds):
+    """The ids among `holds` (`wl_worktrees.read_holds`) under a readable hold: never, until a clause, or behind an item. A broken hold parks nothing, so its lease stays routed."""
+    return frozenset(k for k, v in (holds or {}).items() if not v.get("broken"))
+
+
 def author_deferral(entry, lq):
     """True when a land-queue deferral's cure is its author's (a pick conflict, a hand resolution, uncommitted work in the lease, a refused commit): not a hold, an open area's repair, a staged or dirty checkout, a lease it depends on, or a batch-level stop (`lq` is rediacc_ci.dev.land_queue)."""
     import wl_landqueue
@@ -3667,7 +3672,8 @@ def resume_author_stop_rows(event, session_id, root, items):
     # A lease held never (`worktree hold --never`) is retired: no writer cures its deferral, so it is never routed (2026-12-13, lease d778be9d-979).
     import wl_worktrees
 
-    retired = wl_worktrees.never_held(wl_worktrees.read_holds(pathlib.Path(common)))
+    # A lease under any readable hold (`--never`, `--until <clause>` or an item) waits on that hold, not on its author, so it is not routed either (2026-12-15, lease d778be9d-1729 held until lease 1731 was routed again every stop).
+    retired = held_leases(wl_worktrees.read_holds(pathlib.Path(common)))
     deferred = {k: v for k, v in (deferred or {}).items() if k not in retired}
     landed = collected_landed(common)
     head = (pathlib.Path(gitdir) / "HEAD").read_text(encoding="utf-8").strip()
