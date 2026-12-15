@@ -150,6 +150,11 @@ export async function postRepoUpTasks(
 // alias avoids leaking through @rediacc/shared types we don't need to depend on here.
 type LabeledContainer = { name: string; labels?: Record<string, string> };
 
+// "latest" is the default tag of a grand repo, never a fork (renet extractForkTag).
+function isForkTag(tag: string | undefined): tag is string {
+  return tag !== undefined && tag !== '' && tag !== 'latest';
+}
+
 function autoRouteHost(
   c: LabeledContainer,
   parentName: string,
@@ -161,9 +166,9 @@ function autoRouteHost(
   const rediaccName = labels['rediacc.service_name'] as string | undefined;
   const composeName = labels['com.docker.compose.service'] as string | undefined;
   const serviceName = rediaccName ?? composeName ?? c.name;
-  return tag
+  return isForkTag(tag)
     ? `${serviceName}-fork-${tag}.${parentName}.${machineDomain}`
-    : `${serviceName}.${repoName}.${machineDomain}`;
+    : `${serviceName}.${parentName}.${machineDomain}`;
 }
 
 const TRAEFIK_RULE_KEY_RE = /^traefik\.http\.routers\..+\.rule$/;
@@ -246,14 +251,14 @@ export async function printResolvedServiceUrls(
 
 export function printServiceUrlPattern(repoName: string, machineDomain: string): void {
   try {
-    if (repoName.includes(':')) {
-      const [parentName, tag] = repoName.split(':');
+    const [parentName, tag] = repoName.split(':');
+    if (isForkTag(tag)) {
       outputService.info(
         `Exposed services (rediacc.service_port): https://{service}-fork-${tag}.${parentName}.${machineDomain}`
       );
     } else {
       outputService.info(
-        `Exposed services (rediacc.service_port): https://{service}.${repoName}.${machineDomain}`
+        `Exposed services (rediacc.service_port): https://{service}.${parentName}.${machineDomain}`
       );
     }
   } catch {
