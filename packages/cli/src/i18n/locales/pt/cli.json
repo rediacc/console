@@ -2903,7 +2903,7 @@
         "saving": "Salvando {{image}} em {{file}}",
         "optionNoModels": "Deixar os modelos de detecção fora do bundle",
         "optionNoAi": "Deixar de fora do pacote os modelos de IA locais",
-        "optionAiModel": "Incluir um único modelo de IA, como <id>:<quant>, em vez de todos os níveis",
+        "optionAiModel": "Fornecer apenas um modelo de IA, no formato <id>:<quant>, e não todos os níveis",
         "optionAiForVram": "Incluir o modelo de IA que uma GPU com este número de GB de VRAM serve",
         "fetchingModels": "Baixando os modelos de detecção estáveis",
         "fetchingAi": "A transferir e verificar o catálogo assinado de modelos de IA e os seus modelos",
