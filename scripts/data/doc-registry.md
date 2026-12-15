@@ -1906,6 +1906,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID` | secret | - |
 | `ACCOUNT_FORENSICS_S3_ENDPOINT` | secret | - |
 | `ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY` | secret | - |
+| `ACCOUNT_I18N_CASING_BASELINE` | gate-seam | - |
 | `ACCOUNT_JWT_SECRET` | secret | - |
 | `ACCOUNT_JWT_SECRET_DEV` | secret | - |
 | `ACCOUNT_PAGE_DOCS_CONTENT` | gate-seam | - |
@@ -1923,6 +1924,8 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `ACTIONS_ALLOWLIST_MIN` | gate-seam | - |
 | `ACTIONS_ALLOWLIST_ROOT` | gate-seam | - |
 | `ACTIONS_API_BASE` | gate-seam | - |
+| `ACTIONS_ID_TOKEN_REQUEST_TOKEN` | ci-runner | - |
+| `ACTIONS_ID_TOKEN_REQUEST_URL` | ci-runner | - |
 | `ACTION_REFS_MIN_FILES` | gate-seam | - |
 | `AGENT_BROWSER_SESSION` | harness | - |
 | `AGENT_SESSION_ARCHIVAL_ROOT` | gate-seam | - |
@@ -1934,6 +1937,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `AGG_SHA256_LINUX_AARCH64` | toolchain | - |
 | `AGG_SHA256_LINUX_X86_64` | toolchain | - |
 | `AGG_VERSION` | toolchain | - |
+| `AI_COMMAND_CARDS_ROOT` | gate-seam | - |
 | `AI_GATEWAY_LOGS_TOKEN` | secret | - |
 | `ALERTS_FROM_EMAIL` | secret | - |
 | `ALERTS_NOTIFY_EMAIL` | secret | - |
@@ -2018,6 +2022,17 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `BACKUP_LARGE_REPO_SUITE` | harness | - |
 | `BACKUP_STORAGE_SUITE` | harness | - |
 | `BAKED_IMAGE_KEY` | harness | - |
+| `BAO_ACTION_DIR` | harness | - |
+| `BAO_ADDR` | ci-runner | - |
+| `BAO_ENV_ROOT` | harness | - |
+| `BAO_FETCH` | ci-runner | - |
+| `BAO_INPUT_TOKEN` | ci-runner | - |
+| `BAO_MAP_ROOT` | gate-seam | - |
+| `BAO_RETRY_DELAYS` | harness | - |
+| `BAO_ROLE` | ci-runner | - |
+| `BAO_TOKEN_ROLE` | ci-runner | - |
+| `BAO_TTL_SECONDS` | ci-runner | - |
+| `BASE_REF` | ci-runner | - |
 | `BASE_SHA` | ci-runner | - |
 | `BASHCOV_CALL` | harness | - |
 | `BEFORE_SHA` | ci-runner | - |
@@ -2092,6 +2107,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `CAPTURE_EXTRA_ARGS` | gate-seam | - |
 | `CAPTURE_NIGHT` | gate-seam | - |
 | `CC_MUTABLE` | harness | - |
+| `CD_STAGE_WORKFLOW_FILE` | gate-seam | - |
 | `CD_WORKFLOW_FILE` | gate-seam | - |
 | `CELL_BYTES` | harness | - |
 | `CEPH_IMAGE_PIN_ROOT` | gate-seam | - |
@@ -2131,6 +2147,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `CI_RUNNER_BASE` | ci-runner | - |
 | `CI_RUNNER_CACHE` | ci-runner | - |
 | `CI_RUNNER_CORES` | ci-runner | - |
+| `CI_RUNNER_HEAVY_WAIT_S` | ci-runner | - |
 | `CI_RUNNER_IMAGE` | ci-runner | - |
 | `CI_RUNNER_MANIFEST` | ci-runner | - |
 | `CI_RUNNER_SELFTEST_FORCE` | gate-seam | - |
@@ -2152,11 +2169,13 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `CLAUDE_AGENT_TYPE` | harness | - |
 | `CLAUDE_ARGS_SENT` | ci-runner | - |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` | harness | - |
+| `CLAUDE_CODE_OAUTH_TOKEN` | secret | - |
 | `CLAUDE_CODE_SESSION_ID` | harness | - |
 | `CLAUDE_CODE_TMPDIR` | harness | - |
 | `CLAUDE_CONFIG_DIR` | harness | - |
 | `CLAUDE_PID` | harness | - |
 | `CLAUDE_PROJECT_DIR` | harness | - |
+| `CLAUDE_SESSION_ID` | harness | - |
 | `CLAUDE_TRANSCRIPT_PATH` | harness | - |
 | `CLI_SUITE` | harness | - |
 | `CLI_VERSION` | ci-runner | - |
@@ -2165,6 +2184,16 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `CLOUDFLARE_API_TOKEN_PREVIEW` | secret | - |
 | `CLOUDFLARE_BREAKPOINT_TUNNEL_TOKEN` | secret | - |
 | `CLOUDFLARE_INVENTORY_TOKEN` | secret | - |
+| `CLOUDFLARE_JOB_BACKUP_D1_TOKEN` | secret | - |
+| `CLOUDFLARE_JOB_BENCH_ACCESS_TOKEN` | secret | - |
+| `CLOUDFLARE_JOB_DEPLOY_BENCH_TOKEN` | secret | - |
+| `CLOUDFLARE_JOB_MIRROR_CONFIG_STORE_TOKEN` | secret | - |
+| `CLOUDFLARE_JOB_NOTIFICATIONS_TOKEN` | secret | - |
+| `CLOUDFLARE_JOB_OPS_HEALTH_TOKEN` | secret | - |
+| `CLOUDFLARE_JOB_R2_LIFECYCLE_TOKEN` | secret | - |
+| `CLOUDFLARE_JOB_RESET_BENCH_TOKEN` | secret | - |
+| `CLOUDFLARE_JOB_USAGE_REPORT_TOKEN` | secret | - |
+| `CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN` | harness | - |
 | `CLOUDFLARE_R2_ACCESS_KEY_ID` | secret | - |
 | `CLOUDFLARE_R2_ENDPOINT` | secret | - |
 | `CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID` | secret | - |
@@ -2180,6 +2209,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `CLUSTER_LICENSING_SUITE` | harness | - |
 | `CLUSTER_NAME` | harness | - |
 | `CLUSTER_POOLS` | harness | - |
+| `CMD` | harness | - |
 | `COLUMNS` | machine-local | - |
 | `COMMENT_ID` | tombstone | - |
 | `COMMIT_ATTRIBUTIONS_LEDGER` | harness | - |
@@ -2217,6 +2247,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `CURSOR_TRACE_ID` | product-runtime | - |
 | `DATABASE_PATH` | harness | - |
 | `DATASTORE` | harness | - |
+| `DATE_TAG` | ci-runner | - |
 | `DBUS_SESSION_BUS_ADDRESS` | machine-local | - |
 | `DB_HOST` | product-runtime | - |
 | `DB_PORT` | product-runtime | - |
@@ -2237,12 +2268,6 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `DESKTOP_RESOLUTION` | harness | - |
 | `DETECT_BUMP_MAX_COMMITS` | ci-runner | - |
 | `DEVBOX_OFFSET_STUDIO` | harness | - |
-| `DEVCONTAINER_API_BASE` | gate-seam | - |
-| `DEVCONTAINER_BLOCKLIST_FILE` | gate-seam | - |
-| `DEVCONTAINER_DOCKERFILE` | gate-seam | - |
-| `DEVCONTAINER_FRESHNESS_FIXTURE` | gate-seam | - |
-| `DEVCONTAINER_GOMOD_FIXTURE` | gate-seam | - |
-| `DEVCONTAINER_TOOLCHAIN_ENV` | gate-seam | - |
 | `DISKS_PATH` | harness | - |
 | `DISPATCH_ACTOR` | tombstone | - |
 | `DISPATCH_MAX_ROUNDS` | tombstone | - |
@@ -2264,6 +2289,8 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `DOCKER_REGISTRY` | product-runtime | - |
 | `DOCKER_TAG` | ci-runner | - |
 | `DOCS_FRONTMATTER_CONTENT_DIR` | gate-seam | - |
+| `DOCS_PROOF_BASE` | gate-seam | - |
+| `DOCS_PROOF_MODEL_CMD` | harness | - |
 | `DOCS_RENDER_PARITY_ROOT` | gate-seam | - |
 | `DOMAIN_PARTITION_ROOT` | gate-seam | - |
 | `DRILL_EXPECT_NO_KEYRING` | harness | - |
@@ -2321,9 +2348,11 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `EMBED_UPSTREAM_BASE` | gate-seam | - |
 | `ENABLE_HTTPS` | harness | - |
 | `ENABLE_OUTCOME` | ci-runner | - |
+| `ENROL_TEST_PW` | harness | - |
 | `ENTERPRISE_LOOKUP_PEPPER` | secret | - |
 | `ENTERPRISE_PROOF_BAO_PATH` | harness | - |
 | `ENTERPRISE_PROOF_CONFIG` | harness | - |
+| `ENTERPRISE_PROOF_PROTECTED_STOP_ASKED` | harness | - |
 | `ENTERPRISE_PROOF_REF` | harness | - |
 | `ENUM_VACUITY_MIN` | gate-seam | - |
 | `ENV_NAMES_MIN` | gate-seam | - |
@@ -2364,6 +2393,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `FULL_CI_LABEL` | ci-runner | - |
 | `FULL_INTEGRATION` | harness | - |
 | `FULL_SUITE` | ci-runner | - |
+| `FX_GH_PRS` | harness | - |
 | `GATEWAY_PORT` | harness | - |
 | `GATE_ARGV_SCAN_ROOT` | gate-seam | - |
 | `GATE_HARNESS_LEDGER` | gate-seam | - |
@@ -2420,6 +2450,8 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `GL_ROOT` | gate-seam | - |
 | `GNUPGHOME` | machine-local | - |
 | `GOCACHE` | toolchain | - |
+| `GOFLAGS` | toolchain | - |
+| `GOMAXPROCS` | toolchain | - |
 | `GOTOOLCHAIN` | toolchain | - |
 | `GO_DEPS_OSV_URL` | gate-seam | - |
 | `GO_VERSION` | toolchain | - |
@@ -2452,6 +2484,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `INPUT_SECRETS` | ci-runner | - |
 | `INPUT_SHA` | ci-runner | - |
 | `INSTANCE_NAME` | ci-runner | - |
+| `INTAKE_CMD_PATH` | harness | - |
 | `IN_FLIGHT_VERSION` | ci-runner | - |
 | `IS_BOT` | ci-runner | - |
 | `JDK_SHA256_LINUX_AARCH64` | toolchain | - |
@@ -2484,6 +2517,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `LC_CTYPE` | machine-local | - |
 | `LEAKED_BY_MEMBER` | harness | - |
 | `LEG_SUITES` | ci-runner | - |
+| `LIFECYCLE_SENTINEL` | harness | - |
 | `LINODE_API_TOKEN` | secret | - |
 | `LIVE_CONSOLE_D1_DATABASE` | secret | - |
 | `LIVE_CONSOLE_EDGE_ASIA_D1_DATABASE` | secret | - |
@@ -2526,8 +2560,11 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `LOCAL_CI_DIR` | harness | - |
 | `LOCAL_LIB_DIR` | harness | - |
 | `LOCAL_ROOT_DIR` | harness | - |
+| `LOGIN_TEST_TOKEN` | harness | - |
 | `LOG_DIR` | harness | - |
 | `MACHINE_NAME` | harness | - |
+| `MAESTRO_SHA256` | toolchain | - |
+| `MAESTRO_VERSION` | toolchain | - |
 | `MAIL_ALERTS_PASSWORD` | secret | - |
 | `MAIL_CONTACT_PASSWORD` | secret | - |
 | `MAP` | ci-runner | - |
@@ -2541,6 +2578,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `MEDIA_COVERAGE_FILE` | gate-seam | - |
 | `MERGE_SHA` | ci-runner | - |
 | `MIRROR_URL` | ci-runner | - |
+| `MOBILE_DIR` | ci-runner | - |
 | `MODE` | ci-runner | - |
 | `MODEL` | tombstone | - |
 | `MODEL_ED25519_PRIVATE_KEY` | secret | - |
@@ -2631,6 +2669,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `OBS_READER_SSH_KNOWN_HOSTS` | secret | - |
 | `OBS_READER_SSH_TARGET` | secret | - |
 | `ONBOARD_NOTICE` | harness | - |
+| `ONLY_IN_EXPLICIT` | harness | - |
 | `ON_PREMISE_MODE` | product-runtime | - |
 | `ON_PREMISE_PRIVATE_KEY` | secret | - |
 | `ON_PREMISE_PUBLIC_KEY` | product-runtime | - |
@@ -2639,6 +2678,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `OPS_HEALTH_LOCK_HANDOFF` | harness | - |
 | `OPS_HEALTH_READ_TOKEN` | secret | - |
 | `OPS_RESET_TIMEOUT_MS` | product-runtime | - |
+| `OS_IMAGE` | ci-runner | - |
 | `OTEL_ENDPOINT` | secret | - |
 | `OUT` | gate-seam | - |
 | `OUTPUT_FILE` | ci-runner | - |
@@ -2676,6 +2716,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `PLAN_FOLDERS_MAIN` | gate-seam | - |
 | `PLAN_FOLDERS_MIN_PLANS` | gate-seam | - |
 | `PLAN_FOLDERS_ROOT` | gate-seam | - |
+| `PLAN_GROUPS_DRAFT` | ci-runner | - |
 | `PLAN_HK_ALLOWLIST` | gate-seam | - |
 | `PLAN_HK_CONFIG` | gate-seam | - |
 | `PLAN_HK_MIN_FILES` | gate-seam | - |
@@ -2738,6 +2779,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `PYTEST_RUN_TIMEOUT_S` | harness | - |
 | `PYTEST_VERSION` | toolchain | - |
 | `PYTEST_XDIST_VERSION` | toolchain | - |
+| `PYTEST_XDIST_WORKER` | harness | - |
 | `PYTHONNOUSERSITE` | toolchain | - |
 | `PYTHONPATH` | toolchain | - |
 | `PYTHONPYCACHEPREFIX` | toolchain | - |
@@ -2757,6 +2799,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `RCLONE_GATE_REQUIRE_BINARIES` | gate-seam | - |
 | `RDC_ACCEPT_TERMS` | product-runtime | - |
 | `RDC_ALLOW_DOWNGRADE` | tombstone | - |
+| `RDC_ALLOW_STORED_KEY` | product-runtime | - |
 | `RDC_BENCH` | tombstone | note |
 | `RDC_BINARY` | harness | - |
 | `RDC_DEBUG_RENET_PROVISION` | tombstone | - |
@@ -2771,9 +2814,6 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `RDC_TUTORIAL_HWENC` | product-runtime | - |
 | `RDC_UPDATE_CHANNEL` | tombstone | - |
 | `RDC_UPDATE_INTERVAL_HOURS` | tombstone | - |
-| `REAL_PROVIDER_API_BASE` | gate-seam | - |
-| `REAL_PROVIDER_FRESHNESS_FIXTURE` | gate-seam | - |
-| `REAL_PROVIDER_LOCK_FILE` | gate-seam | - |
 | `REASON` | tombstone | - |
 | `RECEIPT_JOB_ID` | ci-runner | - |
 | `RECEIPT_LANE` | ci-runner | - |
@@ -2800,11 +2840,13 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `REDIACC_DEV_PORT_BASE` | harness | - |
 | `REDIACC_DISABLE_AUTOUPDATE` | product-runtime | - |
 | `REDIACC_DOCKER_GROUP_REEXEC` | product-runtime | - |
+| `REDIACC_DRILL_RAW_READ` | harness | - |
 | `REDIACC_ENVIRONMENT` | tombstone | note |
 | `REDIACC_EXECUTOR_TOKEN` | tombstone | - |
 | `REDIACC_FEEDBACK_HINT` | product-runtime | - |
 | `REDIACC_GATE_CLOCK` | gate-seam | - |
 | `REDIACC_GATE_LEDGER_DIR` | machine-local | - |
+| `REDIACC_GITHOOK_PROCFS` | harness | - |
 | `REDIACC_GROUP_LOCK_WAIT_S` | machine-local | - |
 | `REDIACC_GUARD_BUDGET_S` | harness | - |
 | `REDIACC_GUARD_DIFF_FULL` | gate-seam | - |
@@ -2814,6 +2856,9 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `REDIACC_IP_REBIND_CODE` | product-runtime | - |
 | `REDIACC_IP_REBIND_CODE_COMMAND` | product-runtime | - |
 | `REDIACC_KEY_USAGE_PROBE` | gate-seam | - |
+| `REDIACC_LAND_CONFIRM_DIR` | harness | - |
+| `REDIACC_LAND_LOCK_WAIT` | harness | - |
+| `REDIACC_LAND_REPAIR` | harness | - |
 | `REDIACC_LANE` | harness | - |
 | `REDIACC_LANG` | product-runtime | - |
 | `REDIACC_LEASE_TMP_BASE` | gate-seam | - |
@@ -2827,6 +2872,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `REDIACC_MACHINE_SECRET_ID_BENCH_US` | secret | - |
 | `REDIACC_MASTER_PASSWORD` | secret | - |
 | `REDIACC_MCP_JOB_WAIT_INTERVAL_MS` | gate-seam | - |
+| `REDIACC_MCP_REGISTRY_TARGET` | harness | - |
 | `REDIACC_NETWORK_ID` | machine-local | - |
 | `REDIACC_NEW_CONFIG_PASSWORD` | tombstone | - |
 | `REDIACC_NO_COLOR` | tombstone | - |
@@ -2842,6 +2888,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `REDIACC_PROXY_URL` | product-runtime | - |
 | `REDIACC_PYTEST_REAL_DIST` | harness | - |
 | `REDIACC_REGION` | product-runtime | - |
+| `REDIACC_REVIEW_LAND_TEST_PROCFS` | harness | - |
 | `REDIACC_REVIEW_STDIN_PROCFS` | machine-local | - |
 | `REDIACC_SECRET_STORE` | product-runtime | - |
 | `REDIACC_SKIP_FILE_WRITE_GUARD` | product-runtime | - |
@@ -2869,6 +2916,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `REDIACC_UPDATE_CHANNEL` | product-runtime | - |
 | `REDIACC_UPDATE_INTERVAL_HOURS` | product-runtime | - |
 | `REDIACC_VIA_DAEMON` | product-runtime | - |
+| `REDIACC_VITEST_LEASE_WORKERS` | harness | - |
 | `REDIACC_VM_DISK_DIR` | ci-runner | - |
 | `REDIACC_VSCODE_PATH` | product-runtime | - |
 | `REDIACC_WORKING_DIR` | machine-local | - |
@@ -2938,6 +2986,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `RESULT_MACOS_X64` | ci-runner | - |
 | `RESULT_OPS_TESTS` | ci-runner | - |
 | `RESULT_PACKAGE_TESTS` | ci-runner | - |
+| `RESULT_PLAN_GROUPS` | ci-runner | - |
 | `RESULT_QUALITY` | ci-runner | - |
 | `RESULT_REVIEW_GATE` | ci-runner | - |
 | `RESULT_RUN_SH_TESTS` | ci-runner | - |
@@ -2945,6 +2994,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `RESULT_STAGE_ARTIFACTS` | ci-runner | - |
 | `RESULT_STAGE_ARTIFACTS_RELEASE` | ci-runner | - |
 | `RESULT_TESTS` | ci-runner | - |
+| `RESULT_TRACE_ROTATION` | ci-runner | - |
 | `RESULT_UPDATE_FLOW_TEST` | ci-runner | - |
 | `RESULT_VALIDATE_INSTALL` | ci-runner | - |
 | `RESULT_VALIDATE_PROMOTE` | ci-runner | - |
@@ -2989,6 +3039,8 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `RUSTFS_SECRET` | harness | - |
 | `RUSTFS_SECRET_KEY` | secret | - |
 | `SALES_NOTIFY_EMAIL` | secret | - |
+| `SCENARIO_REPLAY_DECISIONS` | gate-seam | - |
+| `SCENARIO_REPLAY_DIR` | gate-seam | - |
 | `SCOPE_MODE` | ci-runner | - |
 | `SCOPE_SHADOW_OUT` | gate-seam | - |
 | `SCOPE_SHADOW_RETRY_DELAY` | gate-seam | - |
@@ -3046,6 +3098,9 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `SM_ACTION_BIN` | ci-runner | - |
 | `SNAPSHOT_VERSION` | ci-runner | - |
 | `SOAK_DAYS` | ci-runner | - |
+| `SOAK_PATH` | ci-runner | - |
+| `SOAK_READY` | ci-runner | - |
+| `SOAK_VERSION` | ci-runner | - |
 | `SOME_ROOT` | gate-seam | note |
 | `SOURCE_DATE_EPOCH` | ci-runner | - |
 | `SRC_PREFIX` | ci-runner | - |
@@ -3062,6 +3117,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `STATE_skip` | ci-runner | - |
 | `STATE_start` | ci-runner | - |
 | `STATE_strict` | ci-runner | - |
+| `STATUS_TOKEN` | ci-runner | - |
 | `STEPS` | tombstone | - |
 | `STEPS_JSON` | ci-runner | - |
 | `STOPHOOK_CHILD` | harness | - |
@@ -3103,9 +3159,12 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `TMP` | machine-local | - |
 | `TMPDIR` | machine-local | - |
 | `TMP_CAPACITY_MIN_FREE_INODES` | gate-seam | - |
+| `TMUX` | machine-local | - |
 | `TOKEN` | secret | - |
 | `TRACE` | gate-seam | - |
+| `TRACE_HONEST_MODULE` | harness | - |
 | `TRACKED_CRED_ROOT` | gate-seam | - |
+| `TRACKED_GLOB_SANDBOX` | gate-seam | - |
 | `TRACK_PROGRESS` | ci-runner | - |
 | `TRANSLATION_FRESHNESS_CHANGED_FILES` | gate-seam | - |
 | `TRAPGUARD_DIR` | gate-seam | - |
@@ -3147,6 +3206,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `VERSION` | ci-runner | - |
 | `VISUAL` | machine-local | - |
 | `VITEST` | product-runtime | - |
+| `VITEST_MAX_WORKERS` | harness | - |
 | `VITE_CI_MODE` | product-runtime | - |
 | `VITE_PORT` | harness | - |
 | `VITE_TURNSTILE_SITE_KEY` | product-runtime | - |
@@ -3154,6 +3214,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `VM_BAKE` | ci-runner | - |
 | `VM_BRIDGE` | harness | - |
 | `VM_CEPH_NODES` | harness | - |
+| `VM_CHECK_IN_PROOF_CYCLE` | harness | - |
 | `VM_CONTROL` | harness | - |
 | `VM_DSK` | ci-runner | - |
 | `VM_IMAGE` | harness | - |
@@ -3199,6 +3260,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `WK_ADMIN_EMAIL_DEFAULT` | well-known | - |
 | `WK_ANTHROPIC_API_BASE` | well-known | - |
 | `WK_APEX_DOMAIN` | well-known | - |
+| `WK_BAO_ORIGIN` | well-known | - |
 | `WK_BENCH_ORIGIN` | well-known | - |
 | `WK_CEPH_IMAGE_REPO` | well-known | - |
 | `WK_CF_API_BASE` | well-known | - |
@@ -3216,6 +3278,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `WK_GH_API_BASE` | well-known | - |
 | `WK_GH_ORIGIN` | well-known | - |
 | `WK_GH_REPO` | well-known | - |
+| `WK_GITLAB_MIRROR_HOST` | well-known | - |
 | `WK_GO_DL_BASE` | well-known | - |
 | `WK_HOMEBREW_TAP` | well-known | - |
 | `WK_HOMEBREW_TAP_REPO` | well-known | - |
@@ -3252,7 +3315,10 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `WK_UBUNTU_ARCHIVE` | well-known | - |
 | `WK_UBUNTU_AZURE_MIRROR` | well-known | - |
 | `WK_WEB_IMAGE_REPO` | well-known | - |
+| `WK_WWW_BENCH_HOST` | well-known | - |
 | `WL_AWAY_STATE` | harness | - |
+| `WL_BENCHBLOCK_NO_PROBE` | harness | - |
+| `WL_STAFFING_STATE` | harness | - |
 | `WL_WORKTREES_TEST_CLAUDE` | gate-seam | - |
 | `WORK` | harness | - |
 | `WORKER2_IP` | harness | - |
@@ -3264,6 +3330,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `WORKFLOW_DIR` | gate-seam | - |
 | `WORKFLOW_FILE` | gate-seam | - |
 | `WORKFLOW_INLINE_ONLY` | gate-seam | - |
+| `WORKFLOW_SUBMODULE_DEPS_LOCK` | gate-seam | - |
 | `WORKLIST_AGENTS_DIR` | harness | - |
 | `WORKLIST_AGENT_ADOPT_MAX_MIN` | harness | - |
 | `WORKLIST_AGENT_BRANCH` | harness | - |
@@ -3328,6 +3395,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `WORKLIST_LADDER_RESOLVE_MIN` | harness | - |
 | `WORKLIST_LIVE_MIN` | harness | - |
 | `WORKLIST_LKG_CHILD` | harness | - |
+| `WORKLIST_MIGRATE_ALL_FOREIGN_MIN` | harness | - |
 | `WORKLIST_MIGRATE_PLANS_SHOW` | harness | - |
 | `WORKLIST_MIGRATE_PLAN_MIN_OPEN` | harness | - |
 | `WORKLIST_OUTQ_MAX` | harness | - |
@@ -3347,6 +3415,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `WORKLIST_PLAN_DRIFT_MIN` | harness | - |
 | `WORKLIST_PLAN_ORIENT_BYTES` | harness | - |
 | `WORKLIST_PLAN_ORIENT_FILES` | harness | - |
+| `WORKLIST_POLL_WAIT_MIN` | harness | - |
 | `WORKLIST_POPUP_PROBABILITY` | harness | - |
 | `WORKLIST_PROFILE` | harness | - |
 | `WORKLIST_PROGRAM_SURFACE` | harness | - |
@@ -3423,7 +3492,7 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `_WL_SITEPROFILE` | harness | - |
 | `comspec` | product-runtime | - |
 
-1563 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit.
+1632 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit.
 
 <!-- <<< gen-docs -->
 
