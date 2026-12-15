@@ -11,6 +11,7 @@ import os
 import pathlib
 import subprocess
 import tempfile
+import time
 import types
 from typing import Any
 
@@ -463,3 +464,18 @@ def test_a_kept_entry_that_does_not_decode_is_named_and_judged(tmp_path, monkeyp
     assert calls == [1]
     assert "does not decode" in capsys.readouterr().err
     assert [b.id for b in got[0]] == ["C1", "F1", "F2"]
+
+
+@pytest.mark.usefixtures("proof")
+def test_a_snapshot_going_stale_changes_the_ready_key(tmp_path, monkeypatch):
+    """Review ef910e03.1: the snapshot file is unchanged when its `written_at` ages past the guard's window, yet `lease_files` then reads no lease, so the kept verdict must not be served."""
+    root = _repo(tmp_path)
+    snap = root / ".ci" / "cache" / "leases-snapshot.json"
+    snap.parent.mkdir(parents=True, exist_ok=True)
+    snap.write_text(json.dumps({"written_at": time.time(), "leases": {}}))
+    items, agents, bindings = _inputs()
+    fresh = B.ready_key(root, items, agents, bindings, "d778be9d")
+    assert B.ready_key(root, items, agents, bindings, "d778be9d") == fresh, "control: still"
+    later = time.time() + 100000
+    monkeypatch.setattr(B.time, "time", lambda: later)
+    assert B.ready_key(root, items, agents, bindings, "d778be9d") != fresh

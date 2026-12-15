@@ -432,10 +432,25 @@ def _vm_key(where, head, tree, sides, vm_tier) -> str:
             sorted(sides),
             stat_rows(vm_tier.receipt_dir(where)),
             file_row(where / ".ci" / "config" / "proof-tiers.json"),
-            file_row(where / ".ci" / "cache" / "leases-snapshot.json"),
             code_stamp(),
         ]
     )
+
+
+def lease_snapshot_rows(where) -> list:
+    """What `lease_files` reads, as key material: the snapshot file and the shared-globs file by size and mtime, and whether the guard's `read_snapshot` still takes the snapshot as fresh. The freshness bit is what the file row cannot show: a snapshot goes stale with no change to the file (review ef910e03.1)."""
+    try:
+        hop = _syspath_hop()
+        hop.on_sys_path(pathlib.Path(__file__).resolve().parents[2])
+        guard = importlib.import_module("rediacc_hooks.guards.block_writer_brief")
+        fresh = guard.read_snapshot(where, time.time())[0] is not None
+    except (ImportError, OSError, ValueError, AttributeError):
+        fresh = False
+    return [
+        file_row(where / ".ci" / "cache" / "leases-snapshot.json"),
+        file_row(where / ".claude" / "config" / "shared-generated.json"),
+        fresh,
+    ]
 
 
 def default_probe(root) -> NeedsProbe:
@@ -763,6 +778,7 @@ def ready_key(root, items=(), live_agents=(), bindings=None, me="") -> str | Non
             head,
             tree,
             [rc_up, upstream],
+            lease_snapshot_rows(where),
             stat_rows(where.joinpath(*BENCH_RECORD_DIR)),
             stat_rows(where / ".ci" / "cache" / "vm-check"),
             file_row(where / ".ci" / "config" / "proof-tiers.json"),

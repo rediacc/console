@@ -1103,3 +1103,22 @@ def test_a_lease_on_other_files_or_a_stale_snapshot_hides_nothing(tmp_path):
     same = {"status": "writing", "changed": [], "dirty": ["docs/ent/rings.py"]}
     _snapshot(root, {"x-1": same}, age=100000)
     assert _ids(B.ready_boxes(root)[0]) == [("PLAN-ent.md", "S2"), ("PLAN-ent.md", "K2")]
+
+
+def test_a_shared_generated_path_in_a_lease_hides_nothing(tmp_path):
+    """Review ef910e03.2: a path the shared-generated list exempts is not a clash, while a non-shared path of the same lease still is."""
+    root = _root(tmp_path, {"ent": ENT}, ["ent"])
+    cfg = pathlib.Path(root) / ".claude" / "config" / "shared-generated.json"
+    cfg.parent.mkdir(parents=True, exist_ok=True)
+    cfg.write_text(json.dumps({"paths": ["docs/ent/*.py"]}))
+    shared = {"status": "writing", "changed": ["docs/ent/rings.py"], "dirty": []}
+    _snapshot(root, {"x-1": shared})
+    assert B.lease_files(root) == []
+    assert _ids(B.ready_boxes(root)[0]) == [("PLAN-ent.md", "S2"), ("PLAN-ent.md", "K2")]
+    mixed = {"status": "writing", "changed": ["docs/ent/rings.py", "docs/other.py"], "dirty": []}
+    _snapshot(root, {"x-1": mixed})
+    assert B.lease_files(root) == [("lease x-1 (in flight)", ["docs/other.py"])]
+    cfg.write_text(json.dumps({"paths": []}))
+    assert B.lease_files(root) == [
+        ("lease x-1 (in flight)", ["docs/ent/rings.py", "docs/other.py"])
+    ]
