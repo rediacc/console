@@ -924,7 +924,8 @@ def _table() -> tuple[Step, ...]:
                 "--record",
                 "{out}/{region}/preview.json",
             ),
-            profiles=("deploy-workers",),
+            # The preview Worker's secret document refuses an empty ACCOUNT_X25519_PRIVATE_KEY, which only `release-preview` binds (the ring release met it on bench, 2026-12-15).
+            profiles=("deploy-workers", "release-preview"),
             per_region=True,
             **w,
         ),

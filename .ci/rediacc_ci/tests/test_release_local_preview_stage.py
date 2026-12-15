@@ -75,6 +75,15 @@ def test_the_teardown_row_always_runs_and_is_armed_by_the_stage() -> None:
         assert not stage.always
 
 
+def test_the_preview_stage_runs_under_the_preview_keys_too() -> None:
+    """The stage builds the preview Worker's secret document, which refuses an empty ACCOUNT_X25519_PRIVATE_KEY; deploy-workers alone lacks it, and the bench ring release failed on exactly that (2026-12-15, fixed for the ring in aba3c9aef7)."""
+    steps = {s.id: s for s in local.plan(REGIONS)}
+    for region in REGIONS:
+        profiles = steps["release-preview-%s" % region].profiles
+        assert "release-preview" in profiles, (region, profiles)
+        assert "deploy-workers" in profiles, (region, profiles)
+
+
 def test_the_edge_smoke_reads_the_region_and_the_before_record() -> None:
     steps = {s.id: s for s in local.plan(REGIONS)}
     for region in REGIONS:
