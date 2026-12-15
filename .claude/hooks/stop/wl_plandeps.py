@@ -84,10 +84,15 @@ LIVE_NONE = "none"
 
 
 def _live_targets() -> tuple[str, ...]:
-    """The live tier's targets, read from proof-tiers.json (`surfaces.<name>.live`) in first-seen order, so a target the map gains is accepted without a second list to edit (the `vm` target left a hand-kept tuple stale). An unreadable map is an error, never an empty tier."""
-    path = pathlib.Path(__file__).resolve().parents[3] / ".ci" / "config" / "proof-tiers.json"
-    surfaces = json.loads(path.read_text(encoding="utf-8"))["surfaces"]
-    return tuple(dict.fromkeys(t for s in surfaces.values() for t in s["live"]))
+    """The live tier's targets, read from proof-tiers.json (`surfaces.<name>.live`) in first-seen order, so a target the map gains is accepted without a second list to edit (the `vm` target left a hand-kept tuple stale). The map is found upward from this file, else from the working directory (a private copy of the hook directory has no repo above it). An unreadable map is an error, never an empty tier."""
+    rel = pathlib.Path(".ci") / "config" / "proof-tiers.json"
+    starts = [pathlib.Path(__file__).resolve(), pathlib.Path.cwd().resolve()]
+    for start in starts:
+        for up in start.parents:
+            if (up / rel).is_file():
+                surfaces = json.loads((up / rel).read_text(encoding="utf-8"))["surfaces"]
+                return tuple(dict.fromkeys(t for s in surfaces.values() for t in s["live"]))
+    raise FileNotFoundError("%s not found above %s or the working directory" % (rel, __file__))
 
 
 LIVE_TARGETS = _live_targets()
