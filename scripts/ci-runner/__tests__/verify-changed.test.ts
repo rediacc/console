@@ -54,6 +54,7 @@ import {
   tsxTestsFor,
   unmappedFiles,
   unmappedReport,
+  vitestPlan,
   vitestRanFiles,
   wrapperGateReaders,
   wrapperModules,
@@ -1775,6 +1776,26 @@ try {
     'hook scripts: no required/ran pair (both would come from one loop and never differ)',
     hook.rc === 0 && hook.required === undefined && hook.ran === undefined
   );
+}
+
+// Review 3117d8b3.1/.2: how a vitest step derives its required set and keeps its reporters.
+{
+  const run = vitestPlan(['vitest', 'run', '--reporter=dot', 'src/a.test.ts', 'src/b.test.ts']);
+  check(
+    'vitestPlan: the named .ts files are the required set',
+    JSON.stringify(run.required) === JSON.stringify(['src/a.test.ts', 'src/b.test.ts'])
+  );
+  check(
+    'vitestPlan: the dot reporter stays beside the JSON one',
+    run.args.includes('--reporter=dot') && run.args.includes('--reporter=json')
+  );
+  const related = vitestPlan(['vitest', 'related', '--run', 'src/a.ts']);
+  check(
+    'vitestPlan: a related step has no required set and an unchanged argv',
+    related.required.length === 0 && !related.args.includes('--reporter=json')
+  );
+  const dir = vitestPlan(['vitest', 'run', '--reporter=dot', 'src/i18n']);
+  check('vitestPlan: a directory filter has no required set', dir.required.length === 0);
 }
 
 process.exit(failed === 0 ? 0 : 1);

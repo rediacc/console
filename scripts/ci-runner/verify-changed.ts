@@ -1090,6 +1090,13 @@ export function readVitestRan(report: string, cwd: string, timedOut = false): st
   }
 }
 
+/** The required set and the argv of a vitest step: a `vitest run` step's named `.ts` files are the required set, and the JSON reporter is added beside the step's own reporters (the dot reporter keeps printing a failure), so the report can say which files ran. Any other step has no required set and keeps its argv. */
+export function vitestPlan(args: readonly string[]): { required: string[]; args: string[] } {
+  const required =
+    args[1] === 'run' ? args.slice(2).filter((a) => !a.startsWith('--') && TS_RE.test(a)) : [];
+  return { required, args: required.length ? [...args, '--reporter=json'] : [...args] };
+}
+
 /** The xdist worker count: the lease's own worker cap (lease_weight.py sets VITEST_MAX_WORKERS=4 in a lease), else 4. */
 function pytestWorkers(): number {
   const n = Number.parseInt(process.env.VITEST_MAX_WORKERS ?? '', 10);
@@ -1549,22 +1556,13 @@ async function execute(
   if (step.kind === 'gate') r = await runBounded('bash', ['-c', step.run], root, deadline);
   else if (step.kind === 'vitest') {
     const cwd = path.join(root, step.cwd);
-    // Named test files of a `vitest run` step are the required set; the JSON report says which ran.
-    const required =
-      step.args[1] === 'run'
-        ? step.args.slice(2).filter((a) => !a.startsWith('--') && TS_RE.test(a))
-        : [];
+    const { required, args } = vitestPlan(step.args);
     if (required.length === 0) r = await runBounded('npx', step.args, cwd, deadline);
     else {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-vitest-'));
       const report = path.join(dir, 'report.json');
       try {
-        r = await runBounded(
-          'npx',
-          [...step.args, '--reporter=json', `--outputFile.json=${report}`],
-          cwd,
-          deadline
-        );
+        r = await runBounded('npx', [...args, `--outputFile.json=${report}`], cwd, deadline);
         return {
           rc: r.rc,
           notFinished: r.timedOut,
