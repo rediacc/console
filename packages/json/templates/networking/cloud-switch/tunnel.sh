@@ -29,15 +29,26 @@ function _tunnel_detach() {
       $CLOUDFLARE_DOCKER_IMAGE tunnel --no-autoupdate "$@"
 }
 
+# up() and setup() run as the unprivileged user, so there is no sudo. The folder is a sticky world-writable one owned by that user:
+# the user writes the config file into it, the cloudflared container (uid 65532) writes its credentials, and neither can remove the other's files.
+# Files the container created are removed by a one-shot container on the image the web service builds from.
+CLEANUP_DOCKER_IMAGE="python:3.15-slim"
+
+function _remove_tunnel_config() {
+    [[ -d $FOLDER_HOST_CONFIG ]] || return 0
+    docker run --rm --network none \
+      --volume "$(cd "$FOLDER_HOST_CONFIG" && pwd):/config" \
+      $CLEANUP_DOCKER_IMAGE find /config -mindepth 1 -delete
+}
+
 function setup() {
     down &> /dev/null
 
-    sudo rm -rf    $FOLDER_HOST_CONFIG && \
-    sudo mkdir -p  $FOLDER_HOST_CONFIG && \
-    sudo chmod 777 $FOLDER_HOST_CONFIG && \
-    _tunnel login                      && \
-    sudo chown --reference="$(find $FOLDER_HOST_CONFIG -type f | head -n 1)" $FOLDER_HOST_CONFIG && \
-    sudo chmod 700 $FOLDER_HOST_CONFIG
+    _remove_tunnel_config                 && \
+    mkdir -p ./data                       && \
+    rm -rf $FOLDER_HOST_CONFIG            && \
+    mkdir -m 1777 $FOLDER_HOST_CONFIG     && \
+    _tunnel login
 }
 
 function get_tunnel_id() {
@@ -55,7 +66,7 @@ function up() {
         _tunnel create $CLOUDFLARE_TUNNEL_NAME || return $?
         tunnel_id=$(get_tunnel_id)
         local tunnel_config_yaml="$FOLDER_HOST_CONFIG/$tunnel_id.yaml"
-        cat <<EOF | sudo tee "$tunnel_config_yaml" > /dev/null
+        cat > "$tunnel_config_yaml" <<EOF
 tunnel: $tunnel_id
 credentials-file: $FOLDER_DOCKER_CONFIG/$tunnel_id.json
 ingress:
@@ -63,8 +74,7 @@ ingress:
       service: $CLOUDFLARE_TUNNELED_SERVICE
     - service: http_status:404
 EOF
-        sudo chown --reference="$(sudo find $FOLDER_HOST_CONFIG -type f | head -n 1)" $tunnel_config_yaml && \
-        sudo chmod --reference="$(sudo find $FOLDER_HOST_CONFIG -type f | head -n 1)" $tunnel_config_yaml
+        chmod 644 "$tunnel_config_yaml" || return $?
     fi
 
     _tunnel route dns --overwrite-dns $tunnel_id $CLOUDFLARE_TUNNEL_HOST
@@ -80,7 +90,7 @@ function down() {
     [[ -z "$tunnel_id" ]] && return
 
     _tunnel delete $tunnel_id                   && \
-    sudo rm $FOLDER_HOST_CONFIG/$tunnel_id.yaml && \
+    rm -f $FOLDER_HOST_CONFIG/$tunnel_id.yaml && \
     echo $tunnel_id is deleted
 }
 

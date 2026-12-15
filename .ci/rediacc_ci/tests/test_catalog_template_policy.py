@@ -323,3 +323,53 @@ def test_the_owner_scan_catches_each_hidden_shape_and_passes_the_fixes() -> None
         "  mkdir -p -m 755 ./data\n",
     ):
         assert not host_owner_refusals(ok), ok
+
+
+# A Rediaccfile's `up()` often hands off to a helper beside it (`./tunnel.sh up`), and that helper runs as the same unprivileged user: `sudo` is not available there, so each `sudo` line fails and the helper's `&&` chain stops silently. The helper is scanned for `sudo` and the same host-side owner change as the Rediaccfile itself.
+
+_SUDO = re.compile(r"""(?:^|[;&|(]|\|\|)\s*sudo\b""")
+
+
+def helper_refusals(text: str) -> list[str]:
+    """Lines of a helper script that call sudo or change ownership on the host."""
+    out = host_owner_refusals(text)
+    for n, line in enumerate(text.splitlines(), 1):
+        if not line.lstrip().startswith("#") and _SUDO.search(line):
+            out.append("line %d: sudo is not available to the unprivileged up()" % n)
+    return out
+
+
+def _called_helpers(rediaccfile: pathlib.Path) -> list[pathlib.Path]:
+    text = rediaccfile.read_text(encoding="utf-8")
+    return [
+        s
+        for s in sorted(rediaccfile.parent.glob("*.sh"))
+        if re.search(r"""(?:\./|\b)""" + re.escape(s.name) + r"\b", text)
+    ]
+
+
+def test_no_called_helper_script_needs_sudo_or_a_host_side_chown() -> None:
+    roots = [TEMPLATES, paths.repo_root() / "packages" / "cli" / "templates"]
+    helpers = [
+        h for root in roots for rf in sorted(root.rglob("Rediaccfile")) for h in _called_helpers(rf)
+    ]
+    assert any(h.name == "tunnel.sh" for h in helpers), "the helper scan found no tunnel.sh"
+    bad = {
+        str(h.relative_to(paths.repo_root())): r
+        for h in helpers
+        if (r := helper_refusals(h.read_text(encoding="utf-8")))
+    }
+    assert not bad, "helper scripts needing sudo or a host-side chown:\n" + "\n".join(
+        "  %s: %s" % (k, "; ".join(v)) for k, v in bad.items()
+    )
+
+
+def test_the_helper_scan_catches_the_tunnel_shapes() -> None:
+    for bad in (
+        "  sudo rm -rf $DIR && \\\n",
+        '  cat <<EOF | sudo tee "$f" > /dev/null\n',
+        '  sudo chown --reference="$(find $D -type f | head -n 1)" $D\n',
+        "  a && sudo rm $f\n",
+    ):
+        assert helper_refusals(bad), bad
+    assert not helper_refusals('  rm -f $f\n  # sudo rm x\n  cat > "$f"\n  echo pseudo\n')
