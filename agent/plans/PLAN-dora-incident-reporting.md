@@ -252,10 +252,11 @@ Wire: none -- services stay unreachable until the Phase 3 surfaces call them; DR
   Owns: private/account/src/db/schema.ts, private/account/src/db/scope-registry.ts, private/account/drizzle/*_incident_regimes.sql, private/account/drizzle/meta/**, private/account/tests/integration/regime-schema.test.ts
   Depends on: none.
   Accept: `(cd private/account && npx vitest run tests/integration/regime-schema.test.ts tests/integration/incident-report-routes.test.ts tests/integration/security-incident-schema.test.ts)` rc 0 (existing reports read back as `nis2`; a row with an unknown regime id inserts at the database level and is refused by the service layer test in DR14); `npm run check:ci-account-scope-audit` rc 0; `(cd private/account && npx drizzle-kit check)` clean.
-- [ ] DR11 [writer] DORA assessment model (D6): `regimes/dora/assessment.ts` with the input schema per 2024/1772 criterion and a pure `assess` giving thresholds met and the Art. 8(1) and 8(2) outcomes.
+- [x] DR11 [writer] DORA assessment model (D6): `regimes/dora/assessment.ts` with the input schema per 2024/1772 criterion and a pure `assess` giving thresholds met and the Art. 8(1) and 8(2) outcomes.
   Owns: packages/shared/src/incident/regimes/dora/assessment.ts, packages/shared/src/incident/__tests__/dora-assessment.test.ts
   Depends on: DR3.
   Accept: `(cd packages/shared && npx vitest run src/incident/__tests__/dora-assessment.test.ts)` rc 0 (Art. 6(c) plus 9(5)(b) gives "meets Art. 8(1)"; one Art. 9 threshold without 9(5)(b) does not; two do; three non-major incidents with one root cause in 6 months are listed for Art. 8(2); `assess` never returns a decision).
+    (ticked) 2026-12-15T23:44:28Z by d778be9d: box judge tick: landed commit:abfdc6acf6b6; 10/10 clause(s) met; accept: 1 command(s) rc 0
 - [ ] DR12 [writer] Per-regime field maps and the shipped defect (D8, Context 12): `regimes/nis2/field-map.json` from the current NIS2 column, `regimes/dora/field-map.json` keyed by Annex I numbers per D9, `report-field-map.json` without the `ir-2025-302` column and with the pointer to the DORA report set, the loader and its test, and incident-reports.md:66 corrected.
   Owns: packages/shared/src/incident/regimes/nis2/field-map.json, packages/shared/src/incident/regimes/dora/field-map.json, packages/shared/src/incident/report-field-map.json, packages/shared/src/incident/report-field-map.ts, packages/shared/src/incident/__tests__/report-field-map.test.ts, packages/www/src/content/docs/en/incident-reports.md
   Depends on: DR1, DR3.

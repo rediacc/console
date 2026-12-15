@@ -217,26 +217,26 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4436 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 2379 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 2403 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 2 live (session d778be9d): worker:abe6c95a08e074420, worker:a9733fd616e08715d.
-- Leased items: 162: #020d96b8 (worker:land:d778be9d-1555, d778be9d), #089e4cf2 (worker:land:d778be9d-1742, d778be9d), #0a176b06 (worker:land:d778be9d-1688, d778be9d), #0e83f3c1 (worker:land:d778be9d-1536, d778be9d), #0f3f1afc (worker:land:d778be9d-1713, d778be9d), #10614e41 (worker:b4mcy33uf, d778be9d), #128ef145 (worker:land:d778be9d-1640, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #1390f443 (worker:land:d778be9d-1736, d778be9d), #158eb0f2 (worker:land:d778be9d-1713, d778be9d), #15f8aa8f (worker:land:d778be9d-1704, d778be9d), #17766a6b (worker:land:d778be9d-1738, d778be9d), and 150 more.
+- Writers: 0 live (session d778be9d).
+- Leased items: 155: #020d96b8 (worker:land:d778be9d-1555, d778be9d), #089e4cf2 (worker:land:d778be9d-1742, d778be9d), #0a176b06 (worker:land:d778be9d-1688, d778be9d), #0f3f1afc (worker:land:d778be9d-1713, d778be9d), #10614e41 (worker:b4mcy33uf, d778be9d), #128ef145 (worker:land:d778be9d-1640, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #138c1636 (worker:land:agent-a841a91eec3bdc9ad, d778be9d), #1390f443 (worker:land:d778be9d-1736, d778be9d), #158eb0f2 (worker:land:d778be9d-1713, d778be9d), #15f8aa8f (worker:land:d778be9d-1704, d778be9d), #17766a6b (worker:land:d778be9d-1738, d778be9d), and 143 more.
 - Next plan: agent/plans/PLAN-console-private.md, Generated entry 1 (every Promoted plan is live work already); starts once it is promoted into ## Promoted, beside the live plans.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
   - Open boxes wait on: code 406, live run 310, done but not ticked 2, time 18, operator 31, GitHub 41, unsure 6.
   - Partly done: 7 open boxes with landed parts (7 parts landed), 0 of them waiting only on a live run (0 parts owed).
-  - Pace, last 24 hours to the newest tick (2026-12-15T13:58Z): 45 ticked, 32 added.
-  - Pace, last 7 days to the newest tick (2026-12-15T13:58Z): 236 ticked, 118 added.
-  - 10-day pace of the Promoted plans, to the newest tick (2026-12-15T13:58Z): 42 ticked/day, 51 added/day, net -9.3/day.
+  - Pace, last 24 hours to the newest tick (2026-12-15T13:58Z): 46 ticked, 32 added.
+  - Pace, last 7 days to the newest tick (2026-12-15T13:58Z): 237 ticked, 118 added.
+  - 10-day pace of the Promoted plans, to the newest tick (2026-12-15T13:58Z): 42 ticked/day, 51 added/day, net -9.2/day.
   - Estimated completion: no net date, the queue is growing (adding 51 boxes/day, ticking 42/day).
   - Estimated completion at the ticking pace alone: 2027-01-04 (814 open boxes at 42 ticked/day).
-  - Leases open: 119 (3 with a live writer; gc reading as of 2026-12-15T21:13Z, 3m old).
+  - Leases open: 117 (0 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-15T23:30Z, 12m old).
   - Leases finished and waiting to land (not queued, deferred or held): 7.
-  - Leases in the landing queue: 48 (44 pending, 4 running).
-  - Leases deferred by a landing batch: 30 (other 15, needs hand resolution 5, held 4, waits on another lease 3, open area 2, uncommitted work 1).
-  - Leases held, do not land: 25.
-  - Leases collectable by gc: 0.
-  - Oldest finished lease waiting to land: d778be9d-661, 9d 15h since its writer finished.
+  - Leases in the landing queue: 55 (51 pending, 4 running).
+  - Leases deferred by a landing batch: 28 (other 13, needs hand resolution 5, held 4, waits on another lease 3, open area 2, uncommitted work 1).
+  - Leases held, do not land: 28.
+  - Leases collectable by gc: 1.
+  - Oldest finished lease waiting to land: d778be9d-661, 9d 17h since its writer finished.
   - PLAN-ciquick-cpu.md: code 2, live run 5; no recent ticks.
   - PLAN-backup-program.md: code 1, GitHub 1; no recent ticks.
   - PLAN-sandbox-tenant-separation.md: operator 1; no recent ticks.
@@ -420,8 +420,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 27 of 203.
-- Boxes done: 2593 of 3407 (76%).
-- Boxes open: 814.
+- Boxes done: 2594 of 3407 (76%).
+- Boxes open: 813.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -627,7 +627,7 @@ Promoted, from the plan files:
 | 200 | PLAN-machine-access-approvals.md | 6/29 | 23 open |
 | 201 | PLAN-writer-chains-and-floor.md | 6/10 | 4 open |
 | 202 | PLAN-route-selftests-through-controls-lib.md | 0/5 | 5 open |
-| 203 | PLAN-dora-incident-reporting.md | 5/32 | 27 open |
+| 203 | PLAN-dora-incident-reporting.md | 6/32 | 26 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
