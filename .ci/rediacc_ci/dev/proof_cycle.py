@@ -82,6 +82,11 @@ CODE_HELD = "held"
 HELD_RE = re.compile(r"%s %s:" % (R.NOT_VERIFIED, CODE_HELD))
 # The recorder's refusal of a hostinger box whose check has no `vm` row in the ledger (live_proof.CODE_VM_FIRST). The vm step's vm:check receipt is no such row: the row is a recorder run of the check itself on the ops VMs (`--target vm`), so the lane takes that run, once per check, and retries the box.
 VM_FIRST_RE = re.compile(r"%s vm-first:" % R.NOT_VERIFIED)
+# A red the steps of a shared run gave (THE SHARED RUN): a refusal that names a per-box check (the ladder, the vm-first row, the row itself, a ran-by mismatch) is the box's own, never carried to the next box of its key.
+SHARED_RED_RE = re.compile(
+    r"^(?:%s|%s) (?!(?:ladder|vm-first|invalid-row|secret-shape|ran-by):)\S+:"
+    % (R.FAILED, R.NOT_VERIFIED)
+)
 SEAT_SHA_ENV = "PROOF_CYCLE_SEAT_SHA"
 SEAT_MODULE_ENV = "PROOF_CYCLE_SEAT_MODULE"
 QUICK_CLONE_REL = pathlib.PurePath("scripts", "ci-runner", "quick-clone.ts")
@@ -137,7 +142,9 @@ then three kinds of lane at once:
                  <reason> [<sigs>]` line per reason, and a `held` line for a box a
                  standing guard held (not red); `provision:<target>` first makes
                  each machine's renet the proof tree's (machine setup --no-converge)
-                 before its first renet-hash box
+                 before its first renet-hash box; the first VERIFIED box of a
+                 target, check, machine and head runs the steps, and each later
+                 box of that key records its own row with --ran-by <that row>
 A box with no ladder phase starts at once; a ladder-charged box waits for a green
 vm; a red vm skips those whose Needs: waits on it (verified-vmcheck) or is
 unknown or malformed, and a ladder-charged `none` or `bench-deploy` box still runs. A red freeze or prepare stops the cycle; a red
@@ -534,7 +541,7 @@ def run_bench_preflight(tree):
     return rc
 
 
-def run_record(tree, main, box, me):
+def run_record(tree, main, box, me, ran_by=None):
     """Record one box. A bench box first runs `bench_access preflight` (a read-only probe that adds this machine to the bench IP allowlist only on a 403): the caller's address rotates nightly, so one that rotated after the deploy otherwise answers every bench step 403 (the 2026-12-07 cycle reddened the signer, smoke and subscription steps that way)."""
     if box.target == BENCH:
         _module(tree, "rediacc_ci.ops.bench_access", "preflight")
@@ -542,6 +549,8 @@ def run_record(tree, main, box, me):
     args += ["--check", box.check]
     if box.machine:
         args += ["--machine", box.machine]
+    if ran_by:
+        args += ["--ran-by", ran_by]
     args += ["--by", me, "--write", "--ledger-root", str(main)]
     stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
     log_path = pathlib.Path(main) / LOG_REL / ("%s-%s-%s.log" % (stamp, box.target, box.sig))
@@ -1058,7 +1067,7 @@ class Runners:
     drill: Callable[[Any, str], Any] = run_drill
     deploy: Callable[[Any, str], int] = run_deploy
     bench_preflight: Callable[[Any], int] = run_bench_preflight
-    # `record` answers `(rc, first refusal line)`; a bare rc is read as a red box with no reason.
+    # `record` answers `(rc, first refusal line)`; a bare rc is read as a red box with no reason. A box after the first VERIFIED one of its `share_key` is called with `ran_by=<that row id>`.
     record: Callable[[Any, Any, LiveBox, str], Any] = run_record
     seat: Callable[[Any, str], int] = run_seat
     phases: Callable[[Any, LiveBox], Collection[str]] = box_phases
@@ -1180,6 +1189,9 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
     red: list[tuple[str, str]] = []
     held: list[tuple[str, str]] = []
     carried: dict[tuple[str, str | None], tuple[str, str]] = {}
+    # THE SHARED RUN (operator ruling ASKED:2026-12-15T11:48Z): the first VERIFIED row id of each `share_key`, and the first red one the steps gave.
+    shared: dict[tuple, str] = {}
+    shared_red: dict[tuple, tuple[str, str]] = {}
     provisioned: set[str] = set()
     # The `vm` recorder run of each check a hostinger box needed first: `{check id: (rc, reason)}`.
     vm_runs: dict[str, tuple[int, str]] = {}
@@ -1226,8 +1238,9 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
             pre_skipped.append(box.sig)
             return
         key = (box.check, box.machine)
-        if key in carried:
-            first, first_reason = carried[key]
+        share = share_key(box, ctx.sha)
+        if key in carried or share in shared_red:
+            first, first_reason = carried[key] if key in carried else shared_red[share]
             into = held if HELD_RE.match(first_reason) else red
             into.append(
                 (box.sig, "%s (verdict carried from box %s, not run)" % (first_reason, first))
@@ -1237,7 +1250,11 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
         if pre_red:
             pre_skipped.append(box.sig)
             return
-        answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me)
+        ran_by = shared.get(share)
+        if ran_by:
+            answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me, ran_by=ran_by)
+        else:
+            answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me)
         rc, reason = answer if isinstance(answer, tuple) else (answer, "")
         if rc != 0 and box.target in LT.VM_FIRST_TARGETS and VM_FIRST_RE.match(reason or ""):
             if box.check not in vm_runs:
@@ -1259,6 +1276,10 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
             else:
                 answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me)
                 rc, reason = answer if isinstance(answer, tuple) else (answer, "")
+        if rc == 0 and not ran_by:
+            rid = _row_id_of(ctx, box)
+            if rid:
+                shared[share] = rid
         if rc != 0:
             if HELD_RE.match(reason or ""):
                 held.append((box.sig, reason))
@@ -1267,6 +1288,8 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
             red.append((box.sig, reason or "rc=%d, no refusal line in its log" % rc))
             if NOT_LIVE_RE.match(reason or ""):
                 carried[key] = (box.sig, reason)
+            elif not ran_by and SHARED_RED_RE.match(reason or ""):
+                shared_red[share] = (box.sig, reason)
 
     if mine:
         preflight()
@@ -1299,6 +1322,29 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
         )
         lines.append(preflight_item(ctx.me, target, cause, fix))
     return Outcome(1 if red or blocked or moved or pre_red else 0, detail, lines)
+
+
+def share_key(box, sha):
+    """The key boxes of one cycle share a run by (THE SHARED RUN): target, check, machine, region (a cycle names none) and head."""
+    return (box.target, box.check, box.machine, None, sha)
+
+
+def _row_id_of(ctx, box):
+    """The id of the newest VERIFIED ledger row of `box` (its plan, signature, target and check), or None."""
+    try:
+        rows = ctx.runners.rows(ctx.main)
+    except (CycleRefusedError, OSError, ValueError):
+        return None
+    for row in reversed(rows):
+        if (
+            row.get("status") == R.VERIFIED
+            and row.get("plan") == box.plan
+            and row.get("box") == box.sig
+            and row.get("target") == box.target
+            and (row.get("check") or {}).get("id") == box.check
+        ):
+            return row.get("id")
+    return None
 
 
 def provision_outcome(provisions):

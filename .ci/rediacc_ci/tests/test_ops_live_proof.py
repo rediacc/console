@@ -517,6 +517,76 @@ def test_the_ladder_passes_the_head_trees_per_phase_digests(bed: Bed) -> None:
     assert admit.inputs_by[0] is not None
 
 
+# ------------------------------------------------------------------ THE SHARED RUN (operator ruling ASKED:2026-12-15T11:48Z)
+
+
+def _shared_world(bed: Bed) -> LP.World:
+    """The recorder's world whose ledger is the bed's own, after the fixture `vm` row."""
+    return bed.lp_world(ledger_rows=lambda _path: [bed.vm_row(), *bed.ledger()])
+
+
+def test_a_shared_run_writes_its_own_row_and_runs_no_step(bed: Bed) -> None:
+    first = bed.record(
+        bed.request("renet-live", target="hostinger"), world=_shared_world(bed), write=True
+    )
+    assert first.status == R.VERIFIED, first.message
+    assert first.row is not None
+    steps = len(bed.fake.calls)
+    for _ in range(24):
+        out = bed.record(
+            bed.request("renet-live", target="hostinger", ran_by=first.row["id"]),
+            world=_shared_world(bed),
+            write=True,
+        )
+        assert out.status == R.VERIFIED, out.message
+        assert out.row is not None
+        assert out.row["ran_by"] == first.row["id"]
+        assert out.row["check"]["argv"] == first.row["check"]["argv"]
+        assert out.row["deploy"] == first.row["deploy"]
+    assert [bed.fake.key(c) for c in bed.fake.calls[steps:]] == [], "no step ran again"
+    rows = bed.ledger()
+    assert len(rows) == 25
+    assert sum(1 for r in rows if r.get("ran_by") == first.row["id"]) == 24
+
+
+def test_a_shared_run_still_judges_the_ladder_per_box(bed: Bed) -> None:
+    first = bed.record(
+        bed.request("renet-live", target="hostinger"), world=_shared_world(bed), write=True
+    )
+    assert first.row is not None
+    world = _shared_world(bed)
+    world.admit = _refuses
+    out = bed.record(
+        bed.request("renet-live", target="hostinger", ran_by=first.row["id"]), world=world
+    )
+    assert (out.status, out.code) == (R.NOT_VERIFIED, LP.CODE_LADDER)
+
+
+def test_a_shared_run_refuses_another_machine_or_an_unknown_row(bed: Bed) -> None:
+    first = bed.record(
+        bed.request("renet-live", target="hostinger"), world=_shared_world(bed), write=True
+    )
+    assert first.row is not None
+    # The box that narrows the same check to one machine alias: another key.
+    other = bed.record(
+        bed.request(
+            "renet-live",
+            target="hostinger",
+            box=bed.sigs["renet on one alias"],
+            machine="hostinger",
+            ran_by=first.row["id"],
+        ),
+        world=_shared_world(bed),
+    )
+    assert (other.status, other.code) == (R.NOT_VERIFIED, LP.CODE_RAN_BY), other.message
+    assert "args" in other.message
+    missing = bed.record(
+        bed.request("renet-live", target="hostinger", ran_by="lp-nowhere"),
+        world=_shared_world(bed),
+    )
+    assert (missing.status, missing.code) == (R.NOT_VERIFIED, LP.CODE_RAN_BY)
+
+
 # ------------------------------------------------------------------ refusals that run nothing
 
 

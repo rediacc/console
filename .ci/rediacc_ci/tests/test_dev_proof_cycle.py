@@ -142,6 +142,8 @@ class Fake:
         self.replaced = set()
         # The snapshot tree's vm:check archive a red vm step's repair judges (`Runners.archive`); None takes no repair.
         self.archive_receipt = None
+        # The `ran_by` row id each recorded box was called with (THE SHARED RUN); None ran the steps.
+        self.ran_by = {}
 
     def log(self, *call):
         with self.lock:
@@ -238,8 +240,9 @@ class Fake:
             :12
         ] if whole else "receipt run-x dropped the renet phase with --sides"
 
-    def record(self, _tree, _main, box, _me):
+    def record(self, _tree, _main, box, _me, ran_by=None):
         self.log("record", box.target, box.sig)
+        self.ran_by[box.sig] = ran_by
         rc = self.rcs.get(box.sig, 0)
         row = {
             "id": "lp-%s" % box.sig,
@@ -407,6 +410,63 @@ def test_a_red_vm_reds_only_the_ladder_charged_boxes(repo):
     assert ("record", "hostinger", "bbbb0001") in fake.calls
     assert ("record", "hostinger", "bbbb0002") not in fake.calls
     assert ("record", "bench", "aaaa0001") in fake.calls
+
+
+# THE SHARED RUN (operator ruling ASKED:2026-12-15T11:48Z): one run of the steps per (target, check, machine, region, head).
+def same_key_boxes(n, machine="eu-bench"):
+    return tuple(
+        proof_cycle.LiveBox(PLAN_B, "c%07d" % i, "hostinger", "renet-live", machine, "renet-hash")
+        for i in range(n)
+    )
+
+
+def test_twenty_five_same_key_boxes_run_the_steps_once_and_write_25_rows(repo):
+    boxes = same_key_boxes(25)
+    fake = Fake(repo.parent / "console-proof", boxes=boxes)
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    ran = [sig for sig, by in fake.ran_by.items() if by is None]
+    assert ran == ["c0000000"]
+    assert all(fake.ran_by[b.sig] == "lp-c0000000" for b in boxes[1:])
+    assert len([r for r in fake.ledger if r["target"] == "hostinger"]) == 25
+
+
+def test_a_different_machine_or_head_runs_the_steps_again(repo):
+    boxes = (*same_key_boxes(2), *same_key_boxes(1, machine="hostinger"))
+    boxes = (boxes[0], boxes[1], dataclasses.replace(boxes[2], sig="d0000000"))
+    fake = Fake(repo.parent / "console-proof", boxes=boxes)
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    assert fake.ran_by == {"c0000000": None, "c0000001": "lp-c0000000", "d0000000": None}
+    box = boxes[0]
+    assert proof_cycle.share_key(box, SHA) != proof_cycle.share_key(box, "d" * 40)
+
+
+def test_a_red_first_run_is_carried_and_writes_no_row(repo):
+    boxes = same_key_boxes(3)
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=boxes,
+        rcs={"c0000000": 1},
+        why={"c0000000": "FAILED check-failed: step hash rc=1"},
+    )
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 1
+    assert list(fake.ran_by) == ["c0000000"]
+    assert not [r for r in fake.ledger if r["target"] == "hostinger"]
+    assert any("verdict carried from box c0000000" in line for line in out)
+
+
+def test_control_a_per_box_ladder_red_is_not_carried(repo):
+    boxes = same_key_boxes(2)
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=boxes,
+        rcs={"c0000000": 1},
+        why={"c0000000": "NOT_VERIFIED ladder: no VM receipt admits the head tree"},
+    )
+    cycle(repo, fake, targets=["hostinger"])
+    assert fake.ran_by == {"c0000000": None, "c0000001": None}
 
 
 def failed_archive(step="V1.2"):
@@ -2230,13 +2290,14 @@ def test_a_not_live_verdict_is_carried_to_the_later_boxes_of_the_same_check(repo
     assert not any(row["id"].startswith("lp-cccc") for row in fake.ledger)
 
 
-def test_control_a_different_failure_still_runs_every_box(repo):
+def test_a_step_failure_of_the_shared_run_is_carried_too(repo):
+    """THE SHARED RUN (operator ruling ASKED:2026-12-15T11:48Z): a red first run of a key is carried, as a not-live one is; before the ruling every box ran its steps again."""
     boxes = same_check_boxes()
     why = {"cccc0001": "FAILED failed: a step exited 1"}
     fake, rc, out = hostinger_records(repo, boxes, {"cccc0001": 1}, why)
     assert rc == 1
-    assert len([c for c in fake.calls if c[0] == "record"]) == 3
-    assert "carried" not in "\n".join(out)
+    assert len([c for c in fake.calls if c[0] == "record"]) == 1
+    assert "verdict carried from box cccc0001, not run" in "\n".join(out)
 
 
 def test_control_a_pass_runs_every_box(repo):
@@ -3025,7 +3086,7 @@ def vm_first_fake(repo, *, vm_rc=0):
             for r in fake.ledger
         )
 
-    def record(tree, main, box, me):
+    def record(tree, main, box, me, ran_by=None):
         if box.target == "vm":
             fake.log("record", "vm", box.sig)
             if vm_rc == 0:
@@ -3037,7 +3098,7 @@ def vm_first_fake(repo, *, vm_rc=0):
         if not has_vm_row(box.check):
             fake.log("record", box.target, box.sig)
             return 1, VM_FIRST_WHY
-        return plain(tree, main, box, me)
+        return plain(tree, main, box, me, ran_by=ran_by)
 
     fake.record = record
     return fake

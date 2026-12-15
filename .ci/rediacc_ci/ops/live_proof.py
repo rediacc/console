@@ -11,6 +11,8 @@ What a request must name, all checked before anything runs: a live plan under `a
 
 THE `_done/` DOOR (operator ruling #827dc647). A finished plan directly under `agent/plans/_done/` is admitted only when `check_plan_live_proof.py --owed <rel>` names the target (LP6 says this branch finished it without that receipt), the plan is not a stub, and the plan its `(moved <when> to <plan>) LP-<target>` note names (in the working text or at HEAD) no longer holds the box open. Only that plan is read: box signatures repeat across plans whose LP box text is templated. The plan never moves: its LP box comes back byte-identical and is recorded and ticked in place, and every check below applies unchanged. An `--owed` that cannot answer refuses the request. `_removed/` is never admitted.
 
+THE SHARED RUN (operator ruling ASKED:2026-12-15T11:48Z). `--ran-by <row id>` names a VERIFIED row of the same target, check, machine arguments, region and head in the ledger this run appends to. Every per-box check still runs (the plan and its box, the surfaces, the identity, the ladder, the vm-first row, the deploy record), and then the steps do not: the row takes that row's argv, rc and confirmed deploy and names it as `ran_by`. The proof cycle passes it for every box after the first VERIFIED one of a key.
+
 THE PROOF ORDER (agent/plans/PLAN-local-load-github-feed.md R4, `live_tier` PROOF ORDER). A VM-free box (target bench, a check whose deploy is not renet-hash) is charged no VM phase, so step 2 below asks it nothing: it runs whenever it is ready and counts when it passes. `--target vm` runs a machine check on the local ops VMs (`tiers.live.targets.vm`) for a box that accepts a machine target of the same check (`live-proof hostinger <check>`), declared by its plan; it too is charged no VM phase, and its VERIFIED row is written under target `vm`. A hostinger record then needs that row: after the ladder, `live_tier.vm_row_refusal` reads the ledger (the `--ledger-root` one when given) and refuses with the `--target vm` command when no `vm` row of the check sits at the head or at an ancestor with the same inputs; the row records the one it found as `ladder.vm_row`. `--vm-waived` lets such a run go on too, recorded as `ladder.vm_row_waived`.
 
 Then, in order, each a refusal that stops the run:
@@ -85,6 +87,7 @@ BROKEN_RE = re.compile(r"^BROKEN\s+(.*)$")
 # What every refusal of the bench production guard names (`ops.bench_production.signer_stop_refusal`).
 BENCH_GUARD_MARK = "(%s)" % ".ci/config/bench-production.json"
 CODE_LEAK = "secret-shape"
+CODE_RAN_BY = "ran-by"
 # The env var `release.local_gates` reads the lead transcript from, for the same ASKED proof.
 TRANSCRIPT_ENV = "REDIACC_TRANSCRIPT_PATH"
 TIMEOUT_RC = 124
@@ -270,6 +273,8 @@ class Request:
     by: str = ""
     vm_waived: str | None = None
     protected_stop_asked: str | None = None
+    # The id of a VERIFIED row of the same (target, check, machine, region, head) whose steps this box shares (`--ran-by`, THE SHARED RUN).
+    ran_by: str | None = None
 
 
 @dataclasses.dataclass
@@ -475,6 +480,8 @@ class _Run:
     rc: int | None = None
     ladder: dict[str, Any] = dataclasses.field(default_factory=lambda: {"vm": None})
     started: float = dataclasses.field(default_factory=time.monotonic)
+    # The VERIFIED row whose steps this run shares (`_share`), or None.
+    ran_by: str | None = None
 
 
 # The stored Cloudflare token names a deploy profile binds, in `cf_auth.resolve`'s order.
@@ -699,6 +706,8 @@ def _compose(run: _Run, world: World, status: str) -> tuple[dict[str, Any], str]
         },
         "ladder": dict(run.ladder),
     }
+    if run.ran_by is not None:
+        body["ran_by"] = run.ran_by
     return LT.build_row(run.ident, status, **body), text
 
 
@@ -892,6 +901,11 @@ def record(
         why = _cache_record(root, cache, run)
         if why is not None:
             return _refuse(run, root, world, R.NOT_VERIFIED, R.NOT_LIVE, why)
+    if req.ran_by is not None:
+        why = _share(run, root, world, ledger_root)
+        if why is not None:
+            return _refuse(run, root, world, R.NOT_VERIFIED, CODE_RAN_BY, why)
+        return _judge_and_write(run, root, world, write, ledger_root)
     relogged = False
     for item in LT.expand(check, req.target, req.machine, req.region):
         label = item.step.id + (f"@{item.machine}" if item.machine else "")
@@ -914,6 +928,48 @@ def record(
     if why is not None:
         return _refuse(run, root, world, R.NOT_VERIFIED, R.NOT_LIVE, why)
     return _judge_and_write(run, root, world, write, ledger_root)
+
+
+def _share(
+    run: _Run, root: pathlib.Path, world: World, ledger_root: pathlib.Path | None
+) -> str | None:
+    """THE SHARED RUN: take the steps, rc and confirmed deploy of the VERIFIED row `run.req.ran_by` instead of running the steps again; the refusal, or None. That row must sit in the ledger this run appends to and have this run's target, check, machine arguments, region and head; the row this run writes names it as `ran_by`."""
+    rid = run.req.ran_by
+    ledger = LT.ledger_path(ledger_root if ledger_root is not None else root)
+    first = next((r for r in world.ledger_rows(ledger) if r.get("id") == rid), None)
+    if first is None:
+        return f"--ran-by {rid} names no row of {ledger}"
+    if first.get("status") != R.VERIFIED:
+        return f"--ran-by {rid} is {first.get('status')}, and only a VERIFIED run is shared"
+    want = {
+        "target": run.req.target,
+        "check": run.check.id,
+        "args": LT.check_args(run.req.machine),
+        "region": run.req.region,
+        "head": run.ident["head"],
+    }
+    have = {
+        "target": first.get("target"),
+        "check": (first.get("check") or {}).get("id"),
+        "args": (first.get("check") or {}).get("args"),
+        "region": first.get("region"),
+        "head": first.get("head"),
+    }
+    moved = [k for k in want if want[k] != have[k]]
+    if moved:
+        return "--ran-by %s ran another %s (%s), so its steps are not this box's" % (
+            rid,
+            "/".join(moved),
+            ", ".join(f"{k} {have[k]!r} not {want[k]!r}" for k in moved),
+        )
+    run.argv = [list(a) for a in (first.get("check") or {}).get("argv") or []]
+    run.rc = (first.get("check") or {}).get("rc")
+    run.deploy = dict(first.get("deploy") or {})
+    run.ran_by = rid
+    run.log.add(
+        f"# ran_by {rid}: the steps ran once for this target, check, machine, region and head; not run again"
+    )
+    return None
 
 
 def _confirm(root: pathlib.Path, run: _Run, world: World) -> str | None:
@@ -1146,6 +1202,12 @@ def _parser() -> argparse.ArgumentParser:
         metavar="<main checkout>",
         help="append the row to this checkout's ledger under its lock (the proof tree's record); the row's tree and head stay this tree's",
     )
+    rec.add_argument(
+        "--ran-by",
+        default=None,
+        metavar="<row id>",
+        help="share the steps of this VERIFIED row of the same target, check, machine, region and head: every per-box check runs, the steps do not, and the row names it as ran_by",
+    )
     ver = sub.add_parser("verify", help="judge the ledger rows")
     ver.add_argument("--plan", default=None)
     return parser
@@ -1187,6 +1249,7 @@ def main(argv: list[str] | None = None) -> int:
         args.by,
         args.vm_waived,
         args.protected_stop_asked,
+        args.ran_by,
     )
     try:
         checks = LT.registry()
