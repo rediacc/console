@@ -10,7 +10,7 @@ THE VERDICT. The drill fails on: a missing stop line after the chat turn or the 
 
 THE STOP LINE. The `OrgExecutor` log line the drill reads is `org executor stop` with `reason=<why>` and, after EC5, `rssPeakMib=<n>`. `wrangler tail --format json` carries it in `logs[].message`.
 
-THE BODIES. The chat, command and approval request bodies are files the caller supplies (a token and conversation id belong to the bench account), POSTed to `<origin>/v1/ai/chat` and `<origin>/v1/ai/approval`; the bearer is read from `REDIACC_EXECUTOR_TOKEN`, never argv. UNPROVEN UNTIL THE FIRST LIVE RUN: the pure functions below are what the unit test covers, the live driver is what the first live run proves.
+THE BODIES. The chat, command and approval request bodies are files the caller supplies (a token and conversation id belong to the bench account), POSTed to `<origin>/v1/ai/chat` and `<origin>/v1/ai/approval`; the bearer is read from `REDIACC_TOKEN`, never argv. UNPROVEN UNTIL THE FIRST LIVE RUN: the pure functions below are what the unit test covers, the live driver is what the first live run proves.
 
 Exit 0 verdict pass, 1 verdict fail, 2 refusal before any step.
 """
@@ -43,7 +43,7 @@ KV_RE = re.compile(r"(\w+)=(\S+)")
 APPROVAL_UNKNOWN = "AI_APPROVAL_UNKNOWN"
 APPROVAL_WAIT_S = 180
 DEFAULT_WAKES = 20
-BEARER_ENV = "REDIACC_EXECUTOR_TOKEN"
+BEARER_ENV = "REDIACC_TOKEN"
 HTTP_ERROR = 400
 
 

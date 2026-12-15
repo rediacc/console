@@ -9,7 +9,7 @@ WHAT IT MEASURES. The peak resident memory of the executor's process tree (itsel
 
 THE FORKS. Each N runs real `repo sync` and SSH reads, driven by the prompt in `--chat-body`, on a disposable fork `<parent>:memdrill-<stamp>-n<N>` that the run creates and removes (`rdc repo fork <parent> --tag ...`, `rdc repo delete <ref> --yes`). Forks are near-instant and constant-time, so one per N costs nothing. A fork a killed run left behind is a name carrying the `:memdrill-` marker: every run lists the config's repos first and removes each such fork before it makes its own, and `--cleanup` does only that.
 
-THE BODY. `--chat-body` is a JSON file whose strings may carry `{conversationId}` and `{fork}`; each conversation gets its own id and the fork of its N. The bearer is read from `REDIACC_EXECUTOR_TOKEN`, never argv. UNPROVEN UNTIL THE FIRST LIVE RUN (box EC9): the pure functions are what the unit test covers; the `rdc` argv and the repo list parsing are what the first run proves.
+THE BODY. `--chat-body` is a JSON file whose strings may carry `{conversationId}` and `{fork}`; each conversation gets its own id and the fork of its N. The bearer is read from `REDIACC_TOKEN`, never argv. UNPROVEN UNTIL THE FIRST LIVE RUN (box EC9): the pure functions are what the unit test covers; the `rdc` argv and the repo list parsing are what the first run proves.
 
 THE VERDICT. A run fails when an N produced no stop line with a peak (the drill proved nothing for it) or a cleanup removal failed. Exit 0 pass, 1 fail, 2 refusal before any step.
 """
