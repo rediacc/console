@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-14T12:34:46.526Z",
+  "generatedAt": "2026-12-15T00:50:50.356Z",
   "legs": [
     {
       "index": 1,
@@ -340,6 +340,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_agent_docs_and_focus.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_agent_state_keyed.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_checks_review_controls.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_common_dir_parity.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_first_touch.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_hints.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_hookreport.py",
@@ -1123,6 +1124,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_area_deferred_direct.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_stop.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_bgsweep_detached_waiter.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_covered_direct.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cwd_roots.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_event_store.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_feedback_triage.py",
