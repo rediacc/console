@@ -51,6 +51,11 @@ function clockProblems(regime: RegimeDefinition, ids: Set<string>): string[] {
   if (JSON.stringify(first) !== JSON.stringify(regime.clocks(input))) {
     problems.push('clocks are not deterministic');
   }
+  for (const id of ids) {
+    const n = first.filter((c) => c.stage === id).length;
+    if (n === 0) problems.push(`no clock for stage ${id}`);
+    if (n > 1) problems.push(`${n} clocks for stage ${id}`);
+  }
   for (const c of first) {
     if (!ids.has(c.stage)) problems.push(`clock for unknown stage ${c.stage}`);
     if (!c.anchor) problems.push(`clock ${c.stage} has no anchor`);
