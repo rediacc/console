@@ -1,27 +1,24 @@
-## SESSION d778be9d 2026-12-14T23:22:56Z
+## SESSION d778be9d 2026-12-15T04:29:54Z
 
-Branch 1121-1, main checkout. Away mode on since 2026-12-14T18:19Z: no questions, park decisions as [?] with a DEFAULT.
+Branch 1121-1, main checkout. The operator came back at 04:11Z and answered /ask (rulings recorded at ASKED:2026-12-15T04:14Z and 04:16Z).
 
-## Big pieces
-- Land queue: about 20 entries wait, including 1981 (website translations, lease 1566; never delete lease 1566), 1983 (plan-tick dependency fix), 1984 to 1992, 1994 (lease 1555 dependency bumps, format fix 66b3351af9) and 1973 (check-inputs speed-up). On each landing, run `./run.sh worktree land <id> --ticks`, mark its review findings, and commit by path.
-- Lease 1531: the floor is running under writer a2dc0da933f770c90, log /tmp/floor-1531b.log. If green, run `land --queue d778be9d-1531`.
-- Lease 1632 (lint and source gates): back with writer ad7749a8ef4e57221 for a biome format red.
-- Bench and hostinger proof cycle bnjs3hk0k, log /tmp/d778-proof-bh7.log. Afterwards, investigate and tick what it proved.
-- The trace-rotation writer starts in lease 1689 once lease 968 (entry 1973) lands. Design: /tmp/d778-tw/trace-split-design.md (#8a161155).
-- The push waits on a ci:quick run once the queue is quiet (#855d2a0c).
+## Delegated
+- a7ceb4c0d5789124c, #04552dd9 #4a0df9bd: production mail then mautic repo up on hostinger with --confirm-grand (bench_access add-current approved first). Stop if mail is unhealthy; H3 compares against the before-state. Owns none.
+- a0f5b256947d69a91, #1a0062f1: the --accept-terms / RDC_ACCEPT_TERMS=1 refusal in repo create, lease 1712, packages/cli/src/services/account/{terms,free-license,license-recovery}.ts. Accept: a red-first vitest plus the floor. GPU W1 (#515507b3) reruns after it lands.
 
 ## Owed ticks
-- tickable-now: PLAN-local-load-github-feed.md#83d449c6 and #441d34c4, PLAN-run-animations.md#c8518be3, PLAN-box-lease-binding.md#6f895332 (once entry 1992 lands), PLAN-cf-token-hardening.md#b7f42c74, PLAN-sma-foundation.md#14eb66ca (landed 7b7a4733c1).
-- live-owed: 52 boxes, ride the proof cycles. They include PLAN-chat-surface.md#fd5cc553 and #206b82c9, PLAN-run-animations.md#455c78fe, PLAN-machine-access-approvals (5), PLAN-sma-onprem-ai (3) and PLAN-sma-foundation (3). The full list is in `worklist.py --box-audit d778be9d`.
-- #c2d6c6af plan edits: the PLAN-dora-incident-reporting.md:240 Wire line, and PLAN-backup-restore-path L1 (reopen it or cite the restore results). Then mark 17d098b8.2, 7b31e1fe.2 and 9af08bff.1 not-a-bug.
+- tickable-now: PLAN-local-load-github-feed.md#83d449c6 and #441d34c4.
+- After landings: RC2-4 e90e4478 8f96be7d f50b0c6b (#e2a4b6c0) after entry 2023; SF6 14eb66ca and SF10 45753a03 (#d7bbce23) after 1997/2017; 6f895332 (#01356f7c) after 1992; 81e84eee (#74c092e4) after 1973; chat CS6/7/9 206b82c9 1e5f2f25 dcf24658 and EC3 31dac543 after 2014.
+- live-owed: about 40 boxes ride the proof cycles; the list is in `worklist.py --box-audit d778be9d`.
+- Review marks after landing: 8d41d79f.1 (1566), bae45f8a.1, a1701385.1, a1701385.2 and beb05f4b.1 (1536).
 
-## Operator questions parked
-- #0e6645f6: production mail and mautic repo up --confirm-grand on hostinger. DEFAULT: run nothing.
-- #09a40027: GPU test repositories need the Terms of Service accepted. DEFAULT: accept nothing.
-- DORA 4-hour on-call note. #5e290699 hono 5: NOT-BEFORE 2026-12-21.
+## Big pieces
+- Land queue entries 1973, 1992-1995, 2002, 2008-2025 (2020 is cyber's translations in lease 1566; never delete it). The 8 chat English keys get translated after 2014.
+- Push blocked: batch ci:quick exit 3 on preflight reds, each tracked: #aa9b1ff4, #f8f70dc9, #315d72d5, #bfddacaa, #acba985d, and #63e88be3 (operator: remove resprofile).
+- Findings with no writer: #7ea79c64 biome drift, #3b35df79 floor bound; lease 1600 has an uncommitted verify-changed.ts change.
 
 ## Next action
-1. Tick the tickable-now boxes, each with an investigation row and its landed sha, then commit by path.
-2. Do the #c2d6c6af plan edits and commit them.
-3. Read the 1531 floor result and the lease 1632 report, and queue the green ones.
-4. Run a writers-now round every 20 minutes, and keep the wake timer armed (background, timeout 2400000).
+1. Start the resprofile removal writer in a fresh lease (gate, baseline, wiring; one commit).
+2. Tick the two LG boxes, then read the delegated reports and tick with landed shas.
+3. Run a writers-now round every 20 minutes and keep the wake timer armed.
+4. DORA 4-hour on-call note: re-ask with background.
