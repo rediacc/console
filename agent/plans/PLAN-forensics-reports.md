@@ -108,10 +108,11 @@ D8. **Strings.** Report labels live in a server namespace `forensicsReport` (13 
   Depends on: FR8, FR9, FR10.
   Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-account-key-usage` rc 0 and `npm run check:ci-i18n-cli-key-usage` rc 0.
     (ticked) 2026-11-25T17:44:05Z by d778be9d: FR11 forensicsReport keys in the 12 other locales, hashes locked; check:i18n rc 0 (forensics.json and cli.json halves wait on FR8 and FR9); landed 4474dcde99. DEPS-WAIVED: used prerequisites landed
-- [ ] FR12 [lead] Mint one report key pair per target (bench, eu, the two other production regions), store each in bws, set `REPORT_ED25519_PRIVATE_KEY` and `REPORT_ED25519_PUBLIC_KEY` as account Worker secrets bench first, and upload the pinned Noto subsets to `data.rediacc.com/fonts/`.
+- [x] FR12 [lead] Mint one report key pair per target (bench, eu, the two other production regions), store each in bws, set `REPORT_ED25519_PRIVATE_KEY` and `REPORT_ED25519_PUBLIC_KEY` as account Worker secrets bench first, and upload the pinned Noto subsets to `data.rediacc.com/fonts/`.
   Owns: none -- Cloudflare secrets, bws entries and public-bucket objects only, no tracked file
   Depends on: FR5, FR6.
   Accept: `npx wrangler secret list` for each account Worker shows both names, and `curl -sI https://data.rediacc.com/fonts/<file>` answers 200 for each pinned file, quoted in the tick.
+    (ticked) 2026-12-15T13:58:48Z by d778be9d: FR12: report key pairs live on account-bench, account-eu, account-us and account-asia; wrangler secret list shows REPORT_ED25519_PRIVATE_KEY and REPORT_ED25519_PUBLIC_KEY on each; /account/api/v1/reports/keys answers 200 in all four regions (was 503 REPORT_KEY_NOT_CONFIGURED); curl -sI data.rediacc.com/fonts/NotoSans-Regular.ttf and NotoSansArabic-Regular.ttf HTTP/2 200 with served sha256 equal to the pins; bws names recorded in commit:bfd204bd70 DEPS-WAIVED: prerequisite boxes FR5 and FR6 landed long ago
 - [x] FR13 [writer] Playwright spec under TEST_MODE: fill the inputs, generate an early warning, download the JSON, drop it on the verify page and see it valid, then edit one byte and see it invalid, all from the keyboard.
   Owns: private/account/e2e/tests/27-console/27-6*-forensics-reports.test.ts
   Depends on: FR8.
