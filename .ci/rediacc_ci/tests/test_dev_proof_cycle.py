@@ -2451,6 +2451,36 @@ def test_control_a_target_without_a_renet_hash_box_has_no_provision_step(repo):
     assert "provision:hostinger" not in [s[0] for s in steps(out)]
 
 
+def test_a_red_vm_with_unadmitted_ladders_never_provisions_or_restarts(repo):
+    """A `none` box still runs on a red vm (vm_red_split), but its ladder is unadmitted, so the recorder refuses it before any step: its machine is neither provisioned nor restarted."""
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=(FREE_BOX,),
+        rcs={"vm": 1},
+        phases={"bbbb0004": RENET},
+        admits=[False],
+    )
+    fake.replaced = {"eu-bench"}
+    cycle(repo, fake, targets=["vm", "hostinger"])
+    assert ("record", "hostinger", "bbbb0004") in fake.calls
+    assert "provision" not in fake.kinds()
+    assert "restart" not in fake.kinds()
+
+
+def test_control_an_admitted_ladder_provisions_and_restarts_its_machine(repo):
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=(FREE_BOX,),
+        phases={"bbbb0004": RENET},
+        admits=[False, True],
+    )
+    fake.replaced = {"eu-bench"}
+    rc, out = cycle(repo, fake, targets=["vm", "hostinger"])
+    assert rc == 0, out
+    assert ("provision", "hostinger", "eu-bench") in fake.calls
+    assert ("restart", "hostinger", "eu-bench") in fake.calls
+
+
 def test_a_ladder_box_skipped_on_a_red_vm_provisions_nothing(repo):
     fake = Fake(
         repo.parent / "console-proof",

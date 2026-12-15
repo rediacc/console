@@ -1178,7 +1178,7 @@ def _machines_of(box):
 
 def run_target(target, boxes, ctx, gate=None, provisions=None):
     """Every box of one target, in order, the ladder-charged ones after the vm lane is green (`gate`, default green); on a red vm only `vm_red_split`'s run list (needs `none` or `bench-deploy`) still runs and the rest are skipped; a red box does not stop the next, except that once a box answers `not-live` (the deploy is not the head) or `held` (a standing guard) the later boxes of the same check and machine get that verdict, not run, and the carried verdict named (a red or held box writes nothing to the ledger).
-    A `held` box (`live_proof.CODE_HELD`) is printed on its own `held live:<target>` line and does not red the target. With `provisions` (a list), the first renet-hash box of each machine first runs `Runners.provision` for it, once, and each `(machine, rc, detail)` is appended there. The bound and the pin are re-checked first, and the pin again before every box: once the snapshot moved, no further box of the target runs."""
+    A `held` box (`live_proof.CODE_HELD`) is printed on its own `held live:<target>` line and does not red the target. With `provisions` (a list), the first renet-hash box of each machine whose ladder is admitted (no phase, or a green gate for its phases) first runs `Runners.provision` for it, once, and each `(machine, rc, detail)` is appended there. The bound and the pin are re-checked first, and the pin again before every box: once the snapshot moved, no further box of the target runs."""
     try:
         _checked(ctx)
     except worktree_proof.ProofRefusedError as exc:
@@ -1208,6 +1208,9 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
 
     def provision(box):
         if provisions is None or box.deploy != LT.RENET_HASH:
+            return
+        if box.phases and gate is not None and not gate.wait(box.phases):
+            # An unadmitted ladder: the recorder refuses the box before any step, so its machine's renet is not replaced and its daemons are not restarted for it (the restart is 36 minutes of production docker restarts).
             return
         for machine in _machines_of(box):
             if machine in provisioned:
