@@ -992,6 +992,35 @@ def _mask_file_names(text):
 _KNOWN_WRITES = frozenset(("redirect", "append", "tee", "copy"))
 _NOT_REWRITES = frozenset(("unread", "remove"))
 
+# AN INSTALLED TOOL RUN BY PATH IS NOT A SCRIPT A FILE-LIST WRITE PRODUCES (2026-12-15). `F="a.py b.py"; .ci/cache/toolchain/uv-tools/bin/ruff format -- $F; .ci/cache/toolchain/uv-tools/bin/ruff check -- $F` was refused as a rewrite: `$F` is a word the walk cannot expand, its pattern matches every path, so the second run's program, the ruff binary, read as a file the formatter may have rewritten. A compiled program on disk is skipped for such a word when the word is an argument (not a redirect target, whose stdout bytes can be anything) of a run that is not one of BYTE_PLACERS, the tools that put arbitrary bytes at a path they are handed. `cat > x.sh <<EOF ...; bash x.sh` and `sed -i ... "$F"; ./x.sh` with a text script are untouched: the exemption reads only a target whose first bytes are a compiled program's (`_binary`).
+BYTE_PLACERS = frozenset(
+    (
+        "cp", "mv", "install", "ln", "rsync", "dd", "scp", "curl", "wget", "tar", "bsdtar",
+        "unzip", "cpio", "gzip", "gunzip", "zcat", "bzip2", "bunzip2", "xz", "unxz", "zstd",
+        "unzstd", "7z", "objcopy", "strip", "patchelf", "cc", "gcc", "g++", "clang", "ld",
+        "go", "cargo", "rustc", "tcc", "xargs", "env", "sudo", "nohup", "time", "timeout",
+        "exec", "eval", "command", "builtin",
+    )
+)  # fmt: skip
+
+
+def _installed_program(target, rec):
+    """Whether `target` is a compiled program on disk that `rec`, a write to a word the walk cannot expand, does not place: the word is an argument of a run that is no byte placer, shell or interpreter."""
+    if rec.word_index is None:
+        return False
+    base = rec.run.name.rsplit("/", 1)[-1]
+    if base in BYTE_PLACERS or base.startswith(
+        (*shellscan.SHELL_NAMES, *shellscan.INTERPRETER_NAMES)
+    ):
+        return False
+    try:
+        if not os.path.isfile(target):
+            return False
+        with open(target, "rb") as handle:
+            return _binary(handle.read(512))
+    except OSError:
+        return False
+
 
 def _clause(run_):
     return _shorten(shlex.join([run_.name, *run_.argv]), 60)
@@ -1030,7 +1059,7 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
     clause = None
     # The base `shellscan._script_path` resolves the targets against when the event names no directory.
     records = shellscan.write_records(cmd, cwd or os.getcwd())
-    # A word the walk cannot expand is a possible landing only where the run writes at all: a redirect target (`index` None) or a word of a run with a write the tables name. A word of a command they do not list (`[[ -z "${X:-}" ]]`) is not one.
+    # A word the walk cannot expand is a possible landing only where the run writes at all: a redirect target (`word_index` None) or a word of a run with a write the tables name. A word of a command they do not list (`[[ -z "${X:-}" ]]`) is not one.
     writers = {
         id(rec.run) for rec in records if rec.how not in _NOT_REWRITES and rec.how != "unknown"
     }
@@ -1041,14 +1070,15 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
         if rec.how == "redirect" and rec.word in open_only:
             continue
         if rec.how == "unknown":
-            if not rec.word or (rec.index is not None and id(rec.run) not in writers):
+            if not rec.word or (rec.word_index is not None and id(rec.run) not in writers):
                 continue
             pattern = "".join(
                 ".*" if i % 2 else re.escape(piece)
                 for i, piece in enumerate(rec.word.split(shellscan._UNRESOLVED))
             )
             if not any(
-                re.fullmatch(pattern, t) or re.fullmatch(pattern, os.path.basename(t))
+                (re.fullmatch(pattern, t) or re.fullmatch(pattern, os.path.basename(t)))
+                and not _installed_program(t, rec)
                 for t in targets
             ):
                 continue
