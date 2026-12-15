@@ -408,8 +408,7 @@ Add a cloud provider
 
 - `--provider <source>`: Known provider source (e.g., linode/linode, hetznercloud/hcloud)
 - `--source <source>`: Custom OpenTofu provider source (e.g., vultr/vultr)
-- `--token <token>`: Provider API token (sensitive: masked wherever the command line is recorded; prefer --token-env to keep it off the process list)
-- `--token-env <var>`: Name of the environment variable holding the provider API token, which keeps the token off the command line
+- `--token-env <var>`: Name of the environment variable holding the provider API token; without it the command prompts for the token on a terminal
 - `--region <region>`: Default region for new machines
 - `--type <type>`: Default instance type/size
 - `--image <image>`: Default OS image
@@ -2640,7 +2639,8 @@ Authenticate via browser or API token
 
 **Options:**
 
-- `-t, --token <token>`: API token (rdt_...). Pass `-` to read it from stdin (keeps it out of the process list).
+- `-t, --token <source>`: Read the API token (rdt_...) from stdin: pass `-` (a token value on the command line is refused).
+- `--token-env <var>`: Read the API token from this environment variable instead of stdin
 - `--password-stdin`: Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required)
 - `--server <url>`: Account server URL
 
