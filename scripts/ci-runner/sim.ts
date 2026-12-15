@@ -1575,8 +1575,8 @@ export function schedulerSelftest(): { failures: string[]; assertions: number; t
     `CONTROL: with M unbounded the same gate must keep a grant past ${memFit}, or the bound above proves nothing: ${JSON.stringify(memFree)}`
   );
 
-  // PREFLIGHT BEFORE THE LONG PINS (#cd56b23f): under a constrained core budget (2026-12-15's batch ci:quick had 3 of 16 tokens free), a pinned 900 s elastic gate shaped like check:ci-pytest and a 5 s preflight gate are ready together. The preflight must start first and settle within a minute, so a --stop-on-stage-red=preflight red stops the run before the long gate has spent its wall; ordered pinned-first,
-  // the 5 s gate started after the 68-minute pytest. CONTROL: with no learned order the same graph runs longest-first, so it is the order, not the budget, that puts the preflight in front.
+  // PREFLIGHT BEFORE THE LONG PINS (#cd56b23f): under a constrained core budget (2026-12-15's batch ci:quick had 3 of 16 tokens free), a pinned 900 s elastic gate shaped like check:ci-pytest and a 90 s preflight gate (the PREFLIGHT_MAX_GATE_MS ceiling, so past BORROW_WALL_MS and outside the short lane) are ready together. The preflight must start first and settle within PREFLIGHT_TARGET_MS, so a --stop-on-stage-red=preflight red stops the run before the long gate has spent its wall; ordered pinned-first,
+  // the 5-60 s preflight gates started after the 68-minute pytest. CONTROL: with no learned order the same graph runs longest-first, so it is the order, not the budget, that puts the preflight in front.
   const preCfg = {
     sched: 'cores' as const,
     machineCores: 16,
@@ -1586,7 +1586,7 @@ export function schedulerSelftest(): { failures: string[]; assertions: number; t
   };
   const preGates: SimGate[] = [
     { id: 'long', cores: 2, wallMs: 900_000, elastic: { min: 2, max: 'all' } },
-    { id: 'pre', cores: 1, wallMs: 5_000 },
+    { id: 'pre', cores: 1, wallMs: 90_000 },
   ];
   const preOrder: ScheduleOrder = {
     pinned: new Set(['long']),
@@ -1600,13 +1600,58 @@ export function schedulerSelftest(): { failures: string[]; assertions: number; t
   const rankedPre = ranked.starts.get('pre') ?? Number.POSITIVE_INFINITY;
   check(
     rankedPre < (ranked.starts.get('long') ?? 0) &&
-      (ranked.ends.get('pre') ?? Number.POSITIVE_INFINITY) <= 60_000,
-    `a preflight gate must start before a pinned long gate under a constrained budget and settle within 60 s, got pre ${rankedPre} ms, long ${ranked.starts.get('long')} ms`
+      (ranked.ends.get('pre') ?? Number.POSITIVE_INFINITY) <= 120_000,
+    `a preflight gate must start before a pinned long gate under a constrained budget and settle within 120 s, got pre ${rankedPre} ms, long ${ranked.starts.get('long')} ms`
   );
   const unranked = simulate(preGates, preCfg);
   check(
     (unranked.starts.get('pre') ?? 0) >= (unranked.ends.get('long') ?? Number.POSITIVE_INFINITY),
-    `CONTROL: with no learned order the long gate runs first and the 5 s gate waits it out, got pre ${unranked.starts.get('pre')} ms, long ends ${unranked.ends.get('long')} ms`
+    `CONTROL: with no learned order the long gate runs first and the 90 s gate waits it out, got pre ${unranked.starts.get('pre')} ms, long ends ${unranked.ends.get('long')} ms`
+  );
+
+  // THE SHORT LANE (#78847d7c): a grant is fixed for the life of its process, so an all-core elastic gate that launches into the last free cores keeps them for its whole wall. 2026-12-15's batch ci:quick: check:ci-pytest (min 2, max all) took what three long fixed-width gates left of the run's tokens from 620 s to 4724 s, and almost nothing else started. Here, on 4 cores, a 2000 s one-core gate and an
+  // all-core gate of 10,000 core-s are ready with eight 5 s gates: the short gates must all finish within two minutes, and the run must end no later than the long gates alone allow. CONTROL: the same all-core gate alone still takes every core.
+  const laneCfg = {
+    sched: 'cores' as const,
+    machineCores: 4,
+    jobs: 4,
+    heavyLimit: 4,
+    budget: { cores: 4, epsilon: 0, maxProcs: 16, memMb: 64 * 1024 },
+  };
+  const laneLong: SimGate = {
+    id: 'lane-long',
+    cores: 1,
+    wallMs: 10_000_000,
+    elastic: { min: 2, max: 'all' },
+  };
+  const laneShorts: SimGate[] = Array.from({ length: 8 }, (_, i) => ({
+    id: `lane-short${i}`,
+    cores: 1,
+    wallMs: 5_000,
+  }));
+  const lane = simulate(
+    [laneLong, { id: 'lane-busy', cores: 1, wallMs: 2_000_000 }, ...laneShorts],
+    laneCfg
+  );
+  const shortEnd = Math.max(
+    ...laneShorts.map((g) => lane.ends.get(g.id) ?? Number.POSITIVE_INFINITY)
+  );
+  table.push(
+    `short lane: all-core gate granted ${lane.grants.get('lane-long')} of 4 beside a 2000 s gate, last 5 s gate ends ${(shortEnd / 1000).toFixed(0)} s, makespan ${(lane.makespanMs / 1000).toFixed(0)} s`
+  );
+  check(
+    shortEnd <= 120_000,
+    `the 5 s gates must finish within 120 s beside an all-core gate and a 2000 s gate on 4 cores, got ${shortEnd} ms (all-core grant ${lane.grants.get('lane-long')})`
+  );
+  // No worse than the long gates alone: 10,000 core-s over 3 cores beside the 2000 s gate, then the last core joins only at a new launch, so 10,000 / 3 s is the bound the narrower grant must still meet within 10%.
+  check(
+    lane.makespanMs <= 1.1 * (10_000_000 / 3),
+    `the short lane must not cost the run more than 10% over the long gates' own ${(10_000_000 / 3).toFixed(0)} ms, got ${lane.makespanMs.toFixed(0)} ms`
+  );
+  const alone = simulate([laneLong], laneCfg);
+  check(
+    alone.grants.get('lane-long') === 4,
+    `CONTROL: an all-core gate with nothing else ready must take all 4 cores, got ${alone.grants.get('lane-long')}`
   );
 
   return { failures, assertions, table };

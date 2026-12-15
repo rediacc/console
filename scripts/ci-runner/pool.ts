@@ -700,6 +700,16 @@ function needWidth(
  */
 const LONG_ELASTIC_MS = BORROW_WALL_MS;
 
+/**
+ * THE SHORT LANE (worklist #78847d7c). A grant is fixed for the life of its process (CORE RELEASE), so a long gate that launches into the last free core keeps every short gate out for its whole wall: on 2026-12-15 check:ci-pytest (min 2, max all) took what three long fixed-width gates left of the run's tokens from 620 s to 4724 s, and almost nothing else started. So a gate predicted past LONG_ELASTIC_MS whose launch would leave less than one core of room, while gates predicted inside BORROW_WALL_MS are ready behind it:
+ *
+ *   waits, when those short gates' cpu over the room ends within SHORT_FIRST_MS: they run first and the long gate starts a bounded moment later, at the width it would have had (the long gate's own wall is the makespan, so a two-minute start delay is the whole cost, against the shorts' wait of its full wall);
+ *   otherwise, if elastic, launches one core narrower, when that still meets its `min`, so the short gates keep a one-core lane.
+ *
+ * A gate that leaves a core free, or has no short gate behind it, is untouched, so a lone gate still takes every core.
+ */
+const SHORT_FIRST_MS = 120_000;
+
 function shareWidth(g: Candidate, c: number, otherCpuMs: number, own: number): number {
   const el = g.elastic;
   if (!scales(el) || elasticWall(el, g.estMs, own) <= LONG_ELASTIC_MS) return 0;
@@ -983,6 +993,31 @@ export function admit(
         held.push([g.id, over]);
         if (spare === undefined && b.reserve !== false) reserve(g);
         continue;
+      }
+      // THE SHORT LANE (SHORT_FIRST_MS): a long gate does not take the last core while short gates wait.
+      const roomNow = Math.min(
+        cap - cores,
+        g.pastLease === true ? Number.POSITIVE_INFINITY : leaseLeft
+      );
+      if (g.estMs > LONG_ELASTIC_MS && roomNow - g.cores < 1 - FIT_TOLERANCE) {
+        const launched = new Set(launch.map((x) => x.id));
+        let shortCpu = 0;
+        let shorts = 0;
+        for (const o of ready) {
+          if (o.id === g0.id || launched.has(o.id) || o.estMs > BORROW_WALL_MS || blockedByClaim(o))
+            continue;
+          shorts += 1;
+          shortCpu += o.cpuMs;
+        }
+        if (shorts > 0) {
+          if (shortCpu / Math.max(1, roomNow) <= SHORT_FIRST_MS) {
+            held.push([g.id, 'cpu']);
+            continue;
+          }
+          const lane = Math.floor(roomNow - 1 + FIT_TOLERANCE);
+          if (g0.elastic !== undefined && lane >= g0.elastic.min && lane < g.cores)
+            g = sizedAt(g0, lane);
+        }
       }
       if (spare !== undefined && now + g.estMs > spare.at) {
         // Runs past the reserved start, so it must fit inside what the reserved gate leaves spare there. An elastic gate first narrows to what is spare, when that still meets its `min`.
