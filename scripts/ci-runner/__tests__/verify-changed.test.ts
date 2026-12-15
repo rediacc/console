@@ -312,9 +312,25 @@ check(
     deepFacts[`t/test_h${i}.py`] = { imports: ['pkg/mid.py'], literals: [] };
     deepTests.push(`t/test_h${i}.py`);
   }
+  const oneHop = narrowPytest(['pkg/deep.py'], deepTests, deepFacts, 2);
   check(
-    'narrow pytest: TOO BROAD survives when no direct importer or own test can be named',
-    narrowPytest(['pkg/deep.py'], deepTests, deepFacts, 2).kind === 'too-broad'
+    'narrow pytest: a file with only one-hop importers past the cap runs a bounded selection of them and counts the rest',
+    oneHop.kind === 'files' &&
+      JSON.stringify(oneHop.files) === JSON.stringify(['t/test_h0.py', 't/test_h1.py']) &&
+      oneHop.skipped === 3 &&
+      oneHop.why['t/test_h0.py'] === 'imports pkg/mid.py, which imports pkg/deep.py'
+  );
+  const oneHopMixed = narrowPytest(['pkg/deep.py'], [...deepTests, 't/test_deep.py'], deepFacts, 2);
+  check(
+    'narrow pytest: control, a direct importer or own test still comes before the one-hop ones under the cap',
+    oneHopMixed.kind === 'files' &&
+      oneHopMixed.files[0] === 't/test_deep.py' &&
+      oneHopMixed.files.length === 2 &&
+      oneHopMixed.skipped === 4
+  );
+  check(
+    'narrow pytest: an empty bounded selection (cap 0) is TOO BROAD, never a files pick of nothing',
+    narrowPytest(['pkg/deep.py'], deepTests, deepFacts, 0).kind === 'too-broad'
   );
   const hubM = 'pkg/hub.py';
   const hubTests = Array.from({ length: 5 }, (_, i) => `tests/test_u_${i}.py`);
@@ -594,6 +610,40 @@ check(
         broad.skipped !== true &&
         (broad.note ?? '').includes('SKIPPED 10 test file(s)') &&
         ranWith.length === 1
+    );
+    // One-hop importers only (no test imports C directly), past the cap.
+    const MID = 'tools/mid.py';
+    const hopIo = (cap: number) =>
+      mkIo({
+        cap,
+        readJson: (file) =>
+          file.endsWith('map.json')
+            ? { tests: Object.fromEntries(many.map((t) => [t, {}])) }
+            : {
+                entries: {
+                  [MID]: { imports: [C], literals: [] },
+                  ...Object.fromEntries(many.map((t) => [t, { imports: [MID], literals: [] }])),
+                },
+              },
+      });
+    ranWith.length = 0;
+    const hop = await runPytest([C], soon(), 'HEAD', hopIo(60));
+    check(
+      'runPytest: one-hop importers past the cap run the cap\'s worth, rc 0 not skipped, and the note counts the rest',
+      hop.rc === 0 &&
+        !hop.skipped &&
+        ranWith.length === 1 &&
+        ranWith[0]?.length === 60 + 3 &&
+        (hop.note ?? '').includes('SKIPPED 10 test file(s) past the cap')
+    );
+    ranWith.length = 0;
+    const empty = await runPytest([C], soon(), 'HEAD', hopIo(0));
+    check(
+      'runPytest: an empty selection is rc 1 naming the file, never a skipped pass, and runs nothing',
+      empty.rc === 1 &&
+        !empty.skipped &&
+        (empty.note ?? '').includes(C) &&
+        ranWith.length === 0
     );
     const hubOwn = ['tests/test_changed_a.py', 'tests/test-changed_b.py'];
     const lookalike = 'tests/test-changedkeys.py';

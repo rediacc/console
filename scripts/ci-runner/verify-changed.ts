@@ -1355,6 +1355,8 @@ export interface PytestIo {
   run: BoundedRun;
   /** Reads the junit XML pytest wrote; undefined when none exists. */
   readText?: (file: string) => string | undefined;
+  /** The selection cap; PYTEST_CAP when absent. A test seam. */
+  cap?: number;
 }
 
 /** The pytest outside world of one checkout: the selector, its cache and the command all read `root`. */
