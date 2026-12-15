@@ -262,6 +262,22 @@ def test_a_report_fold_names_the_author_over_the_items_own_worker() -> None:
     assert K.lease_authors([item], [LEASE], SESSION)[LEASE][0] == AUTHOR
 
 
+def test_a_fold_that_merely_lists_a_lease_does_not_make_its_agent_the_author() -> None:
+    """Agent a74930244a5b3d1e5 listed d778be9d-1451 beside its own 1695; the resume went to it (2026-12-15)."""
+    other = "a74930244a5b3d1e5"
+    note = "report fold: agent %s | leases=%s,d778be9d-1695 | own=d778be9d-1695 | sha:abc" % (
+        other,
+        LEASE,
+    )
+    item = dict(WRITER_ITEM, lastnote=note)
+    assert K.lease_authors([item], [LEASE], SESSION)[LEASE][0] == AUTHOR
+    assert K.lease_authors([item], ["d778be9d-1695"], SESSION)["d778be9d-1695"][0] == other
+    listed_only = dict(
+        WRITER_ITEM, lastnote="report fold: agent %s | leases=%s,d778be9d-1695" % (other, LEASE)
+    )
+    assert K.lease_authors([listed_only], [LEASE], SESSION)[LEASE][0] == AUTHOR
+
+
 def test_control_without_a_fold_the_items_worker_stays_the_author() -> None:
     assert K.lease_authors([WRITER_ITEM], [LEASE], SESSION)[LEASE][0] == AUTHOR
 

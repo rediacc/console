@@ -3439,17 +3439,18 @@ def lease_authors(items, lease_ids, session_id):
 
 
 RESUME_FOLD_RE = re.compile(
-    r"report fold: agent ([A-Za-z0-9][A-Za-z0-9_-]*) \| leases=([A-Za-z0-9_,.-]+)"
+    r"report fold: agent ([A-Za-z0-9][A-Za-z0-9_-]*) \| leases=([A-Za-z0-9_,.-]+)(?: \| own=([A-Za-z0-9_.-]+))?"
 )
 
 
 def _folded_authors(rec, lease_id):
-    """The agents a report fold in `rec`'s last note names for `lease_id` (`report fold: agent <id> | leases=<a>,<b>`)."""
-    return [
-        m.group(1)
-        for m in RESUME_FOLD_RE.finditer(str(rec.get("lastnote") or ""))
-        if lease_id in m.group(2).split(",")
-    ]
+    """The agents a report fold in `rec`'s last note names as the author of `lease_id` (`report fold: agent <id> | leases=<a>,<b> | own=<c>`). A report only MENTIONS the leases it lists, so with an `own=` field only that lease is the agent's; a fold with no `own=` counts only when it lists exactly one lease (2026-12-15: agent a74930244a5b3d1e5 listed d778be9d-1451 among its leases, and the resume went to it though its own lease was 1695)."""
+    out = []
+    for m in RESUME_FOLD_RE.finditer(str(rec.get("lastnote") or "")):
+        listed = m.group(2).split(",")
+        if lease_id == m.group(3) if m.group(3) else listed == [lease_id]:
+            out.append(m.group(1))
+    return out
 
 
 def standing_review_writer(items, session_id, own_agents):

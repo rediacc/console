@@ -258,6 +258,8 @@ def _note(agent_id, got, added):
     parts = ["report fold: agent %s" % str(agent_id)[:17]]
     if got["leases"]:
         parts.append("leases=" + ",".join(got["leases"]))
+    if got["own"]:
+        parts.append("own=" + got["own"])
     if got["shas"]:
         parts.append(" ".join("sha:%s" % s[:SHA_SHOWN] for s in got["shas"]))
     if got["unverified"]:
