@@ -1050,7 +1050,10 @@ def _python_review_writes(program, depth=0):
     review_names = shellscan.python_matching_names(bound, _is_review_string)
 
     def holds_review(expr):
-        return shellscan.python_holds(expr, _is_review_string, review_names)
+        # A path object built a component at a time (`Path('r') / 'agent' / 'reviews' / 'x.md'`, spaces and quotes around each slash being the source's spelling only) holds no single literal naming the directory, so the rendered text is read as well.
+        return shellscan.python_holds(expr, _is_review_string, review_names) or _is_review_string(
+            _render(expr, bound, review_names)
+        )
 
     def spelled(expr):
         return (ast.unparse(expr), _render(expr, bound, review_names))

@@ -1298,6 +1298,50 @@ OWN_CASES = [
         _TSX_MEASURED + f"; echo {_HEX} | xxd -r -p > {_TSX}/p.py; python3 {_TSX}/p.py",
         True,
     ),
+    # Class sweep of the store-path follower fix (3ff4168524, 30f6d0551a): a review path built a component at a time. The guard read one string literal at a time, so each write-form row below was allowed (rc 0) before the rendered target was read too.
+    (
+        "path object write split into components",
+        _py("import pathlib\n(pathlib.Path('r') / 'agent' / 'reviews' / 'x.md').write_text('x')"),
+        True,
+    ),
+    (
+        "path object write with spaces and quotes around each slash",
+        _py(
+            "import pathlib\n(pathlib.Path( 'r' ) /'agent'/  \"reviews\" / 'x.md').write_text('x')"
+        ),
+        True,
+    ),
+    (
+        "path object write split across variables",
+        _py(
+            "import pathlib\nroot = pathlib.Path('r')\na = 'agent'\nb = 'reviews'\n(root / a / b / 'x.md').write_text('x')"
+        ),
+        True,
+    ),
+    (
+        "path object write split past the binding bound",
+        _py(
+            "import pathlib\ns = 'a/'\ns = 'b/'\ns = 'c/'\nroot = pathlib.Path('r')\n(root / s / 'agent' / 'reviews' / 'x.md').write_text('x')"
+        ),
+        True,
+    ),
+    (
+        "path object write through open() split into components",
+        _py("import pathlib\nopen(pathlib.Path('agent', 'reviews', 'x.md'), 'w').write('x')"),
+        True,
+    ),
+    (
+        "path object read split into components",
+        _py(
+            "import pathlib\nprint((pathlib.Path('r') / 'agent' / 'reviews' / 'x.md').read_text())"
+        ),
+        False,
+    ),
+    (
+        "path object write split into components, a sibling directory",
+        _py("import pathlib\n(pathlib.Path('r') / 'agent' / 'plans' / 'x.md').write_text('x')"),
+        False,
+    ),
 ]
 
 MUTANTS = [
