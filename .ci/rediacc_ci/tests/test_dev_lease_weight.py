@@ -543,8 +543,11 @@ def test_a_substitution_inside_double_quotes_runs(tmp_path, line, heavy):
 FLOOR = ["npx", "tsx", "scripts/ci-runner/verify-changed.ts", "--changed", "--timeout", "1500"]
 
 
-def test_a_floor_run_from_a_lease_gets_the_floor_weight_and_workers_sized_to_free_cores():
+def test_a_floor_run_from_a_lease_gets_the_floor_weight_and_workers_sized_to_free_cores(
+    monkeypatch,
+):
     """#c92d436f: a writer's floor gets CPUWeight=200 (above a lease's 20, below ci:quick's 1000) and workers sized to the free cores."""
+    monkeypatch.setenv("CI_RUNNER_CORES", "24")
     argv, env, _ = _plan(FLOOR, capacity=(16, 2.0))
     assert _props(argv) == ["CPUWeight=200", *FAKE_LIMITS]
     assert env["VITEST_MAX_WORKERS"] == "8"
@@ -552,12 +555,20 @@ def test_a_floor_run_from_a_lease_gets_the_floor_weight_and_workers_sized_to_fre
     assert lw.FLOOR_WEIGHT < lw.QUICK_WEIGHT
 
 
+def test_floor_workers_cap_follows_the_granted_cores(monkeypatch):
+    assert lw.floor_workers(48, 0.0, 24) == 8
+    assert lw.floor_workers(48, 0.0, 48) == 16
+    assert lw.floor_workers(48, 0.0, 12) == 4
+    monkeypatch.setenv("CI_RUNNER_CORES", "30")
+    assert lw.floor_workers(48, 0.0) == 10
+
+
 def test_floor_workers_never_drop_below_a_lease_nor_pass_half_the_cores():
-    assert lw.floor_workers(16, 30.0) == 4
-    assert lw.floor_workers(16, 10.5) == 5
-    assert lw.floor_workers(16, 0.0) == 8
-    assert lw.floor_workers(24, 0.0) == 8
-    assert lw.floor_workers(6, 0.0) == 4
+    assert lw.floor_workers(16, 30.0, 24) == 4
+    assert lw.floor_workers(16, 10.5, 24) == 5
+    assert lw.floor_workers(16, 0.0, 24) == 8
+    assert lw.floor_workers(24, 0.0, 24) == 8
+    assert lw.floor_workers(6, 0.0, 24) == 4
     assert lw.cpu_count("0-15") == 16
     assert lw.cpu_count("0-3,8") == 5
 

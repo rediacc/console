@@ -43,7 +43,7 @@ QUICK_ENTRY = "scripts/ci-runner/quick-clone.ts"
 # A writer's verification floor (scripts/ci-runner/verify-changed.ts) from a lease: a higher share than other lease runs, still a fifth of a ci:quick run's QUICK_WEIGHT, and workers sized to the free cores (`floor_workers`). At CPUWeight=20 and 4 workers its pytest step took 1398 s of a 1500 s bound at load 15-33 (#99bb9b17, #c92d436f, lease d778be9d-1638). The weight is relative to the scope's siblings in its own slice (the heavy pool, else the user's), so libvirt's machine.slice keeps its share.
 FLOOR_ENTRY = "scripts/ci-runner/verify-changed.ts"
 FLOOR_WEIGHT = 200
-FLOOR_MAX_WORKERS = 8
+FLOOR_GRANT_DIVISOR = 3
 PROOF_VERB = ("worktree", "proof")
 # Set on a proof run once it is placed (or found unplaceable), so run.sh's re-exec of that run happens once.
 POOL_MARK = "REDIACC_HEAVY_POOL"
@@ -619,9 +619,26 @@ def cpu_count(cpu_list):
     return total
 
 
-def floor_workers(cores, load):
-    """The xdist and vitest worker count of a floor run: the cores the load average leaves free, at most half the cores and FLOOR_MAX_WORKERS, never below a lease's WORKERS."""
-    return max(int(WORKERS), min(FLOOR_MAX_WORKERS, cores // 2, int(cores - load)))
+def granted_cores(environ=None):
+    """The cores this process is granted, as `rediacc_ci.core_lease.granted_cores` reads them (this file runs as a bare script, so it cannot import that module): the runner's `CI_RUNNER_CORES` grant, else the CPUs it may run on."""
+    try:
+        grant = int((os.environ if environ is None else environ).get("CI_RUNNER_CORES", ""))
+    except ValueError:
+        grant = 0
+    if grant > 0:
+        return grant
+    try:
+        return len(os.sched_getaffinity(0)) or 1
+    except (AttributeError, OSError):
+        return os.cpu_count() or 1
+
+
+def floor_workers(cores, load, granted=None):
+    """The xdist and vitest worker count of a floor run: the cores the load average leaves free, at most half the cores and a third of the cores this process is granted (`granted_cores`, 8 on a 24-core host), never below a lease's WORKERS."""
+    grant = granted_cores() if granted is None else granted
+    return max(
+        int(WORKERS), min(max(1, grant // FLOOR_GRANT_DIVISOR), cores // 2, int(cores - load))
+    )
 
 
 def host_capacity(pools):
