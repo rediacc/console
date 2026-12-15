@@ -1323,6 +1323,9 @@ REWRITE_FIXTURES = {
 }
 for rw_name, rw_text in REWRITE_FIXTURES.items():
     pathlib.Path(FIXTURE_DIR, rw_name).write_text(rw_text, encoding="utf-8")
+# An installed tool run by path (a compiled program, as the toolchain's ruff is): the guard reads only its first bytes.
+pathlib.Path(FIXTURE_DIR, "rw_tool_bin").write_bytes(b"\x7fELF\x02\x01\x01\0" + b"\0" * 56)
+os.chmod(os.path.join(FIXTURE_DIR, "rw_tool_bin"), 0o700)
 RW = FIXTURE_DIR
 REWRITE_ROWS = [
     (
@@ -1402,6 +1405,19 @@ REWRITE_ROWS = [
         "rewrite: an append completing the verb on disk",
         "printf 'git $W add x\\n' >> %s/rw_append.sh; bash %s/rw_append.sh" % (RW, RW),
     ),
+    # 2026-12-15: the installed-tool exemption reads a compiled program only; a text script a file-list run may rewrite stays refused, and so does a byte placer aimed at the program.
+    (
+        "rewrite: a file-list format then a text script by path",
+        'F="a.py b.py"; %s/rw_tool_bin format -- $F; %s/rw_unknown.sh' % (RW, RW),
+    ),
+    (
+        "rewrite: an unread heredoc written then run",
+        "cat > %s/rw_heredoc.sh <<EOF\n$X\nEOF\nbash %s/rw_heredoc.sh" % (RW, RW),
+    ),
+    (
+        "rewrite: a copy onto an unexpanded path then the program",
+        'cp "$X" $F; %s/rw_tool_bin check -- a.py' % RW,
+    ),
 ]
 REFUSED += REWRITE_ROWS
 REWRITE_CONTROLS = [
@@ -1437,6 +1453,15 @@ REWRITE_CONTROLS = [
     (
         "rewrite control: a copy of a readable script",
         "cp %s/rw_clean.sh %s/rw_copy.sh && bash %s/rw_copy.sh" % (RW, RW, RW),
+    ),
+    # 2026-12-15: a lease writer's `ruff format -- $F; ruff check -- $F` with ruff run by its toolchain path was refused as a rewrite of the ruff binary.
+    (
+        "rewrite control: an installed tool by path after a file-list format",
+        'F="a.py b.py"; %s/rw_tool_bin format -- $F; %s/rw_tool_bin check -- $F' % (RW, RW),
+    ),
+    (
+        "rewrite control: an installed tool by path after an in-place edit of a file list",
+        "sed -i 's/a/b/' $F; %s/rw_tool_bin check -- $F" % RW,
     ),
 ]
 
