@@ -7499,7 +7499,7 @@ def test_sides_account_runs_no_renet_phase_no_area_leg_and_records_the_narrowing
 ) -> None:
     """Rank 1 of the 2026-12-08 proof-cycle consultation, the vm:check half: `--sides account` on a change that touched both sides and the ceph and backup areas runs the account phase alone: no renet step, no external leg, no disk preflight, no backup receipt leg, and the receipt records what it dropped. The receipt admits an account push and is phase-missing for a renet one. CONTROL: the same run without `--sides` refuses the full disk before any phase."""
     gib = vm_check.GIB
-    tight = (int(45.9 * gib), int(24.4 * gib))
+    tight = (int(45.9 * gib), {1: int(24.4 * gib)})
     world = make_world(tmp_path, disk=tight)
     rc, out, receipt = run_sides(tmp_path, monkeypatch, world, {"ceph", "backup"})
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
