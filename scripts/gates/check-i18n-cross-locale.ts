@@ -59,7 +59,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_LOCALE, isSiteLocale, SITE_LOCALES } from '@rediacc/locales';
-import { type ControlCase, summarizeControls } from '../lib/controls.js';
+import { equalityRecorder, summarizeControls } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 import {
   assertDetectionCoverage,
@@ -254,14 +254,7 @@ export function isCitationKey(key: string): boolean {
 }
 
 function selftest(): void {
-  const cases: ControlCase[] = [];
-  const check = (name: string, actual: unknown, expected: unknown) => {
-    cases.push({
-      name,
-      ok: JSON.stringify(actual) === JSON.stringify(expected),
-      detail: `expected ${JSON.stringify(expected)}\n        got      ${JSON.stringify(actual)}`,
-    });
-  };
+  const { cases, check } = equalityRecorder();
 
   const GERMAN = 'Bitte wählen Sie eine Option aus der Liste';
   const FRENCH = 'Veuillez choisir une option dans la liste pour vous';

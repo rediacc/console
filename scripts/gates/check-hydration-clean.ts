@@ -45,7 +45,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { type ControlCase, summarizeControls } from '../lib/controls.js';
+import { controlRecorder, controlsPass } from '../lib/controls.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SOURCE_DIR = 'packages/www/src';
@@ -203,10 +203,7 @@ export function scanSource(src: string, file: string): HydrationFinding[] {
 }
 
 function selftest(): boolean {
-  const cases: ControlCase[] = [];
-  const check = (name: string, ok: boolean, detail = '') => {
-    cases.push({ name, ok, detail: detail || undefined });
-  };
+  const { cases, check } = controlRecorder();
 
   // THE PLANT: the exact shape from InstallMethods.tsx:134.
   const PLANT = `const C = () => {
@@ -329,7 +326,7 @@ const C = () => {
     String(refuseReason('/tmp', true, 0))
   );
 
-  return summarizeControls(cases) === 0;
+  return controlsPass(cases);
 }
 
 /**

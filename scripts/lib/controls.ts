@@ -110,6 +110,45 @@ export function summarizeControls(cases: ControlCase[], opts: RunControlsOptions
 }
 
 /**
+ * The case list and the `check(name, ok, detail?)` closure that every hand-written selftest builds its controls with. Returns both so the caller ends in `controlsPass(cases)`. The same four lines opened the selftests of eight gates until check:ci-shape-duplication counted the fourth copy (2026-12-15).
+ */
+export function controlRecorder(): {
+  cases: ControlCase[];
+  check: (name: string, ok: boolean, detail?: string) => void;
+} {
+  const cases: ControlCase[] = [];
+  return {
+    cases,
+    check: (name, ok, detail = '') => {
+      cases.push({ name, ok, detail: detail || undefined });
+    },
+  };
+}
+
+/** Like `controlRecorder`, for a control stated as `check(name, actual, expected)`: it passes when the two JSON-serialize alike and prints both on a FAIL. */
+export function equalityRecorder(): {
+  cases: ControlCase[];
+  check: (name: string, actual: unknown, expected: unknown) => void;
+} {
+  const cases: ControlCase[] = [];
+  return {
+    cases,
+    check: (name, actual, expected) => {
+      cases.push({
+        name,
+        ok: JSON.stringify(actual) === JSON.stringify(expected),
+        detail: `expected ${JSON.stringify(expected)}\n        got      ${JSON.stringify(actual)}`,
+      });
+    },
+  };
+}
+
+/** Run and summarize the cases, and say whether every one passed. */
+export function controlsPass(cases: ControlCase[]): boolean {
+  return summarizeControls(cases) === 0;
+}
+
+/**
  * Print the gate's controls heading, run and summarize the cases, and exit 1 when any failed: the step every gate takes before it trusts its own verdict. The three account gates (i18n-key-usage, page-reachability, raw-keys) carried these five lines verbatim until check:ci-shape-duplication counted the third copy (2026-11-29).
  */
 export function requireControls(
