@@ -56,6 +56,8 @@ TIME = "TIME"
 OPERATOR = "OPERATOR"
 UNSURE = "UNSURE"
 LIVE_PREFIX = "LIVE-"
+# The ops-VM target: a plan may declare it and a box may accept `live-proof vm <check>`, but the proof cycle runs vm as its vm:check lane (`proof_cycle.live_targets` drops it), so the recorder rule `cycle_accept` never applies to it.
+VM_LANE = "vm"
 # The live targets in the order `wl_writersnow.LIVE_TARGETS` lists them, restated so the module's constants need no import; `test_wl_survey` holds RUNNER_TARGET equal to the runner ids.
 TARGETS = ("bench", "hostinger", "vm", "prod")
 LIVE_CLASSES = tuple(LIVE_PREFIX + t.upper() for t in TARGETS)
@@ -693,11 +695,11 @@ class _Compiler:
         )
 
     def route_live(self, box, cls) -> tuple[str, str]:
-        """(class, why) of a box a rule or a judge classed `cls`, one of the LIVE classes, after THE ACCEPT ROUTE (module docstring): a live-proof accept moves it to the target it names, and for a recorder target (`wl_plandeps.LIVE_TARGETS`) only when `wl_boxready.cycle_accept`, the proof cycle's own collector rule, takes the box; a box of any LIVE class without that becomes VMCHECK-SUITE (a vm:check accept or `Local-route: vm-check`) or HAND-DRILL (anything else, the target named in the why)."""
+        """(class, why) of a box a rule or a judge classed `cls`, one of the LIVE classes, after THE ACCEPT ROUTE (module docstring): a live-proof accept moves it to the target it names, and for a recorder target (`wl_plandeps.LIVE_TARGETS` but `vm`, the cycle's vm:check lane, which `proof_cycle.collect_boxes` never takes: `live_names` drops it) only when `wl_boxready.cycle_accept`, the proof cycle's own collector rule, takes the box; a box of any LIVE class without that becomes VMCHECK-SUITE (a vm:check accept or `Local-route: vm-check`) or HAND-DRILL (anything else, the target named in the why)."""
         route = self.D.box_github_wait(box.block, (), tuple(RUNNER_TARGET)).route
         routed, why = accept_route(box.block, route)
         target = routed[len(LIVE_PREFIX) :].lower() if routed in LIVE_CLASSES else ""
-        if target in self.D.LIVE_TARGETS:
+        if target in self.D.LIVE_TARGETS and target != VM_LANE:
             try:
                 accept, gap = self.B.cycle_accept(box.text, box.line)
             except ImportError as exc:
