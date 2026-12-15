@@ -1323,9 +1323,6 @@ REWRITE_FIXTURES = {
 }
 for rw_name, rw_text in REWRITE_FIXTURES.items():
     pathlib.Path(FIXTURE_DIR, rw_name).write_text(rw_text, encoding="utf-8")
-# An installed tool run by path (a compiled program, as the toolchain's ruff is): the guard reads only its first bytes.
-pathlib.Path(FIXTURE_DIR, "rw_tool_bin").write_bytes(b"\x7fELF\x02\x01\x01\0" + b"\0" * 56)
-os.chmod(os.path.join(FIXTURE_DIR, "rw_tool_bin"), 0o700)
 RW = FIXTURE_DIR
 REWRITE_ROWS = [
     (
@@ -1405,18 +1402,9 @@ REWRITE_ROWS = [
         "rewrite: an append completing the verb on disk",
         "printf 'git $W add x\\n' >> %s/rw_append.sh; bash %s/rw_append.sh" % (RW, RW),
     ),
-    # 2026-12-15: the installed-tool exemption reads a compiled program only; a text script a file-list run may rewrite stays refused, and so does a byte placer aimed at the program.
-    (
-        "rewrite: a file-list format then a text script by path",
-        'F="a.py b.py"; %s/rw_tool_bin format -- $F; %s/rw_unknown.sh' % (RW, RW),
-    ),
     (
         "rewrite: an unread heredoc written then run",
         "cat > %s/rw_heredoc.sh <<EOF\n$X\nEOF\nbash %s/rw_heredoc.sh" % (RW, RW),
-    ),
-    (
-        "rewrite: a copy onto an unexpanded path then the program",
-        'cp "$X" $F; %s/rw_tool_bin check -- a.py' % RW,
     ),
 ]
 REFUSED += REWRITE_ROWS
@@ -1453,15 +1441,6 @@ REWRITE_CONTROLS = [
     (
         "rewrite control: a copy of a readable script",
         "cp %s/rw_clean.sh %s/rw_copy.sh && bash %s/rw_copy.sh" % (RW, RW, RW),
-    ),
-    # 2026-12-15: a lease writer's `ruff format -- $F; ruff check -- $F` with ruff run by its toolchain path was refused as a rewrite of the ruff binary.
-    (
-        "rewrite control: an installed tool by path after a file-list format",
-        'F="a.py b.py"; %s/rw_tool_bin format -- $F; %s/rw_tool_bin check -- $F' % (RW, RW),
-    ),
-    (
-        "rewrite control: an installed tool by path after an in-place edit of a file list",
-        "sed -i 's/a/b/' $F; %s/rw_tool_bin check -- $F" % RW,
     ),
 ]
 
@@ -2853,6 +2832,45 @@ for exp_name, exp_cmd in EXPECTED_REFUSED:
             "the scanner drops the outer run, #2f71a5d3, lease d778be9d-1229",
         )
     )
+
+# 2026-12-15: AN INSTALLED TOOL RUN BY PATH IS NOT A REWRITTEN SCRIPT. A lease writer's `F="a.py b.py"; .ci/cache/toolchain/uv-tools/bin/ruff format -- $F; .ci/cache/toolchain/uv-tools/bin/ruff check -- $F` was refused (rc 2 at 28d50114c3): the unexpanded `$F` matched the ruff binary's path, read as a script the formatter may rewrite. Judged from a directory holding a compiled `ruff` (an ELF header is all the guard reads) and an executable text script, so the program is run by a relative path, as the writer ran it. A text script after the same file-list run, an in-place edit's own run of it, and a copy onto an unexpanded path stay refused.
+TOOL_DIR = tempfile.mkdtemp(prefix="guard-lease-tool-")
+atexit.register(shutil.rmtree, TOOL_DIR, True)
+pathlib.Path(TOOL_DIR, "ruff").write_bytes(b"\x7fELF\x02\x01\x01\0" + b"\0" * 56)
+pathlib.Path(TOOL_DIR, "u.sh").write_text("echo hi\n", encoding="utf-8")
+for tool_name in ("ruff", "u.sh"):
+    os.chmod(os.path.join(TOOL_DIR, tool_name), 0o700)
+TOOL_ROWS = [
+    (
+        "installed tool after a file-list format",
+        'F="a.py b.py"; ./ruff format -- $F; ./ruff check -- $F',
+        0,
+    ),
+    (
+        "installed tool after an in-place edit of a file list",
+        "sed -i 's/a/b/' $F; ./ruff check -- $F",
+        0,
+    ),
+    (
+        "text script by bash after a file-list format",
+        'F="a.py b.py"; ./ruff format -- $F; bash ./u.sh',
+        2,
+    ),
+    (
+        "text script by path after a file-list format",
+        'F="a.py b.py"; ./ruff format -- $F; ./u.sh',
+        2,
+    ),
+    ("a copy onto an unexpanded path then the tool", 'cp "$X" $F; ./ruff check -- a.py', 2),
+]
+for tool_label, tool_cmd, tool_want in TOOL_ROWS:
+    tool_rc, _tool_err = run_guard(tool_cmd, cwd=TOOL_DIR)
+    print(
+        "installed tool: %-52s want=%d got=%d %s"
+        % (tool_label, tool_want, tool_rc, "ok" if tool_rc == tool_want else "*** FAIL ***")
+    )
+    if tool_rc != tool_want:
+        failures.append("installed tool: %s" % tool_label)
 
 if failures:
     print("\n%d FAILED: %s" % (len(failures), ", ".join(failures[:25])))
