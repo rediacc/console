@@ -5,9 +5,7 @@ up() {
         source .env
     fi
 
-    mkdir -p ./data
-    mkdir -p ./apps
-    chmod 755 ./data ./apps 2>/dev/null || true
+    mkdir -p -m 755 ./data ./apps
 
     echo "Starting ArangoDB server..."
     renet compose -- up -d
