@@ -3705,11 +3705,8 @@ export const GATES: readonly GateSpec[] = [
     mutex: ['tree:repo'],
     writesTree:
       'copies packages/cli sources into packages/cli/.guard-mutations.<pid>.<rand>.tmp and mutates them there',
-    // DECLARED, NOT TRACED (2026-12-08): since 1aba8a361e the gate runs only the suites of the guards its change set reaches, and it reads that change set with `git diff --name-only <base>` against the working tree, so path-trace rules it whole-tree (it reads what every tracked file holds through the index) and strips its paths, and check:ci-gate-contract's shrink-only whole-tree baseline refuses a new id. The gate is carry-exempt (kind history), so these globs never reuse a result; they only steer ci:quick and --narrow selection. They are the CLI arm's traced set of 2026-11-18 plus what the hook arm reads and that trace never saw: the guard trees and every Python tree SHARED_TREES names (a change under any of them runs the full set), and the runner modules the gate imports for its push base (quick-select.ts, input-hash.ts and the two lib modules input-hash.ts imports).
+    // DECLARED, NOT TRACED (2026-12-08): since 1aba8a361e the gate runs only the suites of the guards its change set reaches, and it reads that change set with `git diff --name-only <base>` against the working tree, so path-trace rules it whole-tree (it reads what every tracked file holds through the index) and strips its paths, and check:ci-gate-contract's shrink-only whole-tree baseline refuses a new id. The gate is carry-exempt (kind history), so these globs never reuse a result; they only steer ci:quick and --narrow selection. They are the CLI arm's traced set of 2026-11-18 plus the runner modules the gate file imports at load for its push base (quick-select.ts, input-hash.ts and the two lib modules input-hash.ts imports). The guard trees SHARED_TREES names are NOT here: only the hook arm reads them (`changeSet` and `scopeGuards` run under `--hook-only`), so they belong to check:ci-guard-mutations-hooks, and naming them here made every hook-guard edit run the CLI arm again (test_gate_guard_mutations_arms.py, worklist #991475b7).
     paths: [
-      '.ci/rediacc_ci/**',
-      '.claude/hooks/**',
-      '.claude/rediacc_hooks/**',
       '.npmrc',
       'package.json',
       'packages/cli/**',
@@ -3860,12 +3857,16 @@ export const GATES: readonly GateSpec[] = [
     mutex: ['tree:repo'],
     writesTree:
       'shares check-guard-mutations.ts with the CLI arm, whose sandbox under packages/cli the static scan sees; the hook arm writes only under os.tmpdir()',
-    // DECLARED, NOT TRACED (2026-12-07). path-trace ran the arm under strace for 4679.7 s, and two suites passed their 600 s timer there (wall 894.8 s against 509.3 s untraced), so the gate exited 1 and the ledger row is a whole-tree verdict that names that reason. Until a trace with GUARD_MUTATIONS_SUITE_TIMEOUT_S raised replaces this set, it is the conservative one: the hook tree with its suites and goldens, the whole .ci tree (the guards import 18 rediacc_ci modules, which load .ci/policy and .ci/config), and the gate's own file and its one import. Carry is not at stake (the carry-exempt row is kind history, so the arm never carries); a missing glob would only fail to SELECT it.
+    // DECLARED, NOT TRACED (2026-12-07). path-trace ran the arm under strace for 4679.7 s, and two suites passed their 600 s timer there (wall 894.8 s against 509.3 s untraced), so the gate exited 1 and the ledger row is a whole-tree verdict that names that reason. Until a trace with GUARD_MUTATIONS_SUITE_TIMEOUT_S raised replaces this set, it is the conservative one: the hook tree with its suites and goldens, the whole .ci tree (the guards import 18 rediacc_ci modules, which load .ci/policy and .ci/config), the gate's own file with its controls import, and the runner modules its change set reads for the push base (quick-select.ts, input-hash.ts and the two lib modules input-hash.ts imports). Carry is not at stake (the carry-exempt row is kind history, so the arm never carries); a missing glob would only fail to SELECT it.
     paths: [
       '.claude/**',
       '.ci/**',
+      'scripts/ci-runner/input-hash.ts',
+      'scripts/ci-runner/quick-select.ts',
       'scripts/gates/check-guard-mutations.ts',
       'scripts/lib/controls.ts',
+      'scripts/lib/entry-point.ts',
+      'scripts/lib/policy-paths.ts',
     ],
     pathsOrigin: 'declared',
     leaves: ['scripts/gates/check-guard-mutations.ts'],

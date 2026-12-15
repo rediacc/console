@@ -3841,9 +3841,6 @@
     ],
     "writesTree": "copies packages/cli sources into packages/cli/.guard-mutations.<pid>.<rand>.tmp and mutates them there",
     "paths": [
-      ".ci/rediacc_ci/**",
-      ".claude/hooks/**",
-      ".claude/rediacc_hooks/**",
       ".npmrc",
       "package.json",
       "packages/cli/**",
@@ -4003,8 +4000,12 @@
     "paths": [
       ".claude/**",
       ".ci/**",
+      "scripts/ci-runner/input-hash.ts",
+      "scripts/ci-runner/quick-select.ts",
       "scripts/gates/check-guard-mutations.ts",
-      "scripts/lib/controls.ts"
+      "scripts/lib/controls.ts",
+      "scripts/lib/entry-point.ts",
+      "scripts/lib/policy-paths.ts"
     ],
     "pathsOrigin": "declared",
     "leaves": [
