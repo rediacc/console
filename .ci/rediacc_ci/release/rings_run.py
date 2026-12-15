@@ -682,7 +682,7 @@ def unreached_reason(
     rerun = "./run.sh enterprise release%s --version %s --company %s" % (flag, version, cid)
     company = next((c for c in read.state.companies if c.id == cid), None)
     if company is None:
-        return "company %s was not deployed: %s" % (cid, decision.reason)
+        return f"company {cid} was not deployed: {decision.reason}; run `{rerun}` once that clears"
     ring = rings.ring_of(company.machines, company.override)
     if company.status == "done":
         return (
@@ -756,6 +756,12 @@ def release(args: argparse.Namespace, world: World) -> int:
                 return 1
         picked = [c for c in decision.companies if not only or c in only]
         if not picked:
+            # stdout just named these companies under a `deploy` decision; say this run leaves them.
+            if reached:
+                _say(
+                    "ring %s: %s left for a run without --company (deployed only %s)"
+                    % (decision.ring, ",".join(decision.companies), ",".join(sorted(reached)))
+                )
             break
         for cid in picked:
             if not _deploy(world, read, cid, version, args.plant_failure or "", args.dry_run):

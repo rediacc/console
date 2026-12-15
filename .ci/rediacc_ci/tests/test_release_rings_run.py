@@ -471,6 +471,31 @@ def test_company_held_by_a_wait_exits_1_naming_the_decision(
     assert "company c00000001 was not deployed: the fast tier soaks until" in err
 
 
+def test_unreached_reason_names_the_command_for_a_company_the_state_does_not_hold() -> None:
+    """Review aba3c9ae.1: the branch for a company missing from the decided state gave the reason with no command."""
+    state = rings.State(version=V, bench_done=True, fast_at=NOW - 8 * D, companies=())
+    read = rings_run.Read(state, {}, {}, {}, {}, [])
+    decision = rings.Decision("wait", "the fast tier soaks until later", ring="fast")
+    got = rings_run.unreached_reason(read, decision, "c00000009", V, bench=True, now=NOW)
+    assert "company c00000009 was not deployed: the fast tier soaks until later" in got
+    assert "./run.sh enterprise release --bench --version %s --company c00000009" % V in got
+
+
+def test_company_deployed_then_names_the_ring_companies_it_leaves(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Review aba3c9ae.2: after the named company deploys, the next round's decision still names the rest of its ring on stdout; the run says it leaves them, as the removed `nothing due` line did."""
+    r = rig(tmp_path)
+    r.plane.add("c00000001", 3)
+    r.plane.add("c00000002", 4)
+    assert r.run("--company", "c00000002") == 0
+    assert r.kids.deployed() == ["c00000002"]
+    err = capsys.readouterr().err
+    assert (
+        "ring small: c00000001 left for a run without --company (deployed only c00000002)" in err
+    ), err
+
+
 def test_company_unknown_is_refused(
     tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
