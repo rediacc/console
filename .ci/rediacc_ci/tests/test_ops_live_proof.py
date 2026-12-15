@@ -435,6 +435,79 @@ def test_an_account_row_after_the_account_commit_asks_no_vm_receipt(bed: Bed) ->
     assert out.row["ladder"] == {"vm": None}
 
 
+def _renet_receipt_then(bed: Bed, edit: Callable[[], object]) -> str:
+    """A renet-phase VERIFIED receipt of the head tree carrying `inputsBy` and `productBy`, then the commit `edit` makes; answers the new head tree."""
+    ident = R.identity(
+        bed.root, ["renet"], renet=lambda r: S.renet_identity(r, read_build=bed.fake.read_build)
+    )
+    tree = ident["tree"]
+    vm_tier.write(
+        bed.root,
+        make_vm(
+            tree=tree,
+            head=ident["head"],
+            inputs=S.inputs(bed.root, tree),
+            inputsBy=S.inputs_by(bed.root, tree),
+            productBy=S.product_by(bed.root, tree),
+            submodules=ident["submodules"],
+            renet=ident["renet"],
+            runId="vmc-product-1",
+        ),
+    )
+    edit()
+    head_tree = R.identity(bed.root, ["renet"])["tree"]
+    assert head_tree != tree
+    return head_tree
+
+
+def _drill_script_edit(bed: Bed) -> None:
+    _write(bed.root, ".ci/rediacc_ci/drills/upgrade_converge.py", "# a later drill\n")
+    _commit(bed.root, "drill script only")
+
+
+def _renet_glob_edit(bed: Bed) -> None:
+    """A console file of the renet phase (the cli-remote surface), not an instrument file."""
+    _write(bed.root, "packages/cli/src/remote/ssh.ts", "export const later = 1;\n")
+    _commit(bed.root, "renet-phase source")
+
+
+def test_a_drill_script_only_edit_keeps_the_ladder_for_the_live_recorder(bed: Bed) -> None:
+    head_tree = _renet_receipt_then(bed, lambda: _drill_script_edit(bed))
+    out = bed.record(bed.request("renet-live", target="hostinger"), admit=vm_tier.admit)
+    assert out.status == R.VERIFIED, out.message
+    assert out.row is not None
+    assert out.row["ladder"] == {
+        "vm": "vmc-product-1",
+        vm_tier.INSTRUMENT_STALE: True,
+        "vm_row": "lp-vm-fixture",
+    }
+    # The guards' own call (no flag) still refuses that tree: a full run is owed before merge.
+    plain = vm_tier.admit(
+        bed.root,
+        head_tree,
+        S.inputs(bed.root, head_tree),
+        {"renet"},
+        inputs_by=S.inputs_by(bed.root, head_tree),
+    )
+    assert (plain.ok, plain.code) == (False, "other-inputs")
+
+
+def test_a_renet_glob_edit_refuses_the_ladder_with_or_without_the_flag(bed: Bed) -> None:
+    head_tree = _renet_receipt_then(bed, lambda: _renet_glob_edit(bed))
+    out = bed.record(bed.request("renet-live", target="hostinger"), admit=vm_tier.admit)
+    assert (out.status, out.code) == (R.NOT_VERIFIED, LP.CODE_LADDER)
+    for flag in (False, True):
+        verdict = vm_tier.admit(
+            bed.root,
+            head_tree,
+            S.inputs(bed.root, head_tree),
+            {"renet"},
+            inputs_by=S.inputs_by(bed.root, head_tree),
+            product_only=flag,
+        )
+        assert not verdict.ok, verdict
+
+
 def test_the_ladder_passes_the_head_trees_per_phase_digests(bed: Bed) -> None:
     admit = _Recorder()
     out = bed.record(bed.request("renet-live", target="hostinger"), admit=admit)

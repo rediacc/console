@@ -1210,6 +1210,48 @@ def test_a_failed_or_not_verified_receipt_never_admits_per_phase(tmp_path: pathl
     assert rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, RENET, inputs_by=BY).code == "not-verified"
 
 
+# INSTRUMENT-STALE ADMISSION (operator ruling ASKED:2026-12-15T11:48Z): a drill-script-only edit moves `inputsBy` but not `productBy`.
+PRODUCT = {"renet": "e1" * 32, "account": "e2" * 32}
+
+
+def test_validate_accepts_product_by_and_refuses_a_partial_one() -> None:
+    assert rc.validate(by_receipt(productBy=dict(PRODUCT))) == []
+    assert any("productBy" in e for e in rc.validate(by_receipt(productBy={"renet": R1})))
+
+
+def test_product_only_admits_on_equal_product_digests_as_instrument_stale(
+    tmp_path: pathlib.Path,
+) -> None:
+    rc.write(tmp_path, by_receipt(productBy=dict(PRODUCT)))
+    got = rc.admit(
+        tmp_path,
+        OTHER_TREE,
+        MOVED_DIGEST,
+        RENET,
+        inputs_by=RENET_MOVED,
+        product_only=True,
+        product_by=PRODUCT,
+    )
+    assert (got.ok, got.code) == (True, rc.INSTRUMENT_STALE), got.message
+    # The guards' call carries no flag, and refuses the same tree.
+    plain = rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, RENET, inputs_by=RENET_MOVED)
+    assert (plain.ok, plain.code) == (False, "other-inputs")
+
+
+def test_product_only_refuses_a_moved_product_digest_and_keeps_the_phase_rule(
+    tmp_path: pathlib.Path,
+) -> None:
+    rc.write(tmp_path, by_receipt(productBy=dict(PRODUCT)))
+    moved = {**PRODUCT, "renet": "f1" * 32}
+    got = rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, RENET, product_only=True, product_by=moved)
+    assert not got.ok
+    rc.write(tmp_path, make(inputsBy=dict(BY), productBy=dict(PRODUCT)))
+    unrun = rc.admit(
+        tmp_path, OTHER_TREE, MOVED_DIGEST, ACCOUNT, product_only=True, product_by=PRODUCT
+    )
+    assert not unrun.ok
+
+
 def by_chain(touched: frozenset[str] = frozenset()) -> rc.Chain:
     digests = {TREE: DIGEST, BASE_TREE: BASE_DIGEST}
     by = {BASE_TREE: {"renet": "c1" * 32, "account": "c2" * 32}}

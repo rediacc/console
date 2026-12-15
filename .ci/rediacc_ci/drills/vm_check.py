@@ -2365,6 +2365,8 @@ class VmCheck:
         self.inputs: str | None = None
         # The per-phase digests `surfaces.inputs_by` gives (agent/plans/PLAN-proof-tree.md D2), None where this tree's surfaces module has no such function.
         self.inputs_by: dict[str, str] | None = None
+        # The per-phase product digests `surfaces.product_by` gives (the phase surfaces without the instrument), recorded as `productBy` so the live recorder can admit a receipt across a drill-script-only edit.
+        self.product_by: dict[str, str] | None = None
         self.run_id = ""
         self.started_at = 0.0
         self.started_mono = 0.0
@@ -2643,6 +2645,8 @@ class VmCheck:
         self.inputs = self.inputs_fn(self.root)
         inputs_by = getattr(trigger, "inputs_by", None)
         self.inputs_by = inputs_by(self.root) if inputs_by is not None else None
+        product_by = getattr(trigger, "product_by", None)
+        self.product_by = product_by(self.root) if product_by is not None else None
         self._read_account()
         self._note_old_receipts()
         previous = self._install_signals()
@@ -5523,6 +5527,7 @@ class VmCheck:
             "inputs": self.inputs,
             # Absent when `surfaces.inputs_by` is not there or gave nothing (None or an empty map): a receipt without `inputsBy` is judged whole-tier (D2).
             **({"inputsBy": self.inputs_by} if self.inputs_by else {}),
+            **({receipt_mod.PRODUCT_BY: self.product_by} if self.product_by else {}),
             "surfaces": surfaces,
             "submodules": {
                 trigger.RENET_SUBMODULE: {

@@ -947,6 +947,17 @@ def inputs_by(root: pathlib.Path, tree: str | None = None) -> dict[str, str] | N
     return out
 
 
+def product_by(root: pathlib.Path, tree: str | None = None) -> dict[str, str] | None:
+    """The per-phase PRODUCT digest: `{phase: digest}` over each VM phase's surfaces alone, with no instrument file, of `tree` or of the worktree when `tree` is None. A commit that edits only `tiers.vm.instrument` files (the drill scripts) keeps every product digest, so the live recorder may still admit a receipt for it (`vm_tier.admit(..., product_only=True)`). None when any one digest cannot be computed."""
+    out: dict[str, str] = {}
+    for phase in SIDES:
+        digest = inputs(root, tree, MAP.phases[phase], ())
+        if not digest:
+            return None
+        out[phase] = digest
+    return out
+
+
 def owns_sides(globs: Iterable[str]) -> frozenset[str]:
     """The VM phases a plan's or box's `Owns:` globs charge: the phases of every surface they hit (`owns_surfaces`) plus the phases of every instrument file they overlap. Empty when they reach no VM phase."""
     owns = list(globs)

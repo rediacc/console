@@ -456,23 +456,25 @@ def full_receipt(tree, sha):
 
 
 def ladder_admit(tree, main, phases):
-    """`(ok, text)`: whether a VM receipt admits the snapshot tree for `phases`, by the recorder's own call (`vm_tier.admit` with the tree's whole-tier and per-phase digests, live_proof.record). The proof tree's receipts are read first; when they refuse and the main checkout holds an admitting receipt, that receipt is copied into the proof tree's receipt folder as its `<tree>.json` archive, where the recorder running there reads it, and the proof tree is judged again."""
+    """`(ok, text)`: whether a VM receipt admits the snapshot tree for `phases`, by the recorder's own call (`vm_tier.admit` with the tree's whole-tier and per-phase digests and `product_only`, live_proof.record), so a drill-script-only edit keeps the ladder admitted as the recorder keeps it. The proof tree's receipts are read first; when they refuse and the main checkout holds an admitting receipt, that receipt is copied into the proof tree's receipt folder as its `<tree>.json` archive, where the recorder running there reads it, and the proof tree is judged again."""
     root = pathlib.Path(tree)
     head_tree = head_tree_of(root)
     if not head_tree:
         return False, "cannot-judge: %s has no HEAD tree" % root
     digest, by = S.inputs(root, head_tree), S.inputs_by(root, head_tree)
-    verdict = vm_tier.admit(root, head_tree, digest, phases, inputs_by=by)
+    verdict = vm_tier.admit(root, head_tree, digest, phases, inputs_by=by, product_only=True)
     text = "%s: %s" % (verdict.code, verdict.message)
     if verdict.ok:
         return True, text
-    other = vm_tier.admit(pathlib.Path(main), head_tree, digest, phases, inputs_by=by)
+    other = vm_tier.admit(
+        pathlib.Path(main), head_tree, digest, phases, inputs_by=by, product_only=True
+    )
     receipt = other.receipt if other.ok else None
     if not (isinstance(receipt, dict) and receipt.get("tree")):
         return False, text
     data = json.dumps(receipt, indent=2, sort_keys=True) + "\n"
     R.write_atomic(vm_tier.receipt_dir(root) / ("%s.json" % receipt["tree"]), data)
-    again = vm_tier.admit(root, head_tree, digest, phases, inputs_by=by)
+    again = vm_tier.admit(root, head_tree, digest, phases, inputs_by=by, product_only=True)
     note = "%s: %s (receipt %s read from %s)" % (
         again.code,
         again.message,

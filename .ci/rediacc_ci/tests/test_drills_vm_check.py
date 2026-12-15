@@ -6286,6 +6286,20 @@ def test_a_receipt_has_no_inputs_by_when_the_function_gives_nothing(
     assert "inputsBy" not in receipt, receipt.get("inputsBy")
 
 
+def test_a_receipt_carries_product_by_beside_inputs_by(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """INSTRUMENT-STALE ADMISSION: the receipt records `surfaces.product_by` as `productBy`, so the live recorder can admit it across a drill-script-only edit."""
+    product = {"renet": "3" * 64, "account": "4" * 64}
+    monkeypatch.setattr(vm_check.trigger, "product_by", lambda _root: dict(product))
+    rc, out, receipt = run_check(tmp_path, make_world(tmp_path))
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt[vm_check.receipt_mod.PRODUCT_BY] == product
+    monkeypatch.setattr(vm_check.trigger, "product_by", lambda _root: None)
+    _rc, _out, bare = run_check(tmp_path, make_world(tmp_path))
+    assert vm_check.receipt_mod.PRODUCT_BY not in bare
+
+
 def test_kept_clone_dir_follows_the_ci_quick_formula(tmp_path: pathlib.Path) -> None:
     live = tmp_path / "live"
     live.mkdir()

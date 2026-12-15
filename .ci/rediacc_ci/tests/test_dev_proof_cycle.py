@@ -1250,7 +1250,9 @@ def test_the_ladder_reads_the_main_checkouts_receipt_into_the_proof_tree(tmp_pat
     receipt = {"tree": "d" * 40, "runId": "vm-1", "status": "VERIFIED"}
     seen = []
 
-    def admit(root, head_tree, digest, phases, *, inputs_by=None):
+    def admit(root, head_tree, digest, phases, *, inputs_by=None, product_only=False):
+        # The ladder judges as the recorder does: with `product_only` (instrument-stale admission).
+        assert product_only is True
         seen.append((root, head_tree, digest, frozenset(phases), inputs_by))
         if root == main:
             return Verdict(True, "ok", "VERIFIED receipt vm-1 covers the renet phase", receipt)

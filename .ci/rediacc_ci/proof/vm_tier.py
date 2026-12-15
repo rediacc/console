@@ -34,6 +34,8 @@ A NARROWED PAIR (operator ruling ASKED:2026-12-09T08:20Z, worklist #a618a72d). T
 
 THE `vm_legs` SETTING (agent/plans/PLAN-local-load-github-feed.md R3, box LG5). agent/plans/QUEUE.md `## Settings` holds `vm_legs: local|compare|github` (default `github`, `wl_planqueue.VM_LEGS`), and a receipt may record what the run did with its external legs as `vmLegs` (`VM_LEGS`): `{mode, deferred: [{area, leg, ciJobs, command}], compared: [{area, leg, ciJobs}]}`. Under `github` vm:check skips each external leg (`X.<leg>`, `EXTERNAL_ROW`) of a touched area and records it as deferred, with the GitHub e2e jobs its area maps to (`ci_jobs` in .ci/config/proof-tiers.json) and the local reproduction command `npm run vm:check -- --commit <sha> --only <leg>`; such a leg does not keep the run from VERIFIED. Under `compare` the legs run locally and are listed in `compared`; under `local` both lists are empty. `admit(..., stand_in=...)` is how the ready flip and the merge read a deferred leg: `stand_in(receipt)` names why the deferred legs are not stood in for ("" admits), and an otherwise admitting receipt then refuses `legs-deferred`. `stand_in_refusal` is that judgement over the head's GitHub job states (`job_states`): every mapped job green stands in; a red or unfinished job refuses; a mapped job that did not run on the head (change selection skipped it) refuses by naming the local leg and its command, so the flip falls back to the local run instead of waiting on a job that will never run. The push guard passes no `stand_in`: GitHub CI runs only after a push, so a deferred leg is judged at the ready flip and the merge, never at the push. A deferred leg is repaired by its own `--only` run: `merge_refusal` admits a run naming only deferred legs into the VERIFIED (or FAILED) receipt of its tree, and the merged receipt no longer defers them.
 
+INSTRUMENT-STALE ADMISSION (operator ruling ASKED:2026-12-15T11:48Z). A receipt may also record `productBy` (`surfaces.product_by`: one digest per VM phase over that phase's surfaces alone, no `tiers.vm.instrument` file). `admit(..., product_only=True)` admits a VERIFIED receipt the inputs refuse (`other-inputs`) when its product digests equal the judged tree's on every charged side and the receipt is otherwise sound for those sides, with the code `instrument-stale`: only drill scripts moved since the run. A receipt without `productBy` takes no such admission. Only the live recorder (`live_proof.record`) and the proof cycle's ladder judge pass the flag, and the row's ladder records `instrument-stale`; the push, ready-flip and merge guards never pass it, so a full run is still owed before merge.
+
 PER-PHASE ADMISSION (agent/plans/PLAN-proof-tree.md D2). A receipt may record `inputsBy` (`surfaces.inputs_by`: one digest per VM phase over that phase's surfaces and its own instrument) beside the whole-tier `inputs`. `admit(..., inputs_by=...)` takes the judged tree's per-phase digests, and a receipt then also matches when every CHARGED side (`sides`, at least one) has an equal `inputsBy` digest (`receipt.phase_inputs_match`), so an account-only commit no longer voids a receipt for a renet-only push, box or live row. A receipt without `inputsBy`, a judge that passes none, or an empty `sides` is judged on the tree and the whole-tier `inputs` alone, as before. A receipt that matches on its charged phases but did not run one of them reads as `phase-missing`, so THE VERIFIED CHAIN rescues it exactly as it rescues a same-tree receipt: a would-be `other-inputs` reaches the chain only when every charged phase matches. `Chain.digest_by` carries the per-phase digests of each base tree down the chain.
 """
 
@@ -61,6 +63,10 @@ FAILED = R.FAILED
 NOT_VERIFIED = R.NOT_VERIFIED
 STATUSES = R.STATUSES
 SIDES = S.SIDES
+# The per-phase product digests (`surfaces.product_by`), recorded beside `inputsBy` (module docstring, INSTRUMENT-STALE ADMISSION).
+PRODUCT_BY = "productBy"
+# The code of an admission on the product digests alone: the receipt's drill scripts are older than the tree's.
+INSTRUMENT_STALE = "instrument-stale"
 Verdict = R.Verdict
 CACHE_DIR = ".ci/cache/vm-check"
 LATEST = "receipt.json"
@@ -163,6 +169,16 @@ def _sides_errors(trigger: object) -> list[str]:
     return []
 
 
+def _product_by_errors(receipt: dict[str, Any]) -> list[str]:
+    """Every way the optional `productBy` departs from `{phase: sha256}` over exactly the VM phases (the `inputsBy` shape)."""
+    if receipt.get(PRODUCT_BY) is None:
+        return []
+    return [
+        e.replace(R.INPUTS_BY, PRODUCT_BY)
+        for e in R.inputs_by_errors({R.INPUTS_BY: receipt[PRODUCT_BY]})
+    ]
+
+
 def validate(receipt: object) -> list[str]:
     """Every way `receipt` departs from schema 3, empty when it is well formed."""
     errors = R.envelope_errors(receipt)
@@ -210,6 +226,7 @@ def validate(receipt: object) -> list[str]:
     errors.extend(_merged_errors(receipt))
     errors.extend(_paired_errors(receipt))
     errors.extend(R.inputs_by_errors(receipt))
+    errors.extend(_product_by_errors(receipt))
     errors.extend(_legs_errors(receipt))
     errors.extend(_vm_legs_errors(receipt))
     return errors
@@ -1190,12 +1207,16 @@ def admit(
     *,
     inputs_by: Mapping[str, str | None] | None = None,
     stand_in: Callable[[dict[str, Any]], str] | None = None,
+    product_only: bool = False,
+    product_by: Mapping[str, str | None] | None = None,
 ) -> Verdict:
     """The guard's verdict for pushing `tree` whose trigger digest is `inputs_digest` and whose trigger hits fall on `sides`.
 
     `inputs_by` is the tree's per-phase digests (`surfaces.inputs_by`); with it a receipt whose `inputsBy` equals them on every charged side matches as a tree match does (module docstring, PER-PHASE ADMISSION). Without it, every receipt is judged whole-tier.
 
     `stand_in`, given by the ready flip and the merge, judges the legs an admitting receipt deferred under `vm_legs=github` (module docstring, THE `vm_legs` SETTING): a non-empty answer turns that receipt's admission into `legs-deferred`, on every link of a VERIFIED chain. Without it a deferred leg is no refusal.
+
+    `product_only`, given only by the live recorder and the proof cycle's ladder judge, then admits a VERIFIED candidate the inputs refuse when its product digests equal the tree's (`product_by`, default `surfaces.product_by` of `tree`) on every charged side, with the code `instrument-stale` (module docstring, INSTRUMENT-STALE ADMISSION).
 
     Any candidate that admits wins. With a `chain`, a VERIFIED candidate that is `phase-missing` is judged again through its `trigger.verifiedBase` (module docstring, THE VERIFIED CHAIN), and that verdict replaces its own. Otherwise the refusal comes from the first candidate: the tree's own archive, then the latest receipt, then the newest other archives.
     """
@@ -1208,6 +1229,10 @@ def admit(
     for verdict in verdicts:
         if verdict.ok:
             return verdict
+    if product_only:
+        stale = _instrument_stale(root, tree, candidates, verdicts, sides, product_by, stand_in)
+        if stale is not None:
+            return stale
     if chain is not None:
         for n, (receipt, verdict) in enumerate(zip(candidates, verdicts, strict=True)):
             if verdict.code != "phase-missing":
@@ -1221,6 +1246,43 @@ def admit(
                 return chained
             verdicts[n] = chained
     return verdicts[0]
+
+
+def _instrument_stale(
+    root: pathlib.Path,
+    tree: str,
+    candidates: Sequence[dict[str, Any]],
+    verdicts: Sequence[Verdict | None],
+    sides: Collection[str],
+    product_by: Mapping[str, str | None] | None,
+    stand_in: Callable[[dict[str, Any]], str] | None,
+) -> Verdict | None:
+    """The first `other-inputs` candidate whose product digests equal the tree's on every charged side and that admits as a same-tree receipt for `sides` (phases run, identity sound), as an `instrument-stale` admission; None when none does."""
+    charged = [s for s in SIDES if s in sides]
+    if not charged:
+        return None
+    mine = product_by if product_by is not None else S.product_by(root, tree)
+    if not mine or not all(mine.get(s) for s in charged):
+        return None
+    for receipt, verdict in zip(candidates, verdicts, strict=True):
+        if verdict is None or verdict.code != "other-inputs":
+            continue
+        recorded = receipt.get(PRODUCT_BY)
+        if not isinstance(recorded, dict) or _product_by_errors(receipt):
+            continue
+        if any(recorded.get(s) != mine.get(s) for s in charged):
+            continue
+        same = _stood_in(_judge(receipt, str(receipt["tree"]), None, sides), stand_in)
+        if same is None or not same.ok:
+            continue
+        return Verdict(
+            True,
+            INSTRUMENT_STALE,
+            "VERIFIED receipt %s (tree %s) covers the %s product inputs of tree %s; only drill scripts (tiers.vm.instrument) moved since, so a full run is still owed before merge"
+            % (receipt["runId"], str(receipt["tree"])[:12], " and ".join(charged), tree[:12]),
+            receipt,
+        )
+    return None
 
 
 def _stood_in(
