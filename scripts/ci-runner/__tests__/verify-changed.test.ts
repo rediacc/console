@@ -628,7 +628,7 @@ check(
     ranWith.length = 0;
     const hop = await runPytest([C], soon(), 'HEAD', hopIo(60));
     check(
-      'runPytest: one-hop importers past the cap run the cap\'s worth, rc 0 not skipped, and the note counts the rest',
+      "runPytest: one-hop importers past the cap run the cap's worth, rc 0 not skipped, and the note counts the rest",
       hop.rc === 0 &&
         !hop.skipped &&
         ranWith.length === 1 &&
@@ -639,10 +639,7 @@ check(
     const empty = await runPytest([C], soon(), 'HEAD', hopIo(0));
     check(
       'runPytest: an empty selection is rc 1 naming the file, never a skipped pass, and runs nothing',
-      empty.rc === 1 &&
-        !empty.skipped &&
-        (empty.note ?? '').includes(C) &&
-        ranWith.length === 0
+      empty.rc === 1 && !empty.skipped && (empty.note ?? '').includes(C) && ranWith.length === 0
     );
     const hubOwn = ['tests/test_changed_a.py', 'tests/test-changed_b.py'];
     const lookalike = 'tests/test-changedkeys.py';

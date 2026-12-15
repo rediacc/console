@@ -1236,7 +1236,8 @@ export function narrowPytest(
   const hopRest = byName(hop.keys());
   const candidates = [...own.slice().sort((a, b) => a.localeCompare(b)), ...rest, ...hopRest];
   const files = candidates.slice(0, cap);
-  if (files.length === 0) return { kind: 'too-broad', count: Math.max(count, both.size), file, own };
+  if (files.length === 0)
+    return { kind: 'too-broad', count: Math.max(count, both.size), file, own };
   const why = Object.fromEntries(
     files.map((t) => [t, direct.get(t) ?? hop.get(t) ?? `named test_${stem}*.py`])
   );
