@@ -1258,7 +1258,13 @@ function controlToneAndMeasure(): void {
     diagram: {
       legend: [
         { tone: 'warning', text: 'Secret values in tool output' },
-        { tone: 'muted', mark: 'arrow', line: 'dashed', empty: 'no-access', text: 'Blocked by policy' },
+        {
+          tone: 'muted',
+          mark: 'arrow',
+          line: 'dashed',
+          empty: 'no-access',
+          text: 'Blocked by policy',
+        },
       ],
     },
     other: { tone: 'warning', speed: '64 ms', sentence: 'Copied in 64 ms, finishing setup' },
@@ -1268,7 +1274,13 @@ function controlToneAndMeasure(): void {
       legend: [
         { tone: 'warning', text: 'Geheime Werte in der Tool-Ausgabe' },
         // mark/line/empty stay English (lookup keys); text is left in English on purpose and must be reported
-        { tone: 'muted', mark: 'arrow', line: 'dashed', empty: 'no-access', text: 'Blocked by policy' },
+        {
+          tone: 'muted',
+          mark: 'arrow',
+          line: 'dashed',
+          empty: 'no-access',
+          text: 'Blocked by policy',
+        },
       ],
     },
     other: { tone: 'warning', speed: '64 ms', sentence: 'Copied in 64 ms, finishing setup' },

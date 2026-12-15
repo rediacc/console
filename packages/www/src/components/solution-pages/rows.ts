@@ -28,14 +28,7 @@ export type RowPicture =
   | ({ kind: 'run' } & StillPicture);
 
 export type LegendTone =
-  | 'muted'
-  | 'original'
-  | 'fork'
-  | 'progress'
-  | 'warning'
-  | 'waiting'
-  | 'done'
-  | 'failed';
+  'muted' | 'original' | 'fork' | 'progress' | 'warning' | 'waiting' | 'done' | 'failed';
 
 /** A legend item: its tone, its words and, for a kit scene, the line style its role is drawn with. */
 export type LegendItem = {

@@ -16,8 +16,7 @@ import { createTranslator } from '../../i18n/utils';
 import type { StillPicture } from '../live/home-acts';
 
 export type MechanismPicture =
-  | ({ kind: 'run' } & StillPicture)
-  | { kind: 'diagram'; slug: string; diagramKey: string };
+  ({ kind: 'run' } & StillPicture) | { kind: 'diagram'; slug: string; diagramKey: string };
 
 export interface PageMechanism {
   note: string;

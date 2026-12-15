@@ -7,8 +7,7 @@ import type { SampleChat } from '../../data/sample-chats';
 
 /** A solution page's chat file: a full chat, or a ref to a chat of the parent folder with the page's own intent. */
 type SolutionFile =
-  | SampleChat
-  | { slug: string; ref: string; intent: NonNullable<SampleChat['intent']> };
+  SampleChat | { slug: string; ref: string; intent: NonNullable<SampleChat['intent']> };
 
 // Validated by src/data/sample-chats/solutions/__tests__ (the shapes and every command), so not parsed again here. A sector page's chat (/<lang>/industries/<slug>) lives in sectors/, one file per sector, takes the same two shapes and passes the same tests; no slug is in both folders.
 const SOLUTION_FILES = {
