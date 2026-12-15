@@ -1,0 +1,302 @@
+/**
+ * DORA clocks (D3 of PLAN-dora-incident-reporting), Commission Delegated Regulation (EU)
+ * 2025/301 Art. 5:
+ *  - initial: 4 hours from classification as major and at most 24 hours after awareness;
+ *    when classification comes after those 24 hours, 4 hours from classification (5(1)(a), 5(2));
+ *  - intermediate: 72 hours after the initial submission, and an update without undue
+ *    delay once regular activities are recovered (5(1)(b));
+ *  - final: one calendar month after the latest intermediate report (5(1)(c));
+ *  - a due instant on a weekend day or public holiday of the entity's Member State moves to
+ *    12:00 local on the next working day (5(4)), except initial and intermediate for entities
+ *    the relief does not reach (5(5), 5(6)), which the org marks `strictDeadlines`; the final
+ *    report always has it.
+ * The strict instant always comes first on a clock, the relaxed one beside it with its rule.
+ * Pure: every instant is derived from the input. `now` only decides the state.
+ */
+import { z } from 'zod';
+import { CALENDAR_CODES, loadCalendar, resolveHolidays } from '../../calendars/index.js';
+import { addCalendarMonth } from '../../clocks.js';
+import type {
+  RegimeClock,
+  RegimeClockInput,
+  RegimeClockState,
+  RegimeSubmission,
+} from '../types.js';
+
+const HOUR_MS = 3_600_000;
+
+/** Capital-city time zone of each bundled calendar state. */
+const ZONES: Readonly<Record<string, string>> = {
+  AT: 'Europe/Vienna',
+  BE: 'Europe/Brussels',
+  BG: 'Europe/Sofia',
+  CY: 'Asia/Nicosia',
+  CZ: 'Europe/Prague',
+  DE: 'Europe/Berlin',
+  DK: 'Europe/Copenhagen',
+  EE: 'Europe/Tallinn',
+  ES: 'Europe/Madrid',
+  FI: 'Europe/Helsinki',
+  FR: 'Europe/Paris',
+  GR: 'Europe/Athens',
+  HR: 'Europe/Zagreb',
+  HU: 'Europe/Budapest',
+  IE: 'Europe/Dublin',
+  IS: 'Atlantic/Reykjavik',
+  IT: 'Europe/Rome',
+  LI: 'Europe/Vaduz',
+  LT: 'Europe/Vilnius',
+  LU: 'Europe/Luxembourg',
+  LV: 'Europe/Riga',
+  MT: 'Europe/Malta',
+  NL: 'Europe/Amsterdam',
+  NO: 'Europe/Oslo',
+  PL: 'Europe/Warsaw',
+  PT: 'Europe/Lisbon',
+  RO: 'Europe/Bucharest',
+  SE: 'Europe/Stockholm',
+  SI: 'Europe/Ljubljana',
+  SK: 'Europe/Bratislava',
+};
+
+const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** Org and incident settings of the DORA regime. */
+export const DoraSettingsSchema = z.strictObject({
+  /** ISO 3166 alpha-2 of the entity's Member State; one of the bundled calendars. */
+  memberState: z
+    .string()
+    .refine((c) => CALENDAR_CODES.includes(c), 'no holiday calendar for this state')
+    .optional(),
+  entityType: z
+    .enum([
+      'financial_entity',
+      'credit_institution',
+      'central_counterparty',
+      'trading_venue',
+      'nis2_entity',
+    ])
+    .optional(),
+  /** True when Art. 5(5) or 5(6) removes the relief for the initial and intermediate reports. */
+  strictDeadlines: z.boolean().default(false),
+  contactAddress: z.string().email().optional(),
+  holidayOverride: z
+    .strictObject({ add: z.array(IsoDate).optional(), remove: z.array(IsoDate).optional() })
+    .optional(),
+});
+export type DoraSettings = z.infer<typeof DoraSettingsSchema>;
+
+interface LocalParts {
+  date: string;
+  offsetMs: number;
+}
+
+function localParts(ms: number, zone: string): LocalParts {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: zone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(ms));
+  const p: Record<string, string> = {};
+  for (const part of parts) p[part.type] = part.value;
+  const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+  return { date: `${p.year}-${p.month}-${p.day}`, offsetMs: asUtc - Math.floor(ms / 1000) * 1000 };
+}
+
+/** The UTC instant of 12:00 wall time on an ISO date in the zone (noon never falls in a DST gap). */
+function noonLocal(date: string, zone: string): number {
+  const guess = Date.parse(`${date}T12:00:00Z`);
+  const first = guess - localParts(guess, zone).offsetMs;
+  return guess - localParts(first, zone).offsetMs;
+}
+
+function nextDate(date: string): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + 24 * HOUR_MS).toISOString().slice(0, 10);
+}
+
+interface Relief {
+  relaxedDue: string;
+  relaxedRule: string;
+}
+
+/** The relaxed instant when `strictMs` falls on a non-working local day, else undefined. */
+function relief(strictMs: number, s: DoraSettings, final: boolean): Relief | undefined {
+  const cc = s.memberState;
+  const zone = cc ? ZONES[cc] : 'UTC';
+  let date = localParts(strictMs, zone).date;
+  const noYearData = new Set<string>();
+  const working = (d: string): boolean => {
+    const day = new Date(`${d}T00:00:00Z`).getUTCDay();
+    if (day === 0 || day === 6) return false;
+    if (!cc) return true;
+    const h = resolveHolidays(cc, Number(d.slice(0, 4)), s.holidayOverride ?? {});
+    if (h.weekendsOnly) noYearData.add(d.slice(0, 4));
+    return !h.dates.has(d);
+  };
+  if (working(date)) return undefined;
+  do date = nextDate(date);
+  while (!working(date));
+  const where = cc ? `${cc} (${zone}), calendar retrieved ${loadCalendar(cc).retrievedAt}` : 'UTC';
+  const years = [...noYearData].sort();
+  const note = years.length > 0 ? `; no holiday data for ${years.join(', ')}, weekends only` : '';
+  const who = final ? 'final report' : 'not strict';
+  return {
+    relaxedDue: new Date(noonLocal(date, zone)).toISOString(),
+    relaxedRule: `Art. 5(4) 2025/301 (${who}): 12:00 on the next working day, ${where}${note}`,
+  };
+}
+
+function latest(subs: readonly RegimeSubmission[], stage: string): string | undefined {
+  let best: string | undefined;
+  for (const s of subs) {
+    if (s.stage === stage && (best === undefined || Date.parse(s.submittedAt) > Date.parse(best))) {
+      best = s.submittedAt;
+    }
+  }
+  return best;
+}
+
+function earliest(subs: readonly RegimeSubmission[], stage: string): string | undefined {
+  let best: string | undefined;
+  for (const s of subs) {
+    if (s.stage === stage && (best === undefined || Date.parse(s.submittedAt) < Date.parse(best))) {
+      best = s.submittedAt;
+    }
+  }
+  return best;
+}
+
+function instant(iso: string): number {
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) throw new RangeError(`not an instant: ${iso}`);
+  return ms;
+}
+
+function timeState(dueMs: number, now: Date, soonHours: number): RegimeClockState {
+  const left = dueMs - now.getTime();
+  if (left < 0) return 'overdue';
+  return left <= soonHours * HOUR_MS ? 'due_soon' : 'pending';
+}
+
+interface Built {
+  stage: string;
+  strictMs: number;
+  anchor: string;
+  final: boolean;
+  soonHours: number;
+  /** A state that replaces the time-based one (met, not_started, update_due). */
+  fixed?: RegimeClockState;
+  /** An unclassified initial clock is a cap, never overdue. */
+  neverOverdue?: boolean;
+  noRelief?: boolean;
+}
+
+function finish(b: Built, s: DoraSettings, now: Date): RegimeClock {
+  const strictDue = new Date(b.strictMs).toISOString();
+  const reliefApplies = !b.noRelief && (b.final || !s.strictDeadlines);
+  const r = reliefApplies ? relief(b.strictMs, s, b.final) : undefined;
+  const effective = r ? Date.parse(r.relaxedDue) : b.strictMs;
+  let state = b.fixed ?? timeState(effective, now, b.soonHours);
+  if (b.neverOverdue && state === 'overdue') state = 'pending';
+  // Key order is the contract: the strict instant is listed first.
+  if (!r) return { stage: b.stage, strictDue, anchor: b.anchor, state };
+  return {
+    stage: b.stage,
+    strictDue,
+    relaxedDue: r.relaxedDue,
+    relaxedRule: r.relaxedRule,
+    anchor: b.anchor,
+    state,
+  };
+}
+
+export function doraClocks(input: RegimeClockInput): RegimeClock[] {
+  const s = DoraSettingsSchema.parse(input.settings ?? {});
+  const subs = input.submissions ?? [];
+  const awareMs = instant(input.awareAt);
+  const cap = awareMs + 24 * HOUR_MS;
+
+  // Initial (Art. 5(1)(a) and 5(2)).
+  let initialMs = cap;
+  let initialAnchor = 'awareness';
+  if (input.classifiedAt) {
+    const classified = instant(input.classifiedAt);
+    const fromClass = classified + 4 * HOUR_MS;
+    if (classified - awareMs > 24 * HOUR_MS || fromClass <= cap) {
+      initialMs = fromClass;
+      initialAnchor = 'classification';
+    }
+  }
+  const initialSub = earliest(subs, 'initial');
+  const initial = finish(
+    {
+      stage: 'initial',
+      strictMs: initialMs,
+      anchor: initialAnchor,
+      final: false,
+      soonHours: 1,
+      fixed: initialSub ? 'met' : undefined,
+      neverOverdue: !input.classifiedAt && !initialSub,
+    },
+    s,
+    input.now
+  );
+
+  // Intermediate (Art. 5(1)(b)): 72 hours after the initial submission.
+  const interSub = latest(subs, 'intermediate');
+  const interBaseMs = initialSub ? instant(initialSub) : initialMs;
+  const interMs = interBaseMs + 72 * HOUR_MS;
+  const recovered = input.recoveredAt ? instant(input.recoveredAt) : undefined;
+  const updateDue =
+    interSub !== undefined && recovered !== undefined && recovered > instant(interSub);
+  const intermediate =
+    updateDue && recovered !== undefined
+      ? finish(
+          {
+            stage: 'intermediate',
+            strictMs: recovered,
+            anchor: 'recovery',
+            final: false,
+            soonHours: 6,
+            fixed: 'update_due',
+            noRelief: true,
+          },
+          s,
+          input.now
+        )
+      : finish(
+          {
+            stage: 'intermediate',
+            strictMs: interMs,
+            anchor: initialSub ? 'initial' : 'initial_due',
+            final: false,
+            soonHours: 6,
+            fixed: interSub ? 'met' : initialSub ? undefined : 'not_started',
+          },
+          s,
+          input.now
+        );
+
+  // Final (Art. 5(1)(c)): one month after the latest intermediate report.
+  const finalSub = latest(subs, 'final');
+  const finalBase = interSub ?? new Date(interMs).toISOString();
+  const final = finish(
+    {
+      stage: 'final',
+      strictMs: instant(addCalendarMonth(finalBase)),
+      anchor: interSub ? 'intermediate' : 'intermediate_due',
+      final: true,
+      soonHours: 6,
+      fixed: finalSub ? 'met' : interSub ? undefined : 'not_started',
+    },
+    s,
+    input.now
+  );
+
+  return [initial, intermediate, final];
+}

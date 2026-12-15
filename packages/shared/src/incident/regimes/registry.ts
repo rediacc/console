@@ -1,3 +1,4 @@
+import { DORA_REGIME } from './dora/regime.js';
 import { NIS2_REGIME } from './nis2/regime.js';
 import type { RegimeDefinition } from './types.js';
 
@@ -5,6 +6,7 @@ export const DEFAULT_REGIME = 'nis2';
 
 export const REGIMES: Readonly<Record<string, RegimeDefinition>> = {
   [NIS2_REGIME.id]: NIS2_REGIME,
+  [DORA_REGIME.id]: DORA_REGIME,
 };
 
 /** The registered regime, or undefined for an unknown id (callers answer 400). */
