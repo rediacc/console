@@ -1624,3 +1624,51 @@ def test_a_hand_resolved_read_failure_enters_the_rebased_tips_it_discards(tmp_pa
     replaced = record_of(repo, "r")[lease.REFRESH_REPLACED]
     assert set(replaced) == {".", SUB}
     assert all(heads[key] not in replaced[key] for key in replaced)
+
+
+def _shared_refresh(tmp_path, monkeypatch, live_path, rc=0):
+    """A lease cut, then a live commit writing `live_path`, then an in-process refresh with the build and the re-seed stood in. Returns the refresh's lines (or the error it raised) and the trees the build was asked to run in."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    spike.write(repo.root / live_path, "export const x = 1;\n")
+    spike.commit_all(repo.root, "console: live %s" % live_path)
+    built: list[pathlib.Path] = []
+    monkeypatch.setattr(refresh_mod, "RESEED", lambda *_a: None)
+    monkeypatch.setenv("REDIACC_LAND_LOCK_WAIT", "0")
+
+    def build(where):
+        built.append(pathlib.Path(where))
+        return rc, "planted build output"
+
+    monkeypatch.setattr(refresh_mod, "REBUILD", build)
+    return repo, tree, built
+
+
+def test_refresh_that_moves_shared_source_rebuilds_the_shared_dist(tmp_path, monkeypatch):
+    """2026-12-15: a refresh moved packages/shared/src under a lease and built nothing, so the floor failed on a stale contract hash. A move touching that source runs the build in the lease tree once."""
+    repo, tree, built = _shared_refresh(tmp_path, monkeypatch, "packages/shared/src/x.ts")
+    lines = refresh_mod.refresh(repo.root, "r")
+    assert built == [tree]
+    assert any("rebuilt packages/shared/dist" in line for line in lines), lines
+    assert (tree / "packages/shared/src/x.ts").is_file()
+
+
+def test_refresh_that_leaves_shared_source_alone_builds_nothing(tmp_path, monkeypatch):
+    """Control: a move touching no packages/shared/src path (shared's own package.json included) runs no build."""
+    repo, tree, built = _shared_refresh(tmp_path, monkeypatch, "packages/shared/package.json")
+    lines = refresh_mod.refresh(repo.root, "r")
+    assert built == []
+    assert not any("rebuilt" in line for line in lines), lines
+    assert (tree / "packages/shared/package.json").is_file()
+
+
+def test_refresh_whose_shared_rebuild_fails_says_so_and_exits_non_zero(tmp_path, monkeypatch):
+    """A failed build is never silent: the refresh raises naming the exit code and the command to rerun, and the lease stays on the tip it moved to."""
+    repo, tree, built = _shared_refresh(tmp_path, monkeypatch, "packages/shared/src/x.ts", rc=2)
+    tip = spike.must(repo.root, "rev-parse", "HEAD")
+    with pytest.raises(
+        lease.LeaseRefusedError, match=r"exited 2 in the lease.*packages/shared/dist is stale"
+    ):
+        refresh_mod.refresh(repo.root, "r")
+    assert built == [tree]
+    assert spike.must(tree, "rev-parse", "HEAD") == tip

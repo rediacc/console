@@ -61,6 +61,11 @@ LAND_POLL = 0.5
 SLEEP = time.sleep
 # The re-seed a refresh runs for a slimmed lease; None is the real `lease-seed.ts --deps`, and a test sets a stand-in.
 RESEED = None
+# A REFRESH THAT MOVES `packages/shared/src` LEAVES THE LEASE'S SHARED DIST STALE (2026-12-15). The seed builds or copies `packages/shared/dist` once, at the cut; a refresh moved the source under it and built nothing, so the floor's argv-acceptance and mcp-registry checks failed on a stale contract hash in two leases until `npm run build:packages` was run by hand. So a refresh whose console tree changed any path under SHARED_SRC runs REBUILD_ARGV in the lease (the shared package and its one dependant, as the root `build:packages` script names them), and a failed build fails the refresh. REBUILD is the stand-in a test sets; None runs REBUILD_ARGV.
+SHARED_SRC = "packages/shared/src"
+REBUILD_ARGV = ("npm", "run", "build:packages")
+REBUILD_TIMEOUT_S = 900
+REBUILD = None
 
 
 class RefreshStoppedError(lease.LeaseRefusedError):
@@ -769,9 +774,10 @@ def refresh(root, lease_id, mode=""):
     record["base"] = {key: new for key, _t, _s, _o, new in targets}
     lease._write_record(root, record)
     done = ["refreshed %s onto %s (%d tree(s))" % (lease_id, new_tip, len(targets))]
+    console_tree = trees[lease.CONSOLE]
     # A slimmed lease (`gc --slim`) gets its dependencies back here: a refresh is how a lease is readied for more work.
     try:
-        return done + lease_slim.ensure_seeded(root, lease_id, seed=RESEED)
+        done += lease_slim.ensure_seeded(root, lease_id, seed=RESEED)
     except (lease.LeaseRefusedError, RuntimeError, OSError) as exc:
         message = (
             "%s, but its dependencies were not seeded again (%s); `./run.sh worktree lease --reseed %s` retries"
@@ -782,6 +788,53 @@ def refresh(root, lease_id, mode=""):
             )
         )
         raise lease.LeaseRefusedError(message) from exc
+    # After the seed, which a slimmed lease needs for the build to find its node_modules.
+    return done + _after_refresh_build(console_tree, heads.get(lease.CONSOLE), done[0])
+
+
+def _shared_source_moved(tree, before, after):
+    """Whether the console tree's move from `before` to `after` changed a path under SHARED_SRC. A diff git cannot read counts as a change: a needless build costs a minute, a stale dist a false red."""
+    if not before or not after or before == after:
+        return False
+    done = spike.git(tree, "diff", "--name-only", before, after, "--", SHARED_SRC)
+    return done.returncode != 0 or bool(done.stdout.strip())
+
+
+def _rebuild_shared(tree):
+    """Run REBUILD_ARGV in the lease tree; `(rc, tail)` with the last lines of its output."""
+    if REBUILD is not None:
+        return REBUILD(tree)
+    env = {k: v for k, v in os.environ.items() if k not in spike.SCRUBBED_ENV}
+    try:
+        done = subprocess.run(
+            list(REBUILD_ARGV),
+            cwd=str(tree),
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=REBUILD_TIMEOUT_S,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return 127, str(exc)
+    tail = "\n".join((done.stdout + done.stderr).strip().splitlines()[-5:])
+    return done.returncode, tail
+
+
+def _after_refresh_build(tree, before, done_line):
+    """The line naming the rebuild of the shared dist a refresh that moved SHARED_SRC needs, [] when it moved none. Raises LeaseRefusedError when the build fails: the lease moved, and its dist is stale until a build succeeds."""
+    after = spike.out(tree, "rev-parse", "HEAD")
+    if not _shared_source_moved(tree, before, after):
+        return []
+    rc, tail = _rebuild_shared(tree)
+    command = " ".join(REBUILD_ARGV)
+    if rc != 0:
+        message = (
+            "%s, but `%s` exited %d in the lease, so packages/shared/dist is stale (%s); run `%s` in %s"
+            % (done_line, command, rc, tail or "no output", command, tree)
+        )
+        raise lease.LeaseRefusedError(message)
+    return ["rebuilt packages/shared/dist (`%s`, %s changed)" % (command, SHARED_SRC)]
 
 
 def cmd_refresh(args):
