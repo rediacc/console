@@ -7,11 +7,29 @@ tags:
 subcategory: regulations
 order: 9
 language: en
+proofs:
+  - id: provider-entity
+    ref: packages/shared/src/legal/entity.generated.ts#LEGAL_ENTITY
+    hash: '1f0c447f4e96'
+  - id: region-hosts
+    ref: packages/shared/src/config/well-known.generated.ts#WK_ACCOUNT_DEFAULT_ORIGIN
+    hash: '9af9211a78a7'
+  - id: dpa-subprocessors
+    ref: packages/www/src/i18n/translations/en.json:2645-2660
+    hash: '241321692384'
+  - id: terms-governing-law
+    ref: packages/www/src/i18n/translations/en.json:1818-1823
+    hash: '482150fcf6d5'
+  - id: stage-deadlines
+    ref: private/account/src/types/security-incident.ts#stageDeadlines
+    hash: 'bcf23e08be75'
 ---
 
 This sheet lists what a financial entity under [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) usually copies into its register of information about an ICT third-party service provider (Implementing Regulation (EU) 2024/2956, templates B_02.02, B_05.01 and B_05.02). It states what Rediacc provides today. Items that are planned and not shipped are marked as planned. Classification of the service, the criticality assessment and the register itself stay with the financial entity. For the regulatory mapping, see [NIS2 and DORA](/en/docs/legal-nis2-dora).
 
 ## Provider identity
+
+<!-- proof: provider-entity -->
 
 | Field | Value |
 |---|---|
@@ -24,7 +42,11 @@ This sheet lists what a financial entity under [Regulation (EU) 2022/2554](https
 | Registered address | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonia |
 | LEI | None held; available on request |
 
-## Services and register types
+## Services and data locations
+
+<!-- proof: region-hosts -->
+
+### Services and register types
 
 | Service | What it is | Register service type |
 |---|---|---|
@@ -33,11 +55,11 @@ This sheet lists what a financial entity under [Regulation (EU) 2022/2554](https
 
 Which rows apply depends on what the financial entity uses. The register types are a suggested mapping. The entity makes the final choice under its own register rules.
 
-## On-premise option
+### On-premise option
 
 Repositories, their Docker daemons and their data run on machines the financial entity operates, and `rdc` reaches them over SSH. Repository data is not processed by Rediacc. Use of the hosted account service remains optional for license, configuration and backup features. See [Architecture](/en/docs/architecture) and [Data Sovereignty](/en/docs/legal-data-sovereignty).
 
-## Data locations
+### Data locations
 
 An account lives in one region and stays there. The region is chosen at sign-up and cannot be changed afterward.
 
@@ -49,7 +71,11 @@ An account lives in one region and stays there. The region is chosen at sign-up 
 
 Locations are Cloudflare regions, not named data centers. Transactional email for the Asia Pacific region leaves from the EU endpoint. Details are in [Data Regions](/en/docs/data-regions).
 
-## Subcontractors
+## Subcontractors and notice periods
+
+<!-- proof: dpa-subprocessors -->
+
+### Subcontractors
 
 The list matches section 7 of the [Data Processing Agreement](/en/data-processing-agreement). All entries are direct subcontractors of Rediacc (rank 1 in the chain). The Data Processing Agreement names no deeper rank.
 
@@ -62,7 +88,7 @@ The list matches section 7 of the [Data Processing Agreement](/en/data-processin
 
 A model provider that a customer connects to an AI agent is not a subcontractor, because Rediacc neither selects nor instructs it.
 
-## Notice periods
+### Notice periods
 
 | Event | Period |
 |---|---|
@@ -77,9 +103,15 @@ A first notice within 4 hours of awareness for organizations on a DORA profile i
 
 ## Governing law
 
+<!-- proof: terms-governing-law -->
+
 The Terms of Service are governed by the laws of the Republic of Estonia. Subject to the dispute provisions of the Terms, the Harju County Court (Harju Maakohus) in Tallinn has exclusive jurisdiction. The arbitration section applies only to customers whose principal place of business is in the United States.
 
-## Incident contact
+## Incident notices and contact
+
+<!-- proof: stage-deadlines -->
+
+### Incident contact
 
 | Purpose | Contact |
 |---|---|
@@ -88,21 +120,15 @@ The Terms of Service are governed by the laws of the Republic of Estonia. Subjec
 
 Incident notices from Rediacc reach the owners, admins and the security contact of an affected organization in the portal and by email. A separate DORA contact address per organization is planned and not shipped.
 
-## Planned and not shipped
+### Planned and not shipped
 
 - A 4-hour first notice for organizations on a DORA profile.
 - A DORA contact address per organization as an incident notice recipient.
 - DORA incident report drafts in the Commission templates, for the financial entity's own reporting.
 - Rediacc's identification block (legal name, registry code, EUID, LEI when held) printed on each incident notice.
 
-## What stays with the financial entity
+### What stays with the financial entity
 
 - The register of information and its criticality assessment.
 - Classification of incidents and the choice of what to file with the competent authority.
 - Contract terms beyond this sheet, the testing programme and management body information.
-
-## Related
-
-- [NIS2 and DORA](/en/docs/legal-nis2-dora)
-- [Security Incident Response](/en/docs/security-incident-response)
-- [Data Regions](/en/docs/data-regions)
