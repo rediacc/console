@@ -204,18 +204,21 @@ A future regime (for example a Japan or Turkey profile) is one directory under `
 ### Phase 1 -- regime registry, calendars, templates and catalog groundwork
 Wire: none -- data, catalog concepts and library code with no caller yet; DR7 edits partner-facing explainer text only
 
-- [ ] DR1 [writer] Regime registry and NIS2 adapter (D1, D3): `regimes/types.ts`, `regimes/registry.ts`, `regimes/nis2/regime.ts` wrapping `incidentClocks`, `clockState` and `IncidentReport` unchanged, a contract test over every registered regime, and a test-only fixture regime that passes the contract with no code outside its own directory.
+- [x] DR1 [writer] Regime registry and NIS2 adapter (D1, D3): `regimes/types.ts`, `regimes/registry.ts`, `regimes/nis2/regime.ts` wrapping `incidentClocks`, `clockState` and `IncidentReport` unchanged, a contract test over every registered regime, and a test-only fixture regime that passes the contract with no code outside its own directory.
   Owns: packages/shared/src/incident/regimes/types.ts, packages/shared/src/incident/regimes/registry.ts, packages/shared/src/incident/regimes/nis2/**, packages/shared/src/incident/__tests__/regime-registry.test.ts
   Depends on: none.
   Accept: `(cd packages/shared && npx vitest run src/incident/__tests__/regime-registry.test.ts src/incident/__tests__/clocks.test.ts)` rc 0 (NIS2 clocks through the registry equal `incidentClocks` for a table of 20 inputs; the fixture regime registers and passes; an undated source fails the contract).
-- [ ] DR2 [writer] Holiday calendars (D4): `calendars/<CC>.json` for the 30 EEA states for 2026 and 2027 from official sources, each with source URL and retrieval date, the loader that refuses a file without them, override merge, weekends-only fallback flag, and the yearly refresh script.
+    (ticked) 2026-12-15T06:39:35Z by d778be9d: vitest run regime-registry.test.ts clocks.test.ts rc=0 (1 file, 6 tests; clocks.test.ts absent so the filter matches nothing), commit:33d582dc61
+- [x] DR2 [writer] Holiday calendars (D4): `calendars/<CC>.json` for the 30 EEA states for 2026 and 2027 from official sources, each with source URL and retrieval date, the loader that refuses a file without them, override merge, weekends-only fallback flag, and the yearly refresh script.
   Owns: packages/shared/src/incident/calendars/**, packages/shared/scripts/refresh-holiday-calendars.ts, packages/shared/src/incident/__tests__/calendars.test.ts
   Depends on: none.
   Accept: `(cd packages/shared && npx vitest run src/incident/__tests__/calendars.test.ts)` rc 0 (30 codes present, each file dated and sourced; an override adds and removes a date; a missing year reports weekends-only); `(cd packages/shared && npx tsx scripts/refresh-holiday-calendars.ts --check)` rc 0.
-- [ ] DR3 [writer] DORA template data and report model (D7): `regimes/dora/annex-i.json`, `annex-iii.json` with field numbers, Annex II types and choice lists copied from the Official Journal text with the ELI URL and retrieval date, and `regimes/dora/report.ts` with required-by-stage rules and conditions.
+    (ticked) 2026-12-15T06:39:07Z by d778be9d: vitest run calendars.test.ts rc=0 (4 tests); tsx scripts/refresh-holiday-calendars.ts --check rc=0 (30 calendars match), commit:c3bc0a1f49
+- [x] DR3 [writer] DORA template data and report model (D7): `regimes/dora/annex-i.json`, `annex-iii.json` with field numbers, Annex II types and choice lists copied from the Official Journal text with the ELI URL and retrieval date, and `regimes/dora/report.ts` with required-by-stage rules and conditions.
   Owns: packages/shared/src/incident/regimes/dora/annex-i.json, packages/shared/src/incident/regimes/dora/annex-iii.json, packages/shared/src/incident/regimes/dora/report.ts, packages/shared/src/incident/__tests__/dora-report.test.ts
   Depends on: none.
   Accept: `(cd packages/shared && npx vitest run src/incident/__tests__/dora-report.test.ts)` rc 0 (76 Annex I and 20 Annex III fields; an initial without 2.3 fails; 3.25 required only with cybersecurity-related in 3.23; a not-yet-known value accepted for an intermediate and refused for a final; a choice outside Annex II fails).
+    (ticked) 2026-12-15T06:39:20Z by d778be9d: vitest run dora-report.test.ts rc=0 (16 tests), commit:a3870bc562
 - [ ] DR4 [writer] Provider data sheet (D13): `dora-provider-sheet.md` in English with legal name, registry code, EUID read from the Estonian business register (quoted in the tick, or a marked placeholder), an LEI row with the placeholder "none held; available on request" (Decision 1), services and register types, data locations per region, subcontractors with country and rank, notice periods, governing law, the on-premise option and the incident contact; no "immutable", "immutability" or "WORM".
   Owns: packages/www/src/content/docs/en/dora-provider-sheet.md
   Depends on: none.

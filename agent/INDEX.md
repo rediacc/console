@@ -543,7 +543,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-detached-jobs.md` | approved | 1068 | 8 | 33 | 195366 |
 | `agent/plans/PLAN-devbox-uid-derived-image.md` | compacted | 36 | 0 | 0 | 2750 |
 | `agent/plans/PLAN-docker-image-freshness-soak-filter.md` | compacted | 39 | 0 | 0 | 2715 |
-| `agent/plans/PLAN-dora-incident-reporting.md` | approved | 379 | 31 | 1 | 80937 |
+| `agent/plans/PLAN-dora-incident-reporting.md` | approved | 382 | 28 | 4 | 81428 |
 | `agent/plans/PLAN-drain-throughput.md` | approved | 69 | 6 | 9 | 12655 |
 | `agent/plans/PLAN-duplication-angle.md` | compacted | 37 | 0 | 0 | 2630 |
 | `agent/plans/PLAN-durable-reports-and-push-inbox.md` | compacted | 52 | 0 | 0 | 3692 |
@@ -699,7 +699,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-byo-relay.md` | approved | 224 | 21 | 2 | 44317 |
 | `agent/plans/PLAN-sma-chat-loop.md` | approved | 145 | 15 | 5 | 33978 |
 | `agent/plans/PLAN-sma-command-knowledge.md` | approved | 165 | 11 | 11 | 38905 |
-| `agent/plans/PLAN-sma-content-translation.md` | approved | 158 | 14 | 6 | 31427 |
+| `agent/plans/PLAN-sma-content-translation.md` | approved | 159 | 13 | 7 | 31591 |
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 170 | 17 | 7 | 37445 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 121 | 4 | 8 | 25903 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 118 | 13 | 0 | 26077 |
