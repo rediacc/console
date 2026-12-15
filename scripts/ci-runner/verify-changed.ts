@@ -5,7 +5,7 @@
  * WHY (agent/plans/PLAN-drain-throughput.md DT6, Design B). A writer used to assemble its own checks from three selectors and a typecheck, one command per step and several turns per unit. This maps the changed files to the six step kinds and runs them in lanes, one lane per kind, all lanes side by side and each lane's steps one after another (`runLanes`), one output block and one summary line per step, one exit code. Run one after another, a pytest selection that took the whole 1500 s bound left the hook scripts, typechecks and gates NOT FINISHED and never started (#99bb9b17, four leases on 2026-12-13).
  *
  *   1. vitest: a changed `.ts`/`.tsx` file under a vitest package runs its sibling test (`__tests__/<name>.test.ts` or `<name>.test.ts`); a changed test runs itself; a file with no sibling falls back to `vitest related`.
- *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step says TOO BROAD, names the command to run, and is skipped. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
+ *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step runs a bounded selection (own tests, then direct importers, then one-hop importers, the cap's worth) and reports how many it SKIPPED, and an empty selection fails with rc 1. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
  *      The tests named after a changed module run too (`ownTests`: `test_<stem>.py`, `test_<stem>_*.py`, `test-<stem>` then `.`, `_` or `-`, and `test_<pkg>_<stem>.py`, `test_<pkg>_<stem>_*.py` for `.ci/rediacc_ci/<pkg>/<stem>.py`), since a test may reach its module only through a subprocess or a path the map cannot read.
  *   2b. hook scripts: the colocated `test-*.py` control scripts under `.claude/hooks/` and `.claude/rediacc_hooks/` (outside its `tests/` pytest root) are run as subprocesses by test_hooks_delegates.py and check:ci-guard-mutations, never imported, so the pytest-impact map never lists them and a hook-only change once planned a pytest step that selected nothing (NOTHING RAN, lease d778be9d-1536). A changed script runs itself; a changed hook module runs its `test-<stem>.py`, the scripts that import it, and the scripts that name it; a module none of them reaches runs its directory's first scripts (`hookScriptsFor`). Each runs once under the toolchain python with a private TMPDIR, as test_hooks_delegates.py runs it, several at a time (the xdist worker count), as that test and check:ci-guard-mutations run them.
  *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in the checkout's typecheck cache directory (typecheck-cache-dir.ts). A package-less file touches no project. In a project that is ESM under NodeNext (`type: module`), a relative import without its `.js` is a TS2835 here.
@@ -28,7 +28,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isEntryPoint } from '../lib/entry-point.js';
-import { grantedCores } from './lease-client';
 import { cacheDirFor, cacheFile } from './typecheck-cache-dir';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -784,7 +783,7 @@ export function summarize(
 /** The whole run's default bound, in seconds: a writer's floor ends inside it with a verdict or with NOT FINISHED, never hangs. */
 export const DEFAULT_TIMEOUT_S = 600;
 
-/** Above this many selected test files the one-hop importers are dropped; above it again the pytest step is TOO BROAD. Measured 2026-12-11: hook tests run about 25 s each serially, so 60 files at 4 workers is about 6 minutes. */
+/** Above this many selected test files the one-hop importers are dropped; above it again the pytest step runs this many and reports the rest as SKIPPED. Measured 2026-12-11: hook tests run about 25 s each serially, so 60 files at 4 workers is about 6 minutes. */
 export const PYTEST_CAP = 60;
 
 /** The least share of the bound a step is held back for, per step still to run after the current one in its lane. */
@@ -1168,7 +1167,7 @@ export type Narrow =
 
 /**
  * The narrow pytest selection for a change set (module docstring, step 2). `tests` are the map's test files, `facts` the per-module imports and literals.
- * Level one: a changed test file, a test that imports a changed file, a test that names one, and a test that imports a direct importer of one. Above `cap`, level two drops the direct importers. Above `cap` again it is TOO BROAD, with the changed file that reaches the most tests and the tests named after it (`test_<stem>.py`, `test_<stem>_*.py`, `test-<stem>` then `.`, `_` or `-`).
+ * Level one: a changed test file, a test that imports a changed file, a test that names one, and a test that imports a direct importer of one. Above `cap`, level two drops the direct importers. Above `cap` again the selection is bounded: the tests named after the file that reaches the most tests (`test_<stem>.py`, `test_<stem>_*.py`, `test-<stem>` then `.`, `_` or `-`), then its direct importers, then its one-hop importers, the cap's worth, with `skipped` counting the rest. Only an empty bounded selection is `too-broad`.
  */
 export function narrowPytest(
   changed: readonly string[],
@@ -1225,22 +1224,27 @@ export function narrowPytest(
   if (both.size <= cap) return pick(both, 'importers and their importers');
   if (direct.size > 0 && direct.size <= cap)
     return pick(direct, 'direct importers only (one-hop level above the cap)');
-  const [file, count] = [...perFile].sort((a, b) => b[1] - a[1])[0] ?? ['', direct.size];
+  const [file, count] = [...perFile].sort((a, b) => b[1] - a[1])[0] ?? ['', both.size];
   const stem = path.posix.basename(file).replace(/\.py$/, '');
   const own = ownTests(file, tests);
-  // Bounded level: the file's own tests first, then the direct importers in name order, the cap's worth.
-  const ownSet = new Set(own);
-  const rest = [...direct.keys()].filter((t) => !ownSet.has(t)).sort((a, b) => a.localeCompare(b));
-  const candidates = [...own.slice().sort((a, b) => a.localeCompare(b)), ...rest];
-  if (candidates.length === 0)
-    return { kind: 'too-broad', count: Math.max(count, direct.size), file, own };
+  // Bounded level: the file's own tests first, then the direct importers, then the one-hop importers, each in name order, the cap's worth.
+  const taken = new Set(own);
+  const byName = (keys: Iterable<string>) =>
+    [...keys].filter((t) => !taken.has(t)).sort((a, b) => a.localeCompare(b));
+  const rest = byName(direct.keys());
+  for (const t of rest) taken.add(t);
+  const hopRest = byName(hop.keys());
+  const candidates = [...own.slice().sort((a, b) => a.localeCompare(b)), ...rest, ...hopRest];
   const files = candidates.slice(0, cap);
-  const why = Object.fromEntries(files.map((t) => [t, direct.get(t) ?? `named test_${stem}*.py`]));
+  if (files.length === 0) return { kind: 'too-broad', count: Math.max(count, both.size), file, own };
+  const why = Object.fromEntries(
+    files.map((t) => [t, direct.get(t) ?? hop.get(t) ?? `named test_${stem}*.py`])
+  );
   return {
     kind: 'files',
     files,
     why,
-    level: `bounded to ${files.length} of ${candidates.length} direct importers and own tests of ${file}`,
+    level: `bounded to ${files.length} of ${candidates.length} own tests, direct importers and one-hop importers of ${file}`,
     skipped: candidates.length - files.length,
   };
 }
@@ -1421,23 +1425,19 @@ export async function runPytest(
       note: `the pytest-impact cache cannot be read: ${(err as Error).message}`,
     };
   }
-  const narrow = narrowPytest(changed, tests, facts);
+  const cap = io.cap ?? PYTEST_CAP;
+  const narrow = narrowPytest(changed, tests, facts, cap);
   if (narrow.kind === 'none')
     return {
       rc: 0,
       skipped: true,
       note: `no test imports or names the changed files; ${ciNote}`,
     };
-  if (narrow.kind === 'too-broad') {
-    const cmd = narrow.own.length
-      ? `python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . .ci/cache/toolchain/uv-tools/bin/pytest -q -n ${grantedCores()} ${narrow.own.join(' ')}`
-      : `no test_${path.posix.basename(narrow.file, '.py')}*.py exists; name the unit's own acceptance test`;
+  if (narrow.kind === 'too-broad')
     return {
-      rc: 0,
-      skipped: true,
-      note: `SKIPPED: TOO BROAD: ${narrow.count} test files import or name ${narrow.file} directly (cap ${PYTEST_CAP}); run: ${cmd}; ${ciNote}`,
+      rc: 1,
+      note: `NOTHING SELECTED: ${narrow.file} reaches ${narrow.count} test file(s) but the bounded selection (cap ${cap}) holds none, so no pytest ran for it; name the unit's own acceptance test`,
     };
-  }
   const command = io.command(narrow.files);
   if (!command)
     return {
@@ -1470,7 +1470,7 @@ export async function runPytest(
     required: narrow.files,
     ran,
     output: `${picked}${r.output ?? ''}`,
-    note: `${narrow.files.length} file(s), ${narrow.level}${narrow.skipped ? `; SKIPPED ${narrow.skipped} test file(s) past the cap ${PYTEST_CAP}` : ''}; ${ciNote}`,
+    note: `${narrow.files.length} file(s), ${narrow.level}${narrow.skipped ? `; SKIPPED ${narrow.skipped} test file(s) past the cap ${cap}` : ''}; ${ciNote}`,
   };
 }
 
