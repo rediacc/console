@@ -250,9 +250,15 @@ def secrets_document(env: Mapping[str, str]) -> str:
     return json.dumps({key: env.get(key, "") for key, _var in set_preview_worker_secrets.KEYS})
 
 
+# How many trailing lines of a failed child's stderr an error carries: wrangler prints its error last.
+STDERR_TAIL = 8
+
+
 def _must(res: Result, what: str) -> Result:
     if res.rc != 0:
-        raise PreviewError("%s: %s failed (rc %d)" % (SELF, what, res.rc))
+        tail = [ln for ln in (res.stderr or "").splitlines() if ln.strip()][-STDERR_TAIL:]
+        said = ("; stderr: " + " | ".join(ln.strip() for ln in tail)) if tail else ""
+        raise PreviewError("%s: %s failed (rc %d)%s" % (SELF, what, res.rc, said))
     return res
 
 
@@ -327,8 +333,19 @@ def create(
                     "%s: d1 export held %s for %.1fs, past the %.0fs budget"
                     % (SELF, source_db, held, EXPORT_BUDGET_S)
                 )
+            # The raw export is alphabetical and carries a transaction: imported bare, a child row lands before its parent table (bench 2026-12-15, `no such table: main.organizations`). clone_d1 wraps it: the strip, the FK pragmas and the DROP list.
+            try:
+                clone_d1.build_import_sql(tmp)
+            except clone_d1.BashExitError as exc:
+                raise PreviewError(
+                    "%s: preparing the import of the D1 copy failed (rc %d)" % (SELF, exc.code)
+                ) from None
             _must(
-                run(clone_d1.execute_file_argv(db, [], dump), account_dir, None),
+                run(
+                    clone_d1.execute_file_argv(db, [], os.path.join(tmp, "import.sql")),
+                    account_dir,
+                    None,
+                ),
                 "d1 import into the copy",
             )
         finally:

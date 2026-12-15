@@ -25,6 +25,15 @@ ENV = {
     "CLOUDFLARE_API_TOKEN": "cf-token",
     **{k: "v-" + k for k in release_preview.set_preview_worker_secrets.REQUIRED_NONEMPTY},
 }
+# What `wrangler d1 export` writes: a transaction, and a child table before its parent.
+RAW_DUMP = (
+    "BEGIN TRANSACTION;\n"
+    "CREATE TABLE members (id TEXT, org TEXT REFERENCES organizations(id));\n"
+    "INSERT INTO members VALUES('m1','o1');\n"
+    "CREATE TABLE organizations (id TEXT PRIMARY KEY);\n"
+    "INSERT INTO organizations VALUES('o1');\n"
+    "COMMIT;\n"
+)
 GREEN = {
     "/account/api/v1/health": 200,
     "/account/api/v1/.well-known/server-info": 200,
@@ -44,6 +53,7 @@ class World:
         self.workers: set[str] = set()
         self.calls: list[list[str]] = []
         self.stdin: list[str | None] = []
+        self.imported: list[str] = []
         self.fail = fail or (lambda _argv: False)
 
     def __call__(
@@ -55,7 +65,19 @@ class World:
         if self.fail(argv):
             return deploy_signer.Result(1, "", "boom")
         tail = argv[3:]
-        if tail[:2] == ["d1", "create"]:
+        if tail[:2] == ["d1", "export"]:
+            out = next(a for a in tail if a.startswith("--output="))
+            pathlib.Path(out.split("=", 1)[1]).write_text(RAW_DUMP, encoding="utf-8")
+        elif tail[:2] == ["d1", "execute"] and any(a.startswith("--file=") for a in tail):
+            path = next(a for a in tail if a.startswith("--file="))
+            text = pathlib.Path(path.split("=", 1)[1]).read_text(encoding="utf-8")
+            self.imported.append(text)
+            # D1 exports tables alphabetically: unwrapped, a child row lands before its parent table (bench 2026-12-15).
+            if not text.startswith("PRAGMA defer_foreign_keys=ON;\nPRAGMA foreign_keys=OFF;\n"):
+                return deploy_signer.Result(
+                    1, "", "X [ERROR] no such table: main.organizations: SQLITE_ERROR"
+                )
+        elif tail[:2] == ["d1", "create"]:
             self.d1[tail[2]] = "00000000-0000-4000-8000-%012d" % len(self.d1)
         elif tail[:2] == ["d1", "list"]:
             rows = [{"name": n, "uuid": u} for n, u in self.d1.items()]
@@ -395,3 +417,27 @@ def test_a_bad_sha_or_region_is_refused() -> None:
     with pytest.raises(release_preview.PreviewError):
         release_preview.check_inputs("EU; rm", SHA)
     assert account_api_smoke.DEFAULT_ATTEMPTS > 0
+
+
+def test_the_copy_imports_the_dump_inside_the_fk_wrapper(
+    tree: pathlib.Path, inventory: pathlib.Path
+) -> None:
+    """Bench 2026-12-15: the raw export failed `no such table: main.organizations`; the import is clone_d1's wrapped file."""
+    world = World("eu")
+    state = _create(tree, world, inventory)
+    assert next(r for r in state.rows if r["kind"] == "d1")["ok"]
+    (text,) = world.imported
+    lines = text.splitlines()
+    assert lines[:2] == ["PRAGMA defer_foreign_keys=ON;", "PRAGMA foreign_keys=OFF;"]
+    assert lines[-1] == "PRAGMA foreign_keys=ON;"
+    assert 'DROP TABLE IF EXISTS "organizations";' in lines
+    assert "BEGIN TRANSACTION;" not in lines
+    assert "COMMIT;" not in lines
+
+
+def test_a_failed_import_names_wranglers_error(tree: pathlib.Path, inventory: pathlib.Path) -> None:
+    world = World("eu", fail=lambda argv: argv[3:5] == ["d1", "execute"])
+    with pytest.raises(release_preview.CreateFailedError) as err:
+        _create(tree, world, inventory)
+    assert "d1 import into the copy failed (rc 1)" in str(err.value)
+    assert "boom" in str(err.value)
