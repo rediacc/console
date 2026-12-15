@@ -12,6 +12,7 @@
  *   2c. ruff: the changed `.py` files outside `private/` (check:ci-python-lint's set) run `ruff check` and `ruff format --check` with the commit hook's ruff (`ruffBin`), so a lint finding or a format diff is red here rather than at the commit hook (#a9525646).
  *   4. gate: a changed `.ci/config/` file that a registered gate lists in its traced `paths` (scripts/ci-runner/gates.lock.json) runs that gate's registered `run` command, so a lease that only edits a gate's config is verified by the gate that reads it.
  *   5. style: one `biome check` over the changed JS/TS files that exist, import order (`source/organizeImports`) and format only, never writing; the linter stays off so the step reports what `check:ci-import-order` and the formatter would, not every lint rule.
+ *   6. docs: a changed markdown file (`.md`, `.mdx`) runs the checks that judge prose, never only the pytest literal selection, which a doc nothing names skips, so a doc-only lease once read NOTHING RAN rc 1 and the land queue deferred it for ever (lease d778be9d-1717, #881a09a6). The changed docs inside the prose-style corpus run `prose_style check <files>` (`proseCorpus`); every changed doc that exists runs `checkMarkdown` (fences closed, relative links resolve), which judges a doc no gate reads, a `private/account` one included; a page under the www docs tree runs the www doc gates (`WWW_DOC_GATES`, read from the lock by `docGateReaders`). A code file no step maps still plans only the pytest selection and still reads NOTHING RAN rc 1 when that selection is empty.
  *
  * `VERIFY_CHANGED_ROOT` points the change set, vitest, typecheck, gate and style steps at another checkout (the controls drive a fixture repo through it); the pytest step reads that root's changed files, impact map and pytest too, and the hook-script step lists that root's control scripts and runs them there under the root's own toolchain python, refusing the step when the root has none. Unset, that checkout is verified.
  *
@@ -58,7 +59,9 @@ export type Step =
   | { kind: 'gate'; label: string; run: string }
   | { kind: 'go'; label: string; cwd: string; pkgs: string[] }
   | { kind: 'style'; label: string; files: string[] }
-  | { kind: 'ruff'; label: string; files: string[] };
+  | { kind: 'ruff'; label: string; files: string[] }
+  | { kind: 'prose'; label: string; files: string[] }
+  | { kind: 'markdown'; label: string; files: string[] };
 
 /** Only a config under this prefix maps to its reader gates: a root file such as package.json is read by hundreds of gates, which is not a unit's check. */
 const GATE_CONFIG_PREFIX = '.ci/config/';
@@ -352,16 +355,130 @@ const RENET_DIR = 'private/renet';
 /** A Go source, test or testdata file of the renet module (`go.mod` and `go.sum` are not matched). */
 const RENET_GO_RE = /^private\/renet\/.+\.go$/;
 
-/** The plan for a change set: vitest steps per package, one pytest step when a `.py` or an otherwise uncovered file changed, one step for the hook control scripts it reaches, one typecheck per touched project, one gate per reader of a changed or deleted config, the gates that name an uncovered file exactly (`exact`), one style step over the changed JS/TS files that exist, and one `go` step (an argv, never a shell string) over the renet packages of the changed or deleted Go files. */
+/** A markdown doc: judged by the doc steps (prose style, markdown form, the www doc gates). */
+export const DOC_RE = /\.(md|mdx)$/i;
+
+/** The www docs tree, and the floor-cheap gates that judge a page of it: untranslated text, inline translation keys, frontmatter, the per-locale structure, the copy units and the locale freshness. */
+export const WWW_DOCS_PREFIX = 'packages/www/src/content/docs/';
+export const WWW_DOC_GATES = [
+  'check:ci-i18n-docs-untranslated',
+  'check:ci-i18n-docs-inline',
+  'check:ci-docs-frontmatter',
+  'check:ci-docs-structure-parity',
+  'check:ci-docs-copy-units',
+  'check:ci-i18n-www-translation-freshness',
+] as const;
+
+/** What judges a changed doc: whether the prose-style corpus admits it, and the doc gates' `run` commands per path prefix. */
+export interface DocReaders {
+  prose: (file: string) => boolean;
+  gates: ReadonlyMap<string, readonly string[]>;
+}
+export const NO_DOCS: DocReaders = { prose: () => false, gates: new Map() };
+
+/** The www docs prefix mapped to the `run` commands of WWW_DOC_GATES the lock at LOCKPATH registers; an id the lock lacks (a fixture lock) maps to nothing, and the controls pin every id against the real lock. */
+export function docGateReaders(lockPath: string): ReadonlyMap<string, readonly string[]> {
+  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as { id: string; run?: string }[];
+  const runs = WWW_DOC_GATES.flatMap((id) => lock.find((g) => g.id === id)?.run ?? []);
+  return runs.length > 0 ? new Map([[WWW_DOCS_PREFIX, runs]]) : new Map();
+}
+
+/** fnmatchcase of one pattern: `*` crosses `/`, as Python's does. */
+function fnmatchRe(pattern: string): RegExp {
+  const body = [...pattern]
+    .map((c) => (c === '*' ? '.*' : c === '?' ? '.' : c.replace(/[.+^${}()|[\]\\]/g, '\\$&')))
+    .join('');
+  return new RegExp(`^${body}$`);
+}
+
+/** The prose-style corpus of the checkout at ROOT, as `prose_style.admitted` reads it: a path an `include` pattern matches with no ancestor directory in `exclude_dirs` (a bare name at any depth, a path once). No rules file admits nothing. */
+export function proseCorpus(root: string = REPO_ROOT): (file: string) => boolean {
+  let globals: { include?: string[]; exclude_dirs?: string[] } = {};
+  try {
+    globals =
+      (
+        JSON.parse(
+          fs.readFileSync(path.join(root, '.ci/config/prose-style-rules.json'), 'utf8')
+        ) as { globals?: typeof globals }
+      ).globals ?? {};
+  } catch {
+    return () => false;
+  }
+  const include = (globals.include ?? []).map(fnmatchRe);
+  const skip = new Set(globals.exclude_dirs ?? []);
+  return (file) => {
+    if (!include.some((re) => re.test(file))) return false;
+    const parts = file.split('/');
+    for (let i = 0; i < parts.length - 1; i++)
+      if (skip.has(parts[i]) || skip.has(parts.slice(0, i + 1).join('/'))) return false;
+    return true;
+  };
+}
+
+const FENCE_RE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
+const LINK_RE = /(?<!!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+"[^"\n]*")?\)/g;
+
+/** The form findings of one markdown text at FILE: a code fence never closed, and a relative link (no scheme, not `/`, `#` or `<`, no template brace) whose target path does not exist. Code spans and fenced blocks are not read for links. */
+export function markdownFindings(
+  file: string,
+  text: string,
+  exists: (p: string) => boolean
+): string[] {
+  const out: string[] = [];
+  let open: { ch: string; len: number; line: number } | undefined;
+  const prose: string[] = [];
+  text.split('\n').forEach((line, i) => {
+    const m = FENCE_RE.exec(line);
+    if (open) {
+      if (m && m[1][0] === open.ch && m[1].length >= open.len && m[2].trim() === '')
+        open = undefined;
+      return;
+    }
+    if (m && !(m[1][0] === '`' && m[2].includes('`'))) {
+      open = { ch: m[1][0], len: m[1].length, line: i + 1 };
+      return;
+    }
+    prose.push(line.replace(/`[^`]*`/g, ''));
+  });
+  if (open) out.push(`${file}:${open.line}: code fence ${open.ch.repeat(open.len)} never closed`);
+  const dir = path.posix.dirname(file);
+  for (const m of prose.join('\n').matchAll(LINK_RE)) {
+    const url = m[1];
+    if (/^[a-z][a-z0-9+.-]*:/i.test(url) || '#/<'.includes(url[0]) || url.includes('{')) continue;
+    const target = decodeURI(url.split('#')[0].split('?')[0]);
+    if (target && !exists(path.posix.normalize(path.posix.join(dir, target))))
+      out.push(`${file}: relative link ${url} names no file`);
+  }
+  return out;
+}
+
+/** The markdown step: `markdownFindings` over each file under ROOT; rc 1 with the findings, or rc 0 naming how many files it read. */
+export function checkMarkdown(
+  files: readonly string[],
+  root: string = REPO_ROOT
+): Omit<Result, 'label' | 'ms'> {
+  const exists = (p: string): boolean => fs.existsSync(path.join(root, p));
+  const found = files.flatMap((f) =>
+    markdownFindings(f, fs.readFileSync(path.join(root, f), 'utf8'), exists)
+  );
+  return found.length > 0
+    ? { rc: 1, output: `${found.join('\n')}\n`, note: `${found.length} finding(s)` }
+    : { rc: 0, note: `${files.length} file(s): fences closed, relative links resolve` };
+}
+
+/** The plan for a change set: vitest steps per package, one pytest step when a `.py` or an otherwise uncovered file changed, one step for the hook control scripts it reaches, one typecheck per touched project, one gate per reader of a changed or deleted config, the gates that name an uncovered file exactly (`exact`), one style step over the changed JS/TS files that exist, one `go` step (an argv, never a shell string) over the renet packages of the changed or deleted Go files, and the doc steps for changed markdown (`docs`). */
 export function planSteps(
   changed: readonly string[],
   exists: (p: string) => boolean,
   readers: ReadonlyMap<string, readonly string[]> = new Map(),
   hooks: HookScripts = { scripts: [], read: () => '' },
   exact: ReadonlyMap<string, readonly string[]> = new Map(),
-  tsx: TsxTests = { tests: [], read: () => '' }
+  tsx: TsxTests = { tests: [], read: () => '' },
+  docs: DocReaders = NO_DOCS
 ): Step[] {
   const steps: Step[] = [];
+  const marked: string[] = [];
+  const prosed: string[] = [];
   const gates = new Set<string>();
   const direct = new Map<string, Set<string>>();
   const related = new Map<string, Set<string>>();
@@ -391,6 +508,15 @@ export function planSteps(
       covered = true;
     }
     if (STYLE_RE.test(file) && exists(file)) styled.push(file);
+    if (DOC_RE.test(file)) {
+      // A deleted page still runs its gates: the structure-parity gate is what notices a locale lost its page.
+      for (const [prefix, runs] of docs.gates)
+        if (file.startsWith(prefix)) for (const run of runs) gates.add(run);
+      if (exists(file)) {
+        marked.push(file);
+        if (docs.prose(file)) prosed.push(file);
+      }
+    }
     const project = projectOf(file);
     if (project && (TS_RE.test(file) || PROJECT_CONFIG_RE.test(file))) {
       touched.add(project.config);
@@ -478,6 +604,14 @@ export function planSteps(
       kind: 'style',
       label: `style biome import order + format (${styled.length} file(s))`,
       files: styled,
+    });
+  if (prosed.length > 0)
+    steps.push({ kind: 'prose', label: `prose style (${prosed.length} file(s))`, files: prosed });
+  if (marked.length > 0)
+    steps.push({
+      kind: 'markdown',
+      label: `markdown fences + relative links (${marked.length} file(s))`,
+      files: marked,
     });
   return steps;
 }
@@ -909,8 +1043,6 @@ export function missingRan(r: Pick<Result, 'required' | 'ran'>): string[] {
 
 /** The exit code of a run that passed its bound, the one coreutils `timeout` uses. */
 export const NOT_FINISHED_RC = 124;
-
-const DOC_RE = /\.(md|mdx)$/i;
 
 /**
  * Why a prose-only change needs no step, or undefined. A change made only of `.md`/`.mdx` files that no step but the pytest selection reaches has nothing to run: the selection finds no test naming a doc, which is a verdict (nothing to verify), not a wrong selection. Any other file, or any non-pytest step, keeps the refusals.
@@ -1769,13 +1901,14 @@ export function unmappedFiles(
   exact: ReadonlyMap<string, readonly string[]>,
   reach: (file: string) => boolean,
   hooks: HookScripts = { scripts: [], read: () => '' },
-  tsx: TsxTests = { tests: [], read: () => '' }
+  tsx: TsxTests = { tests: [], read: () => '' },
+  docs: DocReaders = NO_DOCS
 ): string[] {
+  const form = new Set<Step['kind']>(['pytest', 'style', 'ruff', 'prose', 'markdown']);
   return files.filter((f) => {
-    const steps = planSteps([f], exists, readers, hooks, exact, tsx);
-    // The style and ruff steps check form, not behaviour: they do not map a file.
-    if (steps.some((st) => st.kind !== 'pytest' && st.kind !== 'style' && st.kind !== 'ruff'))
-      return false;
+    const steps = planSteps([f], exists, readers, hooks, exact, tsx, docs);
+    // The style, ruff, prose and markdown steps check form, not behaviour: they do not map a file.
+    if (steps.some((st) => !form.has(st.kind))) return false;
     return steps.length === 0 || !reach(f);
   });
 }
@@ -2153,8 +2286,17 @@ async function execute(
   if (step.kind === 'script') return runHookScripts(step.scripts, deadline, root);
   if (step.kind === 'tsx') return runTsxTests(step.tests, deadline, undefined, root);
   if (step.kind === 'ruff') return runRuff(step.files, deadline, root);
+  if (step.kind === 'markdown') return checkMarkdown(step.files, root);
   let r: Bounded;
   if (step.kind === 'go') r = await runGoStep(step, root, deadline);
+  else if (step.kind === 'prose')
+    r = await runBounded(
+      'python3',
+      ['-m', 'rediacc_ci.quality.prose_style', 'check', ...step.files],
+      root,
+      deadline,
+      { PYTHONPATH: '.ci' }
+    );
   else if (step.kind === 'gate') r = await runBounded('bash', ['-c', step.run], root, deadline);
   else if (step.kind === 'vitest') {
     const cwd = path.join(root, step.cwd);
@@ -2363,7 +2505,8 @@ async function listUnmapped(
     floorGateReaders(lockPath, root),
     pytestReach(tests, facts),
     hookScriptsIn(root),
-    tsxTestsIn(root)
+    tsxTestsIn(root),
+    { prose: proseCorpus(root), gates: docGateReaders(lockPath) }
   );
   process.stdout.write(unmappedReport(left, tracked.length, verbose));
   return 0;
@@ -2419,7 +2562,9 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
     // The hook scripts a step lists are the ones the root holds, and they run there (review ca73a422.1).
     hookScriptsIn(root),
     floorReadersFor(lockPath, changed, root),
-    tsxTestsIn(root)
+    tsxTestsIn(root),
+    // A doc's judges: the root's prose corpus and the doc gates its own lock registers.
+    { prose: proseCorpus(root), gates: docGateReaders(lockPath) }
   );
   if (root !== REPO_ROOT)
     process.stdout.write(`verify: root ${root} (set by ${ROOT_ENV}), not this checkout\n`);

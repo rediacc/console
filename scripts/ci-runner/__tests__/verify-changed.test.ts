@@ -15,7 +15,10 @@ import { cacheDirFor } from '../typecheck-cache-dir';
 import {
   budgetCut,
   changedFiles,
+  checkMarkdown,
   classifyBound,
+  DOC_RE,
+  docGateReaders,
   docOnlyReason,
   exactGateReaders,
   exactRunsFor,
@@ -31,11 +34,13 @@ import {
   lockDir,
   lockFile,
   type ModuleFacts,
+  markdownFindings,
   NOT_FINISHED_RC,
   narrowPytest,
   type PytestIo,
   patternGateReaders,
   planSteps,
+  proseCorpus,
   pytestCommand,
   pytestIoFor,
   pytestRanFiles,
@@ -70,6 +75,8 @@ import {
   vacuousLine,
   vitestPlan,
   vitestRanFiles,
+  WWW_DOC_GATES,
+  WWW_DOCS_PREFIX,
   wrapperGateReaders,
   wrapperModules,
   writeDeferral,
@@ -316,6 +323,139 @@ check(
       { rc: 0, skipped: true },
     ]).rc === 1
 );
+// A doc-only change set (lease d778be9d-1717, #881a09a6): one account doc and the www locale pages of one doc planned only the pytest literal selection, which skipped, so the floor read NOTHING RAN rc 1 and the land queue deferred the lease for ever. A doc now plans the steps that judge it.
+{
+  const ACCOUNT_DOC = 'private/account/docs/security/on-call.md';
+  const WWW_PAGE = `${WWW_DOCS_PREFIX}en/sheet.md`;
+  const AGENT_DOC = 'docs/agent-reference/x.md';
+  const docFs = new Set([ACCOUNT_DOC, WWW_PAGE, `${WWW_DOCS_PREFIX}de/sheet.md`, AGENT_DOC]);
+  const docExists = (p: string): boolean => docFs.has(p);
+  const realLock = 'scripts/ci-runner/gates.lock.json';
+  const docs = { prose: proseCorpus(REPO_ROOT), gates: docGateReaders(realLock) };
+  const plan = planSteps(
+    [ACCOUNT_DOC, WWW_PAGE, `${WWW_DOCS_PREFIX}de/sheet.md`],
+    docExists,
+    new Map(),
+    undefined,
+    new Map(),
+    undefined,
+    docs
+  );
+  const ran = plan.filter((st) => st.kind !== 'pytest');
+  check(
+    'doc-only change: the www pages and the account doc plan the markdown step, prose style on the corpus pages and every www doc gate, never only the pytest selection',
+    ran.length > 0 &&
+      plan.some(
+        (st) => st.kind === 'markdown' && st.files.length === 3 && st.files.includes(ACCOUNT_DOC)
+      ) &&
+      plan.some(
+        (st) => st.kind === 'prose' && st.files.length === 2 && !st.files.includes(ACCOUNT_DOC)
+      ) &&
+      plan.filter((st) => st.kind === 'gate').length === WWW_DOC_GATES.length
+  );
+  // The summary of that run: the pytest step skipped, the doc steps ran, so PARTIAL rc 0, not NOTHING RAN.
+  check(
+    'doc-only change: a skipped pytest selection beside the doc steps is PARTIAL rc 0, never NOTHING RAN',
+    summarize([{ rc: 0, skipped: true }, ...ran.map(() => ({ rc: 0 }))]).rc === 0
+  );
+  check(
+    'doc-only change: an account doc alone (outside the prose corpus, no gate) still runs the markdown step',
+    planSteps([ACCOUNT_DOC], docExists, new Map(), undefined, new Map(), undefined, docs).some(
+      (st) => st.kind === 'markdown'
+    )
+  );
+  check(
+    'doc gates: a deleted www page still plans its gates (structure parity notices the lost page), no markdown step',
+    JSON.stringify(
+      planSteps(
+        [`${WWW_DOCS_PREFIX}fr/gone.md`],
+        docExists,
+        new Map(),
+        undefined,
+        new Map(),
+        undefined,
+        docs
+      ).map((st) => st.kind)
+    ) === JSON.stringify(['pytest', ...WWW_DOC_GATES.map(() => 'gate')])
+  );
+  // CONTROL: the rule NOTHING RAN rc 1 exists for code; an unmapped code file still plans only the pytest selection, which then reads NOTHING RAN rc 1.
+  const codeOnly = planSteps(
+    ['tools/x.txt'],
+    exists,
+    new Map(),
+    undefined,
+    new Map(),
+    undefined,
+    docs
+  );
+  check(
+    'control: a code change no step maps still plans only the pytest selection, and an empty selection is NOTHING RAN rc 1',
+    JSON.stringify(codeOnly.map((st) => st.kind)) === JSON.stringify(['pytest']) &&
+      summarize([{ rc: 0, skipped: true }]).rc === 1
+  );
+  check(
+    'DOC_RE takes .md and .mdx, not .txt',
+    DOC_RE.test('a.md') && DOC_RE.test('a.mdx') && !DOC_RE.test('a.txt')
+  );
+  // The gate ids are read from the real lock by id: a renamed or expensive gate would drop a judge silently.
+  const lock = JSON.parse(fs.readFileSync(realLock, 'utf8')) as ({
+    id: string;
+    run?: string;
+  } & Record<string, unknown>)[];
+  const costly = ['slow', 'heavy', 'needs', 'writesTree', 'mutex', 'env', 'when', 'ciOnly'];
+  check(
+    'every www doc gate is registered with a run command and is floor-cheap',
+    WWW_DOC_GATES.every((id) => {
+      const g = lock.find((x) => x.id === id);
+      return g?.run !== undefined && costly.every((k) => g[k] === undefined);
+    }) && docs.gates.get(WWW_DOCS_PREFIX)?.length === WWW_DOC_GATES.length
+  );
+  check(
+    'prose corpus: a www page and an agent-reference doc are in, a private/account doc and a .txt are out',
+    docs.prose(WWW_PAGE) &&
+      docs.prose(AGENT_DOC) &&
+      !docs.prose(ACCOUNT_DOC) &&
+      !docs.prose('docs/x.txt')
+  );
+  check(
+    'prose corpus: no rules file admits nothing',
+    !proseCorpus(path.join(os.tmpdir(), 'no-such-root'))('docs/a.md')
+  );
+  const md = (text: string, have: string[] = []): string[] =>
+    markdownFindings('docs/a/page.md', text, (p) => have.includes(p));
+  check(
+    'markdown: an unclosed fence is a finding; a closed one, a longer closer and ~~~ are not',
+    md('x\n```bash\necho\n').length === 1 &&
+      md('```bash\necho\n```\n').length === 0 &&
+      md('````\n```\ninner\n```\n`````\n').length === 0 &&
+      md('~~~\nx\n~~~\n').length === 0
+  );
+  check(
+    'markdown: a relative link to a missing file is a finding; present files, anchors, URLs, site routes, mailto and links in code are not',
+    JSON.stringify(md('see [b](./b.md) and [c](../c.md#top)', ['docs/a/b.md'])) ===
+      JSON.stringify(['docs/a/page.md: relative link ../c.md#top names no file']) &&
+      md(
+        '[a](https://x.y) [b](/en/docs/x) [c](#here) [d](mailto:a@b.c) ![i](gone.png) `[e](gone.md)`\n```\n[f](gone.md)\n```\n[g](../c.md)',
+        ['docs/c.md']
+      ).length === 0
+  );
+  const mdRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-markdown-'));
+  try {
+    fs.writeFileSync(path.join(mdRoot, 'ok.md'), '# t\n\n[x](./ok.md)\n');
+    fs.writeFileSync(path.join(mdRoot, 'bad.md'), '```\nopen\n');
+    const ok = checkMarkdown(['ok.md'], mdRoot);
+    const bad = checkMarkdown(['ok.md', 'bad.md'], mdRoot);
+    check(
+      'checkMarkdown: rc 0 naming the files read, rc 1 with the finding printed',
+      ok.rc === 0 &&
+        !ok.skipped &&
+        bad.rc === 1 &&
+        (bad.output ?? '').includes('bad.md:1: code fence')
+    );
+  } finally {
+    fs.rmSync(mdRoot, { recursive: true, force: true });
+  }
+}
 {
   const present = pytestCommand(['t.py'], REPO_ROOT, () => true, 4);
   const absent = pytestCommand(['t.py'], REPO_ROOT, () => false, 4);
