@@ -2113,8 +2113,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 28,
-      "done": 4,
+      "open": 27,
+      "done": 5,
       "open_sigs": [
         "08302dcd",
         "0e505fa6",
@@ -2128,7 +2128,6 @@
         "4637b9fc",
         "47324419",
         "4a639263",
-        "56d4f7e8",
         "5ff3f7ad",
         "6504bbc1",
         "753a7500",
@@ -2147,6 +2146,7 @@
       ],
       "done_sigs": [
         "4fc4d9ec",
+        "56d4f7e8",
         "91235121",
         "9f283e83",
         "c0384c17"
@@ -5466,11 +5466,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 32,
+      "open": 2,
+      "done": 33,
       "open_sigs": [
         "455c78fe",
-        "c8518be3",
         "f16a6148"
       ],
       "done_sigs": [
@@ -5495,6 +5494,7 @@
         "b61e36fb",
         "b6202748",
         "c37be92b",
+        "c8518be3",
         "c97460f3",
         "cb2e9175",
         "d2baacac",
