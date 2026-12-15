@@ -22,22 +22,22 @@ Body-Sig: 3c43ff752a2c9213
 Anchor: in-diff
 Claim: Once both the upload time and the fix time are known, the label check at line 604 is never evaluated, so a Worker whose recorded version is older than the target but whose newest deployment postdates the fix (for example one rolled back by put_version, which creates a new deployment) is judged current and its signer answers are trusted.
 Class: other
-Resolution: open
+Resolution: fixed 16eec01f19a4de9e81acddc3bff731c6e0d3f78e | d778be9d 2026-12-15T12:53:52Z
 
 ### 264e9de8.2 [medium] .ci/rediacc_ci/enterprise/lab.py:2943
 Anchor: in-diff
 Claim: commit_time returns "" whenever `git show` fails, and SIGNER_FIX_COMMIT is the hard-coded short hash 1a83aded, so in a checkout that lacks that commit the proof silently falls back to the label and prints no note when it judges the caller current, leaving the fix inert without any output.
 Class: swallowed-error
-Resolution: open
+Resolution: fixed 16eec01f19a4de9e81acddc3bff731c6e0d3f78e | d778be9d 2026-12-15T12:53:52Z
 
 ### 264e9de8.3 [medium] .ci/rediacc_ci/enterprise/lab.py:2934
 Anchor: in-diff
 Claim: worker_uploaded_at and the new commit_time helper, which now drive the signer staleness verdict, have no test in this commit (test_enterprise_lab is not touched and the new tests use only FakeLab), so a wrong created_on pick or a wrong git call would not be caught.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 16eec01f19a4de9e81acddc3bff731c6e0d3f78e | d778be9d 2026-12-15T12:53:53Z
 
 ### 264e9de8.4 [low] .ci/rediacc_ci/enterprise/lab.py:421
 Anchor: in-diff
 Claim: The caller_uploaded_at docstring says the company Worker "was last uploaded", but the value returned is the created_on of the newest deployment record, which a rollback also creates.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 16eec01f19a4de9e81acddc3bff731c6e0d3f78e | d778be9d 2026-12-15T12:53:53Z
