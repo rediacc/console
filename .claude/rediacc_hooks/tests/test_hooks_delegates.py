@@ -184,13 +184,51 @@ _SHARED_TOOL_CACHE = re.compile(r"^(node-compile-cache|tsx-[0-9]+)$")
 
 
 # EVERY SUITE RUNS WITH ITS OWN EMPTY TMPDIR, AND LEAVING ANYTHING IN IT IS A FAILURE. /tmp here is a tmpfs capped at 1,048,576 inodes, and on 2026-09-24 the cap was hit: every Bash and Write call on the machine failed with ENOSPC for hours, and the cleanup removed 2,576 leaked `tmp*` directories, mostly git fixture repos made at module scope by these standalone suites and never deleted. pytest's own `tmp_path_retention_policy` cannot see them, because they are not pytest tests. Python's `tempfile` honours `TMPDIR`, so pointing it at a fresh directory per suite catches any `mkdtemp`/`TemporaryDirectory` leak in the class, and the directory is removed afterwards whatever the verdict.
-def _run(relative: str, tail: list[str]) -> tuple[subprocess.CompletedProcess, list[str]]:
-    """Run one suite under a private TMPDIR; return its result and the entries it left behind."""
+# Names a delegate has been seen to drop straight into the SYSTEM temp root when it ignored its TMPDIR (2026-12-12: `claude-worklist*` and `landwait-roster-*`). The system root is shared with every other process on the box, so a plain before/after diff of it would flag a neighbour's file; only a new entry that carries a delegate-owned shape or the suite's own stem is attributed to the delegate.
+_DELEGATE_SHAPES = ("claude-worklist", "landwait-roster-")
+
+
+def _root_names(root: str) -> set[str]:
+    try:
+        return set(os.listdir(root))
+    except OSError:
+        return set()
+
+
+def escaped_entries(
+    before_parent: set[str],
+    after_parent: set[str],
+    scratch_name: str,
+    before_sys: set[str],
+    after_sys: set[str],
+    stem: str,
+) -> list[str]:
+    """Entries a delegate created OUTSIDE the TMPDIR it was given: new siblings of that TMPDIR (its parent is private to this run, so any new name is the delegate's) and new attributable names in the system temp root."""
+    out = ["<parent>/" + n for n in sorted(after_parent - before_parent - {scratch_name})]
+    out.extend(
+        "<system tmp>/" + n
+        for n in sorted(after_sys - before_sys)
+        if (stem and stem in n) or n.startswith(_DELEGATE_SHAPES)
+    )
+    return out
+
+
+def _run(
+    relative: str, tail: list[str], argv: list[str] | None = None, system_root: str | None = None
+) -> tuple[subprocess.CompletedProcess, list[str]]:
+    """Run one suite under a private TMPDIR; return its result and the entries it left behind, inside that TMPDIR or outside it (a sibling of it, or an attributable name in the system temp root)."""
     path = HOOKS / relative
     # sys.executable, not a bare `python3`: a suite may import a pytest-based fixture module (test-wl_worktrees.py does), and the PATH python is not the toolchain interpreter that carries pytest.
-    argv = ["bash", str(path)] if path.suffix == ".sh" else [sys.executable, str(path), *tail]
+    if argv is None:
+        argv = ["bash", str(path)] if path.suffix == ".sh" else [sys.executable, str(path), *tail]
+    if system_root is None:
+        system_root = tempfile.gettempdir()
+    stem = pathlib.Path(relative).stem.removeprefix("test-")
     # Under one pid-stamped run dir, because the `finally` below does not run when pytest itself is killed on its timeout; the next run's sweep reclaims it then.
-    scratch = tempfile.mkdtemp(prefix="suite-", dir=runtmp.shared("hook-suite-tmpdir-"))
+    parent = runtmp.shared("hook-suite-tmpdir-")
+    scratch = tempfile.mkdtemp(prefix="suite-", dir=parent)
+    before_parent = _root_names(parent)
+    before_sys = _root_names(system_root)
     try:
         env = dict(os.environ, TMPDIR=scratch)
         try:
@@ -209,6 +247,14 @@ def _run(relative: str, tail: list[str]) -> tuple[subprocess.CompletedProcess, l
                 argv, 124, expired.stdout or b"", (expired.stderr or b"") + note
             )
         leftovers = sorted(n for n in os.listdir(scratch) if not _SHARED_TOOL_CACHE.match(n))
+        leftovers += escaped_entries(
+            before_parent,
+            _root_names(parent),
+            os.path.basename(scratch),
+            before_sys,
+            _root_names(system_root),
+            stem,
+        )
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     return done, leftovers
@@ -387,3 +433,35 @@ def test_a_suite_that_outlives_its_budget_is_a_verdict_about_that_suite(tmp_path
     done, _ = _run(str(quick), [])
     assert done.returncode == 0
     assert b"timed out" not in done.stderr
+
+
+def test_a_delegate_writing_outside_its_tmpdir_is_caught(tmp_path):
+    """CONTROL, a planted leak: a delegate that writes beside its TMPDIR and into the system temp root (a stand-in directory) is reported on both counts, and a delegate that stays inside a TMPDIR it cleans is not. Without the first half the outside-TMPDIR check could never go red."""
+    sysroot = tmp_path / "sys"
+    sysroot.mkdir()
+    leaker = tmp_path / "test-planted.py"
+    leaker.write_text(
+        "import os, pathlib, sys\n"
+        "t = pathlib.Path(os.environ['TMPDIR'])\n"
+        "(t.parent / 'beside').write_text('x')\n"
+        "(pathlib.Path(sys.argv[1]) / 'claude-worklist-planted').write_text('x')\n"
+        "print('ran')\n",
+        encoding="utf-8",
+    )
+    done, leaked = _run(
+        "stop/test-planted.py", [], [sys.executable, str(leaker), str(sysroot)], str(sysroot)
+    )
+    assert done.returncode == 0
+    assert "<parent>/beside" in leaked, leaked
+    assert "<system tmp>/claude-worklist-planted" in leaked, leaked
+    with pytest.raises(AssertionError):
+        _assert_no_leak("planted", leaked)
+    # The parent is the run's own shared dir; remove the planted sibling so the sweep has nothing odd to find.
+    for sibling in pathlib.Path(runtmp.shared("hook-suite-tmpdir-")).glob("beside"):
+        sibling.unlink()
+
+    clean = tmp_path / "test-clean.py"
+    clean.write_text("import os\nprint(os.environ['TMPDIR'])\n", encoding="utf-8")
+    done, quiet = _run("stop/test-clean.py", [], [sys.executable, str(clean)], str(sysroot))
+    assert done.returncode == 0
+    assert quiet == [], quiet
