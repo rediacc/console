@@ -140,6 +140,8 @@ class Fake:
         # `restart` answers by machine: `(rc, cause, fix)`; one not named is green. A machine in `replaced` has its provision answer the replaced-renet detail.
         self.restarts = {}
         self.replaced = set()
+        # The snapshot tree's vm:check archive a red vm step's repair judges (`Runners.archive`); None takes no repair.
+        self.archive_receipt = None
 
     def log(self, *call):
         with self.lock:
@@ -183,6 +185,13 @@ class Fake:
             self.vm_hook()
         self.log("vm-end")
         return self.rcs.get("vm", 0)
+
+    def archive(self, _tree):
+        return self.archive_receipt
+
+    def repair(self, _tree, sha):
+        self.log("vm-failed", sha)
+        return self.rcs.get("vm-failed", 0)
 
     def receipt(self, _tree, _tree_id):
         self.log("receipt")
@@ -274,6 +283,8 @@ class Fake:
             collect=self.collect,
             prepare=self.prepare,
             vm=self.vm,
+            repair=self.repair,
+            archive=self.archive,
             receipt=self.receipt,
             drill=self.drill,
             deploy=self.deploy,
@@ -396,6 +407,79 @@ def test_a_red_vm_reds_only_the_ladder_charged_boxes(repo):
     assert ("record", "hostinger", "bbbb0001") in fake.calls
     assert ("record", "hostinger", "bbbb0002") not in fake.calls
     assert ("record", "bench", "aaaa0001") in fake.calls
+
+
+def failed_archive(step="V1.2"):
+    """A FAILED step-failed receipt whose one red row is `step`, with a clean teardown."""
+    return vm_receipt(
+        status="FAILED",
+        reason={"class": "step-failed", "detail": step},
+        steps=[{"id": step, "desc": "x", "rc": 1, "verdict": "FAIL", "ms": 5, "evidence": "boom"}],
+    )
+
+
+def repair_case(repo, archive, **rcs):
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=(LADDER_BOX,),
+        rcs={"vm": 1, **rcs},
+        phases={"bbbb0002": RENET},
+        admits=[False, True],
+    )
+    fake.archive_receipt = archive
+    rc, out = cycle(repo, fake, targets=["vm", "hostinger"])
+    return rc, out, fake
+
+
+def test_a_red_vm_repaired_by_one_failed_run_opens_the_gate(repo):
+    rc, out, fake = repair_case(repo, failed_archive())
+    assert rc == 0, out
+    assert fake.kinds().count("vm-failed") == 1
+    assert fake.calls.index(("vm-end",)) < fake.calls.index(("vm-failed", SHA))
+    assert step_of(out, "vm") == ["vm", "rc=0"]
+    assert "--failed reran V1.2 once: green" in line_of(out, "vm")
+    assert ("record", "hostinger", "bbbb0002") in fake.calls
+
+
+def test_control_without_an_archive_a_red_vm_takes_no_repair(repo):
+    rc, _out, fake = repair_case(repo, None)
+    assert rc == 1
+    assert "vm-failed" not in fake.kinds()
+    assert ("record", "hostinger", "bbbb0002") not in fake.calls
+
+
+def test_a_failed_mandatory_step_or_teardown_is_never_repaired(repo):
+    for archive in (
+        failed_archive("P2"),
+        {**failed_archive(), "teardown": {"ok": False, "leftovers": ["vm-x"]}},
+    ):
+        rc, out, fake = repair_case(repo, archive)
+        assert rc == 1, out
+        assert "vm-failed" not in fake.kinds()
+
+
+def test_a_red_repair_stays_red_and_runs_once(repo):
+    rc, out, fake = repair_case(repo, failed_archive(), **{"vm-failed": 1})
+    assert rc == 1
+    assert fake.kinds().count("vm-failed") == 1
+    assert "still red (rc=1)" in line_of(out, "vm")
+    assert ("record", "hostinger", "bbbb0002") not in fake.calls
+
+
+def test_the_repair_is_spent_once_per_cycle_across_the_side_runs(repo):
+    """An account run repaired green, then a red renet run: no second --failed."""
+    fake = sided_fake(repo, rcs={"vm-sides": 1, "vm-renet": 1})
+    fake.archive_receipt = failed_archive()
+    rc, out = cycle(repo, fake)
+    assert rc == 1
+    assert fake.kinds().count("vm-failed") == 1
+    assert "red again after its one --failed repair" in line_of(out, "vm")
+
+
+def test_repair_ids_reads_only_a_repairable_receipt():
+    assert proof_cycle.repair_ids(failed_archive()) == frozenset({"V1.2"})
+    assert proof_cycle.repair_ids(vm_receipt()) is None
+    assert proof_cycle.repair_ids(None) is None
 
 
 # THE NEEDS SPLIT (consultant ruling 2026-12-07, worklist #e2b7df2d): a red vm skips only the ladder-charged boxes whose `Needs:` waits on the VM; a `none` box still runs. On 2026-12-07 one red vm leg skipped 99 of 100 bench and 25 of 25 hostinger boxes.

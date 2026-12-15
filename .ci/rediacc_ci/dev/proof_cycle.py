@@ -125,7 +125,9 @@ then three kinds of lane at once:
   vm             backup drills when their receipt is missing, the proof tree's kept
                  clone seated at the snapshot, then one pinned vm:check --commit
                  <snapshot> --changed (target vm, or added by the preflight); a
-                 ladder still unadmitted after it prints a red `ladder` line
+                 red run whose receipt a --failed rerun repairs (no failed P0-P4,
+                 a clean teardown) takes one `vm:check --commit <snapshot> --failed`;
+                 a ladder still unadmitted after it prints a red `ladder` line
   bench          deploy_bench / deploy_proxy --target bench when a bench box needs
                  it, then live:bench, the bench boxes
   live:<target>  each other live target's boxes, recorded with
@@ -381,6 +383,31 @@ def run_vm(tree, sha, sides=None):
     if sides:
         argv += ["--sides", ",".join(sorted(sides))]
     return _module(tree, "rediacc_ci.drills.vm_check", *argv)
+
+
+def run_vm_failed(tree, sha):
+    """The one repair of a red vm step: the pinned `vm_check --commit <sha> --failed`. A pinned run reads the kept clone's own `receipt.json` (the red run's receipt there, `failed_rerun_ids` refusing one of another tree), reruns its failed and skipped steps through `--only`, and files the merged `<tree>.json` archive back into the proof tree (`_publish_pinned`)."""
+    return _module(tree, "rediacc_ci.drills.vm_check", "--commit", sha, "--failed")
+
+
+def snapshot_archive(tree):
+    """The vm:check archive of the proof tree's HEAD tree, or None."""
+    root = pathlib.Path(tree)
+    head = head_tree_of(root)
+    return vm_tier.read_archive(root, head) if head else None
+
+
+def repair_ids(receipt):
+    """The step ids a `--failed` run would rerun from the red `receipt`, or None when it takes no repair: a FAILED receipt `vm_tier.base_refusal` admits (never a failed mandatory step P0-P4, a stop row or a dirty teardown), or a NOT_VERIFIED one `vm_check.leg_rerun_refusal` admits (only external legs left not-verified). PURE."""
+    if not isinstance(receipt, dict) or receipt.get("status") == vm_tier.VERIFIED:
+        return None
+    if (
+        vm_tier.base_refusal(receipt) is not None
+        and vm_check.leg_rerun_refusal(receipt) is not None
+    ):
+        return None
+    ids, why = vm_check.failed_rerun_ids(receipt, str(receipt.get("tree") or ""))
+    return None if why or not ids else ids
 
 
 def vm_full_command(tree, sha):
@@ -1019,6 +1046,9 @@ class Runners:
     prepare: Callable[[Any], int] = run_prepare
     # `vm(tree, sha)` is the full `--changed` run; `vm(tree, sha, sides)` is the same narrowed to `sides`.
     vm: Callable[..., int] = run_vm
+    # `repair(tree, sha)` is the one `vm_check --commit <sha> --failed` after a red vm step; `archive(tree)` reads the snapshot tree's vm:check archive it judges from.
+    repair: Callable[[Any, str], int] = run_vm_failed
+    archive: Callable[[Any], dict | None] = snapshot_archive
     receipt: Callable[[Any, str], tuple[bool, str]] = backup_receipt
     # `drill` answers `(rc, first refusal line)`.
     drill: Callable[[Any, str], Any] = run_drill
@@ -1056,6 +1086,8 @@ class Context:
     pr_head: str | None = None
     # The boxes `_freeze` dropped because the live tip already ticks them.
     dropped: int = 0
+    # True once the vm lane spent its one `--failed` repair (`_repair`).
+    repaired: bool = False
 
 
 # --------------------------------------------------------------------------- the lanes
@@ -1656,11 +1688,36 @@ def _vm_step(ctx, asked, missing, sides=None):
     rc = ctx.runners.vm(ctx.tree, ctx.sha, sides) if sides else ctx.runners.vm(ctx.tree, ctx.sha)
     narrowed = " --sides %s" % ",".join(sorted(sides)) if sides else ""
     detail = "vm:check --commit %s --changed%s%s" % (sha, narrowed, tail)
+    if rc != 0:
+        rc, note = _repair(ctx, rc)
+        detail += note
     if rc != 0 and waits:
         detail += "; %d live box(es) wait on its receipt" % waits
     if rc == 0:
         detail += vm_deferred_note(ctx.tree)
     return Outcome(rc, detail)
+
+
+def _repair(ctx, red):
+    """`(rc, clause)` after a vm step that answered `red`: once per cycle, when the snapshot tree's archive takes a repair (`repair_ids`), `vm_check --commit <sha> --failed` reruns its failed steps and its rc is the step's. `(red, clause)` with no run when the repair is spent or the archive takes none."""
+    if ctx.repaired:
+        return red, "; red again after its one --failed repair"
+    try:
+        receipt = ctx.runners.archive(ctx.tree)
+    except (OSError, ValueError, CycleRefusedError) as exc:
+        return red, "; no --failed repair: the archive cannot be read (%s)" % exc
+    ids = repair_ids(receipt)
+    if ids is None:
+        return red, ""
+    ctx.repaired = True
+    rc = ctx.runners.repair(ctx.tree, ctx.sha)
+    named = ", ".join(sorted(ids))
+    verdict = "green" if rc == 0 else "still red (rc=%d)" % rc
+    return rc, "; red, then vm:check --commit %s --failed reran %s once: %s" % (
+        ctx.sha[:12],
+        named,
+        verdict,
+    )
 
 
 def vm_deferred_note(tree):
