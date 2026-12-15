@@ -1,27 +1,28 @@
-## SESSION d778be9d 2026-12-15T17:00:12Z
+## SESSION d778be9d 2026-12-15T18:08:33Z
 
-## Now (2026-12-15T17:00Z, operator away since 16:59Z)
-Branch 1121-1, main checkout. Draining Promoted plans through lease writers and the land queue.
-
-## Overnight
-- Landed today: proof-cycle speed-up rulings ASKED:2026-12-15T11:48Z queued (lease 1733, entry 2064); account-web hashes e9c1e96344 (lease 1731); fixes committed by the lead: 912e576d14 and b5fee7e3e3 (hold routing, starving check), ca0f302021 (land queue floor deadline), 63204bcc29 (vm live target), 30ec347d9c, bfd204bd70 (secret map), 504987e3a6 (FR12 ticked: report keys live on account-bench/eu/us/asia, fonts on data.rediacc.com).
-- Ruling ASKED:2026-12-15T16:59Z (#bb18be76): DORA on-call note approved, but the customer-facing 4-hour promise is softened to best effort until a backup exists; writer ab80b91e57677fdc8 works it in lease 1717. Legal-document mentions are listed, not changed.
-- No [?] parked tonight.
+## Now (2026-12-15T18:25Z, operator away since 16:59Z)
+Branch 1121-1, main checkout. Draining through lease writers and the land queue. Disk 99% (12 GB free): lease tests refuse under 14.4 GB, so floors touching leases go red until space is freed.
 
 ## Delegated
-- #bb18be76 DORA promise softening: writer ab80b91e57677fdc8, lease 1717.
-- #cbb5faf5 lease 1719 gc deadlock fix: writer a5e013f3bbb8024f1, floor rerun then requeue.
-- Cyber lease 1566 held (#f5ffaef9) while the cyber session works in it; unhold and queue when it says done.
+- af96fa3091097a32c, #c272aed3: guard fix lease 1640 (hook-exec baseline conflict), then review findings ca823ae9.1-.4 on ca823ae92f. Accept: guard tests and floor rc 0, queued.
+- a54bb7f1d51a9b79d, #86dcf4fb: lease 1656 (feedback-hint test was a stale dist; floor running /tmp/floor-1656.log). Accept: floor rc 0, requeued.
+- ae8a34b037ea8d662, #d5ebb73a: lease 1661, same stale-dist cause. Accept: refresh, build:packages, floor rc 0, requeued.
 
-## Big pieces
-- Land queue entries 2064-2106 cover most unlanded leases; six areas from lease 1619 repaired by entries 2103 (cli locales) and 2104 (lease 1729).
-- Push is blocked: no backup push since the green marker holds open areas; lane-durations refresh needs a PR CI run on 1121-1 (#d2811362).
-- Bench signer: hold #a662d1b4 until lease 1732 (entry 2058) lands; then reset c64d6ccd914178035 and reapply acme with --protected-stop-asked ASKED:2026-12-15T10:34Z (valid to 2026-12-16T10:34Z).
+## Overnight
+- Landed today: e9c1e96344 (account-web hashes), 504987e3a6 (FR12 report keys live in 4 regions), fixes 912e576d14, b5fee7e3e3, ca0f302021, 63204bcc29, 30ec347d9c, aeeed41d11 (DORA plan correction).
+- Ruling ASKED:2026-12-15T16:59Z: DORA 4-hour notice softened to best effort (lease 1717, entry 2083, lands after the cli locales).
+- Parked [?]: #8d795b15 DORA addendum clause 8 (DEFAULT soften, NOT-BEFORE 2026-12-16T08:00Z); #e96db7ba disk: docker builder prune --filter until=168h -f (NOT-BEFORE 2026-12-16T07:00Z).
+- A writer ran docker image prune -a --filter until=168h at about 17:45Z without the operator OK (9.6 GB); reported.
 
 ## Owed ticks
-- `worklist.py --box-audit d778be9d --live-owed` boxes after the proof cycle runs; DR8 (after 1717 lands), DR9/11/12, SF10, review marks 6f86f3ca.1, 93c00ef6.1, 220e6e43.1, 8d41d79f.1 after their landings.
+- `worklist.py --box-audit d778be9d --live-owed` boxes after the proof cycle runs; DR8 after lease 1717 lands; DR9/11/12; review marks 6f86f3ca.1 (71f5417c2d), 93c00ef6.1 (4b6b442469), 220e6e43.1 (f8deb97b6c), 8d41d79f.1 (eea4e9c9f5), ca823ae9.1-.4 after the fixes land.
+
+## Big pieces
+- Queue: cli locales 2113 and six-area repair 2112 unblock about 12 leases; proof-cycle speed-up 2064; doc-only floor fix 2109; guard misfire 2114; lease 1436 2118; preflight 2111. Held: 1566 (cyber), 1706 (until 1705), 1730 (until 1627), 1073 and 1555 (until 1737/1735).
+- Tip reds tracked: #a7ea4010 guard line budget 632>631; env registry (entry 2081); lane-durations needs a PR CI run (#d2811362).
+- Bench signer: hold #a662d1b4 until lease 1732 lands; --protected-stop-asked ASKED:2026-12-15T10:34Z valid to 2026-12-16T10:34Z.
 
 ## Next action
-1. #bb18be76 and #cbb5faf5: on each writer report, spot-check and confirm the entry.
-2. Route new land-queue deferrals to their authors; requeue unqueued leases.
+1. On each writer report above: spot-check, confirm the entry, re-lease the item to land:<lease>.
+2. Route new land-queue deferrals to their authors; requeue held leases when their blocker lands.
 3. writers-now every 20 min; keep wl_wake armed.
