@@ -672,6 +672,8 @@ def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS):
     `"key": "value"` pair and an array element each occupy exactly one physical line in practice. A minified or reformatted file degenerates to the file being unreadable as text, which is the same failure mode a minified `.js` file already has against `cstyle_comment_lines`.
 
     KEYS ARE NEVER PROSE, only the string VALUE beside one is -- catches a key like `"glob": "agent/pr/*.md"` before it is scanned as a sentence. An ARRAY ELEMENT has no key at all: this is the wrapped-prose shape `exempt_why`/`exclude_why`/an array-form `reason` already use, and each element is measured on its own line exactly the way a hand-wrapped paragraph in a `.md` file is.
+
+    AN ARRAY UNDER A SKIP KEY IS SKIPPED WHOLE. The elements of an array whose opening line names a key in `skip_keys` (the global set plus a file's own `JSON_FILE_SKIP_KEYS` entry, such as `findings` in the casing baseline) are identifiers, so none of them is measured; the `array_key` tracked while scanning decides it.
     """
     lines = []
     array_key = None
