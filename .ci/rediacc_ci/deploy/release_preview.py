@@ -5,7 +5,7 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.deploy.release_preview smoke    --region eu --sha <sha>
     PYTHONPATH=.ci python3 -m rediacc_ci.deploy.release_preview teardown --region eu --sha <sha> [--record PATH]
 
-WHAT IT MAKES. Per release and region, three Cloudflare objects named from the release sha: the Worker `rel-<sha8>-<region>`, the D1 copy `rel-<sha8>-<region>-db` of the region's production database, and the preview signer `rel-<sha8>-<region>-signer` with its delegated key pair as secrets. The Worker's config is rendered from `workers/account/wrangler.<region>.toml`: every [vars] key and value copied (`ENVIRONMENT` becomes `preview` and `SIGNERLESS_PREVIEW` is added, the two keys a preview needs), no route, one D1 binding to the copy, the assets of the release build, the preview signer as `LICENSE_SIGNER`. No other production binding (R2, queues, durable objects) is carried, so the preview reaches nothing but its own copy.
+WHAT IT MAKES. Per release and region, three Cloudflare objects named from the release sha: the Worker `rel-<sha8>-<region>`, the D1 copy `rel-<sha8>-<region>-db` of the region's production database, and the preview signer `rel-<sha8>-<region>-signer` with its delegated key pair as secrets. The Worker's config is rendered from `workers/account/wrangler.<region>.toml`: every [vars] key and value copied (`ENVIRONMENT` becomes `preview` and `EMAIL_CAPTURE_D1` becomes `false`, the account Worker's env parse refusing capture outside bench), no route, one D1 binding to the copy, the assets of the release build, the preview signer as `LICENSE_SIGNER`. No other production binding (R2, queues, durable objects) is carried, so the preview reaches nothing but its own copy.
 
 THE VERBS. `create` registers each object in the inventory registry (class `preview`, a two-hour TTL) and then makes it, so a crash leaves a registered row the reaper expires; it copies the database with `d1 export` and `d1 execute --file`, deploys the signer, deploys the Worker, pushes its secrets and waits for readiness. `smoke` is PLAN-account-api-health.md S1 (`account_api_smoke`) against the preview origin. `teardown` deletes the Worker, the signer and the D1 copy, reads each back as gone, and retires the registry row only on that read-back, so a failed delete leaves exactly that row. `stage` runs create, smoke and teardown with teardown in a `finally`: a create that fails halfway tears down what it made.
 
@@ -63,8 +63,8 @@ REGION_RE = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)?")
 EXIT_RED = 1
 EXIT_USAGE = 2
 EXIT_TEARDOWN = 3
-# Keys a preview Worker's [vars] always carries, whatever production says.
-PREVIEW_OVERRIDES = {"ENVIRONMENT": "preview", "SIGNERLESS_PREVIEW": "true"}
+# Keys a preview Worker's [vars] always carries, whatever production says. The account Worker's env parse (private/account/src/types/env.ts envSchema) refuses EMAIL_CAPTURE_D1 outside bench, and a bench company's config sets it: copied under ENVIRONMENT = "preview" it answered 500 "Server misconfiguration" on every route (bench 2026-12-16). SIGNERLESS_PREVIEW is never set: the preview binds its own LICENSE_SIGNER, and the parse refuses a signerless preview that binds one.
+PREVIEW_OVERRIDES = {"ENVIRONMENT": "preview", "EMAIL_CAPTURE_D1": "false"}
 READY_STREAK = 3
 READY_ATTEMPTS = 60
 READY_INTERVAL_S = 2.0
@@ -134,13 +134,41 @@ def origin(sha8: str, region: str) -> str:
     return "https://" + HOST_FMT % worker_name(sha8, region)
 
 
-def ready_probe(url: str) -> bool:
-    """One readiness probe: health and server-info both answer, and server-info names the public key (the PR preview's own test)."""
-    health, _body = account_api_smoke.http_fetch(url + "/account/api/v1/health")
+# How much of a failed probe's body a create error carries: enough for the account Worker's EnvConfigError line or an error code.
+READY_BODY_EXCERPT = 240
+
+
+@dataclasses.dataclass(frozen=True)
+class ReadyProbe:
+    """One readiness probe's answer: ready or not, and the URL, status and body of the request that decided it (status 0 is a transport failure, the body then names it)."""
+
+    ok: bool
+    url: str = ""
+    status: int = 0
+    body: str = ""
+
+    def __bool__(self) -> bool:
+        return self.ok
+
+    def describe(self) -> str:
+        excerpt = " ".join(self.body.split())[:READY_BODY_EXCERPT]
+        return "%s answered %d: %s" % (
+            self.url or "(no url)",
+            self.status,
+            excerpt or "(empty body)",
+        )
+
+
+def ready_probe(url: str, fetch: account_api_smoke.Fetch | None = None) -> ReadyProbe:
+    """One readiness probe: health and server-info both answer, and server-info names the public key (the PR preview's own test). The answer keeps the deciding request's status and body."""
+    fetch = fetch or account_api_smoke.http_fetch
+    health_url = url + "/account/api/v1/health"
+    health, body = fetch(health_url)
     if health != 200:
-        return False
-    info, body = account_api_smoke.http_fetch(url + "/account/api/v1/.well-known/server-info")
-    return info == 200 and '"publicKeySpki"' in body
+        return ReadyProbe(False, health_url, health, body)
+    info_url = url + "/account/api/v1/.well-known/server-info"
+    info, body = fetch(info_url)
+    return ReadyProbe(info == 200 and '"publicKeySpki"' in body, info_url, info, body)
 
 
 # ---- the rendered configs ----------------------------------------------------
@@ -206,6 +234,32 @@ PRODUCTION_BINDINGS = (
 )
 
 
+def _truthy(value: object) -> bool:
+    return str(value).strip().lower() in ("true", "1")
+
+
+def _env_refusals(doc: Mapping[str, object]) -> list[str]:
+    """The account Worker's own cross-field env rules a rendered [vars] can break (private/account/src/types/env.ts envSchema): each one is a Worker that deploys and then answers 500 on every route."""
+    raw = doc.get("vars")
+    variables: Mapping[str, object] = raw if isinstance(raw, dict) else {}
+    environment = str(variables.get("ENVIRONMENT", ""))
+    services = doc.get("services")
+    signer_bound = isinstance(services, list) and any(
+        isinstance(s, dict) and s.get("binding") == "LICENSE_SIGNER" for s in services
+    )
+    out: list[str] = []
+    if _truthy(variables.get("EMAIL_CAPTURE_D1", "")) and environment != "bench":
+        out.append(
+            "EMAIL_CAPTURE_D1 is on under ENVIRONMENT %r: the account Worker admits it on bench only"
+            % environment
+        )
+    if _truthy(variables.get("SIGNERLESS_PREVIEW", "")) and signer_bound:
+        out.append(
+            "SIGNERLESS_PREVIEW is on beside the LICENSE_SIGNER binding: the account Worker refuses a signerless preview that binds a signer"
+        )
+    return out
+
+
 def config_refusals(text: str, production_text: str, *, name: str, db: str) -> list[str]:
     """Why a rendered preview config may not deploy: a production [vars] key dropped, a route, a second binding, a production resource."""
     try:
@@ -226,6 +280,7 @@ def config_refusals(text: str, production_text: str, *, name: str, db: str) -> l
     if bindings != [("DB", db)]:
         out.append("the D1 bindings are not exactly DB on the copy")
     out.extend("binds production %s" % key for key in PRODUCTION_BINDINGS if key in doc)
+    out.extend(_env_refusals(doc))
     return out
 
 
@@ -268,15 +323,25 @@ def _write(path: pathlib.Path, text: str) -> pathlib.Path:
     return path
 
 
-def _wait_ready(url: str, ready: Callable[[str], bool], sleep: Callable[[float], None]) -> None:
+def _wait_ready(url: str, ready: Callable[[str], object], sleep: Callable[[float], None]) -> None:
+    """Probe until READY_STREAK consecutive ready answers; a miss raises with the last failed answer, so the error names its own cause."""
     streak = 0
+    last_miss: object = None
     for _ in range(READY_ATTEMPTS):
-        streak = streak + 1 if ready(url) else 0
+        answer = ready(url)
+        if answer:
+            streak += 1
+        else:
+            streak, last_miss = 0, answer
         if streak >= READY_STREAK:
             return
         sleep(READY_INTERVAL_S)
+    said = ""
+    if isinstance(last_miss, ReadyProbe):
+        said = "; last failed probe: %s" % last_miss.describe()
     raise PreviewError(
-        "%s: the preview Worker never held %d consecutive ready probes" % (SELF, READY_STREAK)
+        "%s: the preview Worker never held %d consecutive ready probes in %d attempts%s"
+        % (SELF, READY_STREAK, READY_ATTEMPTS, said)
     )
 
 
@@ -288,7 +353,7 @@ def create(
     env: Mapping[str, str],
     run: Runner,
     keygen: Callable[[], tuple[str, str]] = preview_signer.generate_keys,
-    ready: Callable[[str], bool] = ready_probe,
+    ready: Callable[[str], object] = ready_probe,
     sleep: Callable[[float], None] = time.sleep,
     inventory: pathlib.Path | None = None,
     state: State | None = None,
@@ -426,7 +491,7 @@ def create(
         lines = getattr(exc, "lines", None)
         message = "; ".join(lines) if lines else str(exc)
         last = state.resources[-1] if state.resources else Resource("-", "-")
-        state.record("create", last.kind, last.name, False, message[:300])
+        state.record("create", last.kind, last.name, False, message[:600])
         raise CreateFailedError(message, state) from None
     return state
 
@@ -511,7 +576,7 @@ def stage(
     run: Runner,
     fetch: account_api_smoke.Fetch = account_api_smoke.http_fetch,
     sleep: Callable[[float], None] = time.sleep,
-    ready: Callable[[str], bool] = ready_probe,
+    ready: Callable[[str], object] = ready_probe,
     keygen: Callable[[], tuple[str, str]] = preview_signer.generate_keys,
     inventory: pathlib.Path | None = None,
     config: pathlib.Path | None = None,

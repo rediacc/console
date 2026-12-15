@@ -162,7 +162,14 @@ def test_create_renders_every_production_var_and_binds_only_the_copy(
             assert doc["vars"][key] == release_preview.PREVIEW_OVERRIDES[key]
         else:
             assert doc["vars"][key] == str(value)
-    assert doc["vars"]["SIGNERLESS_PREVIEW"] == "true"
+    assert "SIGNERLESS_PREVIEW" not in doc["vars"]
+    assert doc["vars"]["EMAIL_CAPTURE_D1"] == "false"
+    assert (
+        release_preview.config_refusals(
+            config.read_text(), "", name=name, db=release_preview.db_name(SHA8, region)
+        )
+        == []
+    )
     assert "routes" not in doc
     assert "route" not in doc
     assert [(d["binding"], d["database_name"]) for d in doc["d1_databases"]] == [
@@ -211,7 +218,7 @@ def _create(tree, world, inventory, **kw):
         sha=SHA,
         env=ENV,
         run=world,
-        ready=lambda _u: True,
+        ready=kw.pop("ready", lambda _u: True),
         sleep=lambda _s: None,
         keygen=lambda: ("priv-key-value", "pub-key-value"),
         inventory=inventory,
@@ -441,3 +448,97 @@ def test_a_failed_import_names_wranglers_error(tree: pathlib.Path, inventory: pa
         _create(tree, world, inventory)
     assert "d1 import into the copy failed (rc 1)" in str(err.value)
     assert "boom" in str(err.value)
+
+
+# ---- the account Worker's own env rules (bench 2026-12-16: the preview never held 3 ready probes) ----
+
+
+def _bench_render() -> tuple[str, str]:
+    text = (REAL / "workers/account/wrangler.bench-eu.toml").read_text()
+    rendered = release_preview.render_worker_config(
+        text, name="rel-x", signer="rel-x-signer", db="rel-x-db", db_id="id", region="eu-8a4a50d1"
+    )
+    return text, rendered
+
+
+def test_a_bench_source_renders_a_config_the_account_worker_admits() -> None:
+    """A bench company config carries EMAIL_CAPTURE_D1 = "true", which the account Worker's env parse refuses under ENVIRONMENT = "preview"; SIGNERLESS_PREVIEW beside the LICENSE_SIGNER binding is refused on every source. Either one answers 500 "Server misconfiguration" on every route (private/account/src/types/env.ts envSchema)."""
+    text, rendered = _bench_render()
+    doc = tomllib.loads(rendered)
+    assert doc["vars"]["ENVIRONMENT"] == "preview"
+    assert doc["vars"]["EMAIL_CAPTURE_D1"] == "false"
+    assert "SIGNERLESS_PREVIEW" not in doc["vars"]
+    assert [s["binding"] for s in doc["services"]] == ["LICENSE_SIGNER"]
+    assert release_preview.config_refusals(rendered, text, name="rel-x", db="rel-x-db") == []
+
+
+def test_the_refusals_name_the_env_rules_the_account_worker_enforces() -> None:
+    text, rendered = _bench_render()
+    capture = rendered.replace('EMAIL_CAPTURE_D1 = "false"', 'EMAIL_CAPTURE_D1 = "true"')
+    assert capture != rendered
+    assert any(
+        "EMAIL_CAPTURE_D1" in r
+        for r in release_preview.config_refusals(capture, text, name="rel-x", db="rel-x-db")
+    )
+    signerless = rendered.replace("[vars]\n", '[vars]\nSIGNERLESS_PREVIEW = "true"\n', 1)
+    assert any(
+        "SIGNERLESS_PREVIEW" in r
+        for r in release_preview.config_refusals(signerless, text, name="rel-x", db="rel-x-db")
+    )
+
+
+# ---- a failed readiness wait names its last answer ----
+
+# What the bench preview answered on every probe (2026-12-16): the env parse refusal, whose body names nothing.
+MISCONFIGURED = '{"error":"Server misconfiguration"}'
+
+
+def test_ready_probe_keeps_the_deciding_status_and_body() -> None:
+    seen: list[str] = []
+
+    def fetch(url: str) -> tuple[int, str]:
+        seen.append(url)
+        return 500, MISCONFIGURED
+
+    answer = release_preview.ready_probe("https://rel-x.rediacc.workers.dev", fetch)
+    assert not answer
+    assert answer.status == 500
+    assert seen == ["https://rel-x.rediacc.workers.dev/account/api/v1/health"]
+    assert "answered 500" in answer.describe()
+    assert "Server misconfiguration" in answer.describe()
+
+
+def test_ready_probe_green_needs_the_public_key() -> None:
+    bodies = {"/health": (200, "{}"), "/server-info": (200, '{"publicKeySpki":"x"}')}
+
+    def fetch(url: str) -> tuple[int, str]:
+        return next(v for k, v in bodies.items() if url.endswith(k))
+
+    assert release_preview.ready_probe("https://h", fetch)
+    bodies["/server-info"] = (200, "{}")
+    assert not release_preview.ready_probe("https://h", fetch)
+
+
+def test_a_preview_that_never_turns_ready_reports_its_last_answer(
+    tree: pathlib.Path, inventory: pathlib.Path
+) -> None:
+    """The bench failure shape: every probe a 500. The create error and its record row carry the URL, the status and a body excerpt."""
+    world = World("eu")
+    health = release_preview.origin(SHA8, "eu") + "/account/api/v1/health"
+    answers = iter(
+        [release_preview.ReadyProbe(False, health, 0, "TimeoutError: timed out")]
+        + [release_preview.ReadyProbe(False, health, 500, MISCONFIGURED)]
+        * (release_preview.READY_ATTEMPTS - 1)
+    )
+    with pytest.raises(release_preview.CreateFailedError) as err:
+        _create(tree, world, inventory, ready=lambda _u: next(answers))
+    message = str(err.value)
+    assert "%s answered 500" % health in message
+    assert "Server misconfiguration" in message
+    assert "answered 500" in err.value.state.rows[-1]["detail"]
+
+
+def test_a_ready_streak_broken_by_one_miss_starts_over() -> None:
+    calls = iter([True, True, False, True, True, True])
+    release_preview._wait_ready("https://h", lambda _u: next(calls), lambda _s: None)
+    assert next(calls, "done") == "done"
