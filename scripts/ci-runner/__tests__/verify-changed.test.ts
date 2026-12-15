@@ -322,11 +322,10 @@ check(
   );
   const oneHopMixed = narrowPytest(['pkg/deep.py'], [...deepTests, 't/test_deep.py'], deepFacts, 2);
   check(
-    'narrow pytest: control, a direct importer or own test still comes before the one-hop ones under the cap',
+    'narrow pytest: control, a direct importer or own test that fits the cap still runs alone, the one-hop ones dropped and nothing skipped',
     oneHopMixed.kind === 'files' &&
-      oneHopMixed.files[0] === 't/test_deep.py' &&
-      oneHopMixed.files.length === 2 &&
-      oneHopMixed.skipped === 4
+      JSON.stringify(oneHopMixed.files) === JSON.stringify(['t/test_deep.py']) &&
+      !oneHopMixed.skipped
   );
   check(
     'narrow pytest: an empty bounded selection (cap 0) is TOO BROAD, never a files pick of nothing',
