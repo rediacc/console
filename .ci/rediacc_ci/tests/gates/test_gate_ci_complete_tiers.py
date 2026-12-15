@@ -53,6 +53,8 @@ FASTPATH_SKIPS = {
     "RESULT_BREAKPOINT_LIFECYCLE": "skipped",
     # e2e-dependency-probe runs only when E2E Workers runs (full_suite and run_e2e_workers), so a scoped-out run skips it
     "RESULT_E2E_DEPENDENCY_PROBE": "skipped",
+    # trace-rotation runs on the schedule and a dispatch only, so a push or pull request skips it
+    "RESULT_TRACE_ROTATION": "skipped",
 }
 
 # The twin's hand-typed set, kept ONLY so the derivation can be checked against it. Nothing below is driven from this.
@@ -82,6 +84,7 @@ TWIN_BASELINE_NAMES = frozenset(
         "SMOKE_TEST_PREVIEW",
         "BREAKPOINT_LIFECYCLE",
         "E2E_DEPENDENCY_PROBE",
+        "TRACE_ROTATION",
         "CD_PREFLIGHT",
         "PLAN_GROUPS",
     }
