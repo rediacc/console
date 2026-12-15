@@ -400,6 +400,15 @@ def test_a_land_lease_held_never_is_retired_not_unstaffed():
     assert "NOT STAFFED" not in J._STAFFING_WORDS["land-retired"]
 
 
+def test_a_land_lease_held_until_a_clause_is_held_not_unstaffed():
+    # 2026-12-15: leases held until another lease lands (1451, 1555) read NOT STAFFED to the stop judge every stop, which ordered them requeued against their own holds.
+    held = {LAND_LEASE: "lease:d778be9d-1436"}
+    got = J.staffing([LANDING], {SHELL}, ({}, True), held=held)
+    assert got["5a5a5a5a"]["status"] == "land-held", got
+    assert got["5a5a5a5a"]["held_until"] == "lease:d778be9d-1436"
+    assert "NOT STAFFED" not in J._STAFFING_WORDS["land-held"]
+
+
 def test_control_a_lease_not_held_never_stays_unqueued():
     got = J.staffing([LANDING], {SHELL}, ({}, True), retired=frozenset({"d778be9d-9999"}))
     assert got["5a5a5a5a"]["status"] == "land-unqueued", got

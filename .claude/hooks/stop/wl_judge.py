@@ -1383,7 +1383,7 @@ def landing_wait(note):
 LAND_WORKER_PREFIX = "land:"
 
 
-def staffing(recs, live_ids, land_entries=None, retired=frozenset()):
+def staffing(recs, live_ids, land_entries=None, retired=frozenset(), held=None):
     """{item id: {status, worker, verified, latest, landing}} for every remaining record.
 
     `status` is "staffed" ([>] whose current worker is in `live_ids`, this stop's live worker set: running background tasks of any kind, shells included, and agents waiting on a shell they armed, wl_liveness.live_worker_ids), "not-live" ([>] whose worker is not in it), "unmeasured" (`live_ids` None: the caller measured nothing, and the render says so rather than guessing), "queued" (the queue placeholder), "lead" (the lead placeholder), "parked" ([?]) or "unstaffed" (open, or [>] with no worker). The worker's agent type plays no part. `verified` is the lease's own OS check (`worker_verified`); `latest` the item's LATEST note (`lastnote`); `landing` the sha `landing_wait` reads from that note, else from the current lease's note.
@@ -1411,9 +1411,14 @@ def staffing(recs, live_ids, land_entries=None, retired=frozenset()):
             hit = (entries or {}).get(worker[len(LAND_WORKER_PREFIX) :])
             if hit is None:
                 # A lease held never (`worktree hold --never`) is retired: no landing waits on it, so it is no unstaffed landing.
+                lease = worker[len(LAND_WORKER_PREFIX) :]
+                # A lease held until a clause (`worktree hold --until`) waits on that clause by design (2026-12-15: holds on 1451 and 1555 read NOT STAFFED every stop).
+                held_until = (held or {}).get(lease)
                 status = (
                     "land-retired"
-                    if worker[len(LAND_WORKER_PREFIX) :] in retired
+                    if lease in retired
+                    else "land-held"
+                    if held_until
                     else "land-unqueued"
                 )
             else:
@@ -1434,6 +1439,9 @@ def staffing(recs, live_ids, land_entries=None, retired=frozenset()):
             "landing": landing_wait(latest) or landing_wait(rec.get("lease_note")),
             "entry": entry[0],
             "entry_state": entry[1],
+            "held_until": (held or {}).get(worker[len(LAND_WORKER_PREFIX) :], "")
+            if worker.startswith(LAND_WORKER_PREFIX)
+            else "",
         }
     return out
 
@@ -1444,6 +1452,7 @@ _STAFFING_WORDS = {
     "land-queued": "STAFFED by land-queue entry %(entry)s (%(entry_state)s, a drainer runs it): the work is committed in lease %(lease)s and waits only on that landing; it is delegated, never order a worker or the fix for it",
     "land-stalled": "QUEUED in land-queue entry %(entry)s (%(entry_state)s) for lease %(lease)s, but no land-queue drainer runs, so nothing lands it until one starts (./run.sh worktree land --queue --status)",
     "land-unqueued": "LEASED to %(worker)s, but lease %(lease)s sits in no pending or running land-queue entry (landed, deferred or never queued); NOT STAFFED",
+    "land-held": "LEASED to %(worker)s; lease %(lease)s is held until %(held_until)s (worktree hold), so it waits on that clause by design, not on staffing; the hold releases when the clause resolves",
     "land-retired": "LEASED to %(worker)s, but lease %(lease)s is held never (retired, it will not land): no landing waits on it, so tick the item with evidence naming the hold",
     "unmeasured": "LEASED to %(worker)s, liveness not measured this stop%(verified)s",
     "queued": "QUEUED behind a live plan's mutex or Owns (worker:queue)",
@@ -1465,6 +1474,7 @@ def _render_staffing(staff):
             else row.get("worker") or "?",
             "entry": row.get("entry"),
             "entry_state": row.get("entry_state") or "pending",
+            "held_until": row.get("held_until") or "?",
         }
         if row.get("landing"):
             text += (

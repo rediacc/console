@@ -4087,6 +4087,21 @@ def _never_held(root):
     return wl_worktrees.never_held(holds)
 
 
+def _until_held(root):
+    """`{lease id: clause}` for the leases held until a clause (`worktree hold --until`), so the judge reads them as waiting on that clause; empty when the holds do not read."""
+    import wl_worktrees
+
+    try:
+        holds = wl_worktrees.read_world(root)["holds"]
+    except (OSError, KeyError, ValueError):
+        return {}
+    return {
+        k: str(v.get("until") or v.get("item") or "")
+        for k, v in holds.items()
+        if not v.get("never") and not v.get("broken") and (v.get("until") or v.get("item"))
+    }
+
+
 def armed_world(ns):
     """`armed_sweep` for this stop, run once by whichever segment needs it first (the roster's lease cover, the wake-up timer, the deferral demand, the armed-actions block) and kept in `ns`."""
     got = ns.get("_armed_world")
@@ -4837,6 +4852,7 @@ def _judge_facts(
             )
             else None,
             retired=_never_held(root),
+            held=_until_held(root),
         ),
         "root": str(root),
         "finished_in_lease": _finished_in_lease(recs, worktrees, root, hold),
