@@ -885,6 +885,11 @@ def enqueue(
     if repeated:
         raise QueueRefusedError("a lease id is named more than once: %s" % ", ".join(repeated))
     if repair is not None:
+        if "," in repair:
+            raise QueueRefusedError(
+                "--repair %s: --repair takes one area; queue the lease with its main area and let the other areas ride its `Land-Repair:` trailers, one line per area"
+                % repair
+            )
         opened = open_areas(common)
         if not opened or (repair != worktree_land_run.REPAIR_ALL and repair not in opened):
             raise QueueRefusedError(

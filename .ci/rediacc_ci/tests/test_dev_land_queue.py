@@ -732,6 +732,22 @@ def test_repair_flag_on_an_area_not_open_is_refused_with_the_open_list(common, c
     assert "--repair takes an open area or all" in capsys.readouterr().err
 
 
+def test_repair_flag_with_a_comma_list_says_it_takes_one_area(common, capsys):
+    """A comma list of open areas is refused for being a list, not as "nothing to repair" (2026-12-15: lease 1729 repairs six areas and was told the open areas held nothing)."""
+    open_area(common, "pkg:packages/www", "pkg:packages/cli")
+    assert (
+        lq.cmd_queue(
+            ["--queue", "a-1", "--repair", "pkg:packages/www,pkg:packages/cli"], "me", common
+        )
+        == 1
+    )
+    err = capsys.readouterr().err
+    assert "takes one area" in err, err
+    assert "Land-Repair:" in err, err
+    assert "nothing for it to repair" not in err, err
+    assert lq.fold(common) == {}, "nothing is queued"
+
+
 def test_repair_flag_entry_goes_first_and_hands_the_batch_its_area(common, monkeypatch, tmp_path):
     open_area(common, "pkg:packages/www")
     monkeypatch.setenv("REDIACC_LAND_REPAIR", '{"stale": "pkg:other"}')
