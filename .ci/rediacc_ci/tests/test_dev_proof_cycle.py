@@ -512,6 +512,47 @@ def test_every_box_verified_on_the_ledger_proves_nothing_and_prints_the_ticks(re
     assert any("--plan-tick" in line and "lp-proven" in line for line in out)
 
 
+def test_an_unreadable_ledger_names_its_reason_on_the_freeze_line(repo, fake):
+    """Review 30ffcd99.1: a ledger the skip cannot read reds the freeze naming the ledger and its reason."""
+
+    def unreadable(*_a):
+        raise proof_cycle.CycleRefusedError("live-proof.jsonl line 3 is not JSON")
+
+    fake.verified = unreadable
+    rc, out = cycle(repo, fake)
+    assert rc == 1
+    line = line_of(out, "freeze")
+    assert "rc=1" in line
+    assert "the ledger cannot be read" in line, line
+    assert "line 3 is not JSON" in line
+    assert "record" not in fake.kinds()
+
+
+def test_a_ledger_row_with_no_tree_proves_nothing_at_an_ancestor(repo, monkeypatch):
+    """Review 30ffcd99.2: an ancestor row with no tree is skipped, even when the digest reader would answer the same for any tree."""
+    old = git(repo, "rev-parse", "HEAD~1")
+    head = git(repo, "rev-parse", "HEAD")
+    box = proof_cycle.LiveBox(PLAN_B, "bbbb0001", "hostinger", "renet-live", "eu-bench")
+    row = {
+        "id": "lp-notree",
+        "status": "VERIFIED",
+        "plan": PLAN_B,
+        "box": "bbbb0001",
+        "target": "hostinger",
+        "check": {"id": "renet-live"},
+        "head": old,
+        "surfaces": ["renet"],
+    }
+    monkeypatch.setattr(proof_cycle.LT, "registry", lambda: {"renet-live": object()})
+    monkeypatch.setattr(proof_cycle.LT, "judge_surfaces", lambda _s, _c: frozenset({"renet"}))
+    monkeypatch.setattr(proof_cycle.S, "inputs", lambda _r, _tree, _s: "same")
+    monkeypatch.setattr(proof_cycle, "ledger_rows", lambda _m: [row])
+    assert proof_cycle.verified_on_ledger(repo, repo, [box], head) == {}
+    # Control: the same row with its tree is admitted.
+    row["tree"] = git(repo, "rev-parse", old + "^{tree}")
+    assert proof_cycle.verified_on_ledger(repo, repo, [box], head)
+
+
 def test_verified_on_ledger_reads_the_head_and_equal_input_ancestors(repo, monkeypatch):
     old = git(repo, "rev-parse", "HEAD~1")
     head = git(repo, "rev-parse", "HEAD")
@@ -957,6 +998,22 @@ def test_control_with_vm_in_targets_a_renet_only_ladder_takes_the_full_run(repo)
 BOTH_BOX = proof_cycle.LiveBox(
     PLAN_B, "bbbb0005", "hostinger", "renet-both", "eu-bench", "renet-hash"
 )
+
+
+def test_with_vm_in_targets_a_red_account_run_runs_no_renet_side(repo):
+    """Review b5f1a6cb.1: the renet side beside a red account run is the vm-not-a-target path only."""
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=(BENCH_BOX, LADDER_BOX),
+        rcs={"vm-sides": 1},
+        phases={"aaaa0001": ACCOUNT, "bbbb0002": RENET},
+        admit_after=SIDE_ADMITS,
+    )
+    rc, out = cycle(repo, fake, targets=["vm", "bench", "hostinger"])
+    assert rc == 1
+    assert ("vm", SHA, ("account",)) in fake.calls
+    assert ("vm", SHA, ("renet",)) not in fake.calls
+    assert "the renet side alone" not in line_of(out, "vm")
 
 
 def test_a_red_account_side_still_opens_the_renet_only_gate(repo):
@@ -3264,6 +3321,31 @@ def vm_first_fake(repo, *, vm_rc=0):
     return fake
 
 
+def test_a_shared_box_retried_after_vm_first_keeps_its_ran_by(repo):
+    """Review 8052e139.2: a later box of a key refused vm-first is retried with the first row's ran_by, so it does not run the steps again."""
+    boxes = same_key_boxes(2)
+    fake = Fake(repo.parent / "console-proof", boxes=boxes)
+    plain = fake.record
+    refused = set()
+    calls = []
+
+    def record(tree, main, box, me, ran_by=None):
+        calls.append((box.target, box.sig, ran_by))
+        if box.target == "vm":
+            fake.ledger.append({"status": "VERIFIED", "target": "vm", "check": {"id": box.check}})
+            return 0
+        if box.sig == "c0000001" and box.sig not in refused:
+            refused.add(box.sig)
+            return 1, VM_FIRST_WHY
+        return plain(tree, main, box, me, ran_by=ran_by)
+
+    fake.record = record
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    assert calls[-1] == ("hostinger", "c0000001", "lp-c0000000"), calls
+    assert fake.ran_by == {"c0000000": None, "c0000001": "lp-c0000000"}
+
+
 def test_a_vm_first_refusal_takes_the_vm_run_once_and_retries_the_box(repo):
     fake = vm_first_fake(repo)
     rc, _out = cycle(repo, fake, targets=["hostinger"])
@@ -3324,4 +3406,6 @@ def test_a_box_ticked_on_the_live_tip_is_not_re_proved_and_an_empty_cycle_says_s
     rc = proof_cycle.run_cycle(repo, me=ME, runners=every, emit=out.append, targets=["hostinger"])
     assert rc == 0
     assert any(line.startswith("nothing to prove") for line in out)
+    # Review 30ffcd99.3: with no ledger-proven box there is no tick line and no "nothing to tick" line either.
+    assert not any(line.startswith("no VERIFIED row") for line in out), out
     assert not [c for c in fake.calls if c[0] in ("record", "prepare", "vm")]

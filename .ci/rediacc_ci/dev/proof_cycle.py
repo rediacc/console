@@ -332,6 +332,9 @@ def verified_on_ledger(tree, main, boxes, sha):
             if head == sha:
                 out[(box.plan, box.sig)] = row
                 break
+            if not row.get("tree"):
+                # A row with no tree names no inputs to compare, so it proves nothing at an ancestor.
+                continue
             if not head or LT._is_ancestor(root, head, sha) is not True:
                 continue
             check = LT.registry().get(box.check)
@@ -1322,6 +1325,9 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
                         box.check,
                     ),
                 )
+            elif ran_by:
+                answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me, ran_by=ran_by)
+                rc, reason = answer if isinstance(answer, tuple) else (answer, "")
             else:
                 answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me)
                 rc, reason = answer if isinstance(answer, tuple) else (answer, "")
@@ -1444,7 +1450,9 @@ def _vm_lane(ctx, targets, gate, missing):
                     return out
             early = _account_first(ctx, asked, missing, gate)
             if early is not None and early.rc != 0:
-                out.append((VM, _renet_beside_red_account(ctx, asked, missing, early, gate)))
+                if not asked:
+                    early = _renet_beside_red_account(ctx, asked, missing, early, gate)
+                out.append((VM, early))
                 return out
             if early is not None and not asked and all(ladder.ok for ladder in missing):
                 out.append((VM, early))
@@ -1669,9 +1677,13 @@ def _freeze(ctx, at, live_names):
         boxes = runners.collect(tree, live_names)
         ticked = runners.ticked(main, boxes)
         boxes = [b for b in boxes if (b.plan, b.sig) not in ticked]
+    except (OSError, ValueError, ImportError) as exc:
+        return Outcome(1, "the live boxes cannot be collected: %s" % exc), []
+    try:
         proven = runners.verified(tree, main, boxes, ctx.sha)
     except (OSError, ValueError, ImportError, CycleRefusedError) as exc:
-        return Outcome(1, "the live boxes cannot be collected: %s" % exc), []
+        why = "the ledger cannot be read to skip the boxes it already holds VERIFIED: %s"
+        return Outcome(1, why % exc), []
     ctx.reticked = list(proven.values())
     boxes = [b for b in boxes if (b.plan, b.sig) not in proven]
     detail = "snapshot %s behind %s, %d live box(es)" % (
@@ -2109,7 +2121,8 @@ def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_nam
         emit(
             "nothing to prove: every open live box of the snapshot is already ticked on the live tip or VERIFIED on the ledger"
         )
-        _emit_ticks(ctx, ctx.reticked, task, emit)
+        if ctx.reticked:
+            _emit_ticks(ctx, ctx.reticked, task, emit)
         return 0
     before = {row.get("id") for row in runners.rows(ctx.main)}
 
