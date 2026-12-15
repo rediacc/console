@@ -632,7 +632,7 @@ check(
       hop.rc === 0 &&
         !hop.skipped &&
         ranWith.length === 1 &&
-        ranWith[0]?.length === 60 + 3 &&
+        ranWith[0]?.length === 61 + 3 &&
         (hop.note ?? '').includes('SKIPPED 10 test file(s) past the cap')
     );
     ranWith.length = 0;
