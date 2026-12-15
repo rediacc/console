@@ -15,7 +15,7 @@ from typing import cast
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.deploy import console_executor
+from rediacc_ci.deploy import console_executor, set_preview_worker_secrets
 from rediacc_ci.enterprise import proof, registry
 from rediacc_ci.release import rings, rings_run
 
@@ -306,6 +306,36 @@ def test_company_steps_table_matches_the_release_table_rows() -> None:
     assert all("acme" not in s.id for s in steps)
 
 
+def test_the_preview_stage_profiles_require_every_key_the_preview_refuses_empty() -> None:
+    """Bench 2026-12-15: preview-stage ran under deploy-workers alone and refused with `ACCOUNT_X25519_PRIVATE_KEY is empty`. Every REQUIRED_NONEMPTY key must be a REQUIRED spec of one of the step's profiles (or a bind of one), never optional."""
+    row = rings_run.CompanyRow("c00000001", "acme0001", "eu", 3, 3, True, None, (), False)
+    steps = rings_run.company_steps(target(row), ring="small", release_id="v1", previous="")
+    stage = next(s for s in steps if s.id == "preview-stage")
+    spec = json.loads((paths.repo_root() / ".ci/config/secret-supply.json").read_text())
+    consumers = spec["consumers"]
+    assert stage.profiles, "the preview stage needs credentials"
+    bound: set[str] = set()
+    for name in stage.profiles:
+        bound.update(s.split(">")[-1].strip() for s in consumers[name]["required"])
+    bound.update(s.split(">")[-1].strip() for s in stage.binds)
+    wanted = (
+        *set_preview_worker_secrets.REQUIRED_NONEMPTY,
+        "CLOUDFLARE_API_TOKEN",
+        "CLOUDFLARE_ACCOUNT_ID",
+    )
+    missing = [k for k in wanted if k not in bound]
+    assert missing == [], "preview-stage profiles %s do not require %s" % (stage.profiles, missing)
+
+
+def test_the_preview_stage_child_runs_under_every_profile(tmp_path: pathlib.Path) -> None:
+    r = rig(tmp_path)
+    r.plane.add("c00000001", 3)
+    assert r.run() == 0
+    stage = next(a for c, s, a in r.kids.calls if s == "preview-stage")
+    profiles = [stage[i + 1] for i, a in enumerate(stage) if a == "--profile"]
+    assert profiles == list(rings_run.PREVIEW_PROFILES)
+
+
 def test_previous_release_is_read_from_the_control_database(tmp_path: pathlib.Path) -> None:
     r = rig(tmp_path)
     r.plane.add("c00000001", 3)
@@ -396,6 +426,49 @@ def test_company_restricts_the_deploy(tmp_path: pathlib.Path) -> None:
     r.plane.add("c00000002", 4)
     assert r.run("--company", "c00000002") == 0
     assert r.kids.deployed() == ["c00000002"]
+
+
+def test_company_outside_the_next_due_ring_exits_1_naming_the_ring_and_the_command(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Bench 2026-12-15: `--company` naming a company outside the next due ring printed `nothing due` and exited 0 having deployed nothing."""
+    r = rig(tmp_path, bench=True)
+    r.plane.add("c00000001", 3)
+    r.plane.add("c00000002", 20)
+    rc = r.run("--bench", "--company", "c00000002")
+    err = capsys.readouterr().err
+    assert rc == 1, err
+    assert r.kids.deployed() == []
+    assert "company c00000002 is in ring medium and ring small is next" in err
+    assert "./run.sh enterprise update <company> --ring small --ring-reason <why> --bench" in err
+    assert "./run.sh enterprise release --bench --version %s --company c00000002" % V in err
+
+
+def test_company_that_already_runs_the_version_exits_1_naming_the_redeploy(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    r = rig(tmp_path)
+    r.plane.add("c00000001", 3)
+    r.plane.add("c00000002", 4)
+    r.plane.rollout("c00000002", "deployed", NOW - H)
+    rc = r.run("--company", "c00000002")
+    err = capsys.readouterr().err
+    assert rc == 1, err
+    assert r.kids.deployed() == []
+    assert "company c00000002 already runs %s (ring small)" % V in err
+    assert "./run.sh enterprise reapply c00000002 --deploy --bao-path enterprise/<company>" in err
+
+
+def test_company_held_by_a_wait_exits_1_naming_the_decision(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    r = rig(tmp_path, fast_at=NOW - D)
+    r.plane.add("c00000001", 3)
+    rc = r.run("--company", "c00000001")
+    err = capsys.readouterr().err
+    assert rc == 1, err
+    assert r.kids.deployed() == []
+    assert "company c00000001 was not deployed: the fast tier soaks until" in err
 
 
 def test_company_unknown_is_refused(
@@ -1076,3 +1149,17 @@ def test_d1_query_control_names_the_missing_install(
     with pytest.raises(RuntimeError, match=r"control-eu could not run") as raised:
         rings_run.d1_query("control-eu", "SELECT 1", [])
     assert "SELECT 1" not in str(raised.value)
+
+
+def test_company_outside_its_window_exits_1_naming_the_window(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    r = rig(tmp_path)
+    r.plane.add("c00000001", 3)
+    # NOW is a Wednesday 12:00; the window opens Thursday 02:00.
+    r.plane.add("c00000002", 4, window=("4", 2, 4))
+    rc = r.run("--company", "c00000002")
+    err = capsys.readouterr().err
+    assert rc == 1, err
+    assert r.kids.deployed() == []
+    assert "company c00000002 is outside its upgrade window" in err

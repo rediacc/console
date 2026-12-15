@@ -13,7 +13,7 @@ ONE `Run` PER COMPANY. `Run.execute` rolls back every armed target of a run when
 
 A FAILURE LATCHES A STOP. A company whose run exits non-zero gets a `failed` rollout row from the runner too (key `v<V>+f<n>`), whatever `record-after` managed, and the run stops naming it. Nothing deploys again until `--resume V --company <id>` names that version and company. A re-smoke that fails latches the same way on the company that failed it.
 
-`--company` TAKES THE OPAQUE ID ONLY (`c` and 8 or more hex digits), never a name, because the GitHub path's inputs can be visible; a name is refused without being echoed. Given alone, it restricts the deploys to the named companies, and the other companies still shape the decision; beside `--resume` it names the company put back in its ring, and the release continues past it. Every line this module prints names a company by its id; labels and hosts reach only child argv.
+`--company` TAKES THE OPAQUE ID ONLY (`c` and 8 or more hex digits), never a name, because the GitHub path's inputs can be visible; a name is refused without being echoed. Given alone, it restricts the deploys to the named companies, and the other companies still shape the decision; a named company the run does not deploy (a later ring, already on the version, outside its window, or held by a wait) is named with the reason and the exact command that reaches it, and the run exits 1, never 0 having deployed nothing for it; beside `--resume` it names the company put back in its ring, and the release continues past it. Every line this module prints names a company by its id; labels and hosts reach only child argv.
 
 AN UNREACHABLE REGION stops only its own companies: the others release, the region is named, and the run exits 1.
 
@@ -23,7 +23,7 @@ BENCH ONLY. `--plant-failure <id>` fails that company's run right after `record-
 
 THE GUARD. `block_unasked_release` admits a `--bench` or `--dry-run` run freely and asks for a proven `RELEASE_ASKED` before a real company's release: company Workers carry the stable channel.
 
-EXIT CODES. 0 the run ended on `wait`, `window` or `done`; 1 a company failed, a stop is latched, a sample could not be read, or a region was unreachable; 2 the flags were refused before anything was read (a malformed `--version` or `--company` included), or a `--company` names no active company of the reachable regions (found only after the regions were read).
+EXIT CODES. 0 the run ended on `wait`, `window` or `done` with every `--company` deployed; 1 a `--company` was not deployed, a company failed, a stop is latched, a sample could not be read, or a region was unreachable; 2 the flags were refused before anything was read (a malformed `--version` or `--company` included), or a `--company` names no active company of the reachable regions (found only after the regions were read).
 """
 
 from __future__ import annotations
@@ -58,6 +58,8 @@ if TYPE_CHECKING:
 SELF = "rediacc_ci.release.rings_run"
 PY = ("python3", "-m")
 ACCOUNT_PROFILE = "deploy-workers"
+# The preview stage builds the preview Worker's secret document, which refuses an empty value for each of set_preview_worker_secrets.REQUIRED_NONEMPTY; `release-preview` requires every one of them (bench 2026-12-15: under deploy-workers alone the stage refused on ACCOUNT_X25519_PRIVATE_KEY).
+PREVIEW_PROFILES = (ACCOUNT_PROFILE, "release-preview")
 RESMOKE_ACTION = "ring-resmoke"
 ACTOR = "rings_run"
 EDGE_RECORD = "%s/release-records/v%s/edge.json"
@@ -352,7 +354,7 @@ def company_steps(
                 "--record",
                 "{out}/preview.json",
             ),
-            profiles=(ACCOUNT_PROFILE,),
+            profiles=PREVIEW_PROFILES,
         ),
         step(
             "account-deploy",
@@ -666,6 +668,44 @@ def refusals(args: argparse.Namespace) -> list[str]:
     return out
 
 
+def unreached_reason(
+    read: Read,
+    decision: rings.Decision,
+    cid: str,
+    version: str,
+    *,
+    bench: bool,
+    now: datetime.datetime,
+) -> str:
+    """Why a `--company` the run did not deploy was not reached, and the exact command that reaches it. Names the company by its id; the commands that take a name carry `<company>`."""
+    flag = " --bench" if bench else ""
+    rerun = "./run.sh enterprise release%s --version %s --company %s" % (flag, version, cid)
+    company = next((c for c in read.state.companies if c.id == cid), None)
+    if company is None:
+        return "company %s was not deployed: %s" % (cid, decision.reason)
+    ring = rings.ring_of(company.machines, company.override)
+    if company.status == "done":
+        return (
+            "company %s already runs %s (ring %s); a ring release deploys a version to a company once, "
+            "so redeploy it with `./run.sh enterprise reapply %s --deploy --bao-path enterprise/<company>%s`"
+            % (cid, version, ring, cid, flag)
+        )
+    if decision.action == "deploy" and decision.ring and ring != decision.ring:
+        due = decision.ring
+        return (
+            f"company {cid} is in ring {ring} and ring {due} is next, so this run did not reach it; "
+            f"move it into ring {due} with `./run.sh enterprise update <company> --ring {due} "
+            f"--ring-reason <why>{flag}` and run `{rerun}`, or run "
+            f"`./run.sh enterprise release{flag} --version {version}` until ring {ring} is due"
+        )
+    if decision.action == "deploy" and ring == decision.ring and not rings.in_window(company, now):
+        return (
+            "company %s is outside its upgrade window, so ring %s deployed without it; run `%s` inside the window"
+            % (cid, ring, rerun)
+        )
+    return f"company {cid} was not deployed: {decision.reason}; run `{rerun}` once that clears"
+
+
 def release(args: argparse.Namespace, world: World) -> int:
     version = args.version
     order = rings.Order(args.order, args.skip_pauses, args.waive_soak) if args.order else None
@@ -676,6 +716,7 @@ def release(args: argparse.Namespace, world: World) -> int:
     sample = True
     read: Read | None = None
     decision: rings.Decision | None = None
+    reached: set[str] = set()
     for _round in range(MAX_ROUNDS):
         read = read_world(
             world,
@@ -715,11 +756,11 @@ def release(args: argparse.Namespace, world: World) -> int:
                 return 1
         picked = [c for c in decision.companies if not only or c in only]
         if not picked:
-            _say("nothing due for %s: ring %s is next" % (", ".join(sorted(only)), decision.ring))
             break
         for cid in picked:
             if not _deploy(world, read, cid, version, args.plant_failure or "", args.dry_run):
                 return 1
+            reached.add(cid)
         if args.dry_run:
             break
         # A resume applies once: the company it names is pending again only until this round redeploys it.
@@ -728,6 +769,11 @@ def release(args: argparse.Namespace, world: World) -> int:
         _say("the run did not settle in %d rounds" % MAX_ROUNDS)
         return 1
     rc = 1 if decision is not None and decision.action == "stop" else 0
+    # A named company the run did not reach is never a success: each one gets the reason and the command that reaches it.
+    if read is not None and decision is not None and only - reached:
+        for cid in sorted(only - reached):
+            _say(unreached_reason(read, decision, cid, version, bench=args.bench, now=world.now()))
+        rc = 1
     if read is not None and read.unreachable:
         _say(
             "region unreachable: %s; its companies were not released"
