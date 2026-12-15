@@ -1,24 +1,25 @@
-## SESSION d778be9d 2026-12-15T04:29:54Z
+## SESSION d778be9d 2026-12-15T08:03:44Z
 
-Branch 1121-1, main checkout. The operator came back at 04:11Z and answered /ask (rulings recorded at ASKED:2026-12-15T04:14Z and 04:16Z).
+Branch 1121-1, main checkout. Operator present today; rulings this morning: ASKED:2026-12-15T04:14Z (mail/mautic up, GPU test terms, remove resprofile, keep budgets), 04:16Z (bench allowlist add-current), 05:20Z (DORA on-call: operator only, phone page, no backup yet), 06:05Z (mautic grant), 06:12Z (helper-container owner handover for hostinger apps).
 
 ## Delegated
-- a7ceb4c0d5789124c, #04552dd9 #4a0df9bd: production mail then mautic repo up on hostinger with --confirm-grand (bench_access add-current approved first). Stop if mail is unhealthy; H3 compares against the before-state. Owns none.
-- a0f5b256947d69a91, #1a0062f1: the --accept-terms / RDC_ACCEPT_TERMS=1 refusal in repo create, lease 1712, packages/cli/src/services/account/{terms,free-license,license-recovery}.ts. Accept: a red-first vitest plus the floor. GPU W1 (#515507b3) reruns after it lands.
+- a18f0c6fb8bab595a: proof-cycle fixes lease 1700, refreshed; landing directly now (log /tmp/d778-land1700.log, bg b2huhra17). When it lands: release hold #0b93dfea and restart the bench and hostinger proof cycles (items 522d74cf d95f377b 6c1970e6).
+- a5878f1835c32a6ac: lease 1640 guard fixes; security review findings f8f468d7.1/.2 plus the shellscan not-fully-read marker (#8de81fed). Review its hand-resolved commits, then queue.
+- acf0e627ad2310608: repair pkg:packages/www red (docs-proofs, i18n-www-content) from the DORA provider sheet (#960e1d29).
+- acd04846472732346: lease 1436 biome format fix, re-queue.
+- ad3a96adb4e8b919b: tick runner for 9 landed boxes (DR4, SF6, SF10, LG1q, LG10, RA-TE, W3.3, BB6, B6); lead commits its plan paths after.
 
 ## Owed ticks
-- tickable-now: PLAN-local-load-github-feed.md#83d449c6 and #441d34c4.
-- After landings: RC2-4 e90e4478 8f96be7d f50b0c6b (#e2a4b6c0) after entry 2023; SF6 14eb66ca and SF10 45753a03 (#d7bbce23) after 1997/2017; 6f895332 (#01356f7c) after 1992; 81e84eee (#74c092e4) after 1973; chat CS6/7/9 206b82c9 1e5f2f25 dcf24658 and EC3 31dac543 after 2014.
-- live-owed: about 40 boxes ride the proof cycles; the list is in `worklist.py --box-audit d778be9d`.
-- Review marks after landing: 8d41d79f.1 (1566), bae45f8a.1, a1701385.1, a1701385.2 and beb05f4b.1 (1536).
+- After landing: DR9 (2036), DR11 (2035), DR12 (2034), DR8 needs operator approval of the on-call note (2031); review marks for 89757de8.1/.2/.3/.5 after 848 lands (2039).
+- H3 d5789763 rediaccfile-unprivileged needs a correction line: mautic and demo-stackoverflow use a one-shot root container (renet refuses own-mount grants), plus nextcloud/observability grant rows.
+- live-owed ~50 boxes: `worklist.py --box-audit d778be9d`.
 
 ## Big pieces
-- Land queue entries 1973, 1992-1995, 2002, 2008-2025 (2020 is cyber's translations in lease 1566; never delete it). The 8 chat English keys get translated after 2014.
-- Push blocked: batch ci:quick exit 3 on preflight reds, each tracked: #aa9b1ff4, #f8f70dc9, #315d72d5, #bfddacaa, #acba985d, and #63e88be3 (operator: remove resprofile).
-- Findings with no writer: #7ea79c64 biome drift, #3b35df79 floor bound; lease 1600 has an uncommitted verify-changed.ts change.
+- Land queue ~57 entries (2026-2046), one at a time; it is the bottleneck for most of the 817 open boxes.
+- Push blocked: no green ci:quick receipt.
+- Findings with no writer: #c81fb2f3 repo sync upload --verify (pending job, mode change), #67220154 pgadmin template drift.
 
 ## Next action
-1. Start the resprofile removal writer in a fresh lease (gate, baseline, wiring; one commit).
-2. Tick the two LG boxes, then read the delegated reports and tick with landed shas.
-3. Run a writers-now round every 20 minutes and keep the wake timer armed.
-4. DORA 4-hour on-call note: re-ask with background.
+1. Read /tmp/d778-land1700.log; on success release #0b93dfea and start `./run.sh worktree proof cycle --me d778be9d --targets bench,hostinger`.
+2. Commit the tick runner's plan paths; review and queue lease 1640 when its writer reports.
+3. A writers-now round every 20 minutes; keep the wake timer armed.
