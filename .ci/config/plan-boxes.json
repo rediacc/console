@@ -869,8 +869,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 9,
-      "done": 5,
+      "open": 8,
+      "done": 6,
       "open_sigs": [
         "1cc4aabe",
         "1e5f2f25",
@@ -879,15 +879,15 @@
         "d0392b71",
         "d2378fc2",
         "dcf24658",
-        "f5a38ea2",
-        "fd5cc553"
+        "f5a38ea2"
       ],
       "done_sigs": [
         "137e3e34",
         "1fd30d3f",
         "3102df72",
         "70160ee2",
-        "e3cfc4e8"
+        "e3cfc4e8",
+        "fd5cc553"
       ]
     },
     "agent/plans/PLAN-chat-sync-share.md": {
