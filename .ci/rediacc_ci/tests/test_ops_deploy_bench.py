@@ -469,6 +469,8 @@ def _bench_env(monkeypatch, **overrides):
         "AI_GATEWAY_LOGS_TOKEN": "ai-logs",
         "ACCOUNT_CONFIG_SERVER_KEY": "ck",
         "ACCOUNT_BACKUP_STORE_KEK": "kk",
+        "REPORT_ED25519_PRIVATE_KEY": "rp",
+        "REPORT_ED25519_PUBLIC_KEY": "rq",
         "ROOT_EMAIL": "root@example.invalid",
         "AWS_SES_ACCESS_KEY_ID": "sk",
         "AWS_SES_SECRET_ACCESS_KEY": "ss",

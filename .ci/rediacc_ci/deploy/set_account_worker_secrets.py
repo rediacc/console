@@ -132,6 +132,9 @@ SUFFIXED_PREFIXES: tuple[str, ...] = (
     "AWS_SES_ACCESS_KEY_ID",
     "AWS_SES_SECRET_ACCESS_KEY",
     "OBS_OTLP_CREDENTIALS",
+    # The report signing pair (FR12), one Ed25519 keypair per region: the Worker signs its server reports with the private half and publishes the public one. Both channels of a region share it.
+    "REPORT_ED25519_PRIVATE_KEY",
+    "REPORT_ED25519_PUBLIC_KEY",
     # Social sign-in clients (PLAN-identity-sso L8), one id and secret per provider and region. Optional: an unset provider is "" on the Worker, which hides its button and answers its start route 404, so no guard below names them.
     "OAUTH_GOOGLE_CLIENT_ID",
     "OAUTH_GOOGLE_CLIENT_SECRET",
@@ -141,6 +144,9 @@ SUFFIXED_PREFIXES: tuple[str, ...] = (
     "OAUTH_GITLAB_CLIENT_SECRET",
 )
 
+# The two report signing names, in the order of `SUFFIXED_PREFIXES`.
+REPORT_KEY_NAMES: tuple[str, ...] = SUFFIXED_PREFIXES[3:5]
+
 # Microsoft's sign-in client, read the same way (`<PREFIX>_<SUFFIX>`) but kept out of `SUFFIXED_PREFIXES`: no vault entry exists yet, so listing it there would make the bws-map and builder-env-contract gates demand names that are not in the vault. Optional like the six above; move it into the tuple once the entries exist.
 OAUTH_OPTIONAL_PREFIXES: tuple[str, ...] = (
     "OAUTH_MICROSOFT_CLIENT_ID",
@@ -148,7 +154,7 @@ OAUTH_OPTIONAL_PREFIXES: tuple[str, ...] = (
 )
 
 # Every social sign-in client name, in the order of the last entries of `KEYS`.
-OAUTH_KEYS: tuple[str, ...] = (*SUFFIXED_PREFIXES[3:], *OAUTH_OPTIONAL_PREFIXES)
+OAUTH_KEYS: tuple[str, ...] = (*SUFFIXED_PREFIXES[5:], *OAUTH_OPTIONAL_PREFIXES)
 
 # The forensics evidence bucket's connection (PLAN-forensics-shipping FS12), one triple per REGION: the bucket `forensics-<region>` serves both channels, so the names carry the suffix only, `<PREFIX>_<SUFFIX>`. The bucket name and region are plain vars in workers/account/wrangler.*.toml. The endpoint is the evidence account's own S3 host, so no jurisdiction label is spliced into it.
 FORENSICS_PREFIXES: tuple[str, ...] = (
@@ -266,6 +272,8 @@ KEYS: tuple[tuple[str, str, str], ...] = (
     ("ACCOUNT_FORENSICS_S3_ENDPOINT", "forensics_endpoint", ""),
     ("ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID", "forensics_akid", ""),
     ("ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY", "forensics_secret", ""),
+    ("REPORT_ED25519_PRIVATE_KEY", "report_private", ""),
+    ("REPORT_ED25519_PUBLIC_KEY", "report_public", ""),
     ("OAUTH_GOOGLE_CLIENT_ID", "oauth_google_id", ""),
     ("OAUTH_GOOGLE_CLIENT_SECRET", "oauth_google_secret", ""),
     ("OAUTH_GITHUB_CLIENT_ID", "oauth_github_id", ""),
@@ -308,6 +316,7 @@ REQUIRED_NONEMPTY: tuple[str, ...] = (
     "ALERTS_FROM_EMAIL",
     "CONTACT_NOTIFY_EMAIL",
     "ALERTS_NOTIFY_EMAIL",
+    *REPORT_KEY_NAMES,
 )
 
 # THE ONE VALUE THE WORKER JSON.PARSES rather than reads (the twin's shape guard, after the `_require_nonempty` block). private/account/src/routes/telemetry.ts parses OBS_OTLP_CREDENTIALS and answers {otlp: null} for anything but {"user": string, "pass": string}, so a non-empty value of the wrong shape passes every guard above and turns telemetry off as silently as an empty
@@ -595,6 +604,8 @@ def resolve(env: dict[str, str]) -> dict[str, str]:
             "forensics_secret": forensics[2],
         }
     )
+    values["report_private"] = indirect(env, REPORT_KEY_NAMES[0], suffix)
+    values["report_public"] = indirect(env, REPORT_KEY_NAMES[1], suffix)
     # The social sign-in clients: the Worker key is the prefix itself, the value comes from `<PREFIX>_<SUFFIX>`.
     for key, var, _source in KEYS[-len(OAUTH_KEYS) :]:
         values[var] = indirect(env, key, suffix)

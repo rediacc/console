@@ -125,6 +125,8 @@ def test_deploy_secrets_never_push_the_switch(monkeypatch: pytest.MonkeyPatch) -
         "ACCOUNT_AE_READ_TOKEN",
         "ACCOUNT_CONFIG_SERVER_KEY",
         "ACCOUNT_BACKUP_STORE_KEK",
+        "REPORT_ED25519_PRIVATE_KEY",
+        "REPORT_ED25519_PUBLIC_KEY",
         "FREE_LICENSE_HMAC_KEY",
         "FREE_BUDGET_KEY",
         "AI_GATEWAY_LOGS_TOKEN",

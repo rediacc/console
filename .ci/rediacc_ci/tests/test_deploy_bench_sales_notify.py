@@ -32,6 +32,8 @@ def _seed(monkeypatch: pytest.MonkeyPatch) -> None:
         "AI_GATEWAY_LOGS_TOKEN",
         "ACCOUNT_CONFIG_SERVER_KEY",
         "ACCOUNT_BACKUP_STORE_KEK",
+        "REPORT_ED25519_PRIVATE_KEY",
+        "REPORT_ED25519_PUBLIC_KEY",
     ):
         monkeypatch.setenv(name, "v-" + name)
     monkeypatch.setenv("ROOT_EMAIL", "root@example.invalid")

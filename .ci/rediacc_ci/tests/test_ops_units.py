@@ -82,6 +82,8 @@ def test_the_secret_payload_reads_the_environment_and_never_logs_it(
         "ACCOUNT_AE_READ_TOKEN",
         "ACCOUNT_CONFIG_SERVER_KEY",
         "ACCOUNT_BACKUP_STORE_KEK",
+        "REPORT_ED25519_PRIVATE_KEY",
+        "REPORT_ED25519_PUBLIC_KEY",
     ):
         monkeypatch.setenv(name, "v-" + name)
     monkeypatch.setenv("ROOT_EMAIL", "root@example.invalid")
@@ -95,7 +97,7 @@ def test_the_secret_payload_reads_the_environment_and_never_logs_it(
     monkeypatch.delenv("ACCOUNT_BACKUP_S3_BUCKET", raising=False)
     payload = deploy_bench.secrets_payload()
     # 33 plus the four PLAN-email-sender-separation E1 keys, each defaulted for bench, plus the PLAN-forensics-shipping FS12 forensics store triple (464878dffc), empty here, plus AI_GATEWAY_LOGS_TOKEN (ab89774522), plus OPS_HEALTH_INGEST_TOKEN (6897a98b3e, empty on bench), plus the eight OAUTH_* client values (77d70b1771, empty here), plus FREE_BUDGET_KEY (PLAN-sma-executor-cost EC11). The forensics bucket and region left the payload for [vars] in 6ec6ed88f0.
-    assert len(payload) == 51
+    assert len(payload) == 53
     for name in (
         "CONTACT_FROM_EMAIL",
         "ALERTS_FROM_EMAIL",
@@ -130,6 +132,8 @@ def test_deploy_bench_refuses_the_account_wide_r2_token_as_a_backup_credential(
         "ACCOUNT_AE_READ_TOKEN",
         "ACCOUNT_CONFIG_SERVER_KEY",
         "ACCOUNT_BACKUP_STORE_KEK",
+        "REPORT_ED25519_PRIVATE_KEY",
+        "REPORT_ED25519_PUBLIC_KEY",
     ):
         monkeypatch.setenv(name, "v-" + name)
     monkeypatch.setenv("ROOT_EMAIL", "root@example.invalid")

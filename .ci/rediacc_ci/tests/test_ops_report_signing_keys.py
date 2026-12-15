@@ -1,0 +1,91 @@
+"""The report signing pair (FR12) reaches every account Worker: both deploy paths push it, each region from its own store entry, and the prune verb never lists it as an extra."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from rediacc_ci import paths
+from rediacc_ci.deploy import set_account_worker_secrets as pusher
+from rediacc_ci.ops import deploy_bench
+from rediacc_ci.ops import prune_worker_secrets as prune
+from rediacc_ci.tests import test_ops_deploy_bench as bench_helper
+
+NAMES = ("REPORT_ED25519_PRIVATE_KEY", "REPORT_ED25519_PUBLIC_KEY")
+REGIONS = ("EU", "US", "ASIA")
+
+
+def _consumer(profile: str) -> dict:
+    path = paths.repo_root() / ".ci" / "config" / "secret-supply.json"
+    return json.loads(path.read_text(encoding="utf-8"))["consumers"][profile]
+
+
+@pytest.mark.parametrize("suffix", REGIONS)
+def test_each_region_pushes_its_own_report_pair(suffix: str) -> None:
+    env = {"TARGET": "edge", "SUFFIX": suffix, "BACKUP_BUCKET_EDGE": "b"}
+    for region in REGIONS:
+        for name in NAMES:
+            env["%s_%s" % (name, region)] = "%s-of-%s" % (name, region)
+    values = pusher.resolve(env)
+    assert values["report_private"] == "REPORT_ED25519_PRIVATE_KEY-of-%s" % suffix
+    assert values["report_public"] == "REPORT_ED25519_PUBLIC_KEY-of-%s" % suffix
+
+
+def test_the_pusher_lists_and_requires_both_names() -> None:
+    assert set(NAMES) <= {key for key, _v, _s in pusher.KEYS}
+    assert set(NAMES) <= set(pusher.REQUIRED_NONEMPTY)
+
+
+@pytest.mark.parametrize("suffix", REGIONS)
+def test_read_env_reads_the_suffixed_names(monkeypatch: pytest.MonkeyPatch, suffix: str) -> None:
+    monkeypatch.setenv("SUFFIX", suffix)
+    for name in NAMES:
+        monkeypatch.setenv("%s_%s" % (name, suffix), "v")
+    env = pusher.read_env()
+    assert all(env["%s_%s" % (name, suffix)] == "v" for name in NAMES)
+
+
+@pytest.mark.parametrize("region", ["eu", "us", "asia"])
+def test_the_account_profile_binds_the_regions_entries(region: str) -> None:
+    bound = _consumer("account-secrets-%s" % region)["required"]
+    for name in NAMES:
+        assert "%s_%s" % (name, region.upper()) in bound
+
+
+@pytest.mark.parametrize("region", ["eu", "us", "asia"])
+def test_the_bench_profile_binds_the_bench_entries(region: str) -> None:
+    block = _consumer("deploy-bench-%s" % region)
+    bound = [*block["required"], *block["optional"]]
+    for name in NAMES:
+        assert "%s_BENCH > %s" % (name, name) in bound
+
+
+def test_the_bench_payload_carries_both_names(monkeypatch: pytest.MonkeyPatch) -> None:
+    bench_helper._bench_env(
+        monkeypatch, REPORT_ED25519_PRIVATE_KEY="priv", REPORT_ED25519_PUBLIC_KEY="pub"
+    )
+    payload = deploy_bench.secrets_payload()
+    assert payload["REPORT_ED25519_PRIVATE_KEY"] == "priv"
+    assert payload["REPORT_ED25519_PUBLIC_KEY"] == "pub"
+
+
+def test_the_bench_payload_refuses_an_empty_pair(monkeypatch: pytest.MonkeyPatch) -> None:
+    bench_helper._bench_env(monkeypatch, REPORT_ED25519_PRIVATE_KEY="")
+    with pytest.raises(deploy_bench.DeployError):
+        deploy_bench.secrets_payload()
+
+
+def test_prune_does_not_list_the_pair() -> None:
+    live = [{"name": name, "type": "secret_text"} for name in NAMES]
+    assert prune.extras(live, prune.expected_names()) == []
+    assert prune.extras(live, prune.bench_expected()) == []
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_an_empty_report_key_refuses_the_account_push(name: str) -> None:
+    values = {var: "set" for _key, var, _source in pusher.KEYS}
+    values[next(var for key, var, _source in pusher.KEYS if key == name)] = ""
+    with pytest.raises(pusher.GuardError) as caught:
+        pusher.check_nonempty(values, {"TARGET": "edge", "SUFFIX": "EU"})
+    assert caught.value.name == name

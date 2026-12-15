@@ -779,6 +779,9 @@ def _port_deploy_env(env: dict[str, str]) -> dict[str, str]:
     bound["ACCOUNT_CONFIG_SERVER_KEY"] = "fake-config-server-key-for-tests"
     # The port also pushes the bench backup store KEK; the retired bash never held it. A fake value, never a real key.
     bound["ACCOUNT_BACKUP_STORE_KEK"] = "fake-backup-store-kek-for-tests-0123456789"
+    # FR12: the port pushes the report signing pair the deploy-bench-<region> profile binds; the retired bash never held it. Fake values.
+    bound["REPORT_ED25519_PRIVATE_KEY"] = "fake-report-private-key-for-tests"
+    bound["REPORT_ED25519_PUBLIC_KEY"] = "fake-report-public-key-for-tests"
     # PLAN-free-license F2 (2fc16b442): the port pushes the FREE licence HMAC key the account Worker reads; the retired bash never held it. A fake value, never a real key.
     bound["FREE_LICENSE_HMAC_KEY"] = "fake-free-license-hmac-key-for-tests"
     # PLAN-d1-scaling W2: the port pushes the Analytics Engine read token; the retired bash never held it. A fake value.
@@ -806,6 +809,8 @@ def _port_deploy_env(env: dict[str, str]) -> dict[str, str]:
 PORT_ONLY_SECRETS = (
     "ACCOUNT_CONFIG_SERVER_KEY",
     "ACCOUNT_BACKUP_STORE_KEK",
+    "REPORT_ED25519_PRIVATE_KEY",
+    "REPORT_ED25519_PUBLIC_KEY",
     "FREE_LICENSE_HMAC_KEY",
     "ACCOUNT_AE_READ_TOKEN",
     "CLOUDFLARE_ACCOUNT_ID",
@@ -1235,6 +1240,8 @@ PAYLOAD_ENV = (
     "ACCOUNT_AE_READ_TOKEN",
     "ACCOUNT_CONFIG_SERVER_KEY",
     "ACCOUNT_BACKUP_STORE_KEK",
+    "REPORT_ED25519_PRIVATE_KEY",
+    "REPORT_ED25519_PUBLIC_KEY",
     "ROOT_EMAIL",
     "AWS_SES_ACCESS_KEY_ID",
     "AWS_SES_SECRET_ACCESS_KEY",

@@ -324,6 +324,10 @@
       "class": "pr-safe",
       "reason": "an identifier that appears in public API paths and workers.dev URLs; it authorises nothing on its own"
     },
+    "CLOUDFLARE_ACCOUNT_ID_PR_PREVIEW": {
+      "class": "release-only",
+      "reason": "BLOCKER: a Cloudflare credential of the preview deploys; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
     "CLOUDFLARE_API_TOKEN": {
       "class": "release-only",
       "reason": "BLOCKER: the broad production Cloudflare token (Workers, D1, cache, DNS); agent/plans/PLAN-pr-path-ephemeral-credentials.md D5 gives PR jobs a scoped CLOUDFLARE_API_TOKEN_PREVIEW instead"
@@ -331,6 +335,10 @@
     "CLOUDFLARE_API_TOKEN_PREVIEW": {
       "class": "release-only",
       "reason": "BLOCKER: minted for the preview path (Workers Scripts Write, D1 Write and Turnstile Sites Write on the one account, no zone, cache, DNS, KV or R2 permission, no API Tokens grant), but Cloudflare cannot scope Workers or D1 to a name prefix, so it can write production Workers and D1; PR-controlled code in a pull-request job must not hold it (PLAN-pr-path-ephemeral-credentials D5 and Risks, D6 removes it from the PR path)"
+    },
+    "CLOUDFLARE_API_TOKEN_PR_PREVIEW": {
+      "class": "release-only",
+      "reason": "BLOCKER: a Cloudflare credential of the preview deploys; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
     "CLOUDFLARE_BREAKPOINT_TUNNEL_TOKEN": {
       "class": "release-only",
@@ -935,6 +943,38 @@
     "RELEASE_GPG_REVOCATION_CERT": {
       "class": "release-only",
       "reason": "BLOCKER: a value of the release package-signing key; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "REPORT_ED25519_PRIVATE_KEY_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: the account Worker's report signing key; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "REPORT_ED25519_PRIVATE_KEY_BENCH": {
+      "class": "release-only",
+      "reason": "BLOCKER: the account Worker's report signing key; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "REPORT_ED25519_PRIVATE_KEY_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: the account Worker's report signing key; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "REPORT_ED25519_PRIVATE_KEY_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: the account Worker's report signing key; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "REPORT_ED25519_PUBLIC_KEY_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: the account Worker's report signing key; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "REPORT_ED25519_PUBLIC_KEY_BENCH": {
+      "class": "release-only",
+      "reason": "BLOCKER: the account Worker's report signing key; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "REPORT_ED25519_PUBLIC_KEY_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: the account Worker's report signing key; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "REPORT_ED25519_PUBLIC_KEY_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: the account Worker's report signing key; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
     "ROOT_API_TOKEN_ASIA": {
       "class": "release-only",

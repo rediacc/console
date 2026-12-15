@@ -195,6 +195,8 @@ def _as_port_env(env: dict[str, str]) -> dict[str, str]:
         out.setdefault(
             "%s_%s_%s" % (port.BACKUP_KEK_PREFIX, out["SUFFIX"], channel_name), KEK_VALUE
         )
+        for report_name in port.REPORT_KEY_NAMES:
+            out.setdefault("%s_%s" % (report_name, out["SUFFIX"]), "r" * 8)
     return out
 
 
@@ -222,6 +224,7 @@ def _without_config_key(calls: str) -> str:
             *PORT_ONLY_ADDRESSES,
             "OPS_HEALTH_INGEST_TOKEN",
             *port.FORENSICS_PREFIXES,
+            *port.REPORT_KEY_NAMES,
             *port.OAUTH_KEYS,
         )
     )
@@ -471,6 +474,7 @@ PORT_ONLY_GUARDS = (
     "ACCOUNT_AE_READ_TOKEN",
     "CLOUDFLARE_ACCOUNT_ID",
     *PORT_ONLY_ADDRESSES,
+    *port.REPORT_KEY_NAMES,
 )
 
 
@@ -642,18 +646,18 @@ def test_the_keys_with_no_plain_source_name_are_the_twelve_the_comment_lists() -
     """Review 464878df.1 and .2: nine computed values plus the three forensics values read under a constructed name have an empty third field, as the KEYS comment and the module docstring say."""
     empty = {key for key, _var, source in port.KEYS if not source}
     forensics = set(port.FORENSICS_PREFIXES)
-    assert len(empty) == 12 + len(port.OAUTH_KEYS)
+    assert len(empty) == 12 + len(port.OAUTH_KEYS) + len(port.REPORT_KEY_NAMES)
     assert forensics <= empty
     assert set(port.OAUTH_KEYS) <= empty
-    assert len(empty - forensics - set(port.OAUTH_KEYS)) == 9
+    assert len(empty - forensics - set(port.OAUTH_KEYS) - set(port.REPORT_KEY_NAMES)) == 9
 
 
 def test_the_three_sibling_scripts_are_not_the_same_script() -> None:
     """THE ASSUMPTION THAT WOULD PORT THIS ONE WRONG, refuted in one place. This is the only member of the family that decides anything, and every difference below is driven by a test above."""
-    assert len(port.KEYS) == 43 + 8
+    assert len(port.KEYS) == 43 + 8 + 2
     assert len(www.KEYS) == 22
     assert len(preview.KEYS) == 12
-    assert len(port.REQUIRED_NONEMPTY) == 24
+    assert len(port.REQUIRED_NONEMPTY) == 24 + 2
     assert not hasattr(port, "REQUIRED_NONEMPTY_STABLE")
     # 8c715164.2: the ten SELLER_* entries (the register name included) are optional here by design: the legal-entity profile and check_bws_map own their completeness, so none is in a non-empty guard list.
     assert not [n for n in port.REQUIRED_NONEMPTY if n.startswith("SELLER_")]
@@ -861,6 +865,9 @@ def _port_raw(tmp_path: pathlib.Path, **extra: str):
     if not any(name.startswith(port.BACKUP_KEK_PREFIX + "_") for name in extra):
         channel = "STABLE" if extra.get("TARGET", FIXTURE_ENV["TARGET"]) == port.STABLE else "EDGE"
         extra = {"ACCOUNT_BACKUP_STORE_KEK_EU_" + channel: KEK_VALUE, **extra}
+    suffix = extra.get("SUFFIX", FIXTURE_ENV["SUFFIX"])
+    for report_name in port.REPORT_KEY_NAMES:
+        extra = {"%s_%s" % (report_name, suffix): "r" * 8, **extra}
     return _run_env(PORT, tmp_path, "", drop, extra, translate=False)
 
 

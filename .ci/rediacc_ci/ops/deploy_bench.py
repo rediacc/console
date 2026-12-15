@@ -307,6 +307,9 @@ def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
         "ACCOUNT_CONFIG_SERVER_KEY": os.environ.get("ACCOUNT_CONFIG_SERVER_KEY") or "",
         # Seals customer backup store credentials; the deploy-bench-<region> profile binds the bench-only vault entry under this name.
         "ACCOUNT_BACKUP_STORE_KEK": os.environ.get("ACCOUNT_BACKUP_STORE_KEK") or "",
+        # The report signing pair (FR12); the deploy-bench-<region> profile binds the bench entries `REPORT_ED25519_{PRIVATE,PUBLIC}_KEY_BENCH` under these names.
+        "REPORT_ED25519_PRIVATE_KEY": os.environ.get("REPORT_ED25519_PRIVATE_KEY") or "",
+        "REPORT_ED25519_PUBLIC_KEY": os.environ.get("REPORT_ED25519_PUBLIC_KEY") or "",
     }
     for name, value in signing.items():
         if not value:
@@ -341,6 +344,8 @@ def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
         "CLOUDFLARE_ACCOUNT_ID": ACCOUNT_ID,
         "ACCOUNT_CONFIG_SERVER_KEY": signing["ACCOUNT_CONFIG_SERVER_KEY"],
         "ACCOUNT_BACKUP_STORE_KEK": signing["ACCOUNT_BACKUP_STORE_KEK"],
+        "REPORT_ED25519_PRIVATE_KEY": signing["REPORT_ED25519_PRIVATE_KEY"],
+        "REPORT_ED25519_PUBLIC_KEY": signing["REPORT_ED25519_PUBLIC_KEY"],
         "ROOT_EMAIL": os.environ.get("ROOT_EMAIL") or "",
         "AWS_SES_ACCESS_KEY_ID": os.environ.get("AWS_SES_ACCESS_KEY_ID") or "",
         "AWS_SES_SECRET_ACCESS_KEY": os.environ.get("AWS_SES_SECRET_ACCESS_KEY") or "",
