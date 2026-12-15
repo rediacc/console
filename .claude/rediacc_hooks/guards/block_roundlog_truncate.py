@@ -41,6 +41,7 @@ import fnmatch
 import functools
 import os
 import re
+import shlex
 import textwrap
 import types
 from typing import Any, NamedTuple
@@ -1083,7 +1084,14 @@ _PY_TYPES = _words("str bytes list dict set tuple int float bool frozenset")
 # Module attributes that are values, not calls.
 _PY_HANDLES = {"sys.stdin": "<stdin>", "sys.stdout": "<stdout>", "sys.stderr": "<stderr>"}
 _PY_DATA_ATTRS = _words(
-    "sys.argv sys.platform sys.version sys.version_info sys.path sys.maxsize sys.executable os.environ os.sep os.linesep os.name os.pathsep os.curdir os.pardir os.extsep"
+    "sys.argv sys.platform sys.version sys.version_info sys.path sys.maxsize sys.executable os.environ os.sep os.linesep os.name os.pathsep os.curdir os.pardir os.extsep subprocess.PIPE subprocess.DEVNULL subprocess.STDOUT"
+)
+# A COMMAND RUN FROM A LITERAL IS A COMMAND (#089e4cf2). A read-only link counter that listed files with `subprocess.run(['git', 'ls-files', '*.md'])` was refused as a round-log truncation: the `*.md` literal put a log in play and the call was not followed. A run whose argv is a list of string literals (or a `shell=True`/`os.system` string literal) is now handed to the shell walk as the command it spells (`_command_truncates`), so `['sh', '-c', ': > <log>']` and `['cp', x, <log>']` stay refused and `git ls-files` passes as it does typed. Anything else (an argv built at run time, `cwd=`, `env=`, a starred argument) is not followed.
+_PY_SUBPROCESS_RUNS = _words(
+    "subprocess.run subprocess.call subprocess.check_call subprocess.check_output subprocess.Popen os.system"
+)
+_PY_SUBPROCESS_KWARGS = _words(
+    "capture_output text check encoding errors stdout stderr stdin timeout universal_newlines input shell"
 )
 _PY_PATH_CTORS = _words(
     "pathlib.Path pathlib.PurePath pathlib.PosixPath pathlib.PurePosixPath pathlib.WindowsPath"
@@ -1147,6 +1155,7 @@ class _PythonReader:
         self.final = False
         self.sites: list[frozenset[str] | None] = []
         self.lost: list[str] = []
+        self.commands: list[str] = []
 
     # ---- driving ----
     def read(self) -> None:
@@ -1155,7 +1164,7 @@ class _PythonReader:
             self.final = final
             for _ in range(24):
                 self.changed = False
-                self.sites, self.lost = [], []
+                self.sites, self.lost, self.commands = [], [], []
                 self.block(getattr(self.tree, "body", []))
                 if self.lost:
                     # What is lost stays lost: bindings only ever widen, so a later walk cannot follow it after all.
@@ -1626,8 +1635,37 @@ class _PythonReader:
             return _DATA
         if canon in _PY_FLOW_BUILTINS or module in _PY_FLOW_MODULES:
             return _vjoin(self.flow(values), called)
+        if canon in _PY_SUBPROCESS_RUNS:
+            command = self.command_of(canon, node, kw, dynamic)
+            if command is not None:
+                self.commands.append(command)
+                return _DATA
         self.lost.append("a call of %s" % canon)
         return _UNK
+
+    def command_of(self, canon: str, node: ast.Call | None, kw, dynamic) -> str | None:
+        """The shell command a subprocess call runs, when its program is spelled by literals alone (`_PY_SUBPROCESS_RUNS`); None otherwise."""
+        if dynamic or node is None or len(node.args) != 1:
+            return None
+        if any(key not in _PY_SUBPROCESS_KWARGS for key in kw):
+            return None
+        shell = next((k.value for k in node.keywords if k.arg == "shell"), None)
+        if shell is not None and not (
+            isinstance(shell, ast.Constant) and isinstance(shell.value, bool)
+        ):
+            return None
+        first = node.args[0]
+        if canon == "os.system" or (shell is not None and shell.value is True):
+            if isinstance(first, ast.Constant) and isinstance(first.value, str):
+                return first.value
+            return None
+        if (
+            isinstance(first, (ast.List, ast.Tuple))
+            and first.elts
+            and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in first.elts)
+        ):
+            return shlex.join(e.value for e in first.elts)
+        return None
 
     def method(self, base: _V, func: ast.Attribute, pos, kw) -> _V | None:
         name = func.attr
@@ -1674,18 +1712,19 @@ class _PythonReader:
 
 
 def _follow_python(code):
-    """`(literals, lost)` for a python program: every literal string its writes may land on, and whether anything in it could not be followed (an unresolved write target included)."""
+    """`(literals, lost, commands)` for a python program: every literal string its writes may land on, whether anything in it could not be followed (an unresolved write target included), and the shell commands it runs from literals (`_PythonReader.command_of`)."""
     try:
         tree = ast.parse(textwrap.dedent(code))
     except (SyntaxError, ValueError, RecursionError):
-        return [], True
+        return [], True, []
     reader = _PythonReader(tree)
     try:
         reader.read()
     except RecursionError:
-        return [], True
+        return [], True, []
     literals = sorted({text for site in reader.sites if site for text in site})
-    return literals, bool(reader.lost) or any(not site for site in reader.sites)
+    lost = bool(reader.lost) or any(not site for site in reader.sites)
+    return literals, lost, list(dict.fromkeys(reader.commands))
 
 
 # --------------------------------------------------------------------------- a node, perl or ruby program, FOLLOWED ---------------------------------------------------------------------------
@@ -1910,13 +1949,13 @@ def _follow_words(code, family):
 
 
 def _follow(code, family):
-    """`(literals, lost)` by the reader for the program's language; a language with no reader is not followed."""
+    """`(literals, lost, commands)` by the reader for the program's language; a language with no reader is not followed. Only the python reader lifts commands out."""
     if family == "python":
         return _follow_python(code)
     words = "js" if family in _JS_FAMILIES else family
     if words in _KNOWN_WORDS:
-        return _follow_words(code, words)
-    return [], True
+        return (*_follow_words(code, words), [])
+    return [], True, []
 
 
 def _literal_names_log(text):
@@ -1924,17 +1963,25 @@ def _literal_names_log(text):
     return _is_log(text) or _LOG_STEM in text or _word_could_name_log(text)
 
 
-def _program_truncates(code, handed=False, family="python", context=None):
+def _program_truncates(code, handed=False, family="python", context=None, cwd=None, depth=0):
     """Does an interpreter program replace or remove a round log, or leave that open?
 
     ONLY A PROGRAM WITH A LOG IN PLAY IS READ: one the run was HANDED a log (`handed`: an argument, an environment value, its stdin), or whose own text could spell one (`_program_could_name_log`, the 2026-08-19 `p.write_text(s[:i] + new)` shape). Any other program is left alone, whatever it does.
 
-    A program in play must be FOLLOWED (`_follow`): it is refused when a write lands on a literal that names a log, and equally when anything in it could not be followed, an unresolved write target included. A program whose every call is known, and whose every write goes to a named path that is not a log, writes those files and no other, whatever it reads.
+    A program in play must be FOLLOWED (`_follow`): it is refused when a write lands on a literal that names a log, and equally when anything in it could not be followed, an unresolved write target included. A program whose every call is known, and whose every write goes to a named path that is not a log, writes those files and no other, whatever it reads. A command it runs from literals is judged as that command typed (`_command_truncates`, #089e4cf2), to `_COMMAND_DEPTH` levels.
     """
     if not handed and not _program_could_name_log(code, family, context):
         return False
-    literals, lost = _follow(code, family)
-    return lost or any(_literal_names_log(text) for text in literals)
+    literals, lost, commands = _follow(code, family)
+    if lost or any(_literal_names_log(text) for text in literals):
+        return True
+    if commands and depth >= _COMMAND_DEPTH:
+        return True
+    return any(_command_truncates(c, cwd, depth=depth + 1) for c in commands)
+
+
+# How deep a command run by a program run by a command is judged before it is refused unread.
+_COMMAND_DEPTH = 3
 
 
 def _ruby_in_place(run_):
@@ -1960,18 +2007,40 @@ def _ruby_in_place(run_):
 
 def run(ev):
     cmd = ev.field("tool_input", "command")
-
-    # A round-log path must appear at all, literally or as a glob or brace that could spell one (#e5b0540a: `echo pr-babysit-*.md | xargs cp /tmp/x.md` was allowed here before the walk ran), which is also what keeps the walk below off every command that cannot touch one.
-    if not _could_name_log(cmd, ev.field("cwd")):
+    cwd = ev.field("cwd") or str(hookio.repo_root())
+    if not _command_truncates(cmd, cwd, ev.field("cwd"), shellscan.event_write_records(ev)):
         return hookio.ALLOW
+    ev.warn(MESSAGE)
+    return hookio.DENY
+
+
+def _run_record_destroys(write):
+    """Does one `shellscan.write_records` record of a command a program runs replace or remove a round log, or leave that open? An append keeps the history; an unreadable program (`unknown`, no word) is every write at once."""
+    if write.how == "append":
+        return False
+    if write.how == "unknown" and not write.word:
+        return True
+    return _names_log(write.word) or _word_could_name_log(write.word)
+
+
+def _command_truncates(cmd, cwd, given_cwd=None, records=None, depth=0):
+    """Does `cmd` replace a round log wholesale? The hook's own question of the typed command (`records` the chain's one walk), and of a command a program runs from literals (`depth` above 0, `cwd` the directory the outer command ran in)."""
+    if cwd is None:
+        cwd = str(hookio.repo_root())
+    # A round-log path must appear at all, literally or as a glob or brace that could spell one (#e5b0540a: `echo pr-babysit-*.md | xargs cp /tmp/x.md` was allowed here before the walk ran), which is also what keeps the walk below off every command that cannot touch one.
+    if depth == 0 and not _could_name_log(cmd, given_cwd):
+        return False
 
     # The writes bash performs, from the chain's one walk (`shellscan.event_write_records`): a redirect that does not append (`2>&1`-style descriptor plumbing names no file), and the verbs it runs behind any prefix, xargs, sh -c or find -exec. A redirect target is expanded by bash too (`> agent/pr-babysit-*.md` truncates the one log it matches).
-    cwd = ev.field("cwd") or str(hookio.repo_root())
-    truncating = any(_record_truncates(w, cwd) for w in shellscan.event_write_records(ev))
+    if records is None:
+        records = shellscan.write_records(cmd, cwd)
+    truncating = any(_record_truncates(w, cwd) for w in records)
+    # A command a program runs stands where the program's own write calls stood, and those refuse a removal as much as a truncation (`os.remove`, `shutil.move`): any record of it but an append that could name a log, and a program it runs that the walk cannot read, is refused.
+    truncating = truncating or (depth > 0 and any(_run_record_destroys(w) for w in records))
     truncating = truncating or any(_verb_truncates(r, cwd) for r in shellscan.every_run(cmd))
     # An in-process write from python, node, perl or ruby. NOT anchorable the way the shell verbs are: the 2026-08-19 incident was a heredoc where the path sat on a DIFFERENT LINE from the write call. A program that writes an UNNAMED target is refused when its OWN text could spell a round-log path (`_program_could_name_log`: the `pr-babysit` stem, or a string literal glob that meets the pattern in a program not provably inert), because that is the exact shape that destroyed the appendix; one whose text cannot spell a log writes some other file and passes, whatever else the command mentions (#e5b0540a).
     truncating = truncating or any(
-        _program_truncates(code, False, family, _log_context(cmd, cwd))
+        _program_truncates(code, False, family, _log_context(cmd, cwd), cwd, depth)
         for family, code in WT.interpreter_programs(cmd)
     )
     # The same question of each interpreter run with what the command line HANDS it (review 1d4e1754.1): a program that takes its target from argv, the environment or stdin names no path in its text.
@@ -1987,13 +2056,9 @@ def run(ev):
                 continue
             # A script this walk cannot read (an earlier clause wrote it from a source it cannot follow) is every program at once: handed a log, it is refused.
             if _handed_a_log(run_, code, kind, cwd) and (
-                code is None or _program_truncates(code, True, family, _log_context(cmd, cwd))
+                code is None
+                or _program_truncates(code, True, family, _log_context(cmd, cwd), cwd, depth)
             ):
                 truncating = True
                 break
-
-    if not truncating:
-        return hookio.ALLOW
-
-    ev.warn(MESSAGE)
-    return hookio.DENY
+    return truncating

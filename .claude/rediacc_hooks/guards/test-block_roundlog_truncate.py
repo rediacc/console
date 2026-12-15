@@ -338,6 +338,45 @@ CASES = [
         "python3 - <<'PY'\nimport shelltools as b\nb.exec(%r)\nPY" % _HELD,
         False,
     ),
+    # #089e4cf2: a read-only link counter (a `git ls-files '*.md'` subprocess, `open(f)` with no mode, `re.findall`) was refused (rc 2) as a round-log truncation: the `*.md` literal put a log in play and the subprocess call was not followed. A literal argv is now judged as the shell judges the same command; the controls write a log through `open(..., 'w')`, a `>` redirect, a shell, a copy, a `shell=True` string and an argv the reader cannot spell.
+    (
+        "a read-only link count over git ls-files with open and re.findall",
+        "python3 - <<'PY'\nimport re, subprocess, os\nfiles = subprocess.run(['git', 'ls-files', '*.md'], capture_output=True, text=True).stdout.split()\nbad = 0\nfor f in files:\n    try:\n        t = open(f, encoding='utf8').read()\n    except OSError:\n        continue\n    for u in re.findall(r'\\]\\(([^)\\s]+)\\)', t):\n        if not os.path.exists(os.path.join(os.path.dirname(f), u.split('#')[0])):\n            bad += 1\nprint(len(files), bad)\nPY",
+        False,
+    ),
+    (
+        "a link count that also writes a round log through open w",
+        "python3 - <<'PY'\nimport re\nt = open('%s').read()\nn = len(re.findall(r'\\]\\(([^)]+)\\)', t))\nopen('%s', 'w').write(str(n))\nPY"
+        % (LOG, LOG),
+        True,
+    ),
+    (
+        "a read-only link count redirected onto a round log",
+        "python3 - <<'PY' > %s\nimport re\nprint(len(re.findall(r'\\]\\(', open('README.md').read())))\nPY"
+        % LOG,
+        True,
+    ),
+    (
+        "a subprocess shell that truncates a round log",
+        "python3 - <<'PY'\nimport subprocess\nfiles = subprocess.run(['git', 'ls-files', '*.md'], capture_output=True, text=True).stdout.split()\nsubprocess.run(['sh', '-c', ': > agent/pr-babysit-1008-1.md'])\nPY",
+        True,
+    ),
+    (
+        "a subprocess copy onto a round log",
+        "python3 - <<'PY'\nimport subprocess\nsubprocess.run(['git', 'ls-files', '*.md'])\nsubprocess.run(['cp', '/tmp/x.md', '%s'], check=True)\nPY"
+        % LOG,
+        True,
+    ),
+    (
+        "a shell=True string that truncates a round log",
+        "python3 - <<'PY'\nimport subprocess\nsubprocess.run(['git', 'ls-files', '*.md'])\nsubprocess.run('echo x > agent/pr-babysit-1008-1.md', shell=True)\nPY",
+        True,
+    ),
+    (
+        "a subprocess argv the reader cannot spell beside a glob",
+        "python3 - <<'PY'\nimport subprocess, sys\nfiles = subprocess.run(['git', 'ls-files', '*.md'], capture_output=True, text=True).stdout.split()\nsubprocess.run(sys.argv[1:] + files)\nPY",
+        True,
+    ),
 ]
 
 # The two readers overlap (each alone refuses the same rows), so the plant takes both.
@@ -461,6 +500,28 @@ MUTANTS = [
     (
         "a runner named to getattr not read (ffbd9211.4)",
         [('            and node.func.id == "getattr"\n', '            and node.func.id == ""\n')],
+    ),
+    (
+        "a subprocess from a literal argv never followed (#089e4cf2)",
+        [("            if command is not None:\n", "            if False:\n")],
+    ),
+    (
+        "a command a program runs from literals never judged (#089e4cf2)",
+        [
+            (
+                "    return any(_command_truncates(c, cwd, depth=depth + 1) for c in commands)\n",
+                "    return False\n",
+            )
+        ],
+    ),
+    (
+        "a command a program runs judged only for truncation (#089e4cf2)",
+        [
+            (
+                "    truncating = truncating or (depth > 0 and any(_run_record_destroys(w) for w in records))\n",
+                "",
+            )
+        ],
     ),
     (
         "a runner named in a subscript not read (ffbd9211.4)",
