@@ -549,6 +549,30 @@ def test_a_shared_run_writes_its_own_row_and_runs_no_step(bed: Bed) -> None:
     assert sum(1 for r in rows if r.get("ran_by") == first.row["id"]) == 24
 
 
+def test_a_shared_bench_run_still_confirms_the_live_version_per_box(bed: Bed) -> None:
+    """Review 8052e139.1: a --ran-by box reads the live side itself; a bench deploy that moved after the shared run refuses not-live."""
+    bed.bench_json()
+    world = _shared_world(bed)
+    first = bed.record(bed.request("account-smoke"), world=world, write=True)
+    assert first.status == R.VERIFIED, first.message
+    assert first.row is not None
+    shared = bed.record(
+        bed.request("account-smoke", ran_by=first.row["id"]), world=_shared_world(bed)
+    )
+    assert shared.status == R.VERIFIED, shared.message
+    bed.fake.answers["wrangler"] = LP.Result(0, Fake.deployments(MOVED), "")
+    moved = bed.record(
+        bed.request("account-smoke", ran_by=first.row["id"]), world=_shared_world(bed)
+    )
+    assert (moved.status, moved.code) == (R.NOT_VERIFIED, R.NOT_LIVE), moved.message
+    assert MOVED in moved.message
+
+
+def test_the_docstring_names_every_product_only_caller() -> None:
+    """Review 7843ae2e.1: the module docstring names the recorder and the proof cycle's ladder judge."""
+    assert "proof_cycle.ladder_admit" in (LP.__doc__ or "")
+
+
 def test_a_shared_run_still_judges_the_ladder_per_box(bed: Bed) -> None:
     first = bed.record(
         bed.request("renet-live", target="hostinger"), world=_shared_world(bed), write=True

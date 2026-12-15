@@ -11,13 +11,13 @@ What a request must name, all checked before anything runs: a live plan under `a
 
 THE `_done/` DOOR (operator ruling #827dc647). A finished plan directly under `agent/plans/_done/` is admitted only when `check_plan_live_proof.py --owed <rel>` names the target (LP6 says this branch finished it without that receipt), the plan is not a stub, and the plan its `(moved <when> to <plan>) LP-<target>` note names (in the working text or at HEAD) no longer holds the box open. Only that plan is read: box signatures repeat across plans whose LP box text is templated. The plan never moves: its LP box comes back byte-identical and is recorded and ticked in place, and every check below applies unchanged. An `--owed` that cannot answer refuses the request. `_removed/` is never admitted.
 
-THE SHARED RUN (operator ruling ASKED:2026-12-15T11:48Z). `--ran-by <row id>` names a VERIFIED row of the same target, check, machine arguments, region and head in the ledger this run appends to. Every per-box check still runs (the plan and its box, the surfaces, the identity, the ladder, the vm-first row, the deploy record), and then the steps do not: the row takes that row's argv, rc and confirmed deploy and names it as `ran_by`. The proof cycle passes it for every box after the first VERIFIED one of a key.
+THE SHARED RUN (operator ruling ASKED:2026-12-15T11:48Z). `--ran-by <row id>` names a VERIFIED row of the same target, check, machine arguments, region and head in the ledger this run appends to. Every per-box check still runs (the plan and its box, the surfaces, the identity, the ladder, the vm-first row, the deploy record), and then the steps do not: the row takes that row's argv and rc and names it as `ran_by`. The live side is still confirmed for this box (`_confirm`), and a confirmed version other than the shared row's refuses. The proof cycle passes it for every box after the first VERIFIED one of a key.
 
 THE PROOF ORDER (agent/plans/PLAN-local-load-github-feed.md R4, `live_tier` PROOF ORDER). A VM-free box (target bench, a check whose deploy is not renet-hash) is charged no VM phase, so step 2 below asks it nothing: it runs whenever it is ready and counts when it passes. `--target vm` runs a machine check on the local ops VMs (`tiers.live.targets.vm`) for a box that accepts a machine target of the same check (`live-proof hostinger <check>`), declared by its plan; it too is charged no VM phase, and its VERIFIED row is written under target `vm`. A hostinger record then needs that row: after the ladder, `live_tier.vm_row_refusal` reads the ledger (the `--ledger-root` one when given) and refuses with the `--target vm` command when no `vm` row of the check sits at the head or at an ancestor with the same inputs; the row records the one it found as `ladder.vm_row`. `--vm-waived` lets such a run go on too, recorded as `ladder.vm_row_waived`.
 
 Then, in order, each a refusal that stops the run:
   1. identity: `receipt.identity` of those surfaces (a renet-hash check rebuilds `bin/renet` once through its registry `rebuild` argv), judged by `receipt.identity_refusal` (dirty-tree, checkout-mismatch, modified-checkout, build-mismatch, modified-build);
-  2. the ladder: a VM phase of `live_tier.ladder_phases` (a row surface's, or the renet phase of a renet-hash deploy, which provisions renet on a real machine even for a CLI-only plan) needs `vm_tier.admit` to admit the head tree (no live run before the ops VMs pass it), charged with those phases and the head tree's per-phase digests (`surfaces.inputs_by`), so a receipt whose `inputsBy` matches on every charged phase admits after a commit that moved only an uncharged phase (agent/plans/PLAN-proof-tree.md D2); the row records the VM run id. The recorder alone passes `product_only=True` (operator ruling ASKED:2026-12-15T11:48Z): a receipt whose product digests (`surfaces.product_by`, no drill-script instrument) match admits after a drill-script-only edit, and the row's ladder records `instrument-stale: true`; the push, ready-flip and merge guards never pass it. `--vm-waived ASKED:<minute>Z` (operator ruling 2026-11-10: a full vm:check takes hours and restarts on any commit) lets a run the ladder refuses go on: the token must have the minute shape and match an AskUserQuestion answer in the lead transcript (`wl_checks._asked_in_transcript`, the proof `block_vm_unverified_push` and `release.local_gates --force-asked` use; the transcript is `--transcript` or `$REDIACC_TRANSCRIPT_PATH`, and none proves nothing), both checked before anything runs. The row then records `ladder: {"vm": null, "waived": "<token>", "head_tree": <tree>}`, a waived receipt forever, and `check:ci-plan-live-proof` names it owed until a VERIFIED vm:check receipt covers that tree or a descendant.
+  2. the ladder: a VM phase of `live_tier.ladder_phases` (a row surface's, or the renet phase of a renet-hash deploy, which provisions renet on a real machine even for a CLI-only plan) needs `vm_tier.admit` to admit the head tree (no live run before the ops VMs pass it), charged with those phases and the head tree's per-phase digests (`surfaces.inputs_by`), so a receipt whose `inputsBy` matches on every charged phase admits after a commit that moved only an uncharged phase (agent/plans/PLAN-proof-tree.md D2); the row records the VM run id. The recorder passes `product_only=True` (operator ruling ASKED:2026-12-15T11:48Z), and so does the proof cycle's ladder judge (`proof_cycle.ladder_admit`), which mirrors this call: a receipt whose product digests (`surfaces.product_by`, no drill-script instrument) match admits after a drill-script-only edit, and the row's ladder records `instrument-stale: true`; the push, ready-flip and merge guards never pass it. `--vm-waived ASKED:<minute>Z` (operator ruling 2026-11-10: a full vm:check takes hours and restarts on any commit) lets a run the ladder refuses go on: the token must have the minute shape and match an AskUserQuestion answer in the lead transcript (`wl_checks._asked_in_transcript`, the proof `block_vm_unverified_push` and `release.local_gates --force-asked` use; the transcript is `--transcript` or `$REDIACC_TRANSCRIPT_PATH`, and none proves nothing), both checked before anything runs. The row then records `ladder: {"vm": null, "waived": "<token>", "head_tree": <tree>}`, a waived receipt forever, and `check:ci-plan-live-proof` names it owed until a VERIFIED vm:check receipt covers that tree or a descendant.
   3. the deploy record (bench-cache: `.ci/cache/live-deploys/bench-eu.json`, which deploy_bench writes; bench-proxy-cache: `.ci/cache/live-deploys/proxy-bench-eu.json`, which `deploy_proxy --target bench` writes after its smoke passes; bench-www-cache: the record `deploy_www --target bench` writes, one Worker with no `--region`) must exist and be admitted by `live_tier.admit_deploy_record` (agent/plans/PLAN-proof-tree.md D3), the rule the readiness probe `wl_boxready.bench_at_branch` applies too: it keeps the identity rules itself over the surfaces its deploy script records, and is cut from the head or from an ancestor whose `inputs` digest of those surfaces equals the head's; the row's `deploy` carries the record's head and that digest;
   4. the steps, in registry order; a non-zero exit is FAILED. `stale-binary-empty` needs `stale_binary == []` in the JSON answer, `renet-hash` needs the remote hash to equal the local sha256 (else `not-live`). Two refusals are `held` (NOT_VERIFIED, nothing written), a standing guard rather than a defect: a failed step whose only `BROKEN` claim is the bench production guard's refusal (.ci/config/bench-production.json; the message names the guard, and nothing here bypasses it), and a stale_binary list of per-repo docker daemons alone (`rediacc-docker-<n>.service`: the cure, `rdc machine restart-services <m> --include-docker`, interrupts every repo's containers and is never run here);
   5. live confirmation: bench-cache, bench-proxy-cache and bench-www-cache ask wrangler for the version serving 100% (account-bench through `workers/account`, proxy-bench through `workers/proxy`, www-bench through `workers/www`) and refuse `not-live` when it is not the recorded one or cannot be read; renet-hash is confirmed by step 4; a `tree` or `tooling` check runs from the clean head tree, so its version is that head (`cli:<head>`, `tooling:<head>`) and its passing steps are the confirmation; an `unrecorded` check can confirm nothing and is NOT_VERIFIED;
@@ -480,8 +480,9 @@ class _Run:
     rc: int | None = None
     ladder: dict[str, Any] = dataclasses.field(default_factory=lambda: {"vm": None})
     started: float = dataclasses.field(default_factory=time.monotonic)
-    # The VERIFIED row whose steps this run shares (`_share`), or None.
+    # The VERIFIED row whose steps this run shares (`_share`), or None, and that row's deploy.
     ran_by: str | None = None
+    shared_deploy: dict[str, Any] | None = None
 
 
 # The stored Cloudflare token names a deploy profile binds, in `cf_auth.resolve`'s order.
@@ -905,6 +906,18 @@ def record(
         why = _share(run, root, world, ledger_root)
         if why is not None:
             return _refuse(run, root, world, R.NOT_VERIFIED, CODE_RAN_BY, why)
+        # The live side is read per box: a deploy that moved after the shared run is not live for this one.
+        why = _confirm(root, run, world)
+        if why is not None:
+            return _refuse(run, root, world, R.NOT_VERIFIED, R.NOT_LIVE, why)
+        first = (run.shared_deploy or {}).get("version_id")
+        if run.deploy.get("version_id") != first:
+            why = "--ran-by %s ran against deploy %s, and this box confirms %s" % (
+                run.ran_by,
+                first,
+                run.deploy.get("version_id"),
+            )
+            return _refuse(run, root, world, R.NOT_VERIFIED, CODE_RAN_BY, why)
         return _judge_and_write(run, root, world, write, ledger_root)
     relogged = False
     for item in LT.expand(check, req.target, req.machine, req.region):
@@ -964,7 +977,7 @@ def _share(
         )
     run.argv = [list(a) for a in (first.get("check") or {}).get("argv") or []]
     run.rc = (first.get("check") or {}).get("rc")
-    run.deploy = dict(first.get("deploy") or {})
+    run.shared_deploy = dict(first.get("deploy") or {})
     run.ran_by = rid
     run.log.add(
         f"# ran_by {rid}: the steps ran once for this target, check, machine, region and head; not run again"
