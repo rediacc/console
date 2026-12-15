@@ -2420,7 +2420,7 @@
   "commands.server.bundle.noCatalogKey": "Esta CLI ainda não tem fixada uma chave do catálogo de IA, por isso o pacote não inclui modelos de IA",
   "commands.server.bundle.once": "Este pacote de recuperação é exibido uma única vez. Guarde-o agora em local seguro:",
   "commands.server.bundle.optionAiForVram": "Incluir o modelo de IA que uma GPU com este número de GB de VRAM serve",
-  "commands.server.bundle.optionAiModel": "Incluir um único modelo de IA, como <id>:<quant>, em vez de todos os níveis",
+  "commands.server.bundle.optionAiModel": "Fornecer apenas um modelo de IA, no formato <id>:<quant>, e não todos os níveis",
   "commands.server.bundle.optionArch": "Arquitetura de destino da máquina",
   "commands.server.bundle.optionImage": "Incluir esta imagem local no pacote em vez de baixar uma tag",
   "commands.server.bundle.optionNoAi": "Deixar de fora do pacote os modelos de IA locais",
