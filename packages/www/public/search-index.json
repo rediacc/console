@@ -11009,8 +11009,8 @@
   {
     "id": "search-6969",
     "content": "Field map",
-    "body": "Report fields map onto NIS2 Art. 23(4), the Implementing Regulation (EU) 2025/302 notification format and GDPR Art. 33(3), so content carries across without retyping. For example, the time of awareness maps to NIS2 Art. 23(4)(a) and GDPR Art. 33(1), and the chronology to Art. 23(4)(d) and Art. 33(3)(a). A field with no counterpart in a regime says why.",
-    "excerpt": "Report fields map onto NIS2 Art. 23(4), the Implementing Regulation (EU) 2025/302 notification format and GDPR Art. 33(3), so content carries across w...",
+    "body": "Report fields map onto NIS2 Art. 23(4) and GDPR Art. 33(3), so content carries across without retyping. The DORA major incident template (Implementing Regulation (EU) 2025/302, Annex I) is its own report set with its own numbered fields, and is not mapped from the NIS2 stages. For example, the time of awareness maps to NIS2 Art. 23(4)(a) and GDPR Art. 33(1), and the chronology to Art. 23(4)(d) and Art. 33(3)(a). A field with no counterpart in a regime says why.",
+    "excerpt": "Report fields map onto NIS2 Art. 23(4) and GDPR Art. 33(3), so content carries across without retyping. The DORA major incident template (Implementing...",
     "category": "Documentation",
     "page": "/en/docs/incident-reports",
     "fragment": "field-map",
