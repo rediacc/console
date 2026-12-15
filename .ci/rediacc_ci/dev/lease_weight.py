@@ -654,6 +654,8 @@ def plan(
     floor = lease and any(a.endswith(FLOOR_ENTRY) for a in argv)
     if floor and capacity:
         env.setdefault("VITEST_MAX_WORKERS", str(floor_workers(*capacity)))
+    if lease or heavy:
+        env = with_tree_bin(env, root)
     if lease:
         env.setdefault("VITEST_MAX_WORKERS", WORKERS)
     if env.get(MARK) or scoped:
@@ -701,6 +703,16 @@ def plan(
         weight = ["CPUWeight=%d" % env_weight]
     notes = [n for n in (uncapped, pool_note) if n]
     return _scope(runner, pool_slice, weight + cpus + memory, argv), env, "\n".join(notes) or None
+
+
+def with_tree_bin(env, root):
+    """`env` (a copy) with the tree's `node_modules/.bin` first on PATH when it exists and is not there yet, so `npx tsx` and the other installed tools resolve from a lease whose caller's PATH lacks them (lease 1701: `Failed to find executable tsx`, rc 1)."""
+    env = dict(env)
+    bindir = str(pathlib.Path(root) / "node_modules" / ".bin")
+    parts = env.get("PATH", "").split(os.pathsep) if env.get("PATH") else []
+    if os.path.isdir(bindir) and bindir not in parts:
+        env["PATH"] = os.pathsep.join([bindir, *parts])
+    return env
 
 
 def pool_placement(controllers, pools):

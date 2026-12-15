@@ -570,3 +570,19 @@ def test_control_other_lease_runs_and_an_explicit_worker_cap_are_unchanged():
     assert env2["VITEST_MAX_WORKERS"] == "2"
     argv3, _, _ = _plan(FLOOR, root=pathlib.Path("/repo"), heavy=True, capacity=(16, 0.0))
     assert "CPUWeight=200" not in _props(argv3)
+
+
+def test_the_trees_node_modules_bin_leads_the_path_of_a_wrapped_run(tmp_path):
+    """A caller's PATH without the tree's tool dir still resolves `tsx` inside the scope (lease 1701: `Failed to find executable tsx`)."""
+    bindir = tmp_path / "node_modules" / ".bin"
+    bindir.mkdir(parents=True)
+    argv = ["npx", "tsx", "x.ts"]
+    _cmd, env, _note = _plan(argv, root=tmp_path, env={"PATH": "/usr/bin"}, heavy=True)
+    assert env["PATH"].split(os.pathsep) == [str(bindir), "/usr/bin"]
+    # already there: unchanged; no such directory: unchanged
+    have = {"PATH": "%s%s/usr/bin" % (bindir, os.pathsep)}
+    assert _plan(argv, root=tmp_path, env=have, heavy=True)[1]["PATH"] == have["PATH"]
+    assert (
+        _plan(argv, root=tmp_path / "none", env={"PATH": "/usr/bin"}, heavy=True)[1]["PATH"]
+        == "/usr/bin"
+    )
