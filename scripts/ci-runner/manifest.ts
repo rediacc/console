@@ -22309,8 +22309,7 @@ export const GATES: readonly GateSpec[] = [
   },
   {
     id: 'check:ci-builder-env-contract',
-    run:
-      'tsx scripts/gates/check-builder-env-contract.ts --selftest && tsx scripts/gates/check-builder-env-contract.ts',
+    run: 'tsx scripts/gates/check-builder-env-contract.ts --selftest && tsx scripts/gates/check-builder-env-contract.ts',
     gate: true,
     paths: [
       '.ci/rediacc_ci/deploy/preview_keys.py',
@@ -28752,7 +28751,10 @@ export const GATES: readonly GateSpec[] = [
       'workers/**',
     ],
     pathsOrigin: 'declared',
-    leaves: ['scripts/__tests__/source-rules.i18n-scope.test.ts', 'scripts/gates/check-source-rules.ts'],
+    leaves: [
+      'scripts/__tests__/source-rules.i18n-scope.test.ts',
+      'scripts/gates/check-source-rules.ts',
+    ],
     ci: {
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
@@ -33069,8 +33071,7 @@ export const GATES: readonly GateSpec[] = [
   },
   {
     id: 'check:ci-scenario-replay-coverage',
-    run:
-      'tsx scripts/gates/check-scenario-replay-coverage.ts --selftest && tsx scripts/gates/check-scenario-replay-coverage.ts',
+    run: 'tsx scripts/gates/check-scenario-replay-coverage.ts --selftest && tsx scripts/gates/check-scenario-replay-coverage.ts',
     gate: true,
     paths: [
       '.ci/config/scenario-replay-not-shown.json',
