@@ -44,6 +44,7 @@ import datetime
 import difflib
 import functools
 import importlib
+import json
 import os
 import pathlib
 import re
@@ -80,8 +81,16 @@ REVALIDATED = "Revalidated"
 # PLAN-tested-on-bench.md V3: the live-proof declaration, read in the X window. Whether a plan must carry it is the caller's question (the surface map is under `.ci`).
 LIVE_PROOF = "Live-Proof"
 LIVE_NONE = "none"
-# The live tier's targets (proof-tiers.json `surfaces.<name>.live`); test-plandeps.py compares this tuple with the map.
-LIVE_TARGETS = ("bench", "hostinger", "vm")
+
+
+def _live_targets() -> tuple[str, ...]:
+    """The live tier's targets, read from proof-tiers.json (`surfaces.<name>.live`) in first-seen order, so a target the map gains is accepted without a second list to edit (the `vm` target left a hand-kept tuple stale). An unreadable map is an error, never an empty tier."""
+    path = pathlib.Path(__file__).resolve().parents[3] / ".ci" / "config" / "proof-tiers.json"
+    surfaces = json.loads(path.read_text(encoding="utf-8"))["surfaces"]
+    return tuple(dict.fromkeys(t for s in surfaces.values() for t in s["live"]))
+
+
+LIVE_TARGETS = _live_targets()
 # Targets a plan might reach for that the operator ruling of 2026-10-27 shut out of the live tier, each with the reason the refusal names.
 REFUSED_TARGETS = {
     "edge": "edge is not a live-proof target (operator ruling 2026-10-27: bench and hostinger only)",
