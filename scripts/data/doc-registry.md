@@ -1544,7 +1544,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/scripts/lib | 1 | .sh 1 |
 | .ci/scripts/ops | 1 | .ts 1 |
 | .ci/scripts/private/license-mint | 3 | .go 1, .mod 1, .sum 1 |
-| .ci/scripts/quality | 182 | .py 180, .json 1, .mjs 1 |
+| .ci/scripts/quality | 183 | .py 181, .json 1, .mjs 1 |
 | .ci/scripts/quality/lib | 1 | .py 1 |
 | .ci/scripts/security | 2 | .py 2 |
 | .ci/scripts/test | 2 | .sh 1, .ts 1 |

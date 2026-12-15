@@ -458,12 +458,12 @@
         ".github/workflows/*.yml",
         ".github/actions/**"
       ],
-      "generator": "env PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write",
+      "generator": "npm run check:ci-bao-map -- --write",
       "gate": "check:ci-bao-map",
       "deterministic": true,
       "measured_s": 0.4,
       "commit": {
-        "check": ["env", "PYTHONPATH=.ci", "python3", "-m", "rediacc_ci.quality.bao_map"],
+        "check": ["python3", ".ci/scripts/quality/check_bao_map.py"],
         "stale_exit": 1,
         "budget_s": 30,
         "blind": "The checker also exits 1 for a floor problem (a request no profile covers), which the refusal prints in the checker's own words; --write cannot fix that one.",
