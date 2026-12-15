@@ -198,7 +198,7 @@ class Fake:
         }
 
     def archive(self, _tree):
-        return self.archive_receipt
+        return self.archive_receipt, (self.archive_receipt or {}).get("tree", "")
 
     def repair(self, _tree, sha):
         self.log("vm-failed", sha)
@@ -621,9 +621,55 @@ def test_the_repair_is_spent_once_per_cycle_across_the_side_runs(repo):
 
 
 def test_repair_ids_reads_only_a_repairable_receipt():
-    assert proof_cycle.repair_ids(failed_archive()) == frozenset({"V1.2"})
-    assert proof_cycle.repair_ids(vm_receipt()) is None
-    assert proof_cycle.repair_ids(None) is None
+    tree = failed_archive()["tree"]
+    assert proof_cycle.repair_ids(failed_archive(), tree) == frozenset({"V1.2"})
+    assert proof_cycle.repair_ids(vm_receipt(), tree) is None
+    assert proof_cycle.repair_ids(None, tree) is None
+
+
+def test_repair_ids_refuses_a_receipt_of_another_tree():
+    """Review 8fc2624f.2: the receipt a pinned --failed reads is the kept clone's latest, which may be another tree's; it is judged against the snapshot tree."""
+    assert proof_cycle.repair_ids(failed_archive(), "b" * 40) is None
+
+
+def leg_only_receipt():
+    """A NOT_VERIFIED area-not-verified receipt whose one unproven row is an external leg left not-verified."""
+    return vm_receipt(
+        status="NOT_VERIFIED",
+        reason={"class": vm_check.LEG_RERUN_CLASS, "detail": "k8s-15"},
+        steps=[
+            {"id": "V1.2", "desc": "x", "rc": 0, "verdict": "ok", "ms": 5, "evidence": "ok"},
+            {
+                "id": vm_check.EXTERNAL_ROW + "k8s-15",
+                "desc": "leg",
+                "rc": 1,
+                "verdict": "skip",
+                "ms": 5,
+                "evidence": "fleet would not come up",
+                "outcome": vm_check.OUTCOME_NOT_VERIFIED,
+            },
+        ],
+    )
+
+
+def test_repair_ids_admits_a_leg_only_not_verified_receipt():
+    """Review 8fc2624f.4: leg_rerun_refusal admits the receipt, so its legs are rerun."""
+    receipt = leg_only_receipt()
+    assert vm_check.leg_rerun_refusal(receipt) is None
+    assert proof_cycle.repair_ids(receipt, receipt["tree"]) == frozenset({"k8s-15"})
+    # Control: another NOT_VERIFIED class takes no repair.
+    other = {**receipt, "reason": {"class": "fleet-unavailable", "detail": "x"}}
+    assert proof_cycle.repair_ids(other, receipt["tree"]) is None
+
+
+def test_the_real_archive_runner_reads_the_kept_clones_receipt(tmp_path, monkeypatch):
+    clone = tmp_path / "clone"
+    proof_cycle.vm_tier.write(clone, failed_archive())
+    monkeypatch.setenv("CI_QUICK_CLONE_DIR", str(clone))
+    monkeypatch.setattr(proof_cycle, "head_tree_of", lambda _t: "e" * 40)
+    receipt, tree = proof_cycle.snapshot_archive(tmp_path / "proof")
+    assert receipt == failed_archive()
+    assert tree == "e" * 40
 
 
 # THE NEEDS SPLIT (consultant ruling 2026-12-07, worklist #e2b7df2d): a red vm skips only the ladder-charged boxes whose `Needs:` waits on the VM; a `none` box still runs. On 2026-12-07 one red vm leg skipped 99 of 100 bench and 25 of 25 hostinger boxes.

@@ -130,8 +130,10 @@ then three kinds of lane at once:
   vm             backup drills when their receipt is missing, the proof tree's kept
                  clone seated at the snapshot, then one pinned vm:check --commit
                  <snapshot> --changed (target vm, or added by the preflight); a
-                 red run whose receipt a --failed rerun repairs (no failed P0-P4,
-                 a clean teardown) takes one `vm:check --commit <snapshot> --failed`;
+                 red run whose receipt of the snapshot tree a --failed rerun repairs
+                 (FAILED with no failed P0-P4, no stop row and a clean teardown, or
+                 NOT_VERIFIED with only external legs left not-verified) takes
+                 one `vm:check --commit <snapshot> --failed`;
                  a ladder still unadmitted after it prints a red `ladder` line;
                  without vm in --targets, renet-only ladders take `--sides renet`
                  alone, and still do after a red account-side run
@@ -436,22 +438,26 @@ def run_vm_failed(tree, sha):
 
 
 def snapshot_archive(tree):
-    """The vm:check archive of the proof tree's HEAD tree, or None."""
+    """`(receipt, snapshot tree)`: the receipt a pinned `--failed` run reads (the kept clone's `receipt.json`, `vm_check.kept_clone_dir`), or None, and the proof tree's HEAD tree it must be of."""
     root = pathlib.Path(tree)
-    head = head_tree_of(root)
-    return vm_tier.read_archive(root, head) if head else None
+    clone = vm_check.kept_clone_dir(root, os.environ)
+    return vm_tier.read_latest(clone), head_tree_of(root)
 
 
-def repair_ids(receipt):
-    """The step ids a `--failed` run would rerun from the red `receipt`, or None when it takes no repair: a FAILED receipt `vm_tier.base_refusal` admits (never a failed mandatory step P0-P4, a stop row or a dirty teardown), or a NOT_VERIFIED one `vm_check.leg_rerun_refusal` admits (only external legs left not-verified). PURE."""
-    if not isinstance(receipt, dict) or receipt.get("status") == vm_tier.VERIFIED:
+def repair_ids(receipt, tree):
+    """The step ids a `--failed` run would rerun from the red `receipt` of the snapshot tree `tree`, or None when it takes no repair: a receipt of another tree, a FAILED one `vm_tier.base_refusal` refuses (a failed mandatory step P0-P4, a stop row, a dirty teardown), a NOT_VERIFIED one `vm_check.leg_rerun_refusal` refuses (anything but external legs left not-verified), or any other status. PURE."""
+    if not isinstance(receipt, dict) or not tree:
         return None
-    if (
-        vm_tier.base_refusal(receipt) is not None
-        and vm_check.leg_rerun_refusal(receipt) is not None
-    ):
+    status = receipt.get("status")
+    if status == vm_tier.FAILED:
+        refused = vm_tier.base_refusal(receipt)
+    elif status == vm_tier.NOT_VERIFIED:
+        refused = vm_check.leg_rerun_refusal(receipt)
+    else:
+        refused = "the receipt is %s" % status
+    if refused is not None:
         return None
-    ids, why = vm_check.failed_rerun_ids(receipt, str(receipt.get("tree") or ""))
+    ids, why = vm_check.failed_rerun_ids(receipt, tree)
     return None if why or not ids else ids
 
 
@@ -1097,7 +1103,7 @@ class Runners:
     prepare: Callable[[Any], int] = run_prepare
     # `vm(tree, sha)` is the full `--changed` run; `vm(tree, sha, sides)` is the same narrowed to `sides`.
     vm: Callable[..., int] = run_vm
-    # `repair(tree, sha)` is the one `vm_check --commit <sha> --failed` after a red vm step; `archive(tree)` reads the snapshot tree's vm:check archive it judges from.
+    # `repair(tree, sha)` is the one `vm_check --commit <sha> --failed` after a red vm step; `archive(tree)` answers `(the receipt that run reads, the snapshot tree)`.
     repair: Callable[[Any, str], int] = run_vm_failed
     archive: Callable[[Any], dict | None] = snapshot_archive
     receipt: Callable[[Any, str], tuple[bool, str]] = backup_receipt
@@ -1824,10 +1830,10 @@ def _repair(ctx, red):
     if ctx.repaired:
         return red, "; red again after its one --failed repair"
     try:
-        receipt = ctx.runners.archive(ctx.tree)
+        receipt, tree = ctx.runners.archive(ctx.tree)
     except (OSError, ValueError, CycleRefusedError) as exc:
-        return red, "; no --failed repair: the archive cannot be read (%s)" % exc
-    ids = repair_ids(receipt)
+        return red, "; no --failed repair: the receipt cannot be read (%s)" % exc
+    ids = repair_ids(receipt, tree)
     if ids is None:
         return red, ""
     ctx.repaired = True
