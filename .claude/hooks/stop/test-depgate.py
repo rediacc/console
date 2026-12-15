@@ -460,6 +460,24 @@ def writer_gate(prereq_box):
     return "allowed"
 
 
+def writer_gate_boxes(boxes, prereq_box):
+    """`writer_gate` with the dependent plan's boxes replaced by `boxes`; T1 is ticked."""
+    import wl_planrec
+
+    root = writer_root(prereq_box)
+    path = root / "agent" / "plans" / "PLAN-wx.md"
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("- [ ] T1 [writer] the code of wx\n", boxes),
+        encoding="utf-8",
+    )
+    with contextlib.redirect_stderr(io.StringIO()):
+        try:
+            W._plantick_dep_gate(wl_planrec, root, "agent/plans/PLAN-wx.md", "T1", "ran it rc 0")
+        except SystemExit as exc:
+            return exc.code
+    return "allowed"
+
+
 check(
     "plan-tick gate: a [writer] box whose prerequisite holds only live work is allowed",
     writer_gate("- [ ] Y1 [live] deploy wy"),
@@ -539,6 +557,69 @@ check(
 check(
     "plan-tick gate: `after WL99`, a box that does not exist, is allowed",
     boxlevel_gate(AFTER_BOXES.replace("after WL3 and WL9", "after WL99"), "LP2"),
+    "allowed",
+)
+
+
+# ---- review 42a90012.1: a plan whose header edge is finished still holds a box on its own `Depends on:` and "after X" refs.
+def headerdep_gate(boxes, selector):
+    import wl_planrec
+
+    root = pathlib.Path(runtmp.run_dir("depgate-headerdep-"))
+    folder = root / "agent" / "plans"
+    folder.mkdir(parents=True)
+    head = PLAN % {"name": "hx", "status": "in-progress", "ME": ME, "dep": "PLAN-hy.md"}
+    (folder / "PLAN-hx.md").write_text(
+        head.replace("- [ ] T1 the first box of hx\n", boxes), encoding="utf-8"
+    )
+    up = PLAN % {"name": "hy", "status": "done", "ME": ME, "dep": NOSIG}
+    (folder / "PLAN-hy.md").write_text(
+        up.replace(
+            "- [ ] T1 the first box of hy\n",
+            "- [x] T1 the first box of hy\n  (ticked) 2026-12-01T00:00:00Z by x: done\n",
+        ),
+        encoding="utf-8",
+    )
+    with contextlib.redirect_stderr(io.StringIO()):
+        try:
+            W._plantick_dep_gate(
+                wl_planrec, root, "agent/plans/PLAN-hx.md", selector, "ran it rc 0"
+            )
+        except SystemExit as exc:
+            return exc.code
+    return "allowed"
+
+
+check(
+    "plan-tick gate: a finished header edge alone admits the box",
+    headerdep_gate("- [ ] OP1 [writer] the code of hx\n- [ ] LP1 [live] receipt\n", "LP1"),
+    "allowed",
+)
+check(
+    "plan-tick gate: a finished header edge still holds a box on its own `Depends on:` an open box",
+    headerdep_gate(DEP_BOXES, "LP1"),
+    2,
+)
+check(
+    "plan-tick gate: ...and on `after WL3 and WL9` prose",
+    headerdep_gate(AFTER_BOXES, "LP2"),
+    2,
+)
+check(
+    "plan-tick gate: a [writer] box the KEEP rule frees is still held by its own `after OP1` prose",
+    writer_gate_boxes(
+        "- [ ] OP1 [writer] first code of wx\n- [ ] T1 [writer] the code of wx, after OP1\n",
+        "- [ ] Y1 [live] deploy wy",
+    ),
+    2,
+)
+check(
+    "plan-tick gate: ...and freed once OP1 is ticked",
+    writer_gate_boxes(
+        "- [x] OP1 [writer] first code of wx\n  (ticked) 2026-12-01T00:00:00Z by x: done\n"
+        "- [ ] T1 [writer] the code of wx, after OP1\n",
+        "- [ ] Y1 [live] deploy wy",
+    ),
     "allowed",
 )
 check(

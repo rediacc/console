@@ -3489,3 +3489,18 @@ def test_the_preflight_skips_an_owed_box_and_says_so(repo):
     assert "1 skipped, never run" in line_of(out, "preflight")
     assert ("record", "bench", "aaaa0002") not in fake.calls
     assert ("record", "bench", "aaaa0001") in fake.calls
+
+
+def test_run_owed_proves_the_box_again_after_a_rename_out_of_the_owns(tmp_path):
+    """Review 42a90012.3: `git diff --name-only` reports a rename by its new path alone, so moving code out of the Owns kept the skip."""
+    tree, main, _head = _owed_fixture(tmp_path, "absent")
+    (tree / "src" / "a").mkdir(parents=True)
+    head = commit(tree, "src/a/code.txt", "a body long enough to be detected as a rename\n" * 5)
+    ledger = main / "agent" / "ledgers" / "plan-investigation.jsonl"
+    row = {"plan": PLAN_A, "sig": "aaaa0001", "verdict": "absent", "head": head, "br": "x"}
+    ledger.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    assert proof_cycle.run_owed(tree, main, BENCH_BOX)
+    (tree / "other").mkdir()
+    git(tree, "mv", "src/a/code.txt", "other/code.txt")
+    git(tree, "commit", "-q", "-m", "move the code out of the owns")
+    assert proof_cycle.run_owed(tree, main, BENCH_BOX) == ""

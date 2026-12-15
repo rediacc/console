@@ -934,7 +934,7 @@ BOX_WAIT_RE = re.compile(
 
 
 def box_waits(block: str) -> tuple[str, ...]:
-    """The same-plan box ids a box's prose says it comes after (`BOX_WAIT_RE`), ranges not expanded. A box that states a `Depends on:` clause is judged by that clause alone (`box_depends`), so this reads only the lines outside it. Ids are case-sensitive: `after setup` is no ref."""
+    """The same-plan box ids a box's prose says it comes after (`BOX_WAIT_RE`), ranges not expanded. The `Depends on:` clause is cut out first, so its refs (read by `box_depends`) are not read twice; the prose outside it still counts, and `Graph.box_wait_blockers` holds a box on both. Ids are case-sensitive: `after setup` is no ref."""
     plain = re.sub(r"[*`]+", "", block or "")
     plain = BOX_DEPENDS_RE.sub("", plain)
     out: list[str] = []

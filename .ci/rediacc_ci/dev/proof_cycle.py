@@ -596,7 +596,8 @@ def run_owed(tree, main, box):
         if not head or not globs:
             return ""
         done = git_bounded.run(
-            ["git", "-C", str(tree), "diff", "--name-only", head, "HEAD"],
+            # --no-renames: a rename reports its old path too, so code moved out of the Owns lifts the skip (review 42a90012.3).
+            ["git", "-C", str(tree), "diff", "--name-only", "--no-renames", head, "HEAD"],
             capture_output=True,
             text=True,
         )

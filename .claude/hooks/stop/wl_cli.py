@@ -732,11 +732,9 @@ def _plantick_dep_gate(planrec, root, rel, selector, evidence):
         except planrec.RecordError:
             # No open box matches (already ticked, or a bad selector): the tick path names that exactly, where a dependency refusal would send the reader after the wrong cause.
             return
-    if not plan_level:
-        # The plan's header holds nothing: the box's own `Depends on:` refs and its "after X" prose are the only edges left (a `no-dep` plan keeps its edges in the boxes).
-        held = graph.box_wait_blockers(rel, sig) if sig is not None else []
-        if not held or _plantick_present(planrec, root, rel, sig):
-            return
+    # The box's own `Depends on:` refs and its "after X" prose hold it whatever the header says: `graph.roots` names only UNFINISHED header edges, so a finished or `no-dep` header reaches here with plan_level False, and an unfinished one can still free a `[writer]` box through the KEEP rule below (review 42a90012.1).
+    held = graph.box_wait_blockers(rel, sig) if sig is not None else []
+    if held and not _plantick_present(planrec, root, rel, sig):
         print(
             M.CLI_BOXDEPS_REFUSED
             % {
@@ -747,6 +745,8 @@ def _plantick_dep_gate(planrec, root, rel, selector, evidence):
             file=sys.stderr,
         )
         sys.exit(2)
+    if not plan_level:
+        return
     if sig is not None and graph.writer_box_free(rel, sig):
         # A ready `[writer]` box: its prerequisites hold only non-writer work (ruling KEEP), the verdict IDLE CAPACITY and --lease read.
         return
