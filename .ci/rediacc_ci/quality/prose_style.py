@@ -201,6 +201,8 @@ def load_rules(text):
 
 # Rules that measure SHAPE rather than read English words: the only ones a translated copy is held to.
 LANGUAGE_NEUTRAL_DETECTIONS = ("measured", "underwrap")
+# The root of a lease tree inside the main checkout, stripped before a path is matched against repo-relative patterns.
+LEASE_PREFIX = re.compile(r"^(?:.*/)?\.claude/worktrees/[^/]+/")
 
 
 def rules_for_path(path, rules, globals_):
@@ -209,7 +211,9 @@ def rules_for_path(path, rules, globals_):
     Measured 2026-09-24: R2 fired on `packages/www/src/content/docs/it/installation.md:218`, where `I comandi` opens with the Italian plural article, not the English pronoun. Every rule but R18/R19 matches English words, so on a translated copy they report the language rather than the prose; the English source under `/en/` keeps every rule, and so does everything outside `packages/www/src/content`.
     """
     pattern = globals_.get("locale_copy_pattern")
-    if pattern and re.search(pattern, str(path).replace(os.sep, "/")):
+    # A lease tree (`.claude/worktrees/<id>/`) is the same repo: the guard's repo-relative path carries that prefix, and the `^`-anchored pattern would miss every locale doc edited there (measured 2026-12-15, Italian `I servizi` flagged as R2).
+    fixed = LEASE_PREFIX.sub("", str(path).replace(os.sep, "/"), count=1)
+    if pattern and re.search(pattern, fixed):
         return [r for r in rules if r.detection in LANGUAGE_NEUTRAL_DETECTIONS]
     return rules
 
@@ -2578,6 +2582,20 @@ def selftest():
     ctl.truthy(
         "LOCALE MIRROR: a locale copy keeps the width rules",
         {r.id for r in rules_for_path(it_doc, ship_rules, ship_globals)} >= {"R18", "R19"},
+    )
+
+    # LEASE: the same docs reached through a lease tree (`.claude/worktrees/<id>/...`), where the guard's repo-relative path carries the lease prefix.
+    lease_it = ".claude/worktrees/d778be9d-1727/" + it_doc
+    lease_en = ".claude/worktrees/d778be9d-1727/" + en_doc
+    ctl.check(
+        "LEASE: the Italian article `I` passes R2 inside a lease tree",
+        _ids(lint_text(lease_it, it_line, ship_rules, ship_globals)[0]),
+        [],
+    )
+    ctl.check(
+        "LEASE MIRROR: first-person `I` in an English doc inside a lease still fires R2",
+        _ids(lint_text(lease_en, "I think this works.\n", ship_rules, ship_globals)[0]),
+        ["R2"],
     )
 
     # ---- a named-file check judges only the named files ------------------
