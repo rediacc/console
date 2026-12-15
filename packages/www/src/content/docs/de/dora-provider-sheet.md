@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: de
-sourceHash: "6c3781a985d93570"
+sourceHash: "0ea3842c85219345"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -78,7 +78,7 @@ Ein Modellanbieter, den ein Kunde an einen KI-Agenten anbindet, ist kein Unterau
 | Export der Account-Daten nach Vertragsende | Innerhalb von 30 Tagen, danach Löschung aus den aktiven Systemen |
 | Sicherheitsvorfall bei Rediacc | Frühwarnung innerhalb von 24 Stunden, Meldung innerhalb von 72 Stunden und Abschlussbericht innerhalb eines Monats nach der Meldung, gerechnet ab Kenntnis von Rediacc. Siehe [Reaktion auf Sicherheitsvorfälle](/de/docs/security-incident-response). |
 
-Eine Erstmeldung binnen 4 Stunden nach Kenntnis für Organisationen mit DORA-Profil ist geplant und noch nicht ausgeliefert. Bis dahin gilt die Frühwarnung innerhalb von 24 Stunden für alle Organisationen.
+Eine Erstmeldung nach bestem Bemühen binnen 4 Stunden nach Kenntnis von Rediacc für Organisationen mit DORA-Profil ist geplant und noch nicht ausgeliefert. Sie bleibt ein Bemühen und keine Zusage, bis eine benannte Vertretung und ein zweiter Alarmweg bestehen. Bis dahin gilt die Frühwarnung innerhalb von 24 Stunden für alle Organisationen.
 
 ## Anwendbares Recht
 
@@ -97,7 +97,7 @@ Vorfallmeldungen von Rediacc erreichen die Inhaber, die Administratoren und den 
 
 ### Geplant und noch nicht ausgeliefert
 
-- Eine Erstmeldung binnen 4 Stunden für Organisationen mit DORA-Profil.
+- Eine Erstmeldung nach bestem Bemühen binnen 4 Stunden für Organisationen mit DORA-Profil.
 - Eine DORA-Kontaktadresse pro Organisation als Empfänger von Vorfallmeldungen.
 - Entwürfe von DORA-Vorfallberichten in den Vorlagen der Kommission, für die eigene Berichterstattung des Finanzunternehmens.
 - Der Identifikationsblock von Rediacc (rechtlicher Name, Registrierungscode, EUID, LEI, falls vorhanden) auf jeder Vorfallmeldung.

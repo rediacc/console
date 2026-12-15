@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: fr
-sourceHash: "6c3781a985d93570"
+sourceHash: "0ea3842c85219345"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -78,7 +78,7 @@ Un fournisseur de modèle qu'un client connecte à un agent d'IA n'est pas un so
 | Export des données du compte après résiliation | Sous 30 jours, puis suppression des systèmes actifs |
 | Incident de sécurité chez Rediacc | Alerte précoce sous 24 heures, notification sous 72 heures et rapport final dans un délai d'un mois après la notification, à compter de la prise de connaissance par Rediacc. Voir [Réponse aux incidents de sécurité](/fr/docs/security-incident-response). |
 
-Une première notification dans les 4 heures suivant la prise de connaissance, pour les organisations disposant d'un profil DORA, est planifiée mais pas encore livrée. D'ici là, l'alerte précoce sous 24 heures s'applique à toutes les organisations.
+Une première notification, au mieux, dans les 4 heures suivant la prise de connaissance par Rediacc, pour les organisations disposant d'un profil DORA, est planifiée mais pas encore livrée. Elle reste un engagement de moyens et non une garantie tant qu'un suppléant désigné et une seconde voie d'alerte n'existent pas. D'ici là, l'alerte précoce sous 24 heures s'applique à toutes les organisations.
 
 ## Droit applicable
 
@@ -97,7 +97,7 @@ Les notifications d'incident de Rediacc parviennent aux propriétaires, aux admi
 
 ### Planifié et pas encore livré
 
-- Une première notification sous 4 heures pour les organisations disposant d'un profil DORA.
+- Une première notification, au mieux, sous 4 heures pour les organisations disposant d'un profil DORA.
 - Une adresse de contact DORA par organisation comme destinataire des notifications d'incident.
 - Des brouillons de rapports d'incident DORA dans les modèles de la Commission, pour la propre déclaration de l'entité financière.
 - Le bloc d'identification de Rediacc (dénomination légale, code d'immatriculation, EUID, LEI s'il est détenu) imprimé sur chaque notification d'incident.

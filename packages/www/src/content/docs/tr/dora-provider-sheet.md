@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: tr
-sourceHash: "6c3781a985d93570"
+sourceHash: "0ea3842c85219345"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -78,7 +78,7 @@ Müşterinin bir yapay zekâ ajanına bağladığı model sağlayıcısı alt y�
 | Fesihten sonra hesap verilerinin dışa aktarılması | 30 gün içinde, ardından etkin sistemlerden silinir |
 | Rediacc'ta güvenlik olayı | Rediacc'ın olaydan haberdar olduğu andan itibaren: 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bildirimden sonra bir ay içinde nihai rapor. Bkz. [Güvenlik Olayı Müdahalesi](/tr/docs/security-incident-response). |
 
-DORA profilindeki organizasyonlar için farkına varmadan sonraki 4 saat içinde ilk bildirim planlanmıştır ve henüz yayına alınmamıştır. Yayına alınana kadar 24 saatlik erken uyarı tüm organizasyonlar için geçerlidir.
+DORA profilindeki organizasyonlar için Rediacc'in farkına varmasından sonraki 4 saat içinde, elinden gelen çabayla gönderilecek ilk bildirim planlanmıştır ve henüz yayına alınmamıştır. Adı belli bir yedek kişi ve ikinci bir çağrı yolu oluşana kadar bu bir garanti değil, azami gayret taahhüdüdür. Yayına alınana kadar 24 saatlik erken uyarı tüm organizasyonlar için geçerlidir.
 
 ## Uygulanacak hukuk
 
@@ -97,7 +97,7 @@ Rediacc'ın olay bildirimleri, etkilenen organizasyonun sahiplerine, yöneticile
 
 ### Planlanan, henüz yayına alınmayan
 
-- DORA profilindeki organizasyonlar için 4 saatlik ilk bildirim.
+- DORA profilindeki organizasyonlar için 4 saat içinde, elinden gelen çabayla gönderilecek ilk bildirim.
 - Olay bildirimi alıcısı olarak organizasyon başına bir DORA iletişim adresi.
 - Finansal kuruluşun kendi raporlaması için Komisyon şablonlarında DORA olay raporu taslakları.
 - Rediacc'ın kimlik bilgisi bloğunun (tüzel kişi adı, sicil kodu, EUID ve varsa LEI) her olay bildiriminde yer alması.

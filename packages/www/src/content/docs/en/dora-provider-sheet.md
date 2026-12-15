@@ -98,7 +98,7 @@ A model provider that a customer connects to an AI agent is not a subcontractor,
 | Account data export after termination | Within 30 days, then deletion from active systems |
 | Security incident at Rediacc | Early warning within 24 hours, notification within 72 hours and a final report within one month of the notification, counted from Rediacc's awareness. See [Security Incident Response](/en/docs/security-incident-response). |
 
-A first notice within 4 hours of awareness for organizations on a DORA profile is planned and not shipped. Until it ships, the 24-hour early warning applies to every organization.
+A best-effort first notice within 4 hours of Rediacc's awareness for organizations on a DORA profile is planned and not shipped. It stays a best effort, not a guarantee, until a named backup and a second page route exist. Until it ships, the 24-hour early warning applies to every organization.
 
 ## Governing law
 
@@ -121,7 +121,7 @@ Incident notices from Rediacc reach the owners, admins and the security contact 
 
 ### Planned and not shipped
 
-- A 4-hour first notice for organizations on a DORA profile.
+- A best-effort first notice within 4 hours of awareness for organizations on a DORA profile.
 - A DORA contact address per organization as an incident notice recipient.
 - DORA incident report drafts in the Commission templates, for the financial entity's own reporting.
 - Rediacc's identification block (legal name, registry code, EUID, LEI when held) printed on each incident notice.

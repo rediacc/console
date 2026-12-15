@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: et
-sourceHash: "6c3781a985d93570"
+sourceHash: "0ea3842c85219345"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -78,7 +78,7 @@ Mudelipakkuja, mille klient oma tehisintellekti agendiga ühendab, ei ole alltö
 | Kontoandmete eksport pärast lõpetamist | 30 päeva jooksul, seejärel kustutamine aktiivsetest süsteemidest |
 | Turvaintsident Rediaccis | Varajane hoiatus 24 tunni jooksul, teavitus 72 tunni jooksul ja lõpparuanne ühe kuu jooksul pärast teavitust, arvestatuna Rediacci teadlikuks saamisest. Vaata [Turvaintsidentidele reageerimine](/et/docs/security-incident-response). |
 
-Esimene teavitus 4 tunni jooksul teadlikuks saamisest DORA profiiliga organisatsioonidele on kavandatud, kuid veel kasutusele võtmata. Kuni see ei ole valmis, kehtib kõigi organisatsioonide jaoks 24-tunnine varajane hoiatus.
+DORA profiiliga organisatsioonidele Rediacci teadlikuks saamisest 4 tunni jooksul parima suutlikkuse piires saadetav esimene teavitus on kavandatud, kuid veel kasutusele võtmata. See jääb parimaks pingutuseks, mitte garantiiks, kuni nimetatud asendaja ja teine kutsekanal puuduvad. Kuni see ei ole valmis, kehtib kõigi organisatsioonide jaoks 24-tunnine varajane hoiatus.
 
 ## Kohaldatav õigus
 
@@ -97,7 +97,7 @@ Rediacci intsidenditeated jõuavad mõjutatud organisatsiooni omanike, administr
 
 ### Kavandatud, kuid veel kasutusele võtmata
 
-- 4-tunnine esimene teavitus DORA profiiliga organisatsioonidele.
+- 4 tunni jooksul parima suutlikkuse piires saadetav esimene teavitus DORA profiiliga organisatsioonidele.
 - DORA kontaktaadress organisatsiooni kohta intsidenditeadete saajana.
 - DORA intsidendiaruannete mustandid komisjoni mallides finantsüksuse enda aruandluse jaoks.
 - Rediacci tunnusandmete plokk (juriidiline nimi, registrikood, EUID ja LEI, kui see on olemas) igal intsidenditeatel.

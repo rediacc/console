@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: es
-sourceHash: "6c3781a985d93570"
+sourceHash: "0ea3842c85219345"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -78,7 +78,7 @@ Un proveedor de modelos que el cliente conecta a un agente de IA no es subcontra
 | Exportación de los datos de la cuenta tras la resolución | En un plazo de 30 días; después se eliminan de los sistemas activos |
 | Incidente de seguridad en Rediacc | Alerta temprana en 24 horas, notificación en 72 horas e informe final en el plazo de un mes desde la notificación, contados desde que Rediacc tiene conocimiento. Consulta [Respuesta a incidentes de seguridad](/es/docs/security-incident-response). |
 
-Un primer aviso en las 4 horas siguientes al conocimiento para las organizaciones con perfil DORA está previsto y aún no se ha publicado. Hasta entonces, la alerta temprana de 24 horas se aplica a todas las organizaciones.
+Un primer aviso, con el mejor esfuerzo, en las 4 horas siguientes al conocimiento de Rediacc para las organizaciones con perfil DORA está previsto y aún no se ha publicado. Seguirá siendo un esfuerzo razonable y no una garantía hasta que existan un suplente designado y una segunda vía de alerta. Hasta entonces, la alerta temprana de 24 horas se aplica a todas las organizaciones.
 
 ## Ley aplicable
 
@@ -97,7 +97,7 @@ Los avisos de incidentes de Rediacc llegan a los propietarios, a los administrad
 
 ### Previsto y aún no publicado
 
-- Un primer aviso en 4 horas para las organizaciones con perfil DORA.
+- Un primer aviso, con el mejor esfuerzo, en 4 horas para las organizaciones con perfil DORA.
 - Una dirección de contacto DORA por organización como destinataria de los avisos de incidentes.
 - Borradores de informes de incidentes DORA en las plantillas de la Comisión, para la propia notificación de la entidad financiera.
 - El bloque de identificación de Rediacc (denominación legal, código de registro, EUID y LEI, si se dispone de él) impreso en cada aviso de incidente.
