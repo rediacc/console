@@ -2625,6 +2625,89 @@ def test_a_lease_dropping_a_js_extension_is_deferred_with_the_floor_reason_and_a
     assert "b-1" not in lq.deferred_leases(common)
 
 
+def _modules_floor(tree):
+    """A floor that fails the way a slimmed lease does: no node_modules in its tree."""
+    if (tree / "node_modules").is_dir():
+        return 0, ""
+    return 1, "TS2307: Cannot find module '@simplewebauthn/server'"
+
+
+def _reseeding(tree_of, calls):
+    def reseed(_root, lease_id):
+        calls.append(lease_id)
+        (tree_of[lease_id] / "node_modules").mkdir()
+        return ["re-seeded the dependencies of %s (its record says it was slimmed)" % lease_id]
+
+    return reseed
+
+
+def test_a_slimmed_lease_is_reseeded_before_its_floor_and_the_floor_then_runs(common, tmp_path):
+    tree = _lease_record(common, tmp_path, "a-1")
+    calls: list[str] = []
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: [])
+    rc = lq.drain(
+        common,
+        runs.batch,
+        runs.then,
+        run_floor=_modules_floor,
+        run_reseed=_reseeding({"a-1": tree}, calls),
+    )
+    assert rc == 0
+    assert calls == ["a-1"]
+    assert runs.calls == [["a-1"]], "the floor saw the re-seeded modules and passed"
+    assert lq.deferred_leases(common) == {}
+    log_text = lq.log_path(common, 1).read_text(encoding="utf-8")
+    assert "floor-reseed: lease a-1: re-seeded the dependencies of a-1" in log_text
+
+
+def test_control_a_lease_that_needs_no_seed_prints_no_reseed_line_and_its_red_stays_a_floor_red(
+    common, tmp_path
+):
+    _lease_record(common, tmp_path, "a-1")
+    seen: list[str] = []
+
+    def reseed(_root, lease_id):
+        seen.append(lease_id)
+        return []
+
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: [])
+    lq.drain(common, runs.batch, runs.then, run_floor=_modules_floor, run_reseed=reseed)
+    assert seen == ["a-1"], "the seam is asked once, and answers there is nothing to do"
+    assert "floor-reseed" not in lq.log_path(common, 1).read_text(encoding="utf-8")
+    assert "floor red" in lq.deferred_leases(common)["a-1"]["why"]
+
+
+def test_a_failing_reseed_defers_with_its_own_reason_and_runs_no_floor(common, tmp_path):
+    _lease_record(common, tmp_path, "a-1")
+    tree_b = _lease_record(common, tmp_path, "b-1")
+    ok = _reseeding({"b-1": tree_b}, [])
+
+    def reseed(root, lease_id):
+        if lease_id == "a-1":
+            raise lease.LeaseRefusedError("npm ci exited 1")
+        return ok(root, lease_id)
+
+    floors: list[str] = []
+
+    def floor(tree):
+        floors.append(tree.name)
+        return _modules_floor(tree)
+
+    runs = FakeRuns()
+    lq.enqueue(
+        common, ["a-1", "b-1"], "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: []
+    )
+    lq.drain(common, runs.batch, runs.then, run_floor=floor, run_reseed=reseed)
+    why = lq.deferred_leases(common)["a-1"]["why"]
+    assert "re-seed failed" in why
+    assert "LeaseRefusedError: npm ci exited 1" in why
+    assert "floor red" not in why
+    assert floors == ["b-1"], "the failed lease ran no floor"
+    assert runs.calls == [["b-1"]]
+
+
 def test_control_a_floor_that_is_green_defers_nothing(common, tmp_path):
     tree = _lease_record(common, tmp_path, "a-1")
     (tree / "mod.ts").write_text("import { y } from './y.js'\n", encoding="utf-8")

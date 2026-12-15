@@ -1231,11 +1231,23 @@ def floor_compare(root, rc, out, run_tip):
     return new, line + (": %s" % ", ".join(new) if new else "")
 
 
-def floor_reds(common, n, entry, run_floor, path, run_tip=None):
+def default_reseed(root, lease_id):
+    """The lines `lease_slim.ensure_seeded` printed for the lease, `[]` when it needs no dependency seed or is no lease of the main checkout `root` (no record there or no tree, so there is no floor to seed for): the one function `worktree refresh` and `lease --reseed` use, read at call time because `lease_slim` reaches this module's import chain through `worktree_lease`. Raises what `ensure_seeded` raises (LeaseRefusedError, OSError, RuntimeError, ValueError or SubprocessError) when the seed fails."""
+    lease_slim = importlib.import_module("rediacc_ci.dev.lease_slim")
+    lease = importlib.import_module("rediacc_ci.dev.worktree_lease")
+    main = lease._main_checkout(root)
+    spike = importlib.import_module("rediacc_ci.dev.worktree_spike")
+    if lease_id not in lease._read_records(main) or not (main / spike.HOLDER / lease_id).is_dir():
+        return []
+    return lease_slim.ensure_seeded(main, lease_id)
+
+
+def floor_reds(common, n, entry, run_floor, path, run_tip=None, run_reseed=None):
     """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why.
-    The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. A lease with no record or no tree has no floor here (the batch refuses it by name); a record that cannot be read (`lease_tree_bases` raises) is a floor red naming that error, and a red of that kind names no test id, so it defers without a tip compare."""
+    The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. Before its floor, each lease's dependencies are re-seeded when they need it (`run_reseed`, default `default_reseed`, which returns `[]` for a lease that needs nothing): a slimmed lease, or one without its root `node_modules`, would otherwise fail the floor on missing modules alone (2026-12-15, after `gc --slim`). A re-seed that raises defers the lease with the seed's own error, not as a floor red, and its floor does not run; a re-seed that ran is named in the entry's log and on the drainer's log. A lease with no record or no tree has no floor here (the batch refuses it by name); a record that cannot be read (`lease_tree_bases` raises) is a floor red naming that error, and a red of that kind names no test id, so it defers without a tip compare."""
     run_tip = default_tip_floor if run_tip is None else run_tip
-    reds, known_lines, trees, unread = {}, [], [], {}
+    run_reseed = default_reseed if run_reseed is None else run_reseed
+    reds, known_lines, trees, unread, notes = {}, [], [], {}, []
     for lease_id in entry["ids"]:
         try:
             found = lease_tree_bases(common, lease_id)
@@ -1245,6 +1257,19 @@ def floor_reds(common, n, entry, run_floor, path, run_tip=None):
             continue
         if found is None or not found[0].is_dir():
             continue
+        try:
+            lines = run_reseed(entry.get("root") or ".", lease_id)
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+            # A slimmed lease (or one missing its node_modules) whose seed fails would only show TS2307 or a missing tsx as a floor red, so it is deferred on the seed's own error.
+            reds[lease_id] = (
+                "dependency re-seed failed before the floor (%s: %s); fix the seed, then queue the lease again"
+                % (
+                    type(exc).__name__,
+                    exc,
+                )
+            )
+            continue
+        notes.extend("floor-reseed: lease %s: %s\n" % (lease_id, line) for line in lines)
         trees.append((lease_id, found[0]))
 
     stop = threading.Event()
@@ -1314,7 +1339,10 @@ def floor_reds(common, n, entry, run_floor, path, run_tip=None):
                     "at": _now(),
                 },
             )
+    for note in notes:
+        log.info(note.rstrip("\n"))
     with open(path, "a", encoding="utf-8") as out:
+        out.writelines(notes)
         out.writelines(known_lines)
         for lease_id, why in reds.items():
             out.write("floor-red: lease %s %s\n" % (lease_id, why))
@@ -2921,9 +2949,10 @@ def drain(
     run_floor=None,
     run_canary=None,
     run_tip=None,
+    run_reseed=None,
 ):
     """Take the entries in order until the queue is empty; with the queue empty, a lease deferred for staged changes is queued again once every index its refusal named reads clean, and while one still waits on a stage git reads as present the drainer stays up, polling every `STAGE_POLL_S` seconds (`sleep`, `clock`) for at most `stage_linger` seconds (default `stage_linger_s()`) since the wait began, so the lease lands without a hand requeue once the stage is committed (worklist a43284ad); returns 0, or 1 when another drainer holds the lock.
-    Between entries it re-executes itself when its code changed (`_RestartCheck`); `identity` and `reexec` are the seams for that. After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`), an open area holding a deferred lease with no repair in flight is read again on the tip and its green gates close (`_recheck_held_areas`, whose closure requeues the leases it released), a lease held on an open area whose brief names a file it changes is tried as that area's repair (`_try_repair_candidates`, `run_gates` default `default_candidate_gates`), and a green marker with nothing open starts the full check run and push (`_dispatch_ci_push`, `ci_push` default a `CiQuickPush`)."""
+    Between entries it re-executes itself when its code changed (`_RestartCheck`); `run_reseed` is the seam for the dependency re-seed before each floor (`floor_reds`); `identity` and `reexec` are the seams for that. After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`), an open area holding a deferred lease with no repair in flight is read again on the tip and its green gates close (`_recheck_held_areas`, whose closure requeues the leases it released), a lease held on an open area whose brief names a file it changes is tried as that area's repair (`_try_repair_candidates`, `run_gates` default `default_candidate_gates`), and a green marker with nothing open starts the full check run and push (`_dispatch_ci_push`, `ci_push` default a `CiQuickPush`)."""
     common = pathlib.Path(common)
     run_refresh = default_refresh if run_refresh is None else run_refresh
     run_gates = default_candidate_gates if run_gates is None else run_gates
@@ -2989,7 +3018,7 @@ def drain(
                 },
                 keep=sorted({i for e in group for i in e.get("keep") or ()}),
             )
-            reds = floor_reds(common, n, batch_entry, run_floor, path, run_tip)
+            reds = floor_reds(common, n, batch_entry, run_floor, path, run_tip, run_reseed)
             batch_entry["ids"] = [i for i in batch_entry["ids"] if i not in reds]
             touching = shared_touchers(common, batch_entry["ids"])
             try:
