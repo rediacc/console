@@ -3423,7 +3423,15 @@ def lease_authors(items, lease_ids, session_id):
         for lease_id in named & wanted:
             hits.setdefault(lease_id, []).append(r)
     out = {}
-    for lease_id, recs in hits.items():
+    for lease_id, candidates in hits.items():
+        # An item that holds the lease as its `land:` worker decides; one that only mentions the id in its text counts only when none does (2026-12-15: a misfire report naming d778be9d-1451, leased to the writer of 1710, made that writer 1451's author).
+        land = "land:" + lease_id
+        holders = [
+            r
+            for r in candidates
+            if land in (*(r.get("lease_workers") or ()), r.get("worker") or "")
+        ]
+        recs = holders or candidates
         recs.sort(key=lambda r: str(r.get("lease_at") or r.get("upd") or ""))
         # A report fold names the agent that reported the lease; it wins over the item's own worker, since a fold can land on another writer's item (2026-12-13: lease d778be9d-1457 of agent a8065697e3f71d7fb was folded into a65add120fbc27a64's item, and the resume went to the wrong writer).
         folded = next((a for r in reversed(recs) for a in _folded_authors(r, lease_id)), "")
