@@ -343,14 +343,14 @@ export {
 } from './preview-schema.js';
 export { utf8ByteLength } from './primitives.js';
 export {
+  forkSecrets,
   SECRET_AGGREGATE_MAX_BYTES,
   SECRET_ENV_VALUE_MAX_BYTES,
   SECRET_FILE_VALUE_MAX_BYTES,
-  SecretEntrySchema,
-  SecretKeySchema,
   SECRET_FORK_POLICIES,
+  SecretEntrySchema,
   type SecretForkPolicy,
-  forkSecrets,
+  SecretKeySchema,
   secretForkPolicy,
 } from './secrets-schema.js';
 
