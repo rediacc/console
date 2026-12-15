@@ -891,7 +891,7 @@ def test_signer_skips_a_stale_company_caller_by_name_and_judges_a_current_one() 
     assert len(skipped) == 1, lines
     assert "0.8.0" in skipped[0]
     assert "0.9.1" in skipped[0]
-    # The command must run as printed: rings_run requires --version, and the version is the edge one the company is behind.
+    # The printed command names --version (rings_run requires it) with the edge version the company is behind; only the company id is left to fill in.
     assert "`./run.sh enterprise release --version 0.9.1 --bench --company <id>`" in skipped[0]
     assert "SIGNER_FOREIGN_SUBSCRIPTION" in skipped[0]
     assert "add it again" in skipped[0]
