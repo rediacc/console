@@ -13,6 +13,14 @@ import process from 'node:process';
 import { type ControlCase, type RunControlsOptions, runControls } from '../controls.js';
 import { isEntryPoint } from '../entry-point.js';
 import {
+  DETECTOR_GATE,
+  DETECTOR_OUTPUTS,
+  DETECTOR_STEP,
+  detectorFollowers,
+  detectorGates,
+} from './detector.js';
+import type { PlanStep } from './driver.js';
+import {
   journalRoot,
   ledgerHolds,
   liveLockPid,
@@ -680,6 +688,60 @@ function uncommittedDoneRun(): ControlCase {
   };
 }
 
+/** A step shaped as a driver writes it: a command in `cwd` that declares go.mod and go.sum there. */
+const goStep = (repo: string, dir: string): PlanStep => ({
+  label: `go mod tidy (${repo}/${dir})`,
+  run: 'go mod tidy',
+  cwd: dir ? `${repo}/${dir}` : repo,
+  writes: [
+    { repo, file: dir ? `${dir}/go.mod` : 'go.mod' },
+    { repo, file: dir ? `${dir}/go.sum` : 'go.sum' },
+  ],
+});
+
+/**
+ * A run that writes private/renet go.sum is followed by the detector rebuild and its gate (the go-mod bump d44b9b777e left
+ * private/account's detect.wasm stale and check:ci-detect-wasm red); a run that already rebuilds it (toolchain:go's derive)
+ * gets no second one; a direct FileWrite of renet go.mod counts as a write; a run that touches only another module gets nothing.
+ */
+function detectorFollowsRenetGoSum(): ControlCase {
+  const gomod = [goStep('private/renet', ''), goStep('.', '.ci/scripts/private/license-mint')];
+  const bumped = detectorFollowers([{ writes: [] }], gomod);
+  const gates = detectorGates(['check:ci-go-deps', 'check:ci-go-module-sync'], bumped);
+  const derived = detectorFollowers(
+    [{ writes: [] }],
+    [goStep('private/renet', ''), { ...DETECTOR_STEP, label: 'derive: registry' }]
+  );
+  const direct = detectorFollowers(
+    [{ writes: [{ repo: 'private/renet', file: 'go.mod', after: 'go 1.27.6\n' }] }],
+    []
+  );
+  const unrelated = detectorFollowers(
+    [{ writes: [] }],
+    [goStep('.', '.ci/scripts/private/license-mint')]
+  );
+  const quiet = detectorGates(['check:ci-go-deps'], unrelated);
+  const declares = (s: PlanStep | undefined): boolean =>
+    s !== undefined &&
+    s.cwd === 'private/renet' &&
+    s.run.startsWith('./build.sh detect_wasm ') &&
+    DETECTOR_OUTPUTS.every((o) => s.writes.some((w) => w.repo === o.repo && w.file === o.file));
+  return {
+    name: 'detector: a run writing private/renet go.mod or go.sum rebuilds the server detector and runs its gate, once',
+    ok:
+      bumped.length === 1 &&
+      declares(bumped[0]) &&
+      gates.includes(DETECTOR_GATE) &&
+      gates.filter((g) => g === DETECTOR_GATE).length === 1 &&
+      derived.length === 0 &&
+      direct.length === 1 &&
+      declares(direct[0]) &&
+      unrelated.length === 0 &&
+      !quiet.includes(DETECTOR_GATE),
+    detail: JSON.stringify({ bumped, gates, derived, direct, unrelated, quiet }),
+  };
+}
+
 export function txnCases(): ControlCase[] {
   return [
     noHardLinkLock(),
@@ -699,6 +761,7 @@ export function txnCases(): ControlCase[] {
     floorRefusesShortRun(),
     ledgerByHash(),
     uncommittedDoneRun(),
+    detectorFollowsRenetGoSum(),
   ];
 }
 

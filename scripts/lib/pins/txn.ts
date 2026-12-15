@@ -36,6 +36,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { detectorFollowers, detectorGates } from './detector.js';
 import { type Fixture, keyOf, type Mutant, type PinPlan, type PlanStep } from './driver.js';
 import type { RepoPath } from './registry.js';
 
@@ -553,7 +554,7 @@ export function runTransaction(plans: PinPlan[], o: TxnOptions): TxnResult {
     resynced: [],
     changes: [],
   };
-  const steps: PlanStep[] = plans.flatMap((p) => [
+  const planned: PlanStep[] = plans.flatMap((p) => [
     ...p.steps,
     ...p.entry.derive.map((d) => ({
       label: `derive: ${d.run}`,
@@ -562,6 +563,9 @@ export function runTransaction(plans: PinPlan[], o: TxnOptions): TxnResult {
       writes: d.writes,
     })),
   ]);
+  // A run that writes private/renet go.mod or go.sum rebuilds the committed server detector last, whichever driver wrote it (detector.ts).
+  const followers = detectorFollowers(plans, planned);
+  const steps: PlanStep[] = [...planned, ...followers];
   const touched = new Map<string, RepoPath>();
   for (const w of plans.flatMap((p) => p.writes))
     touched.set(keyOf(w), { repo: w.repo, file: w.file });
@@ -750,7 +754,7 @@ export function runTransaction(plans: PinPlan[], o: TxnOptions): TxnResult {
     }
 
     // 5. The gates.
-    const ids = [...new Set(plans.flatMap((p) => p.entry.gates))];
+    const ids = detectorGates([...new Set(plans.flatMap((p) => p.entry.gates))], followers);
     // A pin whose entry names no gate is judged by none. On 2026-10-15 `bump --all` moved gemini-cli, agent-browser and wrangler with `gates: []` and printed no gate line and wrote no commands.log, so nothing said that no gate had run; the journal and the output now name them.
     if (o.mutant !== 'silent-ungated') {
       res.ungated = plans.filter((p) => p.entry.gates.length === 0).map((p) => p.entry.id);
