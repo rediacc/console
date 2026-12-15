@@ -168,6 +168,11 @@ describe('unattended runs', () => {
     });
   });
 
+  it('the --accept-terms flag also travels in RDC_ACCEPT_TERMS, which a spawned executor daemon inherits (bug #1a0062f1)', () => {
+    setAcceptTermsFlag(true);
+    expect(process.env.RDC_ACCEPT_TERMS).toBe('1');
+  });
+
   it('RDC_ACCEPT_TERMS=1 accepts like the flag', async () => {
     m.isAgent.mockReturnValue(true);
     process.env.RDC_ACCEPT_TERMS = '1';

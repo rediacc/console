@@ -28,6 +28,12 @@ describe('daemon environment identity', () => {
     expect(environmentIdentity({ ...base, REDIACC_ALLOW_GRAND_REPO: '1' })).not.toBe(id);
   });
 
+  it('differs when RDC_ACCEPT_TERMS differs: the daemon runs the Free License pre-flight with its own env (bug #1a0062f1)', () => {
+    const id = environmentIdentity(base);
+    expect(environmentIdentity({ ...base, RDC_ACCEPT_TERMS: '1' })).not.toBe(id);
+    expect(environmentIdentity({ ...base, RDC_ALLOW_STORED_KEY: '1' })).not.toBe(id);
+  });
+
   it("ignores the daemon's own plumbing and every non-REDIACC variable", () => {
     const id = environmentIdentity(base);
     // The daemon sets REDIACC_SSH_LINGER_MS on itself before taking its identity, so counting it would make every hello stale.

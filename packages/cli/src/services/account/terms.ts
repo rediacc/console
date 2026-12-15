@@ -51,9 +51,15 @@ let acceptTermsFlag = false;
 /** The acceptance in force for this process, so one run asks once. */
 let processAcceptance: TermsAcceptance | undefined;
 
-/** Record the global `--accept-terms` option. */
+/**
+ * Record the global `--accept-terms` option. The flag also travels as `RDC_ACCEPT_TERMS=1`, the way
+ * `--yes` travels as `REDIACC_YES`: the licence pre-flight of `repo create` runs in the executor
+ * daemon, a separate process that never sees this module's state, only the environment it was
+ * spawned under (and a client whose environment differs reaches a daemon of its own).
+ */
 export function setAcceptTermsFlag(value: boolean): void {
   acceptTermsFlag = value;
+  if (value) process.env.RDC_ACCEPT_TERMS = '1';
 }
 
 /** Test seam: forget the process-wide flag and acceptance. */

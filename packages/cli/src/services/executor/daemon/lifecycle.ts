@@ -136,7 +136,7 @@ const DAEMON_LOCAL_ENV = new Set([
 ]);
 
 /**
- * A digest of every `REDIACC_*` variable but the daemon's own plumbing, folded
+ * A digest of every `REDIACC_*` and `RDC_*` (`RDC_ACCEPT_TERMS`, `RDC_ALLOW_STORED_KEY`) variable but the daemon's own plumbing, folded
  * into the socket scope. A daemon executes with the environment it was spawned
  * under, so a client whose token, account server or agent-mode switches differ
  * must not reach it: a daemon
@@ -148,7 +148,7 @@ const DAEMON_LOCAL_ENV = new Set([
  */
 export function environmentIdentity(env: NodeJS.ProcessEnv = process.env): string {
   const lines = Object.keys(env)
-    .filter((k) => k.startsWith('REDIACC_') && !DAEMON_LOCAL_ENV.has(k))
+    .filter((k) => (k.startsWith('REDIACC_') || k.startsWith('RDC_')) && !DAEMON_LOCAL_ENV.has(k))
     .sort((a, b) => Number(a > b) - Number(a < b))
     .map((k) => `${k}=${env[k] ?? ''}`);
   return crypto.createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 16);
