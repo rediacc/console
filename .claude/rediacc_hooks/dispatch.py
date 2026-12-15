@@ -28,6 +28,7 @@ THE FIRE AND COST LEDGER (agent/plans/PLAN-tooling-code-reduction.md CR7). Befor
 """
 
 import datetime
+import importlib
 import json
 import os
 import pathlib
@@ -282,6 +283,45 @@ def run_chain(chain, payload, cwd=None, env=None, ledger=None, budget=None, chai
         )
 
 
+# TEXT THE WALK LEFT UNREAD IS REFUSED ONCE, AHEAD OF EVERY GUARD (worklist 8de81fed). shellscan stops at its nesting cap so a pathological input cannot exhaust the stack, and every pre-bash guard built on the walk saw only what lay above it: a `git commit --amend` behind thirty `eval`s was allowed by the amend guard (rc 0). Two guards learned to refuse `shellscan.not_fully_read`;
+# the chain now asks it once for all of them, so no guard has to remember. `UNREAD_STEM` is the ledger's `refused_by` for it.
+UNREAD_STEM = "dispatch_not_fully_read"
+
+UNREAD = (
+    "BLOCKED: this command nests past shellscan's nesting limit (%d levels of `sh -c`,\n"
+    "`eval`, command substitution or wrapper launches), so the walk stopped there and\n"
+    "left the rest unread. No pre-bash guard can judge text it never read, so the whole\n"
+    "chain refuses it rather than letting every guard fail open.\n"
+    "\n"
+    "Flatten it: run the inner command directly, or put it in a script file.\n"
+)
+
+
+def _unread_refusal(payload, cwd, env, budget):
+    """(refusal text or "", crash text or "", timed out ms or None) for a pre-bash payload: the UNREAD refusal when `shellscan.not_fully_read` holds for its command."""
+    # Deferred: importing the lexer costs about 60 ms (`python3 -X importtime`, 2026-12-15), which the pre-edit and pre-ask chains never need.
+    shellscan = importlib.import_module("rediacc_hooks.shellscan")
+    cmd = hookio.Event(payload, cwd=cwd, env=env).field("tool_input", "command")
+    if not cmd:
+        return "", "", None
+    t0 = time.perf_counter()
+    try:
+        cut = call_with_budget(lambda: shellscan.not_fully_read(cmd), budget)
+    except GuardTimeout:
+        return "", "", round((time.perf_counter() - t0) * 1000, 2)
+    except Exception:
+        return (
+            "",
+            "HOOK CHECK CRASHED: %s (chain pre-bash) raised, so it decided nothing.\n%s"
+            % (
+                UNREAD_STEM,
+                traceback.format_exc(),
+            ),
+            None,
+        )
+    return (UNREAD % shellscan._MAX_DEPTH if cut else ""), "", None
+
+
 def _run_chain(chain, payload, cwd, env, ledger, budget, chain_budget):
     started = time.perf_counter()
     modules = guards.by_chain(chain)
@@ -294,6 +334,21 @@ def _run_chain(chain, payload, cwd, env, ledger, budget, chain_budget):
     crashed: list[str] = []
     timings = []
     timed_out = []
+    if chain == "pre-bash":
+        refusal, crash, late = _unread_refusal(payload, cwd, env, budget)
+        if refusal:
+            err.append(refusal)
+            _record(chain, payload, hookio.DENY, UNREAD_STEM, [], [], started, ledger, err)
+            return hookio.DENY, "", "".join(err)
+        if crash:
+            crashed.append(UNREAD_STEM)
+            err.append(crash)
+        if late is not None:
+            timed_out.append((UNREAD_STEM, late, "open"))
+            err.append(
+                "HOOK CHECK TIMED OUT: %s did not answer within %.1fs; the guards still run.\n"
+                % (UNREAD_STEM, budget)
+            )
     for module in modules:
         event = hookio.Event(payload, cwd=cwd, env=env)
         t0 = time.perf_counter()
