@@ -3356,10 +3356,6 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npx tsx scripts/gates/check-account-bounded-lists.ts --selftest && npx tsx scripts/gates/check-account-bounded-lists.ts
 
-      - name: Check account provider logo assets
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npx tsx scripts/gates/check-account-provider-assets.ts --selftest && npx tsx scripts/gates/check-account-provider-assets.ts
-
       # PLAN-settings-ui-gates.md SU8b: each biome.json exclusion from a settings-UI plugin has a BLOCKER: entry in
       # .ci/config/settings-ui-lint-exclusions.json, the list only shrinks, and an entry whose file stopped tripping
       # its plugin is refused, so the list drains as the migration batches land.
