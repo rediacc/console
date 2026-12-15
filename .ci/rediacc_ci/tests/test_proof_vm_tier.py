@@ -1928,6 +1928,8 @@ def test_a_pair_is_refused_on_any_mismatch(
     assert why is not None
     if needle is not None:
         assert needle in why, why
+
+
 # ------------------------------------------------------------------ vm_legs (agent/plans/PLAN-local-load-github-feed.md R3, box LG5)
 
 SHA = "5" * 40
