@@ -1188,7 +1188,7 @@ def tip_verdicts(root, ids, run_tip):
 
 
 def floor_vacuous(rc, out):
-    """The reason verify-changed gave when its floor ran zero steps, else None. A vacuous floor (rc=1, the `verify: VACUOUS:` line, no step line) checked nothing, so it cannot pass a lease: `floor_reds` defers it until the lease's own acceptance check has run."""
+    """The reason verify-changed gave when its floor ran zero steps, else None. A vacuous floor (rc=1, the `verify: VACUOUS:` line, no step line) checked nothing, so it cannot pass a lease: `floor_reds` defers it with a reason naming the lease's own acceptance check; nothing here runs that check, the lease stays deferred until it is queued again."""
     if rc != 1:
         return None
     found = FLOOR_VACUOUS_RE.search(out or "")
