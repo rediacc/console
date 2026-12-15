@@ -365,7 +365,7 @@ check(
     )
   );
   check(
-    'doc gates: a deleted www page still plans its gates (structure parity notices the lost page), no markdown step',
+    'doc gates: a deleted www page still plans its gates (structure parity notices the lost page), and nothing else',
     JSON.stringify(
       planSteps(
         [`${WWW_DOCS_PREFIX}fr/gone.md`],
@@ -376,7 +376,7 @@ check(
         undefined,
         docs
       ).map((st) => st.kind)
-    ) === JSON.stringify(['pytest', ...WWW_DOC_GATES.map(() => 'gate')])
+    ) === JSON.stringify([...WWW_DOC_GATES.map(() => 'gate')])
   );
   // CONTROL: the rule NOTHING RAN rc 1 exists for code; an unmapped code file still plans only the pytest selection, which then reads NOTHING RAN rc 1.
   const codeOnly = planSteps(
