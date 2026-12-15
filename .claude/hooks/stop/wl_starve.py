@@ -304,6 +304,8 @@ def lease_moving(lease_id, activity) -> str:
         )
     if row.get("claim"):
         return "lease %s is claimed by live side session %s" % (lease_id, row["claim"])
+    if row.get("session"):
+        return "lease %s has a live session working in it (pid %s)" % (lease_id, row["session"])
     return ""
 
 
@@ -587,8 +589,36 @@ def lease_activity(root, lease_ids, now) -> tuple[dict, str]:
             if rec.get("lease") == lease_id and rec.get("window") and rec["window"] in windows:
                 claim = name
                 break
-        out[lease_id] = {"commit": newest, "claim": claim}
+        out[lease_id] = {
+            "commit": newest,
+            "claim": claim,
+            "session": live_session_in(pathlib.Path(root) / ".claude" / "worktrees" / lease_id),
+        }
     return out, "; ".join(problems)
+
+
+def live_session_in(tree, proc=pathlib.Path("/proc")) -> str:
+    """The pid of a live `claude` process whose working directory is `tree` or under it, or "". A peer session working inside a held lease (2026-12-15: the cyber session in lease d778be9d-1566, started without `/side-start`, so no claim names it) keeps that lease moving although it has not committed for an hour."""
+    try:
+        target = str(pathlib.Path(tree).resolve())
+    except OSError:
+        return ""
+    try:
+        entries = list(proc.iterdir())
+    except OSError:
+        return ""
+    for entry in entries:
+        if not entry.name.isdigit():
+            continue
+        try:
+            if (entry / "comm").read_text(encoding="utf-8").strip() != "claude":
+                continue
+            cwd = str((entry / "cwd").resolve())
+        except OSError:
+            continue
+        if cwd == target or cwd.startswith(target + "/"):
+            return entry.name
+    return ""
 
 
 def queued_leases() -> tuple[set | None, str]:

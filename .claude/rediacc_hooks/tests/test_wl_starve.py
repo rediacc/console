@@ -826,3 +826,37 @@ def test_a_commit_that_does_not_read_is_named_not_dropped(tmp_path, monkeypatch)
     assert got["d778be9d-1"]["commit"] is None
     assert "d778be9d-1" in problem
     assert "does not read" in problem
+
+
+def test_a_held_lease_with_a_live_session_in_it_is_moving(tmp_path) -> None:
+    """2026-12-15: the cyber session worked inside lease 1566 without /side-start and without a commit for an hour, and the hold read as starving."""
+    got = _side_world(
+        tmp_path,
+        {"d778be9d-1566": {"commit": ("e3c4d0fb62aa", 180.0), "claim": "", "session": "302723"}},
+    )
+    assert got["starved"] == []
+
+
+def _fake_proc(tmp_path, pid, comm, cwd):
+    entry = tmp_path / "proc" / pid
+    entry.mkdir(parents=True)
+    (entry / "comm").write_text(comm + "\n", encoding="utf-8")
+    (entry / "cwd").symlink_to(cwd)
+
+
+def test_live_session_in_finds_a_claude_process_under_the_tree(tmp_path) -> None:
+    tree = tmp_path / "lease"
+    (tree / "sub").mkdir(parents=True)
+    _fake_proc(tmp_path, "41", "bash", tree)
+    _fake_proc(tmp_path, "42", "claude", tree / "sub")
+    assert S.live_session_in(tree, proc=tmp_path / "proc") == "42"
+
+
+def test_control_live_session_in_ignores_other_trees_and_other_programs(tmp_path) -> None:
+    tree = tmp_path / "lease"
+    other = tmp_path / "lease-other"
+    tree.mkdir()
+    other.mkdir()
+    _fake_proc(tmp_path, "41", "bash", tree)
+    _fake_proc(tmp_path, "43", "claude", other)
+    assert S.live_session_in(tree, proc=tmp_path / "proc") == ""
