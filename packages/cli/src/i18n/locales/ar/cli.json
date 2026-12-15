@@ -3449,6 +3449,10 @@
         "channelSynced": "تم تعيين قناة التحديث إلى {{channel}}.",
         "discoveringRegions": "جارٍ اكتشاف المناطق المتاحة...",
         "emptyToken": "لا يمكن أن يكون رمز API فارغًا (لم يقدّم stdin أي رمز).",
+        "optionTokenEnv": "يقرأ رمز API من متغير البيئة هذا بدلًا من stdin",
+        "tokenEnvEmpty": "متغير البيئة {{name}} غير معيّن أو فارغ؛ عيّن قيمته إلى رمز API",
+        "tokenConflict": "لا يمكن الجمع بين --token و --token-env.",
+        "tokenOnArgv": "لا يمكن تمرير رمز API في سطر الأوامر (سيظهر في سجل الصدفة وقوائم العمليات). استخدم `--token -` ومرّر الرمز عبر stdin، أو استخدم `--token-env <var>`.",
         "expired": "انتهت مهلة التفويض. يرجى المحاولة مرة أخرى.",
         "machines": "الأجهزة: {{active}}/{{max}}",
         "machinesOverLimit": "  {{count}} من حصص الأجهزة تتجاوز الحد.",
@@ -3473,7 +3477,7 @@
         "termsAccepted": "شروط الخدمة المقبولة: الإصدار {{version}}",
         "termsPending": "لم تُقبل شروط الخدمة بعد. اقبلها من {{url}}",
         "termsPendingAccept": "اقرأها من {{url}} واقبلها من {{acceptUrl}}",
-        "tokenAndPassword": "لا يمكن الجمع بين --token و --password-stdin.",
+        "tokenAndPassword": "لا يمكن الجمع بين --token أو --token-env و --password-stdin.",
         "totpRequired": "يتطلب هذا الحساب المصادقة الثنائية. عيّن {{field}} برمز حالي.",
         "validated": "تم التحقق من الرمز",
         "validating": "جارٍ التحقق من الرمز...",
@@ -3863,11 +3867,10 @@
         "optionSshKeyResource": "مخصص: نوع مورد OpenTofu لمفاتيح SSH",
         "optionSshUser": "اسم مستخدم SSH للأجهزة الافتراضية الجديدة (الافتراضي: root)",
         "success": "تمت إضافة مزوّد السحابة \"{{name}}\" ({{provider}})",
-        "optionToken": "رمز API الخاص بالمزوّد (حسّاس: يُحجب في كل موضع يُسجَّل فيه سطر الأوامر؛ استخدم --token-env لإبقائه خارج قائمة العمليات)",
-        "optionTokenEnv": "اسم متغير البيئة الذي يحمل رمز API الخاص بالمزوّد، وبذلك يبقى الرمز خارج سطر الأوامر",
-        "tokenConflict": "مرّر --token أو --token-env، وليس كليهما",
-        "tokenEmpty": "قيمة --token فارغة؛ مرّر رمز API الخاص بالمزوّد",
-        "tokenRequired": "مطلوب رمز API للمزوّد: مرّر --token أو --token-env",
+        "optionTokenEnv": "اسم متغير البيئة الذي يحمل رمز API للمزوّد؛ وبدونه يطلب الأمر الرمز في الطرفية",
+        "tokenEmpty": "رمز API للمزوّد فارغ",
+        "tokenPrompt": "رمز API للمزوّد (مخفي؛ يُحفظ في الإعدادات)",
+        "tokenRequired": "مطلوب رمز API للمزوّد: عيّن المتغير المحدد في --token-env، أو شغّل الأمر في طرفية ليُطلب منك الرمز",
         "tokenEnvEmpty": "متغير البيئة {{name}} غير معيّن أو فارغ؛ عيّنه إلى رمز API الخاص بالمزوّد"
       },
       "list": {
@@ -4229,7 +4232,7 @@
     },
     "subscription": {
       "activationFailed": "فشل تفعيل الجهاز. تأكد من أن اشتراكك نشط وأن فتحة الجهاز متاحة.",
-      "notLoggedIn": "لم يتم تسجيل الدخول. إذا كنت تعمل يدويًا، شغّل `rdc auth login`. وفي الأتمتة، شغّل `rdc auth login --token <token>` أو عيّن `REDIACC_TOKEN`.",
+      "notLoggedIn": "لم يتم تسجيل الدخول. إذا كنت تعمل يدويًا، شغّل `rdc auth login`. وفي الأتمتة، شغّل `rdc auth login --token -` (الرمز عبر stdin) أو عيّن `REDIACC_TOKEN`.",
       "tokenRequired": "رمز الاشتراك مطلوب. قم بتعيين متغير البيئة REDIACC_TOKEN، أو شغّل `rdc auth login` في طرفيتك.",
       "tokenWarning": "لم يتم العثور على رمز اشتراك. ستفشل الأوامر التي تتطلب ترخيصًا (repo create، repo fork). قم بتعيين متغير البيئة REDIACC_TOKEN أو شغّل `rdc auth login` في طرفيتك.",
       "ipRebind": {
@@ -4578,7 +4581,7 @@
   "options": {
     "acceptTerms": "قبول شروط الخدمة للحصول على ترخيص مجاني دون سؤال (أو عيّن RDC_ACCEPT_TERMS=1)",
     "allowStoredKey": "السماح دون سؤال بدفع يرسل مفتاح SSH خاصًا مخزّنًا إلى مخزن الإعدادات (أو عيّن RDC_ALLOW_STORED_KEY=1)",
-    "apiToken": "رمز API (rdt_...). مرر `-` لقراءته من stdin (يبقيه خارج قائمة العمليات).",
+    "apiToken": "يقرأ رمز API (rdt_...) من stdin: مرّر `-` (يُرفض رمز يُكتب في سطر الأوامر).",
     "artifactRef": "مرجع عنصر النسخة الاحتياطية (repo[:tag][@place])",
     "background": "التشغيل كمهمة منفصلة على الجهاز: طباعة معرّفها ثم الخروج",
     "cleanupAll": "إزالة جميع إعدادات SSH الخاصة بـ rediacc",

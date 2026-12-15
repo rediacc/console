@@ -2595,7 +2595,7 @@
       "sourcesHash": "30284c4778b8813df56eb44efa232f7332f34f7aaca04284f4e724b0356a506c"
     },
     "provider add": {
-      "purpose": "Adds a cloud provider; the API token is read from an environment variable named by --token-env, never put on the command line.",
+      "purpose": "Adds a cloud provider; the API token is read from the environment variable named by --token-env or a hidden terminal prompt, never put on the command line.",
       "for": ["add a cloud provider", "connect a provider"],
       "notFor": [],
       "questions": [
@@ -2606,7 +2606,7 @@
         "set up a provider for provisioning"
       ],
       "heldOut": [4],
-      "aiDescription": "Adds a cloud provider. Pass the API token through --token-env, never as an argument.",
+      "aiDescription": "Adds a cloud provider. Give the API token through --token-env or the hidden prompt, never as an argument.",
       "cliOnly": null,
       "sources": [
         {
@@ -2617,7 +2617,7 @@
       "review": {
         "by": "ck6-recheck",
         "at": "2026-12-13",
-        "sourceHash": "302c8fa371dad8f8a4e00dc7367698b8420bb5f46e265224214ef630b73b4d09"
+        "sourceHash": "628c7e7aa76fdde3756784acf9c18e24dc00a4ff4583e0d2ba3363dd633d3230"
       },
       "sourcesHash": "b9634ed4a506ac7a2dee5613bcc4f205e0d37fed9f2ba92edb576b8429d6370e"
     },
@@ -2644,7 +2644,7 @@
       "review": {
         "by": "ck6-recheck",
         "at": "2026-12-13",
-        "sourceHash": "302c8fa371dad8f8a4e00dc7367698b8420bb5f46e265224214ef630b73b4d09"
+        "sourceHash": "628c7e7aa76fdde3756784acf9c18e24dc00a4ff4583e0d2ba3363dd633d3230"
       },
       "sourcesHash": "85acd597147e19667bee199019fbde41ab678cf4ef1fea9bf961e3b2de75932c"
     },
@@ -2671,7 +2671,7 @@
       "review": {
         "by": "ck6-recheck",
         "at": "2026-12-13",
-        "sourceHash": "302c8fa371dad8f8a4e00dc7367698b8420bb5f46e265224214ef630b73b4d09"
+        "sourceHash": "628c7e7aa76fdde3756784acf9c18e24dc00a4ff4583e0d2ba3363dd633d3230"
       },
       "sourcesHash": "0cff485a3cb1544c7f95b9cacc93c938926033d3ea750f45b8a3bdfad452b9e8"
     },

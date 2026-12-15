@@ -3449,6 +3449,10 @@
         "channelSynced": "Güncelleme kanalı {{channel}} olarak ayarlandı.",
         "discoveringRegions": "Kullanılabilir bölgeler keşfediliyor...",
         "emptyToken": "API belirteci boş olamaz (stdin'den belirteç gelmedi).",
+        "optionTokenEnv": "API belirtecini stdin yerine bu ortam değişkeninden okur",
+        "tokenEnvEmpty": "{{name}} ortam değişkeni tanımlı değil veya boş; değerini API belirteci olarak ayarlayın",
+        "tokenConflict": "--token ve --token-env birlikte kullanılamaz.",
+        "tokenOnArgv": "API belirteci komut satırında verilemez (kabuk geçmişinde ve işlem listesinde görünürdü). `--token -` kullanıp belirteci stdin üzerinden gönderin ya da `--token-env <var>` kullanın.",
         "expired": "Yetkilendirme zaman aşımına uğradı. Lütfen tekrar deneyin.",
         "machines": "Makineler: {{active}}/{{max}}",
         "machinesOverLimit": "  {{count}} makine slotu sınırın üzerinde.",
@@ -3473,7 +3477,7 @@
         "termsAccepted": "Kabul edilen Hizmet Şartları: sürüm {{version}}",
         "termsPending": "Hizmet Şartları henüz kabul edilmedi. {{url}} adresinden kabul edin",
         "termsPendingAccept": "Şartları {{url}} adresinde okuyun ve {{acceptUrl}} adresinden kabul edin",
-        "tokenAndPassword": "--token ve --password-stdin birlikte kullanılamaz.",
+        "tokenAndPassword": "--token veya --token-env ile --password-stdin birlikte kullanılamaz.",
         "totpRequired": "Bu hesap iki adımlı doğrulama gerektiriyor. {{field}} değerini güncel bir kodla ayarla.",
         "validated": "Belirteç doğrulandı",
         "validating": "Belirteç doğrulanıyor...",
@@ -3863,11 +3867,10 @@
         "optionSshKeyResource": "Özel: SSH anahtarları için OpenTofu kaynak türü",
         "optionSshUser": "Yeni VM'ler için SSH kullanıcı adı (varsayılan: root)",
         "success": "\"{{name}}\" bulut sağlayıcısı eklendi ({{provider}})",
-        "optionToken": "Sağlayıcı API belirteci (hassas: komut satırının kaydedildiği her yerde maskelenir; --token-env onu işlem listesinden uzak tutar)",
-        "optionTokenEnv": "Sağlayıcı API belirtecini tutan ortam değişkeninin adı; böylece belirteç komut satırında görünmez",
-        "tokenConflict": "--token veya --token-env verin, ikisini birden değil",
-        "tokenEmpty": "--token boş; sağlayıcı API belirtecini verin",
-        "tokenRequired": "Sağlayıcı API belirteci gerekli: --token veya --token-env verin",
+        "optionTokenEnv": "Sağlayıcının API belirtecini tutan ortam değişkeninin adı; verilmezse komut belirteci terminalde sorar",
+        "tokenEmpty": "Sağlayıcı API belirteci boş",
+        "tokenPrompt": "Sağlayıcı API belirteci (gizli girdi; yapılandırmada saklanır)",
+        "tokenRequired": "Sağlayıcı API belirteci gerekli: --token-env ile belirtilen değişkeni ayarlayın ya da sorulması için komutu bir terminalde çalıştırın",
         "tokenEnvEmpty": "{{name}} ortam değişkeni tanımlı değil veya boş; sağlayıcı API belirtecine ayarlayın"
       },
       "list": {
@@ -4229,7 +4232,7 @@
     },
     "subscription": {
       "activationFailed": "Makine etkinleştirme başarısız. Aboneliğinizin aktif olduğundan ve makine yuvasının mevcut olduğundan emin olun.",
-      "notLoggedIn": "Giriş yapılmamış. Elle çalışıyorsanız `rdc auth login` komutunu çalıştırın. Otomasyonda `rdc auth login --token <token>` komutunu çalıştırın veya `REDIACC_TOKEN` değişkenini ayarlayın.",
+      "notLoggedIn": "Giriş yapılmamış. Elle çalışıyorsanız `rdc auth login` komutunu çalıştırın. Otomasyonda `rdc auth login --token -` (belirteç stdin'den) komutunu çalıştırın veya `REDIACC_TOKEN` değişkenini ayarlayın.",
       "tokenRequired": "Abonelik jetonu gerekli. REDIACC_TOKEN ortam değişkenini ayarlayın veya terminalinizde `rdc auth login` çalıştırın.",
       "tokenWarning": "Abonelik jetonu bulunamadı. Lisans gerektiren komutlar (repo create, repo fork) başarısız olacak. REDIACC_TOKEN ortam değişkenini ayarlayın veya terminalinizde `rdc auth login` çalıştırın.",
       "ipRebind": {
@@ -4578,7 +4581,7 @@
   "options": {
     "acceptTerms": "Ücretsiz lisans için Hizmet Şartları'nı sormadan kabul et (veya RDC_ACCEPT_TERMS=1 ayarla)",
     "allowStoredKey": "Kayıtlı bir özel SSH anahtarını yapılandırma deposuna gönderen bir push'a sormadan izin ver (veya RDC_ALLOW_STORED_KEY=1 ayarla)",
-    "apiToken": "API belirteci (rdt_...). stdin'den okumak için `-` geçin (belirteç süreç listesinde görünmez).",
+    "apiToken": "API belirtecini (rdt_...) stdin'den okur: `-` verin (komut satırındaki belirteç reddedilir).",
     "artifactRef": "Yedek artefakt referansı (repo[:tag][@place])",
     "background": "Makinede ayrık bir görev olarak çalıştır: kimliğini yazdır ve çık",
     "cleanupAll": "Tüm rediacc SSH yapılandırmalarını kaldırın",

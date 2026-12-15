@@ -3449,6 +3449,10 @@
         "channelSynced": "Canal de actualización establecido en {{channel}}.",
         "discoveringRegions": "Descubriendo regiones disponibles...",
         "emptyToken": "El token API no puede estar vacío (stdin no proporcionó ningún token).",
+        "optionTokenEnv": "Lee el token de API desde esta variable de entorno en lugar de stdin",
+        "tokenEnvEmpty": "La variable de entorno {{name}} no está definida o está vacía; asígnele el token de API",
+        "tokenConflict": "--token y --token-env no se pueden combinar.",
+        "tokenOnArgv": "El token de API no se puede pasar en la línea de comandos (quedaría en el historial del shell y en la lista de procesos). Use `--token -` y envíe el token por stdin, o `--token-env <var>`.",
         "expired": "La autorización ha expirado. Por favor, inténtelo de nuevo.",
         "machines": "Máquinas: {{active}}/{{max}}",
         "machinesOverLimit": "  {{count}} puesto(s) de máquina superan el límite.",
@@ -3473,7 +3477,7 @@
         "termsAccepted": "Términos del Servicio aceptados: versión {{version}}",
         "termsPending": "Los Términos del Servicio aún no se han aceptado. Acéptelos en {{url}}",
         "termsPendingAccept": "Léalos en {{url}} y acéptelos en {{acceptUrl}}",
-        "tokenAndPassword": "--token y --password-stdin no se pueden combinar.",
+        "tokenAndPassword": "--token o --token-env y --password-stdin no se pueden combinar.",
         "totpRequired": "Esta cuenta requiere autenticación en dos pasos. Define {{field}} con un código vigente.",
         "validated": "Token validado",
         "validating": "Validando token...",
@@ -3863,11 +3867,10 @@
         "optionSshKeyResource": "Personalizado: tipo de recurso OpenTofu para claves SSH",
         "optionSshUser": "Usuario SSH para nuevas VMs (por defecto: root)",
         "success": "Proveedor de nube \"{{name}}\" agregado ({{provider}})",
-        "optionToken": "Token de API del proveedor (sensible: se enmascara allí donde se registra la línea de comandos; --token-env lo mantiene fuera de la lista de procesos)",
-        "optionTokenEnv": "Nombre de la variable de entorno que contiene el token de API del proveedor, lo que mantiene el token fuera de la línea de comandos",
-        "tokenConflict": "Indica --token o --token-env, no ambos",
-        "tokenEmpty": "--token está vacío; indica el token de API del proveedor",
-        "tokenRequired": "Se necesita un token de API del proveedor: indica --token o --token-env",
+        "optionTokenEnv": "Nombre de la variable de entorno con el token de API del proveedor; sin ella, el comando pide el token en un terminal",
+        "tokenEmpty": "El token de API del proveedor está vacío",
+        "tokenPrompt": "Token de API del proveedor (oculto; se guarda en la configuración)",
+        "tokenRequired": "Se requiere un token de API del proveedor: defina la variable indicada con --token-env o ejecute el comando en un terminal para que lo pida",
         "tokenEnvEmpty": "La variable de entorno {{name}} no está definida o está vacía; asígnele el token de API del proveedor"
       },
       "list": {
@@ -4229,7 +4232,7 @@
     },
     "subscription": {
       "activationFailed": "Error en la activación de la máquina. Asegúrese de que su suscripción esté activa y que la ranura de máquina esté disponible.",
-      "notLoggedIn": "No ha iniciado sesión. Si trabaja de forma manual, ejecute `rdc auth login`. En automatización, ejecute `rdc auth login --token <token>` o defina `REDIACC_TOKEN`.",
+      "notLoggedIn": "No ha iniciado sesión. Si trabaja de forma manual, ejecute `rdc auth login`. En automatización, ejecute `rdc auth login --token -` (token por stdin) o defina `REDIACC_TOKEN`.",
       "tokenRequired": "Se requiere token de suscripción. Establezca la variable de entorno REDIACC_TOKEN o ejecute `rdc auth login` en su terminal.",
       "tokenWarning": "No se encontró token de suscripción. Los comandos que requieren licencia (repo create, repo fork) fallarán. Establezca la variable de entorno REDIACC_TOKEN o ejecute `rdc auth login` en su terminal.",
       "ipRebind": {
@@ -4578,7 +4581,7 @@
   "options": {
     "acceptTerms": "Aceptar los Términos del Servicio para una licencia gratuita sin preguntar (o definir RDC_ACCEPT_TERMS=1)",
     "allowStoredKey": "Permitir sin preguntar un push que envía una clave privada SSH almacenada al almacén de configuración (o definir RDC_ALLOW_STORED_KEY=1)",
-    "apiToken": "Token API (rdt_...). Pasa `-` para leerlo desde stdin (lo mantiene fuera de la lista de procesos).",
+    "apiToken": "Lee el token de API (rdt_...) desde stdin: pase `-` (un token en la línea de comandos se rechaza).",
     "artifactRef": "Referencia de artefacto de copia de seguridad (repo[:tag][@lugar])",
     "background": "Ejecutar como trabajo desacoplado en la máquina: imprime su id y termina",
     "cleanupAll": "Eliminar todas las configuraciones SSH de rediacc",

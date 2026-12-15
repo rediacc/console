@@ -3449,6 +3449,10 @@
         "channelSynced": "업데이트 채널이 {{channel}}으로 설정되었습니다.",
         "discoveringRegions": "사용 가능한 지역 검색 중...",
         "emptyToken": "API 토큰은 비워 둘 수 없습니다 (stdin에서 토큰을 받지 못했습니다).",
+        "optionTokenEnv": "stdin 대신 이 환경 변수에서 API 토큰을 읽습니다",
+        "tokenEnvEmpty": "환경 변수 {{name}}이(가) 설정되지 않았거나 비어 있습니다. API 토큰을 설정하세요",
+        "tokenConflict": "--token과 --token-env는 함께 사용할 수 없습니다.",
+        "tokenOnArgv": "API 토큰은 명령줄로 전달할 수 없습니다(셸 기록과 프로세스 목록에 남기 때문입니다). `--token -`을 사용해 stdin으로 토큰을 전달하거나 `--token-env <var>`를 사용하세요.",
         "expired": "인증 시간이 초과되었습니다. 다시 시도하세요.",
         "machines": "머신: {{active}}/{{max}}",
         "machinesOverLimit": "  머신 슬롯 {{count}}개가 한도를 초과했습니다.",
@@ -3473,7 +3477,7 @@
         "termsAccepted": "동의한 서비스 약관: 버전 {{version}}",
         "termsPending": "서비스 약관에 아직 동의하지 않았습니다. {{url}}에서 동의하세요",
         "termsPendingAccept": "약관은 {{url}}에서 읽고 {{acceptUrl}}에서 동의하세요",
-        "tokenAndPassword": "--token과 --password-stdin은 함께 사용할 수 없습니다.",
+        "tokenAndPassword": "--token 또는 --token-env와 --password-stdin은 함께 사용할 수 없습니다.",
         "totpRequired": "이 계정은 2단계 인증이 필요합니다. {{field}}에 현재 코드를 설정하세요.",
         "validated": "토큰이 검증되었습니다",
         "validating": "토큰 검증 중...",
@@ -3863,11 +3867,10 @@
         "optionSshKeyResource": "커스텀: SSH 키의 OpenTofu 리소스 유형",
         "optionSshUser": "새 VM의 SSH 사용자 이름 (기본값: root)",
         "success": "클라우드 공급자 \"{{name}}\" 추가 완료 ({{provider}})",
-        "optionToken": "공급자 API 토큰(민감 정보: 명령줄이 기록되는 모든 곳에서 마스킹됩니다. 프로세스 목록에 노출하지 않으려면 --token-env를 사용하세요)",
-        "optionTokenEnv": "공급자 API 토큰을 담은 환경 변수의 이름으로, 토큰이 명령줄에 나타나지 않게 합니다",
-        "tokenConflict": "--token과 --token-env 중 하나만 지정하세요",
-        "tokenEmpty": "--token이 비어 있습니다. 공급자 API 토큰을 지정하세요",
-        "tokenRequired": "공급자 API 토큰이 필요합니다. --token 또는 --token-env를 지정하세요",
+        "optionTokenEnv": "공급자 API 토큰이 들어 있는 환경 변수의 이름입니다. 생략하면 터미널에서 토큰을 입력받습니다",
+        "tokenEmpty": "공급자 API 토큰이 비어 있습니다",
+        "tokenPrompt": "공급자 API 토큰(입력이 표시되지 않으며 설정에 저장됩니다)",
+        "tokenRequired": "공급자 API 토큰이 필요합니다. --token-env로 지정한 변수를 설정하거나 터미널에서 실행해 입력하세요",
         "tokenEnvEmpty": "환경 변수 {{name}}이(가) 설정되지 않았거나 비어 있습니다. 공급자 API 토큰으로 설정하세요"
       },
       "list": {
@@ -4229,7 +4232,7 @@
     },
     "subscription": {
       "activationFailed": "라이선스 발급에 실패했습니다. 구독이 활성 상태이고 머신 슬롯이 사용 가능한지 확인하세요.",
-      "notLoggedIn": "로그인되어 있지 않습니다. 일반 사용자는 `rdc auth login`을 실행하세요. 자동화 환경에서는 `rdc auth login --token <token>`을 실행하거나 `REDIACC_TOKEN`을 설정하세요.",
+      "notLoggedIn": "로그인되어 있지 않습니다. 일반 사용자는 `rdc auth login`을 실행하세요. 자동화 환경에서는 `rdc auth login --token -`(토큰은 stdin)을 실행하거나 `REDIACC_TOKEN`을 설정하세요.",
       "tokenRequired": "구독 토큰이 필요합니다. REDIACC_TOKEN 환경 변수를 설정하거나, 터미널에서 `rdc auth login`을 실행하세요.",
       "tokenWarning": "구독 토큰을 찾을 수 없습니다. 라이선스가 필요한 명령(repo create, repo fork)이 실패할 수 있습니다. REDIACC_TOKEN 환경 변수를 설정하거나 터미널에서 `rdc auth login`을 실행하세요.",
       "ipRebind": {
@@ -4578,7 +4581,7 @@
   "options": {
     "acceptTerms": "무료 라이선스의 서비스 약관을 묻지 않고 동의합니다(RDC_ACCEPT_TERMS=1로도 설정 가능)",
     "allowStoredKey": "저장된 SSH 개인 키를 구성 저장소로 보내는 push를 묻지 않고 허용합니다(또는 RDC_ALLOW_STORED_KEY=1 설정)",
-    "apiToken": "API 토큰 (rdt_...). 프로세스 목록에 노출되지 않도록 `-`를 전달하여 stdin에서 읽으십시오.",
+    "apiToken": "stdin에서 API 토큰(rdt_...)을 읽습니다. `-`를 전달하세요(명령줄의 토큰 값은 거부됩니다).",
     "artifactRef": "백업 아티팩트 참조 (repo[:tag][@place])",
     "background": "머신에서 분리된 작업으로 실행합니다: ID를 출력하고 종료합니다",
     "cleanupAll": "모든 rediacc SSH 구성 제거",

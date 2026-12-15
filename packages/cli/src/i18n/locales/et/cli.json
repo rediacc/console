@@ -3449,6 +3449,10 @@
         "channelSynced": "Uuenduskanal seatud väärtusele {{channel}}.",
         "discoveringRegions": "Saadaolevaid piirkondi tuvastatakse...",
         "emptyToken": "API-token ei tohi olla tühi (stdin ei andnud tokenit).",
+        "optionTokenEnv": "Loeb API tokeni stdin-i asemel sellest keskkonnamuutujast",
+        "tokenEnvEmpty": "Keskkonnamuutuja {{name}} on määramata või tühi; määrake selle väärtuseks API token",
+        "tokenConflict": "Valikuid --token ja --token-env ei saa koos kasutada.",
+        "tokenOnArgv": "API tokenit ei saa käsureal edastada (see jääks kesta ajalukku ja protsesside loendisse). Kasutage `--token -` ja edastage token stdin-i kaudu või kasutage `--token-env <var>`.",
         "expired": "Autoriseerimine aegus. Palun proovi uuesti.",
         "machines": "Masinad: {{active}}/{{max}}",
         "machinesOverLimit": "  {{count}} masinakoht(a) ületab limiiti.",
@@ -3473,7 +3477,7 @@
         "termsAccepted": "Kasutustingimustega on nõustutud: versioon {{version}}",
         "termsPending": "Kasutustingimustega pole veel nõustutud. Nõustu nendega aadressil {{url}}",
         "termsPendingAccept": "Loe neid aadressil {{url}} ja nõustu nendega aadressil {{acceptUrl}}",
-        "tokenAndPassword": "Valikuid --token ja --password-stdin ei saa koos kasutada.",
+        "tokenAndPassword": "Valikuid --token või --token-env ja --password-stdin ei saa koos kasutada.",
         "totpRequired": "See konto nõuab kaheastmelist autentimist. Määra {{field}} kehtivaks koodiks.",
         "validated": "Token valideeritud",
         "validating": "Tokenit valideeritakse...",
@@ -3863,11 +3867,10 @@
         "optionSshKeyResource": "Kohandatud: OpenTofu ressursitüüp SSH-võtmetele",
         "optionSshUser": "SSH-kasutajanimi uutele virtuaalmasinatele (vaikimisi: root)",
         "success": "Pilveteenusepakkuja \"{{name}}\" lisatud ({{provider}})",
-        "optionToken": "Teenusepakkuja API-märk (tundlik: maskeeritakse kõikjal, kus käsurida salvestatakse; --token-env hoiab selle protsessiloendist väljas)",
-        "optionTokenEnv": "Teenusepakkuja API-märki sisaldava keskkonnamuutuja nimi; nii ei satu märk käsureale",
-        "tokenConflict": "Anna kas --token või --token-env, mitte mõlemat",
-        "tokenEmpty": "--token on tühi; anna teenusepakkuja API-märk",
-        "tokenRequired": "Teenusepakkuja API-märk on nõutav: anna --token või --token-env",
+        "optionTokenEnv": "Teenusepakkuja API tokenit sisaldava keskkonnamuutuja nimi; ilma selleta küsib käsk tokenit terminalis",
+        "tokenEmpty": "Teenusepakkuja API token on tühi",
+        "tokenPrompt": "Teenusepakkuja API token (peidetud; salvestatakse seadistusse)",
+        "tokenRequired": "Vaja on teenusepakkuja API tokenit: määrake valikuga --token-env nimetatud muutuja või käivitage käsk terminalis, et token küsitaks",
         "tokenEnvEmpty": "Keskkonnamuutuja {{name}} on määramata või tühi; määra selle väärtuseks teenusepakkuja API-märk"
       },
       "list": {
@@ -4229,7 +4232,7 @@
     },
     "subscription": {
       "activationFailed": "Litsentsi väljastamine ebaõnnestus. Veendu, et su tellimus on aktiivne ja masina slot on saadaval.",
-      "notLoggedIn": "Pole sisse logitud. Inimesed peaksid käivitama `rdc auth login`. Automatiseerimine peaks käivitama `rdc auth login --token <token>` või seadistama `REDIACC_TOKEN`.",
+      "notLoggedIn": "Pole sisse logitud. Inimesed peaksid käivitama `rdc auth login`. Automatiseerimine peaks käivitama `rdc auth login --token -` (token stdin-ist) või seadistama `REDIACC_TOKEN`.",
       "tokenRequired": "Tellimuse token on nõutud. Kas seadista REDIACC_TOKEN keskkonna muutuja või käivita `rdc auth login` oma terminalis.",
       "tokenWarning": "Tellimuse tokenit ei leitud. Litsentsi nõudvad käsud (repo create, repo fork) ebaõnnestuvad. Seadista REDIACC_TOKEN keskkonna muutuja või käivita `rdc auth login` oma terminalis.",
       "ipRebind": {
@@ -4578,7 +4581,7 @@
   "options": {
     "acceptTerms": "Nõustu tasuta litsentsi kasutustingimustega küsimata (või määra RDC_ACCEPT_TERMS=1)",
     "allowStoredKey": "Luba küsimata push, mis saadab salvestatud privaatse SSH-võtme konfiguratsioonihoidlasse (või määra RDC_ALLOW_STORED_KEY=1)",
-    "apiToken": "API-token (rdt_...). Anna `-`, et lugeda see stdin-ist (nii ei satu see protsesside loendisse).",
+    "apiToken": "Loeb API tokeni (rdt_...) stdin-ist: andke `-` (käsureal antud tokenist keeldutakse).",
     "artifactRef": "Varukoopia artefakti viide (repo[:tag][@place])",
     "background": "Käivita masinal eraldiseisva tööna: prindi selle ID ja välju",
     "cleanupAll": "Eemalda kõik Rediacc SSH-konfiguratsioonid",

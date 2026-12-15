@@ -3449,6 +3449,10 @@
         "channelSynced": "更新频道已设置为{{channel}}。",
         "discoveringRegions": "正在发现可用区域...",
         "emptyToken": "API令牌不能为空（stdin 未提供令牌）。",
+        "optionTokenEnv": "从该环境变量而不是 stdin 读取 API 令牌",
+        "tokenEnvEmpty": "环境变量 {{name}} 未设置或为空；请将其设为 API 令牌",
+        "tokenConflict": "--token 和 --token-env 不能同时使用。",
+        "tokenOnArgv": "API 令牌不能通过命令行传入（会留在 shell 历史和进程列表中）。请使用 `--token -` 并通过 stdin 传入令牌，或使用 `--token-env <var>`。",
         "expired": "授权已超时。请重试。",
         "machines": "机器: {{active}}/{{max}}",
         "machinesOverLimit": "  {{count}} 个机器名额超出限制。",
@@ -3473,7 +3477,7 @@
         "termsAccepted": "已接受的服务条款：版本 {{version}}",
         "termsPending": "尚未接受服务条款。请在 {{url}} 接受",
         "termsPendingAccept": "请在 {{url}} 阅读条款，并在 {{acceptUrl}} 接受",
-        "tokenAndPassword": "--token 和 --password-stdin 不能同时使用。",
+        "tokenAndPassword": "--token 或 --token-env 不能与 --password-stdin 同时使用。",
         "totpRequired": "此账户需要双重身份验证。请将 {{field}} 设置为当前验证码。",
         "validated": "令牌已验证",
         "validating": "正在验证令牌...",
@@ -3863,11 +3867,10 @@
         "optionSshKeyResource": "自定义：SSH 密钥的 OpenTofu 资源类型",
         "optionSshUser": "新虚拟机的 SSH 用户名（默认：root）",
         "success": "已添加云提供商 \"{{name}}\"（{{provider}}）",
-        "optionToken": "提供商 API 令牌(敏感信息:凡记录命令行之处都会被屏蔽;使用 --token-env 可避免它出现在进程列表中)",
-        "optionTokenEnv": "保存提供商 API 令牌的环境变量名称,这样令牌不会出现在命令行中",
-        "tokenConflict": "请只提供 --token 或 --token-env 其中之一",
-        "tokenEmpty": "--token 为空;请提供提供商 API 令牌",
-        "tokenRequired": "需要提供商 API 令牌:请提供 --token 或 --token-env",
+        "optionTokenEnv": "保存服务商 API 令牌的环境变量名；省略时，命令会在终端中提示输入令牌",
+        "tokenEmpty": "服务商 API 令牌为空",
+        "tokenPrompt": "服务商 API 令牌（输入不回显；保存在配置中）",
+        "tokenRequired": "需要服务商 API 令牌：请设置 --token-env 指定的变量，或在终端中运行以便提示输入",
         "tokenEnvEmpty": "环境变量 {{name}} 未设置或为空；请将其设为云服务商的 API 令牌"
       },
       "list": {
@@ -4229,7 +4232,7 @@
     },
     "subscription": {
       "activationFailed": "机器激活失败。请确保您的订阅处于活动状态且机器插槽可用。",
-      "notLoggedIn": "未登录。手动操作请运行 `rdc auth login`。自动化场景请运行 `rdc auth login --token <token>`，或设置 `REDIACC_TOKEN`。",
+      "notLoggedIn": "未登录。手动操作请运行 `rdc auth login`。自动化场景请运行 `rdc auth login --token -`（令牌通过 stdin），或设置 `REDIACC_TOKEN`。",
       "tokenRequired": "需要订阅令牌。请设置环境变量 REDIACC_TOKEN，或在终端中运行 `rdc auth login`。",
       "tokenWarning": "未找到订阅令牌。需要许可证的命令 (repo create、repo fork) 将失败。请设置环境变量 REDIACC_TOKEN 或在终端中运行 `rdc auth login`。",
       "ipRebind": {
@@ -4578,7 +4581,7 @@
   "options": {
     "acceptTerms": "无需询问，直接接受免费许可证的服务条款（也可设置 RDC_ACCEPT_TERMS=1）",
     "allowStoredKey": "无需询问，直接允许把已保存的 SSH 私钥推送到配置存储（也可设置 RDC_ALLOW_STORED_KEY=1）",
-    "apiToken": "API令牌 (rdt_...)。传递 `-` 以从 stdin 读取（令牌不会出现在进程列表中）。",
+    "apiToken": "从 stdin 读取 API 令牌（rdt_...）：传入 `-`（命令行中的令牌值会被拒绝）。",
     "artifactRef": "备份产物引用（repo[:tag][@place]）",
     "background": "作为分离的任务在机器上运行：打印其 id 并退出",
     "cleanupAll": "移除所有 rediacc SSH 配置",

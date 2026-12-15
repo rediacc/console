@@ -3449,6 +3449,10 @@
         "channelSynced": "更新チャンネルを{{channel}}に設定しました。",
         "discoveringRegions": "利用可能なリージョンを検出中...",
         "emptyToken": "APIトークンを空にすることはできません（stdin からトークンが渡されませんでした）。",
+        "optionTokenEnv": "stdin ではなく、この環境変数から API トークンを読み取ります",
+        "tokenEnvEmpty": "環境変数 {{name}} が未設定か空です。API トークンを設定してください",
+        "tokenConflict": "--token と --token-env は同時に指定できません。",
+        "tokenOnArgv": "API トークンはコマンドラインで渡せません（シェルの履歴やプロセス一覧に残るため）。`--token -` を使ってトークンを stdin から渡すか、`--token-env <var>` を使ってください。",
         "expired": "認証がタイムアウトしました。もう一度お試しください。",
         "machines": "マシン: {{active}}/{{max}}",
         "machinesOverLimit": "  {{count}} 件のマシンスロットが上限を超えています。",
@@ -3473,7 +3477,7 @@
         "termsAccepted": "承諾済みの利用規約: バージョン {{version}}",
         "termsPending": "利用規約はまだ承諾されていません。{{url}} で承諾してください",
         "termsPendingAccept": "規約は {{url}} で確認し、{{acceptUrl}} で承諾してください",
-        "tokenAndPassword": "--token と --password-stdin は同時に指定できません。",
+        "tokenAndPassword": "--token または --token-env と --password-stdin は同時に指定できません。",
         "totpRequired": "このアカウントでは二要素認証が必要です。{{field}} に現在のコードを設定してください。",
         "validated": "トークン検証済み",
         "validating": "トークンを検証中...",
@@ -3863,11 +3867,10 @@
         "optionSshKeyResource": "カスタム: SSH キー用の OpenTofu リソースタイプ",
         "optionSshUser": "新規 VM 用の SSH ユーザー名（デフォルト: root）",
         "success": "クラウドプロバイダー \"{{name}}\" を追加しました（{{provider}}）",
-        "optionToken": "プロバイダーの API トークン(機密: コマンドラインが記録される場所ではすべてマスクされます。プロセス一覧に出したくない場合は --token-env を使います)",
-        "optionTokenEnv": "プロバイダーの API トークンを保持する環境変数の名前。トークンをコマンドラインに載せずに済みます",
-        "tokenConflict": "--token と --token-env はどちらか一方だけを指定してください",
-        "tokenEmpty": "--token が空です。プロバイダーの API トークンを指定してください",
-        "tokenRequired": "プロバイダーの API トークンが必要です。--token または --token-env を指定してください",
+        "optionTokenEnv": "プロバイダーの API トークンを保持する環境変数の名前。省略すると、ターミナルでトークンの入力を求めます",
+        "tokenEmpty": "プロバイダーの API トークンが空です",
+        "tokenPrompt": "プロバイダーの API トークン（入力は表示されません。設定に保存されます）",
+        "tokenRequired": "プロバイダーの API トークンが必要です。--token-env で指定した変数を設定するか、ターミナルで実行して入力してください",
         "tokenEnvEmpty": "環境変数 {{name}} が未設定か空です。プロバイダーの API トークンを設定してください"
       },
       "list": {
@@ -4229,7 +4232,7 @@
     },
     "subscription": {
       "activationFailed": "マシンの有効化に失敗しました。サブスクリプションがアクティブで、マシンスロットが利用可能であることを確認してください。",
-      "notLoggedIn": "ログインしていません。手動で操作する場合は `rdc auth login` を実行してください。自動化では `rdc auth login --token <token>` を実行するか、`REDIACC_TOKEN` を設定してください。",
+      "notLoggedIn": "ログインしていません。手動で操作する場合は `rdc auth login` を実行してください。自動化では `rdc auth login --token -`（トークンは stdin から）を実行するか、`REDIACC_TOKEN` を設定してください。",
       "tokenRequired": "サブスクリプショントークンが必要です。環境変数 REDIACC_TOKEN を設定するか、ターミナルで `rdc auth login` を実行してください。",
       "tokenWarning": "サブスクリプショントークンが見つかりません。ライセンスが必要なコマンド (repo create、repo fork) は失敗します。環境変数 REDIACC_TOKEN を設定するか、ターミナルで `rdc auth login` を実行してください。",
       "ipRebind": {
@@ -4578,7 +4581,7 @@
   "options": {
     "acceptTerms": "無料ライセンスの利用規約を確認なしで承諾します（RDC_ACCEPT_TERMS=1 でも指定できます）",
     "allowStoredKey": "保存された SSH 秘密鍵を設定ストアに送る push を確認なしで許可します（RDC_ALLOW_STORED_KEY=1 でも指定できます）",
-    "apiToken": "APIトークン (rdt_...)。`-` を渡すと stdin から読み取ります（プロセス一覧に表示されません）。",
+    "apiToken": "API トークン（rdt_...）を stdin から読み取ります。`-` を指定してください（コマンドライン上のトークンは拒否されます）。",
     "artifactRef": "バックアップアーティファクトの参照（repo[:tag][@place]）",
     "background": "マシン上でデタッチジョブとして実行する: ID を出力して終了する",
     "cleanupAll": "すべての rediacc SSH 設定を削除する",

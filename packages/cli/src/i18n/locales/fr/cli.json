@@ -3449,6 +3449,10 @@
         "channelSynced": "Canal de mise à jour défini sur {{channel}}.",
         "discoveringRegions": "Recherche des régions disponibles...",
         "emptyToken": "Le jeton API ne peut pas être vide (stdin n'a fourni aucun jeton).",
+        "optionTokenEnv": "Lire le jeton d'API depuis cette variable d'environnement plutôt que depuis stdin",
+        "tokenEnvEmpty": "La variable d'environnement {{name}} n'est pas définie ou est vide ; affectez-lui le jeton d'API",
+        "tokenConflict": "--token et --token-env ne peuvent pas être combinés.",
+        "tokenOnArgv": "Le jeton d'API ne peut pas être passé en ligne de commande (il apparaîtrait dans l'historique du shell et la liste des processus). Utilisez `--token -` et transmettez le jeton sur stdin, ou `--token-env <var>`.",
         "expired": "L’autorisation a expiré. Veuillez réessayer.",
         "machines": "Machines : {{active}}/{{max}}",
         "machinesOverLimit": "  {{count}} emplacement(s) de machine dépassent la limite.",
@@ -3473,7 +3477,7 @@
         "termsAccepted": "Conditions d'utilisation acceptées : version {{version}}",
         "termsPending": "Les Conditions d'utilisation ne sont pas encore acceptées. Acceptez-les sur {{url}}",
         "termsPendingAccept": "Lisez-les sur {{url}} et acceptez-les sur {{acceptUrl}}",
-        "tokenAndPassword": "--token et --password-stdin ne peuvent pas être combinés.",
+        "tokenAndPassword": "--token ou --token-env et --password-stdin ne peuvent pas être combinés.",
         "totpRequired": "Ce compte exige l'authentification à deux facteurs. Définissez {{field}} avec un code valide.",
         "validated": "Jeton validé",
         "validating": "Validation du jeton...",
@@ -3863,11 +3867,10 @@
         "optionSshKeyResource": "Personnalisé : type de ressource OpenTofu pour les clés SSH",
         "optionSshUser": "Nom d'utilisateur SSH pour les nouvelles VMs (par défaut : root)",
         "success": "Fournisseur cloud \"{{name}}\" ajouté ({{provider}})",
-        "optionToken": "Jeton d'API du fournisseur (sensible : masqué partout où la ligne de commande est enregistrée ; --token-env le garde hors de la liste des processus)",
-        "optionTokenEnv": "Nom de la variable d'environnement contenant le jeton d'API du fournisseur, ce qui garde le jeton hors de la ligne de commande",
-        "tokenConflict": "Indiquez --token ou --token-env, pas les deux",
-        "tokenEmpty": "--token est vide ; indiquez le jeton d'API du fournisseur",
-        "tokenRequired": "Un jeton d'API du fournisseur est requis : indiquez --token ou --token-env",
+        "optionTokenEnv": "Nom de la variable d'environnement contenant le jeton d'API du fournisseur ; sans elle, la commande demande le jeton dans un terminal",
+        "tokenEmpty": "Le jeton d'API du fournisseur est vide",
+        "tokenPrompt": "Jeton d'API du fournisseur (masqué ; enregistré dans la configuration)",
+        "tokenRequired": "Un jeton d'API du fournisseur est requis : définissez la variable nommée par --token-env, ou lancez la commande dans un terminal pour qu'il vous soit demandé",
         "tokenEnvEmpty": "La variable d'environnement {{name}} est absente ou vide ; donnez-lui le jeton d'API du fournisseur"
       },
       "list": {
@@ -4229,7 +4232,7 @@
     },
     "subscription": {
       "activationFailed": "Échec de l'activation de la machine. Assurez-vous que votre abonnement est actif et que l'emplacement machine est disponible.",
-      "notLoggedIn": "Non connecté. En usage manuel, exécutez `rdc auth login`. En automatisation, exécutez `rdc auth login --token <token>` ou définissez `REDIACC_TOKEN`.",
+      "notLoggedIn": "Non connecté. En usage manuel, exécutez `rdc auth login`. En automatisation, exécutez `rdc auth login --token -` (jeton sur stdin) ou définissez `REDIACC_TOKEN`.",
       "tokenRequired": "Jeton d'abonnement requis. Définissez la variable d'environnement REDIACC_TOKEN ou exécutez `rdc auth login` dans votre terminal.",
       "tokenWarning": "Aucun jeton d'abonnement trouvé. Les commandes nécessitant une licence (repo create, repo fork) échoueront. Définissez la variable d'environnement REDIACC_TOKEN ou exécutez `rdc auth login` dans votre terminal.",
       "ipRebind": {
@@ -4578,7 +4581,7 @@
   "options": {
     "acceptTerms": "Accepter les Conditions d'utilisation pour une licence gratuite sans demander (ou définir RDC_ACCEPT_TERMS=1)",
     "allowStoredKey": "Autoriser sans demander un push qui envoie une clé privée SSH stockée au magasin de configuration (ou définir RDC_ALLOW_STORED_KEY=1)",
-    "apiToken": "Jeton API (rdt_...). Passez `-` pour le lire depuis stdin (il reste alors hors de la liste des processus).",
+    "apiToken": "Lire le jeton d'API (rdt_...) depuis stdin : passez `-` (un jeton en ligne de commande est refusé).",
     "artifactRef": "Référence d'artefact de sauvegarde (repo[:tag][@place])",
     "background": "Exécuter en tant que job détaché sur la machine : afficher son id et quitter",
     "cleanupAll": "Supprimer toutes les configurations SSH rediacc",
