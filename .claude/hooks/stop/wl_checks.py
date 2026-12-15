@@ -3396,10 +3396,14 @@ def _resume_epoch(stamp):
         return None
 
 
+# A sub-agent id is `a` plus 16 hex digits; a background shell id (`bqbbu96mt`) the lead leases an item to is no agent and authors nothing (2026-12-15: lease 1536's deferral was routed to the lead's own land run).
+RESUME_AGENT_SHAPE_RE = re.compile(r"^a[0-9a-f]{16}$")
+
+
 def _resume_agent_of(rec):
-    """The agent an item was leased to last (a worker that is no `land:` hand-off), else its text's `agent <id>`, else ""."""
+    """The agent an item was leased to last (a worker shaped like a sub-agent id, no `land:` hand-off or background shell), else its text's `agent <id>`, else ""."""
     for worker in reversed([*(rec.get("lease_workers") or ()), str(rec.get("worker") or "")]):
-        if worker and not worker.startswith("land:") and RED_AGENT_ID_RE.match(worker):
+        if worker and RESUME_AGENT_SHAPE_RE.match(worker):
             return worker
     match = re.search(r"\bagent ([A-Za-z0-9][A-Za-z0-9_-]*)\b", str(rec.get("text") or ""))
     return match.group(1) if match else ""

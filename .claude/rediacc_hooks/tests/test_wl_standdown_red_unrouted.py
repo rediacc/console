@@ -295,6 +295,18 @@ def test_an_item_that_only_mentions_a_lease_does_not_take_it_from_its_land_worke
     )
 
 
+def test_a_background_shell_holding_the_item_is_no_author() -> None:
+    """The lead leased the landing-wait item to its own background land run `bqbbu96mt`, and the check routed lease 1536's deferral to that shell as its author (2026-12-15). A writer id is `a` plus 16 hex digits; a shell id is no agent."""
+    shell_item = dict(
+        _item("landing-wait lease %s direct land, lead" % LEASE, ["land:%s" % LEASE, "bqbbu96mt"]),
+        lease_at="2026-12-11T05:30:00Z",
+    )
+    assert K.lease_authors([WRITER_ITEM, shell_item], [LEASE], SESSION)[LEASE][0] == AUTHOR
+    assert K.lease_authors([shell_item], [LEASE], SESSION)[LEASE][0] == "", (
+        "a shell id alone names no author"
+    )
+
+
 def test_control_without_a_fold_the_items_worker_stays_the_author() -> None:
     assert K.lease_authors([WRITER_ITEM], [LEASE], SESSION)[LEASE][0] == AUTHOR
 
