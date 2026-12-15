@@ -148,11 +148,23 @@ try {
     `rc=${bad.rc}\n${bad.out}`
   );
 
+  fs.rmSync(path.join(tmp, SCENE));
+  put(
+    SCENE.replace('probe.ts', 'malformed.ts'),
+    "export const probe = { id: 'probe', w: '640', h: 480, nodes: [], edges: [], labels: [], legend: [], timeline: [] };\n"
+  );
+  const malformed = await run();
+  fs.rmSync(path.join(tmp, SCENE.replace('probe.ts', 'malformed.ts')));
+  check(
+    'a scene-shaped export that fails the shape check is reported, not skipped',
+    malformed.rc === 1 && malformed.out.includes('malformed Scene'),
+    `rc=${malformed.rc}\n${malformed.out}`
+  );
+
   put(
     SCENE.replace('probe.ts', 'good.ts'),
     sceneSource("[{ role: 'live', text: 'The running server' }]")
   );
-  fs.rmSync(path.join(tmp, SCENE));
   const good = await run();
   check(
     'a scene the kit accepts passes and is counted',

@@ -284,7 +284,17 @@ export async function checkScenes(
       continue;
     }
     for (const [name, value] of Object.entries(mod)) {
-      for (const scene of (Array.isArray(value) ? value : [value]).filter(isScene)) {
+      for (const candidate of Array.isArray(value) ? value : [value]) {
+        if (!isScene(candidate)) {
+          // A scene-shaped export (an id and a nodes array) that fails the shape check is a malformed scene, not an unrelated export.
+          const c = candidate as Record<string, unknown> | null;
+          if (c && typeof c === 'object' && typeof c.id === 'string' && Array.isArray(c.nodes))
+            problems.push(
+              `${rel}: export ${name}, scene "${c.id}": malformed Scene (w and h must be numbers, and nodes, edges, labels, legend, timeline arrays), so validate() did not run`
+            );
+          continue;
+        }
+        const scene = candidate;
         scenes++;
         for (const i of kit.validate(scene, { level: 2 }))
           problems.push(
