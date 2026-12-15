@@ -114,3 +114,35 @@ def test_only_a_heavy_launch_is_marked_capped_everywhere():
     assert "lease_weight" in plain.via
     assert "lease_weight_heavy" not in plain.via
     assert "lease_weight_heavy" in heavy.via
+
+
+def _sh_c(depth, inner):
+    for _ in range(depth):
+        esc = (
+            inner.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$").replace("`", "\\`")
+        )
+        inner = 'sh -c "%s"' % esc
+    return inner
+
+
+_LW = "python3 /r/.ci/rediacc_ci/dev/lease_weight.py /r "
+
+
+@pytest.mark.parametrize(
+    ("cmd", "cut"),
+    [
+        (_LW * 14 + "true", True),
+        (_sh_c(13, "echo hi"), True),
+        ("eval " * 30 + "true", True),
+        ("echo " + "$(" * 30 + "true" + ")" * 30, True),
+        (_LW * 3 + "true", False),
+        (_sh_c(4, "echo hi"), False),
+        ("eval eval true", False),
+        ("ls -la", False),
+    ],
+)
+def test_text_past_the_nesting_cap_is_marked_unread(cmd, cut):
+    """The walk stops at `_MAX_DEPTH`; what it left unread is `not_fully_read` and an "unknown" write record, never silence."""
+    assert shellscan.not_fully_read(cmd) is cut
+    unknown = [w for w in shellscan.write_records(cmd, "/tmp") if w.how == "unknown" and not w.word]
+    assert bool(unknown) is cut

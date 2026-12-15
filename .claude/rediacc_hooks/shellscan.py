@@ -1856,6 +1856,8 @@ class _Lexer:
     def __init__(self, src, depth=0):
         self.src = src
         self.depth = depth
+        # Set when a substitution nests past `_MAX_DEPTH` and its body is left unread (`not_fully_read`).
+        self.cut = False
         self.pending: list = []
         self.heredocs: list = []
 
@@ -2151,6 +2153,7 @@ class _Lexer:
     def _sub(self, i, limit):
         """The tokens of a `$(`/`<(` body starting at `i`, and the index after its `)`."""
         if self.depth >= _MAX_DEPTH:
+            self.cut = True
             return [], limit
         self.depth += 1
         try:
@@ -2160,6 +2163,7 @@ class _Lexer:
 
     def _nested(self, i, j):
         if self.depth >= _MAX_DEPTH:
+            self.cut = True
             return []
         self.depth += 1
         try:
@@ -2445,7 +2449,7 @@ class _Run:
 class _Analysis:
     """What one walk found: `runs` in execution order, `heredocs` read, and `writes`, every output redirect bash performs as `(operator, target)` with the target quote-removed; `xwrites` is the same list with each target as bash expands it (`_redirect_value`)."""
 
-    __slots__ = ("heredocs", "names", "rewalks", "root", "runs", "writes", "xwrites")
+    __slots__ = ("cut", "heredocs", "names", "rewalks", "root", "runs", "writes", "xwrites")
 
     def __init__(self):
         # How many loop bodies this walk has walked a second time (`_Walker.items`), against `_REWALK_BUDGET`.
@@ -2457,6 +2461,8 @@ class _Analysis:
         # WHERE EACH RUN'S NAME SITS IN THE TEXT THAT WAS WALKED, for `_wrapper_payload` (#31ed6c5f): `(name start, name end, end of the run's last word)` for every command whose words the root lexer read (the top level and its substitutions), and for a command a launcher there starts. A run nested in a payload was lexed from another string, so it has no place in this one and is left out.
         self.names: list = []
         self.root = None
+        # True when the walk stopped at `_MAX_DEPTH` and left text unread (`not_fully_read`).
+        self.cut = False
 
 
 # The redirect operators that open their target for WRITING. `>|` is here because it truncates even under `set -C`, which is exactly when a guard might have assumed `>` could not (A0 L14); `>&` only when its target is a file rather than a descriptor, which `write_targets` decides.
@@ -3858,9 +3864,11 @@ class _Walker:
         """
         shell = shell if shell is not None else {}
         if self.depth >= _MAX_DEPTH or src == "":
+            self.analysis.cut = self.analysis.cut or bool(src.strip())
             return cwd, shell, physical, floor, stack
         lexer = _Lexer(src)
         toks = lexer.tokens()
+        self.analysis.cut = self.analysis.cut or lexer.cut
         if self.depth == 0:
             self.analysis.root = lexer
         self.analysis.heredocs.extend(lexer.heredocs)
@@ -4398,6 +4406,8 @@ class _Walker:
             if part.sub is not None and self.depth < _MAX_DEPTH:
                 inner = _Walker(self.analysis, self.depth + 1)
                 inner.items(_parse(part.sub), list(state), lexer)
+            elif part.sub is not None:
+                self.analysis.cut = True
             if part.parts:
                 self.parts(part.parts, state, lexer)
 
@@ -4461,6 +4471,16 @@ def _every_run(analysis):
         yield run
         for sub in run.launched:
             yield from _every_run(sub)
+
+
+# TEXT PAST THE NESTING CAP IS NOT READ, AND SAYS SO (2026-12-15). `_MAX_DEPTH` stops the walk so a pathological input cannot exhaust the stack, and what lies past it used to vanish: about a dozen nested `lease_weight.py` wrappers or `sh -c` payloads hid the banned worktree verb and every write behind them, and each guard saw a command with fewer runs (rc 0). The walk now marks an analysis it cut (`_Analysis.cut`, a lexer's `cut` for a substitution), `not_fully_read` answers it for the command and every launch in it, and `write_records` adds an "unknown" record for it, so a guard that refuses a program it cannot read refuses this too.
+def not_fully_read(cmd):
+    """Did the walk of `cmd` leave text unread at its nesting cap, in the command or in any launch it starts?"""
+
+    def cut(analysis):
+        return analysis.cut or any(cut(sub) for run in analysis.runs for sub in run.launched)
+
+    return bool(cmd) and cut(_analyse(cmd))
 
 
 def every_run(cmd):
@@ -10429,6 +10449,10 @@ def write_records(cmd, cwd):
             out.append(Write("", "unknown", "", run, None, False))
         for word in literals:
             put(word, run, "interpreter")
+    # Text the walk left unread at its nesting cap is a program it cannot read, recorded on the deepest run it reached (`not_fully_read`).
+    reached = list(_every_run(analysis))
+    if reached and not_fully_read(cmd):
+        out.append(Write("", "unknown", "", reached[-1], None, False))
     return out
 
 

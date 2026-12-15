@@ -625,7 +625,11 @@ def run(ev):
         cwd = ev.default(("cwd",), str(hookio.repo_root()))
     except RuntimeError:
         cwd = ev.cwd
-    path, how = next(_findings(cmd, cwd, shellscan.event_write_records(ev)), (None, ""))
+    # Text past the walk's nesting cap is unread, so a write behind it is unseen: refused (shellscan.not_fully_read).
+    if shellscan.not_fully_read(cmd):
+        path, how = "a gate registry file", "text nested past the shell walk's depth cap"
+    else:
+        path, how = next(_findings(cmd, cwd, shellscan.event_write_records(ev)), (None, ""))
     if not how:
         return hookio.ALLOW
     ev.warn_raw(MESSAGE % (path, how))

@@ -2788,20 +2788,14 @@ UNREAD_STDIN_MESSAGE = (
 
 # A LAUNCH THE WALK LEFT UNOPENED IS REFUSED (review f640f91f.1). Past `shellscan._MAX_DEPTH` the walk treats the rest as opaque, so fourteen nested `lease_weight.py` wrappers hid `git worktree add` (rc 0). A launcher run whose argv names a command (`shellscan._launches`) but whose walked launches hold no run was cut there, and is refused rather than passed unjudged.
 UNOPENED_MESSAGE = (
-    "❌ BLOCKED: wrappers (lease_weight.py, systemd-run, strace, npx, find -exec) are nested deeper "
-    "than the hook's walk opens, so the command they start cannot be judged. Run it with fewer wrappers."
+    "❌ BLOCKED: wrappers, `sh -c` payloads, `eval`s or substitutions are nested deeper than the hook's "
+    "walk reads, so the command behind them cannot be judged. Run it with less nesting."
 )
 
 
 def _unopened_launch(cmd):
-    """Does a launcher run in `cmd` name a command the walk did not open?"""
-    for run_ in shellscan.every_run(cmd):
-        if any(sub.runs for sub in run_.launched):
-            continue
-        base = shellscan._base(run_.name)
-        if shellscan._launches(base, list(run_.argv), run_.name):
-            return True
-    return False
+    """Did the walk leave text of `cmd` unread at its nesting cap (`shellscan.not_fully_read`): wrappers, `sh -c` payloads, `eval`s or substitutions nested past it?"""
+    return shellscan.not_fully_read(cmd)
 
 
 def _refusal(ev, cmd, cwd):

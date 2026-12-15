@@ -2672,6 +2672,18 @@ for temp_name in TEMP_REPO_ADMITTED:
 
 # #2271ce1b: the memory-cap wrapper the heavy-run guard demands (`lease_weight.py [--heavy] <root> <command>`) and `systemd-run` start their command from their own argv, which the walk does not open, so an edited script spelling the verb, and the typed verb itself, ran through either with rc 0 at 72ae58d53a.
 WRAP = "python3 %s/.ci/rediacc_ci/dev/lease_weight.py" % ROOT
+
+
+def _sh_c(depth, inner):
+    """`inner` nested in `depth` `sh -c` payloads, each double-quoted."""
+    for _ in range(depth):
+        esc = (
+            inner.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$").replace("`", "\\`")
+        )
+        inner = 'sh -c "%s"' % esc
+    return inner
+
+
 WRAPPED_ROWS = [
     (
         "wrapped: lease_weight --heavy runs an edited script",
@@ -2720,6 +2732,11 @@ WRAPPED_ROWS = [
         True,
         " ".join([WRAP + " " + ROOT] * 14) + " git status",
     ),
+    # shellscan.not_fully_read: `sh -c` payloads nested past the walk's cap leave the verb unread.
+    ("unread: sh -c chain past the walk's cap", True, _sh_c(13, "git worktree add ../x")),
+    ("unread: sh -c chain past the walk's cap, git status", True, _sh_c(13, "git status")),
+    ("unread: sh -c chain inside the cap, git status", False, _sh_c(4, "git status")),
+    ("unread: eval chain past the walk's cap", True, "eval " * 30 + "git status"),
     (
         "wrapped: two nested wrappers around git status stay allowed",
         False,

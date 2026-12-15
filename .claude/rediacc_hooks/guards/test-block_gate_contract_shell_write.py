@@ -471,6 +471,31 @@ ARGUMENTS = [
 ]
 
 
+def _sh_c(depth, inner):
+    """`inner` nested in `depth` `sh -c` payloads, each double-quoted."""
+    for _ in range(depth):
+        esc = (
+            inner.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$").replace("`", "\\`")
+        )
+        inner = 'sh -c "%s"' % esc
+    return inner
+
+
+_LW = "python3 /r/.ci/rediacc_ci/dev/lease_weight.py /r "
+# Text past the walk's nesting cap is left unread and recorded as a program the walk cannot read (shellscan.not_fully_read); before, a write behind it vanished (rc 0).
+ARGUMENTS += [
+    ("sh -c chain past the walk's cap writing the lock", here(_sh_c(13, "echo x > " + LOCK)), True),
+    ("sh -c chain past the walk's cap", here(_sh_c(13, "echo hi")), True),
+    ("sh -c chain inside the cap reading the lock", here(_sh_c(4, "cat " + LOCK)), False),
+    (
+        "wrappers past the walk's cap writing the lock",
+        here(_LW * 14 + "sed -i s/a/b/ " + LOCK),
+        True,
+    ),
+    ("three wrappers reading the lock", here(_LW * 3 + "cat " + LOCK), False),
+]
+
+
 def main():
     _checkout()
     style = _edit_suite.Style(says="BLOCKED", width=58, rc=True)
