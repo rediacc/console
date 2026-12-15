@@ -717,6 +717,16 @@ interface Result {
   /** When the step started and ended, in ms from the run's start, so the summary shows which steps overlapped. */
   startMs?: number;
   endMs?: number;
+  /** The files the step had to run, and the ones it did run; a required file not in `ran` fails the floor. A cap-skip is a declared bound (counted in `note`), never in `required`. */
+  required?: readonly string[];
+  ran?: readonly string[];
+}
+
+/** The required files that did not run; empty when the step declares no required set. A declared set with no ran set (a report that was not written or cannot be read) fails closed: every required file is missing. */
+export function missingRan(r: Pick<Result, 'required' | 'ran'>): string[] {
+  if (!r.required) return [];
+  const ran = new Set(r.ran ?? []);
+  return r.required.filter((f) => !ran.has(f));
 }
 
 /** The exit code of a run that passed its bound, the one coreutils `timeout` uses. */
@@ -728,7 +738,7 @@ export const NOT_FINISHED_RC = 124;
  * A step that passed the deadline makes the run NOT FINISHED with rc 124, ahead of every other verdict: what it would have found is unknown.
  */
 export function summarize(
-  results: readonly Pick<Result, 'rc' | 'skipped' | 'notFinished'>[],
+  results: readonly Pick<Result, 'rc' | 'skipped' | 'notFinished' | 'required' | 'ran'>[],
   boundS?: number
 ): {
   line: string;
@@ -741,6 +751,12 @@ export function summarize(
     return {
       line: `verify: NOT FINISHED (${late} step(s) passed the ${boundS ?? '?'}s bound or never started; ${bad} other step(s) failed); name the unit's own acceptance check`,
       rc: NOT_FINISHED_RC,
+    };
+  const missing = results.flatMap((r) => (r.notFinished ? [] : missingRan(r)));
+  if (missing.length > 0)
+    return {
+      line: `verify: FAILED (${missing.length} required file(s) did not run: ${missing.join(' ')})`,
+      rc: 1,
     };
   if (bad > 0) return { line: `verify: FAILED (${bad} step(s))`, rc: 1 };
   if (results.length > 0 && skipped === results.length)
@@ -1050,6 +1066,30 @@ export async function runTsxTests(
   };
 }
 
+/** The test files a pytest junit XML (family xunit1, which carries `file`) says ran, repo-relative. */
+export function pytestRanFiles(xml: string): string[] {
+  const out = new Set<string>();
+  for (const m of xml.matchAll(/<testcase\b[^>]*?\sfile="([^"]*)"/g))
+    out.add(m[1].replace(/&amp;/g, '&'));
+  return [...out];
+}
+
+/** The test files a vitest JSON report says ran, relative to `cwd` (the report names them absolute). */
+export function vitestRanFiles(json: string, cwd: string): string[] {
+  const data = JSON.parse(json) as { testResults?: { name: string }[] };
+  return (data.testResults ?? []).map((t) => path.relative(cwd, t.name).split(path.sep).join('/'));
+}
+
+/** The vitest JSON report's ran set; undefined when the run timed out, or the file is missing, empty or not JSON, which fails closed in `missingRan`. */
+export function readVitestRan(report: string, cwd: string, timedOut = false): string[] | undefined {
+  if (timedOut) return undefined;
+  try {
+    return vitestRanFiles(fs.readFileSync(report, 'utf8'), cwd);
+  } catch {
+    return undefined;
+  }
+}
+
 /** The xdist worker count: the lease's own worker cap (lease_weight.py sets VITEST_MAX_WORKERS=4 in a lease), else 4. */
 function pytestWorkers(): number {
   const n = Number.parseInt(process.env.VITEST_MAX_WORKERS ?? '', 10);
@@ -1297,6 +1337,8 @@ export interface PytestIo {
   readJson: (file: string) => unknown;
   command: (files: readonly string[]) => { cmd: string; args: string[] } | undefined;
   run: BoundedRun;
+  /** Reads the junit XML pytest wrote; undefined when none exists. */
+  readText?: (file: string) => string | undefined;
 }
 
 /** The pytest outside world of one checkout: the selector, its cache and the command all read `root`. */
@@ -1385,12 +1427,30 @@ export async function runPytest(
       note: 'no repo pytest at .ci/cache/toolchain/uv-tools/bin/pytest; run `bash .ci/bootstrap.sh`',
     };
   const picked = narrow.files.map((f) => `  pytest ${f} (${narrow.why[f]})\n`).join('');
-  const r = await io.run(command.cmd, command.args, root, deadline, {
-    PYTHONPATH: '.ci',
-  });
+  const junitDir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-pytest-'));
+  const junit = path.join(junitDir, 'junit.xml');
+  let r: Awaited<ReturnType<BoundedRun>>;
+  let ran: string[] | undefined;
+  try {
+    r = await io.run(
+      command.cmd,
+      [...command.args, '-o', 'junit_family=xunit1', `--junitxml=${junit}`],
+      root,
+      deadline,
+      { PYTHONPATH: '.ci' }
+    );
+    const readText =
+      io.readText ?? ((f: string) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : undefined));
+    const xml = readText(junit);
+    if (xml !== undefined) ran = pytestRanFiles(xml);
+  } finally {
+    fs.rmSync(junitDir, { recursive: true, force: true });
+  }
   return {
     rc: r.rc,
     notFinished: r.timedOut,
+    required: narrow.files,
+    ran,
     output: `${picked}${r.output ?? ''}`,
     note: `${narrow.files.length} file(s), ${narrow.level}${narrow.skipped ? `; SKIPPED ${narrow.skipped} test file(s) past the cap ${PYTEST_CAP}` : ''}; ${ciNote}`,
   };
@@ -1487,9 +1547,36 @@ async function execute(
   if (step.kind === 'ruff') return runRuff(step.files, deadline, root);
   let r: Bounded;
   if (step.kind === 'gate') r = await runBounded('bash', ['-c', step.run], root, deadline);
-  else if (step.kind === 'vitest')
-    r = await runBounded('npx', step.args, path.join(root, step.cwd), deadline);
-  else if (step.kind === 'style')
+  else if (step.kind === 'vitest') {
+    const cwd = path.join(root, step.cwd);
+    // Named test files of a `vitest run` step are the required set; the JSON report says which ran.
+    const required =
+      step.args[1] === 'run'
+        ? step.args.slice(2).filter((a) => !a.startsWith('--') && TS_RE.test(a))
+        : [];
+    if (required.length === 0) r = await runBounded('npx', step.args, cwd, deadline);
+    else {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-vitest-'));
+      const report = path.join(dir, 'report.json');
+      try {
+        r = await runBounded(
+          'npx',
+          [...step.args, '--reporter=json', `--outputFile.json=${report}`],
+          cwd,
+          deadline
+        );
+        return {
+          rc: r.rc,
+          notFinished: r.timedOut,
+          output: r.output,
+          required,
+          ran: readVitestRan(report, cwd, r.timedOut),
+        };
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    }
+  } else if (step.kind === 'style')
     r = await runBounded(
       'npx',
       [

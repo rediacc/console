@@ -31,7 +31,9 @@ import {
   planSteps,
   pytestCommand,
   pytestIoFor,
+  pytestRanFiles,
   pytestReach,
+  readVitestRan,
   releaseLock,
   resolveBase,
   ruffBin,
@@ -52,6 +54,7 @@ import {
   tsxTestsFor,
   unmappedFiles,
   unmappedReport,
+  vitestRanFiles,
   wrapperGateReaders,
   wrapperModules,
 } from '../verify-changed';
@@ -476,6 +479,27 @@ check(
         ranWith[0].includes(T) &&
         (ok.note ?? '').includes('1 file(s)')
     );
+    ranWith.length = 0;
+    // Debt 3c99b074: the junit XML names what pytest ran; a selected file absent from it fails the floor.
+    const xmlOf = (f: string): string =>
+      `<testsuite><testcase classname="x" name="t" file="${f}" line="1"/></testsuite>`;
+    const missed = await runPytest(
+      [C],
+      soon(),
+      'HEAD',
+      mkIo({ readText: () => xmlOf('tests/test_other.py') })
+    );
+    const missedSum = summarize([{ ...missed }]);
+    check(
+      'runPytest: a selected test the junit XML does not list fails the floor and names it',
+      missedSum.rc === 1 && missedSum.line.includes(T)
+    );
+    const hit = await runPytest([C], soon(), 'HEAD', mkIo({ readText: () => xmlOf(T) }));
+    check(
+      'runPytest: a selected test the junit XML lists keeps the floor OK',
+      summarize([{ ...hit }]).line === 'verify: OK'
+    );
+    ranWith.length = 0;
     // Review e195d26b.2: the pytest run executes in the root it was given, not in the checkout holding this file.
     let ranIn = '';
     await runPytest(
@@ -591,7 +615,7 @@ check(
         !hub.skipped &&
         ranWith.length === 1 &&
         JSON.stringify(ranWith[0]?.slice(1, 3)) === JSON.stringify(hubOwn) &&
-        ranWith[0]?.length === 61 &&
+        ranWith[0]?.length === 61 + 3 &&
         !ranWith[0].includes(lookalike) &&
         (hub.note ?? '').includes('60 file(s)') &&
         (hub.note ?? '').includes('SKIPPED 12 test file(s) past the cap')
@@ -1683,6 +1707,74 @@ try {
     read: () => '',
   });
   check('verify-changed.ts runs its own test', real.tests.length === 1);
+}
+
+// Debt 3c99b074: the floor compares the set that ran against the set required; a declared set with no ran set fails closed.
+{
+  const short = summarize([{ rc: 0, required: ['a.test.ts', 'b.test.ts'], ran: ['a.test.ts'] }]);
+  check(
+    'a required file missing from the ran set fails the floor and names it',
+    short.rc === 1 && short.line.includes('b.test.ts')
+  );
+  check(
+    'a ran set that covers the required set stays OK',
+    summarize([{ rc: 0, required: ['a.test.ts'], ran: ['a.test.ts', 'x.test.ts'] }]).line ===
+      'verify: OK'
+  );
+  const none = summarize([{ rc: 0, required: ['F.test.ts'] }]);
+  check(
+    'a required set with no ran set fails the floor and names the file',
+    none.rc === 1 && none.line.includes('F.test.ts')
+  );
+  const cwd = path.join(REPO_ROOT, 'packages/cli');
+  check(
+    'vitest: the JSON report names become package-relative',
+    JSON.stringify(
+      vitestRanFiles(
+        JSON.stringify({ testResults: [{ name: path.join(cwd, 'src/a.test.ts') }] }),
+        cwd
+      )
+    ) === JSON.stringify(['src/a.test.ts'])
+  );
+  check(
+    'pytest: the junit parser reads each testcase file once',
+    JSON.stringify(
+      pytestRanFiles(
+        '<testcase classname="a" name="t" file="tests/x.py" line="1"/><testcase classname="a" name="u" file="tests/x.py" line="2"/>'
+      )
+    ) === JSON.stringify(['tests/x.py'])
+  );
+  const vdir = fs.mkdtempSync(path.join(os.tmpdir(), 'vc-vitest-'));
+  try {
+    const rep = path.join(vdir, 'r.json');
+    check('readVitestRan: a missing file is undefined', readVitestRan(rep, vdir) === undefined);
+    fs.writeFileSync(rep, '');
+    check('readVitestRan: an empty file is undefined', readVitestRan(rep, vdir) === undefined);
+    fs.writeFileSync(rep, '{"testResults":[{"name":');
+    check('readVitestRan: truncated JSON is undefined', readVitestRan(rep, vdir) === undefined);
+    fs.writeFileSync(
+      rep,
+      JSON.stringify({ testResults: [{ name: path.join(vdir, 'a.test.ts') }] })
+    );
+    check(
+      'readVitestRan: a valid report gives the relative names',
+      JSON.stringify(readVitestRan(rep, vdir)) === JSON.stringify(['a.test.ts'])
+    );
+    check(
+      'readVitestRan: a timed-out run is undefined',
+      readVitestRan(rep, vdir, true) === undefined
+    );
+  } finally {
+    fs.rmSync(vdir, { recursive: true, force: true });
+  }
+  const hook = await runHookScripts(['s.py'], Date.now() + 60_000, REPO_ROOT, 'py', () => ({
+    rc: 0,
+    timedOut: false,
+  }));
+  check(
+    'hook scripts: no required/ran pair (both would come from one loop and never differ)',
+    hook.rc === 0 && hook.required === undefined && hook.ran === undefined
+  );
 }
 
 process.exit(failed === 0 ? 0 : 1);
