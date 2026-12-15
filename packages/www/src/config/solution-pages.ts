@@ -21,12 +21,7 @@ export type SectionType =
   | 'exploreSolutions';
 
 export type SolutionCategory =
-  | 'dev-env'
-  | 'ransomware'
-  | 'multi-cloud'
-  | 'backups'
-  | 'encryption'
-  | 'defense';
+  'dev-env' | 'ransomware' | 'multi-cloud' | 'backups' | 'encryption' | 'defense';
 
 /**
  * What the page IS, mechanically: one of the three verbs the hero sentence
