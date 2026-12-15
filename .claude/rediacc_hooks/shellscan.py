@@ -63,6 +63,7 @@ NAMES. The bash `hook_` prefix existed because bash has one namespace. Here the 
 
 import ast
 import base64
+import builtins
 import glob
 import importlib
 import itertools
@@ -6111,10 +6112,10 @@ _PY_CONTAINER_ADDS = frozenset(
 )
 
 
-def python_bindings(tree):
-    """`{name: [value expression, ...]}` for every assignment, annotated or augmented assignment and walrus in a Python tree."""
+def python_bindings(tree, nodes=None):
+    """`{name: [value expression, ...]}` for every assignment, annotated or augmented assignment and walrus in a Python tree, or only among `nodes` when given (one scope's own nodes, `python_path_literals`)."""
     bound: dict = {}
-    for node in ast.walk(tree):
+    for node in ast.walk(tree) if nodes is None else nodes:
         if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)) and node.value is not None:
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
             for t in targets:
@@ -6138,6 +6139,186 @@ def python_bindings(tree):
             # A container carries what is added to it (`L.append(p)`, `L.extend(...)`, `D.update(...)`).
             bound.setdefault(node.func.value.id, []).extend(node.args)
     return bound
+
+
+# A WRITE TARGET'S LITERALS ARE THE STRINGS ITS PATH IS SPELLED FROM (#8acde8c5). `_program_writes` once took every string constant inside every value bound, anywhere in the module, to a name a target reads, call arguments and dict keys included, so a chain of common names (`path`, `root`, `rows`) carried `scripts/ci-runner/gates.lock.json` from a read-only land_queue.py's `json.loads((Path(root) / LOCK).read_text())` into its `open(path, "a+")`.
+# `python_path_literals` follows the path spine only: literals, f-strings, `+ / %` operands, a branch of `a if c else b` or `a or b`, a container's elements and a dict's values (never its keys), the receiver and arguments of a path call (`_PY_PATH_CALLS`), a getter's default, a local function's returns, every value assigned to the attribute an `x.attr` reads, and a name through the bindings of the scope the read runs in (the function's own, then each enclosing one, then the module's; a `global` assignment counts as the module's). A parameter is what its call sites hand it and its default. A parameter of a function no call names, a name no visible scope binds, and the arguments of an unknown free function keep the whole reading, so an unread flow over-reads rather than going quiet; a data call (`read_text`, `json.loads`, `dict`) spells no path.
+_PY_PATH_CALLS = frozenset(
+    (
+        *("Path", "PurePath", "PosixPath", "PurePosixPath", "join", "joinpath", "fspath"),
+        *("fsdecode", "abspath", "normpath", "realpath", "expanduser", "expandvars", "str"),
+        *("format", "with_name", "with_suffix", "with_stem", "resolve", "absolute", "as_posix"),
+        *("replace", "strip", "rstrip", "lstrip", "relative_to", "dirname", "basename"),
+    )
+)
+_PY_GETTERS = frozenset(("get", "getenv", "pop", "setdefault"))
+_PY_DATA_CALLS = frozenset(
+    (
+        *("loads", "load", "dumps", "dump", "read", "read_text", "read_bytes", "readlines"),
+        *("split", "encode", "decode", "run", "check_output", "check_call", "call", "Popen"),
+    )
+)
+_PY_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+_PY_SPINE = {
+    ast.BinOp: ("left", "right"),
+    ast.JoinedStr: ("values",),
+    ast.FormattedValue: ("value",),
+    ast.IfExp: ("body", "orelse"),
+    ast.BoolOp: ("values",),
+    ast.List: ("elts",),
+    ast.Tuple: ("elts",),
+    ast.Set: ("elts",),
+    ast.Dict: ("values",),
+    ast.Starred: ("value",),
+    ast.NamedExpr: ("value",),
+    ast.Await: ("value",),
+    ast.Subscript: ("value",),
+    ast.ListComp: ("elt",),
+    ast.SetComp: ("elt",),
+    ast.GeneratorExp: ("elt",),
+    ast.DictComp: ("value",),
+}
+
+
+def python_path_literals(tree):
+    """`literals(expr) -> [str, ...]`: the string constants the path `expr`, a node of the Python `tree`, is spelled from (the comment above)."""
+    parent, scope_of, own = {}, {}, {tree: []}
+    stack = [(tree, tree)]
+    while stack:
+        node, scope = stack.pop()
+        for child in ast.iter_child_nodes(node):
+            parent[child], scope_of[child] = node, scope
+            own[scope].append(child)
+            if isinstance(child, _PY_SCOPES):
+                own[child] = []
+            stack.append((child, child if isinstance(child, _PY_SCOPES) else scope))
+    whole = python_bindings(tree)
+    bound = {s: python_bindings(tree, nodes) for s, nodes in own.items()}
+    for s, nodes in own.items():
+        for name in (n for g in nodes if isinstance(g, ast.Global) for n in g.names):
+            bound[tree].setdefault(name, []).extend(bound[s].pop(name, ()))
+    defs, calls, attrs, modules = {}, {}, {}, set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules.update((a.asname or a.name).split(".")[0] for a in node.names)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            defs.setdefault(node.name, []).append(node)
+        elif isinstance(node, ast.Call):
+            calls.setdefault(getattr(node.func, "id", getattr(node.func, "attr", None)), []).append(
+                node
+            )
+        elif (
+            isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)) and node.value is not None
+        ):
+            for t in node.targets if isinstance(node, ast.Assign) else [node.target]:
+                for n in ast.walk(t):
+                    if isinstance(n, ast.Attribute):
+                        attrs.setdefault(n.attr, []).append(node.value)
+
+    def handed(fn, param):
+        """What call sites and the default hand the parameter `param` of `fn`; None when no call names `fn`."""
+        sites = calls.get(getattr(fn, "name", "\0"), [])
+        a = fn.args
+        positional = [*a.posonlyargs, *a.args]
+        defaults = dict(
+            zip(positional[len(positional) - len(a.defaults) :], a.defaults, strict=True)
+        )
+        defaults.update(
+            (p, d) for p, d in zip(a.kwonlyargs, a.kw_defaults, strict=True) if d is not None
+        )
+        out = [defaults[param]] if param in defaults else []
+        if not sites:
+            return None if not out else out + whole.get(param.arg, [])
+        index = positional.index(param) if param in positional else None
+        for site in sites:
+            shift = int(
+                isinstance(parent.get(fn), ast.ClassDef) and isinstance(site.func, ast.Attribute)
+            )
+            if (
+                param in (a.vararg, a.kwarg)
+                or any(isinstance(x, ast.Starred) for x in site.args)
+                or any(k.arg is None for k in site.keywords)
+            ):
+                out.extend([*site.args, *(k.value for k in site.keywords)])
+                continue
+            if index is not None and 0 <= index - shift < len(site.args):
+                out.append(site.args[index - shift])
+            out.extend(k.value for k in site.keywords if k.arg == param.arg)
+        return out
+
+    def resolve(name, scope):
+        while scope is not tree:
+            a = scope.args
+            params = {
+                p.arg: p for p in (*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg) if p
+            }
+            if name in params:
+                values = handed(scope, params[name])
+                return (
+                    whole.get(name, []) if values is None else values + bound[scope].get(name, [])
+                )
+            if name in bound[scope]:
+                return bound[scope][name]
+            scope = scope_of[scope]
+        return bound[tree].get(name) or whole.get(name, [])
+
+    def literals(expr):
+        found: list[str] = []
+        seen: set = set()
+
+        def once(key):
+            if key in seen:
+                return False
+            seen.add(key)
+            return True
+
+        def walk(node):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                found.append(node.value)
+            elif isinstance(node, ast.Name):
+                if once((node.id, id(scope_of.get(node, tree)))):
+                    for value in resolve(node.id, scope_of.get(node, tree)):
+                        walk(value)
+            elif isinstance(node, ast.Attribute):
+                walk(node.value)
+                if once(("attr", node.attr)):
+                    for value in attrs.get(node.attr, ()):
+                        walk(value)
+            elif isinstance(node, ast.Call):
+                func, args = node.func, [*node.args, *(k.value for k in node.keywords)]
+                name = getattr(func, "id", getattr(func, "attr", None))
+                if name in _PY_PATH_CALLS or name in _PY_GETTERS:
+                    # A module receiver (`os.path.join`, `os.environ.get`) spells no part of the path.
+                    root = func.value if isinstance(func, ast.Attribute) else None
+                    while isinstance(root, ast.Attribute):
+                        root = root.value
+                    if root is not None and getattr(root, "id", None) not in modules:
+                        walk(func.value)
+                    for arg in args[1:] if name in _PY_GETTERS else args:
+                        walk(arg)
+                elif name in defs:
+                    for fn in (f for f in defs[name] if once(("def", id(f)))):
+                        for ret in own[fn]:
+                            if isinstance(ret, ast.Return) and ret.value is not None:
+                                walk(ret.value)
+                elif (
+                    isinstance(func, ast.Name)
+                    and name not in _PY_DATA_CALLS
+                    and not hasattr(builtins, name)
+                ):
+                    for arg in args:
+                        walk(arg)
+            else:
+                for field in _PY_SPINE.get(type(node), ()):
+                    value = getattr(node, field)
+                    for child in value if isinstance(value, list) else [value]:
+                        if child is not None:
+                            walk(child)
+
+        walk(expr)
+        return found
+
+    return literals
 
 
 # A WRITE UNDER A FRESH TEMPORARY DIRECTORY LANDS ON NO FILE A GUARD PROTECTS. `with tempfile.TemporaryDirectory() as d: open(os.path.join(d, 'agent/ledgers/x.jsonl'), 'a')` writes inside a directory the program itself just created, yet the literal reading (`_program_writes`) dropped `d` and placed the literal under the cwd, so every guard reading the walk saw a repo store write. `python_temp_rooted` is the one answer to "is this target rooted there", shared with block_agent_store_shell_write's own AST reading, and it admits only what it can prove: every binding of every name it follows is read (a parameter, a loop variable over unread values, an import, an `except`/`match` capture or a `global` makes the name unproven), every later part is literal text that cannot leave the directory (no absolute part, no `..`, no attribute, subscript or call other than str/int/len), and the whole program is withdrawn when it links out of a temporary directory, rebinds `tempfile.tempdir`, writes the environment, imports a link function under any name, or reaches its own namespace (exec, eval, globals, getattr). A `dir=` argument, or TMPDIR, TEMP or TMP set on the command line, roots the directory wherever it names, so neither is temp-rooted.
@@ -10311,7 +10492,7 @@ def _git_pathspecs(words):
 
 
 def _program_writes(run, cmd, cwd):
-    """`(strings, unknown)` for an interpreter run: every string constant that reaches a Python write call's target, directly or through a name bound to it (each constant on its own, never joined into a path), and whether the program could not be read at all. A target rooted under a directory the program creates fresh (`python_temp_rooted`) gives none: its literals name no file under the cwd."""
+    """`(strings, unknown)` for an interpreter run: every string constant a Python write call's target is spelled from (`python_path_literals`, each constant on its own, never joined into a path), and whether the program could not be read at all. A target rooted under a directory the program creates fresh (`python_temp_rooted`) gives none: its literals name no file under the cwd."""
     text, kind = interpreter_program(run, cmd, cwd)
     if kind == "unjudgeable":
         return [], True
@@ -10321,23 +10502,13 @@ def _program_writes(run, cmd, cwd):
         tree = ast.parse(text)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
         return [], False
-    bound = python_bindings(tree)
     temp = python_temp_rooted(tree, run.env)
+    literals = python_path_literals(tree)
     found: list[str] = []
-
-    def strings(expr, seen):
-        for node in ast.walk(expr):
-            if isinstance(node, ast.Constant) and isinstance(node.value, str):
-                found.append(node.value)
-            elif isinstance(node, ast.Name) and node.id not in seen:
-                seen.add(node.id)
-                for value in bound.get(node.id, ()):
-                    strings(value, seen)
-
     for target in python_write_targets(tree):
         # A target rooted under a directory the program creates fresh lands on no existing file, so its literals are not placed under the cwd (`python_temp_rooted`).
         if not temp(target):
-            strings(target, set())
+            found.extend(literals(target))
     # A path the command line hands the program is the command line's words (`python_handed_words`, item #0462d302).
     found.extend(python_handed_words(tree, run, cmd, temp))
     return list(dict.fromkeys(found)), False

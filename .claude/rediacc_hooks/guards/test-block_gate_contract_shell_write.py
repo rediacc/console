@@ -82,6 +82,15 @@ SEALED = "scripts/sealed.py"
 # Review 17bb5b3a.1: an imported module tracked and unchanged from HEAD is reviewed code and is not read; the same module edited past HEAD is.
 TRACKED_EAGER = "scripts/tracked_eager.py"
 EDITED_EAGER = "scripts/edited_eager.py"
+# #8acde8c5: a script that only reads the lock (land_queue.py's shape) and writes an unrelated file through a common name.
+LOCK_READER = "scripts/lock_reader.py"
+LOCK_READER_TEXT = (
+    "import json, pathlib\n\n\ndef gates(root):\n"
+    "    rows = json.loads((pathlib.Path(root) / '%s').read_text())\n"
+    "    path = rows[0]['path']\n    return path\n\n\n"
+    "def append(path, line):\n    with open(path, 'a') as out:\n        out.write(line)\n\n\n"
+    "append('/tmp/queue.jsonl', 'x')\n"
+) % ("scripts/ci-runner/" + "gates.lock.json")
 
 
 def _checkout():
@@ -153,6 +162,7 @@ def _checkout():
         (DYNAMIC, DYNAMIC_TEXT),
         (SEALED, EAGER_TEXT),
         (EDITED_EAGER, EAGER_TEXT + "# edited past HEAD\n"),
+        (LOCK_READER, LOCK_READER_TEXT),
     ):
         (CHECKOUT / rel).parent.mkdir(parents=True, exist_ok=True)
         (CHECKOUT / rel).write_text(text, encoding="utf-8")
@@ -446,6 +456,7 @@ ARGUMENTS = [
         True,
     ),
     ("an unreadable command handed the lock", here("zzz-unknown " + LOCK), True),
+    ("a script that only reads the lock", here("python3 " + LOCK_READER), False),
     # #a3948f56: strace runs the command after its options and writes only its -o file, so a reader traced under it reads the lock.
     (
         "strace tracing a reader handed the lock",
