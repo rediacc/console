@@ -14,8 +14,7 @@ import pathlib
 import sys
 import tempfile
 
-HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+# Run as a script, so its own directory (the Stop hook directory) is sys.path[0] and the wl_* modules import by name.
 C = importlib.import_module("wl_checks")
 W = importlib.import_module("wl_worktrees")
 
