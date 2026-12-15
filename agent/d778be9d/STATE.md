@@ -1,22 +1,25 @@
-## SESSION d778be9d 2026-12-15T13:32:54Z
+## SESSION d778be9d 2026-12-15T13:53:44Z
 
-## Now (2026-12-15T13:35Z)
-Branch 1121-1, main checkout. Draining Promoted plans through lease writers and the land queue. Committed this hour: 912e576d14 (held leases are not routed to their author), ca0f302021 (land queue hands verify-changed its 3540 s deadline; floors died at the 600 s default).
+## Now (2026-12-15T13:55Z)
+Branch 1121-1, main checkout. Draining Promoted plans through lease writers and the land queue. Committed this hour: 912e576d14 (held leases are not routed to their author), ca0f302021 (land queue hands verify-changed its 3540 s deadline), 2afb5b4ac9 (notes).
+
+## Delegated
+- #88b2e348 FR12 report keys and fonts: runner a4c16d4ec30955d2d (bench first, then eu/us/asia, fonts to data.rediacc.com/fonts). Tick the box with its secret-list lines and curl 200s.
+- #1390f443 tip reds (wl_armed_stop, env registry, guard arms, submodule presence, detect_wasm and others): writer ab468da92a365bfd4 in a lease, floor running.
+- #b1e0c30b package update (inquirer 16, knip, nodemailer, jsdom): lease 1735, committed 03c67a0d61 + submodule 900c34cc; queue once the tip-red repair lands.
 
 ## Big pieces
-- Six areas opened by lease 1619 (ci-ai, ci-i18n, ci-search, cli-docs, test-www, pkg:packages/cli) hold about a dozen leases (1633 1634 1601 1656 1542 1661 1665 1681-1685). Lease 1729 (entry 2069) turns all six green except the account-web hashes, which lease 1731 (entry 2056) carries; 1729 defers until 1731 lands, then lands as the repair.
-- Tip reds (test_wl_armed_stop 2, env registry 7, guard arms 2, submodule presence 1, detect_wasm/form_validation/ci_complete_tiers): writer ab468da92a365bfd4 repairs them in a lease.
-- Proof-cycle speed-up (rulings ASKED:2026-12-15T11:48Z) is lease 1733, entry 2064. Tooling fixes (refresh rebuilds shared dist, ruff guard) lease 1734, entry 2066. Package update (inquirer 16, knip, nodemailer, jsdom) lease 1735, floor red only on tip reds; queue it once the tip-red repair lands.
-- Bench signer: held until lease 1732 (entry 2058) lands; then `./run.sh enterprise release --bench --version 4.0.1 --resume 4.0.1 --company c64d6ccd914178035`, release acme, rerun with `--protected-stop-asked ASKED:2026-12-15T10:34Z` (valid to 2026-12-16T10:34Z).
-- Cyber lease 1566 (never delete): 3 www showcase reds need the showcase writer; biome shows 374 files (likely a version mismatch in that lease).
-- FR12 (item 88b2e34): report key pairs per target; check rulings on production keys first, bench first.
+- Six areas opened by lease 1619 (ci-ai, ci-i18n, ci-search, cli-docs, test-www, pkg:packages/cli) hold leases re-queued as entries 2070-2080. Lease 1729 (entry 2069) is their repair but defers until lease 1731 (entry 2056, account-web hashes) lands.
+- Lease 1634 (entry 2080) got a fresh review with 4 findings (8a627fd3.1-.4, one security-class); route them to its author when the hook names it.
+- Proof-cycle speed-up lease 1733 entry 2064; tooling fixes lease 1734 entry 2066; resprofile removal lease 1713 entry 2067; stop-hook lease 1536 entry 2068; lease 1702 entry 2065.
+- Bench signer held until lease 1732 (entry 2058) lands (item #a662d1b4); then reset c64d6ccd914178035 with `./run.sh enterprise release --bench --version 4.0.1 --resume 4.0.1 --company c64d6ccd914178035`, release acme, rerun with `--protected-stop-asked ASKED:2026-12-15T10:34Z` (valid to 2026-12-16T10:34Z).
+- #6f0fa57e: ai-lab sim result files rewritten uncommitted in the main checkout block lease 1699.
 
 ## Owed ticks
-- `worklist.py --box-audit d778be9d --live-owed` lists boxes whose code landed and owe a live run; run them through the proof cycle once 2064 lands.
-- After landing: review marks 6f86f3ca.1 (fix 71f5417c2d, lease 1698), 93c00ef6.1 (fix 4b6b442469, lease 1702), 220e6e43.1 (fix f8deb97b6c, lease 1536), 8d41d79f.1 (eea4e9c9f5, lease 1566); DR9/11/12, SF10, BB6.
+- After landing: review marks 6f86f3ca.1 (71f5417c2d, lease 1698), 93c00ef6.1 (4b6b442469, lease 1702), 220e6e43.1 (f8deb97b6c, lease 1536), 8d41d79f.1 (eea4e9c9f5, lease 1566); DR9/11/12, SF10, BB6.
 - DR8 waits on the operator's approval of the on-call wording (lease 1717).
 
 ## Next action
-1. Read each land-queue deferral and route it to its author by SendMessage.
-2. On each writer report: spot-check, confirm the entry, tick with the landed sha.
-3. writers-now survey every 20 min; keep wl_wake armed.
+1. #88b2e348: on the runner's report, spot-check and tick FR12.
+2. #1390f443: on the writer's report, confirm its entry; then queue lease 1735 (#b1e0c30b).
+3. Route each new land-queue deferral to its author; writers-now every 20 min; keep wl_wake armed.
