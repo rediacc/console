@@ -308,6 +308,42 @@ def ticked_on_live(main, boxes):
     return out
 
 
+def verified_on_ledger(tree, main, boxes, sha):
+    """`{(plan, sig): row}`: the boxes of `boxes` the main checkout's ledger already holds a VERIFIED row of (same plan, box, target and check), at the snapshot head `sha` or at an ancestor of it whose inputs over the row's judge surfaces (`live_tier.judge_surfaces`) equal the snapshot tree's. The newest such row wins. The cycle skips those boxes and prints their `--plan-tick` line again."""
+    by_key: dict[tuple, list[dict]] = {}
+    for row in ledger_rows(main):
+        if row.get("status") != R.VERIFIED:
+            continue
+        key = (
+            row.get("plan"),
+            row.get("box"),
+            row.get("target"),
+            (row.get("check") or {}).get("id"),
+        )
+        by_key.setdefault(key, []).append(row)
+    root = pathlib.Path(tree)
+    snap_tree = ""
+    out: dict[tuple[str, str], dict] = {}
+    for box in boxes:
+        for row in reversed(by_key.get((box.plan, box.sig, box.target, box.check), [])):
+            head = str(row.get("head") or "")
+            if head == sha:
+                out[(box.plan, box.sig)] = row
+                break
+            if not head or LT._is_ancestor(root, head, sha) is not True:
+                continue
+            check = LT.registry().get(box.check)
+            judged = sorted(LT.judge_surfaces(row.get("surfaces") or [], check))
+            if not judged:
+                continue
+            snap_tree = snap_tree or head_tree_of(root)
+            now = S.inputs(root, snap_tree, judged) if snap_tree else None
+            if now and S.inputs(root, str(row.get("tree") or ""), judged) == now:
+                out[(box.plan, box.sig)] = row
+                break
+    return out
+
+
 def _env(tree):
     """The child environment of every module and drill the cycle runs in the proof tree: its own `.ci` and root, and `vm_check.PROOF_CYCLE_ENV`, so the dev gateway vm:check's A0 starts stays up for the cycle's next vm:check run; the cycle stops it with everything else it started there (`stop_started`)."""
     env = dict(os.environ)
@@ -1056,6 +1092,8 @@ class Runners:
     collect: Callable[[Any, Sequence[str]], list[LiveBox]] = collect_boxes
     # `ticked(main, boxes)` answers the `(plan, sig)` pairs the main checkout already ticks.
     ticked: Callable[[Any, Sequence[LiveBox]], set] = ticked_on_live
+    # `verified(tree, main, boxes, sha)` answers `{(plan, sig): row}` of the boxes the ledger already holds a VERIFIED row of at the snapshot or an equal-input ancestor.
+    verified: Callable[[Any, Any, Sequence[LiveBox], str], dict] = verified_on_ledger
     prepare: Callable[[Any], int] = run_prepare
     # `vm(tree, sha)` is the full `--changed` run; `vm(tree, sha, sides)` is the same narrowed to `sides`.
     vm: Callable[..., int] = run_vm
@@ -1099,6 +1137,8 @@ class Context:
     pr_head: str | None = None
     # The boxes `_freeze` dropped because the live tip already ticks them.
     dropped: int = 0
+    # The VERIFIED ledger rows of the boxes `_freeze` skipped as already proven (`Runners.verified`): their tick lines are printed again.
+    reticked: list = dataclasses.field(default_factory=list)
     # True once the vm lane spent its one `--failed` repair (`_repair`).
     repaired: bool = False
 
@@ -1622,9 +1662,12 @@ def _freeze(ctx, at, live_names):
     try:
         boxes = runners.collect(tree, live_names)
         ticked = runners.ticked(main, boxes)
-    except (OSError, ValueError, ImportError) as exc:
+        boxes = [b for b in boxes if (b.plan, b.sig) not in ticked]
+        proven = runners.verified(tree, main, boxes, ctx.sha)
+    except (OSError, ValueError, ImportError, CycleRefusedError) as exc:
         return Outcome(1, "the live boxes cannot be collected: %s" % exc), []
-    boxes = [b for b in boxes if (b.plan, b.sig) not in ticked]
+    ctx.reticked = list(proven.values())
+    boxes = [b for b in boxes if (b.plan, b.sig) not in proven]
     detail = "snapshot %s behind %s, %d live box(es)" % (
         ctx.sha[:12],
         snap.get("behind"),
@@ -1632,6 +1675,11 @@ def _freeze(ctx, at, live_names):
     )
     if ticked:
         detail += ", %d already ticked on the live tip (not re-proved)" % len(ticked)
+    if proven:
+        detail += (
+            ", %d already VERIFIED on the ledger (not re-proved, tick lines printed again)"
+            % len(proven)
+        )
     ctx.dropped = len(ticked)
     if snap.get("mode") == worktree_proof.MODE_PR_HEAD:
         detail += ", pr-head #%s" % snap.get("pr")
@@ -2040,7 +2088,7 @@ def _run_locked(ctx, at, targets, task, emit, live):
 
 
 def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_names):
-    runners, me = ctx.runners, ctx.me
+    runners = ctx.runners
 
     def step(name, outcome):
         tail = (" " + outcome.detail) if outcome.detail else ""
@@ -2051,10 +2099,11 @@ def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_nam
 
     if not step("freeze", outcome):
         return 1
-    if not boxes and ctx.dropped:
+    if not boxes and (ctx.dropped or ctx.reticked):
         emit(
-            "nothing to prove: every open live box of the snapshot is already ticked on the live tip"
+            "nothing to prove: every open live box of the snapshot is already ticked on the live tip or VERIFIED on the ledger"
         )
+        _emit_ticks(ctx, ctx.reticked, task, emit)
         return 0
     before = {row.get("id") for row in runners.rows(ctx.main)}
 
@@ -2082,8 +2131,14 @@ def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_nam
         and row.get("status") == "VERIFIED"
         and (row.get("plan"), row.get("box"), row.get("target")) in ran
     ]
-    waived = runners.deps_open(ctx.main, sorted({str(row.get("plan")) for row in verified}))
-    lines, plans = tick_lines(verified, me, ctx.sha, waived)
+    _emit_ticks(ctx, ctx.reticked + verified, task, emit)
+    return 1 if worst else 0
+
+
+def _emit_ticks(ctx, verified, task, emit):
+    """One ready `--plan-tick` line per VERIFIED row (the skipped boxes' rows first), then the one commit line."""
+    waived = ctx.runners.deps_open(ctx.main, sorted({str(row.get("plan")) for row in verified}))
+    lines, plans = tick_lines(verified, ctx.me, ctx.sha, waived)
     for line in lines:
         emit(line)
     emit(
@@ -2091,7 +2146,6 @@ def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_nam
         if lines
         else "no VERIFIED row: nothing to tick"
     )
-    return 1 if worst else 0
 
 
 # --------------------------------------------------------------------------- the verb

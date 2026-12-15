@@ -144,6 +144,8 @@ class Fake:
         self.archive_receipt = None
         # The `ran_by` row id each recorded box was called with (THE SHARED RUN); None ran the steps.
         self.ran_by = {}
+        # `{(plan, sig): row}` the ledger already holds VERIFIED at the snapshot (`Runners.verified`).
+        self.proven = {}
 
     def log(self, *call):
         with self.lock:
@@ -187,6 +189,13 @@ class Fake:
             self.vm_hook()
         self.log("vm-end")
         return self.rcs.get("vm", 0)
+
+    def verified(self, _tree, _main, boxes, _sha):
+        return {
+            (b.plan, b.sig): self.proven[(b.plan, b.sig)]
+            for b in boxes
+            if (b.plan, b.sig) in self.proven
+        }
 
     def archive(self, _tree):
         return self.archive_receipt
@@ -288,6 +297,7 @@ class Fake:
             vm=self.vm,
             repair=self.repair,
             archive=self.archive,
+            verified=self.verified,
             receipt=self.receipt,
             drill=self.drill,
             deploy=self.deploy,
@@ -467,6 +477,80 @@ def test_control_a_per_box_ladder_red_is_not_carried(repo):
     )
     cycle(repo, fake, targets=["hostinger"])
     assert fake.ran_by == {"c0000000": None, "c0000001": None}
+
+
+# A box the ledger already holds VERIFIED at the snapshot (or an equal-input ancestor) is skipped, and its tick line printed again.
+PROVEN_ROW = {
+    "id": "lp-proven",
+    "status": "VERIFIED",
+    "plan": PLAN_A,
+    "box": "aaaa0001",
+    "target": "bench",
+    "check": {"id": "account-smoke"},
+}
+
+
+def test_a_box_verified_on_the_ledger_is_skipped_and_its_tick_line_printed(repo, fake):
+    fake.proven = {(PLAN_A, "aaaa0001"): PROVEN_ROW}
+    rc, out = cycle(repo, fake)
+    assert rc == 0, out
+    assert ("record", "bench", "aaaa0001") not in fake.calls
+    assert ("record", "bench", "aaaa0002") in fake.calls
+    assert "1 already VERIFIED on the ledger" in line_of(out, "freeze")
+    ticks = [line for line in out if "--plan-tick" in line]
+    assert any("lp-proven" in line and "aaaa0001" in line for line in ticks)
+
+
+def test_every_box_verified_on_the_ledger_proves_nothing_and_prints_the_ticks(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=(BENCH_BOX,))
+    fake.proven = {(PLAN_A, "aaaa0001"): PROVEN_ROW}
+    rc, out = cycle(repo, fake)
+    assert rc == 0, out
+    assert "record" not in fake.kinds()
+    assert "vm" not in fake.kinds()
+    assert any(line.startswith("nothing to prove") for line in out)
+    assert any("--plan-tick" in line and "lp-proven" in line for line in out)
+
+
+def test_verified_on_ledger_reads_the_head_and_equal_input_ancestors(repo, monkeypatch):
+    old = git(repo, "rev-parse", "HEAD~1")
+    head = git(repo, "rev-parse", "HEAD")
+    side = commit(repo, "c.txt")
+    git(repo, "reset", "-q", "--hard", head)
+    box = proof_cycle.LiveBox(PLAN_B, "bbbb0001", "hostinger", "renet-live", "eu-bench")
+
+    def row(rid, at, **over):
+        return {
+            "id": rid,
+            "status": "VERIFIED",
+            "plan": PLAN_B,
+            "box": "bbbb0001",
+            "target": "hostinger",
+            "check": {"id": "renet-live"},
+            "head": at,
+            "tree": git(repo, "rev-parse", at + "^{tree}"),
+            "surfaces": ["renet"],
+            **over,
+        }
+
+    digests = {}
+    monkeypatch.setattr(proof_cycle.LT, "registry", lambda: {"renet-live": object()})
+    monkeypatch.setattr(proof_cycle.LT, "judge_surfaces", lambda _s, _c: frozenset({"renet"}))
+    monkeypatch.setattr(proof_cycle.S, "inputs", lambda _r, tree, _s: digests.get(tree, tree))
+
+    def judged(rows):
+        monkeypatch.setattr(proof_cycle, "ledger_rows", lambda _m: rows)
+        return proof_cycle.verified_on_ledger(repo, repo, [box], head)
+
+    assert judged([row("lp-head", head)]) == {(PLAN_B, "bbbb0001"): row("lp-head", head)}
+    # An ancestor with other judge-surface inputs is no proof; with equal ones it is.
+    assert judged([row("lp-old", old)]) == {}
+    digests[git(repo, "rev-parse", old + "^{tree}")] = git(repo, "rev-parse", head + "^{tree}")
+    assert judged([row("lp-old", old)])[(PLAN_B, "bbbb0001")]["id"] == "lp-old"
+    # A commit off the snapshot's line, another check, or a red row is no proof.
+    assert judged([row("lp-side", side)]) == {}
+    assert judged([row("lp-x", head, check={"id": "other"})]) == {}
+    assert judged([row("lp-red", head, status="FAILED")]) == {}
 
 
 def failed_archive(step="V1.2"):
