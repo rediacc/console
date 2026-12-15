@@ -32,7 +32,6 @@ import importlib
 import importlib.util
 import io
 import json
-import os
 import pathlib
 import re
 import subprocess
@@ -58,9 +57,17 @@ CORES_PER_PLAN_BOX_WORKER = 3  # one verb call is a short subprocess; 24 granted
 
 
 def plan_box_workers() -> int:
-    if str(ROOT / ".ci") not in sys.path:
-        sys.path.insert(0, str(ROOT / ".ci"))
-    core_lease = importlib.import_module("rediacc_ci.core_lease")
+    # An already-imported core_lease is reused (a test patches that one); otherwise it loads by path under the same name, with no sys.path hop.
+    core_lease = sys.modules.get("rediacc_ci.core_lease")
+    if core_lease is None:
+        spec = importlib.util.spec_from_file_location(
+            "rediacc_ci.core_lease", ROOT / ".ci" / "rediacc_ci" / "core_lease.py"
+        )
+        if spec is None or spec.loader is None:
+            raise ImportError("cannot load core_lease")
+        core_lease = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = core_lease
+        spec.loader.exec_module(core_lease)
     return max(1, core_lease.granted_cores() // CORES_PER_PLAN_BOX_WORKER)
 
 
