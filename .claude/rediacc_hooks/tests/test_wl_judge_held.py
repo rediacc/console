@@ -129,6 +129,7 @@ def test_no_hold_at_all_renders_the_land_command(monkeypatch):
     for name in (
         "vm_check_running",
         "release_local_running",
+        "drill_running",
         "staged_index_paths",
         "green_receipt_on_unpushed_head",
     ):

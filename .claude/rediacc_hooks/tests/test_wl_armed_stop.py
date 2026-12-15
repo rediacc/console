@@ -203,6 +203,10 @@ def _drive_worktree(monkeypatch, items):
     # A `worktree land` really running in this checkout (another session's) turns the unlanded block into a report, so the reader is pinned like its two neighbours.
     monkeypatch.setattr(CK, "land_running", lambda *_a: False)
     monkeypatch.setattr(CK, "green_receipt_on_unpushed_head", lambda *_a: False)
+    # `root` resolves through a lease to the main checkout, so these three read the REAL checkout: a path another session had staged there turned the unlanded block into a report and both armed cases read `[]` (2026-12-15). Pinned like their neighbours.
+    monkeypatch.setattr(CK, "drill_running", lambda *_a: False)
+    monkeypatch.setattr(CK, "staged_index_paths", lambda *_a: [])
+    monkeypatch.setattr(CK, "dirty_overlap", lambda *_a: [])
 
     def outq_add(_w, _s, _st, _k, text, _p, **_kw):
         notes.append(text)
