@@ -280,6 +280,23 @@ def collect_boxes(tree, targets):
     return found
 
 
+def ticked_on_live(main, boxes):
+    """The `(plan, sig)` pairs of `boxes` already ticked in the main checkout's plan files. The snapshot is frozen at a tip, and a tick commit that lands after it leaves the box open in the snapshot while the recorder refuses it as already ticked. A plan that cannot be read, or a box that is not in it, is no tick."""
+    deps = _hooks_module("wl_plandeps")
+    done: dict[str, set[str]] = {}
+    out: set[tuple[str, str]] = set()
+    for box in boxes:
+        if box.plan not in done:
+            try:
+                text = (pathlib.Path(main) / box.plan).read_text(encoding="utf-8")
+                done[box.plan] = {b.sig for b in deps.plan_boxes(text) if b.done}
+            except (OSError, ValueError):
+                done[box.plan] = set()
+        if box.sig in done[box.plan]:
+            out.add((box.plan, box.sig))
+    return out
+
+
 def _env(tree):
     """The child environment of every module and drill the cycle runs in the proof tree: its own `.ci` and root, and `vm_check.PROOF_CYCLE_ENV`, so the dev gateway vm:check's A0 starts stays up for the cycle's next vm:check run; the cycle stops it with everything else it started there (`stop_started`)."""
     env = dict(os.environ)
@@ -997,6 +1014,8 @@ class Runners:
     is_proof: Callable[[Any], bool] = worktree_proof.is_proof_tree
     fresh: Callable[[Any], Any] = worktree_proof.assert_fresh
     collect: Callable[[Any, Sequence[str]], list[LiveBox]] = collect_boxes
+    # `ticked(main, boxes)` answers the `(plan, sig)` pairs the main checkout already ticks.
+    ticked: Callable[[Any, Sequence[LiveBox]], set] = ticked_on_live
     prepare: Callable[[Any], int] = run_prepare
     # `vm(tree, sha)` is the full `--changed` run; `vm(tree, sha, sides)` is the same narrowed to `sides`.
     vm: Callable[..., int] = run_vm
@@ -1035,6 +1054,8 @@ class Context:
     tree: str = ""
     sha: str = ""
     pr_head: str | None = None
+    # The boxes `_freeze` dropped because the live tip already ticks them.
+    dropped: int = 0
 
 
 # --------------------------------------------------------------------------- the lanes
@@ -1515,13 +1536,18 @@ def _freeze(ctx, at, live_names):
         return Outcome(1, "refused: the proof tree %s has no snapshot" % tree), []
     try:
         boxes = runners.collect(tree, live_names)
+        ticked = runners.ticked(main, boxes)
     except (OSError, ValueError, ImportError) as exc:
         return Outcome(1, "the live boxes cannot be collected: %s" % exc), []
+    boxes = [b for b in boxes if (b.plan, b.sig) not in ticked]
     detail = "snapshot %s behind %s, %d live box(es)" % (
         ctx.sha[:12],
         snap.get("behind"),
         len(boxes),
     )
+    if ticked:
+        detail += ", %d already ticked on the live tip (not re-proved)" % len(ticked)
+    ctx.dropped = len(ticked)
     if snap.get("mode") == worktree_proof.MODE_PR_HEAD:
         detail += ", pr-head #%s" % snap.get("pr")
     return Outcome(0, detail), boxes
@@ -1895,6 +1921,11 @@ def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_nam
 
     if not step("freeze", outcome):
         return 1
+    if not boxes and ctx.dropped:
+        emit(
+            "nothing to prove: every open live box of the snapshot is already ticked on the live tip"
+        )
+        return 0
     before = {row.get("id") for row in runners.rows(ctx.main)}
 
     outcome, boxes, missing = _preflight(ctx, boxes, VM in targets)

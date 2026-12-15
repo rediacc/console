@@ -2915,3 +2915,49 @@ def test_control_a_red_vm_run_reds_the_hostinger_boxes_without_retrying(repo):
     assert rc == 1
     assert len([c for c in fake.calls if c[:2] == ("record", "vm")]) == 1
     assert "ops VMs is red" in "\n".join(out)
+
+
+def test_ticked_on_live_reads_the_tick_from_the_main_checkouts_plan(tmp_path):
+    """A box open in the snapshot but ticked in the main checkout's plan is reported; an open one and a missing plan are not."""
+    plans = tmp_path / "agent" / "plans"
+    plans.mkdir(parents=True)
+    (plans / "PLAN-x.md").write_text(
+        "# PLAN-x\n\n## Boxes\n\n"
+        "- [x] LP-one [live] The built renet runs on hostinger.\n"
+        "  Accept: live-proof hostinger renet-live\n"
+        "    (ticked) 2026-12-14T22:49:22Z by me: tick-proven: x\n"
+        "- [ ] LP-two [live] Another box that stays open.\n"
+        "  Accept: live-proof hostinger renet-live\n",
+        encoding="utf-8",
+    )
+    deps = proof_cycle._hooks_module("wl_plandeps")
+    sigs = {b.line: b.sig for b in deps.plan_boxes((plans / "PLAN-x.md").read_text())}
+    one, two = (sigs[k] for k in sorted(sigs))
+    boxes = [
+        proof_cycle.LiveBox("agent/plans/PLAN-x.md", one, "hostinger", "renet-live"),
+        proof_cycle.LiveBox("agent/plans/PLAN-x.md", two, "hostinger", "renet-live"),
+        proof_cycle.LiveBox("agent/plans/PLAN-gone.md", "deadbeef", "hostinger", "renet-live"),
+    ]
+    assert proof_cycle.ticked_on_live(tmp_path, boxes) == {("agent/plans/PLAN-x.md", one)}
+
+
+def test_a_box_ticked_on_the_live_tip_is_not_re_proved_and_an_empty_cycle_says_so(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=same_check_boxes())
+    ticked = {(b.plan, b.sig) for b in same_check_boxes()[:2]}
+    runners = dataclasses.replace(fake.runners(), ticked=lambda _m, _b: ticked)
+    out: list[Any] = []
+    rc = proof_cycle.run_cycle(repo, me=ME, runners=runners, emit=out.append, targets=["hostinger"])
+    assert rc == 0
+    recs = [c for c in fake.calls if c[0] == "record"]
+    assert [c[2] for c in recs] == ["cccc0003"]
+    assert "2 already ticked on the live tip" in "\n".join(out)
+
+    every = dataclasses.replace(
+        fake.runners(), ticked=lambda _m, boxes: {(b.plan, b.sig) for b in boxes}
+    )
+    fake.calls.clear()
+    out.clear()
+    rc = proof_cycle.run_cycle(repo, me=ME, runners=every, emit=out.append, targets=["hostinger"])
+    assert rc == 0
+    assert any(line.startswith("nothing to prove") for line in out)
+    assert not [c for c in fake.calls if c[0] in ("record", "prepare", "vm")]
