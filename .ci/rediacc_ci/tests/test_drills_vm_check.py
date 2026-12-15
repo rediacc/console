@@ -231,7 +231,7 @@ class World(vm_check.Host):
         self.running = list(over.pop("running", (BRIDGE, WORKER)))
         self.kvm = over.pop("kvm", True)
         # (free bytes, reclaimable VM-disk bytes) of the VM disk directory; a roomy host unless a test plants less.
-        self.disk = over.pop("disk", (10**15, 0))
+        self.disk = over.pop("disk", (10**15, {}))
         self.built = over.pop("built", PTR)
         self.modified = over.pop("modified", False)
         self.rebuild_fixes = over.pop("rebuild_fixes", True)
@@ -408,7 +408,7 @@ class World(vm_check.Host):
     def sleep(self, seconds: float) -> None:
         self.mono += seconds
 
-    def disk_space(self, _disk_dir: str) -> tuple[int, int]:
+    def disk_space(self, _disk_dir: str) -> tuple[int, dict[int, int]]:
         return self.disk
 
     def kill_suites(self) -> None:
@@ -5478,7 +5478,7 @@ def test_the_disk_preflight_refuses_with_renets_numbers_and_the_cleanup_hint() -
     legs = _ceph_legs()
     gib = vm_check.GIB
     msg = vm_check.disk_preflight(
-        legs, "/var/lib/libvirt/images/rediacc-vms", int(45.9 * gib), int(24.4 * gib)
+        legs, "/var/lib/libvirt/images/rediacc-vms", int(45.9 * gib), {1: int(24.4 * gib)}
     )
     assert "45.9 GiB free" in msg, msg
     assert "24.4 GiB more" in msg, msg
@@ -5492,9 +5492,32 @@ def test_the_disk_preflight_admits_a_roomy_directory() -> None:
     """The control: the same legs with enough free space (or reclaim) are not refused."""
     legs = _ceph_legs()
     gib = vm_check.GIB
-    assert vm_check.disk_preflight(legs, "/d", 90 * gib, 0) == ""
-    assert vm_check.disk_preflight(legs, "/d", 50 * gib, 40 * gib) == ""
-    assert vm_check.disk_preflight([], "/d", 0, 0) == ""
+    assert vm_check.disk_preflight(legs, "/d", 90 * gib, {}) == ""
+    assert vm_check.disk_preflight(legs, "/d", 50 * gib, {11: 40 * gib}) == ""
+    assert vm_check.disk_preflight([], "/d", 0, {}) == ""
+
+
+def test_the_disk_preflight_refuses_where_renet_refused_the_k8s_multinode_leg() -> None:
+    """The 2026-12-14 proof-cycle refusal: "VM disk directory /var/lib/libvirt/images/rediacc-vms has 55.4 GiB free, and the VM disks this run replaces free 22.9 GiB more, but this run needs about 86.0 GiB (short by 7.8 GiB)". renet credits only the disks of the VMs the run recreates (`reclaimedDiskBytes(created)`); the disks of another group's VMs (bridge 5, worker 51) in the same directory free nothing for it."""
+    legs = [
+        (a, leg)
+        for a, leg in vm_check.external_legs(vm_check.trigger.AREAS)
+        if leg.id == "k8s-multinode-17-24"
+    ]
+    assert legs
+    gib = vm_check.GIB
+    # renet printed rounded values; these unrounded ones print the same (55.36 + 22.86 + 7.78 = 86.0).
+    own = {1: 3.0, 11: 3.8, 12: 3.5, 21: 4.2, 22: 4.2, 23: 4.16}
+    assert round(sum(own.values()), 2) == 22.86
+    reclaim = {vm: int(size * gib) for vm, size in own.items()}
+    reclaim.update({5: 5 * gib, 51: 4 * gib})
+    msg = vm_check.disk_preflight(
+        legs, "/var/lib/libvirt/images/rediacc-vms", int(55.36 * gib), reclaim
+    )
+    assert "55.4 GiB free" in msg, msg
+    assert "22.9 GiB more" in msg, msg
+    assert "about 86.0 GiB" in msg, msg
+    assert "short by 7.8 GiB" in msg, msg
 
 
 def _run_disk(tmp_path: pathlib.Path, world: World, *argv: str) -> tuple[int, str]:
@@ -5527,7 +5550,7 @@ def test_a_changed_run_refuses_a_full_disk_before_any_phase(
 ) -> None:
     """Through `main`: a run whose touched areas reach the ceph legs stops before the lock or any VM command when the disk cannot hold the fleet; a roomy host runs them."""
     gib = vm_check.GIB
-    world = make_world(tmp_path, disk=(int(45.9 * gib), int(24.4 * gib)))
+    world = make_world(tmp_path, disk=(int(45.9 * gib), {1: int(24.4 * gib)}))
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"ceph"})
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert receipt == {}, "a refused run writes no receipt"
@@ -5535,7 +5558,7 @@ def test_a_changed_run_refuses_a_full_disk_before_any_phase(
     assert "about 86.0 GiB" in out, out
     assert world.rdc_calls() == []
     assert lock_is_free(tmp_path)
-    roomy = make_world(tmp_path, disk=(200 * gib, 0))
+    roomy = make_world(tmp_path, disk=(200 * gib, {}))
     _rc, out, _receipt = run_areas(tmp_path, monkeypatch, roomy, {"ceph"})
     assert "Refusing to start" not in out, out
     assert roomy.rdc_calls(), "the roomy run reached the fleet"
@@ -5544,13 +5567,13 @@ def test_a_changed_run_refuses_a_full_disk_before_any_phase(
 def test_an_only_leg_run_refuses_a_full_disk_and_a_roomy_one_starts(tmp_path: pathlib.Path) -> None:
     gib = vm_check.GIB
     plant_failed_archive(tmp_path)
-    world = make_world(tmp_path, disk=(int(45.9 * gib), int(24.4 * gib)))
+    world = make_world(tmp_path, disk=(int(45.9 * gib), {1: int(24.4 * gib)}))
     rc, out = _run_disk(tmp_path, world, "--only", "ceph-08-09-12c")
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert "Refusing to start: VM disk directory" in out, out
     assert world.rdc_calls() == []
     # Control: the same run on a roomy host gets past the preflight.
-    roomy = make_world(tmp_path, disk=(200 * gib, 0))
+    roomy = make_world(tmp_path, disk=(200 * gib, {}))
     _rc, out = _run_disk(tmp_path, roomy, "--only", "ceph-08-09-12c")
     assert "Refusing to start" not in out, out
     assert "iteration run" in out, out
@@ -5823,23 +5846,26 @@ def test_the_host_disk_probe_counts_reclaimable_disks_and_reads_a_missing_dir_at
     """fe1ccb29.2: `World` overrides `disk_space`, so the real probe runs here against a real directory."""
     disks = tmp_path / "vms" / "nested"
     disks.mkdir(parents=True)
-    (disks / "rediacc-vm-sys.11").write_bytes(b"x" * 8192)
-    (tmp_path / "vms" / "rediacc-vm-ceph-disk.21").write_bytes(b"y" * 8192)
+    (disks / "rediacc-vm-sys.ubuntu24.04.11.qcow2").write_bytes(b"x" * 8192)
+    (tmp_path / "vms" / "rediacc-vm-ceph-disk.ubuntu24.04.21.qcow2").write_bytes(b"y" * 8192)
+    (disks / "rediacc-vm-seed.ubuntu24.04.11.img").write_bytes(b"s" * 8192)
     (disks / "unrelated.img").write_bytes(b"z" * 8192)
     free, reclaim = vm_check.Host.disk_space(cast("Any", SimpleNamespace()), str(tmp_path / "vms"))
     assert free > 0
-    assert reclaim >= 2 * 8192
+    assert set(reclaim) == {11, 21}, reclaim
+    assert reclaim[11] >= 8192
+    assert reclaim[21] >= 8192
     # Control: the unrelated file is not credited, so a directory holding only it reclaims nothing.
     other = tmp_path / "other"
     other.mkdir()
     (other / "unrelated.img").write_bytes(b"z" * 8192)
-    assert vm_check.Host.disk_space(cast("Any", SimpleNamespace()), str(other))[1] == 0
+    assert vm_check.Host.disk_space(cast("Any", SimpleNamespace()), str(other))[1] == {}
     # A directory that does not exist is read at its nearest existing parent and reclaims nothing.
     free_missing, reclaim_missing = vm_check.Host.disk_space(
         cast("Any", SimpleNamespace()), str(tmp_path / "absent" / "deeper")
     )
     assert free_missing > 0
-    assert reclaim_missing == 0
+    assert reclaim_missing == {}
 
 
 def test_the_host_disk_probe_skips_a_file_that_vanishes_and_counts_the_rest(
@@ -5848,20 +5874,20 @@ def test_the_host_disk_probe_skips_a_file_that_vanishes_and_counts_the_rest(
     """Review 45f61995.1: a disk that disappears between the walk and its stat is skipped alone; the count goes on. Control: without the vanishing file both disks are counted."""
     vms = tmp_path / "vms"
     vms.mkdir()
-    (vms / "rediacc-vm-sys.11").write_bytes(b"x" * 8192)
-    (vms / "rediacc-vm-ceph-disk.21").write_bytes(b"y" * 8192)
+    (vms / "rediacc-vm-sys.ubuntu24.04.11.qcow2").write_bytes(b"x" * 8192)
+    (vms / "rediacc-vm-ceph-disk.ubuntu24.04.21.qcow2").write_bytes(b"y" * 8192)
     _, both = vm_check.Host.disk_space(cast("Any", SimpleNamespace()), str(vms))
-    assert both >= 2 * 8192
+    assert set(both) == {11, 21}
     real_stat = pathlib.Path.stat
 
     def stat(self: pathlib.Path, *args: Any, **kwargs: Any) -> Any:
-        if self.name == "rediacc-vm-sys.11":
+        if self.name == "rediacc-vm-sys.ubuntu24.04.11.qcow2":
             raise FileNotFoundError(self.name)
         return real_stat(self, *args, **kwargs)
 
     monkeypatch.setattr(pathlib.Path, "stat", stat)
     _, one = vm_check.Host.disk_space(cast("Any", SimpleNamespace()), str(vms))
-    assert 8192 <= one < both
+    assert set(one) == {21}
 
 
 def test_plan_disk_need_arithmetic_for_basic_other_bridges_and_overrides() -> None:

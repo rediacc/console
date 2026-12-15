@@ -489,7 +489,8 @@ BRIDGE_DISK_GIB = 8
 DEFAULT_VM_DSK_GIB = 16
 DEFAULT_CEPH_DISK_GIB = 32
 DEFAULT_VM_DISK_DIR = "/var/lib/libvirt/images/rediacc-vms"
-RECLAIM_PREFIXES = ("rediacc-vm-sys.", "rediacc-vm-ceph-disk.")
+# A VM's reclaimable disk as renet finds it (driver.go `vmScratchFiles`: `rediacc-vm-*.<id>.*`, the id the last dot-part before the extension), such as `rediacc-vm-sys.ubuntu24.04.11.qcow2` or `rediacc-vm-ceph-disk.ubuntu24.04.21.qcow2`.
+RECLAIM_FILE = re.compile(r"^rediacc-vm-(?:sys|ceph-disk)\.(?:.*\.)?(\d+)\.[^.]+$")
 GIB = 1 << 30
 
 
@@ -499,24 +500,44 @@ def _vm_ids(value: str | None, default: Sequence[int]) -> list[int]:
     return [int(tok) for tok in re.split(r"[\s,]+", value.strip()) if tok.isdigit()]
 
 
-def plan_disk_need(env: Mapping[str, str], args: Sequence[str]) -> int:
-    """Bytes renet's preflight expects one `ops up` plan to allocate (`plannedDiskBytes`, without the base image, which only adds to it): DISK_FILL_RATIO of the bridge's 8 GiB, of VM_DSK for every other VM of the cluster and of VM_CEPH_DISK_SIZE more for each ceph node. `--basic` is the bridge and the first worker; a bridge other than 1 is its own group, whose workers and ceph nodes default to none."""
+def _plan_cluster(env: Mapping[str, str], args: Sequence[str]) -> tuple[int, list[int], list[int]]:
+    """`(bridge, other VMs, ceph nodes)` one `ops up` plan creates. `--basic` is the bridge and the first worker; a bridge other than 1 is its own group, whose workers and ceph nodes default to none."""
     bridge = int(env["VM_BRIDGE"]) if env.get("VM_BRIDGE", "").isdigit() else 1
     own = bridge == 1
     workers = _vm_ids(env.get("VM_WORKERS"), [11, 12] if own else [])
     ceph = _vm_ids(env.get("VM_CEPH_NODES"), [21, 22, 23] if own else [])
+    if "--basic" in args:
+        return bridge, workers[:1], []
+    return bridge, [*workers, *ceph], ceph
+
+
+def plan_vm_ids(env: Mapping[str, str], args: Sequence[str]) -> frozenset[int]:
+    """The VM ids one `ops up` plan creates, the bridge with them: the VMs whose old disks renet credits (`reclaimedDiskBytes(created)`)."""
+    bridge, nodes, _ceph = _plan_cluster(env, args)
+    return frozenset([bridge, *nodes])
+
+
+def plan_disk_need(env: Mapping[str, str], args: Sequence[str]) -> int:
+    """Bytes renet's preflight expects one `ops up` plan to allocate (`plannedDiskBytes`, without the base image, which only adds to it): DISK_FILL_RATIO of the bridge's 8 GiB, of VM_DSK for every other VM of the cluster and of VM_CEPH_DISK_SIZE more for each ceph node."""
+    _bridge, nodes, ceph = _plan_cluster(env, args)
     dsk = int(env["VM_DSK"]) if env.get("VM_DSK", "").isdigit() else DEFAULT_VM_DSK_GIB
     ceph_dsk = (
         int(env["VM_CEPH_DISK_SIZE"])
         if env.get("VM_CEPH_DISK_SIZE", "").isdigit()
         else DEFAULT_CEPH_DISK_GIB
     )
-    if "--basic" in args:
-        nodes, ceph = workers[:1], []
-    else:
-        nodes = [*workers, *ceph]
     virtual = BRIDGE_DISK_GIB + dsk * len(nodes) + ceph_dsk * len(ceph)
     return int(virtual * DISK_FILL_RATIO * GIB)
+
+
+def leg_vm_ids(leg: trigger.Leg) -> frozenset[int]:
+    """Every VM id the fleet of `leg` has `ops up` create, every group of it; empty when a recipe is not runnable."""
+    plans = fleet_up_plans(trigger.MAP.fleets[leg.fleet])
+    return (
+        frozenset().union(*(plan_vm_ids(env, args) for env, args in plans))
+        if plans
+        else frozenset()
+    )
 
 
 def leg_disk_need(leg: trigger.Leg) -> int:
@@ -529,20 +550,21 @@ def disk_preflight(
     legs: Sequence[tuple[str, trigger.Leg]],
     disk_dir: str,
     free: int,
-    reclaim: int,
+    reclaim: Mapping[int, int],
 ) -> str:
-    """ "" when the largest fleet among `legs` fits `disk_dir`, else renet's own refusal with the leg and the cleanup hint. `free` is the bytes available there and `reclaim` the allocated bytes of the VM disks the leg's `ops up --force` deletes first, as renet counts them (it credits no more than the need)."""
-    worst = max(
-        ((leg_disk_need(leg), area, leg) for area, leg in legs),
-        key=lambda t: t[0],
-        default=None,
-    )
-    if worst is None or worst[0] == 0:
+    """ "" when every fleet among `legs` fits `disk_dir`, else renet's own refusal for the leg shortest of room, with the cleanup hint. `free` is the bytes available there and `reclaim` the allocated bytes of each VM's old system and ceph disks there, by VM id: a leg is credited only the disks of the VMs its `ops up --force` recreates, as renet counts them (`reclaimedDiskBytes(created)`, no more than the need). Crediting every VM disk in the directory admitted the 2026-12-14 k8s-multinode run that renet then refused (55.4 GiB free, 22.9 GiB of its own disks, 86.0 GiB needed)."""
+    short: tuple[int, int, int, str, trigger.Leg] | None = None
+    for area, leg in legs:
+        need = leg_disk_need(leg)
+        if need == 0:
+            continue
+        credit = min(sum(reclaim.get(vm, 0) for vm in leg_vm_ids(leg)), need)
+        gap = need - free - credit
+        if gap > 0 and (short is None or gap > short[0]):
+            short = (gap, need, credit, area, leg)
+    if short is None:
         return ""
-    need, area, leg = worst
-    credit = min(reclaim, need)
-    if free + credit >= need:
-        return ""
+    _gap, need, credit, area, leg = short
     return (
         "Refusing to start: VM disk directory %s has %.1f GiB free, and the VM disks `ops up --force` replaces free %.1f GiB more, but %s/%s needs about %.1f GiB (short by %.1f GiB)."
         " Free space there (`%s`, delete stale rediacc VM disks and images) or set REDIACC_VM_DISK_DIR to a larger disk-backed directory; the leg's e2e setup would refuse the same way after the earlier phases had run."
@@ -1396,20 +1418,23 @@ class Host:
         """The text of /proc/mounts; an unreadable file raises OSError for the caller to name."""
         return pathlib.Path("/proc/mounts").read_text()
 
-    def disk_space(self, disk_dir: str) -> tuple[int, int]:
-        """(bytes available at `disk_dir`, allocated bytes of the VM system and ceph disks under it): the free space is read at the nearest existing parent, as renet does (`inspectFilesystem`), and the disks are the ones `reclaimedDiskBytes` credits."""
+    def disk_space(self, disk_dir: str) -> tuple[int, dict[int, int]]:
+        """(bytes available at `disk_dir`, allocated bytes of the VM system and ceph disks under it by VM id): the free space is read at the nearest existing parent, as renet does (`inspectFilesystem`), and the disks are the ones `reclaimedDiskBytes` credits (`RECLAIM_FILE`)."""
         probe = pathlib.Path(disk_dir)
         while not probe.exists() and probe != probe.parent:
             probe = probe.parent
         stat = os.statvfs(probe)
-        reclaim = 0
+        reclaim: dict[int, int] = {}
         # `os.walk` skips a directory it cannot read and goes on, and a file that vanishes or cannot be stat'ed is skipped alone, so one OSError never ends the count (a short count refuses a fleet that fits).
         for dirpath, _dirs, names in os.walk(disk_dir):
             for name in names:
-                if not name.startswith(RECLAIM_PREFIXES):
+                match = RECLAIM_FILE.match(name)
+                if not match:
                     continue
                 with contextlib.suppress(OSError):
-                    reclaim += (pathlib.Path(dirpath) / name).stat().st_blocks * 512
+                    vm = int(match.group(1))
+                    blocks = (pathlib.Path(dirpath) / name).stat().st_blocks * 512
+                    reclaim[vm] = reclaim.get(vm, 0) + blocks
         return stat.f_bavail * stat.f_frsize, reclaim
 
     def now(self) -> float:
