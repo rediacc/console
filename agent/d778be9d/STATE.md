@@ -1,26 +1,14 @@
-## SESSION d778be9d 2026-12-15T23:19:21Z
-
-## Now (2026-12-16T00:15Z, operator away since 2026-12-15T16:59Z)
-Branch 1121-1, main checkout. Draining through lease writers and the land queue. Disk 85 GB free.
-
-## Delegated
-- a841a91eec3bdc9ad (#842f9589, also #138c1636 #6c1970e6): why the bench preview Worker never holds 3 ready probes in the ring release (log /tmp/d778-benchrel.log). Owns .ci/rediacc_ci/deploy/release_preview.py, release/rings_run.py and their tests. Accept: red-first probe test, floor rc 0, queued.
-
-## Overnight
-- Landed tonight: six-area repair 3a63ee269d, landing-wait lease 1536 (direct land; post-land narrow check rc 1 equals its base rc 1, confirm at next ci:quick, #245d2e43), ring/preview fixes aba3c9aef7 fd954a5543 e992ba4648, edge preview keys 6762ff69d8, allowlist gate 076ddab30f 0c61b5b7de c6527a6391, land-queue repair message 667291eb37, author map a5243b42be 1831864a91, held-lease judge 23e0040af0 97ffa57a49, bao-map registry 88b9e92828, ai-lab sim rerun recorded 26c1d7d + gitlink 24e9f95c0e (backup ~/.cache/rediacc/ai-lab-sim-backup-20261215T2250Z).
-- Queued: guard shellscan scope 2152, survey vm 2149, sim --record 2151, reseed-before-floor 2160, report-key deploys 2161, ai-lab leases 2157-2159, many refreshed leases (2123-2156).
-- Disk: gc --slim freed ~95 GB at 18:55Z; docker prune not run (item closed).
-- Parked [?]: #8d795b15 DORA addendum clause 8, DEFAULT soften, NOT-BEFORE 2026-12-16T08:00Z.
-
-## Owed ticks
-- After landing: review marks for lease 1743/1744 findings; plan boxes of the bench enterprise-proof receipts (e613a81c e7bbd418 04a463e2) once the bench cycle records them; `worklist.py --box-audit d778be9d --live-owed`.
-
-## Big pieces
-- Bench: once the preview readiness fix lands, rerun `./run.sh enterprise release --bench --version 4.0.1 --resume 4.0.1 --company c64d6ccd914178035`, release acme (cd33be6e4c499a226), then `./run.sh worktree proof cycle --me d778be9d --targets bench` with `--protected-stop-asked ASKED:2026-12-15T10:34Z` before 2026-12-16T10:34Z.
-- Held: 1451 until 1436; 1555 until 1735; 1601/1665 until 1706 (after 1705); 1717 until 1741; 1730 until 1627; 1566 cyber; 1707/1140/1687 never.
-- Tip reds: guard line budgets (#a7ea4010), lane budget (#d2811362), detect-wasm digest (lease 1738), unformatted files from other sessions.
+## SESSION d778be9d 2026-12-15T23:42:50Z
 
 ## Next action
-1. On the readiness writer's report: spot-check, confirm the entry, rerun the bench release and proof cycle.
-2. Route each new land-queue deferral to its author by SendMessage; refresh fixes slimmed-lease reds until entry 2160 lands.
-3. writers-now every 20 min; keep wl_wake armed.
+Spot-check the queued land entries 2162 (bench preview fix 83763e56c2) and 2163 (verify-changed one-hop fix 8e30deff64); once 2162 lands run `./run.sh enterprise release --bench --version 4.0.1 --resume 4.0.1 --company c64d6ccd914178035`, release acme cd33be6e4c499a226, then `./run.sh worktree proof cycle --me d778be9d --targets bench --protected-stop-asked ASKED:2026-12-15T10:34Z` BEFORE 2026-12-16T10:34Z; tick e613a81c e7bbd418 04a463e2 when VERIFIED.
+
+## Big pieces
+Bench enterprise proof (above). Land queue (~two dozen entries): route each deferral to its author by SendMessage. Holds: 1601+1665 until lease 1705; 1451 until 1436; 1555 until 1735; 1717 until 1741; 1730 until 1627; 1566 is cyber's.
+
+## Owed ticks
+tickable-now: PLAN-sma-foundation.md#14eb66ca PLAN-sma-foundation.md#45753a03 PLAN-local-load-github-feed.md#83d449c6 PLAN-local-load-github-feed.md#441d34c4 PLAN-ciquick-cpu.md#81e84eee PLAN-box-lease-binding.md#6f895332 PLAN-cf-token-hardening.md#b7f42c74 
+live-owed: PLAN-run-animations.md#455c78fe PLAN-sma-content-translation.md#8b5fd124 PLAN-chat-surface.md#206b82c9 PLAN-sma-foundation.md#21276730 PLAN-fu-detection.md#45f783c6 PLAN-sma-command-knowledge.md#cf6c3bef PLAN-fu-security-now.md#08d3c558 PLAN-sma-onprem-ai.md#63d8d2c6 PLAN-sma-onprem-ai.md#dc6c218c PLAN-sma-onprem-ai.md#b012f55d PLAN-route-selftests-through-controls-lib.md#e90e4478 PLAN-route-selftests-through-controls-lib.md#8f96be7d PLAN-route-selftests-through-controls-lib.md#f50b0c6b PLAN-cli-approval-tap.md#d6743a28 PLAN-cli-approval-tap.md#eb8d4771 PLAN-ai-security-fixes-mobile.md#29184be1 PLAN-ai-security-fixes-mobile.md#e20fd178 PLAN-settings-ui-migration.md#b6fbfb36 PLAN-writer-chains-and-floor.md#7ae9c250 PLAN-writer-chains-and-floor.md#595e4cd4 PLAN-machine-access-approvals.md#2e537492 PLAN-machine-access-approvals.md#928bb627 PLAN-machine-access-approvals.md#5a1d9992 PLAN-machine-access-approvals.md#b588ae60 PLAN-machine-access-approvals.md#eda27f9c PLAN-sma-security-first.md#84f5abfb PLAN-sma-executor-cost.md#31dac543 PLAN-sma-executor-cost.md#1b41043d PLAN-sma-byo-relay.md#77c3dafb PLAN-openbao-migration.md#ff609af5 PLAN-openbao-migration.md#f73dfd6b PLAN-app-chrome.md#44fab1ab PLAN-ciquick-cpu.md#c71522b8 PLAN-ui-defect-classes.md#91d0fc23 PLAN-vscode-browser-exposure.md#991eacb0 PLAN-ui-findings-docs-proof.md#7cdf3f27 PLAN-enterprise-tenants.md#5f5ca7ff PLAN-rmcp-agent-grants.md#05121adc PLAN-rmcp-agent-grants.md#6a8d35a0 PLAN-csi-staging-redesign.md#5dba6edc PLAN-preview-signer.md#b312ee25 PLAN-canary-on-clusters.md#179cb8b9 PLAN-cloud-inventory.md#fa0e72fd PLAN-cf-token-hardening.md#68c3e4cb PLAN-rmcp-decide.md#795eb35a PLAN-rmcp-local-mcp.md#6beaba55 PLAN-cncf-conformance.md#d35de403 PLAN-tooling-speed.md#89a8fc86 PLAN-health-checks-local.md#85f55665 PLAN-silent-failure-sweep.md#e498feca PLAN-jobs-backup-real-machine-tests.md#fe5245eb 
+
+## Overnight
+Away since 2026-12-15T16:59Z. Landed: 076ddab30f 0c61b5b7de c6527a6391 667291eb37 a5243b42be 6762ff69d8 1831864a91 88b9e92828 23e0040af0 97ffa57a49 24e9f95c0e. Parked #8d795b15 DORA clause 8, DEFAULT soften, NOT-BEFORE 2026-12-16T08:00Z.
