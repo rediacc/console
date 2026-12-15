@@ -224,11 +224,22 @@ def _directory_may_split(word):
     return False
 
 
-def _may_be_git(run_):
+def _binds_dollar_zero(cmd):
+    """Does a shell in `cmd` run a `-c` payload, which binds `$0` to the word after it (review f8f468d7.1)?"""
+    return any(
+        shellscan._base(r.name) in shellscan.SHELL_NAMES
+        and shellscan._shell_payload(list(r.argv))[0] == "c"
+        for r in shellscan.every_run(cmd)
+    )
+
+
+def _may_be_git(run_, cmd=None):
     """Is `run_` a git run, or one whose program name the walk cannot know? `W=$(echo git); $W worktree add x` and `"$G" worktree add x` ran with rc 0 while only a literal or resolved `git` was walked (#91fcb384), so a name holding an unresolved expansion is judged as git by every walk that reads git runs, unless its last path part is literal and not `git` and its directory cannot split (#e262d96e, review 8be36133.1). A name typed nowhere on the line (the walk resolved it from a known value) keeps the plain reading."""
     if run_.name.rsplit("/", 1)[-1] == "git":
         return True
-    if run_.name == "$0" and "lease_weight" in (run_.via or ()):
+    # A script re-running itself through the memory-cap wrapper (`"$0" "$@"`, run.sh) names its own path; only a `-c` payload binds `$0` to a word of its caller's choosing.
+    lw = run_.name == "$0" and "lease_weight" in (run_.via or ())
+    if lw and cmd is not None and not _binds_dollar_zero(cmd):
         return False
     name = _with_assigned_values(run_, run_.name)
     _head, slash, last = name.rpartition("/")
@@ -246,7 +257,7 @@ def runs_lease_verb(cmd):
     """Does `cmd` run a `git worktree` verb in LEASE_VERBS that names a lease tree? Judged by run, so an `echo` or a commit message naming the command is an argument and stays allowed."""
     names = None
     for run_ in shellscan.every_run(cmd):
-        if not _may_be_git(run_):
+        if not _may_be_git(run_, cmd):
             continue
         # A variable the walk knows a literal for is the word bash runs (#3dc774ff): `w=worktree; git $w remove .claude/worktrees/x` and `v=remove; git worktree $v ...` ran with rc 0 before.
         argv = [_with_assigned_values(run_, w) for w in run_.argv]
@@ -308,7 +319,7 @@ def runs_landing_verb(cmd, base, landings, same_store=None):
     if not landings:
         return False
     for run_ in shellscan.every_run(cmd):
-        if not _may_be_git(run_):
+        if not _may_be_git(run_, cmd):
             continue
         argv = [_with_assigned_values(run_, w) for w in run_.argv]
         at, _ = shellscan._git_verb_at(argv)
@@ -336,7 +347,7 @@ _git_aliases = _repo_scope.git_aliases
 def runs_worktree_add(cmd, depth=0):
     """Does `cmd` run `git worktree add` through a word bash expands: a known variable, an alias the run sets, or a verb whose value the walk cannot know beside text that names the phrase?"""
     for run_ in shellscan.every_run(cmd):
-        if not _may_be_git(run_):
+        if not _may_be_git(run_, cmd):
             continue
         argv = [_with_assigned_values(run_, w) for w in run_.argv]
         at, _ = shellscan._git_verb_at(argv)
@@ -1043,6 +1054,17 @@ def _open_only(cmd):
     return {t for op, t in redirects if op == "<>"} - {t for op, t in redirects if op != "<>"}
 
 
+LEASE_WEIGHT_TAIL = os.path.join(".ci", "rediacc_ci", "dev", "lease_weight.py")
+
+
+def _repo_lease_weight(path):
+    """Is `path` the repository's own memory-cap wrapper, tracked and unchanged (review f8f468d7.3)? A script that only shares its name is judged like any other."""
+    try:
+        return path.endswith(os.sep + LEASE_WEIGHT_TAIL) and shellscan._tracked_unchanged(path)
+    except OSError:
+        return False
+
+
 def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
     """`(clause, appended)` for the script `run_` runs from one of `targets` (with `run_` None, a file some run of `cmd` reads on stdin, every run counted): `clause` names the first earlier run of `cmd` that may write it with bytes the walk does not know (None when none does), and `appended` says an earlier run appends to it, so the bytes that run are the disk's text followed by what `shellscan._written_scripts` recorded.
 
@@ -1106,7 +1128,7 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
             return _clause(prior), False
         own = shellscan.script_target(prior, cwd, cmd)
         # The memory-cap wrapper names the command it launches in its own argv, which is that command's run to judge, not a rewrite of it.
-        if own is None or own in targets or os.path.basename(own) == "lease_weight.py":
+        if own is None or own in targets or _repo_lease_weight(own):
             continue
         words = [*prior.argv, *(prior.xargv or ())]
         if any(os.path.basename(w) in names for w in words if "/" in w or w in names):

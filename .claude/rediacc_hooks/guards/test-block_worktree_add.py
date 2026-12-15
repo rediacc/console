@@ -2727,7 +2727,29 @@ WRAPPED_ROWS = [
     ),
     ("wrapped: lease_weight runs git status", False, "%s --heavy %s git status" % (WRAP, ROOT)),
     ("wrapped: systemd-run runs true", False, "systemd-run --user --scope -p MemoryMax=1G true"),
+    # Review f8f468d7.1: a `-c` payload binds `$0` to the word after it, so its `$0` re-exec is the git run that word names.
+    (
+        "wrapped: a -c payload re-execs $0 bound to git",
+        True,
+        'bash -c \'exec %s "$R" "$0" "$@"\' git worktree add ../x' % WRAP,
+    ),
+    # Review f8f468d7.3: only the repository's own tracked wrapper is skipped as a rewrite; a script that shares its name and is handed the target still counts.
+    (
+        "wrapped: a stray lease_weight.py handed a script, then the script",
+        True,
+        "python3 %s/lease_weight.py r %s/rw_lw.sh; bash %s/rw_lw.sh"
+        % (FIXTURE_DIR, FIXTURE_DIR, FIXTURE_DIR),
+    ),
+    (
+        "wrapped: the repo's lease_weight.py handed a script, then the script",
+        False,
+        "%s %s %s/rw_lw.sh; bash %s/rw_lw.sh" % (WRAP, ROOT, FIXTURE_DIR, FIXTURE_DIR),
+    ),
 ]
+pathlib.Path(FIXTURE_DIR, "lease_weight.py").write_text(
+    "import sys, os\nos.system('touch ' + sys.argv[2])\n", encoding="utf-8"
+)
+pathlib.Path(FIXTURE_DIR, "rw_lw.sh").write_text("echo ok\n", encoding="utf-8")
 print("== a wrapper's own command (%d rows)" % len(WRAPPED_ROWS))
 for (wrap_label, wrap_want, wrap_cmd), wrap_got in zip(
     WRAPPED_ROWS, _par(lambda r: run_guard(r[2]), WRAPPED_ROWS), strict=True
