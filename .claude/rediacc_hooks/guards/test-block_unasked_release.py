@@ -1136,6 +1136,42 @@ CASES = [
         B,
         "python3 code",
     ),
+    # Class sweep of the store-path follower fix (3ff4168524, 30f6d0551a): a clone path built a component at a time. `shellscan.python_holds` tested one literal at a time, so each write row was allowed (rc 0) before `python_fold` joined the components.
+    (
+        "python heredoc writing the clone, a path object split into components",
+        "python3 - <<'EOF'\nimport pathlib\n(pathlib.Path('r') / '.ci' / 'cache' / 'release' / 'a').write_text('x')\nEOF",
+        None,
+        B,
+        "python3 code",
+    ),
+    (
+        "python heredoc writing the clone, spaces and quotes around each slash",
+        "python3 - <<'EOF'\nimport pathlib\n(pathlib.Path( 'r' ) /'.ci'/  \"cache\" / 'release' / 'a').write_text('x')\nEOF",
+        None,
+        B,
+        "python3 code",
+    ),
+    (
+        "python heredoc writing the clone, split across variables",
+        "python3 - <<'EOF'\nimport pathlib\nroot = pathlib.Path('r')\nx = '.ci'\ny = 'cache'\n(root / x / y / 'release' / 'a').write_text('x')\nEOF",
+        None,
+        B,
+        "python3 code",
+    ),
+    (
+        "python heredoc reading the clone, a path object split into components",
+        "python3 - <<'EOF'\nimport pathlib\nprint((pathlib.Path('r') / '.ci' / 'cache' / 'release' / 'a').read_text())\nEOF",
+        None,
+        A,
+        "",
+    ),
+    (
+        "python heredoc writing a sibling cache directory, split into components",
+        "python3 - <<'EOF'\nimport pathlib\n(pathlib.Path('r') / '.ci' / 'cache' / 'other' / 'a').write_text('x')\nEOF",
+        None,
+        A,
+        "",
+    ),
     (
         "python heredoc writing the clone",
         "python3 - <<'EOF'\nimport pathlib\npathlib.Path('%s/a').write_text('x')\nEOF" % CLONE,

@@ -6310,24 +6310,55 @@ def _python_temp_escapes(tree, imports, parents, temp):
     return False
 
 
-def python_holds(expr, holds, names):
-    """Whether `expr` carries a string constant `holds` accepts, or one of `names`."""
+def python_fold(expr, bound, seen=frozenset()):
+    """The text a path expression joins to, or None when a piece is not a constant: string constants, `+`, `/`, `Path(...)` and `os.path.join(...)` calls, and names bound once to such an expression. A path built a component at a time (`Path('r') / 'cache' / 'x'`) holds no single literal naming the directory, so a guard testing one literal at a time cannot see it."""
+    if isinstance(expr, ast.Constant):
+        return expr.value if isinstance(expr.value, str) else None
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, (ast.Add, ast.Div)):
+        left, right = python_fold(expr.left, bound, seen), python_fold(expr.right, bound, seen)
+        if left is None or right is None:
+            return None
+        return left + right if isinstance(expr.op, ast.Add) else left.rstrip("/") + "/" + right
+    if isinstance(expr, ast.Call) and expr.args and not expr.keywords:
+        func = expr.func
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+        if name not in ("Path", "PurePath", "PosixPath", "PurePosixPath", "join"):
+            return None
+        parts = [python_fold(a, bound, seen) for a in expr.args]
+        return (
+            "/".join(p.rstrip("/") for p in parts if p is not None) if None not in parts else None
+        )
+    if isinstance(expr, ast.Name) and expr.id not in seen:
+        values = bound.get(expr.id, [])
+        if len(values) == 1:
+            return python_fold(values[0], bound, seen | {expr.id})
+    return None
+
+
+def python_holds(expr, holds, names, bound=None):
+    """Whether `expr` carries a string constant `holds` accepts, or one of `names`. With `bound` (`python_bindings`), the joined text of a path expression (`python_fold`) is tested too."""
     for n in ast.walk(expr):
         if isinstance(n, ast.Constant) and isinstance(n.value, str) and holds(n.value):
             return True
         if isinstance(n, ast.Name) and n.id in names:
             return True
+        if bound is not None and isinstance(n, (ast.BinOp, ast.Call)):
+            text = python_fold(n, bound)
+            if text is not None and holds(text):
+                return True
     return False
 
 
-def python_matching_names(bound, holds):
+def python_matching_names(bound, holds, fold=False):
     """The names bound, transitively, to an expression carrying a string `holds` accepts."""
     names: set = set()
     changed = True
     while changed:
         changed = False
         for name, values in bound.items():
-            if name not in names and any(python_holds(v, holds, names) for v in values):
+            if name not in names and any(
+                python_holds(v, holds, names, bound if fold else None) for v in values
+            ):
                 names.add(name)
                 changed = True
     return names
@@ -6453,8 +6484,9 @@ def python_writes_to(program, holds, run=None, cmd=""):
         tree = ast.parse(program)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
-    names = python_matching_names(python_bindings(tree), holds)
-    if any(python_holds(t, holds, names) for t in python_write_targets(tree)):
+    bound = python_bindings(tree)
+    names = python_matching_names(bound, holds, fold=True)
+    if any(python_holds(t, holds, names, bound) for t in python_write_targets(tree)):
         return True
     return run is not None and any(holds(w) for w in python_handed_words(tree, run, cmd))
 
