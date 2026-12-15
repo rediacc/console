@@ -5607,14 +5607,15 @@ def test_the_stop_hook_and_the_hold_command_share_one_landing_mark():
     assert not hook.LANDED_MARK_RE.search("chore: tidy")
 
 
-def test_bb6_land_all_wires_the_judge_for_its_lease_with_the_landings_accepts(
+def test_bb6_land_all_wires_the_judge_for_its_lease_and_session(
     landing, monkeypatch, capsys, stub_box_judge
 ):
     lease_commit(landing.tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
     rc, out, _seen = land_all_in_process(landing.repo, monkeypatch, capsys)
     assert rc == 0, out.out + out.err
     assert [(me, lid) for me, lid, _accepts in stub_box_judge] == [("feedface", LAND_ID)]
-    assert isinstance(stub_box_judge[0][2], list), "the judge is handed the landing's accept rows"
+    # The accept rows themselves (a `Plan-Box: none` commit has none) are asserted in test_dev_worktree_land_run.py.
+    assert isinstance(stub_box_judge[0][2], list)
 
 
 def test_bb6_land_batch_wires_the_judge_per_green_lease_and_none_for_the_red_one(
