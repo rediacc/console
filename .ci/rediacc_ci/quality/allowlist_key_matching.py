@@ -52,6 +52,14 @@ TS_SUBSTRING = re.compile(
 )
 
 
+def _keyish(arg: str) -> bool:
+    """Is `arg` a name that holds an allowlist key? A one-letter stem (`t`, `k`) counts only as the whole name, since a prefix test on it would claim `text` and `target`; an ALL-CAPS name is a module constant, not a loop variable over entries."""
+    if arg.isupper():
+        return False
+    name = arg.lower()
+    return name in TS_KEYISH or any(name.startswith(k) for k in TS_KEYISH if len(k) > 1)
+
+
 def ts_substring_matches(src: str) -> list[str]:
     """`<textish>.includes(<keyish>)` in a file that reads an allowlist.
 
@@ -64,7 +72,7 @@ def ts_substring_matches(src: str) -> list[str]:
             continue  # a comment is not code -- the same trap this repo has paid for twice
         for m in TS_SUBSTRING.finditer(line):
             recv, op, arg = m.group(1), m.group(2), m.group(3)
-            if arg.lower().startswith(TS_KEYISH):
+            if _keyish(arg):
                 out.append(
                     f"line {i}: `{recv}.{op}({arg})` matches an allowlist entry by substring"
                 )
@@ -160,6 +168,18 @@ def selftest() -> int:
     ck(
         "CONTROL: a jsdoc line describing it is not code either",
         ts_substring_matches(" * An entry matches when url.includes(token) is true.") == [],
+    )
+    ck(
+        "CONTROL: an ALL-CAPS constant is not a key (verify-changed.test.ts: line.includes(T))",
+        ts_substring_matches("ok = summary.line.includes(T);") == [],
+    )
+    ck(
+        "CONTROL: a name merely starting with a one-letter stem is not a key",
+        ts_substring_matches("if (line.includes(target)) return;") == [],
+    )
+    ck(
+        "the key stem still counts as a whole name and as a longer prefix",
+        len(ts_substring_matches("ok = line.includes(t) || raw.includes(tokens);")) == 2,
     )
     return bad
 
