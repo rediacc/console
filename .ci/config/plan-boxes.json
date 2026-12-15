@@ -2113,8 +2113,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 26,
-      "done": 6,
+      "open": 25,
+      "done": 7,
       "open_sigs": [
         "08302dcd",
         "0e505fa6",
@@ -2140,7 +2140,6 @@
         "a04052f3",
         "ac612620",
         "d7b6f453",
-        "f7b07ace",
         "fc494267"
       ],
       "done_sigs": [
@@ -2149,7 +2148,8 @@
         "91235121",
         "9f283e83",
         "b7639a68",
-        "c0384c17"
+        "c0384c17",
+        "f7b07ace"
       ]
     },
     "agent/plans/PLAN-drain-throughput.md": {
