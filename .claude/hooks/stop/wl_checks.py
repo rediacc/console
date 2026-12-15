@@ -4088,7 +4088,7 @@ def _never_held(root):
 
 
 def _until_held(root):
-    """`{lease id: clause}` for the leases held until a clause (`worktree hold --until`), so the judge reads them as waiting on that clause; empty when the holds do not read."""
+    """`{lease id: clause}` for the leases under a readable hold that waits on something: an `until` clause (`worktree hold --until`), else the item it is held behind (`--item`), so the judge reads them as waiting on that; a never hold and a broken one are left out, and the map is empty when the holds do not read."""
     import wl_worktrees
 
     try:

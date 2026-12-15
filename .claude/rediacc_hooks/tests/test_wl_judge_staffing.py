@@ -25,6 +25,7 @@ from rediacc_hooks.tests import wlfix
 
 J = wlfix.import_wl("wl_judge")
 CK = wlfix.import_wl("wl_checks")
+WT = wlfix.import_wl("wl_worktrees")
 M = wlfix.import_wl("worklist_messages")
 
 ME = wlfix.ME
@@ -407,6 +408,23 @@ def test_a_land_lease_held_until_a_clause_is_held_not_unstaffed():
     assert got["5a5a5a5a"]["status"] == "land-held", got
     assert got["5a5a5a5a"]["held_until"] == "lease:d778be9d-1436"
     assert "NOT STAFFED" not in J._STAFFING_WORDS["land-held"]
+
+
+def test_until_held_reads_until_and_item_holds_and_leaves_never_and_broken_out(monkeypatch):
+    holds = {
+        "d778be9d-1": {"until": "lease:d778be9d-2", "never": False},
+        "d778be9d-3": {"item": "f5ffaef9", "never": False},
+        "d778be9d-4": {"never": True, "by": "commit:abc"},
+        "d778be9d-5": {"until": "lease:d778be9d-6", "broken": True},
+        "d778be9d-7": {"never": False},
+    }
+    monkeypatch.setattr(WT, "read_world", lambda _root: {"holds": holds})
+    assert CK._until_held("/x") == {
+        "d778be9d-1": "lease:d778be9d-2",
+        "d778be9d-3": "f5ffaef9",
+    }
+    monkeypatch.setattr(WT, "read_world", lambda _root: (_ for _ in ()).throw(OSError("gone")))
+    assert CK._until_held("/x") == {}
 
 
 def test_control_a_lease_not_held_never_stays_unqueued():
