@@ -3268,3 +3268,13 @@ def test_enqueue_itself_reduces_a_path_id(common):
 @pytest.fixture
 def spawned_none():
     return lambda _c: None
+
+
+def test_set_aside_ids_forgets_a_lease_queued_again_after_its_deferral(common):
+    """a1701385.2: a later enqueue of the id clears the older deferral, so the new entry holds it."""
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None)
+    lq._append(common, {"event": "start", "n": 1, "at": "t"})
+    lq._append(common, {"event": "deferred", "n": 1, "id": "a-1", "why": "floor red", "at": "t"})
+    assert lq.set_aside_ids(common) == {"a-1"}
+    lq._append(common, {"event": "enqueue", "n": 2, "ids": ["a-1"], "me": "one"})
+    assert lq.set_aside_ids(common) == set()
