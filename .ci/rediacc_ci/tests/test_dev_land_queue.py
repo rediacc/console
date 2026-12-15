@@ -744,6 +744,7 @@ def test_repair_flag_on_an_area_not_open_is_refused_with_the_open_list(common, c
 
 def test_repair_flag_with_a_comma_list_says_it_takes_one_area(common, capsys):
     """A comma list of open areas is refused for being a list, not as "nothing to repair" (2026-12-15: lease 1729 repairs six areas and was told the open areas held nothing)."""
+    _plant_records(common, "loc-1", "a-1")
     open_area(common, "pkg:packages/www", "pkg:packages/cli")
     assert (
         lq.cmd_queue(
