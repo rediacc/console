@@ -1667,14 +1667,13 @@ def test_the_plan_box_pool_leaves_sys_path_as_it_found_it(monkeypatch) -> None:
     assert sys.path == before
 
 
-def test_the_plan_box_pool_restores_sys_path_when_the_import_fails(monkeypatch) -> None:
-    # Review 5870a8d9.2: the `finally` that removes ROOT/.ci runs on the failing import too.
-    def boom(name):
-        raise ImportError(name)
-
-    monkeypatch.setattr(sys, "path", [p for p in sys.path if p != str(BT.ROOT / ".ci")])
+def test_the_plan_box_pool_leaves_sys_path_alone_when_the_load_fails(monkeypatch) -> None:
+    # Review 5870a8d9.2: a failing load raises ImportError and still leaves sys.path as found (the tip's loader never touches it).
+    monkeypatch.delitem(sys.modules, "rediacc_ci.core_lease", raising=False)
+    monkeypatch.setattr(
+        BT.importlib.util, "spec_from_file_location", lambda *_args, **_kwargs: None
+    )
     before = list(sys.path)
-    monkeypatch.setattr(BT.importlib, "import_module", boom)
     with pytest.raises(ImportError):
         BT.plan_box_workers()
     assert sys.path == before
