@@ -28,6 +28,11 @@ def _launched(cmd):
         ("systemd-run --user git status", "git", ["status"], "systemd-run", True),
         ("systemd-run --user -u myd git status", "git", ["status"], "systemd-run", True),
         ("systemd-run --working-directory=/x git status", "git", ["status"], "systemd-run", True),
+        # An unambiguous prefix of a long option is the option (review ca823ae9.4).
+        ("systemd-run --same-d npm run x", "npm", ["run", "x"], "systemd-run", False),
+        ("systemd-run --scop --setenv=A=1 git status", "git", ["status"], "systemd-run", False),
+        ("systemd-run --setenv A=1 git status", "git", ["status"], "systemd-run", True),
+        ("strace --outp /tmp/t.txt cat foo", "cat", ["foo"], "strace", False),
         ("strace -f -o /tmp/t.txt cat foo", "cat", ["foo"], "strace", False),
         ("strace -fo/tmp/t.txt -e trace=open -- cat foo", "cat", ["foo"], "strace", False),
         (
@@ -146,3 +151,21 @@ def test_text_past_the_nesting_cap_is_marked_unread(cmd, cut):
     assert shellscan.not_fully_read(cmd) is cut
     unknown = [w for w in shellscan.write_records(cmd, "/tmp") if w.how == "unknown" and not w.word]
     assert bool(unknown) is cut
+
+
+def _landings(cmd):
+    run = next(r for r in shellscan.every_run(cmd) if r.name == "strace")
+    return shellscan.output_landings(run)
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    ["strace --out=/tmp/t cat x", "strace --outp /tmp/t cat x", "strace --output=/tmp/t cat x"],
+)
+def test_a_strace_long_option_prefix_is_the_trace_file_write(cmd):
+    """review ca823ae9.3: getopt_long takes `--out`; the trace file is a write however the option is spelled."""
+    assert ("/tmp/t", "option") in _landings(cmd)
+
+
+def test_a_strace_run_naming_no_output_option_writes_nothing():
+    assert _landings("strace -f cat x") == []

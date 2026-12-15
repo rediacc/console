@@ -1262,6 +1262,28 @@ _SYSTEMD_RUN_VALUES = (
             "timer-property",
         )
     ),
+    frozenset(
+        (
+            "user",
+            "system",
+            "scope",
+            "same-dir",
+            "no-block",
+            "wait",
+            "pty",
+            "pipe",
+            "quiet",
+            "no-ask-password",
+            "remain-after-exit",
+            "collect",
+            "shell",
+            "send-sighup",
+            "no-pager",
+            "help",
+            "version",
+            "timer-property",
+        )
+    ),
 )
 _STRACE_VALUES = (
     "abeEIoOpPsSuUX",
@@ -1294,14 +1316,46 @@ _STRACE_VALUES = (
             "fault",
         )
     ),
+    frozenset(
+        (
+            "follow-forks",
+            "output-separately",
+            "detach-on-execve",
+            "daemonize",
+            "full",
+            "no-abbrev",
+            "stack-traces",
+            "stack-trace-frame-limit",
+            "instruction-pointer",
+            "syscall-times",
+            "relative-timestamps",
+            "absolute-timestamps",
+            "timestamps",
+            "summary",
+            "summary-only",
+            "successful-only",
+            "failed-only",
+            "failing-only",
+            "no-follow-forks",
+            "seccomp-bpf",
+            "debug",
+            "help",
+            "version",
+            "tips",
+            "oneline",
+            "print-pid",
+            "no-pager",
+        )
+    ),
 )
 _WRAP_LAUNCHERS = {"systemd-run": _SYSTEMD_RUN_VALUES, "strace": _STRACE_VALUES}
 
 
 def _wrapper_start(table, argv):
     """`(index of the command word, the option words, the options named)` for a `_WRAP_LAUNCHERS` argv, or None when it names no command. The options named are each long option's name and each short letter, never a value word (`-u myd` names `u`, not `d`)."""
-    letters, longs = table
+    letters, longs, flags = table
     named: set[str] = set()
+    words = list(argv)
     k = 0
     while k < len(argv) and argv[k].startswith("-") and argv[k] != "-":
         arg = argv[k]
@@ -1309,9 +1363,15 @@ def _wrapper_start(table, argv):
         if arg == "--":
             break
         if arg.startswith("--"):
-            name = arg[2:].split("=", 1)[0]
-            named.add(name)
-            if "=" not in arg and name in longs:
+            typed, eq, attached = arg[2:].partition("=")
+            # getopt_long takes any unambiguous prefix of a long option (review ca823ae9.3, .4): the name is read as every option it may be, a value is taken only when each of them takes one, and the word is rewritten to the full spelling so a reader of the options sees `--output=`.
+            every = longs | flags
+            hits = [typed] if typed in every else sorted(n for n in every if n.startswith(typed))
+            named.update(hits or [typed])
+            if len(hits) == 1 or "output" in hits:
+                words[k - 1] = "--" + ("output" if "output" in hits else hits[0]) + eq + attached
+            takes = bool(hits) and (all(n in longs for n in hits) or "output" in hits)
+            if not eq and takes:
                 k += 1
             continue
         for at, letter in enumerate(arg[1:], 1):
@@ -1319,7 +1379,7 @@ def _wrapper_start(table, argv):
             if letter in letters:
                 k += 0 if arg[at + 1 :] else 1
                 break
-    return (k, argv[:k], frozenset(named)) if k < len(argv) else None
+    return (k, words[:k], frozenset(named)) if k < len(argv) else None
 
 
 def _strace_pipes(argv):
