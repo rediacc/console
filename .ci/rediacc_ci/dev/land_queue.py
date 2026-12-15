@@ -155,6 +155,8 @@ FORWARDED_ENV_NAMES = ("CF_BREAK_GLASS", "COMMIT_POLICY_OK")
 FORWARDED_ENV_PREFIXES = ("REDIACC_ALLOW_",)
 THEN_TARGETS = ("vm", "bench", "hostinger")
 FLOOR_TIMEOUT = 3600
+# The deadline handed to verify-changed itself, a minute under the subprocess bound so its own NOT FINISHED report (naming the step that ran out) arrives before the kill.
+FLOOR_DEADLINE = FLOOR_TIMEOUT - 60
 # How many leases' floors of one batch run at the same time (`floor_reds`). Each floor is its own `lease_weight --heavy` scope (MemoryMax 40% of RAM, no queueing lock) and, with verify-changed's bounded pytest, about four xdist workers; the grant divided by four floors at once fill the heavy core pool without leaving the pane's own work starved, where one at a time made a batch of seven leases wait over an hour on floors alone (batch 1407, 17:03-17:45Z on 2026-12-11).
 FLOOR_WORKERS = max(1, core_lease.granted_cores() // 4)
 CANARY_TIMEOUT = 1800
@@ -1009,6 +1011,9 @@ def default_floor(tree):
             "tsx",
             "scripts/ci-runner/verify-changed.ts",
             "--changed",
+            # The floor's own deadline, inside the subprocess bound: without it verify-changed applies its 600 s default and a 7 to 12 minute floor ends rc=124 (2026-12-15: leases 1536, 1702 and 1713 deferred on that alone).
+            "--timeout",
+            str(FLOOR_DEADLINE),
         ],
         cwd=str(tree),
         capture_output=True,

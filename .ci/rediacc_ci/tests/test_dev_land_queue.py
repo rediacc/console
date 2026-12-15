@@ -3106,3 +3106,25 @@ def test_hold_areas_reads_every_area_of_a_hold_line_and_nothing_else():
     assert lq.hold_areas(_hold_line("x", "family:b")[len("deferred: lease x ") :]) == ["family:b"]
     assert lq.hold_areas("a.txt; its picks are taken back and the next lease goes on") is None
     assert lq.hold_areas("is held for #ab12cd34: metering waits") is None
+
+
+# The autouse fixture stubs default_floor; the real one is kept at import for the deadline test below.
+_REAL_DEFAULT_FLOOR = lq.default_floor
+
+
+def test_the_queued_floor_hands_verify_changed_its_own_deadline(monkeypatch, tmp_path):
+    """verify-changed's default deadline is 600 s; a queued floor ran 7 to 12 minutes and ended rc=124 on that default while the subprocess allowed an hour (2026-12-15, leases 1536, 1702, 1713). The floor now passes FLOOR_DEADLINE, under the subprocess bound."""
+    seen = {}
+
+    def fake_run(argv, **kwargs):
+        seen["argv"] = list(argv)
+        seen["timeout"] = kwargs.get("timeout")
+        return subprocess.CompletedProcess(argv, 0, "ok", "")
+
+    monkeypatch.setattr(lq.subprocess, "run", fake_run)
+    _REAL_DEFAULT_FLOOR(tmp_path)
+    argv = seen["argv"]
+    assert "--timeout" in argv
+    deadline = int(argv[argv.index("--timeout") + 1])
+    assert deadline == lq.FLOOR_DEADLINE
+    assert 600 < deadline < seen["timeout"]
