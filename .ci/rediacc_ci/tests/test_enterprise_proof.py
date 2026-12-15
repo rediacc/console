@@ -2052,3 +2052,15 @@ def test_signer_asks_the_fix_time_of_the_signer_fix_repository_and_says_when_it_
     assert rc == 0, lines
     assert (proof.SIGNER_FIX_REPO, proof.SIGNER_FIX_COMMIT) in lab.commit_asked
     assert any("current (basis: release label" in line for line in lines), lines
+
+
+def test_the_upload_time_stale_hint_names_the_edge_version_in_the_redeploy_command() -> None:
+    """A Worker that reports the edge version but was uploaded before the fix commit is already on the release, so the printed command is `enterprise reapply --deploy`, which `enterprise release` (it requires --version) cannot replace; only the id and company are left to fill in."""
+    lab = FakeLab(
+        uploaded={"account-cabc123": "2026-12-01T10:00:00Z"}, fix_time="2026-12-10T09:00:00+00:00"
+    )
+    rc, lines = run("signer", lab)
+    assert rc == 0, lines
+    skipped = [line for line in lines if line.startswith("skipped account-cabc123: signing:")]
+    assert len(skipped) == 1, lines
+    assert "`./run.sh enterprise reapply <id> --deploy --bao-path enterprise/<company> --bench`" in skipped[0]

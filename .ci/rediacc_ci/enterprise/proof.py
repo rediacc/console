@@ -121,7 +121,7 @@ SIGNER_FIX_COMMIT = "1a83aded"
 STALE_BY_UPLOAD_SKIP = (
     "its Worker was uploaded %s, before %s (the commit time of signer fix %s), so its answers describe "
     "older code even though it reports %s; redeploy it with "
-    "`./run.sh enterprise release --bench --company <id>` and run the proof again"
+    "`./run.sh enterprise reapply <id> --deploy --bao-path enterprise/<company> --bench` (the company already runs the edge version, so `enterprise release` has nothing to roll) and run the proof again"
 )
 # The bench region every bench company sits in, and the other bench signer region the bench form cuts first.
 BENCH_COMPANY_REGION = "eu"
