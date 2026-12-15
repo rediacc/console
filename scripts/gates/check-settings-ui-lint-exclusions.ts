@@ -372,7 +372,9 @@ export function lintMirror(
       JSON.stringify(strippedConfig(biome), null, 2)
     );
     fs.mkdirSync(path.join(mirror, 'biome-plugins'));
-    const grits = fs.readdirSync(path.join(root, 'biome-plugins')).filter((g) => g.endsWith('.grit'));
+    const grits = fs
+      .readdirSync(path.join(root, 'biome-plugins'))
+      .filter((g) => g.endsWith('.grit'));
     // Fewer plugins than the overrides name is a mirror that cannot fire: a lint of it would pass every exclusion as dead.
     if (grits.length < PLUGINS.length)
       return {

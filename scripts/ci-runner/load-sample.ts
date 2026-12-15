@@ -10,12 +10,7 @@ import os from 'node:os';
 export const LOAD_SAMPLE_MS = 30_000;
 
 export type LoadClass =
-  | 'ci-gate'
-  | 'lease-writer-pytest'
-  | 'land-queue-drainer'
-  | 'vm-qemu'
-  | 'claude-pane'
-  | 'other';
+  'ci-gate' | 'lease-writer-pytest' | 'land-queue-drainer' | 'vm-qemu' | 'claude-pane' | 'other';
 
 export interface LoadSeam {
   procRoot: string;
