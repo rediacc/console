@@ -46,7 +46,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { isSiteLocale, SITE_LOCALES } from '@rediacc/locales';
-import { type ControlCase, summarizeControls } from '../lib/controls.js';
+import { controlRecorder, summarizeControls } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -191,10 +191,7 @@ export function findConfigDivergence(
 }
 
 function selftest(): boolean {
-  const cases: ControlCase[] = [];
-  const check = (name: string, ok: boolean, detail = '') => {
-    cases.push({ name, ok, detail });
-  };
+  const { cases, check } = controlRecorder();
 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'locale-config-'));
   const CLEAN = {

@@ -47,9 +47,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { nameInputProblem } from '../ci-runner/input-hash';
 import { globToRegExp } from '../ci-runner/run';
+import { controlRecorder, summarizeControls } from '../lib/controls.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LOCK = path.join(REPO_ROOT, 'scripts', 'ci-runner', 'gates.lock.json');
@@ -197,10 +197,7 @@ function pathsOriginFindings(
 }
 
 function selftest(): number {
-  const cases: ControlCase[] = [];
-  const check = (name: string, ok: boolean): void => {
-    cases.push({ name, ok });
-  };
+  const { cases, check } = controlRecorder();
   const run = (
     entries: LockEntry[],
     tracked: string[],

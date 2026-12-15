@@ -56,7 +56,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { validateBlockerQuality } from '../lib/blocker-validator.js';
-import { type ControlCase, summarizeControls } from '../lib/controls.js';
+import { controlRecorder, summarizeControls } from '../lib/controls.js';
 import { parseRange, parseVersion, rangeAdmits } from '../lib/deps/shared.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { parseRegistry } from '../lib/pins/registry.js';
@@ -416,10 +416,7 @@ export function run(
 // ---- selftest ---------------------------------------------------------------------------
 
 function selftest(): number {
-  const cases: ControlCase[] = [];
-  const check = (name: string, ok: boolean): void => {
-    cases.push({ name, ok });
-  };
+  const { cases, check } = controlRecorder();
 
   check('overrideKeyName: plain', overrideKeyName('qs') === 'qs');
   check(

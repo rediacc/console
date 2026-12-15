@@ -59,7 +59,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_LOCALE, isSiteLocale, SITE_LOCALES } from '@rediacc/locales';
-import { type ControlCase, summarizeControls } from '../lib/controls.js';
+import { equalityRecorder, summarizeControls } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 import {
   baselineAdditions,
@@ -354,14 +354,7 @@ function loadBaseline(file: string): string[] {
  * that only runs behind a flag nothing passes is not a control.
  */
 function selftest(): boolean {
-  const cases: ControlCase[] = [];
-  const check = (name: string, actual: unknown, expected: unknown): void => {
-    cases.push({
-      name,
-      ok: JSON.stringify(actual) === JSON.stringify(expected),
-      detail: `expected ${JSON.stringify(expected)}\n        got      ${JSON.stringify(actual)}`,
-    });
-  };
+  const { cases, check } = equalityRecorder();
 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'locale-de-'));
   const write = (locale: string, obj: unknown): void => {

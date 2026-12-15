@@ -30,7 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { type ControlCase, summarizeControls } from '../lib/controls.js';
+import { equalityRecorder, summarizeControls } from '../lib/controls.js';
 import { excludeArgs } from '../lib/record-dirs.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -211,14 +211,7 @@ function trackedFiles(root: string): string[] {
 }
 
 function selftest(): void {
-  const cases: ControlCase[] = [];
-  const check = (name: string, actual: unknown, expected: unknown) => {
-    cases.push({
-      name,
-      ok: JSON.stringify(actual) === JSON.stringify(expected),
-      detail: `expected ${JSON.stringify(expected)}\n        got      ${JSON.stringify(actual)}`,
-    });
-  };
+  const { cases, check } = equalityRecorder();
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'locale-src-'));
   const w = (rel: string, body: string) => {
     fs.mkdirSync(path.join(root, path.dirname(rel)), { recursive: true });

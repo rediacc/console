@@ -51,9 +51,8 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { type ControlCase, runControls } from '../lib/controls.js';
-
 import { parseRdcCommand } from '../../packages/www/scripts/lib/cli-reference-catalog.js';
+import { controlRecorder, runControls } from '../lib/controls.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -331,10 +330,7 @@ const RULES: TutorialRule[] = [
 
 /** The control: each rule's planted defect must be found, and its clean twin must stay silent. */
 function selftest(): number {
-  const cases: ControlCase[] = [];
-  const check = (name: string, ok: boolean): void => {
-    cases.push({ name, ok });
-  };
+  const { cases, check } = controlRecorder();
   const board = (cmd: string, key = 'commandFull'): { file: string; json: unknown }[] => [
     { file: 'planted.json', json: { cards: [{ [key]: cmd }] } },
   ];
