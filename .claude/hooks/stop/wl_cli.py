@@ -3144,7 +3144,7 @@ def _land_holder_landed(worklist, worker):
         root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(str(worklist)))))
         lease_id = str(worker)[len(wl_leasehelp.LAND_WORKER_PREFIX) :]
         return LC.Reader(str(root)).count(lease_id)["state"] == LC.STATE_LANDED
-    except Exception:
+    except (ImportError, OSError, ValueError, KeyError, RuntimeError):
         return False
 
 
@@ -3271,7 +3271,7 @@ def _plan_boxes_cli(argv):
         sys.exit(2)
     rows = PB.read_progress(root)
     notes = PB.newest_notes(rows)
-    items = _plan_boxes_items(root) if notes else []
+    items = _plan_boxes_items() if notes else []
     now = C.utcnow()
     for _i, _raw, body, sig in boxes:
         cmap = PB.clause_map(root, base, sig, rows)
@@ -3284,10 +3284,10 @@ def _plan_boxes_cli(argv):
             print("  %s" % PB.note_line(note, now, wait))
 
 
-def _plan_boxes_items(root):
+def _plan_boxes_items():
     """The worklist records `--plan-boxes` ages an `item:` unblocker against; [] when the store does not read (the note then reads that item as moved, never as a hold)."""
     try:
-        return list(S.load(C.worklist_for(root), sync=False).items)
+        return list(S.load(C.worklist_for(C.project_start()), sync=False).items)
     except (OSError, ValueError, KeyError, RuntimeError):
         return []
 

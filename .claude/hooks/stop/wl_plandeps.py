@@ -110,13 +110,22 @@ def _find_proof_tiers(hook_file: pathlib.Path, cwd: pathlib.Path) -> pathlib.Pat
     )
 
 
+# The live tier's targets for a hook copy that sits in a tree without the map; test_wl_land_holder_landed.py holds it equal to the map's.
+DEFAULT_LIVE_TARGETS = ("hostinger", "vm", "bench")
+
+
 def _live_targets(
     hook_file: pathlib.Path | None = None, cwd: pathlib.Path | None = None
 ) -> tuple[str, ...]:
-    """The live tier's targets, read from proof-tiers.json (`surfaces.<name>.live`) in first-seen order, so a target the map gains is accepted without a second list to edit (the `vm` target left a hand-kept tuple stale). The map is found by `_find_proof_tiers`. An unreadable map is an error, never an empty tier."""
-    path = _find_proof_tiers(
-        hook_file or pathlib.Path(__file__).resolve(), cwd or pathlib.Path.cwd().resolve()
-    )
+    """The live tier's targets, read from proof-tiers.json (`surfaces.<name>.live`) in first-seen order, so a target the map gains is accepted without a second list to edit (the `vm` target left a hand-kept tuple stale). The map is found by `_find_proof_tiers`. A tree without the map reads `DEFAULT_LIVE_TARGETS`; an unreadable map is an error, never an empty tier."""
+    import wl_core
+
+    hook = hook_file or pathlib.Path(__file__).resolve()
+    try:
+        path = _find_proof_tiers(hook, cwd or pathlib.Path(wl_core.project_start()).resolve())
+    except FileNotFoundError:
+        # A copy of the hook directory in a tree that carries no proof-tiers.json (a fixture tree) has no map to read: the documented default stands in, and the cwd's repository is still never read across a repository boundary (`_find_proof_tiers`).
+        return DEFAULT_LIVE_TARGETS
     surfaces = json.loads(path.read_text(encoding="utf-8"))["surfaces"]
     return tuple(dict.fromkeys(t for s in surfaces.values() for t in s["live"]))
 
