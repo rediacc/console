@@ -2694,6 +2694,35 @@ def prune_units_to_manifests(units: dict[str, Any], root: Path) -> dict[str, Any
     return kept
 
 
+def latest_run_completed_at(computed: Mapping[str, Any]) -> str | None:
+    """The newest `updated_at` (ISO8601 Z) over the sampled completed PR-full runs, or None when the listing named none. `check-lane-budget.ts` check 5 reads it as `latest_pr_full_run_at`: a stamp newer than `refreshed_at` turns its stale-durations warning into a failure, so the field must be written whether or not the run's samples were usable."""
+    best: float | None = None
+    for run in computed.get("sampled_runs") or []:
+        if not isinstance(run, dict):
+            continue
+        text = run.get("updated_at")
+        try:
+            epoch = _iso_to_epoch(text) if isinstance(text, str) else None
+        except ValueError:
+            continue
+        if epoch is not None and (best is None or epoch > best):
+            best = epoch
+    if best is None:
+        return None
+    return datetime.fromtimestamp(best, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _stamp_latest_run_only(
+    path: Path, existing: Mapping[str, Any], latest: str | None, dry_run: bool
+) -> None:
+    """A refused refresh still records the newest completed PR-full run it saw, and touches no other field. A missing file is not created."""
+    if not latest or dry_run or not existing or existing.get("latest_pr_full_run_at") == latest:
+        return
+    path.write_text(
+        json.dumps({**existing, "latest_pr_full_run_at": latest}, indent=2) + "\n", encoding="utf-8"
+    )
+
+
 def refresh_lane_durations(
     path: Path,
     repo: str = DEFAULT_REPO,
@@ -2721,8 +2750,10 @@ def refresh_lane_durations(
             % (run.get("id"), run.get("created_at"), run.get("head_branch"), run.get("conclusion")),
             file=sys.stderr,
         )
+    latest_run = latest_run_completed_at(computed)
     stale = computed.get("stale_sample") or []
     if stale:
+        _stamp_latest_run_only(path, existing, latest_run, dry_run)
         for finding in stale:
             log.error("budget_report --refresh: %s" % finding)
         log.error(
@@ -2745,6 +2776,7 @@ def refresh_lane_durations(
         and not computed["gate_step_p90_seconds"]
         and not computed.get("variant_costs")
     ):
+        _stamp_latest_run_only(path, existing, latest_run, dry_run)
         log.error(
             "budget_report --refresh: matched nothing at all across %s; "
             "refusing to stamp refreshed_at on numbers nothing verified." % sample_size
@@ -2759,6 +2791,8 @@ def refresh_lane_durations(
     if "$comment" in existing:
         updated["$comment"] = existing["$comment"]
     updated["refreshed_at"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if latest_run:
+        updated["latest_pr_full_run_at"] = latest_run
     updated["concurrency"] = existing.get("concurrency", 20)
     # `jobs`, `job_p90_minutes` and `gate_step_p90_seconds` move on the evidence units move on (`refreshed_on_evidence`), and every entry a thin sample left alone is named.
     kept_on_thin: dict[str, list[str]] = {}

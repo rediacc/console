@@ -615,6 +615,51 @@ def test_refresh_lane_durations_refuses_a_stale_sample_and_leaves_the_file_alone
     assert path.read_text() == original
 
 
+def _sampled_runs(*stamps):
+    return [{"id": i, "updated_at": s, "conclusion": "failure"} for i, s in enumerate(stamps)]
+
+
+def test_refresh_stamps_the_newest_completed_pr_full_run(tmp_path):
+    path = tmp_path / "lane-durations.json"
+    path.write_text(json.dumps({"refreshed_at": "2026-01-01T00:00:00Z", "jobs": {}}))
+    compute = _fake_compute(
+        jobs={"quality-code": 1.0},
+        sampled_runs=_sampled_runs(
+            "2026-12-10T08:00:00Z", "2026-12-12T09:30:15Z", "2026-12-11T00:00:00Z"
+        ),
+    )
+    assert br.refresh_lane_durations(path, limit=10, compute=compute) == 0
+    assert json.loads(path.read_text())["latest_pr_full_run_at"] == "2026-12-12T09:30:15Z"
+
+
+def test_refresh_without_a_pr_full_run_leaves_the_stamp_absent(tmp_path):
+    path = tmp_path / "lane-durations.json"
+    path.write_text(json.dumps({"refreshed_at": "2026-01-01T00:00:00Z", "jobs": {}}))
+    compute = _fake_compute(jobs={"quality-code": 1.0}, sampled_runs=[])
+    assert br.refresh_lane_durations(path, limit=10, compute=compute) == 0
+    assert "latest_pr_full_run_at" not in json.loads(path.read_text())
+
+
+def test_a_refused_refresh_still_stamps_only_the_latest_run(tmp_path):
+    path = tmp_path / "lane-durations.json"
+    prior = {"refreshed_at": "2026-01-01T00:00:00Z", "concurrency": 20, "jobs": {"a": 1.0}}
+    path.write_text(json.dumps(prior))
+    compute = _fake_compute(
+        jobs={"quality-code": 1.0},
+        sampled_runs=_sampled_runs("2026-12-12T09:30:15Z"),
+        stale_sample=["run 0 is 28.2 day(s) old"],
+    )
+    assert br.refresh_lane_durations(path, limit=10, compute=compute) == 1
+    assert json.loads(path.read_text()) == {
+        **prior,
+        "latest_pr_full_run_at": "2026-12-12T09:30:15Z",
+    }
+    empty = _fake_compute(sampled_runs=_sampled_runs("2026-12-13T00:00:00Z"))
+    assert br.refresh_lane_durations(path, limit=10, compute=empty) == 1
+    assert json.loads(path.read_text())["latest_pr_full_run_at"] == "2026-12-13T00:00:00Z"
+    assert json.loads(path.read_text())["jobs"] == {"a": 1.0}
+
+
 def test_check_lane_durations_reports_a_stale_sample(tmp_path, capsys):
     path = tmp_path / "lane-durations.json"
     path.write_text(json.dumps({"jobs": {}, "units": {}}))
