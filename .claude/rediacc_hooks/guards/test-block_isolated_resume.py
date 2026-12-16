@@ -147,6 +147,27 @@ CASES = [
         ["BLOCKED"],
     ),
     (
+        "r6 a negation word earlier in the sentence does not exempt a new lease",
+        send(ISO, "No problem, cut a new lease for the follow-up."),
+        2,
+        ["new lease"],
+        [],
+    ),
+    (
+        "r7 a negation far ahead of the lease command does not exempt it",
+        send(ISO, "Not urgent at all but please run ./run.sh worktree lease for it."),
+        2,
+        ["new lease"],
+        [],
+    ),
+    (
+        "c7 a negation bound to the verb admits (do not cut)",
+        send(ISO, "Do not cut a new lease; keep working here."),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
         "c5 an agent the record does not know admits",
         send("a-stranger", "Works-In-Lease: d778be9d-1688"),
         0,
@@ -184,6 +205,33 @@ def check_cases():
         if problems:
             print("    %s\n    stderr: %s" % ("; ".join(problems), err.strip()[:900]))
     return fails
+
+
+def check_unreadable_record():
+    """ba8be7ff.1: a record that exists but cannot be read REFUSES with a stderr line; only a missing one admits."""
+    root = BASE / "unreadable"
+    (root / ".git").mkdir(parents=True, exist_ok=True)
+    syspath.on_sys_path(STOP)
+    st = importlib.import_module("wl_spawntrack")
+    (root / st.ISOLATED_REL).mkdir(parents=True, exist_ok=True)
+    rc, _o, err = drive(send(ISO, "Works-In-Lease: d778be9d-1688"), root)
+    missing = BASE / "missing"
+    (missing / ".git").mkdir(parents=True, exist_ok=True)
+    rc_missing, _o, err_missing = drive(send(ISO, "Works-In-Lease: d778be9d-1688"), missing)
+    ok = (
+        rc == 2
+        and "isolated-agents.jsonl" in err
+        and rc_missing == 0
+        and "BLOCKED" not in err_missing
+    )
+    print(
+        "%-78s %s"
+        % (
+            "u1 an unreadable record refuses, a missing one admits",
+            "ok" if ok else "*** FAIL *** rc %d/%d %s" % (rc, rc_missing, err[:300]),
+        )
+    )
+    return 0 if ok else 1
 
 
 def check_wiring():
@@ -261,7 +309,7 @@ def check_defect():
 
 
 def main():
-    fails = check_cases() + check_wiring() + check_defect()
+    fails = check_cases() + check_unreadable_record() + check_wiring() + check_defect()
     print("%d failure(s)" % fails)
     return 1 if fails else 0
 

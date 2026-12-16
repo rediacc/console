@@ -216,10 +216,10 @@ def record_isolation(root, row) -> None:
 
 
 def isolated_agents(root) -> dict:
-    """{agent id or name: latest row} from the isolation record; {} when there is none. A torn or foreign line is skipped."""
+    """{agent id or name: latest row} from the isolation record; {} only when the record does not exist. A record that exists and cannot be read raises its OSError, so a reader fails closed instead of reading every agent as unisolated (ba8be7ff.1). A torn or foreign line is skipped."""
     try:
         text = isolated_path(root).read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except FileNotFoundError:
         return {}
     out: dict = {}
     for line in text.splitlines():

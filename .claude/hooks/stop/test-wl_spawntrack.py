@@ -239,14 +239,14 @@ check("send to an agent whose item is done: nothing", ST.resend_events(send, don
 
 
 # ---- the member, end to end against a disposable store
-def run_member(tmp, doc):
+def run_member(tmp, doc, project=None):
     env = {
         k: v
         for k, v in os.environ.items()
         if not k.startswith(("CLAUDE_", "WORKLIST_", "GIT_")) and k != "TMPDIR"
     }
     env.update(
-        CLAUDE_PROJECT_DIR=str(tmp / "root"),
+        CLAUDE_PROJECT_DIR=str(project or tmp / "root"),
         WORKLIST_STORE_DIR=str(tmp / "store"),
         WORKLIST_SESSION_ID=SID,
         TMPDIR=str(tmp / "t"),
@@ -499,6 +499,18 @@ with tempfile.TemporaryDirectory() as td:
     check("isolation: the first agent stays isolated by id", folded["a0"]["isolated"], True)
     check("isolation: the latest spawn under a name wins", folded["w"]["agent"], "a1")
     check("isolation: no record reads as empty", ST.isolated_agents(td + "/none"), {})
+    # ba8be7ff.1: only a MISSING record reads as empty; a record that exists but cannot be read raises.
+    pathlib.Path(td, "dir-root", ST.ISOLATED_REL).mkdir(parents=True)
+    try:
+        ST.isolated_agents(pathlib.Path(td, "dir-root"))
+        unreadable = "read as empty"
+    except OSError as exc:
+        unreadable = type(exc).__name__
+    check(
+        "isolation: an unreadable record raises, never reads as empty",
+        unreadable != "read as empty",
+        True,
+    )
 
 with tempfile.TemporaryDirectory() as td:
     tmp = pathlib.Path(td)
@@ -515,6 +527,22 @@ with tempfile.TemporaryDirectory() as td:
         ST.isolated_agents(tmp / "root").get(AID, {}).get("isolated"),
         True,
     )
+    # ba8be7ff.3: an isolation row that cannot be written still tracks the spawn, then exits 1 naming the failure.
+    blocked = tmp / "blocked"
+    (blocked / ".git").mkdir(parents=True)
+    (blocked / ".claude" / "hooks" / "stop").mkdir(parents=True)
+    (blocked / ".ci").write_text("a file where the cache directory goes\n")
+    blocked_doc = payload("Work cluster CL-Y.", aid="a9b8c7d6e5f4a3b2c")
+    blocked_doc["tool_input"]["isolation"] = "worktree"
+    before = len(store_events(tmp))
+    rc, out, err = run_member(tmp, blocked_doc, project=blocked)
+    check("member: a failed isolation-row write exits 1", rc, 1)
+    check(
+        "member: the stderr line names the member and the failed row",
+        "agent_spawn: isolation row not written:" in err,
+        True,
+    )
+    check("member: the spawn is still tracked", len(store_events(tmp)) - before, 2)
 
 effort = json.loads((_REAL.parents[2] / "config" / "effort.json").read_text(encoding="utf-8"))
 check(

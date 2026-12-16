@@ -4,12 +4,12 @@ THE DEFECT (#a53de37c, twice on 2026-12-16). An agent spawned with `isolation: "
 
 THE DECISION, for a SendMessage call:
   1. the addressee (`to`, any ` [ref]` suffix dropped) is looked up in the isolation record `wl_spawntrack.ISOLATED_REL`, which the PostToolUse spawn tracker appends for every spawn; an agent the record does not know, or one spawned without isolation, ADMITS;
-  2. for an isolated agent the message REFUSES when it carries a `Works-In-Lease:` line, names a `.claude/worktrees/<id>` other than the agent's own tree, or asks for a new lease (`cut a new lease`, `./run.sh worktree lease` with no `--reseed`), a lease line under negation wording on its own sentence ("never cut a new lease") excepted;
+  2. for an isolated agent the message REFUSES when it carries a `Works-In-Lease:` line, names a `.claude/worktrees/<id>` other than the agent's own tree, or asks for a new lease (`cut a new lease`, `./run.sh worktree lease` with no `--reseed`), a lease line whose verb is negated right before it ("never cut a new lease", "do not run ./run.sh worktree lease") excepted;
   3. the refusal names both exits: resume the agent on work inside its own tree, or start a fresh writer without isolation for the other tree.
 
 ORDER 6, behind the three spawn guards: each of them leaves a non-spawn tool at once, so a SendMessage reaches this guard without a claim written, and `block_plan_concurrency` stays the last guard that refuses a spawn.
 
-FAILS OPEN, LOUDLY. A reader that will not import admits with a named stderr line; a missing record admits silently, since it means no spawn has been recorded yet.
+FAILS OPEN, LOUDLY, ONLY ON IMPORT. A reader that will not import admits with a named stderr line; a missing record admits silently, since it means no spawn has been recorded yet; a record that exists and cannot be read REFUSES, naming the file (ba8be7ff.1).
 
 STDERR ONLY. warn_writer_brief owns this chain's stdout.
 
@@ -37,9 +37,8 @@ NEW_LEASE_RES = (
     re.compile(r"(?i)\bcut\s+(?:a\s+|another\s+)?(?:new\s+|fresh\s+|second\s+)?lease\b"),
     re.compile(r"\./run\.sh\s+worktree\s+lease(?![\w-])(?!\s+--reseed)"),
 )
-# Negation wording ahead of a lease line in the same sentence: "never cut a new lease", "do not run ./run.sh worktree lease".
-NEGATION_RE = re.compile(r"(?i)\b(?:never|not|don't|no)\b")
-SENTENCE_START_RE = re.compile(r"[.;!?\n][^.;!?\n]*$")
+# Negation bound to the verb of the lease line, immediately before it: "never cut a new lease", "do not run ./run.sh worktree lease". A negation word anywhere else in the sentence ("No problem, cut a new lease") negates nothing here (ba8be7ff.2).
+NEGATED_VERB_RE = re.compile(r"(?i)\b(?:never|not|don't|dont|cannot|can't)(?:\s+run)?\s+$")
 
 MESSAGE = (
     'BLOCKED: this SendMessage resumes %r, which was spawned with `isolation: "worktree"`; the harness\n'
@@ -49,11 +48,15 @@ MESSAGE = (
     "(an Agent call with no `isolation` field, carrying `Works-In-Lease: <id>` when it works in an existing lease).\n"
 )
 
+# An isolation record that exists and cannot be read: whether the addressee is isolated is unknown, so the resume is refused rather than admitted unexamined (ba8be7ff.1).
+UNREADABLE = (
+    "BLOCKED: this SendMessage to %r was not checked: the isolation record %s exists but cannot be read (%s: %s).\n"
+    "Repair or remove that file (the spawn tracker rewrites it on the next spawn), then send again.\n"
+)
+
 
 def _negated(text, start):
-    head = text[:start]
-    m = SENTENCE_START_RE.search(head)
-    return bool(NEGATION_RE.search(head[m.start() :] if m else head))
+    return bool(NEGATED_VERB_RE.search(text[:start]))
 
 
 def problems_of(message, own):
@@ -96,13 +99,17 @@ def run(event):
 
         to = ST.addressee(tool_input.get("to"))
         root = C.project_root(C.project_start({"cwd": str(doc.get("cwd") or event.cwd)}))
-        row = ST.isolated_agents(root).get(to)
     except Exception as exc:
         event.warn(
-            "block_isolated_resume: the isolation record was not read (%s: %s); the resume passes unexamined"
+            "block_isolated_resume: the isolation reader did not load (%s: %s); the resume passes unexamined"
             % (type(exc).__name__, str(exc)[:160])
         )
         return hookio.ALLOW
+    try:
+        row = ST.isolated_agents(root).get(to)
+    except OSError as exc:
+        event.warn_raw(UNREADABLE % (to, ST.isolated_path(root), type(exc).__name__, exc))
+        return hookio.DENY
     if not row or not row.get("isolated"):
         return hookio.ALLOW
     own = str(row.get("tree") or "").rstrip("/").rsplit("/", 1)[-1]
