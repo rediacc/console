@@ -1325,7 +1325,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/breakpoint/.breakpoint-drift-accept | 1 | prose only (no live entry) |
 | .ci/config/account-bounded-lists.json | 92 | JSON value |
 | .ci/config/actions-vars.json | 1 | JSON value |
-| .ci/config/bws-pr-path.json | 251 | JSON value |
+| .ci/config/bws-pr-path.json | 261 | JSON value |
 | .ci/config/bws-step-scoped.json | 5 | JSON value |
 | .ci/config/destructive-migrations-baseline.json | 40 | JSON value |
 | .ci/config/directive-quotes-allowlist.txt | 2 | prose only (no live entry) |
@@ -1450,7 +1450,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 17 | .py 17 |
 | .ci/rediacc_ci/testrun/onprem_suites | 9 | .py 9 |
-| .ci/rediacc_ci/tests | 800 | .py 800 |
+| .ci/rediacc_ci/tests | 801 | .py 801 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/enterprise | 3 | .py 3 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |
