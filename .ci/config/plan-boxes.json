@@ -4052,28 +4052,6 @@
         "d03d7256"
       ]
     },
-    "agent/plans/PLAN-portal-analytics.md": {
-      "status": "superseded",
-      "owner": "d778be9d",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 10,
-      "done": 0,
-      "open_sigs": [
-        "0efb4ca0",
-        "22494ae6",
-        "3eca8eb5",
-        "5b60f5bb",
-        "5e3af855",
-        "96840448",
-        "ad74cf80",
-        "b2d1755e",
-        "d47cedfd",
-        "e69ab68f"
-      ],
-      "done_sigs": [],
-      "ruling": "#75653e7f"
-    },
     "agent/plans/PLAN-portal-shell.md": {
       "status": "approved",
       "owner": "d778be9d",
@@ -8165,6 +8143,28 @@
         "b74fa159",
         "de1f8bfa"
       ]
+    },
+    "agent/plans/_done/PLAN-portal-analytics.md": {
+      "status": "superseded",
+      "owner": "d778be9d",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-16",
+      "open": 10,
+      "done": 0,
+      "open_sigs": [
+        "0efb4ca0",
+        "22494ae6",
+        "3eca8eb5",
+        "5b60f5bb",
+        "5e3af855",
+        "96840448",
+        "ad74cf80",
+        "b2d1755e",
+        "d47cedfd",
+        "e69ab68f"
+      ],
+      "done_sigs": [],
+      "ruling": "#75653e7f"
     },
     "agent/plans/_done/PLAN-prepush-full-cpu.md": {
       "status": "done",
