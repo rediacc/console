@@ -1812,9 +1812,13 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
     if (!cond) failures.push(message);
   };
   if (process.platform === 'win32') return { assertions, failures };
-  // Read once at the top, while the host is as loaded as it is about to make the runners.
+  // Sampled on each use, and the larger of the one- and five-minute averages: the one-minute reading lags a load that is climbing.
   const scaled = (baseMs: number): number =>
-    loadScaledMs(baseMs, os.loadavg()[0] ?? 0, os.availableParallelism());
+    loadScaledMs(
+      baseMs,
+      Math.max(os.loadavg()[0] ?? 0, os.loadavg()[1] ?? 0),
+      os.availableParallelism()
+    );
   const watchdogMs = scaled(RUNNER_WATCHDOG_MS);
   const deathBoundMs = scaled(RUNNER_DEATH_BOUND_MS);
   require_(
@@ -1968,13 +1972,27 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
     child.stderr?.on('data', (c: Buffer) => err.push(c.toString()));
     // A WATCHDOG ON THE CHECK ITSELF: with the timer or the handler broken, this runner would wait on its hung gate forever and the selftest with it. 30 s, stretched by host load (`loadScaledMs`), is far past both cases' few seconds; on expiry the runner and the planted gate are SIGKILLed and the case fails by name.
     const done = new Promise<{ code: number | null; out: string; err: string }>((resolve) => {
-      const dog = setTimeout(() => {
-        failures.push(
-          `${name}: the runner was still running after ${Math.round(watchdogMs / 1000)} s and was SIGKILLed`
+      const startedAt = Date.now();
+      let dog: ReturnType<typeof setTimeout>;
+      // The load is sampled again at each expiry, never only at spawn: the three runners and the rest of the host's work raise it after the first reading (2026-12-16: a bound of 42 s sampled at spawn killed a healthy runner inside a full ci:quick). The bound only ever grows, so the stretch cannot shorten a wait already begun.
+      const bound = (): number => Math.max(watchdogMs, scaled(RUNNER_WATCHDOG_MS));
+      const arm = (): void => {
+        dog = setTimeout(
+          () => {
+            if (Date.now() - startedAt < bound()) {
+              arm();
+              return;
+            }
+            failures.push(
+              `${name}: the runner was still running after ${Math.round((Date.now() - startedAt) / 1000)} s and was SIGKILLed`
+            );
+            child.kill('SIGKILL');
+            killPidFile(pidFile);
+          },
+          Math.max(1, bound() - (Date.now() - startedAt))
         );
-        child.kill('SIGKILL');
-        killPidFile(pidFile);
-      }, watchdogMs);
+      };
+      arm();
       child.on('close', (code) => {
         clearTimeout(dog);
         resolve({ code, out: out.join(''), err: err.join('') });
@@ -2022,7 +2040,7 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
       ['--json', '--report-file', kReport],
       kPid
     );
-    const up = await fileAppears(sPid, watchdogMs);
+    const up = await fileAppears(sPid, scaled(RUNNER_WATCHDOG_MS));
     const sigGate = up ? Number(fs.readFileSync(sPid, 'utf8').trim()) : Number.NaN;
     require_(
       up && pidAlive(sigGate),
@@ -2030,7 +2048,7 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
     );
     signalled.child.kill('SIGTERM');
 
-    const kUp = await fileAppears(kPid, watchdogMs);
+    const kUp = await fileAppears(kPid, scaled(RUNNER_WATCHDOG_MS));
     const kGate = kUp ? Number(fs.readFileSync(kPid, 'utf8').trim()) : Number.NaN;
     require_(
       kUp && pidAlive(kGate),
