@@ -594,10 +594,12 @@
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 25%, transparent);
 }
 
+/* An inline-block keeps the count whole while it fits a line and wraps it only when a line cannot hold it. */
 .lv-caption__count {
+  display: inline-block;
+  max-width: 100%;
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .lv-caption__sep {
@@ -610,6 +612,7 @@
 }
 
 /* A small note on the caption line (the hero's "rdc = the CLI on your servers"). */
+/* Whole while it fits a line; a long translation wraps inside the pill instead of widening the page. */
 .lv-caption__tag {
   display: inline-block;
   margin-inline-start: var(--space-2);
@@ -618,7 +621,7 @@
   border-radius: 999px;
   color: var(--muted-foreground);
   font-size: var(--font-size-xs, 0.75rem);
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 /*

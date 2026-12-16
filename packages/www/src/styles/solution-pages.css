@@ -2003,8 +2003,12 @@ button.sp-illustration-trigger:focus-visible {
   text-indent: -1.25em;
   text-align: start;
 }
+/* A token stays whole while it fits a line and breaks only when a line cannot hold it, so a long one never widens the page. text-indent: 0 because the command's hanging indent is inherited and would indent each token. */
 .sp-cta-command-token {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-indent: 0;
 }
 /* On a wide screen the line may run past the band's 600 px text column, so a command fits on one line. */
 @media (min-width: 641px) {
@@ -3278,6 +3282,9 @@ a.sp-detail-stat-source {
   text-align: start;
 }
 
+/* Whole while it fits a line; breaks only when a line cannot hold it. */
 .sp-step-token {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }

@@ -460,8 +460,10 @@
   font-weight: var(--font-weight-medium);
 }
 
+/* The table's cells stay on one line; this box scrolls when they do not fit. */
 .vk-run__scroll {
   overflow-x: auto;
+  white-space: nowrap;
 }
 
 .vk-run__table {
@@ -476,14 +478,12 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-normal);
   text-align: left;
-  white-space: nowrap;
 }
 
 .vk-run__table td {
   padding: 6px var(--space-2);
   border-top: 1px solid var(--color-border-subtle);
   color: var(--color-heading);
-  white-space: nowrap;
 }
 
 .vk-run__table td:not(:first-child) {
@@ -555,6 +555,7 @@
   background: var(--color-brand-primary);
 }
 
+/* The 4rem column holds every duration; anything longer is clipped inside it. */
 .vk-run__ms {
   color: var(--color-text-tertiary);
   font-family: var(--font-family-mono);
@@ -562,6 +563,8 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .vk-run__output {

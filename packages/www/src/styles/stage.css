@@ -197,6 +197,7 @@
   mask-image: linear-gradient(to left, black calc(100% - var(--space-8)), transparent);
 }
 
+/* The row scrolls, but one very long title is cut with an ellipsis rather than filling it. */
 .st-chips .st-chips__chip {
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--border);
@@ -206,6 +207,9 @@
   font: inherit;
   font-size: 13px;
   white-space: nowrap;
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 
