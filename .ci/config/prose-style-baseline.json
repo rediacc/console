@@ -15,14 +15,15 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2024,
- "files": 545,
+ "count": 2170,
+ "files": 577,
  "by_rule": {
-  "R1": 984,
-  "R11": 96,
+  "R1": 1017,
+  "R11": 100,
   "R18": 1,
-  "R2": 557,
-  "R7": 386
+  "R19": 21,
+  "R2": 636,
+  "R7": 395
  },
  "findings": {
   ".ci/breakpoint/README.md": {
@@ -4392,6 +4393,320 @@
   "packages/www/src/utils/solution-illustration.ts": {
    "R7": [
     "5f97534402150dcc"
+   ]
+  },
+  "private/ai-lab/discovery/01-command-knowledge.md": {
+   "R2": [
+    "dcbb1bc3c87d40cb",
+    "e43f8c047631b9b9"
+   ]
+  },
+  "private/ai-lab/discovery/02-chat-tools-loop.md": {
+   "R11": [
+    "ae8f3823d304d693"
+   ],
+   "R7": [
+    "60517cf3f0bb1fd8",
+    "99e7b5624c08380b"
+   ]
+  },
+  "private/ai-lab/discovery/03-scenarios-gpu-ci.md": {
+   "R1": [
+    "0df98559df6d0c13",
+    "44e69b7a29aeee0e"
+   ],
+   "R19": [
+    "081cd8444bcd6e90",
+    "0a548f056a77c5a5",
+    "1671f28f548cce90",
+    "1f43edcbc7b90791",
+    "2ec5e7e9a9cbbc74",
+    "3327cfea74633e95",
+    "566a2c5cf0c2aea9",
+    "72b34ed69854a458",
+    "8c9295973b634ea0",
+    "959976512c8854a1",
+    "994bc2d5a03122b3",
+    "ad52f43051038036",
+    "dfbb880113768a4f"
+   ],
+   "R2": [
+    "bc730e039f2f3c7f",
+    "c3f8926ec8a1ad84",
+    "d66ec22958630c4d"
+   ]
+  },
+  "private/ai-lab/discovery/04-airgapped-onprem.md": {
+   "R2": [
+    "0bf649383d0001ba",
+    "5cdf12e18b8333b4"
+   ]
+  },
+  "private/ai-lab/discovery/06-content-marketing.md": {
+   "R1": [
+    "c6907ecfd23c8c33"
+   ],
+   "R11": [
+    "12e970e2b13e9af2"
+   ],
+   "R2": [
+    "a8fabcbf5b56cc3e",
+    "bb060eb3163a8f56"
+   ]
+  },
+  "private/ai-lab/discovery/07-fable-review.md": {
+   "R1": [
+    "14c0a7488c97a142",
+    "26a4bbf75a362ce3"
+   ],
+   "R2": [
+    "27193fd8f7bc88f7",
+    "3eb19e585938e18e",
+    "418a3e901fba8844",
+    "41d5956755bf9ba2",
+    "56faa827944edb36",
+    "59c241c59be5d74a",
+    "59c583b4744d763e",
+    "6feab6fa20a3c3b4",
+    "7a56c5d374ab6f84",
+    "7c35f9533a223735",
+    "9b63f7738a1f3ea5",
+    "9e77c40276d24b45",
+    "a2c14678b6ac9d7e",
+    "aaa1ec20256eedbf",
+    "ad1eddc961fbc822",
+    "b29e880a88097b25",
+    "bb461f2bbd48a6a7",
+    "c4c378451983bab4",
+    "e3a6e5b56ae36d7e"
+   ],
+   "R7": [
+    "667a3efe6af18585"
+   ]
+  },
+  "private/ai-lab/discovery/09-permissions-excluded.md": {
+   "R2": [
+    "03b16d61e77c1056",
+    "63ebf783cc75aadb",
+    "733aa09706ecda56",
+    "772be480f2447f8b"
+   ],
+   "R7": [
+    "17f6ea4008061fa7",
+    "a70a84fe83627f3c",
+    "b74b7e82f3a985e4"
+   ]
+  },
+  "private/ai-lab/discovery/10-cloudflare-tunnel.md": {
+   "R1": [
+    "2f315b323f089a6d",
+    "3822356f4422f19c",
+    "570e5c431e97757d",
+    "d2b18fdd93e98677"
+   ],
+   "R2": [
+    "14b697f0a4a5ebd7",
+    "2fbde5b071a708b2",
+    "33bcec0eccbc96f4",
+    "6f85d53cc22c1ee7",
+    "cacb6d204dce09e9"
+   ]
+  },
+  "private/ai-lab/discovery/11-tunnel-security-quota.md": {
+   "R1": [
+    "1e0a8c9610ceaa44",
+    "c202e61ac77da817",
+    "f13d8a3cddce40b9"
+   ],
+   "R2": [
+    "24fd87389983c1f9",
+    "47ae96481dd51fb5",
+    "4de1b8de08b05089",
+    "527a5b54e717314b",
+    "5e4766f8e95c1f1a",
+    "722dac29674474fb",
+    "a9aa5dbc3d416e38",
+    "e232acc992cc466c"
+   ]
+  },
+  "private/ai-lab/discovery/12-onprem-gpu-sizing.md": {
+   "R2": [
+    "add0031c3b087940"
+   ]
+  },
+  "private/ai-lab/discovery/13-plan-conflicts.md": {
+   "R2": [
+    "6ccbb173f433d2f6"
+   ]
+  },
+  "private/ai-lab/discovery/14-cloudflare-cost-limits.md": {
+   "R1": [
+    "065d7dd34a5aec56",
+    "f52ad0d506531d7b"
+   ]
+  },
+  "private/ai-lab/discovery/15-workers-relay-options.md": {
+   "R1": [
+    "2d80a3f362e0b26a"
+   ]
+  },
+  "private/ai-lab/discovery/16-loop-cost-measured.md": {
+   "R11": [
+    "d53ebb0f4b42d333"
+   ]
+  },
+  "private/ai-lab/discovery/17-container-sleep.md": {
+   "R1": [
+    "95764ed898ccc555"
+   ]
+  },
+  "private/ai-lab/discovery/BRIEF.md": {
+   "R1": [
+    "24b78e094a473114",
+    "af788451a43b5d4d",
+    "ceb3a9466262deb9",
+    "da84d2db5b46b1f5"
+   ]
+  },
+  "private/ai-lab/discovery/DECISIONS.md": {
+   "R2": [
+    "ac6590cb3f60865f"
+   ]
+  },
+  "private/ai-lab/sim/README.md": {
+   "R1": [
+    "bb40bffecbbae650"
+   ],
+   "R19": [
+    "03b066904a816901",
+    "a76ba0efc521e025"
+   ]
+  },
+  "private/ai-lab/studies/chat-study/CAPABILITIES.md": {
+   "R1": [
+    "b99a5ce9597eaba6"
+   ],
+   "R7": [
+    "e002dcb0382df9b3"
+   ]
+  },
+  "private/ai-lab/studies/rag-probe/CI-NOTES.md": {
+   "R1": [
+    "224bf16b5efb5e83",
+    "8d50952423786470",
+    "e528366ae1aadec6"
+   ],
+   "R19": [
+    "2375a2f87de8ff6e",
+    "3025e9d91fd4a183",
+    "800a1e3adf819e7a",
+    "b283949ed60413d7",
+    "e6a34219f67c056b",
+    "e736ba8930acf0a2"
+   ],
+   "R2": [
+    "3358d4487abc66d0",
+    "946620df04b4f124",
+    "e198e6110b04e700",
+    "e66dcb65715011e3"
+   ]
+  },
+  "private/ai-lab/studies/rag-probe/FINDINGS.md": {
+   "R2": [
+    "68e43a490b541e60"
+   ]
+  },
+  "private/ai-lab/studies/rag-probe/VERIFY.md": {
+   "R1": [
+    "8c892320dff46005"
+   ],
+   "R2": [
+    "29ec4924163faf25",
+    "3ef849cb5c43d173",
+    "5195d53ca7bc1f64",
+    "554c84eac58b56c7",
+    "6a78a4b798bda97f",
+    "b9962cf94615d995",
+    "fd2c25dd2c547b9e"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/data/audit_head.md": {
+   "R2": [
+    "9642af1cd39e09f1"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/data/audit_table.md": {
+   "R1": [
+    "9724304ba148d5f7",
+    "a8f872f4e3abb7ee"
+   ],
+   "R2": [
+    "0e9104cb86211c1f",
+    "172c004209b4ecc4",
+    "51d7784825c68093",
+    "5d081b26db515e24",
+    "6d3c48a878db3424"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/data/authored/backup-docnotes.md": {
+   "R2": [
+    "b619bdcaefa075ab"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/data/authored/machine-docnotes.md": {
+   "R2": [
+    "1f738ef3ef565968",
+    "7f70c300fe949ae0"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/data/authored/repo-docnotes.md": {
+   "R2": [
+    "578c5fa423526847"
+   ],
+   "R7": [
+    "27c1d03b7a680cd4"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/doc-gaps.md": {
+   "R2": [
+    "58738b091540f939",
+    "791983f4d4161846"
+   ],
+   "R7": [
+    "c1c4b6af5d1e972f"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/recommendations.md": {
+   "R1": [
+    "5c5634e6ded83272",
+    "e1f24782ba468b81"
+   ],
+   "R11": [
+    "ee5ae86fcc1e1ebb"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/schema-gaps.md": {
+   "R1": [
+    "b03e0fc0d1aeeac1"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/tool-description-audit.md": {
+   "R1": [
+    "628eaba1310aaeca",
+    "95c9e036b6ad4c9c"
+   ],
+   "R2": [
+    "474aa7d310907bf9",
+    "635626c8b372b94d",
+    "82df55e0e4205298",
+    "c5db867fbdfeddcd",
+    "d6fc7f637edaed49",
+    "e2cf61b1a862ec67"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/workflows.md": {
+   "R2": [
+    "211e88cb44c8e388"
    ]
   },
   "scripts/ci-runner/lanes.ts": {
