@@ -2177,7 +2177,7 @@ def floor_reds(
         if found is None or not found[0].is_dir():
             continue
         try:
-            lines = run_reseed(entry.get("root") or ".", lease_id)
+            lines = run_reseed(entry.get("root") or common, lease_id)
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
             # A slimmed lease (or one missing its node_modules) whose seed fails would only show TS2307 or a missing tsx as a floor red, so it is deferred on the seed's own error.
             reds[lease_id] = (

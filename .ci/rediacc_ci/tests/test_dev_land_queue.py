@@ -2692,6 +2692,26 @@ def test_a_slimmed_lease_is_reseeded_before_its_floor_and_the_floor_then_runs(co
     assert "floor-reseed: lease a-1: re-seeded the dependencies of a-1" in log_text
 
 
+def test_a_reseed_names_the_drainer_log_and_an_entry_without_root_seeds_for_common(
+    common, tmp_path, capsys
+):
+    tree = _lease_record(common, tmp_path, "a-1")
+    roots: list[str] = []
+
+    def reseed(root, lease_id):
+        roots.append(root)
+        (tree / "node_modules").mkdir()
+        return ["re-seeded the dependencies of %s" % lease_id]
+
+    entry = {"ids": ["a-1"], "me": "me"}
+    reds = lq.floor_reds(
+        common, 1, entry, _modules_floor, tmp_path / "floor.log", run_reseed=reseed
+    )
+    assert reds == {}
+    assert roots == [common], "an entry with no root seeds for the queue's common, not the cwd"
+    assert "floor-reseed: lease a-1: re-seeded the dependencies of a-1" in capsys.readouterr().err
+
+
 def test_control_a_lease_that_needs_no_seed_prints_no_reseed_line_and_its_red_stays_a_floor_red(
     common, tmp_path
 ):
