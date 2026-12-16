@@ -3772,6 +3772,20 @@ def test_gc_superseded_by_retracts_the_waiver_of_a_tree_another_rule_keeps(gc_re
     assert sha not in ledger.read_text()
 
 
+def test_gc_superseded_by_keeps_the_waiver_of_a_tree_only_a_live_item_keeps(gc_repo):
+    """Worklist #28379990: a tree kept by rule 2 alone (a live item names the lease) keeps the waiver, so that item's tick, which waits on the record, can pass; retracting it left the tick and gc each waiting on the other."""
+    tree, sha, landed = superseded_fixture(gc_repo, "sup8")
+    plant_leased_item(gc_repo.root, "gc fixture holds the tree named sup8")
+    done = run_gc(
+        gc_repo.root, "--write", "--id", "sup8", "--superseded-by", "%s=%s" % (sha, landed),
+        "--reason", "same test fix landed as the named commit",
+    )  # fmt: skip
+    assert tree.exists()
+    kept_by(done.stdout, "sup8", "rule 2")
+    ledger = gc_repo.root / ".git" / lease.RECORD_DIR / "superseded.jsonl"
+    assert sha in ledger.read_text()
+
+
 def test_gc_superseded_by_retracts_the_waiver_when_the_removal_leaves_survivors_or_raises(
     gc_repo, monkeypatch
 ):

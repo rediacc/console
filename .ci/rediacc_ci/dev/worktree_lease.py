@@ -3231,13 +3231,12 @@ def run_gc(root, *, write=False, only="", discard_dirty="", superseded=(), reaso
                             "; ".join(waived),
                             discard_dirty,
                         )
-                if any(r.get("dropped") or r.get("pending") for r in recorded) and (
-                    judged.lease_id == only
-                ):
-                    # Every unlanded commit of the tree is named by now. The ledger waives a drop for the Stop hook only through a landed twin, and a `pending:` row only while its lease is live, so those commits are lifted off rule 4 here.
+                if recorded and judged.lease_id == only:
+                    # Every unlanded commit of the tree is named by now (`_resolve_superseded` refuses a partial naming), so those commits are lifted off rule 4 here, whether each is landed elsewhere, pending in a live lease or dropped.
                     row = row._replace(why=[w for w in row.why if not _is_unlanded_problem(w)])
                 if row.why:
-                    if recorded:
+                    # A tree kept ONLY because a live worklist item names it (rule 2) keeps the waiver: that item closes only once the superseded rows are recorded, and retracting them here left the tick and gc each waiting on the other (worklist #28379990). Any other keeping rule (a dirty path, an unlanded commit) still retracts it.
+                    if recorded and _rules_of(row.why) != [RULE_LIVE]:
                         _ledger_retract(root, recorded)
                         recorded = []
                     kept += 1
