@@ -247,7 +247,7 @@ def run(root: pathlib.Path, dry_run: bool = False, now: datetime.datetime | None
     with (common / LOCK).open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
+        except BlockingIOError:
             print("gitlab-backup: another run holds the lock; this one does nothing")
             return 0
         for name, rel in REPOS.items():

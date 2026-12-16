@@ -273,15 +273,26 @@ def _probe(root, name, path, limit, available):
 
 
 # The world is a real checkout whose wrapper is committed: the guard trusts only a tracked, unchanged wrapper (#97191955).
-GIT_ENV = dict(
-    os.environ,
-    GIT_CONFIG_GLOBAL=os.devnull,
-    GIT_CONFIG_NOSYSTEM="1",
-    GIT_AUTHOR_NAME="t",
-    GIT_AUTHOR_EMAIL="t@t",
-    GIT_COMMITTER_NAME="t",
-    GIT_COMMITTER_EMAIL="t@t",
-)
+def git_env(base):
+    """The caller's environment minus every GIT_* variable: an inherited GIT_DIR, GIT_INDEX_FILE or GIT_WORK_TREE (set inside a git hook) would point the fixture's git calls at the caller's repository."""
+    env = {k: v for k, v in base.items() if not k.startswith("GIT_")}
+    env.update(
+        GIT_CONFIG_GLOBAL=os.devnull,
+        GIT_CONFIG_NOSYSTEM="1",
+        GIT_AUTHOR_NAME="t",
+        GIT_AUTHOR_EMAIL="t@t",
+        GIT_COMMITTER_NAME="t",
+        GIT_COMMITTER_EMAIL="t@t",
+    )
+    return env
+
+
+def _caller_env():
+    """The caller's environment without any GIT_* variable, for the guard runs too: the guard's own git calls must read the fixture checkout."""
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
+GIT_ENV = git_env(os.environ)
 WRAPPER_REL = os.path.join(".ci", "rediacc_ci", "dev", "lease_weight.py")
 
 
@@ -315,7 +326,7 @@ OLD_PROBE_ENV = "REDIACC_CAP_PROBE_ROOT"
 
 def payload_and_env(command, root, probe, env_probe=None, input_probe=None):
     """The event (the probe in its top-level key, and `input_probe` inside `tool_input` when given) and the environment (`env_probe` in the old variable when given, else the variable removed)."""
-    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root))
+    env = dict(_caller_env(), CLAUDE_PROJECT_DIR=str(root))
     env.pop(OLD_PROBE_ENV, None)
     if env_probe:
         env[OLD_PROBE_ENV] = str(root / env_probe)
@@ -371,7 +382,7 @@ TRACE_RUNNER = (
 
 
 def run_chain(command, root, probe=None, drop=False):
-    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root))
+    env = dict(_caller_env(), CLAUDE_PROJECT_DIR=str(root))
     env.pop("REDIACC_CAP_PROBE_ROOT", None)
     if probe:
         env["REDIACC_CAP_PROBE_ROOT"] = str(root / probe)
@@ -483,6 +494,13 @@ def judge(root, runner=None, defect=None):
 
 
 def main():
+    inherited = git_env({"GIT_DIR": "/elsewhere", "GIT_INDEX_FILE": "/elsewhere/i", "PATH": "/bin"})
+    if set(inherited) & {"GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE"} or "PATH" not in inherited:
+        print(
+            "*** FAIL *** the fixture git env kept a repository-selecting variable from the caller",
+            file=sys.stderr,
+        )
+        return 1
     root = world()
     try:
         fails, blocked = judge(root)

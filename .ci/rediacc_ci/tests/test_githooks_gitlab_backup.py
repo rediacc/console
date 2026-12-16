@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import datetime
+import errno
 import fcntl
 import importlib
 import pathlib
 import subprocess
+
+import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.dev import gitlab_backup as gb
@@ -203,3 +206,14 @@ def test_the_root_defaults_to_the_working_directory_repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     assert gb.main(["--dry-run", "--root", str(repo)]) == 0
     assert seen[-1] == repo.resolve()
+
+
+def test_a_failing_lock_call_is_an_error_not_a_held_lock(tmp_path, monkeypatch):
+    repo, _a = _repo(tmp_path)
+
+    def _enolck(*_args, **_kwargs):
+        raise OSError(errno.ENOLCK, "No locks available")
+
+    monkeypatch.setattr(gb.fcntl, "flock", _enolck)
+    with pytest.raises(OSError, match="No locks"):
+        gb.run(repo)

@@ -602,3 +602,17 @@ def test_stuck_shell_proposals_cluster_with_the_roster_family():
     assert h.source_family("stuck-shell") == "roster"
     assert h.source_family("no-such-check-key") == "no-such-check-key"
     assert h.source_family("") == h.UNSOURCED_FAMILY
+
+
+def test_agent_matcher_reads_claude_and_hook_as_house_words():
+    """effort-tuner's description names `.claude/config/effort.json` and "the hook's automatic pass"; a task that only says CLAUDE.md and stop hook must not score it above the hint floor (#a43284ad)."""
+    agents = wlfix.import_wl("wl_agents")
+    corpus, errors = agents.load_corpus(str(pathlib.Path(__file__).resolve().parents[2] / "agents"))
+    assert errors == []
+    uniq = agents.discriminative(corpus)
+    assert (
+        agents.best_hint("update CLAUDE.md session defaults and the worklist stop hook docs", uniq)
+        is None
+    )
+    for word in ("claude", "hook", "hooks"):
+        assert word in agents.STOPWORDS
