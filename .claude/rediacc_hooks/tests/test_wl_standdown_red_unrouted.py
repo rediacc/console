@@ -329,3 +329,13 @@ def test_a_collected_row_with_a_path_like_sha_or_no_id_raises(tmp_path) -> None:
         K.collected_landed(tmp_path)
     ledger.write_text('{"id": "x", "landed": ["%s"]}\n' % SHA)
     assert K.collected_landed(tmp_path) == {SHA: "x"}
+
+
+def test_a_deferred_lease_queued_again_is_not_routed(tmp_path, monkeypatch) -> None:
+    """#e655c614: a deferral the lead answered by queueing the lease again (pending or running in the live queue) owes its author nothing."""
+    root, git = _stop_root(tmp_path, monkeypatch)
+    _deferred_event(git, LEASE)
+    lq = wlfix.import_wl("wl_landqueue")
+    monkeypatch.setattr(lq, "queued_alive_at", lambda _root: {LEASE})
+    event = {"cwd": str(root), "transcript_path": ""}
+    assert K.resume_author_stop_rows(event, SESSION, root, [WRITER_ITEM]) == []

@@ -3712,6 +3712,12 @@ def resume_author_stop_rows(event, session_id, root, items):
                 for f in review.findings
                 if f.resolution_kind() == "open" and wl_review.finding_blocks(f, block_rank)
             )
+    if deferred:
+        # A deferred lease the lead has queued again (pending or running in the live queue) is routed: its old deferral names no work owed to its author (#e655c614).
+        import wl_landqueue
+
+        requeued = wl_landqueue.queued_alive_at(root)
+        deferred = {k: v for k, v in deferred.items() if k not in requeued}
     if not deferred and not findings:
         return []
     metas = wl_roster.load_metas(
