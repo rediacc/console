@@ -1715,7 +1715,7 @@
         "descriptionShort": "Enrôler une machine : une connexion par mot de passe installe la ligne de confiance",
         "description": "Premier contact avec une machine. Se connecte une fois avec un mot de passe, installe via renet la ligne de confiance SSH de l'organisation, épingle la clé d'hôte et oublie le mot de passe. Pour les propriétaires et les administrateurs ; une approbation pour les autres membres n'est pas encore disponible.",
         "optionUser": "Utilisateur de connexion du premier contact",
-        "optionRole": "Votre rôle dans l'organisation (owner, admin ou member)",
+        "optionRole": "Rôle dans l'organisation de l'utilisateur qui s'enrôle (owner, admin ou member)",
         "optionNoticeFile": "Chemin de l'avis SSH signé à installer",
         "passwordMissing": "Aucun mot de passe n'a été fourni ou il a déjà été utilisé ; définissez la variable nommée par --password-env ou lancez la commande dans un terminal pour qu'il vous soit demandé",
         "noticeMissing": "--notice-file est obligatoire",

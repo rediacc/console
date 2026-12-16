@@ -3,7 +3,7 @@
     "algorithm": "crc32",
     "sourceLanguage": "en",
     "keyCount": 3687,
-    "sourceCommit": "540b80182b21c0d0ddc4711128d2836a5bf93465"
+    "sourceCommit": "274a3059d90df0333906e03752617c999ac60f05"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -1196,7 +1196,7 @@
     "commands.machine.enrol.noticeMissing": "43bf8efb",
     "commands.machine.enrol.optionNoticeFile": "e4a27fe8",
     "commands.machine.enrol.optionPasswordEnv": "4a275056",
-    "commands.machine.enrol.optionRole": "871e1e18",
+    "commands.machine.enrol.optionRole": "ce7ff003",
     "commands.machine.enrol.optionUser": "52fb58cb",
     "commands.machine.enrol.passwordMissing": "2d5f155c",
     "commands.machine.enrol.passwordPrompt": "f31fdb48",

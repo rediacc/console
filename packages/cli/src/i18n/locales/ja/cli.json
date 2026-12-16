@@ -1715,7 +1715,7 @@
         "descriptionShort": "マシンを登録する: パスワードでのログイン1回で信頼行をインストールします",
         "description": "マシンへの初回接続です。パスワードで1度ログインし、renet経由で組織のSSH信頼行をインストールし、ホストキーを固定して、パスワードを破棄します。オーナーと管理者向けで、他のメンバー向けの承認はまだ利用できません。",
         "optionUser": "初回接続のログインユーザー",
-        "optionRole": "組織でのあなたのロール (owner、admin、member)",
+        "optionRole": "登録するユーザーの組織でのロール (owner、admin、member)",
         "optionNoticeFile": "インストールする署名付きSSH通知のパス",
         "passwordMissing": "パスワードが指定されていないか、すでに使用済みです。--password-envで指定した変数を設定するか、ターミナルで実行して入力を求めてください",
         "noticeMissing": "--notice-fileは必須です",

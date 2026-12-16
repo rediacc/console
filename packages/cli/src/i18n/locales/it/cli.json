@@ -1715,7 +1715,7 @@
         "descriptionShort": "Registrare una macchina: un accesso con password installa la riga di fiducia",
         "description": "Primo contatto con una macchina. Accede una volta con una password, installa tramite renet la riga di fiducia SSH dell'organizzazione, fissa la chiave host e dimentica la password. Per proprietari e amministratori; l'approvazione per gli altri membri non è ancora disponibile.",
         "optionUser": "Utente di accesso del primo contatto",
-        "optionRole": "Il tuo ruolo nell'organizzazione (owner, admin o member)",
+        "optionRole": "Ruolo nell'organizzazione dell'utente che si registra (owner, admin o member)",
         "optionNoticeFile": "Percorso dell'avviso SSH firmato da installare",
         "passwordMissing": "Non è stata fornita alcuna password o è già stata usata; imposta la variabile indicata da --password-env oppure esegui in un terminale per ricevere la richiesta",
         "noticeMissing": "--notice-file è obbligatorio",

@@ -1715,7 +1715,7 @@
         "descriptionShort": "Registreeri masin: üks parooliga sisselogimine paigaldab usaldusrea",
         "description": "Esimene kontakt masinaga. Logib korra parooliga sisse, paigaldab renet'i kaudu organisatsiooni SSH usaldusrea, kinnitab hosti võtme ja unustab parooli. Omanikele ja administraatoritele; teiste liikmete kinnitus pole veel saadaval.",
         "optionUser": "Esmakontakti sisselogimiskasutaja",
-        "optionRole": "Teie roll organisatsioonis (owner, admin või member)",
+        "optionRole": "Registreeruva kasutaja roll organisatsioonis (owner, admin või member)",
         "optionNoticeFile": "Paigaldatava allkirjastatud SSH-teate asukoht",
         "passwordMissing": "Parooli ei antud või see on juba kasutatud; määrake muutuja, mille nimi on --password-env juures, või käivitage terminalis, et seda küsitaks",
         "noticeMissing": "--notice-file on kohustuslik",

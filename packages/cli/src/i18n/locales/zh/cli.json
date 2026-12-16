@@ -1715,7 +1715,7 @@
         "descriptionShort": "登记机器：一次密码登录即可安装信任行",
         "description": "与机器的首次接触。用密码登录一次，通过 renet 安装组织的 SSH 信任行，固定主机密钥，然后忘记密码。适用于所有者和管理员；针对其他成员的审批尚不可用。",
         "optionUser": "首次接触的登录用户",
-        "optionRole": "您在组织中的角色（owner、admin 或 member）",
+        "optionRole": "注册用户在组织中的角色（owner、admin 或 member）",
         "optionNoticeFile": "要安装的已签名 SSH 通知的路径",
         "passwordMissing": "未提供密码或密码已被使用；请设置 --password-env 指定的变量，或在终端中运行以接收提示",
         "noticeMissing": "必须提供 --notice-file",

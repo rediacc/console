@@ -1715,7 +1715,7 @@
         "descriptionShort": "Registar uma máquina: um login com palavra-passe instala a linha de confiança",
         "description": "Primeiro contacto com uma máquina. Inicia sessão uma vez com uma palavra-passe, instala através do renet a linha de confiança SSH da organização, fixa a chave do host e esquece a palavra-passe. Para proprietários e administradores; a aprovação para outros membros ainda não está disponível.",
         "optionUser": "Utilizador de login do primeiro contacto",
-        "optionRole": "A sua função na organização (owner, admin ou member)",
+        "optionRole": "Função na organização do utilizador que se regista (owner, admin ou member)",
         "optionNoticeFile": "Caminho do aviso SSH assinado a instalar",
         "passwordMissing": "Não foi indicada nenhuma palavra-passe ou já foi usada; defina a variável indicada em --password-env ou execute num terminal para ser solicitada",
         "noticeMissing": "--notice-file é obrigatório",

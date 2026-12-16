@@ -1715,7 +1715,7 @@
         "descriptionShort": "Makineyi kaydet: tek bir parola girişi güven satırını kurar",
         "description": "Bir makineyle ilk temas. Parolayla bir kez oturum açar, kuruluşun SSH güven satırını renet üzerinden kurar, ana makine anahtarını sabitler ve parolayı unutur. Sahipler ve yöneticiler içindir; diğer üyeler için onay henüz kullanılamıyor.",
         "optionUser": "İlk temas oturum açma kullanıcısı",
-        "optionRole": "Kuruluştaki rolünüz (owner, admin veya member)",
+        "optionRole": "Kaydolan kullanıcının kuruluştaki rolü (owner, admin veya member)",
         "optionNoticeFile": "Kurulacak imzalı SSH bildiriminin yolu",
         "passwordMissing": "Parola verilmedi veya zaten kullanıldı; --password-env ile adlandırılan değişkeni ayarlayın ya da sorulması için bir terminalde çalıştırın",
         "noticeMissing": "--notice-file gereklidir",

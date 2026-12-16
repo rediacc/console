@@ -1715,7 +1715,7 @@
         "descriptionShort": "Maschine registrieren: ein Passwort-Login installiert die Vertrauenszeile",
         "description": "Erstkontakt mit einer Maschine. Meldet sich einmal mit einem Passwort an, installiert die SSH-Vertrauenszeile der Organisation über renet, hinterlegt den Host-Schlüssel und vergisst das Passwort. Für Inhaber und Administratoren; eine Freigabe für andere Mitglieder ist noch nicht verfügbar.",
         "optionUser": "Benutzer für den Erstkontakt-Login",
-        "optionRole": "Ihre Rolle in der Organisation (owner, admin oder member)",
+        "optionRole": "Rolle des registrierten Benutzers in der Organisation (owner, admin oder member)",
         "optionNoticeFile": "Pfad der signierten SSH-Mitteilung, die installiert wird",
         "passwordMissing": "Es wurde kein Passwort angegeben oder es wurde bereits verwendet; setzen Sie die mit --password-env benannte Variable oder starten Sie in einem Terminal, um danach gefragt zu werden",
         "noticeMissing": "--notice-file ist erforderlich",

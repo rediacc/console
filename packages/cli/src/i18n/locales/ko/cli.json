@@ -1715,7 +1715,7 @@
         "descriptionShort": "머신 등록: 비밀번호 로그인 한 번으로 신뢰 줄을 설치합니다",
         "description": "머신과의 첫 접속입니다. 비밀번호로 한 번 로그인하고, renet을 통해 조직의 SSH 신뢰 줄을 설치하고, 호스트 키를 고정한 뒤 비밀번호를 잊습니다. 소유자와 관리자용이며, 다른 구성원을 위한 승인은 아직 제공되지 않습니다.",
         "optionUser": "첫 접속 로그인 사용자",
-        "optionRole": "조직에서의 내 역할 (owner, admin 또는 member)",
+        "optionRole": "등록하는 사용자의 조직 내 역할 (owner, admin 또는 member)",
         "optionNoticeFile": "설치할 서명된 SSH 공지의 경로",
         "passwordMissing": "비밀번호가 주어지지 않았거나 이미 사용되었습니다. --password-env로 지정한 변수를 설정하거나 터미널에서 실행해 입력을 요청받으세요",
         "noticeMissing": "--notice-file이 필요합니다",

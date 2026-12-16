@@ -1715,7 +1715,7 @@
         "descriptionShort": "Inscribir una máquina: un inicio de sesión con contraseña instala la línea de confianza",
         "description": "Primer contacto con una máquina. Inicia sesión una vez con una contraseña, instala con renet la línea de confianza SSH de la organización, fija la clave de host y olvida la contraseña. Para propietarios y administradores; la aprobación para otros miembros aún no está disponible.",
         "optionUser": "Usuario de inicio de sesión del primer contacto",
-        "optionRole": "Su rol en la organización (owner, admin o member)",
+        "optionRole": "Rol en la organización del usuario que se registra (owner, admin o member)",
         "optionNoticeFile": "Ruta del aviso SSH firmado que se instalará",
         "passwordMissing": "No se indicó ninguna contraseña o ya se usó; defina la variable indicada en --password-env o ejecute en un terminal para que se la pida",
         "noticeMissing": "Se requiere --notice-file",
