@@ -831,6 +831,113 @@ def is_backup_push(lines: list[list[str]]) -> bool:
     return any(line[2].startswith(BACKUP_SPACE) for line in lines)
 
 
+# THE GITLAB BRANCH BACKUP (operator ruling ASKED:2026-12-16T09:07Z). `rediacc_ci.dev.gitlab_backup` pushes the development, landing and main branches under fixed names and real names, unlanded lease work under `wip/<lease>`, and a dated `snapshot/<name>/<stamp>` before any rewrite; a broken branch is never a reason to refuse it, while the secret and session-link scans still are, and `main` only fast-forwards and is never deleted.
+GITLAB_BRANCH_FIXED = ("development", "landing")
+GITLAB_BRANCH_SPACE = "refs/heads/"
+GITLAB_SNAPSHOT = "snapshot/"
+GITLAB_WIP = "wip/"
+GITLAB_SNAPSHOT_DAYS = 30
+_GITLAB_REAL_RE = re.compile(r"^\d{4}-\d+$")
+_GITLAB_STAMP_RE = re.compile(r"/(\d{8}T\d{4}Z)$")
+
+
+def gitlab_branch_name(ref: str) -> str:
+    """The branch name below `refs/heads/` when `ref` is one the GitLab branch backup writes, else ""."""
+    if not ref.startswith(GITLAB_BRANCH_SPACE):
+        return ""
+    name = ref[len(GITLAB_BRANCH_SPACE) :]
+    if name in (*GITLAB_BRANCH_FIXED, "main") or _GITLAB_REAL_RE.match(name):
+        return name
+    rest = name[len(GITLAB_WIP) :]
+    if name.startswith(GITLAB_WIP) and rest and "/" not in rest:
+        return name
+    if name.startswith(GITLAB_SNAPSHOT) and _GITLAB_STAMP_RE.search(name):
+        return name
+    return ""
+
+
+def is_gitlab_branch_push(remote: str, lines: list[list[str]]) -> bool:
+    """Whether this push to the `gitlab` remote names only refs the GitLab branch backup writes."""
+    return (
+        remote == MIRROR_REMOTE
+        and bool(lines)
+        and all(gitlab_branch_name(line[2]) for line in lines)
+    )
+
+
+def _snapshot_stamp(name: str) -> datetime.datetime:
+    return datetime.datetime.strptime(
+        _GITLAB_STAMP_RE.search(name).group(1), "%Y%m%dT%H%MZ"
+    ).replace(tzinfo=datetime.UTC)
+
+
+def gitlab_branch_refusal(repo: str, url: str, lines: list[list[str]]) -> str:
+    """ "" when this push is an admitted GitLab branch-backup update, else why not."""
+    why = backup_url_refusal(repo, url)
+    if why:
+        return why
+    created = [
+        (gitlab_branch_name(line[2]), line[1])
+        for line in lines
+        if gitlab_branch_name(line[2]).startswith(GITLAB_SNAPSHOT) and line[3] == cp.ZERO_OID
+    ]
+    now = _utcnow()
+    for _local_ref, new, remote_ref, old in lines:
+        name = gitlab_branch_name(remote_ref)
+        if name.startswith(GITLAB_SNAPSHOT):
+            if new == cp.ZERO_OID:
+                if now - _snapshot_stamp(name) <= datetime.timedelta(days=GITLAB_SNAPSHOT_DAYS):
+                    return "`%s` is inside its %d-day retention" % (
+                        remote_ref,
+                        GITLAB_SNAPSHOT_DAYS,
+                    )
+            elif old != cp.ZERO_OID:
+                return (
+                    "`%s` already exists; a snapshot is created once and never moved" % remote_ref
+                )
+            continue
+        if old == cp.ZERO_OID:
+            continue
+        kept = any(s.startswith(GITLAB_SNAPSHOT + name + "/") and sha == old for s, sha in created)
+        if new == cp.ZERO_OID:
+            if name.startswith(GITLAB_WIP) and kept:
+                continue
+            return (
+                "`%s` is deleted only as a `wip/` ref whose old tip the same push keeps as a snapshot"
+                % remote_ref
+            )
+        if cp.git(["merge-base", "--is-ancestor", old, new], cwd=repo) is not None:
+            continue
+        if name == "main":
+            return "`main` on GitLab only fast-forwards; `%s` is no fast-forward of `%s`" % (
+                new[:12],
+                old[:12],
+            )
+        if not kept:
+            return (
+                "`%s` moves from `%s` to `%s` with no fast-forward, and the same push creates no `refs/heads/%s%s/<stamp>` at the old tip"
+                % (
+                    remote_ref,
+                    old[:12],
+                    new[:12],
+                    GITLAB_SNAPSHOT,
+                    name,
+                )
+            )
+    return ""
+
+
+def gitlab_branch_push(repo: str, url: str, lines: list[list[str]]) -> int:
+    """The pre-push verdict of a GitLab branch-backup push: the ref rules above, then the same scans as a backup-ref push."""
+    reason = gitlab_branch_refusal(repo, url, lines)
+    if reason:
+        return _refuse(
+            "this GitLab branch-backup push is not admitted (%s).\n"
+            "`python3 -m rediacc_ci.dev.gitlab_backup --run` pushes these refs." % reason
+        )
+    return _scan_refusal(repo, lines, "GitLab branch-backup")
+
+
 def backup_snapshot(leaf: str) -> tuple[str, datetime.datetime] | None:
     """`(kind, stamp)` for a `daily-<YYYY-MM-DD>` or `pre-rewrite-<YYYYMMDDTHHMMZ>` leaf, None for any other name."""
     m = _BACKUP_SNAPSHOT_RE.match(leaf)
@@ -1196,6 +1303,11 @@ def backup_push(repo: str, url: str, lines: list[list[str]]) -> int:
             "created or fast-forwarded and never forced (agent/plans/PLAN-local-first-delivery.md,\n"
             "Design G); `./run.sh backup-ref sync` pushes them." % (BACKUP_SPACE, reason)
         )
+    return _scan_refusal(repo, lines, "backup")
+
+
+def _scan_refusal(repo: str, lines: list[list[str]], kind: str) -> int:
+    """0, or the refusal of a GitLab push whose new commits carry a session link or a secret shape (an unscannable range refuses too)."""
     exclude = backup_exclusions(repo, lines)
     leaks, unchecked = outgoing_session_leaks(repo, lines, exclude)
     secrets: list[str] = []
@@ -1208,21 +1320,21 @@ def backup_push(repo: str, url: str, lines: list[list[str]]) -> int:
         )
     if unchecked:
         return _refuse(
-            "UNCHECKED: the new commits of this backup push could not be scanned (%s).\n"
-            "An unknown is not a pass." % unchecked
+            "UNCHECKED: the new commits of this %s push could not be scanned (%s).\n"
+            "An unknown is not a pass." % (kind, unchecked)
         )
     if leaks:
         return _refuse(
-            "%d new commit(s) in this backup push carry a Claude session link, Claude-Session\n"
+            "%d new commit(s) in this %s push carry a Claude session link, Claude-Session\n"
             "trailer or Claude Code footer:\n  %s\n%s"
-            % (len(leaks), "\n  ".join(leaks[:20]), SESSION_ADVICE)
+            % (len(leaks), kind, "\n  ".join(leaks[:20]), SESSION_ADVICE)
         )
     if secrets:
         return _refuse(
-            "%d new commit(s) in this backup push add a line carrying a secret shape (the shape is\n"
+            "%d new commit(s) in this %s push add a line carrying a secret shape (the shape is\n"
             "named, never the value):\n  %s\n"
             "Remove the secret and rotate it; a history rewrite of the unpushed range is the\n"
-            "operator's call." % (len(secrets), "\n  ".join(secrets[:20]))
+            "operator's call." % (len(secrets), kind, "\n  ".join(secrets[:20]))
         )
     return 0
 
@@ -1332,6 +1444,8 @@ def pre_push(argv: list[str], stdin: str) -> int:
     # A push naming `refs/backup/**` is judged whole by the backup rules, its own incremental scans included (Design G of PLAN-local-first-delivery); before them it reached no rule at all.
     if is_backup_push(lines):
         return backup_push(repo, argv[1] if len(argv) > 1 else "", lines)
+    if is_gitlab_branch_push(remote, lines):
+        return gitlab_branch_push(repo, argv[1] if len(argv) > 1 else "", lines)
     # FIRST of the rest (the mirror push, a release run): none of them makes a session link fit to publish.
     with _step("session_scan"):
         leaks, unchecked = outgoing_session_leaks(repo, lines)

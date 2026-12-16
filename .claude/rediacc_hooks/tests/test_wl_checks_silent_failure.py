@@ -142,7 +142,7 @@ E2E = [
     ("plan-drift", "wl_checks:plan_drift_rows"),
     ("plan-enforce", "wl_planenforce:evaluate"),
     ("github-status", "wl_checks:github_status_line"),
-    ("backup-lag", "wl_checks:backup_lag"),
+    ("backup-lag", "wl_checks:gitlab_backup_tick"),
     ("feedback-triage", "wl_feedback_triage:due"),
     ("ciquick-on-red", "wl_ci:ciquick_on_red"),
     ("ci-hold", "wl_loopspeed:receipt_behind"),
