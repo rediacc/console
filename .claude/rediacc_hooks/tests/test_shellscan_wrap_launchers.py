@@ -32,7 +32,30 @@ def _launched(cmd):
         ("systemd-run --same-d npm run x", "npm", ["run", "x"], "systemd-run", False),
         ("systemd-run --scop --setenv=A=1 git status", "git", ["status"], "systemd-run", False),
         ("systemd-run --setenv A=1 git status", "git", ["status"], "systemd-run", True),
-        ("strace --outp /tmp/t.txt cat foo", "cat", ["foo"], "strace", False),
+        # A value-taking option the table lacked, or listed as a flag, hid the command behind its value (the --help sweep of review d16b141b): strace 6.19, systemd 259.
+        (
+            "strace --argv0 X git worktree add ../x",
+            "git",
+            ["worktree", "add", "../x"],
+            "strace",
+            False,
+        ),
+        ("strace --kvm vcpu git status", "git", ["status"], "strace", False),
+        ("strace --namespace new git status", "git", ["status"], "strace", False),
+        ("strace --stack-trace-frame-limit 5 git status", "git", ["status"], "strace", False),
+        ("strace --trace-p /tmp/p cat foo", "cat", ["foo"], "strace", False),
+        ("strace -A -o /tmp/t cat foo", "cat", ["foo"], "strace", False),
+        (
+            "systemd-run --user --timer-property A=1 git status",
+            "git",
+            ["status"],
+            "systemd-run",
+            True,
+        ),
+        ("systemd-run --json short --scope git status", "git", ["status"], "systemd-run", False),
+        ("systemd-run --slice-inherit --scope git status", "git", ["status"], "systemd-run", False),
+        # An ambiguous prefix takes a value only when every option it may be takes one (review d16b141b.1): strace 6.19 refuses `--outp` (output, output-append-mode, output-separately) and runs nothing, so the next word is read as the command.
+        ("strace --outp /tmp/t cat foo", "/tmp/t", ["cat", "foo"], "strace", False),
         ("strace -f -o /tmp/t.txt cat foo", "cat", ["foo"], "strace", False),
         ("strace -fo/tmp/t.txt -e trace=open -- cat foo", "cat", ["foo"], "strace", False),
         (
@@ -158,13 +181,45 @@ def _landings(cmd):
     return shellscan.output_landings(run)
 
 
-@pytest.mark.parametrize(
-    "cmd",
-    ["strace --out=/tmp/t cat x", "strace --outp /tmp/t cat x", "strace --output=/tmp/t cat x"],
-)
-def test_a_strace_long_option_prefix_is_the_trace_file_write(cmd):
-    """review ca823ae9.3: getopt_long takes `--out`; the trace file is a write however the option is spelled."""
+@pytest.mark.parametrize("cmd", ["strace --output=/tmp/t cat x", "strace --output /tmp/t cat x"])
+def test_a_strace_long_option_is_the_trace_file_write(cmd):
+    """review ca823ae9.3: the trace file is a write in the long spelling too."""
     assert ("/tmp/t", "option") in _landings(cmd)
+
+
+@pytest.mark.parametrize("cmd", ["strace --out=/tmp/t cat x", "strace --outp /tmp/t cat x"])
+def test_an_ambiguous_output_prefix_writes_nothing(cmd):
+    """review d16b141b.1: `--out` and `--outp` may be output, output-append-mode or output-separately; strace 6.19 refuses both (`option '--outp' is ambiguous`, rc 1) and writes no file."""
+    assert _landings(cmd) == []
+
+
+@pytest.mark.parametrize(
+    ("argv", "named"),
+    [
+        (["--same-d", "git", "status"], {"same-dir"}),
+        (
+            ["--s", "git", "status"],
+            {
+                "same-dir",
+                "same-root-dir",
+                "scope",
+                "send-sighup",
+                "service-type",
+                "setenv",
+                "shell",
+                "slice",
+                "slice-inherit",
+                "socket-property",
+                "system",
+            },
+        ),
+    ],
+)
+def test_the_options_named_are_every_option_a_prefix_may_be(argv, named):
+    """review d16b141b.2: an unambiguous prefix names its option; an ambiguous one names every candidate, so `--s` counts as a possible `--scope` when deciding where the command runs."""
+    found = shellscan._wrapper_start(shellscan._SYSTEMD_RUN_VALUES, argv)
+    assert found is not None
+    assert found[2] == frozenset(named)
 
 
 def test_a_strace_run_naming_no_output_option_writes_nothing():
