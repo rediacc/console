@@ -217,7 +217,10 @@ export interface JobCap {
   expires?: string;
 }
 
-/** Findings for every provisional cap whose `expires` day has passed at `now`, or whose date does not parse. Pure. */
+/** The longest a provisional cap may stand: its `expires` day is at most this many days after `now`. */
+export const MAX_PROVISIONAL_DAYS = 14;
+
+/** Findings for every provisional cap whose `expires` day has passed at `now`, lies more than MAX_PROVISIONAL_DAYS ahead, or does not parse. Pure. */
 export function expiredCapFindings(caps: readonly JobCap[], now: Date): string[] {
   const findings: string[] = [];
   for (const c of caps) {
@@ -241,6 +244,10 @@ export function expiredCapFindings(caps: readonly JobCap[], now: Date): string[]
       findings.push(
         `JOB_BUDGET_CAPS row ${c.job}: the provisional cap expired on ${c.expires}. Measure the job, ` +
           'get an operator ruling and drop `expires`, or remove the row.'
+      );
+    } else if (last - now.getTime() > (MAX_PROVISIONAL_DAYS + 1) * 86_400_000) {
+      findings.push(
+        `JOB_BUDGET_CAPS row ${c.job}: expires ${c.expires} is more than ${MAX_PROVISIONAL_DAYS} days out; a provisional cap stands at most ${MAX_PROVISIONAL_DAYS} days.`
       );
     }
   }
@@ -3924,6 +3931,34 @@ async function selftest(): Promise<number> {
         const now = new Date('2026-09-26T00:00:00Z');
         const fresh = new Date(now.getTime() - 1 * 86_400_000).toISOString();
         return freshnessFindings({ refreshed_at: fresh }, now).length === 0;
+      })(),
+    },
+    {
+      name: 'FIRES: a provisional cap expiring more than 14 days out is a finding naming the job',
+      ok: (() => {
+        const row: JobCap = {
+          job: 'j',
+          p90Minutes: 40,
+          timeoutMinutes: 45,
+          ruling: 'provisional',
+          expires: '2027-06-01',
+        };
+        return expiredCapFindings([row], new Date('2026-12-16T12:00:00Z')).some(
+          (f) => f.includes('JOB_BUDGET_CAPS row j:') && f.includes('more than 14 days out')
+        );
+      })(),
+    },
+    {
+      name: 'CONTROL: a provisional cap expiring exactly 14 days out is silent',
+      ok: (() => {
+        const row: JobCap = {
+          job: 'j',
+          p90Minutes: 40,
+          timeoutMinutes: 45,
+          ruling: 'provisional',
+          expires: '2026-12-30',
+        };
+        return expiredCapFindings([row], new Date('2026-12-16T12:00:00Z')).length === 0;
       })(),
     },
     {
