@@ -45,6 +45,7 @@ import SPSources from './SPSources.astro';
 import SPBottomCta from './SPBottomCta.astro';
 import SolutionConstellation from './SolutionConstellation.astro';
 import RunStill from '../live/RunStill.astro';
+import Sentences from '../Sentences.astro';
 import { relatedSlugs } from './constellation';
 import { mechanismOf, type PageMechanism } from './mechanism';
 import { rowsOf, type ShowcaseRow } from './rows';
@@ -275,10 +276,7 @@ const needsCommand = needs.command ?? t('solutions.template.requirements.command
                   <RunStill lang={lang} picture={row.picture.still} />
                   {row.key === firstRunRow && (
                     <figcaption class="spt-row-caption">
-                      {t(
-                        'solutions.template.illustration',
-                        'An illustration with made-up names. Numbers with a source are measured; the rest are examples.'
-                      )}
+                      <Sentences text={t('solutions.template.illustration')} lang={lang} />
                     </figcaption>
                   )}
                 </figure>
@@ -409,6 +407,7 @@ const needsCommand = needs.command ?? t('solutions.template.requirements.command
     color: var(--color-text-secondary);
   }
 
+  /* A command stays whole while it fits a line and breaks only when a line cannot hold it. */
   .spt-needs code {
     padding: 1px 5px;
     border: 1px solid var(--sp-border-light);
@@ -416,7 +415,9 @@ const needsCommand = needs.command ?? t('solutions.template.requirements.command
     background: var(--color-bg-alt);
     font-family: var(--sp-font-mono);
     font-size: var(--font-size-sm);
-    white-space: nowrap;
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .spt-needs strong {

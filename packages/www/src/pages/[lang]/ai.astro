@@ -16,6 +16,7 @@
  * guards, bring-your-own model, the CVE watch).
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sentences from '../../components/Sentences.astro';
 import SPBottomCta from '../../components/solution-pages/SPBottomCta.astro';
 import DiagramFigure from '../../components/visual/DiagramFigure.astro';
 import FeatureShowcase from '../../components/visual/FeatureShowcase.astro';
@@ -45,11 +46,11 @@ const features = [
 ---
 
 <BaseLayout lang={lang} title={t('aiPage.meta.title')} description={t('aiPage.meta.description')} ogType="website">
-  <main class="ai-page">
+  <div>
     <section class="ai-hero">
       <div class="ai-hero__text">
         <h1 class="ai-hero__title">{t('aiPage.hero.title')}</h1>
-        <p class="ai-hero__subtitle">{t('aiPage.hero.subtitle')}</p>
+        <p class="ai-hero__subtitle"><Sentences text={t('aiPage.hero.subtitle')} lang={lang} /></p>
       </div>
       <ProductStage lang={lang} id="ai-hero" label={t('aiPage.hero.stageLabel')} recents="ai">
         <HomeChatStage lang={lang} chats={aiChats} />
@@ -86,5 +87,5 @@ const features = [
       secondaryHref={`/${lang}/docs/ai-console`}
       secondaryLabel={t('aiPage.cta.secondaryLabel')}
     />
-  </main>
+  </div>
 </BaseLayout>
