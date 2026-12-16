@@ -773,11 +773,13 @@ def _check_waiver(req: Request, world: World) -> None:
 
 
 def _stop_asked_env(req: Request, world: World) -> dict[str, str] | None:
-    """The environment of the check's steps under the protected-signer override (operator ruling ASKED:2026-12-13T08:02Z), or None to run them as before (inheriting this process's). RequestError before anything runs when the answer cannot admit a stop.
+    """The environment of the check's steps under the fresh-answer override (operator ruling ASKED:2026-12-13T08:02Z), or None to run them as before (inheriting this process's). RequestError before anything runs when the answer cannot admit a stop.
 
-    `--protected-stop-asked` must have the minute shape, be at most a day old (`bench_production.asked_age_refusal` at `world.now`) and match an AskUserQuestion answer in the transcript (`world.asked`, as `--vm-waived`); its steps then run with `bench_production.STOP_ASKED_ENV` set to it. Without the flag, an answer already in the environment (the proof cycle's `--protected-stop-asked` exports it) is checked for shape and age only, since the proof proves it against the session transcript itself, and the steps inherit it. With neither, nothing changes: the guard refuses the stop and the step is held.
+    A bench signer (`signer-bench-*`) needs no answer: the standing operator ruling `bench_production.STANDING_STOP_RULING` (ASKED:2026-12-16T08:40Z) admits its stop and its region cut whenever its declared machines are clear of their scheduled backups, so a bench check runs with neither the flag nor the variable, and a backup-window refusal is held (`BENCH_GUARD_MARK`), not red. The flag stays accepted, for the fresh-answer path any other signer name keeps (every such name is a production signer the lab refuses, so it admits nothing today).
 
-    An answer the declaration records as a standing ruling for the run's bench signer (`signer-bench-<region>`, the default region without `--region`; `bench_production.load_standing`, operator ruling ASKED:2026-12-16T08:40Z) skips the age limit and the transcript match; the future-minute check stays, and the stop itself is still judged by `deploy_signer.stop_refusal`."""
+    `--protected-stop-asked` must have the minute shape, be at most a day old (`bench_production.asked_age_refusal` at `world.now`) and match an AskUserQuestion answer in the transcript (`world.asked`, as `--vm-waived`); its steps then run with `bench_production.STOP_ASKED_ENV` set to it. Without the flag, an answer already in the environment (the proof cycle's `--protected-stop-asked` exports it) is checked for shape and age only, since the proof proves it against the session transcript itself, and the steps inherit it. With neither, nothing changes: the guard judges the stop under the standing ruling.
+
+    The standing ruling (`bench_production.load_standing`) skips the age limit and the transcript match of a given answer; the future-minute check stays, and the stop itself is still judged by `deploy_signer.stop_refusal`."""
     token = req.protected_stop_asked
     inherited = world.environ.get(bench_production.STOP_ASKED_ENV, "").strip()
     if token is None and not inherited:
@@ -851,7 +853,7 @@ def record(
     }
     if req.protected_stop_asked:
         log_.add(
-            f"# protected signer stop asked {req.protected_stop_asked}: a declared bench signer may be stopped briefly, clear of the scheduled backups"
+            f"# protected signer stop asked {req.protected_stop_asked}: a fresh answer for a non-bench signer; a bench signer stops under the standing ruling {bench_production.STANDING_STOP_RULING}, clear of the scheduled backups"
         )
     run = _Run(req, check, names, ident, log_, deploy)
     refused = R.identity_refusal(ident, LT.judge_surfaces(names, check))
@@ -1206,9 +1208,10 @@ def _parser() -> argparse.ArgumentParser:
         "--protected-stop-asked",
         default=None,
         metavar="ASKED:<YYYY-MM-DDTHH:MM>Z",
-        help="the operator answer (at most a day old, proven in the transcript) that lets the "
-        "check's steps stop a bench signer the bench-production declaration protects, clear of "
-        "its machines' scheduled backups; never a region cut or a production signer",
+        help="not needed for a bench signer: the standing operator ruling ASKED:2026-12-16T08:40Z "
+        "admits a declared bench signer's stop and region cut whenever its machines are clear of "
+        "their scheduled backups. Kept for the fresh-answer path of any other signer name (at "
+        "most a day old, proven in the transcript); a production signer is never stopped",
     )
     rec.add_argument(
         "--transcript",

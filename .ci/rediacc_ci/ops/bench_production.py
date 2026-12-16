@@ -5,9 +5,11 @@ Bench signs with the production key, and once a production machine backs up thro
   1. `reset_refusal` -- reset_bench refuses every mode (exit 2) while the file declares anything for the region being wiped, before any credential is read. It refuses as well while the file declares NOTHING: an empty list is a guard nobody armed, not proof that bench holds no production data. On 2026-11-27 an empty list let `reset_bench --yes` wipe the bench D1 that held hostinger's backup manifests (PLAN-hostinger-to-bench L5), so the empty state fails closed like an unreadable one.
   2. `d1_refusal` -- reset_bench also refuses when the live bench D1 holds ANY `backup_manifests` row, declared subscription or not: a manifest is a machine's off-site copy, the production signal a declaration can miss. The read runs after the token is minted and before the confirmation, in every mode, and a failed read refuses too.
   3. `refuse_ids` -- the drills' cleanup refuses to delete rows of a declared subscription and deletes nothing.
-  4. `signer_stop_refusal` -- the enterprise proofs' signer stop and region cut (`rediacc_ci.deploy.deploy_signer.stop_signer`, reached by `enterprise proof signer --bench` and `region-loss --bench`) refuse a bench signer while the file declares anything for its region (`signer-bench-<region>`), and while it declares nothing at all (the unarmed guard fails closed, as for reset_bench), before any secret is deleted.
+  4. `signer_stop_refusal` -- the enterprise proofs' signer stop and region cut (`rediacc_ci.deploy.deploy_signer.stop_signer`, reached by `enterprise proof signer --bench` and `region-loss --bench`) refuse a bench signer while the file declares anything for its region (`signer-bench-<region>`) until the standing ruling below admits it clear of the backup window, and while it declares nothing at all (the unarmed guard fails closed, as for reset_bench), before any secret is deleted.
 
-THE ONE OVERRIDE (operator ruling ASKED:2026-12-13T08:02Z: the bench signer drills may stop signer-bench-eu briefly, between hostinger's scheduled backups, restarted at once). A declared-subscription refusal of a signer STOP is lifted only by an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z` (the flag `--protected-stop-asked`, or `STOP_ASKED_ENV` from the proof cycle) that `rediacc_ci.deploy.deploy_signer.stop_refusal` admits: the minute proven against this session's transcript, `asked_age_refusal` (no older than `STOP_ASKED_MAX_AGE_S`, not in the future), and `backup_window_refusal` (each declared machine of the signer's region read through `read_backup_timers`, with no backup running and no backup timer inside the `STOP_BUDGET_S` stop window, `drills.backup_window`'s own lead and tail around it; a read that fails refuses). Rolling per-repo backups (hostinger's 5 min mail) may fail during the stop and are ignored (`backup_window.is_rolling`, operator ruling ASKED:2026-12-13T08:25Z); the nightly, the openbao backup and the verify jobs still block. The same answer admits the region's cut (`cut_region`) under the same checks (ASKED:2026-12-13T08:25Z). It never lifts an empty or unreadable declaration or a production signer.
+THE STANDING RULING (operator ruling ASKED:2026-12-16T08:40Z, `STANDING_STOP_RULING`, given knowing that bench signs with the production licence key and that hostinger renews its licences through signer-bench-eu and keeps its off-site backups in eu bench). A declared-subscription refusal of a BENCH signer (`signer-bench-<region>`) stop or region cut (`cut_region`) needs no operator answer of the day: `standing_stop_refusal` admits it, with no transcript proof and no age limit, once `backup_window_refusal` finds every declared machine of the signer's region clear (each read through `read_backup_timers`, with no backup running and no backup timer inside the `STOP_BUDGET_S` stop window, `drills.backup_window`'s own lead and tail around it; a read that fails refuses). Rolling per-repo backups (hostinger's 5 min mail) may fail during the stop and are ignored (`backup_window.is_rolling`, operator ruling ASKED:2026-12-13T08:25Z); the nightly, the openbao backup and the verify jobs still block. It never lifts an empty or unreadable declaration, and never reaches any signer outside `signer-bench-*`.
+
+THE FRESH ANSWER (operator ruling ASKED:2026-12-13T08:02Z) is kept for every other name: an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z` (the flag `--protected-stop-asked`, or `STOP_ASKED_ENV` from the proof cycle) proven against this session's transcript and no older than `STOP_ASKED_MAX_AGE_S` (`asked_age_refusal`). Every name outside `signer-bench-*` is a production signer, which `rediacc_ci.deploy.deploy_signer.stop_refusal` refuses whatever the answer says, so the answer admits no stop today; bench signers no longer need it.
 
 STANDING RULINGS (operator ruling ASKED:2026-12-16T08:40Z: bench signer stops need no per-day approval, the backup-window check kept). The declaration's `standing_stop_rulings` list records an operator answer that holds until a reviewed commit removes it: each entry names its `asked` minute, a `signers` pattern (fnmatch, confined to `signer-bench-*`) and a `reason` quoting the ruling. An override naming a recorded ruling for the signer being stopped is admitted by `override_refusal` without the transcript proof and without the age check: the recorded entry is the proof, since a later session's transcript never holds the earlier answer. The future-minute check, `backup_window_refusal`, and every refusal outside the override (an empty or unreadable declaration, a production signer) still apply. An answer no ruling records keeps the transcript proof and the 24 h age check.
 
@@ -48,7 +50,9 @@ MANIFEST_QUERY = (
 BENCH_MARK = "bench"
 PRODUCTION_CONFIG = "workers/account/wrangler.%s.toml"
 
-# The operator override of a declared signer-stop refusal (see the module docstring). The environment name is the one `rediacc_ci.enterprise.proof` reads and `proof_cycle --protected-stop-asked` sets.
+# The standing operator ruling that admits a declared bench signer's stop or cut with no answer of the day (see the module docstring): `signer-bench-*` only, clear of the backup window, never over an empty or unreadable declaration.
+STANDING_STOP_RULING = "ASKED:2026-12-16T08:40Z"
+# The fresh-answer override of a declared signer-stop refusal for any other name (see the module docstring). The environment name is the one `rediacc_ci.enterprise.proof` reads and `proof_cycle --protected-stop-asked` sets.
 STOP_ASKED_ENV = "ENTERPRISE_PROOF_PROTECTED_STOP_ASKED"
 STOP_ASKED_RE = re.compile(r"ASKED:(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})Z\Z")
 # An answer older than this admits nothing: a ruling is for the drills of the day it was given.
@@ -441,3 +445,18 @@ def backup_window_refusal(
         signer,
         "; ".join(problems),
     )
+
+
+def standing_stop_refusal(
+    signer: str,
+    entries: Sequence[Protected],
+    read: Callable[[str, str], tuple[int, str]] | None = None,
+) -> str | None:
+    """Why `signer` must not be stopped or cut under the standing ruling `STANDING_STOP_RULING`, or None when it may. `signer_stop_refusal` first: no declared entry in the region admits at once (nothing is read), an empty declaration refuses (fail closed), and a name outside `signer-bench-*` keeps its refusal, since the ruling covers bench signers only. A declared bench signer is then admitted, with no answer and no age limit, only when `backup_window_refusal` finds its region's machines clear (read through `read`); its refusal is appended to the declared one, so the reason still names `CONFIG_REL`."""
+    reason = signer_stop_refusal(signer, entries)
+    if reason is None or not entries or not signer.startswith(SIGNER_PREFIX):
+        return reason
+    why = backup_window_refusal(signer, entries, read)
+    if why is None:
+        return None
+    return "%s; %s" % (reason, why)

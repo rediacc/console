@@ -1,4 +1,4 @@
-"""`deploy_signer.stop_refusal`, `stop_signer` and `cut_region` under the operator override of a declared bench signer (operator ruling ASKED:2026-12-13T08:02Z): fresh, proven, clear of the scheduled backups, a stop and never a cut, and a stop that fails restarts."""
+"""`deploy_signer.stop_refusal`, `stop_signer` and `cut_region` for a declared bench signer: the standing ruling (ASKED:2026-12-16T08:40Z) admits a stop and a cut with no answer and no age limit, still clear of the scheduled backups and never over an empty or unreadable declaration; every other name keeps the fresh-answer path (ASKED:2026-12-13T08:02Z) and a production signer stays refused; and a stop that fails restarts."""
 
 from __future__ import annotations
 
@@ -76,12 +76,17 @@ def _world(monkeypatch, tmp_path):
     monkeypatch.setattr(proof, "session_transcript", lambda: str(path))
 
 
-def test_no_override_is_refused():
+def test_a_bench_signer_with_a_stale_answer_is_still_admitted_under_the_standing_ruling(
+    monkeypatch,
+):
+    """The answer is not read for a bench signer: a day-old one neither refuses nor is needed."""
+    monkeypatch.setattr(bp, "clock", lambda: at(14, 9))
+    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(at(14, 9))))
     run = FakeRun()
-    assert "not stopped or cut" in ds.stop_refusal("signer-bench-eu", protected=here)
-    with pytest.raises(proof.LabError, match="not stopped or cut"):
-        ds.stop_signer("signer-bench-eu", run=run, env=KEYS, protected=here)
-    assert run.calls == []
+    assert ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=here) == ""
+    ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    ds.cut_region("eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    assert run.deletes() == 2
 
 
 def test_a_valid_override_clear_of_the_backups_is_admitted():
@@ -89,18 +94,6 @@ def test_a_valid_override_clear_of_the_backups_is_admitted():
     assert ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=here) == ""
     ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
     assert run.deletes() == 1
-
-
-def test_a_stale_override_is_refused(monkeypatch):
-    monkeypatch.setattr(bp, "clock", lambda: at(14, 9))
-    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(at(14, 9))))
-    run = FakeRun()
-    reason = ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=here)
-    assert "ask again" in reason
-    assert ".ci/config/bench-production.json" in reason
-    with pytest.raises(proof.LabError, match="ask again"):
-        ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
-    assert run.calls == []
 
 
 def test_a_backup_inside_the_stop_window_is_refused(monkeypatch):
@@ -125,22 +118,6 @@ def test_the_override_admits_the_eu_cut_under_the_same_answer():
     run = FakeRun()
     ds.cut_region("eu", asked=ASKED, run=run, env=KEYS, protected=here)
     assert run.deletes() == 1
-
-
-def test_the_cut_is_refused_with_no_answer():
-    run = FakeRun()
-    with pytest.raises(proof.LabError, match="not stopped or cut"):
-        ds.cut_region("eu", run=run, env=KEYS, protected=here)
-    assert run.calls == []
-
-
-def test_the_cut_is_refused_with_a_stale_answer(monkeypatch):
-    monkeypatch.setattr(bp, "clock", lambda: at(14, 9))
-    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(at(14, 9))))
-    run = FakeRun()
-    with pytest.raises(proof.LabError, match="ask again"):
-        ds.cut_region("eu", asked=ASKED, run=run, env=KEYS, protected=here)
-    assert run.calls == []
 
 
 def test_the_cut_is_refused_with_a_nightly_inside_the_window(monkeypatch):
@@ -248,16 +225,6 @@ def test_a_recorded_standing_ruling_admits_a_days_old_stop_with_no_transcript_an
     assert run.deletes() == 1
 
 
-def test_control_an_unrecorded_old_answer_still_refuses_the_stop(monkeypatch):
-    _days_later(monkeypatch)
-    reason = ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=here)
-    assert "ask again" in reason
-    run = FakeRun()
-    with pytest.raises(proof.LabError, match="ask again"):
-        ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
-    assert run.calls == []
-
-
 def test_a_standing_ruling_still_refuses_a_backup_inside_the_stop_window(monkeypatch):
     _days_later(monkeypatch)
     monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(at(14, 1, 55))))
@@ -269,13 +236,92 @@ def test_a_standing_ruling_never_admits_a_production_signer(monkeypatch):
     assert ds.stop_refusal("signer-eu", asked=STANDING, protected=here)
 
 
-def test_an_unreadable_standing_list_refuses(monkeypatch):
-    _days_later(monkeypatch)
+# -- the standing ruling (operator ruling ASKED:2026-12-16T08:40Z) -------------------------
 
-    def broken(_path=None):
-        raise bp.ProductionRefusalError("standing list unreadable")
 
-    monkeypatch.setattr(bp, "load_standing", broken)
-    assert "standing list unreadable" in ds.stop_refusal(
-        "signer-bench-eu", asked=STANDING, protected=here
+def test_the_standing_ruling_is_recorded_once_and_names_its_minute():
+    assert bp.STANDING_STOP_RULING == "ASKED:2026-12-16T08:40Z"
+
+
+def test_a_bench_signer_stop_and_cut_need_no_answer_under_the_standing_ruling(capsys):
+    run = FakeRun()
+    assert ds.stop_refusal("signer-bench-eu", protected=here) == ""
+    ds.stop_signer("signer-bench-eu", run=run, env=KEYS, protected=here)
+    ds.cut_region("eu", run=run, env=KEYS, protected=here)
+    assert run.deletes() == 2
+    err = capsys.readouterr().err
+    assert err.count(bp.STANDING_STOP_RULING) == 2, err
+    # control: an unprotected region's stop names no ruling
+    ds.stop_signer("signer-bench-eu", run=run, env=KEYS, protected=elsewhere)
+    assert bp.STANDING_STOP_RULING not in capsys.readouterr().err
+
+
+def test_the_standing_ruling_has_no_age_limit(monkeypatch):
+    """A week after the ruling, with no answer at all, a clear window still admits the stop."""
+    monkeypatch.setattr(bp, "clock", lambda: at(23, 9))
+    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(at(23, 9))))
+    run = FakeRun()
+    assert ds.stop_refusal("signer-bench-eu", protected=here) == ""
+    ds.stop_signer("signer-bench-eu", run=run, env=KEYS, protected=here)
+    assert run.deletes() == 1
+
+
+def test_the_standing_ruling_still_refuses_inside_a_backup_window(monkeypatch, capsys):
+    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(at(14, 1, 55))))
+    run = FakeRun()
+    reason = ds.stop_refusal("signer-bench-eu", protected=here)
+    assert "scheduled backups" in reason
+    # the live-proof recorder holds a step by this mark, so a backup-window refusal is held, not red
+    assert "(.ci/config/bench-production.json)" in reason
+    with pytest.raises(proof.LabError, match="scheduled backups"):
+        ds.stop_signer("signer-bench-eu", run=run, env=KEYS, protected=here)
+    with pytest.raises(proof.LabError, match="scheduled backups"):
+        ds.cut_region("eu", run=run, env=KEYS, protected=here)
+    assert run.calls == []
+    assert bp.STANDING_STOP_RULING not in capsys.readouterr().err
+
+
+def test_the_standing_ruling_still_refuses_an_unreadable_schedule(monkeypatch):
+    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (255, ""))
+    assert "unchecked" in ds.stop_refusal("signer-bench-eu", protected=here)
+
+
+def test_the_standing_ruling_never_lifts_an_empty_or_unreadable_declaration():
+    def unreadable(*_a):
+        raise bp.ProductionRefusalError("cannot read; the guard fails closed")
+
+    assert "declares no protected subscription" in ds.stop_refusal(
+        "signer-bench-eu", protected=list
     )
+    assert "fails closed" in ds.stop_refusal("signer-bench-eu", protected=unreadable)
+    run = FakeRun()
+    for declared in (list, unreadable):
+        with pytest.raises(proof.LabError):
+            ds.stop_signer("signer-bench-eu", run=run, env=KEYS, protected=declared)
+        with pytest.raises(proof.LabError):
+            ds.cut_region("eu", run=run, env=KEYS, protected=declared)
+    assert run.calls == []
+
+
+@pytest.mark.parametrize("signer", ["signer-eu", "signer-us", "account-bench", "signer-bench"])
+def test_a_non_bench_signer_with_no_answer_is_refused(signer):
+    assert "not stopped or cut" in ds.stop_refusal(signer, protected=here)
+
+
+@pytest.mark.parametrize("signer", ["signer-eu", "signer-us", "account-bench", "signer-bench"])
+def test_a_non_bench_signer_with_an_answer_older_than_a_day_is_refused(signer, monkeypatch):
+    monkeypatch.setattr(bp, "clock", lambda: at(14, 9))
+    reason = ds.stop_refusal(signer, asked=ASKED, protected=here)
+    assert "not stopped or cut" in reason
+
+
+@pytest.mark.parametrize("signer", ["signer-eu", "signer-us", "account-bench", "signer-bench"])
+def test_a_production_signer_is_always_refused(signer):
+    """Undeclared region, a fresh proven answer, a clear window: a production signer stays refused, and the standing ruling never reaches it."""
+    for declared in (here, elsewhere):
+        for asked in ("", ASKED):
+            assert ds.stop_refusal(signer, asked=asked, protected=declared), (signer, asked)
+    run = FakeRun()
+    with pytest.raises(proof.LabError, match="not a bench signer"):
+        ds.stop_signer(signer, run=run, env=KEYS, protected=here)
+    assert run.calls == []

@@ -156,11 +156,13 @@ one combined commit line. Nothing is committed.
 
 --targets  the targets the cycle proves (default every one: vm and each live target)
 --task     the PR-TASK id the printed commit line carries
---protected-stop-asked  the operator answer that admits the bench signer steps to stop a
-           signer the bench production guard protects (signer-bench-eu), carried to them as
+--protected-stop-asked  not needed for the bench signer steps: the standing operator ruling
+           ASKED:2026-12-16T08:40Z admits a stop or cut of a signer the bench production guard
+           protects (signer-bench-eu) whenever its machines are clear of their scheduled
+           backups, and a box whose stop falls in a backup window is held, not red. Kept for
+           the fresh-answer path of any non-bench signer name, carried as
            ENTERPRISE_PROOF_PROTECTED_STOP_ASKED; its minute must still match an operator
-           answer in this session's transcript, so it expires with that answer. Without it
-           the guard holds those boxes.
+           answer in this session's transcript.
 --pr-head  the handover re-proof: freeze (and resync) at the head of open PR <n>,
            admitted at any distance from the development tip (snapshot mode pr-head)
 Refused: a run from a lease, and a freeze that answers the main checkout's own tree.

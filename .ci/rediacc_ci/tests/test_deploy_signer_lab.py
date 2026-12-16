@@ -394,7 +394,7 @@ def test_a_bench_signer_stop_and_cut_are_admitted_when_its_region_is_not_protect
 def test_a_bench_named_signer_is_refused_when_the_declaration_protects_it(
     signer, monkeypatch, tmp_path
 ):
-    """Review b7ad4251.1: the name prefix never short-circuits. A declared subscription in the signer's region, an empty declaration and an unreadable one each refuse a bench-named signer, and nothing is deleted."""
+    """Review b7ad4251.1: the name prefix never short-circuits. A declared subscription in the signer's region whose machine's schedule cannot be read (the standing ruling ASKED:2026-12-16T08:40Z still needs a clear backup window), an empty declaration and an unreadable one each refuse a bench-named signer, and nothing is deleted."""
     region = signer.rsplit("-", 1)[1]
 
     def here():
@@ -408,7 +408,10 @@ def test_a_bench_named_signer_is_refused_when_the_declaration_protects_it(
         raise bench_production.ProductionRefusalError("cannot read; the guard fails closed")
 
     _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
-    assert "production licences" in ds.stop_refusal(signer, protected=here)
+    monkeypatch.setattr(bench_production, "read_backup_timers", lambda _r, _m: (255, ""))
+    reason = ds.stop_refusal(signer, protected=here)
+    assert "production licences" in reason
+    assert "unchecked" in reason
     assert "declares no protected subscription" in ds.stop_refusal(signer, protected=list)
     assert "fails closed" in ds.stop_refusal(signer, protected=unreadable)
     run = FakeRun()
@@ -432,21 +435,6 @@ MALFORMED_ASKED = (
 )
 
 
-def _operator_answered(monkeypatch, tmp_path, at):
-    """This session's transcript holds one AskUserQuestion whose answer the harness recorded at `at`."""
-    ask = {
-        "timestamp": "2026-12-08T08:00:00.000Z",
-        "message": {"content": [{"type": "tool_use", "name": "AskUserQuestion", "id": "toolu_q"}]},
-    }
-    answer = {
-        "timestamp": at,
-        "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_q"}]},
-    }
-    path = tmp_path / "session.jsonl"
-    path.write_text("".join(json.dumps(r) + "\n" for r in (ask, answer)), encoding="utf-8")
-    monkeypatch.setattr(proof, "session_transcript", lambda: str(path))
-
-
 def _protected_in(region: str):
     def declared():
         return [
@@ -459,82 +447,57 @@ def _protected_in(region: str):
 
 
 @pytest.mark.parametrize("signer", ["signer-bench-eu", "signer-bench-us", "signer-bench-asia"])
-def test_a_protected_bench_signer_is_admitted_with_a_proven_operator_answer(
+def test_a_protected_bench_signer_is_admitted_under_the_standing_ruling(
     signer, monkeypatch, tmp_path, capsys
 ):
-    """Operator ruling ASKED:2026-12-08T13:33Z: a protected bench signer may be stopped briefly when the caller names an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z` that this session's transcript records; the override is printed."""
-    _operator_answered(monkeypatch, tmp_path, "2026-12-08T13:35:20.000Z")
+    """Operator ruling ASKED:2026-12-16T08:40Z: a protected bench signer may be stopped or cut with no operator answer of the day, clear of its machines' scheduled backups; the standing ruling is printed once each stop held."""
     _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
     region = signer.rsplit("-", 1)[1]
     here = _protected_in(region)
-    assert "production licences" in ds.stop_refusal(signer, protected=here)
-    assert ds.stop_refusal(signer, asked=ASKED, protected=here) == ""
+    assert ds.stop_refusal(signer, protected=here) == ""
     run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
-    ds.stop_signer(signer, asked=ASKED, run=run, env=KEYS, protected=here)
-    # the same answer admits the region cut (operator ruling ASKED:2026-12-13T08:25Z)
-    ds.cut_region(region, asked=ASKED, run=run, env=KEYS, protected=here)
+    ds.stop_signer(signer, run=run, env=KEYS, protected=here)
+    ds.cut_region(region, run=run, env=KEYS, protected=here)
     assert len([c for c in run.calls if "delete" in c]) == 2
     err = capsys.readouterr().err
-    assert err.count(ASKED) == 2, err
+    assert err.count(bench_production.STANDING_STOP_RULING) == 2, err
     assert signer in err
-    # control: an unprotected bench signer prints no override line
+    # control: an unprotected bench signer prints no ruling line
     clear = _protected_in("us" if region != "us" else "eu")
-    ds.stop_signer(signer, asked=ASKED, run=run, env=KEYS, protected=clear)
-    assert ASKED not in capsys.readouterr().err
+    ds.stop_signer(signer, run=run, env=KEYS, protected=clear)
+    assert bench_production.STANDING_STOP_RULING not in capsys.readouterr().err
 
 
-def test_the_operator_answer_line_is_printed_only_after_the_stop_held(
+def test_the_standing_ruling_line_is_printed_only_after_the_stop_held(
     monkeypatch, tmp_path, capsys
 ):
-    """Reviews 646208e7.2 and 646208e7.3: `stop_signer` prints the override line only after the missing-credential check, the delete and the read-back all held; a refused or failed stop prints none. CONTROL: a stop that holds prints it."""
+    """Reviews 646208e7.2 and 646208e7.3: `stop_signer` prints the admission line only after the missing-credential check, the delete and the read-back all held; a refused or failed stop prints none. CONTROL: a stop that holds prints it."""
     _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
-    _operator_answered(monkeypatch, tmp_path, "2026-12-08T13:35:20.000Z")
     here = _protected_in("eu")
     missing = {k: v for k, v in KEYS.items() if k != "CLOUDFLARE_API_TOKEN"}
     with pytest.raises(proof.LabError, match="is not stopped"):
-        ds.stop_signer("signer-bench-eu", asked=ASKED, run=FakeRun(), env=missing, protected=here)
+        ds.stop_signer("signer-bench-eu", run=FakeRun(), env=missing, protected=here)
     with pytest.raises(proof.LabError, match="exited 1"):
-        ds.stop_signer("signer-bench-eu", asked=ASKED, run=FakeRun(rc=1), env=KEYS, protected=here)
+        ds.stop_signer("signer-bench-eu", run=FakeRun(rc=1), env=KEYS, protected=here)
     still = FakeRun(json.dumps([{"name": ds.PRIVATE_KEY}]))
     with pytest.raises(proof.LabError, match="still holds"):
-        ds.stop_signer("signer-bench-eu", asked=ASKED, run=still, env=KEYS, protected=here)
-    assert ASKED not in capsys.readouterr().err
+        ds.stop_signer("signer-bench-eu", run=still, env=KEYS, protected=here)
+    assert bench_production.STANDING_STOP_RULING not in capsys.readouterr().err
     # control: a stop that holds prints the line
     held = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
-    ds.stop_signer("signer-bench-eu", asked=ASKED, run=held, env=KEYS, protected=here)
-    assert ASKED in capsys.readouterr().err
+    ds.stop_signer("signer-bench-eu", run=held, env=KEYS, protected=here)
+    assert bench_production.STANDING_STOP_RULING in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("answered_at", [None, "2026-12-08T09:00:00.000Z"])
-def test_a_well_formed_minute_no_operator_answer_proves_does_not_admit(
-    answered_at, monkeypatch, tmp_path
-):
-    """Review 646208e7.1: a minute of the right form that matches no AskUserQuestion answer in this session's transcript (or with no transcript at all) keeps the declared refusal, and nothing is deleted."""
-    if answered_at:
-        _operator_answered(monkeypatch, tmp_path, answered_at)
+@pytest.mark.parametrize("asked", [*MALFORMED_ASKED, ASKED])
+def test_an_answer_is_not_read_for_a_protected_bench_signer(asked):
+    """Under the standing ruling a bench signer's admission never reads `asked`: a malformed, unproven (no transcript here) or well formed one gives the same verdict as none, both on a clear window and on a busy one."""
     here = _protected_in("eu")
-    reason = ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=here)
-    assert "production licences" in reason, reason
-    assert "not proven" in reason, reason
-    run = FakeRun()
-    with pytest.raises(proof.LabError, match="not proven"):
-        ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
-    with pytest.raises(proof.LabError, match="not proven"):
-        ds.cut_region("eu", asked=ASKED, run=run, env=KEYS, protected=here)
-    assert run.calls == []
-
-
-@pytest.mark.parametrize("asked", MALFORMED_ASKED)
-def test_a_malformed_operator_answer_does_not_admit_a_protected_bench_signer(asked):
-    here = _protected_in("eu")
-    reason = ds.stop_refusal("signer-bench-eu", asked=asked, protected=here)
-    assert "production licences" in reason
-    run = FakeRun()
-    with pytest.raises(proof.LabError, match="not stopped or cut"):
-        ds.stop_signer("signer-bench-eu", asked=asked, run=run, env=KEYS, protected=here)
-    with pytest.raises(proof.LabError, match="not stopped or cut"):
-        ds.cut_region("eu", asked=asked, run=run, env=KEYS, protected=here)
-    assert run.calls == []
+    assert ds.stop_refusal("signer-bench-eu", asked=asked, protected=here) == ""
+    run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
+    ds.stop_signer("signer-bench-eu", asked=asked, run=run, env=KEYS, protected=here)
+    ds.cut_region("eu", asked=asked, run=run, env=KEYS, protected=here)
+    assert len([c for c in run.calls if "delete" in c]) == 2
 
 
 @pytest.mark.parametrize("signer", ["signer-eu", "signer-us", "account-bench", "signer-bench"])
@@ -576,6 +539,8 @@ def test_stop_refusal_reads_the_committed_declaration_by_default(monkeypatch):
         raise bench_production.ProductionRefusalError("cannot read; the guard fails closed")
 
     monkeypatch.setattr(ds.bench_production, "load", declared)
+    # an unread schedule keeps the bench signer's declared refusal under the standing ruling (ASKED:2026-12-16T08:40Z)
+    monkeypatch.setattr(ds.bench_production, "read_backup_timers", lambda _r, _m: (255, ""))
     for signer in ("signer-eu", "signer-bench-eu"):
         assert "hostinger" in ds.stop_refusal(signer)
     assert len(reads) == 2

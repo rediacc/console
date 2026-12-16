@@ -222,3 +222,43 @@ def test_a_verify_job_inside_the_window_still_refuses():
     why = bp.backup_window_refusal("signer-bench-eu", EU, reader(hostinger(at(14, 5, 20))))
     assert why
     assert "verify" in why
+
+
+# -- the standing ruling (operator ruling ASKED:2026-12-16T08:40Z) ---------------------
+
+
+def test_the_standing_ruling_admits_a_declared_bench_signer_clear_of_the_backups():
+    assert bp.standing_stop_refusal("signer-bench-eu", EU, reader(table(at(13, 9)))) is None
+
+
+def test_the_standing_ruling_refuses_inside_a_backup_window():
+    why = bp.standing_stop_refusal("signer-bench-eu", EU, reader(table(at(14, 1, 55))))
+    assert why
+    assert "scheduled backups" in why
+    assert bp.CONFIG_REL in why
+
+
+def test_the_standing_ruling_refuses_an_empty_declaration_without_reading():
+    def never(_r, _m):
+        raise AssertionError("an empty declaration reads no schedule")
+
+    why = bp.standing_stop_refusal("signer-bench-eu", [], never)
+    assert why
+    assert "declares no protected subscription" in why
+
+
+@pytest.mark.parametrize("signer", ["signer-eu", "account-bench", "signer-bench"])
+def test_the_standing_ruling_covers_only_bench_signers(signer):
+    def never(_r, _m):
+        raise AssertionError("a non-bench signer reads no schedule")
+
+    why = bp.standing_stop_refusal(signer, EU, never)
+    assert why
+    assert "not stopped or cut" in why
+
+
+def test_the_standing_ruling_admits_an_undeclared_region_without_reading():
+    def never(_r, _m):
+        raise AssertionError("an undeclared region reads no schedule")
+
+    assert bp.standing_stop_refusal("signer-bench-us", EU, never) is None
