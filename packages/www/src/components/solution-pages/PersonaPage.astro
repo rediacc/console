@@ -14,6 +14,7 @@ import type { Language } from '../../i18n/types';
 import { PERSONA_PAGES, PERSONA_PRIMARY_HREF } from '../../config/persona-pages';
 import { SITE_URL } from '../../config/constants';
 import Breadcrumb from '../Breadcrumb.astro';
+import { resolveShareVideo } from '../../utils/solution-video';
 import '../../styles/solution-pages.css';
 import '../../styles/persona-pages.css';
 
@@ -32,6 +33,9 @@ if (!config) {
 const { t, to } = createTranslator(lang);
 const contentPath = `pages.personaPages.${config.contentKey}`;
 const content = to(contentPath as any) as Record<string, any>;
+
+// The share tags follow the film: a page that shows its video shares its poster and mp4 (BaseLayout `shareVideo`).
+const shareVideo = config.sections.includes('video') ? resolveShareVideo(slug, lang) : undefined;
 
 // The bottom band: the free Community account first, then this persona's one other route.
 const { secondary } = config;
@@ -52,6 +56,7 @@ const breadcrumbItems = [
   description={t(`pages.personaPages.${config.contentKey}.meta.description` as any)}
   keywords={t(`pages.personaPages.${config.contentKey}.meta.keywords` as any)}
   ogType="website"
+  shareVideo={shareVideo}
 >
   <div class="sp-page" data-persona={config.personaType}>
     <Breadcrumb items={breadcrumbItems} class="sp-breadcrumb" />

@@ -32,6 +32,7 @@ import {
   sectorContactHref,
   sectorProofItems,
 } from './sector-proof';
+import { resolveShareVideo, withPublishedVideo } from '../../utils/solution-video';
 import '../../styles/solution-pages.css';
 
 interface Props {
@@ -48,6 +49,11 @@ const contentPath = sectorContentPath(config);
 const content = to(`pages.sectorPages.${config.contentKey}` as any) as Record<string, any>;
 const metaTitle = t(`pages.sectorPages.${config.contentKey}.meta.title` as any);
 const metaDescription = t(`pages.sectorPages.${config.contentKey}.meta.description` as any);
+
+// The film, like a solution page's, from the same manifest by the sector's slug: published, the template shows it
+// right after the hero stage and the share tags carry its poster and mp4; not published, there is no slot at all.
+const sections = withPublishedVideo(config.sections, slug);
+const shareVideo = sections.includes('video') ? resolveShareVideo(slug, lang) : undefined;
 
 // The closing band, contact first, the same on every sector page and the overview (round 2 review fixes 8 and
 // 10): the sector's own named contact action (the sector tests require it), the free Community account, then the
@@ -85,6 +91,7 @@ const breadcrumbItems = [
   description={metaDescription}
   keywords={t(`pages.sectorPages.${config.contentKey}.meta.keywords` as any)}
   ogType="website"
+  shareVideo={shareVideo}
 >
   <div class="sp-page" data-sector={slug}>
     <Breadcrumb items={breadcrumbItems} class="sp-breadcrumb" />
@@ -93,7 +100,7 @@ const breadcrumbItems = [
       slug={slug}
       role={config.role}
       template={config.template}
-      sections={config.sections}
+      sections={sections}
       content={content}
       contentPath={contentPath}
       competitors={config.competitors}
@@ -118,6 +125,10 @@ const breadcrumbItems = [
     type="service"
     data={{ name: pageTitle, description: metaDescription, url: `${SITE_URL}${pagePath}` }}
   />
+
+  {/* The film mounts through the shared hydrator, as SolutionPage.astro and PersonaPage.astro do. Loaded on every
+      sector page so a published film works without a code change; with no film it finds no mount. */}
+  <script src="../../scripts/tutorial-video-hydrate.ts"></script>
 </BaseLayout>
 
 <style>

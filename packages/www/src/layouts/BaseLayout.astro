@@ -13,6 +13,7 @@ import { createTranslator } from '../i18n/utils';
 import { getLanguageFromPath, getPathWithoutLanguage, SUPPORTED_LANGUAGES, getLocale, getHreflang } from '../i18n/language-utils';
 import type { Language } from '../i18n/types';
 import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import { shareMediaTags, type ShareVideo } from '../utils/share-meta';
 // No view transitions. The two `astro-view-transitions-*` meta tags that used
 // to sit in <head> here, and the ::view-transition rules in main.css that went
 // with them, were inert: the meta is only read by Astro's client router
@@ -27,6 +28,11 @@ export interface Props {
   ogDescription?: string;
   ogImage?: string;
   ogType?: string;
+  /**
+   * The page's published video (utils/solution-video.ts resolveShareVideo): its poster becomes og:image and its
+   * landscape mp4 og:video (utils/share-meta.ts). Unset: the page's own ogImage, as before.
+   */
+  shareVideo?: ShareVideo;
   structuredDataType?: 'organization' | 'website' | 'service' | 'breadcrumb' | 'techarticle' | 'offer';
   structuredData?: any;
   robots?: string;
@@ -42,6 +48,7 @@ const {
   ogDescription,
   ogImage = `${Astro.site}favicon.svg`,
   ogType = "website",
+  shareVideo,
   structuredDataType = "organization",
   structuredData = {},
   robots = "index, follow",
@@ -58,6 +65,7 @@ const { t } = createTranslator(currentLang);
 const finalDescription = description || t('layout.meta.defaultDescription');
 const finalKeywords = keywords || t('layout.meta.defaultKeywords');
 const finalOgDescription = ogDescription || finalDescription;
+const mediaTags = shareMediaTags(ogImage, shareVideo);
 
 // Use current origin in development, production site in build
 const baseURL = import.meta.env.DEV ? Astro.url.origin : Astro.site;
@@ -97,9 +105,7 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     <meta property="og:type" content={ogType}>
     <meta property="og:title" content={ogTitle}>
     <meta property="og:description" content={finalOgDescription}>
-    <meta property="og:image" content={ogImage}>
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
+    {mediaTags.filter((m) => m.attr === 'property').map((m) => <meta property={m.key} content={m.content}>)}
     <meta property="og:url" content={canonicalURL}>
     <meta property="og:site_name" content={t('layout.meta.siteName')}>
     <meta property="og:locale" content={getLocale(currentLang)}>
@@ -108,7 +114,7 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content={ogTitle}>
     <meta name="twitter:description" content={finalOgDescription}>
-    <meta name="twitter:image" content={ogImage}>
+    {mediaTags.filter((m) => m.attr === 'name').map((m) => <meta name={m.key} content={m.content}>)}
     <meta name="twitter:site" content={t('layout.meta.twitter.site')}>
     <meta name="twitter:creator" content={t('layout.meta.twitter.creator')}>
 

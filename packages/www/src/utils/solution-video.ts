@@ -1,6 +1,7 @@
 import { SITE_LOCALES } from '@rediacc/locales';
 import { loadManifest } from '../../scripts/lib/update-video-manifest.ts';
 import { cdnBaseUrl, resolveMediaUrl } from './media-url.ts';
+import { SHARE_VIDEO_SIZE, type ShareVideo } from './share-meta.ts';
 
 /**
  * Resolve a solution-page video to the right per-language files.
@@ -101,4 +102,73 @@ export function resolveSolutionVideoSources(slug: string): Record<string, Soluti
     };
   }
   return out;
+}
+
+/** The manifest's `solutions` map, every level widened to admit undefined (see resolveUrl). */
+type SolutionsManifest = Record<
+  string,
+  Record<string, Record<string, { path?: string } | undefined> | undefined> | undefined
+>;
+
+/** The three files a locale needs before a page may show (or share) its video. */
+function completeFor(solutions: SolutionsManifest, slug: string, lang: string): boolean {
+  const entry = solutions[slug]?.[lang];
+  return Boolean(entry?.mp4?.path && entry?.vertical?.path && entry?.poster?.path);
+}
+
+/**
+ * Has this slug a published video: a manifest entry with all three files in at least one
+ * locale? A solution or persona page switches its film on in config (`sections` holds
+ * 'video', and check-solution-videos.ts makes sure the files exist); a sector page has
+ * no film in config and gets one by this answer alone, so publishing its video is what
+ * turns the slot on and a sector with nothing published renders no slot at all.
+ * `solutions` is the test seam; it defaults to the committed manifest.
+ */
+export function hasPublishedVideo(
+  slug: string,
+  solutions: SolutionsManifest = manifest().solutions
+): boolean {
+  return VIDEO_LANGS.some((l) => completeFor(solutions, slug, l));
+}
+
+/**
+ * `sections` with 'video' added when the slug has a published video (SectorPage.astro).
+ * The template's order is fixed, so the film lands where it does on every other page:
+ * right after the hero stage.
+ */
+export function withPublishedVideo<T extends string>(
+  sections: readonly T[],
+  slug: string,
+  solutions: SolutionsManifest = manifest().solutions
+): readonly (T | 'video')[] {
+  if (sections.includes('video' as T) || !hasPublishedVideo(slug, solutions)) return sections;
+  return [...sections, 'video'];
+}
+
+/**
+ * The page's video for its share tags (BaseLayout `shareVideo`, utils/share-meta.ts): the
+ * poster and the landscape mp4 of the page's locale, else English, else none.
+ *
+ * ALWAYS THE CDN URL, never the local-first path the player uses: a crawler fetching the
+ * share card cannot reach a file under a developer's `public/`, and an og:video must be
+ * an absolute URL. A base that is not an absolute http(s) URL yields no share video
+ * rather than a relative one. `opts` is the test seam (manifest and CDN base).
+ */
+export function resolveShareVideo(
+  slug: string,
+  lang: string,
+  opts: { solutions?: SolutionsManifest; cdnBase?: string } = {}
+): ShareVideo | undefined {
+  const solutions = opts.solutions ?? manifest().solutions;
+  const base = opts.cdnBase ?? cdnBaseUrl(manifest().baseUrl);
+  if (!/^https?:\/\/[^/]/.test(base)) return undefined;
+  const use = [lang, 'en'].find((l) => completeFor(solutions, slug, l));
+  if (!use) return undefined;
+  const entry = solutions[slug]![use]!;
+  const url = (key: string) => `${base}/${key.replace(/^\/+/, '')}`;
+  return {
+    poster: url(entry.poster!.path!),
+    mp4: url(entry.mp4!.path!),
+    ...SHARE_VIDEO_SIZE,
+  };
 }

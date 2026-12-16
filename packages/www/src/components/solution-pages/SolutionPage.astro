@@ -23,6 +23,7 @@ import type { Language } from '../../i18n/types';
 import { SOLUTION_PAGES, solutionBottomCtaHrefs } from '../../config/solution-pages';
 import { SITE_URL, ACCOUNT_PATH } from '../../config/constants';
 import Breadcrumb from '../Breadcrumb.astro';
+import { resolveShareVideo } from '../../utils/solution-video';
 import '../../styles/solution-pages.css';
 
 interface Props {
@@ -42,6 +43,9 @@ const content = to(`pages.solutionPages.${config.contentKey}` as any);
 const metaPath = `pages.solutionPages.${config.contentKey}.meta`;
 
 const has = (section: string) => config.sections.includes(section as any);
+
+// The share tags follow the film: a page that shows its video shares its poster and mp4 (BaseLayout `shareVideo`).
+const shareVideo = has('video') ? resolveShareVideo(slug, lang) : undefined;
 
 // Bottom CTA: the trial intent first, the category's contact route second.
 const bottomHrefs = solutionBottomCtaHrefs(config);
@@ -82,6 +86,7 @@ const breadcrumbItems = [
   description={t(`${metaPath}.description`)}
   keywords={t(`${metaPath}.keywords`)}
   ogType="website"
+  shareVideo={shareVideo}
 >
   <div class="sp-page">
     <Breadcrumb items={breadcrumbItems} class="sp-breadcrumb" />

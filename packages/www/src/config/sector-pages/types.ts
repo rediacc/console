@@ -24,8 +24,9 @@ export interface SectorPageConfig {
   /** The solution role the related-solutions map (`exploreSolutions`) focuses on. */
   role: SolutionRole;
   /**
-   * Which sections render (the template's order is fixed; this only switches parts on or off). No `video` until
-   * the sector has a film; `proof` only with numbers whose method link resolves (solution-proof.test.ts rules).
+   * Which sections render (the template's order is fixed; this only switches parts on or off). No `video` here:
+   * SectorPage.astro adds it once the sector's film is published in the video manifest (withPublishedVideo in
+   * utils/solution-video.ts); `proof` only with numbers whose method link resolves (solution-proof.test.ts rules).
    */
   sections: readonly SectionType[];
   /**
