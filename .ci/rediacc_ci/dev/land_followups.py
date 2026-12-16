@@ -4,7 +4,7 @@
 
 1. one `worklist.py --box-judge <me> <plan> <sig> --write` per landed box no investigation row has read since (only with `investigate=True`; `wl_boxaudit.uninvestigated`), so the row is a judge's reading of the box against the landed diff. The `partial` rows this step wrote from 2026-12-04 to 2026-12-06, worded "recorded by land at <sha>, not read", read no box text, and every reader skips them (`wl_boxaudit.unread_investigation`);
 2. `wl_tickproven.tick_proven(root, me, write=True)` with the accepts the landing just ran;
-3. a second generate pass (the whole `gen-docs --write`), committing exactly the paths it rewrote in that run, read from a before/after status of the tree; a path that was already dirty before the run is never committed (unchanged or moved), and a moved one is named in a `note:` line;
+3. a second generate pass (the whole `gen-docs --write`), committing exactly the paths it rewrote in that run, read from a before/after status of the tree; a path that was already dirty before the run is never committed (unchanged or moved), and a moved one is named in a `note:` line. The commit copies the landed commits' `PR-TASK:` lines (`landed_trailers`) and names the landing-tooling epic through `worktree_land_run.pr_task_line` when they carry none (worklist #dca1e56b);
 4. one worklist item per review mark the landing refused.
 
 A red step makes `report` return non-zero and print an `owed:` line naming it. Every effect is a keyword callable, so a test plants each one.
@@ -218,7 +218,10 @@ def second_generate(root, generate=default_generate, paths=(), emit=print, trail
         "chore(land): regenerate %s after the landing ticks\n\n"
         "The ticks changed the inputs of the generated outputs; the landing ran the generators again and commits what moved.\n\n"
         "%sRelease-Note: none -- regenerated outputs of landed ticks\n"
-        % (", ".join(moved), "".join(t + "\n" for t in trailers))
+        % (
+            ", ".join(moved),
+            "".join(t + "\n" for t in trailers) or worktree_land_run.pr_task_line(()) + "\n",
+        )
     )
     fd, msg = tempfile.mkstemp(prefix="land-followups-", suffix=".msg")
     try:

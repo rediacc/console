@@ -65,6 +65,8 @@ FIXES_REVIEW_RE = re.compile(r"^Fixes-Review:\s*(\S+)\s*$", re.MULTILINE)
 BEGIN_MARK = ">>> gen-docs"
 END_MARK = "<<< gen-docs"
 TRAILER_KEYS = ("PR-TASK:", "Plan-Box:")
+# The epic a commit the land tool writes itself names when the landed commits share none (worklist #dca1e56b): the agent-tooling epic declared in agent/worklist/epics.jsonl, which test_dev_land_pr_task.py holds declared. 34 land-written commits on 1121-1 carried no trailer, so no epic review read them.
+LAND_EPIC = "9f92c43e"
 TAIL = 300
 # #125874ca: git refuses a step when another process holds a `.lock` (index.lock most often); the holder is usually gone within a second.
 LOCK_RE = re.compile(r"Unable to create '([^'\n]+\.lock)': File exists")
@@ -288,11 +290,30 @@ def _failed_pick_stop(cwd, done, what, prefix="", batch=False):
     return "stop: the pick of %s failed without a conflicted path: %s; %s" % (what, error, left)
 
 
+def pr_task_line(messages) -> str:
+    """The one `PR-TASK:` line a commit the land tool writes itself carries: the epic every landed message that names one shares, otherwise `LAND_EPIC` (none named, or several)."""
+    ids = list(
+        dict.fromkeys(
+            line[len("PR-TASK:") :].strip()
+            for message in messages
+            for line in message.splitlines()
+            if line.startswith("PR-TASK:")
+        )
+    )
+    return "PR-TASK: %s" % (ids[0] if len(ids) == 1 else LAND_EPIC)
+
+
 def _trailers(messages):
-    seen: list[str] = []
+    """The trailers of a commit the land tool writes itself: `pr_task_line`, then every distinct `Plan-Box:` line of the landed messages."""
+    messages = list(messages)
+    seen: list[str] = [pr_task_line(messages)]
     for message in messages:
         for line in message.splitlines():
-            if line.startswith(TRAILER_KEYS) and line not in seen:
+            if (
+                line.startswith(TRAILER_KEYS)
+                and not line.startswith("PR-TASK:")
+                and line not in seen
+            ):
                 seen.append(line)
     return seen
 
