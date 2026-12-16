@@ -213,6 +213,30 @@ export interface JobCap {
   p90Minutes: number;
   timeoutMinutes: number;
   ruling: string;
+  /** A provisional cap carries the last day (UTC, YYYY-MM-DD) it stands, at most 14 days after it was written; the gate is red from the next day until the row is measured, ruled on or removed. */
+  expires?: string;
+}
+
+/** Findings for every provisional cap whose `expires` day has passed at `now`, or whose date does not parse. Pure. */
+export function expiredCapFindings(caps: readonly JobCap[], now: Date): string[] {
+  const findings: string[] = [];
+  for (const c of caps) {
+    if (c.expires === undefined) continue;
+    const last = /^\d{4}-\d{2}-\d{2}$/.test(c.expires)
+      ? Date.parse(`${c.expires}T23:59:59.999Z`)
+      : Number.NaN;
+    if (Number.isNaN(last)) {
+      findings.push(
+        `JOB_BUDGET_CAPS row ${c.job}: expires "${c.expires}" is not a YYYY-MM-DD day.`
+      );
+    } else if (now.getTime() > last) {
+      findings.push(
+        `JOB_BUDGET_CAPS row ${c.job}: the provisional cap expired on ${c.expires}. Measure the job, ` +
+          'get an operator ruling and drop `expires`, or remove the row.'
+      );
+    }
+  }
+  return findings;
 }
 export const JOB_BUDGET_CAPS: readonly JobCap[] = [
   {
@@ -233,8 +257,9 @@ export const JOB_BUDGET_CAPS: readonly JobCap[] = [
     job: 'trace-rotation',
     p90Minutes: 40,
     timeoutMinutes: 45,
+    expires: '2026-12-30',
     ruling:
-      'BLOCKER: tip red repair #9f92c43e (lead d778be9d, 2026-12-16), NOT an operator ruling, so the cap is provisional and the operator may overturn it. ci.yml job trace-rotation (ebb0fa3303, W3.3 of PLAN-ciquick-cpu) runs only on the weekly schedule and on a dispatch, never on a pull request or push, and traces a third of the estate under strace (trace-honest.ts --rotation auto --mode both --sparse-top 10). It cannot fit 15: the tracked trace ledger prices the costliest of the three buckets at 1192 s (about 20 min) of serial trace time, before the sparse rebuilds, the www and CLI builds and the setup. timeout 45 and p90 40 stay what the commit set; the job has no measured run (no sampled PR run carries it), so the cap is revisited after 10 measured scheduled runs',
+      'BLOCKER: tip red repair #9f92c43e (lead d778be9d, 2026-12-16), NOT an operator ruling: the cap is PROVISIONAL and expires 2026-12-30 (review finding 65851242.1), after which the gate is red until the job is measured, ruled on or the row removed. ci.yml job trace-rotation (ebb0fa3303, W3.3 of PLAN-ciquick-cpu) runs only on the weekly schedule and on a dispatch, never on a pull request or push, and traces a third of the estate under strace (trace-honest.ts --rotation auto --mode both --sparse-top 10). It cannot fit 15: the tracked trace ledger prices the costliest of the three buckets at 1192 s (about 20 min) of serial trace time, before the sparse rebuilds, the www and CLI builds and the setup. timeout 45 and p90 40 stay what the commit set; the job has no measured run (no sampled PR run carries it), so the cap is revisited after 10 measured scheduled runs',
   },
   {
     job: 'test-e2e-k8s-ceph',
@@ -2721,6 +2746,7 @@ async function main(): Promise<number> {
     findings.push({ keys: [key], text });
   };
   add('stale-durations', freshnessFindings(durations, new Date()));
+  add('expired-cap', expiredCapFindings(JOB_BUDGET_CAPS, new Date()));
   const worstLegPerLane: number[] = [];
   const priced = new Set<string>();
   const inert: string[] = [];
@@ -3858,6 +3884,43 @@ async function selftest(): Promise<number> {
         const fresh = new Date(now.getTime() - 1 * 86_400_000).toISOString();
         return freshnessFindings({ refreshed_at: fresh }, now).length === 0;
       })(),
+    },
+    {
+      name: 'FIRES: a provisional cap past its expires day is a finding naming the job',
+      ok: (() => {
+        const row: JobCap = {
+          job: 'j',
+          p90Minutes: 40,
+          timeoutMinutes: 45,
+          ruling: 'r',
+          expires: '2026-12-30',
+        };
+        return expiredCapFindings([row], new Date('2026-12-31T00:00:00Z')).some(
+          (f) => f.includes('j') && f.includes('2026-12-30')
+        );
+      })(),
+    },
+    {
+      name: 'MATCH: a provisional cap is silent through its expires day, and a cap without one is not judged',
+      ok: (() => {
+        const row: JobCap = {
+          job: 'j',
+          p90Minutes: 40,
+          timeoutMinutes: 45,
+          ruling: 'r',
+          expires: '2026-12-30',
+        };
+        const plain: JobCap = { job: 'k', p90Minutes: 40, timeoutMinutes: 45, ruling: 'r' };
+        return expiredCapFindings([row, plain], new Date('2026-12-30T23:59:00Z')).length === 0;
+      })(),
+    },
+    {
+      name: 'FIRES: an unparseable expires is a finding, never silence',
+      ok:
+        expiredCapFindings(
+          [{ job: 'j', p90Minutes: 1, timeoutMinutes: 2, ruling: 'r', expires: 'soon' }],
+          new Date()
+        ).length === 1,
     },
     // --- check 6: the pipeline estimate ------------------------------------------
     {
