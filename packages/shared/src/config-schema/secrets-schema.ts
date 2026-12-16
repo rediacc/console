@@ -38,13 +38,6 @@ export const SecretEntrySchema = z
         message: 'A test-value fork policy needs a test value.',
       });
     }
-    if (entry.testValue !== undefined && entry.fork !== 'test-value') {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['testValue'],
-        message: 'A test value is only kept under the test-value fork policy.',
-      });
-    }
     const bytes = utf8ByteLength(entry.value);
     const cap = entry.mode === 'env' ? SECRET_ENV_VALUE_MAX_BYTES : SECRET_FILE_VALUE_MAX_BYTES;
     if (entry.testValue !== undefined && utf8ByteLength(entry.testValue) > cap) {

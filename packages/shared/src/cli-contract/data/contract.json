@@ -1,5 +1,5 @@
 {
-  "version": "09f4236103acbccb",
+  "version": "bc8d230d1ef1c1d9",
   "languages": [
     "ar",
     "de",
@@ -17122,7 +17122,7 @@
           "valueTaking": true,
           "variadic": false,
           "mandatory": false,
-          "defaultValue": null,
+          "defaultValue": "none",
           "choices": [
             "none",
             "placeholder",
@@ -17141,7 +17141,7 @@
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.secret.testValueOption",
-          "label": "Value a fork gets under --fork test-value. Never the parent value."
+          "label": "Value a fork gets under --fork test-value. Never the parent value. Pass `-` to read it from stdin."
         },
         {
           "flags": "--current <value>",

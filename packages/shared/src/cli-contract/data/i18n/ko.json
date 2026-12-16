@@ -2270,7 +2270,7 @@
   "commands.repo.secret.set.examples.basic": "저장소용 시크릿을 저장합니다.",
   "commands.repo.secret.set.examples.envMode": "시크릿을 저장하고 환경 변수로 노출합니다.",
   "commands.repo.secret.set.success": "\"{{repository}}\"에서 시크릿 \"{{key}}\" ({{mode}}) 설정 완료",
-  "commands.repo.secret.testValueOption": "--fork test-value일 때 포크가 받는 값. 부모 저장소의 값은 절대 전달되지 않습니다.",
+  "commands.repo.secret.testValueOption": "--fork test-value일 때 포크가 받는 값. 부모 저장소의 값은 절대 전달되지 않습니다. `-`를 전달하면 stdin에서 읽습니다.",
   "commands.repo.secret.unset.description": "시크릿을 삭제합니다. 에이전트 컨텍스트에서는 --current 다이제스트 일치가 필요합니다.",
   "commands.repo.secret.unset.descriptionShort": "저장소별 시크릿을 삭제합니다",
   "commands.repo.secret.unset.success": "\"{{repository}}\"에서 시크릿 \"{{key}}\" 제거 완료",

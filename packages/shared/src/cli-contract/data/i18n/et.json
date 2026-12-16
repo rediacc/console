@@ -2270,7 +2270,7 @@
   "commands.repo.secret.set.examples.basic": "Salvesta hoidla jaoks saladus.",
   "commands.repo.secret.set.examples.envMode": "Salvesta saladus ja tee see kättesaadavaks keskkonnamuutujana.",
   "commands.repo.secret.set.success": "Saladus \"{{key}}\" ({{mode}}) seatud hoidlale \"{{repository}}\"",
-  "commands.repo.secret.testValueOption": "Väärtus, mille fork saab valikuga --fork test-value. Mitte kunagi vanemhoidla väärtus.",
+  "commands.repo.secret.testValueOption": "Väärtus, mille fork saab valikuga --fork test-value. Mitte kunagi vanemhoidla väärtus. Edasta `-`, et lugeda see stdin-ist.",
   "commands.repo.secret.unset.description": "Kustuta saladus. Agendi kontekstis nõuab --current räsi vastavust.",
   "commands.repo.secret.unset.descriptionShort": "Kustuta hoidlapõhine saladus",
   "commands.repo.secret.unset.success": "Saladus \"{{key}}\" eemaldatud hoidlast \"{{repository}}\"",

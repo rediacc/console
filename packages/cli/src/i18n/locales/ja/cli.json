@@ -2473,7 +2473,7 @@
         },
         "modeOption": "配信モード: 'env'（コンテナ環境、docker inspect で表示）または 'file'（tmpfs ファイル、env には決して入らない）。デフォルト: file。",
         "forkOption": "このキーのフォーク方針: 'none'（フォークは値を受け取らない。既定）、'placeholder'（フォークはプレースホルダー値を受け取る）、'test-value'（フォークは --test-value の値を受け取る）。",
-        "testValueOption": "--fork test-value のときフォークが受け取る値。親リポジトリの値は決して渡されません。",
+        "testValueOption": "--fork test-value のときフォークが受け取る値。親リポジトリの値は決して渡されません。 `-` を渡すと stdin から読み取ります。",
         "rotateOption": "ローテーションを承認；--current 前提条件をスキップ（ローテーションとして監査）。前の値を確認せずに意図的にローテーションする場合に使用。",
         "set": {
           "description": "シークレットを設定または上書き。フォークは継承しません。フォーク上に明示的に設定してください。エージェントコンテキストでは --current ダイジェスト一致が必要です（passwd スタイル）。",

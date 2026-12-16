@@ -2270,7 +2270,7 @@
   "commands.repo.secret.set.examples.basic": "Bir depo için gizli anahtar kaydet.",
   "commands.repo.secret.set.examples.envMode": "Bir gizli anahtar kaydet ve ortam değişkeni olarak sun.",
   "commands.repo.secret.set.success": "\"{{repository}}\" üzerinde \"{{key}}\" ({{mode}}) gizli anahtarı ayarlandı",
-  "commands.repo.secret.testValueOption": "--fork test-value ile bir fork'un aldığı değer. Hiçbir zaman üst deponun değeri değildir.",
+  "commands.repo.secret.testValueOption": "--fork test-value ile bir fork'un aldığı değer. Hiçbir zaman üst deponun değeri değildir. stdin'den okumak için `-` verin.",
   "commands.repo.secret.unset.description": "Bir gizli anahtarı sil. Aracı bağlamı altında, --current özet eşleşmesi gerektirir.",
   "commands.repo.secret.unset.descriptionShort": "Depo sırrını sil",
   "commands.repo.secret.unset.success": "\"{{repository}}\" deposundan \"{{key}}\" gizli anahtarı kaldırıldı",

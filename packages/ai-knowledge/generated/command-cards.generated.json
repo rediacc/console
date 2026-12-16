@@ -3999,7 +3999,7 @@
       "sourcesHash": "f152208588ad0b992e753b9bcbb17ddf4f0e836ad526bb92ada4b0b460e9b34a"
     },
     "repo secret get": {
-      "purpose": "Shows the key and mode of a secret. The value is never returned, and the digest is shown to a person only.",
+      "purpose": "Shows the key and mode of a secret, and its fork policy once the key opted in. The value is never returned, and the digest is shown to a person only.",
       "for": ["check a secret", "is a secret set"],
       "notFor": [],
       "questions": [
@@ -4010,7 +4010,7 @@
         "verify a repo secret exists"
       ],
       "heldOut": [4],
-      "aiDescription": "Shows the key and mode of a secret. The value is never returned, and the digest is shown to a person only.",
+      "aiDescription": "Shows the key and mode of a secret, and its fork policy once the key opted in. The value is never returned, and the digest is shown to a person only.",
       "cliOnly": null,
       "sources": [
         {
@@ -4021,9 +4021,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-08",
-        "sourceHash": "3ec1da6403c0abb98a5309c21fba7ab0af59db7d56c67c09d248f880bb7ab134"
+        "sourceHash": "d6ec6901bc6b324844571077ca29e6a42c21eb52ddad5295d34a68be3c82355c"
       },
-      "sourcesHash": "3081b78b90266f4116f7f968a22c5b1337e065c23a03371d78570b78c65cdecd"
+      "sourcesHash": "65f4dbd1c8ea6ee26f02fbe1a75ac5d3af41e10d8ce70771a31f4c173823f90d"
     },
     "repo secret list": {
       "purpose": "Lists the secret keys of a repository and their modes.",
@@ -4048,9 +4048,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-08",
-        "sourceHash": "3ec1da6403c0abb98a5309c21fba7ab0af59db7d56c67c09d248f880bb7ab134"
+        "sourceHash": "d6ec6901bc6b324844571077ca29e6a42c21eb52ddad5295d34a68be3c82355c"
       },
-      "sourcesHash": "2da71a826a93c6602370bc2e7c1c7e6426efa0a0497dbac16c4d114351482550"
+      "sourcesHash": "718e25111904855a6823b2edff6160962fac7048afde199f199be2d73d8ab626"
     },
     "repo status": {
       "purpose": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",

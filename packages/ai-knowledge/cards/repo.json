@@ -1274,7 +1274,7 @@
     }
   },
   "repo secret get": {
-    "purpose": "Shows the key and mode of a secret. The value is never returned, and the digest is shown to a person only.",
+    "purpose": "Shows the key and mode of a secret, and its fork policy once the key opted in. The value is never returned, and the digest is shown to a person only.",
     "for": ["check a secret", "is a secret set"],
     "notFor": [],
     "questions": [
@@ -1285,7 +1285,7 @@
       "verify a repo secret exists"
     ],
     "heldOut": [4],
-    "aiDescription": "Shows the key and mode of a secret. The value is never returned, and the digest is shown to a person only.",
+    "aiDescription": "Shows the key and mode of a secret, and its fork policy once the key opted in. The value is never returned, and the digest is shown to a person only.",
     "cliOnly": null,
     "sources": [
       {
@@ -1296,7 +1296,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-08",
-      "sourceHash": "3ec1da6403c0abb98a5309c21fba7ab0af59db7d56c67c09d248f880bb7ab134"
+      "sourceHash": "d6ec6901bc6b324844571077ca29e6a42c21eb52ddad5295d34a68be3c82355c"
     }
   },
   "repo secret list": {
@@ -1322,7 +1322,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-08",
-      "sourceHash": "3ec1da6403c0abb98a5309c21fba7ab0af59db7d56c67c09d248f880bb7ab134"
+      "sourceHash": "d6ec6901bc6b324844571077ca29e6a42c21eb52ddad5295d34a68be3c82355c"
     }
   },
   "repo status": {

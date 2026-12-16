@@ -183,6 +183,32 @@ describe('repo secret set: the per-key fork policy (PLAN-fu-secrets FK4)', () =>
     expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
   });
 
+  it('--test-value - reads the test value from stdin, off argv', async () => {
+    readStdinValue.mockResolvedValueOnce('fake-from-stdin');
+    await run([...SET, '--fork', 'test-value', '--test-value', '-']);
+    expect(mockWriteRepositorySecret.mock.calls[0]?.[3]).toMatchObject({
+      fork: 'test-value',
+      testValue: 'fake-from-stdin',
+    });
+  });
+
+  it('refuses stdin on both --value and --test-value', async () => {
+    const args = SET.map((a) => (a === 'live-value' ? '-' : a));
+    await expect(run([...args, '--fork', 'test-value', '--test-value', '-'])).rejects.toThrow(
+      /stdinTwice/
+    );
+    expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
+  });
+
+  it('declares none as the --fork default and still stores no policy for it', async () => {
+    const program = new Command();
+    registerRepoSecretCommands(program.command('repo'));
+    const set = program.commands[0]?.commands[0]?.commands.find((c) => c.name() === 'set');
+    expect(set?.options.find((o) => o.long === '--fork')?.defaultValue).toBe('none');
+    await run(SET);
+    expect(mockWriteRepositorySecret.mock.calls[0]?.[3]).not.toHaveProperty('fork');
+  });
+
   it('refuses a policy outside none, placeholder and test-value', async () => {
     await expect(run([...SET, '--fork', 'copy'])).rejects.toThrow();
   });

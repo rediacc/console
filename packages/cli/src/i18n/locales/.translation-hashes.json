@@ -3,7 +3,7 @@
     "algorithm": "crc32",
     "sourceLanguage": "en",
     "keyCount": 3689,
-    "sourceCommit": "274a3059d90df0333906e03752617c999ac60f05"
+    "sourceCommit": "1a2afd4f0ccd459d3b298df7899a763d7428ec64"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -2297,7 +2297,7 @@
     "commands.repo.secret.set.examples.basic": "5a0b2f51",
     "commands.repo.secret.set.examples.envMode": "040bc672",
     "commands.repo.secret.set.success": "8ecb63cb",
-    "commands.repo.secret.testValueOption": "63a8b164",
+    "commands.repo.secret.testValueOption": "4736b9ad",
     "commands.repo.secret.unset.description": "5c1389e4",
     "commands.repo.secret.unset.descriptionShort": "4b10eee5",
     "commands.repo.secret.unset.success": "be8f73c5",

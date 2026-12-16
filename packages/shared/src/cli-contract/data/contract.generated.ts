@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '09f4236103acbccb';
+export const CLI_CONTRACT_VERSION = 'bc8d230d1ef1c1d9';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "09f4236103acbccb",
+  "version": "bc8d230d1ef1c1d9",
   "languages": [
     "ar",
     "de",
@@ -17130,7 +17130,7 @@ export const CLI_CONTRACT: CliContract = {
           "valueTaking": true,
           "variadic": false,
           "mandatory": false,
-          "defaultValue": null,
+          "defaultValue": "none",
           "choices": [
             "none",
             "placeholder",
@@ -17149,7 +17149,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.secret.testValueOption",
-          "label": "Value a fork gets under --fork test-value. Never the parent value."
+          "label": "Value a fork gets under --fork test-value. Never the parent value. Pass `-` to read it from stdin."
         },
         {
           "flags": "--current <value>",

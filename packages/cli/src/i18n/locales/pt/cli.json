@@ -2473,7 +2473,7 @@
         },
         "modeOption": "Modo de entrega: 'env' (visível no ambiente do contentor, docker inspect) ou 'file' (ficheiro tmpfs, nunca em env). Por omissão: file.",
         "forkOption": "Política de fork desta chave: 'none' (um fork não recebe valor, padrão), 'placeholder' (um fork recebe um valor de marcação) ou 'test-value' (um fork recebe o valor de --test-value).",
-        "testValueOption": "Valor que um fork recebe com --fork test-value. Nunca o valor do repositório pai.",
+        "testValueOption": "Valor que um fork recebe com --fork test-value. Nunca o valor do repositório pai. Passe `-` para lê-lo do stdin.",
         "rotateOption": "Confirmar rotação; ignorar a pré-condição --current (auditado como rotação). Use quando pretende rodar intencionalmente sem verificar o valor anterior.",
         "set": {
           "description": "Definir ou sobrescrever um segredo. Os forks não herdam; defina no fork explicitamente. Em contexto de agente, requer correspondência do resumo --current (estilo passwd).",

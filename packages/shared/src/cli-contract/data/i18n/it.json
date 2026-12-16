@@ -2270,7 +2270,7 @@
   "commands.repo.secret.set.examples.basic": "Salva un secret per un repository.",
   "commands.repo.secret.set.examples.envMode": "Salva un secret ed esponilo come variabile d'ambiente.",
   "commands.repo.secret.set.success": "Segreto \"{{key}}\" ({{mode}}) impostato su \"{{repository}}\"",
-  "commands.repo.secret.testValueOption": "Valore che un fork riceve con --fork test-value. Mai il valore del repository padre.",
+  "commands.repo.secret.testValueOption": "Valore che un fork riceve con --fork test-value. Mai il valore del repository padre. Passare `-` per leggerlo da stdin.",
   "commands.repo.secret.unset.description": "Elimina un segreto. In contesto agente, richiede la corrispondenza del digest --current.",
   "commands.repo.secret.unset.descriptionShort": "Elimina un segreto per repo",
   "commands.repo.secret.unset.success": "Segreto \"{{key}}\" rimosso da \"{{repository}}\"",

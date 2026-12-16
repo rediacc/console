@@ -2270,7 +2270,7 @@
   "commands.repo.secret.set.examples.basic": "تخزين سرّ لمستودع.",
   "commands.repo.secret.set.examples.envMode": "تخزين سرّ وكشفه كمتغيّر بيئة.",
   "commands.repo.secret.set.success": "تم تعيين السر \"{{key}}\" ({{mode}}) على \"{{repository}}\"",
-  "commands.repo.secret.testValueOption": "القيمة التي يتلقاها التفرّع مع --fork test-value، وليست أبدًا قيمة المستودع الأصل.",
+  "commands.repo.secret.testValueOption": "القيمة التي يتلقاها التفرّع مع --fork test-value، وليست أبدًا قيمة المستودع الأصل. مرّر `-` لقراءتها من stdin.",
   "commands.repo.secret.unset.description": "حذف سر. تحت سياق الوكيل، يتطلب تطابق ملخص --current.",
   "commands.repo.secret.unset.descriptionShort": "حذف سر مستودع",
   "commands.repo.secret.unset.success": "تمت إزالة السر \"{{key}}\" من \"{{repository}}\"",

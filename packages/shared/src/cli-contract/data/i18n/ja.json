@@ -2270,7 +2270,7 @@
   "commands.repo.secret.set.examples.basic": "リポジトリ用のシークレットを保存する",
   "commands.repo.secret.set.examples.envMode": "シークレットを保存し、環境変数として公開する",
   "commands.repo.secret.set.success": "シークレット \"{{key}}\"（{{mode}}）を \"{{repository}}\" に設定しました",
-  "commands.repo.secret.testValueOption": "--fork test-value のときフォークが受け取る値。親リポジトリの値は決して渡されません。",
+  "commands.repo.secret.testValueOption": "--fork test-value のときフォークが受け取る値。親リポジトリの値は決して渡されません。 `-` を渡すと stdin から読み取ります。",
   "commands.repo.secret.unset.description": "シークレットを削除します。エージェントコンテキストでは --current ダイジェスト一致が必要です。",
   "commands.repo.secret.unset.descriptionShort": "リポジトリのシークレットを削除",
   "commands.repo.secret.unset.success": "\"{{repository}}\" からシークレット \"{{key}}\" を削除しました",

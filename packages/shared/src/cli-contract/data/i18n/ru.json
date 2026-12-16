@@ -2270,7 +2270,7 @@
   "commands.repo.secret.set.examples.basic": "Сохранить секрет для репозитория.",
   "commands.repo.secret.set.examples.envMode": "Сохранить секрет и предоставить его как переменную окружения.",
   "commands.repo.secret.set.success": "Установлен секрет \"{{key}}\" ({{mode}}) на \"{{repository}}\"",
-  "commands.repo.secret.testValueOption": "Значение, которое получает форк при --fork test-value. Никогда не значение родительского репозитория.",
+  "commands.repo.secret.testValueOption": "Значение, которое получает форк при --fork test-value. Никогда не значение родительского репозитория. Передайте `-`, чтобы прочитать его из stdin.",
   "commands.repo.secret.unset.description": "Удалить секрет. В контексте агента требуется совпадение дайджеста --current.",
   "commands.repo.secret.unset.descriptionShort": "Удалить секрет репозитория",
   "commands.repo.secret.unset.success": "Удалён секрет \"{{key}}\" из \"{{repository}}\"",

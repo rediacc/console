@@ -29,22 +29,13 @@ describe('secret fork policy', () => {
     );
   });
 
-  it('refuses test-value without a test value, and a test value under another policy', () => {
+  it('refuses test-value without a test value, and ignores a test value under another policy', () => {
     expect(
-      SecretEntrySchema.safeParse({
-        mode: 'env',
-        value: 'v',
-        fork: 'test-value',
-      }).success
+      SecretEntrySchema.safeParse({ mode: 'env', value: 'v', fork: 'test-value' }).success
     ).toBe(false);
-    expect(
-      SecretEntrySchema.safeParse({
-        mode: 'env',
-        value: 'v',
-        fork: 'none',
-        testValue: 'tv',
-      }).success
-    ).toBe(false);
+    const other = { mode: 'env', value: 'v', fork: 'none', testValue: 'tv' };
+    expect(SecretEntrySchema.safeParse(other).success).toBe(true);
+    expect(forkSecrets({ K: { ...other, fork: 'none' as const } })).toBeUndefined();
   });
 
   it('never copies the parent value into a fork, whatever the policy', () => {

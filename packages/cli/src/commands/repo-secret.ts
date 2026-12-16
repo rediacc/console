@@ -23,7 +23,8 @@
  *
  * **No `grandGuard`.** With write-only there's no plaintext read attack to
  * gate. Mutation-gate is the actual safety property; the fork-isolation
- * invariant from V1 (registerFork doesn't copy `secrets`) is unchanged.
+ * invariant from V1 holds: `registerFork` never copies the parent's value, and a fork's `secrets` hold only the
+ * keys whose fork policy opts in (`placeholder` or `test-value`, via `forkSecrets`).
  *
  * **Addressing (reshape P4).** Every verb takes a positional `<ref>` and
  * resolves the repo through `resolveRepoRefLocal`. Secret ops are config-local
@@ -323,9 +324,13 @@ function secretEntryFromOptions(
   const entry = {
     mode,
     value,
-    ...(options.fork === undefined ? {} : { fork: options.fork }),
+    ...(options.fork === undefined || options.fork === 'none' ? {} : { fork: options.fork }),
     ...(options.testValue === undefined ? {} : { testValue: options.testValue }),
   };
+  // A test value is kept only under the test-value policy (the schema leaves it alone, `forkSecrets` ignores it).
+  if (options.testValue !== undefined && options.fork !== 'test-value') {
+    throw new ValidationError('A test value is only kept under --fork test-value.');
+  }
   const parsed = SecretEntrySchema.safeParse(entry);
   if (!parsed.success)
     throw new ValidationError(parsed.error.issues[0]?.message ?? 'Invalid secret');
@@ -337,7 +342,8 @@ async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<
     throw new ValidationError(t('errors.repo.secret.mutuallyExclusive'));
   }
   // stdin holds one value: `-` on both --value and --current is refused before anything is read.
-  if (options.value === '-' && options.current === '-') {
+  const stdinUses = [options.value, options.current, options.testValue].filter((v) => v === '-');
+  if (stdinUses.length > 1) {
     throw new ValidationError(t('errors.repo.secret.stdinTwice'));
   }
 
@@ -350,7 +356,10 @@ async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<
   }
 
   const mode: SecretMode = options.mode as SecretMode;
-  const entry = secretEntryFromOptions(mode, value, options);
+  const entry = secretEntryFromOptions(mode, value, {
+    ...options,
+    testValue: options.testValue === '-' ? await readStdinValue() : options.testValue,
+  });
   const pointer = buildSecretPointer(repoKey, options.key);
   const previousEntry = readRepositorySecret(
     await configService.getRepository(repoKey),
@@ -505,9 +514,9 @@ export function registerRepoSecretCommands(repoCommand: Command): void {
         .default('file')
     )
     .addOption(
-      new Option('--fork <policy>', t('commands.repo.secret.forkOption')).choices([
-        ...SECRET_FORK_POLICIES,
-      ])
+      new Option('--fork <policy>', t('commands.repo.secret.forkOption'))
+        .choices([...SECRET_FORK_POLICIES])
+        .default('none')
     )
     .option('--test-value <value>', t('commands.repo.secret.testValueOption'))
     .option('--current <value>', t('commands.repo.secret.currentOption'))
