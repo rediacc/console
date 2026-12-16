@@ -3782,6 +3782,8 @@ def test_gc_superseded_by_keeps_the_waiver_of_a_tree_only_a_live_item_keeps(gc_r
     )  # fmt: skip
     assert tree.exists()
     kept_by(done.stdout, "sup8", "rule 2")
+    # The landed-twin naming lifts the unlanded commit off rule 4 (review 48f4fe84.1): rule 2 is the only keeping rule left.
+    assert "rule 4" not in row_of(done.stdout, "sup8"), done.stdout
     ledger = gc_repo.root / ".git" / lease.RECORD_DIR / "superseded.jsonl"
     assert sha in ledger.read_text()
 
