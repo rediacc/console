@@ -420,12 +420,12 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 27 of 203.
-- Boxes done: 2595 of 3407 (76%).
-- Boxes open: 812.
+- Boxes done: 2596 of 3407 (76%).
+- Boxes open: 811.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
-| 1 | PLAN-ciquick-cpu.md | 31/38 | 7 open |
+| 1 | PLAN-ciquick-cpu.md | 32/38 | 6 open |
 | 2 | PLAN-backup-program.md | 190/192 | 2 open |
 | 3 | PLAN-sandbox-tenant-separation.md | 7/8 | 1 open |
 | 4 | PLAN-gpu-device-grants.md | 13/14 | 1 open |
