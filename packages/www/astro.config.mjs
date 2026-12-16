@@ -194,6 +194,17 @@ export default defineConfig({
     define: {
       __APP_VERSION__: JSON.stringify(version),
     },
+    // Dev only: `server.proxy` is read by `astro dev` alone (a build and `astro preview` never see it), so the pricing
+    // calculator's same-origin `/account/api/v1` calls reach a local account API. The default is the dev gateway's port
+    // (`./run.sh account dev`, GATEWAY_PORT 4800); ACCOUNT_DEV_ORIGIN points it at another local account server.
+    server: {
+      proxy: {
+        '/account/api': {
+          target: process.env.ACCOUNT_DEV_ORIGIN || 'http://127.0.0.1:4800',
+          changeOrigin: true,
+        },
+      },
+    },
     resolve: {
       // React 19 ships its own compiler runtime. `react-compiler-runtime` is the polyfill Video.js imports (308 `import { c }` sites) so React 17 and 18 can run compiled code; on React 19 its first branch returns `React.__COMPILER_RUNTIME.c`, the same one-line `useMemoCache` call `react/compiler-runtime` exports, and the rest of its 5,465 B is a fallback that can never run.
       // The alias drops that fallback from the click-to-play player chunk (check:ci-client-bundle-budget holds it under a 300,000 B ceiling). A React below 19 has no `react/compiler-runtime`, so this fails the build loudly rather than mis-rendering. Pinned by src/__tests__/react-compiler-runtime-alias.test.ts.
