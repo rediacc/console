@@ -311,8 +311,8 @@ const ALLOWED_IDENTICAL = new Set([
   'Binary',
   'Enterprise',
   'docker',
-  // Pricing plan names (used as tier identifiers across all locales)
-  'Community',
+  // Pricing plan names kept as proper nouns in every locale (Professional and Enterprise are listed above).
+  // 'Community' is retired as a public name (operator 2026-12-16): the Free plan's name is translated.
   'Business',
   'Emergency',
   // Brand tagline and sign-off (must remain identical across all locales)
@@ -361,10 +361,9 @@ const ALLOWED_IDENTICAL = new Set([
  * "1. Definitions" and every other numbered title is still reported.
  */
 /**
- * Values that may stay English-identical under ONE key, in every locale. 'Custom' is the public name of the Enterprise plan (the pricing grid's Custom card, packages/www/src/components/pricing-plans.ts), so the plan's name and its comparison cell stay the plan name like 'Professional' above. Under any other key an identical 'Custom' is an untranslated label. Added 2026-12-03: ten locales still carried the retired '25+'/'50+' figure, and check-locale-only-edits admits no fix for them but a restore to the English value.
+ * Values that may stay English-identical under ONE key, in every locale. 'Custom' is never a plan name (the plan is Enterprise, operator 2026-12-16); the one key left is the Enterprise comparison cell, where 'Custom' is a quantity (a quoted licence count), kept identical since 2026-12-03 when ten locales still carried the retired '25+'/'50+' figure and check-locale-only-edits admitted no fix but a restore to the English value. Under any other key an identical 'Custom' is an untranslated label.
  */
 const ALLOWED_IDENTICAL_BY_KEY: Readonly<Record<string, ReadonlySet<string>>> = {
-  'pages.pricing.plans.enterprise.name': new Set(['Custom']),
   'pages.pricing.technicalSummary.values.enterprise.floatingLicenses': new Set(['Custom']),
 };
 
@@ -1204,7 +1203,8 @@ function controlLocaleIdenticalOnly(): void {
         .sort((a, b) => Number(a > b) - Number(a < b))
         .join(',');
     const expected: Record<string, string> = { fr: 'c', it: 'a,n', de: 'a,c,n' };
-    // 'Custom' is exempt under the pricing plan keys only: the same value under another key is still reported.
+    // 'Custom' is exempt under the Enterprise comparison cell only: as a plan name (it is never one, the plan is
+    // Enterprise) and under any other key the same value is still reported.
     const plan = {
       pages: {
         pricing: {
@@ -1219,10 +1219,10 @@ function controlLocaleIdenticalOnly(): void {
       fs.writeFileSync(path.join(planDir, 'en.json'), JSON.stringify(plan));
       fs.writeFileSync(path.join(planDir, 'de.json'), JSON.stringify(plan));
       const got = [...(checkLocaleDir('control', planDir, true).stats?.de?.untranslatedKeys ?? [])];
-      if (got.join(',') !== 'other.heading') {
-        failures.push(
-          `de: expected only [other.heading] untranslated for 'Custom', got [${got.join(',')}]`
-        );
+      const want = 'other.heading,pages.pricing.plans.enterprise.name';
+      const gotSorted = got.sort((a, b) => Number(a > b) - Number(a < b)).join(',');
+      if (gotSorted !== want) {
+        failures.push(`de: expected [${want}] untranslated for 'Custom', got [${gotSorted}]`);
       }
     } finally {
       fs.rmSync(planDir, { recursive: true, force: true });

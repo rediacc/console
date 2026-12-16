@@ -152,7 +152,6 @@
     "subscription:dismissDescription british:licence",
     "subscription:dismissFailed british:licence",
     "subscription:dismissTitle british:licence",
-    "subscription:freeLicenseTitle title-case:Free License",
     "subscription:lastCheckInLabel title-case:Last Check-in",
     "subscription:licenceTableEmpty british:licences",
     "subscription:licenceTableTitle british:licences",

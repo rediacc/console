@@ -156,6 +156,8 @@ const TEMPLATE_DIR_NON_TEMPLATES = new Set([
   'layout.ts',
   'logo.ts',
   'theme.ts',
+  // The localized plan name the plan-naming templates interpolate (packages/shared planNameId to a literal `planNames.*` key); it renders no mail of its own.
+  'plan-name.ts',
 ]);
 
 /**

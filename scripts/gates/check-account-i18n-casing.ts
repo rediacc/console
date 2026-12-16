@@ -73,8 +73,10 @@ export const REMEDY: Record<Rule, string> = {
 
 /**
  * Proper nouns that stay capitalized mid-sentence. The five the plan names (GitHub, GitLab,
- * Rediacc, Google, Microsoft), the third-party products the copy names, and the plan tiers,
- * which are product names ("Get Professional free"). A common word never goes here.
+ * Rediacc, Google, Microsoft), the third-party products the copy names, and the paid plan tiers,
+ * which are product names ("Get Professional free"). A common word never goes here: the Free plan
+ * and the Free license are named with the common word "Free", capitalized only as a name at the
+ * start of a label, and "Community" is retired as a public name (operator 2026-12-16).
  */
 export const PROPER_NOUNS = new Set([
   'GitHub',
@@ -87,7 +89,6 @@ export const PROPER_NOUNS = new Set([
   'Kubernetes',
   'Bitwarden',
   'Ceph',
-  'Community',
   'Professional',
   'Business',
   'Enterprise',
