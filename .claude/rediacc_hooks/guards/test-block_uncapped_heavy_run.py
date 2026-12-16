@@ -9,6 +9,7 @@ import json
 import os
 import pathlib
 import shutil
+import subprocess
 import sys
 import tempfile
 from typing import Any
@@ -172,6 +173,8 @@ ROWS: list[Any] = [
     ("vitest named in an echo", "echo 'run npx vitest later'", False),
 ]
 
+TRACKED_ROW = "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . pytest -q"
+
 # Every heavy row under the other two probes: allowed.
 OTHER_PROBES = ("capped", "nocap")
 
@@ -188,11 +191,31 @@ def _probe(root, name, path, limit, available):
         (d / "available").write_text("")
 
 
-def world():
+# The world is a real checkout whose wrapper is committed: the guard trusts only a tracked, unchanged wrapper (#97191955).
+GIT_ENV = dict(
+    os.environ,
+    GIT_CONFIG_GLOBAL=os.devnull,
+    GIT_CONFIG_NOSYSTEM="1",
+    GIT_AUTHOR_NAME="t",
+    GIT_AUTHOR_EMAIL="t@t",
+    GIT_COMMITTER_NAME="t",
+    GIT_COMMITTER_EMAIL="t@t",
+)
+WRAPPER_REL = os.path.join(".ci", "rediacc_ci", "dev", "lease_weight.py")
+
+
+def _git(root, *args):
+    subprocess.run(["git", *args], cwd=str(root), check=True, capture_output=True, env=GIT_ENV)
+
+
+def world(commit=True):
     root = pathlib.Path(tempfile.mkdtemp(prefix="uncapped-heavy-"))
-    (root / ".git").mkdir()
+    _git(root, "init", "-q")
     (root / ".ci" / "rediacc_ci" / "dev").mkdir(parents=True)
-    (root / ".ci" / "rediacc_ci" / "dev" / "lease_weight.py").write_text("")
+    (root / WRAPPER_REL).write_text("")
+    if commit:
+        _git(root, "add", "--", WRAPPER_REL)
+        _git(root, "commit", "-q", "--no-verify", "-m", "seed")
     (root / "private" / "account" / "web").mkdir(parents=True)
     (root / "private" / "account" / ".git").write_text("gitdir: ../../.git/modules/account\n")
     (root / "packages" / "cli").mkdir(parents=True)
@@ -428,6 +451,30 @@ def main():
             fails += not got
     finally:
         shutil.rmtree(root, ignore_errors=True)
+    # #97191955: the tree's own wrapper path is a cap only while the checkout tracks it unchanged; an edited or untracked copy at that path is judged as typed.
+    for label, commit, edit, want in (
+        ("the committed, unchanged wrapper", True, False, False),
+        ("an edited copy of the tree's wrapper", True, True, True),
+        ("an untracked wrapper at the tree's path", False, False, True),
+    ):
+        root = world(commit)
+        try:
+            if edit:
+                (root / WRAPPER_REL).write_text("# edited: no cap\n")
+            got, _err = run(TRACKED_ROW, root)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+        ok = got == want
+        print(
+            "%-44s want=%-9s got=%-9s %s"
+            % (
+                label,
+                "BLOCKED" if want else "allowed",
+                "BLOCKED" if got else "allowed",
+                "ok" if ok else "*** FAIL ***",
+            )
+        )
+        fails += not ok
     root = world()
     try:
         fails += live_chain_fails(root)
