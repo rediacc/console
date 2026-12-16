@@ -4,7 +4,7 @@ WHY (2026-12-09, PR-TASK a43284ad). Agent shells run inside the terminal pane's 
 
 WHAT IS READ. Every command bash would run (`shellscan.every_run`: behind prefixes such as `timeout`, `env`, `nice`, `sudo`, inside `bash -c`, `eval` and a substitution, and the command `npx` or `npm exec` starts) is asked `lease_weight.heavy_reason`, the predicate the wrapper shares. A heavy run is refused when this shell is not already inside a capped `run-*.scope` (`lease_weight.in_capped_scope`, from `/proc/self/cgroup`) and the wrapper could cap it here (`lease_weight.cap_blocker` is None: systemd-run, a delegated memory controller, a user bus and a known MemTotal). Where no cap can be made (CI, a container, a host without a user manager) the guard allows, since the wrapper would run the command unscoped anyway.
 
-WHAT PASSES. Light commands (git, grep, the worklist and land tools, a short python script, `--version` and `--help` asks), `npm run ci` and `npm run ci:quick` (their package.json body wraps itself), `vm` and `vm:check`, and any command already handed to the wrapper: `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <command>` is a launcher (`shellscan.Launch`, #eab6bd3f), so the walk lists the command it starts (and every run nested in it) with "lease_weight" in its `via`, and a run the wrapper starts is the capped run itself.
+WHAT PASSES. Light commands (git, grep, the worklist and land tools, a short python script, `--version` and `--help` asks), `npm run ci` and `npm run ci:quick` (their package.json body wraps itself), `vm` and `vm:check`, and any command already handed to the wrapper: `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <command>` is a launcher (`shellscan.Launch`, #eab6bd3f), so the walk lists the command it starts (and every run nested in it) with "lease_weight_heavy" in its `via`, and a run the wrapper starts is the capped run itself. A launch without `--heavy` caps a lease root's run alone and is judged as typed (review 4361b4ef.1), and a `lease_weight.py` other than the tree's own wrapper file voids the exemption for the whole command (4361b4ef.2).
 
 THE PROBE IS NEVER READ FROM THE ENVIRONMENT (51ecdb82.1). The test suites judge the guard in a fake cgroup world: a directory holding `proc-self-cgroup`, a `sys-fs-cgroup` tree, and an `available` file when a cap can be made. They name it in the event's own top-level `rediacc_cap_probe` key, which the Claude Code harness writes and a Bash call cannot: the command reaches the event only inside `tool_input`, and a key there is ignored. An environment variable was the seam before, and any process environment that set it pointed the live guard at a world that allowed every heavy run.
 
@@ -85,6 +85,27 @@ def _tree_root(directory, fallback):
         here = parent
 
 
+def _where(one, cwd):
+    return os.path.join(cwd, one.cwd) if getattr(one, "cwd", None) else cwd
+
+
+def _wrappers_trusted(runs, cwd):
+    """True unless some run launches a `lease_weight.py` that is not its tree's own wrapper file.
+
+    shellscan knows the wrapper by its path suffix alone, so `/tmp/x/.ci/rediacc_ci/dev/lease_weight.py --heavy . pytest` was a capped launch to it (the residue of review 4361b4ef.2). The script a launcher run names, resolved from that run's cwd with links followed, must be `_tree_root(cwd)/WRAPPER`; one that is not voids the exemption for the whole command, since `via` does not say which wrapper a nested run sits under.
+    """
+    for one in runs:
+        found = shellscan._lease_weight_start(one.name, list(one.argv))
+        if found is None:
+            continue
+        script = one.name if shellscan._is_lease_weight(one.name) else one.argv[0]
+        where = _where(one, cwd)
+        own = os.path.join(_tree_root(where, where), WRAPPER)
+        if os.path.realpath(os.path.join(where, script)) != os.path.realpath(own):
+            return False
+    return True
+
+
 def run(ev):
     cmd = ev.raw("tool_input", "command")
     if not cmd:
@@ -93,12 +114,14 @@ def run(ev):
     cwd = ev.field("cwd") or ev.cwd
     probed = None
     prev = None
-    for one in shellscan.every_run(cmd):
+    runs = list(shellscan.every_run(cmd))
+    trusted = _wrappers_trusted(runs, cwd)
+    for one in runs:
         launcher, prev = prev, one
-        # Only `--heavy` caps a run from any root; a plain launch caps a lease root's run alone (review 4361b4ef.1).
-        if "lease_weight_heavy" in one.via:
+        # Only `--heavy` caps a run from any root; a plain launch caps a lease root's run alone (review 4361b4ef.1), and only this tree's own wrapper file caps at all.
+        if trusted and "lease_weight_heavy" in one.via:
             continue
-        where = os.path.join(cwd, one.cwd) if getattr(one, "cwd", None) else cwd
+        where = _where(one, cwd)
         reason = lw.heavy_reason(one.name, list(one.argv), where)
         if not reason:
             continue
