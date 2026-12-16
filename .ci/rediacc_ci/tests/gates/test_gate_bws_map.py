@@ -186,6 +186,37 @@ def test_unexempted_orphan_reds(gate, tmp_path):
     gate.log_pass("assertion 5: a mapped name nobody requests and nobody exempts fails")
 
 
+def _reachable_reads(tmp_path, *names):
+    """The fixture, plus a workflow step that reads each `names` as `secrets.<name>` and a reachability record that lets console reach them."""
+    reach = json.loads(json.dumps(REACHABILITY))
+    for n in names:
+        reach["repos"]["console"][n] = {"reachable": True, "via": "repo"}
+    write(tmp_path / ".ci/config/secret-reachability.json", json.dumps(reach))
+    reads = "".join("          READ_%d: ${{ secrets.%s }}\n" % (i, n) for i, n in enumerate(names))
+    write(
+        tmp_path / ".github/workflows/w.yml",
+        WORKFLOW + "      - env:\n" + reads + "        run: echo reads\n",
+    )
+
+
+def test_the_release_bootstrap_token_is_not_reported_unmapped(gate, tmp_path):
+    """Assertion 9: BWS_RELEASE_ACCESS_TOKEN unlocks the store, so it cannot live in it, the same as BWS_ACCESS_TOKEN. The control proves an ordinary reachable secret nobody mapped is still named."""
+    fixture(gate, tmp_path)
+    _reachable_reads(tmp_path, "BWS_RELEASE_ACCESS_TOKEN", "ORDINARY_ORG_SECRET")
+    out = run_gate(gate, tmp_path)
+    gate.assert_contains(
+        out,
+        "reads secrets.ORDINARY_ORG_SECRET",
+        "CONTROL: a reachable secret the map lacks is still reported",
+    )
+    gate.assert_not_contains(
+        out,
+        "reads secrets.BWS_RELEASE_ACCESS_TOKEN",
+        "the bootstrap credential is not an unmapped read",
+    )
+    gate.log_pass("assertion 9: the release bootstrap token is exempt, an ordinary secret is not")
+
+
 def test_a_fan_in_the_map_lacks_reds_and_a_missing_fan_in_refuses(gate, tmp_path):
     """Assertion 7, both directions, through the whole gate: a SUFFIXED_PREFIXES entry whose built name is unmapped is named, and a deploy tree with no fan-in at all refuses rather than passing over nothing."""
     fixture(gate, tmp_path)

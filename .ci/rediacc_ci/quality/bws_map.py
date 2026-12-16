@@ -225,8 +225,8 @@ job_at = workflows.job_at
 
 USE_RE = re.compile(r"(?<![\w./-])secrets\.([A-Za-z_][A-Za-z0-9_]*)")
 CALLS_REUSABLE_RE = re.compile(r"^\s*uses: \./\.github/workflows/")
-# Never compared, never fetched: the bootstrap token and the implicit one.
-NOT_SHADOWED = {"GITHUB_TOKEN", "BWS_ACCESS_TOKEN"}
+# Never compared, never fetched: the implicit token and the two bootstrap credentials. BWS_RELEASE_ACCESS_TOKEN (the `release` environment's token) is a bootstrap credential that cannot live in the store it unlocks, the same as BWS_ACCESS_TOKEN.
+NOT_SHADOWED = {"GITHUB_TOKEN", "BWS_ACCESS_TOKEN", "BWS_RELEASE_ACCESS_TOKEN"}
 
 
 def suffixed_prefixes(directory: Path) -> list[tuple[Path, str]]:
