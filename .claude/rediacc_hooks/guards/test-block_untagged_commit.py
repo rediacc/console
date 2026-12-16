@@ -119,6 +119,19 @@ WRITTEN = [
         WRITTEN_NEEDLE,
     ),
     (
+        # #a43284ad: `$F` may name good.txt, so the stale tagged file is not what the commit carries.
+        "a redirect onto a variable the walk cannot expand",
+        "printf 'feat: x' > $F && git commit -F good.txt -- a",
+        True,
+        WRITTEN_NEEDLE,
+    ),
+    (
+        "CONTROL: an unknown directory, another file name, the -F file still read",
+        "printf 'x' > $D/other.txt && git commit -F good.txt -- a",
+        False,
+        "",
+    ),
+    (
         "CONTROL: an unwritten tagged -F file is read",
         "git commit -F good.txt -- a",
         False,

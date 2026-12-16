@@ -2605,12 +2605,27 @@ def _descriptor(op, target):
 
 # A REDIRECT TARGET IS ONE WORD AFTER EXPANSION (#4deea064). bash expands it like an argument and then needs exactly one field: `D="a b"; echo > $D` and `E=; echo > $E` fail with "ambiguous redirect" (measured on bash 5.3), and `D=a; { D=b; } > $D.out` opens `a.out`, because a group's redirects are expanded before its body runs. So a target whose value the walk knows is that value, and one it cannot know, or one bash would split, glob or drop, keeps its typed text, the sound unknown it always was.
 def _redirect_value(word, shell):
-    """The file a redirect to `word` opens under the walk's shell state, or its typed text where that is unknowable."""
+    """The file a redirect to `word` opens under the walk's shell state, or its typed text where that is unknowable: an `_UnknownTarget` when the word holds an expansion the walk cannot know."""
     typed = _word_value(word)
     value = _expand_word(word, shell)
-    if value is None or _UNRESOLVED in value:
+    if value is None:
         return typed
+    if _UNRESOLVED in value:
+        return _UnknownTarget(typed, value)
     return value
+
+
+# A REDIRECT ONTO A WORD THE WALK CANNOT EXPAND MAY OPEN ANY FILE (#a43284ad). `echo x > $F; bash ./run.sh` was admitted by the rewrite reading of block_worktree_add, because the target stayed the literal text `$F`, a path no script has, where `tee $F` and `sed -i "$F"` were already "unknown" records matching every path. The text stays the typed word, so every reader comparing targets as strings reads what it always read, and `marked` carries the expansion with each unknowable part an `_UNRESOLVED` marker, which `write_records` lists as an "unknown" record (`word_index` None).
+class _UnknownTarget(str):
+    """A redirect target holding an expansion the walk cannot know: the text is the typed word, `marked` the expansion with `_UNRESOLVED` markers."""
+
+    __slots__ = ("marked",)
+    marked: str
+
+    def __new__(cls, typed, marked):
+        target = super().__new__(cls, typed)
+        target.marked = marked
+        return target
 
 
 class _PhysicalDir(str):
@@ -7263,7 +7278,26 @@ def redirect_targets(run):
     for target in [*run.writes, *getattr(run, "xwrites", ())]:
         if target not in out:
             out.append(target)
+        elif getattr(target, "marked", None) is not None:
+            # The typed text and the `_UnknownTarget` are equal strings; the one kept carries `marked`, so `may_open` can read it.
+            out[out.index(target)] = target
     return out
+
+
+def unknown_pattern(word):
+    """The regular expression every path a word holding `_UNRESOLVED` markers may name fullmatches: the pieces between the markers literal, each marker any text, and a relative word allowed to end a longer path, since it lands under a directory the reader may not know."""
+    # A `_CLOBBERED` value is `_UNRESOLVED` plus a tail, so it reads as one marker first; each marker is one gap between literal pieces (#a2b0b46a: `$c:latest` must not match every path).
+    word = word.replace(_CLOBBERED, _UNRESOLVED)
+    return "(?:.*/)?" + ".*".join(re.escape(piece) for piece in word.split(_UNRESOLVED))
+
+
+def may_open(target, path):
+    """Whether the redirect target `target` (a `redirect_targets` entry) may open `path` although its text does not name it: an `_UnknownTarget` whose marked expansion matches `path` or its base name (#a43284ad: `printf x > $F` ahead of a commit reading `-F msg` may write `msg`)."""
+    marked = getattr(target, "marked", None)
+    if marked is None or not path:
+        return False
+    pattern = unknown_pattern(marked)
+    return bool(re.fullmatch(pattern, path) or re.fullmatch(pattern, os.path.basename(path)))
 
 
 def _mutators_of(run):
@@ -11043,6 +11077,15 @@ def write_records(cmd, cwd):
             if not re.match(r"^(\d+|-)$", target):
                 appending = target in appends
                 put(target, run, "append" if appending else "redirect", appending)
+        # A target the walk cannot expand is also an "unknown" record (`_UnknownTarget`), its index None: `> $F` may open any file, the script a later clause runs among them.
+        for target in getattr(run, "xwrites", ()):
+            marked = getattr(target, "marked", None)
+            if marked is not None:
+                appending = target in appends
+                key = ("", "unknown", marked, appending, id(run))
+                if key not in seen:
+                    seen.add(key)
+                    out.append(Write("", "unknown", marked, run, None, appending))
         # The typed words and, where bash expands them differently, the expanded ones (`_Run.xargv`): `F=<path>; touch $F`, `sort -o $F` and `cp x $F` write `<path>`, which the typed `$F` never names. Each reading is `run_word_writes`', the one a guard with readings of its own (block_review_file_shell_write's words it cannot expand) asks of each of them.
         untrusted = _untrusted_writer(run, cmd)
         for words in variants:

@@ -1287,6 +1287,7 @@ def written_message_files(cmd: str, commit, base: str) -> list[tuple[str, typing
                     m.target if m.target.startswith("/") else os.path.join(base, m.target)
                 )
                 == path
+                or shellscan.may_open(m.target, path)
             )
         ]
         if not hits and shellscan.writes_file(cmd, name):

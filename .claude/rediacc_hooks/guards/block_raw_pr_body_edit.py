@@ -243,7 +243,7 @@ def _written_by_earlier(cmd, verb, name, path, base):
         if name in (m.target, target):
             return m
         full = target if target.startswith("/") else os.path.join(base, target)
-        if os.path.normpath(full) == path:
+        if os.path.normpath(full) == path or shellscan.may_open(m.target, path):
             return m
     # A `tee`, which `earlier_mutators` does not model, counted only BEFORE the verb: `shellscan.writes_file` reads the whole line, so a write after the call (which cannot change what it reads) would be refused too.
     words = verb.split()

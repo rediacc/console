@@ -1506,6 +1506,20 @@ REWRITE_ROWS = [
         "rewrite: an unread write then a run by path",
         "cat $X > %s/rw_unknown.sh; %s/rw_unknown.sh" % (RW, RW),
     ),
+    # #a43284ad: a redirect onto a word the walk cannot expand may open the script a later clause runs. Each was rc 0 at f3358c764b, where the target stayed the literal text `$F`.
+    ("rewrite: a redirect onto a variable", "echo x > $F; bash ./run.sh"),
+    ("rewrite: an append onto a quoted variable", 'printf y >> "$OUT"; ./scripts/x.sh'),
+    ("rewrite: a clobber onto a variable", "echo x >| $F; bash %s/rw_clean.sh" % RW),
+    ("rewrite: both streams onto a variable", "echo x &> $F; bash %s/rw_clean.sh" % RW),
+    (
+        "rewrite: a heredoc into a variable",
+        "cat > $F <<'EOF'\necho hi\nEOF\nbash %s/rw_clean.sh" % RW,
+    ),
+    ("rewrite: a group's redirect onto a variable", "{ echo x; } > $F; bash %s/rw_clean.sh" % RW),
+    (
+        "rewrite: an unknown directory, the script's name",
+        "echo x > $D/rw_clean.sh; bash %s/rw_clean.sh" % RW,
+    ),
 ]
 REFUSED += REWRITE_ROWS
 REWRITE_CONTROLS = [
@@ -1609,6 +1623,13 @@ REWRITE_CONTROLS = [
         "python3 - <<'EOF'\nopen('%s/rw_other.txt', 'w').write('a')\nEOF\npython3 %s/rw_sed.py"
         % (RW, RW),
     ),
+    # #a43284ad controls: a literal redirect elsewhere, and an unknown directory whose literal file name is not the script, still pass.
+    (
+        "rewrite control: a literal redirect to an unrelated path",
+        "echo x > /tmp/log.txt; bash ./run.sh",
+    ),
+    ("rewrite control: an unknown directory, another name", "echo x > $D/other.txt; bash ./run.sh"),
+    ("rewrite control: the run's own output onto a variable", "bash %s/rw_clean.sh > $F" % RW),
 ]
 
 # #97a7d5cc (2026-12-19), two misfires on a lease writer. A PROGRAM THAT CANNOT LAUNCH ANYTHING RUNS NO PATH IT NAMES: `python3 -c "import ast;ast.parse(open('<this file>').read())"` and a heredoc that rewrote this file were refused while the file was dirty, because every string in the program was read as a command line and a path string as a script run by path. A READ-ONLY CHECKER IS NOT A WRITER: `python3 .ci/scripts/quality/check_prose_style.py check <x.ts> && npx tsx <x.ts>` was refused as an earlier clause that may write the script, because every argument of an earlier script run counted as its output.
