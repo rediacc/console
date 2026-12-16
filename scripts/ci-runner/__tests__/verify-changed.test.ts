@@ -105,6 +105,22 @@ check(
     ts[2].kind === 'style'
 );
 
+// A renet Go file runs `go test` on its own package, never reads as NOTHING RAN (lease d778be9d-1753).
+const goFs = new Set([
+  'private/renet/pkg/rehearse/kube/rehearse.go',
+  'private/renet/pkg/rehearse/kube/rehearse_test.go',
+  'private/renet/cmd/renet/a_test.go',
+  'private/renet/pkg/x/testdata/fixture.go',
+]);
+const goPlan = planSteps([...goFs], (p) => goFs.has(p));
+check(
+  'renet Go files: one go test step over each changed package, testdata excluded, no pytest step',
+  goPlan.length === 1 &&
+    goPlan[0].kind === 'gate' &&
+    goPlan[0].label === 'go test private/renet (./cmd/renet ./pkg/rehearse/kube)' &&
+    goPlan[0].run === 'cd private/renet && go test ./cmd/renet ./pkg/rehearse/kube'
+);
+
 // A config file only a gate reads maps to that gate's step (lease d778be9d-1474, land floor VACUOUS).
 const GATE_CFG = '.ci/config/settings-ui-lint-exclusions.json';
 const readers = new Map([[GATE_CFG, ['npm run check:ci-settings-ui-lint-exclusions']]]);

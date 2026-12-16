@@ -342,6 +342,10 @@ export const AI_CARDS_PATHS = [
   'packages/ai-knowledge/generated/command-cards.generated.json',
 ] as const;
 
+const RENET_DIR = 'private/renet';
+/** A Go source or test file of the renet module (`go.mod`, `go.sum` and testdata are not matched). */
+const RENET_GO_RE = /^private\/renet\/(?!.*\/testdata\/).+\.go$/;
+
 /** The plan for a change set: vitest steps per package, one pytest step when a `.py` or an otherwise uncovered file changed, one step for the hook control scripts it reaches, one typecheck per touched project, one gate per reader of a changed or deleted config, the gates that name an uncovered file exactly (`exact`), one style step over the changed JS/TS files that exist. */
 export function planSteps(
   changed: readonly string[],
@@ -359,6 +363,7 @@ export function planSteps(
   const styled: string[] = [];
   let anyPy = false;
   let anyAccountLocale = false;
+  const goDirs = new Set<string>();
   for (const file of [...changed].sort((a, b) => a.localeCompare(b))) {
     let covered = false;
     if (file.endsWith('.py')) anyPy = true;
@@ -368,6 +373,11 @@ export function planSteps(
         gates.add(run);
         covered = true;
       }
+    // A renet Go file runs `go test` on its own package: nothing else maps it, so a renet-only unit read as NOTHING RAN.
+    if (RENET_GO_RE.test(file) && exists(file)) {
+      goDirs.add(path.posix.dirname(file).slice(RENET_DIR.length + 1) || '.');
+      continue;
+    }
     if (ACCOUNT_LOCALE_RE.test(file)) {
       anyAccountLocale = true;
       covered = true;
@@ -418,6 +428,14 @@ export function planSteps(
       args: ['vitest', 'run', '--reporter=dot', 'src/i18n'],
     });
   if (anyPy) steps.push({ kind: 'pytest', label: 'pytest (pytest_impact selection)' });
+  if (goDirs.size > 0) {
+    const pkgs = [...goDirs].sort((a, b) => a.localeCompare(b)).map((d) => `./${d}`);
+    steps.push({
+      kind: 'gate',
+      label: `go test private/renet (${pkgs.join(' ')})`,
+      run: `cd ${RENET_DIR} && go test ${pkgs.join(' ')}`,
+    });
+  }
   const lint = ruffFiles(changed);
   if (lint.length > 0)
     steps.push({
