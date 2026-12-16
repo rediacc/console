@@ -47,9 +47,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: none.
   Owns: packages/shared/src/audit/console-events.ts, packages/shared/src/audit/__tests__/console-events.test.ts, packages/cli/src/commands/repo-secret.ts. Tests first: an event schema test for the new event. Accept: `(cd packages/shared && npx vitest run src/audit) && (cd packages/cli && npx vitest run src/commands)` rc 0
     (ticked) 2026-12-07T17:40:20Z by d778be9d: present (survey judge, round ecf12aa9): landed e875a987a6, every clause found in the tree; packages/shared/src/audit/console-events.ts:40
-- [ ] FK4 [writer] A per-key fork policy `none|placeholder|test-value`, `none` by default, plus one GEN edit.
+- [x] FK4 [writer] A per-key fork policy `none|placeholder|test-value`, `none` by default, plus one GEN edit.
   Depends on: FK3.
   Owns: packages/shared/src/config-schema/secrets-schema.ts, packages/cli/src/commands/repo-secret.ts, GEN (packages/shared/src/cli-contract/data/contract.generated.ts, packages/cli/src/config/command-docs.ts, packages/cli/src/i18n/locales/*/cli.json). Tests first: a registerFork fixture shows a value copied into the fork where the policy says `none`. Accept: `(cd packages/shared && npx vitest run src/config-schema) && npm run check:cli-docs` rc 0
+    (ticked) 2026-12-16T03:57:30Z by d778be9d: box judge tick: landed commit:fceb1b9b0a3e commit:99c609a2cefd commit:1a2afd4f0ccd commit:2f204ec45679; 5/5 clause(s) met; accept: 1 command(s) rc 0
 - [ ] FK5 [writer] The Secrets tab: key, mode, last changed, used-by and a repo/fork switch; set and rotate dispatch through the executor; English keys.
   Depends on: FK4, PLAN-run-animations.md#RA13.
   Owns: private/account/web/src/pages/console/RepoDetail.tsx, private/account/web/src/components/console/secrets/** (new), private/account/web/src/i18n/locales/en/console.json. Tests first: no secret value appears in the DOM, and rotate dispatches `repo secret set`. Accept: `cd private/account/web && npx vitest run src/pages/console/__tests__` rc 0
