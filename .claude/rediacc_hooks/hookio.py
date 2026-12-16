@@ -250,10 +250,14 @@ class Event:
 
     def result(self, rc):
         """`(rc, stdout, stderr)`. A refusal of a Bash event names every file-writing clause it stopped (`shellscan.unrun_writes_preamble`, #04719605): a guard runs before the first clause, so a heredoc or `cp` in a refused command never ran, and a writer who is not told reads the next failure (no test files found) as a different defect."""
-        err = self.err.getvalue()
+        rc, out, err = self.raw_result(rc)
         if rc == DENY:
             err = self._name_unrun_writes(err)
-        return rc, self.out.getvalue(), err
+        return rc, out, err
+
+    def raw_result(self, rc):
+        """`(rc, stdout, stderr)` exactly as the guard wrote them, with no preamble. The dispatcher's fallback when building the preamble raises something `_name_unrun_writes` does not catch: the refusal is emitted unchanged and still refuses."""
+        return rc, self.out.getvalue(), self.err.getvalue()
 
     def _name_unrun_writes(self, err):
         """`err` with the unrun-writes preamble before it (or, after a guard's own `V_SPLIT` opening, the clauses it left out), for an event that carries a command. A walk that fails leaves `err` as it was: the refusal still refuses."""

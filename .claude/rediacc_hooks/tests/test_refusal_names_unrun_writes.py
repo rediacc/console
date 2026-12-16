@@ -7,6 +7,7 @@ THE FIX. `hookio.Event.result` adds `shellscan.unrun_writes_preamble` to every r
 
 from __future__ import annotations
 
+import io
 import json
 
 import pytest
@@ -175,3 +176,70 @@ def test_a_redirect_is_named_once_as_typed(tmp_path):
         )
     )
     assert got == ["printf > $S/pr.md"]
+
+
+# THE PREAMBLE FAILS CLOSED IN THE DISPATCHER (PR-TASK a43284ad, follow-up of #04719605). `Event._name_unrun_writes` catches only the exception types a shellscan walk is known to raise. Any other type escaped `Event.result`, and in `dispatch._run_chain` that call sits after the guard's try, so the dispatcher crashed after a refusal was already decided. `dispatch.guard_result` now returns the guard's own output unchanged (`Event.raw_result`) and the rc still refuses.
+
+
+class PreambleWalkError(Exception):
+    """An exception type `_name_unrun_writes` does not anticipate."""
+
+
+def _preamble_raises(monkeypatch):
+    def boom(*_a, **_k):
+        raise PreambleWalkError("unexpected walk failure")
+
+    monkeypatch.setattr(shellscan, "unrun_writes_preamble", boom)
+
+
+class _Refuser:
+    """A stand-in guard module on a one-guard chain that refuses every event."""
+
+    __name__ = "rediacc_hooks.guards.block_fake_refuser"
+    REFUSAL = "BLOCKED: the fake guard refused.\n"
+
+    @classmethod
+    def run(cls, event):
+        event.warn_raw(cls.REFUSAL)
+        return hookio.DENY
+
+
+def _one_guard_chain(monkeypatch):
+    monkeypatch.setattr(dispatch.guards, "by_chain", lambda _chain: [_Refuser])
+    monkeypatch.setattr(dispatch, "ledger_path", lambda: None)
+
+
+WRITE_THEN_PUSH = {"tool_name": "Bash", "tool_input": {"command": "printf x > m.txt; git push"}}
+
+
+def test_run_one_emits_the_bare_refusal_when_the_preamble_raises(world, monkeypatch):
+    _preamble_raises(monkeypatch)
+    rc, _out, err = heavy(world, HEREDOC)
+    assert rc == hookio.DENY, err
+    assert NEEDLE not in err, err
+    assert err.startswith("BLOCKED: `npx vitest run` is a heavy run"), err
+
+
+def test_run_chain_emits_the_bare_refusal_when_the_preamble_raises(tmp_path, monkeypatch):
+    _preamble_raises(monkeypatch)
+    _one_guard_chain(monkeypatch)
+    rc, out, err = dispatch.run_chain("pre-bash", json.dumps(WRITE_THEN_PUSH), cwd=str(tmp_path))
+    assert (rc, out, err) == (hookio.DENY, "", _Refuser.REFUSAL)
+
+
+def test_main_prints_the_refusal_and_refuses_when_the_preamble_raises(monkeypatch, capsys):
+    _preamble_raises(monkeypatch)
+    _one_guard_chain(monkeypatch)
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(WRITE_THEN_PUSH)))
+    assert dispatch.main(["--chain", "pre-bash"]) == hookio.DENY
+    captured = capsys.readouterr()
+    assert captured.err == _Refuser.REFUSAL, captured.err
+    assert "Traceback" not in captured.err
+
+
+def test_control_run_chain_carries_the_preamble_when_it_builds(tmp_path, monkeypatch):
+    _one_guard_chain(monkeypatch)
+    rc, _out, err = dispatch.run_chain("pre-bash", json.dumps(WRITE_THEN_PUSH), cwd=str(tmp_path))
+    assert rc == hookio.DENY, err
+    assert err.startswith("BLOCKED: %s, including `printf > m.txt`." % NEEDLE), err
+    assert err.endswith(_Refuser.REFUSAL), err

@@ -50,7 +50,15 @@ def run_one(stem, payload, cwd=None, env=None):
     # Inside the chain's own memo (see `run_chain`): a read-only git question is asked once per run, as it is in the real chain. The memo is dropped on leaving, so one case's fixture never answers the next.
     with _gitmemo.chain_memo():
         rc = module.run(event)
-    return event.result(rc)
+    return guard_result(event, rc)
+
+
+def guard_result(event, rc):
+    """`event.result(rc)`, failing closed. Building a refusal's unrun-writes preamble walks the command again (`hookio.Event._name_unrun_writes`), after the guard has already decided; an exception that walk does not anticipate must not crash the dispatcher and lose a decided refusal, so the guard's own output is returned unchanged (`raw_result`) and the rc still refuses."""
+    try:
+        return event.result(rc)
+    except Exception:
+        return event.raw_result(rc)
 
 
 # A chain that loads NO guard is the failure this whole cutover risks, so it is refused in code rather than trusted to a reader. Before P7 a broken glob in `guards.stems()` cost nothing: settings.json named 38 bash files and they ran whatever this package thought. Now settings.json names ONE command per chain, so an empty chain is 37 guards silently not running while every Bash
@@ -304,7 +312,7 @@ def _run_chain(chain, payload, cwd, env, ledger, budget, chain_budget):
             closed = fails_closed(module)
             timed_out.append((_stem(module), ms, "closed" if closed else "open"))
             # Its stderr is kept, since a half-written warning still names the guard's question; its stdout is not, since a half-written decision document is no decision.
-            err.append(event.result(0)[2])
+            err.append(guard_result(event, 0)[2])
             shown = max(allowed, 0.0)
             if closed:
                 err.append(TIMED_OUT_CLOSED % (module.__name__, chain, shown, _stem(module)))
@@ -333,7 +341,7 @@ def _run_chain(chain, payload, cwd, env, ledger, budget, chain_budget):
             )
             continue
         timings.append((_stem(module), round((time.perf_counter() - t0) * 1000, 2)))
-        _, one_out, one_err = event.result(rc)
+        _, one_out, one_err = guard_result(event, rc)
         out.append(one_out)
         err.append(one_err)
         if rc != 0:
