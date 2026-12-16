@@ -2505,15 +2505,15 @@
     "check:ci-i18n-cross-locale-core": 3.1
   },
   "job_max_seconds": {
-    "refreshed_at": "2026-11-22T17:51:56Z",
+    "refreshed_at": "2026-12-16T03:41:29Z",
     "jobs": {
       "Validate Promotion": {
-        "observed_max_seconds": 237,
+        "observed_max_seconds": 669,
         "samples": 2
       },
       "Stage Artifacts": {
         "observed_max_seconds": 668,
-        "samples": 4
+        "samples": 2
       }
     }
   }
