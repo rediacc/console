@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: pt
-sourceHash: "0942a5acc509f745"
+sourceHash: "22902f87fb5e30dd"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -66,7 +66,7 @@ O servidor limpa os snapshots sob uma política de retenção por linhagem de re
 
 ## Armazenamento de backups alojado
 
-A página Storage do portal, em `/account/backup-storage`, mostra a utilização do backup alojado face à franquia do plano e os repositórios que a usam. Uma máquina com licença Free não tem backup alojado. Acima da franquia, os backups existentes são mantidos e os novos envios ficam bloqueados até a utilização baixar ou o plano crescer.
+A página Storage do portal, em `/account/backup-storage`, mostra a utilização do backup alojado face à franquia do plano e os repositórios que a usam. Uma máquina com licença gratuita não tem backup alojado. Acima da franquia, os backups existentes são mantidos e os novos envios ficam bloqueados até a utilização baixar ou o plano crescer.
 
 ## Nesta secção
 

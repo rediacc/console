@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: fr
-sourceHash: "a0ab9ddb13648e4d"
+sourceHash: "81c58246e86e26b6"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -29,7 +29,7 @@ L'enregistrement est un appel d'API du compte, pas une commande `rdc` : `POST /b
 
 Le serveur vérifie un magasin avant de l'accepter. Les magasins qui n'appliquent pas les sommes de contrôle sont refusés, les points de terminaison doivent être en HTTPS sur le port 443 hors des réseaux internes, et un magasin qui refuse une suppression est enregistré avec le nettoyage désactivé. Enregistrer un identifiant existant renouvelle ses identifiants d'accès. Un magasin ne peut pas être retiré tant qu'une destination activée le nomme, et `home` ne peut pas être retiré.
 
-L'offre limite le nombre de magasins, `home` compris : Free 1, Community 2, Professional 3, Business 5, Enterprise 10.
+L'offre limite le nombre de magasins, `home` compris : Licence gratuite 1, Gratuit 2, Professional 3, Business 5, Enterprise 10.
 
 ## Nommer le magasin d'une destination
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: de
-sourceHash: "c0e54467655d1b46"
+sourceHash: "a4e208d74742c94e"
 sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
@@ -24,8 +24,8 @@ Die Plangrenzen stammen aus einer einzigen Tabelle im gemeinsamen Paket, und ein
 
 | Plan | Floating-Lizenzen | Maschinen pro Lizenz | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine | Monatspreis pro Lizenz (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Kostenlos |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Kostenlos |
+| Kostenlose Lizenz | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Kostenlos |
+| Kostenlos | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Kostenlos |
 | Professional | 1 bis {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1 bis {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Unbegrenzt | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | ab {{limit:ENTERPRISE.floatingMin}} | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Unbegrenzt | Unbegrenzt | Unbegrenzt | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -45,13 +45,13 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 Das Setzen von `REDIACC_TOKEN` und `REDIACC_ACCOUNT_SERVER` in der Umgebung funktioniert ebenfalls. Begrenzen Sie das Token auf die Operationen, die die Automatisierung braucht. Die Aufteilung zwischen Workstation und Server beschreibt [rdc vs renet](/de/docs/rdc-vs-renet).
 
-## Testphase und der Community-Fallback
+## Testphase und der Fallback auf den kostenlosen Tarif
 
 Neue Registrierungen starten eine 14-tägige kostenlose Testphase mit Professional oder Business. Bei der Registrierung wird eine Kreditkarte erfasst, und die erste Abbuchung erfolgt erst am Ende der Testphase, sodass eine Kündigung davor nichts kostet. Pro Kunde ist eine Testphase möglich.
 
-Community (als Registered angezeigt, kostenlos) ist die dauerhafte Untergrenze und wird bei der Registrierung nicht zur Wahl angeboten. Ein Konto landet dort, wenn ein Abonnement endet: eine gekündigte Testphase, ein gekündigter kostenpflichtiger Plan oder eine fehlgeschlagene Zahlung. Konten, die vor dem Testmodell angelegt wurden, behalten ihren Community-Zugang. Laufende Repositories funktionieren nach dem Ende eines Abonnements weiter. Was wann stoppt, steht unter [Was jede Operation braucht](/de/docs/subscription-licensing-operations).
+Der kostenlose Tarif (ein registriertes Konto ohne Gebühr) ist die dauerhafte Untergrenze und wird bei der Registrierung nicht zur Wahl angeboten. Ein Konto landet dort, wenn ein Abonnement endet: eine gekündigte Testphase, ein gekündigter kostenpflichtiger Plan oder eine fehlgeschlagene Zahlung. Konten, die vor dem Testmodell angelegt wurden, behalten ihren Zugang zum kostenlosen Tarif. Laufende Repositories funktionieren nach dem Ende eines Abonnements weiter. Was wann stoppt, steht unter [Was jede Operation braucht](/de/docs/subscription-licensing-operations).
 
-Konten im Edge-Kanal laufen auf Community mit verdoppelten Limits und können keine kostenpflichtigen Pläne kaufen. Siehe [Release-Kanäle](/de/docs/release-channels).
+Konten im Edge-Kanal laufen auf dem kostenlosen Tarif mit verdoppelten Limits und können keine kostenpflichtigen Pläne kaufen. Siehe [Release-Kanäle](/de/docs/release-channels).
 
 ## Lizenzen prüfen und aktualisieren
 

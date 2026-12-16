@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: ru
-sourceHash: "522f7470f37b4f03"
+sourceHash: "fe7124a322f0980e"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -27,8 +27,8 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 
 | Тариф | Плавающие лицензии | Машин на лицензию | Размер репозитория (ГБ) | Настроек в месяц | Пользователи | Репозитории | CPU на машину | Цена за лицензию в месяц (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Бесплатно |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Бесплатно |
+| Бесплатная лицензия | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Бесплатно |
+| Бесплатный | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Бесплатно |
 | Professional | От 1 до {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | От 1 до {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Без ограничений | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | От {{limit:ENTERPRISE.floatingMin}} | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Без ограничений | Без ограничений | Без ограничений | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -43,7 +43,7 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 | Admin | Приглашать и удалять участников, управлять командами, отзывать токены API |
 | Member | Просматривать данные организации, создавать токены API, использовать назначенные команды |
 
-Оплатой управляет только владелец: запуск тарифа, смена способа оплаты, повышение тарифа и отмена. Отмена переводит учётную запись на бесплатный тариф Community.
+Оплатой управляет только владелец: запуск тарифа, смена способа оплаты, повышение тарифа и отмена. Отмена переводит учётную запись на бесплатный тариф.
 
 ### Приглашение участника
 

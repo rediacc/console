@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: et
-sourceHash: "522f7470f37b4f03"
+sourceHash: "fe7124a322f0980e"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -27,8 +27,8 @@ Iga pakett määrab, mitu ujuvlitsentsi tellimus sisaldab ja millised piirangud 
 
 | Pakett | Ujuvlitsentsid | Masinaid litsentsi kohta | Hoidla suurus (GB) | Seadistusi kuus | Kasutajad | Hoidlad | Protsessoreid masina kohta | Kuuhind litsentsi kohta (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Tasuta |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Tasuta |
+| Tasuta litsents | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Tasuta |
+| Tasuta | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Tasuta |
 | Professional | 1 kuni {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1 kuni {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Piiranguteta | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} ja rohkem | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Piiranguteta | Piiranguteta | Piiranguteta | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -43,7 +43,7 @@ Iga pakett määrab, mitu ujuvlitsentsi tellimus sisaldab ja millised piirangud 
 | Administraator | Kutsub ja eemaldab liikmeid, haldab meeskondi, tühistab API tokeneid |
 | Liige | Vaatab organisatsiooni andmeid, loob API tokeneid, kasutab määratud meeskondi |
 
-Arvet haldab ainult omanik: plaani alustamine, makseviisi muutmine, uuendamine või tühistamine. Tühistamine viib konto tasuta Community plaanile.
+Arvet haldab ainult omanik: plaani alustamine, makseviisi muutmine, uuendamine või tühistamine. Tühistamine viib konto tasuta paketile.
 
 ### Liikme kutsumine
 

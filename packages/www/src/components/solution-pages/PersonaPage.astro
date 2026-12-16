@@ -3,7 +3,7 @@
  * A persona landing page (for-devops, for-ctos, for-ceos, for-ai-agents). A thin wrapper: the page's
  * subtree of the catalog (pages.personaPages.<contentKey>) goes to SolutionTemplate.astro as `content`, the
  * same template the solution pages use (stage with a sample chat, film, steps, disclosures, related
- * solutions, the free Community account). The persona pages carry their own `references` branch only where a
+ * solutions, the free account). The persona pages carry their own `references` branch only where a
  * number is cited.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -37,7 +37,7 @@ const content = to(contentPath as any) as Record<string, any>;
 // The share tags follow the film: a page that shows its video shares its poster and mp4 (BaseLayout `shareVideo`).
 const shareVideo = config.sections.includes('video') ? resolveShareVideo(slug, lang) : undefined;
 
-// The bottom band: the free Community account first, then this persona's one other route.
+// The bottom band: the free account first, then this persona's one other route.
 const { secondary } = config;
 const secondaryHref =
   secondary.external || /^https?:\/\//.test(secondary.href) ? secondary.href : `/${lang}${secondary.href}`;

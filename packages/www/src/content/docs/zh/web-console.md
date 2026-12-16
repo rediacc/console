@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: zh
-sourceHash: "08cfd6f20465f260"
+sourceHash: "e8f995153b58eca2"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -16,7 +16,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 Web 控制台是位于 `/account/console` 的、建立在 `rdc` CLI 之上的浏览器界面。它根据 CLI 契约生成，所以每条命令都有表单、验证、资源选择器和 Run 按钮，新命令会自动出现。
 
-控制台是付费功能，在 Community 套餐上是隐藏的，并且受角色控制，由组织管理员决定谁能看到它。
+控制台是付费功能，在 免费套餐上是隐藏的，并且受角色控制，由组织管理员决定谁能看到它。
 
 ## 解锁配置
 

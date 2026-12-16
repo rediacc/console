@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: ko
-sourceHash: "0942a5acc509f745"
+sourceHash: "22902f87fb5e30dd"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -66,7 +66,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 
 ## 호스팅 백업 스토리지
 
-포털의 `/account/backup-storage` 스토리지 페이지는 요금제 허용량 대비 호스팅 백업 사용량과 이를 쓰는 리포지토리를 보여 줍니다. Free 라이선스의 머신에는 호스팅 백업이 없습니다. 허용량을 넘으면 기존 백업은 유지되고, 사용량이 줄거나 요금제가 커질 때까지 새 업로드가 차단됩니다.
+포털의 `/account/backup-storage` 스토리지 페이지는 요금제 허용량 대비 호스팅 백업 사용량과 이를 쓰는 리포지토리를 보여 줍니다. 무료 라이선스의 머신에는 호스팅 백업이 없습니다. 허용량을 넘으면 기존 백업은 유지되고, 사용량이 줄거나 요금제가 커질 때까지 새 업로드가 차단됩니다.
 
 ## 이 섹션의 내용
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: tr
-sourceHash: "522f7470f37b4f03"
+sourceHash: "fe7124a322f0980e"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -27,8 +27,8 @@ Her plan, bir aboneliğin taşıdığı kayan lisansları ve bunlardan doğan li
 
 | Plan | Kayan lisanslar | Lisans başına makine | Depo boyutu (GB) | Aylık kurulum | Kullanıcılar | Depolar | Makine başına CPU | Lisans başına aylık fiyat (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Ücretsiz |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Ücretsiz |
+| Ücretsiz lisans | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Ücretsiz |
+| Ücretsiz | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Ücretsiz |
 | Professional | 1 ile {{limit:PROFESSIONAL.floatingMax}} arası | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1 ile {{limit:BUSINESS.floatingMax}} arası | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sınırsız | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} ve üzeri | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sınırsız | Sınırsız | Sınırsız | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -43,7 +43,7 @@ Her plan, bir aboneliğin taşıdığı kayan lisansları ve bunlardan doğan li
 | Admin (Yönetici) | Üye davet etme ve çıkarma, ekipleri yönetme, API token'larını iptal etme |
 | Member (Üye) | Organizasyon verilerini görüntüleme, API token'ı oluşturma, atanan ekipleri kullanma |
 
-Faturalandırmayı yalnızca sahip yönetir: plan başlatma, ödeme yöntemini değiştirme, yükseltme veya iptal etme. İptal edildiğinde hesap ücretsiz Community planına düşer.
+Faturalandırmayı yalnızca sahip yönetir: plan başlatma, ödeme yöntemini değiştirme, yükseltme veya iptal etme. İptal edildiğinde hesap Ücretsiz plana düşer.
 
 ### Üye davet etme
 

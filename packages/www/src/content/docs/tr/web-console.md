@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: tr
-sourceHash: "08cfd6f20465f260"
+sourceHash: "e8f995153b58eca2"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -16,7 +16,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 Web konsolu, `/account/console` adresindeki `rdc` CLI'ın üzerinde bir tarayıcı arayüzüdür. CLI sözleşmesinden üretilir; bu yüzden her komutun bir formu, doğrulaması, kaynak seçicileri ve bir Run düğmesi vardır ve yeni komutlar otomatik olarak görünür.
 
-Konsol ücretli bir özelliktir, Community planında gizlidir ve rol denetimlidir; böylece bir organizasyon yöneticisi onu kimin göreceğini denetler.
+Konsol ücretli bir özelliktir, Ücretsiz planda gizlidir ve rol denetimlidir; böylece bir organizasyon yöneticisi onu kimin göreceğini denetler.
 
 ## Yapılandırmanın kilidini açma
 

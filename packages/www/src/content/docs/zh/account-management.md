@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: zh
-sourceHash: "522f7470f37b4f03"
+sourceHash: "fe7124a322f0980e"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -27,8 +27,8 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 
 | 套餐 | 浮动许可证 | 每个许可证的机器数 | 仓库大小 (GB) | 每月设置次数 | 用户 | 仓库 | 每台机器的 CPU | 每个许可证的月价格 (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 免费 |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 免费 |
+| 免费许可证 | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 免费 |
+| 免费 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 免费 |
 | Professional | 1 至 {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1 至 {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 无限制 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} 及以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 无限制 | 无限制 | 无限制 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -43,7 +43,7 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 | 管理员 | 邀请和移除成员、管理团队、吊销 API 令牌 |
 | 成员 | 查看组织数据、创建 API 令牌、使用所分配的团队 |
 
-只有所有者能管理计费：开通套餐、更改付款方式、升级或取消。取消后，账户会降为免费的 Community 套餐。
+只有所有者能管理计费：开通套餐、更改付款方式、升级或取消。取消后，账户会降为免费套餐。
 
 ### 邀请成员
 

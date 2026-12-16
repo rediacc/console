@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: ar
-sourceHash: "5e8e524ab767ac3f"
+sourceHash: "f2f11e2edbd36f4c"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,7 +24,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 | الخطة | الصلاحية الافتراضية | الحد الأقصى |
 |---|---|---|
-| Community | 15 يوماً | 30 يوماً |
+| مجاني | 15 يوماً | 30 يوماً |
 | Professional | 60 يوماً | 120 يوماً |
 | Business | 90 يوماً | 180 يوماً |
 | Enterprise | 120 يوماً | 365 يوماً |

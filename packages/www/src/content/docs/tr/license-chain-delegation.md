@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: tr
-sourceHash: "5e8e524ab767ac3f"
+sourceHash: "f2f11e2edbd36f4c"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,7 +24,7 @@ Sertifika aboneliği adlandırır ve plan limitlerini içine işler: makineler, 
 
 | Plan | Varsayılan geçerlilik | Üst sınır |
 |---|---|---|
-| Community | 15 gün | 30 gün |
+| Ücretsiz | 15 gün | 30 gün |
 | Professional | 60 gün | 120 gün |
 | Business | 90 gün | 180 gün |
 | Enterprise | 120 gün | 365 gün |

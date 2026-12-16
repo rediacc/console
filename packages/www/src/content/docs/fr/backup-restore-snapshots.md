@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: fr
-sourceHash: "e2e803f75db38526"
+sourceHash: "5855f1495a5b6d85"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
@@ -48,7 +48,7 @@ rdc backup snapshot my-app --reseed
 
 ## Coût
 
-Le quota compte les octets physiques uniques stockés après déduplication : trente instantanés d'un dépôt qui change lentement coûtent donc presque comme un seul. `rdc backup usage` affiche les octets stockés par rapport au quota. Les quotas des offres figurent sur la [page des tarifs](/fr/pricing). Une machine sous licence Free n'a pas de sauvegarde hébergée, et les commandes de sauvegarde la refusent avec un message de mise à niveau.
+Le quota compte les octets physiques uniques stockés après déduplication : trente instantanés d'un dépôt qui change lentement coûtent donc presque comme un seul. `rdc backup usage` affiche les octets stockés par rapport au quota. Les quotas des offres figurent sur la [page des tarifs](/fr/pricing). Une machine sous licence gratuite n'a pas de sauvegarde hébergée, et les commandes de sauvegarde la refusent avec un message de mise à niveau.
 
 ## Ce qu'un instantané ne promet pas
 

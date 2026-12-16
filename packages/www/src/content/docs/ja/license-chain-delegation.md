@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: ja
-sourceHash: "5e8e524ab767ac3f"
+sourceHash: "f2f11e2edbd36f4c"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,7 +24,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 | プラン | 既定の有効期間 | 上限 |
 |---|---|---|
-| Community | 15日 | 30日 |
+| 無料 | 15日 | 30日 |
 | Professional | 60日 | 120日 |
 | Business | 90日 | 180日 |
 | Enterprise | 120日 | 365日 |

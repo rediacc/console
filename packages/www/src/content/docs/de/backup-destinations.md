@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: de
-sourceHash: "a0ab9ddb13648e4d"
+sourceHash: "81c58246e86e26b6"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -29,7 +29,7 @@ Die Registrierung ist ein Aufruf der Account-API und kein `rdc`-Befehl: `POST /b
 
 Der Server prüft einen Store, bevor er ihn annimmt. Stores, die Prüfsummen nicht durchsetzen, werden abgelehnt, Endpunkte müssen HTTPS auf Port 443 außerhalb interner Netze sein, und ein Store, der ein Löschen verweigert, wird mit deaktivierter Bereinigung registriert. Wer eine vorhandene ID erneut registriert, rotiert deren Zugangsdaten. Ein Store lässt sich nicht außer Betrieb nehmen, solange ein aktiviertes Ziel ihn nennt, und `home` lässt sich nie außer Betrieb nehmen.
 
-Der Plan begrenzt die Zahl der Stores, `home` eingeschlossen: Free 1, Community 2, Professional 3, Business 5, Enterprise 10.
+Der Plan begrenzt die Zahl der Stores, `home` eingeschlossen: Kostenlose Lizenz 1, Kostenlos 2, Professional 3, Business 5, Enterprise 10.
 
 ## Den Store eines Ziels festlegen
 

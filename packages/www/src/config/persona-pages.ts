@@ -33,11 +33,11 @@ export interface PersonaPageConfig {
    * (at most WORRY_MAX characters, first person, no statistics: src/data/sample-chats/index.ts).
    */
   worry: { key: string; en: string };
-  /** The bottom band's second link, after the free Community account. Internal hrefs are relative to /{lang}. */
+  /** The bottom band's second link, after the free account. Internal hrefs are relative to /{lang}. */
   secondary: { href: string; external?: boolean; labelKey: string; labelEn: string };
 }
 
-/** The bottom CTA's primary on every persona page: the free Community account. */
+/** The bottom CTA's primary on every persona page: the free account. */
 export const PERSONA_PRIMARY_HREF = ACCOUNT_PATH;
 
 const SECTIONS = [

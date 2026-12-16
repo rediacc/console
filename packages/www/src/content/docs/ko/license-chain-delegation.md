@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: ko
-sourceHash: "5e8e524ab767ac3f"
+sourceHash: "f2f11e2edbd36f4c"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,7 +24,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 | 요금제 | 기본 유효 기간 | 상한 |
 |---|---|---|
-| Community | 15일 | 30일 |
+| 무료 | 15일 | 30일 |
 | Professional | 60일 | 120일 |
 | Business | 90일 | 180일 |
 | Enterprise | 120일 | 365일 |

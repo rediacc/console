@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: es
-sourceHash: "e2e803f75db38526"
+sourceHash: "5855f1495a5b6d85"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
@@ -48,7 +48,7 @@ rdc backup snapshot my-app --reseed
 
 ## Coste
 
-La cuota cuenta los bytes únicos físicos almacenados tras la deduplicación, así que treinta instantáneas de un repositorio que cambia despacio cuestan casi como una. `rdc backup usage` muestra los bytes almacenados frente a la cuota. Los cupos de cada plan están en la [página de precios](/es/pricing). Una máquina con una licencia Free no tiene copia alojada, y los comandos de copia de seguridad la rechazan con un mensaje para mejorar el plan.
+La cuota cuenta los bytes únicos físicos almacenados tras la deduplicación, así que treinta instantáneas de un repositorio que cambia despacio cuestan casi como una. `rdc backup usage` muestra los bytes almacenados frente a la cuota. Los cupos de cada plan están en la [página de precios](/es/pricing). Una máquina con una licencia gratuita no tiene copia alojada, y los comandos de copia de seguridad la rechazan con un mensaje para mejorar el plan.
 
 ## Qué no promete una instantánea
 

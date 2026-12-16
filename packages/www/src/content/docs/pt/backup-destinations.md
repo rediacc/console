@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: pt
-sourceHash: "a0ab9ddb13648e4d"
+sourceHash: "81c58246e86e26b6"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -29,7 +29,7 @@ O registo é uma chamada à API da conta, não um comando `rdc`: `POST /backups/
 
 O servidor verifica um armazenamento antes de o aceitar. Os armazenamentos que não impõem somas de verificação são recusados, os endpoints têm de ser HTTPS na porta 443 fora de redes internas, e um armazenamento que recusa uma eliminação é registado com a limpeza desativada. Registar um id existente roda as suas credenciais. Um armazenamento não pode ser retirado enquanto um destino ativo o nomear, e o `home` não pode ser retirado.
 
-O plano limita o número de armazenamentos, `home` incluído: Free 1, Community 2, Professional 3, Business 5, Enterprise 10.
+O plano limita o número de armazenamentos, `home` incluído: Licença gratuita 1, Gratuito 2, Professional 3, Business 5, Enterprise 10.
 
 ## Indicar o armazenamento de um destino
 

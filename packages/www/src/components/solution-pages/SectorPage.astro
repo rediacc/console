@@ -12,8 +12,8 @@
  * - `proof`: what a regulated buyer can check today (SPSectorProof.astro), after the rows and before the map: one
  *   text per fixed field (sector-proof.ts), under the shared heading and labels (pages.industries.proof).
  * - A contact-first closing band: the sector's own contact action (`bottomCta.contact.label`) is the button, the
- *   free Community account follows as the outline button, then pricing and Find a partner as small links
- *   (sectorBandLinks, shared with the overview). The hero's one button is the template's free Community account
+ *   free account follows as the outline button, then pricing and Find a partner as small links
+ *   (sectorBandLinks, shared with the overview). The hero's one button is the template's free account
  *   (SolutionTemplate.astro), the same on every page that uses it.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -57,7 +57,7 @@ const sections = withPublishedVideo(config.sections, slug);
 const shareVideo = sections.includes('video') ? resolveShareVideo(slug, lang) : undefined;
 
 // The closing band, contact first, the same on every sector page and the overview (round 2 review fixes 8 and
-// 10): the sector's own named contact action (the sector tests require it), the free Community account, then the
+// 10): the sector's own named contact action (the sector tests require it), the free account, then the
 // shared small links (on-premises pricing, Find a partner) and no command line. The sector config's `secondary`
 // link no longer shows in the band.
 const bottomCta = (content.bottomCta ?? {}) as { contact?: { label?: string } };

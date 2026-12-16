@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: et
-sourceHash: "08cfd6f20465f260"
+sourceHash: "e8f995153b58eca2"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -16,7 +16,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 Veebikonsool on brauseri kasutajaliides `rdc` CLI kohal aadressil `/account/console`. See genereeritakse CLI lepingust, seega on igal käsul vorm, valideerimine, ressursivalijad ja nupp Run ning uued käsud ilmuvad automaatselt.
 
-Konsool on tasuline funktsioon, peidetud Community plaanil, ja rollipõhine, nii et organisatsiooni administraator kontrollib, kes seda näeb.
+Konsool on tasuline funktsioon, peidetud tasuta paketil, ja rollipõhine, nii et organisatsiooni administraator kontrollib, kes seda näeb.
 
 ## Konfiguratsiooni avamine
 

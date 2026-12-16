@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: ko
-sourceHash: "08cfd6f20465f260"
+sourceHash: "e8f995153b58eca2"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -16,7 +16,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 웹 콘솔은 `/account/console`에 있는 `rdc` CLI 위의 브라우저 UI입니다. CLI 계약에서 생성되므로 모든 명령에 양식, 검증, 리소스 선택기, Run 버튼이 있으며, 새 명령은 자동으로 나타납니다.
 
-콘솔은 유료 기능이며 Community 요금제에서는 숨겨지고, 역할로 제한되므로 조직 관리자가 누가 볼 수 있는지 통제합니다.
+콘솔은 유료 기능이며 무료 플랜에서는 숨겨지고, 역할로 제한되므로 조직 관리자가 누가 볼 수 있는지 통제합니다.
 
 ## 구성 잠금 해제
 

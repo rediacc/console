@@ -40,6 +40,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 // Relative source path on purpose: this file runs as plain node under scripts/lib/node-ts-resolve.mjs, where the
 // @rediacc/shared exports map points at dist; the control test in remark-plan-limits.test.ts runs it that way.
+import { planDisplayName } from '../../packages/shared/src/subscription/plan-display-name.ts';
 import { PLAN_LIMIT_TABLE } from '../../packages/shared/src/subscription/plan-limit-table.ts';
 
 /**
@@ -2537,9 +2538,11 @@ const PLAN_LIMIT_SOURCES = [
   'packages/shared/src/subscription/constants.ts',
   'packages/shared/src/subscription/types.ts',
   'packages/shared/src/subscription/plan-limit-table.ts',
+  'packages/shared/src/subscription/plan-display-name.ts',
 ];
 
-const planName = (code: string): string => code.charAt(0) + code.slice(1).toLowerCase();
+/** The public plan name of the shared helper, so the table never shows a retired name such as Community. */
+const planName = (code: string): string => planDisplayName(code);
 
 const orUnlimited = (n: number | null): string => (n === null ? 'Unlimited' : String(n));
 

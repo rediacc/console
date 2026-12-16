@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: et
-sourceHash: "a0ab9ddb13648e4d"
+sourceHash: "81c58246e86e26b6"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -29,7 +29,7 @@ Registreerimine on konto API kutse, mitte `rdc` käsk: `POST /backups/stores` re
 
 Server kontrollib hoidlat enne vastuvõtmist. Hoidlad, mis kontrollsummasid ei jõusta, lükatakse tagasi, lõpp-punktid peavad olema HTTPS pordil 443 väljaspool sisevõrke ja hoidla, mis kustutamisest keeldub, registreeritakse puhastus keelatuna. Olemasoleva ID registreerimine roteerib selle mandaadid. Hoidlat ei saa kõrvaldada, kuni lubatud sihtkoht seda nimetab, ja `home` ei saa kõrvaldada.
 
-Plaan piirab hoidlate arvu, `home` kaasa arvatud: Free 1, Community 2, Professional 3, Business 5, Enterprise 10.
+Plaan piirab hoidlate arvu, `home` kaasa arvatud: Tasuta litsents 1, Tasuta 2, Professional 3, Business 5, Enterprise 10.
 
 ## Sihtkoha hoidla nimetamine
 

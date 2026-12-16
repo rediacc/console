@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: ko
-sourceHash: "c0e54467655d1b46"
+sourceHash: "a4e208d74742c94e"
 sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
@@ -24,8 +24,8 @@ sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 
 | 플랜 | 플로팅 라이선스 | 라이선스당 머신 수 | 리포지토리 크기 (GB) | 월별 설정 횟수 | 사용자 | 리포지토리 | 머신당 CPU | 라이선스당 월 가격 (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 무료 |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 무료 |
+| 무료 라이선스 | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 무료 |
+| 무료 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 무료 |
 | Professional | 1~{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1~{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 무제한 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} 이상 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 무제한 | 무제한 | 무제한 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -45,13 +45,13 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 환경에 `REDIACC_TOKEN`과 `REDIACC_ACCOUNT_SERVER`를 설정하는 것도 동작합니다. 자동화에 필요한 작업으로 토큰의 범위를 정하세요. 워크스테이션과 서버의 역할 분담은 [rdc와 renet 비교](/en/docs/rdc-vs-renet)를 참고하세요.
 
-## 체험과 Community 대체
+## 체험과 무료 플랜 대체
 
 새로 가입하면 Professional 또는 Business의 14일 무료 체험이 시작됩니다. 가입할 때 신용카드를 받으며 체험이 끝날 때에야 첫 결제가 이루어지므로, 그 전에 해지하면 비용이 들지 않습니다. 고객당 체험은 한 번입니다.
 
-Community(Registered, 무료로 표시)는 상시 하한이며 가입 선택지로 제공되지 않습니다. 구독이 끝나면 계정이 그곳으로 내려갑니다. 해지한 체험, 해지한 유료 요금제, 실패한 결제가 그렇습니다. 체험 모델 이전에 만든 계정은 Community 접근을 유지합니다. 구독이 끝난 뒤에도 실행 중인 리포지토리는 계속 동작합니다. 무엇이 언제 멈추는지는 [각 작업에 필요한 것](/en/docs/subscription-licensing-operations)을 참고하세요.
+무료 플랜(요금이 없는 등록 계정)은 상시 하한이며 가입 선택지로 제공되지 않습니다. 구독이 끝나면 계정이 그곳으로 내려갑니다. 해지한 체험, 해지한 유료 요금제, 실패한 결제가 그렇습니다. 체험 모델 이전에 만든 계정은 무료 플랜 접근을 유지합니다. 구독이 끝난 뒤에도 실행 중인 리포지토리는 계속 동작합니다. 무엇이 언제 멈추는지는 [각 작업에 필요한 것](/en/docs/subscription-licensing-operations)을 참고하세요.
 
-Edge 채널의 계정은 두 배의 한도로 Community에서 실행되며 유료 요금제를 구매할 수 없습니다. [릴리스 채널](/en/docs/release-channels)을 참고하세요.
+Edge 채널의 계정은 두 배의 한도로 무료 플랜에서 실행되며 유료 요금제를 구매할 수 없습니다. [릴리스 채널](/en/docs/release-channels)을 참고하세요.
 
 ## 라이선스 확인과 갱신
 

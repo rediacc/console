@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: de
-sourceHash: "e2e803f75db38526"
+sourceHash: "5855f1495a5b6d85"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
@@ -48,7 +48,7 @@ rdc backup snapshot my-app --reseed
 
 ## Kosten
 
-Das Kontingent zählt die physisch eindeutig gespeicherten Bytes nach der Deduplizierung, dreißig Snapshots eines sich langsam ändernden Repositorys kosten also fast so viel wie einer. `rdc backup usage` zeigt die gespeicherten Bytes gegenüber dem Kontingent. Die Kontingente der Pläne stehen auf der [Preisseite](/de/pricing). Eine Maschine mit einer Free-Lizenz hat kein gehostetes Backup, und die Backup-Befehle lehnen sie mit einem Upgrade-Hinweis ab.
+Das Kontingent zählt die physisch eindeutig gespeicherten Bytes nach der Deduplizierung, dreißig Snapshots eines sich langsam ändernden Repositorys kosten also fast so viel wie einer. `rdc backup usage` zeigt die gespeicherten Bytes gegenüber dem Kontingent. Die Kontingente der Pläne stehen auf der [Preisseite](/de/pricing). Eine Maschine mit einer kostenlosen Lizenz hat kein gehostetes Backup, und die Backup-Befehle lehnen sie mit einem Upgrade-Hinweis ab.
 
 ## Was ein Snapshot nicht verspricht
 

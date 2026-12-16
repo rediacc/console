@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: zh
-sourceHash: "a0ab9ddb13648e4d"
+sourceHash: "81c58246e86e26b6"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -29,7 +29,7 @@ sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 
 服务器在接受存储之前会先检查它。不强制校验和的存储会被拒绝，端点必须是内部网络之外、443 端口上的 HTTPS，拒绝删除的存储会被注册为禁用清理。重复注册已有的 ID 会轮换其凭证。只要有已启用的目标位置指向某个存储，就不能停用它，`home` 也不能停用。
 
-套餐限制存储数量（含 `home`）：Free 1、Community 2、Professional 3、Business 5、Enterprise 10。
+套餐限制存储数量（含 `home`）：免费许可证 1、免费 2、Professional 3、Business 5、Enterprise 10。
 
 ## 为目标位置指定存储
 

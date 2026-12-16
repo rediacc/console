@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: pt
-sourceHash: "c0e54467655d1b46"
+sourceHash: "a4e208d74742c94e"
 sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
@@ -24,8 +24,8 @@ Os limites dos planos vêm de uma única tabela no pacote partilhado, e um teste
 
 | Plano | Licenças flutuantes | Máquinas por licença | Tamanho do repositório (GB) | Configurações por mês | Utilizadores | Repositórios | CPUs por máquina | Preço mensal por licença (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuito |
+| Licença gratuita | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
+| Gratuito | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuito |
 | Professional | 1 a {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Ilimitado | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} ou mais | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Ilimitado | Ilimitado | Ilimitado | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -45,13 +45,13 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 Definir `REDIACC_TOKEN` e `REDIACC_ACCOUNT_SERVER` no ambiente também funciona. Dê ao token o âmbito das operações de que a automação precisa. Consulte [rdc vs renet](/pt/docs/rdc-vs-renet) para a divisão entre estação de trabalho e servidor.
 
-## Teste e o recurso à Community
+## Teste e o recurso ao plano Gratuito
 
 As novas inscrições começam um teste gratuito de 14 dias no Professional ou no Business. Um cartão de crédito é recolhido na inscrição, e a primeira cobrança só acontece quando o teste termina, pelo que cancelar antes disso não custa nada. Está disponível um teste por cliente.
 
-A Community (mostrada como Registered, gratuita) é o piso permanente e não é oferecida como escolha de inscrição. Uma conta fica nela quando uma subscrição termina: um teste cancelado, um plano pago cancelado ou um pagamento falhado. As contas criadas antes do modelo de teste mantêm o seu acesso Community. Os repositórios em execução continuam a funcionar depois de uma subscrição terminar. Consulte [O que cada operação precisa](/pt/docs/subscription-licensing-operations) para saber o que pára e quando.
+O plano Gratuito (uma conta registada sem custo) é o piso permanente e não é oferecida como escolha de inscrição. Uma conta fica nela quando uma subscrição termina: um teste cancelado, um plano pago cancelado ou um pagamento falhado. As contas criadas antes do modelo de teste mantêm o seu acesso ao plano Gratuito. Os repositórios em execução continuam a funcionar depois de uma subscrição terminar. Consulte [O que cada operação precisa](/pt/docs/subscription-licensing-operations) para saber o que pára e quando.
 
-As contas no canal Edge funcionam na Community com limites duplicados e não podem comprar planos pagos. Consulte [Canais de Lançamento](/pt/docs/release-channels).
+As contas no canal Edge funcionam no plano Gratuito com limites duplicados e não podem comprar planos pagos. Consulte [Canais de Lançamento](/pt/docs/release-channels).
 
 ## Verificar e atualizar licenças
 

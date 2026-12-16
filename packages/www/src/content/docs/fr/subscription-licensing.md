@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: fr
-sourceHash: "c0e54467655d1b46"
+sourceHash: "a4e208d74742c94e"
 sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
@@ -24,8 +24,8 @@ Les limites des offres proviennent d'une seule table du paquet partagé, et un t
 
 | Offre | Licences flottantes | Machines par licence | Taille du dépôt (Go) | Configurations par mois | Utilisateurs | Dépôts | CPU par machine | Prix mensuel par licence (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuit |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuit |
+| Licence gratuite | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuit |
+| Gratuit | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuit |
 | Professional | De 1 à {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | De 1 à {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Illimité | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} et plus | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Illimité | Illimité | Illimité | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -45,13 +45,13 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 Définir `REDIACC_TOKEN` et `REDIACC_ACCOUNT_SERVER` dans l'environnement fonctionne aussi. Limitez le token aux opérations dont l'automatisation a besoin. Voir [rdc et renet](/fr/docs/rdc-vs-renet) pour la répartition entre le poste de travail et le serveur.
 
-## Essai et repli sur Community
+## Essai et repli sur l'offre Gratuit
 
 Les nouvelles inscriptions démarrent un essai gratuit de 14 jours sur Professional ou Business. Une carte bancaire est demandée à l'inscription, et le premier prélèvement n'a lieu qu'à la fin de l'essai : annuler avant ne coûte donc rien. Un essai est disponible par client.
 
-Community (affiché comme Registered, gratuit) est le palier permanent et n'est pas proposé comme choix d'inscription. Un compte y arrive lorsqu'un abonnement prend fin : un essai annulé, une offre payante annulée ou un paiement échoué. Les comptes créés avant le modèle d'essai conservent leur accès Community. Les dépôts en marche continuent de fonctionner après la fin d'un abonnement. Voir [Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations) pour ce qui s'arrête et quand.
+L'offre Gratuit (un compte enregistré sans frais) est le palier permanent et n'est pas proposé comme choix d'inscription. Un compte y arrive lorsqu'un abonnement prend fin : un essai annulé, une offre payante annulée ou un paiement échoué. Les comptes créés avant le modèle d'essai conservent leur accès à l'offre Gratuit. Les dépôts en marche continuent de fonctionner après la fin d'un abonnement. Voir [Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations) pour ce qui s'arrête et quand.
 
-Les comptes du canal Edge fonctionnent sur Community avec des limites doublées et ne peuvent pas acheter d'offres payantes. Voir [Canaux de publication](/fr/docs/release-channels).
+Les comptes du canal Edge fonctionnent sur l'offre Gratuit avec des limites doublées et ne peuvent pas acheter d'offres payantes. Voir [Canaux de publication](/fr/docs/release-channels).
 
 ## Vérifier et actualiser les licences
 

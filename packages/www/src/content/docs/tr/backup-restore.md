@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: tr
-sourceHash: "0942a5acc509f745"
+sourceHash: "22902f87fb5e30dd"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -66,7 +66,7 @@ Sunucu, anlık görüntüleri depo soy hattı başına bir saklama politikasına
 
 ## Barındırılan yedek depolama
 
-Portaldaki `/account/backup-storage` Depolama sayfası, barındırılan yedek kullanımını plan hakkına karşı ve onu kullanan depoları gösterir. Free Lisanslı bir makinenin barındırılan yedeği yoktur. Hakkın aşılması durumunda mevcut yedekler korunur ve kullanım düşene ya da plan büyüyene kadar yeni yüklemeler engellenir.
+Portaldaki `/account/backup-storage` Depolama sayfası, barındırılan yedek kullanımını plan hakkına karşı ve onu kullanan depoları gösterir. Ücretsiz lisanslı bir makinenin barındırılan yedeği yoktur. Hakkın aşılması durumunda mevcut yedekler korunur ve kullanım düşene ya da plan büyüyene kadar yeni yüklemeler engellenir.
 
 ## Bu bölümde
 

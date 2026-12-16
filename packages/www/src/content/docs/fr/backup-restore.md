@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: fr
-sourceHash: "0942a5acc509f745"
+sourceHash: "22902f87fb5e30dd"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -66,7 +66,7 @@ Le serveur élague les instantanés selon une politique de rétention par ligné
 
 ## Stockage de sauvegarde hébergé
 
-La page Stockage du portail, à `/account/backup-storage`, affiche l'utilisation du stockage de sauvegarde hébergé par rapport au quota de l'offre et les dépôts qui l'utilisent. Une machine sous licence Free n'a pas de sauvegarde hébergée. Au-delà du quota, les sauvegardes existantes sont conservées et les nouveaux envois sont bloqués jusqu'à ce que l'utilisation baisse ou que l'offre grandisse.
+La page Stockage du portail, à `/account/backup-storage`, affiche l'utilisation du stockage de sauvegarde hébergé par rapport au quota de l'offre et les dépôts qui l'utilisent. Une machine sous licence gratuite n'a pas de sauvegarde hébergée. Au-delà du quota, les sauvegardes existantes sont conservées et les nouveaux envois sont bloqués jusqu'à ce que l'utilisation baisse ou que l'offre grandisse.
 
 ## Dans cette section
 

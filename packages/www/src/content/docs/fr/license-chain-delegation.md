@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: fr
-sourceHash: "5e8e524ab767ac3f"
+sourceHash: "f2f11e2edbd36f4c"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,7 +24,7 @@ Le certificat nomme l'abonnement et y intègre les limites de l'offre : machines
 
 | Offre | Validité par défaut | Plafond |
 |---|---|---|
-| Community | 15 jours | 30 jours |
+| Gratuit | 15 jours | 30 jours |
 | Professional | 60 jours | 120 jours |
 | Business | 90 jours | 180 jours |
 | Enterprise | 120 jours | 365 jours |

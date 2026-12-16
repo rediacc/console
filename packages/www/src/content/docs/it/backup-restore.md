@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: it
-sourceHash: "0942a5acc509f745"
+sourceHash: "22902f87fb5e30dd"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -66,7 +66,7 @@ Il server pota gli snapshot secondo una policy di retention per ogni linea di re
 
 ## Storage di backup ospitato
 
-La pagina Storage del portale, su `/account/backup-storage`, mostra l'uso del backup ospitato rispetto alla quota del piano e i repository che lo usano. Una macchina con licenza Free non ha backup ospitato. Oltre la quota, i backup esistenti vengono conservati e i nuovi caricamenti sono bloccati finché l'uso non scende o il piano non cresce.
+La pagina Storage del portale, su `/account/backup-storage`, mostra l'uso del backup ospitato rispetto alla quota del piano e i repository che lo usano. Una macchina con licenza gratuita non ha backup ospitato. Oltre la quota, i backup esistenti vengono conservati e i nuovi caricamenti sono bloccati finché l'uso non scende o il piano non cresce.
 
 ## In questa sezione
 

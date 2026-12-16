@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: es
-sourceHash: "a0ab9ddb13648e4d"
+sourceHash: "81c58246e86e26b6"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -29,7 +29,7 @@ El registro es una llamada a la API de la cuenta, no un comando de `rdc`: `POST 
 
 El servidor comprueba un almacén antes de aceptarlo. Se rechazan los almacenes que no aplican sumas de verificación, los endpoints deben ser HTTPS en el puerto 443 fuera de redes internas, y un almacén que rechaza un borrado se registra con la limpieza desactivada. Registrar un id existente rota sus credenciales. Un almacén no se puede dar de baja mientras un destino activado lo nombre, y `home` no se puede dar de baja.
 
-El plan limita el número de almacenes, `home` incluido: Free 1, Community 2, Professional 3, Business 5, Enterprise 10.
+El plan limita el número de almacenes, `home` incluido: Licencia gratuita 1, Gratis 2, Professional 3, Business 5, Enterprise 10.
 
 ## Nombrar el almacén de un destino
 

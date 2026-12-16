@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: de
-sourceHash: "08cfd6f20465f260"
+sourceHash: "e8f995153b58eca2"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -16,7 +16,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 Die Web-Konsole ist eine Browser-Oberfläche über der `rdc`-CLI unter `/account/console`. Sie wird aus dem CLI-Vertrag erzeugt, sodass jeder Befehl ein Formular, Validierung, Ressourcen-Auswahlen und eine Schaltfläche Run hat und neue Befehle automatisch erscheinen.
 
-Die Konsole ist eine kostenpflichtige Funktion, im Community-Plan ausgeblendet und rollenbasiert abgesichert, sodass ein Organisations-Admin steuert, wer sie sieht.
+Die Konsole ist eine kostenpflichtige Funktion, im kostenlosen Tarif ausgeblendet und rollenbasiert abgesichert, sodass ein Organisations-Admin steuert, wer sie sieht.
 
 ## Die Config entsperren
 

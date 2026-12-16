@@ -1,6 +1,6 @@
 /**
  * for-ceos, row `freeToLeave`: if the company stops paying Rediacc, its apps keep running. Cancel a paid plan and its
- * features stay until the end of the billing period, then the account falls back to the free Community plan;
+ * features stay until the end of the billing period, then the account falls back to the Free plan;
  * repositories keep running the whole time. Source: the pricing FAQ (pages.pricing, cancellation answer) and the
  * subscription terms (paid features remain until the end of the current billing period).
  * Rows review r4: for-ceos r3 repeated vendor-lock-in r1 (two clouds, the copy bars and the pause). The CEO angle on

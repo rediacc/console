@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: ja
-sourceHash: "08cfd6f20465f260"
+sourceHash: "e8f995153b58eca2"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -16,7 +16,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 ウェブコンソールは、`/account/console`にある、`rdc` CLIのブラウザーUIです。CLIのコントラクトから生成されるため、すべてのコマンドに、フォーム、検証、リソースピッカー、Runボタンがあり、新しいコマンドは自動的に表示されます。
 
-コンソールは有料の機能で、Communityプランでは非表示です。ロールで制御されるため、組織の管理者が、誰に表示するかを管理します。
+コンソールは有料の機能で、無料プランでは非表示です。ロールで制御されるため、組織の管理者が、誰に表示するかを管理します。
 
 ## configのロックを解除する
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: et
-sourceHash: "0942a5acc509f745"
+sourceHash: "22902f87fb5e30dd"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 

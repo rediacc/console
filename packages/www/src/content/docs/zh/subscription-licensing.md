@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: zh
-sourceHash: "c0e54467655d1b46"
+sourceHash: "a4e208d74742c94e"
 sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
@@ -24,8 +24,8 @@ sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 
 | 套餐 | 浮动许可证 | 每个许可证的机器数 | 仓库大小 (GB) | 每月设置次数 | 用户 | 仓库 | 每台机器的 CPU | 每个许可证的月价格 (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 免费 |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 免费 |
+| 免费许可证 | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 免费 |
+| 免费 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 免费 |
 | Professional | 1 至 {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1 至 {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 无限制 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} 及以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 无限制 | 无限制 | 无限制 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -45,13 +45,13 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 在环境中设置 `REDIACC_TOKEN` 和 `REDIACC_ACCOUNT_SERVER` 同样可行。请把令牌的范围限定在自动化所需的操作上。工作站和服务器的划分见 [rdc 与 renet](/zh/docs/rdc-vs-renet)。
 
-## 试用与 Community 兜底
+## 试用与免费套餐兜底
 
 新注册的用户会开始为期 14 天的 Professional 或 Business 免费试用。注册时会收集信用卡，首次扣款只在试用结束时发生，所以在此之前取消不会产生任何费用。每位客户只有一次试用。
 
-Community（显示为 Registered，免费）是长期存在的底线，不作为注册选项提供。当订阅结束时，账户会落到这里：取消的试用、取消的付费套餐或失败的付款。在试用模式出现之前创建的账户保留其 Community 访问权限。订阅结束之后，运行中的仓库继续工作。哪些会停止以及何时停止，请参见[每种操作需要什么](/zh/docs/subscription-licensing-operations)。
+免费套餐（无需付费的注册账户）是长期存在的底线，不作为注册选项提供。当订阅结束时，账户会落到这里：取消的试用、取消的付费套餐或失败的付款。在试用模式出现之前创建的账户保留其免费套餐访问权限。订阅结束之后，运行中的仓库继续工作。哪些会停止以及何时停止，请参见[每种操作需要什么](/zh/docs/subscription-licensing-operations)。
 
-使用 Edge 渠道的账户运行在限额翻倍的 Community 上，无法购买付费套餐。参见[发布渠道](/zh/docs/release-channels)。
+使用 Edge 渠道的账户运行在限额翻倍的免费套餐上，无法购买付费套餐。参见[发布渠道](/zh/docs/release-channels)。
 
 ## 检查和刷新许可证
 

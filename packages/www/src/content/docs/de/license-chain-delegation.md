@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: de
-sourceHash: "5e8e524ab767ac3f"
+sourceHash: "f2f11e2edbd36f4c"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,7 +24,7 @@ Das Zertifikat nennt das Abonnement und enthält dessen Plangrenzen fest: Maschi
 
 | Plan | Standardgültigkeit | Obergrenze |
 |---|---|---|
-| Community | 15 Tage | 30 Tage |
+| Kostenlos | 15 Tage | 30 Tage |
 | Professional | 60 Tage | 120 Tage |
 | Business | 90 Tage | 180 Tage |
 | Enterprise | 120 Tage | 365 Tage |

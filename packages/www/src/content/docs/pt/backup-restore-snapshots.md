@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: pt
-sourceHash: "e2e803f75db38526"
+sourceHash: "5855f1495a5b6d85"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
@@ -48,7 +48,7 @@ rdc backup snapshot my-app --reseed
 
 ## Custo
 
-A quota conta os bytes únicos físicos guardados depois da deduplicação, pelo que trinta snapshots de um repositório que muda devagar custam quase como um. O `rdc backup usage` mostra os bytes guardados face à quota. As franquias dos planos estão na [página de preços](/pt/pricing). Uma máquina com licença Free não tem backup alojado, e os comandos de backup recusam-na com uma mensagem de upgrade.
+A quota conta os bytes únicos físicos guardados depois da deduplicação, pelo que trinta snapshots de um repositório que muda devagar custam quase como um. O `rdc backup usage` mostra os bytes guardados face à quota. As franquias dos planos estão na [página de preços](/pt/pricing). Uma máquina com licença gratuita não tem backup alojado, e os comandos de backup recusam-na com uma mensagem de upgrade.
 
 ## O que um snapshot não promete
 

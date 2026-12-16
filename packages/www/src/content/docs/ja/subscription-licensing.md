@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: ja
-sourceHash: "c0e54467655d1b46"
+sourceHash: "a4e208d74742c94e"
 sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
@@ -24,8 +24,8 @@ sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 
 | プラン | フローティングライセンス | ライセンスあたりのマシン数 | リポジトリサイズ (GB) | 月あたりのセットアップ数 | ユーザー | リポジトリ | マシンあたりのCPU | ライセンスあたりの月額 (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 無料 |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 無料 |
+| 無料ライセンス | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 無料 |
+| 無料 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 無料 |
 | Professional | 1～{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1～{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 無制限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}}以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 無制限 | 無制限 | 無制限 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -45,13 +45,13 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 環境に`REDIACC_TOKEN`と`REDIACC_ACCOUNT_SERVER`を設定する方法でも動作します。トークンのスコープは、自動化に必要な操作に限定してください。ワークステーションとサーバーの役割分担については、[rdcとrenetの違い](/ja/docs/rdc-vs-renet)を参照してください。
 
-## トライアルとCommunityへのフォールバック
+## トライアルと無料プランへのフォールバック
 
 新規登録は、ProfessionalまたはBusinessの14日間の無料トライアルから始まります。登録時にクレジットカードを登録しますが、最初の請求はトライアルが終了したときだけなので、それ以前に解約すれば、費用はかかりません。トライアルは、お客様ごとに1回です。
 
-Community（Registeredとして表示される無料プラン）は、常に残る最低ラインで、登録時の選択肢としては提供されません。キャンセルされたトライアル、解約した有料プラン、支払いの失敗など、サブスクリプションが終了すると、アカウントはここに移ります。トライアルモデルの前に作成されたアカウントは、Communityのアクセスを維持します。稼働中のリポジトリは、サブスクリプションが終了した後も動作し続けます。何がいつ止まるかは、[各操作に必要なもの](/ja/docs/subscription-licensing-operations)を参照してください。
+無料プラン（料金なしの登録済みアカウント）は、常に残る最低ラインで、登録時の選択肢としては提供されません。キャンセルされたトライアル、解約した有料プラン、支払いの失敗など、サブスクリプションが終了すると、アカウントはここに移ります。トライアルモデルの前に作成されたアカウントは、無料プランへのアクセスを維持します。稼働中のリポジトリは、サブスクリプションが終了した後も動作し続けます。何がいつ止まるかは、[各操作に必要なもの](/ja/docs/subscription-licensing-operations)を参照してください。
 
-Edgeチャンネルのアカウントは、上限が2倍のCommunityで動作し、有料プランは購入できません。[リリースチャンネル](/ja/docs/release-channels)を参照してください。
+Edgeチャンネルのアカウントは、上限が2倍の無料プランで動作し、有料プランは購入できません。[リリースチャンネル](/ja/docs/release-channels)を参照してください。
 
 ## ライセンスを確認して更新する
 

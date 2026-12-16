@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: ar
-sourceHash: "522f7470f37b4f03"
+sourceHash: "fe7124a322f0980e"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -27,8 +27,8 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 
 | الخطة | التراخيص العائمة | الأجهزة لكل ترخيص | حجم المستودع (GB) | عمليات الإعداد شهريًا | المستخدمون | المستودعات | المعالجات لكل جهاز | السعر الشهري لكل ترخيص (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | مجانًا |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | مجانًا |
+| ترخيص مجاني | 1 | 1 | 3 | 0 | 1 | 1 | 16 | مجانًا |
+| مجاني | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | مجانًا |
 | Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | غير محدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | غير محدود | غير محدود | غير محدود | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -43,7 +43,7 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 | Admin | دعوة الأعضاء وإزالتهم وإدارة الفرق وإلغاء رموز API |
 | Member | عرض بيانات المؤسسة وإنشاء رموز API واستخدام الفرق المعيَّنة |
 
-المالك وحده يدير الفوترة: بدء خطة وتغيير وسيلة الدفع والترقية أو الإلغاء. يعيد الإلغاء الحساب إلى خطة Community المجانية.
+المالك وحده يدير الفوترة: بدء خطة وتغيير وسيلة الدفع والترقية أو الإلغاء. يعيد الإلغاء الحساب إلى الخطة المجانية.
 
 ### دعوة عضو
 

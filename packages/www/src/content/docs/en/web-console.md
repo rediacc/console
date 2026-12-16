@@ -14,7 +14,7 @@ language: en
 
 The web console is a browser UI over the `rdc` CLI at `/account/console`. It is generated from the CLI contract, so every command has a form, validation, resource pickers and a Run button, and new commands appear automatically.
 
-The console is a paid feature, hidden on the Community plan, and role-gated so an organization admin controls who sees it.
+The console is a paid feature, hidden on the Free plan, and role-gated so an organization admin controls who sees it.
 
 ## Unlock the config
 

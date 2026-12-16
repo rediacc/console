@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: it
-sourceHash: "c0e54467655d1b46"
+sourceHash: "a4e208d74742c94e"
 sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
@@ -24,8 +24,8 @@ I limiti dei piani derivano da un'unica tabella nel pacchetto condiviso, e un te
 
 | Piano | Licenze flottanti | Macchine per licenza | Dimensione del repository (GB) | Configurazioni al mese | Utenti | Repository | CPU per macchina | Prezzo mensile per licenza (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuito |
+| Licenza gratuita | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
+| Gratuito | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuito |
 | Professional | Da 1 a {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | Da 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Illimitato | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} o più | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Illimitato | Illimitato | Illimitato | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -45,13 +45,13 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 Funziona anche impostare `REDIACC_TOKEN` e `REDIACC_ACCOUNT_SERVER` nell'ambiente. Limita l'ambito del token alle operazioni che servono all'automazione. Vedi [rdc vs renet](/it/docs/rdc-vs-renet) per la divisione tra workstation e server.
 
-## Prova e ripiego su Community
+## Prova e ripiego sul piano Gratuito
 
 Ogni nuovo account inizia una prova gratuita di 14 giorni su Professional o Business. Alla registrazione viene richiesta una carta di credito, e il primo addebito avviene solo al termine della prova, quindi disdire prima non costa nulla. È disponibile una prova per cliente.
 
-Community (indicato come Registered, gratuito) è il livello minimo permanente e non viene offerto come scelta alla registrazione. Un account vi approda quando termina un abbonamento: una prova annullata, un piano a pagamento annullato o un pagamento fallito. Gli account creati prima del modello di prova mantengono l'accesso Community. Un repository in esecuzione continua a funzionare dopo la fine di un abbonamento. Vedi [Cosa richiede ogni operazione](/it/docs/subscription-licensing-operations) per cosa si ferma e quando.
+Il piano Gratuito (un account registrato senza costi) è il livello minimo permanente e non viene offerto come scelta alla registrazione. Un account vi approda quando termina un abbonamento: una prova annullata, un piano a pagamento annullato o un pagamento fallito. Gli account creati prima del modello di prova mantengono l'accesso al piano Gratuito. Un repository in esecuzione continua a funzionare dopo la fine di un abbonamento. Vedi [Cosa richiede ogni operazione](/it/docs/subscription-licensing-operations) per cosa si ferma e quando.
 
-Gli account sul canale Edge girano su Community con limiti raddoppiati e non possono acquistare piani a pagamento. Vedi [Canali di rilascio](/it/docs/release-channels).
+Gli account sul canale Edge girano sul piano Gratuito con limiti raddoppiati e non possono acquistare piani a pagamento. Vedi [Canali di rilascio](/it/docs/release-channels).
 
 ## Controllare e aggiornare le licenze
 

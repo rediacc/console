@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: tr
-sourceHash: "c0e54467655d1b46"
+sourceHash: "a4e208d74742c94e"
 sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
@@ -24,8 +24,8 @@ Plan limitleri paylaşılan paketteki tek bir tablodan gelir ve [fiyatlandırma 
 
 | Plan | Kayan lisanslar | Lisans başına makine | Depo boyutu (GB) | Aylık kurulum | Kullanıcılar | Depolar | Makine başına CPU | Lisans başına aylık fiyat (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Ücretsiz |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Ücretsiz |
+| Ücretsiz lisans | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Ücretsiz |
+| Ücretsiz | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Ücretsiz |
 | Professional | 1 ile {{limit:PROFESSIONAL.floatingMax}} arası | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1 ile {{limit:BUSINESS.floatingMax}} arası | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sınırsız | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} ve üzeri | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sınırsız | Sınırsız | Sınırsız | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -45,13 +45,13 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 Ortamda `REDIACC_TOKEN` ve `REDIACC_ACCOUNT_SERVER` ayarlamak da çalışır. Token'ı otomasyonun ihtiyaç duyduğu işlemlerle kapsamlandırın. İş istasyonu ve sunucu ayrımı için bkz. [rdc vs renet](/en/docs/rdc-vs-renet).
 
-## Deneme ve Community geri dönüşü
+## Deneme ve Ücretsiz plan geri dönüşü
 
 Yeni kayıtlar Professional veya Business üzerinde 14 günlük ücretsiz deneme ile başlar. Kayıtta bir kredi kartı alınır ve ilk ücret yalnızca deneme bittiğinde düşer; bu yüzden öncesinde iptal etmek hiçbir şeye mal olmaz. Müşteri başına bir deneme mümkündür.
 
-Community (Registered, ücretsiz olarak gösterilir) kalıcı tabandır ve kayıt seçeneği olarak sunulmaz. Bir hesap, bir abonelik bittiğinde buraya düşer: iptal edilmiş bir deneme, iptal edilmiş bir ücretli plan veya başarısız bir ödeme. Deneme modelinden önce oluşturulan hesaplar Community erişimini korur. Çalışan depolar bir abonelik bittikten sonra çalışmaya devam eder. Neyin ne zaman durduğu için bkz. [Her işlemin ihtiyaç duyduğu](/en/docs/subscription-licensing-operations).
+Ücretsiz plan (ücret alınmayan kayıtlı bir hesap) kalıcı tabandır ve kayıt seçeneği olarak sunulmaz. Bir hesap, bir abonelik bittiğinde buraya düşer: iptal edilmiş bir deneme, iptal edilmiş bir ücretli plan veya başarısız bir ödeme. Deneme modelinden önce oluşturulan hesaplar Ücretsiz plan erişimini korur. Çalışan depolar bir abonelik bittikten sonra çalışmaya devam eder. Neyin ne zaman durduğu için bkz. [Her işlemin ihtiyaç duyduğu](/en/docs/subscription-licensing-operations).
 
-Edge kanalındaki hesaplar iki katı limitle Community üzerinde çalışır ve ücretli plan satın alamaz. Bkz. [Sürüm Kanalları](/en/docs/release-channels).
+Edge kanalındaki hesaplar iki katı limitle Ücretsiz plan üzerinde çalışır ve ücretli plan satın alamaz. Bkz. [Sürüm Kanalları](/en/docs/release-channels).
 
 ## Lisansları denetleme ve yenileme
 

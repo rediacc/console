@@ -4,7 +4,7 @@
  * second"). A page opts in with `template` in src/config/solution-pages.ts; `sections` still decides which parts
  * show. Top to bottom:
  *
- *   1. Hero: the H1, one line, the free Community account button, then the page's picture at full content
+ *   1. Hero: the H1, one line, the free account button, then the page's picture at full content
  *      width. The button replaces operator decision n6 (no button in the hero): check:ci-page-density found no
  *      call to action in the first viewport, so the closing band's account link also sits here (same href, same
  *      cta_click tracking, label `solution-hero`). The picture, in the operator's order: the live product (a ProductStage playing the page's sample chat
@@ -19,7 +19,7 @@
  *   5. The showcase rows (`<page>.rows`, rows.ts): a heading, a short body and a large picture each, the picture
  *      side alternating as on the AI page; a page with no rows in the catalog renders none.
  *   6. The related solutions (`exploreSolutions`: the `related` constellation with the click-to-play
- *      player) and the closing band with the free Community account (`bottomCta`).
+ *      player) and the closing band with the free account (`bottomCta`).
  *
  * Two named slots, filled only by a sector page (SectorPage.astro): `after-hero-line` (its plain "what it is"
  * line) and `after-rows` (its proof block, between the rows and the map). The closing band takes the contact-first
@@ -152,7 +152,7 @@ const needs = (content.requirements ?? {}) as {
   href?: string;
 };
 const needsCommand = needs.command ?? t('solutions.template.requirements.command');
-// The hero's button: the closing band's free Community account (its own label, else the shared one) and href.
+// The hero's button: the closing band's free account (its own label, else the shared one) and href.
 const heroCtaHref = opensAccountSignup(bottom.primary) ? bottom.primary : SOLUTION_SIGNUP_HREF;
 const heroCtaLabel = content.bottomCta?.primaryCta ?? t('getStarted.cta.primary');
 ---

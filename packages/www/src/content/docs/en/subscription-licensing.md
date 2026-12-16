@@ -27,8 +27,8 @@ Scans: the plan-limit table in `packages/shared/src/subscription/plan-limit-tabl
 
 | Plan | Floating licences | Machines per licence | Repository size (GB) | Setups per month | Users | Repositories | CPUs per machine | Monthly price per licence (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | None |
-| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | None |
+| Free license | 1 | 1 | 3 | 0 | 1 | 1 | 16 | None |
+| Free | 1 | 1 | 10 | 100 | 1 | 5 | 16 | None |
 | Professional | 1 to 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
 | Business | 1 to 39 | 1 | 500 | 5000 | Unlimited | 250 | 64 | $67 |
 | Enterprise | 40 and up | 1 | 1024 | 15000 | Unlimited | Unlimited | Unlimited | $86 |
@@ -52,13 +52,13 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 Setting `REDIACC_TOKEN` and `REDIACC_ACCOUNT_SERVER` in the environment works as well. Scope the token to the operations the automation needs. See [rdc vs renet](/en/docs/rdc-vs-renet) for the workstation and server split.
 
-## Trial and the Community fallback
+## Trial and the Free plan fallback
 
 New signups start a 14-day free trial on Professional or Business. A credit card is collected at signup, and the first charge lands only when the trial ends, so cancelling before then costs nothing. One trial is available per customer.
 
-Community (shown as Registered, free) is the standing floor and is not offered as a signup choice. An account lands there when a subscription ends: a cancelled trial, a cancelled paid plan or a failed payment. Accounts created before the trial model keep their Community access. Running repositories keep working after a subscription ends. See [What each operation needs](/en/docs/subscription-licensing-operations) for what stops and when.
+The Free plan (a registered account at no charge) is the standing floor and is not offered as a signup choice. An account lands there when a subscription ends: a cancelled trial, a cancelled paid plan or a failed payment. Accounts created before the trial model keep their Free plan access. Running repositories keep working after a subscription ends. See [What each operation needs](/en/docs/subscription-licensing-operations) for what stops and when.
 
-Accounts on the Edge channel run on Community with doubled limits and cannot buy paid plans. See [Release Channels](/en/docs/release-channels).
+Accounts on the Edge channel run on the Free plan with doubled limits and cannot buy paid plans. See [Release Channels](/en/docs/release-channels).
 
 ## Check and refresh licenses
 

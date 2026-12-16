@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: ru
-sourceHash: "c0e54467655d1b46"
+sourceHash: "a4e208d74742c94e"
 sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
@@ -24,8 +24,8 @@ sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 
 | Тариф | Плавающие лицензии | Машин на лицензию | Размер репозитория (ГБ) | Настроек в месяц | Пользователи | Репозитории | CPU на машину | Цена за лицензию в месяц (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Бесплатно |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Бесплатно |
+| Бесплатная лицензия | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Бесплатно |
+| Бесплатный | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Бесплатно |
 | Professional | От 1 до {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | От 1 до {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Без ограничений | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | От {{limit:ENTERPRISE.floatingMin}} | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Без ограничений | Без ограничений | Без ограничений | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -45,13 +45,13 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 Задать `REDIACC_TOKEN` и `REDIACC_ACCOUNT_SERVER` в окружении тоже можно. Ограничьте токен операциями, которые нужны автоматизации. О разделении рабочей станции и сервера см. [rdc и renet](/ru/docs/rdc-vs-renet).
 
-## Пробный период и запасной вариант Community
+## Пробный период и запасной вариант: бесплатный тариф
 
 Новые регистрации начинают 14-дневный бесплатный пробный период на тарифе Professional или Business. Банковская карта запрашивается при регистрации, а первое списание происходит только по окончании пробного периода, поэтому отмена до этого ничего не стоит. На одного клиента доступен один пробный период.
 
-Community (в интерфейсе Registered, бесплатный) это постоянный нижний уровень, который не предлагается при регистрации. Учётная запись оказывается на нём, когда подписка заканчивается: отменённый пробный период, отменённый платный тариф или неудавшийся платёж. Учётные записи, созданные до появления модели пробного периода, сохраняют доступ к Community. Работающие репозитории продолжают работать после окончания подписки. Что останавливается и когда, описано в разделе [Что нужно каждой операции](/ru/docs/subscription-licensing-operations).
+Бесплатный тариф (зарегистрированная учётная запись без оплаты) это постоянный нижний уровень, который не предлагается при регистрации. Учётная запись оказывается на нём, когда подписка заканчивается: отменённый пробный период, отменённый платный тариф или неудавшийся платёж. Учётные записи, созданные до появления модели пробного периода, сохраняют доступ к бесплатному тарифу. Работающие репозитории продолжают работать после окончания подписки. Что останавливается и когда, описано в разделе [Что нужно каждой операции](/ru/docs/subscription-licensing-operations).
 
-Учётные записи на канале Edge работают на Community с удвоенными лимитами и не могут покупать платные тарифы. См. [Каналы выпусков](/ru/docs/release-channels).
+Учётные записи на канале Edge работают на бесплатном тарифе с удвоенными лимитами и не могут покупать платные тарифы. См. [Каналы выпусков](/ru/docs/release-channels).
 
 ## Проверка и обновление лицензий
 

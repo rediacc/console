@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: it
-sourceHash: "a0ab9ddb13648e4d"
+sourceHash: "81c58246e86e26b6"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -29,7 +29,7 @@ La registrazione è una chiamata API dell'account, non un comando `rdc`: `POST /
 
 Il server controlla uno store prima di accettarlo. Gli store che non applicano i checksum vengono rifiutati, gli endpoint devono usare HTTPS sulla porta 443 fuori dalle reti interne, e uno store che rifiuta un'eliminazione viene registrato con la pulizia disattivata. Registrare un id già esistente ne ruota le credenziali. Uno store non può essere ritirato finché una destinazione attiva lo indica, e `home` non può essere ritirato.
 
-Il piano limita il numero di store, `home` compreso: Free 1, Community 2, Professional 3, Business 5, Enterprise 10.
+Il piano limita il numero di store, `home` compreso: Licenza gratuita 1, Gratuito 2, Professional 3, Business 5, Enterprise 10.
 
 ## Indicare lo store di una destinazione
 

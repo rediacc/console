@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: ja
-sourceHash: "a0ab9ddb13648e4d"
+sourceHash: "81c58246e86e26b6"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -29,7 +29,7 @@ sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 
 サーバーは、ストアを受け入れる前に検証します。チェックサムを強制しないストアは拒否され、エンドポイントは内部ネットワークの外にある、443番ポートのHTTPSでなければなりません。削除を拒否するストアは、クリーンアップを無効にした状態で登録されます。既存のIDを登録し直すと、認証情報がローテーションされます。有効なバックアップ先が名前で指定しているストアは廃止できず、`home`も廃止できません。
 
-ストアの数は、`home`を含めて、プランで上限が決まっています。Free 1、Community 2、Professional 3、Business 5、Enterprise 10です。
+ストアの数は、`home`を含めて、プランで上限が決まっています。無料ライセンス 1、無料 2、Professional 3、Business 5、Enterprise 10です。
 
 ## バックアップ先のストアを指定する
 

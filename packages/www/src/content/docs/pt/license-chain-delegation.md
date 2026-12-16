@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: pt
-sourceHash: "5e8e524ab767ac3f"
+sourceHash: "f2f11e2edbd36f4c"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,7 +24,7 @@ O certificado indica a subscrição e incorpora os limites do seu plano: máquin
 
 | Plano | Validade predefinida | Máximo |
 |---|---|---|
-| Community | 15 dias | 30 dias |
+| Gratuito | 15 dias | 30 dias |
 | Professional | 60 dias | 120 dias |
 | Business | 90 dias | 180 dias |
 | Enterprise | 120 dias | 365 dias |

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: es
-sourceHash: "522f7470f37b4f03"
+sourceHash: "fe7124a322f0980e"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -27,8 +27,8 @@ Cada plan fija las licencias flotantes que incluye una suscripción y los límit
 
 | Plan | Licencias flotantes | Máquinas por licencia | Tamaño del repositorio (GB) | Configuraciones al mes | Usuarios | Repositorios | CPU por máquina | Precio mensual por licencia (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratis |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratis |
+| Licencia gratuita | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratis |
+| Gratis | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratis |
 | Professional | De 1 a {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | De 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Ilimitado | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} o más | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Ilimitado | Ilimitado | Ilimitado | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -43,7 +43,7 @@ Cada plan fija las licencias flotantes que incluye una suscripción y los límit
 | Admin | Invitar y quitar miembros, gestionar equipos, revocar tokens de API |
 | Member (miembro) | Ver los datos de la organización, crear tokens de API, usar los equipos asignados |
 
-Solo el propietario gestiona la facturación: contratar un plan, cambiar el método de pago, mejorar el plan o cancelarlo. Al cancelar, la cuenta vuelve al plan gratuito Community.
+Solo el propietario gestiona la facturación: contratar un plan, cambiar el método de pago, mejorar el plan o cancelarlo. Al cancelar, la cuenta vuelve al plan Gratis.
 
 ### Invitar a un miembro
 

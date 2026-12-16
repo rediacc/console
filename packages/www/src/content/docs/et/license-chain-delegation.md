@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: et
-sourceHash: "5e8e524ab767ac3f"
+sourceHash: "f2f11e2edbd36f4c"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,7 +24,7 @@ Sertifikaat nimetab tellimuse ja põletab sisse selle plaani piirangud: masinad,
 
 | Plaan | Vaikimisi kehtivus | Lagi |
 |---|---|---|
-| Community | 15 päeva | 30 päeva |
+| Tasuta | 15 päeva | 30 päeva |
 | Professional | 60 päeva | 120 päeva |
 | Business | 90 päeva | 180 päeva |
 | Enterprise | 120 päeva | 365 päeva |

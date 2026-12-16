@@ -12,7 +12,7 @@
  *   no ISO 27001, SOC 2 or C5 certification today (SPSectorProof.astro; not the `proof` section, which is the
  *   measured-number band and stays off sector pages). An `href` is `/{lang}/<page>`, `/<page>` or an https URL.
  * - `bottomCta.contact.label`: the closing band's button, in the sector's words, to /<lang>/contact. The free
- *   Community account (`bottomCta.primaryCta`) follows as the outline button; `bottomCta.pricing.label` (optional,
+ *   account (`bottomCta.primaryCta`) follows as the outline button; `bottomCta.pricing.label` (optional,
  *   else the overview's) and `secondary` below are the small links under them.
  */
 import type { MechanismPicture } from '../../components/solution-pages/mechanism';

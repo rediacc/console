@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: zh
-sourceHash: "5e8e524ab767ac3f"
+sourceHash: "f2f11e2edbd36f4c"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,7 +24,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 | 套餐 | 默认有效期 | 上限 |
 |---|---|---|
-| Community | 15 天 | 30 天 |
+| 免费 | 15 天 | 30 天 |
 | Professional | 60 天 | 120 天 |
 | Business | 90 天 | 180 天 |
 | Enterprise | 120 天 | 365 天 |

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: et
-sourceHash: "c0e54467655d1b46"
+sourceHash: "a4e208d74742c94e"
 sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
@@ -24,8 +24,8 @@ Plaani piirangud pärinevad ühest tabelist jagatud paketis ning test tagab, et 
 
 | Pakett | Ujuvlitsentsid | Masinaid litsentsi kohta | Hoidla suurus (GB) | Seadistusi kuus | Kasutajad | Hoidlad | Protsessoreid masina kohta | Kuuhind litsentsi kohta (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Tasuta |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Tasuta |
+| Tasuta litsents | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Tasuta |
+| Tasuta | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Tasuta |
 | Professional | 1 kuni {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1 kuni {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Piiranguteta | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} ja rohkem | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Piiranguteta | Piiranguteta | Piiranguteta | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -45,13 +45,13 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 Töötab ka muutujate `REDIACC_TOKEN` ja `REDIACC_ACCOUNT_SERVER` seadmine keskkonnas. Ulata token toiminguteks, mida automatiseering vajab. Töökoha ja serveri jaotuse kohta vaata [rdc vs renet](/et/docs/rdc-vs-renet).
 
-## Prooviperiood ja Community tagavara
+## Prooviperiood ja tasuta paketi tagavara
 
 Uued registreerijad alustavad 14-päevast tasuta prooviperioodi Professionali või Businessi plaanil. Krediitkaart küsitakse registreerimisel ja esimene tasu tuleb alles prooviperioodi lõppedes, seega ei maksa selle enne tühistamine midagi. Kliendi kohta on saadaval üks prooviperiood.
 
-Community (näidatud kui Registered, tasuta) on püsiv põhi ja seda ei pakuta registreerimisvalikuna. Konto jõuab sinna, kui tellimus lõpeb: tühistatud prooviperiood, tühistatud tasuline plaan või ebaõnnestunud makse. Enne prooviperioodi mudelit loodud kontod säilitavad oma Community ligipääsu. Töötavad hoidlad töötavad edasi pärast tellimuse lõppu. Mis peatub ja millal, vaata [Mida iga toiming vajab](/et/docs/subscription-licensing-operations).
+Tasuta pakett (registreeritud konto tasuta) on püsiv põhi ja seda ei pakuta registreerimisvalikuna. Konto jõuab sinna, kui tellimus lõpeb: tühistatud prooviperiood, tühistatud tasuline plaan või ebaõnnestunud makse. Enne prooviperioodi mudelit loodud kontod säilitavad oma ligipääsu tasuta paketile. Töötavad hoidlad töötavad edasi pärast tellimuse lõppu. Mis peatub ja millal, vaata [Mida iga toiming vajab](/et/docs/subscription-licensing-operations).
 
-Edge'i kanalil olevad kontod töötavad Community plaanil kahekordsete piirangutega ega saa tasulisi plaane osta. Vaata [Väljalaskekanalid](/et/docs/release-channels).
+Edge'i kanalil olevad kontod töötavad tasuta paketil kahekordsete piirangutega ega saa tasulisi plaane osta. Vaata [Väljalaskekanalid](/et/docs/release-channels).
 
 ## Litsentside kontrollimine ja värskendamine
 

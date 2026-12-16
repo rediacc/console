@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: ru
-sourceHash: "5e8e524ab767ac3f"
+sourceHash: "f2f11e2edbd36f4c"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,7 +24,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 | Тариф | Срок по умолчанию | Потолок |
 |---|---|---|
-| Community | 15 дней | 30 дней |
+| Бесплатный | 15 дней | 30 дней |
 | Professional | 60 дней | 120 дней |
 | Business | 90 дней | 180 дней |
 | Enterprise | 120 дней | 365 дней |

@@ -64,7 +64,7 @@ The server prunes snapshots under a retention policy per repository lineage. Dec
 
 ## Hosted backup storage
 
-The portal Storage page at `/account/backup-storage` shows hosted backup usage against the plan allowance and the repositories that use it. A machine on a Free License has no hosted backup. Over the allowance, existing backups are kept and new uploads are blocked until usage drops or the plan grows.
+The portal Storage page at `/account/backup-storage` shows hosted backup usage against the plan allowance and the repositories that use it. A machine on a Free license has no hosted backup. Over the allowance, existing backups are kept and new uploads are blocked until usage drops or the plan grows.
 
 ## In this section
 

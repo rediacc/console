@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: it
-sourceHash: "522f7470f37b4f03"
+sourceHash: "fe7124a322f0980e"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -27,8 +27,8 @@ Ogni piano stabilisce le licenze flottanti incluse in un abbonamento e i limiti 
 
 | Piano | Licenze flottanti | Macchine per licenza | Dimensione del repository (GB) | Configurazioni al mese | Utenti | Repository | CPU per macchina | Prezzo mensile per licenza (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuito |
+| Licenza gratuita | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
+| Gratuito | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuito |
 | Professional | Da 1 a {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | Da 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Illimitato | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} o più | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Illimitato | Illimitato | Illimitato | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -43,7 +43,7 @@ Ogni piano stabilisce le licenze flottanti incluse in un abbonamento e i limiti 
 | Admin | Invitare e rimuovere membri, gestire i team, revocare i token API |
 | Member | Consultare i dati dell'organizzazione, creare token API, usare i team assegnati |
 
-Solo il proprietario gestisce la fatturazione: avvio di un piano, cambio del metodo di pagamento, upgrade o disdetta. Con la disdetta l'account passa al piano gratuito Community.
+Solo il proprietario gestisce la fatturazione: avvio di un piano, cambio del metodo di pagamento, upgrade o disdetta. Con la disdetta l'account passa al piano Gratuito.
 
 ### Invitare un membro
 

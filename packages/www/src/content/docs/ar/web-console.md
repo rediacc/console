@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: ar
-sourceHash: "08cfd6f20465f260"
+sourceHash: "e8f995153b58eca2"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -16,7 +16,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 وحدة تحكم الويب واجهة متصفح فوق `rdc` CLI على `/account/console`. تُولَّد من عقد CLI، فلكل أمر نموذج وتحقق ومحددات موارد وزر Run، وتظهر الأوامر الجديدة تلقائياً.
 
-وحدة التحكم ميزة مدفوعة، مخفية في خطة Community، ومقيّدة بالأدوار ليتحكم مسؤول المؤسسة فيمن يراها.
+وحدة التحكم ميزة مدفوعة، مخفية في الخطة المجانية، ومقيّدة بالأدوار ليتحكم مسؤول المؤسسة فيمن يراها.
 
 ## فتح قفل الإعدادات
 

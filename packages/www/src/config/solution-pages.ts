@@ -80,7 +80,7 @@ export interface SolutionTemplate {
 }
 
 /**
- * The bottom CTA's primary: the free Community sign-up, the same ACCOUNT_PATH target the home
+ * The bottom CTA's primary: the free account sign-up, the same ACCOUNT_PATH target the home
  * and /ai "Create free account" buttons use. It names no plan and opens no paid checkout.
  */
 export const SOLUTION_SIGNUP_HREF = ACCOUNT_PATH;

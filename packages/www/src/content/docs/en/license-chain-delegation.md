@@ -22,7 +22,7 @@ The certificate names the subscription and bakes in its plan limits: machines, r
 
 | Plan | Default validity | Ceiling |
 |---|---|---|
-| Community | 15 days | 30 days |
+| Free | 15 days | 30 days |
 | Professional | 60 days | 120 days |
 | Business | 90 days | 180 days |
 | Enterprise | 120 days | 365 days |

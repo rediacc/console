@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: de
-sourceHash: "0942a5acc509f745"
+sourceHash: "22902f87fb5e30dd"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -66,7 +66,7 @@ Der Server bereinigt Snapshots nach einer Aufbewahrungsrichtlinie pro Repository
 
 ## Gehosteter Backup-Speicher
 
-Die Seite Storage des Portals unter `/account/backup-storage` zeigt die Nutzung des gehosteten Backups gegenüber dem Kontingent des Plans und die Repositories, die es nutzen. Eine Maschine mit einer Free-Lizenz hat kein gehostetes Backup. Über dem Kontingent bleiben vorhandene Backups erhalten, und neue Uploads werden blockiert, bis die Nutzung sinkt oder der Plan wächst.
+Die Seite Storage des Portals unter `/account/backup-storage` zeigt die Nutzung des gehosteten Backups gegenüber dem Kontingent des Plans und die Repositories, die es nutzen. Eine Maschine mit einer kostenlosen Lizenz hat kein gehostetes Backup. Über dem Kontingent bleiben vorhandene Backups erhalten, und neue Uploads werden blockiert, bis die Nutzung sinkt oder der Plan wächst.
 
 ## In diesem Abschnitt
 

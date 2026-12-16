@@ -46,7 +46,7 @@ rdc backup snapshot my-app --reseed
 
 ## Cost
 
-Quota counts physical unique stored bytes after deduplication, so thirty snapshots of a slowly changing repository cost close to one. `rdc backup usage` shows stored bytes against the quota. Plan allowances are on the [pricing page](/en/pricing). A machine on a Free License has no hosted backup, and the backup commands refuse it with an upgrade message.
+Quota counts physical unique stored bytes after deduplication, so thirty snapshots of a slowly changing repository cost close to one. `rdc backup usage` shows stored bytes against the quota. Plan allowances are on the [pricing page](/en/pricing). A machine on a Free license has no hosted backup, and the backup commands refuse it with an upgrade message.
 
 ## What a snapshot does not promise
 

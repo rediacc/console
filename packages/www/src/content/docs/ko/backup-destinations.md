@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: ko
-sourceHash: "a0ab9ddb13648e4d"
+sourceHash: "81c58246e86e26b6"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -29,7 +29,7 @@ sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 
 서버는 저장소를 받아들이기 전에 검사합니다. 체크섬을 강제하지 않는 저장소는 거부되고, 엔드포인트는 내부 네트워크 밖의 443번 포트 HTTPS여야 하며, 삭제를 거부하는 저장소는 정리가 비활성화된 상태로 등록됩니다. 기존 id를 다시 등록하면 그 자격 증명이 교체됩니다. 활성화된 대상이 이름을 지정한 저장소는 폐기할 수 없고, `home`은 폐기할 수 없습니다.
 
-요금제가 `home`을 포함한 저장소 수를 제한합니다. Free 1, Community 2, Professional 3, Business 5, Enterprise 10.
+요금제가 `home`을 포함한 저장소 수를 제한합니다. 무료 라이선스 1, 무료 2, Professional 3, Business 5, Enterprise 10.
 
 ## 대상의 저장소 지정
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: tr
-sourceHash: "a0ab9ddb13648e4d"
+sourceHash: "81c58246e86e26b6"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -29,7 +29,7 @@ Kayıt bir `rdc` komutu değil, hesap API çağrısıdır: `POST /backups/stores
 
 Sunucu bir depoyu kabul etmeden önce denetler. Sağlama toplamı uygulamayan depolar reddedilir, uç noktalar iç ağların dışında 443 numaralı bağlantı noktasında HTTPS olmalıdır ve silmeyi reddeden bir depo temizlik devre dışı olarak kaydedilir. Var olan bir kimliği yeniden kaydetmek kimlik bilgilerini döndürür. Etkin bir hedef bir depoyu adlandırırken o depo kullanımdan kaldırılamaz; `home` da kaldırılamaz.
 
-Plan, `home` dahil depo sayısını sınırlar: Free 1, Community 2, Professional 3, Business 5, Enterprise 10.
+Plan, `home` dahil depo sayısını sınırlar: Ücretsiz lisans 1, Ücretsiz 2, Professional 3, Business 5, Enterprise 10.
 
 ## Bir hedefin deposunu adlandırma
 

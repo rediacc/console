@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: fr
-sourceHash: "08cfd6f20465f260"
+sourceHash: "e8f995153b58eca2"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -16,7 +16,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 La console web est une interface de navigateur au-dessus de la CLI `rdc`, à `/account/console`. Elle est générée à partir du contrat de la CLI : chaque commande a donc un formulaire, une validation, des sélecteurs de ressources et un bouton Exécuter, et les nouvelles commandes apparaissent automatiquement.
 
-La console est une fonctionnalité payante, masquée sur l'offre Community, et soumise à des rôles : un administrateur de l'organisation contrôle donc qui la voit.
+La console est une fonctionnalité payante, masquée sur l'offre Gratuit, et soumise à des rôles : un administrateur de l'organisation contrôle donc qui la voit.
 
 ## Déverrouiller la configuration
 

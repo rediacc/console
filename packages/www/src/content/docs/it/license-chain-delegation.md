@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: it
-sourceHash: "5e8e524ab767ac3f"
+sourceHash: "f2f11e2edbd36f4c"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,7 +24,7 @@ Il certificato indica l'abbonamento e incorpora i limiti del piano: macchine, di
 
 | Piano | Validità predefinita | Massimo |
 |---|---|---|
-| Community | 15 giorni | 30 giorni |
+| Gratuito | 15 giorni | 30 giorni |
 | Professional | 60 giorni | 120 giorni |
 | Business | 90 giorni | 180 giorni |
 | Enterprise | 120 giorni | 365 giorni |

@@ -36,7 +36,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { PlanCode } from '@rediacc/shared/subscription';
+import { type PlanCode, planDisplayName } from '@rediacc/shared/subscription';
 // The PM1 dimensions are not re-exported by the subscription index (packages/shared/src/subscription/index.ts, outside PM4's Owns, reported to the lead), so they come from the constants module directly.
 import {
   LARGE_MACHINE_PASS,
@@ -359,13 +359,13 @@ function checkLocales(src: Sources): Findings {
   return out;
 }
 
-/** Plan label in the generated plan-limits table, by plan code. */
+/** Plan label in the generated plan-limits table, by plan code: the public name of the shared helper, as doc-providers.ts renders it. */
 const DOC_PLAN_LABEL: Record<PlanCode, string> = {
-  FREE: 'Free',
-  COMMUNITY: 'Community',
-  PROFESSIONAL: 'Professional',
-  BUSINESS: 'Business',
-  ENTERPRISE: 'Enterprise',
+  FREE: planDisplayName('FREE'),
+  COMMUNITY: planDisplayName('COMMUNITY'),
+  PROFESSIONAL: planDisplayName('PROFESSIONAL'),
+  BUSINESS: planDisplayName('BUSINESS'),
+  ENTERPRISE: planDisplayName('ENTERPRISE'),
 };
 
 /** The floating-licence cell of the generated docs table: the range, "N and up" when open-ended. */

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: ar
-sourceHash: "c0e54467655d1b46"
+sourceHash: "a4e208d74742c94e"
 sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
@@ -24,8 +24,8 @@ sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 
 | الخطة | التراخيص العائمة | الأجهزة لكل ترخيص | حجم المستودع (GB) | عمليات الإعداد شهريًا | المستخدمون | المستودعات | المعالجات لكل جهاز | السعر الشهري لكل ترخيص (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | مجانًا |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | مجانًا |
+| ترخيص مجاني | 1 | 1 | 3 | 0 | 1 | 1 | 16 | مجانًا |
+| مجاني | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | مجانًا |
 | Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | غير محدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | غير محدود | غير محدود | غير محدود | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -45,13 +45,13 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 كما يعمل ضبط `REDIACC_TOKEN` و`REDIACC_ACCOUNT_SERVER` في البيئة. حدّد نطاق الرمز بالعمليات التي تحتاجها الأتمتة. راجع [rdc مقابل renet](/ar/docs/rdc-vs-renet) لتقسيم محطة العمل والخادم.
 
-## التجربة والرجوع إلى Community
+## التجربة والرجوع إلى الخطة المجانية
 
 يبدأ المسجَّلون الجدد تجربة مجانية لمدة 14 يوماً على Professional أو Business. تُؤخذ بطاقة ائتمان عند التسجيل، ولا يقع أول خصم إلا عند انتهاء التجربة، فالإلغاء قبل ذلك لا يكلّف شيئاً. تتوفر تجربة واحدة لكل عميل.
 
-Community (تظهر باسم Registered، مجانية) هي الحد الأدنى الدائم ولا تُعرض خياراً عند التسجيل. يصل الحساب إليها عندما ينتهي اشتراك: تجربة ملغاة أو خطة مدفوعة ملغاة أو دفعة فاشلة. وتحتفظ الحسابات المنشأة قبل نموذج التجربة بوصولها إلى Community. وتواصل المستودعات العاملة عملها بعد انتهاء الاشتراك. راجع [ما تحتاجه كل عملية](/ar/docs/subscription-licensing-operations) لمعرفة ما يتوقف ومتى.
+الخطة المجانية (حساب مسجَّل بلا رسوم) هي الحد الأدنى الدائم ولا تُعرض خياراً عند التسجيل. يصل الحساب إليها عندما ينتهي اشتراك: تجربة ملغاة أو خطة مدفوعة ملغاة أو دفعة فاشلة. وتحتفظ الحسابات المنشأة قبل نموذج التجربة بوصولها إلى الخطة المجانية. وتواصل المستودعات العاملة عملها بعد انتهاء الاشتراك. راجع [ما تحتاجه كل عملية](/ar/docs/subscription-licensing-operations) لمعرفة ما يتوقف ومتى.
 
-تعمل الحسابات على قناة Edge على Community بحدود مضاعفة ولا تستطيع شراء خطط مدفوعة. راجع [قنوات الإصدار](/ar/docs/release-channels).
+تعمل الحسابات على قناة Edge على الخطة المجانية بحدود مضاعفة ولا تستطيع شراء خطط مدفوعة. راجع [قنوات الإصدار](/ar/docs/release-channels).
 
 ## فحص التراخيص وتحديثها
 

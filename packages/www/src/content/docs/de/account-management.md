@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: de
-sourceHash: "522f7470f37b4f03"
+sourceHash: "fe7124a322f0980e"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -27,8 +27,8 @@ Jeder Plan legt fest, wie viele Floating-Lizenzen ein Abonnement enthält und we
 
 | Plan | Floating-Lizenzen | Maschinen pro Lizenz | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine | Monatspreis pro Lizenz (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Kostenlos |
-| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Kostenlos |
+| Kostenlose Lizenz | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Kostenlos |
+| Kostenlos | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Kostenlos |
 | Professional | 1 bis {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1 bis {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Unbegrenzt | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | ab {{limit:ENTERPRISE.floatingMin}} | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Unbegrenzt | Unbegrenzt | Unbegrenzt | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
@@ -43,7 +43,7 @@ Jeder Plan legt fest, wie viele Floating-Lizenzen ein Abonnement enthält und we
 | Admin | Mitglieder einladen und entfernen, Teams verwalten, API-Token widerrufen |
 | Member | Organisationsdaten einsehen, API-Token erstellen, zugewiesene Teams nutzen |
 
-Nur der Owner verwaltet die Abrechnung: einen Plan starten, die Zahlungsmethode ändern, upgraden oder kündigen. Mit der Kündigung fällt das Konto auf den kostenlosen Community-Plan zurück.
+Nur der Owner verwaltet die Abrechnung: einen Plan starten, die Zahlungsmethode ändern, upgraden oder kündigen. Mit der Kündigung fällt das Konto auf den kostenlosen Tarif zurück.
 
 ### Mitglied einladen
 

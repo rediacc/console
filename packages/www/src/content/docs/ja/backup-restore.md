@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: ja
-sourceHash: "0942a5acc509f745"
+sourceHash: "22902f87fb5e30dd"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -66,7 +66,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 
 ## ホスト型のバックアップストレージ
 
-ポータルの`/account/backup-storage`にあるStorageページでは、ホスト型バックアップの使用量をプランの上限と比較し、それを使っているリポジトリを確認できます。Freeライセンスのマシンには、ホスト型バックアップがありません。上限を超えると、既存のバックアップは保持され、使用量が下がるかプランが大きくなるまで、新しいアップロードはブロックされます。
+ポータルの`/account/backup-storage`にあるStorageページでは、ホスト型バックアップの使用量をプランの上限と比較し、それを使っているリポジトリを確認できます。無料ライセンスのマシンには、ホスト型バックアップがありません。上限を超えると、既存のバックアップは保持され、使用量が下がるかプランが大きくなるまで、新しいアップロードはブロックされます。
 
 ## このセクションの内容
 

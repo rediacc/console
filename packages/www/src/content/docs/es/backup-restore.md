@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: es
-sourceHash: "0942a5acc509f745"
+sourceHash: "22902f87fb5e30dd"
 sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
@@ -66,7 +66,7 @@ El servidor poda las instantáneas según una política de retención por linaje
 
 ## Almacenamiento de copias alojado
 
-La página Storage del portal, en `/account/backup-storage`, muestra el uso del almacenamiento de copias alojado frente al cupo del plan y los repositorios que lo usan. Una máquina con una licencia Free no tiene copia alojada. Al superar el cupo, se conservan las copias existentes y se bloquean las subidas nuevas hasta que el uso baje o el plan crezca.
+La página Storage del portal, en `/account/backup-storage`, muestra el uso del almacenamiento de copias alojado frente al cupo del plan y los repositorios que lo usan. Una máquina con una licencia gratuita no tiene copia alojada. Al superar el cupo, se conservan las copias existentes y se bloquean las subidas nuevas hasta que el uso baje o el plan crezca.
 
 ## En esta sección
 

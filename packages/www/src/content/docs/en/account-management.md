@@ -39,8 +39,8 @@ Scans: the plan-limit table in `packages/shared/src/subscription/plan-limit-tabl
 
 | Plan | Floating licences | Machines per licence | Repository size (GB) | Setups per month | Users | Repositories | CPUs per machine | Monthly price per licence (USD) |
 |---|---|---|---|---|---|---|---|---|
-| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | None |
-| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | None |
+| Free license | 1 | 1 | 3 | 0 | 1 | 1 | 16 | None |
+| Free | 1 | 1 | 10 | 100 | 1 | 5 | 16 | None |
 | Professional | 1 to 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
 | Business | 1 to 39 | 1 | 500 | 5000 | Unlimited | 250 | 64 | $67 |
 | Enterprise | 40 and up | 1 | 1024 | 15000 | Unlimited | Unlimited | Unlimited | $86 |
@@ -59,7 +59,7 @@ Scans: the plan-limit table in `packages/shared/src/subscription/plan-limit-tabl
 | Admin | Invite and remove members, manage teams, revoke API tokens |
 | Member | View organization data, create API tokens, use assigned teams |
 
-Only the owner manages billing: starting a plan, changing the payment method, upgrading or cancelling. Cancelling drops the account to the free Community plan.
+Only the owner manages billing: starting a plan, changing the payment method, upgrading or cancelling. Cancelling drops the account to the Free plan.
 
 ### Invite a member
 

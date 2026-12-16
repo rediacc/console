@@ -27,7 +27,7 @@ Registration is an account API call, not an `rdc` command: `POST /backups/stores
 
 The server checks a store before accepting it. Stores that do not enforce checksums are refused, endpoints must be HTTPS on port 443 outside internal networks, and a store that refuses a delete is registered with clean-up disabled. Registering an existing id rotates its credentials. A store cannot be retired while an enabled destination names it, and `home` cannot be retired.
 
-The plan limits the store count, `home` included: Free 1, Community 2, Professional 3, Business 5, Enterprise 10.
+The plan limits the store count, `home` included: Free license 1, Free 2, Professional 3, Business 5, Enterprise 10.
 
 ## Name a destination's store
 
