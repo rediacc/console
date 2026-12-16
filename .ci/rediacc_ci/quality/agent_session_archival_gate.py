@@ -30,9 +30,10 @@ THE VERBS.
                agent/reviews/<branch>/ directories whose branch merged more than
                retention_days ago, and with --write delete them from the WORKTREE only
                (never the index), printing the `git commit` that records it. Refuses
-               while tracked text outside agent/reviews/ cites a due directory; an
-               append-only `*.jsonl` record and the generated pytest trace table are
-               history, not citers. `--check` names a cited due directory S2-held,
+               while tracked text outside agent/reviews/ cites a due directory; the
+               append-only records APPEND_ONLY_RECORD_GLOBS names (other `*.jsonl`
+               files, goldens and fixtures included, still cite) and the generated
+               pytest trace table are history, not citers. `--check` names a cited due directory S2-held,
                not a finding, since the prune would refuse it, for at most
                HOLD_GRACE_DAYS past the retention; then S2 reds naming the citers.
     --selftest the controls, and nothing else
