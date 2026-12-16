@@ -448,9 +448,7 @@ export const FREE_PROFESSIONAL_LIMITS = {
 
 /** The dimensions that multiply by the subscription's floating-licence count. */
 export type PerLicenceDimension =
-  | 'maxRepositories'
-  | 'maxRepoLicenseIssuancesPerMonth'
-  | 'storageQuotaBytes';
+  'maxRepositories' | 'maxRepoLicenseIssuancesPerMonth' | 'storageQuotaBytes';
 
 /**
  * Which dimensions scale per floating licence, by plan code on the 'paid' basis (R5, R6): Professional and Business repositories, setups and hosted R2 are per licence. Users never scale. Free Professional is one licence and scales nothing; ENTERPRISE is quoted through the per-subscription overrides.

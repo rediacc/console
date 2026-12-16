@@ -49,10 +49,7 @@ interface RepoLicenseRenewal {
 }
 
 export type RepoBatchRecoveryFailureMode =
-  | 'token_not_ready'
-  | 'no_known_repos'
-  | 'server_rejected_all'
-  | null; // null = success or partial success (valid > 0)
+  'token_not_ready' | 'no_known_repos' | 'server_rejected_all' | null; // null = success or partial success (valid > 0)
 
 export interface RepoBatchRefreshResult {
   scanned: number;

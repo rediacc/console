@@ -1307,53 +1307,53 @@ function selftest(): number {
   }
   // Misplaced English through scanLocale, on a vouched key.
   {
-    const key = "refs.items.3.text";
-    const other = "refs.items.0.text";
+    const key = 'refs.items.3.text';
+    const other = 'refs.items.0.text';
     const en = {
-      [key]: "Veeam Virtual Lab creates isolated network environments for testing.",
-      [other]: "IBM Security, Cost of a Data Breach Report 2024, July 2024.",
+      [key]: 'Veeam Virtual Lab creates isolated network environments for testing.',
+      [other]: 'IBM Security, Cost of a Data Breach Report 2024, July 2024.',
     };
     const enHash = flattenAndHash(en);
     const vouched = { [key]: enHash[key] };
     const fix = scanLocale(
-      "xx",
+      'xx',
       { [key]: en[other] },
-      { [key]: "Veeam Virtual Lab erstellt isolierte Netzwerkumgebungen für Tests." },
+      { [key]: 'Veeam Virtual Lab erstellt isolierte Netzwerkumgebungen für Tests.' },
       en,
       en,
       vouched,
-      enHash,
+      enHash
     );
     cases.push({
       name: "a base value that is ANOTHER key's English, replaced on a vouched key, is exempted",
       ok: fix.findings.length === 0 && fix.misplacedEnglishRepairs.length === 1,
     });
     const real = scanLocale(
-      "xx",
-      { [key]: "Veeam Virtual Lab erstellt isolierte Netzwerkumgebungen für Tests." },
-      { [key]: "Veeam Virtual Lab erstellt 25 isolierte Netzwerkumgebungen für Tests." },
+      'xx',
+      { [key]: 'Veeam Virtual Lab erstellt isolierte Netzwerkumgebungen für Tests.' },
+      { [key]: 'Veeam Virtual Lab erstellt 25 isolierte Netzwerkumgebungen für Tests.' },
       en,
       en,
       vouched,
-      enHash,
+      enHash
     );
     cases.push({
-      name: "CONTROL: rewriting a real translation is still RED (not misplaced English)",
+      name: 'CONTROL: rewriting a real translation is still RED (not misplaced English)',
       ok: real.findings.length === 1 && real.misplacedEnglishRepairs.length === 0,
     });
-    const shortEn = { [key]: "Capability", [other]: "Feature" };
+    const shortEn = { [key]: 'Capability', [other]: 'Feature' };
     const shortHash = flattenAndHash(shortEn);
     const short = scanLocale(
-      "xx",
-      { [key]: "Feature" },
-      { [key]: "Fähigkeit" },
+      'xx',
+      { [key]: 'Feature' },
+      { [key]: 'Fähigkeit' },
       shortEn,
       shortEn,
       { [key]: shortHash[key] },
-      shortHash,
+      shortHash
     );
     cases.push({
-      name: "CONTROL: a short value that equals some English word is NOT misplaced English",
+      name: 'CONTROL: a short value that equals some English word is NOT misplaced English',
       ok: short.findings.length === 1 && short.misplacedEnglishRepairs.length === 0,
     });
   }
@@ -1541,8 +1541,8 @@ function main(argv: string[]): number {
     process.stdout.write(
       `check-locale-only-edits: ${misplacedEnglishRepairs.length} locale value(s) exempted as ` +
         "misplaced-English repairs\n(the base value was another key's English sentence, not a " +
-        "translation of this key):\n" +
-        `${misplacedEnglishRepairs.join("\n")}\n\n`,
+        'translation of this key):\n' +
+        `${misplacedEnglishRepairs.join('\n')}\n\n`
     );
   }
   if (sentinelRepairs.length > 0) {
