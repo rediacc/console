@@ -7,7 +7,7 @@ order: 2
 language: zh
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/zh/cli.json
-sourceHash: "243ab1dba0203fdf"
+sourceHash: "cba174747da16fc5"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -3385,6 +3385,8 @@ rdc repo secret set <ref> [options]
 | `--key <KEY>` | {{t:cli.commands.repo.secret.keyOption}} | {{t:cli.docs.optionLabels.yes}} | - |
 | `--value <value>` | {{t:cli.commands.repo.secret.valueOption}} | {{t:cli.docs.optionLabels.yes}} | - |
 | `--mode <mode>` | {{t:cli.commands.repo.secret.modeOption}} | {{t:cli.docs.optionLabels.no}} | `file` |
+| `--fork <policy>` | {{t:cli.commands.repo.secret.forkOption}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--test-value <value>` | {{t:cli.commands.repo.secret.testValueOption}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--current <value>` | {{t:cli.commands.repo.secret.currentOption}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--rotate-secret` | {{t:cli.commands.repo.secret.rotateOption}} | {{t:cli.docs.optionLabels.no}} | - |
 

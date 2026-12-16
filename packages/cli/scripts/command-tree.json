@@ -4968,6 +4968,18 @@
                   "defaultValue": "file"
                 },
                 {
+                  "flags": "--fork <policy>",
+                  "descriptionKey": "commands.repo.secret.forkOption",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--test-value <value>",
+                  "descriptionKey": "commands.repo.secret.testValueOption",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
                   "flags": "--current <value>",
                   "descriptionKey": "commands.repo.secret.currentOption",
                   "mandatory": false,

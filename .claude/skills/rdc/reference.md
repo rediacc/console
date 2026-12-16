@@ -1896,6 +1896,8 @@ Set or overwrite a secret. Forks do not inherit; set on the fork explicitly. Und
 - `--key <KEY>`: Secret key in UPPER_SNAKE_CASE (max 64 chars). Will be exposed as REDIACC_SECRET_<KEY> for env-mode or /run/secrets/<key> in containers for file-mode.
 - `--value <value>`: Secret value. Pass `-` to read from stdin (avoids shell-history exposure).
 - `--mode <mode>`: Delivery mode: 'env' (visible in container env, docker inspect) or 'file' (tmpfs file, never in env). Default: file. (default: file)
+- `--fork <policy>`: Fork policy for this key: 'none' (a fork gets no value, the default), 'placeholder' (a fork gets a marker value) or 'test-value' (a fork gets the --test-value).
+- `--test-value <value>`: Value a fork gets under --fork test-value. Never the parent value.
 - `--current <value>`: Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret. Pass `-` to read it from stdin.
 - `--rotate-secret`: Acknowledge rotation; skip --current precondition (audited as rotation). Use when intentionally rotating without verifying the prior value.
 
