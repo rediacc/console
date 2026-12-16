@@ -1691,7 +1691,7 @@ Scans: every tracked `.json`/`.jsonc` file in the four homes the driver contract
 | `.ci/config/account-bounded-lists.json` | .ci/config | code: `scripts/gates/check-account-bounded-lists.ts` | no -- hardcoded in `scripts/gates/check-account-bounded-lists.ts` |
 | `.ci/config/account-client-routes.json` | .ci/config | code: `scripts/gates/check-account-client-routes.ts` | no -- hardcoded in `scripts/gates/check-account-client-routes.ts` |
 | `.ci/config/account-env-retired-baseline.json` | .ci/config | code: `.ci/rediacc_ci/quality/account_env_retired.py` | no -- hardcoded in `.ci/rediacc_ci/quality/account_env_retired.py` |
-| `.ci/config/account-i18n-casing.json` | .ci/config | code: `scripts/gates/check-account-i18n-casing.ts` | no -- hardcoded in `scripts/gates/check-account-i18n-casing.ts` |
+| `.ci/config/account-i18n-casing.json` | .ci/config | code: `.ci/rediacc_ci/quality/prose_style.py` | no -- hardcoded in `.ci/rediacc_ci/quality/prose_style.py` |
 | `.ci/config/account-page-docs.json` | .ci/config | code: `scripts/gates/check-account-page-docs.ts` | no -- hardcoded in `scripts/gates/check-account-page-docs.ts` |
 | `.ci/config/account-page-reachability.json` | .ci/config | code: `scripts/gates/check-account-page-reachability.ts` | no -- hardcoded in `scripts/gates/check-account-page-reachability.ts` |
 | `.ci/config/account-raw-fetch.json` | .ci/config | code: `scripts/gates/check-account-no-raw-fetch.ts` | no -- hardcoded in `scripts/gates/check-account-no-raw-fetch.ts` |
