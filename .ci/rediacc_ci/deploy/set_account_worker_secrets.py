@@ -127,7 +127,7 @@ MISSING_MESSAGES: tuple[tuple[str, str], ...] = (
     ("SUFFIX", "SUFFIX: %s: SUFFIX must be set" % SELF),
 )
 
-# The four PREFIXES read through a constructed `<PREFIX>_<SUFFIX>` name, in the order the twin evaluates them.
+# The PREFIXES read through a constructed `<PREFIX>_<SUFFIX>` name: the twin's three first (the SES pair and the OTLP credentials), then the report signing pair and the sign-in clients. `REPORT_KEY_NAMES` and `OAUTH_KEYS` slice this tuple by position.
 SUFFIXED_PREFIXES: tuple[str, ...] = (
     "AWS_SES_ACCESS_KEY_ID",
     "AWS_SES_SECRET_ACCESS_KEY",

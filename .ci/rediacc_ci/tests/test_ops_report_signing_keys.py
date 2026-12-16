@@ -89,3 +89,17 @@ def test_an_empty_report_key_refuses_the_account_push(name: str) -> None:
     with pytest.raises(pusher.GuardError) as caught:
         pusher.check_nonempty(values, {"TARGET": "edge", "SUFFIX": "EU"})
     assert caught.value.name == name
+
+
+def test_the_comments_beside_the_counts_name_the_pair() -> None:
+    """Review 5c8df021.1 and .2: the fan-in comment states no stale count, and the payload-length comment accounts for the pair."""
+    root = paths.repo_root()
+    pusher_src = root.joinpath(".ci/rediacc_ci/deploy/set_account_worker_secrets.py").read_text(
+        encoding="utf-8"
+    )
+    lines = pusher_src.splitlines()
+    head = next(i for i, line in enumerate(lines) if line.startswith("SUFFIXED_PREFIXES"))
+    assert "four PREFIXES" not in lines[head - 1]
+    assert "report signing pair" in lines[head - 1]
+    units = root.joinpath(".ci/rediacc_ci/tests/test_ops_units.py").read_text(encoding="utf-8")
+    assert "REPORT_ED25519" in units.split("assert len(payload) == 53")[0].rstrip().splitlines()[-1]
