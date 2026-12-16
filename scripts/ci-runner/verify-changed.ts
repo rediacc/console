@@ -722,6 +722,15 @@ interface Result {
   ran?: readonly string[];
 }
 
+/**
+ * One step's result line, `verify: rc=<n> <seconds>s <label>[ NOT-FINISHED][ [<note>]]`. `land_queue.FLOOR_STEP_RE` reads it and takes the text after the seconds as the label, so nothing may sit between them: a start offset there made every pytest step read as "a non-pytest step is red" (lease d778be9d-1705). The step's `---` header carries the start and end offsets.
+ */
+export function resultLine(
+  r: Pick<Result, 'rc' | 'ms' | 'label' | 'notFinished' | 'note'>
+): string {
+  return `verify: rc=${r.rc} ${(r.ms / 1000).toFixed(1)}s ${r.label}${r.notFinished ? ' NOT-FINISHED' : ''}${r.note ? ` [${r.note}]` : ''}`;
+}
+
 /** The required files that did not run; empty when the step declares no required set. A declared set with no ran set (a report that was not written or cannot be read) fails closed: every required file is missing. */
 export function missingRan(r: Pick<Result, 'required' | 'ran'>): string[] {
   if (!r.required) return [];
@@ -1831,10 +1840,7 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
       label: steps[i].label,
       ms: r.endMs - r.startMs,
     }));
-    for (const r of results)
-      process.stdout.write(
-        `verify: rc=${r.rc} ${(r.ms / 1000).toFixed(1)}s (+${((r.startMs ?? 0) / 1000).toFixed(1)}s) ${r.label}${r.notFinished ? ' NOT-FINISHED' : ''}${r.note ? ` [${r.note}]` : ''}\n`
-      );
+    for (const r of results) process.stdout.write(`${resultLine(r)}\n`);
     const sum = summarize(results, boundS);
     process.stdout.write(`${sum.line}\n`);
     return sum.rc;

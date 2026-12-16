@@ -36,6 +36,7 @@ import {
   readVitestRan,
   releaseLock,
   resolveBase,
+  resultLine,
   ruffBin,
   ruffFiles,
   runBounded,
@@ -1796,6 +1797,25 @@ try {
   );
   const dir = vitestPlan(['vitest', 'run', '--reporter=dot', 'src/i18n']);
   check('vitestPlan: a directory filter has no required set', dir.required.length === 0);
+}
+
+// Lease d778be9d-1705, deferred twice: a start offset between the seconds and the label made the land queue read the pytest step as "a non-pytest step is red ((+0.0s) pytest ...)". The line is read with the queue's own regex, taken from land_queue.py, so a drift on either side fails here.
+{
+  const src = fs.readFileSync(path.join(REPO_ROOT, '.ci/rediacc_ci/dev/land_queue.py'), 'utf8');
+  const m = /^FLOOR_STEP_RE = re\.compile\(r"(.+)"\)$/m.exec(src);
+  check('result line: land_queue.py still defines FLOOR_STEP_RE', m !== null);
+  const re = new RegExp(m ? m[1] : '$^');
+  const label = 'pytest (pytest_impact selection)';
+  const red = re.exec(resultLine({ rc: 1, ms: 12_300, label, note: '3 file(s), one-hop' }));
+  check(
+    'result line: the land queue reads the pytest label and the rc',
+    red !== null && red[1] === '1' && red[2] === label && red[3] === undefined
+  );
+  const cut = re.exec(resultLine({ rc: NOT_FINISHED_RC, ms: 600_000, label, notFinished: true }));
+  check(
+    'result line: the land queue reads NOT-FINISHED apart from the label',
+    cut !== null && cut[2] === label && cut[3] === ' NOT-FINISHED'
+  );
 }
 
 process.exit(failed === 0 ? 0 : 1);
