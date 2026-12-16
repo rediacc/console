@@ -655,7 +655,7 @@ def test_the_keys_with_no_plain_source_name_are_the_twelve_the_comment_lists() -
 def test_the_three_sibling_scripts_are_not_the_same_script() -> None:
     """THE ASSUMPTION THAT WOULD PORT THIS ONE WRONG, refuted in one place. This is the only member of the family that decides anything, and every difference below is driven by a test above."""
     assert len(port.KEYS) == 43 + 8 + 2
-    assert len(www.KEYS) == 22
+    assert len(www.KEYS) == 21
     assert len(preview.KEYS) == 12
     assert len(port.REQUIRED_NONEMPTY) == 24 + 2
     assert not hasattr(port, "REQUIRED_NONEMPTY_STABLE")

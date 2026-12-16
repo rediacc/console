@@ -26,12 +26,7 @@ BUILD = "rediacc_ci.infra.build_renet"
 SHARED_RENET = "renet-test-binary"
 
 # (workflow file, job id) -> why the job may hold the production key.
-WORKER_SECRET_PUSHERS: dict[tuple[str, str], str] = {
-    (
-        "cd-deploy-worker.yml",
-        "deploy",
-    ): "pushes the www Worker's secrets, which still read the key; account Workers sign through LICENSE_SIGNER since PLAN-enterprise-isolation S4",
-}
+WORKER_SECRET_PUSHERS: dict[tuple[str, str], str] = {}
 
 # (workflow file, job id) -> the CI leg outside this box's files that still maps the key. Shrink-only.
 PENDING_CI_LEGS: dict[tuple[str, str], str] = {}

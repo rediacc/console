@@ -36,10 +36,9 @@ TWIN_REL = ".ci/scripts/deploy/set-www-worker-secrets.sh"
 PORT = ROOT / ".ci" / "rediacc_ci" / "deploy" / "set_www_worker_secrets.py"
 BASH = shutil.which("bash") or "/bin/bash"
 
-# The eleven values the twin refuses to deploy without, plus the Worker name.
+# The ten values the twin refuses to deploy without, plus the Worker name.
 FIXTURE_ENV = {
     "WORKER_NAME": "www-edge",
-    "ACCOUNT_ED25519_PRIVATE_KEY": "e1",
     "ACCOUNT_ED25519_PUBLIC_KEY": "e2",
     "ACCOUNT_X25519_PRIVATE_KEY": "x1",
     "ACCOUNT_X25519_PUBLIC_KEY": "x2",
@@ -201,7 +200,7 @@ def document(calls: str) -> str:
 
 
 def test_the_bulk_call_and_its_document_are_pinned_in_full(tmp_path: pathlib.Path) -> None:
-    """ONE CALL, PINNED AGAINST LITERAL BYTES. Twenty-four keys in the twin's order, the eleven legitimately-absent ones present as empty strings."""
+    """ONE CALL, PINNED AGAINST LITERAL BYTES. Twenty-one keys in the twin's order, the eleven legitimately-absent ones present as empty strings."""
     old, new, old_calls, new_calls = run_both(tmp_path)
     assert old.returncode == 0
     assert (
@@ -209,7 +208,6 @@ def test_the_bulk_call_and_its_document_are_pinned_in_full(tmp_path: pathlib.Pat
     )
     assert document(old_calls) == (
         "{\n"
-        '  "ACCOUNT_ED25519_PRIVATE_KEY": "e1",\n'
         '  "ACCOUNT_ED25519_PUBLIC_KEY": "e2",\n'
         '  "ACCOUNT_X25519_PRIVATE_KEY": "x1",\n'
         '  "ACCOUNT_X25519_PUBLIC_KEY": "x2",\n'
@@ -295,7 +293,7 @@ def test_every_one_of_the_eleven_guards_fires_with_its_own_name(
 def test_the_first_empty_guard_wins_and_the_rest_never_run(tmp_path: pathlib.Path) -> None:
     blanks = dict.fromkeys(port.REQUIRED_NONEMPTY, "")
     old, new, old_calls, new_calls = run_both(tmp_path, **blanks)
-    assert old.stderr.startswith("set-www-worker-secrets.sh: ACCOUNT_ED25519_PRIVATE_KEY is EMPTY")
+    assert old.stderr.startswith("set-www-worker-secrets.sh: ACCOUNT_ED25519_PUBLIC_KEY is EMPTY")
     assert old.stderr.count("is EMPTY") == 1
     _assert_agree(old, new, "first-guard-wins", old_calls, new_calls)
 
@@ -365,9 +363,9 @@ def test_a_value_with_quotes_and_newlines_survives_intact(tmp_path: pathlib.Path
 
 def test_the_two_sibling_scripts_are_not_the_same_script() -> None:
     """THE ASSUMPTION THAT WOULD PORT THIS ONE WRONG, refuted in one place. Every difference below is load bearing, and each is driven by a test above."""
-    assert len(port.KEYS) == 22
+    assert len(port.KEYS) == 21
     assert len(sibling.KEYS) == 12
-    assert len(port.REQUIRED_NONEMPTY) == 11
+    assert len(port.REQUIRED_NONEMPTY) == 10
     assert len(sibling.REQUIRED_NONEMPTY) == 10
     assert port.GUARD_EXPLANATION != sibling.GUARD_EXPLANATION
     assert not hasattr(port, "WORKER_PREFIX"), "www takes its Worker name whole"
@@ -387,12 +385,12 @@ def test_pure_helpers() -> None:
     argv = port.jq_argv()
     assert argv[0] == "jq"
     assert len(argv) == 2, "the program only; the values travel on stdin"
-    assert argv[-1].startswith("{ACCOUNT_ED25519_PRIVATE_KEY: .ed25519_priv")
+    assert argv[-1].startswith("{ACCOUNT_ED25519_PUBLIC_KEY: .ed25519_pub")
     assert argv[-1].endswith("SELLER_EMAIL: .seller_email}")
     document = json.loads(port.jq_input({"SELLER_CITY": "Delft"}))
     assert list(document) == [var for _key, var in port.KEYS]
     assert document["seller_city"] == "Delft"
-    assert document["ed25519_priv"] == "", "an absent value is the empty string"
+    assert document["ed25519_pub"] == "", "an absent value is the empty string"
 
     assert port.wrangler_argv("www-edge") == [
         "npx",
@@ -468,6 +466,38 @@ def test_no_secret_value_reaches_any_child_argv(monkeypatch: pytest.MonkeyPatch)
             assert not any(value in arg for arg in argv), "a secret value is on argv: %r" % argv[0]
     for name, value in sentinels.items():
         assert value in str(calls[-1][1]), "%s never reached wrangler's stdin" % name
+
+
+def test_the_licence_signing_key_never_reaches_the_www_worker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The www Worker has no database and forwards account requests to the regional Worker, so it never signs a licence: only the signers hold ACCOUNT_ED25519_PRIVATE_KEY. The key is in this process's environment on purpose, and must neither be a payload key, a guard, nor a byte on wrangler's stdin."""
+    secret = "SENTINEL-licence-signing-key-9c2e"
+    monkeypatch.setenv("ACCOUNT_ED25519_PRIVATE_KEY", secret)
+    for name, value in FIXTURE_ENV.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setattr(port.common, "require_cmd", lambda *_a, **_k: "/bin/true")
+    assert "ACCOUNT_ED25519_PRIVATE_KEY" not in [key for key, _var in port.KEYS]
+    assert "ACCOUNT_ED25519_PRIVATE_KEY" not in port.REQUIRED_NONEMPTY
+
+    real_run = subprocess.run
+    calls: list[tuple[list[str], object]] = []
+
+    def recording_run(argv, **kw):
+        calls.append((list(argv), kw.get("input")))
+        if argv[0] == "npx":
+            return subprocess.CompletedProcess(argv, 0)
+        return real_run(argv, **kw)
+
+    monkeypatch.setattr(port.subprocess, "run", recording_run)
+    assert port.main([]) == 0
+    sent = json.loads(str(calls[-1][1]))
+    assert "ACCOUNT_ED25519_PRIVATE_KEY" not in sent
+    assert secret not in str(calls[-1][1])
+    # THE CONTROL: every other key is still pushed, with its value.
+    assert sent["ACCOUNT_ED25519_PUBLIC_KEY"] == FIXTURE_ENV["ACCOUNT_ED25519_PUBLIC_KEY"]
+    assert sent["ACCOUNT_X25519_PRIVATE_KEY"] == FIXTURE_ENV["ACCOUNT_X25519_PRIVATE_KEY"]
+    assert list(sent) == [key for key, _var in port.KEYS]
 
 
 def test_wrangler_starts_in_the_worker_directory(monkeypatch: pytest.MonkeyPatch) -> None:
