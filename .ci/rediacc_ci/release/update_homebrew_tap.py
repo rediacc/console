@@ -56,6 +56,7 @@ import tempfile
 
 from rediacc_ci import log
 from rediacc_ci.core import common
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.well_known import RELEASES_ORIGIN
 
 # `.ci/config/constants.sh:288`, verbatim. Relative to the tap submodule root.
@@ -242,18 +243,22 @@ def _git(args: list[str], *, quiet: bool = False, capture: bool = False, cwd=Non
     `quiet` is `>/dev/null 2>&1`; `capture` is `$(...)`, which takes stdout and leaves stderr on the caller's own stderr.
     """
     if quiet:
-        return subprocess.run(
+        return git_bounded.run(
             ["git", *args],
+            timeout=git_bounded.bound_for(args),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             cwd=cwd,
-            check=False,
         )
     if capture:
-        return subprocess.run(
-            ["git", *args], stdout=subprocess.PIPE, text=True, cwd=cwd, check=False
+        return git_bounded.run(
+            ["git", *args],
+            timeout=git_bounded.bound_for(args),
+            stdout=subprocess.PIPE,
+            text=True,
+            cwd=cwd,
         )
-    return subprocess.run(["git", *args], cwd=cwd, check=False)
+    return git_bounded.run(["git", *args], timeout=git_bounded.bound_for(args), cwd=cwd)
 
 
 #: The twin's helper value, verbatim. It carries no secret: `$GITHUB_PAT` is read from the git child's environment when git asks, so neither argv nor any config file ever holds the token.

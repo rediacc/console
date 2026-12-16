@@ -17,14 +17,17 @@ import json
 import os
 import pathlib
 import re
-import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rediacc_ci.core import gh_retry, ghx
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.security.ci_workflow_invariants import UPSTREAM_GATES
+
+if TYPE_CHECKING:
+    import subprocess
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 VERSION_RE = re.compile(r"^v?[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$")
@@ -91,7 +94,9 @@ ApiJson = Callable[..., object]
 
 
 def _git(args: Sequence[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+    return git_bounded.run(
+        ["git", *args], timeout=git_bounded.bound_for(args), capture_output=True, text=True
+    )
 
 
 def edge_tested_by_nightly(version: str, head_sha: str, run: Runner = _git) -> tuple[bool, str]:

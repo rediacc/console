@@ -22,8 +22,12 @@ import json
 import os
 import pathlib
 import re
-import subprocess
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+from rediacc_ci.dev import git_bounded
+
+if TYPE_CHECKING:
+    import subprocess
 
 KEY = "Release-Note"
 
@@ -456,15 +460,15 @@ class Collection:
 
 def _git(cwd: pathlib.Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     env = {k: v for k, v in os.environ.items() if k not in _GIT_REPO_VARS}
-    proc = subprocess.run(
+    proc = git_bounded.run(
         ["git", "-c", "core.quotePath=false", *args],
+        timeout=git_bounded.bound_for(args),
         cwd=str(cwd),
         env=env,
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
-        check=False,
     )
     if check and proc.returncode != 0:
         msg = "release notes: `git %s` in %s exited %d: %s" % (

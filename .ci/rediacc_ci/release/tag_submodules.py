@@ -45,6 +45,7 @@ import sys
 
 from rediacc_ci import log
 from rediacc_ci.core import common
+from rediacc_ci.dev import git_bounded
 
 SELF = "rediacc_ci.release.tag_submodules"
 
@@ -73,21 +74,27 @@ def _say(line: str) -> None:
 def _git_capture(*args: str) -> subprocess.CompletedProcess[str]:
     """stdout captured, stderr INHERITED -- `$(git ...)` with no redirect."""
     sys.stdout.flush()
-    return subprocess.run(["git", *args], stdout=subprocess.PIPE, text=True, check=False)
+    return git_bounded.run(
+        ["git", *args], timeout=git_bounded.bound_for(args), stdout=subprocess.PIPE, text=True
+    )
 
 
 def _git_quiet(*args: str) -> subprocess.CompletedProcess[str]:
     """stdout captured, stderr DISCARDED -- `$(git ... 2>/dev/null || true)`."""
     sys.stdout.flush()
-    return subprocess.run(
-        ["git", *args], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, check=False
+    return git_bounded.run(
+        ["git", *args],
+        timeout=git_bounded.bound_for(args),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
     )
 
 
 def _git_passthrough(*args: str) -> int:
     """Neither stream redirected. Returns the exit code."""
     sys.stdout.flush()
-    return subprocess.run(["git", *args], check=False).returncode
+    return git_bounded.run(["git", *args], timeout=git_bounded.bound_for(args)).returncode
 
 
 def tag_one(sub: str, version: str) -> int:

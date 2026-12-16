@@ -71,15 +71,6 @@
     "quality/tracked_sidecars.py": 5,
     "quality/unsatisfiable_pid_wait.py": 1,
     "quality/worklist_env_registry.py": 2,
-    "release/cd_edge_record.py": 2,
-    "release/check_existing_release.py": 3,
-    "release/nightly_tested_edge.py": 1,
-    "release/order.py": 2,
-    "release/release_notes.py": 1,
-    "release/resolve_backfill_commit.py": 1,
-    "release/tag.py": 1,
-    "release/tag_submodules.py": 3,
-    "release/update_homebrew_tap.py": 3,
     "version/detect_bump_type.py": 1,
     "version/resolve_version.py": 1
   }

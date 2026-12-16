@@ -31,7 +31,7 @@ def _fake_run(
         calls.append(list(cmd))
         return answers.pop(0)
 
-    monkeypatch.setattr(check_existing_release.subprocess, "run", run)
+    monkeypatch.setattr(subprocess, "run", run)
     monkeypatch.setenv("VERSION", "4.0.2")
     monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
     return calls

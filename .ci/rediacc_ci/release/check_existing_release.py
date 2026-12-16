@@ -24,6 +24,7 @@ import subprocess
 import sys
 import time
 
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.release import sign_manifest
 from rediacc_ci.well_known import RELEASES_ORIGIN
 
@@ -167,15 +168,21 @@ def main(argv: list[str]) -> int:
     del argv
     version = _require("VERSION")
 
-    fetch = subprocess.run(
-        ["git", "fetch", "--tags", "--quiet"], capture_output=True, text=True, check=False
+    fetch = git_bounded.run(
+        ["git", "fetch", "--tags", "--quiet"],
+        timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+        capture_output=True,
+        text=True,
     )
     if fetch.returncode != 0:
         said = fetch.stderr.strip()
         if not said:
             # `--quiet` also hides the reason a fetched tag clashes with a local one, so the same fetch is repeated loudly once to learn it.
-            loud = subprocess.run(
-                ["git", "fetch", "--tags"], capture_output=True, text=True, check=False
+            loud = git_bounded.run(
+                ["git", "fetch", "--tags"],
+                timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+                capture_output=True,
+                text=True,
             )
             if loud.returncode == 0:
                 # The first failure did not repeat, so the tags are fetched and the check goes on.
@@ -192,7 +199,9 @@ def main(argv: list[str]) -> int:
         print(fetch.stderr.strip(), file=sys.stderr)
 
     tag = f"v{version}"
-    listed = subprocess.run(["git", "tag", "-l", tag], capture_output=True, text=True, check=False)
+    listed = git_bounded.run(
+        ["git", "tag", "-l", tag], timeout=git_bounded.GIT_TIMEOUT_S, capture_output=True, text=True
+    )
     if listed.returncode != 0:
         print(
             f"::error::git tag -l {tag} failed (exit {listed.returncode}), so the duplicate-publish check did NOT run: {listed.stderr.strip() or 'git printed nothing'}"
