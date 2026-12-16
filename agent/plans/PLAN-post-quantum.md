@@ -83,7 +83,7 @@ S6 Signatures: pure ML-DSA-65 (FIPS 204; not HashML-DSA, not external-mu) with a
 S7 Re-issue never launders: licences and subscriptions are re-issued from ledger state (issuance_ledger) with the original iat, exp and sequence; any stored blob is Ed25519-verified before it is re-signed, failures are quarantined and listed.
 S8 KATs are decrypt-direction (seed, enc, ct, info, aad -> plaintext) and verify-direction (public key, message, ctx, signature) because encapsulation and hedged signing are randomised; plus an N x N live matrix (each platform seals or signs, every other opens or verifies) across Go, Node 26, workerd (flag), Chromium (Playwright) and iOS 26 (plugin tests); include the official X-Wing draft vectors and negative vectors (wrong aad, wrong ctx, wrong version, truncated enc) and record the X-Wing draft revision each platform implements. Any mismatch blocks PQ2 onward.
 S9 TLS: nginx `ssl_protocols TLSv1.3; ssl_ecdh_curve X25519MLKEM768;` with `ssl_ciphers` removed; the Traefik strict label sets `curvePreferences=X25519MLKEM768` and `minVersion=VersionTLS13`.
-S10 LUKS: `--cipher aes-xts-plain64 --key-size 512`, keep `--sector-size 512` (commit 0b536e6e: openSUSE VMs with 512-byte sectors refused 4096) and PBKDF2-1000 for random keyfile slots (2ce9e117).
+S10 LUKS: `--cipher aes-xts-plain64 --key-size 512`, keep `--sector-size 512` (commit private/renet 0b536e6e: openSUSE VMs with 512-byte sectors refused 4096) and PBKDF2-1000 for random keyfile slots (2ce9e117).
 
 ### Cutover sequence (bench first, then eu, us, asia; each step gated on the migration-status script reading zero for the previous step)
 
