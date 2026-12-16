@@ -9,6 +9,7 @@ THE DECISION, for an Agent or Task call:
   4. the file list is matched (`wl_planconc.glob_regex`: `*` stays inside one segment, `**` spans them) against the changed and dirty paths of every lease in the snapshot `.ci/cache/leases-snapshot.json` (`.ci/rediacc_ci/dev/lease_snapshot.py`), minus the shared generated files of `.claude/config/shared-generated.json`.
   A lease still being written, or held, that shares a path REFUSES (a row the snapshot calls writing is first re-read from the live meta files, `lease_snapshot.recheck`, and refuses only when it still reads writing: the snapshot lags an agent's finished mark, #56adf601), naming lease and path; a finished or idle one ADMITS with `land-after: <lease>` on stderr, and the lease is recorded in the spawn claim `block_plan_concurrency` writes (`wl_planconc.note_depends`), so the brief's commits carry `Depends-On-Lease: <lease>`;
   5. three exception lines the lead may type, each verified: `Owns: tbd -- <area>` (admitted with no file list; the lease's commit-msg hook then refuses a commit without `Owns-Reported:`, `lease_snapshot.owns_check`), `Supersedes-Lease: <id>` (admitted only for a lease held never-land: its hold reason starts `do not land`, or the hold has a `never` field; overlap with it is exempt), `Works-In-Lease: <id>` (admitted only for a lease with a record, a tree and no finished mark; no new lease is cut, its tags are inherited, and overlap with it is exempt);
+  5b. a `Works-In-Lease` brief whose Agent call sets `isolation: "worktree"` REFUSES and names the fix, a spawn without isolation: the harness confines an isolated agent to its own new worktree and refuses every write and git command in the named lease. A SendMessage resume is out of this guard's reach: the chain's matcher is `^(Agent|Task)$`, and a SendMessage input carries no isolation of the agent it resumes;
   6. a `Works-In-Lease` lease whose seed is gone REFUSES with the ready `./run.sh worktree lease --reseed <id>`: its record carries `slimmed` (`./run.sh worktree gc --slim --write`), or its root `node_modules` is missing while the main checkout has one (the twin of `rediacc_ci.dev.lease_slim.needs_seed`). The guard refuses rather than re-seeds: the seed installs every package's dependencies with no bound on its run time, the whole pre-agent chain shares one hook timeout, a seed the harness kills half way leaves a tree that reads as seeded, and a guard that writes a lease tree would be the one writer of this chain. The lead runs the printed command and sends the same spawn again, which then admits.
 
 FAILS OPEN, LOUDLY, ONLY ON THE OVERLAP HALF. A snapshot that is missing, unreadable or older than SNAPSHOT_STALE_S admits with OVERLAP_UNCHECKED on stderr; nothing else is warn-only. The field checks are text and file reads, so they always run. A module that will not import admits with NOT_RUN.
@@ -96,6 +97,10 @@ TEMPLATE = {
 }
 
 HEAD = "BLOCKED: this %r writer brief does not start as written.\n"
+
+# A worktree-isolated agent is confined by the harness to its own new worktree, so every write and git command in the lease the brief names is refused there and the writer loses its run (twice on 2026-12-16, #f812ec5e).
+ISOLATION_WORKTREE = "worktree"
+ISOLATED_WORKS_IN = '`Works-In-Lease: %s` with `isolation: "worktree"`: the harness confines an isolated agent to its own new worktree and refuses its writes and git commands in the lease; start the writer without isolation (drop the `isolation` field) so it works in .claude/worktrees/%s'
 
 OVERLAP_EXITS = """
 For an overlap: wait for that lease to finish, narrow the Owns line, add `Works-In-Lease: <id>` to work inside it, or `Supersedes-Lease: <id>` for a lease held `do not land` (./run.sh worktree hold <id> --item <worklist id> --reason "do not land -- <why>").
@@ -525,6 +530,8 @@ def run(event):
         if not box:
             missing.append("box")
     blocked.extend(exception_problems(root, C, supersedes, works_in))
+    if works_in and tool_input.get("isolation") == ISOLATION_WORKTREE:
+        blocked.append(ISOLATED_WORKS_IN % (works_in, works_in))
 
     after = []
     if globs:

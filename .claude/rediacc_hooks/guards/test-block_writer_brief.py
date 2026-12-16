@@ -215,12 +215,15 @@ def world(name, snapshot="fresh", modules=False):
     return root
 
 
-def spawn(prompt, kind="general-purpose", desc="fixture"):
+def spawn(prompt, kind="general-purpose", desc="fixture", isolation=None):
+    tool_input = {"subagent_type": kind, "description": desc, "prompt": prompt}
+    if isolation is not None:
+        tool_input["isolation"] = isolation
     return {
         "tool_name": "Agent",
         "session_id": SID,
         "cwd": "/nonexistent-writer-brief-check-fixture",
-        "tool_input": {"subagent_type": kind, "description": desc, "prompt": prompt},
+        "tool_input": tool_input,
     }
 
 
@@ -555,6 +558,32 @@ CASES = [
         0,
         [],
         ["BLOCKED", "--reseed"],
+    ),
+    (
+        "r25 Works-In-Lease with isolation worktree refuses and names the fix",
+        {},
+        lambda _r: spawn(
+            "Owns: a/w.py" + ACCEPT + "\nWorks-In-Lease: fx-writing", isolation="worktree"
+        ),
+        2,
+        ["fx-writing", "isolation", "without isolation"],
+        [],
+    ),
+    (
+        "c26 the same Works-In-Lease brief without isolation admits",
+        {},
+        lambda _r: spawn("Owns: a/w.py" + ACCEPT + "\nWorks-In-Lease: fx-writing"),
+        0,
+        [],
+        ["BLOCKED", "isolation"],
+    ),
+    (
+        "c27 an isolated whole brief with no Works-In-Lease admits",
+        {},
+        lambda _r: spawn("Owns: c/new.py" + WHOLE, isolation="worktree"),
+        0,
+        [],
+        ["BLOCKED", "isolation"],
     ),
     (
         "r13 Works-In-Lease on a finished lease refuses",
