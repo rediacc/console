@@ -249,7 +249,30 @@ class Event:
         self.err.write(text)
 
     def result(self, rc):
-        return rc, self.out.getvalue(), self.err.getvalue()
+        """`(rc, stdout, stderr)`. A refusal of a Bash event names every file-writing clause it stopped (`shellscan.unrun_writes_preamble`, #04719605): a guard runs before the first clause, so a heredoc or `cp` in a refused command never ran, and a writer who is not told reads the next failure (no test files found) as a different defect."""
+        err = self.err.getvalue()
+        if rc == DENY:
+            err = self._name_unrun_writes(err)
+        return rc, self.out.getvalue(), err
+
+    def _name_unrun_writes(self, err):
+        """`err` with the unrun-writes preamble before it (or, after a guard's own `V_SPLIT` opening, the clauses it left out), for an event that carries a command. A walk that fails leaves `err` as it was: the refusal still refuses."""
+        cmd = self.field("tool_input", "command")
+        if not cmd:
+            return err
+        try:
+            from rediacc_hooks import shellscan
+
+            note = shellscan.unrun_writes_preamble(cmd, shellscan.event_write_records(self), err)
+        except (ValueError, LookupError, OSError, RecursionError, AttributeError, TypeError):
+            return err
+        if not note:
+            return err
+        if "nothing in this command ran" in err:
+            # After the guard's own `V_SPLIT` block, before the refusal it prefaces.
+            at = err.find("\nBLOCKED:", 1)
+            return err[: at + 1] + note + err[at + 1 :] if at >= 0 else err + "\n" + note
+        return note + err
 
 
 _UNPARSED = object()

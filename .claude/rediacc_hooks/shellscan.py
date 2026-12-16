@@ -7131,6 +7131,72 @@ def split_refusal(mutators, verb, judged):
     return V_SPLIT % {"mutator": labels[0], "judged": judged, "verb": verb, "more": more}
 
 
+# The `write_records` readings a refusal names as a skipped clause: a redirect (a heredoc's `cat > f <<EOF` among them), `tee`, a copy (`cp`, `mv`, `install`, `ln`, `rsync`), an in-place edit and a truncate. A `git` pathspec, a removal and the "unknown"/"option"/"interpreter" readings are left out: they are no file the command was about to create.
+UNRUN_HOWS = ("redirect", "append", "tee", "copy", "in-place", "truncate")
+_UNRUN_LABEL_MAX = 80
+
+V_UNRUN = """BLOCKED: nothing in this command ran, including `%(first)s`.
+
+A pre-bash guard refuses the WHOLE command before its first clause, so none of
+its file writes happened: %(all)s. Run them again
+once the refusal below is answered.
+
+"""
+
+V_UNRUN_MORE = "Other file writes in this command that did not run either: %s.\n\n"
+
+
+def unrun_write_labels(records):
+    """One label per clause of `records` (`write_records`) that writes a file (`UNRUN_HOWS`), in execution order: `<cmd> > <target>` (or `>>`) for a redirect, the run's own words for anything else, cut at `_UNRUN_LABEL_MAX` characters."""
+    labels: list[str] = []
+    for w in records:
+        if w.how not in UNRUN_HOWS or not w.path:
+            continue
+        base = _base(w.run.name)
+        if w.how in ("redirect", "append"):
+            # The clause as typed: its expanded twin (`$S/pr.md` and `/tmp/pb/pr.md`) is the same clause.
+            if w.word not in getattr(w.run, "writes", (w.word,)):
+                continue
+            label = "%s %s %s" % (base, ">>" if w.how == "append" else ">", w.word)
+        else:
+            label = " ".join([base, *w.run.argv])
+            feed = getattr(w.run, "feed", None)
+            # What xargs feeds is no word of the run: name it, or `echo log | xargs tee` reads as a bare `tee`.
+            if feed and "xargs" in getattr(w.run, "via", ()):
+                label = "xargs %s <- %s" % (label, " ".join(feed.split()))
+        if len(label) > _UNRUN_LABEL_MAX:
+            label = label[: _UNRUN_LABEL_MAX - 3] + "..."
+        if label not in labels:
+            labels.append(label)
+    return labels
+
+
+def _names_word(text, word):
+    """Does `text` hold `word` (at least 3 characters) as a whole path, not as part of a longer one?"""
+    if not word or len(word) < 3:
+        return False
+    return re.search(r"(?<![\w./-])%s(?![\w/-])" % re.escape(word), text) is not None
+
+
+def unrun_writes_preamble(cmd, records, err):
+    """The text a refused Bash event's stderr opens with, naming every file-writing clause the refusal stopped (#04719605), or "" when there is none.
+
+    `cmd` is the event's command, `records` its `write_records`, `err` the refusal as the guard wrote it. A refusal that already opens with "nothing in this command ran" (`V_SPLIT`) keeps its opening, and only the clauses it does not name are listed after it; a clause named in backticks anywhere in `err` is not named twice.
+    """
+    # A command of one clause has nothing else that skipped it: the refused clause IS the write (`sudo cp renet /usr/local/bin/renet`), and the guard's own refusal names it.
+    if len({id(w.run) for w in records} | {id(r) for r in _every_run(_analyse(cmd))}) < 2:
+        return ""
+    # A write whose target the refusal already names is the thing it refused, or one it reports itself (`V_SPLIT`, block_roundlog_truncate naming the log): only the others are news.
+    named = [w for w in records if not _names_word(err, w.word)]
+    labels = [label for label in unrun_write_labels(named) if "`%s`" % label not in err]
+    if not labels:
+        return ""
+    listed = ", ".join("`%s`" % label for label in labels)
+    if "nothing in this command ran" in err:
+        return V_UNRUN_MORE % listed
+    return V_UNRUN % {"first": labels[0], "all": listed}
+
+
 def assignments_before(cmd, verb):
     """`{NAME: value}` for every variable `cmd` gives a value before its first `verb`, read from the walk's own state at that command (`_Run.vars`).
 
