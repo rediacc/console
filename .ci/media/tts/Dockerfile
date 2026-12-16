@@ -65,23 +65,32 @@ RUN mkdir -p /tmp/gen/src/tutorial_tts && touch /tmp/gen/src/tutorial_tts/__init
     && pip install --no-cache-dir qwen-tts \
     && rm -rf /tmp/gen
 
+# THE KNOWN-GOOD STACK, LAST, so nothing installed above can move it. Measured 2026-12-15:
+# an unpinned build resolved voxcpm 1.5.0 (cannot load VoxCPM2) and a transformers that
+# qwen_asr's Qwen3ASRModel does not import under. These four are the versions of the
+# working narration image; qwen-tts 0.1.1 declares transformers==4.57.3 and pip reports
+# that conflict, which is expected: qwen-tts backs only the legacy engine and imports
+# fine on 4.57.6. A change here changes the launcher's content-hash tag, so the next
+# narration run rebuilds instead of using a stale image.
+RUN pip install --no-cache-dir "voxcpm>=2.0.3,<3" "transformers==4.57.6" \
+      "tokenizers==0.22.2" "huggingface-hub==0.36.2"
+
 # Fail the BUILD if the stack cannot import, rather than discovering it mid-narration.
 # The full set the bridge needs, not just torch: qwen_asr backs caption alignment,
 # qwen_tts backs the legacy engine, soundfile backs every wav write. Each was verified
 # importable in the working host venv on 2026-08-27, so a failure here is an image
 # defect, not a moving target. torch.cuda is NOT probed here: a build has no GPU. That
 # check belongs at run time.
-RUN python3 -c "import torch, voxcpm, qwen_asr, qwen_tts, soundfile; print('torch', torch.__version__, 'tts stack ok')" \
+RUN python3 -c "import torch, voxcpm, qwen_asr, qwen_tts, soundfile; from qwen_asr import Qwen3ASRModel; import importlib.metadata as m; assert int(m.version('voxcpm').split('.')[0]) == 2, m.version('voxcpm'); print('torch', torch.__version__, 'voxcpm', m.version('voxcpm'), 'transformers', m.version('transformers'), 'tts stack ok')" \
     && command -v ffmpeg && command -v ffprobe && command -v sox
 
-# Model weights are NOT baked. openbmb/VoxCPM2 plus Qwen/Qwen3-ASR-1.7B are several GB and
-# belong in a named volume (or the bind-mounted host cache) at HF_HOME, so the image stays
+# Model weights are NOT baked. openbmb/VoxCPM2, Qwen/Qwen3-ASR-1.7B and
+# Qwen/Qwen3-ForcedAligner-0.6B (~11 GB) live in a host directory that the launcher
+# bind-mounts at HF_HOME (private/generative/.models by default), so the image stays
 # rebuildable and the weights survive an image bump.
 #
-# Mode 1777 is load-bearing: the runner starts the container as the CALLING uid so
-# artifacts are not root-owned, but a fresh named volume is root-owned, and HF would die
-# on the first download with EACCES. Docker's copy-up applies this directory's mode to an
-# empty volume on first mount, which is what makes the named-volume path writable.
+# Mode 1777 keeps /models writable for the CALLING uid the runner starts the container as,
+# should it ever be used without a mount.
 RUN install -d -m 1777 /models
 ENV HF_HOME=/models
 WORKDIR /work
