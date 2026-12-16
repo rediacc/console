@@ -82,4 +82,17 @@ describe('changeResultSchema detail', () => {
     expect(changeResultSchema.safeParse(withDetail({ bytes: 'deadbeef' })).success).toBe(false);
     expect(changeResultSchema.safeParse(withDetail({ service_sha256: '12' })).success).toBe(false);
   });
+
+  it.each([
+    ['service_sha256', 32],
+    ['workload_sha256', 32],
+    ['recipe_sha256', 64],
+  ])('holds %s to exactly %i hex characters', (key, len) => {
+    const ok = (n: number) =>
+      changeResultSchema.safeParse(withDetail({ [key]: 'a1'.repeat(n).slice(0, n) })).success;
+    expect(ok(len)).toBe(true);
+    expect(changeResultSchema.safeParse(withDetail({ [key]: 'deadbeef' })).success).toBe(false);
+    expect(ok(len - 1)).toBe(false);
+    expect(ok(len + 1)).toBe(false);
+  });
 });

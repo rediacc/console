@@ -21,6 +21,10 @@ const NUMBER = /^[0-9]{1,20}$/;
 
 const code = z.string().regex(CODE);
 const hex = z.string().regex(HEX);
+/** `changeresult.NameHash`: the first 32 hex characters of a SHA-256. */
+const nameHash = z.string().regex(/^[0-9a-f]{32}$/);
+/** A full SHA-256 digest. */
+const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
 const count = z.string().regex(NUMBER);
 
 /**
@@ -34,15 +38,15 @@ const detailSchema = z.strictObject({
   /** Bytes a step copied or reserved. */
   bytes: count.optional(),
   /** Hex SHA-256 of the recipe a step applied. */
-  recipe_sha256: hex.optional(),
+  recipe_sha256: sha256.optional(),
   /** Hash of the compose service a step concerns (`changeresult.NameHash`). */
-  service_sha256: hex.optional(),
+  service_sha256: nameHash.optional(),
   /** Workloads a cluster step forked. */
   workloads: count.optional(),
   /** CronJobs a cluster step suspended. */
   suspended: count.optional(),
   /** Hash of the cluster workload a step concerns (`changeresult.NameHash`). */
-  workload_sha256: hex.optional(),
+  workload_sha256: nameHash.optional(),
 });
 
 const changeStepSchema = z.strictObject({
