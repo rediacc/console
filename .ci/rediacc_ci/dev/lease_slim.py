@@ -2,7 +2,7 @@
 
 A lease costs about `worktree_lease.LEASE_ESTIMATE_BYTES`, nearly all of it the seed (`scripts/ci-runner/lease-seed.ts`): one `node_modules` per installed package of the console and each submodule, and the seeded build output quick-clone's `SEEDED_BUILDS` names. `gc` keeps a tree while it holds an unlanded commit or a live worklist item names it, which is right for the commits and wrong for the seed: on 2026-12-08 the disk stood at 94% with 110 leases kept, and the VM fleet's reset refused to provision.
 
-A lease is slimmed when nothing works in it: no process has its cwd inside the tree, no live writer of the roster holds it, it is not fresh enough for a writer to be starting, no land holds the land lock for it or runs its check, no `worktree land|refresh|commit` or `lease --reseed` names it on a command line, and its trees have no uncommitted path. A live worklist item and an unlanded commit do not keep it, since only the seed goes: commits, the git trees and every tracked file stay. The record carries `slimmed` (written before the first deletion, so a deletion cut short still reads as slimmed), and `ensure_seeded` re-runs the dependency seed (`lease-seed.ts --deps`) for a slimmed lease or one whose root `node_modules` is gone. `worktree refresh` and `worktree lease --reseed <id>` call it; a writer sent back into a lease (`Works-In-Lease:`) runs `./run.sh worktree lease --reseed <id>` first. A land runs its picks and checks in the live checkout and reads nothing from the lease's dependencies, so it needs none.
+A lease is slimmed when nothing works in it: no process has its cwd inside the tree, no live writer of the roster holds it, it is not fresh enough for a writer to be starting, no land holds the land lock for it or runs its check, no `worktree land|refresh|commit` or `lease --reseed` names it on a command line, the land queue holds it neither pending, running nor deferred-listed (`land_queue.queued_ids` and `deferred_leases`), and its trees have no uncommitted path. A live worklist item and an unlanded commit do not keep it, since only the seed goes: commits, the git trees and every tracked file stay. The record carries `slimmed` (written before the first deletion, so a deletion cut short still reads as slimmed), and `ensure_seeded` re-runs the dependency seed (`lease-seed.ts --deps`) for a slimmed lease or one whose root `node_modules` is gone. `worktree refresh` and `worktree lease --reseed <id>` call it; a writer sent back into a lease (`Works-In-Lease:`) runs `./run.sh worktree lease --reseed <id>` first. A land runs its picks in the live checkout, but the queue's floor (`land_queue.default_floor`) runs `verify-changed.ts` in the lease's own tree and needs its dependencies: on 2026-12-16 about fifteen queued leases were slimmed and then deferred on floors with no `tsx` or `vitest`. So a lease the queue still holds keeps its seed, and so does a deferred-listed one, which the drainer queues again by itself once its hold clears.
 
 Bytes are counted per inode: an inode is freed only when every one of its hard links sits in the set being removed, so a `node_modules` hard-linked from the live install frees nothing while the live install still holds the same files.
 """
@@ -10,6 +10,7 @@ Bytes are counted per inode: an inode is freed only when every one of its hard l
 from __future__ import annotations
 
 import datetime
+import importlib
 import json
 import os
 import pathlib
@@ -55,6 +56,13 @@ class ProcUnreadableError(OSError):
     """The process table cannot be read, so no lease can be shown idle."""
 
 
+QUEUE_UNREADABLE = "land queue unreadable, so no lease can be shown unqueued"
+
+
+class QueueUnreadableError(OSError):
+    """The land queue cannot be read, so no lease can be shown unqueued."""
+
+
 def proc_cmdlines(proc="/proc"):
     """{pid: argv} of every process. A process that exits between the listing and the read is skipped; any other failure raises ProcUnreadableError, since a table that cannot be read would show every lease as idle."""
     found = {}
@@ -81,6 +89,31 @@ def _read_procs(reader):
         return reader(), ""
     except OSError as err:
         return None, "%s (%s)" % (UNREADABLE, err)
+
+
+def queue_holds(root):
+    """`{lease id: reason}` of every lease the land queue holds (pending, running or deferred-listed), read through the queue's own readers. A queue that cannot be read raises QueueUnreadableError, since an unread queue would show every queued lease as free."""
+    # Imported here: land_queue reaches worktree_lease through worktree_land_run, and worktree_lease imports this module.
+    land_queue = importlib.import_module("rediacc_ci.dev.land_queue")
+
+    common = pathlib.Path(root) / ".git"
+    try:
+        queued = land_queue.queued_ids(common)
+        deferred = land_queue.deferred_leases(common)
+    except (OSError, RuntimeError) as err:
+        message = "%s (%s)" % (QUEUE_UNREADABLE, err)
+        raise QueueUnreadableError(message) from err
+    holds = {i: "deferred-listed in the land queue (entry %s)" % deferred[i]["n"] for i in deferred}
+    holds.update(dict.fromkeys(queued, "queued for landing in the land queue"))
+    return holds
+
+
+def _read_holds(reader, root):
+    """(holds, "") or ({}, reason): a failed queue reading is a reason every lease stays."""
+    try:
+        return reader(root), ""
+    except QueueUnreadableError as err:
+        return {}, str(err)
 
 
 def _busy(root, lease_id, cmdlines):
@@ -225,8 +258,8 @@ def _gb(n):
     return "%.2f GB" % (n / GB)
 
 
-def judge(world, live, cmdlines, lease_id):
-    """One lease as a SlimRow: empty `why` with targets is slimmable."""
+def judge(world, live, cmdlines, lease_id, holds=None):
+    """One lease as a SlimRow: empty `why` with targets is slimmable. `holds` is `queue_holds`' map, or a string naming why the queue could not be read."""
     path = world.root / spike.HOLDER / lease_id
     record = world.records.get(lease_id)
     place = lease._place_problem(world, lease_id, path, record)
@@ -238,6 +271,10 @@ def judge(world, live, cmdlines, lease_id):
     busy = _busy(world.root, lease_id, cmdlines)
     if busy:
         why.append(busy)
+    if isinstance(holds, str):
+        why.append(holds)
+    elif holds and lease_id in holds:
+        why.append(holds[lease_id])
     # A live worklist item does not keep the seed (the re-seed brings it back), so rule 2 is read with no items: processes, the roster and a fresh tree still keep it.
     why += lease._in_use(world, {**live, "leases": []}, lease_id, path, record)
     facts = lease._lease_facts(world, lease_id, path, record)
@@ -276,7 +313,9 @@ def _note(text):
     sys.stderr.flush()
 
 
-def run_slim(root, *, write=False, only="", cmdlines=None, live=None, size=False, progress=_note):
+def run_slim(
+    root, *, write=False, only="", cmdlines=None, live=None, size=False, progress=_note, queue=None
+):
     """(rc, lines): one SLIM, KEEP or SKIP row per lease, then the total. `write` re-judges each lease right before it deletes, with a fresh process reading. The walk that counts bytes (every entry of every seeded `node_modules`) runs only for `write`, which records the bytes, or for `size`; a plain listing names the directories and reads the process table once. `progress` gets one line per lease."""
     root = lease._main_checkout(root)
     total: dict[Any, Any] = {}
@@ -288,6 +327,11 @@ def run_slim(root, *, write=False, only="", cmdlines=None, live=None, size=False
         procs, unreadable = _read_procs(reader)
         if unreadable:
             lines.append("  " + unreadable)
+        queue_reader = queue if queue is not None else queue_holds
+        holds, queue_why = _read_holds(queue_reader, root)
+        if queue_why:
+            lines.append("  " + queue_why)
+        holds = queue_why or holds
         ids = sorted({*world.records, *lease._holder_entries(root)})
         if only and only not in ids:
             message = "no lease named %s" % only
@@ -295,7 +339,7 @@ def run_slim(root, *, write=False, only="", cmdlines=None, live=None, size=False
         todo = [i for i in ids if not only or i == only]
         for number, lease_id in enumerate(todo, 1):
             progress("[%d/%d] %s" % (number, len(todo), lease_id))
-            row = judge(world, live, procs, lease_id)
+            row = judge(world, live, procs, lease_id, holds)
             if row.why:
                 kept += 1
                 lines.append("  %-6s  %-24s %s" % ("KEEP", lease_id, "; ".join(row.why)))
@@ -311,11 +355,14 @@ def run_slim(root, *, write=False, only="", cmdlines=None, live=None, size=False
             verdict = "SLIM"
             if write:
                 fresh_procs, fresh_why = _read_procs(reader)
+                # The queue is read again too: a lease queued while the run walked the others keeps its seed.
+                fresh_holds, fresh_queue_why = _read_holds(queue_reader, root)
                 fresh = judge(
                     world,
                     {**live, "cwds": lease._hook_module("wl_scratch").process_cwds()},
                     fresh_procs,
                     lease_id,
+                    fresh_queue_why or fresh_holds,
                 )
                 if fresh_why:
                     fresh.why[:] = [w for w in fresh.why if w != UNREADABLE] + [fresh_why]
