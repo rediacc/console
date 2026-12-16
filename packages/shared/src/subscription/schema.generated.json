@@ -12,42 +12,6 @@
     "FeatureFlags": {
       "kind": "struct",
       "fields": {
-        "permissionGroups": {
-          "type": "boolean",
-          "jsonKey": "permissionGroups"
-        },
-        "ceph": {
-          "type": "boolean",
-          "jsonKey": "ceph"
-        },
-        "queuePriority": {
-          "type": "boolean",
-          "jsonKey": "queuePriority"
-        },
-        "advancedAnalytics": {
-          "type": "boolean",
-          "jsonKey": "advancedAnalytics"
-        },
-        "prioritySupport": {
-          "type": "boolean",
-          "jsonKey": "prioritySupport"
-        },
-        "auditLog": {
-          "type": "boolean",
-          "jsonKey": "auditLog"
-        },
-        "advancedQueue": {
-          "type": "boolean",
-          "jsonKey": "advancedQueue"
-        },
-        "customBranding": {
-          "type": "boolean",
-          "jsonKey": "customBranding"
-        },
-        "dedicatedAccount": {
-          "type": "boolean",
-          "jsonKey": "dedicatedAccount"
-        },
         "socialSignIn": {
           "type": "boolean",
           "jsonKey": "socialSignIn"
@@ -284,15 +248,6 @@
     },
     "planFeatures": {
       "FREE": {
-        "permissionGroups": false,
-        "ceph": false,
-        "queuePriority": false,
-        "advancedAnalytics": false,
-        "prioritySupport": false,
-        "auditLog": false,
-        "advancedQueue": false,
-        "customBranding": false,
-        "dedicatedAccount": false,
         "socialSignIn": true,
         "orgSso": false,
         "verifiedDomains": false,
@@ -302,15 +257,6 @@
         "groupMapping": false
       },
       "COMMUNITY": {
-        "permissionGroups": false,
-        "ceph": false,
-        "queuePriority": false,
-        "advancedAnalytics": false,
-        "prioritySupport": false,
-        "auditLog": false,
-        "advancedQueue": false,
-        "customBranding": false,
-        "dedicatedAccount": false,
         "socialSignIn": true,
         "orgSso": false,
         "verifiedDomains": false,
@@ -320,15 +266,6 @@
         "groupMapping": false
       },
       "PROFESSIONAL": {
-        "permissionGroups": true,
-        "ceph": false,
-        "queuePriority": false,
-        "advancedAnalytics": false,
-        "prioritySupport": true,
-        "auditLog": true,
-        "advancedQueue": false,
-        "customBranding": true,
-        "dedicatedAccount": false,
         "socialSignIn": true,
         "orgSso": true,
         "verifiedDomains": true,
@@ -338,15 +275,6 @@
         "groupMapping": false
       },
       "BUSINESS": {
-        "permissionGroups": true,
-        "ceph": true,
-        "queuePriority": true,
-        "advancedAnalytics": true,
-        "prioritySupport": true,
-        "auditLog": true,
-        "advancedQueue": true,
-        "customBranding": true,
-        "dedicatedAccount": false,
         "socialSignIn": true,
         "orgSso": true,
         "verifiedDomains": true,
@@ -356,15 +284,6 @@
         "groupMapping": true
       },
       "ENTERPRISE": {
-        "permissionGroups": true,
-        "ceph": true,
-        "queuePriority": true,
-        "advancedAnalytics": true,
-        "prioritySupport": true,
-        "auditLog": true,
-        "advancedQueue": true,
-        "customBranding": true,
-        "dedicatedAccount": true,
         "socialSignIn": true,
         "orgSso": true,
         "verifiedDomains": true,

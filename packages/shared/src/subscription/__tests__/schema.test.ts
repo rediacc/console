@@ -73,6 +73,29 @@ describe('Subscription Schema Constants', () => {
 
     it('should have all required feature flags for each plan', () => {
       const requiredKeys: (keyof FeatureFlags)[] = [
+        'socialSignIn',
+        'orgSso',
+        'verifiedDomains',
+        'jitProvisioning',
+        'ssoEnforcement',
+        'scim',
+        'groupMapping',
+      ];
+
+      for (const planCode of PLAN_ORDER) {
+        const features = PLAN_FEATURES[planCode];
+        for (const key of requiredKeys) {
+          expect(typeof features[key], `${planCode}.${key} should be a boolean`).toBe('boolean');
+        }
+        expect(Object.keys(features).sort(), `${planCode} carries only the identity flags`).toEqual(
+          [...requiredKeys].sort()
+        );
+      }
+    });
+
+    it('carries no plan flag that nothing enforces', () => {
+      // Removed 2026-12-16: no code read these, so a plan claiming them promised nothing.
+      const retired = [
         'permissionGroups',
         'ceph',
         'queuePriority',
@@ -83,53 +106,11 @@ describe('Subscription Schema Constants', () => {
         'customBranding',
         'dedicatedAccount',
       ];
-
       for (const planCode of PLAN_ORDER) {
-        const features = PLAN_FEATURES[planCode];
-        for (const key of requiredKeys) {
-          expect(typeof features[key], `${planCode}.${key} should be a boolean`).toBe('boolean');
+        for (const key of retired) {
+          expect(Object.hasOwn(PLAN_FEATURES[planCode], key), `${planCode}.${key}`).toBe(false);
         }
       }
-    });
-
-    it('should have COMMUNITY with all features disabled', () => {
-      const community = PLAN_FEATURES.COMMUNITY;
-      expect(community.permissionGroups).toBe(false);
-      expect(community.ceph).toBe(false);
-      expect(community.queuePriority).toBe(false);
-      expect(community.advancedAnalytics).toBe(false);
-      expect(community.prioritySupport).toBe(false);
-      expect(community.auditLog).toBe(false);
-      expect(community.advancedQueue).toBe(false);
-      expect(community.customBranding).toBe(false);
-      expect(community.dedicatedAccount).toBe(false);
-    });
-
-    it('should have ENTERPRISE with all features enabled', () => {
-      const enterprise = PLAN_FEATURES.ENTERPRISE;
-      expect(enterprise.permissionGroups).toBe(true);
-      expect(enterprise.ceph).toBe(true);
-      expect(enterprise.queuePriority).toBe(true);
-      expect(enterprise.advancedAnalytics).toBe(true);
-      expect(enterprise.prioritySupport).toBe(true);
-      expect(enterprise.auditLog).toBe(true);
-      expect(enterprise.advancedQueue).toBe(true);
-      expect(enterprise.customBranding).toBe(true);
-      expect(enterprise.dedicatedAccount).toBe(true);
-    });
-
-    it('should have dedicated account only for ENTERPRISE', () => {
-      expect(PLAN_FEATURES.COMMUNITY.dedicatedAccount).toBe(false);
-      expect(PLAN_FEATURES.PROFESSIONAL.dedicatedAccount).toBe(false);
-      expect(PLAN_FEATURES.BUSINESS.dedicatedAccount).toBe(false);
-      expect(PLAN_FEATURES.ENTERPRISE.dedicatedAccount).toBe(true);
-    });
-
-    it('should have Ceph only for BUSINESS and ENTERPRISE', () => {
-      expect(PLAN_FEATURES.COMMUNITY.ceph).toBe(false);
-      expect(PLAN_FEATURES.PROFESSIONAL.ceph).toBe(false);
-      expect(PLAN_FEATURES.BUSINESS.ceph).toBe(true);
-      expect(PLAN_FEATURES.ENTERPRISE.ceph).toBe(true);
     });
   });
 
@@ -184,25 +165,25 @@ describe('Subscription Schema Helper Functions', () => {
   describe('getPlanFeatures', () => {
     it('should return correct features for valid plan', () => {
       const features = getPlanFeatures('BUSINESS');
-      expect(features.ceph).toBe(true);
-      expect(features.dedicatedAccount).toBe(false);
+      expect(features.orgSso).toBe(true);
+      expect(features.ssoEnforcement).toBe(true);
     });
 
     it('should return COMMUNITY features for invalid plan', () => {
       const features = getPlanFeatures('INVALID');
-      expect(features.ceph).toBe(false);
+      expect(features.orgSso).toBe(false);
     });
   });
 
   describe('hasFeature', () => {
     it('should return true when plan has feature', () => {
-      expect(hasFeature('ENTERPRISE', 'dedicatedAccount')).toBe(true);
-      expect(hasFeature('BUSINESS', 'ceph')).toBe(true);
+      expect(hasFeature('ENTERPRISE', 'scim')).toBe(true);
+      expect(hasFeature('BUSINESS', 'orgSso')).toBe(true);
     });
 
     it('should return false when plan lacks feature', () => {
-      expect(hasFeature('COMMUNITY', 'ceph')).toBe(false);
-      expect(hasFeature('PROFESSIONAL', 'dedicatedAccount')).toBe(false);
+      expect(hasFeature('COMMUNITY', 'orgSso')).toBe(false);
+      expect(hasFeature('PROFESSIONAL', 'ssoEnforcement')).toBe(false);
     });
   });
 

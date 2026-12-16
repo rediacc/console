@@ -21,24 +21,6 @@ export type SubscriptionStatus = 'ACTIVE' | 'INACTIVE' | 'EXPIRED' | 'SUSPENDED'
  * Feature availability flags per subscription plan.
  */
 export interface FeatureFlags {
-  /** Custom permission groups */
-  permissionGroups: boolean;
-  /** Ceph distributed storage */
-  ceph: boolean;
-  /** Queue priority management */
-  queuePriority: boolean;
-  /** Advanced analytics dashboard */
-  advancedAnalytics: boolean;
-  /** Priority support access */
-  prioritySupport: boolean;
-  /** Audit logging */
-  auditLog: boolean;
-  /** Advanced queue features */
-  advancedQueue: boolean;
-  /** Custom branding (remove "Powered by") */
-  customBranding: boolean;
-  /** Dedicated account manager */
-  dedicatedAccount: boolean;
   /** Social sign-in (google, github, microsoft, gitlab) */
   socialSignIn: boolean;
   /** Per-org OIDC connection */
@@ -369,8 +351,10 @@ export interface PlanMetadata {
   selfServe: boolean;
   /**
    * The web console (browser-driven command execution through an executor) is
-   * available on this plan. Off for COMMUNITY: the console runs real commands
-   * against real machines on the operator's behalf, which is a paid capability.
+   * available on this plan. Off for COMMUNITY until the free-usage meter
+   * (PLAN-console-ai-credits.md AC19) lands: ruling RD1 gives COMMUNITY the
+   * console metered by that free allowance, so the flag flips when the meter
+   * is wired, not because the console is a paid-only capability.
    */
   webConsole: boolean;
   /**

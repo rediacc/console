@@ -85,15 +85,6 @@ function generateSchema(): SubscriptionSchema {
       FeatureFlags: {
         kind: 'struct',
         fields: {
-          permissionGroups: { type: 'boolean', jsonKey: 'permissionGroups' },
-          ceph: { type: 'boolean', jsonKey: 'ceph' },
-          queuePriority: { type: 'boolean', jsonKey: 'queuePriority' },
-          advancedAnalytics: { type: 'boolean', jsonKey: 'advancedAnalytics' },
-          prioritySupport: { type: 'boolean', jsonKey: 'prioritySupport' },
-          auditLog: { type: 'boolean', jsonKey: 'auditLog' },
-          advancedQueue: { type: 'boolean', jsonKey: 'advancedQueue' },
-          customBranding: { type: 'boolean', jsonKey: 'customBranding' },
-          dedicatedAccount: { type: 'boolean', jsonKey: 'dedicatedAccount' },
           socialSignIn: { type: 'boolean', jsonKey: 'socialSignIn' },
           orgSso: { type: 'boolean', jsonKey: 'orgSso' },
           verifiedDomains: { type: 'boolean', jsonKey: 'verifiedDomains' },
