@@ -3,7 +3,7 @@
     "algorithm": "crc32",
     "sourceLanguage": "en",
     "keyCount": 6335,
-    "sourceCommit": "b62efcf64dbce3b581bba0337ebad04a9cf52fdf"
+    "sourceCommit": "aaba21672ad02c72d63f6a2806725aa3d9eb011f"
   },
   "hashes": {
     "aiPage.cta.description": "307e7d45",
@@ -450,7 +450,7 @@
     "pages.cookiePolicy.toc.title": "952e560c",
     "pages.dataProcessingAgreement.contact.description": "b438785f",
     "pages.dataProcessingAgreement.contact.title": "dd0a3b6f",
-    "pages.dataProcessingAgreement.hero.effectiveDate": "1f47ef9c",
+    "pages.dataProcessingAgreement.hero.effectiveDate": "20b2acce",
     "pages.dataProcessingAgreement.hero.title": "2ad2e570",
     "pages.dataProcessingAgreement.meta.description": "6c2f250e",
     "pages.dataProcessingAgreement.meta.keywords": "95913710",
