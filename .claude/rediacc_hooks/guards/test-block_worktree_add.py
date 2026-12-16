@@ -2905,10 +2905,23 @@ TOOL_ROWS = [
         'F="a.py b.py"; ./ruff format -- $F; ./ruff check -- $F',
         0,
     ),
+    # Review c3eb787c.1: a writer that is no source formatter can put text over the binary before it runs, so each one keeps the refusal.
     (
         "installed tool after an in-place edit of a file list",
         "sed -i 's/a/b/' $F; ./ruff check -- $F",
-        0,
+        2,
+    ),
+    ("installed tool after a tee onto the word", "tee -- $F < p.txt; ./ruff check -- a.py", 2),
+    ("installed tool after a truncate of the word", "truncate -s 0 $F; ./ruff check -- a.py", 2),
+    (
+        "installed tool after a tee, then a format",
+        'tee -- $F < p.txt; F="a.py b.py"; ./ruff format -- $F; ./ruff check -- $F',
+        2,
+    ),
+    (
+        "installed tool after a formatter's output option",
+        "./ruff check --output-file $F a.py; ./ruff check -- a.py",
+        2,
     ),
     (
         "text script by bash after a file-list format",
