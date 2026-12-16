@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { sampleChats } from '../../../data/sample-chats';
@@ -146,7 +146,7 @@ function tokensOf(block: 'light' | 'dark'): (name: string) => number[] {
   };
 }
 
-describe.skipIf(!existsSync(tokensPath))('the card reads in both themes', () => {
+describe('the card reads in both themes', () => {
   const share =
     Number(
       /var\(--primary\) (\d+)%, var\(--foreground\)/.exec(

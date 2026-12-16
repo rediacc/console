@@ -453,16 +453,18 @@ describe('sample chats with a question card', () => {
     expect(promote).toBe(asked + 2);
   });
 
+  it('fix-a-cve runs a fork before every change to the live repo', () => {
+    const chat = sampleChats.find((c) => c.id === 'fix-a-cve');
+    if (!chat) throw new Error('no fix-a-cve chat');
+    expect(chatForkProblems(chat)).toEqual([]);
+  });
+
   describe.each(sampleChats.map((c) => [c.id, c] as const))(
     '%s under the hold rules',
     (id, chat) => {
       const fix = id === 'fix-a-cve';
       it('holds a live change for the passkey and a fork change for a click, never a safe step', () => {
         expect(chatHoldProblems(chat, fix)).toEqual([]);
-      });
-
-      it.runIf(fix)('runs a fork before every change to the live repo', () => {
-        expect(chatForkProblems(chat)).toEqual([]);
       });
 
       it('never says "Nothing is lost"', () => {
