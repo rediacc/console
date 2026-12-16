@@ -693,7 +693,7 @@ class _Compiler:
         )
 
     def route_live(self, box, cls) -> tuple[str, str]:
-        """(class, why) of a box a rule or a judge classed `cls`, one of the LIVE classes, after THE ACCEPT ROUTE (module docstring): a live-proof accept moves it to the target it names, and for a recorder target (`wl_plandeps.LIVE_TARGETS` but `vm`, the cycle's vm:check lane, which `proof_cycle.collect_boxes` never takes: `live_names` drops it) only when `wl_boxready.cycle_accept`, the proof cycle's own collector rule, takes the box; a box of any LIVE class without that becomes VMCHECK-SUITE (a vm:check accept or `Local-route: vm-check`) or HAND-DRILL (anything else, the target named in the why)."""
+        """(class, why) of a box a rule or a judge classed `cls`, one of the LIVE classes, after THE ACCEPT ROUTE (module docstring): a live-proof accept moves it to the target it names, and for a recorder target (`wl_plandeps.LIVE_TARGETS`, vm included, as `proof_cycle.collect_boxes` applies the same rule) only when `wl_boxready.cycle_accept`, the proof cycle's own collector rule, takes the box; a box of any LIVE class without that becomes VMCHECK-SUITE (a vm:check accept or `Local-route: vm-check`) or HAND-DRILL (anything else, the target named in the why)."""
         route = self.D.box_github_wait(box.block, (), tuple(RUNNER_TARGET)).route
         routed, why = accept_route(box.block, route)
         target = routed[len(LIVE_PREFIX) :].lower() if routed in LIVE_CLASSES else ""
