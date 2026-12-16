@@ -686,7 +686,7 @@
           "content": [
             "Dieser Auftragsverarbeitungsvertrag („AVV“) ist Bestandteil der <a href=\"terms-of-service\">Nutzungsbedingungen</a> zwischen {{legalName}} („Rediacc“, dem „Auftragsverarbeiter“) und dem Kunden, soweit der Kunde die Dienste geschäftlich nutzt und Rediacc Personenbezogene Kundendaten im Auftrag des Kunden verarbeitet. In den Nutzungsbedingungen definierte Begriffe haben hier dieselbe Bedeutung. Dieser AVV ist in englischer Sprache verfasst; Übersetzungen dienen nur der Information, und bei Abweichungen gilt die englische Fassung.",
             "Für Personenbezogene Kundendaten ist der Kunde der Verantwortliche (oder ein Auftragsverarbeiter, der für seinen eigenen Verantwortlichen handelt) und Rediacc der Auftragsverarbeiter (oder Unterauftragsverarbeiter). Für Konto-, Abrechnungs- und Annahmedaten sowie für Telemetriedaten ist Rediacc eigenständiger Verantwortlicher, wie in der <a href=\"privacy-policy\">Datenschutzerklärung</a> beschrieben; dieser AVV gilt für diese Verarbeitung nicht.",
-            "Mit Ausnahme der in Abschnitt 4 beschriebenen Netzwerk-Forensik-Nachweise, die Rediacc nur für ein Repository erhält, für das der Kunde die Forensik einschaltet, verarbeitet Rediacc keine Kundendaten auf den Maschinen des Kunden. Verschlüsselter Konfigurationsspeicher und gehostete Backups sind mit Schlüsseln verschlüsselt, die Rediacc nicht besitzt; Rediacc speichert diese Datenblöcke daher, kann ihren Inhalt aber nicht lesen."
+            "Mit Ausnahme der in Abschnitt 4 beschriebenen Netzwerk-Forensik-Nachweise, die Rediacc nur für ein Repository erhält, für das der Kunde die Forensik einschaltet, verarbeitet Rediacc keine Kundendaten auf den Maschinen des Kunden. Verschlüsselter Konfigurationsspeicher und von Rediacc gehostete Backups sind mit Schlüsseln verschlüsselt, die Rediacc nicht besitzt; Rediacc speichert diese Datenblöcke daher, kann ihren Inhalt aber nicht lesen."
           ]
         },
         "definitions": {
@@ -711,7 +711,7 @@
           "id": "details",
           "title": "4. Einzelheiten der Verarbeitung",
           "items": [
-            "<strong>Gegenstand und Zweck:</strong> Bereitstellung der Plattform, einschließlich Konto- und Teamverwaltung, Lizenzausstellung, verschlüsseltem Konfigurationsspeicher, gehostetem Backup-Speicher und Support, sowie in kostenpflichtigen Tarifen, in denen der Kunde dies für ein Repository aktiviert, forensische Netzwerkbelege, die der Sicherheit dieses Repositorys und der Untersuchung von Vorfällen dienen",
+            "<strong>Gegenstand und Zweck:</strong> Bereitstellung der Plattform, einschließlich Konto- und Teamverwaltung, Lizenzausstellung, verschlüsseltem Konfigurationsspeicher, von Rediacc gehostetem Backup-Speicher und Support, sowie in kostenpflichtigen Tarifen, in denen der Kunde dies für ein Repository aktiviert, forensische Netzwerkbelege, die der Sicherheit dieses Repositorys und der Untersuchung von Vorfällen dienen",
             "<strong>Dauer:</strong> die Laufzeit der Nutzungsbedingungen zuzüglich der Löschfrist nach Abschnitt 11",
             "<strong>Art der Verarbeitung:</strong> Erhebung, Speicherung, Übermittlung, Abruf und Löschung",
             "<strong>Kategorien betroffener Personen:</strong> die Autorisierten Benutzer des Kunden, eingeladene Teammitglieder und Ansprechpartner von Partnern und Personen, deren Netzwerkadressen in den Netzwerkflussdaten eines Repositorys erscheinen, etwa Clients, die sich mit einem vom Kunden betriebenen Dienst verbinden",
@@ -736,7 +736,7 @@
             "Rediacc setzt geeignete technische und organisatorische Maßnahmen nach Art. 32 DSGVO um, darunter:"
           ],
           "items": [
-            "Verschlüsselung bei der Übertragung (TLS 1.2 oder höher) und im Ruhezustand sowie clientseitige Verschlüsselung von Konfigurationsspeicher und gehosteten Backups mit Schlüsseln, die Rediacc nicht besitzt",
+            "Verschlüsselung bei der Übertragung (TLS 1.2 oder höher) und im Ruhezustand sowie clientseitige Verschlüsselung von Konfigurationsspeicher und von Rediacc gehosteten Backups mit Schlüsseln, die Rediacc nicht besitzt",
             "Zugriff auf Produktionssysteme nur für befugtes Personal und mit Multi-Faktor-Authentifizierung",
             "logische Trennung der Kundendaten und regionale Datenspeicherung",
             "Protokollierung und Überwachung der Produktionssysteme sowie regelmäßige Prüfung der Sicherheitsmaßnahmen"
@@ -749,7 +749,7 @@
             "Der Kunde erteilt Rediacc die Genehmigung, Unterauftragsverarbeiter einzusetzen. Rediacc legt jedem Unterauftragsverarbeiter Datenschutzpflichten auf, die nicht weniger schützend sind als dieser AVV, und bleibt für die Leistung seiner Unterauftragsverarbeiter verantwortlich. Die aktuellen Unterauftragsverarbeiter sind:"
           ],
           "items": [
-            "<strong>Cloudflare, Inc.</strong> (Vereinigte Staaten; globales Netzwerk): Hosting des Kontoportals und der API (Workers), der Kontodatenbank (D1), des gehosteten Backup- und Objektspeichers (R2), Content Delivery und DNS sowie Bot-Schutz in Formularen (Turnstile)",
+            "<strong>Cloudflare, Inc.</strong> (Vereinigte Staaten; globales Netzwerk): Hosting des Kontoportals und der API (Workers), der Kontodatenbank (D1), des von Rediacc gehosteten Backup-Speichers und des Objektspeichers (R2), Content Delivery und DNS sowie Bot-Schutz in Formularen (Turnstile)",
             "<strong>Amazon Web Services, Inc.</strong> (Amazon Simple Email Service, in der AWS-Region, die der Region des Kundenkontos dient): Zustellung transaktionaler E-Mails wie Anmeldelinks, Mitteilungen und Rechnungen",
             "<strong>Hostinger</strong> (virtuelle Server in der Europäischen Union): Hosting des Telemetrie- und Observability-Endpunkts (<code>otlp.rediacc.io</code>), der Telemetriedaten und Dienstprotokolle entgegennimmt"
           ],
@@ -2457,6 +2457,7 @@
           "repositories": "Repositories insgesamt",
           "setups": "Server-Setups pro Monat",
           "unlimited": "Unbegrenzt",
+          "fairUse": "Faire Nutzung: {{n}} neue Lizenzen pro Netzwerk alle {{hours}} Stunden",
           "users": "Benutzer"
         },
         "org": {
@@ -2468,33 +2469,115 @@
         },
         "quote": {
           "captcha": "Bitte zuerst die Sicherheitsprüfung abschließen.",
+          "consentShare": "Dieses Preisangebot und meine Kontaktdaten an einen zertifizierten Partner in meiner Region weitergeben, damit er mir ein Angebot senden kann.",
           "company": "Unternehmen",
-          "consentEmail": "Schicken Sie mir dieses Angebot per E-Mail",
-          "consentPartner": "Diese Anfrage an einen zertifizierten Partner in meiner Region weitergeben, der mit meinem Angebot genannt wird. Der Partner erhält den Namen meines Unternehmens und meine E-Mail-Domain, als eigenständig Verantwortlicher.",
-          "consentContact": "Meinen Namen und meine E-Mail-Adresse außerdem an diesen Partner weitergeben, damit er mich zu diesem Angebot kontaktieren kann.",
-          "description": "Das Angebot ist unverbindlich, in USD ohne MwSt. und hält seinen Preis 30 Tage. Zertifizierte Partner legen ihre Preise selbst fest und bieten teils günstigere an.",
-          "direct": "Direkt zum Listenpreis kaufen",
           "download": "Angebot als PDF herunterladen",
-          "email": "E-Mail",
           "error": "Das Angebot konnte nicht erstellt werden. Bitte Angaben prüfen und erneut versuchen.",
-          "heading": "Partnerangebot anfordern",
-          "name": "Ihr Name",
           "number": "Angebot {{number}}, gültig bis {{date}}.",
-          "partner": "Weitergegeben an {{partner}}.",
-          "submit": "Partnerangebot anfordern",
           "working": "Angebot wird erstellt"
         },
+        "termSave": "{{pct}} % sparen",
+        "stepper": {
+          "decrease": "Eine Lizenz weniger",
+          "increase": "Eine Lizenz mehr"
+        },
+        "qualify": {
+          "summary": "Können Sie es kostenlos nutzen?",
+          "intro": "Professional ist kostenlos für Einzelpersonen, Bildung, nichtkommerzielle und Open-Source-Projekte sowie für Organisationen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung.",
+          "orgHint": "Für eine Organisation kreuzen Sie an, was zutrifft:"
+        },
+        "more": {
+          "summary": "Weitere Details"
+        },
+        "reasons": {
+          "account": {
+            "machines": "Sie brauchen {{needed}} Maschinen gleichzeitig; die Kostenlose Lizenz erlaubt {{allowed}} neue Lizenzen pro Netzwerk alle {{hours}} Stunden.",
+            "users": "Sie brauchen {{needed}} Benutzer; die Kostenlose Lizenz ist für eine Person gedacht.",
+            "repositories": "Sie brauchen {{needed}} Repositories; die Kostenlose Lizenz deckt bis zu {{perMachine}} pro Maschine ab."
+          },
+          "limit": {
+            "machines": "Sie brauchen {{needed}} Lizenzen; {{plan}} deckt bis zu {{allowed}} ab.",
+            "users": "Sie brauchen {{needed}} Benutzer; {{plan}} deckt bis zu {{allowed}} ab.",
+            "repositories": "Sie brauchen {{needed}} Repositories; {{plan}} deckt bis zu {{allowed}} ab.",
+            "cpus": "Ihre größte Maschine hat {{needed}} CPUs; {{plan}} deckt bis zu {{allowed}} ab.",
+            "setups": "Sie brauchen {{needed}} Server-Setups pro Monat; {{plan}} deckt bis zu {{allowed}} ab."
+          },
+          "limitOne": {
+            "machines": "Sie brauchen {{needed}} Lizenzen; {{plan}} deckt eine Maschine ab.",
+            "users": "Sie brauchen {{needed}} Benutzer; {{plan}} ist für einen Benutzer gedacht.",
+            "repositories": "Sie brauchen {{needed}} Repositories; {{plan}} deckt eines ab."
+          },
+          "notEligible": {
+            "unspecified": "Professional ist kostenlos, wenn Sie die Voraussetzungen erfüllen: Geben Sie zur Prüfung an, für wen es gedacht ist.",
+            "government": "Für Behörden ist Professional nicht kostenlos.",
+            "staff": "Professional ist kostenlos für Organisationen mit weniger als 50 Beschäftigten: Kreuzen Sie das Feld an, wenn das zutrifft.",
+            "revenue": "Professional ist kostenlos für Organisationen mit unter 500.000 USD Umsatz plus Finanzierung: Kreuzen Sie das Feld an, wenn das zutrifft."
+          },
+          "qualify": {
+            "individual": "Sie erfüllen die Voraussetzungen: Professional ist für Einzelpersonen kostenlos.",
+            "noncommercial": "Sie erfüllen die Voraussetzungen: Professional ist für nichtkommerzielle Projekte kostenlos.",
+            "education": "Sie erfüllen die Voraussetzungen: Professional ist für den Bildungsbereich kostenlos.",
+            "oss": "Sie erfüllen die Voraussetzungen: Professional ist für Open-Source-Projekte kostenlos.",
+            "organization": "Sie erfüllen die Voraussetzungen: Professional ist kostenlos für Organisationen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung."
+          },
+          "enterpriseMinimum": "Enterprise beginnt bei {{allowed}} Lizenzen; die Schätzung ist zu diesem Minimum berechnet."
+        },
+        "cta": {
+          "offer": "Diesen Preis als Partnerangebot erhalten",
+          "request": "Partnerangebot anfordern",
+          "buyDirect": "Direkt in Ihrem Konto kaufen",
+          "createAccount": "Kostenloses Konto erstellen",
+          "installCli": "CLI installieren",
+          "startup": "Für das Startup-Programm bewerben"
+        },
+        "offer": {
+          "recap": "{{plan}} mit {{licenses}}, {{term}}: {{price}}",
+          "licenseOne": "1 Lizenz",
+          "licenseMany": "{{n}} Lizenzen",
+          "email": "Geschäftliche E-Mail-Adresse",
+          "submit": "Angebot und PDF an mich senden",
+          "micro": "Unverbindlich. Der Preis gilt 30 Tage. Kein Verkaufsgespräch, außer Sie wünschen es. Ein zertifizierter Partner antwortet per E-Mail.",
+          "privacy": "Wird nur für dieses Angebot verwendet. Sie können Ihre Einwilligung jederzeit durch eine E-Mail an unseren Ansprechpartner für Datenschutz widerrufen.",
+          "privacyLink": "Datenschutzerklärung",
+          "done": {
+            "heading": "Ihr Angebot ist fertig",
+            "nextPartner": "Wir haben Ihnen das PDF per E-Mail geschickt. {{partner}}, ein zertifizierter Partner in Ihrer Region, sendet Ihnen ein Angebot per E-Mail.",
+            "nextNoPartner": "Wir haben Ihnen das PDF per E-Mail geschickt. In Ihrer Region gibt es noch keinen zertifizierten Partner, daher wurde nichts weitergegeben; Sie können direkt in Ihrem Konto kaufen.",
+            "nextDirect": "Wir haben Ihnen das PDF per E-Mail geschickt. Es wurde nichts an einen Partner weitergegeben."
+          }
+        },
+        "bar": {
+          "details": "Einzelheiten"
+        },
         "result": {
-          "custom": "Enterprise: unten ein Angebot zusammenstellen",
           "customEstimate": "Etwa {{price}} pro Jahr zum Listenpreis",
           "error": "Die Schätzung ist gerade nicht verfügbar. Bitte gleich noch einmal versuchen.",
-          "free": "Kostenlos",
+          "plan": {
+            "FREE": "Kostenlose Lizenz (ohne Konto)"
+          },
+          "amount": "{{price}} pro {{unit}}",
+          "unitYear": "Jahr",
+          "unitMonth": "Monat",
+          "breakdownAnnual": "{{perLicense}} pro Lizenz, etwa {{perMonth}} pro Lizenz und Monat",
+          "breakdownMonthly": "{{perLicense}} pro Lizenz und Monat",
+          "saving": "Spart {{amount}} pro Jahr gegenüber monatlicher Abrechnung",
+          "savingHint": "Jährlich zahlen und {{pct}} % sparen",
+          "startupNote": "Startup-Programm: {{pct}} % Rabatt in den ersten {{months}} Monaten, danach Listenpreis",
+          "listPrice": "Listenpreis",
+          "freeLicense": "{{price}}, ohne Registrierung",
+          "freeAccount": "{{price}}, ohne Zahlungsdaten",
+          "freeProfessional": "{{price}}, Professional ist für Sie kostenlos",
+          "freeProfessionalNote": "Kostenlos, solange Sie die Voraussetzungen erfüllen, jeweils für 12 Monate, verlängerbar. Die Berechtigung kann später geprüft werden.",
+          "includes": "Enthalten",
+          "why": "Warum dieser Tarif",
+          "assumes": "Annahme: {{cpus}} CPUs, {{users}}, {{repositories}}.",
+          "edit": "Bearbeiten",
+          "usersOne": "1 Benutzer",
+          "usersMany": "{{n}} Benutzer",
+          "reposOne": "1 Repository",
+          "reposMany": "{{n}} Repositories",
           "heading": "Ihr Tarif",
-          "list": "{{price}} pro {{period}}",
-          "loading": "Wird berechnet",
-          "perMonth": "Monat",
-          "perYear": "Jahr",
-          "startup": "{{price}} pro {{period}} für {{months}} Monate, danach Listenpreis"
+          "loading": "Wird berechnet"
         },
         "terms": {
           "monthly": "Monatlich",
@@ -2502,12 +2585,10 @@
           "y2": "2 Jahre",
           "y3": "3 Jahre"
         },
-        "tiers": {
-          "FREE": "Kostenlose Lizenz"
-        }
+        "tiers": {}
       },
       "table": {
-        "caption": "Rediacc-Tarife im Vergleich: Maschinen, Repositories, Repository-Größe, Server-Setups, Benutzer und gehostetes Backup",
+        "caption": "Rediacc-Tarife im Vergleich: Maschinen, Repositories, Repository-Größe, Server-Setups, Benutzer und Backup-Speicher",
         "groups": {
           "free": "Kostenlos",
           "paid": "Kostenpflichtig",
@@ -2541,7 +2622,7 @@
         },
         "allPlansInclude": "Jeder Tarif enthält verschlüsselte Repositories, Sofortkopien laufender Systeme und Wiederherstellungen aus Snapshots.",
         "qualify": {
-          "body": "{{price}} für Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden): {{users}} Benutzer, {{repositories}} Repositories, {{setups}} Setups pro Monat, {{storage}} gehostetes Backup; 12 Monate, verlängerbar.",
+          "body": "{{price}} für Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden): {{users}} Benutzer, {{repositories}} Repositories, {{setups}} Setups pro Monat, {{storage}} von Rediacc gehosteter Backup-Speicher; 12 Monate, verlängerbar.",
           "cta": "Voraussetzungen prüfen",
           "short": "Kostenlos bei Berechtigung"
         },
@@ -2564,7 +2645,8 @@
             "backup": "Datensicherung",
             "access": "Anmeldung und Zugriff",
             "console": "Konsole und KI",
-            "service": "Service und Lizenzierung"
+            "service": "Service und Lizenzierung",
+            "byo": "Eigene Ressourcen"
           }
         },
         "rows": {
@@ -2613,7 +2695,7 @@
             "tip": "Ein Protokoll darüber, wer was im Konto getan hat, für Prüfungen und Compliance."
           },
           "orgSso": {
-            "label": "Single Sign-on (SSO) für die Organisation",
+            "label": "Ihr Identitätsanbieter (SSO)",
             "tip": "Teammitglieder melden sich über den Identitätsanbieter des Unternehmens (OIDC) an statt mit eigenen Passwörtern."
           },
           "domainsJit": {
@@ -2637,24 +2719,40 @@
             "tip": "Jeder Snapshot aus diesem jüngsten Zeitraum wird aufbewahrt, sodass sich jeder Zeitpunkt darin wiederherstellen lässt."
           },
           "console": {
-            "label": "Browser-Konsole und KI-Chat (gehostet)",
-            "tip": "Führt rdc-Befehle und den KI-Chat in einem von Rediacc gehosteten Container aus, direkt im Browser. Unabhängig vom kostenlosen Webkonto."
+            "label": "Von Rediacc gehostete Konsole und KI-Chat",
+            "tip": "Führt rdc-Befehle und den KI-Chat im Browser aus, in einem Container, den Rediacc betreibt. Unabhängig vom kostenlosen Webkonto."
           },
           "agents": {
             "label": "KI-Agenten (MCP)",
-            "tip": "Lässt KI-Agenten Rediacc bedienen. Der gehostete Server richtet sich nach dem Konsolentarif; das lokale rdc mcp funktioniert in jedem Tarif."
+            "tip": "Lässt KI-Agenten Rediacc bedienen: das lokale rdc mcp in jedem Tarif und ein von Rediacc gehosteter Endpunkt, der sich nach dem Konsolentarif richtet."
           },
           "ai": {
             "label": "KI-Modelle für die Konsole",
-            "tip": "Der Konsolen-Chat nutzt in jedem Tarif mit Konsole Ihren eigenen Schlüssel eines KI-Anbieters; Business und Enterprise können zusätzlich Rediacc-Guthaben im Voraus kaufen."
+            "tip": "Ihr eigener Schlüssel eines KI-Anbieters in jedem Tarif mit Konsole. Business und Enterprise können außerdem von Rediacc bereitgestellte Modelle ohne Schlüssel nutzen: Guthaben wird per Rechnung gekauft, 1 Guthabeneinheit = {{usd}} USD, {{months}} Monate gültig, ungenutztes Guthaben wird erstattet; es gelten Limits pro Tag und pro Unterhaltung."
           },
           "sla": {
             "label": "Verfügbarkeitszusage",
-            "tip": "Eine monatliche Verfügbarkeitszusage von 99,5 % für Kontoportal und API in kostenpflichtigen Tarifen, mit Servicegutschriften bei Nichteinhaltung. Gehostete Konsole und gehostetes Backup laufen nach bestem Bemühen."
+            "tip": "Eine monatliche Verfügbarkeitszusage von 99,5 % für Kontoportal und API in kostenpflichtigen Tarifen, mit Servicegutschriften bei Nichteinhaltung. Die von Rediacc gehostete Konsole und der Backup-Speicher laufen nach bestem Bemühen."
           },
           "grace": {
             "label": "Wenn ein Abonnement ausläuft",
             "tip": "Laufende Server arbeiten weiter. Eine unbezahlte Rechnung ist nach {{due}} Tagen fällig; {{grace}} Tage später läuft das Konto im Gratis-Tarif weiter."
+          },
+          "byoServers": {
+            "label": "Ihre Server",
+            "tip": "Rediacc läuft in jedem Tarif auf Ihren eigenen Maschinen, in jeder Cloud oder im eigenen Rechenzentrum. Rediacc hostet nie Ihre Server."
+          },
+          "byoGpu": {
+            "label": "Ihre GPU für lokale KI",
+            "tip": "Führen Sie KI-Modelle auf Ihrer eigenen NVIDIA-GPU aus: rdc server install --ai wählt ein Katalogmodell wie Gemma passend zum verfügbaren VRAM. Offline-Pakete inklusive."
+          },
+          "byoBackup": {
+            "label": "Ihr Backup-Speicher",
+            "tip": "Sichern Sie in jeden S3-kompatiblen Bucket, der Ihnen gehört. Seine Größe wird nie abgerechnet; die Zeile Backup-Ziele zeigt, wie viele Sie hinzufügen können."
+          },
+          "byoAiKey": {
+            "label": "Ihr KI-Schlüssel",
+            "tip": "Nutzen Sie Ihren eigenen Schlüssel von Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, einem KI-Gateway oder LiteLLM. Rediacc sieht den Schlüssel nie und berechnet nichts für seine Nutzung."
           }
         },
         "values": {
@@ -2685,7 +2783,7 @@
           },
           "freeRepositoriesTip": "Eine Kostenlose Lizenz pro Repository, je {{gb}} GB.",
           "days": "{{days}} Tage",
-          "hosted": "{{size}} gehostet",
+          "hosted": "{{size}} von Rediacc gehostet",
           "notApplicable": "Entfällt",
           "localOnly": "Nur lokaler Speicher",
           "defaultDays": "Standardmäßig {{days}} Tage",
@@ -2693,17 +2791,21 @@
           "minutesPerDay": "{{n}} Minuten pro Tag",
           "noTimeLimit": "Ohne Zeitlimit",
           "container": "Container mit {{vcpu}} vCPU, {{gib}} GiB",
-          "hostedAgents": "Gehostet: {{value}}",
-          "localMcp": "Lokales rdc mcp",
+          "hostedAgents": "Von Rediacc gehosteter Endpunkt: {{value}}",
+          "localMcp": "Lokal (rdc mcp auf Ihrer Maschine)",
           "ownKey": "Eigener KI-Schlüssel",
-          "credits": "Rediacc-KI-Guthaben, im Voraus bezahlt",
+          "credits": "Rediacc-KI-Guthaben, im Voraus per Rechnung bezahlt",
           "uptime": "{{percent}} % Verfügbarkeit",
           "serviceCredits": "Servicegutschriften bei Nichteinhaltung",
           "passPrice": "{{monthly}}/Monat oder {{annual}}/Jahr",
           "containerUpTo": "Container mit bis zu {{vcpu}} vCPU, {{gib}} GiB",
           "unpaidGrace": "Gratis-Tarif {{days}} Tage nach unbezahlter Fälligkeit",
           "eligibilityEnds": "Gratis-Tarif, wenn die Berechtigung endet",
-          "restoreDays": "Gehostete Backups {{days}} Tage wiederherstellbar"
+          "restoreDays": "Von Rediacc gehostete Backups {{days}} Tage wiederherstellbar",
+          "anyS3": "Jeder S3-kompatible Bucket, nie abgerechnet",
+          "keyConsole": "In der Konsole und in KI-Agenten",
+          "keyLocal": "Im lokalen rdc mcp und in der CLI",
+          "noRediaccCharge": "Keine Rediacc-Gebühr für die Nutzung"
         },
         "bestForTip": "Für wen sich welcher Tarif am besten eignet. Jeder kann jeden Tarif wählen, dessen Limits passen.",
         "trustLine": {
@@ -2714,7 +2816,9 @@
         "payLess": {
           "heading": "So zahlen Sie weniger",
           "accountLink": "Oder in Ihrem Konto prüfen"
-        }
+        },
+        "hostedFootnote": "Von Rediacc gehostet = von Rediacc auf unserer Infrastruktur betrieben. Ihre Server laufen immer auf Ihrer.",
+        "byoLine": "Bringen Sie eigene Server, eigenen Backup-Speicher, KI-Schlüssel, GPU und Identitätsanbieter mit: Rediacc misst ihre Nutzung nie und berechnet nichts dafür."
       },
       "faq": {
         "heading": "Häufig gestellte Fragen",
@@ -2728,7 +2832,7 @@
             "question": "Wie funktioniert die Abrechnung?"
           },
           {
-            "answer": "Ein gekündigter kostenpflichtiger Tarif behält seine Funktionen bis zum Ende des Abrechnungszeitraums, danach wechselt das Konto in den Gratis-Tarif oder, solange die Berechtigung gilt, in das kostenlose Professional. Repositories laufen die ganze Zeit weiter. Gehostete Backups erstellen keine neuen Kopien und bleiben 30 Tage lang wiederherstellbar und herunterladbar, mit Erinnerungs-E-Mails, bevor sie gelöscht werden.",
+            "answer": "Ein gekündigter kostenpflichtiger Tarif behält seine Funktionen bis zum Ende des Abrechnungszeitraums, danach wechselt das Konto in den Gratis-Tarif oder, solange die Berechtigung gilt, in das kostenlose Professional. Repositories laufen die ganze Zeit weiter. Von Rediacc gehostete Backups erstellen keine neuen Kopien und bleiben 30 Tage lang wiederherstellbar und herunterladbar, mit Erinnerungs-E-Mails, bevor sie gelöscht werden.",
             "question": "Was passiert, wenn ich kündige?"
           },
           {
@@ -2745,7 +2849,7 @@
           },
           {
             "question": "Was ist der Unterschied zwischen dem kostenlosen Professional und dem Startup-Programm?",
-            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden). Die Berechtigung erklären Sie selbst, sie gilt sofort und wird alle 12 Monate erneuert; der Tarif hat eigene Limits: 10 Benutzer, 25 Repositories, 500 Setups pro Monat und 25 GB gehostetes Backup. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit vollen Limits, für 24 Monate, danach Listenpreis. Jede Bewerbung wird von einem Menschen geprüft."
+            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden). Die Berechtigung erklären Sie selbst, sie gilt sofort und wird alle 12 Monate erneuert; der Tarif hat eigene Limits: 10 Benutzer, 25 Repositories, 500 Setups pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit vollen Limits, für 24 Monate, danach Listenpreis. Jede Bewerbung wird von einem Menschen geprüft."
           },
           {
             "question": "Was passiert nach den 24 Monaten des Startup-Programms?",
@@ -2783,7 +2887,7 @@
       },
       "plans": {
         "business": {
-          "description": "Größere Repositories, bis zu 39 Lizenzen, verpflichtendes Single Sign-on und eine größere gehostete Konsole.",
+          "description": "Größere Repositories, bis zu 39 Lizenzen, verpflichtendes Single Sign-on und eine größere von Rediacc gehostete Konsole.",
           "name": "Business"
         },
         "enterprise": {
@@ -2804,7 +2908,7 @@
           "name": "Kostenlose Lizenz"
         },
         "professional": {
-          "description": "Gehostetes Backup, Single Sign-on für Ihr Unternehmen und bis zu 5 Lizenzen für kleine Teams.",
+          "description": "Von Rediacc gehosteter Backup-Speicher, Single Sign-on für Ihr Unternehmen und bis zu 5 Lizenzen für kleine Teams.",
           "name": "Professional"
         }
       },
@@ -4534,7 +4638,7 @@
           "title": "1. Geltungsbereich",
           "content": [
             "Diese Service-Level-Vereinbarung („SLA“) ist Bestandteil der <a href=\"terms-of-service\">Nutzungsbedingungen</a> zwischen {{legalName}} („Rediacc“) und Kunden mit einem kostenpflichtigen Abonnement (Professional, Business oder Enterprise, sofern das Bestellformular keine anderen Bedingungen festlegt). Sie gilt nicht für die Kostenlose Lizenz, den Gratis-Tarif, Testphasen oder experimentelle Funktionen. Diese SLA ist in englischer Sprache verfasst; Übersetzungen dienen nur der Information, und bei Abweichungen gilt die englische Fassung.",
-            "Die SLA erfasst die Verfügbarkeit des Kontoportals und der Konto-API in der Region des Kunden (der „Erfasste Dienst“). Sie erfasst nie die Maschinen, Repositories und Netzwerke des Kunden oder die darauf laufende On-Premise-Software, die unabhängig vom Erfassten Dienst arbeiten: Laufende Repositories funktionieren weiter, auch wenn der Erfasste Dienst nicht verfügbar ist. Die gehostete Konsole (die Browser-Konsole und der KI-Chat, die Befehle in einem gehosteten Container ausführen) und der gehostete Backup-Speicher werden mit wirtschaftlich angemessenem Aufwand bereitgestellt, sind aber nicht Teil des Erfassten Dienstes."
+            "Die SLA erfasst die Verfügbarkeit des Kontoportals und der Konto-API in der Region des Kunden (der „Erfasste Dienst“). Sie erfasst nie die Maschinen, Repositories und Netzwerke des Kunden oder die darauf laufende On-Premise-Software, die unabhängig vom Erfassten Dienst arbeiten: Laufende Repositories funktionieren weiter, auch wenn der Erfasste Dienst nicht verfügbar ist. Die Gehosteten Dienste werden mit wirtschaftlich angemessenem Aufwand bereitgestellt, sind aber nicht Teil des Erfassten Dienstes."
           ]
         },
         "definitions": {
@@ -4542,6 +4646,7 @@
           "title": "2. Begriffsbestimmungen",
           "items": [
             "<strong>„Ausfallzeit“</strong> bezeichnet einen Zeitraum von mindestens fünf (5) aufeinanderfolgenden Minuten, in dem der Erfasste Dienst bei mindestens fünf Prozent der gültigen Anfragen Serverfehler zurückgibt oder nicht antwortet, gemessen durch das Monitoring von Rediacc.",
+            "<strong>„Gehostete Dienste“</strong> bezeichnet die Konsole und den Backup-Speicher, die Rediacc auf seiner eigenen Infrastruktur betreibt, ausgenommen die On-Premise-Software und alles, was auf den Maschinen des Kunden läuft.",
             "<strong>„Monatliche Verfügbarkeit“</strong> bezeichnet die Gesamtminuten eines Kalendermonats abzüglich der Minuten an Ausfallzeit, geteilt durch die Gesamtminuten dieses Monats, ohne die Minuten der in Abschnitt 5 genannten Ereignisse.",
             "<strong>„Monatliches Entgelt“</strong> bezeichnet das für das Abonnement für den betroffenen Monat gezahlte Entgelt (bei jährlicher Abrechnung ein Zwölftel des Jahresentgelts).",
             "<strong>„Service-Gutschrift“</strong> bezeichnet eine als Prozentsatz des Monatlichen Entgelts berechnete Gutschrift, die auf künftige Entgelte angerechnet wird."
@@ -9484,8 +9589,8 @@
           "title": "13. Kundendaten, Verschlüsselung und Backups",
           "content": [
             "<strong>Ihre Kundendaten gehören Ihnen.</strong> Kundendaten verbleiben auf Maschinen, die Sie kontrollieren, verschlüsselt mit Zugangsdaten, die nur Sie besitzen. Rediacc hat keinen Zugriff auf ruhende Kundendaten und greift nicht darauf zu, nutzt oder teilt sie nicht, außer soweit dies zur Erbringung der von Ihnen angeforderten Dienste unbedingt erforderlich ist.",
-            "Die On-Premise-Software verwendet LUKS-Festplattenverschlüsselung für Repository-Daten; verschlüsselter Konfigurationsspeicher und gehostete Backups werden mit Schlüsseln verschlüsselt, die auf Ihren Geräten abgeleitet werden (Zero-Knowledge-Verschlüsselung). <strong>Rediacc kann diese Schlüssel weder lesen noch zurücksetzen oder wiederherstellen. Der Verlust Ihrer Verschlüsselungszugangsdaten, Ihres Master-Passworts, Ihrer Passkeys und Ihrer Wiederherstellungscodes bedeutet den Verlust der damit geschützten Daten, und Rediacc kann sie nicht wiederherstellen.</strong>",
-            "<strong>Backups liegen in Ihrer Verantwortung.</strong> Sie sind dafür verantwortlich, aktuelle Backups Ihrer Kundendaten und Ihrer Konfiguration vorzuhalten, unabhängig davon, ob Sie gehosteten Backup-Speicher nutzen. Gehosteter Backup-Speicher, soweit in Ihrem Tarif enthalten, ist ein Hilfsmittel dafür und keine Garantie, dass Daten wiederhergestellt werden können.",
+            "Die On-Premise-Software verwendet LUKS-Festplattenverschlüsselung für Repository-Daten; verschlüsselter Konfigurationsspeicher und von Rediacc gehostete Backups werden mit Schlüsseln verschlüsselt, die auf Ihren Geräten abgeleitet werden (Zero-Knowledge-Verschlüsselung). <strong>Rediacc kann diese Schlüssel weder lesen noch zurücksetzen oder wiederherstellen. Der Verlust Ihrer Verschlüsselungszugangsdaten, Ihres Master-Passworts, Ihrer Passkeys und Ihrer Wiederherstellungscodes bedeutet den Verlust der damit geschützten Daten, und Rediacc kann sie nicht wiederherstellen.</strong>",
+            "<strong>Backups liegen in Ihrer Verantwortung.</strong> Sie sind dafür verantwortlich, aktuelle Backups Ihrer Kundendaten und Ihrer Konfiguration vorzuhalten, unabhängig davon, ob Sie von Rediacc gehosteten Backup-Speicher nutzen. Von Rediacc gehosteter Backup-Speicher, soweit in Ihrem Tarif enthalten, ist ein Hilfsmittel dafür und keine Garantie, dass Daten wiederhergestellt werden können.",
             "Bei Beendigung eines Kontos stellt Rediacc auf Anfrage innerhalb von dreißig (30) Tagen eine Kopie der Kontodaten bereit; danach werden sie aus den aktiven Systemen gelöscht. Kundendaten auf Ihren Maschinen sind von der Beendigung nicht betroffen. Nach dem EU Data Act (Verordnung 2023/2854) dürfen Sie den Anbieter wechseln oder auf eine vollständig selbst gehostete Einrichtung umsteigen, Rediacc stellt Kontodaten auf Anfrage in einem maschinenlesbaren Format bereit, und Rediacc leistet bis zu dreißig (30) Tage nach einer Anfrage angemessene Unterstützung."
           ]
         },
@@ -9515,7 +9620,7 @@
             "<strong>\"Maschine\"</strong> bezeichnet einen Server oder eine virtuelle Maschine, die dem Kunden gehört oder von ihm kontrolliert wird und auf der der Renet-Agent installiert ist.",
             "<strong>\"On-Premise-Software\"</strong> bezeichnet die auf der Infrastruktur des Kunden installierte Software, einschließlich der CLI und des Renet-Agents.",
             "<strong>\"Bestellformular\"</strong> bezeichnet ein Bestelldokument für ein Enterprise-Abonnement, das auf diese Bedingungen Bezug nimmt.",
-            "<strong>\"Plattform\"</strong> bezeichnet das Rediacc-Kontoportal, seine API und alle von Rediacc bereitgestellten Cloud-Dienste.",
+            "<strong>\"Plattform\"</strong> bezeichnet das Rediacc-Kontoportal, seine API und alle Dienste, die Rediacc auf seiner eigenen Infrastruktur hostet.",
             "<strong>\"Renet-Agent\"</strong> bezeichnet den serverseitigen Rediacc-Agenten, der auf Maschinen läuft und verschlüsselten Speicher, Container-Orchestrierung und Infrastrukturvorgänge verwaltet.",
             "<strong>\"Repository\"</strong> bezeichnet eine isolierte Anwendungsbereitstellung, die vom Renet-Agent verwaltet wird und aus einem verschlüsselten Festplatten-Image, einem eigenen Docker-Daemon und den zugehörigen Containern besteht.",
             "<strong>\"Dienste\"</strong> bezeichnet zusammenfassend die On-Premise-Software, die Plattform, die Dokumentation und alle weiteren von Rediacc bereitgestellten zugehörigen Dienste.",
@@ -9663,7 +9768,7 @@
             "freeLicense": {
               "title": "6.1 Free-Lizenz",
               "content": [
-                "Jede Maschine kann über die CLI ohne Konto eine Kostenlose Lizenz für ein Repository erhalten. Eine Kostenlose Lizenz umfasst ein Repository mit bis zu 3 GB, gilt 48 Stunden und kann kostenlos verlängert werden. Gehosteter Backup-Speicher ist nicht enthalten. Die Ausstellung ist pro Maschine und pro Netzwerkadresse begrenzt, um Missbrauch zu verhindern. Eine Kostenlose Lizenz wird gemäß Abschnitt 10 bereitgestellt und beinhaltet weder eine Gewährleistung noch eine Servicezusage."
+                "Jede Maschine kann über die CLI ohne Konto eine Kostenlose Lizenz für ein Repository erhalten. Eine Kostenlose Lizenz umfasst ein Repository mit bis zu 3 GB, gilt 48 Stunden und kann kostenlos verlängert werden. Von Rediacc gehosteter Backup-Speicher ist nicht enthalten. Die Ausstellung ist pro Maschine und pro Netzwerkadresse begrenzt, um Missbrauch zu verhindern. Eine Kostenlose Lizenz wird gemäß Abschnitt 10 bereitgestellt und beinhaltet weder eine Gewährleistung noch eine Servicezusage."
               ]
             },
             "community": {
@@ -9731,7 +9836,7 @@
           "id": "service-description",
           "items": [
             "<strong>On-Premise-Software:</strong> die CLI (<code>rdc</code>) und der Renet-Agent, die auf Arbeitsstationen und Maschinen installiert werden, um verschlüsselte, isolierte Container-Bereitstellungen zu orchestrieren",
-            "<strong>Plattform:</strong> das Kontoportal und die API für Lizenzausstellung, Abonnementverwaltung, Teamzusammenarbeit, verschlüsselte Konfigurationsspeicherung und, soweit verfügbar, gehosteten Backup-Speicher",
+            "<strong>Plattform:</strong> das Kontoportal und die API für Lizenzausstellung, Abonnementverwaltung, Teamzusammenarbeit, verschlüsselte Konfigurationsspeicherung und, soweit verfügbar, von Rediacc gehosteten Backup-Speicher",
             "<strong>Professional Services:</strong> optionale Beratung, Migrationsunterstützung und Implementierungshilfe auf Grundlage gesonderter Dienstleistungsverträge"
           ],
           "title": "5. Beschreibung der Dienste"

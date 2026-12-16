@@ -15,6 +15,7 @@
  * outside packages/shared (the account server, the proxy Worker, the legal pages); they are
  * mirrored in SERVICE_TERMS below with the path each one comes from.
  */
+import { CREDIT_USD } from '@rediacc/shared/ai-credits';
 import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
 import {
   LARGE_MACHINE_PASS,
@@ -121,6 +122,12 @@ export const SERVICE_TERMS = {
     heavyPlans: ['BUSINESS', 'ENTERPRISE'],
   },
   aiCreditPlans: ['BUSINESS', 'ENTERPRISE'],
+  /**
+   * A credit lot expires 12 months after its grant unless set shorter, and the unused part of a
+   * lot can be refunded (private/account/src/services/ai-credits.service.ts DEFAULT_LOT_MONTHS,
+   * refundLot; PLAN-console-ai-credits.md D9). Credits are granted when an invoice is paid (RD3).
+   */
+  aiCreditLotMonths: 12,
   sla: { uptimePercent: 99.5, plans: ['PROFESSIONAL', 'BUSINESS', 'ENTERPRISE'] },
   /**
    * A lapsed subscription, by PLAN-pricing-billing-upgrade.md: R3, an invoice is due in 14 days
@@ -157,15 +164,21 @@ export type RowId =
   | 'ai'
   | 'offline'
   | 'sla'
-  | 'grace';
+  | 'grace'
+  | 'byoServers'
+  | 'byoBackup'
+  | 'byoAiKey'
+  | 'byoGpu';
 
 /** The fold's sections and their rows, before the staircase order. */
-export type FoldSection = 'usage' | 'backup' | 'console' | 'access' | 'service';
+export type FoldSection = 'usage' | 'byo' | 'backup' | 'console' | 'access' | 'service';
 const FOLD_SECTION_ROWS: Readonly<Record<FoldSection, readonly RowId[]>> = {
   usage: ['machines', 'repositories', 'repoSize', 'setups', 'users', 'cpus', 'passes'],
+  // Bring your own: what the customer supplies and Rediacc never meters or charges for.
+  byo: ['byoServers', 'byoGpu', 'byoBackup', 'byoAiKey', 'orgSso'],
   backup: ['backupStorage', 'destinations', 'retention', 'window', 'forensics'],
   console: ['agents', 'console', 'ai'],
-  access: ['orgSso', 'domainsJit', 'auditLog', 'ssoDirectory'],
+  access: ['domainsJit', 'auditLog', 'ssoDirectory'],
   service: ['grace', 'offline', 'sla'],
 };
 
@@ -195,6 +208,7 @@ const staircase = (rows: readonly RowId[]): readonly RowId[] =>
   [...rows].sort((a, b) => firstTier(a) - firstTier(b));
 export const FOLD_SECTIONS: Readonly<Record<FoldSection, readonly RowId[]>> = {
   usage: staircase(FOLD_SECTION_ROWS.usage),
+  byo: staircase(FOLD_SECTION_ROWS.byo),
   backup: staircase(FOLD_SECTION_ROWS.backup),
   console: staircase(FOLD_SECTION_ROWS.console),
   access: staircase(FOLD_SECTION_ROWS.access),
@@ -239,6 +253,10 @@ export type Fact =
   | { kind: 'unpaidGrace'; days: number }
   | { kind: 'eligibilityEnds' }
   | { kind: 'restoreDays'; days: number }
+  | { kind: 'anyS3' }
+  | { kind: 'keyConsole' }
+  | { kind: 'keyLocal' }
+  | { kind: 'noRediaccCharge' }
   | { kind: 'lines'; lines: Fact[] };
 
 export interface RetentionPart {
@@ -414,7 +432,7 @@ export function factFor(row: RowId, column: ColumnId): Fact {
     case 'agents':
       // Hosted MCP runs in the console's container and follows its plan; the local `rdc mcp` runs everywhere.
       if (!hasConsole(code)) return { kind: 'localMcp' };
-      return lines({ kind: 'hostedAgents', minutes: consoleMinutes(column) }, { kind: 'localMcp' });
+      return lines({ kind: 'localMcp' }, { kind: 'hostedAgents', minutes: consoleMinutes(column) });
     case 'ai': {
       if (!hasConsole(code)) return { kind: 'notIncluded' };
       const credits = (SERVICE_TERMS.aiCreditPlans as readonly PlanCode[]).includes(code);
@@ -437,6 +455,22 @@ export function factFor(row: RowId, column: ColumnId): Fact {
       if (isFreePro) return lines({ kind: 'eligibilityEnds' }, restore);
       return lines({ kind: 'unpaidGrace', days: SERVICE_TERMS.lapse.unpaidGraceDays }, restore);
     }
+    case 'byoServers':
+      // Rediacc runs on the customer's own machines on every plan; it hosts none of them.
+      return { kind: 'included' };
+    case 'byoGpu':
+      // PLAN-sma-onprem-ai.md: `rdc server install --ai` sizes a catalog model to the GPU's free
+      // VRAM (AI_MODE in the Rediaccfile), offline bundles included. The plan gates no tier.
+      return { kind: 'included' };
+    case 'byoBackup':
+      // Any S3-compatible bucket, never metered by size (backup-store-registry.ts
+      // backupStoreMetersBytes); the Free license has no account, so its backups stay local.
+      return isFree ? { kind: 'localOnly' } : { kind: 'anyS3' };
+    case 'byoAiKey':
+      // PLAN-console-ai-providers.md D4: ten provider presets, the key a secret of the
+      // customer's config that the account Worker never sees, so Rediacc never charges for it.
+      if (!hasConsole(code)) return lines({ kind: 'keyLocal' }, { kind: 'noRediaccCharge' });
+      return lines({ kind: 'keyConsole' }, { kind: 'keyLocal' }, { kind: 'noRediaccCharge' });
     case 'orgSso':
       return flag(PLAN_FEATURES[code].orgSso);
     case 'auditLog':
@@ -595,6 +629,14 @@ export function renderFact(fact: Fact, t: Translate, f: Formatters): string {
       return t(`${V}.eligibilityEnds`);
     case 'restoreDays':
       return t(`${V}.restoreDays`, { days: f.number(fact.days) });
+    case 'anyS3':
+      return t(`${V}.anyS3`);
+    case 'keyConsole':
+      return t(`${V}.keyConsole`);
+    case 'keyLocal':
+      return t(`${V}.keyLocal`);
+    case 'noRediaccCharge':
+      return t(`${V}.noRediaccCharge`);
     case 'lines':
       return fact.lines.map((line) => renderFact(line, t, f)).join('; ');
   }
@@ -697,7 +739,13 @@ export function rowLabel(row: RowId, t: Translate, f: Formatters): { label: stri
     window: () => ({ label: t(`${R}.window.label`), tip: t(`${R}.window.tip`) }),
     console: () => ({ label: t(`${R}.console.label`), tip: t(`${R}.console.tip`) }),
     agents: () => ({ label: t(`${R}.agents.label`), tip: t(`${R}.agents.tip`) }),
-    ai: () => ({ label: t(`${R}.ai.label`), tip: t(`${R}.ai.tip`) }),
+    ai: () => ({
+      label: t(`${R}.ai.label`),
+      tip: t(`${R}.ai.tip`, {
+        usd: f.number(CREDIT_USD),
+        months: f.number(SERVICE_TERMS.aiCreditLotMonths),
+      }),
+    }),
     orgSso: () => ({ label: t(`${R}.orgSso.label`), tip: t(`${R}.orgSso.tip`) }),
     domainsJit: () => ({ label: t(`${R}.domainsJit.label`), tip: t(`${R}.domainsJit.tip`) }),
     auditLog: () => ({ label: t(`${R}.auditLog.label`), tip: t(`${R}.auditLog.tip`) }),
@@ -707,6 +755,10 @@ export function rowLabel(row: RowId, t: Translate, f: Formatters): { label: stri
     }),
     offline: () => ({ label: t(`${R}.offline.label`), tip: t(`${R}.offline.tip`) }),
     sla: () => ({ label: t(`${R}.sla.label`), tip: t(`${R}.sla.tip`) }),
+    byoServers: () => ({ label: t(`${R}.byoServers.label`), tip: t(`${R}.byoServers.tip`) }),
+    byoGpu: () => ({ label: t(`${R}.byoGpu.label`), tip: t(`${R}.byoGpu.tip`) }),
+    byoBackup: () => ({ label: t(`${R}.byoBackup.label`), tip: t(`${R}.byoBackup.tip`) }),
+    byoAiKey: () => ({ label: t(`${R}.byoAiKey.label`), tip: t(`${R}.byoAiKey.tip`) }),
     grace: () => ({
       label: t(`${R}.grace.label`),
       tip: t(`${R}.grace.tip`, {

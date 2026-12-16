@@ -47,7 +47,7 @@ const TEMPLATES: Record<string, string> = {
   atLeast: '{{n}} or more',
   gb: '{{n}} GB',
   tb: '{{n}} TB',
-  hosted: '{{size}} hosted',
+  hosted: '{{size}} Rediacc-hosted',
   unlimited: 'No limit',
   quoted: 'Set in your quote',
   included: 'Included',
@@ -70,15 +70,19 @@ const TEMPLATES: Record<string, string> = {
   noTimeLimit: 'No time limit',
   container: '{{vcpu}} vCPU, {{gib}} GiB container',
   containerUpTo: 'Up to {{vcpu}} vCPU, {{gib}} GiB container',
-  hostedAgents: 'Hosted: {{value}}',
-  localMcp: 'Local rdc mcp',
+  hostedAgents: 'Rediacc-hosted endpoint: {{value}}',
+  localMcp: 'Local (rdc mcp on your machine)',
   ownKey: 'Your own AI key',
-  credits: 'Rediacc AI credits, prepaid',
+  credits: 'Rediacc AI credits, prepaid by invoice',
   uptime: '{{percent}}% uptime',
   serviceCredits: 'Service credits if missed',
   unpaidGrace: 'Free plan {{days}} days after an unpaid due date',
   eligibilityEnds: 'Free plan when eligibility ends',
-  restoreDays: 'Hosted backups restorable for {{days}} days',
+  restoreDays: 'Rediacc-hosted backups restorable for {{days}} days',
+  anyS3: 'Any S3-compatible bucket, never metered',
+  keyConsole: 'In the console and AI agents',
+  keyLocal: 'In the local rdc mcp and CLI',
+  noRediaccCharge: 'No Rediacc charge for its use',
   'retention.latest': 'latest',
   'retention.daily': 'daily',
   'retention.weekly': 'weekly',
@@ -155,11 +159,11 @@ describe('the visible rows', () => {
     expect(lines('backupStorage', 'community')).toEqual(['Your own storage']);
     expect(lines('backupStorage', 'professional')).toEqual([
       'Your own storage',
-      `${PLAN_LIMITS.PROFESSIONAL.storageQuotaBytes / GIB} GB hosted per license`,
+      `${PLAN_LIMITS.PROFESSIONAL.storageQuotaBytes / GIB} GB Rediacc-hosted per license`,
     ]);
     expect(lines('backupStorage', 'professionalFree')).toEqual([
       'Your own storage',
-      `${FREE_PROFESSIONAL_LIMITS.storageQuotaBytes / GIB} GB hosted`,
+      `${FREE_PROFESSIONAL_LIMITS.storageQuotaBytes / GIB} GB Rediacc-hosted`,
     ]);
   });
 
@@ -213,7 +217,7 @@ describe('the fold', () => {
 
   it('keeps only rows a plan or the code backs, in a staircase per section', () => {
     const rows = Object.values(FOLD_SECTIONS).flat();
-    expect(rows).toHaveLength(22);
+    expect(rows).toHaveLength(26);
     for (const gone of ['permissionGroups', 'ceph', 'queue', 'advancedAnalytics', 'customBranding', 'prioritySupport', 'socialSignIn', 'phoneSupport', 'enterpriseSupport']) {
       expect(rows).not.toContain(gone);
     }
@@ -274,10 +278,13 @@ describe('the fold', () => {
     expect(lines('console', 'professionalFree')[0]).toBe('15 minutes a day');
     expect(lines('console', 'professional')).toEqual(['No time limit', '0.25 vCPU, 1 GiB container']);
     expect(lines('console', 'business')).toEqual(['No time limit', 'Up to 0.5 vCPU, 4 GiB container']);
-    expect(lines('agents', 'free')).toEqual(['Local rdc mcp']);
-    expect(lines('agents', 'community')).toEqual(['Hosted: 15 minutes a day', 'Local rdc mcp']);
+    expect(lines('agents', 'free')).toEqual(['Local (rdc mcp on your machine)']);
+    expect(lines('agents', 'community')).toEqual([
+      'Local (rdc mcp on your machine)',
+      'Rediacc-hosted endpoint: 15 minutes a day',
+    ]);
     expect(lines('ai', 'professional')).toEqual(['Your own AI key']);
-    expect(lines('ai', 'business')).toEqual(['Your own AI key', 'Rediacc AI credits, prepaid']);
+    expect(lines('ai', 'business')).toEqual(['Your own AI key', 'Rediacc AI credits, prepaid by invoice']);
   });
 
   it('commits uptime on the paid subscriptions only, and grants the grace period above the floor', () => {
@@ -288,10 +295,22 @@ describe('the fold', () => {
     expect(SUBSCRIPTION_CONFIG.degradedPlan).toBe('COMMUNITY');
     expect(lines('grace', 'professional')).toEqual([
       `Free plan ${SERVICE_TERMS.lapse.unpaidGraceDays} days after an unpaid due date`,
-      `Hosted backups restorable for ${SERVICE_TERMS.lapse.hostedRestoreDays} days`,
+      `Rediacc-hosted backups restorable for ${SERVICE_TERMS.lapse.hostedRestoreDays} days`,
     ]);
     expect(lines('grace', 'professionalFree')[0]).toBe('Free plan when eligibility ends');
     expect(words('grace', 'enterprise')).toBe('Set in your quote');
+  });
+});
+
+describe('bring your own', () => {
+  it('lists servers, GPU, backup storage, AI key and identity provider in one section', () => {
+    expect([...FOLD_SECTIONS.byo].sort()).toEqual(['byoAiKey', 'byoBackup', 'byoGpu', 'byoServers', 'orgSso']);
+    expect(FOLD_COLUMNS.map((col) => renderCell('byoServers', col, t, en).type)).toEqual(Array(6).fill('yes'));
+    expect(FOLD_COLUMNS.map((col) => renderCell('byoGpu', col, t, en).type)).toEqual(Array(6).fill('yes'));
+    expect(words('byoBackup', 'free')).toBe('Local storage only');
+    expect(words('byoBackup', 'community')).toBe('Any S3-compatible bucket, never metered');
+    expect(lines('byoAiKey', 'free')).toEqual(['In the local rdc mcp and CLI', 'No Rediacc charge for its use']);
+    expect(lines('byoAiKey', 'business')[0]).toBe('In the console and AI agents');
   });
 });
 

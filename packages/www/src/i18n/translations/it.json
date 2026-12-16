@@ -690,7 +690,7 @@
           "content": [
             "Il presente Accordo sul trattamento dei dati (\"DPA\") fa parte dei <a href=\"terms-of-service\">Termini di servizio</a> tra {{legalName}} (\"Rediacc\", il \"Responsabile del trattamento\") e il Cliente, quando il Cliente utilizza i Servizi come impresa e Rediacc tratta Dati Personali del Cliente per conto del Cliente. I termini definiti nei Termini di servizio hanno qui lo stesso significato. Il presente DPA è redatto in inglese; le traduzioni sono fornite solo per comodità e, in caso di difformità, prevale la versione inglese.",
             "Per i Dati Personali del Cliente, il Cliente è il titolare del trattamento (o un responsabile che agisce per il proprio titolare) e Rediacc è il responsabile del trattamento (o sub-responsabile). Per le registrazioni di Account, di fatturazione e di accettazione e per i Dati di Telemetria, Rediacc è titolare del trattamento autonomo, come descritto nell'<a href=\"privacy-policy\">Informativa sulla privacy</a>, e il presente DPA non si applica a tale trattamento.",
-            "Fatte salve le prove di network forensics descritte nella Sezione 4, che Rediacc riceve solo per un repository per il quale il Cliente attiva la forensics, Rediacc non tratta i Dati del Cliente presenti sui Dispositivi del Cliente. L'archiviazione cifrata delle configurazioni e i backup ospitati sono cifrati con chiavi che Rediacc non detiene; Rediacc conserva quindi tali blob ma non può leggerne il contenuto."
+            "Fatte salve le prove di network forensics descritte nella Sezione 4, che Rediacc riceve solo per un repository per il quale il Cliente attiva la forensics, Rediacc non tratta i Dati del Cliente presenti sui Dispositivi del Cliente. L'archiviazione cifrata delle configurazioni e i backup ospitati da Rediacc sono cifrati con chiavi che Rediacc non detiene; Rediacc conserva quindi tali blob ma non può leggerne il contenuto."
           ]
         },
         "definitions": {
@@ -715,7 +715,7 @@
           "id": "details",
           "title": "4. Dettagli del trattamento",
           "items": [
-            "<strong>Oggetto e finalità:</strong> fornitura della Piattaforma, compresi la gestione di Account e team, il rilascio delle licenze, l'archiviazione cifrata delle configurazioni, lo storage di backup ospitato e il supporto e, nei piani a pagamento in cui il Cliente lo attiva per un repository, le prove forensi di rete che servono alla sicurezza di quel repository e all'indagine sugli incidenti",
+            "<strong>Oggetto e finalità:</strong> fornitura della Piattaforma, compresi la gestione di Account e team, il rilascio delle licenze, l'archiviazione cifrata delle configurazioni, lo storage di backup ospitato da Rediacc e il supporto e, nei piani a pagamento in cui il Cliente lo attiva per un repository, le prove forensi di rete che servono alla sicurezza di quel repository e all'indagine sugli incidenti",
             "<strong>Durata:</strong> la durata dei Termini di servizio, più il periodo di cancellazione di cui alla Sezione 11",
             "<strong>Natura del trattamento:</strong> raccolta, archiviazione, trasmissione, consultazione e cancellazione",
             "<strong>Categorie di interessati:</strong> gli Utenti Autorizzati del Cliente, i membri del team invitati e i referenti dei partner e le persone i cui indirizzi di rete compaiono nei record di flusso di rete di un repository, come i client che si collegano a un servizio gestito dal Cliente",
@@ -740,7 +740,7 @@
             "Rediacc adotta misure tecniche e organizzative adeguate ai sensi dell'articolo 32 del GDPR, tra cui:"
           ],
           "items": [
-            "cifratura in transito (TLS 1.2 o successivo) e a riposo, e cifratura lato client dell'archiviazione delle configurazioni e dei backup ospitati con chiavi che Rediacc non detiene",
+            "cifratura in transito (TLS 1.2 o successivo) e a riposo, e cifratura lato client dell'archiviazione delle configurazioni e dei backup ospitati da Rediacc con chiavi che Rediacc non detiene",
             "accesso ai sistemi di produzione limitato al personale autorizzato, con autenticazione a più fattori",
             "separazione logica dei dati dei clienti e archiviazione regionale dei dati",
             "registrazione e monitoraggio dei sistemi di produzione, e verifica periodica delle misure di sicurezza"
@@ -753,7 +753,7 @@
             "Il Cliente autorizza Rediacc a incaricare Sub-responsabili. Rediacc impone a ciascun Sub-responsabile obblighi di protezione dei dati non meno protettivi di quelli del presente DPA e resta responsabile dell'operato dei propri Sub-responsabili. I Sub-responsabili attuali sono:"
           ],
           "items": [
-            "<strong>Cloudflare, Inc.</strong> (Stati Uniti; rete globale): hosting del portale account e dell'API (Workers), del database degli account (D1), dello storage di backup ospitato e di oggetti (R2), distribuzione dei contenuti e DNS, e protezione dai bot sui moduli (Turnstile)",
+            "<strong>Cloudflare, Inc.</strong> (Stati Uniti; rete globale): hosting del portale account e dell'API (Workers), del database degli account (D1), dello storage di backup ospitato da Rediacc e dello storage di oggetti (R2), distribuzione dei contenuti e DNS, e protezione dai bot sui moduli (Turnstile)",
             "<strong>Amazon Web Services, Inc.</strong> (Amazon Simple Email Service, nella regione AWS che serve la regione dell'account del Cliente): recapito di email transazionali come link di accesso, avvisi e fatture",
             "<strong>Hostinger</strong> (server virtuali nell'Unione Europea): hosting dell'endpoint di telemetria e osservabilità (<code>otlp.rediacc.io</code>) che riceve i Dati di Telemetria e i log del servizio"
           ],
@@ -2461,6 +2461,7 @@
           "repositories": "Repository",
           "setups": "Setup server al mese",
           "unlimited": "Illimitato",
+          "fairUse": "Uso corretto: {{n}} nuove licenze per rete ogni {{hours}} ore",
           "users": "Utenti"
         },
         "org": {
@@ -2472,33 +2473,115 @@
         },
         "quote": {
           "captcha": "Completa prima il controllo di sicurezza.",
+          "consentShare": "Condividi questo preventivo e i miei dati di contatto con un partner certificato della mia zona, così che possa inviarmi un'offerta.",
           "company": "Azienda",
-          "consentEmail": "Inviatemi questo preventivo via e-mail",
-          "consentPartner": "Condividi questa richiesta con un partner certificato della mia zona, indicato insieme al mio preventivo. Il partner riceve il nome della mia azienda e il dominio della mia e-mail, come titolare del trattamento autonomo.",
-          "consentContact": "Condividi anche il mio nome e il mio indirizzo e-mail con quel partner, così che possa contattarmi riguardo a questo preventivo.",
-          "description": "Il preventivo non è vincolante, è in USD IVA esclusa e mantiene il prezzo per 30 giorni. I partner certificati fissano i propri prezzi e possono offrirne di più bassi.",
-          "direct": "Acquista direttamente a prezzo di listino",
           "download": "Scarica il preventivo in PDF",
-          "email": "E-mail",
           "error": "Non è stato possibile creare il preventivo. Controlla i dati e riprova.",
-          "heading": "Richiedi un’offerta a un partner",
-          "name": "Nome",
           "number": "Preventivo {{number}}, valido fino al {{date}}.",
-          "partner": "Condiviso con {{partner}}.",
-          "submit": "Richiedi un’offerta a un partner",
           "working": "Preparazione del preventivo"
         },
+        "termSave": "risparmi il {{pct}}%",
+        "stepper": {
+          "decrease": "Una licenza in meno",
+          "increase": "Una licenza in più"
+        },
+        "qualify": {
+          "summary": "Puoi averlo gratis?",
+          "intro": "Professional è gratuito per privati, istruzione, progetti non commerciali e open source, e per organizzazioni con meno di 50 addetti e meno di 500.000 USD tra ricavi e finanziamenti.",
+          "orgHint": "Per un'organizzazione, seleziona ciò che vale:"
+        },
+        "more": {
+          "summary": "Altri dettagli"
+        },
+        "reasons": {
+          "account": {
+            "machines": "Ti servono {{needed}} macchine in contemporanea; la Licenza gratuita consente {{allowed}} nuove licenze per rete ogni {{hours}} ore.",
+            "users": "Ti servono {{needed}} utenti; la Licenza gratuita è per una sola persona.",
+            "repositories": "Ti servono {{needed}} repository; la Licenza gratuita ne copre fino a {{perMachine}} per macchina."
+          },
+          "limit": {
+            "machines": "Ti servono {{needed}} licenze; {{plan}} ne copre fino a {{allowed}}.",
+            "users": "Ti servono {{needed}} utenti; {{plan}} ne copre fino a {{allowed}}.",
+            "repositories": "Ti servono {{needed}} repository; {{plan}} ne copre fino a {{allowed}}.",
+            "cpus": "La tua macchina più grande ha {{needed}} CPU; {{plan}} ne copre fino a {{allowed}}.",
+            "setups": "Ti servono {{needed}} setup di server al mese; {{plan}} ne copre fino a {{allowed}}."
+          },
+          "limitOne": {
+            "machines": "Ti servono {{needed}} licenze; {{plan}} copre una sola macchina.",
+            "users": "Ti servono {{needed}} utenti; {{plan}} è per un solo utente.",
+            "repositories": "Ti servono {{needed}} repository; {{plan}} ne copre uno solo."
+          },
+          "notEligible": {
+            "unspecified": "Professional è gratuito se hai i requisiti: indica per chi è per verificarlo.",
+            "government": "Professional non è gratuito per gli enti pubblici.",
+            "staff": "Professional è gratuito per le organizzazioni con meno di 50 addetti: seleziona la casella se è il tuo caso.",
+            "revenue": "Professional è gratuito per le organizzazioni con meno di 500.000 USD tra ricavi e finanziamenti: seleziona la casella se è il tuo caso."
+          },
+          "qualify": {
+            "individual": "Hai i requisiti: Professional è gratuito per i privati.",
+            "noncommercial": "Hai i requisiti: Professional è gratuito per i progetti non commerciali.",
+            "education": "Hai i requisiti: Professional è gratuito per l'istruzione.",
+            "oss": "Hai i requisiti: Professional è gratuito per i progetti open source.",
+            "organization": "Hai i requisiti: Professional è gratuito per le organizzazioni con meno di 50 addetti e meno di 500.000 USD tra ricavi e finanziamenti."
+          },
+          "enterpriseMinimum": "Enterprise parte da {{allowed}} licenze; la stima è calcolata su questo minimo."
+        },
+        "cta": {
+          "offer": "Ricevi questo prezzo come offerta di un partner",
+          "request": "Richiedi un'offerta a un partner",
+          "buyDirect": "Acquista direttamente nel tuo account",
+          "createAccount": "Crea un account gratuito",
+          "installCli": "Installa la CLI",
+          "startup": "Candidati al programma Startup"
+        },
+        "offer": {
+          "recap": "{{plan}} con {{licenses}}, {{term}}: {{price}}",
+          "licenseOne": "1 licenza",
+          "licenseMany": "{{n}} licenze",
+          "email": "Email di lavoro",
+          "submit": "Inviami l'offerta e il PDF",
+          "micro": "Non vincolante. Prezzo garantito per 30 giorni. Nessuna chiamata commerciale, salvo tua richiesta. Un partner certificato risponde via email.",
+          "privacy": "Usati solo per questo preventivo. Puoi revocare il consenso in qualsiasi momento scrivendo via email al nostro contatto per la privacy.",
+          "privacyLink": "Informativa sulla privacy",
+          "done": {
+            "heading": "Il tuo preventivo è pronto",
+            "nextPartner": "Ti abbiamo inviato il PDF via email. {{partner}}, un partner certificato della tua zona, ti invierà un'offerta via email.",
+            "nextNoPartner": "Ti abbiamo inviato il PDF via email. Nessun partner certificato serve ancora la tua zona, quindi non abbiamo condiviso nulla; puoi acquistare direttamente nel tuo account.",
+            "nextDirect": "Ti abbiamo inviato il PDF via email. Non abbiamo condiviso nulla con alcun partner."
+          }
+        },
+        "bar": {
+          "details": "Dettagli"
+        },
         "result": {
-          "custom": "Enterprise: crea un preventivo qui sotto",
           "customEstimate": "Circa {{price}} all’anno a prezzo di listino",
           "error": "La stima non è disponibile al momento. Riprova tra un attimo.",
-          "free": "Gratis",
+          "plan": {
+            "FREE": "Licenza gratuita (senza account)"
+          },
+          "amount": "{{price}} / {{unit}}",
+          "unitYear": "anno",
+          "unitMonth": "mese",
+          "breakdownAnnual": "{{perLicense}} per licenza, circa {{perMonth}} per licenza al mese",
+          "breakdownMonthly": "{{perLicense}} per licenza al mese",
+          "saving": "Risparmi {{amount}} all'anno rispetto alla fatturazione mensile",
+          "savingHint": "Paga annualmente e risparmia il {{pct}}%",
+          "startupNote": "Programma Startup: {{pct}}% di sconto per i primi {{months}} mesi, poi prezzo di listino",
+          "listPrice": "Prezzo di listino",
+          "freeLicense": "{{price}}, senza registrazione",
+          "freeAccount": "{{price}}, senza dati di pagamento",
+          "freeProfessional": "{{price}}, hai i requisiti per Professional gratuito",
+          "freeProfessionalNote": "Gratuito finché hai i requisiti, per 12 mesi alla volta, rinnovabile. I requisiti possono essere verificati in seguito.",
+          "includes": "Include",
+          "why": "Perché questo piano",
+          "assumes": "Ipotesi: {{cpus}} CPU, {{users}}, {{repositories}}.",
+          "edit": "Modifica",
+          "usersOne": "1 utente",
+          "usersMany": "{{n}} utenti",
+          "reposOne": "1 solo repository",
+          "reposMany": "{{n}} repository",
           "heading": "Il tuo piano",
-          "list": "{{price}} al {{period}}",
-          "loading": "Calcolo in corso",
-          "perMonth": "mese",
-          "perYear": "anno",
-          "startup": "{{price}} al {{period}} per {{months}} mesi, poi prezzo di listino"
+          "loading": "Calcolo in corso"
         },
         "terms": {
           "monthly": "Mensile",
@@ -2506,12 +2589,10 @@
           "y2": "2 anni",
           "y3": "3 anni"
         },
-        "tiers": {
-          "FREE": "Licenza gratuita"
-        }
+        "tiers": {}
       },
       "table": {
-        "caption": "Piani Rediacc a confronto: macchine, repository, dimensione dei repository, setup di server, utenti e backup ospitato",
+        "caption": "Piani Rediacc a confronto: macchine, repository, dimensione dei repository, setup di server, utenti e storage di backup",
         "groups": {
           "free": "Gratuiti",
           "paid": "A pagamento",
@@ -2545,7 +2626,7 @@
         },
         "allPlansInclude": "Ogni piano include repository cifrati, copie istantanee dei sistemi in esecuzione e ripristini dagli snapshot.",
         "qualify": {
-          "body": "{{price}} per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi): {{users}} utenti, {{repositories}} repository, {{setups}} setup al mese, {{storage}} di backup ospitato; 12 mesi, rinnovabile.",
+          "body": "{{price}} per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi): {{users}} utenti, {{repositories}} repository, {{setups}} setup al mese, {{storage}} di storage di backup ospitato da Rediacc; 12 mesi, rinnovabile.",
           "cta": "Verifica se hai i requisiti",
           "short": "Gratuito se hai i requisiti"
         },
@@ -2568,7 +2649,8 @@
             "backup": "Copie di backup",
             "access": "Accesso e autenticazione",
             "console": "Console e IA",
-            "service": "Servizio e licenze"
+            "service": "Servizio e licenze",
+            "byo": "Usa i tuoi"
           }
         },
         "rows": {
@@ -2617,7 +2699,7 @@
             "tip": "Una traccia di chi ha fatto cosa nell'account, per revisioni e conformità."
           },
           "orgSso": {
-            "label": "Single sign-on (SSO) per l'organizzazione",
+            "label": "Il tuo identity provider (SSO)",
             "tip": "I membri del team accedono con l'identity provider aziendale (OIDC) invece che con password separate."
           },
           "domainsJit": {
@@ -2641,24 +2723,40 @@
             "tip": "Ogni snapshot di questo periodo recente viene conservato, così un ripristino può tornare a qualsiasi momento al suo interno."
           },
           "console": {
-            "label": "Console nel browser e chat IA (ospitate)",
-            "tip": "Esegue i comandi rdc e la chat IA in un container ospitato da Rediacc, direttamente dal browser. Separata dall'account web gratuito."
+            "label": "Console e chat IA ospitate da Rediacc",
+            "tip": "Esegue i comandi rdc e la chat IA dal browser, in un container eseguito da Rediacc. Separata dall'account web gratuito."
           },
           "agents": {
             "label": "Agenti IA (MCP)",
-            "tip": "Permette agli agenti IA di gestire Rediacc. Il server ospitato segue il piano della console; rdc mcp in locale funziona con ogni piano."
+            "tip": "Permette agli agenti IA di gestire Rediacc: rdc mcp in locale su ogni piano, e un endpoint ospitato da Rediacc che segue il piano della console."
           },
           "ai": {
             "label": "Modelli IA per la console",
-            "tip": "La chat della console usa la tua chiave del provider IA su ogni piano con console; Business ed Enterprise possono anche acquistare crediti Rediacc prepagati."
+            "tip": "La tua chiave del provider IA su ogni piano con console. Business ed Enterprise possono usare anche i modelli forniti da Rediacc senza chiave: crediti acquistati con fattura, 1 credito = {{usd}} USD, validi {{months}} mesi, credito inutilizzato rimborsabile; si applicano limiti giornalieri e per conversazione."
           },
           "sla": {
             "label": "Impegno di disponibilità",
-            "tip": "Un impegno di disponibilità mensile del 99.5% per portale account e API sui piani a pagamento, con crediti di servizio se non viene rispettato. La console ospitata e i backup ospitati sono forniti al meglio delle possibilità."
+            "tip": "Un impegno di disponibilità mensile del 99.5% per portale account e API sui piani a pagamento, con crediti di servizio se non viene rispettato. La console e lo storage di backup ospitati da Rediacc sono forniti al meglio delle possibilità."
           },
           "grace": {
             "label": "Se un abbonamento scade",
             "tip": "I server in esecuzione continuano a funzionare. Una fattura non pagata scade dopo {{due}} giorni; {{grace}} giorni dopo l'account prosegue con il piano Gratuito."
+          },
+          "byoServers": {
+            "label": "I tuoi server",
+            "tip": "Rediacc gira sulle tue macchine, in qualsiasi cloud o on-premise, con ogni piano. Rediacc non ospita mai i tuoi server."
+          },
+          "byoGpu": {
+            "label": "La tua GPU per l'IA locale",
+            "tip": "Esegui modelli IA sulla tua GPU NVIDIA: rdc server install --ai sceglie un modello del catalogo, come Gemma, in base alla VRAM libera. Pacchetti offline inclusi."
+          },
+          "byoBackup": {
+            "label": "Il tuo storage di backup",
+            "tip": "Esegui i backup su qualsiasi bucket compatibile S3 di tua proprietà. La sua dimensione non viene mai conteggiata; la riga Destinazioni di backup indica quanti puoi aggiungerne."
+          },
+          "byoAiKey": {
+            "label": "La tua chiave IA",
+            "tip": "Usa la tua chiave di Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, di un gateway IA o di LiteLLM. Rediacc non vede mai la chiave e non addebita nulla per il suo uso."
           }
         },
         "values": {
@@ -2689,7 +2787,7 @@
           },
           "freeRepositoriesTip": "Una licenza gratuita per repository, da {{gb}} GB ciascuno.",
           "days": "{{days}} giorni",
-          "hosted": "{{size}} ospitati",
+          "hosted": "{{size}} ospitati da Rediacc",
           "notApplicable": "Non applicabile",
           "localOnly": "Solo storage locale",
           "defaultDays": "{{days}} giorni di default",
@@ -2697,17 +2795,21 @@
           "minutesPerDay": "{{n}} minuti al giorno",
           "noTimeLimit": "Nessun limite di tempo",
           "container": "Container da {{vcpu}} vCPU e {{gib}} GiB",
-          "hostedAgents": "Ospitato: {{value}}",
-          "localMcp": "rdc mcp in locale",
+          "hostedAgents": "Endpoint ospitato da Rediacc: {{value}}",
+          "localMcp": "In locale (rdc mcp sulla tua macchina)",
           "ownKey": "La tua chiave IA",
-          "credits": "Crediti IA Rediacc, prepagati",
+          "credits": "Crediti IA Rediacc, prepagati con fattura",
           "uptime": "Disponibilità del {{percent}}%",
           "serviceCredits": "Crediti di servizio se non rispettato",
           "passPrice": "{{monthly}}/mese o {{annual}}/anno",
           "containerUpTo": "Container fino a {{vcpu}} vCPU e {{gib}} GiB",
           "unpaidGrace": "Piano Gratuito {{days}} giorni dopo una scadenza non pagata",
           "eligibilityEnds": "Piano Gratuito quando perdi i requisiti",
-          "restoreDays": "Backup ospitati ripristinabili per {{days}} giorni"
+          "restoreDays": "Backup ospitati da Rediacc ripristinabili per {{days}} giorni",
+          "anyS3": "Qualsiasi bucket compatibile S3, mai conteggiato",
+          "keyConsole": "Nella console e negli agenti IA",
+          "keyLocal": "In rdc mcp in locale e nella CLI",
+          "noRediaccCharge": "Nessun addebito Rediacc per l'uso"
         },
         "bestForTip": "A chi si adatta meglio ciascun piano. Chiunque può scegliere qualsiasi piano i cui limiti siano adatti.",
         "trustLine": {
@@ -2718,7 +2820,9 @@
         "payLess": {
           "heading": "Come pagare meno",
           "accountLink": "Oppure verifica nel tuo account"
-        }
+        },
+        "hostedFootnote": "Ospitato da Rediacc = eseguito da Rediacc sulla nostra infrastruttura. I tuoi server girano sempre sulla tua.",
+        "byoLine": "Usa i tuoi server, il tuo storage di backup, la tua chiave IA, la tua GPU e il tuo identity provider: Rediacc non li conteggia né li fa mai pagare."
       },
       "faq": {
         "heading": "Domande frequenti",
@@ -2732,7 +2836,7 @@
             "question": "Come funziona la fatturazione?"
           },
           {
-            "answer": "Se disdici un piano a pagamento, le sue funzionalità restano fino alla fine del periodo di fatturazione, poi l'account passa al piano Gratuito, oppure a Professional gratuito finché i requisiti sono validi. I repository continuano a funzionare per tutto il tempo. I backup ospitati non creano nuove copie e restano ripristinabili e scaricabili per 30 giorni, con email di promemoria, prima di essere eliminati.",
+            "answer": "Se disdici un piano a pagamento, le sue funzionalità restano fino alla fine del periodo di fatturazione, poi l'account passa al piano Gratuito, oppure a Professional gratuito finché i requisiti sono validi. I repository continuano a funzionare per tutto il tempo. I backup ospitati da Rediacc non creano nuove copie e restano ripristinabili e scaricabili per 30 giorni, con email di promemoria, prima di essere eliminati.",
             "question": "Cosa succede se disdico?"
           },
           {
@@ -2749,7 +2853,7 @@
           },
           {
             "question": "Che differenza c'è tra Professional gratuito e il programma Startup?",
-            "answer": "Professional gratuito non costa nulla. È pensato per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi). I requisiti sono autocertificati, attivi subito e da rinnovare ogni 12 mesi, e il piano ha limiti propri: 10 utenti, 25 repository, 500 setup al mese e 25 GB di backup ospitato. Il programma Startup è per aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business a pagamento, con tutti i loro limiti, per 24 mesi, poi prezzo di listino. Ogni candidatura viene esaminata da una persona."
+            "answer": "Professional gratuito non costa nulla. È pensato per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi). I requisiti sono autocertificati, attivi subito e da rinnovare ogni 12 mesi, e il piano ha limiti propri: 10 utenti, 25 repository, 500 setup al mese e 25 GB di storage di backup ospitato da Rediacc. Il programma Startup è per aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business a pagamento, con tutti i loro limiti, per 24 mesi, poi prezzo di listino. Ogni candidatura viene esaminata da una persona."
           },
           {
             "question": "Cosa succede dopo i 24 mesi del programma Startup?",
@@ -2787,7 +2891,7 @@
       },
       "plans": {
         "business": {
-          "description": "Repository più grandi, fino a 39 licenze, single sign-on obbligatorio e una console ospitata più potente.",
+          "description": "Repository più grandi, fino a 39 licenze, single sign-on obbligatorio e una console ospitata da Rediacc più potente.",
           "name": "Business"
         },
         "enterprise": {
@@ -2808,7 +2912,7 @@
           "name": "Licenza gratuita"
         },
         "professional": {
-          "description": "Backup ospitato, single sign-on aziendale e fino a 5 licenze per piccoli team.",
+          "description": "Storage di backup ospitato da Rediacc, single sign-on aziendale e fino a 5 licenze per piccoli team.",
           "name": "Professional"
         }
       },
@@ -4550,7 +4654,7 @@
           "title": "1. Ambito di applicazione",
           "content": [
             "Il presente Accordo sul livello di servizio (\"SLA\") fa parte dei <a href=\"terms-of-service\">Termini di servizio</a> tra {{legalName}} (\"Rediacc\") e i Clienti con un Abbonamento a pagamento (Professional, Business o Enterprise, salvo che il Modulo d'Ordine stabilisca condizioni diverse). Non si applica alla Licenza gratuita, al piano Gratuito, alle prove né alle funzionalità sperimentali. Il presente SLA è redatto in inglese; le traduzioni sono fornite solo per comodità e, in caso di difformità, prevale la versione inglese.",
-            "Lo SLA copre la disponibilità del portale account e dell'API account nella regione del Cliente (il \"Servizio Coperto\"). Non copre mai i Dispositivi, i Repository o le reti del Cliente né il Software On-Premise che vi opera, che funzionano indipendentemente dal Servizio Coperto: i Repository in esecuzione continuano a funzionare mentre il Servizio Coperto non è disponibile. La console ospitata (la console del browser e la chat IA che eseguono comandi in un container ospitato) e lo storage di backup ospitato sono forniti con sforzi commercialmente ragionevoli, ma non fanno parte del Servizio Coperto."
+            "Lo SLA copre la disponibilità del portale account e dell'API account nella regione del Cliente (il \"Servizio Coperto\"). Non copre mai i Dispositivi, i Repository o le reti del Cliente né il Software On-Premise che vi opera, che funzionano indipendentemente dal Servizio Coperto: i Repository in esecuzione continuano a funzionare mentre il Servizio Coperto non è disponibile. I Servizi Ospitati sono forniti con sforzi commercialmente ragionevoli, ma non fanno parte del Servizio Coperto."
           ]
         },
         "definitions": {
@@ -4558,6 +4662,7 @@
           "title": "2. Definizioni",
           "items": [
             "<strong>\"Indisponibilità\"</strong> indica un periodo di almeno cinque (5) minuti consecutivi durante il quale il Servizio Coperto restituisce errori del server, o non risponde, ad almeno il cinque per cento delle richieste valide, come misurato dal monitoraggio di Rediacc.",
+            "<strong>\"Servizi Ospitati\"</strong> indica la console e lo storage di backup che Rediacc eroga dalla propria infrastruttura, esclusi il Software On-Premise e qualsiasi elemento in esecuzione sui Dispositivi del Cliente.",
             "<strong>\"Percentuale di Disponibilità Mensile\"</strong> indica il totale dei minuti di un mese di calendario meno i minuti di Indisponibilità, diviso per il totale dei minuti di quel mese, esclusi i minuti degli eventi di cui alla Sezione 5.",
             "<strong>\"Corrispettivo Mensile\"</strong> indica il corrispettivo pagato per l'Abbonamento per il mese interessato (per la fatturazione annuale, un dodicesimo del corrispettivo annuale).",
             "<strong>\"Credito di Servizio\"</strong> indica un credito, calcolato come percentuale del Corrispettivo Mensile, applicato ai corrispettivi futuri."
@@ -9501,8 +9606,8 @@
           "title": "13. Dati del Cliente, cifratura e backup",
           "content": [
             "<strong>I Dati del Cliente sono vostri.</strong> I Dati del Cliente restano sui Dispositivi che controllate, cifrati con credenziali che solo voi possedete. Rediacc non ha accesso ai Dati del Cliente a riposo e non vi accede, non li utilizza né li condivide, salvo quanto strettamente necessario per fornire i Servizi da voi richiesti.",
-            "Il Software On-Premise utilizza la cifratura dell'intero disco LUKS per i dati dei Repository, e l'archiviazione cifrata delle configurazioni e i backup ospitati sono cifrati con chiavi derivate sui vostri dispositivi (cifratura zero-knowledge). <strong>Rediacc non può leggere, reimpostare né recuperare queste chiavi. Perdere le vostre credenziali di cifratura, la password principale, le passkey e i codici di ripristino significa perdere i dati che proteggono, e Rediacc non può ripristinarli.</strong>",
-            "<strong>I backup sono una vostra responsabilità.</strong> Siete responsabili di mantenere backup aggiornati dei vostri Dati del Cliente e della vostra Configurazione, che usiate o meno lo storage di backup ospitato. Lo storage di backup ospitato, quando incluso nel vostro piano, è uno strumento per aiutarvi in questo e non una garanzia che i dati possano essere ripristinati.",
+            "Il Software On-Premise utilizza la cifratura dell'intero disco LUKS per i dati dei Repository, e l'archiviazione cifrata delle configurazioni e i backup ospitati da Rediacc sono cifrati con chiavi derivate sui vostri dispositivi (cifratura zero-knowledge). <strong>Rediacc non può leggere, reimpostare né recuperare queste chiavi. Perdere le vostre credenziali di cifratura, la password principale, le passkey e i codici di ripristino significa perdere i dati che proteggono, e Rediacc non può ripristinarli.</strong>",
+            "<strong>I backup sono una vostra responsabilità.</strong> Siete responsabili di mantenere backup aggiornati dei vostri Dati del Cliente e della vostra Configurazione, che usiate o meno lo storage di backup ospitato da Rediacc. Lo storage di backup ospitato da Rediacc, quando incluso nel vostro piano, è uno strumento per aiutarvi in questo e non una garanzia che i dati possano essere ripristinati.",
             "Alla chiusura di un Account, Rediacc fornisce su richiesta, entro trenta (30) giorni, una copia dei dati dell'Account; essi vengono poi eliminati dai sistemi attivi. I Dati del Cliente presenti sui vostri Dispositivi non sono toccati dalla chiusura. Ai sensi del Data Act dell'UE (Regolamento 2023/2854), potete cambiare fornitore o passare a una configurazione interamente self-hosted, Rediacc fornisce su richiesta i dati dell'Account in un formato leggibile da dispositivo automatico, e Rediacc offre un'assistenza ragionevole per un massimo di trenta (30) giorni dopo la richiesta."
           ]
         },
@@ -9534,7 +9639,7 @@
             "<strong>\"Dispositivo\"</strong> indica un server o una macchina virtuale di proprietà del Cliente o da lui controllata, su cui è installato il Renet Agent.",
             "<strong>\"Software On-Premise\"</strong> indica il software installato sull'infrastruttura del Cliente, compresi la CLI e il Renet Agent.",
             "<strong>\"Modulo d'Ordine\"</strong> indica un documento d'ordine per un Abbonamento Enterprise che richiama i presenti Termini.",
-            "<strong>\"Piattaforma\"</strong> indica il portale account di Rediacc, la sua API e qualsiasi servizio ospitato nel cloud fornito da Rediacc.",
+            "<strong>\"Piattaforma\"</strong> indica il portale account di Rediacc, la sua API e qualsiasi servizio ospitato da Rediacc sulla propria infrastruttura.",
             "<strong>\"Renet Agent\"</strong> indica l'agente lato server di Rediacc che opera sui Dispositivi per gestire lo storage cifrato, l'orchestrazione dei container e le operazioni infrastrutturali.",
             "<strong>\"Repository\"</strong> indica un'applicazione isolata gestita dal Renet Agent, composta da un'immagine disco cifrata, un daemon Docker dedicato e i container associati.",
             "<strong>\"Servizi\"</strong> indica, complessivamente, il Software On-Premise, la Piattaforma, la Documentazione e qualsiasi servizio correlato fornito da Rediacc.",
@@ -9682,7 +9787,7 @@
             "freeLicense": {
               "title": "6.1 Licenza gratuita",
               "content": [
-                "Qualsiasi Dispositivo può ottenere una Licenza gratuita per un Repository tramite la CLI senza un Account. Una Licenza gratuita copre un Repository fino a 3 GB, è valida 48 ore e può essere rinnovata gratuitamente. Non include storage di backup ospitato. Il rilascio è limitato per Dispositivo e per indirizzo di rete per prevenire abusi. Una Licenza gratuita è fornita ai sensi della Sezione 10 e non comporta alcuna garanzia né impegno di servizio."
+                "Qualsiasi Dispositivo può ottenere una Licenza gratuita per un Repository tramite la CLI senza un Account. Una Licenza gratuita copre un Repository fino a 3 GB, è valida 48 ore e può essere rinnovata gratuitamente. Non include storage di backup ospitato da Rediacc. Il rilascio è limitato per Dispositivo e per indirizzo di rete per prevenire abusi. Una Licenza gratuita è fornita ai sensi della Sezione 10 e non comporta alcuna garanzia né impegno di servizio."
               ]
             },
             "community": {
@@ -9750,7 +9855,7 @@
           "id": "service-description",
           "items": [
             "<strong>Software On-Premise:</strong> la CLI (<code>rdc</code>) e il Renet Agent, installati su workstation e Dispositivi per orchestrare distribuzioni di container cifrate e isolate",
-            "<strong>Piattaforma:</strong> il portale account e l'API per il rilascio delle licenze, la gestione degli abbonamenti, la collaborazione in team, l'archiviazione cifrata delle configurazioni e, dove disponibile, lo storage di backup ospitato",
+            "<strong>Piattaforma:</strong> il portale account e l'API per il rilascio delle licenze, la gestione degli abbonamenti, la collaborazione in team, l'archiviazione cifrata delle configurazioni e, dove disponibile, lo storage di backup ospitato da Rediacc",
             "<strong>Servizi Professionali:</strong> consulenza facoltativa, assistenza alla migrazione e supporto all'implementazione, soggetti a contratti di servizio separati"
           ],
           "title": "5. Descrizione dei Servizi"

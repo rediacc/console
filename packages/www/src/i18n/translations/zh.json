@@ -732,7 +732,7 @@
         "details": {
           "id": "details",
           "items": [
-            "<strong>标的与目的：</strong>提供平台，包括账户和团队管理、许可证签发、加密配置存储、托管备份存储和支持，以及在客户为某个仓库启用该功能的付费套餐中，服务于该仓库安全和事件调查的网络取证证据",
+            "<strong>标的与目的：</strong>提供平台，包括账户和团队管理、许可证签发、加密配置存储、由 Rediacc 托管的备份存储和支持，以及在客户为某个仓库启用该功能的付费套餐中，服务于该仓库安全和事件调查的网络取证证据",
             "<strong>期限：</strong>服务条款的期限，加上第 11 条规定的删除期限",
             "<strong>处理的性质：</strong>收集、存储、传输、检索和删除",
             "<strong>数据主体的类别：</strong>客户的授权用户、受邀团队成员和合作伙伴联系人，以及网络地址出现在某个仓库网络流记录中的人员（例如连接到客户所运行服务的客户端）",
@@ -762,7 +762,7 @@
           "content": [
             "本数据处理协议（\"本 DPA\"）构成 {{legalName}}（\"Rediacc\"，即\"处理者\"）与客户之间<a href=\"terms-of-service\">服务条款</a>的一部分，适用于客户以企业身份使用服务、且 Rediacc 代表客户处理客户个人数据的情形。服务条款中定义的术语在此具有相同含义。本 DPA 以英文撰写，翻译版本仅为方便参考而提供；如果翻译版本与英文版本不一致，以英文版本为准。",
             "对于客户个人数据，客户是控制者（或为其自身控制者行事的处理者），Rediacc 是处理者（或子处理者）。对于账户、计费和接受记录以及遥测数据，Rediacc 是独立的控制者，详见<a href=\"privacy-policy\">隐私政策</a>，本 DPA 不适用于该等处理。",
-            "除第 4 条所述的网络取证证据（Rediacc 仅在客户为某个仓库启用取证时才会接收）外，Rediacc 不处理客户机器上的客户数据。加密的配置存储和托管备份使用 Rediacc 不持有的密钥加密，因此 Rediacc 存储这些数据块，但无法读取其内容。"
+            "除第 4 条所述的网络取证证据（Rediacc 仅在客户为某个仓库启用取证时才会接收）外，Rediacc 不处理客户机器上的客户数据。加密的配置存储和由 Rediacc 托管的备份使用 Rediacc 不持有的密钥加密，因此 Rediacc 存储这些数据块，但无法读取其内容。"
           ],
           "id": "scope",
           "title": "1. 适用范围与角色"
@@ -771,7 +771,7 @@
           "content": ["Rediacc 依据 GDPR 第 32 条实施适当的技术和组织措施，包括："],
           "id": "security",
           "items": [
-            "传输中（TLS 1.2 或更高版本）和静态存储的加密，以及使用 Rediacc 不持有的密钥对配置存储和托管备份进行客户端加密",
+            "传输中（TLS 1.2 或更高版本）和静态存储的加密，以及使用 Rediacc 不持有的密钥对配置存储和由 Rediacc 托管的备份进行客户端加密",
             "将生产系统的访问限于经授权的人员，并采用多重身份验证",
             "客户数据的逻辑隔离和按区域存储数据",
             "对生产系统进行日志记录和监控，并定期测试安全措施"
@@ -789,7 +789,7 @@
           ],
           "id": "subprocessors",
           "items": [
-            "<strong>Cloudflare, Inc.</strong>（美国；全球网络）：托管账户门户和 API (Workers)、账户数据库 (D1)、托管备份和对象存储 (R2)、内容分发和 DNS，以及表单上的机器人防护 (Turnstile)",
+            "<strong>Cloudflare, Inc.</strong>（美国；全球网络）：托管账户门户和 API (Workers)、账户数据库 (D1)、由 Rediacc 托管的备份存储和对象存储 (R2)、内容分发和 DNS，以及表单上的机器人防护 (Turnstile)",
             "<strong>Amazon Web Services, Inc.</strong>（Amazon Simple Email Service，使用服务于客户账户所在区域的 AWS 区域）：发送登录链接、通知和发票等事务性电子邮件",
             "<strong>Hostinger</strong>（欧盟境内的虚拟服务器）：托管接收遥测数据和服务日志的遥测与可观测性端点（<code>otlp.rediacc.io</code>）"
           ],
@@ -2428,6 +2428,7 @@
           "repositories": "仓库数",
           "setups": "每月服务器设置次数",
           "unlimited": "不限",
+          "fairUse": "合理使用：每个网络每 {{hours}} 小时可获取 {{n}} 个新许可证",
           "users": "用户数"
         },
         "org": {
@@ -2439,33 +2440,115 @@
         },
         "quote": {
           "captcha": "请先完成安全验证。",
+          "consentShare": "把这份报价和我的联系方式分享给一家服务我所在地区的认证合作伙伴，以便对方向我发送报价。",
           "company": "公司",
-          "consentContact": "同时把我的姓名和邮箱地址分享给该合作伙伴，以便对方就这份报价联系我。",
-          "consentEmail": "请把这份报价发到我的邮箱",
-          "consentPartner": "把这个请求分享给一家服务我所在地区的认证合作伙伴，报价中会注明该合作伙伴。该合作伙伴是独立的数据控制者，会收到我的公司名称和邮箱域名。",
-          "description": "报价不具约束力，以美元计价且不含增值税，价格保留 30 天。认证合作伙伴自行定价，也可能给出更低的价格。",
-          "direct": "按标价直接购买",
           "download": "下载 PDF 报价单",
-          "email": "邮箱",
           "error": "无法生成报价，请检查信息后重试。",
-          "heading": "获取合作伙伴报价",
-          "name": "姓名",
           "number": "报价单 {{number}}，有效期至 {{date}}。",
-          "partner": "已分享给 {{partner}}。",
-          "submit": "获取合作伙伴报价",
           "working": "正在准备报价"
         },
+        "termSave": "节省 {{pct}}%",
+        "stepper": {
+          "decrease": "减少一个许可证",
+          "increase": "增加一个许可证"
+        },
+        "qualify": {
+          "summary": "能免费使用吗？",
+          "intro": "Professional 对个人、教育、非商业和开源项目免费，也对员工少于 50 人、营收加融资低于 500,000 美元的组织免费。",
+          "orgHint": "如果是组织，请勾选符合的选项："
+        },
+        "more": {
+          "summary": "更多详情"
+        },
+        "reasons": {
+          "account": {
+            "machines": "你需要同时使用 {{needed}} 台机器；免费许可证每个网络每 {{hours}} 小时只能获取 {{allowed}} 个新许可证。",
+            "users": "你需要 {{needed}} 名用户；免费许可证仅供一人使用。",
+            "repositories": "你需要 {{needed}} 个仓库；免费许可证每台机器最多支持 {{perMachine}} 个。"
+          },
+          "limit": {
+            "machines": "你需要 {{needed}} 个许可证；{{plan}} 最多支持 {{allowed}} 个。",
+            "users": "你需要 {{needed}} 名用户；{{plan}} 最多支持 {{allowed}} 名。",
+            "repositories": "你需要 {{needed}} 个仓库；{{plan}} 最多支持 {{allowed}} 个。",
+            "cpus": "你最大的机器有 {{needed}} 个 CPU；{{plan}} 最多支持 {{allowed}} 个。",
+            "setups": "你每月需要 {{needed}} 次服务器设置；{{plan}} 最多支持 {{allowed}} 次。"
+          },
+          "limitOne": {
+            "machines": "你需要 {{needed}} 个许可证；{{plan}} 只支持一台机器。",
+            "users": "你需要 {{needed}} 名用户；{{plan}} 仅供一名用户使用。",
+            "repositories": "你需要 {{needed}} 个仓库；{{plan}} 只支持一个。"
+          },
+          "notEligible": {
+            "unspecified": "符合条件即可免费使用 Professional：请选择使用对象以进行核查。",
+            "government": "政府机构不能免费使用 Professional。",
+            "staff": "员工少于 50 人的组织可免费使用 Professional：如符合，请勾选该项。",
+            "revenue": "营收加融资低于 500,000 美元的组织可免费使用 Professional：如符合，请勾选该项。"
+          },
+          "qualify": {
+            "individual": "你符合条件：个人可免费使用 Professional。",
+            "noncommercial": "你符合条件：非商业项目可免费使用 Professional。",
+            "education": "你符合条件：教育用途可免费使用 Professional。",
+            "oss": "你符合条件：开源项目可免费使用 Professional。",
+            "organization": "你符合条件：员工少于 50 人、营收加融资低于 500,000 美元的组织可免费使用 Professional。"
+          },
+          "enterpriseMinimum": "Enterprise 起订 {{allowed}} 个许可证；估算价格按该最低数量计算。"
+        },
+        "cta": {
+          "offer": "通过合作伙伴报价获取此价格",
+          "request": "申请合作伙伴报价",
+          "buyDirect": "在账户中直接购买",
+          "createAccount": "创建免费账户",
+          "installCli": "安装 CLI",
+          "startup": "申请初创企业扶持计划"
+        },
+        "offer": {
+          "recap": "{{plan}}，{{licenses}}，{{term}}：{{price}}",
+          "licenseOne": "1 个许可证",
+          "licenseMany": "{{n}} 个许可证",
+          "email": "工作邮箱",
+          "submit": "发送报价和 PDF",
+          "micro": "不具约束力。价格保留 30 天。除非你要求，否则不会有销售电话。认证合作伙伴会通过邮件回复。",
+          "privacy": "仅用于本次报价。你可以随时发送邮件至我们的隐私联系人，撤回你的同意。",
+          "privacyLink": "隐私政策",
+          "done": {
+            "heading": "你的报价已生成",
+            "nextPartner": "我们已将 PDF 发送到你的邮箱。你所在地区的认证合作伙伴 {{partner}} 会通过邮件向你发送报价。",
+            "nextNoPartner": "我们已将 PDF 发送到你的邮箱。你所在地区暂无认证合作伙伴，因此未分享任何信息；你可以在账户中直接购买。",
+            "nextDirect": "我们已将 PDF 发送到你的邮箱。未与任何合作伙伴分享信息。"
+          }
+        },
+        "bar": {
+          "details": "详情"
+        },
         "result": {
-          "custom": "Enterprise：请在下方生成报价",
           "customEstimate": "按标价约每年 {{price}}",
           "error": "暂时无法估算，请稍后再试。",
-          "free": "免费",
+          "plan": {
+            "FREE": "免费许可证（无需账户）"
+          },
+          "amount": "每{{unit}} {{price}}",
+          "unitYear": "年",
+          "unitMonth": "月",
+          "breakdownAnnual": "每个许可证 {{perLicense}}，约合每个许可证每月 {{perMonth}}",
+          "breakdownMonthly": "每个许可证每月 {{perLicense}}",
+          "saving": "与按月付费相比，每年节省 {{amount}}",
+          "savingHint": "按年付费，节省 {{pct}}%",
+          "startupNote": "初创企业扶持计划：前 {{months}} 个月享 {{pct}}% 折扣，之后按标价收费",
+          "listPrice": "标价",
+          "freeLicense": "{{price}}，无需注册",
+          "freeAccount": "{{price}}，无需付款信息",
+          "freeProfessional": "{{price}}，你符合免费使用 Professional 的条件",
+          "freeProfessionalNote": "符合条件期间免费，每次 12 个月，可续期。资格可能会在之后接受核查。",
+          "includes": "包含",
+          "why": "为什么是这个方案",
+          "assumes": "按 {{cpus}} 个 CPU、{{users}}、{{repositories}} 估算。",
+          "edit": "修改",
+          "usersOne": "1 名用户",
+          "usersMany": "{{n}} 名用户",
+          "reposOne": "1 个仓库",
+          "reposMany": "{{n}} 个仓库",
           "heading": "你的方案",
-          "list": "每{{period}} {{price}}",
-          "loading": "正在计算",
-          "perMonth": "月",
-          "perYear": "年",
-          "startup": "前 {{months}} 个月每{{period}} {{price}}，之后按标价"
+          "loading": "正在计算"
         },
         "terms": {
           "monthly": "按月",
@@ -2473,12 +2556,10 @@
           "y2": "2 年",
           "y3": "3 年"
         },
-        "tiers": {
-          "FREE": "免费许可证"
-        }
+        "tiers": {}
       },
       "table": {
-        "caption": "Rediacc 方案对比：机器、仓库、仓库大小、服务器部署、用户和托管备份",
+        "caption": "Rediacc 方案对比：机器、仓库、仓库大小、服务器部署、用户和备份存储",
         "groups": {
           "free": "免费",
           "paid": "付费",
@@ -2512,7 +2593,7 @@
         },
         "allPlansInclude": "所有方案都包含加密仓库、运行中系统的即时副本，以及从快照恢复。",
         "qualify": {
-          "body": "面向个人、教育、开源、非商业用途，以及员工少于 50 人、过去 12 个月收入与融资合计低于 500K 美元的组织（政府机构除外），价格 {{price}}：{{users}} 名用户、{{repositories}} 个仓库、每月 {{setups}} 次部署、{{storage}} 托管备份；有效期 12 个月，可续期。",
+          "body": "面向个人、教育、开源、非商业用途，以及员工少于 50 人、过去 12 个月收入与融资合计低于 500K 美元的组织（政府机构除外），价格 {{price}}：{{users}} 名用户、{{repositories}} 个仓库、每月 {{setups}} 次部署、{{storage}} Rediacc 托管的备份存储；有效期 12 个月，可续期。",
           "cta": "查看是否符合条件",
           "short": "符合条件可免费"
         },
@@ -2535,7 +2616,8 @@
             "backup": "备份",
             "access": "登录与访问",
             "console": "控制台与 AI",
-            "service": "服务与许可"
+            "service": "服务与许可",
+            "byo": "自备资源"
           }
         },
         "rows": {
@@ -2584,7 +2666,7 @@
             "tip": "记录谁在账户中做了什么，用于审查和合规。"
           },
           "orgSso": {
-            "label": "组织单点登录（SSO）",
+            "label": "你的身份提供商（SSO）",
             "tip": "团队成员使用公司的身份提供商（OIDC）登录，无需单独的密码。"
           },
           "domainsJit": {
@@ -2608,24 +2690,40 @@
             "tip": "这段近期内的每个快照都会保留，因此可以恢复到其中任意时间点。"
           },
           "console": {
-            "label": "浏览器控制台与 AI 聊天（托管）",
-            "tip": "在浏览器中，于 Rediacc 托管的容器内运行 rdc 命令和 AI 聊天。与免费网页账户相互独立。"
+            "label": "Rediacc 托管的控制台与 AI 聊天",
+            "tip": "在浏览器中运行 rdc 命令和 AI 聊天，运行环境是 Rediacc 运营的容器。与免费网页账户相互独立。"
           },
           "agents": {
             "label": "AI 代理（MCP）",
-            "tip": "让 AI 代理操作 Rediacc。托管服务器跟随控制台方案；本地 rdc mcp 在所有方案中可用。"
+            "tip": "让 AI 代理操作 Rediacc：所有方案都可使用本地 rdc mcp，Rediacc 托管的端点则跟随控制台方案。"
           },
           "ai": {
             "label": "控制台 AI 模型",
-            "tip": "在所有带控制台的方案中，控制台聊天使用你自己的 AI 服务商密钥；Business 和 Enterprise 还可购买预付的 Rediacc 额度。"
+            "tip": "所有带控制台的方案都可使用你自己的 AI 服务商密钥。Business 和 Enterprise 还可以无需密钥使用 Rediacc 提供的模型：额度通过发票购买，1 个额度 = {{usd}} 美元，有效期 {{months}} 个月，未使用的额度可退款；设有每日上限和单次对话上限。"
           },
           "sla": {
             "label": "可用性承诺",
-            "tip": "付费方案为账户门户和 API 提供 99.5% 的月度可用性承诺，未达标时提供服务抵扣。托管控制台和托管备份按尽力而为原则提供。"
+            "tip": "付费方案为账户门户和 API 提供 99.5% 的月度可用性承诺，未达标时提供服务抵扣。Rediacc 托管的控制台和备份存储按尽力而为原则提供。"
           },
           "grace": {
             "label": "订阅失效后",
             "tip": "运行中的服务器继续工作。未付发票的付款期限为 {{due}} 天；逾期 {{grace}} 天后，账户转为免费方案。"
+          },
+          "byoServers": {
+            "label": "你的服务器",
+            "tip": "在所有方案中，Rediacc 都运行在你自己的机器上，任何云或本地机房均可。Rediacc 从不托管你的服务器。"
+          },
+          "byoGpu": {
+            "label": "用于本地 AI 的 GPU",
+            "tip": "在你自己的 NVIDIA GPU 上运行 AI 模型：rdc server install --ai 会按空闲显存为 Gemma 等目录模型选择合适的规格。包含离线安装包。"
+          },
+          "byoBackup": {
+            "label": "你的备份存储",
+            "tip": "备份到你拥有的任意 S3 兼容存储桶。其容量从不计量；可添加的数量见“备份目标”一行。"
+          },
+          "byoAiKey": {
+            "label": "你的 AI 密钥",
+            "tip": "使用你自己的 Anthropic、OpenAI、Gemini、Mistral、DeepSeek、OpenRouter、AI 网关或 LiteLLM 密钥。Rediacc 永远看不到该密钥，也不对其使用收取任何费用。"
           }
         },
         "values": {
@@ -2656,7 +2754,7 @@
           },
           "freeRepositoriesTip": "每个仓库一个免费许可证，每个 {{gb}} GB。",
           "days": "{{days}} 天",
-          "hosted": "托管 {{size}}",
+          "hosted": "{{size}}（Rediacc 托管）",
           "notApplicable": "不适用",
           "localOnly": "仅限本地存储",
           "defaultDays": "默认 {{days}} 天",
@@ -2664,17 +2762,21 @@
           "minutesPerDay": "每天 {{n}} 分钟",
           "noTimeLimit": "不限时长",
           "container": "{{vcpu}} vCPU、{{gib}} GiB 容器",
-          "hostedAgents": "托管：{{value}}",
-          "localMcp": "本地 rdc mcp",
+          "hostedAgents": "Rediacc 托管的端点：{{value}}",
+          "localMcp": "本地（在你的机器上运行 rdc mcp）",
           "ownKey": "自有 AI 密钥",
-          "credits": "Rediacc AI 额度（预付）",
+          "credits": "Rediacc AI 额度，通过发票预付",
           "uptime": "{{percent}}% 可用性",
           "serviceCredits": "未达标提供服务抵扣",
           "passPrice": "{{monthly}}/月 或 {{annual}}/年",
           "containerUpTo": "最高 {{vcpu}} vCPU、{{gib}} GiB 容器",
           "unpaidGrace": "逾期未付 {{days}} 天后转为免费方案",
           "eligibilityEnds": "资格结束后转为免费方案",
-          "restoreDays": "托管备份可在 {{days}} 天内恢复"
+          "restoreDays": "Rediacc 托管的备份可在 {{days}} 天内恢复",
+          "anyS3": "任意 S3 兼容存储桶，从不计量",
+          "keyConsole": "用于控制台和 AI 代理",
+          "keyLocal": "用于本地 rdc mcp 和 CLI",
+          "noRediaccCharge": "Rediacc 不收取使用费"
         },
         "bestForTip": "各方案最适合的用户。只要限制合适，任何人都可以选择任何方案。",
         "trustLine": {
@@ -2685,7 +2787,9 @@
         "payLess": {
           "heading": "更省钱的方式",
           "accountLink": "或在账户中查看"
-        }
+        },
+        "hostedFootnote": "Rediacc 托管 = 由 Rediacc 在我们的基础设施上运营。你的服务器始终运行在你自己的基础设施上。",
+        "byoLine": "自备服务器、备份存储、AI 密钥、GPU 和身份提供商：Rediacc 从不对其计量或收费。"
       },
       "faq": {
         "heading": "常见问题",
@@ -2699,7 +2803,7 @@
             "question": "如何计费？"
           },
           {
-            "answer": "取消付费方案后，其功能会保留到当前计费周期结束，之后账户转为免费方案；如果免费 Professional 的资格仍然有效，则转为免费 Professional。仓库在整个过程中持续运行。托管备份不再生成新副本，但在删除前的 30 天内仍可恢复和下载，期间会发送提醒邮件。",
+            "answer": "取消付费方案后，其功能会保留到当前计费周期结束，之后账户转为免费方案；如果免费 Professional 的资格仍然有效，则转为免费 Professional。仓库在整个过程中持续运行。Rediacc 托管的备份不再生成新副本，但在删除前的 30 天内仍可恢复和下载，期间会发送提醒邮件。",
             "question": "取消后会怎样？"
           },
           {
@@ -2716,7 +2820,7 @@
           },
           {
             "question": "免费 Professional 和初创企业扶持计划有什么区别？",
-            "answer": "免费 Professional 完全免费，面向个人、教育、开源、非商业用途，以及员工少于 50 人、过去 12 个月收入与融资合计低于 500K 美元的组织（政府机构除外）。资格自行声明，立即生效，每 12 个月更新一次，并有专属限制：10 名用户、25 个仓库、每月 500 次部署和 25 GB 托管备份。初创企业扶持计划面向成立不满 5 年、融资不超过 5M 美元的公司：付费 Professional 或 Business 享 50% 折扣，并享有完整限制，为期 24 个月，之后按标价收费。每份申请都由专人审核。"
+            "answer": "免费 Professional 完全免费，面向个人、教育、开源、非商业用途，以及员工少于 50 人、过去 12 个月收入与融资合计低于 500K 美元的组织（政府机构除外）。资格自行声明，立即生效，每 12 个月更新一次，并有专属限制：10 名用户、25 个仓库、每月 500 次部署和 25 GB Rediacc 托管的备份存储。初创企业扶持计划面向成立不满 5 年、融资不超过 5M 美元的公司：付费 Professional 或 Business 享 50% 折扣，并享有完整限制，为期 24 个月，之后按标价收费。每份申请都由专人审核。"
           },
           {
             "question": "初创企业扶持计划的 24 个月结束后会怎样？",
@@ -2754,7 +2858,7 @@
       },
       "plans": {
         "business": {
-          "description": "更大的仓库、最多 39 个许可证、强制单点登录，以及更大的托管控制台。",
+          "description": "更大的仓库、最多 39 个许可证、强制单点登录，以及更大的 Rediacc 托管控制台。",
           "name": "Business"
         },
         "enterprise": {
@@ -2775,7 +2879,7 @@
           "name": "免费许可证"
         },
         "professional": {
-          "description": "托管备份、企业单点登录，最多 5 个许可证，适合小型团队。",
+          "description": "Rediacc 托管的备份存储、企业单点登录，最多 5 个许可证，适合小型团队。",
           "name": "Professional"
         }
       },
@@ -4501,6 +4605,7 @@
           "id": "definitions",
           "items": [
             "<strong>\"停机时间\"</strong>是指经 Rediacc 的监控测得，涵盖服务对至少百分之五的有效请求返回服务器错误或无响应、且持续至少连续五 (5) 分钟的时段。",
+            "<strong>\"Rediacc 托管的服务\"</strong>是指 Rediacc 在其自有基础设施上运营的控制台和备份存储，不包括本地部署软件以及在客户机器上运行的任何内容。",
             "<strong>\"每月正常运行率\"</strong>是指一个日历月的总分钟数减去停机时间的分钟数，再除以该月的总分钟数，其中不包括第 5 条所列事件的分钟数。",
             "<strong>\"月费\"</strong>是指受影响月份的订阅所支付的费用（按年计费的，为年费的十二分之一）。",
             "<strong>\"服务抵扣额\"</strong>是指按月费的百分比计算、并抵减未来费用的抵扣额。"
@@ -4523,7 +4628,7 @@
         "scope": {
           "content": [
             "本服务级别协议（\"本 SLA\"）构成 {{legalName}}（\"Rediacc\"）与付费订阅客户（Professional、Business 或 Enterprise，订单表另有约定的除外）之间<a href=\"terms-of-service\">服务条款</a>的一部分。本 SLA 不适用于免费许可证、免费方案、试用或实验性功能。本 SLA 以英文撰写，翻译版本仅为方便参考而提供；如果翻译版本与英文版本不一致，以英文版本为准。",
-            "本 SLA 涵盖客户所在区域的账户门户和账户 API 的可用性（\"涵盖服务\"）。它绝不涵盖客户的机器、仓库、网络或在其上运行的本地部署软件，这些内容独立于涵盖服务运行：涵盖服务不可用期间，正在运行的仓库会继续工作。托管控制台（在托管容器中运行命令的浏览器控制台和 AI 聊天）以及托管备份存储以商业上合理的努力提供，但不属于涵盖服务。"
+            "本 SLA 涵盖客户所在区域的账户门户和账户 API 的可用性（\"涵盖服务\"）。它绝不涵盖客户的机器、仓库、网络或在其上运行的本地部署软件，这些内容独立于涵盖服务运行：涵盖服务不可用期间，正在运行的仓库会继续工作。Rediacc 托管的服务以商业上合理的努力提供，但不属于涵盖服务。"
           ],
           "id": "scope",
           "title": "1. 适用范围"
@@ -9329,8 +9434,8 @@
         "customerData": {
           "content": [
             "<strong>您拥有您的客户数据。</strong>客户数据保存在您控制的机器上，由只有您持有的凭据加密。Rediacc 无法访问静态存储的客户数据，除为提供您所请求的服务而严格必要的情形外，不会访问、使用或共享客户数据。",
-            "本地部署软件对仓库数据使用 LUKS 全盘加密；加密的配置存储和托管备份使用在您的设备上派生的密钥加密（零知识加密）。<strong>Rediacc 无法读取、重置或恢复这些密钥。丢失您的加密凭据、主密码、通行密钥和恢复码，就意味着丢失它们所保护的数据，Rediacc 无法将其恢复。</strong>",
-            "<strong>备份由您负责。</strong>无论您是否使用托管备份存储，您都须负责保留客户数据和配置的最新备份。您的计划中包含托管备份存储的，它只是帮助您做到这一点的工具，并不保证数据一定能够恢复。",
+            "本地部署软件对仓库数据使用 LUKS 全盘加密；加密的配置存储和由 Rediacc 托管的备份使用在您的设备上派生的密钥加密（零知识加密）。<strong>Rediacc 无法读取、重置或恢复这些密钥。丢失您的加密凭据、主密码、通行密钥和恢复码，就意味着丢失它们所保护的数据，Rediacc 无法将其恢复。</strong>",
+            "<strong>备份由您负责。</strong>无论您是否使用由 Rediacc 托管的备份存储，您都须负责保留客户数据和配置的最新备份。您的计划中包含由 Rediacc 托管的备份存储的，它只是帮助您做到这一点的工具，并不保证数据一定能够恢复。",
             "账户终止时，Rediacc 会应请求在三十 (30) 天内提供账户数据的副本；之后它将从活动系统中删除。您机器上的客户数据不受终止影响。根据欧盟《数据法案》（Regulation 2023/2854），您可以更换服务商或迁移到完全自托管的环境，Rediacc 会应请求以机器可读格式提供账户数据，并在请求后最长三十 (30) 天内提供合理的协助。"
           ],
           "id": "customer-data",
@@ -9362,7 +9467,7 @@
             "<strong>\"机器\"</strong>是指由客户拥有或控制、并安装了 Renet 代理的服务器或虚拟机。",
             "<strong>\"本地部署软件\"</strong>是指安装在客户基础设施上的软件，包括 CLI 和 Renet 代理。",
             "<strong>\"订单表\"</strong>是指引用本条款的 Enterprise 订阅订购文件。",
-            "<strong>\"平台\"</strong>是指 Rediacc 账户门户及其 API，以及 Rediacc 提供的任何云托管服务。",
+            "<strong>\"平台\"</strong>是指 Rediacc 账户门户及其 API，以及 Rediacc 在其自有基础设施上托管的任何服务。",
             "<strong>\"Renet 代理\"</strong>是指在机器上运行、用于管理加密存储、容器编排和基础设施操作的 Rediacc 服务端代理。",
             "<strong>\"仓库\"</strong>是指由 Renet 代理管理的隔离应用部署，由加密磁盘映像、专用 Docker 守护进程和关联容器组成。",
             "<strong>\"服务\"</strong>是指本地部署软件、平台、文档以及 Rediacc 提供的任何相关服务的统称。",
@@ -9536,7 +9641,7 @@
             },
             "freeLicense": {
               "content": [
-                "任何机器都可以无需账户，通过 CLI 为某个仓库获取免费许可证。免费许可证涵盖一个最大 3 GB 的仓库，有效期为 48 小时，可免费续期，不包含托管备份存储。为防止滥用，签发数量按每台机器和每个网络地址分别限制。免费许可证依据第 10 条提供，不附带任何保证，也没有任何服务承诺。"
+                "任何机器都可以无需账户，通过 CLI 为某个仓库获取免费许可证。免费许可证涵盖一个最大 3 GB 的仓库，有效期为 48 小时，可免费续期，不包含任何由 Rediacc 托管的备份存储。为防止滥用，签发数量按每台机器和每个网络地址分别限制。免费许可证依据第 10 条提供，不附带任何保证，也没有任何服务承诺。"
               ],
               "title": "6.1 免费许可证"
             },
@@ -9574,7 +9679,7 @@
           "id": "service-description",
           "items": [
             "<strong>本地部署软件：</strong>CLI（<code>rdc</code>）和 Renet 代理，安装在工作站和机器上，用于编排加密、隔离的容器部署",
-            "<strong>平台：</strong>账户门户和 API，用于许可证签发、订阅管理、团队协作、加密配置存储，以及（在提供的情况下）托管备份存储",
+            "<strong>平台：</strong>账户门户和 API，用于许可证签发、订阅管理、团队协作、加密配置存储，以及（在提供的情况下）由 Rediacc 托管的备份存储",
             "<strong>专业服务：</strong>可选的咨询、迁移协助和实施支持，适用单独的服务协议"
           ],
           "title": "5. 服务说明"

@@ -16,7 +16,7 @@ The following definitions apply throughout these Terms of Service:
 - "Machine" means a server or virtual machine owned or controlled by the Customer on which the Renet Agent is installed.
 - "On-Premise Software" means the software installed on the Customer's infrastructure, including the CLI and the Renet Agent.
 - "Order Form" means an ordering document for an Enterprise Subscription that references these Terms.
-- "Platform" means the Rediacc account portal, its API and any cloud-hosted services provided by Rediacc.
+- "Platform" means the Rediacc account portal, its API and any services Rediacc hosts on its own infrastructure.
 - "Renet Agent" means the Rediacc server-side agent that runs on Machines to manage encrypted storage, container orchestration and infrastructure operations.
 - "Repository" means an isolated application deployment managed by the Renet Agent, consisting of an encrypted disk image, a dedicated Docker daemon and associated containers.
 - "Services" means, collectively, the On-Premise Software, the Platform, the Documentation and any related services provided by Rediacc.
@@ -48,7 +48,7 @@ You must be at least 18 years old and able to enter into a binding contract to a
 Rediacc provides an infrastructure automation platform for managing self-hosted server environments. The Services consist of:
 
 - On-Premise Software: the CLI (rdc) and the Renet Agent, installed on workstations and Machines to orchestrate encrypted, isolated container deployments
-- Platform: the account portal and API for license issuance, subscription management, team collaboration, encrypted configuration storage and, where available, hosted backup storage
+- Platform: the account portal and API for license issuance, subscription management, team collaboration, encrypted configuration storage and, where available, backup storage hosted by Rediacc
 - Professional Services: optional consulting, migration assistance and implementation support, subject to separate service agreements
 
 The features, resource limits and capabilities available depend on the Subscription or license held. Feature descriptions on the website and in the Documentation describe the intended functionality of each plan and are not binding performance guarantees, except as the Service Level Agreement provides for paid Subscriptions.
@@ -59,7 +59,7 @@ The Services are offered under the following plans. The current limits of each p
 
 6.1 Free License
 
-Any Machine may obtain a Free license for a Repository through the CLI without an Account. A Free license covers one Repository of up to 3 GB, is valid for 48 hours and may be renewed at no cost. It includes no hosted backup storage. Issuance is limited per Machine and per network address to prevent abuse. A Free license is provided under Section 10 and carries no warranty and no service commitment.
+Any Machine may obtain a Free license for a Repository through the CLI without an Account. A Free license covers one Repository of up to 3 GB, is valid for 48 hours and may be renewed at no cost. It includes no backup storage hosted by Rediacc. Issuance is limited per Machine and per network address to prevent abuse. A Free license is provided under Section 10 and carries no warranty and no service commitment.
 
 6.2 Free Plan
 
@@ -177,9 +177,9 @@ You are solely responsible for:
 
 You own your Customer Data. Customer Data stays on Machines you control, encrypted with credentials only you hold. Rediacc does not have access to Customer Data at rest and does not access, use or share it except as strictly necessary to provide the Services you request.
 
-The On-Premise Software uses LUKS full-disk encryption for Repository data, and encrypted configuration storage and hosted backups are encrypted with keys derived on your devices (zero-knowledge encryption). Rediacc cannot read, reset or recover these keys. Losing your encryption credentials, master password, passkeys and recovery codes means losing the data they protect, and Rediacc cannot restore it.
+The On-Premise Software uses LUKS full-disk encryption for Repository data, and encrypted configuration storage and backups hosted by Rediacc are encrypted with keys derived on your devices (zero-knowledge encryption). Rediacc cannot read, reset or recover these keys. Losing your encryption credentials, master password, passkeys and recovery codes means losing the data they protect, and Rediacc cannot restore it.
 
-Backups are your responsibility. You are responsible for keeping current backups of your Customer Data and your Configuration, whether or not you use hosted backup storage. Hosted backup storage, where included in your plan, is a tool to help you do so and not a guarantee that data can be restored.
+Backups are your responsibility. You are responsible for keeping current backups of your Customer Data and your Configuration, whether or not you use backup storage hosted by Rediacc. Backup storage hosted by Rediacc, where included in your plan, is a tool to help you do so and not a guarantee that data can be restored.
 
 On termination of an Account, Rediacc provides a copy of the Account data on request within thirty (30) days; it is then deleted from active systems. Customer Data on your Machines is unaffected by termination. Under the EU Data Act (Regulation 2023/2854), you may switch providers or move to a fully self-hosted setup, Rediacc provides Account data in a machine-readable format on request, and Rediacc provides reasonable assistance for up to thirty (30) days after a request.
 

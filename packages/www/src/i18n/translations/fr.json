@@ -688,7 +688,7 @@
           "content": [
             "Le présent Accord de traitement des données (le « DPA ») fait partie des <a href=\"terms-of-service\">Conditions d'utilisation</a> entre {{legalName}} (« Rediacc », le « Sous-traitant ») et le Client, lorsque le Client utilise les Services à titre professionnel et que Rediacc traite des Données personnelles du Client pour le compte du Client. Les termes définis dans les Conditions d'utilisation ont la même signification ici. Le présent DPA est rédigé en anglais ; les traductions sont fournies à titre indicatif uniquement et, en cas de divergence, la version anglaise prévaut.",
             "Pour les Données personnelles du Client, le Client est le responsable de traitement (ou un sous-traitant agissant pour son propre responsable de traitement) et Rediacc est le sous-traitant (ou sous-traitant ultérieur). Pour les enregistrements de Compte, de facturation et d'acceptation et pour les Données de télémétrie, Rediacc est un responsable de traitement indépendant, comme décrit dans la <a href=\"privacy-policy\">Politique de confidentialité</a>, et le présent DPA ne s'applique pas à ce traitement.",
-            "À l'exception des preuves de criminalistique réseau décrites à la Section 4, que Rediacc ne reçoit que pour un dépôt sur lequel le Client active la criminalistique, Rediacc ne traite pas les Données client présentes sur les Machines du Client. Le stockage chiffré des configurations et les sauvegardes hébergées sont chiffrés avec des clés que Rediacc ne détient pas ; Rediacc stocke donc ces blobs mais ne peut pas en lire le contenu."
+            "À l'exception des preuves de criminalistique réseau décrites à la Section 4, que Rediacc ne reçoit que pour un dépôt sur lequel le Client active la criminalistique, Rediacc ne traite pas les Données client présentes sur les Machines du Client. Le stockage chiffré des configurations et les sauvegardes hébergées par Rediacc sont chiffrés avec des clés que Rediacc ne détient pas ; Rediacc stocke donc ces blobs mais ne peut pas en lire le contenu."
           ]
         },
         "definitions": {
@@ -713,7 +713,7 @@
           "id": "details",
           "title": "4. Détails du traitement",
           "items": [
-            "<strong>Objet et finalité :</strong> fourniture de la Plateforme, y compris la gestion des Comptes et des équipes, la délivrance de licences, le stockage chiffré des configurations, le stockage hébergé de sauvegardes et l'assistance et, sur les offres payantes où le Client l'active pour un dépôt, des preuves réseau d'investigation numérique qui servent la sécurité de ce dépôt et l'investigation des incidents",
+            "<strong>Objet et finalité :</strong> fourniture de la Plateforme, y compris la gestion des Comptes et des équipes, la délivrance de licences, le stockage chiffré des configurations, le stockage de sauvegardes hébergé par Rediacc et l'assistance et, sur les offres payantes où le Client l'active pour un dépôt, des preuves réseau d'investigation numérique qui servent la sécurité de ce dépôt et l'investigation des incidents",
             "<strong>Durée :</strong> la durée des Conditions d'utilisation, augmentée du délai de suppression prévu à la Section 11",
             "<strong>Nature du traitement :</strong> collecte, stockage, transmission, consultation et suppression",
             "<strong>Catégories de personnes concernées :</strong> les Utilisateurs autorisés du Client, les membres d'équipe invités et les contacts de partenaires et les personnes dont les adresses réseau figurent dans les enregistrements de flux réseau d'un dépôt, comme les clients qui se connectent à un service que le Client exécute",
@@ -738,7 +738,7 @@
             "Rediacc met en œuvre des mesures techniques et organisationnelles appropriées au titre de l'article 32 du RGPD, notamment :"
           ],
           "items": [
-            "le chiffrement en transit (TLS 1.2 ou ultérieur) et au repos, ainsi que le chiffrement côté client du stockage des configurations et des sauvegardes hébergées avec des clés que Rediacc ne détient pas",
+            "le chiffrement en transit (TLS 1.2 ou ultérieur) et au repos, ainsi que le chiffrement côté client du stockage des configurations et des sauvegardes hébergées par Rediacc avec des clés que Rediacc ne détient pas",
             "un accès aux systèmes de production limité au personnel autorisé, avec authentification multifacteur",
             "une séparation logique des données des clients et un stockage régional des données",
             "la journalisation et la supervision des systèmes de production, ainsi que des tests réguliers des mesures de sécurité"
@@ -751,7 +751,7 @@
             "Le Client autorise Rediacc à faire appel à des Sous-traitants ultérieurs. Rediacc impose à chaque Sous-traitant ultérieur des obligations de protection des données au moins aussi protectrices que celles du présent DPA et reste responsable de l'exécution par ses Sous-traitants ultérieurs. Les Sous-traitants ultérieurs actuels sont :"
           ],
           "items": [
-            "<strong>Cloudflare, Inc.</strong> (États-Unis ; réseau mondial) : hébergement du portail de compte et de l'API (Workers), de la base de données des comptes (D1), du stockage hébergé de sauvegardes et d'objets (R2), diffusion de contenu et DNS, et protection contre les bots sur les formulaires (Turnstile)",
+            "<strong>Cloudflare, Inc.</strong> (États-Unis ; réseau mondial) : hébergement du portail de compte et de l'API (Workers), de la base de données des comptes (D1), du stockage de sauvegardes hébergé par Rediacc et du stockage d'objets (R2), diffusion de contenu et DNS, et protection contre les bots sur les formulaires (Turnstile)",
             "<strong>Amazon Web Services, Inc.</strong> (Amazon Simple Email Service, dans la région AWS qui dessert la région du compte du Client) : envoi d'e-mails transactionnels tels que les liens de connexion, les avis et les factures",
             "<strong>Hostinger</strong> (serveurs virtuels dans l'Union européenne) : hébergement du point de collecte de télémétrie et d'observabilité (<code>otlp.rediacc.io</code>) qui reçoit les Données de télémétrie et les journaux de service"
           ],
@@ -2455,6 +2455,7 @@
           "repositories": "Dépôts",
           "setups": "Configurations de serveur par mois",
           "unlimited": "Illimité",
+          "fairUse": "Usage raisonnable : {{n}} nouvelles licences par réseau toutes les {{hours}} heures",
           "users": "Utilisateurs"
         },
         "org": {
@@ -2466,33 +2467,115 @@
         },
         "quote": {
           "captcha": "Terminez d’abord la vérification de sécurité.",
+          "consentShare": "Partager ce devis et mes coordonnées avec un partenaire certifié de ma région, afin qu’il puisse m’adresser une offre.",
           "company": "Entreprise",
-          "consentEmail": "Envoyez-moi ce devis par e-mail",
-          "consentPartner": "Transmettre cette demande à un partenaire certifié de ma région, nommé avec mon devis. Le partenaire reçoit le nom de mon entreprise et le domaine de mon e-mail, en tant que responsable de traitement indépendant.",
-          "consentContact": "Transmettre aussi mon nom et mon adresse e-mail à ce partenaire, afin qu'il me contacte au sujet de ce devis.",
-          "description": "Le devis est sans engagement, en USD hors TVA, et garde son prix 30 jours. Les partenaires certifiés fixent leurs propres prix et peuvent en proposer de plus bas.",
-          "direct": "Acheter en direct au tarif catalogue",
           "download": "Télécharger le devis en PDF",
-          "email": "E-mail",
           "error": "Le devis n’a pas pu être créé. Vérifiez les informations et réessayez.",
-          "heading": "Obtenir une offre partenaire",
-          "name": "Nom",
           "number": "Devis {{number}}, valable jusqu’au {{date}}.",
-          "partner": "Transmis à {{partner}}.",
-          "submit": "Obtenir une offre partenaire",
           "working": "Préparation du devis"
         },
+        "termSave": "économisez {{pct}} %",
+        "stepper": {
+          "decrease": "Une licence de moins",
+          "increase": "Une licence de plus"
+        },
+        "qualify": {
+          "summary": "Pouvez-vous l’obtenir gratuitement ?",
+          "intro": "Professional est gratuit pour les particuliers, l’enseignement, les projets non commerciaux et open source, ainsi que pour les organisations de moins de 50 personnes et de moins de 500 000 USD de chiffre d’affaires et de financements cumulés.",
+          "orgHint": "Pour une organisation, cochez ce qui s’applique :"
+        },
+        "more": {
+          "summary": "Plus de détails"
+        },
+        "reasons": {
+          "account": {
+            "machines": "Il vous faut {{needed}} machines en même temps ; la Licence gratuite autorise {{allowed}} nouvelles licences par réseau toutes les {{hours}} heures.",
+            "users": "Il vous faut {{needed}} utilisateurs ; la Licence gratuite est prévue pour une seule personne.",
+            "repositories": "Il vous faut {{needed}} dépôts ; la Licence gratuite en couvre jusqu’à {{perMachine}} par machine."
+          },
+          "limit": {
+            "machines": "Il vous faut {{needed}} licences ; {{plan}} en couvre jusqu’à {{allowed}}.",
+            "users": "Il vous faut {{needed}} utilisateurs ; {{plan}} en couvre jusqu’à {{allowed}}.",
+            "repositories": "Il vous faut {{needed}} dépôts ; {{plan}} en couvre jusqu’à {{allowed}}.",
+            "cpus": "Votre plus grosse machine a {{needed}} CPU ; {{plan}} en couvre jusqu’à {{allowed}}.",
+            "setups": "Il vous faut {{needed}} configurations de serveur par mois ; {{plan}} en couvre jusqu’à {{allowed}}."
+          },
+          "limitOne": {
+            "machines": "Il vous faut {{needed}} licences ; {{plan}} couvre une seule machine.",
+            "users": "Il vous faut {{needed}} utilisateurs ; {{plan}} est prévu pour un seul utilisateur.",
+            "repositories": "Il vous faut {{needed}} dépôts ; {{plan}} n’en couvre qu’un."
+          },
+          "notEligible": {
+            "unspecified": "Professional est gratuit si vous êtes éligible : indiquez à qui il est destiné pour le vérifier.",
+            "government": "Professional n’est pas gratuit pour les organismes publics.",
+            "staff": "Professional est gratuit pour les organisations de moins de 50 personnes : cochez cette case si c’est votre cas.",
+            "revenue": "Professional est gratuit pour les organisations de moins de 500 000 USD de chiffre d’affaires et de financements cumulés : cochez cette case si c’est votre cas."
+          },
+          "qualify": {
+            "individual": "Vous êtes éligible : Professional est gratuit pour les particuliers.",
+            "noncommercial": "Vous êtes éligible : Professional est gratuit pour les projets non commerciaux.",
+            "education": "Vous êtes éligible : Professional est gratuit pour l’enseignement.",
+            "oss": "Vous êtes éligible : Professional est gratuit pour les projets open source.",
+            "organization": "Vous êtes éligible : Professional est gratuit pour les organisations de moins de 50 personnes et de moins de 500 000 USD de chiffre d’affaires et de financements cumulés."
+          },
+          "enterpriseMinimum": "Enterprise commence à {{allowed}} licences ; l’estimation est calculée sur ce minimum."
+        },
+        "cta": {
+          "offer": "Obtenir ce prix en offre partenaire",
+          "request": "Demander une offre partenaire",
+          "buyDirect": "Acheter directement dans votre compte",
+          "createAccount": "Créer un compte gratuit",
+          "installCli": "Installer la CLI",
+          "startup": "Postuler au programme Start-up"
+        },
+        "offer": {
+          "recap": "{{plan}}, {{licenses}}, {{term}} : {{price}}",
+          "licenseOne": "1 licence",
+          "licenseMany": "{{n}} licences",
+          "email": "E-mail professionnel",
+          "submit": "Envoyer mon offre et le PDF",
+          "micro": "Sans engagement. Prix garanti 30 jours. Aucun appel commercial, sauf si vous le demandez. Un partenaire certifié répond par e-mail.",
+          "privacy": "Vos données servent uniquement à ce devis. Vous pouvez retirer votre consentement à tout moment en écrivant par e-mail à notre contact chargé de la confidentialité.",
+          "privacyLink": "Politique de confidentialité",
+          "done": {
+            "heading": "Votre devis est prêt",
+            "nextPartner": "Nous vous avons envoyé le PDF par e-mail. {{partner}}, partenaire certifié de votre région, vous enverra une offre par e-mail.",
+            "nextNoPartner": "Nous vous avons envoyé le PDF par e-mail. Aucun partenaire certifié ne couvre encore votre région, donc rien n’a été partagé ; vous pouvez acheter directement dans votre compte.",
+            "nextDirect": "Nous vous avons envoyé le PDF par e-mail. Rien n’a été partagé avec un partenaire."
+          }
+        },
+        "bar": {
+          "details": "Détails"
+        },
         "result": {
-          "custom": "Enterprise : composez un devis ci-dessous",
           "customEstimate": "Environ {{price}} par an au tarif catalogue",
           "error": "L’estimation est indisponible pour le moment. Réessayez dans un instant.",
-          "free": "Gratuit",
+          "plan": {
+            "FREE": "Licence gratuite (sans compte)"
+          },
+          "amount": "{{price}} par {{unit}}",
+          "unitYear": "an",
+          "unitMonth": "mois",
+          "breakdownAnnual": "{{perLicense}} par licence, soit environ {{perMonth}} par licence et par mois",
+          "breakdownMonthly": "{{perLicense}} par licence et par mois",
+          "saving": "{{amount}} d’économie par an par rapport à la facturation mensuelle",
+          "savingHint": "Payez à l’année et économisez {{pct}} %",
+          "startupNote": "Programme Start-up : {{pct}} % de réduction pendant les {{months}} premiers mois, puis tarif catalogue",
+          "listPrice": "Tarif catalogue",
+          "freeLicense": "{{price}}, sans inscription",
+          "freeAccount": "{{price}}, sans coordonnées de paiement",
+          "freeProfessional": "{{price}}, vous avez droit à Professional gratuitement",
+          "freeProfessionalNote": "Gratuit tant que vous êtes éligible, par périodes de 12 mois renouvelables. L’éligibilité peut être vérifiée ultérieurement.",
+          "includes": "Inclus",
+          "why": "Pourquoi ce forfait",
+          "assumes": "Hypothèse : {{cpus}} CPU, {{users}}, {{repositories}}.",
+          "edit": "Modifier",
+          "usersOne": "1 utilisateur",
+          "usersMany": "{{n}} utilisateurs",
+          "reposOne": "1 dépôt",
+          "reposMany": "{{n}} dépôts",
           "heading": "Votre forfait",
-          "list": "{{price}} par {{period}}",
-          "loading": "Calcul en cours",
-          "perMonth": "mois",
-          "perYear": "an",
-          "startup": "{{price}} par {{period}} pendant {{months}} mois, puis tarif catalogue"
+          "loading": "Calcul en cours"
         },
         "terms": {
           "monthly": "Mensuel",
@@ -2500,12 +2583,10 @@
           "y2": "2 ans",
           "y3": "3 ans"
         },
-        "tiers": {
-          "FREE": "Licence gratuite"
-        }
+        "tiers": {}
       },
       "table": {
-        "caption": "Comparatif des forfaits Rediacc : machines, dépôts, taille des dépôts, mises en place de serveurs, utilisateurs et sauvegarde hébergée",
+        "caption": "Comparatif des forfaits Rediacc : machines, dépôts, taille des dépôts, mises en place de serveurs, utilisateurs et stockage des sauvegardes",
         "groups": {
           "free": "Gratuits",
           "paid": "Payants",
@@ -2539,7 +2620,7 @@
         },
         "allPlansInclude": "Tous les forfaits incluent des dépôts chiffrés, des copies instantanées des systèmes en marche et la restauration depuis des instantanés.",
         "qualify": {
-          "body": "{{price}} pour les particuliers, l'enseignement, l'open source, les usages non commerciaux et les organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public) : {{users}} utilisateurs, {{repositories}} dépôts, {{setups}} mises en place par mois, {{storage}} de sauvegarde hébergée ; 12 mois, renouvelable.",
+          "body": "{{price}} pour les particuliers, l'enseignement, l'open source, les usages non commerciaux et les organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public) : {{users}} utilisateurs, {{repositories}} dépôts, {{setups}} mises en place par mois, {{storage}} de stockage de sauvegarde hébergé par Rediacc ; 12 mois, renouvelable.",
           "cta": "Vérifier mon éligibilité",
           "short": "Gratuit si éligible"
         },
@@ -2562,7 +2643,8 @@
             "backup": "Sauvegarde",
             "access": "Connexion et accès",
             "console": "Console et IA",
-            "service": "Service et licences"
+            "service": "Service et licences",
+            "byo": "Vos propres ressources"
           }
         },
         "rows": {
@@ -2611,7 +2693,7 @@
             "tip": "Une trace de qui a fait quoi dans le compte, pour les revues et la conformité."
           },
           "orgSso": {
-            "label": "Authentification unique (SSO) pour l'organisation",
+            "label": "Votre fournisseur d'identité (SSO)",
             "tip": "Les membres de l'équipe se connectent avec le fournisseur d'identité de l'entreprise (OIDC) au lieu de mots de passe distincts."
           },
           "domainsJit": {
@@ -2635,24 +2717,40 @@
             "tip": "Tous les instantanés de cette période récente sont conservés : une restauration peut revenir à n'importe quel moment de celle-ci."
           },
           "console": {
-            "label": "Console navigateur et chat IA (hébergés)",
-            "tip": "Exécute les commandes rdc et le chat IA dans un conteneur hébergé par Rediacc, depuis le navigateur. Distinct du compte web gratuit."
+            "label": "Console et chat IA hébergés par Rediacc",
+            "tip": "Exécute les commandes rdc et le chat IA depuis le navigateur, dans un conteneur exploité par Rediacc. Distinct du compte web gratuit."
           },
           "agents": {
             "label": "Agents IA (MCP)",
-            "tip": "Permet à des agents IA de piloter Rediacc. Le serveur hébergé suit le forfait de la console ; rdc mcp en local fonctionne avec tous les forfaits."
+            "tip": "Permet à des agents IA de piloter Rediacc : rdc mcp en local avec tous les forfaits, et un point de terminaison hébergé par Rediacc qui suit le forfait de la console."
           },
           "ai": {
             "label": "Modèles d'IA pour la console",
-            "tip": "Le chat de la console utilise votre propre clé de fournisseur d'IA avec tous les forfaits dotés d'une console ; Business et Enterprise peuvent aussi acheter des crédits Rediacc prépayés."
+            "tip": "Votre propre clé de fournisseur d'IA avec tous les forfaits dotés de la console. Business et Enterprise peuvent aussi utiliser, sans clé, des modèles fournis par Rediacc : crédits achetés sur facture, 1 crédit = {{usd}} USD, valables {{months}} mois, crédit inutilisé remboursable ; des plafonds quotidiens et par conversation s'appliquent."
           },
           "sla": {
             "label": "Engagement de disponibilité",
-            "tip": "Un engagement de disponibilité mensuelle de 99,5 % pour le portail de compte et l'API sur les forfaits payants, avec des crédits de service en cas de manquement. La console hébergée et les sauvegardes hébergées sont fournies au mieux, sans engagement."
+            "tip": "Un engagement de disponibilité mensuelle de 99,5 % pour le portail de compte et l'API sur les forfaits payants, avec des crédits de service en cas de manquement. La console et le stockage des sauvegardes hébergés par Rediacc sont fournis au mieux, sans engagement."
           },
           "grace": {
             "label": "Si un abonnement expire",
             "tip": "Les serveurs en marche continuent de fonctionner. Une facture impayée est due sous {{due}} jours ; {{grace}} jours plus tard, le compte continue avec le forfait Gratuit."
+          },
+          "byoServers": {
+            "label": "Vos serveurs",
+            "tip": "Rediacc fonctionne sur vos propres machines, dans n'importe quel cloud ou sur site, avec tous les forfaits. Rediacc n'héberge jamais vos serveurs."
+          },
+          "byoGpu": {
+            "label": "Votre GPU pour l'IA locale",
+            "tip": "Exécutez des modèles d'IA sur votre propre GPU NVIDIA : rdc server install --ai dimensionne un modèle du catalogue, comme Gemma, selon la VRAM libre. Paquets hors ligne inclus."
+          },
+          "byoBackup": {
+            "label": "Votre stockage de sauvegarde",
+            "tip": "Sauvegardez vers n'importe quel bucket compatible S3 qui vous appartient. Sa taille n'est jamais décomptée ; la ligne Destinations de sauvegarde indique combien vous pouvez en ajouter."
+          },
+          "byoAiKey": {
+            "label": "Votre clé d'IA",
+            "tip": "Utilisez votre propre clé Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, d'une passerelle d'IA ou de LiteLLM. Rediacc ne voit jamais la clé et ne facture rien pour son utilisation."
           }
         },
         "values": {
@@ -2683,7 +2781,7 @@
           },
           "freeRepositoriesTip": "Une licence gratuite par dépôt, {{gb}} GB chacun.",
           "days": "{{days}} jours",
-          "hosted": "{{size}} hébergés",
+          "hosted": "{{size}} hébergés par Rediacc",
           "notApplicable": "Sans objet",
           "localOnly": "Stockage local uniquement",
           "defaultDays": "{{days}} jours par défaut",
@@ -2691,17 +2789,21 @@
           "minutesPerDay": "{{n}} minutes par jour",
           "noTimeLimit": "Sans limite de durée",
           "container": "Conteneur {{vcpu}} vCPU, {{gib}} GiB",
-          "hostedAgents": "Hébergé : {{value}}",
-          "localMcp": "rdc mcp en local",
+          "hostedAgents": "Point de terminaison hébergé par Rediacc : {{value}}",
+          "localMcp": "Local (rdc mcp sur votre machine)",
           "ownKey": "Votre propre clé d'IA",
-          "credits": "Crédits IA Rediacc prépayés",
+          "credits": "Crédits IA Rediacc, prépayés sur facture",
           "uptime": "{{percent}} % de disponibilité",
           "serviceCredits": "Crédits de service en cas de manquement",
           "passPrice": "{{monthly}}/mois ou {{annual}}/an",
           "containerUpTo": "Conteneur jusqu'à {{vcpu}} vCPU, {{gib}} GiB",
           "unpaidGrace": "Forfait Gratuit {{days}} jours après une échéance impayée",
           "eligibilityEnds": "Forfait Gratuit à la fin de l'éligibilité",
-          "restoreDays": "Sauvegardes hébergées restaurables pendant {{days}} jours"
+          "restoreDays": "Sauvegardes hébergées par Rediacc restaurables pendant {{days}} jours",
+          "anyS3": "Tout bucket compatible S3, jamais décompté",
+          "keyConsole": "Dans la console et les agents IA",
+          "keyLocal": "Dans rdc mcp en local et la CLI",
+          "noRediaccCharge": "Rediacc ne facture rien pour son utilisation"
         },
         "bestForTip": "À qui chaque forfait convient le mieux. Chacun peut choisir n'importe quel forfait dont les limites lui conviennent.",
         "trustLine": {
@@ -2712,7 +2814,9 @@
         "payLess": {
           "heading": "Comment payer moins",
           "accountLink": "Ou vérifiez dans votre compte"
-        }
+        },
+        "hostedFootnote": "Hébergé par Rediacc = exploité par Rediacc sur notre infrastructure. Vos serveurs tournent toujours sur la vôtre.",
+        "byoLine": "Apportez vos propres serveurs, stockage de sauvegarde, clé d'IA, GPU et fournisseur d'identité : Rediacc ne les décompte ni ne les facture jamais."
       },
       "faq": {
         "heading": "Foire aux questions",
@@ -2726,7 +2830,7 @@
             "question": "Comment fonctionne la facturation ?"
           },
           {
-            "answer": "Un forfait payant résilié conserve ses fonctions jusqu'à la fin de la période de facturation, puis le compte passe au forfait Gratuit, ou à Professional gratuit tant que son éligibilité est valide. Les dépôts continuent de tourner pendant tout ce temps. Les sauvegardes hébergées ne prennent plus de nouvelles copies et restent restaurables et téléchargeables pendant 30 jours, avec des e-mails de rappel, avant d'être supprimées.",
+            "answer": "Un forfait payant résilié conserve ses fonctions jusqu'à la fin de la période de facturation, puis le compte passe au forfait Gratuit, ou à Professional gratuit tant que son éligibilité est valide. Les dépôts continuent de tourner pendant tout ce temps. Les sauvegardes hébergées par Rediacc ne prennent plus de nouvelles copies et restent restaurables et téléchargeables pendant 30 jours, avec des e-mails de rappel, avant d'être supprimées.",
             "question": "Que se passe-t-il si j'annule ?"
           },
           {
@@ -2743,7 +2847,7 @@
           },
           {
             "question": "Quelle différence entre Professional gratuit et le programme Start-up ?",
-            "answer": "Professional gratuit ne coûte rien. Il s'adresse aux particuliers, à l'enseignement, à l'open source, aux usages non commerciaux et aux organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public). L'éligibilité est déclarée par vous-même, active immédiatement et renouvelée tous les 12 mois, et le forfait a ses propres limites : 10 utilisateurs, 25 dépôts, 500 mises en place par mois et 25 GB de sauvegarde hébergée. Le programme Start-up s'adresse aux entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de réduction sur Professional ou Business payant, avec toutes leurs limites, pendant 24 mois, puis le prix catalogue. Chaque candidature est examinée par une personne."
+            "answer": "Professional gratuit ne coûte rien. Il s'adresse aux particuliers, à l'enseignement, à l'open source, aux usages non commerciaux et aux organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public). L'éligibilité est déclarée par vous-même, active immédiatement et renouvelée tous les 12 mois, et le forfait a ses propres limites : 10 utilisateurs, 25 dépôts, 500 mises en place par mois et 25 GB de stockage de sauvegarde hébergé par Rediacc. Le programme Start-up s'adresse aux entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de réduction sur Professional ou Business payant, avec toutes leurs limites, pendant 24 mois, puis le prix catalogue. Chaque candidature est examinée par une personne."
           },
           {
             "question": "Que se passe-t-il après les 24 mois du programme Start-up ?",
@@ -2781,7 +2885,7 @@
       },
       "plans": {
         "business": {
-          "description": "Des dépôts plus grands, jusqu'à 39 licences, une authentification unique obligatoire et une console hébergée plus puissante.",
+          "description": "Des dépôts plus grands, jusqu'à 39 licences, une authentification unique obligatoire et une console hébergée par Rediacc plus puissante.",
           "name": "Business"
         },
         "enterprise": {
@@ -2802,7 +2906,7 @@
           "name": "Licence gratuite"
         },
         "professional": {
-          "description": "Sauvegarde hébergée, authentification unique d'entreprise et jusqu'à 5 licences pour les petites équipes.",
+          "description": "Stockage de sauvegarde hébergé par Rediacc, authentification unique d'entreprise et jusqu'à 5 licences pour les petites équipes.",
           "name": "Professional"
         }
       },
@@ -4536,7 +4640,7 @@
           "title": "1. Champ d'application",
           "content": [
             "Le présent Accord de niveau de service (le « SLA ») fait partie des <a href=\"terms-of-service\">Conditions d'utilisation</a> entre {{legalName}} (« Rediacc ») et les Clients disposant d'un Abonnement payant (Professional, Business ou Enterprise, sauf si le Bon de commande prévoit d'autres conditions). Il ne s'applique pas à la Licence gratuite, au forfait Gratuit, aux essais ni aux fonctionnalités expérimentales. Le présent SLA est rédigé en anglais ; les traductions sont fournies à titre indicatif uniquement et, en cas de divergence, la version anglaise prévaut.",
-            "Le SLA couvre la disponibilité du portail de compte et de l'API de compte dans la région du Client (le « Service couvert »). Il ne couvre jamais les Machines, Dépôts ni réseaux du Client, ni le Logiciel sur site qui y fonctionne, lesquels fonctionnent indépendamment du Service couvert : les Dépôts en cours d'exécution continuent de fonctionner lorsque le Service couvert est indisponible. La console hébergée (la console du navigateur et le chat IA qui exécutent des commandes dans un conteneur hébergé) et le stockage hébergé de sauvegardes sont fournis dans le cadre d'efforts commercialement raisonnables, mais ne font pas partie du Service couvert."
+            "Le SLA couvre la disponibilité du portail de compte et de l'API de compte dans la région du Client (le « Service couvert »). Il ne couvre jamais les Machines, Dépôts ni réseaux du Client, ni le Logiciel sur site qui y fonctionne, lesquels fonctionnent indépendamment du Service couvert : les Dépôts en cours d'exécution continuent de fonctionner lorsque le Service couvert est indisponible. Les Services hébergés sont fournis dans le cadre d'efforts commercialement raisonnables, mais ne font pas partie du Service couvert."
           ]
         },
         "definitions": {
@@ -4544,6 +4648,7 @@
           "title": "2. Définitions",
           "items": [
             "<strong>« Indisponibilité »</strong> désigne une période d'au moins cinq (5) minutes consécutives pendant laquelle le Service couvert renvoie des erreurs serveur, ou ne répond pas, à au moins cinq pour cent des requêtes valides, telle que mesurée par la supervision de Rediacc.",
+            "<strong>« Services hébergés »</strong> désigne la console et le stockage de sauvegardes que Rediacc exploite sur sa propre infrastructure, à l'exclusion du Logiciel sur site et de tout ce qui s'exécute sur les Machines du Client.",
             "<strong>« Taux de disponibilité mensuel »</strong> désigne le nombre total de minutes d'un mois civil moins les minutes d'Indisponibilité, divisé par le nombre total de minutes de ce mois, hors les minutes des événements visés à la Section 5.",
             "<strong>« Frais mensuels »</strong> désigne les frais payés pour l'Abonnement au titre du mois concerné (en cas de facturation annuelle, un douzième des frais annuels).",
             "<strong>« Crédit de service »</strong> désigne un crédit, calculé en pourcentage des Frais mensuels, imputé sur les frais futurs."
@@ -9483,8 +9588,8 @@
           "title": "13. Données client, chiffrement et sauvegardes",
           "content": [
             "<strong>Vos Données client vous appartiennent.</strong> Les Données client restent sur les Machines que vous contrôlez, chiffrées avec des identifiants que vous seul détenez. Rediacc n'a pas accès aux Données client au repos et n'y accède pas, ne les utilise pas et ne les partage pas, sauf dans la mesure strictement nécessaire pour fournir les Services que vous demandez.",
-            "Le Logiciel sur site utilise le chiffrement intégral de disque LUKS pour les données des Dépôts, et le stockage chiffré des configurations ainsi que les sauvegardes hébergées sont chiffrés avec des clés dérivées sur vos appareils (chiffrement à connaissance nulle). <strong>Rediacc ne peut ni lire, ni réinitialiser, ni récupérer ces clés. Perdre vos identifiants de chiffrement, votre mot de passe principal, vos clés d'accès (passkeys) et vos codes de récupération signifie perdre les données qu'ils protègent, et Rediacc ne peut pas les restaurer.</strong>",
-            "<strong>Les sauvegardes relèvent de votre responsabilité.</strong> Vous devez conserver des sauvegardes à jour de vos Données client et de votre Configuration, que vous utilisiez ou non le stockage hébergé de sauvegardes. Le stockage hébergé de sauvegardes, lorsqu'il est inclus dans votre forfait, est un outil pour vous y aider et non une garantie que les données pourront être restaurées.",
+            "Le Logiciel sur site utilise le chiffrement intégral de disque LUKS pour les données des Dépôts, et le stockage chiffré des configurations ainsi que les sauvegardes hébergées par Rediacc sont chiffrés avec des clés dérivées sur vos appareils (chiffrement à connaissance nulle). <strong>Rediacc ne peut ni lire, ni réinitialiser, ni récupérer ces clés. Perdre vos identifiants de chiffrement, votre mot de passe principal, vos clés d'accès (passkeys) et vos codes de récupération signifie perdre les données qu'ils protègent, et Rediacc ne peut pas les restaurer.</strong>",
+            "<strong>Les sauvegardes relèvent de votre responsabilité.</strong> Vous devez conserver des sauvegardes à jour de vos Données client et de votre Configuration, que vous utilisiez ou non le stockage de sauvegardes hébergé par Rediacc. Le stockage de sauvegardes hébergé par Rediacc, lorsqu'il est inclus dans votre forfait, est un outil pour vous y aider et non une garantie que les données pourront être restaurées.",
             "À la résiliation d'un Compte, Rediacc fournit sur demande une copie des données du Compte dans un délai de trente (30) jours ; elles sont ensuite supprimées des systèmes actifs. Les Données client présentes sur vos Machines ne sont pas affectées par la résiliation. Au titre du règlement européen sur les données (Règlement 2023/2854), vous pouvez changer de fournisseur ou passer à une configuration entièrement auto-hébergée, Rediacc fournit les données du Compte dans un format lisible par machine sur demande, et Rediacc apporte une assistance raisonnable pendant trente (30) jours au plus après une demande."
           ]
         },
@@ -9516,7 +9621,7 @@
             "<strong>« Machine »</strong> désigne un serveur ou une machine virtuelle appartenant au Client ou placé sous son contrôle, sur lequel le Renet Agent est installé.",
             "<strong>« Logiciel sur site »</strong> désigne le logiciel installé sur l'infrastructure du Client, y compris la CLI et le Renet Agent.",
             "<strong>« Bon de commande »</strong> désigne un document de commande d'un Abonnement Enterprise qui renvoie aux présentes Conditions.",
-            "<strong>« Plateforme »</strong> désigne le portail de compte Rediacc, son API et tout service hébergé dans le cloud fourni par Rediacc.",
+            "<strong>« Plateforme »</strong> désigne le portail de compte Rediacc, son API et tout service que Rediacc héberge sur sa propre infrastructure.",
             "<strong>« Renet Agent »</strong> désigne l'agent côté serveur de Rediacc qui s'exécute sur les Machines pour gérer le stockage chiffré, l'orchestration de conteneurs et les opérations d'infrastructure.",
             "<strong>« Dépôt »</strong> désigne un déploiement d'application isolé géré par le Renet Agent, composé d'une image disque chiffrée, d'un démon Docker dédié et des conteneurs associés.",
             "<strong>« Services »</strong> désigne, collectivement, le Logiciel sur site, la Plateforme, la Documentation et tout service connexe fourni par Rediacc.",
@@ -9664,7 +9769,7 @@
             "freeLicense": {
               "title": "6.1 Licence gratuite",
               "content": [
-                "Toute Machine peut obtenir une Licence gratuite pour un Dépôt via la CLI, sans Compte. Une Licence gratuite couvre un Dépôt de 3 GB maximum, est valable 48 heures et peut être renouvelée gratuitement. Elle n'inclut aucun stockage hébergé de sauvegardes. La délivrance est limitée par Machine et par adresse réseau afin de prévenir les abus. Une Licence gratuite est fournie conformément à la Section 10 et ne comporte ni garantie ni engagement de service."
+                "Toute Machine peut obtenir une Licence gratuite pour un Dépôt via la CLI, sans Compte. Une Licence gratuite couvre un Dépôt de 3 GB maximum, est valable 48 heures et peut être renouvelée gratuitement. Elle n'inclut aucun stockage de sauvegardes hébergé par Rediacc. La délivrance est limitée par Machine et par adresse réseau afin de prévenir les abus. Une Licence gratuite est fournie conformément à la Section 10 et ne comporte ni garantie ni engagement de service."
               ]
             },
             "community": {
@@ -9732,7 +9837,7 @@
           "id": "service-description",
           "items": [
             "<strong>Logiciel sur site :</strong> la CLI (<code>rdc</code>) et le Renet Agent, installés sur des postes de travail et des Machines pour orchestrer des déploiements de conteneurs chiffrés et isolés",
-            "<strong>Plateforme :</strong> le portail de compte et l'API pour la délivrance des licences, la gestion des abonnements, la collaboration en équipe, le stockage chiffré des configurations et, lorsqu'il est disponible, le stockage hébergé des sauvegardes",
+            "<strong>Plateforme :</strong> le portail de compte et l'API pour la délivrance des licences, la gestion des abonnements, la collaboration en équipe, le stockage chiffré des configurations et, lorsqu'il est disponible, le stockage de sauvegardes hébergé par Rediacc",
             "<strong>Services professionnels :</strong> conseil, aide à la migration et accompagnement à la mise en œuvre, en option, sur la base de contrats de services distincts"
           ],
           "title": "5. Description des Services"

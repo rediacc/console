@@ -111,6 +111,7 @@ const fairUseTip = t(`${T}.fairUse.tip`);
 
 const sectionTitles: Record<FoldSection, string> = {
   usage: t(`${T}.fold.sections.usage`),
+  byo: t(`${T}.fold.sections.byo`),
   backup: t(`${T}.fold.sections.backup`),
   access: t(`${T}.fold.sections.access`),
   console: t(`${T}.fold.sections.console`),
@@ -266,6 +267,7 @@ const DEFAULT_B: ColumnId = 'professional';
     <p class="pt-note-license">
       <strong>{licenseNote}</strong> {exampleText}
     </p>
+    <p class="pt-note-hosted">{t(`${T}.hostedFootnote`)}</p>
   </div>
 
   <!-- Three trust points under the table, each linking to the stop-paying section. -->
@@ -274,6 +276,7 @@ const DEFAULT_B: ColumnId = 'professional';
     <li><a href="#stop-paying">{t(`${T}.trustLine.cancel`)}</a></li>
     <li><a href="#stop-paying">{t(`${T}.trustLine.keepRunning`)}</a></li>
   </ul>
+  <p class="pt-byo-line">{t(`${T}.byoLine`)}</p>
 
   <details class="pt-fold">
     <summary>{t(`${T}.fold.summary`)}</summary>

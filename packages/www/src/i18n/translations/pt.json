@@ -733,7 +733,7 @@
         "details": {
           "id": "details",
           "items": [
-            "<strong>Objeto e finalidade:</strong> a prestação da Plataforma, incluindo a gestão da Conta e da equipa, a emissão de licenças, o armazenamento encriptado de configurações, o armazenamento de cópias de segurança alojado e o apoio e, nos planos pagos em que o Cliente o ativa para um repositório, provas forenses de rede que servem a segurança desse repositório e a investigação de incidentes",
+            "<strong>Objeto e finalidade:</strong> a prestação da Plataforma, incluindo a gestão da Conta e da equipa, a emissão de licenças, o armazenamento encriptado de configurações, o armazenamento de cópias de segurança alojado pela Rediacc e o apoio e, nos planos pagos em que o Cliente o ativa para um repositório, provas forenses de rede que servem a segurança desse repositório e a investigação de incidentes",
             "<strong>Duração:</strong> a vigência dos Termos de Serviço, acrescida do prazo de eliminação previsto na Secção 11",
             "<strong>Natureza do tratamento:</strong> recolha, armazenamento, transmissão, consulta e eliminação",
             "<strong>Categorias de titulares dos dados:</strong> os Utilizadores Autorizados do Cliente, os membros da equipa convidados e os contactos de parceiros e as pessoas cujos endereços de rede constam dos registos de fluxo de rede de um repositório, como os clientes que se ligam a um serviço que o Cliente executa",
@@ -763,7 +763,7 @@
           "content": [
             "Este Acordo de Tratamento de Dados («DPA») faz parte dos <a href=\"terms-of-service\">Termos de Serviço</a> entre {{legalName}} («Rediacc», o «Subcontratante») e o Cliente, quando o Cliente utiliza os Serviços como empresa e a Rediacc trata Dados Pessoais do Cliente por conta do Cliente. Os termos definidos nos Termos de Serviço têm aqui o mesmo significado. Esta página está redigida em inglês. As traduções são fornecidas apenas para conveniência; se uma tradução diferir da versão inglesa, prevalece a versão inglesa.",
             "Quanto aos Dados Pessoais do Cliente, o Cliente é o responsável pelo tratamento (ou um subcontratante que atua por conta do seu próprio responsável) e a Rediacc é o subcontratante (ou subcontratante ulterior). Quanto aos registos de Conta, de faturação e de aceitação e aos Dados de Telemetria, a Rediacc é responsável pelo tratamento independente, conforme descrito na <a href=\"privacy-policy\">Política de Privacidade</a>, e este DPA não se aplica a esse tratamento.",
-            "Além das provas forenses de rede descritas na Secção 4, que a Rediacc recebe apenas de um repositório para o qual o Cliente ativa a forense, a Rediacc não trata Dados do Cliente nas Máquinas do Cliente. O armazenamento encriptado de configurações e as cópias de segurança alojadas são encriptados com chaves que a Rediacc não detém, pelo que a Rediacc armazena esses blobs mas não consegue ler o seu conteúdo."
+            "Além das provas forenses de rede descritas na Secção 4, que a Rediacc recebe apenas de um repositório para o qual o Cliente ativa a forense, a Rediacc não trata Dados do Cliente nas Máquinas do Cliente. O armazenamento encriptado de configurações e as cópias de segurança alojadas pela Rediacc são encriptados com chaves que a Rediacc não detém, pelo que a Rediacc armazena esses blobs mas não consegue ler o seu conteúdo."
           ],
           "id": "scope",
           "title": "1. Âmbito e Papéis"
@@ -774,7 +774,7 @@
           ],
           "id": "security",
           "items": [
-            "encriptação em trânsito (TLS 1.2 ou superior) e em repouso, e encriptação do lado do cliente do armazenamento de configurações e das cópias de segurança alojadas com chaves que a Rediacc não detém",
+            "encriptação em trânsito (TLS 1.2 ou superior) e em repouso, e encriptação do lado do cliente do armazenamento de configurações e das cópias de segurança alojadas pela Rediacc com chaves que a Rediacc não detém",
             "acesso aos sistemas de produção limitado a pessoal autorizado, com autenticação multifator",
             "separação lógica dos dados dos clientes e armazenamento regional de dados",
             "registo e monitorização dos sistemas de produção, e testes regulares das medidas de segurança"
@@ -792,7 +792,7 @@
           ],
           "id": "subprocessors",
           "items": [
-            "<strong>Cloudflare, Inc.</strong> (Estados Unidos; rede global): alojamento do portal de conta e da API (Workers), da base de dados da conta (D1), do armazenamento de cópias de segurança e de objetos (R2), da entrega de conteúdos e do DNS, e da proteção contra bots nos formulários (Turnstile)",
+            "<strong>Cloudflare, Inc.</strong> (Estados Unidos; rede global): alojamento do portal de conta e da API (Workers), da base de dados da conta (D1), do armazenamento de cópias de segurança alojado pela Rediacc e do armazenamento de objetos (R2), da entrega de conteúdos e do DNS, e da proteção contra bots nos formulários (Turnstile)",
             "<strong>Amazon Web Services, Inc.</strong> (Amazon Simple Email Service, na região AWS que serve a região da conta do Cliente): envio de correio eletrónico transacional, como ligações de início de sessão, avisos e faturas",
             "<strong>Hostinger</strong> (servidores virtuais na União Europeia): alojamento do endpoint de telemetria e observabilidade (<code>otlp.rediacc.io</code>) que recebe os Dados de Telemetria e os registos do serviço"
           ],
@@ -2456,6 +2456,7 @@
           "repositories": "Repositórios",
           "setups": "Configurações de servidor por mês",
           "unlimited": "Ilimitado",
+          "fairUse": "Utilização justa: {{n}} novas licenças por rede a cada {{hours}} horas",
           "users": "Utilizadores"
         },
         "org": {
@@ -2467,33 +2468,115 @@
         },
         "quote": {
           "captcha": "Conclua primeiro a verificação de segurança.",
+          "consentShare": "Partilhar este orçamento e os meus dados de contacto com um parceiro certificado da minha região, para que me possa enviar uma oferta.",
           "company": "Empresa",
-          "consentContact": "Partilhar também o meu nome e endereço de e-mail com esse parceiro, para que me possa contactar sobre este orçamento.",
-          "consentEmail": "Enviem-me este orçamento por e-mail",
-          "consentPartner": "Partilhar este pedido com um parceiro certificado da minha região, identificado junto com o meu orçamento. O parceiro recebe o nome da minha empresa e o domínio do meu e-mail, na qualidade de responsável pelo tratamento independente.",
-          "description": "O orçamento não é vinculativo, está em USD sem IVA e mantém o preço durante 30 dias. Os parceiros certificados definem os seus próprios preços e podem oferecer preços mais baixos.",
-          "direct": "Comprar direto ao preço de tabela",
           "download": "Transferir o orçamento em PDF",
-          "email": "E-mail",
           "error": "Não foi possível criar o orçamento. Verifique os dados e tente novamente.",
-          "heading": "Obter uma oferta de parceiro",
-          "name": "Nome",
           "number": "Orçamento {{number}}, válido até {{date}}.",
-          "partner": "Partilhado com {{partner}}.",
-          "submit": "Obter uma oferta de parceiro",
           "working": "A preparar o orçamento"
         },
+        "termSave": "poupe {{pct}}%",
+        "stepper": {
+          "decrease": "Menos uma licença",
+          "increase": "Mais uma licença"
+        },
+        "qualify": {
+          "summary": "Pode tê-lo gratuitamente?",
+          "intro": "O Professional é gratuito para particulares, educação, projetos sem fins comerciais e de código aberto, e para organizações com menos de 50 pessoas e menos de 500 000 USD entre receitas e financiamento.",
+          "orgHint": "Se for uma organização, assinale o que se aplica:"
+        },
+        "more": {
+          "summary": "Mais detalhes"
+        },
+        "reasons": {
+          "account": {
+            "machines": "Precisa de {{needed}} máquinas em simultâneo; a Licença gratuita permite {{allowed}} novas licenças por rede a cada {{hours}} horas.",
+            "users": "Precisa de {{needed}} utilizadores; a Licença gratuita destina-se a uma pessoa.",
+            "repositories": "Precisa de {{needed}} repositórios; a Licença gratuita abrange até {{perMachine}} por máquina."
+          },
+          "limit": {
+            "machines": "Precisa de {{needed}} licenças; o {{plan}} abrange até {{allowed}}.",
+            "users": "Precisa de {{needed}} utilizadores; o {{plan}} abrange até {{allowed}}.",
+            "repositories": "Precisa de {{needed}} repositórios; o {{plan}} abrange até {{allowed}}.",
+            "cpus": "A sua maior máquina tem {{needed}} CPUs; o {{plan}} abrange até {{allowed}}.",
+            "setups": "Precisa de {{needed}} configurações de servidor por mês; o {{plan}} abrange até {{allowed}}."
+          },
+          "limitOne": {
+            "machines": "Precisa de {{needed}} licenças; o {{plan}} abrange uma máquina.",
+            "users": "Precisa de {{needed}} utilizadores; o {{plan}} destina-se a um utilizador.",
+            "repositories": "Precisa de {{needed}} repositórios; o {{plan}} abrange um."
+          },
+          "notEligible": {
+            "unspecified": "O Professional é gratuito se cumprir os requisitos: indique para quem é, para o verificarmos.",
+            "government": "O Professional não é gratuito para organismos públicos.",
+            "staff": "O Professional é gratuito para organizações com menos de 50 pessoas: assinale essa opção, se se aplicar.",
+            "revenue": "O Professional é gratuito para organizações com menos de 500 000 USD entre receitas e financiamento: assinale essa opção, se se aplicar."
+          },
+          "qualify": {
+            "individual": "Cumpre os requisitos: o Professional é gratuito para particulares.",
+            "noncommercial": "Cumpre os requisitos: o Professional é gratuito para projetos sem fins comerciais.",
+            "education": "Cumpre os requisitos: o Professional é gratuito para a educação.",
+            "oss": "Cumpre os requisitos: o Professional é gratuito para projetos de código aberto.",
+            "organization": "Cumpre os requisitos: o Professional é gratuito para organizações com menos de 50 pessoas e menos de 500 000 USD entre receitas e financiamento."
+          },
+          "enterpriseMinimum": "O Enterprise começa nas {{allowed}} licenças; a estimativa é calculada com esse mínimo."
+        },
+        "cta": {
+          "offer": "Receber este preço numa oferta de parceiro",
+          "request": "Pedir uma oferta de parceiro",
+          "buyDirect": "Comprar diretamente na sua conta",
+          "createAccount": "Criar conta gratuita",
+          "installCli": "Instalar a CLI",
+          "startup": "Candidatar-se ao programa para startups"
+        },
+        "offer": {
+          "recap": "{{plan}} com {{licenses}}, {{term}}: {{price}}",
+          "licenseOne": "1 licença",
+          "licenseMany": "{{n}} licenças",
+          "email": "E-mail profissional",
+          "submit": "Enviar a minha oferta e o PDF",
+          "micro": "Sem compromisso. Preço garantido durante 30 dias. Sem chamadas comerciais, a menos que as peça. Um parceiro certificado responde por e-mail.",
+          "privacy": "Utilizados apenas para este orçamento. Pode retirar o seu consentimento em qualquer momento, enviando um e-mail para o nosso contacto de privacidade.",
+          "privacyLink": "Política de privacidade",
+          "done": {
+            "heading": "O seu orçamento está pronto",
+            "nextPartner": "Enviámos-lhe o PDF por e-mail. A {{partner}}, um parceiro certificado da sua região, vai enviar-lhe uma oferta por e-mail.",
+            "nextNoPartner": "Enviámos-lhe o PDF por e-mail. Ainda não há nenhum parceiro certificado na sua região, por isso nada foi partilhado; pode comprar diretamente na sua conta.",
+            "nextDirect": "Enviámos-lhe o PDF por e-mail. Nada foi partilhado com nenhum parceiro."
+          }
+        },
+        "bar": {
+          "details": "Detalhes"
+        },
         "result": {
-          "custom": "Enterprise: monte um orçamento abaixo",
           "customEstimate": "Cerca de {{price}} por ano ao preço de tabela",
           "error": "A estimativa não está disponível neste momento. Tente novamente daqui a pouco.",
-          "free": "Grátis",
+          "plan": {
+            "FREE": "Licença gratuita (sem conta)"
+          },
+          "amount": "{{price}} por {{unit}}",
+          "unitYear": "ano",
+          "unitMonth": "mês",
+          "breakdownAnnual": "{{perLicense}} por licença, cerca de {{perMonth}} por licença ao mês",
+          "breakdownMonthly": "{{perLicense}} por licença ao mês",
+          "saving": "Poupa {{amount}} por ano face à faturação mensal",
+          "savingHint": "Pague por ano e poupe {{pct}}%",
+          "startupNote": "Programa para startups: {{pct}}% de desconto nos primeiros {{months}} meses, depois preço de tabela",
+          "listPrice": "Preço de tabela",
+          "freeLicense": "{{price}}, sem registo",
+          "freeAccount": "{{price}}, sem dados de pagamento",
+          "freeProfessional": "{{price}}, cumpre os requisitos para o Professional gratuito",
+          "freeProfessionalNote": "Gratuito enquanto cumprir os requisitos, por períodos de 12 meses, renováveis. A elegibilidade pode ser verificada mais tarde.",
+          "includes": "Inclui",
+          "why": "Porquê este plano",
+          "assumes": "Pressupõe {{cpus}} CPUs, {{users}}, {{repositories}}.",
+          "edit": "Editar",
+          "usersOne": "1 utilizador",
+          "usersMany": "{{n}} utilizadores",
+          "reposOne": "1 repositório",
+          "reposMany": "{{n}} repositórios",
           "heading": "O seu plano",
-          "list": "{{price}} por {{period}}",
-          "loading": "A calcular",
-          "perMonth": "mês",
-          "perYear": "ano",
-          "startup": "{{price}} por {{period}} durante {{months}} meses, depois preço de tabela"
+          "loading": "A calcular"
         },
         "terms": {
           "monthly": "Mensal",
@@ -2501,12 +2584,10 @@
           "y2": "2 anos",
           "y3": "3 anos"
         },
-        "tiers": {
-          "FREE": "Licença gratuita"
-        }
+        "tiers": {}
       },
       "table": {
-        "caption": "Comparação dos planos Rediacc: máquinas, repositórios, tamanho dos repositórios, configurações de servidor, utilizadores e backup alojado",
+        "caption": "Comparação dos planos Rediacc: máquinas, repositórios, tamanho dos repositórios, configurações de servidor, utilizadores e armazenamento de backups",
         "groups": {
           "free": "Gratuitos",
           "paid": "Pagos",
@@ -2540,7 +2621,7 @@
         },
         "allPlansInclude": "Todos os planos incluem repositórios encriptados, cópias instantâneas de sistemas em execução e restauros a partir de snapshots.",
         "qualify": {
-          "body": "{{price}} para particulares, educação, código aberto, uso sem fins comerciais e organizações com menos de 50 pessoas e menos de 500 mil USD de receitas e financiamento nos últimos 12 meses (exceto organismos públicos): {{users}} utilizadores, {{repositories}} repositórios, {{setups}} configurações por mês, {{storage}} de backup alojado; 12 meses, renováveis.",
+          "body": "{{price}} para particulares, educação, código aberto, uso sem fins comerciais e organizações com menos de 50 pessoas e menos de 500 mil USD de receitas e financiamento nos últimos 12 meses (exceto organismos públicos): {{users}} utilizadores, {{repositories}} repositórios, {{setups}} configurações por mês, {{storage}} de armazenamento de backups alojado pela Rediacc; 12 meses, renováveis.",
           "cta": "Verificar se cumpre os requisitos",
           "short": "Gratuito se cumprir os requisitos"
         },
@@ -2563,7 +2644,8 @@
             "backup": "Cópias de segurança",
             "access": "Início de sessão e acesso",
             "console": "Consola e IA",
-            "service": "Serviço e licenciamento"
+            "service": "Serviço e licenciamento",
+            "byo": "Use os seus próprios recursos"
           }
         },
         "rows": {
@@ -2612,7 +2694,7 @@
             "tip": "Um registo de quem fez o quê na conta, para revisões e conformidade."
           },
           "orgSso": {
-            "label": "Início de sessão único (SSO) para a organização",
+            "label": "O seu fornecedor de identidade (SSO)",
             "tip": "Os membros da equipa iniciam sessão com o fornecedor de identidade da empresa (OIDC), sem palavras-passe separadas."
           },
           "domainsJit": {
@@ -2636,24 +2718,40 @@
             "tip": "Todos os snapshots deste período recente são guardados, para que um restauro possa voltar a qualquer momento dentro dele."
           },
           "console": {
-            "label": "Consola no browser e chat com IA (alojados)",
-            "tip": "Executa comandos rdc e o chat com IA num contentor alojado pela Rediacc, a partir do browser. Independente da conta web gratuita."
+            "label": "Consola e chat com IA alojados pela Rediacc",
+            "tip": "Executa comandos rdc e o chat com IA a partir do browser, num contentor operado pela Rediacc. Independente da conta web gratuita."
           },
           "agents": {
             "label": "Agentes de IA (MCP)",
-            "tip": "Permite que agentes de IA operem o Rediacc. O servidor alojado segue o plano da consola; o rdc mcp local funciona em todos os planos."
+            "tip": "Permite que agentes de IA operem o Rediacc: o rdc mcp local em todos os planos e um endpoint alojado pela Rediacc que segue o plano da consola."
           },
           "ai": {
             "label": "Modelos de IA para a consola",
-            "tip": "O chat da consola usa a sua própria chave de fornecedor de IA em todos os planos com consola; o Business e o Enterprise podem também comprar créditos Rediacc pré-pagos."
+            "tip": "A sua própria chave de fornecedor de IA em todos os planos com consola. O Business e o Enterprise podem também usar modelos fornecidos pela Rediacc sem chave: créditos comprados mediante fatura, 1 crédito = {{usd}} USD, válidos durante {{months}} meses, crédito não utilizado reembolsável; aplicam-se limites diários e por conversa."
           },
           "sla": {
             "label": "Compromisso de disponibilidade",
-            "tip": "Um compromisso de disponibilidade mensal de 99,5% para o portal de conta e a API nos planos pagos, com créditos de serviço quando não é cumprido. A consola alojada e as cópias de segurança alojadas são prestadas com o melhor esforço possível."
+            "tip": "Um compromisso de disponibilidade mensal de 99,5% para o portal de conta e a API nos planos pagos, com créditos de serviço quando não é cumprido. A consola e o armazenamento de backups alojados pela Rediacc são prestados com o melhor esforço possível."
           },
           "grace": {
             "label": "Se uma subscrição caducar",
             "tip": "Os servidores em execução continuam a funcionar. Uma fatura por pagar vence em {{due}} dias; {{grace}} dias depois, a conta continua no plano Gratuito."
+          },
+          "byoServers": {
+            "label": "Os seus servidores",
+            "tip": "O Rediacc corre nas suas próprias máquinas, em qualquer cloud ou nas suas instalações, em todos os planos. A Rediacc nunca aloja os seus servidores."
+          },
+          "byoGpu": {
+            "label": "A sua GPU para IA local",
+            "tip": "Execute modelos de IA na sua própria GPU NVIDIA: rdc server install --ai ajusta um modelo do catálogo, como o Gemma, à VRAM livre. Pacotes offline incluídos."
+          },
+          "byoBackup": {
+            "label": "O seu armazenamento de backups",
+            "tip": "Faça backups para qualquer bucket compatível com S3 que seja seu. O tamanho nunca é contabilizado; a linha Destinos de backup mostra quantos pode adicionar."
+          },
+          "byoAiKey": {
+            "label": "A sua chave de IA",
+            "tip": "Use a sua própria chave da Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, de um gateway de IA ou do LiteLLM. A Rediacc nunca vê a chave e não cobra nada pela sua utilização."
           }
         },
         "values": {
@@ -2684,7 +2782,7 @@
           },
           "freeRepositoriesTip": "Uma licença gratuita por repositório, {{gb}} GB cada.",
           "days": "{{days}} dias",
-          "hosted": "{{size}} alojados",
+          "hosted": "{{size}} alojados pela Rediacc",
           "notApplicable": "Não aplicável",
           "localOnly": "Só armazenamento local",
           "defaultDays": "{{days}} dias por predefinição",
@@ -2692,17 +2790,21 @@
           "minutesPerDay": "{{n}} minutos por dia",
           "noTimeLimit": "Sem limite de tempo",
           "container": "Contentor de {{vcpu}} vCPU e {{gib}} GiB",
-          "hostedAgents": "Alojado: {{value}}",
-          "localMcp": "rdc mcp local",
+          "hostedAgents": "Endpoint alojado pela Rediacc: {{value}}",
+          "localMcp": "Local (rdc mcp na sua máquina)",
           "ownKey": "A sua própria chave de IA",
-          "credits": "Créditos de IA Rediacc, pré-pagos",
+          "credits": "Créditos de IA Rediacc, pré-pagos mediante fatura",
           "uptime": "{{percent}}% de disponibilidade",
           "serviceCredits": "Créditos de serviço se não for cumprido",
           "passPrice": "{{monthly}}/mês ou {{annual}}/ano",
           "containerUpTo": "Contentor até {{vcpu}} vCPU e {{gib}} GiB",
           "unpaidGrace": "Plano Gratuito {{days}} dias após um vencimento por pagar",
           "eligibilityEnds": "Plano Gratuito quando deixar de cumprir os requisitos",
-          "restoreDays": "Backups alojados restauráveis durante {{days}} dias"
+          "restoreDays": "Backups alojados pela Rediacc restauráveis durante {{days}} dias",
+          "anyS3": "Qualquer bucket compatível com S3, sem contabilização",
+          "keyConsole": "Na consola e nos agentes de IA",
+          "keyLocal": "No rdc mcp local e na CLI",
+          "noRediaccCharge": "A Rediacc não cobra pela sua utilização"
         },
         "bestForTip": "A quem cada plano melhor se adequa. Qualquer pessoa pode escolher qualquer plano cujos limites sirvam.",
         "trustLine": {
@@ -2713,7 +2815,9 @@
         "payLess": {
           "heading": "Formas de pagar menos",
           "accountLink": "Ou verifique na sua conta"
-        }
+        },
+        "hostedFootnote": "Alojado pela Rediacc = operado pela Rediacc na nossa infraestrutura. Os seus servidores correm sempre na sua.",
+        "byoLine": "Use os seus próprios servidores, armazenamento de backups, chave de IA, GPU e fornecedor de identidade: a Rediacc nunca os contabiliza nem cobra por eles."
       },
       "faq": {
         "heading": "Perguntas Frequentes",
@@ -2727,7 +2831,7 @@
             "question": "Como funciona a faturação?"
           },
           {
-            "answer": "Um plano pago cancelado mantém as funcionalidades até ao fim do período de faturação e depois a conta passa para o plano Gratuito, ou para o Professional gratuito enquanto a elegibilidade estiver em vigor. Os repositórios continuam a funcionar o tempo todo. Os backups alojados deixam de fazer novas cópias e continuam disponíveis para restauro e transferência durante 30 dias, com e-mails de lembrete, antes de serem eliminados.",
+            "answer": "Um plano pago cancelado mantém as funcionalidades até ao fim do período de faturação e depois a conta passa para o plano Gratuito, ou para o Professional gratuito enquanto a elegibilidade estiver em vigor. Os repositórios continuam a funcionar o tempo todo. Os backups alojados pela Rediacc deixam de fazer novas cópias e continuam disponíveis para restauro e transferência durante 30 dias, com e-mails de lembrete, antes de serem eliminados.",
             "question": "O que acontece se eu cancelar?"
           },
           {
@@ -2744,7 +2848,7 @@
           },
           {
             "question": "Qual é a diferença entre o Professional gratuito e o programa para startups?",
-            "answer": "O Professional gratuito não tem qualquer custo. Destina-se a particulares, educação, código aberto, uso sem fins comerciais e organizações com menos de 50 pessoas e menos de 500 mil USD de receitas e financiamento nos últimos 12 meses (exceto organismos públicos). A elegibilidade é declarada pelo próprio, fica ativa de imediato e é renovada a cada 12 meses, e o plano tem limites próprios: 10 utilizadores, 25 repositórios, 500 configurações de servidor por mês e 25 GB de backup alojado. O programa para startups destina-se a empresas com menos de 5 anos e até 5 milhões de USD angariados: 50% de desconto no Professional ou no Business pagos, com todos os seus limites, durante 24 meses, e depois preço de tabela. Cada candidatura é analisada por uma pessoa."
+            "answer": "O Professional gratuito não tem qualquer custo. Destina-se a particulares, educação, código aberto, uso sem fins comerciais e organizações com menos de 50 pessoas e menos de 500 mil USD de receitas e financiamento nos últimos 12 meses (exceto organismos públicos). A elegibilidade é declarada pelo próprio, fica ativa de imediato e é renovada a cada 12 meses, e o plano tem limites próprios: 10 utilizadores, 25 repositórios, 500 configurações de servidor por mês e 25 GB de armazenamento de backups alojado pela Rediacc. O programa para startups destina-se a empresas com menos de 5 anos e até 5 milhões de USD angariados: 50% de desconto no Professional ou no Business pagos, com todos os seus limites, durante 24 meses, e depois preço de tabela. Cada candidatura é analisada por uma pessoa."
           },
           {
             "question": "O que acontece depois dos 24 meses do programa para startups?",
@@ -2782,7 +2886,7 @@
       },
       "plans": {
         "business": {
-          "description": "Repositórios maiores, até 39 licenças, início de sessão único obrigatório e uma consola alojada mais potente.",
+          "description": "Repositórios maiores, até 39 licenças, início de sessão único obrigatório e uma consola alojada pela Rediacc mais potente.",
           "name": "Business"
         },
         "enterprise": {
@@ -2803,7 +2907,7 @@
           "name": "Licença gratuita"
         },
         "professional": {
-          "description": "Backup alojado, início de sessão único da empresa e até 5 licenças para equipas pequenas.",
+          "description": "Armazenamento de backups alojado pela Rediacc, início de sessão único da empresa e até 5 licenças para equipas pequenas.",
           "name": "Professional"
         }
       },
@@ -4579,6 +4683,7 @@
           "id": "definitions",
           "items": [
             "<strong>\"Indisponibilidade\"</strong> designa um período de, pelo menos, cinco (5) minutos consecutivos durante o qual o Serviço Abrangido devolve erros do servidor ou não responde a, pelo menos, cinco por cento dos pedidos válidos, medido pela monitorização da Rediacc.",
+            "<strong>\"Serviços Alojados\"</strong> designa a consola e o armazenamento de cópias de segurança que a Rediacc opera na sua própria infraestrutura, excluindo o Software Local e tudo o que é executado nas Máquinas do Cliente.",
             "<strong>\"Percentagem de Disponibilidade Mensal\"</strong> designa o total de minutos de um mês civil menos os minutos de Indisponibilidade, dividido pelo total de minutos desse mês, excluindo os minutos dos acontecimentos referidos na Secção 5.",
             "<strong>\"Preço Mensal\"</strong> designa o preço pago pela Subscrição relativo ao mês afetado (na faturação anual, um duodécimo do preço anual).",
             "<strong>\"Crédito de Serviço\"</strong> designa um crédito, calculado como percentagem do Preço Mensal, aplicado a preços futuros."
@@ -4601,7 +4706,7 @@
         "scope": {
           "content": [
             "Este Acordo de Nível de Serviço («SLA») faz parte dos <a href=\"terms-of-service\">Termos de Serviço</a> entre {{legalName}} («Rediacc») e os Clientes com uma Subscrição paga (Professional, Business ou Enterprise, salvo se o Formulário de Encomenda fixar outras condições). Não se aplica à Licença Gratuita, ao plano Gratuito, aos períodos de teste nem às funcionalidades experimentais. Esta página está redigida em inglês. As traduções são fornecidas apenas para conveniência; se uma tradução diferir da versão inglesa, prevalece a versão inglesa.",
-            "O SLA abrange a disponibilidade do portal de conta e da API da conta na região do Cliente (o «Serviço Abrangido»). Nunca abrange as Máquinas, os Repositórios, as redes do Cliente nem o Software Local que nelas é executado, os quais funcionam independentemente do Serviço Abrangido: os Repositórios em execução continuam a funcionar enquanto o Serviço Abrangido estiver indisponível. A consola alojada (a consola do navegador e o chat de IA que executam comandos num contentor alojado) e o armazenamento alojado de cópias de segurança são prestados com esforços comercialmente razoáveis, mas não fazem parte do Serviço Abrangido."
+            "O SLA abrange a disponibilidade do portal de conta e da API da conta na região do Cliente (o «Serviço Abrangido»). Nunca abrange as Máquinas, os Repositórios, as redes do Cliente nem o Software Local que nelas é executado, os quais funcionam independentemente do Serviço Abrangido: os Repositórios em execução continuam a funcionar enquanto o Serviço Abrangido estiver indisponível. Os Serviços Alojados são prestados com esforços comercialmente razoáveis, mas não fazem parte do Serviço Abrangido."
           ],
           "id": "scope",
           "title": "1. Âmbito"
@@ -9482,8 +9587,8 @@
         "customerData": {
           "content": [
             "<strong>Os Dados do Cliente são seus.</strong> Os Dados do Cliente permanecem em Máquinas por si controladas, encriptados com credenciais que só o Cliente detém. A Rediacc não tem acesso aos Dados do Cliente em repouso e não acede a eles, não os utiliza nem os partilha, salvo na medida estritamente necessária para prestar os Serviços que solicitar.",
-            "O Software Local utiliza encriptação de disco completo LUKS para os dados dos Repositórios, e o armazenamento encriptado de configurações e as cópias de segurança alojadas são encriptados com chaves derivadas nos seus dispositivos (encriptação de conhecimento zero). <strong>A Rediacc não consegue ler, repor nem recuperar estas chaves. Perder as suas credenciais de encriptação, a palavra-passe mestra, as chaves de acesso e os códigos de recuperação significa perder os dados que protegem, e a Rediacc não os pode restaurar.</strong>",
-            "<strong>As cópias de segurança são da sua responsabilidade.</strong> É responsável por manter cópias de segurança atualizadas dos seus Dados do Cliente e da sua Configuração, quer utilize ou não o armazenamento de cópias de segurança alojado. O armazenamento de cópias de segurança alojado, quando incluído no seu plano, é uma ferramenta para o ajudar a fazê-lo e não uma garantia de que os dados possam ser restaurados.",
+            "O Software Local utiliza encriptação de disco completo LUKS para os dados dos Repositórios, e o armazenamento encriptado de configurações e as cópias de segurança alojadas pela Rediacc são encriptados com chaves derivadas nos seus dispositivos (encriptação de conhecimento zero). <strong>A Rediacc não consegue ler, repor nem recuperar estas chaves. Perder as suas credenciais de encriptação, a palavra-passe mestra, as chaves de acesso e os códigos de recuperação significa perder os dados que protegem, e a Rediacc não os pode restaurar.</strong>",
+            "<strong>As cópias de segurança são da sua responsabilidade.</strong> É responsável por manter cópias de segurança atualizadas dos seus Dados do Cliente e da sua Configuração, quer utilize ou não o armazenamento de cópias de segurança alojado pela Rediacc. O armazenamento de cópias de segurança alojado pela Rediacc, quando incluído no seu plano, é uma ferramenta para o ajudar a fazê-lo e não uma garantia de que os dados possam ser restaurados.",
             "Com o encerramento de uma Conta, a Rediacc fornece uma cópia dos dados da Conta mediante pedido no prazo de trinta (30) dias; os dados são depois eliminados dos sistemas ativos. Os Dados do Cliente nas suas Máquinas não são afetados pelo encerramento. Ao abrigo do Regulamento de Dados da UE (Regulamento 2023/2854), pode mudar de fornecedor ou passar para uma configuração totalmente autoalojada, a Rediacc fornece os dados da Conta num formato legível por máquina mediante pedido, e a Rediacc presta assistência razoável até trinta (30) dias após um pedido."
           ],
           "id": "customer-data",
@@ -9515,7 +9620,7 @@
             "<strong>\"Máquina\"</strong> designa um servidor ou máquina virtual propriedade do Cliente, ou por ele controlado, no qual o Agente Renet está instalado.",
             "<strong>\"Software Local\"</strong> designa o software instalado na infraestrutura do Cliente, incluindo a CLI e o Agente Renet.",
             "<strong>\"Formulário de Encomenda\"</strong> designa um documento de encomenda de uma Subscrição Enterprise que remete para estes Termos.",
-            "<strong>\"Plataforma\"</strong> designa o portal de conta da Rediacc, a respetiva API e quaisquer serviços alojados na nuvem fornecidos pela Rediacc.",
+            "<strong>\"Plataforma\"</strong> designa o portal de conta da Rediacc, a respetiva API e quaisquer serviços que a Rediacc aloje na sua própria infraestrutura.",
             "<strong>\"Agente Renet\"</strong> designa o agente do lado do servidor da Rediacc que é executado nas Máquinas para gerir o armazenamento encriptado, a orquestração de contentores e as operações de infraestrutura.",
             "<strong>\"Repositório\"</strong> designa uma implementação de aplicação isolada gerida pelo Agente Renet, composta por uma imagem de disco encriptada, um daemon Docker dedicado e os contentores associados.",
             "<strong>\"Serviços\"</strong> designa, coletivamente, o Software Local, a Plataforma, a Documentação e quaisquer serviços relacionados fornecidos pela Rediacc.",
@@ -9691,7 +9796,7 @@
             },
             "freeLicense": {
               "content": [
-                "Qualquer Máquina pode obter uma Licença Gratuita para um Repositório através da CLI, sem uma Conta. Uma Licença Gratuita abrange um Repositório até 3 GB, é válida durante 48 horas e pode ser renovada sem custos. Não inclui armazenamento de cópias de segurança alojado. A emissão é limitada por Máquina e por endereço de rede, para evitar abusos. Uma Licença Gratuita é fornecida nos termos da Secção 10 e não tem garantia nem compromisso de serviço."
+                "Qualquer Máquina pode obter uma Licença Gratuita para um Repositório através da CLI, sem uma Conta. Uma Licença Gratuita abrange um Repositório até 3 GB, é válida durante 48 horas e pode ser renovada sem custos. Não inclui armazenamento de cópias de segurança alojado pela Rediacc. A emissão é limitada por Máquina e por endereço de rede, para evitar abusos. Uma Licença Gratuita é fornecida nos termos da Secção 10 e não tem garantia nem compromisso de serviço."
               ],
               "title": "6.1 Licença Gratuita"
             },
@@ -9731,7 +9836,7 @@
           "id": "service-description",
           "items": [
             "<strong>Software Local:</strong> a CLI (<code>rdc</code>) e o Agente Renet, instalados em estações de trabalho e Máquinas para orquestrar implementações de contentores encriptadas e isoladas",
-            "<strong>Plataforma:</strong> o portal de conta e a API para emissão de licenças, gestão de subscrições, colaboração em equipa, armazenamento encriptado de configurações e, quando disponível, armazenamento de cópias de segurança alojado",
+            "<strong>Plataforma:</strong> o portal de conta e a API para emissão de licenças, gestão de subscrições, colaboração em equipa, armazenamento encriptado de configurações e, quando disponível, armazenamento de cópias de segurança alojado pela Rediacc",
             "<strong>Serviços Profissionais:</strong> consultoria opcional, apoio à migração e apoio à implementação, sujeitos a acordos de serviço separados"
           ],
           "title": "5. Descrição dos Serviços"

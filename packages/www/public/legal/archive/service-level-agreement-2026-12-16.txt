@@ -5,11 +5,12 @@ Effective Date: January 15, 2027
 
 This Service Level Agreement ("SLA") forms part of the Terms of Service <https://www.rediacc.com/en/terms-of-service> between Rediacc OÜ ("Rediacc") and Customers with a paid Subscription (Professional, Business, or Enterprise unless the Order Form sets other terms). It does not apply to the Free license, the Free plan, trials or experimental features.
 
-The SLA covers the availability of the account portal and the account API in the Customer's region (the "Covered Service"). It never covers the Customer's Machines, Repositories, networks or the On-Premise Software running on them, which operate independently of the Covered Service: running Repositories keep working while the Covered Service is unavailable. The hosted console (the browser console and AI chat that run commands in a hosted container) and hosted backup storage are provided with commercially reasonable efforts but are not part of the Covered Service.
+The SLA covers the availability of the account portal and the account API in the Customer's region (the "Covered Service"). It never covers the Customer's Machines, Repositories, networks or the On-Premise Software running on them, which operate independently of the Covered Service: running Repositories keep working while the Covered Service is unavailable. The Hosted Services are provided with commercially reasonable efforts but are not part of the Covered Service.
 
 2. Definitions
 
 - "Downtime" means a period of at least five (5) consecutive minutes during which the Covered Service returns server errors to, or does not respond to, at least five percent of valid requests, as measured by Rediacc's monitoring.
+- "Hosted Services" means the console and the backup storage that Rediacc operates on its own infrastructure, excluding the On-Premise Software and anything running on the Customer's Machines.
 - "Monthly Uptime Percentage" means the total minutes in a calendar month minus the minutes of Downtime, divided by the total minutes in that month, excluding the minutes of the events in Section 5.
 - "Monthly Fee" means the fee paid for the Subscription for the affected month (for annual billing, one twelfth of the annual fee).
 - "Service Credit" means a credit, calculated as a percentage of the Monthly Fee, applied against future fees.

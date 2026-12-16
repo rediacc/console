@@ -1022,6 +1022,14 @@
   grid-column: 3;
 }
 
+/* The footnote that defines "Rediacc-hosted", full width under the two notes. */
+.pt-notes .pt-note-hosted {
+  grid-column: 2 / -1;
+  margin-top: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
 .pt-note-license strong {
   color: var(--color-text);
   font-weight: var(--font-weight-semibold);
@@ -1050,6 +1058,13 @@
   content: '·';
   margin-inline-end: var(--space-6);
   color: var(--color-text-tertiary);
+}
+
+.pt-byo-line {
+  margin: calc(-1 * var(--space-4)) 0 0;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 
 .pt-qualify-link {

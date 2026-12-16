@@ -733,7 +733,7 @@
         "details": {
           "id": "details",
           "items": [
-            "<strong>Teema ja eesmärk:</strong> platvormi osutamine, sealhulgas konto ja meeskonna haldus, litsentside väljastamine, krüpteeritud konfiguratsioonisalvestus, majutatud varukoopiasalvestus ja tugi ning tasulistel plaanidel, kus klient selle repositooriumi jaoks sisse lülitab, võrgu kohtuekspertiisi tõendid, mis teenivad selle repositooriumi turvalisust ja intsidentide uurimist",
+            "<strong>Teema ja eesmärk:</strong> platvormi osutamine, sealhulgas konto ja meeskonna haldus, litsentside väljastamine, krüpteeritud konfiguratsioonisalvestus, Rediacci majutatud varukoopiasalvestus ja tugi ning tasulistel plaanidel, kus klient selle repositooriumi jaoks sisse lülitab, võrgu kohtuekspertiisi tõendid, mis teenivad selle repositooriumi turvalisust ja intsidentide uurimist",
             "<strong>Kestus:</strong> teenuse kasutustingimuste kehtivusaeg ning jaotises 11 sätestatud kustutamisperiood",
             "<strong>Töötlemise laad:</strong> kogumine, säilitamine, edastamine, päringute tegemine ja kustutamine",
             "<strong>Andmesubjektide kategooriad:</strong> kliendi volitatud kasutajad, kutsutud meeskonnaliikmed ja partnerite kontaktisikud ning isikud, kelle võrguaadressid esinevad repositooriumi võrguvoo kirjetes, näiteks kliendid, kes ühenduvad kliendi käitatava teenusega",
@@ -763,7 +763,7 @@
           "content": [
             "See andmetöötluslepe (\"DPA\") on osa <a href=\"terms-of-service\">teenuse kasutustingimustest</a> {{legalName}} (\"Rediacc\", \"volitatud töötleja\") ja kliendi vahel, kui klient kasutab teenuseid ettevõttena ja Rediacc töötleb kliendi isikuandmeid kliendi nimel. Teenuse kasutustingimustes määratletud mõistetel on siin sama tähendus. See leht on koostatud inglise keeles. Tõlked on esitatud üksnes mugavuse huvides; kui tõlge erineb ingliskeelsest versioonist, kehtib ingliskeelne versioon.",
             "Kliendi isikuandmete puhul on klient vastutav töötleja (või oma vastutava töötleja nimel tegutsev volitatud töötleja) ning Rediacc on volitatud töötleja (või alltöötleja). Konto-, arveldus- ja nõustumiskirjete ning telemetria andmete puhul on Rediacc iseseisev vastutav töötleja, nagu on kirjeldatud <a href=\"privacy-policy\">privaatsuspoliitikas</a>, ning see DPA sellele töötlemisele ei kehti.",
-            "Välja arvatud jaotises 4 kirjeldatud võrgukriminalistika tõendid, mida Rediacc saab ainult hoidla kohta, millel klient on kriminalistika sisse lülitanud, ei töötle Rediacc kliendi andmeid kliendi masinatel. Krüpteeritud konfiguratsioonisalvestus ja majutatud varukoopiad krüpteeritakse võtmetega, mida Rediaccil ei ole, seega Rediacc salvestab need andmeplokid, kuid ei saa nende sisu lugeda."
+            "Välja arvatud jaotises 4 kirjeldatud võrgukriminalistika tõendid, mida Rediacc saab ainult hoidla kohta, millel klient on kriminalistika sisse lülitanud, ei töötle Rediacc kliendi andmeid kliendi masinatel. Krüpteeritud konfiguratsioonisalvestus ja Rediacci majutatud varukoopiad krüpteeritakse võtmetega, mida Rediaccil ei ole, seega Rediacc salvestab need andmeplokid, kuid ei saa nende sisu lugeda."
           ],
           "id": "scope",
           "title": "1. Reguleerimisala ja rollid"
@@ -774,7 +774,7 @@
           ],
           "id": "security",
           "items": [
-            "krüpteerimine edastamisel (TLS 1.2 või uuem) ja puhkeolekus ning konfiguratsioonisalvestuse ja majutatud varukoopiate kliendipoolne krüpteerimine võtmetega, mida Rediaccil ei ole",
+            "krüpteerimine edastamisel (TLS 1.2 või uuem) ja puhkeolekus ning konfiguratsioonisalvestuse ja Rediacci majutatud varukoopiate kliendipoolne krüpteerimine võtmetega, mida Rediaccil ei ole",
             "juurdepääs tootmissüsteemidele on piiratud volitatud töötajatega ja nõuab mitmefaktorilist autentimist",
             "klientide andmete loogiline eraldamine ja piirkondlik andmesalvestus",
             "tootmissüsteemide logimine ja jälgimine ning turvameetmete regulaarne testimine"
@@ -792,7 +792,7 @@
           ],
           "id": "subprocessors",
           "items": [
-            "<strong>Cloudflare, Inc.</strong> (Ameerika Ühendriigid; ülemaailmne võrk): kontoportaali ja API majutamine (Workers), kontoandmebaas (D1), majutatud varukoopia- ja objektisalvestus (R2), sisuedastus ja DNS ning vormide robotikaitse (Turnstile)",
+            "<strong>Cloudflare, Inc.</strong> (Ameerika Ühendriigid; ülemaailmne võrk): kontoportaali ja API majutamine (Workers), kontoandmebaas (D1), Rediacci majutatud varukoopiasalvestus ja objektisalvestus (R2), sisuedastus ja DNS ning vormide robotikaitse (Turnstile)",
             "<strong>Amazon Web Services, Inc.</strong> (Amazon Simple Email Service AWS-i piirkonnas, mis teenindab kliendi konto piirkonda): tehinguliste e-kirjade, näiteks sisselogimislinkide, teadete ja arvete edastamine",
             "<strong>Hostinger</strong> (virtuaalserverid Euroopa Liidus): telemeetria- ja jälgitavuse lõpp-punkti (<code>otlp.rediacc.io</code>) majutamine, mis võtab vastu telemeetriaandmeid ja teenuse logisid"
           ],
@@ -2446,6 +2446,7 @@
           "repositories": "Hoidlad",
           "setups": "Serveri seadistusi kuus",
           "unlimited": "Piiramatu",
+          "fairUse": "Õiglane kasutus: {{n}} uut litsentsi võrgu kohta iga {{hours}} tunni järel",
           "users": "Kasutajad"
         },
         "org": {
@@ -2457,33 +2458,115 @@
         },
         "quote": {
           "captcha": "Lõpeta esmalt turvakontroll.",
+          "consentShare": "Jaga seda hinnapakkumist ja minu kontaktandmeid minu piirkonna sertifitseeritud partneriga, et ta saaks mulle pakkumise saata.",
           "company": "Ettevõte",
-          "consentContact": "Jaga selle partneriga ka minu nime ja e-posti aadressi, et ta saaks selle pakkumise kohta minuga ühendust võtta.",
-          "consentEmail": "Saatke mulle see pakkumine e-postiga",
-          "consentPartner": "Jaga seda päringut ühe minu piirkonda teenindava sertifitseeritud partneriga, kes nimetatakse minu pakkumises. Partner saab minu ettevõtte nime ja e-posti domeeni iseseisva vastutava töötlejana.",
-          "description": "Pakkumine ei ole siduv, on USA dollarites ilma käibemaksuta ja hoiab oma hinda 30 päeva. Sertifitseeritud partnerid määravad hinnad ise ja võivad pakkuda madalamaid.",
-          "direct": "Osta otse hinnakirja hinnaga",
           "download": "Laadi pakkumine alla PDF-ina",
-          "email": "E-post",
           "error": "Pakkumist ei õnnestunud luua. Kontrolli andmeid ja proovi uuesti.",
-          "heading": "Küsi partneri pakkumist",
-          "name": "Nimi",
           "number": "Pakkumine {{number}}, kehtib kuni {{date}}.",
-          "partner": "Jagatud partneriga {{partner}}.",
-          "submit": "Küsi partneri pakkumist",
           "working": "Pakkumist koostatakse"
         },
+        "termSave": "säästa {{pct}}%",
+        "stepper": {
+          "decrease": "Üks litsents vähem",
+          "increase": "Üks litsents rohkem"
+        },
+        "qualify": {
+          "summary": "Kas saaksid selle tasuta?",
+          "intro": "Professional on tasuta eraisikutele, haridusele, mitteärilistele ja avatud lähtekoodiga projektidele ning organisatsioonidele, kus on alla 50 töötaja ja käive koos rahastusega jääb alla 500 000 USD.",
+          "orgHint": "Organisatsiooni puhul märgi, mis kehtib:"
+        },
+        "more": {
+          "summary": "Rohkem üksikasju"
+        },
+        "reasons": {
+          "account": {
+            "machines": "Vajad korraga {{needed}} masinat; Tasuta litsents lubab {{allowed}} uut litsentsi võrgu kohta iga {{hours}} tunni järel.",
+            "users": "Vajad {{needed}} kasutajat; Tasuta litsents on mõeldud ühele inimesele.",
+            "repositories": "Vajad {{needed}} hoidlat; Tasuta litsents katab kuni {{perMachine}} hoidlat masina kohta."
+          },
+          "limit": {
+            "machines": "Vajad {{needed}} litsentsi; pakett {{plan}} katab kuni {{allowed}}.",
+            "users": "Vajad {{needed}} kasutajat; pakett {{plan}} katab kuni {{allowed}}.",
+            "repositories": "Vajad {{needed}} hoidlat; pakett {{plan}} katab kuni {{allowed}}.",
+            "cpus": "Sinu suurimal masinal on {{needed}} CPU-d; pakett {{plan}} katab kuni {{allowed}}.",
+            "setups": "Vajad {{needed}} serveri seadistust kuus; pakett {{plan}} katab kuni {{allowed}}."
+          },
+          "limitOne": {
+            "machines": "Vajad {{needed}} litsentsi; pakett {{plan}} katab ühe masina.",
+            "users": "Vajad {{needed}} kasutajat; pakett {{plan}} on mõeldud ühele kasutajale.",
+            "repositories": "Vajad {{needed}} hoidlat; pakett {{plan}} katab ühe."
+          },
+          "notEligible": {
+            "unspecified": "Professional on tingimustele vastajale tasuta: kontrollimiseks vali, kellele see on mõeldud.",
+            "government": "Avaliku sektori asutustele ei ole Professional tasuta.",
+            "staff": "Professional on tasuta organisatsioonidele, kus on alla 50 töötaja: märgi see ruut, kui see kehtib.",
+            "revenue": "Professional on tasuta organisatsioonidele, mille käive koos rahastusega jääb alla 500 000 USD: märgi see ruut, kui see kehtib."
+          },
+          "qualify": {
+            "individual": "Vastad tingimustele: Professional on eraisikutele tasuta.",
+            "noncommercial": "Vastad tingimustele: Professional on mitteärilistele projektidele tasuta.",
+            "education": "Vastad tingimustele: Professional on haridusele tasuta.",
+            "oss": "Vastad tingimustele: Professional on avatud lähtekoodiga projektidele tasuta.",
+            "organization": "Vastad tingimustele: Professional on tasuta organisatsioonidele, kus on alla 50 töötaja ja käive koos rahastusega jääb alla 500 000 USD."
+          },
+          "enterpriseMinimum": "Enterprise algab {{allowed}} litsentsist; hinnang on arvutatud selle miinimumi järgi."
+        },
+        "cta": {
+          "offer": "Saa see hind partneri pakkumisena",
+          "request": "Küsi partneri pakkumist",
+          "buyDirect": "Osta otse oma kontol",
+          "createAccount": "Loo tasuta konto",
+          "installCli": "Paigalda CLI",
+          "startup": "Kandideeri idufirmade programmi"
+        },
+        "offer": {
+          "recap": "Pakett {{plan}}, {{licenses}}, {{term}}: {{price}}",
+          "licenseOne": "1 litsents",
+          "licenseMany": "{{n}} litsentsi",
+          "email": "Töö e-posti aadress",
+          "submit": "Saada mulle pakkumine ja PDF",
+          "micro": "Mittesiduv. Hind kehtib 30 päeva. Müügikõnet ei tule, kui sa seda ise ei palu. Sertifitseeritud partner vastab e-postiga.",
+          "privacy": "Kasutatakse ainult selle hinnapakkumise jaoks. Võid oma nõusoleku igal ajal tagasi võtta, saates e-kirja meie privaatsusküsimuste kontaktile.",
+          "privacyLink": "Privaatsuspoliitika",
+          "done": {
+            "heading": "Sinu hinnapakkumine on valmis",
+            "nextPartner": "Saatsime sulle PDF-i e-postiga. {{partner}}, sinu piirkonna sertifitseeritud partner, saadab sulle pakkumise e-postiga.",
+            "nextNoPartner": "Saatsime sulle PDF-i e-postiga. Sinu piirkonda ei teeninda veel ükski sertifitseeritud partner, seega midagi ei jagatud; võid osta otse oma kontol.",
+            "nextDirect": "Saatsime sulle PDF-i e-postiga. Partneriga ei jagatud midagi."
+          }
+        },
+        "bar": {
+          "details": "Üksikasjad"
+        },
         "result": {
-          "custom": "Enterprise: koosta allpool pakkumine",
           "customEstimate": "Umbes {{price}} aastas hinnakirja hinnaga",
           "error": "Hinnang pole praegu saadaval. Proovi hetke pärast uuesti.",
-          "free": "Tasuta",
+          "plan": {
+            "FREE": "Tasuta litsents (kontot pole vaja)"
+          },
+          "amount": "{{price}} / {{unit}}",
+          "unitYear": "aasta",
+          "unitMonth": "kuu",
+          "breakdownAnnual": "{{perLicense}} litsentsi kohta, umbes {{perMonth}} litsentsi kohta kuus",
+          "breakdownMonthly": "{{perLicense}} litsentsi kohta kuus",
+          "saving": "Säästad {{amount}} aastas võrreldes kuise arveldusega",
+          "savingHint": "Maksa aasta kaupa ja säästa {{pct}}%",
+          "startupNote": "Idufirmade programm: {{pct}}% soodustust esimesed {{months}} kuud, seejärel hinnakirja hind",
+          "listPrice": "Hinnakirja hind",
+          "freeLicense": "{{price}}, registreerumata",
+          "freeAccount": "{{price}}, makseandmeid pole vaja",
+          "freeProfessional": "{{price}}, vastad tingimustele: Professional tasuta",
+          "freeProfessionalNote": "Tasuta seni, kuni vastad tingimustele, korraga 12 kuuks, pikendatav. Vastavust võidakse hiljem kontrollida.",
+          "includes": "Sisaldab",
+          "why": "Miks see pakett",
+          "assumes": "Eeldusel: {{cpus}} CPU-d, {{users}}, {{repositories}}.",
+          "edit": "Muuda",
+          "usersOne": "1 kasutaja",
+          "usersMany": "{{n}} kasutajat",
+          "reposOne": "1 hoidla",
+          "reposMany": "{{n}} hoidlat",
           "heading": "Sinu pakett",
-          "list": "{{price}} {{period}} kohta",
-          "loading": "Arvutan",
-          "perMonth": "kuu",
-          "perYear": "aasta",
-          "startup": "{{price}} {{period}} kohta {{months}} kuu jooksul, seejärel hinnakirja hind"
+          "loading": "Arvutan"
         },
         "terms": {
           "monthly": "Kuine",
@@ -2491,12 +2574,10 @@
           "y2": "2 aastat",
           "y3": "3 aastat"
         },
-        "tiers": {
-          "FREE": "Tasuta litsents"
-        }
+        "tiers": {}
       },
       "table": {
-        "caption": "Rediacci pakettide võrdlus: masinad, hoidlad, hoidla suurus, serverite seadistused, kasutajad ja majutatud varundus",
+        "caption": "Rediacci pakettide võrdlus: masinad, hoidlad, hoidla suurus, serverite seadistused, kasutajad ja varunduse salvestusruum",
         "groups": {
           "free": "Tasuta",
           "paid": "Tasulised",
@@ -2530,7 +2611,7 @@
         },
         "allPlansInclude": "Igas paketis on krüpteeritud hoidlad, töötavate süsteemide kiirkoopiad ja taastamine hetktõmmistest.",
         "qualify": {
-          "body": "{{price}} eraisikutele, haridusele, avatud lähtekoodile, mitteäriliseks kasutuseks ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor): {{users}} kasutajat, {{repositories}} hoidlat, {{setups}} seadistust kuus, {{storage}} majutatud varundust; 12 kuud, pikendatav.",
+          "body": "{{price}} eraisikutele, haridusele, avatud lähtekoodile, mitteäriliseks kasutuseks ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor): {{users}} kasutajat, {{repositories}} hoidlat, {{setups}} seadistust kuus, {{storage}} Rediacci majutatud varunduse salvestusruumi; 12 kuud, pikendatav.",
           "cta": "Kontrolli, kas vastad tingimustele",
           "short": "Tingimustele vastajale tasuta"
         },
@@ -2553,7 +2634,8 @@
             "backup": "Varundus",
             "access": "Sisselogimine ja juurdepääs",
             "console": "Konsool ja AI",
-            "service": "Teenus ja litsentsimine"
+            "service": "Teenus ja litsentsimine",
+            "byo": "Sinu enda ressursid"
           }
         },
         "rows": {
@@ -2602,7 +2684,7 @@
             "tip": "Ülevaade sellest, kes mida kontol tegi, ülevaatuste ja vastavuse tarbeks."
           },
           "orgSso": {
-            "label": "Organisatsiooni ühekordne sisselogimine (SSO)",
+            "label": "Sinu identiteedipakkuja (SSO)",
             "tip": "Meeskonnaliikmed logivad sisse ettevõtte identiteedipakkuja (OIDC) kaudu, mitte eraldi paroolidega."
           },
           "domainsJit": {
@@ -2626,24 +2708,40 @@
             "tip": "Selle hiljutise perioodi kõik hetktõmmised säilitatakse, nii et taastada saab selle mis tahes punkti."
           },
           "console": {
-            "label": "Brauserikonsool ja AI-vestlus (majutatud)",
-            "tip": "Käivitab rdc käske ja AI-vestlust Rediacci majutatud konteineris otse brauserist. Eraldi tasuta veebikontost."
+            "label": "Rediacci majutatud konsool ja AI-vestlus",
+            "tip": "Käivitab rdc käske ja AI-vestlust otse brauserist, Rediacci käitatavas konteineris. Eraldi tasuta veebikontost."
           },
           "agents": {
             "label": "AI-agendid (MCP)",
-            "tip": "Laseb AI-agentidel Rediacci käitada. Majutatud server järgib konsooli paketti; kohalik rdc mcp töötab igas paketis."
+            "tip": "Laseb AI-agentidel Rediacci käitada: kohalik rdc mcp igas paketis ja Rediacci majutatud lõpp-punkt, mis järgib konsooli paketti."
           },
           "ai": {
             "label": "Konsooli AI-mudelid",
-            "tip": "Konsooli vestlus kasutab igas konsooliga paketis sinu enda AI-pakkuja võtit; Business ja Enterprise saavad lisaks osta ettemakstud Rediacci krediiti."
+            "tip": "Sinu enda AI-pakkuja võti igas konsooliga paketis. Business ja Enterprise saavad kasutada ka Rediacci pakutavaid mudeleid ilma võtmeta: krediit ostetakse arve alusel, 1 krediit = {{usd}} USD, kehtib {{months}} kuud, kasutamata krediidi eest saab raha tagasi; kehtivad päevased ja vestluspõhised piirangud."
           },
           "sla": {
             "label": "Käideldavuse lubadus",
-            "tip": "Tasulistes pakettides 99.5% kuine käideldavuse lubadus kontoportaalile ja API-le ning teenusekrediit, kui seda ei täideta. Majutatud konsooli ja majutatud varundust pakutakse parima võimaliku pingutusega."
+            "tip": "Tasulistes pakettides 99.5% kuine käideldavuse lubadus kontoportaalile ja API-le ning teenusekrediit, kui seda ei täideta. Rediacci majutatud konsooli ja varunduse salvestusruumi pakutakse parima võimaliku pingutusega."
           },
           "grace": {
             "label": "Kui tellimus aegub",
             "tip": "Töötavad serverid jätkavad tööd. Tasumata arve maksetähtaeg on {{due}} päeva; {{grace}} päeva hiljem jätkab konto Tasuta paketiga."
+          },
+          "byoServers": {
+            "label": "Sinu serverid",
+            "tip": "Rediacc töötab igas paketis sinu enda masinatel, mis tahes pilves või kohapeal. Rediacc ei majuta kunagi sinu servereid."
+          },
+          "byoGpu": {
+            "label": "Sinu GPU kohaliku AI jaoks",
+            "tip": "Käita AI-mudeleid oma NVIDIA GPU-l: rdc server install --ai sobitab kataloogi mudeli, näiteks Gemma, vaba VRAM-i mahuga. Võrguühenduseta paigalduskomplektid on kaasas."
+          },
+          "byoBackup": {
+            "label": "Sinu varunduse salvestusruum",
+            "tip": "Varunda mis tahes S3-ühilduvasse bucketisse, mis kuulub sulle. Selle mahtu ei mõõdeta kunagi; rida Varunduse sihtkohad näitab, mitu saad lisada."
+          },
+          "byoAiKey": {
+            "label": "Sinu AI-võti",
+            "tip": "Kasuta oma võtit, mille oled saanud teenusest Anthropic, OpenAI, Gemini, Mistral, DeepSeek või OpenRouter, AI-lüüsist või LiteLLM-ist. Rediacc ei näe võtit kunagi ega võta selle kasutamise eest tasu."
           }
         },
         "values": {
@@ -2674,7 +2772,7 @@
           },
           "freeRepositoriesTip": "Üks tasuta litsents hoidla kohta, igaüks {{gb}} GB.",
           "days": "{{days}} päeva",
-          "hosted": "Majutatud: {{size}}",
+          "hosted": "{{size}} Rediacci majutatud ruumi",
           "notApplicable": "Ei kohaldu",
           "localOnly": "Ainult kohalik salvestus",
           "defaultDays": "Vaikimisi {{days}} päeva",
@@ -2682,17 +2780,21 @@
           "minutesPerDay": "{{n}} minutit päevas",
           "noTimeLimit": "Ajapiiranguta",
           "container": "{{vcpu}} vCPU, {{gib}} GiB konteiner",
-          "hostedAgents": "Majutatud: {{value}}",
-          "localMcp": "Kohalik rdc mcp",
+          "hostedAgents": "Rediacci majutatud lõpp-punkt: {{value}}",
+          "localMcp": "Kohalik (rdc mcp sinu masinas)",
           "ownKey": "Sinu enda AI-võti",
-          "credits": "Rediacci AI-krediit, ettemakstud",
+          "credits": "Rediacci AI-krediit, ettemaks arve alusel",
           "uptime": "{{percent}}% käideldavus",
           "serviceCredits": "Teenusekrediit, kui ei täideta",
           "passPrice": "{{monthly}}/kuu või {{annual}}/aasta",
           "containerUpTo": "Kuni {{vcpu}} vCPU, {{gib}} GiB konteiner",
           "unpaidGrace": "Tasuta pakett {{days}} päeva pärast möödunud maksetähtaega",
           "eligibilityEnds": "Tasuta pakett, kui tingimused enam ei kehti",
-          "restoreDays": "Majutatud varundused taastatavad {{days}} päeva jooksul"
+          "restoreDays": "Rediacci majutatud varundused taastatavad {{days}} päeva jooksul",
+          "anyS3": "Mis tahes S3-ühilduv bucket, mahtu ei mõõdeta",
+          "keyConsole": "Konsoolis ja AI-agentides",
+          "keyLocal": "Kohalikus rdc mcp serveris ja CLI-s",
+          "noRediaccCharge": "Rediacc ei võta kasutamise eest tasu"
         },
         "bestForTip": "Kellele iga pakett kõige paremini sobib. Igaüks võib valida mis tahes paketi, mille piirangud sobivad.",
         "trustLine": {
@@ -2703,7 +2805,9 @@
         "payLess": {
           "heading": "Kuidas vähem maksta",
           "accountLink": "Või kontrolli oma kontol"
-        }
+        },
+        "hostedFootnote": "Rediacci majutatud = Rediacc käitab seda meie taristul. Sinu serverid töötavad alati sinu omal.",
+        "byoLine": "Kasuta oma servereid, varunduse salvestusruumi, AI-võtit, GPU-d ja identiteedipakkujat: Rediacc ei mõõda neid kunagi ega võta nende eest tasu."
       },
       "faq": {
         "heading": "Korduma kippuvad küsimused",
@@ -2717,7 +2821,7 @@
             "question": "Kuidas arveldamine toimib?"
           },
           {
-            "answer": "Tühistatud tasulise paketi funktsioonid jäävad kehtima arveldusperioodi lõpuni, seejärel läheb konto üle Tasuta paketile või, kui vastavus tingimustele kehtib, tasuta Professional paketile. Hoidlad töötavad kogu aeg edasi. Majutatud varundused uusi koopiaid ei tee, kuid jäävad enne kustutamist 30 päevaks taastatavaks ja allalaaditavaks ning selle kohta saadetakse meeldetuletusi e-postiga.",
+            "answer": "Tühistatud tasulise paketi funktsioonid jäävad kehtima arveldusperioodi lõpuni, seejärel läheb konto üle Tasuta paketile või, kui vastavus tingimustele kehtib, tasuta Professional paketile. Hoidlad töötavad kogu aeg edasi. Rediacci majutatud varundustesse uusi koopiaid enam ei lisandu, kuid olemasolevad jäävad enne kustutamist 30 päevaks taastatavaks ja allalaaditavaks ning selle kohta saadetakse meeldetuletusi e-postiga.",
             "question": "Mis juhtub, kui tühistan?"
           },
           {
@@ -2734,7 +2838,7 @@
           },
           {
             "question": "Mis vahe on tasuta Professional paketil ja idufirmade programmil?",
-            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele, haridusele, avatud lähtekoodile, mitteärilisele kasutusele ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor). Vastavuse kinnitad ise, see aktiveerub kohe ja seda uuendatakse iga 12 kuu järel ning paketil on omad piirangud: 10 kasutajat, 25 hoidlat, 500 seadistust kuus ja 25 GB majutatud varundust. Idufirmade programm on alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustus tasulisest Professional või Business paketist koos täielike piirangutega 24 kuuks, seejärel kehtib hinnakirjajärgne hind. Iga taotluse vaatab läbi inimene."
+            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele, haridusele, avatud lähtekoodile, mitteärilisele kasutusele ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor). Vastavuse kinnitad ise, see aktiveerub kohe ja seda uuendatakse iga 12 kuu järel ning paketil on omad piirangud: 10 kasutajat, 25 hoidlat, 500 seadistust kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Idufirmade programm on alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustus tasulisest Professional või Business paketist koos täielike piirangutega 24 kuuks, seejärel kehtib hinnakirjajärgne hind. Iga taotluse vaatab läbi inimene."
           },
           {
             "question": "Mis juhtub pärast idufirmade programmi 24 kuu möödumist?",
@@ -2772,7 +2876,7 @@
       },
       "plans": {
         "business": {
-          "description": "Suuremad hoidlad, kuni 39 litsentsi, kohustuslik ühekordne sisselogimine ja võimsam majutatud konsool.",
+          "description": "Suuremad hoidlad, kuni 39 litsentsi, kohustuslik ühekordne sisselogimine ja võimsam Rediacci majutatud konsool.",
           "name": "Business"
         },
         "enterprise": {
@@ -2793,7 +2897,7 @@
           "name": "Tasuta litsents"
         },
         "professional": {
-          "description": "Majutatud varundus, ettevõtte ühekordne sisselogimine ja kuni 5 litsentsi väikestele meeskondadele.",
+          "description": "Rediacci majutatud varunduse salvestusruum, ettevõtte ühekordne sisselogimine ja kuni 5 litsentsi väikestele meeskondadele.",
           "name": "Professional"
         }
       },
@@ -4563,6 +4667,7 @@
           "id": "definitions",
           "items": [
             "<strong>\"Katkestus\"</strong> tähendab vähemalt viit (5) järjestikust minutit kestvat perioodi, mille jooksul kaetud teenus tagastab serveriviga või ei vasta vähemalt viiele protsendile kehtivatest päringutest, mõõdetuna Rediacc seirega.",
+            "<strong>\"Rediacci majutatud teenused\"</strong> tähendab konsooli ja varukoopiate salvestusruumi, mida Rediacc käitab oma taristul; see ei hõlma ettevõttesisest tarkvara ega midagi, mis töötab kliendi masinatel.",
             "<strong>\"Igakuine tööaja protsent\"</strong> tähendab kalendrikuu minutite koguarvu, millest on lahutatud katkestuse minutid, jagatuna selle kuu minutite koguarvuga, jättes välja jaotises 5 nimetatud sündmuste minutid.",
             "<strong>\"Igakuine tasu\"</strong> tähendab mõjutatud kuu eest tellimuse eest makstud tasu (aastaarvelduse puhul üht kaheteistkümnendikku aastatasust).",
             "<strong>\"Teenusekrediit\"</strong> tähendab krediiti, mis arvutatakse igakuise tasu protsendina ja arvestatakse tulevaste tasude vastu."
@@ -4585,7 +4690,7 @@
         "scope": {
           "content": [
             "See teenusetaseme leping (\"SLA\") on osa <a href=\"terms-of-service\">teenuse kasutustingimustest</a> {{legalName}} (\"Rediacc\") ja tasulise tellimusega klientide (Professional, Business või Enterprise, kui tellimusvorm ei sätesta muid tingimusi) vahel. See ei kehti tasuta litsentsi, Tasuta paketi, prooviperioodide ega eksperimentaalsete funktsioonide kohta. See leht on koostatud inglise keeles. Tõlked on esitatud üksnes mugavuse huvides; kui tõlge erineb ingliskeelsest versioonist, kehtib ingliskeelne versioon.",
-            "SLA hõlmab kontoportaali ja konto API kättesaadavust kliendi piirkonnas (\"kaetud teenus\"). See ei hõlma kunagi kliendi masinaid, hoidlaid, võrke ega neil töötavat ettevõttesisest tarkvara, mis töötavad kaetud teenusest sõltumatult: töötavad hoidlad jätkavad tööd, kui kaetud teenus ei ole kättesaadav. Majutatud konsooli (brauserikonsool ja tehisintellekti vestlus, mis käivitavad käske majutatud konteineris) ja majutatud varukoopiate salvestusruumi pakutakse mõistlike äriliste jõupingutustega, kuid need ei ole kaetud teenuse osa."
+            "SLA hõlmab kontoportaali ja konto API kättesaadavust kliendi piirkonnas (\"kaetud teenus\"). See ei hõlma kunagi kliendi masinaid, hoidlaid, võrke ega neil töötavat ettevõttesisest tarkvara, mis töötavad kaetud teenusest sõltumatult: töötavad hoidlad jätkavad tööd, kui kaetud teenus ei ole kättesaadav. Rediacci majutatud teenuseid pakutakse mõistlike äriliste jõupingutustega, kuid need ei ole kaetud teenuse osa."
           ],
           "id": "scope",
           "title": "1. Reguleerimisala"
@@ -9441,8 +9546,8 @@
         "customerData": {
           "content": [
             "<strong>Kliendiandmed kuuluvad teile.</strong> Kliendiandmed jäävad teie kontrollitavatele masinatele, krüpteerituna mandaatidega, mis on ainult teil. Rediaccil ei ole juurdepääsu puhkeolekus kliendiandmetele ning ta ei pääse neile ligi, ei kasuta ega jaga neid, välja arvatud ulatuses, mis on rangelt vajalik teie taotletud teenuste osutamiseks.",
-            "Ettevõttesisene tarkvara kasutab hoidla andmete jaoks LUKS-i täisketta krüpteerimist ning krüpteeritud konfiguratsioonisalvestus ja majutatud varukoopiad krüpteeritakse teie seadmetes tuletatud võtmetega (nullteadmusega krüpteerimine). <strong>Rediacc ei saa neid võtmeid lugeda, lähtestada ega taastada. Krüpteerimismandaatide, ülemparooli, pääsuvõtmete (passkey) ja taastekoodide kaotamine tähendab nende kaitstavate andmete kaotamist ning Rediacc ei saa neid taastada.</strong>",
-            "<strong>Varukoopiad on teie vastutus.</strong> Te vastutate oma kliendiandmete ja konfiguratsiooni ajakohaste varukoopiate hoidmise eest, olenemata sellest, kas kasutate majutatud varukoopiasalvestust. Majutatud varukoopiasalvestus, kui see kuulub teie paketti, on vahend selle tegemiseks, mitte garantii, et andmeid saab taastada.",
+            "Ettevõttesisene tarkvara kasutab hoidla andmete jaoks LUKS-i täisketta krüpteerimist ning krüpteeritud konfiguratsioonisalvestus ja Rediacci majutatud varukoopiad krüpteeritakse teie seadmetes tuletatud võtmetega (nullteadmusega krüpteerimine). <strong>Rediacc ei saa neid võtmeid lugeda, lähtestada ega taastada. Krüpteerimismandaatide, ülemparooli, pääsuvõtmete (passkey) ja taastekoodide kaotamine tähendab nende kaitstavate andmete kaotamist ning Rediacc ei saa neid taastada.</strong>",
+            "<strong>Varukoopiad on teie vastutus.</strong> Te vastutate oma kliendiandmete ja konfiguratsiooni ajakohaste varukoopiate hoidmise eest, olenemata sellest, kas kasutate Rediacci majutatud varukoopiasalvestust. Rediacci majutatud varukoopiasalvestus, kui see kuulub teie paketti, on vahend selle tegemiseks, mitte garantii, et andmeid saab taastada.",
             "Konto lõpetamisel esitab Rediacc nõudmisel konto andmete koopia kolmekümne (30) päeva jooksul; seejärel kustutatakse need aktiivsetest süsteemidest. Lõpetamine ei mõjuta teie masinatel olevaid kliendiandmeid. ELi andmeakti (määrus 2023/2854) alusel võite vahetada pakkujat või minna üle täielikult isemajutatud lahendusele, Rediacc esitab nõudmisel konto andmed masinloetavas vormingus ning pakub mõistlikku abi kuni kolmkümmend (30) päeva pärast taotlust."
           ],
           "id": "customer-data",
@@ -9474,7 +9579,7 @@
             "<strong>\"Masin\"</strong> tähendab serverit või virtuaalmasinat, mis kuulub kliendile või mida klient kontrollib ning millele on paigaldatud Renet agent.",
             "<strong>\"Ettevõttesisene tarkvara\"</strong> tähendab kliendi infrastruktuurile paigaldatud tarkvara, sealhulgas CLI-d ja Renet agenti.",
             "<strong>\"Tellimusvorm\"</strong> tähendab Enterprise-tellimuse tellimisdokumenti, mis viitab käesolevatele tingimustele.",
-            "<strong>\"Platvorm\"</strong> tähendab Rediacc kontoportaali, selle API-t ja kõiki Rediacc pakutavaid pilvemajutatud teenuseid.",
+            "<strong>\"Platvorm\"</strong> tähendab Rediacc kontoportaali, selle API-t ja kõiki teenuseid, mida Rediacc oma taristul majutab.",
             "<strong>\"Renet agent\"</strong> tähendab Rediacc serveripoolset agenti, mis töötab masinatel krüpteeritud salvestuse, konteinerite orkestreerimise ja infrastruktuuritoimingute haldamiseks.",
             "<strong>\"Hoidla\"</strong> tähendab Renet agendi hallatud isoleeritud rakenduse juurutust, mis koosneb krüpteeritud kettakuvandist, pühendatud Dockeri deemonist ja seotud konteineritest.",
             "<strong>\"Teenused\"</strong> tähendab koos ettevõttesisest tarkvara, platvormi, dokumentatsiooni ja kõiki Rediacc pakutavaid seotud teenuseid.",
@@ -9650,7 +9755,7 @@
             },
             "freeLicense": {
               "content": [
-                "Iga masin saab CLI kaudu ilma kontota hankida hoidlale tasuta litsentsi. Tasuta litsents katab ühe kuni 3 GB suuruse hoidla, kehtib 48 tundi ja seda saab tasuta pikendada. See ei sisalda majutatud varukoopiasalvestust. Väljastamine on väärkasutuse vältimiseks piiratud masina ja võrguaadressi kohta. Tasuta litsents antakse jaotise 10 alusel ning sellega ei kaasne garantiid ega teenusetaseme lubadust."
+                "Iga masin saab CLI kaudu ilma kontota hankida hoidlale tasuta litsentsi. Tasuta litsents katab ühe kuni 3 GB suuruse hoidla, kehtib 48 tundi ja seda saab tasuta pikendada. See ei sisalda Rediacci majutatud varukoopiasalvestust. Väljastamine on väärkasutuse vältimiseks piiratud masina ja võrguaadressi kohta. Tasuta litsents antakse jaotise 10 alusel ning sellega ei kaasne garantiid ega teenusetaseme lubadust."
               ],
               "title": "6.1 Tasuta litsents"
             },
@@ -9690,7 +9795,7 @@
           "id": "service-description",
           "items": [
             "<strong>Ettevõttesisene tarkvara:</strong> CLI (<code>rdc</code>) ja Renet agent, mis paigaldatakse tööjaamadele ja masinatele krüpteeritud ja isoleeritud konteinerijuurutuste orkestreerimiseks",
-            "<strong>Platvorm:</strong> kontoportaal ja API litsentside väljastamiseks, tellimuste haldamiseks, meeskonnatööks, krüpteeritud konfiguratsioonisalvestuseks ja, kui see on saadaval, majutatud varukoopiasalvestuseks",
+            "<strong>Platvorm:</strong> kontoportaal ja API litsentside väljastamiseks, tellimuste haldamiseks, meeskonnatööks, krüpteeritud konfiguratsioonisalvestuseks ja, kui see on saadaval, Rediacci majutatud varukoopiasalvestuseks",
             "<strong>Professionaalsed teenused:</strong> valikuline konsultatsioon, migreerimisabi ja juurutustugi, mille suhtes kehtivad eraldi teenuslepingud"
           ],
           "title": "5. Teenuste kirjeldus"

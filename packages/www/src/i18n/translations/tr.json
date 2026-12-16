@@ -729,7 +729,7 @@
         "details": {
           "id": "details",
           "items": [
-            "<strong>Konu ve amaç:</strong> Hesap ve ekip yönetimi, lisans verme, şifreli yapılandırma depolama, barındırılan yedek depolama ve destek dahil Platformun sunulması ve Müşterinin bir depo için etkinleştirdiği ücretli planlarda, o deponun güvenliğine ve olayların soruşturulmasına hizmet eden ağ adli bilişim kanıtları",
+            "<strong>Konu ve amaç:</strong> Hesap ve ekip yönetimi, lisans verme, şifreli yapılandırma depolama, Rediacc tarafından barındırılan yedek depolama ve destek dahil Platformun sunulması ve Müşterinin bir depo için etkinleştirdiği ücretli planlarda, o deponun güvenliğine ve olayların soruşturulmasına hizmet eden ağ adli bilişim kanıtları",
             "<strong>Süre:</strong> Hizmet Koşullarının süresi ve Bölüm 11'deki silme süresi",
             "<strong>İşlemenin niteliği:</strong> toplama, saklama, iletme, erişme ve silme",
             "<strong>Veri sahibi kategorileri:</strong> Müşterinin Yetkili Kullanıcıları, davet edilen ekip üyeleri ve iş ortağı iletişim kişileri ve ağ adresleri bir deponun ağ akışı kayıtlarında görünen kişiler (örneğin Müşterinin çalıştırdığı bir hizmete bağlanan istemciler)",
@@ -759,7 +759,7 @@
           "content": [
             "Bu Veri İşleme Sözleşmesi (\"DPA\"), Müşterinin Hizmetleri bir işletme olarak kullandığı ve Rediacc'ın Müşteri Kişisel Verilerini Müşteri adına işlediği durumlarda, {{legalName}} (\"Rediacc\", \"İşleyen\") ile Müşteri arasındaki <a href=\"terms-of-service\">Hizmet Koşullarının</a> parçasıdır. Hizmet Koşullarında tanımlanan terimler burada da aynı anlama gelir. Bu sayfa İngilizce yazılmıştır. Çeviriler yalnızca kolaylık sağlamak amacıyla sunulur; bir çeviri İngilizce sürümden farklıysa İngilizce sürüm geçerlidir.",
             "Müşteri Kişisel Verileri bakımından Müşteri veri sorumlusudur (veya kendi veri sorumlusu adına hareket eden bir işleyendir), Rediacc ise işleyendir (veya alt işleyendir). Hesap, faturalandırma ve kabul kayıtları ile Telemetri Verileri bakımından Rediacc, <a href=\"privacy-policy\">Gizlilik Politikasında</a> açıklandığı şekilde bağımsız bir veri sorumlusudur ve bu DPA söz konusu işlemeye uygulanmaz.",
-            "Rediacc'ın yalnızca Müşterinin adli bilişimi etkinleştirdiği bir depo için aldığı, Bölüm 4'te açıklanan ağ adli bilişim kanıtları dışında, Rediacc Müşterinin Makinelerindeki Müşteri Verilerini işlemez. Şifreli yapılandırma depolama ve barındırılan yedekler Rediacc'ın sahip olmadığı anahtarlarla şifrelenir; bu nedenle Rediacc bu veri bloklarını saklar ancak içeriklerini okuyamaz."
+            "Rediacc'ın yalnızca Müşterinin adli bilişimi etkinleştirdiği bir depo için aldığı, Bölüm 4'te açıklanan ağ adli bilişim kanıtları dışında, Rediacc Müşterinin Makinelerindeki Müşteri Verilerini işlemez. Şifreli yapılandırma depolama ve Rediacc tarafından barındırılan yedekler Rediacc'ın sahip olmadığı anahtarlarla şifrelenir; bu nedenle Rediacc bu veri bloklarını saklar ancak içeriklerini okuyamaz."
           ],
           "id": "scope",
           "title": "1. Kapsam ve Roller"
@@ -770,7 +770,7 @@
           ],
           "id": "security",
           "items": [
-            "aktarım sırasında (TLS 1.2 veya üzeri) ve beklemede şifreleme ile yapılandırma depolama ve barındırılan yedeklerin Rediacc'ın sahip olmadığı anahtarlarla istemci tarafında şifrelenmesi",
+            "aktarım sırasında (TLS 1.2 veya üzeri) ve beklemede şifreleme ile yapılandırma depolama ve Rediacc tarafından barındırılan yedeklerin Rediacc'ın sahip olmadığı anahtarlarla istemci tarafında şifrelenmesi",
             "üretim sistemlerine erişimin çok faktörlü kimlik doğrulamayla yetkili personelle sınırlandırılması",
             "müşteri verilerinin mantıksal olarak ayrılması ve bölgesel veri depolama",
             "üretim sistemlerinin günlüğe alınması ve izlenmesi ile güvenlik önlemlerinin düzenli testi"
@@ -788,7 +788,7 @@
           ],
           "id": "subprocessors",
           "items": [
-            "<strong>Cloudflare, Inc.</strong> (Amerika Birleşik Devletleri; küresel ağ): hesap portalı ve API'nin barındırılması (Workers), hesap veritabanı (D1), barındırılan yedek ve nesne depolama (R2), içerik dağıtımı ve DNS ile formlarda bot koruması (Turnstile)",
+            "<strong>Cloudflare, Inc.</strong> (Amerika Birleşik Devletleri; küresel ağ): hesap portalı ve API'nin barındırılması (Workers), hesap veritabanı (D1), Rediacc tarafından barındırılan yedek depolama ve nesne depolama (R2), içerik dağıtımı ve DNS ile formlarda bot koruması (Turnstile)",
             "<strong>Amazon Web Services, Inc.</strong> (Müşterinin hesap bölgesine hizmet veren AWS bölgesindeki Amazon Simple Email Service): oturum açma bağlantıları, bildirimler ve faturalar gibi işlemsel e-postaların teslimi",
             "<strong>Hostinger</strong> (Avrupa Birliği'ndeki sanal sunucular): Telemetri Verilerini ve hizmet günlüklerini alan telemetri ve gözlemlenebilirlik uç noktasının (<code>otlp.rediacc.io</code>) barındırılması"
           ],
@@ -2439,6 +2439,7 @@
           "repositories": "Depolar",
           "setups": "Aylık sunucu kurulumu",
           "unlimited": "Sınırsız",
+          "fairUse": "Adil kullanım: her ağ için {{hours}} saatte bir {{n}} yeni lisans",
           "users": "Kullanıcılar"
         },
         "org": {
@@ -2450,33 +2451,115 @@
         },
         "quote": {
           "captcha": "Önce güvenlik doğrulamasını tamamlayın.",
+          "consentShare": "Bana bir teklif gönderebilmesi için bu fiyat teklifini ve iletişim bilgilerimi bölgemdeki sertifikalı bir iş ortağıyla paylaşın.",
           "company": "Şirket",
-          "consentContact": "Adımı ve e-posta adresimi de bu iş ortağıyla paylaşın; böylece bu teklifle ilgili benimle iletişime geçebilsin.",
-          "consentEmail": "Bu teklifi bana e-posta ile gönderin",
-          "consentPartner": "Bu talebi bölgemdeki sertifikalı bir iş ortağıyla paylaşın; iş ortağı teklifimde adıyla belirtilsin. İş ortağı şirket adımı ve e-posta alan adımı bağımsız veri sorumlusu olarak alır.",
-          "description": "Teklif bağlayıcı değildir, KDV hariç USD cinsindendir ve fiyatını 30 gün korur. Sertifikalı iş ortakları fiyatlarını kendileri belirler ve daha düşük fiyat sunabilir.",
-          "direct": "Liste fiyatıyla doğrudan satın alın",
           "download": "Teklifi PDF olarak indirin",
-          "email": "E-posta",
           "error": "Teklif oluşturulamadı. Bilgileri kontrol edip yeniden deneyin.",
-          "heading": "İş ortağı teklifi alın",
-          "name": "Ad",
           "number": "Teklif {{number}}, son geçerlilik tarihi {{date}}.",
-          "partner": "Şu iş ortağıyla paylaşıldı: {{partner}}.",
-          "submit": "İş ortağı teklifi alın",
           "working": "Teklif hazırlanıyor"
         },
+        "termSave": "%{{pct}} tasarruf",
+        "stepper": {
+          "decrease": "Bir lisans azalt",
+          "increase": "Bir lisans ekle"
+        },
+        "qualify": {
+          "summary": "Ücretsiz alabilir misiniz?",
+          "intro": "Professional; bireyler, eğitim, ticari olmayan ve açık kaynaklı projeler ile 50'den az çalışanı ve gelir artı finansman toplamı 500.000 USD'nin altında olan kuruluşlar için ücretsizdir.",
+          "orgHint": "Kuruluşlar için geçerli olanları işaretleyin:"
+        },
+        "more": {
+          "summary": "Daha fazla ayrıntı"
+        },
+        "reasons": {
+          "account": {
+            "machines": "Aynı anda {{needed}} makineye ihtiyacınız var; Ücretsiz Lisans her ağ için {{hours}} saatte bir {{allowed}} yeni lisansa izin verir.",
+            "users": "{{needed}} kullanıcıya ihtiyacınız var; Ücretsiz Lisans tek kişi içindir.",
+            "repositories": "{{needed}} depoya ihtiyacınız var; Ücretsiz Lisans makine başına en fazla {{perMachine}} depoyu kapsar."
+          },
+          "limit": {
+            "machines": "{{needed}} lisansa ihtiyacınız var; {{plan}} en fazla {{allowed}} lisansı kapsar.",
+            "users": "{{needed}} kullanıcıya ihtiyacınız var; {{plan}} en fazla {{allowed}} kullanıcıyı kapsar.",
+            "repositories": "{{needed}} depoya ihtiyacınız var; {{plan}} en fazla {{allowed}} depoyu kapsar.",
+            "cpus": "En büyük makinenizde {{needed}} CPU var; {{plan}} en fazla {{allowed}} CPU'yu kapsar.",
+            "setups": "Ayda {{needed}} sunucu kurulumuna ihtiyacınız var; {{plan}} en fazla {{allowed}} kurulumu kapsar."
+          },
+          "limitOne": {
+            "machines": "{{needed}} lisansa ihtiyacınız var; {{plan}} tek bir makineyi kapsar.",
+            "users": "{{needed}} kullanıcıya ihtiyacınız var; {{plan}} tek kullanıcı içindir.",
+            "repositories": "{{needed}} depoya ihtiyacınız var; {{plan}} tek bir depoyu kapsar."
+          },
+          "notEligible": {
+            "unspecified": "Koşulları karşılıyorsanız Professional ücretsizdir: kontrol etmek için kimin kullanacağını belirtin.",
+            "government": "Professional, kamu kurumları için ücretsiz değildir.",
+            "staff": "Professional, 50'den az çalışanı olan kuruluşlar için ücretsizdir: geçerliyse bu kutuyu işaretleyin.",
+            "revenue": "Professional, gelir artı finansman toplamı 500.000 USD'nin altında olan kuruluşlar için ücretsizdir: geçerliyse bu kutuyu işaretleyin."
+          },
+          "qualify": {
+            "individual": "Koşulları karşılıyorsunuz: Professional bireyler için ücretsizdir.",
+            "noncommercial": "Koşulları karşılıyorsunuz: Professional ticari olmayan projeler için ücretsizdir.",
+            "education": "Koşulları karşılıyorsunuz: Professional eğitim için ücretsizdir.",
+            "oss": "Koşulları karşılıyorsunuz: Professional açık kaynaklı projeler için ücretsizdir.",
+            "organization": "Koşulları karşılıyorsunuz: Professional, 50'den az çalışanı ve gelir artı finansman toplamı 500.000 USD'nin altında olan kuruluşlar için ücretsizdir."
+          },
+          "enterpriseMinimum": "Enterprise en az {{allowed}} lisansla başlar; tahmin bu asgari sayı üzerinden fiyatlandırıldı."
+        },
+        "cta": {
+          "offer": "Bu fiyatı iş ortağı teklifi olarak alın",
+          "request": "İş ortağı teklifi isteyin",
+          "buyDirect": "Doğrudan hesabınızdan satın alın",
+          "createAccount": "Ücretsiz hesap oluştur",
+          "installCli": "CLI'ı kurun",
+          "startup": "Startup programına başvurun"
+        },
+        "offer": {
+          "recap": "{{plan}}, {{licenses}}, {{term}} için {{price}}",
+          "licenseOne": "1 lisans",
+          "licenseMany": "{{n}} lisans",
+          "email": "İş e-postası",
+          "submit": "Teklifimi ve PDF'i gönderin",
+          "micro": "Bağlayıcı değildir. Fiyat 30 gün korunur. Siz istemedikçe satış araması yapılmaz. Sertifikalı bir iş ortağı e-postayla yanıt verir.",
+          "privacy": "Yalnızca bu fiyat teklifi için kullanılır. Gizlilik irtibat adresimize e-posta göndererek onayınızı istediğiniz zaman geri çekebilirsiniz.",
+          "privacyLink": "Gizlilik Politikası",
+          "done": {
+            "heading": "Fiyat teklifiniz hazır",
+            "nextPartner": "PDF'i size e-postayla gönderdik. Bölgenizdeki sertifikalı iş ortağı {{partner}}, size e-postayla bir teklif gönderecek.",
+            "nextNoPartner": "PDF'i size e-postayla gönderdik. Bölgenizde henüz sertifikalı bir iş ortağı bulunmadığı için hiçbir bilgi paylaşılmadı; doğrudan hesabınızdan satın alabilirsiniz.",
+            "nextDirect": "PDF'i size e-postayla gönderdik. Hiçbir bilgi bir iş ortağıyla paylaşılmadı."
+          }
+        },
+        "bar": {
+          "details": "Ayrıntılar"
+        },
         "result": {
-          "custom": "Enterprise: aşağıdan teklif oluşturun",
           "customEstimate": "Liste fiyatıyla yılda yaklaşık {{price}}",
           "error": "Tahmin şu anda kullanılamıyor. Birazdan yeniden deneyin.",
-          "free": "Ücretsiz",
+          "plan": {
+            "FREE": "Ücretsiz Lisans (hesap gerekmez)"
+          },
+          "amount": "{{unit}} başına {{price}}",
+          "unitYear": "yıl",
+          "unitMonth": "ay",
+          "breakdownAnnual": "Lisans başına {{perLicense}}, lisans başına aylık yaklaşık {{perMonth}}",
+          "breakdownMonthly": "Lisans başına aylık {{perLicense}}",
+          "saving": "Aylık faturalandırmaya göre yılda {{amount}} tasarruf",
+          "savingHint": "Yıllık ödeyin, %{{pct}} tasarruf edin",
+          "startupNote": "Startup programı: ilk {{months}} ay boyunca %{{pct}} indirim, ardından liste fiyatı",
+          "listPrice": "Liste fiyatı",
+          "freeLicense": "{{price}}, kayıt gerekmez",
+          "freeAccount": "{{price}}, ödeme bilgisi gerekmez",
+          "freeProfessional": "{{price}}, koşulları karşıladığınız için Professional ücretsiz",
+          "freeProfessionalNote": "Koşulları karşıladığınız sürece ücretsiz; her seferinde 12 ay için, yenilenebilir. Uygunluk daha sonra kontrol edilebilir.",
+          "includes": "Dahil olanlar",
+          "why": "Neden bu plan",
+          "assumes": "Varsayım: {{cpus}} CPU, {{users}}, {{repositories}}.",
+          "edit": "Düzenle",
+          "usersOne": "1 kullanıcı",
+          "usersMany": "{{n}} kullanıcı",
+          "reposOne": "1 depo",
+          "reposMany": "{{n}} depo",
           "heading": "Planınız",
-          "list": "{{period}} başına {{price}}",
-          "loading": "Hesaplanıyor",
-          "perMonth": "ay",
-          "perYear": "yıl",
-          "startup": "{{months}} ay boyunca {{period}} başına {{price}}, sonra liste fiyatı"
+          "loading": "Hesaplanıyor"
         },
         "terms": {
           "monthly": "Aylık",
@@ -2484,12 +2567,10 @@
           "y2": "2 yıl",
           "y3": "3 yıl"
         },
-        "tiers": {
-          "FREE": "Ücretsiz lisans"
-        }
+        "tiers": {}
       },
       "table": {
-        "caption": "Rediacc planlarının karşılaştırması: makineler, depolar, depo boyutu, sunucu kurulumları, kullanıcılar ve barındırılan yedekleme",
+        "caption": "Rediacc planlarının karşılaştırması: makineler, depolar, depo boyutu, sunucu kurulumları, kullanıcılar ve yedekleme depolaması",
         "groups": {
           "free": "Ücretsiz",
           "paid": "Ücretli",
@@ -2523,7 +2604,7 @@
         },
         "allPlansInclude": "Her plan şifreli depoları, çalışan sistemlerin anlık kopyalarını ve anlık görüntülerden geri yüklemeyi içerir.",
         "qualify": {
-          "body": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) için {{price}}: {{users}} kullanıcı, {{repositories}} depo, ayda {{setups}} kurulum, {{storage}} barındırılan yedekleme; 12 ay, yenilenebilir.",
+          "body": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) için {{price}}: {{users}} kullanıcı, {{repositories}} depo, ayda {{setups}} kurulum, Rediacc tarafından barındırılan {{storage}} yedekleme depolaması; 12 ay, yenilenebilir.",
           "cta": "Uygunluğunuzu kontrol edin",
           "short": "Koşullar karşılanırsa ücretsiz"
         },
@@ -2546,7 +2627,8 @@
             "backup": "Yedekleme",
             "access": "Oturum açma ve erişim",
             "console": "Konsol ve yapay zeka",
-            "service": "Hizmet ve lisanslama"
+            "service": "Hizmet ve lisanslama",
+            "byo": "Kendi kaynaklarınız"
           }
         },
         "rows": {
@@ -2595,7 +2677,7 @@
             "tip": "İncelemeler ve uyumluluk için hesapta kimin ne yaptığının kaydı."
           },
           "orgSso": {
-            "label": "Kuruluş için tek oturum açma (SSO)",
+            "label": "Kimlik sağlayıcınız (SSO)",
             "tip": "Ekip üyeleri ayrı parolalar yerine şirketin kimlik sağlayıcısıyla (OIDC) oturum açar."
           },
           "domainsJit": {
@@ -2608,7 +2690,7 @@
           },
           "backupStorage": {
             "label": "Yedekleme depolaması",
-            "tip": "Yedeklerin gittiği yer. Her hesap kendi S3 uyumlu depolamasını kullanabilir; ücretli planlarda ayrıca Rediacc'ın barındırdığı depolama da bulunur."
+            "tip": "Yedeklerin gittiği yer. Her hesap kendi S3 uyumlu depolamasını kullanabilir; ücretli planlarda ayrıca Rediacc tarafından barındırılan depolama da bulunur."
           },
           "destinations": {
             "label": "Yedekleme hedefleri",
@@ -2619,24 +2701,40 @@
             "tip": "Bu yakın dönemdeki tüm anlık görüntüler saklanır; böylece bu dönemdeki herhangi bir noktaya geri dönülebilir."
           },
           "console": {
-            "label": "Tarayıcı konsolu ve yapay zeka sohbeti (barındırılan)",
-            "tip": "rdc komutlarını ve yapay zeka sohbetini, tarayıcıdan, Rediacc'ın barındırdığı bir konteynerde çalıştırır. Ücretsiz web hesabından ayrıdır."
+            "label": "Rediacc tarafından barındırılan konsol ve yapay zeka sohbeti",
+            "tip": "rdc komutlarını ve yapay zeka sohbetini tarayıcıdan, Rediacc'ın işlettiği bir konteynerde çalıştırır. Ücretsiz web hesabından ayrıdır."
           },
           "agents": {
             "label": "Yapay zeka ajanları (MCP)",
-            "tip": "Yapay zeka ajanlarının Rediacc'ı yönetmesini sağlar. Barındırılan sunucu konsol planını izler; yerel rdc mcp her planda çalışır."
+            "tip": "Yapay zeka ajanlarının Rediacc'ı yönetmesini sağlar: her planda yerel rdc mcp, ayrıca konsol planını izleyen Rediacc tarafından barındırılan bir uç nokta."
           },
           "ai": {
             "label": "Konsol için yapay zeka modelleri",
-            "tip": "Konsol sohbeti, konsol içeren her planda kendi yapay zeka sağlayıcı anahtarınızı kullanır; Business ve Enterprise ayrıca ön ödemeli Rediacc kredisi satın alabilir."
+            "tip": "Konsol içeren her planda kendi yapay zeka sağlayıcı anahtarınız. Business ve Enterprise, anahtar olmadan Rediacc'ın sağladığı modelleri de kullanabilir: krediler faturayla satın alınır, 1 kredi = {{usd}} USD, {{months}} ay geçerlidir, kullanılmayan kredi iade edilir; günlük ve sohbet başına üst sınırlar uygulanır."
           },
           "sla": {
             "label": "Çalışma süresi taahhüdü",
-            "tip": "Ücretli planlarda hesap portalı ve API için aylık %99.5 çalışma süresi taahhüdü; karşılanmazsa hizmet kredisi verilir. Barındırılan konsol ve barındırılan yedekleme en iyi çaba esasıyla sunulur."
+            "tip": "Ücretli planlarda hesap portalı ve API için aylık %99.5 çalışma süresi taahhüdü; karşılanmazsa hizmet kredisi verilir. Rediacc tarafından barındırılan konsol ve yedekleme depolaması en iyi çaba esasıyla sunulur."
           },
           "grace": {
             "label": "Abonelik sona ererse",
             "tip": "Çalışan sunucular çalışmaya devam eder. Ödenmemiş bir faturanın vadesi {{due}} gündür; bundan {{grace}} gün sonra hesap Ücretsiz planla devam eder."
+          },
+          "byoServers": {
+            "label": "Sunucularınız",
+            "tip": "Rediacc her planda, herhangi bir bulutta veya şirket içinde, kendi makinelerinizde çalışır. Rediacc sunucularınızı asla barındırmaz."
+          },
+          "byoGpu": {
+            "label": "Yerel yapay zeka için GPU'nuz",
+            "tip": "Yapay zeka modellerini kendi NVIDIA GPU'nuzda çalıştırın: rdc server install --ai, Gemma gibi bir katalog modelini boştaki VRAM'e göre boyutlandırır. Çevrimdışı paketler dahildir."
+          },
+          "byoBackup": {
+            "label": "Yedekleme depolamanız",
+            "tip": "Size ait herhangi bir S3 uyumlu bucket'a yedekleyin. Boyutu hiçbir zaman ölçülmez; kaç tane ekleyebileceğinizi Yedekleme hedefleri satırı gösterir."
+          },
+          "byoAiKey": {
+            "label": "Yapay zeka anahtarınız",
+            "tip": "Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, bir yapay zeka ağ geçidi veya LiteLLM'den aldığınız kendi anahtarınızı kullanın. Rediacc anahtarı asla görmez ve kullanımı için ücret almaz."
           }
         },
         "values": {
@@ -2667,7 +2765,7 @@
           },
           "freeRepositoriesTip": "Depo başına bir Ücretsiz Lisans, her biri {{gb}} GB.",
           "days": "{{days}} gün",
-          "hosted": "{{size}} barındırılan",
+          "hosted": "Rediacc tarafından barındırılan {{size}}",
           "notApplicable": "Geçerli değil",
           "localOnly": "Yalnızca yerel depolama",
           "defaultDays": "Varsayılan {{days}} gün",
@@ -2675,17 +2773,21 @@
           "minutesPerDay": "Günde {{n}} dakika",
           "noTimeLimit": "Süre sınırı yok",
           "container": "{{vcpu}} vCPU, {{gib}} GiB konteyner",
-          "hostedAgents": "Barındırılan: {{value}}",
-          "localMcp": "Yerel rdc mcp",
+          "hostedAgents": "Rediacc tarafından barındırılan uç nokta: {{value}}",
+          "localMcp": "Yerel (makinenizde rdc mcp)",
           "ownKey": "Kendi yapay zeka anahtarınız",
-          "credits": "Ön ödemeli Rediacc yapay zeka kredisi",
+          "credits": "Rediacc yapay zeka kredisi, faturayla ön ödemeli",
           "uptime": "%{{percent}} çalışma süresi",
           "serviceCredits": "Karşılanmazsa hizmet kredisi",
           "passPrice": "Aylık {{monthly}} veya yıllık {{annual}}",
           "containerUpTo": "En fazla {{vcpu}} vCPU, {{gib}} GiB konteyner",
           "unpaidGrace": "Vade ödenmezse {{days}} gün sonra Ücretsiz plan",
           "eligibilityEnds": "Uygunluk sona erince Ücretsiz plan",
-          "restoreDays": "Barındırılan yedekler {{days}} gün boyunca geri yüklenebilir"
+          "restoreDays": "Rediacc tarafından barındırılan yedekler {{days}} gün boyunca geri yüklenebilir",
+          "anyS3": "Herhangi bir S3 uyumlu bucket, hiç ölçülmez",
+          "keyConsole": "Konsolda ve yapay zeka ajanlarında",
+          "keyLocal": "Yerel rdc mcp'de ve CLI'da",
+          "noRediaccCharge": "Kullanımı için Rediacc ücret almaz"
         },
         "bestForTip": "Her planın en uygun olduğu kullanıcılar. Limitleri yeten her planı herkes seçebilir.",
         "trustLine": {
@@ -2696,7 +2798,9 @@
         "payLess": {
           "heading": "Daha az ödemenin yolları",
           "accountLink": "Ya da hesabınızdan kontrol edin"
-        }
+        },
+        "hostedFootnote": "Rediacc tarafından barındırılan = Rediacc tarafından kendi altyapımızda işletilir. Sunucularınız her zaman sizin altyapınızda çalışır.",
+        "byoLine": "Kendi sunucularınızı, yedekleme depolamanızı, yapay zeka anahtarınızı, GPU'nuzu ve kimlik sağlayıcınızı kullanın: Rediacc bunları asla ölçmez ve ücretlendirmez."
       },
       "faq": {
         "heading": "Sıkça Sorulan Sorular",
@@ -2710,7 +2814,7 @@
             "question": "Faturalama nasıl işler?"
           },
           {
-            "answer": "İptal edilen ücretli plan, özelliklerini fatura döneminin sonuna kadar korur; ardından hesap Ücretsiz plana ya da uygunluğu sürdüğü sürece ücretsiz Professional planına geçer. Depolar bu süre boyunca çalışmaya devam eder. Barındırılan yedeklemeler yeni kopya almaz; silinmeden önce 30 gün boyunca geri yüklenebilir ve indirilebilir kalır, bu süreçte hatırlatma e-postaları gönderilir.",
+            "answer": "İptal edilen ücretli plan, özelliklerini fatura döneminin sonuna kadar korur; ardından hesap Ücretsiz plana ya da uygunluğu sürdüğü sürece ücretsiz Professional planına geçer. Depolar bu süre boyunca çalışmaya devam eder. Rediacc tarafından barındırılan yedekler yeni kopya almaz; silinmeden önce 30 gün boyunca geri yüklenebilir ve indirilebilir kalır, bu süreçte hatırlatma e-postaları gönderilir.",
             "question": "İptal edersem ne olur?"
           },
           {
@@ -2727,7 +2831,7 @@
           },
           {
             "question": "Ücretsiz Professional ile Startup programı arasındaki fark nedir?",
-            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Uygunluk beyan esasına dayanır, hemen etkinleşir ve her 12 ayda bir yenilenir. Planın kendi limitleri vardır: 10 kullanıcı, 25 depo, ayda 500 kurulum ve 25 GB barındırılan yedekleme. Startup programı ise 5 yaşından genç ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tüm limitleriyle birlikte 24 ay boyunca %50 indirim, ardından liste fiyatı. Her başvuruyu bir kişi inceler."
+            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Uygunluk beyan esasına dayanır, hemen etkinleşir ve her 12 ayda bir yenilenir. Planın kendi limitleri vardır: 10 kullanıcı, 25 depo, ayda 500 kurulum ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Startup programı ise 5 yaşından genç ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tüm limitleriyle birlikte 24 ay boyunca %50 indirim, ardından liste fiyatı. Her başvuruyu bir kişi inceler."
           },
           {
             "question": "Startup programının 24 ayı dolunca ne olur?",
@@ -2765,7 +2869,7 @@
       },
       "plans": {
         "business": {
-          "description": "Daha büyük depolar, en fazla 39 lisans, zorunlu tek oturum açma ve daha güçlü barındırılan konsol.",
+          "description": "Daha büyük depolar, en fazla 39 lisans, zorunlu tek oturum açma ve daha güçlü, Rediacc tarafından barındırılan konsol.",
           "name": "Business"
         },
         "enterprise": {
@@ -2786,7 +2890,7 @@
           "name": "Ücretsiz Lisans"
         },
         "professional": {
-          "description": "Küçük ekipler için barındırılan yedekleme, şirket genelinde tek oturum açma ve en fazla 5 lisans.",
+          "description": "Küçük ekipler için Rediacc tarafından barındırılan yedekleme depolaması, şirket genelinde tek oturum açma ve en fazla 5 lisans.",
           "name": "Professional"
         }
       },
@@ -4542,6 +4646,7 @@
           "id": "definitions",
           "items": [
             "<strong>\"Kesinti\"</strong>, Kapsanan Hizmetin, Rediacc'ın izlemesiyle ölçüldüğü üzere geçerli isteklerin en az yüzde beşine sunucu hatası döndürdüğü veya yanıt vermediği, en az beş (5) ardışık dakikalık bir dönem anlamına gelir.",
+            "<strong>\"Barındırılan Hizmetler\"</strong>, Şirket İçi Yazılım ve Müşterinin Makinelerinde çalışan her şey hariç olmak üzere, Rediacc'ın kendi altyapısında işlettiği konsol ve yedekleme depolaması anlamına gelir.",
             "<strong>\"Aylık Çalışma Süresi Yüzdesi\"</strong>, bir takvim ayındaki toplam dakikadan Kesinti dakikalarının çıkarılması ve sonucun o aydaki toplam dakikaya bölünmesi anlamına gelir; Bölüm 5'teki olayların dakikaları hariçtir.",
             "<strong>\"Aylık Ücret\"</strong>, etkilenen ay için Abonelik adına ödenen ücret anlamına gelir (yıllık faturalandırmada yıllık ücretin on ikide biri).",
             "<strong>\"Hizmet Kredisi\"</strong>, Aylık Ücretin yüzdesi olarak hesaplanan ve gelecekteki ücretlere mahsup edilen kredi anlamına gelir."
@@ -4564,7 +4669,7 @@
         "scope": {
           "content": [
             "Bu Hizmet Seviyesi Sözleşmesi (\"SLA\"), {{legalName}} (\"Rediacc\") ile ücretli Aboneliği olan Müşteriler (Sipariş Formu başka koşullar belirlemedikçe Professional, Business veya Enterprise) arasındaki <a href=\"terms-of-service\">Hizmet Koşullarının</a> parçasıdır. Ücretsiz Lisans, Ücretsiz plan, denemeler veya deneysel özellikler için geçerli değildir. Bu sayfa İngilizce yazılmıştır. Çeviriler yalnızca kolaylık sağlamak amacıyla sunulur; bir çeviri İngilizce sürümden farklıysa İngilizce sürüm geçerlidir.",
-            "SLA, Müşterinin bölgesindeki hesap portalının ve hesap API'sinin erişilebilirliğini (\"Kapsanan Hizmet\") kapsar. Müşterinin Makinelerini, Depolarını, ağlarını veya bunlarda çalışan Şirket İçi Yazılımı asla kapsamaz; bunlar Kapsanan Hizmetten bağımsız çalışır: Kapsanan Hizmet kullanılamazken çalışan Depolar çalışmaya devam eder. Barındırılan konsol (komutları barındırılan bir konteynerde çalıştıran tarayıcı konsolu ve yapay zekâ sohbeti) ile barındırılan yedekleme depolaması, ticari açıdan makul çaba gösterilerek sunulur ancak Kapsanan Hizmetin parçası değildir."
+            "SLA, Müşterinin bölgesindeki hesap portalının ve hesap API'sinin erişilebilirliğini (\"Kapsanan Hizmet\") kapsar. Müşterinin Makinelerini, Depolarını, ağlarını veya bunlarda çalışan Şirket İçi Yazılımı asla kapsamaz; bunlar Kapsanan Hizmetten bağımsız çalışır: Kapsanan Hizmet kullanılamazken çalışan Depolar çalışmaya devam eder. Barındırılan Hizmetler ticari açıdan makul çaba gösterilerek sunulur ancak Kapsanan Hizmetin parçası değildir."
           ],
           "id": "scope",
           "title": "1. Kapsam"
@@ -9432,8 +9537,8 @@
         "customerData": {
           "content": [
             "<strong>Müşteri Verileriniz size aittir.</strong> Müşteri Verileri, kontrol ettiğiniz Makinelerde, yalnızca sizde bulunan kimlik bilgileriyle şifrelenmiş olarak kalır. Rediacc'ın hareketsiz haldeki Müşteri Verilerine erişimi yoktur; talep ettiğiniz Hizmetleri sunmak için kesinlikle gerekli olan haller dışında bunlara erişmez, bunları kullanmaz ve paylaşmaz.",
-            "Şirket İçi Yazılım, Depo verileri için LUKS tam disk şifrelemesi kullanır; şifreli yapılandırma depolama ve barındırılan yedekler ise cihazlarınızda türetilen anahtarlarla şifrelenir (sıfır bilgi şifrelemesi). <strong>Rediacc bu anahtarları okuyamaz, sıfırlayamaz veya kurtaramaz. Şifreleme kimlik bilgilerinizi, ana parolanızı, geçiş anahtarlarınızı (passkey) ve kurtarma kodlarınızı kaybetmek, onların koruduğu verileri kaybetmek demektir ve Rediacc bunları geri yükleyemez.</strong>",
-            "<strong>Yedekler sizin sorumluluğunuzdadır.</strong> Barındırılan yedek depolamayı kullanıp kullanmadığınızdan bağımsız olarak Müşteri Verilerinizin ve Yapılandırmanızın güncel yedeklerini tutmaktan siz sorumlusunuz. Planınıza dahilse barındırılan yedek depolama bunu yapmanıza yardımcı olan bir araçtır; verilerin geri yüklenebileceğine dair bir garanti değildir.",
+            "Şirket İçi Yazılım, Depo verileri için LUKS tam disk şifrelemesi kullanır; şifreli yapılandırma depolama ve Rediacc tarafından barındırılan yedekler ise cihazlarınızda türetilen anahtarlarla şifrelenir (sıfır bilgi şifrelemesi). <strong>Rediacc bu anahtarları okuyamaz, sıfırlayamaz veya kurtaramaz. Şifreleme kimlik bilgilerinizi, ana parolanızı, geçiş anahtarlarınızı (passkey) ve kurtarma kodlarınızı kaybetmek, onların koruduğu verileri kaybetmek demektir ve Rediacc bunları geri yükleyemez.</strong>",
+            "<strong>Yedekler sizin sorumluluğunuzdadır.</strong> Rediacc tarafından barındırılan yedek depolamayı kullanıp kullanmadığınızdan bağımsız olarak Müşteri Verilerinizin ve Yapılandırmanızın güncel yedeklerini tutmaktan siz sorumlusunuz. Planınıza dahilse Rediacc tarafından barındırılan yedek depolama bunu yapmanıza yardımcı olan bir araçtır; verilerin geri yüklenebileceğine dair bir garanti değildir.",
             "Bir Hesabın feshi üzerine Rediacc, talep üzerine otuz (30) gün içinde Hesap verilerinin bir kopyasını sağlar; ardından bu veriler etkin sistemlerden silinir. Makinelerinizdeki Müşteri Verileri fesihten etkilenmez. AB Veri Yasası (Tüzük 2023/2854) uyarınca sağlayıcı değiştirebilir veya tamamen kendi sunucunuzda barındırılan bir kuruluma geçebilirsiniz; Rediacc, talep üzerine Hesap verilerini makine tarafından okunabilir biçimde sağlar ve talepten sonra otuz (30) güne kadar makul yardım sunar."
           ],
           "id": "customer-data",
@@ -9465,7 +9570,7 @@
             "<strong>\"Makine\"</strong>, Müşterinin sahip olduğu veya kontrol ettiği ve Renet Ajanı'nın yüklü olduğu bir sunucu veya sanal makine anlamına gelir.",
             "<strong>\"Şirket İçi Yazılım\"</strong>, CLI ve Renet Ajanı dahil olmak üzere Müşterinin altyapısına yüklenen yazılım anlamına gelir.",
             "<strong>\"Sipariş Formu\"</strong>, bu Koşullara atıfta bulunan, bir Enterprise Aboneliği için düzenlenen sipariş belgesi anlamına gelir.",
-            "<strong>\"Platform\"</strong>, Rediacc hesap portalı, API'si ve Rediacc tarafından sağlanan bulut barındırmalı hizmetler anlamına gelir.",
+            "<strong>\"Platform\"</strong>, Rediacc hesap portalı, API'si ve Rediacc'ın kendi altyapısında barındırdığı her türlü hizmet anlamına gelir.",
             "<strong>\"Renet Ajanı\"</strong>, şifreli depolama, konteyner orkestrasyonu ve altyapı işlemlerini yönetmek için Makinelerde çalışan Rediacc sunucu tarafı ajanı anlamına gelir.",
             "<strong>\"Depo\"</strong>, şifreli bir disk görüntüsü, ayrılmış bir Docker daemon'u ve ilişkili konteynerlerden oluşan, Renet Ajanı tarafından yönetilen izole bir uygulama dağıtımı anlamına gelir.",
             "<strong>\"Hizmetler\"</strong>, toplu olarak Şirket İçi Yazılım, Platform, Belgeler ve Rediacc tarafından sağlanan ilgili hizmetler anlamına gelir.",
@@ -9641,7 +9746,7 @@
             },
             "freeLicense": {
               "content": [
-                "Her Makine, Hesap olmadan CLI üzerinden bir Depo için Ücretsiz Lisans edinebilir. Ücretsiz Lisans, en fazla 3 GB'lık bir Depoyu kapsar, 48 saat geçerlidir ve ücretsiz yenilenebilir. Barındırılan yedek depolama içermez. Kötüye kullanımı önlemek için verme işlemi Makine ve ağ adresi başına sınırlıdır. Ücretsiz Lisans Bölüm 10 uyarınca sunulur; garanti ve hizmet taahhüdü içermez."
+                "Her Makine, Hesap olmadan CLI üzerinden bir Depo için Ücretsiz Lisans edinebilir. Ücretsiz Lisans, en fazla 3 GB'lık bir Depoyu kapsar, 48 saat geçerlidir ve ücretsiz yenilenebilir. Rediacc tarafından barındırılan yedek depolama içermez. Kötüye kullanımı önlemek için verme işlemi Makine ve ağ adresi başına sınırlıdır. Ücretsiz Lisans Bölüm 10 uyarınca sunulur; garanti ve hizmet taahhüdü içermez."
               ],
               "title": "6.1 Ücretsiz Lisans"
             },
@@ -9681,7 +9786,7 @@
           "id": "service-description",
           "items": [
             "<strong>Şirket İçi Yazılım:</strong> şifreli, izole konteyner dağıtımlarını yönetmek için iş istasyonlarına ve Makinelere yüklenen CLI (<code>rdc</code>) ve Renet Ajanı",
-            "<strong>Platform:</strong> lisans verme, abonelik yönetimi, ekip işbirliği, şifreli yapılandırma depolama ve mevcut olduğunda barındırılan yedek depolama için hesap portalı ve API",
+            "<strong>Platform:</strong> lisans verme, abonelik yönetimi, ekip işbirliği, şifreli yapılandırma depolama ve mevcut olduğunda Rediacc tarafından barındırılan yedek depolama için hesap portalı ve API",
             "<strong>Profesyonel Hizmetler:</strong> ayrı hizmet sözleşmelerine tabi, isteğe bağlı danışmanlık, geçiş desteği ve uygulama desteği"
           ],
           "title": "5. Hizmetlerin Tanımı"
