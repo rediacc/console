@@ -272,6 +272,9 @@ async function runCase(
   return { findings: wrong, served: wrong.length === 0 };
 }
 
+/** The matrix test's own budget: every case boots the app and answers three routes in series after a python config dump, about 1.3 s on an idle host, so vitest's 5 s default timed it out under a loaded ci:quick (2026-12-16, 16 cores shared by the whole gate run). */
+const MATRIX_TIMEOUT_MS = 120_000;
+
 const summary: string[] = [];
 
 afterAll(() => {
@@ -313,5 +316,5 @@ describe('account boot matrix, enterprise company config', () => {
     );
     expect(findings).toEqual([]);
     expect(served, 'no case was served: the matrix proved nothing').toBeGreaterThan(0);
-  });
+  }, MATRIX_TIMEOUT_MS);
 });
