@@ -106,8 +106,17 @@ const DEFAULT_BUDGET = 500_000;
  * after the showcase work was cut from 617,420 B (i18next replaced by a tested stand-in, the
  * constellation chats resolved on the server, unused families dropped). The ceiling keeps about
  * 22 KB of headroom, not room for a second heavy dependency.
+ *
+ * 370,000 B SINCE 2026-12-16, by operator ruling. Video.js 10.8 -> 10.9 (commit 1a6f649da0) grew the player
+ * with its locale pack and caption chunks from 297,642 B to 315,916 B (player chunk 306,777 B, the largest of 53
+ * locale packs 5,279 B, text-cues and parse-vtt 3,860 B), and the gate read 366,927 B on en/. The site's own chat
+ * code in that total (51,011 B: QuestionChat, LiveChatDemo, the run families, the constellation mount) is
+ * already behind import() and only fetched as a chat that needs it is shown, so loading it later changes when
+ * it downloads, not this figure. The remaining cuts measured were patches of Video.js internals (stubbing the
+ * hidden quality and audio-track menus, about 12 KB; a site-only locale loader, about 3.5 KB), ruled out by the
+ * operator. The ceiling keeps about 3 KB of headroom over the measured page.
  */
-const DEFERRED_CEILING = 350_000;
+const DEFERRED_CEILING = 370_000;
 
 /** A budgeted page that pulls in less than this is not a lean page, it is an unresolved graph. */
 const MIN_BYTES = 5_000;
