@@ -559,3 +559,19 @@ def test_the_account_config_of_a_slot_names_a_real_file(region: str, name: str) 
     """Bench slots read the bench-<r> configs (no wrangler.bench.toml exists)."""
     assert release_preview.account_config_name(region) == name
     assert (REAL / "workers/account" / name).is_file()
+
+
+def test_a_source_carrying_signerless_preview_is_refused_before_the_worker_deploys(
+    tree: pathlib.Path, inventory: pathlib.Path
+) -> None:
+    """The overrides never add SIGNERLESS_PREVIEW, and a source that carries it is copied, then refused by config_refusals: no preview Worker deploys with it."""
+    source = tree / "workers/account/wrangler.eu.toml"
+    source.write_text(
+        source.read_text().replace("[vars]\n", '[vars]\nSIGNERLESS_PREVIEW = "true"\n', 1)
+    )
+    assert "SIGNERLESS_PREVIEW" not in release_preview.PREVIEW_OVERRIDES
+    world = World("eu")
+    with pytest.raises(release_preview.CreateFailedError) as err:
+        _create(tree, world, inventory)
+    assert "SIGNERLESS_PREVIEW is on beside the LICENSE_SIGNER binding" in str(err.value)
+    assert release_preview.worker_name(SHA8, "eu") not in world.workers
