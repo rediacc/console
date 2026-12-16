@@ -24,6 +24,7 @@ HOOKS = paths.hooks_stop_dir()
 GATE_DIR = paths.quality_dir()
 
 NOW = 1_758_500_000.0
+DAY = 86400.0
 HOUR = ASA.SECONDS_PER_HOUR
 
 
@@ -369,15 +370,26 @@ def test_an_append_only_record_or_the_pytest_trace_table_does_not_hold_the_prune
     assert not (tmp_path / "agent/reviews/0101-9").exists()
 
 
-def test_a_record_exemption_is_by_suffix_and_path_not_by_content():
-    """A `.json` beside the trace table, or a `.jsonl.md`, still holds: only `*.jsonl` and the one generated table are records."""
+def test_a_record_exemption_is_by_named_path_not_by_suffix_or_content():
+    """Only the named append-only record paths and the one generated table are records (review 831ad345.2): a `.json` beside the trace table, a `.jsonl.md`, and a `.jsonl` golden or fixture outside those paths still hold."""
+    cite = "agent/reviews/0101-9/x.md"
     texts = {
-        ".ci/policy/other.json": "agent/reviews/0101-9/x.md",
-        "docs/a.jsonl.md": "agent/reviews/0101-9/x.md",
-        "agent/ledgers/a.jsonl": "agent/reviews/0101-9/x.md",
-        ".ci/policy/pytest-impact.json": "agent/reviews/0101-9/x.md",
+        ".ci/policy/other.json": cite,
+        "docs/a.jsonl.md": cite,
+        ".claude/rediacc_hooks/tests/goldens/g.jsonl": cite,
+        "agent/ledgers/sub/a.jsonl": cite,
+        "agent/ledgers/a.jsonl": cite,
+        "agent/worklist/s.jsonl": cite,
+        "agent/reggate/b.jsonl": cite,
+        "agent/d778be9d/lessons/e20261203/pending.jsonl": cite,
+        ".ci/policy/pytest-impact.json": cite,
     }
-    assert sorted(ASA.citers_of(texts, ["0101-9"])) == [".ci/policy/other.json", "docs/a.jsonl.md"]
+    assert sorted(ASA.citers_of(texts, ["0101-9"])) == [
+        ".ci/policy/other.json",
+        ".claude/rediacc_hooks/tests/goldens/g.jsonl",
+        "agent/ledgers/sub/a.jsonl",
+        "docs/a.jsonl.md",
+    ]
 
 
 def test_the_check_holds_a_code_cited_due_directory_instead_of_demanding_a_refused_prune(
@@ -392,11 +404,52 @@ def test_the_check_holds_a_code_cited_due_directory_instead_of_demanding_a_refus
             "tools/t.py": b"PATH = 'agent/reviews/0101-9/clean.jsonl'\n",
         },
     )
+    monkeypatch.setattr(
+        gate, "_review_dirs", lambda _root: [ASA.ReviewDir("0101-9", NOW - 2 * DAY)]
+    )
     found, held = gate._s2(tmp_path, NOW)
     assert found == []
     assert len(held) == 1
     assert "agent/reviews/0101-9/" in held[0]
     assert "tools/t.py" in held[0]
+
+
+def _run_world(monkeypatch, tmp_path, merged_days_ago: float):
+    """`run()` over one live session and one review directory merged `merged_days_ago`, cited by a tracked code file."""
+    gate = _prune_setup(
+        monkeypatch,
+        tmp_path,
+        {
+            "agent/reviews/0101-9/clean.jsonl": b"{}\n",
+            "tools/t.py": b"PATH = 'agent/reviews/0101-9/clean.jsonl'\n",
+        },
+    )
+    monkeypatch.setattr(
+        gate, "_review_dirs", lambda _root: [ASA.ReviewDir("0101-9", NOW - merged_days_ago * DAY)]
+    )
+    monkeypatch.setattr(gate, "_gather", lambda _root: (_sessions(("a", 1.0, False)), 0))
+    monkeypatch.setattr(gate, "_refuse_vacuity", lambda _root, _sessions: None)
+    monkeypatch.setattr(gate, "_archive_labels", lambda _root: 0)
+    monkeypatch.setattr(gate.time, "time", lambda: NOW)
+    return gate
+
+
+def test_run_exits_0_for_a_held_directory_inside_the_hold_grace(monkeypatch, tmp_path, capsys):
+    """Retention 1 day: merged 2 days ago is due and cited, so held; the run exits 0 and names the citer and the day it reds."""
+    gate = _run_world(monkeypatch, tmp_path, 2.0)
+    assert gate.run(tmp_path, 14.0) == 0
+    out = capsys.readouterr().out
+    assert "S2-held agent/reviews/0101-9/" in out
+    assert "tools/t.py" in out
+
+
+def test_run_exits_1_once_the_hold_grace_has_passed(monkeypatch, tmp_path, capsys):
+    """The hold is bounded (review 831ad345.1): past retention plus HOLD_GRACE_DAYS the citation no longer holds, and S2 reds naming the citer to re-point."""
+    gate = _run_world(monkeypatch, tmp_path, 1.0 + ASA.HOLD_GRACE_DAYS + 0.5)
+    assert gate.run(tmp_path, 14.0) == 1
+    err = capsys.readouterr().err
+    assert "S2 agent/reviews/0101-9/" in err
+    assert "tools/t.py" in err
 
 
 def test_the_check_still_reds_a_due_directory_only_records_cite(monkeypatch, tmp_path):

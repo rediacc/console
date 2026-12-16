@@ -33,7 +33,8 @@ THE VERBS.
                while tracked text outside agent/reviews/ cites a due directory; an
                append-only `*.jsonl` record and the generated pytest trace table are
                history, not citers. `--check` names a cited due directory S2-held,
-               not a finding, since the prune would refuse it.
+               not a finding, since the prune would refuse it, for at most
+               HOLD_GRACE_DAYS past the retention; then S2 reds naming the citers.
     --selftest the controls, and nothing else
 
 `--check` NEVER WRITES, under any argument, and it is wired into `.ci/` only -- never under `.claude/hooks/`. `--move` is the one verb that touches the tree and a human names its target. That separation is the hard constraint the per-session STATE.md split exists to defend: no session may destroy another's document by naming its path, so nothing automatic may move a peer's
@@ -353,6 +354,23 @@ def selftest() -> int:
         {"docs/y.json": ["agent/reviews/a/"]},
     )
     tally.check(
+        "a .jsonl outside the named record paths still holds the prune",
+        sorted(ASA.citers_of({"tests/goldens/g.jsonl": "agent/reviews/a/"}, ["a"])),
+        ["tests/goldens/g.jsonl"],
+    )
+    tally.check(
+        "the hold ends HOLD_GRACE_DAYS past the retention",
+        [
+            ASA.hold_expired(
+                ASA.ReviewDir("a", NOW - (14.0 + ASA.HOLD_GRACE_DAYS + k) * day),
+                retention_days=14.0,
+                now=NOW,
+            )
+            for k in (-0.5, 0.5)
+        ],
+        [False, True],
+    )
+    tally.check(
         "a cited due directory is held by its citers, named once each",
         ASA.held_reviews({"docs/x.md": ["agent/reviews/a/"], "t.py": ["agent/reviews/a/"]}),
         {"a": ["docs/x.md", "t.py"]},
@@ -515,16 +533,22 @@ def _s2(root: pathlib.Path, now: float) -> tuple[list[ASA.Finding], list[str]]:
     retention = ASA.retention_days(root)
     current = _current_branch(root)
     due = ASA.due_reviews(dirs, retention_days=retention, now=now, current=current)
-    held: dict[str, list[str]] = {}
+    cited: dict[str, list[str]] = {}
     if due:
         unreadable: list[str] = []
         citers = ASA.citers_of(_tracked_texts(root, unreadable), [d.branch for d in due])
         if not unreadable:
-            held = ASA.held_reviews(citers)
+            cited = ASA.held_reviews(citers)
+    # A cited directory is held only inside its grace (review 831ad345.1); past it, S2 reds and names the citers.
+    held = {
+        d.branch: cited[d.branch]
+        for d in due
+        if d.branch in cited and not ASA.hold_expired(d, retention_days=retention, now=now)
+    }
     free = [d for d in dirs if d.branch not in held]
     return (
-        ASA.finding_s2(free, retention_days=retention, now=now, current=current),
-        ASA.held_rows(held),
+        ASA.finding_s2(free, retention_days=retention, now=now, current=current, citers=cited),
+        ASA.held_rows(held, dirs, retention_days=retention, now=now),
     )
 
 
