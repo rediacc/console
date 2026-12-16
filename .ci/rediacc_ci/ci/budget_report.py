@@ -2791,8 +2791,11 @@ def refresh_lane_durations(
     if "$comment" in existing:
         updated["$comment"] = existing["$comment"]
     updated["refreshed_at"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    if latest_run:
-        updated["latest_pr_full_run_at"] = latest_run
+    # An existing stamp survives a listing with no (or only an older) run: the field only moves forward.
+    prior_run = existing.get("latest_pr_full_run_at")
+    newest_run = max((v for v in (latest_run, prior_run) if isinstance(v, str) and v), default=None)
+    if newest_run:
+        updated["latest_pr_full_run_at"] = newest_run
     updated["concurrency"] = existing.get("concurrency", 20)
     # `jobs`, `job_p90_minutes` and `gate_step_p90_seconds` move on the evidence units move on (`refreshed_on_evidence`), and every entry a thin sample left alone is named.
     kept_on_thin: dict[str, list[str]] = {}

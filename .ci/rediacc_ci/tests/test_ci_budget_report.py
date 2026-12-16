@@ -640,6 +640,27 @@ def test_refresh_without_a_pr_full_run_leaves_the_stamp_absent(tmp_path):
     assert "latest_pr_full_run_at" not in json.loads(path.read_text())
 
 
+def test_refresh_keeps_an_existing_stamp_when_no_newer_run_is_seen(tmp_path):
+    path = tmp_path / "lane-durations.json"
+    path.write_text(
+        json.dumps(
+            {
+                "refreshed_at": "2026-01-01T00:00:00Z",
+                "latest_pr_full_run_at": "2026-12-12T09:30:15Z",
+                "jobs": {},
+            }
+        )
+    )
+    none_seen = _fake_compute(jobs={"quality-code": 1.0}, sampled_runs=[])
+    assert br.refresh_lane_durations(path, limit=10, compute=none_seen) == 0
+    assert json.loads(path.read_text())["latest_pr_full_run_at"] == "2026-12-12T09:30:15Z"
+    older = _fake_compute(
+        jobs={"quality-code": 1.0}, sampled_runs=_sampled_runs("2026-12-01T00:00:00Z")
+    )
+    assert br.refresh_lane_durations(path, limit=10, compute=older) == 0
+    assert json.loads(path.read_text())["latest_pr_full_run_at"] == "2026-12-12T09:30:15Z"
+
+
 def test_a_refused_refresh_still_stamps_only_the_latest_run(tmp_path):
     path = tmp_path / "lane-durations.json"
     prior = {"refreshed_at": "2026-01-01T00:00:00Z", "concurrency": 20, "jobs": {"a": 1.0}}
