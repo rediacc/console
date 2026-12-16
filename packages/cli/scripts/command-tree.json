@@ -4971,7 +4971,7 @@
                   "flags": "--fork <policy>",
                   "descriptionKey": "commands.repo.secret.forkOption",
                   "mandatory": false,
-                  "defaultValue": null
+                  "defaultValue": "none"
                 },
                 {
                   "flags": "--test-value <value>",
