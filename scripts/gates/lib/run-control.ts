@@ -18,6 +18,7 @@
  * proves nothing.
  */
 import process from 'node:process';
+import { type ControlCase, requireControls } from '../../lib/controls.js';
 
 /** True on a `--selftest` run, which has then started the harness: the caller must not run the gate. False otherwise, and nothing is loaded. */
 export function foldedControl(load: () => Promise<unknown>): boolean {
@@ -37,4 +38,19 @@ export function foldedControl(load: () => Promise<unknown>): boolean {
 /** The literal path inside the caller's `() => import('<path>')`, so a failure names the harness. */
 export function harnessName(load: () => Promise<unknown>): string {
   return /import\(\s*['"`]([^'"`]+)['"`]/.exec(load.toString())?.[1] ?? '(unnamed harness)';
+}
+
+/**
+ * The head of a gate's main() with in-file controls and a folded harness: run the controls (exit 1 on a failure), then
+ * `foldedControl(load)`. True on a `--selftest` run, and the caller returns. check:ci-shape-duplication counted these two
+ * calls opening main() in a third gate on 2026-12-16 (check-visual-kit, beside check-account-page-docs and
+ * check-account-raw-keys). `load` keeps its literal `import()` path, as above.
+ */
+export function controlsThenFolded(
+  heading: string,
+  cases: ControlCase[] | (() => ControlCase[]),
+  load: () => Promise<unknown>
+): boolean {
+  requireControls(heading, cases);
+  return foldedControl(load);
 }

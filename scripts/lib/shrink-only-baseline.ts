@@ -355,3 +355,41 @@ export const sharedSelftestCases = (): { name: string; ok: boolean; detail?: str
     },
   ];
 };
+
+/**
+ * Stable finding ids: `keyOf(f)`, then `#2`, `#3` ... for each repeat of the same key, in the order given. No line number
+ * goes into an id, so moving a line keeps it. A caller that wants file order sorts first. check-account-i18n-casing,
+ * check-account-style-tokens and check-visual-kit carried this loop verbatim until check:ci-shape-duplication counted the
+ * third copy (2026-12-16).
+ */
+export function numberedIds<T>(findings: Iterable<T>, keyOf: (f: T) => string): Map<string, T> {
+  const seen = new Map<string, number>();
+  const out = new Map<string, T>();
+  for (const f of findings) {
+    const base = keyOf(f);
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    out.set(n === 1 ? base : `${base}#${n}`, f);
+  }
+  return out;
+}
+
+/** A read-path verdict against a shrink-only id baseline: the findings it does not hold, the entries no finding holds any more, and how many entries still stand. */
+export interface IdVerdict<T> {
+  fresh: { id: string; finding: T }[];
+  stale: string[];
+  baselined: number;
+}
+
+/** Compares current findings (by id) against a baseline's ids. */
+export function compareIds<T>(
+  current: ReadonlyMap<string, T>,
+  baseline: readonly string[]
+): IdVerdict<T> {
+  const known = new Set(baseline);
+  const fresh = [...current]
+    .filter(([id]) => !known.has(id))
+    .map(([id, finding]) => ({ id, finding }));
+  const stale = baseline.filter((id) => !current.has(id));
+  return { fresh, stale, baselined: baseline.length - stale.length };
+}

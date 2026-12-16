@@ -55,10 +55,10 @@ import process from 'node:process';
 import { commitSettingsUiBaseline, refuseNewAndStale } from '../lib/account-baseline.js';
 import { accountWebFiles } from '../lib/account-web-files.js';
 import { GREEN, NC, RED } from '../lib/console.js';
-import { type ControlCase, requireControls } from '../lib/controls.js';
+import { type ControlCase, requireControls, stringCases } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
-import { sharedSelftestCases } from '../lib/shrink-only-baseline.js';
+import { compareIds, numberedIds, sharedSelftestCases } from '../lib/shrink-only-baseline.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
 import { stripComments } from './check-translation-key-usage.js';
 import { foldedControl } from './lib/run-control.js';
@@ -220,33 +220,10 @@ export function scanStylesheet(rel: string, raw: string): Finding[] {
  * in the same file. No line number, so moving a line keeps its id.
  */
 export function findingIds(findings: readonly Finding[]): Map<string, Finding> {
-  const seen = new Map<string, number>();
-  const out = new Map<string, Finding>();
   const sorted = [...findings].sort((a, b) =>
     a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1
   );
-  for (const f of sorted) {
-    const base = `${f.file}:${f.rule}:${f.token}`;
-    const n = (seen.get(base) ?? 0) + 1;
-    seen.set(base, n);
-    out.set(n === 1 ? base : `${base}#${n}`, f);
-  }
-  return out;
-}
-
-export interface Verdict {
-  fresh: { id: string; finding: Finding }[];
-  stale: string[];
-  baselined: number;
-}
-
-export function compare(current: Map<string, Finding>, baseline: readonly string[]): Verdict {
-  const known = new Set(baseline);
-  const fresh = [...current]
-    .filter(([id]) => !known.has(id))
-    .map(([id, finding]) => ({ id, finding }));
-  const stale = baseline.filter((id) => !current.has(id));
-  return { fresh, stale, baselined: baseline.length - stale.length };
+  return numberedIds(sorted, (f) => `${f.file}:${f.rule}:${f.token}`);
 }
 
 // ---------------------------------------------------------------- selftest
@@ -387,11 +364,7 @@ function controls(): ControlCase[] {
       '',
     ],
   ];
-  const out: ControlCase[] = cases.map(([name, got, want]) => ({
-    name,
-    ok: got === want,
-    detail: `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`,
-  }));
+  const out = stringCases(cases);
   const ids = findingIds([
     { file: 'a.tsx', line: 9, rule: 'arbitrary', token: 'p-[1px]' },
     { file: 'a.tsx', line: 2, rule: 'arbitrary', token: 'p-[1px]' },
@@ -402,7 +375,7 @@ function controls(): ControlCase[] {
     detail: JSON.stringify([...ids.keys()]),
   });
   const moved = findingIds([{ file: 'a.tsx', line: 40, rule: 'arbitrary', token: 'p-[1px]' }]);
-  const v = compare(moved, ['a.tsx:arbitrary:p-[1px]', 'a.tsx:palette:bg-sky-500']);
+  const v = compareIds(moved, ['a.tsx:arbitrary:p-[1px]', 'a.tsx:palette:bg-sky-500']);
   out.push(
     {
       name: 'SILENT: a moved line keeps its baselined id',
@@ -416,7 +389,7 @@ function controls(): ControlCase[] {
     },
     {
       name: 'CONTROL: a finding outside the baseline is fresh',
-      ok: compare(moved, []).fresh.length === 1,
+      ok: compareIds(moved, []).fresh.length === 1,
       detail: '',
     },
     { name: 'CONTROL: nothing scanned is vacuous', ok: isVacuous(0, 0), detail: '' },
@@ -585,7 +558,7 @@ function main(): void {
     console.error(`${RED}✗${NC} ${baselineRel}: expected { "findings": [ ... ] }.`);
     process.exit(1);
   }
-  const v = compare(current, baseline);
+  const v = compareIds(current, baseline);
   const byRule = RULES.map((r) => `${r} ${findings.filter((f) => f.rule === r).length}`).join(', ');
   const shape = `${scripts} script(s) and ${sheets} stylesheet(s) under private/account/web/src; ${current.size} finding(s) (${byRule}), ${v.baselined} baselined in ${baselineRel}.`;
   refuseNewAndStale({

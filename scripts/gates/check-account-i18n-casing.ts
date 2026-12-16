@@ -48,12 +48,12 @@ import path from 'node:path';
 import process from 'node:process';
 import { commitSettingsUiBaseline, refuseNewAndStale } from '../lib/account-baseline.js';
 import { GREEN, NC, RED } from '../lib/console.js';
-import { type ControlCase, requireControls } from '../lib/controls.js';
+import { type ControlCase, stringCases } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
-import { sharedSelftestCases } from '../lib/shrink-only-baseline.js';
+import { compareIds, numberedIds, sharedSelftestCases } from '../lib/shrink-only-baseline.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
-import { foldedControl } from './lib/run-control.js';
+import { controlsThenFolded } from './lib/run-control.js';
 
 export const RULES = ['title-case', 'british', 'identifier'] as const;
 export type Rule = (typeof RULES)[number];
@@ -196,30 +196,7 @@ export function scanNamespace(
  * .ci/config and scripts/.
  */
 export function findingIds(findings: readonly Finding[]): Map<string, Finding> {
-  const seen = new Map<string, number>();
-  const out = new Map<string, Finding>();
-  for (const f of findings) {
-    const base = `${f.ns}:${f.key} ${f.rule}:${f.token}`;
-    const n = (seen.get(base) ?? 0) + 1;
-    seen.set(base, n);
-    out.set(n === 1 ? base : `${base}#${n}`, f);
-  }
-  return out;
-}
-
-export interface Verdict {
-  fresh: { id: string; finding: Finding }[];
-  stale: string[];
-  baselined: number;
-}
-
-export function compare(current: Map<string, Finding>, baseline: readonly string[]): Verdict {
-  const known = new Set(baseline);
-  const fresh = [...current]
-    .filter(([id]) => !known.has(id))
-    .map(([id, finding]) => ({ id, finding }));
-  const stale = baseline.filter((id) => !current.has(id));
-  return { fresh, stale, baselined: baseline.length - stale.length };
+  return numberedIds(findings, (f) => `${f.ns}:${f.key} ${f.rule}:${f.token}`);
 }
 
 // ---------------------------------------------------------------- selftest
@@ -306,11 +283,7 @@ function controls(): ControlCase[] {
       '',
     ],
   ];
-  const out: ControlCase[] = cases.map(([name, got, want]) => ({
-    name,
-    ok: got === want,
-    detail: `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`,
-  }));
+  const out = stringCases(cases);
   const twice = findingIds([
     { ns: 'a', key: 'k', rule: 'british', token: 'licence' },
     { ns: 'a', key: 'k', rule: 'british', token: 'licence' },
@@ -332,7 +305,7 @@ function controls(): ControlCase[] {
     detail: labelKey,
   });
   const cur = findingIds([{ ns: 'a', key: 'k', rule: 'british', token: 'licence' }]);
-  const v = compare(cur, ['a:k british:licence', 'a:gone title-case:Old Title']);
+  const v = compareIds(cur, ['a:k british:licence', 'a:gone title-case:Old Title']);
   out.push(
     {
       name: 'SILENT: a baselined finding is not fresh',
@@ -346,7 +319,7 @@ function controls(): ControlCase[] {
     },
     {
       name: 'CONTROL: a finding outside the baseline is fresh',
-      ok: compare(cur, []).fresh.length === 1,
+      ok: compareIds(cur, []).fresh.length === 1,
       detail: '',
     },
     { name: 'CONTROL: nothing scanned is vacuous', ok: isVacuous(0, 0, 0), detail: '' },
@@ -372,8 +345,14 @@ export function isVacuous(files: number, strings: number, roles: number): boolea
 }
 
 function main(): void {
-  requireControls('account-i18n-casing controls', controls);
-  if (foldedControl(() => import('../__tests__/check-account-i18n-casing.control.ts'))) return;
+  if (
+    controlsThenFolded(
+      'account-i18n-casing controls',
+      controls,
+      () => import('../__tests__/check-account-i18n-casing.control.ts')
+    )
+  )
+    return;
 
   const enDir = submodulePath('private/account/web/src/i18n/locales/en');
   if (!requireSubmodule('account portal English copy', [path.join(enDir, 'common.json')]))
@@ -435,7 +414,7 @@ function main(): void {
     console.error(`${RED}✗${NC} ${baselineRel}: expected { "findings": [ ... ] }.`);
     process.exit(1);
   }
-  const v = compare(current, baseline);
+  const v = compareIds(current, baseline);
   const byRule = RULES.map((r) => `${r} ${findings.filter((f) => f.rule === r).length}`).join(', ');
   const shape = `${files.length} en namespace(s), ${strings} string(s), ${roles} heading/label/button/tab string(s); ${current.size} finding(s) (${byRule}), ${v.baselined} baselined in ${baselineRel}.`;
   refuseNewAndStale({

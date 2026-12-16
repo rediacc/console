@@ -54,14 +54,19 @@ import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { GREEN, NC, RED } from '../lib/console.js';
-import { type ControlCase, requireControls } from '../lib/controls.js';
+import { type ControlCase, stringCases } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
-import { commitBaseline, sharedSelftestCases } from '../lib/shrink-only-baseline.js';
+import {
+  commitBaseline,
+  compareIds,
+  numberedIds,
+  sharedSelftestCases,
+} from '../lib/shrink-only-baseline.js';
 import { requireSubmodule } from '../lib/submodule-presence.js';
 import { hexInColorContext } from './check-account-style-tokens.js';
 import { stripComments } from './check-translation-key-usage.js';
-import { foldedControl } from './lib/run-control.js';
+import { controlsThenFolded } from './lib/run-control.js';
 
 export const RULES = ['colour', 'named-colour', 'stroke-width', 'radius', 'font-size'] as const;
 export type Rule = (typeof RULES)[number];
@@ -194,33 +199,10 @@ export function scanSource(rel: string, raw: string): Finding[] {
  * No line number, so moving a line keeps its id.
  */
 export function findingIds(findings: readonly Finding[]): Map<string, Finding> {
-  const seen = new Map<string, number>();
-  const out = new Map<string, Finding>();
   const sorted = [...findings].sort((a, b) =>
     a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1
   );
-  for (const f of sorted) {
-    const base = `${f.file}:${f.rule}:${f.token}`;
-    const n = (seen.get(base) ?? 0) + 1;
-    seen.set(base, n);
-    out.set(n === 1 ? base : `${base}#${n}`, f);
-  }
-  return out;
-}
-
-export interface Verdict {
-  fresh: { id: string; finding: Finding }[];
-  stale: string[];
-  baselined: number;
-}
-
-export function compare(current: Map<string, Finding>, baseline: readonly string[]): Verdict {
-  const known = new Set(baseline);
-  const fresh = [...current]
-    .filter(([id]) => !known.has(id))
-    .map(([id, finding]) => ({ id, finding }));
-  const stale = baseline.filter((id) => !current.has(id));
-  return { fresh, stale, baselined: baseline.length - stale.length };
+  return numberedIds(sorted, (f) => `${f.file}:${f.rule}:${f.token}`);
 }
 
 /** Every file under `root` the gate judges, repo-relative and sorted. */
@@ -364,6 +346,7 @@ export async function runGate(o: RunOptions): Promise<number> {
       current: [...current.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
       firstSeed: o.firstSeed ?? false,
       read: (p) => (existsSync(p) ? readFileSync(p, 'utf8') : null),
+      // tree-write: mode --write-baseline the operator's drain rewrites the shrink-only baseline, never a gate run
       write: (p, body) => writeFileSync(p, body),
       log,
       err,
@@ -381,7 +364,7 @@ export async function runGate(o: RunOptions): Promise<number> {
     err(`${RED}✗${NC} ${baselineRel}: expected { "findings": [ "<id>", ... ] }.`);
     return 1;
   }
-  const v = compare(current, baseline);
+  const v = compareIds(current, baseline);
   const scenes = await checkScenes(o.root, o.kitDir);
 
   const byRule = RULES.map((r) => `${r} ${findings.filter((f) => f.rule === r).length}`).join(', ');
@@ -492,11 +475,7 @@ function controls(): ControlCase[] {
     ['SILENT: an anchor is not a colour', scan('<a href="#add">x</a>'), ''],
     ['SILENT: a comment is not code', scan('// fill="#fff" strokeWidth={2}\n'), ''],
   ];
-  const out: ControlCase[] = cases.map(([name, got, want]) => ({
-    name,
-    ok: got === want,
-    detail: `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`,
-  }));
+  const out = stringCases(cases);
   const scope: [string, boolean][] = [
     [`${UI}/src/run-animations/families/x.tsx`, true],
     [`${WWW}/scripts/build-scenes.ts`, true],
@@ -528,8 +507,14 @@ function controls(): ControlCase[] {
 }
 
 async function main(): Promise<void> {
-  requireControls('visual-kit controls', controls);
-  if (foldedControl(() => import('./__tests__/check-visual-kit.test.ts'))) return;
+  if (
+    controlsThenFolded(
+      'visual-kit controls',
+      controls,
+      () => import('./__tests__/check-visual-kit.test.ts')
+    )
+  )
+    return;
 
   const kitDir = path.join(REPO_ROOT, KIT_DIR);
   if (

@@ -149,6 +149,19 @@ export function controlsPass(cases: ControlCase[]): boolean {
 }
 
 /**
+ * Controls that compare a rendered string with the expected one: `[name, got, want]` each, the detail naming both. Three gates
+ * (check-account-i18n-casing, check-account-style-tokens, check-visual-kit) mapped their table this way until
+ * check:ci-shape-duplication counted the third copy (2026-12-16).
+ */
+export function stringCases(cases: readonly (readonly [string, string, string])[]): ControlCase[] {
+  return cases.map(([name, got, want]) => ({
+    name,
+    ok: got === want,
+    detail: `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`,
+  }));
+}
+
+/**
  * Print the gate's controls heading, run and summarize the cases, and exit 1 when any failed: the step every gate takes before it trusts its own verdict. The three account gates (i18n-key-usage, page-reachability, raw-keys) carried these five lines verbatim until check:ci-shape-duplication counted the third copy (2026-11-29).
  */
 export function requireControls(
