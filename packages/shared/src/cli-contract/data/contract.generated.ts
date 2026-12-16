@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'bc8d230d1ef1c1d9';
+export const CLI_CONTRACT_VERSION = '1a0a5c48573bc686';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "bc8d230d1ef1c1d9",
+  "version": "1a0a5c48573bc686",
   "languages": [
     "ar",
     "de",
@@ -7108,7 +7108,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.feedback.list.description",
-      "label": "List the feedback reports visible to this machine: id, short fingerprint, status and dates. A fixed report reads fixed-in-v<version>. Uses the stored API token, or an installed Free License when there is none.",
+      "label": "List the feedback reports visible to this machine: id, short fingerprint, status and dates. A fixed report reads fixed-in-v<version>. Uses the stored API token, or an installed Free license when there is none.",
       "summaryKey": "commands.feedback.list.descriptionShort",
       "summary": "List feedback reports and their status",
       "severity": "none",
@@ -20667,7 +20667,7 @@ export const CLI_CONTRACT: CliContract = {
       "groupDescriptionShortKey": "commands.feedback.descriptionShort",
       "groupDescriptionShort": "File a bug or feedback report",
       "groupDescriptionKey": "commands.feedback.description",
-      "groupDescription": "File structured feedback or a bug report. The payload is built from redacted data only, shown in full, and sent after confirmation (or with --yes) using the stored API token or an installed Free License."
+      "groupDescription": "File structured feedback or a bug report. The payload is built from redacted data only, shown in full, and sent after confirmation (or with --yes) using the stored API token or an installed Free license."
     },
     {
       "name": "forensics",

@@ -348,8 +348,8 @@
           "repoCellSizeNeedsTarget": "\"{{ref}}\" n'a pas d'objectif ; définissez-en un d'abord avec --repo-rpo {{ref}}=<durée>",
           "noMeasurement": "Aucune mesure de variation pour {{refs}}. Lancez d'abord `rdc backup churn <repo>` ou passez --no-estimate.",
           "reseedWarning": "Changer la taille de cellule de {{ref}} à {{size}} le réinitialise : chaque cellule est renvoyée et facturée, et les forks de l'ancienne grille ne dédupliquent plus. Une exécution planifiée n'adopte jamais seule le changement de grille.",
-          "retentionDefaulted": "La stratégie \"{{strategy}}\" n'a déclaré aucune rétention : chaque instantané dans les {{window}} est donc conservé (défaut du plan {{plan}}).",
-          "retentionDefaultNoStorage": "Le plan {{plan}} n'inclut pas de stockage de sauvegarde cloud : aucune rétention par défaut n'a été définie.",
+          "retentionDefaulted": "La stratégie \"{{strategy}}\" n'a déclaré aucune rétention : chaque instantané dans les {{window}} est donc conservé (défaut pour {{plan}}).",
+          "retentionDefaultNoStorage": "{{plan}} n'inclut pas de stockage de sauvegarde cloud : aucune rétention par défaut n'a été définie.",
           "retentionDefaultNoPlan": "Le plan n'a pas pu être lu : aucune rétention par défaut n'a été définie. Déclarez-en une avec --retention.",
           "dryRun": "Simulation : la stratégie \"{{strategy}}\" changerait ({{changes}}). Rien n'a été écrit."
         },
@@ -1215,10 +1215,10 @@
       "sshClientMissingHint": "Ajoutez le client OpenSSH dans Paramètres Windows > Fonctionnalités facultatives"
     },
     "feedback": {
-      "description": "Soumettre un retour structuré ou un rapport de bug. Le rapport est construit uniquement à partir de données expurgées, affiché en entier, puis envoyé après confirmation (ou avec --yes) avec le jeton d'API enregistré ou une licence Free installée.",
+      "description": "Soumettre un retour structuré ou un rapport de bug. Le rapport est construit uniquement à partir de données expurgées, affiché en entier, puis envoyé après confirmation (ou avec --yes) avec le jeton d'API enregistré ou une licence gratuite installée.",
       "descriptionShort": "Signaler un bug ou envoyer un retour",
       "list": {
-        "description": "Lister les rapports de retour visibles depuis cette machine : identifiant, empreinte courte, statut et dates. Un rapport corrigé s'affiche sous la forme fixed-in-v<version>. Utilise le jeton d'API enregistré ou, à défaut, une licence Free installée.",
+        "description": "Lister les rapports de retour visibles depuis cette machine : identifiant, empreinte courte, statut et dates. Un rapport corrigé s'affiche sous la forme fixed-in-v<version>. Utilise le jeton d'API enregistré ou, à défaut, une licence gratuite installée.",
         "descriptionShort": "Lister les rapports de retour et leur statut",
         "optionStatus": "Uniquement ces statuts, séparés par des virgules (new, screening, quarantined, confirmed, planned, fixed, rejected)"
       },
@@ -2813,7 +2813,7 @@
         "optionBwsProject": "Copier aussi les clés générées dans ce projet Bitwarden Secrets Manager ; sans cette option, aucune clé ne quitte la machine",
         "optionRotate": "Avec --bws-project, remplacer une valeur stockée différente au lieu de refuser",
         "optionYes": "Ne rien demander : prendre les valeurs par défaut et refuser une valeur manquante",
-        "help": "Étapes, dans l'ordre (chacune est enregistrée, une nouvelle exécution saute ce qui est fait) :\n  preflight  sudo -n, architecture, ports 80 et 443, espace disque et dérive de l'horloge\n  setup      rdc machine setup, quand renet manque\n  ai         dimensionne l'IA embarquée selon le GPU NVIDIA de la machine (--ai auto|off|<model>:<quant>) ; désactivée, avec la raison affichée, s'il n'y a pas de GPU\n  dns        afficher les enregistrements A et AAAA, puis attendre que les deux domaines se résolvent vers la machine\n  tls        Let's Encrypt, Cloudflare DNS-01 ou un certificat existant\n  repo       créer le dépôt et appliquer le modèle elite\n  keys       générer toutes les clés sur la machine, dans le secrets.env du dépôt\n  licence    --cert, sinon un certificat du compte enregistré connecté\n  image      télécharger l'image sur la machine, ou transférer --image-file\n  up         démarrer le serveur et attendre https://<domain>/health\n  owner      créer le compte propriétaire\n\nUne installation exige un compte enregistré : se connecter avec rdc auth login (Community ou supérieur) avant de la lancer, ou passer --cert. La licence gratuite anonyme ne peut pas faire tourner un serveur sur site, donc une installation sans l'un ni l'autre est refusée avant toute modification de la machine.\nLa création du dépôt exige l'acceptation des conditions d'utilisation : passer l'option racine --accept-terms (ou définir RDC_ACCEPT_TERMS=1) lors d'une exécution sans surveillance.\nUne machine pas encore enregistrée s'ajoute avec --ip et --user. Une VM cloud est d'abord créée avec rdc machine provision.\nLes enregistrements DNS sont affichés et jamais écrits dans une zone cliente.\nDans un terminal, l'installation se termine par un lot de récupération à usage unique. À conserver en lieu sûr : il n'est jamais journalisé ni inclus dans --output json, et rdc server backup l'affiche de nouveau plus tard.",
+        "help": "Étapes, dans l'ordre (chacune est enregistrée, une nouvelle exécution saute ce qui est fait) :\n  preflight  sudo -n, architecture, ports 80 et 443, espace disque et dérive de l'horloge\n  setup      rdc machine setup, quand renet manque\n  ai         dimensionne l'IA embarquée selon le GPU NVIDIA de la machine (--ai auto|off|<model>:<quant>) ; désactivée, avec la raison affichée, s'il n'y a pas de GPU\n  dns        afficher les enregistrements A et AAAA, puis attendre que les deux domaines se résolvent vers la machine\n  tls        Let's Encrypt, Cloudflare DNS-01 ou un certificat existant\n  repo       créer le dépôt et appliquer le modèle elite\n  keys       générer toutes les clés sur la machine, dans le secrets.env du dépôt\n  licence    --cert, sinon un certificat du compte enregistré connecté\n  image      télécharger l'image sur la machine, ou transférer --image-file\n  up         démarrer le serveur et attendre https://<domain>/health\n  owner      créer le compte propriétaire\n\nUne installation exige un compte enregistré : se connecter avec rdc auth login (l'offre Gratuit ou supérieure) avant de la lancer, ou passer --cert. La licence gratuite anonyme ne peut pas faire tourner un serveur sur site, donc une installation sans l'un ni l'autre est refusée avant toute modification de la machine.\nLa création du dépôt exige l'acceptation des conditions d'utilisation : passer l'option racine --accept-terms (ou définir RDC_ACCEPT_TERMS=1) lors d'une exécution sans surveillance.\nUne machine pas encore enregistrée s'ajoute avec --ip et --user. Une VM cloud est d'abord créée avec rdc machine provision.\nLes enregistrements DNS sont affichés et jamais écrits dans une zone cliente.\nDans un terminal, l'installation se termine par un lot de récupération à usage unique. À conserver en lieu sûr : il n'est jamais journalisé ni inclus dans --output json, et rdc server backup l'affiche de nouveau plus tard.",
         "step": "Étape : {{step}}",
         "skipped": "Étape {{step}} : déjà faite, ignorée",
         "done": "Le serveur de comptes fonctionne sur https://{{domain}}",
@@ -3044,8 +3044,8 @@
         "boxScriptFailed": "La commande sur {{machine}} s'est terminée avec {{code}} : {{detail}}",
         "rdcFailed": "{{command}} a échoué (code de sortie {{code}})",
         "rdcFailedDetail": "{{command}} a échoué (code de sortie {{code}}) : {{detail}}",
-        "accountRequired": "Un serveur sur site exige un compte enregistré, et cette configuration ne contient aucune connexion : rien n'a été modifié sur la machine. Se connecter avec `rdc auth login` (un compte enregistré démarre à Community ou supérieur), puis relancer cette installation.",
-        "licenceFreeRefused": "--licence free est refusé : un serveur sur site exige un compte enregistré, jamais la licence gratuite anonyme. Se connecter avec `rdc auth login` (Community ou supérieur), puis relancer cette installation sans --licence free.",
+        "accountRequired": "Un serveur sur site exige un compte enregistré, et cette configuration ne contient aucune connexion : rien n'a été modifié sur la machine. Se connecter avec `rdc auth login` (un compte enregistré démarre à l'offre Gratuit ou supérieure), puis relancer cette installation.",
+        "licenceFreeRefused": "--licence free est refusé : un serveur sur site exige un compte enregistré, jamais la licence gratuite anonyme. Se connecter avec `rdc auth login` (l'offre Gratuit ou supérieure), puis relancer cette installation sans --licence free.",
         "freeTierInstalled": "{{domain}} a été installé avec le niveau gratuit anonyme, qui ne fait plus tourner de serveur sur site. Le licencier avec `rdc server cert apply {{domain}}` après connexion avec `rdc auth login`."
       },
       "offline": {
@@ -3505,6 +3505,14 @@
     },
     "plan": {
       "descriptionShort": "Afficher le forfait et gérer les licences des machines et des dépôts",
+      "names": {
+        "free": "Licence gratuite",
+        "community": "Gratuit",
+        "professionalFree": "Professional, gratuit si vous êtes éligible",
+        "professional": "Professional",
+        "business": "Business",
+        "enterprise": "Enterprise"
+      },
       "description": "Affiche le forfait, ses emplacements de machine et les licences des dépôts, réémet les licences avec refresh et retire celles des dépôts qui n'existent plus.",
       "status": {
         "description": "Afficher l'abonnement et l'état des licences pour une machine.",
@@ -3579,7 +3587,7 @@
           "repoNeedsLogin": "{{repositoryGuid}} : ignorée, connexion requise ({{detail}})",
           "repoFailed": "{{repositoryGuid}} : renouvellement impossible ({{detail}})",
           "failed": "{{count}} licence(s) n'ont pas pu être renouvelées ; voir les lignes ci-dessus. Se connecter n'y change rien.",
-          "paidNote": "Sans connexion, seules les licences qui se renouvellent d'elles-mêmes le sont (licences FREE) ; les licences payantes nécessitent \"rdc auth login\"."
+          "paidNote": "Sans connexion, seules les licences gratuites sont renouvelées, car elles se renouvellent d'elles-mêmes ; les licences payantes nécessitent \"rdc auth login\"."
         }
       },
       "redeem": {
@@ -4157,12 +4165,12 @@
       "offerPrompt": "Cette commande nécessite une licence, et aucune connexion n'a été trouvée. Se connecter, ou continuer avec une licence gratuite ?",
       "offerLogin": "Se connecter à un compte",
       "offerFree": "Continuer avec une licence gratuite (jusqu'à {{maxGb}} Go)",
-      "autoTaken": "Aucune connexion trouvée : une licence gratuite est utilisée (jusqu'à {{maxGb}} Go, sans sauvegardes hébergées). Un compte gratuit donne les limites Community ({{repoGb}} Go par dépôt, {{issuances}} licences par mois, {{backupGb}} Go de sauvegarde hébergée): {{url}}",
+      "autoTaken": "Aucune connexion trouvée : une licence gratuite est utilisée (jusqu'à {{maxGb}} Go, sans sauvegardes hébergées). Un compte gratuit donne des limites plus élevées ({{repoGb}} Go par dépôt, {{issuances}} licences par mois, {{backupGb}} Go de sauvegarde hébergée): {{url}}",
       "defaultRegion": "Aucune région choisie, la licence gratuite provient donc de {{server}}. Pour en choisir une autre, passez --license-region <id> ou définissez REDIACC_ACCOUNT_SERVER.",
       "regionIgnored": "Cette configuration utilise déjà {{server}}, donc --license-region est ignoré.",
       "issued": "Licence gratuite installée pour ce dépôt (jusqu'à {{maxGb}} Go).",
-      "registerHint": "Cette licence gratuite n'inclut pas de sauvegardes hébergées. Un compte gratuit donne les limites Community ({{repoGb}} Go par dépôt, {{issuances}} licences par mois, {{backupGb}} Go de sauvegarde hébergée): {{url}}",
-      "noHostedBackup": "Une licence gratuite n'inclut pas de sauvegardes hébergées. Créez un compte gratuit pour profiter de la sauvegarde hébergée de Community, ou choisissez une offre payante pour aller plus loin : {{url}}"
+      "registerHint": "Cette licence gratuite n'inclut pas de sauvegardes hébergées. Un compte gratuit donne des limites plus élevées ({{repoGb}} Go par dépôt, {{issuances}} licences par mois, {{backupGb}} Go de sauvegarde hébergée): {{url}}",
+      "noHostedBackup": "Une licence gratuite n'inclut pas de sauvegardes hébergées. Créez un compte gratuit pour profiter de la sauvegarde hébergée, ou choisissez une offre payante pour aller plus loin : {{url}}"
     },
     "machineNotFound": "Machine \"{{name}}\" non trouvée",
     "machineRequired": "Le nom de la machine est requis. Utilisez --machine <name>",
@@ -4435,7 +4443,7 @@
     "hintSummary": "Si cet échec est inattendu, signalez-le.",
     "lastAndCommand": "Utilisez --last ou --command <n>, pas les deux.",
     "needsMessage": "Sans commande en échec, il n'y a rien à signaler : indiquez --last, --command <n> ou --message <text>.",
-    "noCredential": "L'envoi d'un retour nécessite un jeton d'API ou une licence Free, et aucun des deux n'est disponible sur cette machine.",
+    "noCredential": "L'envoi d'un retour nécessite un jeton d'API ou une licence gratuite, et aucun des deux n'est disponible sur cette machine.",
     "noCredentialSummary": "Connectez-vous à un compte ou installez une licence gratuite, puis signalez à nouveau.",
     "noFailedCommand": "Aucune commande en échec n'est enregistrée pour l'instant ; utilisez --list-recent ou --message <text>.",
     "noRecent": "Aucune commande n'est encore enregistrée.",

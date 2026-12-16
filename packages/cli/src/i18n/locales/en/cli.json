@@ -2267,8 +2267,8 @@
           "repoCellSizeNeedsTarget": "\"{{ref}}\" has no target; set one with --repo-rpo {{ref}}=<duration> first",
           "noMeasurement": "No churn measurement for {{refs}}. Run `rdc backup churn <repo>` first, or pass --no-estimate.",
           "reseedWarning": "Changing the cell size of {{ref}} to {{size}} re-seeds it: every cell uploads again and is charged, and forks on the old grid stop deduplicating. A scheduled run never takes the grid change by itself.",
-          "retentionDefaulted": "Strategy \"{{strategy}}\" declared no retention, so every snapshot within {{window}} is kept ({{plan}} plan default).",
-          "retentionDefaultNoStorage": "The {{plan}} plan has no cloud backup storage, so no retention default was set.",
+          "retentionDefaulted": "Strategy \"{{strategy}}\" declared no retention, so every snapshot within {{window}} is kept (the default of {{plan}}).",
+          "retentionDefaultNoStorage": "{{plan}} includes no cloud backup storage, so no retention default was set.",
           "retentionDefaultNoPlan": "The plan could not be read, so no retention default was set. Declare one with --retention.",
           "dryRun": "Dry run: strategy \"{{strategy}}\" would change ({{changes}}). Nothing was written."
         },
@@ -2935,7 +2935,7 @@
         "optionBwsProject": "Also copy the generated keys to this Bitwarden Secrets Manager project; without it no key leaves the machine",
         "optionRotate": "With --bws-project, replace a stored value that differs instead of refusing",
         "optionYes": "Ask nothing: take the defaults and refuse a missing value",
-        "help": "Steps, in order (each one is recorded, so a rerun skips what is done):\n  preflight  sudo -n, architecture, ports 80 and 443, disk space and clock skew\n  setup      rdc machine setup, when renet is missing\n  ai         size the on-box AI to the machine's NVIDIA GPU (--ai auto|off|<model>:<quant>); off, with the reason printed, when there is no GPU\n  dns        print the A and AAAA records, then wait until both domains resolve to the machine\n  tls        Let's Encrypt, Cloudflare DNS-01, or an existing certificate\n  repo       create the repository and apply the elite template\n  keys       generate every key on the machine, into the repository's secrets.env\n  licence    --cert, else a certificate from the logged-in registered account\n  image      pull the image on the machine, or ship --image-file\n  up         start the server and wait for https://<domain>/health\n  owner      create the owner account\n\nAn install needs a registered account: log in with rdc auth login (Community or higher) before running it, or pass --cert. The anonymous free license cannot run an on-premise server, so an install without either is refused before the machine is touched.\nCreating the repository needs the Terms of Service accepted: pass the root option --accept-terms (or set RDC_ACCEPT_TERMS=1) on an unattended run.\nA machine that is not registered yet is added with --ip and --user. A cloud VM is created first with rdc machine provision.\nThe DNS records are printed and never written to a customer zone.\nOn a terminal the install ends with a one-time recovery bundle. Store it somewhere safe: it is never logged and never part of --output json, and rdc server backup prints it again later.",
+        "help": "Steps, in order (each one is recorded, so a rerun skips what is done):\n  preflight  sudo -n, architecture, ports 80 and 443, disk space and clock skew\n  setup      rdc machine setup, when renet is missing\n  ai         size the on-box AI to the machine's NVIDIA GPU (--ai auto|off|<model>:<quant>); off, with the reason printed, when there is no GPU\n  dns        print the A and AAAA records, then wait until both domains resolve to the machine\n  tls        Let's Encrypt, Cloudflare DNS-01, or an existing certificate\n  repo       create the repository and apply the elite template\n  keys       generate every key on the machine, into the repository's secrets.env\n  licence    --cert, else a certificate from the logged-in registered account\n  image      pull the image on the machine, or ship --image-file\n  up         start the server and wait for https://<domain>/health\n  owner      create the owner account\n\nAn install needs a registered account: log in with rdc auth login (the Free plan or higher) before running it, or pass --cert. The anonymous free license cannot run an on-premise server, so an install without either is refused before the machine is touched.\nCreating the repository needs the Terms of Service accepted: pass the root option --accept-terms (or set RDC_ACCEPT_TERMS=1) on an unattended run.\nA machine that is not registered yet is added with --ip and --user. A cloud VM is created first with rdc machine provision.\nThe DNS records are printed and never written to a customer zone.\nOn a terminal the install ends with a one-time recovery bundle. Store it somewhere safe: it is never logged and never part of --output json, and rdc server backup prints it again later.",
         "step": "Step: {{step}}",
         "skipped": "Step {{step}}: done earlier, skipped",
         "done": "The account server is running at https://{{domain}}",
@@ -3166,8 +3166,8 @@
         "boxScriptFailed": "The command on {{machine}} exited {{code}}: {{detail}}",
         "rdcFailed": "{{command}} failed (exit {{code}})",
         "rdcFailedDetail": "{{command}} failed (exit {{code}}): {{detail}}",
-        "accountRequired": "An on-premise server needs a registered account, and this config has no login, so nothing was changed on the machine. Log in with `rdc auth login` (a registered account starts on Community or higher), then rerun this install.",
-        "licenceFreeRefused": "--licence free is refused: an on-premise server needs a registered account, never the anonymous free license. Log in with `rdc auth login` (Community or higher), then rerun this install without --licence free.",
+        "accountRequired": "An on-premise server needs a registered account, and this config has no login, so nothing was changed on the machine. Log in with `rdc auth login` (a registered account starts on the Free plan or higher), then rerun this install.",
+        "licenceFreeRefused": "--licence free is refused: an on-premise server needs a registered account, never the anonymous free license. Log in with `rdc auth login` (the Free plan or higher), then rerun this install without --licence free.",
         "freeTierInstalled": "{{domain}} was installed on the anonymous free tier, which no longer runs an on-premise server. License it with `rdc server cert apply {{domain}}` after logging in with `rdc auth login`."
       },
       "offline": {
@@ -3347,10 +3347,10 @@
       "platform": "Platform: {{platform}} {{arch}}"
     },
     "feedback": {
-      "description": "File structured feedback or a bug report. The payload is built from redacted data only, shown in full, and sent after confirmation (or with --yes) using the stored API token or an installed Free License.",
+      "description": "File structured feedback or a bug report. The payload is built from redacted data only, shown in full, and sent after confirmation (or with --yes) using the stored API token or an installed Free license.",
       "descriptionShort": "File a bug or feedback report",
       "list": {
-        "description": "List the feedback reports visible to this machine: id, short fingerprint, status and dates. A fixed report reads fixed-in-v<version>. Uses the stored API token, or an installed Free License when there is none.",
+        "description": "List the feedback reports visible to this machine: id, short fingerprint, status and dates. A fixed report reads fixed-in-v<version>. Uses the stored API token, or an installed Free license when there is none.",
         "descriptionShort": "List feedback reports and their status",
         "optionStatus": "Only these statuses, comma separated (new, screening, quarantined, confirmed, planned, fixed, rejected)"
       },
@@ -3550,6 +3550,14 @@
     },
     "plan": {
       "descriptionShort": "Show the plan and manage machine and repository licenses",
+      "names": {
+        "free": "Free license",
+        "community": "Free",
+        "professionalFree": "Professional, free if you qualify",
+        "professional": "Professional",
+        "business": "Business",
+        "enterprise": "Enterprise"
+      },
       "description": "Show the plan, its machine slots and the repository licenses, reissue licenses with refresh, and retire the licenses of repositories that are gone.",
       "status": {
         "description": "Show subscription, and license state for a machine.",
@@ -3624,7 +3632,7 @@
           "repoNeedsLogin": "{{repositoryGuid}}: skipped, needs login ({{detail}})",
           "repoFailed": "{{repositoryGuid}}: could not be renewed ({{detail}})",
           "failed": "{{count}} license(s) could not be renewed; see the lines above. Logging in does not change this.",
-          "paidNote": "Without a login only licenses that renew on their own are renewed (FREE licenses); paid licenses need \"rdc auth login\"."
+          "paidNote": "Without a login only Free licenses are renewed, because they renew on their own; paid licenses need \"rdc auth login\"."
         }
       },
       "redeem": {
@@ -4100,12 +4108,12 @@
       "offerPrompt": "This command needs a license, and no login was found. Log in, or continue with a free license?",
       "offerLogin": "Log in to an account",
       "offerFree": "Continue with a free license (up to {{maxGb}} GB)",
-      "autoTaken": "No login found, so a free license is used (up to {{maxGb}} GB, no hosted backups). Register a free account for Community limits ({{repoGb}} GB repositories, {{issuances}} licenses a month, {{backupGb}} GB hosted backup): {{url}}",
+      "autoTaken": "No login found, so a free license is used (up to {{maxGb}} GB, no hosted backups). Register a free account for higher limits ({{repoGb}} GB repositories, {{issuances}} licenses a month, {{backupGb}} GB hosted backup): {{url}}",
       "defaultRegion": "No region chosen, so the free license comes from {{server}}. To choose another, pass --license-region <id> or set REDIACC_ACCOUNT_SERVER.",
       "regionIgnored": "This config already uses {{server}}, so --license-region is ignored.",
       "issued": "Free license installed for this repository (up to {{maxGb}} GB).",
-      "registerHint": "This free license has no hosted backups. Register a free account for Community limits ({{repoGb}} GB repositories, {{issuances}} licenses a month, {{backupGb}} GB hosted backup): {{url}}",
-      "noHostedBackup": "A free license has no hosted backups. Register a free account to get Community's hosted backup, or choose a paid plan for more: {{url}}"
+      "registerHint": "This free license has no hosted backups. Register a free account for higher limits ({{repoGb}} GB repositories, {{issuances}} licenses a month, {{backupGb}} GB hosted backup): {{url}}",
+      "noHostedBackup": "A free license has no hosted backups. Register a free account to get hosted backup, or choose a paid plan for more: {{url}}"
     },
     "machineNotFound": "Machine \"{{name}}\" not found",
     "machineRequired": "Machine name required. Use --machine <name>",
@@ -4378,7 +4386,7 @@
     "hintSummary": "If this failure is unexpected, report it.",
     "lastAndCommand": "Use --last or --command <n>, not both.",
     "needsMessage": "Nothing to report without a failed command: pass --last, --command <n> or --message <text>.",
-    "noCredential": "Feedback needs an API token or a Free License, and neither is available on this machine.",
+    "noCredential": "Feedback needs an API token or a Free license, and neither is available on this machine.",
     "noCredentialSummary": "Log in to an account, or install a free license, then report again.",
     "noFailedCommand": "No failed command is recorded yet; use --list-recent or --message <text>.",
     "noRecent": "No commands are recorded yet.",

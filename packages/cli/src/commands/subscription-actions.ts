@@ -20,6 +20,7 @@ import {
 import { DEFAULT_DATASTORE } from '../services/account/license-machine.js';
 import { type LicenceRow, licenceRows } from '../services/account/license-retire.js';
 import type { RemoteRepoLicenseScanEntry } from '../services/account/license-types.js';
+import { planName } from '../services/account/plan-name.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
@@ -212,7 +213,11 @@ function outputRemoteStatus(
     orgName: status.orgName,
     teamName: status.teamName,
   });
-  outputService.report(t('commands.plan.status.remotePlan', { plan: status.planCode }));
+  outputService.report(
+    t('commands.plan.status.remotePlan', {
+      plan: planName(status.planCode, status.pricingBasis),
+    })
+  );
   outputService.report(t('commands.plan.status.remoteStatus', { status: status.status }));
   outputService.report(
     t('commands.plan.status.remoteMachineActivations', {

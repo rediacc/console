@@ -70,7 +70,7 @@ function base(status: string) {
 
 async function statusRow() {
   const section = await checkSubscription();
-  return section.checks.find((c) => c.value.toString().startsWith('PROFESSIONAL'));
+  return section.checks.find((c) => c.value.toString().startsWith('Professional ('));
 }
 
 describe('the doctor plan status check', () => {
@@ -85,6 +85,22 @@ describe('the doctor plan status check', () => {
 
   it('keeps upper-case ACTIVE active', async () => {
     expect((await statusRow())?.status).toBe('ok');
+  });
+
+  it('shows the public plan name, never the raw code or the retired Community', async () => {
+    expect((await statusRow())?.value).toBe('Professional (ACTIVE)');
+    report.current = { ...base('ACTIVE'), planCode: 'COMMUNITY' };
+    const section = await checkSubscription();
+    const values = section.checks.map((c) => c.value.toString());
+    expect(values).toContain('Free (ACTIVE)');
+    expect(values.join(' ')).not.toMatch(/COMMUNITY|Community/);
+  });
+
+  it('names free Professional when the report carries the free-eligible basis', async () => {
+    report.current = { ...base('ACTIVE'), pricingBasis: 'free-eligible' };
+    const section = await checkSubscription();
+    const values = section.checks.map((c) => c.value.toString());
+    expect(values).toContain('Professional, free if you qualify (ACTIVE)');
   });
 
   it('CONTROL: an expired status still fails, in either case', async () => {

@@ -348,8 +348,8 @@
           "repoCellSizeNeedsTarget": "\"{{ref}}\"에는 목표가 없습니다. 먼저 --repo-rpo {{ref}}=<기간> 으로 설정하세요",
           "noMeasurement": "{{refs}} 의 변동 측정이 없습니다. 먼저 `rdc backup churn <repo>` 를 실행하거나 --no-estimate 를 지정하세요.",
           "reseedWarning": "{{ref}} 의 셀 크기를 {{size}} 로 바꾸면 다시 시딩됩니다: 모든 셀이 다시 업로드되어 과금되고 이전 그리드의 포크는 중복 제거되지 않습니다. 예약 실행은 그리드 변경을 스스로 받아들이지 않습니다.",
-          "retentionDefaulted": "전략 \"{{strategy}}\" 은(는) 보존을 선언하지 않아 {{window}} 이내의 모든 스냅샷을 보존합니다 ({{plan}} 플랜 기본값).",
-          "retentionDefaultNoStorage": "{{plan}} 플랜에는 클라우드 백업 스토리지가 없어 기본 보존을 설정하지 않았습니다.",
+          "retentionDefaulted": "전략 \"{{strategy}}\" 은(는) 보존을 선언하지 않아 {{window}} 이내의 모든 스냅샷을 보존합니다 ({{plan}} 기본값).",
+          "retentionDefaultNoStorage": "{{plan}}에는 클라우드 백업 스토리지가 없어 기본 보존을 설정하지 않았습니다.",
           "retentionDefaultNoPlan": "플랜을 읽지 못해 기본 보존을 설정하지 않았습니다. --retention 으로 선언하세요.",
           "dryRun": "드라이 런: 전략 \"{{strategy}}\" 이(가) 변경됩니다 ({{changes}}). 아무것도 쓰지 않았습니다."
         },
@@ -1215,10 +1215,10 @@
       "sshClientMissingHint": "Windows 설정 > 선택적 기능에서 OpenSSH 클라이언트를 추가하세요"
     },
     "feedback": {
-      "description": "구조화된 피드백이나 버그 보고서를 제출합니다. 보고서는 민감 정보를 가린 데이터로만 만들어지고, 전체 내용이 표시되며, 확인 후(또는 --yes 사용 시) 저장된 API 토큰이나 설치된 Free 라이선스로 전송됩니다.",
+      "description": "구조화된 피드백이나 버그 보고서를 제출합니다. 보고서는 민감 정보를 가린 데이터로만 만들어지고, 전체 내용이 표시되며, 확인 후(또는 --yes 사용 시) 저장된 API 토큰이나 설치된 무료 라이선스로 전송됩니다.",
       "descriptionShort": "버그 또는 피드백 보고",
       "list": {
-        "description": "이 머신에서 볼 수 있는 피드백 보고서를 나열합니다. ID, 짧은 지문, 상태, 날짜가 표시됩니다. 수정된 보고서는 fixed-in-v<version>으로 표시됩니다. 저장된 API 토큰을 사용하며, 없으면 설치된 Free 라이선스를 사용합니다.",
+        "description": "이 머신에서 볼 수 있는 피드백 보고서를 나열합니다. ID, 짧은 지문, 상태, 날짜가 표시됩니다. 수정된 보고서는 fixed-in-v<version>으로 표시됩니다. 저장된 API 토큰을 사용하며, 없으면 설치된 무료 라이선스를 사용합니다.",
         "descriptionShort": "피드백 보고서와 상태 나열",
         "optionStatus": "지정한 상태만 표시합니다(쉼표로 구분: new, screening, quarantined, confirmed, planned, fixed, rejected)"
       },
@@ -2813,7 +2813,7 @@
         "optionBwsProject": "생성된 키를 이 Bitwarden Secrets Manager 프로젝트에도 복사. 지정하지 않으면 키는 머신 밖으로 나가지 않음",
         "optionRotate": "--bws-project와 함께 사용하며, 값이 다른 저장 항목을 거부하지 않고 교체",
         "optionYes": "아무것도 묻지 않음: 기본값을 사용하고 빠진 값은 거부",
-        "help": "단계 (순서대로, 각 단계는 기록되므로 다시 실행하면 끝난 단계는 건너뜀):\n  preflight  sudo -n, 아키텍처, 포트 80과 443, 디스크 공간, 시계 오차\n  setup      renet이 없을 때 rdc machine setup\n  ai         머신의 NVIDIA GPU에 맞춰 온박스 AI 크기를 정함 (--ai auto|off|<model>:<quant>), GPU가 없으면 이유를 출력하고 끔\n  dns        A와 AAAA 레코드를 출력한 뒤 두 도메인이 머신으로 해석될 때까지 대기\n  tls        Let's Encrypt, Cloudflare DNS-01 또는 기존 인증서\n  repo       저장소를 만들고 elite 템플릿 적용\n  keys       모든 키를 머신에서 생성해 저장소의 secrets.env에 저장\n  licence    --cert, 없으면 로그인한 등록 계정의 인증서\n  image      머신에서 이미지를 pull하거나 --image-file 전송\n  up         서버를 시작하고 https://<domain>/health 대기\n  owner      소유자 계정 생성\n\n설치에는 등록 계정이 필요합니다. 실행 전에 rdc auth login 으로 로그인하거나 (Community 이상) --cert 를 전달하세요. 익명 무료 라이선스로는 온프레미스 서버를 실행할 수 없으므로, 둘 다 없는 설치는 머신을 건드리기 전에 거부됩니다.\n저장소를 만들려면 서비스 약관에 동의해야 합니다. 무인 실행에서는 루트 옵션 --accept-terms 를 전달하세요 (또는 RDC_ACCEPT_TERMS=1 설정).\n아직 등록되지 않은 머신은 --ip와 --user로 추가합니다. 클라우드 VM은 먼저 rdc machine provision으로 만듭니다.\nDNS 레코드는 출력만 하며 고객의 영역에는 쓰지 않습니다.\n터미널에서는 설치가 끝날 때 일회성 복구 번들이 표시됩니다. 안전한 곳에 보관하세요. 로그에 남지 않고 --output json에도 포함되지 않으며, 나중에 rdc server backup으로 다시 출력할 수 있습니다.",
+        "help": "단계 (순서대로, 각 단계는 기록되므로 다시 실행하면 끝난 단계는 건너뜀):\n  preflight  sudo -n, 아키텍처, 포트 80과 443, 디스크 공간, 시계 오차\n  setup      renet이 없을 때 rdc machine setup\n  ai         머신의 NVIDIA GPU에 맞춰 온박스 AI 크기를 정함 (--ai auto|off|<model>:<quant>), GPU가 없으면 이유를 출력하고 끔\n  dns        A와 AAAA 레코드를 출력한 뒤 두 도메인이 머신으로 해석될 때까지 대기\n  tls        Let's Encrypt, Cloudflare DNS-01 또는 기존 인증서\n  repo       저장소를 만들고 elite 템플릿 적용\n  keys       모든 키를 머신에서 생성해 저장소의 secrets.env에 저장\n  licence    --cert, 없으면 로그인한 등록 계정의 인증서\n  image      머신에서 이미지를 pull하거나 --image-file 전송\n  up         서버를 시작하고 https://<domain>/health 대기\n  owner      소유자 계정 생성\n\n설치에는 등록 계정이 필요합니다. 실행 전에 rdc auth login 으로 로그인하거나 (무료 플랜 이상) --cert 를 전달하세요. 익명 무료 라이선스로는 온프레미스 서버를 실행할 수 없으므로, 둘 다 없는 설치는 머신을 건드리기 전에 거부됩니다.\n저장소를 만들려면 서비스 약관에 동의해야 합니다. 무인 실행에서는 루트 옵션 --accept-terms 를 전달하세요 (또는 RDC_ACCEPT_TERMS=1 설정).\n아직 등록되지 않은 머신은 --ip와 --user로 추가합니다. 클라우드 VM은 먼저 rdc machine provision으로 만듭니다.\nDNS 레코드는 출력만 하며 고객의 영역에는 쓰지 않습니다.\n터미널에서는 설치가 끝날 때 일회성 복구 번들이 표시됩니다. 안전한 곳에 보관하세요. 로그에 남지 않고 --output json에도 포함되지 않으며, 나중에 rdc server backup으로 다시 출력할 수 있습니다.",
         "step": "단계: {{step}}",
         "skipped": "단계 {{step}}: 이전에 완료되어 건너뜀",
         "done": "계정 서버가 https://{{domain}} 에서 실행 중입니다",
@@ -3044,8 +3044,8 @@
         "boxScriptFailed": "{{machine}} 의 명령이 {{code}} 로 종료되었습니다: {{detail}}",
         "rdcFailed": "{{command}} 실패 (종료 코드 {{code}})",
         "rdcFailedDetail": "{{command}} 실패 (종료 코드 {{code}}): {{detail}}",
-        "accountRequired": "온프레미스 서버에는 등록 계정이 필요한데 이 설정에는 로그인 정보가 없어서, 머신에는 아무 것도 변경하지 않았습니다. `rdc auth login` 으로 로그인한 뒤 (등록 계정은 Community 이상부터 시작) 이 설치를 다시 실행하세요.",
-        "licenceFreeRefused": "--licence free 는 거부됩니다. 온프레미스 서버에는 익명 무료 라이선스가 아니라 등록 계정이 필요합니다. `rdc auth login` 으로 로그인한 뒤 (Community 이상) --licence free 없이 이 설치를 다시 실행하세요.",
+        "accountRequired": "온프레미스 서버에는 등록 계정이 필요한데 이 설정에는 로그인 정보가 없어서, 머신에는 아무 것도 변경하지 않았습니다. `rdc auth login` 으로 로그인한 뒤 (등록 계정은 무료 플랜 이상부터 시작) 이 설치를 다시 실행하세요.",
+        "licenceFreeRefused": "--licence free 는 거부됩니다. 온프레미스 서버에는 익명 무료 라이선스가 아니라 등록 계정이 필요합니다. `rdc auth login` 으로 로그인한 뒤 (무료 플랜 이상) --licence free 없이 이 설치를 다시 실행하세요.",
         "freeTierInstalled": "{{domain}} 은(는) 익명 무료 등급으로 설치되었으며, 이 등급은 더 이상 온프레미스 서버를 실행하지 않습니다. `rdc auth login` 으로 로그인한 뒤 `rdc server cert apply {{domain}}` 을 실행해 라이선스를 발급하세요."
       },
       "offline": {
@@ -3505,6 +3505,14 @@
     },
     "plan": {
       "descriptionShort": "요금제 표시 및 머신·저장소 라이선스 관리",
+      "names": {
+        "free": "무료 라이선스",
+        "community": "무료",
+        "professionalFree": "Professional, 자격 충족 시 무료",
+        "professional": "Professional",
+        "business": "Business",
+        "enterprise": "Enterprise"
+      },
       "description": "요금제, 머신 슬롯, 저장소 라이선스를 보여 주고, refresh로 라이선스를 재발급하며, 더 이상 없는 저장소의 라이선스를 폐기합니다.",
       "status": {
         "description": "구독 상태와 머신의 라이선스 상태를 표시합니다",
@@ -3579,7 +3587,7 @@
           "repoNeedsLogin": "{{repositoryGuid}}: 건너뜀, 로그인 필요 ({{detail}})",
           "repoFailed": "{{repositoryGuid}}: 갱신하지 못했습니다 ({{detail}})",
           "failed": "라이선스 {{count}}개를 갱신하지 못했습니다. 위의 줄을 확인하세요. 로그인해도 달라지지 않습니다.",
-          "paidNote": "로그인하지 않으면 자체 갱신되는 라이선스(FREE 라이선스)만 갱신됩니다. 유료 라이선스는 \"rdc auth login\"이 필요합니다."
+          "paidNote": "로그인하지 않으면 자체 갱신되므로 무료 라이선스만 갱신됩니다. 유료 라이선스는 \"rdc auth login\"이 필요합니다."
         }
       },
       "redeem": {
@@ -4157,12 +4165,12 @@
       "offerPrompt": "이 명령에는 라이선스가 필요한데 로그인되어 있지 않습니다. 로그인할까요, 아니면 무료 라이선스로 계속할까요?",
       "offerLogin": "계정에 로그인",
       "offerFree": "무료 라이선스로 계속 (최대 {{maxGb}} GB)",
-      "autoTaken": "로그인되어 있지 않아 무료 라이선스를 사용합니다 (최대 {{maxGb}} GB, 호스팅 백업 없음). 무료 계정을 등록하면 Community 한도(저장소당 {{repoGb}}GB, 월 {{issuances}}건의 라이선스, 호스팅 백업 {{backupGb}}GB)를 쓸 수 있습니다: {{url}}",
+      "autoTaken": "로그인되어 있지 않아 무료 라이선스를 사용합니다 (최대 {{maxGb}} GB, 호스팅 백업 없음). 무료 계정을 등록하면 더 높은 한도(저장소당 {{repoGb}}GB, 월 {{issuances}}건의 라이선스, 호스팅 백업 {{backupGb}}GB)를 쓸 수 있습니다: {{url}}",
       "defaultRegion": "리전을 선택하지 않았으므로 무료 라이선스는 {{server}}에서 발급됩니다. 다른 리전을 선택하려면 --license-region <id>를 지정하거나 REDIACC_ACCOUNT_SERVER를 설정하세요.",
       "regionIgnored": "이 구성은 이미 {{server}}를 사용하므로 --license-region은 무시됩니다.",
       "issued": "이 저장소에 무료 라이선스를 설치했습니다 (최대 {{maxGb}} GB).",
-      "registerHint": "이 무료 라이선스에는 호스팅 백업이 없습니다. 무료 계정을 등록하면 Community 한도(저장소당 {{repoGb}}GB, 월 {{issuances}}건의 라이선스, 호스팅 백업 {{backupGb}}GB)를 쓸 수 있습니다: {{url}}",
-      "noHostedBackup": "무료 라이선스에는 호스팅 백업이 없습니다. 무료 계정을 만들면 Community의 호스팅 백업을 쓸 수 있고, 더 필요하면 유료 플랜을 선택하세요: {{url}}"
+      "registerHint": "이 무료 라이선스에는 호스팅 백업이 없습니다. 무료 계정을 등록하면 더 높은 한도(저장소당 {{repoGb}}GB, 월 {{issuances}}건의 라이선스, 호스팅 백업 {{backupGb}}GB)를 쓸 수 있습니다: {{url}}",
+      "noHostedBackup": "무료 라이선스에는 호스팅 백업이 없습니다. 무료 계정을 만들면 호스팅 백업을 쓸 수 있고, 더 필요하면 유료 플랜을 선택하세요: {{url}}"
     },
     "machineNotFound": "머신 \"{{name}}\"을(를) 찾을 수 없습니다",
     "machineRequired": "머신 이름이 필요합니다. --machine <name>을 사용하세요",
@@ -4435,7 +4443,7 @@
     "hintSummary": "이 실패가 예상치 못한 것이라면 보고해 주세요.",
     "lastAndCommand": "--last와 --command <n>은 함께 쓸 수 없습니다. 하나만 사용하세요.",
     "needsMessage": "실패한 명령이 없으면 보고할 내용이 없습니다. --last, --command <n> 또는 --message <text>를 지정하세요.",
-    "noCredential": "피드백에는 API 토큰이나 Free 라이선스가 필요한데, 이 머신에는 둘 다 없습니다.",
+    "noCredential": "피드백에는 API 토큰이나 무료 라이선스가 필요한데, 이 머신에는 둘 다 없습니다.",
     "noCredentialSummary": "계정에 로그인하거나 무료 라이선스를 설치한 뒤 다시 보고하세요.",
     "noFailedCommand": "아직 기록된 실패 명령이 없습니다. --list-recent 또는 --message <text>를 사용하세요.",
     "noRecent": "아직 기록된 명령이 없습니다.",

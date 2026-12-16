@@ -1,5 +1,6 @@
 import { SUBSCRIPTION_DEFAULTS } from '@rediacc/shared/config';
 import { t } from '../i18n/index.js';
+import { planName } from '../services/account/plan-name.js';
 import type { ClaimTerms } from '../services/account/subscription-device-auth.js';
 import { outputService } from '../services/core/output.js';
 import { telemetryService } from '../services/telemetry/telemetry.js';
@@ -48,6 +49,7 @@ export function renderLoginSummary(
   status: {
     orgName?: string;
     planCode?: string;
+    pricingBasis?: string;
     activeMachineCount?: number;
     maxMachines?: number;
     overLimitCount?: number;
@@ -60,7 +62,9 @@ export function renderLoginSummary(
   outputSubscriptionScope({ orgName: status.orgName, teamName, serverUrl });
   outputService.info(
     t('commands.auth.login.plan', {
-      plan: status.planCode ?? SUBSCRIPTION_DEFAULTS.UNKNOWN_PLAN,
+      plan: status.planCode
+        ? planName(status.planCode, status.pricingBasis)
+        : SUBSCRIPTION_DEFAULTS.UNKNOWN_PLAN,
     })
   );
   outputService.info(

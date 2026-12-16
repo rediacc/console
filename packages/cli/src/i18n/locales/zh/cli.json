@@ -348,8 +348,8 @@
           "repoCellSizeNeedsTarget": "\"{{ref}}\" 没有目标;请先用 --repo-rpo {{ref}}=<时长> 设置一个",
           "noMeasurement": "没有 {{refs}} 的变化量测量。请先运行 `rdc backup churn <repo>`,或传入 --no-estimate。",
           "reseedWarning": "将 {{ref}} 的单元大小改为 {{size}} 会重新播种它:每个单元都会重新上传并计费,旧网格上的分叉不再去重。计划运行绝不会自行接受网格变更。",
-          "retentionDefaulted": "策略 \"{{strategy}}\" 未声明保留,因此保留 {{window}} 内的所有快照({{plan}} 套餐默认值)。",
-          "retentionDefaultNoStorage": "{{plan}} 套餐没有云备份存储,因此未设置默认保留。",
+          "retentionDefaulted": "策略 \"{{strategy}}\" 未声明保留,因此保留 {{window}} 内的所有快照({{plan}} 的默认值)。",
+          "retentionDefaultNoStorage": "{{plan}} 没有云备份存储,因此未设置默认保留。",
           "retentionDefaultNoPlan": "无法读取套餐,因此未设置默认保留。请用 --retention 声明。",
           "dryRun": "试运行:策略 \"{{strategy}}\" 将发生更改({{changes}})。未写入任何内容。"
         },
@@ -1215,10 +1215,10 @@
       "sshClientMissingHint": "请在 Windows 设置 > 可选功能中添加 OpenSSH 客户端"
     },
     "feedback": {
-      "description": "提交结构化反馈或错误报告。报告仅由已脱敏的数据生成,会完整显示,并在确认后(或使用 --yes 时)通过已保存的 API 令牌或已安装的 Free 许可证发送。",
+      "description": "提交结构化反馈或错误报告。报告仅由已脱敏的数据生成,会完整显示,并在确认后(或使用 --yes 时)通过已保存的 API 令牌或已安装的 免费许可证发送。",
       "descriptionShort": "提交错误或反馈报告",
       "list": {
-        "description": "列出此机器可见的反馈报告:ID、简短指纹、状态和日期。已修复的报告显示为 fixed-in-v<version>。使用已保存的 API 令牌,没有时使用已安装的 Free 许可证。",
+        "description": "列出此机器可见的反馈报告:ID、简短指纹、状态和日期。已修复的报告显示为 fixed-in-v<version>。使用已保存的 API 令牌,没有时使用已安装的 免费许可证。",
         "descriptionShort": "列出反馈报告及其状态",
         "optionStatus": "仅显示这些状态,用逗号分隔(new, screening, quarantined, confirmed, planned, fixed, rejected)"
       },
@@ -2813,7 +2813,7 @@
         "optionBwsProject": "同时将生成的密钥复制到此 Bitwarden Secrets Manager 项目；不指定则密钥不会离开机器",
         "optionRotate": "配合 --bws-project，替换值不同的已存储项，而不是拒绝",
         "optionYes": "不询问任何内容：采用默认值，缺失的值直接拒绝",
-        "help": "步骤，按顺序（每一步都会被记录，重新运行时会跳过已完成的步骤）：\n  preflight  sudo -n、架构、80 和 443 端口、磁盘空间和时钟偏差\n  setup      缺少 renet 时执行 rdc machine setup\n  ai         按机器的 NVIDIA GPU 确定本机 AI 的规模（--ai auto|off|<model>:<quant>）；没有 GPU 时关闭并打印原因\n  dns        打印 A 和 AAAA 记录，然后等待两个域名都解析到该机器\n  tls        Let's Encrypt、Cloudflare DNS-01 或现有证书\n  repo       创建仓库并应用 elite 模板\n  keys       在机器上生成所有密钥，写入仓库的 secrets.env\n  licence    --cert，否则使用已登录注册账户的证书\n  image      在机器上拉取镜像，或传输 --image-file\n  up         启动服务器并等待 https://<domain>/health\n  owner      创建所有者账户\n\n安装需要注册账户：运行前请先用 rdc auth login 登录（Community 或更高版本），或传入 --cert。匿名免费许可无法运行本地部署的服务器，因此两者都没有的安装会在触及机器之前被拒绝。\n创建仓库需要已接受服务条款：无人值守运行时请传入根选项 --accept-terms（或设置 RDC_ACCEPT_TERMS=1）。\n尚未注册的机器可用 --ip 和 --user 添加。云 VM 需先用 rdc machine provision 创建。\nDNS 记录只会打印，绝不会写入客户的区域。\n在终端中，安装结束时会显示一次性的恢复包。请妥善保存：它不会被记录到日志，也不会出现在 --output json 中，之后可用 rdc server backup 再次打印。",
+        "help": "步骤，按顺序（每一步都会被记录，重新运行时会跳过已完成的步骤）：\n  preflight  sudo -n、架构、80 和 443 端口、磁盘空间和时钟偏差\n  setup      缺少 renet 时执行 rdc machine setup\n  ai         按机器的 NVIDIA GPU 确定本机 AI 的规模（--ai auto|off|<model>:<quant>）；没有 GPU 时关闭并打印原因\n  dns        打印 A 和 AAAA 记录，然后等待两个域名都解析到该机器\n  tls        Let's Encrypt、Cloudflare DNS-01 或现有证书\n  repo       创建仓库并应用 elite 模板\n  keys       在机器上生成所有密钥，写入仓库的 secrets.env\n  licence    --cert，否则使用已登录注册账户的证书\n  image      在机器上拉取镜像，或传输 --image-file\n  up         启动服务器并等待 https://<domain>/health\n  owner      创建所有者账户\n\n安装需要注册账户：运行前请先用 rdc auth login 登录（免费套餐或更高版本），或传入 --cert。匿名免费许可无法运行本地部署的服务器，因此两者都没有的安装会在触及机器之前被拒绝。\n创建仓库需要已接受服务条款：无人值守运行时请传入根选项 --accept-terms（或设置 RDC_ACCEPT_TERMS=1）。\n尚未注册的机器可用 --ip 和 --user 添加。云 VM 需先用 rdc machine provision 创建。\nDNS 记录只会打印，绝不会写入客户的区域。\n在终端中，安装结束时会显示一次性的恢复包。请妥善保存：它不会被记录到日志，也不会出现在 --output json 中，之后可用 rdc server backup 再次打印。",
         "step": "步骤：{{step}}",
         "skipped": "步骤 {{step}}：此前已完成，已跳过",
         "done": "账户服务器已在 https://{{domain}} 运行",
@@ -3044,8 +3044,8 @@
         "boxScriptFailed": "{{machine}} 上的命令退出码为 {{code}}：{{detail}}",
         "rdcFailed": "{{command}} 失败（退出码 {{code}}）",
         "rdcFailedDetail": "{{command}} 失败（退出码 {{code}}）：{{detail}}",
-        "accountRequired": "本地部署的服务器需要注册账户，而此配置中没有登录信息，因此机器上没有任何改动。请用 `rdc auth login` 登录（注册账户从 Community 或更高版本起），然后重新运行此安装。",
-        "licenceFreeRefused": "--licence free 会被拒绝：本地部署的服务器需要注册账户，匿名免费许可不行。请用 `rdc auth login` 登录（Community 或更高版本），然后去掉 --licence free 重新运行此安装。",
+        "accountRequired": "本地部署的服务器需要注册账户，而此配置中没有登录信息，因此机器上没有任何改动。请用 `rdc auth login` 登录（注册账户从 免费套餐或更高版本起），然后重新运行此安装。",
+        "licenceFreeRefused": "--licence free 会被拒绝：本地部署的服务器需要注册账户，匿名免费许可不行。请用 `rdc auth login` 登录（免费套餐或更高版本），然后去掉 --licence free 重新运行此安装。",
         "freeTierInstalled": "{{domain}} 是以匿名免费版安装的，该版本已不再运行本地部署的服务器。请先用 `rdc auth login` 登录，再运行 `rdc server cert apply {{domain}}` 为其授权。"
       },
       "offline": {
@@ -3505,6 +3505,14 @@
     },
     "plan": {
       "descriptionShort": "显示套餐并管理机器和仓库许可证",
+      "names": {
+        "free": "免费许可证",
+        "community": "免费",
+        "professionalFree": "Professional（符合条件即免费）",
+        "professional": "Professional",
+        "business": "Business",
+        "enterprise": "Enterprise"
+      },
       "description": "显示套餐、其机器名额和仓库许可证，用 refresh 重新签发许可证，并注销已不存在的仓库的许可证。",
       "status": {
         "description": "显示订阅状态以及某台机器的许可证状态。",
@@ -3579,7 +3587,7 @@
           "repoNeedsLogin": "{{repositoryGuid}}：已跳过，需要登录 ({{detail}})",
           "repoFailed": "{{repositoryGuid}}：无法续期（{{detail}}）",
           "failed": "有 {{count}} 个许可证无法续期，请查看上方各行。登录也无法解决此问题。",
-          "paidNote": "未登录时只会续期可自行续期的许可证（FREE 许可证）；付费许可证需要先运行 \"rdc auth login\"。"
+          "paidNote": "未登录时只会续期免费许可证，因为它们可自行续期；付费许可证需要先运行 \"rdc auth login\"。"
         }
       },
       "redeem": {
@@ -4157,12 +4165,12 @@
       "offerPrompt": "此命令需要许可证，但尚未登录。要登录，还是使用免费许可证继续？",
       "offerLogin": "登录账户",
       "offerFree": "使用免费许可证继续（最多 {{maxGb}} GB）",
-      "autoTaken": "未登录，因此使用免费许可证（最多 {{maxGb}} GB，不含托管备份）。注册免费账户即可获得 Community 额度（每个仓库 {{repoGb}} GB，每月 {{issuances}} 个许可证，{{backupGb}} GB 托管备份）：{{url}}",
+      "autoTaken": "未登录，因此使用免费许可证（最多 {{maxGb}} GB，不含托管备份）。注册免费账户即可获得 更高额度（每个仓库 {{repoGb}} GB，每月 {{issuances}} 个许可证，{{backupGb}} GB 托管备份）：{{url}}",
       "defaultRegion": "未选择区域,因此免费许可证来自 {{server}}。要选择其他区域,请传入 --license-region <id> 或设置 REDIACC_ACCOUNT_SERVER。",
       "regionIgnored": "此配置已使用 {{server}},因此会忽略 --license-region。",
       "issued": "已为此仓库安装免费许可证（最多 {{maxGb}} GB）。",
-      "registerHint": "此免费许可证不含托管备份。注册免费账户即可获得 Community 额度（每个仓库 {{repoGb}} GB，每月 {{issuances}} 个许可证，{{backupGb}} GB 托管备份）：{{url}}",
-      "noHostedBackup": "免费许可证不含托管备份。注册免费账户即可使用 Community 的托管备份，需要更多请选择付费套餐：{{url}}"
+      "registerHint": "此免费许可证不含托管备份。注册免费账户即可获得 更高额度（每个仓库 {{repoGb}} GB，每月 {{issuances}} 个许可证，{{backupGb}} GB 托管备份）：{{url}}",
+      "noHostedBackup": "免费许可证不含托管备份。注册免费账户即可使用 托管备份，需要更多请选择付费套餐：{{url}}"
     },
     "machineNotFound": "机器 \"{{name}}\" 未找到",
     "machineRequired": "需要机器名称。使用 --machine <name>",
@@ -4435,7 +4443,7 @@
     "hintSummary": "如果此次失败出乎意料，请提交报告。",
     "lastAndCommand": "请使用 --last 或 --command <n>,不能同时使用。",
     "needsMessage": "没有失败的命令就无可报告:请传入 --last、--command <n> 或 --message <text>。",
-    "noCredential": "提交反馈需要 API 令牌或 Free 许可证,而这台机器上两者都没有。",
+    "noCredential": "提交反馈需要 API 令牌或 免费许可证,而这台机器上两者都没有。",
     "noCredentialSummary": "请登录账户或安装免费许可证,然后再次报告。",
     "noFailedCommand": "尚无已记录的失败命令;请使用 --list-recent 或 --message <text>。",
     "noRecent": "尚无已记录的命令。",

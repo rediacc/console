@@ -81,6 +81,8 @@ export interface SubscriptionLicenseReport {
   teamId?: string;
   teamName?: string;
   planCode: string;
+  /** 'paid' or 'free-eligible'; absent from an older account server. Display only. */
+  pricingBasis?: string;
   status: string;
   machineSlots: {
     active: number;

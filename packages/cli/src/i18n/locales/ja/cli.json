@@ -348,8 +348,8 @@
           "repoCellSizeNeedsTarget": "\"{{ref}}\" には目標がありません。先に --repo-rpo {{ref}}=<期間> で設定してください",
           "noMeasurement": "{{refs}} の変化量の測定がありません。先に `rdc backup churn <repo>` を実行するか、--no-estimate を指定してください。",
           "reseedWarning": "{{ref}} のセルサイズを {{size}} に変更すると再シードされます: すべてのセルが再アップロードされて課金され、旧グリッド上のフォークは重複排除されなくなります。スケジュール実行がグリッドの変更を自動で受け入れることはありません。",
-          "retentionDefaulted": "ストラテジー \"{{strategy}}\" は保持を宣言していないため、{{window}} 以内のスナップショットをすべて保持します ({{plan}} プランの既定)。",
-          "retentionDefaultNoStorage": "{{plan}} プランにはクラウドバックアップのストレージがないため、既定の保持は設定されませんでした。",
+          "retentionDefaulted": "ストラテジー \"{{strategy}}\" は保持を宣言していないため、{{window}} 以内のスナップショットをすべて保持します ({{plan}} の既定)。",
+          "retentionDefaultNoStorage": "{{plan}} にはクラウドバックアップのストレージがないため、既定の保持は設定されませんでした。",
           "retentionDefaultNoPlan": "プランを読み取れなかったため、既定の保持は設定されませんでした。--retention で宣言してください。",
           "dryRun": "ドライラン: ストラテジー \"{{strategy}}\" は変更されます ({{changes}})。何も書き込まれていません。"
         },
@@ -1215,10 +1215,10 @@
       "sshClientMissingHint": "Windows の設定 > オプション機能から OpenSSH クライアントを追加してください"
     },
     "feedback": {
-      "description": "構造化したフィードバックまたはバグ報告を送信します。内容はマスク済みのデータだけから作られ、全文が表示され、確認後(または --yes 指定時)に、保存済みの API トークンかインストール済みの Free ライセンスで送信されます。",
+      "description": "構造化したフィードバックまたはバグ報告を送信します。内容はマスク済みのデータだけから作られ、全文が表示され、確認後(または --yes 指定時)に、保存済みの API トークンかインストール済みの 無料ライセンスで送信されます。",
       "descriptionShort": "バグまたはフィードバックを報告",
       "list": {
-        "description": "このマシンから見えるフィードバックレポートを一覧表示します。ID、短いフィンガープリント、ステータス、日付が表示されます。修正済みのレポートは fixed-in-v<version> と表示されます。保存済みの API トークンを使い、なければインストール済みの Free ライセンスを使います。",
+        "description": "このマシンから見えるフィードバックレポートを一覧表示します。ID、短いフィンガープリント、ステータス、日付が表示されます。修正済みのレポートは fixed-in-v<version> と表示されます。保存済みの API トークンを使い、なければインストール済みの 無料ライセンスを使います。",
         "descriptionShort": "フィードバックレポートとそのステータスを一覧表示",
         "optionStatus": "指定したステータスだけを対象にします(カンマ区切り: new, screening, quarantined, confirmed, planned, fixed, rejected)"
       },
@@ -2813,7 +2813,7 @@
         "optionBwsProject": "生成したキーをこの Bitwarden Secrets Manager プロジェクトにもコピーする。指定しなければキーはマシンの外に出ません",
         "optionRotate": "--bws-project と併用し、値が異なる保存済みの項目を拒否せず置き換える",
         "optionYes": "何も尋ねない: 既定値を使い、不足している値は拒否する",
-        "help": "ステップ (順番どおり。各ステップは記録されるため、再実行では完了済みがスキップされます):\n  preflight  sudo -n、アーキテクチャ、ポート 80 と 443、ディスク容量、時計のずれ\n  setup      renet がない場合の rdc machine setup\n  ai         マシンの NVIDIA GPU に合わせてオンボード AI のサイズを決定 (--ai auto|off|<model>:<quant>)。GPU がない場合は理由を表示して無効化\n  dns        A と AAAA レコードを表示し、両ドメインがマシンに解決されるまで待機\n  tls        Let's Encrypt、Cloudflare DNS-01、または既存の証明書\n  repo       リポジトリを作成し、elite テンプレートを適用\n  keys       すべてのキーをマシン上で生成し、リポジトリの secrets.env に保存\n  licence    --cert、なければログイン中の登録済みアカウントの証明書\n  image      マシン上でイメージを pull、または --image-file を転送\n  up         サーバーを起動し、https://<domain>/health を待機\n  owner      オーナーアカウントを作成\n\nインストールには登録済みアカウントが必要です。実行前に rdc auth login でログインする (Community 以上) か、--cert を渡してください。匿名の無料ライセンスではオンプレミスサーバーを動かせないため、どちらもないインストールはマシンに触れる前に拒否されます。\nリポジトリの作成には利用規約への同意が必要です。無人実行ではルートオプション --accept-terms を渡してください (または RDC_ACCEPT_TERMS=1 を設定)。\n未登録のマシンは --ip と --user で追加します。クラウド VM は先に rdc machine provision で作成します。\nDNS レコードは表示のみで、お客様のゾーンには書き込みません。\nターミナルでは、インストールの最後にワンタイムのリカバリーバンドルが表示されます。安全な場所に保管してください。ログには残らず、--output json にも含まれません。後から rdc server backup で再表示できます。",
+        "help": "ステップ (順番どおり。各ステップは記録されるため、再実行では完了済みがスキップされます):\n  preflight  sudo -n、アーキテクチャ、ポート 80 と 443、ディスク容量、時計のずれ\n  setup      renet がない場合の rdc machine setup\n  ai         マシンの NVIDIA GPU に合わせてオンボード AI のサイズを決定 (--ai auto|off|<model>:<quant>)。GPU がない場合は理由を表示して無効化\n  dns        A と AAAA レコードを表示し、両ドメインがマシンに解決されるまで待機\n  tls        Let's Encrypt、Cloudflare DNS-01、または既存の証明書\n  repo       リポジトリを作成し、elite テンプレートを適用\n  keys       すべてのキーをマシン上で生成し、リポジトリの secrets.env に保存\n  licence    --cert、なければログイン中の登録済みアカウントの証明書\n  image      マシン上でイメージを pull、または --image-file を転送\n  up         サーバーを起動し、https://<domain>/health を待機\n  owner      オーナーアカウントを作成\n\nインストールには登録済みアカウントが必要です。実行前に rdc auth login でログインする (無料プラン以上) か、--cert を渡してください。匿名の無料ライセンスではオンプレミスサーバーを動かせないため、どちらもないインストールはマシンに触れる前に拒否されます。\nリポジトリの作成には利用規約への同意が必要です。無人実行ではルートオプション --accept-terms を渡してください (または RDC_ACCEPT_TERMS=1 を設定)。\n未登録のマシンは --ip と --user で追加します。クラウド VM は先に rdc machine provision で作成します。\nDNS レコードは表示のみで、お客様のゾーンには書き込みません。\nターミナルでは、インストールの最後にワンタイムのリカバリーバンドルが表示されます。安全な場所に保管してください。ログには残らず、--output json にも含まれません。後から rdc server backup で再表示できます。",
         "step": "ステップ: {{step}}",
         "skipped": "ステップ {{step}}: 以前に完了済みのためスキップ",
         "done": "アカウントサーバーが https://{{domain}} で稼働しています",
@@ -3044,8 +3044,8 @@
         "boxScriptFailed": "{{machine}} 上のコマンドが {{code}} で終了しました: {{detail}}",
         "rdcFailed": "{{command}} に失敗しました (終了コード {{code}})",
         "rdcFailedDetail": "{{command}} に失敗しました (終了コード {{code}}): {{detail}}",
-        "accountRequired": "オンプレミスサーバーには登録済みアカウントが必要ですが、この設定にはログインがないため、マシンには何も変更を加えていません。`rdc auth login` でログインし (登録済みアカウントは Community 以上から)、このインストールを再実行してください。",
-        "licenceFreeRefused": "--licence free は拒否されました。オンプレミスサーバーに必要なのは登録済みアカウントで、匿名の無料ライセンスは使えません。`rdc auth login` でログインし (Community 以上)、--licence free を付けずにこのインストールを再実行してください。",
+        "accountRequired": "オンプレミスサーバーには登録済みアカウントが必要ですが、この設定にはログインがないため、マシンには何も変更を加えていません。`rdc auth login` でログインし (登録済みアカウントは 無料プラン以上から)、このインストールを再実行してください。",
+        "licenceFreeRefused": "--licence free は拒否されました。オンプレミスサーバーに必要なのは登録済みアカウントで、匿名の無料ライセンスは使えません。`rdc auth login` でログインし (無料プラン以上)、--licence free を付けずにこのインストールを再実行してください。",
         "freeTierInstalled": "{{domain}} は匿名の無料プランでインストールされました。このプランではオンプレミスサーバーを動かせなくなっています。`rdc auth login` でログインしたあと、`rdc server cert apply {{domain}}` でライセンスを付与してください。"
       },
       "offline": {
@@ -3505,6 +3505,14 @@
     },
     "plan": {
       "descriptionShort": "プランを表示し、マシンとリポジトリのライセンスを管理する",
+      "names": {
+        "free": "無料ライセンス",
+        "community": "無料",
+        "professionalFree": "Professional（条件を満たせば無料）",
+        "professional": "Professional",
+        "business": "Business",
+        "enterprise": "Enterprise"
+      },
       "description": "プラン、マシンのスロット、リポジトリのライセンスを表示し、refresh でライセンスを再発行し、不要になったリポジトリのライセンスを破棄します。",
       "status": {
         "description": "サブスクリプションと、マシンのライセンス状態を表示する",
@@ -3579,7 +3587,7 @@
           "repoNeedsLogin": "{{repositoryGuid}}: スキップしました。ログインが必要です ({{detail}})",
           "repoFailed": "{{repositoryGuid}}: 更新できませんでした ({{detail}})",
           "failed": "{{count}} 件のライセンスを更新できませんでした。上の行を確認してください。ログインしても結果は変わりません。",
-          "paidNote": "ログインなしで更新されるのは自己更新できるライセンス (FREE ライセンス) のみです。有料ライセンスには \"rdc auth login\" が必要です。"
+          "paidNote": "ログインなしで更新されるのは、自己更新できる無料ライセンスのみです。有料ライセンスには \"rdc auth login\" が必要です。"
         }
       },
       "redeem": {
@@ -4157,12 +4165,12 @@
       "offerPrompt": "このコマンドにはライセンスが必要ですが、ログインしていません。ログインしますか、それとも無料ライセンスで続けますか？",
       "offerLogin": "アカウントにログインする",
       "offerFree": "無料ライセンスで続ける（最大 {{maxGb}} GB）",
-      "autoTaken": "ログインしていないため、無料ライセンス（最大 {{maxGb}} GB、ホスト型バックアップなし）を使用します。無料アカウントを登録すると Community の上限 (リポジトリあたり {{repoGb}} GB、月 {{issuances}} 件のライセンス、ホスト型バックアップ {{backupGb}} GB) が使えます：{{url}}",
+      "autoTaken": "ログインしていないため、無料ライセンス（最大 {{maxGb}} GB、ホスト型バックアップなし）を使用します。無料アカウントを登録すると より高い上限 (リポジトリあたり {{repoGb}} GB、月 {{issuances}} 件のライセンス、ホスト型バックアップ {{backupGb}} GB) が使えます：{{url}}",
       "defaultRegion": "リージョンが選択されていないため、無料ライセンスは {{server}} から発行されます。別のリージョンを選ぶには、--license-region <id> を指定するか、REDIACC_ACCOUNT_SERVER を設定してください。",
       "regionIgnored": "この設定はすでに {{server}} を使用しているため、--license-region は無視されます。",
       "issued": "このリポジトリに無料ライセンスをインストールしました（最大 {{maxGb}} GB）。",
-      "registerHint": "この無料ライセンスにはホスト型バックアップがありません。無料アカウントを登録すると Community の上限 (リポジトリあたり {{repoGb}} GB、月 {{issuances}} 件のライセンス、ホスト型バックアップ {{backupGb}} GB) が使えます：{{url}}",
-      "noHostedBackup": "無料ライセンスにはホスト型バックアップが含まれません。無料アカウントを登録するとCommunityのホスト型バックアップを利用できます。さらに必要な場合は有料プランを選んでください: {{url}}"
+      "registerHint": "この無料ライセンスにはホスト型バックアップがありません。無料アカウントを登録すると より高い上限 (リポジトリあたり {{repoGb}} GB、月 {{issuances}} 件のライセンス、ホスト型バックアップ {{backupGb}} GB) が使えます：{{url}}",
+      "noHostedBackup": "無料ライセンスにはホスト型バックアップが含まれません。無料アカウントを登録するとホスト型バックアップを利用できます。さらに必要な場合は有料プランを選んでください: {{url}}"
     },
     "machineNotFound": "マシン \"{{name}}\" が見つかりません",
     "machineRequired": "マシン名が必要です。--machine <name> を使用してください",
@@ -4435,7 +4443,7 @@
     "hintSummary": "この失敗が想定外の場合は、報告してください。",
     "lastAndCommand": "--last と --command <n> は同時に指定できません。どちらか一方にしてください。",
     "needsMessage": "失敗したコマンドがないため報告する内容がありません。--last、--command <n>、--message <text> のいずれかを指定してください。",
-    "noCredential": "フィードバックには API トークンか Free ライセンスが必要ですが、このマシンにはどちらもありません。",
+    "noCredential": "フィードバックには API トークンか 無料ライセンスが必要ですが、このマシンにはどちらもありません。",
     "noCredentialSummary": "アカウントにログインするか、無料ライセンスをインストールしてから、もう一度報告してください。",
     "noFailedCommand": "失敗したコマンドはまだ記録されていません。--list-recent か --message <text> を使ってください。",
     "noRecent": "記録されたコマンドはまだありません。",

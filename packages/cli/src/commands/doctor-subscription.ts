@@ -11,6 +11,7 @@ import { fetchSubscriptionLicenseReport } from '../services/account/license.js';
 import { renewalOrigin } from '../services/account/license-batch.js';
 import { DEFAULT_DATASTORE, scanRemoteRepoLicenses } from '../services/account/license-machine.js';
 import { licenceRows, readRepoNames } from '../services/account/license-retire.js';
+import { planName } from '../services/account/plan-name.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { expectedAccountServerOrigin } from '../services/backup/backup-store-universe.js';
 import { configService } from '../services/config/config-resources.js';
@@ -29,10 +30,11 @@ function getInactiveStatusHint(status: string): string {
 function checkSubscriptionStatus(checks: CheckResult[], report: LicenseReport): void {
   // The report can carry the status in either case (the account server answers `active`); the shared predicates compare the upper-case enum.
   const status = String(report.status ?? '').toUpperCase() as SubscriptionStatus;
+  const plan = planName(report.planCode, report.pricingBasis);
   if (!isSubscriptionActive(status)) {
     checks.push({
       name: t('commands.doctor.checks.subscriptionStatus'),
-      value: `${report.planCode} (${status})`,
+      value: `${plan} (${status})`,
       status: 'fail',
       hint: getInactiveStatusHint(status),
     });
@@ -41,14 +43,14 @@ function checkSubscriptionStatus(checks: CheckResult[], report: LicenseReport): 
   if (status === 'GRACE') {
     checks.push({
       name: t('commands.doctor.checks.subscriptionStatus'),
-      value: `${report.planCode} (GRACE)`,
+      value: `${plan} (GRACE)`,
       status: 'warn',
       hint: `Subscription is in grace period. Renew at ${WK_SITE_ORIGIN}/account`,
     });
   } else {
     checks.push({
       name: t('commands.doctor.checks.subscriptionStatus'),
-      value: `${report.planCode} (ACTIVE)`,
+      value: `${plan} (ACTIVE)`,
       status: 'ok',
     });
   }

@@ -11,6 +11,7 @@ import { forensicsTimelinePath } from '@rediacc/shared/forensics/links';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { licenceDisplayName, readRepoNames } from '../services/account/license-retire.js';
+import { planName } from '../services/account/plan-name.js';
 import {
   getSubscriptionTokenState,
   normalizeServerUrl,
@@ -224,7 +225,7 @@ function summarize(notice: NoticeWire, names: Map<string, RepoNameEntry>, portal
       });
     case 'licence_renewal':
       return t('commands.subscription.notices.summary.licenceRenewal', {
-        planCode: text(p.planCode),
+        planCode: planName(text(p.planCode)),
         date: day(p.renewsAt),
       });
     case 'cert_expiry':
@@ -235,7 +236,7 @@ function summarize(notice: NoticeWire, names: Map<string, RepoNameEntry>, portal
       });
     case 'eval_expiry':
       return t('commands.subscription.notices.summary.evalExpiry', {
-        planCode: text(p.planCode),
+        planCode: planName(text(p.planCode)),
         date: day(p.expiresAt),
       });
     case 'terms_notice':

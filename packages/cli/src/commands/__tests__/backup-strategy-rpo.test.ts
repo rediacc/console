@@ -139,7 +139,7 @@ describe('the default keep-within window', () => {
     );
     expect(lastUpdate().retention).toEqual({ keepWithinSeconds: 172_800 });
     expect(out.info.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(
-      /retentionDefaulted.*"plan":"BUSINESS"/
+      /retentionDefaulted.*"plan":"commands\.plan\.names\.business"/
     );
   });
 

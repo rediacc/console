@@ -2,6 +2,7 @@ import { formatDuration } from '@rediacc/shared/backup/duration';
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
+import { planName } from '../services/account/plan-name.js';
 import {
   registerStrategyReplication,
   removeReplicationRulesFor,
@@ -253,14 +254,14 @@ async function fillDefaultWindow(
       t('commands.backup.strategy.set.retentionDefaulted', {
         strategy: name,
         window: formatDuration(window.seconds),
-        plan: window.plan,
+        plan: planName(window.plan),
       })
     );
     return { seconds: window.seconds };
   }
   outputService.warn(
     window.kind === 'no-storage'
-      ? t('commands.backup.strategy.set.retentionDefaultNoStorage', { plan: window.plan })
+      ? t('commands.backup.strategy.set.retentionDefaultNoStorage', { plan: planName(window.plan) })
       : t('commands.backup.strategy.set.retentionDefaultNoPlan')
   );
   return undefined;

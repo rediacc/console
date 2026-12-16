@@ -348,8 +348,8 @@
           "repoCellSizeNeedsTarget": "Hoidlal \"{{ref}}\" pole eesmärki; sea esmalt üks käsuga --repo-rpo {{ref}}=<kestus>",
           "noMeasurement": "Hoidla(te) {{refs}} muutlikkuse mõõtmist pole. Käivitage esmalt `rdc backup churn <repo>` või andke --no-estimate.",
           "reseedWarning": "Hoidla {{ref}} lahtrisuuruse muutmine väärtuseks {{size}} külvab selle uuesti: iga lahter laaditakse uuesti üles ja arvestatakse, ning vana ruudustiku kahvlid lõpetavad dubleerimise tuvastamise. Ajastatud jooksutus ei võta ruudustiku muudatust kunagi ise.",
-          "retentionDefaulted": "Strateegia \"{{strategy}}\" ei deklareerinud säilitust, seega säilitatakse iga hetktõmmis {{window}} jooksul ({{plan}} paketi vaikeväärtus).",
-          "retentionDefaultNoStorage": "Paketil {{plan}} pole pilvevarunduse salvestusruumi, seega vaikesäilitust ei seatud.",
+          "retentionDefaulted": "Strateegia \"{{strategy}}\" ei deklareerinud säilitust, seega säilitatakse iga hetktõmmis {{window}} jooksul ({{plan}} vaikeväärtus).",
+          "retentionDefaultNoStorage": "{{plan}} ei sisalda pilvevarunduse salvestusruumi, seega vaikesäilitust ei seatud.",
           "retentionDefaultNoPlan": "Paketti ei õnnestunud lugeda, seega vaikesäilitust ei seatud. Deklareerige see käsuga --retention.",
           "dryRun": "Proovijooksutus: strateegia \"{{strategy}}\" muutuks ({{changes}}). Midagi ei kirjutatud."
         },
@@ -1215,10 +1215,10 @@
       "sshClientMissingHint": "Lisa OpenSSH-klient Windowsi sätetes valikulistest funktsioonidest"
     },
     "feedback": {
-      "description": "Esita struktureeritud tagasiside või veaaruanne. Aruanne koostatakse ainult puhastatud andmetest, kuvatakse täielikult ja saadetakse pärast kinnitamist (või võtmega --yes) salvestatud API-tokeni või paigaldatud Free-litsentsiga.",
+      "description": "Esita struktureeritud tagasiside või veaaruanne. Aruanne koostatakse ainult puhastatud andmetest, kuvatakse täielikult ja saadetakse pärast kinnitamist (või võtmega --yes) salvestatud API-tokeni või paigaldatud tasuta litsentsiga.",
       "descriptionShort": "Teata veast või saada tagasisidet",
       "list": {
-        "description": "Kuva sellel masinal nähtavad tagasisidearuanded: ID, lühike sõrmejälg, olek ja kuupäevad. Parandatud aruanne kuvatakse kujul fixed-in-v<version>. Kasutab salvestatud API-tokenit või selle puudumisel paigaldatud Free-litsentsi.",
+        "description": "Kuva sellel masinal nähtavad tagasisidearuanded: ID, lühike sõrmejälg, olek ja kuupäevad. Parandatud aruanne kuvatakse kujul fixed-in-v<version>. Kasutab salvestatud API-tokenit või selle puudumisel paigaldatud tasuta litsentsi.",
         "descriptionShort": "Loetle tagasisidearuanded ja nende olek",
         "optionStatus": "Ainult need olekud, komadega eraldatud (new, screening, quarantined, confirmed, planned, fixed, rejected)"
       },
@@ -2813,7 +2813,7 @@
         "optionBwsProject": "Kopeeri genereeritud võtmed ka sellesse Bitwarden Secrets Manageri projekti; ilma selleta ei lahku ükski võti masinast",
         "optionRotate": "Koos --bws-project asenda erinev salvestatud väärtus keeldumise asemel",
         "optionYes": "Ära küsi midagi: võta vaikeväärtused ja keeldu puuduvast väärtusest",
-        "help": "Sammud järjekorras (iga samm salvestatakse, nii et uuesti käivitamine jätab tehtu vahele):\n  preflight  sudo -n, arhitektuur, pordid 80 ja 443, kettaruum ja kella nihe\n  setup      rdc machine setup, kui renet puudub\n  ai         mõõdab masinasisese tehisintellekti masina NVIDIA GPU-le sobivaks (--ai auto|off|<model>:<quant>); GPU puudumisel lülitab välja ja prindib põhjuse\n  dns        prindib A- ja AAAA-kirjed, seejärel ootab, kuni mõlemad domeenid lahenduvad masinale\n  tls        Let's Encrypt, Cloudflare DNS-01 või olemasolev sertifikaat\n  repo       loob hoidla ja rakendab elite malli\n  keys       genereerib kõik võtmed masinas hoidla secrets.env faili\n  licence    --cert, muidu sisseloginud registreeritud konto sertifikaat\n  image      tõmbab kujutise masinas või saadab --image-file\n  up         käivitab serveri ja ootab vastust aadressilt https://<domain>/health\n  owner      loob omaniku konto\n\nPaigaldus vajab registreeritud kontot: logi enne käivitamist sisse käsuga rdc auth login (Community või kõrgem) või anna --cert. Anonüümne tasuta litsents ei saa kohapealset serverit käitada, seega lükatakse paigaldus ilma kummagita tagasi enne, kui masinat puudutatakse.\nHoidla loomiseks peavad kasutustingimused olema vastu võetud: järelevalveta käivitamisel anna juurvalik --accept-terms (või sea RDC_ACCEPT_TERMS=1).\nVeel registreerimata masin lisatakse valikutega --ip ja --user. Pilve-VM luuakse enne käsuga rdc machine provision.\nDNS-kirjeid prinditakse, kuid kunagi ei kirjutata kliendi tsooni.\nTerminalis lõpeb paigaldus ühekordse taastepaketiga. Hoia seda turvalises kohas: seda ei logita kunagi ja see ei kuulu valiku --output json väljundisse, kuid rdc server backup prindib selle hiljem uuesti.",
+        "help": "Sammud järjekorras (iga samm salvestatakse, nii et uuesti käivitamine jätab tehtu vahele):\n  preflight  sudo -n, arhitektuur, pordid 80 ja 443, kettaruum ja kella nihe\n  setup      rdc machine setup, kui renet puudub\n  ai         mõõdab masinasisese tehisintellekti masina NVIDIA GPU-le sobivaks (--ai auto|off|<model>:<quant>); GPU puudumisel lülitab välja ja prindib põhjuse\n  dns        prindib A- ja AAAA-kirjed, seejärel ootab, kuni mõlemad domeenid lahenduvad masinale\n  tls        Let's Encrypt, Cloudflare DNS-01 või olemasolev sertifikaat\n  repo       loob hoidla ja rakendab elite malli\n  keys       genereerib kõik võtmed masinas hoidla secrets.env faili\n  licence    --cert, muidu sisseloginud registreeritud konto sertifikaat\n  image      tõmbab kujutise masinas või saadab --image-file\n  up         käivitab serveri ja ootab vastust aadressilt https://<domain>/health\n  owner      loob omaniku konto\n\nPaigaldus vajab registreeritud kontot: logi enne käivitamist sisse käsuga rdc auth login (tasuta pakett või kõrgem) või anna --cert. Anonüümne tasuta litsents ei saa kohapealset serverit käitada, seega lükatakse paigaldus ilma kummagita tagasi enne, kui masinat puudutatakse.\nHoidla loomiseks peavad kasutustingimused olema vastu võetud: järelevalveta käivitamisel anna juurvalik --accept-terms (või sea RDC_ACCEPT_TERMS=1).\nVeel registreerimata masin lisatakse valikutega --ip ja --user. Pilve-VM luuakse enne käsuga rdc machine provision.\nDNS-kirjeid prinditakse, kuid kunagi ei kirjutata kliendi tsooni.\nTerminalis lõpeb paigaldus ühekordse taastepaketiga. Hoia seda turvalises kohas: seda ei logita kunagi ja see ei kuulu valiku --output json väljundisse, kuid rdc server backup prindib selle hiljem uuesti.",
         "step": "Samm: {{step}}",
         "skipped": "Samm {{step}}: tehtud varem, jäetud vahele",
         "done": "Kontoserver töötab aadressil https://{{domain}}",
@@ -3044,8 +3044,8 @@
         "boxScriptFailed": "Käsk masinas {{machine}} lõppes koodiga {{code}}: {{detail}}",
         "rdcFailed": "{{command}} nurjus (väljumiskood {{code}})",
         "rdcFailedDetail": "{{command}} nurjus (väljumiskood {{code}}): {{detail}}",
-        "accountRequired": "Kohapealne server vajab registreeritud kontot ja selles konfiguratsioonis pole sisselogimist, seega ei muudetud masinas midagi. Logi sisse käsuga `rdc auth login` (registreeritud konto algab tasemelt Community või kõrgemalt) ja käivita see paigaldus uuesti.",
-        "licenceFreeRefused": "--licence free lükatakse tagasi: kohapealne server vajab registreeritud kontot, mitte anonüümset tasuta litsentsi. Logi sisse käsuga `rdc auth login` (Community või kõrgem) ja käivita see paigaldus uuesti ilma --licence free.",
+        "accountRequired": "Kohapealne server vajab registreeritud kontot ja selles konfiguratsioonis pole sisselogimist, seega ei muudetud masinas midagi. Logi sisse käsuga `rdc auth login` (registreeritud konto algab tasuta paketist või kõrgemalt) ja käivita see paigaldus uuesti.",
+        "licenceFreeRefused": "--licence free lükatakse tagasi: kohapealne server vajab registreeritud kontot, mitte anonüümset tasuta litsentsi. Logi sisse käsuga `rdc auth login` (tasuta pakett või kõrgem) ja käivita see paigaldus uuesti ilma --licence free.",
         "freeTierInstalled": "{{domain}} paigaldati anonüümsele tasuta tasemele, mis ei käita enam kohapealset serverit. Pärast käsuga `rdc auth login` sisselogimist litsentsi see käsuga `rdc server cert apply {{domain}}`."
       },
       "offline": {
@@ -3505,6 +3505,14 @@
     },
     "plan": {
       "descriptionShort": "Näita paketti ja halda masinate ning hoidlate litsentse",
+      "names": {
+        "free": "Tasuta litsents",
+        "community": "Tasuta",
+        "professionalFree": "Professional, tingimustele vastajale tasuta",
+        "professional": "Professional",
+        "business": "Business",
+        "enterprise": "Enterprise"
+      },
       "description": "Näitab paketti, selle masinakohti ja hoidlate litsentse, väljastab litsentsid käsuga refresh uuesti ja eemaldab kadunud hoidlate litsentsid.",
       "status": {
         "description": "Näita tellimust ja masina litsentsi olekut.",
@@ -3579,7 +3587,7 @@
           "repoNeedsLogin": "{{repositoryGuid}}: vahele jäetud, vaja on sisselogimist ({{detail}})",
           "repoFailed": "{{repositoryGuid}}: uuendamine ebaõnnestus ({{detail}})",
           "failed": "{{count}} litsentsi uuendamine ebaõnnestus; vaata ülaltoodud ridu. Sisselogimine seda ei muuda.",
-          "paidNote": "Ilma sisselogimiseta uuendatakse ainult litsentse, mis uuenevad ise (FREE litsentsid); tasulised litsentsid nõuavad käsku \"rdc auth login\"."
+          "paidNote": "Ilma sisselogimiseta uuendatakse ainult tasuta litsentse, sest need uuenevad ise; tasulised litsentsid nõuavad käsku \"rdc auth login\"."
         }
       },
       "redeem": {
@@ -4157,12 +4165,12 @@
       "offerPrompt": "See käsk vajab litsentsi, kuid sisselogimist ei leitud. Kas logida sisse või jätkata tasuta litsentsiga?",
       "offerLogin": "Logi kontole sisse",
       "offerFree": "Jätka tasuta litsentsiga (kuni {{maxGb}} GB)",
-      "autoTaken": "Sisselogimist ei leitud, seega kasutatakse tasuta litsentsi (kuni {{maxGb}} GB, ilma majutatud varukoopiateta). Tasuta konto annab Community piirangud ({{repoGb}} GB hoidla kohta, {{issuances}} litsentsi kuus, {{backupGb}} GB hostitud varukoopiat): {{url}}",
+      "autoTaken": "Sisselogimist ei leitud, seega kasutatakse tasuta litsentsi (kuni {{maxGb}} GB, ilma majutatud varukoopiateta). Tasuta konto annab kõrgemad piirangud ({{repoGb}} GB hoidla kohta, {{issuances}} litsentsi kuus, {{backupGb}} GB hostitud varukoopiat): {{url}}",
       "defaultRegion": "Piirkonda pole valitud, seega pärineb tasuta litsents serverist {{server}}. Teise valimiseks lisa --license-region <id> või sea REDIACC_ACCOUNT_SERVER.",
       "regionIgnored": "See konfiguratsioon kasutab juba serverit {{server}}, seega --license-region jäetakse tähelepanuta.",
       "issued": "Selle hoidla tasuta litsents on paigaldatud (kuni {{maxGb}} GB).",
-      "registerHint": "Sellel tasuta litsentsil pole hostitud varukoopiaid. Tasuta konto annab Community piirangud ({{repoGb}} GB hoidla kohta, {{issuances}} litsentsi kuus, {{backupGb}} GB hostitud varukoopiat): {{url}}",
-      "noHostedBackup": "Tasuta litsentsiga ei kaasne majutatud varukoopiaid. Loo tasuta konto, et kasutada Community majutatud varukoopiaid, või vali rohkema jaoks tasuline pakett: {{url}}"
+      "registerHint": "Sellel tasuta litsentsil pole hostitud varukoopiaid. Tasuta konto annab kõrgemad piirangud ({{repoGb}} GB hoidla kohta, {{issuances}} litsentsi kuus, {{backupGb}} GB hostitud varukoopiat): {{url}}",
+      "noHostedBackup": "Tasuta litsentsiga ei kaasne majutatud varukoopiaid. Loo tasuta konto, et kasutada majutatud varukoopiaid, või vali rohkema jaoks tasuline pakett: {{url}}"
     },
     "machineNotFound": "Masina \"{{name}}\" ei leitud",
     "machineRequired": "Masina nimi on nõutud. Kasuta --machine <name>",
@@ -4435,7 +4443,7 @@
     "hintSummary": "Kui see tõrge on ootamatu, anna sellest teada.",
     "lastAndCommand": "Kasuta kas --last või --command <n>, mitte mõlemat.",
     "needsMessage": "Ilma ebaõnnestunud käsuta pole midagi teatada: lisa --last, --command <n> või --message <text>.",
-    "noCredential": "Tagasiside jaoks on vaja API-tokenit või Free-litsentsi ning sellel masinal pole kumbagi.",
+    "noCredential": "Tagasiside jaoks on vaja API-tokenit või tasuta litsentsi ning sellel masinal pole kumbagi.",
     "noCredentialSummary": "Logi kontole sisse või paigalda tasuta litsents ning teata siis uuesti.",
     "noFailedCommand": "Ebaõnnestunud käsku pole veel salvestatud; kasuta --list-recent või --message <text>.",
     "noRecent": "Ühtegi käsku pole veel salvestatud.",

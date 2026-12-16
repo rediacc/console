@@ -348,8 +348,8 @@
           "repoCellSizeNeedsTarget": "\"{{ref}}\" non ha un obiettivo; impostane prima uno con --repo-rpo {{ref}}=<durata>",
           "noMeasurement": "Nessuna misura di variazione per {{refs}}. Esegui prima `rdc backup churn <repo>` oppure passa --no-estimate.",
           "reseedWarning": "Cambiare la dimensione di cella di {{ref}} in {{size}} lo reinizializza: ogni cella viene caricata di nuovo e addebitata, e i fork sulla vecchia griglia non deduplicano più. Un'esecuzione pianificata non adotta mai da sola il cambio di griglia.",
-          "retentionDefaulted": "La strategia \"{{strategy}}\" non ha dichiarato conservazione, quindi ogni snapshot entro {{window}} viene mantenuto (predefinito del piano {{plan}}).",
-          "retentionDefaultNoStorage": "Il piano {{plan}} non include archiviazione di backup nel cloud, quindi non è stata impostata alcuna conservazione predefinita.",
+          "retentionDefaulted": "La strategia \"{{strategy}}\" non ha dichiarato conservazione, quindi ogni snapshot entro {{window}} viene mantenuto (predefinito di {{plan}}).",
+          "retentionDefaultNoStorage": "{{plan}} non include archiviazione di backup nel cloud, quindi non è stata impostata alcuna conservazione predefinita.",
           "retentionDefaultNoPlan": "Impossibile leggere il piano, quindi non è stata impostata alcuna conservazione predefinita. Dichiarane una con --retention.",
           "dryRun": "Simulazione: la strategia \"{{strategy}}\" cambierebbe ({{changes}}). Non è stato scritto nulla."
         },
@@ -1215,10 +1215,10 @@
       "sshClientMissingHint": "Aggiungi il client OpenSSH in Impostazioni di Windows > Funzionalità facoltative"
     },
     "feedback": {
-      "description": "Invia un feedback strutturato o una segnalazione di bug. Il contenuto viene creato solo con dati ripuliti, mostrato per intero e inviato dopo la conferma (o con --yes) usando il token API salvato o una licenza Free installata.",
+      "description": "Invia un feedback strutturato o una segnalazione di bug. Il contenuto viene creato solo con dati ripuliti, mostrato per intero e inviato dopo la conferma (o con --yes) usando il token API salvato o una licenza gratuita installata.",
       "descriptionShort": "Segnala un bug o invia un feedback",
       "list": {
-        "description": "Elenca le segnalazioni di feedback visibili a questa macchina: ID, impronta breve, stato e date. Una segnalazione risolta appare come fixed-in-v<version>. Usa il token API salvato oppure, se manca, una licenza Free installata.",
+        "description": "Elenca le segnalazioni di feedback visibili a questa macchina: ID, impronta breve, stato e date. Una segnalazione risolta appare come fixed-in-v<version>. Usa il token API salvato oppure, se manca, una licenza gratuita installata.",
         "descriptionShort": "Elenca le segnalazioni di feedback e il loro stato",
         "optionStatus": "Solo questi stati, separati da virgole (new, screening, quarantined, confirmed, planned, fixed, rejected)"
       },
@@ -2813,7 +2813,7 @@
         "optionBwsProject": "Copiare anche le chiavi generate in questo progetto di Bitwarden Secrets Manager; senza questa opzione nessuna chiave lascia la macchina",
         "optionRotate": "Con --bws-project, sostituire un valore memorizzato diverso invece di rifiutare",
         "optionYes": "Non chiedere nulla: usare i valori predefiniti e rifiutare un valore mancante",
-        "help": "Passaggi, in ordine (ciascuno viene registrato, quindi una nuova esecuzione salta ciò che è fatto):\n  preflight  sudo -n, architettura, porte 80 e 443, spazio su disco e sfasamento dell'orologio\n  setup      rdc machine setup, quando renet manca\n  ai         dimensiona l'IA locale in base alla GPU NVIDIA della macchina (--ai auto|off|<model>:<quant>); senza GPU resta disattivata, con il motivo stampato\n  dns        mostrare i record A e AAAA, poi attendere che entrambi i domini si risolvano verso la macchina\n  tls        Let's Encrypt, Cloudflare DNS-01 o un certificato esistente\n  repo       creare il repository e applicare il template elite\n  keys       generare tutte le chiavi sulla macchina, nel secrets.env del repository\n  licence    --cert, altrimenti un certificato dell'account registrato con cui si è effettuato l'accesso\n  image      scaricare l'immagine sulla macchina oppure trasferire --image-file\n  up         avviare il server e attendere https://<domain>/health\n  owner      creare l'account del proprietario\n\nUn'installazione richiede un account registrato: accedere con rdc auth login (Community o superiore) prima di eseguirla, oppure passare --cert. La licenza gratuita anonima non può far funzionare un server on-premise, quindi un'installazione senza nessuno dei due viene rifiutata prima di toccare la macchina.\nLa creazione del repository richiede l'accettazione dei Termini di servizio: in un'esecuzione non presidiata passare l'opzione radice --accept-terms (oppure impostare RDC_ACCEPT_TERMS=1).\nUna macchina non ancora registrata si aggiunge con --ip e --user. Una VM cloud viene creata prima con rdc machine provision.\nI record DNS vengono mostrati e mai scritti in una zona del cliente.\nIn un terminale l'installazione termina con un pacchetto di ripristino monouso. Conservarlo in un luogo sicuro: non viene mai registrato nei log né incluso in --output json, e rdc server backup lo mostra di nuovo in seguito.",
+        "help": "Passaggi, in ordine (ciascuno viene registrato, quindi una nuova esecuzione salta ciò che è fatto):\n  preflight  sudo -n, architettura, porte 80 e 443, spazio su disco e sfasamento dell'orologio\n  setup      rdc machine setup, quando renet manca\n  ai         dimensiona l'IA locale in base alla GPU NVIDIA della macchina (--ai auto|off|<model>:<quant>); senza GPU resta disattivata, con il motivo stampato\n  dns        mostrare i record A e AAAA, poi attendere che entrambi i domini si risolvano verso la macchina\n  tls        Let's Encrypt, Cloudflare DNS-01 o un certificato esistente\n  repo       creare il repository e applicare il template elite\n  keys       generare tutte le chiavi sulla macchina, nel secrets.env del repository\n  licence    --cert, altrimenti un certificato dell'account registrato con cui si è effettuato l'accesso\n  image      scaricare l'immagine sulla macchina oppure trasferire --image-file\n  up         avviare il server e attendere https://<domain>/health\n  owner      creare l'account del proprietario\n\nUn'installazione richiede un account registrato: accedere con rdc auth login (il piano Gratuito o superiore) prima di eseguirla, oppure passare --cert. La licenza gratuita anonima non può far funzionare un server on-premise, quindi un'installazione senza nessuno dei due viene rifiutata prima di toccare la macchina.\nLa creazione del repository richiede l'accettazione dei Termini di servizio: in un'esecuzione non presidiata passare l'opzione radice --accept-terms (oppure impostare RDC_ACCEPT_TERMS=1).\nUna macchina non ancora registrata si aggiunge con --ip e --user. Una VM cloud viene creata prima con rdc machine provision.\nI record DNS vengono mostrati e mai scritti in una zona del cliente.\nIn un terminale l'installazione termina con un pacchetto di ripristino monouso. Conservarlo in un luogo sicuro: non viene mai registrato nei log né incluso in --output json, e rdc server backup lo mostra di nuovo in seguito.",
         "step": "Passaggio: {{step}}",
         "skipped": "Passaggio {{step}}: già completato, saltato",
         "done": "Il server di account è in esecuzione su https://{{domain}}",
@@ -3044,8 +3044,8 @@
         "boxScriptFailed": "Il comando su {{machine}} è terminato con {{code}}: {{detail}}",
         "rdcFailed": "{{command}} non riuscito (codice di uscita {{code}})",
         "rdcFailedDetail": "{{command}} non riuscito (codice di uscita {{code}}): {{detail}}",
-        "accountRequired": "Un server on-premise richiede un account registrato e questa configurazione non ha alcun accesso, quindi sulla macchina non è stato modificato nulla. Accedere con `rdc auth login` (un account registrato parte da Community o superiore), poi rieseguire questa installazione.",
-        "licenceFreeRefused": "--licence free viene rifiutato: un server on-premise richiede un account registrato, mai la licenza gratuita anonima. Accedere con `rdc auth login` (Community o superiore), poi rieseguire questa installazione senza --licence free.",
+        "accountRequired": "Un server on-premise richiede un account registrato e questa configurazione non ha alcun accesso, quindi sulla macchina non è stato modificato nulla. Accedere con `rdc auth login` (un account registrato parte dal piano Gratuito o superiore), poi rieseguire questa installazione.",
+        "licenceFreeRefused": "--licence free viene rifiutato: un server on-premise richiede un account registrato, mai la licenza gratuita anonima. Accedere con `rdc auth login` (il piano Gratuito o superiore), poi rieseguire questa installazione senza --licence free.",
         "freeTierInstalled": "{{domain}} è stato installato con il livello gratuito anonimo, che non fa più funzionare un server on-premise. Assegnargli la licenza con `rdc server cert apply {{domain}}` dopo l'accesso con `rdc auth login`."
       },
       "offline": {
@@ -3505,6 +3505,14 @@
     },
     "plan": {
       "descriptionShort": "Mostrare il piano e gestire le licenze di macchine e repository",
+      "names": {
+        "free": "Licenza gratuita",
+        "community": "Gratuito",
+        "professionalFree": "Professional, gratuito per chi ha i requisiti",
+        "professional": "Professional",
+        "business": "Business",
+        "enterprise": "Enterprise"
+      },
       "description": "Mostra il piano, i suoi slot macchina e le licenze dei repository, riemette le licenze con refresh e ritira quelle dei repository che non esistono più.",
       "status": {
         "description": "Mostra l'abbonamento e lo stato delle licenze per una macchina.",
@@ -3579,7 +3587,7 @@
           "repoNeedsLogin": "{{repositoryGuid}}: saltata, serve l'accesso ({{detail}})",
           "repoFailed": "{{repositoryGuid}}: impossibile rinnovare ({{detail}})",
           "failed": "Impossibile rinnovare {{count}} licenza/e; vedi le righe sopra. Accedere non cambia la situazione.",
-          "paidNote": "Senza accesso vengono rinnovate solo le licenze che si rinnovano da sole (licenze FREE); le licenze a pagamento richiedono \"rdc auth login\"."
+          "paidNote": "Senza accesso vengono rinnovate solo le licenze gratuite, perché si rinnovano da sole; le licenze a pagamento richiedono \"rdc auth login\"."
         }
       },
       "redeem": {
@@ -4157,12 +4165,12 @@
       "offerPrompt": "Questo comando richiede una licenza e non risulta alcun accesso. Accedere o continuare con una licenza gratuita?",
       "offerLogin": "Accedi a un account",
       "offerFree": "Continua con una licenza gratuita (fino a {{maxGb}} GB)",
-      "autoTaken": "Nessun accesso trovato, quindi viene usata una licenza gratuita (fino a {{maxGb}} GB, senza backup ospitati). Con un account gratuito valgono i limiti Community ({{repoGb}} GB per repository, {{issuances}} licenze al mese, {{backupGb}} GB di backup ospitato): {{url}}",
+      "autoTaken": "Nessun accesso trovato, quindi viene usata una licenza gratuita (fino a {{maxGb}} GB, senza backup ospitati). Con un account gratuito valgono limiti più alti ({{repoGb}} GB per repository, {{issuances}} licenze al mese, {{backupGb}} GB di backup ospitato): {{url}}",
       "defaultRegion": "Nessuna regione scelta, quindi la licenza gratuita proviene da {{server}}. Per sceglierne un'altra, passa --license-region <id> o imposta REDIACC_ACCOUNT_SERVER.",
       "regionIgnored": "Questa configurazione usa già {{server}}, quindi --license-region viene ignorato.",
       "issued": "Licenza gratuita installata per questo repository (fino a {{maxGb}} GB).",
-      "registerHint": "Questa licenza gratuita non include backup ospitati. Con un account gratuito valgono i limiti Community ({{repoGb}} GB per repository, {{issuances}} licenze al mese, {{backupGb}} GB di backup ospitato): {{url}}",
-      "noHostedBackup": "Una licenza gratuita non include backup ospitati. Crea un account gratuito per usare il backup ospitato di Community, oppure scegli un piano a pagamento per avere di più: {{url}}"
+      "registerHint": "Questa licenza gratuita non include backup ospitati. Con un account gratuito valgono limiti più alti ({{repoGb}} GB per repository, {{issuances}} licenze al mese, {{backupGb}} GB di backup ospitato): {{url}}",
+      "noHostedBackup": "Una licenza gratuita non include backup ospitati. Crea un account gratuito per usare il backup ospitato, oppure scegli un piano a pagamento per avere di più: {{url}}"
     },
     "machineNotFound": "Macchina \"{{name}}\" non trovata",
     "machineRequired": "Nome macchina obbligatorio. Usa --machine <name>",
@@ -4435,7 +4443,7 @@
     "hintSummary": "Se questo errore è inatteso, segnalalo.",
     "lastAndCommand": "Usa --last oppure --command <n>, non entrambi.",
     "needsMessage": "Senza un comando fallito non c'è nulla da segnalare: indica --last, --command <n> oppure --message <text>.",
-    "noCredential": "Per inviare un feedback serve un token API o una licenza Free, e su questa macchina non c'è né l'uno né l'altra.",
+    "noCredential": "Per inviare un feedback serve un token API o una licenza gratuita, e su questa macchina non c'è né l'uno né l'altra.",
     "noCredentialSummary": "Accedi a un account oppure installa una licenza gratuita, poi segnala di nuovo.",
     "noFailedCommand": "Non è ancora stato registrato alcun comando fallito; usa --list-recent oppure --message <text>.",
     "noRecent": "Non è ancora stato registrato alcun comando.",
