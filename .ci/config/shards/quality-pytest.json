@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-16T06:22:49.702Z",
+  "generatedAt": "2026-12-16T06:52:37.368Z",
   "legs": [
     {
       "index": 1,
@@ -1254,6 +1254,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_portal_captcha.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_probe_receipt_stability.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_repair_org_customer_ids.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_report_signing_keys.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_root_grants.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_service_bindings_audit.py",
         "pytest:.ci/rediacc_ci/tests/test_plan_record_index_view.py",
