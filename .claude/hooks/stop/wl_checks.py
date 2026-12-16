@@ -202,7 +202,7 @@ def _gitlab_backup_busy(common):
 
 
 def gitlab_backup_tick(root, now=None):
-    """Start the GitLab backup in the background when it is due, and return the failure text of the last run, or None."""
+    """Start the GitLab backup in the background when it is due, and return the failure text of the last run, or None. Two stops in the same second may both start a child; the child takes its lock without waiting and the second one exits at once, so one pass runs."""
     dirs = C._repo_git_dirs(root)
     if dirs is None:
         return None
