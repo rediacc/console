@@ -226,7 +226,7 @@ jobs:
 
       # Step-scoped (.ci/config/bws-step-scoped.json, check:ci-bws-step-scope): this
       # fetch serves the next step only, and the scrub after it blanks the key.
-      - name: Fetch the step-scoped signing key(s) for the next step only
+      - name: Fetch the step-scoped encryption key for the next step only
         uses: ./.github/actions/bws-secrets
         with:
           access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
@@ -267,7 +267,7 @@ jobs:
         # there (the same failure took Deploy Preview down in run 41348962671).
         working-directory: workers/www
         run: PYTHONPATH="$GITHUB_WORKSPACE/.ci" python3 -m rediacc_ci.deploy.set_www_worker_secrets
-      - name: Blank the step-scoped signing key(s) for the rest of the job
+      - name: Blank the step-scoped encryption key for the rest of the job
         if: always()
         uses: ./.github/actions/bws-scrub
         with:

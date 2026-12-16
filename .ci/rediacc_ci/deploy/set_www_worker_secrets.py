@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Port of `.ci/scripts/deploy/set-www-worker-secrets.sh`.
+"""Port of `.ci/scripts/deploy/set-www-worker-secrets.sh` (the twin is deleted, frozen to `goldens/twins/deploy.set-www-worker-secrets.jsonl`).
+
+THE LICENCE SIGNING KEY IS NOT PUSHED. The www Worker never signs a licence, so `ACCOUNT_ED25519_PRIVATE_KEY` is neither a payload key nor a guard here, a deliberate departure from the frozen twin (which pushed it); `test_the_licence_signing_key_never_reaches_the_www_worker` fails if it reaches wrangler's stdin.
 
 Pushes twenty-one runtime secrets into the www Worker (stable or edge) in ONE `wrangler secret bulk` call. The twin's own header carries the reason the call is bulk and not twenty-one `secret put`s: each `put` mints a new Worker version, and on an assets-bound Worker a new version disassociates the static assets the deploy just uploaded.
 
