@@ -595,3 +595,18 @@ def test_tmpdir_default_mutant_reopens():
 
 _TEMP_REBIND_FIXED = r'|\$\{TMPDIR:?=", cmd)'
 _TEMP_REBIND_BROKEN = '", cmd)'
+
+
+def test_a_nul_byte_in_a_copy_source_reads_as_unreadable_not_a_crash(tmp_path, monkeypatch):
+    user_only = importlib.import_module("rediacc_hooks.guards.block_user_only_command_shell_write")
+    assert user_only._abs("a\x00b", None, str(tmp_path)) == str(tmp_path / "a\x00b")
+    sup = importlib.import_module("rediacc_hooks.guards.block_suppressions_shell_write")
+    monkeypatch.setattr(sup.shellscan, "run_copies", lambda *_a: (["a\x00b"], ["dest"], None))
+    monkeypatch.setattr(sup.shellscan, "write_directory", lambda *_a: None)
+
+    class Run:
+        cwd = None
+        xargv = ("cp", "a\x00b", "dest")
+
+    got = sup.copied_texts(Run(), str(tmp_path))
+    assert all(text is None for _src, text in got), got

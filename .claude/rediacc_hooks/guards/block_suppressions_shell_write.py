@@ -140,11 +140,12 @@ def copied_texts(run, cwd):
     copies = shellscan.run_copies(run, run.xargv, cwd)
     out = []
     for source in copies[0] if copies is not None else ():
-        path = USER_ONLY._abs(source, shellscan.write_directory(run.cwd, cwd), cwd)
         try:
+            path = USER_ONLY._abs(source, shellscan.write_directory(run.cwd, cwd), cwd)
             with open(path, encoding="utf-8", errors="surrogateescape") as handle:
                 out.append((source, handle.read(1 << 22)))
-        except OSError:
+        except (OSError, ValueError):
+            # ValueError: a word carrying a NUL byte (an unexpanded or binary operand) names no file this hook can read.
             out.append((source, None))
     return out
 

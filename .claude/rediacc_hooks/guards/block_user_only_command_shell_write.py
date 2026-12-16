@@ -194,7 +194,12 @@ def _lands(source, dest, into):
 def _abs(path, run_cwd, cwd):
     """`path` made absolute against the run's directory, resolved where the disk puts it (#816a7c93): a link into a command directory lands on the file the exception list names."""
     base = cwd if run_cwd is None else os.path.join(cwd, run_cwd)
-    return os.path.realpath(path if os.path.isabs(path) else os.path.join(base, path))
+    joined = path if os.path.isabs(path) else os.path.join(base, path)
+    try:
+        return os.path.realpath(joined)
+    except ValueError:
+        # A NUL byte in the word (realpath's lstat refuses it) names no file on disk, so the lexical path stands.
+        return os.path.normpath(joined)
 
 
 def _landing(source, dest_abs, dest_word, into=False):
