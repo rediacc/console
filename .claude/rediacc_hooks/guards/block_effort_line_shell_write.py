@@ -7,19 +7,20 @@ THE SHAPES, read from `shellscan.event_write_records` (the chain's one walk: red
   1. A write that lands on agent/plans/QUEUE.md (in any checkout) while the command, or a script it runs by path, names `effort`. A shell write cannot be read for the line it leaves the way an Edit can, so the word is the test: `sed -i 's/^effort: on/effort: off/' agent/plans/QUEUE.md` is refused, `sed -i 's/old plan/new plan/' agent/plans/QUEUE.md` passes.
   2. Any write of a file named `rediacc-stop-off.json`: the marker is the verb's alone.
   3. A write this walk cannot read (`unknown`) in a command naming the marker, or naming QUEUE.md and `effort`.
+  4. A copy (`cp`/`mv`/`install`/`ln`/`rsync`) onto QUEUE.md whose source's `effort:` lines differ from the file's (#52a62529), read by block_suppressions_shell_write's `copied_texts` and judged by the edit half's `_effort_lines`. A source this hook cannot read FAILS OPEN, as shape 1 already refuses any such copy in a command naming `effort`. RESIDUE: a path assembled at run time is not read; it cannot turn the hook off, which still compares the line with the marker the verb wrote.
 
 THE VERB PASSES WITHOUT AN EXCEPTION LIST: `python3 .claude/hooks/stop/worklist.py --queue-set <me> effort=off -- pause: <why>` names neither QUEUE.md nor the marker on its command line, and the paths it writes are built inside wl_cli, which no reading here follows.
-
-RESIDUE, stated so nobody reads the green as more than it is: a copy of a prepared file onto QUEUE.md in a command that never says `effort`, and a path assembled at run time, are not read. Neither turns the hook off, because the hook still compares the line with the marker the verb wrote.
 
 THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`); its cases live in `test-block_effort_line_edit.py` (the harness for both halves), run alone by `test-block_effort_line_shell_write.py`, and it is judged against its own DEFECT.
 """
 
 import os
+import pathlib
 import re
 
 from rediacc_hooks import hookio, shellscan
-from rediacc_hooks.guards import tables
+from rediacc_hooks.guards import block_suppressions_shell_write, tables
+from rediacc_hooks.guards.block_effort_line_edit import _current, _effort_lines
 
 __getattr__ = tables("block_effort_line_shell_write", "EDGE_CASES")
 
@@ -68,6 +69,11 @@ def _offending(cmd, cwd, records):
             return "writes the Stop hook's off marker %s (%s)" % (write.word or path, write.how)
         if path and QUEUE.search(path) and names_effort:
             return "writes %s and names `effort` (%s)" % (write.word or path, write.how)
+        if path and QUEUE.search(path) and write.how == "copy":
+            before = _effort_lines(_current(pathlib.Path(path)))
+            for source, text in block_suppressions_shell_write.copied_texts(write.run, cwd):
+                if text is not None and _effort_lines(text) != before:
+                    return "copies %s onto %s, changing its `effort:` line" % (source, write.word)
         if write.how == "unknown" and (names_marker or (names_queue and names_effort)):
             return "makes a write this hook cannot read (%s) beside %s" % (
                 shellscan.UNJUDGEABLE_REASON,

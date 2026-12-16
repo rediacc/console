@@ -14,7 +14,9 @@ SHAPE 3 OVER-REFUSES, and says so. A program that REMOVES markers names them too
 
 A WRITER'S OWN TEXT IS ITS CONTENT (review fc3f376a.2): `echo`, `printf`, `tee` and a file-less `cat` write their words as bash expands them plus their own heredoc, here-string or piped words (`shellscan.writer_text`), and a text the walk cannot expand is an unknown write, refused. Any other redirect into a code file is read with EVERY heredoc in the command, because its content is not on the command line; a command that writes a code file that way AND carries an unrelated heredoc naming a marker (a commit message, say) is refused, so split it into two commands.
 
-WHAT IT DOES NOT SEE: `cp`/`mv` of a file that already carries markers, `git apply`/`patch`, a script it cannot read at hook time, and code assembled at run time. `check:ci-inline-suppressions` sees all of them, because it reads the tree rather than the command.
+A COPY CARRIES ITS SOURCE (#52a62529): a `cp`/`mv`/`install`/`ln`/`rsync` onto a code file is judged as an overwrite with the source file's text (`copied_texts`, the source placed as block_user_only_command_shell_write places it), so `cp staging/x.txt a.py` with a marker in x.txt is refused while restoring a file with the markers it already holds passes. A `mv` of a code file moves markers the tree already counts and passes. A source this hook cannot read (an unexpanded word, a missing file, a directory) FAILS OPEN like a script by path, unless the command's own text names a marker: `printf <marker> > s.txt && cp s.txt a.py` is refused.
+
+WHAT IT DOES NOT SEE: `git apply`/`patch`, a script it cannot read at hook time, and code assembled at run time. `check:ci-inline-suppressions` sees all of them, because it reads the tree rather than the command.
 
 THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`); it is judged by `test-block_suppressions.py` (the shared harness for both halves) and against its own DEFECT.
 
@@ -29,6 +31,7 @@ import sys
 import tokenize
 
 from rediacc_hooks import hookio, shellscan, syspath
+from rediacc_hooks.guards import block_user_only_command_shell_write as USER_ONLY
 from rediacc_hooks.guards import tables
 
 __getattr__ = tables("block_suppressions_shell_write", "EDGE_CASES", "_NQ", "_SC", "_TSI")
@@ -132,6 +135,20 @@ def _run_operands(run, argv):
     return ops
 
 
+def copied_texts(run, cwd):
+    """`(source word, text or None)` for each file a copier run copies (`shellscan.run_copies` over the expanded words), read where block_user_only_command_shell_write places a copy's source (`_abs`), its first 4 MiB; None is a source this hook cannot read."""
+    copies = shellscan.run_copies(run, run.xargv, cwd)
+    out = []
+    for source in copies[0] if copies is not None else ():
+        path = USER_ONLY._abs(source, shellscan.write_directory(run.cwd, cwd), cwd)
+        try:
+            with open(path, encoding="utf-8", errors="surrogateescape") as handle:
+                out.append((source, handle.read(1 << 22)))
+        except OSError:
+            out.append((source, None))
+    return out
+
+
 def _python_strings(source):
     """The text of every string literal in a python source, f-string parts included, or None when it does not tokenize (then the whole source is read, the safe direction)."""
     middle = getattr(tokenize, "FSTRING_MIDDLE", None)
@@ -193,6 +210,19 @@ def _offending(engine, cmd, cwd, records=None):
                 grew = engine.growth(old, new)
                 if grew:
                     return "%s into %s" % (_render(engine, grew), target)
+        for write in records:
+            language = engine.language_for(write.path) if write.run is run else None
+            if write.how != "copy" or language is None:
+                continue
+            for source, text in copied_texts(run, cwd):
+                if text is None and _PREFILTER.search(cmd):
+                    return "a copy of %s, unreadable here, into %s" % (source, write.word)
+                if text is None or (name == "mv" and engine.language_for(source)):
+                    continue
+                old = _disk_counts(engine, write.path, language)
+                grew = engine.growth(old, engine.count_markers(text, language))
+                if grew:
+                    return "%s copied from %s into %s" % (_render(engine, grew), source, write.word)
         # In place is sed's or perl's own option parse (review 3f53e99e.2 sweep): `sed -Ei` and `perl -pi -e` are in place.
         edit = shellscan.in_place_edit(run)
         if edit is not None and any(engine.language_for(a) for a in _run_operands(run, argv)):
@@ -270,22 +300,19 @@ def run(ev):
     cmd = ev.field("tool_input", "command")
     if not cmd:
         return hookio.ALLOW
-    # A script run by path names no marker in the command text (#f3f36655), so such a command is let through only when a script it runs names one; the scanner is loaded for nothing else.
+    # A script run by path (#f3f36655) or a copy's source (#52a62529) names no marker in the command text, so such a command is let through only when a script it runs or a file it copies names one; the scanner is loaded for nothing else.
+    cwd = ev.default(("cwd",), str(hookio.repo_root()))
+    copied = [t for r in shellscan.every_run(cmd) for _s, t in copied_texts(r, cwd) if t]
     if not _PREFILTER.search(cmd) and not any(
-        _PREFILTER.search(text)
-        for text in shellscan.interpreter_scripts(
-            cmd, ev.default(("cwd",), str(hookio.repo_root()))
-        )
+        _PREFILTER.search(text) for text in [*shellscan.interpreter_scripts(cmd, cwd), *copied]
     ):
         return hookio.ALLOW
     try:
-        root, engine = _engine()
+        _root, engine = _engine()
     except (ImportError, OSError, RuntimeError, SyntaxError) as exc:
         ev.warn(UNEXAMINED % exc)
         return hookio.ALLOW
-    what = _offending(
-        engine, cmd, ev.default(("cwd",), str(root)), shellscan.event_write_records(ev)
-    )
+    what = _offending(engine, cmd, cwd, shellscan.event_write_records(ev))
     if not what:
         return hookio.ALLOW
     ev.warn_raw(MESSAGE % (what, cmd.split("\n", 1)[0][:160]))
