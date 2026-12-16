@@ -37,6 +37,16 @@ public/assets/tutorials/*.mp4
 
 `www tutorials all` chains record → extract → generate → video.
 
+## Video encoder
+
+`www tutorials video` (and `media` / `watch`) encode H.264 with the encoder named by `MEDIA_VIDEO_ENCODER=nvenc|qsv|cpu`; the settings live in `.ci/media/encoder.json`, shared with the solution-video pipeline, and the selection is `packages/www/scripts/lib/video-encoder.ts`.
+
+- **nvenc (default)**: `h264_nvenc`, only while the render holds the shared GPU lock (`$MEDIA_GPU_LOCK_FILE`, default `/var/tmp/rediacc-gpu/rediacc-gpu.lock`, the same lock narration takes). One render holds it for its whole run, so all segments of one video come from one encoder.
+- **qsv**: `h264_qsv` on the Intel iGPU, used when the GPU lock is held (by narration, or another render), or when requested. `MEDIA_QSV_DEVICE` picks the render node.
+- **cpu**: `libx264`, used when neither hardware encoder works, or when requested.
+
+Each render prints one `[video-encoder]` line naming the encoder and why the others were skipped. Force software encoding with `MEDIA_VIDEO_ENCODER=cpu ./run.sh www tutorials video`. `RDC_TUTORIAL_HWENC` is a deprecated alias for one release (`1` = nvenc, `0` = cpu) and prints a deprecation line.
+
 ## Prerequisites
 
 ```bash

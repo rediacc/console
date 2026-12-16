@@ -2,6 +2,8 @@
 
 Plan produced 2026-07-29 after the operator pointed out that a working prototype was living in a session-scoped scratchpad: *"When I exit from this session, your interim script will not work for new sessions."* Written by a planning agent that read the real files; its load-bearing claims were then spot-checked against the artifacts (results inline).
 
+> **Update 2026-12-16.** The GPU lock now arbitrates the card for tutorial renders, so forcing `RDC_TUTORIAL_HWENC=0` is no longer needed and `.ci/media/tutorials.sh` no longer does it. A render takes NVENC only when the shared GPU lease (`tutorial_tts/gpu_lock.py`) is free and holds it for the whole render; while narration holds the card it encodes with QSV on the iGPU, and with libx264 when neither works. The switch is `MEDIA_VIDEO_ENCODER=nvenc|qsv|cpu`, the settings live in `.ci/media/encoder.json`, and `RDC_TUTORIAL_HWENC` is a deprecated alias for one release. See `.claude/skills/tutorials/SKILL.md`. The record below is kept as written.
+
 ## What is being productionised
 
 A daemon that renders each **(tutorial, language) pair** the moment that pair's narration is final, instead of waiting for a whole language. The per-language version left the CPU idle at load 2.4 for ~20 minutes while 13 already-narrated `ja` tutorials sat unrendered.

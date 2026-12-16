@@ -346,8 +346,15 @@ def test_the_numeric_options_are_validated_before_any_work_starts(gate, tmp_path
         gate.assert_exit(0, result, "the happy path must succeed")
         gate.assert_contains(
             result.combined,
-            "forcing it to 0 so renders stay off the GPU",
-            "hardware encoding is refused, loudly",
+            "RDC_TUTORIAL_HWENC is deprecated; use MEDIA_VIDEO_ENCODER",
+            "the old switch is named as deprecated, loudly",
+        )
+        # The GPU lease arbitrates the card now (.ci/media/encoder.json), so the old switch
+        # is no longer forced off; a run that still forces it would never use NVENC.
+        gate.assert_not_contains(
+            result.combined,
+            "forcing it to 0",
+            "hardware encoding is no longer forced off",
         )
         # THE SPLIT IS THE ASSERTION. --subtitle belongs to the narration process and --debug to the renderer, and the two are collected into different variables by the same while-loop. Checking only that both appear somewhere would pass even if the loop sent both to both.
         producer_line = lines_matching(result.combined, "producer:")

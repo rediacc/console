@@ -542,6 +542,18 @@ _tutorial_media_producer() {
     done
 }
 
+# The render's encoder is chosen per render process by packages/www/scripts/lib/video-encoder.ts
+# from .ci/media/encoder.json: MEDIA_VIDEO_ENCODER=nvenc (default) uses h264_nvenc only while
+# holding the shared GPU lease, so while narration holds the card a render takes qsv instead
+# of contending for it. That lease is what used to require forcing RDC_TUTORIAL_HWENC=0 here.
+# RDC_TUTORIAL_HWENC is a deprecated alias for one release (1 -> nvenc, 0 -> cpu).
+_tutorial_encoder_note() {
+    if [[ -n "${RDC_TUTORIAL_HWENC:-}" ]]; then
+        log_warn "RDC_TUTORIAL_HWENC is deprecated; use MEDIA_VIDEO_ENCODER=nvenc|qsv|cpu (.ci/media/encoder.json)"
+    fi
+    log_info "video encoder: MEDIA_VIDEO_ENCODER=${MEDIA_VIDEO_ENCODER:-nvenc} (nvenc only under the GPU lease, else qsv, else cpu)"
+}
+
 # Narrate on the GPU and render on the CPU AT THE SAME TIME.
 #
 # The two halves of tutorial media production use disjoint hardware: narration is a
@@ -549,7 +561,8 @@ _tutorial_media_producer() {
 # x264 encode. Running them in sequence leaves one of the two idle throughout, so the
 # wall clock is sum(narrate) + sum(render). Overlapping makes it
 # sum(narrate) + render(last language) -- roughly 45% off across 13 languages when the
-# two halves cost about the same.
+# two halves cost about the same. A render encodes on NVENC only when the GPU lease is
+# free (see _tutorial_encoder_note), so overlapping never puts two jobs on the card.
 #
 # Correctness rests on three things that are enforced elsewhere, not on scheduling luck:
 # the GPU lease in tutorial_tts/gpu_lock.py means a second narration can never co-reside
@@ -614,12 +627,7 @@ www_tutorials_media() {
         return 1
     fi
 
-    # Hardware encoding stays OFF. h264_nvenc would put the render back on the very
-    # device the narration job needs, which is the entire premise of overlapping them.
-    if [[ "${RDC_TUTORIAL_HWENC:-0}" == "1" ]]; then
-        log_warn "RDC_TUTORIAL_HWENC=1 was set; forcing it to 0 so renders stay off the GPU"
-    fi
-    export RDC_TUTORIAL_HWENC=0
+    _tutorial_encoder_note
 
     # Deliberately NOT calling www_tutorial_audio_restore. It pulls published narration
     # from R2 and would overwrite exactly what this run is about to generate.
@@ -826,12 +834,7 @@ www_tutorials_watch() {
     # work queue: under --dry-run the pair list must stay clean enough to diff.
     exec 2> >(tee -a "$log_file" >&2)
 
-    # Hardware encoding stays OFF: h264_nvenc would put the render back on the very
-    # device the narration needs, which is the entire premise of overlapping them.
-    if [[ "${RDC_TUTORIAL_HWENC:-0}" == "1" ]]; then
-        log_warn "RDC_TUTORIAL_HWENC=1 was set; forcing it to 0 so renders stay off the GPU"
-    fi
-    export RDC_TUTORIAL_HWENC=0
+    _tutorial_encoder_note
 
     local failure_prefix="$watch_dir/failures.$$"
     rm -f "${failure_prefix}".*
