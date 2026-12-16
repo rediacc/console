@@ -56,7 +56,9 @@ The repo is bind-mounted at its IDENTICAL host path (never `/workspace`): a git 
 
 ## Backup refs on GitLab
 
-Unpushed work gets an off-machine copy under `refs/backup/<branch>/` on the repository's own GitLab project (Design G of `agent/plans/PLAN-local-first-delivery.md`). The refs are a backup, never a publication: nothing on that project counts as pushed.
+Unpushed work gets an off-machine copy as ordinary branches on the repository's own GitLab project, written by one worker, `rediacc_ci.dev.gitlab_backup` (operator ruling ASKED:2026-12-16T09:07Z): every Stop hook run and the hourly `rediacc_ci.ops.gitlab_mirror` job call it, and it pushes the development branch (as `development` and under its real name), the landing branch, `main` fast-forwarded to `origin/main`, and `wip/<lease>` for each lease with unlanded commits, for console, renet, account and elite. A rewritten tip keeps the old one as `snapshot/<name>/<stamp>`, no branch-health rule applies, and the pre-push hook still refuses a secret shape or a session link. The hourly job adds a divergence report for `main` and never pushes. The branches are a backup, never a publication: nothing on that project counts as pushed.
+
+The `refs/backup/<branch>/*` verbs below are the older local-first design (Design G of `agent/plans/PLAN-local-first-delivery.md`) and no longer feed the GitLab copy; they stay for restoring refs already pushed.
 
 ### Ref kinds
 
@@ -105,7 +107,7 @@ Every "is it published" question in the tree (`--not --remotes`, the pre-push se
 | `prune [--write]` | Lists the `daily-*` and `pre-rewrite-*` refs past retention; `--write` deletes them in one atomic push. `live` is never deleted |
 | `status [--cached]` | Exit 1 when `live` trails HEAD by more than 50 commits, or when the oldest commit it lacks is more than 6 h old. `--cached` reads the oid the last sync recorded, with no network |
 
-A restore is checked out in the operator's own tree, and an agent's second tree comes from a lease. The Stop hook's `backup-lag` advisory runs `status --cached`.
+A restore is checked out in the operator's own tree, and an agent's second tree comes from a lease. The Stop hook reports a failed GitLab backup run from `gitlab_backup --status`.
 
 ### Leases
 

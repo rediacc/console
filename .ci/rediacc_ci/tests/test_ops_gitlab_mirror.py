@@ -13,6 +13,7 @@ from typing import Any, cast
 
 import pytest
 
+from rediacc_ci.dev import gitlab_backup
 from rediacc_ci.ops import gitlab_mirror as gm
 
 ENV = {
@@ -80,7 +81,7 @@ class World:
             self.root,
             self.mirror,
             pinned=str(self.gitlab),
-            sync=lambda *_a: 0,
+            backup=kw.pop("backup", lambda *_a, **_k: 0),
             out=out,
             **kw,
         )
@@ -95,34 +96,10 @@ def world(tmp_path):
     return World(tmp_path)
 
 
-def test_fast_forward_is_pushed_and_checkout_untouched(world):
-    c2 = commit(world.seed, "two")
-    before = world.snapshot()
-    code, out = world.run()
-    assert code == 0, out
-    assert git(world.gitlab, "rev-parse", "main") == c2
-    row = world.rows()[-1]
-    assert (row["outcome"], row["origin"], row["gitlab_before"], row["gitlab_after"]) == (
-        "pushed",
-        c2,
-        world.c1,
-        c2,
-    )
-    assert world.snapshot() == before
-    assert git(world.root, "rev-parse", "main") == world.c1  # the checkout's own main never moved
-
-
-def test_up_to_date_is_a_noop(world):
-    code, out = world.run()
-    assert code == 0, out
-    row = world.rows()[-1]
-    assert row["outcome"] == "up-to-date"
-    assert git(world.gitlab, "rev-parse", "main") == world.c1
-
-
 def test_unchanged_origin_skips_without_touching_gitlab(world):
     commit(world.seed, "two")
     assert world.run()[0] == 0
+    assert world.rows()[-1]["outcome"] == "behind"
     code, _ = world.run()
     assert code == 0
     assert world.rows()[-1]["outcome"] == "unchanged-since-last-mirror"
@@ -160,7 +137,7 @@ def test_url_that_is_not_the_pin_is_refused(world):
         world.root,
         world.mirror,
         pinned="https://example.invalid/x.git",
-        sync=lambda *_a: 0,
+        backup=lambda *_a, **_k: 0,
         out=out,
     )
     assert code == 1
@@ -176,19 +153,32 @@ def test_gitlab_without_main_is_a_named_failure(world):
     assert world.rows()[-1]["outcome"] == "failed-gitlab-main-missing"
 
 
-def test_push_failure_is_named(world):
-    commit(world.seed, "two")
-    hook = world.gitlab / "hooks" / "pre-receive"
-    hook.write_text("#!/bin/sh\necho refused-by-fixture >&2\nexit 1\n")
-    hook.chmod(0o755)
-    code, _ = world.run()
+def test_up_to_date_main_is_reported_and_not_pushed(world):
+    code, out = world.run()
+    assert code == 0, out
+    assert world.rows()[-1]["outcome"] == "up-to-date"
+
+
+def test_the_hourly_run_calls_the_one_gitlab_writer(world):
+    seen: list[Any] = []
+    code, out = world.run(backup=lambda root, *_a, **_k: cast("Any", seen).append(root) or 0)
+    assert code == 0, out
+    assert seen == [world.root]
+    assert [r["outcome"] for r in world.rows("backup")] == ["ok"]
+
+
+def test_the_old_three_step_writers_are_gone():
+    assert not hasattr(gm, "backup_ref")
+    assert not hasattr(gm, "landing_tree")
+
+
+def test_a_failed_backup_run_is_a_failed_row_and_nonzero(world):
+    code, _ = world.run(backup=lambda *_a, **_k: 1)
     assert code == 1
-    row = world.rows()[-1]
-    assert row["outcome"] == "failed-push"
-    assert "refused-by-fixture" in row["detail"]
+    assert world.rows("backup")[0]["outcome"] == "failed"
 
 
-def test_push_argv_is_the_admitted_shape(world, monkeypatch):
+def test_mirror_step_never_pushes(world, monkeypatch):
     commit(world.seed, "two")
     seen = []
     real = gm._git
@@ -200,49 +190,23 @@ def test_push_argv_is_the_admitted_shape(world, monkeypatch):
 
     monkeypatch.setattr(gm, "_git", spy)
     assert world.run()[0] == 0
-    assert seen == [["push", "gitlab", "refs/heads/main:refs/heads/main", "--follow-tags"]]
+    assert seen == []
+    assert git(world.gitlab, "rev-parse", "main") == world.c1
 
 
-def test_backups_run_for_development_and_landing_branch(world, tmp_path):
-    landing = tmp_path / "landing"
-    git(world.root, "worktree", "add", "-q", "-b", "land-1", str(landing))
-    (world.common / gm.LANDING_RECORD).write_text(
-        json.dumps({"branch": "land-1", "path": str(landing)})
+def test_real_backup_run_pushes_development_and_fast_forwards_main(world):
+    c2 = commit(world.seed, "two")
+    git(world.root, "fetch", "-q", "origin")
+    code, out = world.run(backup=gitlab_backup.run)
+    assert code == 0, out
+    assert git(world.gitlab, "rev-parse", "main") == c2
+    assert git(world.gitlab, "rev-parse", "development") == git(world.root, "rev-parse", "HEAD")
+
+
+def test_status_reads_the_backup_last_run(world):
+    (world.common / gitlab_backup.LAST).write_text(
+        json.dumps({"ts": "2026-12-16T10:00:00+00:00", "ok": False, "errors": ["console: boom"]})
     )
-    calls: list[Any] = []
-    out = io.StringIO()
-    code = gm.run(
-        world.root,
-        world.mirror,
-        pinned=str(world.gitlab),
-        sync=lambda repo, *_a: cast("Any", calls).append(pathlib.Path(repo)) or 0,
-        out=out,
-    )
-    assert code == 0, out.getvalue()
-    assert calls == [world.root, landing]
-    assert [r["tree"] for r in world.rows("backup")] == ["development", "landing"]
-
-
-def test_landing_off_its_branch_is_skipped_with_the_reason(world, tmp_path):
-    landing = tmp_path / "landing"
-    git(world.root, "worktree", "add", "-q", "-b", "other", str(landing))
-    (world.common / gm.LANDING_RECORD).write_text(
-        json.dumps({"branch": "land-1", "path": str(landing)})
-    )
-    world.run()
-    row = world.rows("backup")[-1]
-    assert row["outcome"] == "skipped-landing"
-    assert "not the recorded" in row["detail"]
-
-
-def test_failed_backup_sync_is_a_failed_row_and_nonzero(world):
-    out = io.StringIO()
-    code = gm.run(world.root, world.mirror, pinned=str(world.gitlab), sync=lambda *_a: 1, out=out)
-    assert code == 1
-    assert world.rows("backup")[0]["outcome"] == "failed-sync"
-
-
-def test_status_names_each_branch_sha_and_lag(world):
     lines = gm.status_lines(world.root)
-    assert any(line.startswith("development: dev last backed-up sha") for line in lines), lines
-    assert any(line.startswith("landing: not backed up") for line in lines), lines
+    assert any("last run" in line and "FAILED" in line for line in lines), lines
+    assert any("console: boom" in line for line in lines), lines

@@ -1,6 +1,6 @@
 """`python3 -m rediacc_ci.setup.gitlab_mirror_timer --install|--status|--remove`: the systemd --user timer that runs `rediacc_ci.ops.gitlab_mirror --run` every hour (operator ruling ASKED 2026-12-05, PR-TASK 29d3123a).
 
-`--install` writes `rediacc-gitlab-mirror.service` and `.timer` under `~/.config/systemd/user` (OnCalendar=hourly, Persistent=true, so a run missed while the machine slept fires at the next boot or login), reloads the user manager and enables the timer now. It is IDEMPOTENT: a unit file already holding the wanted text is left alone, and a second install changes nothing. It refuses a lease tree, whose path vanishes at the lease's gc. `--remove` stops and deletes both. `--status` prints the timer's state and next trigger, then each branch's last backed-up sha and lag and the last run rows.
+`--install` writes `rediacc-gitlab-mirror.service` and `.timer` under `~/.config/systemd/user` (OnCalendar=hourly, Persistent=true, so a run missed while the machine slept fires at the next boot or login), reloads the user manager and enables the timer now. It is IDEMPOTENT: a unit file already holding the wanted text is left alone, and a second install changes nothing. It refuses a lease tree, whose path vanishes at the lease's gc. `--remove` stops and deletes both. `--status` prints the timer's state and next trigger, then the last GitLab backup run and the last run rows.
 
 A user timer runs only while the user has a session unless lingering is on; the install says so when `loginctl` reports `Linger=no` and never changes it.
 """
@@ -28,7 +28,7 @@ def console_root() -> pathlib.Path:
 def unit_texts(root: pathlib.Path, python: str) -> dict[str, str]:
     service = (
         "[Unit]\n"
-        "Description=Rediacc hourly GitLab backup of the development and landing branches, and the main mirror\n\n"
+        "Description=Rediacc hourly GitLab backup run and main divergence report\n\n"
         "[Service]\n"
         "Type=oneshot\n"
         "WorkingDirectory=%(root)s\n"

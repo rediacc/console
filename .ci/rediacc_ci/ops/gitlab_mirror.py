@@ -1,12 +1,9 @@
-"""`python3 -m rediacc_ci.ops.gitlab_mirror --run|--status`: the hourly GitLab copy of the console's work (operator ruling ASKED 2026-12-05, PR-TASK 29d3123a).
+"""`python3 -m rediacc_ci.ops.gitlab_mirror --run|--status`: the hourly GitLab copy of the console's work (operator ruling ASKED 2026-12-05, PR-TASK 29d3123a; one writer since ASKED:2026-12-16T09:07Z).
 
-ONE RUN does three things, each judged on its own and each logged as one JSON row in `<git-common-dir>/rediacc-gitlab-mirror.jsonl` (ts, kind, origin sha, gitlab sha before and after, outcome):
+ONE RUN does two things, each logged as one JSON row in `<git-common-dir>/rediacc-gitlab-mirror.jsonl` (ts, kind, origin sha, gitlab sha before and after, outcome):
 
-  1. BACKUP of the development branch: `backup_ref.sync` on the main checkout, the module the post-commit hooks already start. It owns the verification and the push shape (`refs/backup/<branch>/*` only, never forced, the pre-push hook judging it again); nothing here pushes a backup a second way.
-  2. BACKUP of the landing branch: the same `backup_ref.sync` on the landing tree named by `<git-common-dir>/rediacc-landing.json`, when that tree exists and is on the recorded branch (else a row says why it was skipped).
-  3. MIRROR of `main`, only when `origin/main` moved since the last mirrored sha (read with one `git ls-remote origin`, so an idle hour touches neither GitHub's objects nor GitLab). The push is the one shape step 6b of .claude/commands/landing.md and the pre-push hook admit: `git push gitlab refs/heads/main:refs/heads/main --follow-tags`, no force, no `--mirror`, `GIT_TERMINAL_PROMPT=0`, a bound on the clock, the `gitlab` URL equal to the pinned console mirror. The hook wants local `main` exactly equal to `origin/main`, and the main checkout's `main` is usually not (the checkout sits on the development branch and nothing moves it), so the push runs from a DEDICATED BARE CLONE under `~/.cache/rediacc/gitlab-mirror` whose `refs/heads/main` and `refs/remotes/origin/main` are both the fetched `origin/main`. The main checkout's HEAD, index and working tree are never touched: this module only reads its config and its common dir.
-
-DIVERGENCE: a GitLab `main` that is not an ancestor of `origin/main` is reported (outcome `diverged`, exit 2) and nothing is pushed, ever forced.
+  1. BACKUP: `rediacc_ci.dev.gitlab_backup.run`, the one GitLab writer the Stop hook also starts. It pushes the development, landing and `main` branches and the `wip/<lease>` refs of all four repositories; nothing here pushes to GitLab a second way.
+  2. DIVERGENCE REPORT for `main`, only when `origin/main` moved since the last checked sha (read with one `git ls-remote origin`, so an idle hour touches neither GitHub's objects nor GitLab). A dedicated bare clone under `~/.cache/rediacc/gitlab-mirror` fetches `origin/main` and compares it with GitLab's `main`: equal is `up-to-date`, an ancestor is `behind` (the backup run fast-forwards it), and a GitLab `main` that is no ancestor is `diverged`. This step never pushes. The main checkout's HEAD, index and working tree are never touched: this module only reads its config and its common dir.
 
 Exit codes: 0 every step ok or skipped, 1 a step failed (the row names it), 2 the mirror has diverged.
 """
@@ -20,28 +17,29 @@ import fcntl
 import json
 import os
 import pathlib
-import subprocess
 import sys
+from typing import TYPE_CHECKING
 
-from rediacc_ci.dev import backup_ref, git_bounded
+from rediacc_ci.dev import git_bounded, gitlab_backup
 from rediacc_ci.well_known import GITLAB_MIRROR_HOST
+
+if TYPE_CHECKING:
+    import subprocess
 
 REMOTE = "gitlab"
 PINNED_URL = "https://%s/rediacc-org/github/console.git" % GITLAB_MIRROR_HOST
 ROW_FILE = "rediacc-gitlab-mirror.jsonl"
-LANDING_RECORD = "rediacc-landing.json"
 LEASE_HOLDER = "/.claude/worktrees/"
 LS_REMOTE_S = 90.0
 FETCH_S = 1800.0
-PUSH_S = 600.0
 LOCAL_S = 60.0
 DEFAULT_MIRROR_DIR = pathlib.Path("~/.cache/rediacc/gitlab-mirror")
 # Outcomes after which origin's sha counts as mirrored.
-MIRRORED = ("pushed", "up-to-date")
+MIRRORED = ("behind", "up-to-date")
 
 
 def _env() -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if k not in backup_ref._REPO_ENV}
+    env = {k: v for k, v in os.environ.items() if k not in gitlab_backup._REPO_ENV}
     env["GIT_TERMINAL_PROMPT"] = "0"
     return env
 
@@ -140,10 +138,9 @@ def mirror_main(
     mirror: pathlib.Path,
     *,
     pinned: str = PINNED_URL,
-    dry_run: bool = False,
     force_check: bool = False,
 ) -> tuple[int, dict]:
-    """The mirror step. `(exit code, row)`; `force_check` ignores the "origin has not moved" skip."""
+    """The divergence report. `(exit code, row)`; `force_check` ignores the "origin has not moved" skip."""
     row: dict = {
         "kind": "main",
         "origin": "",
@@ -249,87 +246,21 @@ def mirror_main(
         row["outcome"] = "failed-ancestry"
         row["detail"] = "merge-base --is-ancestor failed rc=%d: %s" % (anc.returncode, _tail(anc))
         return 1, row
-    argv = ["push", REMOTE, "refs/heads/main:refs/heads/main", "--follow-tags"]
-    if dry_run:
-        argv.append("--dry-run")
-    proc = _git(mirror, argv, PUSH_S)
-    if proc.returncode != 0:
-        row["outcome"] = "failed-push"
-        row["detail"] = "git push %s failed rc=%d: %s" % (REMOTE, proc.returncode, _tail(proc))
-        return 1, row
-    if dry_run:
-        row["outcome"] = "dry-run"
-        return 0, row
-    after, why = _ls_remote(mirror, REMOTE)
-    row["gitlab_after"] = after
-    if why or after != tip:
-        row["outcome"] = "failed-push-unverified"
-        row["detail"] = why or "gitlab main is %s after the push, not %s" % (after[:12], tip[:12])
-        return 1, row
-    row["outcome"] = "pushed"
+    row["outcome"] = "behind"
+    row["detail"] = "gitlab main is an ancestor of origin/main; the backup run fast-forwards it"
     return 0, row
 
 
-def landing_tree(common: pathlib.Path, root: pathlib.Path) -> tuple[pathlib.Path | None, str, str]:
-    """`(path, branch, "")` when the landing record names a tree on its recorded branch, else `(None, branch, why)`."""
-    try:
-        record = json.loads((common / LANDING_RECORD).read_text(encoding="utf-8"))
-        branch, path = str(record["branch"]), pathlib.Path(str(record["path"]))
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        return None, "", "no readable landing record (%s)" % exc
-    if not (path / ".git").exists():
-        return None, branch, "the landing tree %s does not exist" % path
-    if os.path.realpath(path) == os.path.realpath(root):
-        return None, branch, "the landing record names the main checkout itself"
-    head = _git(path, ["symbolic-ref", "--short", "-q", "HEAD"])
-    if head.stdout.strip() != branch:
-        return (
-            None,
-            branch,
-            "the landing tree is on `%s`, not the recorded `%s`"
-            % (head.stdout.strip() or "a detached HEAD", branch),
-        )
-    return path, branch, ""
-
-
-def backup_row(repo: pathlib.Path, label: str, sync=None) -> tuple[int, dict]:
-    """One `backup_ref.sync` of `repo`, as a row."""
-    sync = sync or backup_ref.sync
-    row: dict = {
-        "kind": "backup",
-        "tree": label,
-        "branch": "",
-        "origin": "",
-        "gitlab_before": "",
-        "gitlab_after": "",
-    }
-    head = _git(repo, ["symbolic-ref", "--short", "-q", "HEAD"])
-    row["branch"] = head.stdout.strip()
-    before = _live_sha(repo)
-    row["gitlab_before"] = before
-    code = sync(repo, backup_ref.REMOTE)
-    row["gitlab_after"] = _live_sha(repo)
-    row["outcome"] = "synced" if code == 0 else "failed-sync"
+def backup_row(root: pathlib.Path, backup=None) -> tuple[int, dict]:
+    """One `gitlab_backup.run` over every repository, as a row."""
+    backup = backup or gitlab_backup.run
+    code = backup(root)
+    row: dict = {"kind": "backup", "outcome": "ok" if code == 0 else "failed"}
     if code:
-        failure, log_path = backup_ref.last_failure(repo)
-        row["detail"] = "backup_ref.sync rc=%d; last log entry: %s (log %s)" % (
-            code,
-            failure or "none failed",
-            log_path,
+        row["detail"] = (
+            "gitlab_backup.run rc=%d; see `--status` for the failing repositories" % code
         )
     return code, row
-
-
-def _live_sha(repo: pathlib.Path) -> str:
-    """The oid `live` held after the last successful sync of the tree's current branch ("" when unknown)."""
-    try:
-        recorded, _, live = (
-            backup_ref._live_file(repo).read_text(encoding="utf-8").strip().rpartition(" ")
-        )
-    except (OSError, backup_ref.StepError):
-        return ""
-    head = _git(repo, ["symbolic-ref", "--short", "-q", "HEAD"]).stdout.strip()
-    return live if recorded == head else ""
 
 
 def run(
@@ -337,12 +268,11 @@ def run(
     mirror: pathlib.Path,
     *,
     pinned: str = PINNED_URL,
-    dry_run: bool = False,
     force_check: bool = False,
-    sync=None,
+    backup=None,
     out=sys.stdout,
 ) -> int:
-    """One hourly run: the two backups, then the main mirror. The worst exit code."""
+    """One hourly run: the one backup run, then the main divergence report. The worst exit code."""
     common = common_dir(root)
     lock_path = common / "rediacc-gitlab-mirror.lock"
     worst = 0
@@ -373,29 +303,9 @@ def run(
                 )
             )
         else:
-            steps.append(backup_row(root, "development", sync))
-            tree, branch, why = landing_tree(common, root)
-            if tree is None:
-                steps.append(
-                    (
-                        0,
-                        {
-                            "kind": "backup",
-                            "tree": "landing",
-                            "branch": branch,
-                            "outcome": "skipped-landing",
-                            "detail": why,
-                        },
-                    )
-                )
-            else:
-                steps.append(backup_row(tree, "landing", sync))
+            steps.append(backup_row(root, backup))
             try:
-                steps.append(
-                    mirror_main(
-                        root, mirror, pinned=pinned, dry_run=dry_run, force_check=force_check
-                    )
-                )
+                steps.append(mirror_main(root, mirror, pinned=pinned, force_check=force_check))
             except (RuntimeError, OSError) as exc:
                 steps.append(
                     (1, {"kind": "main", "outcome": "failed-unexpected", "detail": str(exc)[:240]})
@@ -404,10 +314,9 @@ def run(
             append_row(common, row)
             worst = max(worst, code)
             out.write(
-                "gitlab-mirror: %s %s %s rc=%d%s\n"
+                "gitlab-mirror: %s %s rc=%d%s\n"
                 % (
                     row.get("kind"),
-                    row.get("tree", ""),
                     row.get("outcome"),
                     code,
                     (" (%s)" % row["detail"]) if row.get("detail") else "",
@@ -417,42 +326,23 @@ def run(
 
 
 def status_lines(root: pathlib.Path) -> list[str]:
-    """Per tree: the branch, its last backed-up sha and its lag (no network), then the last row of each kind."""
+    """The last `gitlab_backup` run and its errors (no network), then the last row of each kind."""
     lines = []
     common = common_dir(root)
-    trees = [("development", root)]
-    landing, _branch, why = landing_tree(common, root)
-    if landing is not None:
-        trees.append(("landing", landing))
+    try:
+        last = json.loads((common / gitlab_backup.LAST).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        lines.append("gitlab-backup: no run recorded yet")
     else:
-        lines.append("landing: not backed up (%s)" % why)
-    for label, repo in trees:
-        try:
-            behind, branch, oldest = backup_ref.lag(repo, backup_ref.REMOTE, cached=True)
-        except (backup_ref.StepError, subprocess.TimeoutExpired, OSError, ValueError) as exc:
-            lines.append("%s: lag unreadable (%s)" % (label, exc))
-            continue
-        live = _live_sha(repo)
-        if behind is None:
-            lines.append(
-                "%s: %s last backed-up sha %s, lag unknown (no recorded live)"
-                % (label, branch or "detached", live[:12] or "none")
-            )
-            continue
-        age = ""
-        if oldest is not None:
-            hours = (datetime.datetime.now(datetime.UTC) - oldest).total_seconds() / 3600
-            age = ", oldest unbacked %.1f h old" % hours
         lines.append(
-            "%s: %s last backed-up sha %s, %d commit(s) behind%s"
-            % (label, branch, live[:12] or "none", behind, age)
+            "gitlab-backup: last run %s %s" % (last.get("ts"), "ok" if last.get("ok") else "FAILED")
         )
+        lines.extend("  %s" % error for error in last.get("errors", []))
     rows = read_rows(common)
     for kind in ("main", "backup", "run"):
         mine = [r for r in rows if r.get("kind") == kind]
         if mine:
-            last = mine[-1]
-            lines.append("last %s row: %s" % (kind, json.dumps(last, sort_keys=True)))
+            lines.append("last %s row: %s" % (kind, json.dumps(mine[-1], sort_keys=True)))
     if not rows:
         lines.append("no run recorded yet (%s)" % (common / ROW_FILE))
     return lines
@@ -464,15 +354,12 @@ def main(argv: list[str]) -> int:
     group.add_argument(
         "--run",
         action="store_true",
-        help="back up both branches, then mirror main when origin/main moved",
+        help="run the one GitLab backup, then report main divergence when origin/main moved",
     )
     group.add_argument(
         "--status",
         action="store_true",
-        help="print each branch's last backed-up sha, lag and the last rows",
-    )
-    parser.add_argument(
-        "--dry-run", action="store_true", help="run: the main push is `git push --dry-run`"
+        help="print the last backup run and the last rows",
     )
     parser.add_argument(
         "--force-check",
@@ -491,7 +378,7 @@ def main(argv: list[str]) -> int:
         if args.status:
             sys.stdout.write("\n".join(status_lines(root)) + "\n")
             return 0
-        return run(root, mirror, dry_run=args.dry_run, force_check=args.force_check)
+        return run(root, mirror, force_check=args.force_check)
     except RuntimeError as exc:
         sys.stderr.write("gitlab-mirror: %s\n" % exc)
         return 1
