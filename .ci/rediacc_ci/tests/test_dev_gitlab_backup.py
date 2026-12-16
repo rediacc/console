@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime
+import fcntl
 import importlib
 import pathlib
 import subprocess
@@ -135,3 +136,49 @@ def test_the_hook_refuses_a_rewrite_without_its_snapshot_and_admits_it_with_one(
     assert "only fast-forwards" in gh.gitlab_branch_refusal(
         str(repo), "u", [["x", c, "refs/heads/main", b]]
     )
+
+
+def test_the_hook_refuses_each_unsafe_ref_change(tmp_path, monkeypatch):
+    gh = _hooks()
+    repo, a = _repo(tmp_path)
+    b = _commit(repo, "b")
+    _git(repo, "reset", "-q", "--hard", a)
+    c = _commit(repo, "c")
+    zero = gh.cp.ZERO_OID
+    monkeypatch.setattr(gh, "backup_url_refusal", lambda _repo, _url: "")
+    fresh = "refs/heads/snapshot/development/" + datetime.datetime.now(datetime.UTC).strftime(
+        "%Y%m%dT%H%MZ"
+    )
+    assert "retention" in gh.gitlab_branch_refusal(str(repo), "u", [["x", zero, fresh, a]])
+    assert (
+        gh.gitlab_branch_refusal(
+            str(repo), "u", [["x", zero, "refs/heads/snapshot/development/20200101T0000Z", a]]
+        )
+        == ""
+    )
+    assert "wip/" in gh.gitlab_branch_refusal(str(repo), "u", [["x", zero, "refs/heads/wip/l1", a]])
+    assert "deleted only" in gh.gitlab_branch_refusal(
+        str(repo), "u", [["x", zero, "refs/heads/development", a]]
+    )
+    assert "no fast-forward" in gh.gitlab_branch_refusal(
+        str(repo), "u", [["x", c, "refs/heads/landing", b]]
+    )
+    assert "never moved" in gh.gitlab_branch_refusal(str(repo), "u", [["x", c, fresh, b]])
+
+
+def test_a_hung_git_call_fails_the_call_instead_of_escaping(tmp_path, monkeypatch):
+    def _hang(*_args, **_kwargs):
+        raise subprocess.TimeoutExpired(cmd="git", timeout=1)
+
+    monkeypatch.setattr(gb.subprocess, "run", _hang)
+    proc = gb.git(tmp_path, "push")
+    assert proc.returncode == 124
+    assert "timed out" in proc.stderr
+
+
+def test_a_second_run_beside_a_live_one_does_nothing(tmp_path):
+    repo, _a = _repo(tmp_path)
+    with (repo / ".git" / gb.LOCK).open("a") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        assert gb.run(repo) == 0
+    assert not (repo / ".git" / gb.LAST).exists()

@@ -56,14 +56,16 @@ def _env() -> dict[str, str]:
 
 
 def git(repo: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        ["git", "-C", str(repo), *args],
-        capture_output=True,
-        text=True,
-        env=_env(),
-        timeout=TIMEOUT_S,
-        check=False,
-    )
+    """One git call; a call past TIMEOUT_S is killed and returned as exit 124, so a hung push fails the run instead of escaping it."""
+    argv = ["git", "-C", str(repo), *args]
+    try:
+        return subprocess.run(
+            argv, capture_output=True, text=True, env=_env(), timeout=TIMEOUT_S, check=False
+        )
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(
+            argv, 124, "", "git %s timed out after %d s" % (args[0], TIMEOUT_S)
+        )
 
 
 def _out(repo: pathlib.Path, *args: str) -> str:
@@ -249,7 +251,11 @@ def run(root: pathlib.Path, dry_run: bool = False, now: datetime.datetime | None
     rows: list[dict] = []
     errors: list[str] = []
     with (common / LOCK).open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            print("gitlab-backup: another run holds the lock; this one does nothing")
+            return 0
         for name, rel in REPOS.items():
             repo = root / rel
             if not (repo / ".git").exists():
