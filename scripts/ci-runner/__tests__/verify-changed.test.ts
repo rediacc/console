@@ -84,6 +84,8 @@ import {
 
 /** The repository root, from this file's own path, never the launch directory (review a0b74b14.2). */
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
+/** The real gate lock, from the repo root, so the file runs from any launch directory. */
+const REAL_LOCK = path.join(REPO_ROOT, 'scripts/ci-runner/gates.lock.json');
 
 let failed = 0;
 function check(name: string, ok: boolean): void {
@@ -189,7 +191,7 @@ check(
     (s) => s.kind === 'gate'
   )
 );
-const realReaders = gateReaders('scripts/ci-runner/gates.lock.json');
+const realReaders = gateReaders(REAL_LOCK);
 check(
   'the real lock maps settings-ui-lint-exclusions.json to its gate',
   realReaders.get(GATE_CFG)?.includes('npm run check:ci-settings-ui-lint-exclusions') === true
@@ -330,7 +332,7 @@ check(
   const AGENT_DOC = 'docs/agent-reference/x.md';
   const docFs = new Set([ACCOUNT_DOC, WWW_PAGE, `${WWW_DOCS_PREFIX}de/sheet.md`, AGENT_DOC]);
   const docExists = (p: string): boolean => docFs.has(p);
-  const realLock = 'scripts/ci-runner/gates.lock.json';
+  const realLock = REAL_LOCK;
   const docs = { prose: proseCorpus(REPO_ROOT), gates: docGateReaders(realLock) };
   const plan = planSteps(
     [ACCOUNT_DOC, WWW_PAGE, `${WWW_DOCS_PREFIX}de/sheet.md`],
@@ -420,6 +422,33 @@ check(
   check(
     'prose corpus: no rules file admits nothing',
     !proseCorpus(path.join(os.tmpdir(), 'no-such-root'))('docs/a.md')
+  );
+  const badRules = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-badrules-'));
+  try {
+    fs.mkdirSync(path.join(badRules, '.ci/config'), { recursive: true });
+    fs.writeFileSync(path.join(badRules, '.ci/config/prose-style-rules.json'), '{ not json');
+    let msg = '';
+    try {
+      proseCorpus(badRules);
+    } catch (e) {
+      msg = String(e);
+    }
+    check(
+      'prose corpus: a malformed rules file fails loudly, naming the file',
+      msg.includes('prose-style-rules.json')
+    );
+  } finally {
+    fs.rmSync(badRules, { recursive: true, force: true });
+  }
+  check(
+    'markdownFindings: a malformed percent escape in a link does not throw',
+    (() => {
+      try {
+        return markdownFindings('docs/a.md', '[x](report-50%.md)\n', () => true).length === 0;
+      } catch {
+        return false;
+      }
+    })()
   );
   const md = (text: string, have: string[] = []): string[] =>
     markdownFindings('docs/a/page.md', text, (p) => have.includes(p));
@@ -1996,7 +2025,7 @@ try {
       new Map([[`${CLI}/a.ts`, ['npm run check:x']]])
     ).some((st) => st.kind === 'gate')
   );
-  const realExact = exactGateReaders('scripts/ci-runner/gates.lock.json');
+  const realExact = exactGateReaders(REAL_LOCK);
   check(
     'the real lock maps scope-map.cjs to the scope-scripts-reachability gate',
     (realExact.get(CJS) ?? []).some((r) => r.includes('scope_scripts_reachability'))
@@ -2364,7 +2393,7 @@ try {
     JSON.stringify(planSteps([WRAP], () => true).map((st) => st.kind)) ===
       JSON.stringify(['pytest', 'ruff'])
   );
-  const real = floorGateReaders('scripts/ci-runner/gates.lock.json', REPO_ROOT);
+  const real = floorGateReaders(REAL_LOCK, REPO_ROOT);
   check(
     'the real tree: check_npmrc.py maps to the gate that runs rediacc_ci.quality.npmrc',
     (real.get('.ci/scripts/quality/check_npmrc.py') ?? []).some((r) =>

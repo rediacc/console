@@ -391,18 +391,16 @@ function fnmatchRe(pattern: string): RegExp {
   return new RegExp(`^${body}$`);
 }
 
-/** The prose-style corpus of the checkout at ROOT, as `prose_style.admitted` reads it: a path an `include` pattern matches with no ancestor directory in `exclude_dirs` (a bare name at any depth, a path once). No rules file admits nothing. */
+/** The prose-style corpus of the checkout at ROOT, as `prose_style.admitted` reads it: a path an `include` pattern matches with no ancestor directory in `exclude_dirs` (a bare name at any depth, a path once). No rules file admits nothing; one that is present but malformed throws, naming it. */
 export function proseCorpus(root: string = REPO_ROOT): (file: string) => boolean {
   let globals: { include?: string[]; exclude_dirs?: string[] } = {};
+  const rules = path.join(root, '.ci/config/prose-style-rules.json');
+  if (!fs.existsSync(rules)) return () => false;
   try {
     globals =
-      (
-        JSON.parse(
-          fs.readFileSync(path.join(root, '.ci/config/prose-style-rules.json'), 'utf8')
-        ) as { globals?: typeof globals }
-      ).globals ?? {};
-  } catch {
-    return () => false;
+      (JSON.parse(fs.readFileSync(rules, 'utf8')) as { globals?: typeof globals }).globals ?? {};
+  } catch (e) {
+    throw new Error(`${rules}: unreadable prose-style rules, the prose check cannot run (${e})`);
   }
   const include = (globals.include ?? []).map(fnmatchRe);
   const skip = new Set(globals.exclude_dirs ?? []);
@@ -445,7 +443,13 @@ export function markdownFindings(
   for (const m of prose.join('\n').matchAll(LINK_RE)) {
     const url = m[1];
     if (/^[a-z][a-z0-9+.-]*:/i.test(url) || '#/<'.includes(url[0]) || url.includes('{')) continue;
-    const target = decodeURI(url.split('#')[0].split('?')[0]);
+    const raw = url.split('#')[0].split('?')[0];
+    let target = raw;
+    try {
+      target = decodeURI(raw);
+    } catch {
+      // A malformed percent escape names the raw path, which is judged as written.
+    }
     if (target && !exists(path.posix.normalize(path.posix.join(dir, target))))
       out.push(`${file}: relative link ${url} names no file`);
   }
