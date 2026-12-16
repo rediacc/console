@@ -4673,22 +4673,22 @@
             {
               "name": "Journalise chaque action",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [0, 2, 0, 0, 0]
+              "refs": [2, 3, 4, 5, 0]
             },
             {
               "name": "Enregistre qui a fait chaque action",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [6, 7, 8, 9, 0]
             },
             {
               "name": "Rapports d'audit prêts à l'emploi",
               "values": ["check", "check", "check", "check", "Journal brut, pas de rapport"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [14, 15, 16, 17, 0]
             },
             {
               "name": "Fonctionne sur vos propres serveurs",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [3, 4, 5, 6, 0]
+              "refs": [10, 11, 12, 13, 0]
             }
           ],
           "title": "Piste d’audit comparée"
@@ -4916,22 +4916,22 @@
                 "À la demande (Instant Restore)",
                 "À la demande depuis la CLI"
               ],
-              "refs": [4, 0, 0, 0, 0]
+              "refs": [3, 16, 17, 18, 0]
             },
             {
               "name": "Contrôle d'intégrité des données stockées",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [4, 5, 6, 7, 0]
             },
             {
               "name": "Alertes en cas d'échec d'une sauvegarde ou d'une vérification",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [5, 6, 7, 8, 0]
+              "refs": [8, 9, 10, 11, 0]
             },
             {
               "name": "Fonctionne sur vos propres serveurs",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [13, 14, 15, 0, 0]
+              "refs": [12, 13, 14, 15, 0]
             }
           ],
           "title": "Vérification de sauvegarde comparée"
@@ -5151,22 +5151,22 @@
             {
               "name": "Réplication cross-cloud",
               "values": ["check", "check", "check", "rediacc"],
-              "refs": [0, 4, 5, 6]
+              "refs": [4, 5, 6, 0]
             },
             {
               "name": "N'envoie que les changements",
               "values": ["check", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 0]
+              "refs": [7, 8, 9, 0]
             },
             {
               "name": "Réplication continue, copie vieille de quelques secondes",
               "values": ["check", "check", "cross", "Instantanés planifiés"],
-              "refs": [0, 7, 8, 9]
+              "refs": [13, 12, 9, 0]
             },
             {
               "name": "Fonctionne sur vos propres serveurs",
               "values": ["check", "check", "cross", "rediacc"],
-              "refs": [0, 10, 11, 0]
+              "refs": [10, 11, 14, 0]
             }
           ],
           "title": "Reprendre sur un autre cloud"
@@ -5548,7 +5548,7 @@
             {
               "name": "Opérateur sans société mère américaine",
               "values": ["cross", "check", "rediacc"],
-              "refs": [0, 5, 5]
+              "refs": [5, 4, 0]
             },
             {
               "name": "Où les données sont conservées",
@@ -5557,12 +5557,12 @@
                 "Les centres de données européens de Keepit",
                 "Les serveurs que vous choisissez"
               ],
-              "refs": [4, 4, 4]
+              "refs": [7, 6, 0]
             },
             {
               "name": "Sauvegarde les applications SaaS (Microsoft 365, Salesforce)",
               "values": ["cross", "check", "cross"],
-              "refs": [9, 0, 0]
+              "refs": [7, 8, 0]
             }
           ],
           "title": "La souveraineté comparée"
@@ -5770,22 +5770,22 @@
                 "check",
                 "Clé de configuration, par commande"
               ],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [7, 8, 9, 10, 0]
             },
             {
               "name": "Chiffrement au repos",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "refs": [11, 12, 13, 14, 0]
             },
             {
               "name": "Chiffrement en transit",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "refs": [15, 16, 17, 18, 0]
             },
             {
               "name": "Fonctionne sur vos propres serveurs",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [19, 20, 21, 22, 0]
             }
           ],
           "title": "Contrôle du chiffrement comparé"
@@ -6025,12 +6025,12 @@
             {
               "name": "Copie l'application",
               "values": ["check", "check", "check", "cross", "cross", "rediacc"],
-              "refs": [3, 4, 5, 0, 0, 0]
+              "refs": [2, 3, 4, 5, 6, 0]
             },
             {
               "name": "Copie la base de données avec ses données",
               "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 6, 7, 0]
+              "refs": [2, 3, 4, 5, 6, 0]
             },
             {
               "name": "Délai pour obtenir une copie prête",
@@ -6042,12 +6042,12 @@
                 "Environ 1 s",
                 "Environ 12 s, démarrage de l'application compris"
               ],
-              "refs": [0, 0, 0, 0, 0, 0]
+              "refs": [7, 8, 9, 10, 11, 0]
             },
             {
               "name": "Données identiques à la production",
               "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 8, 0, 0]
+              "refs": [2, 3, 4, 12, 13, 0]
             }
           ],
           "title": "Clonez toute la pile, pas seulement le code"
@@ -6267,22 +6267,22 @@
             {
               "name": "Tester la reprise sur une copie isolée",
               "values": ["check", "check", "rediacc"],
-              "refs": [0, 0, 2]
+              "refs": [3, 2, 0]
             },
             {
               "name": "Tests planifiés intégrés",
               "values": ["check", "check", "Depuis cron ou la CI"],
-              "refs": [0, 3, 4]
+              "refs": [11, 10, 0]
             },
             {
               "name": "Rapports de reprise pour les audits",
               "values": ["check", "check", "Réussite ou échec par service"],
-              "refs": [0, 0, 0]
+              "refs": [4, 5, 0]
             },
             {
               "name": "Tester entre clouds",
               "values": ["check", "check", "rediacc"],
-              "refs": [0, 10, 11]
+              "refs": [6, 7, 0]
             },
             {
               "name": "Fonctionne sur vos propres serveurs",
@@ -6485,12 +6485,12 @@
             {
               "name": "Suppression bloquée par le stockage lui-même (immuable ou WORM)",
               "values": ["check", "check", "check", "check", "Suppression différée à la place"],
-              "refs": [4, 5, 6, 7, 0]
+              "refs": [3, 4, 5, 6, 0]
             },
             {
               "name": "Tester une restauration depuis la sauvegarde",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [7, 8, 9, 10, 0]
             },
             {
               "name": "Délai pour une restauration en service",
@@ -6501,12 +6501,12 @@
                 "Moins de 5 min",
                 "63 s pour 4 Go lors du propre test de Rediacc, avant le démarrage des applications"
               ],
-              "refs": [8, 0, 0, 0, 0]
+              "refs": [11, 12, 13, 14, 0]
             },
             {
               "name": "Fonctionne sur vos propres serveurs",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [15, 16, 17, 18, 0]
             }
           ],
           "title": "Protéger les sauvegardes contre la suppression"
@@ -6731,7 +6731,7 @@
                 "check",
                 "Supprimé par une commande ou une étape de pipeline"
               ],
-              "refs": [0, 0, 0, 0]
+              "refs": [1, 3, 4, 0]
             },
             {
               "name": "Où un environnement inactif coûte de l'argent",
@@ -6741,7 +6741,7 @@
                 "La plateforme hébergée de Railway",
                 "Vos serveurs : du disque pour ses changements, jusqu'à la suppression"
               ],
-              "refs": [4, 0, 0, 0]
+              "refs": [5, 2, 6, 0]
             }
           ],
           "title": "Payer pour des environnements inactifs"
@@ -6908,17 +6908,17 @@
                 "Moins de 5 min",
                 "63 s pour 4 Go lors du propre test de Rediacc, avant le démarrage des applications"
               ],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [3, 4, 5, 6, 0]
             },
             {
               "name": "Restaurer à n'importe quel moment enregistré",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 7, 0]
+              "refs": [7, 8, 9, 10, 0]
             },
             {
               "name": "Fonctionne sur vos propres serveurs",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [11, 12, 13, 14, 0]
             }
           ],
           "title": "Capacité de récupération comparée"
@@ -7121,12 +7121,12 @@
           "features": [
             {
               "name": "Un environnement par pull request, créé par la plateforme",
-              "refs": [0, 0, 0],
+              "refs": [2, 3, 0],
               "values": ["check", "check", "Créé par une étape du pipeline"]
             },
             {
               "name": "Où il s'exécute",
-              "refs": [3, 0, 4],
+              "refs": [4, 5, 0],
               "values": ["Le réseau de Vercel", "La plateforme de Railway", "Vos propres serveurs"]
             }
           ],
@@ -7287,7 +7287,7 @@
                 "Volumes Ceph uniquement",
                 "Les clusters qu'exécute Rediacc"
               ],
-              "refs": [4, 5, 0, 9, 0]
+              "refs": [2, 3, 8, 7, 0]
             },
             {
               "name": "Déplace un cluster entier avec ses données",
@@ -7298,7 +7298,7 @@
                 "cross",
                 "rediacc"
               ],
-              "refs": [6, 7, 8, 0, 0]
+              "refs": [4, 5, 6, 0, 0]
             }
           ],
           "title": "Déplacer un cluster en marche avec ses données"
@@ -7519,12 +7519,12 @@
             {
               "name": "Restaurer vers une autre plateforme ou un autre cloud",
               "values": ["check", "check", "check", "N'importe quelle machine Linux"],
-              "refs": [0, 0, 0, 0]
+              "refs": [3, 4, 5, 0]
             },
             {
               "name": "Convertit des machines virtuelles entre hyperviseurs et clouds",
               "values": ["check", "check", "check", "cross"],
-              "refs": [0, 0, 0, 0]
+              "refs": [6, 7, 8, 0]
             }
           ],
           "title": "Les options de migration côte à côte"
@@ -7567,13 +7567,13 @@
           "statCallouts": [
             {
               "number": "Seulement 8 %",
-              "ref": 2,
+              "ref": 1,
               "source": "Thales 2025 Cloud Security Study",
               "text": "des entreprises chiffrent 80 % ou plus de leurs données dans le cloud"
             },
             {
               "number": "0,09 $/Go",
-              "ref": 3,
+              "ref": 2,
               "source": "AWS S3 pricing",
               "text": "pour sortir des données d'Amazon S3 vers Internet (les 10 premiers To par mois)"
             }
@@ -7714,12 +7714,12 @@
                 "Construit depuis le code",
                 "Copié depuis le système en marche"
               ],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [6, 2, 9, 10, 0]
             },
             {
               "name": "S'exécute sur vos propres serveurs",
               "values": ["cross", "check", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [0, 3, 0, 0, 0]
             },
             {
               "name": "Délai avant un environnement prêt",
@@ -7730,7 +7730,7 @@
                 "Aperçus instantanés",
                 "Environ 12 s, démarrage de l'application compris"
               ],
-              "refs": [0, 4, 0, 5, 0]
+              "refs": [7, 8, 4, 5, 0]
             }
           ],
           "title": "Clonage de code vs. clonage d’environnement"
@@ -7938,7 +7938,7 @@
                 "Quelques minutes",
                 "63 s pour 4 Go lors du test de Rediacc, avant le démarrage des applications"
               ],
-              "refs": [0, 0, 0, 0, 4, 0]
+              "refs": [4, 5, 6, 7, 8, 0]
             },
             {
               "name": "Point de reprise le plus récent",
@@ -7950,12 +7950,12 @@
                 "Quelques secondes (journal)",
                 "Dernier instantané planifié"
               ],
-              "refs": [5, 6, 7, 8, 9, 0]
+              "refs": [9, 10, 11, 12, 13, 0]
             },
             {
               "name": "S'exécute sur vos propres serveurs",
               "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [10, 11, 12, 13, 14, 0]
+              "refs": [14, 15, 16, 18, 17, 0]
             }
           ],
           "title": "Les outils de reprise côte à côte"
@@ -8185,17 +8185,17 @@
             {
               "name": "Conserver des copies quotidiennes, hebdomadaires, mensuelles et annuelles",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 7, 0]
+              "refs": [3, 4, 5, 6, 0]
             },
             {
               "name": "Rapports de conformité prêts à l'emploi",
               "values": ["check", "check", "check", "check", "Aperçu de chaque nettoyage"],
-              "refs": [8, 9, 10, 11, 0]
+              "refs": [7, 8, 9, 10, 0]
             },
             {
               "name": "S'exécute sur vos propres serveurs",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [11, 12, 13, 14, 0]
             }
           ],
           "title": "Conformité de rétention comparée"
@@ -8398,7 +8398,7 @@
             {
               "name": "Tester un changement sur une copie isolée",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [4, 7, 5, 6, 0]
             },
             {
               "name": "Couvre le système d'exploitation et le noyau",
@@ -8409,12 +8409,12 @@
                 "check",
                 "Conteneurs uniquement ; noyau de l'hôte hors périmètre"
               ],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [12, 13, 14, 15, 0]
             },
             {
               "name": "S'exécute sur vos propres serveurs",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 0, 5, 6, 0]
+              "refs": [8, 9, 10, 11, 0]
             }
           ],
           "title": "Tester des changements sur une copie isolée"
@@ -8628,22 +8628,22 @@
             {
               "name": "Migration cross-fournisseur",
               "values": ["check", "check", "rediacc"],
-              "refs": [0, 4, 5]
+              "refs": [4, 5, 0]
             },
             {
               "name": "N'envoie que les changements",
               "values": ["check", "check", "rediacc"],
-              "refs": [0, 0, 0]
+              "refs": [6, 7, 0]
             },
             {
               "name": "Déplace toute la pile (application et base de données)",
               "values": ["check", "check", "rediacc"],
-              "refs": [0, 6, 7]
+              "refs": [8, 9, 0]
             },
             {
               "name": "Réplication avant la bascule",
               "values": ["Continue (CDP)", "Continue", "Copie en bloc, puis derniers changements"],
-              "refs": [0, 0, 0]
+              "refs": [11, 10, 0]
             }
           ],
           "title": "Déplacer une pile complète entre fournisseurs"

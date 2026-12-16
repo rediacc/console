@@ -1622,7 +1622,7 @@
         "comparison": {
           "title": "Mida agent kohtab",
           "description": "Kaks tööriistatüüpi, millega agent kokku puutub, rdc-ga võrreldes. Keskmine veerg erineb müüja järgi, seega selle lahtrid ütlevad seda, mitte ei oska arvata. Rediacci veerg pärineb allikate all loetletud dokumentidest.",
-          "capabilityLabel": "Võimekus",
+          "capabilityLabel": "Omadus",
           "features": [
             {
               "name": "Töötab ilma brauserisse sisselogimiseta",
@@ -1909,7 +1909,7 @@
         "comparison": {
           "title": "Kuidas Rediacc võrdub väljakujunenud varundusmüüjatega",
           "description": "Väljakujunenud müüjad töötavad samuti omaenda serverites ja kaitsevad varukoopiaid kustutamise eest. Rediacci erinevus on hinnamudel (ujuvlitsents loeb masinaid, mitte inimesi) ja terve rakenduse taastamine uue koopiana. Lahtrid pärinevad iga müüja dokumentatsioonist, mis on loetletud allikate all.",
-          "capabilityLabel": "Võimekus",
+          "capabilityLabel": "Omadus",
           "features": [
             {
               "name": "Töötab sinu enda serverites",
@@ -2087,7 +2087,7 @@
         "comparison": {
           "title": "Kuidas Rediacc võrdub väljakujunenud varundusmüüjatega",
           "description": "Väljakujunenud varundusmüüjad töötavad omaenda serverites ja suudavad varukoopia käivitada testkoopiana ning Veeam testib taastamisi automaatselt. Rediacc on väiksem ja uuem: selle erinevused on masinapõhine litsents, taastamine kogu rakenduse uute koopiatena ja ühe käsuga tehtav harjutus. Lahtrid pärinevad iga müüja dokumentatsioonist, mis on loetletud allikate all.",
-          "capabilityLabel": "Võimekus",
+          "capabilityLabel": "Omadus",
           "features": [
             {
               "name": "Töötab omaenda serverites",
@@ -2274,7 +2274,7 @@
         "comparison": {
           "title": "Mida iga tööriist kopeerib",
           "description": "Arendustööriistad kopeerivad rakenduse, andmebaasitööriistad kopeerivad andmed ja Rediacc kopeerib mõlemad koos ühest kettapildist. Kaks esimest rida on kohad, kus teised tööriistad on tugevad. Lahtrid pärinevad iga müüja dokumentatsioonist, mis on loetletud allikate all.",
-          "capabilityLabel": "Võimekus",
+          "capabilityLabel": "Omadus",
           "features": [
             {
               "name": "Kopeerib rakenduse keskkonna",
@@ -4664,22 +4664,22 @@
             {
               "name": "Logib iga toimingu",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [0, 2, 0, 0, 0]
+              "refs": [2, 3, 4, 5, 0]
             },
             {
               "name": "Salvestab, kes iga toimingu tegi",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [6, 7, 8, 9, 0]
             },
             {
               "name": "Valmis auditiaruanded",
               "values": ["check", "check", "check", "check", "Toorlogi, aruannet pole"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [14, 15, 16, 17, 0]
             },
             {
               "name": "Töötab sinu enda serverites",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [3, 4, 5, 6, 0]
+              "refs": [10, 11, 12, 13, 0]
             }
           ],
           "title": "Auditirada võrdlus"
@@ -4903,22 +4903,22 @@
                 "Nõudmisel (Instant Restore)",
                 "Nõudmisel CLI-st"
               ],
-              "refs": [4, 0, 0, 0, 0]
+              "refs": [3, 16, 17, 18, 0]
             },
             {
               "name": "Salvestatud andmete terviklikkuse kontroll",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [4, 5, 6, 7, 0]
             },
             {
               "name": "Annab märku, kui varukoopia või kontroll ebaõnnestub",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [5, 6, 7, 8, 0]
+              "refs": [8, 9, 10, 11, 0]
             },
             {
               "name": "Töötab sinu enda serverites",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [13, 14, 15, 0, 0]
+              "refs": [12, 13, 14, 15, 0]
             }
           ],
           "title": "Varukoopiate kontrollimine võrdluses"
@@ -5138,22 +5138,22 @@
             {
               "name": "Ristpilve replikatsioon",
               "values": ["check", "check", "check", "rediacc"],
-              "refs": [0, 4, 5, 6]
+              "refs": [4, 5, 6, 0]
             },
             {
               "name": "Saadab ainult muudatused",
               "values": ["check", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 0]
+              "refs": [7, 8, 9, 0]
             },
             {
               "name": "Pidev replikatsioon, sekundivanune koopia",
               "values": ["check", "check", "cross", "Ajastatud hetktõmmised"],
-              "refs": [0, 7, 8, 9]
+              "refs": [13, 12, 9, 0]
             },
             {
               "name": "Töötab sinu enda serverites",
               "values": ["check", "check", "cross", "rediacc"],
-              "refs": [0, 10, 11, 0]
+              "refs": [10, 11, 14, 0]
             }
           ],
           "title": "Taastumine teises pilves"
@@ -5539,7 +5539,7 @@
             {
               "name": "Operaator ilma USA emaettevõtteta",
               "values": ["cross", "check", "rediacc"],
-              "refs": [0, 5, 5]
+              "refs": [5, 4, 0]
             },
             {
               "name": "Kus andmeid hoitakse",
@@ -5548,12 +5548,12 @@
                 "Keepiti ELi andmekeskused",
                 "Sinu valitud serverid"
               ],
-              "refs": [4, 4, 4]
+              "refs": [7, 6, 0]
             },
             {
               "name": "Varundab SaaS-rakendusi (Microsoft 365, Salesforce)",
               "values": ["cross", "check", "cross"],
-              "refs": [9, 0, 0]
+              "refs": [7, 8, 0]
             }
           ],
           "title": "Suveräänsuse võrdlus"
@@ -5761,22 +5761,22 @@
                 "check",
                 "Konfiguratsioonivõti, käsuga"
               ],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [7, 8, 9, 10, 0]
             },
             {
               "name": "Krüpteerimine puhkeolekus",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "refs": [11, 12, 13, 14, 0]
             },
             {
               "name": "Krüpteerimine edastamisel",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "refs": [15, 16, 17, 18, 0]
             },
             {
               "name": "Töötab sinu enda serverites",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [19, 20, 21, 22, 0]
             }
           ],
           "title": "Krüpteerimiskontrolli võrdlus"
@@ -6016,12 +6016,12 @@
             {
               "name": "Kopeerib rakenduse",
               "values": ["check", "check", "check", "cross", "cross", "rediacc"],
-              "refs": [3, 4, 5, 0, 0, 0]
+              "refs": [2, 3, 4, 5, 6, 0]
             },
             {
               "name": "Kopeerib andmebaasi koos andmetega",
               "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 6, 7, 0]
+              "refs": [2, 3, 4, 5, 6, 0]
             },
             {
               "name": "Aeg valmis koopiani",
@@ -6033,12 +6033,12 @@
                 "Umbes 1 s",
                 "Umbes 12 s, rakenduse käivitus kaasa arvatud"
               ],
-              "refs": [0, 0, 0, 0, 0, 0]
+              "refs": [7, 8, 9, 10, 11, 0]
             },
             {
               "name": "Tootmisega identsed andmed",
               "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 8, 0, 0]
+              "refs": [2, 3, 4, 12, 13, 0]
             }
           ],
           "title": "Klooni kogu komplekt, mitte ainult kood"
@@ -6254,22 +6254,22 @@
             {
               "name": "Testi taastet isoleeritud koopial",
               "values": ["check", "check", "rediacc"],
-              "refs": [0, 0, 2]
+              "refs": [3, 2, 0]
             },
             {
               "name": "Sisseehitatud ajastatud testid",
               "values": ["check", "check", "Cronist või CI-st"],
-              "refs": [0, 3, 4]
+              "refs": [11, 10, 0]
             },
             {
               "name": "Taastearuanded audititeks",
               "values": ["check", "check", "Läbitud või mitte teenuse kaupa"],
-              "refs": [0, 0, 0]
+              "refs": [4, 5, 0]
             },
             {
               "name": "Testimine pilvede vahel",
               "values": ["check", "check", "rediacc"],
-              "refs": [0, 10, 11]
+              "refs": [6, 7, 0]
             },
             {
               "name": "Töötab sinu enda serverites",
@@ -6472,12 +6472,12 @@
             {
               "name": "Kustutamise blokeerib salvestus ise (muutumatu ehk WORM)",
               "values": ["check", "check", "check", "check", "Selle asemel viivitatud kustutamine"],
-              "refs": [4, 5, 6, 7, 0]
+              "refs": [3, 4, 5, 6, 0]
             },
             {
               "name": "Testi taastet varukoopiast",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [7, 8, 9, 10, 0]
             },
             {
               "name": "Aeg töötava taasteni",
@@ -6488,12 +6488,12 @@
                 "Alla 5 min",
                 "63 s 4 GB jaoks Rediacci enda testis, enne rakenduste käivitumist"
               ],
-              "refs": [8, 0, 0, 0, 0]
+              "refs": [11, 12, 13, 14, 0]
             },
             {
               "name": "Töötab sinu enda serverites",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [15, 16, 17, 18, 0]
             }
           ],
           "title": "Varukoopiate kaitsmine kustutamise eest"
@@ -6713,7 +6713,7 @@
             {
               "name": "Peatab või eemaldab tegevuseta keskkonnad ise",
               "values": ["check", "check", "check", "Kustutatakse käsu või torujuhtme sammuga"],
-              "refs": [0, 0, 0, 0]
+              "refs": [1, 3, 4, 0]
             },
             {
               "name": "Kus tegevuseta keskkond maksab raha",
@@ -6723,7 +6723,7 @@
                 "Railway majutatud platvorm",
                 "Sinu serverid: ketas muudatuste jaoks, kuni kustutatakse"
               ],
-              "refs": [4, 0, 0, 0]
+              "refs": [5, 2, 6, 0]
             }
           ],
           "title": "Maksmine tegevuseta seisvate keskkondade eest"
@@ -6886,17 +6886,17 @@
                 "Alla 5 min",
                 "63 s 4 GB jaoks Rediacci enda testis, enne rakenduste käivitumist"
               ],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [3, 4, 5, 6, 0]
             },
             {
               "name": "Taastamine mis tahes salvestatud hetkeni",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 7, 0]
+              "refs": [7, 8, 9, 10, 0]
             },
             {
               "name": "Töötab sinu enda serverites",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [11, 12, 13, 14, 0]
             }
           ],
           "title": "Taastamisvõimekuse võrdlus"
@@ -7099,12 +7099,12 @@
           "features": [
             {
               "name": "Keskkond pull requesti kohta, tehtud platvormi poolt",
-              "refs": [0, 0, 0],
+              "refs": [2, 3, 0],
               "values": ["check", "check", "Tehtud torujuhtme sammuga"]
             },
             {
               "name": "Kus see töötab",
-              "refs": [3, 0, 4],
+              "refs": [4, 5, 0],
               "values": ["Verceli võrk", "Railway platvorm", "Sinu enda serverid"]
             }
           ],
@@ -7265,7 +7265,7 @@
                 "Ainult Ceph köited",
                 "Klastrid, mida Rediacc käitab"
               ],
-              "refs": [4, 5, 0, 9, 0]
+              "refs": [2, 3, 8, 7, 0]
             },
             {
               "name": "Viib üle terve klastri koos andmetega",
@@ -7276,7 +7276,7 @@
                 "cross",
                 "rediacc"
               ],
-              "refs": [6, 7, 8, 0, 0]
+              "refs": [4, 5, 6, 0, 0]
             }
           ],
           "title": "Liiguta töötav klaster koos andmetega"
@@ -7467,7 +7467,7 @@
         "errorRequiredEmail": "Palun sisestage oma e-posti aadress."
       },
       "migrationSafety": {
-        "blurb": "Migreeri turvaliselt, andmeid paljastamata",
+        "blurb": "Migreeri turvaliselt – andmeid ei paljastuks",
         "bottomCta": {
           "command": "rdc repo migrate billing-api@fra-1 --to hel-1",
           "description": "Lukustatud migratsioon on sisseehitatud. Loo tasuta konto.",
@@ -7497,18 +7497,18 @@
             {
               "name": "Taastamine teisele platvormile või pilve",
               "values": ["check", "check", "check", "Mis tahes Linuxi masin"],
-              "refs": [0, 0, 0, 0]
+              "refs": [3, 4, 5, 0]
             },
             {
               "name": "Teisendab VM-e hüperviisorite ja pilvede vahel",
               "values": ["check", "check", "check", "cross"],
-              "refs": [0, 0, 0, 0]
+              "refs": [6, 7, 8, 0]
             }
           ],
           "title": "Migratsioonivalikud kõrvuti"
         },
         "hero": {
-          "title": "Migreeri turvaliselt, andmeid paljastamata",
+          "title": "Migreeri turvaliselt – andmeid ei paljastuks",
           "line": "Üks käsk liigutab krüpteeritud hoidla teise serverisse ja vana koopia kustutatakse alles pärast uue käivitumist."
         },
         "howItWorks": {
@@ -7545,13 +7545,13 @@
           "statCallouts": [
             {
               "number": "Ainult 8%",
-              "ref": 2,
+              "ref": 1,
               "source": "Thales 2025 Cloud Security Study",
               "text": "ettevõtetest krüpteerib 80% või rohkem oma pilveandmetest"
             },
             {
               "number": "0,09 $/GB",
-              "ref": 3,
+              "ref": 2,
               "source": "AWS S3 pricing",
               "text": "andmete viimise eest Amazon S3-st internetti (esimesed 10 TB kuus)"
             }
@@ -7692,12 +7692,12 @@
                 "Ehitatakse koodist",
                 "Kopeeritakse töötavast süsteemist"
               ],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [6, 2, 9, 10, 0]
             },
             {
               "name": "Töötab sinu enda serverites",
               "values": ["cross", "check", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [0, 3, 0, 0, 0]
             },
             {
               "name": "Aeg valmis keskkonnani",
@@ -7708,7 +7708,7 @@
                 "Kohesed eelvaated",
                 "Umbes 12 s, rakenduse käivitus kaasa arvatud"
               ],
-              "refs": [0, 4, 0, 5, 0]
+              "refs": [7, 8, 4, 5, 0]
             }
           ],
           "title": "Koodi kloonimine vs. keskkonna kloonimine"
@@ -7912,7 +7912,7 @@
                 "Minutid",
                 "63 s 4 GB jaoks Rediacci enda testis, enne rakenduste käivitumist"
               ],
-              "refs": [0, 0, 0, 0, 4, 0]
+              "refs": [4, 5, 6, 7, 8, 0]
             },
             {
               "name": "Uusim taastepunkt",
@@ -7924,12 +7924,12 @@
                 "Sekundid (žurnaal)",
                 "Viimane ajastatud hetktõmmis"
               ],
-              "refs": [5, 6, 7, 8, 9, 0]
+              "refs": [9, 10, 11, 12, 13, 0]
             },
             {
               "name": "Töötab sinu enda serverites",
               "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [10, 11, 12, 13, 14, 0]
+              "refs": [14, 15, 16, 18, 17, 0]
             }
           ],
           "title": "Taastetööriistad kõrvuti"
@@ -8155,17 +8155,17 @@
             {
               "name": "Hoia päeva-, nädala-, kuu- ja aastakoopiaid",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 7, 0]
+              "refs": [3, 4, 5, 6, 0]
             },
             {
               "name": "Valmis vastavusaruanded",
               "values": ["check", "check", "check", "check", "Iga puhastuse eelvaade"],
-              "refs": [8, 9, 10, 11, 0]
+              "refs": [7, 8, 9, 10, 0]
             },
             {
               "name": "Töötab sinu enda serverites",
               "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [11, 12, 13, 14, 0]
             }
           ],
           "title": "Säilitusvastavuse võrdlus"
@@ -8368,7 +8368,7 @@
             {
               "name": "Testi muudatust isoleeritud koopial",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [4, 7, 5, 6, 0]
             },
             {
               "name": "Katab operatsioonisüsteemi ja tuuma",
@@ -8379,12 +8379,12 @@
                 "check",
                 "Ainult konteinerid; hosti tuum jääb väljapoole"
               ],
-              "refs": [0, 0, 0, 0, 0]
+              "refs": [12, 13, 14, 15, 0]
             },
             {
               "name": "Töötab sinu enda serverites",
               "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 0, 5, 6, 0]
+              "refs": [8, 9, 10, 11, 0]
             }
           ],
           "title": "Muudatuste testimine isoleeritud koopial"
@@ -8491,7 +8491,7 @@
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
             },
             {
-              "text": "Veeam Virtual Lab loob SureBackupi testimiseks eraldatud võrgukeskkonnad, ilma et see mõjutaks tootmisvõrke.",
+              "text": "Veeam Virtual Lab loob isoleeritud võrgukeskkonnad SureBackup testimiseks ilma tootmisvõrke mõjutamata.",
               "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
             },
             {
@@ -8594,22 +8594,22 @@
             {
               "name": "Ristplatvormi migratsioon",
               "values": ["check", "check", "rediacc"],
-              "refs": [0, 4, 5]
+              "refs": [4, 5, 0]
             },
             {
               "name": "Saadab ainult muudatused",
               "values": ["check", "check", "rediacc"],
-              "refs": [0, 0, 0]
+              "refs": [6, 7, 0]
             },
             {
               "name": "Viib kogu virna (rakendus ja andmebaas)",
               "values": ["check", "check", "rediacc"],
-              "refs": [0, 6, 7]
+              "refs": [8, 9, 0]
             },
             {
               "name": "Replikatsioon enne ülelülitust",
               "values": ["Pidev (CDP)", "Pidev", "Hulgikopeerimine, seejärel viimased muudatused"],
-              "refs": [0, 0, 0]
+              "refs": [11, 10, 0]
             }
           ],
           "title": "Vii terve virn pakkujate vahel"
