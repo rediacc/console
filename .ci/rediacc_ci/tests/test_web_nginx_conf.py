@@ -3,6 +3,7 @@
 The weekly CI run of 2026-12-13 failed Elite's "Start Elite Services" because the file set gzip_min_length, which the Alpine main nginx.conf already sets at http level, and nginx refuses a repeated directive. Reading the file alone cannot see that, because the other copy lives in the base image, so the test runs `nginx -t` in the same base with the same package floor the Dockerfile uses.
 """
 
+import os
 import re
 import shutil
 import subprocess
@@ -26,8 +27,18 @@ def _nginx_floor() -> str:
     return match.group(1)
 
 
-@pytest.mark.skipif(shutil.which("docker") is None, reason="docker is needed to run nginx -t")
+def _docker_or_skip() -> None:
+    if shutil.which("docker") is not None:
+        return
+    if os.environ.get("REDIACC_SKIP_NGINX_DOCKER_TEST") == "1":
+        pytest.skip("REDIACC_SKIP_NGINX_DOCKER_TEST=1 opts out of nginx -t")
+    pytest.fail(
+        "docker is required to run nginx -t; set REDIACC_SKIP_NGINX_DOCKER_TEST=1 to opt out explicitly"
+    )
+
+
 def test_web_nginx_conf_loads_under_alpine_nginx() -> None:
+    _docker_or_skip()
     script = f"apk add --no-cache -q '{_nginx_floor()}' >/dev/null && nginx -t"
     result = subprocess.run(
         [
