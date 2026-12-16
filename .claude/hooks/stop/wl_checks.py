@@ -217,16 +217,19 @@ def gitlab_backup_tick(root, now=None):
         env = dict(os.environ)
         env["PYTHONPATH"] = os.path.join(str(root), ".ci") + os.pathsep + env.get("PYTHONPATH", "")
         argv = [_sys.executable, "-m", "rediacc_ci.dev.gitlab_backup", "--run", "--root", str(root)]
-        with (common / GITLAB_BACKUP_OUT).open("ab") as out:
-            subprocess.Popen(
-                argv,
-                cwd=str(root),
-                env=env,
-                stdin=subprocess.DEVNULL,
-                stdout=out,
-                stderr=out,
-                start_new_session=True,
-            )
+        try:
+            with (common / GITLAB_BACKUP_OUT).open("ab") as out:
+                subprocess.Popen(
+                    argv,
+                    cwd=str(root),
+                    env=env,
+                    stdin=subprocess.DEVNULL,
+                    stdout=out,
+                    stderr=out,
+                    start_new_session=True,
+                )
+        except OSError as exc:
+            note_read_failure("gitlab-backup-start", exc)
     if isinstance(last, dict) and last.get("ok") is False:
         errors = "; ".join(str(e) for e in last.get("errors") or []) or "no reason recorded"
         return (

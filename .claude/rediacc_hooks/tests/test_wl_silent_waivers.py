@@ -181,10 +181,11 @@ def test_ask_answer_times_names_a_transcript_it_cannot_read(tmp_path):
     assert "ask-answer-times" in wl_checks.READ_FAILURES
 
 
-def test_backup_lag_ask_names_a_child_that_cannot_start(tmp_path, monkeypatch):
+def test_gitlab_backup_tick_names_a_child_that_cannot_start(tmp_path, monkeypatch):
     def boom(*_a, **_k):
         raise OSError("no exec")
 
-    monkeypatch.setattr(wl_checks.subprocess, "run", boom)
-    assert wl_checks._backup_lag_ask(tmp_path) == (None, False)
-    assert "backup-lag-ask" in wl_checks.READ_FAILURES
+    monkeypatch.setattr(wl_checks.C, "_repo_git_dirs", lambda _root: [tmp_path])
+    monkeypatch.setattr(wl_checks.subprocess, "Popen", boom)
+    assert wl_checks.gitlab_backup_tick(tmp_path) is None
+    assert "gitlab-backup-start" in wl_checks.READ_FAILURES
