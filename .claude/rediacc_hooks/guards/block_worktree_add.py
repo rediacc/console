@@ -25,6 +25,7 @@ import itertools
 import os
 import re
 import shlex
+import shutil
 import stat
 import tempfile
 import tokenize
@@ -816,7 +817,8 @@ def interpreter_programs(cmd, depth=0, files=None, stdin=(), captured=None, cons
         if not words:
             return []
         argv = [shellscan._word_value(w) for w in words]
-        feeder = argv[0].rsplit("/", 1)[-1]
+        # A feeder is read by its name only when the name is plain (`_plain_name`): `./bin/echo x | python3` runs whatever that file prints (review d55f205c.1 sweep).
+        feeder = argv[0] if _plain_name(argv[0], cmd) else ""
         if feeder in ("echo", "printf"):
             args = argv[1:]
             while args and feeder == "echo" and re.match(r"^-[neE]+$", args[0]):
@@ -1056,14 +1058,66 @@ SOURCE_FORMATTERS = frozenset(
         "goimports", "rustfmt", "shfmt", "clang-format",
     )
 )  # fmt: skip
-OUTPUT_OPTION = re.compile(r"^(?:-o|--output(?:-file|-dir)?|--out(?:-file|-dir)?)(?:=.*)?$")
+# Every spelling of an output option a formatter may take (review d55f205c.2): `-o FILE`, an attached `-oFILE` and any short cluster opening with `o`, `--output`/`--out` with `-file`/`-dir` or `file`/`dir` joined, each with or without `=FILE`. `--output-format` names a report shape, not a path.
+OUTPUT_OPTION = re.compile(r"^(?:-o.*|--out(?:put)?(?:-?(?:file|dir))?(?:=.*)?)$")
+
+# THE FORMATTER IS THE PINNED ONE, NOT ANY PROGRAM OF THAT NAME (review d55f205c.1). The first form trusted the writer's basename, so `./tools/ruff format -- $F` or a `$HOME/bin/ruff` was read as a source formatter and a compiled program at `$F` went unread while that program could write any bytes over it. Now the writer is trusted only when it IS the repository's pinned toolchain binary: a typed path, resolved against the run's directory with every symlink followed, must equal `<root>/.ci/cache/toolchain/uv-tools/bin/<name>` resolved the same way, and a bare name must be the one PATH finds, resolved to that same file. FAILS CLOSED: a run whose directory the walk cannot read, a command that sets PATH (exported, a prefix, an `env` in front, or a plain shell variable, which bash's own lookup reads), clears the environment, or defines a function, alias or `hash -p` entry of the name. `<root>` is this guard's own checkout and the session's project directory, both outside the command's reach.
+TOOLCHAIN_BIN = os.path.join(".ci", "cache", "toolchain", "uv-tools", "bin")
+GUARD_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
 
-def _installed_program(target, rec):
-    """Whether `target` is a compiled program on disk that `rec`, a write to a word the walk cannot expand, cannot have rewritten: the word is a plain argument of a SOURCE_FORMATTERS run that names no output option."""
+def _pinned_tools(name):
+    """The resolved files `<root>/TOOLCHAIN_BIN/<name>` names under this guard's checkout and the session's project directory, each an existing regular file."""
+    out = set()
+    for root in (GUARD_ROOT, _session_value("CLAUDE_PROJECT_DIR")):
+        if not root:
+            continue
+        path = os.path.realpath(os.path.join(root, TOOLCHAIN_BIN, name))
+        if os.path.isfile(path):
+            out.add(path)
+    return out
+
+
+def _pinned_formatter(run_, cmd, cwd):
+    """Is `run_` a run of the repository's pinned build of one of SOURCE_FORMATTERS?"""
+    name = run_.name
+    base = name.rsplit("/", 1)[-1]
+    if base not in SOURCE_FORMATTERS or "\0" in name:
+        return False
+    pinned = _pinned_tools(base)
+    if not pinned:
+        return False
+    if "/" in name:
+        directory = shellscan._run_directory(run_, cwd)
+        if directory is None:
+            return False
+        return os.path.realpath(os.path.join(directory, os.path.expanduser(name))) in pinned
+    if not _plain_name(name, cmd, run_):
+        return False
+    found = shutil.which(base)
+    return bool(found) and os.path.realpath(found) in pinned
+
+
+def _plain_name(name, cmd, run_=None):
+    """Is `name` a bare command word whose lookup `cmd` leaves alone: no `/` in it, and no function, alias or `hash -p` entry of it, no PATH assignment and no cleared environment anywhere in the command? A trust that reads a command by its name holds only then (review d55f205c.1 and its sweep)."""
+    if not name or "/" in name or "\0" in name:
+        return False
+    if run_ is not None and (
+        shellscan._CLEARED in run_.env or "PATH" in run_.env or "PATH" in (run_.vars or {})
+    ):
+        return False
+    return not re.search(
+        r"(?:^|[\s;&|(){}])(?:function\s+%s\b|%s\s*\(\s*\)|alias\s|hash\s+-\w*p)|\bPATH\s*\+?="
+        % (re.escape(name), re.escape(name)),
+        cmd,
+    )
+
+
+def _installed_program(target, rec, cmd, cwd):
+    """Whether `target` is a compiled program on disk that `rec`, a write to a word the walk cannot expand, cannot have rewritten: the word is a plain argument of a run of the pinned build of one of SOURCE_FORMATTERS (`_pinned_formatter`) that names no output option."""
     if rec.word_index is None:
         return False
-    if rec.run.name.rsplit("/", 1)[-1] not in SOURCE_FORMATTERS:
+    if not _pinned_formatter(rec.run, cmd, cwd):
         return False
     if any(OUTPUT_OPTION.match(word) for word in (*rec.run.argv, *(rec.run.xargv or ()))):
         return False
@@ -1080,8 +1134,10 @@ def _clause(run_):
     return _shorten(shlex.join([run_.name, *run_.argv]), 60)
 
 
-def _known_writer(run_):
-    """Does `run_` put out bytes `shellscan.writer_text` reads exactly? An `echo` or `printf` prints its own words; a `cat` or `tee` prints its stdin, which is known only when every source of it is a heredoc or here-string. `writer_text` reads a `< file` stdin as empty and a pipeline producer by its words, so `tee s.sh < f` and `curl u | tee s.sh` were recorded as known text (#30cffe10)."""
+def _known_writer(run_, cmd):
+    """Does `run_` put out bytes `shellscan.writer_text` reads exactly? An `echo` or `printf` prints its own words; a `cat` or `tee` prints its stdin, which is known only when every source of it is a heredoc or here-string. `writer_text` reads a `< file` stdin as empty and a pipeline producer by its words, so `tee s.sh < f` and `curl u | tee s.sh` were recorded as known text (#30cffe10). `shellscan.writer_text` names the writer by its basename, so a program typed by path (`./bin/printf`) or a name the command shadows is none of them (review d55f205c.1 sweep, `_plain_name`)."""
+    if not _plain_name(run_.name, cmd, run_):
+        return False
     base = shellscan._base(run_.name)
     if base in ("echo", "printf"):
         return True
@@ -1143,7 +1199,7 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
             pattern = shellscan.unknown_pattern(rec.word)
             if not any(
                 (re.fullmatch(pattern, t) or re.fullmatch(pattern, os.path.basename(t)))
-                and not _installed_program(t, rec)
+                and not _installed_program(t, rec, cmd, cwd or os.getcwd())
                 for t in targets
             ):
                 continue
@@ -1154,7 +1210,7 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
         if (
             rec.how in _KNOWN_WRITES
             and written.get(rec.path) is not None
-            and (rec.how == "copy" or _known_writer(rec.run))
+            and (rec.how == "copy" or _known_writer(rec.run, cmd))
         ):
             appended = appended or rec.append or rec.how == "append"
             continue

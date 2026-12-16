@@ -1886,7 +1886,7 @@ def _declared_defect():
 ENV = dict(os.environ, CLAUDE_PROJECT_DIR=ROOT)
 
 
-def run_guard(command, defect=None, cwd=ROOT):
+def run_guard(command, defect=None, cwd=ROOT, env=None):
     if defect is not None:
         code = BROKEN_RUNNER % (str(HOOKS.parent), str(GUARD), defect, str(GUARD))
         argv = [sys.executable, "-c", code]
@@ -1898,7 +1898,7 @@ def run_guard(command, defect=None, cwd=ROOT):
         capture_output=True,
         text=True,
         check=False,
-        env=ENV,
+        env=ENV if env is None else env,
         cwd=ROOT,
     )
     if proc.returncode not in (0, 2):
@@ -3221,51 +3221,136 @@ for exp_name, exp_cmd in EXPECTED_REFUSED:
         )
     )
 
-# 2026-12-15: AN INSTALLED TOOL RUN BY PATH IS NOT A REWRITTEN SCRIPT. A lease writer's `F="a.py b.py"; .ci/cache/toolchain/uv-tools/bin/ruff format -- $F; .ci/cache/toolchain/uv-tools/bin/ruff check -- $F` was refused (rc 2 at 28d50114c3): the unexpanded `$F` matched the ruff binary's path, read as a script the formatter may rewrite. Judged from a directory holding a compiled `ruff` (an ELF header is all the guard reads) and an executable text script, so the program is run by a relative path, as the writer ran it. A text script after the same file-list run, an in-place edit's own run of it, and a copy onto an unexpanded path stay refused.
+# 2026-12-15: AN INSTALLED TOOL RUN BY PATH IS NOT A REWRITTEN SCRIPT. A lease writer's `F="a.py b.py"; .ci/cache/toolchain/uv-tools/bin/ruff format -- $F; .ci/cache/toolchain/uv-tools/bin/ruff check -- $F` was refused (rc 2 at 28d50114c3): the unexpanded `$F` matched the ruff binary's path, read as a script the formatter may rewrite. A text script after the same file-list run, an in-place edit's own run of it, and a copy onto an unexpanded path stay refused.
+# Review d55f205c.1: the formatter is trusted only as the PINNED toolchain binary, so the rows are judged from a temp checkout whose `.ci/cache/toolchain/uv-tools/bin/ruff` is the pinned one (the session's project directory points at it, TOOL_ENV), beside a compiled `./prog` and an impostor `./tools/ruff` (an ELF header is all the guard reads). A formatter typed by any other path, or a bare name that PATH, a function or an alias moves off the pinned file, keeps the refusal.
 TOOL_DIR = tempfile.mkdtemp(prefix="guard-lease-tool-")
 atexit.register(shutil.rmtree, TOOL_DIR, True)
-pathlib.Path(TOOL_DIR, "ruff").write_bytes(b"\x7fELF\x02\x01\x01\0" + b"\0" * 56)
+TOOL_PIN = os.path.join(".ci", "cache", "toolchain", "uv-tools", "bin")
+TOOL_ELF = b"\x7fELF\x02\x01\x01\0" + b"\0" * 56
+for tool_rel in (os.path.join(TOOL_PIN, "ruff"), "prog", os.path.join("tools", "ruff")):
+    os.makedirs(os.path.dirname(os.path.join(TOOL_DIR, tool_rel)), exist_ok=True)
+    pathlib.Path(TOOL_DIR, tool_rel).write_bytes(TOOL_ELF)
+    os.chmod(os.path.join(TOOL_DIR, tool_rel), 0o700)
 pathlib.Path(TOOL_DIR, "u.sh").write_text("echo hi\n", encoding="utf-8")
-for tool_name in ("ruff", "u.sh"):
-    os.chmod(os.path.join(TOOL_DIR, tool_name), 0o700)
+os.chmod(os.path.join(TOOL_DIR, "u.sh"), 0o700)
+TOOL_ENV = dict(ENV, CLAUDE_PROJECT_DIR=TOOL_DIR)
+# PATH names the pinned directory first, so a bare `ruff` is the pinned file; IMPOSTOR_ENV names the impostor's.
+TOOL_ENV["PATH"] = os.pathsep.join((os.path.join(TOOL_DIR, TOOL_PIN), ENV.get("PATH", "")))
+IMPOSTOR_ENV = dict(TOOL_ENV)
+IMPOSTOR_ENV["PATH"] = os.pathsep.join((os.path.join(TOOL_DIR, "tools"), ENV.get("PATH", "")))
+PIN_RUFF = TOOL_PIN.replace(os.sep, "/") + "/ruff"
 TOOL_ROWS = [
     (
-        "installed tool after a file-list format",
-        'F="a.py b.py"; ./ruff format -- $F; ./ruff check -- $F',
+        "pinned tool after a file-list format",
+        'F="a.py b.py"; %s format -- $F; %s check -- $F' % (PIN_RUFF, PIN_RUFF),
         0,
+        TOOL_ENV,
     ),
-    # Review c3eb787c.1: a writer that is no source formatter can put text over the binary before it runs, so each one keeps the refusal.
+    ("compiled program after a pinned format", "%s format -- $F; ./prog" % PIN_RUFF, 0, TOOL_ENV),
+    ("compiled program after a bare pinned format", "ruff format -- $F; ./prog", 0, TOOL_ENV),
+    # Review d55f205c.1: a program that only shares the formatter's name is no formatter.
+    ("compiled program after ./tools/ruff", "./tools/ruff format -- $F; ./prog", 2, TOOL_ENV),
+    ("compiled program after $HOME/bin/ruff", "$HOME/bin/ruff format -- $F; ./prog", 2, TOOL_ENV),
+    ("compiled program after ~/bin/ruff", "~/bin/ruff format -- $F; ./prog", 2, TOOL_ENV),
+    ("bare ruff that PATH finds elsewhere", "ruff format -- $F; ./prog", 2, IMPOSTOR_ENV),
+    (
+        "bare ruff after a PATH assignment",
+        "PATH=./tools:$PATH; ruff format -- $F; ./prog",
+        2,
+        TOOL_ENV,
+    ),
+    ("bare ruff behind a PATH prefix", "PATH=./tools ruff format -- $F; ./prog", 2, TOOL_ENV),
+    (
+        "bare ruff shadowed by a function",
+        'ruff(){ cp a "$@"; }; ruff format -- $F; ./prog',
+        2,
+        TOOL_ENV,
+    ),
+    (
+        "bare ruff shadowed by an alias",
+        "alias ruff=./tools/ruff; ruff format -- $F; ./prog",
+        2,
+        TOOL_ENV,
+    ),
+    # Review c3eb787c.1: a writer that is no source formatter can put text over the binary before it runs, so the in-place edit, the tee, the truncate and a formatter's output option each keep the refusal.
     (
         "installed tool after an in-place edit of a file list",
-        "sed -i 's/a/b/' $F; ./ruff check -- $F",
+        "sed -i 's/a/b/' $F; ./prog",
         2,
+        TOOL_ENV,
     ),
-    ("installed tool after a tee onto the word", "tee -- $F < p.txt; ./ruff check -- a.py", 2),
-    ("installed tool after a truncate of the word", "truncate -s 0 $F; ./ruff check -- a.py", 2),
+    ("installed tool after a tee onto the word", "tee -- $F < p.txt; ./prog", 2, TOOL_ENV),
+    ("installed tool after a truncate of the word", "truncate -s 0 $F; ./prog", 2, TOOL_ENV),
     (
         "installed tool after a tee, then a format",
-        'tee -- $F < p.txt; F="a.py b.py"; ./ruff format -- $F; ./ruff check -- $F',
+        'tee -- $F < p.txt; F="a.py b.py"; %s format -- $F; ./prog' % PIN_RUFF,
         2,
+        TOOL_ENV,
+    ),
+    # Review c06f4735.2: the row runs the pinned ruff's `check --output-file`, a lint report written to the word, named for what it runs.
+    (
+        "installed tool after the pinned ruff's --output-file",
+        "%s check --output-file $F a.py; ./prog" % PIN_RUFF,
+        2,
+        TOOL_ENV,
+    ),
+    # Review d55f205c.2/.3: each spelling of an output option keeps the refusal.
+    (
+        "installed tool after --outfile FILE",
+        "%s format --outfile $F a.py; ./prog" % PIN_RUFF,
+        2,
+        TOOL_ENV,
     ),
     (
-        "installed tool after a formatter's output option",
-        "./ruff check --output-file $F a.py; ./ruff check -- a.py",
+        "installed tool after --outfile=FILE",
+        "%s format --outfile=$F a.py; ./prog" % PIN_RUFF,
         2,
+        TOOL_ENV,
+    ),
+    (
+        "installed tool after an attached -oFILE",
+        "%s format -o$F a.py; ./prog" % PIN_RUFF,
+        2,
+        TOOL_ENV,
+    ),
+    (
+        "installed tool after --output-dir=DIR",
+        "%s format --output-dir=$F a.py; ./prog" % PIN_RUFF,
+        2,
+        TOOL_ENV,
     ),
     (
         "text script by bash after a file-list format",
-        'F="a.py b.py"; ./ruff format -- $F; bash ./u.sh',
+        'F="a.py b.py"; %s format -- $F; bash ./u.sh' % PIN_RUFF,
         2,
+        TOOL_ENV,
     ),
     (
         "text script by path after a file-list format",
-        'F="a.py b.py"; ./ruff format -- $F; ./u.sh',
+        'F="a.py b.py"; %s format -- $F; ./u.sh' % PIN_RUFF,
         2,
+        TOOL_ENV,
     ),
-    ("a copy onto an unexpanded path then the tool", 'cp "$X" $F; ./ruff check -- a.py', 2),
+    ("a copy onto an unexpanded path then the tool", 'cp "$X" $F; ./prog', 2, TOOL_ENV),
+    # Review d55f205c.1 sweep: a writer or a feeder named by its basename is that program only when typed bare; `./tools/printf` puts out whatever it likes.
+    ("script after a bare printf", "printf 'echo hi' > s.sh; bash s.sh", 0, TOOL_ENV),
+    (
+        "script after a printf typed by path",
+        "./tools/printf 'echo hi' > s.sh; bash s.sh",
+        2,
+        TOOL_ENV,
+    ),
+    (
+        "script after a cat typed by path",
+        "./tools/cat <<'E' > s.sh\necho hi\nE\nbash s.sh",
+        2,
+        TOOL_ENV,
+    ),
+    ("stdin program after a bare echo", "echo 'print(1)' | python3", 0, TOOL_ENV),
+    ("stdin program after an echo typed by path", "./tools/echo 'print(1)' | python3", 2, TOOL_ENV),
 ]
-for tool_label, tool_cmd, tool_want in TOOL_ROWS:
-    tool_rc, _tool_err = run_guard(tool_cmd, cwd=TOOL_DIR)
+for tool_label, tool_cmd, tool_want, tool_env in TOOL_ROWS:
+    tool_rc, _tool_err = run_guard(tool_cmd, cwd=TOOL_DIR, env=tool_env)
     print(
         "installed tool: %-52s want=%d got=%d %s"
         % (tool_label, tool_want, tool_rc, "ok" if tool_rc == tool_want else "*** FAIL ***")
