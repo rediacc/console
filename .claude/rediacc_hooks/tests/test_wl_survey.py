@@ -33,7 +33,7 @@ REL = "agent/plans/PLAN-fx.md"
 HEAD = (
     "# PLAN\nStatus: approved\nOwner: d778be9d\nDepends-On: no-dep -- stands alone in this fixture\n"
     "Priority: P2 -- seed\nConcurrency: parallel\nOwns: docs/fx/**, private/account/src/fx.ts, private/renet/pkg/fx.go\n"
-    "Live-Proof: bench, hostinger -- the fixture's live-proof boxes are recorded on both\n\n## Boxes\n"
+    "Live-Proof: bench, hostinger, vm -- the fixture's live-proof boxes are recorded on all three\n\n## Boxes\n"
 )
 # One box per rule, in rule order. The ids are what the tests look rows up by.
 BOXES = {
@@ -1324,3 +1324,24 @@ def test_the_survey_bench_queue_is_the_set_the_proof_cycle_collects(tmp_path):
     drills = {r.id: r for r in model.rows if r.cls == "HAND-DRILL"}
     assert set(drills) == {"V5", "R1", "X1", "LP-benchm"}, drills
     assert {r.drill_on for r in drills.values()} == {"bench"}
+
+
+def test_a_vm_live_proof_box_is_live_vm_only_when_its_plan_declares_vm(tmp_path):
+    """`vm` is a target of the proof cycle's collector (`wl_plandeps.LIVE_TARGETS`), so a `live-proof vm` box of a plan whose `Live-Proof:` declares no vm is refused by the recorder and is a hand drill, while a plan declaring vm keeps it as LIVE-VM; the survey and `proof_cycle.collect_boxes` agree on both. Red when the survey routes a vm box without `wl_boxready.cycle_accept`."""
+    proof_cycle = syspath.import_from_ci("rediacc_ci.dev.proof_cycle")
+    plans = {
+        "vm-declared": (_AGREE_HEAD % "Live-Proof: vm -- the fleet drill proves the fixture\n")
+        + "- [ ] D1 [fleet] the drill passes on the fleet\n  Accept: live-proof vm fleet-drill\n",
+        "vm-undeclared": (
+            _AGREE_HEAD % "Live-Proof: bench -- the account smoke proves the fixture\n"
+        )
+        + "- [ ] U1 [fleet] the drill passes on the fleet\n  Accept: live-proof vm fleet-drill\n",
+    }
+    root = _plan_root(tmp_path, plans, list(plans))
+    model = _compile(root, bindings={})
+    collected = {(b.plan, b.sig) for b in proof_cycle.collect_boxes(root, ["vm"])}
+    by_id = {r.id: r for r in model.rows}
+    assert by_id["D1"].cls == "LIVE-VM", by_id["D1"]
+    assert by_id["U1"].cls == "HAND-DRILL", by_id["U1"]
+    assert {(r.plan, r.sig) for r in model.rows if r.cls == "LIVE-VM"} == collected
+    assert len(collected) == 1
