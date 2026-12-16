@@ -5941,17 +5941,17 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 8,
+      "open": 3,
+      "done": 9,
       "open_sigs": [
         "14eb66ca",
         "21276730",
-        "45753a03",
         "60106c2b"
       ],
       "done_sigs": [
         "127c8a6d",
         "357f9f0a",
+        "45753a03",
         "56d8363a",
         "7568b044",
         "83acaa51",
