@@ -375,7 +375,9 @@ export function planSteps(
       }
     // A renet Go file runs `go test` on its own package: nothing else maps it, so a renet-only unit read as NOTHING RAN.
     if (RENET_GO_RE.test(file) && exists(file)) {
-      goDirs.add(path.posix.dirname(file.replace(/\/testdata\/.*$/, '/x')).slice(RENET_DIR.length + 1) || '.');
+      goDirs.add(
+        path.posix.dirname(file.replace(/\/testdata\/.*$/, '/x')).slice(RENET_DIR.length + 1) || '.'
+      );
       continue;
     }
     if (ACCOUNT_LOCALE_RE.test(file)) {
