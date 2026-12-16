@@ -404,6 +404,8 @@ export function staleSeedFindings(
 
 export interface LaneDurations {
   refreshed_at: string | null;
+  /** ISO time of the newest completed PR-full run the refresh saw that it could read. Absent until a refresh writes it; the gate reads it offline to tell a stale file with a newer run to refresh from (red) from one with none (warning). */
+  latest_pr_full_run_at?: string | null;
   concurrency: number;
   /** MINUTES: each job's fixed cost, p90, setup through the first runner step. */
   jobs: Record<string, number>;
@@ -560,6 +562,34 @@ export function freshnessFindings(
     ];
   }
   return [];
+}
+
+/** Check 5's two outputs: `findings` fail the gate, `warnings` print and pass. */
+export interface FreshnessVerdict {
+  findings: string[];
+  warnings: string[];
+}
+
+export function freshnessVerdict(
+  durations: Pick<LaneDurations, 'refreshed_at' | 'latest_pr_full_run_at'>,
+  now: Date
+): FreshnessVerdict {
+  const strict = freshnessFindings(durations, now);
+  if (strict.length === 0) return { findings: [], warnings: [] };
+  const refreshed = Date.parse(durations.refreshed_at ?? '');
+  // Never refreshed or unparseable is a real defect. An age alone is not (LG10): the numbers are
+  // only owed a refresh once a completed PR-full run newer than them exists for it to read.
+  if (Number.isNaN(refreshed)) return { findings: strict, warnings: [] };
+  const latest = Date.parse(durations.latest_pr_full_run_at ?? '');
+  if (!Number.isNaN(latest) && latest > refreshed) return { findings: strict, warnings: [] };
+  return {
+    findings: [],
+    warnings: [
+      `${strict[0]} No completed PR-full run newer than it is recorded (latest_pr_full_run_at), so ` +
+        'there is nothing to refresh from yet and the age alone passes. Once a PR-full run exists run ' +
+        '`PYTHONPATH=.ci python3 -m rediacc_ci.ci.budget_report --refresh`.',
+    ],
+  };
 }
 
 // --------------------------------------------------------------------------- Checks 1/2/3/4: leg and unit cost ---------------------------------------------------------------------------
@@ -2745,7 +2775,9 @@ async function main(): Promise<number> {
   const addKeyed = (key: string, text: string): void => {
     findings.push({ keys: [key], text });
   };
-  add('stale-durations', freshnessFindings(durations, new Date()));
+  const freshness = freshnessVerdict(durations, new Date());
+  add('stale-durations', freshness.findings);
+  for (const w of freshness.warnings) console.error(`warning: ${w}`);
   add('expired-cap', expiredCapFindings(JOB_BUDGET_CAPS, new Date()));
   const worstLegPerLane: number[] = [];
   const priced = new Set<string>();
@@ -3921,6 +3953,53 @@ async function selftest(): Promise<number> {
           [{ job: 'j', p90Minutes: 1, timeoutMinutes: 2, ruling: 'r', expires: 'soon' }],
           new Date()
         ).length === 1,
+    },
+    {
+      name: 'MATCH: stale with no newer PR-full run recorded warns, names the refresh command and passes',
+      ok: (() => {
+        const v = freshnessVerdict(
+          { refreshed_at: '2026-11-29T00:00:00Z' },
+          new Date('2026-12-16T00:00:00Z')
+        );
+        return (
+          v.findings.length === 0 &&
+          v.warnings.some((w) => w.includes('budget_report') && w.includes('--refresh'))
+        );
+      })(),
+    },
+    {
+      name: 'FIRES: stale with a PR-full run newer than refreshed_at recorded is a finding',
+      ok: (() => {
+        const v = freshnessVerdict(
+          { refreshed_at: '2026-11-29T00:00:00Z', latest_pr_full_run_at: '2026-12-10T00:00:00Z' },
+          new Date('2026-12-16T00:00:00Z')
+        );
+        return v.findings.some((f) => f.includes('17.0 day')) && v.warnings.length === 0;
+      })(),
+    },
+    {
+      name: 'MATCH: stale with the recorded run no newer than refreshed_at warns and passes',
+      ok: (() => {
+        const v = freshnessVerdict(
+          { refreshed_at: '2026-11-29T00:00:00Z', latest_pr_full_run_at: '2026-11-28T00:00:00Z' },
+          new Date('2026-12-16T00:00:00Z')
+        );
+        return v.findings.length === 0 && v.warnings.length === 1;
+      })(),
+    },
+    {
+      name: 'MATCH: a fresh refreshed_at passes with no warning',
+      ok: (() => {
+        const v = freshnessVerdict(
+          { refreshed_at: '2026-12-15T00:00:00Z' },
+          new Date('2026-12-16T00:00:00Z')
+        );
+        return v.findings.length === 0 && v.warnings.length === 0;
+      })(),
+    },
+    {
+      name: 'FIRES: a never-refreshed file stays a finding whatever the clock rule says',
+      ok: freshnessVerdict({ refreshed_at: null }, new Date()).findings.length === 1,
     },
     // --- check 6: the pipeline estimate ------------------------------------------
     {
