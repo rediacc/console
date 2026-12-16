@@ -192,6 +192,16 @@ describe('repo secret set: the per-key fork policy (PLAN-fu-secrets FK4)', () =>
     });
   });
 
+  it('refuses --test-value - under another policy before reading stdin (ff9781c5.1)', async () => {
+    readStdinValue.mockResolvedValue('fake-from-stdin');
+    await expect(run([...SET, '--fork', 'placeholder', '--test-value', '-'])).rejects.toThrow(
+      /test-value/
+    );
+    await expect(run([...SET, '--test-value', '-'])).rejects.toThrow(/test-value/);
+    expect(readStdinValue).not.toHaveBeenCalled();
+    expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
+  });
+
   it('refuses stdin on both --value and --test-value', async () => {
     const args = SET.map((a) => (a === 'live-value' ? '-' : a));
     await expect(run([...args, '--fork', 'test-value', '--test-value', '-'])).rejects.toThrow(

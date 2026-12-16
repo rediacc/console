@@ -29,9 +29,10 @@ vi.mock('../../services/config/config-resources.js', () => ({
 const mockReadRepositorySecret = vi.hoisted(() => vi.fn());
 const mockWriteRepositorySecret = vi.hoisted(() => vi.fn());
 const mockDeleteRepositorySecret = vi.hoisted(() => vi.fn());
+const mockListRepositorySecretKeyModes = vi.hoisted(() => vi.fn(() => [] as unknown[]));
 vi.mock('../../services/repo/repo-secrets-store.js', () => ({
   readRepositorySecret: mockReadRepositorySecret,
-  listRepositorySecretKeyModes: vi.fn(() => []),
+  listRepositorySecretKeyModes: mockListRepositorySecretKeyModes,
   writeRepositorySecret: mockWriteRepositorySecret,
   deleteRepositorySecret: mockDeleteRepositorySecret,
 }));
@@ -39,7 +40,12 @@ vi.mock('../../services/repo/repo-secrets-store.js', () => ({
 const mockPrint = vi.hoisted(() => vi.fn());
 const mockSuccess = vi.hoisted(() => vi.fn());
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { print: mockPrint, info: vi.fn(), warn: vi.fn(), success: mockSuccess },
+  outputService: {
+    print: mockPrint,
+    info: vi.fn(),
+    warn: vi.fn(),
+    success: mockSuccess,
+  },
 }));
 
 // A --rotate-secret acknowledgement counts only for a human at an interactive terminal.
@@ -96,7 +102,10 @@ function config(secrets: Record<string, { mode: string; value: string }>) {
     version: 4,
     resources: {
       repositories: {
-        app: { grand: 'latest', tags: { latest: { repositoryGuid: 'g-1', secrets } } },
+        app: {
+          grand: 'latest',
+          tags: { latest: { repositoryGuid: 'g-1', secrets } },
+        },
       },
     },
   };
@@ -356,5 +365,46 @@ describe('rdc repo secret per-key audit event', () => {
     }
     // The table run prints the success line only, never the event object.
     expect(printedEvents()).toHaveLength(1);
+  });
+
+  it('list names the fork policy and the last change of each key from the audit log, never usedBy or a value', async () => {
+    mockGetRepository.mockResolvedValue({});
+    mockReadRepositorySecret.mockReturnValue(undefined);
+    mockGetCurrent.mockResolvedValue(config({}));
+    await run([
+      'repo',
+      'secret',
+      'set',
+      'app',
+      '--key',
+      'DB_PASSWORD',
+      '--value',
+      OLD_VALUE,
+      '--current',
+      '',
+    ]);
+    const logged = JSON.parse(auditText().trim().split('\n')[0] ?? '{}') as {
+      ts: string;
+    };
+
+    mockListRepositorySecretKeyModes.mockReturnValue([
+      { key: 'DB_PASSWORD', mode: 'file', fork: 'placeholder' },
+      { key: 'NEVER_CHANGED', mode: 'env', fork: 'none' },
+    ]);
+    mockPrint.mockClear();
+    await run(['repo', 'secret', 'list', 'app']);
+    expect(mockPrint.mock.calls[0]?.[0]).toEqual({
+      repository: 'app:latest',
+      secrets: [
+        {
+          key: 'DB_PASSWORD',
+          mode: 'file',
+          fork: 'placeholder',
+          lastChanged: logged.ts,
+        },
+        { key: 'NEVER_CHANGED', mode: 'env', fork: 'none' },
+      ],
+    });
+    expect(JSON.stringify(mockPrint.mock.calls)).not.toContain(OLD_VALUE);
   });
 });

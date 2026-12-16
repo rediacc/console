@@ -114,6 +114,26 @@ function nextSecretChange(configId: string | undefined, pointer: string): number
   return prior + 1;
 }
 
+/** The timestamp of each key's latest recorded change (set, rotation or unset), by pointer, for one config. */
+function lastChangedByPointer(configId: string | undefined): Map<string, string> {
+  const latest = new Map<string, string>();
+  try {
+    const log = `${auditDir()}/audit.log.jsonl`;
+    for (const entry of [...readAuditLog(`${log}.1`), ...readAuditLog(log)]) {
+      if (
+        entry.configId === configId &&
+        SECRET_CHANGE_COMMANDS.has(entry.command) &&
+        SECRET_CHANGE_OUTCOMES.has(entry.outcome)
+      ) {
+        for (const path of entry.paths) latest.set(path, entry.ts);
+      }
+    }
+  } catch {
+    /* an unreadable log leaves the field out; the listing never fails on it */
+  }
+  return latest;
+}
+
 /**
  * Record one change of one key (PLAN-fu-secrets FK3, ruling F11): the audit row, then the per-key event with the key
  * name and its change counter. The event is built through the shared strict schema, so no value or digest can ride
@@ -145,6 +165,8 @@ function splitRepoKey(repoKey: string): { repository: string; tag: string } {
     ? { repository: repoKey, tag: 'latest' }
     : { repository: repoKey.slice(0, colon), tag: repoKey.slice(colon + 1) };
 }
+
+const TEST_VALUE_POLICY_MESSAGE = 'A test value is only kept under --fork test-value.';
 
 interface SecretGetOptions {
   key: string;
@@ -258,7 +280,14 @@ async function handleSecretList(ref: string): Promise<void> {
   const entries = listRepositorySecretKeyModes(await configService.getRepository(repoKey));
   const format = getOutputFormat();
   if (format !== 'table') {
-    outputService.print({ repository: repoKey, secrets: entries }, format);
+    // `fork` comes from the store, `lastChanged` from the audit log's last change of the key. No source holds which
+    // services read a key (the store has no consumer link), so `usedBy` is not reported rather than invented.
+    const changed = lastChangedByPointer((await configService.getCurrent())?.id);
+    const secrets = entries.map((entry) => {
+      const lastChanged = changed.get(buildSecretPointer(repoKey, entry.key));
+      return lastChanged === undefined ? entry : { ...entry, lastChanged };
+    });
+    outputService.print({ repository: repoKey, secrets }, format);
     return;
   }
   if (entries.length === 0) {
@@ -329,7 +358,7 @@ function secretEntryFromOptions(
   };
   // A test value is kept only under the test-value policy (the schema leaves it alone, `forkSecrets` ignores it).
   if (options.testValue !== undefined && options.fork !== 'test-value') {
-    throw new ValidationError('A test value is only kept under --fork test-value.');
+    throw new ValidationError(TEST_VALUE_POLICY_MESSAGE);
   }
   const parsed = SecretEntrySchema.safeParse(entry);
   if (!parsed.success)
@@ -337,7 +366,8 @@ function secretEntryFromOptions(
   return entry;
 }
 
-async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<void> {
+/** The refusals that need no stdin and no config: all run before anything is read. */
+function assertSetOptions(options: SecretSetOptions): void {
   if (options.current !== undefined && options.rotateSecret) {
     throw new ValidationError(t('errors.repo.secret.mutuallyExclusive'));
   }
@@ -346,6 +376,14 @@ async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<
   if (stdinUses.length > 1) {
     throw new ValidationError(t('errors.repo.secret.stdinTwice'));
   }
+  // A test value rides only under the test-value policy: refuse before stdin is read for it (ff9781c5.1).
+  if (options.testValue !== undefined && options.fork !== 'test-value') {
+    throw new ValidationError(TEST_VALUE_POLICY_MESSAGE);
+  }
+}
+
+async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<void> {
+  assertSetOptions(options);
 
   // Mutating verb: resolve through the addressing model without readOnly.
   const { repoKey } = await resolveSecretRepoKey(ref);
