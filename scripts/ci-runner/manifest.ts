@@ -7411,7 +7411,6 @@ export const GATES: readonly GateSpec[] = [
       '.ci/rediacc_ci/quality/git_op_conditionals.py',
       '.ci/scripts/**',
       '.claude/**',
-      '.gitignore',
     ],
     lists: ['', '.ci', '.ci/rediacc_ci', '.ci/rediacc_ci/quality'],
     names: [
@@ -7724,6 +7723,7 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     // The defect lives in PROSE agents copy, so the trigger set is the prose, not the code: every instruction surface that has ever carried the loop.
     paths: [
+      '.ci/config/proof-tiers.json',
       '.ci/config/well-known.env',
       '.ci/rediacc_ci/__init__.py',
       '.ci/rediacc_ci/ci/ci_diagnose.py',
@@ -7771,6 +7771,7 @@ export const GATES: readonly GateSpec[] = [
       '.ci/scripts/ci',
       '.ci/scripts/quality/lib',
       '.claude',
+      '.claude/hooks',
       '.claude/hooks/stop',
       '.claude/rediacc_hooks',
     ],

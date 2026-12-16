@@ -7648,8 +7648,7 @@
       ".ci/rediacc_ci/quality/gate_args.py",
       ".ci/rediacc_ci/quality/git_op_conditionals.py",
       ".ci/scripts/**",
-      ".claude/**",
-      ".gitignore"
+      ".claude/**"
     ],
     "lists": [
       "",
@@ -7995,6 +7994,7 @@
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.ci_watch_recipe",
     "gate": true,
     "paths": [
+      ".ci/config/proof-tiers.json",
       ".ci/config/well-known.env",
       ".ci/rediacc_ci/__init__.py",
       ".ci/rediacc_ci/ci/ci_diagnose.py",
@@ -8042,6 +8042,7 @@
       ".ci/scripts/ci",
       ".ci/scripts/quality/lib",
       ".claude",
+      ".claude/hooks",
       ".claude/hooks/stop",
       ".claude/rediacc_hooks"
     ],
