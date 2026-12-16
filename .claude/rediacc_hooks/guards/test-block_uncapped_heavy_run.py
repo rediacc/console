@@ -136,6 +136,27 @@ ROWS: list[Any] = [
         "python3 .ci/rediacc_ci/dev/lease_weight.py /ROOT pytest -q",
         True,
     ),
+    (
+        "the wrapper without --heavy from the dot root",
+        "python3 .ci/rediacc_ci/dev/lease_weight.py . pytest -q",
+        True,
+    ),
+    # A copy at the wrapper's path suffix outside this tree's root is no cap: only the tree's own wrapper file is trusted.
+    (
+        "a planted wrapper path outside the tree root",
+        "python3 /ROOT/packages/cli/.ci/rediacc_ci/dev/lease_weight.py --heavy . pytest -q",
+        True,
+    ),
+    (
+        "a planted wrapper run by path",
+        "/ROOT/private/renet/.ci/rediacc_ci/dev/lease_weight.py --heavy /ROOT npx vitest run",
+        True,
+    ),
+    (
+        "the tree's wrapper by absolute path",
+        "python3 /ROOT/.ci/rediacc_ci/dev/lease_weight.py --heavy . pytest -q",
+        False,
+    ),
     ("tsc --version", "npx tsc --version", False),
     ("vitest --help", "npx vitest --help", False),
     ("gen-docs", "npx tsx scripts/gen/gen-docs.ts --write", False),
