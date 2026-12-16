@@ -321,3 +321,40 @@ def test_a_red_ingest_entry_without_a_parseable_time_follows_the_workers_rule():
     assert oh.recompute_verdict(doc, {}, NOW) == oh.RED
     doc["ingest"][0]["at"] = oh.iso(NOW)
     assert oh.recompute_verdict(doc, limited, NOW) == oh.RED
+
+
+def _red_ingest_doc():
+    return {
+        "verdict": "red",
+        "last_cron_at": oh.iso(NOW),
+        "probes": [],
+        "ingest": [
+            {
+                "source": "local-fresh",
+                "state": "red",
+                "at": oh.iso(NOW - datetime.timedelta(hours=1)),
+            },
+            {
+                "source": "local-stale",
+                "state": "red",
+                "at": oh.iso(NOW - datetime.timedelta(days=9)),
+            },
+        ],
+    }
+
+
+def test_judge_status_lists_only_fresh_red_ingest_entries():
+    cfg = {"ingest": {"max_age_h": {"local-*": 24}}}
+    got = oh.judge_status(_red_ingest_doc(), NOW, 30, cfg)
+    assert "ingest:local-fresh" in got["keys"]
+    assert "ingest:local-stale" not in got["keys"]
+    assert not any("local-stale" in r for r in got["reasons"])
+
+
+def test_judge_status_lists_a_fresh_red_ingest_entry_alone():
+    cfg = {"ingest": {"max_age_h": {"local-*": 24}}}
+    doc = _red_ingest_doc()
+    doc["ingest"] = doc["ingest"][:1]
+    got = oh.judge_status(doc, NOW, 30, cfg)
+    assert got["keys"] == ["ingest:local-fresh"]
+    assert got["rc"] == 1

@@ -690,8 +690,10 @@ def _key_part(value: object) -> str:
     return re.sub(r"[^A-Za-z0-9._@#-]", "_", str(value or "unnamed"))[:120]
 
 
-def judge_status(doc: object, now: datetime.datetime, limit_min: float) -> dict:
-    """{rc, reasons, last_cron_at, cron_age_min, verdict} for one `/v1/status` answer."""
+def judge_status(
+    doc: object, now: datetime.datetime, limit_min: float, cfg: dict | None = None
+) -> dict:
+    """{rc, reasons, last_cron_at, cron_age_min, verdict} for one `/v1/status` answer; a red ingest entry is listed only while `red_ingest_counts` holds for it."""
     if not isinstance(doc, dict):
         return {
             "rc": 2,
@@ -720,16 +722,19 @@ def judge_status(doc: object, now: datetime.datetime, limit_min: float) -> dict:
             rc = 1
     if verdict == "red":
         rc = 1
+        red_ingest = [
+            e
+            for e in doc.get("ingest") or []
+            if isinstance(e, dict)
+            and e.get("state") == "red"
+            and red_ingest_counts(e, cfg or {}, now)
+        ]
         keys.extend(
             "probe:%s" % _key_part(p.get("probe"))
             for p in doc.get("probes") or []
             if isinstance(p, dict) and p.get("state") == "red"
         )
-        keys.extend(
-            "ingest:%s" % _key_part(e.get("source"))
-            for e in doc.get("ingest") or []
-            if isinstance(e, dict) and e.get("state") == "red"
-        )
+        keys.extend("ingest:%s" % _key_part(e.get("source")) for e in red_ingest)
         reasons.extend(
             "probe %s red since %s: %s"
             % (p.get("probe"), p.get("since") or "?", _trim(str(p.get("detail") or ""), 160))
@@ -739,8 +744,7 @@ def judge_status(doc: object, now: datetime.datetime, limit_min: float) -> dict:
         reasons.extend(
             "ingest %s red at %s: %s"
             % (e.get("source"), e.get("at") or "?", _trim(str(e.get("detail") or ""), 160))
-            for e in doc.get("ingest") or []
-            if isinstance(e, dict) and e.get("state") == "red"
+            for e in red_ingest
         )
         if not any(r.startswith(("probe ", "ingest ")) for r in reasons):
             reasons.append("verdict red")
@@ -889,6 +893,13 @@ def ingest_max_age_h(source: str, cfg: dict) -> float | None:
     return float(table["default"]) if "default" in table else None
 
 
+def red_ingest_counts(entry: dict, cfg: dict, now: datetime.datetime) -> bool:
+    """True when a red ingest entry still decides the verdict: no `ingest.max_age_h` limit applies to its source, or its `at` is within that limit (a missing or unparseable `at` is not fresh when a limit applies)."""
+    at = parse_iso(entry.get("at"))
+    limit = ingest_max_age_h(str(entry.get("source") or ""), cfg)
+    return limit is None or (at is not None and (now - at).total_seconds() <= limit * 3600)
+
+
 def recompute_verdict(doc: dict, cfg: dict, now: datetime.datetime) -> str:
     """The Worker's verdict rule (workers/ops-health/src/state.ts `verdict`) over the probes as the refresh has edited them: red when a probe is red or a FRESH ingest entry is red (an entry older than its `max_age_h` is ignored, and an unknown entry never decides); unknown when no cron ran, the last one is stale, there are no probes or one is unknown; green otherwise. A red entry counts as fresh when no `ingest.max_age_h` limit applies to its source (no table, or the table names neither the source nor a default); one with a missing or unparseable `at` is not fresh, as in the Worker (state.ts `ingestFresh`) when a limit applies."""
     probes = [p for p in doc.get("probes") or [] if isinstance(p, dict)]
@@ -897,9 +908,7 @@ def recompute_verdict(doc: dict, cfg: dict, now: datetime.datetime) -> str:
     for entry in doc.get("ingest") or []:
         if not isinstance(entry, dict) or entry.get("state") != RED:
             continue
-        at = parse_iso(entry.get("at"))
-        limit = ingest_max_age_h(str(entry.get("source") or ""), cfg)
-        if limit is None or (at is not None and (now - at).total_seconds() <= limit * 3600):
+        if red_ingest_counts(entry, cfg, now):
             return RED
     last = parse_iso(doc.get("last_cron_at"))
     if last is None or (now - last).total_seconds() > stale_min(cfg) * 60:
@@ -981,7 +990,7 @@ def offbox_check(
         }
     if isinstance(doc, dict):
         refresh_tls_probes(doc, cfg, now, handshake)
-    judged = judge_status(doc, now, stale_min(cfg))
+    judged = judge_status(doc, now, stale_min(cfg), cfg)
     reasons = list(judged["reasons"])
     keys = list(judged["keys"])
     rc = judged["rc"]
