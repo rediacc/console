@@ -1005,26 +1005,24 @@ def _mask_file_names(text):
 _KNOWN_WRITES = frozenset(("redirect", "append", "tee", "copy"))
 _NOT_REWRITES = frozenset(("unread", "remove"))
 
-# AN INSTALLED TOOL RUN BY PATH IS NOT A SCRIPT A FILE-LIST WRITE PRODUCES (2026-12-15). `F="a.py b.py"; .ci/cache/toolchain/uv-tools/bin/ruff format -- $F; .ci/cache/toolchain/uv-tools/bin/ruff check -- $F` was refused as a rewrite: `$F` is a word the walk cannot expand, its pattern matches every path, so the second run's program, the ruff binary, read as a file the formatter may have rewritten. A compiled program on disk is skipped for such a word when the word is an argument (not a redirect target, whose stdout bytes can be anything) of a run that is not one of BYTE_PLACERS, the tools that put arbitrary bytes at a path they are handed. `cat > x.sh <<EOF ...; bash x.sh` and `sed -i ... "$F"; ./x.sh` with a text script are untouched: the exemption reads only a target whose first bytes are a compiled program's (`_binary`).
-BYTE_PLACERS = frozenset(
+# AN INSTALLED TOOL RUN BY PATH IS NOT A SCRIPT A FILE-LIST FORMAT PRODUCES (2026-12-15). `F="a.py b.py"; .ci/cache/toolchain/uv-tools/bin/ruff format -- $F; .ci/cache/toolchain/uv-tools/bin/ruff check -- $F` was refused as a rewrite: `$F` is a word the walk cannot expand, its pattern matches every path, so the second run's program, the ruff binary, read as a file the formatter may have rewritten.
+# THE EXEMPTION NAMES ITS WRITERS, IT DOES NOT NAME THE DANGEROUS ONES (review c3eb787c.1). The first form skipped a compiled program for any writer outside a list of byte placers, so `tee -- $F < payload`, `sed -i ... $F` or `truncate -s0 $F` could put text over the binary and its later run went unread: the bytes the hook reads are the disk's before the command runs. Now a compiled program on disk is skipped only for a write by one of SOURCE_FORMATTERS, handed the word as a plain argument (not a redirect target, not the value of an output option). A formatter rewrites a file only when it parses as its own language, which a compiled program never does, so it cannot put new bytes at that path. Every other writer of the word, a redirect, `tee`, an in-place edit, `truncate`, `dd`, a copy, keeps the refusal, and each earlier clause is judged on its own record, so one such clause anywhere before the run refuses it.
+SOURCE_FORMATTERS = frozenset(
     (
-        "cp", "mv", "install", "ln", "rsync", "dd", "scp", "curl", "wget", "tar", "bsdtar",
-        "unzip", "cpio", "gzip", "gunzip", "zcat", "bzip2", "bunzip2", "xz", "unxz", "zstd",
-        "unzstd", "7z", "objcopy", "strip", "patchelf", "cc", "gcc", "g++", "clang", "ld",
-        "go", "cargo", "rustc", "tcc", "xargs", "env", "sudo", "nohup", "time", "timeout",
-        "exec", "eval", "command", "builtin",
+        "ruff", "black", "isort", "yapf", "autopep8", "prettier", "biome", "gofmt",
+        "goimports", "rustfmt", "shfmt", "clang-format",
     )
 )  # fmt: skip
+OUTPUT_OPTION = re.compile(r"^(?:-o|--output(?:-file|-dir)?|--out(?:-file|-dir)?)(?:=.*)?$")
 
 
 def _installed_program(target, rec):
-    """Whether `target` is a compiled program on disk that `rec`, a write to a word the walk cannot expand, does not place: the word is an argument of a run that is no byte placer, shell or interpreter."""
+    """Whether `target` is a compiled program on disk that `rec`, a write to a word the walk cannot expand, cannot have rewritten: the word is a plain argument of a SOURCE_FORMATTERS run that names no output option."""
     if rec.word_index is None:
         return False
-    base = rec.run.name.rsplit("/", 1)[-1]
-    if base in BYTE_PLACERS or base.startswith(
-        (*shellscan.SHELL_NAMES, *shellscan.INTERPRETER_NAMES)
-    ):
+    if rec.run.name.rsplit("/", 1)[-1] not in SOURCE_FORMATTERS:
+        return False
+    if any(OUTPUT_OPTION.match(word) for word in (*rec.run.argv, *(rec.run.xargv or ()))):
         return False
     try:
         if not os.path.isfile(target):
