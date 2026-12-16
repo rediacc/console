@@ -246,10 +246,10 @@ def test_a_live_proof_vm_accept_stays_live_vm(root):
     assert sigs["V1"] in {s for _o, _p, s in model.targets["vm"]["queue"]}
 
 
-def test_a_vm_accept_is_live_vm_whether_or_not_the_plan_declares_vm(root):
-    """`vm` is the cycle's vm:check lane, not a recorder target, so the Live-Proof declaration rule of `cycle_accept` never demotes a vm box (4be1d90820, 63204bcc29): the fixture plan declares bench and hostinger only, and V1 stays LIVE-VM."""
+def test_a_vm_accept_is_live_vm_when_the_plan_declares_vm(root):
+    """`proof_cycle.collect_boxes` applies `cycle_accept` to vm like every recorder target, so a vm box is LIVE-VM under a plan whose Live-Proof: declares vm (the fixture declares bench, hostinger and vm); the undeclared case is test_a_vm_live_proof_box_is_live_vm_only_when_its_plan_declares_vm."""
     model, sigs = _vm_model(root)
-    assert "Live-Proof: bench, hostinger" in HEAD
+    assert "Live-Proof: bench, hostinger, vm" in HEAD
     row = _row(model, "V1", sigs)
     assert (row.cls, row.target) == ("LIVE-VM", "vm"), row
 

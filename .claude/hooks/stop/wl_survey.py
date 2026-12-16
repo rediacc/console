@@ -56,8 +56,6 @@ TIME = "TIME"
 OPERATOR = "OPERATOR"
 UNSURE = "UNSURE"
 LIVE_PREFIX = "LIVE-"
-# The ops-VM target: a plan may declare it and a box may accept `live-proof vm <check>`, but the proof cycle runs vm as its vm:check lane (`proof_cycle.live_targets` drops it), so the recorder rule `cycle_accept` never applies to it.
-VM_LANE = "vm"
 # The live targets in the order `wl_writersnow.LIVE_TARGETS` lists them, restated so the module's constants need no import; `test_wl_survey` holds RUNNER_TARGET equal to the runner ids.
 TARGETS = ("bench", "hostinger", "vm", "prod")
 LIVE_CLASSES = tuple(LIVE_PREFIX + t.upper() for t in TARGETS)
@@ -699,7 +697,7 @@ class _Compiler:
         route = self.D.box_github_wait(box.block, (), tuple(RUNNER_TARGET)).route
         routed, why = accept_route(box.block, route)
         target = routed[len(LIVE_PREFIX) :].lower() if routed in LIVE_CLASSES else ""
-        if target in self.D.LIVE_TARGETS and target != VM_LANE:
+        if target in self.D.LIVE_TARGETS:
             try:
                 accept, gap = self.B.cycle_accept(box.text, box.line)
             except ImportError as exc:
