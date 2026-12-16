@@ -622,7 +622,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-page-docs.md` | approved | 131 | 1 | 18 | 21549 |
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 98 | 0 | 13 | 20126 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 38 | 0 | 3 | 4386 |
-| `agent/plans/PLAN-portal-analytics.md` | superseded | 64 | 10 | 0 | 14087 |
+| `agent/plans/PLAN-portal-analytics.md` | superseded | 73 | 10 | 0 | 15509 |
 | `agent/plans/PLAN-portal-shell.md` | approved | 62 | 0 | 8 | 19625 |
 | `agent/plans/PLAN-post-quantum.md` | approved | 197 | 26 | 2 | 46705 |
 | `agent/plans/PLAN-pr-loop-single-source.md` | approved | 188 | 2 | 7 | 32280 |
