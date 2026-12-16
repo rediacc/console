@@ -145,11 +145,12 @@ def test_the_relocation_landed_and_the_old_context_is_gone(gate):
             "%s/Dockerfile does not exist -- the wrapper builds this directory by name"
             % TTS_CONTEXT
         )
-    if not (ROOT / TTS_CONTEXT / "generative-pyproject.toml").is_file():
-        gate.log_fail(
-            "%s/generative-pyproject.toml does not exist -- the Dockerfile COPYs it by name"
-            % TTS_CONTEXT
-        )
+    # The wrapper's content-hash tag reads both by name too, so a missing one breaks --print-tag as well as the build.
+    for name in ("generative-pyproject.toml", "tts-lock.txt"):
+        if not (ROOT / TTS_CONTEXT / name).is_file():
+            gate.log_fail(
+                "%s/%s does not exist -- the Dockerfile COPYs it by name" % (TTS_CONTEXT, name)
+            )
 
     # THE OLD CONTEXT MUST BE GONE, not merely unused. Two build contexts, one of them stale, is how a session spends an hour wondering why an edited Dockerfile changed nothing about the image.
     if (ROOT / ".ci" / "docker" / "tts").exists():

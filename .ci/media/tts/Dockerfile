@@ -52,28 +52,26 @@ RUN set -eu; \
 # supplies only SOURCE. That is what makes the container the unit of portability rather
 # than a GPU-capable shell that still needs the host to be correct.
 ENV VIRTUAL_ENV=/opt/venv PATH=/opt/venv/bin:$PATH
-RUN python3 -m venv "$VIRTUAL_ENV" && pip install --no-cache-dir --upgrade pip
+RUN python3 -m venv "$VIRTUAL_ENV" && pip install --no-cache-dir "pip==26.3.1"
 
+# THE STACK IS A LOCK, INSTALLED WITHOUT RESOLVING. tts-lock.txt is the exact package set
+# of the image the English batch narrates with (its header says where every version comes
+# from and why a resolve, even a constrained one, cannot produce it). --no-deps makes the
+# install a copy of that list: no backtracking, and no version that was not in it.
+#
+# The project itself goes in last, also --no-deps, and then its OWN requirements (the
+# base list and the [tts] extra) are checked against what got installed, so a pyproject
+# pin that drifts from the lock fails the build instead of passing unnoticed. qwen-tts is
+# in the lock (0.1.1, the legacy engine); installing it in a second resolve is what used to
+# drag transformers to 4.57.3.
+COPY tts-lock.txt /tmp/tts-lock.txt
 COPY generative-pyproject.toml /tmp/gen/pyproject.toml
-# SEQUENTIALLY, not in one pip invocation. Installing the package and qwen-tts together
-# makes pip resolve them JOINTLY and it fails: "Cannot install None, qwen-tts==0.0.2,
-# rediacc-generative and rediacc-generative[tts]==0.2.0 because these package versions
-# have conflicting dependencies". Measured 2026-08-27. The host run.sh has always done
-# these as separate commands and lands qwen-tts 0.1.1; this mirrors that order.
 RUN mkdir -p /tmp/gen/src/tutorial_tts && touch /tmp/gen/src/tutorial_tts/__init__.py \
-    && pip install --no-cache-dir "/tmp/gen[tts]" \
-    && pip install --no-cache-dir qwen-tts \
-    && rm -rf /tmp/gen
-
-# THE KNOWN-GOOD STACK, LAST, so nothing installed above can move it. Measured 2026-12-15:
-# an unpinned build resolved voxcpm 1.5.0 (cannot load VoxCPM2) and a transformers that
-# qwen_asr's Qwen3ASRModel does not import under. These four are the versions of the
-# working narration image; qwen-tts 0.1.1 declares transformers==4.57.3 and pip reports
-# that conflict, which is expected: qwen-tts backs only the legacy engine and imports
-# fine on 4.57.6. A change here changes the launcher's content-hash tag, so the next
-# narration run rebuilds instead of using a stale image.
-RUN pip install --no-cache-dir "voxcpm>=2.0.3,<3" "transformers==4.57.6" \
-      "tokenizers==0.22.2" "huggingface-hub==0.36.2"
+    && pip install --no-cache-dir --no-deps -r /tmp/tts-lock.txt \
+    && pip install --no-cache-dir --no-deps "/tmp/gen" \
+    && python3 -c "import importlib.metadata as m; from packaging.requirements import Requirement; reqs = [Requirement(r) for r in m.requires('rediacc-generative')]; bad = [f'{r} (installed {m.version(r.name)})' for r in reqs if (r.marker is None or r.marker.evaluate({'extra': 'tts'})) and not r.specifier.contains(m.version(r.name), prereleases=True)]; assert not bad, bad; print('pyproject [tts] agrees with tts-lock.txt')" \
+    && rm -rf /tmp/gen /tmp/tts-lock.txt \
+    && (pip check || true)
 
 # English narrates on Ming-3.0-tts (UK_Charlotte). Its runtime is a git repository, not a
 # package, so the pin is the commit; transformers stays 4.57.6 (qwen_asr needs it in the

@@ -41,9 +41,9 @@
 # where plain HTTPS did not); every other HF_* variable is forwarded, except HF_HOME,
 # which is this wrapper's to set.
 #
-# THE IMAGE TAG IS A CONTENT HASH of .ci/media/tts/Dockerfile and
-# generative-pyproject.toml, so editing either one rebuilds on the next run instead of
-# reusing a stale image. `--print-tag` prints the tag and exits (pre-flight compares it).
+# THE IMAGE TAG IS A CONTENT HASH of .ci/media/tts/Dockerfile, generative-pyproject.toml
+# and tts-lock.txt (the exact Python stack the image installs), so editing any one of them
+# rebuilds on the next run instead of reusing a stale image. `--print-tag` prints the tag and exits (pre-flight compares it).
 # The build is also tagged rediacc/tts:local, the name older tooling uses.
 #
 #   REDIACC_NO_DOCKER=1   run on the host instead
@@ -75,7 +75,7 @@ CONTEXT="$ROOT/.ci/media/tts"
 image_tag() {
     # shellcheck source=../portable.sh
     . "$ROOT/.ci/media/portable.sh"
-    printf 'rediacc/tts:%s\n' "$(cd "$CONTEXT" && "${MEDIA_SHA256[@]}" Dockerfile generative-pyproject.toml | "${MEDIA_SHA256[@]}" | cut -c1-12)"
+    printf 'rediacc/tts:%s\n' "$(cd "$CONTEXT" && "${MEDIA_SHA256[@]}" Dockerfile generative-pyproject.toml tts-lock.txt | "${MEDIA_SHA256[@]}" | cut -c1-12)"
 }
 LOCK_DIR="${MEDIA_GPU_LOCK_DIR:-/var/tmp/rediacc-gpu}"
 TTS_MODELS=("${VOXCPM_MODEL_ID:-openbmb/VoxCPM2}" "${QWEN_ASR_MODEL_ID:-Qwen/Qwen3-ASR-1.7B}"
@@ -149,7 +149,7 @@ fi
 [ -n "${HF_HUB_DISABLE_XET+x}" ] || HF_ENV+=(-e HF_HUB_DISABLE_XET=1)
 
 docker image inspect "$IMAGE" >/dev/null 2>&1 || {
-    echo "building $IMAGE (the Dockerfile or generative-pyproject.toml changed; several GB)" >&2
+    echo "building $IMAGE (the Dockerfile, generative-pyproject.toml or tts-lock.txt changed; several GB)" >&2
     docker build -t "$IMAGE" -t rediacc/tts:local "$CONTEXT"
 }
 
