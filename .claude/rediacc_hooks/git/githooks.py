@@ -227,7 +227,8 @@ def commit_msg(argv: list[str]) -> int:
             )
     return (
         lease_trailer_block_refusal(msg, repo)
-        or pr_task_refusal(msg, repo, branch)
+        or lease_pr_task_refusal(msg, repo)
+        or main_checkout_pr_task_refusal(msg, repo, branch)
         or lease_plan_box_refusal(msg, repo)
         or lease_owns_reported_refusal(msg, repo)
         or lease_message_paths_refusal(msg, repo, paths)
@@ -366,10 +367,16 @@ def lease_pr_task_refusal(msg: str, repo: str) -> int:
     return 0
 
 
-def _main_checkout_pr_task_refusal(msg: str, repo: str, branch: str) -> int:
+def main_checkout_pr_task_refusal(msg: str, repo: str, branch: str) -> int:
     """An undeclared `PR-TASK:` id on a branch of a checkout that declares epics, refused with the lease arm's own text (worklist #dca1e56b). Three commits on 1121-1 carried `PR-TASK: 7aa9c2ed`, a worklist item id: the pre-bash guard never saw them, since a review commit and a land step commit from a subprocess, and this hook judged the id only in a lease. A missing trailer stays the pre-bash guard's business here, and `main` stays with `hotfix_ok`. A repository with no epic set (a submodule, a throwaway fixture) is not judged, as in the lease arm."""
     if not repo or not branch or branch == "main" or cp.lease_root(repo):
         return 0
+    root = pathlib.Path(repo)
+    if not (
+        (root / "agent" / "worklist" / "epics.jsonl").is_file()
+        or (root / "agent" / "pr" / ("%s.md" % branch.replace("/", "-"))).is_file()
+    ):
+        return 0  # no epic set to judge against, and a fixture world copying only the hooks has no guard package to load
     guard = _untagged_guard()
     found = guard.trailer_id(msg)
     if not found:
@@ -381,11 +388,6 @@ def _main_checkout_pr_task_refusal(msg: str, repo: str, branch: str) -> int:
     return _refuse(
         "this commit in %s names no declared epic.\n%s%s\n" % (repo, guard.NO_EPIC % found, menu)
     )
-
-
-def pr_task_refusal(msg: str, repo: str, branch: str) -> int:
-    """The `PR-TASK:` epic check of every commit: the lease arm in a lease tree, the main-checkout arm elsewhere."""
-    return lease_pr_task_refusal(msg, repo) or _main_checkout_pr_task_refusal(msg, repo, branch)
 
 
 # A LEASE COMMIT NAMES THE PLAN BOX IT SERVES (agent/plans/PLAN-tick-tracking.md, box T3). `land` refuses a lease commit without a valid `Plan-Box:` trailer (T2); this hook refuses the same message at commit time, so the writer fixes it in its own lease before the lead reads it. The grammar is read in process from `wl_planbox.py`, loaded by file. The tree checks (the plan exists, the box is open, the clause is defined) import the worklist's plan modules, so they run as `<this hook's interpreter, sys.executable> wl_planbox.py check --root <main checkout>`, a process whose own directory resolves those imports with no `sys.path` entry here. Only in a lease tree; the main checkout pays one `lease_root` call, which starts no subprocess outside the holder path.

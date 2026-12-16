@@ -1,8 +1,8 @@
-"""The main-checkout `commit-msg` PR-TASK epic check (worklist #dca1e56b): `githooks.pr_task_refusal`.
+"""The main-checkout `commit-msg` PR-TASK epic check (worklist #dca1e56b): `githooks.main_checkout_pr_task_refusal`.
 
 Three commits on branch 1121-1 (61c2e10e04, c80936c358, cf16d7f5ba) carried `PR-TASK: 7aa9c2ed`, a worklist item id rather than an epic id. A lease commit with that trailer is refused by `lease_pr_task_refusal` ("names no declared epic"); in the main checkout only the pre-bash guard `block_untagged_commit` judged the id, and it never sees a commit made from a subprocess (a review commit, a land step). The main-checkout arm reuses the lease arm's parser and refusal text, so an undeclared id is refused at the git layer wherever the commit comes from.
 
-A fixture main checkout on a `MMDD-N` branch holds an epic ledger; `githooks.commit_msg` runs in process with the cwd in it, against a message file, exactly as git hands it to the hook. THE CONTROL is the old hook: with the new arm stubbed back to the lease-only check, the undeclared id is admitted.
+A fixture main checkout on a `MMDD-N` branch holds an epic ledger; `githooks.commit_msg` runs in process with the cwd in it, against a message file, exactly as git hands it to the hook. THE CONTROL is the old hook: with the new arm stubbed out, the undeclared id is admitted.
 """
 
 from __future__ import annotations
@@ -104,7 +104,7 @@ def test_declared_pr_task_in_the_main_checkout_exits_0(main, monkeypatch, tmp_pa
 def test_main_branch_is_left_to_the_hotfix_rules(main):
     """On `main` a commit is judged by `hotfix_ok`, which runs first and refuses this message for its own reason; the epic arm adds nothing there."""
     _git(main, "switch", "-q", "main")
-    assert GH._main_checkout_pr_task_refusal(BODY + "PR-TASK: %s\n" % ITEM, str(main), "main") == 0
+    assert GH.main_checkout_pr_task_refusal(BODY + "PR-TASK: %s\n" % ITEM, str(main), "main") == 0
 
 
 def test_a_repository_with_no_epic_set_is_not_judged(tmp_path, monkeypatch):
@@ -118,9 +118,7 @@ def test_control_the_old_hook_admits_the_undeclared_id(main, monkeypatch, tmp_pa
     message = BODY + "PR-TASK: %s\n" % ITEM
     assert _run(monkeypatch, tmp_path, main, message) == 1
     with monkeypatch.context() as m:
-        m.setattr(
-            GH, "pr_task_refusal", lambda msg, repo, _branch: GH.lease_pr_task_refusal(msg, repo)
-        )
+        m.setattr(GH, "main_checkout_pr_task_refusal", lambda _msg, _repo, _branch: 0)
         assert _run(monkeypatch, tmp_path, main, message) == 0
 
 
