@@ -609,4 +609,4 @@ def test_a_nul_byte_in_a_copy_source_reads_as_unreadable_not_a_crash(tmp_path, m
         xargv = ("cp", "a\x00b", "dest")
 
     got = sup.copied_texts(Run(), str(tmp_path))
-    assert all(text is None for _src, text in got), got
+    assert got == [("a\x00b", None)], got
