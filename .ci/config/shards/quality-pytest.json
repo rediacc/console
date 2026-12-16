@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-16T02:15:00.914Z",
+  "generatedAt": "2026-12-16T06:22:49.702Z",
   "legs": [
     {
       "index": 1,
@@ -528,6 +528,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_regolden_bootstrap.py",
         "pytest:.claude/rediacc_hooks/tests/test_regolden_shrink.py",
         "pytest:.claude/rediacc_hooks/tests/test_settings_collapse.py",
+        "pytest:.claude/rediacc_hooks/tests/test_shellscan_python_writes.py",
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_temp_rooted.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_seeds.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_benchblock.py",
