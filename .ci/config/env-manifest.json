@@ -2310,6 +2310,9 @@
       ".ci/rediacc_ci/deploy/write_release_sentinel.py": [
         "CLOUDFLARE_R2_ENDPOINT"
       ],
+      ".ci/rediacc_ci/dev/gitlab_backup.py": [
+        "CLAUDE_PROJECT_DIR"
+      ],
       ".ci/rediacc_ci/dev/host_temp.py": [
         "CLAUDE_CODE_TMPDIR",
         "HOST_TEMP_LOCK_HANDOFF"
@@ -2676,6 +2679,8 @@
         "OAUTH_MICROSOFT_CLIENT_SECRET",
         "OBS_OTLP_CREDENTIALS",
         "REDIACC_BWS_PROFILES",
+        "REPORT_ED25519_PRIVATE_KEY",
+        "REPORT_ED25519_PUBLIC_KEY",
         "ROOT_EMAIL",
         "SALES_NOTIFY_EMAIL",
         "SELLER_ADDRESS_LINE1",
