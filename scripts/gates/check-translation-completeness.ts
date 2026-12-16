@@ -315,6 +315,9 @@ const ALLOWED_IDENTICAL = new Set([
   // 'Community' is retired as a public name (operator 2026-12-16): the Free plan's name is translated.
   'Business',
   'Emergency',
+  // The account portal's name in the site header (operator 2026-12-16): Latin-script locales keep "Dashboard" as the
+  // UI term; ja/ko/zh/ar/ru use their standard native word, kept distinct from the in-portal "Console".
+  'Dashboard',
   // Brand tagline and sign-off (must remain identical across all locales)
   'Rediacc — Clone Production. Break Nothing⚡',
   '— Rediacc',

@@ -264,7 +264,7 @@
       }
     },
     "getStarted": "Commencer",
-    "dashboard": "Tableau de bord",
+    "dashboard": "Dashboard",
     "resources": "Ressources",
     "back": "Retour",
     "seeAllSolutions": "Voir toutes les solutions",
@@ -277,7 +277,7 @@
       "getTheTool": "Obtenir l'outil"
     },
     "getStartedMenu": {
-      "accountLine": "Tableau de bord, licences, stockages de sauvegarde, console dans le navigateur, chat IA",
+      "accountLine": "Dashboard, licences, stockages de sauvegarde, console dans le navigateur, chat IA",
       "installCli": "Installer la CLI",
       "installLine": "Sans compte, licence gratuite"
     },
@@ -4701,7 +4701,7 @@
     "getStarted": {
       "meta": {
         "title": "Commencer avec Rediacc | Compte gratuit ou CLI",
-        "description": "Deux accès gratuits : créez un compte pour le tableau de bord, les licences, les stockages de sauvegarde, la console dans le navigateur et le chat IA, ou installez la CLI sans compte."
+        "description": "Deux accès gratuits : créez un compte pour le Dashboard, les licences, les stockages de sauvegarde, la console dans le navigateur et le chat IA, ou installez la CLI sans compte."
       }
     },
     "serviceLevelAgreement": {

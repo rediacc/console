@@ -255,7 +255,7 @@
       }
     },
     "getStarted": "Começar",
-    "dashboard": "Painel",
+    "dashboard": "Dashboard",
     "resources": "Recursos",
     "back": "Voltar",
     "seeAllSolutions": "Ver todas as soluções",
@@ -268,7 +268,7 @@
       "getTheTool": "Obter a ferramenta"
     },
     "getStartedMenu": {
-      "accountLine": "Painel, licenças, armazenamentos de backup, consola no browser, chat com IA",
+      "accountLine": "Dashboard, licenças, armazenamentos de backup, consola no browser, chat com IA",
       "installCli": "Instalar a CLI",
       "installLine": "Sem conta, licença gratuita"
     },
@@ -4706,7 +4706,7 @@
     "getStarted": {
       "meta": {
         "title": "Comece a usar o Rediacc | Conta gratuita ou CLI",
-        "description": "Duas formas gratuitas de começar: crie uma conta para o painel, licenças, armazenamentos de backup, consola no browser e chat com IA, ou instale a CLI sem conta."
+        "description": "Duas formas gratuitas de começar: crie uma conta para o Dashboard, licenças, armazenamentos de backup, consola no browser e chat com IA, ou instale a CLI sem conta."
       }
     },
     "serviceLevelAgreement": {

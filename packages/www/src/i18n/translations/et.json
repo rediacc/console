@@ -255,7 +255,7 @@
       }
     },
     "getStarted": "Alusta",
-    "dashboard": "Töölaud",
+    "dashboard": "Dashboard",
     "resources": "Ressursid",
     "back": "Tagasi",
     "seeAllSolutions": "Vaata kõiki lahendusi",
@@ -268,7 +268,7 @@
       "getTheTool": "Hangi tööriist"
     },
     "getStartedMenu": {
-      "accountLine": "Töölaud, litsentsid, varunduse salvestuskohad, brauserikonsool, AI-vestlus",
+      "accountLine": "Dashboard, litsentsid, varunduse salvestuskohad, brauserikonsool, AI-vestlus",
       "installCli": "Paigalda CLI",
       "installLine": "Kontot pole vaja, tasuta litsents"
     },
@@ -4690,7 +4690,7 @@
     "getStarted": {
       "meta": {
         "title": "Alusta Rediacciga | Tasuta konto või CLI",
-        "description": "Kaks tasuta viisi alustada: loo konto, et saada töölaud, litsentsid, varunduse salvestuskohad, brauserikonsool ja AI-vestlus, või paigalda CLI ilma kontota."
+        "description": "Kaks tasuta viisi alustada: loo konto, et saada Dashboard, litsentsid, varunduse salvestuskohad, brauserikonsool ja AI-vestlus, või paigalda CLI ilma kontota."
       }
     },
     "serviceLevelAgreement": {

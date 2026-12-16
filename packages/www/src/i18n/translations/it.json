@@ -264,7 +264,7 @@
       }
     },
     "getStarted": "Inizia",
-    "dashboard": "Portale account",
+    "dashboard": "Dashboard",
     "resources": "Risorse",
     "back": "Indietro",
     "seeAllSolutions": "Vedi tutte le soluzioni",
@@ -277,7 +277,7 @@
       "getTheTool": "Scarica lo strumento"
     },
     "getStartedMenu": {
-      "accountLine": "Portale account, licenze, storage di backup, console nel browser, chat IA",
+      "accountLine": "Dashboard, licenze, storage di backup, console nel browser, chat IA",
       "installCli": "Installa la CLI",
       "installLine": "Nessun account necessario, licenza gratuita"
     },
@@ -4715,7 +4715,7 @@
     "getStarted": {
       "meta": {
         "title": "Inizia con Rediacc | Account gratuito o CLI",
-        "description": "Due modi gratuiti per iniziare: crea un account per il portale account, le licenze, lo storage di backup, la console nel browser e la chat IA, oppure installa la CLI senza account."
+        "description": "Due modi gratuiti per iniziare: crea un account per la Dashboard, le licenze, lo storage di backup, la console nel browser e la chat IA, oppure installa la CLI senza account."
       }
     },
     "serviceLevelAgreement": {

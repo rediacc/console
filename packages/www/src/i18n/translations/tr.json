@@ -255,7 +255,7 @@
       }
     },
     "getStarted": "Başlayın",
-    "dashboard": "Hesap portalı",
+    "dashboard": "Dashboard",
     "resources": "Kaynaklar",
     "back": "Geri",
     "seeAllSolutions": "Tüm çözümleri görün",
@@ -268,7 +268,7 @@
       "getTheTool": "Aracı edinin"
     },
     "getStartedMenu": {
-      "accountLine": "Hesap portalı, lisanslar, yedekleme depolaması, tarayıcı konsolu, yapay zeka sohbeti",
+      "accountLine": "Dashboard, lisanslar, yedekleme depolaması, tarayıcı konsolu, yapay zeka sohbeti",
       "installCli": "CLI'ı kurun",
       "installLine": "Hesap gerekmez, Ücretsiz Lisans"
     },
@@ -4669,7 +4669,7 @@
     "getStarted": {
       "meta": {
         "title": "Rediacc ile Başlayın | Ücretsiz Hesap veya CLI",
-        "description": "İki ücretsiz başlangıç yolu: hesap portalı, lisanslar, yedekleme depolaması, tarayıcı konsolu ve yapay zeka sohbeti için bir hesap oluşturun ya da hesap olmadan CLI'ı kurun."
+        "description": "İki ücretsiz başlangıç yolu: Dashboard, lisanslar, yedekleme depolaması, tarayıcı konsolu ve yapay zeka sohbeti için bir hesap oluşturun ya da hesap olmadan CLI'ı kurun."
       }
     },
     "serviceLevelAgreement": {
