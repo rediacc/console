@@ -22,12 +22,12 @@ import hashlib
 import importlib
 import json
 import re
-import subprocess
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import paths
 from rediacc_ci import well_known as WK
 from rediacc_ci.core import regions as region_reader
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
 
@@ -689,11 +689,11 @@ class RecordVerdict:
 def _is_ancestor(root: pathlib.Path, older: str, newer: str) -> bool | None:
     """`git merge-base --is-ancestor`: True, False, or None when git could not answer (a failure the caller refuses, never a pass)."""
     try:
-        done = subprocess.run(
+        done = git_bounded.run(
             ["git", "-C", str(root), "merge-base", "--is-ancestor", older, newer],
+            timeout=git_bounded.GIT_TIMEOUT_S,
             capture_output=True,
             text=True,
-            check=False,
         )
     except OSError:
         return None

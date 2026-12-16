@@ -118,6 +118,7 @@ import sys
 
 from rediacc_ci import log
 from rediacc_ci.core import common, gh_retry
+from rediacc_ci.dev import git_bounded
 
 # `WALK_CAP=5` (twin :44). The deepen asks for WALK_CAP + 1 because the walk
 # needs each commit's PARENT as well as the commit.
@@ -211,11 +212,11 @@ def git(args: list[str], *, quiet_stderr: bool = False) -> tuple[int, str]:
     stderr is INHERITED unless the caller asked for `2>/dev/null`, because the twin lets git explain itself on every call that is not explicitly silenced.
     """
     _flush()
-    proc = subprocess.run(
+    proc = git_bounded.run(
         ["git", *args],
+        timeout=git_bounded.bound_for(args),
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL if quiet_stderr else None,
-        check=False,
     )
     return proc.returncode, proc.stdout.decode("utf-8", "surrogateescape").rstrip("\n")
 

@@ -49,6 +49,7 @@ from datetime import UTC, datetime
 from rediacc_ci import log
 from rediacc_ci.core import common, https, resource_lock, wrangler
 from rediacc_ci.deploy import console_executor, proxy_configs
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.proof import live_tier, receipt
 from rediacc_ci.proof import surfaces as proof_surfaces
 from rediacc_ci.version import resolve_version
@@ -452,8 +453,12 @@ def migration_tag(migrations: list[dict[str, object]] | None) -> str | None:
 
 def _git(repo_root: pathlib.Path, *args: str) -> str | None:
     try:
-        proc = subprocess.run(
-            ["git", *args], cwd=str(repo_root), capture_output=True, text=True, check=False
+        proc = git_bounded.run(
+            ["git", *args],
+            timeout=git_bounded.bound_for(args),
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
         )
     except OSError:
         return None

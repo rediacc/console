@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING, cast
 
 from rediacc_ci import paths
 from rediacc_ci.core import awscli
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.release import renet_key_gate
 from rediacc_ci.release.list_edge_releases import semver
 from rediacc_ci.release.retention_contract import KEEP_RELEASES
@@ -490,12 +491,12 @@ def verify_natives_tar(tar_path: pathlib.Path, lockfile: pathlib.Path) -> None:
 
 
 def git_head() -> str:
-    proc = subprocess.run(
+    proc = git_bounded.run(
         ["git", "rev-parse", "HEAD"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         capture_output=True,
         text=True,
         cwd=paths.repo_root(),
-        check=False,
     )
     return proc.stdout.strip() if proc.returncode == 0 else "unknown"
 

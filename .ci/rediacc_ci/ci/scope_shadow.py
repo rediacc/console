@@ -85,6 +85,7 @@ K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 
 from __future__ import annotations
 
+import contextlib
 import os
 import pathlib
 import re
@@ -117,6 +118,9 @@ APPLY_JS = '\nconst fs = require("fs");\nconst planPath = process.argv[1];\ncons
 
 # The pre-existing-conditions summary (:563-573).
 CONDITIONS_JS = '\nconst p = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));\nconst exempt = Object.entries(p.jobs || {})\n  .filter(([, v]) => v && v.preexisting_skip)\n  .map(([k, v]) => `${k}:${v.preexisting_skip}`);\nprocess.stdout.write(JSON.stringify({\n  conditions: p.conditions,\n  exempt_keys: exempt,\n  planned_keys: Object.keys(p.jobs || {}).length,\n}, null, 2) + "\\n");\n'
+
+# The bound of the one-shot git reads, the value `rediacc_ci.dev.git_bounded` gives them; this module runs standalone in its fixture, so it does not import that one.
+GIT_TIMEOUT_S = 120.0
 
 # `SCOPE_TIMEOUT="${SCOPE_SHADOW_TIMEOUT:-120}"` (:115).
 DEFAULT_SCOPE_TIMEOUT = "120"
@@ -307,13 +311,17 @@ def main(argv: list[str]) -> int:
 
     def _git(args: list[str], *, quiet: bool) -> tuple[int, str]:
         """`$(git ... 2>/dev/null)` -- ALL trailing newlines stripped, as `$()` does."""
-        proc = subprocess.run(
-            ["git", *args],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL if quiet else None,
-            text=True,
-            check=False,
-        )
+        try:
+            proc = subprocess.run(
+                ["git", *args],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL if quiet else None,
+                text=True,
+                check=False,
+                timeout=GIT_TIMEOUT_S,
+            )
+        except subprocess.TimeoutExpired:
+            return 124, ""
         return proc.returncode, proc.stdout.rstrip("\n")
 
     # --- base/head/shallow (:134-148) --------------------------------------
@@ -519,12 +527,14 @@ def main(argv: list[str]) -> int:
     classify_json = out_dir / "scope-classify.json"
     if base and head:
         changed_raw = out_dir / "changed.raw"
-        with open(changed_raw, "wb") as outfh:
+        # A git that hangs leaves `changed.raw` short, which the classifier then reads as no change.
+        with open(changed_raw, "wb") as outfh, contextlib.suppress(subprocess.TimeoutExpired):
             subprocess.run(
                 ["git", "diff-tree", "-r", "--raw", "--no-commit-id", base, head],
                 stdout=outfh,
                 stderr=subprocess.DEVNULL,
                 check=False,
+                timeout=GIT_TIMEOUT_S,
             )
         with open(classify_json, "wb") as outfh:
             bounded(

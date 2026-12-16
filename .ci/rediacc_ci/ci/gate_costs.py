@@ -34,7 +34,6 @@ import io
 import json
 import os
 import statistics
-import subprocess
 import sys
 import zipfile
 from datetime import UTC, datetime
@@ -48,6 +47,7 @@ from rediacc_ci import paths
 from rediacc_ci.ci import budget_report
 from rediacc_ci.ci.freshness import Keyed, emit_findings, key_part
 from rediacc_ci.core import ghx
+from rediacc_ci.dev import git_bounded
 
 GATE_COSTS_REL_PATH = ".ci/config/gate-costs.json"
 GATES_LOCK_REL_PATH = budget_report.GATES_LOCK_REL_PATH
@@ -198,11 +198,11 @@ def _is_not_found(exc: ghx.GhError) -> bool:
 def _local_branch() -> str:
     """The checkout's branch name, or "" when HEAD is detached or git cannot answer."""
     try:
-        proc = subprocess.run(
+        proc = git_bounded.run(
             ["git", "-C", str(paths.repo_root()), "rev-parse", "--abbrev-ref", "HEAD"],
+            timeout=git_bounded.GIT_TIMEOUT_S,
             capture_output=True,
             text=True,
-            check=False,
         )
     except OSError:
         return ""

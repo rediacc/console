@@ -30,6 +30,7 @@ import subprocess
 from typing import TYPE_CHECKING, Any, Literal
 
 from rediacc_ci import paths
+from rediacc_ci.dev import git_bounded
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Sequence
@@ -480,11 +481,11 @@ def make_git(cwd: pathlib.Path) -> Callable[[Sequence[str]], str | None]:
 
     def run(args: Sequence[str]) -> str | None:
         try:
-            proc = subprocess.run(
+            proc = git_bounded.run(
                 ["git", "--no-optional-locks", "-C", str(cwd), "-c", "core.quotePath=false", *args],
+                timeout=git_bounded.bound_for(args),
                 capture_output=True,
                 text=True,
-                check=False,
             )
         except OSError:
             return None
@@ -880,11 +881,11 @@ def _worktree_entry(root: pathlib.Path, rel: str) -> str | None:
         mode = "100755" if os.access(full, os.X_OK) else "100644"
     else:
         return None
-    blob = subprocess.run(
+    blob = git_bounded.run(
         ["git", "-C", str(root), "hash-object", "--stdin"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         input=data,
         capture_output=True,
-        check=False,
     )
     if blob.returncode != 0:
         return None

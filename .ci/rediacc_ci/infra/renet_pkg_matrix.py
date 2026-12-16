@@ -73,6 +73,7 @@ from typing import TYPE_CHECKING
 
 from rediacc_ci import log
 from rediacc_ci.core import pins
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.infra import obs_mirror
 from rediacc_ci.infra.vm_bake_image import BakeImageError
 
@@ -779,7 +780,12 @@ def scope_decision(
 
 def _git(args: Sequence[str], cwd: pathlib.Path) -> str:
     return subprocess.run(
-        ["git", *args], cwd=cwd, capture_output=True, text=True, check=True
+        ["git", *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=git_bounded.GIT_TIMEOUT_S,
     ).stdout
 
 

@@ -49,6 +49,7 @@ import sys
 import tempfile
 
 from rediacc_ci.core import gh_retry
+from rediacc_ci.dev import git_bounded
 
 BEGIN = "<!-- worklist-epics:begin -->"
 END = "<!-- worklist-epics:end -->"
@@ -99,12 +100,12 @@ def _pushed_tip_refusal(repo_root: pathlib.Path, branch: str, snap: pathlib.Path
     """None when the working-tree snapshot equals the copy at the branch's pushed tip, else the refusal text."""
     rel = _relative_to(snap, repo_root)
     ref = f"refs/heads/{branch}"
-    ls = subprocess.run(
+    ls = git_bounded.run(
         ["git", "ls-remote", "origin", ref],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         cwd=repo_root,
         capture_output=True,
         text=True,
-        check=False,
     )
     if ls.returncode != 0:
         return (
@@ -117,19 +118,22 @@ def _pushed_tip_refusal(repo_root: pathlib.Path, branch: str, snap: pathlib.Path
             f"{branch} is not on origin, so there is no pushed copy of {rel} to match\n"
             f"  run: git add -- {rel} && git commit -F <msg> -- {rel} && git push origin {branch}"
         )
-    have = subprocess.run(
+    have = git_bounded.run(
         ["git", "cat-file", "-e", f"{tip}^{{commit}}"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         cwd=repo_root,
         capture_output=True,
-        check=False,
     )
     if have.returncode != 0:
         return (
             f"origin's tip of {branch} ({tip[:9]}) is not in the local object store\n"
             f"  run: git fetch origin {branch}"
         )
-    shown = subprocess.run(
-        ["git", "show", f"{tip}:{rel}"], cwd=repo_root, capture_output=True, check=False
+    shown = git_bounded.run(
+        ["git", "show", f"{tip}:{rel}"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
+        cwd=repo_root,
+        capture_output=True,
     )
     if shown.returncode != 0:
         return (
@@ -155,12 +159,12 @@ def main(argv: list[str]) -> int:
     branch = argv[1]
     dry = argv[2] if len(argv) > 2 else ""
 
-    toplevel = subprocess.run(
+    toplevel = git_bounded.run(
         ["git", "rev-parse", "--show-toplevel"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         stdout=subprocess.PIPE,
         stderr=None,
         text=True,
-        check=False,
     )
     if toplevel.returncode != 0:
         return toplevel.returncode

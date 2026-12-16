@@ -14,13 +14,17 @@ import os
 import subprocess
 import sys
 
+from rediacc_ci.dev import git_bounded
+
 PATHSPEC = "private/renet"
 
 
 def _git(*args: str) -> subprocess.CompletedProcess[str]:
     """One git call; a git that cannot be run answers rc 127, so every caller's fail-open rule still holds."""
     try:
-        return subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+        return git_bounded.run(
+            ["git", *args], timeout=git_bounded.bound_for(args), capture_output=True, text=True
+        )
     except OSError as exc:
         return subprocess.CompletedProcess(["git", *args], 127, "", str(exc))
 

@@ -80,6 +80,7 @@ import subprocess
 import sys
 
 from rediacc_ci import log
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.version import resolve_version
 
 # Defect names, so a test asserts them by name rather than by restating a sentence.
@@ -176,12 +177,12 @@ def git_out(args: list[str], *, quiet: bool = False) -> tuple[int, str]:
     `quiet` sends stderr to /dev/null, which is what the twin's `2>/dev/null` does on the two lookups that have a fallback.
     """
     try:
-        proc = subprocess.run(
+        proc = git_bounded.run(
             ["git", *args],
+            timeout=git_bounded.bound_for(args),
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL if quiet else None,
             text=True,
-            check=False,
         )
     except FileNotFoundError:
         return 127, ""
