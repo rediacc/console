@@ -695,7 +695,7 @@ OWN_CASES = [
         _py(
             "import subprocess\n"
             "out = subprocess.run(['rg', '-o', 'packages/[a-z/]+', "
-            "'agent/reviews/1104-1/clean.jsonl'], capture_output=True, text=True).stdout\n"
+            "'agent/reviews/main/clean.jsonl'], capture_output=True, text=True).stdout\n"
             "for p in out.split():\n"
             "    open(p, 'w')"
         ),
@@ -706,7 +706,7 @@ OWN_CASES = [
         _py(
             "import subprocess\n"
             "out = subprocess.run(['rg', '-o', 'packages/[a-z/]+', 'clean.jsonl'], "
-            "capture_output=True, text=True, cwd='agent/reviews/1104-1').stdout\n"
+            "capture_output=True, text=True, cwd='agent/reviews/main').stdout\n"
             "for p in out.split():\n"
             "    open(p, 'w')"
         ),
@@ -719,7 +719,7 @@ OWN_CASES = [
     ),
     (
         "rg -H over one review file cut to names and fed to sed -i",
-        "rg -H x agent/plans/../revi*s/1104-1/clean.jsonl | cut -d: -f1 | xargs sed -i s/a/b/",
+        "rg -H x agent/plans/../revi*s/main/clean.jsonl | cut -d: -f1 | xargs sed -i s/a/b/",
         True,
     ),
     (
@@ -917,13 +917,13 @@ OWN_CASES = [
     # ffbd9211.3: grep -H and grep over two file roots print each line with its file; the three refusals were allowed (rc 0) at ffbd92113d.
     (
         "grep -H over one review file cut to names and fed to sed -i",
-        "grep -H x agent/plans/../revi*s/1104-1/clean.jsonl | cut -d: -f1 | xargs sed -i s/a/b/",
+        "grep -H x agent/plans/../revi*s/main/clean.jsonl | cut -d: -f1 | xargs sed -i s/a/b/",
         True,
     ),
     (
         "grep --with-filename over one review file cut to names and fed to sed -i",
         (
-            "grep --with-filename x agent/plans/../revi*s/1104-1/clean.jsonl "
+            "grep --with-filename x agent/plans/../revi*s/main/clean.jsonl "
             "| cut -d: -f1 | xargs sed -i s/a/b/"
         ),
         True,
@@ -931,14 +931,14 @@ OWN_CASES = [
     (
         "grep over two file roots cut to names and fed to sed -i",
         (
-            "grep x agent/plans/a.md agent/plans/../revi*s/1104-1/clean.jsonl "
+            "grep x agent/plans/a.md agent/plans/../revi*s/main/clean.jsonl "
             "| cut -d: -f1 | xargs sed -i s/a/b/"
         ),
         True,
     ),
     (
         "grep -r over one review file cut to names and fed to sed -i",
-        "grep -r x agent/plans/../revi*s/1104-1/clean.jsonl | cut -d: -f1 | xargs sed -i s/a/b/",
+        "grep -r x agent/plans/../revi*s/main/clean.jsonl | cut -d: -f1 | xargs sed -i s/a/b/",
         True,
     ),
     # The rows above hand grep, through a `cut`, to xargs: the stage that produces the input is read alone (`shellscan._Run.feed_stages`, #3661517d), so `cut -d: -f1` is no root of the grep. The two below hand grep its words alone through a program.
@@ -946,7 +946,7 @@ OWN_CASES = [
         "python writes the files grep -H names in one review file",
         _py(
             "import subprocess\n"
-            "out = subprocess.run(['grep', '-H', 'x', 'agent/reviews/1104-1/clean.jsonl'], "
+            "out = subprocess.run(['grep', '-H', 'x', 'agent/reviews/main/clean.jsonl'], "
             "capture_output=True, text=True).stdout\n"
             "for line in out.splitlines():\n"
             "    open(line.split(':')[0], 'w')"
@@ -958,7 +958,7 @@ OWN_CASES = [
         _py(
             "import subprocess\n"
             "out = subprocess.run(['grep', '--with-filename', 'x', "
-            "'agent/reviews/1104-1/clean.jsonl'], capture_output=True, text=True).stdout\n"
+            "'agent/reviews/main/clean.jsonl'], capture_output=True, text=True).stdout\n"
             "for line in out.splitlines():\n"
             "    open(line.split(':')[0], 'w')"
         ),
@@ -969,7 +969,7 @@ OWN_CASES = [
         _py(
             "import subprocess\n"
             "out = subprocess.run(['grep', '-o', 'packages/[a-z/]+', "
-            "'agent/reviews/1104-1/clean.jsonl'], capture_output=True, text=True).stdout\n"
+            "'agent/reviews/main/clean.jsonl'], capture_output=True, text=True).stdout\n"
             "for p in out.split():\n"
             "    open(p, 'w')"
         ),
