@@ -93,6 +93,8 @@ def _wrappers_trusted(runs, cwd):
     """True unless some run launches a `lease_weight.py` that is not its tree's own wrapper file.
 
     shellscan knows the wrapper by its path suffix alone, so `/tmp/x/.ci/rediacc_ci/dev/lease_weight.py --heavy . pytest` was a capped launch to it (the residue of review 4361b4ef.2). The script a launcher run names, resolved from that run's cwd with links followed, must be `_tree_root(cwd)/WRAPPER`; one that is not voids the exemption for the whole command, since `via` does not say which wrapper a nested run sits under.
+
+    That file must also be tracked and unchanged (`shellscan._tracked_unchanged`, the test `block_worktree_add._repo_lease_weight` applies, #97191955): an edited or untracked copy at the wrapper's own path caps nothing it was not written to cap.
     """
     for one in runs:
         found = shellscan._lease_weight_start(one.name, list(one.argv))
@@ -102,6 +104,11 @@ def _wrappers_trusted(runs, cwd):
         where = _where(one, cwd)
         own = os.path.join(_tree_root(where, where), WRAPPER)
         if os.path.realpath(os.path.join(where, script)) != os.path.realpath(own):
+            return False
+        try:
+            if not shellscan._tracked_unchanged(own):
+                return False
+        except OSError:
             return False
     return True
 
