@@ -3206,7 +3206,7 @@ def _live_holder_check(worklist, me, rec, wid, replace, die):
                 }
             except (OSError, ValueError, AttributeError):
                 continue
-    # A `land:<lease>` holder is no background task, so its absence from the snapshot proves nothing (as for `lead` and `queue`) and the roster's dead reading is no oracle either: it is never taken over silently, only by `--replace` below.
+    # A `land:<lease>` holder is no background task, so its absence from the snapshot proves nothing (as for `lead` and `queue`) and the roster's dead reading is no oracle either: it is taken over only when its own lease reads LANDED (with a stderr line naming it), otherwise only by `--replace` below.
     land_holder = LH.is_land_worker(old)
     if land_holder and _land_holder_landed(worklist, old):
         print(

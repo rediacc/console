@@ -157,3 +157,29 @@ def test_a_land_holder_whose_lease_landed_is_taken_over(monkeypatch, tmp_path):
     for other in (lc.STATE_UNLANDED, lc.STATE_GONE, lc.STATE_UNKNOWN):
         states["L1"] = other
         assert cli._land_holder_landed(wlfile, "land:L1") is False, other
+
+
+def test_live_holder_check_admits_a_landed_land_holder_and_refuses_an_unlanded_one(
+    monkeypatch, tmp_path
+):
+    cli = wlfix.import_wl("wl_cli")
+    monkeypatch.setattr(cli, "LH", wlfix.import_wl("wl_leasehelp"))
+    monkeypatch.setattr(
+        cli, "C", type("C", (), {"lease_state": staticmethod(lambda _line: "fresh")})
+    )
+    rec = {"id": "ld09", "state": ">", "worker": "land:L9", "line": "x"}
+    died = []
+
+    def die(msg):
+        died.append(msg)
+        raise SystemExit(2)
+
+    wlfile = tmp_path / "agent" / "worklist" / "x.jsonl"
+    monkeypatch.setattr(cli, "_land_holder_landed", lambda _w, _o: True)
+    assert cli._live_holder_check(wlfile, "cafe0000", rec, "wnew", False, die) == ""
+    assert died == []
+    monkeypatch.setattr(cli, "_land_holder_landed", lambda _w, _o: False)
+    with pytest.raises(SystemExit):
+        cli._live_holder_check(wlfile, "cafe0000", rec, "wnew", False, die)
+    assert died, died
+    assert "--replace" in died[0], died
