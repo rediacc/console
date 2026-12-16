@@ -1025,6 +1025,16 @@ BACKUP_SECRET_FIXTURES: tuple[dict, ...] = (
             " than rewrite 522 unpushed commits (ASKED:2026-12-07T18:49Z); retire this entry once that commit is on a remote"
         ),
     },
+    {
+        "paths": ("packages/cli/src/services/ai/__tests__/secret-placeholders.test.ts",),
+        "sha256": "52b6b1bf191e6bfdc5963b35e8158d757744658c33842da4b9585f57489439d0",
+        "reason": (
+            "BLOCKER: the ghp_ value commit cfc21268c7 wrote into the secret-placeholders test is a fixture a writer made up for"
+            " the redactor tests (f2b65cb6a8 replaced it with one built at run time), and it held every GitLab backup of 1121-1"
+            " from 2026-12-08T19:49Z (operator ruling ASKED:2026-12-16T09:07Z: keep the secret check, fix its false positive);"
+            " retire this entry once that commit's content is on a remote"
+        ),
+    },
 )
 _DIFF_DST = "+++ b/"
 
