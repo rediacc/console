@@ -7,7 +7,9 @@ The gate itself is `check:ci-bao-map`, which runs the module directly; this file
 import sys
 
 import _cipath
+import _gate_args
 from rediacc_ci.quality import bao_map
 
 if __name__ == "__main__":
+    _gate_args.parse("check_bao_map.py", sys.argv[1:], switches=("--selftest", "--write"))
     raise SystemExit(bao_map.main(sys.argv[1:]))

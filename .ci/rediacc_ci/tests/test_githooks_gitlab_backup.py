@@ -7,8 +7,8 @@ import fcntl
 import importlib
 import pathlib
 import subprocess
-import sys
 
+from rediacc_ci import paths
 from rediacc_ci.dev import gitlab_backup as gb
 
 NOW = datetime.datetime(2026, 12, 16, 10, 0, tzinfo=datetime.UTC)
@@ -92,8 +92,7 @@ def test_an_expired_snapshot_is_deleted_and_a_fresh_one_kept(tmp_path):
 def _hooks():
     root = pathlib.Path(__file__).resolve().parents[3]
     for extra in (root / ".claude" / "rediacc_hooks" / "git", root / ".claude"):
-        if str(extra) not in sys.path:
-            sys.path.insert(0, str(extra))
+        paths.on_sys_path(extra)
     return importlib.import_module("githooks")
 
 

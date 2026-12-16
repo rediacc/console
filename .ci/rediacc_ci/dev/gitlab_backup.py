@@ -1,4 +1,4 @@
-"""`python3 -m rediacc_ci.dev.gitlab_backup --run|--status|--dry-run`: the automatic GitLab copy of the work (operator ruling ASKED:2026-12-16T09:07Z).
+"""`PYTHONPATH=.ci python3 -m rediacc_ci.dev.gitlab_backup --run|--status|--dry-run`: the automatic GitLab copy of the work (operator ruling ASKED:2026-12-16T09:07Z).
 
 ONE RUN, for each of console, renet, account and elite, reads the GitLab branches with one `git ls-remote` and pushes in one atomic push:
 
