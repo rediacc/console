@@ -690,9 +690,7 @@ def _key_part(value: object) -> str:
     return re.sub(r"[^A-Za-z0-9._@#-]", "_", str(value or "unnamed"))[:120]
 
 
-def judge_status(
-    doc: object, now: datetime.datetime, limit_min: float, cfg: dict | None = None
-) -> dict:
+def judge_status(doc: object, now: datetime.datetime, limit_min: float, cfg: dict) -> dict:
     """{rc, reasons, last_cron_at, cron_age_min, verdict} for one `/v1/status` answer; a red ingest entry is listed only while `red_ingest_counts` holds for it."""
     if not isinstance(doc, dict):
         return {
@@ -720,15 +718,23 @@ def judge_status(
             )
             keys.append("stale:last-cron")
             rc = 1
+    red_ingest = [
+        e
+        for e in doc.get("ingest") or []
+        if isinstance(e, dict) and e.get("state") == "red" and red_ingest_counts(e, cfg, now)
+    ]
+    if (
+        verdict == "red"
+        and not red_ingest
+        and not any(
+            isinstance(p, dict) and p.get("state") == "red" for p in doc.get("probes") or []
+        )
+        and any(isinstance(e, dict) and e.get("state") == "red" for e in doc.get("ingest") or [])
+    ):
+        # Every red ingest entry is stale, so the Worker's verdict rule decides, not the doc's `red`.
+        verdict = recompute_verdict(doc, cfg, now)
     if verdict == "red":
         rc = 1
-        red_ingest = [
-            e
-            for e in doc.get("ingest") or []
-            if isinstance(e, dict)
-            and e.get("state") == "red"
-            and red_ingest_counts(e, cfg or {}, now)
-        ]
         keys.extend(
             "probe:%s" % _key_part(p.get("probe"))
             for p in doc.get("probes") or []

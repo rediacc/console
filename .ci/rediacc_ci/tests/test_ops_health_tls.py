@@ -6,6 +6,8 @@ import datetime
 import json
 import pathlib
 
+import pytest
+
 from rediacc_ci import paths
 from rediacc_ci.ops import ops_health as oh
 
@@ -358,3 +360,22 @@ def test_judge_status_lists_a_fresh_red_ingest_entry_alone():
     got = oh.judge_status(doc, NOW, 30, cfg)
     assert got["keys"] == ["ingest:local-fresh"]
     assert got["rc"] == 1
+
+
+def test_judge_status_requires_the_config():
+    """9a40f69e.1: no default that silently applies no max_age_h."""
+    with pytest.raises(TypeError):
+        oh.judge_status(_red_ingest_doc(), NOW, 30)
+
+
+def test_judge_status_with_only_stale_red_ingest_is_not_red():
+    """9a40f69e.2: a red doc verdict whose every red ingest entry is stale is judged by the recomputed verdict."""
+    cfg = {"ingest": {"max_age_h": {"local-*": 24}}}
+    doc = _red_ingest_doc()
+    doc["ingest"] = doc["ingest"][1:]
+    doc["probes"] = [probe(state="green")]
+    got = oh.judge_status(doc, NOW, 30, cfg)
+    assert got["rc"] == 0
+    assert got["keys"] == []
+    assert got["reasons"] == []
+    assert got["verdict"] == oh.GREEN
