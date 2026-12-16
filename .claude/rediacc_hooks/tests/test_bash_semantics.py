@@ -3427,13 +3427,13 @@ def test_a_scheme_url_after_an_unknown_long_option_is_a_download_57688c33():
 EXPANDED_WRITE_PLANTS = [
     (
         "a redirect target kept as typed",
-        "    if value is None or _UNRESOLVED in value:\n        return typed\n    return value\n",
+        "    if _UNRESOLVED in value:\n        return _UnknownTarget(typed, value)\n    return value\n",
         "    return typed\n",
     ),
     (
         "a split redirect value claimed",
-        "    if value is None or _UNRESOLVED in value:\n        return typed\n",
-        "    if value is None:\n        return typed\n",
+        "    if _UNRESOLVED in value:\n        return _UnknownTarget(typed, value)\n",
+        "",
     ),
     (
         "a group redirect read after its body",
