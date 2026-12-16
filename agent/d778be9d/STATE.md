@@ -1,25 +1,21 @@
-## SESSION d778be9d 2026-12-16T05:19:40Z
+## SESSION d778be9d 2026-12-16T08:27:51Z
 
-Branch 1121-1, main checkout, PR #607. Operator back since 04:36Z 2026-12-16 (away mode ended).
+Branch 1121-1, main checkout, PR #607. Operator present since 04:36Z 2026-12-16.
 
 ## Next action
-1. When land entry 2162 (bench preview fix, 83763e56c2) lands: `./run.sh enterprise release --bench --version 4.0.1 --resume 4.0.1 --company c64d6ccd914178035`, then release acme (cd33be6e4c499a226), then `./run.sh worktree proof cycle --me d778be9d --targets bench --protected-stop-asked ASKED:2026-12-16T04:39Z` before 2026-12-17T04:39Z; tick e613a81c, e7bbd418, 04a463e2 when VERIFIED.
-2. Land queue entries 2162-2196 pending; route each deferral to its writer by SendMessage.
-3. Rerun ci:quick for M4 (box b825470a, #717ded52) after repairs #ab10be5d, #23456a0c land.
+1. Entry 2224 (company release builds the portal with the captcha key, a2e1ea588b) lands -> rerun `./run.sh enterprise release --bench --version 4.0.1 --resume 4.0.1 --company c64d6ccd914178035`, then acme (cd33be6e4c499a226), then `./run.sh worktree proof cycle --me d778be9d --targets bench --protected-stop-asked ASKED:2026-12-16T04:39Z` before 2026-12-17T04:39Z; tick e613a81c e7bbd418 04a463e2.
+2. Lease 1747 (animation overlay line repair) landing directly in background (/tmp/d778-land-1747.log); then requeue 1738, 1682, 1724.
+3. Deferred leases are mostly slimmed node_modules: reseed (`./run.sh worktree lease --reseed <id>`) then requeue. Fix for the cause: entry 2235 (slim spares queued leases).
 
 ## Delegated
-- Secrets tab writer (FK5 ea795422, PLAN-fu-secrets), item #b1ee760c; depends on lease 1746 (entry 2191).
+- 2201 floor result-line fix; then refresh+requeue 1705, then 1706 shape-dup repair, then 1601/1665 (held on agent-ae59c1d8fe60726cc).
+- Land group account-secret-set: 2217 + 2223; then 2227 (forensics revoke, mail flags), 2236 (mail columns).
+- 2218 shellscan fail-closed (security a0464386.1), 2214 isolated-writer guards, 2222 www licence key out of deploy.
 
 ## Big pieces
-- Unstaffed: style sweep, plan-record debt, www translation freshness, ~117 literal-sources findings.
-- #fe61d077: after entries 2193 and 2196 land, delete the four GAPS rows in `.claude/rediacc_hooks/tests/test_store_guard_parity.py`.
-- DORA #8d795b15: addendum clause 8 softening approved ASKED:2026-12-16T04:39Z; draft at /tmp/cyber-work/dora/contract/addendum-DRAFT.md; closes when it enters the repo.
+- [?] #54df55af delete licence key from live www/www-bench Workers after 2222 (operator).
+- #fdf3966e secret-supply forensics endpoints owed to held lease 1451.
+- #42480a18 enterprise update mail flags. 1715 held until 1736 (env registry, entry 2215).
 
 ## Owed ticks
-- DR7 ac612620 + account gitlink commit after entry 2187 lands.
-
-## Holds
-1555 until lease 1736 (re-pointed 05:14Z); 1451 until 1436; 1601, 1665 until 1705; 1717 until 1741; 1699 until 1566 (cyber).
-
-## Rulings 2026-12-16T04:39Z
-Signer stop extended to 2026-12-17T04:39Z; block_worktree_add budget 2848 kept; two guard-mention FRAGMENTS exemptions kept.
+- DR7 ac612620 after entry 2187; review a0464386.1/.2 after 2218 lands.
