@@ -27,7 +27,7 @@
  *
  * ---- gate ----
  * step: Translation key usage
- * needs: node
+ * needs: node, submodules
  * id: check:i18n:key-usage
  * selftest: true
  * lane: quality-i18n
@@ -47,6 +47,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WWW_SRC = process.env.KEY_USAGE_WWW_SRC ?? path.join(__dirname, '../../packages/www/src');
 const REPO_ROOT = path.join(__dirname, '../..');
 const EN_JSON = path.join(WWW_SRC, 'i18n/translations/en.json');
+// The portal's UI package, whose namespaces the chat islands read through react-i18next (see uiNamespaceCatalogs). KEY_USAGE_UI_ROOT is the control's seam, the same shape as KEY_USAGE_WWW_SRC.
+const ACCOUNT_ROOT = process.env.KEY_USAGE_UI_ROOT ?? path.join(REPO_ROOT, 'private/account');
+const UI_I18N_SOURCE = path.join(ACCOUNT_ROOT, 'ui/src/i18n.tsx');
+const UI_EN_LOCALES = path.join(ACCOUNT_ROOT, 'web/src/i18n/locales/en');
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
@@ -74,6 +78,57 @@ function getNestedValue(obj: Record<string, JsonValue>, dotPath: string): JsonVa
     }
   }
   return current;
+}
+
+// ─── Portal UI namespaces ────────────────────────────────────────────────────
+
+/**
+ * The react-i18next namespaces a file opens with `useTranslation('<ns>')`.
+ *
+ * WHY THE GATE NEEDS THEM. The chat islands (components/live/ChatRunReplay.tsx,
+ * TabChatDemo.tsx, QuestionChat.tsx) render portal components from @rediacc/account-ui and
+ * read the portal's own strings: `useTranslation('aiTimeline')` then `t('commandRunning')`.
+ * Those keys live in the portal catalogs (private/account/web/src/i18n/locales/en/<ns>.json),
+ * which chat-stage-data.ts loads with loadUiResources, never in the site's en.json. Checked
+ * against en.json alone they read as missing, which they are not; checked nowhere, a typo in
+ * one would render the raw key. So a call that misses en.json is resolved against the
+ * catalog of every UI namespace the SAME file opens, and only those.
+ */
+export function usedNamespaces(content: string): string[] {
+  const out = new Set<string>();
+  const re = /\buseTranslation\(\s*['"]([A-Za-z][\w-]*)['"]\s*[,)]/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(content)) !== null) out.add(m[1]);
+  return [...out];
+}
+
+/**
+ * The portal UI namespaces and their English catalogs, read from the UI package's own
+ * `UI_NAMESPACES` (loadUiResources loads exactly those), so a namespace the islands cannot
+ * load at runtime cannot satisfy a key here. Loaded only when some file needs them; an absent
+ * submodule is then a hard error, never a skip: a skip would pass every portal key unread.
+ */
+function uiNamespaceCatalogs(): Map<string, Record<string, JsonValue>> {
+  if (!fs.existsSync(UI_I18N_SOURCE)) {
+    throw new Error(
+      `${UI_I18N_SOURCE} is missing, so the portal namespaces www islands read cannot be checked.\n` +
+        '  Initialize the account submodule (git submodule update --init private/account).'
+    );
+  }
+  const src = fs.readFileSync(UI_I18N_SOURCE, 'utf-8');
+  const decl = /\bUI_NAMESPACES\s*=\s*\[([^\]]*)\]/.exec(src);
+  const names = decl ? [...decl[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]) : [];
+  if (names.length === 0) {
+    throw new Error(`${UI_I18N_SOURCE} declares no UI_NAMESPACES array; its shape changed.`);
+  }
+  const out = new Map<string, Record<string, JsonValue>>();
+  for (const ns of names) {
+    const file = path.join(UI_EN_LOCALES, `${ns}.json`);
+    if (!fs.existsSync(file))
+      throw new Error(`UI namespace ${ns} has no English catalog at ${file}.`);
+    out.set(ns, JSON.parse(fs.readFileSync(file, 'utf-8')) as Record<string, JsonValue>);
+  }
+  return out;
 }
 
 // ─── Extract translation calls ───────────────────────────────────────────────
@@ -397,12 +452,24 @@ function main(): void {
 
   const missing: TranslationCall[] = [];
   let totalChecked = 0;
+  let uiCatalogs: Map<string, Record<string, JsonValue>> | undefined;
 
   for (const file of files) {
     // Comments are blanked before extraction: a key named only in an explanatory comment
     // is not a reference, and reporting one sends the reader to a line with no call on it.
     const content = stripComments(fs.readFileSync(file, 'utf-8'));
     const calls = extractCalls(file, content);
+    const fileNamespaces = usedNamespaces(content);
+    const portalValue = (key: string): JsonValue | undefined => {
+      if (fileNamespaces.length === 0) return undefined;
+      uiCatalogs ??= uiNamespaceCatalogs();
+      for (const ns of fileNamespaces) {
+        const catalog = uiCatalogs.get(ns);
+        const val = catalog ? getNestedValue(catalog, key) : undefined;
+        if (val !== undefined) return val;
+      }
+      return undefined;
+    };
 
     for (const call of calls) {
       totalChecked++;
@@ -419,7 +486,7 @@ function main(): void {
       }
       // Use getNestedValue for all checks — it handles array index access (e.g., items.0)
       const val = getNestedValue(enJson, call.key);
-      if (val === undefined) {
+      if (val === undefined && !answers(call.fn, portalValue(call.key))) {
         missing.push(call);
       }
     }
@@ -429,7 +496,10 @@ function main(): void {
   const relPath = (f: string) => path.relative(path.join(__dirname, '..', '..'), f);
 
   if (missing.length === 0) {
-    console.log(`\x1b[32m✓\x1b[0m All ${totalChecked} translation keys verified against en.json`);
+    console.log(
+      `\x1b[32m✓\x1b[0m All ${totalChecked} translation keys verified against en.json` +
+        (uiCatalogs ? ` and the portal UI namespaces (${[...uiCatalogs.keys()].join(', ')})` : '')
+    );
     process.exit(0);
   }
 

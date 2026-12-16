@@ -42,6 +42,8 @@ interface Case {
 }
 
 const BAD = 'thisKeyDoesNotExistAnywhere';
+/** A key only the mirror's portal catalog (aiTimeline) holds, never the site's en.json. */
+const PORTAL_KEY = 'controlPortalOnlyKey';
 
 const CASES: Case[] = [
   {
@@ -128,6 +130,39 @@ const CASES: Case[] = [
     marker: 'pages.pricing.plans.*',
   },
   {
+    // The chat islands read portal strings: useTranslation('aiTimeline'), then t('commandRunning'). The mirror's account root declares UI_NAMESPACES = ['aiTimeline'] with that one key.
+    name: 'SILENT: a portal key under a UI namespace the file opens is resolved from the portal catalog',
+    source:
+      "import { useTranslation } from 'react-i18next';\nexport const C = () => { const { t } = useTranslation('aiTimeline'); return <p>{t('" +
+      PORTAL_KEY +
+      "')}</p>; };\n",
+    shouldDetect: false,
+    marker: PORTAL_KEY,
+  },
+  {
+    name: 'a key missing from the portal namespace the file opens is detected',
+    source:
+      "import { useTranslation } from 'react-i18next';\nexport const C = () => { const { t } = useTranslation('aiTimeline'); return <p>{t('" +
+      BAD +
+      "')}</p>; };\n",
+    shouldDetect: true,
+  },
+  {
+    name: 'a portal key in a file that opens NO portal namespace is detected',
+    source: "export const C = () => <p>{t('" + PORTAL_KEY + "')}</p>;\n",
+    shouldDetect: true,
+    marker: PORTAL_KEY,
+  },
+  {
+    name: 'a portal key under a namespace that is not in UI_NAMESPACES is detected',
+    source:
+      "import { useTranslation } from 'react-i18next';\nexport const C = () => { const { t } = useTranslation('aiCredits'); return <p>{t('" +
+      PORTAL_KEY +
+      "')}</p>; };\n",
+    shouldDetect: true,
+    marker: PORTAL_KEY,
+  },
+  {
     name: 'a plain .ts helper is scanned, not only .astro/.tsx',
     file: '__control_probe__.ts',
     source: "export const k = (t: (k: string) => string) => t('pages." + BAD + "');\n",
@@ -170,7 +205,12 @@ function gateReports(bad: string, mirror: string): boolean {
     const out = execFileSync('npx', ['tsx', GATE], {
       cwd: REPO,
       encoding: 'utf8',
-      env: { ...process.env, KEY_USAGE_WWW_SRC: mirror, REDIACC_KEY_USAGE_PROBE: '1' },
+      env: {
+        ...process.env,
+        KEY_USAGE_WWW_SRC: mirror,
+        KEY_USAGE_UI_ROOT: path.join(mirror, 'account'),
+        REDIACC_KEY_USAGE_PROBE: '1',
+      },
     });
     return out.includes(bad);
   } catch (err) {
@@ -208,6 +248,18 @@ function main(): void {
 function runCases(mirror: string): number {
   fs.mkdirSync(path.join(mirror, 'i18n', 'translations'), { recursive: true });
   fs.copyFileSync(EN, path.join(mirror, 'i18n', 'translations', 'en.json'));
+  // The portal side of the mirror: a UI package declaring one namespace, and its English catalog. aiCredits has a catalog too, holding the same key, but is not declared, so it must not resolve.
+  const account = path.join(mirror, 'account');
+  fs.mkdirSync(path.join(account, 'ui', 'src'), { recursive: true });
+  fs.writeFileSync(
+    path.join(account, 'ui', 'src', 'i18n.tsx'),
+    "export const UI_NAMESPACES = ['aiTimeline'] as const;\n"
+  );
+  const uiEn = path.join(account, 'web', 'src', 'i18n', 'locales', 'en');
+  fs.mkdirSync(uiEn, { recursive: true });
+  for (const ns of ['aiTimeline', 'aiCredits']) {
+    fs.writeFileSync(path.join(uiEn, `${ns}.json`), JSON.stringify({ [PORTAL_KEY]: 'Running' }));
+  }
   const probeDir = path.join(mirror, 'components');
   fs.mkdirSync(probeDir, { recursive: true });
   const probe = path.join(probeDir, '__control_probe__.tsx');

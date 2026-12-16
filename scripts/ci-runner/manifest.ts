@@ -300,6 +300,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/www/src/scripts/*.ts',
       'packages/www/src/utils/**/*.ts',
       'packages/www/src/utils/*.ts',
+      'private/account',
       'scripts/__tests__/check-translation-key-usage.control.ts',
       'scripts/gates/check-translation-key-usage.ts',
       'scripts/gates/lib/run-control.ts',
