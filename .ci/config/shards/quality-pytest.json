@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-16T06:52:37.368Z",
+  "generatedAt": "2026-12-16T09:38:18.188Z",
   "legs": [
     {
       "index": 1,
@@ -340,6 +340,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_clone_identity.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_agent_docs_and_focus.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_agent_state_keyed.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_checks_gitlab_backup.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_checks_review_controls.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_common_dir_parity.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_first_touch.py",
@@ -732,7 +733,6 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_boxjudge.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_boxready.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cap_wait.py",
-        "pytest:.claude/rediacc_hooks/tests/test_wl_checks_backup_lag.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_checks_git_route.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_ci_category.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_identity.py",
@@ -837,6 +837,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_www.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_bao_rotate.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_brief_facts.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_gitlab_backup.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_blame.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_followups.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_lock_fairness.py",
