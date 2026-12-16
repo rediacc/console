@@ -45,10 +45,10 @@ const stepsTab = steps.length > 0 ? `${labels.steps} · ${formatMs(totalMs)}` : 
 const rowsCount =
   rows.length > 0 ? labels.rowsCount.replaceAll('{{count}}', String(rows.length)) : null;
 
-type Cell = { text: string; dot: 'on' | 'off' | null };
+type Cell = { text: string; dot: { off: boolean } | null };
 function parseCell(raw: string): Cell {
-  if (raw.startsWith('● ')) return { text: raw.slice(2), dot: 'on' };
-  if (raw.startsWith('○ ')) return { text: raw.slice(2), dot: 'off' };
+  if (raw.startsWith('● ')) return { text: raw.slice(2), dot: { off: false } };
+  if (raw.startsWith('○ ')) return { text: raw.slice(2), dot: { off: true } };
   return { text: raw, dot: null };
 }
 
@@ -114,7 +114,7 @@ const tabs = [
                     <td>
                       {cell.dot && (
                         <span
-                          class:list={['vk-run__dot', cell.dot === 'off' && 'vk-run__dot--off']}
+                          class:list={['vk-run__dot', cell.dot.off && 'vk-run__dot--off']}
                           aria-hidden="true"
                         />
                       )}

@@ -192,7 +192,7 @@ export function ForkWindows({
               version={at >= 1 ? SHOP.upgraded : SHOP.version}
               flipped={at >= 1}
             >
-              <span className="lv-fw__tag lv-fw__upgraded" data-tone="fork" data-shown={at >= 1}>
+              <span className="lv-fw__tag" data-tone="fork" data-shown={at >= 1}>
                 {labels.upgraded}
               </span>
             </ShopHead>

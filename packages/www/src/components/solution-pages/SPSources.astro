@@ -43,10 +43,11 @@ interface Props {
 }
 
 const { items = [], title, variant = 'band' } = Astro.props;
+const isInline = variant === 'inline';
 ---
 
 {items.length > 0 && (
-  <section class:list={['sp-sources', variant === 'inline' && 'sp-sources--inline']} id="sources">
+  <section class:list={['sp-sources', isInline && 'sp-sources--inline']} id="sources">
     <div class="sp-sources-inner">
       <details class="sp-sources-details">
         <summary class="sp-sources-summary">

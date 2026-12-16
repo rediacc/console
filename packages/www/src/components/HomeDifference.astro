@@ -94,7 +94,7 @@ const rows = pictures
             <div class="hd-row__visual">
               {row.picture.kind === 'run' ? (
                 <figure class="hd-run">
-                  <ProductFrame variant="panel" class="hd-run__frame">
+                  <ProductFrame variant="panel">
                     <RunStill lang={lang} chat={row.picture.chat} />
                   </ProductFrame>
                   <figcaption class="hd-run__caption">{t('home.stage.illustration')}</figcaption>
