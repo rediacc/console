@@ -1408,7 +1408,7 @@
 
 /*
  * The chat of the solution map's modal (ConstellationPlayer.tsx, the modal's app view; the modal's own layout is
- * live/constellation-modal.css): the chat in a fixed-height frame (the chat scrolls inside, the bar and the step
+ * styles/constellation-modal.css): the chat in a fixed-height frame (the chat scrolls inside, the bar and the step
  * control stay pinned) and its Replay button.
  */
 .cxp .cxp__app {

@@ -10,7 +10,7 @@ import '@rediacc/account-ui/tokens.generated.css';
 import '@rediacc/account-ui/ui.generated.css';
 import '../../styles/live.css';
 import './live-cards.css';
-import './constellation-modal.css';
+import '../../styles/constellation-modal.css';
 import type { UiResources } from '@rediacc/account-ui/i18n';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
