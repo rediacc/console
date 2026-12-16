@@ -224,6 +224,22 @@ check(
   summarize([{ rc: 0 }, { rc: 0, skipped: true }]).line.startsWith('verify: PARTIAL') &&
     summarize([{ rc: 0 }, { rc: 0, skipped: true }]).rc === 0
 );
+{
+  // Review f1eaa9ab.3: a bounded pytest selection ran only part of what it selected, so the run is PARTIAL with rc 1 (land_queue reads any rc other than 0 as a red floor and defers the lease), and the closing line never matches land_queue's step-line shape `verify: rc=<n> ...`.
+  const part = summarize([{ rc: 0 }, { rc: 0, partial: true }]);
+  check(
+    'summary: a bounded (partial) step is PARTIAL rc 1, never OK and never rc 0',
+    part.line.startsWith('verify: PARTIAL') && part.rc === 1
+  );
+  check(
+    'summary: the PARTIAL line is no step line, so the land floor parser skips it',
+    !/^verify: rc=-?\d+ /.test(part.line)
+  );
+  check(
+    'summary: a failed step still outranks a partial one',
+    summarize([{ rc: 1 }, { rc: 0, partial: true }]).line === 'verify: FAILED (1 step(s))'
+  );
+}
 check(
   'summary: every step skipped ran nothing, so NOTHING RAN rc 1, never green',
   summarize([{ rc: 0, skipped: true }]).line.startsWith('verify: NOTHING RAN') &&
@@ -568,6 +584,42 @@ check(
     check(
       'runPytest: a selector that could not spawn is rc 1 with the cause, not NOT FINISHED',
       gone.rc === 1 && !gone.notFinished && (gone.note ?? '').includes('ENOENT')
+    );
+    // Review f1eaa9ab.1 and .3: the bounded one-hop selection and the empty selection, through runPytest.
+    const hopFacts: Record<string, ModuleFacts> = {
+      'pkg/deep.py': { imports: [], literals: [] },
+      'pkg/mid.py': { imports: ['pkg/deep.py'], literals: [] },
+    };
+    const hopTests = ['t/test_h0.py', 't/test_h1.py', 't/test_h2.py'];
+    for (const t of hopTests) hopFacts[t] = { imports: ['pkg/mid.py'], literals: [] };
+    const hopIo = (cap: number) =>
+      mkIo({
+        cap,
+        readJson: (file) =>
+          file.endsWith('map.json')
+            ? { tests: Object.fromEntries(hopTests.map((t) => [t, {}])) }
+            : { entries: hopFacts },
+      });
+    ranWith.length = 0;
+    const hop = await runPytest(['pkg/deep.py'], soon(), 'HEAD', hopIo(2));
+    check(
+      'runPytest: above the cap, one-hop importers run bounded and the step reports the skipped count',
+      hop.rc === 0 &&
+        ranWith.length === 1 &&
+        ranWith[0].includes('t/test_h0.py') &&
+        ranWith[0].includes('t/test_h1.py') &&
+        !ranWith[0].includes('t/test_h2.py') &&
+        (hop.note ?? '').includes('SKIPPED 1 test file(s)')
+    );
+    check(
+      'runPytest: a bounded selection is partial, a full level is not',
+      hop.partial === true && !(await runPytest([C], soon(), 'HEAD', mkIo())).partial
+    );
+    ranWith.length = 0;
+    const empty = await runPytest(['pkg/deep.py'], soon(), 'HEAD', hopIo(0));
+    check(
+      'runPytest: an empty bounded selection is rc 1 NOTHING SELECTED and runs no pytest',
+      empty.rc === 1 && ranWith.length === 0 && (empty.note ?? '').startsWith('NOTHING SELECTED')
     );
     const noCache = await runPytest(
       [C],
