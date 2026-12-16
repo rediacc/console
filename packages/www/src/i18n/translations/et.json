@@ -45,8 +45,7 @@
     },
     "buttons": {
       "close": "Sulge",
-      "getStarted": "Alusta",
-      "learnMore": "Loe lähemalt"
+      "getStarted": "Alusta"
     },
     "close": "Sulge",
     "logoAlt": "Rediacc - Infrastruktuuri Automatiseerimisplatvorm",
@@ -11905,9 +11904,11 @@
     "constellation": {
       "alsoWhen": "Kasulik ka siis, kui",
       "readFull": "Loe kogu lahendust",
-      "close": "Sulge vestlus",
       "replay": "Mängi uuesti",
-      "loading": "Vestlust laaditakse"
+      "loading": "Vestlust laaditakse",
+      "seeInApp": "Vaata rakenduses",
+      "watchVideo": "Vaata videot",
+      "unmute": "Lülita heli sisse"
     },
     "question": {
       "otherDemo": "Selles demos vali üks ülal olevatest valikutest",

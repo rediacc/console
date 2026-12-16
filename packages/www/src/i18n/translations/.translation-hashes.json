@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6335,
-    "sourceCommit": "aaba21672ad02c72d63f6a2806725aa3d9eb011f"
+    "keyCount": 6336,
+    "sourceCommit": "1070a033319c09ad827d794992287b89889bd754"
   },
   "hashes": {
     "aiPage.cta.description": "307e7d45",
@@ -55,7 +55,6 @@
     "common.aria.zoomOut": "a2a319ad",
     "common.buttons.close": "d2c0aec0",
     "common.buttons.getStarted": "1144f203",
-    "common.buttons.learnMore": "ef55e9e4",
     "common.close": "d2c0aec0",
     "common.logoAlt": "22d6e1ce",
     "common.search.closeModal": "dda0ea3a",
@@ -5353,10 +5352,12 @@
     "visual.captions.question.status": "4ae0149f",
     "visual.captions.question.verify": "28160838",
     "visual.constellation.alsoWhen": "5caae160",
-    "visual.constellation.close": "bd7143e7",
     "visual.constellation.loading": "e7384130",
     "visual.constellation.readFull": "843205ec",
     "visual.constellation.replay": "de9bf1c4",
+    "visual.constellation.seeInApp": "7c7bf070",
+    "visual.constellation.unmute": "7a7d04d3",
+    "visual.constellation.watchVideo": "99d43845",
     "visual.diagrams.advisoryProbe.alt": "e70466aa",
     "visual.diagrams.advisoryProbe.legend.0.mark": "16af98cc",
     "visual.diagrams.advisoryProbe.legend.0.text": "32315563",

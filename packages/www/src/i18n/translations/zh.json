@@ -45,8 +45,7 @@
     },
     "buttons": {
       "close": "关闭",
-      "getStarted": "立即开始",
-      "learnMore": "了解更多"
+      "getStarted": "立即开始"
     },
     "close": "关闭",
     "logoAlt": "Rediacc - 基础设施自动化平台",
@@ -11774,9 +11773,11 @@
     "constellation": {
       "alsoWhen": "同样适用于",
       "readFull": "阅读完整方案",
-      "close": "关闭对话",
       "replay": "重播",
-      "loading": "正在加载对话"
+      "loading": "正在加载对话",
+      "seeInApp": "在应用中查看",
+      "watchVideo": "观看视频",
+      "unmute": "打开声音"
     },
     "question": {
       "otherDemo": "在这个演示中，请从上面的选项里选一个",

@@ -45,8 +45,7 @@
     },
     "buttons": {
       "close": "Chiudi",
-      "getStarted": "Inizia ora",
-      "learnMore": "Scopri di più"
+      "getStarted": "Inizia ora"
     },
     "close": "Chiudi",
     "logoAlt": "Rediacc - Piattaforma di automazione dell'infrastruttura",
@@ -11956,9 +11955,11 @@
     "constellation": {
       "alsoWhen": "Utile anche quando",
       "readFull": "Leggi la soluzione completa",
-      "close": "Chiudi la chat",
       "replay": "Riproduci di nuovo",
-      "loading": "Caricamento della chat"
+      "loading": "Caricamento della chat",
+      "seeInApp": "Guardalo nell'app",
+      "watchVideo": "Guarda il video",
+      "unmute": "Attiva l'audio"
     },
     "question": {
       "otherDemo": "In questa demo, scegli una delle opzioni qui sopra",

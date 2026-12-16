@@ -1,8 +1,7 @@
 /**
- * The constellation's compact chat player (operator decision 2026-12-13): a plain click on a solution node of
- * the home page's "How We Ensure Business Continuity" (SolutionConstellation.astro) plays that solution's sample
- * chat here instead of opening a popover. Mounted lazily on the first click (constellation-player-mount.tsx);
- * the click logic lives in solution-pages/constellation-player.ts.
+ * The app view of the solution map's modal (ConstellationModal.tsx; operator decision 2026-12-16): the solution's
+ * sample chat at desktop size, as the portal shows it. Before that decision it was a compact player docked beside
+ * the home page's map (2026-12-13); the modal replaced it.
  *
  * One chat, told as a story by LiveChatDemo.tsx's `LiveChat` with this player as its host: the worry's cloud
  * beside the thinking person while the question types (after the same 1.4 s pause), the user bubble, the reply
@@ -17,13 +16,11 @@
  * A chat with a question card (vulnerability management, vendor lock-in) is told by QuestionChat.tsx, the home
  * player's lazy card player: each answer's captions come as indices into the chat's caption set
  * (solution-chat-loader.ts `paths`) and are turned into strings here.
- *
- * Under the chat: the illustration caption (the run is synthetic) and the link to the full solution page.
  */
 import { UiI18nProvider, type UiResources } from '@rediacc/account-ui/i18n';
 import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
 import { UiRoot } from '@rediacc/account-ui/UiRoot';
-import { type RefObject, Suspense, useCallback, useId, useMemo, useRef, useState } from 'react';
+import { type RefObject, Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import type { ChatHost } from './chat-host';
 import type { PasskeyText } from './HomeChatPlayer';
 import { type IntentLabels, worryOf } from './intent';
@@ -34,13 +31,21 @@ import type { CaptionSet, StepCaptions } from './step-captions';
 import { useAutoplay } from './use-autoplay';
 import { useOnScreen } from './use-on-screen';
 
-/** What the page resolves on the server for the player (SolutionConstellation.astro), in its language. */
+/** A solution's intro video in the page's locale (else English): the landscape cut and its poster. */
+export interface PlayerVideo {
+  mp4: string;
+  poster: string;
+}
+
+/** What the page resolves on the server for the modal (constellation-modal-data.ts), in its language. */
 export interface PlayerPageData {
   lang: string;
   /** The console strings the families and the approve button read (never the whole namespace). */
   console: Record<string, unknown>;
-  /** Every solution chat and its run, by slug, resolved on the server (solution-chat-loader.ts). */
+  /** The map's solution chats and their runs, by slug, resolved on the server (solution-chat-loader.ts). */
   chats: Record<string, SolutionChat>;
+  /** The map's intro videos, by slug (only the published ones). */
+  videos: Record<string, PlayerVideo>;
   /** The portal's two chat namespaces in the page language (English where it has none). */
   strings: { aiChat: Record<string, unknown>; aiTimeline: Record<string, unknown> };
   placeholder: string;
@@ -51,7 +56,16 @@ export interface PlayerPageData {
   captions: Partial<Record<CaptionSet, StepCaptions>>;
   notes: Record<string, ChatNotes>;
   passkey: PasskeyText;
-  labels: { alsoWhen: string; readFull: string; close: string; replay: string; loading: string };
+  labels: {
+    alsoWhen: string;
+    readFull: string;
+    seeInApp: string;
+    watchVideo: string;
+    unmute: string;
+    close: string;
+    replay: string;
+    loading: string;
+  };
 }
 
 /** The node the chat belongs to. */
@@ -65,11 +79,8 @@ export interface ConstellationPlayerProps {
   data: PlayerPageData;
   resources: UiResources;
   solution: PlayerSolution;
-  /** The chat, once loaded (undefined while it loads). */
-  loaded: SolutionChat | undefined;
-  onClose: () => void;
-  /** The heading, focused when the player opens. */
-  headingRef?: RefObject<HTMLHeadingElement | null>;
+  /** The solution's chat (resolved on the server with the page). */
+  loaded: SolutionChat;
 }
 
 /** Which play of the chat shows: a fresh key per play, how many manual replays, and where it starts. */
@@ -92,18 +103,7 @@ export const replayedPlay = (at: PlayAt): PlayAt => ({
 /** A step back past the first caption: the finished chat. */
 export const finishedPlay = (at: PlayAt): PlayAt => ({ ...at, key: at.key + 1, entry: 'end' });
 
-const ICON = {
-  replay: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
-  close: 'M18 6 6 18M6 6l12 12',
-};
-
-function Icon({ d }: { d: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-      <path d={d} />
-    </svg>
-  );
-}
+const REPLAY_ICON = 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5';
 
 const noop = () => undefined;
 
@@ -209,72 +209,37 @@ function usePlayerHost(rootRef: RefObject<HTMLElement | null>) {
   return { at, host, replay };
 }
 
+/** The chat at desktop size with its Replay button; the modal around it carries the title and the links. */
 export function ConstellationPlayer({
   data,
   resources,
   solution,
   loaded,
-  onClose,
-  headingRef,
 }: ConstellationPlayerProps) {
-  const headingId = useId();
   const rootRef = useRef<HTMLElement>(null);
   const { at, host, replay } = usePlayerHost(rootRef);
-  const ready = loaded?.slug === solution.slug ? loaded : undefined;
   return (
     <UiRoot className="cxp">
       <UiI18nProvider lang={data.lang} resources={resources}>
         <section
           ref={rootRef}
-          className="cxp__panel"
-          aria-labelledby={headingId}
+          className="cxp__app"
+          aria-label={solution.label}
           data-cxp={solution.slug}
         >
-          <div className="cxp__head">
-            <h3
-              ref={headingRef}
-              id={headingId}
-              className="cxp__title"
-              tabIndex={-1}
-              data-cxp-heading
-            >
-              {solution.label}
-            </h3>
-            <button
-              type="button"
-              className="cxp__button"
-              onClick={replay}
-              disabled={!ready}
-              data-cxp-replay
-            >
-              <Icon d={ICON.replay} />
-              <span>{data.labels.replay}</span>
-            </button>
-            <button
-              type="button"
-              className="cxp__button"
-              aria-label={data.labels.close}
-              onClick={onClose}
-              data-cxp-close
-            >
-              <Icon d={ICON.close} />
-            </button>
-          </div>
           <div className="cxp__frame">
             <div className="lv-demo">
-              {ready ? (
-                <Suspense fallback={<p className="cxp__loading">{data.labels.loading}</p>}>
-                  <PlayerChat data={data} loaded={ready} at={at} host={host} />
-                </Suspense>
-              ) : (
-                <p className="cxp__loading">{data.labels.loading}</p>
-              )}
+              <Suspense fallback={<p className="cxp__loading">{data.labels.loading}</p>}>
+                <PlayerChat data={data} loaded={loaded} at={at} host={host} />
+              </Suspense>
             </div>
           </div>
-          <a className="cxp__go" href={solution.href}>
-            {data.labels.readFull}
-            <span aria-hidden="true">→</span>
-          </a>
+          <button type="button" className="cxp__button" onClick={replay} data-cxp-replay>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+              <path d={REPLAY_ICON} />
+            </svg>
+            <span>{data.labels.replay}</span>
+          </button>
         </section>
       </UiI18nProvider>
     </UiRoot>

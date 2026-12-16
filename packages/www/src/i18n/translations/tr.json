@@ -45,8 +45,7 @@
     },
     "buttons": {
       "close": "Kapat",
-      "getStarted": "Başlayın",
-      "learnMore": "Daha Fazla Bilgi"
+      "getStarted": "Başlayın"
     },
     "close": "Kapat",
     "logoAlt": "Rediacc - Altyapı Otomasyon Platformu",
@@ -11894,9 +11893,11 @@
     "constellation": {
       "alsoWhen": "Şu durumlarda da işe yarar",
       "readFull": "Çözümün tamamını okuyun",
-      "close": "Sohbeti kapat",
       "replay": "Yeniden oynat",
-      "loading": "Sohbet yükleniyor"
+      "loading": "Sohbet yükleniyor",
+      "seeInApp": "Uygulamada gör",
+      "watchVideo": "Videoyu izle",
+      "unmute": "Sesi aç"
     },
     "question": {
       "otherDemo": "Bu demoda yukarıdaki seçeneklerden birini seçin",

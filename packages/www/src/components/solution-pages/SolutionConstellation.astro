@@ -21,20 +21,20 @@
  *     wrapping, and no SVG-text RTL hazard.
  *
  * Three presentations of one DOM:
- *   >=1200px + JS  : constellation; a plain primary click opens the popover.
+ *   >=1200px + JS  : constellation; a plain primary click opens the solution's modal.
  *   >=1200px, no JS: constellation renders (static HTML/CSS); clicks navigate.
- *   <1200px / noCSS: the same markup reflows into a grouped list of links.
+ *   <1200px / noCSS: the same markup reflows into a grouped list of links; with JS a click opens the modal.
  *
- * The chat player (`player`, on for the homepage's `full` mount; operator decision 2026-12-13) replaces the
- * popover there: a plain primary click on a node that has a sample chat
- * (src/data/sample-chats/solutions/<slug>.json) plays it in a compact player (live/ConstellationPlayer.tsx).
- * At >=1200px the player sits beside the stage, which narrows to make room, and the node stays marked
- * (aria-expanded); below 1200px it opens inline under the node's list item, an accordion. Clicking another node
- * switches the chat, clicking the open node again or Escape or the close button closes it and returns focus to
- * the node. The nodes stay real links: middle-click, modifier clicks, crawlers and no-JS visits navigate, and a
- * node without a chat (integrations, encryption) navigates on any click. The player's code and every chat load
- * on the first play (a dynamic import), so the page's first JS carries only the click logic
- * (constellation-player.ts); the server passes the few strings it needs in a JSON script.
+ * The modal (operator decision 2026-12-16, "video first, everywhere"; it replaced the small popover and the chat
+ * player docked beside the home page's map): a plain primary click on a node opens a centred modal over a map
+ * that keeps its size (a full-screen sheet on phones) with the solution's intro video, started by the click, and
+ * "See it in the app" (the solution's sample chat at desktop size, src/data/sample-chats/solutions/<slug>.json)
+ * and "Read the full solution". A solution without a published video opens on the app view. Esc, the close
+ * button, the backdrop and the browser's Back close it and focus returns to the node. The nodes stay real links:
+ * middle-click, modifier clicks, crawlers and no-JS visits navigate, and so does a node with neither a video nor
+ * a chat. The modal's code loads on the first click (a dynamic import, live/constellation-modal-mount.tsx), so
+ * the page's first JS carries only the click logic (constellation-modal.ts); the server passes the videos, the
+ * chats and the few strings the modal needs in a JSON script (constellation-modal-data.ts).
  *
  * The >=1200px geometry is gated on `.cx--geo`, which the `geometry` prop emits and
  * which defaults ON. Callers that pass geometry={false} (the four persona pages) hold
@@ -58,7 +58,12 @@ import {
   LEGACY_EXPLORE_SOURCE,
   type ConstellationPreset,
 } from './constellation';
-import { CHAT_SLUGS, constellationPlayerData, playerDataJson } from './constellation-player-data';
+import {
+  CHAT_SLUGS,
+  constellationModalData,
+  playerDataJson,
+  videoSlugs,
+} from './constellation-modal-data';
 
 interface Props {
   lang: Language;
@@ -97,10 +102,7 @@ interface Props {
    * held at all widths instead of only small ones.
    */
   geometry?: boolean;
-  /**
-   * Plain clicks play the node's sample chat (see the header). Default: on for the `full` preset only; the
-   * solution page template turns it on for its `related` mount.
-   */
+  /** Plain clicks open the solution's modal (see the header). Default on, at every mount; false keeps plain links. */
   player?: boolean;
 }
 
@@ -122,9 +124,11 @@ const rtl = lang === 'ar';
 const full = preset === 'full';
 
 const layout = buildConstellation(preset, slugs, rtl, focus);
-const player = playerProp ?? full;
-const playerData = player ? await constellationPlayerData(lang) : null;
-const playerSlotId = `cx-player-${preset}`;
+const player = playerProp ?? true;
+/** The nodes that are links (the page's own is not), each with its video and chat for the modal. */
+const linked = slugs.filter((s) => s !== currentSlug);
+const playerData = player ? await constellationModalData(lang, linked) : null;
+const withVideo = player ? videoSlugs(linked) : new Set<string>();
 
 interface LegacyExploreEntry {
   title?: string;
@@ -215,8 +219,6 @@ const groups = (['copy', 'test', 'recover', 'property'] as const)
   // fragment ids themselves live on the homepage's `full` mount, which is where
   // `solutionsHref` points and where they actually resolve.
   .filter((g) => (geometry ? g.anchor !== null || g.nodes.length > 0 : g.nodes.length > 0));
-
-const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
 ---
 
 <div
@@ -229,165 +231,154 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
   data-cx
 >
   {heading && <h2 class="cx-heading">{heading}</h2>}
-  <div class="cx-body">
-    <div class="cx-stage" style={`--cx-ar: ${layout.width} / ${layout.height}`}>
-      <svg
-        class="cx-net"
-        viewBox={`0 0 ${layout.width} ${layout.height}`}
-        preserveAspectRatio="xMidYMid meet"
-        aria-hidden="true"
-        focusable="false"
-      >
-        {layout.edges.map((e) => (
-          <line
-            x1={e.x1}
-            y1={e.y1}
-            x2={e.x2}
-            y2={e.y2}
-            stroke-width={STROKE.hair}
-            style={`--l: ${e.len}; --d: ${edgeDelay(e)}`}
-          />
-        ))}
-      </svg>
+  <div class="cx-stage" style={`--cx-ar: ${layout.width} / ${layout.height}`}>
+    <svg
+      class="cx-net"
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {layout.edges.map((e) => (
+        <line
+          x1={e.x1}
+          y1={e.y1}
+          x2={e.x2}
+          y2={e.y2}
+          stroke-width={STROKE.hair}
+          style={`--l: ${e.len}; --d: ${edgeDelay(e)}`}
+        />
+      ))}
+    </svg>
 
-      <nav class="cx-nav" aria-label={t('navigation.solutions')}>
-        {
-          full ? (
-            <p class="cx-centre" style={`--x: ${layout.centre.px}%; --y: ${layout.centre.py}%`}>
-              {centreText}
-            </p>
-          ) : (
-            <a
-              class="cx-centre cx-centre--link"
-              href={`${solutionsHref}#solutions`}
-              style={`--x: ${layout.centre.px}%; --y: ${layout.centre.py}%`}
-              data-track="cta_click"
-              data-track-label="constellation-all-solutions"
-            >
-              <span>{centreText}</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          )
-        }
-        <ul class="cx-groups" role="list">
-          {
-            groups.map((g) => (
-              <li
-                class="cx-group"
-                role="listitem"
-                id={full ? g.id : undefined}
-                aria-label={g.label}
-              >
-                {/*
-                  The `property` group is an inner RING around the centre, not an arm, so
-                  it has no anchor by design (see the geometry note in constellation.ts).
-                  The consequence was that its label never rendered in any form: five
-                  pages sat in an unnamed group, and `solutions.roles.property` was
-                  authored in all 13 catalogs while reaching nobody, including screen
-                  readers.
-
-                  EVERY group carries the label, not just the anchorless one. Labelling
-                  only that one inverted the two views: `role="listitem"` takes no
-                  accessible name from its content, so the three groups with a visible
-                  `cx-anchor` span had no accessible name while the one without a visible
-                  label had one. A sighted user saw three labels and a screen-reader user
-                  heard a different one. Naming all four makes the views agree.
-                */}
-                {/* No anchor and no geometry: still show the label. The anchor is what
-                    carries a role name ON the figure, so a group without one is simply an
-                    unlabelled arm there. As a LIST that becomes a column of links with no
-                    heading sitting beside columns that have one, while `aria-label` above
-                    still names it -- the same sighted/screen-reader split the note above
-                    describes, inverted. Rendered as a plain span, not a link: there is no
-                    anchor, so there is no fragment to send anyone to. */}
-                {/* With the geometry on, the same label shows in the list (below 1200px) and hides on the figure,
-                    where the ring has no arm to carry it: without it the list ran the five platform pages straight
-                    on under Recover, as if they were part of it (pages review 2026-12-14). */}
-                {!g.anchor && (
-                  <span class:list={['cx-anchor', geometry && 'cx-anchor--list']}>{g.label}</span>
-                )}
-                {g.anchor &&
-                  (full ? (
-                    <span
-                      class="cx-anchor"
-                      style={`--x: ${g.anchor.px}%; --y: ${g.anchor.py}%; --d: ${nodeDelay(g.anchor.x, g.anchor.y)}`}
-                    >
-                      {g.label}
-                    </span>
-                  ) : (
-                    <a
-                      class="cx-anchor cx-anchor--link"
-                      href={`${solutionsHref}#${g.id}`}
-                      style={`--x: ${g.anchor.px}%; --y: ${g.anchor.py}%; --d: ${nodeDelay(g.anchor.x, g.anchor.y)}`}
-                      data-track="cta_click"
-                      data-track-label="constellation-anchor"
-                      data-track-dest={g.id}
-                    >
-                      {g.label}
-                    </a>
-                  ))}
-                {g.nodes.length > 0 && (
-                  <ul role="list">
-                    {g.nodes.map((n) => (
-                      <li role="listitem">
-                        {n.current ? (
-                          <span
-                            class="cx-n cx-n--current"
-                            aria-current="page"
-                            data-cat={n.category}
-                            data-flip={n.flip ? '' : undefined}
-                            style={`--x: ${n.px}%; --y: ${n.py}%; --d: ${nodeDelay(n.x, n.y)}`}
-                          >
-                            <span class="cx-dot rdui" aria-hidden="true" />
-                            <span class="cx-lbl">{n.label}</span>
-                          </span>
-                        ) : (
-                          <a
-                            class="cx-n"
-                            href={n.href}
-                            data-cat={n.category}
-                            data-cat-label={n.catLabel}
-                            data-blurb={n.blurb}
-                            data-flip={n.flip ? '' : undefined}
-                            data-chat={player && CHAT_SLUGS.has(n.slug) ? '' : undefined}
-                            aria-haspopup={player ? undefined : 'dialog'}
-                            style={`--x: ${n.px}%; --y: ${n.py}%; --d: ${nodeDelay(n.x, n.y)}`}
-                            data-track="cta_click"
-                            data-track-label="constellation-node"
-                            data-track-dest={n.slug}
-                          >
-                            <span class="cx-dot rdui" aria-hidden="true" />
-                            <span class="cx-lbl">{n.label}</span>
-                          </a>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-
+    <nav class="cx-nav" aria-label={t('navigation.solutions')}>
       {
-        !player && (
-          <div class="cx-pop" popover="auto" role="dialog" aria-labelledby={popTitleId}>
-            <p class="cx-pop-cat"></p>
-            <h3 class="cx-pop-t" id={popTitleId}></h3>
-            <p class="cx-pop-blurb"></p>
-            <a class="cx-pop-go" href="#">
-              <span>{t('common.buttons.learnMore')}</span>
-            </a>
-          </div>
+        full ? (
+          <p class="cx-centre" style={`--x: ${layout.centre.px}%; --y: ${layout.centre.py}%`}>
+            {centreText}
+          </p>
+        ) : (
+          <a
+            class="cx-centre cx-centre--link"
+            href={`${solutionsHref}#solutions`}
+            style={`--x: ${layout.centre.px}%; --y: ${layout.centre.py}%`}
+            data-track="cta_click"
+            data-track-label="constellation-all-solutions"
+          >
+            <span>{centreText}</span>
+            <span aria-hidden="true">→</span>
+          </a>
         )
       }
-    </div>
-    {player && <div class="cx-player" id={playerSlotId} data-cx-player-slot hidden></div>}
+      <ul class="cx-groups" role="list">
+        {
+          groups.map((g) => (
+            <li
+              class="cx-group"
+              role="listitem"
+              id={full ? g.id : undefined}
+              aria-label={g.label}
+            >
+              {/*
+                The `property` group is an inner RING around the centre, not an arm, so
+                it has no anchor by design (see the geometry note in constellation.ts).
+                The consequence was that its label never rendered in any form: five
+                pages sat in an unnamed group, and `solutions.roles.property` was
+                authored in all 13 catalogs while reaching nobody, including screen
+                readers.
+
+                EVERY group carries the label, not just the anchorless one. Labelling
+                only that one inverted the two views: `role="listitem"` takes no
+                accessible name from its content, so the three groups with a visible
+                `cx-anchor` span had no accessible name while the one without a visible
+                label had one. A sighted user saw three labels and a screen-reader user
+                heard a different one. Naming all four makes the views agree.
+              */}
+              {/* No anchor and no geometry: still show the label. The anchor is what
+                  carries a role name ON the figure, so a group without one is simply an
+                  unlabelled arm there. As a LIST that becomes a column of links with no
+                  heading sitting beside columns that have one, while `aria-label` above
+                  still names it -- the same sighted/screen-reader split the note above
+                  describes, inverted. Rendered as a plain span, not a link: there is no
+                  anchor, so there is no fragment to send anyone to. */}
+              {/* With the geometry on, the same label shows in the list (below 1200px) and hides on the figure,
+                  where the ring has no arm to carry it: without it the list ran the five platform pages straight
+                  on under Recover, as if they were part of it (pages review 2026-12-14). */}
+              {!g.anchor && (
+                <span class:list={['cx-anchor', geometry && 'cx-anchor--list']}>{g.label}</span>
+              )}
+              {g.anchor &&
+                (full ? (
+                  <span
+                    class="cx-anchor"
+                    style={`--x: ${g.anchor.px}%; --y: ${g.anchor.py}%; --d: ${nodeDelay(g.anchor.x, g.anchor.y)}`}
+                  >
+                    {g.label}
+                  </span>
+                ) : (
+                  <a
+                    class="cx-anchor cx-anchor--link"
+                    href={`${solutionsHref}#${g.id}`}
+                    style={`--x: ${g.anchor.px}%; --y: ${g.anchor.py}%; --d: ${nodeDelay(g.anchor.x, g.anchor.y)}`}
+                    data-track="cta_click"
+                    data-track-label="constellation-anchor"
+                    data-track-dest={g.id}
+                  >
+                    {g.label}
+                  </a>
+                ))}
+              {g.nodes.length > 0 && (
+                <ul role="list">
+                  {g.nodes.map((n) => (
+                    <li role="listitem">
+                      {n.current ? (
+                        <span
+                          class="cx-n cx-n--current"
+                          aria-current="page"
+                          data-cat={n.category}
+                          data-flip={n.flip ? '' : undefined}
+                          style={`--x: ${n.px}%; --y: ${n.py}%; --d: ${nodeDelay(n.x, n.y)}`}
+                        >
+                          <span class="cx-dot rdui" aria-hidden="true" />
+                          <span class="cx-lbl">{n.label}</span>
+                        </span>
+                      ) : (
+                        <a
+                          class="cx-n"
+                          href={n.href}
+                          data-cat={n.category}
+                          data-cat-label={n.catLabel}
+                          data-blurb={n.blurb}
+                          data-flip={n.flip ? '' : undefined}
+                          data-chat={player && CHAT_SLUGS.has(n.slug) ? '' : undefined}
+                          data-video={withVideo.has(n.slug) ? '' : undefined}
+                          aria-haspopup={
+                            player && (withVideo.has(n.slug) || CHAT_SLUGS.has(n.slug))
+                              ? 'dialog'
+                              : undefined
+                          }
+                          style={`--x: ${n.px}%; --y: ${n.py}%; --d: ${nodeDelay(n.x, n.y)}`}
+                          data-track="cta_click"
+                          data-track-label="constellation-node"
+                          data-track-dest={n.slug}
+                        >
+                          <span class="cx-dot rdui" aria-hidden="true" />
+                          <span class="cx-lbl">{n.label}</span>
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
   </div>
   {
     playerData && (
-      <script type="application/json" data-cx-player-data set:html={playerDataJson(playerData)}></script>
+      <script type="application/json" data-cx-modal-data set:html={playerDataJson(playerData)}></script>
     )
   }
 </div>
@@ -709,228 +700,51 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
       transform: translate(-50%, -50%) scale(1);
     }
   }
-
-  /* ===== The chat player (the `full` mount; live/ConstellationPlayer.tsx styles its inside). =====
-     List presentation: inline under the node's item, an accordion. */
-  .cx-player {
-    margin: 4px 0 16px;
-  }
-  .cx-player[hidden] {
-    display: none;
-  }
-  /* The node whose chat plays. */
-  .cx-n[aria-expanded='true'] {
-    font-weight: 600;
-  }
-  .cx-n[aria-expanded='true'] .cx-dot {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cx-cat, var(--cx-ink)) 30%, transparent);
-  }
-  @media (min-width: 1200px) {
-    /* Beside the stage, which narrows to make room: both stay whole and readable. */
-    .cx--geo.cx--playing .cx-body {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) clamp(400px, 32vw, 460px);
-      gap: 24px;
-      align-items: start;
-      max-width: 1360px;
-      margin-inline: auto;
-    }
-    .cx--geo.cx--playing .cx-stage {
-      width: 100%;
-    }
-    .cx--geo .cx-player {
-      position: sticky;
-      top: calc(var(--nav-top-offset, 57px) + var(--space-4, 16px));
-      margin: 0;
-    }
-    .cx--geo .cx-nav .cx-n[aria-expanded='true'] .cx-lbl {
-      color: var(--cx-ink);
-    }
-    .cx--geo .cx-nav .cx-n[aria-expanded='true'] .cx-dot {
-      transform: scale(1.35);
-    }
-  }
-
-  /* ===== Popover: always lands in the constellation's empty centre. ===== */
-  .cx-pop {
-    position: fixed;
-    margin: 0;
-    transform: translate(-50%, -50%);
-    width: min(360px, 90vw);
-    padding: var(--space-6, 24px);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    color: var(--color-text);
-    box-shadow: var(--shadow-lg);
-  }
-  .cx-pop-cat {
-    margin: 0 0 6px;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--color-text-secondary);
-  }
-  .cx-pop-t {
-    margin: 0 0 8px;
-    font-size: var(--font-size-lg);
-    font-weight: 700;
-    line-height: 1.25;
-  }
-  .cx-pop-blurb {
-    margin: 0 0 16px;
-    font-size: var(--font-size-sm);
-    line-height: 1.5;
-    color: var(--color-text-secondary);
-  }
-  .cx-pop-go {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 600;
-    color: var(--color-brand-primary);
-    text-decoration: none;
-  }
-  .cx-pop-go:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .cx-pop-go:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
-    border-radius: var(--radius-sm);
-  }
 </style>
 
 <script>
   /**
-   * Popup, player + reveal wiring. Everything degrades: without this script every node
-   * is a plain link and the CSS never hides anything (the js-anim guard).
+   * Modal + reveal wiring. Everything degrades: without this script every node is a plain link and the CSS never
+   * hides anything (the js-anim guard).
    */
   import {
-    createConstellationPlayer,
+    createConstellationModal,
     isPlainPrimaryClick,
-    type PlayerTarget,
-  } from './constellation-player';
+    type ModalTarget,
+  } from './constellation-modal';
 
-  const WIDE = '(min-width: 1200px)';
-
-  /** The chat player of the `full` mount (constellation-player.ts); the island loads on the first play. */
-  const setupPlayer = (root: HTMLElement, dataEl: HTMLElement) => {
-    const slot = root.querySelector<HTMLElement>('[data-cx-player-slot]');
-    const body = root.querySelector<HTMLElement>('.cx-body');
-    if (!slot || !body) return;
-    const nodes = () => [...root.querySelectorAll<HTMLAnchorElement>('a.cx-n[data-chat]')];
-    const nodeOf = (slug: string) =>
-      nodes().find((a) => a.dataset.trackDest === slug) ?? null;
-    for (const a of nodes()) {
-      a.setAttribute('aria-controls', slot.id);
-      a.setAttribute('aria-expanded', 'false');
-    }
-    const wideQuery = matchMedia(WIDE);
-    const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const player = createConstellationPlayer({
-      wide: () => wideQuery.matches && root.classList.contains('cx--geo'),
+  /** The solution modal (constellation-modal.ts); its island loads on the first click. */
+  const setupModal = (root: HTMLElement, dataEl: HTMLElement) => {
+    let opener: HTMLElement | null = null;
+    const modal = createConstellationModal({
       load: async () => {
-        const { mountPlayer } = await import('../live/constellation-player-mount');
-        return mountPlayer(slot, JSON.parse(dataEl.textContent ?? '{}'), () => player.close());
+        const { mountModal } = await import('../live/constellation-modal-mount');
+        return mountModal(JSON.parse(dataEl.textContent ?? '{}'), () => modal.close());
       },
-      place: (slug, wide) => {
-        root.classList.toggle('cx--playing', slug !== null && wide);
-        if (slug === null) {
-          slot.hidden = true;
-          return;
-        }
-        // Beside the stage on the constellation, inline under the node's item on the list.
-        const item = nodeOf(slug)?.closest('li');
-        if (wide) {
-          if (slot.parentElement !== body) body.append(slot);
-        } else if (item && slot.parentElement !== item) item.append(slot);
-        slot.hidden = false;
-      },
-      markActive: (slug) => {
-        for (const a of nodes())
-          a.setAttribute('aria-expanded', String(a.dataset.trackDest === slug));
-      },
-      focusPlayer: () => {
-        slot.querySelector<HTMLElement>('[data-cxp-heading]')?.focus({ preventScroll: true });
-        // The whole panel below the fixed site header (F5 review, item 3: its top and the command hid under
-        // it). html's scroll-padding-top carries the header's height, so a start alignment clears it. Beside
-        // the stage the panel is sticky: the row it sits in is what scrolls.
-        const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-        const box = slot.getBoundingClientRect();
-        if (box.top >= top && box.bottom <= window.innerHeight) return;
-        const target = root.classList.contains('cx--playing') ? body : slot;
-        target.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
-      },
-      focusNode: (slug) => nodeOf(slug)?.focus(),
+      pushHistory: () => history.pushState({ cxModal: true }, ''),
+      backHistory: () => history.back(),
+      focusNode: () => opener?.focus(),
       navigate: (href) => window.location.assign(href),
     });
 
     root.addEventListener('click', (ev) => {
-      const a = (ev.target as HTMLElement).closest<HTMLAnchorElement>('a.cx-n[data-chat]');
+      const a = (ev.target as HTMLElement).closest<HTMLAnchorElement>('a.cx-n');
       if (!a || !isPlainPrimaryClick(ev)) return;
-      const target: PlayerTarget = {
-        slug: a.dataset.trackDest ?? '',
+      const d = a.dataset;
+      const target: ModalTarget = {
+        slug: d.trackDest ?? '',
         label: a.querySelector('.cx-lbl')?.textContent ?? '',
         href: a.getAttribute('href') ?? '#',
+        category: d.catLabel ?? '',
+        blurb: d.blurb ?? '',
+        video: d.video !== undefined,
+        chat: d.chat !== undefined,
       };
-      if (player.click(target)) ev.preventDefault();
-    });
-    root.addEventListener('keydown', (ev) => {
-      if (ev.key !== 'Escape' || player.openSlug() === null) return;
+      if (!modal.click(target)) return;
       ev.preventDefault();
-      player.close();
+      opener = a;
     });
-    wideQuery.addEventListener('change', () => player.relayout());
-  };
-
-  /** The popover of every other mount: the node's blurb and a link, in the stage's empty centre. */
-  const setupPopover = (root: HTMLElement) => {
-    const pop = root.querySelector<HTMLElement>('.cx-pop');
-    if (!pop || typeof pop.showPopover !== 'function') return;
-
-    let invoker: HTMLElement | null = null;
-
-    root.addEventListener('click', (ev) => {
-      // Popup only where the constellation presentation is active. A coarse
-      // primary pointer (touch) navigates directly instead; keyboard-only
-      // devices report `pointer: none` and keep the popup, which is
-      // focus-managed and Escape-dismissable.
-      if (!matchMedia(WIDE).matches || matchMedia('(pointer: coarse)').matches) return;
-      const a = (ev.target as HTMLElement).closest<HTMLAnchorElement>('a.cx-n[data-blurb]');
-      if (!a || !isPlainPrimaryClick(ev)) return;
-      ev.preventDefault();
-      invoker = a;
-      const set = (sel: string, text: string) => {
-        const el = pop.querySelector(sel);
-        if (el) el.textContent = text;
-      };
-      set('.cx-pop-cat', a.dataset.catLabel ?? '');
-      set('.cx-pop-t', a.querySelector('.cx-lbl')?.textContent ?? '');
-      set('.cx-pop-blurb', a.dataset.blurb ?? '');
-      pop.querySelector<HTMLAnchorElement>('.cx-pop-go')?.setAttribute(
-        'href',
-        a.getAttribute('href') ?? '#'
-      );
-      // Land in the permanent empty centre of this instance's stage.
-      const stage = root.querySelector('.cx-stage')?.getBoundingClientRect();
-      if (stage) {
-        pop.style.left = `${stage.left + stage.width / 2}px`;
-        pop.style.top = `${Math.max(140, Math.min(window.innerHeight - 140, stage.top + stage.height / 2))}px`;
-      }
-      pop.showPopover();
-    });
-
-    pop.addEventListener('toggle', (ev) => {
-      const state = (ev as ToggleEvent).newState;
-      if (state === 'open') {
-        pop.querySelector<HTMLAnchorElement>('.cx-pop-go')?.focus();
-      } else {
-        invoker?.focus();
-        invoker = null;
-      }
-    });
+    window.addEventListener('popstate', () => modal.onPop());
   };
 
   const setup = (root: HTMLElement) => {
@@ -951,9 +765,8 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
     );
     io.observe(root);
 
-    const dataEl = root.querySelector<HTMLElement>('script[data-cx-player-data]');
-    if (dataEl) setupPlayer(root, dataEl);
-    else setupPopover(root);
+    const dataEl = root.querySelector<HTMLElement>('script[data-cx-modal-data]');
+    if (dataEl) setupModal(root, dataEl);
   };
 
   const initAll = () => document.querySelectorAll<HTMLElement>('[data-cx]').forEach(setup);

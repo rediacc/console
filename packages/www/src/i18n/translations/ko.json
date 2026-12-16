@@ -45,8 +45,7 @@
     },
     "buttons": {
       "close": "닫기",
-      "getStarted": "시작하기",
-      "learnMore": "자세히 알아보기"
+      "getStarted": "시작하기"
     },
     "close": "닫기",
     "logoAlt": "Rediacc - 인프라 자동화 플랫폼",
@@ -11846,9 +11845,11 @@
     "constellation": {
       "alsoWhen": "이럴 때도 유용해요",
       "readFull": "전체 솔루션 읽기",
-      "close": "채팅 닫기",
       "replay": "다시 재생",
-      "loading": "채팅을 불러오는 중"
+      "loading": "채팅을 불러오는 중",
+      "seeInApp": "앱에서 보기",
+      "watchVideo": "동영상 보기",
+      "unmute": "소리 켜기"
     },
     "question": {
       "otherDemo": "이 데모에서는 위의 선택지 중 하나를 고르세요",

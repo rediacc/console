@@ -45,8 +45,7 @@
     },
     "buttons": {
       "close": "閉じる",
-      "getStarted": "今すぐ始める",
-      "learnMore": "もっと詳しく知る"
+      "getStarted": "今すぐ始める"
     },
     "close": "閉じる",
     "logoAlt": "Rediacc - インフラストラクチャ自動化プラットフォーム",
@@ -11857,9 +11856,11 @@
     "constellation": {
       "alsoWhen": "こんなときにも便利",
       "readFull": "ソリューションの全文を読む",
-      "close": "チャットを閉じる",
       "replay": "もう一度再生",
-      "loading": "チャットを読み込み中"
+      "loading": "チャットを読み込み中",
+      "seeInApp": "アプリで見る",
+      "watchVideo": "動画を見る",
+      "unmute": "音声をオンにする"
     },
     "question": {
       "otherDemo": "このデモでは、上の選択肢から1つ選んでください",

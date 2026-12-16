@@ -45,8 +45,7 @@
     },
     "buttons": {
       "close": "Fechar",
-      "getStarted": "Começar",
-      "learnMore": "Saber Mais"
+      "getStarted": "Começar"
     },
     "close": "Fechar",
     "logoAlt": "Rediacc - Plataforma de Automatização de Infraestrutura",
@@ -11946,9 +11945,11 @@
     "constellation": {
       "alsoWhen": "Também útil quando",
       "readFull": "Ler a solução completa",
-      "close": "Fechar a conversa",
       "replay": "Repetir",
-      "loading": "A carregar a conversa"
+      "loading": "A carregar a conversa",
+      "seeInApp": "Ver no app",
+      "watchVideo": "Ver o vídeo",
+      "unmute": "Ativar o som"
     },
     "question": {
       "otherDemo": "Nesta demonstração, escolha uma das opções acima",

@@ -4,7 +4,6 @@
     "logoAlt": "Rediacc - Infrastructure Automation Platform",
     "buttons": {
       "close": "Close",
-      "learnMore": "Learn More",
       "getStarted": "Get Started"
     },
     "search": {
@@ -11900,9 +11899,11 @@
     "constellation": {
       "alsoWhen": "Also useful when",
       "readFull": "Read the full solution",
-      "close": "Close the chat",
       "replay": "Replay",
-      "loading": "Loading the chat"
+      "loading": "Loading the chat",
+      "seeInApp": "See it in the app",
+      "watchVideo": "Watch the video",
+      "unmute": "Turn on sound"
     },
     "question": {
       "otherDemo": "In this demo, pick one of the options above",
