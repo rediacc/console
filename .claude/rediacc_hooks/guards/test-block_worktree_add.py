@@ -2757,9 +2757,14 @@ WRAPPED_ROWS = [
         'S=bash; $S -c \'exec %s "$R" "$0" "$@"\' git worktree add ../x' % WRAP,
     ),
     (
+        "wrapped: a -c payload through a shell name unknown inside a function binds $0 to git",
+        True,
+        'f(){ $S -c \'exec %s "$R" "$0" "$@"\' git worktree add ../x; }; S=bash; f' % WRAP,
+    ),
+    (
         "wrapped: a harmless -c payload through a variable shell name",
         False,
-        "S=bash; $S -c 'echo hi' git status",
+        "S=bash; $S -c 'exec %s \"$R\" git status' git status" % WRAP,
     ),
     # Review f8f468d7.3: only the repository's own tracked wrapper is skipped as a rewrite; a script that shares its name and is handed the target still counts.
     (
