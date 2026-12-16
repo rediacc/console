@@ -297,6 +297,11 @@ UNREAD = (
 )
 
 
+def _not_fully_read(cmd):
+    """`shellscan.not_fully_read(cmd)`, behind a seam of this module so a test can break the chain's check without breaking the guards that call the same function."""
+    return importlib.import_module("rediacc_hooks.shellscan").not_fully_read(cmd)
+
+
 def _unread_refusal(payload, cwd, env, budget):
     """(refusal text or "", crash text or "", timed out ms or None) for a pre-bash payload: the UNREAD refusal when `shellscan.not_fully_read` holds for its command."""
     # Deferred: importing the lexer costs about 60 ms (`python3 -X importtime`, 2026-12-15), which the pre-edit and pre-ask chains never need.
@@ -306,11 +311,11 @@ def _unread_refusal(payload, cwd, env, budget):
         return "", "", None
     t0 = time.perf_counter()
     try:
-        cut = call_with_budget(lambda: shellscan.not_fully_read(cmd), budget)
+        cut = call_with_budget(lambda: _not_fully_read(cmd), budget)
     except GuardTimeout:
         return "", "", round((time.perf_counter() - t0) * 1000, 2)
     except Exception as exc:
-        # The check is an addition to the guards, so a missing or broken one fails safe: say so once and let the guards decide, never block every command.
+        # The check is an addition to the guards, so a broken one fails safe: say so once and let the guards decide, never block every command.
         sys.stderr.write(
             "HOOK CHECK SKIPPED: %s could not run (%s: %s); the guards still run.\n"
             % (UNREAD_STEM, type(exc).__name__, exc)
