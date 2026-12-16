@@ -9,7 +9,7 @@ WHAT COUNTS AS A WRITE, read by the lexer and never by a regex over the raw text
   - a word the walk cannot expand (`echo x >> $(echo agent/reggate/main.jsonl)`) whose text names a store directory: refused with the advice to spell the path, since what it lands on cannot be read;
   - Python that parses, by the paths its write calls open (`_py_store_write`), so a store path written only as data is no write; interpreter code the walk does not read as Python (node, perl, ruby, a Python program that does not parse): a line naming a store directory beside write code; code this hook cannot read at all is refused when the command names a store.
 
-RESIDUE, stated so nobody reads the green as more than it is: a path assembled from parts in non-Python code (`'agent/' + 'reggate'` in node) is not read, nor a Python write through a name bound in a scope the walk's interpreter reading does not follow, nor a write by a tracked script edited to write a store and then run (that is not a direct write; its commit is reviewed). `rm -rf agent` removes every store and is not this guard's to judge.
+RESIDUE, stated so nobody reads the green as more than it is: a path assembled from parts in non-Python code (`'agent/' + 'reggate'` in node) is not read, nor a Python write through a name bound in a scope the walk's interpreter reading does not follow (this guard's own reading binds a parameter only to its default and leaves what call sites hand it to the walk's records), nor a write by a tracked script edited to write a store and then run (that is not a direct write; its commit is reviewed). `rm -rf agent` removes every store and is not this guard's to judge.
 
 THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`), so it is judged against `test-block_agent_store_shell_write.py` beside it and against its own DEFECT, never against a golden.
 """
@@ -441,29 +441,128 @@ def _py_temp_escapes(tree, temp):
     return False
 
 
+class _PyScope:
+    """One Python scope (the module, a function or lambda, a class body, a comprehension): the names local to it, the expressions bound to each, and its `global` and `nonlocal` declarations."""
+
+    def __init__(self, parent, kind):
+        self.parent, self.kind = parent, kind
+        self.local: set[str] = set()
+        self.values: dict[str, list[ast.AST]] = {}
+        self.globals: set[str] = set()
+        self.nonlocals: set[str] = set()
+
+    def lookup(self, name):
+        """The expressions `name` stands for when read in this scope, by Python's rule: the innermost scope binding it, a class body skipped from a scope nested in it, `global` jumping to the module. A parameter with no default is local with no value."""
+        scope, first = self, True
+        while scope is not None:
+            if name in scope.globals:
+                while scope.parent is not None:
+                    scope = scope.parent
+                return scope.values.get(name, [])
+            if (
+                (first or scope.kind != "class")
+                and name not in scope.nonlocals
+                and name in scope.local
+            ):
+                return scope.values.get(name, [])
+            scope, first = scope.parent, False
+        return []
+
+
+class _PyBound:
+    """The bindings visible from one scope, read like a dict of name to expressions."""
+
+    def __init__(self, scope):
+        self.scope = scope
+
+    def get(self, name, default=()):
+        return self.scope.lookup(name) or default
+
+    def __getitem__(self, name):
+        return self.get(name)
+
+
+_PY_FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+_PY_COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
 def _py_bindings(tree):
-    """Each name the program binds, mapped to the expressions bound to it: assignments, loop and comprehension targets (the iterable), and `with ... as` names."""
-    bound: dict[str, list[ast.AST]] = {}
+    """`{id(node): _PyBound}` for every node of the program: the names visible where the node runs, each mapped to the expressions bound to it (assignments, loop and comprehension targets to the iterable, `with ... as` names, a parameter to its default). Read per scope (#9bda79ff): one pool of every function's bindings handed a probe's parameter `path` the strings another function loops over, so a script whose rows name a store read as writing one."""
+    module = _PyScope(None, "module")
+    scope_of: dict[int, _PyScope] = {}
+    pending: list[tuple[_PyScope, str, Any, bool]] = []
 
-    def bind(target, value):
-        for leaf in ast.walk(target):
-            if isinstance(leaf, ast.Name):
-                bound.setdefault(leaf.id, []).append(value)
+    def bind(scope, target, value, walrus=False):
+        pending.extend(
+            (scope, leaf.id, value, walrus)
+            for leaf in ast.walk(target)
+            if isinstance(leaf, ast.Name)
+        )
 
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Assign):
+    stack: list[tuple[ast.AST, _PyScope]] = [(tree, module)]
+    while stack:
+        node, scope = stack.pop()
+        scope_of[id(node)] = scope
+        outer_children = list(ast.iter_child_nodes(node))
+        if isinstance(node, _PY_FUNCTIONS):
+            # Decorators, defaults and annotations run in the enclosing scope; the body runs in the function's own.
+            inner = _PyScope(scope, "function")
+            a = node.args
+            positional = [*a.posonlyargs, *a.args]
+            defaults = dict(
+                zip(positional[len(positional) - len(a.defaults) :], a.defaults, strict=True)
+            )
+            defaults.update(
+                (p, d) for p, d in zip(a.kwonlyargs, a.kw_defaults, strict=True) if d is not None
+            )
+            for param in (*positional, *a.kwonlyargs, a.vararg, a.kwarg):
+                if param is not None:
+                    inner.local.add(param.arg)
+                    if param in defaults:
+                        inner.values.setdefault(param.arg, []).append(defaults[param])
+            body = node.body if isinstance(node.body, list) else [node.body]
+            outer_children = [c for c in outer_children if c not in body]
+            stack.extend((c, inner) for c in body)
+        elif isinstance(node, ast.ClassDef):
+            inner = _PyScope(scope, "class")
+            outer_children = [c for c in outer_children if c not in node.body]
+            stack.extend((c, inner) for c in node.body)
+        elif isinstance(node, _PY_COMPREHENSIONS):
+            inner = _PyScope(scope, "comprehension")
+            stack.extend((c, inner) for c in outer_children)
+            outer_children = []
+        stack.extend((c, scope) for c in outer_children)
+        if isinstance(node, ast.Global):
+            scope.globals.update(node.names)
+        elif isinstance(node, ast.Nonlocal):
+            scope.nonlocals.update(node.names)
+        elif isinstance(node, ast.Assign):
             for target in node.targets:
-                bind(target, node.value)
-        elif (
-            isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr))
-            and node.value is not None
-        ):
-            bind(node.target, node.value)
+                bind(scope, target, node.value)
+        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)) and node.value is not None:
+            bind(scope, node.target, node.value)
+        elif isinstance(node, ast.NamedExpr):
+            bind(scope, node.target, node.value, walrus=True)
         elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
-            bind(node.target, node.iter)
+            bind(scope, node.target, node.iter)
         elif isinstance(node, ast.withitem) and node.optional_vars is not None:
-            bind(node.optional_vars, node.context_expr)
-    return bound
+            bind(scope, node.optional_vars, node.context_expr)
+
+    for written, name, value, walrus in pending:
+        # A walrus inside a comprehension binds in the enclosing function; `global` binds at module level, `nonlocal` in the nearest enclosing function.
+        home = written
+        while walrus and home.kind == "comprehension":
+            home = home.parent
+        if name in home.globals:
+            home = module
+        elif name in home.nonlocals:
+            home = home.parent
+            while home.parent is not None and home.kind != "function":
+                home = home.parent
+        home.local.add(name)
+        home.values.setdefault(name, []).append(value)
+    views: dict[int, _PyBound] = {}
+    return {key: views.setdefault(id(s), _PyBound(s)) for key, s in scope_of.items()}
 
 
 def _shell_writes_store(text, cwd):
@@ -483,14 +582,20 @@ def _py_store_write(code, env=None, cwd=".", argv="", cmd=""):
     except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
     _py_canonical(tree)
-    bound = _py_bindings(tree)
+    scopes = _py_bindings(tree)
+    # The bindings visible where the call under judgment runs, reassigned per call below; `folded`, `texts` and `resolved` read it as a closure for a name node the parse did not place (one a rewrite made).
+    bound = scopes[id(tree)]
+
+    def values_of(leaf):
+        """The expressions the name node `leaf` stands for, read in the scope where it runs: a name inside a bound value resolves where that value was written, not where the call is."""
+        return scopes.get(id(leaf), bound).get(leaf.id, ())
 
     def folded(expr, depth):
         """The strings `expr` can evaluate to, folding `+`, f-strings, `/` and the path builders through the bindings, so a store path split across literals or names reads whole (review 2ee20b8c.1). An unreadable part folds to ""."""
         if isinstance(expr, ast.Constant):
             return [expr.value] if isinstance(expr.value, str) else [""]
         if isinstance(expr, ast.Name) and depth < _PY_RESOLVE_DEPTH:
-            values = bound.get(expr.id, ())
+            values = values_of(expr)
             cut[0] = cut[0] or len(values) > 4
             return [t for v in values[:4] for t in folded(v, depth + 1)] or [""]
         sep, parts = "", []
@@ -528,7 +633,7 @@ def _py_store_write(code, env=None, cwd=".", argv="", cmd=""):
         for leaf in ast.walk(expr):
             if isinstance(leaf, ast.Name) and leaf.id not in seen:
                 seen.add(leaf.id)
-                for value in bound.get(leaf.id, ()):
+                for value in values_of(leaf):
                     yield from texts(value, depth + 1, seen)
 
     def resolved(expr, depth, seen):
@@ -545,9 +650,9 @@ def _py_store_write(code, env=None, cwd=".", argv="", cmd=""):
             elif isinstance(leaf, ast.Name) and isinstance(leaf.ctx, ast.Load):
                 if leaf.id in _PY_PATH_MODULES or leaf.id in _PY_PATH_BUILDERS:
                     continue
-                if leaf.id in seen or depth >= _PY_RESOLVE_DEPTH or not bound.get(leaf.id):
+                if leaf.id in seen or depth >= _PY_RESOLVE_DEPTH or not values_of(leaf):
                     return False
-                if not all(resolved(v, depth + 1, seen | {leaf.id}) for v in bound[leaf.id]):
+                if not all(resolved(v, depth + 1, seen | {leaf.id}) for v in values_of(leaf)):
                     return False
                 literal = True
             elif isinstance(leaf, (ast.Starred, ast.Subscript, ast.Lambda)):
@@ -560,6 +665,7 @@ def _py_store_write(code, env=None, cwd=".", argv="", cmd=""):
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
+        bound = scopes.get(id(node), bound)
         func = node.func
         name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
         # A write rooted under a directory the program creates fresh is no repo store (a guard suite's scratch world); the predicate is the walk's, so this reading and the walk's records agree.

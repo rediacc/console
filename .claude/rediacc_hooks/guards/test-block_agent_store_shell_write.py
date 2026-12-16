@@ -801,6 +801,49 @@ WORLD_CASES += [
         + "EOF",
         True,
     ),
+    # Bindings are read per scope (#9bda79ff): a parameter of one function is not the loop variable of another, so a probe script whose rows name a store is no store write.
+    (
+        "a parameter is not another function's loop variable (#9bda79ff)",
+        _PY
+        + "def probe(name, path):\n    open(path, 'w').write(name)\n"
+        + "def main():\n"
+        + "    for name, path in [('a', 'a.txt'), ('b', 'b.txt'), ('c', 'c.txt'), ('d', 'd.txt'),"
+        + " ('w', 'agent/worklist/x.jsonl'), ('p', 'worklist.py')]:\n"
+        + "        print(name, path)\nprobe('a', 'a.txt')\nmain()\nEOF",
+        False,
+    ),
+    (
+        "a write through a parameter whose default is a store",
+        _PY + "def f(path='agent/worklist/x.jsonl'):\n    open(path, 'a').write('x')\nf()\nEOF",
+        True,
+    ),
+    (
+        "a write through a global bound in another function",
+        _PY
+        + "def setup():\n    global P\n    P = 'agent/worklist/x.jsonl'\n"
+        + "def write():\n    open(P, 'a').write('x')\nsetup()\nwrite()\nEOF",
+        True,
+    ),
+    (
+        "a write through a closure over an outer function's variable",
+        _PY
+        + "def outer():\n    p = 'agent/worklist/x.jsonl'\n"
+        + "    def inner():\n        open(p, 'a').write('x')\n    inner()\nouter()\nEOF",
+        True,
+    ),
+    (
+        "a write through a module name a function reads",
+        _PY + "P = 'agent/worklist/x.jsonl'\ndef f():\n    open(P, 'a').write('x')\nf()\nEOF",
+        True,
+    ),
+    (
+        "a write through a nonlocal rebound in an inner function",
+        _PY
+        + "def outer():\n    p = 'a.txt'\n"
+        + "    def inner():\n        nonlocal p\n        p = 'agent/worklist/x.jsonl'\n"
+        + "    inner()\n    open(p, 'a').write('x')\nouter()\nEOF",
+        True,
+    ),
 ]
 
 # #3e5fcc9d: a cut fold read the WORD "agent" (or a store directory name) in prose as a store piece. A test script binding `store` in two functions reached, through the other binding, a case table whose titles say "the agent has finished", and its write of `store / "kept.hold"` under a temp directory was refused; renaming the variable admitted it. Only a path component is a piece; a store path reached through the same cut fold stays refused.
