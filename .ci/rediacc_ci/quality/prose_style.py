@@ -640,9 +640,21 @@ JSON_SKIP_KEYS = frozenset(
 # KEYS SKIPPED IN ONE FILE ONLY. `quote` in the model-invocation exception list is an operator ruling quoted VERBATIM (`ruling.quote`): somebody else's words, which the module docstring already places out of this gate's reach, and restyling them would falsify the ruling. A `quote` key anywhere else (the www translations carry testimonial `quote` strings) is prose like any other value, so the skip is keyed by the file, not global (review finding cac47d16.3).
 JSON_FILE_SKIP_KEYS = {
     ".ci/config/model-invocation-exceptions.json": frozenset(("quote",)),
-    # `findings` is the casing gate's baseline: an array of finding ids (`ns:key title-case:Verify Your Identity`), identifiers whose token is the product copy itself, never prose about the work.
-    ".ci/config/account-i18n-casing.json": frozenset(("findings",)),
 }
+
+# ARRAYS WHOSE ELEMENTS ARE SKIPPED ONLY WHEN THEY ARE IDENTIFIERS (review 8a627fd3.1). `findings` in the casing gate's baseline is an array of finding ids (`ns:key title-case:Verify Your Identity`), whose token is the product copy itself and never prose about the work. Skipping the key whole exempted every element, so a sentence written into the array was never judged; each element is now skipped only when it has the id shape, and any other element is read as prose.
+JSON_FILE_ID_ARRAYS = {
+    ".ci/config/account-i18n-casing.json": {"findings": re.compile(r"^\S+:\S+ [\w-]+:\S")},
+}
+
+
+def json_id_arrays_for(path):
+    """The `{array key: id-shape pattern}` of `path` from `JSON_FILE_ID_ARRAYS`, matched on the repo-relative tail like `json_skip_keys_for`."""
+    posix = pathlib.PurePath(path).as_posix()
+    for rel, arrays in JSON_FILE_ID_ARRAYS.items():
+        if posix == rel or posix.endswith("/" + rel):
+            return arrays
+    return {}
 
 
 def json_skip_keys_for(path):
@@ -661,7 +673,7 @@ _JSON_ARRAY_OPEN = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*:\s*\[\s*$')
 _JSON_ARRAY_CLOSE = re.compile(r"^\s*\],?\s*$")
 
 
-def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS):
+def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS, id_arrays=None):
     """Prose lines of a `.json` file: PHYSICAL LINE, decoded string VALUES only.
 
     NOT A PARSED WALK. `json.load` gives no line numbers, so a `Finding` (which is anchored to a line) could not be built from one, and a decoded-string-length measure would let a 380-char value sitting at 300 columns of indentation pass while the file is unreadable as text. R18 measures what a reader of the FILE sees, the same contract `Line.raw` already keeps for every other
@@ -673,7 +685,7 @@ def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS):
 
     KEYS ARE NEVER PROSE, only the string VALUE beside one is -- catches a key like `"glob": "agent/pr/*.md"` before it is scanned as a sentence. An ARRAY ELEMENT has no key at all: this is the wrapped-prose shape `exempt_why`/`exclude_why`/an array-form `reason` already use, and each element is measured on its own line exactly the way a hand-wrapped paragraph in a `.md` file is.
 
-    AN ARRAY UNDER A SKIP KEY IS SKIPPED WHOLE. The elements of an array whose opening line names a key in `skip_keys` (the global set plus a file's own `JSON_FILE_SKIP_KEYS` entry, such as `findings` in the casing baseline) are identifiers, so none of them is measured; the `array_key` tracked while scanning decides it.
+    AN ARRAY UNDER A SKIP KEY IS SKIPPED WHOLE. The elements of an array whose opening line names a key in `skip_keys` (the global set plus a file's own `JSON_FILE_SKIP_KEYS` entry) are identifiers, so none of them is measured; the `array_key` tracked while scanning decides it. An array named in `id_arrays` (`findings` in the casing baseline) skips only the elements that match its id pattern.
     """
     lines = []
     array_key = None
@@ -695,6 +707,9 @@ def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS):
             if not arrayed or array_key in skip_keys:
                 continue
             (value,) = arrayed.groups()
+            id_shape = (id_arrays or {}).get(array_key)
+            if id_shape is not None and id_shape.match(value):
+                continue
         if is_marked(raw, markers) or BAD_EXAMPLE.match(value):
             continue
         try:
@@ -721,7 +736,9 @@ def extract(path, text, markers=DEFAULT_MARKERS):
         except (tokenize.TokenError, IndentationError, SyntaxError) as exc:
             return [], "%s did not tokenize as Python (%s), so NOTHING was extracted" % (path, exc)
     if suffix == ".json":
-        return json_prose_lines(text, markers, json_skip_keys_for(path)), None
+        return json_prose_lines(
+            text, markers, json_skip_keys_for(path), json_id_arrays_for(path)
+        ), None
     return cstyle_comment_lines(text, markers), None
 
 

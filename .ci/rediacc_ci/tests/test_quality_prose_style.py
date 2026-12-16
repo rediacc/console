@@ -1795,3 +1795,17 @@ def test_the_private_exclusion_keeps_ai_lab_in_the_corpus():
 def test_the_pin_registry_scans_ai_lab():
     pins = json.loads((ROOT / ".ci/config/pins.json").read_text(encoding="utf-8"))
     assert "private/ai-lab" in pins["submodules"]["scanned"]
+
+
+def test_a_prose_element_in_the_casing_findings_array_is_still_judged():
+    """Review 8a627fd3.1: only an element with the finding-id shape is skipped. Control first: the old whole-array skip passes the sentence unread, and the id-shape skip reads it."""
+    text = (
+        '{\n  "findings": [\n    "auth:reauth.title title-case:Verify Your Identity",\n'
+        '    "Did you run it? Then your change is ready."\n  ]\n}\n'
+    )
+    old = ps.json_prose_lines(text, ps.DEFAULT_MARKERS, frozenset(("findings",)))
+    assert old == [], "the whole-array skip reads nothing, so the sentence is exempt"
+    listed = ".ci/config/account-i18n-casing.json"
+    lines, why = ps.extract(listed, text)
+    assert why is None
+    assert [ln.lineno for ln in lines] == [4]
