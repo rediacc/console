@@ -920,6 +920,38 @@ const NUMERIC_PARITY_CONTROLS: {
   },
 ];
 
+/** A misplaced English value must be at least this long and carry a space: a short token (`API`, `Rediacc`) can be a correct translation that happens to equal some English value. */
+const MISPLACED_ENGLISH_MIN = 40;
+
+const englishValueSets = new WeakMap<Flat, Set<string>>();
+
+/**
+ * True when the BASE locale value is byte-identical to the base English value at some
+ * OTHER key: a citation or sentence that landed under the wrong key, never a translation.
+ *
+ * THE CASE, found 2026-12-16. Eight locales held, at
+ * `pages.solutionPages.safeOsTesting.references.items.3.text`, the English IBM "Cost of a
+ * Data Breach Report 2024" citation, which English carries at
+ * `migrationSafety.references.items.2.text` and `retentionCompliance.references.items.0.text`;
+ * English at this key has always been the Veeam Virtual Lab source. The page cited IBM for
+ * a Veeam claim. The ledger vouched for the key, so the repair was refused.
+ *
+ * This is the existing "base value equals base English" allowance above, widened from
+ * "English at this key" to "English at any key", for the same reason: a fabricated rewrite
+ * replaces a REAL translation, and a real translation is not byte-identical to a long
+ * English sentence stored elsewhere in en.json. Bounded by MISPLACED_ENGLISH_MIN so a short
+ * shared token cannot qualify. Every use is printed as an advisory.
+ */
+export function isMisplacedEnglish(was: string, enBase: Flat): boolean {
+  if (was.length < MISPLACED_ENGLISH_MIN || !/\s/.test(was)) return false;
+  let values = englishValueSets.get(enBase);
+  if (!values) {
+    values = new Set(Object.values(enBase));
+    englishValueSets.set(enBase, values);
+  }
+  return values.has(was);
+}
+
 /**
  * True when the base ledger vouches for this (locale, key) against the base English.
  *
@@ -946,6 +978,7 @@ export interface LocaleScan {
   sentinelRepairs: string[];
   englishRestores: string[];
   numericParityRepairs: string[];
+  misplacedEnglishRepairs: string[];
   checkedKeys: number;
 }
 
@@ -967,6 +1000,7 @@ export function scanLocale(
     sentinelRepairs: [],
     englishRestores: [],
     numericParityRepairs: [],
+    misplacedEnglishRepairs: [],
     checkedKeys: 0,
   };
   for (const key of Object.keys(now)) {
@@ -982,6 +1016,12 @@ export function scanLocale(
     // This cannot hide a fabrication. A fabricated rewrite replaces a REAL translation, so its base value is not English and this check does not apply to it. Proven on the run that motivated it: 411 genuine rewrites were still reported and reverted
     // while these passed.
     if (was[key] === enBase[key]) continue;
+
+    // Same reasoning, one step wider: the base value is ANOTHER key's English, misplaced here. See isMisplacedEnglish.
+    if (isMisplacedEnglish(was[key], enBase)) {
+      out.misplacedEnglishRepairs.push(`  ${loc}  ${key}`);
+      continue;
+    }
 
     // An edit that ONLY removes an em dash is required by check:ci-em-dash-surfaces, which is a blocking gate in the same chain. Without this the two gates are mutually unsatisfiable: one demands the dash go, the other calls its removal an unjustified rewrite. Deliberately narrow -- the values must be identical once the dash and its surrounding spaces are normalised away, so a
     // rewrite that also changes wording is still reported.
@@ -1265,6 +1305,58 @@ function selftest(): number {
       ok: red,
     });
   }
+  // Misplaced English through scanLocale, on a vouched key.
+  {
+    const key = "refs.items.3.text";
+    const other = "refs.items.0.text";
+    const en = {
+      [key]: "Veeam Virtual Lab creates isolated network environments for testing.",
+      [other]: "IBM Security, Cost of a Data Breach Report 2024, July 2024.",
+    };
+    const enHash = flattenAndHash(en);
+    const vouched = { [key]: enHash[key] };
+    const fix = scanLocale(
+      "xx",
+      { [key]: en[other] },
+      { [key]: "Veeam Virtual Lab erstellt isolierte Netzwerkumgebungen für Tests." },
+      en,
+      en,
+      vouched,
+      enHash,
+    );
+    cases.push({
+      name: "a base value that is ANOTHER key's English, replaced on a vouched key, is exempted",
+      ok: fix.findings.length === 0 && fix.misplacedEnglishRepairs.length === 1,
+    });
+    const real = scanLocale(
+      "xx",
+      { [key]: "Veeam Virtual Lab erstellt isolierte Netzwerkumgebungen für Tests." },
+      { [key]: "Veeam Virtual Lab erstellt 25 isolierte Netzwerkumgebungen für Tests." },
+      en,
+      en,
+      vouched,
+      enHash,
+    );
+    cases.push({
+      name: "CONTROL: rewriting a real translation is still RED (not misplaced English)",
+      ok: real.findings.length === 1 && real.misplacedEnglishRepairs.length === 0,
+    });
+    const shortEn = { [key]: "Capability", [other]: "Feature" };
+    const shortHash = flattenAndHash(shortEn);
+    const short = scanLocale(
+      "xx",
+      { [key]: "Feature" },
+      { [key]: "Fähigkeit" },
+      shortEn,
+      shortEn,
+      { [key]: shortHash[key] },
+      shortHash,
+    );
+    cases.push({
+      name: "CONTROL: a short value that equals some English word is NOT misplaced English",
+      ok: short.findings.length === 1 && short.misplacedEnglishRepairs.length === 0,
+    });
+  }
   for (const p of LEDGER_PROBES) {
     const r = scanLocale('xx', p.was, p.now, EN, EN, p.ledger, EN_HASH);
     const got = r.findings
@@ -1282,7 +1374,7 @@ function selftest(): number {
   const failed = runControls(cases);
   if (failed > 0) {
     process.stderr.write(
-      `check-locale-only-edits: ${failed} control(s) failed; an exemption (marker, sentinel, restore-to-English, numeric parity) or the base-ledger rule cannot be trusted\n`
+      `check-locale-only-edits: ${failed} control(s) failed; an exemption (marker, sentinel, restore-to-English, numeric parity, misplaced English) or the base-ledger rule cannot be trusted\n`
     );
     return 1;
   }
@@ -1384,6 +1476,7 @@ function main(argv: string[]): number {
   const sentinelRepairs: string[] = [];
   const englishRestores: string[] = [];
   const numericParityRepairs: string[] = [];
+  const misplacedEnglishRepairs: string[] = [];
   let checkedKeys = 0;
 
   for (const loc of locales) {
@@ -1400,6 +1493,7 @@ function main(argv: string[]): number {
     sentinelRepairs.push(...r.sentinelRepairs);
     englishRestores.push(...r.englishRestores);
     numericParityRepairs.push(...r.numericParityRepairs);
+    misplacedEnglishRepairs.push(...r.misplacedEnglishRepairs);
     checkedKeys += r.checkedKeys;
   }
 
@@ -1443,6 +1537,14 @@ function main(argv: string[]): number {
     );
   }
 
+  if (misplacedEnglishRepairs.length > 0) {
+    process.stdout.write(
+      `check-locale-only-edits: ${misplacedEnglishRepairs.length} locale value(s) exempted as ` +
+        "misplaced-English repairs\n(the base value was another key's English sentence, not a " +
+        "translation of this key):\n" +
+        `${misplacedEnglishRepairs.join("\n")}\n\n`,
+    );
+  }
   if (sentinelRepairs.length > 0) {
     // Printed for the same reason as the two advisories around it.
     process.stdout.write(
