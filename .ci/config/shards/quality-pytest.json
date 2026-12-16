@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-16T12:25:24.466Z",
+  "generatedAt": "2026-12-16T13:00:44.466Z",
   "legs": [
     {
       "index": 1,
@@ -724,6 +724,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_subst_name.py",
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_wrap_launchers.py",
         "pytest:.claude/rediacc_hooks/tests/test_stop_hook_edit_check.py",
+        "pytest:.claude/rediacc_hooks/tests/test_store_guard_parity.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_add_id_only.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_apply_ticks_submodule.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_model.py",
