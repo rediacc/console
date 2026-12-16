@@ -110,11 +110,11 @@ const goFs = new Set([
   'private/renet/pkg/rehearse/kube/rehearse.go',
   'private/renet/pkg/rehearse/kube/rehearse_test.go',
   'private/renet/cmd/renet/a_test.go',
-  'private/renet/pkg/x/testdata/fixture.go',
+  'private/renet/pkg/rehearse/kube/testdata/fixture.go',
 ]);
 const goPlan = planSteps([...goFs], (p) => goFs.has(p));
 check(
-  'renet Go files: one go test step over each changed package, testdata excluded, no pytest step',
+  'renet Go files: one go test step over each changed package (testdata maps to its package), no pytest step',
   goPlan.length === 1 &&
     goPlan[0].kind === 'gate' &&
     goPlan[0].label === 'go test private/renet (./cmd/renet ./pkg/rehearse/kube)' &&

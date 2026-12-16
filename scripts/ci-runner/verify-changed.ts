@@ -343,8 +343,8 @@ export const AI_CARDS_PATHS = [
 ] as const;
 
 const RENET_DIR = 'private/renet';
-/** A Go source or test file of the renet module (`go.mod`, `go.sum` and testdata are not matched). */
-const RENET_GO_RE = /^private\/renet\/(?!.*\/testdata\/).+\.go$/;
+/** A Go source, test or testdata file of the renet module (`go.mod` and `go.sum` are not matched). */
+const RENET_GO_RE = /^private\/renet\/.+\.go$/;
 
 /** The plan for a change set: vitest steps per package, one pytest step when a `.py` or an otherwise uncovered file changed, one step for the hook control scripts it reaches, one typecheck per touched project, one gate per reader of a changed or deleted config, the gates that name an uncovered file exactly (`exact`), one style step over the changed JS/TS files that exist. */
 export function planSteps(
@@ -375,7 +375,7 @@ export function planSteps(
       }
     // A renet Go file runs `go test` on its own package: nothing else maps it, so a renet-only unit read as NOTHING RAN.
     if (RENET_GO_RE.test(file) && exists(file)) {
-      goDirs.add(path.posix.dirname(file).slice(RENET_DIR.length + 1) || '.');
+      goDirs.add(path.posix.dirname(file.replace(/\/testdata\/.*$/, '/x')).slice(RENET_DIR.length + 1) || '.');
       continue;
     }
     if (ACCOUNT_LOCALE_RE.test(file)) {
