@@ -20,6 +20,10 @@ This agent builds pages that sell a product to people who will check the claims.
 
 Sector pages (planned under `/<lang>/industries/<sector>` with an index page) use the same object set; confirm nav placement, groups and URLs with the operator before building. Long-form pages still use `SolutionPage.astro`. Not redesigned (operator: not now): disaster-recovery, why-now, professional-services, pricing, roi-calculator.
 
+## Page videos
+
+The Film slot plays the page's intro video, made by the solution-video pipeline from THIS page's copy (`.claude/agents/media-pipeline.md`). The video tells the page's story in six beats (scenario, stakes, turn, solution, payoff, call to action) with words taken from the page, so page copy changes (problem timeline, stat callouts, sample chat, rows, bottom CTA) change the video's source too; say so in the report when a change touches those fields. Landscape and vertical cuts ship; there is no teaser. Share tags (poster as `og:image`, `og:video`, title and description from the page) replace the old social post text. Publishing a video and its manifest entry needs the operator's approval.
+
 ## Where each part lives
 
 | Part | Path |

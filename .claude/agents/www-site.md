@@ -34,6 +34,10 @@ tied to rediacc/console#519 (fabricated social proof). **Do not sweep it up.**
 - Each solution carries **216-363 leaf translation keys** (mean 314) - about 6,600 in
 `en.json` alone, ~86,000 across 13 locales.
 
+## Page videos
+
+Solution, persona and (planned) sector pages carry an intro video served from the media CDN through the video manifest; the media itself is gitignored under `public/assets/videos/` and is never needed for a build. Videos are produced and published by the media pipelines (`.claude/agents/media-pipeline.md`): page copy is their source, the manifest is regenerated only after a sync from R2 (it is a scan, not a merge), and a publish needs the operator's approval. Tutorial videos are rendered by `packages/www/scripts/generate-tutorial-video.ts`, whose encoder follows `.ci/media/encoder.json` (`MEDIA_VIDEO_ENCODER=nvenc|qsv|cpu`).
+
 ## Docs
 
 `DocsLayout.astro` is 1,230 lines of which 483 are inline `<script>` and 505 inline `<style>`. **1,015 markdown docs sit in one flat directory**; hierarchy is a `category:` frontmatter string, written two ways (`Guides` and `"Guides"`). `/[lang]/docs` is a 301 redirect, so those docs have no index page. Nine routes have zero inbound links anywhere in the codebase and still build
