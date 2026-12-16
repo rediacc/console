@@ -5807,8 +5807,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 15,
-      "done": 5,
+      "open": 14,
+      "done": 6,
       "open_sigs": [
         "055a3059",
         "0eb40ae8",
@@ -5823,15 +5823,15 @@
         "c5087668",
         "c65507de",
         "d7d2c744",
-        "de2f245a",
-        "f6af6aaf"
+        "de2f245a"
       ],
       "done_sigs": [
         "3d095536",
         "4100d727",
         "952c0028",
         "97814de2",
-        "e5beb000"
+        "e5beb000",
+        "f6af6aaf"
       ]
     },
     "agent/plans/PLAN-sma-command-knowledge.md": {
