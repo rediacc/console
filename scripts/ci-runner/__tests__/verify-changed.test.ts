@@ -1802,7 +1802,7 @@ try {
 // Lease d778be9d-1705, deferred twice: a start offset between the seconds and the label made the land queue read the pytest step as "a non-pytest step is red ((+0.0s) pytest ...)". The line is read with the queue's own regex, taken from land_queue.py, so a drift on either side fails here.
 {
   const src = fs.readFileSync(path.join(REPO_ROOT, '.ci/rediacc_ci/dev/land_queue.py'), 'utf8');
-  const m = /^FLOOR_STEP_RE = re\.compile\(r"(.+)"\)$/m.exec(src);
+  const m = /^FLOOR_STEP_RE = re\.compile\(\s*r"(.+)"\s*\)$/m.exec(src);
   check('result line: land_queue.py still defines FLOOR_STEP_RE', m !== null);
   const re = new RegExp(m ? m[1] : '$^');
   const label = 'pytest (pytest_impact selection)';

@@ -1103,7 +1103,10 @@ FLOOR_ID_RE = re.compile(r"^(?:FAILED|ERROR) (\S+?::[^\[\s]+(?:\[.*?\])?)(?= - |
 FLOOR_VACUOUS_RE = re.compile(
     r"^verify: VACUOUS: (.+?)(?:, so nothing would be verified.*)?$", re.MULTILINE
 )
-FLOOR_STEP_RE = re.compile(r"^verify: rc=(-?\d+) [\d.]+s (.+?)( NOT-FINISHED)?(?: \[.*\])?\s*$")
+# A lease cut before 8ac97162c2 prints its start offset `(+<seconds>s) ` before the label; it is skipped, never read as part of the label (lease d778be9d-1705 deferred twice on "a non-pytest step is red ((+0.0s) pytest ...)").
+FLOOR_STEP_RE = re.compile(
+    r"^verify: rc=(-?\d+) [\d.]+s (?:\(\+[\d.]+s\) )?(.+?)( NOT-FINISHED)?(?: \[.*\])?\s*$"
+)
 TIP_ID_RE = re.compile(r"^(PASSED|FAILED|ERROR) (\S+?::[^\[\s]+(?:\[.*?\])?)(?= - |\s*$)")
 TIP_ABSENT_RE = re.compile(r"^ERROR: (?:file or directory )?not found: (\S.*?)\s*$")
 TIP_PYTEST = ".ci/cache/toolchain/uv-tools/bin/pytest"

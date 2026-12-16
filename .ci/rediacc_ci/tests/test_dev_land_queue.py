@@ -2840,6 +2840,48 @@ def test_a_red_floor_step_other_than_pytest_defers_without_a_tip_run(common, tmp
     assert "no tip compare: a non-pytest step is red (typecheck packages/cli/tsconfig.json)" in why
 
 
+# A lease cut before 8ac97162c2 prints a start offset between the seconds and the label; read as part of the label it turned a pytest red into "a non-pytest step is red ((+0.0s) pytest ...)" (lease d778be9d-1705, deferred twice).
+@pytest.mark.parametrize("offset", ["", "(+0.0s) ", "(+12.5s) "])
+def test_a_floor_step_line_reads_its_label_with_or_without_a_start_offset(offset):
+    label = "pytest (pytest_impact selection)"
+    red = lq.FLOOR_STEP_RE.match(f"verify: rc=1 250.2s {offset}{label} [57 file(s)]")
+    assert red is not None
+    assert red.group(1) == "1"
+    assert red.group(2) == label
+    assert red.group(3) is None
+    cut = lq.FLOOR_STEP_RE.match(f"verify: rc=124 600.0s {offset}{label} NOT-FINISHED [1 file(s)]")
+    assert cut is not None
+    assert cut.group(2) == label
+    assert cut.group(3) == " NOT-FINISHED"
+
+
+@pytest.mark.parametrize("offset", ["", "(+0.1s) "])
+def test_a_pytest_red_behind_a_start_offset_reaches_the_tip_compare(offset):
+    out = (
+        "FAILED tests/test_a.py::test_one - boom\n"
+        f"verify: rc=1 250.2s {offset}pytest (pytest_impact selection) [1 file(s)]\n"
+        "verify: FAILED (1 step(s))\n"
+    )
+    calls = []
+
+    def run_tip(_root, ids):
+        calls.append(list(ids))
+        return 0, "PASSED tests/test_a.py::test_one\n"
+
+    new, line = lq.floor_compare("/nonexistent", 1, out, run_tip)
+    assert calls == [["tests/test_a.py::test_one"]]
+    assert "non-pytest" not in line
+    assert new == ["tests/test_a.py::test_one"]
+
+
+@pytest.mark.parametrize("offset", ["", "(+0.1s) "])
+def test_a_non_pytest_red_behind_a_start_offset_still_reads_non_pytest(offset):
+    out = f"verify: rc=2 9.0s {offset}typecheck packages/cli/tsconfig.json\nverify: FAILED (1 step(s))\n"
+    new, line = lq.floor_compare("/nonexistent", 1, out, lambda _r, _i: (0, ""))
+    assert new is None
+    assert line == "no tip compare: a non-pytest step is red (typecheck packages/cli/tsconfig.json)"
+
+
 def test_the_floor_ids_are_read_whole_including_spaces_in_a_parameter():
     out = _pytest_floor(TIP_REDS)(None)[1]
     assert lq.floor_failing_ids(out) == sorted(TIP_REDS)
