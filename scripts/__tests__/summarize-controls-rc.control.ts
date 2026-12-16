@@ -13,10 +13,10 @@ function check(name: string, ok: boolean, detail = ''): void {
 const quiet = { log: () => undefined, err: () => undefined };
 const bad = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `c${i}`, ok: false }));
 
+// 256 and 512 are the counts that would wrap to exit 0 if the failure count were returned.
 for (const n of [1, 2, 255, 256, 512]) {
   const rc = summarizeControls(bad(n), quiet);
   check(`${n} failing controls return 1`, rc === 1, `rc=${rc}`);
-  check(`${n} failing controls exit non-zero modulo 256`, rc % 256 !== 0, `rc=${rc}`);
 }
 check('passing controls return 0', summarizeControls([{ name: 'a', ok: true }], quiet) === 0);
 check('no controls return 1', summarizeControls([], quiet) === 1);

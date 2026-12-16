@@ -83,16 +83,42 @@ LIVE_PROOF = "Live-Proof"
 LIVE_NONE = "none"
 
 
-def _live_targets() -> tuple[str, ...]:
-    """The live tier's targets, read from proof-tiers.json (`surfaces.<name>.live`) in first-seen order, so a target the map gains is accepted without a second list to edit (the `vm` target left a hand-kept tuple stale). The map is found upward from this file, else from the working directory (a private copy of the hook directory has no repo above it). An unreadable map is an error, never an empty tier."""
+def _git_root(start: pathlib.Path) -> pathlib.Path | None:
+    """The nearest directory at or above `start` that holds a `.git` entry, or None."""
+    for d in (start, *start.parents):
+        if (d / ".git").exists():
+            return d
+    return None
+
+
+def _find_proof_tiers(hook_file: pathlib.Path, cwd: pathlib.Path) -> pathlib.Path:
+    """The proof-tiers.json this hook reads. Searched upward from the hook file; failing that, from `cwd` up to its git root, and only when that root is the hook's own repository (a private copy of the hook directory has none, so the cwd's repository stands in). A file in an ancestor beyond the repository root is never read, since it would change LIVE_TARGETS for the wrong tree."""
     rel = pathlib.Path(".ci") / "config" / "proof-tiers.json"
-    starts = [pathlib.Path(__file__).resolve(), pathlib.Path.cwd().resolve()]
-    for start in starts:
-        for up in start.parents:
-            if (up / rel).is_file():
-                surfaces = json.loads((up / rel).read_text(encoding="utf-8"))["surfaces"]
-                return tuple(dict.fromkeys(t for s in surfaces.values() for t in s["live"]))
-    raise FileNotFoundError("%s not found above %s or the working directory" % (rel, __file__))
+    for up in hook_file.parents:
+        if (up / rel).is_file():
+            return up / rel
+    root = _git_root(cwd)
+    hook_root = _git_root(hook_file.parent)
+    if root is not None and (hook_root is None or hook_root == root):
+        for d in (cwd, *cwd.parents):
+            if (d / rel).is_file():
+                return d / rel
+            if d == root:
+                break
+    raise FileNotFoundError(
+        "%s not found above %s, nor in the repository of %s" % (rel, hook_file, cwd)
+    )
+
+
+def _live_targets(
+    hook_file: pathlib.Path | None = None, cwd: pathlib.Path | None = None
+) -> tuple[str, ...]:
+    """The live tier's targets, read from proof-tiers.json (`surfaces.<name>.live`) in first-seen order, so a target the map gains is accepted without a second list to edit (the `vm` target left a hand-kept tuple stale). The map is found by `_find_proof_tiers`. An unreadable map is an error, never an empty tier."""
+    path = _find_proof_tiers(
+        hook_file or pathlib.Path(__file__).resolve(), cwd or pathlib.Path.cwd().resolve()
+    )
+    surfaces = json.loads(path.read_text(encoding="utf-8"))["surfaces"]
+    return tuple(dict.fromkeys(t for s in surfaces.values() for t in s["live"]))
 
 
 LIVE_TARGETS = _live_targets()

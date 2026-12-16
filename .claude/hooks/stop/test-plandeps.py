@@ -34,7 +34,7 @@ def _by_file(name):
 controls = _by_file("controls")
 runtmp = _by_file("runtmp")
 
-CONTROL_FLOOR = 398  # 376 before the PLAN-box-lease-binding BB8 box-rule controls (brief_boxes, the land and judge refusals, the plan-only note, JUDGED-PARTIAL admitted, a raising reader failing open, the rule-off control); 336 before the PLAN-push-decoupling N1 `Needs:` controls; 330 before the #55b1f90b controls (Plan none serves no plan, owns_line_problem both ways, a disjoint planless spawn beside a live exclusive); 320 before the review 9450761b and dfb34f9d controls (submodule overlap, one .gitmodules read, the serving-plan mutex and Owns-none exclusive); 319 before the 2026-10-28 disjoint-writer control (an exclusive plan refuses only an overlap); 271 before PLAN-tested-on-bench V3 added the 48 Live-Proof grammar and waiver controls; 253 before PLAN-plan-preflight PF1 added the eight Revalidated controls; 90 before PLAN-plan-priority-concurrency T1/T2 added the X grammar, set_x, linked_plan (now read by wl_planconc.item_plan), the overlap table, spawn_verdict and order_key controls; 216 before the X_FIELDS_REQUIRED migration flag and its "not judged before the migration" control were deleted
+CONTROL_FLOOR = 405  # 376 before the PLAN-box-lease-binding BB8 box-rule controls (brief_boxes, the land and judge refusals, the plan-only note, JUDGED-PARTIAL admitted, a raising reader failing open, the rule-off control); 336 before the PLAN-push-decoupling N1 `Needs:` controls; 330 before the #55b1f90b controls (Plan none serves no plan, owns_line_problem both ways, a disjoint planless spawn beside a live exclusive); 320 before the review 9450761b and dfb34f9d controls (submodule overlap, one .gitmodules read, the serving-plan mutex and Owns-none exclusive); 319 before the 2026-10-28 disjoint-writer control (an exclusive plan refuses only an overlap); 271 before PLAN-tested-on-bench V3 added the 48 Live-Proof grammar and waiver controls; 253 before PLAN-plan-preflight PF1 added the eight Revalidated controls; 90 before PLAN-plan-priority-concurrency T1/T2 added the X grammar, set_x, linked_plan (now read by wl_planconc.item_plan), the overlap table, spawn_verdict and order_key controls; 216 before the X_FIELDS_REQUIRED migration flag and its "not judged before the migration" control were deleted
 T = controls.Controls("plandeps", floor=CONTROL_FLOOR)
 check = T.check
 
@@ -1944,5 +1944,67 @@ check(
     sorted(set(D.RUNNER_NEEDS.values()) - set(D.NEEDS_VALUES)),
     [],
 )
+
+# Review 5749d81e: the proof-tiers.json search from a private hook copy (found at cwd, found in an ancestor of the same repository, refused outside it, not found raising).
+_PT = pathlib.Path(".ci") / "config" / "proof-tiers.json"
+
+
+def _pt_tree(root, repo=True, with_map=True):
+    root = pathlib.Path(root).resolve()
+    if repo:
+        (root / ".git").mkdir(parents=True, exist_ok=True)
+    if with_map:
+        (root / _PT).parent.mkdir(parents=True, exist_ok=True)
+        (root / _PT).write_text(
+            json.dumps({"surfaces": {"a": {"live": ["bench", "vm"]}}}), encoding="utf-8"
+        )
+    return root
+
+
+def _pt_found(hook_file, cwd):
+    try:
+        return D._find_proof_tiers(hook_file, cwd)
+    except FileNotFoundError:
+        return "raised"
+
+
+with tempfile.TemporaryDirectory() as _td:
+    _r = _pt_tree(pathlib.Path(_td) / "repo")
+    _hook = pathlib.Path(_td) / "private-hook" / "wl_plandeps.py"
+    check("proof-tiers: found at the cwd itself", _pt_found(_hook, _r), _r / _PT)
+    (_r / "sub" / "deep").mkdir(parents=True)
+    check(
+        "proof-tiers: found in an ancestor of the cwd inside the same repository",
+        _pt_found(_hook, _r / "sub" / "deep"),
+        _r / _PT,
+    )
+    check(
+        "proof-tiers: LIVE_TARGETS read through the cwd copy",
+        D._live_targets(_hook, _r),
+        ("bench", "vm"),
+    )
+    _outer = _pt_tree(pathlib.Path(_td) / "outer", repo=False)
+    (_outer / "norepo").mkdir()
+    check(
+        "proof-tiers: a map above a cwd with no repository is refused",
+        _pt_found(_hook, _outer / "norepo"),
+        "raised",
+    )
+    _inner = _pt_tree(_outer / "inner", with_map=False)
+    check(
+        "proof-tiers: a map beyond the cwd's repository root is refused",
+        _pt_found(_hook, _inner),
+        "raised",
+    )
+    _hook_in_repo = (
+        _pt_tree(pathlib.Path(_td) / "other", with_map=False) / "hooks" / "wl_plandeps.py"
+    )
+    check(
+        "proof-tiers: a cwd in a different repository than the hook is refused",
+        _pt_found(_hook_in_repo, _r),
+        "raised",
+    )
+    _empty = _pt_tree(pathlib.Path(_td) / "empty", with_map=False)
+    check("proof-tiers: not found raises FileNotFoundError", _pt_found(_hook, _empty), "raised")
 
 T.exit()
