@@ -187,10 +187,14 @@ def test_a_strace_long_option_is_the_trace_file_write(cmd):
     assert ("/tmp/t", "option") in _landings(cmd)
 
 
-@pytest.mark.parametrize("cmd", ["strace --out=/tmp/t cat x", "strace --outp /tmp/t cat x"])
-def test_an_ambiguous_output_prefix_writes_nothing(cmd):
-    """review d16b141b.1: `--out` and `--outp` may be output, output-append-mode or output-separately; strace 6.19 refuses both (`option '--outp' is ambiguous`, rc 1) and writes no file."""
-    assert _landings(cmd) == []
+def test_an_ambiguous_output_prefix_takes_no_value_word():
+    """review d16b141b.1: `--outp` may be output, output-append-mode or output-separately, so it takes no value and `/tmp/t` is the command word; strace 6.19 refuses it (`option '--outp' is ambiguous`, rc 1) and writes no file."""
+    assert _landings("strace --outp /tmp/t cat x") == []
+
+
+def test_an_attached_ambiguous_output_prefix_stays_a_possible_write():
+    """The write tables read any prefix of a write option as that option (`_long_named`), which can only over-report: `--out=/tmp/t` is kept as a possible write though strace 6.19 refuses it."""
+    assert ("/tmp/t", "option") in _landings("strace --out=/tmp/t cat x")
 
 
 @pytest.mark.parametrize(
