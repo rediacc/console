@@ -5870,7 +5870,7 @@ def _judged_elsewhere(run, base, argv):
     return base in ("npx", "npm", "systemd-run") and bool(run.launched)
 
 
-def output_landings(run, argv=None, cwd=None):
+def output_landings(run, argv=None, cwd=None, listed=True):
     """`(path word, how)` for every file a walked run may write through its own words, in order, each once. `how` is "option" when the word is what a command `_NON_WRITERS` lists writes (the value of a write option or key form, or a file its positional rule names), and "unread" when the command is not listed, so every word of it, every tail of a short bundle and what follows a first `=` may be a file it writes.
 
     A relative word is left relative, for the caller to place in the run's own directory (`run.cwd`); a git verb's is joined onto its `-C` directory first. A word that opens with a URL scheme is not a path and is left out. `argv` replaces the run's own words (a caller passes `_Run.xargv` to read `$F` as bash expands it); `cwd`, when a caller knows it, is where the hook's command starts, for a glob in an xargs feed.
@@ -5878,9 +5878,9 @@ def output_landings(run, argv=None, cwd=None):
     WHAT xargs FEEDS IS PLACED AS xargs PLACES IT. Exact feed words appended in one invocation (`_Run.feed_words`, `_appends_once`) are parsed as the argv they complete: `echo F | xargs sort -o` is `sort -o F`, and `echo F | xargs sort` reads F. Otherwise each landing that holds a marker (`xargs_marker_candidates`) is repeated with every fed word in the marker's place, and every fed word is a landing itself when the argv leaves room for
     an appended word to be written (`_listed_landings`). For an unlisted command every fed word is a landing, alone and in each marker's place. A `{}` in a landing of a command `find -exec` launched stands for find's starting points (`Launch.starts`).
 
-    This function calls nothing in the guards; block_review_file_shell_write calls it. A guard that adopts it tests each word with its own path predicate and may refuse "option" landings alone where it wants only the writes this table is sure of.
+    This function calls nothing in the guards; block_review_file_shell_write calls it. A guard that adopts it tests each word with its own path predicate and may refuse "option" landings alone where it wants only the writes this table is sure of. `listed=False` reads the run as a command the table does not list, whatever its name (`write_records` passes it for a writer it does not trust by name, #c5a316c7).
     """
-    base = _base(run.name)
+    base = _base(run.name) if listed else ""
     words = list(run.argv if argv is None else argv)
     if _judged_elsewhere(run, base, words):
         return []
@@ -8898,6 +8898,25 @@ def _script_file_text(path, run_cwd, cwd):
 _TEXT_WRITERS = ("echo", "printf", "cat", "tee")
 
 
+# A WRITER IS TRUSTED BY ITS NAME ONLY WHEN THE NAME IS BARE AND UNSHADOWED (#c5a316c7). `writer_text` and `write_records` read a writer by its basename, so `./tools/echo`, `./tools/printf` and `$HOME/bin/tee` were taken for the shell's own writers: their text was read as known and an attached option value of theirs (`--outfile=F`, `-oF`) was dropped. A program at a path, or a name the command redefines, prints and writes what it likes. The rule is block_worktree_add's `_plain_name` (review d55f205c.1).
+def plain_name(name, cmd, run=None):
+    """Is `name` a bare command word whose lookup `cmd` leaves alone: no `/` in it, and no function, alias or `hash -p` entry of it, no PATH assignment and no cleared environment anywhere in the command? A trust that reads a command by its name holds only then."""
+    if not name or "/" in name or "\0" in name:
+        return False
+    if run is not None and (_CLEARED in run.env or "PATH" in run.env or "PATH" in (run.vars or {})):
+        return False
+    return not re.search(
+        r"(?:^|[\s;&|(){}])(?:function\s+%s\b|%s\s*\(\s*\)|alias\s|hash\s+-\w*p)|\bPATH\s*\+?="
+        % (re.escape(name), re.escape(name)),
+        cmd,
+    )
+
+
+def _untrusted_writer(run, cmd):
+    """Is `run` named like one of `_TEXT_WRITERS` without being the shell's own (`plain_name`)?"""
+    return _base(run.name) in _TEXT_WRITERS and not plain_name(run.name, cmd, run)
+
+
 _HEREDOC_EXPANSION = re.compile(
     r"\\\n|\\([$`\\])|\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)|\$[({0-9@*#?$!-]|`"
 )
@@ -8996,6 +9015,8 @@ def writer_text(run, cmd):
     base = run.name.rsplit("/", 1)[-1]
     argv = list(run.argv)
     if base not in _TEXT_WRITERS or (base == "cat" and any(not a.startswith("-") for a in argv)):
+        return None
+    if not plain_name(run.name, cmd, run):
         return None
     # No expanded argv means no expansion was done; the typed words are then not what bash writes, so the text is unknown, never the typed words (review 094dea3b.6). `_Walker.element` sets `xargv` on every run it builds, so this is the fail-closed answer for a run built any other way.
     if run.xargv is None:
@@ -9878,6 +9899,10 @@ def _written_scripts(cmd, until, cwd):
         if base == "tee":
             for target in [a for a in [*argv, *known] if not (a.startswith("-") and len(a) > 1)]:
                 record(target, run.cwd, text)
+        # A writer it does not trust by name may write any of its words, an attached option value included, with bytes unknown here (#c5a316c7).
+        if _untrusted_writer(run, cmd):
+            for target, _how in output_landings(run, [*argv, *known], listed=False):
+                record(target, run.cwd, None)
         for dest, copied in _copy_writes(run, cwd, out, seen[:-1]):
             record(dest, run.cwd, copied)
         edit = in_place_edit(run)
@@ -10820,9 +10845,14 @@ def write_records(cmd, cwd):
                 appending = target in appends
                 put(target, run, "append" if appending else "redirect", appending)
         # The typed words and, where bash expands them differently, the expanded ones (`_Run.xargv`): `F=<path>; touch $F`, `sort -o $F` and `cp x $F` write `<path>`, which the typed `$F` never names. Each reading is `run_word_writes`', the one a guard with readings of its own (block_review_file_shell_write's words it cannot expand) asks of each of them.
+        untrusted = _untrusted_writer(run, cmd)
         for words in variants:
             for word, how, appending in run_word_writes(run, words, cwd):
                 put(word, run, how, appending)
+            # A writer at a path or under a shadowed name is an unlisted program (#c5a316c7): every word of it, an attached option value included, may be a file it writes. A tee keeps its tee reading beside this one.
+            if untrusted:
+                for word, how in output_landings(run, words, cwd=cwd, listed=False):
+                    put(word, run, how)
         if base == "git":
             for words in variants:
                 for word in _git_pathspecs(words):
