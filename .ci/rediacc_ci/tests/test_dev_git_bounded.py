@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import json
 import pathlib
 import subprocess
 from typing import Any
@@ -626,3 +627,77 @@ def test_the_wrappers_pass_the_bound_of_their_subcommand(monkeypatch, call, hook
     call()
     want = git_bounded.GIT_HOOKED_TIMEOUT_S if hooked else git_bounded.GIT_TIMEOUT_S
     assert seen == [want]
+
+
+# The package-wide scan: every git call under `rediacc_ci` (tests excluded) outside `dev/`, held by a shrink-only per-file count.
+
+PACKAGE = DEV.parent
+BASELINE = PACKAGE.parent / "config" / "git-bounded-baseline.json"
+
+
+def unbounded_counts(root):
+    """{path relative to `root`: count of git subprocess calls with no `timeout=`} for every non-test module under `root`, files at zero left out."""
+    root = pathlib.Path(root)
+    counts = {}
+    for path in sorted(root.rglob("*.py")):
+        rel = path.relative_to(root)
+        if "tests" in rel.parts or path.name.startswith("test_"):
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        direct = _subprocess_names(tree)
+        n = sum(
+            1
+            for node, named in _scoped_calls(tree)
+            if _is_subprocess_call(node, direct)
+            and _argv_starts_with_git(node, named)
+            and not any(k.arg == "timeout" for k in node.keywords)
+        )
+        if n:
+            counts[rel.as_posix()] = n
+    return counts
+
+
+def baseline_problems(found, baseline):
+    """The refusals when `found` (counts now) breaks the shrink-only `baseline`: a new file, a grown count, a stale entry."""
+    problems = []
+    for path, n in sorted(found.items()):
+        if path not in baseline:
+            problems.append("new unbounded git call in %s (%d)" % (path, n))
+        elif n > baseline[path]:
+            problems.append("%s grew from %d to %d unbounded git calls" % (path, baseline[path], n))
+    for path, n in sorted(baseline.items()):
+        if path not in found:
+            problems.append("stale baseline entry %s (now at zero): remove it" % path)
+        elif found[path] < n:
+            problems.append("%s shrank from %d to %d: lower its baseline" % (path, n, found[path]))
+    return problems
+
+
+def test_no_git_call_outside_the_baseline_is_unbounded():
+    baseline = json.loads(BASELINE.read_text(encoding="utf-8"))["files"]
+    problems = baseline_problems(unbounded_counts(PACKAGE), baseline)
+    assert not problems, "route git calls through git_bounded.run:\n" + "\n".join(problems)
+
+
+def test_control_the_package_scan_refuses_a_planted_unbounded_call(tmp_path):
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "bad.py").write_text(
+        "import subprocess\nsubprocess.run(['git', 'status'])\n", encoding="utf-8"
+    )
+    (tmp_path / "pkg" / "good.py").write_text(
+        "import subprocess\nsubprocess.run(['git', 'status'], timeout=5)\n", encoding="utf-8"
+    )
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "t.py").write_text(
+        "import subprocess\nsubprocess.run(['git', 'status'])\n", encoding="utf-8"
+    )
+    found = unbounded_counts(tmp_path)
+    assert found == {"pkg/bad.py": 1}
+    assert baseline_problems(found, {}) == ["new unbounded git call in pkg/bad.py (1)"]
+    assert baseline_problems({"pkg/bad.py": 2}, {"pkg/bad.py": 1}) == [
+        "pkg/bad.py grew from 1 to 2 unbounded git calls"
+    ]
+    assert baseline_problems({}, {"pkg/bad.py": 1}) == [
+        "stale baseline entry pkg/bad.py (now at zero): remove it"
+    ]
+    assert baseline_problems(found, {"pkg/bad.py": 1}) == []
