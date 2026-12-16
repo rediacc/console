@@ -5,6 +5,7 @@
  * All components (account-server, renet, CLI) should use these values.
  */
 
+import { PLAN_DISPLAY_NAMES } from './plan-display-name.js';
 import {
   type BillingPeriod,
   type FeatureFlags,
@@ -517,11 +518,12 @@ export const LARGE_MACHINE_PASS = {
 } as const;
 
 /**
- * Display metadata by plan.
+ * Display metadata by plan. `displayName` is the English public name of the plan code on the
+ * 'paid' basis (plan-display-name.ts); planDisplayName() also names free Professional.
  */
 export const PLAN_METADATA: Record<PlanCode, PlanMetadata> = {
   FREE: {
-    displayName: 'Free License',
+    displayName: PLAN_DISPLAY_NAMES.FREE.name,
     description: '48-hour renewable licence for one repository of up to 3 GB, no account needed',
     paid: false,
     featured: false,
@@ -530,7 +532,7 @@ export const PLAN_METADATA: Record<PlanCode, PlanMetadata> = {
     rediaccAiCredits: false,
   },
   COMMUNITY: {
-    displayName: 'Community',
+    displayName: PLAN_DISPLAY_NAMES.COMMUNITY.name,
     description: 'Free fallback plan that keeps one machine running after a cancelled trial',
     paid: false,
     featured: false,
@@ -539,7 +541,7 @@ export const PLAN_METADATA: Record<PlanCode, PlanMetadata> = {
     rediaccAiCredits: false,
   },
   PROFESSIONAL: {
-    displayName: 'Professional',
+    displayName: PLAN_DISPLAY_NAMES.PROFESSIONAL.name,
     description: 'For individuals and small projects that need one production machine',
     paid: true,
     featured: true,
@@ -548,7 +550,7 @@ export const PLAN_METADATA: Record<PlanCode, PlanMetadata> = {
     rediaccAiCredits: false,
   },
   BUSINESS: {
-    displayName: 'Business',
+    displayName: PLAN_DISPLAY_NAMES.BUSINESS.name,
     description: 'For teams that need larger repositories and advanced management',
     paid: true,
     featured: false,
@@ -557,8 +559,8 @@ export const PLAN_METADATA: Record<PlanCode, PlanMetadata> = {
     rediaccAiCredits: false,
   },
   ENTERPRISE: {
-    displayName: 'Enterprise',
-    description: 'Multi-machine deployments, sold through partners — contact us',
+    displayName: PLAN_DISPLAY_NAMES.ENTERPRISE.name,
+    description: 'Multi-machine deployments, sold through partners; contact us',
     paid: true,
     featured: false,
     selfServe: false,

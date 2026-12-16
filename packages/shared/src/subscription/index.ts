@@ -73,6 +73,9 @@ export {
   isValidPublicKeyId,
   PUBLIC_KEY_ID_PATTERN,
 } from './fingerprint.js';
+// Public plan names (display only; the plan codes stay the identifiers)
+export type { PlanDisplayNameOptions, PlanNameId } from './plan-display-name.js';
+export { PLAN_DISPLAY_NAMES, planDisplayName, planNameId } from './plan-display-name.js';
 // The one plan-limit table (PLAN-ui-findings-docs-proof.md Design 1)
 export type { PlanLimitRow } from './plan-limit-table.js';
 export {
