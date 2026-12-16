@@ -139,13 +139,12 @@ function main(): number {
   console.error('To fix, from private/growth/video_pipeline:');
   if (en) {
     console.error('  # English first — localize refuses a slug whose English render is missing');
-    console.error('  rm processing/<slug>/{4000_voiceover.json,6000_render.json,8000_teaser.json}');
+    console.error('  rm processing/<slug>/{4000_voiceover.json,6000_render.json}');
     console.error('  ./run.sh --slug <slug>');
   }
   const others = langs.filter((l) => l !== 'en');
   if (others.length) {
-    console.error(`  rm processing/*/6000_render.{${others.join(',')}}.json \\`);
-    console.error(`     processing/*/8000_teaser.{${others.join(',')}}.json`);
+    console.error(`  rm processing/*/6000_render.{${others.join(',')}}.json`);
     console.error(`  ./run.sh --localize --batch --langs ${others.join(',')} --render-jobs 2`);
   }
   console.error('  # then publish, or the manifest keeps reporting the old engine:');

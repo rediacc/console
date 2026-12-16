@@ -71,10 +71,11 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 CONTEXT="$ROOT/.ci/media/tts"
-# Computed only where it is needed: the host path (REDIACC_NO_DOCKER=1) must not depend on
-# sha256sum being on PATH.
+# Computed only where it is needed (the host path, REDIACC_NO_DOCKER=1, never asks for it).
 image_tag() {
-    printf 'rediacc/tts:%s\n' "$(cd "$CONTEXT" && sha256sum Dockerfile generative-pyproject.toml | sha256sum | cut -c1-12)"
+    # shellcheck source=../portable.sh
+    . "$ROOT/.ci/media/portable.sh"
+    printf 'rediacc/tts:%s\n' "$(cd "$CONTEXT" && "${MEDIA_SHA256[@]}" Dockerfile generative-pyproject.toml | "${MEDIA_SHA256[@]}" | cut -c1-12)"
 }
 LOCK_DIR="${MEDIA_GPU_LOCK_DIR:-/var/tmp/rediacc-gpu}"
 TTS_MODELS=("${VOXCPM_MODEL_ID:-openbmb/VoxCPM2}" "${QWEN_ASR_MODEL_ID:-Qwen/Qwen3-ASR-1.7B}"

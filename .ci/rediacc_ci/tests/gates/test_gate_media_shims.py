@@ -125,7 +125,11 @@ def tts_env_names(path: pathlib.Path) -> str:
         for line in path.read_text(encoding="utf-8").splitlines()
         if not re.match(r"^\s*#", line)
     ]
-    return " ".join(sorted(set(ENV_RE.findall("\n".join(code)))))
+    # Names .ci/media/portable.sh ASSIGNS (MEDIA_SHA256, the platform seam) are set by the sourced helper,
+    # not read from a caller's environment, so they are not part of the cross-repo surface.
+    portable = (ROOT / ".ci/media/portable.sh").read_text(encoding="utf-8")
+    assigned = set(re.findall(r"^\s*([A-Z][A-Z0-9_]*)=", portable, re.MULTILINE))
+    return " ".join(sorted(set(ENV_RE.findall("\n".join(code))) - assigned))
 
 
 def test_the_relocation_landed_and_the_old_context_is_gone(gate):

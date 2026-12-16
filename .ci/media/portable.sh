@@ -61,13 +61,13 @@ media_no_sha256() {
 #
 # GNU coreutils spells it `stat -c %Y`; BSD and macOS spell it `stat -f %m`. Trying the
 # GNU form first and the BSD form second is what the one site in tutorials.sh already did
-# by hand; teaser.sh's copy did NOT, and its arithmetic `$(($(date +%s) - $(stat -c %Y ...)))`
-# would have died on a BSD host and, worse, on a log file that vanished between the glob
-# and the stat.
+# by hand; the in-flight guard in the retired .ci/media/teaser.sh did NOT, and its
+# arithmetic `$(($(date +%s) - $(stat -c %Y ...)))` would have died on a BSD host and,
+# worse, on a log file that vanished between the glob and the stat.
 #
-# A MISSING FILE IS AN ERROR, NOT A ZERO. Returning 0 for "cannot tell" is how teaser.sh's
-# in-flight guard would decide that a live pass finished 56 years ago and let a second
-# pass rebuild the slug it is holding. Callers that genuinely want a default say so.
+# A MISSING FILE IS AN ERROR, NOT A ZERO. Returning 0 for "cannot tell" is how that
+# in-flight guard would have decided that a live pass finished 56 years ago and let a
+# second pass rebuild the slug it was holding. Callers that genuinely want a default say so.
 media_mtime() {
     local file="$1" out
     if out="$(stat -c %Y "$file" 2>/dev/null)" && [ -n "$out" ]; then

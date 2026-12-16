@@ -1,9 +1,9 @@
 """Port of `.ci/scripts/test/gates/test-media-args.sh`, retired in W7 P5.
 
-Tests for the ARGUMENT PARSING in `.ci/media/tutorials.sh`, and for `.ci/media/teaser.sh`.
+Tests for the ARGUMENT PARSING in `.ci/media/tutorials.sh`, and for `.ci/media/growth.sh`.
 
 WHY THESE TWO SHARE A FILE. What is left in tutorials.sh after the venv, the GPU probe, the render pool, the bridge and the R2 cache moved out is control flow and option parsing. Option parsing is the half a test can drive end to end -- the other half ends in a real render -- and it is also the half that fails silently: a `--lang` routed into the wrong bucket does not error, it
-just narrates the wrong set. teaser.sh is the same kind of surface for the private/growth side.
+just narrates the wrong set. growth.sh is the same kind of surface for the private/growth side.
 
 Every case replaces the downstream work with recorders AFTER sourcing the module, so nothing here runs npm, node, python or a render.
 
@@ -37,7 +37,7 @@ from rediacc_ci.tests.gates import harness, media_verify, media_verify_ext
 
 ROOT = paths.repo_root()
 TUTORIALS = ROOT / ".ci" / "media" / "tutorials.sh"
-TEASER = ROOT / ".ci" / "media" / "teaser.sh"
+GROWTH = ROOT / ".ci" / "media" / "growth.sh"
 
 TUTORIAL_MOVED = (
     "_grand_env_is_wildcard",
@@ -56,7 +56,7 @@ TUTORIAL_MOVED = (
     "www_all",
 )
 
-TEASER_MOVED = ("die", "pass_owns", "venv_for")
+GROWTH_MOVED = ("die", "growth_env")
 
 STUBS_BASE = """
 check_node_version() { :; }
@@ -94,8 +94,8 @@ def run_tutorials_all(root, code):
     )
 
 
-def run_teaser(root, code):
-    return media_verify.media_run_module(root, "teaser.sh", code)
+def run_growth(root, code):
+    return media_verify.media_run_module(root, "growth.sh", code)
 
 
 def lines_matching(text: str, prefix: str) -> str:
@@ -396,43 +396,42 @@ def test_the_numeric_options_are_validated_before_any_work_starts(gate, tmp_path
     )
 
 
-def test_the_teaser_functions_are_solely_owned_by_this_module(gate):
-    media_verify.media_assert_module_owns(gate, "teaser.sh", *TEASER_MOVED)
+def test_the_growth_functions_are_solely_owned_by_this_module(gate):
+    media_verify.media_assert_module_owns(gate, "growth.sh", *GROWTH_MOVED)
 
 
-def test_the_teaser_ownership_assertion_can_fail(gate, tmp_path):
+def test_the_growth_ownership_assertion_can_fail(gate, tmp_path):
     # `die` is the name this control uses because media.sh wrote it in the ONE-LINE
     # `die() { ...; }` form, and the shared control plants that spelling into
     # media.sh specifically. A block-only search would report the re-planted copy as absent and pass, so this is also the case that proves `fidelity_extract_any` is wired in.
-    media_verify.media_assert_ownership_control(gate, tmp_path, "teaser.sh", "die")
+    media_verify.media_assert_ownership_control(gate, tmp_path, "growth.sh", "die")
 
 
-def test_the_teaser_archaeology_is_here_and_nowhere_else(gate):
-    # The incident prose is what makes these three functions the shape they are, and it is the part no structural assertion can see.
-    teaser = TEASER.read_text(encoding="utf-8")
+def test_the_growth_archaeology_is_here_and_nowhere_else(gate):
+    # The incident prose is what makes these functions the shape they are, and it is the part no structural assertion can see.
+    growth = GROWTH.read_text(encoding="utf-8")
     media_sh = (ROOT / "media.sh").read_text(encoding="utf-8")
     for sentence in (
-        "a guard that blocks everything gets switched off",
+        "left mid-operation with",
         "exits only the SUBSHELL",
-        "so this teaser will",
         "the pre-palette artifacts measure 30 to 50",
     ):
-        if sentence not in teaser:
-            gate.log_fail("the incident comment is missing from teaser.sh: %s" % sentence)
+        if sentence not in growth:
+            gate.log_fail("the incident comment is missing from growth.sh: %s" % sentence)
         if sentence in media_sh:
             gate.log_fail(
                 "media.sh carries a second copy of this comment, which will fork: %s" % sentence
             )
         gate.assertions += 2
     gate.log_pass(
-        "every incident comment lives in teaser.sh, and media.sh keeps no second copy to drift from"
+        "every incident comment lives in growth.sh, and media.sh keeps no second copy to drift from"
     )
 
 
 def test_media_sh_still_reaches_this_module(gate, tmp_path):
     # THE DELEGATION FOR THE private/growth SIDE.
     repo = media_verify_ext.media_chain_sandbox(tmp_path)
-    media_verify_ext.probe(repo, "teaser.sh", "growth_run")
+    media_verify_ext.probe(repo, "growth.sh", "growth_run")
     with harness.fake_bin("+uname +dirname"):
         result = media_verify_ext.run(repo, "media.sh", "run", "video_pipeline", "--step", "8000")
     if result.rc != 0:
@@ -440,17 +439,17 @@ def test_media_sh_still_reaches_this_module(gate, tmp_path):
     gate.assert_eq(
         result.combined.strip(),
         "MEDIA_CHAIN_REACHED:growth_run:video_pipeline --step 8000",
-        "media.sh must reach teaser.sh's growth_run with its arguments intact",
+        "media.sh must reach growth.sh's growth_run with its arguments intact",
     )
 
     media_verify_ext.mutate(
-        repo, ".ci/media/teaser.sh", r"^growth_run\(\) \{", "growth_run_RENAMED() {"
+        repo, ".ci/media/growth.sh", r"^growth_run\(\) \{", "growth_run_RENAMED() {"
     )
     with harness.fake_bin("+uname +dirname"):
         broken = media_verify_ext.run(repo, "media.sh", "run", "video_pipeline", "--step", "8000")
     if broken.rc == 0:
         gate.log_fail(
-            "the chain still succeeded after growth_run was renamed in teaser.sh, so the "
+            "the chain still succeeded after growth_run was renamed in growth.sh, so the "
             "probe proves nothing"
         )
     gate.assert_not_contains(
@@ -464,20 +463,20 @@ def test_media_sh_still_reaches_this_module(gate, tmp_path):
         "the failure names the function the delegation could not find",
     )
     gate.log_pass(
-        "./media.sh run reaches teaser.sh's growth_run, and stops reaching it when the "
+        "./media.sh run reaches growth.sh's growth_run, and stops reaching it when the "
         "module renames it"
     )
 
 
-def test_teaser_dies_before_it_can_half_finish(gate, tmp_path):
+def test_growth_dies_before_it_can_half_finish(gate, tmp_path):
     (tmp_path / "private/growth/video_pipeline").mkdir(parents=True, exist_ok=True)
-    # python3 and ffmpeg are deliberately absent: every case here must be refused BEFORE anything is executed, which is the property that keeps a tree from being left mid-operation with its sentinels already deleted.
+    # python3, uv and ffmpeg are deliberately absent: every case here must be refused BEFORE anything is executed, which is the property that keeps a tree from being left mid-operation with its sentinels already deleted.
     with harness.fake_bin("+cat +uname"):
-        result = run_teaser(tmp_path, "growth_run")
+        result = run_growth(tmp_path, "growth_run")
         gate.assert_exit(1, result, "growth_run with no pipeline must die")
         gate.assert_contains(result.combined, "usage: ./media.sh run", "prints the usage line")
 
-        result = run_teaser(tmp_path, "growth_run nosuchpipeline")
+        result = run_growth(tmp_path, "growth_run nosuchpipeline")
         gate.assert_exit(1, result, "an unknown pipeline must die")
         gate.assert_contains(
             result.combined,
@@ -485,19 +484,66 @@ def test_teaser_dies_before_it_can_half_finish(gate, tmp_path):
             "names the pipeline it could not find",
         )
 
-        result = run_teaser(tmp_path, "venv_for video_pipeline")
-        gate.assert_exit(1, result, "a pipeline with no venv must die")
+        # THE SHARED ENVIRONMENT. No uv on PATH and no private/growth/.venv: the one growth
+        # environment is missing, so growth_env and growth_run both die naming the fix.
+        result = run_growth(tmp_path, "growth_env")
+        gate.assert_exit(1, result, "no uv and no synced growth env must die")
         gate.assert_contains(
             result.combined,
-            "no venv for pipeline 'video_pipeline'",
-            "names the pipeline and where it looked",
+            "no growth environment",
+            "names what is missing",
+        )
+        gate.assert_contains(
+            result.combined,
+            "uv sync --frozen --all-extras",
+            "names the command that creates it",
         )
 
-        result = run_teaser(tmp_path, "growth_usage")
+        result = run_growth(tmp_path, "growth_run video_pipeline --step 4000")
+        gate.assert_exit(1, result, "growth_run without an environment must die before exec")
+        gate.assert_contains(
+            result.combined, "no growth environment", "growth_run reaches the same refusal"
+        )
+
+        # A per-pipeline venv is NOT the environment any more: one under video_pipeline/
+        # must not satisfy the check.
+        legacy = tmp_path / "private/growth/video_pipeline/.venv/bin"
+        legacy.mkdir(parents=True, exist_ok=True)
+        (legacy / "python").write_text("#!/bin/sh\n", encoding="utf-8")
+        (legacy / "python").chmod(0o755)
+        result = run_growth(tmp_path, "growth_env")
+        gate.assert_exit(1, result, "a per-pipeline venv must not stand in for the growth env")
+
+        shared = tmp_path / "private/growth/.venv/bin"
+        shared.mkdir(parents=True, exist_ok=True)
+        (shared / "python").write_text("#!/bin/sh\n", encoding="utf-8")
+        (shared / "python").chmod(0o755)
+        result = run_growth(tmp_path, 'growth_env; printf "%s\\n" "${GROWTH_PY[@]}"')
+        gate.assert_exit(0, result, "a synced growth env is accepted")
+        gate.assert_eq(
+            result.combined.strip(),
+            str(shared / "python"),
+            "without uv, the growth env's own python is the command",
+        )
+
+        result = run_growth(tmp_path, "growth_usage")
         gate.assert_exit(0, result, "the usage text must print cleanly")
         gate.assert_contains(
             result.combined,
             "cwd = private/growth",
             "the usage states the invariant the wrapper exists for",
         )
-    gate.log_pass("growth_run and venv_for refuse a bad invocation before running anything")
+    # WITH uv ON PATH the lock decides: `uv run --frozen --project <growth>`, the same
+    # resolution as private/growth/pipeline_common/env.sh.
+    with harness.fake_bin("uv +cat +uname"):
+        result = run_growth(tmp_path, 'growth_env; printf "%s\\n" "${GROWTH_PY[*]}"')
+        gate.assert_exit(0, result, "uv on PATH is accepted")
+        gate.assert_eq(
+            result.combined.strip(),
+            "uv run --frozen --project %s python" % (tmp_path / "private/growth"),
+            "uv runs the locked growth project",
+        )
+    gate.log_pass(
+        "growth_run and growth_env refuse a bad invocation before running anything, and "
+        "resolve the one shared growth environment"
+    )
