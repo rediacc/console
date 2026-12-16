@@ -1975,7 +1975,11 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
       const startedAt = Date.now();
       let dog: ReturnType<typeof setTimeout>;
       // The load is sampled again at each expiry, never only at spawn: the three runners and the rest of the host's work raise it after the first reading (2026-12-16: a bound of 42 s sampled at spawn killed a healthy runner inside a full ci:quick). The bound only ever grows, so the stretch cannot shorten a wait already begun.
-      const bound = (): number => Math.max(watchdogMs, scaled(RUNNER_WATCHDOG_MS));
+      let largest = watchdogMs;
+      const bound = (): number => {
+        largest = Math.max(largest, scaled(RUNNER_WATCHDOG_MS));
+        return largest;
+      };
       const arm = (): void => {
         dog = setTimeout(
           () => {
