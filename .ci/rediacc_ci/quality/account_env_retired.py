@@ -20,7 +20,9 @@ THE CLAUSES.
   3. THE DOTENV TABLE ONLY SHRINKS. `dotenv.names` in secret-supply.json may hold
      no more names than the baseline's `dotenv_names`. At zero (the terminal
      state, T18) the table must be empty and `bootstrap_names` exactly
-     `BOOTSTRAP_NAMES` (BAO_PR_TOKEN, BWS_ACCESS_TOKEN, BWS_RELEASE_ACCESS_TOKEN).
+     `BOOTSTRAP_NAMES` (BAO_PR_TOKEN, BWS_ACCESS_TOKEN, BWS_RELEASE_ACCESS_TOKEN),
+     compared as a SET of names: order is meaningless, a duplicate or a missing
+     or extra name reds (the sorted lists then differ in length or content).
   4. THE TOKEN IS OUTSIDE THE REPOSITORY. `bws_env.token_path()` for this
      process must not resolve under the repository root, where one `git add -A`
      would publish the credential that opens every other one.
@@ -435,6 +437,23 @@ def selftest() -> bool:
                 {"bootstrap_names": list(BOOTSTRAP_NAMES), "dotenv": {"names": {}}}, 0
             )
         ),
+    )
+
+    def _ruling(names: list[str]) -> bool:
+        return any(
+            f.startswith("BOOTSTRAP RULING")
+            for f in evaluate_supply({"bootstrap_names": names, "dotenv": {"names": {}}}, 0)
+        )
+
+    check(
+        "CONTROL: a reordered bootstrap list passes, order being meaningless",
+        not _ruling(list(reversed(BOOTSTRAP_NAMES))),
+    )
+    check(
+        "CONTROL: a duplicated or a missing bootstrap name reds",
+        _ruling([*BOOTSTRAP_NAMES, BOOTSTRAP_NAMES[0]])
+        and _ruling([BOOTSTRAP_NAMES[0], BOOTSTRAP_NAMES[0], BOOTSTRAP_NAMES[2]])
+        and _ruling(BOOTSTRAP_NAMES[:2]),
     )
     return not check.ok
 
