@@ -221,7 +221,15 @@ export interface JobCap {
 export function expiredCapFindings(caps: readonly JobCap[], now: Date): string[] {
   const findings: string[] = [];
   for (const c of caps) {
-    if (c.expires === undefined) continue;
+    if (c.expires === undefined) {
+      if (/provisional/i.test(c.ruling)) {
+        findings.push(
+          `JOB_BUDGET_CAPS row ${c.job}: its reason says provisional but the row carries no expires day ` +
+            '(YYYY-MM-DD, at most 14 days out). Add one, or measure the job and rewrite the reason.'
+        );
+      }
+      continue;
+    }
     const last = /^\d{4}-\d{2}-\d{2}$/.test(c.expires)
       ? Date.parse(`${c.expires}T23:59:59.999Z`)
       : Number.NaN;
@@ -243,8 +251,9 @@ export const JOB_BUDGET_CAPS: readonly JobCap[] = [
     job: 'test-e2e-backup-browse-at',
     p90Minutes: 40,
     timeoutMinutes: 45,
+    expires: '2026-12-30',
     ruling:
-      '#a74699b5 operator ruling ASKED:2026-10-25T19:08Z ("Cap it at 45 min"): suite 26 holds a 30-minute per-test ceiling, so the job cannot fit 15; timeout 45 (.github/workflows/ct-tests.yml). p90 40 is provisional: .ci/config/lane-durations.json holds no measured row for this full-suite-only job yet, so the cap is revisited after 10 measured runs',
+      '#a74699b5 operator ruling ASKED:2026-10-25T19:08Z ("Cap it at 45 min"): suite 26 holds a 30-minute per-test ceiling, so the job cannot fit 15; timeout 45 (.github/workflows/ct-tests.yml). p90 40 is provisional until 2026-12-30 (expires): .ci/config/lane-durations.json holds no measured row for this full-suite-only job yet, so the cap is revisited after 10 measured runs',
   },
   {
     job: 'validate-promote',
@@ -3928,7 +3937,7 @@ async function selftest(): Promise<number> {
           expires: '2026-12-30',
         };
         return expiredCapFindings([row], new Date('2026-12-31T00:00:00Z')).some(
-          (f) => f.includes('j') && f.includes('2026-12-30')
+          (f) => f.includes('JOB_BUDGET_CAPS row j:') && f.includes('expired on 2026-12-30')
         );
       })(),
     },
@@ -4000,6 +4009,27 @@ async function selftest(): Promise<number> {
     {
       name: 'FIRES: a never-refreshed file stays a finding whatever the clock rule says',
       ok: freshnessVerdict({ refreshed_at: null }, new Date()).findings.length === 1,
+    },
+    {
+      name: 'FIRES: a cap whose reason says provisional but carries no expires is a finding naming the job',
+      ok: (() => {
+        const row: JobCap = {
+          job: 'jp',
+          p90Minutes: 40,
+          timeoutMinutes: 45,
+          ruling: 'p90 40 is Provisional',
+        };
+        const f = expiredCapFindings([row], new Date('2026-12-16T00:00:00Z'));
+        return (
+          f.length === 1 && f[0].includes('JOB_BUDGET_CAPS row jp:') && f[0].includes('expires')
+        );
+      })(),
+    },
+    {
+      name: 'MATCH: every live provisional cap carries expires',
+      ok: JOB_BUDGET_CAPS.filter((c) => /provisional/i.test(c.ruling)).every(
+        (c) => c.expires !== undefined
+      ),
     },
     // --- check 6: the pipeline estimate ------------------------------------------
     {
