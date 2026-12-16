@@ -74,35 +74,7 @@ const MAP_STATUSES = new Set(['supported', 'partial', 'unsupported']);
  * Measured 2026-08-27 against packages/cli/scripts/command-tree.json. Each entry
  * carries the parser's own reason and the replacement a fixer should use.
  */
-const KNOWN_UNRUNNABLE_CTA_COMMANDS = [
-  {
-    sourceId: 'solution:retentionCompliance:bottomCta',
-    commandText: "rdc config backup-strategy set --cron '0 2 * * *'",
-    reason: 'unknown-option',
-    evidence:
-      'parseRdcCommand resolves the path to `config` only: `backup-strategy set` are excess ' +
-      'positionals and `--cron` is not an option of any of them. Note that ' +
-      'validate-content-accuracy.js does NOT see this one: its wildcard guard ' +
-      '(`/[*?]/.test(text)`) skips the whole command because the cron expression contains ' +
-      '`*`, so this gate is the only thing standing over it.',
-    fix: 'Replace with a real backup-schedule command, or drop the command block from this CTA.',
-  },
-  {
-    sourceId: 'solution:vulnerabilityManagement:bottomCta',
-    commandText: 'rdc term production cve-2026-1234-fix',
-    reason: 'excess-positional-args',
-    evidence:
-      '`rdc term` is a command GROUP and takes 0 positionals; `term connect` is the command.',
-    fix: 'rdc term connect production',
-  },
-  {
-    sourceId: 'solution:kubernetesClusterMobility:bottomCta',
-    commandText: 'rdc cluster fork prod --tag staging',
-    reason: 'missing-mandatory-option',
-    evidence: '`cluster fork` requires `--to <dest-cluster>`; the printed form cannot run.',
-    fix: 'rdc cluster fork prod --tag staging --to <dest-cluster>',
-  },
-];
+const KNOWN_UNRUNNABLE_CTA_COMMANDS = [];
 
 const frozenById = new Map(KNOWN_UNRUNNABLE_CTA_COMMANDS.map((e) => [e.sourceId, e]));
 
