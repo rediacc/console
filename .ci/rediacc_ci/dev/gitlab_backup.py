@@ -25,8 +25,9 @@ import json
 import os
 import pathlib
 import re
-import subprocess
 import sys
+
+from rediacc_ci.dev import git_bounded
 
 REMOTE = "gitlab"
 REPOS = {
@@ -55,17 +56,10 @@ def _env() -> dict[str, str]:
     return env
 
 
-def git(repo: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
+def git(repo: pathlib.Path, *args: str) -> git_bounded.GitResult:
     """One git call; a call past TIMEOUT_S is killed and returned as exit 124, so a hung push fails the run instead of escaping it."""
     argv = ["git", "-C", str(repo), *args]
-    try:
-        return subprocess.run(
-            argv, capture_output=True, text=True, env=_env(), timeout=TIMEOUT_S, check=False
-        )
-    except subprocess.TimeoutExpired:
-        return subprocess.CompletedProcess(
-            argv, 124, "", "git %s timed out after %d s" % (args[0], TIMEOUT_S)
-        )
+    return git_bounded.run(argv, timeout=TIMEOUT_S, capture_output=True, text=True, env=_env())
 
 
 def _out(repo: pathlib.Path, *args: str) -> str:

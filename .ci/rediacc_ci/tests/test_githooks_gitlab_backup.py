@@ -170,7 +170,7 @@ def test_a_hung_git_call_fails_the_call_instead_of_escaping(tmp_path, monkeypatc
     def _hang(*_args, **_kwargs):
         raise subprocess.TimeoutExpired(cmd="git", timeout=1)
 
-    monkeypatch.setattr(gb.subprocess, "run", _hang)
+    monkeypatch.setattr(gb.git_bounded.subprocess, "run", _hang)
     proc = gb.git(tmp_path, "push")
     assert proc.returncode == 124
     assert "timed out" in proc.stderr

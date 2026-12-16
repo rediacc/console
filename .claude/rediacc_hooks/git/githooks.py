@@ -857,7 +857,9 @@ def gitlab_branch_name(ref: str) -> str:
 
 
 def is_gitlab_branch_push(remote: str, lines: list[list[str]]) -> bool:
-    """Whether this push to the `gitlab` remote names only refs the GitLab branch backup writes."""
+    """Whether this push to the `gitlab` remote names only refs the GitLab branch backup writes. The classic mirror shape, local `refs/heads/main` onto `refs/heads/main`, stays with the mirror rules (`_mirror_push_refusal`): the branch backup pushes `main` from `refs/remotes/origin/main`, never from the local branch."""
+    if lines and all(line[0] == line[2] == "refs/heads/main" for line in lines):
+        return False
     return (
         remote == MIRROR_REMOTE
         and bool(lines)
