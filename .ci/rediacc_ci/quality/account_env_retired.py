@@ -20,7 +20,7 @@ THE CLAUSES.
   3. THE DOTENV TABLE ONLY SHRINKS. `dotenv.names` in secret-supply.json may hold
      no more names than the baseline's `dotenv_names`. At zero (the terminal
      state, T18) the table must be empty and `bootstrap_names` exactly
-     `["BWS_ACCESS_TOKEN"]`.
+     `BOOTSTRAP_NAMES` (BAO_PR_TOKEN, BWS_ACCESS_TOKEN, BWS_RELEASE_ACCESS_TOKEN).
   4. THE TOKEN IS OUTSIDE THE REPOSITORY. `bws_env.token_path()` for this
      process must not resolve under the repository root, where one `git add -A`
      would publish the credential that opens every other one.
@@ -181,10 +181,10 @@ def evaluate_supply(spec: dict, ceiling: int) -> list[str]:
     if ceiling == 0:
         if names:
             findings.append("DOTENV NOT EMPTY: the terminal state routes no name at all.")
-        if spec.get("bootstrap_names") != ["BWS_ACCESS_TOKEN"]:
+        if sorted(spec.get("bootstrap_names") or []) != BOOTSTRAP_NAMES:
             findings.append(
-                'BOOTSTRAP RULING: `bootstrap_names` must be exactly ["BWS_ACCESS_TOKEN"] in the '
-                "terminal state, and it is %r." % (spec.get("bootstrap_names"),)
+                "BOOTSTRAP RULING: `bootstrap_names` must be exactly %r in the "
+                "terminal state, and it is %r." % (BOOTSTRAP_NAMES, spec.get("bootstrap_names"))
             )
     return findings
 
@@ -305,7 +305,9 @@ def main(argv=None) -> int:
 
 # --------------------------------------------------------------------------- controls ---------------------------------------------------------------------------
 
-_SUPPLY = {"bootstrap_names": ["BWS_ACCESS_TOKEN"], "dotenv": {"names": {}}}
+BOOTSTRAP_NAMES = ["BAO_PR_TOKEN", "BWS_ACCESS_TOKEN", "BWS_RELEASE_ACCESS_TOKEN"]
+
+_SUPPLY = {"bootstrap_names": list(BOOTSTRAP_NAMES), "dotenv": {"names": {}}}
 
 
 def _fixture(tmp, files: dict[str, str], baseline: dict | None = None, supply: dict | None = None):
@@ -358,7 +360,7 @@ def selftest() -> bool:
         )
     with tempfile.TemporaryDirectory() as tmp:
         grown = {
-            "bootstrap_names": ["BWS_ACCESS_TOKEN"],
+            "bootstrap_names": list(BOOTSTRAP_NAMES),
             "dotenv": {"names": {"ROOT_EMAIL": "release"}},
         }
         root = _fixture(tmp, {}, supply=grown)
@@ -417,6 +419,21 @@ def selftest() -> bool:
         any(
             f.startswith("BOOTSTRAP RULING")
             for f in evaluate_supply({"bootstrap_names": ["A", "B"], "dotenv": {"names": {}}}, 0)
+        ),
+    )
+    check(
+        "CONTROL: a fourth bootstrap name still reds, and the three ruled names are clean",
+        any(
+            f.startswith("BOOTSTRAP RULING")
+            for f in evaluate_supply(
+                {"bootstrap_names": [*BOOTSTRAP_NAMES, "EXTRA_TOKEN"], "dotenv": {"names": {}}}, 0
+            )
+        )
+        and not any(
+            f.startswith("BOOTSTRAP RULING")
+            for f in evaluate_supply(
+                {"bootstrap_names": list(BOOTSTRAP_NAMES), "dotenv": {"names": {}}}, 0
+            )
         ),
     )
     return not check.ok
