@@ -5965,8 +5965,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 13,
-      "done": 0,
+      "open": 12,
+      "done": 1,
       "open_sigs": [
         "075c8039",
         "2460ff03",
@@ -5976,13 +5976,14 @@
         "3626c3ae",
         "5ea75177",
         "64a4b78b",
-        "67b5b32b",
         "75af1ead",
         "92ae9d97",
         "d02e3875",
         "f87c8899"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "67b5b32b"
+      ]
     },
     "agent/plans/PLAN-sma-guardrails.md": {
       "status": "approved",
