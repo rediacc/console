@@ -585,42 +585,6 @@ check(
       'runPytest: a selector that could not spawn is rc 1 with the cause, not NOT FINISHED',
       gone.rc === 1 && !gone.notFinished && (gone.note ?? '').includes('ENOENT')
     );
-    // Review f1eaa9ab.1 and .3: the bounded one-hop selection and the empty selection, through runPytest.
-    const hopFacts: Record<string, ModuleFacts> = {
-      'pkg/deep.py': { imports: [], literals: [] },
-      'pkg/mid.py': { imports: ['pkg/deep.py'], literals: [] },
-    };
-    const hopTests = ['t/test_h0.py', 't/test_h1.py', 't/test_h2.py'];
-    for (const t of hopTests) hopFacts[t] = { imports: ['pkg/mid.py'], literals: [] };
-    const hopIo = (cap: number) =>
-      mkIo({
-        cap,
-        readJson: (file) =>
-          file.endsWith('map.json')
-            ? { tests: Object.fromEntries(hopTests.map((t) => [t, {}])) }
-            : { entries: hopFacts },
-      });
-    ranWith.length = 0;
-    const hop = await runPytest(['pkg/deep.py'], soon(), 'HEAD', hopIo(2));
-    check(
-      'runPytest: above the cap, one-hop importers run bounded and the step reports the skipped count',
-      hop.rc === 0 &&
-        ranWith.length === 1 &&
-        ranWith[0].includes('t/test_h0.py') &&
-        ranWith[0].includes('t/test_h1.py') &&
-        !ranWith[0].includes('t/test_h2.py') &&
-        (hop.note ?? '').includes('SKIPPED 1 test file(s)')
-    );
-    check(
-      'runPytest: a bounded selection is partial, a full level is not',
-      hop.partial === true && !(await runPytest([C], soon(), 'HEAD', mkIo())).partial
-    );
-    ranWith.length = 0;
-    const empty = await runPytest(['pkg/deep.py'], soon(), 'HEAD', hopIo(0));
-    check(
-      'runPytest: an empty bounded selection is rc 1 NOTHING SELECTED and runs no pytest',
-      empty.rc === 1 && ranWith.length === 0 && (empty.note ?? '').startsWith('NOTHING SELECTED')
-    );
     const noCache = await runPytest(
       [C],
       soon(),
@@ -686,6 +650,10 @@ check(
         ranWith.length === 1 &&
         ranWith[0]?.length === 61 + 3 &&
         (hop.note ?? '').includes('SKIPPED 10 test file(s) past the cap')
+    );
+    check(
+      'runPytest: a bounded selection is partial (review f1eaa9ab.3), a full level is not',
+      hop.partial === true && !(await runPytest([C], soon(), 'HEAD', mkIo())).partial
     );
     ranWith.length = 0;
     const empty = await runPytest([C], soon(), 'HEAD', hopIo(0));
