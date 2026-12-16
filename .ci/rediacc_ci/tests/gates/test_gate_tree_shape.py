@@ -15,6 +15,7 @@ from rediacc_ci.tests.gates import harness
 GATE = paths.from_root(".ci", "scripts", "quality", "check_tree_shape.py")
 POLICY = paths.from_root(".ci", "policy", "tree-shape.json")
 HOOKS = paths.from_root(".claude", "hooks", "stop")
+PROOF_TIERS = paths.from_root(".ci", "config", "proof-tiers.json")
 
 #: Enough root files and top-level directories to clear both vacuity floors, which is what lets a control assert about a FINDING rather than about the refusal.
 FILLER_ROOT = (
@@ -61,6 +62,9 @@ def _seed(tmp_path: pathlib.Path, extra: dict[str, str] | None = None) -> pathli
     root = tmp_path / "tree"
     (root / ".ci" / "policy").mkdir(parents=True)
     shutil.copy(POLICY, root / ".ci" / "policy" / "tree-shape.json")
+    # `wl_plandeps` reads its live targets from this map at import and, inside a fixture that is its own git repository, finds it only beside the hook copy.
+    (root / ".ci" / "config").mkdir(parents=True)
+    shutil.copy(PROOF_TIERS, root / ".ci" / "config" / "proof-tiers.json")
     # The hook is COPIED rather than stubbed: the gate derives AGENT_RESERVED_DIRS from it, and a stub would be a second copy of the very list the derivation exists to avoid.
     shutil.copytree(
         HOOKS, root / ".claude" / "hooks" / "stop", ignore=shutil.ignore_patterns("__pycache__")
