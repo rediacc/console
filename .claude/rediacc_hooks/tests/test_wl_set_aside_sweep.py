@@ -136,3 +136,24 @@ def test_land_queued_for_reads_a_land_item_that_is_not_in_flight(monkeypatch):
     none = type("F", (), {"items": [{"id": "y", "state": ">", "worker": "w1"}]})()
     assert SS.land_queued_for(none, "/r") == ()
     assert asked == ["/r"], "the in-flight non-land item asks the queue nothing"
+
+
+def test_a_land_holder_whose_lease_landed_is_taken_over(monkeypatch, tmp_path):
+    cli = wlfix.import_wl("wl_cli")
+    lc = wlfix.import_wl("wl_landclaim")
+    states = {}
+
+    class R:
+        def __init__(self, root):
+            pass
+
+        def count(self, lease_id):
+            return {"state": states[lease_id], "probe": ""}
+
+    monkeypatch.setattr(lc, "Reader", R)
+    wlfile = tmp_path / "agent" / "worklist" / "x.jsonl"
+    states["L1"] = lc.STATE_LANDED
+    assert cli._land_holder_landed(wlfile, "land:L1") is True
+    for other in (lc.STATE_UNLANDED, lc.STATE_GONE, lc.STATE_UNKNOWN):
+        states["L1"] = other
+        assert cli._land_holder_landed(wlfile, "land:L1") is False, other

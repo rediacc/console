@@ -3135,6 +3135,19 @@ def _landworker_refusal(root, lease_id):
         return "the landed-claim guard raised %s: %s" % (type(exc).__name__, exc)
 
 
+def _land_holder_landed(worklist, worker):
+    """True only when the `land:<lease>` holder's lease reads LANDED (`wl_landclaim` state): its landing is over, so nothing waits on it. A lease that is gone, unreadable or still unlanded keeps the holder (refused, `--replace` to take it over)."""
+    try:
+        import wl_landclaim as LC
+        import wl_leasehelp
+
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(str(worklist)))))
+        lease_id = str(worker)[len(wl_leasehelp.LAND_WORKER_PREFIX) :]
+        return LC.Reader(str(root)).count(lease_id)["state"] == LC.STATE_LANDED
+    except Exception:
+        return False
+
+
 def _roster_reads_dead(worklist, me, item_id, worker):
     """True when `wl_roster.roster`, the verdict behind the Stop hook's "LEASED TO A FINISHED WORKER", lists `item_id` under `worker` as `leased_dead`.
 
@@ -3195,6 +3208,13 @@ def _live_holder_check(worklist, me, rec, wid, replace, die):
                 continue
     # A `land:<lease>` holder is no background task, so its absence from the snapshot proves nothing (as for `lead` and `queue`) and the roster's dead reading is no oracle either: it is never taken over silently, only by `--replace` below.
     land_holder = LH.is_land_worker(old)
+    if land_holder and _land_holder_landed(worklist, old):
+        print(
+            "worker:%s held #%s fresh but its lease holds no unlanded commit any more (landed); "
+            "taking the lease over" % (old, rec["id"]),
+            file=sys.stderr,
+        )
+        return ""
     if running is not None and old not in running and not land_holder:
         print(
             "worker:%s held #%s fresh but is not among the harness's running tasks; "
