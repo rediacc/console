@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-16T13:00:44.466Z",
+  "generatedAt": "2026-12-16T15:38:35.448Z",
   "legs": [
     {
       "index": 1,
@@ -152,6 +152,7 @@
         "pytest:.ci/rediacc_ci/tests/test_testrun_onprem_scenarios.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_rdc_update.py",
         "pytest:.ci/rediacc_ci/tests/test_vm_check_list_evidence.py",
+        "pytest:.ci/rediacc_ci/tests/test_web_nginx_conf.py",
         "pytest:.claude/rediacc_hooks/tests/test_binary_deploy_recursive.py",
         "pytest:.claude/rediacc_hooks/tests/test_block_commit_meta_env_expand.py",
         "pytest:.claude/rediacc_hooks/tests/test_bulk_review_records.py",
