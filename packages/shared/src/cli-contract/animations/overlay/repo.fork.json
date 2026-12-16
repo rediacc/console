@@ -122,7 +122,7 @@
       "private/renet/cmd/renet/repository_fork.go:355",
       "private/renet/cmd/renet/repository_fork.go:543",
       "private/renet/pkg/output/steps.go:55",
-      "packages/cli/src/commands/repo-fork-registration.ts:107",
+      "packages/cli/src/commands/repo-fork-registration.ts:108",
       "packages/cli/src/commands/repo-fork.ts:352",
       "packages/cli/src/commands/repo-fork.ts:486",
       "packages/cli/src/commands/repo-fork-timeline.ts:73",
