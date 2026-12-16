@@ -427,32 +427,36 @@ describe('account boot matrix', () => {
     expect(required).toEqual([...REQUIRED].sort((a, b) => a.localeCompare(b)));
   });
 
-  it('serves health 200, portal/me 401 and telemetry/config 200 in every admitted case, never a request-time 500', async () => {
-    const configs = readConfigs();
-    expect(
-      CONFIGS.filter((c) => !(c in configs)),
-      'a config the parity dump lacks: the matrix is not seeing the tree'
-    ).toEqual([]);
-    const { sqliteDb } = createTestDb();
-    const cases = buildCases(configs, d1Over(sqliteDb));
-    expect(cases.length, 'zero cases: a green here would mean nothing').toBeGreaterThan(0);
+  it(
+    'serves health 200, portal/me 401 and telemetry/config 200 in every admitted case, never a request-time 500',
+    async () => {
+      const configs = readConfigs();
+      expect(
+        CONFIGS.filter((c) => !(c in configs)),
+        'a config the parity dump lacks: the matrix is not seeing the tree'
+      ).toEqual([]);
+      const { sqliteDb } = createTestDb();
+      const cases = buildCases(configs, d1Over(sqliteDb));
+      expect(cases.length, 'zero cases: a green here would mean nothing').toBeGreaterThan(0);
 
-    const findings: string[] = [];
-    const refusals: string[] = [];
-    let served = 0;
-    for (const c of cases) {
-      const verdict = await judge(c);
-      findings.push(...verdict.findings);
-      if (verdict.refusal) refusals.push(verdict.refusal);
-      else if (verdict.findings.length === 0) served++;
-    }
+      const findings: string[] = [];
+      const refusals: string[] = [];
+      let served = 0;
+      for (const c of cases) {
+        const verdict = await judge(c);
+        findings.push(...verdict.findings);
+        if (verdict.refusal) refusals.push(verdict.refusal);
+        else if (verdict.findings.length === 0) served++;
+      }
 
-    summary.push(
-      `account boot matrix: ${cases.length} cases over ${CONFIGS.length} configs, ${ROUTES.length} routes each; ${served} served, ${refusals.length} boot refusal(s), ${findings.length} finding(s)`,
-      ...refusals,
-      ...findings.map((f) => `  FINDING ${f}`)
-    );
-    expect(findings).toEqual([]);
-    expect(served, 'no case was served: the matrix proved nothing').toBeGreaterThan(0);
-  }, MATRIX_TIMEOUT_MS);
+      summary.push(
+        `account boot matrix: ${cases.length} cases over ${CONFIGS.length} configs, ${ROUTES.length} routes each; ${served} served, ${refusals.length} boot refusal(s), ${findings.length} finding(s)`,
+        ...refusals,
+        ...findings.map((f) => `  FINDING ${f}`)
+      );
+      expect(findings).toEqual([]);
+      expect(served, 'no case was served: the matrix proved nothing').toBeGreaterThan(0);
+    },
+    MATRIX_TIMEOUT_MS
+  );
 });
