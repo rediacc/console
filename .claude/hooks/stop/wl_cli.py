@@ -716,7 +716,7 @@ def _plantick_present(planrec, root, rel, sig):
 
 
 def _plantick_dep_gate(planrec, root, rel, selector, evidence):
-    """REFUSE (exit 2) a box tick in a plan whose dependencies are unfinished, unless the box holds a `present` investigation row (the work was already in the tree, so recording it starts nothing) or the evidence carries `DEPS-WAIVED: <reason>` (agent/plans/PLAN-plan-dependencies.md section 2c)."""
+    """REFUSE (exit 2) a box tick whose box waits on an unticked box of its own plan (its `Depends on:` refs or its "after/waits on/once <ids>" prose, read whatever the plan header says), or whose plan's header dependencies are unfinished, unless the box holds a `present` investigation row (the work was already in the tree, so recording it starts nothing) or the evidence carries `DEPS-WAIVED: <reason>` (agent/plans/PLAN-plan-dependencies.md section 2c)."""
     graph = _dep_graph(root)
     if graph is None or rel not in graph.plans:
         return
