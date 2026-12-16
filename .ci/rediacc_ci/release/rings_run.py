@@ -9,7 +9,7 @@ STATELESS PER INVOCATION. Every run reads the whole picture again from each regi
 
 MACHINE SAMPLING. Before deciding, each company's own database (`account-<name>`) answers `COUNT(DISTINCT machine_id)` over `subscription_activations`, and `rings.high_water` keeps the larger of that and the stored mark, written back to the `ring` row. A sample that fails falls back to the stored mark; a company that was never sampled and cannot be sampled refuses the run, because a ring read from nothing could deploy a large company first.
 
-ONE `Run` PER COMPANY. `Run.execute` rolls back every armed target of a run when one step fails (.ci/rediacc_ci/release/local.py `Run.execute`), so each company gets its own `Run` over its own `Step` rows, built from the company's validated `CompanyTarget`: `record-before`, `account-deploy`, `proxy-deploy`, `proxy-smoke`, `executor-enable`, then `rollback` on a failure and `record-after` always, both armed by `record-before`. The company rows drop `account-secrets`: a company's secrets are pushed by its own required list (box D2), never the shared pusher. `record-after` writes the record to the region's control database (`--sink control`), never the releases bucket, which sits behind a public origin. The first attempt of a version is rollout key `v<V>`; a later attempt of the same company is `v<V>+a<n>`, because a rollout key is written once.
+ONE `Run` PER COMPANY. `Run.execute` rolls back every armed target of a run when one step fails (.ci/rediacc_ci/release/local.py `Run.execute`), so each company gets its own `Run` over its own `Step` rows, built from the company's validated `CompanyTarget`: `account-portal` (the shared row's keyed portal build, so `deploy_account` never meets a keyless dist), `record-before`, `preview-stage`, `account-deploy`, `account-smoke`, `proxy-deploy`, `proxy-smoke`, `executor-enable`, then `rollback` on a failure and `record-after` always, both armed by `record-before`. The company rows drop `account-secrets`: a company's secrets are pushed by its own required list (box D2), never the shared pusher. `record-after` writes the record to the region's control database (`--sink control`), never the releases bucket, which sits behind a public origin. The first attempt of a version is rollout key `v<V>`; a later attempt of the same company is `v<V>+a<n>`, because a rollout key is written once.
 
 A FAILURE LATCHES A STOP. A company whose run exits non-zero gets a `failed` rollout row from the runner too (key `v<V>+f<n>`), whatever `record-after` managed, and the run stops naming it. Nothing deploys again until `--resume V --company <id>` names that version and company. A re-smoke that fails latches the same way on the company that failed it.
 
@@ -294,6 +294,24 @@ def _step_env(company: console_executor.CompanyTarget, sid: str) -> tuple[tuple[
     )
 
 
+# The shared release's portal build row (`local.STEPS`), which `enterprise.onboarding.build_portal` also runs: one command and one sitekey bind for every account deploy.
+PORTAL_STEP = "account-portal"
+
+
+def portal_step(company: console_executor.CompanyTarget) -> local.Step:
+    """The shared `account-portal` row moved onto this console tree, the one whose `workers/account/dist` `deploy_account` (cwd root) checks for the Turnstile sitekey.
+
+    Without it a company run deploys whatever dist the tree last held (bench 2026-12-16: a keyless one, refused after the preview stage). It runs first, so a profile that binds no `TURNSTILE_SITE_KEY` is refused by `bws_env exec` and `_bind`, naming the profile, before the preview stage or any write.
+    """
+    shared = next(s for s in local.STEPS if s.id == PORTAL_STEP)
+    _kind, _sep, sub = shared.cwd.partition(":")
+    return dataclasses.replace(
+        shared,
+        cwd="root:%s" % sub if sub else "root",
+        env=(*shared.env, *_step_env(company, PORTAL_STEP)),
+    )
+
+
 def company_steps(
     company: console_executor.CompanyTarget,
     *,
@@ -314,6 +332,7 @@ def company_steps(
         return local.Step(sid, "deploy", cmd, cwd="root", env=_step_env(company, sid), **kw)
 
     rows = [
+        portal_step(company),
         step(
             "record-before",
             (

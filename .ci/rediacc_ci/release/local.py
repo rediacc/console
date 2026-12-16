@@ -1445,17 +1445,20 @@ def child_argv(step: Step, ctx: Context) -> list[str]:
     return cmd
 
 
+def _on_root(step: Step) -> bool:
+    """`cwd` names this console tree (`root`, or `root:<sub>`), else the release clone (`clone`, `clone:<sub>`)."""
+    return step.cwd.partition(":")[0] == "root"
+
+
 def child_cwd(step: Step, ctx: Context, root: pathlib.Path) -> pathlib.Path:
-    if step.cwd == "root":
-        return root
-    base = pathlib.Path(ctx["clone"])
+    base = root if _on_root(step) else pathlib.Path(ctx["clone"])
     _kind, _sep, sub = step.cwd.partition(":")
     return base / sub if sub else base
 
 
 def child_env(step: Step, ctx: Context, root: pathlib.Path) -> dict[str, str]:
     """The environment of a row's child. Non-secret values only: the profiles bind the rest inside the child."""
-    tree_root = root if step.cwd == "root" else pathlib.Path(ctx["clone"])
+    tree_root = root if _on_root(step) else pathlib.Path(ctx["clone"])
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPYCACHEPREFIX"}
     env["PYTHONPATH"] = str(tree_root / ".ci")
     env["BWS_ENV_ROOT"] = str(root)
@@ -1714,10 +1717,9 @@ def describe(steps: Sequence[Step], ctx: Context) -> list[str]:
 
 
 def _cwd_label(step: Step) -> str:
-    if step.cwd == "root":
-        return "<console>"
+    base = "<console>" if _on_root(step) else "<clone>"
     _k, _s, sub = step.cwd.partition(":")
-    return "<clone>/%s" % sub if sub else "<clone>"
+    return "%s/%s" % (base, sub) if sub else base
 
 
 # --------------------------------------------------------------------------- the executor

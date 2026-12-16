@@ -17,7 +17,7 @@ import pytest
 from rediacc_ci import paths
 from rediacc_ci.deploy import console_executor, set_preview_worker_secrets
 from rediacc_ci.enterprise import proof, registry
-from rediacc_ci.release import rings, rings_run
+from rediacc_ci.release import local, rings, rings_run
 
 UTC = datetime.UTC
 NOW = datetime.datetime(2026, 11, 11, 12, 0, tzinfo=UTC)
@@ -234,6 +234,7 @@ def test_company_steps_drop_account_secrets_and_name_the_company(tmp_path: pathl
     assert r.run() == 0
     steps = r.kids.steps_of("c00000001")
     assert steps == [
+        "account-portal",
         "record-before",
         "preview-stage",
         "account-deploy",
@@ -302,8 +303,89 @@ def test_company_steps_table_matches_the_release_table_rows() -> None:
     assert by_id["rollback"].arm == "record-before"
     assert by_id["record-after"].always
     assert by_id["record-after"].arm == "record-before"
-    assert all(s.cwd == "root" for s in steps)
+    assert all(s.cwd == "root" for s in steps if s.id != "account-portal")
+    assert by_id["account-portal"].cwd == "root:private/account/web"
     assert all("acme" not in s.id for s in steps)
+
+
+PORTAL_BIND = "TURNSTILE_SITE_KEY > VITE_TURNSTILE_SITE_KEY"
+PORTAL_OUT = "--outDir ../../../workers/account/dist/account"
+
+
+def _keyed_portal_build(argv: list[str]) -> bool:
+    """The argv builds the account portal into the dist `deploy_account` checks, with the sitekey bound under deploy-workers."""
+    profiles = [argv[i + 1] for i, a in enumerate(argv) if a == "--profile"]
+    specs = [argv[i + 1] for i, a in enumerate(argv) if a == "--spec"]
+    return (
+        "deploy-workers" in profiles
+        and PORTAL_BIND in specs
+        and any("vite build" in a and PORTAL_OUT in a for a in argv)
+    )
+
+
+def test_a_resumed_company_release_builds_the_keyed_portal_before_the_preview_stage(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Bench 2026-12-16: `enterprise release --bench --resume` passed the preview stage, then deploy_account refused the keyless dist the main checkout held, because the company rows never built the portal. A resumed company run builds it, keyed, first."""
+    r = rig(tmp_path)
+    r.plane.add("c00000001", 3)
+    r.kids.fail.add(("c00000001", "account-deploy"))
+    assert r.run() == 1
+    r.kids.fail.clear()
+    r.kids.calls.clear()
+    assert r.run("--resume", V, "--company", "c00000001") == 0
+    steps = r.kids.steps_of("c00000001")
+    assert steps[0] == "account-portal", steps
+    assert steps.index("account-portal") < steps.index("preview-stage")
+    assert steps.index("account-portal") < steps.index("account-deploy")
+    build = next(a for c, s, a in r.kids.calls if s == "account-portal")
+    assert _keyed_portal_build(build), build
+
+
+def test_the_company_portal_build_runs_in_the_tree_the_account_deploy_reads(
+    tmp_path: pathlib.Path,
+) -> None:
+    """deploy_account reads `workers/account/dist` of the console tree (cwd root), so the portal is built from that tree's `private/account/web`, never the release clone."""
+    row = rings_run.CompanyRow("c00000001", "acme0001", "eu", 3, 3, True, None, (), False)
+    steps = rings_run.company_steps(target(row), ring="small", release_id="v1", previous="")
+    by_id = {s.id: s for s in steps}
+    ctx = local.Context(clone=str(tmp_path / "clone"))
+    assert local.child_cwd(by_id["account-deploy"], ctx, tmp_path) == tmp_path
+    assert (
+        local.child_cwd(by_id["account-portal"], ctx, tmp_path) == tmp_path / "private/account/web"
+    )
+    env = local.child_env(by_id["account-portal"], ctx, tmp_path)
+    assert env["PYTHONPATH"] == str(tmp_path / ".ci")
+    assert env["VITE_CI_MODE"] == "false"
+    assert env["RINGS_STEP"] == "account-portal"
+
+
+def test_a_red_portal_build_runs_no_preview_stage_and_no_deploy(tmp_path: pathlib.Path) -> None:
+    r = rig(tmp_path)
+    r.plane.add("c00000001", 3)
+    r.kids.fail.add(("c00000001", "account-portal"))
+    assert r.run() == 1
+    steps = r.kids.steps_of("c00000001")
+    assert steps == ["account-portal"], steps
+    status = r.plane.rows("SELECT status FROM rollout WHERE company_id = 'c00000001'")
+    assert [row["status"] for row in status] == ["failed"]
+
+
+def test_the_company_portal_row_is_the_shared_release_row() -> None:
+    """The control: the shared-region release builds the keyed portal before its account deploy, and the company row is that same row (one command, one bind), not a copy."""
+    ids = [s.id for s in local.STEPS]
+    assert ids.index("account-portal") < ids.index("account-deploy")
+    shared = next(s for s in local.STEPS if s.id == "account-portal")
+    assert PORTAL_BIND in shared.binds
+    assert _keyed_portal_build(local.child_argv(shared, local.Context()))
+    row = rings_run.CompanyRow("c00000001", "acme0001", "eu", 3, 3, True, None, (), False)
+    steps = rings_run.company_steps(target(row), ring="small", release_id="v1", previous="")
+    company = next(s for s in steps if s.id == "account-portal")
+    assert (company.argv, company.binds, company.profiles) == (
+        shared.argv,
+        shared.binds,
+        shared.profiles,
+    )
 
 
 def test_the_preview_stage_profiles_require_every_key_the_preview_refuses_empty() -> None:
