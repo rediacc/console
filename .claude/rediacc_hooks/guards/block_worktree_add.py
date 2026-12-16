@@ -226,9 +226,14 @@ def _directory_may_split(word):
 
 def _binds_dollar_zero(cmd):
     """Does a shell in `cmd` run a `-c` payload, which binds `$0` to the word after it (review f8f468d7.1)?"""
+
+    # The run name resolves through the walk's assigned values as `_may_be_git` does (review 16813b0d.1); a name still holding an expansion (a variable read inside a function body) may be a shell, so it is judged as one.
+    def is_shell(r):
+        name = _with_assigned_values(r, r.name)
+        return shellscan._base(name) in shellscan.SHELL_NAMES or _repo_scope.unknown_word(name)
+
     return any(
-        shellscan._base(r.name) in shellscan.SHELL_NAMES
-        and shellscan._shell_payload(list(r.argv))[0] == "c"
+        is_shell(r) and shellscan._shell_payload(list(r.argv))[0] == "c"
         for r in shellscan.every_run(cmd)
     )
 
