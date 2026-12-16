@@ -1023,6 +1023,8 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       excludeOptions: ['debug', 'skip-router-restart'],
     },
   },
+  // The MCP tools the Checkpoints and history docs page names.
+  // docs-proof: checkpoint-mcp-tools
   'repo diff': {
     mcpSurface: PROXY,
     mcp: {
@@ -1077,6 +1079,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       excludeOptions: ['debug'],
     },
   },
+  // docs-proof-end: checkpoint-mcp-tools
   'repo merge': {
     mcpSurface: PROXY,
     grandGuard: true,
