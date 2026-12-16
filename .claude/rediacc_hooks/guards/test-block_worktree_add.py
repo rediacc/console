@@ -2750,6 +2750,17 @@ WRAPPED_ROWS = [
         True,
         'bash -c \'exec %s "$R" "$0" "$@"\' git worktree add ../x' % WRAP,
     ),
+    # Review 16813b0d.1: the shell name resolves through the walk's assigned values, as the git name does.
+    (
+        "wrapped: a -c payload through a variable shell name binds $0 to git",
+        True,
+        'S=bash; $S -c \'exec %s "$R" "$0" "$@"\' git worktree add ../x' % WRAP,
+    ),
+    (
+        "wrapped: a harmless -c payload through a variable shell name",
+        False,
+        "S=bash; $S -c 'echo hi' git status",
+    ),
     # Review f8f468d7.3: only the repository's own tracked wrapper is skipped as a rewrite; a script that shares its name and is handed the target still counts.
     (
         "wrapped: a stray lease_weight.py handed a script, then the script",
