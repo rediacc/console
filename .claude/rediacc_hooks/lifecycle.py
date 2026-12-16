@@ -123,11 +123,11 @@ PATTERNS = {
             "python3 " + _P % "rediacc_hooks/dispatch.py" + " --chain pre-ask",
         ),
     },
-    # THE SPAWN GUARDS (agent/plans/PLAN-plan-priority-concurrency.md section 5a). A writer-class spawn is refused when it would break a live plan's mutex or claim files a live plan owns (block_plan_concurrency); Plan and Explore spawns never are, and no count of writers refuses one (agent/plans/PLAN-unlimited-writers.md). The Stop hook's `roster-concurrency` recounts from the authoritative event on every stop, so the guard is the primary and that block is the backstop. A head pattern like the other guard
+    # THE SPAWN GUARDS (agent/plans/PLAN-plan-priority-concurrency.md section 5a). A writer-class spawn is refused when it would break a live plan's mutex or claim files a live plan owns (block_plan_concurrency); Plan and Explore spawns never are, and no count of writers refuses one (agent/plans/PLAN-unlimited-writers.md). A SendMessage rides the same pattern so `block_isolated_resume` can refuse a resume that sends a worktree-isolated agent outside its own tree (#a53de37c); the spawn guards leave it at once. The Stop hook's `roster-concurrency` recounts from the authoritative event on every stop, so the guard is the primary and that block is the backstop. A head pattern like the other guard
     # chains, because a missing python3 would otherwise disarm it silently.
     "pre-agent": {
         "event": "PreToolUse",
-        "matcher": "^(Agent|Task)$",
+        "matcher": "^(Agent|Task|SendMessage)$",
         "head": True,
         "collapsed": True,
         "members": _members(

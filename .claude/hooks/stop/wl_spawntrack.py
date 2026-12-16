@@ -13,11 +13,15 @@ THE DECISION, in order:
 
 A SendMessage to an agent id this store tracks renews that item's lease (`resend_events`); a send to anyone else writes nothing.
 
+THE ISOLATION RECORD (#a53de37c). Every spawn also appends one row to `ISOLATED_REL` under the project root (`isolation_record`): the agent id, its `name` when the call gave one, whether it was started with `isolation: "worktree"`, and the tree it was confined to (`tool_response.worktreePath`, else the `.claude/worktrees/agent-<id>` the lease hook cuts for it). `isolated_agents` folds the rows, the latest per id and per name winning as the harness's own addressing does, and `block_isolated_resume` reads it to refuse a SendMessage that sends an isolated agent into a tree the harness will not let it touch.
+
 PURE. Every function here takes the fold's items and the payload and returns events; the hook member (`.claude/hooks/post-tool/agent_spawn.py`) loads the store and appends them.
 """
 
 from __future__ import annotations
 
+import json
+import pathlib
 import re
 from typing import Any
 
@@ -37,6 +41,12 @@ FINDING_RE = re.compile(r"(?<![0-9a-z.])[0-9a-f]{8}\.\d+(?!\d)(?!\.\d)")
 # The states an item can be leased from: open and already leased. Done, deferred and tombstoned items are left alone.
 LEASABLE = (" ", ">")
 NOTE_PREFIX = "spawn-track:"
+# The isolation record, one JSON row per spawn, under the project root (gitignored `.ci/cache`): a lease tree resolves to the checkout that holds it, so the spawning hook and the resume guard read one file.
+ISOLATED_REL = ".ci/cache/isolated-agents.jsonl"
+ISOLATION_WORKTREE = "worktree"
+LEASE_TREE_DIR = ".claude/worktrees"
+# A `to` may carry the listing's ` [ref]` suffix; the agent is addressed by what precedes it.
+REF_SUFFIX_RE = re.compile(r"\s*\[[^\]]*\]\s*$")
 
 
 class MissingAgentIdError(ValueError):
@@ -173,3 +183,58 @@ def resend_events(doc, items, me8):
         return [], None
     note = "%s resumed agent %s" % (NOTE_PREFIX, to)
     return [lease_event(rid, me8, to, until_stamp(), note)], rid
+
+
+def isolation_record(doc) -> dict:
+    """The isolation row for one spawn payload. Raises MissingAgentIdError."""
+    aid = agent_id(doc)
+    tin = doc.get("tool_input") if isinstance(doc.get("tool_input"), dict) else {}
+    resp = doc.get("tool_response") if isinstance(doc.get("tool_response"), dict) else {}
+    isolated = tin.get("isolation") == ISOLATION_WORKTREE
+    tree = ""
+    if isolated:
+        tree = str(resp.get("worktreePath") or "") or "%s/agent-%s" % (LEASE_TREE_DIR, aid)
+    return {
+        "agent": aid,
+        "name": str(tin.get("name") or "").strip(),
+        "isolated": isolated,
+        "tree": tree,
+        "at": C.stamp_now(),
+    }
+
+
+def isolated_path(root) -> pathlib.Path:
+    return pathlib.Path(root) / ISOLATED_REL
+
+
+def record_isolation(root, row) -> None:
+    """Append one isolation row; a single short write in append mode."""
+    path = isolated_path(root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, sort_keys=True) + "\n")
+
+
+def isolated_agents(root) -> dict:
+    """{agent id or name: latest row} from the isolation record; {} when there is none. A torn or foreign line is skipped."""
+    try:
+        text = isolated_path(root).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {}
+    out: dict = {}
+    for line in text.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(row, dict) or not isinstance(row.get("agent"), str):
+            continue
+        out[row["agent"]] = row
+        if row.get("name"):
+            out[str(row["name"])] = row
+    return out
+
+
+def addressee(to) -> str:
+    """The agent a SendMessage `to` names, with any ` [ref]` suffix dropped."""
+    return REF_SUFFIX_RE.sub("", str(to or "")).strip()

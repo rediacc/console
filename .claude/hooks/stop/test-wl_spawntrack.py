@@ -463,6 +463,59 @@ with tempfile.TemporaryDirectory() as td:
         [spawn_path],
     )
 
+# ---- the isolation record (#a53de37c): every spawn says whether it was started isolated, and in which tree
+iso_doc = payload("Work cluster CL-X.")
+iso_doc["tool_input"]["isolation"] = "worktree"
+row = ST.isolation_record(iso_doc)
+check("isolation: an isolated spawn is recorded isolated", row["isolated"], True)
+check(
+    "isolation: its tree defaults to the lease hook's agent-<id> tree",
+    row["tree"],
+    ".claude/worktrees/agent-%s" % AID,
+)
+iso_doc["tool_response"]["worktreePath"] = "/r/.claude/worktrees/agent-x"
+check(
+    "isolation: a worktreePath the harness returns wins",
+    ST.isolation_record(iso_doc)["tree"],
+    "/r/.claude/worktrees/agent-x",
+)
+plain = ST.isolation_record(payload("Work cluster CL-X."))
+check(
+    "isolation: a plain spawn is recorded not isolated",
+    (plain["isolated"], plain["tree"]),
+    (False, ""),
+)
+check("isolation: a ref suffix is dropped from a to", ST.addressee("worker [3fa9c1]"), "worker")
+with tempfile.TemporaryDirectory() as td:
+    named = payload("x", aid="a0")
+    named["tool_input"].update(name="w", isolation="worktree")
+    ST.record_isolation(td, ST.isolation_record(named))
+    renamed = payload("x", aid="a1")
+    renamed["tool_input"]["name"] = "w"
+    ST.record_isolation(td, ST.isolation_record(renamed))
+    with open(ST.isolated_path(td), "a", encoding="utf-8") as fh:
+        fh.write("{torn\n")
+    folded = ST.isolated_agents(td)
+    check("isolation: the first agent stays isolated by id", folded["a0"]["isolated"], True)
+    check("isolation: the latest spawn under a name wins", folded["w"]["agent"], "a1")
+    check("isolation: no record reads as empty", ST.isolated_agents(td + "/none"), {})
+
+with tempfile.TemporaryDirectory() as td:
+    tmp = pathlib.Path(td)
+    (tmp / "root" / ".git").mkdir(parents=True)
+    (tmp / "root" / ".claude" / "hooks" / "stop").mkdir(parents=True)
+    (tmp / "store").mkdir()
+    (tmp / "t").mkdir()
+    member_doc = payload("Work cluster CL-X.")
+    member_doc["tool_input"]["isolation"] = "worktree"
+    rc, out, err = run_member(tmp, member_doc)
+    check("member: an isolated spawn exits 0", (rc, err), (0, ""))
+    check(
+        "member: the spawn wrote its isolation row under the project root",
+        ST.isolated_agents(tmp / "root").get(AID, {}).get("isolated"),
+        True,
+    )
+
 effort = json.loads((_REAL.parents[2] / "config" / "effort.json").read_text(encoding="utf-8"))
 check(
     "effort: the plain-words row blocks on the `on` key",

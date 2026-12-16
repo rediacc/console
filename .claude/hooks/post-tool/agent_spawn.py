@@ -5,6 +5,8 @@ The decision is `wl_spawntrack` (pure); this member loads the store, appends the
 
 CHEAP EXIT FIRST. Every tool other than Agent, Task and SendMessage leaves before any import of the Stop modules.
 
+THE ISOLATION ROW. Every spawn also appends its `wl_spawntrack.isolation_record` row (whether it was started with `isolation: "worktree"`, and its tree) before the store is touched, so `block_isolated_resume` can judge a later SendMessage to it. A row that cannot be written does not stop the tracking: the member still tracks, then exits 1 naming the failure.
+
 LOUD ON A MISSING ID. An Agent or Task payload without `tool_response.agentId` exits 1 with one named stderr line, which the lifecycle runner surfaces as a non-blocking error: a silent exit would put back the untracked spawns this member exists to end. The Stop hook's `roster-unleased` check stays the backstop.
 """
 
@@ -40,8 +42,8 @@ def render(text):
     )
 
 
-def track(doc):
-    """The context line for this payload, or "". Raises wl_spawntrack.MissingAgentIdError for a spawn payload without an agent id."""
+def track(doc, problems=None):
+    """The context line for this payload, or "". Raises wl_spawntrack.MissingAgentIdError for a spawn payload without an agent id. A failed isolation-row write is appended to `problems`."""
     syspath = _load_syspath()
     syspath.on_sys_path(syspath.STOP_DIR)
     import wl_core as C
@@ -54,6 +56,11 @@ def track(doc):
     if tool in SPAWN_TOOLS:
         # The id is read before the store, so a payload without one fails the same way with or without a store.
         aid = ST.agent_id(doc)
+        try:
+            ST.record_isolation(C.project_root(C.project_start(doc)), ST.isolation_record(doc))
+        except OSError as exc:
+            if problems is not None:
+                problems.append("isolation row not written: %s: %s" % (type(exc).__name__, exc))
     worklist = C.worklist_for(C.project_start(doc))
     items = S.load(worklist, sync=False).items
     if tool in SPAWN_TOOLS:
@@ -85,14 +92,17 @@ def main(stdin=None, stdout=None, stderr=None):
         return 0
     if not isinstance(doc, dict) or doc.get("tool_name") not in (*SPAWN_TOOLS, SEND_TOOL):
         return 0
+    problems: list[str] = []
     try:
-        text = track(doc)
+        text = track(doc, problems)
     except Exception as exc:
         stderr.write("%s: spawn not tracked: %s: %s\n" % (NAME, type(exc).__name__, exc))
         return 1
     if text:
         stdout.write(render(text))
-    return 0
+    for problem in problems:
+        stderr.write("%s: %s\n" % (NAME, problem))
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

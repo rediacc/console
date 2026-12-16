@@ -191,7 +191,8 @@
         "warn_staged_shape_duplication": 439,
         "warn_stale_index": 101,
         "warn_submodule_deletions": 110,
-        "warn_writer_brief": 235
+        "warn_writer_brief": 235,
+        "block_isolated_resume": 132
       }
     },
     "guardTestSeconds": {
