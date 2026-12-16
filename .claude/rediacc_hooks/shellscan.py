@@ -1261,6 +1261,7 @@ _SYSTEMD_RUN_VALUES = (
             "on-unit-inactive",
             "on-calendar",
             "timer-property",
+            "json",
         )
     ),
     frozenset(
@@ -1282,7 +1283,13 @@ _SYSTEMD_RUN_VALUES = (
             "no-pager",
             "help",
             "version",
-            "timer-property",
+            "ignore-failure",
+            "on-clock-change",
+            "on-timezone-change",
+            "pty-late",
+            "same-root-dir",
+            "slice-inherit",
+            "verbose",
         )
     ),
 )
@@ -1315,6 +1322,13 @@ _STRACE_VALUES = (
             "syscall-limit",
             "inject",
             "fault",
+            "argv0",
+            "detach-on",
+            "trace",
+            "kvm",
+            "namespace",
+            "decode-pids",
+            "stack-trace-frame-limit",
         )
     ),
     frozenset(
@@ -1326,7 +1340,6 @@ _STRACE_VALUES = (
             "full",
             "no-abbrev",
             "stack-traces",
-            "stack-trace-frame-limit",
             "instruction-pointer",
             "syscall-times",
             "relative-timestamps",
@@ -1346,6 +1359,15 @@ _STRACE_VALUES = (
             "oneline",
             "print-pid",
             "no-pager",
+            "always-show-pid",
+            "arg-names",
+            "color",
+            "kill-on-exit",
+            "output-append-mode",
+            "stack-trace",
+            "strings-in-hex",
+            "summary-wall-clock",
+            "syscall-number",
         )
     ),
 )
@@ -1353,7 +1375,7 @@ _WRAP_LAUNCHERS = {"systemd-run": _SYSTEMD_RUN_VALUES, "strace": _STRACE_VALUES}
 
 
 def _wrapper_start(table, argv):
-    """`(index of the command word, the option words, the options named)` for a `_WRAP_LAUNCHERS` argv, or None when it names no command. The options named are each long option's name and each short letter, never a value word (`-u myd` names `u`, not `d`)."""
+    """`(index of the command word, the option words, the options named)` for a `_WRAP_LAUNCHERS` argv, or None when it names no command. The options named are each short letter and, for a long option, the option it spells: its full name for an exact or unambiguous prefix, every option it may be for an ambiguous one (`--s` names `scope` and `same-dir` among others, so a reader of where the command runs counts it as either), and the word as typed for one the table does not know. A value word is never named (`-u myd` names `u`, not `d`)."""
     letters, longs, flags = table
     named: set[str] = set()
     words = list(argv)
@@ -1365,13 +1387,13 @@ def _wrapper_start(table, argv):
             break
         if arg.startswith("--"):
             typed, eq, attached = arg[2:].partition("=")
-            # getopt_long takes any unambiguous prefix of a long option (review ca823ae9.3, .4): the name is read as every option it may be, a value is taken only when each of them takes one, and the word is rewritten to the full spelling so a reader of the options sees `--output=`.
+            # getopt_long takes any unambiguous prefix of a long option (review ca823ae9.3, .4), and the word is rewritten to the full spelling so a reader of the options sees `--output=`. An ambiguous prefix is named as every option it may be, keeps its typed spelling, and takes a value only when each of them takes one (review d16b141b.1): getopt_long refuses it and the wrapper runs nothing (strace 6.19 on `--outp`: "option '--outp' is ambiguous; possibilities: '--output-append-mode' '--output-separately' '--output'", rc 1, no file), so no reading of it hides a run that happens.
             every = longs | flags
             hits = [typed] if typed in every else sorted(n for n in every if n.startswith(typed))
             named.update(hits or [typed])
-            if len(hits) == 1 or "output" in hits:
-                words[k - 1] = "--" + ("output" if "output" in hits else hits[0]) + eq + attached
-            takes = bool(hits) and (all(n in longs for n in hits) or "output" in hits)
+            if len(hits) == 1:
+                words[k - 1] = "--" + hits[0] + eq + attached
+            takes = bool(hits) and all(n in longs for n in hits)
             if not eq and takes:
                 k += 1
             continue
