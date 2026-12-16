@@ -30,7 +30,10 @@ THE VERBS.
                agent/reviews/<branch>/ directories whose branch merged more than
                retention_days ago, and with --write delete them from the WORKTREE only
                (never the index), printing the `git commit` that records it. Refuses
-               while tracked text outside agent/reviews/ cites a due directory.
+               while tracked text outside agent/reviews/ cites a due directory; an
+               append-only `*.jsonl` record and the generated pytest trace table are
+               history, not citers. `--check` names a cited due directory S2-held,
+               not a finding, since the prune would refuse it.
     --selftest the controls, and nothing else
 
 `--check` NEVER WRITES, under any argument, and it is wired into `.ci/` only -- never under `.claude/hooks/`. `--move` is the one verb that touches the tree and a human names its target. That separation is the hard constraint the per-session STATE.md split exists to defend: no session may destroy another's document by naming its path, so nothing automatic may move a peer's
@@ -337,6 +340,23 @@ def selftest() -> int:
         ),
         {"docs/x.md": ["agent/reviews/a/"]},
     )
+    tally.check(
+        "an append-only record or the pytest trace table never holds the prune",
+        ASA.citers_of(
+            {
+                "agent/ledgers/x.jsonl": "agent/reviews/a/",
+                ASA.PYTEST_TRACE_TABLE: "agent/reviews/a/1.md",
+                "docs/y.json": "agent/reviews/a/",
+            },
+            ["a"],
+        ),
+        {"docs/y.json": ["agent/reviews/a/"]},
+    )
+    tally.check(
+        "a cited due directory is held by its citers, named once each",
+        ASA.held_reviews({"docs/x.md": ["agent/reviews/a/"], "t.py": ["agent/reviews/a/"]}),
+        {"a": ["docs/x.md", "t.py"]},
+    )
 
     return 0 if tally.report() else 1
 
@@ -487,12 +507,24 @@ def _review_dirs(root: pathlib.Path, oracle=_gh_merged_at) -> list[ASA.ReviewDir
     return [ASA.ReviewDir(b, oracle(b)) for b in branches]
 
 
-def _s2(root: pathlib.Path, now: float) -> list[ASA.Finding]:
+def _s2(root: pathlib.Path, now: float) -> tuple[list[ASA.Finding], list[str]]:
+    """S2's findings, and the advisory rows of the due directories a live citation holds. A held directory is no finding: the prune refuses it, so a finding naming the prune could never go green. An unreadable tracked file proves no hold, so every due directory stays a finding and the prune names the file."""
     dirs = _review_dirs(root)
     if not dirs:
-        return []
-    return ASA.finding_s2(
-        dirs, retention_days=ASA.retention_days(root), now=now, current=_current_branch(root)
+        return [], []
+    retention = ASA.retention_days(root)
+    current = _current_branch(root)
+    due = ASA.due_reviews(dirs, retention_days=retention, now=now, current=current)
+    held: dict[str, list[str]] = {}
+    if due:
+        unreadable: list[str] = []
+        citers = ASA.citers_of(_tracked_texts(root, unreadable), [d.branch for d in due])
+        if not unreadable:
+            held = ASA.held_reviews(citers)
+    free = [d for d in dirs if d.branch not in held]
+    return (
+        ASA.finding_s2(free, retention_days=retention, now=now, current=current),
+        ASA.held_rows(held),
     )
 
 
@@ -575,7 +607,10 @@ def run(root: pathlib.Path, grace_days: float) -> int:
     now = time.time()
     hours = ASA.dead_hours()
     found = ASA.findings(sessions, grace_days=grace_days, dead_hours=hours, now=now)
-    found += _s2(root, now)
+    s2_found, held = _s2(root, now)
+    found += s2_found
+    for row in held:
+        print("⚠ %s" % row)
     if found:
         print(
             "✗ agent session archival: %d director(ies) overdue, of %d enumerated"

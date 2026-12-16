@@ -337,7 +337,7 @@ def test_prune_refuses_when_a_ledger_or_shell_file_cites_the_directory(
     monkeypatch, tmp_path, capsys
 ):
     """The scan reads every tracked text file, not only a fixed extension list (review fb629e93.2)."""
-    for rel in ("agent/ledgers/x.jsonl", "scripts/run.sh", "cfg/a.toml"):
+    for rel in ("scripts/run.sh", "cfg/a.toml", "agent/plans/PLAN-x.md"):
         gate = _prune_setup(
             monkeypatch,
             tmp_path,
@@ -349,6 +349,90 @@ def test_prune_refuses_when_a_ledger_or_shell_file_cites_the_directory(
         assert gate.prune_reviews(tmp_path, write=True) == 1
         assert (tmp_path / "agent/reviews/0101-9").exists()
         assert rel in capsys.readouterr().err
+
+
+def test_an_append_only_record_or_the_pytest_trace_table_does_not_hold_the_prune(
+    monkeypatch, tmp_path
+):
+    """A ledger, a worklist event log or a lesson queue (`*.jsonl`) is append-only and can never drop a citation, and the pytest trace table is regenerated from the tree, so neither holds the prune: git history keeps every file they cite. Before this rule the tip deadlocked on the review directory of branch 1104-1 (2026-12-16)."""
+    gate = _prune_setup(
+        monkeypatch,
+        tmp_path,
+        {
+            "agent/reviews/0101-9/clean.jsonl": b"{}\n",
+            "agent/ledgers/effort-outcomes.jsonl": b'{"e": "agent/reviews/0101-9/clean.jsonl"}\n',
+            "agent/worklist/s.jsonl": b'{"t": "see agent/reviews/0101-9/x.md"}\n',
+            ".ci/policy/pytest-impact.json": b'{"reads": {"t.py": ["agent/reviews/0101-9/x.md"]}}\n',
+        },
+    )
+    assert gate.prune_reviews(tmp_path, write=True) == 0
+    assert not (tmp_path / "agent/reviews/0101-9").exists()
+
+
+def test_a_record_exemption_is_by_suffix_and_path_not_by_content():
+    """A `.json` beside the trace table, or a `.jsonl.md`, still holds: only `*.jsonl` and the one generated table are records."""
+    texts = {
+        ".ci/policy/other.json": "agent/reviews/0101-9/x.md",
+        "docs/a.jsonl.md": "agent/reviews/0101-9/x.md",
+        "agent/ledgers/a.jsonl": "agent/reviews/0101-9/x.md",
+        ".ci/policy/pytest-impact.json": "agent/reviews/0101-9/x.md",
+    }
+    assert sorted(ASA.citers_of(texts, ["0101-9"])) == [".ci/policy/other.json", "docs/a.jsonl.md"]
+
+
+def test_the_check_holds_a_code_cited_due_directory_instead_of_demanding_a_refused_prune(
+    monkeypatch, tmp_path
+):
+    """S2 named `--prune-reviews --write` while the prune refused the same directory, so the tree could never go green. A directory still cited by code or docs is held, named with its citers; it is not a finding."""
+    gate = _prune_setup(
+        monkeypatch,
+        tmp_path,
+        {
+            "agent/reviews/0101-9/clean.jsonl": b"{}\n",
+            "tools/t.py": b"PATH = 'agent/reviews/0101-9/clean.jsonl'\n",
+        },
+    )
+    found, held = gate._s2(tmp_path, NOW)
+    assert found == []
+    assert len(held) == 1
+    assert "agent/reviews/0101-9/" in held[0]
+    assert "tools/t.py" in held[0]
+
+
+def test_the_check_still_reds_a_due_directory_only_records_cite(monkeypatch, tmp_path):
+    """The control: with only an append-only record citing it the prune would succeed, so S2 stays a finding naming the prune."""
+    gate = _prune_setup(
+        monkeypatch,
+        tmp_path,
+        {
+            "agent/reviews/0101-9/clean.jsonl": b"{}\n",
+            "agent/ledgers/x.jsonl": b'{"e": "agent/reviews/0101-9/"}\n',
+        },
+    )
+    found, held = gate._s2(tmp_path, NOW)
+    assert held == []
+    assert [f.code for f in found] == ["S2"]
+    assert "--prune-reviews --write" in found[0].message
+
+
+def test_an_unreadable_file_holds_nothing_and_the_finding_stands(monkeypatch, tmp_path):
+    """A citer that cannot be read cannot prove a hold, so S2 stays red and the prune names the unreadable file."""
+    gate = _prune_setup(monkeypatch, tmp_path, {"agent/reviews/0101-9/clean.jsonl": b"{}\n"})
+    (tmp_path / "locked.txt").write_text("agent/reviews/0101-9/\n", encoding="utf-8")
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools/t.py").write_text("'agent/reviews/0101-9/'\n", encoding="utf-8")
+    monkeypatch.setattr(gate.gitx, "ls_files", lambda *_a, **_k: ["locked.txt", "tools/t.py"])
+    real = pathlib.Path.read_bytes
+
+    def refuse(self):
+        if self.name == "locked.txt":
+            raise PermissionError(13, "denied")
+        return real(self)
+
+    monkeypatch.setattr(pathlib.Path, "read_bytes", refuse)
+    found, held = gate._s2(tmp_path, NOW)
+    assert held == []
+    assert [f.code for f in found] == ["S2"]
 
 
 def test_prune_ignores_a_binary_file_and_deletes_an_uncited_directory(
