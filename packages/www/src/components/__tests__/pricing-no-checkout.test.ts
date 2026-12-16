@@ -16,7 +16,13 @@ describe('pricing without checkout', () => {
 
   it('prices the five plans of the table, only Enterprise contact-only, the two free plans at zero', () => {
     const plans = buildPlans();
-    expect(plans.map((p) => p.id)).toEqual(['free', 'community', 'professional', 'business', 'enterprise']);
+    expect(plans.map((p) => p.id)).toEqual([
+      'free',
+      'community',
+      'professional',
+      'business',
+      'enterprise',
+    ]);
     expect(plans.filter((p) => p.contactOnly).map((p) => p.id)).toEqual(['enterprise']);
     expect(plans.filter((p) => p.free).map((p) => p.id)).toEqual(['free', 'community']);
   });
