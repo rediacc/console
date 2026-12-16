@@ -33918,6 +33918,7 @@
     ],
     "pathsOrigin": "traced",
     "leaves": [
+      "scripts/__tests__/check-settings-ui-plugins.control.ts",
       "scripts/gates/check-settings-ui-lint-exclusions.ts"
     ],
     "ci": {

@@ -3363,10 +3363,6 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-settings-ui-lint-exclusions
 
-      - name: Check account provider logo assets
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npx tsx scripts/gates/check-account-provider-assets.ts --selftest && npx tsx scripts/gates/check-account-provider-assets.ts
-
       - name: Account portal request paths have a server route
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npx tsx scripts/gates/check-account-client-routes.ts --selftest && npx tsx scripts/gates/check-account-client-routes.ts

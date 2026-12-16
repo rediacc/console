@@ -32473,7 +32473,7 @@ export const GATES: readonly GateSpec[] = [
     ],
     refs: ['HEAD', 'origin/main'],
     pathsOrigin: 'traced',
-    leaves: ['scripts/gates/check-settings-ui-lint-exclusions.ts'],
+    leaves: ['scripts/__tests__/check-settings-ui-plugins.control.ts', 'scripts/gates/check-settings-ui-lint-exclusions.ts'],
     ci: {
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
