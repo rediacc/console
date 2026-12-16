@@ -49,10 +49,9 @@ TTS_CONTEXT = ".ci/media/tts"
 
 # THE FROZEN SURFACES. These two lists ARE the cross-repo contract. Adding an entry is a widening and is fine. REMOVING or RENAMING one is a breaking change that has to land in private/generative or private/growth in the same wave.
 UPLOAD_FLAGS_FROZEN = "--defer-manifest --engine --field --file --key --kind --lang"
+# 2026-12-16 (later): MEDIA_TTS_MING_MODEL_ID joins: English narrates on Ming-3.0-tts, and the offline-when-complete check names its snapshot (a caller may point it at another repo id).
 # 2026-12-16: MEDIA_HF_CACHE and MEDIA_MODELS_VOLUME left with the ~/.cache and named-volume mounts (no caller in private/generative or private/growth sets either); the weights now come from one host directory, MEDIA_TTS_MODELS_DIR (default private/generative/.models).
-TTS_ENV_FROZEN = (
-    "MEDIA_GPU_LOCK_DIR MEDIA_GPU_LOCK_FILE MEDIA_TTS_ MEDIA_TTS_MODELS_DIR REDIACC_NO_DOCKER"
-)
+TTS_ENV_FROZEN = "MEDIA_GPU_LOCK_DIR MEDIA_GPU_LOCK_FILE MEDIA_TTS_ MEDIA_TTS_MING_MODEL_ID MEDIA_TTS_MODELS_DIR REDIACC_NO_DOCKER"
 
 # ARGV WITH TEETH. An empty string and an argument holding spaces are the two shapes a careless forward destroys, and both are shapes a real caller passes.
 SHIM_ARGV = ["--kind", "solutions", "--key", "a slug with spaces", "--lang", "", "--field", "mp4"]

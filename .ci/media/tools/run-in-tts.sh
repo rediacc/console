@@ -31,7 +31,7 @@
 # main checkout's. The weights must never be committable in this public repository: a
 # models directory inside this checkout that git does not ignore is refused.
 #
-# OFFLINE WHEN COMPLETE. When all three snapshots are present, HF_HUB_OFFLINE=1 is set
+# OFFLINE WHEN COMPLETE. When all four snapshots are present, HF_HUB_OFFLINE=1 is set
 # (unless the caller set it), so a run never waits on the network for files it has. With a
 # partial set the hub stays online and downloads the rest into the same directory.
 #
@@ -79,7 +79,8 @@ image_tag() {
 }
 LOCK_DIR="${MEDIA_GPU_LOCK_DIR:-/var/tmp/rediacc-gpu}"
 TTS_MODELS=("${VOXCPM_MODEL_ID:-openbmb/VoxCPM2}" "${QWEN_ASR_MODEL_ID:-Qwen/Qwen3-ASR-1.7B}"
-    "${QWEN_ASR_FORCED_ALIGNER_ID:-Qwen/Qwen3-ForcedAligner-0.6B}")
+    "${QWEN_ASR_FORCED_ALIGNER_ID:-Qwen/Qwen3-ForcedAligner-0.6B}"
+    "${MEDIA_TTS_MING_MODEL_ID:-inclusionAI/Ming-3.0-tts-0.5B}")
 
 if [ "${1:-}" = "--print-tag" ]; then
     image_tag

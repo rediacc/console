@@ -75,6 +75,13 @@ RUN mkdir -p /tmp/gen/src/tutorial_tts && touch /tmp/gen/src/tutorial_tts/__init
 RUN pip install --no-cache-dir "voxcpm>=2.0.3,<3" "transformers==4.57.6" \
       "tokenizers==0.22.2" "huggingface-hub==0.36.2"
 
+# English narrates on Ming-3.0-tts (UK_Charlotte). Its runtime is a git repository, not a
+# package, so the pin is the commit; transformers stays 4.57.6 (qwen_asr needs it in the
+# same process) and the engine's patch_full_decode_mask covers the decode-mask difference.
+ARG MING_TTS_COMMIT=c88c023ea6ccc08fd1e7a1d289cb6246c21deff1
+RUN git clone https://github.com/inclusionAI/Ming-3.0-tts.git /opt/ming-tts \
+    && git -C /opt/ming-tts checkout --detach "$MING_TTS_COMMIT" && rm -rf /opt/ming-tts/.git
+
 # Fail the BUILD if the stack cannot import, rather than discovering it mid-narration.
 # The full set the bridge needs, not just torch: qwen_asr backs caption alignment,
 # qwen_tts backs the legacy engine, soundfile backs every wav write. Each was verified
@@ -82,10 +89,11 @@ RUN pip install --no-cache-dir "voxcpm>=2.0.3,<3" "transformers==4.57.6" \
 # defect, not a moving target. torch.cuda is NOT probed here: a build has no GPU. That
 # check belongs at run time.
 RUN python3 -c "import torch, voxcpm, qwen_asr, qwen_tts, soundfile; from qwen_asr import Qwen3ASRModel; import importlib.metadata as m; assert int(m.version('voxcpm').split('.')[0]) == 2, m.version('voxcpm'); print('torch', torch.__version__, 'voxcpm', m.version('voxcpm'), 'transformers', m.version('transformers'), 'tts stack ok')" \
+    && python3 -c "import sys; sys.path.insert(0, '/opt/ming-tts'); import ming_tts, pynini, x_transformers, diffusers; from audio_tokenizer.istft import ISTFTHead" \
     && command -v ffmpeg && command -v ffprobe && command -v sox
 
-# Model weights are NOT baked. openbmb/VoxCPM2, Qwen/Qwen3-ASR-1.7B and
-# Qwen/Qwen3-ForcedAligner-0.6B (~11 GB) live in a host directory that the launcher
+# Model weights are NOT baked. openbmb/VoxCPM2, inclusionAI/Ming-3.0-tts-0.5B,
+# Qwen/Qwen3-ASR-1.7B and Qwen/Qwen3-ForcedAligner-0.6B (~13 GB) live in a host directory that the launcher
 # bind-mounts at HF_HOME (private/generative/.models by default), so the image stays
 # rebuildable and the weights survive an image bump.
 #
