@@ -1,7 +1,7 @@
 /**
  * Controls for scripts/ci-runner/verify-changed.ts planSteps (run with `npx tsx`).
  *
- * Each case plans a change set against a fake file system, so no real file is read. The cases: a `.ts` file with a sibling test, a `.py` file, a file with no test, a package-less file, a www file, a scripts file, a tsconfig or package.json edit, and the closing summary (FAILED, PARTIAL for a skipped step, NOTHING RAN when every step skipped, NOT FINISHED past the bound, OK).
+ * Each case plans a change set against a fake file system, so no real file is read. The cases: a `.ts` file with a sibling test, a `.py` file, a file with no test, a package-less file, a www file, a scripts file, a tsconfig or package.json edit, and the closing summary (FAILED, PARTIAL for a skipped or bounded step, NOTHING RAN when every step skipped, NOT FINISHED past the bound, OK).
  * Then the pytest step: the narrow selection over a fake import graph (one hop, never the transitive closure; the cap; TOO BROAD), the repo pytest command (no system-python fallback, the repo's addopts kept, `-n` workers), the run bound, the one-run-per-tree lock, and the lease base a fixture repo resolves.
  * The style step is also driven end to end: the CLI runs against a fixture repo (`VERIFY_CHANGED_ROOT`) holding a NodeNext project, and an unordered import, a `.js`-less relative import and an unformatted file each exit non-zero while an ordered, typed, formatted file exits 0.
  * Wired into `npm run check:ci-runner-selftest`, which runs this file after the runner's own selftest.

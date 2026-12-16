@@ -5,7 +5,7 @@
  * WHY (agent/plans/PLAN-drain-throughput.md DT6, Design B). A writer used to assemble its own checks from three selectors and a typecheck, one command per step and several turns per unit. This maps the changed files to the six step kinds and runs them in lanes, one lane per kind, all lanes side by side and each lane's steps one after another (`runLanes`), one output block and one summary line per step, one exit code. Run one after another, a pytest selection that took the whole 1500 s bound left the hook scripts, typechecks and gates NOT FINISHED and never started (#99bb9b17, four leases on 2026-12-13).
  *
  *   1. vitest: a changed `.ts`/`.tsx` file under a vitest package runs its sibling test (`__tests__/<name>.test.ts` or `<name>.test.ts`); a changed test runs itself; a file with no sibling falls back to `vitest related`.
- *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step runs a bounded selection (own tests, then direct importers, then one-hop importers, the cap's worth) and reports how many it SKIPPED, and an empty selection fails with rc 1. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
+ *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step runs a bounded selection (own tests, then direct importers, then one-hop importers, the cap's worth) and reports how many it SKIPPED (the run then closes PARTIAL with rc 1, never green), and an empty selection fails with rc 1. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
  *      The tests named after a changed module run too (`ownTests`: `test_<stem>.py`, `test_<stem>_*.py`, `test-<stem>` then `.`, `_` or `-`, and `test_<pkg>_<stem>.py`, `test_<pkg>_<stem>_*.py` for `.ci/rediacc_ci/<pkg>/<stem>.py`), since a test may reach its module only through a subprocess or a path the map cannot read.
  *   2b. hook scripts: the colocated `test-*.py` control scripts under `.claude/hooks/` and `.claude/rediacc_hooks/` (outside its `tests/` pytest root) are run as subprocesses by test_hooks_delegates.py and check:ci-guard-mutations, never imported, so the pytest-impact map never lists them and a hook-only change once planned a pytest step that selected nothing (NOTHING RAN, lease d778be9d-1536). A changed script runs itself; a changed hook module runs its `test-<stem>.py`, the scripts that import it, and the scripts that name it; a module none of them reaches runs its directory's first scripts (`hookScriptsFor`). Each runs once under the toolchain python with a private TMPDIR, as test_hooks_delegates.py runs it, several at a time (the xdist worker count), as that test and check:ci-guard-mutations run them.
  *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in the checkout's typecheck cache directory (typecheck-cache-dir.ts). A package-less file touches no project. In a project that is ESM under NodeNext (`type: module`), a relative import without its `.js` is a TS2835 here.
@@ -709,6 +709,8 @@ interface Result {
   note?: string;
   /** The step ran nothing and says so; the summary may not call that verified. */
   skipped?: boolean;
+  /** The step ran only a bounded part of what it selected (the pytest cap): its own rc covers the part that ran, so the run cannot close green. */
+  partial?: boolean;
   /** The step passed the run's deadline, or was never started because of it. */
   notFinished?: boolean;
   /** What the step's commands printed, written as one block when the step ends. */
@@ -746,7 +748,7 @@ export const NOT_FINISHED_RC = 124;
  * A step that passed the deadline makes the run NOT FINISHED with rc 124, ahead of every other verdict: what it would have found is unknown.
  */
 export function summarize(
-  results: readonly Pick<Result, 'rc' | 'skipped' | 'notFinished' | 'required' | 'ran'>[],
+  results: readonly Pick<Result, 'rc' | 'skipped' | 'partial' | 'notFinished' | 'required' | 'ran'>[],
   boundS?: number
 ): {
   line: string;
@@ -767,6 +769,13 @@ export function summarize(
       rc: 1,
     };
   if (bad > 0) return { line: `verify: FAILED (${bad} step(s))`, rc: 1 };
+  // A bounded selection ran part of its files, so its rc 0 is the part's: rc 1 here makes `land_queue`'s floor (it reads the exit code, then the `verify: rc=<n>` step lines, which this line is not) defer the lease, and `wl_planbox.parse_floor` read the writer's floor as missing, until the unit's own acceptance check runs.
+  const partial = results.filter((r) => r.partial).length;
+  if (partial > 0)
+    return {
+      line: `verify: PARTIAL (${partial} step(s) ran a bounded part of their selection, the rest SKIPPED past the cap; name the unit's own acceptance check)`,
+      rc: 1,
+    };
   if (results.length > 0 && skipped === results.length)
     return {
       line: `verify: NOTHING RAN (all ${skipped} step(s) skipped); name the unit's own acceptance check`,
@@ -1167,7 +1176,7 @@ export type Narrow =
 
 /**
  * The narrow pytest selection for a change set (module docstring, step 2). `tests` are the map's test files, `facts` the per-module imports and literals.
- * Level one: a changed test file, a test that imports a changed file, a test that names one, and a test that imports a direct importer of one. Above `cap`, level two drops the direct importers. Above `cap` again the selection is bounded: the tests named after the file that reaches the most tests (`test_<stem>.py`, `test_<stem>_*.py`, `test-<stem>` then `.`, `_` or `-`), then its direct importers, then its one-hop importers, the cap's worth, with `skipped` counting the rest. Only an empty bounded selection is `too-broad`.
+ * Level one: a changed test file, a test that imports a changed file, a test that names one, and a test that imports a direct importer of one. Above `cap`, level two drops the one-hop importers and keeps the direct ones (own tests and direct importers, when they fit). Above `cap` again the selection is bounded: the tests named after the file that reaches the most tests (`test_<stem>.py`, `test_<stem>_*.py`, `test-<stem>` then `.`, `_` or `-`), then its direct importers, then its one-hop importers, the cap's worth, with `skipped` counting the rest. Only an empty bounded selection is `too-broad`.
  */
 export function narrowPytest(
   changed: readonly string[],
@@ -1468,6 +1477,7 @@ export async function runPytest(
   return {
     rc: r.rc,
     notFinished: r.timedOut,
+    partial: (narrow.skipped ?? 0) > 0,
     required: narrow.files,
     ran,
     output: `${picked}${r.output ?? ''}`,
