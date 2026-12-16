@@ -379,3 +379,9 @@ def test_judge_status_with_only_stale_red_ingest_is_not_red():
     assert got["keys"] == []
     assert got["reasons"] == []
     assert got["verdict"] == oh.GREEN
+
+
+def test_judge_status_rejects_an_explicit_none_config():
+    """40a0ffd9.1: an explicit cfg=None must not reach the freshness rule."""
+    with pytest.raises(TypeError):
+        oh.judge_status(_red_ingest_doc(), NOW, 30, None)
