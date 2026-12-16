@@ -33,9 +33,9 @@ describe('secret fork policy', () => {
     expect(
       SecretEntrySchema.safeParse({ mode: 'env', value: 'v', fork: 'test-value' }).success
     ).toBe(false);
-    const other = { mode: 'env', value: 'v', fork: 'none', testValue: 'tv' };
+    const other = { mode: 'env' as const, value: 'v', fork: 'none' as const, testValue: 'tv' };
     expect(SecretEntrySchema.safeParse(other).success).toBe(true);
-    expect(forkSecrets({ K: { ...other, fork: 'none' as const } })).toBeUndefined();
+    expect(forkSecrets({ K: other })).toBeUndefined();
   });
 
   it('never copies the parent value into a fork, whatever the policy', () => {
