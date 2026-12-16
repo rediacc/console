@@ -316,7 +316,7 @@ def _note(text):
 def run_slim(
     root, *, write=False, only="", cmdlines=None, live=None, size=False, progress=_note, queue=None
 ):
-    """(rc, lines): one SLIM, KEEP or SKIP row per lease, then the total. `write` re-judges each lease right before it deletes, with a fresh process reading. The walk that counts bytes (every entry of every seeded `node_modules`) runs only for `write`, which records the bytes, or for `size`; a plain listing names the directories and reads the process table once. `progress` gets one line per lease."""
+    """(rc, lines): one SLIM, KEEP or SKIP row per lease, then the total. `write` re-judges each lease right before it deletes, with a fresh process reading and a fresh land queue reading. The walk that counts bytes (every entry of every seeded `node_modules`) runs only for `write`, which records the bytes, or for `size`; a plain listing names the directories and reads the process table once. `progress` gets one line per lease."""
     root = lease._main_checkout(root)
     total: dict[Any, Any] = {}
     lines, slim_ids, kept, skipped, stuck = [], [], 0, 0, 0

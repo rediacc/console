@@ -388,3 +388,8 @@ def test_lock_difference_names_each_kind_of_mismatch():
         diff(required, _lock(**{"node_modules/a": {"version": "2.0.0"}}))
         == "node_modules/o is locked but not installed"
     )
+
+
+def test_run_slim_docstring_names_the_queue_reread_of_the_write_path():
+    doc = lease_slim.run_slim.__doc__ or ""
+    assert "land queue" in doc
