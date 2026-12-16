@@ -141,3 +141,50 @@ def test_land_queue_writes_no_lock():
     found = [path for path, _how in shellscan.writes("python3 " + str(source), str(REPO))]
     assert os.path.join(str(REPO), LOCK) not in found
     assert not any(p.endswith(("/why", "/at")) for p in found), found
+
+
+# FAIL CLOSED (review a0464386.1, a0464386.2): a call, subscript or node the path reading does not model keeps the old whole reading of that subexpression, so a target spelled through a builtin, an unknown method, a comprehension or a loop over a call is still read as a write of the lock.
+FAIL_CLOSED = [
+    ("a builtin call's argument", "open(sorted(['" + LOCK + "'])[0], 'w')\n"),
+    ("a builtin dict subscripted", "open(dict(lock='" + LOCK + "')['lock'], 'w')\n"),
+    ("an unknown method's argument", "store = object()\nopen(store.path('" + LOCK + "'), 'w')\n"),
+    (
+        "an unknown method named like a local function",
+        "def path():\n    return 'x'\n\nstore = object()\nopen(store.path('" + LOCK + "'), 'w')\n",
+    ),
+    (
+        "a local function named like a getter",
+        "def get(k):\n    return '" + LOCK + "'\n\nopen(get('x'), 'w')\n",
+    ),
+    (
+        "a local function named like a path call",
+        "def join(a):\n    return '" + LOCK + "'\n\nopen(join('x'), 'w')\n",
+    ),
+    (
+        "a dict key through an unknown helper",
+        "from somewhere import first\nopen(first({'" + LOCK + "': 1}), 'w')\n",
+    ),
+    ("a list of a dict's keys", "T = {'" + LOCK + "': 1}\nopen(list(T)[0], 'w')\n"),
+    ("a loop over a dict's keys", "T = {'" + LOCK + "': 1}\nfor k in T:\n    open(k, 'w')\n"),
+    ("a loop over a builtin call", "for p in sorted(['" + LOCK + "']):\n    open(p, 'w')\n"),
+    (
+        "a comprehension over a builtin call",
+        "open([p for p in sorted(['" + LOCK + "'])][0], 'w')\n",
+    ),
+    ("a split string", "open('" + LOCK + "'.split(',')[0], 'w')\n"),
+    ("an encode and decode", "open('" + LOCK + "'.encode().decode(), 'w')\n"),
+    ("a lowered string", "open('" + LOCK + "'.lower(), 'w')\n"),
+]
+
+
+@pytest.mark.parametrize(("label", "body"), FAIL_CLOSED, ids=[r[0] for r in FAIL_CLOSED])
+def test_an_unmodelled_spelling_of_the_lock_is_still_read(tmp_path, label, body):
+    assert _lock_written(tmp_path, body), label
+
+
+def test_a_harmless_write_stays_admitted(tmp_path):
+    """The control: a plain write outside the repo records that path and no lock."""
+    script = tmp_path / "prog.py"
+    script.write_text("open('/tmp/x', 'w').write('y')\n", encoding="utf-8")
+    found = [path for path, _how in shellscan.writes("python3 " + str(script), str(tmp_path))]
+    assert found == ["/tmp/x"], found

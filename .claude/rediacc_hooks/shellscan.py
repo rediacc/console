@@ -63,7 +63,6 @@ NAMES. The bash `hook_` prefix existed because bash has one namespace. Here the 
 
 import ast
 import base64
-import builtins
 import glob
 import importlib
 import itertools
@@ -6164,7 +6163,7 @@ def python_bindings(tree, nodes=None):
 
 
 # A WRITE TARGET'S LITERALS ARE THE STRINGS ITS PATH IS SPELLED FROM (#8acde8c5). `_program_writes` once took every string constant inside every value bound, anywhere in the module, to a name a target reads, call arguments and dict keys included, so a chain of common names (`path`, `root`, `rows`) carried `scripts/ci-runner/gates.lock.json` from a read-only land_queue.py's `json.loads((Path(root) / LOCK).read_text())` into its `open(path, "a+")`.
-# `python_path_literals` follows the path spine only: literals, f-strings, `+ / %` operands, a branch of `a if c else b` or `a or b`, a container's elements and a dict's values (never its keys), the receiver and arguments of a path call (`_PY_PATH_CALLS`), a getter's default, a local function's returns, every value assigned to the attribute an `x.attr` reads, and a name through the bindings of the scope the read runs in (the function's own, then each enclosing one, then the module's; a `global` assignment counts as the module's). A parameter is what its call sites hand it and its default. A parameter of a function no call names, a name no visible scope binds, and the arguments of an unknown free function keep the whole reading, so an unread flow over-reads rather than going quiet; a data call (`read_text`, `json.loads`, `dict`) spells no path.
+# `python_path_literals` follows the path spine only: literals, f-strings, `+ / %` operands, a branch of `a if c else b` or `a or b`, a container's elements and a dict's values (never its keys), the receiver and arguments of a path call (`_PY_PATH_CALLS`), a getter's default, a local function's returns, every value assigned to the attribute an `x.attr` reads, and a name through the bindings of the scope the read runs in (the function's own, then each enclosing one, then the module's; a `global` assignment counts as the module's). A parameter is what its call sites hand it and its default. A loop variable is what its iterable holds, a dict's keys included. FAIL CLOSED (review a0464386.1): a parameter of a function no call names, a name no visible scope binds, any call the reading does not model (a builtin such as `sorted` or `dict`, an unknown method, an imported helper) and any node outside the spine keep the old whole reading of that subexpression, so an unread flow over-reads rather than going quiet. Only a data call (`read_text`, `check_output`) and a builtin returning a number or a truth value (`len`) spell no path.
 _PY_PATH_CALLS = frozenset(
     (
         *("Path", "PurePath", "PosixPath", "PurePosixPath", "join", "joinpath", "fspath"),
@@ -6174,10 +6173,20 @@ _PY_PATH_CALLS = frozenset(
     )
 )
 _PY_GETTERS = frozenset(("get", "getenv", "pop", "setdefault"))
+# A string transform spells its result from its receiver and arguments, the same as a path call (review a0464386.1): `p.split(',')[0]`, `p.encode().decode()`, `json.loads(text)`.
+_PY_TRANSFORMS = frozenset(("split", "rsplit", "encode", "decode", "loads", "dumps"))
+# A data call returns what a file, a process or a stream holds, so no literal of the program spells it.
 _PY_DATA_CALLS = frozenset(
     (
-        *("loads", "load", "dumps", "dump", "read", "read_text", "read_bytes", "readlines"),
-        *("split", "encode", "decode", "run", "check_output", "check_call", "call", "Popen"),
+        *("load", "dump", "read", "read_text", "read_bytes", "readline", "readlines"),
+        *("run", "check_output", "check_call", "call", "Popen"),
+    )
+)
+# A builtin that returns a number or a truth value spells no path from its arguments (`'out-%d' % len(meta)`).
+_PY_SCALAR_CALLS = frozenset(
+    (
+        *("len", "int", "float", "bool", "complex", "hash", "id", "ord", "abs", "round"),
+        *("sum", "any", "all", "range", "isinstance", "issubclass", "callable", "hasattr"),
     )
 )
 _PY_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
@@ -6202,6 +6211,18 @@ _PY_SPINE = {
 }
 
 
+class _PyIterated(ast.expr):
+    """What a loop or comprehension variable takes from its iterable `value`: its elements, and a dict's keys besides its values."""
+
+    _fields = ("value",)
+
+
+class _PyWhole(ast.expr):
+    """A value read the old whole way: every string constant inside it, names through every binding in the module (FAIL CLOSED, review a0464386.1)."""
+
+    _fields = ("value",)
+
+
 def python_path_literals(tree):
     """`literals(expr) -> [str, ...]`: the string constants the path `expr`, a node of the Python `tree`, is spelled from (the comment above)."""
     parent, scope_of, own = {}, {}, {tree: []}
@@ -6216,6 +6237,20 @@ def python_path_literals(tree):
             stack.append((child, child if isinstance(child, _PY_SCOPES) else scope))
     whole = python_bindings(tree)
     bound = {s: python_bindings(tree, nodes) for s, nodes in own.items()}
+    # A loop variable takes the elements of ANY iterable, a call's result included (`for p in sorted([...])`), and a dict's keys. `python_bindings` binds a named or displayed iterable, read here as `_PyIterated` so a dict's keys count; any other iterable is bound here.
+    for s, nodes in own.items():
+        for node in nodes:
+            if isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+                item = _PyIterated(value=node.iter)
+                named = isinstance(node.iter, (ast.Name, ast.List, ast.Tuple, ast.Set))
+                for n in ast.walk(node.target):
+                    if isinstance(n, ast.Name):
+                        for table in (bound[s], whole):
+                            values = table.get(n.id)
+                            if named and values:
+                                table[n.id] = [item if v is node.iter else v for v in values]
+                            elif not named:
+                                table.setdefault(n.id, []).append(item)
     for s, nodes in own.items():
         for name in (n for g in nodes if isinstance(g, ast.Global) for n in g.names):
             bound[tree].setdefault(name, []).extend(bound[s].pop(name, ()))
@@ -6250,7 +6285,7 @@ def python_path_literals(tree):
         )
         out = [defaults[param]] if param in defaults else []
         if not sites:
-            return None if not out else out + whole.get(param.arg, [])
+            return None if not out else out + [_PyWhole(value=v) for v in whole.get(param.arg, [])]
         index = positional.index(param) if param in positional else None
         for site in sites:
             shift = int(
@@ -6276,13 +6311,13 @@ def python_path_literals(tree):
             }
             if name in params:
                 values = handed(scope, params[name])
-                return (
-                    whole.get(name, []) if values is None else values + bound[scope].get(name, [])
-                )
+                if values is None:
+                    return [_PyWhole(value=v) for v in whole.get(name, [])]
+                return values + bound[scope].get(name, [])
             if name in bound[scope]:
                 return bound[scope][name]
             scope = scope_of[scope]
-        return bound[tree].get(name) or whole.get(name, [])
+        return bound[tree].get(name) or [_PyWhole(value=v) for v in whole.get(name, [])]
 
     def literals(expr):
         found: list[str] = []
@@ -6294,13 +6329,36 @@ def python_path_literals(tree):
             seen.add(key)
             return True
 
-        def walk(node):
-            if isinstance(node, ast.Constant) and isinstance(node.value, str):
-                found.append(node.value)
+        def whole_read(node):
+            """The old whole-expression reading of `node` (`_PyWhole`)."""
+            for n in ast.walk(node):
+                if isinstance(n, ast.Constant) and isinstance(n.value, str):
+                    found.append(n.value)
+                elif isinstance(n, ast.Name) and once(("whole", n.id)):
+                    for value in whole.get(n.id, ()):
+                        whole_read(value)
+
+        def walk(node, keys=False):
+            if isinstance(node, ast.Constant):
+                if isinstance(node.value, str):
+                    found.append(node.value)
+            elif isinstance(node, _PyWhole):
+                whole_read(node.value)
+            elif isinstance(node, _PyIterated):
+                walk(node.value, keys=True)
+            elif isinstance(node, ast.Dict) and keys:
+                for child in (*node.keys, *node.values):
+                    if child is not None:
+                        walk(child)
+            elif isinstance(node, (ast.IfExp, ast.BoolOp)) and keys:
+                for child in (
+                    node.values if isinstance(node, ast.BoolOp) else (node.body, node.orelse)
+                ):
+                    walk(child, keys=True)
             elif isinstance(node, ast.Name):
-                if once((node.id, id(scope_of.get(node, tree)))):
+                if once((node.id, id(scope_of.get(node, tree)), keys)):
                     for value in resolve(node.id, scope_of.get(node, tree)):
-                        walk(value)
+                        walk(value, keys)
             elif isinstance(node, ast.Attribute):
                 walk(node.value)
                 if once(("attr", node.attr)):
@@ -6309,7 +6367,18 @@ def python_path_literals(tree):
             elif isinstance(node, ast.Call):
                 func, args = node.func, [*node.args, *(k.value for k in node.keywords)]
                 name = getattr(func, "id", getattr(func, "attr", None))
-                if name in _PY_PATH_CALLS or name in _PY_GETTERS:
+                # A local function's returns are read even when its name is a getter's or a path call's (`def get(k): return '<path>'`, review a0464386.2); a receiver of the same name is read as well below, since the call may reach either.
+                # A bare name reaches a free function and an attribute reaches a method, so `store.path(...)` beside a local `def path()` is not that function.
+                local = [
+                    f
+                    for f in defs.get(name, ())
+                    if isinstance(parent.get(f), ast.ClassDef) == isinstance(func, ast.Attribute)
+                ]
+                for fn in (f for f in local if once(("def", id(f)))):
+                    for ret in own[fn]:
+                        if isinstance(ret, ast.Return) and ret.value is not None:
+                            walk(ret.value)
+                if name in _PY_PATH_CALLS or name in _PY_GETTERS or name in _PY_TRANSFORMS:
                     # A module receiver (`os.path.join`, `os.environ.get`) spells no part of the path.
                     root = func.value if isinstance(func, ast.Attribute) else None
                     while isinstance(root, ast.Attribute):
@@ -6318,24 +6387,20 @@ def python_path_literals(tree):
                         walk(func.value)
                     for arg in args[1:] if name in _PY_GETTERS else args:
                         walk(arg)
-                elif name in defs:
-                    for fn in (f for f in defs[name] if once(("def", id(f)))):
-                        for ret in own[fn]:
-                            if isinstance(ret, ast.Return) and ret.value is not None:
-                                walk(ret.value)
-                elif (
-                    isinstance(func, ast.Name)
-                    and name not in _PY_DATA_CALLS
-                    and not hasattr(builtins, name)
-                ):
-                    for arg in args:
-                        walk(arg)
-            else:
-                for field in _PY_SPINE.get(type(node), ()):
+                elif local or name in _PY_DATA_CALLS:
+                    pass
+                elif not (isinstance(func, ast.Name) and name in _PY_SCALAR_CALLS):
+                    # FAIL CLOSED (review a0464386.1): any other call (a builtin such as `sorted` or `dict`, an unknown method, an imported helper) keeps the old whole reading of the call.
+                    whole_read(node)
+            elif type(node) in _PY_SPINE:
+                for field in _PY_SPINE[type(node)]:
                     value = getattr(node, field)
                     for child in value if isinstance(value, list) else [value]:
                         if child is not None:
                             walk(child)
+            else:
+                # FAIL CLOSED: a node the spine does not model keeps the old whole reading.
+                whole_read(node)
 
         walk(expr)
         return found
