@@ -44,8 +44,7 @@
       "zoomOut": "축소"
     },
     "buttons": {
-      "close": "닫기",
-      "getStarted": "시작하기"
+      "close": "닫기"
     },
     "close": "닫기",
     "logoAlt": "Rediacc - 인프라 자동화 플랫폼",
@@ -252,7 +251,6 @@
     }
   },
   "navigation": {
-    "account": "계정",
     "blog": "블로그",
     "browseAllDocs": "전체 문서 보기",
     "ai": "AI",
@@ -265,8 +263,33 @@
         "financialServices": "은행 및 금융 서비스"
       }
     },
+    "getStarted": "시작하기",
+    "dashboard": "대시보드",
+    "resources": "리소스",
+    "back": "뒤로",
+    "seeAllSolutions": "모든 솔루션 보기",
+    "whyNow": "왜 지금인가",
+    "findPartner": "파트너 찾기",
+    "groups": {
+      "byRole": "역할별",
+      "byIndustry": "산업별",
+      "read": "읽을거리",
+      "getTheTool": "도구 받기"
+    },
+    "getStartedMenu": {
+      "accountLine": "대시보드, 라이선스, 백업 스토리지, 브라우저 콘솔, AI 채팅",
+      "installCli": "CLI 설치",
+      "installLine": "계정 불필요, 무료 라이선스"
+    },
+    "resourcesMenu": {
+      "tutorials": "첫 서버부터 복원까지 단계별로",
+      "guides": "CLI, 포털, AI 에이전트 작업 가이드",
+      "concepts": "스토리지, 암호화, 실행기의 동작 방식",
+      "reference": "명령, JSON 출력, 한도, 포트",
+      "useCases": "업그레이드부터 정전 복구까지 실제 시나리오",
+      "nis2": "NIS2 요약"
+    },
     "builtForYou": "나를 위해 만들어진",
-    "builtForYourRole": "역할에 맞게 설계됨",
     "contact": "문의",
     "disasterRecovery": "재해 복구",
     "docs": "문서",
@@ -279,25 +302,19 @@
     "home": "홈",
     "install": "설치",
     "languageSelectionMenu": "언어 선택 메뉴",
-    "learn": "학습",
     "login": "로그인",
-    "moreOptions": "추가 옵션",
     "partners": "파트너",
     "personas": {
       "ai-agent": {
-        "cta": "문서 보기",
         "tagline": "CLI 우선. JSON 출력. 에이전트 네이티브."
       },
       "ceo": {
-        "cta": "요금제 보기",
         "tagline": "예측 가능한 비용. 벤더 종속 없음."
       },
       "cto": {
-        "cta": "데모 예약",
         "tagline": "데이터를 변환하지 않고 공급업체를 바꿀 수 있습니다. 예비 머신에서 복원을 미리 연습해 보세요."
       },
       "devops": {
-        "cta": "동작 방식 보기",
         "tagline": "더 빠르게 배포. 즉시 복구. 편안한 잠자리."
       }
     },
@@ -2427,39 +2444,31 @@
     },
     "pricing": {
       "calculator": {
-        "description": "몇 가지 질문에 답하면 요금제, 한도, 가격을 볼 수 있어요. 견적을 요청하기 전에는 아무것도 저장되지 않아요.",
+        "description": "두 가지 질문에 답하면 요금제, 한도, 가격을 예상해 드려요. 견적을 요청하기 전에는 아무것도 저장되지 않아요.",
         "fields": {
           "cpus": "가장 큰 머신의 논리 CPU 수",
-          "kind": "누가 쓰나요?",
-          "licenses": "플로팅 라이선스 수(동시에 프로비저닝하는 머신)",
+          "licenses": "동시에 서버를 셋업하는 머신",
           "repositories": "리포지터리",
-          "setups": "월간 서버 생성 수",
           "term": "약정 기간",
+          "licensesTip": "대부분의 팀은 1~2대면 충분해요. 전체 서버 수가 아니에요. 서버를 셋업하거나 변경하는 머신마다 플로팅 라이선스 하나를 쓰고, 작업이 끝나면 라이선스는 자동으로 풀려요.",
+          "cpusTip": "논리 CPU는 코어 수 곱하기 스레드 수이며, nproc 명령으로 확인할 수 있어요. 일반적인 클라우드 서버는 2~16개예요.",
           "users": "사용자"
         },
         "heading": "가격 예상하기",
-        "kinds": {
-          "education": "교육기관",
-          "individual": "개인",
-          "noncommercial": "비영리 프로젝트",
-          "organization": "조직",
-          "oss": "오픈소스 프로젝트"
-        },
+        "kinds": {},
         "limits": {
           "cpus": "머신당 CPU",
           "repositories": "리포지터리",
           "setups": "월간 서버 생성 수",
           "unlimited": "무제한",
           "fairUse": "공정 사용: 네트워크당 {{hours}}시간마다 새 라이선스 {{n}}개",
+          "size": "최대 저장소 크기",
+          "sizeUpTo": "최대 {{gb}} GB",
+          "sizeQuoted": "별도 견적",
+          "perLicense": "라이선스당 {{per}}(총 {{total}})",
           "users": "사용자"
         },
-        "org": {
-          "founded": "설립한 지 5년 미만",
-          "government": "정부 기관",
-          "raised": "누적 투자 유치액 500만 달러 이하",
-          "revenue": "최근 12개월 매출과 투자금 합계가 50만 달러 미만",
-          "staff": "계약직 포함 50명 미만"
-        },
+        "org": {},
         "quote": {
           "captcha": "먼저 보안 확인을 완료해 주세요.",
           "consentShare": "파트너가 제안서를 보낼 수 있도록 이 견적과 제 연락처 정보를 우리 지역의 인증 파트너와 공유합니다.",
@@ -2470,49 +2479,18 @@
           "working": "견적을 준비하는 중"
         },
         "termSave": "{{pct}}% 절약",
-        "stepper": {
-          "decrease": "라이선스 하나 줄이기",
-          "increase": "라이선스 하나 늘리기"
-        },
-        "qualify": {
-          "summary": "무료로 받을 수 있을까요?",
-          "intro": "Professional은 개인, 교육, 비상업적 프로젝트, 오픈소스 프로젝트, 그리고 직원 50명 미만이면서 매출과 투자금 합계가 USD 500,000 미만인 조직에 무료예요.",
-          "orgHint": "조직이라면 해당하는 항목을 선택하세요:"
-        },
+        "stepper": {},
+        "qualify": {},
         "more": {
-          "summary": "자세한 설정"
+          "summary": "자세한 설정",
+          "yours": "직접 입력한 값"
         },
         "reasons": {
-          "account": {
-            "machines": "동시에 머신 {{needed}}대가 필요해요. 무료 라이선스는 네트워크당 {{hours}}시간마다 새 라이선스 {{allowed}}개까지 허용해요.",
-            "users": "사용자 {{needed}}명이 필요해요. 무료 라이선스는 한 사람용이에요.",
-            "repositories": "리포지터리 {{needed}}개가 필요해요. 무료 라이선스는 머신당 최대 {{perMachine}}개까지 지원해요."
-          },
-          "limit": {
-            "machines": "라이선스 {{needed}}개가 필요해요. {{plan}} 플랜은 최대 {{allowed}}개까지 지원해요.",
-            "users": "사용자 {{needed}}명이 필요해요. {{plan}} 플랜은 최대 {{allowed}}명까지 지원해요.",
-            "repositories": "리포지터리 {{needed}}개가 필요해요. {{plan}} 플랜은 최대 {{allowed}}개까지 지원해요.",
-            "cpus": "가장 큰 머신의 CPU가 {{needed}}개예요. {{plan}} 플랜은 최대 {{allowed}}개까지 지원해요.",
-            "setups": "월 {{needed}}회의 서버 셋업이 필요해요. {{plan}} 플랜은 최대 {{allowed}}회까지 지원해요."
-          },
-          "limitOne": {
-            "machines": "라이선스 {{needed}}개가 필요해요. {{plan}} 플랜은 머신 한 대만 지원해요.",
-            "users": "사용자 {{needed}}명이 필요해요. {{plan}} 플랜은 사용자 한 명용이에요.",
-            "repositories": "리포지터리 {{needed}}개가 필요해요. {{plan}} 플랜은 리포지터리 하나만 지원해요."
-          },
-          "notEligible": {
-            "unspecified": "자격을 갖추면 Professional은 무료예요. 누가 쓰는지 선택하면 확인할 수 있어요.",
-            "government": "정부 기관은 Professional을 무료로 이용할 수 없어요.",
-            "staff": "Professional은 직원 50명 미만인 조직에 무료예요. 해당한다면 그 항목을 선택하세요.",
-            "revenue": "Professional은 매출과 투자금 합계가 USD 500,000 미만인 조직에 무료예요. 해당한다면 그 항목을 선택하세요."
-          },
-          "qualify": {
-            "individual": "자격이 있어요: 개인은 Professional을 무료로 쓸 수 있어요.",
-            "noncommercial": "자격이 있어요: 비상업적 프로젝트는 Professional을 무료로 쓸 수 있어요.",
-            "education": "자격이 있어요: 교육 용도는 Professional을 무료로 쓸 수 있어요.",
-            "oss": "자격이 있어요: 오픈소스 프로젝트는 Professional을 무료로 쓸 수 있어요.",
-            "organization": "자격이 있어요: 직원 50명 미만이면서 매출과 투자금 합계가 USD 500,000 미만인 조직은 Professional을 무료로 쓸 수 있어요."
-          },
+          "account": {},
+          "limit": {},
+          "limitOne": {},
+          "notEligible": {},
+          "qualify": {},
           "enterpriseMinimum": "Enterprise는 라이선스 {{allowed}}개부터 시작하므로, 이 최소 수량 기준으로 가격을 예상했어요."
         },
         "cta": {
@@ -2520,8 +2498,7 @@
           "request": "파트너 제안 요청하기",
           "buyDirect": "내 계정에서 직접 구매하기",
           "createAccount": "무료 계정 만들기",
-          "installCli": "CLI 설치",
-          "startup": "스타트업 프로그램 신청하기"
+          "installCli": "CLI 설치"
         },
         "offer": {
           "recap": "{{plan}}, {{licenses}}, {{term}} 기준: {{price}}",
@@ -2542,6 +2519,86 @@
         "bar": {
           "details": "자세히"
         },
+        "band": {
+          "legend": "조직 규모가 어느 정도인가요?",
+          "options": {
+            "solo": "혼자 사용",
+            "micro": "2~10명",
+            "small": "11~49명",
+            "medium": "50~250명",
+            "large": "250명 초과"
+          },
+          "special": "교육, 오픈소스 또는 비상업적 용도인가요? Professional이 무료예요."
+        },
+        "size": {
+          "legend": "현재 가장 큰 애플리케이션은 데이터베이스와 파일을 포함해 어느 정도 크기인가요?",
+          "help": "du 명령이나 데이터베이스의 크기 조회 쿼리로 확인하고, 앞으로 늘어날 여유를 두세요.",
+          "options": {
+            "under10": "10 GB 미만",
+            "upto100": "10~100 GB",
+            "upto1t": "100 GB~1 TB",
+            "over1t": "1 TB 초과",
+            "unsure": "잘 모르겠어요"
+          },
+          "kindLegend": "어떤 종류의 애플리케이션인가요?",
+          "kinds": {
+            "files": "파일 및 미디어",
+            "erp": "ERP 또는 회계",
+            "analytics": "분석 또는 로그",
+            "other": "기타"
+          },
+          "phrase": {
+            "none": "가장 큰 애플리케이션 크기 제한 없음",
+            "under10": "가장 큰 애플리케이션 10 GB 미만",
+            "upto100": "가장 큰 애플리케이션 최대 100 GB",
+            "upto1t": "가장 큰 애플리케이션 최대 500 GB",
+            "over1t": "가장 큰 애플리케이션 1 TB 초과"
+          },
+          "assumedKind": {
+            "files": "가장 큰 애플리케이션 최대 500 GB(파일 및 미디어 기준 가정)",
+            "erp": "가장 큰 애플리케이션 최대 100 GB(ERP 또는 회계 기준 가정)",
+            "analytics": "가장 큰 애플리케이션 최대 500 GB(분석 또는 로그 기준 가정)",
+            "other": "가장 큰 애플리케이션 최대 100 GB(가정)"
+          }
+        },
+        "eligibility": {
+          "revenue": "최근 12개월 매출과 투자금 합계가 USD 500,000 미만이고 정부 기관이 아닌가요?",
+          "yes": "예",
+          "no": "아니요",
+          "startup": "설립한 지 5년 미만이고 투자 유치액이 USD 5M 이하인가요? 24개월 동안 50% 할인해 드려요.",
+          "apply": "신청",
+          "confirmed": "답변은 가입할 때 확인돼요."
+        },
+        "why": {
+          "cheaper": "다음 조건이라면 {{plan}} 플랜으로 충분해요: {{conditions}}.",
+          "beyondFree": "입력한 수치가 자격 충족 시 무료인 Professional의 범위를 넘어요. Professional은 동시에 서버를 셋업하는 머신 1대, 사용자 10명, 리포지터리 25개, 애플리케이션당 100 GB까지예요.",
+          "headroom": "{{plan}} 플랜으로 모두 감당할 수 있어요. 다음과 같은 경우에는 {{next}} 플랜이 필요해요: {{conditions}}.",
+          "and": "그리고",
+          "or": "또는",
+          "sizeBusiness": "500 GB까지는 Business로 충분하고, 그보다 크면 별도 견적이에요.",
+          "qualifySolo": "개인은 Professional을 무료로 쓸 수 있어요.",
+          "qualifyOrg": "직원 50명 미만이면서 매출과 투자금 합계가 USD 500,000 미만인 조직은 Professional을 무료로 쓸 수 있어요.",
+          "qualifySpecial": "교육, 오픈소스, 비상업적 용도는 Professional을 무료로 쓸 수 있어요.",
+          "cond": {
+            "size": "가장 큰 애플리케이션이 {{n}} GB 이내",
+            "users": "접근이 필요한 인원이 {{n}}명 이하",
+            "repositories": "리포지터리가 {{n}}개 이하",
+            "machines": "동시에 서버를 셋업하는 머신이 {{n}}대 이하",
+            "cpus": "모든 머신의 CPU가 {{n}}개 이하",
+            "setups": "월 서버 셋업이 {{n}}회 이하",
+            "usersOne": "접근이 필요한 사람이 한 명뿐",
+            "machinesOne": "동시에 서버를 셋업하는 머신이 한 대뿐"
+          },
+          "grow": {
+            "size": "애플리케이션 하나가 {{n}} GB를 넘는 경우",
+            "users": "접근이 필요한 인원이 {{n}}명을 넘는 경우",
+            "repositories": "리포지터리가 {{n}}개보다 많이 필요한 경우"
+          },
+          "needMoreSolo": "더 필요하신가요? 개인은 Professional을 무료로 쓸 수 있어요: 사용자 10명, 리포지터리 25개, 100 GB.",
+          "needMoreOrg": "더 필요하신가요? 직원 50명 미만이면서 매출과 투자금 합계가 USD 500,000 미만인 조직은 Professional을 무료로 쓸 수 있어요: 사용자 10명, 리포지터리 25개, 100 GB.",
+          "needMoreSpecial": "더 필요하신가요? 교육, 오픈소스, 비상업적 용도는 Professional을 무료로 쓸 수 있어요: 사용자 10명, 리포지터리 25개, 100 GB.",
+          "freeProWouldNotFit": "무료 Professional은 사용자 10명, 리포지터리 25개, 100 GB, 동시에 서버를 셋업하는 머신 한 대까지 지원하므로 여기에는 맞지 않아요."
+        },
         "result": {
           "customEstimate": "정가 기준 연 약 {{price}}",
           "error": "지금은 예상 가격을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.",
@@ -2555,21 +2612,22 @@
           "breakdownMonthly": "라이선스당 월 {{perLicense}}",
           "saving": "월간 결제보다 연 {{amount}} 절약",
           "savingHint": "연간 결제로 {{pct}}% 절약하세요",
-          "startupNote": "스타트업 프로그램: 처음 {{months}}개월 동안 {{pct}}% 할인, 이후 정가",
-          "listPrice": "정가",
           "freeLicense": "{{price}}, 가입 불필요",
           "freeAccount": "{{price}}, 결제 정보 불필요",
           "freeProfessional": "{{price}}, 무료 Professional 자격이 있어요",
-          "freeProfessionalNote": "자격이 유지되는 동안 무료이며, 한 번에 12개월씩 갱신할 수 있어요. 자격은 나중에 확인될 수 있어요.",
+          "freeProfessionalNote": "자격이 유지되는 동안 무료이며, 한 번에 12개월씩 갱신할 수 있어요. 입력한 답변은 가입할 때 확인해요.",
           "includes": "포함 사항",
           "why": "이 플랜을 추천하는 이유",
-          "assumes": "CPU {{cpus}}개, {{users}}, {{repositories}} 기준이에요.",
           "edit": "수정",
           "usersOne": "사용자 1명",
           "usersMany": "사용자 {{n}}명",
           "reposOne": "리포지터리 1개",
           "reposMany": "리포지터리 {{n}}개",
-          "heading": "내 요금제",
+          "empty": "조직 규모를 선택하면 예상 결과를 볼 수 있어요.",
+          "estimate": "예상 플랜: {{plan}}",
+          "assumed": "{{users}}, {{repositories}}, {{size}}, 동시에 서버를 셋업하는 {{machines}}, 머신당 CPU {{cpus}}개로 가정했어요. 비슷한 규모의 팀에서 흔한 수치이며, 실제로 측정한 값이 아니에요.",
+          "machinesOne": "머신 1대",
+          "machinesMany": "머신 {{n}}대",
           "loading": "계산 중"
         },
         "terms": {
@@ -2649,11 +2707,14 @@
           },
           "repositories": {
             "label": "저장소",
-            "tip": "플랜이 커버하는 원본 저장소 수예요. 포크와 복사본은 무료이며 계산하지 않아요."
+            "tip": "애플리케이션 하나와 그 데이터, 설정을 암호화된 디스크 이미지 하나에 담은 단위예요. 데이터베이스와 업로드 파일을 포함한 웹 쇼핑몰 하나가 저장소 하나예요. 복사본은 계산하지 않아요. Git 저장소와는 달라요.",
+            "example": "예: 데이터베이스를 포함한 웹 쇼핑몰 = 저장소 1개",
+            "caption": "한 덩어리로 복사, 백업, 이동"
           },
           "repoSize": {
             "label": "최대 저장소 크기",
-            "tip": "플랜이 담을 수 있는 단일 저장소의 최대 크기예요. 데이터가 더 크면 상위 플랜이 필요해요."
+            "tip": "플랜이 담을 수 있는 단일 저장소의 최대 크기예요. 데이터가 더 크면 상위 플랜이 필요해요.",
+            "example": "예: 웹 쇼핑몰의 앱, 데이터베이스, 파일을 모두 합친 크기"
           },
           "setups": {
             "label": "월간 서버 셋업",
@@ -2746,6 +2807,10 @@
           "byoAiKey": {
             "label": "내 AI 키",
             "tip": "Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, AI 게이트웨이 또는 LiteLLM의 내 키를 쓸 수 있어요. Rediacc는 키를 볼 수 없으며 사용 요금도 받지 않아요."
+          },
+          "checkpoints": {
+            "label": "체크포인트(rdc repo commit)",
+            "tip": "체크포인트는 애플리케이션 전체(앱, 데이터베이스, 파일)를 저장해서, 사용자나 AI 에이전트가 무엇이 바뀌었는지 확인하고 새 복사본에서 이전 상태로 돌아갈 수 있게 해요. 체크포인트는 저장소 한도에 포함되지 않아요."
           }
         },
         "values": {
@@ -2798,7 +2863,9 @@
           "anyS3": "모든 S3 호환 버킷, 사용량 측정 없음",
           "keyConsole": "콘솔과 AI 에이전트에서",
           "keyLocal": "로컬 rdc mcp와 CLI에서",
-          "noRediaccCharge": "Rediacc 사용 요금 없음"
+          "noRediaccCharge": "Rediacc 사용 요금 없음",
+          "checkpointFreeLicense": "체크포인트마다 무료 라이선스 하나 사용(머신당 {{perMachine}}개)",
+          "checkpointSetup": "포함, 체크포인트마다 서버 셋업 한 번 사용"
         },
         "bestForTip": "플랜별로 가장 잘 맞는 대상이에요. 한도만 맞으면 누구나 어떤 플랜이든 고를 수 있어요.",
         "trustLine": {
@@ -4597,6 +4664,22 @@
           "references": "아직 이 사이트에 이름을 밝힌 고객은 없어요.",
           "exit": "기본 스토리지에서 각 애플리케이션의 데이터는 LUKS 디스크 이미지 하나이며, 표준 Linux 디스크 암호화인 LUKS를 표준 cryptsetup 도구로 열 수 있어요."
         }
+      }
+    },
+    "solutionsIndex": {
+      "meta": {
+        "title": "모든 솔루션 | Rediacc",
+        "description": "문제별로 정리한 Rediacc의 모든 솔루션: 개발 환경, 랜섬웨어 대응, 검증된 백업, 멀티 클라우드, 암호화 통제, 선제적 방어.",
+        "keywords": "Rediacc 솔루션, 개발 환경, 랜섬웨어 복구, 검증된 백업, 멀티 클라우드, 암호화, 선제적 방어"
+      },
+      "hero": {
+        "title": "모든 솔루션"
+      }
+    },
+    "getStarted": {
+      "meta": {
+        "title": "Rediacc 시작하기 | 무료 계정 또는 CLI",
+        "description": "무료로 시작하는 두 가지 방법: 계정을 만들어 대시보드, 라이선스, 백업 스토리지, 브라우저 콘솔, AI 채팅을 쓰거나, 계정 없이 CLI를 설치하세요."
       }
     },
     "serviceLevelAgreement": {

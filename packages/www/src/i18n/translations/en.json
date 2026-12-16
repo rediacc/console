@@ -3,8 +3,7 @@
     "close": "Close",
     "logoAlt": "Rediacc - Infrastructure Automation Platform",
     "buttons": {
-      "close": "Close",
-      "getStarted": "Get Started"
+      "close": "Close"
     },
     "search": {
       "placeholder": "Search documentation, solutions, features...",
@@ -45,7 +44,6 @@
     }
   },
   "navigation": {
-    "moreOptions": "More options",
     "home": "Home",
     "blog": "Blog",
     "docs": "Docs",
@@ -63,7 +61,6 @@
     "solutions": "Solutions",
     "disasterRecovery": "Disaster Recovery",
     "viewAllSolutions": "View All Solutions",
-    "builtForYourRole": "Built for your role",
     "builtForYou": "Built for you",
     "forDevops": "For DevOps Engineers",
     "forCtos": "For CTOs",
@@ -71,25 +68,19 @@
     "partners": "Partners",
     "personas": {
       "devops": {
-        "tagline": "Ship faster. Recover instantly. Sleep better.",
-        "cta": "See how it works"
+        "tagline": "Ship faster. Recover instantly. Sleep better."
       },
       "cto": {
-        "tagline": "Leave a provider without converting your data. Rehearse restores on a spare machine.",
-        "cta": "Schedule a Demo"
+        "tagline": "Leave a provider without converting your data. Rehearse restores on a spare machine."
       },
       "ceo": {
-        "tagline": "Predictable costs. Zero vendor lock-in.",
-        "cta": "See Pricing"
+        "tagline": "Predictable costs. Zero vendor lock-in."
       },
       "ai-agent": {
-        "tagline": "CLI-first. JSON output. Agent-native.",
-        "cta": "See the Docs"
+        "tagline": "CLI-first. JSON output. Agent-native."
       }
     },
     "forAiAgents": "For AI Agents",
-    "account": "Account",
-    "learn": "Learn",
     "browseAllDocs": "Browse all docs",
     "ai": "AI",
     "industries": {
@@ -100,6 +91,32 @@
         "healthcare": "Hospitals and clinics",
         "financialServices": "Banks and financial services"
       }
+    },
+    "getStarted": "Get started",
+    "dashboard": "Dashboard",
+    "resources": "Resources",
+    "back": "Back",
+    "seeAllSolutions": "See all solutions",
+    "whyNow": "Why now",
+    "findPartner": "Find a partner",
+    "groups": {
+      "byRole": "By role",
+      "byIndustry": "By industry",
+      "read": "Read",
+      "getTheTool": "Get the tool"
+    },
+    "getStartedMenu": {
+      "accountLine": "Dashboard, licenses, backup stores, browser console, AI chat",
+      "installCli": "Install the CLI",
+      "installLine": "No account needed, free license"
+    },
+    "resourcesMenu": {
+      "tutorials": "Step by step, from the first server to a restore",
+      "guides": "Task guides for the CLI, the portal and AI agents",
+      "concepts": "How storage, encryption and executors work",
+      "reference": "Commands, JSON output, limits and ports",
+      "useCases": "Real scenarios, from upgrades to blackout recovery",
+      "nis2": "NIS2 summary"
     }
   },
   "footer": {
@@ -965,30 +982,18 @@
       },
       "calculator": {
         "heading": "Estimate your price",
-        "description": "Answer a few questions to see the plan, its limits and the price. Nothing is saved until a quote is requested.",
+        "description": "Two questions give an estimate with the plan, its limits and the price. Nothing is saved until you ask for a quote.",
         "fields": {
-          "licenses": "Floating licenses (machines provisioning at the same time)",
+          "licenses": "Machines setting up servers at the same time",
           "cpus": "Logical CPUs of the largest machine",
           "users": "Users",
           "repositories": "Repositories",
-          "setups": "Server setups per month",
-          "kind": "Who is it for?",
-          "term": "Term"
+          "term": "Term",
+          "licensesTip": "Most teams need 1 to 2; this is not your total server count. Each machine setting up or changing a server holds one floating license, which frees itself afterwards.",
+          "cpusTip": "Logical CPUs: cores times threads; the nproc command shows it. A typical cloud server has 2 to 16."
         },
-        "kinds": {
-          "individual": "An individual",
-          "noncommercial": "A non-commercial project",
-          "education": "Education",
-          "oss": "An open-source project",
-          "organization": "An organization"
-        },
-        "org": {
-          "government": "A government body",
-          "staff": "Fewer than 50 staff, contractors included",
-          "revenue": "Under $500,000 in revenue plus funding in the last 12 months",
-          "founded": "Founded less than 5 years ago",
-          "raised": "Raised $5M or less in total"
-        },
+        "kinds": {},
+        "org": {},
         "terms": {
           "monthly": "Monthly",
           "y1": "1 year",
@@ -1002,10 +1007,13 @@
           "cpus": "CPUs per machine",
           "setups": "Server setups per month",
           "unlimited": "Unlimited",
-          "fairUse": "Fair use: {{n}} new licenses per network every {{hours}} hours"
+          "fairUse": "Fair use: {{n}} new licenses per network every {{hours}} hours",
+          "size": "Largest repository",
+          "sizeUpTo": "up to {{gb}} GB",
+          "sizeQuoted": "quoted",
+          "perLicense": "{{per}} per license ({{total}} total)"
         },
         "result": {
-          "heading": "Your plan",
           "customEstimate": "About {{price}} per year at list price",
           "loading": "Calculating",
           "error": "The estimate is unavailable right now. Try again in a moment.",
@@ -1019,20 +1027,22 @@
           "breakdownMonthly": "{{perLicense}} per license a month",
           "saving": "Saves {{amount}} a year against monthly billing",
           "savingHint": "Pay yearly and save {{pct}}%",
-          "startupNote": "Startup programme: {{pct}}% off for the first {{months}} months, then list price",
-          "listPrice": "List price",
           "freeLicense": "{{price}}, no sign-up",
           "freeAccount": "{{price}}, no payment details",
           "freeProfessional": "{{price}}, you qualify for Professional, free",
-          "freeProfessionalNote": "Free while eligible, for 12 months at a time, renewable. Eligibility may be checked later.",
+          "freeProfessionalNote": "Free while eligible, 12 months at a time, renewable. Your answers are confirmed at sign-up.",
           "includes": "Includes",
           "why": "Why this plan",
-          "assumes": "Assumes {{cpus}} CPUs, {{users}}, {{repositories}}.",
           "edit": "Edit",
           "usersOne": "1 user",
           "usersMany": "{{n}} users",
           "reposOne": "1 repository",
-          "reposMany": "{{n}} repositories"
+          "reposMany": "{{n}} repositories",
+          "empty": "Pick your organization size to see an estimate.",
+          "estimate": "Our estimate: {{plan}}",
+          "assumed": "We assumed {{users}}, {{repositories}}, {{size}}, {{machines}} setting up servers at the same time, {{cpus}} CPUs per machine. These are typical figures for a team your size, not measurements of yours.",
+          "machinesOne": "1 machine",
+          "machinesMany": "{{n}} machines"
         },
         "quote": {
           "company": "Company",
@@ -1044,49 +1054,18 @@
           "consentShare": "Share this quote and my contact details with a certified partner in my region so they can send an offer."
         },
         "termSave": "save {{pct}}%",
-        "stepper": {
-          "decrease": "One license fewer",
-          "increase": "One license more"
-        },
-        "qualify": {
-          "summary": "Could you get it free?",
-          "intro": "Professional is free for individuals, education, non-commercial and open-source projects, and for organizations under 50 staff and USD 500,000 in revenue plus funding.",
-          "orgHint": "For an organization, tick what applies:"
-        },
+        "stepper": {},
+        "qualify": {},
         "more": {
-          "summary": "More details"
+          "summary": "More details",
+          "yours": "your figure"
         },
         "reasons": {
-          "account": {
-            "machines": "You need {{needed}} machines at once; the Free license allows {{allowed}} new licenses per network every {{hours}} hours.",
-            "users": "You need {{needed}} users; the Free license is for one person.",
-            "repositories": "You need {{needed}} repositories; the Free license covers up to {{perMachine}} per machine."
-          },
-          "limit": {
-            "machines": "You need {{needed}} licenses; {{plan}} covers up to {{allowed}}.",
-            "users": "You need {{needed}} users; {{plan}} covers up to {{allowed}}.",
-            "repositories": "You need {{needed}} repositories; {{plan}} covers up to {{allowed}}.",
-            "cpus": "Your largest machine has {{needed}} CPUs; {{plan}} covers up to {{allowed}}.",
-            "setups": "You need {{needed}} server setups a month; {{plan}} covers up to {{allowed}}."
-          },
-          "limitOne": {
-            "machines": "You need {{needed}} licenses; {{plan}} covers one machine.",
-            "users": "You need {{needed}} users; {{plan}} is for one user.",
-            "repositories": "You need {{needed}} repositories; {{plan}} covers one."
-          },
-          "notEligible": {
-            "unspecified": "Professional is free if you qualify: say who it is for to check.",
-            "government": "Professional is not free for government bodies.",
-            "staff": "Professional is free for organizations under 50 staff: tick that box if it applies.",
-            "revenue": "Professional is free for organizations under USD 500,000 in revenue plus funding: tick that box if it applies."
-          },
-          "qualify": {
-            "individual": "You qualify: Professional is free for individuals.",
-            "noncommercial": "You qualify: Professional is free for non-commercial projects.",
-            "education": "You qualify: Professional is free for education.",
-            "oss": "You qualify: Professional is free for open-source projects.",
-            "organization": "You qualify: Professional is free for organizations under 50 staff and USD 500,000 in revenue plus funding."
-          },
+          "account": {},
+          "limit": {},
+          "limitOne": {},
+          "notEligible": {},
+          "qualify": {},
           "enterpriseMinimum": "Enterprise starts at {{allowed}} licenses; the estimate is priced at that minimum."
         },
         "cta": {
@@ -1094,8 +1073,7 @@
           "request": "Request a partner offer",
           "buyDirect": "Buy directly in your account",
           "createAccount": "Create free account",
-          "installCli": "Install the CLI",
-          "startup": "Apply for the Startup programme"
+          "installCli": "Install the CLI"
         },
         "offer": {
           "recap": "{{plan}}, {{licenses}}, {{term}}: {{price}}",
@@ -1115,6 +1093,86 @@
         },
         "bar": {
           "details": "Details"
+        },
+        "band": {
+          "legend": "How big is your organization?",
+          "options": {
+            "solo": "Just me",
+            "micro": "2-10",
+            "small": "11-49",
+            "medium": "50-250",
+            "large": "Over 250"
+          },
+          "special": "Education, open source or non-commercial? Professional is free."
+        },
+        "size": {
+          "legend": "How big is your largest application today, with its database and files?",
+          "help": "Check with du or your database's size query; leave room for growth.",
+          "options": {
+            "under10": "Under 10 GB",
+            "upto100": "10-100 GB",
+            "upto1t": "100 GB-1 TB",
+            "over1t": "Over 1 TB",
+            "unsure": "Not sure"
+          },
+          "kindLegend": "What kind of application is it?",
+          "kinds": {
+            "files": "Files and media",
+            "erp": "ERP or accounting",
+            "analytics": "Analytics or logs",
+            "other": "Something else"
+          },
+          "phrase": {
+            "none": "no size limit for the largest application",
+            "under10": "the largest application under 10 GB",
+            "upto100": "the largest application up to 100 GB",
+            "upto1t": "the largest application up to 500 GB",
+            "over1t": "the largest application over 1 TB"
+          },
+          "assumedKind": {
+            "files": "the largest application up to 500 GB, an assumption for files and media",
+            "erp": "the largest application up to 100 GB, an assumption for ERP or accounting",
+            "analytics": "the largest application up to 500 GB, an assumption for analytics or logs",
+            "other": "the largest application up to 100 GB, an assumption"
+          }
+        },
+        "eligibility": {
+          "revenue": "Under USD 500,000 in revenue plus funding in the last 12 months, and not a government body?",
+          "yes": "Yes",
+          "no": "No",
+          "startup": "Founded under 5 years ago and raised USD 5M or less? 50% off for 24 months.",
+          "apply": "Apply",
+          "confirmed": "Your answer is confirmed at sign-up."
+        },
+        "why": {
+          "cheaper": "{{plan}} would fit if {{conditions}}.",
+          "beyondFree": "Your figures go beyond what Professional, free if you qualify, covers: 1 machine setting up servers at the same time, 10 users, 25 repositories and 100 GB per application.",
+          "headroom": "{{plan}} covers all of this. You'd need {{next}} if {{conditions}}.",
+          "and": "and",
+          "or": "or",
+          "sizeBusiness": "Up to 500 GB fits Business; larger is quoted.",
+          "qualifySolo": "Professional is free for individuals.",
+          "qualifyOrg": "Professional is free for organizations under 50 staff and USD 500,000 in revenue plus funding.",
+          "qualifySpecial": "Professional is free for education, open source and non-commercial use.",
+          "cond": {
+            "size": "your largest application stayed within {{n}} GB",
+            "users": "no more than {{n}} people needed access",
+            "repositories": "you had no more than {{n}} repositories",
+            "machines": "no more than {{n}} machines were setting up servers at the same time",
+            "cpus": "no machine had more than {{n}} CPUs",
+            "setups": "you ran no more than {{n}} server setups a month",
+            "usersOne": "only one person needed access",
+            "machinesOne": "only one machine was setting up servers at the same time"
+          },
+          "grow": {
+            "size": "any single application grows past {{n}} GB",
+            "users": "more than {{n}} people need access",
+            "repositories": "you need more than {{n}} repositories"
+          },
+          "needMoreSolo": "Need more? Professional is free for individuals: 10 users, 25 repositories, 100 GB.",
+          "needMoreOrg": "Need more? Professional is free for organizations under 50 staff and USD 500,000 in revenue plus funding: 10 users, 25 repositories, 100 GB.",
+          "needMoreSpecial": "Need more? Professional is free for education, open source and non-commercial use: 10 users, 25 repositories, 100 GB.",
+          "freeProWouldNotFit": "Free Professional covers up to 10 users, 25 repositories, 100 GB and one machine setting up servers at the same time, so it would not fit here."
         }
       },
       "table": {
@@ -1186,11 +1244,14 @@
           },
           "repositories": {
             "label": "Repositories",
-            "tip": "How many original repositories the plan covers. Forks and copies are free and never count."
+            "tip": "One application with its data and settings, kept in one encrypted disk image. A web shop with its database and uploaded files is one repository. Copies don't count. Not a git repository.",
+            "example": "e.g. a web shop with its database = 1 repository",
+            "caption": "Copy, back up and move as one"
           },
           "repoSize": {
             "label": "Largest repository",
-            "tip": "The biggest single repository the plan holds. Larger data needs a higher plan."
+            "tip": "The biggest single repository the plan holds. Larger data needs a higher plan.",
+            "example": "e.g. the web shop's app, database and files together"
           },
           "setups": {
             "label": "Server setups a month",
@@ -1283,6 +1344,10 @@
           "byoAiKey": {
             "label": "Your AI key",
             "tip": "Use your own key from Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, an AI gateway or LiteLLM. Rediacc never sees the key and charges nothing for its use."
+          },
+          "checkpoints": {
+            "label": "Checkpoints (rdc repo commit)",
+            "tip": "A checkpoint saves the whole application (app, database, files) so you or an AI agent can see what changed and go back on a new copy. Checkpoints don't count toward your repository limit."
           }
         },
         "values": {
@@ -1335,7 +1400,9 @@
           "anyS3": "Any S3-compatible bucket, never metered",
           "keyConsole": "In the console and AI agents",
           "keyLocal": "In the local rdc mcp and CLI",
-          "noRediaccCharge": "No Rediacc charge for its use"
+          "noRediaccCharge": "No Rediacc charge for its use",
+          "checkpointFreeLicense": "Each uses a free license ({{perMachine}} per machine)",
+          "checkpointSetup": "Included; each uses one server setup"
         },
         "bestForTip": "Who each plan suits best. Anyone can choose any plan whose limits fit.",
         "trustLine": {
@@ -9919,6 +9986,22 @@
           "references": "No customer is named on this site yet.",
           "exit": "On the default storage, each application's data is one LUKS disk image, the standard Linux disk encryption, opened with the standard cryptsetup tool."
         }
+      }
+    },
+    "solutionsIndex": {
+      "meta": {
+        "title": "All Solutions | Rediacc",
+        "description": "Every Rediacc solution by problem: dev environments, ransomware survival, verified backups, multi-cloud, encryption control and preemptive defense.",
+        "keywords": "Rediacc solutions, dev environments, ransomware recovery, verified backups, multi-cloud, encryption, preemptive defense"
+      },
+      "hero": {
+        "title": "All solutions"
+      }
+    },
+    "getStarted": {
+      "meta": {
+        "title": "Get Started with Rediacc | Free Account or CLI",
+        "description": "Two free ways in: create an account for the dashboard, licenses, backup stores, browser console and AI chat, or install the CLI with no account."
       }
     }
   },

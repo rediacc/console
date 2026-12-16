@@ -6,9 +6,7 @@
     "close": "Fechar",
     "logoAlt": "Rediacc - Plataforma de Automatização de Infraestrutura",
     "buttons": {
-      "close": "Fechar",
-      "learnMore": "Saber Mais",
-      "getStarted": "Começar"
+      "close": "Fechar"
     },
     "search": {
       "placeholder": "Pesquisar documentação, soluções, funcionalidades...",
@@ -74,16 +72,6 @@
     "close": "Fechar",
     "errorRequiredFields": "Por favor, preencha o seu nome, e-mail e mensagem."
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "Tutoriais",
-      "guides": "Guias",
-      "concepts": "Conceitos",
-      "reference": "Referência",
-      "useCases": "Casos de Utilização",
-      "legal": "Informação Legal"
-    }
-  },
   "footer": {
     "columns": {
       "product": "Produto",
@@ -121,62 +109,13 @@
     }
   },
   "navigation": {
-    "moreOptions": "Mais opções",
-    "home": "Início",
     "blog": "Blog",
-    "docs": "Documentação",
     "contact": "Contacto",
-    "downloads": "Transferências",
-    "install": "Instalar",
-    "pricing": "Preços",
-    "toggleMenu": "Alternar menu",
-    "search": "Pesquisar",
-    "selectLanguage": "Seleccionar idioma",
-    "languageSelectionMenu": "Menu de selecção de idioma",
-    "login": "Iniciar sessão",
+    "docs": "Documentação",
     "footerNavigation": "Navegação do site",
-    "roiCalculator": "Calculadora de ROI",
-    "solutions": "Soluções",
-    "disasterRecovery": "Recuperação de Desastres",
-    "viewAllSolutions": "Ver Todas as Soluções",
-    "builtForYourRole": "Criado para o seu perfil",
-    "builtForYou": "Criado para si",
-    "forDevops": "Para Engenheiros DevOps",
-    "forCtos": "Para CTOs",
-    "forCeos": "Para CEOs e Fundadores",
-    "partners": "Parceiros",
-    "personas": {
-      "devops": {
-        "tagline": "Lance mais rápido. Recupere instantaneamente. Durma melhor.",
-        "cta": "Veja como funciona"
-      },
-      "cto": {
-        "tagline": "Deixe um fornecedor sem converter os seus dados. Ensaie restauros numa máquina sobresselente.",
-        "cta": "Agendar uma Demo"
-      },
-      "ceo": {
-        "tagline": "Custos previsíveis. Zero dependência de fornecedores.",
-        "cta": "Ver Preços"
-      },
-      "ai-agent": {
-        "tagline": "CLI em primeiro lugar. Saída JSON. Nativo para agentes.",
-        "cta": "Ver a Documentação"
-      }
-    },
-    "forAiAgents": "Para Agentes de IA",
-    "account": "Conta",
-    "learn": "Aprender",
-    "browseAllDocs": "Ver toda a documentação",
-    "ai": "IA",
-    "industries": {
-      "label": "Setores",
-      "overview": "Todos os setores",
-      "sectors": {
-        "publicSector": "Setor público",
-        "healthcare": "Hospitais e clínicas",
-        "financialServices": "Bancos e serviços financeiros"
-      }
-    }
+    "home": "Início",
+    "search": "Pesquisar",
+    "selectLanguage": "Seleccionar idioma"
   },
   "newsletter": {
     "title": "Boletim",
@@ -239,111 +178,6 @@
         "disclaimer": "Um email. Sem listas de marketing. Cancelar subscrição com um clique.",
         "closeLabel": "Fechar",
         "errorRequiredEmail": "Por favor, introduza o seu e-mail."
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "Clone a produção em segundos"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "Pare de pagar por ambientes inativos"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "Depure numa cópia em execução da produção"
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "Faça fork da produção em cada execução de CI"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "Um servidor invadido não consegue eliminar backups, e uma eliminação espera 7 dias por predefinição"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "Migre protegendo os seus dados"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "Recupere a configuração inteira a partir do último backup"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "Experimente uma atualização numa cópia antes de a aplicação em produção a receber"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "Mantenha backups pelo tempo que a sua política indicar"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "Quando uma cloud cai, restaure noutra."
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "Teste o seu failover antes de precisar dele"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "Comprove que um backup restaura antes de precisar dele"
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "Corrija vulnerabilidades antes dos atacantes chegarem"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "Clone a produção. Ataque a cópia."
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "Cada repositório trancado com a sua própria chave"
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "Verifique cada aplicação contra novos avisos, não uma vez por ano"
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "Um registo de cada alteração, onde qualquer linha editada fica à vista"
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "Chaves do seu lado, servidores à sua escolha, um operador da UE"
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "Restaure a partir de antes do ataque em cerca de um minuto"
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "Faz fork ou move um cluster Kubernetes em execução"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "Mova uma aplicação em execução para outro fornecedor com um comando"
-        }
       }
     }
   },
@@ -370,16 +204,6 @@
       "invalid": "Introduza um domínio de empresa, como company.com.",
       "miss": "Não foi encontrado nenhum início de sessão de empresa para esse domínio. Escolha antes uma região.",
       "error": "A pesquisa não está disponível neste momento. Escolha antes uma região."
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "Sobrevivência a Ransomware",
-      "multi-cloud": "Multi-Nuvem",
-      "backups": "Cópias de Segurança Verificadas",
-      "encryption": "Controlo de Encriptação",
-      "dev-env": "Ambientes de Desenvolvimento",
-      "defense": "Defesa Preventiva"
     }
   },
   "video": {

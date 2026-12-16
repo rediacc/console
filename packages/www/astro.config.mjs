@@ -166,26 +166,6 @@ export default defineConfig({
     '/ko/team': '/ko/company',
     '/pt/team': '/pt/company',
     '/it/team': '/it/company',
-
-    /* The `/[lang]/solutions` index route was deleted and the constellation it
-       existed to hold moved onto the homepage, under `id="solutions"` (see
-       SPHomePage.astro). These keep the thirteen published URLs landing on the
-       figure instead of on a 404. The root `/solutions` is NOT in this map: a
-       page file, pages/solutions.astro, already claims that path and issues the
-       301 itself. */
-    '/en/solutions': '/en#solutions',
-    '/de/solutions': '/de#solutions',
-    '/es/solutions': '/es#solutions',
-    '/fr/solutions': '/fr#solutions',
-    '/ja/solutions': '/ja#solutions',
-    '/ar/solutions': '/ar#solutions',
-    '/ru/solutions': '/ru#solutions',
-    '/tr/solutions': '/tr#solutions',
-    '/zh/solutions': '/zh#solutions',
-    '/et/solutions': '/et#solutions',
-    '/ko/solutions': '/ko#solutions',
-    '/pt/solutions': '/pt#solutions',
-    '/it/solutions': '/it#solutions',
   },
   build: {
     assets: 'assets',

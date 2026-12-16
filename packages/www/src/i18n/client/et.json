@@ -6,9 +6,7 @@
     "close": "Sulge",
     "logoAlt": "Rediacc - Infrastruktuuri Automatiseerimisplatvorm",
     "buttons": {
-      "close": "Sulge",
-      "learnMore": "Loe lähemalt",
-      "getStarted": "Alusta"
+      "close": "Sulge"
     },
     "search": {
       "placeholder": "Otsi dokumentatsiooni, lahendusi, funktsioone...",
@@ -74,16 +72,6 @@
     "close": "Sulge",
     "errorRequiredFields": "Palun sisestage oma nimi, e-posti aadress ja sõnum."
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "Õpetused",
-      "guides": "Juhendid",
-      "concepts": "Mõisted",
-      "reference": "Viide",
-      "useCases": "Kasutusjuhud",
-      "legal": "Õiguslik"
-    }
-  },
   "footer": {
     "columns": {
       "product": "Toode",
@@ -121,62 +109,13 @@
     }
   },
   "navigation": {
-    "moreOptions": "Rohkem valikuid",
-    "home": "Avaleht",
     "blog": "Blogi",
-    "docs": "Dokumendid",
     "contact": "Kontakt",
-    "downloads": "Allalaadimised",
-    "install": "Installi",
-    "pricing": "Hinnad",
-    "toggleMenu": "Lülita menüü",
-    "search": "Otsing",
-    "selectLanguage": "Vali keel",
-    "languageSelectionMenu": "Keele valimise menüü",
-    "login": "Logi sisse",
+    "docs": "Dokumendid",
     "footerNavigation": "Saidi navigatsioon",
-    "roiCalculator": "ROI kalkulaator",
-    "solutions": "Lahendused",
-    "disasterRecovery": "Avariitaaste",
-    "viewAllSolutions": "Vaata kõiki lahendusi",
-    "builtForYourRole": "Loodud sinu rollile",
-    "builtForYou": "Loodud sulle",
-    "forDevops": "DevOpsi inseneridele",
-    "forCtos": "CTO-dele",
-    "forCeos": "CEO-dele ja asutajatele",
-    "partners": "Partnerid",
-    "personas": {
-      "devops": {
-        "tagline": "Tarni kiiremini. Taasta koheselt. Maga rahulikult.",
-        "cta": "Vaata, kuidas see töötab"
-      },
-      "cto": {
-        "tagline": "Lahku pakkujast ilma andmeid teisendamata. Harjuta taastamist varumasinal.",
-        "cta": "Broneeri demo"
-      },
-      "ceo": {
-        "tagline": "Etteaimatavad kulud. Null tarnija lukustust.",
-        "cta": "Vaata hindasid"
-      },
-      "ai-agent": {
-        "tagline": "CLI-esmane. JSON väljund. Agendisõbralik.",
-        "cta": "Vaata dokumentatsiooni"
-      }
-    },
-    "forAiAgents": "AI agentidele",
-    "account": "Konto",
-    "learn": "Õppimine",
-    "browseAllDocs": "Sirvi kõiki dokumente",
-    "ai": "Tehisintellekt",
-    "industries": {
-      "label": "Valdkonnad",
-      "overview": "Kõik valdkonnad",
-      "sectors": {
-        "publicSector": "Avalik sektor",
-        "healthcare": "Haiglad ja kliinikud",
-        "financialServices": "Pangad ja finantsteenused"
-      }
-    }
+    "home": "Avaleht",
+    "search": "Otsing",
+    "selectLanguage": "Vali keel"
   },
   "newsletter": {
     "title": "Uudiskiri",
@@ -239,111 +178,6 @@
         "disclaimer": "Üks e-kiri. Turunduslistis ei osale. Tühista tellimus ühe klikiga.",
         "closeLabel": "Sulge",
         "errorRequiredEmail": "Palun sisestage oma e-posti aadress."
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "Klooni tootmine sekunditega"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "Lõpeta maksmast jõudeolekus keskkondade eest"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "Silu tootmise töötaval koopial"
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "Forgi tootmine igas CI käivituses"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "Häkitud server ei saa varukoopiaid kustutada ja kustutamine ootab vaikimisi 7 päeva"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "Migreeri turvaliselt, andmeid paljastamata"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "Saa kogu seadistus tagasi viimasest varukoopiast"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "Proovi uuendust koopial enne, kui töötav rakendus selle saab"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "Hoia varukoopiaid nii kaua, kui sinu poliitika ütleb"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "Kui pilv kukub ära, taasta teises."
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "Testi oma tõrkeüleminek enne, kui seda vajad"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "Tõesta, et varukoopia taastub, enne kui seda vaja on"
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "Paigake haavatavused enne ründajate saabumist"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "Klooni tootmine. Ründa koopiat."
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "Iga hoidla lukustatud oma võtmega"
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "Kontrolli iga rakendust uute turvateadete vastu, mitte kord aastas"
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "Iga muudatuse logi, kus iga muudetud rida on nähtav"
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "Võtmed sinu käes, serverid sinu valitud, ELi operaator"
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "Taasta enne rünnakut olnud seis umbes minutiga"
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "Forki või vii üle töötav Kubernetese klaster"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "Vii töötav rakendus ühe käsuga teise pakkuja juurde"
-        }
       }
     }
   },
@@ -370,16 +204,6 @@
       "invalid": "Sisesta ettevõtte domeen, näiteks company.com.",
       "miss": "Selle domeeni jaoks ei leitud ettevõtte sisselogimist. Vali hoopis piirkond.",
       "error": "Otsing pole praegu saadaval. Vali hoopis piirkond."
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "Lunavararünnakutest ellujäämine",
-      "multi-cloud": "Mitu pilve",
-      "backups": "Kontrollitud varukoopiad",
-      "encryption": "Krüptimise kontroll",
-      "dev-env": "Arenduskeskkonnad",
-      "defense": "Ennetav kaitse"
     }
   },
   "video": {

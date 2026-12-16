@@ -6,6 +6,7 @@ import { envSchema } from '../../../private/account/src/types/env.js';
 import { handleEnterpriseLookup, type LookupEnv } from './enterprise-lookup';
 import { handleGeo } from './geo';
 import { applyRedirect } from './redirect-aliases';
+import { handleSessionHint, SESSION_HINT_PATH } from './session-hint';
 import { findSmartRedirect } from './smart-redirect';
 
 interface Env extends LookupEnv {
@@ -374,6 +375,16 @@ async function serveWithSmartRedirect(
   return isPreview ? rewriteOrigin(response, url, channel) : response;
 }
 
+/** The www Worker's own small endpoints under /api/; null when the path is not one of them. */
+function routeSiteApi(request: Request, env: Env, url: URL): Promise<Response> | null {
+  if (url.pathname === '/api/geo' && request.method === 'GET') {
+    return Promise.resolve(handleGeo(request));
+  }
+  if (url.pathname === '/api/enterprise-lookup') return handleEnterpriseLookup(request, env);
+  if (url.pathname === SESSION_HINT_PATH) return Promise.resolve(handleSessionHint(request));
+  return null;
+}
+
 export default {
   fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -384,13 +395,8 @@ export default {
       return Promise.resolve(buildDisallowRobots());
     }
 
-    if (url.pathname === '/api/geo' && request.method === 'GET') {
-      return Promise.resolve(handleGeo(request));
-    }
-
-    if (url.pathname === '/api/enterprise-lookup') {
-      return handleEnterpriseLookup(request, env);
-    }
+    const api = routeSiteApi(request, env, url);
+    if (api !== null) return api;
 
     const backend = routeAccountBackend(request, env, url);
     if (backend !== null) return Promise.resolve(backend);

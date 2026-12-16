@@ -1,0 +1,432 @@
+---
+/**
+ * The site header: server-rendered HTML from ONE menu config (config/nav-menu.ts), so every menu link is in the
+ * page for crawlers and no-JS readers, and the desktop bar and the mobile drill-down cannot drift.
+ *
+ * ONE DOM, TWO LAYOUTS. Below 64rem `.nav-drawer` is the drill-down drawer the hamburger opens: the top-level
+ * triggers are its rows, and each panel is the sub-screen its row opens (with a Back button and a heading only
+ * that layout shows). From 64rem the drawer box gets `display: contents`, the triggers sit in the bar and each
+ * panel drops under it. The disclosure pattern is the same in both: a <button> with aria-expanded and
+ * aria-controls, panels of plain links (no role=menu). Behaviour lives in scripts/site-nav.ts.
+ *
+ * SIGNED IN. The page is always rendered signed out. BaseLayout's head script reads the portal's non-sensitive
+ * hint cookie and sets `data-auth="in"` on <html> before first paint; the CSS then shows the pre-rendered
+ * Dashboard variant in the same reserved box. The hint authorises nothing: the portal still asks for a session.
+ *
+ * The two React islands left in the header are the language menu (shared with the footer) and the search modal.
+ */
+import LanguageMenu from '../LanguageMenu';
+import SiteSearchMount from '../SiteSearchMount';
+import NavIcon from './NavIcon.astro';
+import {
+  DASHBOARD_HREF,
+  getStartedChoices,
+  LOGIN_HREF,
+  navMenu,
+  type NavLink,
+} from '../../config/nav-menu';
+import { createTranslator } from '../../i18n/utils';
+import { SUPPORTED_LANGUAGES } from '../../i18n/language-utils';
+import type { Language } from '../../i18n/types';
+import '../../styles/site-nav.css';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const items = navMenu(lang);
+const choices = getStartedChoices(lang);
+const getStartedHref = `/${lang}/get-started`;
+const linkLabel = (link: NavLink) => t(link.labelKey);
+// The page the visitor is on, for aria-current. A deep link with a query (a docs category filter) is never current.
+const here = Astro.url.pathname.replace(/\/$/, '');
+const current = (href: string) => (href === here ? 'page' : undefined);
+---
+
+<nav id="navigation" class="nav" aria-label={t('common.aria.mainNavigation')} data-site-nav>
+  <div class="nav-container">
+    <a
+      href={`/${lang}`}
+      class="nav-logo"
+      aria-label={t('common.logoAlt')}
+      data-track="cta_click"
+      data-track-label="nav-logo"
+    >
+      <img
+        src="/assets/images/icon-rediacc.svg"
+        alt=""
+        class="logo-icon"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+        width="36"
+        height="36"
+      />
+      <span class="nav-wordmark" aria-hidden="true">rediacc</span>
+    </a>
+
+    <div id="nav-drawer" class="nav-drawer" data-nav-drawer>
+      <div class="nav-drawer-body" data-nav-drawer-body>
+        <button
+          type="button"
+          class="nav-drawer-row nav-drawer-search"
+          data-nav-search
+          data-track="cta_click"
+          data-track-label="nav-drawer-search"
+        >
+          <svg class="icon" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" stroke="currentColor"></circle>
+            <path d="M12.5 12.5L17 17" stroke="currentColor" stroke-linecap="round"></path>
+          </svg>
+          {t('navigation.search')}
+        </button>
+
+        <ul class="nav-menu">
+          {
+            items.map((item) =>
+              item.kind === 'link' ? (
+                <li class="nav-item">
+                  <a
+                    href={item.link.href}
+                    class="nav-trigger nav-drawer-row"
+                    aria-current={current(item.link.href)}
+                    data-track="cta_click"
+                    data-track-label="nav-link"
+                    data-track-dest={item.link.id}
+                  >
+                    {linkLabel(item.link)}
+                  </a>
+                </li>
+              ) : (
+                <li class="nav-item">
+                  <button
+                    type="button"
+                    id={`nav-trigger-${item.panel.id}`}
+                    class="nav-trigger nav-drawer-row"
+                    aria-expanded="false"
+                    aria-controls={`nav-panel-${item.panel.id}`}
+                    data-nav-trigger={item.panel.id}
+                    data-track="cta_click"
+                    data-track-label="nav-trigger"
+                    data-track-dest={item.panel.id}
+                  >
+                    {t(item.panel.labelKey)}
+                    <svg
+                      class="nav-chevron"
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      aria-hidden="true"
+                    >
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </button>
+                  <div
+                    id={`nav-panel-${item.panel.id}`}
+                    class={`nav-panel nav-panel--${item.panel.layout}`}
+                    data-nav-panel={item.panel.id}
+                    hidden
+                  >
+                    <div class="nav-panel-head">
+                      <button
+                        type="button"
+                        class="nav-back"
+                        data-nav-back
+                        data-track="cta_click"
+                        data-track-label="nav-drawer-back"
+                      >
+                        <svg
+                          class="nav-back-icon"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.5"
+                          aria-hidden="true"
+                        >
+                          <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                        {t('navigation.back')}
+                      </button>
+                      <p class="nav-panel-title" tabindex="-1" data-nav-panel-title>
+                        {t(item.panel.labelKey)}
+                      </p>
+                      {item.panel.seeAll && (
+                        <a
+                          href={item.panel.seeAll.href}
+                          class="nav-footer-link nav-see-all"
+                          data-track="cta_click"
+                          data-track-label={`nav-${item.panel.id}-all`}
+                          data-track-dest={item.panel.seeAll.id}
+                        >
+                          {linkLabel(item.panel.seeAll)}
+                          <svg
+                            class="nav-arrow"
+                            width="14"
+                            height="14"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M3 8h10m0 0L9 4m4 4L9 12"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </a>
+                      )}
+                    </div>
+                    <div class="nav-panel-groups">
+                      {item.panel.groups.map((group) => (
+                        <div
+                          class="nav-group"
+                          role="group"
+                          aria-labelledby={`nav-group-${item.panel.id}-${group.id}`}
+                        >
+                          <p class="nav-group-heading" id={`nav-group-${item.panel.id}-${group.id}`}>
+                            {t(group.headingKey)}
+                          </p>
+                          <ul class="nav-group-list">
+                            {group.items.map((link) => (
+                              <li>
+                                <a
+                                  href={link.href}
+                                  class="nav-row"
+                                  aria-current={current(link.href)}
+                                  data-nav-item
+                                  data-track="cta_click"
+                                  data-track-label={`nav-${item.panel.id}`}
+                                  data-track-dest={link.id}
+                                >
+                                  {link.icon && <NavIcon name={link.icon} />}
+                                  <span class="nav-row-text">
+                                    <span class="nav-row-title">{linkLabel(link)}</span>
+                                    {link.lineKey && (
+                                      <span class="nav-row-line">{t(link.lineKey)}</span>
+                                    )}
+                                  </span>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                    <ul class="nav-panel-footer">
+                      {item.panel.seeAll && (
+                        <li class="nav-footer-see-all">
+                          <a
+                            href={item.panel.seeAll.href}
+                            class="nav-footer-link nav-see-all"
+                            data-nav-item
+                            data-track="cta_click"
+                            data-track-label={`nav-${item.panel.id}-all`}
+                            data-track-dest={item.panel.seeAll.id}
+                          >
+                            {linkLabel(item.panel.seeAll)}
+                            <svg
+                              class="nav-arrow"
+                              width="14"
+                              height="14"
+                              viewBox="0 0 16 16"
+                              fill="none"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d="M3 8h10m0 0L9 4m4 4L9 12"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                              />
+                            </svg>
+                          </a>
+                        </li>
+                      )}
+                      {item.panel.footer.map((link) => (
+                        <li>
+                          <a
+                            href={link.href}
+                            class="nav-footer-link"
+                            aria-current={current(link.href)}
+                            data-nav-item
+                            data-track="cta_click"
+                            data-track-label={`nav-${item.panel.id}-footer`}
+                            data-track-dest={link.id}
+                          >
+                            {linkLabel(link)}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              )
+            )
+          }
+        </ul>
+
+        <div class="nav-drawer-language">
+          <LanguageMenu
+            client:visible
+            variant="flag-name"
+            currentLang={lang}
+            languages={SUPPORTED_LANGUAGES}
+            position="top"
+            navigationMode="button"
+            ariaLabel={t('navigation.selectLanguage')}
+          />
+        </div>
+      </div>
+
+      <div class="nav-drawer-footer nav-auth">
+        <div class="nav-auth-out">
+          <a
+            href={getStartedHref}
+            class="btn btn--primary btn--block"
+            data-track="cta_click"
+            data-track-label="nav-drawer-get-started"
+            data-track-dest="get-started"
+          >
+            {t('navigation.getStarted')}
+          </a>
+          <a
+            href={LOGIN_HREF}
+            class="btn btn--brand-outline btn--block"
+            data-track="cta_click"
+            data-track-label="nav-drawer-login"
+            data-track-dest="account"
+          >
+            {t('navigation.login')}
+          </a>
+        </div>
+        <div class="nav-auth-in">
+          <a
+            href={DASHBOARD_HREF}
+            class="btn btn--primary btn--block"
+            data-track="cta_click"
+            data-track-label="nav-drawer-dashboard"
+            data-track-dest="account"
+          >
+            {t('navigation.dashboard')}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="nav-utility">
+        <LanguageMenu
+          client:idle
+          variant="icon-only"
+          currentLang={lang}
+          languages={SUPPORTED_LANGUAGES}
+          position="top"
+          navigationMode="button"
+          ariaLabel={t('navigation.selectLanguage')}
+        />
+      </div>
+      <button
+        type="button"
+        class="btn--icon nav-utility nav-search-btn"
+        aria-label={t('navigation.search')}
+        data-nav-search
+        data-track="cta_click"
+        data-track-label="nav-search"
+      >
+        <svg class="icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" stroke="currentColor"></circle>
+          <path d="M12.5 12.5L17 17" stroke="currentColor" stroke-linecap="round"></path>
+        </svg>
+      </button>
+      <div class="nav-auth nav-bar-auth">
+        <div class="nav-auth-out">
+          <a
+            href={LOGIN_HREF}
+            class="nav-login nav-utility"
+            data-track="cta_click"
+            data-track-label="nav-login"
+            data-track-dest="account"
+          >
+            {t('navigation.login')}
+          </a>
+          <div class="nav-start">
+            <a
+              href={getStartedHref}
+              class="btn btn--primary btn--sm nav-primary"
+              aria-controls="nav-chooser"
+              data-nav-chooser-trigger
+              data-track="cta_click"
+              data-track-label="nav-get-started"
+              data-track-dest="get-started"
+            >
+              {t('navigation.getStarted')}
+            </a>
+            <div id="nav-chooser" class="nav-chooser" data-nav-chooser hidden>
+              <ul class="nav-chooser-list">
+                {
+                  choices.map((choice) => (
+                    <li>
+                      <a
+                        href={choice.href}
+                        class="nav-row"
+                        data-nav-item
+                        data-track="cta_click"
+                        data-track-label="nav-get-started-choice"
+                        data-track-dest={choice.id}
+                      >
+                        <span class="nav-row-text">
+                          <span class="nav-row-title">{linkLabel(choice)}</span>
+                          {choice.lineKey && <span class="nav-row-line">{t(choice.lineKey)}</span>}
+                        </span>
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="nav-auth-in">
+          <a
+            href={DASHBOARD_HREF}
+            class="btn btn--primary btn--sm nav-primary"
+            data-track="cta_click"
+            data-track-label="nav-dashboard"
+            data-track-dest="account"
+          >
+            {t('navigation.dashboard')}
+          </a>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="btn--icon nav-hamburger"
+        aria-label={t('navigation.toggleMenu')}
+        aria-expanded="false"
+        aria-controls="nav-drawer"
+        data-nav-hamburger
+        data-track="cta_click"
+        data-track-label="nav-hamburger"
+      >
+        <span class="nav-hamburger-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</nav>
+<SiteSearchMount client:idle lang={lang} />
+
+<script>
+  import { initSiteNav } from '../../scripts/site-nav';
+
+  initSiteNav();
+</script>

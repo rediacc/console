@@ -1,5 +1,6 @@
 ---
-import Navigation from '../components/Navigation';
+import SiteNav from '../components/nav/SiteNav.astro';
+import { SIGNED_IN_HINT_COOKIE } from '../config/nav-menu';
 import AnnouncementBar from '../components/AnnouncementBar.astro';
 import ContactModal from '../components/ContactModal';
 import RegionPickerModal from '../components/RegionPickerModal';
@@ -221,6 +222,19 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
       })();
     </script>
 
+    <!-- Signed-in hint (runs before paint). The portal sets a non-sensitive presence cookie while a session
+         exists (config/nav-menu.ts SIGNED_IN_HINT_COOKIE: value 1, not HttpOnly, cleared on logout, expiry and
+         any 401): directly on a same-origin deployment, and on www.rediacc.com through the www Worker's
+         /api/session-hint bounce (workers/www/src/session-hint.ts). The page is always rendered signed out; this only flips <html data-auth="in"> so the header's
+         CSS shows its pre-rendered Dashboard button in the same reserved box. The hint authorises nothing. -->
+    <script is:inline define:vars={{ hintCookie: SIGNED_IN_HINT_COOKIE }}>
+      try {
+        if (document.cookie.split(';').some(function (c) { return c.trim() === hintCookie + '=1'; })) {
+          document.documentElement.setAttribute('data-auth', 'in');
+        }
+      } catch (e) {}
+    </script>
+
     <!-- Language Cookie Redirect Script (runs early to prevent flash) -->
     <script is:inline define:vars={{ currentLang, pathWithoutLang, SUPPORTED_LANGUAGES }}>
       (function() {
@@ -399,7 +413,7 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     </div>
 
     <AnnouncementBar lang={currentLang} />
-    <Navigation lang={currentLang} origin={Astro.url.origin} client:idle />
+    <SiteNav lang={currentLang} />
     <main id="main-content">
         <slot />
     </main>

@@ -19,6 +19,10 @@ import AccountLink from '../AccountLink.astro';
 import { buildPlans } from '../pricing-plans';
 import PlanCell from './PlanCell.astro';
 import RowLabel from './RowLabel.astro';
+import '@rediacc/account-ui/tokens.generated.css';
+import { staticSvg } from '@rediacc/account-ui/visual-kit';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { repositoryPicture } from './repository-picture';
 import {
   FOLD_COLUMNS,
   FOLD_FREE_GROUP,
@@ -121,6 +125,10 @@ const sectionTitles: Record<FoldSection, string> = {
 const tr = (key: string, params?: Record<string, string | number>) => t(key, params);
 const cell = (row: RowId, col: ColumnId) => renderCell(row, col, tr, fmt);
 const label = (row: RowId) => rowLabel(row, tr, fmt);
+/** Hint pictures, rendered once on the server as static SVG from the visual kit (no client script). */
+const pictures: Partial<Record<RowId, string>> = {
+  repositories: renderToStaticMarkup(staticSvg(repositoryPicture)),
+};
 /** The first column of the Paid group carries the divider: Professional in the table, free Professional in the fold. */
 const mainPaidStart = PAID_GROUP[0];
 /** In the fold, free Professional is its own group between Free and Paid, so two columns open a group. */
@@ -245,11 +253,11 @@ const DEFAULT_B: ColumnId = 'professional';
         {TABLE_COLUMNS.map((id) => <td data-col={id} data-v={bestFor[id]} class:list={[!MAIN_COLUMNS.includes(id) && 'pt-picker-only', id === mainPaidStart && 'pt-paid-start']}>{bestFor[id]}</td>)}
       </tr>
       {MAIN_ROWS.map((row) => {
-        const { label: text, tip } = label(row);
+        const { label: text, tip, example, caption } = label(row);
         return (
           <tr data-row>
             <th scope="row">
-              <RowLabel label={text} tip={tip} id={`pt-tip-${row}`} />
+              <RowLabel label={text} tip={tip} id={`pt-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
             </th>
             {TABLE_COLUMNS.map((id) => (
               <PlanCell cell={cell(row, id)} col={id} class={[!MAIN_COLUMNS.includes(id) && 'pt-picker-only', id === mainPaidStart && 'pt-paid-start'].filter(Boolean).join(' ')} />
@@ -303,11 +311,11 @@ const DEFAULT_B: ColumnId = 'professional';
               <th scope="rowgroup" colspan={FOLD_COLUMNS.length + 1}>{sectionTitles[section]}</th>
             </tr>
             {FOLD_SECTIONS[section].map((row) => {
-              const { label: text, tip } = label(row);
+              const { label: text, tip, example, caption } = label(row);
               return (
                 <tr data-row class:list={[isMarkRow(row) && 'pt-row-mark']}>
                   <th scope="row">
-                    <RowLabel label={text} tip={tip} id={`pt-fold-tip-${row}`} />
+                    <RowLabel label={text} tip={tip} id={`pt-fold-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
                   </th>
                   {FOLD_COLUMNS.map((id) => (
                     <PlanCell cell={cell(row, id)} col={id} class={foldGroupStarts.has(id) ? 'pt-paid-start' : undefined} />

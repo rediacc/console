@@ -1,0 +1,643 @@
+/* The site header (components/nav/SiteNav.astro). One DOM, two layouts: below 64rem `.nav-drawer` is the
+   hamburger's drill-down drawer; from 64rem it is `display: contents` and its menu sits in the bar. The bar
+   itself (`.nav`: fixed, height, hairline) and the button primitives stay in public/styles/main.css. */
+
+.nav-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--container-nav);
+  height: var(--nav-height);
+  margin-inline: auto;
+  padding: 0 var(--space-4);
+}
+
+/* ---- Brand */
+.nav-logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  color: var(--color-text);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.nav-logo:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.logo-icon {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.nav-wordmark {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-none);
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+/* ---- Right cluster */
+.nav-right {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.nav-login {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  /* Bounded: a long translation ellipsizes instead of pushing the bar wider than the viewport. */
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-duration-base) var(--ease-standard);
+}
+
+.nav-login:hover {
+  color: var(--color-text);
+}
+
+.nav-login:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/* Signed out and signed in share ONE grid cell, so the box is as wide as the wider variant in both states and the
+   head script's `data-auth` flip moves nothing. `visibility` (not `display`) is what keeps the width; it also takes
+   the hidden variant out of the tab order and the accessibility tree. */
+.nav-bar-auth {
+  display: grid;
+  justify-items: end;
+}
+
+.nav-bar-auth > .nav-auth-out,
+.nav-bar-auth > .nav-auth-in {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+:root:not([data-auth='in']) .nav-bar-auth > .nav-auth-in,
+:root[data-auth='in'] .nav-bar-auth > .nav-auth-out {
+  visibility: hidden;
+}
+
+:root:not([data-auth='in']) .nav-drawer-footer > .nav-auth-in,
+:root[data-auth='in'] .nav-drawer-footer > .nav-auth-out {
+  display: none;
+}
+
+.nav-start {
+  position: relative;
+}
+
+/* The "Get started" chooser: anchored under its button's end edge. */
+.nav-chooser {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  z-index: var(--z-dropdown);
+  width: min(20rem, calc(100vw - var(--space-8)));
+  padding: var(--space-2);
+  background-color: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+
+.nav-chooser-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Menu rows (panels and the chooser) */
+.nav-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-duration-fast) var(--ease-standard);
+}
+
+.nav-row:hover {
+  background-color: var(--color-interactive-hover);
+}
+
+.nav-row:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: -2px;
+}
+
+.nav-row[aria-current='page'] .nav-row-title {
+  color: var(--color-brand-primary);
+}
+
+.nav-row-icon {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--color-brand-primary);
+}
+
+.nav-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nav-row-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  color: var(--color-heading);
+}
+
+/* One-liners are clamped to two lines: a translation that runs longer is cut, not allowed to push the panel. */
+.nav-row-line {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- Panels */
+.nav-panel-groups {
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+}
+
+.nav-group {
+  min-width: 0;
+}
+
+.nav-group-heading {
+  margin: 0 0 var(--space-2);
+  padding-inline: var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.nav-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-panel-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-4) var(--space-3) 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.nav-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.nav-footer-link:hover {
+  color: var(--color-text);
+}
+
+.nav-footer-link:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.nav-see-all {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-brand-primary);
+}
+
+.nav-see-all:hover {
+  color: var(--color-brand-secondary);
+}
+
+[dir='rtl'] .nav-arrow,
+[dir='rtl'] .nav-back-icon {
+  transform: scaleX(-1);
+}
+
+.nav-chevron {
+  flex: none;
+  transition: transform var(--transition-duration-base) var(--ease-standard);
+}
+
+.nav-trigger[aria-expanded='true'] .nav-chevron {
+  transform: rotate(180deg);
+}
+
+/* ---- The hamburger (below 64rem only). Its square shape comes from the .btn--icon primitive. */
+.nav-hamburger-icon,
+.nav-hamburger-icon::before,
+.nav-hamburger-icon::after {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background-color: var(--color-text);
+  transition: transform var(--transition-duration-base) var(--ease-standard);
+}
+
+.nav-hamburger-icon {
+  position: relative;
+}
+
+.nav-hamburger-icon::before,
+.nav-hamburger-icon::after {
+  position: absolute;
+  inset-inline-start: 0;
+  content: '';
+}
+
+.nav-hamburger-icon::before {
+  top: calc(-1 * var(--space-1) - 1px);
+}
+
+.nav-hamburger-icon::after {
+  top: calc(var(--space-1) + 1px);
+}
+
+.nav-hamburger[aria-expanded='true'] .nav-hamburger-icon {
+  background-color: transparent;
+}
+
+.nav-hamburger[aria-expanded='true'] .nav-hamburger-icon::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+.nav-hamburger[aria-expanded='true'] .nav-hamburger-icon::after {
+  top: 0;
+  transform: rotate(-45deg);
+}
+
+/* ============ Mobile: the drill-down drawer (below 64rem) ============ */
+@media (max-width: 63.99rem) {
+  .nav-right .nav-utility {
+    display: none;
+  }
+
+  .nav-drawer {
+    display: none;
+  }
+
+  .nav-drawer[data-open] {
+    position: fixed;
+    inset: var(--nav-top-offset) 0 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-bg-alt);
+  }
+
+  :root[data-nav-drawer-open] {
+    overflow: hidden;
+  }
+
+  .nav-drawer-body {
+    position: relative;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-4);
+  }
+
+  /* A drilled sub-screen covers the root; the root stops scrolling under it. */
+  .nav-drawer-body[data-drilled] {
+    overflow: hidden;
+  }
+
+  .nav-menu {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-drawer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--touch-target-preferred);
+    padding: 0 var(--space-2);
+    font-family: inherit;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-medium);
+    text-align: start;
+    color: var(--color-text);
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+    border-radius: 0;
+  }
+
+  .nav-drawer-row:focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: -2px;
+  }
+
+  /* The row's chevron points forward ("opens a sub-screen"), mirrored in RTL. */
+  .nav-drawer-row .nav-chevron {
+    transform: rotate(-90deg);
+  }
+
+  [dir='rtl'] .nav-drawer-row .nav-chevron {
+    transform: rotate(90deg);
+  }
+
+  .nav-drawer-search {
+    justify-content: flex-start;
+    margin-bottom: var(--space-2);
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-sm);
+  }
+
+  .nav-drawer-language {
+    margin-top: var(--space-6);
+  }
+
+  /* z-index: the root rows after this panel's own row come later in the DOM, and their transformed chevrons and
+     the language picker would otherwise paint over the sub-screen. */
+  .nav-panel {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow-y: auto;
+    padding: var(--space-4);
+    background-color: var(--color-bg-alt);
+  }
+
+  .nav-panel-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+
+  .nav-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--touch-target-min);
+    padding: 0 var(--space-2);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+  }
+
+  .nav-back:focus-visible,
+  .nav-panel-title:focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+  }
+
+  .nav-panel-title {
+    margin: 0;
+    padding-inline: var(--space-2);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-heading);
+  }
+
+  .nav-panel-title:focus {
+    outline: none;
+  }
+
+  /* The panel's own "see all" leads the sub-screen, under its title; the footer strip keeps the other links at the
+     end, where its copy of "see all" stands down. */
+  .nav-panel-head .nav-see-all {
+    padding-inline: var(--space-2);
+  }
+
+  .nav-footer-see-all {
+    display: none;
+  }
+
+  .nav-panel-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    margin-top: var(--space-6);
+  }
+
+  .nav-panel-footer .nav-footer-link {
+    min-height: var(--touch-target-min);
+  }
+
+  .nav-panel-groups {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .nav-drawer-footer {
+    flex: none;
+    padding: var(--space-4);
+    padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+    background-color: var(--color-bg-alt);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .nav-drawer-footer > .nav-auth-out,
+  .nav-drawer-footer > .nav-auth-in {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+}
+
+/* ============ Desktop: the bar (64rem and up) ============ */
+@media (min-width: 64rem) {
+  .nav-right .nav-hamburger,
+  .nav-drawer-search,
+  .nav-drawer-language,
+  .nav-drawer-footer,
+  .nav-panel-head {
+    display: none;
+  }
+
+  .nav-drawer,
+  .nav-drawer-body {
+    display: contents;
+  }
+
+  .nav-menu {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+    margin-inline-start: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    transition:
+      color var(--transition-duration-base) var(--ease-standard),
+      background-color var(--transition-duration-base) var(--ease-standard);
+  }
+
+  .nav-trigger:hover,
+  .nav-trigger[aria-expanded='true'],
+  .nav-trigger[aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .nav-trigger[aria-expanded='true'] {
+    background-color: var(--color-interactive-hover);
+  }
+
+  .nav-trigger:focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+  }
+
+  /* Panels drop from the bar's lower edge, inside the nav container's gutters. The narrow ones are placed under
+     their trigger by the script (an inline `left`), clamped to the container. */
+  .nav-panel {
+    position: absolute;
+    top: 100%;
+    z-index: var(--z-dropdown);
+    max-height: calc(100dvh - var(--nav-top-offset) - var(--space-4));
+    overflow-y: auto;
+    padding: var(--space-6);
+    background-color: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
+  }
+
+  .nav-panel--categories {
+    inset-inline: var(--space-4);
+  }
+
+  .nav-panel--categories .nav-panel-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .nav-panel--columns {
+    width: max-content;
+    max-width: calc(100% - var(--space-8));
+  }
+
+  .nav-panel--columns .nav-panel-groups {
+    grid-auto-columns: minmax(12rem, 16rem);
+    grid-auto-flow: column;
+  }
+
+  .nav-right {
+    gap: var(--space-3);
+  }
+
+  /* The condensed bar: logo mark, the menus and the one primary button. */
+  body[data-nav-collapsed] .nav-wordmark,
+  body[data-nav-collapsed] .nav-right .nav-utility {
+    display: none;
+  }
+}
+
+/* 3 x 2 under 80rem (1280px), one row of six above. */
+@media (min-width: 80rem) {
+  .nav-panel--categories .nav-panel-groups {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* The wordmark gives way first when a phone bar is tight. */
+@media (max-width: 23.5rem) {
+  .nav-wordmark {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-chevron,
+  .nav-row,
+  .nav-hamburger-icon,
+  .nav-hamburger-icon::before,
+  .nav-hamburger-icon::after {
+    transition: none;
+  }
+}

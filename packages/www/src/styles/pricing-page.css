@@ -818,6 +818,70 @@
   transform: none;
 }
 
+/* The small grey example under a row label, visible without hovering. */
+.pt-row-example {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-tertiary);
+}
+
+/* A hint with a picture: a small card opened by hovering or focusing the icon (a tap focuses it
+   on a phone). Pure CSS; the empty attr() pill of the plain hint is switched off for it. */
+.pt .pt-row-label .pt-rich::after {
+  display: none;
+}
+
+.pt-rich {
+  position: relative;
+}
+
+.pt-pop {
+  display: none;
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  inset-inline-start: 0;
+  z-index: var(--z-popover);
+  width: 16rem;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-alt);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-normal);
+  text-align: start;
+  cursor: auto;
+}
+
+.pt-rich:hover .pt-pop,
+.pt-rich:focus .pt-pop,
+.pt-rich:focus-within .pt-pop {
+  display: block;
+}
+
+.pt-pop-picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pt-pop-caption {
+  display: block;
+  margin-top: var(--space-1);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.pt-pop-text {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
 .pt .pt-tip-end::after {
   inset-inline-start: auto;
   inset-inline-end: 0;

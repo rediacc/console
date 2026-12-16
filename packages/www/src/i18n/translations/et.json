@@ -44,8 +44,7 @@
       "zoomOut": "Vähenda"
     },
     "buttons": {
-      "close": "Sulge",
-      "getStarted": "Alusta"
+      "close": "Sulge"
     },
     "close": "Sulge",
     "logoAlt": "Rediacc - Infrastruktuuri Automatiseerimisplatvorm",
@@ -243,7 +242,6 @@
     }
   },
   "navigation": {
-    "account": "Konto",
     "blog": "Blogi",
     "browseAllDocs": "Sirvi kõiki dokumente",
     "ai": "Tehisintellekt",
@@ -256,8 +254,33 @@
         "financialServices": "Pangad ja finantsteenused"
       }
     },
+    "getStarted": "Alusta",
+    "dashboard": "Töölaud",
+    "resources": "Ressursid",
+    "back": "Tagasi",
+    "seeAllSolutions": "Vaata kõiki lahendusi",
+    "whyNow": "Miks just nüüd",
+    "findPartner": "Leia partner",
+    "groups": {
+      "byRole": "Rolli järgi",
+      "byIndustry": "Valdkonna järgi",
+      "read": "Loe",
+      "getTheTool": "Hangi tööriist"
+    },
+    "getStartedMenu": {
+      "accountLine": "Töölaud, litsentsid, varunduse salvestuskohad, brauserikonsool, AI-vestlus",
+      "installCli": "Paigalda CLI",
+      "installLine": "Kontot pole vaja, tasuta litsents"
+    },
+    "resourcesMenu": {
+      "tutorials": "Samm-sammult, esimesest serverist taastamiseni",
+      "guides": "Tööjuhendid CLI, portaali ja AI-agentide jaoks",
+      "concepts": "Kuidas salvestus, krüpteerimine ja käitajad töötavad",
+      "reference": "Käsud, JSON-väljund, piirangud ja pordid",
+      "useCases": "Päris olukorrad, uuendustest elektrikatkestusest taastumiseni",
+      "nis2": "NIS2 kokkuvõte"
+    },
     "builtForYou": "Loodud sulle",
-    "builtForYourRole": "Loodud sinu rollile",
     "contact": "Kontakt",
     "disasterRecovery": "Avariitaaste",
     "docs": "Dokumendid",
@@ -270,25 +293,19 @@
     "home": "Avaleht",
     "install": "Installi",
     "languageSelectionMenu": "Keele valimise menüü",
-    "learn": "Õppimine",
     "login": "Logi sisse",
-    "moreOptions": "Rohkem valikuid",
     "partners": "Partnerid",
     "personas": {
       "ai-agent": {
-        "cta": "Vaata dokumentatsiooni",
         "tagline": "CLI-esmane. JSON väljund. Agendisõbralik."
       },
       "ceo": {
-        "cta": "Vaata hindasid",
         "tagline": "Etteaimatavad kulud. Null tarnija lukustust."
       },
       "cto": {
-        "cta": "Broneeri demo",
         "tagline": "Lahku pakkujast ilma andmeid teisendamata. Harjuta taastamist varumasinal."
       },
       "devops": {
-        "cta": "Vaata, kuidas see töötab",
         "tagline": "Tarni kiiremini. Taasta koheselt. Maga rahulikult."
       }
     },
@@ -2423,39 +2440,31 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Vasta mõnele küsimusele, et näha paketti, selle piire ja hinda. Midagi ei salvestata, kuni pakkumist ei küsi.",
+        "description": "Kaks küsimust annavad hinnangu koos paketi, selle piirangute ja hinnaga. Midagi ei salvestata enne, kui küsid pakkumist.",
         "fields": {
           "cpus": "Suurima masina loogilised protsessorid",
-          "kind": "Kellele see on?",
-          "licenses": "Ujuvad litsentsid (masinad, mis seadistavad korraga)",
+          "licenses": "Korraga servereid seadistavad masinad",
           "repositories": "Hoidlad",
-          "setups": "Serveri seadistusi kuus",
           "term": "Tähtaeg",
+          "licensesTip": "Enamik meeskondi vajab 1 kuni 2; see ei ole sinu serverite koguarv. Iga masin, mis serverit seadistab või muudab, hoiab üht ujuvat litsentsi, mis vabaneb hiljem ise.",
+          "cpusTip": "Loogilised protsessorid: tuumad korda lõimed; käsk nproc näitab seda. Tavalisel pilveserveril on neid 2 kuni 16.",
           "users": "Kasutajad"
         },
         "heading": "Hinda oma hind",
-        "kinds": {
-          "education": "Haridus",
-          "individual": "Eraisik",
-          "noncommercial": "Mittekaubanduslik projekt",
-          "organization": "Organisatsioon",
-          "oss": "Avatud lähtekoodiga projekt"
-        },
+        "kinds": {},
         "limits": {
           "cpus": "Protsessoreid masina kohta",
           "repositories": "Hoidlad",
           "setups": "Serveri seadistusi kuus",
           "unlimited": "Piiramatu",
           "fairUse": "Õiglane kasutus: {{n}} uut litsentsi võrgu kohta iga {{hours}} tunni järel",
+          "size": "Suurim hoidla",
+          "sizeUpTo": "kuni {{gb}} GB",
+          "sizeQuoted": "pakkumise järgi",
+          "perLicense": "{{per}} litsentsi kohta (kokku {{total}})",
           "users": "Kasutajad"
         },
-        "org": {
-          "founded": "Asutatud vähem kui 5 aastat tagasi",
-          "government": "Avaliku sektori asutus",
-          "raised": "Kokku kaasatud kuni 5 miljonit $",
-          "revenue": "Käive pluss rahastus viimase 12 kuu jooksul alla 500 000 $",
-          "staff": "Alla 50 inimese, lepingupartnerid kaasa arvatud"
-        },
+        "org": {},
         "quote": {
           "captcha": "Lõpeta esmalt turvakontroll.",
           "consentShare": "Jaga seda hinnapakkumist ja minu kontaktandmeid minu piirkonna sertifitseeritud partneriga, et ta saaks mulle pakkumise saata.",
@@ -2466,49 +2475,18 @@
           "working": "Pakkumist koostatakse"
         },
         "termSave": "säästa {{pct}}%",
-        "stepper": {
-          "decrease": "Üks litsents vähem",
-          "increase": "Üks litsents rohkem"
-        },
-        "qualify": {
-          "summary": "Kas saaksid selle tasuta?",
-          "intro": "Professional on tasuta eraisikutele, haridusele, mitteärilistele ja avatud lähtekoodiga projektidele ning organisatsioonidele, kus on alla 50 töötaja ja käive koos rahastusega jääb alla 500 000 USD.",
-          "orgHint": "Organisatsiooni puhul märgi, mis kehtib:"
-        },
+        "stepper": {},
+        "qualify": {},
         "more": {
-          "summary": "Rohkem üksikasju"
+          "summary": "Rohkem üksikasju",
+          "yours": "sinu näitaja"
         },
         "reasons": {
-          "account": {
-            "machines": "Vajad korraga {{needed}} masinat; Tasuta litsents lubab {{allowed}} uut litsentsi võrgu kohta iga {{hours}} tunni järel.",
-            "users": "Vajad {{needed}} kasutajat; Tasuta litsents on mõeldud ühele inimesele.",
-            "repositories": "Vajad {{needed}} hoidlat; Tasuta litsents katab kuni {{perMachine}} hoidlat masina kohta."
-          },
-          "limit": {
-            "machines": "Vajad {{needed}} litsentsi; pakett {{plan}} katab kuni {{allowed}}.",
-            "users": "Vajad {{needed}} kasutajat; pakett {{plan}} katab kuni {{allowed}}.",
-            "repositories": "Vajad {{needed}} hoidlat; pakett {{plan}} katab kuni {{allowed}}.",
-            "cpus": "Sinu suurimal masinal on {{needed}} CPU-d; pakett {{plan}} katab kuni {{allowed}}.",
-            "setups": "Vajad {{needed}} serveri seadistust kuus; pakett {{plan}} katab kuni {{allowed}}."
-          },
-          "limitOne": {
-            "machines": "Vajad {{needed}} litsentsi; pakett {{plan}} katab ühe masina.",
-            "users": "Vajad {{needed}} kasutajat; pakett {{plan}} on mõeldud ühele kasutajale.",
-            "repositories": "Vajad {{needed}} hoidlat; pakett {{plan}} katab ühe."
-          },
-          "notEligible": {
-            "unspecified": "Professional on tingimustele vastajale tasuta: kontrollimiseks vali, kellele see on mõeldud.",
-            "government": "Avaliku sektori asutustele ei ole Professional tasuta.",
-            "staff": "Professional on tasuta organisatsioonidele, kus on alla 50 töötaja: märgi see ruut, kui see kehtib.",
-            "revenue": "Professional on tasuta organisatsioonidele, mille käive koos rahastusega jääb alla 500 000 USD: märgi see ruut, kui see kehtib."
-          },
-          "qualify": {
-            "individual": "Vastad tingimustele: Professional on eraisikutele tasuta.",
-            "noncommercial": "Vastad tingimustele: Professional on mitteärilistele projektidele tasuta.",
-            "education": "Vastad tingimustele: Professional on haridusele tasuta.",
-            "oss": "Vastad tingimustele: Professional on avatud lähtekoodiga projektidele tasuta.",
-            "organization": "Vastad tingimustele: Professional on tasuta organisatsioonidele, kus on alla 50 töötaja ja käive koos rahastusega jääb alla 500 000 USD."
-          },
+          "account": {},
+          "limit": {},
+          "limitOne": {},
+          "notEligible": {},
+          "qualify": {},
           "enterpriseMinimum": "Enterprise algab {{allowed}} litsentsist; hinnang on arvutatud selle miinimumi järgi."
         },
         "cta": {
@@ -2516,8 +2494,7 @@
           "request": "Küsi partneri pakkumist",
           "buyDirect": "Osta otse oma kontol",
           "createAccount": "Loo tasuta konto",
-          "installCli": "Paigalda CLI",
-          "startup": "Kandideeri idufirmade programmi"
+          "installCli": "Paigalda CLI"
         },
         "offer": {
           "recap": "Pakett {{plan}}, {{licenses}}, {{term}}: {{price}}",
@@ -2538,6 +2515,86 @@
         "bar": {
           "details": "Üksikasjad"
         },
+        "band": {
+          "legend": "Kui suur on sinu organisatsioon?",
+          "options": {
+            "solo": "Ainult mina",
+            "micro": "2 kuni 10",
+            "small": "11 kuni 49",
+            "medium": "50 kuni 250",
+            "large": "Üle 250"
+          },
+          "special": "Haridus, avatud lähtekood või mitteäriline kasutus? Professional on tasuta."
+        },
+        "size": {
+          "legend": "Kui suur on täna sinu suurim rakendus koos andmebaasi ja failidega?",
+          "help": "Kontrolli käsuga du või andmebaasi suuruse päringuga; jäta ruumi kasvuks.",
+          "options": {
+            "under10": "Alla 10 GB",
+            "upto100": "10 kuni 100 GB",
+            "upto1t": "100 GB kuni 1 TB",
+            "over1t": "Üle 1 TB",
+            "unsure": "Ei tea kindlalt"
+          },
+          "kindLegend": "Mis tüüpi rakendusega on tegu?",
+          "kinds": {
+            "files": "Failid ja meedia",
+            "erp": "ERP või raamatupidamine",
+            "analytics": "Analüütika või logid",
+            "other": "Midagi muud"
+          },
+          "phrase": {
+            "none": "suurima rakenduse suurusele piirangut pole",
+            "under10": "suurim rakendus alla 10 GB",
+            "upto100": "suurim rakendus kuni 100 GB",
+            "upto1t": "suurim rakendus kuni 500 GB",
+            "over1t": "suurim rakendus üle 1 TB"
+          },
+          "assumedKind": {
+            "files": "suurim rakendus kuni 500 GB, eeldus failide ja meedia puhul",
+            "erp": "suurim rakendus kuni 100 GB, eeldus ERP või raamatupidamise puhul",
+            "analytics": "suurim rakendus kuni 500 GB, eeldus analüütika või logide puhul",
+            "other": "suurim rakendus kuni 100 GB, eeldus"
+          }
+        },
+        "eligibility": {
+          "revenue": "Käive koos rahastusega viimase 12 kuu jooksul alla 500 000 USD ja te ei ole avaliku sektori asutus?",
+          "yes": "Jah",
+          "no": "Ei",
+          "startup": "Asutatud vähem kui 5 aastat tagasi ja kaasatud kuni 5M USD? 50% soodustust 24 kuuks.",
+          "apply": "Taotle",
+          "confirmed": "Vastus kinnitatakse registreerumisel."
+        },
+        "why": {
+          "cheaper": "{{plan}} sobiks, kui {{conditions}}.",
+          "beyondFree": "Sinu näitajad ületavad seda, mida katab Professional (tingimustele vastajale tasuta): 1 korraga servereid seadistav masin, 10 kasutajat, 25 hoidlat ja 100 GB rakenduse kohta.",
+          "headroom": "{{plan}} katab selle kõik. {{next}} oleks vaja, kui {{conditions}}.",
+          "and": "ja",
+          "or": "või",
+          "sizeBusiness": "Kuni 500 GB mahub Business paketti; suurem maht on pakkumise järgi.",
+          "qualifySolo": "Professional on eraisikutele tasuta.",
+          "qualifyOrg": "Professional on tasuta organisatsioonidele, kus on alla 50 töötaja ja käive koos rahastusega jääb alla 500 000 USD.",
+          "qualifySpecial": "Professional on tasuta haridusele, avatud lähtekoodile ja mitteäriliseks kasutuseks.",
+          "cond": {
+            "size": "sinu suurim rakendus jääks {{n}} GB piiresse",
+            "users": "juurdepääsu vajaks kuni {{n}} inimest",
+            "repositories": "sul oleks kuni {{n}} hoidlat",
+            "machines": "korraga seadistaks servereid kuni {{n}} masinat",
+            "cpus": "ühelgi masinal ei oleks rohkem protsessoreid kui {{n}}",
+            "setups": "teeksid kuus kuni {{n}} serveri seadistust",
+            "usersOne": "juurdepääsu vajaks ainult üks inimene",
+            "machinesOne": "korraga seadistaks servereid ainult üks masin"
+          },
+          "grow": {
+            "size": "mõni rakendus kasvab suuremaks kui {{n}} GB",
+            "users": "juurdepääsu vajab rohkem inimesi kui {{n}}",
+            "repositories": "vajad rohkem hoidlaid kui {{n}}"
+          },
+          "needMoreSolo": "Vajad rohkem? Professional on eraisikutele tasuta: 10 kasutajat, 25 hoidlat, 100 GB.",
+          "needMoreOrg": "Vajad rohkem? Professional on tasuta organisatsioonidele, kus on alla 50 töötaja ja käive koos rahastusega jääb alla 500 000 USD: 10 kasutajat, 25 hoidlat, 100 GB.",
+          "needMoreSpecial": "Vajad rohkem? Professional on tasuta haridusele, avatud lähtekoodile ja mitteäriliseks kasutuseks: 10 kasutajat, 25 hoidlat, 100 GB.",
+          "freeProWouldNotFit": "Tasuta Professional katab kuni 10 kasutajat, 25 hoidlat, 100 GB ja ühe masina, mis korraga servereid seadistab, seega siin sellest ei piisa."
+        },
         "result": {
           "customEstimate": "Umbes {{price}} aastas hinnakirja hinnaga",
           "error": "Hinnang pole praegu saadaval. Proovi hetke pärast uuesti.",
@@ -2551,21 +2608,22 @@
           "breakdownMonthly": "{{perLicense}} litsentsi kohta kuus",
           "saving": "Säästad {{amount}} aastas võrreldes kuise arveldusega",
           "savingHint": "Maksa aasta kaupa ja säästa {{pct}}%",
-          "startupNote": "Idufirmade programm: {{pct}}% soodustust esimesed {{months}} kuud, seejärel hinnakirja hind",
-          "listPrice": "Hinnakirja hind",
           "freeLicense": "{{price}}, registreerumata",
           "freeAccount": "{{price}}, makseandmeid pole vaja",
           "freeProfessional": "{{price}}, vastad tingimustele: Professional tasuta",
-          "freeProfessionalNote": "Tasuta seni, kuni vastad tingimustele, korraga 12 kuuks, pikendatav. Vastavust võidakse hiljem kontrollida.",
+          "freeProfessionalNote": "Tasuta seni, kuni vastad tingimustele, korraga 12 kuuks, pikendatav. Sinu vastused kinnitatakse registreerumisel.",
           "includes": "Sisaldab",
           "why": "Miks see pakett",
-          "assumes": "Eeldusel: {{cpus}} CPU-d, {{users}}, {{repositories}}.",
           "edit": "Muuda",
           "usersOne": "1 kasutaja",
           "usersMany": "{{n}} kasutajat",
           "reposOne": "1 hoidla",
           "reposMany": "{{n}} hoidlat",
-          "heading": "Sinu pakett",
+          "empty": "Hinnangu nägemiseks vali oma organisatsiooni suurus.",
+          "estimate": "Meie hinnang: {{plan}}",
+          "assumed": "Eeldasime järgmist: {{users}}, {{repositories}}, {{size}}, korraga seadistab servereid {{machines}}, protsessoreid masina kohta {{cpus}}. Need on sinu suurusega meeskonna tüüpilised näitajad, mitte sinu enda mõõtmised.",
+          "machinesOne": "1 masin",
+          "machinesMany": "{{n}} masinat",
           "loading": "Arvutan"
         },
         "terms": {
@@ -2645,11 +2703,14 @@
           },
           "repositories": {
             "label": "Hoidlad",
-            "tip": "Mitu algset hoidlat pakett katab. Harud ja koopiad on tasuta ega lähe kunagi arvesse."
+            "tip": "Üks rakendus koos andmete ja seadetega, hoitud ühes krüptitud kettatõmmises. Veebipood koos andmebaasi ja üles laaditud failidega on üks hoidla. Koopiaid arvesse ei võeta. See ei ole git-hoidla.",
+            "example": "nt veebipood koos andmebaasiga = 1 hoidla",
+            "caption": "Kopeeri, varunda ja teisalda ühe tervikuna"
           },
           "repoSize": {
             "label": "Suurim hoidla",
-            "tip": "Suurim üksik hoidla, mida pakett mahutab. Suurem andmemaht vajab kõrgemat paketti."
+            "tip": "Suurim üksik hoidla, mida pakett mahutab. Suurem andmemaht vajab kõrgemat paketti.",
+            "example": "nt veebipoe rakendus, andmebaas ja failid kokku"
           },
           "setups": {
             "label": "Serverite seadistusi kuus",
@@ -2742,6 +2803,10 @@
           "byoAiKey": {
             "label": "Sinu AI-võti",
             "tip": "Kasuta oma võtit, mille oled saanud teenusest Anthropic, OpenAI, Gemini, Mistral, DeepSeek või OpenRouter, AI-lüüsist või LiteLLM-ist. Rediacc ei näe võtit kunagi ega võta selle kasutamise eest tasu."
+          },
+          "checkpoints": {
+            "label": "Kontrollpunktid (rdc repo commit)",
+            "tip": "Kontrollpunkt salvestab kogu rakenduse (rakendus, andmebaas, failid), nii et sina või AI-agent näete, mis muutus, ja saate uuel koopial tagasi minna. Kontrollpunkte hoidlate piirangu hulka ei arvestata."
           }
         },
         "values": {
@@ -2794,7 +2859,9 @@
           "anyS3": "Mis tahes S3-ühilduv bucket, mahtu ei mõõdeta",
           "keyConsole": "Konsoolis ja AI-agentides",
           "keyLocal": "Kohalikus rdc mcp serveris ja CLI-s",
-          "noRediaccCharge": "Rediacc ei võta kasutamise eest tasu"
+          "noRediaccCharge": "Rediacc ei võta kasutamise eest tasu",
+          "checkpointFreeLicense": "Igaüks kasutab ühte tasuta litsentsi ({{perMachine}} masina kohta)",
+          "checkpointSetup": "Sisaldub; igaüks kasutab ühe serveri seadistuse"
         },
         "bestForTip": "Kellele iga pakett kõige paremini sobib. Igaüks võib valida mis tahes paketi, mille piirangud sobivad.",
         "trustLine": {
@@ -4608,6 +4675,22 @@
           "references": "Sellel saidil ei ole veel ühtegi klienti nimetatud.",
           "exit": "Vaikesalvestusel on iga rakenduse andmed üks LUKS-kettapilt, Linuxi standardne kettakrüpteering, mida avatakse standardse tööriistaga cryptsetup."
         }
+      }
+    },
+    "solutionsIndex": {
+      "meta": {
+        "title": "Kõik lahendused | Rediacc",
+        "description": "Kõik Rediacci lahendused probleemi järgi: arenduskeskkonnad, lunavarast ellujäämine, kontrollitud varukoopiad, mitmepilv, krüpteerimise kontroll ja ennetav kaitse.",
+        "keywords": "Rediacci lahendused, arenduskeskkonnad, lunavarast taastumine, kontrollitud varukoopiad, mitmepilv, krüpteerimine, ennetav kaitse"
+      },
+      "hero": {
+        "title": "Kõik lahendused"
+      }
+    },
+    "getStarted": {
+      "meta": {
+        "title": "Alusta Rediacciga | Tasuta konto või CLI",
+        "description": "Kaks tasuta viisi alustada: loo konto, et saada töölaud, litsentsid, varunduse salvestuskohad, brauserikonsool ja AI-vestlus, või paigalda CLI ilma kontota."
       }
     },
     "serviceLevelAgreement": {

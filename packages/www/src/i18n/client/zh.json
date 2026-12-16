@@ -6,9 +6,7 @@
     "close": "关闭",
     "logoAlt": "Rediacc - 基础设施自动化平台",
     "buttons": {
-      "close": "关闭",
-      "learnMore": "了解更多",
-      "getStarted": "立即开始"
+      "close": "关闭"
     },
     "search": {
       "placeholder": "搜索文档、解决方案、功能...",
@@ -74,16 +72,6 @@
     "close": "关闭",
     "errorRequiredFields": "请填写您的姓名、电子邮箱和留言。"
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "教程",
-      "guides": "指南",
-      "concepts": "概念",
-      "reference": "参考",
-      "useCases": "使用场景",
-      "legal": "法律合规"
-    }
-  },
   "footer": {
     "columns": {
       "product": "产品",
@@ -121,62 +109,13 @@
     }
   },
   "navigation": {
-    "moreOptions": "更多选项",
-    "home": "首页",
     "blog": "博客",
-    "docs": "文档",
     "contact": "联系我们",
-    "downloads": "下载",
-    "install": "安装",
-    "pricing": "定价",
-    "toggleMenu": "切换菜单",
-    "search": "搜索",
-    "selectLanguage": "选择语言",
-    "languageSelectionMenu": "语言选择菜单",
-    "login": "登录",
+    "docs": "文档",
     "footerNavigation": "站点导航",
-    "roiCalculator": "ROI 计算器",
-    "solutions": "解决方案",
-    "disasterRecovery": "灾难恢复",
-    "viewAllSolutions": "查看所有解决方案",
-    "builtForYourRole": "为您的角色打造",
-    "builtForYou": "为您打造",
-    "forDevops": "面向DevOps工程师",
-    "forCtos": "面向CTO",
-    "forCeos": "面向CEO和创始人",
-    "partners": "合作伙伴",
-    "personas": {
-      "devops": {
-        "tagline": "更快交付。即时恢复。安心入眠。",
-        "cta": "了解工作原理"
-      },
-      "cto": {
-        "tagline": "更换服务商时无需转换数据。在备用机器上演练恢复。",
-        "cta": "预约演示"
-      },
-      "ceo": {
-        "tagline": "可预测的成本。零供应商锁定。",
-        "cta": "查看定价"
-      },
-      "ai-agent": {
-        "tagline": "CLI优先。JSON输出。原生Agent支持。",
-        "cta": "查看文档"
-      }
-    },
-    "forAiAgents": "面向AI Agent",
-    "account": "账户",
-    "learn": "学习",
-    "browseAllDocs": "浏览全部文档",
-    "ai": "AI",
-    "industries": {
-      "label": "行业",
-      "overview": "全部行业",
-      "sectors": {
-        "publicSector": "公共部门",
-        "healthcare": "医院与诊所",
-        "financialServices": "银行与金融服务"
-      }
-    }
+    "home": "首页",
+    "search": "搜索",
+    "selectLanguage": "选择语言"
   },
   "newsletter": {
     "title": "通讯",
@@ -239,111 +178,6 @@
         "disclaimer": "仅一封邮件，不加入营销列表，一键退订。",
         "closeLabel": "关闭",
         "errorRequiredEmail": "请填写您的电子邮箱。"
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "几秒内克隆生产环境"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "停止为闲置环境付费"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "在生产环境的运行副本上调试"
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "在每次 CI 运行中分叉生产环境"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "被入侵的服务器无法删除备份，删除默认要等待 7 天"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "迁移数据，零风险"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "从最新备份找回整套环境"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "线上应用更新之前，先在副本上试一试"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "按您的策略要求的时长保留备份"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "一个云宕机时，在另一个云上恢复。"
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "在需要之前测试你的故障转移"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "在需要之前，先证明备份可以恢复"
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "在攻击者到来之前修复漏洞"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "克隆生产环境。攻击副本。"
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "每个仓库用各自的密钥上锁"
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "用新的安全公告检查每个应用，而不是一年一次"
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "记录每一次变更的日志，任何被改动的行都会暴露"
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "密钥在您手中，服务器由您选择，运营商在欧盟"
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "约一分钟内恢复到攻击之前"
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "克隆或迁移正在运行的 Kubernetes 集群"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "一条命令，把运行中的应用迁到另一家服务商"
-        }
       }
     }
   },
@@ -370,16 +204,6 @@
       "invalid": "请输入公司域名，例如 company.com。",
       "miss": "未找到该域名对应的公司登录入口，请改为选择区域。",
       "error": "查询暂时不可用，请改为选择区域。"
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "勒索危机应对",
-      "multi-cloud": "多云架构",
-      "backups": "可靠备份",
-      "encryption": "加密控制",
-      "dev-env": "开发环境",
-      "defense": "主动防御"
     }
   },
   "video": {

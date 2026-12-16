@@ -44,8 +44,7 @@
       "zoomOut": "缩小"
     },
     "buttons": {
-      "close": "关闭",
-      "getStarted": "立即开始"
+      "close": "关闭"
     },
     "close": "关闭",
     "logoAlt": "Rediacc - 基础设施自动化平台",
@@ -252,7 +251,6 @@
     }
   },
   "navigation": {
-    "account": "账户",
     "blog": "博客",
     "browseAllDocs": "浏览全部文档",
     "ai": "AI",
@@ -265,8 +263,33 @@
         "financialServices": "银行与金融服务"
       }
     },
+    "getStarted": "开始使用",
+    "dashboard": "仪表板",
+    "resources": "资源",
+    "back": "返回",
+    "seeAllSolutions": "查看全部解决方案",
+    "whyNow": "为何是现在",
+    "findPartner": "查找合作伙伴",
+    "groups": {
+      "byRole": "按角色",
+      "byIndustry": "按行业",
+      "read": "阅读",
+      "getTheTool": "获取工具"
+    },
+    "getStartedMenu": {
+      "accountLine": "仪表板、许可证、备份存储、浏览器控制台、AI 聊天",
+      "installCli": "安装 CLI",
+      "installLine": "无需账户，免费许可证"
+    },
+    "resourcesMenu": {
+      "tutorials": "循序渐进，从第一台服务器到一次恢复",
+      "guides": "CLI、门户和 AI 代理的任务指南",
+      "concepts": "存储、加密和执行器的工作原理",
+      "reference": "命令、JSON 输出、限制和端口",
+      "useCases": "真实场景，从升级到停电恢复",
+      "nis2": "NIS2 概要"
+    },
     "builtForYou": "为您打造",
-    "builtForYourRole": "为您的角色打造",
     "contact": "联系我们",
     "disasterRecovery": "灾难恢复",
     "docs": "文档",
@@ -279,25 +302,19 @@
     "home": "首页",
     "install": "安装",
     "languageSelectionMenu": "语言选择菜单",
-    "learn": "学习",
     "login": "登录",
-    "moreOptions": "更多选项",
     "partners": "合作伙伴",
     "personas": {
       "ai-agent": {
-        "cta": "查看文档",
         "tagline": "CLI优先。JSON输出。原生Agent支持。"
       },
       "ceo": {
-        "cta": "查看定价",
         "tagline": "可预测的成本。零供应商锁定。"
       },
       "cto": {
-        "cta": "预约演示",
         "tagline": "更换服务商时无需转换数据。在备用机器上演练恢复。"
       },
       "devops": {
-        "cta": "了解工作原理",
         "tagline": "更快交付。即时恢复。安心入眠。"
       }
     },
@@ -2405,39 +2422,31 @@
     },
     "pricing": {
       "calculator": {
-        "description": "回答几个问题，即可看到方案、限额和价格。在你申请报价之前，不会保存任何内容。",
+        "description": "回答两个问题，即可得到包含方案、限额和价格的估算。在你申请报价之前，不会保存任何内容。",
         "fields": {
           "cpus": "最大一台机器的逻辑 CPU 数",
-          "kind": "给谁用？",
-          "licenses": "浮动许可证数量（同时在配置的机器）",
+          "licenses": "同时部署服务器的机器数",
           "repositories": "仓库数",
-          "setups": "每月服务器设置次数",
           "term": "期限",
+          "licensesTip": "大多数团队只需 1 到 2 台；这不是你的服务器总数。每台正在部署或变更服务器的机器占用一个浮动许可证，完成后自动释放。",
+          "cpusTip": "逻辑 CPU 数等于核心数乘以线程数，可用 nproc 命令查看。典型的云服务器有 2 到 16 个。",
           "users": "用户数"
         },
         "heading": "估算价格",
-        "kinds": {
-          "education": "教育机构",
-          "individual": "个人",
-          "noncommercial": "非商业项目",
-          "organization": "组织",
-          "oss": "开源项目"
-        },
+        "kinds": {},
         "limits": {
           "cpus": "每台机器的 CPU 数",
           "repositories": "仓库数",
           "setups": "每月服务器设置次数",
           "unlimited": "不限",
           "fairUse": "合理使用：每个网络每 {{hours}} 小时可获取 {{n}} 个新许可证",
+          "size": "单个仓库上限",
+          "sizeUpTo": "最多 {{gb}} GB",
+          "sizeQuoted": "按报价约定",
+          "perLicense": "每个许可证 {{per}}（共 {{total}}）",
           "users": "用户数"
         },
-        "org": {
-          "founded": "成立不足 5 年",
-          "government": "政府机构",
-          "raised": "累计融资不超过 500 万美元",
-          "revenue": "最近 12 个月营收加融资不足 50 万美元",
-          "staff": "不足 50 人（含外包人员）"
-        },
+        "org": {},
         "quote": {
           "captcha": "请先完成安全验证。",
           "consentShare": "把这份报价和我的联系方式分享给一家服务我所在地区的认证合作伙伴，以便对方向我发送报价。",
@@ -2448,49 +2457,18 @@
           "working": "正在准备报价"
         },
         "termSave": "节省 {{pct}}%",
-        "stepper": {
-          "decrease": "减少一个许可证",
-          "increase": "增加一个许可证"
-        },
-        "qualify": {
-          "summary": "能免费使用吗？",
-          "intro": "Professional 对个人、教育、非商业和开源项目免费，也对员工少于 50 人、营收加融资低于 500,000 美元的组织免费。",
-          "orgHint": "如果是组织，请勾选符合的选项："
-        },
+        "stepper": {},
+        "qualify": {},
         "more": {
-          "summary": "更多详情"
+          "summary": "更多详情",
+          "yours": "你的数字"
         },
         "reasons": {
-          "account": {
-            "machines": "你需要同时使用 {{needed}} 台机器；免费许可证每个网络每 {{hours}} 小时只能获取 {{allowed}} 个新许可证。",
-            "users": "你需要 {{needed}} 名用户；免费许可证仅供一人使用。",
-            "repositories": "你需要 {{needed}} 个仓库；免费许可证每台机器最多支持 {{perMachine}} 个。"
-          },
-          "limit": {
-            "machines": "你需要 {{needed}} 个许可证；{{plan}} 最多支持 {{allowed}} 个。",
-            "users": "你需要 {{needed}} 名用户；{{plan}} 最多支持 {{allowed}} 名。",
-            "repositories": "你需要 {{needed}} 个仓库；{{plan}} 最多支持 {{allowed}} 个。",
-            "cpus": "你最大的机器有 {{needed}} 个 CPU；{{plan}} 最多支持 {{allowed}} 个。",
-            "setups": "你每月需要 {{needed}} 次服务器设置；{{plan}} 最多支持 {{allowed}} 次。"
-          },
-          "limitOne": {
-            "machines": "你需要 {{needed}} 个许可证；{{plan}} 只支持一台机器。",
-            "users": "你需要 {{needed}} 名用户；{{plan}} 仅供一名用户使用。",
-            "repositories": "你需要 {{needed}} 个仓库；{{plan}} 只支持一个。"
-          },
-          "notEligible": {
-            "unspecified": "符合条件即可免费使用 Professional：请选择使用对象以进行核查。",
-            "government": "政府机构不能免费使用 Professional。",
-            "staff": "员工少于 50 人的组织可免费使用 Professional：如符合，请勾选该项。",
-            "revenue": "营收加融资低于 500,000 美元的组织可免费使用 Professional：如符合，请勾选该项。"
-          },
-          "qualify": {
-            "individual": "你符合条件：个人可免费使用 Professional。",
-            "noncommercial": "你符合条件：非商业项目可免费使用 Professional。",
-            "education": "你符合条件：教育用途可免费使用 Professional。",
-            "oss": "你符合条件：开源项目可免费使用 Professional。",
-            "organization": "你符合条件：员工少于 50 人、营收加融资低于 500,000 美元的组织可免费使用 Professional。"
-          },
+          "account": {},
+          "limit": {},
+          "limitOne": {},
+          "notEligible": {},
+          "qualify": {},
           "enterpriseMinimum": "Enterprise 起订 {{allowed}} 个许可证；估算价格按该最低数量计算。"
         },
         "cta": {
@@ -2498,8 +2476,7 @@
           "request": "申请合作伙伴报价",
           "buyDirect": "在账户中直接购买",
           "createAccount": "创建免费账户",
-          "installCli": "安装 CLI",
-          "startup": "申请初创企业扶持计划"
+          "installCli": "安装 CLI"
         },
         "offer": {
           "recap": "{{plan}}，{{licenses}}，{{term}}：{{price}}",
@@ -2520,6 +2497,86 @@
         "bar": {
           "details": "详情"
         },
+        "band": {
+          "legend": "你的组织有多大？",
+          "options": {
+            "solo": "只有我",
+            "micro": "2-10 人",
+            "small": "11-49 人",
+            "medium": "50-250 人",
+            "large": "250 人以上"
+          },
+          "special": "教育、开源或非商业用途？Professional 免费。"
+        },
+        "size": {
+          "legend": "你目前最大的应用连同数据库和文件有多大？",
+          "help": "可用 du 或数据库的容量查询来确认，并为增长留出余量。",
+          "options": {
+            "under10": "10 GB 以下",
+            "upto100": "10 至 100 GB",
+            "upto1t": "100 GB 至 1 TB",
+            "over1t": "1 TB 以上",
+            "unsure": "不确定"
+          },
+          "kindLegend": "这是什么类型的应用？",
+          "kinds": {
+            "files": "文件和媒体",
+            "erp": "ERP 或财务",
+            "analytics": "分析或日志",
+            "other": "其他"
+          },
+          "phrase": {
+            "none": "最大应用不限大小",
+            "under10": "最大应用不足 10 GB",
+            "upto100": "最大应用不超过 100 GB",
+            "upto1t": "最大应用不超过 500 GB",
+            "over1t": "最大应用超过 1 TB"
+          },
+          "assumedKind": {
+            "files": "最大应用不超过 500 GB（按文件和媒体类应用估计）",
+            "erp": "最大应用不超过 100 GB（按 ERP 或财务类应用估计）",
+            "analytics": "最大应用不超过 500 GB（按分析或日志类应用估计）",
+            "other": "最大应用不超过 100 GB（估计值）"
+          }
+        },
+        "eligibility": {
+          "revenue": "最近 12 个月营收加融资低于 500,000 美元，且不是政府机构？",
+          "yes": "是",
+          "no": "否",
+          "startup": "成立不足 5 年且融资不超过 500 万美元？24 个月内享 50% 折扣。",
+          "apply": "提交申请",
+          "confirmed": "你的回答会在注册时确认。"
+        },
+        "why": {
+          "cheaper": "如果{{conditions}}，{{plan}} 就够用。",
+          "beyondFree": "你的数字超出了 Professional（符合条件可免费）的覆盖范围：1 台机器同时部署服务器、10 名用户、25 个仓库，每个应用 100 GB。",
+          "headroom": "{{plan}} 可以覆盖以上全部。如果{{conditions}}，你就需要 {{next}}。",
+          "and": "并且",
+          "or": "或",
+          "sizeBusiness": "不超过 500 GB 适合 Business；更大则按报价约定。",
+          "qualifySolo": "Professional 对个人免费。",
+          "qualifyOrg": "Professional 对员工少于 50 人、营收加融资低于 500,000 美元的组织免费。",
+          "qualifySpecial": "Professional 对教育、开源和非商业用途免费。",
+          "cond": {
+            "size": "最大应用保持在 {{n}} GB 以内",
+            "users": "需要访问的人不超过 {{n}} 名",
+            "repositories": "仓库不超过 {{n}} 个",
+            "machines": "同时部署服务器的机器不超过 {{n}} 台",
+            "cpus": "每台机器的 CPU 不超过 {{n}} 个",
+            "setups": "每月服务器设置不超过 {{n}} 次",
+            "usersOne": "只有一人需要访问",
+            "machinesOne": "只有一台机器同时部署服务器"
+          },
+          "grow": {
+            "size": "任一应用超过 {{n}} GB",
+            "users": "需要访问的人超过 {{n}} 名",
+            "repositories": "需要的仓库超过 {{n}} 个"
+          },
+          "needMoreSolo": "需要更多？Professional 对个人免费：10 名用户、25 个仓库、100 GB。",
+          "needMoreOrg": "需要更多？Professional 对员工少于 50 人、营收加融资低于 500,000 美元的组织免费：10 名用户、25 个仓库、100 GB。",
+          "needMoreSpecial": "需要更多？Professional 对教育、开源和非商业用途免费：10 名用户、25 个仓库、100 GB。",
+          "freeProWouldNotFit": "免费 Professional 最多支持 10 个用户、25 个仓库、100 GB，以及一台同时部署服务器的机器，因此不适合这里的情况。"
+        },
         "result": {
           "customEstimate": "按标价约每年 {{price}}",
           "error": "暂时无法估算，请稍后再试。",
@@ -2533,21 +2590,22 @@
           "breakdownMonthly": "每个许可证每月 {{perLicense}}",
           "saving": "与按月付费相比，每年节省 {{amount}}",
           "savingHint": "按年付费，节省 {{pct}}%",
-          "startupNote": "初创企业扶持计划：前 {{months}} 个月享 {{pct}}% 折扣，之后按标价收费",
-          "listPrice": "标价",
           "freeLicense": "{{price}}，无需注册",
           "freeAccount": "{{price}}，无需付款信息",
           "freeProfessional": "{{price}}，你符合免费使用 Professional 的条件",
-          "freeProfessionalNote": "符合条件期间免费，每次 12 个月，可续期。资格可能会在之后接受核查。",
+          "freeProfessionalNote": "符合条件期间免费，每次 12 个月，可续期。你的回答会在注册时确认。",
           "includes": "包含",
           "why": "为什么是这个方案",
-          "assumes": "按 {{cpus}} 个 CPU、{{users}}、{{repositories}} 估算。",
           "edit": "修改",
           "usersOne": "1 名用户",
           "usersMany": "{{n}} 名用户",
           "reposOne": "1 个仓库",
           "reposMany": "{{n}} 个仓库",
-          "heading": "你的方案",
+          "empty": "选择你的组织规模，即可查看估算。",
+          "estimate": "我们的估算：{{plan}}",
+          "assumed": "我们假设：{{users}}，{{repositories}}，{{size}}，{{machines}}同时部署服务器，每台机器 {{cpus}} 个 CPU。这些是与你规模相当的团队的典型数字，并非对你的实际测量。",
+          "machinesOne": "1 台机器",
+          "machinesMany": "{{n}} 台机器",
           "loading": "正在计算"
         },
         "terms": {
@@ -2627,11 +2685,14 @@
           },
           "repositories": {
             "label": "仓库",
-            "tip": "方案涵盖的原始仓库数量。分叉和副本免费，从不计数。"
+            "tip": "一个应用连同其数据和设置，保存在一个加密磁盘镜像中。一个网店连同其数据库和上传的文件就是一个仓库。副本不计数。这不是 git 仓库。",
+            "example": "例如：一个网店连同其数据库 = 1 个仓库",
+            "caption": "作为一个整体复制、备份和迁移"
           },
           "repoSize": {
             "label": "单个仓库上限",
-            "tip": "方案可容纳的最大单个仓库。数据更大需要更高的方案。"
+            "tip": "方案可容纳的最大单个仓库。数据更大需要更高的方案。",
+            "example": "例如：网店的应用、数据库和文件合计"
           },
           "setups": {
             "label": "每月服务器部署次数",
@@ -2724,6 +2785,10 @@
           "byoAiKey": {
             "label": "你的 AI 密钥",
             "tip": "使用你自己的 Anthropic、OpenAI、Gemini、Mistral、DeepSeek、OpenRouter、AI 网关或 LiteLLM 密钥。Rediacc 永远看不到该密钥，也不对其使用收取任何费用。"
+          },
+          "checkpoints": {
+            "label": "检查点（rdc repo commit）",
+            "tip": "检查点保存整个应用（应用、数据库、文件），让你或 AI 代理能看到发生了哪些变化，并在新副本上回到之前的状态。检查点不计入仓库限额。"
           }
         },
         "values": {
@@ -2776,7 +2841,9 @@
           "anyS3": "任意 S3 兼容存储桶，从不计量",
           "keyConsole": "用于控制台和 AI 代理",
           "keyLocal": "用于本地 rdc mcp 和 CLI",
-          "noRediaccCharge": "Rediacc 不收取使用费"
+          "noRediaccCharge": "Rediacc 不收取使用费",
+          "checkpointFreeLicense": "每个占用一个免费许可证（每台机器 {{perMachine}} 个）",
+          "checkpointSetup": "包含；每个占用一次服务器部署"
         },
         "bestForTip": "各方案最适合的用户。只要限制合适，任何人都可以选择任何方案。",
         "trustLine": {
@@ -4553,6 +4620,22 @@
           "references": "本网站目前尚未列出任何客户名称。",
           "exit": "在默认存储上，每个应用的数据是一个 LUKS 磁盘映像（标准的 Linux 磁盘加密），可用标准的 cryptsetup 工具打开。"
         }
+      }
+    },
+    "solutionsIndex": {
+      "meta": {
+        "title": "全部解决方案 | Rediacc",
+        "description": "按问题浏览 Rediacc 的全部解决方案：开发环境、勒索软件生存、经过验证的备份、多云、加密控制和预防性防御。",
+        "keywords": "Rediacc 解决方案, 开发环境, 勒索软件恢复, 经过验证的备份, 多云, 加密, 预防性防御"
+      },
+      "hero": {
+        "title": "全部解决方案"
+      }
+    },
+    "getStarted": {
+      "meta": {
+        "title": "开始使用 Rediacc | 免费账户或 CLI",
+        "description": "两种免费的入门方式：创建账户，使用仪表板、许可证、备份存储、浏览器控制台和 AI 聊天；或无需账户，直接安装 CLI。"
       }
     },
     "serviceLevelAgreement": {

@@ -6,9 +6,7 @@
     "close": "Kapat",
     "logoAlt": "Rediacc - Altyapı Otomasyon Platformu",
     "buttons": {
-      "close": "Kapat",
-      "learnMore": "Daha Fazla Bilgi",
-      "getStarted": "Başlayın"
+      "close": "Kapat"
     },
     "search": {
       "placeholder": "Belgeleri, çözümleri, özellikleri arayın...",
@@ -74,16 +72,6 @@
     "close": "Kapat",
     "errorRequiredFields": "Lütfen adınızı, e-posta adresinizi ve mesajınızı girin."
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "Öğreticiler",
-      "guides": "Kılavuzlar",
-      "concepts": "Kavramlar",
-      "reference": "Başvuru",
-      "useCases": "Kullanım Senaryoları",
-      "legal": "Yasal"
-    }
-  },
   "footer": {
     "columns": {
       "product": "Ürün",
@@ -121,62 +109,13 @@
     }
   },
   "navigation": {
-    "moreOptions": "Diğer seçenekler",
-    "home": "Ana Sayfa",
     "blog": "Blog",
-    "docs": "Dokümanlar",
     "contact": "İletişim",
-    "downloads": "İndirmeler",
-    "install": "Yükle",
-    "pricing": "Fiyatlandırma",
-    "toggleMenu": "Menüyü değiştir",
-    "search": "Ara",
-    "selectLanguage": "Dil seçin",
-    "languageSelectionMenu": "Dil seçim menüsü",
-    "login": "Giriş",
+    "docs": "Dokümanlar",
     "footerNavigation": "Site gezintisi",
-    "roiCalculator": "ROI Hesaplayıcı",
-    "solutions": "Çözümler",
-    "disasterRecovery": "Felaket Kurtarma",
-    "viewAllSolutions": "Tüm Çözümleri Görüntüle",
-    "builtForYourRole": "Rolünüze özel",
-    "builtForYou": "Size özel",
-    "forDevops": "DevOps mühendisleri için",
-    "forCtos": "CTO'lar için",
-    "forCeos": "CEO'lar ve kurucular için",
-    "partners": "Ortaklar",
-    "personas": {
-      "devops": {
-        "tagline": "Daha hızlı gönderin. Anında kurtarın. Rahat uyuyun.",
-        "cta": "Nasıl çalıştığını görün"
-      },
-      "cto": {
-        "tagline": "Verilerinizi dönüştürmeden sağlayıcı değiştirin. Geri yüklemeleri yedek bir makinede deneyin.",
-        "cta": "Demo planlayın"
-      },
-      "ceo": {
-        "tagline": "Öngörülebilir maliyetler. Sıfır tedarikçi bağımlılığı.",
-        "cta": "Fiyatları görün"
-      },
-      "ai-agent": {
-        "tagline": "CLI öncelikli. JSON çıktısı. Agent uyumlu.",
-        "cta": "Belgeleri Görün"
-      }
-    },
-    "forAiAgents": "Yapay Zeka Ajanları İçin",
-    "account": "Hesap",
-    "learn": "Öğrenme",
-    "browseAllDocs": "Tüm dokümanları görüntüle",
-    "ai": "AI",
-    "industries": {
-      "label": "Sektörler",
-      "overview": "Tüm sektörler",
-      "sectors": {
-        "publicSector": "Kamu sektörü",
-        "healthcare": "Hastaneler ve klinikler",
-        "financialServices": "Bankalar ve finansal hizmetler"
-      }
-    }
+    "home": "Ana Sayfa",
+    "search": "Ara",
+    "selectLanguage": "Dil seçin"
   },
   "newsletter": {
     "title": "Haberler",
@@ -239,111 +178,6 @@
         "disclaimer": "Tek e-posta. Pazarlama listesi yok. Tek tıkla abonelik iptali.",
         "closeLabel": "Kapat",
         "errorRequiredEmail": "Lütfen e-posta adresinizi girin."
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "Üretimi saniyeler içinde klonlayın"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "Boşta kalan ortamlar için ödeme yapmayı durdurun"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "Üretimin çalışan bir kopyasında hata ayıklayın"
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "Her CI çalıştırmasında üretimi fork'layın"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "Ele geçirilen bir sunucu yedekleri silemez ve silme işlemi varsayılan olarak 7 gün bekler"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "Veri kaybı riskine girmeden göç yapın"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "Tüm kurulumu son yedekten geri alın"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "Bir güncellemeyi canlı uygulama almadan önce bir kopyada deneyin"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "Yedekleri politikanızın dediği süre kadar saklayın"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "Bir bulut çöktüğünde, bir başkasında geri yükleyin."
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "Yük devretmenizi ihtiyacınız olmadan önce test edin"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "Bir yedeğin geri yüklendiğini, ihtiyaç duymadan önce kanıtlayın"
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "Saldırganlar gelmeden güvenlik açıklarını düzeltin"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "Canlı ortamı klonlayın. Kopyaya saldırın."
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "Her depo kendi anahtarıyla kilitli"
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "Her uygulamayı yılda bir kez değil, yeni güvenlik uyarılarına karşı kontrol edin"
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "Her değişikliğin günlüğü, düzenlenen her satır ortada"
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "Anahtarlar sizde, sunucuları siz seçersiniz, işletmeci AB'den"
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "Saldırıdan öncesine yaklaşık bir dakikada geri yükleyin"
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "Çalışan bir Kubernetes cluster'ını fork'layın veya taşıyın"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "Çalışan bir uygulamayı tek komutla başka bir sağlayıcıya taşıyın"
-        }
       }
     }
   },
@@ -370,16 +204,6 @@
       "invalid": "company.com gibi bir şirket alan adı girin.",
       "miss": "Bu alan adı için şirket girişi bulunamadı. Bunun yerine bir bölge seçin.",
       "error": "Arama şu anda kullanılamıyor. Bunun yerine bir bölge seçin."
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "Fidye Yazılımından Kurtulma",
-      "multi-cloud": "Çoklu Bulut",
-      "backups": "Doğrulanmış Yedeklemeler",
-      "encryption": "Şifreleme Kontrolü",
-      "dev-env": "Dev Ortamları",
-      "defense": "Proaktif Savunma"
     }
   },
   "video": {

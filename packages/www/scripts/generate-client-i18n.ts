@@ -71,8 +71,6 @@ type BundleName = keyof typeof BUNDLES;
  * here and smoke-checked below:
  *   client
  *     contactModal.subjects.${s}                       ContactModal, ContactForm
- *     navigation.${titleKey}                           PersonaMegaMenu
- *     pages.solutionPages.${contentKey}.hero.title     MegaMenu, Sidebar
  *   client-route
  *     hero.install.tabs.${key}                         InstallMethods, DownloadsList
  *     pages.downloads.architectures.${file.arch}       DownloadsList
@@ -89,18 +87,22 @@ const CLIENT_KEY_PATHS: Record<BundleName, readonly string[]> = {
     'captchaRetry',
     'common',
     'contactModal',
-    // LearnMenu renders the six docs categories by their translated LABEL while routing on the English identifier. It is a client island, so without this the panel shipped "documentation.categories.tutorials" as visible text -- caught in the browser, not by the type checker, because an unresolved t() key is a perfectly valid string.
-    'documentation.categories',
     'footer',
-    'navigation',
+    // Only the navigation labels an island still renders (Footer, SearchModal, TutorialVideoPlayer). The header is
+    // server-rendered HTML since 2026-12-16 (components/nav/SiteNav.astro), so its menu copy never ships here.
+    'navigation.blog',
+    'navigation.contact',
+    'navigation.docs',
+    'navigation.footerNavigation',
+    'navigation.home',
+    'navigation.search',
+    'navigation.selectLanguage',
     'newsletter',
     // The savings calculator's contact-sales line above 40 servers, rendered by SPRoiCalculator through useTranslation.
     'pages.pricing.finalCta.buttons.talkToSales',
     'pages.solutionPages.leadMagnetButton',
     'pages.solutionPages.leadMagnetModal',
-    'pages.solutionPages.*.hero.title',
     'regionPicker',
-    'solutions.categories',
     // The tutorial player's chapters track label, read by TutorialVideoPlayer through useTranslation. Video.js's own control strings come from its shipped locale packs, not from here.
     'video.player',
   ],

@@ -16,8 +16,10 @@
  * mirrored in SERVICE_TERMS below with the path each one comes from.
  */
 import { CREDIT_USD } from '@rediacc/shared/ai-credits';
-import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
+import type { FeatureFlags, PlanCode } from '@rediacc/shared/subscription';
 import {
+  getPerLicenceDimensions,
+  getPlanBaseLimits,
   LARGE_MACHINE_PASS,
   MACHINE_AUTO_RELEASE_HOURS,
   PLAN_BACKUP_KEEP_WITHIN,
@@ -27,22 +29,15 @@ import {
   PLAN_FEATURES,
   PLAN_METADATA,
   SUBSCRIPTION_CONFIG,
-  getPerLicenceDimensions,
-  getPlanBaseLimits,
 } from '@rediacc/shared/subscription/constants';
+import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
-import type { FeatureFlags, PlanCode } from '@rediacc/shared/subscription';
 
 const GIB = 1024 ** 3;
 
 /** A column of the table: a plan code on a pricing basis. */
 export type ColumnId =
-  | 'free'
-  | 'community'
-  | 'professionalFree'
-  | 'professional'
-  | 'business'
-  | 'enterprise';
+  'free' | 'community' | 'professionalFree' | 'professional' | 'business' | 'enterprise';
 
 interface ColumnDef {
   code: PlanCode;
@@ -155,6 +150,7 @@ export type RowId =
   | 'auditLog'
   | 'cpus'
   | 'passes'
+  | 'checkpoints'
   | 'destinations'
   | 'forensics'
   | 'retention'
@@ -173,7 +169,16 @@ export type RowId =
 /** The fold's sections and their rows, before the staircase order. */
 export type FoldSection = 'usage' | 'byo' | 'backup' | 'console' | 'access' | 'service';
 const FOLD_SECTION_ROWS: Readonly<Record<FoldSection, readonly RowId[]>> = {
-  usage: ['machines', 'repositories', 'repoSize', 'setups', 'users', 'cpus', 'passes'],
+  usage: [
+    'machines',
+    'repositories',
+    'repoSize',
+    'setups',
+    'checkpoints',
+    'users',
+    'cpus',
+    'passes',
+  ],
   // Bring your own: what the customer supplies and Rediacc never meters or charges for.
   byo: ['byoServers', 'byoGpu', 'byoBackup', 'byoAiKey', 'orgSso'],
   backup: ['backupStorage', 'destinations', 'retention', 'window', 'forensics'],
@@ -199,22 +204,6 @@ export function firstTier(row: RowId): number {
   return i === -1 ? FOLD_COLUMNS.length : i;
 }
 
-/**
- * The fold's sections in staircase order: inside each section a row sorts by the first tier
- * that has it, so the marks step down and to the right. The sort is stable, so rows that start
- * on the same tier keep the order above.
- */
-const staircase = (rows: readonly RowId[]): readonly RowId[] =>
-  [...rows].sort((a, b) => firstTier(a) - firstTier(b));
-export const FOLD_SECTIONS: Readonly<Record<FoldSection, readonly RowId[]>> = {
-  usage: staircase(FOLD_SECTION_ROWS.usage),
-  byo: staircase(FOLD_SECTION_ROWS.byo),
-  backup: staircase(FOLD_SECTION_ROWS.backup),
-  console: staircase(FOLD_SECTION_ROWS.console),
-  access: staircase(FOLD_SECTION_ROWS.access),
-  service: staircase(FOLD_SECTION_ROWS.service),
-};
-
 /** A cell as a language-free fact. `lines` stacks several facts in one cell. */
 export type Fact =
   | { kind: 'count'; n: number; perLicense?: boolean }
@@ -233,6 +222,8 @@ export type Fact =
   | { kind: 'freeRepositories'; perMachine: number; repoSizeGb: number }
   | { kind: 'fairUse' }
   | { kind: 'noAccountNeeded' }
+  | { kind: 'checkpointFreeLicense'; perMachine: number }
+  | { kind: 'checkpointSetup' }
   | { kind: 'pass'; cpus: number }
   | { kind: 'passPrice'; monthlyUsd: number; annualUsd: number }
   | { kind: 'notNeeded' }
@@ -315,171 +306,252 @@ function consoleMinutes(column: ColumnId): number | null {
     : null;
 }
 
+/** What a row's fact reads about one column. */
+interface FactContext {
+  code: PlanCode;
+  column: ColumnId;
+  limits: ReturnType<typeof limitsOf>;
+  isFree: boolean;
+  isFreePro: boolean;
+}
+
+function machinesFact({ code, isFree, isFreePro }: FactContext): Fact {
+  if (isFree) {
+    return { kind: 'freeMachines', perMachine: ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine };
+  }
+  // Free Professional is one licence and scales nothing (PLAN_PER_LICENCE_DIMENSIONS).
+  if (isFreePro) return { kind: 'count', n: 1 };
+  const range = PLAN_LIMIT_TABLE[code].floatingLicences;
+  if (range.max === null) return { kind: 'atLeast', n: range.min };
+  if (range.min === range.max) return { kind: 'count', n: range.min };
+  return { kind: 'range', min: range.min, max: range.max };
+}
+
+function repositoriesFact({ column, limits, isFree }: FactContext): Fact {
+  // FREE has no subscription row: one free licence per repository, at most 3 active per machine (PLAN-free-license R8).
+  if (isFree) {
+    return {
+      kind: 'freeRepositories',
+      perMachine: ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine,
+      repoSizeGb: ONPREM_FREE_TIER_LIMITS.maxRepositorySizeGb,
+    };
+  }
+  // A null repository cap is per quote (PLAN_CAPS, R5), not unlimited.
+  if (limits.maxRepositories === null) return { kind: 'quoted' };
+  return {
+    kind: 'count',
+    n: limits.maxRepositories,
+    perLicense: perLicence(column, 'maxRepositories'),
+  };
+}
+
+function setupsFact({ column, limits, isFree }: FactContext): Fact {
+  // A free licence is not counted against a monthly allowance; the fair-use network limit applies.
+  if (isFree) return { kind: 'fairUse' };
+  return {
+    kind: 'count',
+    n: limits.maxRepoLicenseIssuancesPerMonth,
+    perLicense: perLicence(column, 'maxRepoLicenseIssuancesPerMonth'),
+  };
+}
+
+/**
+ * A checkpoint (`rdc repo commit`) and a checkout are each a new repository GUID with its own
+ * licence: one server setup from the monthly allowance on an account (the account server claims one
+ * issuance slot per GUID and machine a month, subscription.service.ts claimRepoLicenseIssuanceSlot),
+ * one of the free licences a machine may hold without one. Neither counts toward the repository
+ * limit, which counts originals only (repository-count.service.ts isOriginalRepository).
+ */
+function checkpointsFact({ isFree }: FactContext): Fact {
+  if (isFree) {
+    return {
+      kind: 'checkpointFreeLicense',
+      perMachine: ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine,
+    };
+  }
+  return { kind: 'checkpointSetup' };
+}
+
+function usersFact({ limits, isFree }: FactContext): Fact {
+  // The Free license has no account, so it has no users to count.
+  if (isFree) return { kind: 'noAccountNeeded' };
+  return limits.maxUsers === null ? { kind: 'unlimited' } : { kind: 'count', n: limits.maxUsers };
+}
+
+function backupStorageFact({ column, limits, isFree }: FactContext): Fact {
+  if (isFree) return { kind: 'localOnly' };
+  // Every account can register its own S3-compatible bucket (backup-store-registry.ts).
+  if (limits.storageQuotaBytes === 0) return { kind: 'ownStorage' };
+  return lines(
+    { kind: 'ownStorage' },
+    {
+      kind: 'hosted',
+      gb: limits.storageQuotaBytes / GIB,
+      perLicense: perLicence(column, 'storageQuotaBytes'),
+    }
+  );
+}
+
+function passesFact({ code, limits, isFreePro }: FactContext): Fact {
+  // Passes are for the paid tiers (PLAN-pricing-cpu-ceiling R3); a plan with no CPU ceiling needs none.
+  if (limits.maxCpusPerMachine === null) return { kind: 'notNeeded' };
+  if (!PLAN_METADATA[code].paid || isFreePro) return { kind: 'notIncluded' };
+  // Both prices in the cell: the annual one is far below twelve months (PLAN-pricing-plan-model R8).
+  return lines(
+    { kind: 'pass', cpus: LARGE_MACHINE_PASS.cpusPerPass },
+    {
+      kind: 'passPrice',
+      monthlyUsd: LARGE_MACHINE_PASS.monthlyPriceCents / 100,
+      annualUsd: LARGE_MACHINE_PASS.annualPriceCents / 100,
+    }
+  );
+}
+
+function windowFact({ code, isFree }: FactContext): Fact {
+  if (isFree) return { kind: 'notApplicable' };
+  const seconds = PLAN_BACKUP_KEEP_WITHIN[code].limitSeconds;
+  return seconds > 0 ? { kind: 'window', hours: seconds / 3600 } : { kind: 'notIncluded' };
+}
+
+function offlineFact({ code, isFree }: FactContext): Fact {
+  // FREE takes no delegation certificate (PLAN-free-license Design 7).
+  if (isFree) return { kind: 'notIncluded' };
+  return lines(
+    { kind: 'days', days: PLAN_DELEGATION_CERT_MAX_DAYS[code] },
+    { kind: 'defaultDays', days: PLAN_DELEGATION_CERT_DEFAULT_DAYS[code] }
+  );
+}
+
+function consoleFact({ code, column }: FactContext): Fact {
+  if (!hasConsole(code)) return { kind: 'notIncluded' };
+  const minutes = consoleMinutes(column);
+  const size = (SERVICE_TERMS.console.heavyPlans as readonly PlanCode[]).includes(code)
+    ? SERVICE_TERMS.console.heavy
+    : SERVICE_TERMS.console.light;
+  return lines(
+    minutes === null ? { kind: 'noTimeLimit' } : { kind: 'minutesPerDay', n: minutes },
+    // The larger size is not guaranteed: when its slots are full, a plan that is large only by its tier starts small (workers/proxy/src/sizing.ts).
+    {
+      kind: 'container',
+      vcpu: size.vcpu,
+      gib: size.gib,
+      upTo: size === SERVICE_TERMS.console.heavy,
+    }
+  );
+}
+
+function agentsFact({ code, column }: FactContext): Fact {
+  // Hosted MCP runs in the console's container and follows its plan; the local `rdc mcp` runs everywhere.
+  if (!hasConsole(code)) return { kind: 'localMcp' };
+  return lines({ kind: 'localMcp' }, { kind: 'hostedAgents', minutes: consoleMinutes(column) });
+}
+
+function aiFact({ code }: FactContext): Fact {
+  if (!hasConsole(code)) return { kind: 'notIncluded' };
+  const credits = (SERVICE_TERMS.aiCreditPlans as readonly PlanCode[]).includes(code);
+  return credits ? lines({ kind: 'ownKey' }, { kind: 'credits' }) : { kind: 'ownKey' };
+}
+
+function slaFact({ code, isFreePro }: FactContext): Fact {
+  if (isFreePro || !(SERVICE_TERMS.sla.plans as readonly PlanCode[]).includes(code)) {
+    return { kind: 'notIncluded' };
+  }
+  return lines(
+    { kind: 'uptime', percent: SERVICE_TERMS.sla.uptimePercent },
+    { kind: 'serviceCredits' }
+  );
+}
+
+function graceFact({ code, isFree, isFreePro }: FactContext): Fact {
+  // The Free plan is the floor itself, and the Free license has no subscription.
+  if (isFree || code === SUBSCRIPTION_CONFIG.degradedPlan) return { kind: 'notApplicable' };
+  // Enterprise is bought through a partner, whose contract sets the terms.
+  if (code === 'ENTERPRISE') return { kind: 'quoted' };
+  const restore: Fact = { kind: 'restoreDays', days: SERVICE_TERMS.lapse.hostedRestoreDays };
+  if (isFreePro) return lines({ kind: 'eligibilityEnds' }, restore);
+  return lines({ kind: 'unpaidGrace', days: SERVICE_TERMS.lapse.unpaidGraceDays }, restore);
+}
+
+function byoAiKeyFact({ code }: FactContext): Fact {
+  // PLAN-console-ai-providers.md D4: ten provider presets, the key a secret of the
+  // customer's config that the account Worker never sees, so Rediacc never charges for it.
+  if (!hasConsole(code)) return lines({ kind: 'keyLocal' }, { kind: 'noRediaccCharge' });
+  return lines({ kind: 'keyConsole' }, { kind: 'keyLocal' }, { kind: 'noRediaccCharge' });
+}
+
+/** One function per row, each reading the constants for one column. */
+const FACTS: Readonly<Record<RowId, (ctx: FactContext) => Fact>> = {
+  machines: machinesFact,
+  repositories: repositoriesFact,
+  repoSize: ({ limits }) => ({ kind: 'size', gb: limits.maxRepositorySizeGb }),
+  setups: setupsFact,
+  checkpoints: checkpointsFact,
+  users: usersFact,
+  backupStorage: backupStorageFact,
+  // Checked on the code itself, not on isFree, so the type narrows past FREE (it has no store table row).
+  destinations: ({ code }) =>
+    code === 'FREE'
+      ? { kind: 'localOnly' }
+      : { kind: 'count', n: SERVICE_TERMS.backupStores[code] },
+  forensics: ({ limits }) =>
+    limits.forensicsQuotaBytes === 0
+      ? { kind: 'notIncluded' }
+      : { kind: 'size', gb: limits.forensicsQuotaBytes / GIB },
+  cpus: ({ limits }) =>
+    limits.maxCpusPerMachine === null
+      ? { kind: 'unlimited' }
+      : { kind: 'count', n: limits.maxCpusPerMachine },
+  passes: passesFact,
+  retention: ({ code }) => retentionFact(code),
+  window: windowFact,
+  offline: offlineFact,
+  console: consoleFact,
+  agents: agentsFact,
+  ai: aiFact,
+  sla: slaFact,
+  grace: graceFact,
+  // Rediacc runs on the customer's own machines on every plan; it hosts none of them.
+  byoServers: () => ({ kind: 'included' }),
+  // PLAN-sma-onprem-ai.md: `rdc server install --ai` sizes a catalog model to the GPU's free
+  // VRAM (AI_MODE in the Rediaccfile), offline bundles included. The plan gates no tier.
+  byoGpu: () => ({ kind: 'included' }),
+  // Any S3-compatible bucket, never metered by size (backup-store-registry.ts
+  // backupStoreMetersBytes); the Free license has no account, so its backups stay local.
+  byoBackup: ({ isFree }) => (isFree ? { kind: 'localOnly' } : { kind: 'anyS3' }),
+  byoAiKey: byoAiKeyFact,
+  orgSso: ({ code }) => flag(PLAN_FEATURES[code].orgSso),
+  auditLog: ({ code }) => flag(PLAN_FEATURES[code].auditLog),
+  domainsJit: ({ code }) => flag(MERGED_FLAGS.domainsJit.every((f) => PLAN_FEATURES[code][f])),
+  ssoDirectory: ({ code }) => flag(MERGED_FLAGS.ssoDirectory.every((f) => PLAN_FEATURES[code][f])),
+};
+
 /** One cell of the table as a fact, read from the constants. */
 export function factFor(row: RowId, column: ColumnId): Fact {
   const { code, basis } = COLUMN_DEFS[column];
-  const limits = limitsOf(column);
-  const isFree = code === 'FREE';
-  const isFreePro = basis === 'free-eligible';
-
-  switch (row) {
-    case 'machines': {
-      if (isFree) {
-        return { kind: 'freeMachines', perMachine: ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine };
-      }
-      // Free Professional is one licence and scales nothing (PLAN_PER_LICENCE_DIMENSIONS).
-      if (isFreePro) return { kind: 'count', n: 1 };
-      const range = PLAN_LIMIT_TABLE[code].floatingLicences;
-      if (range.max === null) return { kind: 'atLeast', n: range.min };
-      if (range.min === range.max) return { kind: 'count', n: range.min };
-      return { kind: 'range', min: range.min, max: range.max };
-    }
-    case 'repositories': {
-      // FREE has no subscription row: one free licence per repository, at most 3 active per machine (PLAN-free-license R8).
-      if (isFree) {
-        return {
-          kind: 'freeRepositories',
-          perMachine: ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine,
-          repoSizeGb: ONPREM_FREE_TIER_LIMITS.maxRepositorySizeGb,
-        };
-      }
-      // A null repository cap is per quote (PLAN_CAPS, R5), not unlimited.
-      if (limits.maxRepositories === null) return { kind: 'quoted' };
-      return {
-        kind: 'count',
-        n: limits.maxRepositories,
-        perLicense: perLicence(column, 'maxRepositories'),
-      };
-    }
-    case 'repoSize':
-      return { kind: 'size', gb: limits.maxRepositorySizeGb };
-    case 'setups': {
-      // A free licence is not counted against a monthly allowance; the fair-use network limit applies.
-      if (isFree) return { kind: 'fairUse' };
-      return {
-        kind: 'count',
-        n: limits.maxRepoLicenseIssuancesPerMonth,
-        perLicense: perLicence(column, 'maxRepoLicenseIssuancesPerMonth'),
-      };
-    }
-    case 'users':
-      // The Free license has no account, so it has no users to count.
-      if (isFree) return { kind: 'noAccountNeeded' };
-      return limits.maxUsers === null ? { kind: 'unlimited' } : { kind: 'count', n: limits.maxUsers };
-    case 'backupStorage': {
-      if (isFree) return { kind: 'localOnly' };
-      // Every account can register its own S3-compatible bucket (backup-store-registry.ts).
-      if (limits.storageQuotaBytes === 0) return { kind: 'ownStorage' };
-      return lines(
-        { kind: 'ownStorage' },
-        {
-          kind: 'hosted',
-          gb: limits.storageQuotaBytes / GIB,
-          perLicense: perLicence(column, 'storageQuotaBytes'),
-        }
-      );
-    }
-    case 'destinations':
-      if (isFree) return { kind: 'localOnly' };
-      return { kind: 'count', n: SERVICE_TERMS.backupStores[code] };
-    case 'forensics':
-      if (limits.forensicsQuotaBytes === 0) return { kind: 'notIncluded' };
-      return { kind: 'size', gb: limits.forensicsQuotaBytes / GIB };
-    case 'cpus':
-      return limits.maxCpusPerMachine === null
-        ? { kind: 'unlimited' }
-        : { kind: 'count', n: limits.maxCpusPerMachine };
-    case 'passes': {
-      // Passes are for the paid tiers (PLAN-pricing-cpu-ceiling R3); a plan with no CPU ceiling needs none.
-      if (limits.maxCpusPerMachine === null) return { kind: 'notNeeded' };
-      if (!PLAN_METADATA[code].paid || isFreePro) return { kind: 'notIncluded' };
-      // Both prices in the cell: the annual one is far below twelve months (PLAN-pricing-plan-model R8).
-      return lines(
-        { kind: 'pass', cpus: LARGE_MACHINE_PASS.cpusPerPass },
-        {
-          kind: 'passPrice',
-          monthlyUsd: LARGE_MACHINE_PASS.monthlyPriceCents / 100,
-          annualUsd: LARGE_MACHINE_PASS.annualPriceCents / 100,
-        }
-      );
-    }
-    case 'retention':
-      return retentionFact(code);
-    case 'window': {
-      if (isFree) return { kind: 'notApplicable' };
-      const seconds = PLAN_BACKUP_KEEP_WITHIN[code].limitSeconds;
-      return seconds > 0 ? { kind: 'window', hours: seconds / 3600 } : { kind: 'notIncluded' };
-    }
-    case 'offline':
-      // FREE takes no delegation certificate (PLAN-free-license Design 7).
-      if (isFree) return { kind: 'notIncluded' };
-      return lines(
-        { kind: 'days', days: PLAN_DELEGATION_CERT_MAX_DAYS[code] },
-        { kind: 'defaultDays', days: PLAN_DELEGATION_CERT_DEFAULT_DAYS[code] }
-      );
-    case 'console': {
-      if (!hasConsole(code)) return { kind: 'notIncluded' };
-      const minutes = consoleMinutes(column);
-      const size = (SERVICE_TERMS.console.heavyPlans as readonly PlanCode[]).includes(code)
-        ? SERVICE_TERMS.console.heavy
-        : SERVICE_TERMS.console.light;
-      return lines(
-        minutes === null ? { kind: 'noTimeLimit' } : { kind: 'minutesPerDay', n: minutes },
-        // The larger size is not guaranteed: when its slots are full, a plan that is large only by its tier starts small (workers/proxy/src/sizing.ts).
-        { kind: 'container', vcpu: size.vcpu, gib: size.gib, upTo: size === SERVICE_TERMS.console.heavy }
-      );
-    }
-    case 'agents':
-      // Hosted MCP runs in the console's container and follows its plan; the local `rdc mcp` runs everywhere.
-      if (!hasConsole(code)) return { kind: 'localMcp' };
-      return lines({ kind: 'localMcp' }, { kind: 'hostedAgents', minutes: consoleMinutes(column) });
-    case 'ai': {
-      if (!hasConsole(code)) return { kind: 'notIncluded' };
-      const credits = (SERVICE_TERMS.aiCreditPlans as readonly PlanCode[]).includes(code);
-      return credits ? lines({ kind: 'ownKey' }, { kind: 'credits' }) : { kind: 'ownKey' };
-    }
-    case 'sla':
-      if (isFreePro || !(SERVICE_TERMS.sla.plans as readonly PlanCode[]).includes(code)) {
-        return { kind: 'notIncluded' };
-      }
-      return lines(
-        { kind: 'uptime', percent: SERVICE_TERMS.sla.uptimePercent },
-        { kind: 'serviceCredits' }
-      );
-    case 'grace': {
-      // The Free plan is the floor itself, and the Free license has no subscription.
-      if (isFree || code === SUBSCRIPTION_CONFIG.degradedPlan) return { kind: 'notApplicable' };
-      // Enterprise is bought through a partner, whose contract sets the terms.
-      if (code === 'ENTERPRISE') return { kind: 'quoted' };
-      const restore: Fact = { kind: 'restoreDays', days: SERVICE_TERMS.lapse.hostedRestoreDays };
-      if (isFreePro) return lines({ kind: 'eligibilityEnds' }, restore);
-      return lines({ kind: 'unpaidGrace', days: SERVICE_TERMS.lapse.unpaidGraceDays }, restore);
-    }
-    case 'byoServers':
-      // Rediacc runs on the customer's own machines on every plan; it hosts none of them.
-      return { kind: 'included' };
-    case 'byoGpu':
-      // PLAN-sma-onprem-ai.md: `rdc server install --ai` sizes a catalog model to the GPU's free
-      // VRAM (AI_MODE in the Rediaccfile), offline bundles included. The plan gates no tier.
-      return { kind: 'included' };
-    case 'byoBackup':
-      // Any S3-compatible bucket, never metered by size (backup-store-registry.ts
-      // backupStoreMetersBytes); the Free license has no account, so its backups stay local.
-      return isFree ? { kind: 'localOnly' } : { kind: 'anyS3' };
-    case 'byoAiKey':
-      // PLAN-console-ai-providers.md D4: ten provider presets, the key a secret of the
-      // customer's config that the account Worker never sees, so Rediacc never charges for it.
-      if (!hasConsole(code)) return lines({ kind: 'keyLocal' }, { kind: 'noRediaccCharge' });
-      return lines({ kind: 'keyConsole' }, { kind: 'keyLocal' }, { kind: 'noRediaccCharge' });
-    case 'orgSso':
-      return flag(PLAN_FEATURES[code].orgSso);
-    case 'auditLog':
-      return flag(PLAN_FEATURES[code].auditLog);
-    case 'domainsJit':
-    case 'ssoDirectory':
-      return flag(MERGED_FLAGS[row].every((f) => PLAN_FEATURES[code][f]));
-  }
+  return FACTS[row]({
+    code,
+    column,
+    limits: limitsOf(column),
+    isFree: code === 'FREE',
+    isFreePro: basis === 'free-eligible',
+  });
 }
+
+/**
+ * The fold's sections in staircase order: inside each section a row sorts by the first tier
+ * that has it, so the marks step down and to the right. The sort is stable, so rows that start
+ * on the same tier keep the order above.
+ */
+const staircase = (rows: readonly RowId[]): readonly RowId[] =>
+  [...rows].sort((a, b) => firstTier(a) - firstTier(b));
+export const FOLD_SECTIONS: Readonly<Record<FoldSection, readonly RowId[]>> = {
+  usage: staircase(FOLD_SECTION_ROWS.usage),
+  byo: staircase(FOLD_SECTION_ROWS.byo),
+  backup: staircase(FOLD_SECTION_ROWS.backup),
+  console: staircase(FOLD_SECTION_ROWS.console),
+  access: staircase(FOLD_SECTION_ROWS.access),
+  service: staircase(FOLD_SECTION_ROWS.service),
+};
 
 /** The worked example: the most Professional licences sold self-serve, scaled per licence. */
 export function workedExample(): { licenses: number; repositories: number; setups: number } {
@@ -557,7 +629,11 @@ export function renderFact(fact: Fact, t: Translate, f: Formatters): string {
     case 'size':
       return perLicenseText(sizeText(fact.gb, t, f), fact.perLicense, t);
     case 'hosted':
-      return perLicenseText(t(`${V}.hosted`, { size: sizeText(fact.gb, t, f) }), fact.perLicense, t);
+      return perLicenseText(
+        t(`${V}.hosted`, { size: sizeText(fact.gb, t, f) }),
+        fact.perLicense,
+        t
+      );
     case 'unlimited':
       return t(`${V}.unlimited`);
     case 'quoted':
@@ -580,12 +656,19 @@ export function renderFact(fact: Fact, t: Translate, f: Formatters): string {
       return t(`${V}.fairUse`);
     case 'noAccountNeeded':
       return t(`${V}.noAccountNeeded`);
+    case 'checkpointFreeLicense':
+      return t(`${V}.checkpointFreeLicense`, { perMachine: f.number(fact.perMachine) });
+    case 'checkpointSetup':
+      return t(`${V}.checkpointSetup`);
     case 'notNeeded':
       return t(`${V}.notNeeded`);
     case 'pass':
       return t(`${V}.pass`, { cpus: f.number(fact.cpus) });
     case 'passPrice':
-      return t(`${V}.passPrice`, { monthly: f.money(fact.monthlyUsd), annual: f.money(fact.annualUsd) });
+      return t(`${V}.passPrice`, {
+        monthly: f.money(fact.monthlyUsd),
+        annual: f.money(fact.annualUsd),
+      });
     case 'days':
       return t(`${V}.days`, { days: f.number(fact.days) });
     case 'defaultDays':
@@ -694,7 +777,8 @@ export function renderCell(row: RowId, col: ColumnId, t: Translate, f: Formatter
   const text = renderFact(fact, t, f);
   if (fact.kind === 'included') return { type: 'yes', text };
   if (fact.kind === 'notIncluded') return { type: 'no', text };
-  const cellLines = fact.kind === 'lines' ? fact.lines.map((l) => lineOf(l, t, f)) : [lineOf(fact, t, f)];
+  const cellLines =
+    fact.kind === 'lines' ? fact.lines.map((l) => lineOf(l, t, f)) : [lineOf(fact, t, f)];
   if (fact.kind === 'freeRepositories') {
     return {
       type: 'text',
@@ -707,16 +791,38 @@ export function renderCell(row: RowId, col: ColumnId, t: Translate, f: Formatter
 }
 
 /** The row labels and their hints: every row has one. Each key literal. */
-export function rowLabel(row: RowId, t: Translate, f: Formatters): { label: string; tip: string } {
+export interface RowText {
+  label: string;
+  tip: string;
+  /** A small grey example under the label, visible without hovering. */
+  example?: string;
+  /** The caption of the hint's picture (rows that have one: see repository-picture.ts). */
+  caption?: string;
+}
+
+export function rowLabel(row: RowId, t: Translate, f: Formatters): RowText {
   const R = 'pages.pricing.table.rows';
-  const labels: Record<RowId, () => { label: string; tip: string }> = {
+  const labels: Record<RowId, () => RowText> = {
     machines: () => ({
       label: t(`${R}.machines.label`),
       tip: t(`${R}.machines.tip`, { hours: f.number(MACHINE_AUTO_RELEASE_HOURS) }),
     }),
-    repositories: () => ({ label: t(`${R}.repositories.label`), tip: t(`${R}.repositories.tip`) }),
-    repoSize: () => ({ label: t(`${R}.repoSize.label`), tip: t(`${R}.repoSize.tip`) }),
+    repositories: () => ({
+      label: t(`${R}.repositories.label`),
+      tip: t(`${R}.repositories.tip`),
+      example: t(`${R}.repositories.example`),
+      caption: t(`${R}.repositories.caption`),
+    }),
+    repoSize: () => ({
+      label: t(`${R}.repoSize.label`),
+      tip: t(`${R}.repoSize.tip`),
+      example: t(`${R}.repoSize.example`),
+    }),
     setups: () => ({ label: t(`${R}.setups.label`), tip: t(`${R}.setups.tip`) }),
+    checkpoints: () => ({
+      label: t(`${R}.checkpoints.label`),
+      tip: t(`${R}.checkpoints.tip`),
+    }),
     users: () => ({ label: t(`${R}.users.label`), tip: t(`${R}.users.tip`) }),
     backupStorage: () => ({
       label: t(`${R}.backupStorage.label`),

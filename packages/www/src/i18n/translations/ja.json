@@ -44,8 +44,7 @@
       "zoomOut": "ズームアウト"
     },
     "buttons": {
-      "close": "閉じる",
-      "getStarted": "今すぐ始める"
+      "close": "閉じる"
     },
     "close": "閉じる",
     "logoAlt": "Rediacc - インフラストラクチャ自動化プラットフォーム",
@@ -252,7 +251,6 @@
     }
   },
   "navigation": {
-    "account": "アカウント",
     "blog": "ブログ",
     "browseAllDocs": "すべてのドキュメントを見る",
     "ai": "AI",
@@ -265,8 +263,33 @@
         "financialServices": "銀行・金融サービス"
       }
     },
+    "getStarted": "はじめる",
+    "dashboard": "ダッシュボード",
+    "resources": "リソース",
+    "back": "戻る",
+    "seeAllSolutions": "すべてのソリューションを見る",
+    "whyNow": "なぜ今なのか",
+    "findPartner": "パートナーを探す",
+    "groups": {
+      "byRole": "役割別",
+      "byIndustry": "業種別",
+      "read": "読む",
+      "getTheTool": "ツールを入手"
+    },
+    "getStartedMenu": {
+      "accountLine": "ダッシュボード、ライセンス、バックアップストア、ブラウザコンソール、AIチャット",
+      "installCli": "CLIをインストール",
+      "installLine": "アカウント不要、無料ライセンス"
+    },
+    "resourcesMenu": {
+      "tutorials": "最初のサーバーから復元まで、順を追って解説",
+      "guides": "CLI、ポータル、AIエージェントの作業別ガイド",
+      "concepts": "ストレージ、暗号化、エグゼキューターの仕組み",
+      "reference": "コマンド、JSON出力、上限、ポート",
+      "useCases": "アップグレードから大規模停電からの復旧まで、実際のシナリオ",
+      "nis2": "NIS2の概要"
+    },
     "builtForYou": "あなたに合わせて",
-    "builtForYourRole": "あなたの役割に合わせて",
     "contact": "お問い合わせ",
     "disasterRecovery": "災害復旧",
     "docs": "ドキュメント",
@@ -279,25 +302,19 @@
     "home": "ホーム",
     "install": "インストール",
     "languageSelectionMenu": "言語選択メニュー",
-    "learn": "学ぶ",
     "login": "ログイン",
-    "moreOptions": "その他のオプション",
     "partners": "パートナー",
     "personas": {
       "ai-agent": {
-        "cta": "ドキュメントを見る",
         "tagline": "CLI優先。JSON出力。エージェントネイティブ。"
       },
       "ceo": {
-        "cta": "料金を見る",
         "tagline": "予測可能なコスト。ベンダーロックインなし。"
       },
       "cto": {
-        "cta": "デモを予約",
         "tagline": "データを変換せずにプロバイダーを乗り換えられます。予備のマシンで復元のリハーサルもできます。"
       },
       "devops": {
-        "cta": "仕組みを見る",
         "tagline": "より速く。即座に復旧。安心して眠れる。"
       }
     },
@@ -2425,39 +2442,31 @@
     },
     "pricing": {
       "calculator": {
-        "description": "いくつかの質問に答えると、プラン、上限、料金がわかります。見積もりを依頼するまで、何も保存されません。",
+        "description": "二つの質問に答えると、プラン、上限、料金の見積もりがわかります。見積もりを依頼するまで、何も保存されません。",
         "fields": {
           "cpus": "最大のマシンの論理CPU数",
-          "kind": "利用者は？",
-          "licenses": "Floatingライセンス数（同時にプロビジョニングするマシン）",
+          "licenses": "同時にサーバーをセットアップするマシン数",
           "repositories": "リポジトリ数",
-          "setups": "月間セットアップ数",
           "term": "契約期間",
+          "licensesTip": "ほとんどのチームは1〜2台で足ります。サーバーの総数ではありません。サーバーをセットアップまたは変更しているマシンはそれぞれフローティングライセンスを一つ使い、作業が終わると自動的に解放されます。",
+          "cpusTip": "論理CPU数は、コア数×スレッド数です。nprocコマンドで確認できます。一般的なクラウドサーバーは2〜16です。",
           "users": "ユーザー数"
         },
         "heading": "料金を見積もる",
-        "kinds": {
-          "education": "教育機関",
-          "individual": "個人",
-          "noncommercial": "非営利プロジェクト",
-          "organization": "組織",
-          "oss": "オープンソースプロジェクト"
-        },
+        "kinds": {},
         "limits": {
           "cpus": "マシンあたりのCPU数",
           "repositories": "リポジトリ数",
           "setups": "月間セットアップ数",
           "unlimited": "無制限",
           "fairUse": "フェアユース：ネットワークごとに{{hours}}時間あたり新規ライセンス{{n}}件まで",
+          "size": "リポジトリの最大サイズ",
+          "sizeUpTo": "最大{{gb}} GB",
+          "sizeQuoted": "お見積もり",
+          "perLicense": "ライセンスあたり{{per}}（合計{{total}}）",
           "users": "ユーザー数"
         },
-        "org": {
-          "founded": "創業から5年未満",
-          "government": "政府機関",
-          "raised": "調達額が累計500万ドル以下",
-          "revenue": "直近12か月の売上と資金調達の合計が50万ドル未満",
-          "staff": "契約社員を含め50人未満"
-        },
+        "org": {},
         "quote": {
           "captcha": "先にセキュリティ確認を完了してください。",
           "consentShare": "この見積もりと私の連絡先を、私の地域の認定パートナーが提案を送れるよう、そのパートナーと共有します。",
@@ -2468,49 +2477,18 @@
           "working": "見積もりを作成中"
         },
         "termSave": "{{pct}}%お得",
-        "stepper": {
-          "decrease": "ライセンスを一つ減らす",
-          "increase": "ライセンスを一つ増やす"
-        },
-        "qualify": {
-          "summary": "無料で使えるか確認",
-          "intro": "Professionalは、個人、教育、非商用およびオープンソースのプロジェクト、そして従業員50人未満かつ売上高と調達資金の合計が50万米ドル未満の組織であれば無料です。",
-          "orgHint": "組織の場合は、該当する項目にチェックしてください："
-        },
+        "stepper": {},
+        "qualify": {},
         "more": {
-          "summary": "詳細"
+          "summary": "詳細",
+          "yours": "入力値"
         },
         "reasons": {
-          "account": {
-            "machines": "同時に{{needed}}台のマシンが必要です。無料ライセンスでは、ネットワークごとに{{hours}}時間あたり新規ライセンスは{{allowed}}件までです。",
-            "users": "{{needed}}人のユーザーが必要です。無料ライセンスは一人で使うためのものです。",
-            "repositories": "{{needed}}個のリポジトリが必要です。無料ライセンスはマシンあたり最大{{perMachine}}個までです。"
-          },
-          "limit": {
-            "machines": "{{needed}}件のライセンスが必要です。{{plan}}は最大{{allowed}}件までです。",
-            "users": "{{needed}}人のユーザーが必要です。{{plan}}は最大{{allowed}}人までです。",
-            "repositories": "{{needed}}個のリポジトリが必要です。{{plan}}は最大{{allowed}}個までです。",
-            "cpus": "最大のマシンのCPU数は{{needed}}です。{{plan}}は最大{{allowed}}までです。",
-            "setups": "月に{{needed}}回のサーバーセットアップが必要です。{{plan}}は最大{{allowed}}回までです。"
-          },
-          "limitOne": {
-            "machines": "{{needed}}件のライセンスが必要です。{{plan}}はマシン一台のみです。",
-            "users": "{{needed}}人のユーザーが必要です。{{plan}}はユーザー一人向けです。",
-            "repositories": "{{needed}}個のリポジトリが必要です。{{plan}}はリポジトリ一つのみです。"
-          },
-          "notEligible": {
-            "unspecified": "条件を満たせばProfessionalは無料です。確認するには、利用者を選んでください。",
-            "government": "政府機関は、Professionalを無料で利用できません。",
-            "staff": "Professionalは従業員50人未満の組織なら無料です。該当する場合はチェックしてください。",
-            "revenue": "Professionalは売上高と調達資金の合計が50万米ドル未満の組織なら無料です。該当する場合はチェックしてください。"
-          },
-          "qualify": {
-            "individual": "対象です：Professionalは個人なら無料です。",
-            "noncommercial": "対象です：Professionalは非商用プロジェクトなら無料です。",
-            "education": "対象です：Professionalは教育用途なら無料です。",
-            "oss": "対象です：Professionalはオープンソースプロジェクトなら無料です。",
-            "organization": "対象です：Professionalは従業員50人未満かつ売上高と調達資金の合計が50万米ドル未満の組織なら無料です。"
-          },
+          "account": {},
+          "limit": {},
+          "limitOne": {},
+          "notEligible": {},
+          "qualify": {},
           "enterpriseMinimum": "Enterpriseは{{allowed}}ライセンスからです。見積もりはその最小数で計算しています。"
         },
         "cta": {
@@ -2518,8 +2496,7 @@
           "request": "パートナーの提案を依頼",
           "buyDirect": "アカウントで直接購入",
           "createAccount": "無料アカウントを作成",
-          "installCli": "CLIをインストール",
-          "startup": "スタートアップ支援プログラムに申し込む"
+          "installCli": "CLIをインストール"
         },
         "offer": {
           "recap": "{{plan}}、{{licenses}}、{{term}}：{{price}}",
@@ -2540,6 +2517,86 @@
         "bar": {
           "details": "詳細"
         },
+        "band": {
+          "legend": "組織の規模は？",
+          "options": {
+            "solo": "自分だけ",
+            "micro": "2〜10人",
+            "small": "11〜49人",
+            "medium": "50〜250人",
+            "large": "250人超"
+          },
+          "special": "教育、オープンソース、非商用の用途ですか？ Professionalを無料で使えます。"
+        },
+        "size": {
+          "legend": "現在いちばん大きなアプリケーションの容量は、データベースとファイルを含めてどのくらいですか？",
+          "help": "duやデータベースのサイズ確認クエリで調べられます。今後の増加分も見込んでください。",
+          "options": {
+            "under10": "10 GB未満",
+            "upto100": "10〜100 GB",
+            "upto1t": "100 GB〜1 TB",
+            "over1t": "1 TB超",
+            "unsure": "わからない"
+          },
+          "kindLegend": "どのような種類のアプリケーションですか？",
+          "kinds": {
+            "files": "ファイル・メディア",
+            "erp": "ERP・会計",
+            "analytics": "分析・ログ",
+            "other": "その他"
+          },
+          "phrase": {
+            "none": "最大アプリケーションのサイズ上限なし",
+            "under10": "最大アプリケーション10 GB未満",
+            "upto100": "最大アプリケーション100 GBまで",
+            "upto1t": "最大アプリケーション500 GBまで",
+            "over1t": "最大アプリケーション1 TB超"
+          },
+          "assumedKind": {
+            "files": "最大アプリケーション500 GBまで（ファイル・メディアの想定値）",
+            "erp": "最大アプリケーション100 GBまで（ERP・会計の想定値）",
+            "analytics": "最大アプリケーション500 GBまで（分析・ログの想定値）",
+            "other": "最大アプリケーション100 GBまで（想定値）"
+          }
+        },
+        "eligibility": {
+          "revenue": "直近12か月の売上と資金調達の合計が50万米ドル未満で、政府機関ではありませんか？",
+          "yes": "はい",
+          "no": "いいえ",
+          "startup": "創業5年未満で、調達額が500万米ドル以下ですか？ 24か月間50%オフになります。",
+          "apply": "申請する",
+          "confirmed": "回答はサインアップ時に確認されます。"
+        },
+        "why": {
+          "cheaper": "{{conditions}}なら、{{plan}}で足ります。",
+          "beyondFree": "入力値は、条件を満たせば無料のProfessionalの範囲（同時にサーバーをセットアップするマシン1台、ユーザー10人、リポジトリ25個、アプリケーションあたり100 GB）を超えています。",
+          "headroom": "{{plan}}ですべてまかなえます。{{conditions}}場合は、{{next}}が必要です。",
+          "and": "かつ",
+          "or": "または",
+          "sizeBusiness": "500 GBまではBusinessで対応できます。それを超える場合はお見積もりです。",
+          "qualifySolo": "Professionalは個人なら無料です。",
+          "qualifyOrg": "Professionalは、従業員50人未満かつ売上と資金調達の合計が50万米ドル未満の組織なら無料です。",
+          "qualifySpecial": "Professionalは、教育、オープンソース、非商用の用途なら無料です。",
+          "cond": {
+            "size": "最大のアプリケーションが{{n}} GB以内に収まる",
+            "users": "アクセスが必要な人数が{{n}}人以下である",
+            "repositories": "リポジトリが{{n}}個以下である",
+            "machines": "同時にサーバーをセットアップするマシンが{{n}}台以下である",
+            "cpus": "どのマシンもCPUが{{n}}個以下である",
+            "setups": "サーバーのセットアップが月{{n}}回以下である",
+            "usersOne": "アクセスが必要なのが一人だけである",
+            "machinesOne": "同時にサーバーをセットアップするマシンが一台だけである"
+          },
+          "grow": {
+            "size": "いずれかのアプリケーションが{{n}} GBを超える",
+            "users": "アクセスが必要な人数が{{n}}人を超える",
+            "repositories": "{{n}}個を超えるリポジトリが必要になる"
+          },
+          "needMoreSolo": "もっと必要ですか？ Professionalは個人なら無料です：ユーザー10人、リポジトリ25個、100 GB。",
+          "needMoreOrg": "もっと必要ですか？ Professionalは、従業員50人未満かつ売上と資金調達の合計が50万米ドル未満の組織なら無料です：ユーザー10人、リポジトリ25個、100 GB。",
+          "needMoreSpecial": "もっと必要ですか？ Professionalは、教育、オープンソース、非商用の用途なら無料です：ユーザー10人、リポジトリ25個、100 GB。",
+          "freeProWouldNotFit": "無料のProfessionalは、ユーザー10人、リポジトリ25個、100 GB、同時にサーバーをセットアップするマシン一台までが上限のため、この条件には合いません。"
+        },
         "result": {
           "customEstimate": "定価で年間およそ{{price}}",
           "error": "現在、見積もりを表示できません。しばらくしてからもう一度お試しください。",
@@ -2553,21 +2610,22 @@
           "breakdownMonthly": "ライセンスあたり月額{{perLicense}}",
           "saving": "月払いと比べて年間{{amount}}お得",
           "savingHint": "年払いで{{pct}}%お得",
-          "startupNote": "スタートアップ支援プログラム：最初の{{months}}か月間は{{pct}}%オフ、その後は定価",
-          "listPrice": "定価",
           "freeLicense": "{{price}}、登録不要",
           "freeAccount": "{{price}}、支払い情報不要",
           "freeProfessional": "{{price}}、Professionalを無料で利用できます",
-          "freeProfessionalNote": "条件を満たす間は無料。12か月単位で更新できます。適格性は後日確認される場合があります。",
+          "freeProfessionalNote": "条件を満たす間は無料。12か月単位で更新できます。回答内容は登録時に確認されます。",
           "includes": "含まれるもの",
           "why": "このプランの理由",
-          "assumes": "前提：{{cpus}} CPU、{{users}}、{{repositories}}。",
           "edit": "編集",
           "usersOne": "ユーザー1人",
           "usersMany": "ユーザー{{n}}人",
           "reposOne": "リポジトリ1個",
           "reposMany": "リポジトリ{{n}}個",
-          "heading": "あなたのプラン",
+          "empty": "組織の規模を選ぶと、見積もりが表示されます。",
+          "estimate": "見積もり：{{plan}}",
+          "assumed": "前提：{{users}}、{{repositories}}、{{size}}、同時にサーバーをセットアップするマシン{{machines}}、マシンあたり{{cpus}} CPU。これはお客様の規模のチームでの一般的な数値で、実測値ではありません。",
+          "machinesOne": "1台",
+          "machinesMany": "{{n}}台",
           "loading": "計算中"
         },
         "terms": {
@@ -2647,11 +2705,14 @@
           },
           "repositories": {
             "label": "リポジトリ",
-            "tip": "プランでカバーされるオリジナルのリポジトリの数。フォークやコピーは無料で、カウントされません。"
+            "tip": "一つのアプリケーションとそのデータや設定を、一つの暗号化ディスクイメージにまとめたものです。データベースとアップロードされたファイルを含むWebショップは、一つのリポジトリです。コピーはカウントされません。gitのリポジトリとは別物です。",
+            "example": "例：データベースを含むWebショップ＝1リポジトリ",
+            "caption": "まとめてコピー、バックアップ、移動"
           },
           "repoSize": {
             "label": "リポジトリの最大サイズ",
-            "tip": "プランで扱える単一リポジトリの最大サイズ。より大きなデータには上位プランが必要です。"
+            "tip": "プランで扱える単一リポジトリの最大サイズ。より大きなデータには上位プランが必要です。",
+            "example": "例：Webショップのアプリ、データベース、ファイルの合計"
           },
           "setups": {
             "label": "月あたりのサーバーセットアップ数",
@@ -2744,6 +2805,10 @@
           "byoAiKey": {
             "label": "ご自身のAIキー",
             "tip": "Anthropic、OpenAI、Gemini、Mistral、DeepSeek、OpenRouter、AIゲートウェイ、LiteLLMのご自身のキーを使えます。Rediaccがキーを見ることはなく、その利用に料金もかかりません。"
+          },
+          "checkpoints": {
+            "label": "チェックポイント（rdc repo commit）",
+            "tip": "チェックポイントは、アプリケーション全体（アプリ、データベース、ファイル）を保存します。お客様やAIエージェントが変更内容を確認し、新しいコピー上で以前の状態に戻れます。チェックポイントはリポジトリ数の上限にカウントされません。"
           }
         },
         "values": {
@@ -2796,7 +2861,9 @@
           "anyS3": "任意のS3互換バケット、計量なし",
           "keyConsole": "コンソールとAIエージェントで使用",
           "keyLocal": "ローカルのrdc mcpとCLIで使用",
-          "noRediaccCharge": "Rediaccによる利用料金なし"
+          "noRediaccCharge": "Rediaccによる利用料金なし",
+          "checkpointFreeLicense": "一つにつき無料ライセンスを一件使用（マシンあたり{{perMachine}}件）",
+          "checkpointSetup": "含まれます。一つにつきサーバーセットアップを一回使用"
         },
         "bestForTip": "各プランが特に適している利用者です。上限が合えば、どなたでもどのプランでも選べます。",
         "trustLine": {
@@ -4592,6 +4659,22 @@
           "references": "このサイトでは、まだお客様名を掲載していません。",
           "exit": "既定のストレージでは、各アプリケーションのデータは標準的なLinuxディスク暗号化であるLUKSのディスクイメージ1つで、標準のcryptsetupツールで開けます。"
         }
+      }
+    },
+    "solutionsIndex": {
+      "meta": {
+        "title": "すべてのソリューション | Rediacc",
+        "description": "課題別に見るRediaccのすべてのソリューション：開発環境、ランサムウェアからの生還、検証済みバックアップ、マルチクラウド、暗号化の管理、予防的防御。",
+        "keywords": "Rediacc ソリューション, 開発環境, ランサムウェア復旧, 検証済みバックアップ, マルチクラウド, 暗号化, 予防的防御"
+      },
+      "hero": {
+        "title": "すべてのソリューション"
+      }
+    },
+    "getStarted": {
+      "meta": {
+        "title": "Rediaccをはじめる | 無料アカウントまたはCLI",
+        "description": "無料で始める二つの方法：アカウントを作成してダッシュボード、ライセンス、バックアップストア、ブラウザコンソール、AIチャットを使うか、アカウントなしでCLIをインストールします。"
       }
     },
     "serviceLevelAgreement": {

@@ -822,13 +822,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 9.4,
   },
   'check:ci-deploy-inventory-static': {
-    tracedAt: '2026-12-12T13:47Z',
-    tree: '8836f05863afea852af2ae30cdc08487a9c5a866',
+    tracedAt: '2026-12-16T15:35Z',
+    tree: '4eb14f317a4d257ae1d6fcbe5699d94b39d51a6a',
     verdict: 'paths',
-    reads: 3029,
+    reads: 3242,
     listed: 21,
-    coveragePct: 19,
-    seconds: 1.6,
+    coveragePct: 19.9,
+    seconds: 2.6,
   },
   'check:ci-design-tree': {
     tracedAt: '2026-11-24T09:10Z',

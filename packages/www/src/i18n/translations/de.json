@@ -44,8 +44,7 @@
       "zoomOut": "Herauszoomen"
     },
     "buttons": {
-      "close": "Schließen",
-      "getStarted": "Jetzt starten"
+      "close": "Schließen"
     },
     "close": "Schließen",
     "logoAlt": "Rediacc – Infrastrukturautomatisierungsplattform",
@@ -252,7 +251,6 @@
     }
   },
   "navigation": {
-    "account": "Konto",
     "blog": "Blog",
     "browseAllDocs": "Alle Dokumente ansehen",
     "ai": "AI",
@@ -265,8 +263,33 @@
         "financialServices": "Banken und Finanzdienstleister"
       }
     },
+    "getStarted": "Loslegen",
+    "dashboard": "Zum Dashboard",
+    "resources": "Ressourcen",
+    "back": "Zurück",
+    "seeAllSolutions": "Alle Lösungen ansehen",
+    "whyNow": "Warum jetzt",
+    "findPartner": "Partner finden",
+    "groups": {
+      "byRole": "Nach Rolle",
+      "byIndustry": "Nach Branche",
+      "read": "Lesen",
+      "getTheTool": "Das Tool holen"
+    },
+    "getStartedMenu": {
+      "accountLine": "Dashboard, Lizenzen, Backup-Speicher, Browser-Konsole, KI-Chat",
+      "installCli": "CLI installieren",
+      "installLine": "Kein Konto nötig, Kostenlose Lizenz"
+    },
+    "resourcesMenu": {
+      "tutorials": "Schritt für Schritt, vom ersten Server bis zur Wiederherstellung",
+      "guides": "Anleitungen für die CLI, das Portal und KI-Agenten",
+      "concepts": "Wie Speicher, Verschlüsselung und Executors funktionieren",
+      "reference": "Befehle, JSON-Ausgabe, Limits und Ports",
+      "useCases": "Echte Szenarien, von Upgrades bis zur Wiederherstellung nach einem Blackout",
+      "nis2": "NIS2 im Überblick"
+    },
     "builtForYou": "Für Sie",
-    "builtForYourRole": "Für Ihre Rolle",
     "contact": "Kontakt",
     "disasterRecovery": "Notfallwiederherstellung",
     "docs": "Dokumente",
@@ -279,25 +302,19 @@
     "home": "Startseite",
     "install": "Installieren",
     "languageSelectionMenu": "Sprachauswahlmenü",
-    "learn": "Lernen",
     "login": "Einloggen",
-    "moreOptions": "Weitere Optionen",
     "partners": "Partner",
     "personas": {
       "ai-agent": {
-        "cta": "Zur Dokumentation",
         "tagline": "CLI-first. JSON-Ausgabe. Agent-nativ."
       },
       "ceo": {
-        "cta": "Preise ansehen",
         "tagline": "Vorhersagbare Kosten. Kein Vendor Lock-in."
       },
       "cto": {
-        "cta": "Demo vereinbaren",
         "tagline": "Wechseln Sie den Anbieter, ohne Ihre Daten zu konvertieren. Proben Sie Wiederherstellungen auf einer Ersatzmaschine."
       },
       "devops": {
-        "cta": "So funktioniert es",
         "tagline": "Schneller liefern. Sofort wiederherstellen. Besser schlafen."
       }
     },
@@ -2434,39 +2451,31 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Beantworten Sie ein paar Fragen und sehen Sie Tarif, Limits und Preis. Gespeichert wird erst, wenn Sie ein Angebot anfordern.",
+        "description": "Zwei Fragen ergeben eine Schätzung mit Tarif, Limits und Preis. Gespeichert wird erst, wenn Sie ein Angebot anfordern.",
         "fields": {
           "cpus": "Logische CPUs der größten Maschine",
-          "kind": "Für wen ist es?",
-          "licenses": "Floating-Lizenzen (Maschinen, die gleichzeitig Server bereitstellen)",
+          "licenses": "Maschinen, die gleichzeitig Server einrichten",
           "repositories": "Anzahl der Repositories",
-          "setups": "Server-Setups pro Monat",
           "term": "Laufzeit",
+          "licensesTip": "Die meisten Teams brauchen 1 bis 2; das ist nicht Ihre gesamte Serverzahl. Jede Maschine, die einen Server einrichtet oder ändert, belegt eine Floating-Lizenz, die danach wieder frei wird.",
+          "cpusTip": "Logische CPUs: Kerne mal Threads; der Befehl nproc zeigt sie an. Ein typischer Cloud-Server hat 2 bis 16.",
           "users": "Benutzer"
         },
         "heading": "Preis berechnen",
-        "kinds": {
-          "education": "Bildung",
-          "individual": "Eine Einzelperson",
-          "noncommercial": "Ein nichtkommerzielles Projekt",
-          "organization": "Eine Organisation",
-          "oss": "Ein Open-Source-Projekt"
-        },
+        "kinds": {},
         "limits": {
           "cpus": "CPUs pro Maschine",
           "repositories": "Repositories insgesamt",
           "setups": "Server-Setups pro Monat",
           "unlimited": "Unbegrenzt",
           "fairUse": "Faire Nutzung: {{n}} neue Lizenzen pro Netzwerk alle {{hours}} Stunden",
+          "size": "Größtes Repository",
+          "sizeUpTo": "bis {{gb}} GB",
+          "sizeQuoted": "laut Angebot",
+          "perLicense": "{{per}} pro Lizenz ({{total}} insgesamt)",
           "users": "Benutzer"
         },
-        "org": {
-          "founded": "Vor weniger als 5 Jahren gegründet",
-          "government": "Eine Behörde",
-          "raised": "Insgesamt höchstens 5 Mio. $ eingeworben",
-          "revenue": "Umsatz plus Finanzierung unter 500.000 $ in den letzten 12 Monaten",
-          "staff": "Weniger als 50 Beschäftigte, Freelancer eingeschlossen"
-        },
+        "org": {},
         "quote": {
           "captcha": "Bitte zuerst die Sicherheitsprüfung abschließen.",
           "consentShare": "Dieses Preisangebot und meine Kontaktdaten an einen zertifizierten Partner in meiner Region weitergeben, damit er mir ein Angebot senden kann.",
@@ -2477,49 +2486,18 @@
           "working": "Angebot wird erstellt"
         },
         "termSave": "{{pct}} % sparen",
-        "stepper": {
-          "decrease": "Eine Lizenz weniger",
-          "increase": "Eine Lizenz mehr"
-        },
-        "qualify": {
-          "summary": "Können Sie es kostenlos nutzen?",
-          "intro": "Professional ist kostenlos für Einzelpersonen, Bildung, nichtkommerzielle und Open-Source-Projekte sowie für Organisationen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung.",
-          "orgHint": "Für eine Organisation kreuzen Sie an, was zutrifft:"
-        },
+        "stepper": {},
+        "qualify": {},
         "more": {
-          "summary": "Weitere Details"
+          "summary": "Weitere Details",
+          "yours": "Ihr Wert"
         },
         "reasons": {
-          "account": {
-            "machines": "Sie brauchen {{needed}} Maschinen gleichzeitig; die Kostenlose Lizenz erlaubt {{allowed}} neue Lizenzen pro Netzwerk alle {{hours}} Stunden.",
-            "users": "Sie brauchen {{needed}} Benutzer; die Kostenlose Lizenz ist für eine Person gedacht.",
-            "repositories": "Sie brauchen {{needed}} Repositories; die Kostenlose Lizenz deckt bis zu {{perMachine}} pro Maschine ab."
-          },
-          "limit": {
-            "machines": "Sie brauchen {{needed}} Lizenzen; {{plan}} deckt bis zu {{allowed}} ab.",
-            "users": "Sie brauchen {{needed}} Benutzer; {{plan}} deckt bis zu {{allowed}} ab.",
-            "repositories": "Sie brauchen {{needed}} Repositories; {{plan}} deckt bis zu {{allowed}} ab.",
-            "cpus": "Ihre größte Maschine hat {{needed}} CPUs; {{plan}} deckt bis zu {{allowed}} ab.",
-            "setups": "Sie brauchen {{needed}} Server-Setups pro Monat; {{plan}} deckt bis zu {{allowed}} ab."
-          },
-          "limitOne": {
-            "machines": "Sie brauchen {{needed}} Lizenzen; {{plan}} deckt eine Maschine ab.",
-            "users": "Sie brauchen {{needed}} Benutzer; {{plan}} ist für einen Benutzer gedacht.",
-            "repositories": "Sie brauchen {{needed}} Repositories; {{plan}} deckt eines ab."
-          },
-          "notEligible": {
-            "unspecified": "Professional ist kostenlos, wenn Sie die Voraussetzungen erfüllen: Geben Sie zur Prüfung an, für wen es gedacht ist.",
-            "government": "Für Behörden ist Professional nicht kostenlos.",
-            "staff": "Professional ist kostenlos für Organisationen mit weniger als 50 Beschäftigten: Kreuzen Sie das Feld an, wenn das zutrifft.",
-            "revenue": "Professional ist kostenlos für Organisationen mit unter 500.000 USD Umsatz plus Finanzierung: Kreuzen Sie das Feld an, wenn das zutrifft."
-          },
-          "qualify": {
-            "individual": "Sie erfüllen die Voraussetzungen: Professional ist für Einzelpersonen kostenlos.",
-            "noncommercial": "Sie erfüllen die Voraussetzungen: Professional ist für nichtkommerzielle Projekte kostenlos.",
-            "education": "Sie erfüllen die Voraussetzungen: Professional ist für den Bildungsbereich kostenlos.",
-            "oss": "Sie erfüllen die Voraussetzungen: Professional ist für Open-Source-Projekte kostenlos.",
-            "organization": "Sie erfüllen die Voraussetzungen: Professional ist kostenlos für Organisationen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung."
-          },
+          "account": {},
+          "limit": {},
+          "limitOne": {},
+          "notEligible": {},
+          "qualify": {},
           "enterpriseMinimum": "Enterprise beginnt bei {{allowed}} Lizenzen; die Schätzung ist zu diesem Minimum berechnet."
         },
         "cta": {
@@ -2527,8 +2505,7 @@
           "request": "Partnerangebot anfordern",
           "buyDirect": "Direkt in Ihrem Konto kaufen",
           "createAccount": "Kostenloses Konto erstellen",
-          "installCli": "CLI installieren",
-          "startup": "Für das Startup-Programm bewerben"
+          "installCli": "CLI installieren"
         },
         "offer": {
           "recap": "{{plan}} mit {{licenses}}, {{term}}: {{price}}",
@@ -2549,6 +2526,86 @@
         "bar": {
           "details": "Einzelheiten"
         },
+        "band": {
+          "legend": "Wie groß ist Ihre Organisation?",
+          "options": {
+            "solo": "Nur ich",
+            "micro": "2 bis 10",
+            "small": "11 bis 49",
+            "medium": "50 bis 250",
+            "large": "Über 250"
+          },
+          "special": "Bildung, Open Source oder nichtkommerziell? Professional ist kostenlos."
+        },
+        "size": {
+          "legend": "Wie groß ist Ihre größte Anwendung heute, mit Datenbank und Dateien?",
+          "help": "Prüfen Sie das mit du oder der Größenabfrage Ihrer Datenbank; planen Sie Luft für Wachstum ein.",
+          "options": {
+            "under10": "Unter 10 GB",
+            "upto100": "10 bis 100 GB",
+            "upto1t": "100 GB bis 1 TB",
+            "over1t": "Über 1 TB",
+            "unsure": "Weiß nicht"
+          },
+          "kindLegend": "Um welche Art von Anwendung handelt es sich?",
+          "kinds": {
+            "files": "Dateien und Medien",
+            "erp": "ERP oder Buchhaltung",
+            "analytics": "Analytics oder Logs",
+            "other": "Etwas anderes"
+          },
+          "phrase": {
+            "none": "keine Größengrenze für die größte Anwendung",
+            "under10": "größte Anwendung unter 10 GB",
+            "upto100": "größte Anwendung bis 100 GB",
+            "upto1t": "größte Anwendung bis 500 GB",
+            "over1t": "größte Anwendung über 1 TB"
+          },
+          "assumedKind": {
+            "files": "größte Anwendung bis 500 GB, angenommen für Dateien und Medien",
+            "erp": "größte Anwendung bis 100 GB, angenommen für ERP oder Buchhaltung",
+            "analytics": "größte Anwendung bis 500 GB, angenommen für Analytics oder Logs",
+            "other": "größte Anwendung bis 100 GB, angenommen"
+          }
+        },
+        "eligibility": {
+          "revenue": "Unter 500.000 USD Umsatz plus Finanzierung in den letzten 12 Monaten und keine Behörde?",
+          "yes": "Ja",
+          "no": "Nein",
+          "startup": "Vor weniger als 5 Jahren gegründet und höchstens 5 Mio. USD eingeworben? 50 % Rabatt für 24 Monate.",
+          "apply": "Bewerben",
+          "confirmed": "Ihre Angabe wird bei der Registrierung bestätigt."
+        },
+        "why": {
+          "cheaper": "{{plan}} würde passen, wenn {{conditions}}.",
+          "beyondFree": "Ihre Werte gehen über das hinaus, was Professional abdeckt (kostenlos, wenn Sie die Voraussetzungen erfüllen): 1 Maschine, die gleichzeitig Server einrichtet, 10 Benutzer, 25 Repositories und 100 GB pro Anwendung.",
+          "headroom": "{{plan}} deckt all das ab. {{next}} bräuchten Sie, wenn {{conditions}}.",
+          "and": "und",
+          "or": "oder",
+          "sizeBusiness": "Bis 500 GB passt Business; mehr laut Angebot.",
+          "qualifySolo": "Professional ist für Einzelpersonen kostenlos.",
+          "qualifyOrg": "Professional ist kostenlos für Organisationen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung.",
+          "qualifySpecial": "Professional ist kostenlos für Bildung, Open Source und nichtkommerzielle Nutzung.",
+          "cond": {
+            "size": "Ihre größte Anwendung höchstens {{n}} GB groß wäre",
+            "users": "höchstens {{n}} Personen Zugriff bräuchten",
+            "repositories": "Sie höchstens {{n}} Repositories hätten",
+            "machines": "höchstens {{n}} Maschinen gleichzeitig Server einrichten würden",
+            "cpus": "keine Maschine mehr als {{n}} CPUs hätte",
+            "setups": "Sie höchstens {{n}} Server-Setups pro Monat ausführen würden",
+            "usersOne": "nur eine Person Zugriff bräuchte",
+            "machinesOne": "nur eine Maschine gleichzeitig Server einrichten würde"
+          },
+          "grow": {
+            "size": "eine einzelne Anwendung über {{n}} GB wächst",
+            "users": "mehr als {{n}} Personen Zugriff brauchen",
+            "repositories": "Sie mehr als {{n}} Repositories brauchen"
+          },
+          "needMoreSolo": "Mehr nötig? Professional ist für Einzelpersonen kostenlos: 10 Benutzer, 25 Repositories, 100 GB.",
+          "needMoreOrg": "Mehr nötig? Professional ist kostenlos für Organisationen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung: 10 Benutzer, 25 Repositories, 100 GB.",
+          "needMoreSpecial": "Mehr nötig? Professional ist kostenlos für Bildung, Open Source und nichtkommerzielle Nutzung: 10 Benutzer, 25 Repositories, 100 GB.",
+          "freeProWouldNotFit": "Das kostenlose Professional umfasst bis zu 10 Benutzer, 25 Repositories, 100 GB und eine Maschine, die gleichzeitig Server einrichtet, und würde hier deshalb nicht ausreichen."
+        },
         "result": {
           "customEstimate": "Etwa {{price}} pro Jahr zum Listenpreis",
           "error": "Die Schätzung ist gerade nicht verfügbar. Bitte gleich noch einmal versuchen.",
@@ -2562,21 +2619,22 @@
           "breakdownMonthly": "{{perLicense}} pro Lizenz und Monat",
           "saving": "Spart {{amount}} pro Jahr gegenüber monatlicher Abrechnung",
           "savingHint": "Jährlich zahlen und {{pct}} % sparen",
-          "startupNote": "Startup-Programm: {{pct}} % Rabatt in den ersten {{months}} Monaten, danach Listenpreis",
-          "listPrice": "Listenpreis",
           "freeLicense": "{{price}}, ohne Registrierung",
           "freeAccount": "{{price}}, ohne Zahlungsdaten",
           "freeProfessional": "{{price}}, Professional ist für Sie kostenlos",
-          "freeProfessionalNote": "Kostenlos, solange Sie die Voraussetzungen erfüllen, jeweils für 12 Monate, verlängerbar. Die Berechtigung kann später geprüft werden.",
+          "freeProfessionalNote": "Kostenlos, solange Sie die Voraussetzungen erfüllen, jeweils für 12 Monate, verlängerbar. Ihre Angaben werden bei der Registrierung bestätigt.",
           "includes": "Enthalten",
           "why": "Warum dieser Tarif",
-          "assumes": "Annahme: {{cpus}} CPUs, {{users}}, {{repositories}}.",
           "edit": "Bearbeiten",
           "usersOne": "1 Benutzer",
           "usersMany": "{{n}} Benutzer",
           "reposOne": "1 Repository",
           "reposMany": "{{n}} Repositories",
-          "heading": "Ihr Tarif",
+          "empty": "Wählen Sie die Größe Ihrer Organisation, um eine Schätzung zu sehen.",
+          "estimate": "Unsere Schätzung: {{plan}}",
+          "assumed": "Wir haben angenommen: {{users}}, {{repositories}}, {{size}}, {{machines}}, die gleichzeitig Server einrichten, {{cpus}} CPUs pro Maschine. Das sind typische Werte für ein Team Ihrer Größe, keine Messungen bei Ihnen.",
+          "machinesOne": "1 Maschine",
+          "machinesMany": "{{n}} Maschinen",
           "loading": "Wird berechnet"
         },
         "terms": {
@@ -2656,11 +2714,14 @@
           },
           "repositories": {
             "label": "Anzahl Repositories",
-            "tip": "Wie viele Original-Repositories der Tarif abdeckt. Forks und Kopien sind kostenlos und zählen nie."
+            "tip": "Eine Anwendung mit ihren Daten und Einstellungen, abgelegt in einem verschlüsselten Disk-Image. Ein Webshop mit seiner Datenbank und hochgeladenen Dateien ist ein Repository. Kopien zählen nicht. Kein Git-Repository.",
+            "example": "z. B. ein Webshop mit seiner Datenbank = 1 Repository",
+            "caption": "Als Einheit kopieren, sichern und verschieben"
           },
           "repoSize": {
             "label": "Größtes Repository",
-            "tip": "Das größte einzelne Repository, das der Tarif umfasst. Für mehr Daten ist ein höherer Tarif nötig."
+            "tip": "Das größte einzelne Repository, das der Tarif umfasst. Für mehr Daten ist ein höherer Tarif nötig.",
+            "example": "z. B. App, Datenbank und Dateien des Webshops zusammen"
           },
           "setups": {
             "label": "Server-Setups pro Monat",
@@ -2753,6 +2814,10 @@
           "byoAiKey": {
             "label": "Ihr KI-Schlüssel",
             "tip": "Nutzen Sie Ihren eigenen Schlüssel von Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, einem KI-Gateway oder LiteLLM. Rediacc sieht den Schlüssel nie und berechnet nichts für seine Nutzung."
+          },
+          "checkpoints": {
+            "label": "Checkpoints (Befehl rdc repo commit)",
+            "tip": "Ein Checkpoint sichert die ganze Anwendung (App, Datenbank, Dateien), damit Sie oder ein KI-Agent sehen können, was sich geändert hat, und auf einer neuen Kopie zurückgehen können. Checkpoints zählen nicht zu Ihrem Repository-Limit."
           }
         },
         "values": {
@@ -2805,7 +2870,9 @@
           "anyS3": "Jeder S3-kompatible Bucket, nie abgerechnet",
           "keyConsole": "In der Konsole und in KI-Agenten",
           "keyLocal": "Im lokalen rdc mcp und in der CLI",
-          "noRediaccCharge": "Keine Rediacc-Gebühr für die Nutzung"
+          "noRediaccCharge": "Keine Rediacc-Gebühr für die Nutzung",
+          "checkpointFreeLicense": "Jeder belegt eine Kostenlose Lizenz ({{perMachine}} pro Maschine)",
+          "checkpointSetup": "Inklusive; jeder belegt ein Server-Setup"
         },
         "bestForTip": "Für wen sich welcher Tarif am besten eignet. Jeder kann jeden Tarif wählen, dessen Limits passen.",
         "trustLine": {
@@ -4617,6 +4684,22 @@
           "references": "Auf dieser Website wird noch kein Kunde genannt.",
           "exit": "Im Standardspeicher ist die Datenmenge jeder Anwendung ein LUKS-Disk-Image, die Standard-Festplattenverschlüsselung unter Linux, geöffnet mit dem Standardwerkzeug cryptsetup."
         }
+      }
+    },
+    "solutionsIndex": {
+      "meta": {
+        "title": "Alle Lösungen | Rediacc",
+        "description": "Alle Rediacc-Lösungen nach Problem: Entwicklungsumgebungen, Ransomware überstehen, geprüfte Backups, Multi-Cloud, Kontrolle über die Verschlüsselung und präventive Abwehr.",
+        "keywords": "Rediacc Lösungen, Entwicklungsumgebungen, Ransomware-Wiederherstellung, geprüfte Backups, Multi-Cloud, Verschlüsselung, präventive Abwehr"
+      },
+      "hero": {
+        "title": "Alle Lösungen"
+      }
+    },
+    "getStarted": {
+      "meta": {
+        "title": "Loslegen mit Rediacc | Kostenloses Konto oder CLI",
+        "description": "Zwei kostenlose Wege zum Start: Erstellen Sie ein Konto für Dashboard, Lizenzen, Backup-Speicher, Browser-Konsole und KI-Chat, oder installieren Sie die CLI ganz ohne Konto."
       }
     },
     "serviceLevelAgreement": {

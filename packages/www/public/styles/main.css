@@ -426,15 +426,6 @@
   --motion-nudge: translateX(2px);
 
   /* ---- 15. Z-index ---- */
-  --nav-scroll-y: 0px;
-  --nav-scroll-fade: 1;
-  /* Wordmark collapse, written by Navigation.tsx on the SAME 80px scroll range
-     as --nav-scroll-fade. --nav-wordmark-w is the measured natural width; the
-     7.5rem fallback only ever applies for the frame before the first
-     measurement lands, and `scrollWidth` corrects it from the content. */
-  --nav-wordmark-fade: 1;
-  --nav-wordmark-w: 7.5rem;
-
   --z-dropdown: 10; /* Relative positioning, dropdowns */
   --z-sticky: 20; /* Sticky headers, sidebars */
   --z-fixed: 30; /* Fixed navigation */
@@ -893,8 +884,8 @@ a {
 }
 
 /* Use :where() to give this rule zero specificity from the `a` part, so any
-   class-styled anchor (.sp-btn-primary, .btn-primary, .nav-cta-btn, .cf-cta-btn,
-   .sidebar-account-cta, etc.) wins on hover and keeps its own text color.
+   class-styled anchor (.sp-btn-primary, .btn-primary, .cf-cta-btn, the header's
+   rows, etc.) wins on hover and keeps its own text color.
    The more-specific `p a:hover` / `li a:hover` rules below still apply for
    body-text links. */
 :where(a):hover {
@@ -909,14 +900,14 @@ a:focus-visible {
 
 /* Body text links have underlines for accessibility */
 p a,
-li a:not(:where(.sidebar-link, .nav-link)) {
+li a:not(:where(.nav-row, .nav-footer-link, .nav-trigger)) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
 p a:hover,
-li a:not(:where(.sidebar-link, .nav-link)):hover {
+li a:not(:where(.nav-row, .nav-footer-link, .nav-trigger)):hover {
   color: var(--color-brand-primary);
 }
 
@@ -937,7 +928,7 @@ li a:not(:where(.sidebar-link, .nav-link)):hover {
    an icon.
 
 p a:hover,
-li a:not(:where(.sidebar-link, .nav-link)):hover {
+li a:not(:where(.nav-row, .nav-footer-link, .nav-trigger)):hover {
   text-decoration-thickness: 2px;
 }
 
@@ -1040,58 +1031,6 @@ a[target='_blank']::after {
      rather than a rule at 8% black. Its width is counted into --nav-top-offset above. */
   border-bottom: var(--nav-border-width) solid var(--color-border-subtle);
   z-index: var(--z-fixed); /* Fixed navigation layer */
-  /* Clip the upward slide of .nav-translate at the nav's top edge so items
-     visibly cut off instead of vanishing behind the announcement banner.
-     Generous negative insets on the other three sides preserve downward
-     overflow used by the mega-menu panels. */
-  clip-path: inset(0 -100vw -100vh -100vw);
-}
-
-/* Center nav + utility cluster slide up and fade out 1:1 with the first 80px
-   of scroll (clamped). Once faded, suppress pointer events so invisible items
-   never swallow clicks behind the announcement banner.
-   `top` (not `transform`) so .nav-translate doesn't establish a containing
-   block, because mega-menu panels rely on `position: fixed` resolving to the
-   viewport.
-
-   The 80ms here is deliberately OFF the duration scale and stays a literal.
-   This is not a state change, it is a smoothing constant between scroll
-   samples: `--nav-scroll-y` is rewritten as the user scrolls, so a 150ms
-   transition would make the nav visibly lag the page instead of tracking it. */
-.nav-translate {
-  position: relative;
-  top: var(--nav-scroll-y, 0);
-  opacity: var(--nav-scroll-fade, 1);
-  transition:
-    top 80ms linear,
-    opacity 80ms linear;
-}
-
-/* `visibility` as well as pointer-events: the faded links used to stay in the
-   TAB ORDER, so a keyboard user on a scrolled page tabbed through five
-   invisible links before reaching the CTA. visibility removes them from both
-   the tab order and the accessibility tree; the attribute flips exactly when
-   the opacity reaches 0, so nothing visible ever vanishes. */
-body[data-nav-collapsed='true'] .nav-translate {
-  pointer-events: none;
-  visibility: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-translate {
-    top: 0;
-    opacity: 1;
-    transition: none;
-  }
-
-  /* Reduced motion pins the full nav visible at every depth (above), but the
-     body attribute is still stamped at y >= 80, and before this rule its
-     pointer-events: none left those users a nav they could SEE and not CLICK.
-     Same specificity as the collapsed rule; later in the file, so it wins. */
-  body[data-nav-collapsed='true'] .nav-translate {
-    pointer-events: auto;
-    visibility: visible;
-  }
 }
 
 /* Every native popover dims the page behind it.
@@ -1110,514 +1049,11 @@ body[data-nav-collapsed='true'] .nav-translate {
   background: rgb(0 0 0 / 45%);
 }
 
-.nav-container {
-  width: 100%;
-  max-width: var(--container-nav);
-  margin-inline: auto;
-  padding: 0 var(--space-4);
-  display: grid;
-  grid-template-columns: auto auto 1fr auto auto;
-  align-items: center;
-  gap: var(--space-4);
-  height: var(--nav-height);
-}
-
-.nav-brand {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  min-height: 2.25rem;
-  padding: 0;
-  justify-content: flex-start;
-  justify-self: start;
-  width: auto;
-  /* Explicit, NOT auto-placed: .nav-breadcrumb is explicitly placed into this
-     same cell (they deliberately overlay; the wordmark's inline-size is 0
-     whenever the breadcrumb is visible), and an explicitly placed sibling in
-     column 3 would otherwise push the auto-placed brand into column 4 and the
-     whole .nav-right cluster onto an implicit second grid row -- the same wrap
-     the nav-cta-btn note below records from the last time auto-placement was
-     trusted here. The 64rem band re-places this at column 2. */
-  grid-column: 3;
-  grid-row: 1;
-}
-
-.nav-links {
-  display: none;
-  align-items: center;
-  gap: var(--space-6);
-}
-
-.nav-link {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: none;
-  white-space: nowrap;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  transition: color var(--transition-duration-base) var(--ease-standard);
-}
-
-.nav-link:hover {
-  color: var(--color-text);
-}
-
-.nav-link:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-/* The condensed bar's breadcrumb. Cross-fades IN as the nav links fade out,
-   so the collapsed nav is a slim context bar (mark, where-you-are, search,
-   CTA) rather than an empty strip. Lives in grid column 3, the 1fr gap
-   between the brand and the link cluster, which is empty at every width: on
-   phones it overlays the wordmark's cell, whose inline-size has collapsed to
-   0 by the time this becomes visible. Same markup and aria shape as
-   Breadcrumb.astro, which cannot mount inside a React island; the visual
-   language (sm size, secondary links, / separators) is copied from it.
-   `visibility` keeps the links out of the tab order while hidden, mirroring
-   .nav-translate above. */
-.nav-breadcrumb {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: start;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  font-size: var(--font-size-sm);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  /* 80ms linear: the nav's smoothing constant, same as .nav-translate. */
-  transition: opacity 80ms linear;
-}
-
-body[data-nav-collapsed='true'] .nav-breadcrumb {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-/* Ancestor crumbs keep their intrinsic width. `min-width: 0` used to sit on
-   EVERY item, so the first crumb shrank below its own contents: measured at
-   390px the "Solutions" item was a 41px box holding a 61px anchor, and because
-   the list is `white-space: nowrap` the anchor and the "/" kept full width and
-   painted OUTSIDE that box, on top of the next crumb. The separator landed at
-   x=185-190 inside the next item's 165-303 span, which is the "/" sitting on
-   the "P" of "Production".
-   Only the LAST crumb may shrink, because it is the one carrying the ellipsis. */
-.nav-breadcrumb-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex: 0 0 auto;
-}
-
-.nav-breadcrumb-item:last-child {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
-.nav-breadcrumb-item a {
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  transition: color var(--transition-duration-base) var(--ease-standard);
-}
-
-.nav-breadcrumb-item a:hover {
-  color: var(--color-text);
-}
-
-.nav-breadcrumb-item a:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-/* `min-width: 0` is load-bearing here, not decoration: this span is a flex child,
-   and a flex child's automatic minimum size is its content, so without it the
-   span never shrinks and `text-overflow` has nothing to clip against. */
-.nav-breadcrumb-item [aria-current='page'] {
-  color: var(--color-text);
-  font-weight: var(--font-weight-medium);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.nav-breadcrumb-sep {
-  color: var(--color-text-secondary);
-  user-select: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* Reduced motion never condenses the nav (see .nav-translate above), so the
-     breadcrumb must never appear over the still-visible wordmark. Same
-     specificity as the collapsed rule, later in the file. */
-  body[data-nav-collapsed='true'] .nav-breadcrumb {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-}
-
-.nav-right {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  grid-column: 4 / 6;
-  justify-self: end;
-}
-
-.nav-utilities {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-}
-
-.hamburger-icon {
-  width: 18px;
-  height: 2px;
-  background-color: var(--color-text);
-  position: relative;
-  display: block;
-}
-
-.hamburger-icon::before,
-.hamburger-icon::after {
-  content: '';
-  position: absolute;
-  width: 18px;
-  height: 2px;
-  background-color: var(--color-text);
-  left: 0;
-}
-
-.hamburger-icon::before {
-  top: calc(-1 * var(--space-1));
-}
-
-.hamburger-icon::after {
-  top: var(--space-1);
-}
-
-.nav-brand .logo {
-  height: 2rem;
-  width: auto;
-}
-
-.nav-icon-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-}
-
-.logo-icon {
-  width: 2.25rem;
-  height: 2.25rem;
-  display: block;
-}
-
-.nav-wordmark {
-  display: inline-flex;
-  align-items: center;
-  height: 2.25rem;
-  font-size: var(--font-size-2xl);
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: var(--color-text);
-  text-transform: lowercase;
-  /* Fades and collapses over the first 80px of scroll, leaving the icon as the
-     brand mark on a scrolled page.
-
-     `inline-size`, NOT `transform`. A transform here would establish a
-     containing block on an ancestor of nothing today, but this element sits
-     inside .nav, and the note above .nav-translate records what that costs: the
-     mega-menu panels are `position: fixed` and resolve against the viewport
-     only while no ancestor in the nav is transformed. `inline-size` also takes
-     the width back, which a scale would not, so the icon does not sit in a
-     column of empty space.
-
-     `white-space: nowrap` + `overflow: hidden` make the collapse a clip rather
-     than a reflow of the word onto two lines on the way down. */
-  inline-size: calc(var(--nav-wordmark-fade, 1) * var(--nav-wordmark-w, 7.5rem));
-  opacity: var(--nav-wordmark-fade, 1);
-  overflow: hidden;
-  white-space: nowrap;
-  transition:
-    inline-size 80ms linear,
-    opacity 80ms linear;
-}
-
-/* Same treatment .nav-translate gets: a scroll-linked size change is motion. */
-@media (prefers-reduced-motion: reduce) {
-  .nav-wordmark {
-    inline-size: auto;
-    opacity: 1;
-    transition: none;
-  }
-}
-
-@media (max-width: 48rem) {
-  .nav-container {
-    gap: var(--space-2);
-  }
-
-  .nav-right {
-    gap: var(--space-2);
-  }
-
-  .nav-brand .logo {
-    object-fit: contain;
-  }
-
-  /* The wordmark used to be 1.9rem, which is not a step on the scale. Putting
-     it on --font-size-2xl (2rem) made it 1.6px larger, and since the nav
-     already overflows a 390px viewport by ~34px, that pushed the utility
-     cluster 7px further out. One step down below 48rem takes the wordmark to
-     24px, which removes those 7px and 6px of the pre-existing overflow with
-     them. The nav's overflow at 390 is older than this wave and is not mine
-     to finish. */
-  .nav-wordmark {
-    font-size: var(--font-size-xl);
-  }
-}
-
-/* Hide the "rediacc" wordmark only in the band where the Account button is
-   shown but space is tight (480px-640px). At narrower widths the button is
-   hidden and the wordmark stays. The icon SVG keeps the brand present. */
-@media (min-width: 30rem) and (max-width: 40rem) {
-  .nav-brand {
-    display: none;
-  }
-}
-
-.nav-brand:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
 .language-selector {
   display: flex;
   align-items: center;
   position: relative;
 }
-
-/* Appearance, size and visibility for the two nav buttons live in the CHROME
-   block of the primitive layer further down this file, not here. They set
-   `display`, and so does the primitive, at the same specificity, so whichever
-   comes last in the file wins. See the note there. */
-
-/* Desktop: show inline nav links, and cluster them against the CTA.
-
-   The links used to be `justify-self: center` in the free 1fr track, which at
-   1440 put them at 429-955 and left a 242px hole between their right edge and
-   the Account button at 1197. The layout copied here is anthropic.com's:
-   brand hard left, ONE wide gap, then links and CTA as a single right-hand
-   cluster separated by the container's own gap token.
-
-   The track list is the base one (`auto auto 1fr auto auto`) unchanged, and
-   every item is placed EXPLICITLY. That is not fussiness. The hamburger is
-   `display: none` in this band, so it stops being a grid item and every
-   auto-placed sibling shifts one column left, which is why the old rule had to
-   drop to four tracks and re-derive `.nav-right`. Naming the columns makes the
-   band's own item count irrelevant: column 3 is the empty gap, and nothing
-   else can wander into it. */
-@media (min-width: 64rem) {
-  .nav-icon-link {
-    grid-column: 1;
-  }
-
-  .nav-brand {
-    grid-column: 2;
-  }
-
-  /* Row 1 explicitly: the collapsed breadcrumb spans 3 / 5 in row 1, and an item with only a column set is
-     placed after it in the first row with that column free, so the CTA dropped onto an implicit second row,
-     4 px under the bar, over the page (measured at 1440 after any scroll, pages review r2). */
-  .nav-links {
-    display: flex;
-    grid-column: 4;
-    grid-row: 1;
-  }
-
-  .nav-right {
-    grid-column: 5;
-    grid-row: 1;
-  }
-
-  /* The collapsed breadcrumb borrows the link cluster's track, and ONLY in this
-     band, because only here is column 4 the links and column 5 the CTA. The
-     links keep their grid space when collapsed (`visibility: hidden` preserves
-     layout) while being invisible, non-interactive and out of the tab order, so
-     the space is free. Without this the breadcrumb was pinned to a
-     content-sized column 3 and truncated to "Pro..." at 1024px with 546px empty
-     beside it.
-
-     NOT in the base collapsed rule: below 64rem `.nav-links` is `display: none`
-     and holds no track at all, while `.nav-right` is `4 / 6`. Spanning there put
-     the breadcrumb under the CTA -- measured at 390px, breadcrumb right edge 331
-     against a CTA starting at 311. */
-  body[data-nav-collapsed='true'] .nav-breadcrumb {
-    grid-column: 3 / 5;
-  }
-}
-
-/* ===== SIDEBAR ===== */
-.sidebar-overlay {
-  position: fixed;
-  inset: 0;
-  background-color: transparent;
-  z-index: calc(var(--z-modal) - 1);
-  pointer-events: none;
-  transition: background-color var(--transition-duration-slow) var(--ease-standard);
-}
-
-.sidebar-overlay-visible {
-  background-color: rgba(0, 0, 0, var(--opacity-50));
-  pointer-events: auto;
-}
-
-.sidebar {
-  position: fixed;
-  top: 0;
-  inset-inline-start: 0;
-  bottom: 0;
-  width: 100%;
-  background-color: var(--color-bg-alt);
-  z-index: var(--z-modal); /* Overlay layer - same as modals */
-  transform: translateX(-100%);
-  transition: transform var(--transition-duration-slow) var(--ease-standard);
-  padding: var(--space-8) var(--space-10);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
-  display: flex;
-  flex-direction: column;
-  justify-content: safe center;
-}
-
-/* Mobile sidebar adjustment */
-@media (max-width: 30rem) {
-  /* 480px - smartphones */
-  .sidebar {
-    padding: var(--space-6) var(--space-8);
-  }
-}
-
-.sidebar-open {
-  transform: translateX(0);
-}
-
-/* RTL: sidebar slides from the inline-end (right) side */
-[dir='rtl'] .sidebar {
-  transform: translateX(100%);
-}
-
-[dir='rtl'] .sidebar-open {
-  transform: translateX(0);
-}
-
-.sidebar-header {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: var(--space-4);
-}
-
-.sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-/* Account CTA at top of sidebar — primary route to /account/ on mobile.
-   Appearance comes from .btn--primary in the primitive layer. */
-.sidebar-account-cta {
-  width: 100%;
-}
-
-.sidebar-account-cta--secondary {
-  margin-top: var(--space-2);
-}
-
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  min-height: var(--touch-target-min);
-  text-decoration: none;
-  color: var(--color-text);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-normal);
-  line-height: var(--leading-normal);
-}
-
-/* The drawer's search row. It is a <button>, so it needs the browser's own
-   button chrome removed before .sidebar-link's type styles are visible at all;
-   everything else it shares with the links around it. */
-.sidebar-search-btn {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  padding: 0;
-  font-family: inherit;
-  text-align: start;
-  cursor: pointer;
-  border: 0;
-  background: none;
-}
-
-.sidebar-link:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-.sidebar-link.active,
-.sidebar-link[aria-current='page'] {
-  color: var(--color-brand-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
-/* Persona links group */
-.sidebar-personas-group {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.sidebar-personas-label {
-  display: block;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
-  margin-bottom: var(--space-2);
-}
-
-.sidebar-persona-link {
-  font-size: var(--font-size-sm);
-}
-
-/* Shift content when sidebar opens */
-/* REMOVED: margin-left transition causes expensive layout reflow */
-/* Sidebar now overlays content instead of pushing it */
-/* This improves performance and prevents layout shift */
 
 /* Section Background Utilities */
 .section-light {
@@ -1689,9 +1125,7 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
    Variant colours are carried by four custom properties rather than by
    repeated declarations, which is what lets dark mode flip the FILL and the
    LABEL together in one place. ---- */
-.btn,
-.nav-cta-btn,
-.sidebar-account-cta {
+.btn {
   --btn-fill: transparent;
   --btn-fill-hover: var(--color-interactive-hover);
   --btn-ink: var(--color-text);
@@ -1724,34 +1158,26 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
     transform var(--transition-duration-fast) var(--ease-standard);
 }
 
-.btn:hover,
-.nav-cta-btn:hover,
-.sidebar-account-cta:hover {
+.btn:hover {
   background-color: var(--btn-fill-hover);
   border-color: var(--btn-border-hover);
   color: var(--btn-ink-hover);
 }
 
 /* One focus ring for every control on the site. There were 15. */
-.btn:focus-visible,
-.nav-cta-btn:focus-visible,
-.sidebar-account-cta:focus-visible {
+.btn:focus-visible {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
 }
 
 .btn:active,
-.btn[aria-pressed='true'],
-.nav-cta-btn:active,
-.sidebar-account-cta:active {
+.btn[aria-pressed='true'] {
   transform: var(--motion-press);
 }
 
 /* Primary. The filled brand control. */
 .btn--primary,
-.btn-primary,
-.nav-cta-btn,
-.sidebar-account-cta {
+.btn-primary {
   --btn-fill: var(--color-brand-fill);
   --btn-fill-hover: var(--color-brand-secondary);
   --btn-ink: var(--color-on-brand);
@@ -1768,9 +1194,7 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
    down to #526822 (3.07:1 boundary) and the label flips back to white
    (6.25:1). Both states pass both criteria, which neither did before. */
 :root[data-theme='dark'] .btn--primary,
-:root[data-theme='dark'] .btn-primary,
-:root[data-theme='dark'] .nav-cta-btn,
-:root[data-theme='dark'] .sidebar-account-cta {
+:root[data-theme='dark'] .btn-primary {
   --btn-fill: var(--color-brand-primary);
   --btn-fill-hover: var(--color-brand-fill);
   --btn-ink: var(--color-bg-dark);
@@ -1789,15 +1213,12 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
 }
 
 /* Brand outline. The quieter half of a CTA PAIR, so it is drawn in the brand
-   accent rather than in neutral ink: the surviving pair is in the SIDEBAR
-   drawer, which is white in light mode and near-black in dark, and neutral ink
+   accent rather than in neutral ink: the surviving pair is in the header's
+   mobile drawer, which is white in light mode and near-black in dark, and neutral ink
    disappears against the second one. Measured: making these `.btn--secondary`
    put #1a1a1a on #111113 at 1.08:1 and axe caught it, which is why they have
-   their own variant instead. The nav used to carry the same pair; its second
-   button is a row in the split button's menu now, so the nav-cta-btn--secondary
-   selector left this group with it. */
-.btn--brand-outline,
-.sidebar-account-cta--secondary {
+   their own variant instead. */
+.btn--brand-outline {
   --btn-fill: transparent;
   --btn-fill-hover: var(--color-brand-fill);
   --btn-ink: var(--color-brand-primary);
@@ -1817,8 +1238,6 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
    buttons used to each define this shape for themselves; five are left, the
    theme toggle having gone with the clock-based default. */
 .btn--icon,
-.hamburger-btn,
-.sidebar-close-btn,
 .language-trigger-icon {
   display: inline-flex;
   align-items: center;
@@ -1845,8 +1264,6 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
 }
 
 .btn--icon:hover,
-.hamburger-btn:hover,
-.sidebar-close-btn:hover,
 .language-trigger-icon:hover {
   background-color: var(--color-interactive-hover);
   color: var(--color-text);
@@ -1854,16 +1271,12 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
 }
 
 .btn--icon:active,
-.hamburger-btn:active,
-.sidebar-close-btn:active,
 .language-trigger-icon:active {
   background-color: var(--color-interactive-active);
   transform: var(--motion-press);
 }
 
 .btn--icon:focus-visible,
-.hamburger-btn:focus-visible,
-.sidebar-close-btn:focus-visible,
 .language-trigger-icon:focus-visible {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
@@ -1879,193 +1292,6 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
 .btn--block,
 .btn-full {
   width: 100%;
-}
-
-/* ---- Chrome: size and visibility for the buttons in the navigation bar.
-
-   THESE RULES MUST LIVE HERE, after the base, not in the navigation section
-   where they belong by subject. `.nav-cta-btn` and `.hamburger-btn` have the
-   same (0,1,0) specificity as `.btn` and `.btn--icon`, so the later rule in
-   the file wins, and a first attempt that left them at line ~985 was silently
-   overridden by the primitive at ~1380. Both symptoms were structural rather
-   than cosmetic, and neither was visible in a screenshot thumbnail:
-
-     - the primitive's `display: inline-flex` beat
-       `@media (min-width: 64rem) { .hamburger-btn { display: none } }`, so the
-       hamburger reappeared at desktop, took a grid column, and pushed the
-       whole `.nav-right` cluster onto an implicit SECOND grid row at y=64,
-       outside the 56px nav band and over the hero beneath it (black at the
-       time, light since A7 -- the overflow is the same, it just no longer
-       announces itself with a change of colour);
-     - the base's 48px `min-height` overflowed the same 56px row, and the CTA
-       label went from 4.90:1 on the white nav to 3.51:1 on the then-black
-       hero, which is
-       what axe reported and what led back to the wrap.
-
-   The `calc(var(--space-2) - 1.5px)` that used to compensate for the outline
-   variant's border is gone: every button carries its border at all times now,
-   so the two variants are the same size without being told to be. ---- */
-.nav-cta-btn {
-  display: none;
-  padding: var(--space-2) var(--space-4);
-  min-height: var(--touch-target-min);
-  font-size: var(--font-size-sm);
-}
-
-/* Show the Account button from 30rem (480px) up, which covers most modern
-   phones. Below 30rem the Sidebar is the only path to /account/. */
-@media (min-width: 30rem) {
-  .nav-cta-btn {
-    display: inline-flex;
-  }
-}
-
-@media (max-width: 48rem) {
-  .nav-cta-btn {
-    padding: var(--space-2) var(--space-3);
-  }
-}
-
-/* ---- The split button. `Get Started` plus an attached caret segment whose
-   menu holds `Log in` and `Search`.
-
-   Both segments carry `.nav-cta-btn`, so the fill, the hover, the focus ring,
-   the press and the dark-mode ink flip all come from the primitive above rather
-   than from a second copy of the same six declarations. This block only does
-   what a split control needs that a single button does not: joining the two
-   halves, and hiding the WRAPPER instead of the segments.
-
-   The visibility rule moves up here to the wrapper on purpose. `.nav-cta-btn`
-   is `display: none` below 30rem, and leaving that on the segments would have
-   left a visible empty wrapper carrying a caret and no label on the narrowest
-   phones. The `.nav-cta-split .nav-cta-btn` override is (0,2,0) and so beats
-   the (0,1,0) `display: none` from either direction in the file; the same
-   ordering hazard the note above describes is what makes that worth stating.
-
-   Below 30rem the drawer is the only path to search and to /account/, which is
-   why Sidebar.tsx carries a search row. ---- */
-.nav-cta-split {
-  position: relative;
-  display: none;
-  align-items: center;
-}
-
-.nav-cta-split .nav-cta-btn {
-  display: inline-flex;
-}
-
-@media (min-width: 30rem) {
-  .nav-cta-split {
-    display: inline-flex;
-  }
-}
-
-/* Logical radii, so the seam is on the correct side in Arabic without a
-   [dir='rtl'] override.
-
-   `:first-child`, not `.nav-install-btn`. That class is a TRACKING hook with no
-   styles, recorded as such in scripts/data/css-dom-refs-baseline.json; styling
-   it here would make a baselined orphan non-orphan and turn check:ci-css-dom-refs
-   red for a cosmetic reason. */
-.nav-cta-split > .nav-cta-btn:first-child {
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-}
-
-.nav-cta-caret {
-  padding-inline: var(--space-2);
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-  /* The hairline between the halves is drawn from the LABEL colour, which flips
-     with the fill in dark mode, so one declaration covers both themes. */
-  border-inline-start-color: color-mix(in srgb, currentColor 35%, transparent);
-}
-
-.nav-cta-chevron {
-  transition: transform var(--transition-duration-base) var(--ease-standard);
-  flex-shrink: 0;
-}
-
-.nav-cta-chevron.open {
-  transform: rotate(180deg);
-}
-
-/* The menu. Anchored to the wrapper's END edge rather than centred like the
-   persona panel: this one is 12rem wide and sits at the end of the bar, so a
-   centred panel would hang off the viewport. .nav clips its own top edge and
-   leaves downward overflow alone, which is what lets this escape the bar. */
-/* An `auto` popover, so it renders in the top layer and its containing block is the
-   VIEWPORT, not `.nav-cta-split`. The old `position: absolute; top: 100%;
-   inset-inline-end: 0` therefore resolved against the viewport and dropped the panel to
-   the bottom-left corner (measured at top 641, left 0, with its caret at right 1249).
-   Fixed positioning with the nav container's own gutter is what keeps it under the caret:
-   the gutter is `--space-4` until the viewport exceeds `--container-nav`, and half the
-   overflow after that, which is exactly `.nav-container`'s `max-width` + `margin-inline:
-   auto` expressed as an offset. `inset: auto` and `margin: 0` undo the UA popover styles
-   (`inset: 0; margin: auto`), which would otherwise centre it. */
-.nav-cta-menu {
-  position: fixed;
-  inset: auto;
-  top: var(--nav-top-offset);
-  /* 100%, NOT 100vw: for a fixed element this resolves against the initial containing
-     block, which excludes the scrollbar, and so does the nav container's own centering.
-     100vw includes the scrollbar and would sit the panel ~7px off from its caret. */
-  inset-inline-end: max(var(--space-4), calc((100% - var(--container-nav)) / 2));
-  margin: 0;
-  min-width: 12rem;
-  max-width: min(20rem, calc(100vw - var(--space-8)));
-  flex-direction: column;
-  padding: var(--space-2);
-  background-color: var(--color-bg-alt);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow);
-}
-
-/* `display` MUST be set only in the open state. The UA hides a closed popover with
-   `[popover]:not(:popover-open) { display: none }`, but that is a UA rule and ANY author
-   `display` beats it. This panel used to carry `display: flex` unconditionally, which was
-   harmless while it was conditionally mounted and became a permanently visible menu on
-   every page the moment it started living in the DOM full time. Measured: popover-open
-   false, computed display flex, a real 192x106 box under the caret. */
-.nav-cta-menu:popover-open {
-  display: flex;
-}
-
-.nav-cta-menu-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
-  min-height: var(--touch-target-min);
-  font-family: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background-color: transparent;
-  color: var(--color-text);
-  transition: background-color var(--transition-duration-base) var(--ease-standard);
-}
-
-.nav-cta-menu-item:hover {
-  background-color: var(--color-interactive-hover);
-}
-
-.nav-cta-menu-item:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: -2px;
-}
-
-/* Desktop: the hamburger gives way to the inline nav links. */
-@media (min-width: 64rem) {
-  .hamburger-btn {
-    display: none;
-  }
 }
 
 /* The joker CTA: at most one per rendered page, enforced by
@@ -2096,8 +1322,6 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
 .icon,
 .btn svg,
 .btn--icon svg,
-.nav-cta-btn svg,
-.sidebar-account-cta svg,
 .segmented__item svg,
 .chip svg,
 .eyebrow svg,
@@ -2333,10 +1557,7 @@ body[data-nav-collapsed='true'] .nav-breadcrumb {
 
 /* No reduced-motion override for these two. Both animations are entrances
    whose last keyframe IS the resting state, so the global `animation-duration:
-   0.01ms` in the block near the top of this file lands them there immediately.
-   The one reduced-motion block that survives locally is `.nav-translate`, and
-   only because its `top` and `opacity` are driven by a JS-set custom property
-   that no duration override can pin. */
+   0.01ms` in the block near the top of this file lands them there immediately. */
 
 @media (max-width: 40rem) {
   .overlay-backdrop {

@@ -6,9 +6,7 @@
     "close": "Close",
     "logoAlt": "Rediacc - Infrastructure Automation Platform",
     "buttons": {
-      "close": "Close",
-      "learnMore": "Learn More",
-      "getStarted": "Get Started"
+      "close": "Close"
     },
     "search": {
       "placeholder": "Search documentation, solutions, features...",
@@ -74,16 +72,6 @@
     "close": "Close",
     "errorRequiredFields": "Please fill in your name, email, and message."
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "Tutorials",
-      "guides": "Guides",
-      "concepts": "Concepts",
-      "reference": "Reference",
-      "useCases": "Use Cases",
-      "legal": "Legal"
-    }
-  },
   "footer": {
     "columns": {
       "product": "Product",
@@ -121,62 +109,13 @@
     }
   },
   "navigation": {
-    "moreOptions": "More options",
-    "home": "Home",
     "blog": "Blog",
-    "docs": "Docs",
     "contact": "Contact",
-    "downloads": "Downloads",
-    "install": "Install",
-    "pricing": "Pricing",
-    "toggleMenu": "Toggle menu",
-    "search": "Search",
-    "selectLanguage": "Select language",
-    "languageSelectionMenu": "Language selection menu",
-    "login": "Log in",
+    "docs": "Docs",
     "footerNavigation": "Site navigation",
-    "roiCalculator": "ROI Calculator",
-    "solutions": "Solutions",
-    "disasterRecovery": "Disaster Recovery",
-    "viewAllSolutions": "View All Solutions",
-    "builtForYourRole": "Built for your role",
-    "builtForYou": "Built for you",
-    "forDevops": "For DevOps Engineers",
-    "forCtos": "For CTOs",
-    "forCeos": "For CEOs",
-    "partners": "Partners",
-    "personas": {
-      "devops": {
-        "tagline": "Ship faster. Recover instantly. Sleep better.",
-        "cta": "See how it works"
-      },
-      "cto": {
-        "tagline": "Leave a provider without converting your data. Rehearse restores on a spare machine.",
-        "cta": "Schedule a Demo"
-      },
-      "ceo": {
-        "tagline": "Predictable costs. Zero vendor lock-in.",
-        "cta": "See Pricing"
-      },
-      "ai-agent": {
-        "tagline": "CLI-first. JSON output. Agent-native.",
-        "cta": "See the Docs"
-      }
-    },
-    "forAiAgents": "For AI Agents",
-    "account": "Account",
-    "learn": "Learn",
-    "browseAllDocs": "Browse all docs",
-    "ai": "AI",
-    "industries": {
-      "label": "Industries",
-      "overview": "All industries",
-      "sectors": {
-        "publicSector": "Public sector",
-        "healthcare": "Hospitals and clinics",
-        "financialServices": "Banks and financial services"
-      }
-    }
+    "home": "Home",
+    "search": "Search",
+    "selectLanguage": "Select language"
   },
   "newsletter": {
     "title": "Newsletter",
@@ -239,111 +178,6 @@
         "disclaimer": "One email. No marketing list. Unsubscribe with one click.",
         "closeLabel": "Close",
         "errorRequiredEmail": "Please enter your email address."
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "Clone production in seconds"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "Stop paying for idle environments"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "Debug on a running copy of production"
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "Fork production in every CI run"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "A hacked server cannot delete backups, and a delete waits 7 days by default"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "Migrate without risking the data"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "Get the whole setup back from the latest backup"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "Try an update on a copy before the live app gets it"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "Keep backups as long as your policy says"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "When a cloud goes down, restore on another one."
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "Test failover before it is needed"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "Prove a backup restores before you need it"
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "Fix vulnerabilities before attackers arrive"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "Clone production. Attack the copy."
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "Each repository locked with its own key"
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "Check every app against new advisories, not once a year"
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "A log of every change, where any edited line shows up"
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "Keys on your side, servers you choose, an EU operator"
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "Restore from before the attack in about a minute"
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "Fork or move a running Kubernetes cluster"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "Move a running app to another provider with one command"
-        }
       }
     }
   },
@@ -370,16 +204,6 @@
       "invalid": "Enter a company domain, such as company.com.",
       "miss": "No company sign-in was found for that domain. Choose a region instead.",
       "error": "The lookup is unavailable right now. Choose a region instead."
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "Ransomware Survival",
-      "multi-cloud": "Multi-Cloud",
-      "backups": "Verified Backups",
-      "encryption": "Encryption Control",
-      "dev-env": "Dev Environments",
-      "defense": "Preemptive Defense"
     }
   },
   "video": {

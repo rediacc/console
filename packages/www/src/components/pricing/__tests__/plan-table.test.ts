@@ -6,7 +6,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { planDisplayName } from '@rediacc/shared/subscription';
-import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
 import {
   FREE_PROFESSIONAL_LIMITS,
   LARGE_MACHINE_PASS,
@@ -19,6 +18,7 @@ import {
   PLAN_LIMITS,
   SUBSCRIPTION_CONFIG,
 } from '@rediacc/shared/subscription/constants';
+import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
 import { describe, expect, it } from 'vitest';
 import {
   COLUMN_DEFS,
@@ -26,16 +26,17 @@ import {
   FOLD_PAID_GROUP,
   FOLD_QUALIFY_GROUP,
   FOLD_SECTIONS,
-  MAIN_COLUMNS,
-  MAIN_ROWS,
-  SERVICE_TERMS,
   firstTier,
   formattersFor,
   freeProfessionalFacts,
   isMarkRow,
+  MAIN_COLUMNS,
+  MAIN_ROWS,
   renderCell,
-  workedExample,
+  rowLabel,
+  SERVICE_TERMS,
   type Translate,
+  workedExample,
 } from '../plan-table';
 
 const GIB = 1024 ** 3;
@@ -60,6 +61,8 @@ const TEMPLATES: Record<string, string> = {
   freeRepositoriesTip: 'One free license per repository, {{gb}} GB each.',
   fairUse: 'Under fair use',
   noAccountNeeded: 'No account needed',
+  checkpointFreeLicense: 'Each uses a free license ({{perMachine}} per machine)',
+  checkpointSetup: 'Included; each uses one server setup',
   notNeeded: 'Not needed',
   pass: '+{{cpus}} CPUs per pass',
   passPrice: '{{monthly}}/mo or {{annual}}/yr',
@@ -95,9 +98,14 @@ const t: Translate = (key, params = {}) => {
   const short = key.replace('pages.pricing.table.values.', '');
   const template = TEMPLATES[short];
   if (template === undefined) throw new Error(`no template for ${key}`);
-  return Object.entries(params).reduce((s, [k, v]) => s.replaceAll(`{{${k}}}`, String(v)), template);
+  return Object.entries(params).reduce(
+    (s, [k, v]) => s.replaceAll(`{{${k}}}`, String(v)),
+    template
+  );
 };
 const en = formattersFor('en');
+/** A cell that is empty, a bare zero, or a lone hyphen, en dash or em dash. */
+const BARE_ZERO_OR_DASH = new RegExp('^\\s*(0|-|\\u2014|\\u2013)?\\s*$');
 type Row = Parameters<typeof renderCell>[0];
 type Col = Parameters<typeof renderCell>[1];
 const words = (row: Row, col: Col) => renderCell(row, col, t, en).text;
@@ -108,7 +116,14 @@ const lines = (row: Row, col: Col) => {
 
 describe('the visible rows', () => {
   it('has the six rows and the five columns of the two groups', () => {
-    expect(MAIN_ROWS).toEqual(['machines', 'repositories', 'repoSize', 'setups', 'users', 'backupStorage']);
+    expect(MAIN_ROWS).toEqual([
+      'machines',
+      'repositories',
+      'repoSize',
+      'setups',
+      'users',
+      'backupStorage',
+    ]);
     expect(MAIN_COLUMNS).toEqual(['free', 'community', 'professional', 'business', 'enterprise']);
   });
 
@@ -116,7 +131,9 @@ describe('the visible rows', () => {
     expect(words('machines', 'professional')).toBe(
       `${PLAN_FLOATING_LICENCES.PROFESSIONAL.min} to ${PLAN_FLOATING_LICENCES.PROFESSIONAL.max}`
     );
-    expect(words('machines', 'enterprise')).toBe(`${PLAN_FLOATING_LICENCES.ENTERPRISE.min} or more`);
+    expect(words('machines', 'enterprise')).toBe(
+      `${PLAN_FLOATING_LICENCES.ENTERPRISE.min} or more`
+    );
     expect(words('machines', 'community')).toBe('1');
     expect(words('machines', 'free')).toBe(
       `Any machine, up to ${ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine} free licenses each`
@@ -124,7 +141,9 @@ describe('the visible rows', () => {
   });
 
   it('says "per license" exactly on the dimensions that scale per licence', () => {
-    expect(words('repositories', 'professional')).toBe(`${PLAN_CAPS.PROFESSIONAL.maxRepositories} per license`);
+    expect(words('repositories', 'professional')).toBe(
+      `${PLAN_CAPS.PROFESSIONAL.maxRepositories} per license`
+    );
     expect(words('setups', 'professional')).toBe(
       `${en.number(PLAN_LIMITS.PROFESSIONAL.maxRepoLicenseIssuancesPerMonth)} per license`
     );
@@ -140,17 +159,23 @@ describe('the visible rows', () => {
 
   it('shows the repository size in GB, and whole terabytes as TB', () => {
     expect(words('repoSize', 'free')).toBe(`${PLAN_LIMITS.FREE.maxRepositorySizeGb} GB`);
-    expect(words('repoSize', 'enterprise')).toBe(`${PLAN_LIMITS.ENTERPRISE.maxRepositorySizeGb / 1024} TB`);
+    expect(words('repoSize', 'enterprise')).toBe(
+      `${PLAN_LIMITS.ENTERPRISE.maxRepositorySizeGb / 1024} TB`
+    );
   });
 
   it('gives the no-account column words: three repositories a machine, no account for users', () => {
-    expect(words('repositories', 'free')).toBe(`Up to ${ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine} per machine`);
+    expect(words('repositories', 'free')).toBe(
+      `Up to ${ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine} per machine`
+    );
     const repos = renderCell('repositories', 'free', t, en);
     expect(repos.type === 'text' && repos.tip).toBe(
       `One free license per repository, ${ONPREM_FREE_TIER_LIMITS.maxRepositorySizeGb} GB each.`
     );
     const users = renderCell('users', 'free', t, en);
-    expect(users.type === 'text' && users.lines).toEqual([{ text: 'No account needed', muted: true }]);
+    expect(users.type === 'text' && users.lines).toEqual([
+      { text: 'No account needed', muted: true },
+    ]);
   });
 
   it('shows backup storage as own storage plus the hosted quota, one line each', () => {
@@ -168,22 +193,40 @@ describe('the visible rows', () => {
   });
 
   it('never renders a bare 0 or a dash as text: a missing thing is a mark with a word for screen readers', () => {
-    for (const col of FOLD_COLUMNS) {
-      for (const row of Object.values(FOLD_SECTIONS).flat()) {
-        const cell = renderCell(row, col, t, en);
-        expect(cell.text, `${row}/${col}`).not.toMatch(/^\s*(0|-|—|–)?\s*$/);
-        if (cell.type === 'no') expect(cell.text).toBe('Not included');
-        if (cell.type === 'yes') expect(cell.text).toBe('Included');
-      }
+    const markWord: Record<string, string> = { yes: 'Included', no: 'Not included' };
+    const allRows = Object.values(FOLD_SECTIONS).flat();
+    const cellsOf = (col: Col) =>
+      allRows.map((row) => ({ where: `${row}/${col}`, cell: renderCell(row, col, t, en) }));
+    const cells = FOLD_COLUMNS.flatMap(cellsOf);
+    for (const { where, cell } of cells) {
+      expect(cell.text, where).not.toMatch(BARE_ZERO_OR_DASH);
+      expect(cell.text, where).toBe(markWord[cell.type] ?? cell.text);
     }
   });
 });
 
 describe('the fold', () => {
+  it('lists checkpoints in the usage section: a free license each without an account, one setup each with one', () => {
+    expect(FOLD_SECTIONS.usage).toContain('checkpoints');
+    expect(FOLD_SECTIONS.usage.indexOf('checkpoints')).toBe(
+      FOLD_SECTIONS.usage.indexOf('setups') + 1
+    );
+    expect(words('checkpoints', 'free')).toBe(
+      `Each uses a free license (${ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine} per machine)`
+    );
+    for (const col of FOLD_COLUMNS.filter((c) => c !== 'free')) {
+      expect(words('checkpoints', col), col).toBe('Included; each uses one server setup');
+    }
+  });
+
   it('gives free Professional its own column with the free-eligible limits', () => {
     expect(words('users', 'professionalFree')).toBe(String(FREE_PROFESSIONAL_LIMITS.maxUsers));
-    expect(words('repositories', 'professionalFree')).toBe(String(FREE_PROFESSIONAL_LIMITS.maxRepositories));
-    expect(words('cpus', 'professionalFree')).toBe(String(FREE_PROFESSIONAL_LIMITS.maxCpusPerMachine));
+    expect(words('repositories', 'professionalFree')).toBe(
+      String(FREE_PROFESSIONAL_LIMITS.maxRepositories)
+    );
+    expect(words('cpus', 'professionalFree')).toBe(
+      String(FREE_PROFESSIONAL_LIMITS.maxCpusPerMachine)
+    );
     expect(words('forensics', 'professionalFree')).toBe('6.25 GB');
     expect(words('machines', 'professionalFree')).toBe('1');
     expect(renderCell('passes', 'professionalFree', t, en).type).toBe('no');
@@ -217,8 +260,18 @@ describe('the fold', () => {
 
   it('keeps only rows a plan or the code backs, in a staircase per section', () => {
     const rows = Object.values(FOLD_SECTIONS).flat();
-    expect(rows).toHaveLength(26);
-    for (const gone of ['permissionGroups', 'ceph', 'queue', 'advancedAnalytics', 'customBranding', 'prioritySupport', 'socialSignIn', 'phoneSupport', 'enterpriseSupport']) {
+    expect(rows).toHaveLength(27);
+    for (const gone of [
+      'permissionGroups',
+      'ceph',
+      'queue',
+      'advancedAnalytics',
+      'customBranding',
+      'prioritySupport',
+      'socialSignIn',
+      'phoneSupport',
+      'enterpriseSupport',
+    ]) {
       expect(rows).not.toContain(gone);
     }
     for (const section of Object.values(FOLD_SECTIONS)) {
@@ -257,7 +310,14 @@ describe('the fold', () => {
 
   it('reads the keep-everything window from PLAN_BACKUP_KEEP_WITHIN', () => {
     const shown = FOLD_COLUMNS.map((col) => words('window', col));
-    expect(shown).toEqual(['Not applicable', '24 hours', '72 hours', '72 hours', '7 days', '30 days']);
+    expect(shown).toEqual([
+      'Not applicable',
+      '24 hours',
+      '72 hours',
+      '72 hours',
+      '7 days',
+      '30 days',
+    ]);
     expect(PLAN_BACKUP_KEEP_WITHIN.ENTERPRISE.limitSeconds).toBe(30 * 24 * 3600);
   });
 
@@ -274,21 +334,40 @@ describe('the fold', () => {
 
   it('meters the hosted console on the free plans and sizes it up on Business and Enterprise', () => {
     expect(renderCell('console', 'free', t, en).type).toBe('no');
-    expect(lines('console', 'community')).toEqual(['15 minutes a day', '0.25 vCPU, 1 GiB container']);
+    expect(lines('console', 'community')).toEqual([
+      '15 minutes a day',
+      '0.25 vCPU, 1 GiB container',
+    ]);
     expect(lines('console', 'professionalFree')[0]).toBe('15 minutes a day');
-    expect(lines('console', 'professional')).toEqual(['No time limit', '0.25 vCPU, 1 GiB container']);
-    expect(lines('console', 'business')).toEqual(['No time limit', 'Up to 0.5 vCPU, 4 GiB container']);
+    expect(lines('console', 'professional')).toEqual([
+      'No time limit',
+      '0.25 vCPU, 1 GiB container',
+    ]);
+    expect(lines('console', 'business')).toEqual([
+      'No time limit',
+      'Up to 0.5 vCPU, 4 GiB container',
+    ]);
     expect(lines('agents', 'free')).toEqual(['Local (rdc mcp on your machine)']);
     expect(lines('agents', 'community')).toEqual([
       'Local (rdc mcp on your machine)',
       'Rediacc-hosted endpoint: 15 minutes a day',
     ]);
     expect(lines('ai', 'professional')).toEqual(['Your own AI key']);
-    expect(lines('ai', 'business')).toEqual(['Your own AI key', 'Rediacc AI credits, prepaid by invoice']);
+    expect(lines('ai', 'business')).toEqual([
+      'Your own AI key',
+      'Rediacc AI credits, prepaid by invoice',
+    ]);
   });
 
   it('commits uptime on the paid subscriptions only, and grants the grace period above the floor', () => {
-    expect(FOLD_COLUMNS.map((col) => renderCell('sla', col, t, en).type)).toEqual(['no', 'no', 'no', 'text', 'text', 'text']);
+    expect(FOLD_COLUMNS.map((col) => renderCell('sla', col, t, en).type)).toEqual([
+      'no',
+      'no',
+      'no',
+      'text',
+      'text',
+      'text',
+    ]);
     expect(lines('sla', 'business')).toEqual(['99.5% uptime', 'Service credits if missed']);
     expect(words('grace', 'community')).toBe('Not applicable');
     // PLAN-pricing-billing-upgrade R3 (7-day grace after the due date) and R5 (30 days to restore), not SUBSCRIPTION_CONFIG.
@@ -302,14 +381,38 @@ describe('the fold', () => {
   });
 });
 
+describe('row labels', () => {
+  it('gives Repositories and Largest repository a visible example, and Repositories a picture caption', () => {
+    const tt: Translate = (key) => key;
+    const repos = rowLabel('repositories', tt, en);
+    expect(repos.example).toBe('pages.pricing.table.rows.repositories.example');
+    expect(repos.caption).toBe('pages.pricing.table.rows.repositories.caption');
+    expect(rowLabel('repoSize', tt, en).example).toBe('pages.pricing.table.rows.repoSize.example');
+    expect(rowLabel('users', tt, en).example).toBeUndefined();
+  });
+});
+
 describe('bring your own', () => {
   it('lists servers, GPU, backup storage, AI key and identity provider in one section', () => {
-    expect([...FOLD_SECTIONS.byo].sort()).toEqual(['byoAiKey', 'byoBackup', 'byoGpu', 'byoServers', 'orgSso']);
-    expect(FOLD_COLUMNS.map((col) => renderCell('byoServers', col, t, en).type)).toEqual(Array(6).fill('yes'));
-    expect(FOLD_COLUMNS.map((col) => renderCell('byoGpu', col, t, en).type)).toEqual(Array(6).fill('yes'));
+    expect([...FOLD_SECTIONS.byo].sort((a, b) => a.localeCompare(b))).toEqual([
+      'byoAiKey',
+      'byoBackup',
+      'byoGpu',
+      'byoServers',
+      'orgSso',
+    ]);
+    expect(FOLD_COLUMNS.map((col) => renderCell('byoServers', col, t, en).type)).toEqual(
+      Array(6).fill('yes')
+    );
+    expect(FOLD_COLUMNS.map((col) => renderCell('byoGpu', col, t, en).type)).toEqual(
+      Array(6).fill('yes')
+    );
     expect(words('byoBackup', 'free')).toBe('Local storage only');
     expect(words('byoBackup', 'community')).toBe('Any S3-compatible bucket, never metered');
-    expect(lines('byoAiKey', 'free')).toEqual(['In the local rdc mcp and CLI', 'No Rediacc charge for its use']);
+    expect(lines('byoAiKey', 'free')).toEqual([
+      'In the local rdc mcp and CLI',
+      'No Rediacc charge for its use',
+    ]);
     expect(lines('byoAiKey', 'business')[0]).toBe('In the console and AI agents');
   });
 });
@@ -340,7 +443,10 @@ describe('the column names', () => {
   // The page reads localized names from the catalog; the English ones must be the shared public names.
   it('match planDisplayName in the English catalog', () => {
     const en = JSON.parse(
-      readFileSync(fileURLToPath(new URL('../../../i18n/translations/en.json', import.meta.url)), 'utf8')
+      readFileSync(
+        fileURLToPath(new URL('../../../i18n/translations/en.json', import.meta.url)),
+        'utf8'
+      )
     ).pages.pricing.plans;
     const shown = {
       free: en.free.short,
@@ -355,7 +461,9 @@ describe('the column names', () => {
       const { code, basis } = COLUMN_DEFS[col];
       expect(shown[col], col).toBe(planDisplayName(code, basis, { short: short.has(col) }));
     }
-    expect(en.professionalFree.short).toBe(planDisplayName('PROFESSIONAL', 'free-eligible', { short: true }));
+    expect(en.professionalFree.short).toBe(
+      planDisplayName('PROFESSIONAL', 'free-eligible', { short: true })
+    );
     expect(en.free.name).toBe(planDisplayName('FREE'));
     expect(en.community.name).toBe(planDisplayName('COMMUNITY'));
   });

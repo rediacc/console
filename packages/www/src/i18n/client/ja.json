@@ -6,9 +6,7 @@
     "close": "閉じる",
     "logoAlt": "Rediacc - インフラストラクチャ自動化プラットフォーム",
     "buttons": {
-      "close": "閉じる",
-      "learnMore": "もっと詳しく知る",
-      "getStarted": "今すぐ始める"
+      "close": "閉じる"
     },
     "search": {
       "placeholder": "ドキュメント、ソリューション、機能を検索...",
@@ -74,16 +72,6 @@
     "close": "閉じる",
     "errorRequiredFields": "お名前、メールアドレス、メッセージをご入力ください。"
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "チュートリアル",
-      "guides": "ガイド",
-      "concepts": "コンセプト",
-      "reference": "リファレンス",
-      "useCases": "ユースケース",
-      "legal": "法務"
-    }
-  },
   "footer": {
     "columns": {
       "product": "製品",
@@ -121,62 +109,13 @@
     }
   },
   "navigation": {
-    "moreOptions": "その他のオプション",
-    "home": "ホーム",
     "blog": "ブログ",
-    "docs": "ドキュメント",
     "contact": "お問い合わせ",
-    "downloads": "ダウンロード",
-    "install": "インストール",
-    "pricing": "料金",
-    "toggleMenu": "メニューの切り替え",
-    "search": "検索",
-    "selectLanguage": "言語を選択してください",
-    "languageSelectionMenu": "言語選択メニュー",
-    "login": "ログイン",
+    "docs": "ドキュメント",
     "footerNavigation": "サイトナビゲーション",
-    "roiCalculator": "ROI計算ツール",
-    "solutions": "ソリューション",
-    "disasterRecovery": "災害復旧",
-    "viewAllSolutions": "すべてのソリューションを表示",
-    "builtForYourRole": "あなたの役割に合わせて",
-    "builtForYou": "あなたに合わせて",
-    "forDevops": "DevOpsエンジニア向け",
-    "forCtos": "CTO向け",
-    "forCeos": "CEO・創業者向け",
-    "partners": "パートナー",
-    "personas": {
-      "devops": {
-        "tagline": "より速く。即座に復旧。安心して眠れる。",
-        "cta": "仕組みを見る"
-      },
-      "cto": {
-        "tagline": "データを変換せずにプロバイダーを乗り換えられます。予備のマシンで復元のリハーサルもできます。",
-        "cta": "デモを予約"
-      },
-      "ceo": {
-        "tagline": "予測可能なコスト。ベンダーロックインなし。",
-        "cta": "料金を見る"
-      },
-      "ai-agent": {
-        "tagline": "CLI優先。JSON出力。エージェントネイティブ。",
-        "cta": "ドキュメントを見る"
-      }
-    },
-    "forAiAgents": "AIエージェント向け",
-    "account": "アカウント",
-    "learn": "学ぶ",
-    "browseAllDocs": "すべてのドキュメントを見る",
-    "ai": "AI",
-    "industries": {
-      "label": "業種",
-      "overview": "すべての業種",
-      "sectors": {
-        "publicSector": "公共機関",
-        "healthcare": "病院・クリニック",
-        "financialServices": "銀行・金融サービス"
-      }
-    }
+    "home": "ホーム",
+    "search": "検索",
+    "selectLanguage": "言語を選択してください"
   },
   "newsletter": {
     "title": "メールマガジン",
@@ -239,111 +178,6 @@
         "disclaimer": "送信は1通のみ。マーケティングリストへの登録はありません。ワンクリックで配信停止できます。",
         "closeLabel": "閉じる",
         "errorRequiredEmail": "メールアドレスをご入力ください。"
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "数秒で本番をクローン"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "アイドル環境への支払いをやめる"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "本番の稼働中のコピーでデバッグ"
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "CIの実行ごとに本番をフォーク"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "侵害されたサーバーはバックアップを削除できず、削除は既定で7日待たされる"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "データを守りながら移行しましょう"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "最新のバックアップから、環境まるごとを復元"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "稼働中のアプリに適用する前に、コピーで更新を試す"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "ポリシーが定める期間、バックアップを保持する"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "クラウドが落ちても、別のクラウドで復元。"
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "必要になる前にフェイルオーバーをテスト"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "必要になる前に、バックアップが復元できることを確かめる"
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "攻撃者より先に脆弱性を修正"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "本番をクローンして、コピーを攻撃。"
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "リポジトリごとに専用の鍵で保護"
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "年に1度ではなく、新しい勧告のたびにすべてのアプリをチェック"
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "すべての変更を記録し、編集された行が見つかるログ"
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "鍵は自分の手元、サーバーは自分で選び、運営はEUの事業者"
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "攻撃の前の状態へ、約1分で復元"
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "稼働中のKubernetesクラスタをフォーク、または移動"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "稼働中のアプリを、コマンド1つで別のプロバイダーへ移す"
-        }
       }
     }
   },
@@ -370,16 +204,6 @@
       "invalid": "company.com のような会社のドメインを入力してください。",
       "miss": "このドメインに対応する会社のサインインは見つかりませんでした。代わりにリージョンを選択してください。",
       "error": "現在検索を利用できません。代わりにリージョンを選択してください。"
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "ランサムウェア対策",
-      "multi-cloud": "マルチクラウド",
-      "backups": "検証済みバックアップ",
-      "encryption": "暗号化制御",
-      "dev-env": "開発環境",
-      "defense": "先制防御"
     }
   },
   "video": {

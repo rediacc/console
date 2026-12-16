@@ -6,9 +6,7 @@
     "close": "닫기",
     "logoAlt": "Rediacc - 인프라 자동화 플랫폼",
     "buttons": {
-      "close": "닫기",
-      "learnMore": "자세히 알아보기",
-      "getStarted": "시작하기"
+      "close": "닫기"
     },
     "search": {
       "placeholder": "문서, 솔루션, 기능 검색...",
@@ -74,16 +72,6 @@
     "close": "닫기",
     "errorRequiredFields": "이름, 이메일, 메시지를 입력해 주세요."
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "튜토리얼",
-      "guides": "가이드",
-      "concepts": "개념",
-      "reference": "참조",
-      "useCases": "사용 사례",
-      "legal": "법적 고지"
-    }
-  },
   "footer": {
     "columns": {
       "product": "제품",
@@ -121,62 +109,13 @@
     }
   },
   "navigation": {
-    "moreOptions": "추가 옵션",
-    "home": "홈",
     "blog": "블로그",
-    "docs": "문서",
     "contact": "문의",
-    "downloads": "다운로드",
-    "install": "설치",
-    "pricing": "요금제",
-    "toggleMenu": "메뉴 열기/닫기",
-    "search": "검색",
-    "selectLanguage": "언어 선택",
-    "languageSelectionMenu": "언어 선택 메뉴",
-    "login": "로그인",
+    "docs": "문서",
     "footerNavigation": "사이트 탐색",
-    "roiCalculator": "ROI 계산기",
-    "solutions": "솔루션",
-    "disasterRecovery": "재해 복구",
-    "viewAllSolutions": "모든 솔루션 보기",
-    "builtForYourRole": "역할에 맞게 설계됨",
-    "builtForYou": "나를 위해 만들어진",
-    "forDevops": "DevOps 엔지니어용",
-    "forCtos": "CTO용",
-    "forCeos": "CEO 및 창업자용",
-    "partners": "파트너",
-    "personas": {
-      "devops": {
-        "tagline": "더 빠르게 배포. 즉시 복구. 편안한 잠자리.",
-        "cta": "동작 방식 보기"
-      },
-      "cto": {
-        "tagline": "데이터를 변환하지 않고 공급업체를 바꿀 수 있습니다. 예비 머신에서 복원을 미리 연습해 보세요.",
-        "cta": "데모 예약"
-      },
-      "ceo": {
-        "tagline": "예측 가능한 비용. 벤더 종속 없음.",
-        "cta": "요금제 보기"
-      },
-      "ai-agent": {
-        "tagline": "CLI 우선. JSON 출력. 에이전트 네이티브.",
-        "cta": "문서 보기"
-      }
-    },
-    "forAiAgents": "AI 에이전트용",
-    "account": "계정",
-    "learn": "학습",
-    "browseAllDocs": "전체 문서 보기",
-    "ai": "AI",
-    "industries": {
-      "label": "산업",
-      "overview": "모든 산업",
-      "sectors": {
-        "publicSector": "공공 부문",
-        "healthcare": "병원 및 의원",
-        "financialServices": "은행 및 금융 서비스"
-      }
-    }
+    "home": "홈",
+    "search": "검색",
+    "selectLanguage": "언어 선택"
   },
   "newsletter": {
     "title": "뉴스레터",
@@ -239,111 +178,6 @@
         "disclaimer": "이메일 한 통. 마케팅 리스트 없음. 원 클릭으로 구독 취소.",
         "closeLabel": "닫기",
         "errorRequiredEmail": "이메일 주소를 입력해 주세요."
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "프로덕션을 몇 초 만에 복제하세요"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "유휴 환경 비용 지불을 중단하세요"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "실행 중인 프로덕션 사본에서 디버깅하세요"
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "CI 실행마다 프로덕션을 포크하세요"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "해킹당한 서버도 백업을 지울 수 없고, 삭제는 기본 7일을 기다려요"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "데이터 노출 걱정 없이 마이그레이션하세요"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "최신 백업에서 설정 전체를 되살리세요"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "운영 앱에 적용하기 전에 사본에서 업데이트를 먼저 해 보세요"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "정책이 정한 기간만큼 백업을 보관하세요"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "클라우드가 다운되면 다른 곳에서 복원하세요."
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "필요하기 전에 페일오버를 테스트하세요"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "필요해지기 전에 백업이 복원되는지 증명하세요"
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "공격자가 오기 전에 취약점을 수정하세요"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "프로덕션을 복제하고, 사본을 공격하세요."
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "저장소마다 고유한 키로 잠가요"
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "모든 앱을 1년에 한 번이 아니라 새 권고가 나올 때마다 점검하세요"
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "모든 변경의 로그, 수정된 줄은 바로 드러나요"
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "키는 사용자 쪽에, 서버는 사용자가 고르고, 사업자는 EU 기업"
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "공격 이전 시점으로 약 1분 만에 복원해요"
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "실행 중인 Kubernetes 클러스터를 포크하거나 이동하세요"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "명령 하나로 실행 중인 앱을 다른 제공업체로 옮기세요"
-        }
       }
     }
   },
@@ -370,16 +204,6 @@
       "invalid": "company.com과 같은 회사 도메인을 입력하세요.",
       "miss": "해당 도메인의 회사 로그인을 찾지 못했습니다. 대신 지역을 선택하세요.",
       "error": "지금은 조회할 수 없습니다. 대신 지역을 선택하세요."
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "랜섬웨어 공격 극복",
-      "multi-cloud": "멀티 클라우드",
-      "backups": "신뢰할 수 있는 백업",
-      "encryption": "암호화 관리",
-      "dev-env": "개발 환경",
-      "defense": "사전 방어"
     }
   },
   "video": {

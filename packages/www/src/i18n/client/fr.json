@@ -6,9 +6,7 @@
     "close": "Fermer",
     "logoAlt": "Rediacc - Plateforme d'automatisation des infrastructures",
     "buttons": {
-      "close": "Fermer",
-      "learnMore": "En savoir plus",
-      "getStarted": "Commencer"
+      "close": "Fermer"
     },
     "search": {
       "placeholder": "Rechercher de la documentation, des solutions, des fonctionnalités...",
@@ -74,16 +72,6 @@
     "close": "Fermer",
     "errorRequiredFields": "Veuillez indiquer votre nom, votre e-mail et votre message."
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "Tutoriels",
-      "guides": "Guides",
-      "concepts": "Concepts",
-      "reference": "Référence",
-      "useCases": "Cas d'utilisation",
-      "legal": "Juridique"
-    }
-  },
   "footer": {
     "columns": {
       "product": "Produit",
@@ -121,62 +109,13 @@
     }
   },
   "navigation": {
-    "moreOptions": "Plus d'options",
-    "home": "Accueil",
     "blog": "Blog",
-    "docs": "Documents",
     "contact": "Contact",
-    "downloads": "Téléchargements",
-    "install": "Installer",
-    "pricing": "Tarifs",
-    "toggleMenu": "Changer de menu",
-    "search": "Recherche",
-    "selectLanguage": "Sélectionnez la langue",
-    "languageSelectionMenu": "Menu de sélection de la langue",
-    "login": "Se connecter",
+    "docs": "Documents",
     "footerNavigation": "Navigation du site",
-    "roiCalculator": "Calculateur de ROI",
-    "solutions": "Solutions",
-    "disasterRecovery": "Reprise après sinistre",
-    "viewAllSolutions": "Voir toutes les solutions",
-    "builtForYourRole": "Pour votre rôle",
-    "builtForYou": "Pour vous",
-    "forDevops": "Pour les ingénieurs DevOps",
-    "forCtos": "Pour les CTO",
-    "forCeos": "Pour les PDG et fondateurs",
-    "partners": "Partenaires",
-    "personas": {
-      "devops": {
-        "tagline": "Livrez plus vite. Récupérez instantanément. Dormez mieux.",
-        "cta": "Voir comment ça marche"
-      },
-      "cto": {
-        "tagline": "Quittez un fournisseur sans convertir vos données. Répétez les restaurations sur une machine de rechange.",
-        "cta": "Planifier une démo"
-      },
-      "ceo": {
-        "tagline": "Coûts prévisibles. Zéro dépendance fournisseur.",
-        "cta": "Voir les tarifs"
-      },
-      "ai-agent": {
-        "tagline": "CLI d'abord. Sortie JSON. Conçu pour les agents.",
-        "cta": "Voir la documentation"
-      }
-    },
-    "forAiAgents": "Pour les agents IA",
-    "account": "Compte",
-    "learn": "Apprendre",
-    "browseAllDocs": "Voir toute la documentation",
-    "ai": "IA",
-    "industries": {
-      "label": "Secteurs",
-      "overview": "Tous les secteurs",
-      "sectors": {
-        "publicSector": "Secteur public",
-        "healthcare": "Hôpitaux et cliniques",
-        "financialServices": "Banques et services financiers"
-      }
-    }
+    "home": "Accueil",
+    "search": "Recherche",
+    "selectLanguage": "Sélectionnez la langue"
   },
   "newsletter": {
     "title": "Newsletter",
@@ -239,111 +178,6 @@
         "disclaimer": "Un seul e-mail. Aucune liste marketing. Désabonnement en un clic.",
         "closeLabel": "Fermer",
         "errorRequiredEmail": "Veuillez saisir votre adresse e-mail."
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "Clonez la production en quelques secondes"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "Arrêtez de payer pour des environnements inactifs"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "Déboguez sur une copie en marche de la production"
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "Forkez la production à chaque exécution de CI"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "Un serveur piraté ne peut pas supprimer les sauvegardes, et une suppression attend 7 jours par défaut"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "Migrez sans risquer vos données"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "Retrouvez toute la configuration à partir de la dernière sauvegarde"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "Essayez une mise à jour sur une copie avant que l'application en production la reçoive"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "Conservez les sauvegardes aussi longtemps que votre politique l'exige"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "Quand un cloud tombe, restaurez sur un autre."
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "Testez votre basculement avant d’en avoir besoin"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "Prouvez qu'une sauvegarde se restaure avant d'en avoir besoin"
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "Corrigez les vulnérabilités avant l’arrivée des attaquants"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "Clonez la production. Attaquez la copie."
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "Chaque dépôt verrouillé par sa propre clé"
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "Vérifiez chaque application face aux nouveaux avis, pas une fois par an"
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "Un journal de chaque changement, où toute ligne modifiée se voit"
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "Les clés de votre côté, les serveurs de votre choix, un opérateur européen"
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "Restaurez l'état d'avant l'attaque en une minute environ"
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "Forkez ou déplacez un cluster Kubernetes actif"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "Déplacez une application en marche vers un autre fournisseur avec une seule commande"
-        }
       }
     }
   },
@@ -370,16 +204,6 @@
       "invalid": "Saisissez un domaine d'entreprise, par exemple company.com.",
       "miss": "Aucune connexion d'entreprise n'a été trouvée pour ce domaine. Choisissez plutôt une région.",
       "error": "La recherche est indisponible pour le moment. Choisissez plutôt une région."
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "Survie aux ransomwares",
-      "multi-cloud": "Multi-Cloud",
-      "backups": "Sauvegardes fiables",
-      "encryption": "Maîtrise du chiffrement",
-      "dev-env": "Environnements de développement",
-      "defense": "Défense préventive"
     }
   },
   "video": {

@@ -1,26 +1,29 @@
 ---
 /**
- * The public pricing calculator (PLAN-pricing-public-calculator.md Design 5, R2 and R8).
+ * The public pricing estimator (PLAN-pricing-public-calculator.md Design 5, R2 and R8).
  *
- * Three visible questions (who it is for, floating licenses, term); CPUs, users, repositories
- * and setups sit behind "More details", which opens by itself when one of them forces the plan.
- * The result card names the plan, the price with its per-license breakdown and the saving
- * against monthly billing, what it includes, one "Why this plan" line and the next step. A
- * paid outcome offers a partner offer, expanded inline in the card (Turnstile loads only
- * then); free and startup outcomes link straight to their next step and never ask for contact
- * details.
+ * Two visible questions: how big the organization is, and how big its largest application is.
+ * The first fills typical figures (users, repositories, machines setting up servers at once,
+ * CPUs) that the result card names as assumptions; "More details" shows them prefilled, and a
+ * figure the visitor edits is marked "your figure" and never overwritten. Eligibility for free
+ * Professional is folded in: "Just me" is an individual; 2-10 and 11-49 answer one revenue
+ * question in the result; education, open source and non-commercial use is one toggle. The
+ * Startup programme is one line on a paid result. A paid result offers a partner offer inline
+ * (Turnstile loads only then); free results link straight on.
  *
  * Every string is rendered on the server through `t()` and handed to the script as one JSON
- * attribute, so the island needs no client catalog. The script posts the inputs to the
- * account worker's `POST /pricing/estimate` and the offer form to `POST /pricing/quote`.
- * Reasons come back structured (code, dimension, needed, allowed, next tier) and are rendered
- * from the templates under `${ns}.reasons`; the server's English `message` is shown only for a
- * code this build does not know. "Who is it for?" starts unanswered, so no free plan is assumed.
+ * attribute. The script posts to the account worker's `POST /pricing/estimate` and
+ * `POST /pricing/quote`; reasons come back structured (private/account plan-resolver.ts) and
+ * are worded here from translated templates.
  *
  * The one consent box sends `sharePartner` and `shareContact` together; its wording is the
- * server's PARTNER_CONTACT_CONSENT text (private/account public-quote.service.ts), which the
- * account integration test holds equal to `${ns}.quote.consentShare`.
+ * server's PARTNER_CONTACT_CONSENT text, held equal to `${ns}.quote.consentShare` by the account
+ * integration test.
  */
+import {
+  FREE_PROFESSIONAL_LIMITS,
+  PLAN_LIMITS,
+} from '@rediacc/shared/subscription/constants';
 import { ACCOUNT_PATH } from '../../config/constants';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
@@ -33,26 +36,78 @@ const { lang } = Astro.props;
 const { t } = createTranslator(lang);
 const ns = 'pages.pricing.calculator';
 
-const kinds = ['individual', 'noncommercial', 'education', 'oss', 'organization'] as const;
+/**
+ * Typical figures per organization size. They are assumptions shown to the visitor, never
+ * measurements. Sources: users who need console access follow IT staff ratios of 1:18 to 1:75
+ * and Eurostat's 2024 ICT-specialist shares by enterprise size; CPUs follow the ControlUp VM
+ * study (about 5 vCPU on average, so 8 is the common small server and 16 to 32 the larger
+ * ones); repositories (one per application with its database and files) are an assumption
+ * scaled with headcount; machines setting up servers at the same time have no published
+ * evidence and are an assumption (most teams provision one server at a time).
+ */
+const BANDS = {
+  solo: { users: 1, repositories: 3, licences: 1, cpus: 8 }, // just me
+  micro: { users: 2, repositories: 5, licences: 1, cpus: 8 }, // 2 to 10 people
+  small: { users: 3, repositories: 10, licences: 2, cpus: 16 }, // 11 to 49
+  medium: { users: 6, repositories: 20, licences: 3, cpus: 16 }, // 50 to 250
+  large: { users: 20, repositories: 40, licences: 8, cpus: 32 }, // over 250
+} as const;
+const bands = Object.keys(BANDS) as (keyof typeof BANDS)[];
+
+/**
+ * The largest application's size, rounded down to the plan limit at each boundary
+ * (PLAN_LIMITS.maxRepositorySizeGb: Free account 10, Professional 100, Business 500). Server
+ * data sizes follow Brent Ozar's ConstantCare 2026 figures (most databases under 100 GB, a long
+ * tail into terabytes). "Over 1 TB" sends a size above Business, which is quoted.
+ */
+const SIZES = { under10: 10, upto100: 100, upto1t: 500, over1t: 1025 } as const;
+const sizes = [...Object.keys(SIZES), 'unsure'] as const;
+/**
+ * "Not sure": a conservative default per kind of application, shown as an assumption. Files and
+ * media and analytics or logs grow large (100 GB to 1 TB band); ERP or accounting and anything
+ * else sit in the 10 to 100 GB band.
+ */
+const KIND_SIZES = { files: 500, erp: 100, analytics: 500, other: 100 } as const;
+const appKinds = Object.keys(KIND_SIZES) as (keyof typeof KIND_SIZES)[];
 const terms = ['monthly', 'y1', 'y2', 'y3'] as const;
-const orgChecks = [
-  ['government', 'government'],
-  ['staffUnder50', 'staff'],
-  ['revenuePlusFundingUnder500k', 'revenue'],
-  ['foundedUnder5YearsAgo', 'founded'],
-  ['raisedAtMost5M', 'raised'],
-] as const;
 
 /** The account's plan and billing page, where the Startup programme application lives. */
 const startupPath = `${ACCOUNT_PATH}subscription`;
 
+const names = {
+  FREE: t('pages.pricing.plans.free.name'),
+  COMMUNITY: t('pages.pricing.plans.community.short'),
+  PROFESSIONAL_FREE: t('pages.pricing.plans.professionalFree.name'),
+  PROFESSIONAL: t('pages.pricing.plans.professional.name'),
+  BUSINESS: t('pages.pricing.plans.business.name'),
+  ENTERPRISE: t('pages.pricing.plans.enterprise.name'),
+};
+
+/** What free Professional holds (one machine, R7): the revenue question is asked only when these fit. */
+const FREE_PRO_FIT = {
+  users: FREE_PROFESSIONAL_LIMITS.maxUsers,
+  repositories: FREE_PROFESSIONAL_LIMITS.maxRepositories,
+  cpus: FREE_PROFESSIONAL_LIMITS.maxCpusPerMachine,
+  sizeGb: PLAN_LIMITS.PROFESSIONAL.maxRepositorySizeGb,
+  licences: 1,
+};
+
 const labels = {
+  bands: BANDS,
+  freeProFit: FREE_PRO_FIT,
+  sizes: SIZES,
+  kindSizes: KIND_SIZES,
   loading: t(`${ns}.result.loading`),
   error: t(`${ns}.result.error`),
   unlimited: t(`${ns}.limits.unlimited`),
   fairUse: t(`${ns}.limits.fairUse`),
+  perLicense: t(`${ns}.limits.perLicense`),
+  sizeUpTo: t(`${ns}.limits.sizeUpTo`),
+  sizeQuoted: t(`${ns}.limits.sizeQuoted`),
   terms: Object.fromEntries(terms.map((term) => [term, t(`${ns}.terms.${term}`)])),
   termSave: t(`${ns}.termSave`),
+  estimate: t(`${ns}.result.estimate`),
+  headlineFree: t(`${ns}.result.plan.FREE`),
   price: {
     amount: t(`${ns}.result.amount`),
     unitYear: t(`${ns}.result.unitYear`),
@@ -61,73 +116,63 @@ const labels = {
     breakdownMonthly: t(`${ns}.result.breakdownMonthly`),
     saving: t(`${ns}.result.saving`),
     savingHint: t(`${ns}.result.savingHint`),
-    startupNote: t(`${ns}.result.startupNote`),
-    listPrice: t(`${ns}.result.listPrice`),
     enterprise: t(`${ns}.result.customEstimate`),
     freeLicense: t(`${ns}.result.freeLicense`),
     freeAccount: t(`${ns}.result.freeAccount`),
     freeProfessional: t(`${ns}.result.freeProfessional`),
     freeProfessionalNote: t(`${ns}.result.freeProfessionalNote`),
   },
-  assumes: t(`${ns}.result.assumes`),
+  assumed: t(`${ns}.result.assumed`),
   usersOne: t(`${ns}.result.usersOne`),
   usersMany: t(`${ns}.result.usersMany`),
   reposOne: t(`${ns}.result.reposOne`),
   reposMany: t(`${ns}.result.reposMany`),
-  // The result headline: the public name with its pricing basis.
-  headline: {
-    FREE: t(`${ns}.result.plan.FREE`),
-    COMMUNITY: t('pages.pricing.plans.community.short'),
-    PROFESSIONAL_FREE: t('pages.pricing.plans.professionalFree.name'),
-    PROFESSIONAL: t('pages.pricing.plans.professional.name'),
-    BUSINESS: t('pages.pricing.plans.business.name'),
-    ENTERPRISE: t('pages.pricing.plans.enterprise.name'),
+  machinesOne: t(`${ns}.result.machinesOne`),
+  machinesMany: t(`${ns}.result.machinesMany`),
+  sizePhrase: {
+    none: t(`${ns}.size.phrase.none`),
+    under10: t(`${ns}.size.phrase.under10`),
+    upto100: t(`${ns}.size.phrase.upto100`),
+    upto1t: t(`${ns}.size.phrase.upto1t`),
+    over1t: t(`${ns}.size.phrase.over1t`),
   },
-  // The plan names inside a reason sentence.
-  names: {
-    FREE: t('pages.pricing.plans.free.name'),
-    COMMUNITY: t('pages.pricing.plans.community.short'),
-    PROFESSIONAL_FREE: t('pages.pricing.plans.professionalFree.name'),
-    PROFESSIONAL: t('pages.pricing.plans.professional.name'),
-    BUSINESS: t('pages.pricing.plans.business.name'),
-    ENTERPRISE: t('pages.pricing.plans.enterprise.name'),
-  },
-  reasons: {
-    account: {
-      machines: t(`${ns}.reasons.account.machines`),
-      users: t(`${ns}.reasons.account.users`),
-      repositories: t(`${ns}.reasons.account.repositories`),
-    },
-    limit: {
-      machines: t(`${ns}.reasons.limit.machines`),
-      users: t(`${ns}.reasons.limit.users`),
-      repositories: t(`${ns}.reasons.limit.repositories`),
-      cpus: t(`${ns}.reasons.limit.cpus`),
-      setups: t(`${ns}.reasons.limit.setups`),
-    },
-    limitOne: {
-      machines: t(`${ns}.reasons.limitOne.machines`),
-      users: t(`${ns}.reasons.limitOne.users`),
-      repositories: t(`${ns}.reasons.limitOne.repositories`),
-    },
-    notEligible: {
-      unspecified: t(`${ns}.reasons.notEligible.unspecified`),
-      government: t(`${ns}.reasons.notEligible.government`),
-      staff: t(`${ns}.reasons.notEligible.staff`),
-      revenue: t(`${ns}.reasons.notEligible.revenue`),
-    },
-    qualify: {
-      individual: t(`${ns}.reasons.qualify.individual`),
-      noncommercial: t(`${ns}.reasons.qualify.noncommercial`),
-      education: t(`${ns}.reasons.qualify.education`),
-      oss: t(`${ns}.reasons.qualify.oss`),
-      organization: t(`${ns}.reasons.qualify.organization`),
-    },
+  kindPhrase: Object.fromEntries(appKinds.map((k) => [k, t(`${ns}.size.assumedKind.${k}`)])),
+  names,
+  why: {
+    cheaper: t(`${ns}.why.cheaper`),
+    beyondFree: t(`${ns}.why.beyondFree`),
+    headroom: t(`${ns}.why.headroom`),
+    and: t(`${ns}.why.and`),
+    or: t(`${ns}.why.or`),
+    sizeBusiness: t(`${ns}.why.sizeBusiness`),
     enterpriseMinimum: t(`${ns}.reasons.enterpriseMinimum`),
+    qualifySpecial: t(`${ns}.why.qualifySpecial`),
+    qualifySolo: t(`${ns}.why.qualifySolo`),
+    qualifyOrg: t(`${ns}.why.qualifyOrg`),
+    freeProWouldNotFit: t(`${ns}.why.freeProWouldNotFit`),
+    needMoreSolo: t(`${ns}.why.needMoreSolo`),
+    needMoreOrg: t(`${ns}.why.needMoreOrg`),
+    needMoreSpecial: t(`${ns}.why.needMoreSpecial`),
+    cond: {
+      size: t(`${ns}.why.cond.size`),
+      users: t(`${ns}.why.cond.users`),
+      repositories: t(`${ns}.why.cond.repositories`),
+      machines: t(`${ns}.why.cond.machines`),
+      usersOne: t(`${ns}.why.cond.usersOne`),
+      machinesOne: t(`${ns}.why.cond.machinesOne`),
+      cpus: t(`${ns}.why.cond.cpus`),
+      setups: t(`${ns}.why.cond.setups`),
+    },
+    grow: {
+      size: t(`${ns}.why.grow.size`),
+      users: t(`${ns}.why.grow.users`),
+      repositories: t(`${ns}.why.grow.repositories`),
+    },
   },
   limits: {
     maxUsers: t(`${ns}.limits.users`),
     maxRepositories: t(`${ns}.limits.repositories`),
+    maxRepositorySizeGb: t(`${ns}.limits.size`),
     maxCpusPerMachine: t(`${ns}.limits.cpus`),
     maxRepoLicenseIssuancesPerMonth: t(`${ns}.limits.setups`),
   },
@@ -165,140 +210,156 @@ const captchaKey = ciMode ? '' : siteKey;
     <p class="pc-lead">{t(`${ns}.description`)}</p>
 
     <div class="pc-grid">
-      <form class="pc-form" data-pc-form>
-        <fieldset class="pc-group">
-          <legend>{t(`${ns}.fields.kind`)}</legend>
+      <form class="pc-form" id="pc-form" data-pc-form>
+        <!-- #pc-eligibility: the plan table's "Check if you qualify" lands on the first question. -->
+        <fieldset class="pc-group" id="pc-eligibility" tabindex="-1">
+          <legend>{t(`${ns}.band.legend`)}</legend>
           <div class="pc-segments">
-            {kinds.map((kind) => (
+            {bands.map((band) => (
               <label class="pc-segment">
-                <input type="radio" name="kind" value={kind} />
-                <span>{t(`${ns}.kinds.${kind}`)}</span>
+                <input type="radio" name="band" value={band} />
+                <span>{t(`${ns}.band.options.${band}`)}</span>
               </label>
             ))}
           </div>
-          <!-- #pc-eligibility: "Check if you qualify" lands here, opens it and preselects Organization. -->
-          <details class="pc-fold" id="pc-eligibility" data-pc-qualify>
-            <summary>{t(`${ns}.qualify.summary`)}</summary>
-            <div class="pc-fold-body">
-              <p class="pc-note">{t(`${ns}.qualify.intro`)}</p>
-              <div class="pc-org" data-pc-org hidden>
-                <p class="pc-note">{t(`${ns}.qualify.orgHint`)}</p>
-                {orgChecks.map(([name, key]) => (
-                  <label class="pc-check"><input type="checkbox" name={name} /> <span>{t(`${ns}.org.${key}`)}</span></label>
-                ))}
-              </div>
-            </div>
-          </details>
+          <button type="button" class="pc-link-button pc-special" data-pc-special aria-pressed="false">{t(`${ns}.band.special`)}</button>
         </fieldset>
 
-        <div class="pc-field">
-          <label for="pc-licenses">{t(`${ns}.fields.licenses`)}</label>
-          <div class="pc-stepper">
-            <button type="button" class="pc-step" data-pc-step="-1" aria-controls="pc-licenses" aria-label={t(`${ns}.stepper.decrease`)}>&minus;</button>
-            <input id="pc-licenses" type="number" name="floatingLicences" min="1" max="100000" step="1" value="1" inputmode="numeric" required />
-            <button type="button" class="pc-step" data-pc-step="1" aria-controls="pc-licenses" aria-label={t(`${ns}.stepper.increase`)}>+</button>
-          </div>
-        </div>
-
         <fieldset class="pc-group">
-          <legend>{t(`${ns}.fields.term`)}</legend>
+          <legend>{t(`${ns}.size.legend`)}</legend>
+          <p class="pc-tip">{t(`${ns}.size.help`)}</p>
           <div class="pc-segments">
-            {terms.map((term, i) => (
+            {sizes.map((size) => (
               <label class="pc-segment">
-                <input type="radio" name="term" value={term} checked={i === 0} />
-                <span>{t(`${ns}.terms.${term}`)}<span class="pc-save" data-pc-save={term}></span></span>
+                <input type="radio" name="size" value={size} />
+                <span>{t(`${ns}.size.options.${size}`)}</span>
               </label>
             ))}
           </div>
+          <fieldset class="pc-group pc-kind" data-pc-kind hidden>
+            <legend>{t(`${ns}.size.kindLegend`)}</legend>
+            <div class="pc-segments">
+              {appKinds.map((kind) => (
+                <label class="pc-segment">
+                  <input type="radio" name="appKind" value={kind} />
+                  <span>{t(`${ns}.size.kinds.${kind}`)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </fieldset>
 
         <details class="pc-fold" id="pc-more" data-pc-more>
           <summary>{t(`${ns}.more.summary`)}</summary>
           <div class="pc-fold-body pc-more-grid">
-            <label class="pc-field">
-              <span>{t(`${ns}.fields.cpus`)}</span>
-              <input type="number" name="largestMachineCpus" min="1" max="4096" step="1" value="8" inputmode="numeric" required />
-            </label>
-            <label class="pc-field">
-              <span>{t(`${ns}.fields.users`)}</span>
-              <input type="number" name="users" min="1" max="1000000" step="1" value="1" inputmode="numeric" required />
-            </label>
-            <label class="pc-field">
-              <span>{t(`${ns}.fields.repositories`)}</span>
-              <input type="number" name="repositories" min="0" max="1000000" step="1" value="5" inputmode="numeric" required />
-            </label>
-            <label class="pc-field">
-              <span>{t(`${ns}.fields.setups`)}</span>
-              <input type="number" name="setupsPerMonth" min="0" max="1000000" step="1" value="20" inputmode="numeric" required />
-            </label>
+            <div class="pc-field">
+              <label for="pc-users">{t(`${ns}.fields.users`)} <span class="pc-yours" data-pc-yours="users" hidden>{t(`${ns}.more.yours`)}</span></label>
+              <input id="pc-users" type="number" name="users" min="1" max="1000000" step="1" inputmode="numeric" data-pc-assumed="users" />
+            </div>
+            <div class="pc-field">
+              <label for="pc-repositories">{t(`${ns}.fields.repositories`)} <span class="pc-yours" data-pc-yours="repositories" hidden>{t(`${ns}.more.yours`)}</span></label>
+              <input id="pc-repositories" type="number" name="repositories" min="0" max="1000000" step="1" inputmode="numeric" data-pc-assumed="repositories" />
+            </div>
+            <div class="pc-field">
+              <label for="pc-licenses">{t(`${ns}.fields.licenses`)} <span class="pc-yours" data-pc-yours="licences" hidden>{t(`${ns}.more.yours`)}</span></label>
+              <p class="pc-tip" id="pc-licenses-tip">{t(`${ns}.fields.licensesTip`)}</p>
+              <input id="pc-licenses" type="number" name="floatingLicences" min="1" max="100000" step="1" inputmode="numeric" aria-describedby="pc-licenses-tip" data-pc-assumed="licences" />
+            </div>
+            <div class="pc-field">
+              <label for="pc-cpus">{t(`${ns}.fields.cpus`)} <span class="pc-yours" data-pc-yours="cpus" hidden>{t(`${ns}.more.yours`)}</span></label>
+              <p class="pc-tip" id="pc-cpus-tip">{t(`${ns}.fields.cpusTip`)}</p>
+              <input id="pc-cpus" type="number" name="largestMachineCpus" min="1" max="4096" step="1" inputmode="numeric" aria-describedby="pc-cpus-tip" data-pc-assumed="cpus" />
+            </div>
           </div>
         </details>
       </form>
 
       <div class="pc-result" id="pc-result" data-pc-result aria-live="polite">
-        <p class="pc-eyebrow">{t(`${ns}.result.heading`)}</p>
-        <h3 class="pc-tier" data-pc-tier></h3>
-        <div class="pc-price-row">
-          <p class="pc-price" data-pc-price></p>
-          <s class="pc-list-price" data-pc-list hidden></s>
-        </div>
-        <p class="pc-sub" data-pc-breakdown hidden></p>
-        <p class="pc-sub pc-saving" data-pc-saving hidden></p>
-        <p class="pc-error" data-pc-error role="alert" hidden></p>
+        <p class="pc-empty" data-pc-empty>{t(`${ns}.result.empty`)}</p>
+        <div class="pc-body" data-pc-body hidden>
+          <h3 class="pc-tier" data-pc-tier></h3>
+          <div class="pc-route" data-pc-revenue hidden>
+            <p class="pc-route-q" id="pc-revenue-q">{t(`${ns}.eligibility.revenue`)}</p>
+            <div class="pc-yesno" role="group" aria-labelledby="pc-revenue-q" aria-describedby="pc-revenue-note">
+              <button type="button" class="pc-chip" data-pc-revenue-answer="yes" aria-pressed="false">{t(`${ns}.eligibility.yes`)}</button>
+              <button type="button" class="pc-chip" data-pc-revenue-answer="no" aria-pressed="false">{t(`${ns}.eligibility.no`)}</button>
+            </div>
+            <p class="pc-tip" id="pc-revenue-note">{t(`${ns}.eligibility.confirmed`)}</p>
+          </div>
+          <div class="pc-price-row">
+            <p class="pc-price" data-pc-price></p>
+          </div>
+          <p class="pc-sub" data-pc-breakdown hidden></p>
+          <p class="pc-sub pc-saving" data-pc-saving hidden></p>
+          <fieldset class="pc-group pc-terms" data-pc-terms>
+            <legend class="pc-visually-hidden">{t(`${ns}.fields.term`)}</legend>
+            <div class="pc-segments">
+              {terms.map((term, i) => (
+                <label class="pc-segment">
+                  <input type="radio" name="term" value={term} checked={term === 'monthly'} form="pc-form" />
+                  <span>{t(`${ns}.terms.${term}`)} <span class="pc-save" data-pc-save={term} hidden></span></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <div class="pc-block">
-          <p class="pc-block-title">{t(`${ns}.result.includes`)}</p>
-          <ul class="pc-limits" data-pc-limits></ul>
-        </div>
-        <div class="pc-block" data-pc-why-block hidden>
-          <p class="pc-block-title">{t(`${ns}.result.why`)}</p>
-          <p class="pc-why" data-pc-why></p>
-        </div>
-        <p class="pc-assumes">
-          <span data-pc-assumes></span>
-          <button type="button" class="pc-link-button" data-pc-edit aria-controls="pc-more">{t(`${ns}.result.edit`)}</button>
-        </p>
+          <div class="pc-block">
+            <p class="pc-block-title">{t(`${ns}.result.includes`)}</p>
+            <ul class="pc-limits" data-pc-limits></ul>
+          </div>
+          <div class="pc-block" data-pc-why-block hidden>
+            <p class="pc-block-title">{t(`${ns}.result.why`)}</p>
+            <p class="pc-why" data-pc-why></p>
+          </div>
+          <p class="pc-assumes">
+            <span data-pc-assumes></span>
+            <button type="button" class="pc-link-button" data-pc-edit aria-controls="pc-more">{t(`${ns}.result.edit`)}</button>
+          </p>
+          <p class="pc-startup" data-pc-startup hidden>
+            {t(`${ns}.eligibility.startup`)} <a href={startupPath}>{t(`${ns}.eligibility.apply`)}</a>
+          </p>
 
-        <div class="pc-cta" data-pc-cta>
-          <button type="button" class="btn btn-primary" data-pc-cta-offer aria-expanded="false" aria-controls="pc-offer" hidden>
-            <span data-pc-offer-label>{t(`${ns}.cta.offer`)}</span>
-          </button>
-          <a class="btn btn-primary" href={ACCOUNT_PATH} data-pc-cta-account hidden>{t(`${ns}.cta.createAccount`)}</a>
-          <a class="btn btn-primary" href={`/${lang}/install`} data-pc-cta-cli hidden>{t(`${ns}.cta.installCli`)}</a>
-          <a class="btn btn-primary" href={startupPath} data-pc-cta-startup hidden>{t(`${ns}.cta.startup`)}</a>
-          <a class="pc-secondary-link" href={ACCOUNT_PATH} data-pc-cta-direct hidden>{t(`${ns}.cta.buyDirect`)}</a>
-        </div>
+          <div class="pc-cta">
+            <button type="button" class="btn btn-primary" data-pc-cta-offer aria-expanded="false" aria-controls="pc-offer" hidden>
+              <span data-pc-offer-label>{t(`${ns}.cta.offer`)}</span>
+            </button>
+            <a class="btn btn-primary" href={ACCOUNT_PATH} data-pc-cta-account hidden>{t(`${ns}.cta.createAccount`)}</a>
+            <a class="btn btn-primary" href={`/${lang}/install`} data-pc-cta-cli hidden>{t(`${ns}.cta.installCli`)}</a>
+            <a class="pc-secondary-link" href={ACCOUNT_PATH} data-pc-cta-direct hidden>{t(`${ns}.cta.buyDirect`)}</a>
+          </div>
+          <p class="pc-error" data-pc-error role="alert" hidden></p>
 
-        <div class="pc-offer" id="pc-offer" data-pc-offer hidden>
-          <form class="pc-offer-form" data-pc-quote novalidate>
-            <p class="pc-recap" data-pc-recap></p>
-            <label class="pc-field">
-              <span>{t(`${ns}.offer.email`)}</span>
-              <input type="email" name="email" autocomplete="email" maxlength="254" required data-pc-email />
-            </label>
-            <label class="pc-field">
-              <span>{t(`${ns}.quote.company`)}</span>
-              <input type="text" name="company" autocomplete="organization" maxlength="256" data-pc-company />
-            </label>
-            <label class="pc-check"><input type="checkbox" name="share" data-pc-share /> <span>{t(`${ns}.quote.consentShare`)}</span></label>
-            <div data-pc-captcha></div>
-            <button type="submit" class="btn btn-primary" data-pc-submit>{t(`${ns}.offer.submit`)}</button>
-            <p class="pc-note">{t(`${ns}.offer.micro`)}</p>
-            <p class="pc-note">{t(`${ns}.offer.privacy`)} <a href={`/${lang}/privacy-policy`}>{t(`${ns}.offer.privacyLink`)}</a></p>
-            <p class="pc-status" data-pc-status role="status"></p>
-          </form>
-          <div class="pc-done" data-pc-done tabindex="-1" hidden>
-            <p class="pc-block-title">{t(`${ns}.offer.done.heading`)}</p>
-            <p data-pc-done-number></p>
-            <p><a data-pc-pdf target="_blank" rel="noopener noreferrer">{t(`${ns}.quote.download`)}</a></p>
-            <p class="pc-note" data-pc-done-next></p>
+          <div class="pc-offer" id="pc-offer" data-pc-offer hidden>
+            <form class="pc-offer-form" data-pc-quote novalidate>
+              <p class="pc-recap" data-pc-recap></p>
+              <label class="pc-field">
+                <span>{t(`${ns}.offer.email`)}</span>
+                <input type="email" name="email" autocomplete="email" maxlength="254" required data-pc-email />
+              </label>
+              <label class="pc-field">
+                <span>{t(`${ns}.quote.company`)}</span>
+                <input type="text" name="company" autocomplete="organization" maxlength="256" data-pc-company />
+              </label>
+              <label class="pc-check"><input type="checkbox" name="share" data-pc-share /> <span>{t(`${ns}.quote.consentShare`)}</span></label>
+              <div data-pc-captcha></div>
+              <button type="submit" class="btn btn-primary" data-pc-submit>{t(`${ns}.offer.submit`)}</button>
+              <p class="pc-note">{t(`${ns}.offer.micro`)}</p>
+              <p class="pc-note">{t(`${ns}.offer.privacy`)} <a href={`/${lang}/privacy-policy`}>{t(`${ns}.offer.privacyLink`)}</a></p>
+              <p class="pc-status" data-pc-status role="status"></p>
+            </form>
+            <div class="pc-done" data-pc-done tabindex="-1" hidden>
+              <p class="pc-block-title">{t(`${ns}.offer.done.heading`)}</p>
+              <p data-pc-done-number></p>
+              <p><a data-pc-pdf target="_blank" rel="noopener noreferrer">{t(`${ns}.quote.download`)}</a></p>
+              <p class="pc-note" data-pc-done-next></p>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Phones: the plan and price stay in view while the questions scroll. -->
-    <div class="pc-bar" data-pc-bar aria-hidden="true">
+    <div class="pc-bar" data-pc-bar aria-hidden="true" hidden>
       <span class="pc-bar-text"><strong data-pc-bar-tier></strong> <span data-pc-bar-price></span></span>
       <a href="#pc-result" class="pc-bar-link" tabindex="-1">{t(`${ns}.bar.details`)}</a>
     </div>
@@ -309,28 +370,51 @@ const captchaKey = ciMode ? '' : siteKey;
   import { createCalculatorEstimator } from './calculator-estimator';
 
   type Dict = Record<string, string>;
+  type Figures = { users: number; repositories: number; licences: number; cpus: number };
   interface Labels {
+    bands: Record<string, Figures>;
+    freeProFit: Figures & { sizeGb: number };
+    sizes: Record<string, number>;
+    kindSizes: Record<string, number>;
     loading: string;
     error: string;
     unlimited: string;
     fairUse: string;
+    perLicense: string;
+    sizeUpTo: string;
+    sizeQuoted: string;
     terms: Dict;
     termSave: string;
+    estimate: string;
+    headlineFree: string;
     price: Dict;
-    assumes: string;
+    assumed: string;
     usersOne: string;
     usersMany: string;
     reposOne: string;
     reposMany: string;
-    headline: Dict;
+    machinesOne: string;
+    machinesMany: string;
+    sizePhrase: Dict;
+    kindPhrase: Dict;
     names: Dict;
-    reasons: {
-      account: Dict;
-      limit: Dict;
-      limitOne: Dict;
-      notEligible: Dict;
-      qualify: Dict;
+    why: {
+      cheaper: string;
+      beyondFree: string;
+      headroom: string;
+      and: string;
+      or: string;
+      sizeBusiness: string;
       enterpriseMinimum: string;
+      qualifySpecial: string;
+      qualifySolo: string;
+      qualifyOrg: string;
+      freeProWouldNotFit: string;
+      needMoreSolo: string;
+      needMoreOrg: string;
+      needMoreSpecial: string;
+      cond: Dict;
+      grow: Dict;
     };
     limits: Dict;
     ctaOffer: string;
@@ -352,8 +436,6 @@ const captchaKey = ciMode ? '' : siteKey;
     perLicenceCents: number;
     listPerPeriodCents: number;
     pricePerPeriodCents: number;
-    discountPct?: number;
-    discountMonths?: number;
     monthlyPerYearCents?: number;
   }
   /** One structured reason from the plan resolver (private/account plan-resolver.ts PlanReason). */
@@ -364,12 +446,8 @@ const captchaKey = ciMode ? '' : siteKey;
     dimension?: string;
     needed?: number;
     allowed?: number;
-    perMachine?: number;
-    windowHours?: number;
     nextTier?: string;
     nextPricingBasis?: string;
-    ineligibleWhy?: string;
-    eligibleAs?: string;
     message: string;
   }
   interface Resolution {
@@ -398,9 +476,33 @@ const captchaKey = ciMode ? '' : siteKey;
   }
 
   const ACCOUNT_API = `${window.location.origin}/account/api/v1`;
-  const LIMIT_CODES = new Set(['licence-range', 'user-cap', 'repo-cap', 'cpu-ceiling', 'setup-cap']);
-  /** The inputs behind "More details": a reason on one of these opens it. */
-  const DETAIL_DIMENSIONS = new Set(['users', 'repositories', 'cpus', 'setups']);
+  const LIMIT_CODES = new Set([
+    'licence-range',
+    'user-cap',
+    'repo-cap',
+    'cpu-ceiling',
+    'setup-cap',
+    'size-cap',
+  ]);
+  /** Figures behind "More details": a reason on one of these opens it on a paid result. */
+  const DETAIL_DIMENSIONS = new Set(['users', 'repositories', 'machines', 'cpus']);
+  /** The bands that answer the revenue question (under 50 staff). */
+  const SMALL_ORG_BANDS = new Set(['micro', 'small']);
+  /** The plan one step up, for the "you'd need" line. */
+  const NEXT_PLAN: Record<string, string> = {
+    FREE: 'COMMUNITY',
+    COMMUNITY: 'PROFESSIONAL',
+    PROFESSIONAL_FREE: 'PROFESSIONAL',
+    PROFESSIONAL: 'BUSINESS',
+    BUSINESS: 'ENTERPRISE',
+  };
+  /** The more-details inputs, by the figure they hold. */
+  const FIGURE_INPUTS: Record<keyof Figures, string> = {
+    users: 'users',
+    repositories: 'repositories',
+    licences: 'floatingLicences',
+    cpus: 'largestMachineCpus',
+  };
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function init(root: HTMLElement): void {
@@ -409,25 +511,28 @@ const captchaKey = ciMode ? '' : siteKey;
     const captchaKey = root.dataset.captchaKey ?? '';
     const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
     const form = $<HTMLFormElement>('[data-pc-form]');
-    const orgBox = $('[data-pc-org]');
-    const qualify = $<HTMLDetailsElement>('[data-pc-qualify]');
+    const kindBox = $('[data-pc-kind]');
     const more = $<HTMLDetailsElement>('[data-pc-more]');
+    const special = $<HTMLButtonElement>('[data-pc-special]');
+    const emptyEl = $('[data-pc-empty]');
+    const body = $('[data-pc-body]');
     const tierEl = $('[data-pc-tier]');
+    const revenueBox = $('[data-pc-revenue]');
     const priceEl = $('[data-pc-price]');
-    const listEl = $('[data-pc-list]');
     const breakdownEl = $('[data-pc-breakdown]');
     const savingEl = $('[data-pc-saving]');
+    const termsEl = $('[data-pc-terms]');
     const limitsEl = $('[data-pc-limits]');
     const whyBlock = $('[data-pc-why-block]');
     const whyEl = $('[data-pc-why]');
     const assumesEl = $('[data-pc-assumes]');
+    const startupEl = $('[data-pc-startup]');
     // `hidden` is typed string | boolean ("until-found"); this element only ever takes booleans.
     const errorEl = $('[data-pc-error]') as HTMLElement & { hidden: boolean };
     const offerButton = $<HTMLButtonElement>('[data-pc-cta-offer]');
     const offerLabel = $('[data-pc-offer-label]');
     const ctaAccount = $('[data-pc-cta-account]');
     const ctaCli = $('[data-pc-cta-cli]');
-    const ctaStartup = $('[data-pc-cta-startup]');
     const ctaDirect = $('[data-pc-cta-direct]');
     const offer = $('[data-pc-offer]');
     const quoteForm = $<HTMLFormElement>('[data-pc-quote]');
@@ -439,6 +544,7 @@ const captchaKey = ciMode ? '' : siteKey;
     const statusEl = $('[data-pc-status]');
     const submit = $<HTMLButtonElement>('[data-pc-submit]');
     const done = $('[data-pc-done]');
+    const bar = $('[data-pc-bar]');
     const barTier = $('[data-pc-bar-tier]');
     const barPrice = $('[data-pc-bar-price]');
 
@@ -454,114 +560,84 @@ const captchaKey = ciMode ? '' : siteKey;
     const usd = (cents: number) => money.format(cents / 100);
     const nameKey = (tier: string, basis?: string) =>
       tier === 'PROFESSIONAL' && basis === 'free-eligible' ? 'PROFESSIONAL_FREE' : tier;
-    const planName = (tier: string, basis?: string) => labels.names[nameKey(tier, basis)] ?? tier;
+    const planName = (key: string) => labels.names[key] ?? key;
+    const plural = (n: number, one: string, many: string) =>
+      n === 1 ? one : fill(many, { n: count.format(n) });
+    const radio = (name: string) => (form.elements.namedItem(name) as RadioNodeList | null)?.value ?? '';
 
-    const field = (name: string) =>
-      form.elements.namedItem(name) as HTMLInputElement | RadioNodeList;
-    const num = (name: string) => Number((field(name) as HTMLInputElement).value);
-    const checked = (name: string) => (field(name) as HTMLInputElement).checked;
-    const radio = (name: string) => (field(name) as RadioNodeList).value;
+    // ── State: the answers, the revenue answer, the special-use toggle, the visitor's own figures.
+    let revenue: boolean | null = null;
+    let specialUse = false;
+    const own: Partial<Figures> = {};
+    const input = (key: keyof Figures) =>
+      form.elements.namedItem(FIGURE_INPUTS[key]) as HTMLInputElement;
+
+    function figures(): Figures {
+      const band = labels.bands[radio('band')] ?? labels.bands.solo;
+      return {
+        users: own.users ?? band.users,
+        repositories: own.repositories ?? band.repositories,
+        licences: own.licences ?? band.licences,
+        cpus: own.cpus ?? band.cpus,
+      };
+    }
+
+    /** Fill the more-details inputs with the band's figures, never over a figure the visitor gave. */
+    function syncInputs(): void {
+      const f = figures();
+      for (const key of Object.keys(FIGURE_INPUTS) as (keyof Figures)[]) {
+        if (own[key] === undefined) input(key).value = String(f[key]);
+        root.querySelector<HTMLElement>(`[data-pc-yours="${key}"]`)!.hidden = own[key] === undefined;
+      }
+    }
+
+    function sizeGb(): number | undefined {
+      const size = radio('size');
+      if (size === 'unsure') return labels.kindSizes[radio('appKind')];
+      return labels.sizes[size];
+    }
+
+    function eligibility(): Record<string, unknown> {
+      const band = radio('band');
+      if (specialUse) return { kind: 'noncommercial' };
+      if (band === 'solo') return { kind: 'individual' };
+      if (SMALL_ORG_BANDS.has(band)) {
+        if (revenue === null) return { kind: 'unspecified' };
+        return {
+          kind: 'organization',
+          government: false,
+          staffUnder50: true,
+          revenuePlusFundingUnder500k: revenue,
+        };
+      }
+      return { kind: 'organization', staffUnder50: false };
+    }
 
     function readInput() {
-      const kind = radio('kind') || 'unspecified';
-      const org = kind === 'organization';
+      const f = figures();
+      const gb = sizeGb();
       return {
-        floatingLicences: num('floatingLicences'),
-        largestMachineCpus: num('largestMachineCpus'),
-        users: num('users'),
-        repositories: num('repositories'),
-        setupsPerMonth: num('setupsPerMonth'),
+        floatingLicences: f.licences,
+        largestMachineCpus: f.cpus,
+        users: f.users,
+        repositories: f.repositories,
+        ...(gb ? { largestRepositoryGb: gb } : {}),
         term: radio('term') || 'monthly',
-        eligibility: {
-          kind,
-          ...(org
-            ? {
-                government: checked('government'),
-                staffUnder50: checked('staffUnder50'),
-                revenuePlusFundingUnder500k: checked('revenuePlusFundingUnder500k'),
-                foundedUnder5YearsAgo: checked('foundedUnder5YearsAgo'),
-                raisedAtMost5M: checked('raisedAtMost5M'),
-              }
-            : {}),
-        },
+        eligibility: eligibility(),
       };
     }
-
-    /** One limit reason as a translated sentence. */
-    function limitText(reason: Reason): string {
-      const r = labels.reasons;
-      const dim = reason.dimension ?? '';
-      const values = {
-        needed: count.format(reason.needed ?? 0),
-        allowed: count.format(reason.allowed ?? 0),
-        perMachine: count.format(reason.perMachine ?? 0),
-        hours: count.format(reason.windowHours ?? 0),
-        plan: planName(reason.tier, reason.pricingBasis),
-      };
-      const account = reason.tier === 'FREE' ? r.account[dim] : undefined;
-      const one = reason.allowed === 1 ? r.limitOne[dim] : undefined;
-      const tpl = account ?? one ?? r.limit[dim];
-      return tpl ? fill(tpl, values) : reason.message;
-    }
-
-    /**
-     * The decisive reasons: per dimension, the limit of the closest cheaper tier that points at
-     * the plan the input landed on; then the eligibility answer when it decided the price.
-     */
-    function why(resolution: Resolution): { text: string[]; details: boolean } {
-      const landed = nameKey(resolution.tier, resolution.pricingBasis);
-      const byDimension = new Map<string, Reason>();
-      for (const reason of resolution.reasons) {
-        if (!LIMIT_CODES.has(reason.code) || !reason.dimension) continue;
-        if (nameKey(reason.nextTier ?? 'ENTERPRISE', reason.nextPricingBasis) !== landed) continue;
-        byDimension.set(reason.dimension, reason);
-      }
-      const text = [...byDimension.values()].map(limitText);
-      for (const reason of resolution.reasons) {
-        if (reason.code === 'free-professional') {
-          text.push(labels.reasons.qualify[reason.eligibleAs ?? ''] ?? reason.message);
-        } else if (
-          reason.code === 'not-eligible' &&
-          landed === 'PROFESSIONAL' &&
-          resolution.price.state === 'list'
-        ) {
-          text.push(labels.reasons.notEligible[reason.ineligibleWhy ?? ''] ?? reason.message);
-        } else if (
-          reason.code === 'enterprise-size' &&
-          (reason.needed ?? 0) < (reason.allowed ?? 0)
-        ) {
-          text.push(fill(labels.reasons.enterpriseMinimum, { allowed: count.format(reason.allowed ?? 0) }));
-        } else if (!LIMIT_CODES.has(reason.code) && !KNOWN_CODES.has(reason.code)) {
-          text.push(reason.message);
-        }
-      }
-      return {
-        text: text.slice(0, 2),
-        details: [...byDimension.keys()].some((d) => DETAIL_DIMENSIONS.has(d)),
-      };
-    }
-    const KNOWN_CODES = new Set([
-      'free-licence',
-      'free-account',
-      'free-professional',
-      'not-eligible',
-      'startup',
-      'enterprise-size',
-    ]);
 
     function amount(cents: number, billing: Price['billing']): string {
-      const p = labels.price;
-      return fill(p.amount, {
+      return fill(labels.price.amount, {
         price: usd(cents),
-        unit: billing === 'monthly' ? p.unitMonth : p.unitYear,
+        unit: billing === 'monthly' ? labels.price.unitMonth : labels.price.unitYear,
       });
     }
 
-    /** The headline price, the struck list price (startup only), the breakdown and the saving. */
+    /** The headline price, the per-license breakdown and the saving against monthly billing. */
     function renderPrice(resolution: Resolution): string {
       const { price } = resolution;
       const p = labels.price;
-      listEl.hidden = true;
       breakdownEl.hidden = true;
       savingEl.hidden = true;
       if (price.state === 'free') {
@@ -577,10 +653,7 @@ const captchaKey = ciMode ? '' : siteKey;
       breakdownEl.textContent =
         price.billing === 'monthly'
           ? fill(p.breakdownMonthly, { perLicense: usd(perLicence) })
-          : fill(p.breakdownAnnual, {
-              perLicense: usd(perLicence),
-              perMonth: usd(perLicence / 12),
-            });
+          : fill(p.breakdownAnnual, { perLicense: usd(perLicence), perMonth: usd(perLicence / 12) });
       breakdownEl.hidden = false;
       if (price.billing === 'annual' && price.monthlyPerYearCents) {
         const saved = price.monthlyPerYearCents - price.pricePerPeriodCents;
@@ -595,24 +668,19 @@ const captchaKey = ciMode ? '' : siteKey;
           savingEl.hidden = false;
         }
       }
-      if (price.state === 'startup') {
-        listEl.textContent = amount(price.listPerPeriodCents, price.billing);
-        listEl.setAttribute('aria-label', `${p.listPrice}: ${listEl.textContent}`);
-        listEl.hidden = false;
-        savingEl.textContent = fill(p.startupNote, {
-          pct: String(price.discountPct ?? 0),
-          months: String(price.discountMonths ?? 0),
-        });
-        savingEl.hidden = false;
-      }
       if (price.state === 'custom' && price.billing === 'annual' && resolution.estimate) {
         return fill(p.enterprise, { price: money.format(resolution.estimate.recurringAnnual) });
       }
       return amount(price.pricePerPeriodCents, price.billing);
     }
 
+    const PER_LICENSE_TIERS = new Set(['PROFESSIONAL', 'BUSINESS']);
     function limitValue(resolution: Resolution, key: string): string {
       const value = resolution.limits[key];
+      if (key === 'maxRepositorySizeGb') {
+        if (resolution.tier === 'ENTERPRISE') return labels.sizeQuoted;
+        return fill(labels.sizeUpTo, { gb: count.format(Number(value ?? 0)) });
+      }
       if (key === 'maxRepoLicenseIssuancesPerMonth' && value === null && resolution.fairUse) {
         return fill(labels.fairUse, {
           n: count.format(resolution.fairUse.newLicences),
@@ -620,13 +688,151 @@ const captchaKey = ciMode ? '' : siteKey;
         });
       }
       if (value === null || value === undefined) return labels.unlimited;
+      // Paid Professional and Business scale repositories per license: name both numbers.
+      const licences = resolution.floatingLicences;
+      if (
+        key === 'maxRepositories' &&
+        typeof value === 'number' &&
+        licences > 1 &&
+        PER_LICENSE_TIERS.has(resolution.tier) &&
+        resolution.pricingBasis === 'paid'
+      ) {
+        return fill(labels.perLicense, {
+          per: count.format(value / licences),
+          total: count.format(value),
+        });
+      }
       return typeof value === 'number' ? count.format(value) : String(value);
+    }
+
+    /** A condition clause for one limit ("no more than 25 people needed access"). */
+    const clause = (tpl: string | undefined, n: number) =>
+      tpl ? fill(tpl, { n: count.format(n) }) : '';
+    /** The cheaper-plan clause, with its own wording when the limit is one. */
+    const condition = (dim: string, n: number) =>
+      clause((n === 1 ? labels.why.cond[`${dim}One`] : undefined) ?? labels.why.cond[dim], n);
+    const join = (parts: string[], word: string) =>
+      parts.filter(Boolean).join(` ${word} `);
+
+    /** "Why this plan": the cheaper plan and what would make it fit, then the headroom. */
+    function why(resolution: Resolution): { text: string[]; details: boolean } {
+      const landed = nameKey(resolution.tier, resolution.pricingBasis);
+      const w = labels.why;
+      const text: string[] = [];
+      // The free route first.
+      if (landed === 'PROFESSIONAL_FREE') {
+        text.push(
+          specialUse ? w.qualifySpecial : radio('band') === 'solo' ? w.qualifySolo : w.qualifyOrg
+        );
+      }
+      // A small organization whose figures free Professional cannot hold is told so, not asked.
+      if (
+        SMALL_ORG_BANDS.has(radio('band')) &&
+        !specialUse &&
+        revenue !== true &&
+        resolution.price.state !== 'free' &&
+        !fitsFreePro()
+      ) {
+        text.push(w.freeProWouldNotFit);
+      }
+      // The cheaper plan: the closest tier whose limits pointed at the plan we landed on.
+      // An organization is not served by the single-user free tiers, so they are not named to it.
+      const solo = radio('band') === 'solo';
+      const decisive = resolution.reasons.filter(
+        (r) =>
+          LIMIT_CODES.has(r.code) &&
+          r.dimension &&
+          nameKey(r.nextTier ?? 'ENTERPRISE', r.nextPricingBasis) === landed &&
+          (solo || (r.tier !== 'FREE' && r.tier !== 'COMMUNITY'))
+      );
+      const closest = decisive.at(-1);
+      const fromCheaper = closest
+        ? decisive.filter((r) => r.tier === closest.tier && r.pricingBasis === closest.pricingBasis)
+        : [];
+      // The eligible prospect free Professional could not hold: say so with its limits.
+      const freeProMiss = resolution.reasons.some(
+        (r) => LIMIT_CODES.has(r.code) && nameKey(r.tier, r.pricingBasis) === 'PROFESSIONAL_FREE'
+      );
+      if (freeProMiss && resolution.price.state !== 'free') {
+        text.push(w.beyondFree);
+      } else if (closest) {
+        text.push(
+          fill(w.cheaper, {
+            plan: planName(nameKey(closest.tier, closest.pricingBasis)),
+            conditions: join(
+              fromCheaper.slice(0, 2).map((r) => condition(r.dimension ?? '', r.allowed ?? 0)),
+              w.and
+            ),
+          })
+        );
+      }
+      if (radio('size') === 'upto1t' || (radio('size') === 'unsure' && sizeGb() === 500)) {
+        text.push(w.sizeBusiness);
+      }
+      const minimum = resolution.reasons.find(
+        (r) => r.code === 'enterprise-size' && (r.needed ?? 0) < (r.allowed ?? 0)
+      );
+      if (minimum) {
+        text.push(fill(w.enterpriseMinimum, { allowed: count.format(minimum.allowed ?? 0) }));
+      }
+      // A visitor who qualifies but fits a smaller free plan hears that free Professional is there
+      // too, in place of the headroom line (the smallest free plan comes first, resolver order).
+      const eligible =
+        specialUse ||
+        radio('band') === 'solo' ||
+        (SMALL_ORG_BANDS.has(radio('band')) && revenue === true);
+      const next = NEXT_PLAN[landed];
+      if (eligible && (landed === 'FREE' || landed === 'COMMUNITY')) {
+        text.push(
+          specialUse ? w.needMoreSpecial : radio('band') === 'solo' ? w.needMoreSolo : w.needMoreOrg
+        );
+      } else if (next) {
+        const l = resolution.limits;
+        const grow: string[] = [];
+        if (landed !== 'PROFESSIONAL_FREE' && typeof l.maxRepositorySizeGb === 'number') {
+          grow.push(clause(w.grow.size, l.maxRepositorySizeGb));
+        }
+        if (typeof l.maxUsers === 'number') grow.push(clause(w.grow.users, l.maxUsers));
+        if (grow.length < 2 && typeof l.maxRepositories === 'number') {
+          grow.push(clause(w.grow.repositories, l.maxRepositories));
+        }
+        text.push(
+          fill(w.headroom, {
+            plan: planName(landed),
+            next: planName(next),
+            conditions: join(grow.slice(0, 2), w.or),
+          })
+        );
+      }
+      return {
+        text,
+        details: fromCheaper.some((r) => DETAIL_DIMENSIONS.has(r.dimension ?? '')),
+      };
     }
 
     function renderTermSavings(resolution: Resolution): void {
       root.querySelectorAll<HTMLElement>('[data-pc-save]').forEach((el) => {
         const pct = resolution.termSavingsPct?.[el.dataset.pcSave ?? ''] ?? 0;
-        el.textContent = pct > 0 ? ` ${fill(labels.termSave, { pct: String(pct) })}` : '';
+        // A small "save N%" badge on each longer term; monthly, and a free result, carry none.
+        el.textContent = pct > 0 ? fill(labels.termSave, { pct: String(pct) }) : '';
+        el.hidden = pct <= 0;
+      });
+    }
+
+    function assumptionText(): string {
+      const f = figures();
+      const size = radio('size');
+      const kind = radio('appKind');
+      const sizeText =
+        size === 'unsure' && kind
+          ? (labels.kindPhrase[kind] ?? '')
+          : (labels.sizePhrase[size && size !== 'unsure' ? size : 'none'] ?? '');
+      return fill(labels.assumed, {
+        users: plural(f.users, labels.usersOne, labels.usersMany),
+        repositories: plural(f.repositories, labels.reposOne, labels.reposMany),
+        size: sizeText,
+        machines: plural(f.licences, labels.machinesOne, labels.machinesMany),
+        cpus: count.format(f.cpus),
       });
     }
 
@@ -636,9 +842,8 @@ const captchaKey = ciMode ? '' : siteKey;
     function recap(resolution: Resolution): string {
       const n = resolution.floatingLicences;
       return fill(labels.recap, {
-        plan: tierEl.textContent ?? '',
-        licenses:
-          n === 1 ? labels.licenseOne : fill(labels.licenseMany, { n: count.format(n) }),
+        plan: planName(nameKey(resolution.tier, resolution.pricingBasis)),
+        licenses: n === 1 ? labels.licenseOne : fill(labels.licenseMany, { n: count.format(n) }),
         term: labels.terms[radio('term')] ?? '',
         price: priceEl.textContent ?? '',
       });
@@ -649,11 +854,10 @@ const captchaKey = ciMode ? '' : siteKey;
       const free = resolution.price.state === 'free';
       offerButton.hidden = !paid;
       ctaDirect.hidden = resolution.price.state !== 'list';
-      ctaStartup.hidden = resolution.price.state !== 'startup';
       ctaCli.hidden = !(free && resolution.tier === 'FREE');
       ctaAccount.hidden = !(free && resolution.tier !== 'FREE');
-      offerLabel.textContent =
-        resolution.tier === 'ENTERPRISE' ? labels.ctaRequest : labels.ctaOffer;
+      startupEl.hidden = resolution.price.state !== 'list';
+      offerLabel.textContent = resolution.tier === 'ENTERPRISE' ? labels.ctaRequest : labels.ctaOffer;
       if (!paid) setOffer(false);
       recapEl.textContent = recap(resolution);
     }
@@ -665,42 +869,77 @@ const captchaKey = ciMode ? '' : siteKey;
       priceEl.classList.add('pc-flash');
     }
 
+    /** Whether the current figures fit free Professional (an unknown size constrains nothing). */
+    function fitsFreePro(): boolean {
+      const f = figures();
+      const cap = labels.freeProFit;
+      return (
+        f.users <= cap.users &&
+        f.repositories <= cap.repositories &&
+        f.licences <= cap.licences &&
+        f.cpus <= cap.cpus &&
+        (sizeGb() ?? 0) <= cap.sizeGb
+      );
+    }
+
+    /**
+     * The revenue question is asked only when its answer changes the result: a paid result, for a
+     * 2-10 or 11-49 organization whose eligibility is not yet established, with figures free
+     * Professional would hold.
+     */
+    function revenueMatters(resolution: Resolution): boolean {
+      return (
+        SMALL_ORG_BANDS.has(radio('band')) &&
+        !specialUse &&
+        revenue !== true &&
+        resolution.price.state !== 'free' &&
+        fitsFreePro()
+      );
+    }
+
+    function renderRevenue(resolution: Resolution): void {
+      revenueBox.hidden = !revenueMatters(resolution);
+      root.querySelectorAll<HTMLButtonElement>('[data-pc-revenue-answer]').forEach((b) => {
+        const yes = b.dataset.pcRevenueAnswer === 'yes';
+        b.setAttribute('aria-pressed', String(revenue !== null && revenue === yes));
+      });
+    }
+
     function render(resolution: Resolution): void {
       current = resolution;
       errorEl.hidden = true;
-      tierEl.textContent =
-        labels.headline[nameKey(resolution.tier, resolution.pricingBasis)] ?? resolution.tier;
+      const key = nameKey(resolution.tier, resolution.pricingBasis);
+      tierEl.textContent = fill(labels.estimate, {
+        plan: key === 'FREE' ? labels.headlineFree : planName(key),
+      });
+      renderRevenue(resolution);
       const before = priceEl.dataset.value;
       priceEl.textContent = renderPrice(resolution);
       priceEl.dataset.value = priceEl.textContent;
       if (before !== undefined && before !== priceEl.textContent) flash();
       limitsEl.replaceChildren(
-        ...Object.entries(labels.limits).map(([key, label]) => {
+        ...Object.entries(labels.limits).map(([limit, label]) => {
           const li = document.createElement('li');
-          li.textContent = `${label}: ${limitValue(resolution, key)}`;
+          li.textContent = `${label}: ${limitValue(resolution, limit)}`;
           return li;
         })
       );
       const reasons = why(resolution);
       whyEl.textContent = reasons.text.join(' ');
       whyBlock.hidden = reasons.text.length === 0;
-      // Open "More details" when one of its inputs forces a paid plan; once per new cause, so a
-      // visitor who closes it is not fought on every keystroke. A free outcome never opens it.
+      // Open "More details" when one of its figures forces a paid plan; once per new cause.
       const forced = reasons.details && resolution.price.state !== 'free';
-      const signature = forced ? `${resolution.tier}:${resolution.pricingBasis}` : '';
+      const signature = forced ? key : '';
       if (signature && signature !== detailsSignature) more.open = true;
       detailsSignature = signature;
-      const plural = (n: number, one: string, many: string) =>
-        n === 1 ? one : fill(many, { n: count.format(n) });
-      assumesEl.textContent = fill(labels.assumes, {
-        cpus: count.format(num('largestMachineCpus')),
-        users: plural(num('users'), labels.usersOne, labels.usersMany),
-        repositories: plural(num('repositories'), labels.reposOne, labels.reposMany),
-      });
+      assumesEl.textContent = assumptionText();
       renderTermSavings(resolution);
+      // A free result has no term to choose.
+      termsEl.hidden = resolution.price.state === 'free';
       renderCta(resolution);
       barTier.textContent = tierEl.textContent;
       barPrice.textContent = priceEl.textContent;
+      bar.hidden = false;
     }
 
     let timer: number | undefined;
@@ -714,26 +953,46 @@ const captchaKey = ciMode ? '' : siteKey;
     });
 
     function schedule(): void {
-      orgBox.hidden = radio('kind') !== 'organization';
+      kindBox.hidden = radio('size') !== 'unsure';
+      syncInputs();
+      const answered = radio('band') !== '';
+      emptyEl.hidden = answered;
+      body.hidden = !answered;
       window.clearTimeout(timer);
+      if (!answered) return;
       timer = window.setTimeout(() => void estimate(), 300);
     }
-    form.addEventListener('input', schedule);
-    form.addEventListener('change', schedule);
+
+    // Any answer, figure or term (the term buttons sit in the result card, tied to the form).
+    root.addEventListener('change', (event) => {
+      if (quoteForm.contains(event.target as Node)) return;
+      if ((event.target as HTMLInputElement).name === 'band') revenue = null;
+      schedule();
+    });
     form.addEventListener('submit', (event) => event.preventDefault());
 
-    // The license stepper.
-    const licenses = field('floatingLicences') as HTMLInputElement;
-    root.querySelectorAll<HTMLButtonElement>('[data-pc-step]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const next = Math.min(
-          Number(licenses.max),
-          Math.max(Number(licenses.min), (Number(licenses.value) || 1) + Number(button.dataset.pcStep))
-        );
-        licenses.value = String(next);
+    // A figure the visitor types is theirs: marked, and never overwritten by a band change.
+    root.querySelectorAll<HTMLInputElement>('[data-pc-assumed]').forEach((el) => {
+      el.addEventListener('input', () => {
+        const key = el.dataset.pcAssumed as keyof Figures;
+        const value = Number(el.value);
+        if (el.value === '' || !Number.isFinite(value)) return;
+        own[key] = Math.max(Number(el.min), Math.round(value));
         schedule();
       });
     });
+
+    special.addEventListener('click', () => {
+      specialUse = !specialUse;
+      special.setAttribute('aria-pressed', String(specialUse));
+      schedule();
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-pc-revenue-answer]').forEach((b) =>
+      b.addEventListener('click', () => {
+        revenue = b.dataset.pcRevenueAnswer === 'yes';
+        schedule();
+      })
+    );
 
     // "Edit" under the assumptions opens More details on its first field.
     $('[data-pc-edit]').addEventListener('click', () => {
@@ -741,26 +1000,20 @@ const captchaKey = ciMode ? '' : siteKey;
       more.querySelector<HTMLInputElement>('input')?.focus();
     });
 
-    // "Check if you qualify" anywhere on the page: open the block, preselect Organization.
-    function openQualify(): void {
-      qualify.open = true;
-      const org = form.querySelector<HTMLInputElement>('input[name="kind"][value="organization"]');
-      if (org && !radio('kind')) {
-        org.checked = true;
-        schedule();
-      }
-      orgBox.hidden = radio('kind') !== 'organization';
-      qualify.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
-      qualify.querySelector('summary')?.focus({ preventScroll: true });
+    // "Check if you qualify" anywhere on the page: the first question, where eligibility starts.
+    const eligibilityStart = $('#pc-eligibility');
+    function toEligibility(): void {
+      eligibilityStart.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+      eligibilityStart.focus({ preventScroll: true });
     }
     document.querySelectorAll<HTMLAnchorElement>('a[href="#pc-eligibility"]').forEach((a) =>
       a.addEventListener('click', (event) => {
         event.preventDefault();
         history.replaceState(null, '', '#pc-eligibility');
-        openQualify();
+        toEligibility();
       })
     );
-    if (window.location.hash === '#pc-eligibility') openQualify();
+    if (window.location.hash === '#pc-eligibility') toEligibility();
 
     // The partner offer, expanded inline. Turnstile loads on the first expand only.
     let captchaToken: string | null = null;
@@ -809,7 +1062,7 @@ const captchaKey = ciMode ? '' : siteKey;
         return;
       }
       const share = shareBox.checked;
-      const text = (input: HTMLInputElement) => input.value.trim() || undefined;
+      const text = (el: HTMLInputElement) => el.value.trim() || undefined;
       statusEl.textContent = labels.quoteWorking;
       submit.disabled = true;
       try {
@@ -827,27 +1080,27 @@ const captchaKey = ciMode ? '' : siteKey;
             turnstileToken: captchaToken ?? undefined,
           }),
         });
-        const body = (await res.json().catch(() => null)) as {
+        const reply = (await res.json().catch(() => null)) as {
           quoteNumber?: string;
           validUntil?: string;
           pdfUrl?: string;
           partner?: { name: string } | null;
           error?: string;
         } | null;
-        if (!res.ok || !body?.pdfUrl || !body.quoteNumber) {
-          statusEl.textContent = body?.error ?? labels.quoteError;
+        if (!res.ok || !reply?.pdfUrl || !reply.quoteNumber) {
+          statusEl.textContent = reply?.error ?? labels.quoteError;
           return;
         }
-        const validUntil = new Date(body.validUntil ?? Date.now()).toLocaleDateString(lang);
+        const validUntil = new Date(reply.validUntil ?? Date.now()).toLocaleDateString(lang);
         $('[data-pc-done-number]').textContent = fill(labels.quoteNumber, {
-          number: body.quoteNumber,
+          number: reply.quoteNumber,
           date: validUntil,
         });
-        $<HTMLAnchorElement>('[data-pc-pdf]').href = body.pdfUrl;
+        $<HTMLAnchorElement>('[data-pc-pdf]').href = reply.pdfUrl;
         $('[data-pc-done-next]').textContent = !share
           ? labels.nextDirect
-          : body.partner?.name
-            ? fill(labels.nextPartner, { partner: body.partner.name })
+          : reply.partner?.name
+            ? fill(labels.nextPartner, { partner: reply.partner.name })
             : labels.nextNoPartner;
         statusEl.textContent = '';
         quoteForm.hidden = true;
@@ -862,7 +1115,7 @@ const captchaKey = ciMode ? '' : siteKey;
       }
     });
 
-    void estimate();
+    schedule();
   }
 
   document.querySelectorAll<HTMLElement>('[data-pricing-calculator]').forEach(init);
@@ -903,10 +1156,17 @@ const captchaKey = ciMode ? '' : siteKey;
     min-width: 0;
   }
   .pc-group legend,
-  .pc-field > span,
   .pc-field > label {
     font-weight: 600;
     margin-bottom: 0.25rem;
+  }
+  .pc-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .pc-segments {
     display: flex;
@@ -938,13 +1198,36 @@ const captchaKey = ciMode ? '' : siteKey;
     color: var(--color-on-brand);
     font-weight: 600;
   }
-  .pc-segment input:focus-visible + span {
+  .pc-segment input:focus-visible + span,
+  .pc-chip:focus-visible,
+  .pc-link-button:focus-visible,
+  .pc-fold summary:focus-visible,
+  .pc-group:focus-visible {
     outline: 2px solid var(--color-brand-primary);
     outline-offset: 2px;
   }
   .pc-save {
-    font-size: 0.875em;
+    display: inline-block;
+    margin-inline-start: 0.25rem;
+    padding: 0 0.375rem;
+    border-radius: 999px;
+    background: var(--color-success);
+    color: var(--color-on-brand);
+    font-size: 0.75em;
     font-weight: 600;
+    line-height: 1.6;
+    vertical-align: middle;
+  }
+  .pc-tip {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+  }
+  .pc-kind {
+    margin-top: 0.5rem;
+  }
+  .pc-terms {
+    margin-top: 0.25rem;
   }
   .pc-field {
     display: grid;
@@ -958,30 +1241,10 @@ const captchaKey = ciMode ? '' : siteKey;
     font: inherit;
     min-width: 0;
   }
-  .pc-stepper {
-    display: flex;
-    gap: 0.5rem;
-    max-width: 16rem;
-  }
-  .pc-stepper input {
-    flex: 1;
-    text-align: center;
-  }
-  .pc-step {
-    width: 2.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
-    background: var(--color-bg);
-    color: var(--color-text);
-    font: inherit;
-    font-size: 1.25rem;
-    cursor: pointer;
-  }
-  .pc-step:focus-visible,
-  .pc-link-button:focus-visible,
-  .pc-fold summary:focus-visible {
-    outline: 2px solid var(--color-brand-primary);
-    outline-offset: 2px;
+  .pc-yours {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-brand-primary);
   }
   .pc-fold {
     border: 1px solid var(--color-border);
@@ -1000,13 +1263,7 @@ const captchaKey = ciMode ? '' : siteKey;
   .pc-more-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
-  }
-  .pc-org {
-    display: grid;
-    gap: 0.5rem;
-  }
-  .pc-org[hidden] {
-    display: none;
+    align-items: start;
   }
   .pc-check {
     display: flex;
@@ -1017,14 +1274,19 @@ const captchaKey = ciMode ? '' : siteKey;
     border: 1px solid var(--color-border);
     border-radius: 0.75rem;
     padding: 1.5rem;
-    display: grid;
-    gap: 0.75rem;
     background: var(--color-bg);
     position: sticky;
     top: 6rem;
     min-width: 0;
   }
-  .pc-eyebrow,
+  .pc-body {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .pc-empty {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
   .pc-block-title {
     margin: 0;
     font-size: 0.875rem;
@@ -1034,6 +1296,35 @@ const captchaKey = ciMode ? '' : siteKey;
   .pc-tier {
     font-size: 1.5rem;
     margin: 0;
+  }
+  .pc-route {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-brand-primary);
+    border-radius: 0.5rem;
+  }
+  .pc-route-q {
+    margin: 0;
+  }
+  .pc-yesno {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .pc-chip {
+    padding: 0.375rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .pc-chip[aria-pressed='true'] {
+    border-color: var(--color-brand-primary);
+    background: var(--color-brand-fill);
+    color: var(--color-on-brand);
+    font-weight: 600;
   }
   .pc-price-row {
     display: flex;
@@ -1047,13 +1338,10 @@ const captchaKey = ciMode ? '' : siteKey;
     margin: 0;
     border-radius: 0.25rem;
   }
-  .pc-list-price {
-    color: var(--color-text-secondary);
-    font-size: 1.125rem;
-  }
   .pc-sub,
   .pc-why,
   .pc-assumes,
+  .pc-startup,
   .pc-note,
   .pc-status,
   .pc-recap {
@@ -1084,6 +1372,10 @@ const captchaKey = ciMode ? '' : siteKey;
     color: var(--color-brand-primary);
     text-decoration: underline;
     cursor: pointer;
+    text-align: start;
+  }
+  .pc-special[aria-pressed='true'] {
+    font-weight: 600;
   }
   .pc-error {
     color: var(--color-error);
@@ -1139,7 +1431,7 @@ const captchaKey = ciMode ? '' : siteKey;
     .pc-more-grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .pc-bar {
+    .pc-bar:not([hidden]) {
       position: sticky;
       bottom: 0;
       margin-top: 1rem;

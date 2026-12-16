@@ -124,10 +124,6 @@
     padding-top: env(safe-area-inset-top);
   }
 
-  .sidebar {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
   .footer {
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -138,10 +134,7 @@
   /* !important is intentionally used here to ensure these elements are hidden when printing,
        overriding any inline styles or higher specificity selectors that might interfere */
   .nav,
-  .sidebar,
-  .sidebar-overlay,
   .footer-social,
-  .hamburger-btn,
   .search-modal,
   .image-modal {
     display: none !important;

@@ -6,9 +6,7 @@
     "close": "إغلاق",
     "logoAlt": "Rediacc - منصة أتمتة البنية التحتية",
     "buttons": {
-      "close": "إغلاق",
-      "learnMore": "اعرف المزيد",
-      "getStarted": "ابدأ الآن"
+      "close": "إغلاق"
     },
     "search": {
       "placeholder": "ابحث في الوثائق والحلول والميزات...",
@@ -74,16 +72,6 @@
     "close": "إغلاق",
     "errorRequiredFields": "يرجى إدخال الاسم والبريد الإلكتروني والرسالة."
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "دروس تعليمية",
-      "guides": "أدلة",
-      "concepts": "مفاهيم",
-      "reference": "مرجع",
-      "useCases": "حالات الاستخدام",
-      "legal": "قانوني"
-    }
-  },
   "footer": {
     "columns": {
       "product": "المنتج",
@@ -121,62 +109,13 @@
     }
   },
   "navigation": {
-    "moreOptions": "خيارات إضافية",
-    "home": "الرئيسية",
     "blog": "مدونة",
-    "docs": "المستندات",
     "contact": "اتصل بنا",
-    "downloads": "التنزيلات",
-    "install": "تثبيت",
-    "pricing": "التسعير",
-    "toggleMenu": "تبديل القائمة",
-    "search": "يبحث",
-    "selectLanguage": "اختر اللغة",
-    "languageSelectionMenu": "قائمة اختيار اللغة",
-    "login": "تسجيل الدخول",
+    "docs": "المستندات",
     "footerNavigation": "التنقل في الموقع",
-    "roiCalculator": "حاسبة العائد على الاستثمار",
-    "solutions": "الحلول",
-    "disasterRecovery": "استعادة الكوارث",
-    "viewAllSolutions": "عرض جميع الحلول",
-    "builtForYourRole": "مصمم لدورك",
-    "builtForYou": "مصمم لك",
-    "forDevops": "لمهندسي DevOps",
-    "forCtos": "للمدراء التقنيين",
-    "forCeos": "للرؤساء التنفيذيين والمؤسسين",
-    "partners": "الشركاء",
-    "personas": {
-      "devops": {
-        "tagline": "شحن أسرع. استعادة فورية. نوم أفضل.",
-        "cta": "شاهد كيف يعمل"
-      },
-      "cto": {
-        "tagline": "غادر مزوّدًا دون تحويل بياناتك. جرّب الاستعادة على جهاز احتياطي.",
-        "cta": "جدولة عرض توضيحي"
-      },
-      "ceo": {
-        "tagline": "تكاليف يمكن التنبؤ بها. بدون تقييد بمورد.",
-        "cta": "عرض الأسعار"
-      },
-      "ai-agent": {
-        "tagline": "CLI أولاً. مخرجات JSON. مصمم للوكلاء.",
-        "cta": "اطّلع على المستندات"
-      }
-    },
-    "forAiAgents": "لوكلاء AI",
-    "account": "الحساب",
-    "learn": "تعلّم",
-    "browseAllDocs": "تصفح كل الوثائق",
-    "ai": "الذكاء الاصطناعي",
-    "industries": {
-      "label": "القطاعات",
-      "overview": "كل القطاعات",
-      "sectors": {
-        "publicSector": "القطاع العام",
-        "healthcare": "المستشفيات والعيادات",
-        "financialServices": "البنوك والخدمات المالية"
-      }
-    }
+    "home": "الرئيسية",
+    "search": "يبحث",
+    "selectLanguage": "اختر اللغة"
   },
   "newsletter": {
     "title": "النشرة البريدية",
@@ -239,111 +178,6 @@
         "disclaimer": "بريد إلكتروني واحد. لا قوائم تسويقية. إلغاء الاشتراك بنقرة واحدة.",
         "closeLabel": "إغلاق",
         "errorRequiredEmail": "يرجى إدخال بريدك الإلكتروني."
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "استنسخ الإنتاج في ثوانٍ"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "توقف عن الدفع للبيئات الخاملة"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "نقّح على نسخة عاملة من الإنتاج"
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "فرّع الإنتاج في كل تشغيل CI"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "الخادم المخترَق لا يستطيع حذف النسخ الاحتياطية، والحذف ينتظر 7 أيام افتراضيًا"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "رحّل بياناتك بأمان، بدون قلق"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "استعد الإعداد كله من أحدث نسخة احتياطية"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "جرّب التحديث على نسخة قبل أن يناله التطبيق الحي"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "احتفظ بالنسخ الاحتياطية بقدر ما تقول سياستك"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "عند تعطل سحابة، استعد على أخرى."
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "اختبر انتقالك قبل أن تحتاجه"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "أثبت أن النسخة الاحتياطية تُستعاد قبل أن تحتاج إليها"
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "أصلح الثغرات قبل وصول المهاجمين"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "استنسخ الإنتاج. هاجم النسخة."
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "كل مستودع مقفل بمفتاحه الخاص"
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "افحص كل تطبيق مقابل التنبيهات الجديدة، لا مرة في السنة"
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "سجل لكل تغيير، يظهر فيه أي سطر عُدّل"
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "المفاتيح في يدك، والخوادم من اختيارك، ومشغّل أوروبي"
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "استعد من قبل الهجوم في نحو دقيقة"
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "افرع أو انقل كلاستر Kubernetes يعمل"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "انقل تطبيقًا يعمل إلى مزوّد آخر بأمر واحد"
-        }
       }
     }
   },
@@ -370,16 +204,6 @@
       "invalid": "أدخل نطاق شركة صالحًا، مثل company.com.",
       "miss": "لم يُعثر على تسجيل دخول للشركة لهذا النطاق. اختر منطقة بدلًا من ذلك.",
       "error": "خدمة البحث غير متاحة حاليًا. اختر منطقة بدلًا من ذلك."
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "النجاة من برامج الفدية",
-      "multi-cloud": "السحابة المتعددة",
-      "backups": "نسخ احتياطية موثقة",
-      "encryption": "التحكم في التشفير",
-      "dev-env": "بيئات التطوير",
-      "defense": "الدفاع الاستباقي"
     }
   },
   "video": {

@@ -189,7 +189,7 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
   'migration-safety': {
     contentKey: 'migrationSafety',
     role: 'test',
-    category: 'encryption',
+    category: 'multi-cloud',
     sections: WITH_PROOF,
     calculatorPreset: 'migration-safety',
     competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva'],

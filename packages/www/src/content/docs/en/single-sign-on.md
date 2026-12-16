@@ -14,7 +14,7 @@ proofs:
     hash: 5b0e3332b6e2
   - id: identity-route
     ref: private/account/src/routes/identity.ts#identityRoute
-    hash: 9b7e87dc69d4
+    hash: 146af5fa4a8a
   - id: local-factor-refusal
     ref: private/account/src/middleware/local-factor.ts#localFactorRefusal
     hash: 270008af8241

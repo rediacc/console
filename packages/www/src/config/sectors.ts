@@ -2,7 +2,7 @@
  * The sector pages (operator decision N2, 2026-12-14): /<lang>/industries/<slug> for three sectors, an
  * /<lang>/industries overview, and an "Industries" side menu inside the nav's persona menu.
  *
- * This file is the one switch for what ships. It stays tiny on purpose, because the nav island imports it:
+ * This file is the one switch for what ships. It stays tiny on purpose, because the header menu config imports it:
  * the page configs (src/config/sector-pages/<slug>.ts), their copy (pages.sectorPages.<key> in the catalog) and
  * their pictures stay on the server.
  *
@@ -23,8 +23,7 @@ export interface Sector {
   published: boolean;
 }
 
-// One literal per sector, so the bundler folds INDUSTRIES_LIVE below: while no sector is published, the nav island
-// ships none of the Industries code (about 4 KB of the client bundle budget, check-client-bundle-budget.ts).
+// One literal per sector, so INDUSTRIES_LIVE below is a constant.
 const PUBLIC_SECTOR_PUBLISHED = true;
 const HEALTHCARE_PUBLISHED = true;
 const FINANCIAL_SERVICES_PUBLISHED = true;
@@ -36,8 +35,8 @@ export const SECTORS: readonly Sector[] = [
 ];
 
 /**
- * Whether this build shows any sector (the overview, the nav's Industries entry): a constant the bundler folds, so
- * every Industries path in the islands sits behind it (PersonaMegaMenu.tsx, Sidebar.tsx).
+ * Whether this build shows any sector (the overview, the header's "By industry" group, config/nav-menu.ts
+ * industryLinks).
  */
 export const INDUSTRIES_LIVE: boolean =
   import.meta.env.DEV ||

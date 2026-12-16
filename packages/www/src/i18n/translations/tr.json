@@ -44,8 +44,7 @@
       "zoomOut": "Uzaklaştır"
     },
     "buttons": {
-      "close": "Kapat",
-      "getStarted": "Başlayın"
+      "close": "Kapat"
     },
     "close": "Kapat",
     "logoAlt": "Rediacc - Altyapı Otomasyon Platformu",
@@ -243,7 +242,6 @@
     }
   },
   "navigation": {
-    "account": "Hesap",
     "blog": "Blog",
     "browseAllDocs": "Tüm dokümanları görüntüle",
     "ai": "AI",
@@ -256,8 +254,33 @@
         "financialServices": "Bankalar ve finansal hizmetler"
       }
     },
+    "getStarted": "Başlayın",
+    "dashboard": "Hesap portalı",
+    "resources": "Kaynaklar",
+    "back": "Geri",
+    "seeAllSolutions": "Tüm çözümleri görün",
+    "whyNow": "Neden şimdi",
+    "findPartner": "İş ortağı bul",
+    "groups": {
+      "byRole": "Role göre",
+      "byIndustry": "Sektöre göre",
+      "read": "Okuyun",
+      "getTheTool": "Aracı edinin"
+    },
+    "getStartedMenu": {
+      "accountLine": "Hesap portalı, lisanslar, yedekleme depolaması, tarayıcı konsolu, yapay zeka sohbeti",
+      "installCli": "CLI'ı kurun",
+      "installLine": "Hesap gerekmez, Ücretsiz Lisans"
+    },
+    "resourcesMenu": {
+      "tutorials": "İlk sunucudan geri yüklemeye, adım adım",
+      "guides": "CLI, portal ve yapay zeka ajanları için görev kılavuzları",
+      "concepts": "Depolama, şifreleme ve yürütücüler nasıl çalışır",
+      "reference": "Komutlar, JSON çıktısı, sınırlar ve portlar",
+      "useCases": "Yükseltmelerden elektrik kesintisi sonrası kurtarmaya gerçek senaryolar",
+      "nis2": "NIS2 özeti"
+    },
     "builtForYou": "Size özel",
-    "builtForYourRole": "Rolünüze özel",
     "contact": "İletişim",
     "disasterRecovery": "Felaket Kurtarma",
     "docs": "Dokümanlar",
@@ -270,25 +293,19 @@
     "home": "Ana Sayfa",
     "install": "Yükle",
     "languageSelectionMenu": "Dil seçim menüsü",
-    "learn": "Öğrenme",
     "login": "Giriş",
-    "moreOptions": "Diğer seçenekler",
     "partners": "Ortaklar",
     "personas": {
       "ai-agent": {
-        "cta": "Belgeleri Görün",
         "tagline": "CLI öncelikli. JSON çıktısı. Agent uyumlu."
       },
       "ceo": {
-        "cta": "Fiyatları görün",
         "tagline": "Öngörülebilir maliyetler. Sıfır tedarikçi bağımlılığı."
       },
       "cto": {
-        "cta": "Demo planlayın",
         "tagline": "Verilerinizi dönüştürmeden sağlayıcı değiştirin. Geri yüklemeleri yedek bir makinede deneyin."
       },
       "devops": {
-        "cta": "Nasıl çalıştığını görün",
         "tagline": "Daha hızlı gönderin. Anında kurtarın. Rahat uyuyun."
       }
     },
@@ -2416,39 +2433,31 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Birkaç soruyu yanıtlayın, planı, sınırlarını ve fiyatını görün. Teklif isteyene kadar hiçbir şey kaydedilmez.",
+        "description": "İki soru yeter: plan, sınırları ve fiyatıyla bir tahmin görün. Teklif isteyene kadar hiçbir şey kaydedilmez.",
         "fields": {
           "cpus": "En büyük makinenin mantıksal CPU sayısı",
-          "kind": "Kim için?",
-          "licenses": "Slot sayısı (aynı anda sunucu hazırlayan makineler)",
+          "licenses": "Aynı anda sunucu kuran makineler",
           "repositories": "Depolar",
-          "setups": "Aylık sunucu kurulumu",
           "term": "Süre",
+          "licensesTip": "Çoğu ekibe 1 ila 2 yeter; bu, toplam sunucu sayınız değildir. Bir sunucuyu kuran veya değiştiren her makine bir kayan lisans tutar ve lisans ardından kendiliğinden serbest kalır.",
+          "cpusTip": "Mantıksal CPU: çekirdek sayısı çarpı iş parçacığı; nproc komutu bunu gösterir. Tipik bir bulut sunucusunda 2 ila 16 bulunur.",
           "users": "Kullanıcılar"
         },
         "heading": "Fiyatınızı hesaplayın",
-        "kinds": {
-          "education": "Eğitim",
-          "individual": "Bir kişi",
-          "noncommercial": "Ticari olmayan bir proje",
-          "organization": "Bir kuruluş",
-          "oss": "Açık kaynaklı bir proje"
-        },
+        "kinds": {},
         "limits": {
           "cpus": "Makine başına CPU",
           "repositories": "Depolar",
           "setups": "Aylık sunucu kurulumu",
           "unlimited": "Sınırsız",
           "fairUse": "Adil kullanım: her ağ için {{hours}} saatte bir {{n}} yeni lisans",
+          "size": "En büyük depo",
+          "sizeUpTo": "en fazla {{gb}} GB",
+          "sizeQuoted": "teklifte belirlenir",
+          "perLicense": "Lisans başına {{per}} (toplam {{total}})",
           "users": "Kullanıcılar"
         },
-        "org": {
-          "founded": "5 yıldan kısa süre önce kuruldu",
-          "government": "Bir kamu kurumu",
-          "raised": "Toplamda en fazla 5 milyon $ topladı",
-          "revenue": "Son 12 ayda gelir ve finansman toplamı 500.000 $’ın altında",
-          "staff": "50’den az kişi, yüklenici çalışanlar dahil"
-        },
+        "org": {},
         "quote": {
           "captcha": "Önce güvenlik doğrulamasını tamamlayın.",
           "consentShare": "Bana bir teklif gönderebilmesi için bu fiyat teklifini ve iletişim bilgilerimi bölgemdeki sertifikalı bir iş ortağıyla paylaşın.",
@@ -2459,49 +2468,18 @@
           "working": "Teklif hazırlanıyor"
         },
         "termSave": "%{{pct}} tasarruf",
-        "stepper": {
-          "decrease": "Bir lisans azalt",
-          "increase": "Bir lisans ekle"
-        },
-        "qualify": {
-          "summary": "Ücretsiz alabilir misiniz?",
-          "intro": "Professional; bireyler, eğitim, ticari olmayan ve açık kaynaklı projeler ile 50'den az çalışanı ve gelir artı finansman toplamı 500.000 USD'nin altında olan kuruluşlar için ücretsizdir.",
-          "orgHint": "Kuruluşlar için geçerli olanları işaretleyin:"
-        },
+        "stepper": {},
+        "qualify": {},
         "more": {
-          "summary": "Daha fazla ayrıntı"
+          "summary": "Daha fazla ayrıntı",
+          "yours": "sizin rakamınız"
         },
         "reasons": {
-          "account": {
-            "machines": "Aynı anda {{needed}} makineye ihtiyacınız var; Ücretsiz Lisans her ağ için {{hours}} saatte bir {{allowed}} yeni lisansa izin verir.",
-            "users": "{{needed}} kullanıcıya ihtiyacınız var; Ücretsiz Lisans tek kişi içindir.",
-            "repositories": "{{needed}} depoya ihtiyacınız var; Ücretsiz Lisans makine başına en fazla {{perMachine}} depoyu kapsar."
-          },
-          "limit": {
-            "machines": "{{needed}} lisansa ihtiyacınız var; {{plan}} en fazla {{allowed}} lisansı kapsar.",
-            "users": "{{needed}} kullanıcıya ihtiyacınız var; {{plan}} en fazla {{allowed}} kullanıcıyı kapsar.",
-            "repositories": "{{needed}} depoya ihtiyacınız var; {{plan}} en fazla {{allowed}} depoyu kapsar.",
-            "cpus": "En büyük makinenizde {{needed}} CPU var; {{plan}} en fazla {{allowed}} CPU'yu kapsar.",
-            "setups": "Ayda {{needed}} sunucu kurulumuna ihtiyacınız var; {{plan}} en fazla {{allowed}} kurulumu kapsar."
-          },
-          "limitOne": {
-            "machines": "{{needed}} lisansa ihtiyacınız var; {{plan}} tek bir makineyi kapsar.",
-            "users": "{{needed}} kullanıcıya ihtiyacınız var; {{plan}} tek kullanıcı içindir.",
-            "repositories": "{{needed}} depoya ihtiyacınız var; {{plan}} tek bir depoyu kapsar."
-          },
-          "notEligible": {
-            "unspecified": "Koşulları karşılıyorsanız Professional ücretsizdir: kontrol etmek için kimin kullanacağını belirtin.",
-            "government": "Professional, kamu kurumları için ücretsiz değildir.",
-            "staff": "Professional, 50'den az çalışanı olan kuruluşlar için ücretsizdir: geçerliyse bu kutuyu işaretleyin.",
-            "revenue": "Professional, gelir artı finansman toplamı 500.000 USD'nin altında olan kuruluşlar için ücretsizdir: geçerliyse bu kutuyu işaretleyin."
-          },
-          "qualify": {
-            "individual": "Koşulları karşılıyorsunuz: Professional bireyler için ücretsizdir.",
-            "noncommercial": "Koşulları karşılıyorsunuz: Professional ticari olmayan projeler için ücretsizdir.",
-            "education": "Koşulları karşılıyorsunuz: Professional eğitim için ücretsizdir.",
-            "oss": "Koşulları karşılıyorsunuz: Professional açık kaynaklı projeler için ücretsizdir.",
-            "organization": "Koşulları karşılıyorsunuz: Professional, 50'den az çalışanı ve gelir artı finansman toplamı 500.000 USD'nin altında olan kuruluşlar için ücretsizdir."
-          },
+          "account": {},
+          "limit": {},
+          "limitOne": {},
+          "notEligible": {},
+          "qualify": {},
           "enterpriseMinimum": "Enterprise en az {{allowed}} lisansla başlar; tahmin bu asgari sayı üzerinden fiyatlandırıldı."
         },
         "cta": {
@@ -2509,8 +2487,7 @@
           "request": "İş ortağı teklifi isteyin",
           "buyDirect": "Doğrudan hesabınızdan satın alın",
           "createAccount": "Ücretsiz hesap oluştur",
-          "installCli": "CLI'ı kurun",
-          "startup": "Startup programına başvurun"
+          "installCli": "CLI'ı kurun"
         },
         "offer": {
           "recap": "{{plan}}, {{licenses}}, {{term}} için {{price}}",
@@ -2531,6 +2508,86 @@
         "bar": {
           "details": "Ayrıntılar"
         },
+        "band": {
+          "legend": "Kuruluşunuz ne büyüklükte?",
+          "options": {
+            "solo": "Yalnızca ben",
+            "micro": "2-10 kişi",
+            "small": "11-49 kişi",
+            "medium": "50-250 kişi",
+            "large": "250'den fazla kişi"
+          },
+          "special": "Eğitim, açık kaynak veya ticari olmayan kullanım mı? Professional ücretsiz."
+        },
+        "size": {
+          "legend": "Bugün en büyük uygulamanız, veritabanı ve dosyalarıyla birlikte ne büyüklükte?",
+          "help": "du ile veya veritabanınızın boyut sorgusuyla kontrol edin; büyümeye pay bırakın.",
+          "options": {
+            "under10": "10 GB altı",
+            "upto100": "10-100 GB arası",
+            "upto1t": "100 GB-1 TB arası",
+            "over1t": "1 TB üzeri",
+            "unsure": "Emin değilim"
+          },
+          "kindLegend": "Ne tür bir uygulama?",
+          "kinds": {
+            "files": "Dosyalar ve medya",
+            "erp": "ERP veya muhasebe",
+            "analytics": "Analitik veya günlükler",
+            "other": "Başka bir şey"
+          },
+          "phrase": {
+            "none": "en büyük uygulama için boyut sınırı yok",
+            "under10": "en büyük uygulama 10 GB altında",
+            "upto100": "en büyük uygulama en fazla 100 GB",
+            "upto1t": "en büyük uygulama en fazla 500 GB",
+            "over1t": "en büyük uygulama 1 TB üzerinde"
+          },
+          "assumedKind": {
+            "files": "en büyük uygulama en fazla 500 GB (dosyalar ve medya için varsayım)",
+            "erp": "en büyük uygulama en fazla 100 GB (ERP veya muhasebe için varsayım)",
+            "analytics": "en büyük uygulama en fazla 500 GB (analitik veya günlükler için varsayım)",
+            "other": "en büyük uygulama en fazla 100 GB (varsayım)"
+          }
+        },
+        "eligibility": {
+          "revenue": "Son 12 ayda gelir ve finansman toplamı 500.000 USD'nin altında mı ve bir kamu kurumu değil misiniz?",
+          "yes": "Evet",
+          "no": "Hayır",
+          "startup": "5 yıldan kısa süre önce mi kuruldunuz ve en fazla 5 milyon USD yatırım mı aldınız? 24 ay boyunca %50 indirim.",
+          "apply": "Başvurun",
+          "confirmed": "Yanıtınız kayıt sırasında doğrulanır."
+        },
+        "why": {
+          "cheaper": "{{plan}} şu koşulla yeterli olurdu: {{conditions}}.",
+          "beyondFree": "Rakamlarınız, koşulları karşılarsanız ücretsiz olan Professional planının kapsamını aşıyor: aynı anda sunucu kuran 1 makine, 10 kullanıcı, 25 depo ve uygulama başına 100 GB.",
+          "headroom": "{{plan}} bunların hepsini karşılar. Şu durumda {{next}} gerekir: {{conditions}}.",
+          "and": "ve",
+          "or": "veya",
+          "sizeBusiness": "500 GB'a kadarı Business kapsamındadır; daha büyüğü için teklif verilir.",
+          "qualifySolo": "Professional bireyler için ücretsizdir.",
+          "qualifyOrg": "Professional, 50'den az çalışanı ve gelir artı finansman toplamı 500.000 USD'nin altında olan kuruluşlar için ücretsizdir.",
+          "qualifySpecial": "Professional eğitim, açık kaynak ve ticari olmayan kullanım için ücretsizdir.",
+          "cond": {
+            "size": "en büyük uygulamanızın {{n}} GB içinde kalması",
+            "users": "erişmesi gereken kişi sayısının en fazla {{n}} olması",
+            "repositories": "depo sayınızın en fazla {{n}} olması",
+            "machines": "aynı anda sunucu kuran makine sayısının en fazla {{n}} olması",
+            "cpus": "hiçbir makinedeki CPU sayısının {{n}} sınırını aşmaması",
+            "setups": "aylık sunucu kurulumu sayınızın en fazla {{n}} olması",
+            "usersOne": "erişime yalnızca bir kişinin ihtiyaç duyması",
+            "machinesOne": "aynı anda yalnızca bir makinenin sunucu kurması"
+          },
+          "grow": {
+            "size": "herhangi bir uygulamanın {{n}} GB sınırını aşması",
+            "users": "erişmesi gereken kişi sayısının {{n}} sınırını aşması",
+            "repositories": "depo ihtiyacınızın {{n}} sınırını aşması"
+          },
+          "needMoreSolo": "Daha fazlası mı gerekiyor? Professional bireyler için ücretsizdir: 10 kullanıcı, 25 depo, 100 GB.",
+          "needMoreOrg": "Daha fazlası mı gerekiyor? Professional, 50'den az çalışanı ve gelir artı finansman toplamı 500.000 USD'nin altında olan kuruluşlar için ücretsizdir: 10 kullanıcı, 25 depo, 100 GB.",
+          "needMoreSpecial": "Daha fazlası mı gerekiyor? Professional eğitim, açık kaynak ve ticari olmayan kullanım için ücretsizdir: 10 kullanıcı, 25 depo, 100 GB.",
+          "freeProWouldNotFit": "Ücretsiz Professional en fazla 10 kullanıcıyı, 25 depoyu, 100 GB alanı ve aynı anda sunucu kuran tek bir makineyi kapsar; bu yüzden burada yetmez."
+        },
         "result": {
           "customEstimate": "Liste fiyatıyla yılda yaklaşık {{price}}",
           "error": "Tahmin şu anda kullanılamıyor. Birazdan yeniden deneyin.",
@@ -2544,21 +2601,22 @@
           "breakdownMonthly": "Lisans başına aylık {{perLicense}}",
           "saving": "Aylık faturalandırmaya göre yılda {{amount}} tasarruf",
           "savingHint": "Yıllık ödeyin, %{{pct}} tasarruf edin",
-          "startupNote": "Startup programı: ilk {{months}} ay boyunca %{{pct}} indirim, ardından liste fiyatı",
-          "listPrice": "Liste fiyatı",
           "freeLicense": "{{price}}, kayıt gerekmez",
           "freeAccount": "{{price}}, ödeme bilgisi gerekmez",
           "freeProfessional": "{{price}}, koşulları karşıladığınız için Professional ücretsiz",
-          "freeProfessionalNote": "Koşulları karşıladığınız sürece ücretsiz; her seferinde 12 ay için, yenilenebilir. Uygunluk daha sonra kontrol edilebilir.",
+          "freeProfessionalNote": "Koşulları karşıladığınız sürece ücretsiz; her seferinde 12 ay için, yenilenebilir. Yanıtlarınız kayıt sırasında doğrulanır.",
           "includes": "Dahil olanlar",
           "why": "Neden bu plan",
-          "assumes": "Varsayım: {{cpus}} CPU, {{users}}, {{repositories}}.",
           "edit": "Düzenle",
           "usersOne": "1 kullanıcı",
           "usersMany": "{{n}} kullanıcı",
           "reposOne": "1 depo",
           "reposMany": "{{n}} depo",
-          "heading": "Planınız",
+          "empty": "Bir tahmin görmek için kuruluşunuzun büyüklüğünü seçin.",
+          "estimate": "Tahminimiz: {{plan}}",
+          "assumed": "Varsayımlarımız: {{users}}, {{repositories}}, {{size}}, aynı anda sunucu kuran makine sayısı: {{machines}}, makine başına {{cpus}} CPU. Bunlar sizin büyüklüğünüzdeki bir ekip için tipik rakamlardır, sizin ölçümleriniz değildir.",
+          "machinesOne": "1 makine",
+          "machinesMany": "{{n}} makine",
           "loading": "Hesaplanıyor"
         },
         "terms": {
@@ -2638,11 +2696,14 @@
           },
           "repositories": {
             "label": "Depolar",
-            "tip": "Planın kapsadığı özgün depo sayısı. Çatallar ve kopyalar ücretsizdir ve hiç sayılmaz."
+            "tip": "Verileri ve ayarlarıyla birlikte, tek bir şifreli disk imajında tutulan tek bir uygulama. Veritabanı ve yüklenen dosyalarıyla bir web mağazası tek bir depodur. Kopyalar sayılmaz. Bir git deposu değildir.",
+            "example": "ör. veritabanıyla bir web mağazası = 1 depo",
+            "caption": "Tek parça olarak kopyalayın, yedekleyin ve taşıyın"
           },
           "repoSize": {
             "label": "En büyük depo",
-            "tip": "Planın barındırabildiği en büyük tek depo. Daha büyük veriler için daha üst bir plan gerekir."
+            "tip": "Planın barındırabildiği en büyük tek depo. Daha büyük veriler için daha üst bir plan gerekir.",
+            "example": "ör. web mağazasının uygulaması, veritabanı ve dosyaları birlikte"
           },
           "setups": {
             "label": "Aylık sunucu kurulumu",
@@ -2735,6 +2796,10 @@
           "byoAiKey": {
             "label": "Yapay zeka anahtarınız",
             "tip": "Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, bir yapay zeka ağ geçidi veya LiteLLM'den aldığınız kendi anahtarınızı kullanın. Rediacc anahtarı asla görmez ve kullanımı için ücret almaz."
+          },
+          "checkpoints": {
+            "label": "Kontrol noktaları (rdc repo commit)",
+            "tip": "Kontrol noktası tüm uygulamayı (uygulama, veritabanı, dosyalar) kaydeder; böylece siz veya bir yapay zeka ajanı neyin değiştiğini görebilir ve yeni bir kopyada geri dönebilir. Kontrol noktaları depo sınırınıza sayılmaz."
           }
         },
         "values": {
@@ -2787,7 +2852,9 @@
           "anyS3": "Herhangi bir S3 uyumlu bucket, hiç ölçülmez",
           "keyConsole": "Konsolda ve yapay zeka ajanlarında",
           "keyLocal": "Yerel rdc mcp'de ve CLI'da",
-          "noRediaccCharge": "Kullanımı için Rediacc ücret almaz"
+          "noRediaccCharge": "Kullanımı için Rediacc ücret almaz",
+          "checkpointFreeLicense": "Her biri bir Ücretsiz Lisans kullanır (makine başına {{perMachine}})",
+          "checkpointSetup": "Dahil; her biri bir sunucu kurulumu kullanır"
         },
         "bestForTip": "Her planın en uygun olduğu kullanıcılar. Limitleri yeten her planı herkes seçebilir.",
         "trustLine": {
@@ -4587,6 +4654,22 @@
           "references": "Bu sitede henüz adı geçen bir müşteri yok.",
           "exit": "Varsayılan depolamada her uygulamanın verisi, standart Linux disk şifrelemesi olan tek bir LUKS disk imajıdır ve standart cryptsetup aracıyla açılır."
         }
+      }
+    },
+    "solutionsIndex": {
+      "meta": {
+        "title": "Tüm Çözümler | Rediacc",
+        "description": "Soruna göre tüm Rediacc çözümleri: geliştirme ortamları, fidye yazılımından kurtulma, doğrulanmış yedekler, çoklu bulut, şifreleme denetimi ve önleyici savunma.",
+        "keywords": "Rediacc çözümleri, geliştirme ortamları, fidye yazılımı kurtarma, doğrulanmış yedekler, çoklu bulut, şifreleme, önleyici savunma"
+      },
+      "hero": {
+        "title": "Tüm çözümler"
+      }
+    },
+    "getStarted": {
+      "meta": {
+        "title": "Rediacc ile Başlayın | Ücretsiz Hesap veya CLI",
+        "description": "İki ücretsiz başlangıç yolu: hesap portalı, lisanslar, yedekleme depolaması, tarayıcı konsolu ve yapay zeka sohbeti için bir hesap oluşturun ya da hesap olmadan CLI'ı kurun."
       }
     },
     "serviceLevelAgreement": {

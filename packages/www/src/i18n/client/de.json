@@ -6,9 +6,7 @@
     "close": "Schließen",
     "logoAlt": "Rediacc – Infrastrukturautomatisierungsplattform",
     "buttons": {
-      "close": "Schließen",
-      "learnMore": "Mehr erfahren",
-      "getStarted": "Jetzt starten"
+      "close": "Schließen"
     },
     "search": {
       "placeholder": "Durchsuchen Sie Dokumentation, Lösungen, Funktionen ...",
@@ -74,16 +72,6 @@
     "close": "Schließen",
     "errorRequiredFields": "Bitte geben Sie Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht ein."
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "Tutorials",
-      "guides": "Anleitungen",
-      "concepts": "Konzepte",
-      "reference": "Referenz",
-      "useCases": "Anwendungsfälle",
-      "legal": "Rechtliches"
-    }
-  },
   "footer": {
     "columns": {
       "product": "Produkt",
@@ -121,62 +109,13 @@
     }
   },
   "navigation": {
-    "moreOptions": "Weitere Optionen",
-    "home": "Startseite",
     "blog": "Blog",
-    "docs": "Dokumente",
     "contact": "Kontakt",
-    "downloads": "Downloads",
-    "install": "Installieren",
-    "pricing": "Preise",
-    "toggleMenu": "Menü umschalten",
-    "search": "Suchen",
-    "selectLanguage": "Sprache auswählen",
-    "languageSelectionMenu": "Sprachauswahlmenü",
-    "login": "Einloggen",
+    "docs": "Dokumente",
     "footerNavigation": "Website-Navigation",
-    "roiCalculator": "ROI-Rechner",
-    "solutions": "Lösungen",
-    "disasterRecovery": "Notfallwiederherstellung",
-    "viewAllSolutions": "Alle Lösungen anzeigen",
-    "builtForYourRole": "Für Ihre Rolle",
-    "builtForYou": "Für Sie",
-    "forDevops": "Für DevOps-Ingenieure",
-    "forCtos": "Für CTOs",
-    "forCeos": "Für CEOs & Gründer",
-    "partners": "Partner",
-    "personas": {
-      "devops": {
-        "tagline": "Schneller liefern. Sofort wiederherstellen. Besser schlafen.",
-        "cta": "So funktioniert es"
-      },
-      "cto": {
-        "tagline": "Wechseln Sie den Anbieter, ohne Ihre Daten zu konvertieren. Proben Sie Wiederherstellungen auf einer Ersatzmaschine.",
-        "cta": "Demo vereinbaren"
-      },
-      "ceo": {
-        "tagline": "Vorhersagbare Kosten. Kein Vendor Lock-in.",
-        "cta": "Preise ansehen"
-      },
-      "ai-agent": {
-        "tagline": "CLI-first. JSON-Ausgabe. Agent-nativ.",
-        "cta": "Zur Dokumentation"
-      }
-    },
-    "forAiAgents": "Für KI-Agenten",
-    "account": "Konto",
-    "learn": "Lernen",
-    "browseAllDocs": "Alle Dokumente ansehen",
-    "ai": "AI",
-    "industries": {
-      "label": "Branchen",
-      "overview": "Alle Branchen",
-      "sectors": {
-        "publicSector": "Öffentlicher Sektor",
-        "healthcare": "Krankenhäuser und Kliniken",
-        "financialServices": "Banken und Finanzdienstleister"
-      }
-    }
+    "home": "Startseite",
+    "search": "Suchen",
+    "selectLanguage": "Sprache auswählen"
   },
   "newsletter": {
     "title": "Newsletter",
@@ -239,111 +178,6 @@
         "disclaimer": "Eine E-Mail. Kein Verteiler. Abmeldung mit einem Klick.",
         "closeLabel": "Schließen",
         "errorRequiredEmail": "Bitte geben Sie Ihre E-Mail-Adresse ein."
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "Produktion in Sekunden klonen"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "Hören Sie auf, für ungenutzte Umgebungen zu zahlen"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "Auf einer laufenden Kopie der Produktion debuggen"
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "Bei jedem CI-Lauf die Produktion forken"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "Ein gehackter Server kann Backups nicht löschen, und ein Löschen wartet standardmäßig 7 Tage"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "Sicher migrieren – ohne Datenverlust"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "Die ganze Umgebung aus dem neuesten Backup zurückholen"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "Ein Update an einer Kopie testen, bevor die Live-App es bekommt"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "Backups so lange aufbewahren, wie Ihre Richtlinie es vorsieht"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "Fällt eine Cloud aus, stellen Sie auf einer anderen wieder her."
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "Testen Sie Ihr Failover, bevor Sie es brauchen"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "Beweisen, dass ein Backup wiederherstellbar ist, bevor Sie es brauchen"
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "Schwachstellen beheben, bevor Angreifer kommen"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "Produktion klonen. Die Kopie angreifen."
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "Jedes Repository mit eigenem Schlüssel gesichert"
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "Jede Anwendung gegen neue Sicherheitshinweise prüfen, nicht einmal im Jahr"
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "Ein Protokoll jeder Änderung, in dem jede bearbeitete Zeile auffällt"
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "Schlüssel auf Ihrer Seite, Server Ihrer Wahl, ein EU-Betreiber"
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "In etwa einer Minute von vor dem Angriff wiederherstellen"
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "Einen laufenden Kubernetes-Cluster forken oder verschieben"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "Eine laufende App mit einem Befehl zu einem anderen Anbieter verschieben"
-        }
       }
     }
   },
@@ -370,16 +204,6 @@
       "invalid": "Geben Sie eine Unternehmensdomain ein, z. B. company.com.",
       "miss": "Für diese Domain wurde kein Unternehmens-Login gefunden. Wählen Sie stattdessen eine Region.",
       "error": "Die Suche ist gerade nicht verfügbar. Wählen Sie stattdessen eine Region."
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "Ransomware-Schutz",
-      "multi-cloud": "Multi-Cloud",
-      "backups": "Verifizierte Backups",
-      "encryption": "Verschlüsselungskontrolle",
-      "dev-env": "Entwicklungsumgebungen",
-      "defense": "Präventive Abwehr"
     }
   },
   "video": {

@@ -23,7 +23,7 @@
  * `trusted-types` lists exactly these two names without `'allow-duplicates'`, so code that runs
  * after the portal installs them cannot register a second, looser `default`.
  */
-import { WK_MEDIA_ORIGIN } from '../config/well-known.generated.js';
+import { WK_MEDIA_ORIGIN, WK_SITE_ORIGIN } from '../config/well-known.generated.js';
 
 /** The Trusted Types policy names the CSP admits, in the order `trusted-types` lists them. */
 export const TRUSTED_TYPES_POLICY = {
@@ -45,7 +45,9 @@ export const CONSOLE_CSP_DIRECTIVES: ReadonlyArray<readonly [string, readonly st
   ['img-src', ["'self'", 'data:']],
   ['font-src', ["'self'"]],
   // media.rediacc.com serves the local speech model files, which exceed the Workers static-asset limit.
-  ['connect-src', ["'self'", TURNSTILE_ORIGIN, WK_MEDIA_ORIGIN]],
+  // The marketing origin answers one cookie-free HEAD: the reachability probe before the signed-in hint bounce
+  // (private/account web/src/lib/hint-bounce.ts, workers/www/src/session-hint.ts).
+  ['connect-src', ["'self'", TURNSTILE_ORIGIN, WK_MEDIA_ORIGIN, WK_SITE_ORIGIN]],
   ['frame-src', ["'self'", TURNSTILE_ORIGIN]],
   // the config-session SharedWorker, the Whisper worker and the service worker, all same-origin.
   ['worker-src', ["'self'"]],

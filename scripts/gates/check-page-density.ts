@@ -259,15 +259,15 @@ const PROBE_SRC = String.raw`(() => {
   // exists only once a browser has resolved a containing block.
   //
   // SCOPED TO THE OVERLAYS THAT MEAN TO BE VIEWPORT-CENTRED, which is not every popover.
-  // Measured on /en/solutions/environment-cloning at 1440: .learn-menu-panel (224px) and
-  // .nav-cta-menu (192px) are anchored under their triggers at 608px and 536px off
-  // centre, and .cx-pop positions itself deliberately (SolutionConstellation.astro). All
-  // three are correct; asserting on them would make this gate red on working code.
+  // The header's panels (.nav-panel, SiteNav.astro) are anchored under their triggers or
+  // span the nav container, and .cx-pop positions itself deliberately
+  // (SolutionConstellation.astro). Both are correct; asserting on them would make this gate
+  // red on working code.
   //
   // Every popover in scope is OPENED to measure it, because a closed one has no box.
   var overlayCentring = [];
   var vpCentre = window.innerWidth / 2;
-  Array.prototype.slice.call(document.querySelectorAll('.sp-disclosure-pop, .overlay-panel, .overlay-backdrop, .persona-menu-panel')).forEach(function (el) {
+  Array.prototype.slice.call(document.querySelectorAll('.sp-disclosure-pop, .overlay-panel, .overlay-backdrop')).forEach(function (el) {
     var pop = el.matches('[popover]') ? el : el.closest('[popover]');
     if (pop && pop.showPopover && !pop.matches(':popover-open')) {
       try { pop.showPopover(); } catch (e) { /* already open, or unsupported */ }
@@ -288,7 +288,7 @@ const PROBE_SRC = String.raw`(() => {
     overlayCentring: overlayCentring,
     hiddenOverflow: hiddenOverflow,
     domNodes: document.querySelectorAll('*').length,
-    navHydrated: !!document.querySelector('.nav-translate'),
+    navHydrated: !!document.querySelector('[data-site-nav][data-ready]'),
     ctaInFold: ctaInFold,
     ctaLabel: ctaLabel,
     ctaDepthPct: ctaDepthPct,
@@ -310,7 +310,7 @@ function judge(route: string, viewport: string, width: number, p: Probe): Findin
     return out;
   }
   if (!p.navHydrated) {
-    add('floor', 'no .nav-translate, so the Navigation island never hydrated');
+    add('floor', 'no [data-site-nav][data-ready], so the header script never ran');
     return out;
   }
 

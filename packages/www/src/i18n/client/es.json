@@ -6,9 +6,7 @@
     "close": "Cerrar",
     "logoAlt": "Rediacc - Plataforma de Automatización de Infraestructura",
     "buttons": {
-      "close": "Cerrar",
-      "learnMore": "Más información",
-      "getStarted": "Comenzar"
+      "close": "Cerrar"
     },
     "search": {
       "placeholder": "Busque documentación, soluciones, características...",
@@ -74,16 +72,6 @@
     "close": "Cerrar",
     "errorRequiredFields": "Por favor, indique su nombre, correo electrónico y mensaje."
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "Tutoriales",
-      "guides": "Guías",
-      "concepts": "Conceptos",
-      "reference": "Referencia",
-      "useCases": "Casos de uso",
-      "legal": "Legal"
-    }
-  },
   "footer": {
     "columns": {
       "product": "Producto",
@@ -121,62 +109,13 @@
     }
   },
   "navigation": {
-    "moreOptions": "Más opciones",
-    "home": "Inicio",
     "blog": "Blog",
-    "docs": "Documentos",
     "contact": "Contacto",
-    "downloads": "Descargas",
-    "install": "Instalar",
-    "pricing": "Precios",
-    "toggleMenu": "Alternar menú",
-    "search": "Buscar",
-    "selectLanguage": "Seleccionar idioma",
-    "languageSelectionMenu": "Menú de selección de idioma",
-    "login": "Acceso",
+    "docs": "Documentos",
     "footerNavigation": "Navegación del sitio",
-    "roiCalculator": "Calculadora de ROI",
-    "solutions": "Soluciones",
-    "disasterRecovery": "Recuperación ante Desastres",
-    "viewAllSolutions": "Ver todas las soluciones",
-    "builtForYourRole": "Para tu rol",
-    "builtForYou": "Para ti",
-    "forDevops": "Para ingenieros DevOps",
-    "forCtos": "Para CTOs",
-    "forCeos": "Para CEOs y fundadores",
-    "partners": "Socios",
-    "personas": {
-      "devops": {
-        "tagline": "Entrega más rápido. Recupera al instante. Duerme mejor.",
-        "cta": "Ver cómo funciona"
-      },
-      "cto": {
-        "tagline": "Deja un proveedor sin convertir tus datos. Ensaya las restauraciones en una máquina de repuesto.",
-        "cta": "Solicitar demo"
-      },
-      "ceo": {
-        "tagline": "Costos predecibles. Sin dependencia de proveedores.",
-        "cta": "Ver precios"
-      },
-      "ai-agent": {
-        "tagline": "CLI-first. Salida JSON. Nativo para agentes.",
-        "cta": "Ver la documentación"
-      }
-    },
-    "forAiAgents": "Para agentes de IA",
-    "account": "Cuenta",
-    "learn": "Aprender",
-    "browseAllDocs": "Ver toda la documentación",
-    "ai": "AI",
-    "industries": {
-      "label": "Sectores",
-      "overview": "Todos los sectores",
-      "sectors": {
-        "publicSector": "Sector público",
-        "healthcare": "Hospitales y clínicas",
-        "financialServices": "Bancos y servicios financieros"
-      }
-    }
+    "home": "Inicio",
+    "search": "Buscar",
+    "selectLanguage": "Seleccionar idioma"
   },
   "newsletter": {
     "title": "Boletín",
@@ -239,111 +178,6 @@
         "disclaimer": "Un único correo. Sin listas de marketing. Cancele la suscripción con un clic.",
         "closeLabel": "Cerrar",
         "errorRequiredEmail": "Por favor, introduzca su correo electrónico."
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "Clona producción en segundos"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "Deja de pagar por entornos inactivos"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "Depura en una copia en ejecución de producción"
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "Haz un fork de producción en cada ejecución de CI"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "Un servidor hackeado no puede borrar copias de seguridad, y un borrado espera 7 días por defecto"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "Migra sin arriesgar tus datos"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "Recupera toda la instalación desde la última copia de seguridad"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "Prueba una actualización en una copia antes de que la reciba la app en producción"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "Conserva las copias de seguridad el tiempo que diga tu política"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "Cuando una nube cae, restaura en otra."
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "Prueba tu failover antes de necesitarlo"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "Demuestra que una copia de seguridad se restaura antes de necesitarla"
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "Corrige vulnerabilidades antes de que lleguen los atacantes"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "Clona producción. Ataca la copia."
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "Cada repositorio cerrado con su propia clave"
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "Comprueba cada app frente a los avisos nuevos, no una vez al año"
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "Un registro de cada cambio, donde se nota cualquier línea editada"
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "Las claves de tu lado, los servidores que elijas, un operador de la UE"
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "Restaura desde antes del ataque en alrededor de un minuto"
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "Haz fork o mueve un clúster de Kubernetes en ejecución"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "Traslada una app en ejecución a otro proveedor con un comando"
-        }
       }
     }
   },
@@ -370,16 +204,6 @@
       "invalid": "Introduce un dominio de empresa, como company.com.",
       "miss": "No se encontró un inicio de sesión de empresa para ese dominio. Elige una región.",
       "error": "La búsqueda no está disponible ahora mismo. Elige una región."
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "Supervivencia al ransomware",
-      "multi-cloud": "Multi-Nube",
-      "backups": "Copias de seguridad verificadas",
-      "encryption": "Control de cifrado",
-      "dev-env": "Entornos de desarrollo",
-      "defense": "Defensa preventiva"
     }
   },
   "video": {
