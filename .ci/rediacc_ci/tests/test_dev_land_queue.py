@@ -821,6 +821,37 @@ def test_repair_flag_on_a_running_entry_is_refused_and_leaves_it_alone(common, m
     assert "repair" not in lq.fold(common)[1]
 
 
+def test_cli_repair_on_a_pending_lease_prints_the_remark_and_a_new_lease_still_prints_queued(
+    common, capsys
+):
+    open_area(common, "pkg:x")
+    _plant_records(common, "a-1", "b-1", "c-1")
+    for lease_id in ("a-1", "b-1"):
+        assert lq.cmd_queue(["--queue", lease_id], "me", common, spawn=lambda _c: None) == 0
+    capsys.readouterr()
+    args = ["--queue", "b-1", "--repair", "pkg:x"]
+    assert lq.cmd_queue(args, "me", common, spawn=lambda _c: None) == 0
+    out = capsys.readouterr()
+    assert "re-marked entry 2 as repair pkg:x" in out.out + out.err
+    assert "queued entry" not in out.out + out.err
+    args = ["--queue", "c-1", "--repair", "pkg:x"]
+    assert lq.cmd_queue(args, "me", common, spawn=lambda _c: None) == 0
+    out = capsys.readouterr()
+    assert "queued entry 3" in out.out + out.err
+    assert "re-marked" not in out.out + out.err
+
+
+def test_control_repair_on_ids_split_across_entries_is_refused_and_marks_nothing(common):
+    open_area(common, "pkg:x")
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "one", None, spawn=lambda _c: None)
+    with pytest.raises(lq.QueueRefusedError, match="already queued in entry"):
+        lq.enqueue(common, ["a-1", "b-1"], "one", None, spawn=lambda _c: None, repair="pkg:x")
+    entries = lq.fold(common)
+    assert "repair" not in entries[1]
+    assert "repair" not in entries[2]
+
+
 def _start_and_defer(common, n, lease_id):
     lq._append(common, {"event": "start", "n": n, "at": "t"})
     lq._append(common, {"event": "deferred", "n": n, "id": lease_id, "why": "floor red", "at": "t"})

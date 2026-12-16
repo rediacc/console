@@ -912,8 +912,9 @@ def enqueue(
     empty=None,
     keep=False,
     rebasing=None,
+    remarked=None,
 ):
-    """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `resolved(common, ids, me, root)` is the hand-resolution refusal (default `resolved_review_refusal`), and `shared(common, ids, root)` the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued. `empty(common, ids)` names the leases holding no unlanded commit (default `empty_leases`); one refuses the enqueue. `rebasing(common, ids)` names the leases with a rebase in progress (default `rebasing_leases`); one refuses the enqueue too."""
+    """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `resolved(common, ids, me, root)` is the hand-resolution refusal (default `resolved_review_refusal`), and `shared(common, ids, root)` the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued. `empty(common, ids)` names the leases holding no unlanded commit (default `empty_leases`); one refuses the enqueue. `rebasing(common, ids)` names the leases with a rebase in progress (default `rebasing_leases`); one refuses the enqueue too. A `remarked` list receives the entry number when `--repair` re-marked a pending entry instead of queueing a new one."""
     common = pathlib.Path(common)
     root = queue_root(common)
     ids = [lease_id_of(i) for i in ids]
@@ -977,6 +978,8 @@ def enqueue(
         if repair is not None:
             promoted = _promote_pending(common, entries, ids, repair, repairs)
             if promoted is not None:
+                if remarked is not None:
+                    remarked.append(promoted)
                 return promoted
         aside = set_aside_ids(common, entries)
         for n, entry in entries.items():
@@ -3255,11 +3258,28 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
             % ", ".join(missing)
         )
         return 1
+    remarked = []
     try:
-        n = enqueue(common, ids, me, then, spawn=spawn, task=task, repair=repair, keep=keep)
+        n = enqueue(
+            common,
+            ids,
+            me,
+            then,
+            spawn=spawn,
+            task=task,
+            repair=repair,
+            keep=keep,
+            remarked=remarked,
+        )
     except QueueRefusedError as exc:
         log.refused(str(exc))
         return 1
+    if remarked:
+        log.info(
+            "re-marked entry %d as repair %s (%s); `land --queue --status` lists the queue"
+            % (n, repair, " ".join(ids))
+        )
+        return 0
     log.info(
         "queued entry %d: %s (log %s); `land --queue --status` lists the queue"
         % (n, " ".join(ids), log_path(common, n))
