@@ -794,17 +794,17 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 7,
+      "open": 3,
+      "done": 8,
       "open_sigs": [
         "57e7120a",
-        "6f895332",
         "82b10abf",
         "869d5322"
       ],
       "done_sigs": [
         "24ae6050",
         "4b4ceb22",
+        "6f895332",
         "733199c3",
         "81cdb854",
         "83d6e722",
