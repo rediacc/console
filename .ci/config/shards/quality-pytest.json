@@ -837,7 +837,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_www.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_bao_rotate.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_brief_facts.py",
-        "pytest:.ci/rediacc_ci/tests/test_dev_gitlab_backup.py",
+        "pytest:.ci/rediacc_ci/tests/test_githooks_gitlab_backup.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_blame.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_followups.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_lock_fairness.py",
