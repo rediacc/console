@@ -692,10 +692,6 @@ def _key_part(value: object) -> str:
 
 def judge_status(doc: object, now: datetime.datetime, limit_min: float, cfg: dict) -> dict:
     """{rc, reasons, last_cron_at, cron_age_min, verdict} for one `/v1/status` answer; a red ingest entry is listed only while `red_ingest_counts` holds for it."""
-    if not isinstance(cfg, dict):
-        raise TypeError(
-            "judge_status needs the ops-health config dict, got %s" % type(cfg).__name__
-        )
     if not isinstance(doc, dict):
         return {
             "rc": 2,
@@ -703,6 +699,10 @@ def judge_status(doc: object, now: datetime.datetime, limit_min: float, cfg: dic
             "keys": ["status:not-json"],
             "verdict": None,
         }
+    if not isinstance(cfg, dict):
+        raise TypeError(
+            "judge_status needs the ops-health config dict, got %s" % type(cfg).__name__
+        )
     verdict = doc.get("verdict")
     last = parse_iso(doc.get("last_cron_at"))
     reasons: list[str] = []

@@ -385,3 +385,10 @@ def test_judge_status_rejects_an_explicit_none_config():
     """40a0ffd9.1: an explicit cfg=None must not reach the freshness rule."""
     with pytest.raises(TypeError):
         oh.judge_status(_red_ingest_doc(), NOW, 30, None)
+
+
+def test_judge_status_reports_a_non_object_doc_before_checking_the_config():
+    """6b54c308.1: a non-dict doc is rc 2 even when the config is also not a dict."""
+    got = oh.judge_status("garbage", NOW, 30, None)
+    assert got["rc"] == 2
+    assert got["keys"] == ["status:not-json"]
