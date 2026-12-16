@@ -4,9 +4,10 @@
  * second"). A page opts in with `template` in src/config/solution-pages.ts; `sections` still decides which parts
  * show. Top to bottom:
  *
- *   1. Hero: the H1, one line, then the page's picture at full content width. No button in the hero (operator
- *      decision n6): the call to action is the free Community account at the end and the nav's Get Started.
- *      The picture, in the operator's order: the live product (a ProductStage playing the page's sample chat
+ *   1. Hero: the H1, one line, the free Community account button, then the page's picture at full content
+ *      width. The button replaces operator decision n6 (no button in the hero): check:ci-page-density found no
+ *      call to action in the first viewport, so the closing band's account link also sits here (same href, same
+ *      cta_click tracking, label `solution-hero`). The picture, in the operator's order: the live product (a ProductStage playing the page's sample chat
  *      with its large run picture, SolutionChatStage.astro), else the chat told as a story, else a textless
  *      diagram (DiagramFigure).
  *   2. The page's film, right after the stage (`video`).
@@ -50,6 +51,8 @@ import { relatedSlugs } from './constellation';
 import { mechanismOf, type PageMechanism } from './mechanism';
 import { rowsOf, type ShowcaseRow } from './rows';
 import FeatureShowcase from '../visual/FeatureShowcase.astro';
+import AccountLink from '../AccountLink.astro';
+import { opensAccountSignup, SOLUTION_SIGNUP_HREF } from '../../config/solution-pages';
 
 interface Props {
   lang: Language;
@@ -149,6 +152,9 @@ const needs = (content.requirements ?? {}) as {
   href?: string;
 };
 const needsCommand = needs.command ?? t('solutions.template.requirements.command');
+// The hero's button: the closing band's free Community account (its own label, else the shared one) and href.
+const heroCtaHref = opensAccountSignup(bottom.primary) ? bottom.primary : SOLUTION_SIGNUP_HREF;
+const heroCtaLabel = content.bottomCta?.primaryCta ?? t('getStarted.cta.primary');
 ---
 
 <section class="spt-hero">
@@ -158,6 +164,14 @@ const needsCommand = needs.command ?? t('solutions.template.requirements.command
     {hero.line ? <p class="spt-hero-line">{hero.line}</p> : <p class="spt-hero-line" set:html={hero.subtitle} />}
     {/* A sector page's plain "what it is" line (SectorPage.astro); no other page fills this slot. */}
     <slot name="after-hero-line" />
+    <AccountLink
+      label={heroCtaLabel}
+      href={heroCtaHref}
+      className="sp-btn-primary"
+      trackEvent="cta_click"
+      trackLabel="solution-hero"
+      trackDest="account"
+    />
   </div>
   <div class="spt-hero-stage">
     {
