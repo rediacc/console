@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: ja
-sourceHash: "60928018db490bc9"
+sourceHash: "a02f38a2317760af"
 sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
 ---
 
@@ -63,7 +63,6 @@ sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
 |---|---|---|---|
 | Cloudflare, Inc. | 米国、グローバルネットワーク | 1 | アカウントポータルとAPIのホスティング（Workers）、アカウントデータベース（D1）、ホスト型バックアップとオブジェクトストレージ（R2）、コンテンツ配信、DNS、フォームのボット対策（Turnstile） |
 | Amazon Web Services, Inc.（Amazon Simple Email Service） | アカウントのリージョンに対応するAWSリージョン | 1 | サインインリンク、通知、請求書などのトランザクションメールの配信 |
-| Stripe, Inc.とその関連会社 | 米国とアイルランド | 1 | 有料サブスクリプションの決済処理、定期課金、請求書の発行、税額の計算 |
 | Hostinger | 欧州連合（仮想サーバー） | 1 | テレメトリデータとサービスログを受け取る、テレメトリとオブザーバビリティのエンドポイント |
 
 お客様がAIエージェントに接続するモデルプロバイダーは、Rediaccが選定も指示も行わないため、再委託先には当たりません。

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: tr
-sourceHash: "60928018db490bc9"
+sourceHash: "a02f38a2317760af"
 sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
 ---
 
@@ -63,7 +63,6 @@ Liste, [Veri İşleme Sözleşmesi](/tr/data-processing-agreement)'nin 7. bölü
 |---|---|---|---|
 | Cloudflare, Inc. | Amerika Birleşik Devletleri; küresel ağ | 1 | Hesap portalı ve API barındırma (Workers), hesap veritabanı (D1), barındırılan yedek ve nesne depolama (R2), içerik dağıtımı, DNS ve formlarda bot koruması (Turnstile) |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | Hesap bölgesine hizmet veren AWS bölgesi | 1 | Oturum açma bağlantıları, bildirimler ve faturalar gibi işlem e-postalarının iletimi |
-| Stripe, Inc. ve iştirakleri | Amerika Birleşik Devletleri ve İrlanda | 1 | Ücretli abonelikler için ödeme işleme, abonelik faturalama, fatura düzenleme ve vergi hesaplama |
 | Hostinger | Avrupa Birliği (sanal sunucular) | 1 | Telemetri verilerini ve servis günlüklerini alan telemetri ve gözlemlenebilirlik uç noktası |
 
 Müşterinin bir yapay zekâ ajanına bağladığı model sağlayıcısı alt yüklenici değildir, çünkü Rediacc onu ne seçer ne de ona talimat verir.

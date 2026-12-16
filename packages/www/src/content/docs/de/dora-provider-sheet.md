@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: de
-sourceHash: "60928018db490bc9"
+sourceHash: "a02f38a2317760af"
 sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
 ---
 
@@ -63,7 +63,6 @@ Die Liste entspricht Abschnitt 7 der [Auftragsverarbeitungsvereinbarung](/de/dat
 |---|---|---|---|
 | Cloudflare, Inc. | Vereinigte Staaten; globales Netzwerk | 1 | Hosting des Account-Portals und der API (Workers), der Account-Datenbank (D1), des gehosteten Backup- und Objektspeichers (R2), Auslieferung von Inhalten, DNS und Bot-Schutz für Formulare (Turnstile) |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | Die AWS-Region, die die Account-Region bedient | 1 | Versand von Transaktions-E-Mails wie Anmeldelinks, Benachrichtigungen und Rechnungen |
-| Stripe, Inc. und verbundene Unternehmen | Vereinigte Staaten und Irland | 1 | Zahlungsabwicklung, Abrechnung von Abonnements, Rechnungsstellung und Steuerberechnung für kostenpflichtige Abonnements |
 | Hostinger | Europäische Union (virtuelle Server) | 1 | Telemetrie- und Observability-Endpunkt, der Telemetriedaten und Dienstprotokolle entgegennimmt |
 
 Ein Modellanbieter, den ein Kunde an einen KI-Agenten anbindet, ist kein Unterauftragnehmer, weil Rediacc ihn weder auswählt noch anweist.

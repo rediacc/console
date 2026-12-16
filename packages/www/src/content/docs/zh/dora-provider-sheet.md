@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: zh
-sourceHash: "60928018db490bc9"
+sourceHash: "a02f38a2317760af"
 sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
 ---
 
@@ -63,7 +63,6 @@ sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
 |---|---|---|---|
 | Cloudflare, Inc. | 美国；全球网络 | 1 | 托管账户门户和 API（Workers）、账户数据库（D1）、托管备份和对象存储（R2）、内容分发、DNS，以及表单的机器人防护（Turnstile） |
 | Amazon Web Services, Inc.（Amazon Simple Email Service） | 为该账户区域提供服务的 AWS 区域 | 1 | 发送登录链接、通知和发票等事务性邮件 |
-| Stripe, Inc. 及其关联公司 | 美国和爱尔兰 | 1 | 付费订阅的支付处理、订阅计费、开具发票和税费计算 |
 | Hostinger | 欧盟（虚拟服务器） | 1 | 接收遥测数据和服务日志的遥测与可观测性端点 |
 
 客户接入 AI 代理的模型提供商不属于分包商，因为 Rediacc 既不选择也不指示它。

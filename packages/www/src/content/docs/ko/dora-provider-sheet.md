@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: ko
-sourceHash: "60928018db490bc9"
+sourceHash: "a02f38a2317760af"
 sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
 ---
 
@@ -63,7 +63,6 @@ sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
 |---|---|---|---|
 | Cloudflare, Inc. | 미국, 글로벌 네트워크 | 1 | 계정 포털과 API(Workers), 계정 데이터베이스(D1), 호스팅 백업과 오브젝트 저장소(R2), 콘텐츠 전송, DNS, 폼의 봇 방어(Turnstile) 호스팅 |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | 계정 리전을 담당하는 AWS 리전 | 1 | 로그인 링크, 알림, 청구서 같은 트랜잭션 이메일 발송 |
-| Stripe, Inc. 및 계열사 | 미국, 아일랜드 | 1 | 유료 구독의 결제 처리, 구독 청구, 청구서 발행, 세금 계산 |
 | Hostinger | 유럽 연합(가상 서버) | 1 | 텔레메트리 데이터와 서비스 로그를 받는 텔레메트리 및 관측 엔드포인트 |
 
 고객이 AI 에이전트에 연결하는 모델 제공자는 Rediacc가 선택하지도 지시하지도 않으므로 하위 계약자가 아닙니다.

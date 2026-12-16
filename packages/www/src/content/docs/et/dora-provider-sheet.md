@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: et
-sourceHash: "60928018db490bc9"
+sourceHash: "a02f38a2317760af"
 sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
 ---
 
@@ -63,7 +63,6 @@ Loend vastab [andmetöötluslepingu](/et/data-processing-agreement) punktile 7. 
 |---|---|---|---|
 | Cloudflare, Inc. | Ameerika Ühendriigid; ülemaailmne võrk | 1 | Kontoportaali ja API majutus (Workers), kontoandmebaas (D1), hostitud varukoopiate ja objektide salvestus (R2), sisu edastus, DNS ja robotikaitse vormidel (Turnstile) |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | AWS-i regioon, mis teenindab konto regiooni | 1 | Tehingupõhiste e-kirjade, nagu sisselogimislingid, teated ja arved, saatmine |
-| Stripe, Inc. ja selle sidusettevõtjad | Ameerika Ühendriigid ja Iirimaa | 1 | Maksete töötlemine, tellimuste arveldus, arvete väljastamine ja maksuarvutus tasuliste tellimuste jaoks |
 | Hostinger | Euroopa Liit (virtuaalserverid) | 1 | Telemeetria- ja jälgitavuse lõpp-punkt, mis võtab vastu telemeetriaandmeid ja teenuse logisid |
 
 Mudelipakkuja, mille klient oma tehisintellekti agendiga ühendab, ei ole alltöövõtja, sest Rediacc ei vali ega juhenda seda.

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: pt
-sourceHash: "60928018db490bc9"
+sourceHash: "a02f38a2317760af"
 sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
 ---
 
@@ -63,7 +63,6 @@ A lista corresponde à secção 7 do [Acordo de Tratamento de Dados](/pt/data-pr
 |---|---|---|---|
 | Cloudflare, Inc. | Estados Unidos; rede global | 1 | Alojamento do portal de conta e da API (Workers), da base de dados de contas (D1), do armazenamento de backups e de objetos (R2), distribuição de conteúdos, DNS e proteção contra bots nos formulários (Turnstile) |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | A região AWS que serve a região da conta | 1 | Envio de correio eletrónico transacional, como ligações de início de sessão, avisos e faturas |
-| Stripe, Inc. e as suas afiliadas | Estados Unidos e Irlanda | 1 | Processamento de pagamentos, faturação de subscrições, emissão de faturas e cálculo de impostos nas subscrições pagas |
 | Hostinger | União Europeia (servidores virtuais) | 1 | Ponto de telemetria e observabilidade que recebe dados de telemetria e registos do serviço |
 
 Um fornecedor de modelos que o cliente liga a um agente de IA não é subcontratante, porque o Rediacc nem o escolhe nem lhe dá instruções.

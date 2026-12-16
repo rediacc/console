@@ -15,10 +15,10 @@ proofs:
     ref: packages/shared/src/config/well-known.generated.ts#WK_ACCOUNT_DEFAULT_ORIGIN
     hash: '9af9211a78a7'
   - id: dpa-subprocessors
-    ref: packages/www/src/i18n/translations/en.json:2645-2660
-    hash: '241321692384'
+    ref: packages/www/src/i18n/translations/en.json:2673-2688
+    hash: 'eb001496c5fe'
   - id: terms-governing-law
-    ref: packages/www/src/i18n/translations/en.json:1818-1823
+    ref: packages/www/src/i18n/translations/en.json:1846-1851
     hash: '482150fcf6d5'
   - id: stage-deadlines
     ref: private/account/src/types/security-incident.ts#stageDeadlines
@@ -83,7 +83,6 @@ The list matches section 7 of the [Data Processing Agreement](/en/data-processin
 |---|---|---|---|
 | Cloudflare, Inc. | United States; global network | 1 | Hosting of the account portal and API (Workers), the account database (D1), hosted backup and object storage (R2), content delivery, DNS and bot protection on forms (Turnstile) |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | The AWS region that serves the account region | 1 | Delivery of transactional email such as sign-in links, notices and invoices |
-| Stripe, Inc. and its affiliates | United States and Ireland | 1 | Payment processing, subscription billing, invoicing and tax calculation for paid subscriptions |
 | Hostinger | European Union (virtual servers) | 1 | Telemetry and observability endpoint that receives telemetry data and service logs |
 
 A model provider that a customer connects to an AI agent is not a subcontractor, because Rediacc neither selects nor instructs it.
