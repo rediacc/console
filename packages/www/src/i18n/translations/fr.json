@@ -2,7 +2,7 @@
   "announcement": {
     "enabled": false,
     "link": "/account/",
-    "text": "Créez un compte Community gratuit : des dépôts jusqu'à 10 Go sur une machine."
+    "text": "Créez un compte gratuit : des dépôts jusqu'à 10 GB sur une machine."
   },
   "beforeAfter": {
     "after": {
@@ -348,7 +348,7 @@
       },
       "hero": {
         "title": "Politique d'utilisation acceptable",
-        "effectiveDate": "Date d'entrée en vigueur : 11 novembre 2026"
+        "effectiveDate": "Date d'entrée en vigueur : 16 décembre 2026"
       },
       "toc": {
         "title": "Table des matières"
@@ -492,7 +492,7 @@
         "title": "Entreprise | Rediacc - Sauvegardes face aux ransomwares"
       },
       "mission": {
-        "belief": "L'offre Community propose exactement ce que les offres payantes. Même clonage btrfs. Même chiffrement LUKS. Mêmes sauvegardes verrouillées et immuables. Juste des quotas plus réduits. Aucune restriction. Pas de fausse promesse.",
+        "belief": "Le forfait Gratuit fait tout ce que font les forfaits payants. Même clonage btrfs. Même chiffrement LUKS. Mêmes sauvegardes verrouillées et immuables. Seules les limites sont plus basses. Aucune fonction bridée. Aucune mauvaise surprise.",
         "description": "Tous les 47 jours, l'IA supprime une base en production. Chaque année, 1,71 % des disques défaillent. 75 % des ransomwares s'en prennent aux sauvegardes. Nous vous rétablissons en 60 secondes.",
         "title": "Notre mission : rendre les catastrophes impossibles"
       },
@@ -830,7 +830,7 @@
         "heading": "Foire aux questions",
         "items": [
           {
-            "answer": "Pas d'essai payant. L'Évaluation de reprise et le Programme de reprise se mettent en place avec Rediacc ou un partenaire et sont facturés ; le plan Community gratuit permet à une équipe d'essayer d'abord le produit.",
+            "answer": "Pas d'essai payant. L'Évaluation de reprise et le Programme de reprise se mettent en place avec Rediacc ou un partenaire et sont facturés ; le forfait Gratuit permet à une équipe d'essayer d'abord le produit.",
             "question": "Y a-t-il une période d'essai gratuite ?"
           },
           {
@@ -864,7 +864,7 @@
         "title": "Conçu pour les vraies opérations de reprise"
       },
       "meta": {
-        "description": "Trouvez le plan reprise d'activité qui vous convient. Accès communautaire gratuit inclus, aucune limitation de fonctionnalités.",
+        "description": "Trouvez le plan de reprise d'activité qui vous convient. Forfait Gratuit inclus, aucune fonction bridée.",
         "keywords": "tarification reprise après sinistre, tarification sauvegarde, plans de continuité d'activité, protection d'infrastructure, récupération ransomware",
         "title": "Tarification reprise d'activité | Rediacc"
       },
@@ -929,7 +929,7 @@
         }
       },
       "trust": {
-        "items": ["Chiffrement AES-256 standard", "SLA de disponibilité de 99,99 %"]
+        "items": ["Chiffrement AES-256 standard", "Engagement de disponibilité de 99,5 %"]
       },
       "ui": {
         "contactUs": "Nous contacter",
@@ -1130,7 +1130,7 @@
           "id": "term",
           "title": "13. Durée et résiliation",
           "content": [
-            "La présente Licence s'applique pendant la Durée de l'Abonnement. Chaque partie peut la résilier en cas de manquement grave auquel il n'a pas été remédié dans les trente (30) jours suivant une notification écrite. À l'expiration ou à la résiliation, le Client cesse d'utiliser le Logiciel sous licence, sauf que les Dépôts déjà en cours d'exécution continuent de fonctionner au niveau de fonctionnalités du forfait Community, et supprime les fichiers de licence sur demande."
+            "La présente Licence s'applique pendant la Durée de l'Abonnement. Chaque partie peut la résilier en cas de manquement grave auquel il n'a pas été remédié dans les trente (30) jours suivant une notification écrite. À l'expiration ou à la résiliation, le Client cesse d'utiliser le Logiciel sous licence, sauf que les Dépôts déjà en cours d'exécution continuent de fonctionner au niveau de fonctionnalités du forfait Gratuit, et supprime les fichiers de licence sur demande."
           ]
         },
         "general": {
@@ -1176,7 +1176,7 @@
       "cardCta": "Lire la page",
       "bottomCta": {
         "title": "Dites-nous ce que votre secteur exige",
-        "description": "Nous passons en revue avec vous vos machines, vos règles et un premier exercice de restauration. Ou créez un compte Community gratuit et essayez Rediacc sur un serveur à vous.",
+        "description": "Nous passons en revue avec vous vos machines, vos règles et un premier exercice de restauration. Ou créez un compte gratuit et essayez Rediacc sur un serveur à vous.",
         "primaryCta": "Créer un compte gratuit",
         "contact": {
           "label": "Préparez votre première installation avec nous"
@@ -1695,6 +1695,7 @@
         },
         "problem": {
           "description": "Un assistant de code IA sait écrire, tester et déboguer du code tout seul. Pour déployer ou vérifier une infrastructure, il se heurte souvent à un mur : des tableaux de bord qui exigent un navigateur, des connexions pensées pour des humains, et des réponses difficiles à analyser.",
+          "statCallouts": [],
           "timeline": {
             "newLabel": "Avec Rediacc",
             "newSteps": ["rdc repo up", "JSON", "Voilà"],
@@ -1947,7 +1948,7 @@
           },
           "freeToLeave": {
             "heading": "Si vous arrêtez de payer, vos applications continuent de tourner",
-            "body": "Si vous résiliez une offre payante, ses fonctions restent actives jusqu'à la fin de la période de facturation, puis le compte repasse au plan Community gratuit. Les dépôts continuent de tourner pendant tout ce temps."
+            "body": "Si vous résiliez un forfait payant, ses fonctions restent actives jusqu'à la fin de la période de facturation, puis le compte repasse au forfait Gratuit. Les dépôts continuent de tourner pendant tout ce temps."
           },
           "deleteWaits": {
             "heading": "Une sauvegarde supprimée attend 7 jours, et vous êtes prévenu dans l'heure",
@@ -2482,7 +2483,7 @@
           "working": "Préparation du devis"
         },
         "result": {
-          "custom": "Sur mesure : composez un devis ci-dessous",
+          "custom": "Enterprise : composez un devis ci-dessous",
           "customEstimate": "Environ {{price}} par an au tarif catalogue",
           "error": "L’estimation est indisponible pour le moment. Réessayez dans un instant.",
           "free": "Gratuit",
@@ -2503,90 +2504,258 @@
           "FREE": "Licence gratuite"
         }
       },
-      "comparison": {
-        "allPlansInclude": "Tous les forfaits incluent : restaurations de snapshots, protection continue des données, stockage géo-redondant, chiffrement LUKS, journaux d’audit, accès par rôles, planification manuelle et automatique, et l’API d’intégrations.",
-        "heading": "Comparer les plans en détail",
-        "included": "Inclus",
-        "notIncluded": "Non inclus",
-        "rows": [
-          {
-            "business": true,
-            "enterprise": true,
-            "label": "Responsable compte dédié",
-            "professional": false
-          },
-          {
-            "business": true,
-            "enterprise": true,
-            "label": "Support par téléphone",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Support 24h/24, 7j/7",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Escalade vers les cadres",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Audits de sécurité",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Workflows personnalisés",
-            "professional": false
-          },
-          {
-            "label": "Fonctionne sur vos sites sans Internet ; un fichier de licence signé est apporté à la main tous les 6 ou 12 mois",
-            "professional": false,
-            "business": true,
-            "enterprise": true
+      "table": {
+        "caption": "Comparatif des forfaits Rediacc : machines, dépôts, taille des dépôts, mises en place de serveurs, utilisateurs et sauvegarde hébergée",
+        "groups": {
+          "free": "Gratuits",
+          "paid": "Payants",
+          "qualify": "Si vous êtes éligible"
+        },
+        "planHeader": "Forfait",
+        "bestForLabel": "Idéal pour",
+        "bestFor": {
+          "free": "Essayer Rediacc sur une machine, sans inscription",
+          "community": "Une personne avec quelques dépôts et son propre stockage de sauvegarde",
+          "professionalFree": "Particuliers, enseignement, open source, usage non commercial et petites organisations",
+          "professional": "Petites équipes qui exploitent quelques machines de production",
+          "business": "Équipes en croissance qui ont besoin de dépôts plus grands, de plus de machines et d'une authentification unique obligatoire",
+          "enterprise": "{{n}} machines ou plus, achetées via un partenaire certifié"
+        },
+        "priceNote": {
+          "free": "{{name}}, renouvelée toutes les {{hours}} heures",
+          "community": "Forfait {{name}}, sans coordonnées de paiement",
+          "professionalFree": "Si vous êtes éligible : 12 mois, renouvelable"
+        },
+        "enterprisePrice": "Sur devis via un partenaire",
+        "cta": {
+          "free": "Installer la CLI",
+          "paid": "Choisir {{plan}}"
+        },
+        "licenseDefinition": "Les licences se libèrent {{hours}} heures après la dernière mise en place d'une machine : une seule licence couvre ainsi de nombreuses machines au fil du temps.",
+        "example": "Exemple : {{licenses}} licences Professional = {{repositories}} dépôts, {{setups}} mises en place par mois.",
+        "fairUse": {
+          "line": "Usage raisonnable : {{n}} nouvelles licences gratuites par réseau toutes les {{hours}} heures",
+          "tip": "Un réseau correspond à une adresse IPv4 ou à un préfixe IPv6 /64. Les renouvellements ne comptent pas, et une licence gratuite se renouvelle sans limite."
+        },
+        "allPlansInclude": "Tous les forfaits incluent des dépôts chiffrés, des copies instantanées des systèmes en marche et la restauration depuis des instantanés.",
+        "qualify": {
+          "body": "{{price}} pour les particuliers, l'enseignement, l'open source, les usages non commerciaux et les organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public) : {{users}} utilisateurs, {{repositories}} dépôts, {{setups}} mises en place par mois, {{storage}} de sauvegarde hébergée ; 12 mois, renouvelable.",
+          "cta": "Vérifier mon éligibilité",
+          "short": "Gratuit si éligible"
+        },
+        "startup": {
+          "heading": "Programme Start-up",
+          "body": "Entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de réduction sur Professional ou Business pendant 24 mois, puis le prix catalogue. Chaque candidature est examinée par une personne.",
+          "cta": "Postuler"
+        },
+        "picker": {
+          "title": "Comparer deux forfaits",
+          "first": "Premier forfait",
+          "second": "Second forfait",
+          "diffOnly": "Afficher uniquement les différences"
+        },
+        "fold": {
+          "summary": "Comparer toutes les limites et fonctions",
+          "caption": "Toutes les limites et fonctionnalités par forfait",
+          "sections": {
+            "usage": "Utilisation",
+            "backup": "Sauvegarde",
+            "access": "Connexion et accès",
+            "console": "Console et IA",
+            "service": "Service et licences"
           }
-        ]
+        },
+        "rows": {
+          "machines": {
+            "label": "Machines mettant en place des serveurs simultanément",
+            "tip": "Une licence n'est utilisée que pendant que sa machine crée ou copie un serveur, et se libère {{hours}} heures plus tard. Les serveurs en marche n'en occupent jamais."
+          },
+          "repositories": {
+            "label": "Dépôts",
+            "tip": "Le nombre de dépôts d'origine couverts par le forfait. Les forks et les copies sont gratuits et ne comptent jamais."
+          },
+          "repoSize": {
+            "label": "Plus grand dépôt",
+            "tip": "La taille maximale d'un dépôt pour ce forfait. Au-delà, il faut un forfait supérieur."
+          },
+          "setups": {
+            "label": "Mises en place de serveurs par mois",
+            "tip": "Le nombre de serveurs pouvant être créés ou copiés chaque mois. Chaque serveur nouveau ou copié compte une fois."
+          },
+          "users": {
+            "label": "Utilisateurs",
+            "tip": "Le nombre de personnes pouvant se connecter au compte et y travailler ensemble."
+          },
+          "cpus": {
+            "label": "CPU par machine",
+            "tip": "La plus grande machine couverte par le forfait, comptée en CPU logiques tels que les indique le système d'exploitation."
+          },
+          "passes": {
+            "label": "Pass grandes machines",
+            "tip": "Couvre une machine plus puissante sans changer de forfait. Jusqu'à {{perMachine}} pass sur chacune de {{machines}} machines."
+          },
+          "forensics": {
+            "label": "Stockage des captures forensiques",
+            "tip": "Espace pour les données de capture de sécurité, conservées pour enquêter sur un incident après coup."
+          },
+          "retention": {
+            "label": "Instantanés de sauvegarde conservés",
+            "tip": "Le nombre maximal d'instantanés qu'une planification de sauvegarde peut conserver, par ancienneté. Plus d'historique, ce sont des points de restauration plus anciens."
+          },
+          "offline": {
+            "label": "Validité du fichier de licence (hors ligne)",
+            "tip": "Pour les sites sans Internet : le serveur de licences tourne sur site et se renouvelle avec un fichier signé apporté à la main."
+          },
+          "auditLog": {
+            "label": "Journal d'audit",
+            "tip": "Une trace de qui a fait quoi dans le compte, pour les revues et la conformité."
+          },
+          "orgSso": {
+            "label": "Authentification unique (SSO) pour l'organisation",
+            "tip": "Les membres de l'équipe se connectent avec le fournisseur d'identité de l'entreprise (OIDC) au lieu de mots de passe distincts."
+          },
+          "domainsJit": {
+            "label": "Domaines vérifiés et provisionnement juste-à-temps",
+            "tip": "Valide les domaines de l'entreprise, pour que les collègues rejoignent automatiquement l'organisation dès leur première connexion."
+          },
+          "ssoDirectory": {
+            "label": "SSO obligatoire et synchronisation d'annuaire",
+            "tip": "Rend la connexion d'entreprise obligatoire et synchronise les membres et les équipes avec l'annuaire de l'entreprise."
+          },
+          "backupStorage": {
+            "label": "Stockage des sauvegardes",
+            "tip": "L'endroit où vont les sauvegardes. Chaque compte peut utiliser son propre stockage compatible S3 ; les forfaits payants incluent aussi un stockage hébergé par Rediacc."
+          },
+          "destinations": {
+            "label": "Destinations de sauvegarde",
+            "tip": "Le nombre d'emplacements de sauvegarde que le compte peut enregistrer, emplacement intégré compris. Les buckets qui vous appartiennent ne sont jamais décomptés."
+          },
+          "window": {
+            "label": "Tous les instantanés conservés sur",
+            "tip": "Tous les instantanés de cette période récente sont conservés : une restauration peut revenir à n'importe quel moment de celle-ci."
+          },
+          "console": {
+            "label": "Console navigateur et chat IA (hébergés)",
+            "tip": "Exécute les commandes rdc et le chat IA dans un conteneur hébergé par Rediacc, depuis le navigateur. Distinct du compte web gratuit."
+          },
+          "agents": {
+            "label": "Agents IA (MCP)",
+            "tip": "Permet à des agents IA de piloter Rediacc. Le serveur hébergé suit le forfait de la console ; rdc mcp en local fonctionne avec tous les forfaits."
+          },
+          "ai": {
+            "label": "Modèles d'IA pour la console",
+            "tip": "Le chat de la console utilise votre propre clé de fournisseur d'IA avec tous les forfaits dotés d'une console ; Business et Enterprise peuvent aussi acheter des crédits Rediacc prépayés."
+          },
+          "sla": {
+            "label": "Engagement de disponibilité",
+            "tip": "Un engagement de disponibilité mensuelle de 99,5 % pour le portail de compte et l'API sur les forfaits payants, avec des crédits de service en cas de manquement. La console hébergée et les sauvegardes hébergées sont fournies au mieux, sans engagement."
+          },
+          "grace": {
+            "label": "Si un abonnement expire",
+            "tip": "Les serveurs en marche continuent de fonctionner. Une facture impayée est due sous {{due}} jours ; {{grace}} jours plus tard, le compte continue avec le forfait Gratuit."
+          }
+        },
+        "values": {
+          "perLicense": "{{value}} par licence",
+          "range": "De {{min}} à {{max}}",
+          "atLeast": "{{n}} ou plus",
+          "gb": "{{n}} GB",
+          "tb": "{{n}} TB",
+          "unlimited": "Sans limite",
+          "quoted": "Fixé dans votre devis",
+          "included": "Inclus",
+          "notIncluded": "Non inclus",
+          "ownStorage": "Votre propre stockage",
+          "freeMachines": "Toute machine, jusqu'à {{perMachine}} licences gratuites chacune",
+          "freeRepositories": "Jusqu'à {{n}} par machine",
+          "fairUse": "Selon un usage raisonnable",
+          "noAccountNeeded": "Aucun compte requis",
+          "notNeeded": "Inutile, aucune limite de CPU",
+          "pass": "+{{cpus}} CPU par pass",
+          "retention": {
+            "latest": "derniers",
+            "daily": "quotidiens",
+            "weekly": "hebdomadaires",
+            "monthly": "mensuels",
+            "yearly": "annuels",
+            "unlimitedLatest": "Derniers instantanés illimités",
+            "keepAll": "Ou tout conserver, dans la limite du stockage"
+          },
+          "freeRepositoriesTip": "Une licence gratuite par dépôt, {{gb}} GB chacun.",
+          "days": "{{days}} jours",
+          "hosted": "{{size}} hébergés",
+          "notApplicable": "Sans objet",
+          "localOnly": "Stockage local uniquement",
+          "defaultDays": "{{days}} jours par défaut",
+          "hours": "{{n}} heures",
+          "minutesPerDay": "{{n}} minutes par jour",
+          "noTimeLimit": "Sans limite de durée",
+          "container": "Conteneur {{vcpu}} vCPU, {{gib}} GiB",
+          "hostedAgents": "Hébergé : {{value}}",
+          "localMcp": "rdc mcp en local",
+          "ownKey": "Votre propre clé d'IA",
+          "credits": "Crédits IA Rediacc prépayés",
+          "uptime": "{{percent}} % de disponibilité",
+          "serviceCredits": "Crédits de service en cas de manquement",
+          "passPrice": "{{monthly}}/mois ou {{annual}}/an",
+          "containerUpTo": "Conteneur jusqu'à {{vcpu}} vCPU, {{gib}} GiB",
+          "unpaidGrace": "Forfait Gratuit {{days}} jours après une échéance impayée",
+          "eligibilityEnds": "Forfait Gratuit à la fin de l'éligibilité",
+          "restoreDays": "Sauvegardes hébergées restaurables pendant {{days}} jours"
+        },
+        "bestForTip": "À qui chaque forfait convient le mieux. Chacun peut choisir n'importe quel forfait dont les limites lui conviennent.",
+        "trustLine": {
+          "noLicense": "Les serveurs en marche n'ont jamais besoin de licence",
+          "cancel": "Forfait mensuel résiliable à tout moment",
+          "keepRunning": "Vos applications tournent même si vous ne payez plus"
+        },
+        "payLess": {
+          "heading": "Comment payer moins",
+          "accountLink": "Ou vérifiez dans votre compte"
+        }
       },
       "faq": {
         "heading": "Foire aux questions",
         "items": [
           {
-            "answer": "Oui. Rediacc fonctionne sur tout serveur Linux compatible btrfs (un système de stockage open source intégré à Linux). Serveurs physiques, machines virtuelles et instances cloud (AWS, Azure, GCP, Hetzner, OVH, etc.) sont tous pris en charge.",
-            "question": "Rediacc fonctionne-t-il sur mes propres serveurs ?"
+            "answer": "Pas besoin d'essai pour commencer. La Licence gratuite ne demande aucun compte, le forfait Gratuit aucune coordonnée de paiement, et Professional est gratuit pour les personnes éligibles. Un partenaire Rediacc peut aussi vous ouvrir un essai Enterprise de 30 jours.",
+            "question": "Y a-t-il un essai gratuit ?"
           },
           {
-            "answer": "Chaque serveur physique ou virtuel où Rediacc est installé compte pour une machine. Les copies instantanées faites sur ces machines ne comptent pas séparément. Chaque licence flottante couvre une machine qui provisionne à un instant donné : Professional propose de 1 à 5 licences et Business de 1 à 39. Exploiter 40 machines ou plus, y compris chaque nœud d'un cluster, relève d'une configuration sur mesure vendue via nos partenaires, et le nombre de licences est fixé à la commande.",
+            "answer": "Les forfaits payants sont facturés au mois ou à l'année ; la facturation mensuelle coûte 15 % de plus que l'annuelle. Une montée en gamme prend effet immédiatement et donne lieu à une facture : celle-ci est payable deux semaines après son émission et, si elle reste impayée une semaine de plus, le compte repasse au forfait gratuit. Les prix s'entendent hors TVA, ajoutée selon les informations de facturation ; une entreprise disposant d'un numéro de TVA intracommunautaire valide hors d'Estonie n'en paie pas. Les rétrogradations s'appliquent au début du cycle de facturation suivant, sans pénalité ni frais. Enterprise est facturé par le partenaire.",
+            "question": "Comment fonctionne la facturation ?"
+          },
+          {
+            "answer": "Un forfait payant résilié conserve ses fonctions jusqu'à la fin de la période de facturation, puis le compte passe au forfait Gratuit, ou à Professional gratuit tant que son éligibilité est valide. Les dépôts continuent de tourner pendant tout ce temps. Les sauvegardes hébergées ne prennent plus de nouvelles copies et restent restaurables et téléchargeables pendant 30 jours, avec des e-mails de rappel, avant d'être supprimées.",
+            "question": "Que se passe-t-il si j'annule ?"
+          },
+          {
+            "answer": "Chaque serveur physique ou virtuel où Rediacc est installé compte pour une machine, et les copies instantanées faites dessus ne comptent pas séparément. Une licence n'est occupée que pendant qu'une machine crée ou copie un serveur, et se libère 5 heures après sa dernière mise en place : une seule licence couvre donc de nombreuses machines au fil du temps, et les serveurs en marche n'en ont jamais besoin. Professional propose de 1 à 5 licences et Business de 1 à 39. Exploiter 40 machines ou plus, y compris chaque nœud d'un cluster, relève d'Enterprise, vendu via nos partenaires, et le nombre de licences est fixé à la commande.",
             "question": "Comment les machines sont-elles comptées ?"
           },
           {
-            "answer": "Chaque machine d'un cluster utilise une licence, comme un serveur autonome, dès l'instant où la première application et ses données y sont placées. Construire le cluster n'en consomme aucune. Les clusters ne sont pas en libre-service : ils se vendent par l'intermédiaire de nos partenaires avec le plan Custom.",
+            "answer": "Chaque machine d'un cluster utilise une licence, comme un serveur autonome, dès l'instant où la première application et ses données y sont placées. Construire le cluster n'en consomme aucune. Les clusters ne sont pas en libre-service : ils sont vendus par l'intermédiaire de nos partenaires avec le forfait Enterprise.",
             "question": "Comment les machines sont-elles comptées dans un cluster ?"
-          },
-          {
-            "answer": "Oui. Le serveur de comptes et de licences de Rediacc, qui émet les licences que vos machines utilisent, peut tourner entièrement sur vos sites, sans connexion Internet. Il se renouvelle avec un fichier de licence signé apporté à la main. Un renouvellement dure jusqu'à 180 jours avec Business et jusqu'à 365 jours avec Custom, soit une ou deux fois par an avec une facturation annuelle ; avec Professional, il dure jusqu'à 120 jours.",
-            "question": "Rediacc peut-il fonctionner sans connexion Internet ?"
           },
           {
             "answer": "Enterprise est conçu sur mesure et vendu par l'intermédiaire de nos partenaires. Les conditions sont négociables, les charges de travail s'exécutent sur plusieurs machines, et l'offre comprend un espace serveur dédié, un engagement de reprise sur mesure et un support 24 h/24, 7 j/7, 365 j/an. Plus des revues de sécurité et des exercices réguliers.",
             "question": "Que comprend Enterprise ?"
           },
           {
-            "answer": "Il n'y a pas d'essai d'un plan payant. Le plan Community est gratuit et ne demande aucune coordonnée de paiement, et un partenaire Rediacc peut émettre une licence d'évaluation limitée dans le temps pour un plan supérieur.",
-            "question": "Y a-t-il un essai gratuit ?"
+            "question": "Quelle différence entre Professional gratuit et le programme Start-up ?",
+            "answer": "Professional gratuit ne coûte rien. Il s'adresse aux particuliers, à l'enseignement, à l'open source, aux usages non commerciaux et aux organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public). L'éligibilité est déclarée par vous-même, active immédiatement et renouvelée tous les 12 mois, et le forfait a ses propres limites : 10 utilisateurs, 25 dépôts, 500 mises en place par mois et 25 GB de sauvegarde hébergée. Le programme Start-up s'adresse aux entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de réduction sur Professional ou Business payant, avec toutes leurs limites, pendant 24 mois, puis le prix catalogue. Chaque candidature est examinée par une personne."
           },
           {
-            "question": "Comment fonctionne la facturation ?",
-            "answer": "Les deux plans payants sont facturés au mois ou à l'année, et la facturation annuelle fait économiser 15 %. Vous pouvez changer de plan à tout moment : les montées en gamme prennent effet immédiatement, les rétrogradations s'appliquent au début du cycle de facturation suivant, et il n'y a ni pénalité ni frais. Nous acceptons toutes les grandes cartes bancaires (Visa, MasterCard, American Express), et les plans Enterprise peuvent être facturés sur facture."
+            "question": "Que se passe-t-il après les 24 mois du programme Start-up ?",
+            "answer": "La réduction prend fin et le forfait continue au prix catalogue. Vous êtes prévenu du changement, avec le nouveau prix, avant la première facture au prix catalogue, et vous pouvez changer de forfait ou le résilier d'ici là."
           },
           {
-            "question": "Que se passe-t-il si j'annule ?",
-            "answer": "Si vous résiliez un plan payant, ses fonctions restent actives jusqu'à la fin de la période de facturation, puis le compte repasse au plan Community gratuit. Les dépôts continuent de tourner pendant tout ce temps."
+            "question": "Rediacc peut-il fonctionner sans connexion Internet ?",
+            "answer": "Oui. Le serveur de comptes et de licences de Rediacc, qui émet les licences que vos machines utilisent, peut tourner entièrement sur vos sites, sans connexion Internet. Il se renouvelle avec un fichier de licence signé apporté à la main. Un renouvellement dure jusqu'à 180 jours avec Business et jusqu'à 365 jours avec Enterprise, soit une ou deux fois par an avec une facturation annuelle ; avec Professional, il dure jusqu'à 120 jours."
+          },
+          {
+            "question": "Rediacc fonctionne-t-il sur mes propres serveurs ?",
+            "answer": "Oui. Rediacc fonctionne sur tout serveur Linux compatible btrfs (un système de stockage open source intégré à Linux). Serveurs physiques, machines virtuelles et instances cloud (AWS, Azure, GCP, Hetzner, OVH, etc.) sont tous pris en charge."
           }
         ]
       },
@@ -2598,40 +2767,42 @@
         "description": "Installez en 5 minutes. Créez un compte gratuit pour commencer.",
         "heading": "Protégez votre infrastructure"
       },
-      "freeLicense": {
-        "cta": "Installer Rediacc",
-        "description": "N'importe quelle machine peut obtenir une licence gratuite pour un dépôt, sans inscription : jusqu'à 3 Go, valable 48 heures et renouvelable gratuitement autant de fois que nécessaire. À son expiration, les dépôts en cours continuent de fonctionner. Elle n'inclut aucune sauvegarde hébergée. Un compte gratuit ouvre l'accès à Community : dépôts jusqu'à 10 Go, 100 émissions de licence par mois et 10 Go de sauvegarde hébergée. Les offres payantes vont plus loin.",
-        "heading": "Essayez sans compte"
-      },
       "hero": {
-        "subtitle": "Le forfait qui vous convient. Tarification simple, pas de frais cachés, annulation libre.",
-        "title": "Pensé pour les vrais besoins"
+        "subtitle": "Deux offres gratuites. Forfaits payants à partir de {{price}} par licence et par mois, hors TVA. Une licence correspond à une machine qui crée ou copie des serveurs à un instant donné ; les serveurs en marche n'en ont jamais besoin.",
+        "title": "Tarifs Rediacc"
       },
       "meta": {
-        "description": "Choisissez le plan adapté à votre équipe. Commencez gratuitement avec Community ; les plans payants sont facturés sur facture. Sans frais cachés.",
+        "description": "Commencez gratuitement, sans compte ou avec un compte gratuit. Professional est gratuit pour les personnes éligibles, et les forfaits payants sont facturés. Sans frais cachés.",
         "keywords": "tarification, automatisation d'infrastructure, plans DevOps, exécution de tâches",
         "title": "Tarification | Conçu pour vos opérations réelles"
       },
       "partnerStrip": {
-        "cta": "Trouver un partenaire",
-        "description": "Les partenaires certifiés fixent leurs propres prix et peuvent en proposer de plus bas.",
-        "heading": "Acheter via un partenaire certifié"
+        "cta": "Trouver un partenaire"
       },
       "plans": {
         "business": {
-          "description": "Des dépôts plus grands, une gestion avancée et une promesse de restauration en 4 heures.",
+          "description": "Des dépôts plus grands, jusqu'à 39 licences, une authentification unique obligatoire et une console hébergée plus puissante.",
           "name": "Business"
         },
         "enterprise": {
           "description": "40 licences flottantes ou plus, vendues via des partenaires avec leurs propres tarifs et conditions.",
-          "name": "Sur mesure"
+          "name": "Enterprise"
+        },
+        "community": {
+          "name": "Gratuit",
+          "short": "Compte gratuit"
+        },
+        "professionalFree": {
+          "name": "Professional, gratuit si vous êtes éligible",
+          "short": "Professional · gratuit"
         },
         "free": {
           "description": "Un dépôt, sans compte, pour essayer Rediacc.",
-          "name": "Gratuit"
+          "short": "Sans compte",
+          "name": "Licence gratuite"
         },
         "professional": {
-          "description": "Automatisation et planification pour un petit parc de machines.",
+          "description": "Sauvegarde hébergée, authentification unique d'entreprise et jusqu'à 5 licences pour les petites équipes.",
           "name": "Professional"
         }
       },
@@ -2684,17 +2855,9 @@
             }
           ]
         },
-        "cta": {
-          "description": "Chaque engagement s'adapte à votre infrastructure. Contactez-nous pour trouver ensemble la bonne solution.",
-          "heading": "Besoin d'une assistance professionnelle ?"
-        },
         "header": {
           "title": "Services professionnels"
         }
-      },
-      "roiCta": {
-        "description": "Calculez votre ROI avec notre outil interactif pour voir ce que Rediacc vous économise.",
-        "heading": "Vous hésitez sur le bon forfait ?"
       },
       "technicalSummary": {
         "metrics": [
@@ -2762,7 +2925,7 @@
       },
       "trustSection": {
         "corporateGuarantee": "Si Rediacc ne convient pas, nous vous aidons à migrer ailleurs.",
-        "heading": "Pas de verrouillage. Jamais.",
+        "heading": "Que se passe-t-il si vous arrêtez de payer ?",
         "rows": [
           {
             "description": "Démarrer, arrêter, supprimer : ça marche toujours, même après la fin de l'abonnement. Vos données restent accessibles sur vos serveurs.",
@@ -2773,45 +2936,30 @@
             "title": "Accès total à tous les outils"
           },
           {
-            "description": "Pour créer un nouveau serveur ou en copier un existant, il vous faut un abonnement actif. Le redimensionnement et l'extension continuent de fonctionner pendant 60 jours après l'expiration de votre abonnement. Vos serveurs, eux, continuent de tourner indéfiniment.",
+            "description": "Un forfait actif est nécessaire pour créer de nouveaux serveurs ou copier des serveurs existants. Le redimensionnement et l'extension restent possibles pendant 60 jours après la fin d'un forfait ; démarrer, arrêter et supprimer fonctionnent toujours.",
             "title": "Seuls les nouveaux serveurs demandent un abonnement."
-          },
-          {
-            "description": "À la fin de votre abonnement, le redimensionnement et l'extension restent disponibles 60 jours de plus. Démarrer, arrêter et supprimer ne sont pas concernés : ces actions fonctionnent pour toujours.",
-            "title": "60 jours de grâce pour la mise à l’échelle."
-          },
-          {
-            "description": "Une licence flottante n’est utilisée que pour créer ou copier un serveur. Le travail courant n’en occupe jamais. Les licences se libèrent après 5 heures sans action, donc une seule licence flottante couvre au fil du temps de nombreuses machines. Vous achetez des licences pour les machines qui provisionnent en même temps, pas une par machine possédée.",
-            "title": "Payez les licences utilisées, pas chaque machine."
           },
           {
             "description": "Chaque licence est liée au serveur d'origine. Si le matériel change, vous avez 40 jours. Au prochain check-in, c'est automatique. Zéro downtime, aucune action manuelle.",
             "title": "40 jours de grâce lors d'un changement de matériel"
           }
         ],
-        "subtitle": "Les licences Rediacc sont conçues pour éviter l'enfermement. Voici ce que ça veut dire concrètement."
+        "subtitle": "Arrêter de payer ne bloque jamais un système en marche. Voici ce qui continue de fonctionner."
       },
       "ui": {
         "billingToggle": {
           "annual": "Annuel",
-          "annualSavings": "Économisez 15 %",
+          "annualSavings": "Économisez {{percent}} %",
           "ariaLabel": "Période de facturation",
           "monthly": "Mensuel"
         },
         "contactUs": "Tarif sur mesure",
-        "contactUsSub": "Calculé selon votre configuration",
         "cta": {
           "enterprise": {
             "primary": "Composer votre devis"
-          },
-          "free": {
-            "primary": "Installer gratuitement"
           }
         },
-        "eligibleNote": "Gratuit si vous remplissez les conditions. À vérifier ci-dessous.",
-        "freePrice": "Gratuit",
-        "freePriceSub": "Sans inscription",
-        "perLicense": "par licence flottante",
+        "perLicense": "par licence",
         "startTrial": "Commencer l'essai gratuit de 14 jours",
         "taxDisclaimer": "Prix en USD, hors taxes et droits applicables.",
         "vat": {
@@ -2934,7 +3082,7 @@
               "title": "2.7 Preuves d'acceptation",
               "content": [
                 "Lorsque les Conditions d'utilisation sont acceptées, nous conservons une trace de l'acceptation comme preuve du contrat : le document et sa version, la somme de contrôle du texte accepté, le libellé exact du consentement affiché et sa langue, la méthode utilisée (case à cocher du portail, paiement, invite de la CLI ou option de la CLI en mode non interactif) et l'horodatage. Pour un compte, la trace comprend aussi l'adresse IP et l'agent utilisateur de la requête et, pour un paiement, l'identifiant de la session de paiement.",
-                "Pour une Licence gratuite acceptée sans compte, la trace contient l'identifiant lié à la machine que la licence utilise déjà, c'est-à-dire un hachage à clé de l'identifiant de la machine cliente et la version de la CLI, sans adresse IP ni autre donnée réseau.",
+                "Pour une Licence gratuite acceptée sans compte, la trace contient l'identifiant lié à la machine que la licence utilise déjà, un hachage à clé de l'identifiant de la machine cliente et la version de la CLI, sans adresse IP ni autre donnée réseau.",
                 "Les bases légales sont l'exécution du contrat (article 6, paragraphe 1, point b, du RGPD) ainsi que le respect de nos obligations légales et la constatation, l'exercice ou la défense de droits en justice (article 6, paragraphe 1, points c et f, du RGPD)."
               ]
             },
@@ -2961,7 +3109,7 @@
             },
             "freeLicenseData": {
               "content": [
-                "Lorsqu'une machine demande une licence gratuite sans compte, nous enregistrons un hachage à clé de l'adresse IP à l'origine de la demande (l'adresse IPv4 complète, ou le préfixe /64 d'une adresse IPv6), jamais l'adresse elle-même, et uniquement dans le compteur propre à chaque adresse, où il est supprimé au bout de 72 heures. L'enregistrement de la licence contient les identifiants de machine et de dépôt fournis dans la demande, et aucune donnée IP. La base juridique est notre intérêt légitime à prévenir les abus d'un service gratuit."
+                "Lorsqu'une machine demande une Licence gratuite sans compte, nous enregistrons un hachage à clé de l'adresse IP à l'origine de la demande (l'adresse IPv4 complète, ou le préfixe /64 d'une adresse IPv6), jamais l'adresse elle-même, et uniquement dans le compteur propre à chaque adresse, où il est supprimé au bout de 72 heures. L'enregistrement de la licence contient les identifiants de machine et de dépôt fournis dans la demande, et aucune donnée IP. La base juridique est notre intérêt légitime à prévenir les abus d'un service gratuit."
               ],
               "title": "2.6 Demandes de licence gratuite"
             }
@@ -3100,12 +3248,14 @@
           "subsections": {
             "annualSubscriptions": {
               "content": [
-                "Les abonnements annuels peuvent être annulés à tout moment. Pas de remboursement partiel sauf dans la fenêtre de 14 jours."
+                "Les abonnements annuels peuvent être résiliés à tout moment. Après la résiliation, vous conservez l'accès jusqu'à la fin de votre période de facturation en cours, puis votre compte revient au forfait Gratuit. Aucun remboursement partiel n'est accordé pour les mois restants d'un abonnement annuel."
               ],
               "title": "2.3 Abonnements annuels"
             },
             "freeTier": {
-              "content": ["Le niveau Community est gratuit pour toujours."],
+              "content": [
+                "Le forfait Gratuit est sans frais et ne demande aucune information de paiement ; aucun remboursement ne s'applique donc. C'est le forfait auquel votre compte revient à la fin d'un essai ou d'un abonnement payant."
+              ],
               "title": "2.1 Niveau gratuit"
             },
             "paidTiers": {
@@ -3114,7 +3264,7 @@
                 "Cependant, nous offrons des remboursements dans les circonstances suivantes :"
               ],
               "items": [
-                "<strong>Facturé à l'avance :</strong> Professional et Business sont facturés à l'avance, au mois ou à l'année. Le plan Community gratuit ne demande aucun paiement, ce qui permet à une équipe d'essayer le produit avant d'acheter.",
+                "<strong>Facturé à l'avance :</strong> Professional et Business sont facturés à l'avance, au mois ou à l'année. Le forfait Gratuit ne demande aucun paiement, ce qui permet à une équipe d'essayer le produit avant d'acheter.",
                 "<strong>Interruption de service :</strong> Crédit au prorata pour les interruptions prolongées (plus de 48 heures)",
                 "<strong>Erreurs de facturation :</strong> Remboursement intégral pour les charges incorrectes"
               ],
@@ -3909,7 +4059,7 @@
           },
           "licenseByHand": {
             "heading": "La licence se renouvelle par un fichier apporté à la main",
-            "body": "Un fichier de renouvellement signé part vers le portail de Rediacc par clé USB ou par e-mail chiffré, et le nouveau certificat revient de la même façon pendant que le serveur continue de délivrer des licences. Un renouvellement dure jusqu'à 180 jours avec Business et 365 jours avec Custom."
+            "body": "Un fichier de renouvellement signé part vers le portail de Rediacc par clé USB ou par e-mail chiffré, et le nouveau certificat revient de la même façon pendant que le serveur continue de délivrer des licences. Un renouvellement dure jusqu'à 180 jours avec Business et 365 jours avec Enterprise."
           },
           "departmentKeys": {
             "heading": "Les applications partagent un serveur, pas les clés",
@@ -4103,7 +4253,7 @@
         },
         "bottomCta": {
           "title": "Planifiez votre premier exercice de restauration",
-          "description": "Parlez-nous d'un exercice sur un système clinique, ou créez un compte Community gratuit et répétez une restauration sur un serveur à vous.",
+          "description": "Parlez-nous d'un exercice sur un système clinique, ou créez un compte gratuit et répétez une restauration sur un serveur à vous.",
           "contact": {
             "label": "Planifier un exercice de restauration avec nous"
           },
@@ -4155,7 +4305,7 @@
           "support": "Si Rediacc subit lui-même un incident de sécurité, les organisations concernées reçoivent une alerte précoce sous 24 heures, une notification sous 72 heures et un rapport final dans le mois. Tout incident suspecté se signale à security@rediacc.com.",
           "offlineUpdates": "Un serveur de comptes sans lien internet s'installe et se met à jour à partir d'un paquet signé apporté sur place, et l'outil en ligne de commande se met à jour depuis ce serveur.",
           "references": "Aucun client n'est encore nommé sur ce site.",
-          "exit": "Chaque système est une image disque LUKS standard contenant des conteneurs Docker et des fichiers ordinaires, lisible avec des outils Linux courants et sa clé. Le serveur de comptes peut aussi fonctionner dans vos propres locaux, renouvelé par un fichier signé tous les 6 ou 12 mois avec les offres Business et Custom."
+          "exit": "Chaque système est une image disque LUKS standard contenant des conteneurs Docker et des fichiers ordinaires, lisible avec des outils Linux courants et sa clé. Le serveur de comptes peut aussi fonctionner dans vos propres locaux, renouvelé par un fichier signé tous les 6 ou 12 mois avec les forfaits Business et Enterprise."
         }
       },
       "financialServices": {
@@ -4344,7 +4494,7 @@
         },
         "bottomCta": {
           "title": "Lancez le premier test de reprise à côté de la production",
-          "description": "Dites-nous par quelle application commencer, ou laissez un ingénieur répéter d'abord une restauration avec un compte Community gratuit.",
+          "description": "Dites-nous par quelle application commencer, ou laissez un ingénieur répéter d'abord une restauration avec un compte gratuit.",
           "contact": {
             "label": "Préparez un test de reprise avec nous"
           },
@@ -4375,7 +4525,7 @@
       },
       "hero": {
         "title": "Accord de niveau de service",
-        "effectiveDate": "Date d'entrée en vigueur : 11 novembre 2026"
+        "effectiveDate": "Date d'entrée en vigueur : 15 janvier 2027"
       },
       "toc": {
         "title": "Table des matières"
@@ -4385,8 +4535,8 @@
           "id": "scope",
           "title": "1. Champ d'application",
           "content": [
-            "Le présent Accord de niveau de service (le « SLA ») fait partie des <a href=\"terms-of-service\">Conditions d'utilisation</a> entre {{legalName}} (« Rediacc ») et les Clients disposant d'un Abonnement payant (Professional, Business ou Enterprise, sauf si le Bon de commande prévoit d'autres conditions). Il ne s'applique pas à la Licence gratuite, au forfait Community, aux essais ni aux fonctionnalités expérimentales. Le présent SLA est rédigé en anglais ; les traductions sont fournies à titre indicatif uniquement et, en cas de divergence, la version anglaise prévaut.",
-            "Le SLA couvre la disponibilité du portail de compte et de l'API de compte dans la région du Client (le « Service couvert »). Il ne couvre jamais les Machines, Dépôts ni réseaux du Client, ni le Logiciel sur site qui y fonctionne, lesquels fonctionnent indépendamment du Service couvert : les Dépôts en cours d'exécution continuent de fonctionner lorsque le Service couvert est indisponible."
+            "Le présent Accord de niveau de service (le « SLA ») fait partie des <a href=\"terms-of-service\">Conditions d'utilisation</a> entre {{legalName}} (« Rediacc ») et les Clients disposant d'un Abonnement payant (Professional, Business ou Enterprise, sauf si le Bon de commande prévoit d'autres conditions). Il ne s'applique pas à la Licence gratuite, au forfait Gratuit, aux essais ni aux fonctionnalités expérimentales. Le présent SLA est rédigé en anglais ; les traductions sont fournies à titre indicatif uniquement et, en cas de divergence, la version anglaise prévaut.",
+            "Le SLA couvre la disponibilité du portail de compte et de l'API de compte dans la région du Client (le « Service couvert »). Il ne couvre jamais les Machines, Dépôts ni réseaux du Client, ni le Logiciel sur site qui y fonctionne, lesquels fonctionnent indépendamment du Service couvert : les Dépôts en cours d'exécution continuent de fonctionner lorsque le Service couvert est indisponible. La console hébergée (la console du navigateur et le chat IA qui exécutent des commandes dans un conteneur hébergé) et le stockage hébergé de sauvegardes sont fournis dans le cadre d'efforts commercialement raisonnables, mais ne font pas partie du Service couvert."
           ]
         },
         "definitions": {
@@ -4427,7 +4577,7 @@
           "items": [
             "une maintenance programmée annoncée au moins quarante-huit (48) heures à l'avance, dans la limite de quatre (4) heures par mois",
             "une maintenance d'urgence nécessaire pour corriger une vulnérabilité de sécurité ou une attaque en cours",
-            "des événements échappant au contrôle raisonnable de Rediacc, y compris les défaillances d'internet, de réseaux tiers ou de fournisseurs auxquels Rediacc n'a pas fait appel",
+            "des événements échappant au contrôle raisonnable de Rediacc, y compris les défaillances d'internet ou de réseaux tiers, et les pannes étendues des fournisseurs d'infrastructure, de réseau et de cloud sur lesquels repose le Service couvert",
             "les Machines, réseaux, logiciels, configuration ou identifiants du Client, ou tout acte ou omission du Client ou de ses Utilisateurs autorisés",
             "une suspension ou une résiliation prévue par les Conditions d'utilisation, ou une utilisation en violation de la Politique d'utilisation acceptable",
             "les fonctionnalités expérimentales, ou l'utilisation par le Client d'une version non prise en charge du Logiciel sur site"
@@ -6782,6 +6932,7 @@
         },
         "problem": {
           "description": "Un environnement utilisé 8 heures par jour, 5 jours par semaine, l'est pendant 40 des 168 heures d'une semaine. Les autres heures sont facturées aussi. Les serveurs restent inactifs les nuits, les week-ends et les jours fériés, et cet argent est perdu pour rien.",
+          "statCallouts": [],
           "timeline": {
             "oldLabel": "Serveurs de test toujours allumés",
             "oldSteps": [
@@ -9369,7 +9520,7 @@
             "<strong>« Renet Agent »</strong> désigne l'agent côté serveur de Rediacc qui s'exécute sur les Machines pour gérer le stockage chiffré, l'orchestration de conteneurs et les opérations d'infrastructure.",
             "<strong>« Dépôt »</strong> désigne un déploiement d'application isolé géré par le Renet Agent, composé d'une image disque chiffrée, d'un démon Docker dédié et des conteneurs associés.",
             "<strong>« Services »</strong> désigne, collectivement, le Logiciel sur site, la Plateforme, la Documentation et tout service connexe fourni par Rediacc.",
-            "<strong>« Abonnement »</strong> désigne le forfait choisi pour un Compte (Community, Professional, Business ou Enterprise), qui détermine l'accès aux fonctionnalités et les limites de ressources.",
+            "<strong>« Abonnement »</strong> désigne le forfait choisi pour un Compte (Gratuit (anciennement Community), Professional, Business ou Enterprise), qui détermine l'accès aux fonctionnalités et les limites de ressources.",
             "<strong>« Données de télémétrie »</strong> désigne les données d'utilisation collectées par les Services, telles que décrites dans la <a href=\"telemetry-policy\">Politique de télémétrie</a>."
           ],
           "title": "1. Définitions"
@@ -9396,7 +9547,7 @@
             "billing": {
               "title": "7.1 Frais et facturation",
               "content": [
-                "Les Abonnements payants sont convenus avec Rediacc ou un partenaire agréé et sont facturés. Il n'existe pas d'essai gratuit d'une offre payante ; l'offre gratuite Community est disponible sans paiement.",
+                "Les Abonnements payants sont convenus avec Rediacc ou un partenaire agréé et sont facturés. Il n'existe pas d'essai gratuit d'un forfait payant ; le forfait Gratuit est disponible sans paiement.",
                 "Les Abonnements payants sont facturés à l'avance, mensuellement ou annuellement. La facturation annuelle bénéficie d'une remise de 15 % sur douze (12) mois du prix mensuel. Tous les frais sont indiqués en dollars américains, sauf indication contraire d'un Bon de commande ou d'une offre de partenaire. Les frais Enterprise sont fixés dans le Bon de commande.",
                 "Rediacc peut modifier ses prix moyennant un préavis de trente (30) jours. Une modification de prix prend effet au début de la période de facturation suivante, jamais pendant la période en cours, et vous pouvez annuler avant sa prise d'effet."
               ]
@@ -9422,7 +9573,7 @@
             "gracePeriod": {
               "title": "7.5 Validation de la licence et délai de grâce",
               "content": [
-                "Le Logiciel sur site valide périodiquement l'Abonnement. Si la validation échoue en raison d'un problème réseau, d'un Abonnement expiré ou d'un défaut de paiement, un délai de grâce de trois (3) jours s'applique. Passé ce délai, le Logiciel sur site fonctionne au niveau de fonctionnalités Community jusqu'au rétablissement de l'Abonnement. Les Dépôts en cours d'exécution continuent de fonctionner."
+                "Le Logiciel sur site valide périodiquement l'Abonnement. Si la validation échoue en raison d'un problème réseau, d'un Abonnement expiré ou d'un défaut de paiement, un délai de grâce de trois (3) jours s'applique. Passé ce délai, le Logiciel sur site fonctionne au niveau de fonctionnalités du forfait Gratuit jusqu'au rétablissement de l'Abonnement. Les Dépôts en cours d'exécution continuent de fonctionner."
               ]
             }
           }
@@ -9431,7 +9582,7 @@
           "id": "free-and-beta",
           "title": "10. Licence gratuite, forfaits gratuits et fonctionnalités expérimentales",
           "content": [
-            "La Licence gratuite, le forfait Community, les essais et toute fonctionnalité désignée comme « expérimentale », « bêta » ou « préliminaire » (ensemble, les « Services gratuits ») sont fournis à des fins d'évaluation et pour un usage personnel ou interne. Les Services gratuits peuvent être incomplets, instables ou limités, et peuvent évoluer dans les conditions décrites au présent article.",
+            "La Licence gratuite, le forfait Gratuit, les essais et toute fonctionnalité désignée comme « expérimentale », « bêta » ou « préliminaire » (ensemble, les « Services gratuits ») sont fournis à des fins d'évaluation et pour un usage personnel ou interne. Les Services gratuits peuvent être incomplets, instables ou limités, et peuvent évoluer dans les conditions décrites au présent article.",
             "LES SERVICES GRATUITS SONT FOURNIS « EN L'ÉTAT » (« AS IS »), SANS GARANTIE D'AUCUNE SORTE ET SANS AUCUN ENGAGEMENT DE SERVICE. Sous réserve du paragraphe suivant, Rediacc peut modifier, limiter ou interrompre tout Service gratuit à tout moment.",
             "Si vous êtes un consommateur, Rediacc ne modifie un Service gratuit ou un Abonnement Professional gratuit au titre de l'article 6.6 que pour un motif valable, tel que la sécurité, une exigence légale ou une évolution des Services, sans frais pour vous, et vous en informe à l'avance. Lorsque la modification a une incidence négative plus que mineure sur votre accès au service ou sur son utilisation, Rediacc vous en informe par e-mail au moins trente (30) jours avant sa prise d'effet, et vous pouvez résilier le contrat sans frais dans les trente (30) jours suivant cette information ou la modification, la date la plus tardive étant retenue."
           ]
@@ -9513,13 +9664,13 @@
             "freeLicense": {
               "title": "6.1 Licence gratuite",
               "content": [
-                "Toute Machine peut obtenir une Licence gratuite pour un Dépôt via la CLI, sans Compte. Une Licence gratuite couvre un Dépôt de 3 Go maximum, est valable 48 heures et peut être renouvelée gratuitement. Elle n'inclut aucun stockage hébergé de sauvegardes. La délivrance est limitée par Machine et par adresse réseau afin de prévenir les abus. Une Licence gratuite est fournie conformément à la Section 10 et ne comporte ni garantie ni engagement de service."
+                "Toute Machine peut obtenir une Licence gratuite pour un Dépôt via la CLI, sans Compte. Une Licence gratuite couvre un Dépôt de 3 GB maximum, est valable 48 heures et peut être renouvelée gratuitement. Elle n'inclut aucun stockage hébergé de sauvegardes. La délivrance est limitée par Machine et par adresse réseau afin de prévenir les abus. Une Licence gratuite est fournie conformément à la Section 10 et ne comporte ni garantie ni engagement de service."
               ]
             },
             "community": {
-              "title": "6.2 Forfait Community",
+              "title": "6.2 Forfait Gratuit",
               "content": [
-                "Community est le forfait gratuit d'un Compte enregistré. Il offre les fonctionnalités et limites publiées pour lui, une assistance communautaire uniquement et aucun engagement de service. Un Compte revient à Community lorsqu'un essai ou un Abonnement payant prend fin."
+                "Le forfait Gratuit est le forfait sans frais d'un Compte enregistré. Il offre les fonctionnalités et limites publiées pour lui, une assistance communautaire uniquement et aucun engagement de service. Un Compte revient au forfait Gratuit lorsqu'un essai ou un Abonnement payant prend fin."
               ]
             },
             "paid": {
@@ -9544,10 +9695,10 @@
               ]
             },
             "eligibleOrganization": {
-              "title": "6.6 Professional gratuit pour les Organisations éligibles",
+              "title": "6.6 Professional, gratuit pour les Organisations éligibles",
               "content": [
                 "Une <strong>« Organisation éligible »</strong> est une personne physique, un projet non commercial, un établissement d'enseignement, un projet open source ou une organisation qui n'est pas un organisme public et qui, avec ses sociétés affiliées, compte moins de cinquante (50) personnes (en équivalent temps plein, prestataires compris) et a réalisé moins de 500 000 USD de chiffre d'affaires et de financement externe levé au cours des douze (12) derniers mois.",
-                "L'éligibilité fait l'objet d'une auto-déclaration dans le portail de compte. Professional est activé dès l'envoi de la déclaration et reste gratuit tant que le Client demeure une Organisation éligible. La déclaration est renouvelée tous les douze (12) mois et mise à jour lorsque le Client cesse d'être éligible. Un seul Abonnement Professional gratuit est disponible par organisation et ses sociétés affiliées. Lorsqu'une déclaration expire ou est révoquée, le Compte revient à Community, et les Dépôts en cours continuent de fonctionner.",
+                "L'éligibilité fait l'objet d'une auto-déclaration dans le portail de compte. Professional est activé dès l'envoi de la déclaration et reste gratuit tant que le Client demeure une Organisation éligible. La déclaration est renouvelée tous les douze (12) mois et mise à jour lorsque le Client cesse d'être éligible. Un seul Abonnement Professional gratuit est disponible par organisation et ses sociétés affiliées. Lorsqu'une déclaration expire ou est révoquée, le Compte revient au forfait Gratuit, et les Dépôts en cours continuent de fonctionner.",
                 "Rediacc peut contrôler la déclaration d'une organisation au plus une fois par période de douze (12) mois, moyennant un préavis écrit de quinze (15) jours, en demandant des documents raisonnables qui l'étayent. L'organisation peut répondre avant que Rediacc n'enregistre une conclusion. Le présent article ne transfère au Client aucune charge de la preuve que la loi fait peser sur Rediacc.",
                 "Si un contrôle établit qu'une organisation n'était pas une Organisation éligible, Rediacc peut révoquer l'Abonnement Professional gratuit et facturer le prix catalogue de Professional pour la période pendant laquelle l'organisation n'était pas éligible, dans la limite des vingt-quatre (24) mois précédant l'avis de contrôle, majoré des intérêts au taux légal. Les contrôles et la facturation rétroactive s'appliquent uniquement aux organisations et jamais à un consommateur. Une personne qui détient l'Abonnement Professional gratuit à des fins étrangères à son activité commerciale, industrielle, artisanale ou libérale est un consommateur, et ces contrôles et cette facturation rétroactive ne s'appliquent jamais à elle."
               ]

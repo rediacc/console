@@ -71,8 +71,8 @@
    disaster-recovery page still uses .pricing-hero above; this is deliberately
    not that. */
 .pricing-intro {
-  max-width: var(--container-xs);
-  margin: 0 auto var(--space-10);
+  max-width: var(--container-sm);
+  margin: 0 auto var(--space-6);
   text-align: center;
 }
 
@@ -577,42 +577,6 @@
   }
 }
 
-/* ROI Calculator CTA Banner */
-.roi-cta-section {
-  padding: var(--space-8) 0;
-}
-
-.roi-cta-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
-  padding: var(--space-6) var(--space-8);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-alt, var(--color-bg-secondary));
-}
-
-.roi-cta-text h3 {
-  font-size: var(--font-size-xl);
-  margin: 0 0 var(--space-2) 0;
-  color: var(--color-text-primary);
-}
-
-.roi-cta-text p {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
-}
-
-@media (max-width: 48rem) {
-  .roi-cta-banner {
-    flex-direction: column;
-    text-align: center;
-    padding: var(--space-6) var(--space-4);
-  }
-}
-
 /* Final CTA Section - Dark Gradient */
 .pricing-cta {
   padding: var(--space-16) var(--space-6);
@@ -709,83 +673,629 @@
   }
 }
 
-/* Comparison Table */
-.comparison-section {
-  padding: var(--space-12) 0;
+/* ===== The plan table (components/pricing/PricingPlanTable.astro) =====
+   One table for every plan. Rows align across columns because they ARE table rows; the
+   header rows (names, prices, actions; the fold's plan names) stick under the fixed nav on
+   wide screens. Under 48rem both tables show the two columns the picker names
+   (.pt[data-a] / .pt[data-b]) with each row's label on a full-width line above its two
+   values, so a phone never scrolls sideways and never breaks a word. */
+.pt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
 }
 
-.comparison-header {
-  max-width: 40rem;
-  margin: 0 auto var(--space-8);
-  text-align: center;
-}
-
-.comparison-header h2 {
-  font-size: var(--font-size-2xl);
-  margin-bottom: var(--space-3);
+.pt-table,
+.pt-fold-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
   color: var(--color-text);
 }
 
-.comparison-header p {
+.pt-table th,
+.pt-table td,
+.pt-fold-table th,
+.pt-fold-table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border-subtle);
+  line-height: var(--leading-normal);
+}
+
+.pt-table tbody th,
+.pt-fold-table tbody th {
+  font-weight: var(--font-weight-medium);
   color: var(--color-text-secondary);
-  line-height: 1.6;
+  width: 20%;
 }
 
-.comparison-table-wrapper {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  max-width: 72rem;
-  margin: 0 auto;
+/* The table is one surface, so the sticky header and the rows share a background. */
+.pt-table {
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
-.comparison-table {
+.pt-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.pt-groups th {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-secondary);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.pt-groups td {
+  border-bottom: 0;
+}
+
+/* The seam between the Free and the Paid group. */
+.pt-paid-start {
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.pt-head th,
+.pt-head td,
+.pt-fold-names th,
+.pt-fold-names td {
+  position: sticky;
+  top: var(--nav-top-offset);
+  z-index: var(--z-sticky);
+  background: var(--color-bg-alt);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pt-plan {
+  width: 16%;
+}
+
+.pt-name {
+  display: block;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.pt .pt-price {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+  /* Tall enough for the Professional column's four lines, so every button starts on one line. */
+  min-height: 7.5rem;
+  font-weight: var(--font-weight-normal);
+}
+
+.pt .pt-price .cf-price {
+  font-size: var(--font-size-2xl);
+}
+
+.pt-price-quoted {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.pt-cta {
+  display: block;
   width: 100%;
-  border-collapse: collapse;
+  padding-inline: var(--space-3);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  white-space: normal;
+}
+
+.pt-for td {
+  color: var(--color-text-secondary);
+}
+
+.pt-row-label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* Every row label reserves the icon slot at its logical start, so labels with and without a
+   hint line up. */
+.pt-icon-slot {
+  flex: 0 0 1rem;
+  display: inline-flex;
+  padding-top: 0.125rem;
+}
+
+/* The hint opens from the icon toward the line's end (the start-side icon would push a
+   centred tooltip off the screen), and a cell's icon opens toward the start. */
+.pt .pt-row-label .cf-feature-info::after {
+  inset-inline-start: 0;
+  transform: none;
+}
+
+.pt .pt-tip-end::after {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  transform: none;
+}
+
+/* Cells: marks and words. The check is the success role, the dash the muted-text role; both
+   paint with currentColor, so forced colors repaint them as text. */
+/* Both pricing toggles on one row, with no reserved space under them. */
+.pricing-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.pricing-toggles .billing-toggle-wrapper {
+  flex-direction: row;
+  margin: 0;
+}
+
+.pricing-toggles .billing-toggle {
+  margin: 0;
+}
+
+/* The savings note shows only while annual is chosen, so the row stays centred. */
+.pricing-toggles .billing-toggle-savings:not(.visible) {
+  display: none;
+}
+
+.pricing-toggles .pricing-vat-toggle {
+  margin: 0;
+}
+
+/* Ways to pay less: two equal cards with their actions on one line. */
+.pay-less {
+  padding: var(--space-12) 0 var(--space-6);
+}
+
+.pay-less h2 {
+  font-size: var(--font-size-2xl);
+  text-align: center;
+  margin: 0 0 var(--space-6);
+}
+
+.pay-less-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.pay-less-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-alt);
+}
+
+.pay-less-card h3 {
+  font-size: var(--font-size-lg);
+  margin: 0;
+}
+
+.pay-less-card p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.pay-less-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: auto;
+}
+
+.pay-less-link {
   font-size: var(--font-size-sm);
 }
 
-.comparison-table th,
-.comparison-table td {
-  padding: var(--space-3) var(--space-4);
-  text-align: center;
-  border-bottom: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+.pricing-cta-links {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-6);
+  margin: var(--space-6) 0 0;
+  font-size: var(--font-size-base);
 }
 
-.comparison-table thead th {
-  font-weight: 600;
-  color: var(--color-text);
-  background: var(--color-bg-alt, rgba(0, 0, 0, 0.02));
-  position: sticky;
-  top: 0;
+.pricing-cta-links a {
+  color: inherit;
+  text-decoration: underline;
 }
 
-/* Deliberately NOT `.metric-label`. That name belongs to the metrics bar in
-   public/styles/main.css:2119, which sets `text-transform: uppercase` and
-   `letter-spacing: .05em`; borrowing it rendered these row headers as
-   "DEDICATED ACCOUNT MANAGER" at 543px wide. */
-.comparison-table .comparison-row-label {
-  text-align: start;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-}
-
-.comparison-table tbody tr:hover {
-  background: var(--color-bg-alt, rgba(0, 0, 0, 0.02));
+/* The plan section opens tighter, so a phone's first screen reaches the picker and the prices. */
+.pricing-plans-section {
+  padding-top: calc(var(--nav-top-offset) + var(--space-6));
 }
 
 @media (max-width: 48rem) {
-  .comparison-table {
+  .pricing-plans-section {
+    padding-top: calc(var(--nav-top-offset) + var(--space-3));
+  }
+
+  .pricing-plans-section .pricing-intro {
+    padding-inline: var(--space-4);
+  }
+
+  .pricing-plans-section .pricing-intro h1 {
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--space-2);
+  }
+
+  .pricing-plans-section .pricing-intro p {
     font-size: var(--font-size-sm);
   }
 
-  .comparison-table th,
-  .comparison-table td {
-    padding: var(--space-2) var(--space-3);
+  .pay-less-cards {
+    grid-template-columns: 1fr;
   }
 
-  .comparison-table .comparison-row-label {
-    white-space: normal;
+  .pricing-toggles {
+    margin-bottom: var(--space-4);
+  }
+}
+
+.pt-mark {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.pt-mark-yes {
+  color: var(--color-success);
+}
+
+.pt-mark-no,
+.pt-muted {
+  color: var(--color-text-tertiary);
+}
+
+@media (forced-colors: active) {
+  .pt-mark-yes,
+  .pt-mark-no {
+    color: CanvasText;
+  }
+}
+
+/* A plan that gets several things shows one line each; the lines after the first are the
+   secondary detail. */
+.pt-line {
+  display: block;
+}
+
+.pt-line + .pt-line {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.pt-line .cf-feature-info {
+  display: inline-flex;
+  margin-inline-start: var(--space-1);
+  vertical-align: text-top;
+}
+
+.pt-part {
+  display: inline-block;
+}
+
+.pt-sep {
+  padding-inline: var(--space-1);
+  color: var(--color-text-tertiary);
+}
+
+/* Free Professional is a column of the fold and of the phone picker, never of the wide table. */
+.pt-table .pt-picker-only {
+  display: none;
+}
+
+.pt-notes {
+  display: grid;
+  grid-template-columns: 20% 32% 48%;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-top: calc(-1 * var(--space-3));
+}
+
+.pt-notes p {
+  margin: 0;
+  padding: 0 var(--space-4);
+}
+
+.pt-note-fair {
+  grid-column: 2;
+}
+
+.pt-note-license {
+  grid-column: 3;
+}
+
+.pt-note-license strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.pt-picker {
+  display: none;
+}
+
+.pt-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.pt-trust a {
+  color: var(--color-text-secondary);
+}
+
+.pt-trust li + li::before {
+  content: '·';
+  margin-inline-end: var(--space-6);
+  color: var(--color-text-tertiary);
+}
+
+.pt-qualify-link {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-brand-primary);
+}
+
+.pt-fold {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-alt);
+}
+
+.pt-fold summary {
+  cursor: pointer;
+  padding: var(--space-4) var(--space-6);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.pt-fold summary:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.pt-fold-body {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.pt-fold-names th {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  width: 13.33%;
+}
+
+/* Section headers: full-width tinted bands. */
+.pt-fold-section th {
+  padding-block: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  background: var(--color-bg-secondary);
+  border-bottom: 0;
+}
+
+/* Yes-or-no rows are denser, about 36 px. */
+.pt-row-mark > th,
+.pt-row-mark > td {
+  padding-block: var(--space-2);
+}
+
+.pt-fold-table tr[data-row]:hover > *,
+.pt-fold-table tr[data-row]:focus-within > * {
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+}
+
+@media (max-width: 64rem) {
+  .pt-table th,
+  .pt-table td,
+  .pt-fold-table th,
+  .pt-fold-table td {
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+/* Phones: the strips first, then the picker, then the two named columns. */
+@media (max-width: 48rem) {
+  .pt {
+    padding-inline: var(--space-3);
+  }
+
+  .pt-picker {
+    order: -1;
+    display: block;
+  }
+
+  /* While the fold is open the picker stays in view, so its two names head the fold's columns. */
+  .pt:has(.pt-fold[open]) .pt-picker {
+    position: sticky;
+    top: var(--nav-top-offset);
+    z-index: var(--z-sticky);
+    padding-block: var(--space-2);
+    background: var(--color-bg);
+  }
+
+  .pt-picker-title {
+    margin: 0 0 var(--space-2);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+  }
+
+  .pt-picker-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+  }
+
+  .pt-picker select {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-alt);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-sm);
+  }
+
+  .pt-diff {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    margin-top: var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+  }
+
+  /* Rows become two-column grids: the label on its own line, the two values below. */
+  .pt-table,
+  .pt-table thead,
+  .pt-table tbody,
+  .pt-fold-table,
+  .pt-fold-table tbody {
+    display: block;
+  }
+
+  .pt-table tr,
+  .pt-fold-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-3);
+    padding-inline: var(--space-3);
+  }
+
+  .pt-table th,
+  .pt-table td,
+  .pt-fold-table th,
+  .pt-fold-table td {
+    padding-inline: 0;
+    border-bottom: 0;
+  }
+
+  .pt-table tbody tr,
+  .pt-fold-table tbody tr[data-row] {
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding-bottom: var(--space-2);
+  }
+
+  .pt-table tbody th,
+  .pt-fold-table tbody th,
+  .pt-fold-section th {
+    grid-column: 1 / -1;
+    width: auto;
+    padding-bottom: 0;
+  }
+
+  .pt-fold-table tr.pt-fold-section {
+    padding-inline: 0;
+  }
+
+  .pt-fold-section th {
+    padding-inline: var(--space-3);
+  }
+
+  .pt-table tr.pt-groups,
+  .pt-table .pt-head-corner,
+  .pt-fold-table thead {
+    display: none;
+  }
+
+  .pt-head th,
+  .pt-head td {
+    position: static;
+    border-bottom: 0;
+  }
+
+  .pt-table tr.pt-head {
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-3);
+  }
+
+  .pt-paid-start {
+    border-inline-start: 0;
+  }
+
+  .pt-plan,
+  .pt-fold-names th {
+    width: auto;
+  }
+
+  .pt-table [data-col],
+  .pt-fold-table [data-col] {
+    display: none;
+  }
+
+  .pt[data-a='free'] [data-col='free'],
+  .pt[data-b='free'] [data-col='free'],
+  .pt[data-a='community'] [data-col='community'],
+  .pt[data-b='community'] [data-col='community'],
+  .pt[data-a='professionalFree'] [data-col='professionalFree'],
+  .pt[data-b='professionalFree'] [data-col='professionalFree'],
+  .pt[data-a='professional'] [data-col='professional'],
+  .pt[data-b='professional'] [data-col='professional'],
+  .pt[data-a='business'] [data-col='business'],
+  .pt[data-b='business'] [data-col='business'],
+  .pt[data-a='enterprise'] [data-col='enterprise'],
+  .pt[data-b='enterprise'] [data-col='enterprise'] {
+    display: block;
+  }
+
+  .pt[data-diff] tr[data-same],
+  .pt[data-diff] tbody[data-same] {
+    display: none;
+  }
+
+  .pt-name {
+    font-size: var(--font-size-base);
+  }
+
+  .pt .pt-price {
+    min-height: 0;
+  }
+
+  .pt .pt-price .cf-price {
+    font-size: var(--font-size-xl);
+  }
+
+  .pt-notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: 0;
+  }
+
+  .pt-notes p {
+    padding: 0;
+  }
+
+  .pt-fold summary {
+    padding: var(--space-4);
+  }
+
+  .pt-fold-body {
+    padding: 0 0 var(--space-2);
   }
 }
 
@@ -803,10 +1313,6 @@
 
 .cf-pricing-grid.three-up {
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-}
-
-.cf-pricing-grid.four-up {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
 /* Two-card layout (e.g., during the Design Partner Program when Community
@@ -829,8 +1335,7 @@
 }
 
 @media (min-width: 75rem) {
-  .cf-pricing-grid,
-  .cf-pricing-grid.four-up {
+  .cf-pricing-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

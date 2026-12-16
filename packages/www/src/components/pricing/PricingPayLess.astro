@@ -1,0 +1,72 @@
+---
+/**
+ * "Ways to pay less": the two programmes as one band of two equal cards (stacked on phones),
+ * after the plan table's fold. Free Professional is the PROFESSIONAL code on the free-eligible
+ * basis (PLAN-pricing-free-professional.md R1, R2); the Startup programme is its R3, applied for
+ * in the account portal. "Check if you qualify" scrolls to the calculator's eligibility field;
+ * because the calculator needs the estimate service, each card also links to the account's
+ * subscription page, where the eligibility form and the startup application live.
+ */
+import { ACCOUNT_PATH } from '../../config/constants';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import AccountLink from '../AccountLink.astro';
+import { formattersFor, freeProfessionalFacts } from './plan-table';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const T = 'pages.pricing.table';
+const fmt = formattersFor(lang);
+const freePro = freeProfessionalFacts();
+const qualifyBody = t(`${T}.qualify.body`, {
+  price: fmt.money(0),
+  users: fmt.number(freePro.users),
+  repositories: fmt.number(freePro.repositories),
+  setups: fmt.number(freePro.setups),
+  storage: t(`${T}.values.gb`, { n: fmt.number(freePro.storageGb) }),
+});
+const accountSubscription = `${ACCOUNT_PATH}subscription`;
+---
+
+<section class="pay-less section-light" id="pay-less">
+  <div class="container">
+    <h2>{t(`${T}.payLess.heading`)}</h2>
+    <div class="pay-less-cards">
+      <div class="pay-less-card" id="free-professional">
+        <h3>{t('pages.pricing.plans.professionalFree.name')}</h3>
+        <p>{qualifyBody}</p>
+        <div class="pay-less-actions">
+          <a href="#pc-eligibility" class="btn btn-primary" data-track="cta_click" data-track-label="pricing-pay-less" data-track-dest="professional-free">
+            {t(`${T}.qualify.cta`)}
+          </a>
+          <AccountLink
+            href={accountSubscription}
+            label={t(`${T}.payLess.accountLink`)}
+            className="pay-less-link"
+            trackEvent="cta_click"
+            trackLabel="pricing-pay-less"
+            trackDest="professional-free-account"
+          />
+        </div>
+      </div>
+      <div class="pay-less-card" id="startup-programme">
+        <h3>{t(`${T}.startup.heading`)}</h3>
+        <p>{t(`${T}.startup.body`)}</p>
+        <div class="pay-less-actions">
+          <AccountLink
+            href={accountSubscription}
+            label={t(`${T}.startup.cta`)}
+            className="btn btn-secondary"
+            trackEvent="cta_click"
+            trackLabel="pricing-pay-less"
+            trackDest="startup-programme"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,28 @@
+---
+/**
+ * A row label of the plan table with its optional hint. The info icon sits at the logical
+ * start of the label, in a slot every label reserves, so labels with and without an icon
+ * line up. The icon is keyboard-focusable, shows the hint as a tooltip on hover and focus,
+ * and points at the hint text with aria-describedby, so a screen reader reads the hint too.
+ */
+interface Props {
+  label: string;
+  tip?: string;
+  /** Unique per page: the id the icon's aria-describedby names. */
+  id: string;
+}
+
+const { label, tip, id } = Astro.props;
+---
+
+<span class="pt-row-label">
+  <span class="pt-icon-slot">
+    {tip && (
+      <span class="cf-feature-info" data-tooltip={tip} aria-label={label} aria-describedby={id} tabindex="0">i</span>
+    )}
+  </span>
+  <span>
+    {label}
+    {tip && <span id={id} class="sr-only">{tip}</span>}
+  </span>
+</span>

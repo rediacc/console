@@ -2,7 +2,7 @@
   "announcement": {
     "enabled": false,
     "link": "/account/",
-    "text": "Crea una cuenta Community gratis: repositorios de hasta 10 GB en una máquina."
+    "text": "Crea una cuenta gratis: repositorios de hasta 10 GB en una máquina."
   },
   "beforeAfter": {
     "after": {
@@ -348,7 +348,7 @@
       },
       "hero": {
         "title": "Política de uso aceptable",
-        "effectiveDate": "Fecha de entrada en vigor: 11 de noviembre de 2026"
+        "effectiveDate": "Fecha de entrada en vigor: 16 de diciembre de 2026"
       },
       "toc": {
         "title": "Índice"
@@ -492,7 +492,7 @@
         "title": "Empresa | Rediacc - Backups blindados contra ransomware"
       },
       "mission": {
-        "belief": "Community hace todo lo que los planes pagados: misma clonación btrfs, mismo cifrado LUKS, mismos backups bloqueados. Solo diferencia: límites inferiores. Sin restricciones, sin trucos.",
+        "belief": "El plan Gratis hace todo lo que hacen los planes de pago: la misma clonación btrfs, el mismo cifrado LUKS, las mismas copias de seguridad bloqueadas de una sola escritura. Solo cambian los límites. Sin funciones bloqueadas. Sin trucos.",
         "description": "Cada 47 días la IA borra bases de producción. Anualmente falla el 1,71% de discos. El 75% del ransomware busca backups. Te recuperamos en 60 segundos.",
         "title": "Nuestra misión: hacer que los desastres sean imposibles"
       },
@@ -828,7 +828,7 @@
         "heading": "Preguntas frecuentes",
         "items": [
           {
-            "answer": "No hay prueba de pago. La Evaluación de Recuperación y el Programa de Recuperación se acuerdan con Rediacc o con un socio y se facturan; el plan Community gratuito permite al equipo probar antes el producto.",
+            "answer": "No hay prueba de pago. La Evaluación de Recuperación y el Programa de Recuperación se acuerdan con Rediacc o con un socio y se facturan; el plan Gratis permite al equipo probar antes el producto.",
             "question": "¿Hay una prueba gratuita disponible?"
           },
           {
@@ -862,7 +862,7 @@
         "title": "Diseñado para operaciones reales de recuperación"
       },
       "meta": {
-        "description": "Elige el plan de recuperación ante desastres adecuado. Acceso gratuito incluido. Sin limitaciones de funciones.",
+        "description": "Elige el plan de recuperación ante desastres adecuado. Plan Gratis incluido. Sin funciones bloqueadas.",
         "keywords": "precios recuperación ante desastres, precios de respaldo, planes de continuidad del negocio, protección de infraestructura, recuperación de ransomware",
         "title": "Precios de Recuperación ante Desastres | Rediacc"
       },
@@ -927,7 +927,7 @@
         }
       },
       "trust": {
-        "items": ["Cifrado estándar AES-256", "SLA de tiempo de actividad del 99,99%"]
+        "items": ["Cifrado estándar AES-256", "Compromiso de disponibilidad del 99,5 %"]
       },
       "ui": {
         "contactUs": "Contáctanos",
@@ -1128,7 +1128,7 @@
           "id": "term",
           "title": "13. Duración y finalización",
           "content": [
-            "Esta Licencia se aplica durante el Plazo de la Suscripción. Cualquiera de las partes puede resolverla por un incumplimiento grave no subsanado en los treinta (30) días siguientes a la notificación por escrito. Al vencer o finalizar, el Cliente deja de utilizar el Software Licenciado, salvo que los Repositorios que ya estén en ejecución siguen funcionando con el nivel de funcionalidades del plan Community, y elimina los archivos de licencia cuando se le solicite."
+            "Esta Licencia se aplica durante el Plazo de la Suscripción. Cualquiera de las partes puede resolverla por un incumplimiento grave no subsanado en los treinta (30) días siguientes a la notificación por escrito. Al vencer o finalizar, el Cliente deja de utilizar el Software Licenciado, salvo que los Repositorios que ya estén en ejecución siguen funcionando con el nivel de funcionalidades del plan Gratis, y elimina los archivos de licencia cuando se le solicite."
           ]
         },
         "general": {
@@ -1174,7 +1174,7 @@
       "cardCta": "Leer la página",
       "bottomCta": {
         "title": "Cuéntanos qué exige tu sector",
-        "description": "Repasamos contigo tus máquinas, tus normas y un primer simulacro de restauración. O crea una cuenta Community gratis y prueba Rediacc en un servidor propio.",
+        "description": "Repasamos contigo tus máquinas, tus normas y un primer simulacro de restauración. O crea una cuenta gratis y prueba Rediacc en un servidor propio.",
         "primaryCta": "Crear cuenta gratis",
         "contact": {
           "label": "Planifica con nosotros tu primera instalación"
@@ -1693,6 +1693,7 @@
         },
         "problem": {
           "description": "Un asistente de programación con IA puede escribir, probar y depurar código por su cuenta. Para desplegar o revisar infraestructura suele toparse con un muro: paneles que exigen un navegador, flujos de inicio de sesión pensados para personas y respuestas difíciles de analizar.",
+          "statCallouts": [],
           "timeline": {
             "newLabel": "Con Rediacc",
             "newSteps": ["rdc repo up", "JSON", "Listo"],
@@ -1945,7 +1946,7 @@
           },
           "freeToLeave": {
             "heading": "Si dejas de pagar, tus aplicaciones siguen funcionando",
-            "body": "Si cancelas un plan de pago, sus funciones siguen hasta el final del periodo de facturación y luego la cuenta vuelve al plan Community gratuito. Los repositorios siguen funcionando todo el tiempo."
+            "body": "Si cancelas un plan de pago, sus funciones siguen hasta el final del periodo de facturación y luego la cuenta vuelve al plan Gratis. Los repositorios siguen funcionando todo el tiempo."
           },
           "deleteWaits": {
             "heading": "Una copia borrada espera 7 días, y te enteras en una hora",
@@ -2480,7 +2481,7 @@
           "working": "Preparando el presupuesto"
         },
         "result": {
-          "custom": "Personalizado: crea un presupuesto más abajo",
+          "custom": "Enterprise: crea un presupuesto más abajo",
           "customEstimate": "Unos {{price}} al año a precio de lista",
           "error": "La estimación no está disponible ahora. Inténtalo de nuevo en un momento.",
           "free": "Gratis",
@@ -2501,90 +2502,258 @@
           "FREE": "Licencia gratuita"
         }
       },
-      "comparison": {
-        "allPlansInclude": "Todos los planes incluyen: restauraciones de snapshots, protección continua de datos, almacenamiento georredundante, cifrado LUKS, registros de auditoría, acceso por roles, programación manual y automática, y la API de integraciones.",
-        "heading": "Compara los planes al detalle",
-        "included": "Incluido",
-        "notIncluded": "No incluido",
-        "rows": [
-          {
-            "business": true,
-            "enterprise": true,
-            "label": "Account manager dedicado",
-            "professional": false
-          },
-          {
-            "business": true,
-            "enterprise": true,
-            "label": "Soporte telefónico",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Soporte 24/7/365",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Escalación ejecutiva",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Auditorías de seguridad",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Flujos de trabajo personalizados",
-            "professional": false
-          },
-          {
-            "label": "Funciona en tus instalaciones sin internet; cada 6 o 12 meses se introduce a mano un archivo de licencia firmado",
-            "professional": false,
-            "business": true,
-            "enterprise": true
+      "table": {
+        "caption": "Comparativa de planes de Rediacc: máquinas, repositorios, tamaño de repositorio, configuraciones de servidor, usuarios y copias de seguridad alojadas",
+        "groups": {
+          "free": "Gratis",
+          "paid": "De pago",
+          "qualify": "Si cumples los requisitos"
+        },
+        "planHeader": "Planes",
+        "bestForLabel": "Ideal para",
+        "bestFor": {
+          "free": "Probar Rediacc en una máquina, sin registrarte",
+          "community": "Una persona con pocos repositorios y su propio almacenamiento de copias",
+          "professionalFree": "Particulares, educación, código abierto, uso no comercial y organizaciones pequeñas",
+          "professional": "Equipos pequeños con unas pocas máquinas en producción",
+          "business": "Equipos en crecimiento que necesitan repositorios más grandes, más máquinas e inicio de sesión único obligatorio",
+          "enterprise": "{{n}} o más máquinas, contratado a través de un partner certificado"
+        },
+        "priceNote": {
+          "free": "{{name}}, se renueva cada {{hours}} horas",
+          "community": "Plan {{name}}, sin datos de pago",
+          "professionalFree": "Si cumples los requisitos: 12 meses, renovable"
+        },
+        "enterprisePrice": "Presupuesto a través de un partner",
+        "cta": {
+          "free": "Instala la CLI",
+          "paid": "Elegir {{plan}}"
+        },
+        "licenseDefinition": "Las licencias quedan libres {{hours}} horas después de la última configuración de una máquina, así que una licencia cubre muchas máquinas con el tiempo.",
+        "example": "Ejemplo: {{licenses}} licencias Professional = {{repositories}} repositorios y {{setups}} configuraciones al mes.",
+        "fairUse": {
+          "line": "Uso razonable: {{n}} licencias gratuitas nuevas por red cada {{hours}} horas",
+          "tip": "Una red es una dirección IPv4 o un bloque /64 de IPv6. Las renovaciones no cuentan, y una licencia gratuita se renueva sin límite."
+        },
+        "allPlansInclude": "Todos los planes incluyen repositorios cifrados, copias instantáneas de sistemas en marcha y restauraciones desde snapshots.",
+        "qualify": {
+          "body": "{{price}} para particulares, educación, código abierto, uso no comercial y organizaciones con menos de 50 empleados y menos de 500 mil USD entre ingresos y financiación en los últimos 12 meses (excepto administraciones públicas): {{users}} usuarios, {{repositories}} repositorios, {{setups}} configuraciones al mes, {{storage}} de copias alojadas; 12 meses, renovable.",
+          "cta": "Comprueba si cumples los requisitos",
+          "short": "Gratis si cumples los requisitos"
+        },
+        "startup": {
+          "heading": "Programa para startups",
+          "body": "Empresas de menos de 5 años que han captado hasta 5 millones de USD: 50 % de descuento en Professional o Business durante 24 meses, y después a precio de lista. Una persona revisa cada solicitud.",
+          "cta": "Solicitar"
+        },
+        "picker": {
+          "title": "Compara dos planes",
+          "first": "Primer plan",
+          "second": "Segundo plan",
+          "diffOnly": "Mostrar solo las diferencias"
+        },
+        "fold": {
+          "summary": "Compara todos los límites y funciones",
+          "caption": "Todos los límites y funciones por plan",
+          "sections": {
+            "usage": "Uso",
+            "backup": "Copias de seguridad",
+            "access": "Inicio de sesión y acceso",
+            "console": "Consola e IA",
+            "service": "Servicio y licencias"
           }
-        ]
+        },
+        "rows": {
+          "machines": {
+            "label": "Máquinas configurando servidores a la vez",
+            "tip": "Una licencia solo está en uso mientras su máquina crea o copia un servidor, y queda libre {{hours}} horas después. Los servidores en marcha nunca ocupan ninguna."
+          },
+          "repositories": {
+            "label": "Repositorios",
+            "tip": "Cuántos repositorios originales cubre el plan. Los forks y las copias son gratis y nunca cuentan."
+          },
+          "repoSize": {
+            "label": "Repositorio más grande",
+            "tip": "El mayor repositorio individual que admite el plan. Para más datos, hace falta un plan superior."
+          },
+          "setups": {
+            "label": "Configuraciones de servidor al mes",
+            "tip": "Cuántos servidores se pueden crear o copiar cada mes. Cada servidor nuevo o copiado cuenta una vez."
+          },
+          "users": {
+            "label": "Usuarios",
+            "tip": "Cuántas personas pueden iniciar sesión en la cuenta y trabajar juntas en ella."
+          },
+          "cpus": {
+            "label": "CPU por máquina",
+            "tip": "La máquina más grande que cubre el plan, contada en CPU lógicas tal como las indica el sistema operativo."
+          },
+          "passes": {
+            "label": "Pases para máquinas grandes",
+            "tip": "Cubre una máquina más grande sin pasar a un plan superior. Hasta {{perMachine}} pases en cada una de {{machines}} máquinas."
+          },
+          "forensics": {
+            "label": "Almacenamiento de capturas forenses",
+            "tip": "Espacio para datos de capturas de seguridad, que se conservan para investigar un incidente a posteriori."
+          },
+          "retention": {
+            "label": "Snapshots de copias conservados",
+            "tip": "El máximo de snapshots que puede conservar una programación de copias, por antigüedad. Más historial significa puntos de restauración más antiguos."
+          },
+          "offline": {
+            "label": "Validez del archivo de licencia (sin conexión)",
+            "tip": "Para sitios sin internet: el servidor de licencias funciona en tus instalaciones y se renueva con un archivo firmado que se introduce a mano."
+          },
+          "auditLog": {
+            "label": "Registro de auditoría",
+            "tip": "Un registro de quién hizo qué en la cuenta, para revisiones y cumplimiento normativo."
+          },
+          "orgSso": {
+            "label": "Inicio de sesión único (SSO) para la organización",
+            "tip": "Los miembros del equipo inician sesión con el proveedor de identidad de la empresa (OIDC) en lugar de contraseñas separadas."
+          },
+          "domainsJit": {
+            "label": "Dominios verificados y aprovisionamiento just-in-time",
+            "tip": "Verifica los dominios de la empresa para que los compañeros se unan a la organización automáticamente al iniciar sesión por primera vez."
+          },
+          "ssoDirectory": {
+            "label": "SSO obligatorio y sincronización de directorio",
+            "tip": "Hace obligatorio el inicio de sesión de empresa y mantiene miembros y equipos sincronizados con el directorio de la empresa."
+          },
+          "backupStorage": {
+            "label": "Almacenamiento de copias",
+            "tip": "Dónde van las copias de seguridad. Todas las cuentas pueden usar su propio almacenamiento compatible con S3; los planes de pago incluyen además almacenamiento alojado por Rediacc."
+          },
+          "destinations": {
+            "label": "Destinos de copia",
+            "tip": "Cuántas ubicaciones de copia puede registrar la cuenta, incluida la integrada. Los buckets propios nunca se miden."
+          },
+          "window": {
+            "label": "Conserva todos los snapshots de los últimos",
+            "tip": "Se conservan todos los snapshots de este periodo reciente, así que puedes restaurar a cualquier punto dentro de él."
+          },
+          "console": {
+            "label": "Consola en el navegador y chat de IA (alojados)",
+            "tip": "Ejecuta comandos rdc y el chat de IA desde el navegador, en un contenedor alojado por Rediacc. Es independiente de la cuenta web gratuita."
+          },
+          "agents": {
+            "label": "Agentes de IA (MCP)",
+            "tip": "Permite que agentes de IA operen Rediacc. El servidor alojado sigue el plan de la consola; el rdc mcp local funciona en todos los planes."
+          },
+          "ai": {
+            "label": "Modelos de IA para la consola",
+            "tip": "El chat de la consola usa tu propia clave de proveedor de IA en todos los planes con consola; Business y Enterprise también pueden comprar créditos prepago de Rediacc."
+          },
+          "sla": {
+            "label": "Compromiso de disponibilidad",
+            "tip": "Un compromiso de disponibilidad mensual del 99.5 % para el portal de cuentas y la API en los planes de pago, con créditos de servicio si no se cumple. La consola alojada y las copias de seguridad alojadas se ofrecen sin garantía, con el máximo esfuerzo."
+          },
+          "grace": {
+            "label": "Si una suscripción caduca",
+            "tip": "Los servidores en marcha siguen funcionando. Una factura impagada vence en {{due}} días; {{grace}} días después, la cuenta continúa en el plan Gratis."
+          }
+        },
+        "values": {
+          "perLicense": "{{value}} por licencia",
+          "range": "De {{min}} a {{max}}",
+          "atLeast": "{{n}} o más",
+          "gb": "{{n}} GB",
+          "tb": "{{n}} TB",
+          "unlimited": "Sin límite",
+          "quoted": "Según tu presupuesto",
+          "included": "Incluido",
+          "notIncluded": "No incluido",
+          "ownStorage": "Tu propio almacenamiento",
+          "freeMachines": "Cualquier máquina, hasta {{perMachine}} licencias gratuitas cada una",
+          "freeRepositories": "Hasta {{n}} por máquina",
+          "fairUse": "Con uso razonable",
+          "noAccountNeeded": "No requiere cuenta",
+          "notNeeded": "No hace falta, sin límite de CPU",
+          "pass": "+{{cpus}} CPU por pase",
+          "retention": {
+            "latest": "recientes",
+            "daily": "diarios",
+            "weekly": "semanales",
+            "monthly": "mensuales",
+            "yearly": "anuales",
+            "unlimitedLatest": "Recientes ilimitados",
+            "keepAll": "O conservar todos, según el almacenamiento"
+          },
+          "freeRepositoriesTip": "Una licencia gratuita por repositorio, de {{gb}} GB cada uno.",
+          "days": "{{days}} días",
+          "hosted": "{{size}} alojados",
+          "notApplicable": "No aplica",
+          "localOnly": "Solo almacenamiento local",
+          "defaultDays": "{{days}} días por defecto",
+          "hours": "{{n}} horas",
+          "minutesPerDay": "{{n}} minutos al día",
+          "noTimeLimit": "Sin límite de tiempo",
+          "container": "Contenedor de {{vcpu}} vCPU y {{gib}} GiB",
+          "hostedAgents": "Alojado: {{value}}",
+          "localMcp": "rdc mcp local",
+          "ownKey": "Tu propia clave de IA",
+          "credits": "Créditos de IA de Rediacc, prepago",
+          "uptime": "{{percent}} % de disponibilidad",
+          "serviceCredits": "Créditos de servicio si no se cumple",
+          "passPrice": "{{monthly}}/mes o {{annual}}/año",
+          "containerUpTo": "Contenedor de hasta {{vcpu}} vCPU y {{gib}} GiB",
+          "unpaidGrace": "Plan Gratis {{days}} días después de un vencimiento impagado",
+          "eligibilityEnds": "Plan Gratis al dejar de cumplir los requisitos",
+          "restoreDays": "Copias de seguridad alojadas restaurables durante {{days}} días"
+        },
+        "bestForTip": "A quién se adapta mejor cada plan. Cualquiera puede elegir el plan cuyos límites le encajen.",
+        "trustLine": {
+          "noLicense": "Los servidores en marcha nunca necesitan licencia",
+          "cancel": "Cancela el plan mensual cuando quieras",
+          "keepRunning": "Tus apps siguen funcionando si dejas de pagar"
+        },
+        "payLess": {
+          "heading": "Formas de pagar menos",
+          "accountLink": "O compruébalo en tu cuenta"
+        }
       },
       "faq": {
         "heading": "Preguntas frecuentes",
         "items": [
           {
-            "answer": "Sí. Rediacc se ejecuta en cualquier servidor Linux con soporte para btrfs (un sistema de almacenamiento de código abierto integrado en Linux). Servidores físicos, máquinas virtuales y servidores en la nube (AWS, Azure, GCP, Hetzner, OVH, etc.) están todos soportados.",
-            "question": "¿Se ejecuta Rediacc en mis propios servidores?"
+            "answer": "No hace falta ninguna prueba para empezar. La Licencia gratuita no requiere cuenta, el plan Gratis no pide datos de pago y Professional es gratis si cumples los requisitos. Un partner de Rediacc también puede emitir una prueba de Enterprise de 30 días.",
+            "question": "¿Hay una prueba gratuita?"
           },
           {
-            "answer": "Cada servidor físico o virtual donde está instalado Rediacc cuenta como una máquina. Las copias instantáneas hechas en esas máquinas no se cuentan aparte. Cada licencia flotante cubre una máquina que aprovisiona en un momento dado: Professional vende de 1 a 5 licencias y Business de 1 a 39. Operar 40 o más máquinas, incluido cada nodo de un clúster, es una configuración personalizada que se vende a través de nuestros partners, y el número de licencias se acuerda al hacer el pedido.",
+            "answer": "Los planes de pago se facturan mensual o anualmente; la facturación mensual cuesta un 15 % más que la anual. Una mejora surte efecto de inmediato y se factura: la factura vence dos semanas después de su emisión y, si sigue sin pagarse una semana más, el plan vuelve al nivel gratuito. Los precios no incluyen el IVA, que se añade según los datos de facturación; una empresa con un número de IVA de la UE válido fuera de Estonia no lo paga. Los cambios a un plan inferior se aplican al inicio del siguiente ciclo de facturación, sin penalizaciones ni cargos. Enterprise lo factura el partner.",
+            "question": "¿Cómo funciona la facturación?"
+          },
+          {
+            "answer": "Si cancelas un plan de pago, sus funciones siguen hasta el final del periodo de facturación y luego la cuenta pasa al plan Gratis, o a Professional gratuito mientras sigas cumpliendo los requisitos. Los repositorios siguen funcionando todo el tiempo. Las copias de seguridad alojadas dejan de hacer copias nuevas y se pueden restaurar y descargar durante 30 días, con correos de aviso, antes de eliminarse.",
+            "question": "¿Qué pasa si cancelo?"
+          },
+          {
+            "answer": "Cada servidor físico o virtual donde está instalado Rediacc cuenta como una máquina, y las copias instantáneas hechas en él no se cuentan aparte. Una licencia solo está en uso mientras una máquina crea o copia un servidor, y queda libre 5 horas después de su última configuración, así que una licencia cubre muchas máquinas con el tiempo; los servidores en marcha nunca necesitan una. Professional vende de 1 a 5 licencias y Business de 1 a 39. Operar 40 o más máquinas, incluido cada nodo de un clúster, corresponde a Enterprise, que se vende a través de nuestros partners, y el número de licencias se acuerda al hacer el pedido.",
             "question": "¿Cómo se cuentan las máquinas?"
           },
           {
-            "answer": "Cada máquina de un clúster usa una licencia, igual que un servidor independiente, desde el momento en que se le asigna la primera aplicación con sus datos. Montar el clúster no consume ninguna. Los clústeres no son de autoservicio: se venden a través de nuestros socios en el plan Custom.",
+            "answer": "Cada máquina de un clúster usa una licencia, igual que un servidor independiente, desde el momento en que se le asigna la primera aplicación con sus datos. Montar el clúster no consume ninguna. Los clústeres no son de autoservicio: se venden a través de nuestros socios en el plan Enterprise.",
             "question": "¿Cómo se cuentan las máquinas en un clúster?"
-          },
-          {
-            "answer": "Sí. El servidor de cuentas y licencias de Rediacc, que emite las licencias que usan tus máquinas, puede funcionar por completo en tus instalaciones sin conexión a internet. Se renueva con un archivo de licencia firmado que se introduce a mano. Una renovación dura hasta 180 días en Business y hasta 365 días en Custom, es decir, una o dos veces al año con facturación anual; en Professional dura hasta 120 días.",
-            "question": "¿Puede Rediacc funcionar sin conexión a internet?"
           },
           {
             "answer": "Enterprise se diseña a medida y se vende a través de nuestros socios. Las condiciones son negociables, las cargas de trabajo se reparten entre varias máquinas e incluye espacio de servidor dedicado, una promesa de recuperación personalizada y soporte 24/7/365. Además, revisiones de seguridad y simulacros periódicos.",
             "question": "¿Qué incluye Enterprise?"
           },
           {
-            "answer": "No hay prueba de un plan de pago. El plan Community es gratuito y no pide datos de pago, y un socio de Rediacc puede emitir una licencia de evaluación con plazo limitado para un plan superior.",
-            "question": "¿Hay una prueba gratuita?"
+            "question": "¿Qué diferencia hay entre Professional gratuito y el programa para startups?",
+            "answer": "Professional gratuito no cuesta nada. Está pensado para particulares, educación, código abierto, uso no comercial y organizaciones con menos de 50 empleados y menos de 500 mil USD entre ingresos y financiación en los últimos 12 meses (excepto administraciones públicas). Los requisitos se declaran uno mismo, se activa al instante, se renueva cada 12 meses y el plan tiene sus propios límites: 10 usuarios, 25 repositorios, 500 configuraciones al mes y 25 GB de copias de seguridad alojadas. El programa para startups es para empresas de menos de 5 años que han captado hasta 5 millones de USD: 50 % de descuento en Professional o Business de pago, con todos sus límites, durante 24 meses, y después a precio de lista. Una persona revisa cada solicitud."
           },
           {
-            "question": "¿Cómo funciona la facturación?",
-            "answer": "Los dos planes de pago se facturan mensual o anualmente, y la facturación anual ahorra un 15 %. Puedes cambiar de plan en cualquier momento: las mejoras surten efecto de inmediato, los cambios a un plan inferior se aplican al inicio del siguiente ciclo de facturación y no hay penalizaciones ni cargos. Aceptamos las principales tarjetas de crédito (Visa, MasterCard, American Express), y los planes Enterprise se pueden facturar."
+            "question": "¿Qué pasa al terminar los 24 meses del programa para startups?",
+            "answer": "El descuento termina y el plan continúa a precio de lista. Antes de la primera factura a precio de lista recibirás un aviso del cambio con el nuevo precio, y hasta entonces puedes cambiar o cancelar el plan."
           },
           {
-            "question": "¿Qué pasa si cancelo?",
-            "answer": "Si cancelas un plan de pago, sus funciones siguen hasta el final del periodo de facturación y luego la cuenta vuelve al plan Community gratuito. Los repositorios siguen funcionando todo el tiempo."
+            "question": "¿Puede Rediacc funcionar sin conexión a internet?",
+            "answer": "Sí. El servidor de cuentas y licencias de Rediacc, que emite las licencias que usan tus máquinas, puede funcionar por completo en tus instalaciones sin conexión a internet. Se renueva con un archivo de licencia firmado que se introduce a mano. Una renovación dura hasta 180 días en Business y hasta 365 días en Enterprise, es decir, una o dos veces al año con facturación anual; en Professional dura hasta 120 días."
+          },
+          {
+            "question": "¿Se ejecuta Rediacc en mis propios servidores?",
+            "answer": "Sí. Rediacc se ejecuta en cualquier servidor Linux con soporte para btrfs (un sistema de almacenamiento de código abierto integrado en Linux). Servidores físicos, máquinas virtuales y servidores en la nube (AWS, Azure, GCP, Hetzner, OVH, etc.) están todos soportados."
           }
         ]
       },
@@ -2596,40 +2765,42 @@
         "description": "Instala en 5 minutos. Crea una cuenta gratuita para empezar.",
         "heading": "Protege tu infraestructura"
       },
-      "freeLicense": {
-        "cta": "Instalar Rediacc",
-        "description": "Cualquier máquina puede obtener una licencia gratuita para un repositorio sin registrarse: hasta 3 GB, válida durante 48 horas y renovable gratis tantas veces como haga falta. Cuando vence, los repositorios en marcha siguen funcionando. No incluye copias de seguridad alojadas. Con una cuenta gratuita se pasa a Community: repositorios de hasta 10 GB, 100 emisiones de licencia al mes y 10 GB de copias de seguridad alojadas. Los planes de pago llegan más lejos.",
-        "heading": "Pruébalo sin cuenta"
-      },
       "hero": {
-        "subtitle": "Elige el plan que se ajuste a tu equipo. Precios transparentes, sin sorpresas, cancela cuando quieras.",
-        "title": "Diseñado para operaciones reales"
+        "subtitle": "Dos niveles gratuitos. Planes de pago desde {{price}} por licencia al mes, IVA no incluido. Una licencia es una máquina creando o copiando servidores a la vez; los servidores en marcha nunca necesitan una.",
+        "title": "Precios de Rediacc"
       },
       "meta": {
-        "description": "Elige el plan que se ajuste a tu equipo. Empieza gratis con Community; los planes de pago se facturan. Sin cargos ocultos.",
+        "description": "Empieza gratis sin cuenta o con una cuenta gratuita. Professional es gratis si cumples los requisitos, y los planes de pago se facturan. Sin cargos ocultos.",
         "keywords": "precios, automatización de infraestructura, planes DevOps, ejecución de tareas",
         "title": "Precios | Diseñado para operaciones reales"
       },
       "partnerStrip": {
-        "cta": "Buscar un partner",
-        "description": "Los partners certificados fijan sus propios precios y pueden ofrecer otros más bajos.",
-        "heading": "Compra a través de un partner certificado"
+        "cta": "Buscar un partner"
       },
       "plans": {
         "business": {
-          "description": "Repositorios más grandes, gestión avanzada y promesa de restauración en 4 horas.",
+          "description": "Repositorios más grandes, hasta 39 licencias, inicio de sesión único obligatorio y una consola alojada más potente.",
           "name": "Business"
         },
         "enterprise": {
           "description": "40 o más licencias flotantes, vendidas a través de partners con sus propios precios y condiciones.",
-          "name": "Personalizado"
+          "name": "Enterprise"
+        },
+        "community": {
+          "name": "Gratis",
+          "short": "Cuenta gratuita"
+        },
+        "professionalFree": {
+          "name": "Professional, gratis si cumples los requisitos",
+          "short": "Professional · gratis"
         },
         "free": {
           "description": "Un repositorio sin cuenta, para probar Rediacc.",
-          "name": "Gratis"
+          "short": "Sin cuenta",
+          "name": "Licencia gratuita"
         },
         "professional": {
-          "description": "Automatización y programación para una pequeña flota de máquinas.",
+          "description": "Copias de seguridad alojadas, inicio de sesión único de empresa y hasta 5 licencias para equipos pequeños.",
           "name": "Professional"
         }
       },
@@ -2682,17 +2853,9 @@
             }
           ]
         },
-        "cta": {
-          "description": "Cada proyecto se adapta a tu infraestructura. Contáctanos y diseñaremos la solución perfecta juntos.",
-          "heading": "¿Necesitas asistencia profesional?"
-        },
         "header": {
           "title": "Servicios profesionales"
         }
-      },
-      "roiCta": {
-        "description": "Usa la calculadora de ROI para ver cuánto ahorras con Rediacc.",
-        "heading": "¿Sin saber qué plan elegir?"
       },
       "technicalSummary": {
         "metrics": [
@@ -2760,7 +2923,7 @@
       },
       "trustSection": {
         "corporateGuarantee": "Si Rediacc no es lo que buscas, te ayudaremos con la migración de regreso.",
-        "heading": "Sin ataduras. Nunca.",
+        "heading": "Qué pasa si dejas de pagar",
         "rows": [
           {
             "description": "Iniciar, parar y eliminar siempre funcionan, incluso años después de que termines tu suscripción. Tus datos siempre serán accesibles en tus máquinas.",
@@ -2771,45 +2934,30 @@
             "title": "Acceso completo a todas tus herramientas"
           },
           {
-            "description": "Necesitas un plan activo para crear servidores nuevos o copiar los que ya tienes. Cambiar el tamaño y ampliar tus servidores siguen funcionando 60 días después de que caduque tu plan. Pero ejecutarlos es para siempre.",
+            "description": "Necesitas un plan activo para crear servidores nuevos o copiar los existentes. Redimensionar y ampliar siguen funcionando 60 días después de que termine un plan; iniciar, detener y eliminar funcionan siempre.",
             "title": "Solo los nuevos repositorios necesitan suscripción"
-          },
-          {
-            "description": "Cuando termina tu suscripción, cambiar el tamaño y ampliar siguen funcionando 60 días más. Iniciar, detener y eliminar no se ven afectados: funcionan para siempre.",
-            "title": "60 días de gracia para escalar"
-          },
-          {
-            "description": "Una licencia flotante solo se usa para crear o copiar un servidor. El trabajo normal nunca ocupa una licencia. Las licencias se liberan tras 5 horas sin actividad, así que una sola licencia flotante cubre muchas máquinas con el tiempo. Compras licencias para las máquinas que aprovisionan a la vez, no una por cada máquina que tengas.",
-            "title": "Pagas las licencias en uso, no cada máquina."
           },
           {
             "description": "Cada licencia está vinculada a la máquina para la que se configuró. Cuando tu proveedor migra tu VM a otro servidor, la identidad de la máquina cambia, pero tus licencias siguen funcionando 40 días. El siguiente check-in se vincula automáticamente a la nueva máquina. Sin inactividad, sin procedimientos manuales.",
             "title": "40 días de margen si cambia tu hardware"
           }
         ],
-        "subtitle": "Las licencias de Rediacc están diseñadas para evitar el bloqueo de proveedor. Así es cómo funciona en la práctica."
+        "subtitle": "Dejar de pagar nunca deja tirado un sistema en marcha. Esto es lo que sigue funcionando."
       },
       "ui": {
         "billingToggle": {
           "annual": "Anual",
-          "annualSavings": "Ahorra 15%",
+          "annualSavings": "Ahorra {{percent}}%",
           "ariaLabel": "Período de facturación",
           "monthly": "Mensual"
         },
         "contactUs": "Precio personalizado",
-        "contactUsSub": "Según tu configuración",
         "cta": {
           "enterprise": {
             "primary": "Crea tu presupuesto"
-          },
-          "free": {
-            "primary": "Instalar gratis"
           }
         },
-        "eligibleNote": "Gratis si cumples los requisitos. Compruébalo abajo.",
-        "freePrice": "Gratis",
-        "freePriceSub": "Sin registro",
-        "perLicense": "por licencia flotante",
+        "perLicense": "por licencia",
         "startTrial": "Comienza prueba gratuita de 14 días",
         "taxDisclaimer": "Precios en USD, sin incluir impuestos aplicables.",
         "vat": {
@@ -2932,7 +3080,7 @@
               "title": "2.7 Registros de aceptación",
               "content": [
                 "Cuando se aceptan las Condiciones del servicio, conservamos un registro de la aceptación como prueba del contrato: el documento y su versión, la suma de verificación del texto aceptado, el texto exacto del consentimiento mostrado y su idioma, el método utilizado (casilla del portal, pago, pregunta de la CLI o indicador de la CLI en modo desatendido) y la fecha y hora. En el caso de una cuenta, el registro incluye además la dirección IP y el agente de usuario de la solicitud y, en el caso de un pago, el identificador de la sesión de pago.",
-                "Cuando se acepta una Licencia gratuita sin cuenta, el registro contiene el identificador basado en la máquina que la licencia ya utiliza, es decir, un hash con clave del identificador de la máquina cliente y la versión de la CLI, y no incluye ninguna dirección IP ni otros datos de red.",
+                "Cuando se acepta una Licencia gratuita sin cuenta, el registro contiene el identificador basado en la máquina que la licencia ya utiliza, un hash con clave del identificador de la máquina cliente y la versión de la CLI, y ninguna dirección IP ni otros datos de red.",
                 "Las bases jurídicas son la ejecución del contrato (artículo 6, apartado 1, letra b, del RGPD) y el cumplimiento de nuestras obligaciones legales y la formulación, el ejercicio o la defensa de reclamaciones (artículo 6, apartado 1, letras c y f, del RGPD)."
               ]
             },
@@ -2959,7 +3107,7 @@
             },
             "freeLicenseData": {
               "content": [
-                "Cuando una máquina solicita una licencia gratuita sin cuenta, almacenamos un hash con clave de la dirección IP solicitante (la dirección IPv4 completa o el prefijo /64 de una dirección IPv6), nunca la dirección en sí, y solo en el contador de cada dirección, donde se elimina a las 72 horas. El registro de la licencia contiene los identificadores de máquina y de repositorio que incluye la solicitud y ningún dato de IP. La base jurídica es nuestro interés legítimo en evitar el abuso de un servicio gratuito."
+                "Cuando una máquina solicita una Licencia gratuita sin cuenta, almacenamos un hash con clave de la dirección IP solicitante (la dirección IPv4 completa o el prefijo /64 de una dirección IPv6), nunca la dirección en sí, y solo en el contador de cada dirección, donde se elimina a las 72 horas. El registro de la licencia contiene los identificadores de máquina y de repositorio que incluye la solicitud y ningún dato de IP. La base jurídica es nuestro interés legítimo en evitar el abuso de un servicio gratuito."
               ],
               "title": "2.6 Solicitudes de licencia gratuita"
             }
@@ -3096,12 +3244,14 @@
           "subsections": {
             "annualSubscriptions": {
               "content": [
-                "Las suscripciones anuales pueden cancelarse en cualquier momento. Sin reembolso parcial excepto en la ventana de 14 días."
+                "Las suscripciones anuales pueden cancelarse en cualquier momento. Tras la cancelación, conserva el acceso hasta el final de su periodo de facturación actual y, después, su cuenta vuelve al plan Gratis. No se emiten reembolsos parciales por los meses restantes de una suscripción anual."
               ],
               "title": "2.3 Suscripciones anuales"
             },
             "freeTier": {
-              "content": ["El nivel Community es gratuito para siempre."],
+              "content": [
+                "El plan Gratis no tiene ningún coste ni requiere datos de pago, por lo que no procede ningún reembolso. Es el plan al que vuelve su cuenta cuando termina una prueba o una suscripción de pago."
+              ],
               "title": "2.1 Nivel gratuito"
             },
             "paidTiers": {
@@ -3110,7 +3260,7 @@
                 "Sin embargo, ofrecemos reembolsos en las siguientes circunstancias:"
               ],
               "items": [
-                "<strong>Facturación por adelantado:</strong> Professional y Business se facturan mensual o anualmente por adelantado. El plan Community gratuito no requiere pago, así que un equipo puede probar el producto antes de comprar.",
+                "<strong>Facturación por adelantado:</strong> Professional y Business se facturan mensual o anualmente por adelantado. El plan Gratis no requiere pago, así que un equipo puede probar el producto antes de comprar.",
                 "<strong>Interrupción del servicio:</strong> Crédito prorrateado por interrupciones prolongadas (más de 48 horas)",
                 "<strong>Errores de facturación:</strong> Reembolso completo por cargos incorrectos"
               ],
@@ -3905,7 +4055,7 @@
           },
           "licenseByHand": {
             "heading": "La licencia se renueva con un archivo llevado a mano",
-            "body": "Un archivo de renovación firmado llega al portal de Rediacc por USB o correo cifrado, y el nuevo certificado vuelve por la misma vía mientras el servidor sigue emitiendo licencias. Una renovación dura hasta 180 días en Business y 365 días en Custom."
+            "body": "Un archivo de renovación firmado llega al portal de Rediacc por USB o correo cifrado, y el nuevo certificado vuelve por la misma vía mientras el servidor sigue emitiendo licencias. Una renovación dura hasta 180 días en Business y 365 días en Enterprise."
           },
           "departmentKeys": {
             "heading": "Las aplicaciones comparten servidor, no claves",
@@ -4099,7 +4249,7 @@
         },
         "bottomCta": {
           "title": "Planifica tu primer simulacro de restauración",
-          "description": "Habla con nosotros de un simulacro en un sistema clínico, o crea una cuenta Community gratis y ensaya una restauración en un servidor propio.",
+          "description": "Habla con nosotros de un simulacro en un sistema clínico, o crea una cuenta gratis y ensaya una restauración en un servidor propio.",
           "contact": {
             "label": "Planifica con nosotros un simulacro de restauración"
           },
@@ -4151,7 +4301,7 @@
           "support": "Si el propio Rediacc sufre un incidente de seguridad, las organizaciones afectadas reciben un aviso temprano en 24 horas, una notificación en 72 horas y un informe final en el plazo de un mes. Un incidente sospechoso se notifica a security@rediacc.com.",
           "offlineUpdates": "Un servidor de cuentas sin conexión a internet se instala y se actualiza desde un paquete firmado que se lleva hasta él, y la herramienta de línea de comandos se actualiza desde ese servidor.",
           "references": "Todavía no se nombra a ningún cliente en este sitio.",
-          "exit": "Cada sistema es una imagen de disco LUKS estándar con contenedores Docker y archivos corrientes, que se lee con herramientas habituales de Linux y su clave. El servidor de cuentas también puede funcionar en tus propias instalaciones, renovado con un archivo firmado cada 6 o 12 meses en los planes Business y Custom."
+          "exit": "Cada sistema es una imagen de disco LUKS estándar con contenedores Docker y archivos corrientes, que se lee con herramientas habituales de Linux y su clave. El servidor de cuentas también puede funcionar en tus propias instalaciones, renovado con un archivo firmado cada 6 o 12 meses en los planes Business y Enterprise."
         }
       },
       "financialServices": {
@@ -4340,7 +4490,7 @@
         },
         "bottomCta": {
           "title": "Haz la primera prueba de recuperación junto a producción",
-          "description": "Dinos con qué aplicación empezar, o deja que un ingeniero ensaye primero una restauración en una cuenta Community gratis.",
+          "description": "Dinos con qué aplicación empezar, o deja que un ingeniero ensaye primero una restauración en una cuenta gratis.",
           "contact": {
             "label": "Planifica con nosotros una prueba de recuperación"
           },
@@ -4371,7 +4521,7 @@
       },
       "hero": {
         "title": "Acuerdo de nivel de servicio",
-        "effectiveDate": "Fecha de entrada en vigor: 11 de noviembre de 2026"
+        "effectiveDate": "Fecha de entrada en vigor: 15 de enero de 2027"
       },
       "toc": {
         "title": "Índice"
@@ -4381,8 +4531,8 @@
           "id": "scope",
           "title": "1. Ámbito",
           "content": [
-            "Este Acuerdo de nivel de servicio (\"SLA\") forma parte de las <a href=\"terms-of-service\">Condiciones del servicio</a> entre {{legalName}} (\"Rediacc\") y los Clientes con una Suscripción de pago (Professional, Business o Enterprise, salvo que el Formulario de Pedido establezca otras condiciones). No se aplica a la Licencia gratuita, al plan Community, a las pruebas ni a las funcionalidades experimentales. Este SLA está redactado en inglés; las traducciones se ofrecen únicamente a título informativo y, en caso de discrepancia, prevalece la versión en inglés.",
-            "El SLA cubre la disponibilidad del portal de cuentas y de la API de cuentas en la región del Cliente (el \"Servicio Cubierto\"). Nunca cubre las Máquinas, los Repositorios ni las redes del Cliente, ni el Software On-Premise que se ejecuta en ellos, que funcionan con independencia del Servicio Cubierto: los Repositorios en ejecución siguen funcionando mientras el Servicio Cubierto no está disponible."
+            "Este Acuerdo de nivel de servicio (\"SLA\") forma parte de las <a href=\"terms-of-service\">Condiciones del servicio</a> entre {{legalName}} (\"Rediacc\") y los Clientes con una Suscripción de pago (Professional, Business o Enterprise, salvo que el Formulario de Pedido establezca otras condiciones). No se aplica a la Licencia gratuita, al plan Gratis, a las pruebas ni a las funcionalidades experimentales. Este SLA está redactado en inglés; las traducciones se ofrecen únicamente a título informativo y, en caso de discrepancia, prevalece la versión en inglés.",
+            "El SLA cubre la disponibilidad del portal de cuentas y de la API de cuentas en la región del Cliente (el \"Servicio Cubierto\"). Nunca cubre las Máquinas, los Repositorios ni las redes del Cliente, ni el Software On-Premise que se ejecuta en ellos, que funcionan con independencia del Servicio Cubierto: los Repositorios en ejecución siguen funcionando mientras el Servicio Cubierto no está disponible. La consola alojada (la consola del navegador y el chat de IA que ejecutan comandos en un contenedor alojado) y el almacenamiento alojado de copias de seguridad se prestan con esfuerzos comercialmente razonables, pero no forman parte del Servicio Cubierto."
           ]
         },
         "definitions": {
@@ -4423,7 +4573,7 @@
           "items": [
             "el mantenimiento programado anunciado con al menos cuarenta y ocho (48) horas de antelación, hasta cuatro (4) horas al mes",
             "el mantenimiento de emergencia necesario para corregir una vulnerabilidad de seguridad o un ataque en curso",
-            "hechos fuera del control razonable de Rediacc, incluidos los fallos de internet, de redes de terceros o de proveedores no contratados por Rediacc",
+            "hechos fuera del control razonable de Rediacc, incluidos los fallos de internet o de redes de terceros y las caídas generalizadas de los proveedores de infraestructura, red y nube sobre los que funciona el Servicio Cubierto",
             "las Máquinas, redes, software, configuración o credenciales del Cliente, o cualquier acción u omisión del Cliente o de sus Usuarios Autorizados",
             "la suspensión o finalización conforme a las Condiciones del servicio, o un uso que incumpla la Política de uso aceptable",
             "las funcionalidades experimentales, o el uso por parte del Cliente de una versión no compatible del Software On-Premise"
@@ -6781,6 +6931,7 @@
         },
         "problem": {
           "description": "Un entorno que se usa 8 horas al día, 5 días a la semana, se usa 40 de las 168 horas de la semana. Las demás horas también se facturan. Los servidores están inactivos por las noches, los fines de semana y los festivos, y ese dinero se pierde sin sentido.",
+          "statCallouts": [],
           "timeline": {
             "oldLabel": "Servidores de pruebas siempre encendidos",
             "oldSteps": [
@@ -9364,7 +9515,7 @@
             "<strong>\"Agente Renet\"</strong> es el agente de Rediacc del lado del servidor que se ejecuta en las Máquinas para gestionar el almacenamiento cifrado, la orquestación de contenedores y las operaciones de infraestructura.",
             "<strong>\"Repositorio\"</strong> es un despliegue de aplicación aislado gestionado por el Agente Renet, que consta de una imagen de disco cifrada, un daemon de Docker dedicado y los contenedores asociados.",
             "<strong>\"Servicios\"</strong> son, en conjunto, el Software On-Premise, la Plataforma, la Documentación y cualquier otro servicio relacionado proporcionado por Rediacc.",
-            "<strong>\"Suscripción\"</strong> es el plan elegido para una Cuenta (Community, Professional, Business o Enterprise), que determina el acceso a las funcionalidades y los límites de recursos.",
+            "<strong>\"Suscripción\"</strong> es el plan elegido para una Cuenta (Gratis (antes Community), Professional, Business o Enterprise), que determina el acceso a las funcionalidades y los límites de recursos.",
             "<strong>\"Datos de Telemetría\"</strong> son los datos de uso recopilados por los Servicios según se describe en la <a href=\"telemetry-policy\">Política de Telemetría</a>."
           ],
           "title": "1. Definiciones"
@@ -9391,7 +9542,7 @@
             "billing": {
               "title": "7.1 Tarifas y facturación",
               "content": [
-                "Las Suscripciones de pago se acuerdan con Rediacc o con un socio autorizado y se facturan. No existe una prueba gratuita de un plan de pago; el plan Community gratuito está disponible sin pago.",
+                "Las Suscripciones de pago se acuerdan con Rediacc o con un socio autorizado y se facturan. No existe una prueba gratuita de un plan de pago; el plan Gratis está disponible sin pago.",
                 "Las Suscripciones de pago se facturan por adelantado, de forma mensual o anual. La facturación anual se ofrece con un 15 % de descuento sobre doce (12) meses del precio mensual. Todas las tarifas se expresan en dólares estadounidenses, salvo que un Formulario de Pedido o una oferta de un socio indique otra cosa. Las tarifas Enterprise se fijan en el Formulario de Pedido.",
                 "Rediacc puede modificar sus precios con un preaviso de treinta (30) días. El cambio de precio surte efecto al comienzo del siguiente período de facturación, nunca durante el vigente, y usted puede cancelar antes de que surta efecto."
               ]
@@ -9417,7 +9568,7 @@
             "gracePeriod": {
               "title": "7.5 Validación de la licencia y período de gracia",
               "content": [
-                "El Software On-Premise valida la Suscripción periódicamente. Si la validación falla por un problema de red, una Suscripción vencida o un impago, se aplica un período de gracia de tres (3) días. Transcurrido este, el Software On-Premise funciona con el nivel de funcionalidades de Community hasta que se restablezca la Suscripción. Los Repositorios en ejecución siguen funcionando."
+                "El Software On-Premise valida la Suscripción periódicamente. Si la validación falla por un problema de red, una Suscripción vencida o un impago, se aplica un período de gracia de tres (3) días. Transcurrido este, el Software On-Premise funciona con el nivel de funcionalidades del plan Gratis hasta que se restablezca la Suscripción. Los Repositorios en ejecución siguen funcionando."
               ]
             }
           }
@@ -9426,7 +9577,7 @@
           "id": "free-and-beta",
           "title": "10. Licencia gratuita, planes gratuitos y funcionalidades experimentales",
           "content": [
-            "La Licencia gratuita, el plan Community, las pruebas y cualquier funcionalidad designada como \"experimental\", \"beta\" o \"preliminar\" (conjuntamente, \"Servicios Sin Cargo\") se ofrecen para evaluación y para uso personal o interno. Los Servicios Sin Cargo pueden estar incompletos, ser inestables o limitados, y pueden cambiar según lo previsto en esta Sección.",
+            "La Licencia gratuita, el plan Gratis, las pruebas y cualquier funcionalidad designada como \"experimental\", \"beta\" o \"preliminar\" (conjuntamente, \"Servicios Sin Cargo\") se ofrecen para evaluación y para uso personal o interno. Los Servicios Sin Cargo pueden estar incompletos, ser inestables o limitados, y pueden cambiar según lo previsto en esta Sección.",
             "LOS SERVICIOS SIN CARGO SE OFRECEN \"TAL CUAL\" (\"AS IS\"), SIN GARANTÍA DE NINGÚN TIPO Y SIN NINGÚN COMPROMISO DE SERVICIO. Sin perjuicio del párrafo siguiente, Rediacc puede modificar, limitar o interrumpir cualquier Servicio Sin Cargo en cualquier momento.",
             "Si usted es consumidor, Rediacc solo modifica un Servicio Sin Cargo o una Suscripción Professional gratuita conforme a la Sección 6.6 por un motivo válido, como la seguridad, una exigencia legal o un cambio en los Servicios, sin coste para usted y avisándole con antelación. Si el cambio afecta negativamente a su acceso al servicio o a su uso de forma más que menor, Rediacc se lo comunica por correo electrónico al menos treinta (30) días antes de que surta efecto, y usted puede resolver el contrato sin coste en los treinta (30) días siguientes a ese aviso o al cambio, lo que ocurra más tarde."
           ]
@@ -9512,9 +9663,9 @@
               ]
             },
             "community": {
-              "title": "6.2 Plan Community",
+              "title": "6.2 Plan Gratis",
               "content": [
-                "Community es el plan gratuito de una Cuenta registrada. Ofrece las funcionalidades y los límites publicados para él, soporte exclusivamente comunitario y ningún compromiso de servicio. Una Cuenta vuelve a Community cuando termina una prueba o una Suscripción de pago."
+                "Gratis es el plan sin coste de una Cuenta registrada. Ofrece las funcionalidades y los límites publicados para él, soporte exclusivamente comunitario y ningún compromiso de servicio. Una Cuenta vuelve al plan Gratis cuando termina una prueba o una Suscripción de pago."
               ]
             },
             "paid": {
@@ -9539,10 +9690,10 @@
               ]
             },
             "eligibleOrganization": {
-              "title": "6.6 Professional gratuito para Organizaciones Elegibles",
+              "title": "6.6 Professional, gratuito para Organizaciones Elegibles",
               "content": [
                 "Una <strong>\"Organización Elegible\"</strong> es una persona física, un proyecto sin ánimo de lucro, una institución educativa, un proyecto de código abierto o una organización que no es un organismo público y que, junto con sus afiliadas, tiene menos de cincuenta (50) personas en plantilla (en equivalente a jornada completa, contratistas incluidos) y menos de 500.000 USD de ingresos más financiación externa captada en los últimos doce (12) meses.",
-                "La elegibilidad se declara en el portal de cuentas mediante una declaración responsable. Professional se activa en cuanto se envía la declaración y sigue siendo gratuito mientras el Cliente siga siendo una Organización Elegible. La declaración se renueva cada doce (12) meses y se actualiza cuando el Cliente deja de ser elegible. Hay una Suscripción Professional gratuita por organización y sus afiliadas. Cuando una declaración caduca o se revoca, la Cuenta vuelve a Community y los Repositorios en ejecución siguen funcionando.",
+                "La elegibilidad se declara en el portal de cuentas mediante una declaración responsable. Professional se activa en cuanto se envía la declaración y sigue siendo gratuito mientras el Cliente siga siendo una Organización Elegible. La declaración se renueva cada doce (12) meses y se actualiza cuando el Cliente deja de ser elegible. Hay una Suscripción Professional gratuita por organización y sus afiliadas. Cuando una declaración caduca o se revoca, la Cuenta vuelve al plan Gratis y los Repositorios en ejecución siguen funcionando.",
                 "Rediacc puede auditar la declaración de una organización como máximo una vez cada doce (12) meses, con un preaviso por escrito de quince (15) días, solicitando documentos razonables que la respalden. La organización puede responder antes de que Rediacc registre una conclusión. Esta Sección no traslada al Cliente ninguna carga de la prueba que la ley atribuya a Rediacc.",
                 "Si una auditoría demuestra que una organización no era una Organización Elegible, Rediacc puede revocar la Suscripción Professional gratuita y facturar el precio de lista de Professional por el periodo en que la organización no era elegible, con un máximo de los veinticuatro (24) meses anteriores al aviso de auditoría, más los intereses al tipo legal. Las auditorías y la facturación retroactiva se aplican solo a organizaciones y nunca a un consumidor. Una persona física que tiene la Suscripción Professional gratuita para fines ajenos a su actividad comercial, empresarial o profesional es un consumidor, y estas auditorías y la facturación retroactiva nunca se le aplican."
               ]

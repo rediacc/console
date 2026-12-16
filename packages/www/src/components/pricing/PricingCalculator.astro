@@ -96,7 +96,8 @@ const captchaKey = ciMode ? '' : siteKey;
           <span>{t(`${ns}.fields.setups`)}</span>
           <input type="number" name="setupsPerMonth" min="0" max="1000000" step="1" value="20" required />
         </label>
-        <label class="pc-field">
+        <!-- #pc-eligibility: the plan table's "Check if you qualify" lands here, on the first eligibility question. -->
+        <label class="pc-field" id="pc-eligibility">
           <span>{t(`${ns}.fields.kind`)}</span>
           <select name="kind">
             {kinds.map((kind) => <option value={kind}>{t(`${ns}.kinds.${kind}`)}</option>)}

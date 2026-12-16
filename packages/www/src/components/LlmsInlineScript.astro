@@ -6,12 +6,14 @@
 import { CLI_TOOL, CLI_INSTALL, CLI_COMMANDS } from '../config/cli-reference';
 import { SITE_URL } from '../config/constants';
 import { PLAN_FLOATING_LICENCES, PLAN_PRICING } from '@rediacc/shared/subscription/constants';
+import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
 
 // Every number below comes from the shared plan constants, never typed here.
 const usd = (cents: number) => `$${cents / 100}`;
 const perLicense = (code: 'PROFESSIONAL' | 'BUSINESS') =>
   `${usd(PLAN_PRICING[code].annualPriceCents)}/year or ${usd(PLAN_PRICING[code].monthlyPriceCents)}/month per floating license, ${PLAN_FLOATING_LICENCES[code].min} to ${PLAN_FLOATING_LICENCES[code].max} licenses`;
-const customFrom = PLAN_FLOATING_LICENCES.ENTERPRISE.min;
+const enterpriseFrom = PLAN_FLOATING_LICENCES.ENTERPRISE.min;
+const freeLicense = `Free license (no account): one repository of up to ${ONPREM_FREE_TIER_LIMITS.maxRepositorySizeGb} GB per free license, valid ${ONPREM_FREE_TIER_LIMITS.licenceValidityHours} hours and renewed automatically, up to ${ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine} per machine; fair use ${ONPREM_FREE_TIER_LIMITS.maxNewLicensesPerWindow} new free licenses per network every ${ONPREM_FREE_TIER_LIMITS.windowHours} hours`;
 
 interface Props {
   page: 'install' | 'pricing' | 'docs';
@@ -30,12 +32,14 @@ const content: Record<string, string> = {
   ].join('\n'),
   pricing: [
     'Rediacc: self-hosted infrastructure platform',
-    'Professional and Business plans include a 14-day free trial (credit card required at signup)',
+    freeLicense,
+    'Free plan (free account): no payment details; backups go to your own storage',
     `Professional: ${perLicense('PROFESSIONAL')}. Business: ${perLicense('BUSINESS')}`,
-    'Professional is free for individuals, non-commercial use, education, open-source projects and small organizations that qualify',
-    `Custom (${customFrom} or more floating licenses) is sold through certified partners, who set their own prices: build a quote at ${SITE_URL}/en/pricing#quote`,
+    'Professional is free for individuals, non-commercial use, education, open-source projects and organizations under 50 staff and under USD 500K revenue plus funding in the last 12 months (not government), for 12 months at a time',
+    'Startup programme: companies under 5 years old with up to USD 5M raised get 50% off Professional or Business for 24 months, then list price',
+    `Enterprise (${enterpriseFrom} or more floating licenses) is sold through certified partners, who set their own prices: build a quote at ${SITE_URL}/en/pricing#quote`,
     'List prices are in USD and exclude VAT',
-    'Cancel during the trial (or later) to fall back to the free Community plan',
+    'A cancelled paid plan falls back to the Free plan at the end of its billing period',
     `CLI tool: ${CLI_TOOL} (${CLI_INSTALL})`,
     `Full docs: ${SITE_URL}/llms-full.txt`,
   ].join('\n'),

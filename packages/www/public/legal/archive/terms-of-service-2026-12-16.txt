@@ -12,7 +12,7 @@ The following definitions apply throughout these Terms of Service:
 - "Customer" or "you" means the individual who accepts these Terms or, where that individual accepts on behalf of an organization, that organization.
 - "Customer Data" means any data, content, files, containers, configurations and applications deployed, stored or processed on Machines using the Services. Customer Data does not include Account information or Telemetry Data.
 - "Documentation" means the user guides and reference material published at www.rediacc.com <https://www.rediacc.com/>.
-- "Free License" means a repository license that any Machine may obtain through the CLI without an Account, as described in Section 6.1.
+- "Free license" means a repository license that any Machine may obtain through the CLI without an Account, as described in Section 6.1.
 - "Machine" means a server or virtual machine owned or controlled by the Customer on which the Renet Agent is installed.
 - "On-Premise Software" means the software installed on the Customer's infrastructure, including the CLI and the Renet Agent.
 - "Order Form" means an ordering document for an Enterprise Subscription that references these Terms.
@@ -20,7 +20,7 @@ The following definitions apply throughout these Terms of Service:
 - "Renet Agent" means the Rediacc server-side agent that runs on Machines to manage encrypted storage, container orchestration and infrastructure operations.
 - "Repository" means an isolated application deployment managed by the Renet Agent, consisting of an encrypted disk image, a dedicated Docker daemon and associated containers.
 - "Services" means, collectively, the On-Premise Software, the Platform, the Documentation and any related services provided by Rediacc.
-- "Subscription" means the plan selected for an Account (Community, Professional, Business or Enterprise), which determines access to features and resource limits.
+- "Subscription" means the plan selected for an Account (Free (formerly Community), Professional, Business or Enterprise), which determines access to features and resource limits.
 - "Telemetry Data" means usage data collected by the Services as described in the Telemetry Policy <https://www.rediacc.com/en/telemetry-policy>.
 
 2. Agreement and Acceptance
@@ -59,11 +59,11 @@ The Services are offered under the following plans. The current limits of each p
 
 6.1 Free License
 
-Any Machine may obtain a Free License for a Repository through the CLI without an Account. A Free License covers one Repository of up to 3 GB, is valid for 48 hours and may be renewed at no cost. It includes no hosted backup storage. Issuance is limited per Machine and per network address to prevent abuse. A Free License is provided under Section 10 and carries no warranty and no service commitment.
+Any Machine may obtain a Free license for a Repository through the CLI without an Account. A Free license covers one Repository of up to 3 GB, is valid for 48 hours and may be renewed at no cost. It includes no hosted backup storage. Issuance is limited per Machine and per network address to prevent abuse. A Free license is provided under Section 10 and carries no warranty and no service commitment.
 
-6.2 Community
+6.2 Free Plan
 
-Community is the free plan of a registered Account. It provides the features and limits published for it, community support only, and no service commitment. An Account returns to Community when a trial or paid Subscription ends.
+Free is the no-charge plan of a registered Account. It provides the features and limits published for it, community support only, and no service commitment. An Account returns to the Free plan when a trial or paid Subscription ends.
 
 6.3 Professional and Business
 
@@ -83,11 +83,11 @@ A Machine activation is consumed when a Repository is created, copied or placed 
 
 Where every activation is in use, Rediacc may refuse to activate an additional Machine. Machines that already hold an activation continue to operate and may renew their existing licenses, and Rediacc may record such renewals as exceeding the ceiling and contact you to reconcile the Subscription.
 
-6.6 Free Professional for Eligible Organizations
+6.6 Professional, Free for Eligible Organizations
 
 An "Eligible Organization" is an individual, a non-commercial project, an educational institution, an open-source project, or an organization that is not a government body and that, together with its affiliates, has fewer than fifty (50) staff (full-time equivalent, contractors included) and less than USD 500,000 of revenue plus outside funding raised in the last twelve (12) months.
 
-Eligibility is self-attested in the account portal. Professional is activated as soon as the attestation is submitted and stays at no charge while the Customer remains an Eligible Organization. The attestation is renewed every twelve (12) months and is updated when the Customer stops being eligible. One free Professional Subscription is available per organization and its affiliates. When an attestation lapses or is revoked, the Account returns to Community, and running Repositories keep working.
+Eligibility is self-attested in the account portal. Professional is activated as soon as the attestation is submitted and stays at no charge while the Customer remains an Eligible Organization. The attestation is renewed every twelve (12) months and is updated when the Customer stops being eligible. One free Professional Subscription is available per organization and its affiliates. When an attestation lapses or is revoked, the Account returns to the Free plan, and running Repositories keep working.
 
 Rediacc may audit the attestation of an organization at most once in any twelve (12) months, on fifteen (15) days' written notice, by asking for reasonable documents that support it. The organization may respond before Rediacc records a finding. This Section does not shift to the Customer any burden of proof that the law places on Rediacc.
 
@@ -97,7 +97,7 @@ If an audit shows that an organization was not an Eligible Organization, Rediacc
 
 7.1 Fees and Billing
 
-Paid Subscriptions are arranged with Rediacc or an authorised partner and are invoiced. There is no free trial of a paid plan; the free Community plan is available without payment.
+Paid Subscriptions are arranged with Rediacc or an authorised partner and are invoiced. There is no free trial of a paid plan; the Free plan is available without payment.
 
 Paid Subscriptions are invoiced monthly or annually in advance. Annual billing is offered at a 15% discount off twelve (12) months of the monthly price. All fees are stated in US dollars unless an Order Form or a partner offer states otherwise. Enterprise fees are set in the Order Form.
 
@@ -117,13 +117,13 @@ No prorated refunds are issued for partial billing periods, except as described 
 
 7.5 License Validation and Grace Period
 
-The On-Premise Software periodically validates the Subscription. If validation fails because of a network problem, an expired Subscription or non-payment, a three (3) day grace period applies. After it, the On-Premise Software operates at the Community feature level until the Subscription is restored. Running Repositories keep working.
+The On-Premise Software periodically validates the Subscription. If validation fails because of a network problem, an expired Subscription or non-payment, a three (3) day grace period applies. After it, the On-Premise Software operates at the feature level of the Free plan until the Subscription is restored. Running Repositories keep working.
 
 8. Software License
 
 8.1 License Grant
 
-Subject to these Terms, Rediacc grants you a limited, non-exclusive, non-transferable, non-sublicensable, revocable license to install and use the On-Premise Software (the CLI and the Renet Agent) on Machines and workstations you control, solely for your internal business or personal purposes, within the limits of your Subscription or Free License and for as long as it remains in effect.
+Subject to these Terms, Rediacc grants you a limited, non-exclusive, non-transferable, non-sublicensable, revocable license to install and use the On-Premise Software (the CLI and the Renet Agent) on Machines and workstations you control, solely for your internal business or personal purposes, within the limits of your Subscription or Free license and for as long as it remains in effect.
 
 8.2 Source Code
 
@@ -141,7 +141,7 @@ Except as these Terms expressly permit, you will not, and will not allow anyone 
 - copy, modify, redistribute, sublicense, rent, lease, lend or sell the On-Premise Software, or make it available to a third party
 - remove, alter or obscure any proprietary notice on the Services
 - use the Services to build a competing product or service
-- circumvent or disable any license validation, activation limit, rate limit or security mechanism of the Services, or obtain Free Licenses in a way designed to evade their limits
+- circumvent or disable any license validation, activation limit, rate limit or security mechanism of the Services, or obtain Free licenses in a way designed to evade their limits
 - use the Services in breach of the Acceptable Use Policy or any law
 
 9. Platform Access
@@ -154,7 +154,7 @@ Rediacc may modify, update or discontinue features of the Platform. Where practi
 
 10. Free License, Free Plans and Experimental Features
 
-The Free License, the Community plan, trials, and any feature designated as "experimental", "beta" or "preview" (together, "No-Charge Services") are provided for evaluation and personal or internal use. No-Charge Services may be incomplete, unstable or limited, and may change as described in this Section.
+The Free license, the Free plan, trials, and any feature designated as "experimental", "beta" or "preview" (together, "No-Charge Services") are provided for evaluation and personal or internal use. No-Charge Services may be incomplete, unstable or limited, and may change as described in this Section.
 
 NO-CHARGE SERVICES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND AND WITHOUT ANY SERVICE COMMITMENT. Subject to the next paragraph, Rediacc may modify, limit or discontinue any No-Charge Service at any time.
 
@@ -315,7 +315,7 @@ Either party may instead bring an individual claim in a small claims court in th
 
 26.6 Right to Opt Out
 
-You may opt out of this arbitration agreement by sending an email to contact@rediacc.com <mailto:contact@rediacc.com> with the subject "Arbitration opt out", stating your name, your Account email (or, for a Free License, the Machine identifier shown by rdc legal) and that you opt out of arbitration, within thirty (30) days after you first accept these Terms. Opting out does not affect any other part of these Terms. If you opt out, Section 25 applies to your disputes.
+You may opt out of this arbitration agreement by sending an email to contact@rediacc.com <mailto:contact@rediacc.com> with the subject "Arbitration opt out", stating your name, your Account email (or, for a Free license, the Machine identifier shown by rdc legal) and that you opt out of arbitration, within thirty (30) days after you first accept these Terms. Opting out does not affect any other part of these Terms. If you opt out, Section 25 applies to your disputes.
 
 If Rediacc makes a material change to this section, you may reject the change by sending the same notice within thirty (30) days after the change takes effect, in which case the version of this section you last accepted continues to apply.
 

@@ -9,7 +9,6 @@
     "packages/www/src/styles/downloads-page.css:.download-button",
     "packages/www/src/styles/language-switcher.css:.language-trigger",
     "packages/www/src/styles/persona-mega-menu.css:.persona-menu-trigger",
-    "packages/www/src/styles/pricing-page.css:.comparison-table .comparison-row-label",
     "packages/www/src/styles/solution-pages.css:.sp-roi-card-row span:last-child"
   ]
 }

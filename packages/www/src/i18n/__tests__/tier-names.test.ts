@@ -35,13 +35,14 @@ describe('pricing tier names', () => {
     });
   }
 
-  // The third tier is shown as "Custom" (en.json plans.enterprise.name) and is localised on purpose.
-  it('names the third tier Custom in English and gives every locale a name for it', () => {
+  // The third paid tier is "Enterprise", never "Custom" (operator decision 2026-12-16; shared
+  // plan-display-name.ts). Locales give it a name of their own until the translation pass.
+  it('names the third paid tier Enterprise in English and gives every locale a name for it', () => {
     for (const locale of SITE_LOCALES) {
       const catalog = JSON.parse(fs.readFileSync(`${dir}${locale}.json`, 'utf8')) as Catalog;
       const name = catalog.pages.pricing.plans.enterprise?.name;
       expect(name?.length ?? 0, locale).toBeGreaterThan(0);
-      if (locale === 'en') expect(name).toBe('Custom');
+      if (locale === 'en') expect(name).toBe('Enterprise');
     }
   });
 });

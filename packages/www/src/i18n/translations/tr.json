@@ -2,7 +2,7 @@
   "announcement": {
     "enabled": false,
     "link": "/account/",
-    "text": "Ücretsiz bir Community hesabı oluşturun: tek makinede 10 GB'a kadar depolar."
+    "text": "Ücretsiz bir hesap oluşturun: tek makinede 10 GB'a kadar depolar."
   },
   "beforeAfter": {
     "after": {
@@ -337,7 +337,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 11 Kasım 2026",
+        "effectiveDate": "Yürürlük Tarihi: 16 Aralık 2026",
         "title": "Kabul Edilebilir Kullanım Politikası"
       },
       "meta": {
@@ -483,7 +483,7 @@
         "title": "Şirket | Rediacc - Fidye Yazılımından Koruma"
       },
       "mission": {
-        "belief": "Community tier, ücretli paketler kadar güçlü. btrfs klonlaması var, LUKS şifreleme var, salt-okunur yedekler var. Tek fark limitler. Başka hiç ücret yok, kandırma yok.",
+        "belief": "Ücretsiz plan, ücretli planların yaptığı her şeyi yapar. Aynı btrfs klonlama. Aynı LUKS şifreleme. Aynı kilitli, bir kez yazılan yedekler. Tek fark daha küçük limitler. Kilitli özellik yok. Kandırmaca yok.",
         "description": "Her 47 günde bir yapay zeka bir veritabanı siliyor. Her yıl disklerin %1,71'i çöküyor. Fidye yazılımlarının %75'i yedekleri hedef alıyor. Ama siz sadece 60 saniyede tekrar çalışıyor olursunuz.",
         "title": "Misyonumuz: Felaketleri İmkansız Kıl"
       },
@@ -817,7 +817,7 @@
         "heading": "Sıkça Sorulan Sorular",
         "items": [
           {
-            "answer": "Ücretli deneme yoktur. Kurtarma Değerlendirmesi ve Kurtarma Programı Rediacc veya bir iş ortağıyla ayarlanır ve faturalandırılır; ücretsiz Community planı ekibin ürünü önce denemesini sağlar.",
+            "answer": "Ücretli deneme yoktur. Kurtarma Değerlendirmesi ve Kurtarma Programı Rediacc veya bir iş ortağıyla ayarlanır ve faturalandırılır; Ücretsiz plan, ekibin ürünü önce denemesini sağlar.",
             "question": "Ücretsiz deneme mevcut mu?"
           },
           {
@@ -851,7 +851,7 @@
         "title": "Gerçek Kurtarma İşlemleri İçin Tasarlandı"
       },
       "meta": {
-        "description": "Doğru felaket kurtarma planını seçin. Ücretsiz topluluk katmanı dahil. Gizlenen özellik yok.",
+        "description": "Doğru felaket kurtarma planını seçin. Ücretsiz plan dahil. Kilitli özellik yok.",
         "keywords": "felaket kurtarma fiyatlandırması, yedekleme fiyatlandırması, iş sürekliliği planları, altyapı koruması, fidye yazılımı kurtarma",
         "title": "Felaket Kurtarma Fiyatlandırması | Rediacc"
       },
@@ -916,7 +916,7 @@
         }
       },
       "trust": {
-        "items": ["AES-256 şifreleme standardı", "99.99% hizmet kullanılabilirliği SLA"]
+        "items": ["AES-256 şifreleme standardı", "%99.5 çalışma süresi taahhüdü"]
       },
       "ui": {
         "contactUs": "Bize Ulaşın",
@@ -1118,7 +1118,7 @@
         },
         "term": {
           "content": [
-            "Bu Lisans Abonelik Süresi boyunca geçerlidir. Taraflardan her biri, yazılı bildirimden sonra otuz (30) gün içinde giderilmeyen esaslı ihlal nedeniyle Lisansı feshedebilir. Sona erme veya fesih halinde Müşteri Lisanslı Yazılımı kullanmayı bırakır; ancak halihazırda çalışan Depolar Topluluk planı özellik düzeyinde çalışmaya devam eder ve Müşteri talep üzerine lisans dosyalarını siler."
+            "Bu Lisans Abonelik Süresi boyunca geçerlidir. Taraflardan her biri, yazılı bildirimden sonra otuz (30) gün içinde giderilmeyen esaslı ihlal nedeniyle Lisansı feshedebilir. Sona erme veya fesih halinde Müşteri Lisanslı Yazılımı kullanmayı bırakır; ancak halihazırda çalışan Depolar Ücretsiz planın özellik düzeyinde çalışmaya devam eder ve Müşteri talep üzerine lisans dosyalarını siler."
           ],
           "id": "term",
           "title": "13. Süre ve Fesih"
@@ -1163,7 +1163,7 @@
       "cardCta": "Sayfayı okuyun",
       "bottomCta": {
         "title": "Sektörünüzün neye ihtiyaç duyduğunu bize anlatın",
-        "description": "Makinelerinizi, kurallarınızı ve ilk geri yükleme tatbikatını sizinle birlikte gözden geçiririz. Ya da ücretsiz bir Community hesabı oluşturup Rediacc'ı kendi sunucunuzda deneyin.",
+        "description": "Makinelerinizi, kurallarınızı ve ilk geri yükleme tatbikatını sizinle birlikte gözden geçiririz. Ya da ücretsiz bir hesap oluşturup Rediacc'ı kendi sunucunuzda deneyin.",
         "primaryCta": "Ücretsiz hesap oluşturun",
         "contact": {
           "label": "İlk kurulumunuzu bizimle planlayın"
@@ -1679,6 +1679,7 @@
         },
         "problem": {
           "description": "Bir AI kodlama asistanı kodu kendi başına yazabilir, test edebilir ve hatalarını ayıklayabilir. Altyapıyı dağıtmaya ya da kontrol etmeye gelince çoğu zaman duvara toslar: tarayıcı gerektiren panolar, insanlar için kurulmuş giriş akışları ve ayrıştırması zor yanıtlar.",
+          "statCallouts": [],
           "timeline": {
             "newLabel": "Rediacc ile",
             "newSteps": ["rdc repo up", "JSON", "Bitti"],
@@ -1931,7 +1932,7 @@
           },
           "freeToLeave": {
             "heading": "Ödemeyi bırakırsanız uygulamalarınız çalışmaya devam eder",
-            "body": "Ücretli bir planı iptal ederseniz özellikleri fatura döneminin sonuna kadar kalır, sonra hesap ücretsiz Community planına döner. Depolar bu sürede çalışmaya devam eder."
+            "body": "Ücretli bir planı iptal ederseniz özellikleri fatura döneminin sonuna kadar kalır, sonra hesap Ücretsiz plana döner. Depolar bu süre boyunca çalışmaya devam eder."
           },
           "deleteWaits": {
             "heading": "Silinen bir yedek 7 gün bekler ve bir saat içinde haberiniz olur",
@@ -2466,7 +2467,7 @@
           "working": "Teklif hazırlanıyor"
         },
         "result": {
-          "custom": "Özel: aşağıdan teklif oluşturun",
+          "custom": "Enterprise: aşağıdan teklif oluşturun",
           "customEstimate": "Liste fiyatıyla yılda yaklaşık {{price}}",
           "error": "Tahmin şu anda kullanılamıyor. Birazdan yeniden deneyin.",
           "free": "Ücretsiz",
@@ -2487,90 +2488,258 @@
           "FREE": "Ücretsiz lisans"
         }
       },
-      "comparison": {
-        "allPlansInclude": "Tüm planlara dahil: anlık görüntüden geri yükleme, sürekli veri koruma, coğrafi yedekli depolama, LUKS şifreleme, denetim kayıtları, rol tabanlı erişim, elle ve otomatik zamanlama ve entegrasyon API’si.",
-        "heading": "Planları Detaylı Karşılaştırın",
-        "included": "Dahil",
-        "notIncluded": "Dahil Değil",
-        "rows": [
-          {
-            "business": true,
-            "enterprise": true,
-            "label": "Özel Müşteri Başarısı Yöneticisi",
-            "professional": false
-          },
-          {
-            "business": true,
-            "enterprise": true,
-            "label": "Telefon Desteği",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "24/7/365 Destek",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Yönetici Kademelendirmesi",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Güvenlik İncelemeleri",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Özel İş Akışları",
-            "professional": false
-          },
-          {
-            "label": "Kendi tesisinizde internetsiz çalışır; imzalı bir lisans dosyası her 6 ya da 12 ayda bir elle getirilir",
-            "professional": false,
-            "business": true,
-            "enterprise": true
+      "table": {
+        "caption": "Rediacc planlarının karşılaştırması: makineler, depolar, depo boyutu, sunucu kurulumları, kullanıcılar ve barındırılan yedekleme",
+        "groups": {
+          "free": "Ücretsiz",
+          "paid": "Ücretli",
+          "qualify": "Koşulları karşılıyorsanız"
+        },
+        "planHeader": "Planlar",
+        "bestForLabel": "Kimler için",
+        "bestFor": {
+          "free": "Kayıt olmadan Rediacc'ı bir makinede denemek",
+          "community": "Birkaç deposu ve kendi yedekleme depolaması olan tek kişi",
+          "professionalFree": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve küçük kuruluşlar",
+          "professional": "Birkaç üretim makinesi çalıştıran küçük ekipler",
+          "business": "Daha büyük depolara, daha fazla makineye ve zorunlu tek oturum açmaya ihtiyaç duyan büyüyen ekipler",
+          "enterprise": "Sertifikalı bir iş ortağından satın alınan, {{n}} veya daha fazla makine"
+        },
+        "priceNote": {
+          "free": "{{name}}, {{hours}} saatte bir yenilenir",
+          "community": "{{name}} planı, ödeme bilgisi gerekmez",
+          "professionalFree": "Koşulları karşılıyorsanız: 12 ay, yenilenebilir"
+        },
+        "enterprisePrice": "İş ortağı üzerinden teklif",
+        "cta": {
+          "free": "CLI'ı kurun",
+          "paid": "{{plan}} planını seçin"
+        },
+        "licenseDefinition": "Lisanslar, bir makinenin son kurulumundan {{hours}} saat sonra serbest kalır; böylece tek lisans zamanla birçok makineye yeter.",
+        "example": "Örnek: {{licenses}} Professional lisansı = {{repositories}} depo, ayda {{setups}} kurulum.",
+        "fairUse": {
+          "line": "Adil kullanım: her ağ için {{hours}} saatte bir {{n}} yeni Ücretsiz Lisans",
+          "tip": "Bir ağ, tek bir IPv4 adresi veya tek bir IPv6 /64 bloğudur. Yenilemeler sayılmaz; Ücretsiz Lisans sınırsız yenilenir."
+        },
+        "allPlansInclude": "Her plan şifreli depoları, çalışan sistemlerin anlık kopyalarını ve anlık görüntülerden geri yüklemeyi içerir.",
+        "qualify": {
+          "body": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) için {{price}}: {{users}} kullanıcı, {{repositories}} depo, ayda {{setups}} kurulum, {{storage}} barındırılan yedekleme; 12 ay, yenilenebilir.",
+          "cta": "Uygunluğunuzu kontrol edin",
+          "short": "Koşullar karşılanırsa ücretsiz"
+        },
+        "startup": {
+          "heading": "Startup programı",
+          "body": "5 yaşından genç ve en fazla 5 milyon USD yatırım almış şirketler: Professional veya Business planında 24 ay boyunca %50 indirim, ardından liste fiyatı. Her başvuruyu bir kişi inceler.",
+          "cta": "Başvurun"
+        },
+        "picker": {
+          "title": "İki planı karşılaştırın",
+          "first": "Birinci plan",
+          "second": "İkinci plan",
+          "diffOnly": "Yalnızca farkları göster"
+        },
+        "fold": {
+          "summary": "Tüm limitleri ve özellikleri karşılaştırın",
+          "caption": "Plana göre tüm limitler ve özellikler",
+          "sections": {
+            "usage": "Kullanım",
+            "backup": "Yedekleme",
+            "access": "Oturum açma ve erişim",
+            "console": "Konsol ve yapay zeka",
+            "service": "Hizmet ve lisanslama"
           }
-        ]
+        },
+        "rows": {
+          "machines": {
+            "label": "Aynı anda sunucu kuran makine",
+            "tip": "Bir lisans yalnızca makinesi bir sunucu oluştururken veya kopyalarken kullanımdadır ve {{hours}} saat sonra serbest kalır. Çalışan sunucular lisans tutmaz."
+          },
+          "repositories": {
+            "label": "Depolar",
+            "tip": "Planın kapsadığı özgün depo sayısı. Çatallar ve kopyalar ücretsizdir ve hiç sayılmaz."
+          },
+          "repoSize": {
+            "label": "En büyük depo",
+            "tip": "Planın barındırabildiği en büyük tek depo. Daha büyük veriler için daha üst bir plan gerekir."
+          },
+          "setups": {
+            "label": "Aylık sunucu kurulumu",
+            "tip": "Her ay kaç sunucu oluşturulabileceği veya kopyalanabileceği. Her yeni ya da kopyalanan sunucu bir kez sayılır."
+          },
+          "users": {
+            "label": "Kullanıcılar",
+            "tip": "Hesapta oturum açıp birlikte çalışabilecek kişi sayısı."
+          },
+          "cpus": {
+            "label": "Makine başına CPU",
+            "tip": "Planın kapsadığı en büyük makine; işletim sisteminin bildirdiği mantıksal CPU sayısıyla ölçülür."
+          },
+          "passes": {
+            "label": "Büyük makine geçişleri",
+            "tip": "Daha üst bir plana geçmeden daha büyük bir makineyi kapsar. {{machines}} makinenin her birinde en fazla {{perMachine}} geçiş."
+          },
+          "forensics": {
+            "label": "Adli kayıt depolaması",
+            "tip": "Bir olayı sonradan incelemek için saklanan güvenlik kayıt verilerine ayrılan alan."
+          },
+          "retention": {
+            "label": "Saklanan yedek anlık görüntüleri",
+            "tip": "Bir yedekleme zamanlamasının yaşa göre saklayabileceği en fazla anlık görüntü sayısı. Daha uzun geçmiş, geri dönülebilecek daha eski noktalar demektir."
+          },
+          "offline": {
+            "label": "Lisans dosyası geçerliliği (çevrimdışı)",
+            "tip": "İnternet bağlantısı olmayan tesisler için: lisans sunucusu şirket içinde çalışır ve elle getirilen imzalı bir dosyayla yenilenir."
+          },
+          "auditLog": {
+            "label": "Denetim günlüğü",
+            "tip": "İncelemeler ve uyumluluk için hesapta kimin ne yaptığının kaydı."
+          },
+          "orgSso": {
+            "label": "Kuruluş için tek oturum açma (SSO)",
+            "tip": "Ekip üyeleri ayrı parolalar yerine şirketin kimlik sağlayıcısıyla (OIDC) oturum açar."
+          },
+          "domainsJit": {
+            "label": "Doğrulanmış alan adları ve anında hesap oluşturma",
+            "tip": "Şirket alan adlarını doğrular; böylece iş arkadaşları ilk oturum açışlarında kuruluşa otomatik olarak katılır."
+          },
+          "ssoDirectory": {
+            "label": "Zorunlu SSO ve dizin eşitleme",
+            "tip": "Şirket oturum açmasını zorunlu kılar; üyeleri ve ekipleri şirket diziniyle eşit tutar."
+          },
+          "backupStorage": {
+            "label": "Yedekleme depolaması",
+            "tip": "Yedeklerin gittiği yer. Her hesap kendi S3 uyumlu depolamasını kullanabilir; ücretli planlarda ayrıca Rediacc'ın barındırdığı depolama da bulunur."
+          },
+          "destinations": {
+            "label": "Yedekleme hedefleri",
+            "tip": "Hesabın kaydedebileceği, yerleşik olan da dahil yedekleme konumu sayısı. Size ait bucket'lar hiçbir zaman ölçülmez."
+          },
+          "window": {
+            "label": "Tüm anlık görüntülerin saklandığı süre",
+            "tip": "Bu yakın dönemdeki tüm anlık görüntüler saklanır; böylece bu dönemdeki herhangi bir noktaya geri dönülebilir."
+          },
+          "console": {
+            "label": "Tarayıcı konsolu ve yapay zeka sohbeti (barındırılan)",
+            "tip": "rdc komutlarını ve yapay zeka sohbetini, tarayıcıdan, Rediacc'ın barındırdığı bir konteynerde çalıştırır. Ücretsiz web hesabından ayrıdır."
+          },
+          "agents": {
+            "label": "Yapay zeka ajanları (MCP)",
+            "tip": "Yapay zeka ajanlarının Rediacc'ı yönetmesini sağlar. Barındırılan sunucu konsol planını izler; yerel rdc mcp her planda çalışır."
+          },
+          "ai": {
+            "label": "Konsol için yapay zeka modelleri",
+            "tip": "Konsol sohbeti, konsol içeren her planda kendi yapay zeka sağlayıcı anahtarınızı kullanır; Business ve Enterprise ayrıca ön ödemeli Rediacc kredisi satın alabilir."
+          },
+          "sla": {
+            "label": "Çalışma süresi taahhüdü",
+            "tip": "Ücretli planlarda hesap portalı ve API için aylık %99.5 çalışma süresi taahhüdü; karşılanmazsa hizmet kredisi verilir. Barındırılan konsol ve barındırılan yedekleme en iyi çaba esasıyla sunulur."
+          },
+          "grace": {
+            "label": "Abonelik sona ererse",
+            "tip": "Çalışan sunucular çalışmaya devam eder. Ödenmemiş bir faturanın vadesi {{due}} gündür; bundan {{grace}} gün sonra hesap Ücretsiz planla devam eder."
+          }
+        },
+        "values": {
+          "perLicense": "Lisans başına {{value}}",
+          "range": "{{min}} ile {{max}} arası",
+          "atLeast": "{{n}} veya daha fazla",
+          "gb": "{{n}} GB",
+          "tb": "{{n}} TB",
+          "unlimited": "Sınırsız",
+          "quoted": "Teklifte belirlenir",
+          "included": "Dahil",
+          "notIncluded": "Dahil değil",
+          "ownStorage": "Kendi depolamanız",
+          "freeMachines": "Her makine, her biri en fazla {{perMachine}} Ücretsiz Lisans",
+          "freeRepositories": "Makine başına en fazla {{n}}",
+          "fairUse": "Adil kullanım kapsamında",
+          "noAccountNeeded": "Hesap gerekmez",
+          "notNeeded": "Gerekmez, CPU sınırı yok",
+          "pass": "Geçiş başına +{{cpus}} CPU",
+          "retention": {
+            "latest": "en son",
+            "daily": "günlük",
+            "weekly": "haftalık",
+            "monthly": "aylık",
+            "yearly": "yıllık",
+            "unlimitedLatest": "Sınırsız en son",
+            "keepAll": "Ya da depolama el verdiğince tümü"
+          },
+          "freeRepositoriesTip": "Depo başına bir Ücretsiz Lisans, her biri {{gb}} GB.",
+          "days": "{{days}} gün",
+          "hosted": "{{size}} barındırılan",
+          "notApplicable": "Geçerli değil",
+          "localOnly": "Yalnızca yerel depolama",
+          "defaultDays": "Varsayılan {{days}} gün",
+          "hours": "{{n}} saat",
+          "minutesPerDay": "Günde {{n}} dakika",
+          "noTimeLimit": "Süre sınırı yok",
+          "container": "{{vcpu}} vCPU, {{gib}} GiB konteyner",
+          "hostedAgents": "Barındırılan: {{value}}",
+          "localMcp": "Yerel rdc mcp",
+          "ownKey": "Kendi yapay zeka anahtarınız",
+          "credits": "Ön ödemeli Rediacc yapay zeka kredisi",
+          "uptime": "%{{percent}} çalışma süresi",
+          "serviceCredits": "Karşılanmazsa hizmet kredisi",
+          "passPrice": "Aylık {{monthly}} veya yıllık {{annual}}",
+          "containerUpTo": "En fazla {{vcpu}} vCPU, {{gib}} GiB konteyner",
+          "unpaidGrace": "Vade ödenmezse {{days}} gün sonra Ücretsiz plan",
+          "eligibilityEnds": "Uygunluk sona erince Ücretsiz plan",
+          "restoreDays": "Barındırılan yedekler {{days}} gün boyunca geri yüklenebilir"
+        },
+        "bestForTip": "Her planın en uygun olduğu kullanıcılar. Limitleri yeten her planı herkes seçebilir.",
+        "trustLine": {
+          "noLicense": "Çalışan sunucular lisans gerektirmez",
+          "cancel": "Aylık planı istediğiniz zaman iptal edin",
+          "keepRunning": "Ödemeyi bıraksanız da uygulamalar çalışır"
+        },
+        "payLess": {
+          "heading": "Daha az ödemenin yolları",
+          "accountLink": "Ya da hesabınızdan kontrol edin"
+        }
       },
       "faq": {
         "heading": "Sıkça Sorulan Sorular",
         "items": [
           {
-            "answer": "Evet. Rediacc, btrfs (Linux'a yerleşik açık kaynaklı bir depolama sistemi) desteği olan herhangi bir Linux sunucusunda çalışır. Fiziksel sunucular, sanal makineler ve bulut sunucuları (AWS, Azure, GCP, Hetzner, OVH vb.) desteklenir.",
-            "question": "Rediacc kendi sunucularımda çalışabilir mi?"
+            "answer": "Başlamak için denemeye gerek yok. Ücretsiz Lisans hesap gerektirmez, Ücretsiz plan ödeme bilgisi gerektirmez ve Professional, koşulları karşılayanlar için ücretsizdir. Bir Rediacc iş ortağı ayrıca 30 günlük bir Enterprise denemesi de sağlayabilir.",
+            "question": "Ücretsiz deneme var mı?"
           },
           {
-            "answer": "Rediacc’ın kurulu olduğu her fiziksel veya sanal sunucu bir makine olarak sayılır. Bu makinelerde oluşturulan anlık kopyalar ayrı sayılmaz. Her slot, aynı anda sunucu hazırlayan bir makineyi kapsar: Professional 1 ile 5, Business 1 ile 39 slot satar. Bir kümenin her düğümü dahil 40 veya daha fazla makinede çalışmak, iş ortaklarımız aracılığıyla satılan özel bir kurulumdur ve slot sayısı sipariş sırasında belirlenir.",
+            "answer": "Ücretli planlar aylık ya da yıllık faturalanır; aylık faturalama yıllığa göre %15 daha pahalıdır. Yükseltme hemen geçerli olur ve faturalandırılır: fatura, kesildikten iki hafta sonra ödenmelidir; bir hafta daha ödenmezse plan ücretsiz seviyeye döner. Fiyatlara KDV dahil değildir; KDV fatura bilgilerine göre eklenir. Estonya dışında geçerli bir AB KDV numarası olan işletmeler KDV ödemez. Plan düşürmeleri bir sonraki fatura döneminin başında uygulanır; ceza ya da ek ücret yoktur. Enterprise, iş ortağı tarafından faturalandırılır.",
+            "question": "Faturalama nasıl işler?"
+          },
+          {
+            "answer": "İptal edilen ücretli plan, özelliklerini fatura döneminin sonuna kadar korur; ardından hesap Ücretsiz plana ya da uygunluğu sürdüğü sürece ücretsiz Professional planına geçer. Depolar bu süre boyunca çalışmaya devam eder. Barındırılan yedeklemeler yeni kopya almaz; silinmeden önce 30 gün boyunca geri yüklenebilir ve indirilebilir kalır, bu süreçte hatırlatma e-postaları gönderilir.",
+            "question": "İptal edersem ne olur?"
+          },
+          {
+            "answer": "Rediacc'ın kurulu olduğu her fiziksel veya sanal sunucu bir makine sayılır; üzerinde alınan anlık kopyalar ayrıca sayılmaz. Lisans yalnızca bir makine sunucu oluştururken veya kopyalarken kullanılır ve son kurulumdan 5 saat sonra serbest kalır; böylece tek lisans zamanla birçok makineye yeter. Çalışan sunucular hiçbir zaman lisans gerektirmez. Professional 1 ile 5, Business 1 ile 39 arasında lisansla satılır. Bir kümenin tüm düğümleri dahil 40 veya daha fazla makine çalıştırıyorsanız Enterprise gerekir; Enterprise iş ortaklarımız üzerinden satılır ve lisans sayısı sipariş sırasında belirlenir.",
             "question": "Makineler nasıl sayılır?"
           },
           {
-            "answer": "Bir kümedeki her makine, ilk uygulama ve verileri üzerine yerleştirildiği andan itibaren tek başına bir sunucuyla aynı şekilde bir lisans kullanır. Kümeyi kurmak hiç lisans kullanmaz. Kümeler kendi kendine satın alınmaz: Custom planı kapsamında iş ortaklarımız aracılığıyla satılır.",
+            "answer": "Bir kümedeki her makine, ilk uygulama ve verileri üzerine yerleştirildiği andan itibaren tek başına çalışan bir sunucu gibi bir lisans kullanır. Kümeyi kurmak hiç lisans kullanmaz. Kümeler self servis olarak satın alınmaz: Enterprise planı kapsamında iş ortaklarımız aracılığıyla satılır.",
             "question": "Bir kümede makineler nasıl sayılır?"
-          },
-          {
-            "answer": "Evet. Makinelerinizin kullandığı lisansları veren Rediacc'ın hesap ve lisans sunucusu, internet bağlantısı olmadan tümüyle kendi tesisinizde çalışabilir. Elle getirilen imzalı bir lisans dosyasıyla yenilenir. Bir yenileme Business'ta en fazla 180 gün, Custom'da en fazla 365 gün sürer; yani yıllık faturalamada yılda bir ya da iki kez. Professional'da en fazla 120 gün sürer.",
-            "question": "Rediacc internet bağlantısı olmadan çalışabilir mi?"
           },
           {
             "answer": "Enterprise, ihtiyaca göre kurulur ve iş ortaklarımız aracılığıyla satılır. Koşullar pazarlığa açıktır, iş yükleri birden çok makinede çalışır ve özel sunucu alanı, özel bir kurtarma taahhüdü ve 7/24/365 destek içerir. Buna güvenlik incelemeleri ve düzenli tatbikatlar eklenir.",
             "question": "Enterprise neleri içerir?"
           },
           {
-            "answer": "Ücretli bir plan için deneme yoktur. Community planı ücretsizdir ve ödeme bilgisi gerektirmez; bir Rediacc iş ortağı da daha büyük bir plan için süreli bir değerlendirme lisansı verebilir.",
-            "question": "Ücretsiz deneme var mı?"
+            "question": "Ücretsiz Professional ile Startup programı arasındaki fark nedir?",
+            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Uygunluk beyan esasına dayanır, hemen etkinleşir ve her 12 ayda bir yenilenir. Planın kendi limitleri vardır: 10 kullanıcı, 25 depo, ayda 500 kurulum ve 25 GB barındırılan yedekleme. Startup programı ise 5 yaşından genç ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tüm limitleriyle birlikte 24 ay boyunca %50 indirim, ardından liste fiyatı. Her başvuruyu bir kişi inceler."
           },
           {
-            "question": "Faturalama nasıl işler?",
-            "answer": "Her iki ücretli plan da aylık ya da yıllık faturalanır; yıllık faturalamada %15 tasarruf edersiniz. Planlar istediğiniz zaman değişebilir: yükseltmeler hemen geçerli olur, düşürmeler bir sonraki fatura döneminin başında uygulanır ve ceza ya da ek ücret yoktur. Tüm büyük kredi kartlarını (Visa, MasterCard, American Express) kabul ediyoruz; Enterprise planları için fatura kesilebilir."
+            "question": "Startup programının 24 ayı dolunca ne olur?",
+            "answer": "İndirim sona erer ve plan liste fiyatıyla devam eder. Değişiklik bildirimi, yeni fiyatla birlikte liste fiyatlı ilk faturadan önce gönderilir; plan o zamana kadar değiştirilebilir veya iptal edilebilir."
           },
           {
-            "question": "İptal edersem ne olur?",
-            "answer": "Ücretli bir planı iptal ederseniz özellikleri fatura döneminin sonuna kadar kalır, sonra hesap ücretsiz Community planına döner. Depolar bu sürede çalışmaya devam eder."
+            "question": "Rediacc internet bağlantısı olmadan çalışabilir mi?",
+            "answer": "Evet. Makinelerinizin kullandığı lisansları veren Rediacc hesap ve lisans sunucusu, internet bağlantısı olmadan tamamen kendi tesisinizde çalışabilir. Elle getirilen imzalı bir lisans dosyasıyla yenilenir. Bir yenileme Business planında en fazla 180 gün, Enterprise planında en fazla 365 gün geçerlidir; yani yıllık faturalamada yılda bir ya da iki kez yenilenir. Professional planında en fazla 120 gün geçerlidir."
+          },
+          {
+            "question": "Rediacc kendi sunucularımda çalışabilir mi?",
+            "answer": "Evet. Rediacc, btrfs (Linux'a yerleşik açık kaynaklı bir depolama sistemi) desteği olan herhangi bir Linux sunucusunda çalışır. Fiziksel sunucular, sanal makineler ve bulut sunucuları (AWS, Azure, GCP, Hetzner, OVH vb.) desteklenir."
           }
         ]
       },
@@ -2582,40 +2751,42 @@
         "description": "5 dakikada kurun. Başlamak için ücretsiz bir hesap oluşturun.",
         "heading": "Altyapıyı Koruma Zamanı"
       },
-      "freeLicense": {
-        "cta": "Rediacc'ı kurun",
-        "description": "Her makine kayıt olmadan tek bir depo için ücretsiz lisans alabilir: 3 GB'a kadar, 48 saat geçerli ve gerektiği kadar ücretsiz yenilenebilir. Süresi dolduğunda çalışan depolar çalışmaya devam eder. Barındırılan yedek içermez. Ücretsiz bir hesapla Community'ye geçilir: depo başına 10 GB, ayda 100 lisans tahsisi ve 10 GB barındırılan yedek. Ücretli planlar daha da ileri gider.",
-        "heading": "Hesap açmadan deneyin"
-      },
       "hero": {
-        "subtitle": "Ekibine uygun planı seç. Basit fiyatlandırma, hiç gizli ücret yok, istediğin zaman iptal et.",
-        "title": "Gerçek İşletmeler İçin Tasarlanmış"
+        "subtitle": "İki ücretsiz seçenek. Ücretli planlarda lisans başına aylık başlangıç fiyatı {{price}} (KDV hariç). Bir lisans, aynı anda sunucu oluşturan veya kopyalayan bir makine demektir; çalışan sunucular hiçbir zaman lisans gerektirmez.",
+        "title": "Rediacc fiyatlandırması"
       },
       "meta": {
-        "description": "Ekibinize uyan planı seçin. Community ile ücretsiz başlayın; ücretli planlar faturalandırılır. Gizli ücret yok.",
+        "description": "Hesapsız ya da ücretsiz bir hesapla ücretsiz başlayın. Professional, koşulları karşılayanlar için ücretsizdir; ücretli planlar faturalandırılır. Gizli ücret yok.",
         "keywords": "fiyatlandırma, altyapı otomasyonu, DevOps planları, görev yürütme",
         "title": "Fiyatlandırma | Gerçek İşletmeler İçin Tasarlanmış"
       },
       "partnerStrip": {
-        "cta": "İş ortağı bul",
-        "description": "Sertifikalı iş ortakları fiyatlarını kendileri belirler ve daha düşük fiyat sunabilir.",
-        "heading": "Sertifikalı bir iş ortağından satın alın"
+        "cta": "İş ortağı bul"
       },
       "plans": {
         "business": {
-          "description": "Daha büyük depolar, gelişmiş yönetim ve 4 saatlik geri yükleme garantisi.",
+          "description": "Daha büyük depolar, en fazla 39 lisans, zorunlu tek oturum açma ve daha güçlü barındırılan konsol.",
           "name": "Business"
         },
         "enterprise": {
           "description": "40 veya daha fazla slot, kendi fiyat ve koşullarını belirleyen iş ortakları üzerinden satılır.",
-          "name": "Özel"
+          "name": "Enterprise"
+        },
+        "community": {
+          "name": "Ücretsiz",
+          "short": "Ücretsiz hesap"
+        },
+        "professionalFree": {
+          "name": "Professional, koşulları karşılayana ücretsiz",
+          "short": "Professional · ücretsiz"
         },
         "free": {
           "description": "Hesap gerektirmeyen tek bir depo, Rediacc’i denemek için.",
-          "name": "Ücretsiz"
+          "short": "Hesap gerekmez",
+          "name": "Ücretsiz Lisans"
         },
         "professional": {
-          "description": "Küçük bir makine filosu için otomasyon ve zamanlama.",
+          "description": "Küçük ekipler için barındırılan yedekleme, şirket genelinde tek oturum açma ve en fazla 5 lisans.",
           "name": "Professional"
         }
       },
@@ -2668,17 +2839,9 @@
             }
           ]
         },
-        "cta": {
-          "description": "Her proje kendine uyarlanır. Bize yazın, en iyi planı birlikte bulalım.",
-          "heading": "Profesyonel Yardıma mı İhtiyacınız Var?"
-        },
         "header": {
           "title": "Profesyonel Hizmetler"
         }
-      },
-      "roiCta": {
-        "description": "Rediacc ile ne kadar tasarruf edeceğini hesapla. Interaktif ROI aracımızı deneyin.",
-        "heading": "Hangi planın size uygun olduğundan emin değil misiniz?"
       },
       "technicalSummary": {
         "metrics": [
@@ -2746,7 +2909,7 @@
       },
       "trustSection": {
         "corporateGuarantee": "Rediacc işe yaramadıysa, geri göçüşte yardımcı oluruz.",
-        "heading": "Kilit Yok. Asla.",
+        "heading": "Ödemeyi bırakırsanız ne olur",
         "rows": [
           {
             "description": "Başlat, durdur, sil – bunlar aboneliğin sona ermesinden yıllar sonra bile çalışır. Verileriniz kendi makinelerinizde sonsuza kadar erişilebilir.",
@@ -2757,45 +2920,30 @@
             "title": "Tüm Araçlara Tam Erişim"
           },
           {
-            "description": "Yeni sunucu oluşturmak veya mevcutları kopyalamak için aktif bir plana ihtiyacın var. Yeniden boyutlandırma ve genişletme, planın süresi bittikten sonra 60 gün daha çalışmaya devam eder. Sunucularını çalıştırmak ise kalıcıdır.",
+            "description": "Yeni sunucu oluşturmak veya mevcut sunucuları kopyalamak için etkin bir plan gerekir. Yeniden boyutlandırma ve genişletme, plan sona erdikten sonra 60 gün boyunca çalışmaya devam eder; başlatma, durdurma ve silme her zaman çalışır.",
             "title": "Yalnızca Yeni Sunucular İçin Abonelik Gerekir"
-          },
-          {
-            "description": "Aboneliğin sona erdiğinde, yeniden boyutlandırma ve genişletme 60 gün daha çalışmaya devam eder. Başlatma, durdurma ve silme bundan etkilenmez, bunlar sonsuza dek çalışır.",
-            "title": "Ölçekleme İçin 60 Günlük İmtiyaz"
-          },
-          {
-            "description": "Bir slot yalnızca sunucu oluşturmak veya kopyalamak için kullanılır. Normal çalışma hiçbir zaman slot tutmaz. İşlem yapılmayan 5 saatin ardından slotlar boşa çıkar, böylece tek bir slot zamanla birçok makineyi kapsar. Slotları, aynı anda sunucu hazırlayan makineler için alırsınız; sahip olduğunuz her makine için ayrı slot almazsınız.",
-            "title": "Her makine için değil, kullandığınız slotlar için ödersiniz."
           },
           {
             "description": "Sunucu lisansı ayarlandığı makineye bağlı. Hosting sağlayıcı VM'yi başka donanıma taşırsa, makine kimliği değişir ama lisanslar 40 gün çalışmaya devam eder. Sonraki kontrol otomatik olarak yeni makineye güncellenir. Kapalı kalma yok, elle işlem yok.",
             "title": "Donanım Değişirse 40 Günlük Buffer"
           }
         ],
-        "subtitle": "Rediacc lisansları seni asla kilitlemesin diye tasarlandı. Pratikte neye benzediğini göster:"
+        "subtitle": "Ödemeyi bıraksanız da çalışan sisteminiz yarı yolda kalmaz. İşte çalışmaya devam edenler."
       },
       "ui": {
         "billingToggle": {
           "annual": "Yıllık",
-          "annualSavings": "%15 tasarruf",
+          "annualSavings": "%{{percent}} tasarruf",
           "ariaLabel": "Faturalama Dönemi",
           "monthly": "Aylık"
         },
         "contactUs": "Özel fiyat",
-        "contactUsSub": "Kurulumunuza göre hesaplanır",
         "cta": {
           "enterprise": {
             "primary": "Teklifinizi oluşturun"
-          },
-          "free": {
-            "primary": "Ücretsiz kurun"
           }
         },
-        "eligibleNote": "Koşulları karşılıyorsanız ücretsiz. Aşağıdan kontrol edin.",
-        "freePrice": "Ücretsiz",
-        "freePriceSub": "Kayıt gerekmez",
-        "perLicense": "slot başına",
+        "perLicense": "lisans başına",
         "startTrial": "14 günlük ücretsiz denemeyi başlatın",
         "taxDisclaimer": "Tüm fiyatlar USD cinsinden ve geçerli vergiler, harçlar ve gümrük vergileri hariçtir.",
         "vat": {
@@ -2921,7 +3069,7 @@
             },
             "freeLicenseData": {
               "content": [
-                "Bir makine hesap olmadan ücretsiz lisans istediğinde, isteği yapan IP adresinin (IPv4 adresinin tamamı veya IPv6 adresinin /64 öneki) anahtarlı bir özetini saklarız; adresin kendisini asla saklamayız. Özet yalnızca adrese özgü sayaçta tutulur ve 72 saat sonra silinir. Lisans kaydında istekteki makine ve depo tanımlayıcıları bulunur, IP verisi bulunmaz. Hukuki dayanak, ücretsiz bir hizmetin kötüye kullanılmasını önlemeye yönelik meşru menfaatimizdir."
+                "Bir makine hesap olmadan Ücretsiz Lisans istediğinde, isteği yapan IP adresinin (IPv4 adresinin tamamı veya IPv6 adresinin /64 öneki) anahtarlı bir özetini saklarız; adresin kendisini asla saklamayız. Özet yalnızca adrese özgü sayaçta tutulur ve 72 saat sonra silinir. Lisans kaydında istekteki makine ve depo tanımlayıcıları bulunur, IP verisi bulunmaz. Hukuki dayanak, ücretsiz bir hizmetin kötüye kullanılmasını önlemeye yönelik meşru menfaatimizdir."
               ],
               "title": "2.6 Ücretsiz Lisans Talepleri"
             },
@@ -3080,12 +3228,14 @@
           "subsections": {
             "annualSubscriptions": {
               "content": [
-                "Yıllık abonelikler herhangi bir zamanda iptal edilebilir. 14 günlük süre dışında kısmi iade yapılmaz."
+                "Yıllık abonelikler herhangi bir zamanda iptal edilebilir. İptal halinde mevcut fatura döneminizin sonuna kadar erişiminiz devam eder, ardından hesabınız Ücretsiz plana döner. Yıllık aboneliğin kalan ayları için kısmi iade yapılmaz."
               ],
               "title": "2.3 Yıllık Abonelikler"
             },
             "freeTier": {
-              "content": ["Community seviyesi sonsuza kadar ücretsizdir."],
+              "content": [
+                "Ücretsiz plan ücret içermez ve ödeme bilgisi gerektirmez; bu nedenle iade söz konusu değildir. Deneme süresi veya ücretli abonelik sona erdiğinde hesabınızın döndüğü yedek plandır."
+              ],
               "title": "2.1 Ücretsiz Seviye"
             },
             "paidTiers": {
@@ -3094,7 +3244,7 @@
                 "Ancak aşağıdaki durumlarda iade sunuyoruz:"
               ],
               "items": [
-                "<strong>Peşin faturalanır:</strong> Professional ve Business aylık ya da yıllık olarak peşin faturalanır. Ücretsiz Community planı ödeme gerektirmez; böylece ekip satın almadan önce ürünü deneyebilir.",
+                "<strong>Peşin faturalanır:</strong> Professional ve Business aylık ya da yıllık olarak peşin faturalanır. Ücretsiz plan ödeme gerektirmez; böylece ekip satın almadan önce ürünü deneyebilir.",
                 "<strong>Hizmet kesintisi:</strong> Uzun süreli kesintiler için orantılı kredi (48 saatten fazla)",
                 "<strong>Fatura hataları:</strong> Hatalı tahsilatlar için tam iade"
               ],
@@ -3877,7 +4027,7 @@
           },
           "licenseByHand": {
             "heading": "Lisans, elle taşınan bir dosyayla yenilenir",
-            "body": "İmzalı bir yenileme dosyası USB ile veya şifreli e-postayla Rediacc'in portalına gider, yeni sertifika da aynı yoldan geri gelir; bu sırada sunucu lisans vermeye devam eder. Bir yenileme Business planında en çok 180 gün, Custom planında 365 gün sürer."
+            "body": "İmzalı bir yenileme dosyası USB ile veya şifreli e-postayla Rediacc portalına gider, yeni sertifika da aynı yoldan geri gelir; bu sırada sunucu lisans vermeye devam eder. Bir yenileme Business planında en fazla 180 gün, Enterprise planında 365 gün geçerlidir."
           },
           "departmentKeys": {
             "heading": "Uygulamalar sunucuyu paylaşır, anahtarları değil",
@@ -4071,7 +4221,7 @@
         },
         "bottomCta": {
           "title": "İlk geri yükleme tatbikatınızı planlayın",
-          "description": "Tek bir klinik sistemde tatbikat için bizimle konuşun ya da ücretsiz bir Community hesabı oluşturup kendi sunucunuzda bir geri yüklemeyi deneyin.",
+          "description": "Tek bir klinik sistemde tatbikat için bizimle konuşun ya da ücretsiz bir hesap oluşturup kendi sunucunuzda bir geri yüklemeyi prova edin.",
           "contact": {
             "label": "Bir geri yükleme tatbikatını bizimle planlayın"
           },
@@ -4123,7 +4273,7 @@
           "support": "Rediacc'in kendisinde bir güvenlik olayı olursa etkilenen kuruluşlara 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bir ay içinde nihai rapor verilir. Şüpheli bir olay security@rediacc.com adresine bildirilir.",
           "offlineUpdates": "İnternet bağlantısı olmayan bir hesap sunucusu, içeri taşınan imzalı bir paketten kurulur ve yükseltilir; komut satırı aracı da güncellemelerini o sunucudan alır.",
           "references": "Bu sitede henüz hiçbir müşteri adı verilmemiştir.",
-          "exit": "Her sistem, sıradan Docker konteynerlerini ve dosyaları tutan standart bir LUKS disk imajıdır; yaygın Linux araçlarıyla ve anahtarıyla okunabilir. Hesap sunucusu Business ve Custom planlarında kendi tesislerinizde de çalışabilir; her 6 veya 12 ayda bir imzalı bir dosyayla yenilenir."
+          "exit": "Her sistem, sıradan Docker konteynerlerini ve dosyaları tutan standart bir LUKS disk imajıdır; yaygın Linux araçlarıyla ve anahtarıyla okunabilir. Hesap sunucusu kendi tesislerinizde de çalışabilir; Business ve Enterprise planlarında her 6 veya 12 ayda bir imzalı bir dosyayla yenilenir."
         }
       },
       "financialServices": {
@@ -4312,7 +4462,7 @@
         },
         "bottomCta": {
           "title": "İlk kurtarma testini canlı ortamın yanında yapın",
-          "description": "Hangi uygulamayla başlayacağınızı bize söyleyin ya da bir mühendis önce ücretsiz bir Community hesabında geri yüklemeyi denesin.",
+          "description": "Hangi uygulamayla başlayacağınızı bize söyleyin ya da bir mühendis önce ücretsiz bir hesapta geri yüklemeyi prova etsin.",
           "contact": {
             "label": "Bir kurtarma testini bizimle planlayın"
           },
@@ -4341,7 +4491,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 11 Kasım 2026",
+        "effectiveDate": "Yürürlük Tarihi: 15 Ocak 2027",
         "title": "Hizmet Seviyesi Sözleşmesi"
       },
       "meta": {
@@ -4404,7 +4554,7 @@
           "items": [
             "en az kırk sekiz (48) saat önceden duyurulan, ayda dört (4) saate kadar planlı bakım",
             "bir güvenlik açığını veya aktif bir saldırıyı gidermek için gereken acil bakım",
-            "internetin, üçüncü taraf ağların veya Rediacc'ın görevlendirmediği sağlayıcıların arızaları dahil Rediacc'ın makul kontrolü dışındaki olaylar",
+            "internetin veya üçüncü taraf ağların arızaları ile Kapsanan Hizmetin üzerinde çalıştığı altyapı, ağ ve bulut sağlayıcılarındaki geniş çaplı kesintiler dahil Rediacc'ın makul kontrolü dışındaki olaylar",
             "Müşterinin Makineleri, ağları, yazılımı, yapılandırması veya kimlik bilgileri ya da Müşterinin veya Yetkili Kullanıcılarının herhangi bir eylemi veya ihmali",
             "Hizmet Koşulları uyarınca askıya alma veya fesih ya da Kabul Edilebilir Kullanım Politikasını ihlal eden kullanım",
             "deneysel özellikler veya Müşterinin Şirket İçi Yazılımın desteklenmeyen bir sürümünü kullanması"
@@ -4413,8 +4563,8 @@
         },
         "scope": {
           "content": [
-            "Bu Hizmet Seviyesi Sözleşmesi (\"SLA\"), {{legalName}} (\"Rediacc\") ile ücretli Aboneliği olan Müşteriler (Sipariş Formu başka koşullar belirlemedikçe Profesyonel, İş veya Kurumsal) arasındaki <a href=\"terms-of-service\">Hizmet Koşullarının</a> parçasıdır. Ücretsiz Lisans, Topluluk planı, denemeler veya deneysel özellikler için geçerli değildir. Bu sayfa İngilizce yazılmıştır. Çeviriler yalnızca kolaylık sağlamak amacıyla sunulur; bir çeviri İngilizce sürümden farklıysa İngilizce sürüm geçerlidir.",
-            "SLA, Müşterinin bölgesindeki hesap portalının ve hesap API'sinin erişilebilirliğini (\"Kapsanan Hizmet\") kapsar. Müşterinin Makinelerini, Depolarını, ağlarını veya bunlarda çalışan Şirket İçi Yazılımı asla kapsamaz; bunlar Kapsanan Hizmetten bağımsız çalışır: Kapsanan Hizmet kullanılamazken çalışan Depolar çalışmaya devam eder."
+            "Bu Hizmet Seviyesi Sözleşmesi (\"SLA\"), {{legalName}} (\"Rediacc\") ile ücretli Aboneliği olan Müşteriler (Sipariş Formu başka koşullar belirlemedikçe Professional, Business veya Enterprise) arasındaki <a href=\"terms-of-service\">Hizmet Koşullarının</a> parçasıdır. Ücretsiz Lisans, Ücretsiz plan, denemeler veya deneysel özellikler için geçerli değildir. Bu sayfa İngilizce yazılmıştır. Çeviriler yalnızca kolaylık sağlamak amacıyla sunulur; bir çeviri İngilizce sürümden farklıysa İngilizce sürüm geçerlidir.",
+            "SLA, Müşterinin bölgesindeki hesap portalının ve hesap API'sinin erişilebilirliğini (\"Kapsanan Hizmet\") kapsar. Müşterinin Makinelerini, Depolarını, ağlarını veya bunlarda çalışan Şirket İçi Yazılımı asla kapsamaz; bunlar Kapsanan Hizmetten bağımsız çalışır: Kapsanan Hizmet kullanılamazken çalışan Depolar çalışmaya devam eder. Barındırılan konsol (komutları barındırılan bir konteynerde çalıştıran tarayıcı konsolu ve yapay zekâ sohbeti) ile barındırılan yedekleme depolaması, ticari açıdan makul çaba gösterilerek sunulur ancak Kapsanan Hizmetin parçası değildir."
           ],
           "id": "scope",
           "title": "1. Kapsam"
@@ -6741,6 +6891,7 @@
         },
         "problem": {
           "description": "Günde 8 saat, haftada 5 gün kullanılan bir ortam, haftadaki 168 saatin 40'ında kullanılır. Diğer saatler de faturalanır. Sunucular geceleri, hafta sonları ve tatillerde boşta bekler ve bu para boşuna gider.",
+          "statCallouts": [],
           "timeline": {
             "oldLabel": "Sürekli açık test sunucuları",
             "oldSteps": [
@@ -9313,12 +9464,12 @@
             "<strong>\"Ücretsiz Lisans\"</strong>, herhangi bir Makinenin Hesap olmadan CLI üzerinden edinebileceği, Bölüm 6.1'de açıklanan bir depo lisansı anlamına gelir.",
             "<strong>\"Makine\"</strong>, Müşterinin sahip olduğu veya kontrol ettiği ve Renet Ajanı'nın yüklü olduğu bir sunucu veya sanal makine anlamına gelir.",
             "<strong>\"Şirket İçi Yazılım\"</strong>, CLI ve Renet Ajanı dahil olmak üzere Müşterinin altyapısına yüklenen yazılım anlamına gelir.",
-            "<strong>\"Sipariş Formu\"</strong>, bu Koşullara atıfta bulunan, bir Kurumsal Abonelik için düzenlenen sipariş belgesi anlamına gelir.",
+            "<strong>\"Sipariş Formu\"</strong>, bu Koşullara atıfta bulunan, bir Enterprise Aboneliği için düzenlenen sipariş belgesi anlamına gelir.",
             "<strong>\"Platform\"</strong>, Rediacc hesap portalı, API'si ve Rediacc tarafından sağlanan bulut barındırmalı hizmetler anlamına gelir.",
             "<strong>\"Renet Ajanı\"</strong>, şifreli depolama, konteyner orkestrasyonu ve altyapı işlemlerini yönetmek için Makinelerde çalışan Rediacc sunucu tarafı ajanı anlamına gelir.",
             "<strong>\"Depo\"</strong>, şifreli bir disk görüntüsü, ayrılmış bir Docker daemon'u ve ilişkili konteynerlerden oluşan, Renet Ajanı tarafından yönetilen izole bir uygulama dağıtımı anlamına gelir.",
             "<strong>\"Hizmetler\"</strong>, toplu olarak Şirket İçi Yazılım, Platform, Belgeler ve Rediacc tarafından sağlanan ilgili hizmetler anlamına gelir.",
-            "<strong>\"Abonelik\"</strong>, bir Hesap için seçilen, özelliklere ve kaynak limitlerine erişimi belirleyen plan (Topluluk, Profesyonel, İş veya Kurumsal) anlamına gelir.",
+            "<strong>\"Abonelik\"</strong>, bir Hesap için seçilen, özelliklere ve kaynak limitlerine erişimi belirleyen plan (Ücretsiz (eski adıyla Community), Professional, Business veya Enterprise) anlamına gelir.",
             "<strong>\"Telemetri Verileri\"</strong>, <a href=\"telemetry-policy\">Telemetri Politikasında</a> açıklandığı şekilde Hizmetler tarafından toplanan kullanım verileri anlamına gelir."
           ],
           "title": "1. Tanımlar"
@@ -9349,7 +9500,7 @@
             },
             "billing": {
               "content": [
-                "Ücretli Abonelikler Rediacc veya yetkili bir iş ortağı aracılığıyla düzenlenir ve faturalandırılır. Ücretli bir planın ücretsiz denemesi yoktur; ücretsiz Community planı ödeme yapmadan kullanılabilir.",
+                "Ücretli Abonelikler Rediacc veya yetkili bir iş ortağı aracılığıyla düzenlenir ve faturalandırılır. Ücretli bir planın ücretsiz denemesi yoktur; Ücretsiz plan ödeme yapmadan kullanılabilir.",
                 "Ücretli Abonelikler aylık veya yıllık olarak peşin faturalandırılır. Yıllık faturalandırma, aylık fiyatın on iki (12) aylık tutarı üzerinden %15 indirimle sunulur. Bir Sipariş Formu veya iş ortağı teklifi aksini belirtmedikçe tüm ücretler ABD doları cinsindendir. Enterprise ücretleri Sipariş Formu'nda belirlenir.",
                 "Rediacc fiyatlarını otuz (30) gün önceden bildirerek değiştirebilir. Fiyat değişikliği, mevcut dönemde değil, bir sonraki faturalandırma döneminin başında yürürlüğe girer ve yürürlüğe girmeden önce iptal edebilirsiniz."
               ],
@@ -9357,7 +9508,7 @@
             },
             "gracePeriod": {
               "content": [
-                "Şirket İçi Yazılım Aboneliği düzenli olarak doğrular. Doğrulama bir ağ sorunu, süresi dolmuş bir Abonelik veya ödeme yapılmaması nedeniyle başarısız olursa üç (3) günlük ek süre uygulanır. Bunun ardından Şirket İçi Yazılım, Abonelik yeniden etkinleştirilene kadar Topluluk özellik düzeyinde çalışır. Çalışan Depolar çalışmaya devam eder."
+                "Şirket İçi Yazılım Aboneliği düzenli olarak doğrular. Doğrulama bir ağ sorunu, süresi dolmuş bir Abonelik veya ödeme yapılmaması nedeniyle başarısız olursa üç (3) günlük ek süre uygulanır. Bunun ardından Şirket İçi Yazılım, Abonelik yeniden etkinleştirilene kadar Ücretsiz planın özellik düzeyinde çalışır. Çalışan Depolar çalışmaya devam eder."
               ],
               "title": "7.5 Lisans Doğrulama ve Ek Süre"
             },
@@ -9378,9 +9529,9 @@
         },
         "freeAndBeta": {
           "content": [
-            "Ücretsiz Lisans, Topluluk planı, denemeler ve \"deneysel\", \"beta\" veya \"önizleme\" olarak belirlenen her özellik (birlikte \"Ücretsiz Hizmetler\"), değerlendirme ile kişisel veya dahili kullanım için sunulur. Ücretsiz Hizmetler eksik, kararsız veya sınırlı olabilir ve bu Bölümde açıklandığı şekilde değişebilir.",
+            "Ücretsiz Lisans, Ücretsiz plan, denemeler ve \"deneysel\", \"beta\" veya \"önizleme\" olarak belirlenen her özellik (birlikte \"Ücretsiz Hizmetler\"), değerlendirme ile kişisel veya dahili kullanım için sunulur. Ücretsiz Hizmetler eksik, kararsız veya sınırlı olabilir ve bu Bölümde açıklandığı şekilde değişebilir.",
             "ÜCRETSİZ HİZMETLER HİÇBİR TÜRDE GARANTİ OLMAKSIZIN VE HİÇBİR HİZMET TAAHHÜDÜ OLMAKSIZIN \"OLDUĞU GİBİ\" SUNULUR. Bir sonraki paragraf saklı kalmak kaydıyla Rediacc herhangi bir Ücretsiz Hizmeti istediği zaman değiştirebilir, sınırlayabilir veya sonlandırabilir.",
-            "Tüketiciyseniz Rediacc, bir Ücretsiz Hizmeti veya Bölüm 6.6 kapsamındaki ücretsiz bir Profesyonel Aboneliği yalnızca güvenlik, yasal bir gereklilik ya da Hizmetlerde yapılan bir değişiklik gibi geçerli bir nedenle, size herhangi bir maliyet yüklemeden ve değişikliği önceden bildirerek değiştirir. Değişiklik, hizmete erişiminizi veya hizmeti kullanımınızı küçük bir ölçünün ötesinde olumsuz etkiliyorsa Rediacc bunu yürürlüğe girmesinden en az otuz (30) gün önce e-postayla bildirir ve siz de sözleşmeyi bu bildirimden ya da değişiklikten (hangisi daha geçse) sonraki otuz (30) gün içinde ücretsiz olarak sona erdirebilirsiniz."
+            "Tüketiciyseniz Rediacc, bir Ücretsiz Hizmeti veya Bölüm 6.6 kapsamındaki ücretsiz bir Professional Aboneliği yalnızca güvenlik, yasal bir gereklilik ya da Hizmetlerde yapılan bir değişiklik gibi geçerli bir nedenle, size herhangi bir maliyet yüklemeden ve değişikliği önceden bildirerek değiştirir. Değişiklik, hizmete erişiminizi veya hizmeti kullanımınızı küçük bir ölçünün ötesinde olumsuz etkiliyorsa Rediacc bunu yürürlüğe girmesinden en az otuz (30) gün önce e-postayla bildirir ve siz de sözleşmeyi bu bildirimden ya da değişiklikten (hangisi daha geçse) sonraki otuz (30) gün içinde ücretsiz olarak sona erdirebilirsiniz."
           ],
           "id": "free-and-beta",
           "title": "10. Ücretsiz Lisans, Ücretsiz Planlar ve Deneysel Özellikler"
@@ -9468,19 +9619,19 @@
               "title": "6.5 Makine Etkinleştirmeleri, Kümeler ve Düğümler"
             },
             "eligibleOrganization": {
-              "title": "6.6 Uygun Kuruluşlar için Ücretsiz Profesyonel",
+              "title": "6.6 Professional, Uygun Kuruluşlar için Ücretsiz",
               "content": [
                 "<strong>\"Uygun Kuruluş\"</strong>; bir birey, ticari olmayan bir proje, bir eğitim kurumu, açık kaynaklı bir proje ya da kamu kurumu olmayan ve bağlı şirketleriyle birlikte elliden (50) az çalışanı (tam zamanlı eşdeğer, yükleniciler dahil) bulunan ve son on iki (12) ayda gelir ile sağlanan dış finansman toplamı 500.000 ABD dolarının altında kalan bir kuruluştur.",
-                "Uygunluk, hesap portalında beyan esasına göre bildirilir. Profesyonel, beyan gönderilir gönderilmez etkinleştirilir ve Müşteri Uygun Kuruluş olmaya devam ettiği sürece ücretsiz kalır. Beyan her on iki (12) ayda bir yenilenir ve Müşteri uygunluğunu yitirdiğinde güncellenir. Her kuruluş ve bağlı şirketleri için bir ücretsiz Profesyonel Abonelik verilir. Bir beyanın süresi dolduğunda veya beyan iptal edildiğinde Hesap Topluluk planına döner; çalışan Depolar çalışmaya devam eder.",
+                "Uygunluk, hesap portalında beyan esasına göre bildirilir. Professional, beyan gönderilir gönderilmez etkinleştirilir ve Müşteri Uygun Kuruluş olmaya devam ettiği sürece ücretsiz kalır. Beyan her on iki (12) ayda bir yenilenir ve Müşteri uygunluğunu yitirdiğinde güncellenir. Her kuruluş ve bağlı şirketleri için bir ücretsiz Professional Abonelik verilir. Bir beyanın süresi dolduğunda veya beyan iptal edildiğinde Hesap Ücretsiz plana döner; çalışan Depolar çalışmaya devam eder.",
                 "Rediacc, bir kuruluşun beyanını herhangi bir on iki (12) aylık dönemde en fazla bir kez, on beş (15) gün önceden yazılı bildirimde bulunarak ve beyanı destekleyen makul belgeler isteyerek denetleyebilir. Kuruluş, Rediacc bir tespit kaydetmeden önce yanıt verebilir. Bu Bölüm, kanunun Rediacc'a yüklediği hiçbir ispat yükünü Müşteriye aktarmaz.",
-                "Bir denetim, kuruluşun Uygun Kuruluş olmadığını gösterirse Rediacc ücretsiz Profesyonel Aboneliği iptal edebilir ve kuruluşun uygun olmadığı dönem için, denetim bildiriminden önceki yirmi dört (24) ayı aşmamak üzere, Profesyonel liste fiyatını yasal faiziyle birlikte faturalandırabilir. Denetim ve geriye dönük faturalandırma yalnızca kuruluşlara uygulanır, hiçbir zaman bir tüketiciye uygulanmaz. Ücretsiz Profesyonel Aboneliğe ticari, işletmesel veya mesleki faaliyeti dışındaki amaçlarla sahip olan bir birey tüketicidir ve bu denetimler ile geriye dönük faturalandırma o bireye hiçbir zaman uygulanmaz."
+                "Bir denetim, kuruluşun Uygun Kuruluş olmadığını gösterirse Rediacc ücretsiz Professional Aboneliği iptal edebilir ve kuruluşun uygun olmadığı dönem için, denetim bildiriminden önceki yirmi dört (24) ayı aşmamak üzere, Professional liste fiyatını yasal faiziyle birlikte faturalandırabilir. Denetim ve geriye dönük faturalandırma yalnızca kuruluşlara uygulanır, hiçbir zaman bir tüketiciye uygulanmaz. Ücretsiz Professional Aboneliğe ticari, işletmesel veya mesleki faaliyeti dışındaki amaçlarla sahip olan bir birey tüketicidir ve bu denetimler ile geriye dönük faturalandırma o bireye hiçbir zaman uygulanmaz."
               ]
             },
             "community": {
               "content": [
-                "Topluluk, kayıtlı bir Hesabın ücretsiz planıdır. Kendisi için yayımlanan özellikleri ve limitleri, yalnızca topluluk desteğini sunar ve hizmet taahhüdü içermez. Deneme süresi veya ücretli Abonelik sona erdiğinde Hesap Topluluk planına döner."
+                "Ücretsiz plan, kayıtlı bir Hesabın ücret alınmayan planıdır. Kendisi için yayımlanan özellikleri ve limitleri, yalnızca topluluk desteğini sunar ve hizmet taahhüdü içermez. Deneme süresi veya ücretli Abonelik sona erdiğinde Hesap Ücretsiz plana döner."
               ],
-              "title": "6.2 Topluluk"
+              "title": "6.2 Ücretsiz Plan"
             },
             "enterprise": {
               "content": [
@@ -9496,9 +9647,9 @@
             },
             "paid": {
               "content": [
-                "Profesyonel ve İş Abonelikleri hesap portalı üzerinden satın alınır. Kendileri için yayımlanan özellikleri, limitleri ve desteği ile Hizmet Seviyesi Sözleşmesini içerirler. İş her zaman ücretlidir. Profesyonel ücretlidir; ancak Uygun Kuruluşlar, Bölüm 6.6 uyarınca liste fiyatı alınmadan Profesyonel'i kullanır."
+                "Professional ve Business Abonelikleri hesap portalı üzerinden satın alınır. Kendileri için yayımlanan özellikleri, limitleri ve desteği ile Hizmet Seviyesi Sözleşmesini içerirler. Business her zaman ücretlidir. Professional ücretlidir; ancak Uygun Kuruluşlar, Bölüm 6.6 uyarınca liste fiyatı alınmadan Professional planını kullanır."
               ],
-              "title": "6.3 Profesyonel ve İş"
+              "title": "6.3 Professional ve Business Planları"
             }
           },
           "title": "6. Planlar"

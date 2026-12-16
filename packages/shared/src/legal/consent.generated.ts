@@ -9,14 +9,14 @@ import type { ConsentMarkup, ConsentNotices, ConsentPerLocale } from './types.js
 export const CONSENT_NOTICES: ConsentNotices = {
   en: {
     'web-checkbox': `I agree to the Terms of Service <${WK_SITE_ORIGIN}/en/terms-of-service> and have read the Privacy Policy <${WK_SITE_ORIGIN}/en/privacy-policy>.`,
-    'cli-prompt': `A Free License requires accepting the Terms of Service of ${LEGAL_ENTITY.legalName} at ${WK_SITE_ORIGIN}/en/terms-of-service, with the Privacy Policy at ${WK_SITE_ORIGIN}/en/privacy-policy; for United States users the Terms require individual arbitration and waive class actions. Accept the Terms?`,
-    'cli-flag-unattended': `A Free License requires accepting the Terms of Service of ${LEGAL_ENTITY.legalName} at ${WK_SITE_ORIGIN}/en/terms-of-service, with the Privacy Policy at ${WK_SITE_ORIGIN}/en/privacy-policy; for United States users the Terms require individual arbitration and waive class actions. This run is unattended, so nothing was accepted or fetched. To accept, pass --accept-terms or set RDC_ACCEPT_TERMS=1; --yes alone does not accept. The terms bind whoever runs this automation.`,
+    'cli-prompt': `A Free license requires accepting the Terms of Service of ${LEGAL_ENTITY.legalName} at ${WK_SITE_ORIGIN}/en/terms-of-service, with the Privacy Policy at ${WK_SITE_ORIGIN}/en/privacy-policy; for United States users the Terms require individual arbitration and waive class actions. Accept the Terms?`,
+    'cli-flag-unattended': `A Free license requires accepting the Terms of Service of ${LEGAL_ENTITY.legalName} at ${WK_SITE_ORIGIN}/en/terms-of-service, with the Privacy Policy at ${WK_SITE_ORIGIN}/en/privacy-policy; for United States users the Terms require individual arbitration and waive class actions. This run is unattended, so nothing was accepted or fetched. To accept, pass --accept-terms or set RDC_ACCEPT_TERMS=1; --yes alone does not accept. The terms bind whoever runs this automation.`,
     'stripe-checkout': `I agree to the Terms of Service of ${LEGAL_ENTITY.legalName} (${WK_SITE_ORIGIN}/en/terms-of-service) and have read the Privacy Policy (${WK_SITE_ORIGIN}/en/privacy-policy). United States users agree to individual binding arbitration and waive class actions. The subscription renews automatically at the end of each billing period and the payment method is charged until cancelled; cancel any time in the account portal before the renewal date to stop the next charge.`,
   },
   de: {
     'web-checkbox': `Ich stimme den Nutzungsbedingungen <${WK_SITE_ORIGIN}/de/terms-of-service> zu und habe die Datenschutzerklärung <${WK_SITE_ORIGIN}/de/privacy-policy> gelesen.`,
-    'cli-prompt': `Für eine Free-Lizenz müssen die Nutzungsbedingungen von ${LEGAL_ENTITY.legalName} unter ${WK_SITE_ORIGIN}/de/terms-of-service sowie die Datenschutzerklärung unter ${WK_SITE_ORIGIN}/de/privacy-policy angenommen werden; für Nutzer in den Vereinigten Staaten sehen die Bedingungen ein individuelles Schiedsverfahren vor und schließen Sammelklagen aus. Bedingungen annehmen?`,
-    'cli-flag-unattended': `Für eine Free-Lizenz müssen die Nutzungsbedingungen von ${LEGAL_ENTITY.legalName} unter ${WK_SITE_ORIGIN}/de/terms-of-service sowie die Datenschutzerklärung unter ${WK_SITE_ORIGIN}/de/privacy-policy angenommen werden; für Nutzer in den Vereinigten Staaten sehen die Bedingungen ein individuelles Schiedsverfahren vor und schließen Sammelklagen aus. Dieser Lauf ist unbeaufsichtigt, daher wurde nichts angenommen oder abgerufen. Zum Annehmen übergeben Sie --accept-terms oder setzen Sie RDC_ACCEPT_TERMS=1; --yes allein nimmt nicht an. Die Bedingungen binden jeden, der diese Automatisierung ausführt.`,
+    'cli-prompt': `Für eine Kostenlose Lizenz müssen die Nutzungsbedingungen von ${LEGAL_ENTITY.legalName} unter ${WK_SITE_ORIGIN}/de/terms-of-service sowie die Datenschutzerklärung unter ${WK_SITE_ORIGIN}/de/privacy-policy angenommen werden; für Nutzer in den Vereinigten Staaten sehen die Bedingungen ein individuelles Schiedsverfahren vor und schließen Sammelklagen aus. Bedingungen annehmen?`,
+    'cli-flag-unattended': `Für eine Kostenlose Lizenz müssen die Nutzungsbedingungen von ${LEGAL_ENTITY.legalName} unter ${WK_SITE_ORIGIN}/de/terms-of-service sowie die Datenschutzerklärung unter ${WK_SITE_ORIGIN}/de/privacy-policy angenommen werden; für Nutzer in den Vereinigten Staaten sehen die Bedingungen ein individuelles Schiedsverfahren vor und schließen Sammelklagen aus. Dieser Lauf ist unbeaufsichtigt, daher wurde nichts angenommen oder abgerufen. Zum Annehmen übergeben Sie --accept-terms oder setzen Sie RDC_ACCEPT_TERMS=1; --yes allein nimmt nicht an. Die Bedingungen binden jeden, der diese Automatisierung ausführt.`,
     'stripe-checkout': `Ich stimme den Nutzungsbedingungen von ${LEGAL_ENTITY.legalName} (${WK_SITE_ORIGIN}/de/terms-of-service) zu und habe die Datenschutzerklärung (${WK_SITE_ORIGIN}/de/privacy-policy) gelesen. Nutzer in den Vereinigten Staaten stimmen einem individuellen, verbindlichen Schiedsverfahren zu und verzichten auf Sammelklagen. Das Abonnement verlängert sich automatisch zum Ende jedes Abrechnungszeitraums, und die Zahlungsmethode wird bis zur Kündigung belastet; kündigen Sie jederzeit im Kontoportal vor dem Verlängerungsdatum, um die nächste Abbuchung zu verhindern.`,
   },
   es: {
@@ -46,7 +46,7 @@ export const CONSENT_NOTICES: ConsentNotices = {
   ru: {
     'web-checkbox': `Я принимаю Условия обслуживания <${WK_SITE_ORIGIN}/ru/terms-of-service> и прочитал(а) Политику конфиденциальности <${WK_SITE_ORIGIN}/ru/privacy-policy>.`,
     'cli-prompt': `Для получения Бесплатной лицензии необходимо принять Условия обслуживания ${LEGAL_ENTITY.legalName} по адресу ${WK_SITE_ORIGIN}/ru/terms-of-service вместе с Политикой конфиденциальности по адресу ${WK_SITE_ORIGIN}/ru/privacy-policy; для пользователей из США Условия требуют индивидуального арбитража и исключают коллективные иски. Принять Условия?`,
-    'cli-flag-unattended': `Для получения Бесплатной лицензии необходимо принять Условия обслуживания ${LEGAL_ENTITY.legalName} по адресу ${WK_SITE_ORIGIN}/ru/terms-of-service вместе с Политикой конфиденциальности по адресу ${WK_SITE_ORIGIN}/ru/privacy-policy; для пользователей из США Условия требуют индивидуального арбитража и исключают коллективные иски. Этот запуск выполняется без участия пользователя, поэтому ничего не было принято или загружено. Чтобы принять условия, передайте --accept-terms или задайте RDC_ACCEPT_TERMS=1; одного --yes недостаточно. Условия связывают того, кто запускает эту автоматизацию.`,
+    'cli-flag-unattended': `Для получения Бесплатной лицензии необходимо принять Условия обслуживания ${LEGAL_ENTITY.legalName} по адресу ${WK_SITE_ORIGIN}/ru/terms-of-service вместе с Политикой конфиденциальности по адресу ${WK_SITE_ORIGIN}/ru/privacy-policy; для пользователей из США Условия требуют индивидуального арбитража и исключают коллективные иски. Этот запуск выполняется без участия пользователя, поэтому ничего не было принято или загружено. Чтобы принять Условия, передайте --accept-terms или задайте RDC_ACCEPT_TERMS=1; одного --yes недостаточно. Условия обязывают того, кто запускает эту автоматизацию.`,
     'stripe-checkout': `Я принимаю Условия обслуживания ${LEGAL_ENTITY.legalName} (${WK_SITE_ORIGIN}/ru/terms-of-service) и прочитал(а) Политику конфиденциальности (${WK_SITE_ORIGIN}/ru/privacy-policy). Пользователи из США соглашаются на индивидуальный обязательный арбитраж и отказываются от коллективных исков. Подписка автоматически продлевается в конце каждого расчётного периода, и с указанного способа оплаты списываются средства до отмены подписки; чтобы остановить следующее списание, отмените подписку на портале учётной записи в любое время до даты продления.`,
   },
   tr: {
@@ -63,8 +63,8 @@ export const CONSENT_NOTICES: ConsentNotices = {
   },
   et: {
     'web-checkbox': `Nõustun teenuse kasutustingimustega <${WK_SITE_ORIGIN}/et/terms-of-service> ja olen privaatsuspoliitikaga <${WK_SITE_ORIGIN}/et/privacy-policy> tutvunud.`,
-    'cli-prompt': `Tasuta litsents nõuab ettevõtte ${LEGAL_ENTITY.legalName} teenuse kasutustingimustega nõustumist aadressil ${WK_SITE_ORIGIN}/et/terms-of-service koos privaatsuspoliitikaga aadressil ${WK_SITE_ORIGIN}/et/privacy-policy; Ameerika Ühendriikide kasutajate puhul nõuavad tingimused individuaalset vahekohtumenetlust ja loobuvad kollektiivhagidest. Kas nõustute tingimustega?`,
-    'cli-flag-unattended': `Tasuta litsents nõuab ettevõtte ${LEGAL_ENTITY.legalName} teenuse kasutustingimustega nõustumist aadressil ${WK_SITE_ORIGIN}/et/terms-of-service koos privaatsuspoliitikaga aadressil ${WK_SITE_ORIGIN}/et/privacy-policy; Ameerika Ühendriikide kasutajate puhul nõuavad tingimused individuaalset vahekohtumenetlust ja loobuvad kollektiivhagidest. See käivitus on järelevalveta, seega ei nõustutud ega laaditud midagi alla. Nõustumiseks edastage --accept-terms või määrake RDC_ACCEPT_TERMS=1; ainult --yes ei tähenda nõustumist. Tingimused seovad seda, kes seda automatiseerimist käitab.`,
+    'cli-prompt': `Tasuta litsents nõuab ettevõtte ${LEGAL_ENTITY.legalName} teenuse kasutustingimustega nõustumist aadressil ${WK_SITE_ORIGIN}/et/terms-of-service koos privaatsuspoliitikaga aadressil ${WK_SITE_ORIGIN}/et/privacy-policy; Ameerika Ühendriikide kasutajate puhul nõuavad tingimused individuaalset vahekohtumenetlust ja loobumist kollektiivhagidest. Kas nõustute tingimustega?`,
+    'cli-flag-unattended': `Tasuta litsents nõuab ettevõtte ${LEGAL_ENTITY.legalName} teenuse kasutustingimustega nõustumist aadressil ${WK_SITE_ORIGIN}/et/terms-of-service koos privaatsuspoliitikaga aadressil ${WK_SITE_ORIGIN}/et/privacy-policy; Ameerika Ühendriikide kasutajate puhul nõuavad tingimused individuaalset vahekohtumenetlust ja loobumist kollektiivhagidest. See käivitus on järelevalveta, seega ei nõustutud millegagi ega laaditud midagi alla. Nõustumiseks edastage --accept-terms või määrake RDC_ACCEPT_TERMS=1; ainult --yes ei tähenda nõustumist. Tingimused seovad seda, kes seda automatiseerimist käitab.`,
     'stripe-checkout': `Nõustun ettevõtte ${LEGAL_ENTITY.legalName} teenuse kasutustingimustega (${WK_SITE_ORIGIN}/et/terms-of-service) ja olen privaatsuspoliitikaga (${WK_SITE_ORIGIN}/et/privacy-policy) tutvunud. Ameerika Ühendriikide kasutajad nõustuvad siduva individuaalse vahekohtumenetlusega ja loobuvad kollektiivhagidest. Tellimus pikeneb automaatselt iga arveldusperioodi lõpus ja maksemeetodilt võetakse tasu kuni tühistamiseni; järgmise tasu peatamiseks tühistage tellimus igal ajal kontoportaalis enne pikendamise kuupäeva.`,
   },
   ko: {
@@ -91,14 +91,14 @@ export const CONSENT_NOTICES: ConsentNotices = {
 export const CONSENT_NOTICE_SHA256: ConsentNotices = {
   en: {
     'web-checkbox': 'f5fd3a75287d9dcdf51e116970b2269c85f6567b0c7080c57b1542803e41490c',
-    'cli-prompt': '1a4dbfc28ca761531e4231ca0e13e2736b4d9818aa2dc8e79b74a62f0b343242',
-    'cli-flag-unattended': '8c63300fe78e1e7e720cb7a178134486718a0708315254a83b065b4d3096f145',
+    'cli-prompt': 'd0d61015c01054804656289543f160fc328a042ca07a7dce8a410ad6b1920a55',
+    'cli-flag-unattended': '95c7fcbe2304b0506bc474616a079b3f927204e932aa6040197654147ea232fb',
     'stripe-checkout': '30a6edf3ea61ce30daedbc3ab78d032bf338f9857cd4df2dbdd823938b82158e',
   },
   de: {
     'web-checkbox': '8f832de58c0fbfe426ca56158239fb1c09ac0c8451428ff445d81ca2f30f1997',
-    'cli-prompt': '0613072516dd8819cd985cd7017b9401aecb54b29d25c4120e4182ebcbe9a73b',
-    'cli-flag-unattended': 'f81df3014dede55c3c529d22c25229085a8d4b329f398b125fc2e7b5797e7462',
+    'cli-prompt': '7b2cd39feb6026362b4d1d3377875b0e099979a1d11f0631883ff84fe9e51f1b',
+    'cli-flag-unattended': '59ac419833ecf5b2426181bd5c2037f5972e9ad9d173da5387df06d454ce8f67',
     'stripe-checkout': '90dc8d1e27ceed036c314c73188ed77b27c3d10fc4e7747dd25a2b1eda0ee790',
   },
   es: {
@@ -128,7 +128,7 @@ export const CONSENT_NOTICE_SHA256: ConsentNotices = {
   ru: {
     'web-checkbox': 'f9787ff480f62096d612a220d577a4f02badfeb0f8295f80aa33139ca34e4670',
     'cli-prompt': '9dd43cb0ede05dd0cb08ac5580423589a47ba35aaa2f9aa9385dc8082d080c60',
-    'cli-flag-unattended': '7a39af6aa48f67ff5dc7e1c6fe98e94e5480e4be4d8d20e195e52d5cf3ffd566',
+    'cli-flag-unattended': '59998193222ed17535ae8bbd45030e8676d6ca77b02c1659a9a37d3a249840a0',
     'stripe-checkout': 'fc5a30f14abe8434803403b83457df8d57d99cc95d78ff240c895a5b12d94695',
   },
   tr: {
@@ -145,8 +145,8 @@ export const CONSENT_NOTICE_SHA256: ConsentNotices = {
   },
   et: {
     'web-checkbox': '2113f19e71d0f65d60888fa1eb6244b3e70a198e6a55f65beb1e2e4fb6b64ef9',
-    'cli-prompt': '3fbe5f0028b8e1148d3bbd95280dd70c5c2a369673fbd2c103f329e15e4cd572',
-    'cli-flag-unattended': 'abe88c968164778783c73607b80f1e09f923c344a4f0f55d1ddfa6affffdda1b',
+    'cli-prompt': '79838055265c621b74d1e4f21e462c14eb2717da1c2ab711fd16798d048e0c20',
+    'cli-flag-unattended': '45b7aa6ade78b9cc1e538c3c16f5adedf3c6dfd7cc8d8d9712b318eeca573949',
     'stripe-checkout': '92d00716ede2c0c48defd5fd7b43e1cee2f0a842e34ee6210ee1113ad1ed0ca2',
   },
   ko: {

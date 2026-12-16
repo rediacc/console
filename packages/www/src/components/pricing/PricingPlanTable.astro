@@ -1,0 +1,349 @@
+---
+/**
+ * The pricing page's one plan table. It replaces the four plan cards and the separate
+ * "Compare Plans in Detail" table: one header per column (name, price, action), six rows in
+ * words, a "Show all limits" fold generated from the constants, the free Professional strip
+ * and the Startup programme strip. Every value comes from plan-table.ts, which reads the
+ * shared plan constants; nothing here is a typed number.
+ *
+ * Client script: only the phone picker (two selects that name the two visible columns). The
+ * billing and VAT toggles already drive `.cf-price[data-monthly]` inside [data-pricing-scope],
+ * so the header prices reuse that markup and need no script of their own; the tooltips are
+ * the CSS-only `.cf-feature-info` the disaster-recovery cards use.
+ */
+import { MACHINE_AUTO_RELEASE_HOURS } from '@rediacc/shared/subscription/constants';
+import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import AccountLink from '../AccountLink.astro';
+import { buildPlans } from '../pricing-plans';
+import PlanCell from './PlanCell.astro';
+import RowLabel from './RowLabel.astro';
+import {
+  FOLD_COLUMNS,
+  FOLD_FREE_GROUP,
+  FOLD_PAID_GROUP,
+  FOLD_QUALIFY_GROUP,
+  FOLD_SECTIONS,
+  FREE_GROUP,
+  FREE_LICENSE_FACTS,
+  MAIN_COLUMNS,
+  MAIN_ROWS,
+  PAID_GROUP,
+  formattersFor,
+  isMarkRow,
+  renderCell,
+  rowLabel,
+  workedExample,
+  type ColumnId,
+  type FoldSection,
+  type RowId,
+} from './plan-table';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const T = 'pages.pricing.table';
+const fmt = formattersFor(lang);
+
+const enterpriseFrom = PLAN_LIMIT_TABLE.ENTERPRISE.floatingLicences.min;
+const prices = Object.fromEntries(buildPlans().map((p) => [p.id, p]));
+
+/** Column names. A literal t() per column, so the key-usage gates see each key. */
+const names: Record<ColumnId, string> = {
+  free: t('pages.pricing.plans.free.short'),
+  community: t('pages.pricing.plans.community.short'),
+  professionalFree: t('pages.pricing.plans.professionalFree.name'),
+  professional: t('pages.pricing.plans.professional.name'),
+  business: t('pages.pricing.plans.business.name'),
+  enterprise: t('pages.pricing.plans.enterprise.name'),
+};
+
+/** The picker's option labels: the short names, since a phone select cuts a long one off. */
+const pickerNames: Record<ColumnId, string> = {
+  ...names,
+  professionalFree: t('pages.pricing.plans.professionalFree.short'),
+};
+
+const bestFor: Record<ColumnId, string> = {
+  free: t(`${T}.bestFor.free`),
+  community: t(`${T}.bestFor.community`),
+  professionalFree: t(`${T}.bestFor.professionalFree`),
+  professional: t(`${T}.bestFor.professional`),
+  business: t(`${T}.bestFor.business`),
+  enterprise: t(`${T}.bestFor.enterprise`, { n: fmt.number(enterpriseFrom) }),
+};
+
+const priceNote: Partial<Record<ColumnId, string>> = {
+  free: t(`${T}.priceNote.free`, {
+    name: t('pages.pricing.plans.free.name'),
+    hours: fmt.number(FREE_LICENSE_FACTS.validityHours),
+  }),
+  community: t(`${T}.priceNote.community`, { name: t('pages.pricing.plans.community.name') }),
+  professionalFree: t(`${T}.priceNote.professionalFree`),
+};
+
+const perLicense = t('pages.pricing.ui.perLicense');
+const quoted = t(`${T}.enterprisePrice`);
+const zero = fmt.money(0);
+
+const groupFree = t(`${T}.groups.free`);
+const groupPaid = t(`${T}.groups.paid`);
+const bestForLabel = t(`${T}.bestForLabel`);
+const planHeader = t(`${T}.planHeader`);
+
+const example = workedExample();
+const exampleText = t(`${T}.example`, {
+  licenses: fmt.number(example.licenses),
+  repositories: fmt.number(example.repositories),
+  setups: fmt.number(example.setups),
+});
+// The license itself is defined once, in the page subtitle; this note says how far one goes.
+const licenseNote = t(`${T}.licenseDefinition`, { hours: fmt.number(MACHINE_AUTO_RELEASE_HOURS) });
+const fairUse = t(`${T}.fairUse.line`, {
+  n: fmt.number(FREE_LICENSE_FACTS.newPerNetwork),
+  hours: fmt.number(FREE_LICENSE_FACTS.windowHours),
+});
+const fairUseTip = t(`${T}.fairUse.tip`);
+
+const sectionTitles: Record<FoldSection, string> = {
+  usage: t(`${T}.fold.sections.usage`),
+  backup: t(`${T}.fold.sections.backup`),
+  access: t(`${T}.fold.sections.access`),
+  console: t(`${T}.fold.sections.console`),
+  service: t(`${T}.fold.sections.service`),
+};
+
+const tr = (key: string, params?: Record<string, string | number>) => t(key, params);
+const cell = (row: RowId, col: ColumnId) => renderCell(row, col, tr, fmt);
+const label = (row: RowId) => rowLabel(row, tr, fmt);
+/** The first column of the Paid group carries the divider: Professional in the table, free Professional in the fold. */
+const mainPaidStart = PAID_GROUP[0];
+/** In the fold, free Professional is its own group between Free and Paid, so two columns open a group. */
+const foldGroupStarts = new Set<ColumnId>([FOLD_QUALIFY_GROUP[0], FOLD_PAID_GROUP[0]]);
+
+const track = { 'data-track': 'cta_click', 'data-track-label': 'pricing-table' };
+/** The table carries all six columns; free Professional shows only when the phone picker names it. */
+const TABLE_COLUMNS = FOLD_COLUMNS;
+const DEFAULT_A: ColumnId = 'community';
+const DEFAULT_B: ColumnId = 'professional';
+---
+
+<div class="pt" data-pt data-a={DEFAULT_A} data-b={DEFAULT_B}>
+  <!-- Phones: compare two plans. Two selects name the two visible columns; without script the default pair shows. -->
+  <div class="pt-picker" data-pt-picker>
+    <p class="pt-picker-title" id="pt-picker-title">{t(`${T}.picker.title`)}</p>
+    <div class="pt-picker-fields" role="group" aria-labelledby="pt-picker-title">
+      <label>
+        <span class="sr-only">{t(`${T}.picker.first`)}</span>
+        <select data-pt-select="a">
+          {FOLD_COLUMNS.map((id) => <option value={id} selected={id === DEFAULT_A}>{pickerNames[id]}</option>)}
+        </select>
+      </label>
+      <label>
+        <span class="sr-only">{t(`${T}.picker.second`)}</span>
+        <select data-pt-select="b">
+          {FOLD_COLUMNS.map((id) => <option value={id} selected={id === DEFAULT_B}>{pickerNames[id]}</option>)}
+        </select>
+      </label>
+    </div>
+    <label class="pt-diff">
+      <input type="checkbox" data-pt-diff />
+      <span>{t(`${T}.picker.diffOnly`)}</span>
+    </label>
+  </div>
+
+  <table class="pt-table">
+    <caption class="sr-only">{t(`${T}.caption`)}</caption>
+    <thead>
+      <tr class="pt-groups">
+        <td></td>
+        <th scope="colgroup" colspan={FREE_GROUP.length}>{groupFree}</th>
+        <th scope="colgroup" colspan={PAID_GROUP.length}>{groupPaid}</th>
+      </tr>
+      <tr class="pt-head">
+        <td class="pt-head-corner"><span class="sr-only">{planHeader}</span></td>
+        {TABLE_COLUMNS.map((id) => {
+          const plan = prices[id];
+          const priced = plan && !plan.free && !plan.contactOnly && plan.monthly > 0;
+          return (
+            <th scope="col" data-col={id} class:list={['pt-plan', !MAIN_COLUMNS.includes(id) && 'pt-picker-only', id === mainPaidStart && 'pt-paid-start']}>
+              <span class="pt-name">{names[id]}</span>
+              <div class="cf-price-block pt-price">
+                {id === 'enterprise' ? (
+                  <div class="pt-price-quoted">{quoted}</div>
+                ) : priced ? (
+                  <>
+                    <div class="cf-price-line">
+                      <span
+                        class="cf-price"
+                        data-monthly={fmt.money(plan.monthly)}
+                        data-annual={fmt.money(plan.annual)}
+                        data-base-monthly={plan.monthly}
+                        data-base-annual={plan.annual}
+                      >{fmt.money(plan.monthly)}</span>
+                      <span class="cf-price-period" data-monthly="/mo" data-annual="/yr">/mo</span>
+                    </div>
+                    <div class="cf-price-subtitle">{perLicense}</div>
+                    <div
+                      class="cf-price-subtitle cf-annual-note"
+                      data-monthly={`or ${fmt.money(plan.annual)}/yr`}
+                      data-annual={`or ${fmt.money(plan.monthly)}/mo`}
+                    >or {fmt.money(plan.annual)}/yr</div>
+                    {id === 'professional' && (
+                      <a class="cf-price-subtitle pt-qualify-link" href="#pay-less">{t(`${T}.qualify.short`)}</a>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div class="cf-price-line"><span class="cf-price">{zero}</span></div>
+                    <div class="cf-price-subtitle">{priceNote[id]}</div>
+                  </>
+                )}
+              </div>
+              {id === 'free' ? (
+                <a href={`/${lang}/docs/installation`} class="btn btn-secondary pt-cta" {...track} data-track-dest={id}>
+                  {t(`${T}.cta.free`)}
+                </a>
+              ) : id === 'community' ? (
+                <AccountLink
+                  label={t('pages.pricing.finalCta.buttons.startFree')}
+                  className="btn btn-primary pt-cta"
+                  trackEvent="cta_click"
+                  trackLabel="pricing-table"
+                  trackDest={id}
+                />
+              ) : id === 'professionalFree' ? (
+                <a href="#pc-eligibility" class="btn btn-primary pt-cta" {...track} data-track-dest={id}>
+                  {t(`${T}.qualify.cta`)}
+                </a>
+              ) : id === 'enterprise' ? (
+                <a href="#quote" class="btn btn-secondary pt-cta" {...track} data-track-dest={id}>
+                  {t('pages.pricing.ui.cta.enterprise.primary')}
+                </a>
+              ) : (
+                <AccountLink
+                  label={t(`${T}.cta.paid`, { plan: names[id] })}
+                  className="btn btn-secondary pt-cta"
+                  trackEvent="cta_click"
+                  trackLabel="pricing-table"
+                  trackDest={id}
+                />
+              )}
+            </th>
+          );
+        })}
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="pt-for" data-row>
+        <th scope="row"><RowLabel label={bestForLabel} tip={t(`${T}.bestForTip`)} id="pt-tip-best-for" /></th>
+        {TABLE_COLUMNS.map((id) => <td data-col={id} data-v={bestFor[id]} class:list={[!MAIN_COLUMNS.includes(id) && 'pt-picker-only', id === mainPaidStart && 'pt-paid-start']}>{bestFor[id]}</td>)}
+      </tr>
+      {MAIN_ROWS.map((row) => {
+        const { label: text, tip } = label(row);
+        return (
+          <tr data-row>
+            <th scope="row">
+              <RowLabel label={text} tip={tip} id={`pt-tip-${row}`} />
+            </th>
+            {TABLE_COLUMNS.map((id) => (
+              <PlanCell cell={cell(row, id)} col={id} class={[!MAIN_COLUMNS.includes(id) && 'pt-picker-only', id === mainPaidStart && 'pt-paid-start'].filter(Boolean).join(' ')} />
+            ))}
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+
+  <div class="pt-notes">
+    <p class="pt-note-fair">
+      <RowLabel label={fairUse} tip={fairUseTip} id="pt-tip-fair-use" />
+    </p>
+    <p class="pt-note-license">
+      <strong>{licenseNote}</strong> {exampleText}
+    </p>
+  </div>
+
+  <!-- Three trust points under the table, each linking to the stop-paying section. -->
+  <ul class="pt-trust">
+    <li><a href="#stop-paying">{t(`${T}.trustLine.noLicense`)}</a></li>
+    <li><a href="#stop-paying">{t(`${T}.trustLine.cancel`)}</a></li>
+    <li><a href="#stop-paying">{t(`${T}.trustLine.keepRunning`)}</a></li>
+  </ul>
+
+  <details class="pt-fold">
+    <summary>{t(`${T}.fold.summary`)}</summary>
+    <div class="pt-fold-body">
+      <table class="pt-fold-table">
+        <caption class="sr-only">{t(`${T}.fold.caption`)}</caption>
+        <thead>
+          <tr class="pt-groups">
+            <td></td>
+            <th scope="colgroup" colspan={FOLD_FREE_GROUP.length}>{groupFree}</th>
+            <th scope="colgroup" colspan={FOLD_QUALIFY_GROUP.length} class="pt-paid-start">{t(`${T}.groups.qualify`)}</th>
+            <th scope="colgroup" colspan={FOLD_PAID_GROUP.length} class="pt-paid-start">{groupPaid}</th>
+          </tr>
+          <tr class="pt-fold-names">
+            <td><span class="sr-only">{planHeader}</span></td>
+            {FOLD_COLUMNS.map((id) => (
+              <th scope="col" data-col={id} class:list={[foldGroupStarts.has(id) && 'pt-paid-start']}>{names[id]}</th>
+            ))}
+          </tr>
+        </thead>
+        {(Object.keys(FOLD_SECTIONS) as FoldSection[]).map((section) => (
+          <tbody class="pt-section">
+            <tr class="pt-fold-section">
+              <th scope="rowgroup" colspan={FOLD_COLUMNS.length + 1}>{sectionTitles[section]}</th>
+            </tr>
+            {FOLD_SECTIONS[section].map((row) => {
+              const { label: text, tip } = label(row);
+              return (
+                <tr data-row class:list={[isMarkRow(row) && 'pt-row-mark']}>
+                  <th scope="row">
+                    <RowLabel label={text} tip={tip} id={`pt-fold-tip-${row}`} />
+                  </th>
+                  {FOLD_COLUMNS.map((id) => (
+                    <PlanCell cell={cell(row, id)} col={id} class={foldGroupStarts.has(id) ? 'pt-paid-start' : undefined} />
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        ))}
+      </table>
+    </div>
+  </details>
+</div>
+
+<script>
+  // The phone picker: each select names one of the two columns the table and the fold show
+  // under 48rem, and "Show differences only" hides the rows where those two columns agree.
+  document.querySelectorAll<HTMLElement>('[data-pt]').forEach((root) => {
+    const diff = root.querySelector<HTMLInputElement>('[data-pt-diff]');
+    const mark = () => {
+      const { a, b } = root.dataset;
+      root.querySelectorAll<HTMLElement>('tr[data-row]').forEach((row) => {
+        const va = row.querySelector<HTMLElement>(`[data-col="${a}"]`)?.dataset.v;
+        const vb = row.querySelector<HTMLElement>(`[data-col="${b}"]`)?.dataset.v;
+        row.toggleAttribute('data-same', va === vb);
+      });
+      root.querySelectorAll<HTMLElement>('tbody.pt-section').forEach((section) => {
+        const rows = [...section.querySelectorAll('tr[data-row]')];
+        section.toggleAttribute('data-same', rows.every((row) => row.hasAttribute('data-same')));
+      });
+      root.toggleAttribute('data-diff', diff?.checked === true);
+    };
+    root.querySelectorAll<HTMLSelectElement>('[data-pt-select]').forEach((select) => {
+      select.addEventListener('change', () => {
+        root.dataset[select.dataset.ptSelect === 'a' ? 'a' : 'b'] = select.value;
+        mark();
+      });
+    });
+    diff?.addEventListener('change', mark);
+    mark();
+  });
+</script>

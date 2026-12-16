@@ -2,7 +2,7 @@
   "announcement": {
     "enabled": false,
     "link": "/account/",
-    "text": "Crea un account Community gratuito: repository fino a 10 GB su una macchina."
+    "text": "Crea un account gratuito: repository fino a 10 GB su una macchina."
   },
   "beforeAfter": {
     "after": {
@@ -348,7 +348,7 @@
       },
       "hero": {
         "title": "Politica di utilizzo accettabile",
-        "effectiveDate": "Data di efficacia: 11 novembre 2026"
+        "effectiveDate": "Data di efficacia: 16 dicembre 2026"
       },
       "toc": {
         "title": "Indice"
@@ -492,7 +492,7 @@
         "title": "Azienda | Rediacc - Backup che sopravvivono ai ransomware"
       },
       "mission": {
-        "belief": "Il piano Community fa tutto quello che fanno i piani a pagamento. Stessa clonazione btrfs. Stessa crittografia LUKS. Stessi backup bloccati e scrivibili una sola volta. Solo limiti più bassi. Nessuna funzionalità bloccata. Nessun inganno.",
+        "belief": "Il piano Gratuito fa tutto quello che fanno i piani a pagamento. Stessa clonazione btrfs. Stessa crittografia LUKS. Stessi backup bloccati e scrivibili una sola volta. Solo limiti più bassi. Nessuna funzionalità bloccata. Nessun inganno.",
         "description": "Ogni 47 giorni, un'intelligenza artificiale cancella un database di produzione. Ogni anno, l'1,71% dei dischi fallisce. Il 75% dei ransomware colpisce i backup. Ti facciamo tornare online in 60 secondi.",
         "title": "La nostra missione: rendere i disastri impossibili"
       },
@@ -832,7 +832,7 @@
         "heading": "Domande Frequenti",
         "items": [
           {
-            "answer": "Nessuna prova a pagamento. Il Recovery Assessment e il Recovery Program si concordano con Rediacc o con un partner e vengono fatturati; il piano Community gratuito permette al team di provare prima il prodotto.",
+            "answer": "Nessuna prova a pagamento. Il Recovery Assessment e il Recovery Program si concordano con Rediacc o con un partner e vengono fatturati; il piano Gratuito permette al team di provare prima il prodotto.",
             "question": "È disponibile una prova gratuita?"
           },
           {
@@ -866,7 +866,7 @@
         "title": "Progettato per Operazioni di Ripristino Reali"
       },
       "meta": {
-        "description": "Scegli il piano di disaster recovery più adatto. Piano Community gratuito incluso. Tutte le funzionalità disponibili.",
+        "description": "Scegli il piano di disaster recovery più adatto. Piano Gratuito incluso. Tutte le funzionalità disponibili.",
         "keywords": "prezzi disaster recovery, prezzi backup, piani di business continuity, protezione infrastruttura, recupero ransomware",
         "title": "Prezzi Disaster Recovery | Rediacc"
       },
@@ -931,7 +931,7 @@
         }
       },
       "trust": {
-        "items": ["Standard di cifratura AES-256", "SLA di uptime 99,99%"]
+        "items": ["Standard di cifratura AES-256", "Impegno di disponibilità del 99,5%"]
       },
       "ui": {
         "contactUs": "Contattaci",
@@ -1132,7 +1132,7 @@
           "id": "term",
           "title": "13. Durata e cessazione",
           "content": [
-            "La presente Licenza si applica per la Durata dell'Abbonamento. Ciascuna parte può risolverla per una violazione grave non sanata entro trenta (30) giorni dalla comunicazione scritta. Alla scadenza o alla cessazione, il Cliente smette di utilizzare il Software Concesso in Licenza, salvo che i Repository già in esecuzione continuano a funzionare con il livello di funzionalità del piano Community, ed elimina su richiesta i file di licenza."
+            "La presente Licenza si applica per la Durata dell'Abbonamento. Ciascuna parte può risolverla per una violazione grave non sanata entro trenta (30) giorni dalla comunicazione scritta. Alla scadenza o alla cessazione, il Cliente smette di utilizzare il Software Concesso in Licenza, salvo che i Repository già in esecuzione continuano a funzionare con il livello di funzionalità del piano Gratuito, ed elimina su richiesta i file di licenza."
           ]
         },
         "general": {
@@ -1178,7 +1178,7 @@
       "cardCta": "Leggi la pagina",
       "bottomCta": {
         "title": "Dicci cosa richiede il tuo settore",
-        "description": "Esaminiamo insieme a te le tue macchine, le tue regole e un primo test di ripristino. Oppure crea un account Community gratuito e prova Rediacc su un tuo server.",
+        "description": "Esaminiamo insieme a te le tue macchine, le tue regole e un primo test di ripristino. Oppure crea un account gratuito e prova Rediacc su un tuo server.",
         "primaryCta": "Crea un account gratuito",
         "contact": {
           "label": "Pianifica con noi la tua prima installazione"
@@ -1697,6 +1697,7 @@
         },
         "problem": {
           "description": "Un assistente di programmazione AI sa scrivere, testare ed eseguire il debug del codice da solo. Per distribuire o controllare l'infrastruttura, però, spesso si scontra con un muro: dashboard che richiedono un browser, flussi di login pensati per le persone e risposte difficili da interpretare.",
+          "statCallouts": [],
           "timeline": {
             "newLabel": "Con Rediacc",
             "newSteps": ["rdc repo up", "JSON", "Fatto"],
@@ -1949,7 +1950,7 @@
           },
           "freeToLeave": {
             "heading": "Se smetti di pagare, le tue app continuano a funzionare",
-            "body": "Se disdici un piano a pagamento, le sue funzionalità restano fino alla fine del periodo di fatturazione, poi l'account torna al piano Community gratuito. I repository continuano a funzionare per tutto il tempo."
+            "body": "Se disdici un piano a pagamento, le sue funzionalità restano fino alla fine del periodo di fatturazione, poi l'account torna al piano Gratuito. I repository continuano a funzionare per tutto il tempo."
           },
           "deleteWaits": {
             "heading": "Un backup cancellato attende 7 giorni e lo vieni a sapere entro un'ora",
@@ -2488,7 +2489,7 @@
           "working": "Preparazione del preventivo"
         },
         "result": {
-          "custom": "Su misura: crea un preventivo qui sotto",
+          "custom": "Enterprise: crea un preventivo qui sotto",
           "customEstimate": "Circa {{price}} all’anno a prezzo di listino",
           "error": "La stima non è disponibile al momento. Riprova tra un attimo.",
           "free": "Gratis",
@@ -2509,90 +2510,258 @@
           "FREE": "Licenza gratuita"
         }
       },
-      "comparison": {
-        "allPlansInclude": "Tutti i piani includono: ripristini da snapshot, protezione continua dei dati, storage georidondante, cifratura LUKS, log di audit, accesso basato sui ruoli, pianificazione manuale e automatica, e l’API di integrazione.",
-        "heading": "Confronta i piani",
-        "included": "Incluso",
-        "notIncluded": "Non incluso",
-        "rows": [
-          {
-            "business": true,
-            "enterprise": true,
-            "label": "Account Manager dedicato",
-            "professional": false
-          },
-          {
-            "business": true,
-            "enterprise": true,
-            "label": "Supporto telefonico",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Supporto 24/7/365",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Escalation ai vertici",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Audit di sicurezza",
-            "professional": false
-          },
-          {
-            "business": false,
-            "enterprise": true,
-            "label": "Workflow personalizzati",
-            "professional": false
-          },
-          {
-            "label": "Gira nella tua sede senza internet; un file di licenza firmato viene portato a mano ogni 6 o 12 mesi",
-            "professional": false,
-            "business": true,
-            "enterprise": true
+      "table": {
+        "caption": "Piani Rediacc a confronto: macchine, repository, dimensione dei repository, setup di server, utenti e backup ospitato",
+        "groups": {
+          "free": "Gratuiti",
+          "paid": "A pagamento",
+          "qualify": "Se hai i requisiti"
+        },
+        "planHeader": "Piano",
+        "bestForLabel": "Ideale per",
+        "bestFor": {
+          "free": "Provare Rediacc su una macchina, senza registrazione",
+          "community": "Una persona con pochi repository e il proprio storage di backup",
+          "professionalFree": "Privati, istruzione, open source, uso non commerciale e piccole organizzazioni",
+          "professional": "Piccoli team con alcune macchine in produzione",
+          "business": "Team in crescita che hanno bisogno di repository più grandi, più macchine e single sign-on obbligatorio",
+          "enterprise": "{{n}} o più macchine, acquistate tramite un partner certificato"
+        },
+        "priceNote": {
+          "free": "{{name}}, si rinnova ogni {{hours}} ore",
+          "community": "Piano {{name}}, senza dati di pagamento",
+          "professionalFree": "Se hai i requisiti: 12 mesi, rinnovabile"
+        },
+        "enterprisePrice": "Preventivo tramite partner",
+        "cta": {
+          "free": "Installa la CLI",
+          "paid": "Scegli {{plan}}"
+        },
+        "licenseDefinition": "Le licenze si liberano {{hours}} ore dopo l'ultimo setup di una macchina, così una licenza copre molte macchine nel tempo.",
+        "example": "Esempio: {{licenses}} licenze Professional = {{repositories}} repository, {{setups}} setup al mese.",
+        "fairUse": {
+          "line": "Uso corretto: {{n}} nuove licenze gratuite per rete ogni {{hours}} ore",
+          "tip": "Una rete è un indirizzo IPv4 o un /64 IPv6. I rinnovi non contano, e una licenza gratuita si rinnova senza limiti."
+        },
+        "allPlansInclude": "Ogni piano include repository cifrati, copie istantanee dei sistemi in esecuzione e ripristini dagli snapshot.",
+        "qualify": {
+          "body": "{{price}} per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi): {{users}} utenti, {{repositories}} repository, {{setups}} setup al mese, {{storage}} di backup ospitato; 12 mesi, rinnovabile.",
+          "cta": "Verifica se hai i requisiti",
+          "short": "Gratuito se hai i requisiti"
+        },
+        "startup": {
+          "heading": "Programma Startup",
+          "body": "Aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business per 24 mesi, poi prezzo di listino. Ogni candidatura viene esaminata da una persona.",
+          "cta": "Candidati"
+        },
+        "picker": {
+          "title": "Confronta due piani",
+          "first": "Primo piano",
+          "second": "Secondo piano",
+          "diffOnly": "Mostra solo le differenze"
+        },
+        "fold": {
+          "summary": "Confronta tutti i limiti e le funzionalità",
+          "caption": "Tutti i limiti e le funzionalità per piano",
+          "sections": {
+            "usage": "Utilizzo",
+            "backup": "Copie di backup",
+            "access": "Accesso e autenticazione",
+            "console": "Console e IA",
+            "service": "Servizio e licenze"
           }
-        ]
+        },
+        "rows": {
+          "machines": {
+            "label": "Macchine che configurano server in contemporanea",
+            "tip": "Una licenza è in uso solo mentre la sua macchina crea o copia un server, e si libera {{hours}} ore dopo. I server in esecuzione non ne occupano mai una."
+          },
+          "repositories": {
+            "label": "Repository",
+            "tip": "Quanti repository originali copre il piano. Fork e copie sono gratuiti e non contano mai."
+          },
+          "repoSize": {
+            "label": "Repository più grande",
+            "tip": "Il singolo repository più grande che il piano supporta. Per dati più grandi serve un piano superiore."
+          },
+          "setups": {
+            "label": "Setup di server al mese",
+            "tip": "Quanti server si possono creare o copiare ogni mese. Ogni server nuovo o copiato conta una volta."
+          },
+          "users": {
+            "label": "Utenti",
+            "tip": "Quante persone possono accedere all'account e lavorarci insieme."
+          },
+          "cpus": {
+            "label": "CPU per macchina",
+            "tip": "La macchina più grande coperta dal piano, misurata in CPU logiche come le indica il sistema operativo."
+          },
+          "passes": {
+            "label": "Pass per macchine grandi",
+            "tip": "Copre una macchina più grande senza passare a un piano superiore. Fino a {{perMachine}} pass su ciascuna di {{machines}} macchine."
+          },
+          "forensics": {
+            "label": "Storage per acquisizioni forensi",
+            "tip": "Spazio per i dati acquisiti a fini di sicurezza, conservati per indagare su un incidente a posteriori."
+          },
+          "retention": {
+            "label": "Snapshot di backup conservati",
+            "tip": "Il numero massimo di snapshot che una pianificazione di backup può conservare, per anzianità. Più cronologia significa punti di ripristino più vecchi."
+          },
+          "offline": {
+            "label": "Validità del file di licenza (offline)",
+            "tip": "Per le sedi senza internet: il server delle licenze gira on-premise e si rinnova con un file firmato portato a mano."
+          },
+          "auditLog": {
+            "label": "Registro di audit",
+            "tip": "Una traccia di chi ha fatto cosa nell'account, per revisioni e conformità."
+          },
+          "orgSso": {
+            "label": "Single sign-on (SSO) per l'organizzazione",
+            "tip": "I membri del team accedono con l'identity provider aziendale (OIDC) invece che con password separate."
+          },
+          "domainsJit": {
+            "label": "Domini verificati e provisioning just-in-time",
+            "tip": "Verifica i domini aziendali, così i colleghi entrano automaticamente nell'organizzazione al primo accesso."
+          },
+          "ssoDirectory": {
+            "label": "SSO obbligatorio e sincronizzazione della directory",
+            "tip": "Rende obbligatorio l'accesso aziendale e mantiene membri e team sincronizzati con la directory aziendale."
+          },
+          "backupStorage": {
+            "label": "Storage di backup",
+            "tip": "Dove finiscono i backup. Ogni account può usare il proprio storage compatibile S3; i piani a pagamento includono anche storage ospitato da Rediacc."
+          },
+          "destinations": {
+            "label": "Destinazioni di backup",
+            "tip": "Quante destinazioni di backup può registrare l'account, inclusa quella integrata. I bucket di tua proprietà non vengono mai conteggiati."
+          },
+          "window": {
+            "label": "Conserva ogni snapshot degli ultimi",
+            "tip": "Ogni snapshot di questo periodo recente viene conservato, così un ripristino può tornare a qualsiasi momento al suo interno."
+          },
+          "console": {
+            "label": "Console nel browser e chat IA (ospitate)",
+            "tip": "Esegue i comandi rdc e la chat IA in un container ospitato da Rediacc, direttamente dal browser. Separata dall'account web gratuito."
+          },
+          "agents": {
+            "label": "Agenti IA (MCP)",
+            "tip": "Permette agli agenti IA di gestire Rediacc. Il server ospitato segue il piano della console; rdc mcp in locale funziona con ogni piano."
+          },
+          "ai": {
+            "label": "Modelli IA per la console",
+            "tip": "La chat della console usa la tua chiave del provider IA su ogni piano con console; Business ed Enterprise possono anche acquistare crediti Rediacc prepagati."
+          },
+          "sla": {
+            "label": "Impegno di disponibilità",
+            "tip": "Un impegno di disponibilità mensile del 99.5% per portale account e API sui piani a pagamento, con crediti di servizio se non viene rispettato. La console ospitata e i backup ospitati sono forniti al meglio delle possibilità."
+          },
+          "grace": {
+            "label": "Se un abbonamento scade",
+            "tip": "I server in esecuzione continuano a funzionare. Una fattura non pagata scade dopo {{due}} giorni; {{grace}} giorni dopo l'account prosegue con il piano Gratuito."
+          }
+        },
+        "values": {
+          "perLicense": "{{value}} per licenza",
+          "range": "Da {{min}} a {{max}}",
+          "atLeast": "{{n}} o più",
+          "gb": "{{n}} GB",
+          "tb": "{{n}} TB",
+          "unlimited": "Nessun limite",
+          "quoted": "Definito nel preventivo",
+          "included": "Incluso",
+          "notIncluded": "Non incluso",
+          "ownStorage": "Il tuo storage",
+          "freeMachines": "Qualsiasi macchina, fino a {{perMachine}} licenze gratuite ciascuna",
+          "freeRepositories": "Fino a {{n}} per macchina",
+          "fairUse": "Secondo l'uso corretto",
+          "noAccountNeeded": "Nessun account necessario",
+          "notNeeded": "Non servono, nessun limite di CPU",
+          "pass": "+{{cpus}} CPU per pass",
+          "retention": {
+            "latest": "più recenti",
+            "daily": "giornalieri",
+            "weekly": "settimanali",
+            "monthly": "mensili",
+            "yearly": "annuali",
+            "unlimitedLatest": "Più recenti illimitati",
+            "keepAll": "Oppure conserva tutto, nei limiti dello storage"
+          },
+          "freeRepositoriesTip": "Una licenza gratuita per repository, da {{gb}} GB ciascuno.",
+          "days": "{{days}} giorni",
+          "hosted": "{{size}} ospitati",
+          "notApplicable": "Non applicabile",
+          "localOnly": "Solo storage locale",
+          "defaultDays": "{{days}} giorni di default",
+          "hours": "{{n}} ore",
+          "minutesPerDay": "{{n}} minuti al giorno",
+          "noTimeLimit": "Nessun limite di tempo",
+          "container": "Container da {{vcpu}} vCPU e {{gib}} GiB",
+          "hostedAgents": "Ospitato: {{value}}",
+          "localMcp": "rdc mcp in locale",
+          "ownKey": "La tua chiave IA",
+          "credits": "Crediti IA Rediacc, prepagati",
+          "uptime": "Disponibilità del {{percent}}%",
+          "serviceCredits": "Crediti di servizio se non rispettato",
+          "passPrice": "{{monthly}}/mese o {{annual}}/anno",
+          "containerUpTo": "Container fino a {{vcpu}} vCPU e {{gib}} GiB",
+          "unpaidGrace": "Piano Gratuito {{days}} giorni dopo una scadenza non pagata",
+          "eligibilityEnds": "Piano Gratuito quando perdi i requisiti",
+          "restoreDays": "Backup ospitati ripristinabili per {{days}} giorni"
+        },
+        "bestForTip": "A chi si adatta meglio ciascun piano. Chiunque può scegliere qualsiasi piano i cui limiti siano adatti.",
+        "trustLine": {
+          "noLicense": "I server in esecuzione non richiedono mai una licenza",
+          "cancel": "Disdici il piano mensile quando vuoi",
+          "keepRunning": "Le app restano attive se smetti di pagare"
+        },
+        "payLess": {
+          "heading": "Come pagare meno",
+          "accountLink": "Oppure verifica nel tuo account"
+        }
       },
       "faq": {
         "heading": "Domande frequenti",
         "items": [
           {
-            "answer": "Sì. Rediacc funziona su qualsiasi server Linux con supporto btrfs (un sistema di storage open-source integrato in Linux). Sono supportati server fisici, macchine virtuali e server cloud (AWS, Azure, GCP, Hetzner, OVH, ecc.).",
-            "question": "Rediacc funziona sui miei server?"
+            "answer": "Per iniziare non serve una prova. La Licenza gratuita non richiede un account, il piano Gratuito non richiede dati di pagamento e Professional è gratuito se hai i requisiti. Un partner Rediacc può anche attivare una prova Enterprise di 30 giorni.",
+            "question": "C'è una prova gratuita?"
           },
           {
-            "answer": "Ogni server fisico o virtuale su cui è installato Rediacc conta come una macchina. Le copie istantanee fatte su quelle macchine non si contano a parte. Ogni licenza Floating copre una macchina che sta effettuando il provisioning: Professional vende da 1 a 5 licenze e Business da 1 a 39. Far girare 40 o più macchine, compreso ogni nodo di un cluster, è una configurazione su misura venduta tramite i nostri partner, e il numero di licenze si concorda all’ordine.",
+            "answer": "I piani a pagamento si fatturano ogni mese o ogni anno; la fatturazione mensile costa il 15% in più di quella annuale. Un upgrade ha effetto subito e viene fatturato: la fattura scade due settimane dopo l'emissione e, se resta non pagata per un'altra settimana, il piano torna al livello gratuito. I prezzi sono IVA esclusa, che viene aggiunta in base ai dati di fatturazione; un'azienda con partita IVA UE valida fuori dall'Estonia non la paga. I downgrade si applicano all'inizio del ciclo di fatturazione successivo, senza penali né costi. Enterprise viene fatturato dal partner.",
+            "question": "Come funziona la fatturazione?"
+          },
+          {
+            "answer": "Se disdici un piano a pagamento, le sue funzionalità restano fino alla fine del periodo di fatturazione, poi l'account passa al piano Gratuito, oppure a Professional gratuito finché i requisiti sono validi. I repository continuano a funzionare per tutto il tempo. I backup ospitati non creano nuove copie e restano ripristinabili e scaricabili per 30 giorni, con email di promemoria, prima di essere eliminati.",
+            "question": "Cosa succede se disdico?"
+          },
+          {
+            "answer": "Ogni server fisico o virtuale su cui è installato Rediacc conta come una macchina, e le copie istantanee fatte su di esso non si contano a parte. Una licenza è in uso solo mentre una macchina crea o copia un server, e si libera 5 ore dopo il suo ultimo setup: così una licenza copre molte macchine nel tempo, e i server in esecuzione non ne hanno mai bisogno. Professional vende da 1 a 5 licenze e Business da 1 a 39. Far girare 40 o più macchine, compreso ogni nodo di un cluster, rientra in Enterprise, venduto tramite i nostri partner, e il numero di licenze si concorda all'ordine.",
             "question": "Come si conteggiano le macchine?"
           },
           {
-            "answer": "Ogni macchina di un cluster usa una licenza, come un server singolo, dal momento in cui vi vengono messe la prima app e i suoi dati. Costruire il cluster non ne usa nessuna. I cluster non sono self-service: si vendono tramite i nostri partner con il piano Custom.",
+            "answer": "Ogni macchina di un cluster usa una licenza, come un server singolo, dal momento in cui vi vengono messe la prima app e i suoi dati. Costruire il cluster non ne usa nessuna. I cluster non sono self-service: si vendono tramite i nostri partner con il piano Enterprise.",
             "question": "Come si contano le macchine in un cluster?"
-          },
-          {
-            "answer": "Sì. Il server di account e licenze di Rediacc, che emette le licenze usate dalle tue macchine, può girare interamente nella tua sede senza connessione a internet. Si rinnova con un file di licenza firmato portato a mano. Un rinnovo dura fino a 180 giorni su Business e fino a 365 giorni su Custom, quindi una o due volte l'anno con fatturazione annuale; su Professional dura fino a 120 giorni.",
-            "question": "Rediacc può funzionare senza connessione a internet?"
           },
           {
             "answer": "Enterprise è pensato su misura e si vende tramite i nostri partner. I termini sono negoziabili, i carichi di lavoro girano su più macchine e include spazio server dedicato, una promessa di ripristino personalizzata e supporto 24/7/365. In più, revisioni di sicurezza e simulazioni periodiche.",
             "question": "Cosa include Enterprise?"
           },
           {
-            "answer": "Non esiste una prova di un piano a pagamento. Il piano Community è gratuito e non richiede dati di pagamento, e un partner Rediacc può rilasciare una licenza di valutazione a tempo per un piano superiore.",
-            "question": "C'è una prova gratuita?"
+            "question": "Che differenza c'è tra Professional gratuito e il programma Startup?",
+            "answer": "Professional gratuito non costa nulla. È pensato per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi). I requisiti sono autocertificati, attivi subito e da rinnovare ogni 12 mesi, e il piano ha limiti propri: 10 utenti, 25 repository, 500 setup al mese e 25 GB di backup ospitato. Il programma Startup è per aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business a pagamento, con tutti i loro limiti, per 24 mesi, poi prezzo di listino. Ogni candidatura viene esaminata da una persona."
           },
           {
-            "question": "Come funziona la fatturazione?",
-            "answer": "Entrambi i piani a pagamento si fatturano ogni mese o ogni anno, e la fatturazione annuale fa risparmiare il 15%. I piani si possono cambiare in qualsiasi momento: gli upgrade hanno effetto subito, i downgrade si applicano all'inizio del ciclo di fatturazione successivo e non ci sono penali né costi. Accettiamo tutte le principali carte di credito (Visa, MasterCard, American Express) e i piani Enterprise possono essere pagati con fattura."
+            "question": "Cosa succede dopo i 24 mesi del programma Startup?",
+            "answer": "Lo sconto termina e il piano continua a prezzo di listino. L'avviso della modifica, con il nuovo prezzo, arriva prima della prima fattura a prezzo di listino, e fino ad allora puoi cambiare o disdire il piano."
           },
           {
-            "question": "Cosa succede se disdico?",
-            "answer": "Se disdici un piano a pagamento, le sue funzionalità restano fino alla fine del periodo di fatturazione, poi l'account torna al piano Community gratuito. I repository continuano a funzionare per tutto il tempo."
+            "question": "Rediacc può funzionare senza connessione a internet?",
+            "answer": "Sì. Il server di account e licenze di Rediacc, che emette le licenze usate dalle tue macchine, può girare interamente nella tua sede senza connessione a internet. Si rinnova con un file di licenza firmato portato a mano. Un rinnovo dura fino a 180 giorni su Business e fino a 365 giorni su Enterprise, quindi una o due volte l'anno con fatturazione annuale; su Professional dura fino a 120 giorni."
+          },
+          {
+            "question": "Rediacc funziona sui miei server?",
+            "answer": "Sì. Rediacc funziona su qualsiasi server Linux con supporto btrfs (un sistema di storage open-source integrato in Linux). Sono supportati server fisici, macchine virtuali e server cloud (AWS, Azure, GCP, Hetzner, OVH, ecc.)."
           }
         ]
       },
@@ -2604,40 +2773,42 @@
         "description": "Installa in 5 minuti. Crea un account gratuito per iniziare.",
         "heading": "Proteggi l'infrastruttura"
       },
-      "freeLicense": {
-        "cta": "Installa Rediacc",
-        "description": "Qualsiasi macchina può ottenere una licenza gratuita per un repository senza registrarsi: fino a 3 GB, valida 48 ore e rinnovabile gratuitamente tutte le volte che serve. Alla scadenza i repository in esecuzione continuano a funzionare. Non include backup ospitati. Con la registrazione di un account gratuito si passa a Community: repository fino a 10 GB, 100 emissioni di licenza al mese e 10 GB di backup ospitato. I piani a pagamento vanno oltre.",
-        "heading": "Provalo senza account"
-      },
       "hero": {
-        "subtitle": "Il piano giusto per il tuo team. Prezzi chiari, zero sorprese, disdici quando vuoi.",
-        "title": "Fatto per il vero lavoro"
+        "subtitle": "Due livelli gratuiti. Piani a pagamento da {{price}} per licenza al mese, IVA esclusa. Una licenza è una macchina che crea o copia server alla volta; i server in esecuzione non ne hanno mai bisogno.",
+        "title": "Prezzi di Rediacc"
       },
       "meta": {
-        "description": "Scegli il piano adatto al tuo team. Inizia gratis con Community; i piani a pagamento sono fatturati. Nessun costo nascosto.",
+        "description": "Inizia gratis senza account o con un account gratuito. Professional è gratuito se hai i requisiti, e i piani a pagamento sono fatturati. Nessun costo nascosto.",
         "keywords": "prezzi, automazione infrastruttura, prezzi CI/CD, piani DevOps, esecuzione task",
         "title": "Tariffe | Fatto per il vero lavoro"
       },
       "partnerStrip": {
-        "cta": "Trova un partner",
-        "description": "I partner certificati fissano i propri prezzi e possono offrirne di più bassi.",
-        "heading": "Acquista tramite un partner certificato"
+        "cta": "Trova un partner"
       },
       "plans": {
         "business": {
-          "description": "Repository più grandi, gestione avanzata e una promessa di ripristino in 4 ore.",
+          "description": "Repository più grandi, fino a 39 licenze, single sign-on obbligatorio e una console ospitata più potente.",
           "name": "Business"
         },
         "enterprise": {
           "description": "40 o più licenze Floating, vendute tramite partner con prezzi e condizioni propri.",
-          "name": "Su misura"
+          "name": "Enterprise"
+        },
+        "community": {
+          "name": "Gratuito",
+          "short": "Account gratuito"
+        },
+        "professionalFree": {
+          "name": "Professional, gratuito se hai i requisiti",
+          "short": "Professional · gratuito"
         },
         "free": {
           "description": "Un repository senza account, per provare Rediacc.",
-          "name": "Gratis"
+          "short": "Senza account",
+          "name": "Licenza gratuita"
         },
         "professional": {
-          "description": "Automazione e pianificazione per una piccola flotta di macchine.",
+          "description": "Backup ospitato, single sign-on aziendale e fino a 5 licenze per piccoli team.",
           "name": "Professional"
         }
       },
@@ -2690,17 +2861,9 @@
             }
           ]
         },
-        "cta": {
-          "description": "Ogni incarico parte dalla tua configurazione. Contattaci e troveremo il piano giusto insieme.",
-          "heading": "Hai bisogno di assistenza professionale?"
-        },
         "header": {
           "title": "Servizi professionali"
         }
-      },
-      "roiCta": {
-        "description": "Prova il calcolatore ROI interattivo e scopri quanto risparmi con Rediacc.",
-        "heading": "Quale piano scegliere?"
       },
       "technicalSummary": {
         "metrics": [
@@ -2768,7 +2931,7 @@
       },
       "trustSection": {
         "corporateGuarantee": "Se Rediacc non fa per te, ti aiutiamo nella migrazione.",
-        "heading": "Zero lock-in. Mai.",
+        "heading": "Cosa succede se smetti di pagare",
         "rows": [
           {
             "description": "Avvia, ferma, cancella: tutto funziona sempre, anche anni dopo la fine dell'abbonamento. I dati restano raggiungibili sulle tue macchine.",
@@ -2779,45 +2942,30 @@
             "title": "Accesso completo a ogni tool."
           },
           {
-            "description": "Per creare nuovi server o clonarne di esistenti ti serve un piano attivo. Ridimensionamento ed espansione restano attivi per 60 giorni dopo la scadenza del piano. Far girare i tuoi server, invece, è per sempre.",
+            "description": "Per creare nuovi server o copiare quelli esistenti serve un piano attivo. Ridimensionamento ed espansione continuano a funzionare per 60 giorni dopo la fine di un piano; avvio, arresto ed eliminazione funzionano sempre.",
             "title": "Solo i nuovi repository hanno bisogno di un abbonamento."
-          },
-          {
-            "description": "Quando l'abbonamento scade, ridimensionamento ed espansione continuano a funzionare per altri 60 giorni. Avvio, arresto ed eliminazione non vengono toccati: funzionano per sempre.",
-            "title": "60 giorni di tolleranza nello scaling."
-          },
-          {
-            "description": "Una licenza Floating serve solo a creare o copiare un server. Il lavoro normale non ne occupa mai una. Le licenze si liberano dopo 5 ore senza azioni, quindi una sola licenza Floating copre molte macchine nel tempo. Compri licenze per le macchine che fanno provisioning nello stesso momento, non una per ogni macchina che possiedi.",
-            "title": "Paghi le licenze in uso, non ogni macchina."
           },
           {
             "description": "Ogni licenza è legata alla macchina dove è stata emessa. Se il provider sposta la VM su hardware diverso, l'identità cambia ma la licenza continua per 40 giorni. Il prossimo check-in la aggiorna automaticamente. Zero downtime, nessun manuale.",
             "title": "40 giorni di tolleranza se l'hardware cambia."
           }
         ],
-        "subtitle": "Le licenze Rediacc sono pensate per evitare il lock-in. Ecco cosa significa davvero."
+        "subtitle": "Smettere di pagare non lascia mai a piedi un sistema in esecuzione. Ecco cosa continua a funzionare."
       },
       "ui": {
         "billingToggle": {
           "annual": "Annuale",
-          "annualSavings": "Risparmia il 15%",
+          "annualSavings": "Risparmia il {{percent}}%",
           "ariaLabel": "Periodo di fatturazione",
           "monthly": "Mensile"
         },
         "contactUs": "Prezzo su misura",
-        "contactUsSub": "Calcolato sulla tua configurazione",
         "cta": {
           "enterprise": {
             "primary": "Crea il tuo preventivo"
-          },
-          "free": {
-            "primary": "Installa gratis"
           }
         },
-        "eligibleNote": "Gratis se hai i requisiti. Verifica qui sotto.",
-        "freePrice": "Gratis",
-        "freePriceSub": "Senza registrazione",
-        "perLicense": "per licenza Floating",
+        "perLicense": "per licenza",
         "startTrial": "Inizia la prova gratuita di 14 giorni",
         "taxDisclaimer": "I prezzi sono in USD e non includono imposte e tasse locali.",
         "vat": {
@@ -2969,7 +3117,7 @@
             },
             "freeLicenseData": {
               "content": [
-                "Quando una macchina richiede una licenza gratuita senza account, memorizziamo un hash con chiave dell'indirizzo IP richiedente (l'intero indirizzo IPv4 o il prefisso /64 di un indirizzo IPv6), mai l'indirizzo stesso, e solo nel contatore del singolo indirizzo, dove viene eliminato dopo 72 ore. Il record della licenza contiene gli identificativi di macchina e repository presenti nella richiesta e nessun dato IP. La base giuridica è il nostro legittimo interesse a prevenire l'abuso di un servizio gratuito."
+                "Quando una macchina richiede una Licenza gratuita senza account, memorizziamo un hash con chiave dell'indirizzo IP richiedente (l'intero indirizzo IPv4 o il prefisso /64 di un indirizzo IPv6), mai l'indirizzo stesso, e solo nel contatore del singolo indirizzo, dove viene eliminato dopo 72 ore. Il record della licenza contiene gli identificativi di macchina e repository presenti nella richiesta e nessun dato IP. La base giuridica è il nostro legittimo interesse a prevenire l'abuso di un servizio gratuito."
               ],
               "title": "2.6 Richieste di licenza gratuita"
             }
@@ -3114,13 +3262,13 @@
           "subsections": {
             "annualSubscriptions": {
               "content": [
-                "Gli abbonamenti annuali possono essere cancellati in qualsiasi momento. Alla cancellazione, l'accesso rimane attivo fino al termine del periodo di fatturazione in corso. Non vengono emessi rimborsi parziali per i mesi rimanenti di un abbonamento annuale, eccetto entro la finestra di 14 giorni per i nuovi abbonati."
+                "Gli abbonamenti annuali possono essere cancellati in qualsiasi momento. Alla cancellazione, l'accesso rimane attivo fino al termine del periodo di fatturazione in corso, poi l'account dell'utente torna al piano Gratuito. Non vengono emessi rimborsi parziali per i mesi rimanenti di un abbonamento annuale."
               ],
               "title": "2.3 Abbonamenti Annuali"
             },
             "freeTier": {
               "content": [
-                "Il livello Community è gratuito per sempre e non richiede informazioni di pagamento. Non è previsto alcun rimborso in quanto non vi è alcun addebito."
+                "Il piano Gratuito non prevede alcun addebito e non richiede informazioni di pagamento, quindi non è previsto alcun rimborso. È il piano a cui l'account dell'utente torna al termine di una prova o di un abbonamento a pagamento."
               ],
               "title": "2.1 Livello Gratuito"
             },
@@ -3130,7 +3278,7 @@
                 "Tuttavia, sono previsti rimborsi nelle seguenti circostanze:"
               ],
               "items": [
-                "<strong>Fatturazione anticipata:</strong> Professional e Business sono fatturati in anticipo, ogni mese o ogni anno. Il piano Community gratuito non richiede pagamento, così un team può provare il prodotto prima di acquistare.",
+                "<strong>Fatturazione anticipata:</strong> Professional e Business sono fatturati in anticipo, ogni mese o ogni anno. Il piano Gratuito non richiede pagamento, così un team può provare il prodotto prima di acquistare.",
                 "<strong>Interruzione del servizio:</strong> Se la piattaforma subisce un'interruzione prolungata (più di 48 ore consecutive) non causata da manutenzione programmata, è possibile richiedere un credito proporzionale per il periodo interessato.",
                 "<strong>Errori di fatturazione:</strong> Se l'utente è stato addebitato in modo errato (ad es., addebiti duplicati, livello errato), verrà emesso un rimborso integrale per l'addebito erroneo."
               ],
@@ -3925,7 +4073,7 @@
           },
           "licenseByHand": {
             "heading": "La licenza si rinnova con un file portato a mano",
-            "body": "Un file di rinnovo firmato arriva al portale di Rediacc via USB o email cifrata, e il nuovo certificato torna allo stesso modo mentre il server continua a emettere licenze. Un rinnovo dura fino a 180 giorni nel piano Business e 365 giorni nel piano Custom."
+            "body": "Un file di rinnovo firmato arriva al portale di Rediacc via USB o email cifrata, e il nuovo certificato torna allo stesso modo mentre il server continua a emettere licenze. Un rinnovo dura fino a 180 giorni nel piano Business e 365 giorni nel piano Enterprise."
           },
           "departmentKeys": {
             "heading": "Le applicazioni condividono un server, non le chiavi",
@@ -4119,7 +4267,7 @@
         },
         "bottomCta": {
           "title": "Pianifica la tua prima prova di ripristino",
-          "description": "Parla con noi di una prova su un sistema clinico, oppure crea un account Community gratuito e prova un ripristino su un server tuo.",
+          "description": "Parla con noi di una prova su un sistema clinico, oppure crea un account gratuito e prova un ripristino su un server tuo.",
           "contact": {
             "label": "Pianifica con noi una prova di ripristino"
           },
@@ -4171,7 +4319,7 @@
           "support": "Se Rediacc stessa subisce un incidente di sicurezza, le organizzazioni coinvolte ricevono un preavviso entro 24 ore, una notifica entro 72 ore e un rapporto finale entro un mese. Un sospetto incidente si segnala a security@rediacc.com.",
           "offlineUpdates": "Un server di account senza collegamento a internet si installa e si aggiorna da un bundle firmato portato dall'esterno, e da quel server si aggiorna anche lo strumento da riga di comando.",
           "references": "Per ora questo sito non cita nessun cliente.",
-          "exit": "Ogni sistema è una normale immagine disco LUKS con container Docker e file ordinari, leggibile con i comuni strumenti Linux e la sua chiave. Il server di account può anche girare nei tuoi locali, rinnovato da un file firmato ogni 6 o 12 mesi nei piani Business e Custom."
+          "exit": "Ogni sistema è una normale immagine disco LUKS con container Docker e file ordinari, leggibile con i comuni strumenti Linux e la sua chiave. Il server di account può anche girare nei tuoi locali, rinnovato da un file firmato ogni 6 o 12 mesi nei piani Business ed Enterprise."
         }
       },
       "financialServices": {
@@ -4360,7 +4508,7 @@
         },
         "bottomCta": {
           "title": "Esegui la prima prova di ripristino accanto alla produzione",
-          "description": "Dicci da quale applicazione partire, oppure lascia che un tecnico provi prima un ripristino con un account Community gratuito.",
+          "description": "Dicci da quale applicazione partire, oppure lascia che un tecnico provi prima un ripristino con un account gratuito.",
           "contact": {
             "label": "Pianifica con noi una prova di ripristino"
           },
@@ -4391,7 +4539,7 @@
       },
       "hero": {
         "title": "Accordo sul livello di servizio",
-        "effectiveDate": "Data di efficacia: 11 novembre 2026"
+        "effectiveDate": "Data di efficacia: 15 gennaio 2027"
       },
       "toc": {
         "title": "Indice"
@@ -4401,8 +4549,8 @@
           "id": "scope",
           "title": "1. Ambito di applicazione",
           "content": [
-            "Il presente Accordo sul livello di servizio (\"SLA\") fa parte dei <a href=\"terms-of-service\">Termini di servizio</a> tra {{legalName}} (\"Rediacc\") e i Clienti con un Abbonamento a pagamento (Professional, Business o Enterprise, salvo che il Modulo d'Ordine stabilisca condizioni diverse). Non si applica alla Licenza gratuita, al piano Community, alle prove né alle funzionalità sperimentali. Il presente SLA è redatto in inglese; le traduzioni sono fornite solo per comodità e, in caso di difformità, prevale la versione inglese.",
-            "Lo SLA copre la disponibilità del portale account e dell'API account nella regione del Cliente (il \"Servizio Coperto\"). Non copre mai i Dispositivi, i Repository o le reti del Cliente né il Software On-Premise che vi opera, che funzionano indipendentemente dal Servizio Coperto: i Repository in esecuzione continuano a funzionare mentre il Servizio Coperto non è disponibile."
+            "Il presente Accordo sul livello di servizio (\"SLA\") fa parte dei <a href=\"terms-of-service\">Termini di servizio</a> tra {{legalName}} (\"Rediacc\") e i Clienti con un Abbonamento a pagamento (Professional, Business o Enterprise, salvo che il Modulo d'Ordine stabilisca condizioni diverse). Non si applica alla Licenza gratuita, al piano Gratuito, alle prove né alle funzionalità sperimentali. Il presente SLA è redatto in inglese; le traduzioni sono fornite solo per comodità e, in caso di difformità, prevale la versione inglese.",
+            "Lo SLA copre la disponibilità del portale account e dell'API account nella regione del Cliente (il \"Servizio Coperto\"). Non copre mai i Dispositivi, i Repository o le reti del Cliente né il Software On-Premise che vi opera, che funzionano indipendentemente dal Servizio Coperto: i Repository in esecuzione continuano a funzionare mentre il Servizio Coperto non è disponibile. La console ospitata (la console del browser e la chat IA che eseguono comandi in un container ospitato) e lo storage di backup ospitato sono forniti con sforzi commercialmente ragionevoli, ma non fanno parte del Servizio Coperto."
           ]
         },
         "definitions": {
@@ -4443,7 +4591,7 @@
           "items": [
             "manutenzione programmata annunciata con almeno quarantotto (48) ore di anticipo, fino a quattro (4) ore al mese",
             "manutenzione di emergenza necessaria per correggere una vulnerabilità di sicurezza o un attacco in corso",
-            "eventi al di fuori del ragionevole controllo di Rediacc, compresi guasti di internet, di reti di terzi o di fornitori non incaricati da Rediacc",
+            "eventi al di fuori del ragionevole controllo di Rediacc, compresi guasti di internet o di reti di terzi e interruzioni estese dei fornitori di infrastruttura, rete e cloud su cui opera il Servizio Coperto",
             "i Dispositivi, le reti, il software, la configurazione o le credenziali del Cliente, o qualsiasi atto od omissione del Cliente o dei suoi Utenti Autorizzati",
             "sospensione o cessazione ai sensi dei Termini di servizio, o utilizzo in violazione della Politica di utilizzo accettabile",
             "funzionalità sperimentali, o l'uso da parte del Cliente di una versione non supportata del Software On-Premise"
@@ -6802,6 +6950,7 @@
         },
         "problem": {
           "description": "Un ambiente usato 8 ore al giorno, 5 giorni a settimana, è usato per 40 delle 168 ore di una settimana. Anche le altre ore si pagano. I server restano inattivi di notte, nei weekend e nei festivi, e quei soldi sono buttati.",
+          "statCallouts": [],
           "timeline": {
             "oldLabel": "Server di test sempre accesi",
             "oldSteps": [
@@ -9389,7 +9538,7 @@
             "<strong>\"Renet Agent\"</strong> indica l'agente lato server di Rediacc che opera sui Dispositivi per gestire lo storage cifrato, l'orchestrazione dei container e le operazioni infrastrutturali.",
             "<strong>\"Repository\"</strong> indica un'applicazione isolata gestita dal Renet Agent, composta da un'immagine disco cifrata, un daemon Docker dedicato e i container associati.",
             "<strong>\"Servizi\"</strong> indica, complessivamente, il Software On-Premise, la Piattaforma, la Documentazione e qualsiasi servizio correlato fornito da Rediacc.",
-            "<strong>\"Abbonamento\"</strong> indica il piano scelto per un Account (Community, Professional, Business o Enterprise), che determina l'accesso alle funzionalità e i limiti delle risorse.",
+            "<strong>\"Abbonamento\"</strong> indica il piano scelto per un Account (Gratuito (in precedenza Community), Professional, Business o Enterprise), che determina l'accesso alle funzionalità e i limiti delle risorse.",
             "<strong>\"Dati di Telemetria\"</strong> indica i dati di utilizzo raccolti dai Servizi come descritto nell'<a href=\"telemetry-policy\">Informativa sulla Telemetria</a>."
           ],
           "title": "1. Definizioni"
@@ -9416,7 +9565,7 @@
             "billing": {
               "title": "7.1 Corrispettivi e fatturazione",
               "content": [
-                "Gli Abbonamenti a pagamento si concordano con Rediacc o con un partner autorizzato e vengono fatturati. Non esiste una prova gratuita di un piano a pagamento; il piano Community gratuito è disponibile senza alcun pagamento.",
+                "Gli Abbonamenti a pagamento si concordano con Rediacc o con un partner autorizzato e vengono fatturati. Non esiste una prova gratuita di un piano a pagamento; il piano Gratuito è disponibile senza alcun pagamento.",
                 "Gli Abbonamenti a pagamento sono fatturati in anticipo, su base mensile o annuale. La fatturazione annuale prevede uno sconto del 15% su dodici (12) mesi del prezzo mensile. Tutti i corrispettivi sono indicati in dollari statunitensi, salvo diversa indicazione in un Modulo d'Ordine o in un'offerta del partner. I corrispettivi Enterprise sono stabiliti nel Modulo d'Ordine.",
                 "Rediacc può modificare i propri prezzi con un preavviso di trenta (30) giorni. Una modifica di prezzo ha effetto all'inizio del periodo di fatturazione successivo, mai durante quello in corso, e potete annullare prima che abbia effetto."
               ]
@@ -9442,7 +9591,7 @@
             "gracePeriod": {
               "title": "7.5 Verifica della licenza e periodo di tolleranza",
               "content": [
-                "Il Software On-Premise verifica periodicamente l'Abbonamento. Se la verifica non riesce a causa di un problema di rete, di un Abbonamento scaduto o di un mancato pagamento, si applica un periodo di tolleranza di tre (3) giorni. Trascorso tale periodo, il Software On-Premise opera al livello di funzionalità Community finché l'Abbonamento non viene ripristinato. I Repository in esecuzione continuano a funzionare."
+                "Il Software On-Premise verifica periodicamente l'Abbonamento. Se la verifica non riesce a causa di un problema di rete, di un Abbonamento scaduto o di un mancato pagamento, si applica un periodo di tolleranza di tre (3) giorni. Trascorso tale periodo, il Software On-Premise opera al livello di funzionalità del piano Gratuito finché l'Abbonamento non viene ripristinato. I Repository in esecuzione continuano a funzionare."
               ]
             }
           }
@@ -9451,7 +9600,7 @@
           "id": "free-and-beta",
           "title": "10. Licenza gratuita, piani gratuiti e funzionalità sperimentali",
           "content": [
-            "La Licenza gratuita, il piano Community, le prove e qualsiasi funzionalità indicata come \"sperimentale\", \"beta\" o \"anteprima\" (insieme, \"Servizi Gratuiti\") sono forniti per valutazione e per uso personale o interno. I Servizi Gratuiti possono essere incompleti, instabili o limitati, e possono cambiare secondo quanto descritto nella presente Sezione.",
+            "La Licenza gratuita, il piano Gratuito, le prove e qualsiasi funzionalità indicata come \"sperimentale\", \"beta\" o \"anteprima\" (insieme, \"Servizi Gratuiti\") sono forniti per valutazione e per uso personale o interno. I Servizi Gratuiti possono essere incompleti, instabili o limitati, e possono cambiare secondo quanto descritto nella presente Sezione.",
             "I SERVIZI GRATUITI SONO FORNITI \"COSÌ COME SONO\" (\"AS IS\"), SENZA GARANZIE DI ALCUN TIPO E SENZA ALCUN IMPEGNO DI SERVIZIO. Fatto salvo il paragrafo seguente, Rediacc può modificare, limitare o interrompere qualsiasi Servizio Gratuito in qualsiasi momento.",
             "Se siete consumatori, Rediacc modifica un Servizio Gratuito o un Abbonamento Professional gratuito ai sensi della Sezione 6.6 solo per un motivo valido, come la sicurezza, un obbligo di legge o una modifica dei Servizi, senza costi per voi e informandovi in anticipo. Se la modifica incide negativamente in modo non trascurabile sul vostro accesso al servizio o sul suo utilizzo, Rediacc ve lo comunica via email almeno trenta (30) giorni prima che abbia effetto, e potete recedere dal contratto gratuitamente entro trenta (30) giorni da tale comunicazione o dalla modifica, se successiva."
           ]
@@ -9537,9 +9686,9 @@
               ]
             },
             "community": {
-              "title": "6.2 Piano Community",
+              "title": "6.2 Piano Gratuito",
               "content": [
-                "Community è il piano gratuito di un Account registrato. Offre le funzionalità e i limiti pubblicati per esso, solo supporto della community e nessun impegno di servizio. Un Account torna a Community quando termina una prova o un Abbonamento a pagamento."
+                "Gratuito è il piano senza costi di un Account registrato. Offre le funzionalità e i limiti pubblicati per esso, solo supporto della community e nessun impegno di servizio. Un Account torna al piano Gratuito quando termina una prova o un Abbonamento a pagamento."
               ]
             },
             "paid": {
@@ -9564,10 +9713,10 @@
               ]
             },
             "eligibleOrganization": {
-              "title": "6.6 Professional gratuito per le Organizzazioni Idonee",
+              "title": "6.6 Professional, gratuito per le Organizzazioni Idonee",
               "content": [
                 "Un'<strong>\"Organizzazione Idonea\"</strong> è una persona fisica, un progetto non commerciale, un istituto di istruzione, un progetto open source oppure un'organizzazione che non è un ente pubblico e che, insieme alle sue affiliate, ha meno di cinquanta (50) addetti (equivalenti a tempo pieno, collaboratori esterni inclusi) e meno di 500.000 USD tra ricavi e finanziamenti esterni raccolti negli ultimi dodici (12) mesi.",
-                "L'idoneità è autocertificata nel portale account. Professional viene attivato non appena l'autocertificazione è inviata e resta gratuito finché il Cliente rimane un'Organizzazione Idonea. L'autocertificazione si rinnova ogni dodici (12) mesi e va aggiornata quando il Cliente cessa di essere idoneo. È disponibile un solo Abbonamento Professional gratuito per organizzazione e sue affiliate. Quando un'autocertificazione scade o viene revocata, l'Account torna a Community e i Repository in esecuzione continuano a funzionare.",
+                "L'idoneità è autocertificata nel portale account. Professional viene attivato non appena l'autocertificazione è inviata e resta gratuito finché il Cliente rimane un'Organizzazione Idonea. L'autocertificazione si rinnova ogni dodici (12) mesi e va aggiornata quando il Cliente cessa di essere idoneo. È disponibile un solo Abbonamento Professional gratuito per organizzazione e sue affiliate. Quando un'autocertificazione scade o viene revocata, l'Account torna al piano Gratuito e i Repository in esecuzione continuano a funzionare.",
                 "Rediacc può verificare l'autocertificazione di un'organizzazione al massimo una volta ogni dodici (12) mesi, con un preavviso scritto di quindici (15) giorni, chiedendo documenti ragionevoli a supporto. L'organizzazione può rispondere prima che Rediacc registri un esito. La presente Sezione non sposta sul Cliente alcun onere della prova che la legge pone a carico di Rediacc.",
                 "Se una verifica dimostra che un'organizzazione non era un'Organizzazione Idonea, Rediacc può revocare l'Abbonamento Professional gratuito e fatturare il prezzo di listino di Professional per il periodo in cui l'organizzazione non era idonea, per non più dei ventiquattro (24) mesi precedenti l'avviso di verifica, oltre agli interessi al tasso legale. Le verifiche e la fatturazione retroattiva si applicano solo alle organizzazioni e mai a un consumatore. Una persona che detiene l'Abbonamento Professional gratuito per scopi estranei alla propria attività commerciale, imprenditoriale o professionale è un consumatore, e queste verifiche e la fatturazione retroattiva non si applicano mai a tale persona."
               ]

@@ -14,18 +14,25 @@ describe('pricing without checkout', () => {
     }
   });
 
-  it('keeps the plan grid to Free, the two priced plans and Custom, only Custom contact-only', () => {
+  it('prices the five plans of the table, only Enterprise contact-only, the two free plans at zero', () => {
     const plans = buildPlans();
-    expect(plans.map((p) => p.id)).toEqual(['free', 'professional', 'business', 'enterprise']);
+    expect(plans.map((p) => p.id)).toEqual(['free', 'community', 'professional', 'business', 'enterprise']);
     expect(plans.filter((p) => p.contactOnly).map((p) => p.id)).toEqual(['enterprise']);
-    expect(plans.filter((p) => p.free).map((p) => p.id)).toEqual(['free']);
+    expect(plans.filter((p) => p.free).map((p) => p.id)).toEqual(['free', 'community']);
   });
 
-  it('lists only the priced plans in the structured data, never the Custom number', () => {
+  it('lists only the priced plans in the structured data, never the Enterprise number', () => {
     expect(pricedPlans(buildPlans()).map((p) => p.id)).toEqual(['professional', 'business']);
     const card = read('../CfPricingCard.astro');
-    expect(card).toMatch(/data-monthly-price=\{plan\.contactOnly \|\| isFree \? undefined/);
+    expect(card).toMatch(/data-monthly-price=\{plan\.contactOnly \? undefined/);
     expect(read('../../pages/[lang]/pricing.astro')).toMatch(/pricedPlans\(allPlans\)/);
+  });
+
+  it('renders no checkout element in the plan table', () => {
+    const table = read('../pricing/PricingPlanTable.astro');
+    expect(table).not.toMatch(/data-checkout/);
+    expect(table).not.toMatch(/useCheckout/);
+    expect(table).not.toMatch(/checkout_start/);
   });
 
   it('renders no checkout element or handler in the pricing card', () => {

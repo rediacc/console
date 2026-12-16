@@ -1,8 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AccountLink from '../../components/AccountLink.astro';
-import CfPricingCard from '../../components/CfPricingCard.astro';
-import PricingComparison from '../../components/PricingComparison.astro';
 import FAQSection from '../../components/FAQSection.astro';
 import { createTranslator } from '../../i18n/utils';
 import { getLanguagePaths } from '../../i18n/language-utils';
@@ -14,7 +12,10 @@ import PricingTrustSection from '../../components/PricingTrustSection.astro';
 import BillingToggle from '../../components/BillingToggle.astro';
 import PricingCalculator from '../../components/pricing/PricingCalculator.astro';
 import PricingVatToggle from '../../components/pricing/PricingVatToggle.astro';
-import { buildMetricsFor, buildPlans, pricedPlans } from '../../components/pricing-plans';
+import PricingPlanTable from '../../components/pricing/PricingPlanTable.astro';
+import PricingPayLess from '../../components/pricing/PricingPayLess.astro';
+import { formattersFor } from '../../components/pricing/plan-table';
+import { buildPlans, pricedPlans } from '../../components/pricing-plans';
 import '../../styles/pricing-page.css';
 
 export const getStaticPaths = getLanguagePaths;
@@ -25,9 +26,9 @@ const { t, to } = createTranslator(lang);
 const ns = 'pages.pricing';
 
 const allPlans = buildPlans();
-const buildMetrics = buildMetricsFor(lang);
-
-const comparison = to(`${ns}.comparison`);
+// The subtitle's "from" price: the lowest published monthly price per license, excluding VAT (PLAN_PRICING).
+const fromMonthly = Math.min(...pricedPlans(allPlans).map((p) => p.monthly));
+const heroSubtitle = t(`${ns}.hero.subtitle`, { price: formattersFor(lang).money(fromMonthly) });
 
 // FAQ schema markup for SEO
 const faqItems = to(`${ns}.faq.items`) as Array<{ question: string; answer: string }> | undefined;
@@ -60,7 +61,7 @@ const faqSchema = faqItems ? {
   <StructuredData
     type="offer"
     data={{
-      // Only the plans with a published price: Free and Custom carry none, and the Custom (Enterprise) number must never reach the page source.
+      // Only the plans with a published price: the two free plans carry none, and Enterprise is quoted through a partner, so its number must never reach the page source.
       plans: pricedPlans(allPlans).map((p) => ({
         name: t(`${ns}.plans.${p.id}.name`),
         price: p.monthly,
@@ -72,101 +73,40 @@ const faqSchema = faqItems ? {
   <article class="pricing-page">
     <!-- Plans. There is no hero: a 900px dark band carrying two lines of text
          pushed the first price to y=1226, so the page opened on everything
-         except the thing it sells. The title is a label above the cards. -->
-    <section id="plans" class="pricing-content section-light" data-pricing-scope>
+         except the thing it sells. The title is a label above the table. -->
+    <section id="plans" class="pricing-content pricing-plans-section section-light" data-pricing-scope>
       <div class="cf-pricing-container">
         <div class="pricing-intro">
           <h1>{t(`${ns}.hero.title`)}</h1>
-          <p>{t(`${ns}.hero.subtitle`)}</p>
+          <p>{heroSubtitle}</p>
         </div>
 
-        <BillingToggle lang={lang} />
-        <PricingVatToggle lang={lang} />
-
-        <!-- Pricing Cards -->
-        <div class:list={['cf-pricing-grid', allPlans.length === 2 && 'two-up', allPlans.length === 3 && 'three-up', allPlans.length === 4 && 'four-up']}>
-          {allPlans.map((plan) => (
-            <CfPricingCard plan={plan} metrics={buildMetrics(plan.id)} lang={lang} />
-          ))}
+        <!-- Both toggles on one row, with no reserved space below them. -->
+        <div class="pricing-toggles">
+          <BillingToggle lang={lang} />
+          <PricingVatToggle lang={lang} />
         </div>
 
-        <!-- All Plans Include Strip -->
-        <p class="all-plans-strip">{comparison?.allPlansInclude}</p>
+        <!-- One table: the Free group (no account, free account) and the Paid group, the trust
+             line, and the "Compare every limit and feature" fold directly under it. -->
+        <PricingPlanTable lang={lang} />
+
+        <p class="all-plans-strip">{t(`${ns}.table.allPlansInclude`)}</p>
         <p class="pricing-tax-note">{t(`${ns}.ui.taxDisclaimer`)}</p>
-
       </div>
     </section>
+
+    <!-- Ways to pay less: free Professional and the Startup programme, side by side -->
+    <PricingPayLess lang={lang} />
 
     <!-- The calculator and the quote panel (R2, R8): partner offer first, direct at list second -->
     <PricingCalculator lang={lang} />
 
-    <!-- Partner strip (R2, R5): partners set their own prices and may offer lower ones -->
-    <section class="roi-cta-section section-light" id="partners-strip">
-      <div class="container">
-        <div class="roi-cta-banner">
-          <div class="roi-cta-text">
-            <h3>{t(`${ns}.partnerStrip.heading`)}</h3>
-            <p>{t(`${ns}.partnerStrip.description`)}</p>
-          </div>
-          <a href={`/${lang}/partners`} class="btn btn-secondary" data-track="cta_click" data-track-label="pricing-partner-strip">
-            {t(`${ns}.partnerStrip.cta`)} &rarr;
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Free License: one repository, no account (agent/plans/PLAN-free-license.md R4, F6) -->
-    <section id="free-license" class="roi-cta-section section-light">
-      <div class="container">
-        <div class="roi-cta-banner">
-          <div class="roi-cta-text">
-            <h3>{t(`${ns}.freeLicense.heading`)}</h3>
-            <p>{t(`${ns}.freeLicense.description`)}</p>
-          </div>
-          <a href={`/${lang}/install`} class="btn btn-secondary" data-track="cta_click" data-track-label="pricing-free-license">
-            {t(`${ns}.freeLicense.cta`)} &rarr;
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ROI Calculator CTA -->
-    <section class="roi-cta-section section-light">
-      <div class="container">
-        <div class="roi-cta-banner">
-          <div class="roi-cta-text">
-            <h3>{t(`${ns}.roiCta.heading`)}</h3>
-            <p>{t(`${ns}.roiCta.description`)}</p>
-          </div>
-          <a href={`/${lang}/roi-calculator`} class="btn btn-primary">
-            {t('navigation.roiCalculator')} &rarr;
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- No Vendor Lock-In Trust Section -->
+    <!-- What happens if you stop paying (#stop-paying) -->
     <PricingTrustSection lang={lang} />
-
-    <!-- Feature Comparison Table -->
-    <PricingComparison lang={lang} />
 
     <!-- FAQ Section -->
     <FAQSection lang={lang} />
-
-    <!-- Professional Services Teaser -->
-    <section class="ps-teaser-section section-dark">
-      <div class="container">
-        <div class="ps-teaser-content">
-          <h2>{t(`${ns}.professionalServices.cta.heading`)}</h2>
-          <p class="ps-teaser-subtitle">{t(`${ns}.professionalServices.cta.description`)}</p>
-
-          <a href={`/${lang}/professional-services`} class="btn btn-primary btn-large">
-            {t(`${ns}.professionalServices.header.title`)} &rarr;
-          </a>
-        </div>
-      </div>
-    </section>
 
     <!-- Final CTA -->
     <section id="get-started" class="pricing-cta section-dark">
@@ -191,6 +131,11 @@ const faqSchema = faqItems ? {
             {t(`${ns}.finalCta.buttons.talkToSales`)}
           </a>
         </div>
+        <!-- Secondary paths: help from Rediacc's engineers, or buying through a partner. -->
+        <p class="pricing-cta-links">
+          <a href={`/${lang}/professional-services`} data-track="cta_click" data-track-label="pricing-final-cta-services">{t(`${ns}.professionalServices.header.title`)}</a>
+          <a href={`/${lang}/partners`} data-track="cta_click" data-track-label="pricing-final-cta-partners">{t(`${ns}.partnerStrip.cta`)}</a>
+        </p>
       </div>
     </section>
   </article>

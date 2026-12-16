@@ -1,0 +1,52 @@
+---
+/**
+ * One value cell of the plan table. Included is a bare check and not included a short muted
+ * dash; both SVGs are aria-hidden and a visually hidden span carries the translated word, so
+ * a screen reader hears "Included" or "Not included". The marks paint with currentColor, so a
+ * forced-colors theme repaints them like text. Words stay words (tabular figures); the "not
+ * applicable" words are muted. A plan that gets several things shows one line each; retention
+ * parts break only between parts, each separator staying with the part before it.
+ */
+import type { Cell } from './plan-table';
+
+interface Props {
+  cell: Cell;
+  col: string;
+  class?: string;
+}
+
+const { cell, col, class: className } = Astro.props;
+---
+
+<td data-col={col} data-v={cell.text} class={className}>
+  {cell.type === 'yes' ? (
+    <>
+      <svg class="pt-mark pt-mark-yes" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span class="sr-only">{cell.text}</span>
+    </>
+  ) : cell.type === 'no' ? (
+    <>
+      <svg class="pt-mark pt-mark-no" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true" focusable="false">
+        <path d="M1 8h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <span class="sr-only">{cell.text}</span>
+    </>
+  ) : (
+    <span>
+      {cell.lines.map((line, n) => (
+        <span class:list={['pt-line', line.muted && 'pt-muted']}>
+          {line.parts
+            ? line.parts.map((part, i) => (
+                <span class="pt-part">{part}{i < line.parts!.length - 1 && (<><span class="pt-sep" aria-hidden="true">·</span><span class="sr-only">, </span></>)}</span>
+              ))
+            : line.text}
+          {n === 0 && cell.tip && (
+            <span class="cf-feature-info pt-tip-end" data-tooltip={cell.tip} aria-label={cell.tip} tabindex="0">i</span>
+          )}
+        </span>
+      ))}
+    </span>
+  )}
+</td>
