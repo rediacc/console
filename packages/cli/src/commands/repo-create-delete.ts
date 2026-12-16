@@ -96,6 +96,15 @@ async function runCreateJob(
   size: string | undefined,
   options: ExecuteOptions
 ): Promise<void> {
+  // The licence step runs inside the dispatch and can refuse and roll the registration back, so "Registered" waits for it.
+  const announceRegistered = () =>
+    outputService.info(
+      t('commands.repo.create.registered', {
+        repository: name,
+        guid: guid.slice(0, 8),
+        networkId: 'auto',
+      })
+    );
   // A plain rejection here means the job did not start, so the caller rolls the registration back.
   let outcome: CommandJobOutcome;
   try {
@@ -106,6 +115,7 @@ async function runCreateJob(
     );
   } catch (error) {
     if (!(error instanceof JobDispatchedError)) throw error;
+    announceRegistered();
     // The job was dispatched and recording it failed: the repo exists on the machine, so the registration stays.
     // error.message already names the job and the ticket, so nothing is repeated here.
     outputService.warn(
@@ -119,6 +129,7 @@ async function runCreateJob(
     renderLocalExecutionFailure(outcome.result, t('commands.repo.create.failed'));
     return;
   }
+  announceRegistered();
   // From here the repo exists on the machine (or the job still runs): nothing below may reach the caller's rollback.
   try {
     settleCreateOutcome(name, outcome);
@@ -312,13 +323,6 @@ async function handleRepoCreateOnMachine(
     if (!reattached) createdGuid = repositoryGuid;
 
     outputService.info(
-      t('commands.repo.create.registered', {
-        repository: name,
-        guid: repositoryGuid.slice(0, 8),
-        networkId: 'auto',
-      })
-    );
-    outputService.info(
       t('commands.repo.create.starting', {
         repository: name,
         size: options.size,
@@ -391,13 +395,6 @@ async function handleRepoCreateOnDatastore(
     // A reattached record is the first attempt's, so this invocation's failure must not roll it back.
     if (!reattached) createdGuid = repositoryGuid;
 
-    outputService.info(
-      t('commands.repo.create.registered', {
-        repository: name,
-        guid: repositoryGuid.slice(0, 8),
-        networkId: 'auto',
-      })
-    );
     outputService.info(
       t('commands.repo.create.startingDatastore', {
         repository: name,

@@ -125,6 +125,23 @@ describe.each(forms)('repo create %s', (_label, run) => {
     expect(removeRepository).toHaveBeenCalledTimes(1);
   });
 
+  it('prints no "Registered" line when the licence step refuses and the registration rolls back', async () => {
+    execute.mockRejectedValue(new Error('licence refused'));
+    await run();
+    expect(removeRepository).toHaveBeenCalledTimes(1);
+    const { outputService } = await import('../../services/core/output.js');
+    const lines = vi.mocked(outputService.info).mock.calls.map((c) => String(c[0]));
+    expect(lines.filter((line) => line.includes('shop') && line.includes('auto'))).toEqual([]);
+  });
+
+  it('prints the "Registered" line once the job ran', async () => {
+    execute.mockResolvedValue({ success: true, exitCode: 0, durationMs: 1 });
+    await run();
+    const { outputService } = await import('../../services/core/output.js');
+    const lines = vi.mocked(outputService.info).mock.calls.map((c) => String(c[0]));
+    expect(lines.filter((line) => line.includes('shop') && line.includes('auto'))).toHaveLength(1);
+  });
+
   it('removes the registration when the dispatch was refused at connect, so nothing started (9a8dc910.1)', async () => {
     execute.mockRejectedValue(await proxyFailure('ECONNREFUSED'));
     await run();

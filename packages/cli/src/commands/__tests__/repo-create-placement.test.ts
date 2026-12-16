@@ -437,7 +437,7 @@ describe('repo create network ID: renet allocates inside the job', () => {
     const registered = vi
       .mocked(outputService.info)
       .mock.calls.map((c) => String(c[0]))
-      .find((line) => line.includes('shop'));
+      .find((line) => line.includes('shop') && line.includes('auto'));
     expect(registered).toContain('auto');
     expect(registered).not.toMatch(/\b42\b/);
   });
