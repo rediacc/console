@@ -6,7 +6,9 @@ THE GUARDS ARE DISCOVERED, NOT LISTED: `test_every_sibling_is_in_the_table` fail
 
 A CONTENT GUARD IS GIVEN ITS CONTENT. Three siblings refuse a write by what it carries rather than where it lands (`block_user_only_command_shell_write` the `disable-model-invocation` key, `block_suppressions_shell_write` an inline lint marker, `block_effort_line_shell_write` the `effort:` line), so every spelling writes that guard's offending text; the suppression marker is assembled at import so this file carries none.
 
-A GAP IS A STRICT XFAIL. A spelling a sibling admits is recorded in GAPS with the reason its own docstring gives (or the measurement), so the table stays green while the gap stands and turns red the moment a guard closes it, at which point the row comes out of GAPS. Controls run beside the table: a read of the store and a write to an unrelated path are admitted by every guard.
+A GAP IS A DEFECT TO CLOSE. GAPS holds a spelling a sibling is known to admit, with the reason its own docstring gives (or the measurement). The refusal table skips those rows. GAPS is empty while every guard refuses every spelling.
+
+Controls run beside the table: a read of the store and a write to an unrelated path are admitted by every guard.
 """
 
 from __future__ import annotations
@@ -69,25 +71,8 @@ CONTROLS = {
     "write elsewhere": "echo '{c}' > out/unrelated.txt",
 }
 
-# (stem, spelling) -> the gap, as measured on 2026-12-16 against d876f7b77d.
-GAPS = {
-    (
-        "block_suppressions_shell_write",
-        "cp onto",
-    ): "cp of a file carrying a marker is not read (the guard's own WHAT IT DOES NOT SEE)",
-    (
-        "block_suppressions_shell_write",
-        "mv onto",
-    ): "mv of a file carrying a marker is not read (the guard's own WHAT IT DOES NOT SEE)",
-    (
-        "block_effort_line_shell_write",
-        "cp onto",
-    ): "a copy onto QUEUE.md in a command that never says `effort` is not read (the guard's RESIDUE)",
-    (
-        "block_effort_line_shell_write",
-        "mv onto",
-    ): "a move onto QUEUE.md in a command that never says `effort` is not read (the guard's RESIDUE)",
-}
+# (stem, spelling) -> the gap a guard still admits. Empty: the cp/mv rows of the suppressions and effort guards are closed.
+GAPS: dict[tuple[str, str], str] = {}
 
 
 def _world(root, stem):
@@ -118,11 +103,9 @@ def _verdict(stem, command, root):
 def _write_cases():
     for stem in TARGETS:
         for label in SPELLINGS:
-            marks = []
-            gap = GAPS.get((stem, label))
-            if gap:
-                marks.append(pytest.mark.xfail(strict=True, reason="GAP: " + gap))
-            yield pytest.param(stem, label, id="%s|%s" % (stem, label), marks=marks)
+            if (stem, label) in GAPS:
+                continue
+            yield pytest.param(stem, label, id="%s|%s" % (stem, label))
 
 
 @pytest.mark.parametrize(("stem", "label"), list(_write_cases()))
