@@ -233,7 +233,9 @@ def test_main_prints_the_refusal_and_refuses_when_the_preamble_raises(monkeypatc
     monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(WRITE_THEN_PUSH)))
     assert dispatch.main(["--chain", "pre-bash"]) == hookio.DENY
     captured = capsys.readouterr()
-    assert captured.err == _Refuser.REFUSAL, captured.err
+    note, _, refusal = captured.err.partition("\n")
+    assert "PreambleWalkError: unexpected walk failure" in note, captured.err
+    assert refusal == _Refuser.REFUSAL, captured.err
     assert "Traceback" not in captured.err
 
 

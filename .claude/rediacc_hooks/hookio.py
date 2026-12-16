@@ -48,6 +48,7 @@ import pathlib
 import re
 import stat
 import subprocess
+import sys
 import threading
 
 # Re-exported so a guard does not grow a second spelling of the character classes bash means by [[:space:]]. `shellscan` owns the definitions; a guard that needs them imports them from here, and there is exactly one copy.
@@ -249,18 +250,18 @@ class Event:
         self.err.write(text)
 
     def result(self, rc):
-        """`(rc, stdout, stderr)`. A refusal of a Bash event names every file-writing clause it stopped (`shellscan.unrun_writes_preamble`, #04719605): a guard runs before the first clause, so a heredoc or `cp` in a refused command never ran, and a writer who is not told reads the next failure (no test files found) as a different defect."""
+        """`(rc, stdout, stderr)`. The one place every DENY path passes through (tests, `dispatch.run_one` and the chain all call it), so a preamble build that raises ANY exception leaves the refusal text as the guard wrote it (`_name_unrun_writes`). A refusal of a Bash event names every file-writing clause it stopped (`shellscan.unrun_writes_preamble`, #04719605): a guard runs before the first clause, so a heredoc or `cp` in a refused command never ran, and a writer who is not told reads the next failure (no test files found) as a different defect."""
         rc, out, err = self.raw_result(rc)
         if rc == DENY:
             err = self._name_unrun_writes(err)
         return rc, out, err
 
     def raw_result(self, rc):
-        """`(rc, stdout, stderr)` exactly as the guard wrote them, with no preamble. The dispatcher's fallback when building the preamble raises something `_name_unrun_writes` does not catch: the refusal is emitted unchanged and still refuses."""
+        """`(rc, stdout, stderr)` exactly as the guard wrote them, with no preamble. What `_name_unrun_writes` falls back to when the preamble build raises."""
         return rc, self.out.getvalue(), self.err.getvalue()
 
     def _name_unrun_writes(self, err):
-        """`err` with the unrun-writes preamble before it (or, after a guard's own `V_SPLIT` opening, the clauses it left out), for an event that carries a command. A walk that fails leaves `err` as it was: the refusal still refuses."""
+        """`err` with the unrun-writes preamble before it (or, after a guard's own `V_SPLIT` opening, the clauses it left out), for an event that carries a command. A walk that fails with ANY exception leaves `err` as it was, so the refusal still refuses, and writes one line naming the exception type and message to the process stderr, so a broken walk is seen rather than silently dropping the preamble from every refusal."""
         cmd = self.field("tool_input", "command")
         if not cmd:
             return err
@@ -268,7 +269,10 @@ class Event:
             from rediacc_hooks import shellscan
 
             note = shellscan.unrun_writes_preamble(cmd, shellscan.event_write_records(self), err)
-        except (ValueError, LookupError, OSError, RecursionError, AttributeError, TypeError):
+        except Exception as exc:
+            sys.stderr.write(
+                "hookio: unrun-writes preamble skipped: %s: %s\n" % (type(exc).__name__, exc)
+            )
             return err
         if not note:
             return err

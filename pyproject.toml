@@ -300,6 +300,8 @@ ignore = [
 ".claude/rediacc_hooks/hookio.py" = [
     # BLOCKER: a guard chain loads on every tool call and the git-level hooks load commit_policy by file, so a module only one branch needs (the Bash lexer for a command payload, a Stop-hook module for a push, a merge or a plan edit) is imported inside that branch, where the other chains never pay for it or depend on it, and the Stop directory is on sys.path only inside that window
     "PLC0415",
+    # BLOCKER: `Event.result` is the one place every refusal passes through, and the refusal is already decided when its unrun-writes preamble is built, so a walk failure of any type must leave the guard's own text and exit code in place (naming itself on stderr) instead of a traceback that loses the refusal
+    "BLE001",
 ]
 ".claude/rediacc_hooks/dispatch.py" = [
     # BLOCKER: a guard has to reach a verdict, so an unexpected exception becomes the guard's own stated answer (allow and say so where the surface is advisory or a registry is unreadable, refuse by name where an unverifiable state must not pass) instead of a traceback that bricks every later tool call

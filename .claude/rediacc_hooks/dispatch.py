@@ -54,11 +54,8 @@ def run_one(stem, payload, cwd=None, env=None):
 
 
 def guard_result(event, rc):
-    """`event.result(rc)`, failing closed. Building a refusal's unrun-writes preamble walks the command again (`hookio.Event._name_unrun_writes`), after the guard has already decided; an exception that walk does not anticipate must not crash the dispatcher and lose a decided refusal, so the guard's own output is returned unchanged (`raw_result`) and the rc still refuses."""
-    try:
-        return event.result(rc)
-    except Exception:
-        return event.raw_result(rc)
+    """`event.result(rc)`. The fail-closed guarantee for the unrun-writes preamble lives in `hookio.Event.result` (`_name_unrun_writes` catches any exception, names it on stderr and returns the guard's own text), so every caller shares it; this is the dispatcher's one call site for it."""
+    return event.result(rc)
 
 
 # A chain that loads NO guard is the failure this whole cutover risks, so it is refused in code rather than trusted to a reader. Before P7 a broken glob in `guards.stems()` cost nothing: settings.json named 38 bash files and they ran whatever this package thought. Now settings.json names ONE command per chain, so an empty chain is 37 guards silently not running while every Bash
