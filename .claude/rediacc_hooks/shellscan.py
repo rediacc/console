@@ -1373,11 +1373,38 @@ _STRACE_VALUES = (
 _WRAP_LAUNCHERS = {"systemd-run": _SYSTEMD_RUN_VALUES, "strace": _STRACE_VALUES}
 
 
-def _wrapper_start(table, argv):
-    """`(index of the command word, the option words, the options named)` for a `_WRAP_LAUNCHERS` argv, or None when it names no command. The options named are each short letter and, for a long option, the option it spells: its full name for an exact or unambiguous prefix, every option it may be for an ambiguous one (`--s` names `scope` and `same-dir` among others, so a reader of where the command runs counts it as either), and the word as typed for one the table does not know. A value word is never named (`-u myd` names `u`, not `d`)."""
+def _wrapper_start(table, argv, choices=()):
+    """`(index of the command word, the option words, the options named)` for a `_WRAP_LAUNCHERS` argv, or None when it names no command. The options named are each short letter and, for a long option, the option it spells: its full name for an exact or unambiguous prefix, every option it may be for an ambiguous one (`--s` names `scope` and `same-dir` among others, so a reader of where the command runs counts it as either), and the word as typed for one the table does not know. A value word is never named (`-u myd` names `u`, not `d`).
+
+    `choices` reads the ambiguous prefixes whose candidates disagree on taking a value, in order: True takes the next word as its value, False (and every prefix past the tuple) does not. `_wrapper_starts` walks every combination."""
+    return _wrapper_scan(table, argv, choices)[0]
+
+
+# AN AMBIGUOUS PREFIX IS READ EVERY WAY IT MAY BE (review bd92e9c9.1). `strace --outp /tmp/t cat foo` was read as launching `/tmp/t` alone, since `--outp` may be the flags output-append-mode and output-separately; `cat` then went uninspected, safe only while strace keeps refusing the prefix. A prefix whose candidates disagree is now read both ways and each reading is a launched run, so no guard rests on the wrapper's refusal. The combinations are capped at `_WRAPPER_READINGS`; an argv past the cap keeps the readings already found.
+_WRAPPER_READINGS = 64
+
+
+def _wrapper_starts(table, argv):
+    """Every distinct `_wrapper_start` result for `argv`, one per reading of its disagreeing ambiguous prefixes, the all-flags reading first; [] when no reading names a command."""
+    out = []
+    queue = [()]
+    while queue and len(out) < _WRAPPER_READINGS:
+        choices = queue.pop(0)
+        found, mixed = _wrapper_scan(table, argv, choices)
+        if found is not None and all(found[0] != seen[0] for seen in out):
+            out.append(found)
+        queue.extend(
+            choices + (False,) * (j - len(choices)) + (True,) for j in range(len(choices), mixed)
+        )
+    return out
+
+
+def _wrapper_scan(table, argv, choices):
+    """`(_wrapper_start's answer, how many disagreeing ambiguous prefixes the reading met)`."""
     letters, longs, flags = table
     named: set[str] = set()
     words = list(argv)
+    mixed = 0
     k = 0
     while k < len(argv) and argv[k].startswith("-") and argv[k] != "-":
         arg = argv[k]
@@ -1393,6 +1420,9 @@ def _wrapper_start(table, argv):
             if len(hits) == 1:
                 words[k - 1] = "--" + hits[0] + eq + attached
             takes = bool(hits) and all(n in longs for n in hits)
+            if not eq and hits and not takes and any(n in longs for n in hits):
+                takes = choices[mixed] if mixed < len(choices) else False
+                mixed += 1
             if not eq and takes:
                 k += 1
             continue
@@ -1401,7 +1431,7 @@ def _wrapper_start(table, argv):
             if letter in letters:
                 k += 0 if arg[at + 1 :] else 1
                 break
-    return (k, words[:k], frozenset(named)) if k < len(argv) else None
+    return ((k, words[:k], frozenset(named)) if k < len(argv) else None), mixed
 
 
 def _strace_pipes(argv):
@@ -1474,12 +1504,11 @@ def _launches(base, argv, name=None):
         launch = Launch("lease_weight", "heavy" if heavy else "", (), False)
         return [("argv", argv[start:], launch, (start, len(argv) - 1))]
     if base in _WRAP_LAUNCHERS:
-        found = _wrapper_start(_WRAP_LAUNCHERS[base], argv)
-        if found is None:
-            return []
-        k, _options, named = found
-        moved = base == "systemd-run" and not named & {"scope", "d", "same-dir"}
-        return [("argv", argv[k:], Launch(base, "", (), moved), (k, len(argv) - 1))]
+        out = []
+        for k, _options, named in _wrapper_starts(_WRAP_LAUNCHERS[base], argv):
+            moved = base == "systemd-run" and not named & {"scope", "d", "same-dir"}
+            out.append(("argv", argv[k:], Launch(base, "", (), moved), (k, len(argv) - 1)))
+        return out
     return []
 
 

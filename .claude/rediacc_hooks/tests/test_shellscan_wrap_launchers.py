@@ -54,8 +54,6 @@ def _launched(cmd):
         ),
         ("systemd-run --json short --scope git status", "git", ["status"], "systemd-run", False),
         ("systemd-run --slice-inherit --scope git status", "git", ["status"], "systemd-run", False),
-        # An ambiguous prefix takes a value only when every option it may be takes one (review d16b141b.1): strace 6.19 refuses `--outp` (output, output-append-mode, output-separately) and runs nothing, so the next word is read as the command.
-        ("strace --outp /tmp/t cat foo", "/tmp/t", ["cat", "foo"], "strace", False),
         ("strace -f -o /tmp/t.txt cat foo", "cat", ["foo"], "strace", False),
         ("strace -fo/tmp/t.txt -e trace=open -- cat foo", "cat", ["foo"], "strace", False),
         (
@@ -79,6 +77,31 @@ def test_the_wrapped_command_is_a_run(cmd, name, argv, launcher, elsewhere):
     assert [(r.name, r.argv) for r in runs] == [(name, argv)], runs
     assert runs[0].launch.launcher == launcher
     assert runs[0].launch.elsewhere is elsewhere
+
+
+@pytest.mark.parametrize(
+    ("cmd", "runs"),
+    [
+        # `--outp` may be output (a value) or output-append-mode and output-separately (flags). strace 6.19 refuses it and runs nothing, but the walk does not rest on that refusal (review bd92e9c9.1): both readings are runs, so `cat` is still inspected.
+        (
+            "strace --outp /tmp/t cat foo",
+            {("/tmp/t", ("cat", "foo")), ("cat", ("foo",))},
+        ),
+        # Two ambiguous prefixes give every combination of their readings.
+        (
+            "strace --outp a --outp b git status",
+            {
+                ("a", ("--outp", "b", "git", "status")),
+                ("b", ("git", "status")),
+                ("git", ("status",)),
+            },
+        ),
+        # The control: every option `--summary-s` may be (summary-syscall-overhead, summary-sort-by) takes a value, so there is one reading.
+        ("strace --summary-s x git status", {("git", ("status",))}),
+    ],
+)
+def test_an_ambiguous_prefix_whose_candidates_disagree_is_read_both_ways(cmd, runs):
+    assert {(r.name, tuple(r.argv)) for r in _launched(cmd)} == runs
 
 
 @pytest.mark.parametrize(
