@@ -331,19 +331,7 @@
       "path": "private/account/drizzle/0168_exam_sales_handbook_repoint.sql",
       "term": "community-plan-name",
       "count": 2,
-      "blocker": "BLOCKER: 0168_exam_sales_handbook_repoint.sql is an applied, append-only drizzle migration that keeps its Community wording forever; a later exam_questions repoint migration supersedes the question text."
-    },
-    {
-      "path": "private/account/src/data/exam-question-bank.json",
-      "term": "community-plan-name",
-      "count": 6,
-      "blocker": "BLOCKER: the partner exam question bank is seeded into exam_questions by migrations; renaming its Community wording needs a new repoint migration in the style of 0168 plus the exam gate notes, a partner-certification content change the lead schedules."
-    },
-    {
-      "path": "private/account/src/data/exam-question-bank.gates.md",
-      "term": "community-plan-name",
-      "count": 1,
-      "blocker": "BLOCKER: these gate notes describe the exam questions as seeded (sales-pricing-002 and sales-solutions-005 still say Community); they change together with the exam_questions repoint migration that renames the plan in the bank."
+      "blocker": "BLOCKER: 0168_exam_sales_handbook_repoint.sql is an applied, append-only drizzle migration that keeps its Community wording forever; 0222_exam_plan_names.sql supersedes the question text with the public plan names."
     },
     {
       "path": "private/ai-lab/sim/index/chunks.jsonl",
