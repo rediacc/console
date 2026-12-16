@@ -1,7 +1,7 @@
 /**
  * Controls for scripts/ci-runner/trace-receipt.ts (run with `npx tsx`).
  *
- * Pure halves first: judgeTrace in every direction (clean, red, killed by signal, killed by rc, vacuous), the fingerprint moving on a lock-entry change and a leaf-closure change and holding on an unrelated change, foldReceipts refusing a malformed row, the judge key moving on a change to trace-honest.ts, to a file it imports, to a policy file the judge reads or to the strace build and holding on an unrelated change, and validity refusing a receipt from another judge or an older receipt format. Then the CLI against a fixture repository through the real trace-honest.ts under strace: an honest gate gets a receipt, a gate with a planted undeclared read gets none, a red gate gets none, a killed and a vacuous tracer get none (the `--tracer` seam), a receipt the seam wrote does not match the real tracer and does match the same seam, and `--valid` drops a receipt once its lock entry or a leaf file changes.
+ * Pure halves first: judgeTrace in every direction (clean, red, killed by signal, killed by rc, vacuous), the fingerprint moving on a lock-entry change and a leaf-closure change and holding on an unrelated change, foldReceipts refusing a malformed row, the judge key moving on a change to trace-honest.ts, to a file it imports, to a policy file the judge reads or to the strace build and holding on an unrelated change, and validity refusing a receipt from another judge or an older receipt format. Then the CLI against a fixture repository through the real trace-honest.ts under strace: a faked full disk (the `TRACE_HONEST_FREE_BYTES` seam) refuses the trace, an honest gate gets a receipt, a gate with a planted undeclared read gets none, a red gate gets none, a killed and a vacuous tracer get none (the `--tracer` seam), a receipt the seam wrote does not match the real tracer and does match the same seam, and `--valid` drops a receipt once its lock entry or a leaf file changes.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -237,8 +237,17 @@ if (refusal !== undefined) {
       spawnSync('git', a, { cwd: dir, env });
     const tsx = path.join(REPO_ROOT, 'node_modules', '.bin', 'tsx');
     const self = path.join(REPO_ROOT, 'scripts', 'ci-runner', 'trace-receipt.ts');
-    const cli = (...a: string[]): { status: number | null; out: string; err: string } => {
-      const r = spawnSync(tsx, [self, '--root', dir, ...a], { encoding: 'utf8' });
+    // The trace refuses below 20 GiB plus the log limit free; the controls fake a roomy disk so they never read the host's real free space.
+    const cli = (...a: string[]): { status: number | null; out: string; err: string } =>
+      cliFree(String(2 ** 50), ...a);
+    const cliFree = (
+      free: string,
+      ...a: string[]
+    ): { status: number | null; out: string; err: string } => {
+      const r = spawnSync(tsx, [self, '--root', dir, ...a], {
+        encoding: 'utf8',
+        env: { ...process.env, TRACE_HONEST_FREE_BYTES: free },
+      });
       return { status: r.status, out: r.stdout, err: r.stderr };
     };
     const receiptsFile = path.join(dir, '.git', RECEIPTS_NAME);
@@ -256,6 +265,11 @@ if (refusal !== undefined) {
           .pop() ?? '{}'
       );
 
+    const starved = cliFree('1024', '--gate', 'g:honest');
+    check(
+      `a faked full disk refuses the trace and writes no receipt (rc=${starved.status})`,
+      starved.status === 1 && starved.err.includes('refused: free space') && receipted().length === 0
+    );
     const honest = cli('--gate', 'g:honest');
     check(
       `CONTROL: the honest gate gets a receipt (rc=${honest.status}) ${honest.status === 0 ? '' : honest.err.slice(-600)}`,

@@ -296,8 +296,10 @@ export function capFindings(
   ];
 }
 
-/** Free bytes on the filesystem holding `dir` (fs.statfsSync). */
+/** Free bytes on the filesystem holding `dir` (fs.statfsSync). `TRACE_HONEST_FREE_BYTES` replaces the reading, a seam for the selftest so its controls never depend on the host's real free space. */
 function freeBytes(dir: string): number {
+  const fake = process.env.TRACE_HONEST_FREE_BYTES;
+  if (fake !== undefined && /^\d+$/.test(fake)) return Number(fake);
   const st = fs.statfsSync(dir);
   return Number(st.bavail) * Number(st.bsize);
 }
