@@ -2397,16 +2397,29 @@ async function capCases(check: (ok: boolean, label: string) => void): Promise<vo
   check(enough.ok && enough.waitedMs < 50, 'CONTROL: enough free space starts at once');
   const full = requiredFreeBytes(6, 8192);
   const plenty = fitJobs(full + 1, 6, 8192);
-  check(plenty.fits && plenty.jobs === 6, `CONTROL: plenty of space keeps all 6 jobs (${plenty.jobs})`);
+  check(
+    plenty.fits && plenty.jobs === 6,
+    `CONTROL: plenty of space keeps all 6 jobs (${plenty.jobs})`
+  );
   const fewer = fitJobs(requiredFreeBytes(3, 8192) + 5, 6, 8192);
-  check(fewer.fits && fewer.jobs === 3, `space below the full need but enough for 3 runs 3 jobs (${fewer.jobs})`);
+  check(
+    fewer.fits && fewer.jobs === 3,
+    `space below the full need but enough for 3 runs 3 jobs (${fewer.jobs})`
+  );
   const none = fitJobs(requiredFreeBytes(1, 8192) - 1, 6, 8192);
   check(
     !none.fits && none.need === requiredFreeBytes(1, 8192),
     `too little for one job refuses with the one-job need (${none.need})`
   );
-  const instant = await waitForFreeSpace('/x', none.need, { statfs: () => 1024, pollMs: 10, maxWaitMs: 0 });
-  check(!instant.ok && instant.waitedMs < 50 && instant.free === 1024, 'an unfit disk refuses at once, naming free bytes');
+  const instant = await waitForFreeSpace('/x', none.need, {
+    statfs: () => 1024,
+    pollMs: 10,
+    maxWaitMs: 0,
+  });
+  check(
+    !instant.ok && instant.waitedMs < 50 && instant.free === 1024,
+    'an unfit disk refuses at once, naming free bytes'
+  );
 }
 
 /** The child side of `tempDisposalCases`: builds one real sparse tree in the run dir, installs the entry hook, then idles (mode `noop` only touches the run dir and exits; mode `plain` runs a fixture gate through `runPlain`). */

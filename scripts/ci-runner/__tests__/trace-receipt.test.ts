@@ -268,7 +268,9 @@ if (refusal !== undefined) {
     const starved = cliFree('1024', '--gate', 'g:honest');
     check(
       `a faked full disk refuses the trace and writes no receipt (rc=${starved.status})`,
-      starved.status === 1 && starved.err.includes('refused: free space') && receipted().length === 0
+      starved.status === 1 &&
+        starved.err.includes('refused: free space') &&
+        receipted().length === 0
     );
     const honest = cli('--gate', 'g:honest');
     check(
