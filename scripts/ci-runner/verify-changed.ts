@@ -748,7 +748,10 @@ export const NOT_FINISHED_RC = 124;
  * A step that passed the deadline makes the run NOT FINISHED with rc 124, ahead of every other verdict: what it would have found is unknown.
  */
 export function summarize(
-  results: readonly Pick<Result, 'rc' | 'skipped' | 'partial' | 'notFinished' | 'required' | 'ran'>[],
+  results: readonly Pick<
+    Result,
+    'rc' | 'skipped' | 'partial' | 'notFinished' | 'required' | 'ran'
+  >[],
   boundS?: number
 ): {
   line: string;
