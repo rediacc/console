@@ -1060,6 +1060,14 @@ SOURCE_FORMATTERS = frozenset(
 )  # fmt: skip
 # Every spelling of an output option a formatter may take (review d55f205c.2): `-o FILE`, an attached `-oFILE` and any short cluster opening with `o`, `--output`/`--out` with `-file`/`-dir` or `file`/`dir` joined, each with or without `=FILE`. `--output-format` names a report shape, not a path.
 OUTPUT_OPTION = re.compile(r"^(?:-o.*|--out(?:put)?(?:-?(?:file|dir))?(?:=.*)?)$")
+# The value an option word carries attached: after the `=` of a long option, after the letter of a short one.
+OPTION_VALUE = re.compile(r"^(?:--[\w-]+=|-[A-Za-z])(.+)$", re.DOTALL)
+
+
+def _word_pattern(word):
+    """A full-match pattern for `word`, each part the walk could not expand matching anything, and a relative word allowed to end a longer path (`shellscan.unknown_pattern`)."""
+    return shellscan.unknown_pattern(word)
+
 
 # THE FORMATTER IS THE PINNED ONE, NOT ANY PROGRAM OF THAT NAME (review d55f205c.1). The first form trusted the writer's basename, so `./tools/ruff format -- $F` or a `$HOME/bin/ruff` was read as a source formatter and a compiled program at `$F` went unread while that program could write any bytes over it. Now the writer is trusted only when it IS the repository's pinned toolchain binary: a typed path, resolved against the run's directory with every symlink followed, must equal `<root>/.ci/cache/toolchain/uv-tools/bin/<name>` resolved the same way, and a bare name must be the one PATH finds, resolved to that same file. FAILS CLOSED: a run whose directory the walk cannot read, a command that sets PATH (exported, a prefix, an `env` in front, or a plain shell variable, which bash's own lookup reads), clears the environment, or defines a function, alias or `hash -p` entry of the name. `<root>` is this guard's own checkout and the session's project directory, both outside the command's reach.
 TOOLCHAIN_BIN = os.path.join(".ci", "cache", "toolchain", "uv-tools", "bin")
@@ -1196,7 +1204,7 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
             if not rec.word or (rec.word_index is not None and id(rec.run) not in writers):
                 continue
             # The pieces between the markers are the literal text, each marker any text (#a43284ad): `$D/other.txt` is `(?:.*/)?.*/other\.txt`, which no `run.sh` matches. A relative word may land under any directory, so the pattern may also end a longer path.
-            pattern = shellscan.unknown_pattern(rec.word)
+            pattern = _word_pattern(rec.word)
             if not any(
                 (re.fullmatch(pattern, t) or re.fullmatch(pattern, os.path.basename(t)))
                 and not _installed_program(t, rec, cmd, cwd or os.getcwd())
@@ -1215,6 +1223,18 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
             appended = appended or rec.append or rec.how == "append"
             continue
         clause = clause or _clause(rec.run)
+    # An option's attached value is a landing the records leave out (review d55f205c.2): `write_records` reads no `--outfile=$F` or `-o$F` word of a writing run, so a run of what that value names keeps the refusal.
+    for prior in earlier:
+        if clause or id(prior) not in writers:
+            continue
+        for word in prior.xargv or prior.argv:
+            value = OPTION_VALUE.match(word)
+            if value is None:
+                continue
+            pattern = _word_pattern(os.path.join(prior.cwd or "", value.group(1)))
+            if any(re.fullmatch(pattern, t) for t in targets):
+                clause = _clause(prior)
+                break
     if depth:
         return None, appended
     if clause:
