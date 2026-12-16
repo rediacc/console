@@ -270,6 +270,16 @@ FRAGMENTS: dict[tuple[str, str], str] = {
         "delimiter literal; quote and bracket characters with no literal word, applied only to program text the command "
         "walk extracted."
     ),
+    ("block_review_file_shell_write.py", "JOINED_LITERALS"): (
+        'BLOCKER: a quote-join stripper applied by .sub("") in _computes_text, so a `reviews` spelled across adjacent literals '
+        "(`'agent/rev' + 'iews'`) is read; quote and join punctuation with no word, and its result refuses nothing alone: it feeds "
+        "only _unjudgeable_names_store, reached for a program the walk already found unreadable."
+    ),
+    ("block_worktree_add.py", "POSITIONAL"): (
+        "BLOCKER: matches a positional parameter (`$1`, `$@`, `${*}`) inside an argv word of a git run whose unknown verb the walk "
+        "already located, searched by _lease_evidence only after _could_spell found `worktree` and a lease verb in the command; "
+        "a dollar, an optional brace and one character with no word a sentence could name."
+    ),
 }
 
 # The structure declaration (see the module docstring): `ANCHORING = "structure: <reason>"` as a module-level string constant, read by `ast` like every other constant here.
