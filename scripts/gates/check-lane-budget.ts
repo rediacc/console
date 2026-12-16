@@ -230,6 +230,13 @@ export const JOB_BUDGET_CAPS: readonly JobCap[] = [
       '#641f4f0e (2026-10-06, deferral DEFAULT executed): main promotes the whole edge channel (1,123 objects, growing), main measured 11.2-14.6 min for a month and 15.7 twice (run 37394654719); timeout 20',
   },
   {
+    job: 'trace-rotation',
+    p90Minutes: 40,
+    timeoutMinutes: 45,
+    ruling:
+      'BLOCKER: tip red repair #9f92c43e (lead d778be9d, 2026-12-16), NOT an operator ruling, so the cap is provisional and the operator may overturn it. ci.yml job trace-rotation (ebb0fa3303, W3.3 of PLAN-ciquick-cpu) runs only on the weekly schedule and on a dispatch, never on a pull request or push, and traces a third of the estate under strace (trace-honest.ts --rotation auto --mode both --sparse-top 10). It cannot fit 15: the tracked trace ledger prices the costliest of the three buckets at 1192 s (about 20 min) of serial trace time, before the sparse rebuilds, the www and CLI builds and the setup. timeout 45 and p90 40 stay what the commit set; the job has no measured run (no sampled PR run carries it), so the cap is revisited after 10 measured scheduled runs',
+  },
+  {
     job: 'test-e2e-k8s-ceph',
     p90Minutes: 20,
     timeoutMinutes: 25,
@@ -313,6 +320,12 @@ export const JOB_P90_SEEDS: readonly JobP90Seed[] = [
     minutes: 2.9,
     derivation:
       'worklist #75c784a6 (plan-groups, ci.yml, added by c9bc332a42 on 2026-12-07): the job has never run in a sampled run (ci-trace.py --history "Plan Groups" over 13 Console CI runs found none that carries it). Its first four steps (checkout, bws-secrets, app-token, submodule checkout) are the prefix of quality-submodule-branches, measured 0.8m (job_p90_minutes "Quality / Submodule Branches"); it adds fetch-depth 0 on both checkouts and one python module run (rediacc_ci.quality.plan_groups) that no run has timed. The unmeasured remainder is priced at the ceiling of the measured jobs that fetch full history and run a script, "Initialize" at 2.9m, so the seed is an upper bound and not a measurement, under timeout-minutes 10. Replace it with the p90 of the first refresh that samples a run holding the job.',
+  },
+  {
+    label: 'Trace rotation',
+    minutes: 40,
+    derivation:
+      'tip red repair #9f92c43e (trace-rotation, ci.yml, added by ebb0fa3303 on 2026-12-11, scheduled and workflow_dispatch only): the job has never run in a sampled run, since no pull request or push carries it and the 2026-12-13 scheduled run (49119701067) was red. The tracked trace ledger prices the costliest rotation bucket at 1192 s (about 20 min) of serial trace time (buckets 1192, 1132 and 1192 s over 98, 98 and 100 gates), before the sparse rebuilds of the ten costliest gates, the CLI and www builds and the setup. The seed is the 40-minute cap of its JOB_BUDGET_CAPS row, an upper bound and not a measurement, under timeout-minutes 45. Replace it with the p90 of the first refresh that samples a scheduled run holding the job.',
   },
   {
     label: 'Windows / Windows lane',
