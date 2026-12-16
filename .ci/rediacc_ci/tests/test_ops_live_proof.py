@@ -20,6 +20,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.deploy import deploy_proxy, deploy_www, proxy_configs
+from rediacc_ci.dev import proof_cycle
 from rediacc_ci.ops import bench_production, deploy_bench
 from rediacc_ci.ops import live_proof as LP
 from rediacc_ci.proof import live_tier as LT
@@ -566,6 +567,68 @@ def test_a_shared_bench_run_still_confirms_the_live_version_per_box(bed: Bed) ->
     )
     assert (moved.status, moved.code) == (R.NOT_VERIFIED, R.NOT_LIVE), moved.message
     assert MOVED in moved.message
+
+
+def test_a_shared_box_whose_deploy_differs_from_the_shared_row_refuses_ran_by(bed: Bed) -> None:
+    """Review f5f07012.1: a --ran-by box that confirms another version than the shared row's deploy refuses CODE_RAN_BY, though it is live. CONTROL: the unaltered shared row verifies."""
+    first = bed.record(
+        bed.request("renet-live", target="hostinger"), world=_shared_world(bed), write=True
+    )
+    assert first.status == R.VERIFIED, first.message
+    assert first.row is not None
+    same = bed.record(
+        bed.request("renet-live", target="hostinger", ran_by=first.row["id"]),
+        world=_shared_world(bed),
+    )
+    assert same.status == R.VERIFIED, same.message
+
+    def drifted(_path: Any) -> list[dict[str, Any]]:
+        rows = [bed.vm_row(), *bed.ledger()]
+        return [
+            {**r, "deploy": {**r["deploy"], "version_id": "renet:other@sha256:0"}}
+            if r.get("id") == first.row["id"]
+            else r
+            for r in rows
+        ]
+
+    out = bed.record(
+        bed.request("renet-live", target="hostinger", ran_by=first.row["id"]),
+        world=bed.lp_world(ledger_rows=drifted),
+    )
+    assert (out.status, out.code) == (R.NOT_VERIFIED, LP.CODE_RAN_BY), out.message
+    assert "renet:other@sha256:0" in out.message
+
+
+def test_the_recorder_passes_product_only_to_the_ladder(bed: Bed) -> None:
+    """Review f5f07012.2: the behaviour the docstring names, pinned on the recorder's own admit call."""
+    seen: list[Any] = []
+
+    def spy(*args: Any, **kwargs: Any) -> R.Verdict:
+        seen.append(kwargs.get("product_only"))
+        return _admits(*args, **kwargs)
+
+    out = bed.record(bed.request("renet-live", target="hostinger"), admit=spy)
+    assert out.status == R.VERIFIED, out.message
+    assert seen == [True]
+
+
+def test_the_proof_cycle_ladder_judge_passes_product_only(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Any
+) -> None:
+    """Review f5f07012.2: proof_cycle.ladder_admit, the other caller the docstring names, passes product_only=True."""
+    seen: list[Any] = []
+
+    def spy(*_a: Any, **kwargs: Any) -> Any:
+        seen.append(kwargs.get("product_only"))
+        return types.SimpleNamespace(ok=False, code="x", message="m", receipt=None)
+
+    monkeypatch.setattr(proof_cycle, "head_tree_of", lambda _root: "t" * 40)
+    monkeypatch.setattr(proof_cycle.S, "inputs", lambda *_a: "d")
+    monkeypatch.setattr(proof_cycle.S, "inputs_by", lambda *_a: {})
+    monkeypatch.setattr(proof_cycle.vm_tier, "admit", spy)
+    ok, _text = proof_cycle.ladder_admit(tmp_path, tmp_path, frozenset({"renet"}))
+    assert ok is False
+    assert seen == [True, True]
 
 
 def test_the_docstring_names_every_product_only_caller() -> None:

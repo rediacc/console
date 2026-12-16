@@ -1152,7 +1152,7 @@ class Runners:
     vm: Callable[..., int] = run_vm
     # `repair(tree, sha)` is the one `vm_check --commit <sha> --failed` after a red vm step; `archive(tree)` answers `(the receipt that run reads, the snapshot tree)`.
     repair: Callable[[Any, str], int] = run_vm_failed
-    archive: Callable[[Any], dict | None] = snapshot_archive
+    archive: Callable[[Any], tuple[dict | None, str]] = snapshot_archive
     receipt: Callable[[Any, str], tuple[bool, str]] = backup_receipt
     # `drill` answers `(rc, first refusal line)`.
     drill: Callable[[Any, str], Any] = run_drill
@@ -1723,7 +1723,7 @@ def _freeze(ctx, at, live_names):
         boxes = runners.collect(tree, live_names)
         ticked = runners.ticked(main, boxes)
         boxes = [b for b in boxes if (b.plan, b.sig) not in ticked]
-    except (OSError, ValueError, ImportError) as exc:
+    except (OSError, ValueError, ImportError, CycleRefusedError) as exc:
         return Outcome(1, "the live boxes cannot be collected: %s" % exc), []
     try:
         proven = runners.verified(tree, main, boxes, ctx.sha)

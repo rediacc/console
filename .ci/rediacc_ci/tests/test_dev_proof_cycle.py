@@ -143,6 +143,8 @@ class Fake:
         self.replaced = set()
         # The snapshot tree's vm:check archive a red vm step's repair judges (`Runners.archive`); None takes no repair.
         self.archive_receipt = None
+        # The snapshot tree id the archive is judged against; "" takes the receipt's own tree.
+        self.archive_tree = ""
         # The `ran_by` row id each recorded box was called with (THE SHARED RUN); None ran the steps.
         self.ran_by = {}
         # `{(plan, sig): row}` the ledger already holds VERIFIED at the snapshot (`Runners.verified`).
@@ -199,7 +201,8 @@ class Fake:
         }
 
     def archive(self, _tree):
-        return self.archive_receipt, (self.archive_receipt or {}).get("tree", "")
+        own = (self.archive_receipt or {}).get("tree", "")
+        return self.archive_receipt, self.archive_tree or own
 
     def repair(self, _tree, sha):
         self.log("vm-failed", sha)
@@ -513,6 +516,24 @@ def test_every_box_verified_on_the_ledger_proves_nothing_and_prints_the_ticks(re
     assert any("--plan-tick" in line and "lp-proven" in line for line in out)
 
 
+def test_a_collect_refused_by_the_cycle_reds_the_freeze(repo, fake):
+    """Review 1bab9430.1: a CycleRefusedError out of collect or ticked is an Outcome rc=1 on the freeze line, never an escape. CONTROL: a ValueError reds the same way."""
+    for error in (proof_cycle.CycleRefusedError("git stopped"), ValueError("bad plan")):
+
+        def refuses(*_a, error=error):
+            raise error
+
+        fake.collect = refuses
+        out: list[Any] = []
+        rc = proof_cycle.run_cycle(
+            repo, me=ME, runners=fake.runners(), emit=out.append, targets=["hostinger"]
+        )
+        assert rc == 1
+        line = line_of(out, "freeze")
+        assert "the live boxes cannot be collected" in line, line
+        assert str(error) in line
+
+
 def test_an_unreadable_ledger_names_its_reason_on_the_freeze_line(repo, fake):
     """Review 30ffcd99.1: a ledger the skip cannot read reds the freeze naming the ledger and its reason."""
 
@@ -642,6 +663,25 @@ def test_a_failed_mandatory_step_or_teardown_is_never_repaired(repo):
         rc, out, fake = repair_case(repo, archive)
         assert rc == 1, out
         assert "vm-failed" not in fake.kinds()
+
+
+def test_a_receipt_of_another_tree_takes_no_repair_through_the_cycle(repo):
+    """Review a8454a57.2: the cycle sends the archive's snapshot tree to repair_ids, so a foreign-tree receipt is never repaired. CONTROL: the same receipt on its own tree is."""
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=(LADDER_BOX,),
+        rcs={"vm": 1},
+        phases={"bbbb0002": RENET},
+        admits=[False, True],
+    )
+    fake.archive_receipt = failed_archive()
+    fake.archive_tree = "b" * 40
+    rc, out = cycle(repo, fake, targets=["vm", "hostinger"])
+    assert rc == 1, out
+    assert "vm-failed" not in fake.kinds()
+    rc, out, fake = repair_case(repo, failed_archive())
+    assert rc == 0, out
+    assert fake.kinds().count("vm-failed") == 1
 
 
 def test_a_red_repair_stays_red_and_runs_once(repo):
