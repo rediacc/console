@@ -159,6 +159,40 @@ export async function tunnelErrorMessage(resp: Response): Promise<string> {
   return blocked ? EDGE_BLOCK_MESSAGE : `HTTP ${resp.status}`;
 }
 
+/** The account server's `error` when a request outlived its deadline (HTTP 504, `private/account/src/middleware/deadline.ts`). */
+const DEADLINE_ERROR = 'deadline';
+
+/** The `code` of the error a deadline answer becomes. */
+export const ACCOUNT_DEADLINE = 'ACCOUNT_DEADLINE';
+
+/** The account calls whose step has a name of its own; any other call is named by its request line. */
+const DEADLINE_STEPS: readonly (readonly [string, string])[] = [
+  ['/backups/retention/preview', 'the backup retention preview'],
+  ['/backups/manifests', 'the backup manifest read'],
+  ['/backups/usage', 'the backup usage read'],
+];
+
+interface AccountCall {
+  method: string;
+  path: string;
+}
+
+/** The message of a request deadline: the step that ran out of time, that the server (not the machine or the network) gave up, and whether a repeat is safe. */
+function deadlineMessage(call: AccountCall | undefined, writeOutcomeUnknown: boolean): string {
+  const method = (call?.method ?? DEFAULT_HTTP_METHOD).toUpperCase();
+  const pathname = (call?.path ?? '').split('?')[0].replace(`${ACCOUNT_API_PREFIX}`, '');
+  const named = DEADLINE_STEPS.find(([prefix]) => pathname.startsWith(prefix));
+  const step = named ? named[1] : `${method} ${pathname || 'the request'}`;
+  const hint = writeOutcomeUnknown
+    ? 'The outcome of this change is unknown: check its state before repeating it.'
+    : 'Nothing was changed. Try again in a moment, or narrow the request to fewer repositories or snapshots.';
+  return `The account server hit its request deadline during ${step} and answered HTTP 504 (this is the server, not the connection to it). ${hint}`;
+}
+
+function isDeadline(error: unknown, status: number): boolean {
+  return status === 504 && error === DEADLINE_ERROR;
+}
+
 /**
  * Send an E2E-encrypted request to the account server.
  *
@@ -279,18 +313,31 @@ async function accountServerFetchOnce<T>(
 
   // Tunnel-level errors (decryption failed, invalid envelope) are plain JSON
   if (!resp.ok) {
-    throw createAccountError(await tunnelErrorMessage(resp), resp.status);
+    const message = await tunnelErrorMessage(resp);
+    if (isDeadline(message, resp.status)) {
+      throw createAccountError(
+        deadlineMessage({ method, path }, false),
+        resp.status,
+        ACCOUNT_DEADLINE
+      );
+    }
+    throw createAccountError(message, resp.status);
   }
 
   // Decrypt the response
   const responseEnvelope = (await resp.json()) as E2eResponseEnvelope;
   const { status, body } = await openResponse(aesKey, responseEnvelope);
 
-  return settleInnerResponse<T>(body, status, resp.headers);
+  return settleInnerResponse<T>(body, status, resp.headers, { method, path });
 }
 
 /** Parse an inner response and apply the rules both transports share: the 426 upgrade gate, the Terms notice, and the typed error for a failed status. */
-function settleInnerResponse<T>(body: string, status: number, headers: Headers | undefined): T {
+function settleInnerResponse<T>(
+  body: string,
+  status: number,
+  headers: Headers | undefined,
+  call?: AccountCall
+): T {
   // Parse the decrypted response
   const parsed: T & { error?: string; code?: string } = parseInnerBody<T>(body, status);
 
@@ -308,7 +355,7 @@ function settleInnerResponse<T>(body: string, status: number, headers: Headers |
 
   // Check the inner HTTP status
   if (status >= 400) {
-    throwInnerStatusError(parsed, status);
+    throwInnerStatusError(parsed, status, call);
   }
 
   return parsed;
@@ -372,14 +419,19 @@ async function executorRouteFetch<T>(
     headers,
     ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
   });
-  return settleInnerResponse<T>(await resp.text(), resp.status, resp.headers);
+  return settleInnerResponse<T>(await resp.text(), resp.status, resp.headers, { method, path });
 }
 
 /** Throws the typed error for a failed inner response (a Terms refusal gets its own error). */
 function throwInnerStatusError(
   parsed: { error?: string; code?: string; details?: Record<string, unknown> },
-  status: number
+  status: number,
+  call?: AccountCall
 ): never {
+  if (isDeadline(parsed.error, status)) {
+    const unknown = (parsed as { writeOutcome?: unknown }).writeOutcome === 'unknown';
+    throw createAccountError(deadlineMessage(call, unknown), status, ACCOUNT_DEADLINE);
+  }
   if (status === 403 && parsed.code === TERMS_ACCEPTANCE_REQUIRED) {
     throw termsRequiredError(parsed);
   }
