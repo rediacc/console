@@ -2761,6 +2761,23 @@ WRAPPED_ROWS = [
         False,
         "S=bash; $S -c 'exec %s \"$R\" git status' git status" % WRAP,
     ),
+    # Review 16813b0d.4: `sh` is a shell too, and the shell may be named through a variable.
+    (
+        "wrapped: an sh -c payload re-execs $0 bound to git",
+        True,
+        'sh -c \'exec %s "$R" "$0" "$@"\' git worktree add ../x' % WRAP,
+    ),
+    (
+        "wrapped: an sh -c payload through a variable binds $0 to git",
+        True,
+        'S=sh; $S -c \'exec %s "$R" "$0" "$@"\' git worktree add ../x' % WRAP,
+    ),
+    # Review 16813b0d.2: the check is command-wide by design, so an unrelated -c shell beside a `$0` re-exec keeps the git reading (fail closed); pinned as the decided behaviour.
+    (
+        "wrapped: an unrelated -c shell beside a $0 re-exec keeps the git reading",
+        True,
+        'bash -c \'echo hi\' x; exec %s "$R" "$0" "$@"; git worktree add ../x' % WRAP,
+    ),
     # Review f8f468d7.3: only the repository's own tracked wrapper is skipped as a rewrite; a script that shares its name and is handed the target still counts.
     (
         "wrapped: a stray lease_weight.py handed a script, then the script",
