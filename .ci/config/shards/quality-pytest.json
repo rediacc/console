@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-17T10:16:21.356Z",
+  "generatedAt": "2026-12-17T10:35:47.435Z",
   "legs": [
     {
       "index": 1,
@@ -661,6 +661,7 @@
         "pytest:.ci/rediacc_ci/tests/test_legal_entity.py",
         "pytest:.ci/rediacc_ci/tests/test_onprem_suite_local_mcp.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_ai_provider.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_bench_production_standing.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_store.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_dns.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_deploy_bench_region.py",
@@ -1064,6 +1065,7 @@
         "pytest:.ci/rediacc_ci/tests/test_no_ai_provider_secrets_in_ci.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_agent_grant_proof.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_backup_meter_replay.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_bao_policies.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_access.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_ai_gateway.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_auth.py",
