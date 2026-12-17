@@ -772,6 +772,9 @@ check(
                   ...extra.map((t) => [t, { imports: [], literals: [] }]),
                 ]),
               },
+        // The junit XML lists every selected file, so the required-ran check reads the run as whole.
+        readText: () =>
+          `<testsuite>${ts_.map((f) => xmlOf(f).slice(11, -12)).join('')}</testsuite>`,
         ...over,
       });
     };
