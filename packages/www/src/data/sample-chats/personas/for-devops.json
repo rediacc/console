@@ -1,0 +1,55 @@
+{
+  "id": "for-devops",
+  "title": "Copy nextcloud for the upgrade test",
+  "family": "cow-clone",
+  "fixture": "repo-fork",
+  "source": "Fork timings: packages/www/public/assets/tutorials/tutorial-forking.cast (2 GB repo). The for-devops page's chat (config/persona-pages.ts): the home Fork chat told with the team's own Nextcloud as the repo (operator decision 2026-12-17: a product name only as a customer's own repository name).",
+  "intent": {
+    "worry": "I want to try an upgrade on real data first",
+    "result": "A fork of nextcloud, ready under its own tag."
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Make a copy of nextcloud so I can test the upgrade"
+    },
+    {
+      "role": "assistant",
+      "text": "Forking nextcloud now. nextcloud:upgrade is ready, with an empty secrets map and only container registries reachable.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-fork-01",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork nextcloud@fra-1 --tag upgrade",
+          "ok": true,
+          "summary": "forked nextcloud@fra-1 -> nextcloud:upgrade (2 GiB) flush 80 ms, copy 64 ms, mount 168 ms"
+        }
+      ],
+      "steps": [
+        {
+          "textChars": 23
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "nextcloud@fra-1",
+                "tag": "upgrade"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-fork-01",
+              "output": "forked nextcloud@fra-1 -> nextcloud:upgrade (2 GiB) flush 80 ms, copy 64 ms, mount 168 ms"
+            }
+          ]
+        },
+        {
+          "textChars": 94
+        }
+      ]
+    }
+  ]
+}

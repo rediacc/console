@@ -4,6 +4,7 @@ import { ANIMATION_FAMILIES } from '@rediacc/shared/cli-contract/animation-spec'
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { parseRdcCommand } from '../../../../../scripts/lib/cli-reference-catalog.js';
+import { PERSONA_PAGES } from '../../../../config/persona-pages';
 import { SECTORS } from '../../../../config/sectors';
 import { SOLUTION_PAGES } from '../../../../config/solution-pages';
 import {
@@ -29,6 +30,10 @@ const files = readdirSync(dir).filter((name) => name.endsWith('.json'));
 const sectorFiles = readdirSync(fileURLToPath(new URL('../../sectors/', import.meta.url)))
   .filter((name) => name.endsWith('.json'))
   .map((name) => `../sectors/${name}`);
+/** A persona page's own chat (/<lang>/<slug>), where no solution page tells it: held to the same rules. */
+const personaFiles = readdirSync(fileURLToPath(new URL('../../personas/', import.meta.url)))
+  .filter((name) => name.endsWith('.json'))
+  .map((name) => `../personas/${name}`);
 
 /** Pages without a chat of their own: properties with no single command. */
 // Every solution page has a chat (integrations and encryption joined the template, 2026-12-14).
@@ -76,7 +81,7 @@ const FORBIDDEN = [
 
 /**
  * The pages whose chat asks a question card (cards v2, 2026-12-14, /tmp/cyber-work/cards-alignment.md): only where
- * the product asks. safe-os-testing: how the tested update reaches the live mail, with the swap's own data-loss
+ * the product asks. safe-os-testing: how the tested update reaches the live website, with the swap's own data-loss
  * card before its promote. Every other page shows the AI acting under its rules with no card.
  */
 const CARD_PAGES = ['safe-os-testing'];
@@ -193,7 +198,14 @@ describe('solution sample chats', () => {
     expect(sectors.filter((slug) => files.map(slugOf).includes(slug))).toEqual([]);
   });
 
-  describe.each([...files, ...sectorFiles])('%s', (file) => {
+  it('names a persona page by each persona chat, none named like a solution or sector chat', () => {
+    const personas = personaFiles.map(slugOf);
+    expect(personas.filter((slug) => !(slug in PERSONA_PAGES))).toEqual([]);
+    const taken = [...files, ...sectorFiles].map(slugOf);
+    expect(personas.filter((slug) => taken.includes(slug))).toEqual([]);
+  });
+
+  describe.each([...files, ...sectorFiles, ...personaFiles])('%s', (file) => {
     const chat = read(file);
 
     it('names its own page', () => {

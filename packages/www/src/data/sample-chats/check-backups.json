@@ -3,10 +3,10 @@
   "title": "Last night's backups",
   "family": "backup-vault",
   "fixture": "frames (frames.ts, no named JSON fixture)",
-  "source": "No card (alignment study, check-backups: no product question offers \"back up now or only verify\"). The status read and the verifies are reads and run on their own (autonomy.ts, severity none); the snapshot of mail runs on its own too (operator correction 2026-12-14: a snapshot is a safe step). Backup behaviour: PLAN-backup-program.md live records (changed cells only, encrypted store; snapshots climb unverified, verified, proven). backup verify checks the anchor against the chunk store, a sample of cells by default (contract.json).",
+  "source": "No card (alignment study, check-backups: no product question offers \"back up now or only verify\"). The status read and the verifies are reads and run on their own (autonomy.ts, severity none); the snapshot of files runs on its own too (operator correction 2026-12-14: a snapshot is a safe step). Backup behaviour: PLAN-backup-program.md live records (changed cells only, encrypted store; snapshots climb unverified, verified, proven). backup verify checks the anchor against the chunk store, a sample of cells by default (contract.json).",
   "intent": {
     "worry": "I deploy today. I need last night's backups to be good.",
-    "result": "mail backed up today. All three newest snapshots verified."
+    "result": "files backed up today. All three newest snapshots verified."
   },
   "messages": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "role": "assistant",
-      "text": "billing-api and shop-web have last night's snapshot, not yet verified. mail's newest is 3 days old, so it gets a fresh one now.",
+      "text": "shop and accounting have last night's snapshot, not yet verified. The newest of files is 3 days old, so it gets a fresh one now.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -23,15 +23,15 @@
           "pathKey": "backup status",
           "commandLine": "rdc backup status -m fra-1",
           "ok": true,
-          "summary": "billing-api ok 02:10 unverified; mail ok 3 days ago verified; shop-web ok 02:21 unverified"
+          "summary": "shop ok 02:10 unverified; files ok 3 days ago verified; accounting ok 02:21 unverified"
         },
         {
           "toolCallId": "c2",
           "runId": "run-backup-c2",
           "pathKey": "backup snapshot",
-          "commandLine": "rdc backup snapshot mail@fra-1",
+          "commandLine": "rdc backup snapshot files@fra-1",
           "ok": true,
-          "summary": "mail  snapshot 09:12  uploaded only changed cells  encrypted"
+          "summary": "files  snapshot 09:12  uploaded only changed cells  encrypted"
         }
       ],
       "steps": [
@@ -46,23 +46,23 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-backup-c1",
-              "output": "repo         last run     result   newest snapshot   verify\nbilling-api  02:10        ok       02:10             unverified\nmail         3 days ago   ok       3 days ago        verified\nshop-web     02:21        ok       02:21             unverified"
+              "output": "repo         last run     result   newest snapshot   verify\nshop         02:10        ok       02:10             unverified\nfiles        3 days ago   ok       3 days ago        verified\naccounting   02:21        ok       02:21             unverified"
             }
           ]
         },
         {
-          "textChars": 127,
+          "textChars": 128,
           "calls": [
             {
               "toolCallId": "c2",
               "toolName": "backup_snapshot",
               "input": {
-                "repo-ref": "mail@fra-1"
+                "repo-ref": "files@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-backup-c2",
-              "output": "mail  snapshot 09:12  uploaded only changed cells  encrypted"
+              "output": "files  snapshot 09:12  uploaded only changed cells  encrypted"
             }
           ]
         }
@@ -70,69 +70,69 @@
     },
     {
       "role": "assistant",
-      "text": "mail has a fresh snapshot, and only changed cells were uploaded. The newest snapshot of all three repos is now verified.",
+      "text": "files has a fresh snapshot, and only changed cells were uploaded. The newest snapshot of all three repos is now verified.",
       "runs": [
         {
           "toolCallId": "c3",
           "runId": "run-backup-c3",
           "pathKey": "backup verify",
-          "commandLine": "rdc backup verify mail@fra-1",
+          "commandLine": "rdc backup verify files@fra-1",
           "ok": true,
-          "summary": "mail@fra-1  verified (sampled cells match the store)"
+          "summary": "files@fra-1  verified (sampled cells match the store)"
         },
         {
           "toolCallId": "c4",
           "runId": "run-backup-c4",
           "pathKey": "backup verify",
-          "commandLine": "rdc backup verify billing-api@fra-1",
+          "commandLine": "rdc backup verify shop@fra-1",
           "ok": true,
-          "summary": "billing-api@fra-1  verified (sampled cells match the store)"
+          "summary": "shop@fra-1  verified (sampled cells match the store)"
         },
         {
           "toolCallId": "c5",
           "runId": "run-backup-c5",
           "pathKey": "backup verify",
-          "commandLine": "rdc backup verify shop-web@fra-1",
+          "commandLine": "rdc backup verify accounting@fra-1",
           "ok": true,
-          "summary": "shop-web@fra-1  verified (sampled cells match the store)"
+          "summary": "accounting@fra-1  verified (sampled cells match the store)"
         }
       ],
       "steps": [
         {
-          "textChars": 65,
+          "textChars": 66,
           "calls": [
             {
               "toolCallId": "c3",
               "toolName": "backup_verify",
               "input": {
-                "repo-ref": "mail@fra-1"
+                "repo-ref": "files@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-backup-c3",
-              "output": "mail@fra-1  verified (sampled cells match the store)"
+              "output": "files@fra-1  verified (sampled cells match the store)"
             },
             {
               "toolCallId": "c4",
               "toolName": "backup_verify",
               "input": {
-                "repo-ref": "billing-api@fra-1"
+                "repo-ref": "shop@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-backup-c4",
-              "output": "billing-api@fra-1  verified (sampled cells match the store)"
+              "output": "shop@fra-1  verified (sampled cells match the store)"
             },
             {
               "toolCallId": "c5",
               "toolName": "backup_verify",
               "input": {
-                "repo-ref": "shop-web@fra-1"
+                "repo-ref": "accounting@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-backup-c5",
-              "output": "shop-web@fra-1  verified (sampled cells match the store)"
+              "output": "accounting@fra-1  verified (sampled cells match the store)"
             }
           ]
         },

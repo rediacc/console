@@ -1674,7 +1674,7 @@
               "title": "操作",
               "description": "通过输出 JSON 的命令完成检查、分叉和恢复。像修改生产环境这样有风险的步骤，要等人用通行密钥（取代密码的设备登录方式）确认。",
               "icon": "shield",
-              "command": "rdc repo fork billing-api --tag fix --up -o json"
+              "command": "rdc repo fork shop --tag fix --up -o json"
             }
           ],
           "title": "三个步骤让 Agent 管理你的基础设施"
@@ -2206,7 +2206,7 @@
       },
       "forDevops": {
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork nextcloud --tag upgrade --up",
           "secondary": "阅读分叉教程",
           "description": "安装 CLI，在免费账户上克隆第一个环境。",
           "primaryCta": "创建免费账户",
@@ -2329,13 +2329,13 @@
               "title": "克隆",
               "description": "一条命令复制生产环境。副本指向原始磁盘块，而不是复制一遍（btrfs 写时复制），所以应用、数据库和配置都一并带过来。",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork nextcloud --tag upgrade --up"
             },
             {
               "title": "开发",
               "description": "在副本中打开一个 shell，用生产环境的数据开展工作。副本发生变化时，原环境继续提供服务。",
               "icon": "code",
-              "command": "rdc term connect billing-api:upgrade"
+              "command": "rdc term connect nextcloud:upgrade"
             },
             {
               "title": "恢复",
@@ -2363,7 +2363,7 @@
           ],
           "timeline": {
             "newLabel": "用 Rediacc",
-            "newSteps": ["rdc repo fork billing-api --tag upgrade", "2 GB 仓库约 12 秒", "完成"],
+            "newSteps": ["rdc repo fork nextcloud --tag upgrade", "2 GB 仓库约 12 秒", "完成"],
             "oldLabel": "传统方式",
             "oldSteps": [
               {
@@ -4237,19 +4237,19 @@
               "title": "为每个系统上锁",
               "description": "每个临床系统是一个仓库：一个磁盘映像，包含其容器、数据和设置，用标准的 Linux 磁盘加密 LUKS 加密。密钥只为该系统生成，并保存在您的配置中。",
               "icon": "lock",
-              "command": "rdc repo create ehr -m hosp-1 --size 100G"
+              "command": "rdc repo create patients -m hosp-1 --size 100G"
             },
             {
               "title": "守护备份",
               "description": "备份只上传加密数据，密钥不由 Rediacc 持有。可以发送到多个存储，例如托管存储和医院自己的存储桶，每个都是独立的恢复点。",
               "icon": "shield",
-              "command": "rdc backup snapshot ehr"
+              "command": "rdc backup snapshot patients"
             },
             {
               "title": "演练恢复",
               "description": "把昨晚的备份恢复到在线系统旁，作为一个独立副本，并检查它能否正常启动。病房继续使用原系统工作。",
               "icon": "refresh",
-              "command": "rdc backup restore ehr@hosp-1 -m hosp-1 --as ehr-drill --at 2026-12-14T02:00Z --up"
+              "command": "rdc backup restore patients@hosp-1 -m hosp-1 --as patients-drill --at 2026-12-14T02:00Z --up"
             }
           ]
         },
@@ -5158,7 +5158,7 @@
       "backupVerification": {
         "blurb": "在需要之前，先证明备份可以恢复",
         "bottomCta": {
-          "command": "rdc backup verify billing-api --restore-test",
+          "command": "rdc backup verify accounting --restore-test",
           "description": "验证第一份备份。创建免费账户。",
           "primaryCta": "创建免费账户",
           "title": "证明下一份备份能够打开"
@@ -5206,13 +5206,13 @@
               "title": "备份",
               "description": "只上传发生变化的部分，备份存储（托管存储或您注册的存储桶）只能看到加密数据。",
               "icon": "download",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot accounting"
             },
             {
               "title": "验证",
               "description": "每次运行都会对上传内容中随机的几块做抽查，每天还会完整验证一个仓库，各仓库轮流进行。从命令行运行的测试恢复，会以一个临时名称还原备份，并与源数据比对。",
               "icon": "check-circle",
-              "command": "rdc backup verify billing-api --restore-test"
+              "command": "rdc backup verify accounting --restore-test"
             },
             {
               "title": "告警",
@@ -5659,13 +5659,13 @@
               "title": "复制 + 测试",
               "description": "如需更深入的测试，把在线应用分叉成一份启动时不带已存储密钥、只能访问容器镜像仓库的副本。让任意扫描器对准它，然后删除副本。",
               "icon": "copy",
-              "command": "rdc repo fork mail --tag scan --up"
+              "command": "rdc repo fork website --tag scan --up"
             },
             {
               "title": "结论",
               "description": "每个容器都会得到一个结论：暴露、有漏洞但无法访问、不受影响，或未知（无法读取）。先校验公告的签名，再运行其探测，即对版本、设置和暴露面的只读检查。修复之后，在副本上运行检查，查看结论的变化。",
               "icon": "clipboard-check",
-              "command": "rdc advisory check RDC-2026-0001 mail:scan"
+              "command": "rdc advisory check RDC-2026-0001 website:scan"
             }
           ],
           "title": "每当公告发布就运行检查"
@@ -5831,7 +5831,7 @@
               "title": "保管密钥",
               "description": "仓库的密钥在创建仓库时于客户一侧生成，并保存在客户的配置中；Rediacc 的服务器不持有它。开启自动启动后，服务器上还会保留一个密钥文件，使仓库在重启后能够启动。门户会列出谁能打开每个配置。",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "证明它",
@@ -5985,7 +5985,7 @@
       "encryption": {
         "blurb": "每个仓库用各自的密钥上锁",
         "bottomCta": {
-          "command": "rdc repo create billing-api -m fra-1 --size 10G",
+          "command": "rdc repo create files -m fra-1 --size 10G",
           "primaryCta": "创建免费账户",
           "description": "创建第一个仓库及其密钥。创建免费账户。",
           "title": "创建一个带有自己密钥的仓库"
@@ -6046,19 +6046,19 @@
               "title": "创建",
               "description": "创建仓库时会生成它自己的随机密钥，并保存在您的配置中。分叉与其父仓库共用同一个密钥。请把配置的副本保存在安全的地方：丢失的密钥无法找回，数据同样无法找回。",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "加密",
               "description": "仓库是一个用 LUKS（标准的 Linux 磁盘加密）加密的磁盘映像，备份以密文形式离开。有一个例外：在 Ceph（分布在多台机器上的存储系统）上，存储层不使用这种磁盘加密。",
               "icon": "lock",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot files"
             },
             {
               "title": "控制",
               "description": "Rediacc 的服务器不持有密钥。开启自动启动后，您的机器上会保留一个密钥文件，使仓库在重启后能够启动，任何拥有该机器 root 权限的人都可以打开它。关闭自动启动会删除该文件。",
               "icon": "eye-off",
-              "command": "rdc repo admin autostart disable billing-api"
+              "command": "rdc repo admin autostart disable files"
             }
           ],
           "title": "创建，上锁，保管密钥。"
@@ -6253,7 +6253,7 @@
       "environmentCloning": {
         "blurb": "几秒内克隆生产环境",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork gitlab --tag upgrade --up",
           "description": "几秒内克隆第一个应用。创建免费账户。",
           "primaryCta": "创建免费账户",
           "title": "把时间还给你的开发人员"
@@ -6302,19 +6302,19 @@
               "title": "执行",
               "description": "开发者运行一条命令，无需提交工单。只有有风险的步骤才需要通行密钥，也就是批准恰好一条命令的设备登录。",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork gitlab --tag upgrade --up"
             },
             {
               "title": "复制",
               "description": "生产环境的副本启动：应用、设置和数据与复制那一刻完全一致。原环境继续提供服务，一条命令即可查看副本的状态。",
               "icon": "copy",
-              "command": "rdc repo status billing-api:upgrade"
+              "command": "rdc repo status gitlab:upgrade"
             },
             {
               "title": "工作",
               "description": "在副本上工作，测试完成后删除它。生产环境不会有任何改动。",
               "icon": "code",
-              "command": "rdc repo delete billing-api:upgrade"
+              "command": "rdc repo delete gitlab:upgrade"
             }
           ],
           "title": "一条命令，约 12 秒得到一个运行中的副本"
@@ -6443,7 +6443,7 @@
           ]
         },
         "mechanism": {
-          "note": "billing-api 的副本是其加密磁盘映像的写时复制副本：它指向与原件相同的块，只有副本所做的改动才占用新空间。在录制的教程中，2 GB 仓库的数据复制只用了 64 毫秒，命令执行后约 12 秒副本就开始提供服务，其中大部分是应用自身的启动。"
+          "note": "gitlab 的副本是其加密磁盘映像的写时复制副本：它指向与原件相同的块，只有副本所做的改动才占用新空间。在录制的教程中，2 GB 仓库的数据复制只用了 64 毫秒，命令执行后约 12 秒副本就开始提供服务，其中大部分是应用自身的启动。"
         },
         "rows": {
           "fork": {
@@ -6757,7 +6757,7 @@
               "title": "备份",
               "description": "每次备份只上传磁盘上发生变化的 4 MiB 块，并在离开前加密。机器可以新增备份，但无法删除或覆盖它们。",
               "icon": "download",
-              "command": "rdc backup snapshot my-app"
+              "command": "rdc backup snapshot shop"
             },
             {
               "title": "等待",
@@ -6769,7 +6769,7 @@
               "title": "恢复",
               "description": "备份点仍然在。它们存放在机器之外，因此机器故障不会连带丢失，恢复会在任意服务器上把整个应用及其数据还原为新副本并启动应用。",
               "icon": "refresh",
-              "command": "rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --up"
+              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
           ],
           "title": "只能创建的上传。延迟的删除。"
@@ -7118,7 +7118,7 @@
       "instantRecovery": {
         "blurb": "从最新备份找回整套环境",
         "bottomCta": {
-          "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+          "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
           "description": "恢复第一套环境。创建免费账户。",
           "primaryCta": "创建免费账户",
           "title": "找回整个应用，而不只是它的文件"
@@ -7160,19 +7160,19 @@
             {
               "title": "恢复",
               "description": "恢复会把整个仓库（容器、数据和设置）的最新快照作为带有自己名称的新副本还原，放在损坏的仓库旁边或另一台机器上。",
-              "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+              "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
               "icon": "clock"
             },
             {
               "title": "检查",
               "description": "恢复会启动副本，并等待每个服务都通过健康检查后才报告完成。一条命令可随时再次显示其健康状况。",
-              "command": "rdc repo health billing-api-restored@ams-1",
+              "command": "rdc repo health accounting-restored@ams-1",
               "icon": "refresh"
             },
             {
               "title": "清理",
               "description": "损坏的仓库会一直保留，直到被移除。恢复出的副本开始提供服务后再删除它。",
-              "command": "rdc repo delete billing-api@ams-1",
+              "command": "rdc repo delete accounting@ams-1",
               "icon": "check-circle"
             }
           ],
@@ -7334,7 +7334,7 @@
       "integrations": {
         "blurb": "在每次 CI 运行中分叉生产环境",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pr-482 --up",
+          "command": "rdc repo fork app --tag pr-482 --up",
           "description": "从您的第一条流水线分叉生产环境。创建免费账户。",
           "primaryCta": "创建免费账户",
           "title": "在下一次流水线运行中分叉生产环境"
@@ -7369,13 +7369,13 @@
               "title": "连接"
             },
             {
-              "command": "rdc repo fork shop --tag pr-482 --up",
+              "command": "rdc repo fork app --tag pr-482 --up",
               "description": "任务把生产环境分叉成一个运行中的副本，测试通过它自己的地址访问。副本启动时不带仓库已存储的密钥；镜像或卷中内置的凭据会一并带过来。",
               "icon": "bolt",
               "title": "分叉"
             },
             {
-              "command": "rdc repo health shop:pr-482",
+              "command": "rdc repo health app:pr-482",
               "description": "健康检查通过退出码报告副本的状态。把删除放在始终运行的步骤中，这样即使测试失败，副本也会被删除。",
               "icon": "check-circle",
               "title": "测试并清理"
@@ -7709,7 +7709,7 @@
       "migrationSafety": {
         "blurb": "迁移数据，零风险",
         "bottomCta": {
-          "command": "rdc repo migrate billing-api@fra-1 --to hel-1",
+          "command": "rdc repo migrate accounting@fra-1 --to hel-1",
           "description": "加密迁移是内置的。创建免费账户。",
           "primaryCta": "创建免费账户",
           "title": "迁移第一个应用，无需解锁它"
@@ -7757,19 +7757,19 @@
               "title": "打包",
               "description": "加密映像原样迁移，密钥留在您的配置中。迁移之前，一条命令即可显示仓库在哪里运行以及它有多大。",
               "icon": "package",
-              "command": "rdc repo status billing-api@fra-1"
+              "command": "rdc repo status accounting@fra-1"
             },
             {
               "title": "传输",
               "description": "把它发送到另一台服务器、云或服务商。映像始终用 LUKS2（标准的 Linux 磁盘加密）加密，传输时不会被解锁。",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate billing-api@fra-1 --to hel-1"
+              "command": "rdc repo migrate accounting@fra-1 --to hel-1"
             },
             {
               "title": "验证",
               "description": "如果在切换之前出现任何故障，源端连同全部数据都保持原样。新服务器启动之后才会删除旧副本，并且一条命令即可检查迁移后应用的健康状况。",
               "icon": "check-circle",
-              "command": "rdc repo health billing-api@hel-1"
+              "command": "rdc repo health accounting@hel-1"
             }
           ],
           "title": "以加密块的形式迁移，目标端运行起来之前保留源端"
@@ -7910,7 +7910,7 @@
       "productionParity": {
         "blurb": "在生产环境的运行中副本上调试",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag debug --up",
+          "command": "rdc repo fork app --tag debug --up",
           "description": "从第一天起就与生产环境保持一致。创建免费账户。",
           "primaryCta": "创建免费账户",
           "title": "在生产环境的副本上调试"
@@ -7959,13 +7959,13 @@
               "title": "克隆",
               "description": "从生产环境的副本开始：镜像、设置和数据都与生产一致。在有内容发生变化之前，副本与原件共用磁盘空间。",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag debug --up"
+              "command": "rdc repo fork app --tag debug --up"
             },
             {
               "title": "开发",
               "description": "在副本中打开 shell，然后针对真实的生产数据构建和测试。设置、文件和数据行都是复制那一刻生产环境所拥有的。",
               "icon": "terminal",
-              "command": "rdc term connect billing-api:debug"
+              "command": "rdc term connect app:debug"
             },
             {
               "title": "部署",
@@ -8427,7 +8427,7 @@
               "title": "审计",
               "description": "在任何内容被删除之前，先看看规则保留什么、舍弃什么。",
               "icon": "clipboard-check",
-              "command": "rdc backup retention preview mail"
+              "command": "rdc backup retention preview accounting"
             }
           ],
           "title": "设定规则，预览清理"
@@ -8588,7 +8588,7 @@
       "safeOsTesting": {
         "blurb": "在线上环境的副本上测试更新",
         "bottomCta": {
-          "command": "rdc repo fork mail --tag patch-test --up",
+          "command": "rdc repo fork website --tag patch-test --up",
           "description": "复制、更新、检查，然后应用。创建免费账户。",
           "primaryCta": "创建免费账户",
           "title": "先在副本上试试下一次更新"
@@ -8625,19 +8625,19 @@
               "title": "复制",
               "description": "一条命令就把线上应用、它的数据和设置复制成一个独立的副本。",
               "icon": "terminal",
-              "command": "rdc repo fork mail --tag patch-test --up"
+              "command": "rdc repo fork website --tag patch-test --up"
             },
             {
               "title": "测试",
               "description": "在副本中打开 shell，安装软件包和镜像更新、升级数据库、修改配置。可以故意搞坏。线上应用不会有任何变化。",
               "icon": "flask",
-              "command": "rdc term connect mail:patch-test"
+              "command": "rdc term connect website:patch-test"
             },
             {
               "title": "确认",
               "description": "健康检查通过了？把同样的更新应用到线上应用，这一步需要通行密钥确认。没有通过？删掉副本。",
               "icon": "check-circle",
-              "command": "rdc repo health mail:patch-test"
+              "command": "rdc repo health website:patch-test"
             }
           ],
           "title": "先更新副本，再更新线上应用"
@@ -8808,7 +8808,7 @@
       "vendorLockIn": {
         "blurb": "把运行中的应用迁到另一家服务商",
         "bottomCta": {
-          "command": "rdc repo migrate mail --to new-provider",
+          "command": "rdc repo migrate files --to new-provider",
           "primaryCta": "创建免费账户",
           "description": "把第一个应用迁到您选定的机器上。创建免费账户。",
           "title": "夺回基础设施的控制权"
@@ -8855,7 +8855,7 @@
               "title": "一条命令迁移",
               "description": "批量复制在应用提供服务期间进行，随后应用短暂停止，以复制最后的变更。在录制的在线迁移教程中（见资料来源），一个 2 GB 的仓库迁移时停机 20.5 秒。",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate mail --to new-provider"
+              "command": "rdc repo migrate files --to new-provider"
             },
             {
               "title": "任何 Linux 机器",
@@ -9024,7 +9024,7 @@
       "vulnerabilityManagement": {
         "blurb": "在攻击者到来之前修复漏洞",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag fix --up",
+          "command": "rdc repo fork shop --tag fix --up",
           "description": "检查暴露情况，并测试第一个修复。创建免费账户。",
           "primaryCta": "创建免费账户",
           "title": "先在副本上试试下一个补丁"
@@ -9078,9 +9078,9 @@
                 "status": "严重",
                 "items": [
                   "OpenSSL 3.0.8，漏洞",
-                  "Keycloak :8443，受影响",
-                  "Nextcloud :443，受影响",
-                  "GitLab :443，受影响"
+                  "shop :8443，受影响",
+                  "files :443，受影响",
+                  "website :443，受影响"
                 ],
                 "footer": "CVSS 9.8 · 3 个服务受影响"
               },
@@ -9089,8 +9089,8 @@
                 "status": "测试中",
                 "items": [
                   "OpenSSL → 3.0.15，已应用",
-                  "Keycloak 重启，正常",
-                  "Nextcloud 重启，正常",
+                  "shop 重启，正常",
+                  "files 重启，正常",
                   "247 个断言，0 个失败"
                 ],
                 "footer": "2.1 GB CoW · 一次性克隆"
@@ -9119,13 +9119,13 @@
               "title": "克隆 + 打补丁",
               "description": "复制生产环境，把修复应用到副本上，并针对真实数据和设置运行您的测试。",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag fix --up"
+              "command": "rdc repo fork shop --tag fix --up"
             },
             {
               "title": "验证 + 部署",
               "description": "在副本上确认漏洞已经堵上，且没有别的东西被弄坏。然后把副本提升为生产环境，这一步需要通行密钥确认；旧数据会作为备份副本保留。",
               "icon": "check-circle",
-              "command": "rdc repo promote billing-api:fix"
+              "command": "rdc repo promote shop:fix"
             }
           ],
           "title": "发现它，修复副本，再应用"
@@ -11912,33 +11912,35 @@
       },
       "recents": {
         "backups": "昨晚的备份正常吗？",
-        "fork": "为升级测试复制 billing-api",
-        "move": "把 mail 迁到 {targetCity}",
+        "fork": "为升级测试复制 shop",
+        "forkNextcloud": "为升级测试复制 nextcloud",
+        "forkGitlab": "为升级测试复制 gitlab",
+        "move": "把 files 迁到 {targetCity}",
         "cve": "法兰克福上已知被利用的漏洞",
-        "backupNow": "立即备份 billing-api",
-        "moveBillingApi": "把 billing-api 迁到 {targetCity}",
-        "debugCopy": "在 billing-api 的副本上调试一个 bug",
+        "backupNow": "立即备份 shop",
+        "moveShop": "把 shop 迁到 {targetCity}",
+        "debugCopy": "在 app 的副本上调试一个 bug",
         "deleteLoadtest": "删除 shop 的压测副本",
         "attackCopy": "一份用来攻击的 shop 副本",
         "advisoryAll": "对照新的安全公告检查每个应用",
         "immutableBackups": "检查备份是如何受保护的",
         "rapidRecovery": "把 shop 恢复到攻击之前",
-        "safeUpdate": "在 mail 的副本上测试更新",
-        "restoreApp": "从备份恢复 billing-api",
+        "safeUpdate": "在 website 的副本上测试更新",
+        "restoreApp": "从备份恢复 accounting",
         "retentionPreview": "预览下一次备份清理",
         "verifyBackup": "证明昨晚的备份可以恢复",
         "restoreElsewhere": "在巴黎启动 shop",
         "failoverDrill": "在备用机器上运行恢复演练",
         "moveCluster": "把 prod 集群迁到阿姆斯特丹",
-        "migrateEncrypted": "把 billing-api 迁到赫尔辛基",
+        "migrateEncrypted": "把 accounting 迁到赫尔辛基",
         "auditVerify": "证明审计日志没有被编辑过",
         "configWhere": "我们的配置保存在哪里？",
         "restoreShop": "把 shop 恢复到攻击之前",
-        "pipelineCopy": "给每个拉取请求一份自己的 shop 副本",
-        "keyHolders": "谁能打开 billing-api？",
+        "pipelineCopy": "给每个拉取请求一份自己的 app 副本",
+        "keyHolders": "谁能打开 files？",
         "agentFix": "让智能体在副本上修复存在暴露的应用",
         "permitsTakeOver": "city-1 故障时让 permits 继续运行",
-        "ehrDrill": "在线上系统旁恢复 ehr",
+        "patientsDrill": "在线上系统旁恢复 patients",
         "financialServices": "对 payments 运行季度恢复测试"
       }
     },
@@ -11951,7 +11953,7 @@
         "answer": "显示结果"
       },
       "fork": {
-        "source": "billing-api 继续运行，不受影响",
+        "source": "shop 继续运行，不受影响",
         "shared": "分叉共享同样的磁盘块",
         "reflink": "64 毫秒复制完成，正在收尾设置",
         "diverge": "只有分叉的变更才占用空间"
@@ -11991,7 +11993,7 @@
         "promotedCopy": "修复后的版本现已上线",
         "skipped": "已跳过并说明原因，未改动任何内容",
         "saved": "先保存副本，再用你的通行密钥确认",
-        "restarted": "billing-api 在修复后的版本上重启"
+        "restarted": "shop 在修复后的版本上重启"
       },
       "forkWindows": {
         "address": "分叉在自己的地址上运行",
@@ -12096,9 +12098,9 @@
         "severity": "已知被利用的漏洞 · 严重",
         "title": "摘要",
         "exposed": "曾存在暴露：RDC-2026-0001（已知被利用，严重）",
-        "fixed": "已修复：billing-api 运行的是修复后的版本（v2.4.1）",
+        "fixed": "已修复：shop 运行的是修复后的版本（v2.4.1）",
         "recheck": "复查：无暴露",
-        "promoted": "已修复：带有 v2.4.1 的副本现在作为 billing-api 提供服务",
+        "promoted": "已修复：带有 v2.4.1 的副本现在作为 shop 提供服务",
         "unchanged": "已改动：无，按要求",
         "lostOrders": "14:02 之后的订单：只在保留的旧副本中"
       }

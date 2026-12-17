@@ -53,7 +53,7 @@ export const overrides: Record<string, GroupOverride> = {
       hero: {
         kind: 'chat',
         chat: 'safe-os-testing',
-        recent: { key: 'safeUpdate', en: 'Test an update on a copy of mail' },
+        recent: { key: 'safeUpdate', en: 'Test an update on a copy of website' },
       },
     },
     sections: SECTIONS,
@@ -63,7 +63,7 @@ export const overrides: Record<string, GroupOverride> = {
       hero: {
         kind: 'chat',
         chat: 'instant-recovery',
-        recent: { key: 'restoreApp', en: 'Restore billing-api from backup' },
+        recent: { key: 'restoreApp', en: 'Restore accounting from backup' },
       },
     },
     sections: SECTIONS,

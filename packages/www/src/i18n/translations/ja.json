@@ -1690,7 +1690,7 @@
               "title": "運用",
               "description": "確認、フォーク、復元をJSON出力のコマンドで行います。本番の変更のようなリスクのある手順は、人のパスキー(パスワードの代わりになる、端末でのサインイン)を待ちます。",
               "icon": "shield",
-              "command": "rdc repo fork billing-api --tag fix --up -o json"
+              "command": "rdc repo fork shop --tag fix --up -o json"
             }
           ],
           "title": "エージェント管理インフラへの3ステップ"
@@ -2222,7 +2222,7 @@
       },
       "forDevops": {
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork nextcloud --tag upgrade --up",
           "secondary": "フォークのチュートリアルを読む",
           "description": "CLIをインストールして、無料アカウントで最初の環境をクローンしましょう。",
           "primaryCta": "無料アカウントを作成",
@@ -2345,13 +2345,13 @@
               "title": "クローン",
               "description": "コマンド1つで本番をコピーします。コピーはデータを複製せず、元のディスクブロックを指します(btrfsのコピーオンライト)。アプリもデータベースも設定も一緒に付いてきます。",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork nextcloud --tag upgrade --up"
             },
             {
               "title": "作業",
               "description": "コピーの中でシェルを開き、本番のデータを相手に作業します。コピーが変わっても、元の環境は稼働し続けます。",
               "icon": "code",
-              "command": "rdc term connect billing-api:upgrade"
+              "command": "rdc term connect nextcloud:upgrade"
             },
             {
               "title": "復旧",
@@ -2380,7 +2380,7 @@
           "timeline": {
             "newLabel": "Rediaccなら",
             "newSteps": [
-              "rdc repo fork billing-api --tag upgrade",
+              "rdc repo fork nextcloud --tag upgrade",
               "2 GBのリポジトリで約12秒",
               "完了"
             ],
@@ -4267,19 +4267,19 @@
               "title": "システムごとに施錠する",
               "description": "各臨床システムは1つのリポジトリです。コンテナ、データ、設定を収めた1つのディスクイメージで、標準的なLinuxディスク暗号化であるLUKSで暗号化されます。鍵はそのシステム専用に作られ、お客様の設定の中に残ります。",
               "icon": "lock",
-              "command": "rdc repo create ehr -m hosp-1 --size 100G"
+              "command": "rdc repo create patients -m hosp-1 --size 100G"
             },
             {
               "title": "バックアップを守る",
               "description": "バックアップは暗号化されたデータだけをアップロードし、その鍵をRediaccは保持しません。ホスト型ストアと病院が所有するバケットなど、複数のストアに送ることができ、それぞれが別個のリカバリーポイントになります。",
               "icon": "shield",
-              "command": "rdc backup snapshot ehr"
+              "command": "rdc backup snapshot patients"
             },
             {
               "title": "復元を予行演習する",
               "description": "昨夜のバックアップを、稼働中のシステムの隣に別のコピーとして復元し、正常に起動するか確認します。病棟は、元のシステムで業務を続けられます。",
               "icon": "refresh",
-              "command": "rdc backup restore ehr@hosp-1 -m hosp-1 --as ehr-drill --at 2026-12-14T02:00Z --up"
+              "command": "rdc backup restore patients@hosp-1 -m hosp-1 --as patients-drill --at 2026-12-14T02:00Z --up"
             }
           ]
         },
@@ -5201,7 +5201,7 @@
       "backupVerification": {
         "blurb": "必要になる前に、バックアップが復元できると証明する",
         "bottomCta": {
-          "command": "rdc backup verify billing-api --restore-test",
+          "command": "rdc backup verify accounting --restore-test",
           "description": "最初のバックアップを検証しましょう。無料アカウントを作成します。",
           "primaryCta": "無料アカウントを作成",
           "title": "次のバックアップが開けると証明しましょう"
@@ -5249,13 +5249,13 @@
               "title": "バックアップ",
               "description": "アップロードされるのは変更された部分だけで、バックアップストア(ホスト型ストア、または登録したバケット)には暗号化されたデータしか渡りません。",
               "icon": "download",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot accounting"
             },
             {
               "title": "検証",
               "description": "実行のたびに、アップロードした内容からランダムに選んだいくつかの断片をスポットチェックします。さらに毎日、リポジトリを1つずつ順番に全件検証します。コマンドラインから実行するテスト復元では、バックアップを使い捨ての名前で呼び戻し、元のデータと比較します。",
               "icon": "check-circle",
-              "command": "rdc backup verify billing-api --restore-test"
+              "command": "rdc backup verify accounting --restore-test"
             },
             {
               "title": "アラート",
@@ -5710,13 +5710,13 @@
               "title": "コピーしてテスト",
               "description": "より深いテストをするときは、稼働中のアプリをフォークして、保存されたシークレットなしで起動し、コンテナーレジストリにしか接続できないコピーを作ります。好きなスキャナーをそこに向けて実行し、終わったらコピーを削除します。",
               "icon": "copy",
-              "command": "rdc repo fork mail --tag scan --up"
+              "command": "rdc repo fork website --tag scan --up"
             },
             {
               "title": "判定",
               "description": "各コンテナーに、露出あり、脆弱だが到達不能、影響なし、不明(読み取れなかった)のいずれかの判定が付きます。プローブ(バージョン、設定、露出の読み取り専用チェック)を実行する前に、勧告の署名が検証されます。修正後にコピーでチェックを実行すれば、判定が変わるのを確認できます。",
               "icon": "clipboard-check",
-              "command": "rdc advisory check RDC-2026-0001 mail:scan"
+              "command": "rdc advisory check RDC-2026-0001 website:scan"
             }
           ],
           "title": "勧告が出るたびにチェックを実行"
@@ -5886,7 +5886,7 @@
               "title": "鍵は手元に",
               "description": "リポジトリの鍵は、リポジトリの作成時にお客様側で生成され、お客様の設定に保管されます。Rediaccのサーバーは鍵を保持しません。自動起動をオンにすると、再起動後にリポジトリを起動できるよう、鍵ファイルがそのサーバーにも残ります。各設定を開ける人は、ポータルで確認できます。",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "証明する",
@@ -6040,7 +6040,7 @@
       "encryption": {
         "blurb": "リポジトリごとに専用の鍵で保護",
         "bottomCta": {
-          "command": "rdc repo create billing-api -m fra-1 --size 10G",
+          "command": "rdc repo create files -m fra-1 --size 10G",
           "primaryCta": "無料アカウントを作成",
           "description": "最初のリポジトリと鍵を作りましょう。無料アカウントを作成。",
           "title": "専用の鍵を持つリポジトリを作る"
@@ -6101,19 +6101,19 @@
               "title": "作成",
               "description": "リポジトリを作成すると、そのリポジトリ専用のランダムな鍵が作られ、あなたの設定に保管されます。フォークは、親リポジトリの鍵を共有します。設定のコピーは安全な場所に保管してください。鍵をなくすと復元できず、データも取り戻せません。",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "暗号化",
               "description": "リポジトリは、標準的なLinuxのディスク暗号化であるLUKSで暗号化されたディスクイメージで、バックアップは暗号文として外に出ます。例外が1つあります。多数のマシンにまたがるストレージシステムのCephでは、ストレージ層でこのディスク暗号化は使われません。",
               "icon": "lock",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot files"
             },
             {
               "title": "管理",
               "description": "Rediaccのサーバーは鍵を保持しません。自動起動をオンにすると、再起動後にリポジトリを起動できるよう、鍵ファイルがマシンに残り、そのマシンのroot権限を持つ人なら誰でも開けます。自動起動をオフにすると、ファイルは削除されます。",
               "icon": "eye-off",
-              "command": "rdc repo admin autostart disable billing-api"
+              "command": "rdc repo admin autostart disable files"
             }
           ],
           "title": "作成して、ロックして、鍵は手元に。"
@@ -6312,7 +6312,7 @@
       "environmentCloning": {
         "blurb": "数秒で本番をクローン",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork gitlab --tag upgrade --up",
           "description": "最初のアプリを数秒でクローンしましょう。無料アカウントを作成。",
           "primaryCta": "無料アカウントを作成",
           "title": "開発者に時間を返しましょう"
@@ -6361,19 +6361,19 @@
               "title": "実行",
               "description": "開発者がコマンドを1つ実行します。チケットを起票する必要はありません。リスクのある手順だけは、パスキー(ちょうど1つのコマンドを承認する、端末でのサインイン)を待ちます。",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork gitlab --tag upgrade --up"
             },
             {
               "title": "コピー",
               "description": "本番のコピーが起動します。アプリも設定もデータも、コピーした時点のものと同じです。元のアプリは動き続け、コマンド1つでコピーの状態を確認できます。",
               "icon": "copy",
-              "command": "rdc repo status billing-api:upgrade"
+              "command": "rdc repo status gitlab:upgrade"
             },
             {
               "title": "開発開始",
               "description": "コピーで作業し、テストが終わったら削除します。本番は変更されません。",
               "icon": "code",
-              "command": "rdc repo delete billing-api:upgrade"
+              "command": "rdc repo delete gitlab:upgrade"
             }
           ],
           "title": "コマンド1つで、約12秒でコピーが動き出す"
@@ -6502,7 +6502,7 @@
           ]
         },
         "mechanism": {
-          "note": "billing-apiのコピーは、暗号化されたディスクイメージのコピーオンライトコピーです。元と同じブロックを指し、コピー側で変更した部分だけが新しい領域を使います。記録されたチュートリアルでは、2 GBのリポジトリのデータが64ミリ秒でコピーされ、コマンドから約12秒でコピーが稼働しました。その大半はアプリ自身の起動時間です。"
+          "note": "gitlabのコピーは、暗号化されたディスクイメージのコピーオンライトコピーです。元と同じブロックを指し、コピー側で変更した部分だけが新しい領域を使います。記録されたチュートリアルでは、2 GBのリポジトリのデータが64ミリ秒でコピーされ、コマンドから約12秒でコピーが稼働しました。その大半はアプリ自身の起動時間です。"
         },
         "rows": {
           "fork": {
@@ -6816,7 +6816,7 @@
               "title": "バックアップ",
               "description": "バックアップのたびに、ディスクのうち変更された4 MiBの断片だけが、外に出る前に暗号化されてアップロードされます。マシンはバックアップを追加できますが、削除も上書きもできません。",
               "icon": "download",
-              "command": "rdc backup snapshot my-app"
+              "command": "rdc backup snapshot shop"
             },
             {
               "title": "待機",
@@ -6828,7 +6828,7 @@
               "title": "復旧",
               "description": "バックアップポイントは残っています。マシンの外に保管されているので、マシンが故障しても失われません。復元すると、アプリ全体とそのデータが新しいコピーとして任意のサーバーに戻り、アプリが起動します。",
               "icon": "refresh",
-              "command": "rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --up"
+              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
           ],
           "title": "アップロードは作成のみ。削除は遅延。"
@@ -7177,7 +7177,7 @@
       "instantRecovery": {
         "blurb": "最新のバックアップから、環境まるごとを復元",
         "bottomCta": {
-          "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+          "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
           "description": "最初の環境を復元しましょう。無料アカウントを作成。",
           "primaryCta": "無料アカウントを作成",
           "title": "ファイルだけでなく、アプリまるごとを取り戻す"
@@ -7219,19 +7219,19 @@
             {
               "title": "復元",
               "description": "復元すると、リポジトリ全体(コンテナー、データ、設定)の最新のスナップショットが、専用の名前を持つ新しいコピーとして、壊れたものの隣、または別のマシンに戻ります。",
-              "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+              "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
               "icon": "clock"
             },
             {
               "title": "確認",
               "description": "復元はコピーを起動し、すべてのサービスがヘルスチェックに通るのを待ってから、完了を報告します。コマンド1つで、いつでもそのヘルスを再確認できます。",
-              "command": "rdc repo health billing-api-restored@ams-1",
+              "command": "rdc repo health accounting-restored@ams-1",
               "icon": "refresh"
             },
             {
               "title": "後片付け",
               "description": "壊れたリポジトリは、削除するまで残ります。復元したコピーが動き出したら、削除してください。",
-              "command": "rdc repo delete billing-api@ams-1",
+              "command": "rdc repo delete accounting@ams-1",
               "icon": "check-circle"
             }
           ],
@@ -7393,7 +7393,7 @@
       "integrations": {
         "blurb": "CIの実行ごとに本番をフォーク",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pr-482 --up",
+          "command": "rdc repo fork app --tag pr-482 --up",
           "description": "最初のパイプラインから本番をフォークしましょう。無料アカウントを作成。",
           "primaryCta": "無料アカウントを作成",
           "title": "次のパイプライン実行で本番をフォーク"
@@ -7428,13 +7428,13 @@
               "title": "接続"
             },
             {
-              "command": "rdc repo fork shop --tag pr-482 --up",
+              "command": "rdc repo fork app --tag pr-482 --up",
               "description": "ジョブが本番をフォークして、稼働するコピーを作り、テストはそのコピー専用のアドレスに接続します。コピーはリポジトリに保存されたシークレットなしで起動しますが、イメージやボリュームに組み込まれた認証情報は引き継がれます。",
               "icon": "bolt",
               "title": "フォーク"
             },
             {
-              "command": "rdc repo health shop:pr-482",
+              "command": "rdc repo health app:pr-482",
               "description": "ヘルスチェックは、コピーの状態を終了コードで報告します。削除は常に実行されるステップに入れておくと、テストが失敗してもコピーは消えます。",
               "icon": "check-circle",
               "title": "テストして後片付け"
@@ -7768,7 +7768,7 @@
       "migrationSafety": {
         "blurb": "データを守りながら移行",
         "bottomCta": {
-          "command": "rdc repo migrate billing-api@fra-1 --to hel-1",
+          "command": "rdc repo migrate accounting@fra-1 --to hel-1",
           "description": "ロックされたまま移行する仕組みを標準搭載。無料アカウントを作成しましょう。",
           "primaryCta": "無料アカウントを作成",
           "title": "最初のアプリを、ロックを解除せずに移す"
@@ -7816,19 +7816,19 @@
               "title": "梱包",
               "description": "暗号化イメージはそのまま移動し、鍵はお使いの設定に残ります。移す前に、コマンド1つでリポジトリの稼働先とサイズを確認できます。",
               "icon": "package",
-              "command": "rdc repo status billing-api@fra-1"
+              "command": "rdc repo status accounting@fra-1"
             },
             {
               "title": "転送",
               "description": "別のサーバー、クラウド、プロバイダーへ送ります。イメージは標準的なLinuxディスク暗号化であるLUKS2で暗号化されたままで、転送のためにロック解除されることはありません。",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate billing-api@fra-1 --to hel-1"
+              "command": "rdc repo migrate accounting@fra-1 --to hel-1"
             },
             {
               "title": "検証",
               "description": "切り替え前に何か失敗しても、移行元はすべてのデータとともにそのまま残ります。古いコピーは新しいサーバーが起動してから削除され、コマンド1つで移したアプリのヘルスを確認できます。",
               "icon": "check-circle",
-              "command": "rdc repo health billing-api@hel-1"
+              "command": "rdc repo health accounting@hel-1"
             }
           ],
           "title": "暗号化ブロックのまま移し、移行先が動くまで移行元を残す"
@@ -7969,7 +7969,7 @@
       "productionParity": {
         "blurb": "本番の稼働中のコピーでデバッグする",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag debug --up",
+          "command": "rdc repo fork app --tag debug --up",
           "description": "初日から本番と同じ環境に。無料アカウントを作成しましょう。",
           "primaryCta": "無料アカウントを作成",
           "title": "本番のコピーでデバッグ"
@@ -8018,13 +8018,13 @@
               "title": "クローン",
               "description": "本番のコピーから始めます。イメージも設定もデータも同じです。コピーは、何かが変わるまで元とディスク容量を共有します。",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag debug --up"
+              "command": "rdc repo fork app --tag debug --up"
             },
             {
               "title": "開発",
               "description": "コピー内でシェルを開き、本番の実データを使ってビルドとテストを行います。設定、ファイル、行は、コピーした時点の本番と同じです。",
               "icon": "terminal",
-              "command": "rdc term connect billing-api:debug"
+              "command": "rdc term connect app:debug"
             },
             {
               "title": "デプロイ",
@@ -8490,7 +8490,7 @@
               "title": "監査",
               "description": "何も削除される前に、ルールで何が残り、何が消えるかを確認できます。",
               "icon": "clipboard-check",
-              "command": "rdc backup retention preview mail"
+              "command": "rdc backup retention preview accounting"
             }
           ],
           "title": "ルールを設定し、クリーンアップをプレビュー"
@@ -8655,7 +8655,7 @@
       "safeOsTesting": {
         "blurb": "稼働中の環境のコピーで、更新をテストする",
         "bottomCta": {
-          "command": "rdc repo fork mail --tag patch-test --up",
+          "command": "rdc repo fork website --tag patch-test --up",
           "description": "コピーして、更新し、確認してから、適用します。無料アカウントを作成しましょう。",
           "primaryCta": "無料アカウントを作成",
           "title": "次の更新を、コピーで試す"
@@ -8698,19 +8698,19 @@
               "title": "コピー",
               "description": "コマンド1つで、稼働中のアプリ、データ、設定を、別のコピーへ複製します。",
               "icon": "terminal",
-              "command": "rdc repo fork mail --tag patch-test --up"
+              "command": "rdc repo fork website --tag patch-test --up"
             },
             {
               "title": "テスト",
               "description": "コピーでシェルを開き、パッケージやイメージの更新、データベースのアップグレード、設定変更を適用します。わざと壊してみてもかまいません。稼働中のアプリは変わりません。",
               "icon": "flask",
-              "command": "rdc term connect mail:patch-test"
+              "command": "rdc term connect website:patch-test"
             },
             {
               "title": "確認",
               "description": "ヘルスチェックに合格したら、同じ更新を稼働中のアプリに適用します。この手順はパスキーを待ちます。失敗したら、コピーを削除します。",
               "icon": "check-circle",
-              "command": "rdc repo health mail:patch-test"
+              "command": "rdc repo health website:patch-test"
             }
           ],
           "title": "まずコピーを更新し、その後で稼働中のアプリへ"
@@ -8881,7 +8881,7 @@
       "vendorLockIn": {
         "blurb": "稼働中のアプリを別のプロバイダーへ移す",
         "bottomCta": {
-          "command": "rdc repo migrate mail --to new-provider",
+          "command": "rdc repo migrate files --to new-provider",
           "primaryCta": "無料アカウントを作成",
           "description": "最初のアプリを、選んだマシンへ移しましょう。無料アカウントを作成してください。",
           "title": "インフラの制御を取り戻す"
@@ -8928,7 +8928,7 @@
               "title": "ワンコマンド移行",
               "description": "一括コピーはアプリが配信している間に実行され、その後アプリが短時間止まって、最後の変更分を移します。録画されたライブ移行チュートリアル(出典を参照)では、2 GBのリポジトリが停止時間20.5秒で移りました。",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate mail --to new-provider"
+              "command": "rdc repo migrate files --to new-provider"
             },
             {
               "title": "任意のLinuxマシン",
@@ -9097,7 +9097,7 @@
       "vulnerabilityManagement": {
         "blurb": "攻撃者が到着する前に脆弱性を修正",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag fix --up",
+          "command": "rdc repo fork shop --tag fix --up",
           "description": "影響を確認し、最初の修正をテストしましょう。無料アカウントを作成してください。",
           "primaryCta": "無料アカウントを作成",
           "title": "次のパッチを、まずコピーで試す"
@@ -9151,9 +9151,9 @@
                 "status": "クリティカル",
                 "items": [
                   "OpenSSL 3.0.8、脆弱性",
-                  "Keycloak :8443、影響あり",
-                  "Nextcloud :443、影響あり",
-                  "GitLab :443、影響あり"
+                  "shop :8443、影響あり",
+                  "files :443、影響あり",
+                  "website :443、影響あり"
                 ],
                 "footer": "CVSS 9.8 · 3サービスが影響"
               },
@@ -9162,8 +9162,8 @@
                 "status": "テスト中",
                 "items": [
                   "OpenSSL → 3.0.15、適用済み",
-                  "Keycloak 再起動、正常",
-                  "Nextcloud 再起動、正常",
+                  "shop 再起動、正常",
+                  "files 再起動、正常",
                   "アサーション 247個、失敗 0件"
                 ],
                 "footer": "2.1 GB CoW · 使い捨てクローン"
@@ -9192,13 +9192,13 @@
               "title": "クローン + パッチ",
               "description": "本番をコピーし、コピーに修正を適用して、実データと実際の設定でテストを実行します。",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag fix --up"
+              "command": "rdc repo fork shop --tag fix --up"
             },
             {
               "title": "検証 + デプロイ",
               "description": "脆弱性がふさがれ、ほかに壊れたものがないことを、コピーで確認します。その後、コピーを本番に昇格します。この手順はパスキーを待ち、古いデータはバックアップのコピーとして残ります。",
               "icon": "check-circle",
-              "command": "rdc repo promote billing-api:fix"
+              "command": "rdc repo promote shop:fix"
             }
           ],
           "title": "見つけて、コピーで直し、適用する"
@@ -11993,33 +11993,35 @@
       },
       "recents": {
         "backups": "昨夜のバックアップは問題ない?",
-        "fork": "アップグレードのテスト用にbilling-apiをコピーする",
-        "move": "mailを{targetCity}へ移す",
+        "fork": "アップグレードのテスト用にshopをコピーする",
+        "forkNextcloud": "アップグレードのテスト用にnextcloudをコピーする",
+        "forkGitlab": "アップグレードのテスト用にgitlabをコピーする",
+        "move": "filesを{targetCity}へ移す",
         "cve": "フランクフルトの、悪用が確認された既知の脆弱性",
-        "backupNow": "billing-apiを今すぐバックアップする",
-        "moveBillingApi": "billing-apiを{targetCity}へ移す",
-        "debugCopy": "billing-apiのコピーでバグをデバッグする",
+        "backupNow": "shopを今すぐバックアップする",
+        "moveShop": "shopを{targetCity}へ移す",
+        "debugCopy": "appのコピーでバグをデバッグする",
         "deleteLoadtest": "shopの負荷テスト用コピーを削除する",
         "attackCopy": "攻撃用のshopのコピー",
         "advisoryAll": "すべてのアプリを新しい勧告に照らして確認する",
         "immutableBackups": "バックアップがどう保護されているかを確認する",
         "rapidRecovery": "攻撃の前の状態からshopを復元する",
-        "safeUpdate": "mailのコピーで更新をテストする",
-        "restoreApp": "バックアップからbilling-apiを復元する",
+        "safeUpdate": "websiteのコピーで更新をテストする",
+        "restoreApp": "バックアップからaccountingを復元する",
         "retentionPreview": "次のバックアップのクリーンアップをプレビューする",
         "verifyBackup": "昨夜のバックアップが復元できることを証明する",
         "restoreElsewhere": "shopをパリで起動する",
         "failoverDrill": "待機用マシンで復元の訓練を実行する",
         "moveCluster": "本番クラスターをアムステルダムへ移す",
-        "migrateEncrypted": "billing-apiをヘルシンキへ移す",
+        "migrateEncrypted": "accountingをヘルシンキへ移す",
         "auditVerify": "監査ログが編集されていないことを証明する",
         "configWhere": "設定はどこに保管されている?",
         "restoreShop": "攻撃の前の状態からshopを復元する",
-        "pipelineCopy": "すべてのプルリクエストに、shopの専用コピーを用意する",
-        "keyHolders": "billing-apiを開けるのは誰?",
+        "pipelineCopy": "すべてのプルリクエストに、appの専用コピーを用意する",
+        "keyHolders": "filesを開けるのは誰?",
         "agentFix": "影響を受けたアプリを、エージェントにコピーで修正させる",
         "permitsTakeOver": "city-1が止まってもpermitsを動かし続ける",
-        "ehrDrill": "稼働中のシステムの隣にehrを復元する",
+        "patientsDrill": "稼働中のシステムの隣にpatientsを復元する",
         "financialServices": "paymentsで四半期ごとの復旧テストを実行する"
       }
     },
@@ -12032,7 +12034,7 @@
         "answer": "結果を表示"
       },
       "fork": {
-        "source": "billing-apiは影響を受けず稼働を続ける",
+        "source": "shopは影響を受けず稼働を続ける",
         "shared": "フォークは同じディスクブロックを共有",
         "reflink": "64ミリ秒でコピー、セットアップを仕上げ中",
         "diverge": "フォークの変更分だけが容量を使う"
@@ -12072,7 +12074,7 @@
         "promotedCopy": "修正版が稼働中",
         "skipped": "理由を示してスキップ。変更なし",
         "saved": "まず保存コピー、次にパスキー",
-        "restarted": "billing-apiが修正版で再起動"
+        "restarted": "shopが修正版で再起動"
       },
       "forkWindows": {
         "address": "フォークは専用のアドレスで稼働",
@@ -12177,9 +12179,9 @@
         "severity": "悪用が確認された既知の脆弱性 · 重大",
         "title": "概要",
         "exposed": "影響あり:RDC-2026-0001(悪用が確認済み、重大)",
-        "fixed": "修正済み:billing-apiは修正版(v2.4.1)で稼働中",
+        "fixed": "修正済み:shopは修正版(v2.4.1)で稼働中",
         "recheck": "再確認:影響なし",
-        "promoted": "修正済み:v2.4.1のコピーが、billing-apiとして配信中",
+        "promoted": "修正済み:v2.4.1のコピーが、shopとして配信中",
         "unchanged": "変更:依頼どおり、何もなし",
         "lostOrders": "14:02以降の注文:保持された古いコピーにのみ存在"
       }

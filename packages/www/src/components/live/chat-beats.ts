@@ -1,8 +1,7 @@
 /**
  * The beats both chat timelines share: the story chats' (live-sequence.ts) and the picture chats' (tab-sequence.ts).
- * Pure, and kept apart from live-sequence.ts so a picture chat, the first chat of the home hero and of the
- * environment-cloning page, ships none of the story's timeline in the player's first JavaScript
- * (check:ci-client-bundle-budget). live-sequence.ts re-exports all of it.
+ * Pure, and kept apart from live-sequence.ts so a picture chat, the first chat of the home hero, ships none of the
+ * story's timeline in the player's first JavaScript (check:ci-client-bundle-budget). live-sequence.ts re-exports all of it.
  */
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
 import { APPROVE_SHEET_MS, passkeyBeats } from './passkey-moment';

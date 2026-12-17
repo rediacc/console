@@ -47,7 +47,7 @@ export const overrides: Record<string, GroupOverride> = {
       hero: {
         kind: 'chat',
         chat: 'production-parity',
-        recent: { key: 'debugCopy', en: 'Debug a bug on a copy of billing-api' },
+        recent: { key: 'debugCopy', en: 'Debug a bug on a copy of app' },
       },
     },
   },
@@ -125,7 +125,7 @@ export const overrides: Record<string, GroupOverride> = {
       hero: {
         kind: 'chat',
         chat: 'integrations',
-        recent: { key: 'pipelineCopy', en: 'Give every pull request its own copy of shop' },
+        recent: { key: 'pipelineCopy', en: 'Give every pull request its own copy of app' },
       },
     },
   },

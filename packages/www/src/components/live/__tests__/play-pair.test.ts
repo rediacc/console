@@ -114,7 +114,7 @@ describe('one machine pair per play of the move chat', () => {
     for (const pair of allPairs()) {
       const { commands } = playStrings(pair);
       expect(commands).toContain(`rdc machine health ${pair.target.id}`);
-      expect(commands).toContain(`rdc repo migrate mail@${pair.source.id} --to ${pair.target.id}`);
+      expect(commands).toContain(`rdc repo migrate files@${pair.source.id} --to ${pair.target.id}`);
     }
   });
 

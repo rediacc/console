@@ -1,12 +1,12 @@
 {
   "id": "integrations",
-  "title": "Give every pull request its own copy of shop",
+  "title": "Give every pull request its own copy of app",
   "family": "cow-clone",
   "fixture": "repo-fork",
-  "source": "CLI from a pipeline: rdc auth login --token (contract.json, auth login), rdc vault enable --machine-secret (docs config-storage-sync.md), repo fork --up (auto-route domain {service}-fork-pr-482.shop.fra-1.<baseDomain>), repo health exits 0/1/2 (docs monitoring.md), repo delete -y. A token is bound to its first IP address (docs account-security.md). Nothing triggers on a git push; the pipeline runs the commands. Held-delete flow is not drawn: the page copy names the always-run cleanup step.",
+  "source": "CLI from a pipeline: rdc auth login --token (contract.json, auth login), rdc vault enable --machine-secret (docs config-storage-sync.md), repo fork --up (auto-route domain {service}-fork-pr-482.app.fra-1.<baseDomain>), repo health exits 0/1/2 (docs monitoring.md), repo delete -y. A token is bound to its first IP address (docs account-security.md). Nothing triggers on a git push; the pipeline runs the commands. Held-delete flow is not drawn: the page copy names the always-run cleanup step.",
   "intent": {
     "worry": "I want every pull request tested on real data",
-    "result": "shop:pr-482 runs as a copy of production, ready for tests.",
+    "result": "app:pr-482 runs as a copy of production, ready for tests.",
     "alternates": [
       "Our CI test data never matches production",
       "Old test copies pile up after each pipeline"
@@ -16,19 +16,19 @@
   "messages": [
     {
       "role": "user",
-      "text": "Give every pull request its own copy of shop, so tests run on real data"
+      "text": "Give every pull request its own copy of app, so tests run on real data"
     },
     {
       "role": "assistant",
-      "text": "shop:pr-482 is running on fra-1 with a copy of production data and no stored secrets. In a pipeline, rdc repo health checks it and rdc repo delete removes it afterwards.",
+      "text": "app:pr-482 is running on fra-1 with a copy of production data and no stored secrets. In a pipeline, rdc repo health checks it and rdc repo delete removes it afterwards.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-integrations-01",
           "pathKey": "repo fork",
-          "commandLine": "rdc repo fork shop@fra-1 --tag pr-482 --up",
+          "commandLine": "rdc repo fork app@fra-1 --tag pr-482 --up",
           "ok": true,
-          "summary": "forked shop@fra-1 -> shop:pr-482, started (empty secrets map, registry-only egress)"
+          "summary": "forked app@fra-1 -> app:pr-482, started (empty secrets map, registry-only egress)"
         }
       ],
       "steps": [
@@ -38,19 +38,19 @@
               "toolCallId": "c1",
               "toolName": "repo_fork",
               "input": {
-                "ref": "shop@fra-1",
+                "ref": "app@fra-1",
                 "tag": "pr-482",
                 "up": true
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-integrations-01",
-              "output": "forked shop@fra-1 -> shop:pr-482, started (empty secrets map, registry-only egress)"
+              "output": "forked app@fra-1 -> app:pr-482, started (empty secrets map, registry-only egress)"
             }
           ]
         },
         {
-          "textChars": 169
+          "textChars": 168
         }
       ]
     }

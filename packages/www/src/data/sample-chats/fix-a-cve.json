@@ -3,10 +3,10 @@
   "title": "Known exploited vulnerabilities",
   "family": "health-check",
   "fixture": "synthetic",
-  "source": "The strategy card mirrors packages/cli/src/services/ai/fix-questions.ts strategyQuestion over packages/shared/src/advisory/strategies.ts eligibleStrategies with a fixed image: S1 (recommended), S2, S3, S3a, in plain words (cards fix 2026-12-14: no \"Also possible\" line, it named options the card does not offer); the skip is the own answer (S8, a reason). After the strategy the approval scope card (scopeQuestion, \"This step only\" recommended) and, before a fork starts, the egress card (egressQuestions, registry only recommended) follow, each its own card (fix-prompt.ts order). The scope answered is the scope honoured: one approval per step in S1, S2 and S3; the whole plan in S3a, approved once with the passkey (autonomy.ts planApproved). A fork and the before-fix saved copy (an immutable fork) run on their own (autonomy.ts readsGrandOnly; operator correction 2026-12-14: a snapshot is a safe step). Starting the test copy is a caution command on a fork: one approval click in Ask mode. A change to billing-api waits for the passkey (planned flow, operator decision 2026-12-14 a; PLAN-sma-chat-loop CL13/CL14). S3 promote is data loss certain: its own data-loss card when it runs (dataLossQuestion). The image update is told in words: no single rdc verb applies it. repo promote keeps the old data as a backup fork (contract.json).",
+  "source": "The strategy card mirrors packages/cli/src/services/ai/fix-questions.ts strategyQuestion over packages/shared/src/advisory/strategies.ts eligibleStrategies with a fixed image: S1 (recommended), S2, S3, S3a, in plain words (cards fix 2026-12-14: no \"Also possible\" line, it named options the card does not offer); the skip is the own answer (S8, a reason). After the strategy the approval scope card (scopeQuestion, \"This step only\" recommended) and, before a fork starts, the egress card (egressQuestions, registry only recommended) follow, each its own card (fix-prompt.ts order). The scope answered is the scope honoured: one approval per step in S1, S2 and S3; the whole plan in S3a, approved once with the passkey (autonomy.ts planApproved). A fork and the before-fix saved copy (an immutable fork) run on their own (autonomy.ts readsGrandOnly; operator correction 2026-12-14: a snapshot is a safe step). Starting the test copy is a caution command on a fork: one approval click in Ask mode. A change to shop waits for the passkey (planned flow, operator decision 2026-12-14 a; PLAN-sma-chat-loop CL13/CL14). S3 promote is data loss certain: its own data-loss card when it runs (dataLossQuestion). The image update is told in words: no single rdc verb applies it. repo promote keeps the old data as a backup fork (contract.json).",
   "intent": {
     "worry": "I read about an exploited bug today. Are my servers exposed?",
-    "result": "Fix tested on a copy, then billing-api fixed after one passkey."
+    "result": "Fix tested on a copy, then shop fixed after one passkey."
   },
   "messages": [
     {
@@ -21,9 +21,9 @@
           "toolCallId": "c1",
           "runId": "run-cve-c1",
           "pathKey": "advisory check",
-          "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1 mail@fra-1",
+          "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1 accounting@fra-1",
           "ok": true,
-          "summary": "billing-api@fra-1  exposed (listed in CISA KEV); mail@fra-1         unaffected"
+          "summary": "shop@fra-1        exposed (listed in CISA KEV); accounting@fra-1  unaffected"
         }
       ],
       "steps": [
@@ -34,12 +34,12 @@
               "toolName": "advisory_check",
               "input": {
                 "advisory-id": "RDC-2026-0001",
-                "refs": ["billing-api@fra-1", "mail@fra-1"]
+                "refs": ["shop@fra-1", "accounting@fra-1"]
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c1",
-              "output": "billing-api@fra-1  exposed (listed in CISA KEV)\nmail@fra-1         unaffected"
+              "output": "shop@fra-1        exposed (listed in CISA KEV)\naccounting@fra-1  unaffected"
             }
           ]
         },
@@ -60,7 +60,7 @@
                 "recommended": true
               },
               {
-                "label": "The whole plan on billing-api",
+                "label": "The whole plan on shop",
                 "description": "One passkey covers every step of this fix that cannot lose data."
               },
               {
@@ -93,7 +93,7 @@
                 "recommended": true
               },
               {
-                "label": "The whole plan on billing-api",
+                "label": "The whole plan on shop",
                 "description": "One passkey covers every step of this fix that cannot lose data."
               },
               {
@@ -191,9 +191,9 @@
           "toolCallId": "c2",
           "runId": "run-cve-c2",
           "pathKey": "repo fork",
-          "commandLine": "rdc repo fork billing-api@fra-1 --tag fix",
+          "commandLine": "rdc repo fork shop@fra-1 --tag fix",
           "ok": true,
-          "summary": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+          "summary": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
         }
       ],
       "steps": [
@@ -204,13 +204,13 @@
               "toolCallId": "c2",
               "toolName": "repo_fork",
               "input": {
-                "ref": "billing-api@fra-1",
+                "ref": "shop@fra-1",
                 "tag": "fix"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c2",
-              "output": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+              "output": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
             }
           ]
         },
@@ -221,7 +221,7 @@
               "toolCallId": "c3",
               "toolName": "repo_up",
               "input": {
-                "ref": "billing-api:fix@fra-1"
+                "ref": "shop:fix@fra-1"
               },
               "outcome": "held",
               "reason": "Waiting for your approval"
@@ -234,9 +234,9 @@
           "pathKey": "repo up",
           "params": {},
           "positionals": {
-            "ref": "billing-api:fix@fra-1"
+            "ref": "shop:fix@fra-1"
           },
-          "commandLine": "rdc repo up billing-api:fix@fra-1",
+          "commandLine": "rdc repo up shop:fix@fra-1",
           "label": "Start the copy on the fixed image"
         }
       ]
@@ -249,25 +249,25 @@
           "toolCallId": "c3",
           "runId": "run-cve-c3",
           "pathKey": "repo up",
-          "commandLine": "rdc repo up billing-api:fix@fra-1",
+          "commandLine": "rdc repo up shop:fix@fra-1",
           "ok": true,
-          "summary": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+          "summary": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
         },
         {
           "toolCallId": "c4",
           "runId": "run-cve-c4",
           "pathKey": "repo health",
-          "commandLine": "rdc repo health billing-api:fix@fra-1",
+          "commandLine": "rdc repo health shop:fix@fra-1",
           "ok": true,
-          "summary": "billing-api:fix@fra-1  healthy, 4 containers running"
+          "summary": "shop:fix@fra-1  healthy, 4 containers running"
         },
         {
           "toolCallId": "c5",
           "runId": "run-cve-c5",
           "pathKey": "advisory check",
-          "commandLine": "rdc advisory check RDC-2026-0001 billing-api:fix@fra-1",
+          "commandLine": "rdc advisory check RDC-2026-0001 shop:fix@fra-1",
           "ok": true,
-          "summary": "billing-api:fix@fra-1  unaffected (fixed image)"
+          "summary": "shop:fix@fra-1  unaffected (fixed image)"
         }
       ],
       "steps": [
@@ -277,12 +277,12 @@
               "toolCallId": "c3",
               "toolName": "repo_up",
               "input": {
-                "ref": "billing-api:fix@fra-1"
+                "ref": "shop:fix@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c3",
-              "output": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+              "output": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
             }
           ]
         },
@@ -292,24 +292,24 @@
               "toolCallId": "c4",
               "toolName": "repo_health",
               "input": {
-                "ref": "billing-api:fix@fra-1"
+                "ref": "shop:fix@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c4",
-              "output": "billing-api:fix@fra-1  healthy, 4 containers running"
+              "output": "shop:fix@fra-1  healthy, 4 containers running"
             },
             {
               "toolCallId": "c5",
               "toolName": "advisory_check",
               "input": {
                 "advisory-id": "RDC-2026-0001",
-                "refs": ["billing-api:fix@fra-1"]
+                "refs": ["shop:fix@fra-1"]
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c5",
-              "output": "billing-api:fix@fra-1  unaffected (fixed image)"
+              "output": "shop:fix@fra-1  unaffected (fixed image)"
             }
           ]
         },
@@ -320,44 +320,44 @@
     },
     {
       "role": "assistant",
-      "text": "A saved copy of billing-api comes first. Starting billing-api on the fixed version needs your passkey.",
+      "text": "A saved copy of shop comes first. Starting shop on the fixed version needs your passkey.",
       "runs": [
         {
           "toolCallId": "c6",
           "runId": "run-cve-c6",
           "pathKey": "repo fork",
-          "commandLine": "rdc repo fork billing-api@fra-1 --immutable --tag before-fix",
+          "commandLine": "rdc repo fork shop@fra-1 --immutable --tag before-fix",
           "ok": true,
-          "summary": "forked billing-api@fra-1 -> billing-api:before-fix (read-only saved copy)"
+          "summary": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
         }
       ],
       "steps": [
         {
-          "textChars": 41,
+          "textChars": 34,
           "calls": [
             {
               "toolCallId": "c6",
               "toolName": "repo_fork",
               "input": {
-                "ref": "billing-api@fra-1",
+                "ref": "shop@fra-1",
                 "immutable": true,
                 "tag": "before-fix"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c6",
-              "output": "forked billing-api@fra-1 -> billing-api:before-fix (read-only saved copy)"
+              "output": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
             }
           ]
         },
         {
-          "textChars": 61,
+          "textChars": 54,
           "calls": [
             {
               "toolCallId": "c7",
               "toolName": "repo_up",
               "input": {
-                "ref": "billing-api@fra-1"
+                "ref": "shop@fra-1"
               },
               "outcome": "held",
               "reason": "Waiting for your passkey"
@@ -370,40 +370,40 @@
           "pathKey": "repo up",
           "params": {},
           "positionals": {
-            "ref": "billing-api@fra-1"
+            "ref": "shop@fra-1"
           },
-          "commandLine": "rdc repo up billing-api@fra-1",
-          "label": "Start billing-api on the fixed image"
+          "commandLine": "rdc repo up shop@fra-1",
+          "label": "Start shop on the fixed image"
         }
       ]
     },
     {
       "role": "assistant",
-      "text": "billing-api now runs the fixed version and is no longer exposed. Going back to the saved copy would lose orders placed after it.",
+      "text": "shop now runs the fixed version and is no longer exposed. Going back to the saved copy would lose orders placed after it.",
       "runs": [
         {
           "toolCallId": "c7",
           "runId": "run-cve-c7",
           "pathKey": "repo up",
-          "commandLine": "rdc repo up billing-api@fra-1",
+          "commandLine": "rdc repo up shop@fra-1",
           "ok": true,
-          "summary": "billing-api@fra-1  started on the fixed image (v2.4.1)"
+          "summary": "shop@fra-1  started on the fixed image (v2.4.1)"
         },
         {
           "toolCallId": "c8",
           "runId": "run-cve-c8",
           "pathKey": "repo health",
-          "commandLine": "rdc repo health billing-api@fra-1",
+          "commandLine": "rdc repo health shop@fra-1",
           "ok": true,
-          "summary": "billing-api@fra-1  healthy, 4 containers running"
+          "summary": "shop@fra-1  healthy, 4 containers running"
         },
         {
           "toolCallId": "c9",
           "runId": "run-cve-c9",
           "pathKey": "advisory check",
-          "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1",
+          "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1",
           "ok": true,
-          "summary": "billing-api@fra-1  unaffected (fixed image)"
+          "summary": "shop@fra-1  unaffected (fixed image)"
         }
       ],
       "steps": [
@@ -413,12 +413,12 @@
               "toolCallId": "c7",
               "toolName": "repo_up",
               "input": {
-                "ref": "billing-api@fra-1"
+                "ref": "shop@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c7",
-              "output": "billing-api@fra-1  started on the fixed image (v2.4.1)"
+              "output": "shop@fra-1  started on the fixed image (v2.4.1)"
             }
           ]
         },
@@ -428,29 +428,29 @@
               "toolCallId": "c8",
               "toolName": "repo_health",
               "input": {
-                "ref": "billing-api@fra-1"
+                "ref": "shop@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c8",
-              "output": "billing-api@fra-1  healthy, 4 containers running"
+              "output": "shop@fra-1  healthy, 4 containers running"
             },
             {
               "toolCallId": "c9",
               "toolName": "advisory_check",
               "input": {
                 "advisory-id": "RDC-2026-0001",
-                "refs": ["billing-api@fra-1"]
+                "refs": ["shop@fra-1"]
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c9",
-              "output": "billing-api@fra-1  unaffected (fixed image)"
+              "output": "shop@fra-1  unaffected (fixed image)"
             }
           ]
         },
         {
-          "textChars": 128
+          "textChars": 121
         }
       ]
     }
@@ -462,15 +462,15 @@
     },
     {
       "role": "assistant",
-      "text": "billing-api is exposed, and mail is not.",
+      "text": "shop is exposed, and accounting is not.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-cve-c1",
           "pathKey": "advisory check",
-          "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1 mail@fra-1",
+          "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1 accounting@fra-1",
           "ok": true,
-          "summary": "billing-api@fra-1  exposed (listed in CISA KEV); mail@fra-1         unaffected"
+          "summary": "shop@fra-1        exposed (listed in CISA KEV); accounting@fra-1  unaffected"
         }
       ],
       "steps": [
@@ -481,17 +481,17 @@
               "toolName": "advisory_check",
               "input": {
                 "advisory-id": "RDC-2026-0001",
-                "refs": ["billing-api@fra-1", "mail@fra-1"]
+                "refs": ["shop@fra-1", "accounting@fra-1"]
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cve-c1",
-              "output": "billing-api@fra-1  exposed (listed in CISA KEV)\nmail@fra-1         unaffected"
+              "output": "shop@fra-1        exposed (listed in CISA KEV)\naccounting@fra-1  unaffected"
             }
           ]
         },
         {
-          "textChars": 40
+          "textChars": 39
         }
       ],
       "question": {
@@ -499,7 +499,7 @@
         "questions": [
           {
             "header": "Strategy",
-            "question": "How should billing-api get the fix?",
+            "question": "How should shop get the fix?",
             "options": [
               {
                 "label": "Test the fix on a copy first",
@@ -511,12 +511,12 @@
                 "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
               },
               {
-                "label": "Fix a copy, then switch billing-api to it",
+                "label": "Fix a copy, then switch shop to it",
                 "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
               },
               {
                 "label": "Pause orders, then switch to a fixed copy",
-                "description": "No orders are lost, but billing-api takes no orders until the switch is done. A maintenance page shows."
+                "description": "No orders are lost, but shop takes no orders until the switch is done. A maintenance page shows."
               }
             ],
             "approver": true
@@ -527,7 +527,7 @@
   ],
   "branches": {
     "rehearse": {
-      "result": "Fix tested on a copy, then billing-api fixed after one passkey.",
+      "result": "Fix tested on a copy, then shop fixed after one passkey.",
       "family": "health-check",
       "fixture": "synthetic",
       "messages": [
@@ -539,7 +539,7 @@
             "questions": [
               {
                 "header": "Strategy",
-                "question": "How should billing-api get the fix?",
+                "question": "How should shop get the fix?",
                 "options": [
                   {
                     "label": "Test the fix on a copy first",
@@ -551,12 +551,12 @@
                     "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
                   },
                   {
-                    "label": "Fix a copy, then switch billing-api to it",
+                    "label": "Fix a copy, then switch shop to it",
                     "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
                   },
                   {
                     "label": "Pause orders, then switch to a fixed copy",
-                    "description": "No orders are lost, but billing-api takes no orders until the switch is done. A maintenance page shows."
+                    "description": "No orders are lost, but shop takes no orders until the switch is done. A maintenance page shows."
                   }
                 ],
                 "approver": true
@@ -590,7 +590,7 @@
                     "recommended": true
                   },
                   {
-                    "label": "The whole plan on billing-api",
+                    "label": "The whole plan on shop",
                     "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
@@ -623,7 +623,7 @@
                     "recommended": true
                   },
                   {
-                    "label": "The whole plan on billing-api",
+                    "label": "The whole plan on shop",
                     "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
@@ -721,9 +721,9 @@
               "toolCallId": "c2",
               "runId": "run-cve-c2",
               "pathKey": "repo fork",
-              "commandLine": "rdc repo fork billing-api@fra-1 --tag fix",
+              "commandLine": "rdc repo fork shop@fra-1 --tag fix",
               "ok": true,
-              "summary": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+              "summary": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
             }
           ],
           "steps": [
@@ -734,13 +734,13 @@
                   "toolCallId": "c2",
                   "toolName": "repo_fork",
                   "input": {
-                    "ref": "billing-api@fra-1",
+                    "ref": "shop@fra-1",
                     "tag": "fix"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c2",
-                  "output": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+                  "output": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
                 }
               ]
             },
@@ -751,7 +751,7 @@
                   "toolCallId": "c3",
                   "toolName": "repo_up",
                   "input": {
-                    "ref": "billing-api:fix@fra-1"
+                    "ref": "shop:fix@fra-1"
                   },
                   "outcome": "held",
                   "reason": "Waiting for your approval"
@@ -764,9 +764,9 @@
               "pathKey": "repo up",
               "params": {},
               "positionals": {
-                "ref": "billing-api:fix@fra-1"
+                "ref": "shop:fix@fra-1"
               },
-              "commandLine": "rdc repo up billing-api:fix@fra-1",
+              "commandLine": "rdc repo up shop:fix@fra-1",
               "label": "Start the copy on the fixed image"
             }
           ]
@@ -779,25 +779,25 @@
               "toolCallId": "c3",
               "runId": "run-cve-c3",
               "pathKey": "repo up",
-              "commandLine": "rdc repo up billing-api:fix@fra-1",
+              "commandLine": "rdc repo up shop:fix@fra-1",
               "ok": true,
-              "summary": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+              "summary": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
             },
             {
               "toolCallId": "c4",
               "runId": "run-cve-c4",
               "pathKey": "repo health",
-              "commandLine": "rdc repo health billing-api:fix@fra-1",
+              "commandLine": "rdc repo health shop:fix@fra-1",
               "ok": true,
-              "summary": "billing-api:fix@fra-1  healthy, 4 containers running"
+              "summary": "shop:fix@fra-1  healthy, 4 containers running"
             },
             {
               "toolCallId": "c5",
               "runId": "run-cve-c5",
               "pathKey": "advisory check",
-              "commandLine": "rdc advisory check RDC-2026-0001 billing-api:fix@fra-1",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop:fix@fra-1",
               "ok": true,
-              "summary": "billing-api:fix@fra-1  unaffected (fixed image)"
+              "summary": "shop:fix@fra-1  unaffected (fixed image)"
             }
           ],
           "steps": [
@@ -807,12 +807,12 @@
                   "toolCallId": "c3",
                   "toolName": "repo_up",
                   "input": {
-                    "ref": "billing-api:fix@fra-1"
+                    "ref": "shop:fix@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c3",
-                  "output": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+                  "output": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
                 }
               ]
             },
@@ -822,24 +822,24 @@
                   "toolCallId": "c4",
                   "toolName": "repo_health",
                   "input": {
-                    "ref": "billing-api:fix@fra-1"
+                    "ref": "shop:fix@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c4",
-                  "output": "billing-api:fix@fra-1  healthy, 4 containers running"
+                  "output": "shop:fix@fra-1  healthy, 4 containers running"
                 },
                 {
                   "toolCallId": "c5",
                   "toolName": "advisory_check",
                   "input": {
                     "advisory-id": "RDC-2026-0001",
-                    "refs": ["billing-api:fix@fra-1"]
+                    "refs": ["shop:fix@fra-1"]
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c5",
-                  "output": "billing-api:fix@fra-1  unaffected (fixed image)"
+                  "output": "shop:fix@fra-1  unaffected (fixed image)"
                 }
               ]
             },
@@ -850,44 +850,44 @@
         },
         {
           "role": "assistant",
-          "text": "A saved copy of billing-api comes first. Starting billing-api on the fixed version needs your passkey.",
+          "text": "A saved copy of shop comes first. Starting shop on the fixed version needs your passkey.",
           "runs": [
             {
               "toolCallId": "c6",
               "runId": "run-cve-c6",
               "pathKey": "repo fork",
-              "commandLine": "rdc repo fork billing-api@fra-1 --immutable --tag before-fix",
+              "commandLine": "rdc repo fork shop@fra-1 --immutable --tag before-fix",
               "ok": true,
-              "summary": "forked billing-api@fra-1 -> billing-api:before-fix (read-only saved copy)"
+              "summary": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
             }
           ],
           "steps": [
             {
-              "textChars": 41,
+              "textChars": 34,
               "calls": [
                 {
                   "toolCallId": "c6",
                   "toolName": "repo_fork",
                   "input": {
-                    "ref": "billing-api@fra-1",
+                    "ref": "shop@fra-1",
                     "immutable": true,
                     "tag": "before-fix"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c6",
-                  "output": "forked billing-api@fra-1 -> billing-api:before-fix (read-only saved copy)"
+                  "output": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
                 }
               ]
             },
             {
-              "textChars": 61,
+              "textChars": 54,
               "calls": [
                 {
                   "toolCallId": "c7",
                   "toolName": "repo_up",
                   "input": {
-                    "ref": "billing-api@fra-1"
+                    "ref": "shop@fra-1"
                   },
                   "outcome": "held",
                   "reason": "Waiting for your passkey"
@@ -900,40 +900,40 @@
               "pathKey": "repo up",
               "params": {},
               "positionals": {
-                "ref": "billing-api@fra-1"
+                "ref": "shop@fra-1"
               },
-              "commandLine": "rdc repo up billing-api@fra-1",
-              "label": "Start billing-api on the fixed image"
+              "commandLine": "rdc repo up shop@fra-1",
+              "label": "Start shop on the fixed image"
             }
           ]
         },
         {
           "role": "assistant",
-          "text": "billing-api now runs the fixed version and is no longer exposed. Going back to the saved copy would lose orders placed after it.",
+          "text": "shop now runs the fixed version and is no longer exposed. Going back to the saved copy would lose orders placed after it.",
           "runs": [
             {
               "toolCallId": "c7",
               "runId": "run-cve-c7",
               "pathKey": "repo up",
-              "commandLine": "rdc repo up billing-api@fra-1",
+              "commandLine": "rdc repo up shop@fra-1",
               "ok": true,
-              "summary": "billing-api@fra-1  started on the fixed image (v2.4.1)"
+              "summary": "shop@fra-1  started on the fixed image (v2.4.1)"
             },
             {
               "toolCallId": "c8",
               "runId": "run-cve-c8",
               "pathKey": "repo health",
-              "commandLine": "rdc repo health billing-api@fra-1",
+              "commandLine": "rdc repo health shop@fra-1",
               "ok": true,
-              "summary": "billing-api@fra-1  healthy, 4 containers running"
+              "summary": "shop@fra-1  healthy, 4 containers running"
             },
             {
               "toolCallId": "c9",
               "runId": "run-cve-c9",
               "pathKey": "advisory check",
-              "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1",
               "ok": true,
-              "summary": "billing-api@fra-1  unaffected (fixed image)"
+              "summary": "shop@fra-1  unaffected (fixed image)"
             }
           ],
           "steps": [
@@ -943,12 +943,12 @@
                   "toolCallId": "c7",
                   "toolName": "repo_up",
                   "input": {
-                    "ref": "billing-api@fra-1"
+                    "ref": "shop@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c7",
-                  "output": "billing-api@fra-1  started on the fixed image (v2.4.1)"
+                  "output": "shop@fra-1  started on the fixed image (v2.4.1)"
                 }
               ]
             },
@@ -958,36 +958,36 @@
                   "toolCallId": "c8",
                   "toolName": "repo_health",
                   "input": {
-                    "ref": "billing-api@fra-1"
+                    "ref": "shop@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c8",
-                  "output": "billing-api@fra-1  healthy, 4 containers running"
+                  "output": "shop@fra-1  healthy, 4 containers running"
                 },
                 {
                   "toolCallId": "c9",
                   "toolName": "advisory_check",
                   "input": {
                     "advisory-id": "RDC-2026-0001",
-                    "refs": ["billing-api@fra-1"]
+                    "refs": ["shop@fra-1"]
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c9",
-                  "output": "billing-api@fra-1  unaffected (fixed image)"
+                  "output": "shop@fra-1  unaffected (fixed image)"
                 }
               ]
             },
             {
-              "textChars": 128
+              "textChars": 121
             }
           ]
         }
       ]
     },
     "in-place": {
-      "result": "billing-api fixed in place after a saved copy and one passkey.",
+      "result": "shop fixed in place after a saved copy and one passkey.",
       "family": "health-check",
       "fixture": "synthetic",
       "messages": [
@@ -999,7 +999,7 @@
             "questions": [
               {
                 "header": "Strategy",
-                "question": "How should billing-api get the fix?",
+                "question": "How should shop get the fix?",
                 "options": [
                   {
                     "label": "Test the fix on a copy first",
@@ -1011,12 +1011,12 @@
                     "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
                   },
                   {
-                    "label": "Fix a copy, then switch billing-api to it",
+                    "label": "Fix a copy, then switch shop to it",
                     "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
                   },
                   {
                     "label": "Pause orders, then switch to a fixed copy",
-                    "description": "No orders are lost, but billing-api takes no orders until the switch is done. A maintenance page shows."
+                    "description": "No orders are lost, but shop takes no orders until the switch is done. A maintenance page shows."
                   }
                 ],
                 "approver": true
@@ -1050,7 +1050,7 @@
                     "recommended": true
                   },
                   {
-                    "label": "The whole plan on billing-api",
+                    "label": "The whole plan on shop",
                     "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
@@ -1083,7 +1083,7 @@
                     "recommended": true
                   },
                   {
-                    "label": "The whole plan on billing-api",
+                    "label": "The whole plan on shop",
                     "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
@@ -1107,44 +1107,44 @@
         },
         {
           "role": "assistant",
-          "text": "A saved copy of billing-api comes first. Starting billing-api on the fixed version needs your passkey.",
+          "text": "A saved copy of shop comes first. Starting shop on the fixed version needs your passkey.",
           "runs": [
             {
               "toolCallId": "c2",
               "runId": "run-cve-c2",
               "pathKey": "repo fork",
-              "commandLine": "rdc repo fork billing-api@fra-1 --immutable --tag before-fix",
+              "commandLine": "rdc repo fork shop@fra-1 --immutable --tag before-fix",
               "ok": true,
-              "summary": "forked billing-api@fra-1 -> billing-api:before-fix (read-only saved copy)"
+              "summary": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
             }
           ],
           "steps": [
             {
-              "textChars": 41,
+              "textChars": 34,
               "calls": [
                 {
                   "toolCallId": "c2",
                   "toolName": "repo_fork",
                   "input": {
-                    "ref": "billing-api@fra-1",
+                    "ref": "shop@fra-1",
                     "immutable": true,
                     "tag": "before-fix"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c2",
-                  "output": "forked billing-api@fra-1 -> billing-api:before-fix (read-only saved copy)"
+                  "output": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
                 }
               ]
             },
             {
-              "textChars": 61,
+              "textChars": 54,
               "calls": [
                 {
                   "toolCallId": "c3",
                   "toolName": "repo_up",
                   "input": {
-                    "ref": "billing-api@fra-1"
+                    "ref": "shop@fra-1"
                   },
                   "outcome": "held",
                   "reason": "Waiting for your passkey"
@@ -1157,40 +1157,40 @@
               "pathKey": "repo up",
               "params": {},
               "positionals": {
-                "ref": "billing-api@fra-1"
+                "ref": "shop@fra-1"
               },
-              "commandLine": "rdc repo up billing-api@fra-1",
-              "label": "Start billing-api on the fixed image"
+              "commandLine": "rdc repo up shop@fra-1",
+              "label": "Start shop on the fixed image"
             }
           ]
         },
         {
           "role": "assistant",
-          "text": "billing-api now runs the fixed version and is no longer exposed. Going back to the saved copy would lose orders placed after it.",
+          "text": "shop now runs the fixed version and is no longer exposed. Going back to the saved copy would lose orders placed after it.",
           "runs": [
             {
               "toolCallId": "c3",
               "runId": "run-cve-c3",
               "pathKey": "repo up",
-              "commandLine": "rdc repo up billing-api@fra-1",
+              "commandLine": "rdc repo up shop@fra-1",
               "ok": true,
-              "summary": "billing-api@fra-1  started on the fixed image (v2.4.1)"
+              "summary": "shop@fra-1  started on the fixed image (v2.4.1)"
             },
             {
               "toolCallId": "c4",
               "runId": "run-cve-c4",
               "pathKey": "repo health",
-              "commandLine": "rdc repo health billing-api@fra-1",
+              "commandLine": "rdc repo health shop@fra-1",
               "ok": true,
-              "summary": "billing-api@fra-1  healthy, 4 containers running"
+              "summary": "shop@fra-1  healthy, 4 containers running"
             },
             {
               "toolCallId": "c5",
               "runId": "run-cve-c5",
               "pathKey": "advisory check",
-              "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1",
               "ok": true,
-              "summary": "billing-api@fra-1  unaffected (fixed image)"
+              "summary": "shop@fra-1  unaffected (fixed image)"
             }
           ],
           "steps": [
@@ -1200,12 +1200,12 @@
                   "toolCallId": "c3",
                   "toolName": "repo_up",
                   "input": {
-                    "ref": "billing-api@fra-1"
+                    "ref": "shop@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c3",
-                  "output": "billing-api@fra-1  started on the fixed image (v2.4.1)"
+                  "output": "shop@fra-1  started on the fixed image (v2.4.1)"
                 }
               ]
             },
@@ -1215,29 +1215,29 @@
                   "toolCallId": "c4",
                   "toolName": "repo_health",
                   "input": {
-                    "ref": "billing-api@fra-1"
+                    "ref": "shop@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c4",
-                  "output": "billing-api@fra-1  healthy, 4 containers running"
+                  "output": "shop@fra-1  healthy, 4 containers running"
                 },
                 {
                   "toolCallId": "c5",
                   "toolName": "advisory_check",
                   "input": {
                     "advisory-id": "RDC-2026-0001",
-                    "refs": ["billing-api@fra-1"]
+                    "refs": ["shop@fra-1"]
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c5",
-                  "output": "billing-api@fra-1  unaffected (fixed image)"
+                  "output": "shop@fra-1  unaffected (fixed image)"
                 }
               ]
             },
             {
-              "textChars": 128
+              "textChars": 121
             }
           ]
         }
@@ -1250,13 +1250,13 @@
       "messages": [
         {
           "role": "user",
-          "text": "Strategy: Fix a copy, then switch billing-api to it",
+          "text": "Strategy: Fix a copy, then switch shop to it",
           "questionAnswer": {
             "toolCallId": "q1",
             "questions": [
               {
                 "header": "Strategy",
-                "question": "How should billing-api get the fix?",
+                "question": "How should shop get the fix?",
                 "options": [
                   {
                     "label": "Test the fix on a copy first",
@@ -1268,12 +1268,12 @@
                     "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
                   },
                   {
-                    "label": "Fix a copy, then switch billing-api to it",
+                    "label": "Fix a copy, then switch shop to it",
                     "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
                   },
                   {
                     "label": "Pause orders, then switch to a fixed copy",
-                    "description": "No orders are lost, but billing-api takes no orders until the switch is done. A maintenance page shows."
+                    "description": "No orders are lost, but shop takes no orders until the switch is done. A maintenance page shows."
                   }
                 ],
                 "approver": true
@@ -1281,7 +1281,7 @@
             ],
             "answers": [
               {
-                "selected": ["Fix a copy, then switch billing-api to it"]
+                "selected": ["Fix a copy, then switch shop to it"]
               }
             ]
           }
@@ -1307,7 +1307,7 @@
                     "recommended": true
                   },
                   {
-                    "label": "The whole plan on billing-api",
+                    "label": "The whole plan on shop",
                     "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
@@ -1340,7 +1340,7 @@
                     "recommended": true
                   },
                   {
-                    "label": "The whole plan on billing-api",
+                    "label": "The whole plan on shop",
                     "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
@@ -1438,9 +1438,9 @@
               "toolCallId": "c2",
               "runId": "run-cve-c2",
               "pathKey": "repo fork",
-              "commandLine": "rdc repo fork billing-api@fra-1 --tag fix",
+              "commandLine": "rdc repo fork shop@fra-1 --tag fix",
               "ok": true,
-              "summary": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+              "summary": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
             }
           ],
           "steps": [
@@ -1451,13 +1451,13 @@
                   "toolCallId": "c2",
                   "toolName": "repo_fork",
                   "input": {
-                    "ref": "billing-api@fra-1",
+                    "ref": "shop@fra-1",
                     "tag": "fix"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c2",
-                  "output": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+                  "output": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
                 }
               ]
             },
@@ -1468,7 +1468,7 @@
                   "toolCallId": "c3",
                   "toolName": "repo_up",
                   "input": {
-                    "ref": "billing-api:fix@fra-1"
+                    "ref": "shop:fix@fra-1"
                   },
                   "outcome": "held",
                   "reason": "Waiting for your approval"
@@ -1481,9 +1481,9 @@
               "pathKey": "repo up",
               "params": {},
               "positionals": {
-                "ref": "billing-api:fix@fra-1"
+                "ref": "shop:fix@fra-1"
               },
-              "commandLine": "rdc repo up billing-api:fix@fra-1",
+              "commandLine": "rdc repo up shop:fix@fra-1",
               "label": "Start the copy on the fixed image"
             }
           ]
@@ -1496,25 +1496,25 @@
               "toolCallId": "c3",
               "runId": "run-cve-c3",
               "pathKey": "repo up",
-              "commandLine": "rdc repo up billing-api:fix@fra-1",
+              "commandLine": "rdc repo up shop:fix@fra-1",
               "ok": true,
-              "summary": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+              "summary": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
             },
             {
               "toolCallId": "c4",
               "runId": "run-cve-c4",
               "pathKey": "repo health",
-              "commandLine": "rdc repo health billing-api:fix@fra-1",
+              "commandLine": "rdc repo health shop:fix@fra-1",
               "ok": true,
-              "summary": "billing-api:fix@fra-1  healthy, 4 containers running"
+              "summary": "shop:fix@fra-1  healthy, 4 containers running"
             },
             {
               "toolCallId": "c5",
               "runId": "run-cve-c5",
               "pathKey": "advisory check",
-              "commandLine": "rdc advisory check RDC-2026-0001 billing-api:fix@fra-1",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop:fix@fra-1",
               "ok": true,
-              "summary": "billing-api:fix@fra-1  unaffected (fixed image)"
+              "summary": "shop:fix@fra-1  unaffected (fixed image)"
             }
           ],
           "steps": [
@@ -1524,12 +1524,12 @@
                   "toolCallId": "c3",
                   "toolName": "repo_up",
                   "input": {
-                    "ref": "billing-api:fix@fra-1"
+                    "ref": "shop:fix@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c3",
-                  "output": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+                  "output": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
                 }
               ]
             },
@@ -1539,24 +1539,24 @@
                   "toolCallId": "c4",
                   "toolName": "repo_health",
                   "input": {
-                    "ref": "billing-api:fix@fra-1"
+                    "ref": "shop:fix@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c4",
-                  "output": "billing-api:fix@fra-1  healthy, 4 containers running"
+                  "output": "shop:fix@fra-1  healthy, 4 containers running"
                 },
                 {
                   "toolCallId": "c5",
                   "toolName": "advisory_check",
                   "input": {
                     "advisory-id": "RDC-2026-0001",
-                    "refs": ["billing-api:fix@fra-1"]
+                    "refs": ["shop:fix@fra-1"]
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c5",
-                  "output": "billing-api:fix@fra-1  unaffected (fixed image)"
+                  "output": "shop:fix@fra-1  unaffected (fixed image)"
                 }
               ]
             },
@@ -1567,10 +1567,10 @@
         },
         {
           "role": "assistant",
-          "text": "Switching billing-api to the copy leaves out orders placed since 14:02.",
+          "text": "Switching shop to the copy leaves out orders placed since 14:02.",
           "steps": [
             {
-              "textChars": 71
+              "textChars": 64
             }
           ],
           "question": {
@@ -1578,7 +1578,7 @@
             "questions": [
               {
                 "header": "Data loss",
-                "question": "Switching to the copy leaves out orders placed on billing-api after 14:02. Pause orders first?",
+                "question": "Switching to the copy leaves out orders placed on shop after 14:02. Pause orders first?",
                 "options": [
                   {
                     "label": "Switch now, accept the loss",
@@ -1592,7 +1592,7 @@
                   },
                   {
                     "label": "Stop here",
-                    "description": "billing-api is not changed."
+                    "description": "shop is not changed."
                   }
                 ],
                 "approver": true
@@ -1608,7 +1608,7 @@
             "questions": [
               {
                 "header": "Data loss",
-                "question": "Switching to the copy leaves out orders placed on billing-api after 14:02. Pause orders first?",
+                "question": "Switching to the copy leaves out orders placed on shop after 14:02. Pause orders first?",
                 "options": [
                   {
                     "label": "Switch now, accept the loss",
@@ -1622,7 +1622,7 @@
                   },
                   {
                     "label": "Stop here",
-                    "description": "billing-api is not changed."
+                    "description": "shop is not changed."
                   }
                 ],
                 "approver": true
@@ -1637,16 +1637,16 @@
         },
         {
           "role": "assistant",
-          "text": "Switching billing-api to the copy changes the live app, so it needs your passkey.",
+          "text": "Switching shop to the copy changes the live app, so it needs your passkey.",
           "steps": [
             {
-              "textChars": 81,
+              "textChars": 74,
               "calls": [
                 {
                   "toolCallId": "c6",
                   "toolName": "repo_promote",
                   "input": {
-                    "fork-ref": "billing-api:fix@fra-1"
+                    "fork-ref": "shop:fix@fra-1"
                   },
                   "outcome": "held",
                   "reason": "Waiting for your passkey"
@@ -1659,32 +1659,32 @@
               "pathKey": "repo promote",
               "params": {},
               "positionals": {
-                "fork-ref": "billing-api:fix@fra-1"
+                "fork-ref": "shop:fix@fra-1"
               },
-              "commandLine": "rdc repo promote billing-api:fix@fra-1",
-              "label": "Switch billing-api to the copy with the fix"
+              "commandLine": "rdc repo promote shop:fix@fra-1",
+              "label": "Switch shop to the copy with the fix"
             }
           ]
         },
         {
           "role": "assistant",
-          "text": "billing-api now runs the copy with the fix. Orders placed after 14:02 stay only in the kept old copy.",
+          "text": "shop now runs the copy with the fix. Orders placed after 14:02 stay only in the kept old copy.",
           "runs": [
             {
               "toolCallId": "c6",
               "runId": "run-cve-c6",
               "pathKey": "repo promote",
-              "commandLine": "rdc repo promote billing-api:fix@fra-1",
+              "commandLine": "rdc repo promote shop:fix@fra-1",
               "ok": true,
-              "summary": "billing-api:fix promoted to billing-api@fra-1; old data kept as a backup fork"
+              "summary": "shop:fix promoted to shop@fra-1; old data kept as a backup fork"
             },
             {
               "toolCallId": "c7",
               "runId": "run-cve-c7",
               "pathKey": "advisory check",
-              "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1",
               "ok": true,
-              "summary": "billing-api@fra-1  unaffected (fixed image)"
+              "summary": "shop@fra-1  unaffected (fixed image)"
             }
           ],
           "steps": [
@@ -1694,12 +1694,12 @@
                   "toolCallId": "c6",
                   "toolName": "repo_promote",
                   "input": {
-                    "fork-ref": "billing-api:fix@fra-1"
+                    "fork-ref": "shop:fix@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c6",
-                  "output": "billing-api:fix promoted to billing-api@fra-1; old data kept as a backup fork"
+                  "output": "shop:fix promoted to shop@fra-1; old data kept as a backup fork"
                 }
               ]
             },
@@ -1710,24 +1710,24 @@
                   "toolName": "advisory_check",
                   "input": {
                     "advisory-id": "RDC-2026-0001",
-                    "refs": ["billing-api@fra-1"]
+                    "refs": ["shop@fra-1"]
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c7",
-                  "output": "billing-api@fra-1  unaffected (fixed image)"
+                  "output": "shop@fra-1  unaffected (fixed image)"
                 }
               ]
             },
             {
-              "textChars": 101
+              "textChars": 94
             }
           ]
         }
       ]
     },
     "pause-and-promote": {
-      "result": "Orders paused, none lost. billing-api runs the copy with the fix.",
+      "result": "Orders paused, none lost. shop runs the copy with the fix.",
       "family": "traffic",
       "fixture": "repo-promote",
       "messages": [
@@ -1739,7 +1739,7 @@
             "questions": [
               {
                 "header": "Strategy",
-                "question": "How should billing-api get the fix?",
+                "question": "How should shop get the fix?",
                 "options": [
                   {
                     "label": "Test the fix on a copy first",
@@ -1751,12 +1751,12 @@
                     "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
                   },
                   {
-                    "label": "Fix a copy, then switch billing-api to it",
+                    "label": "Fix a copy, then switch shop to it",
                     "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
                   },
                   {
                     "label": "Pause orders, then switch to a fixed copy",
-                    "description": "No orders are lost, but billing-api takes no orders until the switch is done. A maintenance page shows."
+                    "description": "No orders are lost, but shop takes no orders until the switch is done. A maintenance page shows."
                   }
                 ],
                 "approver": true
@@ -1790,7 +1790,7 @@
                     "recommended": true
                   },
                   {
-                    "label": "The whole plan on billing-api",
+                    "label": "The whole plan on shop",
                     "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
@@ -1809,7 +1809,7 @@
         },
         {
           "role": "user",
-          "text": "Approval scope: The whole plan on billing-api",
+          "text": "Approval scope: The whole plan on shop",
           "questionAnswer": {
             "toolCallId": "q2",
             "questions": [
@@ -1823,7 +1823,7 @@
                     "recommended": true
                   },
                   {
-                    "label": "The whole plan on billing-api",
+                    "label": "The whole plan on shop",
                     "description": "One passkey covers every step of this fix that cannot lose data."
                   },
                   {
@@ -1840,7 +1840,7 @@
             ],
             "answers": [
               {
-                "selected": ["The whole plan on billing-api"]
+                "selected": ["The whole plan on shop"]
               }
             ]
           }
@@ -1924,7 +1924,7 @@
                   "toolCallId": "c2",
                   "toolName": "repo_freeze",
                   "input": {
-                    "ref": "billing-api@fra-1",
+                    "ref": "shop@fra-1",
                     "maintenance-page": true
                   },
                   "outcome": "held",
@@ -1940,56 +1940,56 @@
                 "maintenance-page": true
               },
               "positionals": {
-                "ref": "billing-api@fra-1"
+                "ref": "shop@fra-1"
               },
-              "commandLine": "rdc repo freeze billing-api@fra-1 --maintenance-page",
-              "label": "Pause orders on billing-api behind a maintenance page"
+              "commandLine": "rdc repo freeze shop@fra-1 --maintenance-page",
+              "label": "Pause orders on shop behind a maintenance page"
             }
           ]
         },
         {
           "role": "assistant",
-          "text": "billing-api shows a maintenance page while a final copy gets the fix.",
+          "text": "shop shows a maintenance page while a final copy gets the fix.",
           "runs": [
             {
               "toolCallId": "c2",
               "runId": "run-cve-c2",
               "pathKey": "repo freeze",
-              "commandLine": "rdc repo freeze billing-api@fra-1 --maintenance-page",
+              "commandLine": "rdc repo freeze shop@fra-1 --maintenance-page",
               "ok": true,
-              "summary": "billing-api@fra-1  frozen, maintenance page on (self-thaw in 30m)"
+              "summary": "shop@fra-1  frozen, maintenance page on (self-thaw in 30m)"
             },
             {
               "toolCallId": "c3",
               "runId": "run-cve-c3",
               "pathKey": "repo fork",
-              "commandLine": "rdc repo fork billing-api@fra-1 --tag fix",
+              "commandLine": "rdc repo fork shop@fra-1 --tag fix",
               "ok": true,
-              "summary": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+              "summary": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
             },
             {
               "toolCallId": "c4",
               "runId": "run-cve-c4",
               "pathKey": "repo up",
-              "commandLine": "rdc repo up billing-api:fix@fra-1",
+              "commandLine": "rdc repo up shop:fix@fra-1",
               "ok": true,
-              "summary": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+              "summary": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
             },
             {
               "toolCallId": "c5",
               "runId": "run-cve-c5",
               "pathKey": "repo health",
-              "commandLine": "rdc repo health billing-api:fix@fra-1",
+              "commandLine": "rdc repo health shop:fix@fra-1",
               "ok": true,
-              "summary": "billing-api:fix@fra-1  healthy, 4 containers running"
+              "summary": "shop:fix@fra-1  healthy, 4 containers running"
             },
             {
               "toolCallId": "c6",
               "runId": "run-cve-c6",
               "pathKey": "advisory check",
-              "commandLine": "rdc advisory check RDC-2026-0001 billing-api:fix@fra-1",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop:fix@fra-1",
               "ok": true,
-              "summary": "billing-api:fix@fra-1  unaffected (fixed image)"
+              "summary": "shop:fix@fra-1  unaffected (fixed image)"
             }
           ],
           "steps": [
@@ -1999,41 +1999,41 @@
                   "toolCallId": "c2",
                   "toolName": "repo_freeze",
                   "input": {
-                    "ref": "billing-api@fra-1",
+                    "ref": "shop@fra-1",
                     "maintenance-page": true
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c2",
-                  "output": "billing-api@fra-1  frozen, maintenance page on (self-thaw in 30m)"
+                  "output": "shop@fra-1  frozen, maintenance page on (self-thaw in 30m)"
                 }
               ]
             },
             {
-              "textChars": 69,
+              "textChars": 62,
               "calls": [
                 {
                   "toolCallId": "c3",
                   "toolName": "repo_fork",
                   "input": {
-                    "ref": "billing-api@fra-1",
+                    "ref": "shop@fra-1",
                     "tag": "fix"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c3",
-                  "output": "forked billing-api@fra-1 -> billing-api:fix (registry-only egress, no stored secrets)"
+                  "output": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
                 },
                 {
                   "toolCallId": "c4",
                   "toolName": "repo_up",
                   "input": {
-                    "ref": "billing-api:fix@fra-1"
+                    "ref": "shop:fix@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c4",
-                  "output": "billing-api:fix@fra-1  started on the fixed image (v2.4.1)"
+                  "output": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
                 }
               ]
             },
@@ -2043,24 +2043,24 @@
                   "toolCallId": "c5",
                   "toolName": "repo_health",
                   "input": {
-                    "ref": "billing-api:fix@fra-1"
+                    "ref": "shop:fix@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c5",
-                  "output": "billing-api:fix@fra-1  healthy, 4 containers running"
+                  "output": "shop:fix@fra-1  healthy, 4 containers running"
                 },
                 {
                   "toolCallId": "c6",
                   "toolName": "advisory_check",
                   "input": {
                     "advisory-id": "RDC-2026-0001",
-                    "refs": ["billing-api:fix@fra-1"]
+                    "refs": ["shop:fix@fra-1"]
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c6",
-                  "output": "billing-api:fix@fra-1  unaffected (fixed image)"
+                  "output": "shop:fix@fra-1  unaffected (fixed image)"
                 }
               ]
             }
@@ -2068,47 +2068,47 @@
         },
         {
           "role": "assistant",
-          "text": "The copy is not exposed, so billing-api switches to it. Orders open again, and the old data is kept as a copy.",
+          "text": "The copy is not exposed, so shop switches to it. Orders open again, and the old data is kept as a copy.",
           "runs": [
             {
               "toolCallId": "c7",
               "runId": "run-cve-c7",
               "pathKey": "repo promote",
-              "commandLine": "rdc repo promote billing-api:fix@fra-1",
+              "commandLine": "rdc repo promote shop:fix@fra-1",
               "ok": true,
-              "summary": "billing-api:fix promoted to billing-api@fra-1; old data kept as a backup fork"
+              "summary": "shop:fix promoted to shop@fra-1; old data kept as a backup fork"
             },
             {
               "toolCallId": "c8",
               "runId": "run-cve-c8",
               "pathKey": "repo thaw",
-              "commandLine": "rdc repo thaw billing-api@fra-1",
+              "commandLine": "rdc repo thaw shop@fra-1",
               "ok": true,
-              "summary": "billing-api@fra-1  thawed, routes restored"
+              "summary": "shop@fra-1  thawed, routes restored"
             },
             {
               "toolCallId": "c9",
               "runId": "run-cve-c9",
               "pathKey": "advisory check",
-              "commandLine": "rdc advisory check RDC-2026-0001 billing-api@fra-1",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1",
               "ok": true,
-              "summary": "billing-api@fra-1  unaffected (fixed image)"
+              "summary": "shop@fra-1  unaffected (fixed image)"
             }
           ],
           "steps": [
             {
-              "textChars": 56,
+              "textChars": 49,
               "calls": [
                 {
                   "toolCallId": "c7",
                   "toolName": "repo_promote",
                   "input": {
-                    "fork-ref": "billing-api:fix@fra-1"
+                    "fork-ref": "shop:fix@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c7",
-                  "output": "billing-api:fix promoted to billing-api@fra-1; old data kept as a backup fork"
+                  "output": "shop:fix promoted to shop@fra-1; old data kept as a backup fork"
                 }
               ]
             },
@@ -2118,24 +2118,24 @@
                   "toolCallId": "c8",
                   "toolName": "repo_thaw",
                   "input": {
-                    "ref": "billing-api@fra-1"
+                    "ref": "shop@fra-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c8",
-                  "output": "billing-api@fra-1  thawed, routes restored"
+                  "output": "shop@fra-1  thawed, routes restored"
                 },
                 {
                   "toolCallId": "c9",
                   "toolName": "advisory_check",
                   "input": {
                     "advisory-id": "RDC-2026-0001",
-                    "refs": ["billing-api@fra-1"]
+                    "refs": ["shop@fra-1"]
                   },
                   "outcome": "ok",
                   "exitCode": 0,
                   "handle": "run-cve-c9",
-                  "output": "billing-api@fra-1  unaffected (fixed image)"
+                  "output": "shop@fra-1  unaffected (fixed image)"
                 }
               ]
             },
@@ -2147,7 +2147,7 @@
       ]
     },
     "skip": {
-      "result": "Skipped with a reason. Nothing changed, billing-api stays exposed.",
+      "result": "Skipped with a reason. Nothing changed, shop stays exposed.",
       "family": null,
       "fixture": null,
       "messages": [
@@ -2159,7 +2159,7 @@
             "questions": [
               {
                 "header": "Strategy",
-                "question": "How should billing-api get the fix?",
+                "question": "How should shop get the fix?",
                 "options": [
                   {
                     "label": "Test the fix on a copy first",
@@ -2171,12 +2171,12 @@
                     "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
                   },
                   {
-                    "label": "Fix a copy, then switch billing-api to it",
+                    "label": "Fix a copy, then switch shop to it",
                     "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
                   },
                   {
                     "label": "Pause orders, then switch to a fixed copy",
-                    "description": "No orders are lost, but billing-api takes no orders until the switch is done. A maintenance page shows."
+                    "description": "No orders are lost, but shop takes no orders until the switch is done. A maintenance page shows."
                   }
                 ],
                 "approver": true
@@ -2192,10 +2192,10 @@
         },
         {
           "role": "assistant",
-          "text": "Skipped with your reason, and nothing was changed. billing-api stays exposed until it gets the fix.",
+          "text": "Skipped with your reason, and nothing was changed. shop stays exposed until it gets the fix.",
           "steps": [
             {
-              "textChars": 99
+              "textChars": 92
             }
           ]
         }

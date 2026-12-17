@@ -5,8 +5,8 @@
  * once; the same page loads, then only the copy is upgraded, takes a test order, and has its email and card
  * charge blocked, while the left window keeps taking orders. The pure parts: fork-windows.ts.
  *
- * Reusable: the home Fork tab drives `step` from its chat (TabChatDemo.tsx); the environment-cloning pilot page
- * can drive it from its own control. Renders inside a `.rdui` root (the fork tone `--run-fork` and the portal's
+ * Reusable: the home Fork tab drives `step` from its chat (TabChatDemo.tsx); another page can drive it from its
+ * own control. Renders inside a `.rdui` root (the fork tone `--run-fork` and the portal's
  * surfaces). An illustration: the windows are one `role="img"` with a summary label, the note under them is text.
  * Motion (the address morph, the page load, the live shop's orders) runs only while `playing`; otherwise, and
  * under prefers-reduced-motion, each step shows its settled picture.

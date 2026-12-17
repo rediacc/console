@@ -17,7 +17,7 @@ const fixture: ScenarioTranscript = {
     transcriptSha256: 'a'.repeat(64),
   },
   messages: [
-    { role: 'user', text: 'Back up the mail repo <now>' },
+    { role: 'user', text: 'Back up the files repo <now>' },
     {
       role: 'assistant',
       text: 'Which machine?',

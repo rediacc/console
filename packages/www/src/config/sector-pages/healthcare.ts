@@ -28,13 +28,13 @@ export const healthcare: SectorPageConfig = {
   // Each Veeam cell cites Veeam's own user guide (pages.sectorPages.healthcare.references 6-8). Veeam wins the rows
   // on Windows and virtual machines and on storage-locked backup files; Rediacc's column is the catalog's last value.
   competitors: ['Veeam'],
-  // The restore drill on hosp-1: last night's backup of ehr restored beside the live ehr as ehr-drill, health-gated,
-  // then a health read of the live ehr.
+  // The restore drill on hosp-1: last night's backup of patients restored beside the live repo as patients-drill,
+  // health-gated, then a health read of the live patients repo.
   template: {
     hero: {
       kind: 'chat',
       chat: 'healthcare',
-      recent: { key: 'ehrDrill', en: 'Restore ehr beside the live system' },
+      recent: { key: 'patientsDrill', en: 'Restore patients beside the live system' },
     },
   },
   worry: {

@@ -35,7 +35,7 @@ const pictures: Record<string, Record<string, RowPicture>> = {
       kind: 'run',
       family: 'cow-clone',
       fixture: 'repo-fork',
-      data: { parent: 'billing-api' },
+      data: { parent: 'gitlab' },
     },
     unworded: { kind: 'diagram', key: 'noWords' },
   },
@@ -79,7 +79,7 @@ describe('resolveRows', () => {
     });
     expect(third.picture).toEqual({
       kind: 'run',
-      still: { family: 'cow-clone', fixture: 'repo-fork', data: { parent: 'billing-api' } },
+      still: { family: 'cow-clone', fixture: 'repo-fork', data: { parent: 'gitlab' } },
     });
   });
 

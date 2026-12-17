@@ -1692,7 +1692,7 @@
               "title": "운영",
               "description": "JSON 출력을 내는 명령으로 점검, 포크, 복원을 해요. 프로덕션 변경 같은 위험한 단계는 사람의 패스키(비밀번호를 대신하는 기기 로그인)를 기다려요.",
               "icon": "shield",
-              "command": "rdc repo fork billing-api --tag fix --up -o json"
+              "command": "rdc repo fork shop --tag fix --up -o json"
             }
           ],
           "title": "AI가 관리하는 인프라, 3가지 단계"
@@ -2224,7 +2224,7 @@
       },
       "forDevops": {
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork nextcloud --tag upgrade --up",
           "secondary": "포크 튜토리얼 읽기",
           "description": "CLI를 설치하고 무료 계정에서 첫 환경을 복제해 보세요.",
           "primaryCta": "무료 계정 만들기",
@@ -2347,13 +2347,13 @@
               "title": "복제",
               "description": "명령 하나로 프로덕션을 복사해요. 사본은 데이터를 복제하지 않고 원본의 디스크 블록을 가리켜요(btrfs copy-on-write). 그래서 앱, 데이터베이스, 설정이 함께 따라와요.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork nextcloud --tag upgrade --up"
             },
             {
               "title": "작업",
               "description": "사본에서 셸을 열고 프로덕션 데이터로 작업하세요. 사본이 바뀌는 동안에도 원본은 계속 서비스해요.",
               "icon": "code",
-              "command": "rdc term connect billing-api:upgrade"
+              "command": "rdc term connect nextcloud:upgrade"
             },
             {
               "title": "복구",
@@ -2382,7 +2382,7 @@
           "timeline": {
             "newLabel": "Rediacc 사용 시",
             "newSteps": [
-              "rdc repo fork billing-api --tag upgrade",
+              "rdc repo fork nextcloud --tag upgrade",
               "2 GB 저장소 기준 약 12초",
               "완료"
             ],
@@ -4277,19 +4277,19 @@
               "title": "시스템마다 잠금",
               "description": "임상 시스템 하나가 저장소 하나예요. 컨테이너, 데이터, 설정을 담은 디스크 이미지 하나를 표준 Linux 디스크 암호화인 LUKS로 암호화해요. 키는 그 시스템 전용으로 만들어지고 사용자의 config에 남아요.",
               "icon": "lock",
-              "command": "rdc repo create ehr -m hosp-1 --size 100G"
+              "command": "rdc repo create patients -m hosp-1 --size 100G"
             },
             {
               "title": "백업 보호",
               "description": "백업은 Rediacc가 보유하지 않는 키로 암호화된 데이터만 업로드해요. 호스팅 저장소와 병원 소유 버킷처럼 둘 이상의 저장소로 보낼 수 있고, 각각 별도의 복구 지점이 돼요.",
               "icon": "shield",
-              "command": "rdc backup snapshot ehr"
+              "command": "rdc backup snapshot patients"
             },
             {
               "title": "복원 연습",
               "description": "어젯밤 백업을 라이브 시스템 옆에 별도의 사본으로 복원하고, 정상적으로 올라오는지 점검해요. 병동은 원본에서 계속 일해요.",
               "icon": "refresh",
-              "command": "rdc backup restore ehr@hosp-1 -m hosp-1 --as ehr-drill --at 2026-12-14T02:00Z --up"
+              "command": "rdc backup restore patients@hosp-1 -m hosp-1 --as patients-drill --at 2026-12-14T02:00Z --up"
             }
           ]
         },
@@ -5206,7 +5206,7 @@
       "backupVerification": {
         "blurb": "필요해지기 전에 백업이 복원되는지 증명하세요",
         "bottomCta": {
-          "command": "rdc backup verify billing-api --restore-test",
+          "command": "rdc backup verify accounting --restore-test",
           "description": "첫 백업을 검증하세요. 무료 계정을 만들어 보세요.",
           "primaryCta": "무료 계정 만들기",
           "title": "다음 백업이 열리는지 증명하세요"
@@ -5254,13 +5254,13 @@
               "title": "백업",
               "description": "바뀐 부분만 업로드되고, 백업 저장소(호스팅 저장소 또는 직접 등록한 버킷)에는 암호화된 데이터만 보여요.",
               "icon": "download",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot accounting"
             },
             {
               "title": "검증",
               "description": "실행할 때마다 업로드한 조각 중 일부를 무작위로 점검하고, 매일 한 번 저장소 하나를 순서대로 전체 검증해요. 명령줄에서 실행하는 테스트 복원은 백업을 임시 이름으로 되살려 원본과 비교해요.",
               "icon": "check-circle",
-              "command": "rdc backup verify billing-api --restore-test"
+              "command": "rdc backup verify accounting --restore-test"
             },
             {
               "title": "알림",
@@ -5711,13 +5711,13 @@
               "title": "복사 + 테스트",
               "description": "더 깊이 테스트하려면 운영 중인 앱을 저장된 시크릿 없이 시작하고 컨테이너 레지스트리에만 접근하는 사본으로 포크하세요. 아무 스캐너나 그쪽으로 향하게 한 다음 사본을 삭제하세요.",
               "icon": "copy",
-              "command": "rdc repo fork mail --tag scan --up"
+              "command": "rdc repo fork website --tag scan --up"
             },
             {
               "title": "판정",
               "description": "컨테이너마다 판정이 나와요. 노출됨, 취약하지만 도달 불가, 영향 없음, 알 수 없음(읽지 못함) 중 하나예요. 버전, 설정, 노출 여부를 읽기만 하는 프로브를 실행하기 전에 권고의 서명을 먼저 확인해요. 수정한 뒤 사본에서 점검을 다시 실행하면 판정이 바뀌는 걸 볼 수 있어요.",
               "icon": "clipboard-check",
-              "command": "rdc advisory check RDC-2026-0001 mail:scan"
+              "command": "rdc advisory check RDC-2026-0001 website:scan"
             }
           ],
           "title": "권고가 나올 때마다 점검을 실행하세요"
@@ -5883,7 +5883,7 @@
               "title": "키 보관",
               "description": "저장소의 키는 저장소를 만들 때 고객 쪽에서 생성되어 고객의 설정에 보관되며, Rediacc의 서버는 키를 갖고 있지 않아요. 자동 시작을 켜면 재부팅 뒤에 저장소가 시작될 수 있도록 키 파일도 그 서버에 남아요. 포털에서 각 설정을 열 수 있는 사람을 확인할 수 있어요.",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "증명",
@@ -6041,7 +6041,7 @@
       "encryption": {
         "blurb": "저장소마다 고유한 키로 잠가요",
         "bottomCta": {
-          "command": "rdc repo create billing-api -m fra-1 --size 10G",
+          "command": "rdc repo create files -m fra-1 --size 10G",
           "primaryCta": "무료 계정 만들기",
           "description": "첫 저장소와 그 키를 만드세요. 무료 계정을 만드세요.",
           "title": "고유한 키가 있는 저장소를 만드세요"
@@ -6102,19 +6102,19 @@
               "title": "만들기",
               "description": "저장소를 만들면 저장소 전용 무작위 키가 만들어져 사용자의 설정에 보관돼요. 포크는 부모 저장소의 키를 공유해요. 설정 사본을 안전한 곳에 보관하세요. 잃어버린 키는 복구할 수 없고, 데이터도 복구할 수 없어요.",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "암호화",
               "description": "저장소는 표준 Linux 디스크 암호화인 LUKS로 암호화된 디스크 이미지이고, 백업은 암호문으로 나가요. 한 가지 예외가 있어요. 여러 머신에 걸친 스토리지 시스템인 Ceph에서는 스토리지 계층에서 이 디스크 암호화를 쓰지 않아요.",
               "icon": "lock",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot files"
             },
             {
               "title": "제어",
               "description": "Rediacc의 서버는 키를 갖고 있지 않아요. 자동 시작을 켜면 재부팅 뒤에 저장소가 시작될 수 있도록 키 파일이 사용자의 머신에 남고, 그곳의 root 권한이 있는 사람은 열 수 있어요. 자동 시작을 끄면 파일이 삭제돼요.",
               "icon": "eye-off",
-              "command": "rdc repo admin autostart disable billing-api"
+              "command": "rdc repo admin autostart disable files"
             }
           ],
           "title": "만들고, 잠그고, 키는 직접 보관하세요."
@@ -6309,7 +6309,7 @@
       "environmentCloning": {
         "blurb": "프로덕션을 몇 초 만에 복제하세요",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork gitlab --tag upgrade --up",
           "description": "첫 앱을 몇 초 만에 복제하세요. 무료 계정을 만드세요.",
           "primaryCta": "무료 계정 만들기",
           "title": "개발자에게 시간을 돌려주세요"
@@ -6358,19 +6358,19 @@
               "title": "실행",
               "description": "개발자가 명령 하나를 실행해요. 요청 티켓은 필요 없어요. 위험한 단계만 패스키, 즉 딱 한 명령을 승인하는 기기 로그인을 기다려요.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork gitlab --tag upgrade --up"
             },
             {
               "title": "복사",
               "description": "프로덕션의 사본이 시작돼요. 복사한 순간과 같은 앱, 설정, 데이터예요. 원본은 계속 서비스를 이어 가고, 명령 하나로 사본의 상태를 볼 수 있어요.",
               "icon": "copy",
-              "command": "rdc repo status billing-api:upgrade"
+              "command": "rdc repo status gitlab:upgrade"
             },
             {
               "title": "작업",
               "description": "사본에서 작업하고 테스트가 끝나면 삭제하세요. 프로덕션은 바뀌지 않아요.",
               "icon": "code",
-              "command": "rdc repo delete billing-api:upgrade"
+              "command": "rdc repo delete gitlab:upgrade"
             }
           ],
           "title": "명령 하나로 약 12초 만에 실행 중인 사본이 생겨요"
@@ -6499,7 +6499,7 @@
           ]
         },
         "mechanism": {
-          "note": "billing-api의 사본은 암호화된 디스크 이미지의 쓰기 시 복사(copy-on-write) 사본이에요. 원본과 같은 블록을 가리키고, 사본이 바꾼 부분만 새 공간을 차지해요. 녹화된 튜토리얼에서는 2 GB 저장소의 데이터가 64 ms 만에 복사됐고, 명령을 실행한 지 약 12초 뒤에 사본이 서비스를 시작했으며 대부분은 앱 자체의 시작 시간이었어요."
+          "note": "gitlab의 사본은 암호화된 디스크 이미지의 쓰기 시 복사(copy-on-write) 사본이에요. 원본과 같은 블록을 가리키고, 사본이 바꾼 부분만 새 공간을 차지해요. 녹화된 튜토리얼에서는 2 GB 저장소의 데이터가 64 ms 만에 복사됐고, 명령을 실행한 지 약 12초 뒤에 사본이 서비스를 시작했으며 대부분은 앱 자체의 시작 시간이었어요."
         },
         "rows": {
           "fork": {
@@ -6813,7 +6813,7 @@
               "title": "백업",
               "description": "백업할 때마다 디스크에서 바뀐 4 MiB 조각만 업로드하며, 조각은 떠나기 전에 암호화돼요. 머신은 백업을 추가할 수 있지만 삭제하거나 덮어쓸 수는 없어요.",
               "icon": "download",
-              "command": "rdc backup snapshot my-app"
+              "command": "rdc backup snapshot shop"
             },
             {
               "title": "대기",
@@ -6825,7 +6825,7 @@
               "title": "복구",
               "description": "백업 지점은 그대로 남아 있어요. 머신 밖에 저장되므로 머신이 고장 나도 함께 사라지지 않고, 복원하면 앱 전체와 데이터가 어느 서버에서든 새 사본으로 돌아오고 앱이 시작돼요.",
               "icon": "refresh",
-              "command": "rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --up"
+              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
           ],
           "title": "생성만 가능한 업로드. 지연되는 삭제."
@@ -7174,7 +7174,7 @@
       "instantRecovery": {
         "blurb": "최신 백업에서 설정 전체를 되살리세요",
         "bottomCta": {
-          "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+          "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
           "description": "첫 설정을 복원하세요. 무료 계정을 만드세요.",
           "primaryCta": "무료 계정 만들기",
           "title": "파일만이 아니라 앱 전체를 되살리세요"
@@ -7216,19 +7216,19 @@
             {
               "title": "복원",
               "description": "복원하면 저장소 전체, 즉 컨테이너, 데이터, 설정의 최신 스냅숏이 고유한 이름의 새 사본으로 돌아와요. 고장 난 사본 옆이나 다른 머신에 만들 수 있어요.",
-              "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+              "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
               "icon": "clock"
             },
             {
               "title": "점검",
               "description": "복원은 사본을 시작하고, 모든 서비스가 상태 점검을 통과할 때까지 기다린 뒤에 완료를 알려요. 명령 하나로 언제든 상태를 다시 확인할 수 있어요.",
-              "command": "rdc repo health billing-api-restored@ams-1",
+              "command": "rdc repo health accounting-restored@ams-1",
               "icon": "refresh"
             },
             {
               "title": "정리",
               "description": "고장 난 저장소는 제거하기 전까지 남아 있어요. 복원한 사본이 서비스를 시작하면 삭제하세요.",
-              "command": "rdc repo delete billing-api@ams-1",
+              "command": "rdc repo delete accounting@ams-1",
               "icon": "check-circle"
             }
           ],
@@ -7390,7 +7390,7 @@
       "integrations": {
         "blurb": "CI 실행마다 프로덕션을 포크하세요",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pr-482 --up",
+          "command": "rdc repo fork app --tag pr-482 --up",
           "description": "첫 파이프라인에서 프로덕션을 포크하세요. 무료 계정을 만드세요.",
           "primaryCta": "무료 계정 만들기",
           "title": "다음 파이프라인 실행에서 프로덕션을 포크하세요"
@@ -7425,13 +7425,13 @@
               "title": "연결"
             },
             {
-              "command": "rdc repo fork shop --tag pr-482 --up",
+              "command": "rdc repo fork app --tag pr-482 --up",
               "description": "작업이 프로덕션을 실행 중인 사본으로 포크하고, 테스트는 사본의 고유 주소로 접근해요. 사본은 저장소에 저장된 시크릿 없이 시작하지만, 이미지나 볼륨에 들어 있는 자격 증명은 함께 따라와요.",
               "icon": "bolt",
               "title": "포크"
             },
             {
-              "command": "rdc repo health shop:pr-482",
+              "command": "rdc repo health app:pr-482",
               "description": "상태 점검은 종료 코드로 사본의 상태를 알려요. 삭제는 항상 실행되는 단계에 넣어서 테스트가 실패해도 사본이 사라지게 하세요.",
               "icon": "check-circle",
               "title": "테스트하고 정리"
@@ -7765,7 +7765,7 @@
       "migrationSafety": {
         "blurb": "데이터 노출 없이 마이그레이션하세요",
         "bottomCta": {
-          "command": "rdc repo migrate billing-api@fra-1 --to hel-1",
+          "command": "rdc repo migrate accounting@fra-1 --to hel-1",
           "description": "잠금 상태 마이그레이션이 기본으로 들어 있어요. 무료 계정을 만드세요.",
           "primaryCta": "무료 계정 만들기",
           "title": "잠금을 풀지 않고 첫 앱을 옮기세요"
@@ -7813,19 +7813,19 @@
               "title": "패킹",
               "description": "암호화된 이미지는 그대로 옮겨지고 키는 내 설정에 남아요. 명령 하나로 이동 전에 저장소가 어디에서 실행되는지, 크기는 얼마인지 볼 수 있어요.",
               "icon": "package",
-              "command": "rdc repo status billing-api@fra-1"
+              "command": "rdc repo status accounting@fra-1"
             },
             {
               "title": "이동",
               "description": "다른 서버, 클라우드, 제공업체로 보내세요. 이미지는 표준 Linux 디스크 암호화인 LUKS2로 암호화된 상태를 유지하며, 전송을 위해 잠금을 풀지 않아요.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate billing-api@fra-1 --to hel-1"
+              "command": "rdc repo migrate accounting@fra-1 --to hel-1"
             },
             {
               "title": "검증",
               "description": "전환 전에 무언가 실패하면 원본은 모든 데이터와 함께 그대로 남아요. 기존 사본은 새 서버가 시작된 뒤에야 삭제되고, 명령 하나로 옮긴 앱의 상태를 점검할 수 있어요.",
               "icon": "check-circle",
-              "command": "rdc repo health billing-api@hel-1"
+              "command": "rdc repo health accounting@hel-1"
             }
           ],
           "title": "암호화된 블록으로 옮기고, 대상이 실행될 때까지 원본을 유지해요"
@@ -7970,7 +7970,7 @@
       "productionParity": {
         "blurb": "실행 중인 프로덕션 사본에서 디버깅하세요",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag debug --up",
+          "command": "rdc repo fork app --tag debug --up",
           "description": "첫날부터 프로덕션과 똑같이 맞추세요. 무료 계정을 만드세요.",
           "primaryCta": "무료 계정 만들기",
           "title": "프로덕션 사본에서 디버깅하세요"
@@ -8019,13 +8019,13 @@
               "title": "클론",
               "description": "프로덕션 사본에서 시작하세요. 이미지, 설정, 데이터가 모두 같아요. 사본은 무언가 바뀌기 전까지 원본과 디스크 공간을 공유해요.",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag debug --up"
+              "command": "rdc repo fork app --tag debug --up"
             },
             {
               "title": "개발",
               "description": "사본에서 셸을 열고 실제 프로덕션 데이터로 빌드하고 테스트하세요. 설정, 파일, 행은 사본을 만든 순간 프로덕션이 가지고 있던 그대로예요.",
               "icon": "terminal",
-              "command": "rdc term connect billing-api:debug"
+              "command": "rdc term connect app:debug"
             },
             {
               "title": "배포",
@@ -8487,7 +8487,7 @@
               "title": "감사",
               "description": "아무것도 삭제하기 전에 규칙이 무엇을 남기고 무엇을 버리는지 확인하세요.",
               "icon": "clipboard-check",
-              "command": "rdc backup retention preview mail"
+              "command": "rdc backup retention preview accounting"
             }
           ],
           "title": "규칙을 정하고 정리를 미리 확인하세요"
@@ -8648,7 +8648,7 @@
       "safeOsTesting": {
         "blurb": "운영 중인 환경의 사본에서 업데이트를 테스트해요",
         "bottomCta": {
-          "command": "rdc repo fork mail --tag patch-test --up",
+          "command": "rdc repo fork website --tag patch-test --up",
           "description": "복사하고, 업데이트하고, 확인한 뒤 적용하세요. 무료 계정을 만드세요.",
           "primaryCta": "무료 계정 만들기",
           "title": "다음 업데이트는 사본에서 먼저 해 보세요"
@@ -8685,19 +8685,19 @@
               "title": "복사",
               "description": "명령 하나로 운영 중인 앱과 데이터, 설정을 별도의 사본으로 복사해요.",
               "icon": "terminal",
-              "command": "rdc repo fork mail --tag patch-test --up"
+              "command": "rdc repo fork website --tag patch-test --up"
             },
             {
               "title": "테스트",
               "description": "사본에서 셸을 열고 패키지와 이미지 업데이트, 데이터베이스 업그레이드, 설정 변경을 설치하세요. 일부러 망가뜨려 봐도 돼요. 운영 앱은 바뀌지 않아요.",
               "icon": "flask",
-              "command": "rdc term connect mail:patch-test"
+              "command": "rdc term connect website:patch-test"
             },
             {
               "title": "확인",
               "description": "상태 점검을 통과했나요? 같은 업데이트를 운영 앱에 적용하세요. 이 단계는 패스키를 기다려요. 실패했나요? 사본을 삭제하세요.",
               "icon": "check-circle",
-              "command": "rdc repo health mail:patch-test"
+              "command": "rdc repo health website:patch-test"
             }
           ],
           "title": "사본을 먼저 업데이트하고, 그다음 운영 앱을 업데이트하세요"
@@ -8868,7 +8868,7 @@
       "vendorLockIn": {
         "blurb": "실행 중인 앱을 다른 제공업체로 옮겨요",
         "bottomCta": {
-          "command": "rdc repo migrate mail --to new-provider",
+          "command": "rdc repo migrate files --to new-provider",
           "primaryCta": "무료 계정 만들기",
           "description": "원하는 머신으로 첫 앱을 옮기세요. 무료 계정을 만드세요.",
           "title": "인프라의 주도권을 되찾으세요"
@@ -8915,7 +8915,7 @@
               "title": "단일 명령어 마이그레이션",
               "description": "앱이 서비스하는 동안 일괄 복사가 진행되고, 그다음 앱이 잠깐 멈춰 마지막 변경분을 보내요. 녹화된 실시간 마이그레이션 튜토리얼(출처 참고)에서 2 GB 저장소는 다운타임 20.5초로 옮겨졌어요.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate mail --to new-provider"
+              "command": "rdc repo migrate files --to new-provider"
             },
             {
               "title": "모든 Linux 머신",
@@ -9084,7 +9084,7 @@
       "vulnerabilityManagement": {
         "blurb": "공격자가 오기 전에 취약점을 수정",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag fix --up",
+          "command": "rdc repo fork shop --tag fix --up",
           "description": "노출 여부를 확인하고 첫 수정을 테스트하세요. 무료 계정을 만드세요.",
           "primaryCta": "무료 계정 만들기",
           "title": "다음 패치는 사본에서 먼저 해 보세요"
@@ -9138,9 +9138,9 @@
                 "status": "긴급",
                 "items": [
                   "OpenSSL 3.0.8 - 취약",
-                  "Keycloak :8443 - 영향받음",
-                  "Nextcloud :443 - 영향받음",
-                  "GitLab :443 - 영향받음"
+                  "shop :8443 - 영향받음",
+                  "files :443 - 영향받음",
+                  "website :443 - 영향받음"
                 ],
                 "footer": "CVSS 9.8 · 영향받은 서비스 3개"
               },
@@ -9149,8 +9149,8 @@
                 "status": "테스트 중",
                 "items": [
                   "OpenSSL → 3.0.15 - 적용됨",
-                  "Keycloak 재시작 - 정상",
-                  "Nextcloud 재시작 - 정상",
+                  "shop 재시작 - 정상",
+                  "files 재시작 - 정상",
                   "247개 어서션 - 실패 0건"
                 ],
                 "footer": "2.1 GB CoW · 일회용 복제본"
@@ -9179,13 +9179,13 @@
               "title": "복제 + 패치",
               "description": "프로덕션을 복사하고, 사본에 수정을 적용한 다음, 실제 데이터와 설정으로 테스트를 실행하세요.",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag fix --up"
+              "command": "rdc repo fork shop --tag fix --up"
             },
             {
               "title": "검증 + 배포",
               "description": "사본에서 취약점이 막혔고 다른 것이 깨지지 않았는지 확인하세요. 그런 다음 사본을 프로덕션으로 승격하세요. 이 단계는 패스키를 기다리며, 기존 데이터는 백업 사본으로 남아요.",
               "icon": "check-circle",
-              "command": "rdc repo promote billing-api:fix"
+              "command": "rdc repo promote shop:fix"
             }
           ],
           "title": "찾고, 사본을 고치고, 적용하세요"
@@ -11980,33 +11980,35 @@
       },
       "recents": {
         "backups": "어젯밤 백업은 괜찮은가요?",
-        "fork": "업그레이드 테스트를 위해 billing-api 복사",
-        "move": "mail을 {targetCity}(으)로 이동",
+        "fork": "업그레이드 테스트를 위해 shop 복사",
+        "forkNextcloud": "업그레이드 테스트를 위해 nextcloud 복사",
+        "forkGitlab": "업그레이드 테스트를 위해 gitlab 복사",
+        "move": "files을 {targetCity}(으)로 이동",
         "cve": "프랑크푸르트의 알려진 악용 취약점",
-        "backupNow": "billing-api 지금 백업",
-        "moveBillingApi": "billing-api를 {targetCity}(으)로 이동",
-        "debugCopy": "billing-api 사본에서 버그 디버깅",
+        "backupNow": "shop 지금 백업",
+        "moveShop": "shop를 {targetCity}(으)로 이동",
+        "debugCopy": "app 사본에서 버그 디버깅",
         "deleteLoadtest": "shop 부하 테스트 사본 삭제",
         "attackCopy": "공격해 볼 shop 사본",
         "advisoryAll": "새 권고에 맞춰 모든 앱 점검",
         "immutableBackups": "백업이 어떻게 보호되는지 확인",
         "rapidRecovery": "공격 이전 시점으로 shop 복원",
-        "safeUpdate": "mail 사본에서 업데이트 테스트",
-        "restoreApp": "백업에서 billing-api 복원",
+        "safeUpdate": "website 사본에서 업데이트 테스트",
+        "restoreApp": "백업에서 accounting 복원",
         "retentionPreview": "다음 백업 정리 미리 보기",
         "verifyBackup": "어젯밤 백업이 복원되는지 증명",
         "restoreElsewhere": "파리에서 shop 실행",
         "failoverDrill": "대기 머신에서 복원 훈련 실행",
         "moveCluster": "prod 클러스터를 암스테르담으로 이동",
-        "migrateEncrypted": "billing-api를 헬싱키로 이동",
+        "migrateEncrypted": "accounting를 헬싱키로 이동",
         "auditVerify": "감사 로그가 수정되지 않았음을 증명",
         "configWhere": "우리 설정은 어디에 보관되나요?",
         "restoreShop": "공격 이전 시점으로 shop 복원",
-        "pipelineCopy": "모든 풀 리퀘스트에 shop의 자기 사본 제공",
-        "keyHolders": "billing-api를 열 수 있는 사람은?",
+        "pipelineCopy": "모든 풀 리퀘스트에 app의 자기 사본 제공",
+        "keyHolders": "files를 열 수 있는 사람은?",
         "agentFix": "노출된 앱을 에이전트가 사본에서 고치게 하기",
         "permitsTakeOver": "city-1이 고장 나도 permits 계속 실행",
-        "ehrDrill": "운영 중인 시스템 옆에 ehr 복원",
+        "patientsDrill": "운영 중인 시스템 옆에 patients 복원",
         "financialServices": "payments의 분기별 복구 테스트 실행"
       }
     },
@@ -12019,7 +12021,7 @@
         "answer": "결과를 보여 줘요"
       },
       "fork": {
-        "source": "billing-api는 그대로 계속 실행돼요",
+        "source": "shop는 그대로 계속 실행돼요",
         "shared": "포크는 같은 디스크 블록을 공유해요",
         "reflink": "64 ms 만에 복사, 설정 마무리 중",
         "diverge": "포크에서 바뀐 부분만 공간을 써요"
@@ -12059,7 +12061,7 @@
         "promotedCopy": "수정된 버전이 이제 운영 중이에요",
         "skipped": "이유와 함께 건너뛰었고, 아무것도 바꾸지 않았어요",
         "saved": "먼저 사본을 저장하고, 그다음 패스키",
-        "restarted": "billing-api가 수정된 버전으로 다시 시작돼요"
+        "restarted": "shop가 수정된 버전으로 다시 시작돼요"
       },
       "forkWindows": {
         "address": "포크가 자체 주소로 실행 중",
@@ -12164,9 +12166,9 @@
         "severity": "알려진 악용 취약점 · 심각",
         "title": "요약",
         "exposed": "노출되어 있었음: RDC-2026-0001 (알려진 악용, 심각)",
-        "fixed": "수정됨: billing-api가 수정된 버전(v2.4.1)으로 실행 중",
+        "fixed": "수정됨: shop가 수정된 버전(v2.4.1)으로 실행 중",
         "recheck": "다시 확인: 노출되지 않음",
-        "promoted": "수정됨: v2.4.1의 사본이 이제 billing-api로 서비스 중",
+        "promoted": "수정됨: v2.4.1의 사본이 이제 shop로 서비스 중",
         "unchanged": "변경: 요청대로 없음",
         "lostOrders": "14:02 이후 주문: 보관된 기존 사본에만 있음"
       }

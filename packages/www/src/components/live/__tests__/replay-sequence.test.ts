@@ -48,7 +48,7 @@ function onePass(track: ReturnType<typeof trackOf>): ReplayState[] {
 
 describe('replay track', () => {
   it('starts on the plan with its invented names folded, never the empty frame', () => {
-    const named: WireEvent[] = [plan, { type: 'run_data', key: 'parent', value: 'billing-api' }];
+    const named: WireEvent[] = [plan, { type: 'run_data', key: 'parent', value: 'shop' }];
     expect(startIndexOf(named)).toBe(2);
     expect(startIndexOf([{ type: 'step_start', name: 'a' }])).toBe(1);
     expect(startIndexOf([])).toBe(0);

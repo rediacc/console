@@ -16,19 +16,19 @@
   "messages": [
     {
       "role": "user",
-      "text": "Which mail backups will the next clean-up delete? Our auditor wants to know"
+      "text": "Which accounting backups will the next clean-up delete? Our auditor wants to know"
     },
     {
       "role": "assistant",
-      "text": "The next sweep would delete 3 daily snapshots of mail and free 1.4 GiB. This preview deleted nothing.",
+      "text": "The next sweep would delete 3 daily snapshots of accounting and free 1.4 GiB. This preview deleted nothing.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-retention-compliance-01",
           "pathKey": "backup retention preview",
-          "commandLine": "rdc backup retention preview mail",
+          "commandLine": "rdc backup retention preview accounting",
           "ok": true,
-          "summary": "mail: next sweep deletes 3 daily snapshots, frees 1.4 GiB; keeps 7 daily, 4 weekly, 6 monthly"
+          "summary": "accounting: next sweep deletes 3 daily snapshots, frees 1.4 GiB; keeps 7 daily, 4 weekly, 6 monthly"
         }
       ],
       "steps": [
@@ -38,17 +38,17 @@
               "toolCallId": "c1",
               "toolName": "backup_retention_preview",
               "input": {
-                "repo-ref": "mail"
+                "repo-ref": "accounting"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-retention-compliance-01",
-              "output": "mail: next sweep deletes 3 daily snapshots, frees 1.4 GiB; keeps 7 daily, 4 weekly, 6 monthly"
+              "output": "accounting: next sweep deletes 3 daily snapshots, frees 1.4 GiB; keeps 7 daily, 4 weekly, 6 monthly"
             }
           ]
         },
         {
-          "textChars": 101
+          "textChars": 107
         }
       ]
     }

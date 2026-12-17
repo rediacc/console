@@ -42,9 +42,9 @@ describe('solution page template', () => {
   });
 
   it('resolves a ref chat to the shared chat carrying the page intent', () => {
-    const chat = solutionSampleChat('environment-cloning', sampleChats);
-    expect(chat?.id).toBe('fork-a-repo');
-    expect(chat?.intent?.worry).toBe('I need a real copy of production to work on today');
+    const chat = solutionSampleChat('vendor-lock-in', sampleChats);
+    expect(chat?.id).toBe('move-a-repo');
+    expect(chat?.intent?.worry).toBe('Our cloud bill went up and I want to leave');
     expect(solutionSampleChat('no-such-page', sampleChats)).toBeUndefined();
   });
 });

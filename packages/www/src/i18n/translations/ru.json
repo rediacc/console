@@ -1684,7 +1684,7 @@
               "title": "Управление",
               "description": "Проверяйте, форкайте и восстанавливайте командами с выводом в JSON. Рискованный шаг, например изменение продакшна, ждёт passkey человека (вход с устройства вместо пароля).",
               "icon": "shield",
-              "command": "rdc repo fork billing-api --tag fix --up -o json"
+              "command": "rdc repo fork shop --tag fix --up -o json"
             }
           ],
           "title": "Три шага к инфраструктуре, управляемой агентом"
@@ -2216,7 +2216,7 @@
       },
       "forDevops": {
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork nextcloud --tag upgrade --up",
           "secondary": "Читать руководство по форкам",
           "description": "Установите CLI и клонируйте первую среду на бесплатном аккаунте.",
           "primaryCta": "Создать бесплатный аккаунт",
@@ -2339,13 +2339,13 @@
               "title": "Клонировать",
               "description": "Одна команда копирует продакшн. Копия указывает на дисковые блоки оригинала, а не дублирует их (btrfs copy-on-write), поэтому приложение, его база данных и конфигурация переезжают вместе.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork nextcloud --tag upgrade --up"
             },
             {
               "title": "Работать",
               "description": "Откройте оболочку в копии и работайте с данными продакшна. Оригинал продолжает работать, пока копия меняется.",
               "icon": "code",
-              "command": "rdc term connect billing-api:upgrade"
+              "command": "rdc term connect nextcloud:upgrade"
             },
             {
               "title": "Восстановить",
@@ -2374,7 +2374,7 @@
           "timeline": {
             "newLabel": "С Rediacc",
             "newSteps": [
-              "rdc repo fork billing-api --tag upgrade",
+              "rdc repo fork nextcloud --tag upgrade",
               "Около 12 с на репозитории в 2 GB",
               "Готово"
             ],
@@ -4269,19 +4269,19 @@
               "title": "Заприте каждую систему",
               "description": "Каждая клиническая система это репозиторий: один образ диска с контейнерами, данными и настройками, зашифрованный LUKS, стандартным шифрованием дисков Linux. Ключ создаётся только для этой системы и остаётся в вашем конфиге.",
               "icon": "lock",
-              "command": "rdc repo create ehr -m hosp-1 --size 100G"
+              "command": "rdc repo create patients -m hosp-1 --size 100G"
             },
             {
               "title": "Защитите бэкапы",
               "description": "Бэкапы загружают только зашифрованные данные, под ключами, которых у Rediacc нет. Они могут уходить в несколько хранилищ, например в облачное хранилище и в бакет больницы, и каждое это отдельная точка восстановления.",
               "icon": "shield",
-              "command": "rdc backup snapshot ehr"
+              "command": "rdc backup snapshot patients"
             },
             {
               "title": "Отрепетируйте восстановление",
               "description": "Восстановите вчерашний бэкап рядом с живой системой как отдельную копию и убедитесь, что она поднялась исправной. Отделения продолжают работать на оригинале.",
               "icon": "refresh",
-              "command": "rdc backup restore ehr@hosp-1 -m hosp-1 --as ehr-drill --at 2026-12-14T02:00Z --up"
+              "command": "rdc backup restore patients@hosp-1 -m hosp-1 --as patients-drill --at 2026-12-14T02:00Z --up"
             }
           ]
         },
@@ -5210,7 +5210,7 @@
       "backupVerification": {
         "blurb": "Докажите, что бэкап восстанавливается, прежде чем он понадобится",
         "bottomCta": {
-          "command": "rdc backup verify billing-api --restore-test",
+          "command": "rdc backup verify accounting --restore-test",
           "description": "Проверьте первый бэкап. Создайте бесплатный аккаунт.",
           "primaryCta": "Создать бесплатный аккаунт",
           "title": "Докажите, что следующий бэкап открывается"
@@ -5258,13 +5258,13 @@
               "title": "Резервное копирование",
               "description": "Загружаются только изменившиеся части, а хранилище бэкапов (облачное или зарегистрированный вами бакет) видит лишь зашифрованные данные.",
               "icon": "download",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot accounting"
             },
             {
               "title": "Верификация",
               "description": "Каждый запуск выборочно проверяет несколько случайных фрагментов загруженного, а ежедневная проверка целиком проверяет один репозиторий, по очереди обходя все. Тестовое восстановление, запускаемое из командной строки, возвращает бэкап под временным именем и сравнивает его с источником.",
               "icon": "check-circle",
-              "command": "rdc backup verify billing-api --restore-test"
+              "command": "rdc backup verify accounting --restore-test"
             },
             {
               "title": "Оповещение",
@@ -5723,13 +5723,13 @@
               "title": "Копия и тест",
               "description": "Для более глубокого теста сделайте форк работающего приложения в копию, которая стартует без сохранённых секретов и видит только реестры контейнеров. Направьте на неё любой сканер, а затем удалите копию.",
               "icon": "copy",
-              "command": "rdc repo fork mail --tag scan --up"
+              "command": "rdc repo fork website --tag scan --up"
             },
             {
               "title": "Вердикты",
               "description": "Каждый контейнер получает вердикт: уязвим и доступен, уязвим, но недоступен, не затронут или неизвестно (прочитать не удалось). Подпись бюллетеня проверяется до запуска его пробы, то есть проверки версий, настроек и открытости только на чтение. После исправления запустите проверку на копии, чтобы увидеть, как изменился вердикт.",
               "icon": "clipboard-check",
-              "command": "rdc advisory check RDC-2026-0001 mail:scan"
+              "command": "rdc advisory check RDC-2026-0001 website:scan"
             }
           ],
           "title": "Запускайте проверку, когда выходит бюллетень"
@@ -5899,7 +5899,7 @@
               "title": "Храните ключи у себя",
               "description": "Ключ репозитория создаётся на стороне клиента при создании репозитория и хранится в конфигурации клиента; на серверах Rediacc его нет. При включённом автозапуске файл ключа остаётся и на этом сервере, чтобы репозиторий мог стартовать после перезагрузки. Портал показывает, кто может открыть каждую конфигурацию.",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "Докажите это",
@@ -6057,7 +6057,7 @@
       "encryption": {
         "blurb": "Каждый репозиторий закрыт собственным ключом",
         "bottomCta": {
-          "command": "rdc repo create billing-api -m fra-1 --size 10G",
+          "command": "rdc repo create files -m fra-1 --size 10G",
           "primaryCta": "Создать бесплатный аккаунт",
           "description": "Создайте первый репозиторий и его ключ. Создайте бесплатный аккаунт.",
           "title": "Создайте репозиторий с собственным ключом"
@@ -6118,19 +6118,19 @@
               "title": "Создание",
               "description": "При создании репозитория для него создаётся собственный случайный ключ, который хранится в вашей конфигурации. Форки используют ключ родительского репозитория. Храните копию конфигурации в надёжном месте: потерянный ключ не восстановить, как и данные.",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "Шифрование",
               "description": "Репозиторий представляет собой образ диска, зашифрованный с помощью LUKS, стандартного шифрования дисков в Linux, а бэкапы уходят в виде шифртекста. Одно исключение: в Ceph, системе хранения, распределённой по многим машинам, такое шифрование диска на уровне хранилища не применяется.",
               "icon": "lock",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot files"
             },
             {
               "title": "Контроль",
               "description": "На серверах Rediacc ключа нет. При включённом автозапуске файл ключа остаётся на вашей машине, чтобы репозиторий мог стартовать после перезагрузки, и любой, кто имеет там root, может его открыть. Отключение автозапуска удаляет этот файл.",
               "icon": "eye-off",
-              "command": "rdc repo admin autostart disable billing-api"
+              "command": "rdc repo admin autostart disable files"
             }
           ],
           "title": "Создайте. Закройте. Храните ключ."
@@ -6329,7 +6329,7 @@
       "environmentCloning": {
         "blurb": "Клонируйте продакшн за секунды",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork gitlab --tag upgrade --up",
           "description": "Клонируйте первое приложение за секунды. Создайте бесплатный аккаунт.",
           "primaryCta": "Создать бесплатный аккаунт",
           "title": "Верните разработчикам их время"
@@ -6378,19 +6378,19 @@
               "title": "Запуск",
               "description": "Разработчик запускает одну команду. Никаких заявок. Ключа доступа ждут только рискованные шаги: это вход с устройства, который одобряет ровно одну команду.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork gitlab --tag upgrade --up"
             },
             {
               "title": "Копия",
               "description": "Запускается копия продакшна: то же приложение, те же настройки и данные, что и в момент копирования. Оригинал продолжает работать, а одна команда показывает состояние копии.",
               "icon": "copy",
-              "command": "rdc repo status billing-api:upgrade"
+              "command": "rdc repo status gitlab:upgrade"
             },
             {
               "title": "Разработка",
               "description": "Работайте с копией и удалите её, когда тест закончен. Продакшн не меняется.",
               "icon": "code",
-              "command": "rdc repo delete billing-api:upgrade"
+              "command": "rdc repo delete gitlab:upgrade"
             }
           ],
           "title": "Одна команда, около 12 секунд до работающей копии"
@@ -6523,7 +6523,7 @@
           ]
         },
         "mechanism": {
-          "note": "Копия billing-api является копией его зашифрованного образа диска с копированием при записи: она указывает на те же блоки, что и оригинал, и новое место занимает только то, что копия изменяет. В записанном уроке данные репозитория на 2 GB скопировались за 64 мс, а копия заработала примерно через 12 с после команды, большую часть которых заняло собственное начало работы приложения."
+          "note": "Копия gitlab является копией его зашифрованного образа диска с копированием при записи: она указывает на те же блоки, что и оригинал, и новое место занимает только то, что копия изменяет. В записанном уроке данные репозитория на 2 GB скопировались за 64 мс, а копия заработала примерно через 12 с после команды, большую часть которых заняло собственное начало работы приложения."
         },
         "rows": {
           "fork": {
@@ -6837,7 +6837,7 @@
               "title": "Резервное копирование",
               "description": "Каждый бэкап загружает только изменившиеся фрагменты диска по 4 MiB, зашифрованные до отправки. Машина может добавлять бэкапы, но не может удалять или перезаписывать их.",
               "icon": "download",
-              "command": "rdc backup snapshot my-app"
+              "command": "rdc backup snapshot shop"
             },
             {
               "title": "Ожидание",
@@ -6849,7 +6849,7 @@
               "title": "Восстановление",
               "description": "Точки бэкапа на месте. Они хранятся вне машины, поэтому отказ машины не уносит их с собой, а восстановление возвращает приложение целиком вместе с данными как новую копию на любом сервере и запускает приложение.",
               "icon": "refresh",
-              "command": "rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --up"
+              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
           ],
           "title": "Загрузка только на создание. Отложенное удаление."
@@ -7198,7 +7198,7 @@
       "instantRecovery": {
         "blurb": "Верните всю конфигурацию из последнего бэкапа",
         "bottomCta": {
-          "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+          "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
           "description": "Восстановите первую конфигурацию. Создайте бесплатный аккаунт.",
           "primaryCta": "Создать бесплатный аккаунт",
           "title": "Верните приложение целиком, а не только его файлы"
@@ -7240,19 +7240,19 @@
             {
               "title": "Восстановление",
               "description": "Восстановление возвращает последний снимок всего репозитория, контейнеров, данных и настроек, как новую копию со своим именем, рядом со сломанной или на другой машине.",
-              "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+              "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
               "icon": "clock"
             },
             {
               "title": "Проверка",
               "description": "Восстановление запускает копию и дожидается, пока каждый сервис пройдёт проверку состояния, и только потом сообщает о завершении. Одна команда в любой момент снова показывает её состояние.",
-              "command": "rdc repo health billing-api-restored@ams-1",
+              "command": "rdc repo health accounting-restored@ams-1",
               "icon": "refresh"
             },
             {
               "title": "Уборка",
               "description": "Сломанный репозиторий остаётся, пока его не удалят. Удалите его, когда восстановленная копия заработает.",
-              "command": "rdc repo delete billing-api@ams-1",
+              "command": "rdc repo delete accounting@ams-1",
               "icon": "check-circle"
             }
           ],
@@ -7418,7 +7418,7 @@
       "integrations": {
         "blurb": "Форк продакшна в каждом запуске CI",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pr-482 --up",
+          "command": "rdc repo fork app --tag pr-482 --up",
           "description": "Сделайте форк продакшна из первого конвейера. Создайте бесплатный аккаунт.",
           "primaryCta": "Создать бесплатный аккаунт",
           "title": "Сделайте форк продакшна в следующем запуске конвейера"
@@ -7453,13 +7453,13 @@
               "title": "Подключение"
             },
             {
-              "command": "rdc repo fork shop --tag pr-482 --up",
+              "command": "rdc repo fork app --tag pr-482 --up",
               "description": "Задание делает форк продакшна в работающую копию, к которой тесты обращаются по её собственному адресу. Копия стартует без сохранённых секретов репозитория; учётные данные, вшитые в образ или том, переносятся вместе с ней.",
               "icon": "bolt",
               "title": "Форк"
             },
             {
-              "command": "rdc repo health shop:pr-482",
+              "command": "rdc repo health app:pr-482",
               "description": "Проверка состояния сообщает о состоянии копии через код завершения. Поместите удаление в шаг, который выполняется всегда, чтобы копия уходила, даже когда тесты падают.",
               "icon": "check-circle",
               "title": "Тест и уборка"
@@ -7799,7 +7799,7 @@
       "migrationSafety": {
         "blurb": "Мигрируйте без риска потерять данные",
         "bottomCta": {
-          "command": "rdc repo migrate billing-api@fra-1 --to hel-1",
+          "command": "rdc repo migrate accounting@fra-1 --to hel-1",
           "description": "Миграция с защитой данных встроена. Создайте бесплатный аккаунт.",
           "primaryCta": "Создать бесплатный аккаунт",
           "title": "Перенесите первое приложение, не разблокируя его"
@@ -7847,19 +7847,19 @@
               "title": "Сборка",
               "description": "Зашифрованный образ переносится как есть, а ключ остаётся в вашей конфигурации. Одна команда перед переносом показывает, где работает репозиторий и каков его размер.",
               "icon": "package",
-              "command": "rdc repo status billing-api@fra-1"
+              "command": "rdc repo status accounting@fra-1"
             },
             {
               "title": "Передача",
               "description": "Отправьте его на другой сервер, в облако или к другому провайдеру. Образ остаётся зашифрованным с помощью LUKS2, стандартного шифрования дисков в Linux, и при передаче не разблокируется.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate billing-api@fra-1 --to hel-1"
+              "command": "rdc repo migrate accounting@fra-1 --to hel-1"
             },
             {
               "title": "Проверка",
               "description": "Если что-то пойдёт не так до переключения, источник остаётся на месте со всеми данными. Старая копия удаляется только после запуска нового сервера, а одна команда проверяет работоспособность перенесённого приложения.",
               "icon": "check-circle",
-              "command": "rdc repo health billing-api@hel-1"
+              "command": "rdc repo health accounting@hel-1"
             }
           ],
           "title": "Перенос зашифрованными блоками, источник сохраняется, пока не заработает цель"
@@ -8004,7 +8004,7 @@
       "productionParity": {
         "blurb": "Отлаживайте на работающей копии продакшна",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag debug --up",
+          "command": "rdc repo fork app --tag debug --up",
           "description": "Работайте как в продакшне с первого дня. Создайте бесплатный аккаунт.",
           "primaryCta": "Создать бесплатный аккаунт",
           "title": "Отлаживайте на копии продакшна"
@@ -8053,13 +8053,13 @@
               "title": "Клонировать",
               "description": "Начните с копии продакшна: те же образы, настройки и данные. Копия делит дисковое пространство с оригиналом, пока что-то не изменится.",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag debug --up"
+              "command": "rdc repo fork app --tag debug --up"
             },
             {
               "title": "Разработка",
               "description": "Откройте оболочку в копии, затем собирайте и тестируйте на реальных данных продакшна. Настройки, файлы и строки такие, какими они были в продакшне в момент копирования.",
               "icon": "terminal",
-              "command": "rdc term connect billing-api:debug"
+              "command": "rdc term connect app:debug"
             },
             {
               "title": "Развёртывание",
@@ -8525,7 +8525,7 @@
               "title": "Аудит",
               "description": "Посмотрите, что правила сохраняют, а что отбрасывают, до того как что-либо будет удалено.",
               "icon": "clipboard-check",
-              "command": "rdc backup retention preview mail"
+              "command": "rdc backup retention preview accounting"
             }
           ],
           "title": "Задайте правила, просмотрите очистку"
@@ -8690,7 +8690,7 @@
       "safeOsTesting": {
         "blurb": "Проверяйте обновления на копии рабочей системы",
         "bottomCta": {
-          "command": "rdc repo fork mail --tag patch-test --up",
+          "command": "rdc repo fork website --tag patch-test --up",
           "description": "Скопируйте, обновите, проверьте, затем примените. Создайте бесплатный аккаунт.",
           "primaryCta": "Создать бесплатный аккаунт",
           "title": "Опробуйте следующее обновление на копии"
@@ -8733,19 +8733,19 @@
               "title": "Копирование",
               "description": "Одна команда копирует рабочее приложение, его данные и настройки в отдельную копию.",
               "icon": "terminal",
-              "command": "rdc repo fork mail --tag patch-test --up"
+              "command": "rdc repo fork website --tag patch-test --up"
             },
             {
               "title": "Тестирование",
               "description": "Откройте оболочку в копии и установите обновления пакетов и образов, обновления базы данных и изменения конфигурации. Ломайте всё намеренно. Рабочее приложение не меняется.",
               "icon": "flask",
-              "command": "rdc term connect mail:patch-test"
+              "command": "rdc term connect website:patch-test"
             },
             {
               "title": "Подтверждение",
               "description": "Проверки работоспособности пройдены? Примените то же обновление к рабочему приложению; этот шаг ждёт подтверждения passkey. Не пройдены? Удалите копию.",
               "icon": "check-circle",
-              "command": "rdc repo health mail:patch-test"
+              "command": "rdc repo health website:patch-test"
             }
           ],
           "title": "Сначала обновите копию, потом рабочее приложение"
@@ -8920,7 +8920,7 @@
       "vendorLockIn": {
         "blurb": "Перенесите работающее приложение к другому провайдеру",
         "bottomCta": {
-          "command": "rdc repo migrate mail --to new-provider",
+          "command": "rdc repo migrate files --to new-provider",
           "primaryCta": "Создать бесплатный аккаунт",
           "description": "Перенесите первое приложение на выбранную вами машину. Создайте бесплатный аккаунт.",
           "title": "Верните контроль над своей инфраструктурой"
@@ -8971,7 +8971,7 @@
               "title": "Миграция одной командой",
               "description": "Массовое копирование идёт, пока приложение работает, затем приложение ненадолго останавливается для последних изменений. В записанном обучающем видео о живой миграции (см. «Источники») репозиторий на 2 ГБ был перенесён с простоем 20,5 с.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate mail --to new-provider"
+              "command": "rdc repo migrate files --to new-provider"
             },
             {
               "title": "Любая машина Linux",
@@ -9140,7 +9140,7 @@
       "vulnerabilityManagement": {
         "blurb": "Устраняйте уязвимости до прихода злоумышленников",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag fix --up",
+          "command": "rdc repo fork shop --tag fix --up",
           "description": "Проверьте уязвимость и протестируйте первое исправление. Создайте бесплатный аккаунт.",
           "primaryCta": "Создать бесплатный аккаунт",
           "title": "Сначала опробуйте следующий патч на копии"
@@ -9194,9 +9194,9 @@
                 "status": "Критическая",
                 "items": [
                   "OpenSSL 3.0.8, УЯЗВИМА",
-                  "Keycloak :8443, затронут",
-                  "Nextcloud :443, затронут",
-                  "GitLab :443, затронут"
+                  "shop :8443, затронут",
+                  "files :443, затронут",
+                  "website :443, затронут"
                 ],
                 "footer": "CVSS 9.8 · затронуты 3 сервиса"
               },
@@ -9205,8 +9205,8 @@
                 "status": "Тестирование",
                 "items": [
                   "OpenSSL → 3.0.15, ПРИМЕНЁН",
-                  "Keycloak перезагрузился, здоров",
-                  "Nextcloud перезагрузился, здоров",
+                  "shop перезагрузился, здоров",
+                  "files перезагрузился, здоров",
                   "247 проверок, 0 ошибок"
                 ],
                 "footer": "2,1 ГБ CoW · одноразовый клон"
@@ -9235,13 +9235,13 @@
               "title": "Клон + патч",
               "description": "Скопируйте продакшн, примените исправление к копии и запустите тесты на реальных данных и настройках.",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag fix --up"
+              "command": "rdc repo fork shop --tag fix --up"
             },
             {
               "title": "Проверка + развёртывание",
               "description": "Проверьте на копии, что брешь закрыта и ничего больше не сломалось. Затем переведите копию в продакшн; этот шаг ждёт passkey, а старые данные остаются как резервная копия.",
               "icon": "check-circle",
-              "command": "rdc repo promote billing-api:fix"
+              "command": "rdc repo promote shop:fix"
             }
           ],
           "title": "Найдите, исправьте копию, затем примените"
@@ -12047,33 +12047,35 @@
       },
       "recents": {
         "backups": "Вчерашние бэкапы в порядке?",
-        "fork": "Скопировать billing-api для теста обновления",
-        "move": "Перенести mail в {targetCity}",
+        "fork": "Скопировать shop для теста обновления",
+        "forkNextcloud": "Скопировать nextcloud для теста обновления",
+        "forkGitlab": "Скопировать gitlab для теста обновления",
+        "move": "Перенести files в {targetCity}",
         "cve": "Известные эксплуатируемые уязвимости на Frankfurt",
-        "backupNow": "Сделать бэкап billing-api сейчас",
-        "moveBillingApi": "Перенести billing-api в {targetCity}",
-        "debugCopy": "Отладить баг на копии billing-api",
+        "backupNow": "Сделать бэкап shop сейчас",
+        "moveShop": "Перенести shop в {targetCity}",
+        "debugCopy": "Отладить баг на копии app",
         "deleteLoadtest": "Удалить копию shop для нагрузочного теста",
         "attackCopy": "Копия shop для атаки",
         "advisoryAll": "Проверить все приложения по новому бюллетеню",
         "immutableBackups": "Проверить, как защищены бэкапы",
         "rapidRecovery": "Восстановить shop до атаки",
-        "safeUpdate": "Проверить обновление на копии mail",
-        "restoreApp": "Восстановить billing-api из бэкапа",
+        "safeUpdate": "Проверить обновление на копии website",
+        "restoreApp": "Восстановить accounting из бэкапа",
         "retentionPreview": "Предпросмотр следующей очистки бэкапов",
         "verifyBackup": "Доказать, что вчерашний бэкап восстанавливается",
         "restoreElsewhere": "Поднять shop в Paris",
         "failoverDrill": "Провести учение по восстановлению на резервной машине",
         "moveCluster": "Перенести кластер prod в Amsterdam",
-        "migrateEncrypted": "Перенести billing-api в Helsinki",
+        "migrateEncrypted": "Перенести accounting в Helsinki",
         "auditVerify": "Доказать, что журнал аудита не правили",
         "configWhere": "Где хранится наша конфигурация?",
         "restoreShop": "Восстановить shop до атаки",
-        "pipelineCopy": "Дать каждому pull request свою копию shop",
-        "keyHolders": "Кто может открыть billing-api?",
+        "pipelineCopy": "Дать каждому pull request свою копию app",
+        "keyHolders": "Кто может открыть files?",
         "agentFix": "Поручить агенту исправить уязвимое приложение на копии",
         "permitsTakeOver": "Сохранить работу permits при отказе city-1",
-        "ehrDrill": "Восстановить ehr рядом с рабочей системой",
+        "patientsDrill": "Восстановить patients рядом с рабочей системой",
         "financialServices": "Провести ежеквартальный тест восстановления на payments"
       }
     },
@@ -12086,7 +12088,7 @@
         "answer": "Показывает результат"
       },
       "fork": {
-        "source": "billing-api продолжает работать без изменений",
+        "source": "shop продолжает работать без изменений",
         "shared": "Форк делит те же блоки диска",
         "reflink": "Скопировано за 64 мс, завершается настройка",
         "diverge": "Место занимают только изменения форка"
@@ -12126,7 +12128,7 @@
         "promotedCopy": "Исправленная версия теперь работает",
         "skipped": "Пропущено с указанием причины, ничего не изменено",
         "saved": "Сначала сохранённая копия, затем ваш passkey",
-        "restarted": "billing-api перезапускается на исправленной версии"
+        "restarted": "shop перезапускается на исправленной версии"
       },
       "forkWindows": {
         "address": "Форк работает по собственному адресу",
@@ -12231,9 +12233,9 @@
         "severity": "Известная эксплуатируемая уязвимость · критическая",
         "title": "Итог",
         "exposed": "Был уязвим: RDC-2026-0001 (известная эксплуатируемая, критическая)",
-        "fixed": "Исправлено: billing-api работает на исправленной версии (v2.4.1)",
+        "fixed": "Исправлено: shop работает на исправленной версии (v2.4.1)",
         "recheck": "Повторная проверка: не уязвим",
-        "promoted": "Исправлено: копия с v2.4.1 теперь работает как billing-api",
+        "promoted": "Исправлено: копия с v2.4.1 теперь работает как shop",
         "unchanged": "Изменено: ничего, как и просили",
         "lostOrders": "Заказы после 14:02: только в сохранённой старой копии"
       }

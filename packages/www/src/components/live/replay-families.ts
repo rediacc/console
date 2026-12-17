@@ -3,8 +3,8 @@
  * or `defaultFamilies`: those glob all twelve families, and RunAnimation.tsx also pulls the contract's zod
  * schemas, about 170 KB minified that no replay here needs.
  *
- * IN THE BROWSER ONLY THE FORK'S FAMILY SHIPS WITH THE PLAYER (cow-clone: the first chat of the home hero and of
- * the environment-cloning page). Every other family is its own chunk, fetched when a chat that plays it is shown
+ * IN THE BROWSER ONLY THE FORK'S FAMILY SHIPS WITH THE PLAYER (cow-clone: the first chat of the home hero and the
+ * chat of the environment-cloning page). Every other family is its own chunk, fetched when a chat that plays it is shown
  * or is next (`preloadFamilies`), so a visitor who watches the first chat never downloads the others: 25 KB less
  * in the hero's first JavaScript (check:ci-client-bundle-budget, 2026-12-13). FamilyFrame.tsx draws a lazy one
  * inside a Suspense boundary, which during hydration keeps the server's markup until the chunk arrives.

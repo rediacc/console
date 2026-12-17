@@ -1695,7 +1695,7 @@
               "title": "Operar",
               "description": "Comprueba, haz forks y restaura mediante comandos con salida JSON. Un paso arriesgado, como cambiar producción, espera la passkey de una persona (un inicio de sesión desde el dispositivo que sustituye a la contraseña).",
               "icon": "shield",
-              "command": "rdc repo fork billing-api --tag fix --up -o json"
+              "command": "rdc repo fork shop --tag fix --up -o json"
             }
           ],
           "title": "Tres pasos para infraestructura gestionada por agentes"
@@ -2227,7 +2227,7 @@
       },
       "forDevops": {
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork nextcloud --tag upgrade --up",
           "secondary": "Leer el tutorial de fork",
           "description": "Instala la CLI y clona el primer entorno con una cuenta gratis.",
           "primaryCta": "Crear cuenta gratis",
@@ -2350,13 +2350,13 @@
               "title": "Clonar",
               "description": "Un comando copia producción. La copia apunta a los bloques de disco del original en lugar de duplicarlos (copy-on-write de btrfs), así que la aplicación, su base de datos y su configuración vienen incluidas.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork nextcloud --tag upgrade --up"
             },
             {
               "title": "Trabajar",
               "description": "Abre una shell en la copia y trabaja con los datos de producción. El original sigue dando servicio mientras la copia cambia.",
               "icon": "code",
-              "command": "rdc term connect billing-api:upgrade"
+              "command": "rdc term connect nextcloud:upgrade"
             },
             {
               "title": "Recuperar",
@@ -2385,7 +2385,7 @@
           "timeline": {
             "newLabel": "Con Rediacc",
             "newSteps": [
-              "rdc repo fork billing-api --tag upgrade",
+              "rdc repo fork nextcloud --tag upgrade",
               "Unos 12 s en un repositorio de 2 GB",
               "Listo"
             ],
@@ -4290,19 +4290,19 @@
               "title": "Cierra cada sistema con su clave",
               "description": "Cada sistema clínico es un repositorio: una imagen de disco que contiene sus contenedores, sus datos y su configuración, cifrada con LUKS, el cifrado de disco estándar de Linux. La clave se crea solo para ese sistema y se queda en tu configuración.",
               "icon": "lock",
-              "command": "rdc repo create ehr -m hosp-1 --size 100G"
+              "command": "rdc repo create patients -m hosp-1 --size 100G"
             },
             {
               "title": "Protege las copias de seguridad",
               "description": "Las copias de seguridad suben solo datos cifrados, con claves que Rediacc no guarda. Pueden ir a más de un almacén, como el almacén alojado y un bucket propio del hospital, cada uno como un punto de recuperación independiente.",
               "icon": "shield",
-              "command": "rdc backup snapshot ehr"
+              "command": "rdc backup snapshot patients"
             },
             {
               "title": "Ensaya la restauración",
               "description": "Restaura la copia de anoche junto al sistema en vivo como una copia aparte y comprueba que arranca sana. Las plantas siguen trabajando con el original.",
               "icon": "refresh",
-              "command": "rdc backup restore ehr@hosp-1 -m hosp-1 --as ehr-drill --at 2026-12-14T02:00Z --up"
+              "command": "rdc backup restore patients@hosp-1 -m hosp-1 --as patients-drill --at 2026-12-14T02:00Z --up"
             }
           ]
         },
@@ -5231,7 +5231,7 @@
       "backupVerification": {
         "blurb": "Demuestra que una copia de seguridad se restaura antes de necesitarla",
         "bottomCta": {
-          "command": "rdc backup verify billing-api --restore-test",
+          "command": "rdc backup verify accounting --restore-test",
           "description": "Verifica la primera copia de seguridad. Crea una cuenta gratuita.",
           "primaryCta": "Crear cuenta gratuita",
           "title": "Demuestra que la próxima copia de seguridad se abre"
@@ -5279,13 +5279,13 @@
               "title": "Respaldar",
               "description": "Solo se suben las partes que cambiaron, y el almacén de copias (el almacén alojado o un bucket que registres) solo ve datos cifrados.",
               "icon": "download",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot accounting"
             },
             {
               "title": "Verificar",
               "description": "Cada ejecución revisa por muestreo unas cuantas piezas aleatorias de lo que subió, y una comprobación diaria verifica un repositorio completo, por turnos. Una restauración de prueba, lanzada desde la línea de comandos, recupera la copia con un nombre desechable y la compara con el origen.",
               "icon": "check-circle",
-              "command": "rdc backup verify billing-api --restore-test"
+              "command": "rdc backup verify accounting --restore-test"
             },
             {
               "title": "Alertar",
@@ -5740,13 +5740,13 @@
               "title": "Copiar y probar",
               "description": "Para una prueba más a fondo, haz un fork de la app en producción en una copia que arranca sin los secretos almacenados y solo llega a los registros de contenedores. Apunta cualquier escáner hacia ella y luego elimina la copia.",
               "icon": "copy",
-              "command": "rdc repo fork mail --tag scan --up"
+              "command": "rdc repo fork website --tag scan --up"
             },
             {
               "title": "Veredictos",
               "description": "Cada contenedor recibe un veredicto: expuesto, vulnerable pero inalcanzable, no afectado o desconocido (no se pudo leer). La firma del aviso se comprueba antes de ejecutar su sonda, una comprobación de solo lectura de versiones, ajustes y exposición. Tras una corrección, ejecuta la comprobación en la copia para ver cambiar el veredicto.",
               "icon": "clipboard-check",
-              "command": "rdc advisory check RDC-2026-0001 mail:scan"
+              "command": "rdc advisory check RDC-2026-0001 website:scan"
             }
           ],
           "title": "Ejecuta la comprobación cuando llegue un aviso"
@@ -5919,7 +5919,7 @@
               "title": "Conserva las claves",
               "description": "La clave de un repositorio se crea en el lado del cliente cuando se crea el repositorio y se guarda en la configuración del cliente; los servidores de Rediacc no la tienen. Con el inicio automático activado, un archivo de clave también permanece en ese servidor para que el repositorio pueda arrancar tras un reinicio. El portal indica quién puede abrir cada configuración.",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "Demostrarlo",
@@ -6077,7 +6077,7 @@
       "encryption": {
         "blurb": "Cada repositorio cerrado con su propia clave",
         "bottomCta": {
-          "command": "rdc repo create billing-api -m fra-1 --size 10G",
+          "command": "rdc repo create files -m fra-1 --size 10G",
           "primaryCta": "Crear cuenta gratuita",
           "description": "Crea el primer repositorio y su clave. Crea una cuenta gratuita.",
           "title": "Crea un repositorio con su propia clave"
@@ -6138,19 +6138,19 @@
               "title": "Crear",
               "description": "Al crear un repositorio se genera su propia clave aleatoria y se guarda en tu configuración. Los forks comparten la clave de su repositorio padre. Guarda una copia de la configuración en un lugar seguro: una clave perdida no se puede recuperar, y los datos tampoco.",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "Cifrar",
               "description": "El repositorio es una imagen de disco cifrada con LUKS, el cifrado de disco estándar de Linux, y las copias de seguridad salen como texto cifrado. Una excepción: en Ceph, un sistema de almacenamiento repartido entre muchas máquinas, este cifrado de disco no se usa en la capa de almacenamiento.",
               "icon": "lock",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot files"
             },
             {
               "title": "Controlar",
               "description": "Los servidores de Rediacc no guardan la clave. Con el inicio automático activado, un archivo de clave permanece en tu máquina para que el repositorio pueda arrancar tras un reinicio, y cualquiera con root allí puede abrirlo. Desactivar el inicio automático elimina el archivo.",
               "icon": "eye-off",
-              "command": "rdc repo admin autostart disable billing-api"
+              "command": "rdc repo admin autostart disable files"
             }
           ],
           "title": "Créalo. Ciérralo. Quédate con la clave."
@@ -6349,7 +6349,7 @@
       "environmentCloning": {
         "blurb": "Clona producción en segundos",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork gitlab --tag upgrade --up",
           "description": "Clona la primera app en segundos. Crea una cuenta gratuita.",
           "primaryCta": "Crear cuenta gratuita",
           "title": "Devuelve el tiempo a tus desarrolladores"
@@ -6398,19 +6398,19 @@
               "title": "Ejecuta",
               "description": "Un desarrollador ejecuta un comando. Sin tickets que abrir. Solo los pasos arriesgados esperan a una passkey, un inicio de sesión en el dispositivo que aprueba exactamente un comando.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork gitlab --tag upgrade --up"
             },
             {
               "title": "Copia",
               "description": "Arranca una copia de producción: la misma app, los mismos ajustes y los mismos datos que en el momento de la copia. El original sigue en servicio, y un comando muestra el estado de la copia.",
               "icon": "copy",
-              "command": "rdc repo status billing-api:upgrade"
+              "command": "rdc repo status gitlab:upgrade"
             },
             {
               "title": "Trabaja",
               "description": "Trabaja en la copia y elimínala cuando termine la prueba. Producción no cambia.",
               "icon": "code",
-              "command": "rdc repo delete billing-api:upgrade"
+              "command": "rdc repo delete gitlab:upgrade"
             }
           ],
           "title": "Un comando, unos 12 segundos hasta una copia en marcha"
@@ -6543,7 +6543,7 @@
           ]
         },
         "mechanism": {
-          "note": "Una copia de billing-api es una copia con copy-on-write de su imagen de disco cifrada: apunta a los mismos bloques que el original, y solo lo que la copia cambia ocupa espacio nuevo. En el tutorial grabado, los datos de un repositorio de 2 GB se copiaron en 64 ms, y la copia estaba en servicio unos 12 s después del comando, casi todo por el arranque de la propia app."
+          "note": "Una copia de gitlab es una copia con copy-on-write de su imagen de disco cifrada: apunta a los mismos bloques que el original, y solo lo que la copia cambia ocupa espacio nuevo. En el tutorial grabado, los datos de un repositorio de 2 GB se copiaron en 64 ms, y la copia estaba en servicio unos 12 s después del comando, casi todo por el arranque de la propia app."
         },
         "rows": {
           "fork": {
@@ -6857,7 +6857,7 @@
               "title": "Respaldar",
               "description": "Cada copia sube solo las piezas de 4 MiB del disco que cambiaron, cifradas antes de salir. La máquina puede añadir copias, pero no puede borrarlas ni sobrescribirlas.",
               "icon": "download",
-              "command": "rdc backup snapshot my-app"
+              "command": "rdc backup snapshot shop"
             },
             {
               "title": "Esperar",
@@ -6869,7 +6869,7 @@
               "title": "Recuperar",
               "description": "Los puntos de copia siguen ahí. Se guardan fuera de la máquina, así que una máquina averiada no se los lleva consigo, y una restauración recupera toda la app y sus datos como una copia nueva en cualquier servidor y arranca la app.",
               "icon": "refresh",
-              "command": "rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --up"
+              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
           ],
           "title": "Subidas solo de creación. Borrados retardados."
@@ -7227,7 +7227,7 @@
       "instantRecovery": {
         "blurb": "Recupera toda la instalación desde la última copia de seguridad",
         "bottomCta": {
-          "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+          "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
           "description": "Restaura la primera instalación. Crea una cuenta gratuita.",
           "primaryCta": "Crear cuenta gratuita",
           "title": "Recupera la app entera, no solo sus archivos"
@@ -7269,19 +7269,19 @@
             {
               "title": "Restaurar",
               "description": "Una restauración recupera la última instantánea de todo el repositorio, con contenedores, datos y ajustes, como una copia nueva con su propio nombre, junto a la averiada o en otra máquina.",
-              "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+              "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
               "icon": "clock"
             },
             {
               "title": "Comprobar",
               "description": "La restauración inicia la copia y espera a que cada servicio supere su comprobación de estado antes de informar de que terminó. Un comando muestra su estado de nuevo en cualquier momento.",
-              "command": "rdc repo health billing-api-restored@ams-1",
+              "command": "rdc repo health accounting-restored@ams-1",
               "icon": "refresh"
             },
             {
               "title": "Limpiar",
               "description": "El repositorio averiado permanece hasta que se elimina. Elimínalo cuando la copia restaurada esté en servicio.",
-              "command": "rdc repo delete billing-api@ams-1",
+              "command": "rdc repo delete accounting@ams-1",
               "icon": "check-circle"
             }
           ],
@@ -7447,7 +7447,7 @@
       "integrations": {
         "blurb": "Haz un fork de producción en cada ejecución de CI",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pr-482 --up",
+          "command": "rdc repo fork app --tag pr-482 --up",
           "description": "Haz un fork de producción desde tu primer pipeline. Crea una cuenta gratuita.",
           "primaryCta": "Crear cuenta gratuita",
           "title": "Haz un fork de producción en la próxima ejecución del pipeline"
@@ -7482,13 +7482,13 @@
               "title": "Conectar"
             },
             {
-              "command": "rdc repo fork shop --tag pr-482 --up",
+              "command": "rdc repo fork app --tag pr-482 --up",
               "description": "El trabajo hace un fork de producción en una copia en marcha a la que las pruebas llegan por su propia dirección. La copia arranca sin los secretos almacenados del repositorio; las credenciales integradas en una imagen o un volumen sí viajan con ella.",
               "icon": "bolt",
               "title": "Fork"
             },
             {
-              "command": "rdc repo health shop:pr-482",
+              "command": "rdc repo health app:pr-482",
               "description": "La comprobación de estado informa del estado de la copia mediante su código de salida. Pon el borrado en un paso que se ejecute siempre, para que la copia desaparezca incluso cuando fallen las pruebas.",
               "icon": "check-circle",
               "title": "Probar y limpiar"
@@ -7828,7 +7828,7 @@
       "migrationSafety": {
         "blurb": "Migra sin arriesgar tus datos",
         "bottomCta": {
-          "command": "rdc repo migrate billing-api@fra-1 --to hel-1",
+          "command": "rdc repo migrate accounting@fra-1 --to hel-1",
           "description": "La migración con datos bloqueados viene integrada. Crea una cuenta gratuita.",
           "primaryCta": "Crear cuenta gratuita",
           "title": "Traslada la primera app sin desbloquearla"
@@ -7876,19 +7876,19 @@
               "title": "Empaqueta",
               "description": "La imagen cifrada se traslada tal cual, y la clave se queda en tu configuración. Un comando muestra dónde se ejecuta el repositorio y cuánto ocupa antes del traslado.",
               "icon": "package",
-              "command": "rdc repo status billing-api@fra-1"
+              "command": "rdc repo status accounting@fra-1"
             },
             {
               "title": "Transfiere",
               "description": "Envíalo a otro servidor, nube o proveedor. La imagen sigue cifrada con LUKS2, el cifrado de disco estándar de Linux, y no se desbloquea para la transferencia.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate billing-api@fra-1 --to hel-1"
+              "command": "rdc repo migrate accounting@fra-1 --to hel-1"
             },
             {
               "title": "Verificar",
               "description": "Si algo falla antes del corte, el origen se queda donde estaba con todos sus datos. La copia antigua se elimina solo después de que arranque el servidor nuevo, y un comando comprueba el estado de la app trasladada.",
               "icon": "check-circle",
-              "command": "rdc repo health billing-api@hel-1"
+              "command": "rdc repo health accounting@hel-1"
             }
           ],
           "title": "Trasladado como bloques cifrados, con el origen conservado hasta que el destino funcione"
@@ -8033,7 +8033,7 @@
       "productionParity": {
         "blurb": "Depura en una copia en ejecución de producción",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag debug --up",
+          "command": "rdc repo fork app --tag debug --up",
           "description": "Iguala producción desde el primer día. Crea una cuenta gratuita.",
           "primaryCta": "Crear cuenta gratuita",
           "title": "Depura en una copia de producción"
@@ -8082,13 +8082,13 @@
               "title": "Clonar",
               "description": "Parte de una copia de producción: las mismas imágenes, ajustes y datos. La copia comparte espacio en disco con el original hasta que algo cambia.",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag debug --up"
+              "command": "rdc repo fork app --tag debug --up"
             },
             {
               "title": "Desarrollar",
               "description": "Abre una shell en la copia y luego compila y prueba con datos reales de producción. Los ajustes, archivos y filas son los que tenía producción en el momento de la copia.",
               "icon": "terminal",
-              "command": "rdc term connect billing-api:debug"
+              "command": "rdc term connect app:debug"
             },
             {
               "title": "Desplegar",
@@ -8554,7 +8554,7 @@
               "title": "Auditar",
               "description": "Mira lo que las reglas conservan y lo que descartan, antes de que se borre nada.",
               "icon": "clipboard-check",
-              "command": "rdc backup retention preview mail"
+              "command": "rdc backup retention preview accounting"
             }
           ],
           "title": "Define las reglas, previsualiza la limpieza"
@@ -8719,7 +8719,7 @@
       "safeOsTesting": {
         "blurb": "Prueba las actualizaciones en una copia de la instalación en producción",
         "bottomCta": {
-          "command": "rdc repo fork mail --tag patch-test --up",
+          "command": "rdc repo fork website --tag patch-test --up",
           "description": "Copia, actualiza, comprueba y aplica. Crea una cuenta gratuita.",
           "primaryCta": "Crear cuenta gratuita",
           "title": "Prueba la próxima actualización en una copia"
@@ -8762,19 +8762,19 @@
               "title": "Copia",
               "description": "Un comando copia la app en producción, sus datos y sus ajustes en una copia separada.",
               "icon": "terminal",
-              "command": "rdc repo fork mail --tag patch-test --up"
+              "command": "rdc repo fork website --tag patch-test --up"
             },
             {
               "title": "Probar",
               "description": "Abre una shell en la copia e instala actualizaciones de paquetes e imágenes, actualizaciones de la base de datos y cambios de configuración. Rompe cosas a propósito. La app en producción no cambia.",
               "icon": "flask",
-              "command": "rdc term connect mail:patch-test"
+              "command": "rdc term connect website:patch-test"
             },
             {
               "title": "Confirmar",
               "description": "¿Pasan las comprobaciones de estado? Aplica la misma actualización a la app en producción; ese paso espera una passkey. ¿Fallan? Elimina la copia.",
               "icon": "check-circle",
-              "command": "rdc repo health mail:patch-test"
+              "command": "rdc repo health website:patch-test"
             }
           ],
           "title": "Actualiza primero una copia, luego la app en producción"
@@ -8949,7 +8949,7 @@
       "vendorLockIn": {
         "blurb": "Traslada una app en ejecución a otro proveedor",
         "bottomCta": {
-          "command": "rdc repo migrate mail --to new-provider",
+          "command": "rdc repo migrate files --to new-provider",
           "primaryCta": "Crear cuenta gratuita",
           "description": "Traslada la primera app a una máquina que elijas. Crea una cuenta gratuita.",
           "title": "Recupera el control de tu infraestructura"
@@ -9000,7 +9000,7 @@
               "title": "Migración con un comando",
               "description": "La copia en bloque se ejecuta mientras la app está en servicio, y luego la app se detiene un momento para los últimos cambios. En el tutorial grabado de migración en vivo (consulta Fuentes), un repositorio de 2 GB se trasladó con 20,5 s de inactividad.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate mail --to new-provider"
+              "command": "rdc repo migrate files --to new-provider"
             },
             {
               "title": "Cualquier máquina Linux",
@@ -9169,7 +9169,7 @@
       "vulnerabilityManagement": {
         "blurb": "Corrija vulnerabilidades antes de que lleguen los atacantes",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag fix --up",
+          "command": "rdc repo fork shop --tag fix --up",
           "description": "Comprueba la exposición y prueba la primera corrección. Crea una cuenta gratuita.",
           "primaryCta": "Crear cuenta gratuita",
           "title": "Prueba primero el próximo parche en una copia"
@@ -9223,9 +9223,9 @@
                 "status": "Crítico",
                 "items": [
                   "OpenSSL 3.0.8, vulnerable",
-                  "Keycloak :8443, afectado",
-                  "Nextcloud :443, afectado",
-                  "GitLab :443, afectado"
+                  "shop :8443, afectado",
+                  "files :443, afectado",
+                  "website :443, afectado"
                 ],
                 "footer": "CVSS 9,8 · 3 servicios afectados"
               },
@@ -9234,8 +9234,8 @@
                 "status": "Probando",
                 "items": [
                   "OpenSSL → 3.0.15, aplicado",
-                  "Keycloak reiniciado, sano",
-                  "Nextcloud reiniciado, sano",
+                  "shop reiniciado, sano",
+                  "files reiniciado, sano",
                   "247 aserciones, 0 fallos"
                 ],
                 "footer": "2,1 GB CoW · clon desechable"
@@ -9264,13 +9264,13 @@
               "title": "Clonar + Parchear",
               "description": "Copia producción, aplica la corrección a la copia y ejecuta tus pruebas con datos y ajustes reales.",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag fix --up"
+              "command": "rdc repo fork shop --tag fix --up"
             },
             {
               "title": "Verificar + Desplegar",
               "description": "Comprueba en la copia que el hueco está cerrado y que nada más se ha roto. Luego promueve la copia a producción, lo que espera una passkey; los datos antiguos se quedan como copia de seguridad.",
               "icon": "check-circle",
-              "command": "rdc repo promote billing-api:fix"
+              "command": "rdc repo promote shop:fix"
             }
           ],
           "title": "Encuéntralo, corrige una copia y luego aplica"
@@ -12067,33 +12067,35 @@
       },
       "recents": {
         "backups": "¿Están bien las copias de seguridad de anoche?",
-        "fork": "Copiar billing-api para una prueba de actualización",
-        "move": "Mover mail a {targetCity}",
+        "fork": "Copiar shop para una prueba de actualización",
+        "forkNextcloud": "Copiar nextcloud para una prueba de actualización",
+        "forkGitlab": "Copiar gitlab para una prueba de actualización",
+        "move": "Mover files a {targetCity}",
         "cve": "Vulnerabilidades conocidas y explotadas en Fráncfort",
-        "backupNow": "Copia de seguridad de billing-api ahora",
-        "moveBillingApi": "Mover billing-api a {targetCity}",
-        "debugCopy": "Depurar un error en una copia de billing-api",
+        "backupNow": "Copia de seguridad de shop ahora",
+        "moveShop": "Mover shop a {targetCity}",
+        "debugCopy": "Depurar un error en una copia de app",
         "deleteLoadtest": "Borrar la copia de pruebas de carga de shop",
         "attackCopy": "Una copia de shop para atacar",
         "advisoryAll": "Comprobar todas las aplicaciones con el nuevo aviso de seguridad",
         "immutableBackups": "Comprobar cómo están protegidas las copias de seguridad",
         "rapidRecovery": "Restaurar shop a antes del ataque",
-        "safeUpdate": "Probar una actualización en una copia de mail",
-        "restoreApp": "Restaurar billing-api desde una copia de seguridad",
+        "safeUpdate": "Probar una actualización en una copia de website",
+        "restoreApp": "Restaurar accounting desde una copia de seguridad",
         "retentionPreview": "Vista previa de la próxima limpieza de copias de seguridad",
         "verifyBackup": "Demostrar que la copia de seguridad de anoche se restaura",
         "restoreElsewhere": "Poner shop en marcha en París",
         "failoverDrill": "Hacer un simulacro de restauración en una máquina en espera",
         "moveCluster": "Mover el clúster prod a Ámsterdam",
-        "migrateEncrypted": "Mover billing-api a Helsinki",
+        "migrateEncrypted": "Mover accounting a Helsinki",
         "auditVerify": "Demostrar que el registro de auditoría no se editó",
         "configWhere": "¿Dónde se guarda nuestra configuración?",
         "restoreShop": "Restaurar shop a antes del ataque",
-        "pipelineCopy": "Dar a cada pull request su propia copia de shop",
-        "keyHolders": "¿Quién puede abrir billing-api?",
+        "pipelineCopy": "Dar a cada pull request su propia copia de app",
+        "keyHolders": "¿Quién puede abrir files?",
         "agentFix": "Dejar que un agente corrija en una copia la aplicación expuesta",
         "permitsTakeOver": "Mantener permits en marcha cuando falle city-1",
-        "ehrDrill": "Restaurar ehr junto al sistema en producción",
+        "patientsDrill": "Restaurar patients junto al sistema en producción",
         "financialServices": "Hacer la prueba trimestral de recuperación en payments"
       }
     },
@@ -12106,7 +12108,7 @@
         "answer": "Muestra el resultado"
       },
       "fork": {
-        "source": "billing-api sigue funcionando sin cambios",
+        "source": "shop sigue funcionando sin cambios",
         "shared": "El fork comparte los mismos bloques de disco",
         "reflink": "Copiado en 64 ms, terminando la configuración",
         "diverge": "Solo los cambios del fork ocupan espacio"
@@ -12146,7 +12148,7 @@
         "promotedCopy": "La versión corregida ya está en producción",
         "skipped": "Omitido con un motivo, nada cambió",
         "saved": "Primero la copia guardada, luego tu passkey",
-        "restarted": "billing-api se reinicia con la versión corregida"
+        "restarted": "shop se reinicia con la versión corregida"
       },
       "forkWindows": {
         "address": "Fork en vivo en su propia dirección",
@@ -12251,9 +12253,9 @@
         "severity": "Vulnerabilidad conocida y explotada · crítica",
         "title": "Resumen",
         "exposed": "Estaba expuesta: RDC-2026-0001 (conocida y explotada, crítica)",
-        "fixed": "Corregida: billing-api ejecuta la versión corregida (v2.4.1)",
+        "fixed": "Corregida: shop ejecuta la versión corregida (v2.4.1)",
         "recheck": "Nueva comprobación: no expuesta",
-        "promoted": "Corregida: la copia con v2.4.1 ahora sirve como billing-api",
+        "promoted": "Corregida: la copia con v2.4.1 ahora sirve como shop",
         "unchanged": "Cambiado: nada, como se pidió",
         "lostOrders": "Pedidos posteriores a las 14:02: solo en la copia antigua conservada"
       }

@@ -3,7 +3,7 @@
   "ref": "move-a-repo",
   "intent": {
     "worry": "Our cloud bill went up and I want to leave",
-    "result": "mail runs on the new machine after a short final sync.",
+    "result": "files runs on the new machine after a short final sync.",
     "alternates": [
       "I want to move without rebuilding the app",
       "Our contract ends and I need a way out"

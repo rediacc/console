@@ -88,7 +88,7 @@ const isSignup = opensAccountSignup(ctaHref);
     {!contact && bottomCta.command && (
       <div class="sp-cta-command">
         {/* Whole tokens only: the spaces between them are the only places a line may wrap (pages review r2: the
-            desktop line was cut at "--as my-app-restored --", a phone broke "-m" as "-" and "m"). */}
+            desktop line was cut at "--as shop-restored --", a phone broke "-m" as "-" and "m"). */}
         <code class="sp-cta-command-line"
           ><span class="sp-cta-command-prompt">$</span>{bottomCta.command.split(' ').map((token) => (
             <Fragment> <span class="sp-cta-command-token">{token}</span></Fragment>

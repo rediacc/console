@@ -103,16 +103,16 @@ describe('inventRunData', () => {
   const events: WireEvent[] = [
     plan,
     { type: 'run_data', key: 'guid', value: '87fed63a' },
-    { type: 'run_data', key: 'parent', value: 'mail' },
+    { type: 'run_data', key: 'parent', value: 'fixture-app' },
     { type: 'run_data', key: 'bytes', value: 3 },
     { type: 'result', data: { state: 'succeeded' } },
   ];
 
   it('replaces named values, drops unnamed text and keeps numbers', () => {
-    const out = inventRunData(events, { parent: 'billing-api' });
+    const out = inventRunData(events, { parent: 'shop' });
     const data = out.filter((e) => e.type === 'run_data').map((e) => [e.key, e.value]);
     expect(data).toEqual([
-      ['parent', 'billing-api'],
+      ['parent', 'shop'],
       ['bytes', 3],
     ]);
   });
@@ -125,8 +125,8 @@ describe('inventRunData', () => {
       { type: 'run_data', key: 'bytes', value: 3 },
       { type: 'result', data: { state: 'succeeded' } },
     ];
-    const out = inventRunData(late, { fork: 'billing-api:upgrade-test', bytes: 9 });
-    expect(out[1]).toEqual({ type: 'run_data', key: 'fork', value: 'billing-api:upgrade-test' });
+    const out = inventRunData(late, { fork: 'shop:upgrade-test', bytes: 9 });
+    expect(out[1]).toEqual({ type: 'run_data', key: 'fork', value: 'shop:upgrade-test' });
     expect(out.filter((e) => e.key === 'fork')).toHaveLength(1);
     // An invented number keeps its place: a family may read it as an arrival.
     expect(out[3]).toMatchObject({ type: 'run_data', key: 'bytes', value: 9 });

@@ -1,6 +1,6 @@
 {
   "id": "backup-verification",
-  "title": "Prove the billing-api backup restores",
+  "title": "Prove the accounting backup restores",
   "family": "health-check",
   "fixture": "synthetic",
   "source": "backup verify --restore-test: contract.json (\"Restore the anchor's snapshot under a throwaway name straight from the store, compare it with the anchor, record the result and delete the copy\"); docs backup-restore-verify.md (marks the snapshot proven).",
@@ -16,7 +16,7 @@
   "messages": [
     {
       "role": "user",
-      "text": "Prove last night's billing-api backup really restores, before we ever need it"
+      "text": "Prove last night's accounting backup really restores, before we ever need it"
     },
     {
       "role": "assistant",
@@ -26,9 +26,9 @@
           "toolCallId": "c1",
           "runId": "run-backup-verification-01",
           "pathKey": "backup verify",
-          "commandLine": "rdc backup verify billing-api --restore-test",
+          "commandLine": "rdc backup verify accounting --restore-test",
           "ok": true,
-          "summary": "billing-api: restore test passed, snapshot 02:10 proven; throwaway copy deleted"
+          "summary": "accounting: restore test passed, snapshot 02:10 proven; throwaway copy deleted"
         }
       ],
       "steps": [
@@ -38,13 +38,13 @@
               "toolCallId": "c1",
               "toolName": "backup_verify",
               "input": {
-                "repo-ref": "billing-api",
+                "repo-ref": "accounting",
                 "restore-test": true
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-backup-verification-01",
-              "output": "billing-api: restore test passed, snapshot 02:10 proven; throwaway copy deleted"
+              "output": "accounting: restore test passed, snapshot 02:10 proven; throwaway copy deleted"
             }
           ]
         },

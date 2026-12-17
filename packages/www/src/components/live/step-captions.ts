@@ -20,7 +20,7 @@ export const CAPTION_SETS = {
     answer: 'Shows the result',
   },
   fork: {
-    source: 'billing-api keeps running untouched',
+    source: 'shop keeps running untouched',
     shared: 'Fork shares the same disk blocks',
     // The run's row still reads Running here: later steps finish the fork (F5 review, item 1).
     reflink: 'Copied in 64 ms, finishing setup',
@@ -57,7 +57,7 @@ export const CAPTION_SETS = {
     waiting: 'Waiting for your passkey',
     signs: 'Passkey signs exactly one command',
     signsPlan: 'One passkey approves the whole plan',
-    restarted: 'billing-api restarts on the fixed version',
+    restarted: 'shop restarts on the fixed version',
     fixed: 'Production fixed and checked again',
     paused: 'Shop paused behind a maintenance page',
     promoted: 'The fix is live, orders reopen',
@@ -65,25 +65,25 @@ export const CAPTION_SETS = {
     skipped: 'Skipped with a reason, nothing changed',
   },
   /**
-   * The OS update chat of the safe-os-testing page: tried on a copy, then a card on how live mail gets it (the
-   * swap asks its own data-loss card before the promote).
+   * The OS update chat of the safe-os-testing page: tried on a copy, then a card on how the live website gets it
+   * (the swap asks its own data-loss card before the promote).
    */
   osUpdate: {
-    copy: 'Updates tried on a mail copy',
-    asks: 'Asks how live mail gets them',
-    snapshot: 'Saved copy before live mail changes',
-    dataLoss: 'Asks again before losing any mail',
+    copy: 'Updates tried on a website copy',
+    asks: 'Asks how the website gets them',
+    snapshot: 'Saved copy before the website changes',
+    dataLoss: 'Asks again before losing any changes',
     waiting: 'Waiting for your passkey',
     signs: 'Passkey signs exactly one command',
-    updated: 'Live mail updated, every message kept',
+    updated: 'Live website runs the updated packages',
     swapped: 'The tested copy is now live',
-    deleted: 'Copy deleted, live mail unchanged',
-    liveChecked: 'Live mail checked: healthy',
+    deleted: 'Copy deleted, live website unchanged',
+    liveChecked: 'Live website checked: healthy',
   },
   /** The backup check (no card: reads and the snapshot run on their own). */
   backupCheck: {
     status: "Reads each repo's newest backup",
-    snapshot: 'Backs up mail, changed cells only',
+    snapshot: 'Backs up files, changed cells only',
     verify: 'Reads snapshots back to verify them',
   },
   /** The move (no card: the target check runs on its own, the move waits for the passkey). */
@@ -91,7 +91,7 @@ export const CAPTION_SETS = {
     target: 'Checks the target machine first',
     waiting: 'The move waits for your passkey',
     signs: 'Passkey signs exactly one command',
-    moving: 'Copies data while mail keeps running',
+    moving: 'Copies data while files keeps running',
   },
 } as const;
 
@@ -194,12 +194,9 @@ export const CVE_SUMMARY_TEXT = {
   severity: ['visual.summary.cve.severity', 'Known exploited vulnerability · critical'],
   title: ['visual.summary.cve.title', 'Summary'],
   exposed: ['visual.summary.cve.exposed', 'Was exposed: RDC-2026-0001 (known exploited, critical)'],
-  fixed: ['visual.summary.cve.fixed', 'Fixed: billing-api runs the fixed version (v2.4.1)'],
+  fixed: ['visual.summary.cve.fixed', 'Fixed: shop runs the fixed version (v2.4.1)'],
   recheck: ['visual.summary.cve.recheck', 'Re-check: not exposed'],
-  promoted: [
-    'visual.summary.cve.promoted',
-    'Fixed: the copy with v2.4.1 now serves as billing-api',
-  ],
+  promoted: ['visual.summary.cve.promoted', 'Fixed: the copy with v2.4.1 now serves as shop'],
   lostOrders: ['visual.summary.cve.lostOrders', 'Orders after 14:02: only in the kept old copy'],
   unchanged: ['visual.summary.cve.unchanged', 'Changed: nothing, as asked'],
 } as const;

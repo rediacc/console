@@ -1,34 +1,34 @@
 {
   "id": "fork-a-repo",
-  "title": "Copy billing-api for the upgrade test",
+  "title": "Copy shop for the upgrade test",
   "family": "cow-clone",
   "fixture": "repo-fork",
   "source": "Fork timings: packages/www/public/assets/tutorials/tutorial-forking.cast (2 GB repo)",
   "intent": {
     "worry": "The upgrade ships Monday. I can't try it on the live shop.",
-    "result": "Upgrade tested on the copy. billing-api was not touched."
+    "result": "Upgrade tested on the copy. shop was not touched."
   },
   "messages": [
     {
       "role": "user",
-      "text": "Make a copy of billing-api so I can test the upgrade"
+      "text": "Make a copy of shop so I can test the upgrade"
     },
     {
       "role": "assistant",
-      "text": "Forking billing-api now. billing-api:upgrade is ready, with an empty secrets map and only container registries reachable.",
+      "text": "Forking shop now. shop:upgrade is ready, with an empty secrets map and only container registries reachable.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-fork-01",
           "pathKey": "repo fork",
-          "commandLine": "rdc repo fork billing-api@fra-1 --tag upgrade",
+          "commandLine": "rdc repo fork shop@fra-1 --tag upgrade",
           "ok": true,
-          "summary": "forked billing-api@fra-1 -> billing-api:upgrade (2 GiB) flush 80 ms, copy 64 ms, mount 168 ms"
+          "summary": "forked shop@fra-1 -> shop:upgrade (2 GiB) flush 80 ms, copy 64 ms, mount 168 ms"
         }
       ],
       "steps": [
         {
-          "textChars": 25
+          "textChars": 18
         },
         {
           "calls": [
@@ -36,18 +36,18 @@
               "toolCallId": "c1",
               "toolName": "repo_fork",
               "input": {
-                "ref": "billing-api@fra-1",
+                "ref": "shop@fra-1",
                 "tag": "upgrade"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-fork-01",
-              "output": "forked billing-api@fra-1 -> billing-api:upgrade (2 GiB) flush 80 ms, copy 64 ms, mount 168 ms"
+              "output": "forked shop@fra-1 -> shop:upgrade (2 GiB) flush 80 ms, copy 64 ms, mount 168 ms"
             }
           ]
         },
         {
-          "textChars": 96
+          "textChars": 89
         }
       ]
     }

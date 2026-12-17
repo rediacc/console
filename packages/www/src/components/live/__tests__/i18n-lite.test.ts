@@ -41,7 +41,7 @@ function resourcesOf(lang: string): Record<string, Record<string, unknown>> {
 /** Every key of a namespace, bare and with variables and counts, the same in both; returns how many keys. */
 function compareNamespace(ns: string, bundle: Record<string, unknown>, liteT: T, realT: T): number {
   const keys = new Set(keysOf(bundle).map(baseOf));
-  const vars = { name: 'billing-api', seconds: '4.2', target: undefined };
+  const vars = { name: 'shop', seconds: '4.2', target: undefined };
   for (const key of keys) {
     expect(liteT(key), `${ns}:${key}`).toBe(realT(key));
     expect(liteT(key, vars), `${ns}:${key} vars`).toBe(realT(key, vars));

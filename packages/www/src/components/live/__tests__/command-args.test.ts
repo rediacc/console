@@ -54,7 +54,7 @@ describe('commandArgs reads what parseRdcCommand reads', () => {
   });
 
   it('refuses a line that is not the run path', () => {
-    expect(commandArgs('rdc repo fork mail@fra-1', 'backup restore')).toBeUndefined();
+    expect(commandArgs('rdc repo fork files@fra-1', 'backup restore')).toBeUndefined();
     expect(commandArgs('ls -la', 'repo fork')).toBeUndefined();
   });
 });
@@ -73,14 +73,14 @@ describe('commandLabels', () => {
   });
 
   it("names a fork's parent and fork, and a move's source and target", () => {
-    const fork = commandArgs('rdc repo fork billing-api@fra-1 --tag upgrade', 'repo fork');
+    const fork = commandArgs('rdc repo fork shop@fra-1 --tag upgrade', 'repo fork');
     expect(fork && commandLabels(fork)).toMatchObject({
-      parent: 'billing-api',
-      fork: 'billing-api:upgrade',
+      parent: 'shop',
+      fork: 'shop:upgrade',
     });
-    const move = commandArgs('rdc repo migrate mail@{source} --to {target}', 'repo migrate');
+    const move = commandArgs('rdc repo migrate files@{source} --to {target}', 'repo migrate');
     expect(move && commandLabels(move)).toMatchObject({
-      repo: 'mail',
+      repo: 'files',
       source: '{source}',
       target: '{target}',
     });
@@ -90,7 +90,7 @@ describe('commandLabels', () => {
     const args = commandArgs('rdc config show', 'config show');
     expect(args && commandLabels(args)).toEqual({});
     expect(refParts('shop:loadtest@fra-1')).toEqual({ name: 'shop:loadtest', machine: 'fra-1' });
-    expect(refParts('mail')).toEqual({ name: 'mail' });
+    expect(refParts('files')).toEqual({ name: 'files' });
   });
 });
 
@@ -102,8 +102,8 @@ describe('runDataOf', () => {
   };
   const restoreFixture: WireEvent[] = [
     { type: 'run_planned', steps: ['a'] },
-    { type: 'run_data', key: 'artifact', value: 'billing-api' },
-    { type: 'run_data', key: 'as', value: 'billing-api-restored' },
+    { type: 'run_data', key: 'artifact', value: 'fixture-app' },
+    { type: 'run_data', key: 'as', value: 'fixture-app-restored' },
     { type: 'run_data', key: 'machine', value: 'eu-1' },
   ];
 
@@ -127,20 +127,20 @@ describe('runDataOf', () => {
 
   it('keeps the names the hand-written table gave before', () => {
     expect(runDataOf(chat('fork-a-repo'), [])).toEqual({
-      parent: 'billing-api',
-      fork: 'billing-api:upgrade',
+      parent: 'shop',
+      fork: 'shop:upgrade',
     });
     // The move first checks its target: the picture names the move's run (picture-run.ts).
     const move = chat('move-a-repo');
     expect(runDataOf(move, [], pictureRunOf(move.messages, 'transfer'))).toEqual({
-      repo: 'mail',
+      repo: 'files',
       source: '{source}',
       target: '{target}',
       bytes: 2_147_483_648,
     });
     const migration = chat('migration-safety');
     expect(runDataOf(migration, [], pictureRunOf(migration.messages, 'transfer'))).toMatchObject({
-      repo: 'billing-api',
+      repo: 'accounting',
       source: 'fra-1',
       target: 'hel-1',
     });
@@ -158,7 +158,7 @@ describe('runDataOf', () => {
       repo: 'shop:loadtest',
       machine: 'fra-1',
     });
-    expect(runDataOf(chat('retention-compliance'), [])).toEqual({ repo: 'mail' });
+    expect(runDataOf(chat('retention-compliance'), [])).toEqual({ repo: 'accounting' });
   });
 
   it('an extra value never overrides a name the command carries', () => {
@@ -179,6 +179,6 @@ describe('runDataOf', () => {
       (run?.events ?? []).flatMap((e) => (e.type === 'run_data' && e.key ? [[e.key, e.value]] : []))
     );
     expect(data).toMatchObject({ artifact: 'shop', machine: 'hel-1', as: 'shop-drill' });
-    expect(JSON.stringify(data)).not.toMatch(/billing-api|eu-1/);
+    expect(JSON.stringify(data)).not.toMatch(/fixture-app|eu-1/);
   });
 });

@@ -59,14 +59,15 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     contentKey: 'forDevops',
     personaType: 'devops',
     role: 'copy',
-    // The same recorded fork as the environment-cloning page, so the proof band is the same sourced numbers.
+    // The same recorded fork as the environment-cloning page, so the proof band is the same sourced numbers; the
+    // chat forks the team's own Nextcloud (src/data/sample-chats/personas/for-devops.json).
     sections: SECTIONS,
     competitors: ['Codespaces', 'Coder', 'Vercel', 'Delphix', 'Neon'],
     template: {
       hero: {
         kind: 'chat',
-        chat: 'environment-cloning',
-        recent: { key: 'fork', en: 'Copy billing-api for an upgrade test' },
+        chat: 'for-devops',
+        recent: { key: 'forkNextcloud', en: 'Copy nextcloud for an upgrade test' },
       },
     },
     worry: {

@@ -6,7 +6,7 @@ import checkBackups from './check-backups.json';
 import fixACve from './fix-a-cve.json';
 import forkARepo from './fork-a-repo.json';
 import moveARepo from './move-a-repo.json';
-import moveBillingApi from './move-billing-api.json';
+import moveShop from './move-shop.json';
 
 /**
  * A sample conversation for the site: invented data in the portal chat's own message format
@@ -265,14 +265,7 @@ const SampleChatRefSchema = z.strictObject({
   intent: IntentSchema,
 });
 
-const raw: readonly unknown[] = [
-  forkARepo,
-  checkBackups,
-  moveARepo,
-  fixACve,
-  backUpNow,
-  moveBillingApi,
-];
+const raw: readonly unknown[] = [forkARepo, checkBackups, moveARepo, fixACve, backUpNow, moveShop];
 
 /** Every sample conversation, parsed once at import. */
 export const sampleChats: readonly SampleChat[] = raw.map((entry) => SampleChatSchema.parse(entry));
@@ -286,12 +279,7 @@ export const heroChats: readonly SampleChat[] = sampleChats.filter((chat) => cha
  * the Backup chat already ends on its snapshot read back and checked, so a second backup picture would add a
  * chat's length to the loop and no new idea.
  */
-export const HOME_CHAT_IDS = [
-  'fork-a-repo',
-  'back-up-now',
-  'move-billing-api',
-  'fix-a-cve',
-] as const;
+export const HOME_CHAT_IDS = ['fork-a-repo', 'back-up-now', 'move-shop', 'fix-a-cve'] as const;
 
 /** Sample chats by id, in the order given; throws on an unknown id. */
 function chatsOf(ids: readonly string[]): readonly SampleChat[] {

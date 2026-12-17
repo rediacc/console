@@ -213,6 +213,6 @@ describe('plain words on the cards and in the summaries', () => {
       expect(text).not.toMatch(/image v2\.4|v2\.4 →|fixed image/);
       expect(text).not.toMatch(/fixed copy/i);
     }
-    expect(summaries).toContain('Fixed: billing-api runs the fixed version (v2.4.1)');
+    expect(summaries).toContain('Fixed: shop runs the fixed version (v2.4.1)');
   });
 });

@@ -50,7 +50,7 @@ describe('a home tab told as a chat', () => {
     expect(viewOfTab(at('typing'), plan).messages).toEqual([]);
     expect(viewOfTab(at('sent'), plan).messages).toEqual([chat.messages[0]]);
     const line = viewOfTab(at('line'), plan).messages[1];
-    expect(line?.text).toBe('Backing up billing-api to the encrypted store. ');
+    expect(line?.text).toBe('Backing up shop to the encrypted store. ');
     expect(line?.runs).toBeUndefined();
     const run = viewOfTab(at('run'), plan).messages[1];
     expect(run?.runs).toHaveLength(1);
@@ -95,7 +95,7 @@ describe('a home tab told as a chat', () => {
 });
 
 describe('a picture chat whose command waits for the passkey (the move)', () => {
-  const move = sampleChats.find((c) => c.id === 'move-billing-api');
+  const move = sampleChats.find((c) => c.id === 'move-shop');
   if (!move) throw new Error('no move chat');
   const held = tabPlanOf(move.messages, plan.track);
   const pass = (): TabState[] => {
@@ -214,7 +214,7 @@ describe('reading time (F5 review, item 4)', () => {
 
   it('holds a long assistant line for its reading time, a short one for the usual beat', () => {
     const line = { ...initialTab(), phase: 'line' } as const;
-    // "Backing up billing-api to the encrypted store.": 7 words.
+    // "Backing up shop to the encrypted store.": 7 words.
     expect(delayOfTab(line, plan)).toBe(Math.max(1800, 7 * LIVE_READING.perWord));
     expect(delayOfTab(line, long)).toBe(20 * LIVE_READING.perWord);
   });

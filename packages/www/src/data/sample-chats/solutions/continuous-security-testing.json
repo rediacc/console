@@ -20,7 +20,7 @@
     },
     {
       "role": "assistant",
-      "text": "mail is exposed to RDC-2026-0001; billing-api and shop are unaffected. Each verdict comes from probing the running containers.",
+      "text": "website is exposed to RDC-2026-0001; shop and accounting are unaffected. Each verdict comes from probing the running containers.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -28,7 +28,7 @@
           "pathKey": "advisory check",
           "commandLine": "rdc advisory check RDC-2026-0001",
           "ok": true,
-          "summary": "mail@par-1 exposed; billing-api@fra-1 unaffected; shop@fra-1 unaffected"
+          "summary": "website@par-1 exposed; shop@fra-1 unaffected; accounting@fra-1 unaffected"
         }
       ],
       "steps": [
@@ -43,12 +43,12 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-continuous-security-testing-01",
-              "output": "mail@par-1         exposed\nbilling-api@fra-1  unaffected\nshop@fra-1         unaffected"
+              "output": "website@par-1     exposed\nshop@fra-1        unaffected\naccounting@fra-1  unaffected"
             }
           ]
         },
         {
-          "textChars": 126
+          "textChars": 128
         }
       ]
     }

@@ -1,7 +1,7 @@
 /**
  * The fork address story told by two small browser windows (ForkWindows.tsx), pure so it is testable without a
  * browser: the addresses, the steps, the order counters and the words. The home Fork tab plays it after its fork
- * row settles (TabChatDemo.tsx); the environment-cloning pilot page reuses the component.
+ * row settles (TabChatDemo.tsx).
  *
  * Facts (BRIEF section 4 and the fork address system):
  * - The original serves at https://{svc}.{repo}.{machine}.{base}; a fork tagged {tag} at
@@ -17,9 +17,9 @@
  */
 
 export interface ForkAddress {
-  /** The service, for example `shop`. */
+  /** The service, for example `www`. */
   svc: string;
-  /** The repo, for example `billing-api`. */
+  /** The repo, for example `shop`. */
   repo: string;
   /** The machine, for example `fra-1`. */
   machine: string;
@@ -29,10 +29,10 @@ export interface ForkAddress {
   tag: string;
 }
 
-/** The home's invented shop (the Fork tab's chat forks billing-api@fra-1 with --tag upgrade). */
+/** The home's invented shop (the Fork tab's chat forks shop@fra-1 with --tag upgrade). */
 export const HOME_FORK_ADDRESS: ForkAddress = {
-  svc: 'shop',
-  repo: 'billing-api',
+  svc: 'www',
+  repo: 'shop',
   machine: 'fra-1',
   base: 'acme.example',
   tag: 'upgrade',

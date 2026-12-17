@@ -1,6 +1,6 @@
 {
   "id": "instant-recovery",
-  "title": "Bring billing-api back from backup",
+  "title": "Bring accounting back from backup",
   "family": "backup-vault",
   "fixture": "backup-restore",
   "source": "backup restore --as --up: contract.json backup restore (--up gates on health, --health-window default 300 s); the page step 2 uses the same shape. Cards v2 (2026-12-14): an agent restore is always judged a grand change (PLAN-sma-chat-loop LOOP:32), so it waits for the passkey (planned flow, operator decision 2026-12-14 a; CL13). No card: the person named what to restore, and the passkey approval is the decision (alignment study rule 6). Cards fix (2026-12-14): rdc backup status -m ams-1 reads first and runs on its own (a read, autonomy.ts severity none).",
@@ -16,11 +16,11 @@
   "messages": [
     {
       "role": "user",
-      "text": "billing-api is broken beyond repair. Bring the whole setup back from the latest backup"
+      "text": "accounting is broken beyond repair. Bring the whole setup back from the latest backup"
     },
     {
       "role": "assistant",
-      "text": "The newest billing-api snapshot is from 02:00 today. Restoring it as a new repo needs your passkey.",
+      "text": "The newest accounting snapshot is from 02:00 today. Restoring it as a new repo needs your passkey.",
       "runs": [
         {
           "toolCallId": "r1",
@@ -28,7 +28,7 @@
           "pathKey": "backup status",
           "commandLine": "rdc backup status -m ams-1",
           "ok": true,
-          "summary": "billing-api  newest snapshot 02:00 today"
+          "summary": "accounting  newest snapshot 02:00 today"
         }
       ],
       "steps": [
@@ -43,20 +43,20 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-instant-recovery-r1",
-              "output": "billing-api  newest snapshot 02:00 today"
+              "output": "accounting  newest snapshot 02:00 today"
             }
           ]
         },
         {
-          "textChars": 99,
+          "textChars": 98,
           "calls": [
             {
               "toolCallId": "c1",
               "toolName": "backup_restore",
               "input": {
-                "ref": "billing-api@ams-1",
+                "ref": "accounting@ams-1",
                 "machine": "ams-1",
-                "as": "billing-api-restored",
+                "as": "accounting-restored",
                 "up": true
               },
               "outcome": "held",
@@ -70,28 +70,28 @@
           "pathKey": "backup restore",
           "params": {
             "machine": "ams-1",
-            "as": "billing-api-restored",
+            "as": "accounting-restored",
             "up": true
           },
           "positionals": {
-            "ref": "billing-api@ams-1"
+            "ref": "accounting@ams-1"
           },
-          "commandLine": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
-          "label": "Restore billing-api as billing-api-restored"
+          "commandLine": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
+          "label": "Restore accounting as accounting-restored"
         }
       ]
     },
     {
       "role": "assistant",
-      "text": "billing-api-restored is running on ams-1 from the latest snapshot, and every service passed its health check. The broken billing-api stays until it is removed.",
+      "text": "accounting-restored is running on ams-1 from the latest snapshot, and every service passed its health check. The broken accounting stays until it is removed.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-instant-recovery-01",
           "pathKey": "backup restore",
-          "commandLine": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+          "commandLine": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
           "ok": true,
-          "summary": "restored billing-api@ams-1 latest snapshot -> billing-api-restored@ams-1, started, healthy"
+          "summary": "restored accounting@ams-1 latest snapshot -> accounting-restored@ams-1, started, healthy"
         }
       ],
       "steps": [
@@ -101,20 +101,20 @@
               "toolCallId": "c1",
               "toolName": "backup_restore",
               "input": {
-                "ref": "billing-api@ams-1",
+                "ref": "accounting@ams-1",
                 "machine": "ams-1",
-                "as": "billing-api-restored",
+                "as": "accounting-restored",
                 "up": true
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-instant-recovery-01",
-              "output": "restored billing-api@ams-1 latest snapshot -> billing-api-restored@ams-1, started, healthy"
+              "output": "restored accounting@ams-1 latest snapshot -> accounting-restored@ams-1, started, healthy"
             }
           ]
         },
         {
-          "textChars": 159
+          "textChars": 157
         }
       ]
     }

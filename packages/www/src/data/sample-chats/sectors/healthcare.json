@@ -1,23 +1,23 @@
 {
   "id": "healthcare",
-  "title": "Restore ehr beside the live system",
+  "title": "Restore patients beside the live system",
   "family": "backup-vault",
   "fixture": "backup-restore",
-  "source": "Restore drill on the same machine, beside the live repository: contract.json backup restore (--as restores beside the original, --at a time, resolved to the newest snapshot at or before it (backup-restore-chunk.ts resolveSnapshotAt), --up starts it and gates on health), as the failover-testing and rapid-recovery chats run it; the run summary names the snapshot the time resolved to (id shape backup-restore-chunk.ts:37). One drill command on the whole page: the hero, step 3 and the closing band (review r2 fix 10). backup status and repo health are reads (severity none) and run on their own (autonomy.ts); repo health runs the repository's Rediaccfile health() checks (contract.json repo health) and shows the live ehr still healthy after the drill. An agent restore always waits for the passkey (hold-rules.ts ALWAYS_PASSKEY). No card: the person named what to restore, and the passkey approval is the decision. Invented data: ehr (a record system) on hosp-1.",
+  "source": "Restore drill on the same machine, beside the live repository: contract.json backup restore (--as restores beside the original, --at a time, resolved to the newest snapshot at or before it (backup-restore-chunk.ts resolveSnapshotAt), --up starts it and gates on health), as the failover-testing and rapid-recovery chats run it; the run summary names the snapshot the time resolved to (id shape backup-restore-chunk.ts:37). One drill command on the whole page: the hero, step 3 and the closing band (review r2 fix 10). backup status and repo health are reads (severity none) and run on their own (autonomy.ts); repo health runs the repository's Rediaccfile health() checks (contract.json repo health) and shows the live patients repo still healthy after the drill. An agent restore always waits for the passkey (hold-rules.ts ALWAYS_PASSKEY). No card: the person named what to restore, and the passkey approval is the decision. Invented data: patients (a record system) on hosp-1.",
   "intent": {
     "worry": "Our record system must come back, and the wards can't stop",
-    "result": "ehr restored beside the live system as ehr-drill, and healthy.",
+    "result": "patients restored beside the live system as patients-drill, and healthy.",
     "alternates": ["An auditor asks how we know a restore works"],
     "alsoWhen": "Before a change to the record system"
   },
   "messages": [
     {
       "role": "user",
-      "text": "Rehearse a restore of last night's ehr backup while the wards keep using the live one"
+      "text": "Rehearse a restore of last night's patients backup while the wards keep using the live one"
     },
     {
       "role": "assistant",
-      "text": "ehr has a backup from 02:00 on hosp-1. Restoring it beside the live ehr as ehr-drill needs your passkey.",
+      "text": "patients has a backup from 02:00 on hosp-1. Restoring it beside the live one as patients-drill needs your passkey.",
       "runs": [
         {
           "toolCallId": "r1",
@@ -25,7 +25,7 @@
           "pathKey": "backup status",
           "commandLine": "rdc backup status -m hosp-1",
           "ok": true,
-          "summary": "ehr ok 02:00 verified; lab ok 02:05 verified"
+          "summary": "patients ok 02:00 verified; lab ok 02:05 verified"
         }
       ],
       "steps": [
@@ -40,20 +40,20 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-healthcare-r1",
-              "output": "repo  last run  result  newest snapshot  verify\nehr   02:00     ok      02:00            verified\nlab   02:05     ok      02:05            verified"
+              "output": "repo      last run  result  newest snapshot  verify\npatients  02:00     ok      02:00            verified\nlab       02:05     ok      02:05            verified"
             }
           ]
         },
         {
-          "textChars": 104,
+          "textChars": 114,
           "calls": [
             {
               "toolCallId": "c1",
               "toolName": "backup_restore",
               "input": {
-                "ref": "ehr@hosp-1",
+                "ref": "patients@hosp-1",
                 "machine": "hosp-1",
-                "as": "ehr-drill",
+                "as": "patients-drill",
                 "at": "2026-12-14T02:00Z",
                 "up": true
               },
@@ -68,37 +68,37 @@
           "pathKey": "backup restore",
           "params": {
             "machine": "hosp-1",
-            "as": "ehr-drill",
+            "as": "patients-drill",
             "at": "2026-12-14T02:00Z",
             "up": true
           },
           "positionals": {
-            "ref": "ehr@hosp-1"
+            "ref": "patients@hosp-1"
           },
-          "commandLine": "rdc backup restore ehr@hosp-1 -m hosp-1 --as ehr-drill --at 2026-12-14T02:00Z --up",
-          "label": "Restore ehr-drill on hosp-1"
+          "commandLine": "rdc backup restore patients@hosp-1 -m hosp-1 --as patients-drill --at 2026-12-14T02:00Z --up",
+          "label": "Restore patients-drill on hosp-1"
         }
       ]
     },
     {
       "role": "assistant",
-      "text": "ehr-drill came back from the 02:00 backup and passed its health checks. The live ehr kept serving the wards and still reports healthy.",
+      "text": "patients-drill came back from the 02:00 backup and passed its health checks. The live patients repo kept serving the wards and still reports healthy.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-healthcare-01",
           "pathKey": "backup restore",
-          "commandLine": "rdc backup restore ehr@hosp-1 -m hosp-1 --as ehr-drill --at 2026-12-14T02:00Z --up",
+          "commandLine": "rdc backup restore patients@hosp-1 -m hosp-1 --as patients-drill --at 2026-12-14T02:00Z --up",
           "ok": true,
-          "summary": "restored ehr snapshot 20261214T020000Z-4e8b2d6a91c3f057 -> ehr-drill@hosp-1, started, healthy"
+          "summary": "restored patients snapshot 20261214T020000Z-4e8b2d6a91c3f057 -> patients-drill@hosp-1, started, healthy"
         },
         {
           "toolCallId": "r2",
           "runId": "run-healthcare-r2",
           "pathKey": "repo health",
-          "commandLine": "rdc repo health ehr@hosp-1",
+          "commandLine": "rdc repo health patients@hosp-1",
           "ok": true,
-          "summary": "ehr@hosp-1  healthy, 4 containers running"
+          "summary": "patients@hosp-1  healthy, 4 containers running"
         }
       ],
       "steps": [
@@ -108,16 +108,16 @@
               "toolCallId": "c1",
               "toolName": "backup_restore",
               "input": {
-                "ref": "ehr@hosp-1",
+                "ref": "patients@hosp-1",
                 "machine": "hosp-1",
-                "as": "ehr-drill",
+                "as": "patients-drill",
                 "at": "2026-12-14T02:00Z",
                 "up": true
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-healthcare-01",
-              "output": "restored ehr snapshot 20261214T020000Z-4e8b2d6a91c3f057 -> ehr-drill@hosp-1, started, healthy"
+              "output": "restored patients snapshot 20261214T020000Z-4e8b2d6a91c3f057 -> patients-drill@hosp-1, started, healthy"
             }
           ]
         },
@@ -127,17 +127,17 @@
               "toolCallId": "r2",
               "toolName": "repo_health",
               "input": {
-                "ref": "ehr@hosp-1"
+                "ref": "patients@hosp-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-healthcare-r2",
-              "output": "ehr@hosp-1  healthy, 4 containers running"
+              "output": "patients@hosp-1  healthy, 4 containers running"
             }
           ]
         },
         {
-          "textChars": 134
+          "textChars": 149
         }
       ]
     }

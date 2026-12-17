@@ -234,7 +234,7 @@ export function ChatView({
 
 /**
  * Each command's words as unbreakable spans, so a narrow row wraps a command only between its words, never inside
- * `billing-api@fra-1` (cards fix 2026-12-14, item 8; live-cards.css). The row's <code> holds one string, which React
+ * `accounting@fra-1` (cards fix 2026-12-14, item 8; live-cards.css). The row's <code> holds one string, which React
  * writes as the element's text: a new command replaces the spans, and the next frame splits it again.
  */
 function wordsOf(root: HTMLElement | null) {

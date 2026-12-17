@@ -42,21 +42,21 @@ export const PICTURE_ACTS: Readonly<Record<string, PictureAct>> = {
     family: 'cow-clone',
     fixture: 'repo-fork',
     set: 'fork',
-    command: 'rdc repo fork billing-api@fra-1 --tag upgrade',
-    data: { parent: 'billing-api', fork: 'billing-api:upgrade' },
+    command: 'rdc repo fork shop@fra-1 --tag upgrade',
+    data: { parent: 'shop', fork: 'shop:upgrade' },
   },
   'back-up-now': {
     family: 'backup-vault',
     fixture: 'frames',
     set: 'backup',
-    command: 'rdc backup snapshot billing-api@fra-1',
+    command: 'rdc backup snapshot shop@fra-1',
   },
-  'move-billing-api': {
+  'move-shop': {
     family: 'transfer',
     fixture: 'migrate',
     set: 'migrate',
-    command: 'rdc repo migrate billing-api@{source} --to {target}',
-    data: { repo: 'billing-api', source: '{source}', target: '{target}', bytes: 2_147_483_648 },
+    command: 'rdc repo migrate shop@{source} --to {target}',
+    data: { repo: 'shop', source: '{source}', target: '{target}', bytes: 2_147_483_648 },
   },
 };
 

@@ -9,7 +9,7 @@ import type { SampleChat } from '../../data/sample-chats';
 type SolutionFile =
   SampleChat | { slug: string; ref: string; intent: NonNullable<SampleChat['intent']> };
 
-// Validated by src/data/sample-chats/solutions/__tests__ (the shapes and every command), so not parsed again here. A sector page's chat (/<lang>/industries/<slug>) lives in sectors/, one file per sector, takes the same two shapes and passes the same tests; no slug is in both folders.
+// Validated by src/data/sample-chats/solutions/__tests__ (the shapes and every command), so not parsed again here. A sector page's chat (/<lang>/industries/<slug>) lives in sectors/, one file per sector, and a persona page's own chat (one not told by a solution page, config/persona-pages.ts) in personas/; both take the same two shapes and pass the same tests, and no slug is in two folders.
 const SOLUTION_FILES = {
   ...import.meta.glob<SolutionFile>('../../data/sample-chats/solutions/*.json', {
     eager: true,
@@ -19,10 +19,15 @@ const SOLUTION_FILES = {
     eager: true,
     import: 'default',
   }),
+  ...import.meta.glob<SolutionFile>('../../data/sample-chats/personas/*.json', {
+    eager: true,
+    import: 'default',
+  }),
 };
 
 /**
- * The sample chat a solution or sector page's hero plays (src/data/sample-chats/{solutions,sectors}/<slug>.json):
+ * The sample chat a solution, sector or persona page's hero plays
+ * (src/data/sample-chats/{solutions,sectors,personas}/<slug>.json):
  * the file's own chat, or the chat it refers to carrying the page's intent. Undefined when the page has no chat.
  */
 export function solutionSampleChat(

@@ -14,7 +14,7 @@
  * A story chat is told by LiveChatDemo.tsx's `LiveChat`, and one with a question card by QuestionChat.tsx: each a
  * lazy chunk fetched when such a chat is shown or is next (live-chat-lazy.ts, question-chat-lazy.ts; held statically
  * on the server, so the server HTML is complete and hydration keeps it until the chunk arrives). The first chat of
- * the home hero and of the environment-cloning page is a picture chat, so neither is in the first JavaScript.
+ * the home hero is a picture chat, so neither is in its first JavaScript.
  */
 import { UiI18nProvider, type UiResources } from '@rediacc/account-ui/i18n';
 import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';

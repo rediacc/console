@@ -17,8 +17,8 @@ const english = (_key: string, fallback?: string) => fallback ?? '';
 describe('the fork address windows', () => {
   it('inserts -fork-{tag} after the service, as the router names a fork', () => {
     const url = forkAddressOf(HOME_FORK_ADDRESS);
-    expect(url.original).toBe('https://shop.billing-api.fra-1.acme.example');
-    expect(url.fork).toBe('https://shop-fork-upgrade.billing-api.fra-1.acme.example');
+    expect(url.original).toBe('https://www.shop.fra-1.acme.example');
+    expect(url.fork).toBe('https://www-fork-upgrade.shop.fra-1.acme.example');
     expect(url.inserted).toBe('-fork-upgrade');
     expect(url.head + url.tail).toBe(url.original);
   });

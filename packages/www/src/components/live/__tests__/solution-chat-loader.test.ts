@@ -62,10 +62,15 @@ describe('loadSolutionChat (the real files)', () => {
   });
 
   it('a ref plays the shared chat with the page its own intent', async () => {
+    const loaded = await loadSolutionChat('vendor-lock-in', LABELS);
+    expect(loaded.chat.id).toBe('move-a-repo');
+    expect(loaded.chat.intent?.worry).toBe('Our cloud bill went up and I want to leave');
+  });
+
+  it("environment cloning forks the customer's own gitlab, not the home shop", async () => {
     const loaded = await loadSolutionChat('environment-cloning', LABELS);
-    expect(loaded.chat.id).toBe('fork-a-repo');
-    expect(loaded.chat.intent?.worry).toBe('I need a real copy of production to work on today');
-    expect(JSON.stringify(loaded.run?.events)).toContain('billing-api:upgrade');
+    expect(loaded.chat.id).toBe('environment-cloning');
+    expect(JSON.stringify(loaded.run?.events)).toContain('gitlab:upgrade');
   });
 
   it('failover testing is the restore drill of its page, not a cluster rehearsal', async () => {

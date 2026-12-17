@@ -1682,7 +1682,7 @@
               "title": "التشغيل",
               "description": "افحص وفرّع واستعد عبر أوامر بمخرجات JSON. الخطوة الخطرة، مثل تغيير الإنتاج، تنتظر مفتاح مرور شخص (تسجيل دخول بالجهاز يغني عن كلمة المرور).",
               "icon": "shield",
-              "command": "rdc repo fork billing-api --tag fix --up -o json"
+              "command": "rdc repo fork shop --tag fix --up -o json"
             }
           ],
           "title": "ثلاث خطوات فقط لبنية تحتية ذاتية التسيير"
@@ -2214,7 +2214,7 @@
       },
       "forDevops": {
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork nextcloud --tag upgrade --up",
           "secondary": "اقرأ شرح التفريع",
           "description": "ثبّت واجهة CLI واستنسخ أول بيئة على حساب مجاني.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
@@ -2337,13 +2337,13 @@
               "title": "استنساخ",
               "description": "أمر واحد ينسخ الإنتاج. تشير النسخة إلى كتل قرص الأصل بدل تكرارها (النسخ عند الكتابة في btrfs)، فيأتي معها التطبيق وقاعدة بياناته وإعداداته.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork nextcloud --tag upgrade --up"
             },
             {
               "title": "العمل",
               "description": "افتح صدفة داخل النسخة واعمل على بيانات الإنتاج. ويواصل الأصل خدمته بينما تتغير النسخة.",
               "icon": "code",
-              "command": "rdc term connect billing-api:upgrade"
+              "command": "rdc term connect nextcloud:upgrade"
             },
             {
               "title": "الاستعادة",
@@ -2372,7 +2372,7 @@
           "timeline": {
             "newLabel": "مع Rediacc",
             "newSteps": [
-              "rdc repo fork billing-api --tag upgrade",
+              "rdc repo fork nextcloud --tag upgrade",
               "نحو 12 ثانية على مستودع بحجم 2 GB",
               "تم"
             ],
@@ -4257,19 +4257,19 @@
               "title": "أقفل كل نظام",
               "description": "كل نظام سريري مستودع: صورة قرص واحدة تضم حاوياته وبياناته وإعداداته، مشفّرة بـ LUKS، وهو تشفير أقراص Linux القياسي. يُنشأ المفتاح لذلك النظام وحده ويبقى في إعداداتك.",
               "icon": "lock",
-              "command": "rdc repo create ehr -m hosp-1 --size 100G"
+              "command": "rdc repo create patients -m hosp-1 --size 100G"
             },
             {
               "title": "احمِ النسخ الاحتياطية",
               "description": "لا ترفع النسخ الاحتياطية إلا بيانات مشفّرة، بمفاتيح لا تحتفظ بها Rediacc. يمكن أن تذهب إلى أكثر من مخزن، مثل المخزن المستضاف وحاوية يملكها المستشفى، وكل منها نقطة استرداد مستقلة.",
               "icon": "shield",
-              "command": "rdc backup snapshot ehr"
+              "command": "rdc backup snapshot patients"
             },
             {
               "title": "تدرّب على الاستعادة",
               "description": "استعد نسخة الليلة الماضية بجانب النظام الحي كنسخة منفصلة، وتأكد من أنها تعمل بسلام. تواصل الأقسام عملها على الأصل.",
               "icon": "refresh",
-              "command": "rdc backup restore ehr@hosp-1 -m hosp-1 --as ehr-drill --at 2026-12-14T02:00Z --up"
+              "command": "rdc backup restore patients@hosp-1 -m hosp-1 --as patients-drill --at 2026-12-14T02:00Z --up"
             }
           ]
         },
@@ -5194,7 +5194,7 @@
       "backupVerification": {
         "blurb": "أثبت أن النسخة الاحتياطية تُستعاد قبل أن تحتاج إليها",
         "bottomCta": {
-          "command": "rdc backup verify billing-api --restore-test",
+          "command": "rdc backup verify accounting --restore-test",
           "description": "تحقق من أول نسخة احتياطية. أنشئ حسابًا مجانيًا.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "title": "أثبت أن النسخة الاحتياطية القادمة تُفتح"
@@ -5242,13 +5242,13 @@
               "title": "النسخ الاحتياطي",
               "description": "لا يُرفع إلا ما تغيّر، ولا يرى مخزن النسخ الاحتياطية (المخزن المستضاف أو دلو تسجّله أنت) سوى بيانات مشفّرة.",
               "icon": "download",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot accounting"
             },
             {
               "title": "التحقق",
               "description": "يفحص كل تشغيل بعض القطع العشوائية مما رفعه، ويتحقق فحص يومي من مستودع واحد كاملًا، مع المرور على المستودعات بالتتابع. أما الاستعادة التجريبية، وتُشغَّل من سطر الأوامر، فتعيد النسخة الاحتياطية باسم مؤقت وتقارنها بالمصدر.",
               "icon": "check-circle",
-              "command": "rdc backup verify billing-api --restore-test"
+              "command": "rdc backup verify accounting --restore-test"
             },
             {
               "title": "التنبيه",
@@ -5699,13 +5699,13 @@
               "title": "انسخ + اختبر",
               "description": "لاختبار أعمق، فرّع التطبيق الحي إلى نسخة تبدأ بلا الأسرار المخزّنة ولا تصل إلا إلى سجلات الحاويات. وجّه أي ماسح إليها، ثم احذف النسخة.",
               "icon": "copy",
-              "command": "rdc repo fork mail --tag scan --up"
+              "command": "rdc repo fork website --tag scan --up"
             },
             {
               "title": "الأحكام",
               "description": "تحصل كل حاوية على حكم: مكشوفة، أو معرّضة للثغرة لكن يتعذر الوصول إليها، أو غير متأثرة، أو غير معروفة (تعذّرت قراءتها). يُتحقق من توقيع التنبيه قبل تشغيل مسباره، وهو فحص للقراءة فقط للإصدارات والإعدادات والتعرّض. وبعد الإصلاح، شغّل الفحص على النسخة لترى تغيّر الحكم.",
               "icon": "clipboard-check",
-              "command": "rdc advisory check RDC-2026-0001 mail:scan"
+              "command": "rdc advisory check RDC-2026-0001 website:scan"
             }
           ],
           "title": "شغّل الفحص كلما صدر تنبيه"
@@ -5875,7 +5875,7 @@
               "title": "أبقِ المفاتيح",
               "description": "يُنشأ مفتاح المستودع لدى العميل عند إنشاء المستودع ويُحفظ في إعدادات العميل؛ ولا تحتفظ به خوادم Rediacc. ومع تفعيل البدء التلقائي، يبقى ملف مفتاح على ذلك الخادم أيضًا ليبدأ المستودع بعد إعادة التشغيل. وتسرد البوابة من يستطيع فتح كل إعداد.",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "أثبت ذلك",
@@ -6033,7 +6033,7 @@
       "encryption": {
         "blurb": "كل مستودع مقفل بمفتاحه الخاص",
         "bottomCta": {
-          "command": "rdc repo create billing-api -m fra-1 --size 10G",
+          "command": "rdc repo create files -m fra-1 --size 10G",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "description": "أنشئ أول مستودع ومفتاحه. أنشئ حسابًا مجانيًا.",
           "title": "أنشئ مستودعًا بمفتاحه الخاص"
@@ -6094,19 +6094,19 @@
               "title": "أنشئ",
               "description": "ينشئ إنشاء المستودع مفتاحًا عشوائيًا خاصًا به ويحفظه في إعداداتك. وتشارك التفريعات مفتاح مستودعها الأصل. احتفظ بنسخة من الإعدادات في مكان آمن: فالمفتاح المفقود لا يمكن استرداده، ولا البيانات كذلك.",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "التشفير",
               "description": "المستودع صورة قرص مشفّرة بـ LUKS، وهو تشفير الأقراص القياسي في Linux، وتغادر النسخ الاحتياطية نصًا مشفّرًا. استثناء واحد: على Ceph، وهو نظام تخزين موزّع على أجهزة كثيرة، لا يُستخدم تشفير القرص هذا في طبقة التخزين.",
               "icon": "lock",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot files"
             },
             {
               "title": "التحكم",
               "description": "لا تحتفظ خوادم Rediacc بالمفتاح. ومع تفعيل البدء التلقائي، يبقى ملف مفتاح على جهازك ليبدأ المستودع بعد إعادة التشغيل، ويستطيع كل من يملك صلاحية الجذر هناك فتحه. وإيقاف البدء التلقائي يزيل الملف.",
               "icon": "eye-off",
-              "command": "rdc repo admin autostart disable billing-api"
+              "command": "rdc repo admin autostart disable files"
             }
           ],
           "title": "أنشئه. اقفله. احتفظ بالمفتاح."
@@ -6305,7 +6305,7 @@
       "environmentCloning": {
         "blurb": "استنسخ الإنتاج في ثوانٍ",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork gitlab --tag upgrade --up",
           "description": "استنسخ أول تطبيق في ثوانٍ. أنشئ حسابًا مجانيًا.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "title": "أعد لمطوريك وقتهم"
@@ -6354,19 +6354,19 @@
               "title": "شغّل",
               "description": "يشغّل المطوّر أمرًا واحدًا. بلا تذكرة تُرفع. ولا تنتظر مفتاح مرور إلا الخطوات الخطرة، وهو تسجيل دخول من جهاز يوافق على أمر واحد بعينه.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork gitlab --tag upgrade --up"
             },
             {
               "title": "انسخ",
               "description": "تبدأ نسخة من الإنتاج: التطبيق والإعدادات والبيانات نفسها كما كانت لحظة النسخ. ويواصل الأصل خدمته، ويعرض أمر واحد حالة النسخة.",
               "icon": "copy",
-              "command": "rdc repo status billing-api:upgrade"
+              "command": "rdc repo status gitlab:upgrade"
             },
             {
               "title": "اعمل",
               "description": "اعمل على النسخة واحذفها عند انتهاء الاختبار. ولا يتغير الإنتاج.",
               "icon": "code",
-              "command": "rdc repo delete billing-api:upgrade"
+              "command": "rdc repo delete gitlab:upgrade"
             }
           ],
           "title": "أمر واحد، ونحو 12 ثانية حتى نسخة عاملة"
@@ -6495,7 +6495,7 @@
           ]
         },
         "mechanism": {
-          "note": "نسخة billing-api هي نسخة بالنسخ عند الكتابة من صورة قرصها المشفّرة: تشير إلى الكتل نفسها التي يشير إليها الأصل، ولا يأخذ مساحة جديدة إلا ما تغيّره النسخة. وفي الدرس المسجّل، نُسخت بيانات مستودع حجمه 2 GB في 64 ms، وكانت النسخة تخدم بعد نحو 12 ثانية من الأمر، معظمها بدء التطبيق نفسه."
+          "note": "نسخة gitlab هي نسخة بالنسخ عند الكتابة من صورة قرصها المشفّرة: تشير إلى الكتل نفسها التي يشير إليها الأصل، ولا يأخذ مساحة جديدة إلا ما تغيّره النسخة. وفي الدرس المسجّل، نُسخت بيانات مستودع حجمه 2 GB في 64 ms، وكانت النسخة تخدم بعد نحو 12 ثانية من الأمر، معظمها بدء التطبيق نفسه."
         },
         "rows": {
           "fork": {
@@ -6809,7 +6809,7 @@
               "title": "النسخ الاحتياطي",
               "description": "كل نسخة احتياطية ترفع فقط قطع القرص ذات 4 MiB التي تغيّرت، مشفّرة قبل مغادرتها. ويستطيع الجهاز إضافة نسخ احتياطية لكنه لا يستطيع حذفها أو الكتابة فوقها.",
               "icon": "download",
-              "command": "rdc backup snapshot my-app"
+              "command": "rdc backup snapshot shop"
             },
             {
               "title": "انتظر",
@@ -6821,7 +6821,7 @@
               "title": "الاستعادة",
               "description": "نقاط النسخ الاحتياطي ما زالت موجودة. وهي مخزّنة خارج الجهاز، فلا يأخذها الجهاز المعطّل معه، وتعيد الاستعادة التطبيق كله وبياناته كنسخة جديدة على أي خادم وتشغّل التطبيق.",
               "icon": "refresh",
-              "command": "rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --up"
+              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
           ],
           "title": "رفع بالإنشاء فقط. وحذف مؤجَّل."
@@ -7170,7 +7170,7 @@
       "instantRecovery": {
         "blurb": "استعد الإعداد كله من أحدث نسخة احتياطية",
         "bottomCta": {
-          "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+          "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
           "description": "استعد أول إعداد. أنشئ حسابًا مجانيًا.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "title": "استعد التطبيق كله، لا ملفاته فقط"
@@ -7212,19 +7212,19 @@
             {
               "title": "استعد",
               "description": "تعيد الاستعادة أحدث لقطة للمستودع كله، حاويات وبيانات وإعدادات، كنسخة جديدة باسمها الخاص، بجوار النسخة المعطلة أو على جهاز آخر.",
-              "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+              "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
               "icon": "clock"
             },
             {
               "title": "تحقق",
               "description": "تشغّل الاستعادة النسخة وتنتظر اجتياز كل خدمة فحصها الصحي قبل أن تعلن الانتهاء. ويعرض أمر واحد صحتها من جديد في أي وقت.",
-              "command": "rdc repo health billing-api-restored@ams-1",
+              "command": "rdc repo health accounting-restored@ams-1",
               "icon": "refresh"
             },
             {
               "title": "نظّف",
               "description": "يبقى المستودع المعطل حتى تزيله. احذفه بعد أن تبدأ النسخة المستعادة بالخدمة.",
-              "command": "rdc repo delete billing-api@ams-1",
+              "command": "rdc repo delete accounting@ams-1",
               "icon": "check-circle"
             }
           ],
@@ -7386,7 +7386,7 @@
       "integrations": {
         "blurb": "فرّع الإنتاج في كل تشغيل CI",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pr-482 --up",
+          "command": "rdc repo fork app --tag pr-482 --up",
           "description": "فرّع الإنتاج من أول خط معالجة لك. أنشئ حسابًا مجانيًا.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "title": "فرّع الإنتاج في تشغيل خط المعالجة التالي"
@@ -7421,13 +7421,13 @@
               "title": "الاتصال"
             },
             {
-              "command": "rdc repo fork shop --tag pr-482 --up",
+              "command": "rdc repo fork app --tag pr-482 --up",
               "description": "تفرّع المهمة الإنتاج إلى نسخة عاملة تصل إليها الاختبارات على عنوانها الخاص. تبدأ النسخة دون الأسرار المخزنة للمستودع؛ أما بيانات الاعتماد المدمجة في صورة أو وحدة تخزين فتأتي معها.",
               "icon": "bolt",
               "title": "فرّع"
             },
             {
-              "command": "rdc repo health shop:pr-482",
+              "command": "rdc repo health app:pr-482",
               "description": "يبلّغ الفحص الصحي عن حالة النسخة عبر رمز الخروج. ضع الحذف في خطوة تعمل دائمًا لتزول النسخة حتى عند فشل الاختبارات.",
               "icon": "check-circle",
               "title": "اختبر ونظّف"
@@ -7761,7 +7761,7 @@
       "migrationSafety": {
         "blurb": "رحّل بياناتك بأمان كامل",
         "bottomCta": {
-          "command": "rdc repo migrate billing-api@fra-1 --to hel-1",
+          "command": "rdc repo migrate accounting@fra-1 --to hel-1",
           "description": "الترحيل المقفل مدمج. أنشئ حسابًا مجانيًا.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "title": "انقل أول تطبيق دون فتح قفله"
@@ -7809,19 +7809,19 @@
               "title": "التجميع",
               "description": "تنتقل الصورة المشفّرة كما هي، ويبقى المفتاح في إعداداتك. ويعرض أمر واحد مكان تشغيل المستودع وحجمه قبل النقل.",
               "icon": "package",
-              "command": "rdc repo status billing-api@fra-1"
+              "command": "rdc repo status accounting@fra-1"
             },
             {
               "title": "النقل",
               "description": "أرسلها إلى خادم أو سحابة أو مزوّد آخر. تبقى الصورة مشفّرة بـ LUKS2، المعيار الشائع لتشفير الأقراص في Linux، ولا يُفتح قفلها أثناء النقل.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate billing-api@fra-1 --to hel-1"
+              "command": "rdc repo migrate accounting@fra-1 --to hel-1"
             },
             {
               "title": "التحقق",
               "description": "إذا فشل أي شيء قبل التحويل، يبقى المصدر حيث كان بكل بياناته. ولا تُحذف النسخة القديمة إلا بعد أن يبدأ الخادم الجديد، ويفحص أمر واحد صحة التطبيق المنقول.",
               "icon": "check-circle",
-              "command": "rdc repo health billing-api@hel-1"
+              "command": "rdc repo health accounting@hel-1"
             }
           ],
           "title": "تُنقل كتلًا مشفّرة، ويبقى المصدر حتى يعمل الهدف"
@@ -7966,7 +7966,7 @@
       "productionParity": {
         "blurb": "نقّح على نسخة عاملة من الإنتاج",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag debug --up",
+          "command": "rdc repo fork app --tag debug --up",
           "description": "طابق الإنتاج من اليوم الأول. أنشئ حسابًا مجانيًا.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "title": "نقّح على نسخة من الإنتاج"
@@ -8015,13 +8015,13 @@
               "title": "استنساخ",
               "description": "ابدأ من نسخة من الإنتاج: الصور نفسها والإعدادات نفسها والبيانات نفسها. تتشارك النسخة مساحة القرص مع الأصل إلى أن يتغير شيء.",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag debug --up"
+              "command": "rdc repo fork app --tag debug --up"
             },
             {
               "title": "التطوير",
               "description": "افتح صدفة في النسخة، ثم ابنِ واختبر على بيانات إنتاج حقيقية. الإعدادات والملفات والصفوف هي ما كان لدى الإنتاج لحظة النسخ.",
               "icon": "terminal",
-              "command": "rdc term connect billing-api:debug"
+              "command": "rdc term connect app:debug"
             },
             {
               "title": "النشر",
@@ -8483,7 +8483,7 @@
               "title": "التدقيق",
               "description": "اطّلع على ما تحتفظ به القواعد وما تسقطه، قبل أن يُحذف أي شيء.",
               "icon": "clipboard-check",
-              "command": "rdc backup retention preview mail"
+              "command": "rdc backup retention preview accounting"
             }
           ],
           "title": "ضع القواعد وعاين التنظيف"
@@ -8644,7 +8644,7 @@
       "safeOsTesting": {
         "blurb": "اختبر التحديثات على نسخة من الإعداد الحي",
         "bottomCta": {
-          "command": "rdc repo fork mail --tag patch-test --up",
+          "command": "rdc repo fork website --tag patch-test --up",
           "description": "انسخ وحدّث وافحص ثم طبّق. أنشئ حسابًا مجانيًا.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "title": "جرّب التحديث التالي على نسخة"
@@ -8687,19 +8687,19 @@
               "title": "انسخ",
               "description": "ينسخ أمر واحد التطبيق الحي وبياناته وإعداداته في نسخة منفصلة.",
               "icon": "terminal",
-              "command": "rdc repo fork mail --tag patch-test --up"
+              "command": "rdc repo fork website --tag patch-test --up"
             },
             {
               "title": "اختبار",
               "description": "افتح صدفة في النسخة وثبّت تحديثات الحزم والصور وترقيات قواعد البيانات وتغييرات الإعدادات. اكسر الأشياء عن قصد. فالتطبيق الحي لا يتغير.",
               "icon": "flask",
-              "command": "rdc term connect mail:patch-test"
+              "command": "rdc term connect website:patch-test"
             },
             {
               "title": "التأكيد",
               "description": "اجتازت الفحوص الصحية؟ طبّق التحديث نفسه على التطبيق الحي؛ وتنتظر هذه الخطوة مفتاح مرور. وإن فشلت؟ احذف النسخة.",
               "icon": "check-circle",
-              "command": "rdc repo health mail:patch-test"
+              "command": "rdc repo health website:patch-test"
             }
           ],
           "title": "حدّث نسخة أولًا، ثم التطبيق الحي"
@@ -8870,7 +8870,7 @@
       "vendorLockIn": {
         "blurb": "انقل تطبيقًا يعمل إلى مزوّد آخر",
         "bottomCta": {
-          "command": "rdc repo migrate mail --to new-provider",
+          "command": "rdc repo migrate files --to new-provider",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "description": "انقل أول تطبيق إلى جهاز تختاره. أنشئ حسابًا مجانيًا.",
           "title": "استعد السيطرة على بنيتك التحتية"
@@ -8917,7 +8917,7 @@
               "title": "ترحيل بأمر واحد",
               "description": "يجري النسخ الدفعي بينما يخدم التطبيق، ثم يتوقف التطبيق لوقت قصير لآخر التغييرات. وفي شرح الترحيل الحي المسجَّل (انظر المصادر)، انتقل مستودع بحجم 2 GB مع 20.5 ثانية من التوقف.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate mail --to new-provider"
+              "command": "rdc repo migrate files --to new-provider"
             },
             {
               "title": "أي جهاز Linux",
@@ -9086,7 +9086,7 @@
       "vulnerabilityManagement": {
         "blurb": "أصلح الثغرات قبل وصول المهاجمين",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag fix --up",
+          "command": "rdc repo fork shop --tag fix --up",
           "description": "افحص التعرض واختبر أول إصلاح. أنشئ حسابًا مجانيًا.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "title": "جرّب التصحيح التالي على نسخة أولًا"
@@ -9140,9 +9140,9 @@
                 "status": "حرج",
                 "items": [
                   "OpenSSL 3.0.8، ثغرة",
-                  "Keycloak :8443، متأثر",
-                  "Nextcloud :443، متأثر",
-                  "GitLab :443، متأثر"
+                  "shop :8443، متأثر",
+                  "files :443، متأثر",
+                  "website :443، متأثر"
                 ],
                 "footer": "CVSS 9.8 · 3 خدمات متأثرة"
               },
@@ -9151,8 +9151,8 @@
                 "status": "يُختبر",
                 "items": [
                   "OpenSSL → 3.0.15، مُطبّق",
-                  "إعادة تشغيل Keycloak، سليم",
-                  "إعادة تشغيل Nextcloud، سليم",
+                  "إعادة تشغيل shop، سليم",
+                  "إعادة تشغيل files، سليم",
                   "247 اختبار، 0 فشل"
                 ],
                 "footer": "2.1 GB CoW · نسخة قابلة للحذف"
@@ -9181,13 +9181,13 @@
               "title": "استنساخ + تصحيح",
               "description": "انسخ الإنتاج، وطبّق الإصلاح على النسخة، وشغّل اختباراتك على بيانات وإعدادات حقيقية.",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag fix --up"
+              "command": "rdc repo fork shop --tag fix --up"
             },
             {
               "title": "تحقق + نشر",
               "description": "تحقق على النسخة من أن الثغرة سُدّت وأن شيئًا آخر لم يتعطل. ثم رقِّ النسخة إلى الإنتاج، وتنتظر هذه الخطوة مفتاح مرور؛ وتبقى البيانات القديمة نسخة احتياطية.",
               "icon": "check-circle",
-              "command": "rdc repo promote billing-api:fix"
+              "command": "rdc repo promote shop:fix"
             }
           ],
           "title": "اكتشف، وأصلح نسخة، ثم طبّق"
@@ -11982,33 +11982,35 @@
       },
       "recents": {
         "backups": "هل النسخ الاحتياطية لليلة الماضية سليمة؟",
-        "fork": "انسخ billing-api لاختبار ترقية",
-        "move": "انقل mail إلى {targetCity}",
+        "fork": "انسخ shop لاختبار ترقية",
+        "forkNextcloud": "انسخ nextcloud لاختبار ترقية",
+        "forkGitlab": "انسخ gitlab لاختبار ترقية",
+        "move": "انقل files إلى {targetCity}",
         "cve": "ثغرات معروفة مستغَلة على فرانكفورت",
-        "backupNow": "انسخ billing-api احتياطيًا الآن",
-        "moveBillingApi": "انقل billing-api إلى {targetCity}",
-        "debugCopy": "نقّح خللًا على نسخة من billing-api",
+        "backupNow": "انسخ shop احتياطيًا الآن",
+        "moveShop": "انقل shop إلى {targetCity}",
+        "debugCopy": "نقّح خللًا على نسخة من app",
         "deleteLoadtest": "احذف نسخة اختبار الحمل لـ shop",
         "attackCopy": "نسخة من shop للهجوم عليها",
         "advisoryAll": "افحص كل تطبيق وفق التنبيه الجديد",
         "immutableBackups": "افحص كيف تُحمى النسخ الاحتياطية",
         "rapidRecovery": "استعد shop من قبل الهجوم",
-        "safeUpdate": "اختبر تحديثًا على نسخة من mail",
-        "restoreApp": "استعد billing-api من النسخة الاحتياطية",
+        "safeUpdate": "اختبر تحديثًا على نسخة من website",
+        "restoreApp": "استعد accounting من النسخة الاحتياطية",
         "retentionPreview": "عاين عملية تنظيف النسخ الاحتياطية التالية",
         "verifyBackup": "أثبت أن نسخة الليلة الماضية تُستعاد",
         "restoreElsewhere": "شغّل shop في باريس",
         "failoverDrill": "شغّل تمرين استعادة على جهاز احتياطي",
         "moveCluster": "انقل عنقود prod إلى أمستردام",
-        "migrateEncrypted": "انقل billing-api إلى هلسنكي",
+        "migrateEncrypted": "انقل accounting إلى هلسنكي",
         "auditVerify": "أثبت أن سجل التدقيق لم يُعدَّل",
         "configWhere": "أين تُحفظ إعداداتنا؟",
         "restoreShop": "استعد shop من قبل الهجوم",
-        "pipelineCopy": "امنح كل طلب سحب نسخته الخاصة من shop",
-        "keyHolders": "من يستطيع فتح billing-api؟",
+        "pipelineCopy": "امنح كل طلب سحب نسخته الخاصة من app",
+        "keyHolders": "من يستطيع فتح files؟",
         "agentFix": "دع وكيلًا يصلح التطبيق المعرَّض على نسخة",
         "permitsTakeOver": "أبقِ permits يعمل عند تعطل city-1",
-        "ehrDrill": "استعد ehr بجانب النظام الحي",
+        "patientsDrill": "استعد patients بجانب النظام الحي",
         "financialServices": "شغّل اختبار التعافي الفصلي على payments"
       }
     },
@@ -12021,7 +12023,7 @@
         "answer": "يعرض النتيجة"
       },
       "fork": {
-        "source": "billing-api يواصل العمل دون مساس",
+        "source": "shop يواصل العمل دون مساس",
         "shared": "التفريع يتشارك كتل القرص نفسها",
         "reflink": "نُسخ في 64 ms، ويُنهي الإعداد",
         "diverge": "تغييرات التفريع وحدها تأخذ مساحة"
@@ -12061,7 +12063,7 @@
         "promotedCopy": "النسخة المصلَّحة تعمل الآن",
         "skipped": "تُخطّي مع ذكر السبب، ولم يتغير شيء",
         "saved": "نسخة محفوظة أولًا، ثم مفتاح المرور",
-        "restarted": "يُعاد تشغيل billing-api على النسخة المصلَّحة"
+        "restarted": "يُعاد تشغيل shop على النسخة المصلَّحة"
       },
       "forkWindows": {
         "address": "التفريع يعمل على عنوانه الخاص",
@@ -12166,9 +12168,9 @@
         "severity": "ثغرة معروفة مستغَلة · حرجة",
         "title": "الملخص",
         "exposed": "كان معرَّضًا: RDC-2026-0001 (معروف الاستغلال، حرج)",
-        "fixed": "أُصلح: billing-api يعمل بالإصدار المصلَّح (v2.4.1)",
+        "fixed": "أُصلح: shop يعمل بالإصدار المصلَّح (v2.4.1)",
         "recheck": "إعادة الفحص: غير معرَّض",
-        "promoted": "أُصلح: النسخة ذات v2.4.1 تخدم الآن بوصفها billing-api",
+        "promoted": "أُصلح: النسخة ذات v2.4.1 تخدم الآن بوصفها shop",
         "unchanged": "ما تغيّر: لا شيء، كما طُلب",
         "lostOrders": "الطلبات بعد 14:02: في النسخة القديمة المحفوظة فقط"
       }

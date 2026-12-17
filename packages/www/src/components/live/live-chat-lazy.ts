@@ -1,6 +1,6 @@
 /**
- * The story chat (LiveChatDemo.tsx `LiveChat`), lazy in the browser: the first chat of the home hero and of the
- * environment-cloning page is a picture chat (TabChatDemo.tsx), so the story's player, its timeline and its passkey
+ * The story chat (LiveChatDemo.tsx `LiveChat`), lazy in the browser: the first chat of the home hero is a picture
+ * chat (TabChatDemo.tsx), so the story's player, its timeline and its passkey
  * moment load as their own chunk when a story chat is shown or is next (`preloadLiveChat`), never in the player's
  * first JavaScript (check:ci-client-bundle-budget). Draw it inside a Suspense boundary: during hydration that keeps
  * the server's markup until the chunk arrives (a solution page whose one chat is a story).

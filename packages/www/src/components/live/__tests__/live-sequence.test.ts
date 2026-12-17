@@ -213,10 +213,10 @@ describe('the vulnerability story: rehearse on a safe copy, then production afte
     expect(marked('resolved')).toEqual([9, 15]);
     const last = frames.at(-1)?.messages ?? [];
     // Strategy S1: the rehearsal fork, its start, the snapshot (an immutable fork), production waits.
-    expect(lineOf(last, 'c2')).toBe('rdc repo fork billing-api@fra-1 --tag fix');
-    expect(lineOf(last, 'c3')).toBe('rdc repo up billing-api:fix@fra-1');
-    expect(lineOf(last, 'c6')).toBe('rdc repo fork billing-api@fra-1 --immutable --tag before-fix');
-    expect(lineOf(last, 'c7')).toBe('rdc repo up billing-api@fra-1');
+    expect(lineOf(last, 'c2')).toBe('rdc repo fork shop@fra-1 --tag fix');
+    expect(lineOf(last, 'c3')).toBe('rdc repo up shop:fix@fra-1');
+    expect(lineOf(last, 'c6')).toBe('rdc repo fork shop@fra-1 --immutable --tag before-fix');
+    expect(lineOf(last, 'c7')).toBe('rdc repo up shop@fra-1');
     const held = frames[7]?.messages.flatMap(callsOf).find((c) => c.outcome === 'held');
     expect(held?.reason).toBe(CLICK_REASON);
     const production = frames[13]?.messages.flatMap(callsOf).find((c) => c.outcome === 'held');

@@ -15,7 +15,7 @@ describe('the home player (one player in the hero)', () => {
     expect(homeChats.map((c) => c.id)).toEqual([
       'fork-a-repo',
       'back-up-now',
-      'move-billing-api',
+      'move-shop',
       'fix-a-cve',
     ]);
     expect(homeChats.map((c) => c.id)).toEqual([...HOME_CHAT_IDS]);

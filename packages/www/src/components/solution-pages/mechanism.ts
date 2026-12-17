@@ -49,7 +49,7 @@ const PP = 'pages.personaPages.';
 /** Each page's picture, by its catalog path: what honestly shows that page's mechanism. */
 export const MECHANISM_PICTURES: Readonly<Record<string, MechanismPicture>> = {
   // Copies that share the original's blocks: the fork run where the page is about the copy itself.
-  [`${SP}environmentCloning`]: fork('billing-api', 'billing-api:upgrade'),
+  [`${SP}environmentCloning`]: fork('gitlab', 'gitlab:upgrade'),
   // The pentest's own picture (pages review r2: the fork run was environment-cloning's): the customer's tool
   // attacks a copy while live serves untouched.
   [`${SP}aiPentesting`]: diagram('ai-pentesting', 'aiPentesting'),

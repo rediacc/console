@@ -337,11 +337,11 @@ describe('sample chats with a question card', () => {
     const question = chat ? questionOf(chat)?.questions[0] : undefined;
     expect(question?.header).toBe('Strategy');
     // Cards fix (2026-12-14): the "Also possible" line named options the card does not offer.
-    expect(question?.question).toBe('How should billing-api get the fix?');
+    expect(question?.question).toBe('How should shop get the fix?');
     expect(question?.options.map((o) => o.label)).toEqual([
       'Test the fix on a copy first',
       'Fix the live app, after a saved copy',
-      'Fix a copy, then switch billing-api to it',
+      'Fix a copy, then switch shop to it',
       'Pause orders, then switch to a fixed copy',
     ]);
     // S1 says why it is recommended; S1 and S2 go back to a saved copy (data loss possible); S3 leaves later orders
@@ -438,7 +438,7 @@ describe('sample chats with a question card', () => {
       // "This step only": every change was held on its own. "The whole plan": one passkey, then the plan runs.
       if (scope === 'This step only') expect(holds, id).toBe(changes.length);
       else {
-        expect(scope, id).toBe('The whole plan on billing-api');
+        expect(scope, id).toBe('The whole plan on shop');
         expect(holds, id).toBe(1);
       }
     }

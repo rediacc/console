@@ -1681,7 +1681,7 @@
               "title": "İşlet",
               "description": "JSON çıktılı komutlarla kontrol edin, fork'layın ve geri yükleyin. Canlı ortamı değiştirmek gibi riskli bir adım, bir kişinin passkey'ini (parolanın yerini alan cihazla giriş) bekler.",
               "icon": "shield",
-              "command": "rdc repo fork billing-api --tag fix --up -o json"
+              "command": "rdc repo fork shop --tag fix --up -o json"
             }
           ],
           "title": "Ajan tarafından yönetilen altyapıya üç adım"
@@ -2213,7 +2213,7 @@
       },
       "forDevops": {
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork nextcloud --tag upgrade --up",
           "secondary": "Fork'lama eğitimini okuyun",
           "description": "CLI'ı kurun ve ücretsiz bir hesapla ilk ortamı klonlayın.",
           "primaryCta": "Ücretsiz hesap oluşturun",
@@ -2336,13 +2336,13 @@
               "title": "Klonla",
               "description": "Tek komut canlı ortamı kopyalar. Kopya, asıl sistemin disk bloklarını çoğaltmak yerine onlara işaret eder (btrfs copy-on-write); böylece uygulama, veritabanı ve yapılandırma birlikte gelir.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork nextcloud --tag upgrade --up"
             },
             {
               "title": "Çalış",
               "description": "Kopyada bir kabuk açın ve canlı ortamın verileriyle çalışın. Kopya değişirken asıl sistem hizmet vermeye devam eder.",
               "icon": "code",
-              "command": "rdc term connect billing-api:upgrade"
+              "command": "rdc term connect nextcloud:upgrade"
             },
             {
               "title": "Kurtar",
@@ -2371,7 +2371,7 @@
           "timeline": {
             "newLabel": "Rediacc ile",
             "newSteps": [
-              "rdc repo fork billing-api --tag upgrade",
+              "rdc repo fork nextcloud --tag upgrade",
               "2 GB'lık depoda yaklaşık 12 sn",
               "Tamam!"
             ],
@@ -4262,19 +4262,19 @@
               "title": "Her sistemi kilitleyin",
               "description": "Her klinik sistem bir depodur: kapsayıcılarını, verilerini ve ayarlarını tutan, standart Linux disk şifrelemesi olan LUKS ile şifrelenmiş tek bir disk imajı. Anahtar yalnızca o sistem için üretilir ve yapılandırmanızda kalır.",
               "icon": "lock",
-              "command": "rdc repo create ehr -m hosp-1 --size 100G"
+              "command": "rdc repo create patients -m hosp-1 --size 100G"
             },
             {
               "title": "Yedekleri koruyun",
               "description": "Yedekler yalnızca şifreli veri yükler, anahtarlar Rediacc'ta değildir. Birden çok depoya gidebilirler, örneğin barındırılan depoya ve hastanenin sahip olduğu bir kovaya; her biri ayrı bir kurtarma noktasıdır.",
               "icon": "shield",
-              "command": "rdc backup snapshot ehr"
+              "command": "rdc backup snapshot patients"
             },
             {
               "title": "Geri yüklemeyi prova edin",
               "description": "Dünkü gece yedeğini canlı sistemin yanına ayrı bir kopya olarak geri yükleyin ve sağlıklı açıldığını kontrol edin. Servisler asıl sistemde çalışmaya devam eder.",
               "icon": "refresh",
-              "command": "rdc backup restore ehr@hosp-1 -m hosp-1 --as ehr-drill --at 2026-12-14T02:00Z --up"
+              "command": "rdc backup restore patients@hosp-1 -m hosp-1 --as patients-drill --at 2026-12-14T02:00Z --up"
             }
           ]
         },
@@ -5199,7 +5199,7 @@
       "backupVerification": {
         "blurb": "Bir yedeğin geri yüklendiğini, ihtiyaç duymadan önce kanıtlayın",
         "bottomCta": {
-          "command": "rdc backup verify billing-api --restore-test",
+          "command": "rdc backup verify accounting --restore-test",
           "description": "İlk yedeği doğrulayın. Ücretsiz hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "Bir sonraki yedeğin açıldığını kanıtlayın"
@@ -5247,13 +5247,13 @@
               "title": "Yedekle",
               "description": "Yalnızca değişen parçalar yüklenir ve yedek deposu (barındırılan depo veya kaydettiğiniz bir bucket) yalnızca şifreli veri görür.",
               "icon": "download",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot accounting"
             },
             {
               "title": "Doğrula",
               "description": "Her çalıştırma, yüklediği parçalardan rastgele birkaçını örnekleyerek kontrol eder; günlük bir kontrol de sırayla her depoyu ele alıp bir depoyu baştan sona doğrular. Komut satırından çalıştırılan bir test geri yüklemesi, yedeği geçici bir adla geri getirir ve kaynakla karşılaştırır.",
               "icon": "check-circle",
-              "command": "rdc backup verify billing-api --restore-test"
+              "command": "rdc backup verify accounting --restore-test"
             },
             {
               "title": "Uyar",
@@ -5708,13 +5708,13 @@
               "title": "Kopyala + Test Et",
               "description": "Daha derin bir test için canlı uygulamayı, saklanan sırlar olmadan başlayan ve yalnızca konteyner kayıt defterlerine ulaşan bir kopyaya fork'layın. Herhangi bir tarayıcıyı ona yöneltin, sonra kopyayı silin.",
               "icon": "copy",
-              "command": "rdc repo fork mail --tag scan --up"
+              "command": "rdc repo fork website --tag scan --up"
             },
             {
               "title": "Kararlar",
               "description": "Her konteyner bir karar alır: açıkta, savunmasız ama ulaşılamaz, etkilenmemiş veya bilinmiyor (okunamadı). Uyarının imzası, yoklaması çalışmadan önce doğrulanır; yoklama sürümlerin, ayarların ve açıklığın salt okunur bir kontrolüdür. Bir düzeltmeden sonra, kararın değiştiğini görmek için kontrolü kopya üzerinde çalıştırın.",
               "icon": "clipboard-check",
-              "command": "rdc advisory check RDC-2026-0001 mail:scan"
+              "command": "rdc advisory check RDC-2026-0001 website:scan"
             }
           ],
           "title": "Bir güvenlik uyarısı yayımlandığında kontrolü çalıştırın"
@@ -5884,7 +5884,7 @@
               "title": "Anahtarları elinizde tutun",
               "description": "Bir deponun anahtarı, depo oluşturulduğunda müşteri tarafında üretilir ve müşterinin yapılandırmasında saklanır; Rediacc'in sunucuları onu tutmaz. Otomatik başlatma açıksa, deponun yeniden başlatmadan sonra başlayabilmesi için bir anahtar dosyası da o sunucuda kalır. Portal, her yapılandırmayı kimin açabildiğini listeler.",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "Kanıtlayın",
@@ -6042,7 +6042,7 @@
       "encryption": {
         "blurb": "Her depo kendi anahtarıyla kilitli",
         "bottomCta": {
-          "command": "rdc repo create billing-api -m fra-1 --size 10G",
+          "command": "rdc repo create files -m fra-1 --size 10G",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "description": "İlk depoyu ve anahtarını oluşturun. Ücretsiz hesap oluşturun.",
           "title": "Kendi anahtarı olan bir depo oluşturun"
@@ -6103,19 +6103,19 @@
               "title": "Oluşturun",
               "description": "Bir depo oluşturmak ona özel rastgele bir anahtar üretir ve onu yapılandırmanızda saklar. Fork'lar, üst deponun anahtarını paylaşır. Yapılandırmanın bir kopyasını güvenli bir yerde tutun: kaybolan bir anahtar kurtarılamaz, veri de kurtarılamaz.",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "Şifrele",
               "description": "Depo, standart Linux disk şifrelemesi olan LUKS ile şifrelenmiş bir disk imajıdır ve yedekler şifreli metin olarak ayrılır. Bir istisna: birçok makineye yayılan bir depolama sistemi olan Ceph'te bu disk şifrelemesi depolama katmanında kullanılmaz.",
               "icon": "lock",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot files"
             },
             {
               "title": "Kontrol Et",
               "description": "Rediacc'in sunucuları anahtarı tutmaz. Otomatik başlatma açıksa, deponun yeniden başlatmadan sonra başlayabilmesi için makinenizde bir anahtar dosyası kalır ve orada root yetkisi olan herkes onu açabilir. Otomatik başlatmayı kapatmak dosyayı kaldırır.",
               "icon": "eye-off",
-              "command": "rdc repo admin autostart disable billing-api"
+              "command": "rdc repo admin autostart disable files"
             }
           ],
           "title": "Oluşturun. Kilitleyin. Anahtarı elinizde tutun."
@@ -6314,7 +6314,7 @@
       "environmentCloning": {
         "blurb": "Canlı ortamı saniyeler içinde klonlayın",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork gitlab --tag upgrade --up",
           "description": "İlk uygulamayı saniyeler içinde klonlayın. Ücretsiz hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "Geliştiricilerinize zamanlarını geri verin"
@@ -6363,19 +6363,19 @@
               "title": "Çalıştır",
               "description": "Geliştirici tek bir komut çalıştırır. Açılacak bir talep yoktur. Yalnızca riskli adımlar bir passkey'i bekler; bu, tam olarak tek bir komutu onaylayan bir cihaz oturumudur.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork gitlab --tag upgrade --up"
             },
             {
               "title": "Kopyala",
               "description": "Üretimin bir kopyası başlar: kopyalandığı andaki aynı uygulama, ayarlar ve veri. Orijinal hizmet vermeye devam eder ve tek bir komut kopyanın durumunu gösterir.",
               "icon": "copy",
-              "command": "rdc repo status billing-api:upgrade"
+              "command": "rdc repo status gitlab:upgrade"
             },
             {
               "title": "Geliştir",
               "description": "Kopya üzerinde çalışın ve test bitince silin. Üretim değişmez.",
               "icon": "code",
-              "command": "rdc repo delete billing-api:upgrade"
+              "command": "rdc repo delete gitlab:upgrade"
             }
           ],
           "title": "Tek komut, çalışan bir kopyaya yaklaşık 12 saniye"
@@ -6508,7 +6508,7 @@
           ]
         },
         "mechanism": {
-          "note": "billing-api'nin kopyası, şifrelenmiş disk imajının yazarken kopyalama (copy-on-write) yöntemiyle alınmış bir kopyasıdır: orijinalle aynı bloklara işaret eder ve yalnızca kopyanın değiştirdiği kısım yeni yer kaplar. Kaydedilen eğitimde 2 GB'lık bir repository'nin verisi 64 ms'de kopyalandı ve kopya, komuttan yaklaşık 12 sn sonra hizmet veriyordu; bunun büyük kısmı uygulamanın kendi başlatılmasıydı."
+          "note": "gitlab'nin kopyası, şifrelenmiş disk imajının yazarken kopyalama (copy-on-write) yöntemiyle alınmış bir kopyasıdır: orijinalle aynı bloklara işaret eder ve yalnızca kopyanın değiştirdiği kısım yeni yer kaplar. Kaydedilen eğitimde 2 GB'lık bir repository'nin verisi 64 ms'de kopyalandı ve kopya, komuttan yaklaşık 12 sn sonra hizmet veriyordu; bunun büyük kısmı uygulamanın kendi başlatılmasıydı."
         },
         "rows": {
           "fork": {
@@ -6822,7 +6822,7 @@
               "title": "Yedekle",
               "description": "Her yedek, diskin yalnızca değişen 4 MiB'lık parçalarını yükler ve bunlar makineden çıkmadan önce şifrelenir. Makine yedek ekleyebilir ancak silemez veya üzerine yazamaz.",
               "icon": "download",
-              "command": "rdc backup snapshot my-app"
+              "command": "rdc backup snapshot shop"
             },
             {
               "title": "Bekleme",
@@ -6834,7 +6834,7 @@
               "title": "Kurtar",
               "description": "Yedek noktaları hâlâ yerinde. Makinenin dışında saklanırlar, dolayısıyla arızalanan bir makine onları da götürmez; geri yükleme ise tüm uygulamayı ve verisini herhangi bir sunucuda yeni bir kopya olarak geri getirir ve uygulamayı başlatır.",
               "icon": "refresh",
-              "command": "rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --up"
+              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
           ],
           "title": "Yalnızca oluşturan yüklemeler. Gecikmeli silmeler."
@@ -7187,7 +7187,7 @@
       "instantRecovery": {
         "blurb": "Tüm kurulumu son yedekten geri alın",
         "bottomCta": {
-          "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+          "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
           "description": "İlk kurulumu geri yükleyin. Ücretsiz hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "Yalnızca dosyaları değil, tüm uygulamayı geri alın"
@@ -7229,19 +7229,19 @@
             {
               "title": "Geri yükle",
               "description": "Geri yükleme, tüm repository'nin (konteynerler, veri ve ayarlar) son anlık görüntüsünü, kendi adıyla yeni bir kopya olarak, bozuk olanın yanında veya başka bir makinede geri getirir.",
-              "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+              "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
               "icon": "clock"
             },
             {
               "title": "Denetle",
               "description": "Geri yükleme kopyayı başlatır ve bitti bildirmeden önce her hizmetin sağlık kontrolünü geçmesini bekler. Tek bir komut sağlığını istediğiniz zaman yeniden gösterir.",
-              "command": "rdc repo health billing-api-restored@ams-1",
+              "command": "rdc repo health accounting-restored@ams-1",
               "icon": "refresh"
             },
             {
               "title": "Temizleyin",
               "description": "Bozuk repository, kaldırılana kadar durur. Geri yüklenen kopya hizmet verdikten sonra silin.",
-              "command": "rdc repo delete billing-api@ams-1",
+              "command": "rdc repo delete accounting@ams-1",
               "icon": "check-circle"
             }
           ],
@@ -7407,7 +7407,7 @@
       "integrations": {
         "blurb": "Her CI çalıştırmasında üretimi fork'layın",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pr-482 --up",
+          "command": "rdc repo fork app --tag pr-482 --up",
           "description": "Üretimi ilk işlem hattınızdan itibaren fork'layın. Ücretsiz hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "Üretimi bir sonraki işlem hattı çalıştırmasında fork'layın"
@@ -7442,13 +7442,13 @@
               "title": "Bağla"
             },
             {
-              "command": "rdc repo fork shop --tag pr-482 --up",
+              "command": "rdc repo fork app --tag pr-482 --up",
               "description": "İş, üretimi çalışan bir kopyaya fork'lar ve testler ona kendi adresinden ulaşır. Kopya, repository'nin saklanan gizli anahtarları olmadan başlar; bir imaja veya birime gömülü kimlik bilgileri birlikte gelir.",
               "icon": "bolt",
               "title": "Fork"
             },
             {
-              "command": "rdc repo health shop:pr-482",
+              "command": "rdc repo health app:pr-482",
               "description": "Sağlık kontrolü, kopyanın durumunu çıkış koduyla bildirir. Silme işlemini her zaman çalışan bir adıma koyun; böylece testler başarısız olsa bile kopya gider.",
               "icon": "check-circle",
               "title": "Test edin ve temizleyin"
@@ -7788,7 +7788,7 @@
       "migrationSafety": {
         "blurb": "Veri kaybı riskine girmeden göç yapın",
         "bottomCta": {
-          "command": "rdc repo migrate billing-api@fra-1 --to hel-1",
+          "command": "rdc repo migrate accounting@fra-1 --to hel-1",
           "description": "Kilitli taşıma yerleşik olarak gelir. Ücretsiz hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "İlk uygulamayı kilidini açmadan taşıyın"
@@ -7836,19 +7836,19 @@
               "title": "Paketle",
               "description": "Şifrelenmiş imaj olduğu gibi taşınır ve anahtar yapılandırmanızda kalır. Tek bir komut, taşımadan önce repository'nin nerede çalıştığını ve ne kadar büyük olduğunu gösterir.",
               "icon": "package",
-              "command": "rdc repo status billing-api@fra-1"
+              "command": "rdc repo status accounting@fra-1"
             },
             {
               "title": "Taşı",
               "description": "Başka bir sunucuya, buluta veya sağlayıcıya gönderin. İmaj, standart Linux disk şifrelemesi olan LUKS2 ile şifreli kalır ve aktarım için kilidi açılmaz.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate billing-api@fra-1 --to hel-1"
+              "command": "rdc repo migrate accounting@fra-1 --to hel-1"
             },
             {
               "title": "Doğrula",
               "description": "Geçişten önce bir şey başarısız olursa kaynak tüm verisiyle olduğu yerde kalır. Eski kopya yalnızca yeni sunucu başladıktan sonra silinir ve tek bir komut taşınan uygulamanın sağlığını denetler.",
               "icon": "check-circle",
-              "command": "rdc repo health billing-api@hel-1"
+              "command": "rdc repo health accounting@hel-1"
             }
           ],
           "title": "Şifrelenmiş bloklar olarak taşınır, hedef çalışana kadar kaynak korunur"
@@ -7993,7 +7993,7 @@
       "productionParity": {
         "blurb": "Üretimin çalışan bir kopyasında hata ayıklayın",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag debug --up",
+          "command": "rdc repo fork app --tag debug --up",
           "description": "İlk günden üretimle aynı olun. Ücretsiz hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "Üretimin bir kopyasında hata ayıklayın"
@@ -8042,13 +8042,13 @@
               "title": "Klonla",
               "description": "Üretimin bir kopyasıyla başlayın: aynı imajlar, ayarlar ve veri. Kopya, bir şey değişene kadar disk alanını orijinalle paylaşır.",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag debug --up"
+              "command": "rdc repo fork app --tag debug --up"
             },
             {
               "title": "Geliştir",
               "description": "Kopyada bir kabuk açın, sonra gerçek üretim verisiyle derleyin ve test edin. Ayarlar, dosyalar ve satırlar, kopyalandığı anda üretimde olanlardır.",
               "icon": "terminal",
-              "command": "rdc term connect billing-api:debug"
+              "command": "rdc term connect app:debug"
             },
             {
               "title": "Dağıt",
@@ -8514,7 +8514,7 @@
               "title": "Denetle",
               "description": "Hiçbir şey silinmeden önce kuralların neyi sakladığını ve neyi bıraktığını görün.",
               "icon": "clipboard-check",
-              "command": "rdc backup retention preview mail"
+              "command": "rdc backup retention preview accounting"
             }
           ],
           "title": "Kuralları belirleyin, temizliği önizleyin"
@@ -8679,7 +8679,7 @@
       "safeOsTesting": {
         "blurb": "Güncellemeleri canlı kurulumun bir kopyasında test edin",
         "bottomCta": {
-          "command": "rdc repo fork mail --tag patch-test --up",
+          "command": "rdc repo fork website --tag patch-test --up",
           "description": "Kopyalayın, güncelleyin, denetleyin, sonra uygulayın. Ücretsiz hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "Bir sonraki güncellemeyi bir kopyada deneyin"
@@ -8722,19 +8722,19 @@
               "title": "Kopyala",
               "description": "Tek komut canlı uygulamayı, verisini ve ayarlarını ayrı bir kopyaya kopyalar.",
               "icon": "terminal",
-              "command": "rdc repo fork mail --tag patch-test --up"
+              "command": "rdc repo fork website --tag patch-test --up"
             },
             {
               "title": "Test et",
               "description": "Kopyada bir kabuk açın ve paket ile imaj güncellemelerini, veritabanı yükseltmelerini ve yapılandırma değişikliklerini kurun. Bilerek bozun. Canlı uygulama değişmez.",
               "icon": "flask",
-              "command": "rdc term connect mail:patch-test"
+              "command": "rdc term connect website:patch-test"
             },
             {
               "title": "Onayla",
               "description": "Sağlık kontrolleri geçti mi? Aynı güncellemeyi canlı uygulamaya uygulayın; bu adım bir passkey bekler. Başarısız mı oldu? Kopyayı silin.",
               "icon": "check-circle",
-              "command": "rdc repo health mail:patch-test"
+              "command": "rdc repo health website:patch-test"
             }
           ],
           "title": "Önce bir kopyayı güncelleyin, sonra canlı uygulamayı"
@@ -8909,7 +8909,7 @@
       "vendorLockIn": {
         "blurb": "Çalışan bir uygulamayı başka bir sağlayıcıya taşıyın",
         "bottomCta": {
-          "command": "rdc repo migrate mail --to new-provider",
+          "command": "rdc repo migrate files --to new-provider",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "description": "İlk uygulamayı seçtiğiniz bir makineye taşıyın. Ücretsiz hesap oluşturun.",
           "title": "Altyapınızın kontrolünü geri alın"
@@ -8956,7 +8956,7 @@
               "title": "Tek komutla taşıma",
               "description": "Toplu kopya uygulama hizmet verirken çalışır, sonra uygulama son değişiklikler için kısa süre durur. Kaydedilen canlı taşıma eğitiminde (bkz. Kaynaklar) 2 GB'lık bir repository 20,5 sn kesintiyle taşındı.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate mail --to new-provider"
+              "command": "rdc repo migrate files --to new-provider"
             },
             {
               "title": "Herhangi bir Linux makinesi",
@@ -9125,7 +9125,7 @@
       "vulnerabilityManagement": {
         "blurb": "Saldırganlar gelmeden güvenlik açıklarını düzeltin",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag fix --up",
+          "command": "rdc repo fork shop --tag fix --up",
           "description": "Maruziyeti denetleyin ve ilk düzeltmeyi test edin. Ücretsiz hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "Bir sonraki yamayı önce bir kopyada deneyin"
@@ -9179,9 +9179,9 @@
                 "status": "Kritik",
                 "items": [
                   "OpenSSL 3.0.8, ZAFIYET",
-                  "Keycloak :8443, etkilendi",
-                  "Nextcloud :443, etkilendi",
-                  "GitLab :443, etkilendi"
+                  "shop :8443, etkilendi",
+                  "files :443, etkilendi",
+                  "website :443, etkilendi"
                 ],
                 "footer": "CVSS 9.8 · 3 hizmet etkilendi"
               },
@@ -9190,8 +9190,8 @@
                 "status": "Test ediliyor",
                 "items": [
                   "OpenSSL → 3.0.15, UYGULANDI",
-                  "Keycloak yeniden başlatıldı, sağlıklı",
-                  "Nextcloud yeniden başlatıldı, sağlıklı",
+                  "shop yeniden başlatıldı, sağlıklı",
+                  "files yeniden başlatıldı, sağlıklı",
                   "247 onay, 0 hata"
                 ],
                 "footer": "2,1 GB CoW · tek kullanımlık klon"
@@ -9220,13 +9220,13 @@
               "title": "Klonla + Yamala",
               "description": "Üretimi kopyalayın, düzeltmeyi kopyaya uygulayın ve testlerinizi gerçek veri ve ayarlara karşı çalıştırın.",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag fix --up"
+              "command": "rdc repo fork shop --tag fix --up"
             },
             {
               "title": "Doğrula + Dağıt",
               "description": "Kopyada açığın kapandığını ve başka hiçbir şeyin bozulmadığını denetleyin. Sonra kopyayı üretime terfi ettirin; bu bir passkey bekler ve eski veri yedek kopya olarak kalır.",
               "icon": "check-circle",
-              "command": "rdc repo promote billing-api:fix"
+              "command": "rdc repo promote shop:fix"
             }
           ],
           "title": "Bulun, bir kopyada düzeltin, sonra uygulayın"
@@ -12030,33 +12030,35 @@
       },
       "recents": {
         "backups": "Dün geceki yedekler sağlam mı?",
-        "fork": "Yükseltme testi için billing-api'yi kopyala",
-        "move": "mail'i {targetCity} şehrine taşı",
+        "fork": "Yükseltme testi için shop'yi kopyala",
+        "forkNextcloud": "Yükseltme testi için nextcloud'yi kopyala",
+        "forkGitlab": "Yükseltme testi için gitlab'yi kopyala",
+        "move": "files'i {targetCity} şehrine taşı",
         "cve": "Frankfurt'taki bilinen istismar edilen güvenlik açıkları",
-        "backupNow": "billing-api'yi şimdi yedekle",
-        "moveBillingApi": "billing-api'yi {targetCity} şehrine taşı",
-        "debugCopy": "billing-api'nin bir kopyasında hata ayıkla",
+        "backupNow": "shop'yi şimdi yedekle",
+        "moveShop": "shop'yi {targetCity} şehrine taşı",
+        "debugCopy": "app'nin bir kopyasında hata ayıkla",
         "deleteLoadtest": "shop yük testi kopyasını sil",
         "attackCopy": "Saldırı denemesi için shop kopyası",
         "advisoryAll": "Her uygulamayı yeni güvenlik bültenine göre denetle",
         "immutableBackups": "Yedeklerin nasıl korunduğunu denetle",
         "rapidRecovery": "shop'u saldırıdan önceki haline geri yükle",
-        "safeUpdate": "Bir güncellemeyi mail'in kopyasında test et",
-        "restoreApp": "billing-api'yi yedekten geri yükle",
+        "safeUpdate": "Bir güncellemeyi website'in kopyasında test et",
+        "restoreApp": "accounting'yi yedekten geri yükle",
         "retentionPreview": "Sonraki yedek temizliğini önizle",
         "verifyBackup": "Dün geceki yedeğin geri yüklendiğini kanıtla",
         "restoreElsewhere": "shop'u Paris'te ayağa kaldır",
         "failoverDrill": "Yedek makinede geri yükleme tatbikatı yap",
         "moveCluster": "Üretim kümesini Amsterdam'a taşı",
-        "migrateEncrypted": "billing-api'yi Helsinki'ye taşı",
+        "migrateEncrypted": "accounting'yi Helsinki'ye taşı",
         "auditVerify": "Denetim günlüğünün değiştirilmediğini kanıtla",
         "configWhere": "Yapılandırmamız nerede tutuluyor?",
         "restoreShop": "shop'u saldırıdan önceki haline geri yükle",
-        "pipelineCopy": "Her çekme isteğine shop'un kendi kopyasını ver",
-        "keyHolders": "billing-api'yi kimler açabilir?",
+        "pipelineCopy": "Her çekme isteğine app'un kendi kopyasını ver",
+        "keyHolders": "files'yi kimler açabilir?",
         "agentFix": "Bir ajanın açıktaki uygulamayı kopya üzerinde düzeltmesine izin ver",
         "permitsTakeOver": "city-1 çöktüğünde permits çalışmaya devam etsin",
-        "ehrDrill": "ehr'yi canlı sistemin yanına geri yükle",
+        "patientsDrill": "patients'yi canlı sistemin yanına geri yükle",
         "financialServices": "payments için üç aylık kurtarma testini çalıştır"
       }
     },
@@ -12069,7 +12071,7 @@
         "answer": "Sonucu gösterir"
       },
       "fork": {
-        "source": "billing-api dokunulmadan çalışmaya devam eder",
+        "source": "shop dokunulmadan çalışmaya devam eder",
         "shared": "Fork aynı disk bloklarını paylaşır",
         "reflink": "64 ms'de kopyalandı, kurulum bitiyor",
         "diverge": "Yalnızca fork değişiklikleri yer kaplar"
@@ -12109,7 +12111,7 @@
         "promotedCopy": "Düzeltilmiş sürüm artık yayında",
         "skipped": "Gerekçeyle atlandı, hiçbir şey değişmedi",
         "saved": "Önce kayıtlı kopya, sonra passkey'iniz",
-        "restarted": "billing-api düzeltilmiş sürümde yeniden başlar"
+        "restarted": "shop düzeltilmiş sürümde yeniden başlar"
       },
       "forkWindows": {
         "address": "Fork kendi adresinde yayında",
@@ -12214,9 +12216,9 @@
         "severity": "Bilinen istismar edilen güvenlik açığı · kritik",
         "title": "Özet",
         "exposed": "Açıktaydı: RDC-2026-0001 (bilinen istismar, kritik)",
-        "fixed": "Düzeltildi: billing-api düzeltilmiş sürümü (v2.4.1) çalıştırıyor",
+        "fixed": "Düzeltildi: shop düzeltilmiş sürümü (v2.4.1) çalıştırıyor",
         "recheck": "Yeniden denetim: açıkta değil",
-        "promoted": "Düzeltildi: v2.4.1'li kopya artık billing-api olarak hizmet veriyor",
+        "promoted": "Düzeltildi: v2.4.1'li kopya artık shop olarak hizmet veriyor",
         "unchanged": "İstendiği gibi değişen: hiçbir şey",
         "lostOrders": "14:02'den sonraki siparişler: yalnızca saklanan eski kopyada"
       }

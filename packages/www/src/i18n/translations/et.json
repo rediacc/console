@@ -1688,7 +1688,7 @@
               "title": "Juhtimine",
               "description": "Kontrolli, forgi ja taasta JSON-väljundiga käskude kaudu. Riskantne samm, näiteks tootmise muutmine, ootab inimese pääsuvõtit (seadmepõhine sisselogimine, mis asendab parooli).",
               "icon": "shield",
-              "command": "rdc repo fork billing-api --tag fix --up -o json"
+              "command": "rdc repo fork shop --tag fix --up -o json"
             }
           ],
           "title": "Kolm sammu agendiga hallatud infrastruktuuri juurde"
@@ -2220,7 +2220,7 @@
       },
       "forDevops": {
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork nextcloud --tag upgrade --up",
           "secondary": "Loe forkimise õpetust",
           "description": "Paigalda CLI ja klooni esimene keskkond tasuta kontoga.",
           "primaryCta": "Loo tasuta konto",
@@ -2343,13 +2343,13 @@
               "title": "Klooni",
               "description": "Üks käsk kopeerib tootmise. Koopia osutab originaali kettaplokkidele, mitte ei dubleeri neid (btrfs copy-on-write), seega tulevad kaasa rakendus, selle andmebaas ja konfiguratsioon.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork nextcloud --tag upgrade --up"
             },
             {
               "title": "Tööta",
               "description": "Ava koopias kest ja tööta tootmise andmetega. Originaal teenindab edasi, samal ajal kui koopia muutub.",
               "icon": "code",
-              "command": "rdc term connect billing-api:upgrade"
+              "command": "rdc term connect nextcloud:upgrade"
             },
             {
               "title": "Taasta",
@@ -2378,7 +2378,7 @@
           "timeline": {
             "newLabel": "Rediacciga",
             "newSteps": [
-              "rdc repo fork billing-api --tag upgrade",
+              "rdc repo fork nextcloud --tag upgrade",
               "Umbes 12 s 2 GB hoidlal",
               "Valmis"
             ],
@@ -4283,19 +4283,19 @@
               "title": "Lukusta iga süsteem",
               "description": "Iga kliiniline süsteem on hoidla: üks kettapilt, mis sisaldab selle konteinereid, andmeid ja sätteid, krüpteeritud LUKS-iga, Linuxi standardse kettakrüpteeringuga. Võti tehakse ainult selle süsteemi jaoks ja jääb sinu konfiguratsiooni.",
               "icon": "lock",
-              "command": "rdc repo create ehr -m hosp-1 --size 100G"
+              "command": "rdc repo create patients -m hosp-1 --size 100G"
             },
             {
               "title": "Kaitse varukoopiaid",
               "description": "Varukoopiad laadivad üles ainult šifreeritud andmeid võtmetega, mida Rediacc ei hoia. Need võivad minna mitmesse hoidlasse, näiteks majutatud hoidlasse ja haigla enda ämbrisse, igaüks eraldi taastepunktina.",
               "icon": "shield",
-              "command": "rdc backup snapshot ehr"
+              "command": "rdc backup snapshot patients"
             },
             {
               "title": "Harjuta taastamist",
               "description": "Taasta eilne varukoopia töötava süsteemi kõrvale eraldi koopiana ja kontrolli, et see käivitub terve. Osakonnad jätkavad tööd originaalil.",
               "icon": "refresh",
-              "command": "rdc backup restore ehr@hosp-1 -m hosp-1 --as ehr-drill --at 2026-12-14T02:00Z --up"
+              "command": "rdc backup restore patients@hosp-1 -m hosp-1 --as patients-drill --at 2026-12-14T02:00Z --up"
             }
           ]
         },
@@ -5220,7 +5220,7 @@
       "backupVerification": {
         "blurb": "Tõesta, et varukoopia taastub, enne kui seda vaja on",
         "bottomCta": {
-          "command": "rdc backup verify billing-api --restore-test",
+          "command": "rdc backup verify accounting --restore-test",
           "description": "Kontrolli esimest varukoopiat. Loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Tõesta, et järgmine varukoopia avaneb"
@@ -5268,13 +5268,13 @@
               "title": "Varunda",
               "description": "Üles laaditakse ainult muutunud osad ning varukoopiahoidla (hostitud hoidla või sinu registreeritud ämber) näeb ainult krüptitud andmeid.",
               "icon": "download",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot accounting"
             },
             {
               "title": "Kontrolli",
               "description": "Iga käivitus kontrollib pistelisi juhuslikke tükke sellest, mille ta üles laadis, ning igapäevane kontroll verifitseerib ühe hoidla täielikult, võttes iga hoidla kordamööda. Käsurealt käivitatud testtaaste toob varukoopia tagasi ühekordse nime all ja võrdleb seda allikaga.",
               "icon": "check-circle",
-              "command": "rdc backup verify billing-api --restore-test"
+              "command": "rdc backup verify accounting --restore-test"
             },
             {
               "title": "Teavita",
@@ -5733,13 +5733,13 @@
               "title": "Koopia + test",
               "description": "Põhjalikuma testi jaoks tee töötavast rakendusest fork koopiaks, mis käivitub ilma salvestatud saladusteta ja ulatub ainult konteineriregistriteni. Suuna sellele mis tahes skanner ja kustuta koopia siis.",
               "icon": "copy",
-              "command": "rdc repo fork mail --tag scan --up"
+              "command": "rdc repo fork website --tag scan --up"
             },
             {
               "title": "Otsused",
               "description": "Iga konteiner saab otsuse: avatud, haavatav aga kättesaamatu, mõjutamata või teadmata (seda ei saanud lugeda). Turvateate allkirja kontrollitakse enne, kui selle sond, versioonide, seadete ja avatuse kirjutuskaitstud kontroll, käivitub. Pärast parandust käivita kontroll koopial, et näha otsuse muutumist.",
               "icon": "clipboard-check",
-              "command": "rdc advisory check RDC-2026-0001 mail:scan"
+              "command": "rdc advisory check RDC-2026-0001 website:scan"
             }
           ],
           "title": "Käivita kontroll alati, kui turvateade ilmub"
@@ -5909,7 +5909,7 @@
               "title": "Hoia võtmed enda käes",
               "description": "Hoidla võti tehakse kliendi poolel hoidla loomisel ja hoitakse kliendi konfiguratsioonis; Rediacci serverid seda ei hoia. Automaatkäivituse korral jääb võtmefail ka sellele serverile, et hoidla saaks pärast taaskäivitust käivituda. Portaal loetleb, kes iga konfiguratsiooni avada saab.",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "Tõestab",
@@ -6067,7 +6067,7 @@
       "encryption": {
         "blurb": "Iga hoidla lukustatud oma võtmega",
         "bottomCta": {
-          "command": "rdc repo create billing-api -m fra-1 --size 10G",
+          "command": "rdc repo create files -m fra-1 --size 10G",
           "primaryCta": "Loo tasuta konto",
           "description": "Loo esimene hoidla ja selle võti. Loo tasuta konto.",
           "title": "Loo hoidla oma võtmega"
@@ -6128,19 +6128,19 @@
               "title": "Loo",
               "description": "Hoidla loomisel tehakse sellele oma juhuslik võti ja see salvestatakse sinu konfiguratsiooni. Forkid jagavad oma lähtehoidla võtit. Hoia konfiguratsiooni koopiat kuskil turvalises kohas: kadunud võtit ei saa taastada ja andmeid ka mitte.",
               "icon": "key",
-              "command": "rdc repo create billing-api -m fra-1 --size 10G"
+              "command": "rdc repo create files -m fra-1 --size 10G"
             },
             {
               "title": "Krüpteeri",
               "description": "Hoidla on LUKS-iga krüpteeritud kettapilt (LUKS on Linuxi standardne kettakrüpteering) ja varukoopiad lahkuvad šifreeritult. Üks erand: Cephis, mis on paljude masinate peale laiali jaotatud salvestussüsteem, seda kettakrüpteeringut salvestuskihis ei kasutata.",
               "icon": "lock",
-              "command": "rdc backup snapshot billing-api"
+              "command": "rdc backup snapshot files"
             },
             {
               "title": "Kontrolli",
               "description": "Rediacci serverid võtit ei hoia. Kui automaatkäivitus on sisse lülitatud, jääb võtmefail sinu masinasse, et hoidla saaks pärast taaskäivitust käivituda, ja igaüks, kellel on seal root-õigused, saab seda avada. Automaatkäivituse väljalülitamine eemaldab faili.",
               "icon": "eye-off",
-              "command": "rdc repo admin autostart disable billing-api"
+              "command": "rdc repo admin autostart disable files"
             }
           ],
           "title": "Loo see. Lukusta see. Hoia võti."
@@ -6339,7 +6339,7 @@
       "environmentCloning": {
         "blurb": "Klooni tootmine sekunditega",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag upgrade --up",
+          "command": "rdc repo fork gitlab --tag upgrade --up",
           "description": "Klooni esimene rakendus sekunditega. Loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Anna oma arendajatele nende aeg tagasi"
@@ -6388,19 +6388,19 @@
               "title": "Käivita",
               "description": "Arendaja käivitab ühe käsu. Pileteid pole vaja esitada. Ainult riskantsed sammud ootavad pääsuvõtit, seadmega sisselogimist, mis kinnitab täpselt ühe käsu.",
               "icon": "terminal",
-              "command": "rdc repo fork billing-api --tag upgrade --up"
+              "command": "rdc repo fork gitlab --tag upgrade --up"
             },
             {
               "title": "Kopeeri",
               "description": "Käivitub tootmise koopia: sama rakendus, samad sätted ja andmed nagu kopeerimise hetkel. Originaal jätkab teenindamist ja üks käsk näitab koopia olekut.",
               "icon": "copy",
-              "command": "rdc repo status billing-api:upgrade"
+              "command": "rdc repo status gitlab:upgrade"
             },
             {
               "title": "Tööta",
               "description": "Tööta koopiaga ja kustuta see, kui test on tehtud. Tootmist see ei muuda.",
               "icon": "code",
-              "command": "rdc repo delete billing-api:upgrade"
+              "command": "rdc repo delete gitlab:upgrade"
             }
           ],
           "title": "Üks käsk, umbes 12 sekundit töötava koopiani"
@@ -6529,7 +6529,7 @@
           ]
         },
         "mechanism": {
-          "note": "billing-api koopia on selle krüpteeritud kettapildi copy-on-write koopia: see osutab samadele plokkidele nagu originaal ja uut ruumi võtab ainult see, mida koopia muudab. Salvestatud õppevideos kopeerus 2 GB hoidla andmete osa 64 ms-ga ja koopia teenindas umbes 12 s pärast käsku, millest suurema osa võttis rakenduse enda käivitus."
+          "note": "gitlab koopia on selle krüpteeritud kettapildi copy-on-write koopia: see osutab samadele plokkidele nagu originaal ja uut ruumi võtab ainult see, mida koopia muudab. Salvestatud õppevideos kopeerus 2 GB hoidla andmete osa 64 ms-ga ja koopia teenindas umbes 12 s pärast käsku, millest suurema osa võttis rakenduse enda käivitus."
         },
         "rows": {
           "fork": {
@@ -6843,7 +6843,7 @@
               "title": "Varunda",
               "description": "Iga varukoopia laadib üles ainult need ketta 4 MiB tükid, mis muutusid, krüpteerituna enne lahkumist. Masin saab varukoopiaid lisada, kuid mitte kustutada ega üle kirjutada.",
               "icon": "download",
-              "command": "rdc backup snapshot my-app"
+              "command": "rdc backup snapshot shop"
             },
             {
               "title": "Oota",
@@ -6855,7 +6855,7 @@
               "title": "Taasta",
               "description": "Varukoopia punktid on endiselt olemas. Neid hoitakse masinast väljaspool, nii et rikkis masin ei vii neid endaga kaasa, ja taaste toob kogu rakenduse ja selle andmed tagasi uue koopiana mis tahes serveris ning käivitab rakenduse.",
               "icon": "refresh",
-              "command": "rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --up"
+              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
           ],
           "title": "Ainult loomisega üleslaadimised. Viivitatud kustutamised."
@@ -7204,7 +7204,7 @@
       "instantRecovery": {
         "blurb": "Saa kogu seadistus tagasi viimasest varukoopiast",
         "bottomCta": {
-          "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+          "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
           "description": "Taasta esimene seadistus. Loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Saa kogu rakendus tagasi, mitte ainult selle failid"
@@ -7246,19 +7246,19 @@
             {
               "title": "Taasta",
               "description": "Taaste toob tagasi kogu hoidla, konteinerite, andmete ja sätete viimase hetktõmmise uue koopiana oma nimega, katkise kõrvale või teise masinasse.",
-              "command": "rdc backup restore billing-api@ams-1 -m ams-1 --as billing-api-restored --up",
+              "command": "rdc backup restore accounting@ams-1 -m ams-1 --as accounting-restored --up",
               "icon": "clock"
             },
             {
               "title": "Kontrolli",
               "description": "Taaste käivitab koopia ja ootab, kuni iga teenus läbib oma tervisekontrolli, enne kui teatab valmisolekust. Üks käsk näitab selle tervist igal ajal uuesti.",
-              "command": "rdc repo health billing-api-restored@ams-1",
+              "command": "rdc repo health accounting-restored@ams-1",
               "icon": "refresh"
             },
             {
               "title": "Korista",
               "description": "Katkine hoidla jääb alles, kuni see eemaldatakse. Kustuta see, kui taastatud koopia teenindab.",
-              "command": "rdc repo delete billing-api@ams-1",
+              "command": "rdc repo delete accounting@ams-1",
               "icon": "check-circle"
             }
           ],
@@ -7424,7 +7424,7 @@
       "integrations": {
         "blurb": "Forgi tootmine igas CI käivituses",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pr-482 --up",
+          "command": "rdc repo fork app --tag pr-482 --up",
           "description": "Forgi tootmine oma esimesest torujuhtmest. Loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Forgi tootmine järgmises torujuhtme käivituses"
@@ -7459,13 +7459,13 @@
               "title": "Ühenda"
             },
             {
-              "command": "rdc repo fork shop --tag pr-482 --up",
+              "command": "rdc repo fork app --tag pr-482 --up",
               "description": "Töö forgib tootmise töötavaks koopiaks, millele testid pääsevad ligi selle enda aadressil. Koopia käivitub ilma hoidla salvestatud saladusteta; kujutisse või köitesse sisseehitatud mandaadid tulevad kaasa.",
               "icon": "bolt",
               "title": "Forgi"
             },
             {
-              "command": "rdc repo health shop:pr-482",
+              "command": "rdc repo health app:pr-482",
               "description": "Tervisekontroll teatab koopia oleku oma väljumiskoodiga. Pane kustutamine sammu, mis käivitub alati, et koopia kaoks ka siis, kui testid ebaõnnestuvad.",
               "icon": "check-circle",
               "title": "Testi ja korista"
@@ -7805,7 +7805,7 @@
       "migrationSafety": {
         "blurb": "Migreeri turvaliselt – andmeid ei paljastuks",
         "bottomCta": {
-          "command": "rdc repo migrate billing-api@fra-1 --to hel-1",
+          "command": "rdc repo migrate accounting@fra-1 --to hel-1",
           "description": "Lukustatud migratsioon on sisseehitatud. Loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Liiguta esimene rakendus seda lahti lukustamata"
@@ -7853,19 +7853,19 @@
               "title": "Paki",
               "description": "Krüpteeritud kujutis liigub sellisena, nagu ta on, ja võti jääb sinu konfiguratsiooni. Üks käsk näitab enne liigutamist, kus hoidla töötab ja kui suur see on.",
               "icon": "package",
-              "command": "rdc repo status billing-api@fra-1"
+              "command": "rdc repo status accounting@fra-1"
             },
             {
               "title": "Liiguta",
               "description": "Saada see teise serverisse, pilve või teenusepakkujale. Kujutis jääb LUKS2-ga (Linuxi standardne kettakrüpteering) krüpteerituks ja seda ei lukustata ülekandeks lahti.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate billing-api@fra-1 --to hel-1"
+              "command": "rdc repo migrate accounting@fra-1 --to hel-1"
             },
             {
               "title": "Tõenda",
               "description": "Kui midagi ebaõnnestub enne ümberlülitust, jääb allikas kõigi oma andmetega sinna, kus ta oli. Vana koopia kustutatakse alles pärast uue serveri käivitumist ja üks käsk kontrollib liigutatud rakenduse tervist.",
               "icon": "check-circle",
-              "command": "rdc repo health billing-api@hel-1"
+              "command": "rdc repo health accounting@hel-1"
             }
           ],
           "title": "Liigutatud krüpteeritud plokkidena, allikas säilib, kuni sihtkoht töötab"
@@ -8010,7 +8010,7 @@
       "productionParity": {
         "blurb": "Silu töötaval tootmise koopial",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag debug --up",
+          "command": "rdc repo fork app --tag debug --up",
           "description": "Vasta tootmisele esimesest päevast. Loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Silu tootmise koopial"
@@ -8059,13 +8059,13 @@
               "title": "Klooni",
               "description": "Alusta tootmise koopiast: samad kujutised, sätted ja andmed. Koopia jagab kettaruumi originaaliga, kuni miski muutub.",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag debug --up"
+              "command": "rdc repo fork app --tag debug --up"
             },
             {
               "title": "Arenda",
               "description": "Ava koopias shell, siis ehita ja testi päris tootmisandmete vastu. Sätted, failid ja read on need, mis tootmisel olid koopia tegemise hetkel.",
               "icon": "terminal",
-              "command": "rdc term connect billing-api:debug"
+              "command": "rdc term connect app:debug"
             },
             {
               "title": "Juuruta",
@@ -8527,7 +8527,7 @@
               "title": "Auditeerimine",
               "description": "Vaata, mida reeglid hoiavad ja mida need loobuvad, enne kui midagi kustutatakse.",
               "icon": "clipboard-check",
-              "command": "rdc backup retention preview mail"
+              "command": "rdc backup retention preview accounting"
             }
           ],
           "title": "Sea reeglid, vaata puhastust eelvaates"
@@ -8692,7 +8692,7 @@
       "safeOsTesting": {
         "blurb": "Testi uuendusi töötava keskkonna koopial",
         "bottomCta": {
-          "command": "rdc repo fork mail --tag patch-test --up",
+          "command": "rdc repo fork website --tag patch-test --up",
           "description": "Tee koopia, uuenda, kontrolli, seejärel rakenda. Loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Proovi järgmist uuendust koopial"
@@ -8735,19 +8735,19 @@
               "title": "Kopeeri",
               "description": "Üks käsk kopeerib töötava rakenduse, selle andmed ja seaded eraldi koopiasse.",
               "icon": "terminal",
-              "command": "rdc repo fork mail --tag patch-test --up"
+              "command": "rdc repo fork website --tag patch-test --up"
             },
             {
               "title": "Testi",
               "description": "Ava koopias shell ning paigalda pakettide ja imagede uuendused, andmebaasi versiooniuuendused ja konfiguratsioonimuudatused. Lõhu asju meelega. Töötavat rakendust see ei muuda.",
               "icon": "flask",
-              "command": "rdc term connect mail:patch-test"
+              "command": "rdc term connect website:patch-test"
             },
             {
               "title": "Kinnita",
               "description": "Tervisekontrollid läbitud? Rakenda sama uuendus töötavale rakendusele; see samm ootab pääsuvõtit. Kukkusid läbi? Kustuta koopia.",
               "icon": "check-circle",
-              "command": "rdc repo health mail:patch-test"
+              "command": "rdc repo health website:patch-test"
             }
           ],
           "title": "Uuenda esmalt koopiat, siis töötavat rakendust"
@@ -8918,7 +8918,7 @@
       "vendorLockIn": {
         "blurb": "Vii töötav rakendus teise pakkuja juurde",
         "bottomCta": {
-          "command": "rdc repo migrate mail --to new-provider",
+          "command": "rdc repo migrate files --to new-provider",
           "primaryCta": "Loo tasuta konto",
           "description": "Vii esimene rakendus sinu valitud masinasse. Loo tasuta konto.",
           "title": "Võtke oma taristu juhtimine tagasi"
@@ -8965,7 +8965,7 @@
               "title": "Ühe käsu migratsioon",
               "description": "Põhikopeerimine käib, kui rakendus teenindab, seejärel peatub rakendus viimaste muudatuste jaoks korraks. Salvestatud otsemigratsiooni õpetuses (vt Allikad) liikus 2 GB hoidla 20,5 s seisakuga.",
               "icon": "arrow-right-circle",
-              "command": "rdc repo migrate mail --to new-provider"
+              "command": "rdc repo migrate files --to new-provider"
             },
             {
               "title": "Iga Linuxi masin",
@@ -9134,7 +9134,7 @@
       "vulnerabilityManagement": {
         "blurb": "Paigake haavatavused enne ründajate saabumist",
         "bottomCta": {
-          "command": "rdc repo fork billing-api --tag fix --up",
+          "command": "rdc repo fork shop --tag fix --up",
           "description": "Kontrolli kokkupuudet ja testi esimest parandust. Loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Proovi järgmist plaastrit esmalt koopial"
@@ -9188,9 +9188,9 @@
                 "status": "Kriitiline",
                 "items": [
                   "OpenSSL 3.0.8 - HAAVATAV",
-                  "Keycloak :8443 - mõjutatud",
-                  "Nextcloud :443 - mõjutatud",
-                  "GitLab :443 - mõjutatud"
+                  "shop :8443 - mõjutatud",
+                  "files :443 - mõjutatud",
+                  "website :443 - mõjutatud"
                 ],
                 "footer": "CVSS 9.8 · 3 mõjutatud teenust"
               },
@@ -9199,8 +9199,8 @@
                 "status": "Testimine",
                 "items": [
                   "OpenSSL → 3.0.15 - RAKENDATUD",
-                  "Keycloak taaskäivitus - terve",
-                  "Nextcloud taaskäivitus - terve",
+                  "shop taaskäivitus - terve",
+                  "files taaskäivitus - terve",
                   "247 väidet - 0 ebaõnnestumist"
                 ],
                 "footer": "2,1 GB CoW · ühekordselt kasutatav kloon"
@@ -9229,13 +9229,13 @@
               "title": "Klooni + paigake",
               "description": "Kopeeri toodang, rakenda parandus koopiale ja käivita oma testid päris andmete ja seadete vastu.",
               "icon": "copy",
-              "command": "rdc repo fork billing-api --tag fix --up"
+              "command": "rdc repo fork shop --tag fix --up"
             },
             {
               "title": "Kontrolli + paigalda",
               "description": "Kontrolli koopial, et auk on suletud ja midagi muud ei läinud katki. Seejärel tõsta koopia toodangusse, mis ootab pääsuvõtit; vanad andmed jäävad varukoopiaks.",
               "icon": "check-circle",
-              "command": "rdc repo promote billing-api:fix"
+              "command": "rdc repo promote shop:fix"
             }
           ],
           "title": "Leia, paranda koopia, seejärel rakenda"
@@ -12039,33 +12039,35 @@
       },
       "recents": {
         "backups": "Kas eilsed öised varukoopiad on korras?",
-        "fork": "Kopeeri billing-api uuenduse testimiseks",
-        "move": "Vii mail asukohta {targetCity}",
+        "fork": "Kopeeri shop uuenduse testimiseks",
+        "forkNextcloud": "Kopeeri nextcloud uuenduse testimiseks",
+        "forkGitlab": "Kopeeri gitlab uuenduse testimiseks",
+        "move": "Vii files asukohta {targetCity}",
         "cve": "Teadaolevalt ärakasutatavad haavatavused Frankfurdis",
-        "backupNow": "Varunda billing-api nüüd",
-        "moveBillingApi": "Vii billing-api asukohta {targetCity}",
-        "debugCopy": "Silu viga billing-api koopial",
+        "backupNow": "Varunda shop nüüd",
+        "moveShop": "Vii shop asukohta {targetCity}",
+        "debugCopy": "Silu viga app koopial",
         "deleteLoadtest": "Kustuta shopi koormustesti koopia",
         "attackCopy": "Shopi koopia ründamiseks",
         "advisoryAll": "Kontrolli iga rakendust uue hoiatuse vastu",
         "immutableBackups": "Vaata, kuidas varukoopiaid kaitstakse",
         "rapidRecovery": "Taasta shop seisuga enne rünnakut",
         "safeUpdate": "Testi uuendust maili koopial",
-        "restoreApp": "Taasta billing-api varukoopiast",
+        "restoreApp": "Taasta accounting varukoopiast",
         "retentionPreview": "Eelvaade järgmisest varukoopiate puhastusest",
         "verifyBackup": "Tõesta, et eilne öine varukoopia taastub",
         "restoreElsewhere": "Käivita shop Pariisis",
         "failoverDrill": "Käivita taasteõppus ooterežiimis masinal",
         "moveCluster": "Vii prod-klaster Amsterdami",
-        "migrateEncrypted": "Vii billing-api Helsingisse",
+        "migrateEncrypted": "Vii accounting Helsingisse",
         "auditVerify": "Tõesta, et auditilogi ei muudetud",
         "configWhere": "Kus meie konfiguratsiooni hoitakse?",
         "restoreShop": "Taasta shop seisuga enne rünnakut",
         "pipelineCopy": "Anna igale pull requestile oma shopi koopia",
-        "keyHolders": "Kes saab billing-api avada?",
+        "keyHolders": "Kes saab files avada?",
         "agentFix": "Lase agendil parandada avatud rakendus koopial",
         "permitsTakeOver": "Hoia permits töös, kui city-1 kukub",
-        "ehrDrill": "Taasta ehr töötava süsteemi kõrvale",
+        "patientsDrill": "Taasta patients töötava süsteemi kõrvale",
         "financialServices": "Käivita kvartaalne taastetest payments-il"
       }
     },
@@ -12078,7 +12080,7 @@
         "answer": "Näitab tulemust"
       },
       "fork": {
-        "source": "billing-api töötab puutumatult edasi",
+        "source": "shop töötab puutumatult edasi",
         "shared": "Fork jagab samu kettaplokke",
         "reflink": "Kopeeritud 64 ms-ga, seadistus lõpeb",
         "diverge": "Ruumi võtavad ainult forgi muudatused"
@@ -12118,7 +12120,7 @@
         "promotedCopy": "Parandatud versioon on nüüd töös",
         "skipped": "Vahele jäetud põhjusega, midagi ei muudetud",
         "saved": "Esmalt salvestatud koopia, siis sinu pääsuvõti",
-        "restarted": "billing-api taaskäivitub parandatud versioonil"
+        "restarted": "shop taaskäivitub parandatud versioonil"
       },
       "forkWindows": {
         "address": "Fork töötab oma aadressil",
@@ -12223,9 +12225,9 @@
         "severity": "Teadaolevalt ärakasutatav haavatavus · kriitiline",
         "title": "Kokkuvõte",
         "exposed": "Oli avatud: RDC-2026-0001 (teadaolevalt ärakasutatav, kriitiline)",
-        "fixed": "Parandatud: billing-api käitab parandatud versiooni (v2.4.1)",
+        "fixed": "Parandatud: shop käitab parandatud versiooni (v2.4.1)",
         "recheck": "Korduskontroll: pole avatud",
-        "promoted": "Parandatud: koopia versiooniga v2.4.1 teenindab nüüd billing-api-na",
+        "promoted": "Parandatud: koopia versiooniga v2.4.1 teenindab nüüd shop-na",
         "unchanged": "Muudetud: mitte midagi, nagu palutud",
         "lostOrders": "Tellimused pärast 14:02: ainult hoitud vanas koopias"
       }

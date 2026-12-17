@@ -150,7 +150,7 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
       hero: {
         kind: 'chat',
         chat: 'environment-cloning',
-        recent: { key: 'fork', en: 'Copy billing-api for an upgrade test' },
+        recent: { key: 'forkGitlab', en: 'Copy gitlab for an upgrade test' },
       },
     },
   },

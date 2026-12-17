@@ -79,14 +79,14 @@ describe('the sample regions', () => {
   });
 
   it('fills ids in commands and city names in prose', () => {
-    expect(fillRegions('rdc repo migrate mail@{source} --to {target}', FIXED_PAIR)).toBe(
-      'rdc repo migrate mail@fra-1 --to par-1'
+    expect(fillRegions('rdc repo migrate files@{source} --to {target}', FIXED_PAIR)).toBe(
+      'rdc repo migrate files@fra-1 --to par-1'
     );
-    expect(fillRegions('Move mail to {targetCity}', FIXED_PAIR)).toBe('Move mail to Paris');
+    expect(fillRegions('Move files to {targetCity}', FIXED_PAIR)).toBe('Move files to Paris');
   });
 
   it('keeps every move chat valid for every pair: commands parse, step text counts stay exact', () => {
-    expect(moves.map((c) => c.id).sort(byName)).toEqual(['move-a-repo', 'move-billing-api']);
+    expect(moves.map((c) => c.id).sort(byName)).toEqual(['move-a-repo', 'move-shop']);
     for (const chat of moves) {
       for (const pair of allPairs()) expect(problemsOf(chat.messages, pair), chat.id).toEqual([]);
     }
@@ -97,10 +97,10 @@ describe('the sample regions', () => {
       { type: 'run_planned', steps: ['transfer'] },
       { type: 'run_data', key: 'source', value: 'eu-1' },
       { type: 'run_data', key: 'target', value: 'eu-2' },
-      { type: 'run_data', key: 'repo', value: 'mail' },
+      { type: 'run_data', key: 'repo', value: 'fixture-app' },
       { type: 'result', data: { ok: true } },
     ];
-    const invented = inventRunData(fixture, PICTURE_ACTS['move-billing-api'].data);
+    const invented = inventRunData(fixture, PICTURE_ACTS['move-shop'].data);
     for (const pair of allPairs()) {
       const data = Object.fromEntries(
         fillEvents(invented, pair)
@@ -110,7 +110,7 @@ describe('the sample regions', () => {
       expect(data).toMatchObject({
         source: pair.source.id,
         target: pair.target.id,
-        repo: 'billing-api',
+        repo: 'shop',
       });
     }
   });
