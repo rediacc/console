@@ -34,6 +34,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from rediacc_ci import paths
 from rediacc_ci.core import resource_lock, toolchain
+from rediacc_ci.ops import bench_production
 from rediacc_ci.well_known import INFRA_DOMAIN
 
 if TYPE_CHECKING:
@@ -457,7 +458,17 @@ def asked_refusal(signer: str, asked: str) -> str:
     """Why the operator answer `asked` cannot admit stopping the protected signer `signer`, or "" when it can: `signer` must be a bench signer (`signer-bench-*`), `asked` well formed (`asked_shape_refusal`) and its minute proven an operator answer in this session's transcript (`asked_proof_refusal`); a production signer is never stopped, whatever the answer. It lifts only a declared-subscription refusal: the lab keeps an empty or unreadable declaration's refusal (`deploy_signer.stop_refusal`)."""
     if not signer.startswith(BENCH_SIGNER_PREFIX):
         return f"the override admits only a bench signer ({BENCH_SIGNER_PREFIX}*), not {signer}"
-    return asked_shape_refusal(asked) or asked_proof_refusal(asked)
+    shape = asked_shape_refusal(asked)
+    if shape:
+        return shape
+    # A standing ruling recorded in the bench-production declaration is its own proof: a later session's transcript never holds the earlier answer (bench_production STANDING RULINGS). The lab, asked again with the answer, still applies the backup-window check and every other refusal.
+    try:
+        standing = bench_production.load_standing()
+    except bench_production.ProductionRefusalError as exc:
+        return f"the standing rulings cannot be read: {exc}"
+    if bench_production.standing_ruling(signer, asked, standing) is not None:
+        return ""
+    return asked_proof_refusal(asked)
 
 
 def _asked_kw(p: Proof) -> dict[str, str]:

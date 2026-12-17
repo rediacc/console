@@ -13,6 +13,7 @@ import pytest
 
 from rediacc_ci.enterprise import lab, proof
 from rediacc_ci.enterprise.proof import AddResult, Answer, LabError, ReleaseResult, Reply
+from rediacc_ci.ops import bench_production
 
 UNSETTLED = "the release did not settle in 1200 s (1 runs)"
 
@@ -2067,3 +2068,27 @@ def test_the_upload_time_stale_hint_names_the_edge_version_in_the_redeploy_comma
         "`./run.sh enterprise reapply <id> --deploy --bao-path enterprise/<company> --bench`"
         in skipped[0]
     )
+
+
+def test_a_standing_ruling_admits_a_bench_signer_with_no_transcript_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv(proof.SESSION_ENV, raising=False)
+    # control: no recorded ruling names this minute, so the transcript proof still refuses
+    monkeypatch.setattr(bench_production, "load_standing", lambda *_args: [])
+    assert proof.asked_refusal("signer-bench-eu", ASKED) != ""
+    ruling = bench_production.StandingRuling(asked=ASKED, signers="signer-bench-*", reason="r")
+    monkeypatch.setattr(bench_production, "load_standing", lambda *_args: [ruling])
+    assert proof.asked_refusal("signer-bench-eu", ASKED) == ""
+    # another minute, a malformed answer and a production signer stay refused
+    assert proof.asked_refusal("signer-bench-eu", "ASKED:2026-12-09T10:00Z") != ""
+    assert proof.asked_refusal("signer-bench-eu", "ASKED:yes") != ""
+    assert proof.asked_refusal("signer-eu", ASKED) != ""
+
+
+def test_an_unreadable_standing_declaration_refuses(monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken(*_args: object) -> list[object]:
+        raise bench_production.ProductionRefusalError("not a list")
+
+    monkeypatch.setattr(bench_production, "load_standing", broken)
+    assert "cannot be read" in proof.asked_refusal("signer-bench-eu", ASKED)
