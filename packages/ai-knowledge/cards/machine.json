@@ -494,18 +494,18 @@
     }
   },
   "machine restart-services": {
-    "purpose": "Restarts the renet daemons onto the installed binary.",
-    "for": ["restart machine services", "restart the renet daemons"],
+    "purpose": "Restarts the Rediacc services onto the installed version.",
+    "for": ["restart machine services", "restart the Rediacc services"],
     "notFor": [],
     "questions": [
       "restart machine services",
-      "restart the renet daemons",
+      "restart the Rediacc services",
       "reload services after an update",
       "restart daemons on a machine",
-      "pick up the new renet binary"
+      "pick up the new agent version"
     ],
     "heldOut": [4],
-    "aiDescription": "Restarts the renet daemons onto the installed binary.",
+    "aiDescription": "Restarts the Rediacc services onto the installed version.",
     "cliOnly": null,
     "sources": [
       {
@@ -552,7 +552,7 @@
     "questions": [
       "set up a machine",
       "prepare a server for repositories",
-      "install renet on a machine",
+      "install the Rediacc agent on a machine",
       "initialize a new host",
       "bootstrap a machine"
     ],

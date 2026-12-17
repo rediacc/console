@@ -246,7 +246,7 @@
       "sourcesHash": "b6f4da8eef5739b29f47eb11747da23a57e9d162de7ce4b46d3eaa0446564d93"
     },
     "backup reconcile": {
-      "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes a chunk.",
+      "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
       "for": ["fix the backup storage numbers", "the stored bytes ledger is wrong"],
       "notFor": [],
       "questions": [
@@ -257,7 +257,7 @@
         "reset the stored bytes ledger"
       ],
       "heldOut": [4],
-      "aiDescription": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes a chunk.",
+      "aiDescription": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
       "cliOnly": null,
       "sources": [
         {
@@ -273,18 +273,18 @@
       "sourcesHash": "370430bbb5201706ab0b667408f19218510a20b6b56df17aae8eb54009a69cd9"
     },
     "backup repair": {
-      "purpose": "Re-uploads chunks the store lost or holds wrong, using this machine's anchor.",
-      "for": ["the backup store lost chunks", "repair a damaged backup"],
+      "purpose": "Re-uploads backup data the store lost or holds wrong, using this machine's copy.",
+      "for": ["the backup store lost data", "repair a damaged backup"],
       "notFor": [],
       "questions": [
-        "the backup store lost chunks",
+        "the backup store lost data",
         "repair a damaged backup",
-        "re-upload missing backup chunks",
-        "fix corrupted chunks in the store",
-        "backup verify found bad chunks, repair them"
+        "re-upload missing backup data",
+        "fix corrupted data in the backup store",
+        "backup verify found damage, repair it"
       ],
       "heldOut": [4],
-      "aiDescription": "Re-uploads chunks the store lost or holds wrong, using this machine's anchor.",
+      "aiDescription": "Re-uploads backup data the store lost or holds wrong, using this machine's copy.",
       "cliOnly": null,
       "sources": [
         {
@@ -381,7 +381,7 @@
       "sourcesHash": "9e2a9e9c784eefa0f33f3bca5e80d0cb6a533a84da0ec53ba28f651f4bb81fed"
     },
     "backup schedule": {
-      "purpose": "Deploys a machine's backup schedule to the machine as systemd timers.",
+      "purpose": "Deploys a machine's backup schedule to the machine.",
       "for": ["install the backup schedule", "deploy scheduled backups to a machine"],
       "notFor": [],
       "questions": [
@@ -392,7 +392,7 @@
         "make backups run automatically"
       ],
       "heldOut": [4],
-      "aiDescription": "Deploys a machine's backup schedule to the machine as systemd timers.",
+      "aiDescription": "Deploys a machine's backup schedule to the machine.",
       "cliOnly": null,
       "sources": [
         {
@@ -408,18 +408,18 @@
       "sourcesHash": "924f0eb3e7d3c6ebaed92d5ba4e90bb2152717bce1e226c1dbce22d3dc6e342b"
     },
     "backup snapshot": {
-      "purpose": "Uploads a chunk store snapshot: a full inventory first, then only the changed cells.",
-      "for": ["upload a snapshot to the store", "take a chunk store snapshot"],
+      "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
+      "for": ["upload a snapshot to the store", "take an incremental backup snapshot"],
       "notFor": [],
       "questions": [
         "upload a snapshot to the store",
-        "take a chunk store snapshot",
+        "take an incremental backup snapshot",
         "snapshot to the backup store",
         "push a snapshot of the repo to backup storage",
         "create a store snapshot"
       ],
       "heldOut": [4],
-      "aiDescription": "Uploads a chunk store snapshot: a full inventory first, then only the changed cells.",
+      "aiDescription": "Uploads a backup snapshot: everything the first time, then only what changed.",
       "cliOnly": null,
       "sources": [
         {
@@ -486,7 +486,7 @@
         "at": "2026-12-07",
         "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
       },
-      "sourcesHash": "f07145480f5375648be06978f1fb471dc51d1db15b3c70d93b5b44e7935c1b7a"
+      "sourcesHash": "9c828735b3e0973ab9677b086246487cd900ce2ad62ba4631f56cab7ce57e93c"
     },
     "backup strategy list": {
       "purpose": "Lists every backup strategy that is defined.",
@@ -513,7 +513,7 @@
         "at": "2026-12-07",
         "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
       },
-      "sourcesHash": "d5015c18e4feae836d5fe7a3ff1ee4181eb23eea241ba0e43306c00ad4846c36"
+      "sourcesHash": "2c5308919d7753fb7aa080cab6794e59a59a44ef8826de5ec1dd4cdd3543623e"
     },
     "backup strategy remove": {
       "purpose": "Removes a backup strategy or one of its destinations.",
@@ -540,7 +540,7 @@
         "at": "2026-12-07",
         "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
       },
-      "sourcesHash": "fc4bd033085d0813a57a6f1478edb996691726476ce45fc3c1ca19c02bcc48d4"
+      "sourcesHash": "45339203e9e530c6bacef1fcdbe97d6bf6f65a5aa22051ed7bd9596b92169b57"
     },
     "backup strategy set": {
       "purpose": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
@@ -567,7 +567,7 @@
         "at": "2026-12-07",
         "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
       },
-      "sourcesHash": "d7d8274dc48eecf68216e5d0ab66d5651496aca607e417d8052d81354ae572e7"
+      "sourcesHash": "e2316ebb029ca5d2fbc1e18d67934dd2d7d1587c523bf248be8fea1b1781e2c3"
     },
     "backup strategy show": {
       "purpose": "Shows the details of one backup strategy.",
@@ -594,7 +594,7 @@
         "at": "2026-12-07",
         "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
       },
-      "sourcesHash": "72c5afe7dffb2372d060238c129dd81aa806d6e153e9102857d6f9ef4af7adfa"
+      "sourcesHash": "3f817ae7a2795cb4de9ea25b4a9f31a551ca107c4118694cac2c78935664a368"
     },
     "backup strategy unbind": {
       "purpose": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
@@ -621,7 +621,7 @@
         "at": "2026-12-07",
         "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
       },
-      "sourcesHash": "2db86294acb01fbcce5a1d86c1b06b41ef9a4d80bd67956933eed899bae0a621"
+      "sourcesHash": "fdec0ebaf04a7d574ea484b3d2d4b1469421911467b705049f60a741b40ce3b2"
     },
     "backup toc-key sync": {
       "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",
@@ -705,18 +705,18 @@
       "sourcesHash": "d0bf3b4a058b7522e72e97602597baa3ad9dc4cb2066feb264765abc44b767e2"
     },
     "backup verify": {
-      "purpose": "Verifies a repository's backup anchor against the chunk store.",
+      "purpose": "Verifies a repository's backup anchor against the backup store.",
       "for": ["verify the backups", "is the backup intact"],
       "notFor": [],
       "questions": [
         "verify the backups",
         "is the backup intact",
         "check the anchor against the store",
-        "are all backup chunks present",
+        "is all backup data present",
         "validate backup integrity"
       ],
       "heldOut": [4],
-      "aiDescription": "Verifies a repository's backup anchor against the chunk store.",
+      "aiDescription": "Verifies a repository's backup anchor against the backup store.",
       "cliOnly": null,
       "sources": [
         {
@@ -2433,18 +2433,18 @@
       "sourcesHash": "fda6db8360761163fdd92bbe7aa28029ad1c59afd35cc85987d2d9b12df77c05"
     },
     "machine restart-services": {
-      "purpose": "Restarts the renet daemons onto the installed binary.",
-      "for": ["restart machine services", "restart the renet daemons"],
+      "purpose": "Restarts the Rediacc services onto the installed version.",
+      "for": ["restart machine services", "restart the Rediacc services"],
       "notFor": [],
       "questions": [
         "restart machine services",
-        "restart the renet daemons",
+        "restart the Rediacc services",
         "reload services after an update",
         "restart daemons on a machine",
-        "pick up the new renet binary"
+        "pick up the new agent version"
       ],
       "heldOut": [4],
-      "aiDescription": "Restarts the renet daemons onto the installed binary.",
+      "aiDescription": "Restarts the Rediacc services onto the installed version.",
       "cliOnly": null,
       "sources": [
         {
@@ -2493,7 +2493,7 @@
       "questions": [
         "set up a machine",
         "prepare a server for repositories",
-        "install renet on a machine",
+        "install the Rediacc agent on a machine",
         "initialize a new host",
         "bootstrap a machine"
       ],
@@ -3000,7 +3000,7 @@
       "sourcesHash": "fd34d404af2e01dd35c027e85a360895cc6b6f7cbb81c9f6a0353ade8004c8f5"
     },
     "repo checkout": {
-      "purpose": "Reflink clones a commit or branch into a writable working fork.",
+      "purpose": "Instantly clones a commit or branch into a writable working fork.",
       "for": ["check out a commit", "get a working copy of a commit"],
       "notFor": [],
       "questions": [
@@ -3011,7 +3011,7 @@
         "open a commit for editing"
       ],
       "heldOut": [4],
-      "aiDescription": "Reflink clones a commit or branch into a writable working fork.",
+      "aiDescription": "Instantly clones a commit or branch into a writable working fork.",
       "cliOnly": null,
       "sources": [
         {

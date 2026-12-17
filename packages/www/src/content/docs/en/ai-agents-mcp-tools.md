@@ -37,25 +37,25 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `backup_immutability_show` | no | Show the delayed-deletion window in force |
 | `backup_list` | no | List backup artifacts on a machine. |
 | `backup_manifests` | no | List backup snapshot manifests recorded on the server |
-| `backup_reconcile` | yes | Reset a repository's stored-bytes ledger to what the store actually holds (never deletes a chunk) |
-| `backup_repair` | yes | Re-upload chunks the store lost or holds wrong, from this machine's anchor |
+| `backup_reconcile` | yes | Reset a repository's stored-bytes ledger to what the store holds (never deletes backup data) |
+| `backup_repair` | yes | Re-upload backup data the store lost or holds wrong, from this machine's copy |
 | `backup_restore` | yes | Turn a backup artifact into a live repository. |
 | `backup_retention` | no | Show the snapshot retention policy the server is enforcing. |
 | `backup_retention_preview` | no | Show which snapshots the next sweep would delete and the space it would free. |
 | `backup_run` | no | Run a backup now. |
-| `backup_snapshot` | no | Upload a chunk-store snapshot: full inventory first, changed cells after. |
+| `backup_snapshot` | no | Upload a backup snapshot: everything the first time, only what changed after that. |
 | `backup_status` | no | Show backup status and timer state on a remote machine. |
 | `backup_strategy_list` | no | List all backup strategies |
 | `backup_strategy_show` | no | Show backup strategy details |
 | `backup_toc-key_sync` | yes | Install the repository's listing key on its machine, or replace a different one |
 | `backup_undelete` | no | Cancel a delayed snapshot delete before it takes effect |
 | `backup_usage` | no | Show backup storage quota, stored bytes, and per-repo usage |
-| `backup_verify` | no | Verify a repository's backup anchor against the chunk store. |
+| `backup_verify` | no | Verify a repository's backup anchor against the backup store. |
 | `cluster_snapshot_list` | no | List the cluster's group snapshots. |
 | `cluster_status` | no | List all clusters, or pass a cluster name to show that cluster's full config. |
 | `config_access_list` | no | List the config's access keys |
 | `config_prune` | yes | Remove dead weight from the local config file at ~/.config/rediacc/&lt;config&gt;.json. |
-| `config_reconcile` | no | Rebuild the local state bucket from machine truth (renet list all). |
+| `config_reconcile` | no | Rebuild the local state bucket from what the machine reports. |
 | `config_show` | no | Show current config details |
 | `datastore_list` | no | List named datastores, where they are attached, and what they hold. |
 | `datastore_snapshot_list` | no | List a datastore's snapshots. |
@@ -87,25 +87,25 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `machine_prune` | yes | Remove orphaned datastore resources and stale snapshots from a machine. |
 | `machine_remove` | yes | Remove a machine from the config. |
 | `machine_repos` | no | List deployed repositories on a machine. |
-| `machine_restart-services` | yes | Roll the renet daemons that still run a replaced binary onto the installed one, one unit at a time, each confirmed active on the new binary before the next. |
+| `machine_restart-services` | yes | Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. |
 | `machine_scan-keys` | no | Record the machine's SSH host keys in the local config. |
-| `machine_services` | no | List rediacc-managed systemd services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid) |
-| `machine_setup` | no | Finish onboarding a machine: install renet and prepare it to host repositories. |
+| `machine_services` | no | List the Rediacc-managed services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid) |
+| `machine_setup` | no | Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. |
 | `machine_status` | no | Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID, original in guid), and resource usage for a machine. |
 | `provider_add` | no | Add a cloud provider |
 | `provider_list` | no | List configured cloud providers for machine provisioning |
 | `provider_remove` | yes | Remove a cloud provider configuration |
 | `repo_admin_fsck` | no | Validate config refs (branches/HEAD) against the objects present on a machine; report dangling refs and orphan commits. |
 | `repo_cat` | no | Read a bounded window of a file in a repository to stdout (diagnostics go to stderr). |
-| `repo_checkout` | yes | Reflink-clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |
+| `repo_checkout` | yes | Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |
 | `repo_commit` | yes | Freeze a mounted working fork into a new immutable commit (git-like). |
 | `repo_create` | yes | Create a new repository. |
 | `repo_delete` | yes | Delete a repository and its data. |
-| `repo_diff` | no | Git-style file-level diff between two copy-on-write forked repositories. |
+| `repo_diff` | no | Git-style file-level diff between two forked repositories. |
 | `repo_down` | yes | Stop repository Docker containers (runs Rediaccfile down). |
 | `repo_exec` | yes | Run a command inside a repository container. |
 | `repo_flows` | no | List the network flows recorded for a repository in a time window: time, process, destination, bytes out and in, and the destination's ASN and country when known. |
-| `repo_fork` | yes | Create a near-instant CoW fork of a repository with a NEW GUID and networkId (fully independent copy). |
+| `repo_fork` | yes | Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). |
 | `repo_gc` | yes | Reachability garbage-collection: delete immutable commit objects on a machine that no branch/HEAD reaches. |
 | `repo_health` | no | Run the repository's Rediaccfile health() checks and exit 0 (ok), 1 (warning) or 2 (error). |
 | `repo_list` | no | List repositories on a machine. |
@@ -123,7 +123,7 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `repo_secret_list` | no | List secret keys and modes (never values, never digests). |
 | `repo_status` | no | Get repository status (mount state, Docker daemon running, container count, disk usage). |
 | `repo_trim` | no | Reclaim datastore pool space from mounted repositories (online, zero downtime). |
-| `repo_up` | yes | Deploy/update a repository (runs Rediaccfile up via renet compose, starts containers). |
+| `repo_up` | yes | Deploy/update a repository (runs the Rediaccfile up() steps, starts containers). |
 
 96 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit.
 

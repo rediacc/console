@@ -1093,7 +1093,7 @@
       "luks": 1
     },
     "packages/www/src/content/docs/ar/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/ar/dora-provider-sheet.md": {
       "renet": 1
@@ -1349,7 +1349,7 @@
       "copy-on-write": 1
     },
     "packages/www/src/content/docs/de/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/de/development-environments.md": {
       "copy-on-write": 1
@@ -1593,11 +1593,6 @@
     "packages/www/src/content/docs/de/tutorial-storage-management.mdx": {
       "copy-on-write": 1
     },
-    "packages/www/src/content/docs/en/ai-agents-mcp-tools.md": {
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 4
-    },
     "packages/www/src/content/docs/en/architecture.md": {
       "renet": 2
     },
@@ -1605,7 +1600,7 @@
       "renet": 9
     },
     "packages/www/src/content/docs/en/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/en/experimental-vms.md": {
       "renet": 4
@@ -1760,7 +1755,7 @@
       "copy-on-write": 1
     },
     "packages/www/src/content/docs/es/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/es/development-environments.md": {
       "copy-on-write": 1
@@ -2035,7 +2030,7 @@
       "luks": 1
     },
     "packages/www/src/content/docs/et/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/et/dora-provider-sheet.md": {
       "renet": 1
@@ -2289,7 +2284,7 @@
       "luks": 1
     },
     "packages/www/src/content/docs/fr/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/fr/dora-provider-sheet.md": {
       "renet": 1
@@ -2553,7 +2548,7 @@
       "copy-on-write": 1
     },
     "packages/www/src/content/docs/it/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/it/development-environments.md": {
       "copy-on-write": 1
@@ -2829,7 +2824,7 @@
       "luks": 1
     },
     "packages/www/src/content/docs/ja/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/ja/dora-provider-sheet.md": {
       "renet": 1
@@ -3069,7 +3064,7 @@
       "luks": 1
     },
     "packages/www/src/content/docs/ko/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/ko/development-environments.md": {
       "copy-on-write": 1
@@ -3338,7 +3333,7 @@
       "copy-on-write": 1
     },
     "packages/www/src/content/docs/pt/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/pt/development-environments.md": {
       "copy-on-write": 1
@@ -3614,7 +3609,7 @@
       "luks": 1
     },
     "packages/www/src/content/docs/ru/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/ru/dora-provider-sheet.md": {
       "renet": 1
@@ -3879,7 +3874,7 @@
       "copy-on-write": 1
     },
     "packages/www/src/content/docs/tr/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/tr/development-environments.md": {
       "copy-on-write": 1
@@ -4148,7 +4143,7 @@
       "luks": 1
     },
     "packages/www/src/content/docs/zh/cli-application.md": {
-      "renet": 5
+      "renet": 1
     },
     "packages/www/src/content/docs/zh/dora-provider-sheet.md": {
       "renet": 1

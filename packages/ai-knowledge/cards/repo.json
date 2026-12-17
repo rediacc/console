@@ -312,7 +312,7 @@
     }
   },
   "repo checkout": {
-    "purpose": "Reflink clones a commit or branch into a writable working fork.",
+    "purpose": "Instantly clones a commit or branch into a writable working fork.",
     "for": ["check out a commit", "get a working copy of a commit"],
     "notFor": [],
     "questions": [
@@ -323,7 +323,7 @@
       "open a commit for editing"
     ],
     "heldOut": [4],
-    "aiDescription": "Reflink clones a commit or branch into a writable working fork.",
+    "aiDescription": "Instantly clones a commit or branch into a writable working fork.",
     "cliOnly": null,
     "sources": [
       {

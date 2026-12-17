@@ -83,7 +83,7 @@
     {
       "name": "backup_browse",
       "command": "backup browse",
-      "description": "List the files a repository contains. By default this is a local read-only walk of the repository image: no account server and no network. An encrypted repository must be mounted, or have its keyfile deployed, before it can be opened; browse says so rather than listing nothing. With --at <time|snapshot>, it lists the file listing stored with a chunk-store snapshot instead, without restoring it. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "List the files a repository contains. By default this is a local read-only walk of the repository image: no account server and no network. An encrypted repository must be mounted, or have its keyfile deployed, before it can be opened; browse says so rather than listing nothing. With --at <time|snapshot>, it lists the file listing stored with a backup snapshot instead, without restoring it. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -105,7 +105,7 @@
           },
           "at": {
             "type": "string",
-            "description": "List the snapshot taken at or before this time, or this snapshot id (reads the chunk store)"
+            "description": "List the snapshot taken at or before this time, or this snapshot id (reads the backup store)"
           },
           "from": {
             "type": "string",
@@ -297,7 +297,7 @@
     {
       "name": "backup_reconcile",
       "command": "backup reconcile",
-      "description": "Reset a repository's stored-bytes ledger to what the store actually holds (never deletes a chunk)",
+      "description": "Reset a repository's stored-bytes ledger to what the store holds (never deletes backup data)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -331,7 +331,7 @@
     {
       "name": "backup_repair",
       "command": "backup repair",
-      "description": "Re-upload chunks the store lost or holds wrong, from this machine's anchor",
+      "description": "Re-upload backup data the store lost or holds wrong, from this machine's copy",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -384,7 +384,7 @@
           },
           "at": {
             "type": "string",
-            "description": "Restore a point-in-time: a snapshot id or an RFC3339 time (chunk-store restore)"
+            "description": "Restore a point-in-time: a snapshot id or an RFC3339 time (restores from the backup store)"
           },
           "from": {
             "type": "string",
@@ -396,7 +396,7 @@
           },
           "no_seed": {
             "type": "boolean",
-            "description": "Fetch every chunk from the store instead of reusing local anchors or repository images (proves the store is readable)"
+            "description": "Fetch all data from the backup store instead of reusing data already on the machine (proves the store is readable)"
           },
           "allow_unopenable": {
             "type": "boolean",
@@ -404,7 +404,7 @@
           },
           "salvage": {
             "type": "boolean",
-            "description": "Continue past lost or corrupt chunks and leave their cells as holes (needs --as)"
+            "description": "Continue past lost or corrupt backup data and leave the affected ranges empty (needs --as)"
           },
           "path": {
             "type": "string",
@@ -545,7 +545,7 @@
     {
       "name": "backup_snapshot",
       "command": "backup snapshot",
-      "description": "Upload a chunk-store snapshot: full inventory first, changed cells after. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Upload a backup snapshot: everything the first time, only what changed after that. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -567,7 +567,7 @@
           },
           "accept_identity_change": {
             "type": "boolean",
-            "description": "Take this image as the new baseline when its LUKS identity changed or it shrank; uploads a full snapshot"
+            "description": "Take this image as the new baseline when its encryption identity changed or it shrank; uploads a full snapshot"
           },
           "bwlimit": {
             "type": "string",
@@ -575,15 +575,15 @@
           },
           "parallelism": {
             "type": "string",
-            "description": "Number of chunks uploaded at once (default 4)"
+            "description": "Number of parallel uploads (default 4)"
           },
           "read_bwlimit": {
             "type": "string",
-            "description": "Read cap for hashing and cell reads: same units as --bwlimit; default 50M, 0 = unlimited"
+            "description": "Disk read cap while the snapshot reads the repository: same units as --bwlimit; default 50M, 0 = unlimited"
           },
           "hash_parallelism": {
             "type": "string",
-            "description": "Cells hashed at once (default 1; 0 = one per CPU, up to 16)"
+            "description": "Parallel hashing workers (default 1; 0 = one per CPU, up to 16)"
           },
           "cpu_limit": {
             "type": "string",
@@ -777,7 +777,7 @@
     {
       "name": "backup_verify",
       "command": "backup verify",
-      "description": "Verify a repository's backup anchor against the chunk store. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Verify a repository's backup anchor against the backup store. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -787,11 +787,11 @@
           },
           "deep": {
             "type": "boolean",
-            "description": "Re-hash every recorded cell (full verification) instead of a sampled check"
+            "description": "Re-hash all recorded data (full verification) instead of a sampled check"
           },
           "store": {
             "type": "boolean",
-            "description": "Have the server re-hash every stored chunk of this repository and name any missing or corrupt one"
+            "description": "Have the server re-hash all stored data of this repository and name any missing or corrupt part"
           },
           "restore_test": {
             "type": "boolean",
@@ -1037,7 +1037,7 @@
     {
       "name": "config_prune",
       "command": "config prune",
-      "description": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH/renet calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories whose grace period has expired (default 7 days, see defaults.pruneGraceDays); (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.",
+      "description": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH or server calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories whose grace period has expired (default 7 days, see defaults.pruneGraceDays); (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1087,7 +1087,7 @@
     {
       "name": "config_reconcile",
       "command": "config reconcile",
-      "description": "Rebuild the local state bucket from machine truth (renet list all). Fixes stale datastore-attach and routing data; run this when a derived-machine op reports a state mismatch (exit 12). Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Rebuild the local state bucket from what the machine reports. Fixes stale datastore-attach and routing data; run this when a derived-machine op reports a state mismatch (exit 12). Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1230,7 +1230,7 @@
     {
       "name": "feedback_list",
       "command": "feedback list",
-      "description": "List the feedback reports visible to this machine: id, short fingerprint, status and dates. A fixed report reads fixed-in-v<version>. Uses the stored API token, or an installed Free License when there is none.",
+      "description": "List the feedback reports visible to this machine: id, short fingerprint, status and dates. A fixed report reads fixed-in-v<version>. Uses the stored API token, or an installed Free license when there is none.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1810,7 +1810,7 @@
     {
       "name": "machine_converge",
       "command": "machine converge",
-      "description": "Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. The CLI runs this on its own after a renet upload; run it by hand to preview the plan, resume a failed pass, or, with --policy always, restart after any renet binary change. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. The CLI runs this on its own after it updates the Rediacc server agent; run it by hand to preview the plan, resume a failed pass, or, with --policy always, restart after any server agent update. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1829,7 +1829,7 @@
           "policy": {
             "type": "string",
             "enum": ["epoch", "always"],
-            "description": "Restart policy: epoch (layout changes only) or always (also any renet binary change)"
+            "description": "Restart policy: epoch (layout changes only) or always (also any server agent update)"
           },
           "continue_on_error": {
             "type": "boolean",
@@ -2093,7 +2093,7 @@
     {
       "name": "machine_prune",
       "command": "machine prune",
-      "description": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans renet-internal datastore artifacts (BTRFS subvolumes, lock files, tmpfiles). The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the local CLI config as the only signal, while --prune-unknown additionally consults the renet .interim/state mirror so legitimate forks created by other tools survive even when missing from the local config. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the local CLI config as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when missing from the local config. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2107,11 +2107,11 @@
           },
           "orphaned_repos": {
             "type": "boolean",
-            "description": "Delete every repo image on the machine that is not in your local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when their renet mirror correctly identifies them as forks. Use --prune-unknown for the narrower behavior that respects the mirror."
+            "description": "Delete every repo image on the machine that is not in your local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
           },
           "prune_unknown": {
             "type": "boolean",
-            "description": "Delete only repos the renet .interim/state mirror cannot classify (not in local config AND no fork-marked mirror). Strictly narrower than --orphaned-repos: forks-without-config are preserved when the mirror identifies them. Pre-mirror legacy orphans and stale grands whose config entry was deleted both fall in this bucket."
+            "description": "Delete only repos the machine cannot classify (not in local config AND not recorded as a fork on the machine). Strictly narrower than --orphaned-repos: forks without a config entry are kept when the machine records them as forks. Legacy orphans and stale grands whose config entry was deleted both fall in this bucket."
           },
           "force_delete_mounted": {
             "type": "boolean",
@@ -2206,7 +2206,7 @@
     {
       "name": "machine_restart-services",
       "command": "machine restart-services",
-      "description": "Roll the renet daemons that still run a replaced binary onto the installed one, one unit at a time, each confirmed active on the new binary before the next. With --include-docker the per-repo rediacc-docker-N supervisors restart too, one repo at a time, which restarts that repo's containers. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2275,7 +2275,7 @@
     {
       "name": "machine_services",
       "command": "machine status",
-      "description": "List rediacc-managed systemd services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid)",
+      "description": "List the Rediacc-managed services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2302,7 +2302,7 @@
     {
       "name": "machine_setup",
       "command": "machine setup",
-      "description": "Finish onboarding a machine: install renet and prepare it to host repositories. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2363,7 +2363,7 @@
           },
           "storage_health": {
             "type": "boolean",
-            "description": "Show BTRFS reflink savings and (informational) image fragmentation per repository"
+            "description": "Show the space forks save by sharing data and (informational) image fragmentation per repository"
           },
           "sync_certs": {
             "type": "boolean",
@@ -2633,7 +2633,7 @@
     {
       "name": "repo_checkout",
       "command": "repo checkout",
-      "description": "Reflink-clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2809,7 +2809,7 @@
     {
       "name": "repo_diff",
       "command": "repo diff",
-      "description": "Git-style file-level diff between two copy-on-write forked repositories. Reports Added, Modified, Deleted, and Renamed files. Diffs the repository given by the positional <ref> (the target / new side) against its parent, resolved from local config, or against an explicit --base repository (the base / old side). Metadata-only and size-independent: it diffs the encrypted LUKS images at the block level without decrypting them, so a 1 GB repo and a 100 GB repo diff in the same milliseconds. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Git-style file-level diff between two forked repositories. Reports Added, Modified, Deleted, and Renamed files. Diffs the repository given by the positional <ref> (the target / new side) against its parent, resolved from local config, or against an explicit --base repository (the base / old side). Fast and size-independent: it compares the encrypted repositories without decrypting them, so a 1 GB repo and a 100 GB repo diff in about the same time. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2860,7 +2860,7 @@
     {
       "name": "repo_down",
       "command": "repo down",
-      "description": "Stop repository Docker containers (runs Rediaccfile down). Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also close the LUKS container. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Stop repository Docker containers (runs Rediaccfile down). Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also lock the encrypted volume. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2870,7 +2870,7 @@
           },
           "unmount": {
             "type": "boolean",
-            "description": "Also unmount (close the LUKS container) after stopping. Required before 'repo resize' or to fully secure the volume"
+            "description": "Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume"
           },
           "checkpoint": {
             "type": "boolean",
@@ -2985,7 +2985,7 @@
     {
       "name": "repo_fork",
       "command": "repo fork",
-      "description": "Create a near-instant CoW fork of a repository with a NEW GUID and networkId (fully independent copy). FORK IS CONSTANT-TIME regardless of repo size: BTRFS reflink clones the image so 100 GB and 1 GB repos fork in the same ~seconds, never proportional to repo size. Fork shares the parent name with a different tag (name:tag model, like Docker images). Online forking supported (parent can stay running). Fork gets new auto-route domain. After fork, deploy with repo_up. Fork-of-fork allowed (same base name, different tag). CROSS-MACHINE: fork locally first, then use repo_push to transfer fork to target machine, then repo_up on target. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). FORK IS CONSTANT-TIME regardless of repo size: 100 GB and 1 GB repos fork in the same ~seconds, never proportional to repo size. Fork shares the parent name with a different tag (name:tag model, like Docker images). Online forking supported (parent can stay running). Fork gets new auto-route domain. After fork, deploy with repo_up. Fork-of-fork allowed (same base name, different tag). CROSS-MACHINE: fork locally first, then use repo_push to transfer fork to target machine, then repo_up on target. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3011,7 +3011,7 @@
           },
           "writable": {
             "type": "string",
-            "description": "With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into a tmpfs overlay dropped when the fork's daemon stops (repeatable)"
+            "description": "With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into temporarily; the writes are discarded when the fork stops (repeatable)"
           },
           "up": {
             "type": "boolean",
@@ -3224,7 +3224,7 @@
     {
       "name": "repo_merge",
       "command": "repo merge",
-      "description": "Lifecycle-safe merge of a source commit/fork into a target working fork. Refuses a mounted/running target unless --force (which quiesces it first); never mutates a live mount; builds the result in a reflink clone and atomically swaps it in. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Lifecycle-safe merge of a source commit/fork into a target working fork. Refuses a mounted/running target unless --force (which quiesces it first); never mutates a live mount; builds the result in a separate copy and atomically swaps it in. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3721,7 +3721,7 @@
     {
       "name": "repo_trim",
       "command": "repo trim",
-      "description": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Frees blocks deleted inside repositories back to the pool via fstrim. Without a ref, trims every mounted repository on -m plus the datastore itself. fstrim is skipped for repositories under an active backup; --docker reclaim still runs. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. Without a ref, trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3760,7 +3760,7 @@
     {
       "name": "repo_up",
       "command": "repo up",
-      "description": "Deploy/update a repository (runs Rediaccfile up via renet compose, starts containers). The machine is derived from the ref placement. Use no-start=true to mount/prepare only (first deploy, after backup pull, or after down --unmount) without running up(). Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Deploy/update a repository (runs the Rediaccfile up() steps, starts containers). The machine is derived from the ref placement. Use no-start=true to mount/prepare only (first deploy, after backup pull, or after down --unmount) without running up(). Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3770,7 +3770,7 @@
           },
           "no_start": {
             "type": "boolean",
-            "description": "Mount and prepare the repository without running its up() steps (folds the retired 'repo mount'; LUKS open and, for cluster repos, PV generation)."
+            "description": "Mount and prepare the repository without running its up() steps (folds the retired 'repo mount'; unlocks the encrypted volume and, for cluster repos, prepares its persistent volumes)."
           },
           "skip_checkpoint": {
             "type": "boolean",

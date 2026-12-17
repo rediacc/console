@@ -7,7 +7,7 @@ order: 2
 language: de
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/de/cli.json
-sourceHash: "362d4ba09c670ab2"
+sourceHash: "3cfbf66b838f4fff"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1468,15 +1468,15 @@ rdc machine restart-services <name> [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - restart machine services
-- restart the renet daemons
+- restart the Rediacc services
 - reload services after an update
 - restart daemons on a machine
-- pick up the new renet binary
+- pick up the new agent version
 
 **{{t:cli.docs.cardLabels.for}}**
 
 - restart machine services
-- restart the renet daemons
+- restart the Rediacc services
 
 
 <a id="cli-local-machine-scan-keys"></a>
@@ -1531,7 +1531,7 @@ rdc machine setup <name> [options]
 
 - set up a machine
 - prepare a server for repositories
-- install renet on a machine
+- install the Rediacc agent on a machine
 - initialize a new host
 - bootstrap a machine
 
@@ -4846,7 +4846,7 @@ rdc backup snapshot <repo-ref> [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - upload a snapshot to the store
-- take a chunk store snapshot
+- take an incremental backup snapshot
 - snapshot to the backup store
 - push a snapshot of the repo to backup storage
 - create a store snapshot
@@ -4854,7 +4854,7 @@ rdc backup snapshot <repo-ref> [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - upload a snapshot to the store
-- take a chunk store snapshot
+- take an incremental backup snapshot
 
 
 <a id="cli-local-backup-status"></a>
@@ -5152,7 +5152,7 @@ rdc backup verify <repo-ref> [options]
 - verify the backups
 - is the backup intact
 - check the anchor against the store
-- are all backup chunks present
+- is all backup data present
 - validate backup integrity
 
 **{{t:cli.docs.cardLabels.for}}**
@@ -5287,15 +5287,15 @@ rdc backup repair <repo-ref> [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- the backup store lost chunks
+- the backup store lost data
 - repair a damaged backup
-- re-upload missing backup chunks
-- fix corrupted chunks in the store
-- backup verify found bad chunks, repair them
+- re-upload missing backup data
+- fix corrupted data in the backup store
+- backup verify found damage, repair it
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- the backup store lost chunks
+- the backup store lost data
 - repair a damaged backup
 
 

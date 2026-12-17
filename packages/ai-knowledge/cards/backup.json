@@ -156,7 +156,7 @@
     }
   },
   "backup reconcile": {
-    "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes a chunk.",
+    "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
     "for": ["fix the backup storage numbers", "the stored bytes ledger is wrong"],
     "notFor": [],
     "questions": [
@@ -167,7 +167,7 @@
       "reset the stored bytes ledger"
     ],
     "heldOut": [4],
-    "aiDescription": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes a chunk.",
+    "aiDescription": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
     "cliOnly": null,
     "sources": [
       {
@@ -182,18 +182,18 @@
     }
   },
   "backup repair": {
-    "purpose": "Re-uploads chunks the store lost or holds wrong, using this machine's anchor.",
-    "for": ["the backup store lost chunks", "repair a damaged backup"],
+    "purpose": "Re-uploads backup data the store lost or holds wrong, using this machine's copy.",
+    "for": ["the backup store lost data", "repair a damaged backup"],
     "notFor": [],
     "questions": [
-      "the backup store lost chunks",
+      "the backup store lost data",
       "repair a damaged backup",
-      "re-upload missing backup chunks",
-      "fix corrupted chunks in the store",
-      "backup verify found bad chunks, repair them"
+      "re-upload missing backup data",
+      "fix corrupted data in the backup store",
+      "backup verify found damage, repair it"
     ],
     "heldOut": [4],
-    "aiDescription": "Re-uploads chunks the store lost or holds wrong, using this machine's anchor.",
+    "aiDescription": "Re-uploads backup data the store lost or holds wrong, using this machine's copy.",
     "cliOnly": null,
     "sources": [
       {
@@ -286,7 +286,7 @@
     }
   },
   "backup schedule": {
-    "purpose": "Deploys a machine's backup schedule to the machine as systemd timers.",
+    "purpose": "Deploys a machine's backup schedule to the machine.",
     "for": ["install the backup schedule", "deploy scheduled backups to a machine"],
     "notFor": [],
     "questions": [
@@ -297,7 +297,7 @@
       "make backups run automatically"
     ],
     "heldOut": [4],
-    "aiDescription": "Deploys a machine's backup schedule to the machine as systemd timers.",
+    "aiDescription": "Deploys a machine's backup schedule to the machine.",
     "cliOnly": null,
     "sources": [
       {
@@ -312,18 +312,18 @@
     }
   },
   "backup snapshot": {
-    "purpose": "Uploads a chunk store snapshot: a full inventory first, then only the changed cells.",
-    "for": ["upload a snapshot to the store", "take a chunk store snapshot"],
+    "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
+    "for": ["upload a snapshot to the store", "take an incremental backup snapshot"],
     "notFor": [],
     "questions": [
       "upload a snapshot to the store",
-      "take a chunk store snapshot",
+      "take an incremental backup snapshot",
       "snapshot to the backup store",
       "push a snapshot of the repo to backup storage",
       "create a store snapshot"
     ],
     "heldOut": [4],
-    "aiDescription": "Uploads a chunk store snapshot: a full inventory first, then only the changed cells.",
+    "aiDescription": "Uploads a backup snapshot: everything the first time, then only what changed.",
     "cliOnly": null,
     "sources": [
       {
@@ -598,18 +598,18 @@
     }
   },
   "backup verify": {
-    "purpose": "Verifies a repository's backup anchor against the chunk store.",
+    "purpose": "Verifies a repository's backup anchor against the backup store.",
     "for": ["verify the backups", "is the backup intact"],
     "notFor": [],
     "questions": [
       "verify the backups",
       "is the backup intact",
       "check the anchor against the store",
-      "are all backup chunks present",
+      "is all backup data present",
       "validate backup integrity"
     ],
     "heldOut": [4],
-    "aiDescription": "Verifies a repository's backup anchor against the chunk store.",
+    "aiDescription": "Verifies a repository's backup anchor against the backup store.",
     "cliOnly": null,
     "sources": [
       {

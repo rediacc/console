@@ -338,7 +338,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       timeout: 'write',
       repoArg: 'ref',
       descriptionOverride:
-        'Deploy/update a repository (runs Rediaccfile up via renet compose, starts containers). The machine is derived from the ref placement. Use no-start=true to mount/prepare only (first deploy, after backup pull, or after down --unmount) without running up()',
+        'Deploy/update a repository (runs the Rediaccfile up() steps, starts containers). The machine is derived from the ref placement. Use no-start=true to mount/prepare only (first deploy, after backup pull, or after down --unmount) without running up()',
       requiredArgs: ['ref'],
       excludeOptions: [
         'all',
@@ -364,7 +364,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       timeout: 'write',
       repoArg: 'ref',
       descriptionOverride:
-        'Stop repository Docker containers (runs Rediaccfile down). Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also close the LUKS container',
+        'Stop repository Docker containers (runs Rediaccfile down). Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also lock the encrypted volume',
       requiredArgs: ['ref'],
       excludeOptions: [
         'all',
@@ -403,7 +403,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       repoArg: 'ref',
       requiredArgs: ['ref'],
       descriptionOverride:
-        'Create a near-instant CoW fork of a repository with a NEW GUID and networkId (fully independent copy). FORK IS CONSTANT-TIME regardless of repo size: BTRFS reflink clones the image so 100 GB and 1 GB repos fork in the same ~seconds, never proportional to repo size. Fork shares the parent name with a different tag (name:tag model, like Docker images). Online forking supported (parent can stay running). Fork gets new auto-route domain. After fork, deploy with repo_up. Fork-of-fork allowed (same base name, different tag). CROSS-MACHINE: fork locally first, then use repo_push to transfer fork to target machine, then repo_up on target.',
+        'Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). FORK IS CONSTANT-TIME regardless of repo size: 100 GB and 1 GB repos fork in the same ~seconds, never proportional to repo size. Fork shares the parent name with a different tag (name:tag model, like Docker images). Online forking supported (parent can stay running). Fork gets new auto-route domain. After fork, deploy with repo_up. Fork-of-fork allowed (same base name, different tag). CROSS-MACHINE: fork locally first, then use repo_push to transfer fork to target machine, then repo_up on target.',
       excludeOptions: ['debug', 'skip-router-restart'],
     },
   },
@@ -537,7 +537,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       idempotent: true,
       timeout: 'write',
       descriptionOverride:
-        'Finish onboarding a machine: install renet and prepare it to host repositories.',
+        'Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories.',
       excludeOptions: ['debug'],
     },
   },
@@ -921,7 +921,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       idempotent: true,
       timeout: 'write',
       descriptionOverride:
-        'Rebuild the local state bucket from machine truth (renet list all). Fixes stale datastore-attach and routing data; run this when a derived-machine op reports a state mismatch (exit 12).',
+        'Rebuild the local state bucket from what the machine reports. Fixes stale datastore-attach and routing data; run this when a derived-machine op reports a state mismatch (exit 12).',
       // --accept-observed rewrites a DECLARATION (promote-class human decision);
       // an agent hitting a placement conflict should surface it, not resolve it.
       excludeOptions: ['accept-observed'],
@@ -1064,7 +1064,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       repoArg: 'from',
       requiredArgs: ['commit-or-branch-ref', 'tag'],
       descriptionOverride:
-        'Reflink-clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it.',
+        'Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it.',
       excludeOptions: ['debug', 'skip-router-restart'],
     },
   },
@@ -1090,7 +1090,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       repoArg: 'ref',
       requiredArgs: ['ref', 'from'],
       descriptionOverride:
-        'Lifecycle-safe merge of a source commit/fork into a target working fork. Refuses a mounted/running target unless --force (which quiesces it first); never mutates a live mount; builds the result in a reflink clone and atomically swaps it in.',
+        'Lifecycle-safe merge of a source commit/fork into a target working fork. Refuses a mounted/running target unless --force (which quiesces it first); never mutates a live mount; builds the result in a separate copy and atomically swaps it in.',
       excludeOptions: ['debug'],
     },
   },

@@ -35,7 +35,7 @@ const MACHINE_STATUS_VIEWS: ToolDef[] = [
   {
     name: 'machine_services',
     description:
-      'List rediacc-managed systemd services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid)',
+      'List the Rediacc-managed services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid)',
     schema: { name: z.string().describe('Machine name') },
     commandPath: 'machine status',
     command: (args) => ['machine', 'status', args.name as string, '--services'],

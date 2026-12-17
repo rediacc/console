@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '1a0a5c48573bc686';
+export const CLI_CONTRACT_VERSION = '0c67676553cb0e92';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "1a0a5c48573bc686",
+  "version": "0c67676553cb0e92",
   "languages": [
     "ar",
     "de",
@@ -406,7 +406,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.browse.description",
-      "label": "List the files a repository contains. By default this is a local read-only walk of the repository image: no account server and no network. An encrypted repository must be mounted, or have its keyfile deployed, before it can be opened; browse says so rather than listing nothing. With --at <time|snapshot>, it lists the file listing stored with a chunk-store snapshot instead, without restoring it.",
+      "label": "List the files a repository contains. By default this is a local read-only walk of the repository image: no account server and no network. An encrypted repository must be mounted, or have its keyfile deployed, before it can be opened; browse says so rather than listing nothing. With --at <time|snapshot>, it lists the file listing stored with a backup snapshot instead, without restoring it.",
       "summaryKey": "commands.backup.browse.descriptionShort",
       "summary": "List the files a repository, or a stored snapshot with --at, contains",
       "severity": "none",
@@ -454,7 +454,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.browse.optionAt",
-          "label": "List the snapshot taken at or before this time, or this snapshot id (reads the chunk store)"
+          "label": "List the snapshot taken at or before this time, or this snapshot id (reads the backup store)"
         },
         {
           "flags": "--from <storeId>",
@@ -649,7 +649,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.churn.description",
-      "label": "Measure how much of a repository image changes between runs, project the upload per cell size and recommend one. A reflink base is kept on the machine while it runs and is always removed.",
+      "label": "Measure how much of a repository image changes between runs, project the upload per cell size and recommend one. A temporary baseline is kept on the machine while it runs and is always removed.",
       "summaryKey": "commands.backup.churn.descriptionShort",
       "summary": "Measure repository churn and recommend a cell size",
       "severity": "none",
@@ -1158,7 +1158,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "other",
       "descriptionKey": "commands.backup.purge.description",
-      "label": "Delete every stored backup snapshot of a repository from the chunk store at once. The repository itself is kept.",
+      "label": "Delete every stored backup snapshot of a repository from the backup store at once. The repository itself is kept.",
       "summaryKey": "commands.backup.purge.descriptionShort",
       "summary": "Delete every stored backup snapshot of a repository",
       "severity": "destructive",
@@ -1246,9 +1246,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "other",
       "descriptionKey": "commands.backup.reconcile.descriptionShort",
-      "label": "Reset a repository's stored-bytes ledger to what the store actually holds (never deletes a chunk)",
+      "label": "Reset a repository's stored-bytes ledger to what the store holds (never deletes backup data)",
       "summaryKey": "commands.backup.reconcile.descriptionShort",
-      "summary": "Reset a repository's stored-bytes ledger to what the store actually holds (never deletes a chunk)",
+      "summary": "Reset a repository's stored-bytes ledger to what the store holds (never deletes backup data)",
       "severity": "caution",
       "preview": {
         "flag": "dry-run",
@@ -1312,9 +1312,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.repair.descriptionShort",
-      "label": "Re-upload chunks the store lost or holds wrong, from this machine's anchor",
+      "label": "Re-upload backup data the store lost or holds wrong, from this machine's copy",
       "summaryKey": "commands.backup.repair.descriptionShort",
-      "summary": "Re-upload chunks the store lost or holds wrong, from this machine's anchor",
+      "summary": "Re-upload backup data the store lost or holds wrong, from this machine's copy",
       "severity": "caution",
       "preview": {
         "flag": "dry-run",
@@ -1432,7 +1432,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.restore.optionAt",
-          "label": "Restore a point-in-time: a snapshot id or an RFC3339 time (chunk-store restore)"
+          "label": "Restore a point-in-time: a snapshot id or an RFC3339 time (restores from the backup store)"
         },
         {
           "flags": "--from <storeId>",
@@ -1465,7 +1465,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.restore.optionNoSeed",
-          "label": "Fetch every chunk from the store instead of reusing local anchors or repository images (proves the store is readable)"
+          "label": "Fetch all data from the backup store instead of reusing data already on the machine (proves the store is readable)"
         },
         {
           "flags": "--allow-unopenable",
@@ -1487,7 +1487,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.restore.optionSalvage",
-          "label": "Continue past lost or corrupt chunks and leave their cells as holes (needs --as)"
+          "label": "Continue past lost or corrupt backup data and leave the affected ranges empty (needs --as)"
         },
         {
           "flags": "--path <file-or-dir>",
@@ -2044,9 +2044,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.schedule.descriptionShort",
-      "label": "Deploy backup schedule to a remote machine (systemd timers)",
+      "label": "Deploy a backup schedule to a remote machine",
       "summaryKey": "commands.backup.schedule.descriptionShort",
-      "summary": "Deploy backup schedule to a remote machine (systemd timers)",
+      "summary": "Deploy a backup schedule to a remote machine",
       "severity": "caution",
       "preview": {
         "flag": "dry-run",
@@ -2145,9 +2145,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.snapshot.descriptionShort",
-      "label": "Upload a chunk-store snapshot: full inventory first, changed cells after",
+      "label": "Upload a backup snapshot: everything the first time, only what changed after that",
       "summaryKey": "commands.backup.snapshot.descriptionShort",
-      "summary": "Upload a chunk-store snapshot: full inventory first, changed cells after",
+      "summary": "Upload a backup snapshot: everything the first time, only what changed after that",
       "severity": "caution",
       "preview": {
         "flag": "dry-run",
@@ -2196,7 +2196,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.snapshot.optionAcceptIdentityChange",
-          "label": "Take this image as the new baseline when its LUKS identity changed or it shrank; uploads a full snapshot"
+          "label": "Take this image as the new baseline when its encryption identity changed or it shrank; uploads a full snapshot"
         },
         {
           "flags": "--bwlimit <rate>",
@@ -2219,7 +2219,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.snapshot.optionParallelism",
-          "label": "Number of chunks uploaded at once (default 4)"
+          "label": "Number of parallel uploads (default 4)"
         },
         {
           "flags": "--read-bwlimit <rate>",
@@ -2230,7 +2230,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.snapshot.optionReadBwlimit",
-          "label": "Read cap for hashing and cell reads: same units as --bwlimit; default 50M, 0 = unlimited"
+          "label": "Disk read cap while the snapshot reads the repository: same units as --bwlimit; default 50M, 0 = unlimited"
         },
         {
           "flags": "--hash-parallelism <n>",
@@ -2241,7 +2241,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.snapshot.optionHashParallelism",
-          "label": "Cells hashed at once (default 1; 0 = one per CPU, up to 16)"
+          "label": "Parallel hashing workers (default 1; 0 = one per CPU, up to 16)"
         },
         {
           "flags": "--cpu-limit <percent>",
@@ -2573,7 +2573,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.strategy.set.optionDestination",
-          "label": "Destination name within the strategy. Creates a Rediacc chunk-store destination"
+          "label": "Destination name within the strategy. Creates a Rediacc backup store destination"
         },
         {
           "flags": "--target <storeId>",
@@ -3049,7 +3049,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.upload.description",
-      "label": "Send a local repository image, made by 'rdc backup download', to a machine and register it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and the LUKS header before the image is placed.",
+      "label": "Send a local repository image, made by 'rdc backup download', to a machine and register it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and that the file is an encrypted repository image before it is placed.",
       "summaryKey": "commands.backup.upload.descriptionShort",
       "summary": "Send a downloaded repository image to a machine",
       "severity": "caution",
@@ -3224,9 +3224,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.verify.descriptionShort",
-      "label": "Verify a repository's backup anchor against the chunk store",
+      "label": "Verify a repository's backup anchor against the backup store",
       "summaryKey": "commands.backup.verify.descriptionShort",
-      "summary": "Verify a repository's backup anchor against the chunk store",
+      "summary": "Verify a repository's backup anchor against the backup store",
       "severity": "none",
       "options": [
         {
@@ -3238,7 +3238,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.verify.optionDeep",
-          "label": "Re-hash every recorded cell (full verification) instead of a sampled check"
+          "label": "Re-hash all recorded data (full verification) instead of a sampled check"
         },
         {
           "flags": "--store",
@@ -3249,7 +3249,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.verify.optionStore",
-          "label": "Have the server re-hash every stored chunk of this repository and name any missing or corrupt one"
+          "label": "Have the server re-hash all stored data of this repository and name any missing or corrupt part"
         },
         {
           "flags": "--restore-test",
@@ -3430,7 +3430,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.cluster.create.netNameOption",
-          "label": "KVM: libvirt network for this cluster (e.g. renet12)"
+          "label": "KVM: libvirt network for this cluster (e.g. lab-net12)"
         },
         {
           "flags": "--net-base <prefix>",
@@ -3758,7 +3758,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.cluster.fork.description",
-      "label": "Clone an entire cluster, including its repos' data, into a new cluster: coordinated copy-on-write of the cluster and PV images, then node-identity rewrite so the fork comes up on new addresses. The parent keeps running.",
+      "label": "Clone an entire cluster, including its repos' data, into a new cluster. The nodes of the fork take new identities so it comes up on new addresses. The parent keeps running.",
       "summaryKey": "commands.cluster.fork.descriptionShort",
       "summary": "Clone a whole cluster (with data)",
       "severity": "caution",
@@ -3801,7 +3801,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.cluster.fork.writesOption",
-          "label": "Fork write disposition: local (ephemeral dm-COW overlay, zero Ceph footprint) | ceph (durable clone). Default local"
+          "label": "Fork write disposition: local (temporary writes, no Ceph space used) | ceph (durable clone). Default local"
         },
         {
           "flags": "--up",
@@ -5356,7 +5356,7 @@ export const CLI_CONTRACT: CliContract = {
           "format": "path",
           "tier": "advanced",
           "descriptionKey": "options.renetPath",
-          "label": "Path to renet binary (default: renet in PATH)"
+          "label": "Path to the Rediacc server agent binary (default: renet in PATH)"
         },
         {
           "flags": "--master-password <password>",
@@ -5641,7 +5641,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "config",
       "descriptionKey": "commands.config.prune.description",
-      "label": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH/renet calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories whose grace period has expired (default 7 days, see defaults.pruneGraceDays); (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.",
+      "label": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH or server calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories whose grace period has expired (default 7 days, see defaults.pruneGraceDays); (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.",
       "summaryKey": "commands.config.prune.descriptionShort",
       "summary": "Sweep stale leftovers from the local config file",
       "severity": "caution",
@@ -6254,7 +6254,7 @@ export const CLI_CONTRACT: CliContract = {
           "format": "size",
           "tier": "advanced",
           "descriptionKey": "commands.datastore.fork.cowSizeOption",
-          "label": "Overlay size for --writes local"
+          "label": "Space reserved for temporary writes with --writes local"
         },
         {
           "flags": "--no-auto",
@@ -6573,7 +6573,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.datastore.detach.description",
-      "label": "Detach a datastore from its machine. Repositories inside it stop first. A fork attached with --writes local has nowhere to write its overlay back to, so detaching it throws the overlay away and needs --discard.",
+      "label": "Detach a datastore from its machine. Repositories inside it stop first. A fork attached with --writes local keeps its writes only while attached, so detaching it throws those writes away and needs --discard.",
       "summaryKey": "commands.datastore.detach.descriptionShort",
       "summary": "Detach a datastore from its machine",
       "severity": "destructive",
@@ -6587,7 +6587,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.datastore.detach.discardOption",
-          "label": "Throw away a local-writes fork and its overlay. The data is not recoverable."
+          "label": "Throw away a local-writes fork and its writes. The data is not recoverable."
         },
         {
           "flags": "-y, --yes",
@@ -6644,9 +6644,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.datastore.fork.description",
-      "label": "Fork a datastore copy-on-write. The fork is instant and its cost does not grow with the size of the pool. Needs the rbd backend: a local datastore has no block-level clone, so repositories inside it fork one at a time by reflink instead (rdc repo fork).",
+      "label": "Fork a datastore instantly. The fork's cost does not grow with the size of the pool. Needs the rbd backend: a local datastore cannot be forked as a whole, so repositories inside it fork one at a time instead (rdc repo fork).",
       "summaryKey": "commands.datastore.fork.descriptionShort",
-      "summary": "Fork a datastore copy-on-write",
+      "summary": "Fork a datastore instantly",
       "severity": "caution",
       "options": [
         {
@@ -6699,7 +6699,7 @@ export const CLI_CONTRACT: CliContract = {
           "format": "size",
           "tier": "advanced",
           "descriptionKey": "commands.datastore.fork.cowSizeOption",
-          "label": "Overlay size for --writes local"
+          "label": "Space reserved for temporary writes with --writes local"
         },
         {
           "flags": "--debug",
@@ -7074,9 +7074,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.doctor.description",
-      "label": "Run diagnostic checks on the CLI environment: Node.js version, renet binary availability, config file validity, SSH key status, and network connectivity. Outputs a structured health report with pass/fail indicators.",
+      "label": "Run diagnostic checks on the CLI environment: Node.js version, the Rediacc server agent binary availability, config file validity, SSH key status, and network connectivity. Outputs a structured health report with pass/fail indicators.",
       "summaryKey": "commands.doctor.descriptionShort",
-      "summary": "Diagnose CLI environment and renet integration",
+      "summary": "Diagnose the CLI environment and the server agent integration",
       "severity": "none",
       "options": [],
       "positionals": [],
@@ -8258,7 +8258,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.credits.description",
-      "label": "Print the third-party components bundled with rdc: the binaries renet embeds and conveys (CRIU, rsync), the embedded Node.js runtime, and the bundled npm dependencies. Shows versions, SPDX license identifiers, and the exact-version source archive URLs required for GPL compliance. Use --licenses to print the full THIRD_PARTY_LICENSES text bundled with release builds.",
+      "label": "Print the third-party components bundled with rdc: the binaries the Rediacc server agent embeds and conveys (CRIU, rsync), the embedded Node.js runtime, and the bundled npm dependencies. Shows versions, SPDX license identifiers, and the exact-version source archive URLs required for GPL compliance. Use --licenses to print the full THIRD_PARTY_LICENSES text bundled with release builds.",
       "summaryKey": "commands.credits.descriptionShort",
       "summary": "Show third-party attributions and license compliance info",
       "severity": "none",
@@ -8680,7 +8680,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.converge.description",
-      "label": "Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. The CLI runs this on its own after a renet upload; run it by hand to preview the plan, resume a failed pass, or, with --policy always, restart after any renet binary change.",
+      "label": "Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. The CLI runs this on its own after it updates the Rediacc server agent; run it by hand to preview the plan, resume a failed pass, or, with --policy always, restart after any server agent update.",
       "summaryKey": "commands.machine.converge.descriptionShort",
       "summary": "Move stale repository daemons onto the current runtime layout",
       "severity": "caution",
@@ -8735,7 +8735,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.machine.converge.policyOption",
-          "label": "Restart policy: epoch (layout changes only) or always (also any renet binary change)"
+          "label": "Restart policy: epoch (layout changes only) or always (also any server agent update)"
         },
         {
           "flags": "--continue-on-error",
@@ -8866,7 +8866,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.enrol.description",
-      "label": "First contact with a machine. Logs in once with a password, installs the organization's SSH trust line through renet, pins the host key and forgets the password. For owners and admins; an approval for other members is not available yet.",
+      "label": "First contact with a machine. Logs in once with a password, installs the organization's SSH trust line, pins the host key and forgets the password. For owners and admins; an approval for other members is not available yet.",
       "summaryKey": "commands.machine.enrol.descriptionShort",
       "summary": "Enrol a machine: one password login installs the trust line",
       "severity": "caution",
@@ -9289,7 +9289,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.infra.tls.pull.optionNoPrune",
-          "label": "Skip pruning stale network-ID certificates"
+          "label": "Skip pruning certificates of repositories that no longer exist"
         },
         {
           "flags": "--debug",
@@ -9681,7 +9681,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.prune.description",
-      "label": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans renet-internal datastore artifacts (BTRFS subvolumes, lock files, tmpfiles). The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the local CLI config as the only signal, while --prune-unknown additionally consults the renet .interim/state mirror so legitimate forks created by other tools survive even when missing from the local config. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
+      "label": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the local CLI config as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when missing from the local config. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
       "summaryKey": "commands.machine.prune.descriptionShort",
       "summary": "Prune orphaned resources and stale snapshots",
       "severity": "destructive",
@@ -9710,7 +9710,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.prune.orphanedReposOption",
-          "label": "Delete every repo image on the machine that is not in your local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when their renet mirror correctly identifies them as forks. Use --prune-unknown for the narrower behavior that respects the mirror."
+          "label": "Delete every repo image on the machine that is not in your local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
         },
         {
           "flags": "--prune-unknown",
@@ -9721,7 +9721,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.prune.pruneUnknownOption",
-          "label": "Delete only repos the renet .interim/state mirror cannot classify (not in local config AND no fork-marked mirror). Strictly narrower than --orphaned-repos: forks-without-config are preserved when the mirror identifies them. Pre-mirror legacy orphans and stale grands whose config entry was deleted both fall in this bucket."
+          "label": "Delete only repos the machine cannot classify (not in local config AND not recorded as a fork on the machine). Strictly narrower than --orphaned-repos: forks without a config entry are kept when the machine records them as forks. Legacy orphans and stale grands whose config entry was deleted both fall in this bucket."
         },
         {
           "flags": "--force-delete-mounted",
@@ -9977,9 +9977,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.restartServices.description",
-      "label": "Roll the renet daemons that still run a replaced binary onto the installed one, one unit at a time, each confirmed active on the new binary before the next. With --include-docker the per-repo rediacc-docker-N supervisors restart too, one repo at a time, which restarts that repo's containers.",
+      "label": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers.",
       "summaryKey": "commands.machine.restartServices.descriptionShort",
-      "summary": "Restart renet daemons onto the installed binary",
+      "summary": "Restart the Rediacc services onto the installed version",
       "severity": "caution",
       "options": [
         {
@@ -10116,7 +10116,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.setup.description",
-      "label": "Install renet and prepare a registered machine for repositories.",
+      "label": "Install the Rediacc server agent and prepare a registered machine for repositories.",
       "summaryKey": "commands.machine.setup.descriptionShort",
       "summary": "Provision a remote machine for repositories",
       "severity": "caution",
@@ -10211,7 +10211,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.status.description",
-      "label": "Show a machine's system, repositories, containers, and services. Read-only: never updates renet on the machine; warns when its version differs.",
+      "label": "Show a machine's system, repositories, containers, and services. Read-only: never updates the Rediacc server agent on the machine; warns when its version differs.",
       "summaryKey": "commands.machine.status.descriptionShort",
       "summary": "Show machine status",
       "severity": "none",
@@ -10313,7 +10313,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "options.queryStorageHealth",
-          "label": "Show BTRFS reflink savings and (informational) image fragmentation per repository"
+          "label": "Show the space forks save by sharing data and (informational) image fragmentation per repository"
         },
         {
           "flags": "--datastores",
@@ -11196,9 +11196,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "machine",
       "descriptionKey": "commands.preview.leave.description",
-      "label": "List the servers that run the preview's renet, ask, and switch exactly those back; then restore the previous rdc and re-license the repositories created on the preview from the real account. A server that cannot be reached stays listed; finish it later with --machine.",
+      "label": "List the servers that run the preview's server agent, ask, and switch exactly those back; then restore the previous rdc and re-license the repositories created on the preview from the real account. A server that cannot be reached stays listed; finish it later with --machine.",
       "summaryKey": "commands.preview.leave.descriptionShort",
-      "summary": "Return to the published rdc and renet",
+      "summary": "Return to the published rdc and server agent",
       "severity": "none",
       "options": [
         {
@@ -11238,7 +11238,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.preview.status.description",
-      "label": "Show the active preview, its licence end date, the servers on its renet and the way back.",
+      "label": "Show the active preview, its licence end date, the servers on its server agent and the way back.",
       "summaryKey": "commands.preview.status.descriptionShort",
       "summary": "Show the active preview",
       "severity": "none",
@@ -11265,7 +11265,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.preview.use.description",
-      "label": "Check the preview's build of the CLI against both of its origins, keep the current CLI as rdc.pre-preview, install the preview's CLI and point this config at the preview server. A server gets the preview's renet only the first time the CLI provisions it.",
+      "label": "Check the preview's build of the CLI against both of its origins, keep the current CLI as rdc.pre-preview, install the preview's CLI and point this config at the preview server. A server gets the preview's server agent only the first time the CLI provisions it.",
       "summaryKey": "commands.preview.use.descriptionShort",
       "summary": "Switch to a preview",
       "severity": "caution",
@@ -12181,7 +12181,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.admin.ownership.description",
-      "label": "Change repository directory ownership UID on the mounted volume (default: 7111). Use when containers need a specific UID to access repo files",
+      "label": "Change repository directory ownership UID on the mounted volume (default: the standard repository owner). Use when containers need a specific UID to access repo files",
       "summaryKey": "commands.repo.admin.ownership.descriptionShort",
       "summary": "Change repository directory ownership UID",
       "severity": "caution",
@@ -12200,7 +12200,7 @@ export const CLI_CONTRACT: CliContract = {
           "format": "integer",
           "tier": "advanced",
           "descriptionKey": "commands.repo.admin.ownership.uidOption",
-          "label": "Owner UID (default: 7111)"
+          "label": "Owner UID (default: the standard repository owner)"
         },
         {
           "flags": "--root-owned",
@@ -12291,7 +12291,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.admin.template.apply.description",
-      "label": "Apply a template to a repository. Use a built-in template name (e.g. app-postgres) or --file for a custom JSON template. Rediaccfile lifecycle: up() starts containers (pull images, generate configs here), down() stops. Minimal Rediaccfile: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. IMPORTANT: Rediaccfile MUST use 'renet compose': 'docker compose' is rejected. ENV VARS: two levels: (a) Rediaccfile shell: ${SVCNAME_IP} (e.g. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Inside containers: renet auto-injects SERVICE_IP and REDIACC_NETWORK_ID env vars. eBPF bind rewriting handles IP isolation transparently, so apps can bind to 0.0.0.0 and the kernel rewrites it to the correct loopback IP. Health checks can use localhost. network_mode:host is injected and ports: are ignored. STORAGE: Both ${REDIACC_WORKING_DIR}/... bind mounts and Docker named volumes are safe: Docker data-root is inside the encrypted LUKS mount. RESTART POLICY: Restart policies are safe: renet auto-strips them for CRIU compatibility and the watchdog handles recovery. Compose: do NOT add network_mode or rediacc.* labels (renet injects them). Multi-project: place each sub-project in its own subdirectory with its own Rediaccfile: renet auto-discovers and runs them in order. HTTPS routing: (A) Auto-route (fork-friendly, recommended): do NOT add traefik.enable. Renet auto-generates https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Add rediacc.service_port=<port> label for non-80 ports. Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-friendly): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. For TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
+      "label": "Apply a template to a repository. Use a built-in template name (e.g. app-postgres) or --file for a custom JSON template. Rediaccfile lifecycle: up() starts containers (pull images, generate configs here), down() stops. Minimal Rediaccfile: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. IMPORTANT: Rediaccfile MUST use 'renet compose': 'docker compose' is rejected. ENV VARS: two levels: (a) Rediaccfile shell: ${SVCNAME_IP} (e.g. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Inside containers: SERVICE_IP and REDIACC_NETWORK_ID env vars are injected automatically. Network isolation is automatic, so apps can bind to 0.0.0.0. Health checks can use localhost. Compose ports: are ignored; use the routing labels below. STORAGE: Both ${REDIACC_WORKING_DIR}/... bind mounts and Docker named volumes are safe: Docker data lives inside the encrypted repository. RESTART POLICY: Restart policies are safe: they are managed for CRIU compatibility and Rediacc recovers stopped services. Compose: do NOT add network_mode or rediacc.* labels (they are added automatically). Multi-project: place each sub-project in its own subdirectory with its own Rediaccfile: they are discovered and run in order. HTTPS routing: (A) Auto-route (fork-friendly, recommended): do NOT add traefik.enable. Rediacc auto-generates https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Add rediacc.service_port=<port> label for non-80 ports. Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-friendly): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. For TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
       "summaryKey": "commands.repo.admin.template.apply.descriptionShort",
       "summary": "Apply a template to a repository",
       "severity": "caution",
@@ -12420,7 +12420,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.admin.validate.description",
-      "label": "Validate repository integrity (LUKS container, filesystem consistency, configuration). Use after unexpected shutdowns or to verify backup health",
+      "label": "Validate repository integrity (encrypted volume, filesystem consistency, configuration). Use after unexpected shutdowns or to verify backup health",
       "summaryKey": "commands.repo.admin.validate.descriptionShort",
       "summary": "Validate repository integrity",
       "severity": "none",
@@ -12945,9 +12945,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.checkout.description",
-      "label": "Reflink-clone an immutable commit (or a branch tip) into a fresh writable working fork and point HEAD at it. Near-instant and constant-time (BTRFS reflink).",
+      "label": "Clone an immutable commit (or a branch tip) into a fresh writable working fork and point HEAD at it. Near-instant and constant-time, whatever the repository size.",
       "summaryKey": "commands.repo.checkout.descriptionShort",
-      "summary": "Reflink-clone a commit/branch into a writable working fork",
+      "summary": "Clone a commit/branch into a writable working fork instantly",
       "severity": "caution",
       "options": [
         {
@@ -13403,7 +13403,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.diff.description",
-      "label": "Git-style file-level diff between two copy-on-write forked repositories. Reports Added, Modified, Deleted, and Renamed files. Diffs the repository given by the positional <ref> (the target / new side) against its parent, resolved from local config, or against an explicit --base repository (the base / old side). Metadata-only and size-independent: it diffs the encrypted LUKS images at the block level without decrypting them, so a 1 GB repo and a 100 GB repo diff in the same milliseconds.",
+      "label": "Git-style file-level diff between two forked repositories. Reports Added, Modified, Deleted, and Renamed files. Diffs the repository given by the positional <ref> (the target / new side) against its parent, resolved from local config, or against an explicit --base repository (the base / old side). Fast and size-independent: it compares the encrypted repositories without decrypting them, so a 1 GB repo and a 100 GB repo diff in about the same time.",
       "summaryKey": "commands.repo.diff.descriptionShort",
       "summary": "Git-style file-level diff between two forked repositories (A/M/D/R)",
       "severity": "none",
@@ -13539,7 +13539,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.down.description",
-      "label": "Stop repository Docker containers (runs Rediaccfile down via renet compose). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also close the LUKS container after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.",
+      "label": "Stop repository Docker containers (runs Rediaccfile down via renet compose). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.",
       "summaryKey": "commands.repo.down.descriptionShort",
       "summary": "Stop repository Docker containers",
       "severity": "destructive",
@@ -13557,7 +13557,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.down.unmountOption",
-          "label": "Also unmount (close the LUKS container) after stopping. Required before 'repo resize' or to fully secure the volume"
+          "label": "Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume"
         },
         {
           "flags": "--checkpoint",
@@ -13863,7 +13863,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.expand.description",
-      "label": "Expand a mounted repository online (zero downtime, grow-only). Grows the LUKS container and filesystem while containers keep running. Cannot shrink. Use 'repo resize' for that (requires unmount)",
+      "label": "Expand a mounted repository online (zero downtime, grow-only). Grows the encrypted volume and its filesystem while containers keep running. Cannot shrink. Use 'repo resize' for that (requires unmount)",
       "summaryKey": "commands.repo.expand.descriptionShort",
       "summary": "Expand a mounted repository online (zero downtime, grow-only)",
       "severity": "caution",
@@ -13997,9 +13997,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.fork.description",
-      "label": "Create a CoW (Copy-on-Write) fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size, BTRFS reflink clones the underlying image so a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, networkId, IP range, and auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. Use --checkpoint to capture CRIU process state before forking, the fork will auto-restore on first 'repo up' (in-memory state preserved). CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use \"repo push\" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.",
+      "label": "Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. Use --checkpoint to capture CRIU process state before forking, the fork will auto-restore on first 'repo up' (in-memory state preserved). CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use \"repo push\" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.",
       "summaryKey": "commands.repo.fork.descriptionShort",
-      "summary": "Near-instant CoW fork of a repository (new GUID, networkId, IP range)",
+      "summary": "Near-instant fork of a repository (new GUID, own network and domain)",
       "severity": "caution",
       "options": [
         {
@@ -14055,7 +14055,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.fork.writableOption",
-          "label": "With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into a tmpfs overlay dropped when the fork's daemon stops (repeatable)"
+          "label": "With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into temporarily; the writes are discarded when the fork stops (repeatable)"
         },
         {
           "flags": "--up",
@@ -14846,7 +14846,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.merge.description",
-      "label": "Merge a source commit or fork into a target working fork. The live target is never mutated in place: the result is built in a reflink clone and atomically swapped in. A mounted or running target is refused unless --force, which cleanly quiesces it first. Without --resolve it is a whole-image take-theirs (the target becomes the source); with --resolve ours|theirs it is a per-file three-way merge against the common ancestor, taking each side's unique changes and resolving two-sided conflicts per the flag.",
+      "label": "Merge a source commit or fork into a target working fork. The live target is never mutated in place: the result is built in a separate copy and atomically swapped in. A mounted or running target is refused unless --force, which cleanly quiesces it first. Without --resolve it is a whole-image take-theirs (the target becomes the source); with --resolve ours|theirs it is a per-file three-way merge against the common ancestor, taking each side's unique changes and resolving two-sided conflicts per the flag.",
       "summaryKey": "commands.repo.merge.descriptionShort",
       "summary": "Lifecycle-safe merge of a commit/fork into a working fork",
       "severity": "caution",
@@ -15733,7 +15733,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.promote.description",
-      "label": "Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, networkId, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with \"not a fork\". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.",
+      "label": "Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, network, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with \"not a fork\". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.",
       "summaryKey": "commands.repo.promote.descriptionShort",
       "summary": "Make a validated fork the production repository under its parent name",
       "severity": "destructive",
@@ -15880,7 +15880,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.prune.noTrimOption",
-          "label": "Skip the fstrim after an apply"
+          "label": "Skip returning freed space to the pool after an apply"
         },
         {
           "flags": "-y, --yes",
@@ -16453,7 +16453,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.replicate.description",
-      "label": "Create N read replicas of a repository in seconds, regardless of database size. Takes ONE datastore snapshot, then makes N constant-time fork-attaches (copy-on-write, throwaway local writes) spread across the cluster's nodes, and applies a generated overlay: one pinned PersistentVolume per replica, a StatefulSet, and two Services ({repo}-rw to the primary, {repo}-ro across the replicas). Replicas are POINT-IN-TIME copies: no replication stream, no read-your-writes; each replica runs one crash-recovery pass before serving. Refresh them with 'repo replicate refresh'. Replica sets are managed state: see 'repo replicate status' and remove with 'repo replicate remove'.",
+      "label": "Create N read replicas of a repository in seconds, regardless of database size. Takes ONE datastore snapshot, then makes N constant-time forks (local writes are discarded) spread across the cluster's nodes, and applies a generated overlay: one pinned PersistentVolume per replica, a StatefulSet, and two Services ({repo}-rw to the primary, {repo}-ro across the replicas). Replicas are POINT-IN-TIME copies: no replication stream, no read-your-writes; each replica runs one crash-recovery pass before serving. Refresh them with 'repo replicate refresh'. Replica sets are managed state: see 'repo replicate status' and remove with 'repo replicate remove'.",
       "summaryKey": "commands.repo.replicate.descriptionShort",
       "summary": "Instant read replicas from datastore forks",
       "severity": "caution",
@@ -17122,7 +17122,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.repo.secret.modeOption",
-          "label": "Delivery mode: 'env' (visible in container env, docker inspect) or 'file' (tmpfs file, never in env). Default: file."
+          "label": "Delivery mode: 'env' (visible in container env, docker inspect) or 'file' (in-memory file, never in env). Default: file."
         },
         {
           "flags": "--fork <policy>",
@@ -17849,7 +17849,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.trim.description",
-      "label": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Frees blocks deleted inside repositories back to the pool via fstrim. Without a ref, trims every mounted repository on -m plus the datastore itself. fstrim is skipped for repositories under an active backup; --docker reclaim still runs",
+      "label": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. Without a ref, trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs",
       "summaryKey": "commands.repo.trim.descriptionShort",
       "summary": "Reclaim free space from repositories back to the pool",
       "severity": "caution",
@@ -18055,7 +18055,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.up.noStartOption",
-          "label": "Mount and prepare the repository without running its up() steps (folds the retired 'repo mount'; LUKS open and, for cluster repos, PV generation)."
+          "label": "Mount and prepare the repository without running its up() steps (folds the retired 'repo mount'; unlocks the encrypted volume and, for cluster repos, prepares its persistent volumes)."
         },
         {
           "flags": "--skip-checkpoint",
@@ -18487,7 +18487,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.server.bundle.description",
-      "label": "Build an offline bundle (images, renet, manifest, checksums) for an air-gapped install. Run it on a machine with internet access.",
+      "label": "Build an offline bundle (images, the Rediacc server agent, manifest, checksums) for an air-gapped install. Run it on a machine with internet access.",
       "summaryKey": "commands.server.bundle.summary",
       "summary": "Build an offline install bundle",
       "severity": "caution",
@@ -18750,7 +18750,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "machine",
       "descriptionKey": "commands.server.install.description",
-      "label": "Install the self-hosted account server on an existing machine: check the machine, set up renet when it is missing, size the on-box AI to its GPU, wait for DNS, configure TLS, create the repository, generate its keys on the machine, license it, start it and create the owner account. Every value has a flag; on a terminal a missing value is asked for. A rerun skips the steps that are already done.",
+      "label": "Install the self-hosted account server on an existing machine: check the machine, set up the Rediacc server agent when it is missing, size the on-box AI to its GPU, wait for DNS, configure TLS, create the repository, generate its keys on the machine, license it, start it and create the owner account. Every value has a flag; on a terminal a missing value is asked for. A rerun skips the steps that are already done.",
       "summaryKey": "commands.server.install.summary",
       "summary": "Install the account server on a machine",
       "severity": "caution",
@@ -20657,9 +20657,9 @@ export const CLI_CONTRACT: CliContract = {
       "name": "doctor",
       "group": "TOOLS",
       "groupDescriptionShortKey": "commands.doctor.descriptionShort",
-      "groupDescriptionShort": "Diagnose CLI environment and renet integration",
+      "groupDescriptionShort": "Diagnose the CLI environment and the server agent integration",
       "groupDescriptionKey": "commands.doctor.description",
-      "groupDescription": "Run diagnostic checks on the CLI environment: Node.js version, renet binary availability, config file validity, SSH key status, and network connectivity. Outputs a structured health report with pass/fail indicators."
+      "groupDescription": "Run diagnostic checks on the CLI environment: Node.js version, the Rediacc server agent binary availability, config file validity, SSH key status, and network connectivity. Outputs a structured health report with pass/fail indicators."
     },
     {
       "name": "feedback",
@@ -20691,7 +20691,7 @@ export const CLI_CONTRACT: CliContract = {
       "groupDescriptionShortKey": "commands.job.summary",
       "groupDescriptionShort": "Manage detached jobs on a machine",
       "groupDescriptionKey": "commands.job.description",
-      "groupDescription": "Manage detached jobs on a machine: list them, check status, replay or follow their event logs, cancel one, or garbage-collect finished ones. A detached job runs under systemd on the machine, so it survives a dropped connection and can be re-attached to later."
+      "groupDescription": "Manage detached jobs on a machine: list them, check status, replay or follow their event logs, cancel one, or garbage-collect finished ones. A detached job runs as a background service on the machine, so it survives a dropped connection and can be re-attached to later."
     },
     {
       "name": "legal",
@@ -20747,7 +20747,7 @@ export const CLI_CONTRACT: CliContract = {
       "groupDescriptionShortKey": "commands.preview.descriptionShort",
       "groupDescriptionShort": "Test a PR build on your own machines, and switch back",
       "groupDescriptionKey": "commands.preview.description",
-      "groupDescription": "Switch this config to a preview of a pull request: rdc and the renet on each server rdc touches move to the preview's builds, and `rdc preview leave` returns to the published ones. Run `rdc preview use <name>` with the name you were given."
+      "groupDescription": "Switch this config to a preview of a pull request: rdc and the Rediacc server agent on each server rdc touches move to the preview's builds, and `rdc preview leave` returns to the published ones. Run `rdc preview use <name>` with the name you were given."
     },
     {
       "name": "provider",
@@ -20763,7 +20763,7 @@ export const CLI_CONTRACT: CliContract = {
       "groupDescriptionShortKey": "commands.repo.descriptionShort",
       "groupDescriptionShort": "Deploy and manage encrypted repositories on machines",
       "groupDescriptionKey": "commands.repo.description",
-      "groupDescription": "Deploy and manage encrypted repositories on machines. Key subcommands: create, up (deploy), down (stop), fork (instant CoW clone), delete, push/pull (backup), sync (file transfer). Lifecycle: repo create → repo up → repo down. See Key Concepts in rdc --help for architecture, routing, and environment variable details."
+      "groupDescription": "Deploy and manage encrypted repositories on machines. Key subcommands: create, up (deploy), down (stop), fork (instant clone), delete, push/pull (backup), sync (file transfer). Lifecycle: repo create → repo up → repo down. See Key Concepts in rdc --help for architecture, routing, and environment variable details."
     },
     {
       "name": "serve",
