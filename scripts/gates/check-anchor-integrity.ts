@@ -48,6 +48,7 @@ import { fileURLToPath } from 'node:url';
 import { isSiteLocale, SITE_LOCALES } from '@rediacc/locales';
 import { controlRecorder, controlsPass } from '../lib/controls.js';
 import { printTruncated, truncatedLines } from '../lib/findings-report.js';
+import { flagValue } from '../lib/gate-shapes.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEFAULT_DIST = 'packages/www/dist';
@@ -356,10 +357,7 @@ function selftest(): boolean {
 
 function main(): void {
   const argv = process.argv.slice(2);
-  const arg = (name: string): string | undefined => {
-    const i = argv.indexOf(name);
-    return i >= 0 ? argv[i + 1] : undefined;
-  };
+  const arg = (name: string): string | undefined => flagValue(argv, name);
 
   if (argv.includes('--selftest')) process.exit(selftest() ? 0 : 1);
   if (!argv.includes('--skip-control') && !selftest()) process.exit(1);
