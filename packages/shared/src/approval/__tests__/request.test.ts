@@ -8,6 +8,7 @@ import {
 } from '../../advisory/step-digest.js';
 import { getCommand } from '../../cli-contract/index.js';
 import type { ContractCommand } from '../../cli-contract/types.js';
+import { canonicalize } from '../../config-crypto/canonical.js';
 import { approvalChallenge, newApprovalNonce } from '../../config-crypto/exec-approval.js';
 import { toBase64Url } from '../../config-crypto/exec-channel.js';
 import { handoffPollVerifier } from '../../config-crypto/handoff.js';
@@ -41,6 +42,37 @@ const KEY = { key: new Uint8Array(32).fill(7), configId: 'cfg-1', configKeyVersi
 const OTHER_KEY = { key: new Uint8Array(32).fill(9), configId: 'cfg-1', configKeyVersion: 1 };
 const STEP_A = { pathKey: 'repo delete', params: {}, positionals: { ref: 'app:t1' } };
 const STEP_B = { pathKey: 'repo delete', params: {}, positionals: { ref: 'app:t2' } };
+
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>);
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * The unkeyed digest the account server could recompute before AP17: SHA-256 of the canonical step with each value
+ * replaced by its domain-separated SHA-256. Computed here only to show it is refused.
+ */
+async function plainHashDigest(step: DigestStep): Promise<string> {
+  const domain = new TextEncoder().encode('rediacc-step-value-v1\0');
+  const valueHash = (v: unknown) => {
+    const body = canonicalize(v);
+    const bytes = new Uint8Array(domain.length + body.length);
+    bytes.set(domain, 0);
+    bytes.set(body, domain.length);
+    return sha256Hex(bytes);
+  };
+  const slots = async (r: Record<string, unknown> | undefined) =>
+    Object.fromEntries(
+      await Promise.all(Object.entries(r ?? {}).map(async ([k, v]) => [k, await valueHash(v)]))
+    );
+  return sha256Hex(
+    canonicalize({
+      pathKey: step.pathKey,
+      params: await slots(step.params),
+      positionals: await slots(step.positionals),
+    })
+  );
+}
 
 async function receiptFor(
   digest: string,
@@ -138,7 +170,6 @@ describe('raise', () => {
     const a = await keyedStepDigest(STEP_A, KEY);
     expect(await statedDigestMatches(STEP_A, a)).toBe(false);
     // The plain-hash digest of the raw step, the one the account server used to recompute, is refused too.
-    const { stepDigest: plainHashDigest } = await import('../../advisory/step-digest.js');
     expect(await statedDigestMatches(STEP_A, await plainHashDigest(STEP_A))).toBe(false);
     expect(plainValueSlots(STEP_A)).toEqual([{ where: 'positionals', key: 'ref' }]);
     await expect(hashedStepDigest(STEP_A)).rejects.toBeInstanceOf(RawStepValueError);
@@ -409,8 +440,7 @@ describe('a keyed raise (AP17, R7)', () => {
 
   it('a receipt bound to a plain-hash digest is refused for the keyed run (AP17 red-first)', async () => {
     // The digest the unkeyed hash gave before AP17.
-    const { stepDigest: legacyDigest } = await import('../../advisory/step-digest.js');
-    const plain = await legacyDigest(RUN);
+    const plain = await plainHashDigest(RUN);
     expect(plain).not.toBe(await keyedStepDigest(RUN, KEY));
     const receipt = await receiptFor(plain);
     const refused = await checkActionReceipt(receipt, {

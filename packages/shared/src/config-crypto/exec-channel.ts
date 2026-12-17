@@ -17,8 +17,8 @@
  * `(v, sessionId, orgId, target, direction, n, q, fin)`.
  *
  * Approvals under sealing (Design E3). The account server issues an approval challenge
- * `c = SHA-256("rediacc-approve-v1" || d || nonce)` for the digest `d = stepDigest(request)` the
- * client names, and the client puts `c` and the nonce inside the sealed request. The server, which
+ * `c = SHA-256("rediacc-approve-v1" || d || nonce)` for the keyed step digest
+ * `d = keyedStepDigest(request)` (AP17) the client names, and the client puts `c` and the nonce inside the sealed request. The server, which
  * can verify the passkey but cannot read the request, consumes `c` and adds an attestation of
  * `(c, user, org, session)`. The executor opens the request, recomputes `d` and `c` from what it
  * opened, and verifies the attestation, so a request swapped after the tap fails at the executor.

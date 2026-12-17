@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stepDigest } from '../../advisory/step-digest.js';
+import { keyedStepDigest } from '../../advisory/step-digest.js';
 import {
   APPROVAL_ATTESTATION_TTL_MS,
   approvalChallenge,
@@ -14,6 +14,9 @@ import { ExecChannelError, toBase64Url } from '../exec-channel.js';
 
 const BEARER = 'leg-bearer';
 const WHO = { userId: 'u-1', orgId: 'o-1', sessionId: 's-1' };
+const STEP_KEY = { key: new Uint8Array(32).fill(9), configId: 'cfg-1', configKeyVersion: 1 };
+/** The keyed step digest (AP17) a tap is issued for. */
+const stepDigest = (step: Parameters<typeof keyedStepDigest>[0]) => keyedStepDigest(step, STEP_KEY);
 
 async function tapFor(digest: string) {
   const nonce = newApprovalNonce();

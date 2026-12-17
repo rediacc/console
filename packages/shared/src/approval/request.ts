@@ -85,7 +85,7 @@ const BASE64URL = /^[A-Za-z0-9_-]+$/;
 /** A lowercase hex SHA-256 step digest. */
 export const StepDigestSchema = z.string().regex(HEX_DIGEST);
 
-/** The step a request is for: the `{pathKey, params, positionals}` `stepDigest` covers. */
+/** The step a request is for: the `{pathKey, params, positionals, keyRef}` `hashedStepDigest` covers. */
 export const DigestStepSchema = z.object({
   pathKey: z.string().min(1).max(200),
   params: z.record(z.string(), z.unknown()).optional(),
@@ -287,7 +287,7 @@ export const RaiseActionRequestSchema = z
     requesterId: z.string().min(1).max(200),
     /** The step with every value in its keyed hashed form (`hashedRaiseStep`); a plain value is refused. */
     step: DigestStepSchema,
-    /** The digest the requester states; the server refuses one that differs from `stepDigest(step)`. */
+    /** The digest the requester states; the server refuses one that differs from `hashedStepDigest(step)`. */
     stepDigest: StepDigestSchema,
     summary: ActionRequestSummarySchema,
     pollVerifier: PollVerifierSchema,
