@@ -1133,7 +1133,14 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
         # The memory-cap wrapper names the command it launches in its own argv, which is that command's run to judge, not a rewrite of it.
         if own is None or own in targets or _repo_lease_weight(own):
             continue
-        words = [*prior.argv, *(prior.xargv or ())]
+        # RUNNING A SCRIPT IS NOT WRITING IT (2026-12-17). The earlier run's own script operand is the program it runs, not a path it is handed, so it leaves `words`, once from the typed argv and once from the expanded one (`xargv` repeats it): `python3 .claude/hooks/stop/wl_wake.py X & python3 "$R"/.claude/hooks/stop/wl_wake.py Y` read the first run's operand as a path passed to a writer, since a spelling the hook cannot expand resolves apart from the literal one (`own` is the literal path, `targets` the unexpanded one; `$CLAUDE_PROJECT_DIR` does the same where the hook's environment lacks it). A second copy of the path among its arguments still counts, and the real writes (a redirect, `tee`, a copy, an in-place edit, an inline or stdin program naming the file) are refused above.
+        operand = shellscan.script_operand(prior, cmd, cwd)
+        words = []
+        for typed in (prior.argv, prior.xargv or ()):
+            argv = list(typed)
+            if operand in argv:
+                argv.remove(operand)
+            words += argv
         if any(os.path.basename(w) in names for w in words if "/" in w or w in names):
             return _clause(prior), False
     return None, appended
