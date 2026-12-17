@@ -114,6 +114,8 @@ export const ContractPositionalSchema = z.object({
   descriptionKey: z.string().nullable(),
   label: z.string(),
   sensitive: z.boolean().optional(),
+  /** The approve-page display class (AP17): `readable` opts a row in; absent is hashed unless bound or closed. */
+  display: z.literal('readable').optional(),
 });
 
 export const ContractOptionSchema = z.object({
@@ -129,6 +131,8 @@ export const ContractOptionSchema = z.object({
   format: FormatHintSchema.optional(),
   tier: OptionTierSchema,
   sensitive: z.boolean().optional(),
+  /** The approve-page display class (AP17): `readable` opts a row in; absent is hashed unless bound or closed. */
+  display: z.literal('readable').optional(),
   descriptionKey: z.string().nullable(),
   label: z.string(),
 });
@@ -551,6 +555,25 @@ function checkGroups(contract: CliContract): string[] {
   return problems;
 }
 
+/** A sensitive row never opts in to the readable display class: its value would reach the approve page in plain. */
+function checkDisplay(cmd: ContractCommand): string[] {
+  const rows: Array<{ name: string; sensitive?: boolean; display?: unknown }> = [
+    ...cmd.options.map((o) => ({
+      name: `--${o.long}`,
+      sensitive: o.sensitive,
+      display: (o as { display?: unknown }).display,
+    })),
+    ...cmd.positionals.map((p) => ({
+      name: p.name,
+      sensitive: p.sensitive,
+      display: (p as { display?: unknown }).display,
+    })),
+  ];
+  return rows
+    .filter((row) => row.sensitive === true && row.display === 'readable')
+    .map((row) => `${cmd.pathKey}: ${row.name} is sensitive and cannot be display: readable`);
+}
+
 /**
  * Invariants the schema alone cannot express. Returns a list of human-readable
  * violations; empty means the contract is self-consistent.
@@ -570,7 +593,8 @@ export function checkContractInvariants(contract: CliContract): string[] {
       ...checkPositionalBindings(cmd),
       ...checkRules(cmd),
       ...checkDetachable(cmd),
-      ...checkSemantics(cmd)
+      ...checkSemantics(cmd),
+      ...checkDisplay(cmd)
     );
     if (seen.has(cmd.pathKey)) problems.push(`${cmd.pathKey}: duplicate entry`);
     seen.add(cmd.pathKey);

@@ -14,9 +14,14 @@ import {
   hashStep,
   hasStepKeyRef,
   isHashedStepValue,
+  isPlainStepValue,
+  keyedStepDigest,
+  PLAIN_VALUE_KEY,
+  plainTaggedSlots,
   rawStepSlots,
   type StepKey,
 } from '../advisory/step-digest.js';
+import { contractSlotReadable, slotDisplay } from '../advisory/step-display.js';
 import { type GrandEntry, isDeleteCommand, targetsGrand } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
 import { getCommand } from '../cli-contract/index.js';
@@ -26,6 +31,7 @@ import { approvalChallenge } from '../config-crypto/exec-approval.js';
 import { fromBase64Url, toBase64Url } from '../config-crypto/exec-channel.js';
 import type { SealedApproval } from '../config-crypto/exec-transport.js';
 import { handoffPollVerifier } from '../config-crypto/handoff.js';
+import { parseRef } from '../ref/index.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -121,11 +127,16 @@ function shown(value: unknown): boolean {
   return value !== undefined && value !== null && value !== false;
 }
 
-/** A copy of a params or positionals record with every hashed value drawn as {@link MASKED}. */
+/** A copy of a params or positionals record with every hashed value drawn as {@link MASKED} and every readable one as its value. */
 function hashedAsMasked(slots: Record<string, unknown> | undefined): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(slots ?? {}).map(([k, v]) => [k, isHashedStepValue(v) ? MASKED : v])
-  );
+  return Object.fromEntries(Object.entries(slots ?? {}).map(([k, v]) => [k, drawnValue(v)]));
+}
+
+/** How a wire value is drawn: a hashed one as {@link MASKED}, a readable one as its value. */
+function drawnValue(value: unknown): unknown {
+  if (isHashedStepValue(value)) return MASKED;
+  if (isPlainStepValue(value)) return value[PLAIN_VALUE_KEY];
+  return value;
 }
 
 /**
@@ -141,7 +152,7 @@ export function summaryCommandLine(entry: ContractCommand | undefined, step: Dig
     .map(shellWord);
   // An unset flag is judged on its raw value: masking turns a sensitive null or false into the placeholder,
   // which drew `--flag __redacted__` for a flag the run never passes (review 2a4eea79.3).
-  const raw = step.params ?? {};
+  const raw = hashedAsMasked(step.params);
   const flags = Object.entries(maskParams(entry, hashedAsMasked(step.params)))
     .filter(([key, value]) => shown(raw[key]) && shown(value))
     .map(([key, value]) => (value === true ? `--${key}` : `--${key} ${shellWord(value)}`));
@@ -170,17 +181,91 @@ export function isSecretStepValue(
  * without the key, and no value, secret or not, reaches it.
  */
 export function hashedRaiseStep(step: DigestStep, stepKey: StepKey): Promise<DigestStep> {
-  return hashStep(step, stepKey);
+  return hashStep(step, stepKey, contractSlotReadable(getCommand(step.pathKey)));
 }
 
 /**
- * The slots of a step that carry a value in plain; empty for a step fit for the wire. An absent value reveals
- * nothing and passes; every other value must be hashed, secret or not (AP17).
+ * The digest of a raw run under the config's step key, the readable slots of its contract row committed as tagged
+ * plain values: the one digest the requester states, the executor recomputes and the approve page checks.
+ */
+export function runStepDigest(step: DigestStep, stepKey: StepKey): Promise<string> {
+  return keyedStepDigest(step, stepKey, contractSlotReadable(getCommand(step.pathKey)));
+}
+
+/**
+ * The slots of a step that carry a value in plain where the contract does not allow it; empty for a step fit for
+ * the wire. An absent value reveals nothing and passes; a tagged plain value passes only in a readable slot
+ * (`slotDisplay`), and every other value must be hashed, secret or not (AP17).
  */
 export function plainValueSlots(
   step: DigestStep
 ): Array<{ where: 'params' | 'positionals'; key: string }> {
-  return rawStepSlots(step);
+  const entry = getCommand(step.pathKey);
+  return [
+    ...rawStepSlots(step),
+    ...plainTaggedSlots(step).filter(
+      ({ where, key }) => slotDisplay(entry, where, key) !== 'readable'
+    ),
+  ];
+}
+
+/** The readable value of a slot, or undefined when it is hashed or unset. */
+function readableValue(value: unknown): unknown {
+  return isPlainStepValue(value) ? value[PLAIN_VALUE_KEY] : undefined;
+}
+
+/**
+ * The targets the approve page draws, derived from the wire step instead of taken from the requester: the machine
+ * from a readable `machine` option or the `@place` of a readable repo ref, the repo from the first readable repo
+ * ref or `repo` option, and whether the run acts on a grand repo (`targetsGrand` over the readable values, a hashed
+ * repo slot failing closed as grand).
+ */
+export function summaryTargets(
+  entry: ContractCommand | undefined,
+  step: DigestStep
+): { machine: string | null; repo: string | null; grand: boolean } {
+  const params = readableSlots(step.params);
+  const positionals = readableSlots(step.positionals);
+  let machine: string | null = typeof params.machine === 'string' ? params.machine : null;
+  let repo: string | null = null;
+  for (const parsed of repoRefsOf(entry, params, positionals)) {
+    repo ??= parsed.tag === undefined ? parsed.name : `${parsed.name}:${parsed.tag}`;
+    machine ??= parsed.place ?? null;
+  }
+  const grand =
+    entry !== undefined &&
+    entry.severity !== 'none' &&
+    targetsGrand(entry, { params, positionals });
+  return { machine, repo, grand };
+}
+
+/** A wire record with each readable value unwrapped, a hashed value kept as is (so grand fails closed on it). */
+function readableSlots(slots: Record<string, unknown> | undefined): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(slots ?? {}).map(([k, v]) => [k, isHashedStepValue(v) ? v : readableValue(v)])
+  );
+}
+
+/** The parsed readable repo refs of a step: its repo-ref positionals, then its `repo` option; an unparseable one is skipped. */
+function repoRefsOf(
+  entry: ContractCommand | undefined,
+  params: Record<string, unknown>,
+  positionals: Record<string, unknown>
+): ReturnType<typeof parseRef>[] {
+  const refs = (entry?.positionals ?? [])
+    .filter((p) => p.kind === 'repo-ref')
+    .flatMap((p) => positionals[p.name])
+    .concat(params.repo);
+  const parsed: ReturnType<typeof parseRef>[] = [];
+  for (const ref of refs) {
+    if (typeof ref !== 'string' || ref.length === 0) continue;
+    try {
+      parsed.push(parseRef(ref));
+    } catch {
+      // An unparseable ref names no target; grand fails closed on it.
+    }
+  }
+  return parsed;
 }
 
 /** The body of `POST /action-requests`. */
@@ -212,6 +297,16 @@ export const RaiseActionRequestSchema = z
         message: 'A step names the config key its values were hashed under',
       });
     }
+    const targets = summaryTargets(entry, body.step);
+    for (const field of ['machine', 'repo', 'grand'] as const) {
+      if (body.summary[field] !== targets[field]) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['summary', field],
+          message: `The summary ${field} is not the one the submitted step names`,
+        });
+      }
+    }
     if (body.summary.command !== summaryCommandLine(entry, body.step)) {
       ctx.addIssue({
         code: 'custom',
@@ -230,6 +325,11 @@ export const ActionRequestViewSchema = z.object({
   requesterId: z.string(),
   stepDigest: StepDigestSchema,
   summary: ActionRequestSummarySchema,
+  /**
+   * The wire step the request was raised with (keyed hashes and readable values): the approve page draws from it
+   * and recomputes `hashedStepDigest` before it signs. Null for a row stored before the step was kept.
+   */
+  step: DigestStepSchema.nullable(),
   matchCode: z.string(),
   createdAt: z.string(),
   expiresAt: z.string(),

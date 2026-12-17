@@ -24,8 +24,10 @@ import {
   perCommandReasons,
   plainValueSlots,
   RaiseActionRequestSchema,
+  runStepDigest,
   statedDigestMatches,
   summaryCommandLine,
+  summaryTargets,
   windowMayAdmit,
 } from '../request.js';
 
@@ -150,11 +152,11 @@ describe('raise', () => {
     const body = {
       requesterKind: 'cli',
       requesterId: 'dev-1',
-      step: await hashStep(STEP_A, KEY),
-      stepDigest: await keyedStepDigest(STEP_A, KEY),
+      step: await hashedRaiseStep(STEP_A, KEY),
+      stepDigest: await runStepDigest(STEP_A, KEY),
       summary: {
-        command: 'rdc repo delete __redacted__',
-        machine: 'm1',
+        command: 'rdc repo delete app:t1',
+        machine: null,
         repo: 'app:t1',
         grand: false,
         requesterLabel: 'laptop',
@@ -166,6 +168,71 @@ describe('raise', () => {
     expect(RaiseActionRequestSchema.safeParse({ ...body, requesterKind: 'robot' }).success).toBe(
       false
     );
+  });
+});
+
+describe('the readable display class (AP17 display ruling)', () => {
+  const SECRET_RUN = {
+    pathKey: 'config field rotate',
+    params: { pointer: '/db/password', new: 'hunter2' },
+    positionals: {},
+  };
+
+  it('a resource-bound slot travels as a tagged plain value the digest commits to', async () => {
+    const step = await hashedRaiseStep(STEP_A, KEY);
+    expect(step.positionals).toEqual({ ref: { $plain: 'app:t1' } });
+    expect(plainValueSlots(step)).toEqual([]);
+    expect(await hashedStepDigest(step)).toBe(await runStepDigest(STEP_A, KEY));
+    // Drawing it hashed is another digest: the readable form is what is approved.
+    expect(await runStepDigest(STEP_A, KEY)).not.toBe(await keyedStepDigest(STEP_A, KEY));
+  });
+
+  it('a free-form or secret slot stays hashed, and a tagged plain value there is refused', async () => {
+    const step = await hashedRaiseStep(SECRET_RUN, KEY);
+    expect(JSON.stringify(step)).not.toContain('hunter2');
+    expect(JSON.stringify(step)).not.toContain('/db/password');
+    const forged = { ...step, params: { ...step.params, new: { $plain: 'hunter2' } } };
+    expect(plainValueSlots(forged)).toEqual([{ where: 'params', key: 'new' }]);
+  });
+
+  it('the targets come from the wire step: a stated machine, repo or grand it does not name is refused', async () => {
+    const step = await hashedRaiseStep(
+      { pathKey: 'repo delete', params: {}, positionals: { ref: 'app@m1' } },
+      KEY
+    );
+    expect(summaryTargets(entry('repo delete'), step)).toEqual({
+      machine: 'm1',
+      repo: 'app',
+      grand: true,
+    });
+    const body = {
+      requesterKind: 'cli',
+      requesterId: 'dev-1',
+      step,
+      stepDigest: await hashedStepDigest(step),
+      summary: {
+        command: 'rdc repo delete app@m1',
+        machine: 'm1',
+        repo: 'app',
+        grand: true,
+        requesterLabel: 'laptop',
+        deviceLabel: null,
+      },
+      pollVerifier: (await newActionPollSecret()).pollVerifier,
+    };
+    expect(RaiseActionRequestSchema.safeParse(body).success).toBe(true);
+    for (const summary of [
+      { ...body.summary, machine: 'm2' },
+      { ...body.summary, repo: 'other' },
+      { ...body.summary, grand: false },
+    ]) {
+      expect(RaiseActionRequestSchema.safeParse({ ...body, summary }).success).toBe(false);
+    }
+  });
+
+  it('a hashed repo slot fails closed as grand', async () => {
+    const step = await hashStep(STEP_A, KEY);
+    expect(summaryTargets(entry('repo delete'), step).grand).toBe(true);
   });
 });
 

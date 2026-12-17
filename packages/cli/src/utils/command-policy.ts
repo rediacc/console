@@ -554,8 +554,7 @@ async function refuseOwedTap(
 export async function enforceTap(
   judgement: LocalJudgement | UnjudgedRun | null,
   entry: ContractCommand | undefined,
-  run: GatedRun,
-  target: TargetRef
+  run: GatedRun
 ): Promise<TapReceipt | null> {
   if (isUnjudged(judgement)) return refuseOwedTap(judgement, entry, run);
   if (!judgement?.tap || !entry) return null;
@@ -566,8 +565,6 @@ export async function enforceTap(
       entry,
       run,
       requester: { kind: 'cli', id: judgement.tap.requesterId, label: deviceLabel, deviceLabel },
-      machine: target.machine ?? null,
-      repo: target.ref ?? null,
     },
     tapDeps()
   );
@@ -664,11 +661,11 @@ export async function enforceRootCommand(
     if (currentRequestContext() !== undefined || !entry || gateReasons(entry, run).length === 0) {
       return;
     }
-    await enforceTap(await localJudgement(recovery, commandPath), entry, run, target);
+    await enforceTap(await localJudgement(recovery, commandPath), entry, run);
     return;
   }
   const judgement = await enforceLocal(commandPath, entry, target, recovery);
-  await enforceTap(judgement, entry, run, target);
+  await enforceTap(judgement, entry, run);
 }
 
 /**
@@ -727,7 +724,7 @@ export async function enforceProxiedAgentCommand(
   };
   if (gateReasons(entry, run).length === 0) return;
   const recovery = sessionRecoveryOf(commandPath, actionCommand);
-  await enforceTap(await localJudgement(recovery, commandPath), entry, run, target);
+  await enforceTap(await localJudgement(recovery, commandPath), entry, run);
 }
 
 /**

@@ -8,7 +8,7 @@
  * same pair an in-tab tap seals, so a sealed run can carry it as its approval.
  */
 
-import { keyedStepDigest, type StepKey } from '@rediacc/shared/advisory';
+import type { StepKey } from '@rediacc/shared/advisory';
 import {
   type ActionReceipt,
   checkActionReceipt,
@@ -19,7 +19,9 @@ import {
   newActionPollSecret,
   type ReceiptRefusal,
   type RequesterKind,
+  runStepDigest,
   summaryCommandLine,
+  summaryTargets,
 } from '@rediacc/shared/approval';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { SealedApproval } from '@rediacc/shared/config-crypto';
@@ -45,8 +47,6 @@ export interface TapInput {
   entry: GatedEntry & ContractCommand;
   run: GatedRun;
   requester: TapRequester;
-  machine?: string | null;
-  repo?: string | null;
 }
 
 export interface TapDeps {
@@ -99,8 +99,10 @@ async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string
     positionals: input.run.positionals ?? {},
   };
   const stepKey = await deps.stepKey();
-  const digest = await keyedStepDigest(run, stepKey);
+  const digest = await runStepDigest(run, stepKey);
   const step = await hashedRaiseStep(run, stepKey);
+  // The account server holds the drawn targets to the ones the wire step names (AP17 display ruling).
+  const targets = summaryTargets(input.entry, step);
   const { pollSecret, pollVerifier } = await newActionPollSecret();
   const raised = await deps.server.raise({
     requesterKind: input.requester.kind,
@@ -109,9 +111,9 @@ async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string
     stepDigest: digest,
     summary: {
       command: summaryCommandLine(input.entry, step),
-      machine: input.machine ?? null,
-      repo: input.repo ?? null,
-      grand: reasons.includes('grand'),
+      machine: targets.machine,
+      repo: targets.repo,
+      grand: targets.grand,
       requesterLabel: input.requester.label,
       deviceLabel: input.requester.deviceLabel,
     },

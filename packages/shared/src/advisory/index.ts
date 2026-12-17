@@ -8,4 +8,5 @@ export * from './probe-sample.js';
 export * from './schema.js';
 export * from './sign.js';
 export * from './step-digest.js';
+export * from './step-display.js';
 export * from './strategies.js';

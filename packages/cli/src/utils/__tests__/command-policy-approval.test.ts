@@ -6,8 +6,8 @@
  * bindings and the hook order are the real ones; the account server is the tap seam's stub.
  */
 
-import { hashedStepDigest, keyedStepDigest } from '@rediacc/shared/advisory';
-import { actionMatchCode, type RaiseActionRequest } from '@rediacc/shared/approval';
+import { hashedStepDigest } from '@rediacc/shared/advisory';
+import { actionMatchCode, type RaiseActionRequest, runStepDigest } from '@rediacc/shared/approval';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { approvalChallenge, newApprovalNonce, toBase64Url } from '@rediacc/shared/config-crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -132,6 +132,7 @@ beforeEach(() => {
             requesterId: body.requesterId,
             stepDigest: body.stepDigest,
             summary: body.summary,
+            step: body.step,
             matchCode: await actionMatchCode(body.stepDigest, 'req-1'),
             createdAt: new Date().toISOString(),
             expiresAt: new Date(Date.now() + 600_000).toISOString(),
@@ -211,7 +212,7 @@ describe('the needs_tap verdict', () => {
 
   it('a receipt for another digest is refused before the action runs', async () => {
     useRemote(true);
-    const other = await keyedStepDigest(
+    const other = await runStepDigest(
       { pathKey: 'repo delete', positionals: { ref: 'other:t' } },
       STEP_KEY
     );
@@ -304,7 +305,7 @@ describe('a --proxy run (box AP4, the proxy path of D4)', () => {
 
   it('a proxied receipt for another digest is refused before anything is sent', async () => {
     useRemote(true);
-    const other = await keyedStepDigest(
+    const other = await runStepDigest(
       { pathKey: 'repo delete', positionals: { ref: 'other:t' } },
       STEP_KEY
     );

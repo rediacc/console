@@ -149,6 +149,26 @@ export async function stepDigest(step: DigestStep): Promise<string> {
 
 // ─── AP17: the keyed form ────────────────────────────────────────────────────
 
+/** The key of the tagged plain form of a readable step value (AP17 display ruling). */
+export const PLAIN_VALUE_KEY = '$plain';
+
+/** A step value a contract row marks readable, carried in plain and committed as such: `{"$plain": <value>}`. */
+export interface PlainStepValue {
+  [PLAIN_VALUE_KEY]: unknown;
+}
+
+/** Whether `value` is the tagged plain form of a readable step value: an object with the one key `$plain`. */
+export function isPlainStepValue(value: unknown): value is PlainStepValue {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const keys = Object.keys(value);
+  return keys.length === 1 && keys[0] === PLAIN_VALUE_KEY;
+}
+
+/** Whether the contract row behind a slot is readable: its value travels as a tagged plain value, not a hash. */
+export type SlotReadable = (where: 'params' | 'positionals', key: string) => boolean;
+
+const NONE_READABLE: SlotReadable = () => false;
+
 /** The fixed label the step key derives under and a keyed value hash is domain-separated by. */
 export const STEP_VALUE_LABEL = 'rediacc-step-value-v1';
 
@@ -216,41 +236,63 @@ function isUnset(value: unknown): boolean {
 }
 
 async function keyedSlots(
+  where: 'params' | 'positionals',
   slots: Record<string, unknown> | undefined,
-  stepKey: StepKey
+  stepKey: StepKey,
+  readable: SlotReadable
 ): Promise<Record<string, unknown> | undefined> {
   if (slots === undefined) return undefined;
   const entries = Object.entries(slots).filter(([, v]) => !isUnset(v));
   const hashed = await Promise.all(
-    entries.map(
-      async ([k, v]) => [k, { [HASHED_VALUE_KEY]: await keyedValueHash(v, stepKey) }] as const
-    )
+    entries.map(async ([k, v]) => {
+      if (isHashedStepValue(v) || isPlainStepValue(v)) return [k, v] as const;
+      if (readable(where, k)) return [k, { [PLAIN_VALUE_KEY]: v }] as const;
+      return [k, { [HASHED_VALUE_KEY]: await keyedValueHash(v, stepKey) }] as const;
+    })
   );
   return Object.fromEntries(hashed);
 }
 
 /**
  * A copy of the step with every value in its keyed hashed form and the key it was hashed under named: the
- * structure readable, no value, the shape sent on the wire.
+ * structure readable, no value, the shape sent on the wire. A slot `readable` names (a contract row of the
+ * readable display class) travels as its tagged plain value instead, and the digest commits to it as such.
  */
-export async function hashStep(step: DigestStep, stepKey: StepKey): Promise<DigestStep> {
+export async function hashStep(
+  step: DigestStep,
+  stepKey: StepKey,
+  readable: SlotReadable = NONE_READABLE
+): Promise<DigestStep> {
   const out: DigestStep = { pathKey: step.pathKey };
-  const params = await keyedSlots(step.params, stepKey);
-  const positionals = await keyedSlots(step.positionals, stepKey);
+  const params = await keyedSlots('params', step.params, stepKey, readable);
+  const positionals = await keyedSlots('positionals', step.positionals, stepKey, readable);
   if (params !== undefined) out.params = params;
   if (positionals !== undefined) out.positionals = positionals;
   out.keyRef = { configId: stepKey.configId, configKeyVersion: stepKey.configKeyVersion };
   return out;
 }
 
-/** The slots of a step that still hold a plain value; empty for a step fit for {@link hashedStepDigest}. */
+/** The slots of a step holding a tagged plain value; only a readable contract row may. */
+export function plainTaggedSlots(
+  step: DigestStep
+): Array<{ where: 'params' | 'positionals'; key: string }> {
+  const found: Array<{ where: 'params' | 'positionals'; key: string }> = [];
+  for (const where of ['params', 'positionals'] as const) {
+    for (const [key, v] of Object.entries(step[where] ?? {})) {
+      if (isPlainStepValue(v)) found.push({ where, key });
+    }
+  }
+  return found;
+}
+
+/** The slots of a step that still hold an untagged plain value; empty for a step fit for {@link hashedStepDigest}. */
 export function rawStepSlots(
   step: DigestStep
 ): Array<{ where: 'params' | 'positionals'; key: string }> {
   const found: Array<{ where: 'params' | 'positionals'; key: string }> = [];
   for (const where of ['params', 'positionals'] as const) {
     for (const [key, v] of Object.entries(step[where] ?? {})) {
-      if (!isUnset(v) && !isHashedStepValue(v)) found.push({ where, key });
+      if (!isUnset(v) && !isHashedStepValue(v) && !isPlainStepValue(v)) found.push({ where, key });
     }
   }
   return found;
@@ -271,12 +313,15 @@ export function hasStepKeyRef(step: DigestStep): step is DigestStep & { keyRef: 
 function hashesOf(
   where: 'params' | 'positionals',
   slots: Record<string, unknown> | undefined
-): Record<string, string> {
-  const out: Record<string, string> = {};
+): Record<string, unknown> {
+  // A hashed value commits as its hex string and a readable one as its one-key `$plain` object, so the two never
+  // collide in the canonical bytes.
+  const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(slots ?? {})) {
     if (isUnset(v)) continue;
-    if (!isHashedStepValue(v)) throw new RawStepValueError(where, k);
-    out[k] = v[HASHED_VALUE_KEY];
+    if (isPlainStepValue(v)) out[k] = { [PLAIN_VALUE_KEY]: v[PLAIN_VALUE_KEY] };
+    else if (isHashedStepValue(v)) out[k] = v[HASHED_VALUE_KEY];
+    else throw new RawStepValueError(where, k);
   }
   return out;
 }
@@ -301,6 +346,10 @@ export function hashedStepDigest(step: DigestStep): Promise<string> {
 }
 
 /** The digest of a raw step, for a holder of the step key (the CLI, the browser, the executor). */
-export async function keyedStepDigest(step: DigestStep, stepKey: StepKey): Promise<string> {
-  return hashedStepDigest(await hashStep(step, stepKey));
+export async function keyedStepDigest(
+  step: DigestStep,
+  stepKey: StepKey,
+  readable: SlotReadable = NONE_READABLE
+): Promise<string> {
+  return hashedStepDigest(await hashStep(step, stepKey, readable));
 }
