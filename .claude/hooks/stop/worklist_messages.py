@@ -468,8 +468,8 @@ V_WAKE_TIMER_FIRED = (
     "fire time), so it no longer covers this wait, though its task may still be listed. Arm a new one, "
     "as a BACKGROUND Bash call (run_in_background: true, timeout: %d):\n"
     "    %s\n"
-    "A start while a live timer holds the lock prints ALREADY ARMED with its fire time, and a longer "
-    "request lengthens that timer."
+    "A start while a live timer holds the lock prints ALREADY ARMED with its fire time; an earlier "
+    "request brings that timer forward, and a later one never postpones it."
 )
 
 V_PR_FINISH = (
