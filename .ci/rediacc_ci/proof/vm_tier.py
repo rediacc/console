@@ -46,7 +46,7 @@ import importlib
 import json
 import re
 import subprocess
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, overload
 
 from rediacc_ci import paths
 from rediacc_ci.proof import receipt as R
@@ -1283,6 +1283,16 @@ def _instrument_stale(
             receipt,
         )
     return None
+
+
+@overload
+def _stood_in(verdict: Verdict, stand_in: Callable[[dict[str, Any]], str] | None) -> Verdict: ...
+
+
+@overload
+def _stood_in(
+    verdict: Verdict | None, stand_in: Callable[[dict[str, Any]], str] | None
+) -> Verdict | None: ...
 
 
 def _stood_in(

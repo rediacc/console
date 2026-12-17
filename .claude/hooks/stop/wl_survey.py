@@ -1393,7 +1393,7 @@ def _key(plan: str, sig: str) -> tuple[str, str]:
 
 def accept_commands(block: str) -> list[str]:
     """Every backticked command of the box's Accept lines, in order."""
-    out = []
+    out: list[str] = []
     for line in ACCEPT_RE.findall(block or ""):
         out.extend(c.strip() for c in _BACKTICK_RE.findall(line) if c.strip())
     return out

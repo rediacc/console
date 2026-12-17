@@ -632,7 +632,7 @@ def run(ev):
     if shellscan.not_fully_read(cmd):
         path, how = "a gate registry file", "text nested past the shell walk's depth cap"
     else:
-        path, how = next(_findings(cmd, cwd, shellscan.event_write_records(ev)), (None, ""))
+        path, how = next(_findings(cmd, cwd, shellscan.event_write_records(ev)), ("", ""))
     if not how:
         return hookio.ALLOW
     ev.warn_raw(MESSAGE % (path, how))

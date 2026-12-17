@@ -113,7 +113,7 @@ class Fake:
         self.admits = list(admits or [])
         self.why = why or {}
         self.calls = []
-        self.ledger = [
+        self.ledger: list[dict[str, Any]] = [
             {
                 "id": "lp-old",
                 "status": "VERIFIED",
@@ -596,7 +596,7 @@ def test_verified_on_ledger_reads_the_head_and_equal_input_ancestors(repo, monke
             **over,
         }
 
-    digests = {}
+    digests: dict[str, str] = {}
     monkeypatch.setattr(proof_cycle.LT, "registry", lambda: {"renet-live": object()})
     monkeypatch.setattr(proof_cycle.LT, "judge_surfaces", lambda _s, _c: frozenset({"renet"}))
     monkeypatch.setattr(proof_cycle.S, "inputs", lambda _r, tree, _s: digests.get(tree, tree))
@@ -3358,7 +3358,7 @@ def vm_first_fake(repo, *, vm_rc=0):
             return 1, VM_FIRST_WHY
         return plain(tree, main, box, me, ran_by=ran_by)
 
-    fake.record = record
+    cast("Any", fake).record = record
     return fake
 
 
@@ -3380,7 +3380,7 @@ def test_a_shared_box_retried_after_vm_first_keeps_its_ran_by(repo):
             return 1, VM_FIRST_WHY
         return plain(tree, main, box, me, ran_by=ran_by)
 
-    fake.record = record
+    cast("Any", fake).record = record
     rc, out = cycle(repo, fake, targets=["hostinger"])
     assert rc == 0, out
     assert calls[-1] == ("hostinger", "c0000001", "lp-c0000000"), calls

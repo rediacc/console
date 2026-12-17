@@ -78,7 +78,7 @@ def test_the_bench_payload_refuses_an_empty_pair(monkeypatch: pytest.MonkeyPatch
 
 
 def test_prune_does_not_list_the_pair() -> None:
-    live = [{"name": name, "type": "secret_text"} for name in NAMES]
+    live: list[dict[str, object]] = [{"name": name, "type": "secret_text"} for name in NAMES]
     assert prune.extras(live, prune.expected_names()) == []
     assert prune.extras(live, prune.bench_expected()) == []
 

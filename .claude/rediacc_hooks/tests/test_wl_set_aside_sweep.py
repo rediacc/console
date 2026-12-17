@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from rediacc_hooks.tests import test_wl_lease_replace as LR
@@ -80,9 +82,10 @@ def test_control_a_queued_lease_with_a_drainer_is_moving():
 
 
 def test_assess_reads_the_drainer(tmp_path, monkeypatch):
-    seen = {}
+    seen: dict[str, object] = {}
+    world: Any = S.World
 
-    class Spy(S.World):
+    class Spy(world):
         def __init__(self, *a, **k):
             super().__init__(*a, **k)
             seen["drainer"] = self.drainer
@@ -126,10 +129,13 @@ def test_control_a_gone_ordinary_holder_is_still_taken_over(wl):
 
 
 def test_land_queued_for_reads_a_land_item_that_is_not_in_flight(monkeypatch):
-    asked = []
-    monkeypatch.setattr(
-        wlfix.import_wl("wl_landqueue"), "queued_alive_at", lambda root: asked.append(root) or {"L"}
-    )
+    asked: list[str] = []
+
+    def queued_alive_at(root):
+        asked.append(root)
+        return {"L"}
+
+    monkeypatch.setattr(wlfix.import_wl("wl_landqueue"), "queued_alive_at", queued_alive_at)
     open_land = type("F", (), {"items": [{"id": "x", "state": " ", "worker": "land:L"}]})()
     assert SS.land_queued_for(open_land, "/r") == {"L"}
     assert asked == ["/r"]
@@ -141,7 +147,7 @@ def test_land_queued_for_reads_a_land_item_that_is_not_in_flight(monkeypatch):
 def test_a_land_holder_whose_lease_landed_is_taken_over(monkeypatch, tmp_path):
     cli = wlfix.import_wl("wl_cli")
     lc = wlfix.import_wl("wl_landclaim")
-    states = {}
+    states: dict[str, Any] = {}
 
     class R:
         def __init__(self, root):

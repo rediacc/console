@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime
 import json
 import pathlib
+from typing import Any, cast
 
 import pytest
 
@@ -365,7 +366,7 @@ def test_judge_status_lists_a_fresh_red_ingest_entry_alone():
 def test_judge_status_requires_the_config():
     """9a40f69e.1: no default that silently applies no max_age_h."""
     with pytest.raises(TypeError):
-        oh.judge_status(_red_ingest_doc(), NOW, 30)
+        cast("Any", oh.judge_status)(_red_ingest_doc(), NOW, 30)
 
 
 def test_judge_status_with_only_stale_red_ingest_is_not_red():
@@ -384,11 +385,11 @@ def test_judge_status_with_only_stale_red_ingest_is_not_red():
 def test_judge_status_rejects_an_explicit_none_config():
     """40a0ffd9.1: an explicit cfg=None must not reach the freshness rule."""
     with pytest.raises(TypeError):
-        oh.judge_status(_red_ingest_doc(), NOW, 30, None)
+        cast("Any", oh.judge_status)(_red_ingest_doc(), NOW, 30, None)
 
 
 def test_judge_status_reports_a_non_object_doc_before_checking_the_config():
     """6b54c308.1: a non-dict doc is rc 2 even when the config is also not a dict."""
-    got = oh.judge_status("garbage", NOW, 30, None)
+    got = cast("Any", oh.judge_status)("garbage", NOW, 30, None)
     assert got["rc"] == 2
     assert got["keys"] == ["status:not-json"]

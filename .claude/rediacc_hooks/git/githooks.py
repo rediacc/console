@@ -892,9 +892,10 @@ def is_gitlab_branch_push(remote: str, lines: list[list[str]]) -> bool:
 
 
 def _snapshot_stamp(name: str) -> datetime.datetime:
-    return datetime.datetime.strptime(
-        _GITLAB_STAMP_RE.search(name).group(1), "%Y%m%dT%H%MZ"
-    ).replace(tzinfo=datetime.UTC)
+    found = _GITLAB_STAMP_RE.search(name)
+    if found is None:
+        raise ValueError("no snapshot stamp in %r" % name)
+    return datetime.datetime.strptime(found.group(1), "%Y%m%dT%H%MZ").replace(tzinfo=datetime.UTC)
 
 
 def gitlab_branch_refusal(repo: str, url: str, lines: list[list[str]]) -> str:

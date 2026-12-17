@@ -64,6 +64,8 @@ def _load_copy(monkeypatch, tmp_path, real_checkout):
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path / "tree"))
     monkeypatch.chdir(tmp_path / "tree")
     spec = importlib.util.spec_from_file_location("wl_plandeps_copy", copy)
+    assert spec is not None
+    assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     monkeypatch.setitem(sys.modules, "wl_plandeps_copy", mod)
     spec.loader.exec_module(mod)

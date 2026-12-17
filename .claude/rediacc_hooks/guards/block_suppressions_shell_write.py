@@ -135,7 +135,7 @@ def _run_operands(run, argv):
 def copied_texts(run, cwd):
     """`(source word, text or None)` for each file a copier run copies (`shellscan.run_copies` over the expanded words), read where block_user_only_command_shell_write places a copy's source (`_abs`), its first 4 MiB; None is a source this hook cannot read."""
     copies = shellscan.run_copies(run, run.xargv, cwd)
-    out = []
+    out: list[tuple[str, str | None]] = []
     for source in copies[0] if copies is not None else ():
         try:
             path = USER_ONLY._abs(source, shellscan.write_directory(run.cwd, cwd), cwd)

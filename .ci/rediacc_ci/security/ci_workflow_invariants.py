@@ -2310,7 +2310,7 @@ def expr_write_lines(script: str) -> list[tuple[int, str, str]]:
         if text.lstrip().startswith("#"):
             continue
         write = _GH_WRITE_RE.search(text)
-        var = "GITHUB_" + write.group(write.lastindex).upper() if write else None
+        var = "GITHUB_" + write.group(write.lastindex or 0).upper() if write else None
         if var:
             for idx in span:
                 flag(idx, var)

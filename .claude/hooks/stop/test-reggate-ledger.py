@@ -1311,7 +1311,7 @@ def _stop_detect(td, message):
     return [v.get("verdict", "") for v in got["fixsets"].values()]
 
 
-for label, msg, want in (
+for label, msg, want_verdicts in (
     (
         "a message naming the fix sha and a real key settles it covered",
         "SHA check:ci-guard-mutations-hooks",
@@ -1326,7 +1326,7 @@ for label, msg, want in (
     ("CONTROL: an unknown key settles nothing", "SHA check:ci-no-such-gate", []),
 ):
     with tempfile.TemporaryDirectory() as td:
-        check("stop path: " + label, _stop_detect(td, msg), want)
+        check("stop path: " + label, _stop_detect(td, msg), want_verdicts)
 
 if Tally.count < 147:
     Tally.fails += 1

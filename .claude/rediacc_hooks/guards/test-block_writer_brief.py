@@ -893,6 +893,8 @@ def check_released_store_missing():
     spec = importlib.util.spec_from_file_location(
         "bwb_mod", pathlib.Path(__file__).with_name("block_writer_brief.py")
     )
+    if spec is None or spec.loader is None:
+        raise ImportError("no loader for block_writer_brief.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     hold_dir = BASE / "w-store-check" / "holds"

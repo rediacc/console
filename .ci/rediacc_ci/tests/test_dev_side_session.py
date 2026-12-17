@@ -6,6 +6,7 @@ import datetime
 import json
 import pathlib
 import subprocess
+from typing import Any, cast
 
 import pytest
 
@@ -379,7 +380,7 @@ def test_resume_of_an_unknown_name_or_a_refused_hold_changes_nothing(root, tmp_p
     assert _start(root, fake) == 0
     assert ss.finish(root, "cyber", seams=fake.seams()) == 0
     refusing = Fake(tmp_path)
-    refusing.run = lambda _argv, _cwd: (1, "hold refused\n")
+    cast("Any", refusing).run = lambda _argv, _cwd: (1, "hold refused\n")
     assert ss.resume(root, "cyber", item="abc12345", seams=refusing.seams()) == 1
     assert ss.load_claims(root)["cyber"]["state"] == "queued"
     assert refusing.cut == 0

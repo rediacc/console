@@ -159,7 +159,7 @@ def load_standing(path: pathlib.Path | None = None) -> list[StandingRuling]:
     for index, entry in enumerate(entries):
         item = entry if isinstance(entry, dict) else {}
         asked, signers, reason = (item.get(k) for k in ("asked", "signers", "reason"))
-        ok = (
+        if not (
             isinstance(asked, str)
             and _asked_minute(asked) is not None
             and isinstance(signers, str)
@@ -167,8 +167,7 @@ def load_standing(path: pathlib.Path | None = None) -> list[StandingRuling]:
             and len(signers) > len(SIGNER_PREFIX)
             and isinstance(reason, str)
             and reason.strip()
-        )
-        if not ok:
+        ):
             raise ProductionRefusalError(
                 "%s `%s` entry %d needs `asked` (ASKED:<YYYY-MM-DDTHH:MM>Z), `signers` (a %s* pattern) and a `reason`; the guard fails closed"
                 % (CONFIG_REL, STANDING_KEY, index, SIGNER_PREFIX)

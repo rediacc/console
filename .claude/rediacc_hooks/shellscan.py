@@ -6385,16 +6385,26 @@ class _PyIterated(ast.expr):
 
     _fields = ("value",)
 
+    def __init__(self, value: ast.expr) -> None:
+        super().__init__()
+        self.value = value
+
 
 class _PyWhole(ast.expr):
     """A value read the old whole way: every string constant inside it, names through every binding in the module (FAIL CLOSED, review a0464386.1)."""
 
     _fields = ("value",)
 
+    def __init__(self, value: ast.expr) -> None:
+        super().__init__()
+        self.value = value
+
 
 def python_path_literals(tree):
     """`literals(expr) -> [str, ...]`: the string constants the path `expr`, a node of the Python `tree`, is spelled from (the comment above)."""
-    parent, scope_of, own = {}, {}, {tree: []}
+    parent: dict[typing.Any, typing.Any] = {}
+    scope_of: dict[typing.Any, typing.Any] = {}
+    own: dict[typing.Any, list[typing.Any]] = {tree: []}
     stack = [(tree, tree)]
     while stack:
         node, scope = stack.pop()
@@ -6423,7 +6433,10 @@ def python_path_literals(tree):
     for s, nodes in own.items():
         for name in (n for g in nodes if isinstance(g, ast.Global) for n in g.names):
             bound[tree].setdefault(name, []).extend(bound[s].pop(name, ()))
-    defs, calls, attrs, modules = {}, {}, {}, set()
+    defs: dict[typing.Any, list[typing.Any]] = {}
+    calls: dict[typing.Any, list[typing.Any]] = {}
+    attrs: dict[typing.Any, list[typing.Any]] = {}
+    modules: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             modules.update((a.asname or a.name).split(".")[0] for a in node.names)
@@ -6565,7 +6578,11 @@ def python_path_literals(tree):
                     root = func.value if isinstance(func, ast.Attribute) else None
                     while isinstance(root, ast.Attribute):
                         root = root.value
-                    if root is not None and getattr(root, "id", None) not in modules:
+                    if (
+                        isinstance(func, ast.Attribute)
+                        and root is not None
+                        and getattr(root, "id", None) not in modules
+                    ):
                         walk(func.value)
                     for arg in args[1:] if name in _PY_GETTERS else args:
                         walk(arg)

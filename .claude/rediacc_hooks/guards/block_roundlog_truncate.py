@@ -1659,12 +1659,14 @@ class _PythonReader:
             if isinstance(first, ast.Constant) and isinstance(first.value, str):
                 return first.value
             return None
-        if (
-            isinstance(first, (ast.List, ast.Tuple))
-            and first.elts
-            and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in first.elts)
-        ):
-            return shlex.join(e.value for e in first.elts)
+        if isinstance(first, (ast.List, ast.Tuple)) and first.elts:
+            words = [
+                e.value
+                for e in first.elts
+                if isinstance(e, ast.Constant) and isinstance(e.value, str)
+            ]
+            if len(words) == len(first.elts):
+                return shlex.join(words)
         return None
 
     def method(self, base: _V, func: ast.Attribute, pos, kw) -> _V | None:
