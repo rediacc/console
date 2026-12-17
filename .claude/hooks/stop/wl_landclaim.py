@@ -678,6 +678,10 @@ def audit(root, items, session_id, reader=None):
     for rec in items or ():
         if rec.get("state") in OPEN_STATES:
             reopened.update(bound_leases(rec))
+            # A writer agent's lease is `agent-<its id>`: an open item leased to that live writer tracks the follow-up commit it is making there, so the tick it follows claimed nothing false.
+            worker = str(rec.get("worker") or "").removeprefix("worker:")
+            if worker and not worker.startswith(LAND_PREFIX):
+                reopened.add("agent-" + worker)
             text = str(rec.get("text") or "")
             reopened.update(
                 lid

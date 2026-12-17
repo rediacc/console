@@ -24,7 +24,7 @@ STOP = _REAL.parent
 _CI = _REAL.parents[3] / ".ci" / "rediacc_ci"
 ME = "cafe0000"
 SID = ME + "-0000-4000-8000-000000000000"
-FLOOR = 85
+FLOOR = 87
 
 
 def _by_file(name):
@@ -1196,6 +1196,20 @@ def case_audit():
         "audit: an open item naming the lease id itself stands the row down",
         mod.audit(fx.root, [bad, named], SID),
         [],
+    )
+    ftree = fx.lease("agent-a1b2c3d4")
+    fx.commit(ftree, "f.txt", "f\n", "fix: follow-up")
+    done = dict(bad, id="ee55", lease_workers=["land:agent-a1b2c3d4"])
+    writer = dict(reopened, id="ff66", text="review fixes", lease_workers=[], worker="a1b2c3d4")
+    check(
+        "audit: an open item leased to the writer working in that agent lease stands the row down",
+        mod.audit(fx.root, [done, writer], SID),
+        [],
+    )
+    check(
+        "audit: without that writer item the follow-up commit still lists the ticked item",
+        [(r["item"], r["lease"]) for r in mod.audit(fx.root, [done], SID)],
+        [("ee55", "agent-a1b2c3d4")],
     )
     peer = dict(bad, owner="babe0000")
     check(
