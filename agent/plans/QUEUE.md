@@ -423,8 +423,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 28 of 206.
-- Boxes done: 2625 of 3461 (75%).
-- Boxes open: 836.
+- Boxes done: 2627 of 3461 (75%).
+- Boxes open: 834.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -473,7 +473,7 @@ Promoted, from the plan files:
 | 43 | PLAN-stop-hook-store-status.md | 6/9 | 3 open |
 | 44 | PLAN-rdc-feedback.md | 19/21 | 2 open |
 | 45 | PLAN-account-sidebar-redesign.md | 13/15 | 2 open |
-| 46 | PLAN-email-sender-separation.md | 14/18 | 4 open |
+| 46 | PLAN-email-sender-separation.md | 16/18 | 2 open |
 | 47 | PLAN-pr-loop-single-source.md | 7/9 | 2 open |
 | 48 | PLAN-two-track-merge-dev.md | 41/44 | 3 open |
 | 49 | PLAN-simple-two-tree-loop.md | 10/12 | 2 open |
