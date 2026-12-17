@@ -318,7 +318,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--run", action="store_true")
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--status", action="store_true")
-    parser.add_argument("--root", default=os.environ.get("CLAUDE_PROJECT_DIR") or ".")
+    parser.add_argument("--root", default=".")
     args = parser.parse_args(argv)
     root = pathlib.Path(_out(pathlib.Path(args.root), "rev-parse", "--show-toplevel") or args.root)
     if args.status:

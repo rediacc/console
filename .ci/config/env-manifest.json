@@ -2310,9 +2310,6 @@
       ".ci/rediacc_ci/deploy/write_release_sentinel.py": [
         "CLOUDFLARE_R2_ENDPOINT"
       ],
-      ".ci/rediacc_ci/dev/gitlab_backup.py": [
-        "CLAUDE_PROJECT_DIR"
-      ],
       ".ci/rediacc_ci/dev/host_temp.py": [
         "CLAUDE_CODE_TMPDIR",
         "HOST_TEMP_LOCK_HANDOFF"
