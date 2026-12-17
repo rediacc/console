@@ -18,6 +18,7 @@ Live-Proof: bench -- the attestation, activation and admin routes run on the acc
 - R4. Upgrade popups: on first login and whenever a limit is hit, plus a permanent place to enter a new code (the code field is PLAN-pricing-coupons.md's; this plan leaves its slot).
 - R5. Existing COMMUNITY accounts: near-zero users, so a 30-day notice under the existing ToS change section, then they stay on the COMMUNITY floor until they attest.
 - R6. Legal wording (agent research 2026-11-27, not legal advice): the free tier is a conditional price (list price waived while eligible); audit at most once in 12 months on 15 days' notice with a chance to respond; back-billing at list price only, at most 24 months back, plus statutory interest; no burden-of-proof shift (VÕS §42(3) item 11 via §44); audit and back-billing apply to organizations, never consumers; affiliates aggregated; one free Professional per organization and its affiliates.
+- R7. User cap by eligibility kind (operator decision 2026-12-17, relayed by the cyber side session): free Professional 2 for individuals, non-commercial use and qualifying small organizations, 10 for education and open-source projects; an absent or unknown kind takes 2; no grandfathering, the cap only refuses new members and invitations. Recorded in PLAN-pricing-seat-repo-caps.md R1 and PLAN-pricing-plan-model.md R5.
 
 ## Finding (verified 2026-11-27)
 

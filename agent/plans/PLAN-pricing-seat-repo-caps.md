@@ -13,6 +13,7 @@ Live-Proof: bench -- org membership and licence issuance run on the account work
 ## Rulings (operator /ask, 2026-11-27, session e08d0be9)
 
 - R1. Users: free Professional 10, paid Professional 25, Business and Enterprise unlimited; COMMUNITY and FREE 1.
+  (corrected 2026-12-17, operator decision relayed by the cyber side session; implemented in lease 1566, account e618c7dd, console a901a449eb) Users: free Professional 2 for individuals, non-commercial use and qualifying small organizations, 10 for education and open-source projects (FREE_PROFESSIONAL_USER_CAP_BY_KIND, read through freeProfessionalUserCap(kind) from the org's latest org_eligibility.kind; an absent or unknown kind takes 2). Professional 25, Business and Enterprise unlimited. Applies to every org now with no grandfathering: the cap only refuses new members and invitations, and no existing member is removed. Repositories unchanged.
 - R2. Repositories count ORIGINAL repositories only (a fork, licensed 7 days, never counts): free Professional 25, Professional 100 per floating licence, Business 250 per floating licence, Enterprise per quote.
 - R3. Limits are explicit everywhere; "unlimited repositories" is gone from the paid tiers.
 - R4. A cap refuses only NEW work (a new member, a new original repository); existing members and running repositories are never removed or stopped.

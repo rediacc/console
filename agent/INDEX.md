@@ -631,11 +631,11 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 64 | 1 | 7 | 11256 |
 | `agent/plans/PLAN-pricing-coupons.md` | approved | 56 | 1 | 4 | 8213 |
 | `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 60 | 1 | 6 | 9542 |
-| `agent/plans/PLAN-pricing-free-professional.md` | approved | 57 | 1 | 4 | 8591 |
+| `agent/plans/PLAN-pricing-free-professional.md` | approved | 58 | 1 | 4 | 9013 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 53 | 1 | 4 | 7017 |
-| `agent/plans/PLAN-pricing-plan-model.md` | approved | 63 | 0 | 4 | 9811 |
+| `agent/plans/PLAN-pricing-plan-model.md` | approved | 64 | 0 | 4 | 10465 |
 | `agent/plans/PLAN-pricing-public-calculator.md` | approved | 66 | 1 | 6 | 11058 |
-| `agent/plans/PLAN-pricing-seat-repo-caps.md` | approved | 50 | 1 | 4 | 6522 |
+| `agent/plans/PLAN-pricing-seat-repo-caps.md` | approved | 51 | 1 | 4 | 7176 |
 | `agent/plans/PLAN-printf-echo-pipefail-sweep.md` | compacted | 103 | 0 | 33 | 10281 |
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 231 | 2 | 26 | 48541 |
 | `agent/plans/PLAN-production-key-only.md` | approved | 351 | 2 | 15 | 52554 |
