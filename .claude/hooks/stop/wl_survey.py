@@ -20,13 +20,13 @@ THE RULE ORDER, first match wins, and the rule's name is in each row's evidence:
 
 Boxes are keyed on (plan, sig): the `LP-<target> [live]` receipts share one sig across plans.
 
-THE ACCEPT ROUTE (worklist #e1ff7b2e). A runner is staffed for a LIVE target only to have the proof cycle record its boxes, and the cycle's collector (`proof_cycle.collect_boxes`) takes only an `Accept: live-proof <target> <check>` line; `vm` is the lane that writes the vm:check receipt, not a recorder target. So every row a rule or a judge classes LIVE-<target> is routed by its Accept lines (`accept_route`, first match wins): a `live-proof <target> <check>` accept moves it to that target, and for a recorder target (bench, hostinger) only when `wl_boxready.cycle_accept`, the rule `collect_boxes` itself calls, takes the box (the sub-line form, the target in the plan's `Live-Proof:`, the plan's Owns reaching the check's surfaces); otherwise the row is a HAND-DRILL whose evidence names the refusal. An `enterprise proof ... --bench` accept is a HAND-DRILL on bench: no live-proof check records it (worklist #4a985ab0, where the survey counted 10 startable bench boxes and the cycle collected 3). A row of any LIVE class with neither becomes VMCHECK-SUITE when an accept runs `npm run vm:check` or its `Local-route:` names the `vm-check` runner: it is owed to the VERIFIED receipt the cycle's vm lane writes, the receipt the `verified-vmcheck` need reads, and the lead ticks it from that receipt. Any other LIVE row (an `rdc` verb, a drill script, a curl, an e2e suite, no accept at all) becomes HAND-DRILL, which the lead runs by hand on the target the row names (`HAND-DRILL (on <target>)` in its group cell, `(on <target>)` in the HAND-DRILL list, `run by hand on <target>` in its evidence; `Row.drill_on`). Neither class has a target, so neither enters a target's queue or raises a runner demand. Bench, hostinger and prod rows route the same way as VM rows: the cycle collects none of them without a live-proof accept either. The row's rule is unchanged and its evidence ends with the route. Both classes are still owed a live run, so an open box of either is an "open live box" for rules 5 and 6 (LIVE_RUN_CLASSES).
+THE ACCEPT ROUTE (worklist #e1ff7b2e). A runner is staffed for a LIVE target only to have the proof cycle record its boxes, and the cycle's collector (`proof_cycle.collect_boxes`) takes only an `Accept: live-proof <target> <check>` line; `vm` is the lane that writes the vm:check receipt, not a recorder target. So every row a rule or a judge classes LIVE-<target> is routed by its Accept lines (`accept_route`, first match wins): a `live-proof <target> <check>` accept moves it to that target, and for a recorder target (bench, hostinger) only when `wl_boxready.cycle_accept`, the rule `collect_boxes` itself calls, takes the box (the sub-line form, the target in the plan's `Live-Proof:`, the plan's Owns reaching the check's surfaces); otherwise the row is a HAND-DRILL whose evidence names the refusal. An `enterprise proof ... --bench` accept is a HAND-DRILL on bench: no live-proof check records it (worklist #4a985ab0, where the survey counted 10 startable bench boxes and the cycle collected 3). A row of any LIVE class with neither becomes VMCHECK-SUITE when an accept runs `npm run vm:check` or its `Local-route:` names the `vm-check` runner: it is owed to the VERIFIED receipt the cycle's vm lane writes, the receipt the `verified-vmcheck` need reads, and the lead ticks it from that receipt. Any other LIVE row (an `rdc` verb, a drill script, a curl, an e2e suite, no accept at all) becomes HAND-DRILL, which the lead runs by hand on the target the row names (`HAND-DRILL (on <target>)` in its group cell, `(on <target>)` in the HAND-DRILL list, `run by hand on <target>` in its evidence; `Row.drill_on`). Neither class has a target, so neither enters a target's queue; a free VMCHECK-SUITE box still adds to the `vm` startable count (operator ruling ASKED:2026-12-17T05:50Z), since the vm lane's run writes the receipt that settles it, and a HAND-DRILL raises no runner demand. Bench, hostinger and prod rows route the same way as VM rows: the cycle collects none of them without a live-proof accept either. The row's rule is unchanged and its evidence ends with the route. Both classes are still owed a live run, so an open box of either is an "open live box" for rules 5 and 6 (LIVE_RUN_CLASSES).
 
 THE ELEVEN-GROUP CELL. `wl_writersnow.survey_rows` reads a section 1 row by the first token of its group cell, and only the eleven survey groups (`wl_writersnow.SURVEY_GROUPS`, the eleven groups of /writers-now, VMCHECK-SUITE and HAND-DRILL among them) are tokens. A class outside them is therefore written behind its group, `CODE (CODE-START)`, `CODE (HELD)`, `PRESENT (IN-LEASE)`, `PRESENT (LANDED-UNTICKED local)`: a held box reads as CODE (what `held_clusters` needs to call it a cluster's own box), and a leased or landed box reads as PRESENT, the lead's group, so `missed_ready` never offers written work to a new writer. An unjudged UNSURE row names no group.
 
 THE JUDGMENT LEDGER. `agent/ledgers/survey-judgments.jsonl`, one JSON row per answer: `plan` (basename), `sig`, `block` (sha256 of the box block, 16 hex), `binding` (the binding state, "" for none), `class`, `evidence`, `by`, `at`. The key is the first four; the last row of a key wins; a row whose class is not a judged class is ignored. A box whose block or binding state moved has a new key, so it is UNSURE again. A seed's key is (`seed`, seed id, text hash, "").
 
-THE STATE SIGNATURE. sha256 over the sorted rows (plan, sig, class, rule, blockers, needs, needs-met, the binding state with its lease, commit count and landed shas), the cluster membership, each target's startable count with its runner or hold state, the seed ids, the unjudged UNSURE keys and the clusters a `runner-hold:<cluster-id>` item holds (only when one does). No timestamp, HEAD or round id enters it: it moves on a tick, a new lease commit, a closed blocker, an expired hold and a hold released by its `until:` clauses (a landed lease), and stands still while only the clock moves. `Model.quiet` is the other half of the skip rule: no free startable cluster (a held cluster is not free), no unstaffed target with startable boxes and no unjudged UNSURE row.
+THE STATE SIGNATURE. sha256 over the sorted rows (plan, sig, class, rule, blockers, needs, needs-met, the binding state with its lease, commit count and landed shas), the cluster membership, each target's startable count with its runner or hold state, the seed ids, the unjudged UNSURE keys the clusters a `runner-hold:<cluster-id>` item holds (only when one does) and the `## Proof leverage` top in rank order (only when it is not empty). No timestamp, HEAD or round id enters it: it moves on a tick, a new lease commit, a closed blocker, an expired hold and a hold released by its `until:` clauses (a landed lease), and stands still while only the clock moves. `Model.quiet` is the other half of the skip rule: no free startable cluster (a held cluster is not free), no unstaffed target with startable boxes and no unjudged UNSURE row.
 
 NO CLI HERE. The verb `--writers-now-survey` (writer W4) calls `compile_survey`, has the UNSURE rows judged, appends the answers with `append_judgment`, compiles again and writes `render(model)`.
 """
@@ -69,7 +69,7 @@ LIVE_RUN_CLASSES = (*LIVE_CLASSES, *OFF_RUNNER_CLASSES)
 OFF_RUNNER_NOTE = {
     VMCHECK_SUITE: (
         "Owed to the VERIFIED vm:check receipt the proof cycle's vm lane writes; "
-        "no runner is staffed, and the lead ticks each box from that receipt."
+        "each free box adds to the vm count of `## Staffing`, and the lead ticks each box from that receipt."
     ),
     HAND_DRILL: (
         "Run by the lead by hand on the target each row names: no `Accept: live-proof "
@@ -224,7 +224,7 @@ class Blocker:
 
 @dataclasses.dataclass(frozen=True)
 class Row:
-    """One open box. `cls` is its class and `rule` the rule that classed it (`judged:<rule>` when the ledger answered); `group` is the survey-group token; `binding`, `lease`, `commits` and `landed` restate its binding row; `accept` is `local` or `live` for a landed box; `candidates` and `check` are set while the row is UNSURE (kept after a judgment, as the record of what was asked); `drill_on` is the target a HAND-DRILL row is run on by hand (THE ACCEPT ROUTE), empty on every other row."""
+    """One open box. `cls` is its class and `rule` the rule that classed it (`judged:<rule>` when the ledger answered); `group` is the survey-group token; `binding`, `lease`, `commits` and `landed` restate its binding row; `accept` is `local` or `live` for a landed box; `candidates` and `check` are set while the row is UNSURE (kept after a judgment, as the record of what was asked); `drill_on` is the target a HAND-DRILL row is run on by hand (THE ACCEPT ROUTE), empty on every other row; `lease_status` is the bound lease's status (`wl_boxaudit`: `live`, `held`, `stranded`, `finished`, `doubt`), empty without a binding."""
 
     plan: str
     sig: str
@@ -255,6 +255,7 @@ class Row:
     note: str = ""
     note_hold: str = ""
     drill_on: str = ""
+    lease_status: str = ""
 
     @property
     def base(self) -> str:
@@ -311,6 +312,21 @@ class Unsure:
 
 
 @dataclasses.dataclass(frozen=True)
+class Lever:
+    """One row of `## Proof leverage` (THE LEVERAGE AND THE SMALL PIECES): a free live box (`plan` rel, `sig`, `id`), the `target` it runs on, the `command` its first Accept names, `ticks` the open live boxes that name the same command (itself included), `held` the HELD boxes its run releases down HELD chains, `sole` those whose only root it is, and `drills` the live boxes waiting on it or on one of those HELD boxes."""
+
+    plan: str
+    sig: str
+    id: str
+    target: str
+    command: str
+    ticks: int
+    held: int
+    sole: int
+    drills: int
+
+
+@dataclasses.dataclass(frozen=True)
 class Model:
     rows: tuple[Row, ...]
     clusters: tuple[Cluster, ...]
@@ -323,6 +339,7 @@ class Model:
     state_sig: str
     free: tuple[str, ...] = ()
     staffing_error: str = ""
+    leverage: tuple[Lever, ...] = ()
 
     def row(self, plan: str, sig: str) -> Row:
         """The row of (plan, sig); `plan` may be the rel path or the basename. KeyError when the box is not open."""
@@ -632,6 +649,7 @@ class _Compiler:
             "lease": str(bind.get("lease") or ""),
             "commits": int(bind.get("commits") or 0),
             "landed": tuple(str(s) for s in bind.get("landed") or ()),
+            "lease_status": str(bind.get("status") or ""),
             "owns": box.owns,
             "files": named_files(box.block),
         }
@@ -1318,13 +1336,20 @@ def _targets(rows, items, session, now, live_ids, resolve=None) -> dict[str, dic
             if can:
                 needs[r.needs] = needs.get(r.needs, 0) + 1
             queue.append((r.order if can else len(ORDER_NAMES) - 1, r))
+        # The VM fleet check counts as startable (operator ruling ASKED:2026-12-17T05:50Z): a free VMCHECK-SUITE box is settled by the VERIFIED receipt the vm lane writes, so it raises the vm demand; it stays out of the LIVE-VM queue, listed under its own heading.
+        suite = [r for r in rows if r.cls == VMCHECK_SUITE] if target == "vm" else []
+        owed = 0
+        for r in suite:
+            if not r.blockers and W.startable_for("vm", r.needs, None):
+                needs[r.needs] = needs.get(r.needs, 0) + 1
+                owed += 1
+        # Production is counted like every other live target (operator ruling ASKED:2026-12-17T05:50Z, after ASKED:2026-12-08T05:52Z allowed every target): no held-by-default state.
         state, note = status.get(target, ("unstaffed", ""))
-        if target == "prod" and state in ("unstaffed", "released"):
-            state, note = "held", W.PROD_HELD_DEFAULT
         out[target] = {
-            "total": len(mine),
+            "total": len(mine) + len(suite),
             "startable": sum(needs.values()),
             "needs": dict(sorted(needs.items())),
+            "vmcheck": owed,
             "state": state,
             "note": note,
             "queue": [(o, r.plan, r.sig) for o, r in sorted(queue, key=lambda q: q[0])],
@@ -1332,8 +1357,233 @@ def _targets(rows, items, session, now, live_ids, resolve=None) -> dict[str, dic
     return out
 
 
-def state_signature(rows, clusters, held, targets, seeds, unjudged, on_hold=None) -> str:
-    """The deterministic signature of a compiled state (module docstring, THE STATE SIGNATURE). `on_hold` ({cluster id: note}, `wl_writersnow.held_cluster_ids`) enters it only when a cluster is held, so a state with no cluster hold signs as it did before cluster holds existed."""
+# ---- the leverage and the small pieces ---------------------------------------------
+#
+# THE LEVERAGE AND THE SMALL PIECES (operator ruling ASKED:2026-12-17T05:50Z, "Rankings + VM fleet staffing"). A round with no startable cluster still has work: the live runs whose result releases held code, and the mechanical pieces the lead closes in minutes. Both are filters over what the compiler already holds. The reverse graph is built from `Row.blockers`: a blocker naming a box (its sig set) is an edge from that box to the row it holds. A root is any box that is not HELD; walking down from a root through HELD rows reaches the HELD boxes its run releases and the live boxes waiting on it. `## Proof leverage` ranks the free live roots by the HELD boxes they release, then by the HELD boxes they alone hold, then by the waiting live boxes and the boxes the same command ticks; `## Small pieces` lists seven buckets (SMALL_BUCKETS), each with its count and top items.
+
+LEVERAGE_TOP = 10
+PIECES_TOP = 8
+# The why `wl_plandeps.Graph.task_verdict` gives a box ticked by hand with no `(ticked)` evidence line, carried into the blocker by `_Compiler.blockers`.
+TICKED_NO_EVIDENCE = "ticked without"
+_BACKTICK_RE = re.compile(r"`([^`\n]+)`")
+# A backticked span that reads as a whole shell command (env assignments first, then a program or a shell keyword), not a word or a path quoted in the Accept prose (`privateKey`, `/v1/status`).
+SHELL_COMMAND_RE = re.compile(
+    r"^(?:[A-Z_][A-Z0-9_]*=\S*\s+)*"
+    r"(?:\./\S+|sudo|npm|npx|node|python3?|bash|sh|curl|uv|go|git|gh|rdc|make|pytest|for|test)\s+\S"
+)
+# A note whose unblocker is the operator (`wl_planbox.note_line`: `[unblocker operator, free]`).
+OPERATOR_UNBLOCKER_RE = re.compile(r"\[unblocker operator\b")
+SMALL_BUCKETS = (
+    ("a", "ticked boxes owed their `(ticked)` evidence line that still hold others"),
+    ("b", "parser holds: a blocker ref names no box of its plan"),
+    ("c", "landed or present, the lead runs the accept and ticks (by dependents)"),
+    ("d", "held only behind finished leases: landing them closes the hold"),
+    ("e", "free lead boxes whose note names no operator (by dependents)"),
+    ("f", "lead boxes whose note says `unblocker operator`: move them to the batched ask"),
+    ("g", "free hand drills with a single-command accept, per target"),
+)
+
+
+def _key(plan: str, sig: str) -> tuple[str, str]:
+    return (plan.rsplit("/", 1)[-1], sig)
+
+
+def accept_commands(block: str) -> list[str]:
+    """Every backticked command of the box's Accept lines, in order."""
+    out = []
+    for line in ACCEPT_RE.findall(block or ""):
+        out.extend(c.strip() for c in _BACKTICK_RE.findall(line) if c.strip())
+    return out
+
+
+def _single_command(block: str) -> str:
+    """The one command of a box whose Accept lines carry exactly one backticked span and that span reads as a whole shell command (SHELL_COMMAND_RE); "" otherwise."""
+    cmds = accept_commands(block)
+    return cmds[0] if len(cmds) == 1 and SHELL_COMMAND_RE.match(cmds[0]) else ""
+
+
+def accept_command(block: str) -> str:
+    """The command a box's first Accept names: its first backticked span, else the Accept text clipped, else ""."""
+    cmds = accept_commands(block)
+    if cmds:
+        return cmds[0]
+    m = ACCEPT_RE.search(block or "")
+    return _one_line(m.group(1), 80) if m and m.group(1).strip() else ""
+
+
+def _free(row: Row) -> bool:
+    return row.needs_met and not row.blockers
+
+
+def row_target(row: Row) -> str:
+    """The target a live run of `row` happens on: its LIVE target, the target a HAND-DRILL names, `vm` for a VMCHECK-SUITE box; "" for any other row."""
+    if row.target:
+        return row.target
+    if row.drill_on:
+        return row.drill_on
+    return "vm" if row.cls == VMCHECK_SUITE else ""
+
+
+def dependents(rows) -> dict[tuple[str, str], list[Row]]:
+    """{(plan basename, sig): the rows one of whose blockers names that box}: the reverse graph of `Row.blockers`."""
+    out: dict[tuple[str, str], list[Row]] = {}
+    for r in rows:
+        for b in r.blockers:
+            if b.sig:
+                out.setdefault(_key(b.plan or r.plan, b.sig), []).append(r)
+    return out
+
+
+def walk_down(key, children) -> tuple[list[Row], list[Row]]:
+    """(HELD rows, live rows) reached from `key` down the reverse graph, through HELD rows only: what a run of `key` releases, and the live boxes that then wait on nothing it holds."""
+    held: list[Row] = []
+    drills: list[Row] = []
+    seen = {key}
+    stack = [key]
+    while stack:
+        for c in children.get(stack.pop(), ()):
+            ck = _key(c.plan, c.sig)
+            if ck in seen:
+                continue
+            seen.add(ck)
+            if c.cls == HELD:
+                held.append(c)
+                stack.append(ck)
+            elif c.cls in LIVE_RUN_CLASSES:
+                drills.append(c)
+    return held, drills
+
+
+def held_roots(rows) -> dict[tuple[str, str], frozenset[tuple[str, str]]]:
+    """{HELD row key: the keys of the non-HELD boxes it waits on up HELD chains}; a blocker that names no box adds no root, a cycle adds nothing."""
+    by_key = {_key(r.plan, r.sig): r for r in rows}
+    memo: dict[tuple[str, str], frozenset[tuple[str, str]]] = {}
+
+    def roots(k, trail) -> frozenset[tuple[str, str]]:
+        r = by_key.get(k)
+        if r is None or r.cls != HELD:
+            return frozenset({k})
+        if k in memo:
+            return memo[k]
+        if k in trail:
+            return frozenset()
+        got: set[tuple[str, str]] = set()
+        for b in r.blockers:
+            if b.sig:
+                got |= roots(_key(b.plan or r.plan, b.sig), trail | {k})
+        memo[k] = frozenset(got)
+        return memo[k]
+
+    return {k: roots(k, frozenset()) for k, r in by_key.items() if r.cls == HELD}
+
+
+def proof_leverage(rows, top=LEVERAGE_TOP) -> tuple[Lever, ...]:
+    """The free live roots (a LIVE, VMCHECK-SUITE or HAND-DRILL row with its needs met and no blocker) ranked by `held`, `sole`, `drills` and `ticks` (`Lever`), the first `top` of them."""
+    rows = list(rows)
+    children = dependents(rows)
+    sole: dict[tuple[str, str], int] = {}
+    for got in held_roots(rows).values():
+        if len(got) == 1:
+            (only,) = got
+            sole[only] = sole.get(only, 0) + 1
+    commands: dict[str, int] = {}
+    for r in rows:
+        cmd = accept_command(r.block) if r.cls in LIVE_RUN_CLASSES else ""
+        if cmd:
+            commands[cmd] = commands.get(cmd, 0) + 1
+    out = []
+    for r in rows:
+        if r.cls not in LIVE_RUN_CLASSES or not _free(r):
+            continue
+        k = _key(r.plan, r.sig)
+        held, drills = walk_down(k, children)
+        cmd = accept_command(r.block)
+        out.append(
+            Lever(
+                r.plan,
+                r.sig,
+                r.id,
+                row_target(r) or "-",
+                cmd or "-",
+                commands.get(cmd, 1) if cmd else 1,
+                len(held),
+                sole.get(k, 0),
+                len(drills),
+            )
+        )
+    out.sort(key=lambda lv: (-lv.held, -lv.sole, -lv.drills, -lv.ticks, lv.plan, lv.sig))
+    return tuple(out[:top])
+
+
+def drill_bundles(rows) -> dict[str, dict[str, int]]:
+    """{target: {needs: count}} of the live boxes no blocker holds, per target (`row_target`), the bundle a runner of that target takes in one go."""
+    out: dict[str, dict[str, int]] = {}
+    for r in rows:
+        target = row_target(r) if r.cls in LIVE_RUN_CLASSES else ""
+        if target and not r.blockers:
+            needs = out.setdefault(target, {})
+            needs[r.needs] = needs.get(r.needs, 0) + 1
+    return {t: dict(sorted(out[t].items())) for t in TARGETS if t in out}
+
+
+def small_pieces(rows) -> dict[str, list[tuple[Any, str]]]:
+    """{bucket letter: [(row or Blocker, why it is small)]} for the seven SMALL_BUCKETS, each ranked as its title says. Bucket a carries the blocker (the ticked box is not an open row); every other bucket carries the row."""
+    rows = list(rows)
+    children = dependents(rows)
+    by_key = {_key(r.plan, r.sig): r for r in rows}
+
+    def reach(r) -> int:
+        held, drills = walk_down(_key(r.plan, r.sig), children)
+        return len(children.get(_key(r.plan, r.sig), ())) + len(held) + len(drills)
+
+    out: dict[str, list[tuple[Any, str]]] = {k: [] for k, _t in SMALL_BUCKETS}
+    owed: dict[tuple[str, str], tuple[Blocker, list[str]]] = {}
+    for r in rows:
+        for b in r.blockers:
+            if b.sig and TICKED_NO_EVIDENCE in b.why:
+                entry = owed.setdefault(_key(b.plan or r.plan, b.sig), (b, []))
+                entry[1].append(r.id or r.sig)
+            if not b.sig and b.why.startswith("missing"):
+                out["b"].append(
+                    (
+                        r,
+                        "the ref `%s` names no box (closest: %s)"
+                        % (b.ref, _one_line(b.why.removeprefix("missing:").strip(), 80)),
+                    )
+                )
+    for b, held in sorted(owed.values(), key=lambda e: (-len(e[1]), e[0].plan, e[0].sig)):
+        out["a"].append((b, "ticked with no evidence line; holds %s" % ", ".join(held[:5])))
+    ranked = []
+    for r in rows:
+        if r.cls in (LANDED_UNTICKED, PRESENT):
+            n = reach(r)
+            ranked.append(("c", n, r, "%s; %d box(es) wait on it" % (r.cls, n)))
+        elif r.cls == CODE_LEAD and OPERATOR_UNBLOCKER_RE.search(r.note):
+            ranked.append(("f", 0, r, "the note's unblocker is the operator"))
+        elif r.cls == CODE_LEAD and _free(r) and "operator" not in r.note.lower():
+            n = reach(r)
+            ranked.append(("e", n, r, "a lead step; %d box(es) wait on it" % n))
+        elif r.cls == HAND_DRILL and _free(r) and _single_command(r.block):
+            ranked.append(
+                ("g", 0, r, "on %s: `%s`" % (r.drill_on or "?", _single_command(r.block)))
+            )
+    ranked.sort(key=lambda q: (q[0], -q[1], q[2].drill_on, q[2].plan, q[2].sig))
+    for bucket, _n, r, why in ranked:
+        out[bucket].append((r, why))
+    for k, got in held_roots(rows).items():
+        leases = [by_key.get(g) for g in got]
+        if got and all(
+            lr is not None and lr.cls == IN_LEASE and lr.lease_status == "finished" for lr in leases
+        ):
+            names = sorted({lr.lease or "?" for lr in leases if lr is not None})
+            out["d"].append((by_key[k], "land lease %s" % ", ".join(names)))
+    return out
+
+
+def state_signature(
+    rows, clusters, held, targets, seeds, unjudged, on_hold=None, leverage=None
+) -> str:
+    """The deterministic signature of a compiled state (module docstring, THE STATE SIGNATURE). `on_hold` ({cluster id: note}, `wl_writersnow.held_cluster_ids`) enters it only when a cluster is held, so a state with no cluster hold signs as it did before cluster holds existed. `leverage` (the `proof_leverage` top) enters it, in rank order, whenever it is not empty, so a change in the top is a moved queue."""
     body = {
         "rows": sorted(
             [
@@ -1356,6 +1606,11 @@ def state_signature(rows, clusters, held, targets, seeds, unjudged, on_hold=None
     }
     if on_hold:
         body["on_hold"] = sorted(on_hold)
+    if leverage:
+        body["leverage"] = [
+            [lv.plan.rsplit("/", 1)[-1], lv.sig, lv.ticks, lv.held, lv.sole, lv.drills]
+            for lv in leverage
+        ]
     blob = json.dumps(body, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -1443,6 +1698,7 @@ def compile_survey(
     totals: dict[str, int] = {}
     for r in rows:
         totals[r.cls] = totals.get(r.cls, 0) + 1
+    leverage = proof_leverage(rows)
     # Staffed: a sig a `[>]` item leased to a live agent names, or one an IN-FLIGHT binding holds; an open note or a shell lease never staffs (operator ruling #48709b8c, F1).
     # A read that raises staffs nothing through its source and is named in `staffing_error`, the rule `wl_writersnow.capacity` applies: the compile never aborts on it and a cluster it would have staffed is offered as free.
     staffing: dict[str, str] = {}
@@ -1480,9 +1736,12 @@ def compile_survey(
         unsure=unsure,
         totals={c: totals[c] for c in CLASSES if c in totals},
         quiet=not free and not unstaffed and not unjudged,
-        state_sig=state_signature(rows, clusters, held, targets, seed_rows, unjudged, on_hold),
+        state_sig=state_signature(
+            rows, clusters, held, targets, seed_rows, unjudged, on_hold, leverage
+        ),
         free=free,
         staffing_error=staffing.get("staffing_error", ""),
+        leverage=leverage,
     )
 
 
@@ -1574,6 +1833,8 @@ def render(model: Model, armed_dir: str | None = None) -> str:
     for target in TARGETS:
         t = model.targets[target]
         needs = ", ".join("%s %d" % kv for kv in t["needs"].items()) or "none startable"
+        if t.get("vmcheck"):
+            needs += "; %d owed to the vm:check receipt" % t["vmcheck"]
         state = t["state"] if not t["note"] else "%s: %s" % (t["state"], t["note"])
         add(
             "| %s | %d of %d (%s) | %s |"
@@ -1605,6 +1866,8 @@ def render(model: Model, armed_dir: str | None = None) -> str:
         add("| %s | %d |" % (cls, n))
     add("| total | %d |" % len(model.rows))
     add("")
+    _render_leverage(model, add)
+    _render_pieces(model, add)
     _render_code(model, add)
     _render_live(model, add)
     for title, cls in (("GITHUB", GITHUB), ("TIME", TIME)):
@@ -1665,6 +1928,56 @@ def render(model: Model, armed_dir: str | None = None) -> str:
         add("No box is held behind another box.")
     add("")
     return "\n".join(out)
+
+
+def _render_leverage(model: Model, add) -> None:
+    add("## Proof leverage")
+    add("")
+    add(
+        "The free live runs ranked by the HELD boxes their result releases (THE LEVERAGE AND THE "
+        "SMALL PIECES); with no startable cluster the lead staffs the top rows. A bundle row counts "
+        "a target's live boxes no blocker holds, by need."
+    )
+    add("")
+    add("| root | target | command | ticks directly | HELD released | sole-root HELD |")
+    add("|---|---|---|---|---|---|")
+    for lv in model.leverage:
+        cmd = _sigless(_one_line(lv.command, 100))
+        add(
+            "| %s | %s | `%s` | %d | %d | %d |"
+            % (_label(lv.plan, lv.sig, lv.id), lv.target, cmd, lv.ticks, lv.held, lv.sole)
+        )
+    for target, needs in drill_bundles(model.rows).items():
+        counts = ", ".join("%s %d" % kv for kv in needs.items())
+        add(
+            "| bundle | %s | %d free drills (%s) | - | - | - |"
+            % (target, sum(needs.values()), counts)
+        )
+    add("")
+
+
+def _piece_label(item) -> str:
+    return _label(item.plan, item.sig, item.id)
+
+
+def _render_pieces(model: Model, add) -> None:
+    add("## Small pieces")
+    add("")
+    add(
+        "Mechanical pieces the lead closes in minutes, each bucket a filter over the compiled rows; "
+        "with no startable cluster the lead works them top-down."
+    )
+    add("")
+    pieces = small_pieces(model.rows)
+    for letter, title in SMALL_BUCKETS:
+        got = pieces[letter]
+        add("### (%s) %s (%d)" % (letter, title, len(got)))
+        add("")
+        for item, why in got[:PIECES_TOP]:
+            add("- %s: %s" % (_piece_label(item), _one_line(why, 160)))
+        if len(got) > PIECES_TOP:
+            add("- and %d more" % (len(got) - PIECES_TOP))
+        add("")
 
 
 def _render_code(model: Model, add) -> None:
@@ -1757,7 +2070,7 @@ def _render_live(model: Model, add) -> None:
     add("")
     for target in ("vm", "bench", "hostinger", "prod"):
         t = model.targets[target]
-        add("### %s (%d boxes)" % (live_class(target), t["total"]))
+        add("### %s (%d boxes)" % (live_class(target), len(t["queue"])))
         add("")
         step = 0
         for order, name in enumerate(ORDER_NAMES):

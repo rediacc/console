@@ -1935,13 +1935,13 @@ def hold_cap(items, resolve=None):
 LEASE_HOLD = "runner-hold:bench until:lease:320 -- the deploy rides lease 320"
 
 
-def test_a_released_prod_hold_stays_held_by_default() -> None:
-    """Review dd42fab1.1: a `runner-hold:prod` whose clauses all hold reads as released, which is no production authorization."""
+def test_a_released_prod_hold_reads_released_like_any_target() -> None:
+    """All of production (operator ruling ASKED:2026-12-17T05:50Z): a `runner-hold:prod` whose clauses all hold reads as released, as on every other target; prod has no held-by-default state."""
     items = [hold("h1", "runner-hold:prod until:lease:320 -- the release rides lease 320", 300)]
     cap = hold_cap(items, answers({("lease", "320"): True}))
     prod = next(t for t in cap["targets"] if t["target"] == "prod")
-    assert (prod["state"], prod["note"]) == ("held", WN.PROD_HELD_DEFAULT)
-    assert all(t["target"] != "prod" for t in WN.unstaffed(cap))
+    assert prod["state"] == "released"
+    assert "until lease:320 landed, hold released" in prod["note"]
 
 
 def test_a_hold_whose_lease_landed_is_released_and_the_target_is_unstaffed() -> None:
@@ -1964,21 +1964,30 @@ def prod_cap(items, resolve=None):
     return {"targets": targets, "free": [], "round": "r1", "survey": "/tmp/s.md", "who": ME8}
 
 
-def test_a_released_prod_hold_stays_held_by_default_and_orders_no_prod_cycle() -> None:
-    """Review dd42fab1.1: a released `runner-hold:prod` must not order a production proof cycle; only a `runner:prod` item staffs it."""
+def test_a_released_prod_hold_orders_the_prod_cycle() -> None:
+    """All of production (operator ruling ASKED:2026-12-17T05:50Z): a released `runner-hold:prod` frees production's startable boxes like any target's, so the staffing order names prod."""
     items = [hold("h1", PROD_HOLD, 300)]
     cap = prod_cap(items, answers({("lease", "320"): True}))
     row = {t["target"]: t for t in cap["targets"]}["prod"]
+    assert row["state"] == "released"
+    assert "prod" in [t["target"] for t in WN.unstaffed(cap)]
+
+
+def test_control_a_standing_prod_hold_still_holds_production() -> None:
+    """Silent control: a prod hold whose lease has not landed holds production, as on every target."""
+    items = [hold("h1", LEASE_HOLD, 300), hold("h2", PROD_HOLD, 300)]
+    cap = prod_cap(items, answers({("lease", "320"): False}))
+    row = {t["target"]: t for t in cap["targets"]}["prod"]
     assert row["state"] == "held"
-    assert row["note"] == WN.PROD_HELD_DEFAULT
     assert "prod" not in [t["target"] for t in WN.unstaffed(cap)]
 
 
-def test_control_a_released_bench_hold_still_orders_its_cycle_beside_the_prod_one() -> None:
-    """Silent control: the same release on a non-prod target is still unstaffed."""
-    items = [hold("h1", LEASE_HOLD, 300), hold("h2", PROD_HOLD, 300)]
-    cap = prod_cap(items, answers({("lease", "320"): True}))
-    assert [t["target"] for t in WN.unstaffed(cap)] == ["bench", "vm"]
+def test_a_prod_target_with_no_item_is_unstaffed() -> None:
+    """With no runner or hold item, startable production boxes leave prod unstaffed: no held-by-default."""
+    cap = prod_cap([])
+    row = {t["target"]: t for t in cap["targets"]}["prod"]
+    assert (row["state"], row["note"], row["startable"]) == ("unstaffed", "", 2)
+    assert "prod" in [t["target"] for t in WN.unstaffed(cap)]
 
 
 def test_control_a_hold_whose_lease_has_not_landed_still_holds_at_300_minutes() -> None:

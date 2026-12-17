@@ -7,7 +7,7 @@ THE CHECK. A hold is STARVING when all three hold:
   2. its release condition is not moving: some clause it waits on is neither met nor being worked. An `item:<id>` clause moves while the item is leased (`[>]`) to a live worker; a `lease:<id>` clause while the lease has a pending or running land queue entry or its recorded agent is live (a lease the land queue lists as deferred is not moving, and the text names its entry and deferral reason, never "no land queue entry": on 2026-12-08 that wording read as three deferred leases, 1067, 1081 and 1093, gone from the queue, and they were queued again by hand; when the deferred listing does not read, the text says so instead of claiming no entry); a `box:<plan>#<sig8>` clause while a live `[>]` item names the sig or a queued or live lease records the box; a `commit:<sha>` clause while any land queue entry is pending or running; an `operator` clause never (only an answer releases it, and asking is /unblock's job).
   A `./run.sh worktree hold` on a lease moves, whatever its clauses say, while the lease took a commit past its cut point in the last ACTIVITY_MIN minutes or a `/side-start` claim with a live tmux window holds it (`lease_moving`): on 2026-12-13 lease 1566 was called starving `until item:974003bf` while a side session committed into it several times within the hour (worklist #30768519). A clause that does not read is not moving, and the text says why. A prose hold (no `until:`) has no checkable condition and is not moving. A lease hold the land tail marked `needs-decision` is not moving;
   3. the work it holds is startable: a live target's startable box count in the newest writers-now survey (`wl_writersnow.capacity` facts, `targets`), a held cluster's unticked sigs (`held_out`, the free clusters `capacity` set aside for a standing hold), or a held lease's recorded boxes (its commits past the cut point when it records none). An unread capacity model never stands the check down: the hold is reported with its work as unknown and the reason.
-`prod` is never judged: production is held by default (`wl_writersnow.PROD_HELD_DEFAULT`), so releasing a hold there frees nothing. A `never` lease hold (a superseded copy) is never judged either.
+Production is judged like every target (operator ruling ASKED:2026-12-17T05:50Z: it has no held-by-default state, so a hold there holds startable work as any hold does). A `never` lease hold (a superseded copy) is never judged either.
 
 A target held by several items starves only when every hold on it starves: one hold that moves keeps the target held.
 
@@ -39,8 +39,8 @@ UNBLOCK_WINDOW_MIN = 20
 MARKER_REL = "agent/ledgers/unblock-runs.jsonl"
 # The shortest prefix on which a marker row's `me` and the session must agree.
 ME_PREFIX_MIN = 8
-# The targets a starving hold is never judged on (production is held by default).
-UNJUDGED_TARGETS = ("prod",)
+# The targets a starving hold is never judged on: none since production lost its held-by-default state (operator ruling ASKED:2026-12-17T05:50Z).
+UNJUDGED_TARGETS: tuple[str, ...] = ()
 OPERATOR_CLAUSE = "operator"
 HOLD_KIND_RUNNER = "runner-hold"
 HOLD_KIND_LEASE = "lease-hold"

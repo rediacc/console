@@ -224,14 +224,15 @@ def _vm_model(root, **kw):
     return _compile(root, **kw), sigs
 
 
-def test_a_vmcheck_accept_is_owed_to_the_receipt_and_raises_no_runner_demand(root):
-    """The proof cycle collects only `Accept: live-proof <target> <check>` lines, and `vm` is the lane that writes the vm:check receipt, not a recorder target: a box whose accept is `npm run vm:check` is owed to that receipt, never to a VM runner (worklist #e1ff7b2e)."""
+def test_a_vmcheck_accept_is_owed_to_the_receipt_and_counts_toward_the_vm_lane(root):
+    """The proof cycle collects only `Accept: live-proof <target> <check>` lines, and `vm` is the lane that writes the vm:check receipt, not a recorder target: a box whose accept is `npm run vm:check` is owed to that receipt and stays out of the LIVE-VM queue (worklist #e1ff7b2e), while the compiled `## Staffing` table counts it under vm (operator ruling ASKED:2026-12-17T05:50Z); the section 1 fallback still raises no demand for it."""
     model, sigs = _vm_model(root)
     row = _row(model, "V2", sigs)
     assert row.cls == "VMCHECK-SUITE", row
     assert row.target == ""
     queued = {s for _o, _p, s in model.targets["vm"]["queue"]}
     assert sigs["V2"] not in queued
+    assert model.targets["vm"]["vmcheck"] >= 1
     rows = WN.survey_rows(S.render(model))
     assert rows[sigs["V2"]][0] == "VMCHECK-SUITE"
     assert rows[sigs["V2"]][0] in WN.NOT_WRITER_GROUPS
@@ -531,7 +532,9 @@ def test_survey_rows_reads_the_groups_and_the_staffing_counts(root):
     table = WN.staffing_table(text)
     assert table == {t: model.targets[t]["startable"] for t in WN.LIVE_TARGETS}
     assert table["bench"] == 1
-    assert table["vm"] == 1
+    # L5 (LIVE-VM) and L3 (VMCHECK-SUITE, its verified-vmcheck need met by the vm lane itself): the VM fleet check counts as startable (operator ruling ASKED:2026-12-17T05:50Z).
+    assert table["vm"] == 2
+    assert model.targets["vm"]["vmcheck"] == 1
 
 
 def test_held_clusters_and_the_armed_table_read_back(root):
@@ -1345,3 +1348,122 @@ def test_a_vm_live_proof_box_is_live_vm_only_when_its_plan_declares_vm(tmp_path)
     assert by_id["U1"].cls == "HAND-DRILL", by_id["U1"]
     assert {(r.plan, r.sig) for r in model.rows if r.cls == "LIVE-VM"} == collected
     assert len(collected) == 1
+
+
+# ---- proof leverage, small pieces, the vm:check lane and production (operator ruling ASKED:2026-12-17T05:50Z) ----
+
+LEVER_BOXES = {
+    "Z1": "- [ ] Z1 [bench] the account answers the tenant probe on bench\n"
+    "  - Accept: `live-proof bench account-health` reads VERIFIED\n",
+    "Z2": "- [ ] Z2 [writer] the first reader in `docs/fx/z2.py`. Depends on: Z1\n",
+    "Z3": "- [ ] Z3 [writer] the second reader in `docs/fx/z3.py`. Depends on: Z1\n",
+    "Z4": "- [ ] Z4 [writer] the third reader in `docs/fx/z4.py`. Depends on: Z3\n",
+    "Z5": "- [ ] Z5 [writer] the parser-held reader in `docs/fx/z5.py`. Depends on: QQ9\n",
+}
+
+
+def _lever_model(root, **kw):
+    sigs = _rewrite(root, {**BOXES, **LEVER_BOXES})
+    return _compile(root, **kw), sigs
+
+
+def _section_of(text, head):
+    return text.split("## %s" % head, 1)[1].split("\n## ", 1)[0]
+
+
+def test_a_root_holding_several_held_boxes_ranks_first_in_proof_leverage(root):
+    """Z1 is a free bench run that three writer boxes wait on (Z2 and Z3 directly, Z4 through Z3); L2 holds only W9. Z1 ranks first, with every one of the three held boxes released by it alone."""
+    model, sigs = _lever_model(root)
+    assert {_row(model, b, sigs).cls for b in ("Z2", "Z3", "Z4")} == {"HELD"}
+    top = model.leverage[0]
+    assert (top.sig, top.id, top.target) == (sigs["Z1"], "Z1", "bench"), model.leverage
+    assert (top.held, top.sole) == (3, 3)
+    assert top.command == "live-proof bench account-health"
+    l2 = next(lv for lv in model.leverage if lv.id == "L2")
+    assert (l2.held, l2.sole) == (1, 1)
+    body = _section_of(S.render(model), "Proof leverage")
+    lines = [ln for ln in body.splitlines() if ln.startswith("| ") and "---" not in ln]
+    assert lines[0].startswith("| root | target | command |")
+    assert lines[1].startswith(
+        "| fx#%s Z1 | bench | `live-proof bench account-health` |" % sigs["Z1"]
+    )
+    assert any(ln.startswith("| bundle | bench |") for ln in lines)
+
+
+def test_the_leverage_top_moves_the_state_sig(root):
+    model, _sigs = _lever_model(root)
+    rows, clusters, held = list(model.rows), list(model.clusters), list(model.held)
+    plain = S.state_signature(rows, clusters, held, model.targets, model.seeds, [])
+    with_top = S.state_signature(
+        rows, clusters, held, model.targets, model.seeds, [], leverage=model.leverage
+    )
+    swapped = S.state_signature(
+        rows, clusters, held, model.targets, model.seeds, [], leverage=model.leverage[1:]
+    )
+    assert len({plain, with_top, swapped}) == 3
+
+
+def test_a_parser_hold_lands_in_small_pieces(root):
+    model, sigs = _lever_model(root)
+    z5 = _row(model, "Z5", sigs)
+    assert any(not b.sig and b.why.startswith("missing") for b in z5.blockers), z5
+    pieces = S.small_pieces(model.rows)
+    assert [(r.sig, r.id) for r, _why in pieces["b"]] == [(sigs["Z5"], "Z5")]
+    body = _section_of(S.render(model), "Small pieces")
+    part = body.split("### (b)", 1)[1].split("###", 1)[0]
+    assert "(1)" in part.splitlines()[0]
+    assert "fx#%s Z5" % sigs["Z5"] in part
+    assert "QQ9" in part
+
+
+def test_a_landed_box_with_dependents_is_a_small_piece(root):
+    model = _compile(root)
+    landed = [r.id for r, _why in S.small_pieces(model.rows)["c"]]
+    # W2 is landed and unticked and W4 waits on it; W8 is landed with no dependent.
+    assert set(landed) == {"W2", "W8"}, landed
+
+
+def test_a_free_vmcheck_suite_box_makes_the_vm_fleet_startable(root):
+    """The VM fleet check counts as startable: a free VMCHECK-SUITE box raises the vm demand, so the Stop hook staffs the vm lane that writes the receipt."""
+    sigs = _rewrite(root, {"V2": VM_BOXES["V2"]})
+    model = _compile(root, bindings={})
+    assert _row(model, "V2", sigs).cls == "VMCHECK-SUITE"
+    assert model.targets["vm"]["startable"] == 1
+    assert not model.quiet
+    text = S.render(model)
+    rows = WN.live_targets(text, set(), [], ME, NOW, resolve=_lease(False))
+    assert "vm" in [t["target"] for t in WN.unstaffed({"targets": rows})]
+
+
+def test_a_prod_box_is_startable_without_a_runner_item(root):
+    """All of production (ruling ASKED:2026-12-17T05:50Z): production is counted like every other live target, so a startable prod box with no `runner:prod` item leaves prod unstaffed, not held by default."""
+    box = {
+        "P1": "- [ ] P1 [prod] the production receipt of the fixture plan\n"
+        "  - Accept: `live-proof prod account-health`\n"
+    }
+    sigs = _rewrite(root, box)
+    model = _compile(root, bindings={})
+    row = _row(model, "P1", sigs)
+    assert row.cls == "LIVE-PROD", row
+    assert model.targets["prod"]["startable"] == 1
+    assert model.targets["prod"]["state"] == "unstaffed"
+    text = S.render(model)
+    rows = WN.live_targets(text, set(), [], ME, NOW, resolve=_lease(False))
+    prod = next(t for t in rows if t["target"] == "prod")
+    assert (prod["state"], prod["startable"]) == ("unstaffed", 1)
+    assert "prod" in [t["target"] for t in WN.unstaffed({"targets": rows})]
+
+
+def test_a_free_single_command_hand_drill_is_a_small_piece_and_a_quoted_word_is_not(root):
+    boxes = {
+        **TARGET_BOXES,
+        "B6": "- [ ] B6 [bench] the key is rotated on bench\n"
+        "  - Accept: the `privateKey` field reads the new value\n",
+    }
+    sigs = _rewrite(root, {**BOXES, **boxes})
+    model = _compile(root)
+    assert _row(model, "B6", sigs).cls == "HAND-DRILL"
+    drills = {r.id: why for r, why in S.small_pieces(model.rows)["g"]}
+    assert drills["B1"] == "on bench: `./rdc.sh --config eu-bench license renew`"
+    assert drills["B2"].startswith("on hostinger: `bash ")
+    assert "B6" not in drills

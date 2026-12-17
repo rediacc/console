@@ -83,7 +83,7 @@ def cap_dict(bench=120, vm=0, cluster_sigs=("h1h1h1h1",)):
                 "startable": 3,
                 "needs": {},
                 "state": "held",
-                "note": W.PROD_HELD_DEFAULT,
+                "note": "#h9: x",
             },
         ],
         "free": [],
@@ -191,9 +191,10 @@ def test_control_a_closed_item_releases_the_hold_and_nothing_starves(tmp_path) -
     assert run(tmp_path, items)["starved"] == []
 
 
-def test_prod_is_never_judged(tmp_path) -> None:
+def test_a_prod_hold_is_judged_like_any_target(tmp_path) -> None:
+    """Production has no held-by-default state (operator ruling ASKED:2026-12-17T05:50Z), so a standing prod hold over startable prod boxes starves like a bench one."""
     items = [hold_item("h9", "prod", 540), waited()]
-    assert run(tmp_path, items)["starved"] == []
+    assert [h["id"] for h in run(tmp_path, items)["starved"]] == ["h9"]
 
 
 def test_a_peer_sessions_hold_is_not_this_sessions(tmp_path) -> None:

@@ -682,7 +682,7 @@ LIVE_SURVEY = """# survey
 | f3f3f3f3 | B1 [live] bench | LIVE-BENCH | bench-deploy | x |
 | f4f4f4f4 | H1 [live] hostinger | LIVE-HOSTINGER | verified-vmcheck | x |
 | f5f5f5f5 | H2 [live] hostinger after push | LIVE-HOSTINGER | pushed-head | x |
-| f6f6f6f6 | P1 [live] prod | LIVE-PROD | none | x |
+| f6f6f6f6 | P1 [live] prod after push | LIVE-PROD | pushed-head | x |
 | f8f8f8f8 | P2 [live] prod on bench | LIVE-PROD | bench-deploy | x |
 
 ## 4. CODE boxes clustered by shared files
@@ -770,7 +770,7 @@ def staffing_cases(tmp):
             "bench": (1, "unstaffed"),
             "hostinger": (0, "unstaffed"),
             "vm": (2, "unstaffed"),
-            "prod": (1, "held"),
+            "prod": (0, "unstaffed"),
         },
     )
     rows = W.survey_rows(LIVE_SURVEY)
@@ -793,9 +793,9 @@ def staffing_cases(tmp):
         (1, "unstaffed"),
     )
     check(
-        "prod is held by default, with the reason",
-        [t["note"] for t in got["targets"] if t["target"] == "prod"],
-        [W.PROD_HELD_DEFAULT],
+        "prod is counted like every target, with no held-by-default (ruling ASKED:2026-12-17T05:50Z)",
+        [(t["state"], t["note"]) for t in got["targets"] if t["target"] == "prod"],
+        [("unstaffed", "")],
     )
     # Unstaffed live target: STAFF, not a new survey, over an exhausted survey and over the clock.
     check(
@@ -811,10 +811,16 @@ def staffing_cases(tmp):
             "  - vm: 2 startable box(es) (1 needs none, 1 needs verified-vmcheck); brief from the survey's section 5 `LIVE-VM` list",
         ],
     )
+    prod_free = LIVE_SURVEY.replace("| LIVE-PROD | pushed-head |", "| LIVE-PROD | none |")
+    others_staffed = (runner("vm", "11", 1), runner("bench", "12", 1))
     check(
-        "the order names prod's hold",
-        "prod held (1 startable, held by default" in fields["others"],
-        True,
+        "a startable prod box with no item orders the prod runner like any target (ruling ASKED:2026-12-17T05:50Z)",
+        W.staff_fields(live_cap(tmp, items=others_staffed, text=prod_free), ME[:8])[
+            "rows"
+        ].splitlines(),
+        [
+            "  - prod: 1 startable box(es) (1 needs none); brief from the survey's section 5 `LIVE-PROD` list"
+        ],
     )
     # Staffed: a live-leased runner item, and a fresh open one with no verified worker.
     staffed = (runner("vm", "11", 90, worker="agent-vm"), runner("bench", "12", 5, state=" "))
@@ -959,7 +965,7 @@ def staffing_cases(tmp):
             "bench": (0, "unstaffed"),
             "hostinger": (3, "staffed"),
             "vm": (7, "unstaffed"),
-            "prod": (4, "held"),
+            "prod": (4, "unstaffed"),
         },
     )
     # The mutants: each rule removed makes its case fail.

@@ -849,7 +849,7 @@ TARGET_GROUP = {
     "prod": "LIVE-PROD",
 }
 GROUP_TARGET = {g: t for t, g in TARGET_GROUP.items()}
-# The two groups a live box of any target takes when no runner can collect it (`wl_survey`, THE ACCEPT ROUTE, worklist #e1ff7b2e): VMCHECK-SUITE is owed to the vm:check receipt the proof cycle's vm lane writes, HAND-DRILL is run by the lead by hand. Neither is in GROUP_TARGET, so neither raises a runner demand.
+# The two groups a live box of any target takes when no runner can collect it (`wl_survey`, THE ACCEPT ROUTE, worklist #e1ff7b2e): VMCHECK-SUITE is owed to the vm:check receipt the proof cycle's vm lane writes, HAND-DRILL is run by the lead by hand. Neither is in GROUP_TARGET, so this section 1 fallback raises no runner demand for them; the compiled `## Staffing` table, which the hook reads first, counts the free VMCHECK-SUITE boxes under vm (operator ruling ASKED:2026-12-17T05:50Z, `wl_survey._targets`).
 OFF_RUNNER_GROUPS = ("VMCHECK-SUITE", "HAND-DRILL")
 # The other spellings a `## Staffing` table's first cell may use.
 TARGET_ALIASES = {
@@ -953,12 +953,7 @@ CHERRY_SINCE = "120.days.ago"
 PLAN_DIRS = ("agent/plans", "agent/plans/_done", "agent/plans/_removed")
 RUNNER_STATES = (" ", ">")
 HOLD_STATES = (" ", "?", ">")
-# Production counts as held unless a standing authorization is readable, and none is: block_unasked_release judges each release command against an ASKED line of the transcript, so no record names a standing one. A `runner:prod` item staffs it with no authorization check: the lead records one only once it holds a standing authorization.
-PROD_HELD_DEFAULT = (
-    "held by default: no production authorization the hooks can read (block_unasked_release "
-    "judges each release command against the transcript's ASKED line); a `runner:prod` item "
-    "staffs it (the lead records one only under a standing authorization; no hook checks that)"
-)
+# Production is counted like every other live target (operator ruling ASKED:2026-12-17T05:50Z, "All of production", after ASKED:2026-12-08T05:52Z allowed every target): no held-by-default state, so a startable prod box with no `runner:prod` item and no live hold is unstaffed.
 # A held cluster's blockers: its `BOX:<plan>#<sig8>` tokens when it names any, else its bare 8-hex tokens that are not its own CODE boxes.
 BOX_TOKEN_RE = re.compile(r"\bBOX:[^\s#]*#([0-9a-f]{8})(?![0-9A-Za-z])")
 HELD_HEAD_RE = re.compile(r"^###\s.*\bblocked behind\b", re.IGNORECASE)
@@ -1378,7 +1373,7 @@ def runner_status(items, session, now, live_ids=(), resolve=None) -> dict[str, t
 def live_targets(
     text, done, items, session, now, live_ids=(), vm_verified=None, resolve=None, status=None
 ) -> list[dict]:
-    """One row per live target, in LIVE_TARGETS order: `target`, `startable` (the `## Staffing` table's count when the survey has one, else the section 1 rows counted by `target_counts`), `needs` (the per-value counts, {} when the table decided), `state` (`staffed`, `held`, `released` or `unstaffed`; prod is `held` by default with PROD_HELD_DEFAULT unless an item staffs or holds it; a released hold stays held) and `note`. `resolve` is `runner_status`'s clause reader; `status` is `runner_status`'s answer when the caller already holds it for the same items, session, clock, live ids and resolver (`capacity` reads it once for both uses), None to read it here."""
+    """One row per live target, in LIVE_TARGETS order: `target`, `startable` (the `## Staffing` table's count when the survey has one, else the section 1 rows counted by `target_counts`), `needs` (the per-value counts, {} when the table decided), `state` (`staffed`, `held`, `released` or `unstaffed`, production like every other target) and `note`. `resolve` is `runner_status`'s clause reader; `status` is `runner_status`'s answer when the caller already holds it for the same items, session, clock, live ids and resolver (`capacity` reads it once for both uses), None to read it here."""
     table = staffing_table(text)
     counts = target_counts(survey_rows(text), done, vm_verified) if table is None else None
     if status is None:
@@ -1392,9 +1387,6 @@ def live_targets(
             needs = counts[target]
             startable = sum(needs.values())
         state, note = status.get(target, ("unstaffed", ""))
-        # A released hold is no production authorization either: only a staffing item or a live hold moves prod off the default.
-        if target == "prod" and state in ("unstaffed", "released"):
-            state, note = "held", PROD_HELD_DEFAULT
         out.append(
             {"target": target, "startable": startable, "needs": needs, "state": state, "note": note}
         )
