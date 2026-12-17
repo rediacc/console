@@ -115,14 +115,22 @@ STALE_SKIP = (
     "still SIGNER_FOREIGN_SUBSCRIPTION, its subscription id differs from the one onboarding now binds, "
     "so remove it with --delete-data and add it again"
 )
-# Why a company Worker is stale by upload time: the release label can be current while the deployed code predates a fix that is not released yet (bench company acme, release 4.0.1, deployed before the signer fix commit), so a label never proves the code. The proof compares the Worker's deployed upload time with the commit time of this fix, and reads the label only when either time is unknown.
-# The signer fix is a commit of the private/account submodule, so its time is read in that repository.
+# Why a company Worker is stale by build: the release label can be current while the deployed code was built from a commit that lacks a fix that is not released yet (bench company acme, release 4.0.1, uploaded after the signer fix commit but from an edge build without it), so neither a label nor an upload time proves the code. The proof reads the commit the Worker was built from and asks whether the fix commit is an ancestor of it; a build commit it cannot read is refused, never passed on upload time.
+# The signer fix is a commit of the private/account submodule, so ancestry is asked in that repository.
 SIGNER_FIX_REPO = "private/account"
 SIGNER_FIX_COMMIT = "1a83aded"
+REAPPLY_LINE = "`./run.sh enterprise reapply <id> --deploy --bao-path enterprise/<company> --bench` (the company already runs the edge version, so `enterprise release` has nothing to roll)"
 STALE_BY_UPLOAD_SKIP = (
-    "its Worker was uploaded %s, before %s (the commit time of signer fix %s), so its answers describe "
+    "its Worker was built from %s, which lacks signer fix %s, so its answers describe "
     "older code even though it reports %s; redeploy it with "
-    "`./run.sh enterprise reapply <id> --deploy --bao-path enterprise/<company> --bench` (the company already runs the edge version, so `enterprise release` has nothing to roll) and run the proof again"
+    + REAPPLY_LINE
+    + " and run the proof again"
+)
+BUILD_UNREADABLE_SKIP = (
+    "the commit its Worker was built from cannot be read, so the proof cannot tell whether it holds signer fix %s "
+    "(it reports %s, and an upload time proves nothing about the build); redeploy it with "
+    + REAPPLY_LINE
+    + " and run the proof again"
 )
 # The bench region every bench company sits in, and the other bench signer region the bench form cuts first.
 BENCH_COMPANY_REGION = "eu"
@@ -251,6 +259,8 @@ class Lab(Protocol):
     def versions(self, targets: Sequence[str]) -> dict[str, str]: ...
     def caller_version(self, caller: str) -> str: ...
     def caller_uploaded_at(self, caller: str) -> str: ...
+    def caller_build_commit(self, caller: str) -> str: ...
+    def commit_contains(self, repo: str, ancestor: str, commit: str) -> bool: ...
     def commit_time(self, repo: str, commit: str) -> str: ...
     def release(
         self,
@@ -594,13 +604,11 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
         return
     target = lab.target_version()
     judged: list[str] = []
-    fix_time = _parse_time(lab.commit_time(SIGNER_FIX_REPO, SIGNER_FIX_COMMIT))
     for caller in callers:
         want = lab.expected_props(caller)
         if want.get("tier") == "enterprise":
             running = lab.caller_version(caller)
-            uploaded = _parse_time(lab.caller_uploaded_at(caller))
-            # Both must hold: a rollback creates a new deployment after the fix, so a late upload never clears an old label.
+            # Both must hold: the label and the build commit; a late upload clears neither.
             if not _runs(running, target):
                 p.skip(
                     f"{caller}: signing",
@@ -608,28 +616,20 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
                     + " (basis: release label)",
                 )
                 continue
-            if uploaded is not None and fix_time is not None:
-                if uploaded < fix_time:
-                    p.skip(
-                        f"{caller}: signing",
-                        STALE_BY_UPLOAD_SKIP
-                        % (
-                            uploaded.isoformat(),
-                            fix_time.isoformat(),
-                            SIGNER_FIX_COMMIT,
-                            running,
-                        ),
-                    )
-                    continue
-                p.check(
-                    f"{caller}: its Worker is current (basis: upload time and release label)",
-                    ok=True,
+            build = lab.caller_build_commit(caller)
+            if not build:
+                p.skip(f"{caller}: signing", BUILD_UNREADABLE_SKIP % (SIGNER_FIX_COMMIT, running))
+                continue
+            if not lab.commit_contains(SIGNER_FIX_REPO, SIGNER_FIX_COMMIT, build):
+                p.skip(
+                    f"{caller}: signing",
+                    STALE_BY_UPLOAD_SKIP % (build, SIGNER_FIX_COMMIT, running),
                 )
-            else:
-                p.check(
-                    f"{caller}: its Worker is current (basis: release label only, no upload time or fix commit time known)",
-                    ok=True,
-                )
+                continue
+            p.check(
+                f"{caller}: its Worker is current (basis: build commit {build} holds the fix, and release label)",
+                ok=True,
+            )
         judged.append(caller)
     callers = judged
     if not p.check("a signer caller is current", ok=callers, detail="every caller is stale"):

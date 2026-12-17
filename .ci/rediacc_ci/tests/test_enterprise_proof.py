@@ -68,6 +68,9 @@ class FakeLab:
     # The upload time per caller ("" when unknown) and the fix commit's time the proof compares it with.
     uploaded: dict[str, str] = dataclasses.field(default_factory=dict)
     fix_time: str = ""
+    # caller -> the commit its Worker was built from ("" unreadable; an absent caller reads a build that holds the fix), and the builds that lack the fix.
+    builds: dict[str, str] = dataclasses.field(default_factory=dict)
+    lacking: list[str] = dataclasses.field(default_factory=list)
     # The (repo, commit) pairs commit_time was asked about.
     commit_asked: list[tuple[str, str]] = dataclasses.field(default_factory=list)
     # The callers caller_version was asked about, in order.
@@ -183,6 +186,13 @@ class FakeLab:
 
     def caller_uploaded_at(self, caller: str) -> str:
         return self.uploaded.get(caller, "")
+
+    def caller_build_commit(self, caller: str) -> str:
+        return self.builds.get(caller, "b" * 8)
+
+    def commit_contains(self, repo: str, ancestor: str, commit: str) -> bool:
+        self.commit_asked.append((repo, ancestor))
+        return commit not in self.lacking
 
     def commit_time(self, repo: str, commit: str) -> str:
         self.commit_asked.append((repo, commit))
@@ -908,30 +918,55 @@ def test_signer_skips_a_stale_company_caller_by_name_and_judges_a_current_one() 
     assert any("account-cabc123: a legitimate licence is issued" in line for line in lines)
 
 
-def test_signer_reads_a_current_label_with_an_upload_before_the_fix_as_stale() -> None:
-    """Finding 0f0682b0: a company Worker whose label is the current release but whose upload predates the fix commit runs old code; the upload time decides, and the output names that basis."""
+def test_signer_reads_an_upload_after_the_fix_from_a_build_lacking_it_as_stale() -> None:
+    """Bench company acme: uploaded after the fix commit's time, from a build without it. The build ancestry decides, never the upload time."""
     lab = FakeLab(
-        uploaded={"account-cabc123": "2026-12-01T10:00:00Z"}, fix_time="2026-12-10T09:00:00+00:00"
+        uploaded={"account-cabc123": "2026-12-11T10:00:00Z"},
+        fix_time="2026-12-10T09:00:00+00:00",
+        builds={"account-cabc123": "deadbeef"},
+        lacking=["deadbeef"],
     )
     rc, lines = run("signer", lab)
     assert rc == 0, lines
     skipped = [line for line in lines if line.startswith("skipped account-cabc123: signing:")]
     assert len(skipped) == 1, lines
-    assert "uploaded 2026-12-01" in skipped[0]
-    assert "0.9.1" in skipped[0]
+    assert "built from deadbeef" in skipped[0]
+    assert "enterprise reapply <id> --deploy" in skipped[0]
     assert not any("legitimate licence" in line and "account-cabc123" in line for line in lines)
-    # control: an upload after the fix stays current, and the output names the upload-time basis
+
+
+def test_signer_reads_a_build_holding_the_fix_as_current_whatever_the_upload_time() -> None:
+    """Control: a build that contains the fix is current, even with an upload time before the fix commit's time."""
     lab = FakeLab(
-        uploaded={"account-cabc123": "2026-12-11T10:00:00Z"}, fix_time="2026-12-10T09:00:00+00:00"
+        uploaded={"account-cabc123": "2026-12-01T10:00:00Z"},
+        fix_time="2026-12-10T09:00:00+00:00",
+        builds={"account-cabc123": "cafef00d"},
     )
     rc, lines = run("signer", lab)
     assert rc == 0, lines
     assert not any(line.startswith("skipped") for line in lines)
-    assert any("basis: upload time" in line for line in lines)
+    assert any("basis: build commit cafef00d" in line for line in lines)
     assert any("account-cabc123: a legitimate licence is issued" in line for line in lines)
-    # fallback: no upload time reads the label, and the skip says so
-    rc, lines = run("signer", FakeLab(caller_versions={"account-cabc123": "0.8.0"}))
-    assert any("basis: release label" in line for line in lines if line.startswith("skipped"))
+    assert (proof.SIGNER_FIX_REPO, proof.SIGNER_FIX_COMMIT) in lab.commit_asked
+
+
+def test_signer_refuses_a_worker_whose_build_commit_is_unreadable() -> None:
+    """Fail closed: no readable build commit is never passed on upload time, and the skip prints the reapply line."""
+    lab = FakeLab(
+        uploaded={"account-cabc123": "2026-12-11T10:00:00Z"},
+        fix_time="2026-12-10T09:00:00+00:00",
+        builds={"account-cabc123": ""},
+    )
+    rc, lines = run("signer", lab)
+    assert rc == 0, lines
+    skipped = [line for line in lines if line.startswith("skipped account-cabc123: signing:")]
+    assert len(skipped) == 1, lines
+    assert "cannot be read" in skipped[0]
+    assert (
+        "`./run.sh enterprise reapply <id> --deploy --bao-path enterprise/<company> --bench`"
+        in skipped[0]
+    )
+    assert not any("legitimate licence" in line and "account-cabc123" in line for line in lines)
 
 
 def test_signer_asks_no_version_of_a_shared_caller() -> None:
@@ -2042,32 +2077,6 @@ def test_signer_reads_a_stale_label_with_a_late_upload_as_stale() -> None:
     assert len(skipped) == 1, lines
     assert "0.8.0" in skipped[0]
     assert "basis: release label" in skipped[0]
-
-
-def test_signer_asks_the_fix_time_of_the_signer_fix_repository_and_says_when_it_is_unknown() -> (
-    None
-):
-    """Reviews 0569cb7d.1 and 264e9de8.2: the proof names the owning repository, and a current label with no fix time prints that the label was the basis."""
-    lab = FakeLab(uploaded={"account-cabc123": "2026-12-11T10:00:00Z"})
-    rc, lines = run("signer", lab)
-    assert rc == 0, lines
-    assert (proof.SIGNER_FIX_REPO, proof.SIGNER_FIX_COMMIT) in lab.commit_asked
-    assert any("current (basis: release label" in line for line in lines), lines
-
-
-def test_the_upload_time_stale_hint_names_the_edge_version_in_the_redeploy_command() -> None:
-    """A Worker that reports the edge version but was uploaded before the fix commit is already on the release, so the printed command is `enterprise reapply --deploy`, which `enterprise release` (it requires --version) cannot replace; only the id and company are left to fill in."""
-    lab = FakeLab(
-        uploaded={"account-cabc123": "2026-12-01T10:00:00Z"}, fix_time="2026-12-10T09:00:00+00:00"
-    )
-    rc, lines = run("signer", lab)
-    assert rc == 0, lines
-    skipped = [line for line in lines if line.startswith("skipped account-cabc123: signing:")]
-    assert len(skipped) == 1, lines
-    assert (
-        "`./run.sh enterprise reapply <id> --deploy --bao-path enterprise/<company> --bench`"
-        in skipped[0]
-    )
 
 
 def test_a_standing_ruling_admits_a_bench_signer_with_no_transcript_answer(
