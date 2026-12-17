@@ -10,6 +10,13 @@
 # MEDIA_GPU_LOCK_FILE is the lease's one knob (gpu_lock.py:20), and this wrapper is its
 # production user: it points the container at the bind-mounted host lock.
 #
+# THE WHOLE DIRECTORY IS THE CONTRACT, not just that file. gpu_lock.py now runs the GPU as a
+# budget of 12 VRAM tokens: slot files in <lock dir>/slots/ beside the old lock (which big
+# jobs still take, for older processes), and the warm narration server (growth
+# video_pipeline/tts_server.py, started through this wrapper) listens on
+# <lock dir>/tts-server/narration.sock. Both live in the directory mounted at /gpulock, so
+# host and container share them with no extra flag here.
+#
 # THE WORKSPACE IS MOUNTED AT ITS IDENTICAL HOST PATH, NOT AT /work. The callers
 # (step4000_voiceover.py, tts_bridge.py) pass ABSOLUTE host paths for the script, the
 # scenes file and the output dir, and set cwd to an absolute host path. The first cut of
@@ -156,11 +163,13 @@ docker image inspect "$IMAGE" >/dev/null 2>&1 || {
 # Only vars that are actually set are forwarded, so an unset knob stays unset inside
 # rather than becoming an empty string that shadows a default. HF_HOME is not forwarded:
 # inside the container it is the mount point. The models directory is a host path and
-# means nothing inside.
+# means nothing inside. MEDIA_GPU_HELD is a holder's GPU budget handed to its children
+# (gpu_lock.py, NESTING): a caller already holding the tokens runs the container inside them,
+# where a nested request would otherwise queue behind a partial waiter and deadlock.
 ENV_FWD=()
 while IFS= read -r name; do
     ENV_FWD+=(-e "$name")
-done < <(compgen -e | grep -E '^(PYTHONPATH$|MEDIA_TTS_|QWEN_|VOXCPM_|HF_)' |
+done < <(compgen -e | grep -E '^(PYTHONPATH$|MEDIA_GPU_HELD$|MEDIA_TTS_|QWEN_|VOXCPM_|HF_)' |
     grep -vE '^(HF_HOME|MEDIA_TTS_MODELS_DIR)$' || true)
 
 # cwd inside the container mirrors the caller's cwd when it lives under the mounted
