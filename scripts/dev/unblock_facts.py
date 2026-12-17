@@ -2594,7 +2594,10 @@ def slice_specs(
         (
             "effort-outcomes",
             lambda s: slice_effort_outcomes(
-                s, LEDGERS / EFFORT_OUTCOMES_REL, LEDGERS / EFFORT_PROPOSALS_REL, now
+                s,
+                main / "agent" / "ledgers" / EFFORT_OUTCOMES_REL,
+                main / "agent" / "ledgers" / EFFORT_PROPOSALS_REL,
+                now,
             ),
             15.0,
         ),

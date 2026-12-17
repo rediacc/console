@@ -1891,3 +1891,16 @@ def test_hold_counts_reach_the_numbers_the_change_slice_compares(monkeypatch, ca
     )
     assert "| holds_starving | 5 | 2 | -3 |" in lines, lines
     assert "| holds_releasable | 1 | 1 | 0 |" in lines, lines
+
+
+def test_effort_outcomes_reads_the_main_checkouts_ledgers_not_a_lease_copy(tmp_path) -> None:
+    ledgers = tmp_path / "agent" / "ledgers"
+    ledgers.mkdir(parents=True)
+    _jsonl(
+        ledgers / "effort-outcomes.jsonl",
+        [_outcome("kmain", "2026-12-09T10:00:00Z", "work", "low")],
+    )
+    spec = {n: f for n, f, _lim in BT.slice_specs(tmp_path, SLICE_NOW)}["effort-outcomes"]
+    s = _sink()
+    spec(s)
+    assert "| kmain | 1 | 1 |" in "\n".join(s.lines)
