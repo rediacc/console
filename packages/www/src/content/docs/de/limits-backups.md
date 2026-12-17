@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: de
-sourceHash: "3e97bdee827dc681"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "9dd1faa85628468d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Backup-Limits und Kontingent
@@ -22,7 +22,7 @@ Backups werden durch Regeln zur Parallelität, durch die Aufbewahrungsrichtlinie
 |---|---|
 | Snapshots pro Repository | Keine Grenze außer dem Speicherkontingent. Jeder Snapshot lässt sich unabhängig wiederherstellen |
 | Gleichzeitige Snapshots eines Repositorys | 1. Ein zweiter Lauf wird übersprungen, nicht eingereiht. Führen Sie ihn danach erneut aus |
-| Gleichzeitige Cold-Snapshots | 1 pro Datastore. Ein zweites `renet backup snapshot --cold` wird sofort abgelehnt und stoppt nichts |
+| Gleichzeitige Cold-Snapshots | 1 pro Datastore. Ein zweites `rdc backup snapshot --cold` wird sofort abgelehnt und stoppt nichts |
 | Backup-Häufigkeit | Kein Mindestintervall. Begrenzen Sie die Upload-Geschwindigkeit mit `rdc backup strategy set <name> --bwlimit "6M"` |
 | Backup zwischen Maschinen | Unterstützt. Das Ziel braucht genug Datastore-Platz |
 

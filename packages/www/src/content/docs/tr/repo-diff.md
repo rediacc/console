@@ -1,6 +1,6 @@
 ---
 title: "rdc repo diff"
-description: "İki ağacı elle gezmeden veya bağlamadan, copy-on-write fork'lanmış iki depo arasında git tarzı, dosya düzeyinde bir fark gösterin."
+description: "İki ağacı elle gezmeden veya bağlamadan, fork'lanmış iki depo arasında git tarzı, dosya düzeyinde bir fark gösterin."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 40
 language: tr
-sourceHash: "e9e14218b4e35ca9"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "32fe1604fed68367"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # rdc repo diff
 
-`rdc repo diff`, ilişkili iki depo arasında değişen dosyaları listeler: bir fork ile üst deposu ya da ortak bir copy-on-write atayı paylaşan herhangi iki depo. Komut salt okunurdur. Makinede çalışır ve maliyeti depo boyutuna değil, değişen blok sayısına bağlıdır; bu yüzden aynı düzenlemelere sahip 1 GB'lık ve 100 GB'lık bir depo aynı sürede biter.
+`rdc repo diff`, ilişkili iki depo arasında değişen dosyaları listeler: bir fork ile üst deposu ya da ortak bir atadan fork'lanmış herhangi iki depo. Komut salt okunurdur. Makinede çalışır ve maliyeti depo boyutuna değil, değişen veri miktarına bağlıdır; bu yüzden aynı düzenlemelere sahip 1 GB'lık ve 100 GB'lık bir depo aynı sürede biter.
 
 ## Ne zaman kullanılır
 
@@ -22,7 +22,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 - Bir geri yüklemeden sonra beklenen dosya kümesinin geldiğini ve başka hiçbir şeyin kaymadığını doğrulayın.
 - Uzun ömürlü bir fork'un biriken sapmasını inceleyin.
 
-Her iki tarafın da ortak bir copy-on-write atası olmalıdır; bu yüzden ilgisiz depolar karşılaştırılamaz.
+Her iki tarafın da ortak bir fork atası olmalıdır; bu yüzden ilgisiz depolar karşılaştırılamaz.
 
 ## Fark çalıştırma
 

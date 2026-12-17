@@ -12004,35 +12004,35 @@
       "question": {
         "asks": "改动任何内容之前先询问",
         "status": "读取每个仓库的最新备份",
-        "snapshot": "备份邮件，只备份变化的单元",
+        "snapshot": "备份 files，只备份变化的单元",
         "verify": "回读快照以验证",
         "moveSnap": "迁移之前保留恢复点",
-        "moving": "邮件继续运行，同时复制数据",
+        "moving": "files 继续运行，同时复制数据",
         "checkTarget": "检查目标机器，不迁移任何内容",
         "restoreTest": "测试恢复证明备份可用"
       },
       "osUpdate": {
-        "copy": "更新在邮件副本上试验",
-        "asks": "询问线上邮件如何获得更新",
-        "snapshot": "线上邮件改动之前先保存副本",
-        "dataLoss": "任何可能丢失邮件的操作之前再次询问",
+        "copy": "更新先在 website 的副本上试验",
+        "asks": "询问线上 website 如何获得更新",
+        "snapshot": "线上 website 改动之前先保存副本",
+        "dataLoss": "任何可能丢失改动的操作之前再次询问",
         "waiting": "等待你的通行密钥",
         "signs": "通行密钥只签名一条命令",
-        "updated": "线上邮件已更新，每封邮件都完好保留",
+        "updated": "线上 website 运行更新后的软件包",
         "swapped": "测试过的副本现已上线",
-        "deleted": "副本已删除，线上邮件未变",
-        "liveChecked": "线上邮件已检查：运行正常"
+        "deleted": "副本已删除，线上 website 未变",
+        "liveChecked": "线上 website 已检查：运行正常"
       },
       "backupCheck": {
         "status": "读取每个仓库的最新备份",
-        "snapshot": "备份邮件，只备份变化的单元",
+        "snapshot": "备份 files，只备份变化的单元",
         "verify": "回读快照以验证"
       },
       "moveCheck": {
         "target": "先检查目标机器",
         "waiting": "迁移等待你的通行密钥",
         "signs": "通行密钥只签名一条命令",
-        "moving": "邮件继续运行，同时复制数据"
+        "moving": "files 继续运行，同时复制数据"
       }
     },
     "passkey": {

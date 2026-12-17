@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: fr
-sourceHash: "aadc7f5875e60126"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f8ee1ecee4d4011b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Plateforme Kubernetes
@@ -18,10 +18,10 @@ Cette page décrit ce qu'un cluster Rediacc fournit sous les charges de travail 
 
 ## Stockage
 
-Les volumes persistants sont des unités distinctes en copie sur écriture : chaque dépôt se fork donc indépendamment des autres. Deux backends existent :
+Les volumes persistants de chaque dépôt se forkent indépendamment de ceux des autres, et un fork partage les données inchangées avec sa source : il est donc prêt en quelques secondes. Deux backends existent :
 
-- **Ceph.** Les volumes sont des images de blocs Ceph. Le pool Ceph est provisionné par renet en dehors de Kubernetes, et chaque cluster et chaque fork obtient son propre espace de noms pour l'isolation. Ceph adosse aussi les dépôts Docker simples, et un fork de cluster clone les images sous Kubernetes.
-- **Local.** Sans Ceph, chaque volume est un petit fichier image en copie sur écriture dans le datastore de la machine, cloné au fork.
+- **Ceph.** Les volumes sont des images de blocs Ceph. Rediacc provisionne le pool Ceph en dehors de Kubernetes, et chaque cluster et chaque fork obtient son propre espace de noms pour l'isolation. Ceph adosse aussi les dépôts Docker simples.
+- **Local.** Sans Ceph, chaque volume vit dans le datastore de la machine.
 
 Voir [Référence du serveur](/fr/docs/server-reference-storage) pour les commandes de datastore.
 
@@ -29,7 +29,7 @@ Voir [Référence du serveur](/fr/docs/server-reference-storage) pour les comman
 
 | Distribution | État |
 |---|---|
-| k3s | Par défaut, intégrée et installée par renet. Son Traefik et son répartiteur de charge fournis sont désactivés au profit du proxy Rediacc. |
+| k3s | Par défaut, intégrée et installée par Rediacc. Son Traefik et son répartiteur de charge fournis sont désactivés au profit du proxy Rediacc. |
 | Externe | Apportez un kubeconfig. Les contrôles de santé et l'accès au kubeconfig fonctionnent, et les commandes de cycle de vie indiquent qu'elles ne s'appliquent pas. |
 
 Le fork et la migration d'un cluster refusent de s'exécuter sur une distribution qui ne peut pas embarquer son état, avec une erreur claire.

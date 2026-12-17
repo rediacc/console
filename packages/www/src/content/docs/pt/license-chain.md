@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: pt
-sourceHash: "f24e2b569b9dca07"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1f2b8700cb4fa251"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Cadeia de Licenças e Delegação
@@ -20,7 +20,7 @@ Cada licença emitida por um servidor de contas fica registada num livro de regi
 
 - **Entradas omitidas ou reordenadas.** Os números de sequência são monótonos por subscrição.
 - **Histórico modificado.** Cada entrada fica ligada a todas as anteriores, pelo que alterar uma licença passada invalida todas as seguintes.
-- **Reversão do servidor.** Um Renet Agent recorda a sequência mais alta que viu para cada repositório, pelo que um servidor que volte atrás no tempo é rejeitado.
+- **Reversão do servidor.** O agente Rediacc em cada servidor recorda a sequência mais alta que viu para cada repositório, pelo que um servidor que volte atrás no tempo é rejeitado.
 
 Uma máquina rejeita uma licença que falhe qualquer uma destas verificações e comunica o motivo. Voltar a validar a licença já instalada é aceite, pelo que os repositórios arrancam normalmente de cada vez.
 
@@ -53,7 +53,7 @@ Uma renovação pode ser recusada com um destes códigos. Uma recusa deixa a lic
 
 ## Delegação para on-premise
 
-Um servidor on-premise assina licenças com a sua própria chave, autorizada por um certificado de delegação do servidor de contas a montante. O Renet Agent verifica os dois níveis: o certificado face ao Rediacc e depois a licença face ao certificado. O servidor on-premise não pode assinar fora dos limites do seu plano, não pode exceder o total de emissões do certificado e não pode continuar a assinar depois da sua validade. Cada subscrição tem um certificado ativo, e os clientes gerem-no no portal em **/account/delegation-certs**.
+Um servidor on-premise assina licenças com a sua própria chave, autorizada por um certificado de delegação do servidor de contas a montante. O agente Rediacc verifica os dois níveis: o certificado face ao Rediacc e depois a licença face ao certificado. O servidor on-premise não pode assinar fora dos limites do seu plano, não pode exceder o total de emissões do certificado e não pode continuar a assinar depois da sua validade. Cada subscrição tem um certificado ativo, e os clientes gerem-no no portal em **/account/delegation-certs**.
 
 A validade, os valores predefinidos por plano, a imposição de um único certificado ativo e o fluxo no portal estão em [Certificados de delegação](/pt/docs/license-chain-delegation). A renovação offline, a deteção de forks e as auditorias estão em [Renovação e auditoria em ambiente isolado](/pt/docs/license-chain-air-gapped).
 

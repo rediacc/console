@@ -1,14 +1,14 @@
 ---
 title: "故障排除：Docker"
-description: "修复容器位于错误的 Docker 守护进程、容器没有网络，以及 renet 升级之后仓库守护进程失败的问题。"
+description: "修复容器位于错误的 Docker 守护进程、容器没有网络，以及 Rediacc 代理升级之后仓库守护进程失败的问题。"
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.2
 language: zh
-sourceHash: "5e8d35334da1d780"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "3f094d0af9f90c95"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 故障排除：Docker
@@ -27,7 +27,7 @@ rdc term connect my-app@server-1 -c "docker ps"
 
 ## `docker run` 内部没有网络
 
-在仓库 shell 中用普通的 `docker run` 启动的容器没有可路由的网络，所以 `apt update`、`pip install` 和 `curl` 会在 DNS 上失败。这是有意为之：仓库之间相互隔离，服务通过 `renet compose` 使用主机网络。对于一次性容器，请添加 `--network host`：
+在仓库 shell 中用普通的 `docker run` 启动的容器没有可路由的网络，所以 `apt update`、`pip install` 和 `curl` 会在 DNS 上失败。这是有意为之：仓库之间相互隔离，通过 `renet compose` 启动的服务会获得各自的地址。对于一次性容器，请添加 `--network host`：
 
 ```bash
 docker run --rm --network host -it ubuntu bash
@@ -37,14 +37,19 @@ docker run --rm --network host -it ubuntu bash
 
 ## renet 升级之后守护进程失败
 
-仓库的 Docker 配置会在每次启动时重新生成，所以无需迁移。请在机器上重启守护进程服务，如果仍然失败，请阅读日志：
+仓库的 Docker 配置会在每次启动时重建，所以无需迁移。请把仓库守护进程逐个重启到已安装的版本，这会重启每个仓库的容器：
 
 ```bash
-sudo systemctl restart rediacc-docker-<network-id>
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
+rdc machine restart-services server-1 --include-docker
 ```
 
-网络 ID 会出现在 `rdc repo status my-app@server-1` 中。
+如果某个仓库仍然失败，请先停止再启动它，然后查看机器的检查结果：
+
+```bash
+rdc repo down my-app -m server-1
+rdc repo up my-app -m server-1
+rdc machine health server-1
+```
 
 ## 相关内容
 

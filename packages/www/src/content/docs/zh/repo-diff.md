@@ -1,6 +1,6 @@
 ---
 title: "rdc repo diff"
-description: "在两个写时复制的分叉仓库之间显示 git 风格的文件级差异，无需挂载，也无需手动遍历两棵目录树。"
+description: "在两个分叉仓库之间显示 git 风格的文件级差异，无需挂载，也无需手动遍历两棵目录树。"
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 40
 language: zh
-sourceHash: "e9e14218b4e35ca9"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "32fe1604fed68367"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # rdc repo diff
 
-`rdc repo diff` 会列出两个相关仓库之间发生变化的文件：分叉与其父仓库，或任何两个共享写时复制祖先的仓库。该命令是只读的。它在机器上运行，开销取决于发生变化的块的数量，而不是仓库的大小，所以编辑相同的 1 GB 仓库和 100 GB 仓库耗时一样。
+`rdc repo diff` 会列出两个相关仓库之间发生变化的文件：分叉与其父仓库，或任何两个从共同祖先分叉而来的仓库。该命令是只读的。它在机器上运行，开销取决于发生变化的数据量，而不是仓库的大小，所以编辑相同的 1 GB 仓库和 100 GB 仓库耗时一样。
 
 ## 何时使用
 
@@ -22,7 +22,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 - 恢复之后，确认预期的文件集已经恢复，且没有其他内容漂移。
 - 检查长期存在的分叉累积的差异。
 
-两边必须共享写时复制的祖先，所以无法比较毫不相关的仓库。
+两边必须共享一个分叉祖先，所以无法比较毫不相关的仓库。
 
 ## 运行差异比较
 

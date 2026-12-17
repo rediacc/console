@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: pt
-sourceHash: "5855f1495a5b6d85"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "93eb3b20ceede45c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Snapshots de Backup
 
-Um snapshot corta a imagem do repositório em células de tamanho fixo. Cada célula é um buraco, o que significa que nunca nada foi escrito ali, ou é guardada sob uma chave que é o SHA-256 do seu texto cifrado. As propriedades abaixo decorrem disso.
+Um snapshot é uma cópia completa e encriptada de um repositório num dado momento. Os dados que o armazenamento de backups já tem nunca são enviados duas vezes. As propriedades abaixo decorrem disso.
 
 ## Propriedades
 
@@ -39,7 +39,7 @@ rdc backup snapshot my-app --reseed
 | `--dry-run` | Apenas planeia. Continua a precisar da licença e de um servidor de contas |
 | `--cold` | Pára os contentores durante o congelamento. Consulte [Snapshots a frio](/pt/docs/backup-restore-cold). Não é combinável com `--dry-run` |
 | `--reseed` | Desconfia da âncora local e envia o inventário completo. Volta a cobrar quota |
-| `--accept-identity-change` | Aceita a imagem como nova base após uma alteração de identidade LUKS ou uma redução. Uma execução agendada nunca o leva |
+| `--accept-identity-change` | Aceita a imagem como nova base depois de a identidade de encriptação do repositório mudar ou de o repositório encolher. Uma execução agendada nunca o leva |
 | `--bwlimit <rate>` | Limite de envio, sem limite por omissão |
 | `--read-bwlimit <rate>` | Limite de leitura da imagem a partir do disco (predefinido `50M`, `0` = sem limite) |
 | `--parallelism <n>` | Chunks enviados em simultâneo (predefinido 4) |

@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ru
-sourceHash: "0860f65d8b07634d"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "050aa30f2802986a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Шпаргалка по CLI RDC
@@ -24,7 +24,7 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `rdc repo up <repo>` | Смонтировать и развернуть репозиторий |
 | `rdc repo down <repo>` | Остановить репозиторий; `--unmount` также блокирует его |
 | `rdc repo list [-m <machine>]` | Показать список репозиториев |
-| `rdc repo fork <repo> --tag <tag>` | Почти мгновенный форк с копированием при записи; `--up` запускает его |
+| `rdc repo fork <repo> --tag <tag>` | Почти мгновенный форк, разделяющий неизменённые данные; `--up` запускает его |
 | `rdc repo promote <repo>:<tag>` | Перевести проверенный форк в рабочую среду |
 | `rdc repo resize <repo> --size <size>` | Изменить размер остановленного репозитория; `repo expand` увеличивает работающий |
 | `rdc repo delete <repo>` | Удалить репозиторий |

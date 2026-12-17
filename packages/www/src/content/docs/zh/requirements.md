@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: zh
-sourceHash: "b8b4753d2bab81c4"
-sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
+sourceHash: "73c335819c2ec181"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 要求
@@ -27,7 +27,7 @@ sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 
 ## 服务器
 
-服务器以 root 身份运行 `renet`。它管理加密的磁盘镜像，以及每个仓库一个相互隔离的 Docker 守护进程。关于两个二进制文件之间的选择，请参见 [rdc 与 renet](/zh/docs/rdc-vs-renet)。
+服务器以 root 身份运行 Rediacc 代理。它让每个仓库保持加密，并为每个仓库提供一个相互隔离的 Docker 守护进程。关于哪个工具在哪里运行，请参见 [CLI 与服务器代理](/zh/docs/rdc-vs-renet)。
 
 ### 支持的操作系统
 
@@ -41,9 +41,9 @@ sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 | openSUSE Leap | 16.0 | 6.4+ | AppArmor |
 | Oracle Linux | 10，搭配 UEK | UEK | SELinux enforcing |
 
-其他带有 Docker 和 cryptsetup 的 systemd 发行版可能可以使用，但可能在升级时无预警地出问题。
+其他带有 Docker 的 systemd 发行版可能可以使用，但可能在升级时无预警地出问题。
 
-Rediacc 的加密存储需要 `btrfs` 内核模块。RHEL 10 的原版内核不带它，所以 Rocky Linux 10、AlmaLinux 10 和 RHEL 10 不能作为服务器。Oracle Linux 10 可以，因为其 Unbreakable Enterprise Kernel（UEK）包含 btrfs。
+Rediacc 的加密存储需要一个内核存储模块，而 RHEL 10 的原版内核不带它，所以 Rocky Linux 10、AlmaLinux 10 和 RHEL 10 不能作为服务器。Oracle Linux 10 可以，因为其 Unbreakable Enterprise Kernel（UEK）包含该模块。
 
 ### Oracle Linux 10：启用 Landlock
 
@@ -66,11 +66,11 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### 由设置安装的内容
 
-`rdc machine setup` 会安装 Docker、containerd、cryptsetup 和 `renet` 二进制文件。它们都不需要手动安装。带 `--offline` 时，Docker 及其工具必须已经存在。
+`rdc machine setup` 会安装 Docker、containerd、磁盘加密工具和 Rediacc 代理。它们都不需要手动安装。带 `--offline` 时，Docker 及其工具必须已经存在。
 
 **不止一台机器。** 一台服务器足以起步。要继续扩展，最多有四步，每一步都是可选的：
 
-1. **一台服务器。** `rdc machine setup` 会创建本地数据存储，即位于服务器自身磁盘上、由文件支撑的 btrfs 文件系统。参见[数据存储](/zh/docs/setup-datastore)。
+1. **一台服务器。** `rdc machine setup` 会在服务器自身的磁盘上创建本地数据存储。参见[数据存储](/zh/docs/setup-datastore)。
 2. **多台服务器。** `rdc repo push <repo> --to <machine>` 把仓库复制到另一台服务器，`rdc repo migrate <repo> --to <machine>` 则在仓库持续运行的同时把它迁过去。参见[机器间复制](/zh/docs/backup-restore-machine-copy)和[迁移仓库](/zh/docs/repositories-migrate)。
 3. **共享存储。** 位于外部 Ceph 集群上的数据存储把数据分散在许多磁盘和机器上。同一时间由一台机器持有它，`rdc datastore attach <datastore> --to <machine>` 可把它转移到另一台机器，因此出故障机器的存储可以被接管（`--force` 会隔离未能干净交出存储的持有者）。参见[使用 Ceph 作为共享存储](/zh/docs/setup-datastore#使用-ceph-作为共享存储)。
 4. **集群。** `rdc cluster create` 会构建 Kubernetes（k3s）集群。当卷位于 Ceph 上时，`rdc cluster fork` 和 `rdc cluster migrate` 可把整个运行中的集群复制或迁移到使用同一 Ceph 存储的其他机器上。参见 [Kubernetes](/zh/docs/kubernetes) 和 [Kubernetes 集群](/zh/docs/kubernetes-clusters)。

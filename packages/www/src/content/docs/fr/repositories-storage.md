@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.1
 language: fr
-sourceHash: "f00aa6984e9c35ef"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f0b2e9c3b093913b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Stockage et dimensionnement d'un dépôt
 
-La taille d'un dépôt est un maximum, pas une allocation : l'image est un fichier creux qui n'utilise de l'espace du pool que pour les données écrites. Trois outils la gèrent : le redimensionnement pour le maximum, trim pour rendre les blocs libérés au pool, et une politique de taille qui fait les deux automatiquement.
+La taille d'un dépôt est un maximum, pas une allocation : le dépôt n'utilise de l'espace du datastore que pour les données réellement écrites. Trois outils la gèrent : le redimensionnement pour le maximum, trim pour rendre les blocs libérés au pool, et une politique de taille qui fait les deux automatiquement.
 
 ## Redimensionner
 

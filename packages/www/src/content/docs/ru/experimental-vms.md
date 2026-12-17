@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: ru
-sourceHash: "b5bd1380f27f1002"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f627cf5ddfd57b24"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Экспериментальные ВМ
@@ -93,5 +93,5 @@ rdc ops down                       # destroy all VMs
 ## Связанные материалы
 
 - [Требования](/ru/docs/requirements)
-- [rdc и renet](/ru/docs/rdc-vs-renet)
+- [CLI и серверный агент](/ru/docs/rdc-vs-renet)
 - [Кластеры Kubernetes](/ru/docs/kubernetes-clusters)

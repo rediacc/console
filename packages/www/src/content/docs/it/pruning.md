@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: it
-sourceHash: "5a7fac98a54d5c09"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0f19f84f0f72c466"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Pulizia
@@ -74,7 +74,7 @@ Risorse attive, credenziali, il blocco dell'account e gli host noti non vengono 
 
 ## Migrazione: riempimento dello specchio di stato
 
-Lo specchio alla base di `--prune-unknown` viene scritto al momento del fork e a ogni salvataggio dello stato del repository, quindi un repository legacy mai rimontato non ne ha uno. Il riempimento è un'attività dell'operatore sulla macchina, con il comando `repository backfill-state-mirror` di renet e `--mark-as-fork <guid>,...`.
+Lo specchio alla base di `--prune-unknown` viene scritto al momento del fork e a ogni salvataggio dello stato del repository, quindi un repository legacy mai rimontato non ne ha uno. Il riempimento è un'attività dell'operatore sulla macchina: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Sicurezza
 

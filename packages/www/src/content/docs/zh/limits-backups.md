@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: zh
-sourceHash: "3e97bdee827dc681"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "9dd1faa85628468d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 备份限制与配额
@@ -22,7 +22,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 |---|---|
 | 每个仓库的快照数 | 除存储配额外没有限制。每个快照都可以独立恢复 |
 | 同一仓库同时进行的快照 | 1 个。第二次运行会被跳过，而不是排队。请稍后再运行 |
-| 同时进行的冷快照 | 每个数据存储 1 个。第二个 `renet backup snapshot --cold` 会被立即拒绝，且不会停止任何内容 |
+| 同时进行的冷快照 | 每个数据存储 1 个。第二个 `rdc backup snapshot --cold` 会被立即拒绝，且不会停止任何内容 |
 | 备份频率 | 没有最小间隔。可用 `rdc backup strategy set <name> --bwlimit "6M"` 限制上传速度 |
 | 跨机器备份 | 支持。目标需要有足够的数据存储空间 |
 

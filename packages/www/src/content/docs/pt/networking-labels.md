@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.1
 language: pt
-sourceHash: "fd369ce4f4876436"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "60c686ab124a4dff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Etiquetas de Encaminhamento
@@ -23,8 +23,8 @@ O `renet compose` injeta estas etiquetas. Nunca são escritas à mão.
 | Etiqueta | Significado |
 |---|---|
 | `rediacc.service_name` | Identidade do serviço |
-| `rediacc.service_ip` | IP de loopback atribuído |
-| `rediacc.network_id` | ID do daemon do repositório |
+| `rediacc.service_ip` | Endereço do serviço atribuído |
+| `rediacc.network_id` | Identificador do ambiente do repositório |
 | `rediacc.repo_name` | Nome do repositório |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Portas em que o serviço escuta |
 
@@ -44,7 +44,7 @@ Com um nome de máquina configurado, o serviço recebe duas rotas: `cloud.exampl
 
 ## Etiquetas Traefik
 
-O `traefik.enable=true` indica ao servidor de rotas que use as regras do próprio contentor em vez de uma rota automática. A sintaxe é a do [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/) padrão.
+O `traefik.enable=true` indica ao proxy que use as regras do próprio contentor em vez de uma rota automática. A sintaxe é a do [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/) padrão.
 
 | Etiqueta | Finalidade |
 |---|---|

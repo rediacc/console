@@ -1,14 +1,14 @@
 ---
 title: "Risoluzione dei problemi: Docker"
-description: "Correggi container sul daemon Docker sbagliato, container senza rete e un daemon del repository che fallisce dopo un aggiornamento di renet."
+description: "Correggi container sul daemon Docker sbagliato, container senza rete e un daemon del repository che fallisce dopo un aggiornamento dell'agente Rediacc."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.2
 language: it
-sourceHash: "5e8d35334da1d780"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "3f094d0af9f90c95"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Risoluzione dei problemi: Docker
@@ -27,7 +27,7 @@ Un container che compare sul Docker proprio dell'host di solito deriva da `sudo 
 
 ## Nessuna rete dentro `docker run`
 
-Un container avviato con un semplice `docker run` dentro una shell del repository non ha una rete instradabile, quindi `apt update`, `pip install` e `curl` falliscono sul DNS. È voluto: i repository sono isolati tra loro, e i servizi usano la rete host tramite `renet compose`. Per un container usa e getta, aggiungi `--network host`:
+Un container avviato con un semplice `docker run` dentro una shell del repository non ha una rete instradabile, quindi `apt update`, `pip install` e `curl` falliscono sul DNS. È voluto: i repository sono isolati tra loro, e i servizi avviati con `renet compose` ricevono indirizzi propri. Per un container usa e getta, aggiungi `--network host`:
 
 ```bash
 docker run --rm --network host -it ubuntu bash
@@ -37,14 +37,19 @@ Per i servizi di produzione, usa un Rediaccfile ([Servizi](/it/docs/services)).
 
 ## Il daemon fallisce dopo un aggiornamento di renet
 
-La configurazione Docker del repository viene rigenerata a ogni avvio, quindi non serve alcuna migrazione. Riavvia il servizio del daemon sulla macchina e leggi il journal se continua a fallire:
+La configurazione Docker del repository viene ricostruita a ogni avvio, quindi non serve alcuna migrazione. Riavvia i daemon dei repository sulla versione installata, un repository alla volta. Questo riavvia i container di ciascun repository:
 
 ```bash
-sudo systemctl restart rediacc-docker-<network-id>
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
+rdc machine restart-services server-1 --include-docker
 ```
 
-L'ID di rete compare in `rdc repo status my-app@server-1`.
+Se un repository continua a fallire, fermalo e riavvialo, poi leggi i risultati della macchina:
+
+```bash
+rdc repo down my-app -m server-1
+rdc repo up my-app -m server-1
+rdc machine health server-1
+```
 
 ## Correlati
 

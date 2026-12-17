@@ -1,6 +1,6 @@
 ---
 title: "Git-ähnliches Branching"
-description: "Copy-on-Write-Forks wie Git-Commits behandeln: einen Fork in einen unveränderlichen Commit einfrieren, Branches benennen, Commits in beschreibbare Forks auschecken und den Verlauf durchlaufen."
+description: "Forks wie Git-Commits behandeln: einen Fork in einen unveränderlichen Commit einfrieren, Branches benennen, Commits in beschreibbare Forks auschecken und den Verlauf durchlaufen."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 41
 language: de
-sourceHash: "86a575ff11f050a7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "d2c791b3a7fdba66"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Git-ähnliches Branching
 
-Rediacc macht aus Copy-on-Write-Forks einen Git-ähnlichen Verlauf. Ein **Commit** ist ein eingefrorener, byte-stabiler Fork, der sich nicht einbinden lässt. Ein **Branch** ist ein Name, der auf einen Commit zeigt. `rdc repo checkout` macht aus einem Commit wieder einen beschreibbaren Fork, und `rdc repo merge` führt zwei Verlaufslinien zusammen.
+Rediacc macht aus sofortigen Forks einen Git-ähnlichen Verlauf. Ein **Commit** ist ein eingefrorener, byte-stabiler Fork, der sich nicht einbinden lässt. Ein **Branch** ist ein Name, der auf einen Commit zeigt. `rdc repo checkout` macht aus einem Commit wieder einen beschreibbaren Fork, und `rdc repo merge` führt zwei Verlaufslinien zusammen.
 
 Die Maschine hält die Commits. Die lokale CLI-Config hält die Branch-Namen, `HEAD` und das Reflog, dieselbe Aufteilung, die Git zwischen Objekten und Refs macht.
 

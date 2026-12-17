@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: it
-sourceHash: "9d332f2d36253543"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f40d575c4e96116c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Servizi
@@ -53,9 +53,9 @@ Usa `renet compose --` invece di `docker compose`: applica la rete host, assegna
 |---|---|
 | `REDIACC_WORKING_DIR` | Percorso di mount del repository |
 | `REDIACC_REPOSITORY` | GUID del repository |
-| `REDIACC_NETWORK_ID` | ID di rete |
+| `REDIACC_NETWORK_ID` | Identificativo dell'ambiente isolato del repository |
 | `DOCKER_HOST` | Il daemon Docker proprio del repository |
-| `{SERVICE}_IP` | IP loopback per servizio, come `POSTGRES_IP` |
+| `{SERVICE}_IP` | Indirizzo di ciascun servizio, come `POSTGRES_IP` |
 
 Salute, riparazione, timeout e comportamento allo spegnimento sono in [Ciclo di vita del Rediaccfile](/it/docs/services-lifecycle).
 
@@ -73,7 +73,7 @@ rdc repo down my-app
 | `--no-start` | `up` | Monta e prepara senza eseguire `up()` |
 | `--no-wait` | `up` | Termina quando i container sono partiti. Ogni controllo di salute finisce in background |
 | `--unmount` | `down` | Ferma anche il daemon Docker e smonta il repository |
-| `--skip-router-restart` | entrambi | Non riavvia il route server |
+| `--skip-router-restart` | entrambi | Non aggiorna le route del proxy |
 
 Dopo `up()`, ogni servizio HTTP viene sondato finché non accetta connessioni, così la prima richiesta non incontra un 502 del proxy. La sonda si arrende dopo 15 secondi, e `--no-wait` la salta.
 
@@ -101,4 +101,4 @@ Tieni le credenziali reali fuori dai file compose e dai file `.env` nel reposito
 - [Privilegi e capability](/it/docs/services-privileges)
 - [Rete dei servizi](/it/docs/services-networking)
 - [Avvio automatico al boot](/it/docs/services-autostart)
-- [Networking](/it/docs/networking) e [rdc vs renet](/it/docs/rdc-vs-renet)
+- [Networking](/it/docs/networking) e [La CLI e l'agente server](/it/docs/rdc-vs-renet)

@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: fr
-sourceHash: "22902f87fb5e30dd"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "b35215d4a1e09225"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Sauvegarde et restauration
 
-Rediacc sauvegarde les dépôts chiffrés et les restaure sur la même machine ou sur une autre. Ce qui quitte la machine est du texte chiffré, et l'identifiant LUKS du dépôt, tiré de la configuration, est nécessaire pour restaurer.
+Rediacc sauvegarde les dépôts chiffrés et les restaure sur la même machine ou sur une autre. Ce qui quitte la machine est du texte chiffré, et l'identifiant du dépôt, tiré de la configuration, est nécessaire pour restaurer.
 
 Il existe deux chemins indépendants. Un dépôt sauvegardé d'une façon n'est pas sauvegardé de l'autre.
 

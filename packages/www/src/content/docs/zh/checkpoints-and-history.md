@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.3
 language: zh
-sourceHash: "829b88a760068e9c"
-sourceCommit: "bfecdf5201825f81ba5c171883bc524c8df342f1"
+sourceHash: "73fb3f39497d7da9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 检查点与历史
 
-**检查点**是整个仓库的一个已保存状态：应用、数据库和文件，三者一起。无论仓库多大，`rdc repo commit` 都能瞬间创建检查点，因为它是写时复制快照，与工作副本共享所有未改变的数据块。有了检查点，你或替你工作的 AI 代理就有了可查阅的历史、查看变更的方法，以及安全回退的途径。
+**检查点**是整个仓库的一个已保存状态：应用、数据库和文件，三者一起。无论仓库多大，`rdc repo commit` 都能瞬间创建检查点，因为检查点与工作副本共享所有未改变的数据。有了检查点，运维人员或替其工作的 AI 代理就有了可查阅的历史、查看变更的方法，以及安全回退的途径。
 
 ## 检查点是什么
 
@@ -36,7 +36,7 @@ rdc repo commit my-app:work --message "before the schema migration"
 rdc repo log my-app:work
 ```
 
-`log` 按从新到旧的顺序列出工作副本背后的检查点，并显示每个检查点的消息、作者和时间。它读取保存在镜像旁边的元数据，因此不会解锁任何内容，无论有多少检查点都保持快速。
+`log` 按从新到旧的顺序列出工作副本背后的检查点，并显示每个检查点的消息、作者和时间。它只读取历史记录，因此不会解锁任何内容，无论有多少检查点都保持快速。
 
 ## 查看变更
 
@@ -44,7 +44,7 @@ rdc repo log my-app:work
 rdc repo diff my-app:work --base 4f3c2a1b9d8e
 ```
 
-`diff` 列出两个相关状态之间新增、修改、删除或重命名的文件，例如一个检查点与工作副本之间，或两个检查点之间。它从加密镜像的元数据中找出变化的数据块，无需解密或读取数据，因此其成本取决于变更的大小，而不是仓库的大小。`--content <path>` 显示单个文本文件的逐行差异。全部选项请参见 [rdc repo diff](/zh/docs/repo-diff)。
+`diff` 列出两个相关状态之间新增、修改、删除或重命名的文件，例如一个检查点与工作副本之间，或两个检查点之间。它无需读取仓库的数据即可工作，因此其成本取决于变更的大小，而不是仓库的大小。`--content <path>` 显示单个文本文件的逐行差异。全部选项请参见 [rdc repo diff](/zh/docs/repo-diff)。
 
 ## 回退
 
@@ -64,7 +64,7 @@ rdc repo merge my-app:main --from my-app:work
 rdc repo merge my-app:main --from my-app:work --resolve theirs
 ```
 
-合并在设计上是粗粒度的。不带 `--resolve` 时，目标直接采用整个源镜像。使用 `--resolve ours` 或 `--resolve theirs` 时，只在一侧更改过的文件取自该侧，两侧都更改过的文件则整体取自该参数指定的一侧。没有逐行合并，也没有冲突标记。参见[合并与清理](/zh/docs/repo-branching-merge)。
+合并在设计上是粗粒度的。不带 `--resolve` 时，目标直接采用整个源状态。使用 `--resolve ours` 或 `--resolve theirs` 时，只在一侧更改过的文件取自该侧，两侧都更改过的文件则整体取自该参数指定的一侧。没有逐行合并，也没有冲突标记。参见[合并与清理](/zh/docs/repo-branching-merge)。
 
 ## 清理
 
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-不会自动删除任何内容：没有保留策略。一个检查点只占用其后发生变化的数据块，但这些会不断累积，因此在运行 `gc` 之前，存储会随每个检查点增长。`gc` 删除没有任何分支名称和 `HEAD` 能到达的检查点，并且只在带 `--apply` 时执行。
+不会自动删除任何内容：没有保留策略。一个检查点只为其后发生变化的数据占用磁盘，但这些会不断累积，因此在运行 `gc` 之前，存储会随每个检查点增长。`gc` 删除没有任何分支名称和 `HEAD` 能到达的检查点，并且只在带 `--apply` 时执行。
 
 ## 分支名称
 

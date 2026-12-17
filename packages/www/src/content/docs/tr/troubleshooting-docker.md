@@ -1,14 +1,14 @@
 ---
 title: "Sorun Giderme: Docker"
-description: "Yanlış Docker daemon'undaki konteynerleri, ağı olmayan konteynerleri ve bir renet yükseltmesinden sonra başarısız olan bir depo daemon'unu düzeltin."
+description: "Yanlış Docker daemon'undaki konteynerleri, ağı olmayan konteynerleri ve bir Rediacc ajanı yükseltmesinden sonra başarısız olan bir depo daemon'unu düzeltin."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.2
 language: tr
-sourceHash: "5e8d35334da1d780"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "3f094d0af9f90c95"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Sorun Giderme: Docker
@@ -27,7 +27,7 @@ Ana makinenin kendi Docker'ında görünen konteynerler genellikle bir Rediaccfi
 
 ## `docker run` içinde ağ yok
 
-Bir depo kabuğunda düz `docker run` ile başlatılan bir konteynerin yönlendirilebilir ağı yoktur; bu yüzden `apt update`, `pip install` ve `curl` DNS'te başarısız olur. Bu kasıtlıdır: depolar birbirinden yalıtılmıştır ve servisler `renet compose` üzerinden ana makine ağını kullanır. Tek seferlik bir konteyner için `--network host` ekleyin:
+Bir depo kabuğunda düz `docker run` ile başlatılan bir konteynerin yönlendirilebilir ağı yoktur; bu yüzden `apt update`, `pip install` ve `curl` DNS'te başarısız olur. Bu kasıtlıdır: depolar birbirinden yalıtılmıştır ve `renet compose` ile başlatılan servisler kendi adreslerini alır. Tek seferlik bir konteyner için `--network host` ekleyin:
 
 ```bash
 docker run --rm --network host -it ubuntu bash
@@ -37,14 +37,19 @@ docker run --rm --network host -it ubuntu bash
 
 ## Daemon bir renet yükseltmesinden sonra başarısız oluyor
 
-Deponun Docker yapılandırması her başlatmada yeniden üretilir; bu yüzden taşıma gerekmez. Makinedeki daemon servisini yeniden başlatın ve hâlâ başarısız oluyorsa günlüğü okuyun:
+Deponun Docker yapılandırması her başlatmada yeniden oluşturulur; bu yüzden taşıma gerekmez. Depo daemon'larını, her seferinde bir depo olmak üzere, kurulu sürümle yeniden başlatın. Bu işlem her deponun konteynerlerini yeniden başlatır:
 
 ```bash
-sudo systemctl restart rediacc-docker-<network-id>
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
+rdc machine restart-services server-1 --include-docker
 ```
 
-Ağ kimliği `rdc repo status my-app@server-1` çıktısında görünür.
+Bir depo hâlâ başarısız oluyorsa onu durdurup başlatın, ardından makinenin bulgularını okuyun:
+
+```bash
+rdc repo down my-app -m server-1
+rdc repo up my-app -m server-1
+rdc machine health server-1
+```
 
 ## İlgili sayfalar
 

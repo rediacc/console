@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 7
 language: fr
-sourceHash: "b391ed09ef912ef7"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "368ad40858af1a1b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Beaucoup de pays exigent que les données personnelles soient stockées et traitées à l'intérieur des frontières nationales, ou restreignent les transferts à l'étranger. Les données des dépôts dans Rediacc restent sur les machines que le client choisit : placer ces machines dans la juridiction requise y maintient donc ces données. Les forks sont faits sur la même machine, et les sauvegardes ne vont que vers les destinations que le client configure.
@@ -47,7 +47,7 @@ Chaque entrée nomme la loi et le type de règle auquel répond l'auto-hébergem
 | Singapour | [PDPA](https://sso.agc.gov.sg/Act/PDPA2012) | Sécurité raisonnable et limites de transfert. |
 | Russie | [Federal Law 242-FZ](https://pd.rkn.gov.ru/) | Données personnelles des citoyens russes stockées sur des serveurs en Russie. |
 
-Pour les lois qui exigent un chiffrement ou des mesures de sécurité, le chiffrement LUKS2 au repos et l'isolation par dépôt sont les mesures techniques que fournit Rediacc.
+Pour les lois qui exigent un chiffrement ou des mesures de sécurité, le chiffrement au repos par dépôt et l'isolation par dépôt sont les mesures techniques que fournit Rediacc.
 
 ## Garder les données dans la juridiction
 

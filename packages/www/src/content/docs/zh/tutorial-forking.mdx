@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: zh
-sourceHash: "3b26f09feb9baf44"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "83a0f5673162c5db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,7 +48,7 @@ echo "Hello from production" > index.html
 
 ![分享文件夹链接的速度与文件夹大小无关](/img/tutorials/tutorial-forking/slide-2.svg)
 
-原因是 btrfs reflinks。fork 创建了一个新的文件系统树，指向与父仓库相同的数据块。fork 时不复制任何数据，完全是元数据操作，因此父仓库的大小不会影响 fork 耗时。
+fork 与父仓库共享未改动的数据，而不是复制它，因此父仓库的大小不会影响 fork 耗时。fork 只有在发生改动时才占用额外的磁盘空间。
 
 ![1 GB、100 GB、1 TB，每次时间相同。](/img/tutorials/tutorial-forking/slide-3.svg)
 
@@ -58,7 +58,7 @@ Fork 的工作原理相同。1 GB、100 GB、1 TB，每次时间相同。
 
 ![多面镜子，一个太阳：共享基础，你的改动属于你](/img/tutorials/tutorial-forking/slide-4.svg)
 
-把父仓库想象成一个固定的数据源。你的 fork 是它的写时复制视图。向 fork 写入的数据留在 fork 内，父仓库不会移动，无论有多少个 fork 指向它。
+把父仓库想象成一个固定的数据源。你的 fork 一开始是它的一个完全相同的视图。向 fork 写入的数据留在 fork 内，父仓库不会移动，无论有多少个 fork 指向它。
 
 > 你无法握住太阳，但你可以把它握在镜子里。
 

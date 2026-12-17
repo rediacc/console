@@ -1,6 +1,6 @@
 ---
 title: Recupero nel Tempo
-description: "Recupera dati eliminati settimane fa tramite snapshot btrfs, anche dopo che i tuoi backup normali li hanno già sovrascritti."
+description: "Recupera dati eliminati settimane fa dagli snapshot del repository, anche dopo che i backup normali li hanno già sovrascritti."
 category: Use Cases
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: resilience
 order: 2
 language: it
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "c4382bcb5c49ba21"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Quando gli altri perdono i dati per sempre, tu puoi viaggiare indietro nel tempo.**

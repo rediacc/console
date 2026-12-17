@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ar
-sourceHash: "0860f65d8b07634d"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "050aa30f2802986a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # ورقة مرجعية لـ RDC CLI
@@ -24,7 +24,7 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `rdc repo up <repo>` | يركّب مستودعاً وينشره |
 | `rdc repo down <repo>` | يوقف مستودعاً؛ ويقفله أيضاً `--unmount` |
 | `rdc repo list [-m <machine>]` | يسرد المستودعات |
-| `rdc repo fork <repo> --tag <tag>` | نسخة متفرعة شبه فورية بنمط النسخ عند الكتابة؛ ويشغّلها `--up` |
+| `rdc repo fork <repo> --tag <tag>` | نسخة متفرعة شبه فورية تتشارك البيانات غير المتغيرة؛ ويشغّلها `--up` |
 | `rdc repo promote <repo>:<tag>` | يرقّي نسخة متفرعة تم التحقق منها إلى الإنتاج |
 | `rdc repo resize <repo> --size <size>` | يغيّر حجم مستودع متوقف؛ ويكبّر `repo expand` مستودعاً قيد التشغيل |
 | `rdc repo delete <repo>` | يحذف مستودعاً |

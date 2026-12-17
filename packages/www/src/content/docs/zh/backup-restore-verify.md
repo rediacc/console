@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: zh
-sourceHash: "626993e427e67b2a"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "2bd812efcdb5b4ff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 验证与修复备份
@@ -66,7 +66,7 @@ rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-sa
 
 `repair` 会让服务器重新读取每个损坏的对象，仅当仍然不正确时才删除它，并从机器的锚点重新上传该单元。当有备份占用该谱系时它会拒绝执行，会把受影响的快照标记为 `failed`，并且在锚点缺少某个数据块时以非零状态退出。`--dry-run` 不会更改任何内容。
 
-`--salvage` 用于无法修复的快照。它只会恢复到新名称之下，把损坏的单元写成空洞，按字节范围列出它们，并以 `restored-damaged` 和非零状态退出。LUKS 头部出现空洞会使镜像无法打开，但远离损坏单元的单个文件仍可通过 `--path` 恢复。
+`--salvage` 用于无法修复的快照。它只会恢复到新名称之下，把损坏的单元写成空洞，按字节范围列出它们，并以 `restored-damaged` 和非零状态退出。仓库的加密头部出现空洞会使镜像无法打开，但远离损坏单元的单个文件仍可通过 `--path` 恢复。
 
 ## 列表密钥
 

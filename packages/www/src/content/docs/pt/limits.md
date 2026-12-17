@@ -10,8 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: pt
-sourceHash: "4a1b5b7646a2f200"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0dbf7a80fb931e9f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Limites e Quotas
@@ -28,11 +28,11 @@ Não existe um limite rígido de repositórios por máquina. O disco, a RAM e o 
 
 | Recurso | Efeito |
 |---|---|
-| Disco | Cada repositório é uma imagem de disco encriptada, e todas as imagens têm de caber no pool do datastore |
+| Disco | Cada repositório é encriptado e guardado no pool do datastore, e todos os repositórios têm de caber nele |
 | RAM | Cada repositório em execução inicia o seu próprio daemon Docker e contentores |
 | CPU | As operações paralelas de arranque, backup e fork acrescentam carga temporária |
 
-As máquinas com 32 GB de RAM e 500 GB de armazenamento executam normalmente 100 ou mais repositórios. Os forks também não têm limite. Um fork é um clone copy-on-write com o seu próprio armazenamento, endereços e daemon Docker, e só usa disco para os dados escritos depois da criação.
+As máquinas com 32 GB de RAM e 500 GB de armazenamento executam normalmente 100 ou mais repositórios. Os forks também não têm limite. Um fork partilha com a origem os dados não alterados, tem os seus próprios endereços e daemon Docker, e só usa disco para os dados escritos depois da criação.
 
 ## Datastore e tamanho dos repositórios
 
@@ -40,9 +40,9 @@ O datastore é um pool de tamanho fixo criado na configuração da máquina. Nun
 
 - O mínimo recomendado é 50 GB, e o máximo é o disco.
 - Redimensione o pool com `rdc datastore resize` depois de desmontar todos os repositórios.
-- O pool usa BTRFS e precisa de **kernel Linux 6.1 ou posterior**.
+- O pool precisa de **kernel Linux 6.1 ou posterior**.
 
-Cada repositório tem um tamanho máximo definido na criação, 10 GB por omissão. Altere-o à mão com `rdc repo resize`, ou defina uma [política de tamanho automática](/pt/docs/repositories-storage#automatic-size-policy) para que a máquina o aumente online até um teto explícito. Só os repositórios crescem automaticamente, nunca o pool. As imagens esparsas ocupam apenas o que foi escrito, e o [`repo trim`](/pt/docs/repositories-storage#reclaim-space-with-trim) devolve o espaço libertado ao pool. As quotas podem somar mais do que o pool, por isso vigie o [relatório de saúde do armazenamento](/pt/docs/monitoring#storage-health).
+Cada repositório tem um tamanho máximo definido na criação, 10 GB por omissão. Altere-o à mão com `rdc repo resize`, ou defina uma [política de tamanho automática](/pt/docs/repositories-storage#automatic-size-policy) para que a máquina o aumente online até um teto explícito. Só os repositórios crescem automaticamente, nunca o pool. Um repositório ocupa apenas o que foi escrito, e o [`repo trim`](/pt/docs/repositories-storage#reclaim-space-with-trim) devolve o espaço libertado ao pool. As quotas podem somar mais do que o pool, por isso vigie o [relatório de saúde do armazenamento](/pt/docs/monitoring#storage-health).
 
 ## CLI
 

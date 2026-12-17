@@ -1,6 +1,6 @@
 ---
 title: "Git benzeri dallanma"
-description: "Copy-on-write fork'ları git commit'leri gibi ele alın: bir fork'u değiştirilemez bir commit'e dondurun, dalları adlandırın, commit'leri yazılabilir fork'lara checkout edin ve geçmişte gezinin."
+description: "Fork'ları git commit'leri gibi ele alın: bir fork'u değiştirilemez bir commit'e dondurun, dalları adlandırın, commit'leri yazılabilir fork'lara checkout edin ve geçmişte gezinin."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 41
 language: tr
-sourceHash: "86a575ff11f050a7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "d2c791b3a7fdba66"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Git benzeri dallanma
 
-Rediacc, copy-on-write fork'ları git benzeri bir geçmişe dönüştürür. **Commit**, bağlanmayı reddeden, bayt düzeyinde kararlı, dondurulmuş bir fork'tur. **Dal**, bir commit'e işaret eden bir addır. `rdc repo checkout` bir commit'i yeniden yazılabilir bir fork'a dönüştürür ve `rdc repo merge` iki geçmiş çizgisini birleştirir.
+Rediacc, anlık fork'ları git benzeri bir geçmişe dönüştürür. **Commit**, bağlanmayı reddeden, bayt düzeyinde kararlı, dondurulmuş bir fork'tur. **Dal**, bir commit'e işaret eden bir addır. `rdc repo checkout` bir commit'i yeniden yazılabilir bir fork'a dönüştürür ve `rdc repo merge` iki geçmiş çizgisini birleştirir.
 
 Commit'leri makine tutar. Dal adlarını, `HEAD`'i ve reflog'u yerel CLI yapılandırması tutar; bu, git'in nesneler ile referanslar arasında yaptığı ayrımla aynıdır.
 

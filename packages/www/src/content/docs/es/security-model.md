@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: es
-sourceHash: "935e08f8b95bfc5d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "638ac64c9e89f4d0"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Modelo de seguridad
@@ -18,7 +18,7 @@ Esta página indica qué protege el almacenamiento de configuración, qué clave
 
 ## La regla
 
-Una clave de la organización (la CEK) cifra las configuraciones de todos los equipos. El servidor guarda solo texto cifrado. Nunca tiene la CEK, el secreto de desbloqueo de un miembro ni la clave privada de un miembro, así que no puede descifrar una configuración.
+Una clave de la organización cifra las configuraciones de todos los equipos. El servidor guarda solo texto cifrado. Nunca tiene la clave de la organización, el secreto de desbloqueo de un miembro ni la clave privada de un miembro, así que no puede descifrar una configuración.
 
 ## Quién puede ver qué
 
@@ -30,7 +30,7 @@ Una clave de la organización (la CEK) cifra las configuraciones de todos los eq
 |---|---|---|
 | Solo una copia de la base de datos | No | Los datos de configuración no se guardan en la base de datos |
 | La base de datos y el almacenamiento de objetos | No | Las capas propias del servidor no bastan sin la clave de desbloqueo de un miembro |
-| Un compromiso completo del servidor | No | En el servidor no hay CEK, ni secreto de desbloqueo ni clave privada |
+| Un compromiso completo del servidor | No | En el servidor no hay clave de la organización, ni secreto de desbloqueo ni clave privada |
 | El dispositivo de un miembro eliminado | Lo que ya descargó | El siguiente cambio de clave no le da nada |
 | Una URL de agente filtrada | Una configuración, como ese usuario | Consulta [Modelo de seguridad: agentes y política](/es/docs/security-model-agents) |
 
@@ -40,8 +40,8 @@ El servidor sigue viendo los metadatos (ids de configuración, equipos, versione
 
 ![Ámbito de las claves](/img/security-key-scope.svg)
 
-- Un almacén de configuración y una CEK por organización. Los equipos son un control de acceso en el servidor, no claves separadas.
-- Cada miembro tiene un par de claves personal. La CEK se sella para él, y cada una de sus claves de desbloqueo (las passkeys con PRF y el código de recuperación) la abre.
+- Un almacén de configuración y una clave de la organización por organización. Los equipos son un control de acceso en el servidor, no claves separadas.
+- Cada miembro tiene una clave personal que da acceso a la clave de la organización, y cada una de sus claves de desbloqueo (las passkeys y el código de recuperación) la abre.
 - Cada configuración tiene su propia clave de contenido, así que una concesión para una configuración no abre ninguna otra.
 - Un secreto de máquina registra una máquina sin interfaz y actúa como el miembro que lo generó.
 
@@ -51,7 +51,7 @@ Cada comando peligroso necesita una pulsación de una clave de aprobación, y la
 
 ## Política
 
-Una política de la organización, acotada por una política del equipo, es el techo de lo que puede hacer un agente. Es un registro sellado aparte que el servidor no puede leer. Solo la escriben los propietarios y administradores (y los administradores del equipo para su equipo), con verificación en dos pasos, una sesión elevada y una aprobación. Los detalles están en [Modelo de seguridad: agentes y política](/es/docs/security-model-agents#policy).
+Una política de la organización, acotada por una política del equipo, es el techo de lo que puede hacer un agente. Se guarda cifrada, así que el servidor no puede leerla. Solo la escriben los propietarios y administradores (y los administradores del equipo para su equipo), con verificación en dos pasos, una sesión elevada y una aprobación. Los detalles están en [Modelo de seguridad: agentes y política](/es/docs/security-model-agents#policy).
 
 ## Agentes y MCP remoto
 

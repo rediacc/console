@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: es
-sourceHash: "bd6cf5ea3812b5fc"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f3e9734bfa9047cf"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Operaciones del Hub
@@ -50,7 +50,7 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-Para ejecutarlo a diario, programa el comando con un temporizador de systemd (`OnCalendar=daily`, `Persistent=true`) cuyo servicio ejecute el segundo comando.
+Para ejecutarlo a diario, programa el segundo comando con el planificador del host, por ejemplo cron.
 
 ## Detener el entorno de un usuario
 

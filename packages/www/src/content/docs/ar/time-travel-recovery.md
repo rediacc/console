@@ -1,6 +1,6 @@
 ---
 title: استعادة السفر عبر الزمن
-description: "استعادة البيانات المحذوفة منذ أسابيع مضت باستخدام لقطات btrfs، حتى بعد انقضاء فترة النسخ الاحتياطية العادية."
+description: "استعادة البيانات المحذوفة منذ أسابيع من لقطات المستودع، حتى بعد انقضاء فترة النسخ الاحتياطية العادية."
 category: Use Cases
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: resilience
 order: 2
 language: ar
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "c4382bcb5c49ba21"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **عندما يفقد الآخرون البيانات إلى الأبد، يمكنك العودة بالزمن إلى الوراء.**

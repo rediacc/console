@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: et
-sourceHash: "2544eaea9bc25e0c"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "5e57054e217a547b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Migratsioonijuhend
@@ -40,13 +40,13 @@ Hilisemad sünkroonimised, mis peavad kohaliku kataloogiga täpselt ühtima, lis
 
 ## 3. Faili omandi parandamine
 
-Üleslaaditud failid kannavad kohaliku kasutaja UID-d. Hoidlad kasutavad ühte universaalomanikku, UID 7111, nii et VS Code, terminalid ja tööriistad saavad kõik sama ligipääsu.
+Üleslaaditud failid kannavad kohaliku kasutaja omandit. Hoidla failidel on üks ühine omanik, nii et VS Code, terminalid ja tööriistad saavad kõik sama ligipääsu. See käsk rakendab selle:
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-Kui Dockeri konteinerid on olemas, tuvastab käsk nende kirjutatavad andmekataloogid ja jätab need vahele, sest teenused nagu MariaDB (UID 999) või Nextcloud (UID 33) omavad oma faile.
+Kui Dockeri konteinerid on olemas, tuvastab käsk nende kirjutatavad andmekataloogid ja jätab need vahele, sest teenused nagu MariaDB või Nextcloud omavad oma faile oma kasutajate all.
 
 - Käivita see pärast üleslaadimist.
 - Käivita see uuesti pärast esimest `repo up`, kui andmekataloogid tuleks välja jätta. Enne konteinerite käivitumist ei jäeta midagi välja ja konteinerid loovad oma andmed esimesel käivitamisel uuesti.
@@ -68,7 +68,7 @@ down() {
 }
 ```
 
-Kasuta `renet compose --`, mitte kunagi `docker compose` ega `sudo docker`. Ümbris lisab hostivõrgu, loopback-aadressid ja teenuste avastamise, millele hoidlad toetuvad, ning paljas `docker compose` lükatakse valideerimisel tagasi. `sudo` kaotab ka `DOCKER_HOST`, mis saadab konteinerid süsteemi deemonile. Elutsükli üksikasjad on lehel [Teenused](/et/docs/services).
+Kasuta `renet compose --`, mitte kunagi `docker compose` ega `sudo docker`. Ümbris lisab hostivõrgu, teenusepõhised aadressid ja teenuste avastamise, millele hoidlad toetuvad, ning paljas `docker compose` lükatakse valideerimisel tagasi. `sudo` kaotab ka `DOCKER_HOST`, mis saadab konteinerid süsteemi deemonile. Elutsükli üksikasjad on lehel [Teenused](/et/docs/services).
 
 ## 5. Compose-faili kohandamine
 

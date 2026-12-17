@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: pt
-sourceHash: "fe55625706381a04"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "705bcaea18a029c6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Migrar Ficheiros Compose
 
-Cada repositório executa o seu próprio daemon Docker, e os seus serviços partilham o espaço de nomes de rede do anfitrião, cada um com um endereço de loopback único. Um ficheiro compose escrito para o Docker normal precisa de algumas remoções antes de correr com o `renet compose`. Não é preciso acrescentar nada.
+Cada repositório executa o seu próprio daemon Docker, e cada um dos seus serviços recebe o seu próprio endereço. Um ficheiro compose escrito para o Docker normal precisa de algumas remoções antes de correr com o `renet compose`. Não é preciso acrescentar nada.
 
 ## Antes e depois
 
@@ -62,7 +62,7 @@ services:
 2. **Remova o `network_mode`.** O `renet compose` define a rede do anfitrião em todos os serviços.
 3. **Mantenha as políticas de reinício.** São tratadas automaticamente, e os contentores parados são recuperados por um watchdog.
 4. **Ligue-se pelo nome do serviço.** Cada nome de serviço resolve-se para o endereço certo dentro do repositório, por exemplo `postgres` ou `redis`. Os IPs em bruto nas cadeias de ligação, sobretudo os guardados em bases de dados ou ficheiros de configuração, quebram o isolamento dos forks. Os nomes resolvem-se corretamente em todos os forks.
-5. **Deixe a ligação em paz.** Um serviço pode escutar em `0.0.0.0` ou `localhost`; o kernel redireciona a ligação para o endereço de loopback do próprio serviço. Os conflitos de portas entre repositórios não podem ocorrer.
+5. **Deixe a ligação em paz.** Um serviço pode escutar em `0.0.0.0` ou `localhost` e acaba mesmo assim no seu próprio endereço. Os conflitos de portas entre repositórios não podem ocorrer.
 
 O endereço de um serviço está também disponível como `{SERVICE}_IP`: o nome do serviço em maiúsculas, com os hífenes substituídos por sublinhados. O serviço `listmonk-app` passa a `LISTMONK_APP_IP`. A ligação explícita a ele é opcional.
 

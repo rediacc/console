@@ -1,6 +1,6 @@
 ---
 title: "Sunucu Başvurusu: Komutlar"
-description: "Bir sunucudaki depolar, compose, daemon'lar, vekil sunucu, durum, kontrol noktaları ve bakım için renet komutları."
+description: "Bir sunucudaki depolar, compose, daemon'lar, vekil sunucu, durum, kontrol noktaları ve bakım için rdc komutları ve sunucunun kendisinde çalışan birkaç komut."
 category: "Concepts"
 tags:
   - operations
@@ -8,34 +8,42 @@ tags:
 subcategory: architecture
 order: 3.1
 language: tr
-sourceHash: "c5377af213da0ba6"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "c6982185704fbcb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
+
 
 # Sunucu Başvurusu: Komutlar
 
-`renet` sunucu tarafı ikili dosyasıdır ve root (`sudo`) gerektirir. Çoğu görevin, kimlik bilgilerini ve makine çözümlemesini ele alan ve bir iş istasyonundan tercih edilen bir `rdc` karşılığı vardır. Her bayrak için `renet <command> --help` çalıştırın. Düzen ve iş akışları için bkz. [Sunucu Başvurusu](/en/docs/server-reference).
+Her sunucu görevi için iş istasyonundan çalışan, kimlik bilgilerini yöneten ve makineyi bulan bir `rdc` komutu vardır. Birkaç komut ise sunucunun kendisinde, bir Rediaccfile içinde veya `rdc term connect` ile açılan bir root kabuğunda çalışır. Tüm bayrakları görmek için herhangi bir komutu `--help` ile çalıştırın. İş akışları için bkz. [Sunucu Başvurusu](/en/docs/server-reference).
 
 ## Depolar
 
 | Görev | Komut |
 |---|---|
-| Listeleme | `renet repository list` |
-| Ayrıntılar | `renet repository status --name {uuid}` |
-| Oluşturma | `renet repository create --name {uuid} --network-id {id} --size 2G` |
-| Başlatma (bağla, sonra `up()`) | `renet repository up --name {uuid} --network-id {id} --password-stdin` |
-| Durdurma (`down()`) | `renet repository down --name {uuid} --network-id {id}` |
-| Fork (anlık, copy-on-write) | `renet repository fork --name {uuid} --tag {tag}` |
-| Çalışırken büyütme | `renet repository expand --name {uuid} --size 4G` |
-| Tüm veriyle silme | `renet repository delete --name {uuid} --network-id {id}` |
+| Listeleme | `rdc repo list -m server-1` |
+| Ayrıntılar | `rdc repo status my-app` |
+| Oluşturma | `rdc repo create my-app -m server-1 --size 2G` |
+| Başlatma (bağla, sonra `up()`) | `rdc repo up my-app` |
+| Durdurma (`down()`) | `rdc repo down my-app` |
+| Fork (boyutu ne olursa olsun saniyeler içinde hazır) | `rdc repo fork my-app --tag {tag}` |
+| Çalışırken büyütme | `rdc repo expand my-app --size 4G` |
+| Tüm veriyle silme | `rdc repo delete my-app` |
 
 ## Compose ve Docker
 
+Bir Rediaccfile içinde `up()` ve `down()`, servisleri sunucuda çalışan `renet compose` ile başlatır ve durdurur:
+
 ```bash
-sudo renet compose -- up -d
-sudo renet compose -- logs -f
-sudo renet docker --network-id {id} -- ps
-sudo renet docker --network-id {id} -- logs -f {container}
+renet compose -- up -d
+renet compose -- down
+```
+
+İş istasyonundan logları okumak ve bir konteynerde komut çalıştırmak için `rdc` kullanın:
+
+```bash
+rdc repo logs my-app -c {container}
+rdc repo exec my-app -c {container} -- ps aux
 ```
 
 Compose'u `docker-compose.yml` dosyasını içeren dizinden çalıştırın.
@@ -43,70 +51,65 @@ Compose'u `docker-compose.yml` dosyasını içeren dizinden çalıştırın.
 ## Durum
 
 ```bash
-renet ps                      # overall status
-renet list all                # system, containers and repositories
-renet list containers         # containers across all daemons
-renet list repositories       # status and disk usage
-renet ips --network-id {id}   # IP allocations of one network
+rdc machine status server-1        # system, repositories, containers and services
+rdc repo list -m server-1          # repositories with status and disk usage
+rdc repo status my-app             # one repository: mount, daemon, containers, disk
 ```
 
 ## Daemon'lar
 
-Her deponun kendi Docker daemon'u vardır:
+Her deponun, depoyla birlikte başlatılıp durdurulan kendi Docker daemon'u vardır:
 
 ```bash
-renet daemon status --network-id {id}
-renet daemon start  --network-id {id}
-renet daemon stop   --network-id {id}
-renet daemon logs   --network-id {id}
+rdc repo status my-app             # is the daemon running
+rdc repo health my-app             # run the repository's health checks
+rdc repo repair my-app             # run its repair steps, then check again
 ```
 
 ## Vekil sunucu
 
 ```bash
-renet proxy status      # proxy and router health
-renet proxy routes      # configured routes
-renet proxy refresh     # re-read routes from running containers
-renet proxy up          # start (and `down` to stop)
-renet proxy logs
+rdc machine infra show server-1    # proxy, DNS and certificate configuration
+rdc machine infra push server-1    # apply it to the machine
 ```
 
-Rotalar konteyner etiketlerinden gelir. Bkz. [Ağ İletişimi](/en/docs/networking).
+Sunucuda `renet proxy status`, `renet proxy routes` ve `renet proxy health` vekil sunucuyu, rotalarını ve bunların sağlığını bildirir. Rotalar konteyner etiketlerinden gelir. Bkz. [Ağ İletişimi](/en/docs/networking).
 
 ## Kontrol noktaları
 
-Kontrol noktaları çalışan konteynerlerin durumunu kaydeder (CRIU):
+Kontrol noktası, çalışan konteynerlerin durumunu kaydeder; böylece bir fork veya geri yükleme onları kaldıkları yerden sürdürebilir. Fork sırasında bir tane alın:
 
 ```bash
-renet checkpoint create   --network-id {id}
-renet checkpoint restore  --network-id {id}
-renet checkpoint validate --network-id {id}
+rdc repo fork my-app --tag {tag} --checkpoint
 ```
+
+Fork, kaydedilen süreçleri ilk `rdc repo up` sırasında sürdürür. Bkz. [Canlı Taşıma Kuralları](/en/docs/rules-of-rediacc-criu).
 
 ## Yedekler
 
-Kimlik bilgilerini ve makine çözümlemesini yönettikleri için `renet backup` komutları yerine `rdc backup snapshot` ile `rdc repo push` veya `rdc repo pull` kullanın. Bkz. [Yedekleme ve Geri Yükleme](/en/docs/backup-restore).
+`rdc backup snapshot` ile `rdc repo push` veya `rdc repo pull` kullanın. Bunlar kimlik bilgilerini ve makine çözümlemesini yönetir. Bkz. [Yedekleme ve Geri Yükleme](/en/docs/backup-restore).
 
 ## Bakım
 
 ```bash
-renet prune --dry-run       # preview orphaned networks and IPs
-renet prune                 # remove them
-renet datastore status      # datastore health
-renet datastore validate    # filesystem integrity check
-renet datastore expand      # grow the datastore online
+rdc machine prune server-1 --dry-run   # preview leftover resources
+rdc machine prune server-1             # remove them
+rdc datastore list server-1            # datastores on the machine
+rdc datastore status <datastore>       # one datastore: usage, repositories, snapshots
+rdc repo trim -m server-1              # return freed space to the datastore
+rdc machine repair server-1            # run the safe fixes for health findings
 ```
 
 ## Dosya sistemi sandbox'ı
 
-Bir depoya SSH oturumları bir Landlock dosya sistemi sandbox'ı içinde çalışır. `renet sandbox-exec --detect`, çekirdeğin bunu destekleyip desteklemediğini bildirir.
+Bir depoya `rdc term connect my-app` veya `rdc vscode connect my-app` ile açılan kabuk oturumları yalnızca o deponun dosyalarıyla sınırlıdır. Bu sınırlamayı sunucu uygular, yapılandırmanız gereken bir şey yoktur.
 
 ## Hub
 
-`renet hub`, kullanıcı başına ortamları kurar ve yönetir. Bkz. [Hub](/en/docs/hub).
+`renet hub`, sunucuda kullanıcı başına ortamları kurar ve yönetir. Bkz. [Hub](/en/docs/hub).
 
 ## İlgili sayfalar
 
 - [Sunucu Başvurusu](/en/docs/server-reference)
 - [Sunucu Başvurusu: depolama](/en/docs/server-reference-storage)
-- [rdc vs renet](/en/docs/rdc-vs-renet)
+- [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet)

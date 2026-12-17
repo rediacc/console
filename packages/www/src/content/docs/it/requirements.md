@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: it
-sourceHash: "b8b4753d2bab81c4"
-sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
+sourceHash: "73c335819c2ec181"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Requisiti
@@ -27,7 +27,7 @@ La workstation richiede inoltre una coppia di chiavi SSH e l'accesso di rete all
 
 ## Server
 
-Il server esegue `renet` come root. Gestisce le immagini disco cifrate e un daemon Docker isolato per ogni repository. Per la scelta tra i due binari, vedi [rdc vs renet](/it/docs/rdc-vs-renet).
+Il server esegue l'agente Rediacc come root. Mantiene cifrato ogni repository e dà a ciascuno un proprio daemon Docker isolato. Per sapere quale strumento gira dove, vedi [La CLI e l'agente server](/it/docs/rdc-vs-renet).
 
 ### Sistemi operativi supportati
 
@@ -41,9 +41,9 @@ Cinque distribuzioni vengono testate a ogni pull request e sono le uniche suppor
 | openSUSE Leap | 16.0 | 6.4+ | AppArmor |
 | Oracle Linux | 10, con UEK | UEK | SELinux enforcing |
 
-Altre distribuzioni systemd con Docker e cryptsetup possono funzionare, ma possono rompersi a un aggiornamento senza preavviso.
+Altre distribuzioni systemd con Docker possono funzionare, ma possono rompersi a un aggiornamento senza preavviso.
 
-Lo storage cifrato di Rediacc richiede il modulo del kernel `btrfs`. Il kernel standard di RHEL 10 è distribuito senza, quindi Rocky Linux 10, AlmaLinux 10 e RHEL 10 non possono essere server. Oracle Linux 10 può, perché il suo Unbreakable Enterprise Kernel (UEK) include btrfs.
+Lo storage cifrato di Rediacc richiede un modulo di storage del kernel che il kernel standard di RHEL 10 non include, quindi Rocky Linux 10, AlmaLinux 10 e RHEL 10 non possono essere server. Oracle Linux 10 può, perché il suo Unbreakable Enterprise Kernel (UEK) lo include.
 
 ### Oracle Linux 10: abilitare Landlock
 
@@ -66,11 +66,11 @@ La configurazione non installa alcuna policy SELinux o profilo AppArmor personal
 
 ### Installato dalla configurazione
 
-`rdc machine setup` installa Docker, containerd, cryptsetup e il binario `renet`. Nessuno di questi richiede un'installazione manuale. Con `--offline`, Docker e i suoi strumenti devono essere già presenti.
+`rdc machine setup` installa Docker, containerd, gli strumenti di cifratura del disco e l'agente Rediacc. Nessuno di questi richiede un'installazione manuale. Con `--offline`, Docker e i suoi strumenti devono essere già presenti.
 
 **Più di una macchina.** Un solo server basta per iniziare. Andare oltre richiede fino a quattro passi, ciascuno facoltativo:
 
-1. **Un server.** `rdc machine setup` crea un datastore locale, un filesystem btrfs su file sul disco del server stesso. Vedi [Datastore](/it/docs/setup-datastore).
+1. **Un server.** `rdc machine setup` crea un datastore locale sul disco del server stesso. Vedi [Datastore](/it/docs/setup-datastore).
 2. **Più server.** `rdc repo push <repo> --to <machine>` copia un repository su un altro server, e `rdc repo migrate <repo> --to <machine>` lo sposta lì mentre continua a girare. Vedi [Copie da macchina a macchina](/it/docs/backup-restore-machine-copy) e [Migrare un repository](/it/docs/repositories-migrate).
 3. **Storage condiviso.** Un datastore su un cluster Ceph esterno distribuisce i suoi dati su molti dischi e macchine. Una macchina alla volta lo tiene, e `rdc datastore attach <datastore> --to <machine>` lo sposta su un'altra, così lo storage di una macchina guasta può essere preso in carico (`--force` isola un detentore che non lo ha rilasciato in modo pulito). Vedi [Usare Ceph per lo storage condiviso](/it/docs/setup-datastore#usare-ceph-per-lo-storage-condiviso).
 4. **Cluster.** `rdc cluster create` crea un cluster Kubernetes (k3s). Con i volumi su Ceph, `rdc cluster fork` e `rdc cluster migrate` copiano o spostano un intero cluster in esecuzione su altre macchine sullo stesso storage Ceph. Vedi [Kubernetes](/it/docs/kubernetes) e [Cluster Kubernetes](/it/docs/kubernetes-clusters).

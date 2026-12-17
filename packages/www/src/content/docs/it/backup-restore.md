@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: it
-sourceHash: "22902f87fb5e30dd"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "b35215d4a1e09225"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Backup e ripristino
 
-Rediacc esegue il backup dei repository cifrati e li ripristina sulla stessa macchina o su una diversa. Ciò che lascia la macchina è testo cifrato, e per ripristinare serve la credenziale LUKS del repository presente nella configurazione.
+Rediacc esegue il backup dei repository cifrati e li ripristina sulla stessa macchina o su una diversa. Ciò che lascia la macchina è testo cifrato, e per ripristinare serve la credenziale del repository presente nella configurazione.
 
 Esistono due percorsi indipendenti. Un repository sottoposto a backup in un modo non lo è nell'altro.
 

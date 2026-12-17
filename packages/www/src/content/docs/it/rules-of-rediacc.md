@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: it
-sourceHash: "4294ffd05604f176"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "ba9e962483efc2d7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Regole di Rediacc
@@ -27,7 +27,7 @@ Ogni repository gira in un ambiente isolato con un proprio daemon Docker, un vol
 | `REDIACC_WORKING_DIR` | Radice del repository montato |
 | `REDIACC_NETWORK_ID` | Identificatore di isolamento di rete |
 | `REDIACC_REPOSITORY` | GUID del repository |
-| `{SVCNAME}_IP` | Indirizzo loopback di un servizio, con il nome del servizio in maiuscolo |
+| `{SVCNAME}_IP` | Indirizzo di un servizio, con il nome del servizio in maiuscolo |
 
 Esempio minimo:
 
@@ -45,14 +45,14 @@ down() {
 
 ## Compose
 
-- **Usa `renet compose`, mai `docker compose`.** Applica isolamento di rete, rete host, indirizzi loopback ed etichette dei servizi.
+- **Usa `renet compose`, mai `docker compose`.** Applica isolamento di rete, rete host, indirizzi per servizio ed etichette dei servizi.
 - **Non impostare `network_mode`.** La rete host è imposta su ogni servizio.
 - **Non impostare etichette `rediacc.*`** diverse da quelle di porta qui sotto. Le altre vengono iniettate.
 - **Le mappature `ports:` vengono ignorate.** Aggiungi `rediacc.service_port` per una route HTTP (un servizio che non la ha non ne ottiene alcuna), e `rediacc.tcp_ports` o `rediacc.udp_ports` per inoltrare altre porte.
 - **Le policy di riavvio sono sicure.** Vengono gestite automaticamente, e i container fermi vengono recuperati.
 - **Le impostazioni pericolose vengono rifiutate.** `privileged: true`, `pid: host`, `ipc: host` e i bind mount dell'host su percorsi di sistema falliscono, sia in compose sia sull'API Docker.
 
-All'interno di ogni container, `SERVICE_IP` contiene il suo indirizzo loopback e `REDIACC_NETWORK_ID` l'ID di isolamento.
+All'interno di ogni container, `SERVICE_IP` contiene il suo indirizzo e `REDIACC_NETWORK_ID` l'identificativo dell'ambiente del repository.
 
 ## Distribuzione
 
@@ -60,7 +60,7 @@ All'interno di ogni container, `SERVICE_IP` contiene il suo indirizzo loopback e
 |---------|--------|
 | `rdc repo up` | Monta il volume quando serve, poi esegue `up()` |
 | `rdc repo down` | Esegue `down()` e ferma il daemon Docker; `--unmount` blocca anche il volume |
-| `rdc repo fork` | Crea un clone copy-on-write con un nuovo GUID e ID di rete, in tempo costante a qualsiasi dimensione |
+| `rdc repo fork` | Crea una copia isolata con GUID e ambiente propri, pronta in pochi secondi a qualsiasi dimensione perché condivide con l'originale i dati non modificati |
 | `rdc repo promote <fork>` | Sostituisce i dati dell'originale con quelli del fork, mantenendone l'identità; i vecchi dati restano come fork di backup, e `promote` su di esso ripristina |
 
 Dopo un deploy, `repo up` e `repo fork --up` stampano lo schema degli URL per ogni servizio con l'etichetta `rediacc.service_port`. Le route diventano attive alcuni secondi dopo. Un avviso "Proxy is not running" negli ambienti di sviluppo è solo informativo.

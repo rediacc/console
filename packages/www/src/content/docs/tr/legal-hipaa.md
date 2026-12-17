@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: tr
-sourceHash: "a2529e689af45c6a"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "a1ff1efe4a4013c1"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Health Insurance Portability and Accountability Act (HIPAA), kapsanan kuruluşların ve iş ortaklarının elindeki hasta sağlık bilgilerinin (PHI) korunması için ABD standartlarını belirler. Tam metin: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -22,8 +22,8 @@ Rediacc teknik güvenceler sağlar. HIPAA uyumluluğu ayrıca hiçbir yazılım�
 |-------------|-----------|--------------------|
 | Erişim denetimi | 45 CFR 164.312(a) | SSH anahtarıyla kimlik doğrulama, IP bağlamalı kapsamlı API token'ları, depolar arası yalıtım. |
 | Denetim kontrolleri | 45 CFR 164.312(b) | Denetim günlüğü kimlik doğrulamayı, API token'larını, yapılandırma deposunu, lisanslamayı ve makine işlemlerini kapsar; kullanıcı ve ekip başına inceleme ile JSON dışa aktarımı vardır. |
-| Bütünlük | 45 CFR 164.312(c) | Fork'lar, bir değişiklikten önce özgün verinin bir kopyasını tutar. `rdc repo admin validate`, LUKS kapsayıcısını, dosya sistemini ve yapılandırmayı denetler. |
-| Şifreleme | 45 CFR 164.312(a)(2)(iv) | Her depo biriminde LUKS2 şifrelemesi. Yapılandırma deposu istemcide şifrelenir. |
+| Bütünlük | 45 CFR 164.312(c) | Fork'lar, bir değişiklikten önce özgün verinin bir kopyasını tutar. `rdc repo admin validate`, şifreli depoyu, dosya sistemini ve yapılandırmasını denetler. |
+| Şifreleme | 45 CFR 164.312(a)(2)(iv) | Her depo, kendi anahtarıyla bekleme sırasında şifrelenir. Yapılandırma deposu istemcide şifrelenir. |
 | İletim güvenliği | 45 CFR 164.312(e) | Uzak işlemler SSH üzerinden çalışır ve yedekler şifreli birimleri aktarır. |
 
 ## İdari ve Fiziksel Güvenceler

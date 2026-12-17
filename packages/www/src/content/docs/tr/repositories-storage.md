@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.1
 language: tr
-sourceHash: "f00aa6984e9c35ef"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f0b2e9c3b093913b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Depo depolaması ve boyutlandırma
 
-Bir deponun boyutu bir ayırma değil, bir üst sınırdır: imaj, havuz alanını yalnızca yazılan veri için kullanan seyrek bir dosyadır. Üç araç bunu yönetir: üst sınır için yeniden boyutlandırma, boşalan blokları havuza geri vermek için trim ve ikisini de otomatik yapan bir boyut politikası.
+Bir deponun boyutu bir ayırma değil, bir üst sınırdır: depo, veri deposu alanını yalnızca gerçekten yazılan veri için kullanır. Üç araç bunu yönetir: üst sınır için yeniden boyutlandırma, boşalan blokları havuza geri vermek için trim ve ikisini de otomatik yapan bir boyut politikası.
 
 ## Yeniden boyutlandırma
 

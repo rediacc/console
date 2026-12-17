@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.1
 language: es
-sourceHash: "f00aa6984e9c35ef"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f0b2e9c3b093913b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Almacenamiento y tamaño de los repositorios
 
-El tamaño de un repositorio es un máximo, no una asignación: la imagen es un archivo disperso que usa espacio del pool solo para los datos escritos. Tres herramientas lo gestionan: redimensionar para el máximo, trim para devolver al pool los bloques liberados, y una política de tamaño que hace ambas cosas automáticamente.
+El tamaño de un repositorio es un máximo, no una asignación: el repositorio usa espacio del datastore solo para los datos realmente escritos. Tres herramientas lo gestionan: redimensionar para el máximo, trim para devolver al pool los bloques liberados, y una política de tamaño que hace ambas cosas automáticamente.
 
 ## Redimensionar
 

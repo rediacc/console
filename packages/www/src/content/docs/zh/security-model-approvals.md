@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: zh
-sourceHash: "61d1dd9c4809cd9f"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "e7edd2c2420a3a13"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 安全模型：审批、密钥更换与恢复
@@ -34,9 +34,9 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## 密钥更换
 
-更换组织密钥（CEK）有四个效果：
+更换组织密钥有四个效果：
 
-1. 新密钥会自动封装给当前的每位成员。
+1. 当前的每位成员都会自动收到新密钥。
 2. 每个配置及其历史都会重新加密。
 3. 服务器自己的密钥会被替换。
 4. 被移除的成员不会收到任何内容。

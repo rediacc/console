@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5
 language: ja
-sourceHash: "b1d1271ff998db6c"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "9b1472ff7a0bea8e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # オンプレミスインストール
 
-Rediaccは、アカウントサーバー、Webポータル、CLIの配布を、お客様が管理するインフラ上で動かせます。`rdc server install`は、SSHで到達できるマシンに対して、すべての作業を処理します。マシンのチェック、renetのセットアップ、DNS、TLS、キーの生成、ライセンス、起動、オーナーアカウントです。登録済みのアカウントが必要です（`rdc auth login`）。その後、サーバーは、プランの上限の範囲内で、自身のライセンスを管理します。
+Rediaccは、アカウントサーバー、Webポータル、CLIの配布を、お客様が管理するインフラ上で動かせます。`rdc server install`は、SSHで到達できるマシンに対して、すべての作業を処理します。マシンのチェック、Rediaccエージェントのセットアップ、DNS、TLS、キーの生成、ライセンス、起動、オーナーアカウントです。登録済みのアカウントが必要です（`rdc auth login`）。その後、サーバーは、プランの上限の範囲内で、自身のライセンスを管理します。
 
 すべての値にフラグがあります。ターミナルでは、不足している値を尋ねられます。`--yes`を付けると、何も尋ねられず、不足している値は拒否されます。各手順は記録されるため、再実行すると、完了したものはスキップされます。
 
@@ -64,7 +64,7 @@ rdc server status accounts.example.com
 | コンポーネント | コマンド |
 |---|---|
 | CLI | `rdc update` |
-| マシン上のrenet | `rdc machine setup <machine>` |
+| マシン上のRediaccエージェント | `rdc machine setup <machine>` |
 | サーバーイメージとテンプレート | `rdc server upgrade <domain>` |
 
 `rdc server upgrade`は、ロールバックのポイントとしてリポジトリをフォークし、新しいイメージを配置し、組み込みのテンプレートのほうが新しい場合はそれを再適用して、再起動します。インストールと同じく、`--image`、`--image-file`、`--local-image`を受け付けます。

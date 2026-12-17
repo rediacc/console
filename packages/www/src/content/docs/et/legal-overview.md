@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: et
-sourceHash: "7ffde01b9485581f"
-sourceCommit: "879f55282c54db448d05af356d2527a8995f861f"
+sourceHash: "b955c8d69e3eb6de"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc töötab kliendi enda masinatel. Hoidla andmed jäävad nendesse masinatesse hargnemiste, varukoopiate ja juurutuste ajal ning klient on nende nii vastutav kui volitatud töötleja. Selle jaotise lehed vastendavad Rediacci tehnilisi võimekusi konkreetsetele regulatsioonidele, koos linkidega ametlikule tekstile.
@@ -32,9 +32,9 @@ Need lehed kirjeldavad, kuidas arhitektuur nõuet toetab. Ükski neist pole õig
 
 Iga raamistiku leht vastendub tagasi samadele võimekustele.
 
-- **Krüptimine puhkeolekus.** Iga hoidla on LUKS2-ga krüptitud köide. Hoidla mandaadid hoitakse operaatori kohalikus konfiguratsioonis.
+- **Krüptimine puhkeolekus.** Iga hoidla on puhkeolekus krüptitud oma võtmega. Hoidla mandaadid hoitakse operaatori kohalikus konfiguratsioonis.
 - **Eraldatus.** Iga hoidla töötab oma Dockeri deemonis oma võrguga, seega erinevate hoidlate konteinerid omavahel ei suhtle.
-- **Kohalikud hargnemised.** `rdc repo fork` teeb kirjutamisel kopeeriva koopia samas masinas, ilma võrguedastuseta.
+- **Kohalikud hargnemised.** `rdc repo fork` teeb sekunditega koopia samas masinas, ilma võrguedastuseta.
 - **Krüptitud varukoopia.** `rdc repo push` ja `rdc repo pull` liigutavad krüptitud köiteid SSH kaudu. Vaata [Varunduse sihtkohad](/et/docs/backup-destinations).
 - **Auditilogi.** Autentimine, API tokenid, konfiguratsioonisalve toimingud, litsentsimine ja CLI masinatoimingud salvestatakse. Organisatsiooni administraatorid loevad neid portaali tegevuslehelt; eksport antakse taotluse korral toe kaudu.
 - **Valikuline konfiguratsioonisalv.** Konfiguratsioonid krüptitakse kliendis enne üleslaadimist ja server hoiab ainult šifritesti. Vaata [Konfiguratsioonisalv](/et/docs/config-storage).

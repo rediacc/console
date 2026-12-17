@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: pt
-sourceHash: "4294ffd05604f176"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "ba9e962483efc2d7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Regras do Rediacc
@@ -25,9 +25,9 @@ Cada repositório corre num ambiente isolado com o seu próprio daemon Docker, u
 | Variável | Descrição |
 |----------|-------------|
 | `REDIACC_WORKING_DIR` | Raiz do repositório montado |
-| `REDIACC_NETWORK_ID` | Identificador de isolamento de rede |
+| `REDIACC_NETWORK_ID` | Identificador do ambiente isolado do repositório |
 | `REDIACC_REPOSITORY` | GUID do repositório |
-| `{SVCNAME}_IP` | Endereço de loopback de um serviço, com o nome do serviço em maiúsculas |
+| `{SVCNAME}_IP` | Endereço de um serviço, com o nome do serviço em maiúsculas |
 
 Exemplo mínimo:
 
@@ -45,14 +45,14 @@ down() {
 
 ## Compose
 
-- **Use `renet compose`, nunca `docker compose`.** Aplica o isolamento de rede, a rede do anfitrião, os endereços de loopback e as etiquetas de serviço.
+- **Use `renet compose`, nunca `docker compose`.** Aplica o isolamento de rede, a rede do anfitrião, os endereços por serviço e as etiquetas de serviço.
 - **Não defina `network_mode`.** A rede do anfitrião é imposta em todos os serviços.
 - **Não defina etiquetas `rediacc.*`** além das etiquetas de porta abaixo. As restantes são injetadas.
 - **Os mapeamentos `ports:` são ignorados.** Acrescente `rediacc.service_port` para uma rota HTTP (um serviço sem ela não recebe nenhuma) e `rediacc.tcp_ports` ou `rediacc.udp_ports` para reencaminhar outras portas.
 - **As políticas de reinício são seguras.** São geridas automaticamente, e os contentores parados são recuperados.
 - **As definições perigosas são rejeitadas.** `privileged: true`, `pid: host`, `ipc: host` e bind mounts do anfitrião para caminhos do sistema falham, no compose e na API do Docker.
 
-Dentro de cada contentor, o `SERVICE_IP` contém o seu próprio endereço de loopback e o `REDIACC_NETWORK_ID` o ID de isolamento.
+Dentro de cada contentor, o `SERVICE_IP` contém o seu próprio endereço e o `REDIACC_NETWORK_ID` o identificador do ambiente do repositório.
 
 ## Implementação
 
@@ -60,7 +60,7 @@ Dentro de cada contentor, o `SERVICE_IP` contém o seu próprio endereço de loo
 |---------|--------|
 | `rdc repo up` | Monta o volume quando necessário e executa depois o `up()` |
 | `rdc repo down` | Executa o `down()` e pára o daemon Docker; `--unmount` bloqueia também o volume |
-| `rdc repo fork` | Cria um clone copy-on-write com um novo GUID e ID de rede, em tempo constante para qualquer tamanho |
+| `rdc repo fork` | Cria uma cópia isolada com o seu próprio GUID e ambiente, pronta em segundos para qualquer tamanho porque partilha com o original os dados não alterados |
 | `rdc repo promote <fork>` | Substitui os dados do original pelos do fork, mantendo a sua identidade; os dados antigos ficam como um fork de backup, e o `promote` nele reverte |
 
 Depois de uma implementação, o `repo up` e o `repo fork --up` imprimem o padrão de URL de todos os serviços com a etiqueta `rediacc.service_port`. As rotas ficam ativas alguns segundos depois. Um aviso "Proxy is not running" em ambientes de desenvolvimento é meramente informativo.

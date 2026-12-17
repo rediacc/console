@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: pt
-sourceHash: "e48efb31c3dc2ea7"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "cf6f7b06bc6e5393"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Configuração da Máquina
@@ -24,7 +24,7 @@ Uma configuração é um ficheiro com nome que contém as definições SSH, as m
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-O `--renet-path <path>` substitui o local onde o binário renet fica nas máquinas remotas. Para mudar a chave mais tarde, execute `rdc config ssh set --key <path>`.
+O `--renet-path <path>` substitui o local onde o agente Rediacc fica nas máquinas remotas. Para mudar a chave mais tarde, execute `rdc config ssh set --key <path>`.
 
 ## Adicionar uma máquina
 
@@ -46,7 +46,7 @@ O comando obtém as chaves de anfitrião SSH do servidor. Depois de um servidor 
 rdc machine setup server-1
 ```
 
-O comando instala o binário renet correspondente, o Docker, o containerd e o cryptsetup, cria o utilizador de sistema `rediacc` e prepara o datastore que contém os repositórios encriptados. É seguro executá-lo de novo.
+O comando instala o agente Rediacc correspondente, o Docker, o containerd e as ferramentas de encriptação de disco, cria o utilizador de sistema `rediacc` e prepara o datastore que contém os repositórios encriptados. É seguro executá-lo de novo.
 
 | Opção | Descrição |
 |--------|-------------|

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: zh
-sourceHash: "cc72407f01ae06dd"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "349f06c21192b168"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 《通用数据保护条例》（GDPR）规范欧盟境内个人的个人数据如何被收集、处理和存储。全文：[条例 (EU) 2016/679](https://gdpr-info.eu/)。
@@ -19,7 +19,7 @@ Rediacc 是自托管的，所以仓库数据保留在客户的机器上，其中
 
 | 条款 | 要求 | Rediacc 功能 |
 |---------|-------------|--------------------|
-| [第 5 条](https://gdpr-info.eu/art-5-gdpr/)，原则 | 最小化、完整性、保密性 | 分叉在同一台机器上创建，无需网络传输。仓库在静态时使用 LUKS2 加密。 |
+| [第 5 条](https://gdpr-info.eu/art-5-gdpr/)，原则 | 最小化、完整性、保密性 | 分叉在同一台机器上创建，无需网络传输。每个仓库在静态时都使用自己的密钥加密。 |
 | [第 17 条](https://gdpr-info.eu/art-17-gdpr/)，删除权 | 应请求删除个人数据 | `rdc repo delete` 会从机器上移除仓库及其数据。关于备份，请参见下面的“删除”。 |
 | [第 25 条](https://gdpr-info.eu/art-25-gdpr/)，设计即保护 | 默认隐私 | 加密始终开启。仓库之间相互隔离。配置存储在客户端加密。 |
 | [第 28 条](https://gdpr-info.eu/art-28-gdpr/)，处理者 | 第三方处理 | 仓库数据不会发送给 Rediacc。分叉、克隆和备份操作在客户的机器和所选的目的地上运行。 |

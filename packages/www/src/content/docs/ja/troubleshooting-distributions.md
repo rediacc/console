@@ -1,14 +1,14 @@
 ---
 title: "トラブルシューティング：ディストリビューション"
-description: "対応するサーバーのオペレーティングシステムでの、SELinuxとAppArmorの拒否、パッケージマネージャーのエラー、btrfsモジュールが見つからない問題の対処。"
+description: "対応するサーバーのオペレーティングシステムでの、SELinuxとAppArmorの拒否、パッケージマネージャーのエラー、カーネルモジュールが見つからない問題の対処。"
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.1
 language: ja
-sourceHash: "26191e73191bd3e8"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "5316d00ba4ff2e70"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # トラブルシューティング：ディストリビューション
@@ -52,7 +52,7 @@ RHEL 10、Rocky Linux 10、AlmaLinux 10では、`rdc machine setup`が次のエ�
 Module btrfs not found
 ```
 
-標準のRHEL 10のカーネルには、btrfsが含まれていません。これはディストリビューションの判断であり、Rediaccの不具合ではありません。代わりにOracle Linux 10を使ってください。既定のUnbreakable Enterprise Kernelが、btrfsを保持しています。[要件](/ja/docs/requirements)を参照してください。
+標準のRHEL 10のカーネルには、このモジュールが含まれていません。これはディストリビューションの判断であり、Rediaccの不具合ではありません。代わりにOracle Linux 10を使ってください。既定のUnbreakable Enterprise Kernelには、このモジュールが含まれています。[要件](/ja/docs/requirements)を参照してください。
 
 ## 関連ページ
 

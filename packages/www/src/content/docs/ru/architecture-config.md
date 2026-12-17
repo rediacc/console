@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: ru
-sourceHash: "5c4d7f034ce56b0a"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "8a92796f860b2bb5"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Структура конфигурации
@@ -24,7 +24,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
   "credentials": { "ssh": { "privateKey": "...", "publicKey": "...", "knownHosts": "..." } },
   "resources": {
     "machines": { "prod-1": { "ip": "203.0.113.50", "user": "deploy", "port": 22 } },
-    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "...", "networkId": 2816 } }
+    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "..." } }
   },
   "encryption": { "mode": "plaintext" }
 }
@@ -38,7 +38,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 | `defaults` | Нечувствительные значения по умолчанию, например `machine`, `language` и `universalUser` |
 | `credentials` | Пара ключей SSH и известные хосты, а также токен API DNS |
 | `resources.machines` | Параметры SSH-подключения для каждой машины |
-| `resources.repositories` | GUID каждого репозитория, учётные данные шифрования и идентификатор сети |
+| `resources.repositories` | GUID каждого репозитория и учётные данные шифрования |
 | `resources.backupStrategies` | Расписание, режим, хранение и назначения |
 | `infra` | Настройки сертификатов и DNS |
 | `encryption.mode` | `plaintext` (по умолчанию) или `master-password` |

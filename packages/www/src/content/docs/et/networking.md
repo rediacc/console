@@ -8,28 +8,28 @@ tags:
 subcategory: workloads
 order: 6
 language: et
-sourceHash: "fc64105ce4d0a360"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "8ba1dbd9450b38c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Võrgundus
 
-Iga hoidla töötab oma eraldatud Dockeri deemonis oma loopback-IP vahemikuga. Masinas olev pöördproksi avastab töötavad konteinerid nende siltide järgi ja marsruudib neile interneti liikluse, TLS-i ja TCP/UDP edastuse kaasa arvatud. See leht katab mudeli ja täieliku juurutuse. Üksikasjad asuvad alamlehtedel.
+Iga hoidla töötab oma eraldatud Dockeri deemonis oma privaatse aadressivahemikuga. Masinas olev pöördproksi avastab töötavad konteinerid nende siltide järgi ja marsruudib neile interneti liikluse, TLS-i ja TCP/UDP edastuse kaasa arvatud. See leht katab mudeli ja täieliku juurutuse. Üksikasjad asuvad alamlehtedel.
 
-Selle kohta, kuidas teenused saavad loopback-IP-d ja `.rediacc.json` pesasüsteemi, vaata [Teenused](/et/docs/services-networking).
+Selle kohta, kuidas teenused oma aadressid saavad ja `.rediacc.json` pesasüsteemi, vaata [Teenused](/et/docs/services-networking).
 
 ## Võrgu eraldatus
 
 Eraldatus on automaatne ja vajab Linuxi tuuma 6.1 või uuemat.
 
-- Teenused seovad harjumuspäraselt `0.0.0.0` või `127.0.0.1`. Tuum kirjutab aadressi ümber teenusele määratud loopback-IP-ks.
-- Ühendus loopback-IP-le väljaspool hoidla enda `/26` vahemikku blokeeritakse, seega ei saa hoidla teiseni jõuda. Hargnemised on ainus erand: nende ühendused lähtehoidla vahemikku suunatakse hargnemise enda teenustele (vt [Piirangud](/et/docs/limits)).
+- Teenused seovad harjumuspäraselt `0.0.0.0` või `127.0.0.1`. Igaüks jõuab ikkagi talle määratud aadressile.
+- Hoidla ei jõua teise hoidla teenusteni. Hargnemisi käsitletakse samamoodi: ühendus, mille hargnemine teeb lähtehoidla aadressidele, jõuab hargnemise enda teenusteni, nii et hargnemine ei puuduta kunagi lähtehoidlat (vt [Piirangud](/et/docs/limits)).
 
 ## Kuidas marsruutimine töötab
 
-Igas masinas töötab kaks komponenti. Marsruutimisserver avastab konteinerid kõigis hoidla deemonites ja loeb nende silte. Traefik küsib marsruutimisserverit iga mõne sekundi järel ja rakendab tulemuse: HTTP/HTTPS-marsruutimine, TLS-i lõpetamine ja TCP/UDP edastus.
+Iga masina Traefiku pöördproksi tuvastab sekunditega töötavad konteinerid kõigist hoidlatest, loeb nende silte ja rakendab tulemuse: HTTP/HTTPS-marsruutimine, TLS-i lõpetamine ja TCP/UDP edastus.
 
-Konteiner, mis on käivitatud käsuga `renet compose`, muutub marsruudistatavaks ilma käsitsi proksi seadistuseta. Renet'i uuendamine masinas taaskäivitab marsruutimisserveri korraks. Traefik teenindab vahepeal oma viimast teadaolevat konfiguratsiooni, seega liiklust ei katkestata ja rakenduse konteinereid ei puututa.
+Konteiner, mis on käivitatud käsuga `renet compose`, muutub marsruudistatavaks ilma käsitsi proksi seadistuseta. Rediacci agendi uuendamine masinas ei katkesta liiklust: proksi teenindab edasi oma viimast teadaolevat konfiguratsiooni ja rakenduse konteinereid ei puututa.
 
 Marsruutimist juhivad kaks sildikihti:
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: ko
-sourceHash: "626993e427e67b2a"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "2bd812efcdb5b4ff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 백업 검증과 복구
@@ -66,7 +66,7 @@ rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-sa
 
 `repair`는 서버가 손상된 객체를 각각 다시 읽고, 여전히 잘못되었을 때만 삭제하고, 머신의 앵커에서 셀을 다시 업로드하게 합니다. 백업이 계보를 붙들고 있는 동안에는 거부되고, 영향을 받는 스냅샷을 `failed`로 표시하며, 앵커에 청크가 없으면 0이 아닌 값으로 종료합니다. `--dry-run`은 아무것도 바꾸지 않습니다.
 
-`--salvage`는 복구할 수 없는 스냅샷을 위한 것입니다. 새 이름으로만 복원하고, 나쁜 셀은 구멍으로 기록하고, 바이트 범위로 나열하고, `restored-damaged`와 함께 0이 아닌 값으로 종료합니다. LUKS 헤더에 구멍이 있으면 이미지를 열 수 없지만, 나쁜 셀과 떨어진 파일 하나는 `--path`로 여전히 복원됩니다.
+`--salvage`는 복구할 수 없는 스냅샷을 위한 것입니다. 새 이름으로만 복원하고, 나쁜 셀은 구멍으로 기록하고, 바이트 범위로 나열하고, `restored-damaged`와 함께 0이 아닌 값으로 종료합니다. 리포지토리의 암호화 헤더에 구멍이 있으면 이미지를 열 수 없지만, 나쁜 셀과 떨어진 파일 하나는 `--path`로 여전히 복원됩니다.
 
 ## 목록 키
 

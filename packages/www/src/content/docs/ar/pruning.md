@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: ar
-sourceHash: "5a7fac98a54d5c09"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0f19f84f0f72c466"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # التقليم
@@ -74,7 +74,7 @@ rdc config prune --refs-only
 
 ## الترحيل: ملء مرآة الحالة
 
-تُكتب المرآة التي يعتمد عليها `--prune-unknown` عند التفرّع وعند كل حفظ لحالة المستودع، فلا مرآة لمستودع قديم لم يُعد تركيبه. ملؤها مهمة للمشغّل على الجهاز، باستخدام أمر renet `repository backfill-state-mirror` مع `--mark-as-fork <guid>,...`.
+تُكتب المرآة التي يعتمد عليها `--prune-unknown` عند التفرّع وعند كل حفظ لحالة المستودع، فلا مرآة لمستودع قديم لم يُعد تركيبه. ملؤها مهمة للمشغّل على الجهاز: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## السلامة
 

@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: pt
-sourceHash: "0860f65d8b07634d"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "050aa30f2802986a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Guia Rápido da CLI RDC
@@ -24,7 +24,7 @@ Os comandos que surgem em todas as implementações, agrupados por tarefa. Um re
 | `rdc repo up <repo>` | Monta e implementa um repositório |
 | `rdc repo down <repo>` | Pára um repositório; `--unmount` também o bloqueia |
 | `rdc repo list [-m <machine>]` | Lista os repositórios |
-| `rdc repo fork <repo> --tag <tag>` | Fork copy-on-write quase instantâneo; `--up` inicia-o |
+| `rdc repo fork <repo> --tag <tag>` | Fork quase instantâneo que partilha os dados não alterados; `--up` inicia-o |
 | `rdc repo promote <repo>:<tag>` | Promove um fork validado para produção |
 | `rdc repo resize <repo> --size <size>` | Redimensiona um repositório parado; `repo expand` aumenta um em execução |
 | `rdc repo delete <repo>` | Elimina um repositório |

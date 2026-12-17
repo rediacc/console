@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: zh
-sourceHash: "e1f0ec68f91cc8e6"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "0c0d33206843b836"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 备份下载
@@ -60,7 +60,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` 会把下载的镜像发送到机器上，并将其注册为新仓库。传输中断后可以续传，机器在放置镜像之前会检查 sha256 和 LUKS 头。镜像旁的状态文件提供凭证，如果文件丢失，可以用 `--from-repo <name>` 指定持有凭证的仓库。其他参数：`--as <name>` 为仓库命名，`--datastore <name>` 选择数据存储，`--up` 启动它，`--bwlimit` 和 `--retries` 与下载相同，`--skip-verify` 跳过 sha256 比较。
+`rdc backup upload` 会把下载的镜像发送到机器上，并将其注册为新仓库。传输中断后可以续传，机器在放置镜像之前会检查 sha256，并确认镜像是有效的加密仓库。镜像旁的状态文件提供凭证，如果文件丢失，可以用 `--from-repo <name>` 指定持有凭证的仓库。其他参数：`--as <name>` 为仓库命名，`--datastore <name>` 选择数据存储，`--up` 启动它，`--bwlimit` 和 `--retries` 与下载相同，`--skip-verify` 跳过 sha256 比较。
 
 ## 过期的传输快照
 

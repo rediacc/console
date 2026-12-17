@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: de
-sourceHash: "9d332f2d36253543"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f40d575c4e96116c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Dienste
@@ -55,9 +55,9 @@ Nutzen Sie `renet compose --` statt `docker compose`: Es wendet Host-Netzwerk an
 |---|---|
 | `REDIACC_WORKING_DIR` | Mount-Pfad des Repositorys |
 | `REDIACC_REPOSITORY` | Repository-GUID |
-| `REDIACC_NETWORK_ID` | Netzwerk-ID |
+| `REDIACC_NETWORK_ID` | Kennung der isolierten Umgebung des Repositorys |
 | `DOCKER_HOST` | Der eigene Docker-Daemon des Repositorys |
-| `{SERVICE}_IP` | Loopback-IP pro Dienst, etwa `POSTGRES_IP` |
+| `{SERVICE}_IP` | Adresse jedes Dienstes, etwa `POSTGRES_IP` |
 
 Zustand, Reparatur, Timeouts und das Verhalten beim Herunterfahren stehen unter [Rediaccfile-Lifecycle](/de/docs/services-lifecycle).
 
@@ -75,7 +75,7 @@ rdc repo down my-app
 | `--no-start` | `up` | Einbinden und vorbereiten, ohne `up()` auszuführen |
 | `--no-wait` | `up` | Zurückkehren, sobald Container starten. Healthchecks laufen im Hintergrund zu Ende |
 | `--unmount` | `down` | Auch den Docker-Daemon stoppen und das Repository aushängen |
-| `--skip-router-restart` | beide | Den Route-Server nicht neu starten |
+| `--skip-router-restart` | beide | Die Proxy-Routen nicht aktualisieren |
 
 Nach `up()` wird jeder HTTP-Dienst geprüft, bis er Verbindungen annimmt, sodass die erste Anfrage kein 502 des Proxys trifft. Die Prüfung gibt nach 15 Sekunden auf, und `--no-wait` überspringt sie.
 
@@ -103,4 +103,4 @@ Halten Sie echte Zugangsdaten aus Compose-Dateien und `.env`-Dateien im Reposito
 - [Privilegien und Capabilities](/de/docs/services-privileges)
 - [Dienst-Netzwerk](/de/docs/services-networking)
 - [Autostart beim Booten](/de/docs/services-autostart)
-- [Netzwerk](/de/docs/networking) und [rdc vs renet](/de/docs/rdc-vs-renet)
+- [Netzwerk](/de/docs/networking) und [Die CLI und der Server-Agent](/de/docs/rdc-vs-renet)

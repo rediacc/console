@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.1
 language: et
-sourceHash: "fd369ce4f4876436"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "60c686ab124a4dff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Marsruutimissildid
@@ -23,8 +23,8 @@ Failis `docker-compose.yml` olevad Dockeri sildid ütlevad proksile, kuidas kont
 | Silt | Tähendus |
 |---|---|
 | `rediacc.service_name` | Teenuse identiteet |
-| `rediacc.service_ip` | Määratud loopback-IP |
-| `rediacc.network_id` | Hoidla deemoni ID |
+| `rediacc.service_ip` | Määratud teenuse aadress |
+| `rediacc.network_id` | Hoidla keskkonna identifikaator |
 | `rediacc.repo_name` | Hoidla nimi |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Pordid, mida teenus kuulab |
 
@@ -44,7 +44,7 @@ Seadistatud masinanimega saab teenus kaks marsruuti: `cloud.example.com` ja `clo
 
 ## Traefiki sildid
 
-`traefik.enable=true` ütleb marsruutimisserverile, et kasutada konteineri enda reegleid automaatse marsruudi asemel. Süntaks on standardne [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/).
+`traefik.enable=true` ütleb proksile, et kasutada konteineri enda reegleid automaatse marsruudi asemel. Süntaks on standardne [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/).
 
 | Silt | Otstarve |
 |---|---|

@@ -1,6 +1,6 @@
 ---
 title: "مرجع الخادم: الأوامر"
-description: أوامر renet للمستودعات وcompose والخدمات الخلفية والوكيل والحالة ونقاط التفتيش والصيانة على الخادم.
+description: "أوامر rdc للمستودعات وcompose والخدمات الخلفية والوكيل والحالة ونقاط التفتيش والصيانة على الخادم، والأوامر القليلة التي تعمل على الخادم نفسه."
 category: "Concepts"
 tags:
   - operations
@@ -8,34 +8,41 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ar
-sourceHash: "c5377af213da0ba6"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "c6982185704fbcb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # مرجع الخادم: الأوامر
 
-`renet` هو الملف التنفيذي على جانب الخادم ويحتاج إلى صلاحيات الجذر (`sudo`). لمعظم المهام مقابل في `rdc` يعالج بيانات الاعتماد وحل الأجهزة، وهو المفضّل من محطة العمل. شغّل `renet <command> --help` لكل الخيارات. وللتخطيط وسير العمل، راجع [مرجع الخادم](/ar/docs/server-reference).
+لكل مهمة على الخادم أمر `rdc` يعمل من محطة العمل، ويعالج بيانات الاعتماد ويحدد الجهاز. وتعمل أوامر قليلة على الخادم نفسه، داخل Rediaccfile أو في صدفة جذر تُفتح بالأمر `rdc term connect`. شغّل أي أمر مع `--help` لكل الخيارات. ولسير العمل، راجع [مرجع الخادم](/ar/docs/server-reference).
 
 ## المستودعات
 
 | المهمة | الأمر |
 |---|---|
-| السرد | `renet repository list` |
-| التفاصيل | `renet repository status --name {uuid}` |
-| الإنشاء | `renet repository create --name {uuid} --network-id {id} --size 2G` |
-| البدء (تركيب ثم `up()`) | `renet repository up --name {uuid} --network-id {id} --password-stdin` |
-| الإيقاف (`down()`) | `renet repository down --name {uuid} --network-id {id}` |
-| التفرّع (فوري، نسخ عند الكتابة) | `renet repository fork --name {uuid} --tag {tag}` |
-| التكبير أثناء التشغيل | `renet repository expand --name {uuid} --size 4G` |
-| الحذف مع كل البيانات | `renet repository delete --name {uuid} --network-id {id}` |
+| السرد | `rdc repo list -m server-1` |
+| التفاصيل | `rdc repo status my-app` |
+| الإنشاء | `rdc repo create my-app -m server-1 --size 2G` |
+| البدء (تركيب ثم `up()`) | `rdc repo up my-app` |
+| الإيقاف (`down()`) | `rdc repo down my-app` |
+| التفرّع (جاهز في ثوانٍ، أياً كان الحجم) | `rdc repo fork my-app --tag {tag}` |
+| التكبير أثناء التشغيل | `rdc repo expand my-app --size 4G` |
+| الحذف مع كل البيانات | `rdc repo delete my-app` |
 
 ## Compose وDocker
 
+داخل Rediaccfile، تبدأ `up()` و`down()` الخدمات وتوقفها بالأمر `renet compose`، الذي يعمل على الخادم:
+
 ```bash
-sudo renet compose -- up -d
-sudo renet compose -- logs -f
-sudo renet docker --network-id {id} -- ps
-sudo renet docker --network-id {id} -- logs -f {container}
+renet compose -- up -d
+renet compose -- down
+```
+
+ومن محطة العمل، اقرأ السجلات وشغّل الأوامر في حاوية بالأداة `rdc`:
+
+```bash
+rdc repo logs my-app -c {container}
+rdc repo exec my-app -c {container} -- ps aux
 ```
 
 شغّل compose من المجلد الذي يحتوي على `docker-compose.yml`.
@@ -43,70 +50,65 @@ sudo renet docker --network-id {id} -- logs -f {container}
 ## الحالة
 
 ```bash
-renet ps                      # overall status
-renet list all                # system, containers and repositories
-renet list containers         # containers across all daemons
-renet list repositories       # status and disk usage
-renet ips --network-id {id}   # IP allocations of one network
+rdc machine status server-1        # system, repositories, containers and services
+rdc repo list -m server-1          # repositories with status and disk usage
+rdc repo status my-app             # one repository: mount, daemon, containers, disk
 ```
 
 ## الخدمات الخلفية
 
-لكل مستودع خدمة Docker خاصة به:
+لكل مستودع خدمة Docker خاصة به، تبدأ وتتوقف مع المستودع:
 
 ```bash
-renet daemon status --network-id {id}
-renet daemon start  --network-id {id}
-renet daemon stop   --network-id {id}
-renet daemon logs   --network-id {id}
+rdc repo status my-app             # is the daemon running
+rdc repo health my-app             # run the repository's health checks
+rdc repo repair my-app             # run its repair steps, then check again
 ```
 
 ## الوكيل
 
 ```bash
-renet proxy status      # proxy and router health
-renet proxy routes      # configured routes
-renet proxy refresh     # re-read routes from running containers
-renet proxy up          # start (and `down` to stop)
-renet proxy logs
+rdc machine infra show server-1    # proxy, DNS and certificate configuration
+rdc machine infra push server-1    # apply it to the machine
 ```
 
-تأتي المسارات من تسميات الحاويات. راجع [الشبكات](/ar/docs/networking).
+على الخادم، تبلّغ `renet proxy status` و`renet proxy routes` و`renet proxy health` عن الوكيل ومساراته وصحتها. تأتي المسارات من تسميات الحاويات. راجع [الشبكات](/ar/docs/networking).
 
 ## نقاط التفتيش
 
-تحفظ نقاط التفتيش حالة الحاويات العاملة (CRIU):
+تحفظ نقطة التفتيش حالة الحاويات العاملة، فتستطيع نسخة متفرعة أو عملية استعادة استئنافها من حيث كانت. التقط واحدة أثناء التفرّع:
 
 ```bash
-renet checkpoint create   --network-id {id}
-renet checkpoint restore  --network-id {id}
-renet checkpoint validate --network-id {id}
+rdc repo fork my-app --tag {tag} --checkpoint
 ```
+
+تستأنف النسخة المتفرعة العمليات المحفوظة عند أول `rdc repo up` لها. راجع [قواعد الترحيل المباشر](/ar/docs/rules-of-rediacc-criu).
 
 ## النسخ الاحتياطية
 
-استخدم `rdc backup snapshot` و`rdc repo push` أو `rdc repo pull` بدلاً من أوامر `renet backup`، لأنها تعالج بيانات الاعتماد وحل الأجهزة. راجع [النسخ الاحتياطي والاستعادة](/ar/docs/backup-restore).
+استخدم `rdc backup snapshot` و`rdc repo push` أو `rdc repo pull`. فهي تعالج بيانات الاعتماد وتحديد الجهاز. راجع [النسخ الاحتياطي والاستعادة](/ar/docs/backup-restore).
 
 ## الصيانة
 
 ```bash
-renet prune --dry-run       # preview orphaned networks and IPs
-renet prune                 # remove them
-renet datastore status      # datastore health
-renet datastore validate    # filesystem integrity check
-renet datastore expand      # grow the datastore online
+rdc machine prune server-1 --dry-run   # preview leftover resources
+rdc machine prune server-1             # remove them
+rdc datastore list server-1            # datastores on the machine
+rdc datastore status <datastore>       # one datastore: usage, repositories, snapshots
+rdc repo trim -m server-1              # return freed space to the datastore
+rdc machine repair server-1            # run the safe fixes for health findings
 ```
 
 ## صندوق رمل نظام الملفات
 
-تعمل جلسات SSH إلى مستودع داخل صندوق رمل لنظام الملفات Landlock. يبلّغ `renet sandbox-exec --detect` عما إذا كانت النواة تدعمه.
+جلسات الصدفة المفتوحة في مستودع، بالأمر `rdc term connect my-app` أو `rdc vscode connect my-app`، محصورة في ملفات ذلك المستودع. يطبّق الخادم هذا الحصر، دون أي ضبط.
 
 ## Hub
 
-يثبّت `renet hub` بيئات المستخدمين ويديرها. راجع [Hub](/ar/docs/hub).
+يثبّت `renet hub` بيئات المستخدمين على الخادم ويديرها. راجع [Hub](/ar/docs/hub).
 
 ## ذات صلة
 
 - [مرجع الخادم](/ar/docs/server-reference)
 - [مرجع الخادم: التخزين](/ar/docs/server-reference-storage)
-- [rdc مقابل renet](/ar/docs/rdc-vs-renet)
+- [واجهة سطر الأوامر ووكيل الخادم](/ar/docs/rdc-vs-renet)

@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.2
 language: ko
-sourceHash: "ce73e7fb6eaf3c10"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "7716071c86ec060a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 공개 트래픽 설정
@@ -50,7 +50,7 @@ rdc machine infra show server-1
 rdc machine infra push server-1
 ```
 
-푸시는 맞는 renet 바이너리를 배포하고, 리버스 프록시와 그 서비스를 구성하며, DNS 토큰이 설정되어 있으면 머신의 Cloudflare DNS 레코드(`server-1.example.com`과 `*.server-1.example.com`)를 만듭니다. 없는 레코드는 만들고, 바뀐 주소는 갱신하고, 올바른 레코드는 그대로 둡니다. 토큰이 없으면 경고와 함께 DNS 단계를 건너뜁니다.
+푸시는 맞는 버전의 Rediacc 에이전트를 배포하고, 리버스 프록시와 그 서비스를 구성하며, DNS 토큰이 설정되어 있으면 머신의 Cloudflare DNS 레코드(`server-1.example.com`과 `*.server-1.example.com`)를 만듭니다. 없는 레코드는 만들고, 바뀐 주소는 갱신하고, 올바른 레코드는 그대로 둡니다. 토큰이 없으면 경고와 함께 DNS 단계를 건너뜁니다.
 
 리포지토리별 와일드카드 레코드는 `rdc repo up`이 만듭니다.
 

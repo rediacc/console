@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: tr
-sourceHash: "9d332f2d36253543"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f40d575c4e96116c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Servisler
@@ -55,9 +55,9 @@ down() {
 |---|---|
 | `REDIACC_WORKING_DIR` | Deponun bağlama yolu |
 | `REDIACC_REPOSITORY` | Depo GUID'i |
-| `REDIACC_NETWORK_ID` | Ağ kimliği |
+| `REDIACC_NETWORK_ID` | Deponun yalıtılmış ortamının tanımlayıcısı |
 | `DOCKER_HOST` | Deponun kendi Docker daemon'u |
-| `{SERVICE}_IP` | `POSTGRES_IP` gibi servis başına loopback IP |
+| `{SERVICE}_IP` | `POSTGRES_IP` gibi her servisin adresi |
 
 Sağlık, onarım, zaman aşımları ve kapanış davranışı [Rediaccfile yaşam döngüsü](/en/docs/services-lifecycle) sayfasındadır.
 
@@ -75,7 +75,7 @@ rdc repo down my-app
 | `--no-start` | `up` | `up()` çalıştırmadan bağlar ve hazırlar |
 | `--no-wait` | `up` | Konteynerler başlar başlamaz döner. Sağlık denetimleri arka planda biter |
 | `--unmount` | `down` | Ayrıca Docker daemon'unu durdurur ve depoyu bağlantıdan keser |
-| `--skip-router-restart` | ikisi | Rota sunucusunu yeniden başlatmaz |
+| `--skip-router-restart` | ikisi | Vekil sunucu rotalarını yenilemez |
 
 `up()` sonrasında her HTTP servisi bağlantı kabul edene kadar yoklanır; böylece ilk istek bir vekil sunucu 502'siyle karşılaşmaz. Yoklama 15 saniye sonra bırakılır ve `--no-wait` onu atlar.
 
@@ -103,4 +103,4 @@ Fork'lar devraldığı için gerçek kimlik bilgilerini compose dosyalarından v
 - [Ayrıcalıklar ve yetenekler](/en/docs/services-privileges)
 - [Servis ağ iletişimi](/en/docs/services-networking)
 - [Açılışta otomatik başlatma](/en/docs/services-autostart)
-- [Ağ İletişimi](/en/docs/networking) ve [rdc vs renet](/en/docs/rdc-vs-renet)
+- [Ağ İletişimi](/en/docs/networking) ve [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet)

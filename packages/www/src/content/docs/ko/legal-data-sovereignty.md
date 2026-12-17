@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 7
 language: ko
-sourceHash: "b391ed09ef912ef7"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "368ad40858af1a1b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 많은 나라가 개인정보를 국경 안에서 저장하고 처리하도록 요구하거나 해외 이전을 제한합니다. Rediacc의 리포지토리 데이터는 고객이 선택한 머신에 머물므로, 그 머신을 요구되는 관할권에 두면 데이터도 그곳에 남습니다. 포크는 같은 머신에서 만들어지며, 백업은 고객이 구성한 대상으로만 갑니다.
@@ -47,7 +47,7 @@ Rediacc 계정 서비스(포털, 라이선스, 감사 로그, 선택적 구성 �
 | 싱가포르 | [PDPA](https://sso.agc.gov.sg/Act/PDPA2012) | 합리적인 보안과 이전 한도. |
 | 러시아 | [Federal Law 242-FZ](https://pd.rkn.gov.ru/) | 러시아 시민의 개인정보는 러시아 내 서버에 저장. |
 
-암호화나 보안 조치를 요구하는 법률에 대해, 저장 시 LUKS2 암호화와 리포지토리별 격리가 Rediacc가 제공하는 기술적 조치입니다.
+암호화나 보안 조치를 요구하는 법률에 대해, 리포지토리별 저장 시 암호화와 리포지토리별 격리가 Rediacc가 제공하는 기술적 조치입니다.
 
 ## 데이터를 관할권 안에 두기
 

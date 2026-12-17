@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 4
 language: it
-sourceHash: "d8c2595e726d6a02"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3f5fb1e0411fa389"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -26,11 +26,11 @@ Pensalo come una chiavetta USB per la produzione: un file a riposo, un server in
 
 ![Il file cifrato viene montato come cartella isolata](/img/tutorials/tutorial-create-repo/slide-1.svg)
 
-Su disco è una singola immagine cifrata. Quando viene montata, ottieni:
+Su disco è cifrato con una propria chiave. Quando viene montata, ottieni:
 
 - Un daemon Docker dedicato (separato da quello dell'host)
 - Dati applicativi all'interno del volume cifrato
-- IP loopback che non vanno in conflitto con null'altro sulla macchina
+- Indirizzi IP propri che non vanno in conflitto con null'altro sulla macchina
 
 I repository si spostano. Copiarne uno tra macchine, farne il backup o forkarlo (i fork sono quasi istantanei e a tempo costante: un repo da 100 GB fa fork veloce quanto uno da 1 GB). Ogni repo è isolato da ogni altro repo sullo stesso server. L'isolamento è il punto essenziale.
 

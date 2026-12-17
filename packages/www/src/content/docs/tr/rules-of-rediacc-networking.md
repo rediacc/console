@@ -1,6 +1,6 @@
 ---
 title: "Ağ Kuralları"
-description: "Bir Rediacc deposunun içindeki loopback adresleri, servis adları, rotalar, bağlantı noktası yönlendirme ve depolama."
+description: "Bir Rediacc deposunun içindeki servis adresleri, servis adları, rotalar, bağlantı noktası yönlendirme ve depolama."
 category: "Guides"
 tags:
   - containers
@@ -8,21 +8,21 @@ tags:
 subcategory: workloads
 order: 5.1
 language: tr
-sourceHash: "a5bf5037c6c87a83"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "f17323e150d05bc6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Ağ Kuralları
 
-Her deponun kendi Docker daemon'u ve kendi loopback adres bloğu vardır ve her servis ondan bir adres alır. Bu kurallar, servislerin birbirini nasıl bulduğunu, dışarıdan trafiğin onlara nasıl ulaştığını ve verilerinin nerede durduğunu anlatır.
+Her deponun kendi Docker daemon'u ve kendi özel adres aralığı vardır ve her servis ondan bir adres alır. Bu kurallar, servislerin birbirini nasıl bulduğunu, dışarıdan trafiğin onlara nasıl ulaştığını ve verilerinin nerede durduğunu anlatır.
 
 ## Adresler ve yalıtım
 
-- **Servis başına bir adres.** Servisler `0.0.0.0` veya `localhost` adresine bağlanır ve çekirdek bağlamayı servisin kendi adresine yönlendirir. `${SERVICE_IP}` adresine bağlanmak hâlâ çalışır ama gerekli değildir.
+- **Servis başına bir adres.** Servisler `0.0.0.0` veya `localhost` adresine bağlanır ve her biri yine de kendi adresinde yer alır. `${SERVICE_IP}` adresine bağlanmak hâlâ çalışır ama gerekli değildir.
 - **Sağlık denetimleri** `localhost` veya `${SERVICE_IP}` kullanabilir.
 - **Depolar arasında bağlantı noktası çakışmaları olmaz.**
-- **Depolar birbirine ulaşamaz.** Çekirdek, deponun kendi aralığı dışındaki adreslere bağlantıları engeller. Tek istisna, üst deponun aralığına yönelik bağlantıları fork'un kendi servislerine yönlendirilen fork'tur; böylece kendi veri kopyasını okur ve üst deponunkini asla okumaz.
-- **Düz `docker run` ağsızdır.** Depo daemon'u köprü ağını devre dışı bırakır; bu yüzden elle başlatılan bir konteynerin yalnızca loopback'i vardır. `renet compose` kullanın ya da tek seferlik bir konteynere `--network host` verin.
+- **Depolar birbirine ulaşamaz.** Deponun kendi aralığı dışındaki adreslere yapılan bağlantılar engellenir. Fork'lar da hesaba katılır: bir fork'un üst deponun adreslerine yaptığı bağlantılar fork'un kendi servislerine ulaşır; böylece fork kendi veri kopyasını okur ve üst deponunkini asla okumaz.
+- **Düz `docker run` ağsızdır.** Depo daemon'u köprü ağını devre dışı bırakır; bu yüzden elle başlatılan bir konteynerin ağ erişimi yoktur. `renet compose` kullanın ya da tek seferlik bir konteynere `--network host` verin.
 
 ## Servis adları
 

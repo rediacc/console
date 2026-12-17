@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: ko
-sourceHash: "22902f87fb5e30dd"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "b35215d4a1e09225"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 백업 및 복원
 
-Rediacc는 암호화된 리포지토리를 백업하고 같은 머신이나 다른 머신에서 복원합니다. 머신을 떠나는 것은 암호문이며, 복원하려면 구성에 있는 리포지토리의 LUKS 자격 증명이 필요합니다.
+Rediacc는 암호화된 리포지토리를 백업하고 같은 머신이나 다른 머신에서 복원합니다. 머신을 떠나는 것은 암호문이며, 복원하려면 구성에 있는 리포지토리의 자격 증명이 필요합니다.
 
 독립된 두 경로가 있습니다. 한 방식으로 백업된 리포지토리가 다른 방식으로 백업된 것은 아닙니다.
 

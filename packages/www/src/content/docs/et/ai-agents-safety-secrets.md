@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: et
-sourceHash: "c7b3e95c9ebc0cb7"
-sourceCommit: "86ef0311574be59789d2ede486ca99270fa26282"
+sourceHash: "35bae2a95c1a320b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Tundlikud muudatused järgivad käsu `passwd(1)` reeglit: saladuse muutmiseks tõesta, et praegune väärtus on teada. Inimesed ja agendid läbivad sama värava, klaviatuurist möödapääsu pole. Saladused varjatakse ka lugemisel, nii et agent saab väärtust jälgida seda nägemata.
@@ -57,7 +57,7 @@ Vestlus ise nimetab piiri: tuntud saladused on tehisintellektilt peidetud, kuid 
 
 ## Mida Rediacc ei eralda
 
-Hargnemine on lähtehoidla ketta kirjutamisel kopeeriv kloon. Kood, andmed ja `.env` failid on hargnemises identsed. Kolmanda osapoole teenuse pikaealine mandaat (makseivõti, pilve ligipääsuvõti) hoidla sees on seega loetav hargnemises töötavale agendile ning kolmanda osapoole teenus ei erista hargnemist tootmisest.
+Hargnemine algab lähtehoidla täpse koopiana. Kood, andmed ja `.env` failid on hargnemises identsed. Kolmanda osapoole teenuse pikaealine mandaat (makseivõti, pilve ligipääsuvõti) hoidla sees on seega loetav hargnemises töötavale agendile ning kolmanda osapoole teenus ei erista hargnemist tootmisest.
 
 | Piir | Vastutaja |
 |---|---|

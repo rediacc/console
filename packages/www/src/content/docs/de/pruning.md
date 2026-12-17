@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: de
-sourceHash: "5a7fac98a54d5c09"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0f19f84f0f72c466"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Bereinigung
@@ -74,7 +74,7 @@ Aktive Ressourcen, Credentials, der Account-Block und Known Hosts werden nie ber
 
 ## Migration: Backfill des State-Mirrors
 
-Der Mirror hinter `--prune-unknown` wird beim Forken und bei jedem Speichern des Repository-Zustands geschrieben, daher hat ein nie wieder eingebundenes Legacy-Repository keinen. Das Nachfüllen ist eine Aufgabe des Operators auf der Maschine, mit dem Befehl `repository backfill-state-mirror` von renet und `--mark-as-fork <guid>,...`.
+Der Mirror hinter `--prune-unknown` wird beim Forken und bei jedem Speichern des Repository-Zustands geschrieben, daher hat ein nie wieder eingebundenes Legacy-Repository keinen. Das Nachfüllen ist eine Aufgabe des Operators auf der Maschine: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Sicherheit
 

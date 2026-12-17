@@ -1,14 +1,14 @@
 ---
 title: "トラブルシューティング：Docker"
-description: "誤ったDockerデーモン上のコンテナー、ネットワークのないコンテナー、renetのアップグレード後に失敗するリポジトリのデーモンの対処。"
+description: "誤ったDockerデーモン上のコンテナー、ネットワークのないコンテナー、Rediaccエージェントのアップグレード後に失敗するリポジトリのデーモンの対処。"
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.2
 language: ja
-sourceHash: "5e8d35334da1d780"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "3f094d0af9f90c95"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # トラブルシューティング：Docker
@@ -27,7 +27,7 @@ rdc term connect my-app@server-1 -c "docker ps"
 
 ## `docker run`の中にネットワークがない
 
-リポジトリのシェルで、素の`docker run`で起動したコンテナーには、ルーティング可能なネットワークがないため、`apt update`、`pip install`、`curl`は、DNSで失敗します。これは意図的な動作です。リポジトリは互いに分離されており、サービスは、`renet compose`を通じてホストネットワーキングを使います。1回限りのコンテナーには、`--network host`を追加します。
+リポジトリのシェルで、素の`docker run`で起動したコンテナーには、ルーティング可能なネットワークがないため、`apt update`、`pip install`、`curl`は、DNSで失敗します。これは意図的な動作です。リポジトリは互いに分離されており、`renet compose`で起動したサービスには、それぞれ専用のアドレスが割り当てられます。1回限りのコンテナーには、`--network host`を追加します。
 
 ```bash
 docker run --rm --network host -it ubuntu bash
@@ -37,14 +37,19 @@ docker run --rm --network host -it ubuntu bash
 
 ## renetのアップグレード後にデーモンが失敗する
 
-リポジトリのDockerの設定は、起動のたびに再生成されるため、移行は必要ありません。マシン上でデーモンのサービスを再起動し、それでも失敗する場合は、ジャーナルを読みます。
+リポジトリのDockerの設定は、起動のたびに作り直されるため、移行は必要ありません。リポジトリのデーモンを、1リポジトリずつ、インストール済みのバージョンで再起動します。これにより、各リポジトリのコンテナーも再起動されます。
 
 ```bash
-sudo systemctl restart rediacc-docker-<network-id>
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
+rdc machine restart-services server-1 --include-docker
 ```
 
-ネットワークIDは、`rdc repo status my-app@server-1`に表示されます。
+それでも1つのリポジトリが失敗する場合は、そのリポジトリを停止して起動し直し、マシンの検出結果を確認します。
+
+```bash
+rdc repo down my-app -m server-1
+rdc repo up my-app -m server-1
+rdc machine health server-1
+```
 
 ## 関連ページ
 

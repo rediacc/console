@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: pt
-sourceHash: "5a323eb500273464"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "4bcfe05f407bf004"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 O SOC 2 é um quadro de atestação do AICPA. Um auditor testa se os controlos de uma organização funcionam face a cinco Trust Services Criteria: segurança, disponibilidade, integridade do processamento, confidencialidade e privacidade. Referência: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -19,7 +19,7 @@ O Rediacc não possui um relatório SOC 2 para as ferramentas autoalojadas e nã
 
 | Critérios | Capacidade do Rediacc |
 |----------|--------------------|
-| Segurança (CC6) | Encriptação LUKS2 em repouso, acesso às máquinas por chave SSH, um daemon Docker e uma rede por repositório. As credenciais ficam na configuração local do operador. |
+| Segurança (CC6) | Encriptação em repouso por repositório, acesso às máquinas por chave SSH, um daemon Docker e uma rede por repositório. As credenciais ficam na configuração local do operador. |
 | Disponibilidade (A1) | Backups encriptados com `rdc repo push` e `rdc repo pull`, e forks para reversão. Consulte [Destinos de Backup](/pt/docs/backup-destinations). |
 | Integridade do processamento (PI1) | Os hooks `up` e `down` do Rediaccfile tornam as implementações repetíveis. O `rdc repo admin validate` verifica a integridade do repositório. |
 | Confidencialidade (C1) | Encriptação e isolamento por repositório. O armazenamento de configuração é encriptado no cliente, e o servidor guarda apenas texto cifrado. |

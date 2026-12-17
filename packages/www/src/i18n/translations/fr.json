@@ -9224,9 +9224,9 @@
                 "status": "Critique",
                 "items": [
                   "OpenSSL 3.0.8 · VULNÉRABLE",
-                  "shop :8443 · affecté",
-                  "files :443 · affecté",
-                  "website :443 · affecté"
+                  "shop :8443, affecté",
+                  "files :443, affecté",
+                  "website :443, affecté"
                 ],
                 "footer": "CVSS 9,8 · 3 services affectés"
               },
@@ -9235,8 +9235,8 @@
                 "status": "En test",
                 "items": [
                   "OpenSSL → 3.0.15 · APPLIQUÉ",
-                  "Redémarrage shop · OK",
-                  "Redémarrage files · OK",
+                  "Redémarrage de shop, en bonne santé",
+                  "Redémarrage de files, en bonne santé",
                   "247 assertions · 0 échecs"
                 ],
                 "footer": "2,1 GB CoW · clone jetable"
@@ -12164,35 +12164,35 @@
       "question": {
         "asks": "Demande avant de modifier quoi que ce soit",
         "status": "Lit la sauvegarde la plus récente de chaque dépôt",
-        "snapshot": "Sauvegarde mail, cellules modifiées uniquement",
+        "snapshot": "Sauvegarde files, cellules modifiées uniquement",
         "verify": "Relit les instantanés pour les vérifier",
         "moveSnap": "Point de restauration conservé avant le déplacement",
-        "moving": "Copie des données pendant que mail continue de tourner",
+        "moving": "Copie les données pendant que files continue de tourner",
         "checkTarget": "Vérifie la machine cible, ne déplace rien",
         "restoreTest": "Une restauration de test prouve la sauvegarde"
       },
       "osUpdate": {
-        "copy": "Mises à jour essayées sur une copie de mail",
-        "asks": "Demande comment mail en production les reçoit",
-        "snapshot": "Copie enregistrée avant que mail en production change",
-        "dataLoss": "Redemande avant de perdre du courrier",
+        "copy": "Mises à jour essayées sur une copie de website",
+        "asks": "Demande comment website les reçoit",
+        "snapshot": "Copie enregistrée avant que website change",
+        "dataLoss": "Redemande avant de perdre la moindre modification",
         "waiting": "En attente de votre passkey",
         "signs": "La passkey signe exactement une commande",
-        "updated": "Mail en production mis à jour, chaque message conservé",
+        "updated": "website en production exécute les paquets mis à jour",
         "swapped": "La copie testée est maintenant en production",
-        "deleted": "Copie supprimée, mail en production inchangé",
-        "liveChecked": "Mail en production vérifié : en bonne santé"
+        "deleted": "Copie supprimée, website en production inchangé",
+        "liveChecked": "website en production vérifié : en bonne santé"
       },
       "backupCheck": {
         "status": "Lit la sauvegarde la plus récente de chaque dépôt",
-        "snapshot": "Sauvegarde mail, cellules modifiées uniquement",
+        "snapshot": "Sauvegarde files, cellules modifiées uniquement",
         "verify": "Relit les instantanés pour les vérifier"
       },
       "moveCheck": {
         "target": "Vérifie d'abord la machine cible",
         "waiting": "Le déplacement attend votre passkey",
         "signs": "La passkey signe exactement une commande",
-        "moving": "Copie des données pendant que mail continue de tourner"
+        "moving": "Copie les données pendant que files continue de tourner"
       }
     },
     "passkey": {

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: zh
-sourceHash: "2544eaea9bc25e0c"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "5e57054e217a547b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 迁移指南
@@ -40,13 +40,13 @@ rdc repo sync upload my-project --local ./my-project
 
 ## 3. 修复文件所有权
 
-上传的文件带有本地用户的 UID。仓库使用统一的所有者 UID 7111，所以 VS Code、终端和各种工具都拥有相同的访问权限。
+上传的文件带有本地用户的所有权。仓库文件有一个共同的所有者，所以 VS Code、终端和各种工具都拥有相同的访问权限。以下命令会应用它：
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-当存在 Docker 容器时，该命令会检测它们可写的数据目录并跳过它们，因为 MariaDB（UID 999）或 Nextcloud（UID 33）等服务拥有自己的文件。
+当存在 Docker 容器时，该命令会检测它们可写的数据目录并跳过它们，因为 MariaDB 或 Nextcloud 等服务以它们自己的用户拥有自己的文件。
 
 - 在上传之后运行它。
 - 当需要排除数据目录时，在第一次 `repo up` 之后再运行一次。容器运行之前，不会排除任何内容，容器会在首次启动时重新创建其数据。
@@ -68,7 +68,7 @@ down() {
 }
 ```
 
-请使用 `renet compose --`，不要使用 `docker compose` 或 `sudo docker`。该封装会添加仓库所依赖的主机网络、环回地址和服务发现，而单独的 `docker compose` 会在验证时被拒绝。`sudo` 还会丢掉 `DOCKER_HOST`，使容器被送到系统守护进程上。生命周期的详情见[服务](/zh/docs/services)。
+请使用 `renet compose --`，不要使用 `docker compose` 或 `sudo docker`。该封装会添加仓库所依赖的主机网络、每个服务的地址和服务发现，而单独的 `docker compose` 会在验证时被拒绝。`sudo` 还会丢掉 `DOCKER_HOST`，使容器被送到系统守护进程上。生命周期的详情见[服务](/zh/docs/services)。
 
 ## 5. 调整 compose 文件
 

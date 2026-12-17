@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: pt
-sourceHash: "22902f87fb5e30dd"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "b35215d4a1e09225"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Cópia de Segurança e Restauro
 
-O Rediacc faz backup de repositórios encriptados e restaura-os na mesma máquina ou numa diferente. O que sai da máquina é texto cifrado, e a credencial LUKS do repositório, guardada na configuração, é necessária para restaurar.
+O Rediacc faz backup de repositórios encriptados e restaura-os na mesma máquina ou numa diferente. O que sai da máquina é texto cifrado, e a credencial do repositório, guardada na configuração, é necessária para restaurar.
 
 Existem dois caminhos independentes. Um repositório com backup de uma forma não tem backup da outra.
 

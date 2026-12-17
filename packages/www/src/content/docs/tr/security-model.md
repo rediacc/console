@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: tr
-sourceHash: "935e08f8b95bfc5d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "638ac64c9e89f4d0"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Güvenlik modeli
@@ -18,7 +18,7 @@ Bu sayfa yapılandırma depolamanın neyi koruduğunu, hangi anahtarın neyi aç
 
 ## Kural
 
-Tek bir organizasyon anahtarı (CEK) her ekibin yapılandırmalarını şifreler. Sunucu yalnızca şifreli veri saklar. CEK'i, bir üyenin kilit açma gizli değerini veya bir üyenin özel anahtarını asla tutmaz; bu yüzden bir yapılandırmanın şifresini çözemez.
+Tek bir organizasyon anahtarı her ekibin yapılandırmalarını şifreler. Sunucu yalnızca şifreli veri saklar. Organizasyon anahtarını, bir üyenin kilit açma gizli değerini veya bir üyenin özel anahtarını asla tutmaz; bu yüzden bir yapılandırmanın şifresini çözemez.
 
 ## Kimin neyi görebildiği
 
@@ -30,7 +30,7 @@ Tek bir organizasyon anahtarı (CEK) her ekibin yapılandırmalarını şifreler
 |---|---|---|
 | Yalnızca bir veritabanı kopyası | Hayır | Yapılandırma verisi veritabanında saklanmaz |
 | Veritabanı ve nesne depolaması | Hayır | Sunucunun kendi katmanları, bir üyenin kilit açma anahtarı olmadan yeterli değildir |
-| Tam bir sunucu ele geçirilmesi | Hayır | Sunucuda CEK, kilit açma gizli değeri veya özel anahtar yoktur |
+| Tam bir sunucu ele geçirilmesi | Hayır | Sunucuda organizasyon anahtarı, kilit açma gizli değeri veya özel anahtar yoktur |
 | Kaldırılan bir üyenin cihazı | Zaten çekilmiş olanı | Bir sonraki anahtar değişikliği onlara hiçbir şey vermez |
 | Sızdırılmış bir ajan URL'si | Bir yapılandırmayı, o kullanıcı olarak | Bkz. [Güvenlik modeli: ajanlar ve politika](/en/docs/security-model-agents) |
 
@@ -40,8 +40,8 @@ Sunucu yine de üst veriyi (yapılandırma kimlikleri, ekipler, sürümler, zama
 
 ![Anahtar kapsamı](/img/security-key-scope.svg)
 
-- Organizasyon başına bir yapılandırma deposu ve bir CEK. Ekipler ayrı anahtarlar değil, sunucu tarafı erişim denetimidir.
-- Her üyenin kişisel bir anahtar çifti vardır. CEK ona mühürlenir ve üyenin her kilit açma anahtarı (PRF'li passkey'ler ve kurtarma kodu) onu açar.
+- Organizasyon başına bir yapılandırma deposu ve bir organizasyon anahtarı. Ekipler ayrı anahtarlar değil, sunucu tarafı erişim denetimidir.
+- Her üyenin, organizasyon anahtarına erişim sağlayan kişisel bir anahtarı vardır ve üyenin her kilit açma anahtarı (passkey'ler ve kurtarma kodu) onu açar.
 - Her yapılandırmanın kendi içerik anahtarı vardır; bu yüzden bir yapılandırma için verilen grant başka hiçbirini açmaz.
 - Bir makine gizli değeri başsız bir makineyi kaydeder ve onu üreten üye olarak hareket eder.
 
@@ -51,7 +51,7 @@ Her tehlikeli komut onay anahtarına bir dokunuş gerektirir ve organizasyon sü
 
 ## Politika
 
-Ekip politikasıyla daraltılmış bir organizasyon politikası, bir ajanın neler yapabileceğinin tavanıdır. Sunucunun okuyamadığı ayrı, mühürlü bir kayıttır. Onu yalnızca sahipler ve yöneticiler (ve ekipleri için ekip yöneticileri) 2FA, yükseltilmiş bir oturum ve bir onayla yazar. Ayrıntılar [Güvenlik modeli: ajanlar ve politika](/en/docs/security-model-agents#policy) sayfasındadır.
+Ekip politikasıyla daraltılmış bir organizasyon politikası, bir ajanın neler yapabileceğinin tavanıdır. Şifreli olarak saklanır; bu yüzden sunucu onu okuyamaz. Onu yalnızca sahipler ve yöneticiler (ve ekipleri için ekip yöneticileri) 2FA, yükseltilmiş bir oturum ve bir onayla yazar. Ayrıntılar [Güvenlik modeli: ajanlar ve politika](/en/docs/security-model-agents#policy) sayfasındadır.
 
 ## Ajanlar ve uzak MCP
 

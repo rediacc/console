@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: de
-sourceHash: "cc72407f01ae06dd"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "349f06c21192b168"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Die Datenschutz-Grundverordnung (DSGVO) regelt, wie personenbezogene Daten von Personen in der EU erhoben, verarbeitet und gespeichert werden. Volltext: [Verordnung (EU) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +19,7 @@ Rediacc ist selbst gehostet, daher bleiben Repository-Daten auf den Maschinen de
 
 | Artikel | Anforderung | Rediacc-Fähigkeit |
 |---------|-------------|--------------------|
-| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), Grundsätze | Datenminimierung, Integrität, Vertraulichkeit | Forks entstehen auf derselben Maschine ohne Netzwerkübertragung. Repositories sind im Ruhezustand mit LUKS2 verschlüsselt. |
+| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), Grundsätze | Datenminimierung, Integrität, Vertraulichkeit | Forks entstehen auf derselben Maschine ohne Netzwerkübertragung. Jedes Repository ist im Ruhezustand mit einem eigenen Schlüssel verschlüsselt. |
 | [Art. 17](https://gdpr-info.eu/art-17-gdpr/), Löschung | Personenbezogene Daten auf Anfrage löschen | `rdc repo delete` entfernt ein Repository und seine Daten von der Maschine. Zu Backups siehe Löschung unten. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), Datenschutz durch Technikgestaltung | Datenschutzfreundliche Voreinstellungen | Die Verschlüsselung ist immer an. Repositories sind voneinander isoliert. Der Config-Store wird auf dem Client verschlüsselt. |
 | [Art. 28](https://gdpr-info.eu/art-28-gdpr/), Auftragsverarbeiter | Verarbeitung durch Dritte | Repository-Daten werden nicht an Rediacc gesendet. Fork-, Klon- und Backup-Vorgänge laufen auf den Maschinen des Kunden und den gewählten Zielen. |

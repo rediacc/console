@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.1
 language: it
-sourceHash: "fd369ce4f4876436"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "60c686ab124a4dff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Etichette di routing
@@ -23,8 +23,8 @@ Le etichette Docker nel `docker-compose.yml` dicono al proxy come instradare ver
 | Etichetta | Significato |
 |---|---|
 | `rediacc.service_name` | Identità del servizio |
-| `rediacc.service_ip` | IP loopback assegnato |
-| `rediacc.network_id` | ID del daemon del repository |
+| `rediacc.service_ip` | Indirizzo assegnato al servizio |
+| `rediacc.network_id` | Identificativo dell'ambiente del repository |
 | `rediacc.repo_name` | Nome del repository |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Porte su cui il servizio è in ascolto |
 
@@ -44,7 +44,7 @@ Con un nome di macchina configurato, il servizio ottiene due route: `cloud.examp
 
 ## Etichette Traefik
 
-`traefik.enable=true` dice al route server di usare le regole proprie del container invece di una route automatica. La sintassi è quella standard di [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/).
+`traefik.enable=true` dice al proxy di usare le regole proprie del container invece di una route automatica. La sintassi è quella standard di [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/).
 
 | Etichetta | Scopo |
 |---|---|

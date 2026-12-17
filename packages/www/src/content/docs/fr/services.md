@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: fr
-sourceHash: "9d332f2d36253543"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f40d575c4e96116c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Services
@@ -53,9 +53,9 @@ Utilisez `renet compose --` plutôt que `docker compose` : il applique le résea
 |---|---|
 | `REDIACC_WORKING_DIR` | Chemin de montage du dépôt |
 | `REDIACC_REPOSITORY` | GUID du dépôt |
-| `REDIACC_NETWORK_ID` | ID réseau |
+| `REDIACC_NETWORK_ID` | Identifiant de l'environnement isolé du dépôt |
 | `DOCKER_HOST` | Le daemon Docker propre au dépôt |
-| `{SERVICE}_IP` | IP de loopback par service, comme `POSTGRES_IP` |
+| `{SERVICE}_IP` | Adresse de chaque service, comme `POSTGRES_IP` |
 
 La santé, la réparation, les délais d'expiration et le comportement à l'arrêt sont décrits dans [Cycle de vie du Rediaccfile](/fr/docs/services-lifecycle).
 
@@ -73,7 +73,7 @@ rdc repo down my-app
 | `--no-start` | `up` | Monter et préparer sans exécuter `up()` |
 | `--no-wait` | `up` | Rendre la main une fois les conteneurs démarrés. Les contrôles de santé se terminent en arrière-plan |
 | `--unmount` | `down` | Arrêter aussi le daemon Docker et démonter le dépôt |
-| `--skip-router-restart` | les deux | Ne pas redémarrer le serveur de routes |
+| `--skip-router-restart` | les deux | Ne pas actualiser les routes du proxy |
 
 Après `up()`, chaque service HTTP est sondé jusqu'à ce qu'il accepte des connexions : la première requête ne rencontre donc pas de 502 du proxy. La sonde abandonne après 15 secondes, et `--no-wait` la saute.
 
@@ -101,4 +101,4 @@ Gardez les vrais identifiants hors des fichiers compose et des fichiers `.env` d
 - [Privilèges et capacités](/fr/docs/services-privileges)
 - [Réseau des services](/fr/docs/services-networking)
 - [Démarrage automatique au boot](/fr/docs/services-autostart)
-- [Réseau](/fr/docs/networking) et [rdc et renet](/fr/docs/rdc-vs-renet)
+- [Réseau](/fr/docs/networking) et [La CLI et l'agent serveur](/fr/docs/rdc-vs-renet)

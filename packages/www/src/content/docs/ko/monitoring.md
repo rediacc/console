@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9
 language: ko
-sourceHash: "6e2cc43802506a07"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a9d0d8c631051be2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 모니터링
@@ -21,7 +21,7 @@ CLI는 머신, 리포지토리, 컨테이너, 서비스, 로컬 환경의 상태
 rdc machine health server-1
 ```
 
-보고서는 시스템 리소스, 컨테이너, systemd 서비스, 디스크 상태, 리포지토리 마운트와 사용량, 백업, 라이선스, 오래된 renet 프로세스, 리포지토리 상태, 프록시 인증서를 다룹니다. 각 발견 사항에는 코드, 심각도(`info`, `warning`, `error`, `critical`), 대상, 세부 정보가 있습니다. 안전한 수정이 있는 발견 사항에는 `fix`도 있습니다.
+보고서는 시스템 리소스, 컨테이너, systemd 서비스, 디스크 상태, 리포지토리 마운트와 사용량, 백업, 라이선스, 오래된 Rediacc 에이전트 프로세스, 리포지토리 상태, 프록시 인증서를 다룹니다. 각 발견 사항에는 코드, 심각도(`info`, `warning`, `error`, `critical`), 대상, 세부 정보가 있습니다. 안전한 수정이 있는 발견 사항에는 `fix`도 있습니다.
 
 | 종료 코드 | 의미 |
 |---|---|
@@ -71,7 +71,7 @@ rdc repo health my-app@server-1
 rdc doctor
 ```
 
-`rdc doctor`는 CLI, Node.js, renet, Docker, 활성 구성, SSH 키, 로컬 가상 머신 지원을 점검합니다. 각 점검은 OK, Warning, Error로 보고되며 종료 코드는 그에 따라 `0`, `1`, `2`입니다. 무엇이든 실패하면 가장 먼저 실행하세요.
+`rdc doctor`는 CLI, Node.js, Rediacc 에이전트, Docker, 활성 구성, SSH 키, 로컬 가상 머신 지원을 점검합니다. 각 점검은 OK, Warning, Error로 보고되며 종료 코드는 그에 따라 `0`, `1`, `2`입니다. 무엇이든 실패하면 가장 먼저 실행하세요.
 
 ## 배포 중 서비스 준비 상태
 

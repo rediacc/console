@@ -1,86 +1,82 @@
 ---
-title: Sinu fragmentatsioon näeb kohutav välja. Mõõtsin kulu.
-description: >-
-  Meie salvestuse-terviseraport märgib hoidlaid ligi 20 000 laiendiga GB kohta.
-  Mõõtsin mõlemaid äärmusi: lugemiskaristust pole. Miks Rediaccil pole
-  defragmenteerimiskäsku.
+title: "Kõrge fragmentatsiooniskoor ei tähenda aeglast lugemist. Me mõõtsime."
+description: "Hõivatud hoidlad ja nende pikaealised koopiad näitavad salvestusraportis kõrget fragmentatsiooniskoori. SSD-del ei maksnud see meie testis lugemiskiiruses midagi ja forgid jagavad kettaruumi edasi."
 author: Rediacc
 publishedDate: 2026-05-25T00:00:00.000Z
+updatedDate: 2026-12-17
 category: guide
 tags:
   - storage
-  - btrfs
   - performance
   - benchmarks
+  - monitoring
 featured: false
 language: et
-sourceHash: "362ac76977739eb6"
-sourceCommit: 8062f196566d6ba5f90b084e5484cf722b4bdf16
+audience: "Meeskonnad, kes käitavad Rediacci hoidlates andmebaase ja hõivatud konteinereid ning loevad salvestusraportit"
+readerProblem: "Salvestusraport märgib tihedalt kirjutatavad hoidlad kõrge fragmentatsiooniskooriga ja esimene tung on teha koristus, mis võib asju aeglustada või ketta täis ajada."
+benefit: "Pikaealised, tihedalt kirjutatavad hoidlad ja nende koopiad jäävad SSD-del kiireks ning kettakasutus püsib ettearvatav, sest miski ei kirjuta jagatud andmeid ümber."
+proofSource:
+  - packages/www/src/content/blog/en/i-benchmarked-btrfs-fragmentation.mdx
+  - packages/www/src/content/docs/en/monitoring-storage.md
+sourceHash: "0081ccd51f3bb983"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
 ---
 
-> **TL;DR.** Rediacc'i `rdc machine status --storage-health` raporteerib fragmentatsiooninäitaja hoidla kohta. Ühel tootmismasinal märgib see GitLabi ligikaudu 19 650 laiendiga gigabaidi kohta. Instinkt ütleb defragmenteerida. Mõõtsin selle asemel.
->
-> - Hoidla, mis oli naabrist **16x rohkem** fragmenteeritud, luges **149 MB/s** võrreldes 143 MB/s järjestikusel lugemisel ja oli **kiirem** juhuslikel 4K lugemistel (719 vs 957 mikrosekundit).
-> - Seade on välkmälu. Fragmentatsioon kahjustab ketaspõhiseid kettaid otsingusaja kaudu. SSD-l pole selleks peaaegu ühtegi mehhanismi.
-> - `btrfs filesystem defragment` käivitamine siin jagaks lahku umbes 250 GB reflingitud harke ja hetktõmmiseid basseiniga, kus on 4,4 GB vabalt. See on tegelik risk, ja võrdlusmõõtmine ütleb, et sellega kaalumiseks pole kasu.
+> **Lühidalt.** Meeskonnad, kes käitavad Rediaccis andmebaase, näevad oma kõige hõivatumatel hoidlatel kõrget fragmentatsiooniskoori ja mõtlevad, kas lugemine aeglustub ja kas peaks koristama. Meie testis SSD-salvestusel luges 16 korda kõrgema skooriga hoidla sama kiiresti (149 MB/s versus 143 MB/s) ja vastas väikestele juhuslikele lugemistele kiiremini (719 versus 957 mikrosekundit), seega skoor ei nõua mingit tegevust ja forgid jagavad oma kettaruumi edasi.
 
-Ausalt öeldes on salvestuse-terviseraport seal, et vastata ühele küsimusele: kuhu mu ketas läheb. See näitab iga hoidla suurust, kui palju andmeid see jagab oma hargedega, ja fragmentatsiooninäitajat. See viimane number võib tunduda hirmutav. Masinal, mida käitan, raporteerib GitLabi hoidlakujutis 268 771 laiendiga üle 14,6 GB. See on umbes 19 650 laiendiga gigabaidi kohta, ja tööriist märgib selle "kõrgeks".
+## Probleem
 
-Järgnev refleks on automaatne. Kõrge fragmentatsioon, seega defragmenteeri. Olen selle refleksi kirjutanud shellisskriptidesse ketaspõhiste kettaste jaoks viisteist aastat. Enne kui lisasin Rediaccile defragmenteerimise nupu, tahtsin teada, mida number tegelikult maksab riistvaral, mida käitame. Seega mõõtsin seda elava masina peal.
+`rdc machine status --storage-health` näitab iga hoidla suurust, kui suur osa sellest on unikaalne, ja fragmentatsiooniskoori. Andmebaasid ja konteinerite töökoormused kirjutavad terve päeva väikeste juhuslike tükkidena, nii et nende hoidlad näitavad kõrget skoori, sageli sildiga „high".
 
-## Mida number tegelikult loeb
+Pöörlevate ketaste aastatest pärit refleks on defragmentida. Koopiaid täis masinas on sel refleksil hind: koristus, mis andmeid ümber kirjutab, annaks igale forgile ja hetktõmmisele oma privaatse koopia andmetest, mida need praegu jagavad. Kettakasutus hüppaks üles ja peaaegu täis masinas jääks koristus poolele teele pidama.
 
-Rediacc'i hoidla on üks LUKS-pildifail, mis elab btrfs-basseinis. Fragmentatsiooninäitaja pärineb `filefrag` käivitamisest sellel pildifailil. See loeb krüpteeritud konteineri laiendeid, mitte faile, mida su rakendus selle sees loeb.
+Päris küsimus on, kas skoor maksab üldse midagi.
 
-See on oluline, kuna andmete virnastamise tõttu. Alt üles: füüsiline SSD, seejärel hosti ext4 juurvälkmälustik, seejärel tsükliga toetatud basseenifail, seejärel loop0, seejärel btrfs-bassein, seejärel LUKS-kujutis, seejärel seadmekaardistaja krüptoseade, seejärel sisemine ext4, mida su konteinerid näevad. btrfs on copy-on-write. Iga juhuslik kirjutamine hoidla sees kirjutab kujutisesse uue laiendi. Andmebaasid ja konteinerite ülekattekihid kirjutavad juhuslikult terve päeva, seega akumuleerib kujutis laiendeid disaini järgi.
+## Mis muutub
 
-Mahus olevad failid on fragmenteerimata. Kontrollisin: GitLabi gitaly binaarfail on 10 laiendis, git pack-fail 17-s. 19 650-per-gigabait näitaja kirjeldab copy-on-write konteinerit. See on täpselt see, mida see peaks välja nägema, ja ei ütle midagi selle kohta, kas lugemised on aeglased.
+- **SSD-del lugemiskaristust pole.** Kõrge skoor ei aeglusta välkmälul rakenduse lugemisi, seega hõivatud ja pikaealised hoidlad jäävad aja jooksul kiireks.
+- **Kettakasutus püsib ettearvatav.** Rediaccil pole defragmentimiskäsku, nii et miski ei kirjuta jagatud andmeid ümber ning forgid ja hetktõmmised jagavad ruumi edasi.
+- **Parem number, mida jälgida.** Veerg Divergence näitab, kui suur osa hoidlast on ainult tema oma, ehk kui palju ketast koristus tegelikult vabastaks.
 
-## Võrdlusmõõtmine
+Iga veergu selgitab [salvestuse jälgimise juhend](/et/docs/monitoring-storage).
 
-Valisin kaks hoidlat skaala vastasotstest. Üks vaevalt fragmenteeritud, teine tugevalt. Lugesin mõlemast otse-IO-ga, mis möödub leheküljevahemälust ja sunnib päriselt kettalt lugemist.
+## Kuidas see välja näeb
 
-| Hoidla | Keskmine laiend | Laiendeid GB kohta | Järjestikune lugemine |
-|---|---|---|---|
-| GitLab | 54 KB | ~19 650 | **149 MB/s** |
-| Stack Overflow demo | 880 KB | ~1 190 | **143 MB/s** |
+```bash
+rdc machine status --storage-health
+```
 
-16-kordne fragmentatsioonierinevus ei toonud kaasa läbilaskevõime karistust. Rohkem fragmenteeritud fail oli marginaalselt kiirem. Seejärel muster, mis tegelikult inimesi muretsema paneb: väikesed juhuslikud lugemised, andmebaasiliikluse kuju:
+Loe veerge selles järjekorras:
 
-| Hoidla | Juhuslik 4K latentsus | IOPS |
+1. **Allocated** ja **Unique**: mida hoidla kogumis hõivab ja osa, mis kuulub ainult talle.
+2. **Divergence**: sellele hoidlale unikaalne osa. Värske fork on 0% lähedal, sest jagab peaaegu kõike oma vanemaga. Hoidla, kuhu on pärast forkimist palju kirjutatud, liigub 100% poole.
+3. **Frag**: informatiivne. Kõrge andmebaaside ja konteinerite töökoormuste all ega ennusta SSD-del lugemiskiirust.
+
+Koristamisel asuvad baidid seal, kus divergence on kõrge. Madala divergence'iga hoidla kustutamine ei vabasta peaaegu midagi, sest selle andmed on jagatud.
+
+## Tõendid
+
+Mõõdetud töötaval tootmismasinal. Kaks hoidlat skaala vastasotstes, üks teisest 16 korda kõrgema fragmentatsiooniskooriga. Lugemised läksid otse kettale, vahemälust mööda.
+
+| Mõõdik | Kõrge skoor | Madal skoor |
 |---|---|---|
-| GitLab (fragmenteeritud) | **719 us** | **1 390** |
-| Stack Overflow demo (vähem fragmenteeritud) | 957 us | 1 045 |
+| Järjestikune lugemine | **149 MB/s** | 143 MB/s |
+| Juhusliku 4K lugemise latentsus | **719 µs** | 957 µs |
+| Juhuslikke 4K lugemisi sekundis | **1390** | 1045 |
+| Kogu hoidla taustaskaneerimine | 3,19 s | 0,74 s |
 
-Taas on rohkem fragmenteeritud fail kiirem. Väike vahe jälgib faili suurust ja tagaala vahemällu salvestamist, mitte laiendi paigutust. Välkmälul on juhuslik lugemine üks otsimine ja üks lugemine sõltumata sellest, kus ümbritsevad laiendid asuvad. Liikuvat pead pole.
+Fragmenteeritum hoidla ei olnud aeglasem; väikesed erinevused tulenevad failisuurusest ja vahemälust. Ainus mõõdetav kulu on paar sekundit taustaskaneerimise aega, mis mõjutab selliseid töid nagu salvestusraport, mitte rakendust.
 
-Läbilaskevõime on absoluutses mõttes tagasihoidlik, umbes 145 MB/s ja 1 000 IOPS, kuna seade on virtualiseeritud ketas jagatud hostil ja andmetee on sügav. Selle lae seab virtualiseerimine ja krüptokihid, btrfs-ist ülal ja all. Kujutise defragmentimine ei suuda seda tõsta.
+Masin oli jagatud hostil asuv SSD-põhine virtuaalserver, mis seab mõlemale hoidlale absoluutse lae umbes 145 MB/s ja 1000 lugemist sekundis.
 
-## Üks asi, mida fragmentatsioon tõesti maksab
+## Piirid
 
-Ausus nõuab ka teist poolt. Fragmentatsioonil on siin täpselt üks mõõdetav kulu, ja see ei ole lugemiskiirus. See on aeg laiendite kaardi loetlemiseks:
+- **Ainult välkmälu.** Tulemus kehtib SSD-de kohta. Pöörlevatel ketastel maksab fragmentatsioon otsinguajas ja skoor väärib rohkem tähelepanu.
+- **Üks masin, kaks hoidlat.** Teine riistvara annab teised absoluutsed numbrid. Leid on kõrge ja madala skoori võrdlus.
+- **Taustaskaneerimised kasvavad koos skooriga.** Tööd, mis käivad läbi terve hoidla, näiteks salvestusskaneerimine, võtavad kõige fragmenteeritumate puhul mõne sekundi kauem.
+- **Käsitsi koristust pole.** Meeskonnal, kes tahab madalamat skoori, pole selleks Rediacci käsku, ja see on teadlik valik.
 
-- `filefrag` GitLabis (268 771 laiendit): **3,19 s**
-- `filefrag` Stack Overflow demos (152 364 laiendit): **0,74 s**
+## Järgmine samm
 
-Toimingud, mis käivad läbi iga laiendi, maksavad selle eest. See hõlmab salvestuse-tervise skannimist ennast, varukoopia sünkroniseerimist ja delta tööriistu. See on sekundeid, skaleerib ligikaudu laiendite arvuga, ja puudutab taustajobisid, mitte su rakendust. Kui laiendi-läbimise aeg kunagi tõeliseks pudelikaelaks muutub, on see kitsas probleem kitsaste lahendustega. See ei ole põhjus elus andmete ümberkirjutamiseks.
-
-## Miks Rediacc ei tarni defragmenteerimiskäsku
-
-`btrfs filesystem defragment` ei ole säilitanud reflinke alates umbes kerneli versioonist 3.9. Käsiraamatuleht ütleb seda selgelt: defragmentimine murdab copy-on-write andmete reflingid ja võib põhjustada ruumikasutuse märkimisväärse suurenemise. Faili pidevalt ümberkirjutamine kopeerib iga jagatud laiendi privaatseks.
-
-Sellel masinal on peaaegu kõik jagatud. Harked jagavad vanema andmeid reflingite kaudu, ja varukoopia taimer lisab lugemiseks mõeldud hetktõmmiseid, mis samuti jagavad. Bassein on 99% täis, 4,4 GB vabalt. GitLab on 97% jagatud, seega defragmentimine prooviks kopeerida ligikaudu 14 GB 4,4 GB peale ja ebaõnnestuks pooleli. Stack Overflow demo on 137 GB 26 MB unikaalse andmega, seega defragmentimine prooviks materialiseerida 137 GB, mida füüsiliselt ei eksisteeri. Kõigis hoidlates kokku on umbes 250 GB reflingitud. Defragmenteerimispass on ruumipomm, mitte häälestus.
-
-Isegi kui see mahuks, ei kestaks see. Need kujutised re-fragmenteeruvad minutite jooksul sama juhuslik-kirjutamise töökoormuse all. Sa jagaksid oma harked lahku, lühidalt, lugemiskiiruse eest, mida võrdlusmõõtmine ütleb, et sul juba on.
-
-## Mida lugeda fragmentatsiooni asemel
-
-Veerg, mis väärib samas raportis su tähelepanu, on divergents. See on hoidla kujutisest unikaalse osa protsent, mis on ainulaadne sellele hoidlale, mitte jagatud harkide ja hetktõmmistega. Värske hark on lähedal 0%, kuna see jagab peaaegu kõike. Hoidla, millesse on pärast hargimist palju kirjutatud, tõuseb 100% poole.
-
-Divergents vastab küsimusele, millele fragmentatsioon ei suuda vastata: kui palju reaalset, tagasinõutavat ketast see repositoorium maksab. Tiheda basseini korral on madala divergentsiga repositoorium halb puhastamise sihtmärk. Selle baidid on jagatud, seega vabastab selle kustutamine peaaegu mitte midagi. Baidid elavad seal, kus divergents on kõrge.
-
-## Kokkuvõte
-
-Fragmentatsiooninumber on reaalne, ja copy-on-write kujutisel juhuslike kirjutustega näeb see alati kõrge välja. Välkmälul on see informatiivne. Mõõtsin 16-kordset vahet ja ei leidnud lugemiskaristust, kiiremat juhuslikku profiili rohkem fragmenteeritud failil, ja ühe väikese kulu taustaskaneerimise ajas. Tööriist, mis "parandaks" numbri, jagaks selle asemel lahku veerand terabaiti harke basseini, millel pole nende jaoks ruumi.
-
-Seega Rediacc raporteerib fragmentatsiooni ja selgitab seda. See ei paku nuppu selle põhjal tegutsemiseks. Aus vastus oli mõõta eeldus, mitte automatiseerida refleks.
+Käivita masinas `rdc machine status --storage-health` ja loe kõigepealt Divergence veergu, [salvestuse jälgimise juhend](/et/docs/monitoring-storage) kõrval lahti.

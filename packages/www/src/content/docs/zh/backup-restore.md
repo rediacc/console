@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: zh
-sourceHash: "22902f87fb5e30dd"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "b35215d4a1e09225"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 备份与恢复
 
-Rediacc 备份加密仓库，并可在同一台机器或另一台机器上恢复。离开机器的是密文，恢复时需要配置中该仓库的 LUKS 凭证。
+Rediacc 备份加密仓库，并可在同一台机器或另一台机器上恢复。离开机器的是密文，恢复时需要配置中该仓库的凭证。
 
 存在两条相互独立的路径。以一种方式备份的仓库，并不等于也以另一种方式备份了。
 
@@ -66,7 +66,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 
 ## 托管备份存储
 
-门户中 `/account/backup-storage` 的“存储”页面会显示托管备份的用量与套餐额度的对比，以及使用它的仓库。使用 免费许可证的机器没有托管备份。超出额度后，已有的备份会保留，新的上传会被阻止，直到用量下降或套餐升级。
+门户中 `/account/backup-storage` 的“存储”页面会显示托管备份的用量与套餐额度的对比，以及使用它的仓库。使用免费许可证的机器没有托管备份。超出额度后，已有的备份会保留，新的上传会被阻止，直到用量下降或套餐升级。
 
 ## 本节内容
 

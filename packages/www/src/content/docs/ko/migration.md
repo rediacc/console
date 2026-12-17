@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: ko
-sourceHash: "2544eaea9bc25e0c"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "5e57054e217a547b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 마이그레이션 가이드
@@ -40,13 +40,13 @@ rdc repo sync upload my-project --local ./my-project
 
 ## 3. 파일 소유권 바로잡기
 
-업로드된 파일에는 로컬 사용자의 UID가 붙습니다. 리포지토리는 범용 소유자 하나(UID 7111)를 사용하므로 VS Code, 터미널, 도구가 모두 같은 접근 권한을 갖습니다.
+업로드된 파일에는 로컬 사용자의 소유권이 붙습니다. 리포지토리 파일에는 공통 소유자 하나가 있으므로 VS Code, 터미널, 도구가 모두 같은 접근 권한을 갖습니다. 다음 명령이 이를 적용합니다.
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-Docker 컨테이너가 있으면 명령은 컨테이너의 쓰기 가능한 데이터 디렉터리를 감지해서 건너뜁니다. MariaDB(UID 999)나 Nextcloud(UID 33) 같은 서비스가 자기 파일을 소유하기 때문입니다.
+Docker 컨테이너가 있으면 명령은 컨테이너의 쓰기 가능한 데이터 디렉터리를 감지해서 건너뜁니다. MariaDB나 Nextcloud 같은 서비스가 자체 사용자로 자기 파일을 소유하기 때문입니다.
 
 - 업로드 후에 실행하세요.
 - 데이터 디렉터리를 제외해야 한다면 첫 `repo up` 뒤에 다시 실행하세요. 컨테이너가 실행되기 전에는 아무것도 제외되지 않으며, 컨테이너는 첫 시작에서 데이터를 다시 만듭니다.
@@ -68,7 +68,7 @@ down() {
 }
 ```
 
-`docker compose`나 `sudo docker`가 아니라 항상 `renet compose --`를 사용하세요. 이 래퍼는 리포지토리가 의존하는 호스트 네트워킹, 루프백 주소, 서비스 검색을 더해 주며, 그냥 `docker compose`는 검증 중에 거부됩니다. `sudo`도 `DOCKER_HOST`를 지워서 컨테이너를 시스템 데몬으로 보냅니다. 수명 주기 세부 사항은 [서비스](/en/docs/services)에 있습니다.
+`docker compose`나 `sudo docker`가 아니라 항상 `renet compose --`를 사용하세요. 이 래퍼는 리포지토리가 의존하는 호스트 네트워킹, 서비스별 주소, 서비스 검색을 더해 주며, 그냥 `docker compose`는 검증 중에 거부됩니다. `sudo`도 `DOCKER_HOST`를 지워서 컨테이너를 시스템 데몬으로 보냅니다. 수명 주기 세부 사항은 [서비스](/en/docs/services)에 있습니다.
 
 ## 5. compose 파일 조정
 

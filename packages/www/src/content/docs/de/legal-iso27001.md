@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: de
-sourceHash: "ea7c5ac14cd22d12"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "b908cd695dff320c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 ISO/IEC 27001:2022 ist der internationale Standard für Informationssicherheits-Managementsysteme (ISMS). Referenz: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -23,7 +23,7 @@ Die Ausgabe 2022 gliedert Anhang A in organisatorische, personenbezogene, physis
 | Thema der Kontrolle | Rediacc-Fähigkeit |
 |---------------|--------------------|
 | Asset-Inventar | Jedes Repository hat eine eindeutige GUID. `rdc machine status <machine> --repositories` listet die Repositories einer Maschine auf. |
-| Kryptografie | LUKS2-Verschlüsselung auf jedem Repository. Remote-Vorgänge laufen über SSH. Der Config-Store wird auf dem Client verschlüsselt. |
+| Kryptografie | Jedes Repository ist im Ruhezustand mit einem eigenen Schlüssel verschlüsselt. Remote-Vorgänge laufen über SSH. Der Config-Store wird auf dem Client verschlüsselt. |
 | Zugriffskontrolle | SSH-Schlüssel, API-Token mit IP-Bindung und Team-Scope, optionale Zwei-Faktor-Authentifizierung. |
 | Backup | `rdc repo push` und `rdc repo pull` an verschlüsselte Ziele. `rdc repo admin validate` prüft die Integrität. Siehe [Backup-Ziele](/de/docs/backup-destinations). |
 | Protokollierung und Überwachung | Das Audit-Log hält Authentifizierung, API-Token, Config-Store, Lizenzierung und Maschinenvorgänge fest. `rdc machine status` zeigt den Zustand der Maschine. |

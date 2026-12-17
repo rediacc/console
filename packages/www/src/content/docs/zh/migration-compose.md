@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: zh
-sourceHash: "fe55625706381a04"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "705bcaea18a029c6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 迁移 Compose 文件
 
-每个仓库都运行自己的 Docker 守护进程，其服务共享主机网络命名空间，各自拥有唯一的环回地址。为普通 Docker 编写的 compose 文件，需要删除几处内容才能在 `renet compose` 下运行。不需要添加任何东西。
+每个仓库都运行自己的 Docker 守护进程，它的每个服务都有自己的地址。为普通 Docker 编写的 compose 文件，需要删除几处内容才能在 `renet compose` 下运行。不需要添加任何东西。
 
 ## 之前与之后
 
@@ -62,7 +62,7 @@ services:
 2. **删除 `network_mode`。** `renet compose` 会为每个服务设置主机网络。
 3. **保留重启策略。** 它们会被自动处理，已停止的容器会由看门狗恢复。
 4. **通过服务名称连接。** 每个服务名称在仓库内都会解析到正确的地址，例如 `postgres` 或 `redis`。连接字符串中的原始 IP，尤其是保存在数据库或配置文件中的，会破坏分叉隔离。名称在每个分叉中都能正确解析。
-5. **不要管绑定。** 服务可以监听 `0.0.0.0` 或 `localhost`；内核会把绑定重定向到该服务自己的环回地址。仓库之间不会发生端口冲突。
+5. **不要管绑定。** 服务可以监听 `0.0.0.0` 或 `localhost`，最终仍会落在它自己的地址上。仓库之间不会发生端口冲突。
 
 服务的地址也可通过 `{SERVICE}_IP` 获得：服务名称转为大写，连字符替换为下划线。服务 `listmonk-app` 变为 `LISTMONK_APP_IP`。显式绑定到它是可选的。
 

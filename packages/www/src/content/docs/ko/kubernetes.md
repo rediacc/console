@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 6
 language: ko
-sourceHash: "20ad6aa3bc16b585"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "38bb156159c7f48b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
 Kubernetes 클러스터는 Docker 리포지토리와 같은 모델을 따릅니다. 클러스터는 이름 있는 머신 집합이고, 리포지토리는 그 안의 네임스페이스이며, 포크는 데이터를 즉시 복사합니다. 실행 중인 클러스터는 데이터와 함께 포크하거나, 짧은 전환으로 다른 머신이나 데이터센터로 옮길 수 있습니다. 워크로드는 대상에서 다시 시작되므로, 이는 무중단이 아니라 측정된 전환입니다.
 
-클러스터는 renet이 설치하고 관리하는 [k3s](https://k3s.io/)를 실행합니다.
+클러스터는 Rediacc가 설치하고 관리하는 [k3s](https://k3s.io/)를 실행합니다.
 
 ## 개념
 
@@ -67,7 +67,7 @@ up() {
 rdc repo fork shop --tag joseph
 ```
 
-같은 클러스터에 네임스페이스 `shop-joseph`를 만들고, 모든 볼륨을 쓰기 시 복사로 복제하고, 워크로드를 배포합니다. 포크 URL은 부모의 와일드카드 인증서 아래에서 즉시 동작합니다. 포크는 데이터 크기와 관계없이 항상 데이터를 복사하며 몇 초가 걸립니다. URL은 [네트워킹](/en/docs/networking)을 참고하세요.
+같은 클러스터에 네임스페이스 `shop-joseph`를 만들고, 모든 볼륨을 복사하고, 워크로드를 배포합니다. 포크 URL은 부모의 와일드카드 인증서 아래에서 즉시 동작합니다. 포크는 데이터 크기와 관계없이 항상 데이터를 복사하며 몇 초가 걸립니다. URL은 [네트워킹](/en/docs/networking)을 참고하세요.
 
 ## 클러스터 전체 포크 또는 이동
 

@@ -8,15 +8,15 @@ tags:
 subcategory: setup
 order: -1
 language: fr
-sourceHash: "4f2aa69d749ca293"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "4291ab1fa67d8839"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Démarrage rapide
 
 Rediacc exécute des environnements de conteneurs chiffrés et isolés sur des serveurs que le client possède. Un dépôt est un fichier chiffré sur le disque ; une fois monté, il devient un dossier avec son propre daemon Docker et ses données d'application. Cette page va d'un poste de travail neuf à un service en marche et à un fork de celui-ci.
 
-Deux outils interviennent. `rdc` est la CLI sur le poste de travail. `renet` s'exécute sur le serveur et est installé par `rdc machine setup` : rien n'est donc installé à la main sur le serveur.
+Deux outils interviennent. `rdc` est la CLI sur le poste de travail. L'agent Rediacc s'exécute sur le serveur et est installé par `rdc machine setup` : rien n'est donc installé à la main sur le serveur.
 
 ## Installer la CLI
 
@@ -44,7 +44,7 @@ rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
 ```
 
-La configuration analyse les clés d'hôte, installe renet et crée le datastore chiffré. Les options sont décrites dans [Configuration d'une machine](/fr/docs/setup).
+La configuration analyse les clés d'hôte, installe l'agent Rediacc et crée le datastore chiffré. Les options sont décrites dans [Configuration d'une machine](/fr/docs/setup).
 
 ## Créer et démarrer un dépôt
 
@@ -88,7 +88,7 @@ rdc repo list -m my-server
 rdc repo delete my-app:experiment
 ```
 
-Un fork est un clone en copie sur écriture créé en temps constant, quelle que soit la taille du dépôt. C'est un endroit sûr pour tester une migration ou une mise à niveau. Supprimer le fork laisse l'original intact.
+Un fork est une copie isolée qui partage les données inchangées avec l'original : il est donc prêt en quelques secondes, quelle que soit la taille du dépôt. C'est un endroit sûr pour tester une migration ou une mise à niveau. Supprimer le fork laisse l'original intact.
 
 ## Sauvegarder et déplacer
 

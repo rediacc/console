@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: tr
-sourceHash: "d4e7987279ca0731"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "ca091fde68276390"
+sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 ---
 
 İki MCP sunucusu da araçlarını tek bir kayıt defterinden alır. Uzak sunucu, yalnızca yerel olanlar dışındaki her aracı sunar; yerel sunucu hepsini sunar. Yıkıcı bir araç veriyi değiştirir veya siler ve grand bir depo için önce insandan onay ister. Salt okunur bir grant, yıkıcı araçları tamamen gizler.
@@ -36,25 +36,25 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `backup_immutability_show` | hayır | Geçerli gecikmeli silme penceresini gösterir. |
 | `backup_list` | hayır | Bir makinedeki yedekleme çıktılarını listeler. |
 | `backup_manifests` | hayır | Sunucuda kayıtlı yedek anlık görüntü bildirimlerini listeler. |
-| `backup_reconcile` | evet | Bir deponun saklanan bayt defterini depolamanın gerçekte tuttuğu değere sıfırlar (hiçbir parçayı silmez). |
-| `backup_repair` | evet | Depolamanın kaybettiği veya hatalı tuttuğu parçaları, bu makinenin çapasından yeniden yükler. |
+| `backup_reconcile` | evet | Bir deponun saklanan bayt defterini depolamanın tuttuğu değere sıfırlar (yedek verilerini asla silmez). |
+| `backup_repair` | evet | Depolamanın kaybettiği veya hatalı tuttuğu yedek verilerini, bu makinedeki kopyadan yeniden yükler. |
 | `backup_restore` | evet | Bir yedekleme çıktısını canlı bir depoya dönüştürür. |
 | `backup_retention` | hayır | Sunucunun uyguladığı anlık görüntü saklama ilkesini gösterir. |
 | `backup_retention_preview` | hayır | Bir sonraki temizliğin hangi anlık görüntüleri sileceğini ve ne kadar alan açacağını gösterir. |
 | `backup_run` | hayır | Yedeklemeyi hemen çalıştırır. |
-| `backup_snapshot` | hayır | Parça deposunun anlık görüntüsünü yükler: önce tam envanter, ardından değişen hücreler. |
+| `backup_snapshot` | hayır | Bir yedek anlık görüntüsü yükler: ilk seferde her şeyi, sonrasında yalnızca değişenleri. |
 | `backup_status` | hayır | Uzak bir makinedeki yedekleme durumunu ve zamanlayıcı durumunu gösterir. |
 | `backup_strategy_list` | hayır | Tüm yedekleme stratejilerini listeler. |
 | `backup_strategy_show` | hayır | Bir yedekleme stratejisinin ayrıntılarını gösterir. |
 | `backup_toc-key_sync` | evet | Deponun listeleme anahtarını makinesine kurar veya farklı olanı değiştirir. |
 | `backup_undelete` | hayır | Gecikmeli bir anlık görüntü silme işlemini yürürlüğe girmeden önce iptal eder. |
 | `backup_usage` | hayır | Yedekleme depolama kotasını, saklanan baytları ve depo başına kullanımı gösterir. |
-| `backup_verify` | hayır | Bir deponun yedekleme çapasını parça deposuna karşı doğrular. |
+| `backup_verify` | hayır | Bir deponun yedekleme çapasını yedek deposuna karşı doğrular. |
 | `cluster_snapshot_list` | hayır | Kümenin grup anlık görüntülerini listeler. |
 | `cluster_status` | hayır | Tüm kümeleri listeler veya bir küme adı verilirse o kümenin tam yapılandırmasını gösterir. |
 | `config_access_list` | hayır | Yapılandırmanın erişim anahtarlarını listeler. |
 | `config_prune` | evet | Yerel yapılandırma dosyasındaki `~/.config/rediacc/<config>.json` gereksiz yükü temizler. |
-| `config_reconcile` | hayır | Yerel durum kovasını makinelerin gerçek durumundan yeniden oluşturur (renet list all). |
+| `config_reconcile` | hayır | Yerel durum kovasını makinenin bildirdiklerinden yeniden oluşturur. |
 | `config_show` | hayır | Geçerli yapılandırmanın ayrıntılarını gösterir. |
 | `datastore_list` | hayır | Adlandırılmış veri depolarını, nerelere bağlı olduklarını ve neler içerdiklerini listeler. |
 | `datastore_snapshot_list` | hayır | Bir veri deposunun anlık görüntülerini listeler. |
@@ -86,25 +86,25 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `machine_prune` | evet | Bir makineden sahipsiz veri deposu kaynaklarını ve eskimiş anlık görüntüleri kaldırır. |
 | `machine_remove` | evet | Bir makineyi yapılandırmadan kaldırır. |
 | `machine_repos` | hayır | Bir makineye dağıtılmış depoları listeler. |
-| `machine_restart-services` | evet | Değiştirilmiş bir ikili dosyayı hâlâ çalıştıran renet arka plan hizmetlerini, her birinin yeni ikili dosyada etkin olduğunu doğrulayarak birer birim hâlinde kurulu olana geçirir. |
+| `machine_restart-services` | evet | Bir makinede hâlâ değiştirilmiş bir sürümü çalıştıran Rediacc hizmetlerini, bir sonrakine geçmeden önce her birinin yeni sürümle çalıştığını doğrulayarak tek tek yeniden başlatır. |
 | `machine_scan-keys` | hayır | Makinenin SSH ana makine anahtarlarını yerel yapılandırmaya kaydeder. |
-| `machine_services` | hayır | Bir makinedeki Rediacc tarafından yönetilen systemd hizmetlerini listeler (ad, durum, alt durum, yeniden başlatma sayısı, bellek, ada çözülmüş depo ve özgün değer repository_guid içinde). |
-| `machine_setup` | hayır | Bir makinenin kurulumunu tamamlar: renet'i kurar ve makineyi depo barındırmaya hazırlar. |
+| `machine_services` | hayır | Bir makinedeki Rediacc tarafından yönetilen hizmetleri listeler (ad, durum, alt durum, yeniden başlatma sayısı, bellek, ada çözülmüş depo ve özgün değer repository_guid içinde). |
+| `machine_setup` | hayır | Bir makinenin kurulumunu tamamlar: Rediacc sunucu aracısını kurar ve makineyi depo barındırmaya hazırlar. |
 | `machine_status` | hayır | Bir makinenin bağlantı ayrıntılarını (IP, kullanıcı, port, veri deposu), sistem bilgisini, konteynerlerini (ada çözülmüş depo, özgün değer repository_guid içinde, alan adı, autoRoute), hizmetlerini (ada çözülmüş depo), depolarını (GUID'den çözülmüş ad, özgün değer guid içinde) ve kaynak kullanımını getirir. |
 | `provider_add` | hayır | Bir bulut sağlayıcısı ekler. |
 | `provider_list` | hayır | Makine sağlama için yapılandırılmış bulut sağlayıcılarını listeler. |
 | `provider_remove` | evet | Bir bulut sağlayıcı yapılandırmasını kaldırır. |
 | `repo_admin_fsck` | hayır | Yapılandırma başvurularını (dallar/HEAD) bir makinede bulunan nesnelere karşı doğrular; boşta kalan başvuruları ve sahipsiz commit'leri bildirir. |
 | `repo_cat` | hayır | Bir depodaki dosyanın sınırlı bir bölümünü stdout'a okur (tanılar stderr'e gider). |
-| `repo_checkout` | evet | Değişmez bir commit'i (veya dal ucunu) reflink ile yeni, yazılabilir bir çalışma çatalına kopyalar ve HEAD'i oraya yönlendirir. |
+| `repo_checkout` | evet | Değişmez bir commit'i (veya dal ucunu) anında yeni, yazılabilir bir çalışma çatalına kopyalar ve HEAD'i oraya yönlendirir. |
 | `repo_commit` | evet | Bağlı bir çalışma çatalını yeni, değişmez bir commit'e dondurur (git benzeri). |
 | `repo_create` | evet | Yeni bir depo oluşturur. |
 | `repo_delete` | evet | Bir depoyu ve verilerini siler. |
-| `repo_diff` | hayır | İki copy-on-write çatallanmış depo arasında git tarzı dosya düzeyinde fark. |
+| `repo_diff` | hayır | İki çatallanmış depo arasında git tarzı dosya düzeyinde fark. |
 | `repo_down` | evet | Bir deponun Docker konteynerlerini durdurur (Rediaccfile down çalıştırır). |
 | `repo_exec` | evet | Bir depo konteynerinin içinde komut çalıştırır. |
 | `repo_flows` | hayır | Bir depo için zaman aralığında kaydedilen ağ akışlarını listeler: zaman, süreç, hedef, giden ve gelen bayt ile biliniyorsa hedefin ASN'si ve ülkesi. |
-| `repo_fork` | evet | Bir deponun YENİ bir GUID ve networkId'ye sahip, neredeyse anlık bir CoW çatalını oluşturur (tamamen bağımsız kopya). |
+| `repo_fork` | evet | Bir deponun YENİ bir GUID ve kendi ağına sahip, neredeyse anlık bir çatalını oluşturur (tamamen bağımsız kopya). |
 | `repo_gc` | evet | Erişilebilirliğe dayalı çöp toplama: bir makinede hiçbir dal/HEAD'in erişmediği değişmez commit nesnelerini siler. |
 | `repo_health` | hayır | Bir deponun Rediaccfile health() denetimlerini çalıştırır ve 0 (tamam), 1 (uyarı) veya 2 (hata) koduyla çıkar. |
 | `repo_list` | hayır | Bir makinedeki depoları listeler. |
@@ -122,7 +122,7 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `repo_secret_list` | hayır | Sır anahtarlarını ve kiplerini listeler (değerleri veya özetleri asla göstermez). |
 | `repo_status` | hayır | Bir deponun durumunu getirir (bağlama durumu, Docker arka plan hizmetinin çalışıp çalışmadığı, konteyner sayısı, disk kullanımı). |
 | `repo_trim` | hayır | Bağlı depolardan veri deposu havuzu alanını geri kazanır (çevrimiçi, kesintisiz). |
-| `repo_up` | evet | Bir depoyu dağıtır veya günceller (renet compose üzerinden Rediaccfile up çalıştırır, konteynerleri başlatır). |
+| `repo_up` | evet | Bir depoyu dağıtır veya günceller (Rediaccfile'ın up() adımlarını çalıştırır, konteynerleri başlatır). |
 
 <!-- <<< translated-table -->
 

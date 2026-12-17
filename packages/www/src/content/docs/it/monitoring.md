@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9
 language: it
-sourceHash: "6e2cc43802506a07"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a9d0d8c631051be2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Monitoraggio
@@ -21,7 +21,7 @@ La CLI riporta lo stato di salute di una macchina, dei suoi repository, containe
 rdc machine health server-1
 ```
 
-Il report copre risorse di sistema, container, servizi systemd, salute del disco, mount e utilizzo dei repository, backup, licenze, processi renet obsoleti, salute dei repository e certificati del proxy. Ogni problema ha un codice, una gravità (`info`, `warning`, `error` o `critical`), un soggetto e un dettaglio. Un problema con una correzione sicura porta anche un `fix`.
+Il report copre risorse di sistema, container, servizi systemd, salute del disco, mount e utilizzo dei repository, backup, licenze, processi obsoleti dell'agente Rediacc, salute dei repository e certificati del proxy. Ogni problema ha un codice, una gravità (`info`, `warning`, `error` o `critical`), un soggetto e un dettaglio. Un problema con una correzione sicura porta anche un `fix`.
 
 | Codice di uscita | Significato |
 |---|---|
@@ -71,7 +71,7 @@ Un repository senza un controllo `health()` stampa **no check** e termina con `0
 rdc doctor
 ```
 
-`rdc doctor` controlla la CLI, Node.js, renet, Docker, la configurazione attiva, la chiave SSH e il supporto alle macchine virtuali locali. Ogni controllo riporta OK, Warning o Error, e il codice di uscita è `0`, `1` o `2` di conseguenza. Eseguilo per primo quando qualcosa non funziona.
+`rdc doctor` controlla la CLI, Node.js, l'agente Rediacc, Docker, la configurazione attiva, la chiave SSH e il supporto alle macchine virtuali locali. Ogni controllo riporta OK, Warning o Error, e il codice di uscita è `0`, `1` o `2` di conseguenza. Eseguilo per primo quando qualcosa non funziona.
 
 ## Prontezza dei servizi durante i deploy
 

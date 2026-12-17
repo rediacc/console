@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: tr
-sourceHash: "c58532bcaa383bb2"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b3fed9e851b36c99"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Bulut Sağlama
@@ -58,7 +58,7 @@ Komut:
 1. Sanal makineyi oluşturur.
 2. SSH'yi bekler.
 3. Makineyi yapılandırmaya kaydeder.
-4. renet'i ve bağımlılıklarını kurar.
+4. Rediacc ajanını ve bağımlılıklarını kurar.
 5. Vekil sunucuyu ve DNS'i yapılandırır; `--base-domain` verilmedikçe temel alan adını kardeş makinelerden alır.
 
 `--region`, `--type` ve `--image`, sağlayıcı varsayılanlarını tek bir makine için geçersiz kılar. `--no-infra`, vekil sunucu ve DNS adımını atlar ve `--debug` ayrıntılı çıktı yazdırır.

@@ -1,6 +1,6 @@
 ---
 title: Zeitreisen-Wiederherstellung
-description: "Stellen Sie vor Wochen gelöschte Daten mithilfe von btrfs-Snapshots wieder her, auch wenn Ihre normalen Sicherungen diese Zeit bereits überschritten haben."
+description: "Stellen Sie vor Wochen gelöschte Daten aus Repository-Snapshots wieder her, auch wenn normale Sicherungen diese Zeit bereits überschritten haben."
 category: Use Cases
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: resilience
 order: 2
 language: de
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "c4382bcb5c49ba21"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Wenn andere Daten für immer verlieren, können Sie in die Vergangenheit reisen.**

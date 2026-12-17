@@ -1,8 +1,9 @@
 ---
 title: "MCP remoto: um agente que lê apenas o que a sua pessoa pode ler"
-description: "O MCP remoto roda nos três Workers regionais. Um grant carrega a chave de uma config e as chaves de política da sua pessoa, nunca a chave mestra, e nenhum token sobrevive ao grant."
+description: "Dê a um agente de IA um URL em vez de um terminal, e ele age com os mesmos direitos da pessoa que o criou: uma config, uma região, tokens de curta duração."
 author: Rediacc
 publishedDate: 2026-11-25
+updatedDate: 2026-12-17
 category: announcement
 tags:
   - mcp
@@ -11,56 +12,71 @@ tags:
   - policy
 featured: false
 language: pt
-sourceHash: "ce8dbe4241a2d7ab"
-sourceCommit: "dda643f43f9dadc19e08a84858e87f115d428f85"
+audience: "Equipas que querem que um agente de IA opere os seus servidores sem lhe entregar uma shell nem uma credencial mestra"
+readerProblem: "Um agente ligado à infraestrutura herda normalmente muito mais acesso do que a tarefa precisa, e uma credencial de agente que vaze pode abrir tudo."
+benefit: "Um agente chega a uma única config, com os direitos de quem o criou e nada mais, e um URL que vaze expira sozinho."
+proofSource:
+  - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
+  - packages/www/src/content/docs/en/ai-agents-safety.md
+  - packages/www/src/content/docs/en/security-model.md
+sourceHash: "a2f7c3dddedc7cd8"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
 ---
 
-> **Resumo.** O MCP remoto dá a um agente de IA uma URL em vez de um terminal. A questão de projeto nunca foi como conectar o agente, e sim o que ele pode ver depois de conectado. A resposta: exatamente o que vê a pessoa que criou o grant, e nada além disso.
+> **Resumo.** Para as equipas que querem um agente de IA a trabalhar nos seus servidores, a preocupação é simples: depois de ligado, o que é que o agente consegue ver e alterar? Com o MCP remoto, o agente recebe um URL que chega a uma única config, age com os direitos da pessoa que o criou e tem tokens que duram no máximo 1 hora.
 >
-> - Um grant alcança **uma config** e vive em **uma região**.
-> - Os tokens duram no máximo **1 hora** (acesso) e **30 dias** (renovação), e nunca mais que o próprio grant.
-> - O grant carrega a chave de conteúdo de uma config e duas **chaves de leitura de política**, nunca a chave mestra do config store.
-> - O formato dos registros de política mudou. Os antigos são recusados e não há caminho de migração.
+> - Um grant chega a **uma config** em **uma região**.
+> - Os tokens de acesso duram no máximo **1 hora**, os tokens de renovação no máximo **30 dias**, e nenhum sobrevive ao grant.
+> - Um URL de grant vive **7 dias** por omissão e **30 dias** no máximo.
 
-## Uma URL, não um shell de login
+## O problema
 
-O servidor MCP local (`rdc mcp serve`) roda ao lado do agente e herda o acesso da máquina em que está. O servidor remoto é diferente. Um Worker MCP roda em cada região em `mcp.<region>.rediacc.cloud`, e cada agente se conecta à URL de um grant: `https://mcp.<region>.rediacc.cloud/g/<grantId>`. As chamadas de ferramentas rodam no executor da organização, não no notebook de quem desenvolve.
+Um agente de IA que opera infraestrutura precisa de alguma credencial. As escolhas habituais são fracas: uma conta de shell num servidor, ou um token de API com um âmbito muito mais largo do que a tarefa. Em ambos os casos, o agente consegue ler o que o seu operador nunca quis partilhar, e uma credencial copiada continua a funcionar até alguém dar por isso.
 
-Clientes interativos como o claude.ai entram por OAuth 2.1 com PKCE. Agentes headless enviam um bearer `rmcp_<grantId>.<secret>`. As duas formas identificam o grant, e o id na URL apenas o nomeia.
+A pergunta que um responsável de segurança faz não é como o agente se liga. É a que é que o agente consegue chegar depois de ligado, e quanto custa uma fuga.
 
-## O grant é a fronteira
+## O que muda
 
-Um grant é um objeto pequeno e específico. Ele nomeia uma config, uma validade e um escopo: um indicador de somente leitura, uma allowlist de ferramentas e padrões de nomes de máquinas e repositórios.
+O agente liga-se a um URL em vez de a uma máquina. O MCP (Model Context Protocol, a forma padrão de os clientes de IA chamarem ferramentas) transporta os pedidos, e as chamadas às ferramentas correm no executor da organização, não num portátil.
 
-Três regras decorrem desse formato:
+- **O agente é avaliado como a sua pessoa.** A política da organização, restringida pela política da equipa, define o teto. O agente só age onde esse teto e uma autorização humana o permitem. Não pode editar a política, ler valores de segredos nem alargar o seu próprio grant.
+- **O alcance é uma config.** Um utilizador com três configs cria três grants. Uma chamada que indique outra config é recusada antes de qualquer coisa correr.
+- **O alcance é uma região.** Um grant vive na região que o criou. Um pedido que chegue a outra região recebe como resposta o URL correto e não é reencaminhado.
+- **O acesso termina conforme o previsto.** Os tokens expiram com o grant, um grant revogado deixa de funcionar na renovação de token seguinte, e apresentar um token de renovação duas vezes revoga o grant.
 
-- **Uma config.** Um `tools/call` que nomeia outra config é recusado com `REDIACC_GRANT_SCOPE` antes de qualquer coisa rodar. Quem tem três configs autoriza três grants.
-- **Uma região.** Os ids de grant começam pela região. Uma requisição que chega ao Worker errado recebe HTTP 421 com a URL correta e nunca é encaminhada.
-- **Uma duração.** Um token de acesso dura o menor valor entre 1 hora e o tempo que resta ao grant. Um token de renovação dura o menor valor entre 30 dias e o tempo que resta ao grant. Cada renovação consulta o grant de novo, então um grant revogado para de funcionar na próxima troca. Apresentar duas vezes um token de renovação revoga o grant.
+A forma como o grant protege as chaves da config está descrita no [modelo de segurança](/pt/docs/security-model).
 
-A URL de um grant vale 7 dias por padrão e 30 no máximo.
+## Como funciona na prática
 
-## Avaliado como a sua pessoa
+1. Crie um grant para uma config no portal da conta. Escolha a expiração, se é só de leitura ou não, as ferramentas permitidas e os padrões de nomes de máquinas e repositórios.
+2. Cole o URL do grant no cliente MCP.
+3. Os clientes interativos, como o claude.ai, iniciam sessão com OAuth. Os agentes sem interface usam o bearer token do grant.
 
-O ponto interessante é o material de chaves. Um grant é um segredo dividido. O navegador sorteia um valor aleatório e o mostra uma única vez. O servidor de contas guarda apenas o hash de uma etiqueta derivada dele, e o executor só deriva a chave de slot enquanto tem as duas metades. O que essa chave de slot abre é a chave de conteúdo da config, nunca a chave mestra da organização.
+O servidor local, `rdc mcp serve`, continua disponível para um agente que corre ao lado da CLI. Funciona com o acesso da máquina onde corre, dentro do mesmo teto de política.
 
-A mesma chave de slot abre também duas **chaves de política**. A política, isto é, as regras de autorização de uma entrada de config, agora vive em um registro próprio, selado com uma chave derivada da chave do store e do ponteiro do registro: store, config, equipe e geração da chave. O grant carrega a chave da config da sua equipe e a da config no nível da organização. São os dois registros de política que a sua pessoa lê, então o executor lê os mesmos.
+Quando um grant expira ou uma chave é rodada, as chamadas do agente falham com um erro claro e um link para autorizar de novo, por isso um agente desatualizado para em vez de funcionar a meio gás.
 
-O efeito é que um agente é avaliado como a sua pessoa. O teto é a política da organização, restringida pela da equipe. O agente só age onde um consentimento humano e esse teto permitem os dois. Ele não pode editar a política, ler valores de segredos nem ampliar o próprio grant. Uma chave que a organização trava é ignorada na política de uma equipe, e o agente encontra esse resultado do mesmo modo que a pessoa.
+## Provas
 
-Prender cada chave a um ponteiro tem um efeito colateral que vale registrar. Quem tem uma chave de política abre os registros desse ponteiro sob aquela geração de chave e nenhum outro. Um blob servido para outro store, outra config ou outra equipe, ou reapresentado sob outra versão, falha na etiqueta de integridade.
+Estes limites são impostos pelo serviço e estão documentados na [referência do MCP remoto](/pt/docs/ai-agents-mcp-remote):
 
-## O que muda para instalações existentes
+| Limite | Valor |
+|---|---|
+| Configs por grant | 1 |
+| Regiões por grant | 1 |
+| Duração do token de acesso | 1 hora ou o tempo que resta ao grant, o que for menor |
+| Duração do token de renovação | 30 dias ou o tempo que resta ao grant, o que for menor |
+| Duração do grant | 7 dias por omissão, 30 dias no máximo |
+| Ritmo | 60 chamadas por minuto, 5 em simultâneo, por grant |
 
-- **Os registros de política passam à versão 2.** Um registro de versão 1, selado com a própria chave do store, não abre. É uma ruptura limpa, de propósito.
-- **Escritas hospedadas seguem a mesma política.** As escritas de config feitas pelo executor hospedado são conferidas contra o teto da política antes de serem salvas.
-- **Agentes locais mantêm o mesmo teto.** `REDIACC_ALLOW_CONFIG_EDIT` ainda habilita um agente a editar a config nos ponteiros que nomeia, mas só dentro do que a política permite.
-- **Grants expirados ou rotacionados falham de forma clara.** `initialize` e `tools/list` continuam respondendo, e cada chamada devolve `REDIACC_GRANT_EXPIRED`, `REDIACC_GRANT_REVOKED` ou `REDIACC_KEY_ROTATED` com uma `reauthUrl`.
+## Limites
 
-Cada grant permite 60 chamadas por minuto e 5 em andamento.
+- **Um URL que vaze age como a sua pessoa.** Até expirar ou ser revogado, pode fazer o que o seu criador podia fazer nessa única config. Não abre nenhuma outra config da organização nem nada fora do executor da sua região.
+- **O resultado das ferramentas chega ao fornecedor do modelo.** Tudo o que o agente lê vai para o fornecedor de IA que o utilizador liga. O Rediacc não escolhe esse fornecedor.
+- **A política guardada antes desta versão é recusada.** Um proprietário ou administrador volta a escrevê-la. As escritas de config feitas através do executor alojado são verificadas contra o teto de política antes de serem guardadas.
+- **Os agentes locais mantêm o mesmo teto.** O `REDIACC_ALLOW_CONFIG_EDIT` continua a autorizar um agente local a editar a config nas entradas que indica, e apenas dentro do que a política permite.
 
-## O que uma URL vazada rende
+## Próximo passo
 
-Uma URL vazada age como aquele usuário na sua única config até expirar ou ser revogada. Ela não abre nenhuma outra config da organização, nem nada fora do executor hospedado da sua região. A saída das ferramentas chega, sim, ao provedor de modelos que o usuário conecta. A Rediacc não escolhe esse provedor.
-
-O guia de configuração é o [MCP Server Setup](/pt/docs/ai-agents-mcp), e a estrutura de chaves está no [modelo de segurança](/pt/docs/security-model).
+A configuração demora poucos minutos e começa em [Configuração do servidor MCP](/pt/docs/ai-agents-mcp).

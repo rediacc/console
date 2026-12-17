@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: ru
-sourceHash: "c58532bcaa383bb2"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b3fed9e851b36c99"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Облачное создание машин
@@ -58,7 +58,7 @@ rdc machine provision prod-2 --provider my-linode
 1. Создаёт виртуальную машину.
 2. Ждёт доступности SSH.
 3. Регистрирует машину в конфигурации.
-4. Устанавливает renet и его зависимости.
+4. Устанавливает агент Rediacc и его зависимости.
 5. Настраивает прокси и DNS, беря базовый домен у соседних машин, если не указан `--base-domain`.
 
 `--region`, `--type` и `--image` переопределяют значения провайдера по умолчанию для одной машины. `--no-infra` пропускает шаг прокси и DNS, а `--debug` выводит подробности.

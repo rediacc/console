@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.2
 language: ar
-sourceHash: "ce73e7fb6eaf3c10"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "7716071c86ec060a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # إعداد الترافيك العام
@@ -50,7 +50,7 @@ rdc machine infra show server-1
 rdc machine infra push server-1
 ```
 
-ينشر الدفع الملف التنفيذي renet المطابق، ويضبط الوكيل العكسي وخدماته، وينشئ سجلات Cloudflare DNS للجهاز (`server-1.example.com` و`*.server-1.example.com`) عند ضبط رمز DNS. تُنشأ السجلات المفقودة، وتُحدَّث العناوين المتغيرة، وتُترك السجلات الصحيحة كما هي. وبدون رمز، يُتخطى DNS مع تحذير.
+ينشر الدفع وكيل Rediacc المطابق، ويضبط الوكيل العكسي وخدماته، وينشئ سجلات Cloudflare DNS للجهاز (`server-1.example.com` و`*.server-1.example.com`) عند ضبط رمز DNS. تُنشأ السجلات المفقودة، وتُحدَّث العناوين المتغيرة، وتُترك السجلات الصحيحة كما هي. وبدون رمز، يُتخطى DNS مع تحذير.
 
 تُنشأ سجلات النطاق العام لكل مستودع بالأمر `rdc repo up`.
 

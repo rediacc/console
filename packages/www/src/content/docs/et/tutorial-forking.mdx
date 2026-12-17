@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: et
-sourceHash: "3b26f09feb9baf44"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "83a0f5673162c5db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,7 +48,7 @@ Nüüd hargitagete.
 
 ![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)
 
-Põhjuseks on btrfs reflinks. Fork loob uue failisüsteemi puu, mis osutab samadele andmeplokidele kui ema hoidla. Forkimise ajal ei kopeerita ühtegi andmeid. Selleks on vaid metaandmed, seega ei mõjuta ema suurus forkimise kestust.
+Fork jagab muutmata andmeid ema hoidlaga, selle asemel et neid kopeerida, seega ei mõjuta ema suurus forkimise kestust. Fork võtab lisaketta ruumi ainult siis, kui see muutub.
 
 ![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)
 
@@ -58,7 +58,7 @@ Hargitamine toimib samal viisil. 1 GB, 100 GB, 1 TB. Alati sama kestus.
 
 ![Many mirrors, one sun: shared base, your changes are yours](/img/tutorials/tutorial-forking/slide-4.svg)
 
-Kujutage ette, et ema hoidla on fikseeritud allikas. Teie fork on selle copy-on-write vaade. Kirjutage forki ja kirjutised jäävad forki. Ema ei liigu, olenemata sellest, kui palju forke sellele osutavad.
+Kujutage ette, et ema hoidla on fikseeritud allikas. Teie fork algab selle identse vaatena. Kirjutage forki ja kirjutised jäävad forki. Ema ei liigu, olenemata sellest, kui palju forke sellele osutavad.
 
 > Sa ei saa päikest kinni pidada, kuid sa saad seda peegli abil kinni pidada.
 

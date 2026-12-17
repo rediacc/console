@@ -9229,9 +9229,9 @@
                 "status": "Crítico",
                 "items": [
                   "OpenSSL 3.0.8 -- VULN",
-                  "shop :8443 -- afetado",
-                  "files :443 -- afetado",
-                  "website :443 -- afetado"
+                  "shop :8443, afetado",
+                  "files :443, afetado",
+                  "website :443, afetado"
                 ],
                 "footer": "CVSS 9.8 · 3 serviços afetados"
               },
@@ -9240,8 +9240,8 @@
                 "status": "A testar",
                 "items": [
                   "OpenSSL → 3.0.15 -- APLICADO",
-                  "shop reiniciado -- healthy",
-                  "files reiniciado -- healthy",
+                  "shop reiniciado, saudável",
+                  "files reiniciado, saudável",
                   "247 asserções -- 0 falhas"
                 ],
                 "footer": "2,1 GB CoW · clone descartável"
@@ -12172,35 +12172,35 @@
       "question": {
         "asks": "Pergunta antes de alterar o que quer que seja",
         "status": "Lê o backup mais recente de cada repositório",
-        "snapshot": "Faz backup do correio, só células alteradas",
+        "snapshot": "Faz backup do files, só células alteradas",
         "verify": "Lê os snapshots de volta para os verificar",
         "moveSnap": "Ponto de restauro guardado antes da mudança",
-        "moving": "Copia os dados enquanto o correio continua a funcionar",
+        "moving": "Copia os dados enquanto o files continua a funcionar",
         "checkTarget": "Verifica a máquina de destino, não move nada",
         "restoreTest": "O teste de restauro prova o backup"
       },
       "osUpdate": {
-        "copy": "Atualizações testadas numa cópia do correio",
-        "asks": "Pergunta como o correio em produção as recebe",
-        "snapshot": "Cópia guardada antes de o correio em produção mudar",
-        "dataLoss": "Volta a perguntar antes de perder qualquer mensagem",
+        "copy": "Atualizações testadas numa cópia do website",
+        "asks": "Pergunta como o website as recebe",
+        "snapshot": "Cópia guardada antes de o website mudar",
+        "dataLoss": "Volta a perguntar antes de perder quaisquer alterações",
         "waiting": "À espera da sua passkey",
         "signs": "A passkey assina exatamente um comando",
-        "updated": "Correio em produção atualizado, todas as mensagens mantidas",
+        "updated": "O website em produção executa os pacotes atualizados",
         "swapped": "A cópia testada já está em produção",
-        "deleted": "Cópia eliminada, correio em produção inalterado",
-        "liveChecked": "Correio em produção verificado: saudável"
+        "deleted": "Cópia eliminada, website em produção inalterado",
+        "liveChecked": "Website em produção verificado: saudável"
       },
       "backupCheck": {
         "status": "Lê o backup mais recente de cada repositório",
-        "snapshot": "Faz backup do correio, só células alteradas",
+        "snapshot": "Faz backup do files, só células alteradas",
         "verify": "Lê os snapshots de volta para os verificar"
       },
       "moveCheck": {
         "target": "Verifica primeiro a máquina de destino",
         "waiting": "A mudança aguarda a sua passkey",
         "signs": "A passkey assina exatamente um comando",
-        "moving": "Copia os dados enquanto o correio continua a funcionar"
+        "moving": "Copia os dados enquanto o files continua a funcionar"
       }
     },
     "passkey": {

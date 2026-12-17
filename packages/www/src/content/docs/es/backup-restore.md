@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: es
-sourceHash: "22902f87fb5e30dd"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "b35215d4a1e09225"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Copia de seguridad y restauración
 
-Rediacc hace copias de seguridad de repositorios cifrados y los restaura en la misma máquina o en otra. Lo que sale de la máquina es texto cifrado, y para restaurar hace falta la credencial LUKS del repositorio que está en la configuración.
+Rediacc hace copias de seguridad de repositorios cifrados y los restaura en la misma máquina o en otra. Lo que sale de la máquina es texto cifrado, y para restaurar hace falta la credencial del repositorio que está en la configuración.
 
 Existen dos vías independientes. Un repositorio con copia por una vía no la tiene por la otra.
 

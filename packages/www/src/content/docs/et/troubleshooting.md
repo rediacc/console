@@ -7,13 +7,13 @@ tags:
 subcategory: operations
 order: 10
 language: et
-sourceHash: "e8f2e2b0fc640f84"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "50e1db9d09ff69e3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Probleemide lahendamine
 
-Enamik probleeme ilmneb ühes mõnest kohast: SSH-ühendus, masina seadistus, hoidla teenused või selle Dockeri deemon. Alusta käsuga `rdc doctor`, mis kontrollib CLI-d, renet'i, Dockerit ja aktiivset konfiguratsiooni ning väljub koodiga `0`, `1` (hoiatused) või `2` (vead).
+Enamik probleeme ilmneb ühes mõnest kohast: SSH-ühendus, masina seadistus, hoidla teenused või selle Dockeri deemon. Alusta käsuga `rdc doctor`, mis kontrollib CLI-d, Rediacci agenti, Dockerit ja aktiivset konfiguratsiooni ning väljub koodiga `0`, `1` (hoiatused) või `2` (vead).
 
 ## SSH-ühendus ebaõnnestub
 
@@ -36,13 +36,13 @@ rdc machine scan-keys server-1
 - Server vajab vaba kettaruumi.
 - Käivita uuesti lipuga `--debug` sõnaohtliku väljundi jaoks: `rdc machine setup server-1 --debug`.
 
-Distributsioonipõhised põhjused (SELinux, AppArmor, paketihaldurid, puuduv btrfs-moodul) on lehel [Probleemide lahendamine: distributsioonid](/et/docs/troubleshooting-distributions).
+Distributsioonipõhised põhjused (SELinux, AppArmor, paketihaldurid, puuduv tuumamoodul) on lehel [Probleemide lahendamine: distributsioonid](/et/docs/troubleshooting-distributions).
 
 ## Hoidla loomine ebaõnnestub
 
 - Kinnita, et masina seadistus lõppes, nii et andmehoidla on olemas.
 - Kontrolli vaba kettaruumi.
-- Käivita seadistus uuesti, et renet uuesti paigaldada, kui see puudub.
+- Käivita seadistus uuesti, et Rediacci agent uuesti paigaldada, kui see puudub.
 
 ## Teenused ei käivitu
 
@@ -63,11 +63,11 @@ rdc machine status server-1 --containers
 
 ## Dockeri probleemid
 
-Konteinerid hosti Dockeris hoidla oma asemel, võrk puudub käsu `docker run` sees ja deemon, mis ebaõnnestub renet'i uuenduse järel, on kaetud lehel [Probleemide lahendamine: Docker](/et/docs/troubleshooting-docker).
+Konteinerid hosti Dockeris hoidla oma asemel, võrk puudub käsu `docker run` sees ja deemon, mis ebaõnnestub Rediacci agendi uuenduse järel, on kaetud lehel [Probleemide lahendamine: Docker](/et/docs/troubleshooting-docker).
 
 ## VS Code'i õigusvead
 
-Viga, näiteks `scp: ... Permission denied` käsul `rdc vscode connect`, tuleb failidest, mille vanema renet'i versiooni seanss maha jättis. Praegused versioonid parandavad omandi ühendumisel. Kui viga püsib, taaskäivita hoidla deemon nagu ülal ja ühendu uuesti.
+Viga, näiteks `scp: ... Permission denied` käsul `rdc vscode connect`, tuleb failidest, mille vanema Rediacci agendi versiooni seanss maha jättis. Praegused versioonid parandavad omandi ühendumisel. Kui viga püsib, taaskäivita hoidla deemon nagu ülal ja ühendu uuesti.
 
 ## Terminal ei avane
 

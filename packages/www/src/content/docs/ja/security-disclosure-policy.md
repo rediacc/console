@@ -8,8 +8,8 @@ tags:
 subcategory: foundations
 order: 9
 language: ja
-sourceHash: "a05083f327bd078d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "4f917e9649036bb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediaccは、製品とサービスのセキュリティ脆弱性の報告を歓迎します。このポリシーでは、対象範囲、報告の仕方、報告者が期待できることを説明します。機械可読の連絡先ファイルは、`/.well-known/security.txt`（RFC 9116）にあります。
@@ -18,7 +18,7 @@ Rediaccは、製品とサービスのセキュリティ脆弱性の報告を歓�
 
 対象となるもの：
 
-- `rdc` CLIと、マシンのオーケストレーターである`renet`。
+- `rdc` CLIと、サーバー上のRediaccエージェント。
 - アカウントサーバー、そのWebポータル、APIです。
 - `rediacc.com`と`rediacc.cloud`のRediaccのWebサイト。
 - リリースの成果物：バイナリ、コンテナーイメージ、インストーラー。

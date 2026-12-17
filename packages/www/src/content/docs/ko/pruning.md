@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: ko
-sourceHash: "5a7fac98a54d5c09"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0f19f84f0f72c466"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 정리
@@ -74,7 +74,7 @@ rdc config prune --refs-only
 
 ## 마이그레이션: 상태 미러 보충
 
-`--prune-unknown` 뒤의 미러는 포크할 때와 리포지토리 상태를 저장할 때마다 기록되므로, 다시 마운트된 적 없는 레거시 리포지토리에는 없습니다. 보충은 머신에서 `--mark-as-fork <guid>,...`와 함께 renet의 `repository backfill-state-mirror` 명령을 사용하는 운영자 작업입니다.
+`--prune-unknown` 뒤의 미러는 포크할 때와 리포지토리 상태를 저장할 때마다 기록되므로, 다시 마운트된 적 없는 레거시 리포지토리에는 없습니다. 보충은 머신에서 하는 운영자 작업입니다. `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`
 
 ## 안전
 

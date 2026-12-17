@@ -8,13 +8,13 @@ tags:
 subcategory: development
 order: 10
 language: it
-sourceHash: "4cab811ba82b6bcb"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "18f994c9e44e7db7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Ambienti di sviluppo pronti in pochi secondi
 
-Gli ambienti di staging si allontanano dalla produzione a causa di modifiche manuali, versioni non allineate e dati obsoleti. Un [fork](/it/docs/repositories) lo evita: è una copia copy-on-write di un repository, quindi l'ambiente parte dai dati reali e dalle definizioni reali dei servizi, e non occupa quasi spazio su disco finché non diverge.
+Gli ambienti di staging si allontanano dalla produzione a causa di modifiche manuali, versioni non allineate e dati obsoleti. Un [fork](/it/docs/repositories) lo evita: è una copia di un repository che condivide con l'originale i dati non modificati, quindi l'ambiente parte in pochi secondi dai dati reali e dalle definizioni reali dei servizi, e non occupa quasi spazio su disco finché non diverge.
 
 > Questa pagina descrive un caso d'uso, non un caso di studio di un cliente.
 
@@ -22,7 +22,7 @@ Gli ambienti di staging si allontanano dalla produzione a causa di modifiche man
 
 - **Parità con la produzione.** Il fork contiene i file, i database e le definizioni compose del genitore al momento del fork.
 - **Velocità.** Il fork richiede circa lo stesso tempo per un repository da 1 GB e per uno da 100 GB. `--up` monta e avvia i servizi nello stesso passaggio.
-- **Isolamento.** Il fork ha un proprio daemon Docker, propri indirizzi loopback e un proprio ID di rete. Lavorarci non può toccare il genitore.
+- **Isolamento.** Il fork ha un proprio daemon Docker e propri indirizzi privati. Lavorarci non può toccare il genitore.
 - **Costo ridotto.** Ogni blocco condiviso viene memorizzato una sola volta, quindi occupano spazio solo le modifiche.
 - **Credenziali al sicuro.** Nei fork non vengono copiati i [segreti del repository](/it/docs/repositories-secrets), quindi una copia di sviluppo non può agire come l'identità di produzione verso servizi esterni.
 

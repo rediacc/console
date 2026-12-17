@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 1
 language: fr
-sourceHash: "eb7deb7b51ab8f8d"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "0ec3bc74ac89589d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Installation
 
-`rdc` est le seul outil installé à la main, et il s'exécute sur le poste de travail. Le binaire côté serveur, `renet`, est envoyé par `rdc machine setup`. Choisissez une méthode d'installation ci-dessous, puis vérifiez-la avec `rdc --version`.
+`rdc` est le seul outil installé à la main, et il s'exécute sur le poste de travail. L'agent Rediacc sur le serveur est installé par `rdc machine setup`. Choisissez une méthode d'installation ci-dessous, puis vérifiez-la avec `rdc --version`.
 
 ## Script d'installation
 
@@ -118,9 +118,9 @@ Une CLI installée depuis un site de prévisualisation de pull request est confi
 
 ## Mises à jour du binaire distant
 
-Les commandes qui modifient une machine, comme les déploiements, les sauvegardes et `rdc machine setup`, y installent d'abord le `renet` correspondant. Lorsque le binaire change, le serveur de routes redémarre en une à deux secondes. Les routes continuent de servir avec leur dernière configuration, les connexions existantes ne sont pas affectées et les conteneurs applicatifs ne sont pas touchés. Les commandes en lecture seule ne remplacent jamais le binaire et affichent un avertissement lorsque les versions diffèrent.
+Les commandes qui modifient une machine, comme les déploiements, les sauvegardes et `rdc machine setup`, y installent d'abord l'agent Rediacc correspondant. La mise à jour n'interrompt pas le trafic : les routes continuent de servir avec leur dernière configuration, les connexions existantes ne sont pas affectées et les conteneurs applicatifs ne sont pas touchés. Les commandes en lecture seule ne remplacent jamais l'agent et affichent un avertissement lorsque les versions diffèrent.
 
-Évitez le redémarrage avec `--skip-router-restart` ou `REDIACC_SKIP_ROUTER_RESTART=1`.
+Évitez l'actualisation des routes du proxy après une mise à jour avec `--skip-router-restart` ou `REDIACC_SKIP_ROUTER_RESTART=1`.
 
 ## Voir aussi
 

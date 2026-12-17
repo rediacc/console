@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "f24e2b569b9dca07"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1f2b8700cb4fa251"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Chaîne de licences et délégation
@@ -20,7 +20,7 @@ Chaque licence qu'un serveur de comptes émet est enregistrée dans un registre 
 
 - **Entrées sautées ou réordonnées.** Les numéros de séquence sont monotones par abonnement.
 - **Historique modifié.** Chaque entrée est liée à toutes les entrées précédentes : modifier une licence passée invalide donc toutes les suivantes.
-- **Retour en arrière du serveur.** Un Renet Agent mémorise la séquence la plus élevée qu'il a vue pour chaque dépôt : un serveur qui remonte dans le temps est donc rejeté.
+- **Retour en arrière du serveur.** L'agent Rediacc de chaque serveur mémorise la séquence la plus élevée qu'il a vue pour chaque dépôt : un serveur qui remonte dans le temps est donc rejeté.
 
 Une machine rejette une licence qui échoue à l'un de ces contrôles et en indique la raison. Revalider la licence déjà installée est accepté : les dépôts démarrent donc normalement à chaque fois.
 
@@ -53,7 +53,7 @@ Un renouvellement peut être refusé avec l'un de ces codes. Un refus laisse la 
 
 ## Délégation pour le site
 
-Un serveur sur site signe les licences avec sa propre clé, autorisée par un certificat de délégation du serveur de comptes amont. Le Renet Agent vérifie les deux niveaux : le certificat par rapport à Rediacc, puis la licence par rapport au certificat. Le serveur sur site ne peut pas signer hors des limites de son offre, ne peut pas dépasser le total d'émissions du certificat et ne peut pas continuer à signer au-delà de sa validité. Chaque abonnement a un certificat actif, que les clients gèrent dans le portail à **/account/delegation-certs**.
+Un serveur sur site signe les licences avec sa propre clé, autorisée par un certificat de délégation du serveur de comptes amont. L'agent Rediacc vérifie les deux niveaux : le certificat par rapport à Rediacc, puis la licence par rapport au certificat. Le serveur sur site ne peut pas signer hors des limites de son offre, ne peut pas dépasser le total d'émissions du certificat et ne peut pas continuer à signer au-delà de sa validité. Chaque abonnement a un certificat actif, que les clients gèrent dans le portail à **/account/delegation-certs**.
 
 La validité, les valeurs par défaut des offres, l'application du certificat unique actif et le workflow du portail sont décrits dans [Certificats de délégation](/fr/docs/license-chain-delegation). Le renouvellement hors ligne, la détection de divergence et les audits sont décrits dans [Renouvellement isolé du réseau et audit](/fr/docs/license-chain-air-gapped).
 

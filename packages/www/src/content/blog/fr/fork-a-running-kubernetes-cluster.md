@@ -1,84 +1,82 @@
 ---
-title: "Forker un cluster Kubernetes en production, données comprises"
-description: "Rediacc sait désormais forker ou déplacer un cluster Kubernetes entier en fonctionnement, données comprises, vers une autre machine ou un autre datacenter, avec une courte bascule. Les mesures sont dans l'article."
+title: "Forker un cluster Kubernetes en fonctionnement, données comprises"
+description: "Copiez un cluster Kubernetes entier en fonctionnement, avec ses données, pour une répétition, ou déplacez-le vers une autre machine avec une courte bascule. Chiffres mesurés à l'appui."
 author: Rediacc
 publishedDate: 2026-07-07T00:00:00.000Z
+updatedDate: 2026-12-17
 category: announcement
 tags:
   - announcement
   - kubernetes
-  - ceph
-  - k3s
+  - migration
+  - disaster-recovery
 featured: true
 language: fr
-sourceHash: "5c93cc464bff1b4e"
-sourceCommit: 93783ca630fde28333ebf98e04f8cd52136233ce
+audience: "Les équipes plateforme qui font tourner des applications avec état sur Kubernetes et ont besoin de copies de test réalistes ou d'un moyen de déplacer leurs clusters"
+readerProblem: "Tester une mise à jour ou déplacer un cluster oblige à le reconstruire à partir des sauvegardes, ce qui prend des heures et laisse quand même de côté les données vivantes."
+benefit: "Une copie complète du cluster en fonctionnement, données comprises, en 85 secondes environ sur un seul nœud, pendant que l'original continue de servir."
+proofSource:
+  - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
+  - packages/www/src/content/docs/en/kubernetes.md
+  - packages/www/src/content/docs/en/kubernetes-clusters.md
+sourceHash: "a063893ce169022a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
 
 > Mis à jour le 2026-12-13 : chiffres remesurés sur l'architecture actuelle.
 
-> **En bref.** Rediacc peut désormais forker ou déplacer un cluster Kubernetes entier en fonctionnement, données comprises, vers une autre machine ou un autre datacenter. Dans notre laboratoire de test KVM, le fork d'un cluster a pris environ 85 secondes sur un seul nœud et de 125 à 161 secondes sur plusieurs nœuds, et le parent a continué de servir : 4941 sondes de santé sur 4943 ont reçu une réponse (99,96 %). Une migration au sein du même Ceph a eu une bascule de 21,6 secondes, ou de 53 à 56 secondes comptées de bout en bout. Ce n'est pas du zéro interruption, et nous ne l'appellerons pas ainsi. C'est une bascule courte et mesurée. Personne d'autre ne propose cela.
+> **En bref.** Les équipes plateforme qui font tourner des applications avec état sur Kubernetes disposent rarement d'une copie réaliste de la production pour leurs tests, et déplacer un cluster implique généralement un long arrêt suivi d'une restauration. Rediacc forke un cluster entier en fonctionnement, données comprises, en 85 secondes environ sur un seul nœud, et dans notre laboratoire de test l'original a répondu à 4941 sondes de santé sur 4943 (99,96 %) pendant la copie.
 
-## L'histoire du fichier unique, jusqu'ici
+## Le problème
 
-Rediacc repose depuis toujours sur une idée centrale. Tout le système tient dans un seul fichier : applications, bases de données et réglages ensemble. On copie le fichier, on obtient un deuxième système. On déplace le fichier, le système suit.
+Une mise à jour de Kubernetes, un changement de stockage ou un déploiement risqué mérite une répétition sur le vrai système. En pratique, la répétition se fait sur un cluster de préproduction qui a dérivé : d'autres données, d'autres volumes, la configuration du trimestre dernier. Reconstruire une copie fidèle à partir des sauvegardes prend des heures, et la copie est déjà périmée quand elle démarre.
 
-Jusqu'à présent, cette histoire s'arrêtait à une machine. Un dépôt était un déploiement Docker sur un seul hôte. De la portabilité verticale, en quelque sorte.
+Déplacer un cluster vers une autre machine ou un autre datacenter pose le même problème. La méthode habituelle consiste à sauvegarder, arrêter, restaurer ailleurs et espérer que rien n'a été oublié.
 
-## Ce qui est livré
+## Ce qui change
 
-Aujourd'hui, la même histoire fonctionne un niveau au-dessus. Rediacc sait désormais traiter un cluster comme un ensemble de fichiers : les images des nœuds plus chaque volume persistant. Le cluster entier, en fonctionnement, peut donc être forké ou déplacé, comme un simple dépôt a toujours pu l'être.
+- **Une répétition sur le vrai cluster.** Une seule commande crée un cluster distinct avec les mêmes applications, les mêmes réglages et les mêmes données de volumes, et l'original continue de tourner.
+- **Un déplacement avec une bascule courte et mesurée.** Les charges de travail s'arrêtent brièvement et redémarrent sur la destination, avec leurs données.
+- **Le même modèle que pour une application seule.** Une application Kubernetes est un namespace dans le cluster et se forke comme n'importe quel dépôt. Le cluster contient les namespaces ; chaque namespace est un dépôt.
 
-Le modèle mental ne change pas. Une application Kubernetes n'est qu'un namespace dans le cluster. On la forke comme n'importe quel dépôt. Le cluster est le conteneur, le namespace est le dépôt.
+En une phrase : Rediacc traite les disques des nœuds du cluster et chaque volume persistant comme un seul ensemble qu'il peut copier ou déplacer. La [documentation Kubernetes](/fr/docs/kubernetes) décrit le modèle.
 
-## Le point fort : forker ou déplacer le cluster entier
+## À quoi cela ressemble
 
 ```bash
-# Cloner un cluster entier, avec les données de ses dépôts, dans un nouveau cluster
+# Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Déplacer un cluster entier, avec les données de ses dépôts, vers une autre machine ou un autre datacenter
+# Move an entire cluster, including its repos' data, to another machine or datacenter
 rdc cluster migrate prod --to spare
 ```
 
-Les chiffres réels, mesurés de bout en bout dans le laboratoire KVM :
+Ce n'est pas un nouveau Kubernetes. Rediacc fait tourner k3s pour l'équipe, ou se connecte à un cluster existant avec son propre kubeconfig, et les manifestes restent inchangés. Il fonctionne sur les propres hôtes KVM de l'équipe ou sur des clouds comme Linode avec des VLAN privés, et les pools de nœuds séparent les nœuds orientés stockage des nœuds orientés calcul, pour que chaque côté évolue indépendamment.
 
-| Opération | Ce qu'elle fait | Mesuré |
+## Preuves
+
+Mesures de bout en bout dans notre laboratoire de test KVM :
+
+| Opération | Résultat | Mesuré |
 |---|---|---|
-| Snapshot de groupe Ceph | Snapshot copy-on-write des volumes du cluster, le parent continue de servir | 1,2 à 8,7 s |
-| Fork de datastore | Clone copy-on-write d'un datastore | 0,3 à 10,5 s |
-| Fork d'un cluster complet | Snapshot de groupe, identité neuve pour le fork, parent intact | ~85 s avec un nœud, 125 à 161 s avec plusieurs |
-| Migration de cluster au sein du même Ceph | Remappage verrouillé sans aucun octet copié, puis redémarrage sur la destination | 21,6 s de bascule, 53 à 56 s de bout en bout |
+| Fork d'un cluster entier, un seul nœud | Un cluster distinct avec sa propre identité ; l'original continue de servir | ~85 s |
+| Fork d'un cluster entier, plusieurs nœuds | Idem, sur plusieurs nœuds | 125 à 161 s |
+| Sondes de santé sur l'original pendant le fork | Réponses reçues | 4941 sur 4943 (99,96 %) |
+| Déplacement du cluster vers une autre machine sur le même stockage Ceph | Interruption selon le décompte de l'orchestrateur | 21,6 s |
+| Même déplacement, compté du début à la fin | Inclut la libération des volumes sur la source | 53 à 56 s |
 
-Le fork laisse le parent en fonctionnement et intact. La migration pré-copie pendant que le cluster continue de servir, puis s'arrête, envoie le dernier delta et redémarre sur la destination. Sur le même Ceph, la bascule a mesuré 21,6 secondes selon le décompte de l'orchestrateur, et de 53 à 56 secondes lorsque le démontage des volumes côté nœuds est compté dans la fenêtre. Le chiffre le plus long est le plus honnête pour planifier.
+C'est le chiffre le plus long qu'il faut retenir pour planifier un déplacement.
 
-## Pourquoi personne d'autre ne le propose
+Les outils de sauvegarde comme Velero et Kasten K10 copient un cluster et le restaurent ailleurs, ce qui revient à arrêter puis restaurer. La commande `clusterctl move` de Cluster API déplace la définition du cluster, pas ses données. La réplication Ceph RBD copie les volumes vers un second cluster pour la reprise après sinistre, ce qui ne déplace pas le cluster. Un fork de cluster laisse l'original tourner et emporte ses données.
 
-Nous avons vérifié avant d'avancer cette affirmation.
+## Limites
 
-- Velero et Kasten K10 sauvegardent un cluster et le restaurent ailleurs. C'est de l'arrêt puis de la restauration. De bons outils, un autre métier.
-- `clusterctl move` de Cluster API déplace la définition du cluster. La forme se déplace, pas les données.
-- La mise en miroir Ceph RBD réplique les volumes vers un second cluster, de façon asynchrone. C'est de la reprise après sinistre pour les données, pas un déplacement du cluster.
+- **Un déplacement implique une interruption.** Les charges de travail redémarrent sur la destination pendant la bascule. Ce n'est pas une migration à chaud, et l'interruption indiquée ci-dessus est bien réelle.
+- **Les copies sont cohérentes comme après un crash.** Un fork ou un déplacement conserve le même état qu'après une coupure de courant. Les bases de données récupèrent comme après une coupure de courant ; une application qui a besoin d'un arrêt propre doit donc être arrêtée au préalable ou vider ses écritures.
+- **Les chiffres de laboratoire restent des chiffres de laboratoire.** D'autres matériels et d'autres tailles de cluster les feront varier. Mesurez sur votre propre matériel avant de promettre une fenêtre de maintenance à qui que ce soit.
+- **Les déplacements sur le même stockage sont le cas rapide.** Le chiffre de 21,6 s concerne un déplacement entre machines qui partagent le même stockage Ceph.
 
-Aucun ne forke un cluster en fonctionnement avec ses données. C'est le vide que cette version comble.
+## Prochaine étape
 
-## Gardez votre Kubernetes
-
-Ce n'est pas un nouveau Kubernetes. Rediacc exécute k3s pour vous, ou se connecte à un cluster existant avec votre propre kubeconfig. Les volumes passent par ceph-csi RBD. Vos manifestes restent les vôtres.
-
-Le provisionnement ne dépend pas du fournisseur. Il fonctionne sur vos propres hôtes KVM, ou sur des clouds comme Linode avec des VLAN privés. Les pools de nœuds séparent les nœuds Ceph, gourmands en disque, des nœuds Kubernetes, gourmands en CPU, si bien que chaque côté évolue à son rythme.
-
-## Les contraintes, énoncées clairement
-
-Trois points méritent d'être posés noir sur blanc.
-
-Pendant la bascule d'une migration, les charges de travail redémarrent sur la destination. Ce n'est pas de la migration à chaud et nous ne la vendons pas comme telle.
-
-La cohérence par défaut est de type crash : la même sémantique qu'une coupure de courant. Des copies cohérentes au niveau applicatif sont possibles lorsque les systèmes de fichiers de la charge sont gelés pendant la copie.
-
-Les chiffres ci-dessus viennent de notre laboratoire KVM. Un autre matériel et d'autres tailles de cluster les modifieront. L'allure générale tient, car les copies sont en copy-on-write, mais chaque équipe devrait mesurer sur son propre matériel avant de promettre quoi que ce soit.
-
-## À essayer
-
-Le guide complet, avec le modèle d'objets et la disposition du stockage, se trouve dans la [documentation Kubernetes](/fr/docs/kubernetes). Les équipes qui utilisent déjà Rediacc peuvent mettre à jour la CLI et commencer par un fork de namespace. C'est la même logique à tous les niveaux.
+Le guide complet se trouve dans la [documentation Kubernetes](/fr/docs/kubernetes). Les équipes qui utilisent déjà Rediacc peuvent mettre à jour la CLI et commencer par le fork d'un namespace.

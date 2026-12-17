@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: zh
-sourceHash: "04a64f2a1b7f01d3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "9f048aa92252b14f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub 配置
@@ -39,7 +39,7 @@ labels:
 | `rediacc.hub.shm_size` | 共享内存（字节） | 1 GB |
 | `rediacc.hub.docker` | `per-user` 为每个用户提供专用的 Docker 守护进程 | 无 |
 
-命令中可以用 `__SERVICE_IP__`（或 `${SERVICE_IP}`）表示容器的环回 IP。使用 `__` 形式可以避免被 compose 过早展开。
+命令中可以用 `__SERVICE_IP__`（或 `${SERVICE_IP}`）表示容器自己的地址。使用 `__` 形式可以避免被 compose 过早展开。
 
 ## 每用户 Docker
 

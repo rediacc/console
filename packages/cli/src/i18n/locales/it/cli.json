@@ -51,14 +51,14 @@
       "browse": {
         "atNeedsCredential": "{{name}} non ha credenziali salvate in questa configurazione, quindi i suoi snapshot non possono essere elencati dall'archivio dei chunk.",
         "completed": "{{name}} elencato",
-        "description": "Elenca i file contenuti in un repository. Per impostazione predefinita è una scansione locale in sola lettura dell'immagine del repository: senza server account e senza rete. Un repository cifrato deve essere montato, o avere il file di chiave distribuito, prima di poter essere aperto; browse lo segnala invece di non elencare nulla. Con --at <momento|snapshot> elenca invece l'elenco di file salvato con uno snapshot dell'archivio dei chunk, senza ripristinarlo.",
+        "description": "Elenca i file contenuti in un repository. Per impostazione predefinita è una scansione locale in sola lettura dell'immagine del repository: senza server account e senza rete. Un repository cifrato deve essere montato, o avere il file di chiave distribuito, prima di poter essere aperto; browse lo segnala invece di non elencare nulla. Con --at <time|snapshot> elenca invece l'elenco di file salvato con uno snapshot di backup, senza ripristinarlo.",
         "descriptionShort": "Elenca i file di un repository, o di uno snapshot salvato con --at",
         "empty": "{{name}} non contiene file.",
         "failed": "Impossibile elencare {{name}}",
         "fromNeedsAt": "--from indica l'archivio dei backup da cui leggere uno snapshot, quindi richiede --at.",
         "liveMountListing": "L'elenco dello snapshot {{snapshot}} è stato letto dal mount attivo a ridosso della sua acquisizione, quindi può differire leggermente dall'immagine archiviata. Un ripristino restituisce esattamente l'immagine archiviata.",
         "noListing": "Lo snapshot {{snapshot}} di {{name}} non ha un elenco di file salvato, quindi non può essere esplorato. Ripristinalo per vederne i file.",
-        "optionAt": "Elenca lo snapshot eseguito a questo momento o prima, oppure questo ID snapshot (legge l'archivio dei chunk)",
+        "optionAt": "Elenca lo snapshot eseguito a questo momento o prima, oppure questo ID snapshot (legge l'archivio di backup)",
         "optionFrom": "Con --at, legge lo snapshot da questo archivio dei backup invece che da quello meglio classificato",
         "optionDepth": "Limita la discesa a N livelli (0 per illimitato)",
         "optionLimit": "Numero massimo di voci da restituire (0 per illimitato)",
@@ -115,7 +115,7 @@
         "failed": "Ripristino di {{name}} non riuscito",
         "optionAnyStream": "Con --at, considera anche gli snapshot scritti da altre macchine e dai fork di questa linea (predefinito: solo questo repository sulla sua macchina di origine)",
         "optionAs": "Nome per il repository ripristinato (predefinito: il nome dell'artefatto)",
-        "optionAt": "Ripristina a un punto nel tempo: un ID di snapshot o un orario RFC3339 (ripristino da storage a chunk)",
+        "optionAt": "Ripristina a un punto nel tempo: un ID di snapshot o un orario RFC3339 (ripristina dall'archivio di backup)",
         "optionDatastore": "Ripristina in questo datastore con nome (la macchina a cui è collegato lo ospita)",
         "optionFrom": "Legge lo snapshot da questo archivio dei backup (predefinito: l'archivio con lo snapshot verificato più recente, passando al successivo in caso di errore)",
         "noSeedNeedsSnapshot": "--no-seed vale per i ripristini da uno snapshot dello chunk store, e questo repository non ne ha.",
@@ -123,7 +123,7 @@
         "storeFallback": "L'archivio dei backup {{failed}} non ha potuto servire il ripristino; provo con {{next}}.",
         "storeRankingUnreadable": "Impossibile stabilire quale archivio dei backup contenga lo snapshot più recente ({{reason}}); leggo l'archivio di origine.",
         "storeServed": "Letto dall'archivio dei backup {{store}}.",
-        "optionNoSeed": "Recupera ogni chunk dallo store invece di riutilizzare ancore locali o immagini del repository (dimostra che lo store è leggibile)",
+        "optionNoSeed": "Recupera tutti i dati dall'archivio di backup invece di riutilizzare quelli già presenti sulla macchina (dimostra che l'archivio è leggibile)",
         "optionUp": "Distribuisci il repository ripristinato dopo il trasferimento",
         "placementExclusive": "Passa esattamente un flag di posizionamento: --machine oppure --datastore.",
         "placementRequired": "Indica dove ripristinare: --machine <m> (docker) oppure --datastore <d> (datastore con nome).",
@@ -157,7 +157,7 @@
         "pathNoListingNoPositions": "L'elenco dello snapshot {{snapshot}} di {{name}} non contiene le posizioni dei file (è precedente al ripristino di percorsi). Crea un nuovo snapshot, oppure ripristina l'intero repository con rdc backup restore --at e copia il percorso.",
         "snapshotIndexUnreadable": "Impossibile leggere l'indice degli snapshot di {{name}} ({{reason}}), quindi il ripristino scarica l'artefatto della macchina. Usa --at per ripristinare uno snapshot dall'archivio dei chunk.",
         "optionAllowUnopenable": "Posiziona l'immagine anche se la passphrase del repository non la apre (uno snapshot precedente a un cambio di passphrase)",
-        "optionSalvage": "Prosegue oltre i chunk persi o corrotti e lascia le loro celle come buchi (richiede --as)",
+        "optionSalvage": "Prosegue oltre i dati di backup persi o danneggiati e lascia vuoti gli intervalli interessati (richiede --as)",
         "passphraseNotChecked": "L'immagine ripristinata non è stata aperta come prova, quindi potrebbe non sbloccarsi: {{reason}}",
         "passphraseOpened": "L'immagine ripristinata si apre con la passphrase del repository.",
         "passphraseRefusedPlaced": "La passphrase del repository non ha aperto l'immagine ripristinata: {{reason}}",
@@ -224,8 +224,8 @@
         "optionRepo": "Esegui il backup solo di questo repository (nome o nome:tag)"
       },
       "schedule": {
-        "descriptionShort": "Distribuisci la programmazione dei backup su una macchina remota (timer systemd)",
-        "description": "Distribuisci la programmazione dei backup su una macchina remota (timer systemd)",
+        "descriptionShort": "Distribuisci una programmazione dei backup su una macchina remota",
+        "description": "Distribuisci una programmazione dei backup su una macchina remota",
         "optionDryRun": "Visualizza le unità generate senza distribuirle",
         "optionForce": "Procedi anche se un backup è in esecuzione (la nuova unità si applica al prossimo tick; l'invocazione in corso mantiene la vecchia unità)",
         "optionResetFailed": "Cancella lo stato di errore sui servizi modificati dopo una distribuzione riuscita (disabilitato per default, preserva il segnale di errore)",
@@ -233,18 +233,18 @@
         "success": "Programmazione backup distribuita su {{machine}}"
       },
       "snapshot": {
-        "descriptionShort": "Carica uno snapshot su storage a chunk: prima l'inventario completo, poi le celle modificate",
+        "descriptionShort": "Carica uno snapshot di backup: tutto la prima volta, poi solo ciò che è cambiato",
         "bwlimitInvalid": "--bwlimit deve essere una velocità come 100Mbps o 12.5M, ricevuto \"{{value}}\".",
         "completed": "Snapshot salvato per {{name}}",
-        "description": "Carica uno snapshot su storage a chunk: prima l'inventario completo, poi le celle modificate",
+        "description": "Carica uno snapshot di backup: tutto la prima volta, poi solo ciò che è cambiato",
         "failed": "Snapshot non riuscito per {{name}}",
         "hashParallelismInvalid": "--hash-parallelism deve essere un intero da 0 a 16 (0 = uno per CPU), ricevuto \"{{value}}\".",
         "optionBwlimit": "Limite di caricamento: byte al secondo, unità decimali (12.5M = 12,5 MB/s), binarie (12Mi) o bit (100Mbps). Se omesso non c'è alcun limite",
         "optionCold": "Ferma i container, congela, riavvia e solo allora carica. Costa un breve fermo reale ma restituisce uno snapshot coerente a livello applicativo; non si può combinare con --dry-run",
         "optionDryRun": "Pianifica soltanto: nessun caricamento. Riporta cosa verrebbe spostato",
-        "optionHashParallelism": "Quante celle calcolare in hash in parallelo (predefinito 1; 0 = una per CPU, fino a 16)",
-        "optionParallelism": "Quanti blocchi caricare in parallelo (predefinito 4)",
-        "optionReadBwlimit": "Limite di lettura per l'hashing e la lettura delle celle: stesse unità di --bwlimit; predefinito 50M, 0 = illimitato",
+        "optionHashParallelism": "Worker di hashing in parallelo (predefinito 1; 0 = uno per CPU, fino a 16)",
+        "optionParallelism": "Numero di caricamenti in parallelo (predefinito 4)",
+        "optionReadBwlimit": "Limite di lettura dal disco mentre lo snapshot legge il repository: stesse unità di --bwlimit; predefinito 50M, 0 = illimitato",
         "optionReseed": "Non fidarti dell'ancora locale e ricarica un inventario completo (ricarica tutto e riaddebita la quota)",
         "parallelismInvalid": "--parallelism deve essere un intero positivo, ricevuto \"{{value}}\".",
         "quotaRefused": "Snapshot rifiutato per {{name}}: quota di storage superata. Elimina vecchi snapshot o aumenta la quota",
@@ -261,7 +261,7 @@
         "cpuLimit": "Limite CPU: {{percent}}% di tutti i core (CPUQuota={{quota}})",
         "cpuLimitUnenforced": "Limite CPU: {{percent}}% richiesto, non applicato su questa macchina",
         "identityChanged": "{{name}} non è l'immagine da cui è stato fatto il backup di questo repository. Se la modifica è voluta, riesegui con --accept-identity-change.",
-        "optionAcceptIdentityChange": "Considera questa immagine come nuova base quando la sua identità LUKS è cambiata o si è ridotta; carica uno snapshot completo"
+        "optionAcceptIdentityChange": "Considera questa immagine come nuova base quando la sua identità di cifratura è cambiata o si è ridotta; carica uno snapshot completo"
       },
       "status": {
         "descriptionShort": "Mostra lo stato del backup e dei timer su una macchina remota",
@@ -311,7 +311,7 @@
           },
           "optionBwlimit": "Limite di banda in upload in byte al secondo, con suffisso K/M/G facoltativo (es. \"6M\", \"500K\")",
           "optionCron": "Pianificazione cron (es. \"0 * * * *\" per ogni ora)",
-          "optionDestination": "Nome della destinazione all'interno della strategia. Crea una destinazione storage a chunk di Rediacc",
+          "optionDestination": "Nome della destinazione all'interno della strategia. Crea una destinazione di archivio di backup Rediacc",
           "optionTarget": "ID dello store registrato su cui scrive la destinazione (predefinito: home). Da usare con --destination",
           "optionReplicateFrom": "Rendi la destinazione una replica: il server account copia questo store nello store di destinazione, quindi il macchinario non vi carica nulla. Da usare con --destination e --target",
           "replicateFromNeedsDestination": "--replicate-from indica l'origine di una sola destinazione; aggiungi --destination <name>.",
@@ -368,8 +368,8 @@
       },
       "reconcile": {
         "checkSkipped": "Le lineage saltate non sono state verificate: {{lineages}}",
-        "descriptionShort": "Riallinea il registro dei byte archiviati di un repository a ciò che lo store contiene davvero (non elimina mai un chunk)",
-        "description": "Riallinea il registro dei byte archiviati di un repository a ciò che lo store contiene davvero (non elimina mai un chunk)",
+        "descriptionShort": "Riallinea il registro dei byte archiviati di un repository a ciò che l'archivio contiene (non elimina mai dati di backup)",
+        "description": "Riallinea il registro dei byte archiviati di un repository a ciò che l'archivio contiene (non elimina mai dati di backup)",
         "argRepoRef": "Repository da riconciliare (predefinito: tutti quelli nell'ambito del token)",
         "optionDryRun": "Mostra i valori senza modificare il registro",
         "optionCheck": "Prova a vuoto che termina con codice 1 se il registro differisce dallo store",
@@ -408,12 +408,12 @@
         "throttled": "Lo spazio in attesa supera il limite di variazione di {{cap}}: un flusso di backup più rapido di uno all'ora viene rifiutato finché non si svuota."
       },
       "verify": {
-        "descriptionShort": "Verifica l'ancora di backup di un repository rispetto allo storage a chunk",
+        "descriptionShort": "Verifica l'ancora di backup di un repository rispetto all'archivio di backup",
         "completed": "Backup verificato per {{name}}",
-        "description": "Verifica l'ancora di backup di un repository rispetto allo storage a chunk",
+        "description": "Verifica l'ancora di backup di un repository rispetto all'archivio di backup",
         "failed": "Verifica del backup non riuscita per {{name}}",
-        "optionDeep": "Ricalcola l'hash di ogni cella registrata (verifica completa) invece di un controllo campionato",
-        "optionStore": "Fa ricalcolare al server l'hash di ogni chunk archiviato di questo repository e segnala quelli mancanti o danneggiati",
+        "optionDeep": "Ricalcola l'hash di tutti i dati registrati (verifica completa) invece di un controllo a campione",
+        "optionStore": "Fa ricalcolare al server l'hash di tutti i dati archiviati di questo repository e segnala le parti mancanti o danneggiate",
         "starting": "Verifica del backup di {{name}} ({{level}}) in corso...",
         "storeEmpty": "L'archivio non contiene chunk per {{name}}, quindi non è stato verificato nulla.",
         "deepStoreExclusive": "--deep controlla la copia della macchina e --store i chunk archiviati; eseguili come due comandi.",
@@ -471,7 +471,7 @@
         "storeOfflineNote": "La copia è cifrata e non si può aprire su questo sistema operativo; si invia a una macchina Linux con 'rdc backup upload'."
       },
       "upload": {
-        "description": "Invia a una macchina un'immagine di repository locale, creata da 'rdc backup download', e la registra come nuovo repository. Il trasferimento riprende dopo un'interruzione, e la macchina controlla lo sha256 e l'header LUKS prima di collocare l'immagine.",
+        "description": "Invia a una macchina un'immagine di repository locale, creata da 'rdc backup download', e la registra come nuovo repository. Il trasferimento riprende dopo un'interruzione, e la macchina controlla lo sha256 e che il file sia un'immagine di repository cifrata prima di collocarlo.",
         "descriptionShort": "Invia a una macchina un'immagine di repository scaricata",
         "argImage": "File immagine locale (<name>.<tag>.img) con il suo .state.json accanto",
         "optionTo": "Macchina che riceve l'immagine",
@@ -486,7 +486,7 @@
         "done": "{{name}} caricato su {{machine}} come {{guid}}"
       },
       "purge": {
-        "description": "Elimina in un colpo solo tutti gli snapshot di backup archiviati di un repository dall'archivio a chunk. Il repository resta intatto.",
+        "description": "Elimina in un colpo solo dall'archivio di backup tutti gli snapshot di backup archiviati di un repository. Il repository resta intatto.",
         "descriptionShort": "Elimina tutti gli snapshot di backup di un repository",
         "notFound": "Il repository \"{{name}}\" non è presente in questa configurazione.",
         "forkRefused": "\"{{name}}\" è un fork e condivide la linea di backup con il genitore, quindi la purga eliminerebbe anche i backup del genitore. Indica invece il repository genitore.",
@@ -519,8 +519,8 @@
       },
       "repair": {
         "affected": "Snapshot che contengono questi chunk: {{snapshots}}",
-        "descriptionShort": "Ricarica dall'ancora di questa macchina i chunk persi o errati nello store",
-        "description": "Ricarica dall'ancora di questa macchina i chunk persi o errati nello store",
+        "descriptionShort": "Ricarica dalla copia di questa macchina i dati di backup persi o errati nell'archivio",
+        "description": "Ricarica dalla copia di questa macchina i dati di backup persi o errati nell'archivio",
         "dryRunDamage": "Trovati {{count}} chunk danneggiati; una simulazione non ha cambiato nulla.",
         "optionDryRun": "Mostra cosa verrebbe eliminato e ricaricato; non modifica nulla"
       },
@@ -534,7 +534,7 @@
         }
       },
       "churn": {
-        "description": "Misura quanto cambia l'immagine di un repository tra le esecuzioni, proietta il caricamento per dimensione di cella e ne consiglia una. Durante l'operazione sulla macchina resta una base reflink, che viene sempre rimossa.",
+        "description": "Misura quanto cambia l'immagine di un repository tra le esecuzioni, proietta il caricamento per dimensione di cella e ne consiglia una. Durante l'operazione sulla macchina resta una base temporanea, che viene sempre rimossa.",
         "descriptionShort": "Misurare la variazione di un repository e consigliare una dimensione di cella",
         "optionSamples": "Campioni misurati da raccogliere (predefinito 3)",
         "optionInterval": "Attesa tra le sonde, ad esempio 10m (predefinito 10m)",
@@ -606,7 +606,7 @@
           "declareOnly": "Dichiara un cluster attorno a un control node esistente."
         },
         "netBaseOption": "KVM: prefisso di rete, i primi tre ottetti (es. 192.168.112)",
-        "netNameOption": "KVM: rete libvirt per questo cluster (es. renet12)",
+        "netNameOption": "KVM: rete libvirt per questo cluster (es. lab-net12)",
         "netOffsetOption": "KVM: offset aggiunto all'id di ogni VM nel derivarne l'indirizzo",
         "poolOption": "Specifica del pool name:role:count[:size] (role: ceph|k8s-server|k8s-agent|hyperconverged)",
         "primitiveOption": "Primitiva di rete (es. vlan, vpc, network)",
@@ -628,7 +628,7 @@
         "forceOption": "Salta il drain se il nodo è già offline"
       },
       "fork": {
-        "description": "Clona un intero cluster, compresi i dati dei suoi repository, in un nuovo cluster: copy-on-write coordinato delle immagini del cluster e dei PV, seguito dalla riscrittura dell'identità dei nodi affinché il fork si avvii con nuovi indirizzi. Il cluster di origine continua a funzionare.",
+        "description": "Clona un intero cluster, compresi i dati dei suoi repository, in un nuovo cluster. I nodi del fork ricevono nuove identità, così il fork si avvia con nuovi indirizzi. Il cluster di origine continua a funzionare.",
         "descriptionShort": "Clonare un intero cluster (con i dati)",
         "examples": {
           "andStart": "Fai il fork di un cluster e avvialo subito.",
@@ -637,7 +637,7 @@
         "tagOption": "Tag del fork",
         "toOption": "Cluster di destinazione i cui nodi ospitano il fork (il suo nodo di controllo e gli agent; un cluster non può fare il fork sulle proprie macchine, poiché due k3s non possono condividere lo stesso network namespace host)",
         "upOption": "Avvia i repository forkati e verifica la salute del cluster dopo l'avvio del fork",
-        "writesOption": "Modalità di scrittura del fork: local (overlay dm-COW effimero, impronta Ceph pari a zero) | ceph (clone durevole). Predefinito: local"
+        "writesOption": "Modalità di scrittura del fork: local (scritture temporanee, nessuno spazio Ceph usato) | ceph (clone durevole). Predefinito: local"
       },
       "join": {
         "clusterOption": "Cluster a cui aggiungere il macchinario",
@@ -912,7 +912,7 @@
         "archivesOnlyOption": "Limita all'eliminazione degli archivi scaduti. Ignora la cache certificati e la pulizia dei riferimenti incrociati. Mutuamente esclusivo con --certs-only e --refs-only.",
         "certsOnlyOption": "Limita al bucket della cache certificati ACME. Ignora l'eliminazione degli archivi e la pulizia dei riferimenti incrociati. Mutuamente esclusivo con --archives-only e --refs-only.",
         "completed": "Rimossi {{count}} elementi obsoleti dalla configurazione locale.",
-        "description": "Rimuove gli elementi superflui dal file di configurazione locale in ~/.config/rediacc/<config>.json. Vengono puliti tre bucket, tutti puramente locali (nessuna chiamata SSH/renet): (1) voci della cache certificati ACME il cui GUID/repo/macchinario di ancoraggio non è più nella configurazione attiva; (2) repository archiviati il cui periodo di grazia è scaduto (predefinito 7 giorni, vedi defaults.pruneGraceDays); (3) riferimenti incrociati non validi (machine→strategy, strategy→repo). Le risorse ancora in uso, le credenziali, i token di storage e gli host conosciuti non vengono mai toccati. Il comportamento predefinito è applicare le modifiche; usa --dry-run per visualizzare un'anteprima.",
+        "description": "Rimuove gli elementi superflui dal file di configurazione locale in ~/.config/rediacc/<config>.json. Vengono puliti tre bucket, tutti puramente locali (nessuna chiamata SSH o al server): (1) voci della cache certificati ACME il cui GUID/repo/macchina di ancoraggio non è più nella configurazione attiva; (2) repository archiviati il cui periodo di grazia è scaduto (predefinito 7 giorni, vedi defaults.pruneGraceDays); (3) riferimenti incrociati non validi (machine→strategy, strategy→repo). Le risorse ancora in uso, le credenziali, i token di storage e gli host conosciuti non vengono mai toccati. Il comportamento predefinito è applicare le modifiche; usa --dry-run per visualizzare solo un'anteprima.",
         "descriptionShort": "Rimuovi gli elementi obsoleti dal file di configurazione locale",
         "droppedRefs": "{{count}} riferimento/i incrociato/i non valido/i {{verb}} rimosso/i:",
         "droppedStateRepos": "{{count}} record di stato orfano/i {{verb}} eliminato/i (nessuna voce di repository corrispondente):",
@@ -1052,7 +1052,7 @@
     },
     "credits": {
       "bundledTitle": "Runtime e dipendenze incluse:",
-      "description": "Stampa i componenti di terze parti inclusi in rdc: i binari che renet incorpora e distribuisce (CRIU, rsync), il runtime Node.js incorporato e le dipendenze npm incluse. Mostra versioni, identificatori di licenza SPDX e gli URL degli archivi sorgente a versione esatta richiesti per la conformità GPL. Usa --licenses per stampare il testo completo THIRD_PARTY_LICENSES incluso nelle build di release.",
+      "description": "Stampa i componenti di terze parti inclusi in rdc: i binari che l'agente server di Rediacc incorpora e distribuisce (CRIU, rsync), il runtime Node.js incorporato e le dipendenze npm incluse. Mostra versioni, identificatori di licenza SPDX e gli URL degli archivi sorgente a versione esatta richiesti per la conformità GPL. Usa --licenses per stampare il testo completo THIRD_PARTY_LICENSES incluso nelle build di release.",
       "descriptionShort": "Mostra le attribuzioni di terze parti e le informazioni sulla conformità delle licenze",
       "embeddedTitle": "Binari incorporati (distribuiti da renet):",
       "gplHeader": "Disponibilità dei sorgenti GPL:",
@@ -1062,7 +1062,7 @@
     "datastore": {
       "attach": {
         "attached": "Il datastore \"{{ref}}\" è collegato a {{machine}}.",
-        "cowSizeOption": "Dimensione dell'overlay per --writes local",
+        "cowSizeOption": "Spazio riservato alle scritture temporanee con --writes local",
         "csiWorkerEnabled": "CSI è abilitato per \"{{ref}}\" su {{machine}}.",
         "csiWorkerLookupFailed": "Impossibile cercare il cluster del datastore \"{{ref}}\" ({{error}}), quindi il collegamento a {{machine}} procede senza abilitare CSI. I PVC dinamici su {{machine}} restano in Pending finché CSI non viene abilitato.",
         "csiWorkerPending": "Il datastore \"{{ref}}\" è ancora in fase di collegamento a {{machine}}, quindi CSI non è stato abilitato. rdc job wait attende il termine del collegamento; i PVC dinamici su {{machine}} restano in Pending finché CSI non viene abilitato.",
@@ -1108,18 +1108,18 @@
       "detach": {
         "aborted": "Niente è stato scartato.",
         "confirmDiscard": "Scartare il fork \"{{ref}}\" e tutto ciò che vi è stato scritto?",
-        "description": "Scollega un datastore dalla sua macchina. I repository al suo interno vengono prima fermati. Un fork collegato con --writes local non ha un posto in cui riscrivere il proprio overlay, quindi scollegarlo scarta l'overlay e richiede --discard.",
+        "description": "Scollega un datastore dalla sua macchina. I repository al suo interno vengono prima fermati. Un fork collegato con --writes local conserva le proprie scritture solo finché è collegato, quindi scollegarlo le scarta e richiede --discard.",
         "descriptionShort": "Scollega un datastore dalla sua macchina",
         "detached": "Datastore \"{{ref}}\" scollegato da {{machine}}.",
         "discarded": "Fork \"{{ref}}\" scartato; il suo overlay non esiste più.",
-        "discardOption": "Scarta un fork con scritture locali e il suo overlay. I dati non sono recuperabili.",
+        "discardOption": "Scarta un fork con scritture locali e le sue scritture. I dati non sono recuperabili.",
         "noop": "Il datastore \"{{ref}}\" non è collegato a nulla. Niente da fare."
       },
       "fork": {
         "attachToOption": "Collega subito il fork a questa macchina (richiede --writes)",
-        "cowSizeOption": "Dimensione dell'overlay per --writes local",
-        "description": "Fai il fork copy-on-write di un datastore. Il fork è istantaneo e il suo costo non cresce con la dimensione del pool. Richiede il backend rbd: un datastore local non ha un clone a livello di blocco, quindi i repository al suo interno vengono forkati uno alla volta tramite reflink (rdc repo fork).",
-        "descriptionShort": "Fai il fork copy-on-write di un datastore",
+        "cowSizeOption": "Spazio riservato alle scritture temporanee con --writes local",
+        "description": "Fa il fork istantaneo di un datastore. Il costo del fork non cresce con la dimensione del pool. Richiede il backend rbd: un datastore local non può essere forkato per intero, quindi i repository al suo interno vengono forkati uno alla volta (rdc repo fork).",
+        "descriptionShort": "Fork istantaneo di un datastore",
         "examples": {
           "andAttach": "Fai il fork di un datastore e collegalo a una macchina.",
           "basic": "Fai il fork di un datastore verso un nuovo tag."
@@ -1187,8 +1187,8 @@
         "remoteSsh": "Estensione Remote-SSH",
         "opensshClient": "Client OpenSSH"
       },
-      "description": "Esegue controlli diagnostici sull'ambiente CLI: versione di Node.js, disponibilita del binario renet, validita del file di configurazione, stato delle chiavi SSH e connettivita di rete. Produce un report di salute strutturato con indicatori di successo/errore.",
-      "descriptionShort": "Diagnostica l'ambiente CLI e l'integrazione renet",
+      "description": "Esegue controlli diagnostici sull'ambiente CLI: versione di Node.js, disponibilità del binario dell'agente server di Rediacc, validità del file di configurazione, stato delle chiavi SSH e connettività di rete. Produce un report di salute strutturato con indicatori di successo/errore.",
+      "descriptionShort": "Diagnostica l'ambiente CLI e l'integrazione con l'agente server",
       "hasErrors": "{{count}} errore/i",
       "hasWarnings": "{{count}} avviso/i",
       "notConfigured": "non configurato",
@@ -1247,7 +1247,7 @@
         },
         "requested": "Annullamento richiesto per il job {{jobId}}."
       },
-      "description": "Gestisce i job in background su una macchina: elencali, controlla lo stato, riproduci o segui i log degli eventi, annullane uno o elimina (garbage collection) quelli terminati. Un job in background viene eseguito sotto systemd sulla macchina, quindi sopravvive a una disconnessione e può essere riagganciato in seguito.",
+      "description": "Gestisce i job in background su una macchina: elencali, controlla lo stato, riproduci o segui i log degli eventi, annullane uno o elimina (garbage collection) quelli terminati. Un job in background viene eseguito come servizio in background sulla macchina, quindi sopravvive a una disconnessione e può essere riagganciato in seguito.",
       "finished": {
         "other": "Il job {{jobId}} {{state}}. {{error}}",
         "succeeded": "Il job {{jobId}} è riuscito."
@@ -1472,7 +1472,7 @@
           "pull": {
             "description": "Scarica e memorizza nella cache i certificati TLS da un macchinario",
             "descriptionShort": "Scarica e memorizza nella cache i certificati TLS da un macchinario",
-            "optionNoPrune": "Ignora la rimozione dei certificati con ID di rete obsoleti"
+            "optionNoPrune": "Salta la rimozione dei certificati dei repository che non esistono più"
           },
           "push": {
             "description": "Carica i certificati TLS in cache su un macchinario",
@@ -1526,7 +1526,7 @@
         "datastoreCompleted": "Pulizia del datastore completata",
         "datastoreFailed": "Pulizia del datastore fallita",
         "datastorePrunedSummary": "Rimosse {{count}} risorsa/e orfane del datastore",
-        "description": "Rimuovi risorse del datastore orfane e snapshot obsoleti da una macchina. L'esecuzione base pulisce gli artefatti interni del datastore renet (sottovolumi BTRFS, file di lock, tmpfile). Le opzioni seguenti abilitano pulizie più precise dei repository: --orphaned-repos usa solo la configurazione CLI locale come segnale, mentre --prune-unknown consulta anche il mirror di stato .interim/renet affinché i fork legittimi creati da altri strumenti sopravvivano anche se assenti dalla configurazione locale. Entrambi i percorsi di eliminazione eseguono un controllo di sicurezza del montaggio; usa --force-delete-mounted per ignorarlo.",
+        "description": "Rimuove da una macchina le risorse orfane del datastore e gli snapshot obsoleti. L'esecuzione base pulisce gli avanzi del datastore che nessun repository usa. Le opzioni seguenti abilitano pulizie dei repository via via più mirate: --orphaned-repos usa come unico segnale la configurazione CLI locale, mentre --prune-unknown chiede anche alla macchina quali repository sono fork, così i fork legittimi creati da altri strumenti sopravvivono anche se assenti dalla configurazione locale. Entrambi i percorsi di eliminazione eseguono un controllo di sicurezza sui montaggi; usa --force-delete-mounted per ignorarlo.",
         "descriptionShort": "Rimuovi risorse orfane e snapshot obsoleti",
         "dryRunHint": "{{count}} risorsa/e verrebbero rimosse. Riesegui senza --dry-run per rimuoverle.",
         "dryRunOption": "Mostra cosa verrebbe rimosso senza apportare modifiche",
@@ -1534,10 +1534,10 @@
         "noReposFound": "Nessun repository trovato sulla macchina",
         "noUnknownRepos": "Nessun repository sconosciuto trovato: ogni repository della macchina è presente nella configurazione locale o ha un mirror renet",
         "orphanedReposCompleted": "{{count}} repository orfani rimossi",
-        "orphanedReposOption": "Elimina tutte le immagini repository sulla macchina non presenti nella configurazione CLI locale. Grossolano: rimuove anche i fork creati da altri strumenti senza voce nella configurazione locale, anche se il mirror renet li identifica correttamente come fork. Usa --prune-unknown per il comportamento più ristretto che rispetta il mirror.",
+        "orphanedReposOption": "Elimina tutte le immagini di repository sulla macchina che non sono nella configurazione CLI locale. Grossolano: rimuove anche i fork creati da altri strumenti senza voce nella configurazione locale, anche quando la macchina li registra come fork. Usa --prune-unknown per il comportamento più mirato che li conserva.",
         "orphanedReposStarting": "Scansione dei repository orfani su {{machine}} in corso...",
         "previewEmpty": "Nessuna risorsa orfana del datastore trovata",
-        "pruneUnknownOption": "Elimina solo i repository che il mirror di stato .interim/renet non riesce a classificare (non presenti nella configurazione locale E senza mirror con marcatura fork). Strettamente più ristretto di --orphaned-repos: i fork senza configurazione sono preservati quando il mirror li identifica. In questo bucket rientrano gli orfani legacy pre-mirror e i grand il cui record di configurazione è stato eliminato.",
+        "pruneUnknownOption": "Elimina solo i repository che la macchina non riesce a classificare (non presenti nella configurazione locale E non registrati come fork sulla macchina). Strettamente più mirato di --orphaned-repos: i fork senza voce di configurazione vengono conservati quando la macchina li registra come fork. In questo bucket rientrano sia gli orfani legacy sia i grand obsoleti la cui voce di configurazione è stata eliminata.",
         "startingDatastore": "Scansione delle risorse del datastore orfane su {{machine}} in corso...",
         "unitsCompleted": "Pulizia delle unità completata",
         "unknownCompleted": "{{count}} repository sconosciuti rimossi",
@@ -1551,7 +1551,7 @@
         "completed": "Convergenza del runtime su '{{machine}}' completata",
         "continueOnErrorOption": "Andare avanti quando un repository fallisce invece di fermare il passaggio",
         "denialLine": "    rifiutato: {{service}}, {{field}}: {{message}}",
-        "description": "Riavvia uno alla volta ogni daemon di repository che gira ancora con un layout di runtime vecchio, così passa a quello attuale. La CLI lo fa da sola dopo un caricamento di renet; a mano serve per vedere prima il piano, riprendere un passaggio fallito o, con --policy always, riavviare dopo qualsiasi modifica del binario renet.",
+        "description": "Riavvia uno alla volta ogni daemon di repository che gira ancora con un layout di runtime vecchio, così passa a quello attuale. La CLI lo fa da sola dopo aver aggiornato l'agente server di Rediacc; a mano serve per vedere prima il piano, riprendere un passaggio fallito o, con --policy always, riavviare dopo qualsiasi aggiornamento dell'agente server.",
         "descriptionShort": "Portare i daemon di repository obsoleti sul layout di runtime attuale",
         "dryRunOption": "Mostrare il piano senza riavviare nulla",
         "failed": "Convergenza del runtime su '{{machine}}' non riuscita",
@@ -1560,7 +1560,7 @@
         "nothingStale": "Tutti i daemon di repository su '{{machine}}' usano già il layout di runtime attuale",
         "passError": "Il passaggio di converge si è interrotto in anticipo: {{error}}",
         "planLine": "Piano: {{stale}} repository obsoleti su {{total}} (criterio {{policy}}, epoca del runtime {{epoch}})",
-        "policyOption": "Criterio di riavvio: epoch (solo modifiche al layout) o always (anche qualsiasi modifica del binario renet)",
+        "policyOption": "Criterio di riavvio: epoch (solo modifiche al layout) o always (anche qualsiasi aggiornamento dell'agente server)",
         "repoLine": "[{{index}}/{{count}}] {{name}} (rete {{networkId}}): {{detail}}",
         "resume": "Per riprendere: {{command}}",
         "routerRefreshed": "rediacc-router riavviato su '{{machine}}' per il layout di runtime attuale",
@@ -1595,8 +1595,8 @@
       },
       "restartServices": {
         "completed": "I daemon renet su '{{machine}}' usano il binario installato.",
-        "description": "Riavvia uno alla volta i daemon renet che eseguono ancora un binario sostituito, così passano a quello installato, e verifica che ogni unità sia attiva sul nuovo binario prima di passare alla successiva. Con --include-docker vengono riavviati anche i supervisori rediacc-docker-N di ciascun repository, uno alla volta, il che riavvia i container di quel repository.",
-        "descriptionShort": "Riavvia i daemon renet sul binario installato",
+        "description": "Riavvia uno alla volta i servizi Rediacc di una macchina che eseguono ancora una versione sostituita, e verifica che ciascuno giri con la nuova versione prima di passare al successivo. Con --include-docker si riavvia anche l'ambiente Docker di ciascun repository, un repository alla volta, il che riavvia i container di quel repository.",
+        "descriptionShort": "Riavvia i servizi Rediacc sulla versione installata",
         "includeDockerOption": "Riavvia anche il supervisore rediacc-docker-N di ogni repository (ne riavvia i container)",
         "jsonOption": "Stampa il report in formato JSON",
         "nothingStale": "Nessun daemon renet su '{{machine}}' esegue un binario sostituito.",
@@ -1618,7 +1618,7 @@
         "completed": "Configurazione del macchinario '{{machine}}' completata con successo",
         "datastoreOption": "Percorso del datastore sul macchinario remoto",
         "datastoreSizeOption": "Dimensione del datastore (es. 95%, 100G)",
-        "description": "Provisioning di un macchinario remoto per i repository (installa renet, configura Docker, datastore BTRFS). Idempotente. Obbligatorio dopo 'config machine add' e prima di 'repo create'.",
+        "description": "Installa l'agente server di Rediacc e prepara una macchina registrata per i repository.",
         "descriptionShort": "Provisioning di un macchinario remoto per i repository",
         "failed": "Configurazione del macchinario '{{machine}}' non riuscita: {{error}}",
         "noConvergeOption": "Non riavviare i daemon di repository ancora su un layout di runtime vecchio (come REDIACC_SKIP_RUNTIME_CONVERGE=1)",
@@ -1630,7 +1630,7 @@
         "connection": "Connessione",
         "containersAllHealthy": "Tutti i container sono sani",
         "containersUnhealthyFound": "{{count}} container non sano/i trovato/i",
-        "description": "Mostra lo stato completo della macchina (infrastruttura, sistema, repository con nome/guid, container con repository/repository_guid/dominio/autoRoute, servizi con repository/repository_guid). Sola lettura: non aggiorna mai renet sulla macchina; avvisa se la sua versione è diversa.",
+        "description": "Mostra sistema, repository, container e servizi di una macchina. Sola lettura: non aggiorna mai l'agente server di Rediacc sulla macchina; avvisa se la sua versione è diversa.",
         "descriptionShort": "Mostra lo stato completo della macchina",
         "examples": {
           "basic": "Mostra lo stato completo di una macchina.",
@@ -1713,7 +1713,7 @@
       },
       "enrol": {
         "descriptionShort": "Registrare una macchina: un accesso con password installa la riga di fiducia",
-        "description": "Primo contatto con una macchina. Accede una volta con una password, installa tramite renet la riga di fiducia SSH dell'organizzazione, fissa la chiave host e dimentica la password. Per proprietari e amministratori; l'approvazione per gli altri membri non è ancora disponibile.",
+        "description": "Primo contatto con una macchina. Accede una volta con una password, installa la riga di fiducia SSH dell'organizzazione, fissa la chiave host e dimentica la password. Per proprietari e amministratori; l'approvazione per gli altri membri non è ancora disponibile.",
         "optionUser": "Utente di accesso del primo contatto",
         "optionRole": "Ruolo nell'organizzazione dell'utente che si registra (owner, admin o member)",
         "optionNoticeFile": "Percorso dell'avviso SSH firmato da installare",
@@ -1787,11 +1787,11 @@
       }
     },
     "preview": {
-      "description": "Passa questa configurazione a un'anteprima di una pull request: rdc e il renet di ogni server che rdc tocca passano alle build dell'anteprima, e `rdc preview leave` torna a quelle pubblicate. Esegui `rdc preview use <name>` con il nome che ti è stato dato.",
+      "description": "Passa questa configurazione a un'anteprima di una pull request: rdc e l'agente server di Rediacc di ogni server che rdc tocca passano alle build dell'anteprima, e `rdc preview leave` torna a quelle pubblicate. Esegui `rdc preview use <name>` con il nome che ti è stato dato.",
       "descriptionShort": "Prova la build di una PR sulle tue macchine e torna indietro",
       "leave": {
-        "description": "Elenca i server che usano il renet dell'anteprima, chiede conferma e riporta indietro esattamente quelli; poi ripristina il rdc precedente e rilicenzia dall'account reale i repository creati nell'anteprima. Un server irraggiungibile resta in elenco; completalo più tardi con --machine.",
-        "descriptionShort": "Torna a rdc e renet pubblicati",
+        "description": "Elenca i server che usano l'agente server dell'anteprima, chiede conferma e riporta indietro esattamente quelli; poi ripristina il rdc precedente e rilicenzia dall'account reale i repository creati nell'anteprima. Un server irraggiungibile resta in elenco; completalo più tardi con --machine.",
+        "descriptionShort": "Torna a rdc e all'agente server pubblicati",
         "machine": "Riporta indietro solo questo server"
       },
       "msg": {
@@ -1826,12 +1826,12 @@
         "useDone": "Passato all'anteprima {{name}} (rdc v{{version}})."
       },
       "status": {
-        "description": "Mostra l'anteprima attiva, la data di fine delle sue licenze, i server sul suo renet e la via del ritorno.",
+        "description": "Mostra l'anteprima attiva, la data di fine delle sue licenze, i server sul suo agente server e la via del ritorno.",
         "descriptionShort": "Mostra l'anteprima attiva"
       },
       "use": {
         "acceptFormatChange": "Accetta senza chiedere l'avviso che questa anteprima modifica un formato su disco",
-        "description": "Verifica la build della CLI dell'anteprima su entrambe le sue origini, conserva la CLI attuale come rdc.pre-preview, installa la CLI dell'anteprima e punta questa configurazione al server dell'anteprima. Un server riceve il renet dell'anteprima solo la prima volta che la CLI lo predispone.",
+        "description": "Verifica la build della CLI dell'anteprima su entrambe le sue origini, conserva la CLI attuale come rdc.pre-preview, installa la CLI dell'anteprima e punta questa configurazione al server dell'anteprima. Un server riceve l'agente server dell'anteprima solo la prima volta che la CLI lo predispone.",
         "descriptionShort": "Passa a un'anteprima",
         "nameArgument": "Il nome dell'anteprima, ad esempio pv-amber-river-stone"
       }
@@ -1929,11 +1929,11 @@
         },
         "ownership": {
           "completed": "Proprietà aggiornata",
-          "description": "Modifica l'UID di proprietà della directory del repository sul volume montato (predefinito: 7111). Usalo quando i contenitori necessitano di un UID specifico per accedere ai file del repo.",
+          "description": "Modifica l'UID di proprietà della directory del repository sul volume montato (predefinito: il proprietario standard del repository). Usalo quando i container necessitano di un UID specifico per accedere ai file del repo",
           "descriptionShort": "Modifica l'UID di proprietà della directory del repository",
           "failed": "Aggiornamento della proprietà non riuscito",
           "starting": "Impostazione della proprietà di \"{{repository}}\" su \"{{machine}}\"...",
-          "uidOption": "UID del proprietario (predefinito: 7111)",
+          "uidOption": "UID del proprietario (predefinito: il proprietario standard del repository)",
           "rootOwnedOption": "Consegnare all'UID proprietario i file di root che si trovano sotto directory di root o di quell'UID, registrandoli in un manifesto di annullamento",
           "dryRunOption": "Con --root-owned: elencare i file che cambierebbero, senza modificare nulla",
           "undoOption": "Con --root-owned: restituire a root i file del manifesto di annullamento ancora di proprietà dell'UID proprietario",
@@ -1942,13 +1942,13 @@
         },
         "template": {
           "apply": {
-            "description": "Applica un template a un repository. Usa il nome di un template integrato (es. app-postgres) o --file per un template JSON personalizzato. Ciclo di vita del Rediaccfile: up() avvia i contenitori (scarica immagini, genera configurazioni qui), down() li ferma. Rediaccfile minimale: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. IMPORTANTE: il Rediaccfile DEVE usare 'renet compose': 'docker compose' viene rifiutato. VARIABILI D'AMBIENTE: due livelli: (a) shell Rediaccfile: ${SVCNAME_IP} (es. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Nei contenitori: renet inietta automaticamente le variabili d'ambiente SERVICE_IP e REDIACC_NETWORK_ID. La riscrittura bind eBPF gestisce l'isolamento IP in modo trasparente, quindi le app possono fare bind su 0.0.0.0 e il kernel riscrive sull'IP loopback corretto. Gli health check possono usare localhost. network_mode:host viene iniettato e ports: vengono ignorati. STORAGE: sia i bind mount ${REDIACC_WORKING_DIR}/... che i volumi Docker con nome sono sicuri: il data-root Docker è all'interno del mount LUKS cifrato. POLICY DI RESTART: le policy di restart sono sicure: renet le rimuove automaticamente per compatibilità CRIU e il watchdog gestisce il recupero. Compose: NON aggiungere network_mode o label rediacc.* (renet le inietta). Multi-progetto: inserisci ogni sotto-progetto nella propria sottodirectory con il proprio Rediaccfile: renet li rileva automaticamente e li esegue in ordine. Routing HTTPS: (A) Auto-route (compatibile con i fork, consigliato): NON aggiungere traefik.enable. Renet genera automaticamente https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Aggiungi la label rediacc.service_port=<porta> per porte diverse da 80. Ogni fork ottiene un dominio univoco. (B) Label Traefik (dominio personalizzato, NON compatibile con i fork): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`dominio`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<porta>. Per TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
+            "description": "Applica un template a un repository. Usa il nome di un template integrato (es. app-postgres) o --file per un template JSON personalizzato. Ciclo di vita del Rediaccfile: up() avvia i container (scarica le immagini, genera qui le configurazioni), down() li ferma. Rediaccfile minimale: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. IMPORTANTE: il Rediaccfile DEVE usare 'renet compose': 'docker compose' viene rifiutato. VARIABILI D'AMBIENTE: due livelli: (a) shell Rediaccfile: ${SVCNAME_IP} (es. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Nei container: le variabili d'ambiente SERVICE_IP e REDIACC_NETWORK_ID vengono iniettate automaticamente. L'isolamento di rete è automatico, quindi le app possono fare bind su 0.0.0.0. Gli health check possono usare localhost. Le ports: di compose vengono ignorate; usa le label di routing qui sotto. STORAGE: sia i bind mount ${REDIACC_WORKING_DIR}/... sia i volumi Docker con nome sono sicuri: i dati Docker risiedono nel repository cifrato. POLICY DI RESTART: le policy di restart sono sicure: vengono gestite per la compatibilità con CRIU e Rediacc recupera i servizi fermi. Compose: NON aggiungere network_mode o label rediacc.* (vengono aggiunte automaticamente). Multi-progetto: inserisci ogni sotto-progetto nella propria sottodirectory con il proprio Rediaccfile: vengono rilevati ed eseguiti in ordine. Routing HTTPS: (A) Auto-route (compatibile con i fork, consigliato): NON aggiungere traefik.enable. Rediacc genera automaticamente https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Aggiungi la label rediacc.service_port=<port> per porte diverse da 80. Ogni fork ottiene un dominio univoco. (B) Label Traefik (dominio personalizzato, NON compatibile con i fork): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. Per TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
             "descriptionShort": "Applica un template a un repository",
             "notFound": "Template \"{{name}}\" non trovato. Disponibili: {{available}}",
             "templateOption": "Template da applicare"
           },
           "completed": "Template applicato a \"{{repository}}\" su \"{{machine}}\". Distribuisci con: rdc repo up {{repository}}",
-          "description": "Gestisci e applica template di distribuzione (scrive docker-compose.yml, Rediaccfile e file aggiuntivi). Il Rediaccfile deve usare 'renet compose' (non 'docker compose'). Le policy di restart sono sicure (gestite automaticamente dal watchdog di renet). Renet inietta automaticamente network_mode:host, le capability CRIU e le label rediacc. Le impostazioni pericolose (privileged, pid:host) sono bloccate. Usa 'list' per vedere i template integrati disponibili, 'apply' per distribuirne uno su un repository.",
+          "description": "Gestisci e applica template di distribuzione (scrive docker-compose.yml, Rediaccfile e file aggiuntivi). Il Rediaccfile deve usare 'renet compose' (non 'docker compose'). Le policy di restart sono sicure (Rediacc recupera i servizi fermi). 'renet compose' aggiunge la rete, le capability CRIU e le label rediacc di cui ogni repository ha bisogno. Le impostazioni pericolose (privileged, pid:host) sono bloccate. Usa 'list' per vedere i template integrati disponibili, 'apply' per distribuirne uno su un repository",
           "descriptionShort": "Gestisci e applica template di distribuzione",
           "failed": "Applicazione del template non riuscita",
           "fileNotFound": "File template non trovato: {{path}}",
@@ -1963,7 +1963,7 @@
         },
         "validate": {
           "completed": "Validazione completata",
-          "description": "Verifica l'integrità del repository (contenitore LUKS, coerenza del filesystem, configurazione). Usalo dopo spegnimenti imprevisti o per verificare l'integrità di un backup.",
+          "description": "Verifica l'integrità del repository (volume cifrato, coerenza del filesystem, configurazione). Usalo dopo spegnimenti imprevisti o per verificare lo stato di salute di un backup",
           "descriptionShort": "Verifica l'integrità del repository",
           "failed": "Validazione non riuscita",
           "starting": "Validazione di \"{{repository}}\" su \"{{machine}}\"..."
@@ -2025,8 +2025,8 @@
         "updated": "Cache certificati ACME aggiornata da {{machine}} ({{count}} certificati)"
       },
       "checkout": {
-        "description": "Clona via reflink un commit immutabile (o il tip di un branch) in un nuovo fork di lavoro scrivibile e fa puntare HEAD a esso. Quasi istantaneo e a tempo costante (reflink BTRFS).",
-        "descriptionShort": "Clona via reflink un commit/branch in un fork di lavoro scrivibile",
+        "description": "Clona un commit immutabile (o il tip di un branch) in un nuovo fork di lavoro scrivibile e fa puntare HEAD a esso. Quasi istantaneo e a tempo costante, qualunque sia la dimensione del repository.",
+        "descriptionShort": "Clona all'istante un commit/branch in un fork di lavoro scrivibile",
         "fromOption": "Risolvi l'argomento posizionale <commit-or-branch-ref> come nome di ramo su questo working fork",
         "tagOption": "Nome per il nuovo fork di lavoro scrivibile"
       },
@@ -2091,14 +2091,14 @@
         "confirmMachineGone": "La macchina \"{{machine}}\" del repository \"{{repository}}\" non è più in questa configurazione, quindi nessuna macchina viene toccata. Archiviare la voce di configurazione di \"{{repository}}\"?",
         "machineGoneArchived": "Voce di configurazione di \"{{repository}}\" archiviata: la sua macchina \"{{machine}}\" non è più in questa configurazione, quindi nessuna macchina è stata contattata"
       },
-      "description": "Distribuisci e gestisci repository cifrati sui macchinari. Sottocomandi principali: create, up (distribuisci), down (ferma), fork (clone CoW istantaneo), delete, push/pull (backup), sync (trasferimento file). Ciclo di vita: repo create → repo up → repo down. Consulta Concetti Chiave in rdc --help per architettura, routing e variabili d'ambiente.",
+      "description": "Distribuisci e gestisci repository cifrati sulle macchine. Sottocomandi principali: create, up (distribuisci), down (ferma), fork (clone istantaneo), delete, push/pull (backup), sync (trasferimento file). Ciclo di vita: repo create → repo up → repo down. Consulta Concetti chiave in rdc --help per architettura, routing e variabili d'ambiente.",
       "descriptionShort": "Distribuisci e gestisci repository cifrati sui macchinari",
       "diff": {
         "baseOption": "Repository con cui confrontare (lato base/vecchio); predefinito il padre di <ref>",
         "conflictingFormat": "Scegli solo una fra --name-only, --stat, --content. Per JSON, usa -o json.",
         "contentNeedsPath": "--content richiede un percorso file, ad esempio: --content app/config.toml",
         "contentOption": "Mostra un diff testuale unificato per un singolo file (richiede un percorso file)",
-        "description": "Diff a livello di file in stile git fra due repository forkati con copy-on-write. Riporta i file aggiunti, modificati, eliminati e rinominati. Confronta il repository indicato dal <ref> posizionale (lato target/nuovo) con il suo padre, risolto dalla configurazione locale, oppure con un repository --base esplicito (lato base/vecchio). Solo metadati e indipendente dalla dimensione: confronta le immagini LUKS cifrate a livello di blocco senza decifrarle, quindi un repo da 1 GB e uno da 100 GB vengono confrontati negli stessi millisecondi.",
+        "description": "Diff a livello di file in stile git fra due repository forkati. Riporta i file aggiunti, modificati, eliminati e rinominati. Confronta il repository indicato dal <ref> posizionale (lato target/nuovo) con il suo padre, risolto dalla configurazione locale, oppure con un repository --base esplicito (lato base/vecchio). Veloce e indipendente dalla dimensione: confronta i repository cifrati senza decifrarli, quindi un repo da 1 GB e uno da 100 GB vengono confrontati più o meno nello stesso tempo.",
         "descriptionShort": "Diff file in stile git fra due repository forkati (A/M/D/R)",
         "failed": "Diff fallito",
         "fastOption": "Affidati al filtro a blocchi; salta la conferma via hash del contenuto (può sovra-segnalare Modificato)",
@@ -2118,7 +2118,7 @@
         "allStarting": "Arresto di tutti i repository su \"{{machine}}\"...",
         "checkpointOption": "Crea un checkpoint CRIU prima dell'arresto (salva lo stato in memoria dei processi per un ripristino successivo tramite 'repo up')",
         "completed": "Servizi fermati",
-        "description": "Ferma i container Docker del repository (esegue Rediaccfile down tramite renet compose). La macchina viene determinata dal posizionamento del riferimento. NON smonta il volume cifrato: il repo rimane montato e può essere riavviato con 'repo up'. Usa --unmount per chiudere anche il contenitore LUKS dopo l'arresto (incorpora il comando ritirato 'repo unmount'). Usa --checkpoint per salvare lo stato del processo CRIU prima dell'arresto (il successivo 'repo up' lo ripristina automaticamente). Usa --all --machine <m> per fermare tutti i repository su una macchina.",
+        "description": "Ferma i container Docker del repository (esegue Rediaccfile down tramite renet compose). La macchina viene determinata dal posizionamento del riferimento. NON smonta il volume cifrato: il repo rimane montato e può essere riavviato con 'repo up'. Usa --unmount per bloccare anche il volume cifrato dopo l'arresto (incorpora il comando ritirato 'repo unmount'). Usa --checkpoint per salvare lo stato dei processi CRIU prima dell'arresto (il successivo 'repo up' lo ripristina automaticamente). Usa --all --machine <m> per fermare tutti i repository su una macchina.",
         "descriptionShort": "Ferma i contenitori Docker del repository",
         "examples": {
           "basic": "Ferma i container di un repository.",
@@ -2126,7 +2126,7 @@
         },
         "failed": "Arresto dei servizi non riuscito",
         "starting": "Arresto dei servizi per \"{{repository}}\" su \"{{machine}}\"...",
-        "unmountOption": "Smonta (chiude il contenitore LUKS) anche dopo l'arresto. Obbligatorio prima di 'repo resize' o per proteggere completamente il volume"
+        "unmountOption": "Dopo l'arresto smonta e blocca anche il volume cifrato. Obbligatorio prima di 'repo resize' o per proteggere completamente il volume"
       },
       "exec": {
         "cmdArgument": "Comando da eseguire: tutto ciò che segue -- viene inviato al container così com'è, quindi i flag della CLI (-c, -i, -u, --debug) devono precedere --",
@@ -2143,7 +2143,7 @@
       },
       "expand": {
         "completed": "Espansione completata",
-        "description": "Espande un repository montato online (zero downtime, solo crescita). Aumenta il contenitore LUKS e il filesystem mentre i contenitori continuano a girare. Non può ridurre: usa 'repo resize' per questo (richiede lo smontaggio).",
+        "description": "Espande online un repository montato (zero downtime, solo crescita). Aumenta il volume cifrato e il suo filesystem mentre i container continuano a girare. Non può ridurre: per questo usa 'repo resize' (richiede lo smontaggio)",
         "descriptionShort": "Espande un repository montato online (zero downtime, solo crescita)",
         "failed": "Espansione non riuscita",
         "sizeOption": "Nuova dimensione del repository (es. 10G, 100G, 1T)",
@@ -2153,8 +2153,8 @@
         "alreadyExists": "Il repository \"{{name}}\" esiste già nella configurazione",
         "checkpointOption": "Crea un checkpoint CRIU sulla sorgente prima del fork (cattura lo stato in memoria dei processi per il ripristino sul fork)",
         "completed": "Fork creato. Distribuiscilo: repo up {{repository}}. Per copiarlo su un altro macchinario: repo push {{repository}} --to <destinazione>, poi avvia l'artefatto lì con backup restore {{repository}} --as {{repository}} -m <destinazione> --up",
-        "description": "Crea un fork CoW (Copy-on-Write) di un repository. IL FORK È QUASI ISTANTANEO E A TEMPO COSTANTE indipendentemente dalla dimensione del repo: il reflink BTRFS clona l'immagine sottostante, quindi un repo da 100 GB e uno da 1 GB vengono forked nello stesso tempo (~secondi). Il fork ottiene un NUOVO GUID, networkId, intervallo IP e dominio di auto-route ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) ed è una copia completamente indipendente. Il fork online è supportato: il genitore può rimanere in esecuzione. Il fork eredita automaticamente le credenziali di cifratura del genitore. Usa --checkpoint per catturare lo stato del processo CRIU prima del fork: il fork si ripristina automaticamente al primo 'repo up' (stato in memoria preservato). FORK SU MACCHINARIO DIVERSO: fai prima il fork in locale, poi trasferisci: (1) rdc repo fork <parent-ref> --tag <nome>, (2) rdc repo push <fork-ref> --to <macchina-destinazione>, (3) rdc backup restore <fork-ref> --as <nome-fork> -m <macchina-destinazione> --up. AVVISO: NON usare \"repo push\" da solo per il fork: crea una copia grezza con lo STESSO GUID (non un fork indipendente). Esegui sempre prima il fork per ottenere una nuova identità. Le auto-route usano il nome del repo, quindi ogni fork ottiene un dominio univoco automaticamente.",
-        "descriptionShort": "Fork CoW quasi istantaneo di un repository (nuovo GUID, networkId, intervallo IP)",
+        "description": "Crea un fork istantaneo di un repository. IL FORK È QUASI ISTANTANEO E A TEMPO COSTANTE indipendentemente dalla dimensione del repo: un repo da 100 GB e uno da 1 GB vengono forkati nello stesso tempo (~secondi). Il fork ottiene un NUOVO GUID, una propria rete isolata e un proprio dominio di auto-route ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) ed è una copia completamente indipendente. Il fork online è supportato: il padre può rimanere in esecuzione. Il fork eredita automaticamente le credenziali di cifratura del padre. Usa --checkpoint per catturare lo stato dei processi CRIU prima del fork: il fork si ripristina automaticamente al primo 'repo up' (stato in memoria preservato). FORK SU UN'ALTRA MACCHINA: fai prima il fork in locale, poi trasferisci: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. AVVISO: NON usare \"repo push\" da solo per il fork: crea una copia grezza con lo STESSO GUID (non un fork indipendente). Esegui sempre prima il fork per ottenere una nuova identità. Le auto-route usano il nome del repo, quindi ogni fork ottiene automaticamente un dominio univoco.",
+        "descriptionShort": "Fork quasi istantaneo di un repository (nuovo GUID, rete e dominio propri)",
         "detachedHint": "I servizi continuano ad avviarsi in background. Controlla lo stato con: rdc machine status {{machine}} --containers",
         "detachOption": "Con --up: ritorna appena i container sono avviati; gli healthcheck proseguono in background (ideale per fork usa e getta)",
         "examples": {
@@ -2173,7 +2173,7 @@
         "tagReservedLatest": "repo fork: il tag \"latest\" è riservato al repository principale (produzione). Scegli un --tag diverso (es. \"test\", \"staging\", \"<feature>\")",
         "upOption": "Monta e avvia i servizi dopo il fork (fork + mount + up in un unico comando)",
         "readOnlyOption": "Esegue i container del fork su una vista in sola lettura dei suoi dati",
-        "writableOption": "Con --read-only: un percorso relativo al punto di mount del repository, o volume:<name>, in cui i container possono scrivere tramite un overlay tmpfs scartato all'arresto del daemon del fork (ripetibile)",
+        "writableOption": "Con --read-only: un percorso relativo al punto di mount del repository, o volume:<name>, in cui i container possono scrivere temporaneamente; le scritture vengono scartate quando il fork si ferma (ripetibile)",
         "immutableReadOnlyConflict": "--immutable e --read-only non si possono combinare: un fork immutabile non viene mai montato, quindi non ha container da eseguire in sola lettura",
         "writableNeedsReadOnly": "--writable richiede --read-only"
       },
@@ -2226,7 +2226,7 @@
       "merge": {
         "baseOption": "GUID del commit antenato comune per un merge a tre vie (usato con --resolve). Predefinito il padre del commit di origine o il commit attuale della destinazione.",
         "completed": "Merge di {{source}} in {{target}} completato",
-        "description": "Esegue il merge di un commit o fork di origine in un fork di lavoro di destinazione. La destinazione attiva non viene mai modificata sul posto: il risultato viene costruito in un clone reflink e sostituito atomicamente. Una destinazione montata o in esecuzione viene rifiutata a meno che non si usi --force, che la mette prima in quiescenza in modo pulito. Senza --resolve si tratta di un take-theirs sull'intera immagine (la destinazione diventa l'origine); con --resolve ours|theirs si tratta di un merge a tre vie per singolo file rispetto all'antenato comune, prendendo le modifiche uniche di ciascun lato e risolvendo i conflitti bilaterali in base al flag.",
+        "description": "Esegue il merge di un commit o fork di origine in un fork di lavoro di destinazione. La destinazione attiva non viene mai modificata sul posto: il risultato viene costruito in una copia separata e sostituito atomicamente. Una destinazione montata o in esecuzione viene rifiutata a meno che non si usi --force, che la mette prima in quiescenza in modo pulito. Senza --resolve si tratta di un take-theirs sull'intera immagine (la destinazione diventa l'origine); con --resolve ours|theirs si tratta di un merge a tre vie per singolo file rispetto all'antenato comune, prendendo le modifiche uniche di ciascun lato e risolvendo i conflitti bilaterali in base al flag.",
         "descriptionShort": "Merge sicuro per il ciclo di vita di un commit/fork in un fork di lavoro",
         "failed": "Merge non riuscito",
         "forceOption": "Mette prima in quiescenza una destinazione montata/in esecuzione, poi esegue il merge (non modifica mai un mount attivo)",
@@ -2332,7 +2332,7 @@
         "completed": "Takeover completato. Il repo grand ha ora i dati del fork.",
         "configSaveFailed": "La promozione di \"{{fork}}\" in \"{{grand}}\" è terminata su \"{{machine}}\", ma non è stato possibile salvare la configurazione: {{reason}}. Non rieseguire promote: scambierebbe di nuovo i dati. Non si perde nulla. Per sistemare la configurazione, rinomina la voce \"{{fork}}\" in repositories in \"{{backup}}\" nel file di configurazione (se esistono entrambe, elimina \"{{fork}}\").",
         "confirm": "Promuovere \"{{fork}}\" in produzione come \"{{grand}}\"? I dati di produzione attuali vengono preservati come fork di backup.",
-        "description": "Sostituisce i dati del repo grand con i dati di un fork. Il grand conserva la propria identità (GUID, networkId, domini, autostart, catena di backup) ma acquisisce i dati aggiornati del fork. I vecchi dati di produzione vengono conservati come fork di backup. Usalo per: testare un aggiornamento sul fork, verificarlo, poi eseguire il takeover in produzione.",
+        "description": "Rende un fork convalidato il repository di produzione con il nome del padre. Il padre conserva la propria identità (GUID, rete, domini, autostart, catena di backup) e riceve i dati del fork; i vecchi dati di produzione vengono conservati come fork di backup. Usalo per testare un aggiornamento su un fork, verificarlo e poi promuoverlo. Indica esplicitamente <name>:<tag> per il fork; un riferimento semplice risolve al padre e viene rifiutato con \"not a fork\". Promote non scarica mai byte: per questo usa 'repo push' o 'backup restore'.",
         "descriptionShort": "Sostituisce i dati di produzione con i dati del fork",
         "examples": {
           "basic": "Promuovi un fork a repository principale.",
@@ -2350,7 +2350,7 @@
         "applyOption": "Recupera spazio; senza questa opzione l'esecuzione si limita al rapporto",
         "offlineOption": "Ferma il demone Docker del repository e mette in quarantena le directory orfane (richiede --apply)",
         "allImagesOption": "Rimuovi anche le immagini con tag che nessun container usa",
-        "noTrimOption": "Salta fstrim dopo il recupero",
+        "noTrimOption": "Non restituire al pool lo spazio liberato dopo l'applicazione",
         "offlineNeedsApply": "--offline richiede --apply",
         "applyNeedsRef": "--apply richiede un rif di repository; l'esame con -m è una simulazione",
         "offlineNeedsYes": "--offline ferma il demone Docker del repository; un agente deve passare -y per confermare",
@@ -2423,7 +2423,7 @@
       },
       "refMachineConflict": "Un riferimento di repository determina da sé la propria macchina. Usa -m/--machine solo per la forma a livello di macchina: repo {{verb}} --all -m <machine>.",
       "replicate": {
-        "description": "Crea N repliche di lettura di un repository in pochi secondi, indipendentemente dalla dimensione del database. Esegue UN SOLO snapshot del datastore, poi effettua N fork-attach a tempo costante (copy-on-write, scritture locali usa-e-getta) distribuiti sui nodi del cluster, e applica un overlay generato: un PersistentVolume fissato per ogni replica, uno StatefulSet e due Service ({repo}-rw verso il primario, {repo}-ro verso le repliche). Le repliche sono copie PUNTUALI (point-in-time): nessuno stream di replica, nessuna coerenza read-your-writes; ogni replica esegue un passaggio di crash-recovery prima di servire traffico. Aggiornale con 'repo replicate refresh'. I set di repliche sono stato gestito: consulta 'repo replicate status' e rimuovili con 'repo replicate remove'.",
+        "description": "Crea N repliche di lettura di un repository in pochi secondi, indipendentemente dalla dimensione del database. Esegue UN SOLO snapshot del datastore, poi crea N fork a tempo costante (le scritture locali vengono scartate) distribuiti sui nodi del cluster, e applica un overlay generato: un PersistentVolume fissato per ogni replica, uno StatefulSet e due Service ({repo}-rw verso il primario, {repo}-ro verso le repliche). Le repliche sono copie PUNTUALI (point-in-time): nessuno stream di replica, nessuna coerenza read-your-writes; ogni replica esegue un passaggio di crash-recovery prima di servire traffico. Aggiornale con 'repo replicate refresh'. I set di repliche sono stato gestito: consulta 'repo replicate status' e rimuovili con 'repo replicate remove'.",
         "descriptionShort": "Repliche di lettura istantanee da fork del datastore",
         "headlessOption": "Rende headless il Service -ro: il DNS restituisce l'IP di ogni pod replica per il bilanciamento lato driver (le connessioni al database di lunga durata falsano il bilanciamento per connessione di un Service normale)",
         "imageOption": "Immagine del motore eseguita dalle repliche (stesso motore del primario)",
@@ -2455,7 +2455,7 @@
       },
       "secret": {
         "currentOption": "Valore in chiaro precedente (precondizione stile passwd). Obbligatorio per sovrascrittura/rimozione; mutuamente esclusivo con --rotate-secret. Con `-` viene letto da stdin.",
-        "description": "Gestisci i segreti per repo iniettati al momento del deploy. Solo in scrittura: get restituisce solo il digest (mai il testo in chiaro), set/unset richiedono la corrispondenza del digest --current o --rotate-secret. Due modalità di consegna: env (REDIACC_SECRET_<KEY>) e file (tmpfs in /var/run/rediacc/net-<networkId>/secrets/<KEY> tramite compose `secrets:`). I segreti non entrano mai nell'immagine LUKS cifrata; i fork non li ereditano.",
+        "description": "Gestisci i segreti per repo iniettati al momento del deploy. Solo in scrittura: get restituisce solo il digest (mai il testo in chiaro), set/unset richiedono la corrispondenza del digest --current o --rotate-secret. Due modalità di consegna: env (REDIACC_SECRET_<KEY>) e file (un file in memoria consegnato tramite compose `secrets:`). I segreti non vengono mai archiviati nel repository; i fork non ne ereditano nessuno.",
         "descriptionShort": "Gestisci i segreti per repo al momento del deploy (env / file)",
         "get": {
           "description": "Mostra il digest SHA-256 di un segreto. Il valore in chiaro non viene mai restituito by design (solo scrittura). Usa --current su un successivo set/unset per verificare un valore già noto, oppure ruota tramite `set --rotate-secret`.",
@@ -2471,7 +2471,7 @@
           "descriptionShort": "Elenca le chiavi e le modalità dei segreti per repo",
           "empty": "Nessun segreto definito su \"{{repository}}\""
         },
-        "modeOption": "Modalità di consegna: 'env' (visibile nell'env del contenitore, docker inspect) o 'file' (file tmpfs, mai nell'env). Predefinito: file.",
+        "modeOption": "Modalità di consegna: 'env' (visibile nell'env del container, docker inspect) o 'file' (file in memoria, mai nell'env). Predefinito: file.",
         "forkOption": "Criterio di fork per questa chiave: 'none' (un fork non riceve alcun valore, predefinito), 'placeholder' (un fork riceve un valore segnaposto) o 'test-value' (un fork riceve il valore di --test-value).",
         "testValueOption": "Valore che un fork riceve con --fork test-value. Mai il valore del repository padre. Passare `-` per leggerlo da stdin.",
         "rotateOption": "Conferma la rotazione; ignora la precondizione --current (registrata come rotazione). Da usare quando si ruota intenzionalmente senza verificare il valore precedente.",
@@ -2553,7 +2553,7 @@
       },
       "trim": {
         "completed": "Trim completato: {{total}} recuperati",
-        "description": "Recupera spazio del pool del datastore dai repository montati (online, senza interruzioni). I blocchi eliminati nei repository tornano al pool tramite fstrim. Senza un riferimento, vengono trimmati tutti i repository montati su -m più il datastore stesso. fstrim viene saltato per i repository con un backup attivo; la pulizia --docker viene comunque eseguita",
+        "description": "Recupera spazio del pool del datastore dai repository montati (online, senza interruzioni). Restituisce al pool lo spazio liberato dalle eliminazioni all'interno dei repository. Senza un riferimento, esegue il trim di tutti i repository montati su -m più il datastore stesso. I repository con un backup attivo vengono saltati per il recupero dello spazio del pool; la pulizia --docker viene comunque eseguita",
         "descriptionShort": "Restituire al pool lo spazio libero dei repository",
         "dockerOption": "Liberare lo spazio Docker (container fermi, immagini dangling, cache di build); viene eseguito anche durante uno snapshot di backup attivo",
         "dockerVolumesOption": "Eliminare anche i volumi Docker inutilizzati",
@@ -2594,7 +2594,7 @@
         },
         "failed": "Avvio servizi non riuscito",
         "grandOption": "Repository delle credenziali genitore (risolve automaticamente il nome in GUID). Solo per repo che condividono segreti con un genitore.",
-        "noStartOption": "Monta e prepara il repository senza eseguire i suoi passaggi up() (incorpora il comando ritirato 'repo mount'; apertura LUKS e, per i repo su cluster, generazione dei PV).",
+        "noStartOption": "Monta e prepara il repository senza eseguire i suoi passaggi up() (incorpora il comando ritirato 'repo mount'; sblocca il volume cifrato e, per i repo su cluster, prepara i suoi volumi persistenti).",
         "noWaitOption": "Ritorna appena i container sono avviati; gli health check proseguono in background",
         "skipCheckpointOption": "Ignora il ripristino del checkpoint CRIU anche se i dati del checkpoint esistono (forza avvio pulito)",
         "starting": "Avvio dei servizi per \"{{repository}}\" su \"{{machine}}\"...",
@@ -2782,7 +2782,7 @@
       "optionRepo": "Repository in cui gira il server (predefinito: elite)",
       "install": {
         "summary": "Installare il server di account su una macchina",
-        "description": "Installare il server di account self-hosted su una macchina esistente: controllare la macchina, configurare renet se manca, dimensionare l'IA locale in base alla GPU, attendere il DNS, configurare TLS, creare il repository, generarne le chiavi sulla macchina, assegnargli la licenza, avviarlo e creare l'account del proprietario. Ogni valore ha un'opzione; in un terminale i valori mancanti vengono richiesti. Una nuova esecuzione salta i passaggi già completati.",
+        "description": "Installare il server di account self-hosted su una macchina esistente: controllare la macchina, configurare l'agente server di Rediacc se manca, dimensionare l'IA locale in base alla GPU, attendere il DNS, configurare TLS, creare il repository, generarne le chiavi sulla macchina, assegnargli la licenza, avviarlo e creare l'account del proprietario. Ogni valore ha un'opzione; in un terminale i valori mancanti vengono richiesti. Una nuova esecuzione salta i passaggi già completati.",
         "machineArgument": "Macchina configurata su cui installare (oppure registrarne una con --ip e --user)",
         "optionIp": "Indirizzo di un server o dispositivo LAN esistente da registrare per primo",
         "optionUser": "Utente SSH su quella macchina",
@@ -2813,7 +2813,7 @@
         "optionBwsProject": "Copiare anche le chiavi generate in questo progetto di Bitwarden Secrets Manager; senza questa opzione nessuna chiave lascia la macchina",
         "optionRotate": "Con --bws-project, sostituire un valore memorizzato diverso invece di rifiutare",
         "optionYes": "Non chiedere nulla: usare i valori predefiniti e rifiutare un valore mancante",
-        "help": "Passaggi, in ordine (ciascuno viene registrato, quindi una nuova esecuzione salta ciò che è fatto):\n  preflight  sudo -n, architettura, porte 80 e 443, spazio su disco e sfasamento dell'orologio\n  setup      rdc machine setup, quando renet manca\n  ai         dimensiona l'IA locale in base alla GPU NVIDIA della macchina (--ai auto|off|<model>:<quant>); senza GPU resta disattivata, con il motivo stampato\n  dns        mostrare i record A e AAAA, poi attendere che entrambi i domini si risolvano verso la macchina\n  tls        Let's Encrypt, Cloudflare DNS-01 o un certificato esistente\n  repo       creare il repository e applicare il template elite\n  keys       generare tutte le chiavi sulla macchina, nel secrets.env del repository\n  licence    --cert, altrimenti un certificato dell'account registrato con cui si è effettuato l'accesso\n  image      scaricare l'immagine sulla macchina oppure trasferire --image-file\n  up         avviare il server e attendere https://<domain>/health\n  owner      creare l'account del proprietario\n\nUn'installazione richiede un account registrato: accedere con rdc auth login (il piano Gratuito o superiore) prima di eseguirla, oppure passare --cert. La licenza gratuita anonima non può far funzionare un server on-premise, quindi un'installazione senza nessuno dei due viene rifiutata prima di toccare la macchina.\nLa creazione del repository richiede l'accettazione dei Termini di servizio: in un'esecuzione non presidiata passare l'opzione radice --accept-terms (oppure impostare RDC_ACCEPT_TERMS=1).\nUna macchina non ancora registrata si aggiunge con --ip e --user. Una VM cloud viene creata prima con rdc machine provision.\nI record DNS vengono mostrati e mai scritti in una zona del cliente.\nIn un terminale l'installazione termina con un pacchetto di ripristino monouso. Conservarlo in un luogo sicuro: non viene mai registrato nei log né incluso in --output json, e rdc server backup lo mostra di nuovo in seguito.",
+        "help": "Passaggi, in ordine (ciascuno viene registrato, quindi una nuova esecuzione salta ciò che è fatto):\n  preflight  sudo -n, architettura, porte 80 e 443, spazio su disco e sfasamento dell'orologio\n  setup      rdc machine setup, quando manca l'agente server di Rediacc\n  ai         dimensiona l'IA locale in base alla GPU NVIDIA della macchina (--ai auto|off|<model>:<quant>); senza GPU resta disattivata, con il motivo stampato\n  dns        mostrare i record A e AAAA, poi attendere che entrambi i domini si risolvano verso la macchina\n  tls        Let's Encrypt, Cloudflare DNS-01 o un certificato esistente\n  repo       creare il repository e applicare il template elite\n  keys       generare tutte le chiavi sulla macchina, nel secrets.env del repository\n  licence    --cert, altrimenti un certificato dell'account registrato con cui si è effettuato l'accesso\n  image      scaricare l'immagine sulla macchina oppure trasferire --image-file\n  up         avviare il server e attendere https://<domain>/health\n  owner      creare l'account del proprietario\n\nUn'installazione richiede un account registrato: accedere con rdc auth login (il piano Gratuito o superiore) prima di eseguirla, oppure passare --cert. La licenza gratuita anonima non può far funzionare un server on-premise, quindi un'installazione senza nessuno dei due viene rifiutata prima di toccare la macchina.\nLa creazione del repository richiede l'accettazione dei Termini di servizio: in un'esecuzione non presidiata passare l'opzione radice --accept-terms (oppure impostare RDC_ACCEPT_TERMS=1).\nUna macchina non ancora registrata si aggiunge con --ip e --user. Una VM cloud viene creata prima con rdc machine provision.\nI record DNS vengono mostrati e mai scritti in una zona del cliente.\nIn un terminale l'installazione termina con un pacchetto di ripristino monouso. Conservarlo in un luogo sicuro: non viene mai registrato nei log né incluso in --output json, e rdc server backup lo mostra di nuovo in seguito.",
         "step": "Passaggio: {{step}}",
         "skipped": "Passaggio {{step}}: già completato, saltato",
         "done": "Il server di account è in esecuzione su https://{{domain}}",
@@ -2895,7 +2895,7 @@
         "once": "Questo pacchetto di ripristino viene mostrato una sola volta. Conservarlo ora in un luogo sicuro:",
         "owner": "Account del proprietario: {{email}}, prima password: {{password}}",
         "summary": "Creare un bundle di installazione offline",
-        "description": "Creare un bundle offline (immagini, renet, manifest, checksum) per un'installazione air-gapped. Eseguire su una macchina con accesso a Internet.",
+        "description": "Creare un bundle offline (immagini, l'agente server di Rediacc, manifest, checksum) per un'installazione air-gapped. Eseguire su una macchina con accesso a Internet.",
         "optionOut": "Directory in cui scrivere il bundle",
         "optionArch": "Architettura di destinazione della casella",
         "optionTag": "Tag dell'immagine del server da includere nel bundle",
@@ -3079,8 +3079,8 @@
       },
       "run": {
         "completedLocal": "Completato in {{duration}}ms",
-        "description": "ATTENZIONE: comando di basso livello, pensato solo per debug e sperimentazione, non per la produzione. Per l'uso normale ci sono i comandi di livello superiore (repo up, repo down e così via). Esegue una funzione renet grezza su una macchina.",
-        "descriptionShort": "Esegui una funzione renet grezza su una macchina (solo per il debug)",
+        "description": "ATTENZIONE: comando di basso livello, pensato solo per debug e sperimentazione, non per la produzione. Per l'uso normale ci sono i comandi di livello superiore (repo up, repo down e così via). Esegue su una macchina una funzione grezza dell'agente server di Rediacc.",
+        "descriptionShort": "Esegui su una macchina una funzione grezza dell'agente server (solo per il debug)",
         "executingLocal": "Esecuzione di '{{function}}' su {{machine}} in corso...",
         "failedLocal": "Fallito: {{error}}"
       },
@@ -4521,18 +4521,18 @@
       "setupMachine": "Esegui il setup sulla macchina remota"
     },
     "examples": "Esempi:",
-    "keyConcepts": "\nConcetti chiave:\n\n  Architettura\n    • Ogni repository = ambiente Docker isolato (daemon dedicato, intervallo IP di loopback, storage LUKS cifrato)\n    • Usa renet compose (mai docker compose diretto): inietta automaticamente network_mode:host e le etichette rediacc.*\n    • Storage: bind-mount su ${REDIACC_WORKING_DIR}/... (mai volumi Docker con nome, esclusi da fork e backup)\n    • La riscrittura bind eBPF gestisce l'isolamento IP: le applicazioni si collegano a 0.0.0.0 e il kernel riscrive sull'IP di loopback corretto\n\n  Routing\n    • Auto-route (compatibile con i fork): https://{service}.{repo}.{machine}.{baseDomain}\n    • Dominio personalizzato: etichette Traefik (traefik.enable=true), non compatibile con i fork\n    • Etichetta rediacc.service_port per porte diverse da 80. Le route si attivano circa 3 secondi dopo il deploy\n    • HTTPS: certificati wildcard Let's Encrypt automatici tramite Cloudflare DNS-01, che richiede --cf-dns-token configurato con 'rdc machine infra set'. Senza di esso, HTTP funziona ma i certificati HTTPS non vengono forniti\n    • I grand repo ricevono *.{repo}.{machine}.{baseDomain}, forniti automaticamente da Traefik al primo repo up\n    • I fork riutilizzano il certificato wildcard del repo padre (già fornito, nessun impatto sui rate limit)\n\n  Variabili d'ambiente\n    • Shell Rediaccfile: ${SVCNAME_IP}, ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}\n    • All'interno dei container: SERVICE_IP, REDIACC_NETWORK_ID (iniettate automaticamente da renet)\n\n  Fork\n    • rdc repo fork <parent-ref> --tag <tag>: clone CoW istantaneo con nuovo GUID, networkId, intervallo IP e dominio auto-route\n    • Il padre rimane attivo (fork online). Cross-machine: fork in locale, poi rdc repo push <ref> --to <machine>\n    • repo delete archivia la voce di config di un fork (libera il nome e mantiene il GUID recuperabile), ma conserva quella di un repo grand o di uno inviato ad altre macchine (--archive-config la archivia comunque)",
+    "keyConcepts": "\nConcetti chiave:\n\n  Architettura\n    • Ogni repository = ambiente Docker isolato (daemon Docker dedicato, rete isolata dedicata, storage cifrato)\n    • Usa renet compose (mai docker compose diretto): aggiunge la rete e le etichette rediacc.*\n    • Storage: bind-mount su ${REDIACC_WORKING_DIR}/... (mai volumi Docker con nome, esclusi da fork e backup)\n    • L'isolamento di rete è automatico: le applicazioni possono collegarsi a 0.0.0.0\n\n  Routing\n    • Auto-route (compatibile con i fork): https://{service}.{repo}.{machine}.{baseDomain}\n    • Dominio personalizzato: etichette Traefik (traefik.enable=true), non compatibile con i fork\n    • Etichetta rediacc.service_port per porte diverse da 80. Le route si attivano circa 3 secondi dopo il deploy\n    • HTTPS: certificati wildcard Let's Encrypt automatici tramite Cloudflare DNS-01, che richiede --cf-dns-token configurato con 'rdc machine infra set'. Senza di esso, HTTP funziona ma i certificati HTTPS non vengono forniti\n    • I grand repo ricevono *.{repo}.{machine}.{baseDomain}, forniti automaticamente da Traefik al primo repo up\n    • I fork riutilizzano il certificato wildcard del repo padre (già fornito, nessun impatto sui rate limit)\n\n  Variabili d'ambiente\n    • Shell Rediaccfile: ${SVCNAME_IP}, ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}\n    • All'interno dei container: SERVICE_IP, REDIACC_NETWORK_ID (iniettate automaticamente)\n\n  Fork\n    • rdc repo fork <parent-ref> --tag <tag>: clone istantaneo con nuovo GUID, rete propria e dominio auto-route\n    • Il padre rimane attivo (fork online). Cross-machine: fork in locale, poi rdc repo push <ref> --to <machine>\n    • repo delete archivia la voce di config di un fork (libera il nome e mantiene il GUID recuperabile), ma conserva quella di un repo grand o di uno inviato ad altre macchine (--archive-config la archivia comunque)",
     "machine": {
       "containers": "Mostra solo lo stato dei container",
       "health": "Controllo di integrità per CI/CD",
-      "keyConcepts": "\nConcetti chiave:\n\n  Filtri di query\n    • rdc machine status <name> restituisce tutte le sezioni per impostazione predefinita\n    • Usa --system, --repositories, --containers, --services, --network, --block-devices per filtrare\n    • L'output JSON arricchisce i container con: repository (nome risolto), domain, autoRoute\n\n  Salute e monitoraggio\n    • machine health esce con: 0=integro, 1=avviso, 2=errore - utile per i gate CI/CD\n    • machine status <name> --containers --health-check esce con 2 se un container non è integro\n    • machine status <name> --services --stability-check esce con 2 se un servizio è in stato failed, restarting o ha più di 3 riavvii\n    • machine prune rimuove gli IP di loopback orfani e le unit systemd dei repo eliminati\n\n  Struttura del datastore (/mnt/rediacc/)\n    • repositories/ - immagini LUKS cifrate (una per GUID di repo)\n    • mounts/ - punti di mount decifrati (accessibili quando il repo è montato)\n    • immovable/ - dati del daemon Docker per ogni repo\n    • Il datastore è un file pool BTRFS sul disco di sistema. Spazio libero effettivo = min(disco libero, datastore libero). Espandi con: rdc datastore resize\n",
+      "keyConcepts": "\nConcetti chiave:\n\n  Filtri di query\n    • rdc machine status <name> restituisce tutte le sezioni per impostazione predefinita\n    • Usa --system, --repositories, --containers, --services, --network, --block-devices per filtrare\n    • L'output JSON arricchisce i container con: repository (nome risolto), domain, autoRoute\n\n  Salute e monitoraggio\n    • machine health esce con: 0=integro, 1=avviso, 2=errore. Utile per i gate CI/CD\n    • machine status <name> --containers --health-check esce con 2 se un container non è integro\n    • machine status <name> --services --stability-check esce con 2 se un servizio è in stato failed, restarting o ha più di 3 riavvii\n    • machine prune rimuove i residui dei repo eliminati\n\n  Datastore\n    • Ogni repository è archiviato cifrato a riposo; sulla macchina è leggibile solo mentre è montato\n    • Spazio libero effettivo = min(disco libero, datastore libero). Espandi con: rdc datastore resize\n\n",
       "query": "Mostra lo stato completo della macchina"
     },
     "repo": {
       "create": "Crea un repo cifrato",
       "down": "Ferma i servizi",
-      "fork": "Fork CoW per i test",
-      "keyConcepts": "\nConcetti chiave:\n\n  Compose e Rediaccfile\n    • renet compose -- up -d (mai docker compose diretto). Il separatore -- è obbligatorio\n    • rdc repo exec <ref> [flag CLI] -- <comando remoto>: tutto ciò che segue -- viene inviato al container così com’è, quindi metti -c/-i/-u/--debug PRIMA di --. Un --debug scritto dopo -- viene passato al comando remoto e non attiva mai l’output di debug della CLI\n    • Il Rediaccfile deve definire le funzioni up() e down(). up() deve: creare directory, generare configurazioni, avviare container\n    • Le ports di compose vengono ignorate (network_mode:host). Usa l'etichetta rediacc.service_port per l'accesso esterno\n    • restart: always/unless-stopped vengono rimossi automaticamente da renet e salvati in .rediacc.json - il watchdog del router recupera automaticamente i servizi fermi\n    • Ogni servizio riceve un IP di loopback. La riscrittura bind eBPF gestisce l'isolamento in modo trasparente, quindi le applicazioni possono collegarsi a 0.0.0.0\n    • Per connettersi ai servizi fratelli usa il loro nome (es. \"db\", \"redis\") - renet inietta tutti i nomi come hostname. Non incorporare mai ${DB_IP} nelle stringhe di connessione salvate nei database - cristallizza l'IP e rompe l'isolamento dei fork (errore di validazione)\n    • I controlli di integrità possono usare localhost. Esempio: [\"CMD\", \"curl\", \"-f\", \"http://localhost:8080/health\"]\n\n  Storage\n    • Bind-mount su ${REDIACC_WORKING_DIR}/data, ${REDIACC_WORKING_DIR}/config, ecc.\n    • Esempio: volumes: ['${REDIACC_WORKING_DIR}/data:/var/lib/postgresql/data']\n    • I volumi Docker con nome sono esclusi da fork e backup\n    • I file di config bind-montati nei container devono essere leggibili da tutti (644) se il container gira con UID non predefinito\n\n  Routing\n    • Auto-route grand repo: https://{service}.{repo}.{machine}.{baseDomain} (certificato wildcard *.{repo}.{machine}.{baseDomain} provisioning automatico da Traefik al primo repo up)\n    • Auto-route fork: https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} (usa il certificato wildcard del repo padre, nessun impatto sui rate limit)\n    • Dominio personalizzato: traefik.enable=true + traefik.http.routers.{name}.rule=Host(`domain.com`)\n    • Forwarding TCP/UDP: rediacc.tcp_ports=5432 / rediacc.udp_ports=53\n    • I domini personalizzati (etichetta rediacc.domain) vengono ignorati sui fork - il dominio appartiene al grand repo\n\n  Ciclo di vita\n    • repo delete pulisce completamente: storage, daemon Docker, IP di loopback, unit systemd\n    • repo down ferma i container ma mantiene il daemon Docker e gli IP (riavvio rapido con repo up)\n    • depends_on con condition: service_healthy gestisce l'ordine di avvio ma non il recupero a runtime\n    • Se un database si ferma normalmente (exit 0), i servizi dipendenti vanno in crash-loop. Soluzione: rdc repo up <repo-ref>\n    • Avvio automatico: rdc repo admin autostart enable <repo-ref> - monta e avvia il repo all'avvio della macchina\n    • I backup pianificati saltano automaticamente i repo fork. Usa rdc repo push <repo-ref> --to <remote> per backup manuali dei fork\n    • rdc repo promote <fork-ref> - sostituisce i dati di produzione con quelli del fork (preserva l'identità). Ripristina con: rdc repo promote <backup-fork-ref>\n\n  Nomi e targeting\n    • Repo grand (produzione): riferiscilo come <repo>, equivalente a <repo>:latest (latest è il tag predefinito). Un riferimento semplice risolve alla chiave di config esatta, altrimenti ricade su <repo>:latest.\n    • Fork: sempre <repo>:<tag> con un tag diverso da latest (es. app:test). up/down/delete/term/sync usano tutti lo stesso <repo>:<tag>.\n    • Quindi `app` punta al GRAND; `app:test` punta a quel FORK. Includi sempre il tag quando agisci su un fork - l'unico caso ambiguo è un fork registrato per errore con il nome semplice/latest.\n    • Gli agenti possono modificare solo i fork; i repo grand sono protetti (l'override è possibile solo via REDIACC_ALLOW_GRAND_REPO, che deve essere impostata dall'operatore prima della sessione). I fork sono l'unità sicura e usa e getta.\n",
+      "fork": "Fork istantaneo per i test",
+      "keyConcepts": "\nConcetti chiave:\n\n  Compose e Rediaccfile\n    • renet compose -- up -d (mai docker compose diretto). Il separatore -- è obbligatorio\n    • rdc repo exec <ref> [flag CLI] -- <remote cmd>: tutto ciò che segue -- viene inviato al container così com’è, quindi metti -c/-i/-u/--debug PRIMA di --. Un --debug scritto dopo -- viene passato al comando remoto e non attiva mai l’output di debug della CLI\n    • Il Rediaccfile deve definire le funzioni up() e down(). up() deve: creare directory, generare configurazioni, avviare container\n    • Le ports di compose vengono ignorate. Usa l'etichetta rediacc.service_port per l'accesso esterno\n    • restart: always/unless-stopped sono gestiti da Rediacc, che recupera i servizi fermi\n    • Ogni servizio riceve il proprio IP e l'isolamento di rete è automatico, quindi le applicazioni possono collegarsi a 0.0.0.0\n    • Per connettersi ai servizi fratelli usa il loro nome (es. \"db\", \"redis\"), perché tutti i nomi dei servizi si risolvono come hostname. Non incorporare mai ${DB_IP} nelle stringhe di connessione salvate nei database, perché cristallizza l'IP e rompe l'isolamento dei fork (errore di validazione)\n    • I controlli di integrità possono usare localhost. Esempio: [\"CMD\", \"curl\", \"-f\", \"http://localhost:8080/health\"]\n\n  Storage\n    • Bind-mount su ${REDIACC_WORKING_DIR}/data, ${REDIACC_WORKING_DIR}/config, ecc.\n    • Esempio: volumes: ['${REDIACC_WORKING_DIR}/data:/var/lib/postgresql/data']\n    • I volumi Docker con nome sono esclusi da fork e backup\n    • I file di config bind-montati nei container devono essere leggibili da tutti (644) se il container gira con UID non predefinito\n\n  Routing\n    • Auto-route grand repo: https://{service}.{repo}.{machine}.{baseDomain} (certificato wildcard *.{repo}.{machine}.{baseDomain} provisioning automatico da Traefik al primo repo up)\n    • Auto-route fork: https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} (usa il certificato wildcard del repo padre, nessun impatto sui rate limit)\n    • Dominio personalizzato: traefik.enable=true + traefik.http.routers.{name}.rule=Host(`domain.com`)\n    • Forwarding TCP/UDP: rediacc.tcp_ports=5432 / rediacc.udp_ports=53\n    • I domini personalizzati (etichetta rediacc.domain) vengono ignorati sui fork: il dominio appartiene al grand repo\n\n  Ciclo di vita\n    • repo delete pulisce completamente: storage, daemon Docker, rete\n    • repo down ferma i container ma mantiene il daemon Docker e gli IP (riavvio rapido con repo up)\n    • depends_on con condition: service_healthy gestisce l'ordine di avvio ma non il recupero a runtime\n    • Se un database si ferma normalmente (exit 0), i servizi dipendenti vanno in crash-loop. Soluzione: rdc repo up <repo-ref>\n    • Avvio automatico: rdc repo admin autostart enable <repo-ref>, che monta e avvia il repo all'avvio della macchina\n    • I backup pianificati saltano automaticamente i repo fork. Usa rdc repo push <repo-ref> --to <remote> per backup manuali dei fork\n    • rdc repo promote <fork-ref> sostituisce i dati di produzione con quelli del fork (preserva l'identità). Ripristina con: rdc repo promote <backup-fork-ref>\n\n  Nomi e targeting\n    • Repo grand (produzione): riferiscilo come <repo>, equivalente a <repo>:latest (latest è il tag predefinito). Un riferimento semplice risolve alla chiave di config esatta, altrimenti ricade su <repo>:latest.\n    • Fork: sempre <repo>:<tag> con un tag diverso da latest (es. app:test). up/down/delete/term/sync usano tutti lo stesso <repo>:<tag>.\n    • Quindi `app` punta al GRAND; `app:test` punta a quel FORK. Includi sempre il tag quando agisci su un fork. L'unico caso ambiguo è un fork registrato per errore con il nome semplice/latest.\n    • Gli agenti possono modificare solo i fork; i repo grand sono protetti (l'override è possibile solo via REDIACC_ALLOW_GRAND_REPO, che deve essere impostata dall'operatore prima della sessione). I fork sono l'unità sicura e usa e getta.\n",
       "up": "Deploy con mount automatico"
     },
     "sync": {
@@ -4650,7 +4650,7 @@
     "queryNetwork": "Includi solo le interfacce di rete",
     "queryRepositories": "Includi solo i repository",
     "queryServices": "Includi solo i servizi",
-    "queryStorageHealth": "Mostra la frammentazione BTRFS e i risparmi di reflink per ogni repository",
+    "queryStorageHealth": "Mostra lo spazio che i fork risparmiano condividendo i dati e (a titolo informativo) la frammentazione dell'immagine per ogni repository",
     "queryStrict": "Esci con codice non zero (codice 2) se un container ha superato la soglia di deriva di integrità",
     "querySyncCerts": "Scarica anche la cache dei certificati ACME dalla macchina dopo la query",
     "querySystem": "Includi solo le informazioni di sistema",
@@ -4658,7 +4658,7 @@
     "remoteFile": "Percorso del file remoto nel repository (alternativa a --remote per trasferimenti di singoli file)",
     "remoteFileUpload": "Percorso del singolo file remoto (relativo alla radice del repo) in cui caricare. Incompatibile con --remote.",
     "remotePath": "Percorso della sottodirectory remota nel repository",
-    "renetPath": "Percorso del binario renet (predefinito: renet nel PATH)",
+    "renetPath": "Percorso del binario dell'agente server di Rediacc (predefinito: renet nel PATH)",
     "repoRef": "Riferimento di repository: nome, oppure nome:tag, opzionalmente con @macchina (es. shop oppure shop:test)",
     "resetHome": "Reimposta l'overlay home per-repo per un avvio pulito",
     "searchInField": "Cerca nel campo {{field}}",

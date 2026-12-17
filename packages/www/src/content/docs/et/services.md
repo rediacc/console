@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: et
-sourceHash: "9d332f2d36253543"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f40d575c4e96116c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Teenused
@@ -55,9 +55,9 @@ Kasuta `renet compose --` mitte `docker compose`: see rakendab hostivõrgu, mä�
 |---|---|
 | `REDIACC_WORKING_DIR` | Hoidla haakepunkti tee |
 | `REDIACC_REPOSITORY` | Hoidla GUID |
-| `REDIACC_NETWORK_ID` | Võrgu ID |
+| `REDIACC_NETWORK_ID` | Hoidla eraldatud keskkonna identifikaator |
 | `DOCKER_HOST` | Hoidla enda Dockeri deemon |
-| `{SERVICE}_IP` | Loopback-IP teenuse kohta, näiteks `POSTGRES_IP` |
+| `{SERVICE}_IP` | Iga teenuse aadress, näiteks `POSTGRES_IP` |
 
 Tervis, parandus, ajalõpud ja seiskamiskäitumine on lehel [Rediaccfile'i elutsükkel](/et/docs/services-lifecycle).
 
@@ -75,7 +75,7 @@ rdc repo down my-app
 | `--no-start` | `up` | Haagi ja valmista ette ilma `up()` käivitamata |
 | `--no-wait` | `up` | Tagasta, kui konteinerid on käivitunud. Tervisekontrollid lõpevad taustal |
 | `--unmount` | `down` | Peata ka Dockeri deemon ja haagi hoidla lahti |
-| `--skip-router-restart` | mõlemad | Ära taaskäivita marsruutimisserverit |
+| `--skip-router-restart` | mõlemad | Ära värskenda proksi marsruute |
 
 Pärast `up()` sondeeritakse iga HTTP-teenust, kuni see ühendusi vastu võtab, nii et esimene päring ei puutu kokku proksi 502-ga. Sond loobub 15 sekundi pärast ja `--no-wait` jätab selle vahele.
 
@@ -103,4 +103,4 @@ Hoia päris mandaadid compose-failidest ja hoidla `.env` failidest väljas, sest
 - [Õigused ja võimekused](/et/docs/services-privileges)
 - [Teenuste võrgundus](/et/docs/services-networking)
 - [Automaatkäivitus alglaadimisel](/et/docs/services-autostart)
-- [Võrgundus](/et/docs/networking) ja [rdc vs renet](/et/docs/rdc-vs-renet)
+- [Võrgundus](/et/docs/networking) ja [CLI ja serveriagent](/et/docs/rdc-vs-renet)

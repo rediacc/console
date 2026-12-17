@@ -1,6 +1,6 @@
 ---
 title: "Git 방식 브랜칭"
-description: "쓰기 시 복사 포크를 Git 커밋처럼 다룹니다. 포크를 불변 커밋으로 고정하고, 브랜치에 이름을 붙이고, 커밋을 쓰기 가능한 포크로 체크아웃하고, 이력을 따라갑니다."
+description: "포크를 Git 커밋처럼 다룹니다. 포크를 불변 커밋으로 고정하고, 브랜치에 이름을 붙이고, 커밋을 쓰기 가능한 포크로 체크아웃하고, 이력을 따라갑니다."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 41
 language: ko
-sourceHash: "86a575ff11f050a7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "d2c791b3a7fdba66"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Git 방식 브랜칭
 
-Rediacc는 쓰기 시 복사 포크를 Git과 같은 이력으로 바꿉니다. **커밋**은 마운트를 거부하는, 바이트가 고정된 포크입니다. **브랜치**는 커밋을 가리키는 이름입니다. `rdc repo checkout`은 커밋을 다시 쓰기 가능한 포크로 바꾸고, `rdc repo merge`는 두 이력 갈래를 합칩니다.
+Rediacc는 즉시 만들어지는 포크를 Git과 같은 이력으로 바꿉니다. **커밋**은 마운트를 거부하는, 바이트가 고정된 포크입니다. **브랜치**는 커밋을 가리키는 이름입니다. `rdc repo checkout`은 커밋을 다시 쓰기 가능한 포크로 바꾸고, `rdc repo merge`는 두 이력 갈래를 합칩니다.
 
 커밋은 머신이 보관합니다. 브랜치 이름, `HEAD`, reflog는 로컬 CLI 구성이 보관하며, Git이 객체와 ref를 나누는 방식과 같습니다.
 

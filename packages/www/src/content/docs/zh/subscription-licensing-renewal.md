@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: zh
-sourceHash: "035179eb3f99ad57"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "211091fb9ee3fb61"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 机器上的许可证续期
@@ -19,7 +19,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 每份许可证都记录了为其签名的账户服务器的地址。机器向该服务器出示其已安装的许可证，服务器验证自己的签名，并返回一份有效期全新的许可证。机器安装并重新验证它。为两个账户服务器服务的机器会分别向每个服务器续期。在虚拟机迁移之后，续期还会把许可证重新绑定到机器上。
 
-每次计划备份都会先尝试续期。这次尝试是尽力而为的，所以拒绝、网络问题或较旧的 Renet Agent 都不会阻止备份本身。也可以在机器上手动运行续期：
+每次计划备份都会先尝试续期。这次尝试是尽力而为的，所以拒绝、网络问题或较旧的 Rediacc 代理都不会阻止备份本身。也可以在机器上手动运行续期：
 
 ```bash
 sudo renet license renew

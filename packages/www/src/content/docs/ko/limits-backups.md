@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: ko
-sourceHash: "3e97bdee827dc681"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "9dd1faa85628468d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 백업 한도와 할당량
@@ -22,7 +22,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 |---|---|
 | 리포지토리당 스냅샷 수 | 스토리지 할당량 외에는 제한 없음. 모든 스냅샷은 독립적으로 복원됨 |
 | 한 리포지토리의 동시 스냅샷 | 1. 두 번째 실행은 대기열에 넣지 않고 건너뜀. 나중에 다시 실행하세요 |
-| 동시 콜드 스냅샷 | 데이터스토어당 1. 두 번째 `renet backup snapshot --cold`는 즉시 거부되며 아무것도 멈추지 않음 |
+| 동시 콜드 스냅샷 | 데이터스토어당 1. 두 번째 `rdc backup snapshot --cold`는 즉시 거부되며 아무것도 멈추지 않음 |
 | 백업 빈도 | 최소 간격 없음. `rdc backup strategy set <name> --bwlimit "6M"`으로 업로드 속도 제한 |
 | 머신 간 백업 | 지원됨. 대상에 충분한 데이터스토어 공간이 필요 |
 

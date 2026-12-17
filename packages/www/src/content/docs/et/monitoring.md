@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9
 language: et
-sourceHash: "6e2cc43802506a07"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a9d0d8c631051be2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Jälgimine
@@ -21,7 +21,7 @@ CLI teatab masina, selle hoidlate, konteinerite ja teenuste ning kohaliku keskko
 rdc machine health server-1
 ```
 
-Aruanne katab süsteemiressursid, konteinerid, systemd teenused, ketta tervise, hoidla haakimised ja kasutuse, varukoopiad, litsentsid, aegunud renet'i protsessid, hoidla tervise ja proksi sertifikaadid. Igal leiul on kood, raskusaste (`info`, `warning`, `error` või `critical`), subjekt ja üksikasi. Leidudel, millel on ohutu parandus, on ka `fix`.
+Aruanne katab süsteemiressursid, konteinerid, systemd teenused, ketta tervise, hoidla haakimised ja kasutuse, varukoopiad, litsentsid, aegunud Rediacci agendi protsessid, hoidla tervise ja proksi sertifikaadid. Igal leiul on kood, raskusaste (`info`, `warning`, `error` või `critical`), subjekt ja üksikasi. Leidudel, millel on ohutu parandus, on ka `fix`.
 
 | Väljumiskood | Tähendus |
 |---|---|
@@ -71,7 +71,7 @@ Hoidla ilma `health()` kontrollita prindib **no check** ja väljub koodiga `0`; 
 rdc doctor
 ```
 
-`rdc doctor` kontrollib CLI-d, Node.js-i, renet'i, Dockerit, aktiivset konfiguratsiooni, SSH-võtit ja kohalikku virtuaalmasinate tuge. Iga kontroll teatab OK, Warning või Error ning väljumiskood on vastavalt `0`, `1` või `2`. Käivita see esimesena, kui midagi ebaõnnestub.
+`rdc doctor` kontrollib CLI-d, Node.js-i, Rediacci agenti, Dockerit, aktiivset konfiguratsiooni, SSH-võtit ja kohalikku virtuaalmasinate tuge. Iga kontroll teatab OK, Warning või Error ning väljumiskood on vastavalt `0`, `1` või `2`. Käivita see esimesena, kui midagi ebaõnnestub.
 
 ## Teenuse valmisolek juurutuste ajal
 

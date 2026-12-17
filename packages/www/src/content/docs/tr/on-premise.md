@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5
 language: tr
-sourceHash: "b1d1271ff998db6c"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "9b1472ff7a0bea8e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Şirket İçi Kurulum
 
-Rediacc, hesap sunucusunu, web portalını ve CLI dağıtımını müşterinin denetlediği altyapıda çalıştırabilir. `rdc server install`, SSH üzerinden ulaşılabilen bir makinedeki tüm işi üstlenir: makine denetimleri, renet kurulumu, DNS, TLS, anahtar üretimi, lisanslama, başlatma ve sahip hesabı. Kayıtlı bir hesap gerekir (`rdc auth login`). Sunucu bundan sonra kendi lisanslarını planın limitleri içinde yönetir.
+Rediacc, hesap sunucusunu, web portalını ve CLI dağıtımını müşterinin denetlediği altyapıda çalıştırabilir. `rdc server install`, SSH üzerinden ulaşılabilen bir makinedeki tüm işi üstlenir: makine denetimleri, Rediacc ajanı kurulumu, DNS, TLS, anahtar üretimi, lisanslama, başlatma ve sahip hesabı. Kayıtlı bir hesap gerekir (`rdc auth login`). Sunucu bundan sonra kendi lisanslarını planın limitleri içinde yönetir.
 
 Her değerin bir bayrağı vardır. Terminalde eksik bir değer sorulur. `--yes` ile hiçbir şey sorulmaz ve eksik bir değer reddedilir. Her adım kaydedilir; bu yüzden yeniden çalıştırma yapılmış olanı atlar.
 
@@ -64,7 +64,7 @@ Durum; sağlığı, katmanı, sertifikayı ve imajı gösterir. Cihazda alan ad�
 | Bileşen | Komut |
 |---|---|
 | CLI | `rdc update` |
-| Makinedeki renet | `rdc machine setup <machine>` |
+| Makinedeki Rediacc ajanı | `rdc machine setup <machine>` |
 | Sunucu imajı ve şablonu | `rdc server upgrade <domain>` |
 
 `rdc server upgrade`, depoyu bir geri alma noktası olarak fork'lar, yeni imajı yerleştirir, yerleşik şablon daha yeniyse yeniden uygular ve yeniden başlatır. Kurulum gibi `--image`, `--image-file` ve `--local-image` kabul eder.

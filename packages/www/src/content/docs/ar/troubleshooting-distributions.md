@@ -1,14 +1,14 @@
 ---
 title: "استكشاف الأخطاء: التوزيعات"
-description: عالج حالات رفض SELinux وAppArmor وأخطاء مدير الحزم ووحدة btrfs المفقودة على أنظمة تشغيل الخوادم المدعومة.
+description: عالج حالات رفض SELinux وAppArmor وأخطاء مدير الحزم ووحدة النواة المفقودة على أنظمة تشغيل الخوادم المدعومة.
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.1
 language: ar
-sourceHash: "26191e73191bd3e8"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "5316d00ba4ff2e70"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # استكشاف الأخطاء: التوزيعات
@@ -52,7 +52,7 @@ sudo aa-status
 Module btrfs not found
 ```
 
-تُشحن نواة RHEL 10 الأصلية بدون btrfs، وهذا قرار توزيعة لا خطأ من Rediacc. استخدم Oracle Linux 10 بدلاً من ذلك: تحتفظ نواته الافتراضية Unbreakable Enterprise Kernel بـ btrfs. راجع [المتطلبات](/ar/docs/requirements).
+تُشحن نواة RHEL 10 الأصلية بدون هذه الوحدة، وهذا قرار توزيعة لا خطأ من Rediacc. استخدم Oracle Linux 10 بدلاً من ذلك: تتضمنها نواته الافتراضية Unbreakable Enterprise Kernel. راجع [المتطلبات](/ar/docs/requirements).
 
 ## ذات صلة
 

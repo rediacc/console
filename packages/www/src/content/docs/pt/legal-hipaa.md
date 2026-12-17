@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: pt
-sourceHash: "a2529e689af45c6a"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "a1ff1efe4a4013c1"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 A Health Insurance Portability and Accountability Act (HIPAA) define as normas dos EUA para a proteção das informações de saúde dos pacientes (PHI) detidas por entidades abrangidas e pelos seus associados comerciais. Texto integral: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -22,8 +22,8 @@ O Rediacc fornece salvaguardas técnicas. A conformidade com a HIPAA exige tamb�
 |-------------|-----------|--------------------|
 | Controlo de acesso | 45 CFR 164.312(a) | Autenticação por chave SSH, tokens de API com âmbito e associação a IP, isolamento entre repositórios. |
 | Controlos de auditoria | 45 CFR 164.312(b) | O registo de auditoria abrange a autenticação, os tokens de API, o armazenamento de configuração, o licenciamento e as operações de máquinas, com revisão por utilizador e por equipa e exportação JSON. |
-| Integridade | 45 CFR 164.312(c) | Os forks guardam uma cópia dos dados originais antes de uma alteração. O `rdc repo admin validate` verifica o contentor LUKS, o sistema de ficheiros e a configuração. |
-| Encriptação | 45 CFR 164.312(a)(2)(iv) | Encriptação LUKS2 em cada volume de repositório. O armazenamento de configuração é encriptado no cliente. |
+| Integridade | 45 CFR 164.312(c) | Os forks guardam uma cópia dos dados originais antes de uma alteração. O `rdc repo admin validate` verifica o repositório encriptado, o seu sistema de ficheiros e a sua configuração. |
+| Encriptação | 45 CFR 164.312(a)(2)(iv) | Cada repositório é encriptado em repouso com a sua própria chave. O armazenamento de configuração é encriptado no cliente. |
 | Segurança da transmissão | 45 CFR 164.312(e) | As operações remotas correm por SSH, e os backups transferem volumes encriptados. |
 
 ## Salvaguardas administrativas e físicas

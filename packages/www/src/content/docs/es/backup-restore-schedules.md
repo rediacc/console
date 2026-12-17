@@ -1,6 +1,6 @@
 ---
 title: Copias de seguridad programadas
-description: Define estrategias de copia de seguridad con nombre, vincúlalas a máquinas, despliégalas como temporizadores de systemd y ejecuta, inspecciona o cancela copias.
+description: Define estrategias de copia de seguridad con nombre, vincúlalas a máquinas, despliégalas como programaciones en la máquina y ejecuta, inspecciona o cancela copias.
 category: Guides
 tags:
   - backup
@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: es
-sourceHash: "e5e57c07c3643517"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "424c7db8ece886f9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Copias de seguridad programadas
 
-Una estrategia es una programación con nombre, con un modo de copia, un límite de ancho de banda opcional, filtros de repositorios y una política de retención. Las estrategias se vinculan a máquinas, y un despliegue convierte las vinculadas en temporizadores de systemd en la máquina.
+Una estrategia es una programación con nombre, con un modo de copia, un límite de ancho de banda opcional, filtros de repositorios y una política de retención. Las estrategias se vinculan a máquinas, y un despliegue convierte las vinculadas en temporizadores programados en la máquina.
 
 Una configuración habitual es una estrategia en caliente cada hora para todos los repositorios, más una semanal en frío para los repositorios que necesitan [instantáneas coherentes con la aplicación](/es/docs/backup-restore-cold). Las celdas compartidas se guardan una sola vez.
 
@@ -48,7 +48,7 @@ Una estrategia que no está vinculada a ninguna máquina nunca se despliega. Vin
 2. Vista previa: `rdc backup schedule -m server-1 --dry-run`. Lista cada estrategia como `created`, `updated`, `unchanged` o `removed`.
 3. Despliega: `rdc backup schedule -m server-1`. Vuelve a ejecutarlo tras cada cambio de estrategia o de vinculación.
 
-El despliegue solo toca las unidades cuyo contenido cambió, así que repetirlo no hace nada. Si hay una copia en ejecución para una estrategia que va a cambiar, el despliegue se detiene con una sugerencia de cancelarla o de pasar `--force`, que aplica el cambio en el siguiente ciclo sin matar la ejecución. `--reset-failed` borra el estado de fallo de systemd tras un despliegue correcto, y está desactivado por defecto para que los fallos anteriores sigan siendo visibles para las alertas.
+El despliegue solo toca las programaciones cuyo contenido cambió, así que repetirlo no hace nada. Si hay una copia en ejecución para una estrategia que va a cambiar, el despliegue se detiene con una sugerencia de cancelarla o de pasar `--force`, que aplica el cambio en el siguiente ciclo sin matar la ejecución. `--reset-failed` borra el registro de ejecuciones fallidas anteriores de la máquina tras un despliegue correcto, y está desactivado por defecto para que los fallos anteriores sigan siendo visibles para las alertas.
 
 ## Ejecutar, inspeccionar y cancelar
 

@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 9
 language: es
-sourceHash: "8ac1a7987a44db74"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "bb3fdb758215a1a5"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Herramientas
@@ -104,6 +104,6 @@ El servidor del editor se instala una sola vez en la máquina y se ejecuta dentr
 ## Relacionado
 
 - [Repositorios](/es/docs/repositories)
-- [rdc frente a renet](/es/docs/rdc-vs-renet)
+- [La CLI y el agente de servidor](/es/docs/rdc-vs-renet)
 - [Hoja de referencia](/es/docs/rdc-cheat-sheet)
 - [Solución de problemas](/es/docs/troubleshooting)

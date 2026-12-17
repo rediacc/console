@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: et
-sourceHash: "d4e7987279ca0731"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "ca091fde68276390"
+sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 ---
 
 Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pakub kõiki tööriistu peale ainult kohalike ja kohalik server pakub kõiki. Hävitav tööriist muudab või kustutab andmeid ning grand-hoidla puhul palub esmalt inimeselt kinnitust. Kirjutuskaitstud luba peidab hävitavad tööriistad täielikult.
@@ -36,25 +36,25 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `backup_immutability_show` | ei | Näitab kehtivat edasilükatud kustutamise akent |
 | `backup_list` | ei | Loetleb masina varukoopia artefaktid. |
 | `backup_manifests` | ei | Loetleb serveris salvestatud varukoopia hetktõmmiste manifestid |
-| `backup_reconcile` | jah | Lähtestab hoidla salvestatud baitide pearaamatu selle peale, mida hoidla tegelikult hoiab (ei kustuta kunagi tükki) |
-| `backup_repair` | jah | Laeb masina ankrust uuesti üles tükid, mille hoidla kaotas või mida hoitakse valena |
+| `backup_reconcile` | jah | Lähtestab hoidla salvestatud baitide pearaamatu selle peale, mida varukoopiahoidla hoiab (ei kustuta kunagi varukoopia andmeid) |
+| `backup_repair` | jah | Laeb selle masina koopiast uuesti üles varukoopia andmed, mille varukoopiahoidla kaotas või mida hoitakse valena |
 | `backup_restore` | jah | Muudab varukoopia artefakti töötavaks hoidlaks. |
 | `backup_retention` | ei | Näitab hetktõmmiste säilituspoliitikat, mida server jõustab. |
 | `backup_retention_preview` | ei | Näitab, milliseid hetktõmmiseid järgmine pühkimine kustutaks ja kui palju ruumi see vabastaks. |
 | `backup_run` | ei | Käivitab varukoopia kohe. |
-| `backup_snapshot` | ei | Laeb üles tükihoidla hetktõmmise: esmalt täielik inventar, hiljem muutunud lahtrid. |
+| `backup_snapshot` | ei | Laeb üles varukoopia hetktõmmise: esimesel korral kõik, edaspidi ainult muutunu. |
 | `backup_status` | ei | Näitab varukoopia olekut ja taimeri olekut kaugmasinas. |
 | `backup_strategy_list` | ei | Loetleb kõik varundusstrateegiad |
 | `backup_strategy_show` | ei | Näitab varundusstrateegia üksikasju |
 | `backup_toc-key_sync` | jah | Paigaldab hoidla loendivõtme selle masinasse või asendab teise |
 | `backup_undelete` | ei | Tühistab edasilükatud hetktõmmise kustutamise enne selle jõustumist |
 | `backup_usage` | ei | Näitab varukoopia salvestuskvooti, salvestatud baite ja hoidlapõhist kasutust |
-| `backup_verify` | ei | Kontrollib hoidla varukoopia ankrut tükihoidla vastu. |
+| `backup_verify` | ei | Kontrollib hoidla varukoopia ankrut varukoopiahoidla vastu. |
 | `cluster_snapshot_list` | ei | Loetleb klastri rühmahetktõmmised. |
 | `cluster_status` | ei | Loetleb kõik klastrid või näitab klastri nime andmisel selle klastri täielikku konfiguratsiooni. |
 | `config_access_list` | ei | Loetleb konfiguratsiooni ligipääsuvõtmed |
 | `config_prune` | jah | Eemaldab surnud kaalu kohalikust konfiguratsioonifailist ~/.config/rediacc/&lt;config&gt;.json. |
-| `config_reconcile` | ei | Ehitab kohaliku oleku ämbri uuesti masina tõe põhjal (renet list all). |
+| `config_reconcile` | ei | Ehitab kohaliku oleku ämbri uuesti selle põhjal, mida masin teatab. |
 | `config_show` | ei | Näitab praeguse konfiguratsiooni üksikasju |
 | `datastore_list` | ei | Loetleb nimega andmehoidlad, kuhu need on kinnitatud ja mida need hoiavad. |
 | `datastore_snapshot_list` | ei | Loetleb andmehoidla hetktõmmised. |
@@ -86,25 +86,25 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `machine_prune` | jah | Eemaldab masinast orvuks jäänud andmehoidla ressursid ja aegunud hetktõmmised. |
 | `machine_remove` | jah | Eemaldab masina konfiguratsioonist. |
 | `machine_repos` | ei | Loetleb masina juurutatud hoidlad. |
-| `machine_restart-services` | jah | Viib renet'i deemonid, mis veel asendatud binaarfailiga töötavad, paigaldatule, ühe üksuse kaupa, igaüks kinnitatud aktiivseks uuel binaarfailil enne järgmist. |
+| `machine_restart-services` | jah | Taaskäivitab masinas Rediacci teenused, mis veel asendatud versiooniga töötavad, ükshaaval, kinnitades enne järgmist, et igaüks töötab uue versiooniga. |
 | `machine_scan-keys` | ei | Salvestab masina SSH hostivõtmed kohalikku konfiguratsiooni. |
-| `machine_services` | ei | Loetleb masinas rediacc'i hallatavad systemd teenused (nimi, olek, alamolek, taaskäivituste arv, mälu, hoidla nimeks lahendatud ja originaal väljal repository_guid) |
-| `machine_setup` | ei | Lõpetab masina sisseseadmise: paigaldab renet'i ja valmistab selle hoidlaid majutama. |
+| `machine_services` | ei | Loetleb masinas Rediacci hallatavad teenused (nimi, olek, alamolek, taaskäivituste arv, mälu, hoidla nimeks lahendatud ja originaal väljal repository_guid) |
+| `machine_setup` | ei | Lõpetab masina sisseseadmise: paigaldab Rediacci serveriagendi ja valmistab selle hoidlaid majutama. |
 | `machine_status` | ei | Annab masina ühenduse andmed (ip, kasutaja, port, andmehoidla), süsteemiteabe, konteinerid (hoidla nimeks lahendatud, originaal väljal repository_guid, domeen, autoRoute), teenused (hoidla nimeks lahendatud), hoidlad (nimi GUID-ist lahendatud, originaal väljal guid) ja ressursikasutuse. |
 | `provider_add` | ei | Lisab pilveteenuse pakkuja |
 | `provider_list` | ei | Loetleb masinate loomiseks seadistatud pilveteenuse pakkujad |
 | `provider_remove` | jah | Eemaldab pilveteenuse pakkuja konfiguratsiooni |
 | `repo_admin_fsck` | ei | Valideerib konfiguratsiooni viited (harud/HEAD) masinas olevate objektide vastu; teatab rippuvad viited ja orvusissekanded. |
 | `repo_cat` | ei | Loeb hoidlas oleva faili piiratud akna standardväljundisse (diagnostika läheb stderr'i). |
-| `repo_checkout` | jah | Kloonib reflinkiga muutumatu sissekande (või haru otsa) uude kirjutatavasse töötavasse hargnemisse ja suunab HEAD sellele. |
+| `repo_checkout` | jah | Kloonib muutumatu sissekande (või haru otsa) koheselt uude kirjutatavasse töötavasse hargnemisse ja suunab HEAD sellele. |
 | `repo_commit` | jah | Külmutab haagitud töötava hargnemise uueks muutumatuks sissekandeks (git-laadne). |
 | `repo_create` | jah | Loob uue hoidla. |
 | `repo_delete` | jah | Kustutab hoidla ja selle andmed. |
-| `repo_diff` | ei | Git-laadne failitaseme erinevus kahe kirjutamisel kopeeriva hargnenud hoidla vahel. |
+| `repo_diff` | ei | Git-laadne failitaseme erinevus kahe hargnenud hoidla vahel. |
 | `repo_down` | jah | Peatab hoidla Dockeri konteinerid (käivitab Rediaccfile'i down). |
 | `repo_exec` | jah | Käivitab käsu hoidla konteineris. |
 | `repo_flows` | ei | Loetleb hoidlale ajaaknas salvestatud võrguvood: aeg, protsess, sihtkoht, väljuvad ja sissetulevad baidid ning sihtkoha ASN ja riik, kui need on teada. |
-| `repo_fork` | jah | Loob hoidlast peaaegu kohese kirjutamisel kopeeriva hargnemise UUE GUID-i ja networkId-ga (täiesti sõltumatu koopia). |
+| `repo_fork` | jah | Loob hoidlast peaaegu kohese hargnemise UUE GUID-i ja oma võrguga (täiesti sõltumatu koopia). |
 | `repo_gc` | jah | Kättesaadavuse prügikoristus: kustutab masinas muutumatud sissekandeobjektid, milleni ükski haru/HEAD ei jõua. |
 | `repo_health` | ei | Käivitab hoidla Rediaccfile'i health() kontrollid ja väljub koodiga 0 (korras), 1 (hoiatus) või 2 (viga). |
 | `repo_list` | ei | Loetleb masina hoidlad. |
@@ -122,7 +122,7 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `repo_secret_list` | ei | Loetleb saladuste võtmed ja režiimid (mitte kunagi väärtusi ega sõrmejälgi). |
 | `repo_status` | ei | Annab hoidla oleku (haakimise olek, Dockeri deemon töötab, konteinerite arv, kettakasutus). |
 | `repo_trim` | ei | Nõuab andmehoidla kogumi ruumi tagasi haagitud hoidlatest (võrgus, ilma seisakuta). |
-| `repo_up` | jah | Juurutab/uuendab hoidla (käivitab Rediaccfile'i up käsuga renet compose, käivitab konteinerid). |
+| `repo_up` | jah | Juurutab/uuendab hoidla (käivitab Rediaccfile'i up() sammud, käivitab konteinerid). |
 
 <!-- <<< translated-table -->
 

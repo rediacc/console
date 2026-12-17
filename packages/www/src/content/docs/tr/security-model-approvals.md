@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: tr
-sourceHash: "61d1dd9c4809cd9f"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "e7edd2c2420a3a13"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma
@@ -34,9 +34,9 @@ Kilit açabildiğinde varsayılan olarak tek bir passkey ikisini de yapar. Bir �
 
 ## Anahtar değişikliği
 
-Organizasyon anahtarını (CEK) değiştirmenin dört etkisi vardır:
+Organizasyon anahtarını değiştirmenin dört etkisi vardır:
 
-1. Yeni anahtar, her mevcut üyeye otomatik mühürlenir.
+1. Her mevcut üye yeni anahtarı otomatik olarak alır.
 2. Her yapılandırma ve geçmişi yeniden anahtarlanır.
 3. Sunucunun kendi gizli değeri değiştirilir.
 4. Kaldırılan üyeler hiçbir şey almaz.

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: et
-sourceHash: "626993e427e67b2a"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "2bd812efcdb5b4ff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Varukoopiate kontrollimine ja parandamine
@@ -66,7 +66,7 @@ rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-sa
 
 `repair` laseb serveril iga kahjustatud objekti uuesti lugeda, kustutada see ainult siis, kui see on ikka vale, ja laadida lahter masina ankrust uuesti üles. See keeldub, kui varukoopia hoiab põlvnemisliini, märgib mõjutatud hetktõmmised `failed` ja väljub nullist erineva koodiga, kui ankrul puudub tükk. `--dry-run` ei muuda midagi.
 
-`--salvage` on hetktõmmistele, mida ei saa parandada. See taastab ainult uue nime alla, kirjutab halvad lahtrid aukudena, loetleb need baidivahemiku järgi ja väljub nullist erineva koodiga `restored-damaged`. Auk LUKS-i päises muudab tõmmise avamatuks, kuid üksik fail halvast lahtrist eemal taastub endiselt lipuga `--path`.
+`--salvage` on hetktõmmistele, mida ei saa parandada. See taastab ainult uue nime alla, kirjutab halvad lahtrid aukudena, loetleb need baidivahemiku järgi ja väljub nullist erineva koodiga `restored-damaged`. Auk hoidla krüpteerimispäises muudab tõmmise avamatuks, kuid üksik fail halvast lahtrist eemal taastub endiselt lipuga `--path`.
 
 ## Loendi võtmed
 

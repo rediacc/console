@@ -1,6 +1,6 @@
 ---
 title: "Git-laadne hargnemine"
-description: "Käsitle kirjutamisel kopeerivaid hargnemisi kui git-sissekandeid: külmuta hargnemine muutumatuks sissekandeks, nimeta harud, võta sissekanded välja kirjutatavatesse hargnemistesse ja käi läbi ajalugu."
+description: "Käsitle hargnemisi kui git-sissekandeid: külmuta hargnemine muutumatuks sissekandeks, nimeta harud, võta sissekanded välja kirjutatavatesse hargnemistesse ja käi läbi ajalugu."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 41
 language: et
-sourceHash: "86a575ff11f050a7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "d2c791b3a7fdba66"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Git-laadne hargnemine
 
-Rediacc muudab kirjutamisel kopeerivad hargnemised git-laadseks ajalooks. **Sissekanne** on külmutatud, baidistabiilne hargnemine, mis keeldub haakimisest. **Haru** on nimi, mis osutab sissekandele. `rdc repo checkout` muudab sissekande tagasi kirjutatavaks hargnemiseks ja `rdc repo merge` ühendab kaks ajaloo joont.
+Rediacc muudab kohesed hargnemised git-laadseks ajalooks. **Sissekanne** on külmutatud, baidistabiilne hargnemine, mis keeldub haakimisest. **Haru** on nimi, mis osutab sissekandele. `rdc repo checkout` muudab sissekande tagasi kirjutatavaks hargnemiseks ja `rdc repo merge` ühendab kaks ajaloo joont.
 
 Masin hoiab sissekandeid. Kohalik CLI konfiguratsioon hoiab harunimesid, `HEAD` ja viidalogi, mis on sama jaotus, mida git teeb objektide ja viidete vahel.
 

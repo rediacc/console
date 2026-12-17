@@ -1,14 +1,14 @@
 ---
 title: "Probleemide lahendamine: Docker"
-description: "Paranda valel Dockeri deemonil töötavad konteinerid, võrguta konteinerid ja hoidla deemon, mis ebaõnnestub renet'i uuenduse järel."
+description: "Paranda valel Dockeri deemonil töötavad konteinerid, võrguta konteinerid ja hoidla deemon, mis ebaõnnestub Rediacci agendi uuenduse järel."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.2
 language: et
-sourceHash: "5e8d35334da1d780"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "3f094d0af9f90c95"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Probleemide lahendamine: Docker
@@ -27,7 +27,7 @@ Konteinerid, mis ilmuvad hosti enda Dockeris, pärinevad tavaliselt Rediaccfile'
 
 ## `docker run` sees võrku pole
 
-Hoidla kestas tavalise `docker run` käsuga käivitatud konteineril pole marsruutitavat võrku, nii et `apt update`, `pip install` ja `curl` ebaõnnestuvad DNS-i tõttu. See on tahtlik: hoidlad on üksteisest eraldatud ning teenused kasutavad hostivõrku käsu `renet compose` kaudu. Ühekordse konteineri jaoks lisa `--network host`:
+Hoidla kestas tavalise `docker run` käsuga käivitatud konteineril pole marsruutitavat võrku, nii et `apt update`, `pip install` ja `curl` ebaõnnestuvad DNS-i tõttu. See on tahtlik: hoidlad on üksteisest eraldatud ning käsuga `renet compose` käivitatud teenused saavad oma aadressid. Ühekordse konteineri jaoks lisa `--network host`:
 
 ```bash
 docker run --rm --network host -it ubuntu bash
@@ -37,14 +37,19 @@ Tootmisteenuste jaoks kasuta Rediaccfile'i ([Teenused](/et/docs/services)).
 
 ## Deemon ebaõnnestub renet'i uuenduse järel
 
-Hoidla Dockeri seadistus luuakse igal käivitamisel uuesti, seega migratsiooni pole vaja. Taaskäivita masinas deemoniteenus ja loe vea püsimisel päevikut:
+Hoidla Dockeri seadistus ehitatakse igal käivitamisel uuesti, seega migratsiooni pole vaja. Taaskäivita hoidlate deemonid paigaldatud versiooniga, üks hoidla korraga. See taaskäivitab iga hoidla konteinerid:
 
 ```bash
-sudo systemctl restart rediacc-docker-<network-id>
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
+rdc machine restart-services server-1 --include-docker
 ```
 
-Võrgu ID on näha käsu `rdc repo status my-app@server-1` väljundis.
+Kui mõni hoidla ikka ebaõnnestub, peata ja käivita see ning loe seejärel masina leide:
+
+```bash
+rdc repo down my-app -m server-1
+rdc repo up my-app -m server-1
+rdc machine health server-1
+```
 
 ## Seotud
 

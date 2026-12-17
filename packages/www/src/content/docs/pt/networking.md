@@ -8,28 +8,28 @@ tags:
 subcategory: workloads
 order: 6
 language: pt
-sourceHash: "fc64105ce4d0a360"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "8ba1dbd9450b38c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Rede
 
-Cada repositório corre no seu próprio daemon Docker isolado, com o seu próprio intervalo de IPs de loopback. Um proxy inverso na máquina descobre os contentores em execução a partir das suas etiquetas e encaminha o tráfego da internet para eles, incluindo TLS e o reencaminhamento TCP/UDP. Esta página trata do modelo e de uma implementação completa. Os detalhes estão nas páginas filhas.
+Cada repositório corre no seu próprio daemon Docker isolado, com a sua própria gama de endereços privados. Um proxy inverso na máquina descobre os contentores em execução a partir das suas etiquetas e encaminha o tráfego da internet para eles, incluindo TLS e o reencaminhamento TCP/UDP. Esta página trata do modelo e de uma implementação completa. Os detalhes estão nas páginas filhas.
 
-Para saber como os serviços obtêm IPs de loopback e o sistema de slots do `.rediacc.json`, consulte [Serviços](/pt/docs/services-networking).
+Para saber como os serviços obtêm os seus endereços e o sistema de slots do `.rediacc.json`, consulte [Serviços](/pt/docs/services-networking).
 
 ## Isolamento de rede
 
 O isolamento é automático e exige o kernel Linux 6.1 ou posterior.
 
-- Os serviços ligam-se a `0.0.0.0` ou `127.0.0.1` como habitualmente. O kernel reescreve o endereço para o IP de loopback atribuído ao serviço.
-- Uma ligação a um IP de loopback fora do intervalo `/26` do próprio repositório é bloqueada, pelo que um repositório não consegue alcançar outro. Os forks são a única exceção: as suas ligações ao intervalo do original são redirecionadas para os serviços do próprio fork (consulte [Limites](/pt/docs/limits)).
+- Os serviços ligam-se a `0.0.0.0` ou `127.0.0.1` como habitualmente. Cada um acaba mesmo assim no seu próprio endereço atribuído.
+- Um repositório não consegue alcançar os serviços de outro repositório. Os forks são tratados da mesma forma: uma ligação que um fork faz aos endereços do original chega aos serviços do próprio fork, pelo que um fork nunca toca no original (consulte [Limites](/pt/docs/limits)).
 
 ## Como funciona o encaminhamento
 
-Correm dois componentes em cada máquina. O servidor de rotas descobre os contentores em todos os daemons dos repositórios e lê as suas etiquetas. O Traefik consulta o servidor de rotas a cada poucos segundos e aplica o resultado: encaminhamento HTTP/HTTPS, terminação TLS e reencaminhamento TCP/UDP.
+Um proxy inverso Traefik em cada máquina deteta em segundos os contentores em execução de todos os repositórios, lê as suas etiquetas e aplica o resultado: encaminhamento HTTP/HTTPS, terminação TLS e reencaminhamento TCP/UDP.
 
-Um contentor iniciado com `renet compose` torna-se encaminhável sem configuração manual do proxy. Atualizar o renet numa máquina reinicia brevemente o servidor de rotas. Entretanto, o Traefik continua a servir a última configuração conhecida, pelo que o tráfego não é interrompido e os contentores das aplicações não são tocados.
+Um contentor iniciado com `renet compose` torna-se encaminhável sem configuração manual do proxy. Atualizar o agente Rediacc numa máquina não interrompe o tráfego: o proxy continua a servir a última configuração conhecida e os contentores das aplicações não são tocados.
 
 Dois níveis de etiquetas controlam o encaminhamento:
 

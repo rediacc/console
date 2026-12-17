@@ -9246,9 +9246,9 @@
                 "status": "Critica",
                 "items": [
                   "OpenSSL 3.0.8 - VULN",
-                  "shop :8443 - interessato",
-                  "files :443 - interessato",
-                  "website :443 - interessato"
+                  "shop :8443, interessato",
+                  "files :443, interessato",
+                  "website :443, interessato"
                 ],
                 "footer": "CVSS 9.8 · 3 servizi interessati"
               },
@@ -9257,8 +9257,8 @@
                 "status": "In test",
                 "items": [
                   "OpenSSL → 3.0.15 - APPLICATO",
-                  "shop restart - healthy",
-                  "files restart - healthy",
+                  "shop riavviato, in salute",
+                  "files riavviato, in salute",
                   "247 asserzioni - 0 fallimenti"
                 ],
                 "footer": "2,1 GB CoW · clone eliminabile"
@@ -12182,35 +12182,35 @@
       "question": {
         "asks": "Chiede prima di cambiare qualsiasi cosa",
         "status": "Legge l'ultimo backup di ogni repository",
-        "snapshot": "Backup della posta, solo celle modificate",
+        "snapshot": "Backup di files, solo celle modificate",
         "verify": "Rilegge gli snapshot per verificarli",
         "moveSnap": "Punto di ripristino conservato prima dello spostamento",
-        "moving": "Copia i dati mentre la posta continua a girare",
+        "moving": "Copia i dati mentre files continua a girare",
         "checkTarget": "Controlla la macchina di destinazione, non sposta nulla",
         "restoreTest": "Il ripristino di prova dimostra il backup"
       },
       "osUpdate": {
-        "copy": "Aggiornamenti provati su una copia della posta",
-        "asks": "Chiede come la posta live li riceve",
-        "snapshot": "Copia salvata prima di toccare la posta live",
-        "dataLoss": "Chiede di nuovo prima di perdere posta",
+        "copy": "Aggiornamenti provati su una copia di website",
+        "asks": "Chiede come website li riceve",
+        "snapshot": "Copia salvata prima delle modifiche a website",
+        "dataLoss": "Chiede di nuovo prima di perdere modifiche",
         "waiting": "In attesa della tua passkey",
         "signs": "La passkey firma esattamente un comando",
-        "updated": "Posta live aggiornata, ogni messaggio conservato",
+        "updated": "website live usa i pacchetti aggiornati",
         "swapped": "La copia testata è ora live",
-        "deleted": "Copia eliminata, posta live invariata",
-        "liveChecked": "Posta live controllata: in salute"
+        "deleted": "Copia eliminata, website live invariato",
+        "liveChecked": "website live controllato: in salute"
       },
       "backupCheck": {
         "status": "Legge l'ultimo backup di ogni repository",
-        "snapshot": "Backup della posta, solo celle modificate",
+        "snapshot": "Backup di files, solo celle modificate",
         "verify": "Rilegge gli snapshot per verificarli"
       },
       "moveCheck": {
         "target": "Controlla prima la macchina di destinazione",
         "waiting": "Lo spostamento attende la tua passkey",
         "signs": "La passkey firma esattamente un comando",
-        "moving": "Copia i dati mentre la posta continua a girare"
+        "moving": "Copia i dati mentre files continua a girare"
       }
     },
     "passkey": {

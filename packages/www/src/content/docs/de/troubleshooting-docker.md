@@ -1,14 +1,14 @@
 ---
 title: "Fehlerbehebung: Docker"
-description: "Container im falschen Docker-Daemon, Container ohne Netzwerk und einen Repository-Daemon beheben, der nach einem renet-Upgrade fehlschlägt."
+description: "Container im falschen Docker-Daemon, Container ohne Netzwerk und einen Repository-Daemon beheben, der nach einem Upgrade des Rediacc-Agenten fehlschlägt."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.2
 language: de
-sourceHash: "5e8d35334da1d780"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "3f094d0af9f90c95"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Fehlerbehebung: Docker
@@ -27,7 +27,7 @@ Container, die im eigenen Docker des Hosts erscheinen, stammen meist von `sudo d
 
 ## Kein Netzwerk in `docker run`
 
-Ein Container, der mit einem einfachen `docker run` in einer Repository-Shell gestartet wird, hat kein routbares Netzwerk, sodass `apt update`, `pip install` und `curl` an DNS scheitern. Das ist beabsichtigt: Repositories sind voneinander isoliert, und Dienste nutzen über `renet compose` das Host-Netzwerk. Für einen einmaligen Container fügen Sie `--network host` hinzu:
+Ein Container, der mit einem einfachen `docker run` in einer Repository-Shell gestartet wird, hat kein routbares Netzwerk, sodass `apt update`, `pip install` und `curl` an DNS scheitern. Das ist beabsichtigt: Repositories sind voneinander isoliert, und Dienste, die mit `renet compose` gestartet werden, erhalten eigene Adressen. Für einen einmaligen Container fügen Sie `--network host` hinzu:
 
 ```bash
 docker run --rm --network host -it ubuntu bash
@@ -37,14 +37,19 @@ Für Produktionsdienste nutzen Sie ein Rediaccfile ([Dienste](/de/docs/services)
 
 ## Der Daemon scheitert nach einem renet-Upgrade
 
-Die Docker-Konfiguration des Repositorys wird bei jedem Start neu erzeugt, sodass keine Migration nötig ist. Starten Sie den Daemon-Dienst auf der Maschine neu und lesen Sie das Journal, wenn er weiter scheitert:
+Die Docker-Konfiguration des Repositorys wird bei jedem Start neu aufgebaut, sodass keine Migration nötig ist. Starten Sie die Repository-Daemons auf der installierten Version neu, ein Repository nach dem anderen. Dabei werden die Container jedes Repositorys neu gestartet:
 
 ```bash
-sudo systemctl restart rediacc-docker-<network-id>
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
+rdc machine restart-services server-1 --include-docker
 ```
 
-Die Netzwerk-ID erscheint in `rdc repo status my-app@server-1`.
+Wenn ein Repository weiterhin scheitert, stoppen und starten Sie es und lesen Sie dann die Befunde der Maschine:
+
+```bash
+rdc repo down my-app -m server-1
+rdc repo up my-app -m server-1
+rdc machine health server-1
+```
 
 ## Verwandte Themen
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: ru
-sourceHash: "5a7fac98a54d5c09"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0f19f84f0f72c466"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Очистка
@@ -74,7 +74,7 @@ rdc config prune --refs-only
 
 ## Миграция: заполнение зеркала состояния
 
-Зеркало, на которое опирается `--prune-unknown`, записывается при создании форка и при каждом сохранении состояния репозитория, поэтому у устаревшего репозитория, который не перемонтировали, его нет. Заполнение задача оператора на машине: команда renet `repository backfill-state-mirror` с `--mark-as-fork <guid>,...`.
+Зеркало, на которое опирается `--prune-unknown`, записывается при создании форка и при каждом сохранении состояния репозитория, поэтому у устаревшего репозитория, который не перемонтировали, его нет. Заполнение задача оператора на машине: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Безопасность
 

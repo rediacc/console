@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: fr
-sourceHash: "ea7c5ac14cd22d12"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "b908cd695dff320c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 L'ISO/IEC 27001:2022 est la norme internationale des systèmes de management de la sécurité de l'information (SMSI). Référence : [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -23,7 +23,7 @@ L'édition 2022 regroupe l'annexe A en mesures organisationnelles, humaines, phy
 | Sujet de la mesure | Capacité de Rediacc |
 |---------------|--------------------|
 | Inventaire des actifs | Chaque dépôt a un GUID unique. `rdc machine status <machine> --repositories` liste les dépôts d'une machine. |
-| Cryptographie | Chiffrement LUKS2 sur chaque dépôt. Les opérations distantes s'exécutent par SSH. Le stockage de configuration est chiffré côté client. |
+| Cryptographie | Chaque dépôt est chiffré au repos avec sa propre clé. Les opérations distantes s'exécutent par SSH. Le stockage de configuration est chiffré côté client. |
 | Contrôle d'accès | Clés SSH, tokens d'API avec liaison à l'IP et portée par équipe, authentification à deux facteurs facultative. |
 | Sauvegarde | `rdc repo push` et `rdc repo pull` vers des destinations chiffrées. `rdc repo admin validate` vérifie l'intégrité. Voir [Destinations de sauvegarde](/fr/docs/backup-destinations). |
 | Journalisation et surveillance | Le journal d'audit enregistre l'authentification, les tokens d'API, le stockage de configuration, les licences et les opérations sur les machines. `rdc machine status` affiche la santé de la machine. |

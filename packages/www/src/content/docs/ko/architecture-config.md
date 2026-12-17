@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: ko
-sourceHash: "5c4d7f034ce56b0a"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "8a92796f860b2bb5"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 구성 구조
@@ -24,7 +24,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
   "credentials": { "ssh": { "privateKey": "...", "publicKey": "...", "knownHosts": "..." } },
   "resources": {
     "machines": { "prod-1": { "ip": "203.0.113.50", "user": "deploy", "port": 22 } },
-    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "...", "networkId": 2816 } }
+    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "..." } }
   },
   "encryption": { "mode": "plaintext" }
 }
@@ -38,7 +38,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 | `defaults` | `machine`, `language`, `universalUser` 같은 민감하지 않은 기본값 |
 | `credentials` | SSH 키 쌍, known hosts, DNS API 토큰 |
 | `resources.machines` | 머신별 SSH 연결 정보 |
-| `resources.repositories` | 각 리포지토리의 GUID, 암호화 자격 증명, 네트워크 ID |
+| `resources.repositories` | 각 리포지토리의 GUID와 암호화 자격 증명 |
 | `resources.backupStrategies` | 일정, 모드, 보존, 대상 |
 | `infra` | 인증서와 DNS 설정 |
 | `encryption.mode` | `plaintext`(기본값) 또는 `master-password` |

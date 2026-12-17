@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 14
 language: ko
-sourceHash: "330b5c275cd533f4"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "e6b810a3d351c5ba"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub
 
 Hub는 OAuth2 로그인 뒤에서 사용자별 컨테이너 환경을 제공합니다. 사용자는 URL 하나를 열고, 아무 OAuth2 공급자로 인증하고, 개인 컨테이너에 들어갑니다. 컨테이너는 필요할 때 시작되고, 사용자마다 격리된 Docker 데몬을 받으며, 유휴 세션은 CRIU로 체크포인트되어 몇 초 만에 재개됩니다.
 
-Hub는 리포지토리의 `docker-compose.yml`에 있는 서비스 하나의 레이블만으로 구성됩니다. 호스트의 systemd 서비스로 실행되며 `renet hub install`로 설치합니다.
+Hub는 리포지토리의 `docker-compose.yml`에 있는 서비스 하나의 레이블만으로 구성됩니다. 호스트의 서비스로 실행되며 머신에서 `sudo renet hub install`로 설치합니다.
 
 ## 동작 방식
 

@@ -8,15 +8,15 @@ tags:
 subcategory: setup
 order: -1
 language: de
-sourceHash: "4f2aa69d749ca293"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "4291ab1fa67d8839"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Schnellstart
 
 Rediacc betreibt verschlüsselte, isolierte Container-Umgebungen auf Servern, die dem Kunden gehören. Ein Repository ist eine verschlüsselte Datei auf der Platte, die nach dem Einbinden zu einem Ordner mit eigenem Docker-Daemon und eigenen Anwendungsdaten wird. Diese Seite führt von einer frischen Workstation zu einem laufenden Dienst und einem Fork davon.
 
-Beteiligt sind zwei Werkzeuge. `rdc` ist die CLI auf der Workstation. `renet` läuft auf dem Server und wird von `rdc machine setup` installiert, sodass auf dem Server nichts von Hand installiert wird.
+Beteiligt sind zwei Werkzeuge. `rdc` ist die CLI auf der Workstation. Der Rediacc-Agent läuft auf dem Server und wird von `rdc machine setup` installiert, sodass auf dem Server nichts von Hand installiert wird.
 
 ## Die CLI installieren
 
@@ -44,7 +44,7 @@ rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
 ```
 
-Das Setup scannt die Host-Schlüssel, installiert renet und legt den verschlüsselten Datastore an. Die Optionen stehen unter [Maschineneinrichtung](/de/docs/setup).
+Das Setup scannt die Host-Schlüssel, installiert den Rediacc-Agenten und legt den verschlüsselten Datastore an. Die Optionen stehen unter [Maschineneinrichtung](/de/docs/setup).
 
 ## Ein Repository anlegen und starten
 
@@ -88,7 +88,7 @@ rdc repo list -m my-server
 rdc repo delete my-app:experiment
 ```
 
-Ein Fork ist ein Copy-on-Write-Klon, der unabhängig von der Größe des Repositorys in konstanter Zeit entsteht. Er ist ein sicherer Ort, um eine Migration oder ein Upgrade zu testen. Das Löschen des Forks lässt das Original unberührt.
+Ein Fork ist eine isolierte Kopie, die unveränderte Daten mit dem Original teilt, sodass sie unabhängig von der Größe des Repositorys in Sekunden bereit ist. Er ist ein sicherer Ort, um eine Migration oder ein Upgrade zu testen. Das Löschen des Forks lässt das Original unberührt.
 
 ## Sichern und verschieben
 

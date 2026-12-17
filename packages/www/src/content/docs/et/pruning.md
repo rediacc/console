@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: et
-sourceHash: "5a7fac98a54d5c09"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0f19f84f0f72c466"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kärpimine
@@ -74,7 +74,7 @@ Aktiivseid ressursse, mandaate, kontoplokki ja teadaolevaid hoste ei puututa kun
 
 ## Migratsioon: olekupeegli täitmine
 
-Peegel, mille taga on `--prune-unknown`, kirjutatakse hargnemise ajal ja iga hoidla oleku salvestamisel, seega pärand hoidlal, mida pole kunagi uuesti haagitud, seda pole. Täitmine on operaatori ülesanne masinas, kasutades renet'i käsku `repository backfill-state-mirror` koos `--mark-as-fork <guid>,...`.
+Peegel, mille taga on `--prune-unknown`, kirjutatakse hargnemise ajal ja iga hoidla oleku salvestamisel, seega pärand hoidlal, mida pole kunagi uuesti haagitud, seda pole. Täitmine on operaatori ülesanne masinas: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Ohutus
 

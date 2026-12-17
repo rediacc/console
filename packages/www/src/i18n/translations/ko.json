@@ -9138,9 +9138,9 @@
                 "status": "긴급",
                 "items": [
                   "OpenSSL 3.0.8 - 취약",
-                  "shop :8443 - 영향받음",
-                  "files :443 - 영향받음",
-                  "website :443 - 영향받음"
+                  "shop :8443, 영향받음",
+                  "files :443, 영향받음",
+                  "website :443, 영향받음"
                 ],
                 "footer": "CVSS 9.8 · 영향받은 서비스 3개"
               },
@@ -9149,8 +9149,8 @@
                 "status": "테스트 중",
                 "items": [
                   "OpenSSL → 3.0.15 - 적용됨",
-                  "shop 재시작 - 정상",
-                  "files 재시작 - 정상",
+                  "shop 재시작, 정상",
+                  "files 재시작, 정상",
                   "247개 어서션 - 실패 0건"
                 ],
                 "footer": "2.1 GB CoW · 일회용 복제본"
@@ -11980,13 +11980,13 @@
       },
       "recents": {
         "backups": "어젯밤 백업은 괜찮은가요?",
-        "fork": "업그레이드 테스트를 위해 shop 복사",
-        "forkNextcloud": "업그레이드 테스트를 위해 nextcloud 복사",
-        "forkGitlab": "업그레이드 테스트를 위해 gitlab 복사",
-        "move": "files을 {targetCity}(으)로 이동",
+        "fork": "업그레이드 테스트를 위해 shop 저장소 복사",
+        "forkNextcloud": "업그레이드 테스트를 위해 nextcloud 저장소 복사",
+        "forkGitlab": "업그레이드 테스트를 위해 gitlab 저장소 복사",
+        "move": "files 저장소를 {targetCity} 서버로 이동",
         "cve": "프랑크푸르트의 알려진 악용 취약점",
-        "backupNow": "shop 지금 백업",
-        "moveShop": "shop를 {targetCity}(으)로 이동",
+        "backupNow": "지금 shop 저장소 백업",
+        "moveShop": "shop 저장소를 {targetCity} 서버로 이동",
         "debugCopy": "app 사본에서 버그 디버깅",
         "deleteLoadtest": "shop 부하 테스트 사본 삭제",
         "attackCopy": "공격해 볼 shop 사본",
@@ -11994,21 +11994,21 @@
         "immutableBackups": "백업이 어떻게 보호되는지 확인",
         "rapidRecovery": "공격 이전 시점으로 shop 복원",
         "safeUpdate": "website 사본에서 업데이트 테스트",
-        "restoreApp": "백업에서 accounting 복원",
+        "restoreApp": "백업에서 accounting 저장소 복원",
         "retentionPreview": "다음 백업 정리 미리 보기",
         "verifyBackup": "어젯밤 백업이 복원되는지 증명",
         "restoreElsewhere": "파리에서 shop 실행",
         "failoverDrill": "대기 머신에서 복원 훈련 실행",
         "moveCluster": "prod 클러스터를 암스테르담으로 이동",
-        "migrateEncrypted": "accounting를 헬싱키로 이동",
+        "migrateEncrypted": "accounting 저장소를 헬싱키로 이동",
         "auditVerify": "감사 로그가 수정되지 않았음을 증명",
         "configWhere": "우리 설정은 어디에 보관되나요?",
         "restoreShop": "공격 이전 시점으로 shop 복원",
-        "pipelineCopy": "모든 풀 리퀘스트에 app의 자기 사본 제공",
-        "keyHolders": "files를 열 수 있는 사람은?",
+        "pipelineCopy": "모든 풀 리퀘스트에 전용 app 사본 제공",
+        "keyHolders": "files 저장소를 열 수 있는 사람은?",
         "agentFix": "노출된 앱을 에이전트가 사본에서 고치게 하기",
         "permitsTakeOver": "city-1이 고장 나도 permits 계속 실행",
-        "patientsDrill": "운영 중인 시스템 옆에 patients 복원",
+        "patientsDrill": "운영 중인 시스템 옆에 patients 저장소 복원",
         "financialServices": "payments의 분기별 복구 테스트 실행"
       }
     },
@@ -12021,7 +12021,7 @@
         "answer": "결과를 보여 줘요"
       },
       "fork": {
-        "source": "shop는 그대로 계속 실행돼요",
+        "source": "shop 저장소는 그대로 계속 실행돼요",
         "shared": "포크는 같은 디스크 블록을 공유해요",
         "reflink": "64 ms 만에 복사, 설정 마무리 중",
         "diverge": "포크에서 바뀐 부분만 공간을 써요"
@@ -12061,7 +12061,7 @@
         "promotedCopy": "수정된 버전이 이제 운영 중이에요",
         "skipped": "이유와 함께 건너뛰었고, 아무것도 바꾸지 않았어요",
         "saved": "먼저 사본을 저장하고, 그다음 패스키",
-        "restarted": "shop가 수정된 버전으로 다시 시작돼요"
+        "restarted": "shop 저장소가 수정된 버전으로 다시 시작돼요"
       },
       "forkWindows": {
         "address": "포크가 자체 주소로 실행 중",
@@ -12072,35 +12072,35 @@
       "question": {
         "asks": "바꾸기 전에 먼저 물어봐요",
         "status": "각 저장소의 최신 백업을 읽어요",
-        "snapshot": "메일을 백업해요, 바뀐 셀만",
+        "snapshot": "files 저장소를 백업해요, 바뀐 셀만",
         "verify": "스냅숏을 다시 읽어 검증해요",
         "moveSnap": "이동 전에 복원 지점을 남겨요",
-        "moving": "메일이 계속 실행되는 동안 데이터를 복사해요",
+        "moving": "files 저장소가 계속 실행되는 동안 데이터를 복사해요",
         "checkTarget": "대상 머신을 확인하고, 아무것도 옮기지 않아요",
         "restoreTest": "테스트 복원으로 백업을 증명해요"
       },
       "osUpdate": {
-        "copy": "메일 사본에서 업데이트를 시험해요",
-        "asks": "운영 중인 메일에 어떻게 적용할지 물어봐요",
-        "snapshot": "운영 중인 메일을 바꾸기 전에 사본 저장",
-        "dataLoss": "메일을 잃기 전에 다시 물어봐요",
+        "copy": "website 사본에서 업데이트를 시험해요",
+        "asks": "website에 어떻게 적용할지 물어봐요",
+        "snapshot": "website 변경 전에 사본 저장",
+        "dataLoss": "변경 사항을 잃기 전에 다시 물어봐요",
         "waiting": "패스키를 기다리는 중",
         "signs": "패스키는 명령 하나만 서명해요",
-        "updated": "운영 중인 메일 업데이트, 모든 메시지 유지",
+        "updated": "운영 중인 website에서 업데이트된 패키지 실행",
         "swapped": "시험한 사본이 이제 운영 중이에요",
-        "deleted": "사본 삭제, 운영 중인 메일은 그대로",
-        "liveChecked": "운영 중인 메일 확인: 정상"
+        "deleted": "사본 삭제, 운영 중인 website 변경 없음",
+        "liveChecked": "운영 중인 website 확인: 정상"
       },
       "backupCheck": {
         "status": "각 저장소의 최신 백업을 읽어요",
-        "snapshot": "메일을 백업해요, 바뀐 셀만",
+        "snapshot": "files 저장소를 백업해요, 바뀐 셀만",
         "verify": "스냅숏을 다시 읽어 검증해요"
       },
       "moveCheck": {
         "target": "대상 머신을 먼저 확인해요",
         "waiting": "이동은 패스키를 기다려요",
         "signs": "패스키는 명령 하나만 서명해요",
-        "moving": "메일이 계속 실행되는 동안 데이터를 복사해요"
+        "moving": "files 저장소가 계속 실행되는 동안 데이터를 복사해요"
       }
     },
     "passkey": {
@@ -12166,9 +12166,9 @@
         "severity": "알려진 악용 취약점 · 심각",
         "title": "요약",
         "exposed": "노출되어 있었음: RDC-2026-0001 (알려진 악용, 심각)",
-        "fixed": "수정됨: shop가 수정된 버전(v2.4.1)으로 실행 중",
+        "fixed": "수정됨: shop 저장소가 수정된 버전(v2.4.1)으로 실행 중",
         "recheck": "다시 확인: 노출되지 않음",
-        "promoted": "수정됨: v2.4.1의 사본이 이제 shop로 서비스 중",
+        "promoted": "수정됨: v2.4.1이 적용된 사본이 이제 shop 저장소로 서비스 중",
         "unchanged": "변경: 요청대로 없음",
         "lostOrders": "14:02 이후 주문: 보관된 기존 사본에만 있음"
       }

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: tr
-sourceHash: "626993e427e67b2a"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "2bd812efcdb5b4ff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Yedekleri Doğrulama ve Onarma
@@ -66,7 +66,7 @@ rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-sa
 
 `repair`, sunucunun her hasarlı nesneyi yeniden okumasını, yalnızca hâlâ yanlışsa silmesini ve hücreyi makinenin çapasından yeniden yüklemesini sağlar. Bir yedek soy hattını tutarken reddeder, etkilenen anlık görüntüleri `failed` olarak işaretler ve çapada bir parça eksikse sıfırdan farklı bir kodla çıkar. `--dry-run` hiçbir şeyi değiştirmez.
 
-`--salvage`, onarılamayan anlık görüntüler içindir. Yalnızca yeni bir adla geri yükler, bozuk hücreleri boşluk olarak yazar, bunları bayt aralığına göre listeler ve `restored-damaged` ile sıfırdan farklı bir kodla çıkar. LUKS başlığındaki bir boşluk imajı açılamaz kılar; ancak bozuk bir hücrenin uzağındaki tek bir dosya `--path` ile yine de geri yüklenir.
+`--salvage`, onarılamayan anlık görüntüler içindir. Yalnızca yeni bir adla geri yükler, bozuk hücreleri boşluk olarak yazar, bunları bayt aralığına göre listeler ve `restored-damaged` ile sıfırdan farklı bir kodla çıkar. Deponun şifreleme başlığındaki bir boşluk imajı açılamaz kılar; ancak bozuk bir hücrenin uzağındaki tek bir dosya `--path` ile yine de geri yüklenir.
 
 ## Liste anahtarları
 

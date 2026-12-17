@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: es
-sourceHash: "625953f7f6fd8c99"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1124f8ffe8c1acd4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Sistemas compatibles y límites de los puntos de control
@@ -26,9 +26,9 @@ Las máquinas remotas deben ejecutar uno de los sistemas probados en CI que se i
 | openSUSE Leap | 16.0 | 6.4+ |
 | Oracle Linux | 10 (UEK) | UEK 7+ |
 
-El kernel 6.1 incorpora mejoras de BTRFS que importan en datastores grandes, y es necesario para el aislamiento de red que separa los repositorios. Rocky Linux 10 y RHEL 10 no son compatibles, porque su kernel de serie se distribuye sin el módulo `btrfs`. Oracle Linux 10 funciona porque su Unbreakable Enterprise Kernel lo conserva.
+El kernel 6.1 incorpora mejoras de almacenamiento que importan en datastores grandes, y es necesario para el aislamiento de red que separa los repositorios. Rocky Linux 10 y RHEL 10 no son compatibles, porque su kernel de serie se distribuye sin un módulo de almacenamiento que Rediacc necesita. Oracle Linux 10 funciona porque su Unbreakable Enterprise Kernel lo incluye.
 
-Los cinco sistemas ofrecen BTRFS, cgroups v2 y los hooks de cgroup de eBPF. Landlock es obligatorio: Rediacc rechaza los shells y las transferencias con clave de repositorio cuando la comprobación del sandbox no informa de que esté disponible. Cuatro sistemas activan Landlock por defecto. Oracle Linux 10 necesita añadirlo a la lista `lsm=` del arranque. Consulta [Requisitos](/es/docs/requirements).
+Los cinco sistemas ofrecen las funciones del kernel que Rediacc necesita, entre ellas cgroups v2. Landlock es obligatorio: Rediacc rechaza los shells y las transferencias con clave de repositorio cuando la comprobación del sandbox no informa de que esté disponible. Cuatro sistemas activan Landlock por defecto. Oracle Linux 10 necesita añadirlo a la lista `lsm=` del arranque. Consulta [Requisitos](/es/docs/requirements).
 
 ## Límites de los puntos de control y la restauración
 

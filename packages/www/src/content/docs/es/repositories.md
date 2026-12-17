@@ -1,6 +1,6 @@
 ---
 title: Repositorios
-description: "Crea, monta, lista, bifurca y elimina repositorios cifrados con LUKS en máquinas remotas."
+description: "Crea, monta, lista, bifurca y elimina repositorios cifrados en máquinas remotas."
 category: Guides
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4
 language: es
-sourceHash: "a55e02da7f8ec219"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "638549f464dcc243"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Repositorios
 
-Un repositorio es una imagen de disco cifrada con LUKS en una máquina remota. Una vez montado, ofrece un sistema de archivos aislado para los datos de la aplicación, un daemon de Docker dedicado separado del del host y un rango privado de IP de loopback para sus servicios.
+Un repositorio es una unidad cifrada y aislada en una máquina remota, con su propia clave, que se queda con el cliente. Una vez montado, ofrece un sistema de archivos aislado para los datos de la aplicación, un daemon de Docker dedicado separado del del host y un rango de red privado con una dirección propia para cada servicio.
 
 ## Crear un repositorio
 
@@ -24,9 +24,8 @@ rdc repo create my-app -m server-1 --size 10G
 
 `-m, --machine` y `--size` (por ejemplo `5G` o `50G`) son obligatorios. El comando imprime tres valores generados:
 
-- **GUID del repositorio**: identifica la imagen cifrada en la máquina.
-- **Credencial**: la frase de contraseña que desbloquea la imagen. Se guarda en la configuración local de la CLI y no se almacena en la máquina.
-- **ID de red**: selecciona la subred de loopback del repositorio.
+- **GUID del repositorio**: identifica el repositorio en la máquina.
+- **Credencial**: la frase de contraseña que desbloquea el repositorio. Se guarda en la configuración local de la CLI y no se almacena en la máquina.
 
 > **Guarda la credencial en un lugar seguro.** Si se pierde la credencial, los datos no se pueden recuperar.
 
@@ -39,7 +38,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` crea un punto de control CRIU de los contenedores con la etiqueta `rediacc.checkpoint=true` antes de desmontar. Consulta [Servicios](/es/docs/services) para iniciar y detener.
+`rdc repo down --checkpoint` guarda el estado en ejecución de los contenedores con la etiqueta `rediacc.checkpoint=true` antes de desmontar. Consulta [Servicios](/es/docs/services) para iniciar y detener.
 
 ## Comprobar el estado y listar
 
@@ -53,14 +52,14 @@ La lista muestra una columna `Type`:
 | Tipo | Significado |
 |---|---|
 | `grand` | Un repositorio de nivel superior |
-| `fork` | Un fork copy-on-write de otro repositorio |
+| `fork` | Un fork de otro repositorio |
 | `unknown` | La CLI no puede clasificar el repositorio, normalmente un resto de una operación interrumpida |
 
 Limpia las entradas desconocidas con [`rdc machine prune --prune-unknown`](/es/docs/pruning#phase-3---prune-unknown-surgical).
 
 ## Fork
 
-Un fork es un repositorio nuevo con su propio GUID e ID de red que comparte los datos del original mediante copy-on-write. Hacer un fork tarda más o menos lo mismo con cualquier tamaño.
+Un fork es un repositorio nuevo e independiente con su propio GUID y su propio rango de red. Comparte con su original los datos sin cambios, así que está listo en segundos sea cual sea el tamaño y solo ocupa disco extra a medida que cambia.
 
 ```bash
 rdc repo fork my-app --tag staging         # creates my-app:staging
@@ -68,7 +67,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- Un fork comparte la credencial y los datos en disco del original, incluidas las credenciales guardadas en archivos. Consulta [Lo que Rediacc no aísla](/es/docs/ai-agents-safety#what-rediacc-does-not-isolate).
+- Un fork empieza con la credencial y los datos del original, incluidas las credenciales guardadas en archivos. Consulta [Lo que Rediacc no aísla](/es/docs/ai-agents-safety#what-rediacc-does-not-isolate).
 - Los secretos, las concesiones de GPU y las concesiones de privilegios no se copian. Un fork empieza sin ellos. Consulta [Secretos](/es/docs/repositories-secrets).
 - `--no-wait` vuelve cuando los contenedores han arrancado. Sigue el progreso con `rdc machine status <machine> --containers`.
 
@@ -76,7 +75,7 @@ Para congelar, nombrar y fusionar forks como commits de git, consulta [Ramificac
 
 ## Corregir la propiedad
 
-Los archivos subidos desde una estación de trabajo llegan con el UID local. Asígnalos al usuario universal (UID 7111):
+Los archivos subidos desde una estación de trabajo conservan la propiedad del usuario local. Entrégalos al usuario universal `rediacc`:
 
 ```bash
 rdc repo admin ownership my-app
@@ -99,7 +98,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Eliminar destruye la imagen cifrada y no se puede deshacer. La entrada de configuración de un fork se archiva y se puede restaurar con `rdc repo admin archive restore`. En un repositorio grand, `--archive-config` archiva también la entrada. Añade `--dry-run` para previsualizar, o `--purge-backups` para eliminar ahora sus copias de seguridad en la nube en lugar de dejar que caduquen.
+Eliminar destruye el repositorio y sus datos, y no se puede deshacer. La entrada de configuración de un fork se archiva y se puede restaurar con `rdc repo admin archive restore`. En un repositorio grand, `--archive-config` archiva también la entrada. Añade `--dry-run` para previsualizar, o `--purge-backups` para eliminar ahora sus copias de seguridad en la nube en lugar de dejar que caduquen.
 
 ## Relacionado
 

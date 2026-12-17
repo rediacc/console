@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: et
-sourceHash: "e48efb31c3dc2ea7"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "cf6f7b06bc6e5393"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Masina ülesseadmine
@@ -24,7 +24,7 @@ Konfiguratsioon on nimega fail, mis hoiab SSH-seadeid, masinaid ja hoidlate vast
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-`--renet-path <path>` kirjutab üle, kus renet'i binaarfail kaugmasinates asub. Võtme hilisemaks vahetamiseks käivita `rdc config ssh set --key <path>`.
+`--renet-path <path>` kirjutab üle, kus Rediacci agent kaugmasinates asub. Võtme hilisemaks vahetamiseks käivita `rdc config ssh set --key <path>`.
 
 ## Masina lisamine
 
@@ -46,7 +46,7 @@ Käsk toob serveri SSH hostivõtmed. Pärast serveri uuesti paigaldamist värske
 rdc machine setup server-1
 ```
 
-Käsk paigaldab sobiva renet'i binaarfaili, Dockeri, containerd'i ja cryptsetupi, loob süsteemikasutaja `rediacc` ning valmistab ette andmehoidla, mis hoiab krüptitud hoidlaid. Seda on ohutu uuesti käivitada.
+Käsk paigaldab sobiva Rediacci agendi, Dockeri, containerd'i ja ketta krüpteerimise tööriistad, loob süsteemikasutaja `rediacc` ning valmistab ette andmehoidla, mis hoiab krüptitud hoidlaid. Seda on ohutu uuesti käivitada.
 
 | Valik | Kirjeldus |
 |--------|-------------|

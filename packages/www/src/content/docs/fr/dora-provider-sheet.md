@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: fr
-sourceHash: "a02f38a2317760af"
-sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
+sourceHash: "6c3781a985d93570"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Cette fiche reprend ce qu'une entité financière soumise au [règlement (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) reporte en général dans son registre d'informations sur un prestataire tiers de services TIC (règlement d'exécution (UE) 2024/2956, modèles B_02.02, B_05.01 et B_05.02). Elle décrit ce que Rediacc fournit aujourd'hui. Les éléments prévus mais pas encore livrés sont signalés comme planifiés. La classification du service, l'évaluation de criticité et le registre lui-même restent du ressort de l'entité financière. Pour la correspondance avec la réglementation, voir [NIS2 et DORA](/fr/docs/legal-nis2-dora).
@@ -33,7 +33,7 @@ Cette fiche reprend ce qu'une entité financière soumise au [règlement (UE) 20
 | Service | Description | Type de service du registre |
 |---|---|---|
 | Service de compte hébergé | Le portail de compte et l'API sur `<region>.rediacc.cloud` : connexion, organisations, abonnements, émission de licences, stockage chiffré des configurations, stockage de sauvegarde hébergé et dossiers d'incident. | S19, service hébergé |
-| Logiciel sur site | La CLI `rdc` et le composant machine `renet`, exploités par l'entité financière sur ses propres machines. Les données des dépôts restent sur ces machines. | S13 (licence logicielle) avec S03 (gestion de projet et support TIC) lorsque le support est acheté |
+| Logiciel sur site | La CLI `rdc` et l'agent Rediacc sur le serveur, exploités par l'entité financière sur ses propres machines. Les données des dépôts restent sur ces machines. | S13 (licence logicielle) avec S03 (gestion de projet et support TIC) lorsque le support est acheté |
 
 Les lignes applicables dépendent de ce que l'entité financière utilise. Les types de registre sont une correspondance suggérée. L'entité fait le choix final selon les règles de son propre registre.
 

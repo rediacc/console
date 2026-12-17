@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: de
-sourceHash: "b8b4753d2bab81c4"
-sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
+sourceHash: "73c335819c2ec181"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Anforderungen
@@ -27,7 +27,7 @@ Die Workstation braucht außerdem ein SSH-Schlüsselpaar und Netzwerkzugriff auf
 
 ## Server
 
-Der Server führt `renet` als Root aus. Es verwaltet verschlüsselte Disk-Images und einen isolierten Docker-Daemon pro Repository. Die Wahl zwischen den beiden Binärdateien erklärt [rdc vs renet](/de/docs/rdc-vs-renet).
+Der Server führt den Rediacc-Agenten als Root aus. Er hält jedes Repository verschlüsselt und gibt jedem einen eigenen isolierten Docker-Daemon. Welches Werkzeug wo läuft, erklärt [Die CLI und der Server-Agent](/de/docs/rdc-vs-renet).
 
 ### Unterstützte Betriebssysteme
 
@@ -41,9 +41,9 @@ Fünf Distributionen werden bei jedem Pull Request getestet und sind die einzige
 | openSUSE Leap | 16.0 | 6.4+ | AppArmor |
 | Oracle Linux | 10, mit UEK | UEK | SELinux enforcing |
 
-Andere systemd-Distributionen mit Docker und cryptsetup funktionieren möglicherweise, können aber bei einem Upgrade ohne Vorwarnung brechen.
+Andere systemd-Distributionen mit Docker funktionieren möglicherweise, können aber bei einem Upgrade ohne Vorwarnung brechen.
 
-Der verschlüsselte Speicher von Rediacc braucht das Kernel-Modul `btrfs`. Der Standard-Kernel von RHEL 10 wird ohne es ausgeliefert, daher können Rocky Linux 10, AlmaLinux 10 und RHEL 10 keine Server sein. Oracle Linux 10 kann es, weil sein Unbreakable Enterprise Kernel (UEK) btrfs enthält.
+Der verschlüsselte Speicher von Rediacc braucht ein Kernel-Speichermodul, das der Standard-Kernel von RHEL 10 nicht mitliefert, daher können Rocky Linux 10, AlmaLinux 10 und RHEL 10 keine Server sein. Oracle Linux 10 kann es, weil sein Unbreakable Enterprise Kernel (UEK) dieses Modul enthält.
 
 ### Oracle Linux 10: Landlock aktivieren
 
@@ -66,11 +66,11 @@ Das Setup installiert keine eigene SELinux-Richtlinie und kein eigenes AppArmor-
 
 ### Vom Setup installiert
 
-`rdc machine setup` installiert Docker, containerd, cryptsetup und die Binärdatei `renet`. Nichts davon muss von Hand installiert werden. Mit `--offline` müssen Docker und seine Werkzeuge bereits vorhanden sein.
+`rdc machine setup` installiert Docker, containerd, die Werkzeuge für die Festplattenverschlüsselung und den Rediacc-Agenten. Nichts davon muss von Hand installiert werden. Mit `--offline` müssen Docker und seine Werkzeuge bereits vorhanden sein.
 
 **Mehr als eine Maschine.** Für den Anfang genügt ein Server. Wer darüber hinauswächst, geht bis zu vier Schritte, jeder davon optional:
 
-1. **Ein Server.** `rdc machine setup` legt einen lokalen Datastore an, ein dateibasiertes btrfs-Dateisystem auf der eigenen Platte des Servers. Siehe [Datastores](/de/docs/setup-datastore).
+1. **Ein Server.** `rdc machine setup` legt einen lokalen Datastore auf der eigenen Platte des Servers an. Siehe [Datastores](/de/docs/setup-datastore).
 2. **Mehrere Server.** `rdc repo push <repo> --to <machine>` kopiert ein Repository auf einen anderen Server, und `rdc repo migrate <repo> --to <machine>` verschiebt es dorthin, während es weiterläuft. Siehe [Maschine-zu-Maschine-Kopien](/de/docs/backup-restore-machine-copy) und [Ein Repository migrieren](/de/docs/repositories-migrate).
 3. **Gemeinsamer Speicher.** Ein Datastore auf einem externen Ceph-Cluster verteilt seine Daten auf viele Platten und Maschinen. Eine Maschine hält ihn jeweils, und `rdc datastore attach <datastore> --to <machine>` hängt ihn an eine andere um, sodass der Speicher einer ausgefallenen Maschine übernommen werden kann (`--force` sperrt einen Halter aus, der ihn nicht sauber abgegeben hat). Siehe [Ceph für gemeinsamen Speicher nutzen](/de/docs/setup-datastore#ceph-für-gemeinsamen-speicher-nutzen).
 4. **Cluster.** `rdc cluster create` baut einen Kubernetes-Cluster (k3s) auf. Liegen seine Volumes auf Ceph, kopieren oder verschieben `rdc cluster fork` und `rdc cluster migrate` einen ganzen laufenden Cluster auf andere Maschinen am selben Ceph-Speicher. Siehe [Kubernetes](/de/docs/kubernetes) und [Kubernetes-Cluster](/de/docs/kubernetes-clusters).

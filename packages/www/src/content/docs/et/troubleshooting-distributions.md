@@ -1,14 +1,14 @@
 ---
 title: "Probleemide lahendamine: distributsioonid"
-description: "Paranda SELinuxi ja AppArmori keelud, paketihalduri vead ning puuduv btrfs-moodul toetatud serveri operatsioonisüsteemides."
+description: "Paranda SELinuxi ja AppArmori keelud, paketihalduri vead ning puuduv tuumamoodul toetatud serveri operatsioonisüsteemides."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.1
 language: et
-sourceHash: "26191e73191bd3e8"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "5316d00ba4ff2e70"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Probleemide lahendamine: distributsioonid
@@ -52,7 +52,7 @@ Süsteemides RHEL 10, Rocky Linux 10 ja AlmaLinux 10 ebaõnnestub `rdc machine s
 Module btrfs not found
 ```
 
-RHEL 10 tavaline tuum tarnitakse ilma btrfs-ita, mis on distributsiooni otsus, mitte Rediacci viga. Kasuta selle asemel Oracle Linux 10: selle vaiketuum Unbreakable Enterprise Kernel säilitab btrfs-i. Vaata [Nõuded](/et/docs/requirements).
+RHEL 10 tavaline tuum tarnitakse ilma selle moodulita, mis on distributsiooni otsus, mitte Rediacci viga. Kasuta selle asemel Oracle Linux 10: selle vaiketuum Unbreakable Enterprise Kernel sisaldab seda. Vaata [Nõuded](/et/docs/requirements).
 
 ## Seotud
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: ko
-sourceHash: "74182c661afa2aca"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2ad4f41271fe5115"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 라이브 마이그레이션 규칙
@@ -39,7 +39,7 @@ CRIU 권한(capability)을 직접 설정하지 마세요. `renet compose`가 레
 
 `repo up`은 체크포인트 데이터가 있으면 자동으로 복원합니다. 복원은 compose의 `depends_on`을 따릅니다. 데이터베이스가 먼저 시작되어 정상 상태가 된 뒤, 레이블이 붙은 애플리케이션 컨테이너가 복원됩니다.
 
-부모의 루프백 주소를 쥐고 있는 복원된 프로세스는 포크 자신의 주소로 리다이렉트되므로, 부모의 데이터가 아니라 포크의 데이터를 사용합니다.
+부모의 주소를 쥐고 있는 복원된 프로세스는 대신 포크 자신의 서비스에 연결되므로, 부모의 데이터가 아니라 포크의 데이터를 사용합니다.
 
 ## 복원 후에도 살아남는 애플리케이션 작성
 

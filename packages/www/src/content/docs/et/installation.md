@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 1
 language: et
-sourceHash: "eb7deb7b51ab8f8d"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "0ec3bc74ac89589d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Installimine
 
-`rdc` on ainus tööriist, mis paigaldatakse käsitsi, ja see töötab töökohas. Serveripoolse binaarfaili `renet` laadib üles `rdc machine setup`. Vali allpool üks paigaldusviis ja kontrolli seejärel käsuga `rdc --version`.
+`rdc` on ainus tööriist, mis paigaldatakse käsitsi, ja see töötab töökohas. Serveris töötava Rediacci agendi paigaldab `rdc machine setup`. Vali allpool üks paigaldusviis ja kontrolli seejärel käsuga `rdc --version`.
 
 ## Paigaldusskript
 
@@ -118,9 +118,9 @@ Pull-requesti eelvaatesaidilt paigaldatud CLI seadistatakse selle eelvaate jaoks
 
 ## Kaugbinaarfaili uuendused
 
-Käsud, mis muudavad masinat, näiteks juurutused, varukoopiad ja `rdc machine setup`, paigaldavad sinna esmalt sobiva `renet`. Kui binaarfail muutub, taaskäivitub marsruutimisserver ühe kuni kahe sekundiga. Marsruudid teenindavad edasi oma viimasest konfiguratsioonist, olemasolevad ühendused ei mõjuta ja rakenduse konteinereid ei puututa. Ainult lugemise käsud ei asenda kunagi binaarfaili ja prindivad hoiatuse, kui versioonid erinevad.
+Käsud, mis muudavad masinat, näiteks juurutused, varukoopiad ja `rdc machine setup`, paigaldavad sinna esmalt sobiva Rediacci agendi. Uuendus ei katkesta liiklust: marsruudid teenindavad edasi oma viimasest konfiguratsioonist, olemasolevaid ühendusi see ei mõjuta ja rakenduse konteinereid ei puututa. Ainult lugemise käsud ei asenda kunagi agenti ja prindivad hoiatuse, kui versioonid erinevad.
 
-Jäta taaskäivitus vahele lipuga `--skip-router-restart` või `REDIACC_SKIP_ROUTER_RESTART=1`.
+Jäta proksi marsruutide värskendamine pärast uuendust vahele lipuga `--skip-router-restart` või `REDIACC_SKIP_ROUTER_RESTART=1`.
 
 ## Seotud
 

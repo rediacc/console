@@ -1,6 +1,6 @@
 ---
 title: "Réseau des services"
-description: "Comment les services obtiennent des IP de loopback, comment les conteneurs se joignent par nom, et comment se comportent les politiques de redémarrage."
+description: "Comment les services obtiennent leurs propres adresses IP, comment les conteneurs se joignent par nom, et comment se comportent les politiques de redémarrage."
 category: Guides
 tags:
   - containers
@@ -8,17 +8,17 @@ tags:
 subcategory: workloads
 order: 5.3
 language: fr
-sourceHash: "3e717c7f0501abc7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "3cc17f5ccb1ce400"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Réseau des services
 
-Chaque dépôt obtient son propre sous-réseau de 64 adresses de loopback dans la plage `127.x.x.x`, et chaque service se lie à une adresse unique à l'intérieur. Les services de dépôts différents peuvent utiliser les mêmes ports sans conflit. Pour savoir comment les services sont exposés par le proxy inverse, voir [Réseau](/fr/docs/networking).
+Chaque dépôt obtient sa propre plage d'adresses privée, et chaque service y obtient sa propre adresse. Les services de dépôts différents peuvent utiliser les mêmes ports sans conflit, et ne peuvent pas se joindre. Pour savoir comment les services sont exposés par le proxy inverse, voir [Réseau](/fr/docs/networking).
 
 ## La carte des services
 
-`.rediacc.json` à la racine du dépôt associe chaque nom de service à un **emplacement**, et chaque emplacement est une adresse du sous-réseau :
+`.rediacc.json` à la racine du dépôt associe chaque nom de service à un **emplacement**, et chaque emplacement est une adresse de la plage du dépôt :
 
 ```json
 {
@@ -32,19 +32,13 @@ Chaque dépôt obtient son propre sous-réseau de 64 adresses de loopback dans l
 
 Le fichier n'a pas besoin d'être écrit à la main. `rdc repo up` analyse chaque répertoire qui a un Rediaccfile à la recherche d'un fichier compose (`docker-compose.yml`, `docker-compose.yaml`, `compose.yml` ou `compose.yaml`), ajoute les nouveaux services au prochain emplacement libre et enregistre le résultat.
 
-L'adresse d'un service est `slot + 2` dans le sous-réseau du dépôt. Les deux premières adresses et la dernière sont réservées : un dépôt contient donc jusqu'à 61 services (emplacements 0 à 60). Pour l'ID réseau `2816`, la base est `127.0.11.0` :
-
-| Service | Emplacement | Adresse |
-|---|---|---|
-| api | 0 | `127.0.11.2` |
-| postgres | 1 | `127.0.11.3` |
-| redis | 2 | `127.0.11.4` |
+Un dépôt contient jusqu'à 61 services (emplacements 0 à 60). Un emplacement garde son adresse pendant toute la vie du dépôt : ne modifiez donc pas les attributions d'emplacements après le déploiement.
 
 Chaque adresse est exportée vers le Rediaccfile sous `{SERVICE}_IP`, avec le nom en majuscules et les tirets changés en traits de soulignement : `listmonk-app` devient `LISTMONK_APP_IP`.
 
 ## Utiliser les services dans compose
 
-`renet compose` définit le réseau de l'hôte sur chaque service. N'ajoutez pas `network_mode: host` à la main. Un service peut se lier à `0.0.0.0` ou `localhost` et se retrouve tout de même sur sa propre adresse. Pour se connecter à un autre service, utilisez son **nom de service**, qui se résout vers la bonne adresse, forks compris.
+`renet compose`, la commande qu'utilise un Rediaccfile pour démarrer les services, définit le réseau de l'hôte sur chaque service. N'ajoutez pas `network_mode: host` à la main. Un service peut se lier à `0.0.0.0` ou `localhost` et se retrouve tout de même sur sa propre adresse. Pour se connecter à un autre service, utilisez son **nom de service**, qui se résout vers la bonne adresse, forks compris.
 
 ```yaml
 services:
@@ -73,7 +67,7 @@ Les forks obtiennent des routes sous le sous-domaine du parent, `{service}-fork-
 
 ## Le réseau en pont est désactivé
 
-Le daemon Docker d'un dépôt n'a pas de réseau en pont. Un simple `docker run <image>` dans un shell de dépôt démarre, mais le conteneur n'a qu'une interface de loopback, ni DNS ni accès sortant, car l'isolation de loopback entre dépôts serait sinon contournée. Utilisez `renet compose` pour les services. Pour un débogage ponctuel, passez `--network host` :
+Le daemon Docker d'un dépôt n'a pas de réseau en pont. Un simple `docker run <image>` dans un shell de dépôt démarre, mais le conteneur n'a ni DNS ni accès sortant, car il contournerait sinon l'isolation entre dépôts. Utilisez `renet compose` pour les services. Pour un débogage ponctuel, passez `--network host` :
 
 ```bash
 docker run --rm --network host -it ubuntu bash

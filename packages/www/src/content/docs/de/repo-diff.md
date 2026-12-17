@@ -1,6 +1,6 @@
 ---
 title: "rdc repo diff"
-description: "Einen Git-ähnlichen Diff auf Dateiebene zwischen zwei per Copy-on-Write geforkten Repositories zeigen, ohne beide Bäume einzubinden oder von Hand zu durchlaufen."
+description: "Einen Git-ähnlichen Diff auf Dateiebene zwischen zwei geforkten Repositories zeigen, ohne beide Bäume einzubinden oder von Hand zu durchlaufen."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 40
 language: de
-sourceHash: "e9e14218b4e35ca9"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "32fe1604fed68367"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # rdc repo diff
 
-`rdc repo diff` listet die Dateien auf, die sich zwischen zwei verwandten Repositories geändert haben: einem Fork und seinem Original oder zwei beliebigen Repositories, die einen Copy-on-Write-Vorfahren teilen. Der Befehl ist schreibgeschützt. Er läuft auf der Maschine, und sein Aufwand folgt der Zahl der geänderten Blöcke statt der Repository-Größe, sodass ein Repository mit 1 GB und eines mit 100 GB bei denselben Änderungen gleich lange brauchen.
+`rdc repo diff` listet die Dateien auf, die sich zwischen zwei verwandten Repositories geändert haben: einem Fork und seinem Original oder zwei beliebigen Repositories, die von einem gemeinsamen Vorfahren geforkt wurden. Der Befehl ist schreibgeschützt. Er läuft auf der Maschine, und sein Aufwand folgt der Menge der geänderten Daten statt der Repository-Größe, sodass ein Repository mit 1 GB und eines mit 100 GB bei denselben Änderungen gleich lange brauchen.
 
 ## Wann man es nutzt
 
@@ -22,7 +22,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 - Nach einer Wiederherstellung bestätigen, dass der erwartete Dateisatz zurückkam und sonst nichts abgewichen ist.
 - Die angesammelte Abweichung eines langlebigen Forks prüfen.
 
-Beide Seiten müssen einen Copy-on-Write-Vorfahren teilen, nicht verwandte Repositories lassen sich daher nicht vergleichen.
+Beide Seiten müssen einen Fork-Vorfahren teilen, nicht verwandte Repositories lassen sich daher nicht vergleichen.
 
 ## Einen Diff ausführen
 

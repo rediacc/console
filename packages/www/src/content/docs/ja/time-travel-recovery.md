@@ -1,6 +1,6 @@
 ---
 title: タイムトラベルからの回復
-description: "btrfsスナップショットを使用して、通常のバックアップが対象期間を過ぎた後でも、数週間前に削除したデータを復元します。"
+description: "通常のバックアップが対象期間を過ぎた後でも、数週間前に削除したデータをリポジトリのスナップショットから復元します。"
 category: Use Cases
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: resilience
 order: 2
 language: ja
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "c4382bcb5c49ba21"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **他の人がデータを永久に失っても、あなたは過去に戻ることができます。**

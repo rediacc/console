@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5
 language: ko
-sourceHash: "b1d1271ff998db6c"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "9b1472ff7a0bea8e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 온프레미스 설치
 
-Rediacc는 고객이 통제하는 인프라에서 계정 서버, 웹 포털, CLI 배포를 실행할 수 있습니다. `rdc server install`은 SSH로 접근할 수 있는 머신에서 전체 작업을 처리합니다. 머신 점검, renet 설정, DNS, TLS, 키 생성, 라이선스, 시작, 소유자 계정입니다. 등록된 계정이 필요합니다(`rdc auth login`). 이후 서버는 요금제 한도 안에서 자체 라이선스를 관리합니다.
+Rediacc는 고객이 통제하는 인프라에서 계정 서버, 웹 포털, CLI 배포를 실행할 수 있습니다. `rdc server install`은 SSH로 접근할 수 있는 머신에서 전체 작업을 처리합니다. 머신 점검, Rediacc 에이전트 설정, DNS, TLS, 키 생성, 라이선스, 시작, 소유자 계정입니다. 등록된 계정이 필요합니다(`rdc auth login`). 이후 서버는 요금제 한도 안에서 자체 라이선스를 관리합니다.
 
 모든 값에는 플래그가 있습니다. 터미널에서는 빠진 값을 묻습니다. `--yes`를 쓰면 아무것도 묻지 않고 빠진 값은 거부됩니다. 각 단계가 기록되므로 다시 실행하면 이미 끝난 것은 건너뜁니다.
 
@@ -64,7 +64,7 @@ rdc server status accounts.example.com
 | 구성 요소 | 명령 |
 |---|---|
 | CLI | `rdc update` |
-| 머신의 renet | `rdc machine setup <machine>` |
+| 머신의 Rediacc 에이전트 | `rdc machine setup <machine>` |
 | 서버 이미지와 템플릿 | `rdc server upgrade <domain>` |
 
 `rdc server upgrade`는 롤백 지점으로 리포지토리를 포크하고, 새 이미지를 놓고, 내장 템플릿이 더 새로우면 다시 적용하고, 재시작합니다. 설치와 마찬가지로 `--image`, `--image-file`, `--local-image`를 받습니다.

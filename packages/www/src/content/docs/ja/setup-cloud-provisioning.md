@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: ja
-sourceHash: "c58532bcaa383bb2"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b3fed9e851b36c99"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # クラウドプロビジョニング
@@ -58,7 +58,7 @@ rdc machine provision prod-2 --provider my-linode
 1. 仮想マシンを作成します。
 2. SSHの準備ができるまで待ちます。
 3. マシンをconfigに登録します。
-4. renetとその依存関係をインストールします。
+4. Rediaccエージェントとその依存関係をインストールします。
 5. プロキシとDNSを設定します。`--base-domain`を指定しない場合、ベースドメインは、同じ構成のほかのマシンから取得されます。
 
 `--region`、`--type`、`--image`は、1台のマシンについて、プロバイダーの既定値を上書きします。`--no-infra`は、プロキシとDNSの手順を省略し、`--debug`は、詳細な出力を表示します。

@@ -1,6 +1,6 @@
 ---
 title: "Regras de Rede"
-description: "Endereços de loopback, nomes de serviços, rotas, reencaminhamento de portas e armazenamento dentro de um repositório do Rediacc."
+description: "Endereços dos serviços, nomes de serviços, rotas, reencaminhamento de portas e armazenamento dentro de um repositório do Rediacc."
 category: "Guides"
 tags:
   - containers
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 5.1
 language: pt
-sourceHash: "a5bf5037c6c87a83"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "f17323e150d05bc6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Regras de Rede
 
-Cada repositório tem o seu próprio daemon Docker e o seu próprio bloco de endereços de loopback, e cada serviço recebe um endereço desse bloco. Estas regras descrevem como os serviços se encontram uns aos outros, como o tráfego chega até eles a partir do exterior e onde vivem os seus dados.
+Cada repositório tem o seu próprio daemon Docker e a sua própria gama de endereços privados, e cada serviço recebe um endereço dessa gama. Estas regras descrevem como os serviços se encontram uns aos outros, como o tráfego chega até eles a partir do exterior e onde vivem os seus dados.
 
 ## Endereços e isolamento
 
@@ -22,7 +22,7 @@ Cada repositório tem o seu próprio daemon Docker e o seu próprio bloco de end
 - **As verificações de saúde** podem usar `localhost` ou `${SERVICE_IP}`.
 - **Os conflitos de portas entre repositórios não podem ocorrer.**
 - **Os repositórios não conseguem alcançar-se uns aos outros.** O kernel bloqueia as ligações a endereços fora do intervalo do próprio repositório. A única exceção é um fork, cujas ligações ao intervalo do original são redirecionadas para os serviços do próprio fork, pelo que lê a sua própria cópia dos dados e nunca a do original.
-- **O `docker run` simples não tem rede.** O daemon do repositório desativa a rede em ponte, pelo que um contentor iniciado à mão só tem loopback. Use o `renet compose`, ou passe `--network host` a um contentor pontual.
+- **O `docker run` simples não tem rede.** O daemon do repositório desativa a rede em ponte, pelo que um contentor iniciado à mão não tem acesso à rede. Use o `renet compose`, ou passe `--network host` a um contentor pontual.
 
 ## Nomes de serviços
 

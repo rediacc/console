@@ -1,6 +1,6 @@
 ---
 title: "Geplante Backups"
-description: "Benannte Backup-Strategien definieren, an Maschinen binden, als systemd-Timer bereitstellen und Backups ausführen, prüfen oder abbrechen."
+description: "Benannte Backup-Strategien definieren, an Maschinen binden, als Zeitpläne auf der Maschine bereitstellen und Backups ausführen, prüfen oder abbrechen."
 category: "Guides"
 tags:
   - backup
@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: de
-sourceHash: "e5e57c07c3643517"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "424c7db8ece886f9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Geplante Backups
 
-Eine Strategie ist ein benannter Zeitplan mit Backup-Modus, optionalem Bandbreitenlimit, Repository-Filtern und einer Aufbewahrungsrichtlinie. Strategien werden an Maschinen gebunden, und ein Deployment macht aus den gebundenen systemd-Timer auf der Maschine.
+Eine Strategie ist ein benannter Zeitplan mit Backup-Modus, optionalem Bandbreitenlimit, Repository-Filtern und einer Aufbewahrungsrichtlinie. Strategien werden an Maschinen gebunden, und ein Deployment macht aus den gebundenen geplante Timer auf der Maschine.
 
 Ein verbreitetes Setup ist eine stündliche Hot-Strategie für jedes Repository plus eine wöchentliche Cold-Strategie für Repositories, die [anwendungskonsistente Snapshots](/de/docs/backup-restore-cold) brauchen. Gemeinsame Zellen werden einmal gespeichert.
 
@@ -48,7 +48,7 @@ Eine Strategie, die an keine Maschine gebunden ist, wird nie bereitgestellt. Das
 2. Vorschau: `rdc backup schedule -m server-1 --dry-run`. Sie listet jede Strategie als `created`, `updated`, `unchanged` oder `removed` auf.
 3. Bereitstellen: `rdc backup schedule -m server-1`. Wiederholen Sie es nach jeder Änderung an einer Strategie oder Bindung.
 
-Das Deployment berührt nur Units, deren Inhalt sich geändert hat, eine Wiederholung bewirkt also nichts. Läuft ein Backup für eine Strategie, die sich ändern soll, hält das Deployment mit einem Hinweis an, es abzubrechen oder `--force` zu übergeben, was die Änderung beim nächsten Tick anwendet, ohne den Lauf zu beenden. `--reset-failed` löscht nach einem erfolgreichen Deployment den Fehlerzustand von systemd und ist standardmäßig aus, damit frühere Fehler für die Alarmierung sichtbar bleiben.
+Das Deployment berührt nur Zeitpläne, deren Inhalt sich geändert hat, eine Wiederholung bewirkt also nichts. Läuft ein Backup für eine Strategie, die sich ändern soll, hält das Deployment mit einem Hinweis an, es abzubrechen oder `--force` zu übergeben, was die Änderung beim nächsten Tick anwendet, ohne den Lauf zu beenden. `--reset-failed` löscht nach einem erfolgreichen Deployment die Aufzeichnung früherer fehlgeschlagener Läufe auf der Maschine und ist standardmäßig aus, damit frühere Fehler für die Alarmierung sichtbar bleiben.
 
 ## Ausführen, prüfen und abbrechen
 

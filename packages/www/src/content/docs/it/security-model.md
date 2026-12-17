@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: it
-sourceHash: "935e08f8b95bfc5d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "638ac64c9e89f4d0"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Modello di sicurezza
@@ -18,7 +18,7 @@ Questa pagina indica cosa protegge l'archivio di configurazione, quale chiave ap
 
 ## La regola
 
-Un'unica chiave dell'organizzazione (la CEK) cifra le configurazioni di ogni team. Il server conserva solo testo cifrato. Non possiede mai la CEK, il segreto di sblocco di un membro né la chiave privata di un membro, quindi non può decifrare una configurazione.
+Un'unica chiave dell'organizzazione cifra le configurazioni di ogni team. Il server conserva solo testo cifrato. Non possiede mai la chiave dell'organizzazione, il segreto di sblocco di un membro né la chiave privata di un membro, quindi non può decifrare una configurazione.
 
 ## Chi può vedere cosa
 
@@ -30,7 +30,7 @@ Un'unica chiave dell'organizzazione (la CEK) cifra le configurazioni di ogni tea
 |---|---|---|
 | Solo una copia del database | No | Nessun dato della configurazione è memorizzato nel database |
 | Il database e l'object storage | No | Gli strati propri del server non bastano senza la chiave di sblocco di un membro |
-| Una compromissione completa del server | No | Sul server non c'è alcuna CEK, alcun segreto di sblocco né alcuna chiave privata |
+| Una compromissione completa del server | No | Sul server non c'è alcuna chiave dell'organizzazione, alcun segreto di sblocco né alcuna chiave privata |
 | Il dispositivo di un membro rimosso | Ciò che aveva già scaricato | Il successivo cambio di chiave non gli dà nulla |
 | Un URL di agente trapelato | Una configurazione, come quell'utente | Vedi [Modello di sicurezza: agenti e policy](/it/docs/security-model-agents) |
 
@@ -40,8 +40,8 @@ Il server vede comunque i metadati (id delle configurazioni, team, versioni, tim
 
 ![Ambito delle chiavi](/img/security-key-scope.svg)
 
-- Un archivio di configurazione e una CEK per organizzazione. Ogni team è un controllo di accesso lato server, non una chiave separata.
-- Ogni membro ha una coppia di chiavi personale. La CEK è sigillata per essa, e ogni chiave di sblocco del membro (passkey con PRF e il codice di ripristino) la apre.
+- Un archivio di configurazione e una chiave dell'organizzazione per organizzazione. Ogni team è un controllo di accesso lato server, non una chiave separata.
+- Ogni membro ha una chiave personale che dà accesso alla chiave dell'organizzazione, e ogni chiave di sblocco del membro (le passkey e il codice di ripristino) la apre.
 - Ogni configurazione ha una propria chiave del contenuto, quindi un grant per una configurazione non ne apre nessun'altra.
 - Un segreto di macchina registra una sola macchina headless e agisce come il membro che lo ha generato.
 
@@ -51,7 +51,7 @@ Ogni comando pericoloso richiede un tocco su una chiave di approvazione, e l'org
 
 ## Policy
 
-Una policy dell'organizzazione, ristretta da una policy del team, è il tetto di ciò che un agente può fare. È un record sigillato separato che il server non può leggere. La scrivono solo proprietari e admin (e gli admin del team per il proprio team), con 2FA, una sessione elevata e un'approvazione. Per i dettagli vedi [Modello di sicurezza: agenti e policy](/it/docs/security-model-agents#policy).
+Una policy dell'organizzazione, ristretta da una policy del team, è il tetto di ciò che un agente può fare. È archiviata cifrata, quindi il server non può leggerla. La scrivono solo proprietari e admin (e gli admin del team per il proprio team), con 2FA, una sessione elevata e un'approvazione. Per i dettagli vedi [Modello di sicurezza: agenti e policy](/it/docs/security-model-agents#policy).
 
 ## Agenti e MCP remoto
 

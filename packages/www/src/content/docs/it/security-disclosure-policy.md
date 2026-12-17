@@ -8,8 +8,8 @@ tags:
 subcategory: foundations
 order: 9
 language: it
-sourceHash: "a05083f327bd078d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "4f917e9649036bb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc accoglie le segnalazioni di vulnerabilità di sicurezza nei propri prodotti e servizi. Questa policy indica cosa rientra nell'ambito, come segnalare e cosa può aspettarsi chi segnala. Il file di contatto leggibile dalle macchine è in `/.well-known/security.txt` (RFC 9116).
@@ -18,7 +18,7 @@ Rediacc accoglie le segnalazioni di vulnerabilità di sicurezza nei propri prodo
 
 Rientrano nell'ambito:
 
-- La CLI `rdc` e l'orchestratore di macchine `renet`.
+- La CLI `rdc` e l'agente Rediacc sul server.
 - Il server account, il suo portale web e la sua API.
 - Ogni sito web di Rediacc sotto `rediacc.com` e `rediacc.cloud`.
 - Gli artefatti di rilascio: binari, immagini container e installer.

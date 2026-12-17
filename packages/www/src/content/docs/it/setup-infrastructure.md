@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.2
 language: it
-sourceHash: "ce73e7fb6eaf3c10"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "7716071c86ec060a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Configurazione del traffico pubblico
@@ -50,7 +50,7 @@ rdc machine infra show server-1
 rdc machine infra push server-1
 ```
 
-Il push distribuisce il binario renet corrispondente, configura il reverse proxy e i suoi servizi, e crea in Cloudflare i record DNS della macchina (`server-1.example.com` e `*.server-1.example.com`) quando è impostato un token DNS. Un record mancante viene creato, un indirizzo cambiato viene aggiornato e uno corretto viene lasciato stare. Senza un token, il DNS viene saltato con un avviso.
+Il push distribuisce l'agente Rediacc corrispondente, configura il reverse proxy e i suoi servizi, e crea in Cloudflare i record DNS della macchina (`server-1.example.com` e `*.server-1.example.com`) quando è impostato un token DNS. Un record mancante viene creato, un indirizzo cambiato viene aggiornato e uno corretto viene lasciato stare. Senza un token, il DNS viene saltato con un avviso.
 
 Ogni record wildcard per repository viene creato da `rdc repo up`.
 

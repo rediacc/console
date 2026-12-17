@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 7
 language: et
-sourceHash: "b391ed09ef912ef7"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "368ad40858af1a1b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Paljud riigid nõuavad isikuandmete salvestamist ja töötlemist riigipiiride sees või piiravad nende edastamist välismaale. Rediacci hoidla andmed jäävad masinatesse, mille klient valib, seega hoiab nende masinate paigutamine nõutavasse jurisdiktsiooni need andmed seal. Hargnemised tehakse samas masinas ja varukoopiad lähevad ainult sihtkohtadesse, mille klient seadistab.
@@ -47,7 +47,7 @@ Iga kirje nimetab seaduse ja reegli liigi, mida isehostimine käsitleb. Kontroll
 | Singapur | [PDPA](https://sso.agc.gov.sg/Act/PDPA2012) | Mõistlik turvalisus ja edastuspiirangud. |
 | Venemaa | [Federal Law 242-FZ](https://pd.rkn.gov.ru/) | Vene kodanike isikuandmed salvestatakse Venemaal asuvates serverites. |
 
-Seaduste puhul, mis nõuavad krüptimist või turvameetmeid, on LUKS2 krüptimine puhkeolekus ja hoidlapõhine eraldatus tehnilised meetmed, mida Rediacc pakub.
+Seaduste puhul, mis nõuavad krüptimist või turvameetmeid, on hoidlapõhine krüptimine puhkeolekus ja hoidlapõhine eraldatus tehnilised meetmed, mida Rediacc pakub.
 
 ## Andmete hoidmine jurisdiktsiooni sees
 

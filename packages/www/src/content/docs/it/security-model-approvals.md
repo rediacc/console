@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: it
-sourceHash: "61d1dd9c4809cd9f"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "e7edd2c2420a3a13"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Modello di sicurezza: approvazioni, cambio della chiave e ripristino
@@ -34,9 +34,9 @@ Per impostazione predefinita una passkey svolge entrambi i compiti quando può s
 
 ## Cambio della chiave
 
-Cambiare la chiave dell'organizzazione (la CEK) ha quattro effetti:
+Cambiare la chiave dell'organizzazione ha quattro effetti:
 
-1. La nuova chiave viene sigillata automaticamente per ogni membro attuale.
+1. Ogni membro attuale riceve automaticamente la nuova chiave.
 2. Ogni configurazione e la sua cronologia vengono ricifrate con la nuova chiave.
 3. Il segreto proprio del server viene sostituito.
 4. Ai membri rimossi non arriva nulla.

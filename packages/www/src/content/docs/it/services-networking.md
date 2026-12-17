@@ -1,6 +1,6 @@
 ---
 title: "Rete dei servizi"
-description: "Come i servizi ottengono gli IP loopback, come i container si raggiungono per nome e come si comportano le policy di riavvio."
+description: "Come i servizi ottengono i propri indirizzi IP, come i container si raggiungono per nome e come si comportano le policy di riavvio."
 category: Guides
 tags:
   - containers
@@ -8,17 +8,17 @@ tags:
 subcategory: workloads
 order: 5.3
 language: it
-sourceHash: "3e717c7f0501abc7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "3cc17f5ccb1ce400"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Rete dei servizi
 
-Ogni repository ottiene una propria sottorete di 64 indirizzi loopback nell'intervallo `127.x.x.x`, e ogni servizio si lega a un indirizzo univoco al suo interno. Servizi in repository diversi possono usare le stesse porte senza conflitti. Per come i servizi vengono esposti tramite il reverse proxy, vedi [Networking](/it/docs/networking).
+Ogni repository ottiene un proprio intervallo di indirizzi privati, e ogni servizio riceve al suo interno un indirizzo proprio. Servizi in repository diversi possono usare le stesse porte senza conflitti, e non possono raggiungersi tra loro. Per come i servizi vengono esposti tramite il reverse proxy, vedi [Networking](/it/docs/networking).
 
 ## La mappa dei servizi
 
-`.rediacc.json` nella radice del repository associa ogni nome di servizio a uno **slot**, e ogni slot è un indirizzo della sottorete:
+`.rediacc.json` nella radice del repository associa ogni nome di servizio a uno **slot**, e ogni slot è un indirizzo dell'intervallo del repository:
 
 ```json
 {
@@ -32,19 +32,13 @@ Ogni repository ottiene una propria sottorete di 64 indirizzi loopback nell'inte
 
 Il file non va scritto a mano. `rdc repo up` analizza ogni directory che ha un Rediaccfile alla ricerca di un file compose (`docker-compose.yml`, `docker-compose.yaml`, `compose.yml` o `compose.yaml`), aggiunge i nuovi servizi al primo slot libero e salva il risultato.
 
-L'indirizzo di un servizio è `slot + 2` nella sottorete del repository. Sono riservati i primi due indirizzi e l'ultimo, quindi un repository contiene fino a 61 servizi (slot da 0 a 60). Per l'ID di rete `2816`, la base è `127.0.11.0`:
-
-| Servizio | Slot | Indirizzo |
-|---|---|---|
-| api | 0 | `127.0.11.2` |
-| postgres | 1 | `127.0.11.3` |
-| redis | 2 | `127.0.11.4` |
+Un repository contiene fino a 61 servizi (slot da 0 a 60). Uno slot mantiene il proprio indirizzo per tutta la vita del repository, quindi non modificare le assegnazioni degli slot dopo il deploy.
 
 Ogni indirizzo viene esportato al Rediaccfile come `{SERVICE}_IP`, con il nome in maiuscolo e i trattini trasformati in underscore: `listmonk-app` diventa `LISTMONK_APP_IP`.
 
 ## Usare i servizi in compose
 
-`renet compose` imposta la rete host su ogni servizio. Non aggiungere `network_mode: host` a mano. Un servizio può legarsi a `0.0.0.0` o a `localhost` e finisce comunque sul proprio indirizzo. Per connetterti a un altro servizio, usa il suo **nome di servizio**, che si risolve nell'indirizzo giusto, fork compresi.
+`renet compose`, il comando con cui un Rediaccfile avvia i servizi, imposta la rete host su ogni servizio. Non aggiungere `network_mode: host` a mano. Un servizio può legarsi a `0.0.0.0` o a `localhost` e finisce comunque sul proprio indirizzo. Per connetterti a un altro servizio, usa il suo **nome di servizio**, che si risolve nell'indirizzo giusto, fork compresi.
 
 ```yaml
 services:
@@ -73,7 +67,7 @@ Un fork ottiene route sotto il sottodominio del genitore, `{service}-fork-{tag}.
 
 ## La rete bridge è disattivata
 
-Il daemon Docker di un repository non ha alcuna rete bridge. Un semplice `docker run <image>` in una shell del repository parte, ma il container ha solo un'interfaccia loopback, nessun DNS e nessun accesso in uscita, perché altrimenti si aggirerebbe l'isolamento loopback tra repository. Usa `renet compose` per i servizi. Per il debug estemporaneo, passa `--network host`:
+Il daemon Docker di un repository non ha alcuna rete bridge. Un semplice `docker run <image>` in una shell del repository parte, ma il container non ha DNS né accesso in uscita, perché altrimenti aggirerebbe l'isolamento tra repository. Usa `renet compose` per i servizi. Per il debug estemporaneo, passa `--network host`:
 
 ```bash
 docker run --rm --network host -it ubuntu bash

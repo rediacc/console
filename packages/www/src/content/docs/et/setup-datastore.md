@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 3.1
 language: et
-sourceHash: "75374d867d8fc5a4"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "8b5c69a747065ee2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Andmehoidlad
 
-Andmehoidla on masina salvestuskogum, mis hoiab hoidla tõmmiseid. `rdc machine setup` loob vaikimisi kohaliku andmehoidla: failipõhise BTRFS-failisüsteemi serveri enda kettal. See taustaprogramm sobib peaaegu igale ühe masina juurutusele ega vaja midagi peale serveri.
+Andmehoidla on masina salvestuskogum, mis hoiab selle krüptitud hoidlaid. `rdc machine setup` loob vaikimisi kohaliku andmehoidla serveri enda kettale. See taustaprogramm sobib peaaegu igale ühe masina juurutusele ega vaja midagi peale serveri.
 
 ## Andmehoidla suuruse määramine
 
@@ -38,7 +38,7 @@ Andmehoidla sees olevaid hoidlaköiteid kasvatatakse eraldi käsuga `rdc repo ex
 
 ## Cephi kasutamine jagatud salvestuseks
 
-Jagatud või horisontaalselt skaleeruva salvestuse jaoks loo andmehoidla selle asemel välisele Cephi klastrile. Andmehoidla asub RBD-tõmmisel, mille peal on BTRFS, ja hargnemised kasutavad BTRFS-i reflinkide asemel RBD kirjutamisel kopeerivaid kloone.
+Jagatud või horisontaalselt skaleeruva salvestuse jaoks loo andmehoidla selle asemel välisele Cephi klastrile. Andmehoidla asub Cephi plokktõmmisel (RBD), seda saab masinate vahel liigutada ja hargnemised on sellel sama kiired kui kohalikus andmehoidlas.
 
 ```bash
 rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image datastore-server1 --size 100G
@@ -46,7 +46,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image da
 
 | Valik | Kirjeldus |
 |--------|-------------|
-| `--backend <type>` | `local` (failipõhine, jääb masinasse) või `rbd` (Ceph, masinate vahel liigutatav) |
+| `--backend <type>` | `local` (masina enda kettal, jääb masinasse) või `rbd` (Ceph, masinate vahel liigutatav) |
 | `--pool <name>` | Cephi kogum, vaikimisi `rbd` |
 | `--image <name>` | RBD-tõmmise nimi, vaikimisi andmehoidla nimi |
 | `--cluster <name>` | Seo andmehoidla Kubernetese klastriga; see hoiab siis ainult Kubernetese hoidlaid |

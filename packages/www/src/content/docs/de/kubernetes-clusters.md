@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: de
-sourceHash: "597336008fbf0cf9"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "155c44d3026e15c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes-Cluster
@@ -29,7 +29,7 @@ Ein Cluster ist ein benannter Satz von Node-Pools in einem privaten Netzwerk. Er
 
    Eine Pool-Angabe lautet `name:role:count[:size]`. Rollen sind `ceph`, `k8s-server`, `k8s-agent` und `hyperconverged`. Hyperconverged-Nodes betreiben Storage und Kubernetes zusammen und sind eine ausdrückliche Entscheidung, da beide um Arbeitsspeicher konkurrieren.
 
-2. Stellen Sie die Maschinen bereit, richten Sie renet auf jeder ein und installieren Sie die Komponenten, zuerst Ceph:
+2. Stellen Sie die Maschinen bereit, richten Sie den Rediacc-Agenten auf jeder ein und installieren Sie die Komponenten, zuerst Ceph:
 
    ```bash
    rdc cluster create prod

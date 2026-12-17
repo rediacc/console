@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: it
-sourceHash: "3e97bdee827dc681"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "9dd1faa85628468d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Limiti e quota dei backup
@@ -22,7 +22,7 @@ Un backup è limitato da regole di concorrenza, dalla policy di retention e da u
 |---|---|
 | Snapshot per repository | Nessun limite oltre la quota di storage. Ogni snapshot si ripristina in modo indipendente |
 | Snapshot simultanei di uno stesso repository | 1. Una seconda esecuzione viene saltata, non messa in coda. Eseguila di nuovo dopo |
-| Snapshot a freddo simultanei | 1 per datastore. Un secondo `renet backup snapshot --cold` viene rifiutato subito e non ferma nulla |
+| Snapshot a freddo simultanei | 1 per datastore. Un secondo `rdc backup snapshot --cold` viene rifiutato subito e non ferma nulla |
 | Frequenza dei backup | Nessun intervallo minimo. Limita la velocità di caricamento con `rdc backup strategy set <name> --bwlimit "6M"` |
 | Backup tra macchine | Supportato. La destinazione deve avere spazio sufficiente nel datastore |
 

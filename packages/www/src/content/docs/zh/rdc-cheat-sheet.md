@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: zh
-sourceHash: "0860f65d8b07634d"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "050aa30f2802986a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # RDC CLI 速查表
@@ -24,7 +24,7 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `rdc repo up <repo>` | 挂载并部署仓库 |
 | `rdc repo down <repo>` | 停止仓库；`--unmount` 还会将其锁定 |
 | `rdc repo list [-m <machine>]` | 列出仓库 |
-| `rdc repo fork <repo> --tag <tag>` | 近乎即时的写时复制分叉；`--up` 会启动它 |
+| `rdc repo fork <repo> --tag <tag>` | 近乎即时、共享未改动数据的分叉；`--up` 会启动它 |
 | `rdc repo promote <repo>:<tag>` | 把验证过的分叉提升为生产 |
 | `rdc repo resize <repo> --size <size>` | 调整已停止仓库的大小；`repo expand` 用于扩容运行中的仓库 |
 | `rdc repo delete <repo>` | 删除仓库 |

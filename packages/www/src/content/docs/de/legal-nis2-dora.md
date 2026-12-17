@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 8
 language: de
-sourceHash: "118810b3b27615ba"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "1f1ec3b29c151131"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 NIS2 und DORA legen Anforderungen an Cybersicherheit und operationale Resilienz für kritische Sektoren und den EU-Finanzsektor fest. Rediacc liefert technische Kontrollen und Vorfallbeweise. Die Einstufung als wesentliche Einrichtung, Risikobewertungen und Meldungen bleiben bei der Organisation.
@@ -19,12 +19,12 @@ Die [Richtlinie (EU) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) 
 
 | Anforderung | Rediacc-Fähigkeit |
 |-------------|--------------------|
-| Risikomanagement (Art. 21) | LUKS2-Verschlüsselung im Ruhezustand, Isolation pro Repository, Maschinenzugriff nur per SSH, Audit-Log. |
+| Risikomanagement (Art. 21) | Verschlüsselung im Ruhezustand pro Repository, Isolation pro Repository, Maschinenzugriff nur per SSH, Audit-Log. |
 | Bewältigung von Vorfällen (Art. 21 Abs. 2 Buchst. b) | Bei kostenpflichtigen Plänen Netzwerk-Flow-Datensätze pro Repository auf einer pro Repository gewählten Stufe und eine Untersuchungs-Zeitleiste. Flow-Datensätze zeigen Volumen und Ziel, nicht den Inhalt. |
 | Aufrechterhaltung des Betriebs (Art. 21 Abs. 2 Buchst. c) | `rdc repo push` und `rdc repo pull` an verschlüsselte Backup-Ziele sowie Forks für das Zurückrollen. |
 | Lieferkette (Art. 21 Abs. 2 Buchst. d) | Repository-Daten werden weder von Rediacc noch von einer Cloud eines Drittanbieters verarbeitet. Der Account-Dienst von Rediacc bleibt ein Lieferant. |
 | Netzwerksicherheit (Art. 21 Abs. 2 Buchst. e) | Ein Docker-Daemon und ein Netzwerk pro Repository. |
-| Verschlüsselung (Art. 21 Abs. 2 Buchst. h) | LUKS2 auf jedem Repository. Config-Store auf dem Client verschlüsselt. |
+| Verschlüsselung (Art. 21 Abs. 2 Buchst. h) | Jedes Repository im Ruhezustand mit eigenem Schlüssel verschlüsselt. Config-Store auf dem Client verschlüsselt. |
 | Zugriffskontrolle (Art. 21 Abs. 2 Buchst. i) | SSH-Schlüssel, API-Token mit Scope und IP-Bindung, optionale Zwei-Faktor-Authentifizierung. |
 | Meldung von Vorfällen (Art. 23) | Das Erklären eines Vorfalls startet die Uhren für 24 Stunden, 72 Stunden und einen Monat. |
 
@@ -41,7 +41,7 @@ Die [Verordnung (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) 
 | Anforderung | Rediacc-Fähigkeit |
 |-------------|--------------------|
 | IKT-Risikomanagement (Art. 6) | Verschlüsselung, Isolation, Audit-Log und Backup als technische Kontrollschicht. |
-| Schutz (Art. 9) | LUKS2-Verschlüsselung, Isolation pro Repository, Zugriff nur per SSH. |
+| Schutz (Art. 9) | Verschlüsselung im Ruhezustand pro Repository, Isolation pro Repository, Zugriff nur per SSH. |
 | Erkennung (Art. 10) | Anomalie-Detektoren lösen bei ungewöhnlichem Datenverkehr gegenüber einer gelernten Basislinie pro Repository eine Sicherheitsmeldung aus. Sie beweisen keine Verletzung und decken nur Repositories mit aktivierter Flow-Erfassung bei einem kostenpflichtigen Plan ab. Das Audit-Log unterstützt die Prüfung pro Benutzer und Team. |
 | Reaktion und Wiederherstellung (Art. 11) | Forks für Rollback und Wiederherstellungstests sowie Backup mit mehreren Zielen. |
 | IKT-Drittparteienrisiko (Art. 28-30) | Repository-Daten bleiben auf der Infrastruktur des Instituts. Die Nutzung des Account-Dienstes von Rediacc muss unter Umständen weiterhin als IKT-Dienst registriert werden. |

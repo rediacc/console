@@ -7,13 +7,13 @@ tags:
 subcategory: account
 order: 7
 language: ko
-sourceHash: "a4e208d74742c94e"
-sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
+sourceHash: "f148c0aa78b2e628"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 구독 및 라이선스
 
-라이선스는 구독이 몇 대의 머신을 다루는지, 그리고 리포지토리를 만들고, 크기를 조정하고, 백업할 수 있는지를 정합니다. 세 부분이 협력합니다. 계정 서버는 라이선스에 서명하고 사용량을 추적합니다. 워크스테이션의 `rdc`는 라이선스를 요청해서 SSH로 머신에 설치합니다. 각 머신의 Renet Agent는 계정 서버를 호출하지 않고 설치된 라이선스를 로컬에서 검증합니다.
+라이선스는 구독이 몇 대의 머신을 다루는지, 그리고 리포지토리를 만들고, 크기를 조정하고, 백업할 수 있는지를 정합니다. 세 부분이 협력합니다. 계정 서버는 라이선스에 서명하고 사용량을 추적합니다. 워크스테이션의 `rdc`는 라이선스를 요청해서 SSH로 머신에 설치합니다. 각 머신의 Rediacc 에이전트는 계정 서버를 호출하지 않고 설치된 라이선스를 로컬에서 검증합니다.
 
 ## 두 종류의 한도
 
@@ -43,7 +43,7 @@ sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
-환경에 `REDIACC_TOKEN`과 `REDIACC_ACCOUNT_SERVER`를 설정하는 것도 동작합니다. 자동화에 필요한 작업으로 토큰의 범위를 정하세요. 워크스테이션과 서버의 역할 분담은 [rdc와 renet 비교](/en/docs/rdc-vs-renet)를 참고하세요.
+환경에 `REDIACC_TOKEN`과 `REDIACC_ACCOUNT_SERVER`를 설정하는 것도 동작합니다. 자동화에 필요한 작업으로 토큰의 범위를 정하세요. 워크스테이션과 서버의 역할 분담은 [CLI와 서버 에이전트](/en/docs/rdc-vs-renet)를 참고하세요.
 
 ## 체험과 무료 플랜 대체
 

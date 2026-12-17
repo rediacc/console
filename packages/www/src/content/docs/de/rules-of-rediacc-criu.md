@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: de
-sourceHash: "74182c661afa2aca"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2ad4f41271fe5115"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Regeln für die Live-Migration
@@ -39,7 +39,7 @@ Setzen Sie CRIU-Capabilities nicht von Hand. `renet compose` ergänzt das Minimu
 
 `repo up` stellt Checkpoint-Daten automatisch wieder her, wenn sie existieren. Die Wiederherstellung folgt dem Compose-`depends_on`: Datenbanken starten und werden zuerst gesund, danach werden gelabelte Anwendungs-Container wiederhergestellt.
 
-Wiederhergestellte Prozesse, die die Loopback-Adressen des Originals halten, werden auf die eigenen Adressen des Forks umgeleitet, sodass sie die Daten des Forks nutzen und nie die des Originals.
+Wiederhergestellte Prozesse, die die Adressen des Originals halten, erreichen stattdessen die eigenen Dienste des Forks, sodass sie die Daten des Forks nutzen und nie die des Originals.
 
 ## Anwendungen schreiben, die eine Wiederherstellung überstehen
 

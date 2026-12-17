@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: ja
-sourceHash: "5a7fac98a54d5c09"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0f19f84f0f72c466"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # プルーニング
@@ -74,7 +74,7 @@ rdc config prune --refs-only
 
 ## 移行：状態ミラーのバックフィル
 
-`--prune-unknown`が使う状態ミラーは、フォーク時と、リポジトリの状態を保存するたびに書き込まれるため、一度もマウントし直されていない古いリポジトリには、ありません。バックフィルは、マシン上で運用担当者が行う作業で、renetの`repository backfill-state-mirror`コマンドに、`--mark-as-fork <guid>,...`を付けて使います。
+`--prune-unknown`が使う状態ミラーは、フォーク時と、リポジトリの状態を保存するたびに書き込まれるため、一度もマウントし直されていない古いリポジトリには、ありません。バックフィルは、マシン上で運用担当者が行う作業です。`sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`を実行します。
 
 ## 安全性
 

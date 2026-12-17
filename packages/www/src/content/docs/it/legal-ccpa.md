@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: it
-sourceHash: "0d297fb9552dcfeb"
-sourceCommit: "43aec6b89a55f69f994476d3a124e749d4d2223f"
+sourceHash: "0e64daefe379629d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Il California Consumer Privacy Act (CCPA) è una legge statale che attribuisce ai consumatori californiani diritti sui propri dati personali, tra cui il diritto di sapere quali dati vengono raccolti, il diritto di cancellarli e il diritto di opporsi alla loro vendita.
@@ -22,9 +22,9 @@ Il CCPA si concentra sui diritti dei consumatori relativi alle informazioni pers
 | Diritto CCPA | Requisito | Capacità di Rediacc |
 |-----------|-------------|-------------------|
 | Diritto di conoscere (1798.100) | Comunicare le categorie e le finalità dei dati raccolti | I log di audit tracciano tutte le operazioni sui dati. Self-hosted: la propria organizzazione mantiene piena visibilità sui dati presenti in ciascun repository. |
-| Diritto di cancellazione (1798.105) | Cancellare i dati personali del consumatore su richiesta | `rdc repo delete` cancella crittograficamente il volume LUKS cifrato. L'eliminazione di un fork rimuove le copie clonate. |
+| Diritto di cancellazione (1798.105) | Cancellare i dati personali del consumatore su richiesta | `rdc repo delete` cancella crittograficamente il repository cifrato. L'eliminazione di un fork rimuove le copie clonate. |
 | Diritto di opposizione (1798.120) | Non vendere né condividere le informazioni personali | Architettura self-hosted: nessun trasferimento di dati verso Rediacc o terze parti. I dati rimangono sui propri server. La sincronizzazione del config store utilizza la cifratura zero-knowledge. Nemmeno il server di sincronizzazione può leggere i dati. |
-| Sicurezza dei dati (1798.150) | Implementare misure di sicurezza adeguate | Cifratura LUKS2 AES-256, isolamento di rete, accesso esclusivo via SSH, daemon Docker isolati, log di audit. Il config store utilizza la cifratura a triplo livello con derivazione a chiave suddivisa e token monouso rotanti. |
+| Sicurezza dei dati (1798.150) | Implementare misure di sicurezza adeguate | Cifratura AES-256 a riposo per ogni repository, isolamento di rete, accesso esclusivo via SSH, daemon Docker isolati, log di audit. Il config store è cifrato sul client. |
 
 ## Stato di fornitore di servizi
 

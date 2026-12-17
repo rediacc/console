@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ja
-sourceHash: "9d332f2d36253543"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f40d575c4e96116c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # サービス
@@ -53,9 +53,9 @@ down() {
 |---|---|
 | `REDIACC_WORKING_DIR` | リポジトリのマウントパス |
 | `REDIACC_REPOSITORY` | リポジトリのGUID |
-| `REDIACC_NETWORK_ID` | ネットワークID |
+| `REDIACC_NETWORK_ID` | リポジトリの分離された環境の識別子 |
 | `DOCKER_HOST` | リポジトリ自身のDockerデーモン |
-| `{SERVICE}_IP` | `POSTGRES_IP`のような、サービスごとのループバックIP |
+| `{SERVICE}_IP` | `POSTGRES_IP`のような、各サービスのアドレス |
 
 ヘルス、修復、タイムアウト、シャットダウンの動作は、[Rediaccfileのライフサイクル](/ja/docs/services-lifecycle)にあります。
 
@@ -73,7 +73,7 @@ rdc repo down my-app
 | `--no-start` | `up` | `up()`を実行せずに、マウントして準備します |
 | `--no-wait` | `up` | コンテナーが起動した時点で戻ります。ヘルスチェックはバックグラウンドで完了します |
 | `--unmount` | `down` | Dockerデーモンも停止し、リポジトリをアンマウントします |
-| `--skip-router-restart` | 両方 | ルートサーバーを再起動しません |
+| `--skip-router-restart` | 両方 | プロキシのルートを更新しません |
 
 `up()`の後、各HTTPサービスは、接続を受け付けるまでプローブされるため、最初のリクエストがプロキシの502に遭遇することはありません。プローブは15秒で諦め、`--no-wait`で省略できます。
 
@@ -101,4 +101,4 @@ rdc repo down --all -m server-1
 - [権限とケーパビリティ](/ja/docs/services-privileges)
 - [サービスのネットワーク](/ja/docs/services-networking)
 - [起動時の自動起動](/ja/docs/services-autostart)
-- [ネットワーク](/ja/docs/networking)と[rdcとrenetの違い](/ja/docs/rdc-vs-renet)
+- [ネットワーク](/ja/docs/networking)と[CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)

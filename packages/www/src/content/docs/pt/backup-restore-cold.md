@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: pt
-sourceHash: "5f1a4fc233271bc5"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "d92f7e2248e8f55a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Snapshots a Frio
@@ -27,10 +27,10 @@ Para cada repositório selecionado:
 1. Pára os seus contentores através do hook `down()` do Rediaccfile.
 2. Escreve o repositório em disco.
 3. Confirma que os contentores pararam.
-4. Faz um reflink copy-on-write da imagem.
+4. Faz uma cópia instantânea do repositório nesse momento.
 5. Volta a iniciar os contentores.
 
-O envio só começa depois de todos os repositórios estarem de novo ativos. A interrupção é a paragem e o arranque, e não cresce com o tamanho do repositório, porque um reflink envolve apenas metadados. Um repositório sem contentores em execução é registado num snapshot sem interrupção.
+O envio só começa depois de todos os repositórios estarem de novo ativos. A interrupção é a paragem e o arranque, e não cresce com o tamanho do repositório, porque a cópia demora o mesmo instante qualquer que seja o tamanho. Um repositório sem contentores em execução é registado num snapshot sem interrupção.
 
 Paragem e arranque típicos por repositório: 5-15 s para um pequeno, 20-45 s para uma aplicação web com cache, 60-120 s para uma base de dados com filas e correio. Os repositórios reiniciam em simultâneo, pelo que o tempo total da execução depende do anfitrião.
 

@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: fr
-sourceHash: "fe55625706381a04"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "705bcaea18a029c6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Migrer des fichiers Compose
 
-Chaque dépôt exécute son propre daemon Docker, et ses services partagent l'espace de noms réseau de l'hôte avec chacun une adresse de loopback unique. Un fichier compose écrit pour Docker ordinaire demande quelques suppressions avant de s'exécuter sous `renet compose`. Rien n'est à ajouter.
+Chaque dépôt exécute son propre daemon Docker, et chacun de ses services reçoit sa propre adresse. Un fichier compose écrit pour Docker ordinaire demande quelques suppressions avant de s'exécuter sous `renet compose`. Rien n'est à ajouter.
 
 ## Avant et après
 
@@ -62,7 +62,7 @@ services:
 2. **Supprimez `network_mode`.** `renet compose` définit le réseau de l'hôte sur chaque service.
 3. **Gardez les politiques de redémarrage.** Elles sont gérées automatiquement, et les conteneurs arrêtés sont relevés par un chien de garde.
 4. **Connectez-vous par nom de service.** Chaque nom de service se résout vers la bonne adresse à l'intérieur du dépôt, par exemple `postgres` ou `redis`. Les IP brutes dans les chaînes de connexion, surtout celles stockées dans des bases de données ou des fichiers de configuration, cassent l'isolation des forks. Les noms se résolvent correctement dans chaque fork.
-5. **Laissez la liaison tranquille.** Un service peut écouter sur `0.0.0.0` ou `localhost` ; le noyau redirige la liaison vers l'adresse de loopback propre au service. Les conflits de ports entre dépôts ne peuvent pas se produire.
+5. **Laissez la liaison tranquille.** Un service peut écouter sur `0.0.0.0` ou `localhost` et se retrouve quand même sur sa propre adresse. Les conflits de ports entre dépôts ne peuvent pas se produire.
 
 L'adresse d'un service est aussi disponible sous `{SERVICE}_IP` : le nom du service en majuscules, avec les tirets remplacés par des traits de soulignement. Le service `listmonk-app` devient `LISTMONK_APP_IP`. La liaison explicite à cette adresse est facultative.
 

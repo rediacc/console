@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: ar
-sourceHash: "e48efb31c3dc2ea7"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "cf6f7b06bc6e5393"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # إعداد الجهاز
@@ -24,7 +24,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-يتجاوز `--renet-path <path>` مكان الملف التنفيذي renet على الأجهزة البعيدة. ولتبديل المفتاح لاحقاً، شغّل `rdc config ssh set --key <path>`.
+يتجاوز `--renet-path <path>` مكان وكيل Rediacc على الأجهزة البعيدة. ولتبديل المفتاح لاحقاً، شغّل `rdc config ssh set --key <path>`.
 
 ## إضافة جهاز
 
@@ -46,7 +46,7 @@ rdc machine add server-1 --ip 203.0.113.50 --user deploy
 rdc machine setup server-1
 ```
 
-يثبّت الأمر الملف التنفيذي renet المطابق وDocker وcontainerd وcryptsetup، وينشئ مستخدم النظام `rediacc`، ويجهّز مخزن البيانات الذي يحتفظ بالمستودعات المشفّرة. ومن الآمن تشغيله مجدداً.
+يثبّت الأمر وكيل Rediacc المطابق وDocker وcontainerd وأدوات تشفير القرص، وينشئ مستخدم النظام `rediacc`، ويجهّز مخزن البيانات الذي يحتفظ بالمستودعات المشفّرة. ومن الآمن تشغيله مجدداً.
 
 | الخيار | الوصف |
 |--------|-------------|

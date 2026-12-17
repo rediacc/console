@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: ar
-sourceHash: "597336008fbf0cf9"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "155c44d3026e15c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # عناقيد Kubernetes
@@ -29,7 +29,7 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
    مواصفة المجمّع هي `name:role:count[:size]`. الأدوار هي `ceph` و`k8s-server` و`k8s-agent` و`hyperconverged`. تشغّل العقد المتقاربة التخزين وKubernetes معاً، وهي اختيار صريح، لأن الاثنين يتنافسان على الذاكرة.
 
-2. وفّر الأجهزة، وأعدّ renet على كل منها وثبّت المكوّنات، وCeph أولاً:
+2. وفّر الأجهزة، وأعدّ وكيل Rediacc على كل منها وثبّت المكوّنات، وCeph أولاً:
 
    ```bash
    rdc cluster create prod

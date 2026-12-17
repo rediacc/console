@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: de
-sourceHash: "04a64f2a1b7f01d3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "9f048aa92252b14f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub-Konfiguration
@@ -39,7 +39,7 @@ Jedes Präfix braucht außerdem einen Traefik-Router, der auf den Hub-Port zeigt
 | `rediacc.hub.shm_size` | Shared Memory in Bytes | 1 GB |
 | `rediacc.hub.docker` | `per-user` gibt jedem Benutzer einen eigenen Docker-Daemon | keiner |
 
-Der Befehl kann `__SERVICE_IP__` (oder `${SERVICE_IP}`) für die Loopback-IP des Containers verwenden. Die Form mit `__` vermeidet eine vorzeitige Auflösung durch Compose.
+Der Befehl kann `__SERVICE_IP__` (oder `${SERVICE_IP}`) für die eigene Adresse des Containers verwenden. Die Form mit `__` vermeidet eine vorzeitige Auflösung durch Compose.
 
 ## Docker pro Benutzer
 

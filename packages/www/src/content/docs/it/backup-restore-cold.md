@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: it
-sourceHash: "5f1a4fc233271bc5"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "d92f7e2248e8f55a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Snapshot a freddo
@@ -27,10 +27,10 @@ Per ogni repository selezionato:
 1. Ferma i suoi container tramite l'hook `down()` del Rediaccfile.
 2. Scarica il repository su disco.
 3. Conferma che i container si siano fermati.
-4. Crea un reflink copy-on-write dell'immagine.
+4. Crea una copia istantanea del repository in quel momento.
 5. Riavvia i container.
 
-Il caricamento inizia solo dopo che ogni repository è tornato attivo. L'interruzione è quella di arresto e avvio, e non cresce con la dimensione del repository, perché un reflink riguarda solo i metadati. Un repository senza container in esecuzione viene fotografato senza alcuna interruzione.
+Il caricamento inizia solo dopo che ogni repository è tornato attivo. L'interruzione è quella di arresto e avvio, e non cresce con la dimensione del repository, perché la copia richiede lo stesso istante qualunque sia la dimensione. Un repository senza container in esecuzione viene fotografato senza alcuna interruzione.
 
 Arresto e avvio tipici per repository: 5-15 s per uno piccolo, 20-45 s per un'app web con cache, 60-120 s per un database con code e posta. Il riavvio dei repository avviene in parallelo, quindi il tempo complessivo dell'esecuzione dipende dall'host.
 

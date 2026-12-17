@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: ko
-sourceHash: "3b26f09feb9baf44"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "83a0f5673162c5db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,7 +48,7 @@ echo "Hello from production" > index.html
 
 ![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)
 
-원인은 btrfs reflink입니다. 포크는 부모와 동일한 데이터 블록을 가리키는 새로운 파일 시스템 트리를 생성합니다. 포크 시에 데이터가 복사되지 않습니다. 모두 메타데이터이므로 부모의 크기는 포크가 얼마나 오래 걸리는지에 영향을 주지 않습니다.
+포크는 바뀌지 않은 데이터를 복사하지 않고 부모와 공유하므로, 부모의 크기는 포크가 얼마나 오래 걸리는지에 영향을 주지 않습니다. 포크는 변경이 생길 때만 추가 디스크를 사용합니다.
 
 ![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)
 
@@ -58,7 +58,7 @@ echo "Hello from production" > index.html
 
 ![Many mirrors, one sun: shared base, your changes are yours](/img/tutorials/tutorial-forking/slide-4.svg)
 
-부모 저장소를 고정된 원본이라고 생각하세요. 포크는 그것의 쓰기 시 복사(copy-on-write) 뷰입니다. 포크에 쓰면 그 내용은 포크에만 남습니다. 아무리 많은 포크가 가리키고 있어도 부모는 변하지 않습니다.
+부모 저장소를 고정된 원본이라고 생각하세요. 포크는 처음에 그것과 똑같은 뷰로 시작합니다. 포크에 쓰면 그 내용은 포크에만 남습니다. 아무리 많은 포크가 가리키고 있어도 부모는 변하지 않습니다.
 
 > 태양을 손에 쥘 수 없지만, 거울에 담을 수 있습니다.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: tr
-sourceHash: "3b26f09feb9baf44"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "83a0f5673162c5db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,7 +48,7 @@ Tek komut. Her şeyi (uygulama, veritabanı, yapılandırma dosyaları) klonlad�
 
 ![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)
 
-Bunun nedeni btrfs reflink'leridir. Bir fork, ana deponun aynı veri bloklarına işaret eden yeni bir dosya sistemi ağacı oluşturur. Fork alınırken hiçbir veri kopyalanmaz. Her şey meta verisidir, bu nedenle ana deponun boyutu fork'un ne kadar süreceğini hiçbir zaman etkilemez.
+Bir fork, değişmeyen veriyi kopyalamak yerine ana depoyla paylaşır; bu nedenle ana deponun boyutu fork'un ne kadar süreceğini hiçbir zaman etkilemez. Fork yalnızca değiştikçe ek disk alanı kullanır.
 
 ![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)
 
@@ -58,7 +58,7 @@ Fork'lama da aynı şekilde çalışır. 1 GB, 100 GB, 1 TB. Her seferinde aynı
 
 ![Many mirrors, one sun: shared base, your changes are yours](/img/tutorials/tutorial-forking/slide-4.svg)
 
-Üst depoyu sabit bir kaynak olarak düşünün. Fork'unuz, ona yazma sırasında kopyalayan bir görünümdür. Fork'a yazın; yazılar fork içinde kalır. Kaç fork olursa olsun üst depo değişmez.
+Üst depoyu sabit bir kaynak olarak düşünün. Fork'unuz, onun birebir aynı bir görünümü olarak başlar. Fork'a yazın; yazılar fork içinde kalır. Kaç fork olursa olsun üst depo değişmez.
 
 > Güneşi tutamazsınız, ama onu aynada tutabilirsiniz.
 

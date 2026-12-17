@@ -1,14 +1,14 @@
 ---
 title: "故障排除：发行版"
-description: "修复受支持的服务器操作系统上的 SELinux 和 AppArmor 拒绝、包管理器错误以及缺少 btrfs 模块的问题。"
+description: "修复受支持的服务器操作系统上的 SELinux 和 AppArmor 拒绝、包管理器错误以及缺少内核模块的问题。"
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.1
 language: zh
-sourceHash: "26191e73191bd3e8"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "5316d00ba4ff2e70"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 故障排除：发行版
@@ -52,7 +52,7 @@ sudo aa-status
 Module btrfs not found
 ```
 
-RHEL 10 的原版内核不带 btrfs，这是发行版的决定，而不是 Rediacc 的过错。请改用 Oracle Linux 10：其默认的 Unbreakable Enterprise Kernel 保留了 btrfs。参见[要求](/zh/docs/requirements)。
+RHEL 10 的原版内核不带这个模块，这是发行版的决定，而不是 Rediacc 的过错。请改用 Oracle Linux 10：其默认的 Unbreakable Enterprise Kernel 包含该模块。参见[要求](/zh/docs/requirements)。
 
 ## 相关内容
 

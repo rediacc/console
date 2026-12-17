@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 1
 language: zh
-sourceHash: "eb7deb7b51ab8f8d"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "0ec3bc74ac89589d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 安装
 
-`rdc` 是唯一需要手动安装的工具，它运行在工作站上。服务器端的二进制文件 `renet` 由 `rdc machine setup` 上传。请从下面选择一种安装方式，然后用 `rdc --version` 验证。
+`rdc` 是唯一需要手动安装的工具，它运行在工作站上。服务器上的 Rediacc 代理由 `rdc machine setup` 安装。请从下面选择一种安装方式，然后用 `rdc --version` 验证。
 
 ## 安装脚本
 
@@ -118,9 +118,9 @@ rdc update --channel stable
 
 ## 远程二进制更新
 
-更改机器的命令，例如部署、备份和 `rdc machine setup`，会先在机器上安装匹配的 `renet`。二进制文件发生变化时，路由服务器会在一到两秒内重启。路由会继续使用最后一次配置提供服务，现有连接不受影响，应用容器也不会被触动。只读命令从不替换二进制文件，版本不一致时会打印警告。
+更改机器的命令，例如部署、备份和 `rdc machine setup`，会先在机器上安装匹配的 Rediacc 代理。更新不会中断流量：路由会继续使用最后一次配置提供服务，现有连接不受影响，应用容器也不会被触动。只读命令从不替换代理，版本不一致时会打印警告。
 
-用 `--skip-router-restart` 或 `REDIACC_SKIP_ROUTER_RESTART=1` 可以跳过重启。
+用 `--skip-router-restart` 或 `REDIACC_SKIP_ROUTER_RESTART=1` 可以跳过更新后的代理路由刷新。
 
 ## 相关内容
 

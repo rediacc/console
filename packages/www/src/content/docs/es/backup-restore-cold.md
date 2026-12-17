@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: es
-sourceHash: "5f1a4fc233271bc5"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "d92f7e2248e8f55a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Instantáneas en frío
@@ -27,10 +27,10 @@ Para cada repositorio seleccionado:
 1. Detiene sus contenedores mediante el hook `down()` del Rediaccfile.
 2. Vuelca el repositorio a disco.
 3. Confirma que los contenedores se detuvieron.
-4. Toma un reflink copy-on-write de la imagen.
+4. Toma una copia instantánea del repositorio en ese momento.
 5. Vuelve a iniciar los contenedores.
 
-La subida empieza solo cuando todos los repositorios han vuelto a estar en marcha. La interrupción es la parada y el arranque, y no crece con el tamaño del repositorio, porque un reflink solo afecta a los metadatos. Un repositorio sin contenedores en ejecución se captura sin interrupción.
+La subida empieza solo cuando todos los repositorios han vuelto a estar en marcha. La interrupción es la parada y el arranque, y no crece con el tamaño del repositorio, porque la copia tarda lo mismo sea cual sea el tamaño. Un repositorio sin contenedores en ejecución se captura sin interrupción.
 
 Parada y arranque típicos por repositorio: 5-15 s para uno pequeño, 20-45 s para una aplicación web con caché, 60-120 s para una base de datos con colas y correo. Los repositorios se reinician de forma simultánea, así que el tiempo total de la ejecución depende del host.
 

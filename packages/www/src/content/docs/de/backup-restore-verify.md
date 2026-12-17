@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: de
-sourceHash: "626993e427e67b2a"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "2bd812efcdb5b4ff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Backups verifizieren und reparieren
@@ -66,7 +66,7 @@ rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-sa
 
 `repair` lässt den Server jedes beschädigte Objekt erneut lesen, es nur löschen, wenn es weiterhin falsch ist, und die Zelle vom Anker der Maschine erneut hochladen. Es lehnt ab, solange ein Backup die Abstammungslinie hält, markiert betroffene Snapshots als `failed` und endet mit einem Wert ungleich null, wenn dem Anker ein Chunk fehlt. `--dry-run` ändert nichts.
 
-`--salvage` ist für Snapshots, die sich nicht reparieren lassen. Es stellt nur unter einem neuen Namen wieder her, schreibt schlechte Zellen als Löcher, listet sie nach Byte-Bereich auf und endet mit einem Wert ungleich null und `restored-damaged`. Ein Loch im LUKS-Header macht das Image unlesbar, aber eine einzelne Datei abseits einer schlechten Zelle lässt sich mit `--path` weiterhin wiederherstellen.
+`--salvage` ist für Snapshots, die sich nicht reparieren lassen. Es stellt nur unter einem neuen Namen wieder her, schreibt schlechte Zellen als Löcher, listet sie nach Byte-Bereich auf und endet mit einem Wert ungleich null und `restored-damaged`. Ein Loch im Verschlüsselungs-Header des Repositorys macht das Image unlesbar, aber eine einzelne Datei abseits einer schlechten Zelle lässt sich mit `--path` weiterhin wiederherstellen.
 
 ## Listing-Schlüssel
 

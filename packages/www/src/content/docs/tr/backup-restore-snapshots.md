@@ -8,22 +8,22 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: tr
-sourceHash: "5855f1495a5b6d85"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "93eb3b20ceede45c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Yedek Anlık Görüntüleri
 
-Bir anlık görüntü, depo imajını sabit boyutlu hücrelere böler. Her hücre ya bir boşluktur, yani oraya hiçbir şey yazılmamıştır, ya da şifreli verisinin SHA-256 özeti olan bir anahtarla saklanır. Aşağıdaki özellikler bundan çıkar.
+Anlık görüntü, bir deponun belirli bir andaki eksiksiz, şifreli kopyasıdır. Yedek deposunun zaten tuttuğu veri asla ikinci kez yüklenmez. Aşağıdaki özellikler bundan çıkar.
 
 ## Özellikler
 
-- **Yalnızca değişiklikler maliyetlidir.** İlk çalıştırma yazılmış her hücreyi yükler. Sonraki çalıştırmalar yalnızca değişen aralıkları okur ve deponun tutmadığı hücreleri yükler.
-- **Aynı veri bir kez saklanır.** Bir hücreyi paylaşan anlık görüntüler nesneyi paylaşır; bir depo ve [fork'ları](/en/docs/tutorial-forking) de öyle.
-- **Geri yüklemeler yaşla yavaşlamaz.** Bir anlık görüntü, doğrudan getirilen eksiksiz bir hücre listesine çözülür. Boşluklar boşluk kalır; bu yüzden seyrek bir imaj seyrek olarak geri yüklenir.
+- **Yalnızca değişiklikler maliyetlidir.** İlk çalıştırma yazılmış tüm veriyi yükler. Sonraki çalıştırmalar yalnızca değişen ve deponun henüz tutmadığı veriyi yükler.
+- **Aynı veri bir kez saklanır.** Anlık görüntüler değişmeyen verilerini paylaşır; bir depo ve [fork'ları](/en/docs/tutorial-forking) de öyle.
+- **Geri yüklemeler yaşla yavaşlamaz.** Her anlık görüntü, bir artış zincirini yeniden oynatmadan doğrudan geri yüklenir. Hiç yazılmamış alan boş kalır; bu yüzden geri yükleme yalnızca verinin ihtiyaç duyduğu kadar disk kullanır.
 - **Her anlık görüntü tek başına durur.** Tam bir yedeğin saklanması gerekmez ve bozuk bir artım sonrakileri geçersiz kılmaz.
-- **Doğrulama yeniden özetlemedir.** Bkz. [Doğrulama ve onarım](/en/docs/backup-restore-verify).
-- **Yarıda kesilen çalıştırma devam eder.** Zaten ulaşmış hücreler yeniden gönderilmez.
+- **Doğrulama, saklanan her parçayı sağlama toplamına karşı denetler.** Bkz. [Doğrulama ve onarım](/en/docs/backup-restore-verify).
+- **Yarıda kesilen çalıştırma devam eder.** Zaten ulaşmış veri yeniden gönderilmez.
 
 ## Komutlar
 
@@ -39,7 +39,7 @@ rdc backup snapshot my-app --reseed
 | `--dry-run` | Yalnızca planlar. Yine de lisans ve bir hesap sunucusu gerekir |
 | `--cold` | Dondurma çevresinde konteynerleri durdurur. Bkz. [Soğuk anlık görüntüler](/en/docs/backup-restore-cold). `--dry-run` ile birleştirilemez |
 | `--reseed` | Yerel çapaya güvenmez ve tüm envanteri yükler. Kotayı yeniden ücretlendirir |
-| `--accept-identity-change` | Bir LUKS kimlik değişikliği veya küçülmesinden sonra imajı yeni temel olarak alır. Zamanlanmış bir çalıştırma bunu asla taşımaz |
+| `--accept-identity-change` | Deponun şifreleme kimliği değiştikten veya depo küçüldükten sonra imajı yeni temel olarak alır. Zamanlanmış bir çalıştırma bunu asla taşımaz |
 | `--bwlimit <rate>` | Yükleme sınırı, varsayılan olarak sınırsız |
 | `--read-bwlimit <rate>` | İmajın diskten okunmasına sınır (varsayılan `50M`, `0` = sınırsız) |
 | `--parallelism <n>` | Aynı anda yüklenen parça sayısı (varsayılan 4) |

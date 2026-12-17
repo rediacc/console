@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: zh
-sourceHash: "597336008fbf0cf9"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "155c44d3026e15c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes 集群
@@ -29,7 +29,7 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
    节点池规格为 `name:role:count[:size]`。角色包括 `ceph`、`k8s-server`、`k8s-agent` 和 `hyperconverged`。超融合节点同时运行存储和 Kubernetes，需要明确选择启用，因为两者会争用内存。
 
-2. 置备机器，在每台机器上设置 renet 并安装组件，先装 Ceph：
+2. 置备机器，在每台机器上设置 Rediacc 代理并安装组件，先装 Ceph：
 
    ```bash
    rdc cluster create prod

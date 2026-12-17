@@ -1,14 +1,14 @@
 ---
 title: "Устранение неполадок: дистрибутивы"
-description: "Решение проблем с отказами SELinux и AppArmor, ошибками менеджеров пакетов и отсутствующим модулем btrfs на поддерживаемых серверных ОС."
+description: "Решение проблем с отказами SELinux и AppArmor, ошибками менеджеров пакетов и отсутствующим модулем ядра на поддерживаемых серверных ОС."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.1
 language: ru
-sourceHash: "26191e73191bd3e8"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "5316d00ba4ff2e70"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Устранение неполадок: дистрибутивы
@@ -52,7 +52,7 @@ sudo aa-status
 Module btrfs not found
 ```
 
-Штатное ядро RHEL 10 поставляется без btrfs: это решение дистрибутива, а не сбой Rediacc. Используйте Oracle Linux 10: его ядро Unbreakable Enterprise Kernel по умолчанию сохраняет btrfs. См. [Требования](/ru/docs/requirements).
+Штатное ядро RHEL 10 поставляется без этого модуля: это решение дистрибутива, а не сбой Rediacc. Используйте Oracle Linux 10: его ядро Unbreakable Enterprise Kernel по умолчанию его включает. См. [Требования](/ru/docs/requirements).
 
 ## Связанные материалы
 

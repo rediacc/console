@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: et
-sourceHash: "5a323eb500273464"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "4bcfe05f407bf004"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 SOC 2 on AICPA kinnitusraamistik. Audiitor testib, kas organisatsiooni kontrollid toimivad viie usaldusteenuste kriteeriumi vastu: turvalisus, saadavus, töötlemise terviklikkus, konfidentsiaalsus ja privaatsus. Viide: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -19,7 +19,7 @@ Rediaccil pole isehostitud tööriistale SOC 2 aruannet ja see ei saa organisats
 
 | Kriteeriumid | Rediacci võimekus |
 |----------|--------------------|
-| Turvalisus (CC6) | LUKS2 krüptimine puhkeolekus, SSH-võtmega ligipääs masinatele, üks Dockeri deemon ja võrk hoidla kohta. Mandaadid jäävad operaatori kohalikku konfiguratsiooni. |
+| Turvalisus (CC6) | Hoidlapõhine krüptimine puhkeolekus, SSH-võtmega ligipääs masinatele, üks Dockeri deemon ja võrk hoidla kohta. Mandaadid jäävad operaatori kohalikku konfiguratsiooni. |
 | Saadavus (A1) | Krüptitud varukoopiad käskudega `rdc repo push` ja `rdc repo pull` ning hargnemised tagasipööramiseks. Vaata [Varunduse sihtkohad](/et/docs/backup-destinations). |
 | Töötlemise terviklikkus (PI1) | Rediaccfile'i konksud `up` ja `down` teevad juurutused korratavaks. `rdc repo admin validate` kontrollib hoidla terviklikkust. |
 | Konfidentsiaalsus (C1) | Hoidlapõhine krüptimine ja eraldatus. Konfiguratsioonisalv on kliendis krüptitud ja server hoiab ainult šifritesti. |

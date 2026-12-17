@@ -1,6 +1,6 @@
 ---
 title: "サーバーリファレンス"
-description: "Rediaccのサーバーで直接作業するための、ディレクトリ構成、systemdサービス、日常のワークフロー。"
+description: "リポジトリのファイルの場所、リポジトリを動かし続けるバックグラウンドサービス、Rediaccサーバーでのよくある作業。"
 category: "Concepts"
 tags:
   - operations
@@ -8,98 +8,83 @@ tags:
 subcategory: architecture
 order: 3
 language: ja
-sourceHash: "2c30e5a8e1477481"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "add772d68682c1c3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # サーバーリファレンス
 
-このページでは、SSHで見たRediaccのサーバーの姿を説明します。ファイルの置き場所、動作しているサービス、よくある作業の進め方です。ほとんどの作業は、ワークステーションから`rdc`で行います。サーバーへの直接のアクセスは、デバッグのためのものです。アーキテクチャについては[アーキテクチャ](/ja/docs/architecture)を、2つのツールの違いについては[rdcとrenetの違い](/ja/docs/rdc-vs-renet)を参照してください。
+このページでは、普段の`rdc`コマンドだけでは足りない作業のために、Rediaccサーバーが提供するものを説明します。リポジトリのファイルの場所、リポジトリを動かし続けるもの、よくある作業の進め方です。ほとんどの作業は、ワークステーションから`rdc`で行います。全体の設計については[アーキテクチャ](/ja/docs/architecture)を、Rediaccを構成する2つの部分については[CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)を参照してください。
 
 ## ディレクトリ構成
 
-```
-/mnt/rediacc/                          main datastore
-├── repositories/{uuid}                encrypted disk images (LUKS)
-├── mounts/{uuid}/                     decrypted repository
-│   ├── .rediacc.json                  service to IP slot mapping
-│   ├── .rediacc/docker/               Docker daemon data
-│   └── {service}/                     docker-compose.yml, Rediaccfile, data/
-└── immovable/                         read-only shared content
+データストアは、マシン上のすべてのリポジトリを保持し、既定では`/mnt/rediacc`にあります。リポジトリのファイルはマウント中にだけ読み取れ、`rdc term connect my-app`で開いたシェルはその中から始まります。各サービスには、専用のディレクトリがあります。
 
-/opt/rediacc/proxy/                    reverse proxy configuration and certificates
-/run/rediacc/net-{id}/docker-{id}.sock per-repository Docker socket
+```
+{service}/
+├── docker-compose.yml
+├── Rediaccfile
+└── data/
 ```
 
-`{id}`は、リポジトリのネットワークIDで、`renet list repositories`で表示されます。
+Dockerのイメージ、ボリューム、コンテナーのデータもリポジトリの中に保存されるため、リポジトリと一緒に暗号化され、バックアップやフォークにもそのまま含まれます。
 
 ## systemdサービス
 
-各リポジトリには、次のユニットがあります。
+Rediaccエージェントは、マシン上でバックグラウンドサービスとして動作し、通常の運用では手をかける必要はありません。これらのサービスは次のことを行います。
 
-| ユニット | 用途 |
-|---|---|
-| `rediacc-docker-{id}.service`と`.socket` | 分離されたDockerデーモンとそのソケット |
-| `rediacc-loopback-{id}.service` | ループバックIPのエイリアス |
-| `rediacc-k3s-{id}.service` | クラスターノード（クラスターのホストのみ） |
+- マウントされたリポジトリごとに、分離されたDockerデーモンを1つ動かします。
+- リバースプロキシのルートを、実行中のコンテナーと同期させます。
+- 起動時にautostartのリポジトリをマウントし、数分ごとに、停止したautostartのリポジトリを再起動します。
 
-すべてのリポジトリで共有されるもの：
-
-| ユニット | 用途 |
-|---|---|
-| `rediacc-router.service` | ルートの検出 |
-| `rediacc-autostart.service` | 起動時にリポジトリをマウントします |
-| `rediacc-autostart-reconcile.timer` | 数分ごとに、停止したautostartリポジトリを再起動します |
+`rdc machine status server-1`でこれらを確認でき、`rdc machine health server-1`は動作していないサービスを報告します。アップグレード後は、`rdc machine restart-services server-1`で新しいバージョンに切り替えます。[起動時の自動起動](/ja/docs/services-autostart)を参照してください。
 
 ## よくある作業
-
-`renet`のコマンドはすべて、root権限が必要です。`renet compose`と`renet docker`は、引数を渡す前に`--`が必要です。
 
 ### コンテナーでコマンドを実行する
 
 ```bash
-sudo renet docker --network-id {id} -- exec -it {container} bash
+rdc repo exec my-app -c {container} -i -- bash
 ```
 
 ### 設定の変更後にサービスを再作成する
 
-`docker-compose.yml`があるディレクトリから実行します。
+ワークステーションから、もう一度`rdc repo up`を実行します。
 
 ```bash
-sudo renet compose -- up -d
+rdc repo up my-app
 ```
 
-変更されたコンテナーが再作成されます。
+変更されたコンテナーが再作成されます。リポジトリのシェルの中で、`docker-compose.yml`があるディレクトリから`renet compose -- up -d`を実行すると、1つのサービスについて同じことができます。
 
 ### コンテナーを実行しているデーモンを調べる
 
 ```bash
-renet list containers
+rdc machine status server-1
 ```
 
-同じDockerソケットには、`DOCKER_HOST=unix:///run/rediacc/net-{id}/docker-{id}.sock docker ps`で直接到達できます。
+レポートには、各リポジトリとそのコンテナーが一覧表示されます。`rdc repo status my-app`を使うと、1つのリポジトリに絞り込めます。
 
 ### リポジトリを作成して起動する
 
 1. 作成します。リポジトリは、既定で暗号化されます。
 
    ```bash
-   sudo renet repository create --name {uuid} --network-id {id} --size 2G
+   rdc repo create my-app -m server-1 --size 2G
    ```
 
-2. `docker-compose.yml`、`Rediaccfile`、`.rediacc.json`を、マウントに追加します。
+2. `docker-compose.yml`と`Rediaccfile`を、リポジトリに追加します。
 3. 起動します。
 
    ```bash
-   sudo renet repository up --name {uuid} --network-id {id} --password-stdin
+   rdc repo up my-app
    ```
 
 ## ヒント
 
 - composeは、`docker-compose.yml`があるディレクトリから実行します。
-- デプロイ後に、`.rediacc.json`のスロットの割り当てを変更しないでください。
-- 従来の`/var/run/`ではなく、`/run/rediacc/...`のソケットパスを使います。
-- ときどき`renet prune --dry-run`を実行して、孤立したネットワークとIPを見つけます。
+- デプロイ後に、`.rediacc.json`にあるサービスのアドレススロットを変更しないでください。
+- ときどき`rdc machine prune server-1 --dry-run`を実行して、残っているリソースを見つけます。
 - リスクのある変更の前に、バックアップのスナップショットを取ります（`rdc backup snapshot`）。
 - リポジトリのパスワードを失うと、そのデータを失います。
 

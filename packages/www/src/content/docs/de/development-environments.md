@@ -8,13 +8,13 @@ tags:
 subcategory: development
 order: 10
 language: de
-sourceHash: "4cab811ba82b6bcb"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "18f994c9e44e7db7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Entwicklungsumgebungen, die in Sekunden bereitstehen
 
-Staging-Umgebungen driften durch manuelle Änderungen, abweichende Versionen und veraltete Daten von der Produktion weg. Ein [Fork](/de/docs/repositories) vermeidet das: Er ist eine Copy-on-Write-Kopie eines Repositorys, die Umgebung startet also mit den echten Daten und den echten Dienstdefinitionen und kostet fast keinen zusätzlichen Speicherplatz, bis sie auseinanderläuft.
+Staging-Umgebungen driften durch manuelle Änderungen, abweichende Versionen und veraltete Daten von der Produktion weg. Ein [Fork](/de/docs/repositories) vermeidet das: Er ist eine Kopie eines Repositorys, die unveränderte Daten mit ihrer Quelle teilt, die Umgebung startet also in Sekunden mit den echten Daten und den echten Dienstdefinitionen und belegt fast keinen zusätzlichen Speicherplatz, bis sie auseinanderläuft.
 
 > Diese Seite beschreibt einen Anwendungsfall, keine Kundenfallstudie.
 
@@ -22,7 +22,7 @@ Staging-Umgebungen driften durch manuelle Änderungen, abweichende Versionen und
 
 - **Gleichstand mit der Produktion.** Der Fork hat die Dateien, Datenbanken und Compose-Definitionen des Originals im Moment des Forkens.
 - **Tempo.** Das Forken dauert bei einem Repository mit 1 GB und einem mit 100 GB etwa gleich lang. `--up` bindet ein und startet die Dienste im selben Schritt.
-- **Isolation.** Der Fork hat einen eigenen Docker-Daemon, eigene Loopback-Adressen und eine eigene Netzwerk-ID. Arbeit darin kann das Original nicht berühren.
+- **Isolation.** Der Fork hat einen eigenen Docker-Daemon und eigene private Adressen. Arbeit darin kann das Original nicht berühren.
 - **Geringe Kosten.** Gemeinsame Blöcke werden einmal gespeichert, sodass nur Änderungen Platz belegen.
 - **Sichere Zugangsdaten.** [Repository-Secrets](/de/docs/repositories-secrets) werden nicht in Forks kopiert, sodass eine Entwicklungskopie gegenüber externen Diensten nicht als Produktionsidentität auftreten kann.
 

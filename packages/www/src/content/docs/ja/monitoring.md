@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9
 language: ja
-sourceHash: "6e2cc43802506a07"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a9d0d8c631051be2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 監視
@@ -21,7 +21,7 @@ CLIは、マシン、そのリポジトリ、コンテナー、サービス、�
 rdc machine health server-1
 ```
 
-レポートは、システムリソース、コンテナー、systemdサービス、ディスクのヘルス、リポジトリのマウントと使用量、バックアップ、ライセンス、古いrenetのプロセス、リポジトリのヘルス、プロキシの証明書を対象とします。各findingには、コード、重大度（`info`、`warning`、`error`、`critical`）、対象、詳細があります。安全な修正があるfindingには、`fix`も付きます。
+レポートは、システムリソース、コンテナー、systemdサービス、ディスクのヘルス、リポジトリのマウントと使用量、バックアップ、ライセンス、古いRediaccエージェントのプロセス、リポジトリのヘルス、プロキシの証明書を対象とします。各findingには、コード、重大度（`info`、`warning`、`error`、`critical`）、対象、詳細があります。安全な修正があるfindingには、`fix`も付きます。
 
 | 終了コード | 意味 |
 |---|---|
@@ -71,7 +71,7 @@ rdc repo health my-app@server-1
 rdc doctor
 ```
 
-`rdc doctor`は、CLI、Node.js、renet、Docker、有効なconfig、SSHキー、ローカルの仮想マシンのサポートを確認します。各チェックは、OK、Warning、Errorのいずれかを報告し、終了コードはそれに応じて`0`、`1`、`2`になります。何かが失敗したときは、最初にこれを実行してください。
+`rdc doctor`は、CLI、Node.js、Rediaccエージェント、Docker、有効なconfig、SSHキー、ローカルの仮想マシンのサポートを確認します。各チェックは、OK、Warning、Errorのいずれかを報告し、終了コードはそれに応じて`0`、`1`、`2`になります。何かが失敗したときは、最初にこれを実行してください。
 
 ## デプロイ中のサービスの準備確認
 

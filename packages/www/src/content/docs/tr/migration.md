@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: tr
-sourceHash: "2544eaea9bc25e0c"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "5e57054e217a547b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Taşıma Rehberi
@@ -40,13 +40,13 @@ Yerel dizinle tam olarak eşleşmesi gereken sonraki eşitlemeler, yerelde bulun
 
 ## 3. Dosya sahipliğini düzeltme
 
-Yüklenen dosyalar yerel kullanıcının UID'sini taşır. Depolar tek bir evrensel sahip, UID 7111 kullanır; böylece VS Code, terminaller ve araçların hepsi aynı erişime sahip olur.
+Yüklenen dosyalar yerel kullanıcının sahipliğini taşır. Depo dosyalarının tek bir ortak sahibi vardır; böylece VS Code, terminaller ve araçların hepsi aynı erişime sahip olur. Bu komut sahipliği uygular:
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-Docker konteynerleri varsa komut, yazılabilir veri dizinlerini algılar ve atlar; çünkü MariaDB (UID 999) veya Nextcloud (UID 33) gibi servisler dosyalarının sahibidir.
+Docker konteynerleri varsa komut, yazılabilir veri dizinlerini algılar ve atlar; çünkü MariaDB veya Nextcloud gibi servisler dosyalarına kendi kullanıcılarıyla sahiptir.
 
 - Yüklemeden sonra çalıştırın.
 - Veri dizinlerinin hariç tutulması gerektiğinde ilk `repo up` işleminden sonra yeniden çalıştırın. Konteynerler çalışmadan önce hiçbir şey hariç tutulmaz ve konteynerler ilk başlatmada verilerini yeniden oluşturur.
@@ -68,7 +68,7 @@ down() {
 }
 ```
 
-`renet compose --` kullanın, asla `docker compose` veya `sudo docker` kullanmayın. Sarmalayıcı, depoların dayandığı ana makine ağını, loopback adreslerini ve servis keşfini ekler ve çıplak bir `docker compose` doğrulama sırasında reddedilir. `sudo` ayrıca `DOCKER_HOST` değişkenini düşürür; bu da konteynerleri sistem daemon'una gönderir. Yaşam döngüsü ayrıntıları [Servisler](/en/docs/services) sayfasındadır.
+`renet compose --` kullanın, asla `docker compose` veya `sudo docker` kullanmayın. Sarmalayıcı, depoların dayandığı ana makine ağını, servis başına adresleri ve servis keşfini ekler ve çıplak bir `docker compose` doğrulama sırasında reddedilir. `sudo` ayrıca `DOCKER_HOST` değişkenini düşürür; bu da konteynerleri sistem daemon'una gönderir. Yaşam döngüsü ayrıntıları [Servisler](/en/docs/services) sayfasındadır.
 
 ## 5. Compose dosyasını uyarlama
 

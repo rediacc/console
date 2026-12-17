@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: et
-sourceHash: "c58532bcaa383bb2"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b3fed9e851b36c99"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Pilveteenuse loomine
@@ -58,7 +58,7 @@ Käsk:
 1. Loob virtuaalmasina.
 2. Ootab SSH-d.
 3. Registreerib masina seadistuses.
-4. Paigaldab renet'i ja selle sõltuvused.
+4. Paigaldab Rediacci agendi ja selle sõltuvused.
 5. Seadistab proksi ja DNS-i, võttes baasdomeeni naabermasinatelt, kui `--base-domain` pole antud.
 
 `--region`, `--type` ja `--image` kirjutavad pakkuja vaikeväärtused üle ühe masina jaoks. `--no-infra` jätab proksi ja DNS-i sammu vahele ning `--debug` prindib üksikasjaliku väljundi.

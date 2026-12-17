@@ -1,8 +1,9 @@
 ---
 title: "nginx2root et les RCE PHP : patcher un serveur de production en une soirée, en commençant par un fork"
-description: "Deux versions de sécurité critiques en deux jours. Nous avons vérifié 43 conteneurs, trouvé les 6 réellement exposés, testé la mise à jour risquée sur un fork, puis patché la production sans perdre une donnée."
+description: "Deux versions de sécurité critiques en deux jours. Sur 43 conteneurs, 6 étaient réellement exposés. La mise à jour risquée a été répétée sur une copie avec des données réelles, et la production a été patchée le soir même."
 author: Rediacc
 publishedDate: 2026-11-20
+updatedDate: 2026-12-17
 category: case-study
 tags:
   - security
@@ -12,158 +13,116 @@ tags:
   - case-study
 featured: true
 language: fr
-sourceHash: "94c45a97bd6b1c4e"
-sourceCommit: "c3bae279da16e5441ac808ac85b812debb514694"
+audience: "Les équipes qui hébergent leurs propres applications web et doivent patcher vite quand une CVE critique tombe"
+readerProblem: "Un avis critique transforme chaque conteneur en urgence, et la mise à jour la plus risquée doit être testée sur des données que personne ne peut se permettre de casser."
+benefit: "Patcher d'abord les conteneurs réellement exposés, et répéter la mise à jour risquée sur une copie complète de la production avant que celle-ci ne change."
+proofSource:
+  - packages/www/src/content/blog/en/patching-nginx2root-and-php-fork-first.md
+  - packages/www/src/content/docs/en/repositories-storage.md
+  - packages/www/src/content/docs/en/tutorial-forking.mdx
+sourceHash: "da9cdc7334248191"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
-> **TL;DR.** nginx a publié les correctifs de nginx2root (CVE-2026-123007 et quatre RCE voisines) le 18 novembre. PHP a corrigé 17 CVE, dont sept critiques, le 19 novembre. Dans la soirée du 20, nous avons patché notre propre serveur de production.
+> **En bref.** Quand nginx et PHP ont tous deux publié des correctifs critiques la même semaine, une équipe qui héberge ses propres applications web s'est retrouvée face à une liste de 43 conteneurs et une seule soirée. Distinguer le vulnérable de l'exposé a réduit l'urgence à 6 conteneurs, la mise à jour la plus risquée a d'abord été répétée sur une copie complète de la production, et tout a été patché le soir même sans perte de données.
 >
-> - **43 conteneurs** vérifiés en quelques minutes, en demandant à chacun quelles versions de nginx et de PHP il exécute.
-> - **13** tournaient sur une ancienne version. Seuls **6** étaient exposés : les conteneurs PHP de trois applications web publiques.
-> - Chaque correctif venait d'une **image officielle**, vérifiée dans le registre avant le téléchargement.
-> - La mise à jour la plus risquée (un saut de 8 versions d'ERPNext) a d'abord été répétée sur un **fork avec les vraies données**. Le fork a répondu à la seule question que les notes de version ne réglaient pas.
-> - Un disque s'est rempli pendant un téléchargement. Agrandir le volume à chaud a pris **3,9 secondes**, sans interruption de service.
+> - **43 conteneurs** vérifiés en quelques minutes, en demandant à chacun ce qu'il fait tourner.
+> - **13** utilisaient une ancienne version. Seuls **6** étaient accessibles à un attaquant.
+> - La mise à jour la plus risquée, huit versions de migrations de base de données, a d'abord tourné sur une **copie avec des données réelles**.
+> - Un disque saturé en plein téléchargement a été agrandi à chaud en **3,9 secondes**, l'application continuant de servir.
 
-## Ce qui a été divulgué
+## Le problème
 
-**nginx2root** est un ensemble de cinq failles d'exécution de code à distance dans nginx open source. La principale, CVE-2026-123007, est un underflow d'entier dans le contrôle de flux HTTP/2, notée 9,2 en CVSS 4.0. Elle touche tous les nginx de la 1.9.5 (2015) à la 1.31.8 dont HTTP/2 est activé. Les quatre autres demandent HTTP/3 derrière un proxy, le proxy mail avec `auth_http`, ou le résolveur DNS utilisé avec `mirror`. Versions corrigées : **1.31.9** (mainline) et **1.30.7** (stable). Une preuve de concept publique est apparue le jour même.
+Le 18 novembre, nginx a publié des correctifs pour **nginx2root** (CVE-2026-123007 et quatre autres failles d'exécution de code à distance de la même famille). La faille principale se trouve dans le contrôle de flux HTTP/2, obtient 9,2 en CVSS 4.0 et touche nginx de 1.9.5 à 1.31.8 avec HTTP/2 activé. Les autres nécessitent HTTP/3 derrière un proxy, le proxy mail ou le résolveur utilisé avec `mirror`. Une preuve de concept publique est apparue le jour même.
 
-**La version de PHP** est arrivée un jour plus tard : 8.5.13, 8.4.28, 8.3.37 et 8.2.36. Les pires bugs se trouvent dans la gestion des sessions et dans le cache des fuseaux horaires, et ils peuvent mener à une exécution de code. Un second groupe ne touche que PHP-FPM : du request smuggling, une XSS sur la page de statut et une élévation de privilèges locale.
+Le 19 novembre, PHP a publié 8.5.13, 8.4.28, 8.3.37 et 8.2.36. Les pires failles, dans la gestion des sessions et le cache des fuseaux horaires, peuvent aboutir à une exécution de code. Un second groupe ne concerne que PHP-FPM.
 
-Le serveur de cette histoire s'appelle `hostinger`, c'est la même machine de production que dans notre [test PocketOS](/fr/blog/i-tested-rediacc-against-the-pocketos-incident). Il héberge un serveur mail avec webmail, Nextcloud, une stack marketing, ERPNext, un GitLab, une stack d'observabilité et quelques démos. Chaque application vit dans son propre dépôt Rediacc : un volume chiffré avec son propre démon Docker et sa propre plage d'IP privées.
+Deux avis en deux jours sur un serveur hébergeant de nombreuses applications, c'est un piège bien connu. Chaque conteneur avec nginx ou PHP ressemble à une urgence, et la mise à jour la plus risquée est celle qui laisse le moins de temps pour tester.
 
-## Étape 1 : trouver ce qui est vulnérable, puis ce qui est exposé
+## Ce qui change
 
-Les tags d'image mentent par omission. `nextcloud:35-apache` ne dit rien du PHP qu'il contient, et un paquet Debian continue d'afficher `nginx/1.26.3` avant comme après un correctif de sécurité. Au lieu de lire les tags, nous avons donc interrogé directement chaque conteneur en cours d'exécution.
+- **Trier selon l'exposition, pas selon la version.** Vulnérable signifie que le code contient la faille. Exposé signifie qu'un attaquant peut l'atteindre. Seuls les conteneurs exposés sont au programme de ce soir.
+- **Une répétition sur des données réelles.** Un fork est une copie complète d'une application avec ses données, créée en quelques secondes et isolée de la production. Une mise à jour risquée y tourne d'abord ; la production ne voit que des étapes qui ont déjà fonctionné.
+- **Un point de retour avant chaque changement.** Un fork pris juste avant la mise à jour est le chemin du retour si elle tourne mal.
+
+## À quoi cela ressemble
+
+### 1. Demander à chaque conteneur ce qu'il fait tourner
+
+Les tags d'image ne disent pas quelle version de PHP se trouve à l'intérieur, et un paquet de distribution peut afficher la même version de nginx avant et après un correctif de sécurité. Chaque conteneur en fonctionnement a donc été interrogé directement, un dépôt à la fois :
 
 ```bash
-for repo in nextcloud mail mautic erpnext gitlab marketing observability demo-stackoverflow; do
-  rdc term connect "$repo@hostinger" -c 'for c in $(docker ps --format "{{.Names}}"); do
-    echo "$c: $(docker exec "$c" sh -c "nginx -v 2>&1; php -v 2>/dev/null | head -1")"
-  done'
-done
+rdc term connect shop -c 'for c in $(docker ps --format "{{.Names}}"); do
+  echo "$c: $(docker exec "$c" sh -c "nginx -v 2>&1; php -v 2>/dev/null | head -1")"
+done'
 ```
-
-`rdc term connect <repo>` ouvre un shell dans l'environnement propre au dépôt, avec `DOCKER_HOST` qui pointe déjà vers le démon Docker de ce dépôt. Une seule boucle a couvert toute la machine.
 
 ![Entonnoir de tri : 43 conteneurs, 13 avec nginx ou PHP, 13 sur une ancienne version, 6 exposés](/img/blog-cve-triage-funnel.svg)
 
-Résultat : 13 conteneurs contenaient nginx ou PHP, et les 13 étaient plus anciens que le correctif. Cela ressemble à 13 urgences. Ce n'en était pas.
+13 conteneurs contenaient nginx ou PHP, et tous les 13 étaient antérieurs au correctif. Cela ressemblait à 13 urgences.
 
-Vulnérable veut dire que le code contient le bug. Exposé veut dire qu'un attaquant peut réellement l'atteindre. La différence tient au chemin réseau, et sur ce serveur toutes les requêtes publiques passent par le même.
+### 2. Séparer le vulnérable de l'exposé
 
-![Chemin du trafic : les visiteurs arrivent en HTTPS et HTTP/2 sur Traefik, qui transmet du HTTP/1.1 en clair à chaque application](/img/blog-cve-traffic-path.svg)
+![Chemin du trafic : les visiteurs passent en HTTPS et HTTP/2 jusqu'au reverse proxy, qui transmet du HTTP/1.1 simple à chaque application](/img/blog-cve-traffic-path.svg)
 
-Traefik, le reverse proxy placé devant chaque dépôt, termine le TLS et le HTTP/2. Il parle à chaque application en HTTP/1.1 en clair, sur une adresse loopback privée. Nous avons vérifié les configs nginx des deux applications qui embarquent nginx : pas de `http2`, pas de HTTP/3, pas de `mirror`, pas de proxy mail. nginx2root n'avait donc aucune porte d'entrée.
+Le reverse proxy placé devant les applications termine TLS et HTTP/2 et parle à chaque application en HTTP/1.1 simple. Les configurations nginx à l'intérieur des applications n'avaient ni HTTP/2, ni HTTP/3, ni `mirror`, ni proxy mail : nginx2root n'avait donc aucune porte d'entrée. Ces conteneurs sont passés en « à patcher cette semaine ».
 
-Les bugs PHP, eux, sont différents. Ils passent dans des requêtes web ordinaires. Nextcloud, Roundcube (le webmail) et Mautic tournaient tous sur PHP derrière Apache, étaient tous accessibles depuis Internet, et avaient tous une version de correctif de retard. Ces six conteneurs sont passés en premier.
+Les failles PHP, elles, voyagent dans des requêtes web ordinaires. Trois applications web publiques faisaient tourner PHP comme module Apache, étaient exposées à Internet et avaient une version corrective de retard. Leurs 6 conteneurs sont passés en premier. Comme aucune n'utilisait PHP-FPM, les failles propres à FPM ne s'appliquaient pas.
 
-Un détail arrangeait un peu le tableau côté PHP : les trois applications exécutent PHP comme module Apache, pas avec PHP-FPM, donc les bugs réservés à FPM ne s'appliquaient pas. Ceux des sessions et des fuseaux horaires, si.
+### 3. Trouver le correctif officiel
 
-## Étape 2 : trouver le correctif officiel, et faire confiance au registre plutôt qu'aux articles
+Les articles en ligne se contredisaient sur les images corrigées. Le registre tranche la question : les images officielles basées sur PHP inscrivent `PHP_VERSION` dans leur configuration d'image, que l'on peut lire sans télécharger l'image. Pour un correctif livré sous forme de paquet de distribution, le build du paquet à l'intérieur de l'image est la seule réponse fiable (`dpkg-query -W nginx`), car la chaîne de version ne change pas.
 
-Nos premières recherches web ont renvoyé des réponses assurées, mais contradictoires. Un article disait que l'image officielle de Nextcloud embarquait encore un ancien PHP. Un autre affirmait qu'une image tierce avait le correctif. Aucun ne citait l'image elle-même.
+### 4. Répéter la mise à jour risquée sur un fork
 
-Pas besoin de télécharger une image pour lire son contenu. Le registre expose la config de chaque image, et les images officielles basées sur PHP y notent `PHP_VERSION`.
+Les petites versions correctives présentaient peu de risque. Une application, le système `accounting`, nécessitait un saut de huit versions avec des migrations de base de données sur de vraies données financières. Celle-là a eu droit à une répétition :
+
+![Déploiement par fork d'abord : point de retour, fork de test, mise à jour et vérification, puis production](/img/blog-cve-fork-first-rollout.svg)
 
 ```bash
-curl -s "https://registry-1.docker.io/v2/library/nextcloud/blobs/<config-digest>" \
-  -H "Authorization: Bearer $TOKEN" | jq -r '.config.Env[]' | grep PHP_VERSION
-# PHP_VERSION=8.5.13
+rdc repo fork accounting --tag cve-test
+rdc repo up accounting:cve-test --no-start   # mount only, start nothing yet
 ```
 
-Cela nous a donné une réponse claire pour chaque application en quelques minutes :
+Avant de démarrer le fork, son planificateur et ses files de tâches ont été désactivés dans le fichier compose, pour qu'une copie de données réelles ne puisse pas envoyer de vrais e-mails à de vrais clients. Le fork a ensuite exécuté la mise à jour complète : les migrations se sont terminées proprement, le point de contrôle de santé a répondu et la page de connexion s'est chargée sur l'URL propre au fork. La nouvelle image s'est aussi révélée embarquer le paquet nginx corrigé, la seule question à laquelle les notes de version ne répondaient pas.
 
-| Application | En production | Correctif officiel | PHP dans le correctif |
-|---|---|---|---|
-| Nextcloud | 35.0.2 | `nextcloud:35.0.3-apache` | 8.5.13 |
-| Roundcube | 1.7.5 | `roundcube/roundcubemail:1.7.6-apache` | 8.4.28 |
-| Mautic | 7.2.1 | `mautic/mautic:7.2.2-20261119-apache` | 8.3.37 |
-| ERPNext | v16.52.1 | `frappe/erpnext:v16.60.0` | (nginx : inconnu) |
+Si l'image avait encore embarqué l'ancien paquet, le plan était de supprimer le fork et d'attendre le build suivant, sans jamais redémarrer la production pour une mise à jour qui ne corrigeait rien.
 
-ERPNext était le cas à part. Son nginx vient du paquet Debian, donc la chaîne de version reste à 1.26.3 dans les deux cas. Le build corrigé de Debian est `1.26.3-3+deb13u11`, publié le 19 novembre. La nouvelle image d'ERPNext a été construite le soir même. Le correctif y était-il ? La config de l'image ne peut pas le dire. Seul le lancement de l'image le peut.
+### 5. La production, une application à la fois
 
-## Étape 3 : répéter la mise à jour risquée sur un fork
+Chaque application a suivi la même routine : forker un point de retour, épingler le tag corrigé exact, tirer l'image, déployer avec `rdc repo up <app> -y`, exécuter l'étape de mise à jour propre à l'application, puis vérifier depuis l'intérieur (versions, migrations) et depuis l'extérieur (l'URL publique).
 
-Les versions de correctif comme Roundcube 1.7.5 vers 1.7.6 sont peu risquées. ERPNext v16.52 vers v16.60, c'est huit versions de migrations de base de données sur de vraies données comptables. Celle-là a eu droit à une répétition.
-
-![Déploiement fork d'abord : fork figé, fork de test, mise à jour et vérification, puis production](/img/blog-cve-fork-first-rollout.svg)
-
-Un fork Rediacc est une copie complète d'un dépôt, données comprises, faite avec un clone copy-on-write. Il prend quelques secondes quelle que soit la taille, et la copie reçoit son propre démon Docker, sa propre plage d'IP et sa propre URL. Rien de ce qu'elle contient ne peut toucher la production.
+Quand le téléchargement d'une image a échoué avec `no space left on device`, le dépôt a été agrandi pendant que l'application continuait de servir :
 
 ```bash
-rdc repo fork erpnext@hostinger --tag cve-test
-rdc repo up erpnext:cve-test@hostinger --no-start   # mount only, start nothing yet
-```
-
-Avant de démarrer le fork, nous avons modifié son fichier compose : le nouveau tag d'image, et le scheduler ainsi que les deux files de jobs mis de côté dans un profil désactivé. Une copie de vraies données ERPNext avec un scheduler actif enverrait de vrais e-mails à de vrais clients. Avec ces services coupés, le fork pouvait servir des pages et lancer des migrations, rien de plus.
-
-```bash
-docker run --rm --entrypoint dpkg-query frappe/erpnext:v16.60.0 -W nginx
-# nginx  1.26.3-3+deb13u11
-```
-
-Voilà la réponse : la nouvelle image embarquait le nginx corrigé de Debian. Ensuite, le fork a déroulé la mise à jour complète : `bench --site all migrate` s'est terminé proprement sur une copie de la base de production, l'application a répondu `pong` sur son endpoint de santé, et la page de connexion s'est affichée sur l'URL propre du fork.
-
-Si l'image avait encore contenu l'ancien paquet, le plan était simple : tout arrêter, supprimer le fork et attendre le build suivant. La production serait restée intacte, au lieu de redémarrer pour une mise à jour qui ne corrigeait rien.
-
-## Étape 4 : la production, une application à la fois
-
-Chaque application a suivi la même routine courte :
-
-1. **Snapshot.** `rdc repo fork <app> --tag pre-cve-20261120 --immutable` crée une copie figée, en lecture seule. Elle ne peut être ni montée ni démarrée, donc rien ne peut jamais la modifier.
-2. **Épingler le tag.** Modifier le fichier compose avec le tag corrigé exact.
-3. **Pull, puis déploiement.** `docker pull`, puis `rdc repo up <app> -y`.
-4. **Lancer l'étape de mise à jour propre à l'application** quand elle en a une.
-5. **Vérifier** de l'intérieur (version, migrations) et de l'extérieur (l'URL publique).
-
-| Application | Ce qui s'est passé | Conteneurs de nouveau en ligne |
-|---|---|---|
-| Nextcloud | L'entrypoint de l'image a lancé `occ upgrade` 35.0.2 vers 35.0.3, environ une minute en mode maintenance | 66 s |
-| Roundcube | Simple remplacement d'image, la vérification du schéma n'a rien trouvé à faire | 24 s |
-| Mautic | Disque plein au premier pull (voir plus bas), puis `doctrine:migrations:migrate` | 6 s |
-| ERPNext | Mêmes étapes que la répétition, scheduler laissé actif, `bench migrate` avec un code de sortie 0 | 17 s |
-
-La sonde finale a montré PHP 8.5.13, 8.4.28 et 8.3.37 dans chaque conteneur PHP, nginx `deb13u11` dans ERPNext, et les 43 conteneurs en marche, sans aucun health check en échec.
-
-## Ce qui s'est mal passé
-
-**Un tag flottant cachait une image périmée.** Nextcloud utilisait `nextcloud:35-apache`. Ce tag pointait déjà vers l'image corrigée, mais `docker compose up -d` ne télécharge pas une image qu'il a déjà, et le serveur aurait donc gardé l'ancien PHP indéfiniment. Épingler `35.0.3-apache` rend la version en cours visible dans le fichier compose et force un vrai changement à chaque mise à jour.
-
-**Un disque s'est rempli en plein téléchargement.** L'image Mautic pèse 2,1 Go, et son dépôt avait 1,4 Go de libre. Le pull a échoué avec `no space left on device` avant de toucher aux conteneurs en cours d'exécution. La solution tenait en une commande, lancée alors que Mautic continuait de servir du trafic :
-
-```bash
-rdc repo expand mautic@hostinger --size 12G
+rdc repo expand website --size 12G
 # Repository expanded (3.9s)
 ```
 
-Le volume est passé de 8 Go à 12 Go à chaud, et le pull a abouti. La politique de taille de la machine peut désormais agrandir un dépôt automatiquement avant qu'il ne se remplisse.
+## Preuves
 
-**Les snapshots figés n'ont jamais servi.** Toutes les mises à jour ont fonctionné, donc les quatre copies `pre-cve` sont restées là sans rien faire. C'est le principe d'un filet de sécurité, mais deux remarques honnêtes. Elles ont été prises pendant que les applications tournaient, donc les fichiers de base de données qu'elles contiennent sont cohérents après crash, dans le même état qu'après une coupure de courant, et non après un arrêt propre. Et un rollback jamais répété est un plan, pas une garantie. La prochaine fois, nous testerons une restauration tant que le snapshot est encore frais.
+Mesures réalisées sur notre propre serveur de production le 20 novembre :
 
-**Une application n'a pas encore de version corrigée.** Une deuxième application embarque son propre nginx dans l'image de l'éditeur, et cet éditeur n'a pas encore publié nginx 1.31.9. Le chemin du trafic décrit plus haut tient HTTP/2 à l'écart, donc elle attend la version de l'éditeur plutôt qu'une image construite à la main.
+| Mesure | Résultat |
+|---|---|
+| Conteneurs vérifiés | 43 |
+| Avec une ancienne version de nginx ou PHP | 13 |
+| Réellement exposés | 6 |
+| Applications patchées dans la soirée | 4 |
+| Délai avant le redémarrage des conteneurs de chaque application | 6 à 66 s |
+| Agrandissement à chaud du dépôt, de 8 Go à 12 Go | 3,9 s |
+| Conteneurs en fonctionnement sans contrôle de santé en échec ensuite | 43 sur 43 |
 
-## Les choix, et pourquoi
+L'ensemble de l'opération, de la lecture des avis à la dernière vérification, a été piloté par un agent IA (Claude Code) travaillant via `rdc`, avec un accès à la production accordé par l'opérateur avant le début de la session. L'agent a expérimenté sur des copies ; la production n'a vu que des étapes qui avaient déjà fonctionné.
 
-| Option envisagée | Ce que nous avons choisi | Pourquoi |
-|---|---|---|
-| Désactiver HTTP/2 comme mitigation rapide | Patcher avec de nouvelles images | HTTP/2 s'arrêtait déjà à Traefik, la mitigation n'apportait donc rien. Patcher supprime le bug au lieu de le cacher. |
-| Se fier à la chaîne de version | Vérifier le paquet dans l'image | Debian rétroporte les correctifs sans changer `nginx -v`. Seul `dpkg-query` montre le vrai build. |
-| Croire les articles sur l'image corrigée | Lire la config de l'image dans le registre | Les articles se contredisaient. Le registre est la source. |
-| Tags flottants comme `35-apache` | Tags exacts comme `35.0.3-apache` | Un tag flottant peut pointer vers le correctif pendant que le serveur continue d'exécuter l'ancienne image. |
-| Mettre à jour sur place, rollback en cas de casse | Fork d'abord pour les gros sauts, snapshot d'abord pour les petits | Une répétition sur un fork coûte quelques secondes et trouve le problème avant les utilisateurs. Une répétition complète pour une version de correctif d'un seul cran est excessive. |
-| Répartir le trafic avec un canary (`rdc repo canary`) | Répéter sur un fork | Un canary exécute la nouvelle version sur les données réelles, ce qui convient aux applications dont les schémas sont rétrocompatibles. Une migration de 8 versions n'en fait pas partie. |
-| Nettoyer le disque plein à la main | Agrandir le volume à chaud | Supprimer des fichiers dans le dossier de données de Docker est risqué. Agrandir tient en une commande et ne demande aucun redémarrage. |
+## Limites
 
-## La checklist que nous gardons
+- **Les points de retour n'ont jamais été testés.** Chaque mise à jour a fonctionné, si bien que les forks pris avant chaque changement n'ont jamais été restaurés. Un retour arrière jamais répété est un plan, pas une garantie.
+- **Les copies d'applications en fonctionnement sont cohérentes comme après un crash.** Un fork pris pendant qu'une application tourne conserve le même état qu'après une coupure de courant. Les bases de données s'en remettent, mais un arrêt propre au préalable donne une copie plus nette.
+- **Un fork permet de répéter le logiciel, pas le noyau.** Les forks partagent le noyau de l'hôte ; une mise à jour du noyau ou du système d'exploitation ne peut donc pas être testée ainsi.
+- **Le tri dépend du chemin réseau.** Le verdict « non exposé » tenait parce que HTTP/2 s'arrêtait au proxy. Une autre configuration demande sa propre vérification.
+- **Les tags flottants masquent les images périmées.** `docker compose up -d` ne tire pas une image qu'il possède déjà ; un tag flottant peut donc pointer vers le correctif pendant que le serveur garde l'ancienne image. Épingler des tags exacts rend visible la version en fonctionnement.
 
-1. Demander à chaque conteneur ce qu'il exécute. Ne pas lire les tags.
-2. Séparer vulnérable et exposé en suivant le vrai chemin réseau.
-3. Patcher les exposés aujourd'hui, le reste cette semaine.
-4. Lire le correctif dans le registre, pas dans les articles.
-5. Pour un correctif livré par paquet, vérifier le build du paquet dans l'image.
-6. Faire un snapshot avant chaque changement. Répéter sur un fork quand la mise à jour migre des données.
-7. Épingler des tags exacts.
-8. Vérifier de l'intérieur et de l'extérieur, puis nettoyer les forks.
+## Prochaine étape
 
-L'ensemble de l'opération, de la lecture des avis de sécurité à la dernière vérification, a été piloté par un agent IA (Claude Code) travaillant via `rdc`, avec un accès à la production accordé par l'opérateur avant le début de la session. C'est la routine fork d'abord qui a rendu cela confortable : l'agent faisait ses expériences sur des copies, et la production ne voyait que des étapes qui avaient déjà fonctionné.
+La routine du fork d'abord commence par le [tutoriel sur les forks](/fr/docs/tutorial-forking) : un fork, une mise à jour, une comparaison.

@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: zh
-sourceHash: "a2529e689af45c6a"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "a1ff1efe4a4013c1"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 《健康保险流通与责任法案》（HIPAA）为受保实体及其业务伙伴所持有的患者健康信息（PHI）设定了美国的保护标准。全文：[Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm)。
@@ -22,8 +22,8 @@ Rediacc 提供技术保障措施。HIPAA 合规还需要政策、风险分析、
 |-------------|-----------|--------------------|
 | 访问控制 | 45 CFR 164.312(a) | SSH 密钥认证、带 IP 绑定的限定范围 API 令牌，以及仓库之间的隔离。 |
 | 审计控制 | 45 CFR 164.312(b) | 审计日志涵盖身份验证、API 令牌、配置存储、许可和机器操作，支持按用户和按团队审查以及 JSON 导出。 |
-| 完整性 | 45 CFR 164.312(c) | 分叉会在更改之前保留原始数据的副本。`rdc repo admin validate` 检查 LUKS 容器、文件系统和配置。 |
-| 加密 | 45 CFR 164.312(a)(2)(iv) | 每个仓库卷都使用 LUKS2 加密。配置存储在客户端加密。 |
+| 完整性 | 45 CFR 164.312(c) | 分叉会在更改之前保留原始数据的副本。`rdc repo admin validate` 检查加密仓库、其文件系统及其配置。 |
+| 加密 | 45 CFR 164.312(a)(2)(iv) | 每个仓库都使用自己的密钥进行静态加密。配置存储在客户端加密。 |
 | 传输安全 | 45 CFR 164.312(e) | 远程操作通过 SSH 运行，备份传输的是加密卷。 |
 
 ## 管理和物理保障措施

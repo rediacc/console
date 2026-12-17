@@ -8,8 +8,8 @@ tags:
 subcategory: foundations
 order: 9
 language: zh
-sourceHash: "a05083f327bd078d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "4f917e9649036bb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc 欢迎报告其产品和服务中的安全漏洞。本政策说明哪些在范围内、如何报告，以及报告者可以期待什么。机器可读的联系文件位于 `/.well-known/security.txt`（RFC 9116）。
@@ -18,7 +18,7 @@ Rediacc 欢迎报告其产品和服务中的安全漏洞。本政策说明哪些
 
 在范围内：
 
-- `rdc` CLI 和 `renet` 机器编排器。
+- `rdc` CLI 和服务器上的 Rediacc 代理。
 - 账户服务器、其 Web 门户及其 API。
 - `rediacc.com` 和 `rediacc.cloud` 下的 Rediacc 网站。
 - 发布产物：二进制文件、容器镜像和安装程序。

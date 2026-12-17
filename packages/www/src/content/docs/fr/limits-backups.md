@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: fr
-sourceHash: "3e97bdee827dc681"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "9dd1faa85628468d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Limites et quota des sauvegardes
@@ -22,7 +22,7 @@ Les sauvegardes sont limitées par des règles de concurrence, par la politique 
 |---|---|
 | Instantanés par dépôt | Aucune limite hors quota de stockage. Chaque instantané se restaure indépendamment |
 | Instantanés simultanés d'un même dépôt | 1. Une seconde exécution est ignorée, pas mise en file. Relancez-la ensuite |
-| Instantanés à froid simultanés | 1 par datastore. Un second `renet backup snapshot --cold` est refusé immédiatement et n'arrête rien |
+| Instantanés à froid simultanés | 1 par datastore. Un second `rdc backup snapshot --cold` est refusé immédiatement et n'arrête rien |
 | Fréquence des sauvegardes | Aucun intervalle minimal. Plafonnez le débit d'envoi avec `rdc backup strategy set <name> --bwlimit "6M"` |
 | Sauvegarde entre machines | Prise en charge. La destination a besoin de suffisamment d'espace de datastore |
 

@@ -10,8 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: de
-sourceHash: "4a1b5b7646a2f200"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0dbf7a80fb931e9f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Limits & Kontingente
@@ -28,11 +28,11 @@ Es gibt keine harte Obergrenze für Repositories pro Maschine. Platte, RAM und C
 
 | Ressource | Wirkung |
 |---|---|
-| Platte | Jedes Repository ist ein verschlüsseltes Disk-Image, und alle Images müssen in den Datastore-Pool passen |
+| Platte | Jedes Repository ist verschlüsselt und im Datastore-Pool gespeichert, und alle Repositories müssen hineinpassen |
 | RAM | Jedes laufende Repository startet einen eigenen Docker-Daemon und eigene Container |
 | CPU | Paralleles Starten, Sichern und Forken erzeugt vorübergehende Last |
 
-Maschinen mit 32 GB RAM und 500 GB Speicher betreiben üblicherweise 100 oder mehr Repositories. Auch für Forks gibt es keine Grenze. Ein Fork ist ein Copy-on-Write-Klon mit eigenem Speicher, eigenen Adressen und eigenem Docker-Daemon und belegt nur für nach der Erstellung geschriebene Daten Platz.
+Maschinen mit 32 GB RAM und 500 GB Speicher betreiben üblicherweise 100 oder mehr Repositories. Auch für Forks gibt es keine Grenze. Ein Fork teilt unveränderte Daten mit seiner Quelle, hat eigene Adressen und einen eigenen Docker-Daemon und belegt nur für nach der Erstellung geschriebene Daten Platz.
 
 ## Datastore und Repository-Größe
 
@@ -40,9 +40,9 @@ Der Datastore ist ein Pool fester Größe, der bei der Maschineneinrichtung ange
 
 - Das empfohlene Minimum sind 50 GB, das Maximum ist die Platte.
 - Ändern Sie die Pool-Größe mit `rdc datastore resize`, nachdem alle Repositories ausgehängt wurden.
-- Der Pool nutzt BTRFS und braucht **Linux-Kernel 6.1 oder neuer**.
+- Der Pool braucht **Linux-Kernel 6.1 oder neuer**.
 
-Jedes Repository hat eine bei der Erstellung festgelegte Maximalgröße, standardmäßig 10 GB. Ändern Sie sie von Hand mit `rdc repo resize` oder legen Sie eine [automatische Größenrichtlinie](/de/docs/repositories-storage#automatic-size-policy) fest, damit die Maschine es online bis zu einer ausdrücklichen Obergrenze vergrößert. Nur Repositories wachsen automatisch, nie der Pool. Dünn besetzte Images belegen nur, was geschrieben wurde, und [`repo trim`](/de/docs/repositories-storage#reclaim-space-with-trim) gibt freigewordenen Platz an den Pool zurück. Kontingente können sich zu mehr als dem Pool summieren, beobachten Sie daher den [Speicher-Zustandsbericht](/de/docs/monitoring#storage-health).
+Jedes Repository hat eine bei der Erstellung festgelegte Maximalgröße, standardmäßig 10 GB. Ändern Sie sie von Hand mit `rdc repo resize` oder legen Sie eine [automatische Größenrichtlinie](/de/docs/repositories-storage#automatic-size-policy) fest, damit die Maschine es online bis zu einer ausdrücklichen Obergrenze vergrößert. Nur Repositories wachsen automatisch, nie der Pool. Ein Repository belegt nur, was geschrieben wurde, und [`repo trim`](/de/docs/repositories-storage#reclaim-space-with-trim) gibt freigewordenen Platz an den Pool zurück. Kontingente können sich zu mehr als dem Pool summieren, beobachten Sie daher den [Speicher-Zustandsbericht](/de/docs/monitoring#storage-health).
 
 ## CLI
 

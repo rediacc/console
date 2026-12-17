@@ -1,6 +1,6 @@
 ---
 title: Mimari
-description: 'Rediacc nasıl çalışır: rdc ve renet ayrımı, depo başına yalıtılmış Docker daemon''ları ve durumun nerede durduğu'
+description: 'Rediacc her depoya ne sağlar: CLI ve sunucu ajanı, depo başına yalıtılmış bir Docker daemon''u ve şifreleme, ve yapılandırmanın nerede durduğu'
 category: Concepts
 tags:
   - repositories
@@ -8,34 +8,34 @@ tags:
 subcategory: architecture
 order: 0
 language: tr
-sourceHash: "1c3bbab113f92902"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "0b228020d30a317e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Mimari
 
-Rediacc, SSH üzerinden konuşan iki araçtır: operatörün iş istasyonunda `rdc` ve her sunucuda `renet`. Bu sayfa, işi nasıl paylaştıklarını, depoların nasıl yalıtıldığını ve yapılandırmanın nerede durduğunu kapsar.
+Rediacc, SSH üzerinden konuşan iki parçadan oluşur: operatörün iş istasyonunda `rdc` CLI ve her sunucuda Rediacc ajanı. Bu sayfa, işi nasıl paylaştıklarını, her deponun hangi yalıtımı aldığını ve yapılandırmanın nerede durduğunu kapsar.
 
 ## Tüm yığın
 
-Trafik internetten bir ters vekil sunucu üzerinden, her biri şifreli depolamayla desteklenen yalıtılmış Docker daemon'larına akar.
+Trafik internetten bir ters vekil sunucu üzerinden bir sunucudaki depolara akar. Her depo kendi başına yalıtılmış bir birimdir:
 
-![Full Stack Architecture](/img/arch-full-stack.svg)
+- **Kendi Docker daemon'u.** Konteynerler, imajlar, ağlar ve birimler tek bir depoya aittir.
+- **Kendi özel ağ aralığı.** Her servis kendi adresini alır ve farklı depoların konteynerleri birbirine erişemez.
+- **Kendi şifreleme anahtarı.** Depo, bekleyen veri olarak şifrelenir ve anahtar müşteride kalır.
 
-Her depo kendi Docker daemon'una, loopback IP alt ağına (bir /26, 64 adres) ve LUKS ile şifrelenmiş BTRFS birimine sahiptir. Bir rota sunucusu tüm daemon'lardaki çalışan konteynerleri keşfeder ve yönlendirmeyi Traefik'e iletir.
+Ters vekil sunucu (Traefik), tüm depolardaki çalışan konteynerleri keşfeder ve genel trafiği elle vekil sunucu yapılandırması gerekmeden onlara yönlendirir. Bkz. [Ağ](/en/docs/networking).
 
 ## İki araç
 
-![Two-Tool Architecture](/img/arch-two-tool.svg)
+- **rdc** macOS, Linux veya Windows üzerinde çalışır. Yerel yapılandırmayı okur, sunuculara SSH ile bağlanır ve Rediacc ajanını yönetir.
+- **Rediacc ajanı** sunucuda root yetkisiyle çalışır. Şifreli depoları, bunların Docker daemon'larını, servis orkestrasyonunu ve ters vekil sunucuyu yönetir. `rdc` onu kurar ve güncel tutar.
 
-- **rdc** macOS, Linux veya Windows üzerinde çalışır. Yerel yapılandırmayı okur, sunuculara SSH ile bağlanır ve renet'i çağırır.
-- **renet** sunucuda root yetkisiyle çalışır. Şifreli disk imajlarını, Docker daemon'larını, servis orkestrasyonunu ve ters vekil sunucuyu yönetir.
-
-Her `rdc` komutu, sunucuda renet'i çalıştıran bir SSH çağrısına dönüşür; bu yüzden elle SSH ile bağlanmaya gerek yoktur. Hangi aracın kullanılacağına dair pratik kural için bkz. [rdc vs renet](/en/docs/rdc-vs-renet). Yerel bir test kümesi için bkz. [Deneysel VM'ler](/en/docs/experimental-vms).
+Her `rdc` komutu işini SSH üzerinden yapar; bu yüzden elle SSH ile bağlanmaya gerek yoktur. İki parçaya dair pratik kural için bkz. [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet). Yerel bir test kümesi için bkz. [Deneysel VM'ler](/en/docs/experimental-vms).
 
 ## rediacc kullanıcısı
 
-`rdc machine setup`, depo dosyalarına sahip olan ve Rediaccfile işlevlerini çalıştıran bir `rediacc` sistem kullanıcısı (UID 7111, kabuk `/sbin/nologin`) oluşturur. Kimse bu kullanıcıyla oturum açmaz. `rdc`, yapılandırılmış SSH kullanıcısı (örneğin `deploy`) olarak bağlanır ve renet depo işini `sudo` ile `rediacc` olarak çalıştırır.
+`rdc machine setup`, depo dosyalarına sahip olan ve Rediaccfile işlevlerini çalıştıran bir `rediacc` sistem kullanıcısı oluşturur. Kimse bu kullanıcıyla oturum açmaz. `rdc`, yapılandırılmış SSH kullanıcısı (örneğin `deploy`) olarak bağlanır ve depo işi `rediacc` olarak çalışır.
 
 1. SSH kullanıcısının `sudo` yetkisi olmalıdır.
 2. Tüm depo verileri, onu hangi SSH kullanıcısı yönetirse yönetsin `rediacc`'a aittir.
@@ -43,19 +43,15 @@ Her `rdc` komutu, sunucuda renet'i çalıştıran bir SSH çağrısına dönüş
 
 ## Docker yalıtımı
 
-Bir depo bağlandığında renet, onun için kendi soketi olan özel bir Docker daemon'u başlatır; soketin adı deponun ağ kimliğinden gelir:
-
-```
-/var/run/rediacc/net-2816/docker-2816.sock
-```
+Bir depo başlatıldığında ona özel bir Docker daemon'u verilir:
 
 - Farklı depoların konteynerleri birbirini göremez.
 - Her deponun kendi imaj önbelleği, ağları ve birimleri vardır.
 - Ana makinenin kendi Docker daemon'u varsa ayrı kalır.
 
-Rediaccfile işlevlerinde `DOCKER_HOST` otomatik olarak doğru sokete ayarlanır. Daemon'un verisi, deponun şifreli bağlama noktasının içinde durur; bu yüzden ana makineden ve diğer depolardan yalıtılmıştır.
+Rediaccfile işlevleri ve depo kabukları, `DOCKER_HOST` önceden ayarlanmış olarak doğru daemon'a otomatik olarak ulaşır. Daemon'un verisi şifreli deponun içinde durur; bu yüzden ana makineden ve diğer depolardan yalıtılmıştır.
 
-`rdc term connect <repo>` ile bir depoya giren yapay zeka ajanı aynı yalıtımı alır: kendi bağlama ad alanında, yalnızca o tek daemon'a kapsamlanmış, ayrıcalıksız bir `rediacc` oturumu. Önce fork iş akışı görev başına bir copy-on-write fork ekler; böylece ajan grand (üretim) bir depoya hiç dokunmaz. Bkz. [Yapay Zeka Ajanı Güvenliği ve Koruma Önlemleri](/en/docs/ai-agents-safety).
+`rdc term connect <repo>` ile bir depoya giren yapay zeka ajanı aynı yalıtımı alır: o depoyla ve onun tek daemon'uyla sınırlı, ayrıcalıksız bir `rediacc` oturumu. Önce fork iş akışı her göreve kendi fork'unu verir; böylece ajan grand (üretim) bir depoya hiç dokunmaz. Bkz. [Yapay Zeka Ajanı Güvenliği ve Koruma Önlemleri](/en/docs/ai-agents-safety).
 
 ## Yapılandırma yapısı
 
@@ -63,11 +59,11 @@ Tüm CLI durumu, `~/.config/rediacc/` altında `rediacc.json` gibi tek bir JSON 
 
 ## Daha fazla ayrıntı
 
-- [Depolama ve şifreleme](/en/docs/architecture-storage), LUKS depoları, depolama arka uçları ve Kubernetes depoları
+- [Depolama ve şifreleme](/en/docs/architecture-storage), şifreli depolar, depolama arka uçları ve Kubernetes depoları
 - [Yapılandırma yapısı](/en/docs/architecture-config), yapılandırma dosyası ve nasıl düzenleneceği
 
 ## İlgili sayfalar
 
-- [rdc vs renet](/en/docs/rdc-vs-renet)
+- [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet)
 - [Sunucu Başvurusu](/en/docs/server-reference)
 - [Güvenlik Modeli](/en/docs/security-model)

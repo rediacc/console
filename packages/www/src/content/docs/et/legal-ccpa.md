@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: et
-sourceHash: "0d297fb9552dcfeb"
-sourceCommit: "43aec6b89a55f69f994476d3a124e749d4d2223f"
+sourceHash: "0e64daefe379629d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 California tarbijate privaatsusseadus (CCPA) on osariigi seadus, mis annab California tarbijatele õigused nende isikuandmete üle, sealhulgas õiguse teada, milliseid andmeid kogutakse, õiguse need kustutada ning õiguse keelduda nende müümisest.
@@ -22,9 +22,9 @@ CCPA keskendub isikuandmetega seotud tarbija õigustele. Rediacc on ise majutatu
 | CCPA õigus | Nõue | Rediacc'i võimekus |
 |-----------|-------------|-------------------|
 | Teabeõigus (1798.100) | Avalikustada kogutavate andmete kategooriad ja eesmärgid | Auditlogi jälgib kõiki andmeoperatsioone. Ise majutatud: teie organisatsioon säilitab täieliku ülevaate sellest, millised andmed igas hoidlas asuvad. |
-| Kustutamisõigus (1798.105) | Kustutada tarbija isikuandmed taotluse alusel | `rdc repo delete` kustutab LUKS-krüptitud mahu krüptograafiliselt. Hargi kustutamine eemaldab kloonitud koopiad. |
+| Kustutamisõigus (1798.105) | Kustutada tarbija isikuandmed taotluse alusel | `rdc repo delete` kustutab krüptitud hoidla krüptograafiliselt. Hargi kustutamine eemaldab kloonitud koopiad. |
 | Loobumisõigus (1798.120) | Mitte müüa ega jagada isikuandmeid | Ise majutatud arhitektuur: andmeid ei edastata Rediacc'ile ega ühelegi kolmandale osapoolele. Andmed jäävad teie serveritesse. Konfiguratsioonihoidla sünkroonimine kasutab null-teadmise krüptimist. Isegi sünkroonimisserver ei saa andmeid lugeda. |
-| Andmeturve (1798.150) | Rakendada mõistlikke turvameetmeid | LUKS2 AES-256 krüptimine, võrgueraldus, ainult SSH-põhine juurdepääs, eraldatud Docker-deemonid, auditeerimine. Konfiguratsioonihoidla kasutab kolmekihilist krüptimist koos jagatud võtme tuletamise ja pöörlevate ühekordse kasutuse žetoonidega. |
+| Andmeturve (1798.150) | Rakendada mõistlikke turvameetmeid | Hoidlapõhine AES-256 krüptimine puhkeolekus, võrgueraldus, ainult SSH-põhine juurdepääs, eraldatud Docker-deemonid, auditeerimine. Konfiguratsioonihoidla on kliendis krüptitud. |
 
 ## Teenusepakkuja staatus
 

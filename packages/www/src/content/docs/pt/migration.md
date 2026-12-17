@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: pt
-sourceHash: "2544eaea9bc25e0c"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "5e57054e217a547b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Guia de Migração
@@ -40,13 +40,13 @@ As sincronizações posteriores que tenham de coincidir exatamente com o diretó
 
 ## 3. Corrigir a propriedade dos ficheiros
 
-Os ficheiros enviados trazem o UID do utilizador local. Os repositórios usam um único proprietário universal, o UID 7111, para que o VS Code, os terminais e as ferramentas tenham todos o mesmo acesso.
+Os ficheiros enviados trazem a propriedade do utilizador local. Os ficheiros do repositório têm um proprietário comum, para que o VS Code, os terminais e as ferramentas tenham todos o mesmo acesso. Este comando aplica-o:
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-Quando existem contentores Docker, o comando deteta os seus diretórios de dados com escrita e ignora-os, porque serviços como o MariaDB (UID 999) ou o Nextcloud (UID 33) são donos dos seus ficheiros.
+Quando existem contentores Docker, o comando deteta os seus diretórios de dados com escrita e ignora-os, porque serviços como o MariaDB ou o Nextcloud são donos dos seus ficheiros com os seus próprios utilizadores.
 
 - Execute-o depois do envio.
 - Execute-o de novo depois do primeiro `repo up` quando os diretórios de dados devam ser excluídos. Antes de os contentores terem corrido, nada é excluído, e os contentores recriam os seus dados no primeiro arranque.
@@ -68,7 +68,7 @@ down() {
 }
 ```
 
-Use `renet compose --`, nunca `docker compose` nem `sudo docker`. O wrapper acrescenta a rede do anfitrião, os endereços de loopback e a descoberta de serviços de que os repositórios dependem, e um `docker compose` simples é rejeitado na validação. O `sudo` também descarta o `DOCKER_HOST`, o que envia os contentores para o daemon do sistema. Os detalhes do ciclo de vida estão em [Serviços](/pt/docs/services).
+Use `renet compose --`, nunca `docker compose` nem `sudo docker`. O wrapper acrescenta a rede do anfitrião, os endereços por serviço e a descoberta de serviços de que os repositórios dependem, e um `docker compose` simples é rejeitado na validação. O `sudo` também descarta o `DOCKER_HOST`, o que envia os contentores para o daemon do sistema. Os detalhes do ciclo de vida estão em [Serviços](/pt/docs/services).
 
 ## 5. Adaptar o ficheiro compose
 

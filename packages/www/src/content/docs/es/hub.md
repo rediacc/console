@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 14
 language: es
-sourceHash: "330b5c275cd533f4"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "e6b810a3d351c5ba"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub
 
 El Hub ofrece entornos en contenedores por usuario tras un inicio de sesión OAuth2. Los usuarios abren una URL, se autentican con cualquier proveedor OAuth2 y llegan a un contenedor personal. Los contenedores se inician bajo demanda, cada usuario obtiene un daemon de Docker aislado, y las sesiones inactivas reciben un punto de control con CRIU para reanudarse en segundos.
 
-El Hub se configura por completo mediante etiquetas en un servicio del `docker-compose.yml` de un repositorio. Se ejecuta como servicio systemd del host, instalado con `renet hub install`.
+El Hub se configura por completo mediante etiquetas en un servicio del `docker-compose.yml` de un repositorio. Se ejecuta como servicio en el host, instalado en la máquina con `sudo renet hub install`.
 
 ## Cómo funciona
 

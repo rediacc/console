@@ -1,6 +1,6 @@
 ---
 title: "Riferimento del server: comandi"
-description: "I comandi renet per repository, compose, daemon, proxy, stato, checkpoint e manutenzione su un server."
+description: "I comandi rdc per repository, compose, daemon, proxy, stato, checkpoint e manutenzione su un server, e i pochi comandi eseguiti sul server stesso."
 category: "Concepts"
 tags:
   - operations
@@ -8,34 +8,41 @@ tags:
 subcategory: architecture
 order: 3.1
 language: it
-sourceHash: "c5377af213da0ba6"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "c6982185704fbcb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Riferimento del server: comandi
 
-`renet` è il binario lato server e richiede root (`sudo`). Per la maggior parte delle attività esiste un equivalente `rdc` che gestisce credenziali e risoluzione della macchina, ed è da preferire da una workstation. Esegui `renet <command> --help` per ogni flag. Per struttura e flussi di lavoro, vedi [Riferimento del server](/it/docs/server-reference).
+Ogni attività sul server ha un comando `rdc` che si esegue dalla workstation, gestisce le credenziali e risolve la macchina. Alcuni comandi girano sul server stesso, dentro un Rediaccfile o in una shell root aperta con `rdc term connect`. Esegui qualsiasi comando con `--help` per ogni flag. Per i flussi di lavoro, vedi [Riferimento del server](/it/docs/server-reference).
 
 ## Repository
 
 | Attività | Comando |
 |---|---|
-| Elencare | `renet repository list` |
-| Dettagli | `renet repository status --name {uuid}` |
-| Creare | `renet repository create --name {uuid} --network-id {id} --size 2G` |
-| Avviare (mount, poi `up()`) | `renet repository up --name {uuid} --network-id {id} --password-stdin` |
-| Fermare (`down()`) | `renet repository down --name {uuid} --network-id {id}` |
-| Fork (istantaneo, copy-on-write) | `renet repository fork --name {uuid} --tag {tag}` |
-| Ingrandire mentre è in esecuzione | `renet repository expand --name {uuid} --size 4G` |
-| Eliminare con tutti i dati | `renet repository delete --name {uuid} --network-id {id}` |
+| Elencare | `rdc repo list -m server-1` |
+| Dettagli | `rdc repo status my-app` |
+| Creare | `rdc repo create my-app -m server-1 --size 2G` |
+| Avviare (mount, poi `up()`) | `rdc repo up my-app` |
+| Fermare (`down()`) | `rdc repo down my-app` |
+| Fork (pronto in pochi secondi, qualunque sia la dimensione) | `rdc repo fork my-app --tag {tag}` |
+| Ingrandire mentre è in esecuzione | `rdc repo expand my-app --size 4G` |
+| Eliminare con tutti i dati | `rdc repo delete my-app` |
 
 ## Compose e Docker
 
+Dentro un Rediaccfile, `up()` e `down()` avviano e fermano i servizi con `renet compose`, che gira sul server:
+
 ```bash
-sudo renet compose -- up -d
-sudo renet compose -- logs -f
-sudo renet docker --network-id {id} -- ps
-sudo renet docker --network-id {id} -- logs -f {container}
+renet compose -- up -d
+renet compose -- down
+```
+
+Dalla workstation, leggi i log ed esegui comandi in un container con `rdc`:
+
+```bash
+rdc repo logs my-app -c {container}
+rdc repo exec my-app -c {container} -- ps aux
 ```
 
 Esegui compose dalla directory che contiene `docker-compose.yml`.
@@ -43,70 +50,65 @@ Esegui compose dalla directory che contiene `docker-compose.yml`.
 ## Stato
 
 ```bash
-renet ps                      # overall status
-renet list all                # system, containers and repositories
-renet list containers         # containers across all daemons
-renet list repositories       # status and disk usage
-renet ips --network-id {id}   # IP allocations of one network
+rdc machine status server-1        # system, repositories, containers and services
+rdc repo list -m server-1          # repositories with status and disk usage
+rdc repo status my-app             # one repository: mount, daemon, containers, disk
 ```
 
 ## Daemon
 
-Ogni repository ha il proprio daemon Docker:
+Ogni repository ha il proprio daemon Docker, avviato e fermato insieme al repository:
 
 ```bash
-renet daemon status --network-id {id}
-renet daemon start  --network-id {id}
-renet daemon stop   --network-id {id}
-renet daemon logs   --network-id {id}
+rdc repo status my-app             # is the daemon running
+rdc repo health my-app             # run the repository's health checks
+rdc repo repair my-app             # run its repair steps, then check again
 ```
 
 ## Proxy
 
 ```bash
-renet proxy status      # proxy and router health
-renet proxy routes      # configured routes
-renet proxy refresh     # re-read routes from running containers
-renet proxy up          # start (and `down` to stop)
-renet proxy logs
+rdc machine infra show server-1    # proxy, DNS and certificate configuration
+rdc machine infra push server-1    # apply it to the machine
 ```
 
-Le route derivano dalle etichette dei container. Vedi [Networking](/it/docs/networking).
+Sul server, `renet proxy status`, `renet proxy routes` e `renet proxy health` riportano lo stato del proxy, le sue route e la loro salute. Le route derivano dalle etichette dei container. Vedi [Networking](/it/docs/networking).
 
 ## Checkpoint
 
-Un checkpoint salva lo stato dei container in esecuzione (CRIU):
+Un checkpoint salva lo stato dei container in esecuzione, così un fork o un ripristino può riprenderli da dove erano. Catturane uno durante il fork:
 
 ```bash
-renet checkpoint create   --network-id {id}
-renet checkpoint restore  --network-id {id}
-renet checkpoint validate --network-id {id}
+rdc repo fork my-app --tag {tag} --checkpoint
 ```
+
+Il fork riprende i processi salvati al suo primo `rdc repo up`. Vedi [Regole della migrazione live](/it/docs/rules-of-rediacc-criu).
 
 ## Backup
 
-Usa `rdc backup snapshot` e `rdc repo push` o `rdc repo pull` al posto dei comandi `renet backup`, perché gestiscono credenziali e risoluzione della macchina. Vedi [Backup e ripristino](/it/docs/backup-restore).
+Usa `rdc backup snapshot` e `rdc repo push` o `rdc repo pull`. Gestiscono credenziali e risoluzione della macchina. Vedi [Backup e ripristino](/it/docs/backup-restore).
 
 ## Manutenzione
 
 ```bash
-renet prune --dry-run       # preview orphaned networks and IPs
-renet prune                 # remove them
-renet datastore status      # datastore health
-renet datastore validate    # filesystem integrity check
-renet datastore expand      # grow the datastore online
+rdc machine prune server-1 --dry-run   # preview leftover resources
+rdc machine prune server-1             # remove them
+rdc datastore list server-1            # datastores on the machine
+rdc datastore status <datastore>       # one datastore: usage, repositories, snapshots
+rdc repo trim -m server-1              # return freed space to the datastore
+rdc machine repair server-1            # run the safe fixes for health findings
 ```
 
 ## Sandbox del filesystem
 
-Le sessioni SSH in un repository girano dentro una sandbox del filesystem Landlock. `renet sandbox-exec --detect` riporta se il kernel la supporta.
+Le sessioni shell aperte in un repository, con `rdc term connect my-app` o `rdc vscode connect my-app`, sono confinate ai file di quel repository. Il confinamento viene applicato dal server, senza nulla da configurare.
 
 ## Hub
 
-`renet hub` installa e gestisce gli ambienti per utente. Vedi [Hub](/it/docs/hub).
+`renet hub` installa e gestisce gli ambienti per utente sul server. Vedi [Hub](/it/docs/hub).
 
 ## Correlati
 
 - [Riferimento del server](/it/docs/server-reference)
 - [Riferimento del server: storage](/it/docs/server-reference-storage)
-- [rdc vs renet](/it/docs/rdc-vs-renet)
+- [La CLI e l'agente server](/it/docs/rdc-vs-renet)

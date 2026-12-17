@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.3
 language: de
-sourceHash: "829b88a760068e9c"
-sourceCommit: "bfecdf5201825f81ba5c171883bc524c8df342f1"
+sourceHash: "73fb3f39497d7da9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Checkpoints und Verlauf
 
-Ein **Checkpoint** ist ein gesicherter Zustand eines ganzen Repositorys: die Anwendung, ihre Datenbank und ihre Dateien zusammen. `rdc repo commit` erstellt ihn bei jeder Repository-Größe im Nu, denn er ist ein Copy-on-Write-Snapshot, der jeden unveränderten Block mit der Arbeitskopie teilt. Checkpoints geben Ihnen oder einem KI-Agenten, der für Sie arbeitet, einen lesbaren Verlauf, eine Möglichkeit zu sehen, was sich geändert hat, und einen sicheren Weg zurück.
+Ein **Checkpoint** ist ein gesicherter Zustand eines ganzen Repositorys: die Anwendung, ihre Datenbank und ihre Dateien zusammen. `rdc repo commit` erstellt ihn bei jeder Repository-Größe im Nu, denn ein Checkpoint teilt alle unveränderten Daten mit der Arbeitskopie. Checkpoints geben einem Operator oder einem KI-Agenten, der für ihn arbeitet, einen lesbaren Verlauf, eine Möglichkeit zu sehen, was sich geändert hat, und einen sicheren Weg zurück.
 
 ## Was ein Checkpoint ist
 
@@ -36,7 +36,7 @@ Ein Checkpoint einer laufenden Anwendung ist absturzkonsistent: Er enthält, was
 rdc repo log my-app:work
 ```
 
-`log` listet die Checkpoints hinter einer Arbeitskopie auf, die neuesten zuerst, jeweils mit Nachricht, Autor und Zeit. Es liest Metadaten, die neben den Images liegen, entsperrt also nichts und bleibt schnell, egal wie viele Checkpoints es gibt.
+`log` listet die Checkpoints hinter einer Arbeitskopie auf, die neuesten zuerst, jeweils mit Nachricht, Autor und Zeit. Es liest nur die Verlaufsdaten, entsperrt also nichts und bleibt schnell, egal wie viele Checkpoints es gibt.
 
 ## Sehen, was sich geändert hat
 
@@ -44,7 +44,7 @@ rdc repo log my-app:work
 rdc repo diff my-app:work --base 4f3c2a1b9d8e
 ```
 
-`diff` listet die Dateien auf, die zwischen zwei verwandten Zuständen hinzugefügt, geändert, gelöscht oder umbenannt wurden, etwa zwischen einem Checkpoint und der Arbeitskopie oder zwischen zwei Checkpoints. Die geänderten Blöcke findet es über die Metadaten der verschlüsselten Images, ohne die Daten zu entschlüsseln oder zu lesen. Der Aufwand richtet sich daher nach dem Umfang der Änderung, nicht nach der Größe des Repositorys. `--content <path>` zeigt einen zeilenweisen Diff einer Textdatei. Alle Optionen finden Sie unter [rdc repo diff](/de/docs/repo-diff).
+`diff` listet die Dateien auf, die zwischen zwei verwandten Zuständen hinzugefügt, geändert, gelöscht oder umbenannt wurden, etwa zwischen einem Checkpoint und der Arbeitskopie oder zwischen zwei Checkpoints. Es arbeitet, ohne die Daten des Repositorys zu lesen. Der Aufwand richtet sich daher nach dem Umfang der Änderung, nicht nach der Größe des Repositorys. `--content <path>` zeigt einen zeilenweisen Diff einer Textdatei. Alle Optionen finden Sie unter [rdc repo diff](/de/docs/repo-diff).
 
 ## Zurückgehen
 
@@ -64,7 +64,7 @@ rdc repo merge my-app:main --from my-app:work
 rdc repo merge my-app:main --from my-app:work --resolve theirs
 ```
 
-Das Zusammenführen ist bewusst grob. Ohne `--resolve` übernimmt das Ziel das gesamte Quell-Image. Mit `--resolve ours` oder `--resolve theirs` kommen Dateien, die auf einer Seite geändert wurden, von dieser Seite, und Dateien, die auf beiden Seiten geändert wurden, werden vollständig von der Seite übernommen, die das Flag nennt. Es gibt keine zeilenweisen Merges und keine Konfliktmarkierungen. Siehe [Commits zusammenführen und aufräumen](/de/docs/repo-branching-merge).
+Das Zusammenführen ist bewusst grob. Ohne `--resolve` übernimmt das Ziel den gesamten Quellzustand. Mit `--resolve ours` oder `--resolve theirs` kommen Dateien, die auf einer Seite geändert wurden, von dieser Seite, und Dateien, die auf beiden Seiten geändert wurden, werden vollständig von der Seite übernommen, die das Flag nennt. Es gibt keine zeilenweisen Merges und keine Konfliktmarkierungen. Siehe [Commits zusammenführen und aufräumen](/de/docs/repo-branching-merge).
 
 ## Aufräumen
 
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Nichts wird automatisch entfernt: Es gibt keine Aufbewahrungsrichtlinie. Ein Checkpoint belegt nur die Blöcke, die sich nach ihm geändert haben, doch die summieren sich, sodass der Speicherbedarf mit jedem Checkpoint wächst, bis `gc` läuft. `gc` löscht die Checkpoints, die weder ein Branch-Name noch `HEAD` erreicht, und das nur mit `--apply`.
+Nichts wird automatisch entfernt: Es gibt keine Aufbewahrungsrichtlinie. Ein Checkpoint belegt nur für die Daten Platz, die sich nach ihm geändert haben, doch das summiert sich, sodass der Speicherbedarf mit jedem Checkpoint wächst, bis `gc` läuft. `gc` löscht die Checkpoints, die weder ein Branch-Name noch `HEAD` erreicht, und das nur mit `--apply`.
 
 ## Branch-Namen
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: ko
-sourceHash: "e1f0ec68f91cc8e6"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "0c0d33206843b836"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 백업 다운로드
@@ -60,7 +60,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload`는 다운로드한 이미지를 머신으로 보내고 새 리포지토리로 등록합니다. 전송은 중단 뒤에도 재개되며, 머신은 이미지를 놓기 전에 sha256과 LUKS 헤더를 확인합니다. 자격 증명은 이미지 옆의 상태 파일이 제공하며, 파일을 잃었다면 `--from-repo <name>`이 자격 증명을 가진 리포지토리를 지정합니다. 다른 플래그: `--as <name>`은 리포지토리 이름을 정하고, `--datastore <name>`은 데이터스토어를 고르고, `--up`은 시작하고, `--bwlimit`와 `--retries`는 다운로드와 같으며, `--skip-verify`는 sha256 비교를 건너뜁니다.
+`rdc backup upload`는 다운로드한 이미지를 머신으로 보내고 새 리포지토리로 등록합니다. 전송은 중단 뒤에도 재개되며, 머신은 이미지를 놓기 전에 sha256을 확인하고 이미지가 유효한 암호화 리포지토리인지 확인합니다. 자격 증명은 이미지 옆의 상태 파일이 제공하며, 파일을 잃었다면 `--from-repo <name>`이 자격 증명을 가진 리포지토리를 지정합니다. 다른 플래그: `--as <name>`은 리포지토리 이름을 정하고, `--datastore <name>`은 데이터스토어를 고르고, `--up`은 시작하고, `--bwlimit`와 `--retries`는 다운로드와 같으며, `--skip-verify`는 sha256 비교를 건너뜁니다.
 
 ## 오래된 전송 스냅샷
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: es
-sourceHash: "9d332f2d36253543"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f40d575c4e96116c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Servicios
@@ -53,9 +53,9 @@ Usa `renet compose --` en lugar de `docker compose`: aplica la red del host, asi
 |---|---|
 | `REDIACC_WORKING_DIR` | Ruta de montaje del repositorio |
 | `REDIACC_REPOSITORY` | GUID del repositorio |
-| `REDIACC_NETWORK_ID` | ID de red |
+| `REDIACC_NETWORK_ID` | Identificador del entorno aislado del repositorio |
 | `DOCKER_HOST` | El daemon de Docker propio del repositorio |
-| `{SERVICE}_IP` | IP de loopback por servicio, como `POSTGRES_IP` |
+| `{SERVICE}_IP` | Dirección de cada servicio, como `POSTGRES_IP` |
 
 La salud, la reparación, los tiempos límite y el comportamiento de apagado están en [Ciclo de vida del Rediaccfile](/es/docs/services-lifecycle).
 
@@ -73,7 +73,7 @@ rdc repo down my-app
 | `--no-start` | `up` | Monta y prepara sin ejecutar `up()` |
 | `--no-wait` | `up` | Vuelve cuando los contenedores han arrancado. Las comprobaciones de salud terminan en segundo plano |
 | `--unmount` | `down` | Detiene también el daemon de Docker y desmonta el repositorio |
-| `--skip-router-restart` | ambos | No reinicia el servidor de rutas |
+| `--skip-router-restart` | ambos | No actualiza las rutas del proxy |
 
 Tras `up()`, se sondea cada servicio HTTP hasta que acepta conexiones, de modo que la primera petición no se encuentre con un 502 del proxy. El sondeo se rinde a los 15 segundos, y `--no-wait` lo omite.
 
@@ -101,4 +101,4 @@ Mantén las credenciales reales fuera de los archivos compose y de los archivos 
 - [Privilegios y capacidades](/es/docs/services-privileges)
 - [Redes de los servicios](/es/docs/services-networking)
 - [Inicio automático en el arranque](/es/docs/services-autostart)
-- [Redes](/es/docs/networking) y [rdc frente a renet](/es/docs/rdc-vs-renet)
+- [Redes](/es/docs/networking) y [La CLI y el agente de servidor](/es/docs/rdc-vs-renet)

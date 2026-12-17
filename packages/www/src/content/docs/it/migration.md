@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: it
-sourceHash: "2544eaea9bc25e0c"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "5e57054e217a547b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Guida alla migrazione
@@ -40,13 +40,13 @@ Le sincronizzazioni successive che devono coincidere esattamente con la director
 
 ## 3. Correggere la proprietà dei file
 
-Ogni file caricato porta l'UID dell'utente locale. Ogni repository usa un unico proprietario universale, UID 7111, così VS Code, terminali e strumenti hanno tutti lo stesso accesso.
+Ogni file caricato porta la proprietà dell'utente locale. I file del repository hanno un unico proprietario comune, così VS Code, terminali e strumenti hanno tutti lo stesso accesso. Questo comando lo applica:
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-Quando esistono container Docker, il comando individua le loro directory di dati scrivibili e le salta, perché servizi come MariaDB (UID 999) o Nextcloud (UID 33) sono proprietari dei propri file.
+Quando esistono container Docker, il comando individua le loro directory di dati scrivibili e le salta, perché servizi come MariaDB o Nextcloud sono proprietari dei propri file con i propri utenti.
 
 - Eseguilo dopo il caricamento.
 - Eseguilo di nuovo dopo il primo `repo up` quando le directory di dati vanno escluse. Prima che i container siano stati eseguiti non viene escluso nulla, e i container ricreano i propri dati al primo avvio.
@@ -68,7 +68,7 @@ down() {
 }
 ```
 
-Usa `renet compose --`, mai `docker compose` o `sudo docker`. Il wrapper aggiunge la rete host, gli indirizzi loopback e il rilevamento dei servizi su cui si basano i repository, e un semplice `docker compose` viene rifiutato in fase di convalida. Anche `sudo` elimina `DOCKER_HOST`, il che manda i container al daemon di sistema. Per i dettagli del ciclo di vita vedi [Servizi](/it/docs/services).
+Usa `renet compose --`, mai `docker compose` o `sudo docker`. Il wrapper aggiunge la rete host, gli indirizzi per servizio e il rilevamento dei servizi su cui si basano i repository, e un semplice `docker compose` viene rifiutato in fase di convalida. Anche `sudo` elimina `DOCKER_HOST`, il che manda i container al daemon di sistema. Per i dettagli del ciclo di vita vedi [Servizi](/it/docs/services).
 
 ## 5. Adattare il file compose
 

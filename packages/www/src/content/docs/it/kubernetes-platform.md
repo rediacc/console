@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: it
-sourceHash: "aadc7f5875e60126"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f8ee1ecee4d4011b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Piattaforma Kubernetes
@@ -18,10 +18,10 @@ Questa pagina descrive ciò che un cluster Rediacc offre sotto i carichi di lavo
 
 ## Storage
 
-Ogni volume persistente è un'unità copy-on-write separata, quindi ogni repository si clona indipendentemente dagli altri. Esistono due backend:
+I volumi persistenti di ogni repository si clonano indipendentemente da quelli degli altri, e un fork condivide con l'origine i dati non modificati, quindi è pronto in pochi secondi. Esistono due backend:
 
-- **Ceph.** Ogni volume è un'immagine a blocchi Ceph. Il pool Ceph viene creato da renet fuori da Kubernetes, e ogni cluster e ogni fork ottiene un proprio namespace per l'isolamento. Ceph supporta anche i normali repository Docker, e un fork di cluster clona le immagini sotto Kubernetes.
-- **Locale.** Senza Ceph, ogni volume è un piccolo file immagine copy-on-write nel datastore della macchina, clonato al fork.
+- **Ceph.** Ogni volume è un'immagine a blocchi Ceph. Rediacc crea il pool Ceph fuori da Kubernetes, e ogni cluster e ogni fork ottiene un proprio namespace per l'isolamento. Ceph supporta anche i normali repository Docker.
+- **Locale.** Senza Ceph, ogni volume risiede nel datastore della macchina.
 
 Vedi [Riferimento del server](/it/docs/server-reference-storage) per i comandi del datastore.
 
@@ -29,7 +29,7 @@ Vedi [Riferimento del server](/it/docs/server-reference-storage) per i comandi d
 
 | Distribuzione | Stato |
 |---|---|
-| k3s | Predefinita, incorporata e installata da renet. Il suo Traefik e il load balancer inclusi sono disattivati a favore del proxy Rediacc. |
+| k3s | Predefinita, incorporata e installata da Rediacc. Il suo Traefik e il load balancer inclusi sono disattivati a favore del proxy Rediacc. |
 | Esterna | Porta un kubeconfig. Funzionano i controlli di integrità e l'accesso al kubeconfig, mentre i comandi del ciclo di vita segnalano di non essere applicabili. |
 
 Il fork e la migrazione di un cluster rifiutano di eseguire su una distribuzione che non può incorporare il proprio stato, con un errore chiaro.

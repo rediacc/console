@@ -1,86 +1,81 @@
 ---
-title: Votre fragmentation semble terrifiante. J'ai mesuré le coût.
-description: >-
-  Notre rapport de santé du stockage signale des dépôts à près de 20 000
-  extents/Go. J'ai mesuré les deux extrêmes : pénalité de lecture nulle.
-  Pourquoi Rediacc n'a pas de commande defrag.
+title: "Un score de fragmentation élevé ne veut pas dire des lectures lentes. Nous l'avons mesuré."
+description: "Les dépôts très sollicités et leurs copies de longue durée affichent un score de fragmentation élevé dans le rapport de stockage. Sur SSD, cela n'a coûté aucune vitesse de lecture dans notre test, et les forks continuent de partager l'espace disque."
 author: Rediacc
 publishedDate: 2026-05-25T00:00:00.000Z
+updatedDate: 2026-12-17
 category: guide
 tags:
   - storage
-  - btrfs
   - performance
   - benchmarks
+  - monitoring
 featured: false
 language: fr
-sourceHash: "362ac76977739eb6"
-sourceCommit: 8062f196566d6ba5f90b084e5484cf722b4bdf16
+audience: "Les équipes qui font tourner des bases de données et des conteneurs très actifs dans des dépôts Rediacc et qui lisent le rapport de stockage"
+readerProblem: "Le rapport de stockage signale les dépôts très sollicités en écriture par un score de fragmentation élevé, et le premier réflexe est un nettoyage qui pourrait ralentir le système ou remplir le disque."
+benefit: "Les dépôts de longue durée, très sollicités en écriture, et leurs copies restent rapides sur SSD, et l'occupation du disque reste prévisible, car rien ne réécrit les données partagées."
+proofSource:
+  - packages/www/src/content/blog/en/i-benchmarked-btrfs-fragmentation.mdx
+  - packages/www/src/content/docs/en/monitoring-storage.md
+sourceHash: "0081ccd51f3bb983"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
-> **TL;DR.** `rdc machine status --storage-health` de Rediacc affiche un chiffre de fragmentation par dépôt. Sur une machine de production, il signale GitLab à environ 19 650 extents par gigaoctet. Le réflexe est de défragmenter. J'ai préféré mesurer.
->
-> - Un dépôt fragmenté **16 fois plus** que son voisin a lu à **149 MB/s** contre 143 MB/s en séquentiel, et était **plus rapide** en lecture aléatoire 4K (719 contre 957 microsecondes).
-> - Le périphérique est de la flash. La fragmentation pénalise les disques rotatifs via le temps de déplacement de tête. Sur un SSD, il n'existe presque plus aucun mécanisme pour qu'elle nuise.
-> - Exécuter `btrfs filesystem defragment` ici dé-partagerait environ 250 Go de forks et de snapshots avec reflinks dans un pool disposant de 4,4 Go libres. C'est le vrai risque, et le benchmark indique qu'il n'y a aucun bénéfice à lui opposer.
+> **En bref.** Les équipes qui font tourner des bases de données dans Rediacc voient un score de fragmentation élevé sur leurs dépôts les plus actifs et se demandent si les lectures ralentissent et s'il faut faire le ménage. Dans notre test sur stockage SSD, un dépôt au score 16 fois plus élevé a lu tout aussi vite (149 Mo/s contre 143 Mo/s) et a répondu plus vite aux petites lectures aléatoires (719 contre 957 microsecondes) : le score ne demande donc aucune action, et les forks continuent de partager leur espace disque.
 
-Franchement, le rapport de santé du stockage existe pour répondre à une seule question : où va mon disque ? Il affiche la taille de chaque dépôt, la quantité de données qu'il partage avec ses forks, et un chiffre de fragmentation. Ce dernier chiffre paraît effrayant. Sur la machine que j'exploite, l'image du dépôt GitLab déclare 268 771 extents sur 14,6 Go. Soit environ 19 650 extents par gigaoctet, et l'outil le qualifie d'"élevé".
+## Le problème
 
-Le réflexe qui s'ensuit est automatique. Fragmentation élevée, donc défragmenter. J'ai codé ce réflexe dans des scripts shell sur des disques rotatifs pendant quinze ans. Avant d'ajouter un bouton de défrag à Rediacc, je voulais savoir ce que ce chiffre coûte réellement sur le matériel que nous utilisons. J'ai donc fait le benchmark sur la machine en production.
+`rdc machine status --storage-health` affiche pour chaque dépôt sa taille, la part qui lui est propre et un score de fragmentation. Les bases de données et les charges de travail en conteneurs écrivent toute la journée par petits morceaux aléatoires ; leurs dépôts affichent donc un score élevé, souvent étiqueté « high ».
 
-## Ce que le chiffre compte réellement
+Le réflexe hérité d'années de disques rotatifs, c'est de défragmenter. Sur une machine pleine de copies, ce réflexe a un prix : un nettoyage qui réécrit les données donnerait à chaque fork et à chaque snapshot sa propre copie privée de données qu'ils partagent aujourd'hui. L'occupation du disque bondirait et, sur une machine presque pleine, le nettoyage échouerait en cours de route.
 
-Un dépôt Rediacc est un fichier image LUKS unique hébergé sur un pool btrfs. Le chiffre de fragmentation provient de l'exécution de `filefrag` sur ce fichier image. Il compte les extents du conteneur chiffré, pas les fichiers que votre application lit à l'intérieur.
+La vraie question est de savoir si ce score coûte quoi que ce soit.
 
-Cela compte en raison de la façon dont les données sont empilées. De bas en haut : un SSD physique, puis le système de fichiers ext4 racine de l'hôte, puis un fichier de pool en boucle, puis loop0, puis le pool btrfs, puis l'image LUKS, puis un périphérique device-mapper crypt, puis l'ext4 interne que voient vos conteneurs. btrfs est copy-on-write. Chaque écriture aléatoire à l'intérieur d'un dépôt écrit un nouvel extent dans l'image. Les bases de données et les couches overlay des conteneurs écrivent aléatoirement toute la journée, de sorte que l'image accumule des extents par conception.
+## Ce qui change
 
-Les fichiers à l'intérieur du volume ne sont pas fragmentés. J'ai vérifié : le binaire gitaly de GitLab est en 10 extents, un fichier git pack en 17. Le chiffre de 19 650 par gigaoctet décrit le conteneur copy-on-write. C'est exactement à quoi il devrait ressembler, et ça ne vous dit rien sur la lenteur des lectures.
+- **Aucune pénalité de lecture sur SSD.** Un score élevé ne ralentit pas les lectures applicatives sur stockage flash ; les dépôts actifs et de longue durée restent donc rapides dans le temps.
+- **Une occupation du disque prévisible.** Rediacc ne fournit aucune commande de défragmentation : rien ne réécrit les données partagées, et les forks comme les snapshots continuent de partager l'espace.
+- **Un meilleur indicateur à surveiller.** La colonne Divergence montre quelle part d'un dépôt lui est propre, c'est-à-dire l'espace disque qu'un nettoyage libérerait réellement.
 
-## Le benchmark
+Le [guide de surveillance du stockage](/fr/docs/monitoring-storage) explique chaque colonne.
 
-J'ai choisi deux dépôts aux extrémités opposées de l'échelle. L'un peu fragmenté, l'autre très fragmenté. J'ai lu depuis chacun avec des E/S directes, ce qui ignore le cache de pages et force une vraie lecture disque.
+## À quoi cela ressemble
 
-| Dépôt | Extent moyen | Extents par Go | Lecture séquentielle |
-|---|---|---|---|
-| GitLab | 54 KB | ~19 650 | **149 MB/s** |
-| Démo Stack Overflow | 880 KB | ~1 190 | **143 MB/s** |
+```bash
+rdc machine status --storage-health
+```
 
-Une différence de fragmentation de 16x n'a produit aucune pénalité de débit. Le fichier le plus fragmenté était marginalement plus rapide. Puis le schéma qui inquiète réellement les gens, les petites lectures aléatoires, la forme du trafic de base de données :
+Lisez les colonnes dans cet ordre :
 
-| Dépôt | Latence lecture aléatoire 4K | IOPS |
+1. **Allocated** et **Unique** : ce que le dépôt occupe dans le pool, et la part qui n'appartient qu'à lui.
+2. **Divergence** : la part propre à ce dépôt. Un fork tout juste créé tourne autour de 0 %, car il partage presque tout avec son parent. Un dépôt beaucoup écrit depuis son fork grimpe vers 100 %.
+3. **Frag** : à titre indicatif. Élevé sous les charges de bases de données et de conteneurs, et sans valeur prédictive sur la vitesse de lecture en SSD.
+
+Pour faire de la place, les octets se trouvent là où la divergence est élevée. Supprimer un dépôt à faible divergence ne libère presque rien, car ses données sont partagées.
+
+## Preuves
+
+Mesures réalisées sur une machine de production réelle. Deux dépôts aux deux extrémités de l'échelle, l'un avec un score de fragmentation 16 fois plus élevé que l'autre. Les lectures allaient directement au disque, sans passer par le cache.
+
+| Mesure | Score élevé | Score faible |
 |---|---|---|
-| GitLab (fragmenté) | **719 us** | **1 390** |
-| Démo Stack Overflow (moins fragmenté) | 957 us | 1 045 |
+| Lecture séquentielle | **149 Mo/s** | 143 Mo/s |
+| Latence de lecture aléatoire 4K | **719 µs** | 957 µs |
+| Lectures aléatoires 4K par seconde | **1 390** | 1 045 |
+| Analyse en arrière-plan du dépôt entier | 3,19 s | 0,74 s |
 
-Là encore le fichier le plus fragmenté est plus rapide. Le faible écart suit la taille du fichier et la mise en cache du backend, pas la disposition des extents. Sur la flash, une lecture aléatoire est une recherche et une lecture, quelle que soit la position des extents environnants. Il n'y a pas de tête à déplacer.
+Le dépôt le plus fragmenté n'était pas plus lent ; les petits écarts s'expliquent par la taille des fichiers et la mise en cache. Le seul coût mesurable est de quelques secondes d'analyse en arrière-plan, ce qui concerne des tâches comme le rapport de stockage, pas l'application.
 
-Le débit est modeste en termes absolus, environ 145 MB/s et 1 000 IOPS, parce que le périphérique est un disque virtualisé sur un hôte partagé et que le chemin des données est profond. Ce plafond est fixé par les couches de virtualisation et de chiffrement, au-dessus et en dessous de btrfs. La défragmentation de l'image ne peut pas le relever.
+La machine était un serveur virtuel sur SSD hébergé sur un hôte partagé, ce qui fixe le plafond absolu à environ 145 Mo/s et 1 000 lectures par seconde pour les deux dépôts.
 
-## La seule chose que la fragmentation coûte réellement
+## Limites
 
-L'honnêteté exige l'autre côté. La fragmentation a exactement un coût mesurable ici, et ce n'est pas la vitesse de lecture. C'est le temps d'énumération de la table des extents :
+- **Stockage flash uniquement.** Le résultat vaut pour les SSD. Sur des disques rotatifs, la fragmentation coûte du temps de positionnement, et le score mérite plus d'attention.
+- **Une machine, deux dépôts.** Un autre matériel donne d'autres chiffres absolus. C'est la comparaison entre score élevé et score faible qui constitue le résultat.
+- **Les analyses en arrière-plan s'allongent avec le score.** Les tâches qui parcourent un dépôt entier, comme l'analyse du stockage, prennent quelques secondes de plus sur les dépôts les plus fragmentés.
+- **Pas de nettoyage manuel.** Une équipe qui voudrait un score plus bas ne dispose d'aucune commande Rediacc pour cela, et c'est voulu.
 
-- `filefrag` sur GitLab (268 771 extents) : **3,19 s**
-- `filefrag` sur la démo Stack Overflow (152 364 extents) : **0,74 s**
+## Prochaine étape
 
-Les opérations qui parcourent chaque extent payent ce coût. Cela inclut le scan de santé du stockage lui-même, la synchronisation des sauvegardes et les outils delta. Il s'agit de secondes, ça évolue approximativement avec le nombre d'extents, et ça touche les tâches en arrière-plan plutôt que votre application. Si le temps de parcours des extents devient jamais un vrai goulot d'étranglement, c'est un problème précis avec des solutions précises. Ce n'est pas une raison de réécrire des données en production.
-
-## Pourquoi Rediacc ne fournit aucune commande de défragmentation
-
-`btrfs filesystem defragment` ne préserve plus les reflinks depuis environ le noyau 3.9. La page de manuel le dit clairement : la défragmentation rompt les reflinks des données copy-on-write et peut provoquer une augmentation considérable de l'utilisation de l'espace. Réécrire un fichier de façon contiguë copie chaque extent partagé dans un extent privé.
-
-Sur cette machine, presque tout est partagé. Les forks partagent les données de leur parent via des reflinks, et le minuteur de sauvegarde ajoute des snapshots en lecture seule qui partagent aussi. Le pool est plein à 99% avec 4,4 Go libres. GitLab est partagé à 97%, donc le défragmenter tenterait de copier environ 14 Go dans 4,4 Go et échouerait à mi-chemin. La démo Stack Overflow fait 137 Go avec 26 Mo de données uniques, donc la défragmenter tenterait de matérialiser 137 Go qui n'existent pas physiquement. Sur l'ensemble des dépôts, environ 250 Go sont en reflink. Une passe de défrag est une bombe spatiale, pas un réglage de performance.
-
-Même là où ça rentrerait, ça ne durerait pas. Ces images se re-fragmentent en quelques minutes sous la même charge de travail d'écriture aléatoire. Vous dé-partageriez vos forks, brièvement, pour une vitesse de lecture que le benchmark indique que vous avez déjà.
-
-## Ce qu'il faut lire à la place de la fragmentation
-
-La colonne qui mérite votre attention dans le même rapport est la divergence. C'est le pourcentage de l'image d'un dépôt qui lui est propre plutôt que partagé avec les forks et les snapshots. Un fork récent se situe près de 0%, parce qu'il partage presque tout. Un dépôt qui a été beaucoup écrit depuis son fork grimpe vers 100%.
-
-La divergence répond à la question que la fragmentation ne peut pas poser : combien de disque réel et récupérable ce dépôt coûte-t-il ? Sur un pool serré, un dépôt à faible divergence est une mauvaise cible de nettoyage. Ses octets sont partagés, le supprimer libère donc presque rien. Les octets vivent là où la divergence est élevée.
-
-## La conclusion
-
-Le chiffre de fragmentation est réel, et sur une image copy-on-write sous des écritures aléatoires il sera toujours élevé. Sur la flash, c'est informatif. J'ai mesuré un écart de 16x et n'ai trouvé aucune pénalité de lecture, un profil aléatoire plus rapide sur le fichier le plus fragmenté, et un seul petit coût dans le temps de scan en arrière-plan. L'outil qui "corrigerait" le chiffre dé-partagerait plutôt un quart de téraoctet de forks dans un pool qui n'a pas de place pour eux.
-
-Alors Rediacc rapporte la fragmentation et l'explique. Il n'offre aucun bouton pour agir dessus. La réponse honnête était de mesurer l'hypothèse, pas d'automatiser le réflexe.
+Lancez `rdc machine status --storage-health` sur une machine et lisez d'abord la colonne Divergence, avec le [guide de surveillance du stockage](/fr/docs/monitoring-storage) ouvert à côté.

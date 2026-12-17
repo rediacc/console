@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: it
-sourceHash: "fe55625706381a04"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "705bcaea18a029c6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Migrare i file Compose
 
-Ogni repository esegue il proprio daemon Docker, e i suoi servizi condividono il namespace di rete dell'host con un indirizzo loopback univoco ciascuno. Un file compose scritto per Docker ordinario richiede alcune eliminazioni prima di funzionare con `renet compose`. Non serve aggiungere nulla.
+Ogni repository esegue il proprio daemon Docker, e ciascuno dei suoi servizi riceve un proprio indirizzo. Un file compose scritto per Docker ordinario richiede alcune eliminazioni prima di funzionare con `renet compose`. Non serve aggiungere nulla.
 
 ## Prima e dopo
 
@@ -62,7 +62,7 @@ services:
 2. **Rimuovi `network_mode`.** `renet compose` imposta la rete host su ogni servizio.
 3. **Mantieni le policy di riavvio.** Vengono gestite automaticamente, e un watchdog recupera i container fermi.
 4. **Connettiti tramite il nome del servizio.** Ogni nome di servizio si risolve nell'indirizzo giusto all'interno del repository, per esempio `postgres` o `redis`. Gli IP grezzi nelle stringhe di connessione, soprattutto quelli salvati in database o file di configurazione, rompono l'isolamento dei fork. Ogni nome si risolve correttamente in ogni fork.
-5. **Lascia stare il binding.** Un servizio può ascoltare su `0.0.0.0` o su `localhost`; il kernel reindirizza il bind all'indirizzo loopback proprio del servizio. Non possono verificarsi conflitti di porta tra repository.
+5. **Lascia stare il binding.** Un servizio può ascoltare su `0.0.0.0` o su `localhost` e finisce comunque sul proprio indirizzo. Non possono verificarsi conflitti di porta tra repository.
 
 L'indirizzo di un servizio è disponibile anche come `{SERVICE}_IP`: il nome del servizio in maiuscolo, con i trattini sostituiti da underscore. Il servizio `listmonk-app` diventa `LISTMONK_APP_IP`. Il binding esplicito a esso è facoltativo.
 

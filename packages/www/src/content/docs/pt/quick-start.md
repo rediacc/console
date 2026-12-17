@@ -8,15 +8,15 @@ tags:
 subcategory: setup
 order: -1
 language: pt
-sourceHash: "4f2aa69d749ca293"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "4291ab1fa67d8839"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Início Rápido
 
 O Rediacc executa ambientes de contentores encriptados e isolados em servidores que pertencem ao cliente. Um repositório é um único ficheiro encriptado em disco; quando montado, torna-se uma pasta com o seu próprio daemon Docker e os dados da aplicação. Esta página vai de uma estação de trabalho nova até um serviço em execução e um fork dele.
 
-Estão envolvidas duas ferramentas. O `rdc` é a CLI na estação de trabalho. O `renet` corre no servidor e é instalado pelo `rdc machine setup`, pelo que nada é instalado à mão no servidor.
+Estão envolvidas duas ferramentas. O `rdc` é a CLI na estação de trabalho. O agente Rediacc corre no servidor e é instalado pelo `rdc machine setup`, pelo que nada é instalado à mão no servidor.
 
 ## Instalar a CLI
 
@@ -44,7 +44,7 @@ rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
 ```
 
-O setup analisa as chaves do anfitrião, instala o renet e cria o datastore encriptado. As opções estão em [Configuração da Máquina](/pt/docs/setup).
+O setup analisa as chaves do anfitrião, instala o agente Rediacc e cria o datastore encriptado. As opções estão em [Configuração da Máquina](/pt/docs/setup).
 
 ## Criar e iniciar um repositório
 
@@ -88,7 +88,7 @@ rdc repo list -m my-server
 rdc repo delete my-app:experiment
 ```
 
-Um fork é um clone copy-on-write criado em tempo constante, qualquer que seja o tamanho do repositório. É um local seguro para testar uma migração ou uma atualização. Eliminar o fork deixa o original intacto.
+Um fork é uma cópia isolada que partilha com o original os dados não alterados, pelo que fica pronto em segundos, qualquer que seja o tamanho do repositório. É um local seguro para testar uma migração ou uma atualização. Eliminar o fork deixa o original intacto.
 
 ## Fazer backup e mover
 

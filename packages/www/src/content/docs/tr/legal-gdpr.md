@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: tr
-sourceHash: "cc72407f01ae06dd"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "349f06c21192b168"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Genel Veri Koruma Tüzüğü (GDPR), AB'deki kişilerin kişisel verilerinin nasıl toplanacağını, işleneceğini ve saklanacağını düzenler. Tam metin: [Regulation (EU) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +19,7 @@ Rediacc kendi sunucunuzda barındırılır; bu yüzden depo verileri müşterini
 
 | Madde | Gereksinim | Rediacc yeteneği |
 |---------|-------------|--------------------|
-| [Madde 5](https://gdpr-info.eu/art-5-gdpr/), ilkeler | Veri minimizasyonu, bütünlük, gizlilik | Fork'lar ağ aktarımı olmadan aynı makinede yapılır. Depolar durağan halde LUKS2 ile şifrelenir. |
+| [Madde 5](https://gdpr-info.eu/art-5-gdpr/), ilkeler | Veri minimizasyonu, bütünlük, gizlilik | Fork'lar ağ aktarımı olmadan aynı makinede yapılır. Her depo durağan halde kendi anahtarıyla şifrelenir. |
 | [Madde 17](https://gdpr-info.eu/art-17-gdpr/), silme | Talep üzerine kişisel verileri silme | `rdc repo delete`, bir depoyu ve verisini makineden kaldırır. Yedekler için aşağıdaki Silme bölümüne bakın. |
 | [Madde 25](https://gdpr-info.eu/art-25-gdpr/), tasarımdan itibaren | Varsayılan olarak gizlilik | Şifreleme her zaman açıktır. Depolar birbirinden yalıtılmıştır. Yapılandırma deposu istemcide şifrelenir. |
 | [Madde 28](https://gdpr-info.eu/art-28-gdpr/), veri işleyen | Üçüncü taraf işleme | Depo verileri Rediacc'a gönderilmez. Fork, klon ve yedek işlemleri müşterinin makinelerinde ve seçtiği hedeflerde çalışır. |

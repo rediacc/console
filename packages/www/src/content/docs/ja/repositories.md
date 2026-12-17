@@ -1,6 +1,6 @@
 ---
 title: "リポジトリ"
-description: "リモートマシン上で、LUKSで暗号化されたリポジトリを作成、マウント、一覧表示、フォーク、削除します。"
+description: "リモートマシン上で、暗号化されたリポジトリを作成、マウント、一覧表示、フォーク、削除します。"
 category: "Guides"
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4
 language: ja
-sourceHash: "a55e02da7f8ec219"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "638549f464dcc243"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # リポジトリ
 
-リポジトリは、リモートマシン上にある、LUKSで暗号化されたディスクイメージです。マウントすると、アプリケーションのデータ用の分離されたファイルシステム、ホストのものとは別の専用のDockerデーモン、サービス用のプライベートなループバックIPの範囲が提供されます。
+リポジトリは、リモートマシン上にある、暗号化され分離された単位で、お客様の手元にとどまる専用のキーを持ちます。マウントすると、アプリケーションのデータ用の分離されたファイルシステム、ホストのものとは別の専用のDockerデーモン、サービスごとに独自のアドレスを持つプライベートなネットワーク範囲が提供されます。
 
 ## リポジトリを作成する
 
@@ -22,11 +22,10 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-`-m, --machine`と`--size`（たとえば`5G`や`50G`）は必須です。コマンドは、生成された3つの値を表示します。
+`-m, --machine`と`--size`（たとえば`5G`や`50G`）は必須です。コマンドは、生成された値を表示します。主なものは次のとおりです。
 
-- **リポジトリのGUID**：マシン上の暗号化されたイメージを識別します。
-- **認証情報**：イメージのロックを解除するパスフレーズです。ローカルのCLIのconfigに保存され、マシンには保存されません。
-- **ネットワークID**：リポジトリのループバックのサブネットを決めます。
+- **リポジトリのGUID**：マシン上のリポジトリを識別します。
+- **認証情報**：リポジトリのロックを解除するパスフレーズです。ローカルのCLIのconfigに保存され、マシンには保存されません。
 
 > **認証情報は安全に保管してください。** 認証情報を失うと、データを復旧できません。
 
@@ -39,7 +38,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint`は、アンマウントの前に、`rediacc.checkpoint=true`のラベルが付いたコンテナーのCRIUチェックポイントを作成します。起動と停止については、[サービス](/ja/docs/services)を参照してください。
+`rdc repo down --checkpoint`は、アンマウントの前に、`rediacc.checkpoint=true`のラベルが付いたコンテナーの実行状態を保存します。起動と停止については、[サービス](/ja/docs/services)を参照してください。
 
 ## ステータスの確認と一覧表示
 
@@ -53,14 +52,14 @@ rdc repo list -m server-1
 | タイプ | 意味 |
 |---|---|
 | `grand` | トップレベルのリポジトリ |
-| `fork` | 別のリポジトリのコピーオンライトのフォーク |
+| `fork` | 別のリポジトリのフォーク |
 | `unknown` | CLIが分類できないリポジトリ。通常は、中断された操作の残りです |
 
 unknownのエントリは、[`rdc machine prune --prune-unknown`](/ja/docs/pruning#phase-3---prune-unknown-surgical)で整理します。
 
 ## フォーク
 
-フォークは、独自のGUIDとネットワークIDを持つ新しいリポジトリで、コピーオンライトにより、親のデータを共有します。フォークにかかる時間は、サイズにかかわらず、ほぼ同じです。
+フォークは、独自のGUIDと独自のネットワーク範囲を持つ、独立した新しいリポジトリです。変更されていないデータを親と共有するため、サイズにかかわらず数秒で準備でき、追加のディスクは変更した分だけ使います。
 
 ```bash
 rdc repo fork my-app --tag staging         # creates my-app:staging
@@ -68,7 +67,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- フォークは、親の認証情報と、ファイルに保存された認証情報を含む、ディスク上のデータを共有します。[Rediaccが分離しないもの](/ja/docs/ai-agents-safety#what-rediacc-does-not-isolate)を参照してください。
+- フォークは、親の認証情報と、ファイルに保存された認証情報を含むデータを引き継いで始まります。[Rediaccが分離しないもの](/ja/docs/ai-agents-safety#what-rediacc-does-not-isolate)を参照してください。
 - シークレット、GPUのグラント、権限のグラントは、コピーされません。フォークは、それらがない状態で始まります。[シークレット](/ja/docs/repositories-secrets)を参照してください。
 - `--no-wait`は、コンテナーが起動した時点で戻ります。進捗は、`rdc machine status <machine> --containers`で確認します。
 
@@ -76,7 +75,7 @@ rdc repo fork my-app --tag scratch --up --no-wait
 
 ## 所有者を修正する
 
-ワークステーションからアップロードされたファイルは、ローカルのUIDで届きます。共通のユーザー（UID 7111）に設定します。
+ワークステーションからアップロードされたファイルは、ローカルユーザーの所有権を保ちます。共通の`rediacc`ユーザーに引き渡します。
 
 ```bash
 rdc repo admin ownership my-app
@@ -99,7 +98,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-削除すると、暗号化されたイメージが破棄され、元に戻せません。フォークのconfigのエントリはアーカイブされ、`rdc repo admin archive restore`でリストアできます。grandリポジトリでは、`--archive-config`で、エントリもアーカイブされます。`--dry-run`を追加するとプレビューでき、`--purge-backups`を追加すると、クラウドのバックアップが期限切れになるのを待たずに、今すぐ削除されます。
+削除すると、リポジトリとそのデータが破棄され、元に戻せません。フォークのconfigのエントリはアーカイブされ、`rdc repo admin archive restore`でリストアできます。grandリポジトリでは、`--archive-config`で、エントリもアーカイブされます。`--dry-run`を追加するとプレビューでき、`--purge-backups`を追加すると、クラウドのバックアップが期限切れになるのを待たずに、今すぐ削除されます。
 
 ## 関連ページ
 

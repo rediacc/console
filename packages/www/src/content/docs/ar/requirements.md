@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ar
-sourceHash: "b8b4753d2bab81c4"
-sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
+sourceHash: "73c335819c2ec181"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # المتطلبات
@@ -27,7 +27,7 @@ sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 
 ## الخادم
 
-يشغّل الخادم `renet` بصلاحيات الجذر. يدير صور الأقراص المشفّرة وخدمة Docker معزولة لكل مستودع. وللمفاضلة بين الملفين التنفيذيين، راجع [rdc مقابل renet](/ar/docs/rdc-vs-renet).
+يشغّل الخادم وكيل Rediacc بصلاحيات الجذر. يُبقي كل مستودع مشفّراً ويمنح كلاً منها خدمة Docker معزولة خاصة به. ولمعرفة أي أداة تعمل وأين، راجع [واجهة سطر الأوامر ووكيل الخادم](/ar/docs/rdc-vs-renet).
 
 ### أنظمة التشغيل المدعومة
 
@@ -41,9 +41,9 @@ sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 | openSUSE Leap | 16.0 | 6.4+ | AppArmor |
 | Oracle Linux | 10، مع UEK | UEK | SELinux مُفعَّل بالإنفاذ |
 
-قد تعمل توزيعات systemd أخرى مع Docker وcryptsetup، لكنها قد تتعطل عند الترقية دون إشعار.
+قد تعمل توزيعات systemd أخرى مع Docker، لكنها قد تتعطل عند الترقية دون إشعار.
 
-يحتاج تخزين Rediacc المشفّر إلى وحدة النواة `btrfs`. نواة RHEL 10 الأصلية تُشحن بدونها، فلا يمكن لـ Rocky Linux 10 وAlmaLinux 10 وRHEL 10 أن تكون خوادم. ويمكن لـ Oracle Linux 10 ذلك، لأن نواة Unbreakable Enterprise Kernel (UEK) الخاصة به تتضمن btrfs.
+يحتاج تخزين Rediacc المشفّر إلى وحدة تخزين في النواة لا تشحنها نواة RHEL 10 الأصلية، فلا يمكن لـ Rocky Linux 10 وAlmaLinux 10 وRHEL 10 أن تكون خوادم. ويمكن لـ Oracle Linux 10 ذلك، لأن نواة Unbreakable Enterprise Kernel (UEK) الخاصة به تتضمنها.
 
 ### Oracle Linux 10: تفعيل Landlock
 
@@ -66,11 +66,11 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### ما يثبّته الإعداد
 
-يثبّت `rdc machine setup` كلاً من Docker وcontainerd وcryptsetup والملف التنفيذي `renet`. لا يحتاج أي منها إلى تثبيت يدوي. ومع `--offline`، يجب أن يكون Docker وأدواته موجودة أصلاً.
+يثبّت `rdc machine setup` كلاً من Docker وcontainerd وأدوات تشفير القرص ووكيل Rediacc. لا يحتاج أي منها إلى تثبيت يدوي. ومع `--offline`، يجب أن يكون Docker وأدواته موجودة أصلاً.
 
 **أكثر من جهاز واحد.** يكفي خادم واحد للبدء. والتوسع بعده يمر بما يصل إلى أربع خطوات، كل منها اختيارية:
 
-1. **خادم واحد.** ينشئ `rdc machine setup` مخزن بيانات محلياً، أي نظام ملفات btrfs مدعوماً بملف على قرص الخادم نفسه. راجع [مخازن البيانات](/ar/docs/setup-datastore).
+1. **خادم واحد.** ينشئ `rdc machine setup` مخزن بيانات محلياً على قرص الخادم نفسه. راجع [مخازن البيانات](/ar/docs/setup-datastore).
 2. **عدة خوادم.** ينسخ `rdc repo push <repo> --to <machine>` مستودعاً إلى خادم آخر، وينقله `rdc repo migrate <repo> --to <machine>` إلى هناك وهو يواصل العمل. راجع [النسخ من جهاز إلى جهاز](/ar/docs/backup-restore-machine-copy) و[ترحيل مستودع](/ar/docs/repositories-migrate).
 3. **تخزين مشترك.** يوزع مخزن البيانات على عنقود Ceph خارجي بياناته على أقراص وأجهزة كثيرة. يحمله جهاز واحد في كل مرة، وينقله `rdc datastore attach <datastore> --to <machine>` إلى جهاز آخر، فيمكن لجهاز آخر أن يتولى تخزين جهاز تعطل (ويعزل `--force` الحامل الذي لم يتخلَّ عنه بشكل سليم). راجع [استخدام Ceph لتخزين مشترك](/ar/docs/setup-datastore#استخدام-ceph-لتخزين-مشترك).
 4. **العناقيد.** ينشئ `rdc cluster create` عنقود Kubernetes (k3s). ومع وجود وحدات تخزينه على Ceph، ينسخ `rdc cluster fork` و`rdc cluster migrate` عنقوداً كاملاً يعمل أو ينقلانه إلى أجهزة أخرى على تخزين Ceph نفسه. راجع [Kubernetes](/ar/docs/kubernetes) و[عناقيد Kubernetes](/ar/docs/kubernetes-clusters).

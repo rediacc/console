@@ -7,13 +7,13 @@ tags:
 subcategory: operations
 order: 10
 language: ja
-sourceHash: "e8f2e2b0fc640f84"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "50e1db9d09ff69e3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # トラブルシューティング
 
-ほとんどの問題は、SSH接続、マシンのセットアップ、リポジトリのサービス、またはそのDockerデーモンの、いくつかの場所のどれかで起こります。まず`rdc doctor`を実行してください。CLI、renet、Docker、有効なconfigを確認し、終了コード`0`、`1`（警告）、`2`（エラー）で終了します。
+ほとんどの問題は、SSH接続、マシンのセットアップ、リポジトリのサービス、またはそのDockerデーモンの、いくつかの場所のどれかで起こります。まず`rdc doctor`を実行してください。CLI、Rediaccエージェント、Docker、有効なconfigを確認し、終了コード`0`、`1`（警告）、`2`（エラー）で終了します。
 
 ## SSH接続が失敗する
 
@@ -36,13 +36,13 @@ rdc machine scan-keys server-1
 - サーバーには、空きディスク容量が必要です。
 - `--debug`を付けて再実行すると、詳細な出力が得られます：`rdc machine setup server-1 --debug`
 
-ディストリビューション固有の原因（SELinux、AppArmor、パッケージマネージャー、btrfsモジュールの不足）は、[トラブルシューティング：ディストリビューション](/ja/docs/troubleshooting-distributions)にあります。
+ディストリビューション固有の原因（SELinux、AppArmor、パッケージマネージャー、カーネルモジュールの不足）は、[トラブルシューティング：ディストリビューション](/ja/docs/troubleshooting-distributions)にあります。
 
 ## リポジトリの作成が失敗する
 
 - マシンのセットアップが完了し、データストアが存在することを確認します。
 - 空きディスク容量を確認します。
-- renetがない場合は、セットアップをもう一度実行して、再インストールします。
+- Rediaccエージェントがない場合は、セットアップをもう一度実行して、再インストールします。
 
 ## サービスが起動しない
 
@@ -63,11 +63,11 @@ rdc machine status server-1 --containers
 
 ## Dockerの問題
 
-リポジトリのDockerではなく、ホストのDockerにコンテナーがある、`docker run`の中にネットワークがない、renetのアップグレード後にデーモンが失敗する、という問題は、[トラブルシューティング：Docker](/ja/docs/troubleshooting-docker)で扱っています。
+リポジトリのDockerではなく、ホストのDockerにコンテナーがある、`docker run`の中にネットワークがない、Rediaccエージェントのアップグレード後にデーモンが失敗する、という問題は、[トラブルシューティング：Docker](/ja/docs/troubleshooting-docker)で扱っています。
 
 ## VS Codeの権限エラー
 
-`rdc vscode connect`での`scp: ... Permission denied`のようなエラーは、古いrenetのバージョンのセッションが残したファイルが原因です。現在のバージョンは、接続時に所有者を修復します。エラーが続く場合は、上記のようにリポジトリのデーモンを再起動して、もう一度接続してください。
+`rdc vscode connect`での`scp: ... Permission denied`のようなエラーは、古いバージョンのRediaccエージェントのセッションが残したファイルが原因です。現在のバージョンは、接続時に所有者を修復します。エラーが続く場合は、上記のようにリポジトリのデーモンを再起動して、もう一度接続してください。
 
 ## ターミナルが開かない
 

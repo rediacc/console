@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 16
 language: et
-sourceHash: "8ec4ce92333883e2"
-sourceCommit: "910deb4e3d0001d4d3a4c6641ed0cf525923f0ef"
+sourceHash: "3f0caea4971b12db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Mobiilirakendus
@@ -29,7 +29,7 @@ Esimene vaade küsib, millisel Rediacci serveril konto asub. Rediacci pilv pakub
 
 ## Avamine telefoniga
 
-Konfiguratsiooni avamiseks kasutatakse telefoni passkey'd. Rakendus kutsub platvormi passkey'de teenust PRF-laiendiga, mistõttu võti tuletatakse seadmes ja server ei näe seda kunagi. Oma serveri korral logib iOS sisse süsteemi veebiautentimise lehe kaudu serveri enda lehtedel.
+Konfiguratsiooni avamiseks kasutatakse telefoni passkey'd. Võti avatakse telefonis ja server ei näe seda kunagi. Oma serveri korral logib iOS sisse süsteemi veebiautentimise lehe kaudu serveri enda lehtedel.
 
 ## Allkirjastamata versioonid
 

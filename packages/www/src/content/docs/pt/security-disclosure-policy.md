@@ -8,8 +8,8 @@ tags:
 subcategory: foundations
 order: 9
 language: pt
-sourceHash: "a05083f327bd078d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "4f917e9649036bb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 O Rediacc acolhe relatos de vulnerabilidades de segurança nos seus produtos e serviços. Esta política indica o que está no âmbito, como comunicar e o que um autor de relatório pode esperar. O ficheiro de contacto legível por máquina está em `/.well-known/security.txt` (RFC 9116).
@@ -18,7 +18,7 @@ O Rediacc acolhe relatos de vulnerabilidades de segurança nos seus produtos e s
 
 No âmbito:
 
-- A CLI `rdc` e o orquestrador de máquinas `renet`.
+- A CLI `rdc` e o agente Rediacc no servidor.
 - O servidor de contas, o seu portal web e a sua API.
 - Os sites do Rediacc em `rediacc.com` e `rediacc.cloud`.
 - Os artefactos de lançamento: binários, imagens de contentores e instaladores.

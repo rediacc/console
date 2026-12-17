@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: ru
-sourceHash: "597336008fbf0cf9"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "155c44d3026e15c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Кластеры Kubernetes
@@ -29,7 +29,7 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
    Спецификация пула имеет вид `name:role:count[:size]`. Роли: `ceph`, `k8s-server`, `k8s-agent` и `hyperconverged`. Гиперконвергентные узлы запускают хранилище и Kubernetes вместе и включаются только явно, поскольку они конкурируют за память.
 
-2. Создайте машины, настройте на каждой renet и установите компоненты, начиная с Ceph:
+2. Создайте машины, настройте на каждой агент Rediacc и установите компоненты, начиная с Ceph:
 
    ```bash
    rdc cluster create prod

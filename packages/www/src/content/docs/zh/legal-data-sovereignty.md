@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 7
 language: zh
-sourceHash: "b391ed09ef912ef7"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "368ad40858af1a1b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 许多国家要求个人数据在本国境内存储和处理，或限制向境外传输。Rediacc 中的仓库数据保留在客户选择的机器上，所以把这些机器放在所要求的司法管辖区，数据就留在那里。分叉在同一台机器上创建，备份只会发送到客户配置的目的地。
@@ -47,7 +47,7 @@ Rediacc 账户服务（门户、许可、审计日志、可选的配置存储）
 | 新加坡 | [PDPA](https://sso.agc.gov.sg/Act/PDPA2012) | 合理的安全措施和传输限制。 |
 | 俄罗斯 | [Federal Law 242-FZ](https://pd.rkn.gov.ru/) | 俄罗斯公民的个人数据存储在俄罗斯境内的服务器上。 |
 
-对于要求加密或安全措施的法律，静态的 LUKS2 加密和每个仓库的隔离是 Rediacc 提供的技术措施。
+对于要求加密或安全措施的法律，每个仓库的静态加密和每个仓库的隔离是 Rediacc 提供的技术措施。
 
 ## 让数据留在司法管辖区内
 

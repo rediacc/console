@@ -1,6 +1,6 @@
 ---
 title: "Serveri viide"
-description: "Kataloogipaigutus, systemd teenused ja igapäevased töövood Rediacci serveris otse töötamiseks."
+description: "Kus hoidla failid asuvad, millised taustateenused hoiavad hoidlad töös ja igapäevased ülesanded Rediacci serveris."
 category: "Concepts"
 tags:
   - operations
@@ -8,98 +8,83 @@ tags:
 subcategory: architecture
 order: 3
 language: et
-sourceHash: "2c30e5a8e1477481"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "add772d68682c1c3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Serveri viide
 
-See leht kirjeldab, milline Rediacci server SSH kaudu välja näeb: kus failid asuvad, millised teenused töötavad ja kuidas tavalisi ülesandeid teha. Enamik tööd tehakse töökohast käsuga `rdc`. Otsene serveriligipääs on silumiseks. Arhitektuuri kohta vaata [Arhitektuur](/et/docs/architecture) ja kahe tööriista erinevuse kohta [rdc vs renet](/et/docs/rdc-vs-renet).
+See leht katab, mida Rediacci server pakub, kui ülesanne vajab enamat kui igapäevased `rdc` käsud: kus hoidla failid asuvad, mis hoiab hoidlad töös ja kuidas tavalisi ülesandeid teha. Enamik tööd tehakse töökohast käsuga `rdc`. Üldise disaini kohta vaata [Arhitektuur](/et/docs/architecture) ja Rediacci kahe osa kohta [CLI ja serveriagent](/et/docs/rdc-vs-renet).
 
 ## Kataloogipaigutus
 
-```
-/mnt/rediacc/                          main datastore
-├── repositories/{uuid}                encrypted disk images (LUKS)
-├── mounts/{uuid}/                     decrypted repository
-│   ├── .rediacc.json                  service to IP slot mapping
-│   ├── .rediacc/docker/               Docker daemon data
-│   └── {service}/                     docker-compose.yml, Rediaccfile, data/
-└── immovable/                         read-only shared content
+Andmehoidla hoiab kõiki masina hoidlaid, vaikimisi asukohas `/mnt/rediacc`. Hoidla failid on loetavad ainult siis, kui hoidla on haagitud, ja käsuga `rdc term connect my-app` avatud kest käivitub selle sees. Igal teenusel on oma kataloog:
 
-/opt/rediacc/proxy/                    reverse proxy configuration and certificates
-/run/rediacc/net-{id}/docker-{id}.sock per-repository Docker socket
+```
+{service}/
+├── docker-compose.yml
+├── Rediaccfile
+└── data/
 ```
 
-`{id}` on hoidla võrgu ID, mida näitab `renet list repositories`.
+Ka Dockeri kujutised, köited ja konteinerite andmed salvestatakse hoidla sisse, nii et need on koos sellega krüptitud ning liiguvad sellega kaasa varukoopiates ja hargnemistes.
 
 ## Systemd teenused
 
-Igal hoidlal on need üksused:
+Rediacci agent töötab masinas taustateenustena ega vaja tavatöös tähelepanu. Need:
 
-| Üksus | Otstarve |
-|---|---|
-| `rediacc-docker-{id}.service` ja `.socket` | Eraldatud Dockeri deemon ja selle pesa |
-| `rediacc-loopback-{id}.service` | Loopback-IP aliased |
-| `rediacc-k3s-{id}.service` | Klastri sõlm (ainult klastri hostidel) |
+- Käitavad iga haagitud hoidla jaoks ühte eraldatud Dockeri deemonit.
+- Hoiavad pöördproksi marsruudid töötavate konteineritega kooskõlas.
+- Haagivad automaatkäivituse hoidlad alglaadimisel ja käivitavad iga mõne minuti järel uuesti kõik automaatkäivituse hoidlad, mis maha kukkusid.
 
-Kõigi hoidlate jagatud:
-
-| Üksus | Otstarve |
-|---|---|
-| `rediacc-router.service` | Marsruudi avastamine |
-| `rediacc-autostart.service` | Haagib hoidlad alglaadimisel |
-| `rediacc-autostart-reconcile.timer` | Iga mõne minuti järel käivitab uuesti automaatkäivituse hoidlad, mis maha kukkusid |
+`rdc machine status server-1` näitab neid ja `rdc machine health server-1` teatab teenusest, mis ei tööta. Pärast uuendust viib `rdc machine restart-services server-1` need uuele versioonile. Vaata [Automaatkäivitus](/et/docs/services-autostart).
 
 ## Tavalised ülesanded
-
-Kõik `renet` käsud vajavad juurõigusi. `renet compose` ja `renet docker` vajavad enne läbiantavaid argumente `--`.
 
 ### Käsu käivitamine konteineris
 
 ```bash
-sudo renet docker --network-id {id} -- exec -it {container} bash
+rdc repo exec my-app -c {container} -i -- bash
 ```
 
 ### Teenuste uuesti loomine pärast konfiguratsioonimuudatust
 
-Käivita kataloogist, mis sisaldab faili `docker-compose.yml`:
+Käivita töökohast uuesti `rdc repo up`:
 
 ```bash
-sudo renet compose -- up -d
+rdc repo up my-app
 ```
 
-Muutunud konteinerid luuakse uuesti.
+Muutunud konteinerid luuakse uuesti. Hoidla kestas teeb `renet compose -- up -d`, käivitatuna kataloogist, mis sisaldab faili `docker-compose.yml`, sama ühe teenuse jaoks.
 
 ### Leia, milline deemon konteinerit käitab
 
 ```bash
-renet list containers
+rdc machine status server-1
 ```
 
-Sama Dockeri pesa on otse kättesaadav käsuga `DOCKER_HOST=unix:///run/rediacc/net-{id}/docker-{id}.sock docker ps`.
+Aruanne loetleb iga hoidla koos selle konteineritega. `rdc repo status my-app` kitsendab selle ühele hoidlale.
 
 ### Hoidla loomine ja käivitamine
 
 1. Loo see. Hoidlad on vaikimisi krüptitud:
 
    ```bash
-   sudo renet repository create --name {uuid} --network-id {id} --size 2G
+   rdc repo create my-app -m server-1 --size 2G
    ```
 
-2. Lisa haakepunkti `docker-compose.yml`, `Rediaccfile` ja `.rediacc.json`.
+2. Lisa hoidlasse `docker-compose.yml` ja `Rediaccfile`.
 3. Käivita see:
 
    ```bash
-   sudo renet repository up --name {uuid} --network-id {id} --password-stdin
+   rdc repo up my-app
    ```
 
 ## Näpunäited
 
 - Käivita compose kataloogist, mis sisaldab faili `docker-compose.yml`.
-- Ära muuda kunagi `.rediacc.json` pesamääranguid pärast juurutust.
-- Kasuta `/run/rediacc/...` pesateid, mitte pärand-`/var/run/` teid.
-- Käivita aeg-ajalt `renet prune --dry-run`, et leida orvuks jäänud võrgud ja IP-d.
+- Ära muuda kunagi pärast juurutust teenuse aadressipesa failis `.rediacc.json`.
+- Käivita aeg-ajalt `rdc machine prune server-1 --dry-run`, et leida järelejäänud ressursse.
 - Tee enne riskantseid muudatusi varukoopia hetktõmmis (`rdc backup snapshot`).
 - Hoidla salasõna kaotamine tähendab selle andmete kaotamist.
 

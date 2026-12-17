@@ -1,14 +1,14 @@
 ---
 title: "استكشاف الأخطاء: Docker"
-description: عالج الحاويات على خدمة Docker الخطأ، والحاويات بلا شبكة، وخدمة المستودع التي تفشل بعد ترقية renet.
+description: عالج الحاويات على خدمة Docker الخطأ، والحاويات بلا شبكة، وخدمة المستودع التي تفشل بعد ترقية وكيل Rediacc.
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.2
 language: ar
-sourceHash: "5e8d35334da1d780"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "3f094d0af9f90c95"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # استكشاف الأخطاء: Docker
@@ -27,7 +27,7 @@ rdc term connect my-app@server-1 -c "docker ps"
 
 ## لا شبكة داخل `docker run`
 
-الحاوية المشغَّلة بـ `docker run` العادي داخل صدفة مستودع لا تملك شبكة قابلة للتوجيه، فتفشل `apt update` و`pip install` و`curl` عند DNS. هذا مقصود: المستودعات معزولة بعضها عن بعض، وتستخدم الخدمات شبكة المضيف عبر `renet compose`. وللحاوية لمرة واحدة، أضف `--network host`:
+الحاوية المشغَّلة بـ `docker run` العادي داخل صدفة مستودع لا تملك شبكة قابلة للتوجيه، فتفشل `apt update` و`pip install` و`curl` عند DNS. هذا مقصود: المستودعات معزولة بعضها عن بعض، وتحصل الخدمات التي تبدأ بـ `renet compose` على عناوينها الخاصة. وللحاوية لمرة واحدة، أضف `--network host`:
 
 ```bash
 docker run --rm --network host -it ubuntu bash
@@ -37,14 +37,19 @@ docker run --rm --network host -it ubuntu bash
 
 ## تفشل الخدمة بعد ترقية renet
 
-يُعاد توليد إعداد Docker للمستودع عند كل بدء، فلا حاجة إلى ترحيل. أعد تشغيل وحدة الخدمة على الجهاز واقرأ السجل إذا ظلت تفشل:
+يُعاد بناء إعداد Docker للمستودع عند كل بدء، فلا حاجة إلى ترحيل. أعد تشغيل خدمات المستودعات على الإصدار المثبّت، مستودعاً تلو الآخر. يعيد هذا تشغيل حاويات كل مستودع:
 
 ```bash
-sudo systemctl restart rediacc-docker-<network-id>
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
+rdc machine restart-services server-1 --include-docker
 ```
 
-يظهر معرّف الشبكة في `rdc repo status my-app@server-1`.
+إذا ظل مستودع واحد يفشل، فأوقفه وشغّله، ثم اقرأ نتائج فحص الجهاز:
+
+```bash
+rdc repo down my-app -m server-1
+rdc repo up my-app -m server-1
+rdc machine health server-1
+```
 
 ## ذات صلة
 

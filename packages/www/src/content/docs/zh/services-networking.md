@@ -1,6 +1,6 @@
 ---
 title: "服务网络"
-description: "服务如何获得环回 IP，容器如何通过名称互相访问，以及重启策略的行为。"
+description: "服务如何获得自己的 IP 地址，容器如何通过名称互相访问，以及重启策略的行为。"
 category: Guides
 tags:
   - containers
@@ -8,17 +8,17 @@ tags:
 subcategory: workloads
 order: 5.3
 language: zh
-sourceHash: "3e717c7f0501abc7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "3cc17f5ccb1ce400"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 服务网络
 
-每个仓库在 `127.x.x.x` 范围内获得自己的、由 64 个环回地址组成的子网，每个服务都绑定到其中一个唯一的地址。不同仓库中的服务可以使用相同的端口而不会冲突。关于服务如何通过反向代理对外暴露，请参见[网络](/zh/docs/networking)。
+每个仓库获得自己的私有地址范围，每个服务在其中获得自己的地址。不同仓库中的服务可以使用相同的端口而不会冲突，并且彼此无法访问。关于服务如何通过反向代理对外暴露，请参见[网络](/zh/docs/networking)。
 
 ## 服务映射
 
-仓库根目录中的 `.rediacc.json` 把每个服务名称映射到一个**槽位**，每个槽位对应子网中的一个地址：
+仓库根目录中的 `.rediacc.json` 把每个服务名称映射到一个**槽位**，每个槽位对应仓库地址范围中的一个地址：
 
 ```json
 {
@@ -32,19 +32,13 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 
 该文件不需要手动编写。`rdc repo up` 会扫描每个带有 Rediaccfile 的目录中的 compose 文件（`docker-compose.yml`、`docker-compose.yaml`、`compose.yml` 或 `compose.yaml`），把新服务加入下一个空闲槽位，并保存结果。
 
-服务的地址是其在仓库子网中的 `slot + 2`。前两个地址和最后一个是保留的，所以一个仓库最多容纳 61 个服务（槽位 0 到 60）。对于网络 ID `2816`，基址是 `127.0.11.0`：
-
-| 服务 | 槽位 | 地址 |
-|---|---|---|
-| api | 0 | `127.0.11.2` |
-| postgres | 1 | `127.0.11.3` |
-| redis | 2 | `127.0.11.4` |
+一个仓库最多容纳 61 个服务（槽位 0 到 60）。槽位在仓库的整个生命周期内保持其地址不变，因此部署之后不要更改槽位分配。
 
 每个地址都会以 `{SERVICE}_IP` 的形式导出给 Rediaccfile，名称为大写，连字符变为下划线：`listmonk-app` 变为 `LISTMONK_APP_IP`。
 
 ## 在 compose 中使用服务
 
-`renet compose` 会为每个服务设置主机网络。不要手动添加 `network_mode: host`。服务可以绑定 `0.0.0.0` 或 `localhost`，最终仍然落在它自己的地址上。要连接到另一个服务，请使用它的**服务名称**，它会解析到正确的地址，分叉也包括在内。
+`renet compose` 是 Rediaccfile 用来启动服务的命令，它会为每个服务设置主机网络。不要手动添加 `network_mode: host`。服务可以绑定 `0.0.0.0` 或 `localhost`，最终仍然落在它自己的地址上。要连接到另一个服务，请使用它的**服务名称**，它会解析到正确的地址，分叉也包括在内。
 
 ```yaml
 services:
@@ -73,7 +67,7 @@ services:
 
 ## 桥接网络已关闭
 
-仓库的 Docker 守护进程没有桥接网络。在仓库 shell 中直接运行 `docker run <image>` 可以启动，但容器只有一个环回接口，没有 DNS，也没有出站访问，否则仓库之间的环回隔离就会被绕过。请对服务使用 `renet compose`。临时调试时，传入 `--network host`：
+仓库的 Docker 守护进程没有桥接网络。在仓库 shell 中直接运行 `docker run <image>` 可以启动，但容器没有 DNS，也没有出站访问，否则它就会绕过仓库之间的隔离。请对服务使用 `renet compose`。临时调试时，传入 `--network host`：
 
 ```bash
 docker run --rm --network host -it ubuntu bash

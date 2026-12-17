@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: de
-sourceHash: "bd6cf5ea3812b5fc"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f3e9734bfa9047cf"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub-Betrieb
@@ -50,7 +50,7 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-Um es täglich auszuführen, planen Sie den Befehl mit einem systemd-Timer (`OnCalendar=daily`, `Persistent=true`), dessen Dienst den zweiten Befehl ausführt.
+Um es täglich auszuführen, planen Sie den zweiten Befehl mit dem Scheduler des Hosts ein, etwa mit cron.
 
 ## Die Umgebung eines Benutzers stoppen
 

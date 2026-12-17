@@ -8,22 +8,22 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: es
-sourceHash: "5855f1495a5b6d85"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "93eb3b20ceede45c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Instantáneas de copia de seguridad
 
-Una instantánea corta la imagen del repositorio en celdas de tamaño fijo. Cada celda es un hueco, es decir, nunca se escribió nada en ella, o se guarda bajo una clave que es el SHA-256 de su texto cifrado. Las propiedades siguientes se derivan de eso.
+Una instantánea es una copia completa y cifrada de un repositorio en un momento dado. Los datos que el almacén de copias ya tiene nunca se suben dos veces. Las propiedades siguientes se derivan de eso.
 
 ## Propiedades
 
-- **Solo los cambios cuestan algo.** La primera ejecución sube todas las celdas escritas. Las siguientes leen solo las extensiones que cambiaron y suben las celdas que el almacén no tiene.
-- **Los datos idénticos se guardan una sola vez.** Las instantáneas que comparten una celda comparten el objeto, y también un repositorio y sus [forks](/es/docs/tutorial-forking).
-- **Las restauraciones no se ralentizan con la antigüedad.** Una instantánea se resuelve en una lista completa de celdas que se obtiene directamente. Los huecos siguen siendo huecos, así que una imagen dispersa se restaura dispersa.
+- **Solo los cambios cuestan algo.** La primera ejecución sube todos los datos escritos. Las siguientes suben solo los datos que cambiaron y que el almacén aún no tiene.
+- **Los datos idénticos se guardan una sola vez.** Las instantáneas comparten sus datos sin cambios, y también un repositorio y sus [forks](/es/docs/tutorial-forking).
+- **Las restauraciones no se ralentizan con la antigüedad.** Cada instantánea se restaura directamente, sin reproducir una cadena de incrementos. El espacio que nunca se escribió sigue vacío, así que una restauración ocupa solo el disco que necesitan los datos.
 - **Cada instantánea es independiente.** No hace falta conservar ninguna copia completa, y ningún incremento roto invalida los posteriores.
-- **La verificación es volver a calcular los hashes.** Consulta [Verificar y reparar](/es/docs/backup-restore-verify).
-- **Una ejecución interrumpida se reanuda.** Las celdas que ya llegaron no se vuelven a enviar.
+- **La verificación comprueba cada fragmento guardado contra su suma de verificación.** Consulta [Verificar y reparar](/es/docs/backup-restore-verify).
+- **Una ejecución interrumpida se reanuda.** Los datos que ya llegaron no se vuelven a enviar.
 
 ## Comandos
 
@@ -39,7 +39,7 @@ rdc backup snapshot my-app --reseed
 | `--dry-run` | Solo planifica. Sigue necesitando la licencia y un servidor de cuentas |
 | `--cold` | Detiene los contenedores durante la congelación. Consulta [Instantáneas en frío](/es/docs/backup-restore-cold). No se puede combinar con `--dry-run` |
 | `--reseed` | Desconfía del ancla local y sube el inventario completo. Vuelve a cobrar cuota |
-| `--accept-identity-change` | Toma la imagen como nueva línea base tras un cambio de identidad LUKS o una reducción. Una ejecución programada nunca lo lleva |
+| `--accept-identity-change` | Toma la imagen como nueva línea base tras un cambio de la identidad de cifrado del repositorio o una reducción del repositorio. Una ejecución programada nunca lo lleva |
 | `--bwlimit <rate>` | Límite de subida, sin límite por defecto |
 | `--read-bwlimit <rate>` | Límite de lectura de la imagen desde el disco (`50M` por defecto, `0` = sin límite) |
 | `--parallelism <n>` | Fragmentos subidos a la vez (4 por defecto) |

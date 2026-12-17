@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.1
 language: zh
-sourceHash: "f00aa6984e9c35ef"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f0b2e9c3b093913b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 仓库存储与容量规划
 
-仓库的大小是一个最大值，而不是一次分配：镜像是稀疏文件，只有写入的数据才占用存储池空间。有三个工具来管理它：resize 用于调整最大值，trim 用于把释放的块归还给存储池，大小策略则自动完成这两件事。
+仓库的大小是一个最大值，而不是一次分配：仓库只有实际写入的数据才占用数据存储空间。有三个工具来管理它：resize 用于调整最大值，trim 用于把释放的块归还给存储池，大小策略则自动完成这两件事。
 
 ## 调整大小
 

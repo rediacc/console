@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 16
 language: pt
-sourceHash: "8ec4ce92333883e2"
-sourceCommit: "910deb4e3d0001d4d3a4c6641ed0cf525923f0ef"
+sourceHash: "3f0caea4971b12db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Aplicação móvel
@@ -29,7 +29,7 @@ O primeiro ecrã pergunta em que servidor Rediacc está a conta. A cloud Rediacc
 
 ## Desbloqueio com o telemóvel
 
-O desbloqueio da configuração usa uma passkey do telemóvel. A app chama o serviço de passkeys da plataforma com a extensão PRF, pelo que a chave é derivada no dispositivo e o servidor nunca a vê. Num servidor personalizado, o iOS inicia sessão através da folha de autenticação web do sistema, nas páginas do próprio servidor.
+O desbloqueio da configuração usa uma passkey do telemóvel. A chave é desbloqueada no telemóvel e o servidor nunca a vê. Num servidor personalizado, o iOS inicia sessão através da folha de autenticação web do sistema, nas páginas do próprio servidor.
 
 ## Versões não assinadas
 

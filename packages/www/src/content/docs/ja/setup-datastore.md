@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 3.1
 language: ja
-sourceHash: "75374d867d8fc5a4"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "8b5c69a747065ee2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # データストア
 
-データストアは、リポジトリのイメージを保持する、マシン上のストレージプールです。`rdc machine setup`は、既定でローカルのデータストアを作成します。サーバー自身のディスク上にある、ファイルベースのBTRFSファイルシステムです。このバックエンドは、ほぼすべての単一マシンのデプロイに適しており、サーバー以外には何も必要としません。
+データストアは、マシンの暗号化されたリポジトリを保持する、マシン上のストレージプールです。`rdc machine setup`は、既定でサーバー自身のディスク上にローカルのデータストアを作成します。このバックエンドは、ほぼすべての単一マシンのデプロイに適しており、サーバー以外には何も必要としません。
 
 ## データストアのサイズを決める
 
@@ -38,7 +38,7 @@ rdc datastore resize ds-server-1 --size 200G
 
 ## 共有ストレージにCephを使う
 
-共有またはスケールアウトのストレージには、代わりに外部のCephクラスターにデータストアを作成します。データストアは、BTRFSを載せたRBDイメージの上にあり、フォークは、BTRFSのreflinkの代わりに、RBDのコピーオンライトのクローンを使います。
+共有またはスケールアウトのストレージには、代わりに外部のCephクラスターにデータストアを作成します。データストアはCephのブロックイメージ（RBD）上に置かれ、マシン間で移動でき、その上でのフォークもローカルのデータストアと同じくらい高速です。
 
 ```bash
 rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image datastore-server1 --size 100G
@@ -46,7 +46,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image da
 
 | オプション | 説明 |
 |--------|-------------|
-| `--backend <type>` | `local`（ファイルベースで、マシンにとどまる）または`rbd`（Ceph、マシン間で移動可能） |
+| `--backend <type>` | `local`（マシン自身のディスク上で、マシンにとどまる）または`rbd`（Ceph、マシン間で移動可能） |
 | `--pool <name>` | Cephのプール。既定は`rbd`です |
 | `--image <name>` | RBDのイメージ名。既定は、データストア名です |
 | `--cluster <name>` | データストアをKubernetesクラスターに結び付けます。その場合、Kubernetesのリポジトリだけを保持します |

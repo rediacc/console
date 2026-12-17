@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: et
-sourceHash: "3e97bdee827dc681"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "9dd1faa85628468d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Varukoopiate piirangud ja kvoot
@@ -22,7 +22,7 @@ Varukoopiaid piiravad samaaegsusreeglid, säilituspoliitika ja tellimuse salvest
 |---|---|
 | Hetktõmmiseid hoidla kohta | Piirangut pole peale salvestuskvoodi. Iga hetktõmmis taastub iseseisvalt |
 | Ühe hoidla samaaegsed hetktõmmised | 1. Teine käivitus jäetakse vahele, mitte ei panda järjekorda. Käivita see hiljem uuesti |
-| Samaaegsed külmad hetktõmmised | 1 andmehoidla kohta. Teine `renet backup snapshot --cold` lükatakse kohe tagasi ega peata midagi |
+| Samaaegsed külmad hetktõmmised | 1 andmehoidla kohta. Teine `rdc backup snapshot --cold` lükatakse kohe tagasi ega peata midagi |
 | Varukoopia sagedus | Minimaalset intervalli pole. Piira üleslaadimiskiirust käsuga `rdc backup strategy set <name> --bwlimit "6M"` |
 | Masinatevaheline varukoopia | Toetatud. Sihtmärk vajab piisavalt andmehoidla ruumi |
 

@@ -6529,7 +6529,7 @@
           ]
         },
         "mechanism": {
-          "note": "gitlab koopia on selle krüpteeritud kettapildi copy-on-write koopia: see osutab samadele plokkidele nagu originaal ja uut ruumi võtab ainult see, mida koopia muudab. Salvestatud õppevideos kopeerus 2 GB hoidla andmete osa 64 ms-ga ja koopia teenindas umbes 12 s pärast käsku, millest suurema osa võttis rakenduse enda käivitus."
+          "note": "Hoidla gitlab koopia on selle krüpteeritud kettapildi copy-on-write koopia: see osutab samadele plokkidele nagu originaal ja uut ruumi võtab ainult see, mida koopia muudab. Salvestatud õppevideos kopeerusid 2 GB hoidla andmed 64 ms-ga ja koopia teenindas umbes 12 s pärast käsku, millest suurema osa võttis rakenduse enda käivitus."
         },
         "rows": {
           "fork": {
@@ -12046,13 +12046,13 @@
         "cve": "Teadaolevalt ärakasutatavad haavatavused Frankfurdis",
         "backupNow": "Varunda shop nüüd",
         "moveShop": "Vii shop asukohta {targetCity}",
-        "debugCopy": "Silu viga app koopial",
+        "debugCopy": "Silu viga hoidla app koopial",
         "deleteLoadtest": "Kustuta shopi koormustesti koopia",
         "attackCopy": "Shopi koopia ründamiseks",
         "advisoryAll": "Kontrolli iga rakendust uue hoiatuse vastu",
         "immutableBackups": "Vaata, kuidas varukoopiaid kaitstakse",
         "rapidRecovery": "Taasta shop seisuga enne rünnakut",
-        "safeUpdate": "Testi uuendust maili koopial",
+        "safeUpdate": "Testi uuendust hoidla website koopial",
         "restoreApp": "Taasta accounting varukoopiast",
         "retentionPreview": "Eelvaade järgmisest varukoopiate puhastusest",
         "verifyBackup": "Tõesta, et eilne öine varukoopia taastub",
@@ -12063,7 +12063,7 @@
         "auditVerify": "Tõesta, et auditilogi ei muudetud",
         "configWhere": "Kus meie konfiguratsiooni hoitakse?",
         "restoreShop": "Taasta shop seisuga enne rünnakut",
-        "pipelineCopy": "Anna igale pull requestile oma shopi koopia",
+        "pipelineCopy": "Anna igale pull requestile oma koopia hoidlast app",
         "keyHolders": "Kes saab files avada?",
         "agentFix": "Lase agendil parandada avatud rakendus koopial",
         "permitsTakeOver": "Hoia permits töös, kui city-1 kukub",
@@ -12131,35 +12131,35 @@
       "question": {
         "asks": "Küsib enne igat muudatust",
         "status": "Loeb iga hoidla uusima varukoopia",
-        "snapshot": "Varundab posti, ainult muutunud lahtrid",
+        "snapshot": "Varundab hoidla files, ainult muutunud lahtrid",
         "verify": "Loeb hetktõmmised tagasi, et neid kontrollida",
         "moveSnap": "Taastepunkt säilitatud enne liikumist",
-        "moving": "Kopeerib andmeid, kuni post töötab edasi",
+        "moving": "Kopeerib andmeid, kuni files töötab edasi",
         "checkTarget": "Kontrollib sihtmasinat, ei liiguta midagi",
         "restoreTest": "Testtaaste tõestab varukoopia"
       },
       "osUpdate": {
-        "copy": "Uuendusi proovitud posti koopial",
-        "asks": "Küsib, kuidas töötav post need saab",
-        "snapshot": "Salvestatud koopia enne töötava posti muutmist",
-        "dataLoss": "Küsib uuesti enne posti kaotamist",
+        "copy": "Uuendusi proovitud hoidla website koopial",
+        "asks": "Küsib, kuidas website need saab",
+        "snapshot": "Salvestatud koopia enne, kui website muutub",
+        "dataLoss": "Küsib uuesti enne, kui mõni muudatus kaduma läheb",
         "waiting": "Ootab sinu pääsuvõtit",
         "signs": "Pääsuvõti allkirjastab täpselt ühe käsu",
-        "updated": "Töötav post uuendatud, iga kiri alles",
+        "updated": "Töötav website kasutab uuendatud pakette",
         "swapped": "Testitud koopia on nüüd töös",
-        "deleted": "Koopia kustutatud, töötav post muutmata",
-        "liveChecked": "Töötav post kontrollitud: korras"
+        "deleted": "Koopia kustutatud, töötav website muutmata",
+        "liveChecked": "Töötav website kontrollitud: korras"
       },
       "backupCheck": {
         "status": "Loeb iga hoidla uusima varukoopia",
-        "snapshot": "Varundab posti, ainult muutunud lahtrid",
+        "snapshot": "Varundab hoidla files, ainult muutunud lahtrid",
         "verify": "Loeb hetktõmmised tagasi, et neid kontrollida"
       },
       "moveCheck": {
         "target": "Kontrollib esmalt sihtmasinat",
         "waiting": "Liikumine ootab sinu pääsuvõtit",
         "signs": "Pääsuvõti allkirjastab täpselt ühe käsu",
-        "moving": "Kopeerib andmeid, kuni post töötab edasi"
+        "moving": "Kopeerib andmeid, kuni files töötab edasi"
       }
     },
     "passkey": {
@@ -12227,7 +12227,7 @@
         "exposed": "Oli avatud: RDC-2026-0001 (teadaolevalt ärakasutatav, kriitiline)",
         "fixed": "Parandatud: shop käitab parandatud versiooni (v2.4.1)",
         "recheck": "Korduskontroll: pole avatud",
-        "promoted": "Parandatud: koopia versiooniga v2.4.1 teenindab nüüd shop-na",
+        "promoted": "Parandatud: koopia versiooniga v2.4.1 töötab nüüd hoidlana shop",
         "unchanged": "Muudetud: mitte midagi, nagu palutud",
         "lostOrders": "Tellimused pärast 14:02: ainult hoitud vanas koopias"
       }

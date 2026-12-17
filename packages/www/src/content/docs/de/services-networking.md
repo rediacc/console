@@ -1,6 +1,6 @@
 ---
 title: "Dienst-Netzwerk"
-description: "Wie Dienste Loopback-IPs erhalten, wie Container einander über den Namen erreichen und wie sich Neustart-Richtlinien verhalten."
+description: "Wie Dienste eigene IP-Adressen erhalten, wie Container einander über den Namen erreichen und wie sich Neustart-Richtlinien verhalten."
 category: Guides
 tags:
   - containers
@@ -8,17 +8,17 @@ tags:
 subcategory: workloads
 order: 5.3
 language: de
-sourceHash: "3e717c7f0501abc7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "3cc17f5ccb1ce400"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Dienst-Netzwerk
 
-Jedes Repository erhält ein eigenes Subnetz mit 64 Loopback-Adressen im Bereich `127.x.x.x`, und jeder Dienst bindet an eine eindeutige Adresse darin. Dienste in verschiedenen Repositories können dieselben Ports ohne Konflikte nutzen. Wie Dienste über den Reverse-Proxy freigegeben werden, beschreibt [Netzwerk](/de/docs/networking).
+Jedes Repository erhält einen eigenen privaten Adressbereich, und jeder Dienst erhält darin eine eigene Adresse. Dienste in verschiedenen Repositories können dieselben Ports ohne Konflikte nutzen und einander nicht erreichen. Wie Dienste über den Reverse-Proxy freigegeben werden, beschreibt [Netzwerk](/de/docs/networking).
 
 ## Die Dienstzuordnung
 
-`.rediacc.json` in der Wurzel des Repositorys ordnet jeden Dienstnamen einem **Slot** zu, und jeder Slot ist eine Adresse im Subnetz:
+`.rediacc.json` in der Wurzel des Repositorys ordnet jeden Dienstnamen einem **Slot** zu, und jeder Slot ist eine Adresse im Bereich des Repositorys:
 
 ```json
 {
@@ -32,19 +32,13 @@ Jedes Repository erhält ein eigenes Subnetz mit 64 Loopback-Adressen im Bereich
 
 Die Datei muss nicht von Hand geschrieben werden. `rdc repo up` durchsucht jedes Verzeichnis mit einem Rediaccfile nach einer Compose-Datei (`docker-compose.yml`, `docker-compose.yaml`, `compose.yml` oder `compose.yaml`), fügt neue Dienste im nächsten freien Slot hinzu und speichert das Ergebnis.
 
-Die Adresse eines Dienstes ist `slot + 2` im Subnetz des Repositorys. Die ersten beiden Adressen und die letzte sind reserviert, sodass ein Repository bis zu 61 Dienste hält (Slots 0 bis 60). Bei der Netzwerk-ID `2816` ist die Basis `127.0.11.0`:
-
-| Dienst | Slot | Adresse |
-|---|---|---|
-| api | 0 | `127.0.11.2` |
-| postgres | 1 | `127.0.11.3` |
-| redis | 2 | `127.0.11.4` |
+Ein Repository hält bis zu 61 Dienste (Slots 0 bis 60). Ein Slot behält seine Adresse über die gesamte Lebensdauer des Repositorys, ändern Sie die Slot-Zuweisungen nach dem Deployment daher nicht.
 
 Jede Adresse wird als `{SERVICE}_IP` an das Rediaccfile exportiert, mit dem Namen in Großbuchstaben und Bindestrichen als Unterstrichen: `listmonk-app` wird zu `LISTMONK_APP_IP`.
 
 ## Die Dienste in Compose nutzen
 
-`renet compose` setzt bei jedem Dienst Host-Netzwerk. Fügen Sie `network_mode: host` nicht von Hand hinzu. Ein Dienst kann an `0.0.0.0` oder `localhost` binden und landet trotzdem auf seiner eigenen Adresse. Um sich mit einem anderen Dienst zu verbinden, nutzen Sie seinen **Dienstnamen**, der zur richtigen Adresse aufgelöst wird, auch bei Forks.
+`renet compose`, der Befehl, mit dem ein Rediaccfile Dienste startet, setzt bei jedem Dienst Host-Netzwerk. Fügen Sie `network_mode: host` nicht von Hand hinzu. Ein Dienst kann an `0.0.0.0` oder `localhost` binden und landet trotzdem auf seiner eigenen Adresse. Um sich mit einem anderen Dienst zu verbinden, nutzen Sie seinen **Dienstnamen**, der zur richtigen Adresse aufgelöst wird, auch bei Forks.
 
 ```yaml
 services:
@@ -73,7 +67,7 @@ Forks erhalten Routen unter der Subdomain des Originals, `{service}-fork-{tag}.{
 
 ## Bridge-Netzwerk ist aus
 
-Der Docker-Daemon eines Repositorys hat kein Bridge-Netzwerk. Ein einfaches `docker run <image>` in einer Repository-Shell startet, aber der Container hat nur eine Loopback-Schnittstelle, kein DNS und keinen ausgehenden Zugriff, weil sonst die Loopback-Isolation zwischen Repositories umgangen würde. Nutzen Sie für Dienste `renet compose`. Übergeben Sie für Ad-hoc-Debugging `--network host`:
+Der Docker-Daemon eines Repositorys hat kein Bridge-Netzwerk. Ein einfaches `docker run <image>` in einer Repository-Shell startet, aber der Container hat kein DNS und keinen ausgehenden Zugriff, weil er sonst die Isolation zwischen Repositories umgehen würde. Nutzen Sie für Dienste `renet compose`. Übergeben Sie für Ad-hoc-Debugging `--network host`:
 
 ```bash
 docker run --rm --network host -it ubuntu bash

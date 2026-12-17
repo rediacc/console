@@ -8,8 +8,8 @@ tags:
 subcategory: foundations
 order: 9
 language: fr
-sourceHash: "a05083f327bd078d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "4f917e9649036bb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc accueille les signalements de vulnérabilités de sécurité dans ses produits et services. Cette politique indique ce qui est dans le périmètre, comment signaler et ce qu'une personne qui signale peut attendre. Le fichier de contact lisible par une machine se trouve à `/.well-known/security.txt` (RFC 9116).
@@ -18,7 +18,7 @@ Rediacc accueille les signalements de vulnérabilités de sécurité dans ses pr
 
 Dans le périmètre :
 
-- La CLI `rdc` et l'orchestrateur de machines `renet`.
+- La CLI `rdc` et l'agent Rediacc sur le serveur.
 - Le serveur de comptes, son portail web et son API.
 - Les sites web de Rediacc sous `rediacc.com` et `rediacc.cloud`.
 - Les artefacts de publication : binaires, images de conteneurs et installateurs.

@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 7
 language: de
-sourceHash: "b391ed09ef912ef7"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "368ad40858af1a1b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Viele Länder verlangen, personenbezogene Daten innerhalb der Landesgrenzen zu speichern und zu verarbeiten, oder beschränken Übermittlungen ins Ausland. Repository-Daten in Rediacc bleiben auf Maschinen, die der Kunde wählt, sodass die Platzierung dieser Maschinen in der erforderlichen Rechtsordnung die Daten dort hält. Forks entstehen auf derselben Maschine, und Backups gehen nur an Ziele, die der Kunde konfiguriert.
@@ -47,7 +47,7 @@ Jeder Eintrag nennt das Gesetz und die Art von Regel, die Self-Hosting adressier
 | Singapur | [PDPA](https://sso.agc.gov.sg/Act/PDPA2012) | Angemessene Sicherheit und Übermittlungsgrenzen. |
 | Russland | [Federal Law 242-FZ](https://pd.rkn.gov.ru/) | Personenbezogene Daten russischer Bürger werden auf Servern in Russland gespeichert. |
 
-Für Gesetze, die Verschlüsselung oder Sicherheitsmaßnahmen verlangen, sind LUKS2-Verschlüsselung im Ruhezustand und die Isolation pro Repository die technischen Maßnahmen, die Rediacc bietet.
+Für Gesetze, die Verschlüsselung oder Sicherheitsmaßnahmen verlangen, sind die Verschlüsselung im Ruhezustand pro Repository und die Isolation pro Repository die technischen Maßnahmen, die Rediacc bietet.
 
 ## Daten in der Rechtsordnung halten
 

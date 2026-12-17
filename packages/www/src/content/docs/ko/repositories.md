@@ -1,6 +1,6 @@
 ---
 title: "리포지토리"
-description: "원격 머신에서 LUKS로 암호화된 리포지토리를 만들고, 마운트하고, 나열하고, 포크하고, 삭제합니다."
+description: "원격 머신에서 암호화된 리포지토리를 만들고, 마운트하고, 나열하고, 포크하고, 삭제합니다."
 category: "Guides"
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4
 language: ko
-sourceHash: "a55e02da7f8ec219"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "638549f464dcc243"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 리포지토리
 
-리포지토리는 원격 머신에 있는 LUKS 암호화 디스크 이미지입니다. 마운트하면 애플리케이션 데이터를 위한 격리된 파일 시스템, 호스트와 분리된 전용 Docker 데몬, 서비스를 위한 비공개 루프백 IP 범위를 제공합니다.
+리포지토리는 원격 머신에 있는 암호화되고 격리된 단위이며, 고객이 보관하는 자체 키를 가집니다. 마운트하면 애플리케이션 데이터를 위한 격리된 파일 시스템, 호스트와 분리된 전용 Docker 데몬, 서비스마다 자체 주소를 갖는 비공개 네트워크 범위를 제공합니다.
 
 ## 리포지토리 만들기
 
@@ -22,11 +22,10 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-`-m, --machine`과 `--size`(예: `5G`, `50G`)는 필수입니다. 명령은 생성된 값 세 개를 출력합니다.
+`-m, --machine`과 `--size`(예: `5G`, `50G`)는 필수입니다. 명령은 다음을 포함한 생성된 값을 출력합니다.
 
-- **리포지토리 GUID**: 머신에서 암호화된 이미지를 식별합니다.
-- **자격 증명**: 이미지를 여는 암호입니다. 로컬 CLI 구성에 보관되며 머신에는 저장되지 않습니다.
-- **네트워크 ID**: 리포지토리의 루프백 서브넷을 정합니다.
+- **리포지토리 GUID**: 머신에서 리포지토리를 식별합니다.
+- **자격 증명**: 리포지토리를 여는 암호입니다. 로컬 CLI 구성에 보관되며 머신에는 저장되지 않습니다.
 
 > **자격 증명을 안전하게 보관하세요.** 자격 증명을 잃으면 데이터를 복구할 수 없습니다.
 
@@ -39,7 +38,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint`는 언마운트하기 전에 `rediacc.checkpoint=true` 레이블이 붙은 컨테이너의 CRIU 체크포인트를 만듭니다. 시작과 중지는 [서비스](/en/docs/services)를 참고하세요.
+`rdc repo down --checkpoint`는 언마운트하기 전에 `rediacc.checkpoint=true` 레이블이 붙은 컨테이너의 실행 상태를 저장합니다. 시작과 중지는 [서비스](/en/docs/services)를 참고하세요.
 
 ## 상태 확인과 나열
 
@@ -53,14 +52,14 @@ rdc repo list -m server-1
 | 유형 | 의미 |
 |---|---|
 | `grand` | 최상위 리포지토리 |
-| `fork` | 다른 리포지토리의 쓰기 시 복사 포크 |
+| `fork` | 다른 리포지토리의 포크 |
 | `unknown` | CLI가 리포지토리를 분류할 수 없음. 대개 중단된 작업의 잔여물 |
 
 알 수 없는 항목은 [`rdc machine prune --prune-unknown`](/en/docs/pruning#phase-3---prune-unknown-surgical)으로 정리하세요.
 
 ## 포크
 
-포크는 부모의 데이터를 쓰기 시 복사로 공유하는, 자체 GUID와 네트워크 ID를 가진 새 리포지토리입니다. 포크는 크기와 관계없이 거의 같은 시간이 걸립니다.
+포크는 자체 GUID와 자체 네트워크 범위를 가진 새롭고 독립적인 리포지토리입니다. 바뀌지 않은 데이터는 부모와 공유하므로 크기와 관계없이 몇 초 만에 준비되며, 변경이 생길 때만 추가 디스크를 사용합니다.
 
 ```bash
 rdc repo fork my-app --tag staging         # creates my-app:staging
@@ -68,7 +67,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- 포크는 파일에 저장된 자격 증명을 포함해 부모의 자격 증명과 디스크 데이터를 공유합니다. [Rediacc가 격리하지 않는 것](/en/docs/ai-agents-safety#what-rediacc-does-not-isolate)을 참고하세요.
+- 포크는 파일에 저장된 자격 증명을 포함해 부모의 자격 증명과 데이터를 그대로 가지고 시작합니다. [Rediacc가 격리하지 않는 것](/en/docs/ai-agents-safety#what-rediacc-does-not-isolate)을 참고하세요.
 - 시크릿, GPU 권한 부여, 권한 부여는 복사되지 않습니다. 포크는 이것들 없이 시작합니다. [시크릿](/en/docs/repositories-secrets)을 참고하세요.
 - `--no-wait`는 컨테이너가 시작되면 반환됩니다. 진행 상황은 `rdc machine status <machine> --containers`로 따라가세요.
 
@@ -76,7 +75,7 @@ Git 커밋처럼 포크를 고정하고, 이름 붙이고, 병합하려면 [Git 
 
 ## 소유권 바로잡기
 
-워크스테이션에서 업로드한 파일은 로컬 UID로 도착합니다. 이를 범용 사용자(UID 7111)로 설정하세요.
+워크스테이션에서 업로드한 파일은 로컬 사용자의 소유권을 그대로 유지합니다. 이를 범용 `rediacc` 사용자에게 넘기세요.
 
 ```bash
 rdc repo admin ownership my-app
@@ -99,7 +98,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-삭제하면 암호화된 이미지가 파괴되며 되돌릴 수 없습니다. 포크의 구성 항목은 보관되며 `rdc repo admin archive restore`로 복원할 수 있습니다. 그랜드 리포지토리는 `--archive-config`가 항목도 보관합니다. 미리 보려면 `--dry-run`을, 클라우드 백업이 만료되기를 기다리지 않고 지금 삭제하려면 `--purge-backups`를 추가하세요.
+삭제하면 리포지토리와 그 데이터가 파괴되며 되돌릴 수 없습니다. 포크의 구성 항목은 보관되며 `rdc repo admin archive restore`로 복원할 수 있습니다. 그랜드 리포지토리는 `--archive-config`가 항목도 보관합니다. 미리 보려면 `--dry-run`을, 클라우드 백업이 만료되기를 기다리지 않고 지금 삭제하려면 `--purge-backups`를 추가하세요.
 
 ## 관련 문서
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.1
 language: ar
-sourceHash: "fd369ce4f4876436"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "60c686ab124a4dff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # تسميات التوجيه
@@ -23,8 +23,8 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 | التسمية | المعنى |
 |---|---|
 | `rediacc.service_name` | هوية الخدمة |
-| `rediacc.service_ip` | عنوان loopback المخصص |
-| `rediacc.network_id` | معرّف خدمة Docker الخاصة بالمستودع |
+| `rediacc.service_ip` | عنوان الخدمة المخصص |
+| `rediacc.network_id` | معرّف بيئة المستودع |
 | `rediacc.repo_name` | اسم المستودع |
 | `rediacc.tcp_ports` و`rediacc.udp_ports` | المنافذ التي تستمع عليها الخدمة |
 
@@ -44,7 +44,7 @@ labels:
 
 ## تسميات Traefik
 
-يخبر `traefik.enable=true` خادم التوجيه باستخدام قواعد الحاوية نفسها بدل المسار التلقائي. الصيغة هي [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/) القياسية.
+يخبر `traefik.enable=true` الوكيل العكسي باستخدام قواعد الحاوية نفسها بدل المسار التلقائي. الصيغة هي [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/) القياسية.
 
 | التسمية | الغرض |
 |---|---|

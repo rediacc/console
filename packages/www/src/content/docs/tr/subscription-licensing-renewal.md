@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: tr
-sourceHash: "035179eb3f99ad57"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "211091fb9ee3fb61"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Makinelerde Lisans Yenileme
@@ -19,7 +19,7 @@ Zamanlanmış yedekler gözetimsiz çalışır ve süresi dolmamış bir lisans 
 
 Her lisans, onu imzalayan hesap sunucusunun adresini kaydeder. Makine kurulu lisansını o sunucuya sunar; sunucu kendi imzasını doğrular ve yeni geçerlilikli taze bir lisans döndürür. Makine onu kurar ve yeniden doğrular. İki hesap sunucusuna hizmet veren bir makine her birine karşı yenilenir. Yenileme ayrıca bir VM taşımasından sonra lisansı makineye yeniden bağlar.
 
-Her zamanlanmış yedek önce bir yenileme dener. Deneme elinden gelenin en iyisidir; bu yüzden bir ret, bir ağ sorunu veya daha eski bir Renet Agent yedeğin kendisini asla engellemez. Yenileme makinede elle de çalıştırılabilir:
+Her zamanlanmış yedek önce bir yenileme dener. Deneme elinden gelenin en iyisidir; bu yüzden bir ret, bir ağ sorunu veya daha eski bir Rediacc ajanı yedeğin kendisini asla engellemez. Yenileme makinede elle de çalıştırılabilir:
 
 ```bash
 sudo renet license renew

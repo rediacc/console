@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: tr
-sourceHash: "5a7fac98a54d5c09"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0f19f84f0f72c466"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Temizleme
@@ -74,7 +74,7 @@ Etkin kaynaklara, kimlik bilgilerine, hesap bloğuna ve bilinen ana makinelere a
 
 ## Taşıma: durum aynası geri doldurma
 
-`--prune-unknown` arkasındaki ayna, fork sırasında ve her depo durumu kaydında yazılır; bu yüzden hiç yeniden bağlanmamış eski bir deponun aynası yoktur. Geri doldurma makinede bir operatör işidir; renet'in `repository backfill-state-mirror` komutu ve `--mark-as-fork <guid>,...` ile yapılır.
+`--prune-unknown` arkasındaki ayna, fork sırasında ve her depo durumu kaydında yazılır; bu yüzden hiç yeniden bağlanmamış eski bir deponun aynası yoktur. Geri doldurma makinede bir operatör işidir: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Güvenlik
 

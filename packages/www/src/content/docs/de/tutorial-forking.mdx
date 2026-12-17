@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: de
-sourceHash: "3b26f09feb9baf44"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "83a0f5673162c5db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,7 +48,7 @@ Ein Befehl. Alles wurde geklont (die App, die Datenbank, die Konfigurationsdatei
 
 ![Das Teilen eines Ordner-Links ist gleich schnell, unabhängig von der Größe des Ordners](/img/tutorials/tutorial-forking/slide-2.svg)
 
-Der Grund sind btrfs Reflinks. Ein Fork erstellt einen neuen Dateisystem-Baum, der auf dieselben Datenblocke wie der Parent zeigt. Beim Forken werden keine Daten kopiert. Es handelt sich nur um Metadaten, daher spielt die Größe des Parent keine Rolle für die Dauer des Forkens.
+Ein Fork teilt unveränderte Daten mit seinem Parent, statt sie zu kopieren, daher spielt die Größe des Parent keine Rolle für die Dauer des Forkens. Zusätzlichen Speicher belegt der Fork erst, wenn er sich ändert.
 
 ![1 GB, 100 GB, 1 TB. Immer die gleiche Zeit.](/img/tutorials/tutorial-forking/slide-3.svg)
 
@@ -58,7 +58,7 @@ Forken funktioniert genauso. 1 GB, 100 GB, 1 TB. Immer die gleiche Zeit.
 
 ![Viele Spiegel, eine Sonne: gemeinsame Basis, Ihre Änderungen gehören Ihnen](/img/tutorials/tutorial-forking/slide-4.svg)
 
-Stellen Sie sich das Parent-Repo als feste Quelle vor. Ihr Fork ist eine Copy-on-Write-Sicht darauf. Schreiben Sie in den Fork, bleiben die Schreibvorgänge im Fork. Der Parent bewegt sich nicht, egal wie viele Forks auf ihn zeigen.
+Stellen Sie sich das Parent-Repo als feste Quelle vor. Ihr Fork beginnt als identische Sicht darauf. Schreiben Sie in den Fork, bleiben die Schreibvorgänge im Fork. Der Parent bewegt sich nicht, egal wie viele Forks auf ihn zeigen.
 
 > Sie können die Sonne nicht festhalten, aber Sie können sie in einem Spiegel halten.
 

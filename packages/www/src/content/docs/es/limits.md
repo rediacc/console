@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99
 language: es
-sourceHash: "4a1b5b7646a2f200"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0dbf7a80fb931e9f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Límites y cuotas
@@ -26,11 +26,11 @@ No hay un tope estricto de repositorios por máquina. Deciden el disco, la RAM y
 
 | Recurso | Efecto |
 |---|---|
-| Disco | Cada repositorio es una imagen de disco cifrada, y todas las imágenes deben caber en el pool del datastore |
+| Disco | Cada repositorio se cifra y se guarda en el pool del datastore, y todos los repositorios deben caber en él |
 | RAM | Cada repositorio en ejecución inicia su propio daemon de Docker y sus contenedores |
 | CPU | Las operaciones paralelas de arranque, copia de seguridad y fork añaden carga temporal |
 
-Las máquinas con 32 GB de RAM y 500 GB de almacenamiento suelen ejecutar 100 repositorios o más. Los forks tampoco tienen límite. Un fork es un clon copy-on-write con su propio almacenamiento, direcciones y daemon de Docker, y solo usa disco para los datos escritos después de crearlo.
+Las máquinas con 32 GB de RAM y 500 GB de almacenamiento suelen ejecutar 100 repositorios o más. Los forks tampoco tienen límite. Un fork comparte con su origen los datos sin cambios, tiene sus propias direcciones y su propio daemon de Docker, y solo usa disco para los datos escritos después de crearlo.
 
 ## Datastore y tamaño del repositorio
 
@@ -38,7 +38,7 @@ El datastore es un pool de tamaño fijo que se crea al configurar la máquina. N
 
 - El mínimo recomendado es de 50 GB, y el máximo es el disco.
 - Cambia el tamaño del pool con `rdc datastore resize` tras desmontar todos los repositorios.
-- El pool usa BTRFS y necesita **un kernel Linux 6.1 o posterior**.
+- El pool necesita **un kernel Linux 6.1 o posterior**.
 
 Cada repositorio tiene un tamaño máximo fijado al crearlo, 10 GB por defecto. Cámbialo a mano con `rdc repo resize`, o define una [política de tamaño automática](/es/docs/repositories-storage#automatic-size-policy) para que la máquina lo amplíe en línea hasta un tope explícito. Solo crecen automáticamente los repositorios, nunca el pool. Las imágenes dispersas ocupan solo lo escrito, y [`repo trim`](/es/docs/repositories-storage#reclaim-space-with-trim) devuelve el espacio liberado al pool. Las cuotas pueden sumar más que el pool, así que vigila el [informe de salud del almacenamiento](/es/docs/monitoring#storage-health).
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.1
 language: ko
-sourceHash: "fd369ce4f4876436"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "60c686ab124a4dff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 라우팅 레이블
@@ -23,8 +23,8 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 | 레이블 | 의미 |
 |---|---|
 | `rediacc.service_name` | 서비스 ID |
-| `rediacc.service_ip` | 할당된 루프백 IP |
-| `rediacc.network_id` | 리포지토리의 데몬 ID |
+| `rediacc.service_ip` | 할당된 서비스 주소 |
+| `rediacc.network_id` | 리포지토리 환경의 식별자 |
 | `rediacc.repo_name` | 리포지토리 이름 |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | 서비스가 수신하는 포트 |
 
@@ -44,7 +44,7 @@ labels:
 
 ## Traefik 레이블
 
-`traefik.enable=true`는 라우트 서버가 자동 라우트 대신 컨테이너 자체의 규칙을 사용하도록 알려 줍니다. 구문은 표준 [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/)입니다.
+`traefik.enable=true`는 프록시가 자동 라우트 대신 컨테이너 자체의 규칙을 사용하도록 알려 줍니다. 구문은 표준 [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/)입니다.
 
 | 레이블 | 용도 |
 |---|---|

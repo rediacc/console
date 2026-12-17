@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.2
 language: zh
-sourceHash: "ce73e7fb6eaf3c10"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "7716071c86ec060a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 公共流量设置
@@ -50,7 +50,7 @@ rdc machine infra show server-1
 rdc machine infra push server-1
 ```
 
-推送会部署匹配的 renet 二进制文件，配置反向代理及其服务，并在设置了 DNS 令牌时，为机器在 Cloudflare 中创建 DNS 记录（`server-1.example.com` 和 `*.server-1.example.com`）。缺失的记录会被创建，变化的地址会被更新，正确的记录则保持不动。没有令牌时，DNS 会被跳过并给出警告。
+推送会部署匹配的 Rediacc 代理，配置反向代理及其服务，并在设置了 DNS 令牌时，为机器在 Cloudflare 中创建 DNS 记录（`server-1.example.com` 和 `*.server-1.example.com`）。缺失的记录会被创建，变化的地址会被更新，正确的记录则保持不动。没有令牌时，DNS 会被跳过并给出警告。
 
 每个仓库的通配符记录由 `rdc repo up` 创建。
 

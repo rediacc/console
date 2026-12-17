@@ -1,6 +1,6 @@
 ---
 title: "Riferimento del server"
-description: "Struttura delle directory, servizi systemd e flussi di lavoro quotidiani per lavorare direttamente su un server Rediacc."
+description: "Dove si trovano i file dei repository, quali servizi in background mantengono in funzione i repository e le attività quotidiane su un server Rediacc."
 category: "Concepts"
 tags:
   - operations
@@ -8,98 +8,83 @@ tags:
 subcategory: architecture
 order: 3
 language: it
-sourceHash: "2c30e5a8e1477481"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "add772d68682c1c3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Riferimento del server
 
-Questa pagina descrive l'aspetto di un server Rediacc via SSH: dove stanno i file, quali servizi girano e come svolgere le attività comuni. La maggior parte del lavoro si fa da una workstation con `rdc`. L'accesso diretto al server serve per il debug. Per l'architettura, vedi [Architettura](/it/docs/architecture), e per la differenza tra i due strumenti, [rdc vs renet](/it/docs/rdc-vs-renet).
+Questa pagina tratta cosa offre un server Rediacc quando un'attività richiede più dei comandi `rdc` di tutti i giorni: dove si trovano i file dei repository, cosa mantiene in funzione i repository e come svolgere le attività comuni. La maggior parte del lavoro si fa da una workstation con `rdc`. Per la progettazione complessiva, vedi [Architettura](/it/docs/architecture), e per le due parti di Rediacc, [La CLI e l'agente server](/it/docs/rdc-vs-renet).
 
 ## Struttura delle directory
 
-```
-/mnt/rediacc/                          main datastore
-├── repositories/{uuid}                encrypted disk images (LUKS)
-├── mounts/{uuid}/                     decrypted repository
-│   ├── .rediacc.json                  service to IP slot mapping
-│   ├── .rediacc/docker/               Docker daemon data
-│   └── {service}/                     docker-compose.yml, Rediaccfile, data/
-└── immovable/                         read-only shared content
+Il datastore contiene tutti i repository della macchina, in `/mnt/rediacc` per impostazione predefinita. I file di un repository sono leggibili solo mentre è montato, e una shell aperta con `rdc term connect my-app` parte al suo interno. Ogni servizio ha la propria directory:
 
-/opt/rediacc/proxy/                    reverse proxy configuration and certificates
-/run/rediacc/net-{id}/docker-{id}.sock per-repository Docker socket
+```
+{service}/
+├── docker-compose.yml
+├── Rediaccfile
+└── data/
 ```
 
-`{id}` è l'ID di rete del repository, mostrato da `renet list repositories`.
+Anche le immagini Docker, i volumi e i dati dei container sono archiviati nel repository, quindi sono cifrati insieme a esso e lo seguono nei backup e nei fork.
 
 ## Servizi systemd
 
-Ogni repository ha queste unità:
+L'agente Rediacc gira come servizi in background sulla macchina e nel funzionamento normale non richiede attenzione. Questi servizi:
 
-| Unità | Scopo |
-|---|---|
-| `rediacc-docker-{id}.service` e `.socket` | Daemon Docker isolato e il suo socket |
-| `rediacc-loopback-{id}.service` | Alias degli IP loopback |
-| `rediacc-k3s-{id}.service` | Nodo del cluster (solo sugli host di cluster) |
+- Eseguono un daemon Docker isolato per ogni repository montato.
+- Mantengono le route del reverse proxy allineate ai container in esecuzione.
+- Montano al boot i repository con avvio automatico e, ogni pochi minuti, riavviano quelli che si sono fermati.
 
-Condivise da tutti i repository:
-
-| Unità | Scopo |
-|---|---|
-| `rediacc-router.service` | Rilevamento delle route |
-| `rediacc-autostart.service` | Monta i repository al boot |
-| `rediacc-autostart-reconcile.timer` | Ogni pochi minuti, riavvia i repository con avvio automatico che si sono fermati |
+`rdc machine status server-1` li mostra, e `rdc machine health server-1` segnala un servizio che non è in esecuzione. Dopo un aggiornamento, `rdc machine restart-services server-1` li porta sulla nuova versione. Vedi [Avvio automatico](/it/docs/services-autostart).
 
 ## Attività comuni
-
-Tutti i comandi `renet` richiedono root. `renet compose` e `renet docker` richiedono `--` prima degli argomenti da inoltrare.
 
 ### Eseguire un comando in un container
 
 ```bash
-sudo renet docker --network-id {id} -- exec -it {container} bash
+rdc repo exec my-app -c {container} -i -- bash
 ```
 
 ### Ricreare i servizi dopo una modifica di configurazione
 
-Esegui dalla directory che contiene `docker-compose.yml`:
+Esegui di nuovo `rdc repo up` dalla workstation:
 
 ```bash
-sudo renet compose -- up -d
+rdc repo up my-app
 ```
 
-Ogni container modificato viene ricreato.
+Ogni container modificato viene ricreato. Dentro una shell del repository, `renet compose -- up -d`, eseguito dalla directory che contiene `docker-compose.yml`, fa lo stesso per un singolo servizio.
 
 ### Trovare quale daemon esegue un container
 
 ```bash
-renet list containers
+rdc machine status server-1
 ```
 
-Lo stesso socket Docker è raggiungibile direttamente con `DOCKER_HOST=unix:///run/rediacc/net-{id}/docker-{id}.sock docker ps`.
+Il report elenca ogni repository con i suoi container. `rdc repo status my-app` lo restringe a un solo repository.
 
 ### Creare e avviare un repository
 
-1. Crealo. La cifratura è attiva per impostazione predefinita:
+1. Crealo. I repository sono cifrati per impostazione predefinita:
 
    ```bash
-   sudo renet repository create --name {uuid} --network-id {id} --size 2G
+   rdc repo create my-app -m server-1 --size 2G
    ```
 
-2. Aggiungi `docker-compose.yml`, `Rediaccfile` e `.rediacc.json` al mount.
+2. Aggiungi `docker-compose.yml` e un `Rediaccfile` al repository.
 3. Avvialo:
 
    ```bash
-   sudo renet repository up --name {uuid} --network-id {id} --password-stdin
+   rdc repo up my-app
    ```
 
 ## Suggerimenti
 
 - Esegui compose dalla directory che contiene `docker-compose.yml`.
-- Non modificare mai le assegnazioni degli slot in `.rediacc.json` dopo il deploy.
-- Usa i percorsi dei socket `/run/rediacc/...`, non quelli legacy `/var/run/`.
-- Esegui ogni tanto `renet prune --dry-run` per trovare reti e IP orfani.
+- Non modificare mai lo slot di indirizzo di un servizio in `.rediacc.json` dopo il deploy.
+- Esegui ogni tanto `rdc machine prune server-1 --dry-run` per trovare risorse residue.
 - Crea uno snapshot di backup prima di modifiche rischiose (`rdc backup snapshot`).
 - Perdere la password di un repository significa perderne i dati.
 

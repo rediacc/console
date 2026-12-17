@@ -1,14 +1,14 @@
 ---
 title: "Устранение неполадок: Docker"
-description: "Что делать, если контейнеры попали не в тот Docker daemon, у контейнеров нет сети или daemon репозитория не стартует после обновления renet."
+description: "Что делать, если контейнеры попали не в тот Docker daemon, у контейнеров нет сети или daemon репозитория не стартует после обновления агента Rediacc."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.2
 language: ru
-sourceHash: "5e8d35334da1d780"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "3f094d0af9f90c95"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Устранение неполадок: Docker
@@ -27,7 +27,7 @@ rdc term connect my-app@server-1 -c "docker ps"
 
 ## Нет сети внутри `docker run`
 
-У контейнера, запущенного обычным `docker run` в оболочке репозитория, нет маршрутизируемой сети, поэтому `apt update`, `pip install` и `curl` не проходят на этапе DNS. Так задумано: репозитории изолированы друг от друга, а сервисы используют сеть хоста через `renet compose`. Для разового контейнера добавьте `--network host`:
+У контейнера, запущенного обычным `docker run` в оболочке репозитория, нет маршрутизируемой сети, поэтому `apt update`, `pip install` и `curl` не проходят на этапе DNS. Так задумано: репозитории изолированы друг от друга, а сервисы, запущенные через `renet compose`, получают собственные адреса. Для разового контейнера добавьте `--network host`:
 
 ```bash
 docker run --rm --network host -it ubuntu bash
@@ -37,14 +37,19 @@ docker run --rm --network host -it ubuntu bash
 
 ## Daemon не стартует после обновления renet
 
-Конфигурация Docker репозитория создаётся заново при каждом запуске, поэтому миграция не нужна. Перезапустите службу daemon на машине, а если сбой остался, прочитайте журнал:
+Конфигурация Docker репозитория собирается заново при каждом запуске, поэтому миграция не нужна. Перезапустите daemon репозиториев на установленной версии, по одному репозиторию за раз. При этом перезапускаются контейнеры каждого репозитория:
 
 ```bash
-sudo systemctl restart rediacc-docker-<network-id>
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
+rdc machine restart-services server-1 --include-docker
 ```
 
-Идентификатор сети показывает `rdc repo status my-app@server-1`.
+Если один репозиторий всё ещё не стартует, остановите и запустите его, а затем прочитайте замечания машины:
+
+```bash
+rdc repo down my-app -m server-1
+rdc repo up my-app -m server-1
+rdc machine health server-1
+```
 
 ## Связанные материалы
 

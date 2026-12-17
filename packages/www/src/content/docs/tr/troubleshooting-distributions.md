@@ -1,14 +1,14 @@
 ---
 title: "Sorun Giderme: Dağıtımlar"
-description: "Desteklenen sunucu işletim sistemlerinde SELinux ve AppArmor reddetmelerini, paket yöneticisi hatalarını ve eksik bir btrfs modülünü düzeltin."
+description: "Desteklenen sunucu işletim sistemlerinde SELinux ve AppArmor reddetmelerini, paket yöneticisi hatalarını ve eksik bir çekirdek modülünü düzeltin."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.1
 language: tr
-sourceHash: "26191e73191bd3e8"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "5316d00ba4ff2e70"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Sorun giderme: dağıtımlar
@@ -52,7 +52,7 @@ RHEL 10, Rocky Linux 10 ve AlmaLinux 10 üzerinde `rdc machine setup` şu hatayl
 Module btrfs not found
 ```
 
-Stok RHEL 10 çekirdeği btrfs olmadan gelir; bu bir dağıtım kararıdır, Rediacc hatası değildir. Bunun yerine Oracle Linux 10 kullanın: varsayılan Unbreakable Enterprise Kernel'i btrfs'yi korur. Bkz. [Gereksinimler](/en/docs/requirements).
+Stok RHEL 10 çekirdeği bu modül olmadan gelir; bu bir dağıtım kararıdır, Rediacc hatası değildir. Bunun yerine Oracle Linux 10 kullanın: varsayılan Unbreakable Enterprise Kernel'i bu modülü içerir. Bkz. [Gereksinimler](/en/docs/requirements).
 
 ## İlgili sayfalar
 

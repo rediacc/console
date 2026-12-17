@@ -7,13 +7,13 @@ tags:
 subcategory: operations
 order: 10
 language: tr
-sourceHash: "e8f2e2b0fc640f84"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "50e1db9d09ff69e3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Sorun Giderme
 
-Sorunların çoğu birkaç yerde ortaya çıkar: SSH bağlantısı, makine kurulumu, bir deponun servisleri veya Docker daemon'u. CLI'ı, renet'i, Docker'ı ve etkin yapılandırmayı denetleyen ve `0`, `1` (uyarılar) veya `2` (hatalar) ile çıkan `rdc doctor` ile başlayın.
+Sorunların çoğu birkaç yerde ortaya çıkar: SSH bağlantısı, makine kurulumu, bir deponun servisleri veya Docker daemon'u. CLI'ı, Rediacc ajanını, Docker'ı ve etkin yapılandırmayı denetleyen ve `0`, `1` (uyarılar) veya `2` (hatalar) ile çıkan `rdc doctor` ile başlayın.
 
 ## SSH bağlantısı başarısız
 
@@ -36,13 +36,13 @@ rdc machine scan-keys server-1
 - Sunucunun boş disk alanına ihtiyacı vardır.
 - Ayrıntılı çıktı için `--debug` ile yeniden çalıştırın: `rdc machine setup server-1 --debug`.
 
-Dağıtıma özgü nedenler (SELinux, AppArmor, paket yöneticileri, eksik bir btrfs modülü) [Sorun giderme: dağıtımlar](/en/docs/troubleshooting-distributions) sayfasındadır.
+Dağıtıma özgü nedenler (SELinux, AppArmor, paket yöneticileri, eksik bir çekirdek modülü) [Sorun giderme: dağıtımlar](/en/docs/troubleshooting-distributions) sayfasındadır.
 
 ## Depo oluşturma başarısız
 
 - Makine kurulumunun tamamlandığını, yani veri deposunun var olduğunu doğrulayın.
 - Boş disk alanını denetleyin.
-- renet eksikse yeniden kurmak için kurulumu yeniden çalıştırın.
+- Rediacc ajanı eksikse yeniden kurmak için kurulumu yeniden çalıştırın.
 
 ## Servisler başlamıyor
 
@@ -63,11 +63,11 @@ rdc machine status server-1 --containers
 
 ## Docker sorunları
 
-Deponun yerine ana makinenin Docker'ındaki konteynerler, `docker run` içinde ağın olmaması ve bir renet yükseltmesinden sonra başarısız olan bir daemon [Sorun Giderme: Docker](/en/docs/troubleshooting-docker) sayfasında ele alınır.
+Deponun yerine ana makinenin Docker'ındaki konteynerler, `docker run` içinde ağın olmaması ve bir Rediacc ajanı yükseltmesinden sonra başarısız olan bir daemon [Sorun Giderme: Docker](/en/docs/troubleshooting-docker) sayfasında ele alınır.
 
 ## VS Code izin hataları
 
-`rdc vscode connect` üzerinde `scp: ... Permission denied` gibi bir hata, daha eski bir renet sürümündeki bir oturumun bıraktığı dosyalardan gelir. Güncel sürümler bağlanırken sahipliği onarır. Hata sürerse depo daemon'unu yukarıdaki gibi yeniden başlatın ve yeniden bağlanın.
+`rdc vscode connect` üzerinde `scp: ... Permission denied` gibi bir hata, Rediacc ajanının daha eski bir sürümündeki bir oturumun bıraktığı dosyalardan gelir. Güncel sürümler bağlanırken sahipliği onarır. Hata sürerse depo daemon'unu yukarıdaki gibi yeniden başlatın ve yeniden bağlanın.
 
 ## Terminal açılmıyor
 

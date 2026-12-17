@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 3.1
 language: tr
-sourceHash: "75374d867d8fc5a4"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "8b5c69a747065ee2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Veri Depoları
 
-Veri deposu, bir makinedeki depo imajlarını tutan depolama havuzudur. `rdc machine setup` varsayılan olarak yerel bir veri deposu oluşturur: sunucunun kendi diskinde dosya destekli bir BTRFS dosya sistemi. Bu arka uç hemen her tek makineli dağıtıma uygundur ve sunucu dışında hiçbir şey gerektirmez.
+Veri deposu, bir makinede şifreli depoları tutan depolama havuzudur. `rdc machine setup` varsayılan olarak sunucunun kendi diskinde yerel bir veri deposu oluşturur. Bu arka uç hemen her tek makineli dağıtıma uygundur ve sunucu dışında hiçbir şey gerektirmez.
 
 ## Veri deposunu boyutlandırma
 
@@ -38,7 +38,7 @@ Veri deposunun içindeki depo birimleri ayrıca `rdc repo expand` (çalışan) v
 
 ## Paylaşılan depolama için Ceph kullanma
 
-Paylaşılan veya ölçek genişleten depolama için bunun yerine veri deposunu harici bir Ceph kümesinde oluşturun. Veri deposu, üzerinde BTRFS bulunan bir RBD imajında durur ve fork'lar BTRFS reflink'leri yerine RBD copy-on-write klonlarını kullanır.
+Paylaşılan veya ölçek genişleten depolama için bunun yerine veri deposunu harici bir Ceph kümesinde oluşturun. Veri deposu bir Ceph blok imajında (RBD) durur, makineler arasında taşınabilir ve üzerindeki fork'lar yerel bir veri deposundaki kadar hızlıdır.
 
 ```bash
 rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image datastore-server1 --size 100G
@@ -46,7 +46,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image da
 
 | Seçenek | Açıklama |
 |--------|-------------|
-| `--backend <type>` | `local` (dosya destekli, makinede kalır) veya `rbd` (Ceph, makineler arasında taşınabilir) |
+| `--backend <type>` | `local` (makinenin kendi diskinde, makinede kalır) veya `rbd` (Ceph, makineler arasında taşınabilir) |
 | `--pool <name>` | Ceph havuzu, varsayılan olarak `rbd` |
 | `--image <name>` | RBD imaj adı, varsayılan olarak veri deposu adı |
 | `--cluster <name>` | Veri deposunu bir Kubernetes kümesine bağlar; bu durumda yalnızca Kubernetes depolarını tutar |

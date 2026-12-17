@@ -1,84 +1,82 @@
 ---
 title: "Einen laufenden Kubernetes-Cluster samt Daten forken"
-description: "Rediacc forkt oder verschiebt jetzt einen ganzen laufenden Kubernetes-Cluster samt Daten auf eine andere Maschine oder in ein anderes Rechenzentrum, mit kurzer Umschaltzeit. Die gemessenen Zahlen stehen im Beitrag."
+description: "Kopieren Sie einen ganzen laufenden Kubernetes-Cluster samt Daten für eine Generalprobe, oder verschieben Sie ihn mit kurzer Umschaltzeit auf eine andere Maschine. Die gemessenen Zahlen stehen im Beitrag."
 author: Rediacc
 publishedDate: 2026-07-07T00:00:00.000Z
+updatedDate: 2026-12-17
 category: announcement
 tags:
   - announcement
   - kubernetes
-  - ceph
-  - k3s
+  - migration
+  - disaster-recovery
 featured: true
 language: de
-sourceHash: "5c93cc464bff1b4e"
-sourceCommit: 93783ca630fde28333ebf98e04f8cd52136233ce
+audience: "Plattform-Teams, die zustandsbehaftete Anwendungen auf Kubernetes betreiben und realistische Testkopien oder einen Weg zum Umziehen von Clustern brauchen"
+readerProblem: "Wer ein Upgrade testen oder einen Cluster umziehen will, muss ihn aus Backups neu aufbauen. Das dauert Stunden, und die Live-Daten fehlen trotzdem."
+benefit: "Eine vollständige Kopie des laufenden Clusters samt Daten in rund 85 Sekunden auf einem Knoten, während das Original weiter bedient."
+proofSource:
+  - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
+  - packages/www/src/content/docs/en/kubernetes.md
+  - packages/www/src/content/docs/en/kubernetes-clusters.md
+sourceHash: "a063893ce169022a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
 
 > Aktualisiert am 2026-12-13: Zahlen auf der aktuellen Architektur neu gemessen.
 
-> **Kurzfassung.** Rediacc kann jetzt einen ganzen laufenden Kubernetes-Cluster samt Daten forken oder auf eine andere Maschine oder in ein anderes Rechenzentrum verschieben. In unserem KVM-Testlabor dauerte ein Cluster-Fork auf einem einzelnen Knoten rund 85 Sekunden und über mehrere Knoten 125 bis 161 Sekunden, und das Original lief weiter: 4941 von 4943 Health-Proben wurden beantwortet (99,96 %). Eine Migration innerhalb desselben Ceph hatte eine Umschaltzeit von 21,6 Sekunden, Ende zu Ende gerechnet 53 bis 56 Sekunden. Das ist keine Null-Ausfallzeit, und so nennen wir es auch nicht. Es ist eine kurze, gemessene Umschaltung. Das liefert sonst niemand.
+> **Kurzfassung.** Plattform-Teams, die zustandsbehaftete Anwendungen auf Kubernetes betreiben, bekommen selten eine realistische Kopie der Produktion zum Testen, und ein Cluster-Umzug bedeutet meist einen langen Stopp mit anschließender Wiederherstellung. Rediacc forkt einen ganzen laufenden Cluster samt Daten in rund 85 Sekunden auf einem einzelnen Knoten, und in unserem Testlabor beantwortete das Original währenddessen 4941 von 4943 Health-Checks (99,96 %).
 
-## Die Geschichte der einen Datei, bisher
+## Das Problem
 
-Rediacc hat von Anfang an einen Kerntrick. Das ganze System steckt in einer Datei: Apps, Datenbanken und Einstellungen zusammen. Wer die Datei kopiert, hat ein zweites System. Wer sie verschiebt, nimmt das System mit.
+Ein Kubernetes-Upgrade, eine Speicheränderung oder ein riskantes Deployment verdient eine Generalprobe am echten System. In der Praxis läuft die Probe auf einem Staging-Cluster, der längst auseinandergedriftet ist: andere Daten, andere Volumes, die Konfiguration vom letzten Quartal. Eine originalgetreue Kopie aus Backups aufzubauen dauert Stunden, und wenn sie steht, ist sie schon veraltet.
 
-Bisher endete diese Geschichte an der Grenze einer Maschine. Ein Repository war ein Docker-Deployment auf einem einzelnen Host. Vertikale Portabilität, wenn man so will.
+Einen Cluster auf eine andere Maschine oder in ein anderes Rechenzentrum zu verschieben, sieht genauso aus. Der übliche Weg: Backup ziehen, stoppen, anderswo wiederherstellen und hoffen, dass nichts zurückgeblieben ist.
 
-## Was neu ist
+## Was sich ändert
 
-Heute gilt dasselbe Prinzip eine Ebene höher. Rediacc kann einen Cluster jetzt als Satz von Dateien halten: die Knoten-Images plus jedes persistente Volume. Damit lässt sich der gesamte laufende Cluster forken oder verschieben, genauso wie bisher ein einzelnes Repository.
+- **Eine Generalprobe am echten Cluster.** Ein Befehl erzeugt einen separaten Cluster mit denselben Apps, Einstellungen und Volume-Daten, und das Original läuft weiter.
+- **Ein Umzug mit kurzer, gemessener Umschaltzeit.** Workloads halten kurz an und starten samt ihren Daten auf dem Ziel neu.
+- **Dasselbe Modell wie bei einer einzelnen App.** Eine Kubernetes-App ist ein Namespace im Cluster und lässt sich wie jedes Repository forken. Der Cluster enthält die Namespaces; jeder Namespace ist ein Repository.
 
-Das Denkmodell bleibt gleich. Eine Kubernetes-App ist einfach ein Namespace im Cluster. Er wird wie jedes Repository geforkt. Der Cluster ist der Container, der Namespace ist das Repository.
+In einem Satz: Rediacc behandelt die Knotenfestplatten des Clusters und jedes persistente Volume als eine Einheit, die es kopieren oder verschieben kann. Die [Kubernetes-Dokumentation](/de/docs/kubernetes) beschreibt das Modell.
 
-## Das Flaggschiff: den ganzen Cluster forken oder verschieben
+## So sieht es aus
 
 ```bash
-# Einen ganzen Cluster samt Daten seiner Repositories in einen neuen Cluster klonen
+# Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Einen ganzen Cluster samt Daten seiner Repositories auf eine andere Maschine oder in ein anderes Rechenzentrum verschieben
+# Move an entire cluster, including its repos' data, to another machine or datacenter
 rdc cluster migrate prod --to spare
 ```
 
-Die ehrlichen Zahlen, durchgängig im KVM-Testlabor gemessen:
+Das ist kein neues Kubernetes. Rediacc betreibt k3s für das Team oder verbindet sich über die eigene kubeconfig mit einem bestehenden Cluster, und die Manifeste bleiben unverändert. Es läuft auf den eigenen KVM-Hosts des Teams oder in Clouds wie Linode mit privaten VLANs, und Node-Pools halten speicherlastige und rechenlastige Knoten getrennt, sodass jede Seite für sich skaliert.
 
-| Vorgang | Was passiert | Gemessen |
+## Belege
+
+Ende zu Ende gemessen in unserem KVM-Testlabor:
+
+| Vorgang | Ergebnis | Gemessen |
 |---|---|---|
-| Ceph-Gruppen-Snapshot | Copy-on-Write-Snapshot der Cluster-Volumes, das Original bedient weiter Anfragen | 1,2 bis 8,7 s |
-| Datastore-Fork | Copy-on-Write-Klon eines Datastores | 0,3 bis 10,5 s |
-| Fork eines ganzen Clusters | Gruppen-Snapshot, frische Identität für den Fork, Original unberührt | ~85 s mit einem Knoten, 125 bis 161 s mit mehreren |
-| Cluster-Migration im selben Ceph | Abgesicherte Neuzuordnung ohne kopierte Bytes, dann Neustart am Ziel | 21,6 s Umschaltzeit, 53 bis 56 s Ende zu Ende |
+| Fork des ganzen Clusters, ein Knoten | Ein separater Cluster mit eigener Identität; das Original bedient weiter | ~85 s |
+| Fork des ganzen Clusters, mehrere Knoten | Dasselbe, über mehrere Knoten | 125 bis 161 s |
+| Health-Checks am Original während des Forks | Beantwortet | 4941 von 4943 (99,96 %) |
+| Cluster-Umzug auf eine andere Maschine mit demselben Ceph-Speicher | Ausfallzeit, wie der Orchestrator sie zählt | 21,6 s |
+| Derselbe Umzug, von Anfang bis Ende gezählt | Inklusive Freigabe der Volumes auf der Quelle | 53 bis 56 s |
 
-Ein Fork lässt das Original laufen und unberührt. Eine Migration kopiert vorab, während der Cluster weiter Anfragen bedient, stoppt dann, sendet das letzte Delta und startet am Ziel neu. Im selben Ceph maß die Umschaltzeit 21,6 Sekunden, so wie der Orchestrator sie zählt, und 53 bis 56 Sekunden, wenn das Abbauen der Volumes auf den Knoten im Zeitfenster mitgezählt wird. Mit der längeren Zahl plant man ehrlicherweise.
+Planen sollten Sie mit der längeren Umzugszeit.
 
-## Warum das sonst niemand liefert
+Backup-Werkzeuge wie Velero und Kasten K10 kopieren einen Cluster und stellen ihn anderswo wieder her, also Stopp und Wiederherstellung. `clusterctl move` von Cluster API verlegt die Definition des Clusters, nicht seine Daten. Ceph-RBD-Mirroring kopiert Volumes für die Notfallwiederherstellung in einen zweiten Cluster, verschiebt aber nicht den Cluster. Ein Cluster-Fork lässt das Original weiterlaufen und nimmt dessen Daten mit.
 
-Wir haben geprüft, bevor wir die Aussage getroffen haben.
+## Grenzen
 
-- Velero und Kasten K10 sichern einen Cluster und stellen ihn an anderer Stelle wieder her. Das ist Stoppen und Wiederherstellen. Gute Werkzeuge, andere Aufgabe.
-- `clusterctl move` von Cluster API verlagert die Definition des Clusters. Die Form zieht um, die Daten nicht.
-- Ceph-RBD-Mirroring repliziert Volumes asynchron in einen zweiten Cluster. Das ist Disaster Recovery für die Daten, kein Umzug des Clusters.
+- **Ein Umzug hat Ausfallzeit.** Workloads starten während der Umschaltung auf dem Ziel neu. Das ist keine Live-Migration, und die Ausfallzeit oben ist real.
+- **Kopien sind absturzkonsistent.** Ein Fork oder Umzug hält denselben Zustand fest wie nach einem Stromausfall. Datenbanken erholen sich so, wie sie es nach einem Stromausfall tun; eine App, die ein sauberes Herunterfahren braucht, sollte also vorher gestoppt werden oder ihre Schreibvorgänge abschließen.
+- **Laborzahlen sind Laborzahlen.** Andere Hardware und Clustergrößen verändern sie. Messen Sie auf Ihrer eigenen Hardware, bevor Sie jemandem ein Zeitfenster zusagen.
+- **Umzüge auf demselben Speicher sind der schnelle Fall.** Die 21,6 s gelten für einen Umzug zwischen Maschinen, die sich denselben Ceph-Speicher teilen.
 
-Keines davon forkt einen laufenden Cluster samt Daten. Diese Lücke schließt das Release.
+## Nächster Schritt
 
-## Das eigene Kubernetes behalten
-
-Das ist kein neues Kubernetes. Rediacc betreibt k3s für dich oder verbindet sich mit einem vorhandenen Cluster über die eigene kubeconfig. Volumes laufen über ceph-csi RBD. Die Manifeste bleiben unverändert in deiner Hand.
-
-Die Bereitstellung ist anbieterunabhängig. Sie läuft auf eigenen KVM-Hosts oder bei Clouds wie Linode mit privaten VLANs. Node-Pools trennen die festplattenlastigen Ceph-Knoten von den CPU-lastigen Kubernetes-Knoten, sodass jede Seite nach ihren eigenen Regeln skaliert.
-
-## Die Einschränkungen, offen benannt
-
-Drei Dinge sollen klar festgehalten sein.
-
-Beim Umschalten einer Migration starten die Workloads am Ziel neu. Das ist keine Live-Migration, und sie wird auch nicht als solche verkauft.
-
-Die Standardkonsistenz ist Crash-Konsistenz: dieselbe Semantik wie bei einem Stromausfall. Anwendungskonsistente Kopien sind möglich, wenn die Dateisysteme der Workloads während des Kopierens eingefroren werden.
-
-Die Zahlen oben stammen aus dem KVM-Testlabor. Andere Hardware und Clustergrößen verändern sie. Das Gesamtbild bleibt gültig, weil die Kopien Copy-on-Write sind, aber jedes Team sollte auf der eigenen Hardware messen, bevor es etwas verspricht.
-
-## Ausprobieren
-
-Die vollständige Anleitung samt Objektmodell und Speicherlayout steht in der [Kubernetes-Dokumentation](/de/docs/kubernetes). Wer Rediacc bereits nutzt, aktualisiert die CLI und beginnt mit einem Namespace-Fork. Das Prinzip bleibt auf jeder Ebene dasselbe.
+Die vollständige Anleitung steht in der [Kubernetes-Dokumentation](/de/docs/kubernetes). Teams, die Rediacc bereits nutzen, können die CLI aktualisieren und mit einem Namespace-Fork beginnen.

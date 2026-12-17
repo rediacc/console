@@ -1,6 +1,6 @@
 ---
 title: "Regole di rete"
-description: "Indirizzi loopback, nomi dei servizi, route, inoltro delle porte e storage all'interno di un repository Rediacc."
+description: "Indirizzi dei servizi, nomi dei servizi, route, inoltro delle porte e storage all'interno di un repository Rediacc."
 category: "Guides"
 tags:
   - containers
@@ -8,21 +8,21 @@ tags:
 subcategory: workloads
 order: 5.1
 language: it
-sourceHash: "a5bf5037c6c87a83"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "f17323e150d05bc6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Regole di rete
 
-Ogni repository ha il proprio daemon Docker e il proprio blocco di indirizzi loopback, e ogni servizio ne ottiene uno. Queste regole descrivono come i servizi si trovano tra loro, come il traffico li raggiunge dall'esterno e dove risiedono i loro dati.
+Ogni repository ha il proprio daemon Docker e il proprio intervallo di indirizzi privati, e ogni servizio ne ottiene uno. Queste regole descrivono come i servizi si trovano tra loro, come il traffico li raggiunge dall'esterno e dove risiedono i loro dati.
 
 ## Indirizzi e isolamento
 
-- **Un indirizzo per servizio.** Un servizio si lega a `0.0.0.0` o `localhost`, e il kernel reindirizza il bind all'indirizzo proprio del servizio. Legarsi a `${SERVICE_IP}` funziona ancora ma non è obbligatorio.
+- **Un indirizzo per servizio.** Un servizio si lega a `0.0.0.0` o `localhost`, e ciascuno finisce comunque sul proprio indirizzo. Legarsi a `${SERVICE_IP}` funziona ancora ma non è obbligatorio.
 - **Gli health check** possono usare `localhost` o `${SERVICE_IP}`.
 - **Non possono verificarsi conflitti di porta tra repository.**
-- **Un repository non può raggiungerne un altro.** Il kernel blocca le connessioni verso indirizzi fuori dall'intervallo del repository. L'unica eccezione è un fork, le cui connessioni verso l'intervallo del genitore vengono reindirizzate ai servizi propri del fork, così legge la propria copia dei dati e mai quella del genitore.
-- **Un semplice `docker run` non ha rete.** Il daemon del repository disattiva la rete bridge, quindi un container avviato a mano ha solo il loopback. Usa `renet compose`, oppure passa `--network host` a un container usa e getta.
+- **Un repository non può raggiungerne un altro.** Le connessioni verso indirizzi fuori dall'intervallo del repository sono bloccate. Anche un fork è gestito: le sue connessioni verso gli indirizzi del genitore raggiungono i servizi propri del fork, così legge la propria copia dei dati e mai quella del genitore.
+- **Un semplice `docker run` non ha rete.** Il daemon del repository disattiva la rete bridge, quindi un container avviato a mano non ha accesso alla rete. Usa `renet compose`, oppure passa `--network host` a un container usa e getta.
 
 ## Nomi dei servizi
 

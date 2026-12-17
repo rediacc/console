@@ -8,15 +8,15 @@ tags:
 subcategory: setup
 order: -1
 language: tr
-sourceHash: "4f2aa69d749ca293"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "4291ab1fa67d8839"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hızlı Başlangıç
 
 Rediacc, müşterinin sahip olduğu sunucularda şifreli, yalıtılmış konteyner ortamları çalıştırır. Depo diskte tek bir şifreli dosyadır; bağlandığında kendi Docker daemon'u ve uygulama verisi olan bir klasöre dönüşür. Bu sayfa, yeni bir iş istasyonundan çalışan bir servise ve onun bir fork'una gider.
 
-İki araç söz konusudur. `rdc`, iş istasyonundaki CLI'dır. `renet` sunucuda çalışır ve `rdc machine setup` tarafından kurulur; bu yüzden sunucuya elle hiçbir şey kurulmaz.
+İki araç söz konusudur. `rdc`, iş istasyonundaki CLI'dır. Rediacc ajanı sunucuda çalışır ve `rdc machine setup` tarafından kurulur; bu yüzden sunucuya elle hiçbir şey kurulmaz.
 
 ## CLI'ı kurma
 
@@ -44,7 +44,7 @@ rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
 ```
 
-Kurulum ana makine anahtarlarını tarar, renet'i yükler ve şifreli veri deposunu oluşturur. Seçenekler [Makine Kurulumu](/en/docs/setup) sayfasındadır.
+Kurulum ana makine anahtarlarını tarar, Rediacc ajanını yükler ve şifreli veri deposunu oluşturur. Seçenekler [Makine Kurulumu](/en/docs/setup) sayfasındadır.
 
 ## Depo oluşturma ve başlatma
 
@@ -88,7 +88,7 @@ rdc repo list -m my-server
 rdc repo delete my-app:experiment
 ```
 
-Fork, deponun ne kadar büyük olduğundan bağımsız olarak sabit sürede oluşturulan copy-on-write bir klondur. Bir taşımayı veya yükseltmeyi denemek için güvenli bir yerdir. Fork'u silmek aslına dokunmaz.
+Fork, değişmeyen veriyi asılla paylaşan yalıtılmış bir kopyadır; bu yüzden depo ne kadar büyük olursa olsun saniyeler içinde hazır olur. Bir taşımayı veya yükseltmeyi denemek için güvenli bir yerdir. Fork'u silmek aslına dokunmaz.
 
 ## Yedekleme ve taşıma
 

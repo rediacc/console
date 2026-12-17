@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: tr
-sourceHash: "c7b3e95c9ebc0cb7"
-sourceCommit: "86ef0311574be59789d2ede486ca99270fa26282"
+sourceHash: "35bae2a95c1a320b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Hassas değişiklikler `passwd(1)` kuralını izler: bir gizli değeri değiştirmek için mevcut değeri bildiğinizi kanıtlayın. İnsanlar ve ajanlar aynı kapıdan geçer, klavye için bir atlama yolu yoktur. Gizli değerler okunurken de maskelenir; böylece bir ajan bir değeri görmeden takip edebilir.
@@ -57,7 +57,7 @@ Sohbet sınırı kendisi belirtir: bilinen gizli değerler yapay zekâdan gizlen
 
 ## Rediacc'ın yalıtmadıkları
 
-Fork, üst deponun diskinin yazarken kopyalanan (copy-on-write) bir kopyasıdır. Kod, veri ve `.env` dosyaları fork'ta aynıdır. Bu nedenle depo içindeki üçüncü taraf bir servisin uzun ömürlü kimlik bilgisi (bir ödeme anahtarı, bir bulut erişim anahtarı), fork'ta çalışan bir ajan tarafından okunabilir ve üçüncü taraf servis fork'u üretimden ayırt edemez.
+Fork, üst deponun birebir aynı bir kopyası olarak başlar. Kod, veri ve `.env` dosyaları fork'ta aynıdır. Bu nedenle depo içindeki üçüncü taraf bir servisin uzun ömürlü kimlik bilgisi (bir ödeme anahtarı, bir bulut erişim anahtarı), fork'ta çalışan bir ajan tarafından okunabilir ve üçüncü taraf servis fork'u üretimden ayırt edemez.
 
 | Sınır | Sahibi |
 |---|---|

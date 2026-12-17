@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 6
 language: et
-sourceHash: "20ad6aa3bc16b585"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "38bb156159c7f48b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
 Kubernetese klastrid järgivad sama mudelit nagu Dockeri hoidlad. Klaster on masinate nimega hulk, hoidla on selle sees olev nimeruum ja hargnemised kopeerivad andmeid kohe. Töötavat klastrit, andmed kaasa arvatud, saab hargneda või liigutada teise masinasse või andmekeskusesse lühikese ümberlülitusega. Töökoormused käivituvad sihtkohas uuesti, seega on see mõõdetud ümberlülitus, mitte seisakuta.
 
-Klaster käitab [k3s](https://k3s.io/), mille paigaldab ja haldab renet.
+Klaster käitab [k3s](https://k3s.io/), mille paigaldab ja haldab Rediacc.
 
 ## Mõisted
 
@@ -67,7 +67,7 @@ Hoidlast, millel puudub sihtkoha käitusaeg, keeldutakse pärast andmeülekannet
 rdc repo fork shop --tag joseph
 ```
 
-See loob samas klastris nimeruumi `shop-joseph`, kloonib iga köite kirjutamisel kopeerivalt ja juurutab töökoormused. Hargnemise URL on kohe elus lähtehoidla metamärgisertifikaadi all. Hargnemised kopeerivad alati andmeid ja võtavad sekundeid, olenemata andmete mahust. URL-ide kohta vaata [Võrgundus](/et/docs/networking).
+See loob samas klastris nimeruumi `shop-joseph`, kopeerib iga köite ja juurutab töökoormused. Hargnemise URL on kohe elus lähtehoidla metamärgisertifikaadi all. Hargnemised kopeerivad alati andmeid ja võtavad sekundeid, olenemata andmete mahust. URL-ide kohta vaata [Võrgundus](/et/docs/networking).
 
 ## Terve klastri hargnemine või liigutamine
 

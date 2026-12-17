@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5
 language: fr
-sourceHash: "b1d1271ff998db6c"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "9b1472ff7a0bea8e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Installation sur site
 
-Rediacc peut exécuter le serveur de comptes, le portail web et la distribution de la CLI sur une infrastructure que le client contrôle. `rdc server install` fait tout le travail sur une machine joignable par SSH : contrôles de la machine, configuration de renet, DNS, TLS, génération des clés, licences, démarrage et compte propriétaire. Un compte enregistré est requis (`rdc auth login`). Le serveur gère ensuite ses propres licences dans les limites de l'offre.
+Rediacc peut exécuter le serveur de comptes, le portail web et la distribution de la CLI sur une infrastructure que le client contrôle. `rdc server install` fait tout le travail sur une machine joignable par SSH : contrôles de la machine, configuration de l'agent Rediacc, DNS, TLS, génération des clés, licences, démarrage et compte propriétaire. Un compte enregistré est requis (`rdc auth login`). Le serveur gère ensuite ses propres licences dans les limites de l'offre.
 
 Chaque valeur a une option. Dans un terminal, une valeur manquante est demandée. Avec `--yes`, rien n'est demandé et une valeur manquante est refusée. Chaque étape est enregistrée : une nouvelle exécution saute ce qui est fait.
 
@@ -64,7 +64,7 @@ L'état affiche la santé, l'offre, le certificat et l'image. `--machine` et `--
 | Composant | Commande |
 |---|---|
 | CLI | `rdc update` |
-| renet sur la machine | `rdc machine setup <machine>` |
+| L'agent Rediacc sur la machine | `rdc machine setup <machine>` |
 | Image du serveur et modèle | `rdc server upgrade <domain>` |
 
 `rdc server upgrade` forke le dépôt comme point de retour arrière, place la nouvelle image, réapplique le modèle lorsque celui intégré est plus récent, et redémarre. Elle accepte `--image`, `--image-file` et `--local-image` comme l'installation.

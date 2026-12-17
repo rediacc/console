@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: es
-sourceHash: "aadc7f5875e60126"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f8ee1ecee4d4011b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Plataforma Kubernetes
@@ -18,10 +18,10 @@ Esta página describe lo que ofrece un clúster de Rediacc por debajo de las car
 
 ## Almacenamiento
 
-Los volúmenes persistentes son unidades copy-on-write independientes, de modo que cada repositorio se bifurca con independencia de los demás. Existen dos backends:
+Los volúmenes persistentes de cada repositorio se bifurcan con independencia de los demás, y un fork comparte con su origen los datos sin cambios, así que está listo en segundos. Existen dos backends:
 
-- **Ceph.** Los volúmenes son imágenes de bloques de Ceph. El pool de Ceph lo aprovisiona renet fuera de Kubernetes, y cada clúster y cada fork obtiene su propio namespace para el aislamiento. Ceph también respalda los repositorios Docker normales, y un fork de clúster clona las imágenes por debajo de Kubernetes.
-- **Local.** Sin Ceph, cada volumen es un pequeño archivo de imagen copy-on-write en el datastore de la máquina, que se clona al hacer un fork.
+- **Ceph.** Los volúmenes son imágenes de bloques de Ceph. Rediacc aprovisiona el pool de Ceph fuera de Kubernetes, y cada clúster y cada fork obtiene su propio namespace para el aislamiento. Ceph también respalda los repositorios Docker normales.
+- **Local.** Sin Ceph, cada volumen vive en el datastore de la máquina.
 
 Consulta [Referencia del servidor](/es/docs/server-reference-storage) para los comandos del datastore.
 
@@ -29,7 +29,7 @@ Consulta [Referencia del servidor](/es/docs/server-reference-storage) para los c
 
 | Distribución | Estado |
 |---|---|
-| k3s | Predeterminada, integrada e instalada por renet. Su Traefik y su balanceador de carga incluidos están desactivados en favor del proxy de Rediacc. |
+| k3s | Predeterminada, integrada e instalada por Rediacc. Su Traefik y su balanceador de carga incluidos están desactivados en favor del proxy de Rediacc. |
 | Externa | Aporta un kubeconfig. Las comprobaciones de salud y el acceso al kubeconfig funcionan, y los comandos del ciclo de vida informan de que no se aplican. |
 
 El fork y la migración de clústeres se niegan a ejecutarse en una distribución que no puede incorporar su estado, con un error claro.

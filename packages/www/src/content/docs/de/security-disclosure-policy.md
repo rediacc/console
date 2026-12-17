@@ -8,8 +8,8 @@ tags:
 subcategory: foundations
 order: 9
 language: de
-sourceHash: "a05083f327bd078d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "4f917e9649036bb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc begrüßt Meldungen von Sicherheitslücken in seinen Produkten und Diensten. Diese Richtlinie legt fest, was zum Geltungsbereich gehört, wie man meldet und was ein Melder erwarten kann. Die maschinenlesbare Kontaktdatei liegt unter `/.well-known/security.txt` (RFC 9116).
@@ -18,7 +18,7 @@ Rediacc begrüßt Meldungen von Sicherheitslücken in seinen Produkten und Diens
 
 Im Geltungsbereich:
 
-- Die `rdc`-CLI und der Maschinen-Orchestrator `renet`.
+- Die `rdc`-CLI und der Rediacc-Agent auf dem Server.
 - Der Account-Server, sein Webportal und seine API.
 - Die Rediacc-Websites unter `rediacc.com` und `rediacc.cloud`.
 - Release-Artefakte: Binärdateien, Container-Images und Installationsprogramme.

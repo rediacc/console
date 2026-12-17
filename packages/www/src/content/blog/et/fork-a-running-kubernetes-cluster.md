@@ -1,84 +1,82 @@
 ---
 title: "Forgi töötav Kubernetes klaster koos andmetega"
-description: "Rediacc oskab nüüd forkida või teisaldada kogu töötava Kubernetes klastri koos andmetega teise masinasse või andmekeskusesse, lühikese ümberlülitusega. Mõõdetud numbrid on sees."
+description: "Kopeeri kogu töötav Kubernetes klaster koos andmetega proovijooksuks või teisalda see lühikese ümberlülitusega teise masinasse. Mõõdetud numbrid on sees."
 author: Rediacc
 publishedDate: 2026-07-07T00:00:00.000Z
+updatedDate: 2026-12-17
 category: announcement
 tags:
   - announcement
   - kubernetes
-  - ceph
-  - k3s
+  - migration
+  - disaster-recovery
 featured: true
 language: et
-sourceHash: "5c93cc464bff1b4e"
-sourceCommit: 93783ca630fde28333ebf98e04f8cd52136233ce
+audience: "Platvormimeeskonnad, kes käitavad Kubernetesel olekuga rakendusi ning vajavad realistlikke testkoopiaid või viisi klastreid teisaldada"
+readerProblem: "Uuenduse testimine või klastri teisaldamine tähendab selle taastamist varukoopiatest, mis võtab tunde ja jätab ikkagi elavad andmed välja."
+benefit: "Töötava klastri täielik koopia koos andmetega umbes 85 sekundiga ühel sõlmel, samal ajal kui algne klaster teenindab edasi."
+proofSource:
+  - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
+  - packages/www/src/content/docs/en/kubernetes.md
+  - packages/www/src/content/docs/en/kubernetes-clusters.md
+sourceHash: "a063893ce169022a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
 
 > Uuendatud 2026-12-13: numbrid on praeguse arhitektuuriga uuesti mõõdetud.
 
-> **Lühidalt.** Rediacc oskab nüüd forkida või teisaldada kogu töötava Kubernetes klastri koos andmetega teise masinasse või andmekeskusesse. Meie KVM-testlaboris kulus klastri forgil ühe sõlmega umbes 85 sekundit ja mitme sõlmega 125 kuni 161 sekundit ning algne klaster teenindas edasi: 4941 tervisekontrollist 4943-st said vastuse (99,96%). Migratsiooni ümberlülitus samas Cephis kestis 21,6 sekundit ehk otsast lõpuni arvestatuna 53 kuni 56 sekundit. See ei ole null seisakuga lahendus ja me ei hakka seda nii nimetama. See on lühike, mõõdetud ümberlülitus. Seda ei paku keegi teine.
+> **Lühidalt.** Platvormimeeskonnad, kes käitavad Kubernetesel olekuga rakendusi, saavad harva realistliku tootmiskoopia, millel testida, ja klastri teisaldamine tähendab tavaliselt pikka peatust ja taastamist. Rediacc forgib kogu töötava klastri koos andmetega ühel sõlmel umbes 85 sekundiga ning meie testlaboris vastas algne klaster kopeerimise ajal 4941 tervisekontrollile 4943-st (99,96%).
 
-## Ühe faili lugu seni
+## Probleem
 
-Rediacci keskne nipp on alati sama olnud. Kogu süsteem asub ühes failis: rakendused, andmebaasid ja seaded koos. Faili kopeerides saad teise süsteemi. Faili teisaldades kolib süsteem kaasa.
+Kubernetese uuendus, salvestuse muudatus või riskantne juurutus väärib proovijooksu päris süsteemil. Praktikas tehakse proov aga testklastris, mis on ammu lahku triivinud: teised andmed, teised köited, eelmise kvartali seaded. Varukoopiatest truu koopia ehitamine võtab tunde ja selleks ajaks, kui see üleval on, on see juba vananenud.
 
-Seni lõppes see lugu ühe masinaga. Hoidla oli Dockeri juurutus ühel hostil. Vertikaalne teisaldatavus, kui soovid.
+Klastri teisaldamine teise masinasse või andmekeskusesse näeb välja samamoodi. Tavaline tee on varundada, peatada, mujal taastada ja loota, et midagi maha ei jäänud.
 
-## Mis valmis sai
+## Mis muutub
 
-Täna toimib sama lugu ühe taseme võrra kõrgemal. Rediacc oskab klastrit hoida failide kogumina: sõlmede tõmmised ja iga püsiv andmemaht. Seega saab kogu töötava klastri forkida või teisaldada samamoodi, nagu üksikut hoidlat alati sai.
+- **Proovijooks päris klastril.** Üks käsk loob eraldi klastri samade rakenduste, seadete ja köidete andmetega ning algne töötab edasi.
+- **Teisaldamine lühikese, mõõdetud ümberlülitusega.** Töökoormused peatuvad korraks ja käivituvad sihtkohas uuesti koos oma andmetega.
+- **Sama mudel nagu üksiku rakenduse puhul.** Kubernetese rakendus on nimeruum klastri sees ja seda forgitakse nagu iga hoidlat. Klaster hoiab nimeruume; iga nimeruum on hoidla.
 
-Mõtteviis ei muutu. Kubernetese rakendus on lihtsalt nimeruum klastri sees. Seda forgitakse nagu iga hoidlat. Klaster on konteiner, nimeruum on hoidla.
+Ühe lausega: Rediacc hoiab klastri sõlmede kettaid ja iga püsivat köidet ühe komplektina, mida saab kopeerida või teisaldada. Mudelit kirjeldab [Kubernetese dokumentatsioon](/et/docs/kubernetes).
 
-## Peamine: kogu klastri forkimine või teisaldamine
+## Kuidas see välja näeb
 
 ```bash
-# Klooni kogu klaster koos selle hoidlate andmetega uude klastrisse
+# Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Teisalda kogu klaster koos selle hoidlate andmetega teise masinasse või andmekeskusesse
+# Move an entire cluster, including its repos' data, to another machine or datacenter
 rdc cluster migrate prod --to spare
 ```
 
-Ausad numbrid, mõõdetud otsast lõpuni KVM-testlaboris:
+See ei ole uus Kubernetes. Rediacc käitab meeskonna eest k3s-i või ühendub olemasoleva klastriga selle enda kubeconfigi kaudu ning manifestid jäävad muutmata. See töötab meeskonna enda KVM-hostidel või pilvedes nagu Linode privaatsete VLAN-idega, ja sõlmekogumid hoiavad salvestusmahukad ja arvutusmahukad sõlmed lahus, nii et kumbki pool skaleerub omaette.
 
-| Toiming | Mida see teeb | Mõõdetud |
+## Tõendid
+
+Mõõdetud otsast lõpuni meie KVM-testlaboris:
+
+| Toiming | Tulemus | Mõõdetud |
 |---|---|---|
-| Cephi grupi hetktõmmis | Klastri köidete copy-on-write hetktõmmis, algne jätkab teenindamist | 1,2 kuni 8,7 s |
-| Andmesalve fork | Andmesalve copy-on-write kloon | 0,3 kuni 10,5 s |
-| Terve klastri fork | Grupi hetktõmmis, forgile uus identiteet, algne jääb puutumata | ~85 s ühe sõlmega, 125 kuni 161 s mitme sõlmega |
-| Klastri migratsioon samas Cephis | Piiratud ümberkaardistus ilma ühegi baidi kopeerimiseta, seejärel taaskäivitus sihtkohas | 21,6 s ümberlülitus, 53 kuni 56 s otsast lõpuni |
+| Terve klastri fork, üks sõlm | Eraldi klaster oma identiteediga; algne teenindab edasi | ~85 s |
+| Terve klastri fork, mitu sõlme | Sama, mitme sõlme peal | 125 kuni 161 s |
+| Tervisekontrollid algsel klastril forkimise ajal | Vastatud | 4941 / 4943 (99,96%) |
+| Klastri teisaldamine teise masinasse samal Cephi salvestusel | Seisak orkestreerija arvestuses | 21,6 s |
+| Sama teisaldamine otsast lõpuni | Sisaldab köidete vabastamist lähtekohas | 53 kuni 56 s |
 
-Fork jätab algse töötama ja puutumata. Migratsioon kopeerib eelnevalt, kuni klaster jätkab teenindamist, seejärel peatub, saadab viimase erinevuse ja käivitub sihtkohas uuesti. Samas Cephis mõõdeti ümberlülituseks 21,6 sekundit nii, nagu orkestreerija seda loeb, ja 53 kuni 56 sekundit, kui aknasse arvestada ka köidete lahtiühendamine sõlmede poolel. Planeerimisel on ausam pikem number.
+Planeerida tasub pikema teisaldamisnumbriga.
 
-## Miks seda keegi teine ei paku
+Varundustööriistad nagu Velero ja Kasten K10 kopeerivad klastri ja taastavad selle mujal, mis tähendab peatamist ja taastamist. Cluster API `clusterctl move` kolib klastri definitsiooni, mitte selle andmeid. Ceph RBD peegeldamine kopeerib köiteid teise klastrisse avariitaasteks, mitte klastri teisaldamiseks. Klastri fork jätab algse töötama ja võtab andmed kaasa.
 
-Kontrollisime enne väite esitamist.
+## Piirid
 
-- Velero ja Kasten K10 varundavad klastri ja taastavad selle mujal. See on peatamine ja taastamine. Head tööriistad, aga teine ülesanne.
-- Cluster API käsk `clusterctl move` teisaldab klastri definitsiooni. Kuju liigub, andmed mitte.
-- Ceph RBD peegeldus replikeerib andmemahud asünkroonselt teise klastrisse. See on andmete avariitaaste, mitte klastri teisaldamine.
+- **Teisaldamisel on seisak.** Töökoormused käivituvad ümberlülituse ajal sihtkohas uuesti. See ei ole otsemigratsioon ja ülaltoodud seisak on päris.
+- **Koopiad on krahhikindlad.** Fork või teisaldus hoiab sama olekut nagu pärast voolukatkestust. Andmebaasid taastuvad nii, nagu pärast voolukatkestust, seega rakendus, mis vajab puhast seiskamist, tuleks enne peatada või lasta tal oma kirjutused kettale lükata.
+- **Labori numbrid on labori numbrid.** Teine riistvara ja teised klastrisuurused muudavad neid. Mõõtke meeskonna enda riistvaral, enne kui kellelegi akent lubate.
+- **Teisaldamine sama salvestuse piires on kiire juhtum.** 21,6 sekundi number kehtib teisaldamisel masinate vahel, mis jagavad sama Cephi salvestust.
 
-Ükski neist ei forgi töötavat klastrit koos andmetega. Selle lünga see väljalase täidabki.
+## Järgmine samm
 
-## Jäta oma Kubernetes alles
-
-See ei ole uus Kubernetes. Rediacc käitab sinu eest k3s-i või ühendub sinu olemasoleva klastriga sinu enda kubeconfigi kaudu. Andmemahud töötavad ceph-csi RBD peal. Sinu manifestid jäävad sinu omaks.
-
-Varustamine ei sõltu pakkujast. See töötab sinu enda KVM-hostidel või pilvedes nagu Linode koos privaatsete VLAN-idega. Sõlmegrupid eraldavad kettamahukad Ceph-sõlmed protsessorimahukatest Kubernetese sõlmedest, nii et kumbki pool skaleerub omaenda tingimustel.
-
-## Piirangud, otse öeldes
-
-Kolm asja tahame kirja panna.
-
-Migratsiooni ümberlülituse ajal käivituvad töökoormused sihtkohas uuesti. See ei ole live-migratsioon ja me ei müü seda sellena.
-
-Vaikimisi on järjepidevus krahhikindel: samasugune nagu voolukatkestuse korral. Rakendusekindlad koopiad on võimalikud, kui töökoormuse failisüsteemid kopeerimise ajaks külmutatakse.
-
-Ülaltoodud numbrid pärinevad meie KVM-testlaborist. Muu riistvara ja klastri suurus muudavad neid. Üldpilt kehtib, sest koopiad on copy-on-write, kuid iga meeskond peaks enne millegi lubamist mõõtma oma seadmetel.
-
-## Proovi ära
-
-Täielik juhend koos objektimudeli ja salvestusstruktuuriga on [Kubernetese dokumentatsioonis](/et/docs/kubernetes). Rediacci juba kasutavad meeskonnad saavad CLI uuendada ja alustada nimeruumi forgist. See on sama mõtteviis kõigil tasemetel.
+Täielik juhend on [Kubernetese dokumentatsioonis](/et/docs/kubernetes). Meeskonnad, kes juba Rediacci kasutavad, saavad CLI uuendada ja alustada nimeruumi forgist.

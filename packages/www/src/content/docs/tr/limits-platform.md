@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: tr
-sourceHash: "625953f7f6fd8c99"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1124f8ffe8c1acd4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Desteklenen Sistemler ve Kontrol Noktası Limitleri
@@ -26,9 +26,9 @@ Uzak makineler, aşağıdaki CI'da test edilmiş sistemlerden birini ve **6.1 ve
 | openSUSE Leap | 16.0 | 6.4+ |
 | Oracle Linux | 10 (UEK) | UEK 7+ |
 
-Çekirdek 6.1, büyük veri depoları için önemli olan BTRFS iyileştirmeleri getirir ve depoları ayıran ağ yalıtımı için gereklidir. Rocky Linux 10 ve RHEL 10, kendi çekirdekleri `btrfs` modülü olmadan geldiği için desteklenmez. Oracle Linux 10, Unbreakable Enterprise Kernel'i onu koruduğu için çalışır.
+Çekirdek 6.1, büyük veri depoları için önemli olan depolama iyileştirmeleri getirir ve depoları ayıran ağ yalıtımı için gereklidir. Rocky Linux 10 ve RHEL 10, kendi çekirdekleri Rediacc'ın ihtiyaç duyduğu bir depolama modülü olmadan geldiği için desteklenmez. Oracle Linux 10, Unbreakable Enterprise Kernel'i bu modülü içerdiği için çalışır.
 
-Beş sistemin hepsi BTRFS, cgroups v2 ve eBPF cgroup kancaları sağlar. Landlock gereklidir: sandbox denetimi kullanılabilir olduğunu bildirmediğinde Rediacc depo anahtarı kabuklarını ve aktarımları reddeder. Dört sistem Landlock'u varsayılan olarak etkinleştirir. Oracle Linux 10'da bunun önyükleme `lsm=` listesine eklenmesi gerekir. Bkz. [Gereksinimler](/en/docs/requirements).
+Beş sistemin hepsi, cgroups v2 dahil Rediacc'ın ihtiyaç duyduğu çekirdek özelliklerini sağlar. Landlock gereklidir: sandbox denetimi kullanılabilir olduğunu bildirmediğinde Rediacc depo anahtarı kabuklarını ve aktarımları reddeder. Dört sistem Landlock'u varsayılan olarak etkinleştirir. Oracle Linux 10'da bunun önyükleme `lsm=` listesine eklenmesi gerekir. Bkz. [Gereksinimler](/en/docs/requirements).
 
 ## Kontrol noktası ve geri yükleme limitleri
 

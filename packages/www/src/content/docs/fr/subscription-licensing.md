@@ -7,13 +7,13 @@ tags:
 subcategory: account
 order: 7
 language: fr
-sourceHash: "a4e208d74742c94e"
-sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
+sourceHash: "f148c0aa78b2e628"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Abonnement et licences
 
-Les licences déterminent combien de machines un abonnement couvre et si un dépôt peut être créé, redimensionné ou sauvegardé. Trois éléments coopèrent. Le serveur de comptes signe les licences et suit l'utilisation. `rdc` sur le poste de travail demande les licences et les installe sur les machines par SSH. Le Renet Agent de chaque machine valide localement la licence installée, sans appeler le serveur de comptes.
+Les licences déterminent combien de machines un abonnement couvre et si un dépôt peut être créé, redimensionné ou sauvegardé. Trois éléments coopèrent. Le serveur de comptes signe les licences et suit l'utilisation. `rdc` sur le poste de travail demande les licences et les installe sur les machines par SSH. L'agent Rediacc de chaque machine valide localement la licence installée, sans appeler le serveur de comptes.
 
 ## Deux types de limite
 
@@ -43,7 +43,7 @@ Une première opération sous licence qui ne trouve aucune licence lance un tran
 printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
-Définir `REDIACC_TOKEN` et `REDIACC_ACCOUNT_SERVER` dans l'environnement fonctionne aussi. Limitez le token aux opérations dont l'automatisation a besoin. Voir [rdc et renet](/fr/docs/rdc-vs-renet) pour la répartition entre le poste de travail et le serveur.
+Définir `REDIACC_TOKEN` et `REDIACC_ACCOUNT_SERVER` dans l'environnement fonctionne aussi. Limitez le token aux opérations dont l'automatisation a besoin. Voir [La CLI et l'agent serveur](/fr/docs/rdc-vs-renet) pour la répartition entre le poste de travail et le serveur.
 
 ## Essai et repli sur l'offre Gratuit
 

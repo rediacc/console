@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: ko
-sourceHash: "a2529e689af45c6a"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "a1ff1efe4a4013c1"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 건강보험 이동성 및 책임에 관한 법(HIPAA)은 적용 대상 기관과 그 비즈니스 어소시에이트가 보유한 환자 건강 정보(PHI)를 보호하기 위한 미국의 기준을 정합니다. 전문: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -22,8 +22,8 @@ Rediacc는 기술적 보호 조치를 제공합니다. HIPAA 준수에는 정책
 |-------------|-----------|--------------------|
 | 접근 통제 | 45 CFR 164.312(a) | SSH 키 인증, IP 바인딩이 있는 범위 지정 API 토큰, 리포지토리 간 격리. |
 | 감사 통제 | 45 CFR 164.312(b) | 감사 로그는 인증, API 토큰, 구성 저장소, 라이선스, 머신 작업을 다루며 사용자별, 팀별 검토와 JSON 내보내기를 지원합니다. |
-| 무결성 | 45 CFR 164.312(c) | 포크는 변경 전 원본 데이터의 사본을 유지합니다. `rdc repo admin validate`는 LUKS 컨테이너, 파일 시스템, 구성을 검사합니다. |
-| 암호화 | 45 CFR 164.312(a)(2)(iv) | 모든 리포지토리 볼륨에 LUKS2 암호화. 구성 저장소는 클라이언트에서 암호화됩니다. |
+| 무결성 | 45 CFR 164.312(c) | 포크는 변경 전 원본 데이터의 사본을 유지합니다. `rdc repo admin validate`는 암호화된 리포지토리와 그 파일 시스템, 구성을 검사합니다. |
+| 암호화 | 45 CFR 164.312(a)(2)(iv) | 모든 리포지토리는 자체 키로 저장 시 암호화됩니다. 구성 저장소는 클라이언트에서 암호화됩니다. |
 | 전송 보안 | 45 CFR 164.312(e) | 원격 작업은 SSH로 실행되며, 백업은 암호화된 볼륨을 전송합니다. |
 
 ## 관리적, 물리적 보호 조치

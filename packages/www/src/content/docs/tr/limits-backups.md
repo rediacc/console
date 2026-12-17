@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: tr
-sourceHash: "3e97bdee827dc681"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "9dd1faa85628468d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Yedek Limitleri ve Kotası
@@ -22,7 +22,7 @@ Yedekler eşzamanlılık kurallarıyla, saklama politikasıyla ve abonelik baş�
 |---|---|
 | Depo başına anlık görüntü | Depolama kotası dışında sınır yok. Her anlık görüntü bağımsız olarak geri yüklenir |
 | Bir deponun eşzamanlı anlık görüntüleri | 1. İkinci bir çalıştırma kuyruğa alınmaz, atlanır. Sonrasında yeniden çalıştırın |
-| Eşzamanlı soğuk anlık görüntüler | Veri deposu başına 1. İkinci bir `renet backup snapshot --cold` hemen reddedilir ve hiçbir şeyi durdurmaz |
+| Eşzamanlı soğuk anlık görüntüler | Veri deposu başına 1. İkinci bir `rdc backup snapshot --cold` hemen reddedilir ve hiçbir şeyi durdurmaz |
 | Yedekleme sıklığı | En az aralık yok. Yükleme hızını `rdc backup strategy set <name> --bwlimit "6M"` ile sınırlayın |
 | Makineler arası yedekleme | Desteklenir. Hedefin yeterli veri deposu alanına ihtiyacı vardır |
 

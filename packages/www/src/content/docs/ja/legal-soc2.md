@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ja
-sourceHash: "5a323eb500273464"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "4bcfe05f407bf004"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 SOC 2は、AICPAによる保証の枠組みです。監査人は、組織の管理策が、5つのトラストサービス規準（セキュリティ、可用性、処理の完全性、機密性、プライバシー）に照らして機能しているかを検証します。参照：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
@@ -19,7 +19,7 @@ Rediaccは、セルフホスト型のツールについてSOC 2レポートを�
 
 | 規準 | Rediaccの機能 |
 |----------|--------------------|
-| セキュリティ（CC6） | LUKS2による保存時の暗号化、マシンへのSSHキーアクセス、リポジトリごとに1つのDockerデーモンとネットワーク。認証情報は、運用担当者のローカルのconfigにとどまります。 |
+| セキュリティ（CC6） | リポジトリごとの保存時の暗号化、マシンへのSSHキーアクセス、リポジトリごとに1つのDockerデーモンとネットワーク。認証情報は、運用担当者のローカルのconfigにとどまります。 |
 | 可用性（A1） | `rdc repo push`と`rdc repo pull`による暗号化されたバックアップと、ロールバック用のフォーク。[バックアップ先](/ja/docs/backup-destinations)を参照してください。 |
 | 処理の完全性（PI1） | Rediaccfileの`up`と`down`のフックにより、デプロイを再現できます。`rdc repo admin validate`は、リポジトリの完全性を確認します。 |
 | 機密性（C1） | リポジトリごとの暗号化と分離。configストアはクライアント側で暗号化され、サーバーが保持するのは暗号文だけです。 |

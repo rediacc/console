@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: es
-sourceHash: "a02f38a2317760af"
-sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
+sourceHash: "6c3781a985d93570"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Esta ficha recoge lo que una entidad financiera sujeta al [Reglamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) suele copiar en su registro de información sobre un proveedor terceros de servicios de TIC (Reglamento de Ejecución (UE) 2024/2956, plantillas B_02.02, B_05.01 y B_05.02). Describe lo que Rediacc ofrece hoy. Lo que está previsto y aún no se ha publicado figura como previsto. La clasificación del servicio, la evaluación de su criticidad y el propio registro corresponden a la entidad financiera. Para la correspondencia normativa, consulta [NIS2 y DORA](/es/docs/legal-nis2-dora).
@@ -33,7 +33,7 @@ Esta ficha recoge lo que una entidad financiera sujeta al [Reglamento (UE) 2022/
 | Servicio | En qué consiste | Tipo de servicio en el registro |
 |---|---|---|
 | Servicio de cuentas alojado | El portal de cuentas y la API en `<region>.rediacc.cloud`: inicio de sesión, organizaciones, suscripciones, emisión de licencias, almacenamiento cifrado de la configuración, almacenamiento alojado de copias de seguridad y registros de incidentes. | S19, servicio alojado |
-| Software local | La CLI `rdc` y el componente de máquina `renet`, que la entidad financiera ejecuta en sus propias máquinas. Los datos de los repositorios permanecen en esas máquinas. | S13 (licencia de software) con S03 (gestión de proyectos y soporte de TIC) cuando se contrata soporte |
+| Software local | La CLI `rdc` y el agente de Rediacc en el servidor, que la entidad financiera ejecuta en sus propias máquinas. Los datos de los repositorios permanecen en esas máquinas. | S13 (licencia de software) con S03 (gestión de proyectos y soporte de TIC) cuando se contrata soporte |
 
 Las filas que corresponden dependen de lo que use la entidad financiera. Los tipos de registro son una correspondencia sugerida. La decisión final la toma la entidad con arreglo a las normas de su propio registro.
 

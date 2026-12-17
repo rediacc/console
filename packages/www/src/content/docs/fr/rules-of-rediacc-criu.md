@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: fr
-sourceHash: "74182c661afa2aca"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2ad4f41271fe5115"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Règles de la migration à chaud
@@ -39,7 +39,7 @@ Ne définissez pas les capacités CRIU à la main. `renet compose` ajoute le min
 
 `repo up` restaure automatiquement les données de point de contrôle lorsqu'elles existent. La restauration suit le `depends_on` de compose : les bases de données démarrent et deviennent saines d'abord, puis les conteneurs applicatifs étiquetés sont restaurés.
 
-Les processus restaurés qui détiennent les adresses de loopback du parent sont redirigés vers les adresses propres du fork : ils utilisent donc les données du fork et jamais celles du parent.
+Les processus restaurés qui détiennent les adresses du parent atteignent à la place les services propres du fork : ils utilisent donc les données du fork et jamais celles du parent.
 
 ## Écrire des applications qui survivent à une restauration
 

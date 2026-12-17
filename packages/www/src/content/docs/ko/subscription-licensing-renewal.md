@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: ko
-sourceHash: "035179eb3f99ad57"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "211091fb9ee3fb61"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 머신의 라이선스 갱신
@@ -19,7 +19,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 모든 라이선스에는 그것에 서명한 계정 서버의 주소가 기록됩니다. 머신은 설치된 라이선스를 그 서버에 제시하고, 서버는 자신의 서명을 검증한 뒤 새 유효 기간이 담긴 새 라이선스를 돌려줍니다. 머신은 이를 설치하고 다시 검증합니다. 계정 서버 두 곳을 쓰는 머신은 각각에 대해 갱신합니다. 갱신은 VM 마이그레이션 후 라이선스를 머신에 다시 묶는 역할도 합니다.
 
-예약된 백업은 모두 먼저 갱신을 시도합니다. 이 시도는 최선 노력이므로 거부, 네트워크 문제, 오래된 Renet Agent 때문에 백업 자체가 막히는 일은 없습니다. 머신에서 직접 갱신할 수도 있습니다.
+예약된 백업은 모두 먼저 갱신을 시도합니다. 이 시도는 최선 노력이므로 거부, 네트워크 문제, 오래된 Rediacc 에이전트 때문에 백업 자체가 막히는 일은 없습니다. 머신에서 직접 갱신할 수도 있습니다.
 
 ```bash
 sudo renet license renew

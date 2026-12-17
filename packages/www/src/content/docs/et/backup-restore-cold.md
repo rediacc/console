@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: et
-sourceHash: "5f1a4fc233271bc5"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "d92f7e2248e8f55a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Külmad hetktõmmised
@@ -27,10 +27,10 @@ Iga valitud hoidla puhul:
 1. Peata selle konteinerid Rediaccfile'i konksu `down()` kaudu.
 2. Tühjenda hoidla kettale.
 3. Kinnita, et konteinerid peatusid.
-4. Tee tõmmisest kirjutamisel kopeeriv reflink.
+4. Tee hoidlast hetkeline ajahetke koopia.
 5. Käivita konteinerid uuesti.
 
-Üleslaadimine algab alles siis, kui iga hoidla on taas töös. Katkestus on peatamine ja käivitamine ning see ei kasva hoidla suurusega, sest reflink on ainult metaandmed. Hoidlast, milles ei tööta ühtki konteinerit, tehakse hetktõmmis ilma katkestuseta.
+Üleslaadimine algab alles siis, kui iga hoidla on taas töös. Katkestus on peatamine ja käivitamine ning see ei kasva hoidla suurusega, sest koopia valmib sama hetkega olenemata suurusest. Hoidlast, milles ei tööta ühtki konteinerit, tehakse hetktõmmis ilma katkestuseta.
 
 Tüüpiline peatamine ja käivitamine hoidla kohta: 5-15 s väikese puhul, 20-45 s vahemäluga veebirakenduse puhul, 60-120 s andmebaasi koos järjekordade ja postiga puhul. Hoidlad käivituvad samaaegselt, seega sõltub käivituse seinakellaaeg hostist.
 

@@ -1,8 +1,9 @@
 ---
 title: "Kaug-MCP: agent, mis loeb ainult seda, mida tema inimene loeb"
-description: "Kaug-MCP töötab kolmel piirkondlikul Workeril. Grant kannab ühe konfi võtit ja oma inimese poliitikavõtmeid, mitte kunagi peavõtit, ning ükski token ei ela grantist kauem."
+description: "Anna AI agendile terminali asemel URL ja see tegutseb samade õigustega nagu inimene, kes selle lõi: üks konfiguratsioon, üks piirkond, lühiealised tokenid."
 author: Rediacc
 publishedDate: 2026-11-25
+updatedDate: 2026-12-17
 category: announcement
 tags:
   - mcp
@@ -11,56 +12,71 @@ tags:
   - policy
 featured: false
 language: et
-sourceHash: "ce8dbe4241a2d7ab"
-sourceCommit: "dda643f43f9dadc19e08a84858e87f115d428f85"
+audience: "Meeskonnad, kes tahavad, et AI agent haldaks nende servereid, andmata talle shelli või peamandaati"
+readerProblem: "Infrastruktuuriga ühendatud agent pärib tavaliselt palju rohkem ligipääsu, kui ülesanne vajab, ja lekkinud agendimandaat võib kõik avada."
+benefit: "Agent jõuab ühe konfiguratsioonini, oma looja õigustega ja mitte rohkemaga, ning lekkinud URL aegub iseenesest."
+proofSource:
+  - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
+  - packages/www/src/content/docs/en/ai-agents-safety.md
+  - packages/www/src/content/docs/en/security-model.md
+sourceHash: "a2f7c3dddedc7cd8"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
 ---
 
-> **Lühidalt.** Kaug-MCP annab tehisintellekti agendile terminali asemel URL-i. Disainiküsimus polnud kunagi see, kuidas agent ühendada, vaid see, mida ta pärast ühendamist näha tohib. Vastus: täpselt seda, mida näeb grandi loonud inimene, ja mitte midagi enamat.
+> **Lühidalt.** Meeskondade jaoks, kes tahavad, et AI agent nende serverites töötaks, on mure lihtne: mida agent pärast ühendamist näha ja muuta saab? Kaug-MCP-ga saab agent URL-i, mis ulatub ühe konfiguratsioonini, tegutseb selle looja õigustega ja hoiab tokeneid, mis kehtivad kõige rohkem 1 tunni.
 >
-> - Grant ulatub **ühe konfini** ja elab **ühes piirkonnas**.
-> - Tokenid kestavad kuni **1 tund** (juurdepääs) ja **30 päeva** (uuendus), ega kunagi kauem kui grant ise.
-> - Grant kannab ühe konfi sisuvõtit ja kahte **poliitika lugemisvõtit**, mitte kunagi konfihoidla peavõtit.
-> - Poliitikakirjete vorming muutus. Vanad lükatakse tagasi ja migratsiooniteed pole.
+> - Üks luba ulatub **ühe konfiguratsioonini** **ühes piirkonnas**.
+> - Ligipääsutokenid kehtivad kõige rohkem **1 tunni**, värskendustokenid kõige rohkem **30 päeva** ja kumbki ei ela loast kauem.
+> - Loa URL kehtib vaikimisi **7 päeva** ja kõige rohkem **30 päeva**.
 
-## URL, mitte sisselogimiskest
+## Probleem
 
-Kohalik MCP-server (`rdc mcp serve`) töötab agendi kõrval ja pärib selle masina juurdepääsu, kus ta jookseb. Kaugserver on teistsugune. Igas piirkonnas töötab üks MCP Worker aadressil `mcp.<region>.rediacc.cloud` ning iga agent ühendub ühe grandi URL-iga: `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Tööriistakutsed jooksevad organisatsiooni täitjal (executor), mitte arendaja sülearvutis.
+Infrastruktuuri haldav AI agent vajab mingit mandaati. Tavalised valikud on kehvad: shellikonto serveris või API-token, mille ulatus on palju laiem kui ülesanne. Mõlemal juhul saab agent lugeda seda, mida tema operaator ei kavatsenud kunagi jagada, ja kopeeritud mandaat töötab edasi, kuni keegi seda märkab.
 
-Interaktiivsed kliendid nagu claude.ai logivad sisse OAuth 2.1 ja PKCE abil. Peata agendid saadavad `rmcp_<grantId>.<secret>` kujulise bearer-tokeni. Mõlemad vormid tuvastavad granti, URL-is olev id ainult nimetab seda.
+Turvajuhi küsimus ei ole see, kuidas agent ühendub. See on, milleni agent pärast ühendamist ulatub ja mida leke maksma läheb.
 
-## Piir on grant ise
+## Mis muutub
 
-Grant on väike ja konkreetne objekt. Ta nimetab ühe konfi, aegumise ja ulatuse: kirjutuskaitse lipu, lubatud tööriistade nimekirja ning masinate ja hoidlate nimemustrid.
+Agent ühendub masina asemel URL-iga. Päringuid kannab MCP (Model Context Protocol, standardne viis, kuidas AI kliendid tööriistu kutsuvad) ja tööriistakutsed töötavad organisatsiooni täituril, mitte sülearvutis.
 
-Sellest vormist tulenevad kolm reeglit:
+- **Agenti hinnatakse tema inimese järgi.** Organisatsiooni poliitika, mida meeskonna poliitika kitsendab, seab lae. Agent tegutseb ainult seal, kus seda lubavad nii lagi kui ka inimese nõusolek. Ta ei saa poliitikat muuta, saladuste väärtusi lugeda ega oma luba laiendada.
+- **Ulatus on üks konfiguratsioon.** Kolme konfiguratsiooniga kasutaja loob kolm luba. Kutse, mis nimetab teist konfiguratsiooni, lükatakse tagasi enne, kui midagi käivitub.
+- **Ulatus on üks piirkond.** Luba elab piirkonnas, mis selle lõi. Päringule, mis jõuab teise piirkonda, vastatakse õige URL-iga ja seda edasi ei suunata.
+- **Ligipääs lõpeb graafiku järgi.** Tokenid aeguvad koos loaga, tühistatud luba peatub järgmisel tokeni värskendamisel ja värskendustokeni kahekordne esitamine tühistab loa.
 
-- **Üks konf.** `tools/call`, mis nimetab teist konfi, lükatakse tagasi koodiga `REDIACC_GRANT_SCOPE`, enne kui midagi jookseb. Kellel on kolm konfi, see volitab kolm granti.
-- **Üks piirkond.** Grandi id-d algavad piirkonnaga. Valele Workerile jõudnud päring saab HTTP 421 vastuse õige URL-iga ega edasta kunagi edasi.
-- **Üks eluiga.** Juurdepääsutoken kestab lühema ajani 1 tunni ja grandil järelejäänud aja vahel. Uuendustoken kestab lühema ajani 30 päeva ja grandil järelejäänud aja vahel. Iga uuendus vaatab grandi uuesti üle, nii et tühistatud grant lakkab töötamast järgmisel vahetusel. Uuendustokeni kaks korda esitamine tühistab grandi.
+Kuidas luba konfiguratsiooni võtmeid kaitseb, kirjeldab [turvamudel](/et/docs/security-model).
 
-Grandi URL kehtib vaikimisi 7 päeva, kõige rohkem 30.
+## Kuidas see välja näeb
 
-## Hinnatud nagu tema inimest
+1. Loo kontoportaalis luba ühe konfiguratsiooni jaoks. Vali aegumisaeg, kas ainult lugemiseks või mitte, lubatud tööriistad ning masinate ja hoidlate nimemustrid.
+2. Kleebi loa URL MCP klienti.
+3. Interaktiivsed kliendid nagu claude.ai logivad sisse OAuthiga. Liideseta agendid kasutavad loa kandjatokenit.
 
-Huvitav osa on võtmematerjal. Grant on jagatud saladus. Brauser loosib juhusliku väärtuse ja näitab seda ainult ühe korra. Kontoserver hoiab vaid sellest tuletatud sildi räsi ning täitja tuletab pesavõtme ainult nii kaua, kui tal on mõlemad pooled. Pesavõti avab konfi enda sisuvõtme, mitte kunagi organisatsiooni peavõtit.
+Kohalik server `rdc mcp serve` jääb kättesaadavaks agendile, mis töötab CLI kõrval. See töötab masina ligipääsuga, millel see käib, sama poliitikalae piires.
 
-Sama pesavõti avab ka kaks **poliitikavõtit**. Poliitika ehk konfikirje autoriseerimisreeglid elab nüüd omaette kirjes, mis on pitseeritud hoidlavõtmest ja kirje osutist tuletatud võtmega: hoidla, konf, tiim ja võtme põlvkond. Grant kannab oma tiimikonfi võtit ja organisatsioonitaseme konfi võtit. Need on kaks poliitikakirjet, mida tema inimene loeb, nii et täitja loeb samu kahte.
+Kui luba aegub või võti roteeritakse, ebaõnnestuvad agendi kutsed selge veateate ja uuesti autoriseerimise lingiga, nii et vananenud agent peatub, selle asemel et poolikult töötada.
 
-Tulemus: agenti hinnatakse nagu tema inimest. Lagi on organisatsiooni poliitika, mida tiimi poliitika kitsendab. Agent tegutseb ainult seal, kus nii inimese nõusolek kui see lagi seda lubavad. Ta ei saa poliitikat muuta, saladuste väärtusi lugeda ega oma granti laiendada. Võti, mille organisatsioon lukustab, ignoreeritakse tiimipoliitikas ning agent kohtab seda tulemust samamoodi nagu inimene.
+## Tõendid
 
-Iga võtme sidumisel osutiga on kõrvalmõju, mida tasub mainida. Ühe poliitikavõtme omanik avab selle osuti kirjed selle võtmepõlvkonna all ja ühegi teise omad mitte. Teise hoidla, konfi või tiimi jaoks esitatud või teise versiooni all uuesti mängitud blob ei läbi terviklikkussilti.
+Neid piiranguid jõustab teenus ja need on kirjas [kaug-MCP viites](/et/docs/ai-agents-mcp-remote):
 
-## Mis muutub olemasolevate seadistuste jaoks
+| Piirang | Väärtus |
+|---|---|
+| Konfiguratsioone loa kohta | 1 |
+| Piirkondi loa kohta | 1 |
+| Ligipääsutokeni eluiga | 1 tund või loa järelejäänud aeg, kumb on lühem |
+| Värskendustokeni eluiga | 30 päeva või loa järelejäänud aeg, kumb on lühem |
+| Loa eluiga | vaikimisi 7 päeva, kõige rohkem 30 päeva |
+| Kiirus | 60 kutset minutis, 5 korraga, loa kohta |
 
-- **Poliitikakirjed on versioon 2.** Versiooni 1 kirje, mis oli pitseeritud hoidlavõtmega endaga, ei avane. See on tahtlik puhas katkestus.
-- **Hostitud kirjutused alluvad samale poliitikale.** Hostitud täitja kaudu tehtud konfikirjutusi kontrollitakse enne salvestamist poliitika lae vastu.
-- **Kohalikud agendid säilitavad sama lae.** `REDIACC_ALLOW_CONFIG_EDIT` lubab agendil endiselt nimetatud osutite konfi muuta, kuid ainult poliitika lubatud piirides.
-- **Aegunud ja pööratud grandid ebaõnnestuvad selgelt.** `initialize` ja `tools/list` vastavad endiselt ning iga kutse tagastab `REDIACC_GRANT_EXPIRED`, `REDIACC_GRANT_REVOKED` või `REDIACC_KEY_ROTATED` koos `reauthUrl`-iga.
+## Piirid
 
-Iga grant lubab 60 kutset minutis ja 5 korraga pooleli.
+- **Lekkinud URL tegutseb oma inimesena.** Kuni see aegub või tühistatakse, saab see teha seda, mida selle looja sai teha selles ühes konfiguratsioonis. See ei ava ühtegi teist organisatsiooni konfiguratsiooni ega midagi väljaspool oma piirkonna täiturit.
+- **Tööriistade väljund jõuab mudelipakkujani.** Mida iganes agent loeb, läheb AI pakkujale, kelle kasutaja ühendab. Rediacc seda pakkujat ei vali.
+- **Enne seda väljalaset salvestatud poliitika lükatakse tagasi.** Omanik või administraator kirjutab selle uuesti. Majutatud täituri kaudu tehtud konfiguratsioonikirjutusi kontrollitakse enne salvestamist poliitikalae vastu.
+- **Kohalikel agentidel on sama lagi.** `REDIACC_ALLOW_CONFIG_EDIT` annab kohalikule agendile endiselt nõusoleku muuta konfiguratsioonis kirjeid, mida see nimetab, ja ainult selle piires, mida poliitika lubab.
 
-## Mida lekkinud URL annab
+## Järgmine samm
 
-Lekkinud URL tegutseb selle kasutajana tema ühel konfil, kuni see aegub või tühistatakse. See ei ava ühtegi teist organisatsiooni konfi ega midagi väljaspool oma piirkonna hostitud täitjat. Tööriistade väljund jõuab siiski mudelipakkujani, kelle kasutaja ühendab. Rediacc seda pakkujat ei vali.
-
-Seadistusjuhend on [MCP Server Setup](/et/docs/ai-agents-mcp) ja võtmete ülesehitus on [turvamudelis](/et/docs/security-model).
+Seadistamine võtab mõne minuti ja algab lehelt [MCP serveri seadistamine](/et/docs/ai-agents-mcp).

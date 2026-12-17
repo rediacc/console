@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: pt
-sourceHash: "cc72407f01ae06dd"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "349f06c21192b168"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 O Regulamento Geral sobre a Proteção de Dados (RGPD) rege a forma como os dados pessoais de indivíduos na UE são recolhidos, tratados e conservados. Texto integral: [Regulamento (UE) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +19,7 @@ O Rediacc é autoalojado, pelo que os dados dos repositórios ficam nas máquina
 
 | Artigo | Requisito | Capacidade do Rediacc |
 |---------|-------------|--------------------|
-| [Art. 5.º](https://gdpr-info.eu/art-5-gdpr/), princípios | Minimização, integridade, confidencialidade | Os forks são feitos na mesma máquina, sem transferência pela rede. Os repositórios são encriptados com LUKS2 em repouso. |
+| [Art. 5.º](https://gdpr-info.eu/art-5-gdpr/), princípios | Minimização, integridade, confidencialidade | Os forks são feitos na mesma máquina, sem transferência pela rede. Cada repositório é encriptado em repouso com a sua própria chave. |
 | [Art. 17.º](https://gdpr-info.eu/art-17-gdpr/), apagamento | Eliminar dados pessoais a pedido | O `rdc repo delete` remove um repositório e os seus dados da máquina. Consulte Apagamento abaixo para os backups. |
 | [Art. 25.º](https://gdpr-info.eu/art-25-gdpr/), desde a conceção | Privacidade por defeito | A encriptação está sempre ativa. Os repositórios estão isolados uns dos outros. O armazenamento de configuração é encriptado no cliente. |
 | [Art. 28.º](https://gdpr-info.eu/art-28-gdpr/), subcontratante | Tratamento por terceiros | Os dados dos repositórios não são enviados ao Rediacc. As operações de fork, clone e backup correm nas máquinas do cliente e nos destinos escolhidos. |

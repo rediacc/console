@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: et
-sourceHash: "e1f0ec68f91cc8e6"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "0c0d33206843b836"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Varukoopia allalaadimine
@@ -60,7 +60,7 @@ Tõmmis kirjutatakse aadressile `<dir>/<name>.<tag>.img`. Väljaspool Linuxit j�
 rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` saadab allalaaditud tõmmise masinasse ja registreerib selle uue hoidlana. Ülekanne jätkub pärast katkestust ning masin kontrollib sha256 ja LUKS-i päist enne tõmmise paigutamist. Olekufail tõmmise kõrval annab mandaadi või `--from-repo <name>` nimetab hoidla, mis seda teeb, kui fail on kadunud. Muud lipud: `--as <name>` nimetab hoidla, `--datastore <name>` valib andmehoidla, `--up` käivitab selle, `--bwlimit` ja `--retries` vastavad allalaadimisele ning `--skip-verify` jätab sha256 võrdluse vahele.
+`rdc backup upload` saadab allalaaditud tõmmise masinasse ja registreerib selle uue hoidlana. Ülekanne jätkub pärast katkestust ning masin kontrollib enne tõmmise paigutamist sha256 ja veendub, et tõmmis on kehtiv krüpteeritud hoidla. Olekufail tõmmise kõrval annab mandaadi või `--from-repo <name>` nimetab hoidla, mis seda teeb, kui fail on kadunud. Muud lipud: `--as <name>` nimetab hoidla, `--datastore <name>` valib andmehoidla, `--up` käivitab selle, `--bwlimit` ja `--retries` vastavad allalaadimisele ning `--skip-verify` jätab sha256 võrdluse vahele.
 
 ## Aegunud ülekande hetktõmmised
 

@@ -1,6 +1,6 @@
 ---
 title: Zaman Yolculuğu Kurtarma
-description: "Haftalar önce silinen verileri btrfs anlık görüntüleriyle kurtarın; normal yedeklemeleriniz o noktayı geçmiş olsa bile."
+description: "Haftalar önce silinen verileri depo anlık görüntülerinden kurtarın; normal yedeklemeler o noktayı geçmiş olsa bile."
 category: Use Cases
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: resilience
 order: 2
 language: tr
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "c4382bcb5c49ba21"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Başkaları Verilerini Sonsuza Kadar Kaybedince, Zamanda Geriye Yolculuk Yapabilirsiniz.**

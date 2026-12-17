@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: tr
-sourceHash: "aadc7f5875e60126"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f8ee1ecee4d4011b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes Platformu
@@ -18,10 +18,10 @@ Bu sayfa, bir Rediacc kümesinin iş yüklerinin altında sağladıklarını anl
 
 ## Depolama
 
-Kalıcı birimler ayrı copy-on-write birimleridir; böylece her depo diğerlerinden bağımsız fork'lanır. İki arka uç vardır:
+Her deponun kalıcı birimleri diğerlerinden bağımsız fork'lanır ve bir fork değişmeyen veriyi kaynağıyla paylaşır; bu yüzden saniyeler içinde hazır olur. İki arka uç vardır:
 
-- **Ceph.** Birimler Ceph blok imajlarıdır. Ceph havuzu Kubernetes'in dışında renet tarafından sağlanır ve her küme ile her fork yalıtım için kendi ad alanını alır. Ceph ayrıca düz Docker depolarını destekler ve bir küme fork'u Kubernetes'in altındaki imajları klonlar.
-- **Yerel.** Ceph olmadan her birim, makinenin veri deposunda küçük bir copy-on-write imaj dosyasıdır ve fork sırasında klonlanır.
+- **Ceph.** Birimler Ceph blok imajlarıdır. Rediacc, Ceph havuzunu Kubernetes'in dışında sağlar ve her küme ile her fork yalıtım için kendi ad alanını alır. Ceph ayrıca düz Docker depolarını destekler.
+- **Yerel.** Ceph olmadan her birim makinenin veri deposunda bulunur.
 
 Veri deposu komutları için bkz. [Sunucu Başvurusu](/en/docs/server-reference-storage).
 
@@ -29,7 +29,7 @@ Veri deposu komutları için bkz. [Sunucu Başvurusu](/en/docs/server-reference-
 
 | Dağıtım | Durum |
 |---|---|
-| k3s | Varsayılan, gömülü ve renet tarafından kurulur. Paketlenmiş Traefik'i ve yük dengeleyicisi, Rediacc vekil sunucusu lehine devre dışıdır. |
+| k3s | Varsayılan, gömülü ve Rediacc tarafından kurulur. Paketlenmiş Traefik'i ve yük dengeleyicisi, Rediacc vekil sunucusu lehine devre dışıdır. |
 | Harici | Bir kubeconfig getirin. Sağlık denetimleri ve kubeconfig erişimi çalışır, yaşam döngüsü komutları ise uygulanmadıklarını bildirir. |
 
 Küme fork'u ve taşıması, durumunu gömemeyen bir dağıtımda çalışmayı net bir hatayla reddeder.

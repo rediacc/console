@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: fr
-sourceHash: "5a7fac98a54d5c09"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0f19f84f0f72c466"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Nettoyage
@@ -74,7 +74,7 @@ Les ressources actives, les identifiants, le bloc de compte et les hôtes connus
 
 ## Migration : rattrapage du miroir d'état
 
-Le miroir derrière `--prune-unknown` est écrit au moment du fork et à chaque enregistrement de l'état d'un dépôt : un dépôt ancien jamais remonté n'en a donc pas. Le rattrapage est une tâche d'opérateur sur la machine, avec la commande `repository backfill-state-mirror` de renet et `--mark-as-fork <guid>,...`.
+Le miroir derrière `--prune-unknown` est écrit au moment du fork et à chaque enregistrement de l'état d'un dépôt : un dépôt ancien jamais remonté n'en a donc pas. Le rattrapage est une tâche d'opérateur sur la machine : `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Sécurité
 

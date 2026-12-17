@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: it
-sourceHash: "e1f0ec68f91cc8e6"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "0c0d33206843b836"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Download dei backup
@@ -60,7 +60,7 @@ L'immagine viene scritta in `<dir>/<name>.<tag>.img`. Fuori da Linux resta cifra
 rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` invia un'immagine scaricata a una macchina e la registra come nuovo repository. Il trasferimento riprende dopo un'interruzione, e la macchina controlla lo sha256 e l'intestazione LUKS prima di collocare l'immagine. Il file di stato accanto all'immagine fornisce la credenziale, oppure `--from-repo <name>` indica il repository che la fornisce se il file è andato perso. Altri flag: `--as <name>` assegna il nome al repository, `--datastore <name>` sceglie il datastore, `--up` lo avvia, `--bwlimit` e `--retries` corrispondono a quelli del download, e `--skip-verify` salta il confronto sha256.
+`rdc backup upload` invia un'immagine scaricata a una macchina e la registra come nuovo repository. Il trasferimento riprende dopo un'interruzione, e la macchina controlla lo sha256 e verifica che l'immagine sia un repository cifrato valido prima di collocarla. Il file di stato accanto all'immagine fornisce la credenziale, oppure `--from-repo <name>` indica il repository che la fornisce se il file è andato perso. Altri flag: `--as <name>` assegna il nome al repository, `--datastore <name>` sceglie il datastore, `--up` lo avvia, `--bwlimit` e `--retries` corrispondono a quelli del download, e `--skip-verify` salta il confronto sha256.
 
 ## Snapshot di trasferimento obsoleti
 

@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.2
 language: ja
-sourceHash: "ce73e7fb6eaf3c10"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "7716071c86ec060a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 公開トラフィックのセットアップ
@@ -50,7 +50,7 @@ rdc machine infra show server-1
 rdc machine infra push server-1
 ```
 
-プッシュは、対応するrenetバイナリをデプロイし、リバースプロキシとそのサービスを設定し、DNSトークンが設定されている場合は、マシンのCloudflareのDNSレコード（`server-1.example.com`と`*.server-1.example.com`）を作成します。ないレコードは作成され、アドレスが変わったレコードは更新され、正しいレコードはそのまま残されます。トークンがない場合、DNSは警告とともにスキップされます。
+プッシュは、対応するRediaccエージェントをデプロイし、リバースプロキシとそのサービスを設定し、DNSトークンが設定されている場合は、マシンのCloudflareのDNSレコード（`server-1.example.com`と`*.server-1.example.com`）を作成します。ないレコードは作成され、アドレスが変わったレコードは更新され、正しいレコードはそのまま残されます。トークンがない場合、DNSは警告とともにスキップされます。
 
 リポジトリごとのワイルドカードのレコードは、`rdc repo up`が作成します。
 

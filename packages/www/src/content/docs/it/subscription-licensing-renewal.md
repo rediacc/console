@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: it
-sourceHash: "035179eb3f99ad57"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "211091fb9ee3fb61"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Rinnovo della licenza sulle macchine
@@ -19,7 +19,7 @@ Un backup pianificato gira senza presidio e richiede una licenza non scaduta. La
 
 Ogni licenza registra l'indirizzo del server account che l'ha firmata. La macchina presenta la propria licenza installata a quel server, che verifica la propria firma e restituisce una licenza nuova con una nuova validità. La macchina la installa e la convalida di nuovo. Una macchina servita da due server account rinnova presso ciascuno. Il rinnovo riassocia inoltre la licenza alla macchina dopo la migrazione di una VM.
 
-Ogni backup pianificato prova prima un rinnovo. Il tentativo è al meglio, quindi un rifiuto, un problema di rete o un Renet Agent più vecchio non impedisce mai il backup stesso. Il rinnovo si può anche eseguire a mano sulla macchina:
+Ogni backup pianificato prova prima un rinnovo. Il tentativo è al meglio, quindi un rifiuto, un problema di rete o un agente Rediacc più vecchio non impedisce mai il backup stesso. Il rinnovo si può anche eseguire a mano sulla macchina:
 
 ```bash
 sudo renet license renew

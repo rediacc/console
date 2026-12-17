@@ -1,6 +1,6 @@
 ---
 title: "Ajastatud varukoopiad"
-description: "Määra nimega varundusstrateegiad, seo need masinatega, juuruta systemd taimeritena ning käivita, uuri või tühista varukoopiaid."
+description: "Määra nimega varundusstrateegiad, seo need masinatega, juuruta need masinas ajakavadena ning käivita, uuri või tühista varukoopiaid."
 category: "Guides"
 tags:
   - backup
@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: et
-sourceHash: "e5e57c07c3643517"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "424c7db8ece886f9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Ajastatud varukoopiad
 
-Strateegia on nimega ajakava koos varundusrežiimi, valikulise ribalaiuse piirangu, hoidlafiltrite ja säilituspoliitikaga. Strateegiad seotakse masinatega ning juurutamine muudab seotud strateegiad masinas systemd taimeriteks.
+Strateegia on nimega ajakava koos varundusrežiimi, valikulise ribalaiuse piirangu, hoidlafiltrite ja säilituspoliitikaga. Strateegiad seotakse masinatega ning juurutamine muudab seotud strateegiad masinas ajastatud taimeriteks.
 
 Levinud seadistus on tunnipõhine kuum strateegia kõigile hoidlatele pluss nädalapõhine külm hoidlatele, mis vajavad [rakendusega ühtlaseid hetktõmmiseid](/et/docs/backup-restore-cold). Jagatud lahtrid salvestatakse ühe korra.
 
@@ -48,7 +48,7 @@ Strateegiat, mis pole ühegi masinaga seotud, ei juurutata kunagi. Sidumine muud
 2. Eelvaade: `rdc backup schedule -m server-1 --dry-run`. See loetleb iga strateegia kui `created`, `updated`, `unchanged` või `removed`.
 3. Juuruta: `rdc backup schedule -m server-1`. Käivita uuesti pärast iga strateegia või sidumise muudatust.
 
-Juurutamine puudutab ainult üksusi, mille sisu muutus, seega kordus ei tee midagi. Kui muutuva strateegia varukoopia töötab, peatub juurutamine vihjega see tühistada või anda `--force`, mis rakendab muudatuse järgmisel taktil käivitust tapmata. `--reset-failed` kustutab systemd ebaõnnestunud oleku pärast edukat juurutamist ja on vaikimisi väljas, et varasemad tõrked jääksid hoiatussüsteemile nähtavaks.
+Juurutamine puudutab ainult ajakavasid, mille sisu muutus, seega kordus ei tee midagi. Kui muutuva strateegia varukoopia töötab, peatub juurutamine vihjega see tühistada või anda `--force`, mis rakendab muudatuse järgmisel taktil käivitust tapmata. `--reset-failed` kustutab pärast edukat juurutamist masina kirje varasematest ebaõnnestunud käivitustest ja on vaikimisi väljas, et varasemad tõrked jääksid hoiatussüsteemile nähtavaks.
 
 ## Käivitamine, uurimine ja tühistamine
 

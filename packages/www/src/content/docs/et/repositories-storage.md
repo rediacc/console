@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.1
 language: et
-sourceHash: "f00aa6984e9c35ef"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f0b2e9c3b093913b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hoidla salvestus ja suuruse määramine
 
-Hoidla suurus on maksimum, mitte eraldus: tõmmis on hõre fail, mis kasutab kogumi ruumi ainult kirjutatud andmete jaoks. Seda haldab kolm tööriista: suuruse muutmine maksimumi jaoks, trim vabanenud plokkide kogumisse tagasi andmiseks ja suuruspoliitika, mis teeb mõlemat automaatselt.
+Hoidla suurus on maksimum, mitte eraldus: hoidla kasutab andmehoidla ruumi ainult tegelikult kirjutatud andmete jaoks. Seda haldab kolm tööriista: suuruse muutmine maksimumi jaoks, trim vabanenud plokkide kogumisse tagasi andmiseks ja suuruspoliitika, mis teeb mõlemat automaatselt.
 
 ## Suuruse muutmine
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: es
-sourceHash: "5a7fac98a54d5c09"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0f19f84f0f72c466"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Limpieza
@@ -74,7 +74,7 @@ Los recursos activos, las credenciales, el bloque de cuenta y los hosts conocido
 
 ## Migración: relleno del espejo de estado
 
-El espejo en el que se apoya `--prune-unknown` se escribe al hacer un fork y en cada guardado del estado de un repositorio, así que un repositorio antiguo que nunca se ha vuelto a montar no lo tiene. Rellenarlo es una tarea del operador en la máquina, con el comando `repository backfill-state-mirror` de renet y `--mark-as-fork <guid>,...`.
+El espejo en el que se apoya `--prune-unknown` se escribe al hacer un fork y en cada guardado del estado de un repositorio, así que un repositorio antiguo que nunca se ha vuelto a montar no lo tiene. Rellenarlo es una tarea del operador en la máquina: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Seguridad
 

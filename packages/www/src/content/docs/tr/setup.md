@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: tr
-sourceHash: "e48efb31c3dc2ea7"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "cf6f7b06bc6e5393"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Makine Kurulumu
@@ -24,7 +24,7 @@ Yapılandırma, SSH ayarlarını, makineleri ve depo eşlemelerini tutan adland�
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-`--renet-path <path>`, renet ikili dosyasının uzak makinelerde nerede bulunacağını geçersiz kılar. Anahtarı sonradan değiştirmek için `rdc config ssh set --key <path>` çalıştırın.
+`--renet-path <path>`, Rediacc ajanının uzak makinelerde nerede bulunacağını geçersiz kılar. Anahtarı sonradan değiştirmek için `rdc config ssh set --key <path>` çalıştırın.
 
 ## Makine ekleme
 
@@ -46,7 +46,7 @@ Komut, sunucunun SSH ana makine anahtarlarını getirir. Bir sunucu yeniden kuru
 rdc machine setup server-1
 ```
 
-Komut, eşleşen renet ikili dosyasını, Docker'ı, containerd'yi ve cryptsetup'ı kurar, `rediacc` sistem kullanıcısını oluşturur ve şifreli depoları tutan veri deposunu hazırlar. Yeniden çalıştırmak güvenlidir.
+Komut, eşleşen Rediacc ajanını, Docker'ı, containerd'yi ve disk şifreleme araçlarını kurar, `rediacc` sistem kullanıcısını oluşturur ve şifreli depoları tutan veri deposunu hazırlar. Yeniden çalıştırmak güvenlidir.
 
 | Seçenek | Açıklama |
 |--------|-------------|

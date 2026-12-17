@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: de
-sourceHash: "e1f0ec68f91cc8e6"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "0c0d33206843b836"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Backup-Download
@@ -60,7 +60,7 @@ Das Image wird nach `<dir>/<name>.<tag>.img` geschrieben. Außerhalb von Linux b
 rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` sendet ein heruntergeladenes Image an eine Maschine und registriert es als neues Repository. Die Übertragung setzt nach einer Unterbrechung fort, und die Maschine prüft den sha256 und den LUKS-Header, bevor sie das Image ablegt. Die Zustandsdatei neben dem Image liefert das Credential, oder `--from-repo <name>` nennt das Repository, das es liefert, falls die Datei verloren ist. Weitere Flags: `--as <name>` benennt das Repository, `--datastore <name>` wählt den Datastore, `--up` startet es, `--bwlimit` und `--retries` entsprechen dem Download, und `--skip-verify` überspringt den sha256-Vergleich.
+`rdc backup upload` sendet ein heruntergeladenes Image an eine Maschine und registriert es als neues Repository. Die Übertragung setzt nach einer Unterbrechung fort, und die Maschine prüft den sha256 und bestätigt, dass das Image ein gültiges verschlüsseltes Repository ist, bevor sie es ablegt. Die Zustandsdatei neben dem Image liefert das Credential, oder `--from-repo <name>` nennt das Repository, das es liefert, falls die Datei verloren ist. Weitere Flags: `--as <name>` benennt das Repository, `--datastore <name>` wählt den Datastore, `--up` startet es, `--bwlimit` und `--retries` entsprechen dem Download, und `--skip-verify` überspringt den sha256-Vergleich.
 
 ## Veraltete Übertragungs-Snapshots
 

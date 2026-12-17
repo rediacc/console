@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 6
 language: ko
-sourceHash: "587c6fcd155b0c18"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "ada48290802138bd"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 PCI DSS v4.0.1은 카드 소지자 데이터를 저장, 처리, 전송하는 모든 조직에 적용됩니다. 참고: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/).
@@ -22,7 +22,7 @@ Rediacc는 인프라 도구이며 PCI 인증 서비스가 아닙니다. 리포�
 |-------------|--------------------|
 | Req 1, 네트워크 보안 통제 | 각 리포지토리는 자체 Docker 데몬과 네트워크에서 실행되며, 서로 다른 리포지토리의 컨테이너는 통신하지 않습니다. |
 | Req 2, 안전한 구성 | Rediaccfile 수명 주기 훅으로 구성을 재현할 수 있습니다. 암호화 자격 증명은 운영자가 생성합니다. |
-| Req 3, 저장된 계정 데이터 보호 | 모든 리포지토리 볼륨에 LUKS2 암호화. |
+| Req 3, 저장된 계정 데이터 보호 | 모든 리포지토리는 자체 키로 저장 시 암호화됩니다. |
 | Req 4, 전송 중 데이터 보호 | 원격 작업은 SSH로 실행되며, 백업은 암호화된 볼륨을 전송합니다. |
 | Req 6, 보안 개발 | 포크는 프로덕션에 연결되지 않은 테스트 환경을 제공합니다. 포크에도 프로덕션 데이터가 들어 있으므로 정제하거나 범위 안에 있는 것으로 취급하세요. |
 | Req 7, 접근 제한 | 리포지토리 하나에 대한 접근이 다른 리포지토리에 대한 접근을 부여하지 않습니다. SSH 키 인증. |

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: fr
-sourceHash: "e1f0ec68f91cc8e6"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "0c0d33206843b836"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Téléchargement de sauvegarde
@@ -60,7 +60,7 @@ L'image est écrite dans `<dir>/<name>.<tag>.img`. Hors de Linux, elle reste chi
 rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` envoie une image téléchargée vers une machine et l'enregistre comme un nouveau dépôt. Le transfert reprend après une interruption, et la machine vérifie le sha256 et l'en-tête LUKS avant de placer l'image. Le fichier d'état situé à côté de l'image fournit l'identifiant, ou `--from-repo <name>` désigne le dépôt qui le fournit lorsque le fichier est perdu. Autres options : `--as <name>` nomme le dépôt, `--datastore <name>` choisit le datastore, `--up` le démarre, `--bwlimit` et `--retries` correspondent au téléchargement, et `--skip-verify` saute la comparaison sha256.
+`rdc backup upload` envoie une image téléchargée vers une machine et l'enregistre comme un nouveau dépôt. Le transfert reprend après une interruption, et la machine vérifie le sha256 et confirme que l'image est un dépôt chiffré valide avant de la placer. Le fichier d'état situé à côté de l'image fournit l'identifiant, ou `--from-repo <name>` désigne le dépôt qui le fournit lorsque le fichier est perdu. Autres options : `--as <name>` nomme le dépôt, `--datastore <name>` choisit le datastore, `--up` le démarre, `--bwlimit` et `--retries` correspondent au téléchargement, et `--skip-verify` saute la comparaison sha256.
 
 ## Instantanés de transfert périmés
 

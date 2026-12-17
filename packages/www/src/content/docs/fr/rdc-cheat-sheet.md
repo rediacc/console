@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: fr
-sourceHash: "0860f65d8b07634d"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "050aa30f2802986a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Aide-mémoire de la CLI RDC
@@ -24,7 +24,7 @@ Les commandes qui reviennent à chaque déploiement, regroupées par tâche. Un 
 | `rdc repo up <repo>` | Monter et déployer un dépôt |
 | `rdc repo down <repo>` | Arrêter un dépôt ; `--unmount` le verrouille aussi |
 | `rdc repo list [-m <machine>]` | Lister les dépôts |
-| `rdc repo fork <repo> --tag <tag>` | Fork en copie sur écriture quasi instantané ; `--up` le démarre |
+| `rdc repo fork <repo> --tag <tag>` | Fork quasi instantané qui partage les données inchangées ; `--up` le démarre |
 | `rdc repo promote <repo>:<tag>` | Promouvoir un fork validé en production |
 | `rdc repo resize <repo> --size <size>` | Redimensionner un dépôt arrêté ; `repo expand` agrandit un dépôt en marche |
 | `rdc repo delete <repo>` | Supprimer un dépôt |

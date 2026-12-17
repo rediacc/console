@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9
 language: tr
-sourceHash: "6e2cc43802506a07"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a9d0d8c631051be2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # İzleme
@@ -21,7 +21,7 @@ CLI; bir makinenin, depolarının, konteynerlerinin ve servislerinin ve yerel or
 rdc machine health server-1
 ```
 
-Rapor; sistem kaynaklarını, konteynerleri, systemd servislerini, disk sağlığını, depo bağlamalarını ve kullanımını, yedekleri, lisansları, eski renet süreçlerini, depo sağlığını ve vekil sunucu sertifikalarını kapsar. Her bulgunun bir kodu, bir önem derecesi (`info`, `warning`, `error` veya `critical`), bir konusu ve bir ayrıntısı vardır. Güvenli bir düzeltmesi olan bulgular ayrıca bir `fix` taşır.
+Rapor; sistem kaynaklarını, konteynerleri, systemd servislerini, disk sağlığını, depo bağlamalarını ve kullanımını, yedekleri, lisansları, eski Rediacc ajanı süreçlerini, depo sağlığını ve vekil sunucu sertifikalarını kapsar. Her bulgunun bir kodu, bir önem derecesi (`info`, `warning`, `error` veya `critical`), bir konusu ve bir ayrıntısı vardır. Güvenli bir düzeltmesi olan bulgular ayrıca bir `fix` taşır.
 
 | Çıkış kodu | Anlamı |
 |---|---|
@@ -71,7 +71,7 @@ rdc repo health my-app@server-1
 rdc doctor
 ```
 
-`rdc doctor`, CLI'ı, Node.js'i, renet'i, Docker'ı, etkin yapılandırmayı, SSH anahtarını ve yerel sanal makine desteğini denetler. Her denetim OK, Warning veya Error bildirir ve çıkış kodu buna göre `0`, `1` veya `2`'dir. Bir şey başarısız olduğunda önce bunu çalıştırın.
+`rdc doctor`, CLI'ı, Node.js'i, Rediacc ajanını, Docker'ı, etkin yapılandırmayı, SSH anahtarını ve yerel sanal makine desteğini denetler. Her denetim OK, Warning veya Error bildirir ve çıkış kodu buna göre `0`, `1` veya `2`'dir. Bir şey başarısız olduğunda önce bunu çalıştırın.
 
 ## Dağıtımlar sırasında servis hazırlığı
 

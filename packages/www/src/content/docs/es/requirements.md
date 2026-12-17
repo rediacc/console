@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: es
-sourceHash: "b8b4753d2bab81c4"
-sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
+sourceHash: "73c335819c2ec181"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Requisitos
@@ -27,7 +27,7 @@ La estación de trabajo necesita también un par de claves SSH y acceso de red a
 
 ## Servidor
 
-El servidor ejecuta `renet` como root. Gestiona las imágenes de disco cifradas y un daemon de Docker aislado por repositorio. Para elegir entre los dos binarios, consulta [rdc frente a renet](/es/docs/rdc-vs-renet).
+El servidor ejecuta el agente de Rediacc como root. Mantiene cifrado cada repositorio y le da a cada uno su propio daemon de Docker aislado. Para saber qué herramienta se ejecuta dónde, consulta [La CLI y el agente de servidor](/es/docs/rdc-vs-renet).
 
 ### Sistemas operativos compatibles
 
@@ -41,9 +41,9 @@ Cinco distribuciones se prueban en cada pull request y son las únicas compatibl
 | openSUSE Leap | 16.0 | 6.4+ | AppArmor |
 | Oracle Linux | 10, con UEK | UEK | SELinux en modo enforcing |
 
-Otras distribuciones con systemd, Docker y cryptsetup pueden funcionar, pero pueden dejar de hacerlo al actualizar sin previo aviso.
+Otras distribuciones con systemd y Docker pueden funcionar, pero pueden dejar de hacerlo al actualizar sin previo aviso.
 
-El almacenamiento cifrado de Rediacc necesita el módulo de kernel `btrfs`. El kernel de serie de RHEL 10 se distribuye sin él, así que Rocky Linux 10, AlmaLinux 10 y RHEL 10 no pueden ser servidores. Oracle Linux 10 sí puede, porque su Unbreakable Enterprise Kernel (UEK) incluye btrfs.
+El almacenamiento cifrado de Rediacc necesita un módulo de almacenamiento del kernel que el kernel de serie de RHEL 10 no incluye, así que Rocky Linux 10, AlmaLinux 10 y RHEL 10 no pueden ser servidores. Oracle Linux 10 sí puede, porque su Unbreakable Enterprise Kernel (UEK) lo incluye.
 
 ### Oracle Linux 10: activar Landlock
 
@@ -66,11 +66,11 @@ La configuración no instala ninguna política de SELinux ni perfil de AppArmor 
 
 ### Lo que instala la configuración
 
-`rdc machine setup` instala Docker, containerd, cryptsetup y el binario `renet`. Ninguno necesita instalación manual. Con `--offline`, Docker y sus herramientas deben estar ya presentes.
+`rdc machine setup` instala Docker, containerd, las herramientas de cifrado de disco y el agente de Rediacc. Ninguno necesita instalación manual. Con `--offline`, Docker y sus herramientas deben estar ya presentes.
 
 **Más de una máquina.** Un servidor basta para empezar. Crecer más allá requiere hasta cuatro pasos, todos opcionales:
 
-1. **Un servidor.** `rdc machine setup` crea un datastore local, un sistema de archivos btrfs respaldado por un archivo en el propio disco del servidor. Consulta [Datastores](/es/docs/setup-datastore).
+1. **Un servidor.** `rdc machine setup` crea un datastore local en el propio disco del servidor. Consulta [Datastores](/es/docs/setup-datastore).
 2. **Varios servidores.** `rdc repo push <repo> --to <machine>` copia un repositorio a otro servidor, y `rdc repo migrate <repo> --to <machine>` lo traslada allí mientras sigue en ejecución. Consulta [Copias de máquina a máquina](/es/docs/backup-restore-machine-copy) y [Migrar un repositorio](/es/docs/repositories-migrate).
 3. **Almacenamiento compartido.** Un datastore en un clúster Ceph externo reparte sus datos entre muchos discos y máquinas. Una máquina lo tiene en cada momento, y `rdc datastore attach <datastore> --to <machine>` lo pasa a otra, de modo que el almacenamiento de una máquina averiada puede asumirse (`--force` aísla a un titular que no lo soltó limpiamente). Consulta [Usar Ceph para almacenamiento compartido](/es/docs/setup-datastore#usar-ceph-para-almacenamiento-compartido).
 4. **Clústeres.** `rdc cluster create` crea un clúster Kubernetes (k3s). Con sus volúmenes en Ceph, `rdc cluster fork` y `rdc cluster migrate` copian o trasladan un clúster en ejecución completo a otras máquinas sobre el mismo almacenamiento Ceph. Consulta [Kubernetes](/es/docs/kubernetes) y [Clústeres de Kubernetes](/es/docs/kubernetes-clusters).

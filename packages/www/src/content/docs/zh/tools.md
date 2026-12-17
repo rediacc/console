@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 9
 language: zh
-sourceHash: "8ac1a7987a44db74"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "bb3fdb758215a1a5"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 工具
@@ -104,6 +104,6 @@ rdc vscode connect my-app --browser
 ## 相关内容
 
 - [仓库](/zh/docs/repositories)
-- [rdc 与 renet](/zh/docs/rdc-vs-renet)
+- [CLI 与服务器代理](/zh/docs/rdc-vs-renet)
 - [速查表](/zh/docs/rdc-cheat-sheet)
 - [故障排除](/zh/docs/troubleshooting)

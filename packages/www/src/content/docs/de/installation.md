@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 1
 language: de
-sourceHash: "eb7deb7b51ab8f8d"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "0ec3bc74ac89589d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Installation
 
-`rdc` ist das einzige Werkzeug, das von Hand installiert wird, und es läuft auf der Workstation. Die Binärdatei für den Server, `renet`, wird von `rdc machine setup` hochgeladen. Wählen Sie unten eine Installationsmethode und prüfen Sie sie dann mit `rdc --version`.
+`rdc` ist das einzige Werkzeug, das von Hand installiert wird, und es läuft auf der Workstation. Den Rediacc-Agenten auf dem Server installiert `rdc machine setup`. Wählen Sie unten eine Installationsmethode und prüfen Sie sie dann mit `rdc --version`.
 
 ## Installationsskript
 
@@ -118,9 +118,9 @@ Eine CLI, die von einer Pull-Request-Vorschauseite installiert wurde, ist automa
 
 ## Updates der Remote-Binärdatei
 
-Befehle, die eine Maschine ändern, etwa Deployments, Backups und `rdc machine setup`, installieren zuvor das passende `renet` darauf. Ändert sich die Binärdatei, startet der Route-Server in ein bis zwei Sekunden neu. Routen werden weiter aus ihrer letzten Konfiguration bedient, bestehende Verbindungen sind nicht betroffen, und Anwendungs-Container bleiben unberührt. Reine Lesebefehle ersetzen die Binärdatei nie und geben eine Warnung aus, wenn die Versionen abweichen.
+Befehle, die eine Maschine ändern, etwa Deployments, Backups und `rdc machine setup`, installieren zuvor den passenden Rediacc-Agenten darauf. Das Update unterbricht den Datenverkehr nicht: Routen werden weiter aus ihrer letzten Konfiguration bedient, bestehende Verbindungen sind nicht betroffen, und Anwendungs-Container bleiben unberührt. Reine Lesebefehle ersetzen den Agenten nie und geben eine Warnung aus, wenn die Versionen abweichen.
 
-Den Neustart überspringen Sie mit `--skip-router-restart` oder `REDIACC_SKIP_ROUTER_RESTART=1`.
+Die Aktualisierung der Proxy-Routen nach einem Update überspringen Sie mit `--skip-router-restart` oder `REDIACC_SKIP_ROUTER_RESTART=1`.
 
 ## Verwandte Themen
 

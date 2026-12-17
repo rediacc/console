@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: pt
-sourceHash: "597336008fbf0cf9"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "155c44d3026e15c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Clusters Kubernetes
@@ -29,7 +29,7 @@ Um cluster é um conjunto com nome de pools de nós numa rede privada. É declar
 
    A especificação de um pool é `name:role:count[:size]`. As funções são `ceph`, `k8s-server`, `k8s-agent` e `hyperconverged`. Os nós hiperconvergentes executam armazenamento e Kubernetes em conjunto e são uma opção explícita, já que os dois competem pela memória.
 
-2. Aprovisione as máquinas, configure o renet em cada uma e instale os componentes, começando pelo Ceph:
+2. Aprovisione as máquinas, configure o agente Rediacc em cada uma e instale os componentes, começando pelo Ceph:
 
    ```bash
    rdc cluster create prod

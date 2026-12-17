@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: ko
-sourceHash: "bd6cf5ea3812b5fc"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f3e9734bfa9047cf"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub 운영
@@ -50,7 +50,7 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-매일 실행하려면 systemd 타이머(`OnCalendar=daily`, `Persistent=true`)로 예약하고, 그 서비스가 두 번째 명령을 실행하게 하세요.
+매일 실행하려면 cron 같은 호스트의 스케줄러로 두 번째 명령을 예약하세요.
 
 ## 사용자 환경 중지
 

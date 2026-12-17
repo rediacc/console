@@ -1,6 +1,6 @@
 ---
 title: "サーバーリファレンス：ストレージ"
-description: "サーバー上のデータストアのバックエンド：ローカルのBTRFSまたはCeph RBD、それぞれでのフォークの仕組み、クラスターノード向けのrenet kube。"
+description: "サーバー上のデータストアのバックエンド：ローカルのディスクまたはCeph、それぞれでのフォークのコスト、クラスターノード向けのデプロイコマンド。"
 category: "Concepts"
 tags:
   - operations
@@ -8,36 +8,38 @@ tags:
 subcategory: architecture
 order: 3.2
 language: ja
-sourceHash: "ea0b21e091249d17"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "1cfef41a38f86091"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # サーバーリファレンス：ストレージ
 
-データストアは、マシンのリポジトリを保持します。ローカル（マシンのディスク上のBTRFSファイルシステムで、既定）か、RBDイメージを通じた外部のCephクラスターのどちらかです。バックエンドは、データストアの初期化時に選びます。リポジトリのコマンドは、どちらでも同じように動作します。コマンドの概要は、[サーバーリファレンス：コマンド](/ja/docs/server-reference-commands)を参照してください。
+データストアは、マシンのリポジトリを保持します。ローカル（マシン自身のディスク上で、既定）か、外部のCephクラスターのどちらかです。バックエンドは、データストアの作成時に選びます。リポジトリのコマンドは、どちらでも同じように動作します。コマンドの概要は、[サーバーリファレンス：コマンド](/ja/docs/server-reference-commands)を参照してください。
 
 ## データストアを初期化する
 
 ```bash
 # Local backend (default)
-renet datastore init --size 50G
+rdc datastore create ds-server-1 -m server-1 --size 50G
 
-# Ceph backend: BTRFS on an RBD image from an external Ceph cluster
-renet datastore init --backend ceph --pool rbd --image {name} --cluster ceph
+# Ceph backend: the datastore lives on an image in an external Ceph cluster
+rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image {name} --size 50G
 ```
+
+オプションと、移動や廃止のコマンドは、[データストア](/ja/docs/setup-datastore)にあります。
 
 ## フォークの違い
 
-- **ローカル：** フォークは、リポジトリイメージのBTRFS reflinkです。
-- **Ceph：** フォークは、保護されてクローンされたRBDのスナップショットです。データストアのレベルでは、`renet datastore fork --parent {image} --tag {tag}`で作成します。
+- **ローカル：** 各リポジトリは、`rdc repo fork`で個別にフォークします。
+- **Ceph：** リポジトリは同じ方法でフォークでき、さらに`rdc datastore fork {datastore} --tag {tag}`でデータストア全体を一度にフォークすることもできます。
 
-どちらも、データのサイズにかかわらず、コピーオンライトで、一定の時間で完了します。モデルについては、[アーキテクチャ](/ja/docs/architecture)を参照してください。
+どちらでも、フォークは変更されていないデータを元と共有するため、サイズにかかわらず数秒で準備が整い、追加のディスクは変更した分だけ使います。モデルについては、[アーキテクチャ](/ja/docs/architecture)を参照してください。
 
-Cephバックエンドには、イメージごとの暗号化の層がないため、ノードのメモリは、Cephデーモンのチューニングに従います。2つ目のクライアントは、同じイメージを、ローカルのコピーオンライトのオーバーレイとともに読み取り専用でマップできるため、読み取りが中心のスケールアウトに向いています。
+Cephバックエンドでは、リポジトリごとの暗号化はなく、ノードのメモリはCephクラスター自身のチューニングに従います。2台目のマシンは同じデータストアを読み取り専用でアタッチできるため、読み取りが中心のスケールアウトに向いています。
 
 ## openSUSE LeapのCephパッケージ
 
-openSUSE Leap 16.0では、`renet ceph install`が、上流のOBSリポジトリから、固定された`ceph-common`と`cephadm`のビルドをインストールします。OBSは最新のビルドだけを保持するため、OBSが再ビルドすると、固定されたビルドは消えます。コピーからインストールするには、`/etc/rediacc/ceph-zypper-mirror`の1行目に、URLを1つ書きます。
+openSUSE Leap 16.0では、Rediaccが、上流のOBSリポジトリから、固定された`ceph-common`と`cephadm`のビルドをインストールします。OBSは最新のビルドだけを保持するため、OBSが再ビルドすると、固定されたビルドは消えます。コピーからインストールするには、`/etc/rediacc/ceph-zypper-mirror`の1行目に、URLを1つ書きます。
 
 ```bash
 echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-zypper-mirror

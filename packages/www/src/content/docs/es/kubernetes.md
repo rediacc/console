@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 6
 language: es
-sourceHash: "20ad6aa3bc16b585"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "38bb156159c7f48b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
 Los clústeres de Kubernetes siguen el mismo modelo que los repositorios de Docker. Un clúster es un conjunto con nombre de máquinas, un repositorio es un namespace dentro de él, y los forks copian los datos al instante. Un clúster en ejecución, datos incluidos, se puede bifurcar o mover a otra máquina o centro de datos con un corte breve. Las cargas de trabajo se reinician en el destino, así que se trata de un corte medido y no de cero tiempo de inactividad.
 
-El clúster ejecuta [k3s](https://k3s.io/), instalado y gestionado por renet.
+El clúster ejecuta [k3s](https://k3s.io/), instalado y gestionado por Rediacc.
 
 ## Conceptos
 
@@ -67,7 +67,7 @@ Un repositorio sin el entorno de ejecución del destino se rechaza tras la trans
 rdc repo fork shop --tag joseph
 ```
 
-Esto crea el namespace `shop-joseph` en el mismo clúster, clona todos los volúmenes con copy-on-write y despliega las cargas de trabajo. La URL del fork está activa de inmediato bajo el certificado comodín del original. Los forks siempre copian los datos y tardan segundos, sea cual sea el tamaño de los datos. Consulta [Redes](/es/docs/networking) para las URL.
+Esto crea el namespace `shop-joseph` en el mismo clúster, copia todos los volúmenes y despliega las cargas de trabajo. La URL del fork está activa de inmediato bajo el certificado comodín del original. Los forks siempre copian los datos y tardan segundos, sea cual sea el tamaño de los datos. Consulta [Redes](/es/docs/networking) para las URL.
 
 ## Hacer un fork de un clúster entero o moverlo
 

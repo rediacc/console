@@ -8,15 +8,15 @@ tags:
 subcategory: setup
 order: -1
 language: zh
-sourceHash: "4f2aa69d749ca293"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "4291ab1fa67d8839"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 快速开始
 
 Rediacc 在客户自己拥有的服务器上运行加密、隔离的容器环境。仓库是磁盘上的一个加密文件；挂载之后，它会变成一个文件夹，带有自己的 Docker 守护进程和应用数据。本页从一台全新的工作站出发，直到运行一个服务并为其创建分叉。
 
-这里涉及两个工具。`rdc` 是工作站上的 CLI。`renet` 运行在服务器上，由 `rdc machine setup` 安装，所以服务器上无需手动安装任何东西。
+这里涉及两个工具。`rdc` 是工作站上的 CLI。Rediacc 代理运行在服务器上，由 `rdc machine setup` 安装，所以服务器上无需手动安装任何东西。
 
 ## 安装 CLI
 
@@ -44,7 +44,7 @@ rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
 ```
 
-设置会扫描主机密钥、安装 renet 并创建加密的数据存储。各选项见[机器设置](/zh/docs/setup)。
+设置会扫描主机密钥、安装 Rediacc 代理并创建加密的数据存储。各选项见[机器设置](/zh/docs/setup)。
 
 ## 创建并启动仓库
 
@@ -88,7 +88,7 @@ rdc repo list -m my-server
 rdc repo delete my-app:experiment
 ```
 
-分叉是以固定时间创建的写时复制克隆，无论仓库多大都一样。它是测试迁移或升级的安全场所。删除分叉不会影响原仓库。
+分叉是一个隔离的副本，与原仓库共享未改动的数据，所以无论仓库多大，几秒内即可就绪。它是测试迁移或升级的安全场所。删除分叉不会影响原仓库。
 
 ## 备份与迁移
 

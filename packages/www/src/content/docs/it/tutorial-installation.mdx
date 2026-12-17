@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 1
 language: it
-sourceHash: "c64a66a4ac73c751"
-sourceCommit: "b3a23cc367115224b37a5eb572f3cd011a334a87"
+sourceHash: "55f71ffce84785cb"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,11 +48,11 @@ Esegui `rdc doctor` per controllare Node, SSH e le restanti dipendenze di `rdc` 
 
 ## Perché `rdc` si trova sul tuo laptop
 
-![rdc sul tuo laptop, renet sul server](/img/tutorials/tutorial-installation/slide-2.svg)
+![rdc sul tuo laptop, l'agente Rediacc sul server](/img/tutorials/tutorial-installation/slide-2.svg)
 
-`rdc` è la CLI sul tuo laptop. Il server esegue un componente separato chiamato `renet`, che `rdc` provisiona e gestisce via SSH. Non hai mai bisogno di connetterti via SSH a un server manualmente: `rdc` se ne occupa per te. Questo è il modello: uno strumento sulla tua macchina, niente da gestire direttamente sul server.
+`rdc` è la CLI sul tuo laptop. Il server esegue l'agente Rediacc, che `rdc` installa e gestisce via SSH. Non hai mai bisogno di connetterti via SSH a un server manualmente: `rdc` se ne occupa per te. Questo è il modello: uno strumento sulla tua macchina, niente da gestire direttamente sul server.
 
-Affronteremo la configurazione di renet nei prossimi due tutorial. È più complessa dell'installazione del CLI, ma la fai una sola volta per macchina.
+Affronteremo la configurazione del server nei prossimi due tutorial. È più complessa dell'installazione del CLI, ma la fai una sola volta per macchina.
 
 Ogni tutorial è autonomo: prepara la macchina, la configurazione e i repository che usa, e quello che un tutorial lascia non si trascina nel successivo.
 

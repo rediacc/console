@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ar
-sourceHash: "9d332f2d36253543"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f40d575c4e96116c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # الخدمات
@@ -53,9 +53,9 @@ down() {
 |---|---|
 | `REDIACC_WORKING_DIR` | مسار تركيب المستودع |
 | `REDIACC_REPOSITORY` | معرّف GUID للمستودع |
-| `REDIACC_NETWORK_ID` | معرّف الشبكة |
+| `REDIACC_NETWORK_ID` | معرّف البيئة المعزولة للمستودع |
 | `DOCKER_HOST` | خدمة Docker الخاصة بالمستودع |
-| `{SERVICE}_IP` | عنوان loopback لكل خدمة، مثل `POSTGRES_IP` |
+| `{SERVICE}_IP` | عنوان كل خدمة، مثل `POSTGRES_IP` |
 
 الصحة والإصلاح والمهل وسلوك الإيقاف في [دورة حياة Rediaccfile](/ar/docs/services-lifecycle).
 
@@ -73,7 +73,7 @@ rdc repo down my-app
 | `--no-start` | `up` | يركّب ويجهّز دون تنفيذ `up()` |
 | `--no-wait` | `up` | يعود بعد أن تبدأ الحاويات. وتنتهي فحوص الصحة في الخلفية |
 | `--unmount` | `down` | يوقف خدمة Docker ويلغي تركيب المستودع أيضاً |
-| `--skip-router-restart` | كلاهما | لا يعيد تشغيل خادم التوجيه |
+| `--skip-router-restart` | كلاهما | لا يحدّث مسارات الوكيل العكسي |
 
 بعد `up()`، تُفحص كل خدمة HTTP إلى أن تقبل الاتصالات، فلا يصطدم أول طلب بخطأ 502 من الوكيل. يتوقف الفحص بعد 15 ثانية، ويتخطاه `--no-wait`.
 
@@ -101,4 +101,4 @@ rdc repo down --all -m server-1
 - [الصلاحيات والقدرات](/ar/docs/services-privileges)
 - [شبكات الخدمات](/ar/docs/services-networking)
 - [التشغيل التلقائي عند الإقلاع](/ar/docs/services-autostart)
-- [الشبكات](/ar/docs/networking) و[rdc مقابل renet](/ar/docs/rdc-vs-renet)
+- [الشبكات](/ar/docs/networking) و[واجهة سطر الأوامر ووكيل الخادم](/ar/docs/rdc-vs-renet)

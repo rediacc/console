@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: pt
-sourceHash: "aadc7f5875e60126"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f8ee1ecee4d4011b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Plataforma Kubernetes
@@ -18,10 +18,10 @@ Esta página descreve o que um cluster do Rediacc oferece por baixo das cargas d
 
 ## Armazenamento
 
-Os volumes persistentes são unidades copy-on-write separadas, pelo que cada repositório faz fork independentemente dos outros. Existem dois backends:
+Os volumes persistentes de cada repositório fazem fork independentemente dos dos outros, e um fork partilha com a origem os dados não alterados, pelo que fica pronto em segundos. Existem dois backends:
 
-- **Ceph.** Os volumes são imagens de blocos Ceph. O pool Ceph é aprovisionado pelo renet fora do Kubernetes, e cada cluster e cada fork tem o seu próprio namespace para isolamento. O Ceph suporta também os repositórios Docker simples, e um fork de cluster clona as imagens por baixo do Kubernetes.
-- **Local.** Sem Ceph, cada volume é um pequeno ficheiro de imagem copy-on-write no datastore da máquina, clonado no fork.
+- **Ceph.** Os volumes são imagens de blocos Ceph. O Rediacc aprovisiona o pool Ceph fora do Kubernetes, e cada cluster e cada fork tem o seu próprio namespace para isolamento. O Ceph suporta também os repositórios Docker simples.
+- **Local.** Sem Ceph, cada volume fica no datastore da máquina.
 
 Consulte [Referência do Servidor](/pt/docs/server-reference-storage) para os comandos do datastore.
 
@@ -29,7 +29,7 @@ Consulte [Referência do Servidor](/pt/docs/server-reference-storage) para os co
 
 | Distribuição | Estado |
 |---|---|
-| k3s | Predefinida, incorporada e instalada pelo renet. O Traefik e o balanceador de carga que inclui estão desativados em favor do proxy do Rediacc. |
+| k3s | Predefinida, incorporada e instalada pelo Rediacc. O Traefik e o balanceador de carga que inclui estão desativados em favor do proxy do Rediacc. |
 | Externa | Traga um kubeconfig. As verificações de saúde e o acesso ao kubeconfig funcionam, e os comandos de ciclo de vida indicam que não se aplicam. |
 
 O fork e a migração de clusters recusam-se a correr numa distribuição que não consiga incorporar o seu estado, com um erro claro.

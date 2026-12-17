@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: zh
-sourceHash: "d4e7987279ca0731"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "ca091fde68276390"
+sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 ---
 
 两个 MCP 服务器的工具都来自同一个注册表。远程服务器提供除仅限本地之外的所有工具，本地服务器则提供全部工具。破坏性工具会更改或删除数据，对于 grand 仓库，会先请求人工确认。只读授权会完全隐藏破坏性工具。
@@ -36,25 +36,25 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `backup_immutability_show` | 否 | 显示当前生效的延迟删除窗口。 |
 | `backup_list` | 否 | 列出机器上的备份产物。 |
 | `backup_manifests` | 否 | 列出服务器上记录的备份快照清单。 |
-| `backup_reconcile` | 是 | 将仓库的已存储字节账本重置为存储实际持有的数据量（绝不删除任何数据块）。 |
-| `backup_repair` | 是 | 从本机的锚点重新上传存储丢失或保存有误的数据块。 |
+| `backup_reconcile` | 是 | 将仓库的已存储字节账本重置为存储所持有的数据量（绝不删除备份数据）。 |
+| `backup_repair` | 是 | 从本机的副本重新上传存储丢失或保存有误的备份数据。 |
 | `backup_restore` | 是 | 将备份产物转换为可用的仓库。 |
 | `backup_retention` | 否 | 显示服务器正在执行的快照保留策略。 |
 | `backup_retention_preview` | 否 | 显示下一次清理会删除哪些快照，以及能释放多少空间。 |
 | `backup_run` | 否 | 立即运行一次备份。 |
-| `backup_snapshot` | 否 | 上传数据块存储的快照：先上传完整清单，再上传变化的单元。 |
+| `backup_snapshot` | 否 | 上传备份快照：首次上传全部内容，之后只上传发生变化的部分。 |
 | `backup_status` | 否 | 显示远程机器上的备份状态和定时器状态。 |
 | `backup_strategy_list` | 否 | 列出所有备份策略。 |
 | `backup_strategy_show` | 否 | 显示备份策略的详细信息。 |
 | `backup_toc-key_sync` | 是 | 将仓库的列表密钥安装到其所在机器上，或替换为不同的密钥。 |
 | `backup_undelete` | 否 | 在延迟删除快照生效之前取消删除。 |
 | `backup_usage` | 否 | 显示备份存储配额、已存储字节数以及每个仓库的用量。 |
-| `backup_verify` | 否 | 对照数据块存储，验证仓库的备份锚点。 |
+| `backup_verify` | 否 | 对照备份存储，验证仓库的备份锚点。 |
 | `cluster_snapshot_list` | 否 | 列出集群的分组快照。 |
 | `cluster_status` | 否 | 列出所有集群；传入集群名称则显示该集群的完整配置。 |
 | `config_access_list` | 否 | 列出配置的访问密钥。 |
 | `config_prune` | 是 | 清理本地配置文件 `~/.config/rediacc/<config>.json` 中的冗余内容。 |
-| `config_reconcile` | 否 | 根据机器的实际状态重建本地状态存储（renet list all）。 |
+| `config_reconcile` | 否 | 根据机器报告的信息重建本地状态存储。 |
 | `config_show` | 否 | 显示当前配置的详细信息。 |
 | `datastore_list` | 否 | 列出命名的数据存储、它们挂载的位置以及所存内容。 |
 | `datastore_snapshot_list` | 否 | 列出数据存储的快照。 |
@@ -86,25 +86,25 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `machine_prune` | 是 | 从机器上移除孤立的数据存储资源和过期快照。 |
 | `machine_remove` | 是 | 将机器从配置中移除。 |
 | `machine_repos` | 否 | 列出机器上已部署的仓库。 |
-| `machine_restart-services` | 是 | 将仍在运行已被替换的二进制文件的 renet 守护进程逐个单元切换到已安装的版本，并在处理下一个之前确认每个都已在新二进制文件上处于活动状态。 |
+| `machine_restart-services` | 是 | 逐个重启机器上仍在运行已被替换版本的 Rediacc 服务，并在处理下一个之前确认每个都已运行新版本。 |
 | `machine_scan-keys` | 否 | 将机器的 SSH 主机密钥记录到本地配置。 |
-| `machine_services` | 否 | 列出机器上由 Rediacc 管理的 systemd 服务（名称、状态、子状态、重启次数、内存、解析为名称的仓库，原始值在 repository_guid 中）。 |
-| `machine_setup` | 否 | 完成机器的接入：安装 renet，并将其准备好用于托管仓库。 |
+| `machine_services` | 否 | 列出机器上由 Rediacc 管理的服务（名称、状态、子状态、重启次数、内存、解析为名称的仓库，原始值在 repository_guid 中）。 |
+| `machine_setup` | 否 | 完成机器的接入：安装 Rediacc 服务器代理，并将其准备好用于托管仓库。 |
 | `machine_status` | 否 | 获取机器的连接详情（IP、用户、端口、数据存储）、系统信息、容器（仓库解析为名称，原始值在 repository_guid 中，域名，autoRoute）、服务（仓库解析为名称）、仓库（由 GUID 解析出的名称，原始值在 guid 中）以及资源用量。 |
 | `provider_add` | 否 | 添加云服务提供商。 |
 | `provider_list` | 否 | 列出已配置的、用于机器供应的云服务提供商。 |
 | `provider_remove` | 是 | 移除云服务提供商配置。 |
 | `repo_admin_fsck` | 否 | 对照机器上实际存在的对象，校验配置中的引用（分支/HEAD），并报告悬空引用和孤立提交。 |
 | `repo_cat` | 否 | 将仓库中某个文件的一段有限范围读取到 stdout（诊断信息输出到 stderr）。 |
-| `repo_checkout` | 是 | 通过 reflink 将不可变提交（或分支末端）克隆为新的可写工作分叉，并让 HEAD 指向它。 |
+| `repo_checkout` | 是 | 将不可变提交（或分支末端）即时克隆为新的可写工作分叉，并让 HEAD 指向它。 |
 | `repo_commit` | 是 | 将已挂载的工作分叉冻结为新的不可变提交（类似 git）。 |
 | `repo_create` | 是 | 创建新仓库。 |
 | `repo_delete` | 是 | 删除仓库及其数据。 |
-| `repo_diff` | 否 | 在两个写时复制的分叉仓库之间，输出 git 风格的文件级差异。 |
+| `repo_diff` | 否 | 在两个分叉仓库之间，输出 git 风格的文件级差异。 |
 | `repo_down` | 是 | 停止仓库的 Docker 容器（运行 Rediaccfile 的 down）。 |
 | `repo_exec` | 是 | 在仓库容器内运行命令。 |
 | `repo_flows` | 否 | 列出某个仓库在指定时间窗口内记录的网络流：时间、进程、目的地、出站和入站字节数，以及已知时目的地的 ASN 和国家或地区。 |
-| `repo_fork` | 是 | 为仓库创建一个近乎瞬时的 CoW 分叉，使用全新的 GUID 和 networkId（完全独立的副本）。 |
+| `repo_fork` | 是 | 为仓库创建一个近乎瞬时的分叉，使用全新的 GUID 和独立的网络（完全独立的副本）。 |
 | `repo_gc` | 是 | 基于可达性的垃圾回收：删除机器上任何分支/HEAD 都无法到达的不可变提交对象。 |
 | `repo_health` | 否 | 运行仓库 Rediaccfile 的 health() 检查，并以 0（正常）、1（警告）或 2（错误）退出。 |
 | `repo_list` | 否 | 列出机器上的仓库。 |
@@ -122,7 +122,7 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `repo_secret_list` | 否 | 列出密钥的键名和模式（绝不显示值，也不显示摘要）。 |
 | `repo_status` | 否 | 获取仓库状态（挂载状态、Docker 守护进程是否运行、容器数量、磁盘用量）。 |
 | `repo_trim` | 否 | 从已挂载的仓库回收数据存储池空间（在线进行，零停机）。 |
-| `repo_up` | 是 | 部署或更新仓库（通过 renet compose 运行 Rediaccfile 的 up，并启动容器）。 |
+| `repo_up` | 是 | 部署或更新仓库（运行 Rediaccfile 的 up() 步骤，并启动容器）。 |
 
 <!-- <<< translated-table -->
 

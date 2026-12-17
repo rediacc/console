@@ -1,6 +1,6 @@
 ---
 title: "rdc repo diff"
-description: "Mostra un diff a livello di file in stile Git tra due repository clonati copy-on-write, senza montare né percorrere a mano entrambi gli alberi."
+description: "Mostra un diff a livello di file in stile Git tra due repository clonati, senza montare né percorrere a mano entrambi gli alberi."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 40
 language: it
-sourceHash: "e9e14218b4e35ca9"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "32fe1604fed68367"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # rdc repo diff
 
-`rdc repo diff` elenca i file cambiati tra due repository correlati: un fork e il suo genitore, oppure due repository qualsiasi che condividono un antenato copy-on-write. Il comando è di sola lettura. Gira sulla macchina e il suo costo segue il numero di blocchi modificati e non la dimensione del repository, quindi un repository da 1 GB e uno da 100 GB con le stesse modifiche richiedono lo stesso tempo.
+`rdc repo diff` elenca i file cambiati tra due repository correlati: un fork e il suo genitore, oppure due repository qualsiasi clonati da un antenato comune. Il comando è di sola lettura. Gira sulla macchina e il suo costo segue la quantità di dati modificati e non la dimensione del repository, quindi un repository da 1 GB e uno da 100 GB con le stesse modifiche richiedono lo stesso tempo.
 
 ## Quando usarlo
 
@@ -22,7 +22,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 - Dopo un ripristino, confermare che sia tornato l'insieme di file atteso e che nient'altro sia cambiato.
 - Ispezionare la divergenza accumulata da un fork di lunga durata.
 
-Entrambi i lati devono condividere un antenato copy-on-write, quindi repository non correlati non si possono confrontare.
+Entrambi i lati devono condividere un antenato di fork, quindi repository non correlati non si possono confrontare.
 
 ## Eseguire un diff
 

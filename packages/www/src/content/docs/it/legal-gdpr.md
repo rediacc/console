@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: it
-sourceHash: "cc72407f01ae06dd"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "349f06c21192b168"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Il Regolamento generale sulla protezione dei dati (GDPR) disciplina come vengono raccolti, trattati e conservati i dati personali delle persone nell'UE. Testo integrale: [Regolamento (UE) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +19,7 @@ Rediacc è self-hosted, quindi i dati dei repository restano sulle macchine del 
 
 | Articolo | Requisito | Funzionalità di Rediacc |
 |---------|-------------|--------------------|
-| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principi | Minimizzazione, integrità, riservatezza | Un fork viene creato sulla stessa macchina senza trasferimento di rete. Ogni repository è cifrato a riposo con LUKS2. |
+| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principi | Minimizzazione, integrità, riservatezza | Un fork viene creato sulla stessa macchina senza trasferimento di rete. Ogni repository è cifrato a riposo con una propria chiave. |
 | [Art. 17](https://gdpr-info.eu/art-17-gdpr/), cancellazione | Eliminare i dati personali su richiesta | `rdc repo delete` rimuove un repository e i suoi dati dalla macchina. Per i backup vedi Cancellazione qui sotto. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), by design | Privacy per impostazione predefinita | La cifratura è sempre attiva. Ogni repository è isolato dagli altri. L'archivio di configurazione è cifrato sul client. |
 | [Art. 28](https://gdpr-info.eu/art-28-gdpr/), responsabile del trattamento | Trattamento da parte di terzi | Nessun dato dei repository viene inviato a Rediacc. Le operazioni di fork, clone e backup girano sulle macchine del cliente e sulle destinazioni da lui scelte. |

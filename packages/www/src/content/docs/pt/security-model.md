@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: pt
-sourceHash: "935e08f8b95bfc5d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "638ac64c9e89f4d0"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Modelo de segurança
@@ -18,7 +18,7 @@ Esta página indica o que o armazenamento de configuração protege, que chave a
 
 ## A regra
 
-Uma chave da organização (a CEK) encripta as configurações de todas as equipas. O servidor guarda apenas texto cifrado. Nunca tem a CEK, o segredo de desbloqueio de um membro nem a chave privada de um membro, pelo que não consegue desencriptar uma configuração.
+Uma chave da organização encripta as configurações de todas as equipas. O servidor guarda apenas texto cifrado. Nunca tem a chave da organização, o segredo de desbloqueio de um membro nem a chave privada de um membro, pelo que não consegue desencriptar uma configuração.
 
 ## Quem pode ver o quê
 
@@ -30,7 +30,7 @@ Uma chave da organização (a CEK) encripta as configurações de todas as equip
 |---|---|---|
 | Apenas uma cópia da base de dados | Não | Os dados da configuração não ficam na base de dados |
 | A base de dados e o armazenamento de objetos | Não | As camadas do próprio servidor não bastam sem a chave de desbloqueio de um membro |
-| Um comprometimento total do servidor | Não | Nenhuma CEK, segredo de desbloqueio ou chave privada está no servidor |
+| Um comprometimento total do servidor | Não | Nenhuma chave da organização, segredo de desbloqueio ou chave privada está no servidor |
 | O dispositivo de um membro removido | O que já foi obtido | A mudança de chave seguinte não lhe dá nada |
 | Um URL de agente divulgado | Uma configuração, como esse utilizador | Consulte [Modelo de segurança: agentes e política](/pt/docs/security-model-agents) |
 
@@ -40,8 +40,8 @@ O servidor continua a ver metadados (ids de configurações, equipas, versões, 
 
 ![Âmbito das chaves](/img/security-key-scope.svg)
 
-- Um armazenamento de configuração e uma CEK por organização. As equipas são um controlo de acesso do lado do servidor, não chaves separadas.
-- Cada membro tem um par de chaves pessoal. A CEK é selada para ele, e cada uma das chaves de desbloqueio do membro (passkeys com PRF e o código de recuperação) abre-a.
+- Um armazenamento de configuração e uma chave da organização por organização. As equipas são um controlo de acesso do lado do servidor, não chaves separadas.
+- Cada membro tem uma chave pessoal que dá acesso à chave da organização, e cada uma das chaves de desbloqueio do membro (passkeys e o código de recuperação) abre-a.
 - Cada configuração tem a sua própria chave de conteúdo, pelo que uma concessão para uma configuração não abre nenhuma outra.
 - Um segredo de máquina inscreve uma máquina sem interface e atua como o membro que o emitiu.
 
@@ -51,7 +51,7 @@ Cada comando perigoso precisa de um toque numa chave de aprovação, e a organiz
 
 ## Política
 
-Uma política da organização, restringida por uma política da equipa, é o teto do que um agente pode fazer. É um registo selado separado que o servidor não consegue ler. Só os proprietários e administradores (e os administradores da equipa para a sua equipa) a escrevem, com 2FA, uma sessão elevada e uma aprovação. Os detalhes estão em [Modelo de segurança: agentes e política](/pt/docs/security-model-agents#policy).
+Uma política da organização, restringida por uma política da equipa, é o teto do que um agente pode fazer. É guardada encriptada, pelo que o servidor não a consegue ler. Só os proprietários e administradores (e os administradores da equipa para a sua equipa) a escrevem, com 2FA, uma sessão elevada e uma aprovação. Os detalhes estão em [Modelo de segurança: agentes e política](/pt/docs/security-model-agents#policy).
 
 ## Agentes e MCP remoto
 

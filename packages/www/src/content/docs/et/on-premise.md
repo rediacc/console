@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5
 language: et
-sourceHash: "b1d1271ff998db6c"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "9b1472ff7a0bea8e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kohapealne paigaldus
 
-Rediacc saab käitada kontoserverit, veebiportaali ja CLI jaotust infrastruktuuril, mida klient kontrollib. `rdc server install` teeb kogu töö SSH kaudu kättesaadavas masinas: masinakontrollid, renet'i seadistus, DNS, TLS, võtmete genereerimine, litsentsimine, käivitamine ja omanikukonto. Vaja on registreeritud kontot (`rdc auth login`). Server haldab seejärel oma litsentse plaani piirides.
+Rediacc saab käitada kontoserverit, veebiportaali ja CLI jaotust infrastruktuuril, mida klient kontrollib. `rdc server install` teeb kogu töö SSH kaudu kättesaadavas masinas: masinakontrollid, Rediacci agendi seadistus, DNS, TLS, võtmete genereerimine, litsentsimine, käivitamine ja omanikukonto. Vaja on registreeritud kontot (`rdc auth login`). Server haldab seejärel oma litsentse plaani piirides.
 
 Igal väärtusel on lipp. Terminalis küsitakse puuduvat väärtust. Lipuga `--yes` ei küsita midagi ja puuduvast väärtusest keeldutakse. Iga samm salvestatakse, seega kordus jätab tehtu vahele.
 
@@ -64,7 +64,7 @@ Olek näitab tervist, taset, sertifikaati ja tõmmist. `--machine` ja `--repo` n
 | Komponent | Käsk |
 |---|---|
 | CLI | `rdc update` |
-| renet masinas | `rdc machine setup <machine>` |
+| Rediacci agent masinas | `rdc machine setup <machine>` |
 | Serveri tõmmis ja mall | `rdc server upgrade <domain>` |
 
 `rdc server upgrade` hargneb hoidlast tagasipööramispunktina, paigutab uue tõmmise, rakendab malli uuesti, kui sisseehitatud on uuem, ja taaskäivitab. See aktsepteerib `--image`, `--image-file` ja `--local-image` nagu paigaldus.

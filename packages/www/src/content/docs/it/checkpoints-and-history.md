@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.3
 language: it
-sourceHash: "829b88a760068e9c"
-sourceCommit: "bfecdf5201825f81ba5c171883bc524c8df342f1"
+sourceHash: "73fb3f39497d7da9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Checkpoint e cronologia
 
-Un **checkpoint** è uno stato salvato di un intero repository: l'applicazione, il suo database e i suoi file, insieme. `rdc repo commit` ne crea uno in un istante a qualsiasi dimensione del repository, perché è uno snapshot copy-on-write che condivide con la copia di lavoro ogni blocco non modificato. I checkpoint danno a te, o a un agente AI che lavora per te, una cronologia da consultare, un modo per vedere cosa è cambiato e un modo sicuro per tornare indietro.
+Un **checkpoint** è uno stato salvato di un intero repository: l'applicazione, il suo database e i suoi file, insieme. `rdc repo commit` ne crea uno in un istante a qualsiasi dimensione del repository, perché un checkpoint condivide con la copia di lavoro tutti i dati non modificati. I checkpoint danno a un operatore, o a un agente AI che lavora per lui, una cronologia da consultare, un modo per vedere cosa è cambiato e un modo sicuro per tornare indietro.
 
 ## Cos'è un checkpoint
 
@@ -36,7 +36,7 @@ Un checkpoint di un'applicazione in esecuzione è crash-consistent: contiene ci�
 rdc repo log my-app:work
 ```
 
-`log` elenca i checkpoint alle spalle di una copia di lavoro, dal più recente, con messaggio, autore e ora di ciascuno. Legge i metadati conservati accanto alle immagini, quindi non sblocca nulla e resta veloce per quanti checkpoint ci siano.
+`log` elenca i checkpoint alle spalle di una copia di lavoro, dal più recente, con messaggio, autore e ora di ciascuno. Legge solo i record della cronologia, quindi non sblocca nulla e resta veloce per quanti checkpoint ci siano.
 
 ## Vedere cosa è cambiato
 
@@ -44,7 +44,7 @@ rdc repo log my-app:work
 rdc repo diff my-app:work --base 4f3c2a1b9d8e
 ```
 
-`diff` elenca i file aggiunti, modificati, eliminati o rinominati tra due stati correlati, come un checkpoint e la copia di lavoro, oppure due checkpoint. Individua i blocchi modificati dai metadati delle immagini cifrate senza decifrare né leggere i dati, quindi il suo costo dipende dalla dimensione della modifica e non da quella del repository. `--content <path>` mostra un diff riga per riga di un singolo file di testo. Vedi [rdc repo diff](/it/docs/repo-diff) per tutte le opzioni.
+`diff` elenca i file aggiunti, modificati, eliminati o rinominati tra due stati correlati, come un checkpoint e la copia di lavoro, oppure due checkpoint. Funziona senza leggere i dati del repository, quindi il suo costo dipende dalla dimensione della modifica e non da quella del repository. `--content <path>` mostra un diff riga per riga di un singolo file di testo. Vedi [rdc repo diff](/it/docs/repo-diff) per tutte le opzioni.
 
 ## Tornare indietro
 
@@ -64,7 +64,7 @@ rdc repo merge my-app:main --from my-app:work
 rdc repo merge my-app:main --from my-app:work --resolve theirs
 ```
 
-Il merge è volutamente grossolano. Senza `--resolve`, la destinazione prende l'intera immagine di origine. Con `--resolve ours` o `--resolve theirs`, i file modificati su un solo lato vengono da quel lato, e i file modificati su entrambi i lati vengono presi interi dal lato indicato dal flag. Non ci sono merge a livello di riga né marcatori di conflitto. Vedi [Merge e pulizia](/it/docs/repo-branching-merge).
+Il merge è volutamente grossolano. Senza `--resolve`, la destinazione prende l'intero stato di origine. Con `--resolve ours` o `--resolve theirs`, i file modificati su un solo lato vengono da quel lato, e i file modificati su entrambi i lati vengono presi interi dal lato indicato dal flag. Non ci sono merge a livello di riga né marcatori di conflitto. Vedi [Merge e pulizia](/it/docs/repo-branching-merge).
 
 ## Pulizia
 
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Nulla viene rimosso automaticamente: non esiste una policy di conservazione. Un checkpoint usa solo i blocchi modificati dopo di esso, ma questi si sommano, quindi lo storage cresce a ogni checkpoint finché non viene eseguito `gc`. `gc` elimina i checkpoint che non sono raggiunti da alcun nome di branch né da `HEAD`, e solo con `--apply`.
+Nulla viene rimosso automaticamente: non esiste una policy di conservazione. Un checkpoint occupa disco solo per i dati modificati dopo di esso, ma questi si sommano, quindi lo storage cresce a ogni checkpoint finché non viene eseguito `gc`. `gc` elimina i checkpoint che non sono raggiunti da alcun nome di branch né da `HEAD`, e solo con `--apply`.
 
 ## Nomi dei branch
 

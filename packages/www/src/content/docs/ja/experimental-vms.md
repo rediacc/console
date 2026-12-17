@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: ja
-sourceHash: "b5bd1380f27f1002"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f627cf5ddfd57b24"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 実験的なVM
@@ -93,5 +93,5 @@ rdc ops down                       # destroy all VMs
 ## 関連ページ
 
 - [要件](/ja/docs/requirements)
-- [rdcとrenetの違い](/ja/docs/rdc-vs-renet)
+- [CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)
 - [Kubernetesクラスター](/ja/docs/kubernetes-clusters)

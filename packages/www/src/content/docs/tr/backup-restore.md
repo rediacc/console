@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: tr
-sourceHash: "22902f87fb5e30dd"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "b35215d4a1e09225"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Yedekleme ve Geri Yükleme
 
-Rediacc, şifreli depoları yedekler ve aynı makinede ya da farklı bir makinede geri yükler. Makineden çıkan şey şifreli veridir ve geri yüklemek için yapılandırmadaki deponun LUKS kimlik bilgisi gerekir.
+Rediacc, şifreli depoları yedekler ve aynı makinede ya da farklı bir makinede geri yükler. Makineden çıkan şey şifreli veridir ve geri yüklemek için yapılandırmadaki deponun kimlik bilgisi gerekir.
 
 İki bağımsız yol vardır. Bir yoldan yedeklenen depo, diğer yoldan yedeklenmiş sayılmaz.
 

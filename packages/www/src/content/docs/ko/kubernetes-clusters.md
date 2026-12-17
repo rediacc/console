@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: ko
-sourceHash: "597336008fbf0cf9"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "155c44d3026e15c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes 클러스터
@@ -29,7 +29,7 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
    풀 사양은 `name:role:count[:size]`입니다. 역할은 `ceph`, `k8s-server`, `k8s-agent`, `hyperconverged`입니다. 하이퍼컨버지드 노드는 스토리지와 Kubernetes를 함께 실행하며 둘이 메모리를 두고 경쟁하므로 명시적으로 선택해야 합니다.
 
-2. 머신을 프로비저닝하고, 각 머신에 renet을 설정하고, 구성 요소를 설치합니다. Ceph가 먼저입니다.
+2. 머신을 프로비저닝하고, 각 머신에 Rediacc 에이전트를 설정하고, 구성 요소를 설치합니다. Ceph가 먼저입니다.
 
    ```bash
    rdc cluster create prod

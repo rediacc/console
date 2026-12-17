@@ -1,6 +1,6 @@
 ---
 title: Ajarändel põhinev taastamine
-description: "Taasta nädala tagasi kustutatud andmed btrfs hetktõmmiste abil, isegi kui tavapärased varukoopiad on sellest ajast juba edasi liikunud."
+description: "Taasta nädalate eest kustutatud andmed hoidla hetktõmmistest, isegi kui tavapärased varukoopiad on sellest ajast juba edasi liikunud."
 category: Use Cases
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: resilience
 order: 2
 language: et
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "c4382bcb5c49ba21"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Kui teised kaotavad andmed igaveseks, saad sina ajas tagasi rännata.**

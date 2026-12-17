@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: ko
-sourceHash: "04a64f2a1b7f01d3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "9f048aa92252b14f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub 구성
@@ -39,7 +39,7 @@ labels:
 | `rediacc.hub.shm_size` | 바이트 단위 공유 메모리 | 1GB |
 | `rediacc.hub.docker` | `per-user`는 사용자마다 전용 Docker 데몬을 제공 | 없음 |
 
-명령에서는 컨테이너의 루프백 IP로 `__SERVICE_IP__`(또는 `${SERVICE_IP}`)를 쓸 수 있습니다. `__` 형태는 compose가 먼저 확장하는 것을 막아 줍니다.
+명령에서는 컨테이너 자체의 주소로 `__SERVICE_IP__`(또는 `${SERVICE_IP}`)를 쓸 수 있습니다. `__` 형태는 compose가 먼저 확장하는 것을 막아 줍니다.
 
 ## 사용자별 Docker
 

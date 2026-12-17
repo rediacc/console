@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 8
 language: pt
-sourceHash: "118810b3b27615ba"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "1f1ec3b29c151131"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 A NIS2 e a DORA estabelecem requisitos de cibersegurança e de resiliência operacional para os setores críticos e para o setor financeiro da UE. O Rediacc fornece controlos técnicos e provas de incidentes. A classificação como entidade essencial, as avaliações de risco e as notificações continuam a cargo da organização.
@@ -19,12 +19,12 @@ A [Diretiva (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) abra
 
 | Requisito | Capacidade do Rediacc |
 |-------------|--------------------|
-| Gestão de riscos (art. 21.º) | Encriptação LUKS2 em repouso, isolamento por repositório, acesso às máquinas apenas por SSH, registo de auditoria. |
+| Gestão de riscos (art. 21.º) | Encriptação em repouso por repositório, isolamento por repositório, acesso às máquinas apenas por SSH, registo de auditoria. |
 | Tratamento de incidentes (art. 21.º, n.º 2, alínea b) | Nos planos pagos, registos de fluxos de rede por repositório num nível escolhido por repositório e uma linha cronológica de investigação. Os registos de fluxo mostram o volume e o destino, não o conteúdo. |
 | Continuidade das atividades (art. 21.º, n.º 2, alínea c) | `rdc repo push` e `rdc repo pull` para destinos de backup encriptados, e forks para reversão. |
 | Cadeia de abastecimento (art. 21.º, n.º 2, alínea d) | Os dados dos repositórios não são tratados pelo Rediacc nem por uma nuvem de terceiros. O próprio serviço de contas do Rediacc continua a ser um fornecedor. |
 | Segurança das redes (art. 21.º, n.º 2, alínea e) | Um daemon Docker e uma rede por repositório. |
-| Encriptação (art. 21.º, n.º 2, alínea h) | LUKS2 em cada repositório. Armazenamento de configuração encriptado no cliente. |
+| Encriptação (art. 21.º, n.º 2, alínea h) | Cada repositório encriptado em repouso com a sua própria chave. Armazenamento de configuração encriptado no cliente. |
 | Controlo de acesso (art. 21.º, n.º 2, alínea i) | Chaves SSH, tokens de API com âmbito e associação a IP, autenticação de dois fatores opcional. |
 | Notificação de incidentes (art. 23.º) | Declarar um incidente inicia os relógios de 24 horas, 72 horas e um mês. |
 
@@ -41,7 +41,7 @@ O [Regulamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) a
 | Requisito | Capacidade do Rediacc |
 |-------------|--------------------|
 | Gestão do risco das TIC (art. 6.º) | Encriptação, isolamento, registo de auditoria e backup como camada de controlo técnico. |
-| Proteção (art. 9.º) | Encriptação LUKS2, isolamento por repositório, acesso apenas por SSH. |
+| Proteção (art. 9.º) | Encriptação em repouso por repositório, isolamento por repositório, acesso apenas por SSH. |
 | Deteção (art. 10.º) | Os detetores de anomalias emitem um aviso de segurança perante tráfego invulgar face a uma base aprendida por repositório. Não provam uma violação e abrangem apenas os repositórios com captura de fluxos num plano pago. O registo de auditoria apoia a revisão por utilizador e por equipa. |
 | Resposta e recuperação (art. 11.º) | Forks para reversão e testes de recuperação, além de backup em vários destinos. |
 | Risco de terceiros das TIC (art. 28.º a 30.º) | Os dados dos repositórios ficam na infraestrutura da instituição. A utilização do serviço de contas do Rediacc pode ainda ter de ser registada como serviço de TIC. |

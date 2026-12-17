@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 14
 language: de
-sourceHash: "330b5c275cd533f4"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "e6b810a3d351c5ba"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub
 
 Der Hub stellt Container-Umgebungen pro Benutzer hinter einer OAuth2-Anmeldung bereit. Benutzer öffnen eine URL, authentifizieren sich bei einem beliebigen OAuth2-Anbieter und landen in einem persönlichen Container. Container starten bei Bedarf, jeder Benutzer erhält einen isolierten Docker-Daemon, und Sitzungen im Leerlauf werden mit CRIU per Checkpoint gesichert, sodass sie in Sekunden fortgesetzt werden.
 
-Der Hub wird vollständig über Labels an einem Dienst in der `docker-compose.yml` eines Repositorys konfiguriert. Er läuft als systemd-Dienst auf dem Host und wird mit `renet hub install` installiert.
+Der Hub wird vollständig über Labels an einem Dienst in der `docker-compose.yml` eines Repositorys konfiguriert. Er läuft als Dienst auf dem Host und wird auf der Maschine mit `sudo renet hub install` installiert.
 
 ## Wie er funktioniert
 

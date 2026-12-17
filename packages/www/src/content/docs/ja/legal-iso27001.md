@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: ja
-sourceHash: "ea7c5ac14cd22d12"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "b908cd695dff320c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 ISO/IEC 27001:2022は、情報セキュリティマネジメントシステム（ISMS）の国際規格です。参照：[ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
@@ -23,7 +23,7 @@ Rediaccは、ISMSにおける技術的な管理策の1つの構成要素です�
 | 管理策のトピック | Rediaccの機能 |
 |---------------|--------------------|
 | 資産の目録 | 各リポジトリには、一意のGUIDがあります。`rdc machine status <machine> --repositories`で、マシン上のリポジトリを一覧表示します。 |
-| 暗号化 | すべてのリポジトリにLUKS2暗号化。リモートの操作はSSHで実行されます。configストアは、クライアント側で暗号化されます。 |
+| 暗号化 | すべてのリポジトリは、それぞれ専用のキーで保存時に暗号化されます。リモートの操作はSSHで実行されます。configストアは、クライアント側で暗号化されます。 |
 | アクセス制御 | SSHキー、IPバインドとチームのスコープを持つAPIトークン、オプションの二要素認証。 |
 | バックアップ | `rdc repo push`と`rdc repo pull`による、暗号化された宛先へのバックアップ。`rdc repo admin validate`で完全性を確認します。[バックアップ先](/ja/docs/backup-destinations)を参照してください。 |
 | ログと監視 | 監査ログは、認証、APIトークン、configストア、ライセンス、マシンの操作を記録します。`rdc machine status`は、マシンのヘルスを表示します。 |

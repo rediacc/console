@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: ja
-sourceHash: "3b26f09feb9baf44"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "83a0f5673162c5db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,7 +48,7 @@ echo "Hello from production" > index.html
 
 ![フォルダサイズに関係なく、リンクの共有速度は同じ](/img/tutorials/tutorial-forking/slide-2.svg)
 
-フォルダのリンクを共有することを想像してください。フォルダが小さくても大きくても、リンクは同じです。フォルダは重くても、リンクは軽いのです。
+フォークは、変更されていないデータをコピーせずに親と共有するため、親のサイズはフォークにかかる時間に影響しません。フォークが追加のディスクを使うのは、変更した分だけです。
 
 ![1 GB、100 GB、1 TB。常に同じ時間。](/img/tutorials/tutorial-forking/slide-3.svg)
 
@@ -58,7 +58,7 @@ echo "Hello from production" > index.html
 
 ![多くの鏡と1つの太陽: 共有ベース、変更は自分のもの](/img/tutorials/tutorial-forking/slide-4.svg)
 
-親リポジトリを固定されたソースだと考えてください。フォークはそのコピーオンライトビューです。フォークに書き込むと、その書き込みはフォーク内に留まります。何個のフォークが向いていても、親は動きません。
+親リポジトリを固定されたソースだと考えてください。フォークは、最初はその親とまったく同じビューです。フォークに書き込むと、その書き込みはフォーク内に留まります。何個のフォークが向いていても、親は動きません。
 
 > 太陽は持てないけれど、鏡の中に持てる。
 

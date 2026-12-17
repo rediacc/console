@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: pt
-sourceHash: "035179eb3f99ad57"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "211091fb9ee3fb61"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Renovação de Licenças nas Máquinas
@@ -19,7 +19,7 @@ Os backups agendados correm sem supervisão e precisam de uma licença que não 
 
 Cada licença regista o endereço do servidor de contas que a assinou. A máquina apresenta a sua licença instalada a esse servidor, que verifica a sua própria assinatura e devolve uma licença nova com nova validade. A máquina instala-a e volta a validá-la. Uma máquina que serve dois servidores de contas renova junto de cada um. A renovação volta também a associar a licença à máquina depois de uma migração de VM.
 
-Cada backup agendado tenta primeiro uma renovação. A tentativa é de melhor esforço, pelo que uma recusa, um problema de rede ou um Renet Agent mais antigo nunca impedem o próprio backup. A renovação também pode ser executada à mão na máquina:
+Cada backup agendado tenta primeiro uma renovação. A tentativa é de melhor esforço, pelo que uma recusa, um problema de rede ou um agente Rediacc mais antigo nunca impedem o próprio backup. A renovação também pode ser executada à mão na máquina:
 
 ```bash
 sudo renet license renew

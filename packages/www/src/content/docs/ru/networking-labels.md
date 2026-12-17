@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.1
 language: ru
-sourceHash: "fd369ce4f4876436"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "60c686ab124a4dff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Метки маршрутизации
@@ -23,8 +23,8 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 | Метка | Значение |
 |---|---|
 | `rediacc.service_name` | Идентичность сервиса |
-| `rediacc.service_ip` | Назначенный loopback-адрес |
-| `rediacc.network_id` | Идентификатор daemon репозитория |
+| `rediacc.service_ip` | Назначенный адрес сервиса |
+| `rediacc.network_id` | Идентификатор окружения репозитория |
 | `rediacc.repo_name` | Имя репозитория |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Порты, которые слушает сервис |
 
@@ -44,7 +44,7 @@ labels:
 
 ## Метки Traefik
 
-`traefik.enable=true` сообщает серверу маршрутов, что нужно использовать собственные правила контейнера вместо автоматического маршрута. Синтаксис стандартный для [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/).
+`traefik.enable=true` сообщает прокси, что нужно использовать собственные правила контейнера вместо автоматического маршрута. Синтаксис стандартный для [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/).
 
 | Метка | Назначение |
 |---|---|

@@ -1,6 +1,6 @@
 ---
 title: "Ramificação ao estilo Git"
-description: "Trate os forks copy-on-write como commits git: congele um fork num commit imutável, dê nome a ramos, faça checkout de commits para forks graváveis e percorra o histórico."
+description: "Trate os forks como commits git: congele um fork num commit imutável, dê nome a ramos, faça checkout de commits para forks graváveis e percorra o histórico."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 41
 language: pt
-sourceHash: "86a575ff11f050a7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "d2c791b3a7fdba66"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Ramificação ao estilo Git
 
-O Rediacc transforma os forks copy-on-write num histórico ao estilo git. Um **commit** é um fork congelado, estável byte a byte, que se recusa a ser montado. Um **ramo** é um nome que aponta para um commit. O `rdc repo checkout` transforma um commit de novo num fork gravável, e o `rdc repo merge` combina duas linhas de histórico.
+O Rediacc transforma os forks instantâneos num histórico ao estilo git. Um **commit** é um fork congelado, estável byte a byte, que se recusa a ser montado. Um **ramo** é um nome que aponta para um commit. O `rdc repo checkout` transforma um commit de novo num fork gravável, e o `rdc repo merge` combina duas linhas de histórico.
 
 A máquina guarda os commits. A configuração local da CLI guarda os nomes dos ramos, o `HEAD` e o reflog, que é a mesma divisão que o git faz entre objetos e refs.
 

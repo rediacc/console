@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: ar
-sourceHash: "04a64f2a1b7f01d3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "9f048aa92252b14f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # إعداد Hub
@@ -39,7 +39,7 @@ labels:
 | `rediacc.hub.shm_size` | الذاكرة المشتركة بالبايت | 1 GB |
 | `rediacc.hub.docker` | `per-user` يمنح كل مستخدم خدمة Docker مخصصة | لا شيء |
 
-يجوز أن يستخدم الأمر `__SERVICE_IP__` (أو `${SERVICE_IP}`) لعنوان loopback الخاص بالحاوية. تتفادى الصيغة ذات `__` التوسعة المبكرة من compose.
+يجوز أن يستخدم الأمر `__SERVICE_IP__` (أو `${SERVICE_IP}`) للعنوان الخاص بالحاوية. تتفادى الصيغة ذات `__` التوسعة المبكرة من compose.
 
 ## Docker لكل مستخدم
 

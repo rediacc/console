@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: zh
-sourceHash: "625953f7f6fd8c99"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1124f8ffe8c1acd4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 支持的系统与检查点限制
@@ -26,9 +26,9 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 | openSUSE Leap | 16.0 | 6.4+ |
 | Oracle Linux | 10（UEK） | UEK 7+ |
 
-内核 6.1 带来了对大型数据存储很重要的 BTRFS 改进，也是隔离各仓库的网络隔离所必需的。不支持 Rocky Linux 10 和 RHEL 10，因为它们的原版内核不带 `btrfs` 模块。Oracle Linux 10 可以使用，因为其 Unbreakable Enterprise Kernel 保留了该模块。
+内核 6.1 带来了对大型数据存储很重要的存储改进，也是隔离各仓库的网络隔离所必需的。不支持 Rocky Linux 10 和 RHEL 10，因为它们的原版内核缺少 Rediacc 所需的一个存储模块。Oracle Linux 10 可以使用，因为其 Unbreakable Enterprise Kernel 包含该模块。
 
-这五个系统都提供 BTRFS、cgroups v2 和 eBPF cgroup 钩子。Landlock 是必需的：当沙箱检查没有报告其可用时，Rediacc 会拒绝仓库密钥 shell 和传输。其中四个系统默认启用 Landlock。Oracle Linux 10 需要把它添加到启动时的 `lsm=` 列表中。参见[要求](/zh/docs/requirements)。
+这五个系统都提供 Rediacc 所需的内核功能，包括 cgroups v2。Landlock 是必需的：当沙箱检查没有报告其可用时，Rediacc 会拒绝仓库密钥 shell 和传输。其中四个系统默认启用 Landlock。Oracle Linux 10 需要把它添加到启动时的 `lsm=` 列表中。参见[要求](/zh/docs/requirements)。
 
 ## 检查点和恢复的限制
 

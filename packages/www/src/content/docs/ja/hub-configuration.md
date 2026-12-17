@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: ja
-sourceHash: "04a64f2a1b7f01d3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "9f048aa92252b14f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hubの設定
@@ -39,7 +39,7 @@ labels:
 | `rediacc.hub.shm_size` | 共有メモリ（バイト） | 1 GB |
 | `rediacc.hub.docker` | `per-user`にすると、各ユーザーに専用のDockerデーモンを割り当てます | なし |
 
-コマンドでは、コンテナーのループバックIPとして`__SERVICE_IP__`（または`${SERVICE_IP}`）を使えます。`__`の形式は、composeによる早すぎる展開を避けられます。
+コマンドでは、コンテナー自身のアドレスとして`__SERVICE_IP__`（または`${SERVICE_IP}`）を使えます。`__`の形式は、composeによる早すぎる展開を避けられます。
 
 ## ユーザーごとのDocker
 

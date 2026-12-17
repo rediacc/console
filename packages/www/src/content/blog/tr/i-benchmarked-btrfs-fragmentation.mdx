@@ -1,86 +1,82 @@
 ---
-title: Parçalanmanız Korkunç Görünüyor. Maliyeti Ölçtüm.
-description: >-
-  Depolama sağlığı raporumuz depoları GB başına neredeyse 20.000 extent ile
-  işaretliyor. Her iki uçta da kıyaslama yaptım: okuma cezası sıfır. Rediacc'ın
-  neden birleştirme komutu sunmadığı.
+title: "Yüksek Parçalanma Puanı Yavaş Okuma Demek Değil. Ölçtük."
+description: "Yoğun kullanılan depolar ve uzun ömürlü kopyaları depolama raporunda yüksek bir parçalanma puanı gösterir. Testimizde SSD'lerde bu, okuma hızından hiçbir şey götürmedi ve fork'lar disk alanını paylaşmaya devam ediyor."
 author: Rediacc
 publishedDate: 2026-05-25T00:00:00.000Z
+updatedDate: 2026-12-17
 category: guide
 tags:
   - storage
-  - btrfs
   - performance
   - benchmarks
+  - monitoring
 featured: false
 language: tr
-sourceHash: "362ac76977739eb6"
-sourceCommit: 8062f196566d6ba5f90b084e5484cf722b4bdf16
+audience: "Rediacc depolarında veritabanları ve yoğun konteynerler çalıştıran ve depolama raporunu okuyan ekipler"
+readerProblem: "Depolama raporu yoğun yazılan depoları yüksek bir parçalanma puanıyla işaretler ve ilk içgüdü, işleri yavaşlatabilecek ya da diski doldurabilecek bir temizliktir."
+benefit: "Uzun ömürlü, yoğun yazılan depolar ve kopyaları SSD'lerde hızlı kalır; paylaşılan veriyi hiçbir şey yeniden yazmadığı için disk kullanımı öngörülebilir olur."
+proofSource:
+  - packages/www/src/content/blog/en/i-benchmarked-btrfs-fragmentation.mdx
+  - packages/www/src/content/docs/en/monitoring-storage.md
+sourceHash: "0081ccd51f3bb983"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
 ---
 
-> **Özet.** Rediacc'ın `rdc machine status --storage-health` komutu, depo başına bir parçalanma rakamı raporlar. Bir üretim makinesinde GitLab'ı yaklaşık 19.650 extent/gigabyte ile işaretliyor. İçgüdü birleştirme yapmak. Ben ise ölçtüm.
->
-> - Komşusundan **16 kat daha fazla** parçalanmış bir depo, ardışık okumada **149 MB/s**'ye karşı 143 MB/s okudu ve rastgele 4K okumada **daha hızlıydı** (719 us'ye karşı 957 us).
-> - Cihaz flash tabanlı. Parçalanma, disk kafası arama süresi aracılığıyla dönen disklere zarar verir. SSD'de bunu olumsuz etkileyecek neredeyse hiçbir mekanizma kalmamıştır.
-> - Bu durumda `btrfs filesystem defragment` çalıştırmak, 4,4 GB boş alana sahip bir havuza yaklaşık 250 GB reflink bağlantılı çatallamayı ve anlık görüntüyü paylaşımsız hale getirir. Gerçek risk budur; kıyaslama ise buna karşı tartılacak bir fayda olmadığını söylüyor.
+> **Özet.** Rediacc'ta veritabanı çalıştıran ekipler en yoğun depolarında yüksek bir parçalanma puanı görür ve okumaların yavaşlayıp yavaşlamadığını, bunun temizlenmesi gerekip gerekmediğini merak eder. SSD depolamadaki testimizde puanı 16 kat yüksek olan bir depo aynı hızda okudu (143 MB/s'ye karşı 149 MB/s) ve küçük rastgele okumalara daha hızlı yanıt verdi (957 mikrosaniyeye karşı 719 mikrosaniye). Yani puan hiçbir işlem gerektirmiyor ve fork'lar disk alanlarını paylaşmaya devam ediyor.
 
-Açıkçası depolama sağlığı raporu tek bir soruyu yanıtlamak için var: diskimde ne var. Her deponun boyutunu, çatallamalarla ne kadar veri paylaştığını ve bir parçalanma rakamını gösterir. Bu son sayı ürkütücü görünüyor. Çalıştırdığım makinede GitLab'ın depo görüntüsü 14,6 GB genelinde 268.771 extent bildiriyor. Bu, gigabyte başına yaklaşık 19.650 extent ve araç bunu "yüksek" olarak etiketliyor.
+## Sorun
 
-Bunu izleyen refleks otomatik. Yüksek parçalanma, birleştir. Bu reflexi dönen diskler için on beş yıldır kabuk betiklerine yazıyorum. Rediacc'a bir birleştirme düğmesi eklemeden önce, bu rakamın çalıştırdığımız donanımda gerçekte neye mal olduğunu bilmek istedim. Bu yüzden canlı makinede ölçtüm.
+`rdc machine status --storage-health` her deponun boyutunu, bunun ne kadarının yalnızca o depoya ait olduğunu ve bir parçalanma puanını gösterir. Veritabanları ve konteyner iş yükleri gün boyu küçük, rastgele parçalar halinde yazar; bu yüzden depoları yüksek bir puan gösterir ve çoğu zaman "high" olarak etiketlenir.
 
-## Rakamın gerçekte neyi saydığı
+Dönen disklerle geçen yılların refleksi birleştirme yapmaktır. Kopyalarla dolu bir makinede bu refleksin bir bedeli vardır: veriyi yeniden yazan bir temizlik, her fork'a ve anlık görüntüye şu anda paylaştıkları verinin kendine ait bir kopyasını verir. Disk kullanımı fırlar ve neredeyse dolu bir makinede temizlik yarıda başarısız olur.
 
-Bir Rediacc deposu, btrfs havuzunda yaşayan tek bir LUKS görüntü dosyasıdır. Parçalanma rakamı, bu görüntü dosyasında `filefrag` çalıştırılarak elde edilir. Şifreli konteynerin extentlerini sayar, uygulamanızın içinde okuduğu dosyaları değil.
+Asıl soru, puanın herhangi bir maliyeti olup olmadığıdır.
 
-Bu, verilerin nasıl katmanlandığı nedeniyle önemlidir. Tabandan itibaren: fiziksel bir SSD, ardından ana ext4 kök dosya sistemi, ardından loop destekli bir havuz dosyası, ardından loop0, ardından btrfs havuzu, ardından LUKS görüntüsü, ardından bir device-mapper crypt cihazı ve son olarak konteynerlerinizin gördüğü iç ext4. btrfs copy-on-write'tır. Bir depodaki her rastgele yazma, görüntüye yeni bir extent yazar. Veritabanları ve konteyner overlay katmanları gün boyu rastgele yazar, dolayısıyla görüntü tasarım gereği extent biriktirir.
+## Ne değişir
 
-Birimin içindeki dosyalar parçalanmamış. Kontrol ettim: GitLab'ın gitaly ikilisi 10 extentte, bir git paket dosyası 17'de. 19.650-per-gigabyte rakamı, copy-on-write konteynerini tanımlıyor. Bu tam olarak böyle görünmesini beklediğiniz şey ve okumaların yavaş olup olmadığı hakkında size hiçbir şey söylemiyor.
+- **SSD'lerde okuma cezası yok.** Yüksek bir puan, flash depolamada uygulama okumalarını yavaşlatmaz; böylece yoğun, uzun ömürlü depolar zaman içinde hızlı kalır.
+- **Disk kullanımı öngörülebilir kalır.** Rediacc bir birleştirme komutu sunmaz; bu yüzden paylaşılan veriyi hiçbir şey yeniden yazmaz, fork'lar ve anlık görüntüler alanı paylaşmaya devam eder.
+- **İzlenecek daha iyi bir sayı.** Divergence sütunu, bir deponun ne kadarının yalnızca ona ait olduğunu gösterir; bir temizliğin gerçekte boşaltacağı disk alanı budur.
 
-## Kıyaslama
+Her sütun [depolama izleme rehberinde](/tr/docs/monitoring-storage) açıklanıyor.
 
-Parçalanma ölçeğinin iki ucundaki iki depoyu seçtim: biri neredeyse hiç parçalanmamış, diğeri yoğun parçalanmış. Her birini doğrudan IO ile okudum; bu, sayfa önbelleğini atlayarak gerçek bir disk okumasını zorluyor.
+## Nasıl görünür
 
-| Depo | Ortalama extent | GB başına extent | Ardışık okuma |
-|---|---|---|---|
-| GitLab | 54 KB | ~19.650 | **149 MB/s** |
-| Stack Overflow demo | 880 KB | ~1.190 | **143 MB/s** |
+```bash
+rdc machine status --storage-health
+```
 
-Parçalanmadaki 16 katlık fark, verimde herhangi bir ceza üretmedi. Yoğun parçalanmış dosya biraz daha hızlıydı. Ardından gerçekten insanların endişelendiği desen, küçük rastgele okumalar yani veritabanı trafiğinin biçimi:
+Sütunları şu sırayla okuyun:
 
-| Depo | Rastgele 4K gecikme | IOPS |
+1. **Allocated** ve **Unique**: deponun havuzda kapladığı alan ve yalnızca ona ait olan kısım.
+2. **Divergence**: bu depoya özgü olan pay. Yeni bir fork %0 civarında durur, çünkü neredeyse her şeyi üst deposuyla paylaşır. Fork'landıktan sonra yoğun yazılan bir depo %100'e doğru tırmanır.
+3. **Frag**: bilgi amaçlıdır. Veritabanı ve konteyner iş yüklerinde yüksektir ve SSD'lerde okuma hızının bir göstergesi değildir.
+
+Temizlik için baytlar, divergence değerinin yüksek olduğu yerdedir. Divergence değeri düşük bir depoyu silmek neredeyse hiçbir şey boşaltmaz, çünkü verisi paylaşılmaktadır.
+
+## Kanıt
+
+Canlı bir üretim makinesinde ölçüldü. Ölçeğin iki zıt ucunda iki depo; birinin parçalanma puanı diğerinden 16 kat yüksek. Okumalar önbelleği atlayarak doğrudan diske gitti.
+
+| Ölçüm | Yüksek puan | Düşük puan |
 |---|---|---|
-| GitLab (parçalanmış) | **719 us** | **1.390** |
-| Stack Overflow demo (daha az parçalanmış) | 957 us | 1.045 |
+| Ardışık okuma | **149 MB/s** | 143 MB/s |
+| Rastgele 4K okuma gecikmesi | **719 µs** | 957 µs |
+| Saniyedeki rastgele 4K okuma | **1.390** | 1.045 |
+| Tüm deponun arka plan taraması | 3,19 sn | 0,74 sn |
 
-Yine daha parçalanmış dosya daha hızlı. Küçük fark, extent düzenini değil, dosya boyutunu ve arka uç önbelleğini takip ediyor. Flash'ta rastgele okuma, çevresindeki extentlerin nerede olduğundan bağımsız olarak tek bir arama ve tek bir okumadan ibarettir. Hareket ettirilecek bir kafa yoktur.
+Daha parçalı depo daha yavaş değildi; küçük farklar dosya boyutundan ve önbellekten kaynaklanıyor. Ölçülebilen tek maliyet birkaç saniyelik arka plan tarama süresi; bu da uygulamayı değil, depolama raporu gibi işleri etkiliyor.
 
-Mutlak değerlerde verim mütevazı, yaklaşık 145 MB/s ve 1.000 IOPS, çünkü cihaz paylaşımlı bir ana bilgisayar üzerinde sanallaştırılmış bir disk ve veri yolu derindir. Bu tavan, btrfs'nin altında ve üstünde, sanallaştırma ve crypt katmanları tarafından belirleniyor. Görüntünün birleştirilmesi bunu yükseltemez.
+Makine, paylaşılan bir sunucu üzerinde SSD destekli bir sanal sunucuydu; bu da her iki depo için yaklaşık 145 MB/s ve saniyede 1.000 okumalık mutlak tavanı belirliyor.
 
-## Parçalanmanın tek bir şeye mal olduğu durum
+## Sınırlar
 
-Dürüstlük, diğer tarafı gerektiriyor. Parçalanmanın burada tek bir ölçülebilir maliyeti var ve bu okuma hızı değil. Extent haritasını numaralandırma süresi:
+- **Yalnızca flash depolama.** Sonuç SSD'ler için geçerlidir. Dönen disklerde parçalanma arama süresine mal olur ve puan daha fazla önemsenmeyi hak eder.
+- **Tek makine, iki depo.** Başka donanımlar başka mutlak sayılar verir. Bulgu, yüksek ve düşük puan arasındaki karşılaştırmadır.
+- **Arka plan taramaları puanla birlikte uzar.** Depolama taraması gibi bir deponun tamamını dolaşan işler, en parçalı depolarda saniyeler daha uzun sürer.
+- **Elle temizlik yok.** Daha düşük bir puan isteyen bir ekip için Rediacc'ta bunu yapan bir komut yoktur; bu bilinçli bir tercihtir.
 
-- GitLab'da `filefrag` (268.771 extent): **3,19 s**
-- Stack Overflow demosunda `filefrag` (152.364 extent): **0,74 s**
+## Sonraki adım
 
-Her extent'i dolaşan işlemler bunu öder. Buna depolama sağlığı taramasının kendisi, yedekleme senkronizasyonu ve delta araçları dahildir. Saniyeler cinsinden, kabaca extent sayısıyla ölçekleniyor ve uygulamanızı değil, arka plan işlerini etkiliyor. Extent yürüyüş süresi gerçek bir darboğaza dönüşürse, bu dar bir probleme dar çözümler gerektiren bir durumdur. Canlı veriyi yeniden yazmanın nedeni değildir.
-
-## Rediacc'ın neden birleştirme komutu sunmadığı
-
-`btrfs filesystem defragment`, yaklaşık 3.9 çekirdeğinden bu yana reflink'leri korumamaktadır. Kılavuz sayfası bunu açıkça söylüyor: birleştirme, copy-on-write verilerinin reflink bağlantılarını bozar ve alan kullanımında önemli bir artışa yol açabilir. Bir dosyayı sürekli olarak yeniden yazmak, her paylaşılan extent'i özel bir kopyaya kopyalar.
-
-Bu makinede neredeyse her şey paylaşılıyor. Çatalmalar, reflink'ler aracılığıyla üst deponun verilerini paylaşır ve yedekleme zamanlayıcısı da paylaşan salt okunur anlık görüntüler ekler. Havuz, 4,4 GB boş alanla %99 dolu. GitLab %97 paylaşılmış durumda, dolayısıyla birleştirilmesi yaklaşık 14 GB'ı 4,4 GB'a kopyalamaya çalışır ve yarıda başarısız olur. Stack Overflow demosu 26 MB benzersiz veriyle 137 GB'tır, bu yüzden birleştirilmesi fiziksel olarak var olmayan 137 GB'ı somutlaştırmaya kalkışır. Tüm depolar genelinde yaklaşık 250 GB reflink bağlantılı. Birleştirme geçişi, bir ince ayar değil, bir alan bombasıdır.
-
-Sığdığı yerlerde bile uzun sürmez. Bu görüntüler, aynı rastgele yazma iş yükü altında dakikalar içinde yeniden parçalanır. Çatalmalarınızın paylaşımını kaldırırsınız, kısa bir süreliğine, kıyaslamanın zaten sahip olduğunuzu söylediği bir okuma hızı için.
-
-## Parçalanma yerine neye bakmalı
-
-Aynı rapordaki dikkat çeken sütun, divergence'tır (farklılaşma). Bir deponun görüntüsünün çatalmalar ve anlık görüntülerle paylaşılmak yerine kendine özgü olan yüzdesidir. Yeni bir çatalma %0'a yakın durur çünkü neredeyse her şeyi paylaşır. Çatallandıktan sonra yoğun şekilde yazılmış bir depo %100'e doğru yükselir.
-
-Farklılaşma, parçalanmanın yanıtlayamadığı soruyu yanıtlıyor: bu depo gerçek, geri kazanılabilir ne kadar diske mal oluyor. Dar bir havuzda, düşük farklılaşmalı bir depo kötü bir temizlik hedefidir. Baytları paylaşılmış; silmek neredeyse hiçbir şeyi serbest bırakmaz. Baytlar, farklılaşmanın yüksek olduğu yerde yaşıyor.
-
-## Çıkarım
-
-Parçalanma rakamı gerçektir ve rastgele yazmalar altındaki copy-on-write görüntüsünde her zaman yüksek görünür. Flash'ta bilgi amaçlıdır. 16 katlık bir farkı ölçtüm ve okuma cezası bulamadım, daha parçalanmış dosyada daha hızlı rastgele profil buldum ve arka plan tarama süresinde tek küçük bir maliyet buldum. Rakamı "düzeltecek" araç, bunun yerine bir çeyrek terabayt çatallamayı, onlar için yer olmayan bir havuza paylaşımsız hale getirirdi.
-
-Bu yüzden Rediacc parçalanmayı raporlar ve açıklar. Buna göre hareket etmek için düğme sunmaz. Dürüst cevap varsayımı ölçmekti; refleksi otomatikleştirmek değil.
+[Depolama izleme rehberi](/tr/docs/monitoring-storage) açıkken bir makinede `rdc machine status --storage-health` çalıştırın ve önce Divergence sütununu okuyun.

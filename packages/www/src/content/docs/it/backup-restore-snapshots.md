@@ -8,22 +8,22 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: it
-sourceHash: "5855f1495a5b6d85"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "93eb3b20ceede45c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Snapshot dei backup
 
-Uno snapshot taglia l'immagine del repository in celle di dimensione fissa. Ogni cella è un buco, cioè non vi è mai stato scritto nulla, oppure è memorizzata con una chiave che è lo SHA-256 del suo testo cifrato. Le proprietà qui sotto ne derivano.
+Uno snapshot è una copia completa e cifrata di un repository in un dato momento. I dati che l'archivio di backup contiene già non vengono mai caricati due volte. Le proprietà qui sotto ne derivano.
 
 ## Proprietà
 
-- **Costano solo le modifiche.** La prima esecuzione carica ogni cella scritta. Le esecuzioni successive leggono solo gli extent modificati e caricano le celle che lo store non contiene.
-- **Un dato identico viene memorizzato una sola volta.** Gli snapshot che condividono una cella condividono l'oggetto, e lo stesso vale per un repository e i suoi [fork](/it/docs/tutorial-forking).
-- **Il ripristino non rallenta con l'età.** Uno snapshot si risolve in un elenco completo di celle che viene recuperato direttamente. Un buco resta un buco, quindi un'immagine sparsa si ripristina sparsa.
+- **Costano solo le modifiche.** La prima esecuzione carica tutti i dati scritti. Le esecuzioni successive caricano solo i dati modificati che l'archivio non contiene già.
+- **Un dato identico viene memorizzato una sola volta.** Gli snapshot condividono i dati non modificati, e lo stesso vale per un repository e i suoi [fork](/it/docs/tutorial-forking).
+- **Il ripristino non rallenta con l'età.** Ogni snapshot si ripristina direttamente, senza riapplicare una catena di incrementi. Lo spazio mai scritto resta vuoto, quindi un ripristino occupa solo il disco che servono i dati.
 - **Ogni snapshot sta in piedi da solo.** Non bisogna conservare alcun backup completo, e nessun incrementale rotto invalida quelli successivi.
 - **La verifica è un nuovo calcolo dell'hash.** Vedi [Verifica e riparazione](/it/docs/backup-restore-verify).
-- **Un'esecuzione interrotta riprende.** Le celle già arrivate non vengono inviate di nuovo.
+- **Un'esecuzione interrotta riprende.** I dati già arrivati non vengono inviati di nuovo.
 
 ## Comandi
 
@@ -39,7 +39,7 @@ rdc backup snapshot my-app --reseed
 | `--dry-run` | Solo pianificazione. Richiede comunque la licenza e un server dell'account |
 | `--cold` | Ferma i container attorno al congelamento. Vedi [Snapshot a freddo](/it/docs/backup-restore-cold). Non combinabile con `--dry-run` |
 | `--reseed` | Non si fida dell'anchor locale e carica l'intero inventario. Riaddebita la quota |
-| `--accept-identity-change` | Accetta l'immagine come nuova base dopo un cambio di identità LUKS o una riduzione. Un'esecuzione pianificata non lo porta mai |
+| `--accept-identity-change` | Accetta l'immagine come nuova base dopo un cambio dell'identità di cifratura del repository o una sua riduzione. Un'esecuzione pianificata non lo porta mai |
 | `--bwlimit <rate>` | Limite di caricamento, illimitato per impostazione predefinita |
 | `--read-bwlimit <rate>` | Limite sulla lettura dell'immagine dal disco (predefinito `50M`, `0` = illimitato) |
 | `--parallelism <n>` | Chunk caricati contemporaneamente (predefinito 4) |

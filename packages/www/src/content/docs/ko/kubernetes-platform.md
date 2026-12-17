@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: ko
-sourceHash: "aadc7f5875e60126"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f8ee1ecee4d4011b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes 플랫폼
@@ -18,10 +18,10 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
 ## 스토리지
 
-영구 볼륨은 별도의 쓰기 시 복사(copy-on-write) 단위이므로 리포지토리마다 서로 독립적으로 포크됩니다. 백엔드는 두 가지입니다.
+각 리포지토리의 영구 볼륨은 다른 리포지토리와 독립적으로 포크되며, 포크는 바뀌지 않은 데이터를 원본과 공유하므로 몇 초 만에 준비됩니다. 백엔드는 두 가지입니다.
 
-- **Ceph.** 볼륨은 Ceph 블록 이미지입니다. Ceph 풀은 Kubernetes 밖에서 renet이 프로비저닝하며, 격리를 위해 클러스터와 포크마다 자체 네임스페이스를 갖습니다. Ceph는 일반 Docker 리포지토리도 뒷받침하며, 클러스터 포크는 Kubernetes 아래의 이미지를 복제합니다.
-- **로컬.** Ceph가 없으면 각 볼륨은 머신 데이터스토어에 있는 작은 쓰기 시 복사 이미지 파일이며, 포크할 때 복제됩니다.
+- **Ceph.** 볼륨은 Ceph 블록 이미지입니다. Rediacc가 Kubernetes 밖에서 Ceph 풀을 프로비저닝하며, 격리를 위해 클러스터와 포크마다 자체 네임스페이스를 갖습니다. Ceph는 일반 Docker 리포지토리도 뒷받침합니다.
+- **로컬.** Ceph가 없으면 각 볼륨은 머신의 데이터스토어에 있습니다.
 
 데이터스토어 명령은 [서버 레퍼런스](/en/docs/server-reference-storage)를 참고하세요.
 
@@ -29,7 +29,7 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
 | 배포판 | 상태 |
 |---|---|
-| k3s | 기본값이며 내장되어 renet이 설치합니다. 번들된 Traefik과 로드 밸런서는 Rediacc 프록시를 쓰도록 비활성화됩니다. |
+| k3s | 기본값이며 내장되어 Rediacc가 설치합니다. 번들된 Traefik과 로드 밸런서는 Rediacc 프록시를 쓰도록 비활성화됩니다. |
 | 외부 | kubeconfig를 가져와 사용합니다. 상태 점검과 kubeconfig 접근은 동작하고, 수명 주기 명령은 해당되지 않는다고 알려 줍니다. |
 
 클러스터 포크와 마이그레이션은 상태를 내장할 수 없는 배포판에서는 분명한 오류와 함께 실행을 거부합니다.

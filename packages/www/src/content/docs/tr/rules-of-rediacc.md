@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: tr
-sourceHash: "4294ffd05604f176"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "ba9e962483efc2d7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Rediacc Kuralları
@@ -25,9 +25,9 @@ Her depo, kendi Docker daemon'u, şifreli bir birimi ve ayrılmış bir adres ar
 | Değişken | Açıklama |
 |----------|-------------|
 | `REDIACC_WORKING_DIR` | Bağlı deponun kökü |
-| `REDIACC_NETWORK_ID` | Ağ yalıtımı tanımlayıcısı |
+| `REDIACC_NETWORK_ID` | Deponun yalıtılmış ortamının tanımlayıcısı |
 | `REDIACC_REPOSITORY` | Depo GUID'i |
-| `{SVCNAME}_IP` | Bir servisin loopback adresi, servis adı büyük harfle |
+| `{SVCNAME}_IP` | Bir servisin adresi, servis adı büyük harfle |
 
 Asgari örnek:
 
@@ -45,14 +45,14 @@ down() {
 
 ## Compose
 
-- **`renet compose` kullanın, asla `docker compose` kullanmayın.** Ağ yalıtımını, ana makine ağını, loopback adreslerini ve servis etiketlerini uygular.
+- **`renet compose` kullanın, asla `docker compose` kullanmayın.** Ağ yalıtımını, ana makine ağını, servis başına adresleri ve servis etiketlerini uygular.
 - **`network_mode` ayarlamayın.** Ana makine ağı her servise zorlanır.
 - **Aşağıdaki bağlantı noktası etiketleri dışında `rediacc.*` etiketleri ayarlamayın.** Geri kalanı enjekte edilir.
 - **`ports:` eşlemeleri yok sayılır.** HTTP rotası için `rediacc.service_port` ekleyin (onsuz bir servis rota almaz) ve diğer bağlantı noktalarını yönlendirmek için `rediacc.tcp_ports` veya `rediacc.udp_ports` ekleyin.
 - **Yeniden başlatma politikaları güvenlidir.** Otomatik yönetilirler ve durmuş konteynerler kurtarılır.
 - **Tehlikeli ayarlar reddedilir.** `privileged: true`, `pid: host`, `ipc: host` ve sistem yollarına ana makine bind mount'ları, compose'da ve Docker API'sinde başarısız olur.
 
-Her konteynerin içinde `SERVICE_IP` kendi loopback adresini ve `REDIACC_NETWORK_ID` yalıtım kimliğini tutar.
+Her konteynerin içinde `SERVICE_IP` kendi adresini, `REDIACC_NETWORK_ID` ise deponun ortamının tanımlayıcısını tutar.
 
 ## Dağıtım
 
@@ -60,7 +60,7 @@ Her konteynerin içinde `SERVICE_IP` kendi loopback adresini ve `REDIACC_NETWORK
 |---------|--------|
 | `rdc repo up` | Gerektiğinde birimi bağlar, ardından `up()` çalıştırır |
 | `rdc repo down` | `down()` çalıştırır ve Docker daemon'unu durdurur; `--unmount` ayrıca birimi kilitler |
-| `rdc repo fork` | Yeni bir GUID ve ağ kimliğiyle, her boyut için sabit sürede copy-on-write bir klon oluşturur |
+| `rdc repo fork` | Kendi GUID'i ve ortamıyla yalıtılmış bir kopya oluşturur; değişmeyen veriyi asılla paylaştığı için her boyutta saniyeler içinde hazır olur |
 | `rdc repo promote <fork>` | Aslın verisinin yerine fork'unkini koyar, kimliğini korur; eski veri bir yedek fork olarak kalır ve onun üzerindeki `promote` geri alır |
 
 Bir dağıtımdan sonra `repo up` ve `repo fork --up`, `rediacc.service_port` etiketli her servis için URL desenini yazdırır. Rotalar birkaç saniye sonra etkinleşir. Geliştirme ortamlarındaki "Proxy is not running" uyarısı bilgilendiricidir.

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: zh
-sourceHash: "a02f38a2317760af"
-sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
+sourceHash: "6c3781a985d93570"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 受 [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) 约束的金融实体，通常会把 ICT 第三方服务提供商的相关信息填入其信息登记册（实施条例 (EU) 2024/2956，模板 B_02.02、B_05.01 和 B_05.02）。本表列出 Rediacc 目前实际提供的内容，计划中但尚未上线的事项会标明“计划中”。服务分类、关键性评估和登记册本身仍由金融实体负责。监管要求的对应关系请参阅 [NIS2 与 DORA](/zh/docs/legal-nis2-dora)。
@@ -33,7 +33,7 @@ sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
 | 服务 | 说明 | 登记服务类型 |
 |---|---|---|
 | 托管账户服务 | 位于 `<region>.rediacc.cloud` 的账户门户和 API：登录、组织、订阅、许可证签发、加密配置存储、托管备份存储和事件记录。 | S19，托管服务 |
-| 本地部署软件 | `rdc` CLI 和 `renet` 机器组件，由金融实体在自己的机器上运行。仓库数据留在这些机器上。 | S13（软件许可），如购买了支持服务，则加上 S03（ICT 项目管理与支持） |
+| 本地部署软件 | `rdc` CLI 和服务器上的 Rediacc 代理，由金融实体在自己的机器上运行。仓库数据留在这些机器上。 | S13（软件许可），如购买了支持服务，则加上 S03（ICT 项目管理与支持） |
 
 具体适用哪几行，取决于金融实体使用了哪些服务。登记类型只是建议的对应方式，最终由金融实体按自身登记规则决定。
 

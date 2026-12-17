@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: et
-sourceHash: "935e08f8b95bfc5d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "638ac64c9e89f4d0"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Turvamudel
@@ -18,7 +18,7 @@ See leht ütleb, mida konfiguratsioonisalv kaitseb, milline võti mida avab, kui
 
 ## Reegel
 
-Üks organisatsiooni võti (CEK) krüptib kõigi meeskondade konfiguratsioonid. Server salvestab ainult šifritesti. See ei hoia kunagi CEK-i, liikme avamissaladust ega liikme privaatvõtit, seega ei saa see konfiguratsiooni dekrüptida.
+Üks organisatsiooni võti krüptib kõigi meeskondade konfiguratsioonid. Server salvestab ainult šifriteksti. See ei hoia kunagi organisatsiooni võtit, liikme avamissaladust ega liikme privaatvõtit, seega ei saa see konfiguratsiooni dekrüptida.
 
 ## Kes mida näeb
 
@@ -30,7 +30,7 @@ See leht ütleb, mida konfiguratsioonisalv kaitseb, milline võti mida avab, kui
 |---|---|---|
 | Ainult andmebaasi koopiat | Ei | Konfiguratsiooniandmeid ei salvestata andmebaasi |
 | Andmebaasi ja objektisalvestust | Ei | Serveri enda kihtidest ilma liikme avamisvõtmeta ei piisa |
-| Serveri täielikku kompromiteerimist | Ei | Serveris pole CEK-i, avamissaladust ega privaatvõtit |
+| Serveri täielikku kompromiteerimist | Ei | Serveris pole organisatsiooni võtit, avamissaladust ega privaatvõtit |
 | Eemaldatud liikme seadet | Seda, mis oli juba tõmmatud | Järgmine võtmevahetus ei anna neile midagi |
 | Lekkinud agendi URL-i | Ühte konfiguratsiooni, selle kasutajana | Vaata [Turvamudel: agendid ja poliitika](/et/docs/security-model-agents) |
 
@@ -40,8 +40,8 @@ Server näeb siiski metaandmeid (konfiguratsiooni ID-d, meeskonnad, versioonid, 
 
 ![Võtme ulatus](/img/security-key-scope.svg)
 
-- Üks konfiguratsioonisalv ja üks CEK organisatsiooni kohta. Meeskonnad on serveripoolne ligipääsukontroll, mitte eraldi võtmed.
-- Igal liikmel on isiklik võtmepaar. CEK pitseeritakse selle jaoks ja iga liikme avamisvõti (PRF-iga passkey'd ja taastekood) avab selle.
+- Üks konfiguratsioonisalv ja üks organisatsiooni võti organisatsiooni kohta. Meeskonnad on serveripoolne ligipääsukontroll, mitte eraldi võtmed.
+- Igal liikmel on isiklik võti, mis annab ligipääsu organisatsiooni võtmele, ja iga liikme avamisvõti (passkey'd ja taastekood) avab selle.
 - Igal konfiguratsioonil on oma sisuvõti, seega ei ava luba ühele konfiguratsioonile ühtki teist.
 - Masinasaladus registreerib ühe peata masina ja tegutseb liikmena, kes selle lõi.
 
@@ -51,7 +51,7 @@ Iga ohtlik käsk vajab ühte puudutust kinnitusvõtmel ja organisatsioon saab lu
 
 ## Poliitika
 
-Organisatsiooni poliitika, kitsendatud meeskonna poliitikaga, on lagi sellele, mida agent teha tohib. See on eraldi pitseeritud kirje, mida server lugeda ei saa. Seda kirjutavad ainult omanikud ja administraatorid (ning meeskonna administraatorid oma meeskonna jaoks), kaheastmelise autentimise, kõrgendatud seansi ja kinnitusega. Üksikasjad on lehel [Turvamudel: agendid ja poliitika](/et/docs/security-model-agents#policy).
+Organisatsiooni poliitika, kitsendatud meeskonna poliitikaga, on lagi sellele, mida agent teha tohib. See salvestatakse krüpteeritult, nii et server ei saa seda lugeda. Seda kirjutavad ainult omanikud ja administraatorid (ning meeskonna administraatorid oma meeskonna jaoks), kaheastmelise autentimise, kõrgendatud seansi ja kinnitusega. Üksikasjad on lehel [Turvamudel: agendid ja poliitika](/et/docs/security-model-agents#policy).
 
 ## Agendid ja kaug-MCP
 

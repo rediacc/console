@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: ko
-sourceHash: "625953f7f6fd8c99"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1124f8ffe8c1acd4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 지원 시스템과 체크포인트 한도
@@ -26,9 +26,9 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 | openSUSE Leap | 16.0 | 6.4+ |
 | Oracle Linux | 10 (UEK) | UEK 7+ |
 
-커널 6.1은 대용량 데이터스토어에 중요한 BTRFS 개선을 담고 있으며, 리포지토리를 서로 분리하는 네트워크 격리에 필요합니다. Rocky Linux 10과 RHEL 10은 기본 커널에 `btrfs` 모듈이 없어서 지원하지 않습니다. Oracle Linux 10은 Unbreakable Enterprise Kernel이 이를 유지하므로 동작합니다.
+커널 6.1은 대용량 데이터스토어에 중요한 스토리지 개선을 담고 있으며, 리포지토리를 서로 분리하는 네트워크 격리에 필요합니다. Rocky Linux 10과 RHEL 10은 기본 커널에 Rediacc가 필요로 하는 스토리지 모듈이 없어서 지원하지 않습니다. Oracle Linux 10은 Unbreakable Enterprise Kernel에 이 모듈이 포함되어 있으므로 동작합니다.
 
-다섯 시스템 모두 BTRFS, cgroups v2, eBPF cgroup 훅을 제공합니다. Landlock은 필수입니다. 샌드박스 검사에서 사용 가능으로 보고되지 않으면 Rediacc는 리포지토리 키 셸과 전송을 거부합니다. 네 시스템은 Landlock이 기본으로 켜져 있습니다. Oracle Linux 10은 부팅 `lsm=` 목록에 추가해야 합니다. [요구 사항](/en/docs/requirements)을 참고하세요.
+다섯 시스템 모두 cgroups v2를 비롯해 Rediacc가 필요로 하는 커널 기능을 제공합니다. Landlock은 필수입니다. 샌드박스 검사에서 사용 가능으로 보고되지 않으면 Rediacc는 리포지토리 키 셸과 전송을 거부합니다. 네 시스템은 Landlock이 기본으로 켜져 있습니다. Oracle Linux 10은 부팅 `lsm=` 목록에 추가해야 합니다. [요구 사항](/en/docs/requirements)을 참고하세요.
 
 ## 체크포인트와 복원 한도
 

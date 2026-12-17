@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.1
 language: es
-sourceHash: "fd369ce4f4876436"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "60c686ab124a4dff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Etiquetas de enrutamiento
@@ -23,8 +23,8 @@ Las etiquetas de Docker del `docker-compose.yml` indican al proxy cómo enrutar 
 | Etiqueta | Significado |
 |---|---|
 | `rediacc.service_name` | Identidad del servicio |
-| `rediacc.service_ip` | IP de loopback asignada |
-| `rediacc.network_id` | ID del daemon del repositorio |
+| `rediacc.service_ip` | Dirección asignada al servicio |
+| `rediacc.network_id` | Identificador del entorno del repositorio |
 | `rediacc.repo_name` | Nombre del repositorio |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Puertos en los que escucha el servicio |
 
@@ -44,7 +44,7 @@ Con un nombre de máquina configurado, el servicio obtiene dos rutas: `cloud.exa
 
 ## Etiquetas de Traefik
 
-`traefik.enable=true` indica al servidor de rutas que use las reglas propias del contenedor en lugar de una ruta automática. La sintaxis es la estándar de [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/).
+`traefik.enable=true` indica al proxy que use las reglas propias del contenedor en lugar de una ruta automática. La sintaxis es la estándar de [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/).
 
 | Etiqueta | Finalidad |
 |---|---|

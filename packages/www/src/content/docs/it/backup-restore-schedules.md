@@ -1,6 +1,6 @@
 ---
 title: "Backup pianificati"
-description: "Definisci strategie di backup con nome, associale alle macchine, distribuiscile come timer systemd ed esegui, ispeziona o annulla i backup."
+description: "Definisci strategie di backup con nome, associale alle macchine, distribuiscile come pianificazioni sulla macchina ed esegui, ispeziona o annulla i backup."
 category: "Guides"
 tags:
   - backup
@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: it
-sourceHash: "e5e57c07c3643517"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "424c7db8ece886f9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Backup pianificati
 
-Una strategia è una pianificazione con nome, con una modalità di backup, un limite di banda facoltativo, filtri sui repository e una policy di retention. Le strategie vengono associate alle macchine, e un deploy trasforma quelle associate in timer systemd sulla macchina.
+Una strategia è una pianificazione con nome, con una modalità di backup, un limite di banda facoltativo, filtri sui repository e una policy di retention. Le strategie vengono associate alle macchine, e un deploy trasforma quelle associate in timer pianificati sulla macchina.
 
 Una configurazione comune è una strategia a caldo oraria per ogni repository più una settimanale a freddo per i repository che richiedono [snapshot coerenti a livello applicativo](/it/docs/backup-restore-cold). Le celle condivise vengono memorizzate una sola volta.
 
@@ -48,7 +48,7 @@ Una strategia non associata ad alcuna macchina non viene mai distribuita. L'asso
 2. Anteprima: `rdc backup schedule -m server-1 --dry-run`. Elenca ogni strategia come `created`, `updated`, `unchanged` o `removed`.
 3. Distribuisci: `rdc backup schedule -m server-1`. Ripeti dopo ogni modifica a una strategia o a un'associazione.
 
-Il deploy tocca solo le unità il cui contenuto è cambiato, quindi una ripetizione non fa nulla. Se è in corso un backup per una strategia che sta per cambiare, il deploy si ferma con un suggerimento di annullarlo oppure di passare `--force`, che applica la modifica al tick successivo senza terminare l'esecuzione. `--reset-failed` azzera lo stato di errore di systemd dopo un deploy riuscito, ed è disattivato per impostazione predefinita così gli errori precedenti restano visibili agli avvisi.
+Il deploy tocca solo le pianificazioni il cui contenuto è cambiato, quindi una ripetizione non fa nulla. Se è in corso un backup per una strategia che sta per cambiare, il deploy si ferma con un suggerimento di annullarlo oppure di passare `--force`, che applica la modifica al tick successivo senza terminare l'esecuzione. `--reset-failed` azzera il registro della macchina delle esecuzioni fallite in precedenza dopo un deploy riuscito, ed è disattivato per impostazione predefinita così gli errori precedenti restano visibili agli avvisi.
 
 ## Eseguire, ispezionare e annullare
 

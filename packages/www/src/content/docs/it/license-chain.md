@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "f24e2b569b9dca07"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1f2b8700cb4fa251"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Catena di licenze e delega
@@ -20,7 +20,7 @@ Ogni licenza emessa da un server account viene registrata in un registro append-
 
 - **Voci saltate o riordinate.** Il numero di sequenza è monotono per abbonamento.
 - **Cronologia modificata.** Ogni voce è legata a tutte quelle precedenti, quindi cambiare una licenza passata invalida tutte le successive.
-- **Rollback del server.** Un Renet Agent ricorda la sequenza più alta vista per ogni repository, quindi un server che torna indietro nel tempo viene rifiutato.
+- **Rollback del server.** L'agente Rediacc su ogni server ricorda la sequenza più alta vista per ogni repository, quindi un server che torna indietro nel tempo viene rifiutato.
 
 Una macchina rifiuta una licenza che non supera uno di questi controlli e ne riporta il motivo. Rivalidare la licenza già installata viene accettato, quindi ogni repository si avvia normalmente ogni volta.
 
@@ -53,7 +53,7 @@ Un rinnovo può essere rifiutato con uno di questi codici. Un rifiuto lascia int
 
 ## Delega per l'on-premise
 
-Un server on-premise firma le licenze con la propria chiave, autorizzata da un certificato di delega del server account upstream. Il Renet Agent verifica entrambi i livelli: il certificato rispetto a Rediacc, poi la licenza rispetto al certificato. Il server on-premise non può firmare oltre i limiti del proprio piano, non può superare le emissioni totali indicate nel certificato e non può continuare a firmare oltre la validità. Ogni abbonamento ha un certificato attivo, e i clienti lo gestiscono nel portale su **/account/delegation-certs**.
+Un server on-premise firma le licenze con la propria chiave, autorizzata da un certificato di delega del server account upstream. L'agente Rediacc verifica entrambi i livelli: il certificato rispetto a Rediacc, poi la licenza rispetto al certificato. Il server on-premise non può firmare oltre i limiti del proprio piano, non può superare le emissioni totali indicate nel certificato e non può continuare a firmare oltre la validità. Ogni abbonamento ha un certificato attivo, e i clienti lo gestiscono nel portale su **/account/delegation-certs**.
 
 Validità, valori predefiniti dei piani, applicazione del certificato unico attivo e flusso di lavoro nel portale sono in [Certificati di delega](/it/docs/license-chain-delegation). Rinnovo offline, rilevamento dei fork e audit sono in [Rinnovo air-gapped e audit](/it/docs/license-chain-air-gapped).
 

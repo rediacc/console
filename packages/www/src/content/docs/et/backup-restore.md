@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: et
-sourceHash: "22902f87fb5e30dd"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "b35215d4a1e09225"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Varundamine ja taastamine
 
-Rediacc varundab krüptitud hoidlaid ja taastab need samas või teises masinas. Masinast väljub šifriteskt ning taastamiseks on vaja konfiguratsioonist hoidla LUKS-i mandaati.
+Rediacc varundab krüptitud hoidlaid ja taastab need samas või teises masinas. Masinast väljub šifriteskt ning taastamiseks on vaja konfiguratsioonist hoidla mandaati.
 
 Olemas on kaks sõltumatut teed. Ühel viisil varundatud hoidlat pole teisel viisil varundatud.
 

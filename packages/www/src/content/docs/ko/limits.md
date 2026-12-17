@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99
 language: ko
-sourceHash: "4a1b5b7646a2f200"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0dbf7a80fb931e9f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 한도 및 할당량
@@ -26,11 +26,11 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 
 | 리소스 | 영향 |
 |---|---|
-| 디스크 | 각 리포지토리는 암호화된 디스크 이미지이며, 모든 이미지가 데이터스토어 풀에 들어가야 합니다 |
+| 디스크 | 각 리포지토리는 암호화되어 데이터스토어 풀에 저장되며, 모든 리포지토리가 풀에 들어가야 합니다 |
 | RAM | 실행 중인 각 리포지토리는 자체 Docker 데몬과 컨테이너를 시작합니다 |
 | CPU | 병렬 시작, 백업, 포크 작업은 일시적인 부하를 더합니다 |
 
-RAM 32GB와 스토리지 500GB를 가진 머신은 흔히 리포지토리 100개 이상을 실행합니다. 포크에도 한도가 없습니다. 포크는 자체 스토리지, 주소, Docker 데몬을 가진 쓰기 시 복사(copy-on-write) 복제본이며, 생성 이후에 기록된 데이터에 대해서만 디스크를 사용합니다.
+RAM 32GB와 스토리지 500GB를 가진 머신은 흔히 리포지토리 100개 이상을 실행합니다. 포크에도 한도가 없습니다. 포크는 바뀌지 않은 데이터를 원본과 공유하고, 자체 주소와 Docker 데몬을 가지며, 생성 이후에 기록된 데이터에 대해서만 디스크를 사용합니다.
 
 ## 데이터스토어와 리포지토리 크기
 
@@ -38,9 +38,9 @@ RAM 32GB와 스토리지 500GB를 가진 머신은 흔히 리포지토리 100개
 
 - 권장 최소는 50GB이며 최대는 디스크 크기입니다.
 - 모든 리포지토리를 언마운트한 뒤 `rdc datastore resize`로 풀 크기를 조정합니다.
-- 풀은 BTRFS를 사용하며 **Linux 커널 6.1 이상**이 필요합니다.
+- 풀에는 **Linux 커널 6.1 이상**이 필요합니다.
 
-각 리포지토리에는 생성할 때 정한 최대 크기가 있으며 기본값은 10GB입니다. `rdc repo resize`로 직접 바꾸거나, 머신이 명시된 상한까지 온라인으로 늘리도록 [자동 크기 정책](/en/docs/repositories-storage#automatic-size-policy)을 설정하세요. 자동으로 커지는 것은 리포지토리뿐이며 풀은 커지지 않습니다. 희소 이미지는 기록된 만큼만 차지하며, [`repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim)은 해제된 공간을 풀로 돌려줍니다. 할당량의 합이 풀보다 클 수 있으므로 [스토리지 상태 보고서](/en/docs/monitoring#storage-health)를 살펴보세요.
+각 리포지토리에는 생성할 때 정한 최대 크기가 있으며 기본값은 10GB입니다. `rdc repo resize`로 직접 바꾸거나, 머신이 명시된 상한까지 온라인으로 늘리도록 [자동 크기 정책](/en/docs/repositories-storage#automatic-size-policy)을 설정하세요. 자동으로 커지는 것은 리포지토리뿐이며 풀은 커지지 않습니다. 리포지토리는 기록된 만큼만 차지하며, [`repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim)은 해제된 공간을 풀로 돌려줍니다. 할당량의 합이 풀보다 클 수 있으므로 [스토리지 상태 보고서](/en/docs/monitoring#storage-health)를 살펴보세요.
 
 ## CLI
 

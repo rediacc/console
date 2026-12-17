@@ -51,14 +51,14 @@
       "browse": {
         "atNeedsCredential": "Hoidlal {{name}} pole selles konfiguratsioonis salvestatud mandaati, seega ei saa selle hetktõmmiseid tükihoidlast loetleda.",
         "completed": "{{name}} loetletud",
-        "description": "Loetle hoidla failid. Vaikimisi on see hoidla pildi kohalik kirjutuskaitstud läbikäik: ilma konto serverita ja ilma võrguta. Krüptitud hoidla peab olema ühendatud või selle võtmefail paigaldatud, enne kui seda saab avada; browse ütleb seda, selle asemel et näidata tühja loendit. Valikuga --at <aeg|hetktõmmis> loetleb see hoopis tükihoidla hetktõmmisega salvestatud faililoendi, seda taastamata.",
+        "description": "Loetle hoidla failid. Vaikimisi on see hoidla kujutise kohalik kirjutuskaitstud läbikäik: ilma kontoserverita ja ilma võrguta. Krüpteeritud hoidla peab olema haagitud või selle võtmefail paigaldatud, enne kui seda saab avada; browse ütleb seda, selle asemel et näidata tühja loendit. Valikuga --at <time|snapshot> loetleb see hoopis varukoopia hetktõmmisega salvestatud faililoendi, seda taastamata.",
         "descriptionShort": "Loetle hoidla või valikuga --at salvestatud hetktõmmise failid",
         "empty": "{{name}} ei sisalda faile.",
         "failed": "{{name}} loetlemine ebaõnnestus",
         "fromNeedsAt": "--from nimetab varunduste hoidla, kust hetktõmmist loetakse, seega on vaja ka --at.",
         "liveMountListing": "Hetktõmmise {{snapshot}} loend loeti töötavalt haakepunktilt selle tegemise aja lähedal, seega võib see salvestatud tõmmisest veidi erineda. Taastamine annab salvestatud tõmmise täpselt tagasi.",
         "noListing": "Hoidla {{name}} hetktõmmisel {{snapshot}} pole salvestatud faililoendit, seega ei saa seda sirvida. Failide vaatamiseks taasta see.",
-        "optionAt": "Loetle sel ajal või enne seda tehtud hetktõmmis või see hetktõmmise ID (loeb tükihoidlat)",
+        "optionAt": "Loetle sel ajal või enne seda tehtud hetktõmmis või see hetktõmmise ID (loeb varukoopiahoidlat)",
         "optionFrom": "Koos --at'ga loe hetktõmmis sellest varunduste hoidlast, mitte parima järjestusega hoidlast",
         "optionDepth": "Piira laskumine N tasemega (0 piiramatuks)",
         "optionLimit": "Tagastatavate kirjete maksimaalne arv (0 piiramatuks)",
@@ -115,7 +115,7 @@
         "failed": "\"{{name}}\" taastamine ebaõnnestus",
         "optionAnyStream": "Koos valikuga --at arvesta ka teiste masinate ja selle liini forkide kirjutatud hetktõmmiseid (vaikimisi ainult see hoidla oma lähtemasinas)",
         "optionAs": "Taastatud hoidla nimi (vaikimisi artefakti nimi)",
-        "optionAt": "Taasta ajahetk: hetktõmmise ID või RFC3339 aeg (chunk-hoidla taastamine)",
+        "optionAt": "Taasta ajahetk: hetktõmmise ID või RFC3339 aeg (taastab varukoopiahoidlast)",
         "optionDatastore": "Taasta sellesse nimega andmehoidlasse (seda majutab hoidla ühendatud masin)",
         "optionFrom": "Loe hetktõmmis sellest varunduste hoidlast (vaikimisi hoidla uusima kontrollitud hetktõmmisega; hoidla tõrke korral liigu järgmise juurde)",
         "noSeedNeedsSnapshot": "--no-seed kehtib taastamisel tükipoe hetktõmmisest ja sellel hoidlal pole ühtegi.",
@@ -123,7 +123,7 @@
         "storeFallback": "Varunduste hoidla {{failed}} ei suutnud taastamist teenindada; proovin hoidlat {{next}}.",
         "storeRankingUnreadable": "Ei õnnestunud lugeda, milline varunduste hoidla sisaldab uusimat hetktõmmist ({{reason}}); loen põhihoidlat.",
         "storeServed": "Loetud varunduste hoidlast {{store}}.",
-        "optionNoSeed": "Too iga tükk poest, selle asemel et taaskasutada kohalikke ankruid või hoidla tõmmiseid (tõestab, et pood on loetav)",
+        "optionNoSeed": "Too kõik andmed varukoopiahoidlast, selle asemel et taaskasutada masinas juba olevaid andmeid (tõestab, et hoidla on loetav)",
         "optionUp": "Juuruta taastatud hoidla pärast ülekannet",
         "placementExclusive": "Anna täpselt üks asukohalipp: --machine või --datastore.",
         "placementRequired": "Määra, kuhu taastada: --machine <m> (docker) või --datastore <d> (nimega andmehoidla).",
@@ -157,7 +157,7 @@
         "pathNoListingNoPositions": "Hoidla {{name}} hetktõmmise {{snapshot}} loendis pole failide asukohti (see on tee taastamisest vanem). Tee uus hetktõmmis või taasta kogu hoidla käsuga rdc backup restore --at ja kopeeri tee välja.",
         "snapshotIndexUnreadable": "{{name}} hetktõmmiste indeksit ei õnnestunud lugeda ({{reason}}), seega tõmbab taastamine masina artefakti. Tükihoidla hetktõmmise taastamiseks lisa --at.",
         "optionAllowUnopenable": "Paiguta kujutis ka siis, kui hoidla parool seda ei ava (hetktõmmis enne parooli vahetust)",
-        "optionSalvage": "Jätka üle kadunud või rikutud tükkide ja jäta nende lahtrid aukudeks (vajab --as)",
+        "optionSalvage": "Jätka kadunud või rikutud varukoopiaandmetest hoolimata ja jäta mõjutatud vahemikud tühjaks (vajab --as)",
         "passphraseNotChecked": "Taastatud kujutist ei avatud proovimiseks, seega ei pruugi see lukust avaneda: {{reason}}",
         "passphraseOpened": "Taastatud kujutis avaneb hoidla parooliga.",
         "passphraseRefusedPlaced": "Hoidla parool ei avanud taastatud kujutist: {{reason}}",
@@ -224,8 +224,8 @@
         "optionRepo": "Varunda ainult seda hoidlat (nimi või nimi:silt)"
       },
       "schedule": {
-        "descriptionShort": "Juuruta varukoopia ajakava kaugmasinasse (systemd taimerid)",
-        "description": "Juuruta varukoopia ajakava kaugmasinasse (systemd taimerid)",
+        "descriptionShort": "Juuruta varukoopia ajakava kaugmasinasse",
+        "description": "Juuruta varukoopia ajakava kaugmasinasse",
         "optionDryRun": "Näitab genereeritud üksusi ilma neid juurutamata",
         "optionForce": "Jätkab ka siis, kui varukoopia on parasjagu käimas (uus üksus rakendub järgmisel käivitumisel; käiv käivitus kasutab vana üksust)",
         "optionResetFailed": "Tühjendab puudutatud teenustel ebaõnnestunud oleku pärast edukat juurutamist (vaikimisi väljas, säilitab ebaõnnestumise signaali)",
@@ -233,18 +233,18 @@
         "success": "Varukoopia ajakava juurutatud masinasse {{machine}}"
       },
       "snapshot": {
-        "descriptionShort": "Lae hetktõmmis chunk-hoidlasse: esmalt täielik inventuur, seejärel muutunud rakud",
+        "descriptionShort": "Lae üles varukoopia hetktõmmis: esimesel korral kõik, seejärel ainult muutunu",
         "bwlimitInvalid": "--bwlimit peab olema kiirus, näiteks 100Mbps või 12.5M, aga saadi \"{{value}}\".",
         "completed": "Hetktõmmis salvestatud hoidlale {{name}}",
-        "description": "Lae hetktõmmis chunk-hoidlasse: esmalt täielik inventuur, seejärel muutunud rakud",
+        "description": "Lae üles varukoopia hetktõmmis: esimesel korral kõik, seejärel ainult muutunu",
         "failed": "Hetktõmmis ebaõnnestus hoidlale {{name}}",
         "hashParallelismInvalid": "--hash-parallelism peab olema täisarv vahemikus 0 kuni 16 (0 = üks protsessori kohta), aga saadi \"{{value}}\".",
         "optionBwlimit": "Üleslaadimise piirang: baite sekundis, kümnendühikutes (12.5M = 12,5 MB/s), kahendühikutes (12Mi) või bittides (100Mbps). Määramata jättes piirangut pole",
         "optionCold": "Peatab konteinerid, külmutab, käivitab uuesti ja alles siis laadib üles. Maksab lühikese päris katkestuse, aga annab rakendusega kooskõlas oleva hetktõmmise; koos võtmega --dry-run ei tööta",
         "optionDryRun": "Ainult planeeri: üleslaadimist ei toimu. Näitab, mis liiguks",
-        "optionHashParallelism": "Korraga räsitavate lahtrite arv (vaikimisi 1; 0 = üks protsessori kohta, kuni 16)",
-        "optionParallelism": "Korraga üles laaditavate tükkide arv (vaikimisi 4)",
-        "optionReadBwlimit": "Räsimise ja lahtrite lugemise kiiruspiir: samad ühikud mis --bwlimit; vaikimisi 50M, 0 = piiranguta",
+        "optionHashParallelism": "Paralleelsete räsimistöötajate arv (vaikimisi 1; 0 = üks protsessori kohta, kuni 16)",
+        "optionParallelism": "Paralleelsete üleslaadimiste arv (vaikimisi 4)",
+        "optionReadBwlimit": "Ketta lugemise kiiruspiir, kui hetktõmmis hoidlat loeb: samad ühikud mis --bwlimit; vaikimisi 50M, 0 = piiranguta",
         "optionReseed": "Ära usalda kohalikku ankrut ja lae üles täielik inventuur (laeb kõik uuesti üles ja arvestab kvoodi uuesti)",
         "parallelismInvalid": "--parallelism peab olema positiivne täisarv, aga saadi \"{{value}}\".",
         "quotaRefused": "Hetktõmmis lükati tagasi hoidlale {{name}}: salvestuskvoot ületatud. Kärbi vanu hetktõmmiseid või tõsta kvooti",
@@ -261,7 +261,7 @@
         "cpuLimit": "Protsessori piirang: {{percent}}% kõigist tuumadest (CPUQuota={{quota}})",
         "cpuLimitUnenforced": "Protsessori piirang: taotletud {{percent}}%, sellel masinal ei rakendata",
         "identityChanged": "{{name}} pole kujutis, millest see hoidla varundati. Kui muudatus on kavatsetud, käivita uuesti valikuga --accept-identity-change.",
-        "optionAcceptIdentityChange": "Võta see kujutis uueks aluseks, kui selle LUKS-i identiteet muutus või see vähenes; laadib üles täieliku hetktõmmise"
+        "optionAcceptIdentityChange": "Võta see kujutis uueks aluseks, kui selle krüpteerimisidentiteet muutus või see vähenes; laadib üles täieliku hetktõmmise"
       },
       "status": {
         "descriptionShort": "Näitab varukoopia olekut ja taimeri olekut kaugmasinal",
@@ -311,7 +311,7 @@
           },
           "optionBwlimit": "Üleslaadimise ribalaiuse piirang baitides sekundis, valikulise K/M/G järelliitega (nt \"6M\", \"500K\")",
           "optionCron": "Cron-ajakava (nt \"0 * * * *\" tunni kaupa)",
-          "optionDestination": "Sihtkoha nimi strateegia sees. Loob Rediacc chunk-hoidla sihtkoha",
+          "optionDestination": "Sihtkoha nimi strateegia sees. Loob Rediacci varukoopiahoidla sihtkoha",
           "optionTarget": "Registreeritud hoidla ID, kuhu sihtkoht kirjutab (vaikimisi: home). Kasuta koos valikuga --destination",
           "optionReplicateFrom": "Muuda sihtkoht koopiaks: kontoserver kopeerib selle hoidla sihtkoha sihthoidlasse, nii et masin ei lae sinna midagi üles. Kasuta koos valikutega --destination ja --target",
           "replicateFromNeedsDestination": "--replicate-from nimetab ühe sihtkoha allika; lisa --destination <name>.",
@@ -368,8 +368,8 @@
       },
       "reconcile": {
         "checkSkipped": "Vahele jäetud liine ei kontrollitud: {{lineages}}",
-        "descriptionShort": "Lähtestab hoidla salvestatud baitide registri selleks, mida hoidla tegelikult sisaldab (ühtegi tükki ei kustutata kunagi)",
-        "description": "Lähtestab hoidla salvestatud baitide registri selleks, mida hoidla tegelikult sisaldab (ühtegi tükki ei kustutata kunagi)",
+        "descriptionShort": "Lähtestab hoidla salvestatud baitide registri vastavaks sellele, mida varukoopiahoidla sisaldab (varukoopiaandmeid ei kustutata kunagi)",
+        "description": "Lähtestab hoidla salvestatud baitide registri vastavaks sellele, mida varukoopiahoidla sisaldab (varukoopiaandmeid ei kustutata kunagi)",
         "argRepoRef": "Ühtlustatav hoidla (vaikimisi kõik loa ulatuses olevad)",
         "optionDryRun": "Näita arve registrit muutmata",
         "optionCheck": "Proovikäivitus, mis lõpeb koodiga 1, kui register erineb hoidlast",
@@ -408,12 +408,12 @@
         "throttled": "Ootel salvestusruum on üle muutlikkuse piiri {{cap}}: tunnist kiirem varundusvoog lükatakse tagasi, kuni see tühjeneb."
       },
       "verify": {
-        "descriptionShort": "Kinnita hoidla varukoopia ankur chunk-hoidla vastu",
+        "descriptionShort": "Kontrolli hoidla varukoopia ankrut varukoopiahoidla vastu",
         "completed": "Varukoopia kinnitatud hoidlale {{name}}",
-        "description": "Kinnita hoidla varukoopia ankur chunk-hoidla vastu",
+        "description": "Kontrolli hoidla varukoopia ankrut varukoopiahoidla vastu",
         "failed": "Varukoopia kinnitamine ebaõnnestus hoidlale {{name}}",
-        "optionDeep": "Räsi uuesti iga salvestatud rakk (täielik kinnitamine) valimipõhise kontrolli asemel",
-        "optionStore": "Lase serveril räsida uuesti selle hoidla iga salvestatud tükk ja nimetada puuduvad või rikutud tükid",
+        "optionDeep": "Räsi uuesti kõik salvestatud andmed (täielik kontroll) valimipõhise kontrolli asemel",
+        "optionStore": "Lase serveril räsida uuesti kõik selle hoidla salvestatud andmed ja nimetada puuduvad või rikutud osad",
         "starting": "Varukoopia kinnitamine hoidlale {{name}} ({{level}})...",
         "storeEmpty": "Hoidlas pole {{name}} jaoks ühtegi tükki, seega ei kontrollitud midagi.",
         "deepStoreExclusive": "--deep kontrollib masina koopiat ja --store salvestatud tükke; käivita need kahe käsuna.",
@@ -471,7 +471,7 @@
         "storeOfflineNote": "Koopia on krüptitud ja seda ei saa selles operatsioonisüsteemis avada; selle saab Linuxi masinasse saata käsuga 'rdc backup upload'."
       },
       "upload": {
-        "description": "Saadab kohaliku hoidla tõmmise, mille tegi 'rdc backup download', masinasse ja registreerib selle uue hoidlana. Edastus jätkub pärast katkestust ning masin kontrollib sha256 ja LUKS-i päist enne tõmmise paigutamist.",
+        "description": "Saadab kohaliku hoidla kujutise, mille tegi 'rdc backup download', masinasse ja registreerib selle uue hoidlana. Edastus jätkub pärast katkestust ning masin kontrollib enne kujutise paigutamist sha256 ja seda, et fail on krüpteeritud hoidla kujutis.",
         "descriptionShort": "Saada allalaaditud hoidla imagi masinasse",
         "argImage": "Kohalik tõmmisefail (<name>.<tag>.img) ja selle kõrval olev .state.json",
         "optionTo": "Masin, mis tõmmise vastu võtab",
@@ -486,7 +486,7 @@
         "done": "{{name}} laaditi masinasse {{machine}} üles kui {{guid}}"
       },
       "purge": {
-        "description": "Kustutab hoidla kõik salvestatud varunduse hetktõmmised tükihoidlast korraga. Hoidla ise jääb alles.",
+        "description": "Kustutab hoidla kõik salvestatud varukoopia hetktõmmised varukoopiahoidlast korraga. Hoidla ise jääb alles.",
         "descriptionShort": "Kustuta hoidla kõik salvestatud varukoopia hetktõmmised",
         "notFound": "Hoidlat \"{{name}}\" selles konfiguratsioonis ei ole.",
         "forkRefused": "\"{{name}}\" on fork ja jagab varunduse liini oma lähtehoidlaga, nii et puhastus kustutaks ka lähtehoidla varukoopiad. Anna selle asemel lähtehoidla nimi.",
@@ -519,8 +519,8 @@
       },
       "repair": {
         "affected": "Hetktõmmised, mis viitavad neile tükkidele: {{snapshots}}",
-        "descriptionShort": "Laeb salvestuses kadunud või valed tükid uuesti üles selle masina ankrust",
-        "description": "Laeb salvestuses kadunud või valed tükid uuesti üles selle masina ankrust",
+        "descriptionShort": "Laeb selle masina koopiast uuesti üles varukoopiaandmed, mis hoidlast kadusid või on seal valed",
+        "description": "Laeb selle masina koopiast uuesti üles varukoopiaandmed, mis hoidlast kadusid või on seal valed",
         "dryRunDamage": "Leiti {{count}} kahjustatud tükki; proovikäivitus ei muutnud midagi.",
         "optionDryRun": "Teatab, mis kustutataks ja uuesti üles laaditaks; ei muuda midagi"
       },
@@ -534,7 +534,7 @@
         }
       },
       "churn": {
-        "description": "Mõõdab, kui palju hoidla kujutis jooksutuste vahel muutub, prognoosib üleslaadimise mahu iga lahtrisuuruse kohta ja soovitab ühte. Töö ajal hoitakse masinas reflink-baasi, mis eemaldatakse alati.",
+        "description": "Mõõdab, kui palju hoidla kujutis käivituste vahel muutub, prognoosib üleslaadimise mahu iga lahtrisuuruse kohta ja soovitab ühte. Töö ajal hoitakse masinas ajutist võrdlusalust, mis eemaldatakse alati.",
         "descriptionShort": "Mõõda hoidla muutlikkust ja soovita lahtrisuurust",
         "optionSamples": "Võetavate mõõteproovide arv (vaikimisi 3)",
         "optionInterval": "Ooteaeg sondeerimiste vahel, nt 10m (vaikimisi 10m)",
@@ -606,7 +606,7 @@
           "declareOnly": "Deklareeri klaster olemasoleva control node'i ümber."
         },
         "netBaseOption": "KVM: võrgu prefiks, esimesed kolm oktetti (nt 192.168.112)",
-        "netNameOption": "KVM: selle klastri libvirt-võrk (nt renet12)",
+        "netNameOption": "KVM: selle klastri libvirt-võrk (nt lab-net12)",
         "netOffsetOption": "KVM: nihe, mis lisatakse iga VM id-le aadressi tuletamisel",
         "poolOption": "Pesa spetsifikatsioon nimi:roll:arv[:suurus] (roll: ceph|k8s-server|k8s-agent|hyperconverged)",
         "primitiveOption": "Võrgu primitiiv (nt vlan, vpc, network)",
@@ -628,7 +628,7 @@
         "forceOption": "Jäta tühjendamine vahele, kui sõlm on juba maas"
       },
       "fork": {
-        "description": "Kloonida terve klaster, sealhulgas selle repode andmed, uude klastrisse: klastri- ja PV-piltide koordineeritud copy-on-write, seejärel sõlme identiteedi ümberkirjutamine, nii et fork tõuseb uutel aadressidel. Originaal jätkab töötamist.",
+        "description": "Klooni terve klaster koos selle hoidlate andmetega uude klastrisse. Forgi sõlmed saavad uued identiteedid, nii et fork tõuseb uutel aadressidel. Originaal jätkab töötamist.",
         "descriptionShort": "Kloonida terve klaster (koos andmetega)",
         "examples": {
           "andStart": "Forgi klaster ja käivita see kohe.",
@@ -637,7 +637,7 @@
         "tagOption": "Fork'i silt",
         "toOption": "Sihtklaster, mille sõlmed majutavad forki (selle juhtsõlm ja agendid; klaster ei saa forkida oma masinatele, kuna kaks k3s-i ei saa jagada hosti võrgu nimeruumi)",
         "upOption": "Juuruta forgitud hoidlad ja kontrolli klastri tervist väravana pärast forgi käivitumist",
-        "writesOption": "Forgi kirjutusrežiim: local (ajutine dm-COW ülekate, null mõju Cephile) | ceph (püsiv kloon). Vaikimisi local"
+        "writesOption": "Forgi kirjutusrežiim: local (ajutised kirjutused, Cephi ruumi ei kasutata) | ceph (püsiv kloon). Vaikimisi local"
       },
       "join": {
         "clusterOption": "Klaster, millega masin liidetakse",
@@ -912,7 +912,7 @@
         "archivesOnlyOption": "Piirdu ainult aegunud arhiivide puhastamisega. Jäta vahele sertifikaadi vahemälu ja ristviidete koristamine. Vastastikku välistav lipuga --certs-only ja --refs-only.",
         "certsOnlyOption": "Piirdu ainult ACME sertifikaadi vahemälu ämbrisse. Jäta vahele arhiivi puhastamine ja ristviidete koristamine. Vastastikku välistav lipuga --archives-only ja --refs-only.",
         "completed": "Eemaldati {{count}} vananenud kirje(t) kohalikust konfiguratsioonist.",
-        "description": "Eemalda vananenud kirjed kohalikust konfiguratsioonifailist asukohast ~/.config/rediacc/<config>.json. Puhastatakse kolm ämbrit, kõik puhtalt kohalikud (SSH/renet-kõnesid ei tehta): (1) ACME sertifikaadi vahemälu kirjed, mille ankur GUID/repo/masin ei ole enam aktiivses konfiguratsioonis; (2) arhiveeritud hoidlad, mille kaitsevali on aegunud (vaikimisi 7 päeva, vt defaults.pruneGraceDays); (3) ripuvad ristviited (machine→strategy, strategy→repo). Kasutusel olevaid ressursse, mandaate, salvestustõeneid ja teadaolevaid hoste ei puudutata kunagi. Vaikimisi käitumine on muudatuste rakendamine; kasuta --dry-run ainult eelvaateks.",
+        "description": "Eemalda vananenud kirjed kohalikust konfiguratsioonifailist asukohast ~/.config/rediacc/<config>.json. Puhastatakse kolm ämbrit, kõik puhtalt kohalikud (SSH- ega serverikõnesid ei tehta): (1) ACME sertifikaadi vahemälu kirjed, mille ankur GUID/repo/masin ei ole enam aktiivses konfiguratsioonis; (2) arhiveeritud hoidlad, mille kaitsevali on aegunud (vaikimisi 7 päeva, vt defaults.pruneGraceDays); (3) ripuvad ristviited (machine→strategy, strategy→repo). Kasutusel olevaid ressursse, mandaate, salvestustõeneid ja teadaolevaid hoste ei puudutata kunagi. Vaikimisi käitumine on muudatuste rakendamine; kasuta --dry-run ainult eelvaateks.",
         "descriptionShort": "Koristab vananenud jäägid kohalikust konfiguratsioonifailist",
         "droppedRefs": "{{count}} ripuv(at) ristviide(t) {{verb}} eemaldatud:",
         "droppedStateRepos": "{{count}} peremehetut olekukirjet {{verb}} kustutatud (vastavat repositooriumikirjet ei leitud):",
@@ -1052,7 +1052,7 @@
     },
     "credits": {
       "bundledTitle": "Käitusaeg ja kaasas olevad sõltuvused:",
-      "description": "Prindi rdc-ga kaasas olevad kolmandate osapoolte komponendid: renet-i põimitud ja edastatud binaarid (CRIU, rsync), põimitud Node.js käitusaeg ja kaasas olevad npm-sõltuvused. Näitab versioone, SPDX litsentsi identifikaatoreid ja GPL-vastavuseks nõutavaid täpse versiooni lähtearhiivi URL-e. Kasuta lippu --licenses, et printida väljalaske ehitistega kaasas olev täielik THIRD_PARTY_LICENSES tekst.",
+      "description": "Prindi rdc-ga kaasas olevad kolmandate osapoolte komponendid: Rediacci serveriagendi põimitud ja edastatud binaarid (CRIU, rsync), põimitud Node.js käitusaeg ja kaasas olevad npm-sõltuvused. Näitab versioone, SPDX litsentsi identifikaatoreid ja GPL-vastavuseks nõutavaid täpse versiooni lähtearhiivi URL-e. Kasuta lippu --licenses, et printida väljalaske ehitistega kaasas olev täielik THIRD_PARTY_LICENSES tekst.",
       "descriptionShort": "Kuva kolmandate osapoolte autorlus ja litsentsi vastavuse teave",
       "embeddedTitle": "Põimitud binaarid (renet-i poolt edastatud):",
       "gplHeader": "GPL lähtekoodi saadavus:",
@@ -1062,7 +1062,7 @@
     "datastore": {
       "attach": {
         "attached": "Andmehoidla \"{{ref}}\" on ühendatud masinaga {{machine}}.",
-        "cowSizeOption": "Ülekatte suurus lipu --writes local jaoks",
+        "cowSizeOption": "Ajutiste kirjutuste jaoks reserveeritud ruum lipuga --writes local",
         "csiWorkerEnabled": "CSI on \"{{ref}}\" jaoks masinas {{machine}} lubatud.",
         "csiWorkerLookupFailed": "Andmehoidla \"{{ref}}\" klastrit ei õnnestunud leida ({{error}}), seega jätkub ühendamine masinaga {{machine}} ilma CSI-d lubamata. Masina {{machine}} dünaamilised PVC-d jäävad olekusse Pending, kuni CSI on lubatud.",
         "csiWorkerPending": "Andmehoidla \"{{ref}}\" ühendamine masinaga {{machine}} alles käib, seega CSI-d selle jaoks ei lubatud. Käsk rdc job wait ootab ühendamise lõpuni; masina {{machine}} dünaamilised PVC-d jäävad olekusse Pending, kuni CSI on lubatud.",
@@ -1108,18 +1108,18 @@
       "detach": {
         "aborted": "Midagi ei visatud ära.",
         "confirmDiscard": "Visata ära fork \"{{ref}}\" ja kõik sellele kirjutatu?",
-        "description": "Ühenda andmehoidla masinast lahti. Selles olevad hoidlad peatatakse esmalt. Fork, mis on ühendatud lipuga --writes local, ei saa oma ülekatet kuhugi tagasi kirjutada, seega selle lahtiühendamine viskab ülekatte ära ja vajab lippu --discard.",
+        "description": "Ühenda andmehoidla masinast lahti. Selles olevad hoidlad peatatakse esmalt. Lipuga --writes local ühendatud fork hoiab oma kirjutusi ainult ühendatuna, seega selle lahtiühendamine viskab need kirjutused ära ja vajab lippu --discard.",
         "descriptionShort": "Ühenda andmehoidla masinast lahti",
         "detached": "Andmehoidla \"{{ref}}\" ühendatud lahti masinast {{machine}}.",
         "discarded": "Fork \"{{ref}}\" ära visatud; selle ülekate on kadunud.",
-        "discardOption": "Viska ära local-kirjutustega fork ja selle ülekate. Andmed ei ole taastatavad.",
+        "discardOption": "Viska ära local-kirjutustega fork ja selle kirjutused. Andmed ei ole taastatavad.",
         "noop": "Andmehoidla \"{{ref}}\" ei ole millegagi ühendatud. Midagi teha ei ole."
       },
       "fork": {
         "attachToOption": "Ühenda fork kohe selle masinaga (vajab lippu --writes)",
-        "cowSizeOption": "Ülekatte suurus lipu --writes local jaoks",
-        "description": "Forgi andmehoidla copy-on-write viisil. Fork on hetkeline ja selle kulu ei kasva koos puuli suurusega. Vajab rbd-taustaprogrammi: local-andmehoidlal puudub plokitaseme kloon, seega forgivad selle sees olevad hoidlad selle asemel ükshaaval reflinki kaudu (rdc repo fork).",
-        "descriptionShort": "Forgi andmehoidla copy-on-write viisil",
+        "cowSizeOption": "Ajutiste kirjutuste jaoks reserveeritud ruum lipuga --writes local",
+        "description": "Forgi andmehoidla hetkega. Forgi kulu ei kasva koos puuli suurusega. Vajab rbd-taustaprogrammi: local-andmehoidlat ei saa tervikuna forkida, seega forgitakse selle sees olevad hoidlad hoopis ükshaaval (rdc repo fork).",
+        "descriptionShort": "Forgi andmehoidla hetkega",
         "examples": {
           "andAttach": "Forgi andmehoidla ja külgesta see masinale.",
           "basic": "Forgi andmehoidla uude silti."
@@ -1187,8 +1187,8 @@
         "remoteSsh": "Remote-SSH-laiendus",
         "opensshClient": "OpenSSH-klient"
       },
-      "description": "Käivitab diagnostikakontrollid CLI keskkonnas: Node.js versioon, renet-i binaarfaili kättesaadavus, konfiguratsioonifaili kehtivus, SSH-võtme olek ja võrguühenduvus. Väljastab struktureeritud tervisearuande läbitud/ebaõnnestunud näitajatega.",
-      "descriptionShort": "Diagnoosib CLI keskkonda ja renet-i integratsiooni",
+      "description": "Käivitab diagnostikakontrollid CLI keskkonnas: Node.js versioon, Rediacci serveriagendi binaarfaili kättesaadavus, konfiguratsioonifaili kehtivus, SSH-võtme olek ja võrguühenduvus. Väljastab struktureeritud tervisearuande läbitud/ebaõnnestunud näitajatega.",
+      "descriptionShort": "Diagnoosib CLI keskkonda ja Rediacci serveriagendi integratsiooni",
       "hasErrors": "{{count}} viga/vigu",
       "hasWarnings": "{{count}} hoiatus(t)",
       "notConfigured": "pole konfigureeritud",
@@ -1247,7 +1247,7 @@
         },
         "requested": "Töö {{jobId}} tühistamine on taotletud."
       },
-      "description": "Halda masina eraldiseisvaid töid: kuva loend, kontrolli olekut, taasesita või jälgi sündmuslogisid, tühista töö või kustuta lõpetatud tööd. Eraldiseisev töö töötab masinas systemd all, mistõttu see jääb käima ka ühenduse katkemisel ja sellega saab hiljem uuesti liituda.",
+      "description": "Halda masina eraldiseisvaid töid: kuva loend, kontrolli olekut, taasesita või jälgi sündmuslogisid, tühista töö või kustuta lõpetatud tööd. Eraldiseisev töö töötab masinas taustateenusena, mistõttu see jääb käima ka ühenduse katkemisel ja sellega saab hiljem uuesti liituda.",
       "finished": {
         "other": "Töö {{jobId}} {{state}}. {{error}}",
         "succeeded": "Töö {{jobId}} õnnestus."
@@ -1472,7 +1472,7 @@
           "pull": {
             "description": "Laadi TLS-sertifikaadid masinalt alla ja vahemällu",
             "descriptionShort": "Laadi TLS-sertifikaadid masinalt alla ja vahemällu",
-            "optionNoPrune": "Jäta vanade võrgu-ID sertifikaatide puhastamine vahele"
+            "optionNoPrune": "Jäta vahele enam mitte olemasolevate hoidlate sertifikaatide puhastamine"
           },
           "push": {
             "description": "Laadi vahemällu salvestatud TLS-sertifikaadid masinale üles",
@@ -1526,7 +1526,7 @@
         "datastoreCompleted": "Andmesalve koristamine lõpetatud",
         "datastoreFailed": "Andmesalve koristamine ebaõnnestus",
         "datastorePrunedSummary": "Eemaldati {{count}} orbu andmehoidla ressurssi",
-        "description": "Eemaldab orvu jäänud andmesalve ressursid ja aegunud hetktõmmised masinalt. Põhikäivitus koristab renet-i sisemised andmesalve artefaktid (BTRFS-i alamköited, lukufailid, tmpfailid). Allpool olevad valikulised lipud võimaldavad progressiivselt kitsamaid repositooriumide koristusi: --orphaned-repos kasutab kohalikku CLI konfiguratsiooni ainsa signaalina, samas kui --prune-unknown konsulteerib lisaks renet-i .interim/state peeglit, nii et teiste tööriistade loodud seaduslikud forkid säilivad isegi siis, kui need puuduvad kohalikust konfiguratsioonist. Mõlemad kustutamisteed käivitavad ühendusohutuse eelkontrolli; edastage --force-delete-mounted selle tühistamiseks.",
+        "description": "Eemaldab masinalt orvuks jäänud andmehoidla ressursid ja aegunud hetktõmmised. Põhikäivitus koristab andmehoidla jäägid, mida ükski hoidla ei kasuta. Allpool olevad valikulised lipud võimaldavad järjest kitsamaid hoidlate koristusi: --orphaned-repos kasutab ainsa signaalina kohalikku CLI konfiguratsiooni, samas kui --prune-unknown küsib lisaks masinalt, millised hoidlad on forgid, nii et teiste tööriistade loodud õiguspärased forgid säilivad ka siis, kui need kohalikust konfiguratsioonist puuduvad. Mõlemad kustutusteed teevad haakimisohutuse eelkontrolli; selle tühistamiseks anna --force-delete-mounted.",
         "descriptionShort": "Koristab orvu ressursid ja aegunud hetktõmmised",
         "dryRunHint": "{{count}} ressurssi eemaldataks. Eemaldamiseks käivita uuesti ilma --dry-run liputa.",
         "dryRunOption": "Näitab, mida eemaldataks, ilma muudatusi tegemata",
@@ -1534,10 +1534,10 @@
         "noReposFound": "Masinal pole repositooriumeid leitud",
         "noUnknownRepos": "Tundmatuid repositooriumeid ei leitud. Iga masina repositoorium on kas kohalikus konfiguratsioonis või omab renet-i peegelust",
         "orphanedReposCompleted": "{{count}} orvu repositooriumi koristatud",
-        "orphanedReposOption": "Kustutab kõik masina repositooriumipildid, mis pole kohalikus CLI konfiguratsioonis. Jäme: eemaldab ka teiste tööriistade loodud forkid, millel pole kohaliku konfiguratsiooni kirjet, isegi kui nende renet peegel tuvastab neid õigesti forkidena. Kasuta --prune-unknown kitsama käitumise jaoks, mis arvestab peeglisse.",
+        "orphanedReposOption": "Kustutab kõik masina hoidlakujutised, mis pole kohalikus CLI konfiguratsioonis. Jäme: eemaldab ka teiste tööriistade loodud forgid, millel pole kohaliku konfiguratsiooni kirjet, isegi kui masin on need forkidena kirja pannud. Kitsama käitumise jaoks, mis need alles jätab, kasuta --prune-unknown.",
         "orphanedReposStarting": "Orvu repositooriumide skaneerimine masinal {{machine}}...",
         "previewEmpty": "Orbusid andmehoidla ressursse ei leitud",
-        "pruneUnknownOption": "Kustutab ainult repositooriumeid, mida renet-i .interim/state peegel ei suuda klassifitseerida (pole kohalikus konfiguratsioonis JA puudub fork-märgistusega peegel). Rangelt kitsam kui --orphaned-repos: forkid ilma konfiguratsioonita säilitatakse, kui peegel neid tuvastab. Nii eelpeegelalised pärandorpad kui ka käsitsi kustutatud grand-repositooriumid kuuluvad sellesse kategooriasse.",
+        "pruneUnknownOption": "Kustutab ainult hoidlad, mida masin ei suuda klassifitseerida (pole kohalikus konfiguratsioonis JA pole masinal forgina kirjas). Rangelt kitsam kui --orphaned-repos: konfiguratsioonikirjeta forgid jäetakse alles, kui masin on need forkidena kirja pannud. Sellesse kategooriasse kuuluvad nii pärandorvud kui ka vananenud grand-hoidlad, mille konfiguratsioonikirje kustutati.",
         "startingDatastore": "Orvu andmesalve ressursside skaneerimine masinal {{machine}}...",
         "unitsCompleted": "Üksuste koristamine lõpetatud",
         "unknownCompleted": "{{count}} tundmatut repositooriumi koristatud",
@@ -1551,7 +1551,7 @@
         "completed": "Runtime'i ühtlustamine masinas '{{machine}}' on lõpetatud",
         "continueOnErrorOption": "Jätka pärast hoidla nurjumist, selle asemel et läbimine peatada",
         "denialLine": "    keelatud: {{service}}, {{field}}: {{message}}",
-        "description": "Taaskäivitab ükshaaval iga hoidla deemoni, mis töötab veel vana runtime'i paigutusega, et see läheks üle praegusele. CLI teeb seda pärast renet'i üleslaadimist ise; käsitsi saab sellega plaani eelnevalt vaadata, nurjunud läbimist jätkata või --policy always abil taaskäivitada pärast mis tahes muudatust renet'i binaarfailis.",
+        "description": "Taaskäivitab ükshaaval iga hoidla deemoni, mis töötab veel vana runtime'i paigutusega, et see läheks üle praegusele. CLI teeb seda ise pärast seda, kui on Rediacci serveriagenti uuendanud; käsitsi saab sellega plaani eelnevalt vaadata, nurjunud läbimist jätkata või --policy always abil taaskäivitada pärast mis tahes serveriagendi uuendust.",
         "descriptionShort": "Vii aegunud hoidla deemonid praegusele runtime'i paigutusele",
         "dryRunOption": "Näita plaani ilma midagi taaskäivitamata",
         "failed": "Runtime'i ühtlustamine masinas '{{machine}}' ebaõnnestus",
@@ -1560,7 +1560,7 @@
         "nothingStale": "Kõik masina '{{machine}}' hoidla deemonid töötavad juba praeguse runtime'i paigutusega",
         "passError": "Converge'i läbimine peatus enneaegselt: {{error}}",
         "planLine": "Plaan: {{total}} hoidlast {{stale}} on aegunud (reegel {{policy}}, runtime'i epohh {{epoch}})",
-        "policyOption": "Taaskäivitamise reegel: epoch (ainult paigutuse muutused) või always (ka iga renet'i binaarfaili muutus)",
+        "policyOption": "Taaskäivitamise reegel: epoch (ainult paigutuse muutused) või always (ka iga serveriagendi uuendus)",
         "repoLine": "[{{index}}/{{count}}] {{name}} (võrk {{networkId}}): {{detail}}",
         "resume": "Jätkamiseks: {{command}}",
         "routerRefreshed": "rediacc-router taaskäivitati masinas '{{machine}}' praeguse runtime'i paigutuse jaoks",
@@ -1595,8 +1595,8 @@
       },
       "restartServices": {
         "completed": "Masina '{{machine}}' renet'i deemonid kasutavad paigaldatud binaari.",
-        "description": "Taaskäivitab ükshaaval renet'i deemonid, mis veel kasutavad asendatud binaari, et need läheksid üle paigaldatud binaarile. Iga üksus peab uue binaariga aktiivseks muutuma, enne kui järgmine käsile võetakse. Võtmega --include-docker taaskäivitatakse ka iga repositooriumi rediacc-docker-N supervisor, üks repositoorium korraga, mis taaskäivitab selle repositooriumi konteinerid.",
-        "descriptionShort": "Taaskäivita renet'i deemonid paigaldatud binaariga",
+        "description": "Taaskäivitab ükshaaval masina Rediacci teenused, mis töötavad veel asendatud versiooniga; iga teenus peab olema kinnitatult uue versiooniga töös, enne kui järgmine käsile võetakse. Võtmega --include-docker taaskäivitatakse ka iga hoidla Dockeri keskkond, üks hoidla korraga, mis taaskäivitab selle hoidla konteinerid.",
+        "descriptionShort": "Taaskäivita Rediacci teenused paigaldatud versiooniga",
         "includeDockerOption": "Taaskäivita ka iga repositooriumi rediacc-docker-N supervisor (taaskäivitab selle konteinerid)",
         "jsonOption": "Väljasta aruanne JSON-vormingus",
         "nothingStale": "Masinas '{{machine}}' ei kasuta ükski renet'i deemon asendatud binaari.",
@@ -1618,7 +1618,7 @@
         "completed": "Masina '{{machine}}' seadistamine lõpetatud edukalt",
         "datastoreOption": "Andmehoidla tee kaugmasinal",
         "datastoreSizeOption": "Andmehoidla suurus (nt 95%, 100G)",
-        "description": "Provisioni kaugmasin hoidlate jaoks (installib reneti, seadistab Dockeri, BTRFS andmehoidla). Idempotentne. Nõutav pärast käsku 'config machine add' ja enne käsku 'repo create'",
+        "description": "Paigalda Rediacci serveriagent ja valmista registreeritud masin hoidlate jaoks ette.",
         "descriptionShort": "Provisioni kaugmasin hoidlate jaoks",
         "failed": "Masina '{{machine}}' seadistamine ebaõnnestus: {{error}}",
         "noConvergeOption": "Ära taaskäivita hoidla deemoneid, mis on veel vana runtime'i paigutusega (sama mis REDIACC_SKIP_RUNTIME_CONVERGE=1)",
@@ -1630,7 +1630,7 @@
         "connection": "Ühendus",
         "containersAllHealthy": "Kõik konteinerid on terved",
         "containersUnhealthyFound": "Leitud {{count}} ebatervet konteinerit",
-        "description": "Näitab masina täisstaatust (infra, süsteem, repositooriumid nime/guid-iga, konteinerid repository/repository_guid/domain/autoRoute-iga, teenused repository/repository_guid-iga). Ainult lugemiseks: ei uuenda kunagi masina renet binaari; hoiatab, kui selle versioon erineb.",
+        "description": "Näitab masina süsteemi, hoidlaid, konteinereid ja teenuseid. Ainult lugemiseks: ei uuenda kunagi masinas olevat Rediacci serveriagenti; hoiatab, kui selle versioon erineb.",
         "descriptionShort": "Näitab masina täisstaatust",
         "examples": {
           "basic": "Kuva masina täielik olek.",
@@ -1713,7 +1713,7 @@
       },
       "enrol": {
         "descriptionShort": "Registreeri masin: üks parooliga sisselogimine paigaldab usaldusrea",
-        "description": "Esimene kontakt masinaga. Logib korra parooliga sisse, paigaldab renet'i kaudu organisatsiooni SSH usaldusrea, kinnitab hosti võtme ja unustab parooli. Omanikele ja administraatoritele; teiste liikmete kinnitus pole veel saadaval.",
+        "description": "Esimene kontakt masinaga. Logib korra parooliga sisse, paigaldab organisatsiooni SSH usaldusrea, kinnitab hosti võtme ja unustab parooli. Omanikele ja administraatoritele; teiste liikmete kinnitus pole veel saadaval.",
         "optionUser": "Esmakontakti sisselogimiskasutaja",
         "optionRole": "Registreeruva kasutaja roll organisatsioonis (owner, admin või member)",
         "optionNoticeFile": "Paigaldatava allkirjastatud SSH-teate asukoht",
@@ -1787,11 +1787,11 @@
       }
     },
     "preview": {
-      "description": "Lülita see konfiguratsioon pull requesti eelvaatele: rdc ja renet igas serveris, mida rdc puudutab, lähevad üle eelvaate järkudele ning `rdc preview leave` toob tagasi avaldatud järgud. Käivita `rdc preview use <name>` sulle antud nimega.",
+      "description": "Lülita see konfiguratsioon pull requesti eelvaatele: rdc ja Rediacci serveriagent igas serveris, mida rdc puudutab, lähevad üle eelvaate järkudele ning `rdc preview leave` toob tagasi avaldatud järgud. Käivita `rdc preview use <name>` sulle antud nimega.",
       "descriptionShort": "Testi PR-i järgu oma masinatel ja lülitu tagasi",
       "leave": {
-        "description": "Loetleb serverid, mis kasutavad eelvaate renet'i, küsib kinnitust ja lülitab tagasi täpselt need; seejärel taastab eelmise rdc ja litsentsib eelvaates loodud hoidlad uuesti päris kontolt. Kättesaamatu server jääb loetellu; lõpeta see hiljem valikuga --machine.",
-        "descriptionShort": "Naase avaldatud rdc ja renet juurde",
+        "description": "Loetleb serverid, mis kasutavad eelvaate serveriagenti, küsib kinnitust ja lülitab tagasi täpselt need; seejärel taastab eelmise rdc ja litsentsib eelvaates loodud hoidlad uuesti päris kontolt. Kättesaamatu server jääb loetellu; lõpeta see hiljem valikuga --machine.",
+        "descriptionShort": "Naase avaldatud rdc ja serveriagendi juurde",
         "machine": "Lülita tagasi ainult see server"
       },
       "msg": {
@@ -1826,12 +1826,12 @@
         "useDone": "Lülitutud eelvaatele {{name}} (rdc v{{version}})."
       },
       "status": {
-        "description": "Näitab aktiivset eelvaadet, selle litsentside lõppkuupäeva, selle renet'is olevaid servereid ja teed tagasi.",
+        "description": "Näitab aktiivset eelvaadet, selle litsentsi lõppkuupäeva, selle serveriagenti kasutavaid servereid ja teed tagasi.",
         "descriptionShort": "Näita aktiivset eelvaadet"
       },
       "use": {
         "acceptFormatChange": "Nõustu hoiatusega, et see eelvaade muudab kettal olevat vormingut, küsimata",
-        "description": "Kontrollib eelvaate CLI järku mõlema päritolu vastu, hoiab praegust CLI-d nime all rdc.pre-preview, paigaldab eelvaate CLI ja suunab selle konfiguratsiooni eelvaate serverile. Server saab eelvaate renet'i alles siis, kui CLI seda esimest korda ette valmistab.",
+        "description": "Kontrollib eelvaate CLI järku mõlema päritolu vastu, hoiab praegust CLI-d nime all rdc.pre-preview, paigaldab eelvaate CLI ja suunab selle konfiguratsiooni eelvaate serverile. Server saab eelvaate serveriagendi alles siis, kui CLI seda esimest korda ette valmistab.",
         "descriptionShort": "Lülitu eelvaatele",
         "nameArgument": "Eelvaate nimi, näiteks pv-amber-river-stone"
       }
@@ -1929,11 +1929,11 @@
         },
         "ownership": {
           "completed": "Omandiõigus uuendatud",
-          "description": "Muuda hoidla kataloogi omaniku UID-i haagitud mahul (vaikimisi: 7111). Kasuta siis, kui konteinerid vajavad hoidla failidele juurdepääsuks kindlat UID-i",
+          "description": "Muuda hoidla kataloogi omaniku UID-i haagitud mahul (vaikimisi: hoidla standardne omanik). Kasuta siis, kui konteinerid vajavad hoidla failidele juurdepääsuks kindlat UID-i",
           "descriptionShort": "Muuda hoidla kataloogi omaniku UID-i",
           "failed": "Omandiõiguse uuendamine ebaõnnestus",
           "starting": "Hoidla \"{{repository}}\" omandiõiguse seadistamine masinal \"{{machine}}\"...",
-          "uidOption": "Omaniku UID (vaikimisi: 7111)",
+          "uidOption": "Omaniku UID (vaikimisi: hoidla standardne omanik)",
           "rootOwnedOption": "Anna root-kasutajale kuuluvad failid, mis asuvad root-i või selle UID kataloogide all, omaniku UID-le ja salvesta igaüks tagasivõtmise manifesti",
           "dryRunOption": "Koos lipuga --root-owned: loetle failid, mis muutuksid, midagi muutmata",
           "undoOption": "Koos lipuga --root-owned: tagasta root-ile tagasivõtmise manifesti failid, mis kuuluvad endiselt omaniku UID-le",
@@ -1942,13 +1942,13 @@
         },
         "template": {
           "apply": {
-            "description": "Rakenda mall hoidlale. Kasuta sisseehitatud malli nime (nt app-postgres) või --file kohandatud JSON-malli jaoks. Rediaccfile elutsükkel: up() käivitab konteinerid (tõmba kujutised, genereeri konfiguratsioonid), down() peatab. Minimaalne Rediaccfile: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. TÄHTIS: Rediaccfile PEAB kasutama 'renet compose': 'docker compose' lükatakse tagasi. KESKKONNA MUUTUJAD: kaks tasandit: (a) Rediaccfile shell: ${SVCNAME_IP} (nt APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Konteinerites: renet süstib automaatselt SERVICE_IP ja REDIACC_NETWORK_ID keskkonna muutujad. eBPF-sidumisümberkirjutus käsitleb IP-isolatsiooni läbipaistvalt, nii et rakendused saavad siduda 0.0.0.0 ja kernel kirjutab selle ümber õigele loopback-IP-le. Tervisekontrollid saavad kasutada localhost. network_mode:host süstitakse ja ports: eiratakse. SALVESTUS: Nii ${REDIACC_WORKING_DIR}/... bind-mount'id kui ka Docker-nimelised mahud on turvalised: Dockeri andmejuur asub krüpteeritud LUKS-mahus. TAASKÄIVITUSPOLIITIKA: Taaskäivituspoliitikad on turvalised: renet eemaldab need automaatselt CRIU ühilduvuse tagamiseks ja watchdog haldab taastamist. Compose: ÄRGE lisage network_mode ega rediacc.*-silte (renet süstib need). Mitme projekti puhul: paigutage iga alamprojekt oma alamkataloogi koos oma Rediaccfile'iga: renet tuvastab ja käivitab need automaatselt järjekorras. HTTPS-marsruutimine: (A) Automarsruut (fork-sõbralik, soovitatav): ÄRGE lisage traefik.enable. Renet genereerib automaatselt https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Lisage silt rediacc.service_port=<port> mitte-80 portide jaoks. Iga fork saab kordumatu domeeni. (B) Traefik-sildid (kohandatud domeen, EI sobi forkidele): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domeen`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. TCP/UDP jaoks: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
+            "description": "Rakenda mall hoidlale. Kasuta sisseehitatud malli nime (nt app-postgres) või --file kohandatud JSON-malli jaoks. Rediaccfile elutsükkel: up() käivitab konteinerid (tõmba kujutised, genereeri siin konfiguratsioonid), down() peatab. Minimaalne Rediaccfile: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. TÄHTIS: Rediaccfile PEAB kasutama 'renet compose': 'docker compose' lükatakse tagasi. KESKKONNAMUUTUJAD: kaks tasandit: (a) Rediaccfile shell: ${SVCNAME_IP} (nt APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Konteinerites: SERVICE_IP ja REDIACC_NETWORK_ID keskkonnamuutujad süstitakse automaatselt. Võrgu isoleerimine on automaatne, nii et rakendused võivad siduda 0.0.0.0. Tervisekontrollid saavad kasutada localhost. Compose ports: eiratakse; kasuta allpool toodud marsruutimissilte. SALVESTUS: Nii ${REDIACC_WORKING_DIR}/... bind-mount'id kui ka Dockeri nimega mahud on turvalised: Dockeri andmed asuvad krüpteeritud hoidla sees. TAASKÄIVITUSPOLIITIKA: Taaskäivituspoliitikad on turvalised: neid hallatakse CRIU ühilduvuse tagamiseks ja Rediacc taastab peatunud teenused. Compose: ÄRGE lisage network_mode ega rediacc.*-silte (need lisatakse automaatselt). Mitme projekti puhul: paigutage iga alamprojekt oma alamkataloogi koos oma Rediaccfile'iga: need tuvastatakse ja käivitatakse järjekorras. HTTPS-marsruutimine: (A) Automarsruut (fork-sõbralik, soovitatav): ÄRGE lisage traefik.enable. Rediacc genereerib automaatselt https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Lisage silt rediacc.service_port=<port> mitte-80 portide jaoks. Iga fork saab kordumatu domeeni. (B) Traefik-sildid (kohandatud domeen, EI sobi forkidele): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. TCP/UDP jaoks: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
             "descriptionShort": "Rakenda mall hoidlale",
             "notFound": "Malli \"{{name}}\" ei leitud. Saadaolevad: {{available}}",
             "templateOption": "Rakendatav mall"
           },
           "completed": "Mall rakendatud hoidlale \"{{repository}}\" masinas \"{{machine}}\". Juuruta käsuga: rdc repo up {{repository}}",
-          "description": "Halda ja rakenda juurutusmalide (kirjutab docker-compose.yml, Rediaccfile ja lisafailid). Rediaccfile peab kasutama 'renet compose' (mitte 'docker compose'). Taaskäivitamispoliitikad on turvalised (renet watchdog haldab automaatselt). Renet süstib automaatselt network_mode:host, CRIU võimalused ja rediacc-sildid. Ohtlikud seaded (privileged, pid:host) on blokeeritud. Kasuta 'list', et näha saadaolevaid sisseehitatud malle, ja 'apply', et rakendada mall hoidlale",
+          "description": "Halda ja rakenda juurutusmalle (kirjutab docker-compose.yml, Rediaccfile ja lisafailid). Rediaccfile peab kasutama 'renet compose' (mitte 'docker compose'). Taaskäivituspoliitikad on turvalised (Rediacc taastab peatunud teenused). 'renet compose' lisab võrgu, CRIU võimalused ja rediacc-sildid, mida iga hoidla vajab. Ohtlikud seaded (privileged, pid:host) on blokeeritud. Kasuta 'list', et näha saadaolevaid sisseehitatud malle, ja 'apply', et rakendada mall hoidlale",
           "descriptionShort": "Halda ja rakenda juurutusmalide",
           "failed": "Malli rakendamine ebaõnnestus",
           "fileNotFound": "Mallifaili ei leitud: {{path}}",
@@ -1963,7 +1963,7 @@
         },
         "validate": {
           "completed": "Valideerimine lõpetatud",
-          "description": "Kinnita hoidla terviklikkus (LUKS-konteiner, failisüsteemi järjepidevus, konfiguratsioon). Kasuta pärast ootamatuid sulgemisi või varukoopia tervise kontrollimiseks",
+          "description": "Kontrolli hoidla terviklikkust (krüpteeritud maht, failisüsteemi järjepidevus, konfiguratsioon). Kasuta pärast ootamatuid sulgemisi või varukoopia tervise kontrollimiseks",
           "descriptionShort": "Kinnita hoidla terviklikkus",
           "failed": "Valideerimine ebaõnnestus",
           "starting": "Hoidla \"{{repository}}\" valideerimine masinal \"{{machine}}\"..."
@@ -2025,8 +2025,8 @@
         "updated": "ACME sertifikaadi vahemälu uuendati masinalt {{machine}} ({{count}} sertifikaati)"
       },
       "checkout": {
-        "description": "Reflink-klooni muutumatu commit (või branch'i tipp) värskesse kirjutatavasse töötavasse forki ja suuna HEAD sellele. Peaaegu silmapilkne ja konstantse ajaga (BTRFS reflink).",
-        "descriptionShort": "Reflink-klooni commit/branch kirjutatavasse töötavasse forki",
+        "description": "Klooni muutumatu commit (või branch'i tipp) värskesse kirjutatavasse töötavasse forki ja suuna HEAD sellele. Peaaegu silmapilkne ja konstantse ajaga, olenemata hoidla suurusest.",
+        "descriptionShort": "Klooni commit/branch hetkega kirjutatavasse töötavasse forki",
         "fromOption": "Lahenda positsiooniline argument <commit-or-branch-ref> selle töökahvli haru nimena",
         "tagOption": "Uue kirjutatava töötava forki nimi"
       },
@@ -2091,14 +2091,14 @@
         "confirmMachineGone": "Hoidla \"{{repository}}\" masinat \"{{machine}}\" selles konfiguratsioonis enam pole, seega ühelgi masinal midagi ei muudeta. Kas arhiveerida hoidla \"{{repository}}\" konfiguratsioonikirje?",
         "machineGoneArchived": "Hoidla \"{{repository}}\" konfiguratsioonikirje arhiveeriti: selle masinat \"{{machine}}\" selles konfiguratsioonis enam pole, seega ühegi masinaga ei ühendatud"
       },
-      "description": "Juuruta ja halda krüpteeritud hoidlaid masinatel. Peamised alamkomandod: create, up (juuruta), down (peata), fork (hetkeline CoW-kloon), delete, push/pull (varukoopia), sync (failide ülekanne). Elutsükkel: repo create → repo up → repo down. Vaata arhitektuuri, marsruutimise ja keskkonna muutujate üksikasju käsuga rdc --help.",
+      "description": "Juuruta ja halda krüpteeritud hoidlaid masinatel. Peamised alamkäsud: create, up (juuruta), down (peata), fork (hetkeline kloon), delete, push/pull (varukoopia), sync (failide ülekanne). Elutsükkel: repo create → repo up → repo down. Arhitektuuri, marsruutimise ja keskkonnamuutujate üksikasjad leiad käsu rdc --help jaotisest Key Concepts.",
       "descriptionShort": "Juuruta ja halda krüpteeritud hoidlaid masinatel",
       "diff": {
         "baseOption": "Hoidla, millega võrrelda (alus/vana pool); vaikimisi <ref> vanem",
         "conflictingFormat": "Vali ainult üks valikutest --name-only, --stat, --content. JSON-i jaoks kasuta -o json.",
         "contentNeedsPath": "--content vajab failiteed, näiteks: --content app/config.toml",
         "contentOption": "Näita ühtlustatud tekstierinevust ühe faili kohta (vajab failiteed)",
-        "description": "Git-stiilis failitaseme erinevus kahe kopeeri-kirjutamisel forkitud hoidla vahel. Teatab lisatud, muudetud, kustutatud ja ümbernimetatud failidest. Võrdleb positsioonilise <ref> (sihtmärk/uus pool) abil antud hoidlat selle vanemaga, mis on lahendatud kohalikust seadistusest, või selgesõnalise --base hoidlaga (alus/vana pool). Ainult metaandmed ja suurusest sõltumatu: võrdleb krüptitud LUKS-tõmmiseid plokitasandil ilma dekrüpteerimata, nii et 1 GB ja 100 GB hoidlad võrdluvad sama millisekundi jooksul.",
+        "description": "Git-stiilis failitaseme erinevus kahe forgitud hoidla vahel. Teatab lisatud, muudetud, kustutatud ja ümbernimetatud failidest. Võrdleb positsioonilise <ref> abil antud hoidlat (sihtmärk/uus pool) selle vanemaga, mis lahendatakse kohalikust konfiguratsioonist, või selgesõnalise --base hoidlaga (alus/vana pool). Kiire ja suurusest sõltumatu: võrdleb krüpteeritud hoidlaid neid dekrüpteerimata, nii et 1 GB ja 100 GB hoidla võrdlus võtab umbes sama kaua aega.",
         "descriptionShort": "Git-stiilis failierinevus kahe forkitud hoidla vahel (A/M/D/R)",
         "failed": "Erinevuse arvutamine ebaõnnestus",
         "fastOption": "Usu plokifiltrit; jäta sisuhashi kinnitus vahele (võib „Muudetut“ üle teatada)",
@@ -2118,7 +2118,7 @@
         "allStarting": "Kõigi hoidlate peatamine masinal \"{{machine}}\"...",
         "checkpointOption": "Loo CRIU kontrollpunkt enne peatamist (salvesta protsessi mäluseisund hilisemaks taastamiseks käsuga 'repo up')",
         "completed": "Teenused peatatud",
-        "description": "Peata hoidla Docker-konteinerid (käivitab Rediaccfile down läbi renet compose). Masin tuletatakse viite asukohast. EI haagi lahti krüpteeritud mahtu: hoidla jääb haagituks ja seda saab taaskäivitada käsuga 'repo up'. Kasuta --unmount, et sulgeda pärast peatamist ka LUKS-konteiner (koondab endasse pensionile jäänud 'repo unmount'). Kasuta --checkpoint, et salvestada CRIU protsessiseisund enne peatamist (järgmine 'repo up' taastab automaatselt). Kasuta --all --machine <m>, et peatada iga hoidla masinal.",
+        "description": "Peata hoidla Docker-konteinerid (käivitab Rediaccfile down läbi renet compose). Masin tuletatakse viite asukohast. EI haagi lahti krüpteeritud mahtu: hoidla jääb haagituks ja seda saab taaskäivitada käsuga 'repo up'. Kasuta --unmount, et pärast peatamist ka krüpteeritud maht lukustada (koondab endasse pensionile jäänud 'repo unmount'). Kasuta --checkpoint, et salvestada CRIU protsessiseisund enne peatamist (järgmine 'repo up' taastab automaatselt). Kasuta --all --machine <m>, et peatada iga hoidla masinal.",
         "descriptionShort": "Peata hoidla Docker-konteinerid",
         "examples": {
           "basic": "Peata hoidla konteinerid.",
@@ -2126,7 +2126,7 @@
         },
         "failed": "Teenuste peatamine ebaõnnestus",
         "starting": "Teenuste peatamine hoidlale \"{{repository}}\" masinal \"{{machine}}\"...",
-        "unmountOption": "Haagi ka pärast peatamist lahti (sulge LUKS-konteiner). Nõutav enne käsku 'repo resize' või mahu täielikuks turvamiseks"
+        "unmountOption": "Haagi pärast peatamist ka krüpteeritud maht lahti ja lukusta see. Nõutav enne käsku 'repo resize' või mahu täielikuks turvamiseks"
       },
       "exec": {
         "cmdArgument": "Käivitatav käsk: kõik pärast -- saadetakse konteinerisse muutmata kujul, seega CLI lipud (-c, -i, -u, --debug) peavad tulema enne --",
@@ -2143,7 +2143,7 @@
       },
       "expand": {
         "completed": "Laiendamine lõpetatud",
-        "description": "Laienda haagitud hoidlat onlainis (nullkatkestusaeg, ainult kasvatamine). Kasvatab LUKS-konteineri ja failisüsteemi, samal ajal jätkavad konteinerid tööd. Ei saa vähendada: kasuta selleks käsku 'repo resize' (nõuab lahtihaakimist)",
+        "description": "Laienda haagitud hoidlat onlainis (nullkatkestusaeg, ainult kasvatamine). Kasvatab krüpteeritud mahtu ja selle failisüsteemi, samal ajal kui konteinerid jätkavad tööd. Ei saa vähendada: kasuta selleks käsku 'repo resize' (nõuab lahtihaakimist)",
         "descriptionShort": "Laienda haagitud hoidlat onlainis (nullkatkestusaeg, ainult kasvatamine)",
         "failed": "Laiendamine ebaõnnestus",
         "sizeOption": "Hoidla uus suurus (nt 10G, 100G, 1T)",
@@ -2153,8 +2153,8 @@
         "alreadyExists": "Hoidla \"{{name}}\" on konfiguratsioonis juba olemas",
         "checkpointOption": "Loo CRIU kontrollpunkt allikal enne forkimist (jäädvusta protsessi mäluseisund forgi taastamiseks)",
         "completed": "Fork loodud. Juuruta see: repo up {{repository}}. Teisele masinale kopeerimiseks: repo push {{repository}} --to <target>, seejärel käivita seal artefakt käsuga backup restore {{repository}} --as {{repository}} -m <target> --up",
-        "description": "Loo hoidla CoW (Copy-on-Write) fork. FORK ON PEAAEGU HETKELINE JA KONSTANTSE AJAGA sõltumata hoidla suurusest, BTRFS reflink kloonib alusel oleva kujutise nii, et 100 GB hoidla ja 1 GB hoidla forkitakse sama ~mõne sekundiga. Fork saab uue GUID-i, networkId, IP-vahemiku ja automaatse marsruudi domeeni ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) ning on täiesti iseseisev koopia. Onlainforkimine on toetatud, vanem võib jääda töötavaks. Fork pärib vanema krüpteerimismandaadid automaatselt. Kasuta --checkpoint, et jäädvustada CRIU protsessiseisund enne forkimist, fork taastab selle automaatselt esimesel käsul 'repo up' (mäluseisund säilitatakse). RISTMASINA FORK: forgi kõigepealt kohalikult, seejärel kanna üle: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. HOIATUS: ära kasuta ainult käsku \"repo push\" forkimiseks, see loob sama GUID-iga toorkoopia (mitte iseseisva forki). Forgi alati kõigepealt uue identiteedi saamiseks. Automarsruudid kasutavad hoidla nime, nii et iga fork saab automaatselt kordumatu domeeni.",
-        "descriptionShort": "Peaaegu hetkeline CoW-fork hoidlast (uus GUID, networkId, IP-vahemik)",
+        "description": "Loo hoidlast hetkeline fork. FORK ON PEAAEGU HETKELINE JA KONSTANTSE AJAGA sõltumata hoidla suurusest: 100 GB hoidla ja 1 GB hoidla forgitakse sama ~mõne sekundiga. Fork saab UUE GUID-i, oma isoleeritud võrgu ja oma automaatse marsruudi domeeni ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) ning on täiesti iseseisev koopia. Onlainforkimine on toetatud, vanem võib jääda töötavaks. Fork pärib vanema krüpteerimismandaadid automaatselt. Kasuta --checkpoint, et jäädvustada CRIU protsessiseisund enne forkimist, fork taastab selle automaatselt esimesel käsul 'repo up' (mäluseisund säilitatakse). RISTMASINA FORK: forgi kõigepealt kohalikult, seejärel kanna üle: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. HOIATUS: ära kasuta ainult käsku \"repo push\" forkimiseks, see loob SAMA GUID-iga toorkoopia (mitte iseseisva forgi). Forgi alati kõigepealt uue identiteedi saamiseks. Automarsruudid kasutavad hoidla nime, nii et iga fork saab automaatselt kordumatu domeeni.",
+        "descriptionShort": "Peaaegu hetkeline fork hoidlast (uus GUID, oma võrk ja domeen)",
         "detachedHint": "Teenused käivituvad taustal. Kontrolli olekut: rdc machine status {{machine}} --containers",
         "detachOption": "Koos --up: naaseb kohe, kui konteinerid on käivitatud; tervisekontrollid jätkuvad taustal (ideaalne ühekordsete forkide jaoks)",
         "examples": {
@@ -2173,7 +2173,7 @@
         "tagReservedLatest": "repo fork: silt \"latest\" on reserveeritud peamise (toodangu) hoidla jaoks. Vali teine --tag (nt \"test\", \"staging\", \"<feature>\")",
         "upOption": "Haagi külge ja käivita teenused pärast forkimist (fork + mount + up ühes käsus)",
         "readOnlyOption": "Käivitab forki konteinerid tema andmete kirjutuskaitstud vaate peal",
-        "writableOption": "Koos --read-only'ga: hoidla haakepunkti suhtes suhteline tee või volume:<name>, kuhu konteinerid tohivad kirjutada tmpfs-overlay kaudu, mis visatakse ära forki deemoni peatumisel (korratav)",
+        "writableOption": "Koos --read-only'ga: hoidla haakepunkti suhtes suhteline tee või volume:<name>, kuhu konteinerid tohivad ajutiselt kirjutada; kirjutused visatakse forgi peatumisel ära (korratav)",
         "immutableReadOnlyConflict": "--immutable ja --read-only ei sobi kokku: muutumatut forki ei haagita kunagi, seega pole tal konteinereid, mida kirjutuskaitstult käivitada",
         "writableNeedsReadOnly": "--writable eeldab lippu --read-only"
       },
@@ -2226,7 +2226,7 @@
       "merge": {
         "baseOption": "Ühise eellase commiti GUID kolmepoolse merge'i jaoks (kasutatakse koos --resolve'iga). Vaikimisi lähtecommiti vanem või sihtmärgi praegune commit.",
         "completed": "{{source}} merge'itud sihtmärki {{target}}",
-        "description": "Merge lähtecommit või fork sihtmärgiks olevasse töötavasse forki. Aktiivset sihtmärki ei muudeta kunagi kohapeal: tulemus ehitatakse reflink-kloonis ja vahetatakse aatomilises sammus sisse. Külgehaagitud või töötav sihtmärk lükatakse tagasi, kui ei kasutata --force, mis peatab selle enne korralikult. Ilma --resolve'ita on tegu kogu kujutise take-theirs'iga (sihtmärgist saab lähtekoodi koopia); valikuga --resolve ours|theirs on tegu failipõhise kolmepoolse merge'iga ühise eellase suhtes, mis võtab kummagi poole ainulaadsed muudatused ja lahendab kahepoolsed konfliktid lipu järgi.",
+        "description": "Merge lähtecommit või fork sihtmärgiks olevasse töötavasse forki. Aktiivset sihtmärki ei muudeta kunagi kohapeal: tulemus ehitatakse eraldi koopias ja vahetatakse aatomilises sammus sisse. Külgehaagitud või töötav sihtmärk lükatakse tagasi, kui ei kasutata --force, mis peatab selle enne korralikult. Ilma --resolve'ita on tegu kogu kujutise take-theirs'iga (sihtmärgist saab lähte koopia); valikuga --resolve ours|theirs on tegu failipõhise kolmepoolse merge'iga ühise eellase suhtes, mis võtab kummagi poole ainulaadsed muudatused ja lahendab kahepoolsed konfliktid lipu järgi.",
         "descriptionShort": "Commiti/forki olelusringikindel merge töötavasse forki",
         "failed": "Merge ebaõnnestus",
         "forceOption": "Peata külgehaagitud/töötav sihtmärk enne ja seejärel merge (ei muuda kunagi aktiivset külgehaaki)",
@@ -2332,7 +2332,7 @@
         "completed": "Ülevõtmine lõpetatud. Põhihoidlal on nüüd forgi andmed.",
         "configSaveFailed": "\"{{fork}}\" edutamine nimeks \"{{grand}}\" lõppes masinas \"{{machine}}\", kuid seadistust ei õnnestunud salvestada: {{reason}}. Ära käivita promote uuesti: see vahetaks andmed tagasi. Midagi ei lähe kaotsi. Seadistuse korda tegemiseks nimeta seadistusfailis repositories kirje \"{{fork}}\" ümber nimeks \"{{backup}}\" (kui mõlemad on olemas, kustuta \"{{fork}}\").",
         "confirm": "Kas ülendada \"{{fork}}\" tootmisse kui \"{{grand}}\"? Praegused tootmisandmed säilitatakse varukoopiaforgina.",
-        "description": "Asenda põhihoidla (grand) andmed forgi andmetega. Põhihoidla säilitab oma identiteedi (GUID, networkId, domeenid, autostart, varukoopiaahel), kuid saab forgi täiendatud andmed. Vanad tootmisandmed säilitatakse varukoopiaforgi kujul. Kasutus: testi uuendust forgil, kontrolli, seejärel tee takeover tootmisele.",
+        "description": "Tee kontrollitud forgist tootmishoidla selle vanema nime all. Vanem säilitab oma identiteedi (GUID, võrk, domeenid, autostart, varukoopiaahel) ja saab forgi andmed; vanad tootmisandmed säilitatakse varukoopiaforgina. Kasuta seda, et testida uuendust forgil, see üle kontrollida ja seejärel edutada. Anna forgi jaoks selgesõnaline <name>:<tag>; paljas viide lahendub vanemaks ja lükatakse tagasi teatega \"not a fork\". Promote ei too kunagi baite: selleks kasuta 'repo push' või 'backup restore'.",
         "descriptionShort": "Asenda tootmisandmed forgi andmetega",
         "examples": {
           "basic": "Tee fork põhihoidlaks.",
@@ -2350,7 +2350,7 @@
         "applyOption": "Vabasta ruumi; ilma selle valikuta ainult teatatakse",
         "offlineOption": "Peata hoidla Dockeri deemon ja pane orbudeks jäänud kataloogid karantiini (nõuab --apply)",
         "allImagesOption": "Eemalda ka sildistatud kujutised, mida ükski konteiner ei kasuta",
-        "noTrimOption": "Jäta fstrim pärast vabastamist vahele",
+        "noTrimOption": "Ära tagasta vabanenud ruumi puuli pärast rakendamist",
         "offlineNeedsApply": "--offline nõuab --apply",
         "applyNeedsRef": "--apply vajab hoidla viidet; -m uuring on proovikäivitus",
         "offlineNeedsYes": "--offline peatab hoidla Dockeri deemoni; agent peab kinnitamiseks andma -y",
@@ -2423,7 +2423,7 @@
       },
       "refMachineConflict": "Hoidla viide tuletab oma masina ise. Kasuta -m/--machine ainult masinaülese vormi jaoks: repo {{verb}} --all -m <machine>.",
       "replicate": {
-        "description": "Loo N lugemisreplikat hoidlast sekunditega, sõltumata andmebaasi suurusest. Teeb ÜHE andmesalve snapshoti, seejärel N konstantse ajaga fork-attach'i (copy-on-write, äravisatavad kohalikud kirjutused), mis jaotatakse klastri sõlmede vahel, ning rakendab genereeritud ülekatte: üks kinnistatud PersistentVolume iga replika kohta, üks StatefulSet ja kaks Service'it ({repo}-rw primaarse poole ja {repo}-ro replikate poole). Replikad on AJAHETKE koopiad: replikatsioonivoogu ega read-your-writes-käitumist ei ole; iga replika teeb enne teenindamise algust ühe crash-recovery läbimise. Värskenda neid käsuga 'repo replicate refresh'. Replikakomplektid on hallatav olek: vaata 'repo replicate status' ja eemalda käsuga 'repo replicate remove'.",
+        "description": "Loo N lugemisreplikat hoidlast sekunditega, sõltumata andmebaasi suurusest. Teeb ÜHE andmehoidla hetktõmmise, seejärel N konstantse ajaga forki (kohalikud kirjutused visatakse ära), mis jaotatakse klastri sõlmede vahel, ning rakendab genereeritud ülekatte: üks kinnistatud PersistentVolume iga replika kohta, üks StatefulSet ja kaks Service'it ({repo}-rw primaarse poole ja {repo}-ro replikate poole). Replikad on AJAHETKE koopiad: replikatsioonivoogu ega read-your-writes-käitumist ei ole; iga replika teeb enne teenindamise algust ühe crash-recovery läbimise. Värskenda neid käsuga 'repo replicate refresh'. Replikakomplektid on hallatav olek: vaata 'repo replicate status' ja eemalda käsuga 'repo replicate remove'.",
         "descriptionShort": "Hetkelised lugemisreplikad andmesalve forkidest",
         "headlessOption": "Muuda -ro Service peata (headless): DNS tagastab iga replika podi IP draiveripoolse tasakaalustamise jaoks (pikaajalised andmebaasiühendused moonutavad tavalise Service'i ühenduspõhist tasakaalustamist)",
         "imageOption": "Mootoripilt, mida replikad käitavad (sama mootor mis peamisel)",
@@ -2455,7 +2455,7 @@
       },
       "secret": {
         "currentOption": "Eelmine lihttekstiline väärtus (passwd-stiilis eeltingimus). Nõutav ülekirjutamisel ja eemaldamisel; ei sobi kokku valikuga --rotate-secret. Stdin-ist lugemiseks anna `-`.",
-        "description": "Halda hoidlapõhiseid saladusi, mis süstitakse juurutamisel. Ainult kirjutamine: get tagastab ainult räsi (mitte lihtteksti), set/unset nõuavad --current räsi vastavust või --rotate-secret. Kaks edastusrežiimi: env (REDIACC_SECRET_<KEY>) ja file (tmpfs asukohas /var/run/rediacc/net-<networkId>/secrets/<KEY> läbi compose `secrets:`). Saladused ei satu kunagi krüpteeritud LUKS-kujutisesse; forkid ei päri neid.",
+        "description": "Halda hoidlapõhiseid saladusi, mis süstitakse juurutamisel. Ainult kirjutamine: get tagastab ainult räsi (mitte lihtteksti), set/unset nõuavad --current räsi vastavust või --rotate-secret. Kaks edastusrežiimi: env (REDIACC_SECRET_<KEY>) ja file (mälus olev fail, mis edastatakse läbi compose `secrets:`). Saladusi ei salvestata kunagi hoidla sisse; forgid ei päri neid.",
         "descriptionShort": "Halda hoidlapõhiseid juurutusajasaladusi (env / file)",
         "get": {
           "description": "Näita saladuse SHA-256 räsi. Lihttekstilist väärtust ei tagastata kunagi disaini järgi (ainult kirjutamine). Kasuta --current järgneval set/unset puhul, et kontrollida väärtust, mida juba tead, või roteerige käsuga `set --rotate-secret`.",
@@ -2471,7 +2471,7 @@
           "descriptionShort": "Loetle hoidlapõhiste saladuste võtmed ja režiimid",
           "empty": "Hoidlas \"{{repository}}\" ei ole saladusi määratud"
         },
-        "modeOption": "Edastusrežiim: 'env' (nähtav konteineri env-is, docker inspect) või 'file' (tmpfs-fail, mitte kunagi env-is). Vaikimisi: file.",
+        "modeOption": "Edastusrežiim: 'env' (nähtav konteineri env-is, docker inspect) või 'file' (mälus olev fail, mitte kunagi env-is). Vaikimisi: file.",
         "forkOption": "Selle võtme fork-poliitika: 'none' (fork ei saa väärtust, vaikimisi), 'placeholder' (fork saab kohatäite väärtuse) või 'test-value' (fork saab väärtuse --test-value-st).",
         "testValueOption": "Väärtus, mille fork saab valikuga --fork test-value. Mitte kunagi vanemhoidla väärtus. Edasta `-`, et lugeda see stdin-ist.",
         "rotateOption": "Kinnita rotatsioon; jäta --current eeltingimus vahele (auditeeritakse rotatsioonina). Kasuta siis, kui roteerid tahtlikult ilma eelnevat väärtust kontrollimata.",
@@ -2553,7 +2553,7 @@
       },
       "trim": {
         "completed": "Trim valmis: {{total}} taastatud",
-        "description": "Vabasta andmehoidla puuli ruumi haagitud hoidlatest (võrgus, ilma seisakuta). Hoidlates kustutatud plokid tagastatakse puuli fstrim-iga. Ilma viiteta trimmitakse kõik haagitud hoidlad -m peal ja andmehoidla ise. Aktiivse varukoopiaga hoidlate puhul jäetakse fstrim vahele; --docker vabastamine töötab siiski",
+        "description": "Vabasta andmehoidla puuli ruumi haagitud hoidlatest (võrgus, ilma seisakuta). Hoidlates kustutamisega vabanenud ruum tagastatakse puuli. Ilma viiteta trimmitakse kõik haagitud hoidlad -m peal ja andmehoidla ise. Aktiivse varukoopiaga hoidlad jäetakse puuli ruumi vabastamisel vahele; --docker vabastamine töötab siiski",
         "descriptionShort": "Tagasta hoidlate vaba ruum puuli",
         "dockerOption": "Vabasta Dockeri ruum (seisatud konteinerid, ripakil pildid, ehitusvahemälu); töötab ka aktiivse varukoopia hetktõmmise ajal",
         "dockerVolumesOption": "Eemalda lisaks kasutamata Dockeri köited",
@@ -2594,7 +2594,7 @@
         },
         "failed": "Teenuste käivitamine ebaõnnestus",
         "grandOption": "Vanema mandaadihoidla (lahendab nime automaatselt GUID-iks). Ainult hoidlatele, mis jagavad saladusi vanemaga",
-        "noStartOption": "Haagi hoidla külge ja valmista ette ilma selle up() sammeta käivitamata (koondab endasse pensionile jäänud 'repo mount'; LUKS avamine ja, klastri hoidlate puhul, PV genereerimine).",
+        "noStartOption": "Haagi hoidla külge ja valmista ette ilma selle up() samme käivitamata (koondab endasse pensionile jäänud 'repo mount'; avab krüpteeritud mahu ja klastri hoidlate puhul valmistab ette selle püsimahud).",
         "noWaitOption": "Naaseb, kui konteinerid on käivitatud; tervisekontrollid jätkuvad taustal",
         "skipCheckpointOption": "Jäta CRIU kontrollpunkti taastamine vahele isegi kui kontrollpunkti andmed on olemas (sundi värske käivitus)",
         "starting": "Teenuste käivitamine hoidlale \"{{repository}}\" masinal \"{{machine}}\"...",
@@ -2782,7 +2782,7 @@
       "optionRepo": "Hoidla, milles server töötab (vaikimisi: elite)",
       "install": {
         "summary": "Paigalda kontoserver masinasse",
-        "description": "Paigaldab ise majutatava kontoserveri olemasolevasse masinasse: kontrollib masinat, seadistab renet'i, kui see puudub, mõõdab masinasisese tehisintellekti GPU-le sobivaks, ootab DNS-i, seadistab TLS-i, loob hoidla, genereerib võtmed masinas, litsentsib, käivitab serveri ja loob omaniku konto. Igal väärtusel on lipp; terminalis küsitakse puuduvat väärtust. Uuesti käivitamine jätab tehtud sammud vahele.",
+        "description": "Paigaldab ise majutatava kontoserveri olemasolevasse masinasse: kontrollib masinat, seadistab Rediacci serveriagendi, kui see puudub, mõõdab masinasisese tehisintellekti GPU-le sobivaks, ootab DNS-i, seadistab TLS-i, loob hoidla, genereerib võtmed masinas, litsentsib, käivitab serveri ja loob omaniku konto. Igal väärtusel on lipp; terminalis küsitakse puuduvat väärtust. Uuesti käivitamine jätab tehtud sammud vahele.",
         "machineArgument": "Seadistatud masin, millele paigaldada (või registreeri uus valikutega --ip ja --user)",
         "optionIp": "Olemasoleva serveri või LAN-seadme aadress, mis tuleb enne registreerida",
         "optionUser": "SSH-kasutaja sellel masinal",
@@ -2813,7 +2813,7 @@
         "optionBwsProject": "Kopeeri genereeritud võtmed ka sellesse Bitwarden Secrets Manageri projekti; ilma selleta ei lahku ükski võti masinast",
         "optionRotate": "Koos --bws-project asenda erinev salvestatud väärtus keeldumise asemel",
         "optionYes": "Ära küsi midagi: võta vaikeväärtused ja keeldu puuduvast väärtusest",
-        "help": "Sammud järjekorras (iga samm salvestatakse, nii et uuesti käivitamine jätab tehtu vahele):\n  preflight  sudo -n, arhitektuur, pordid 80 ja 443, kettaruum ja kella nihe\n  setup      rdc machine setup, kui renet puudub\n  ai         mõõdab masinasisese tehisintellekti masina NVIDIA GPU-le sobivaks (--ai auto|off|<model>:<quant>); GPU puudumisel lülitab välja ja prindib põhjuse\n  dns        prindib A- ja AAAA-kirjed, seejärel ootab, kuni mõlemad domeenid lahenduvad masinale\n  tls        Let's Encrypt, Cloudflare DNS-01 või olemasolev sertifikaat\n  repo       loob hoidla ja rakendab elite malli\n  keys       genereerib kõik võtmed masinas hoidla secrets.env faili\n  licence    --cert, muidu sisseloginud registreeritud konto sertifikaat\n  image      tõmbab kujutise masinas või saadab --image-file\n  up         käivitab serveri ja ootab vastust aadressilt https://<domain>/health\n  owner      loob omaniku konto\n\nPaigaldus vajab registreeritud kontot: logi enne käivitamist sisse käsuga rdc auth login (tasuta pakett või kõrgem) või anna --cert. Anonüümne tasuta litsents ei saa kohapealset serverit käitada, seega lükatakse paigaldus ilma kummagita tagasi enne, kui masinat puudutatakse.\nHoidla loomiseks peavad kasutustingimused olema vastu võetud: järelevalveta käivitamisel anna juurvalik --accept-terms (või sea RDC_ACCEPT_TERMS=1).\nVeel registreerimata masin lisatakse valikutega --ip ja --user. Pilve-VM luuakse enne käsuga rdc machine provision.\nDNS-kirjeid prinditakse, kuid kunagi ei kirjutata kliendi tsooni.\nTerminalis lõpeb paigaldus ühekordse taastepaketiga. Hoia seda turvalises kohas: seda ei logita kunagi ja see ei kuulu valiku --output json väljundisse, kuid rdc server backup prindib selle hiljem uuesti.",
+        "help": "Sammud järjekorras (iga samm salvestatakse, nii et uuesti käivitamine jätab tehtu vahele):\n  preflight  sudo -n, arhitektuur, pordid 80 ja 443, kettaruum ja kella nihe\n  setup      rdc machine setup, kui Rediacci serveriagent puudub\n  ai         mõõdab masinasisese tehisintellekti masina NVIDIA GPU-le sobivaks (--ai auto|off|<model>:<quant>); GPU puudumisel lülitab välja ja prindib põhjuse\n  dns        prindib A- ja AAAA-kirjed, seejärel ootab, kuni mõlemad domeenid lahenduvad masinale\n  tls        Let's Encrypt, Cloudflare DNS-01 või olemasolev sertifikaat\n  repo       loob hoidla ja rakendab elite malli\n  keys       genereerib kõik võtmed masinas hoidla secrets.env faili\n  licence    --cert, muidu sisseloginud registreeritud konto sertifikaat\n  image      tõmbab kujutise masinas või saadab --image-file\n  up         käivitab serveri ja ootab vastust aadressilt https://<domain>/health\n  owner      loob omaniku konto\n\nPaigaldus vajab registreeritud kontot: logi enne käivitamist sisse käsuga rdc auth login (tasuta pakett või kõrgem) või anna --cert. Anonüümne tasuta litsents ei saa kohapealset serverit käitada, seega lükatakse paigaldus ilma kummagita tagasi enne, kui masinat puudutatakse.\nHoidla loomiseks peavad kasutustingimused olema vastu võetud: järelevalveta käivitamisel anna juurvalik --accept-terms (või sea RDC_ACCEPT_TERMS=1).\nVeel registreerimata masin lisatakse valikutega --ip ja --user. Pilve-VM luuakse enne käsuga rdc machine provision.\nDNS-kirjeid prinditakse, kuid kunagi ei kirjutata kliendi tsooni.\nTerminalis lõpeb paigaldus ühekordse taastepaketiga. Hoia seda turvalises kohas: seda ei logita kunagi ja see ei kuulu valiku --output json väljundisse, kuid rdc server backup prindib selle hiljem uuesti.",
         "step": "Samm: {{step}}",
         "skipped": "Samm {{step}}: tehtud varem, jäetud vahele",
         "done": "Kontoserver töötab aadressil https://{{domain}}",
@@ -2895,7 +2895,7 @@
         "once": "See taastepakett kuvatakse ainult üks kord. Salvesta see kohe turvalisse kohta:",
         "owner": "Omaniku konto: {{email}}, esimene parool: {{password}}",
         "summary": "Koosta võrguta paigalduse komplekt",
-        "description": "Koosta võrguta komplekt (kujutised, renet, manifest, kontrollsummad) võrgust eraldatud paigalduseks. Käivita see internetiühendusega masinas.",
+        "description": "Koosta võrguta komplekt (kujutised, Rediacci serveriagent, manifest, kontrollsummad) võrgust eraldatud paigalduseks. Käivita see internetiühendusega masinas.",
         "optionOut": "Kaust, kuhu komplekt kirjutatakse",
         "optionArch": "Masina sihtarhitektuur",
         "optionTag": "Komplekti lisatava serverikujutise silt",
@@ -3079,8 +3079,8 @@
       },
       "run": {
         "completedLocal": "Lõpetatud {{duration}}ms-ga",
-        "description": "HOIATUS: madala taseme käsk, mõeldud ainult silumiseks ja katsetamiseks, mitte tootmiskeskkonda. Tavatööks on kõrgema taseme käsud (repo up, repo down jne). Käivitab masinas toore renet'i funktsiooni.",
-        "descriptionShort": "Käivitab masinas toore renet'i funktsiooni (ainult silumiseks)",
+        "description": "HOIATUS: madala taseme käsk, mõeldud ainult silumiseks ja katsetamiseks, mitte tootmiskeskkonda. Tavatööks on kõrgema taseme käsud (repo up, repo down jne). Käivitab masinas Rediacci serveriagendi toore funktsiooni.",
+        "descriptionShort": "Käivitab masinas serveriagendi toore funktsiooni (ainult silumiseks)",
         "executingLocal": "Funktsiooni '{{function}}' täitmine masinal {{machine}}...",
         "failedLocal": "Ebaõnnestus: {{error}}"
       },
@@ -4521,18 +4521,18 @@
       "setupMachine": "Käivita seadistus kaugmasinal"
     },
     "examples": "Näited:",
-    "keyConcepts": "\nPõhimõisted:\n\n  Arhitektuur\n    • Iga repositoorium = isoleeritud Dockeri keskkond (oma deemon, loopback-IP-vahemik, krüpteeritud LUKS-salvestus)\n    • Kasuta renet compose (mitte toorest docker compose), mis lisab automaatselt network_mode:host ja rediacc.* sildid\n    • Salvestus: bind-mount asukohta ${REDIACC_WORKING_DIR}/..., mitte Dockeri nimega mahud (on välja jäetud forkidest/varukoopiatest)\n    • eBPF bind-ümbersoonamistöötlus haldab IP-isolatsiooni: rakendused seovad 0.0.0.0 ja tuum kirjutab ümber õige loopback-IP-ga\n\n  Suunamine\n    • Automaatsuunamine (fork-sõbralik): https://{service}.{repo}.{machine}.{baseDomain}\n    • Kohandatud domeen: Traefiku sildid (traefik.enable=true), ei ole fork-sõbralik\n    • rediacc.service_port silt mitte-80 portide jaoks. Marsruudid aktiveeritakse umbes 3 sekundit pärast juurutamist\n    • HTTPS: automaatsed Let's Encrypt metamärgi sertifikaadid Cloudflare DNS-01 kaudu, mis vajab --cf-dns-token seadistust käsuga 'rdc machine infra set'. Ilma selleta töötab HTTP, kuid HTTPS-sertifikaate ei väljastata\n    • Pearepos saab *.{repo}.{machine}.{baseDomain}, mille Traefik seadistab automaatselt esimesel repo käivitamisel\n    • Forkid kasutavad emarepo metamärgi sertifikaati (juba väljastatud, nullmõju limiitidele)\n\n  Keskkonnamuutujad\n    • Rediaccfile'i kest: ${SVCNAME_IP}, ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}\n    • Konteinerite sees: SERVICE_IP, REDIACC_NETWORK_ID (renet inject-ib automaatselt)\n\n  Forkimine\n    • rdc repo fork <parent-ref> --tag <tag>: kohene CoW-kloon uue GUID-i, networkId-ga, IP-vahemiku ja automaatse marsruudidomeeniga\n    • Vanem jääb tööle (võrguühendusega forkimine). Ristmasin: forki lokaalselt, seejärel rdc repo push <ref> --to <machine>\n    • repo delete arhiveerib forgi konfiguratsioonikirje (nimi vabaneb, GUID jääb taastatavaks), kuid grand-repo või teistele masinatele saadetud repo kirje jääb alles (--archive-config arhiveerib selle samuti)",
+    "keyConcepts": "\nPõhimõisted:\n\n  Arhitektuur\n    • Iga repositoorium = isoleeritud Dockeri keskkond (oma Dockeri deemon, oma isoleeritud võrk, krüpteeritud salvestus)\n    • Kasuta renet compose (mitte toorest docker compose), mis lisab võrgu ja rediacc.* sildid\n    • Salvestus: bind-mount asukohta ${REDIACC_WORKING_DIR}/..., mitte Dockeri nimega mahud (on välja jäetud forkidest/varukoopiatest)\n    • Võrgu isoleerimine on automaatne: rakendused võivad siduda 0.0.0.0\n\n  Suunamine\n    • Automaatsuunamine (fork-sõbralik): https://{service}.{repo}.{machine}.{baseDomain}\n    • Kohandatud domeen: Traefiku sildid (traefik.enable=true), ei ole fork-sõbralik\n    • rediacc.service_port silt mitte-80 portide jaoks. Marsruudid aktiveeritakse umbes 3 sekundit pärast juurutamist\n    • HTTPS: automaatsed Let's Encrypt metamärgi sertifikaadid Cloudflare DNS-01 kaudu, mis vajab --cf-dns-token seadistust käsuga 'rdc machine infra set'. Ilma selleta töötab HTTP, kuid HTTPS-sertifikaate ei väljastata\n    • Pearepos saab *.{repo}.{machine}.{baseDomain}, mille Traefik seadistab automaatselt esimesel repo käivitamisel\n    • Forkid kasutavad emarepo metamärgi sertifikaati (juba väljastatud, nullmõju limiitidele)\n\n  Keskkonnamuutujad\n    • Rediaccfile'i kest: ${SVCNAME_IP}, ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}\n    • Konteinerite sees: SERVICE_IP, REDIACC_NETWORK_ID (süstitakse automaatselt)\n\n  Forkimine\n    • rdc repo fork <parent-ref> --tag <tag>: kohene kloon uue GUID-i, oma võrgu ja automaatse marsruudidomeeniga\n    • Vanem jääb tööle (võrguühendusega forkimine). Ristmasin: forki lokaalselt, seejärel rdc repo push <ref> --to <machine>\n    • repo delete arhiveerib forgi konfiguratsioonikirje (nimi vabaneb, GUID jääb taastatavaks), kuid grand-repo või teistele masinatele saadetud repo kirje jääb alles (--archive-config arhiveerib selle samuti)",
     "machine": {
       "containers": "Kuva ainult konteinerite olek",
       "health": "Tervisekontroll CI/CD jaoks",
-      "keyConcepts": "\nPõhimõisted:\n\n  Päringufiltrid\n    • rdc machine status <name> tagastab vaikimisi kõik jaotised\n    • Kasuta --system, --repositories, --containers, --services, --network, --block-devices filtreerimiseks\n    • JSON-väljund rikastab konteinereid: repository (lahendatud nimi), domain, autoRoute\n\n  Tervis ja monitooring\n    • machine health väljub koodiga: 0=terve, 1=hoiatus, 2=viga. Kasuta CI/CD väravana\n    • machine status <name> --containers --health-check väljub koodiga 2, kui mõni konteiner on ebaterve\n    • machine status <name> --services --stability-check väljub koodiga 2, kui mõni teenus on ebaõnnestunud, taaskäivitub või on taaskäivitunud üle 3 korra\n    • machine prune eemaldab kustutatud repodest pärinevad orbtud loopback-IP-d ja systemd-üksused\n\n  Andmehoidla struktuur (/mnt/rediacc/)\n    • repositories/: krüpteeritud LUKS-pildid (üks repo GUID-i kohta)\n    • mounts/: dekrüpteeritud ühenduspunktid (kättesaadavad, kui repo on ühendatud)\n    • immovable/: iga-repo Dockeri deemoni andmed\n    • Andmehoidla on BTRFS-koolifail süsteemidraivil. Tegelik vaba ruum = min(ketta vaba ruum, andmehoidla vaba ruum). Laienda käsuga: rdc datastore resize\n",
+      "keyConcepts": "\nPõhimõisted:\n\n  Päringufiltrid\n    • rdc machine status <name> tagastab vaikimisi kõik jaotised\n    • Kasuta --system, --repositories, --containers, --services, --network, --block-devices filtreerimiseks\n    • JSON-väljund rikastab konteinereid: repository (lahendatud nimi), domain, autoRoute\n\n  Tervis ja monitooring\n    • machine health väljub koodiga: 0=terve, 1=hoiatus, 2=viga. Kasuta CI/CD väravana\n    • machine status <name> --containers --health-check väljub koodiga 2, kui mõni konteiner on ebaterve\n    • machine status <name> --services --stability-check väljub koodiga 2, kui mõni teenus on ebaõnnestunud, taaskäivitub või on taaskäivitunud üle 3 korra\n    • machine prune eemaldab kustutatud repode jäägid\n\n  Andmehoidla\n    • Iga repo hoitakse krüpteeritult; masinas on see loetav ainult siis, kui see on haagitud\n    • Tegelik vaba ruum = min(ketta vaba ruum, andmehoidla vaba ruum). Laienda käsuga: rdc datastore resize\n",
       "query": "Kuva masina täielik olek"
     },
     "repo": {
       "create": "Loo krüpteeritud repo",
       "down": "Peata teenused",
-      "fork": "CoW-fork testimiseks",
-      "keyConcepts": "\nPõhimõisted:\n\n  Compose ja Rediaccfile\n    • renet compose -- up -d (mitte toorest docker compose). -- eraldaja on kohustuslik\n    • rdc repo exec <ref> [CLI lipud] -- <kaugkäsk>: kõik pärast -- läheb konteinerisse muutmata kujul, seega pane -c/-i/-u/--debug ENNE --. Kui --debug kirjutada pärast --, edastatakse see kaugkäsule ega lülita kunagi sisse CLI silumisväljundit\n    • Rediaccfile peab defineerima up() ja down() funktsioonid. up() peaks: looma kaustad, genereerima konfiguratsioonid, käivitama konteinerid\n    • compose ports: ignoreeritakse (network_mode:host). Kasuta välisjuurdepääsuks rediacc.service_port silti\n    • restart: always/unless-stopped eemaldatakse automaatselt renet poolt ja salvestatakse .rediacc.json-i, ja ruuteri valvekoer taastab peatunud teenused automaatselt\n    • Iga teenus saab loopback-IP. eBPF bind-ümbersoonamistöötlus haldab isolatsiooni läbipaistvalt, nii et rakendused saavad seostuda 0.0.0.0-ga\n    • Naabrite teenustega ühendumiseks kasuta teenuse nime (nt \"db\", \"redis\"), kuna renet inject-ib kõik teenuste nimed hostinimedena. Ära manusta ${DB_IP}-i andmebaaside sees salvestatud ühendusstringidesse, sest see küpsetab IP sisse ja rikub forki isolatsiooni (valideerimisviga)\n    • Tervisekontrollid saavad kasutada localhost-i. Näide: [\"CMD\", \"curl\", \"-f\", \"http://localhost:8080/health\"]\n\n  Salvestus\n    • Bind-mount asukohta ${REDIACC_WORKING_DIR}/data, ${REDIACC_WORKING_DIR}/config jne\n    • Näide: volumes: ['${REDIACC_WORKING_DIR}/data:/var/lib/postgresql/data']\n    • Dockeri nimega mahud on välja jäetud forkidest ja varukoopiatest\n    • Konteineritesse bind-mountitud konfiguratsioonifailid peavad olema maailma-loetavad (644), kui konteiner töötab mitte-vaikimisi UID-ga\n\n  Suunamine\n    • Pearepo automaatsuunamine: https://{service}.{repo}.{machine}.{baseDomain} (metamärgi sert *.{repo}.{machine}.{baseDomain} seadistatakse Traefiku poolt automaatselt esimesel repo käivitamisel)\n    • Forki automaatsuunamine: https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} (kasutab emarepo metamärgi serti, nullmõju limiitidele)\n    • Kohandatud domeen: traefik.enable=true + traefik.http.routers.{name}.rule=Host(`domain.com`)\n    • TCP/UDP edastamine: rediacc.tcp_ports=5432 / rediacc.udp_ports=53\n    • Kohandatud domeenid (rediacc.domain silt) ignoreeritakse forkidel: domeen kuulub pea-repole\n\n  Elutsükkel\n    • repo delete puhastab täielikult: salvestuse, Dockeri deemoni, loopback-IP-d, systemd-üksused\n    • repo down peatab konteinerid, kuid säilitab Dockeri deemoni ja IP-d (kiire taaskäivitus käsuga repo up)\n    • depends_on koos condition: service_healthy haldab käivitusjärjekorda, kuid mitte käitusaegset taastumist\n    • Kui andmebaas peatub puhtalt (exit 0), sõltuvad teenused taaskäivituvad pidevalt. Parandus: rdc repo up <repo-ref>\n    • Automaatkäivitus: rdc repo admin autostart enable <repo-ref>, mis ühendab ja käivitab repo masina buutimisel automaatselt\n    • Planeeritud varukoopiad jätavad fork-repod automaatselt vahele. Kasuta käsku rdc repo push <repo-ref> --to <remote> käsitsi forki varukoopia tegemiseks\n    • rdc repo promote <fork-ref> asendab tootmisandmed forki andmetega (säilitab identiteedi). Taasta käsuga: rdc repo promote <backup-fork-ref>\n\n  Nimetamine ja sihtimine\n    • Pearepo (tootmis): viita sellele kui <repo>, samaväärselt <repo>:latest (latest on vaikimisi silt). Paljas viide lahendub täpseks konfiguratsioonivõtmeks, vastasel juhul kasutatakse <repo>:latest.\n    • Fork: alati <repo>:<tag> mitte-latest sildiga (nt app:test). up/down/delete/term/sync võtavad kõik sama <repo>:<tag>.\n    • Seega `app` sihib PEAREPOT; `app:test` sihib seda FORKI. Lisa forgi puhul alati silt. Ainus ebaselge juhtum on fork, mis on ekslikult registreeritud paljas/latest nime all.\n    • Agendid tohivad muuta ainult forke; pearepod on kaitstud (ülekirjutamine ainult REDIACC_ALLOW_GRAND_REPO kaudu, mille peab operaator seadistama enne seanssi). Forgid on turvaline, äravisatav üksus.\n",
+      "fork": "Hetkeline fork testimiseks",
+      "keyConcepts": "\nPõhimõisted:\n\n  Compose ja Rediaccfile\n    • renet compose -- up -d (mitte toorest docker compose). -- eraldaja on kohustuslik\n    • rdc repo exec <ref> [CLI flags] -- <remote cmd>: kõik pärast -- läheb konteinerisse muutmata kujul, seega pane -c/-i/-u/--debug ENNE --. Kui --debug kirjutada pärast --, edastatakse see kaugkäsule ega lülita kunagi sisse CLI silumisväljundit\n    • Rediaccfile peab defineerima up() ja down() funktsioonid. up() peaks: looma kaustad, genereerima konfiguratsioonid, käivitama konteinerid\n    • compose ports: ignoreeritakse. Kasuta välisjuurdepääsuks rediacc.service_port silti\n    • restart: always/unless-stopped haldab Rediacc, mis taastab peatunud teenused\n    • Iga teenus saab oma IP ja võrgu isoleerimine on automaatne, nii et rakendused saavad seostuda 0.0.0.0-ga\n    • Naabrite teenustega ühendumiseks kasuta teenuse nime (nt \"db\", \"redis\"), kuna kõik teenuste nimed lahenduvad hostinimedena. Ära manusta ${DB_IP}-i andmebaaside sees salvestatud ühendusstringidesse, sest see küpsetab IP sisse ja rikub forki isolatsiooni (valideerimisviga)\n    • Tervisekontrollid saavad kasutada localhost-i. Näide: [\"CMD\", \"curl\", \"-f\", \"http://localhost:8080/health\"]\n\n  Salvestus\n    • Bind-mount asukohta ${REDIACC_WORKING_DIR}/data, ${REDIACC_WORKING_DIR}/config jne\n    • Näide: volumes: ['${REDIACC_WORKING_DIR}/data:/var/lib/postgresql/data']\n    • Dockeri nimega mahud on välja jäetud forkidest ja varukoopiatest\n    • Konteineritesse bind-mountitud konfiguratsioonifailid peavad olema maailma-loetavad (644), kui konteiner töötab mitte-vaikimisi UID-ga\n\n  Suunamine\n    • Pearepo automaatsuunamine: https://{service}.{repo}.{machine}.{baseDomain} (metamärgi sert *.{repo}.{machine}.{baseDomain} seadistatakse Traefiku poolt automaatselt esimesel repo käivitamisel)\n    • Forki automaatsuunamine: https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} (kasutab emarepo metamärgi serti, nullmõju limiitidele)\n    • Kohandatud domeen: traefik.enable=true + traefik.http.routers.{name}.rule=Host(`domain.com`)\n    • TCP/UDP edastamine: rediacc.tcp_ports=5432 / rediacc.udp_ports=53\n    • Kohandatud domeenid (rediacc.domain silt) ignoreeritakse forkidel: domeen kuulub pea-repole\n\n  Elutsükkel\n    • repo delete puhastab täielikult: salvestuse, Dockeri deemoni, võrgu\n    • repo down peatab konteinerid, kuid säilitab Dockeri deemoni ja IP-d (kiire taaskäivitus käsuga repo up)\n    • depends_on koos condition: service_healthy haldab käivitusjärjekorda, kuid mitte käitusaegset taastumist\n    • Kui andmebaas peatub puhtalt (exit 0), sõltuvad teenused taaskäivituvad pidevalt. Parandus: rdc repo up <repo-ref>\n    • Automaatkäivitus: rdc repo admin autostart enable <repo-ref>, mis ühendab ja käivitab repo masina buutimisel automaatselt\n    • Planeeritud varukoopiad jätavad fork-repod automaatselt vahele. Kasuta käsku rdc repo push <repo-ref> --to <remote> käsitsi forki varukoopia tegemiseks\n    • rdc repo promote <fork-ref> asendab tootmisandmed forki andmetega (säilitab identiteedi). Taasta käsuga: rdc repo promote <backup-fork-ref>\n\n  Nimetamine ja sihtimine\n    • Pearepo (tootmis): viita sellele kui <repo>, samaväärselt <repo>:latest (latest on vaikimisi silt). Paljas viide lahendub täpseks konfiguratsioonivõtmeks, vastasel juhul kasutatakse <repo>:latest.\n    • Fork: alati <repo>:<tag> mitte-latest sildiga (nt app:test). up/down/delete/term/sync võtavad kõik sama <repo>:<tag>.\n    • Seega `app` sihib PEAREPOT; `app:test` sihib seda FORKI. Lisa forgi puhul alati silt. Ainus ebaselge juhtum on fork, mis on ekslikult registreeritud paljas/latest nime all.\n    • Agendid tohivad muuta ainult forke; pearepod on kaitstud (ülekirjutamine ainult REDIACC_ALLOW_GRAND_REPO kaudu, mille peab operaator seadistama enne seanssi). Forgid on turvaline, äravisatav üksus.\n",
       "up": "Juuruta automaatse ühendamisega"
     },
     "sync": {
@@ -4650,7 +4650,7 @@
     "queryNetwork": "Lisa ainult võrguliidesed",
     "queryRepositories": "Lisa ainult repositooriumid",
     "queryServices": "Lisa ainult teenused",
-    "queryStorageHealth": "Kuva BTRFS-fragmentatsioon ja reflink-säästud repositooriumi kohta",
+    "queryStorageHealth": "Kuva hoidla kohta, kui palju ruumi forgid andmete jagamisega säästavad, ja (informatiivne) kujutise killustatus",
     "queryStrict": "Välju mitte-nulliga (kood 2), kui mõni konteiner on ületanud tervisdriifti lävendi",
     "querySyncCerts": "Tõmba pärast pärimist masinalt ka ACME-serdi vahemälu",
     "querySystem": "Lisa ainult süsteemiteave",
@@ -4658,7 +4658,7 @@
     "remoteFile": "Kaugfaili tee repositooriumi sees (alternatiiv lipule --remote ühe faili edastamisel)",
     "remoteFileUpload": "Üksik kaugfaili tee (relatiivne repo juurest) üleslaadimiseks. Vastastikku välistav lipuga --remote.",
     "remotePath": "Kaugrepositorioumi alamsektsioon",
-    "renetPath": "Tee renet-binaarini (vaikimisi: renet PATH-is)",
+    "renetPath": "Tee Rediacci serveriagendi binaarini (vaikimisi: renet PATH-is)",
     "repoRef": "Hoidla viide: nimi, või nimi:silt, valikuliselt koos @machine-ga (nt shop või shop:test)",
     "resetHome": "Lähtesta repo-spetsiifiline koduülekihte värsket algust",
     "searchInField": "Otsi väljalt {{field}}",

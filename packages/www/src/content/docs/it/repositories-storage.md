@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.1
 language: it
-sourceHash: "f00aa6984e9c35ef"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f0b2e9c3b093913b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Storage e dimensionamento del repository
 
-La dimensione di un repository è un massimo, non un'allocazione: l'immagine è un file sparso che usa spazio del pool solo per i dati scritti. Tre strumenti la gestiscono: il ridimensionamento per il massimo, il trim per restituire i blocchi liberati al pool e una policy di dimensione che fa entrambe le cose automaticamente.
+La dimensione di un repository è un massimo, non un'allocazione: il repository usa spazio del datastore solo per i dati effettivamente scritti. Tre strumenti la gestiscono: il ridimensionamento per il massimo, il trim per restituire i blocchi liberati al pool e una policy di dimensione che fa entrambe le cose automaticamente.
 
 ## Ridimensionare
 

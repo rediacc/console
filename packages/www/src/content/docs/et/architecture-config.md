@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: et
-sourceHash: "5c4d7f034ce56b0a"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "8a92796f860b2bb5"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Seadistuse struktuur
@@ -24,7 +24,7 @@ Iga seadistus on üks JSON-fail kaustas `~/.config/rediacc/`. Vaikeseadistus on 
   "credentials": { "ssh": { "privateKey": "...", "publicKey": "...", "knownHosts": "..." } },
   "resources": {
     "machines": { "prod-1": { "ip": "203.0.113.50", "user": "deploy", "port": 22 } },
-    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "...", "networkId": 2816 } }
+    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "..." } }
   },
   "encryption": { "mode": "plaintext" }
 }
@@ -38,7 +38,7 @@ Iga seadistus on üks JSON-fail kaustas `~/.config/rediacc/`. Vaikeseadistus on 
 | `defaults` | Mittetundlikud vaikeväärtused, näiteks `machine`, `language` ja `universalUser` |
 | `credentials` | SSH võtmepaar ja teadaolevad hostid ning DNS API token |
 | `resources.machines` | SSH ühenduse andmed masina kohta |
-| `resources.repositories` | Iga hoidla GUID, krüptimismandaat ja võrgu ID |
+| `resources.repositories` | Iga hoidla GUID ja krüptimismandaat |
 | `resources.backupStrategies` | Ajakava, režiim, säilitus ja sihtkohad |
 | `infra` | Sertifikaadi ja DNS-i seaded |
 | `encryption.mode` | `plaintext` (vaikimisi) või `master-password` |

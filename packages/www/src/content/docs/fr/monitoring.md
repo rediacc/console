@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9
 language: fr
-sourceHash: "6e2cc43802506a07"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a9d0d8c631051be2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Supervision
@@ -21,7 +21,7 @@ La CLI rapporte la santé d'une machine, de ses dépôts, de ses conteneurs et d
 rdc machine health server-1
 ```
 
-Le rapport couvre les ressources système, les conteneurs, les services systemd, la santé des disques, les montages et l'usage des dépôts, les sauvegardes, les licences, les processus renet obsolètes, la santé des dépôts et les certificats du proxy. Chaque constat a un code, une gravité (`info`, `warning`, `error` ou `critical`), un sujet et un détail. Les constats qui ont une correction sûre portent aussi un `fix`.
+Le rapport couvre les ressources système, les conteneurs, les services systemd, la santé des disques, les montages et l'usage des dépôts, les sauvegardes, les licences, les processus obsolètes de l'agent Rediacc, la santé des dépôts et les certificats du proxy. Chaque constat a un code, une gravité (`info`, `warning`, `error` ou `critical`), un sujet et un détail. Les constats qui ont une correction sûre portent aussi un `fix`.
 
 | Code de sortie | Signification |
 |---|---|
@@ -71,7 +71,7 @@ Un dépôt sans contrôle `health()` affiche **no check** et se termine avec `0`
 rdc doctor
 ```
 
-`rdc doctor` vérifie la CLI, Node.js, renet, Docker, la configuration active, la clé SSH et la prise en charge des machines virtuelles locales. Chaque contrôle indique OK, Warning ou Error, et le code de sortie est `0`, `1` ou `2` en conséquence. Lancez-le en premier lorsque quelque chose échoue.
+`rdc doctor` vérifie la CLI, Node.js, l'agent Rediacc, Docker, la configuration active, la clé SSH et la prise en charge des machines virtuelles locales. Chaque contrôle indique OK, Warning ou Error, et le code de sortie est `0`, `1` ou `2` en conséquence. Lancez-le en premier lorsque quelque chose échoue.
 
 ## Disponibilité des services pendant les déploiements
 

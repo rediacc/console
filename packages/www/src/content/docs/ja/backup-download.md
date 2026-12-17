@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: ja
-sourceHash: "e1f0ec68f91cc8e6"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "0c0d33206843b836"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # バックアップのダウンロード
@@ -60,7 +60,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload`は、ダウンロードしたイメージをマシンに送り、新しいリポジトリとして登録します。転送は中断後に再開され、マシンはイメージを配置する前に、sha256とLUKSヘッダーを確認します。認証情報は、イメージの横にある状態ファイルから取得されます。ファイルを紛失した場合は、`--from-repo <name>`で、認証情報を持つリポジトリを指定します。ほかのフラグ：`--as <name>`はリポジトリ名を指定し、`--datastore <name>`はデータストアを選び、`--up`は起動し、`--bwlimit`と`--retries`はダウンロードと同じで、`--skip-verify`はsha256の比較を省略します。
+`rdc backup upload`は、ダウンロードしたイメージをマシンに送り、新しいリポジトリとして登録します。転送は中断後に再開され、マシンはイメージを配置する前に、sha256を確認し、イメージが有効な暗号化リポジトリであることを確かめます。認証情報は、イメージの横にある状態ファイルから取得されます。ファイルを紛失した場合は、`--from-repo <name>`で、認証情報を持つリポジトリを指定します。ほかのフラグ：`--as <name>`はリポジトリ名を指定し、`--datastore <name>`はデータストアを選び、`--up`は起動し、`--bwlimit`と`--retries`はダウンロードと同じで、`--skip-verify`はsha256の比較を省略します。
 
 ## 古い転送用スナップショット
 

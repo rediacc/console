@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 1
 language: tr
-sourceHash: "eb7deb7b51ab8f8d"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "0ec3bc74ac89589d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kurulum
 
-`rdc`, elle kurulan tek araçtır ve iş istasyonunda çalışır. Sunucu tarafı ikili dosyası olan `renet`, `rdc machine setup` tarafından yüklenir. Aşağıdan bir kurulum yöntemi seçin, ardından `rdc --version` ile doğrulayın.
+`rdc`, elle kurulan tek araçtır ve iş istasyonunda çalışır. Sunucudaki Rediacc ajanını `rdc machine setup` kurar. Aşağıdan bir kurulum yöntemi seçin, ardından `rdc --version` ile doğrulayın.
 
 ## Kurulum betiği
 
@@ -118,9 +118,9 @@ Bir çekme isteği önizleme sitesinden kurulan CLI, o önizleme için otomatik 
 
 ## Uzak ikili dosya güncellemeleri
 
-Dağıtımlar, yedekler ve `rdc machine setup` gibi bir makineyi değiştiren komutlar, önce ona eşleşen `renet`'i kurar. İkili dosya değiştiğinde rota sunucusu bir ila iki saniyede yeniden başlar. Rotalar son yapılandırmalarıyla hizmet vermeye devam eder, mevcut bağlantılar etkilenmez ve uygulama konteynerlerine dokunulmaz. Salt okunur komutlar ikili dosyayı asla değiştirmez ve sürümler farklıysa uyarı yazdırır.
+Dağıtımlar, yedekler ve `rdc machine setup` gibi bir makineyi değiştiren komutlar, önce ona eşleşen Rediacc ajanını kurar. Güncelleme trafiği kesmez: rotalar son yapılandırmalarıyla hizmet vermeye devam eder, mevcut bağlantılar etkilenmez ve uygulama konteynerlerine dokunulmaz. Salt okunur komutlar ajanı asla değiştirmez ve sürümler farklıysa uyarı yazdırır.
 
-Yeniden başlatmayı `--skip-router-restart` veya `REDIACC_SKIP_ROUTER_RESTART=1` ile atlayın.
+Bir güncellemeden sonra proxy rotalarının yenilenmesini `--skip-router-restart` veya `REDIACC_SKIP_ROUTER_RESTART=1` ile atlayın.
 
 ## İlgili sayfalar
 

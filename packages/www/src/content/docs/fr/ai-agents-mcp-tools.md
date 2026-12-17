@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: fr
-sourceHash: "d4e7987279ca0731"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "ca091fde68276390"
+sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 ---
 
 Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur distant propose tous les outils sauf ceux réservés au local, et le serveur local les propose tous. Un outil destructeur modifie ou supprime des données et, pour un dépôt grand, demande d'abord une confirmation à l'humain. Une autorisation en lecture seule masque entièrement les outils destructeurs.
@@ -36,25 +36,25 @@ Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur di
 | `backup_immutability_show` | non | Afficher la fenêtre de suppression différée en vigueur. |
 | `backup_list` | non | Lister les artefacts de sauvegarde d'une machine. |
 | `backup_manifests` | non | Lister les manifestes d'instantanés de sauvegarde enregistrés sur le serveur. |
-| `backup_reconcile` | oui | Remettre le registre des octets stockés d'un dépôt à ce que le stockage contient réellement (ne supprime jamais un chunk). |
-| `backup_repair` | oui | Renvoyer, depuis l'ancre de cette machine, les chunks que le stockage a perdus ou qu'il détient corrompus. |
+| `backup_reconcile` | oui | Remettre le registre des octets stockés d'un dépôt à ce que le stockage contient (ne supprime jamais de données de sauvegarde). |
+| `backup_repair` | oui | Renvoyer, depuis la copie de cette machine, les données de sauvegarde que le stockage a perdues ou qu'il détient corrompues. |
 | `backup_restore` | oui | Transformer un artefact de sauvegarde en dépôt actif. |
 | `backup_retention` | non | Afficher la politique de rétention des instantanés appliquée par le serveur. |
 | `backup_retention_preview` | non | Afficher les instantanés que le prochain nettoyage supprimerait et l'espace qu'il libérerait. |
 | `backup_run` | non | Lancer une sauvegarde immédiatement. |
-| `backup_snapshot` | non | Envoyer un instantané du magasin de chunks : d'abord l'inventaire complet, puis les cellules modifiées. |
+| `backup_snapshot` | non | Envoyer un instantané de sauvegarde : tout la première fois, puis uniquement ce qui a changé. |
 | `backup_status` | non | Afficher l'état des sauvegardes et du minuteur sur une machine distante. |
 | `backup_strategy_list` | non | Lister toutes les stratégies de sauvegarde. |
 | `backup_strategy_show` | non | Afficher le détail d'une stratégie de sauvegarde. |
 | `backup_toc-key_sync` | oui | Installer la clé de listage du dépôt sur sa machine, ou en remplacer une différente. |
 | `backup_undelete` | non | Annuler la suppression différée d'un instantané avant qu'elle ne prenne effet. |
 | `backup_usage` | non | Afficher le quota de stockage des sauvegardes, les octets stockés et l'usage par dépôt. |
-| `backup_verify` | non | Vérifier l'ancre de sauvegarde d'un dépôt par rapport au magasin de chunks. |
+| `backup_verify` | non | Vérifier l'ancre de sauvegarde d'un dépôt par rapport au stockage de sauvegarde. |
 | `cluster_snapshot_list` | non | Lister les instantanés de groupe du cluster. |
 | `cluster_status` | non | Lister tous les clusters, ou afficher la configuration complète d'un cluster à partir de son nom. |
 | `config_access_list` | non | Lister les clés d'accès de la configuration. |
 | `config_prune` | oui | Retirer le superflu du fichier de configuration local `~/.config/rediacc/<config>.json`. |
-| `config_reconcile` | non | Reconstruire le registre d'état local à partir de l'état réel des machines (renet list all). |
+| `config_reconcile` | non | Reconstruire le registre d'état local à partir de ce que la machine signale. |
 | `config_show` | non | Afficher le détail de la configuration actuelle. |
 | `datastore_list` | non | Lister les datastores nommés, où ils sont rattachés et ce qu'ils contiennent. |
 | `datastore_snapshot_list` | non | Lister les instantanés d'un datastore. |
@@ -86,25 +86,25 @@ Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur di
 | `machine_prune` | oui | Retirer d'une machine les ressources de datastore orphelines et les instantanés obsolètes. |
 | `machine_remove` | oui | Retirer une machine de la configuration. |
 | `machine_repos` | non | Lister les dépôts déployés sur une machine. |
-| `machine_restart-services` | oui | Faire passer les démons renet qui exécutent encore un binaire remplacé sur le binaire installé, une unité à la fois, en confirmant que chacune est active avant de passer à la suivante. |
+| `machine_restart-services` | oui | Redémarrer les services Rediacc d'une machine qui exécutent encore une version remplacée, un à la fois, en confirmant que chacun exécute la nouvelle version avant de passer au suivant. |
 | `machine_scan-keys` | non | Enregistrer les clés d'hôte SSH de la machine dans la configuration locale. |
-| `machine_services` | non | Lister les services systemd gérés par Rediacc sur une machine (nom, état, sous-état, nombre de redémarrages, mémoire, dépôt résolu en nom avec l'original dans repository_guid). |
-| `machine_setup` | non | Terminer l'intégration d'une machine : installer renet et la préparer à héberger des dépôts. |
+| `machine_services` | non | Lister les services gérés par Rediacc sur une machine (nom, état, sous-état, nombre de redémarrages, mémoire, dépôt résolu en nom avec l'original dans repository_guid). |
+| `machine_setup` | non | Terminer l'intégration d'une machine : installer l'agent serveur Rediacc et la préparer à héberger des dépôts. |
 | `machine_status` | non | Obtenir les détails de connexion (IP, utilisateur, port, datastore), les informations système, les conteneurs (dépôt résolu en nom, original dans repository_guid, domaine, autoRoute), les services (dépôt résolu en nom), les dépôts (nom résolu depuis le GUID, original dans guid) et l'usage des ressources d'une machine. |
 | `provider_add` | non | Ajouter un fournisseur cloud. |
 | `provider_list` | non | Lister les fournisseurs cloud configurés pour le provisionnement de machines. |
 | `provider_remove` | oui | Supprimer la configuration d'un fournisseur cloud. |
 | `repo_admin_fsck` | non | Valider les références de la configuration (branches/HEAD) par rapport aux objets présents sur une machine et signaler les références pendantes et les commits orphelins. |
 | `repo_cat` | non | Lire sur stdout une fenêtre bornée d'un fichier d'un dépôt (les diagnostics vont sur stderr). |
-| `repo_checkout` | oui | Cloner par reflink un commit immuable (ou la pointe d'une branche) dans un nouveau fork de travail inscriptible et y pointer HEAD. |
+| `repo_checkout` | oui | Cloner instantanément un commit immuable (ou la pointe d'une branche) dans un nouveau fork de travail inscriptible et y pointer HEAD. |
 | `repo_commit` | oui | Figer un fork de travail monté en un nouveau commit immuable (comme avec git). |
 | `repo_create` | oui | Créer un nouveau dépôt. |
 | `repo_delete` | oui | Supprimer un dépôt et ses données. |
-| `repo_diff` | non | Diff au niveau des fichiers, façon git, entre deux dépôts forkés en copy-on-write. |
+| `repo_diff` | non | Diff au niveau des fichiers, façon git, entre deux dépôts forkés. |
 | `repo_down` | oui | Arrêter les conteneurs Docker d'un dépôt (exécute Rediaccfile down). |
 | `repo_exec` | oui | Exécuter une commande dans un conteneur d'un dépôt. |
 | `repo_flows` | non | Lister les flux réseau enregistrés pour un dépôt sur une fenêtre de temps : heure, processus, destination, octets sortants et entrants, ainsi que l'ASN et le pays de la destination quand ils sont connus. |
-| `repo_fork` | oui | Créer un fork CoW quasi instantané d'un dépôt avec un NOUVEAU GUID et un nouveau networkId (copie entièrement indépendante). |
+| `repo_fork` | oui | Créer un fork quasi instantané d'un dépôt avec un NOUVEAU GUID et son propre réseau (copie entièrement indépendante). |
 | `repo_gc` | oui | Ramasse-miettes par accessibilité : supprimer les objets de commit immuables d'une machine qu'aucune branche ni HEAD n'atteint. |
 | `repo_health` | non | Exécuter les vérifications health() du Rediaccfile d'un dépôt et sortir avec 0 (ok), 1 (avertissement) ou 2 (erreur). |
 | `repo_list` | non | Lister les dépôts d'une machine. |
@@ -122,7 +122,7 @@ Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur di
 | `repo_secret_list` | non | Lister les clés et les modes des secrets (jamais les valeurs, jamais les empreintes). |
 | `repo_status` | non | Obtenir l'état d'un dépôt (état du montage, démon Docker actif, nombre de conteneurs, usage disque). |
 | `repo_trim` | non | Récupérer l'espace du pool de datastore à partir des dépôts montés (à chaud, sans interruption). |
-| `repo_up` | oui | Déployer ou mettre à jour un dépôt (exécute Rediaccfile up via renet compose, démarre les conteneurs). |
+| `repo_up` | oui | Déployer ou mettre à jour un dépôt (exécute les étapes up() du Rediaccfile, démarre les conteneurs). |
 
 <!-- <<< translated-table -->
 

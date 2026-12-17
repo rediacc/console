@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: et
-sourceHash: "b5bd1380f27f1002"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f627cf5ddfd57b24"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Eksperimentaalsed VM-id
@@ -93,5 +93,5 @@ Lisa mis tahes käsule `--debug` sõnaohtliku väljundi jaoks.
 ## Seotud
 
 - [Nõuded](/et/docs/requirements)
-- [rdc vs renet](/et/docs/rdc-vs-renet)
+- [CLI ja serveriagent](/et/docs/rdc-vs-renet)
 - [Kubernetese klastrid](/et/docs/kubernetes-clusters)

@@ -1,6 +1,6 @@
 ---
 title: "Serveri viide: salvestus"
-description: "Serveri andmehoidla taustaprogrammid: kohalik BTRFS või Ceph RBD, kuidas hargnemised kummalgi töötavad ja renet kube klastri sõlmede jaoks."
+description: "Serveri andmehoidla taustaprogrammid: kohalik ketas või Ceph, mida hargnemised kummalgi maksavad ja juurutuskäsk klastri sõlmede jaoks."
 category: "Concepts"
 tags:
   - operations
@@ -8,36 +8,38 @@ tags:
 subcategory: architecture
 order: 3.2
 language: et
-sourceHash: "ea0b21e091249d17"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "1cfef41a38f86091"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Serveri viide: salvestus
 
-Andmehoidla hoiab masina hoidlaid. See on kas kohalik, masina kettal olev BTRFS-failisüsteem ja vaikimisi valik, või toetatud välise Cephi klastriga RBD-tõmmise kaudu. Taustaprogramm valitakse andmehoidla lähtestamisel. Hoidlakäsud käituvad mõlemal ühtmoodi. Käskude ülevaate kohta vaata [Serveri viide: käsud](/et/docs/server-reference-commands).
+Andmehoidla hoiab masina hoidlaid. See on kas kohalik, masina enda kettal ja vaikimisi valik, või toetatud välise Cephi klastriga. Taustaprogramm valitakse andmehoidla loomisel. Hoidlakäsud käituvad mõlemal ühtmoodi. Käskude ülevaate kohta vaata [Serveri viide: käsud](/et/docs/server-reference-commands).
 
 ## Andmehoidla lähtestamine
 
 ```bash
 # Local backend (default)
-renet datastore init --size 50G
+rdc datastore create ds-server-1 -m server-1 --size 50G
 
-# Ceph backend: BTRFS on an RBD image from an external Ceph cluster
-renet datastore init --backend ceph --pool rbd --image {name} --cluster ceph
+# Ceph backend: the datastore lives on an image in an external Ceph cluster
+rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image {name} --size 50G
 ```
+
+Valikud ning teisaldamise ja kasutuselt eemaldamise käsud on lehel [Masina ülesseadmine: andmehoidla](/et/docs/setup-datastore).
 
 ## Kuidas hargnemised erinevad
 
-- **Kohalik:** hargnemine on hoidla tõmmise BTRFS-i reflink.
-- **Ceph:** hargnemine on RBD hetktõmmis, kaitstud ja kloonitud. Loo see andmehoidla tasandil käsuga `renet datastore fork --parent {image} --tag {tag}`.
+- **Kohalik:** iga hoidla hargneb eraldi käsuga `rdc repo fork`.
+- **Ceph:** hoidlad hargnevad samamoodi ja terve andmehoidla saab ka korraga hargneda käsuga `rdc datastore fork {datastore} --tag {tag}`.
 
-Mõlemad on kirjutamisel kopeerivad ja konstantse ajaga olenemata andmete mahust. Mudeli kohta vaata [Arhitektuur](/et/docs/architecture).
+Mõlemal jagab hargnemine muutmata andmeid oma allikaga, nii et see on valmis sekunditega olenemata suurusest ja võtab lisaketta ruumi ainult siis, kui see muutub. Mudeli kohta vaata [Arhitektuur](/et/docs/architecture).
 
-Cephi taustaprogrammil pole tõmmisepõhist krüptimiskihti, seega sõltub sõlme mälu Cephi deemoni häälestusest. Teine klient saab sama tõmmise kaardistada kirjutuskaitstuna kohaliku kirjutamisel kopeeriva kattega, mis sobib peamiselt lugemisele mõeldud horisontaalseks skaleerimiseks.
+Cephi taustaprogrammil pole hoidlatel hoidlapõhist krüptimist ja sõlme mälu sõltub Cephi klastri enda häälestusest. Teine masin saab sama andmehoidla ühendada kirjutuskaitstuna, mis sobib peamiselt lugemisele mõeldud horisontaalseks skaleerimiseks.
 
 ## Cephi paketid openSUSE Leapil
 
-Süsteemis openSUSE Leap 16.0 paigaldab `renet ceph install` kinnitatud `ceph-common` ja `cephadm` ehituse ülesvoolu OBS-hoidlast. OBS hoiab ainult oma viimast ehitust, seega kinnitatud ehitus kaob, kui OBS uuesti ehitab. Koopiast paigaldamiseks pane üks URL faili `/etc/rediacc/ceph-zypper-mirror` esimesele reale:
+Süsteemis openSUSE Leap 16.0 paigaldab Rediacc kinnitatud `ceph-common` ja `cephadm` ehituse ülesvoolu OBS-hoidlast. OBS hoiab ainult oma viimast ehitust, seega kinnitatud ehitus kaob, kui OBS uuesti ehitab. Koopiast paigaldamiseks pane üks URL faili `/etc/rediacc/ceph-zypper-mirror` esimesele reale:
 
 ```bash
 echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-zypper-mirror

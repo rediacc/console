@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: et
-sourceHash: "0860f65d8b07634d"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "050aa30f2802986a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # RDC CLI petuleht
@@ -24,7 +24,7 @@ Käsud, mis tulevad ette igal juurutusel, rühmitatud ülesande järgi. Hoidlat 
 | `rdc repo up <repo>` | Haagi ja juuruta hoidla |
 | `rdc repo down <repo>` | Peata hoidla; `--unmount` lukustab selle ka |
 | `rdc repo list [-m <machine>]` | Loetle hoidlad |
-| `rdc repo fork <repo> --tag <tag>` | Peaaegu kohene kirjutamisel kopeeriv hargnemine; `--up` käivitab selle |
+| `rdc repo fork <repo> --tag <tag>` | Peaaegu kohene hargnemine, mis jagab muutmata andmeid; `--up` käivitab selle |
 | `rdc repo promote <repo>:<tag>` | Edenda valideeritud hargnemine tootmisse |
 | `rdc repo resize <repo> --size <size>` | Muuda peatatud hoidla suurust; `repo expand` kasvatab töötavat |
 | `rdc repo delete <repo>` | Kustuta hoidla |

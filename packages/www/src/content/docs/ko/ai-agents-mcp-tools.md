@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: ko
-sourceHash: "d4e7987279ca0731"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "ca091fde68276390"
+sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 ---
 
 두 MCP 서버는 하나의 레지스트리에서 도구를 가져옵니다. 원격 서버는 로컬 전용 도구를 제외한 모든 도구를 제공하고, 로컬 서버는 모두 제공합니다. 파괴적인 도구는 데이터를 바꾸거나 삭제하며, 그랜드 리포지토리에서는 먼저 사람에게 확인을 요청합니다. 읽기 전용 권한 부여는 파괴적인 도구를 아예 숨깁니다.
@@ -36,25 +36,25 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `backup_immutability_show` | 아니요 | 적용 중인 지연 삭제 기간을 표시합니다 |
 | `backup_list` | 아니요 | 머신의 백업 산출물을 나열합니다. |
 | `backup_manifests` | 아니요 | 서버에 기록된 백업 스냅샷 매니페스트를 나열합니다 |
-| `backup_reconcile` | 예 | 리포지토리의 저장 바이트 원장을 저장소가 실제로 보유한 값으로 재설정합니다(청크를 삭제하지는 않음) |
-| `backup_repair` | 예 | 저장소가 잃었거나 잘못 보유한 청크를 이 머신의 앵커에서 다시 업로드합니다 |
+| `backup_reconcile` | 예 | 리포지토리의 저장 바이트 원장을 저장소가 보유한 값으로 재설정합니다(백업 데이터를 삭제하지는 않음) |
+| `backup_repair` | 예 | 저장소가 잃었거나 잘못 보유한 백업 데이터를 이 머신의 사본에서 다시 업로드합니다 |
 | `backup_restore` | 예 | 백업 산출물을 실행 가능한 리포지토리로 바꿉니다. |
 | `backup_retention` | 아니요 | 서버가 적용 중인 스냅샷 보존 정책을 표시합니다. |
 | `backup_retention_preview` | 아니요 | 다음 정리에서 삭제될 스냅샷과 확보될 공간을 표시합니다. |
 | `backup_run` | 아니요 | 지금 백업을 실행합니다. |
-| `backup_snapshot` | 아니요 | 청크 저장소 스냅샷을 업로드합니다: 먼저 전체 목록, 이후에는 바뀐 셀. |
+| `backup_snapshot` | 아니요 | 백업 스냅샷을 업로드합니다: 처음에는 전체, 이후에는 바뀐 부분만. |
 | `backup_status` | 아니요 | 원격 머신의 백업 상태와 타이머 상태를 표시합니다. |
 | `backup_strategy_list` | 아니요 | 모든 백업 전략을 나열합니다 |
 | `backup_strategy_show` | 아니요 | 백업 전략의 세부 정보를 표시합니다 |
 | `backup_toc-key_sync` | 예 | 리포지토리의 목록 키를 머신에 설치하거나, 다른 키를 교체합니다 |
 | `backup_undelete` | 아니요 | 적용되기 전에 지연된 스냅샷 삭제를 취소합니다 |
 | `backup_usage` | 아니요 | 백업 스토리지 할당량, 저장된 바이트, 리포지토리별 사용량을 표시합니다 |
-| `backup_verify` | 아니요 | 리포지토리의 백업 앵커를 청크 저장소와 대조해 검증합니다. |
+| `backup_verify` | 아니요 | 리포지토리의 백업 앵커를 백업 저장소와 대조해 검증합니다. |
 | `cluster_snapshot_list` | 아니요 | 클러스터의 그룹 스냅샷을 나열합니다. |
 | `cluster_status` | 아니요 | 모든 클러스터를 나열하거나, 클러스터 이름을 주면 그 클러스터의 전체 구성을 표시합니다. |
 | `config_access_list` | 아니요 | 구성의 접근 키를 나열합니다 |
 | `config_prune` | 예 | ~/.config/rediacc/&lt;config&gt;.json의 로컬 구성 파일에서 불필요한 항목을 제거합니다. |
-| `config_reconcile` | 아니요 | 머신의 실제 상태(renet list all)에서 로컬 상태 영역을 다시 만듭니다. |
+| `config_reconcile` | 아니요 | 머신이 보고하는 내용으로 로컬 상태 영역을 다시 만듭니다. |
 | `config_show` | 아니요 | 현재 구성 세부 정보를 표시합니다 |
 | `datastore_list` | 아니요 | 이름 있는 데이터스토어, 연결된 위치, 담고 있는 것을 나열합니다. |
 | `datastore_snapshot_list` | 아니요 | 데이터스토어의 스냅샷을 나열합니다. |
@@ -86,25 +86,25 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `machine_prune` | 예 | 머신에서 고아가 된 데이터스토어 리소스와 오래된 스냅샷을 제거합니다. |
 | `machine_remove` | 예 | 구성에서 머신을 제거합니다. |
 | `machine_repos` | 아니요 | 머신에 배포된 리포지토리를 나열합니다. |
-| `machine_restart-services` | 예 | 교체된 바이너리를 아직 실행하는 renet 데몬을 설치된 바이너리로, 한 번에 유닛 하나씩, 다음으로 넘어가기 전에 새 바이너리에서 활성 상태임을 확인하며 옮깁니다. |
+| `machine_restart-services` | 예 | 교체된 버전을 아직 실행하는 머신의 Rediacc 서비스를 한 번에 하나씩, 다음으로 넘어가기 전에 각각 새 버전으로 실행 중인지 확인하며 다시 시작합니다. |
 | `machine_scan-keys` | 아니요 | 머신의 SSH 호스트 키를 로컬 구성에 기록합니다. |
-| `machine_services` | 아니요 | 머신의 rediacc 관리 systemd 서비스를 나열합니다(이름, 상태, 하위 상태, 재시작 횟수, 메모리, 이름으로 해석된 리포지토리와 repository_guid의 원본) |
-| `machine_setup` | 아니요 | 머신 온보딩을 마칩니다: renet을 설치하고 리포지토리를 호스팅할 준비를 합니다. |
+| `machine_services` | 아니요 | 머신의 Rediacc 관리 서비스를 나열합니다(이름, 상태, 하위 상태, 재시작 횟수, 메모리, 이름으로 해석된 리포지토리와 repository_guid의 원본) |
+| `machine_setup` | 아니요 | 머신 온보딩을 마칩니다: Rediacc 서버 에이전트를 설치하고 리포지토리를 호스팅할 준비를 합니다. |
 | `machine_status` | 아니요 | 머신의 연결 정보(ip, user, port, datastore), 시스템 정보, 컨테이너(이름으로 해석된 리포지토리와 repository_guid의 원본, 도메인, autoRoute), 서비스(이름으로 해석된 리포지토리), 리포지토리(GUID에서 해석된 이름과 guid의 원본), 리소스 사용량을 가져옵니다. |
 | `provider_add` | 아니요 | 클라우드 공급자를 추가합니다 |
 | `provider_list` | 아니요 | 머신 프로비저닝용으로 구성된 클라우드 공급자를 나열합니다 |
 | `provider_remove` | 예 | 클라우드 공급자 구성을 제거합니다 |
 | `repo_admin_fsck` | 아니요 | 구성 ref(브랜치/HEAD)를 머신에 있는 객체와 대조해 검증하고, 끊어진 ref와 고아 커밋을 보고합니다. |
 | `repo_cat` | 아니요 | 리포지토리 안 파일의 제한된 구간을 표준 출력으로 읽습니다(진단은 stderr로 감). |
-| `repo_checkout` | 예 | 불변 커밋(또는 브랜치 끝)을 reflink로 새 쓰기 가능한 작업 포크에 복제하고 HEAD가 그것을 가리키게 합니다. |
+| `repo_checkout` | 예 | 불변 커밋(또는 브랜치 끝)을 새 쓰기 가능한 작업 포크로 즉시 복제하고 HEAD가 그것을 가리키게 합니다. |
 | `repo_commit` | 예 | 마운트된 작업 포크를 새 불변 커밋으로 고정합니다(Git 방식). |
 | `repo_create` | 예 | 새 리포지토리를 만듭니다. |
 | `repo_delete` | 예 | 리포지토리와 그 데이터를 삭제합니다. |
-| `repo_diff` | 아니요 | 쓰기 시 복사 포크된 두 리포지토리 사이의 Git 스타일 파일 단위 diff. |
+| `repo_diff` | 아니요 | 포크된 두 리포지토리 사이의 Git 스타일 파일 단위 diff. |
 | `repo_down` | 예 | 리포지토리의 Docker 컨테이너를 중지합니다(Rediaccfile의 down을 실행). |
 | `repo_exec` | 예 | 리포지토리 컨테이너 안에서 명령을 실행합니다. |
 | `repo_flows` | 아니요 | 시간 구간 동안 리포지토리에 기록된 네트워크 플로를 나열합니다: 시각, 프로세스, 목적지, 송신 및 수신 바이트, 알려진 경우 목적지의 ASN과 국가. |
-| `repo_fork` | 예 | 새 GUID와 networkId를 가진, 거의 즉시 만들어지는 리포지토리의 쓰기 시 복사 포크(완전히 독립된 복사본)를 만듭니다. |
+| `repo_fork` | 예 | 새 GUID와 자체 네트워크를 가진, 거의 즉시 만들어지는 리포지토리의 포크(완전히 독립된 복사본)를 만듭니다. |
 | `repo_gc` | 예 | 도달 가능성 가비지 컬렉션: 어떤 브랜치/HEAD도 닿지 않는, 머신의 불변 커밋 객체를 삭제합니다. |
 | `repo_health` | 아니요 | 리포지토리 Rediaccfile의 health() 점검을 실행하고 0(정상), 1(경고), 2(오류)로 종료합니다. |
 | `repo_list` | 아니요 | 머신의 리포지토리를 나열합니다. |
@@ -122,7 +122,7 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `repo_secret_list` | 아니요 | 시크릿 키와 모드를 나열합니다(값도 다이제스트도 절대 표시하지 않음). |
 | `repo_status` | 아니요 | 리포지토리 상태를 가져옵니다(마운트 상태, Docker 데몬 실행 여부, 컨테이너 수, 디스크 사용량). |
 | `repo_trim` | 아니요 | 마운트된 리포지토리에서 데이터스토어 풀 공간을 회수합니다(온라인, 다운타임 없음). |
-| `repo_up` | 예 | 리포지토리를 배포하거나 업데이트합니다(renet compose로 Rediaccfile의 up을 실행하고 컨테이너를 시작). |
+| `repo_up` | 예 | 리포지토리를 배포하거나 업데이트합니다(Rediaccfile의 up() 단계를 실행하고 컨테이너를 시작). |
 
 <!-- <<< translated-table -->
 

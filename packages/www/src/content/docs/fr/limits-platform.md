@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: fr
-sourceHash: "625953f7f6fd8c99"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1124f8ffe8c1acd4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Systèmes pris en charge et limites des points de contrôle
@@ -26,9 +26,9 @@ Les machines distantes doivent exécuter l'un des systèmes testés en CI ci-des
 | openSUSE Leap | 16.0 | 6.4+ |
 | Oracle Linux | 10 (UEK) | UEK 7+ |
 
-Le noyau 6.1 apporte des améliorations de BTRFS qui comptent pour les gros datastores, et il est requis pour l'isolation réseau qui sépare les dépôts. Rocky Linux 10 et RHEL 10 ne sont pas pris en charge, car leur noyau d'origine est livré sans le module `btrfs`. Oracle Linux 10 fonctionne parce que son Unbreakable Enterprise Kernel le conserve.
+Le noyau 6.1 apporte des améliorations du stockage qui comptent pour les gros datastores, et il est requis pour l'isolation réseau qui sépare les dépôts. Rocky Linux 10 et RHEL 10 ne sont pas pris en charge, car leur noyau d'origine est livré sans un module de stockage dont Rediacc a besoin. Oracle Linux 10 fonctionne parce que son Unbreakable Enterprise Kernel l'inclut.
 
-Les cinq systèmes fournissent BTRFS, cgroups v2 et les hooks cgroup eBPF. Landlock est requis : Rediacc refuse les shells de clé de dépôt et les transferts lorsque la vérification du bac à sable ne le signale pas disponible. Quatre systèmes activent Landlock par défaut. Oracle Linux 10 demande de l'ajouter à la liste `lsm=` du démarrage. Voir [Prérequis](/fr/docs/requirements).
+Les cinq systèmes fournissent les fonctionnalités du noyau dont Rediacc a besoin, dont cgroups v2. Landlock est requis : Rediacc refuse les shells de clé de dépôt et les transferts lorsque la vérification du bac à sable ne le signale pas disponible. Quatre systèmes activent Landlock par défaut. Oracle Linux 10 demande de l'ajouter à la liste `lsm=` du démarrage. Voir [Prérequis](/fr/docs/requirements).
 
 ## Limites du point de contrôle et de la restauration
 

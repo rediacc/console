@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: zh
-sourceHash: "5c4d7f034ce56b0a"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "8a92796f860b2bb5"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 配置结构
@@ -24,7 +24,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
   "credentials": { "ssh": { "privateKey": "...", "publicKey": "...", "knownHosts": "..." } },
   "resources": {
     "machines": { "prod-1": { "ip": "203.0.113.50", "user": "deploy", "port": 22 } },
-    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "...", "networkId": 2816 } }
+    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "..." } }
   },
   "encryption": { "mode": "plaintext" }
 }
@@ -38,7 +38,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 | `defaults` | 非敏感的默认值，例如 `machine`、`language` 和 `universalUser` |
 | `credentials` | SSH 密钥对和 known hosts，以及 DNS API 令牌 |
 | `resources.machines` | 每台机器的 SSH 连接详情 |
-| `resources.repositories` | 每个仓库的 GUID、加密凭证和网络 ID |
+| `resources.repositories` | 每个仓库的 GUID 和加密凭证 |
 | `resources.backupStrategies` | 计划、模式、保留策略和目标位置 |
 | `infra` | 证书和 DNS 设置 |
 | `encryption.mode` | `plaintext`（默认）或 `master-password` |

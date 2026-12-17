@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 1
 language: it
-sourceHash: "eb7deb7b51ab8f8d"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "0ec3bc74ac89589d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Installazione
 
-`rdc` è l'unico strumento da installare a mano, e gira sulla workstation. Il binario lato server, `renet`, viene caricato da `rdc machine setup`. Scegli uno dei metodi di installazione qui sotto, poi verifica con `rdc --version`.
+`rdc` è l'unico strumento da installare a mano, e gira sulla workstation. L'agente Rediacc sul server viene installato da `rdc machine setup`. Scegli uno dei metodi di installazione qui sotto, poi verifica con `rdc --version`.
 
 ## Script di installazione
 
@@ -118,9 +118,9 @@ Una CLI installata da un sito di anteprima di una pull request viene configurata
 
 ## Aggiornamenti remoti del binario
 
-Ogni comando che modifica una macchina, come deploy, backup e `rdc machine setup`, vi installa prima il `renet` corrispondente. Quando il binario cambia, il route server si riavvia in uno o due secondi. Le route continuano a servire dall'ultima configurazione, le connessioni esistenti non sono influenzate e i container applicativi non vengono toccati. Un comando di sola lettura non sostituisce mai il binario e stampa un avviso quando le versioni differiscono.
+Ogni comando che modifica una macchina, come deploy, backup e `rdc machine setup`, vi installa prima l'agente Rediacc corrispondente. L'aggiornamento non interrompe il traffico: le route continuano a servire dall'ultima configurazione, le connessioni esistenti non sono influenzate e i container applicativi non vengono toccati. Un comando di sola lettura non sostituisce mai l'agente e stampa un avviso quando le versioni differiscono.
 
-Salta il riavvio con `--skip-router-restart` oppure `REDIACC_SKIP_ROUTER_RESTART=1`.
+Salta l'aggiornamento delle route del proxy dopo un aggiornamento con `--skip-router-restart` oppure `REDIACC_SKIP_ROUTER_RESTART=1`.
 
 ## Correlati
 

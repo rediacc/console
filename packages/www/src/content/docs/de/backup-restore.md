@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: de
-sourceHash: "22902f87fb5e30dd"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "b35215d4a1e09225"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Backup & Wiederherstellung
 
-Rediacc sichert verschlüsselte Repositories und stellt sie auf derselben oder einer anderen Maschine wieder her. Was die Maschine verlässt, ist Chiffretext, und für die Wiederherstellung wird das LUKS-Credential des Repositorys aus der Config benötigt.
+Rediacc sichert verschlüsselte Repositories und stellt sie auf derselben oder einer anderen Maschine wieder her. Was die Maschine verlässt, ist Chiffretext, und für die Wiederherstellung wird das Credential des Repositorys aus der Config benötigt.
 
 Es gibt zwei unabhängige Wege. Ein Repository, das auf dem einen Weg gesichert ist, ist auf dem anderen nicht gesichert.
 

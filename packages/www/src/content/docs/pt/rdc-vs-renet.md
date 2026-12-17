@@ -1,6 +1,6 @@
 ---
-title: "rdc vs renet"
-description: "Quando usar rdc e quando usar renet."
+title: "A CLI e o agente do servidor"
+description: "O que corre na estação de trabalho, o que corre no servidor e porque o trabalho do dia a dia só precisa do rdc."
 category: "Concepts"
 tags:
   - cli
@@ -8,36 +8,38 @@ tags:
 subcategory: architecture
 order: 1
 language: pt
-sourceHash: "ac6dd16161829495"
-sourceCommit: "ff9c470edf8760f63f12baf681c04db51a0c202f"
+sourceHash: "4e82ae560a28f94a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
-# rdc vs renet
+# A CLI e o agente do servidor
 
-O Rediacc fornece dois binários. Dois trabalhos, dois lugares. Eis qual é qual.
+O Rediacc tem duas partes. A CLI `rdc` corre na estação de trabalho e o agente Rediacc corre em cada servidor. Só o `rdc` é instalado manualmente. Todas as tarefas começam no `rdc`.
 
-| | rdc | renet |
+| | rdc | Agente Rediacc |
 |---|-----|-------|
-| **Executa em** | A sua estação de trabalho | O servidor remoto |
-| **Liga-se via** | SSH | Executa localmente com root |
-| **Usado por** | Todos | Apenas depuração avançada |
-| **Instalar** | Instala-o o utilizador | `rdc` provisiona-o automaticamente |
+| **Executa em** | A estação de trabalho | Cada servidor |
+| **Liga-se via** | SSH | Recebe trabalho do `rdc` |
+| **Usado por** | Todos | Comandado pelo `rdc`, nada a operar manualmente |
+| **Instalar** | Instalado manualmente | Instalado e mantido atualizado pelo `rdc` |
 
-> Para o trabalho do dia a dia, use `rdc`. Raramente precisará de `renet` diretamente.
+> O trabalho do dia a dia faz-se inteiramente no `rdc`.
 
 ## Como Trabalham em Conjunto
 
-Na sua estação de trabalho executa o `rdc`. Ele abre uma ligação SSH ao servidor e executa o comando `renet` correspondente lá por si. Um comando, um sítio para o executar:
+Cada comando `rdc` faz todo o trabalho a partir da estação de trabalho:
 
-1. Lê a sua config local (`~/.config/rediacc/rediacc.json`)
+1. Lê a config local (`~/.config/rediacc/rediacc.json`)
 2. Liga-se ao servidor via SSH
-3. Atualiza o binário `renet` se necessário
-4. Executa a operação `renet` correspondente no servidor
-5. Devolve o resultado ao seu terminal
+3. Atualiza o agente Rediacc no servidor se for necessária uma versão mais recente
+4. Executa a operação no servidor
+5. Devolve o resultado ao terminal
+
+O fluxo de trabalho não inclui nenhuma sessão SSH manual nem nenhum passo de instalação no servidor.
 
 ## Use `rdc` para o Trabalho Normal
 
-Todas as tarefas comuns passam pelo `rdc` na sua estação de trabalho:
+Todas as tarefas comuns passam pelo `rdc` na estação de trabalho:
 
 ```bash
 # Configurar um novo servidor
@@ -56,19 +58,11 @@ rdc machine health server-1
 
 Consulte o [Início Rápido](/pt/docs/quick-start) para um percurso completo.
 
-## Use `renet` para Depuração no Lado do Servidor
-
-Só precisa de `renet` diretamente quando faz SSH para um servidor para:
-
-- Depuração de emergência quando o `rdc` não consegue ligar
-- Verificar internos do sistema não disponíveis através do `rdc`
-- Operações de recuperação de baixo nível
-
-Todos os comandos `renet` precisam de privilégios de root (`sudo`). O `rdc` não encapsula todos os subcomandos `renet`; para qualquer coisa não coberta, faça SSH e chame o `renet` diretamente. Consulte a [Referência do Servidor](/pt/docs/server-reference) para a lista completa de comandos `renet`.
+Para uma shell interativa num servidor, `rdc term connect server-1` abre uma. Um pequeno conjunto de comandos para trabalhar diretamente no servidor, como a recuperação de emergência quando a estação de trabalho não consegue ligar, está listado na [Referência do Servidor](/pt/docs/server-reference). Precisam de privilégios de root (`sudo`).
 
 ## Experimental: `rdc ops` (VMs Locais)
 
-`rdc ops` encapsula `renet ops` para gerir clusters de VM locais na sua estação de trabalho:
+`rdc ops` gere um cluster de VMs local na estação de trabalho:
 
 ```bash
 rdc ops setup              # Instalar pré-requisitos (KVM ou QEMU)
@@ -81,10 +75,10 @@ rdc ops down               # Destruir o cluster
 
 > Funciona através do adaptador local.
 
-Estes comandos executam o `renet` localmente (não via SSH). Consulte [VMs Experimentais](/pt/docs/experimental-vms) para documentação completa.
+Estes comandos executam localmente, não via SSH. Consulte [VMs Experimentais](/pt/docs/experimental-vms) para documentação completa.
 
 ## Nota sobre o Rediaccfile
 
-Vai ver `renet compose -- ...` dentro de um `Rediaccfile`. Não se preocupe. As funções do Rediaccfile são executadas no servidor, onde o `renet` já está instalado.
+Um `Rediaccfile` inicia e para os seus serviços com `renet compose -- ...`. As funções do Rediaccfile são executadas no servidor, onde o comando já está instalado, pelo que o mesmo ficheiro funciona em todas as máquinas.
 
-A partir da sua estação de trabalho, inicie e pare cargas de trabalho com `rdc repo up` e `rdc repo down`.
+A partir da estação de trabalho, inicie e pare cargas de trabalho com `rdc repo up` e `rdc repo down`.

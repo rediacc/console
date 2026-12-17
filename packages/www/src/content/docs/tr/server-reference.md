@@ -1,6 +1,6 @@
 ---
 title: "Sunucu Başvurusu"
-description: "Doğrudan bir Rediacc sunucusunda çalışmak için dizin düzeni, systemd servisleri ve günlük iş akışları."
+description: "Depo dosyalarının nerede olduğu, depoları hangi arka plan servislerinin çalışır tuttuğu ve bir Rediacc sunucusundaki günlük görevler."
 category: "Concepts"
 tags:
   - operations
@@ -8,98 +8,84 @@ tags:
 subcategory: architecture
 order: 3
 language: tr
-sourceHash: "2c30e5a8e1477481"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "add772d68682c1c3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
+
 
 # Sunucu Başvurusu
 
-Bu sayfa, bir Rediacc sunucusunun SSH üzerinden nasıl göründüğünü anlatır: dosyalar nerede durur, hangi servisler çalışır ve yaygın görevler nasıl yapılır. İşin çoğu bir iş istasyonundan `rdc` ile yapılır. Doğrudan sunucu erişimi hata ayıklama içindir. Mimari için bkz. [Mimari](/en/docs/architecture), iki aracın farkı için [rdc vs renet](/en/docs/rdc-vs-renet).
+Bu sayfa, bir görev günlük `rdc` komutlarından fazlasını gerektirdiğinde bir Rediacc sunucusunun neler sunduğunu anlatır: depo dosyaları nerededir, depoları ne çalışır tutar ve yaygın görevler nasıl yapılır. İşin çoğu bir iş istasyonundan `rdc` ile yapılır. Genel tasarım için bkz. [Mimari](/en/docs/architecture), Rediacc'ın iki parçası için [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet).
 
 ## Dizin düzeni
 
-```
-/mnt/rediacc/                          main datastore
-├── repositories/{uuid}                encrypted disk images (LUKS)
-├── mounts/{uuid}/                     decrypted repository
-│   ├── .rediacc.json                  service to IP slot mapping
-│   ├── .rediacc/docker/               Docker daemon data
-│   └── {service}/                     docker-compose.yml, Rediaccfile, data/
-└── immovable/                         read-only shared content
+Veri deposu, makinedeki tüm depoları varsayılan olarak `/mnt/rediacc` konumunda tutar. Bir deponun dosyaları yalnızca depo bağlıyken okunabilir ve `rdc term connect my-app` ile açılan bir kabuk doğrudan deponun içinde başlar. Her servisin kendi dizini vardır:
 
-/opt/rediacc/proxy/                    reverse proxy configuration and certificates
-/run/rediacc/net-{id}/docker-{id}.sock per-repository Docker socket
+```
+{service}/
+├── docker-compose.yml
+├── Rediaccfile
+└── data/
 ```
 
-`{id}`, `renet list repositories` tarafından gösterilen deponun ağ kimliğidir.
+Docker imajları, birimleri ve konteyner verileri de deponun içinde saklanır; böylece depoyla birlikte şifrelenir ve yedeklerde ve fork'larda depoyla birlikte taşınır.
 
 ## Systemd servisleri
 
-Her deponun şu birimleri vardır:
+Rediacc ajanı makinede arka plan servisleri olarak çalışır ve normal işleyişte ilgi gerektirmez. Bu servisler:
 
-| Birim | Amaç |
-|---|---|
-| `rediacc-docker-{id}.service` ve `.socket` | Yalıtılmış Docker daemon'u ve soketi |
-| `rediacc-loopback-{id}.service` | Loopback IP takma adları |
-| `rediacc-k3s-{id}.service` | Küme düğümü (yalnızca küme ana makineleri) |
+- Bağlı her depo için yalıtılmış bir Docker daemon'u çalıştırır.
+- Ters vekil sunucunun rotalarını çalışan konteynerlerle eşitler.
+- Otomatik başlatılan depoları açılışta bağlar ve birkaç dakikada bir, düşen otomatik başlatma depolarını yeniden başlatır.
 
-Tüm depolar tarafından paylaşılanlar:
-
-| Birim | Amaç |
-|---|---|
-| `rediacc-router.service` | Rota keşfi |
-| `rediacc-autostart.service` | Depoları açılışta bağlar |
-| `rediacc-autostart-reconcile.timer` | Birkaç dakikada bir, düşen otomatik başlatma depolarını yeniden başlatır |
+`rdc machine status server-1` bunları gösterir, `rdc machine health server-1` ise çalışmayan bir servisi bildirir. Bir yükseltmeden sonra `rdc machine restart-services server-1` servisleri yeni sürüme geçirir. Bkz. [Açılışta otomatik başlatma](/en/docs/services-autostart).
 
 ## Yaygın görevler
-
-Tüm `renet` komutları root gerektirir. `renet compose` ve `renet docker`, iletilen argümanlardan önce `--` gerektirir.
 
 ### Bir konteynerde komut çalıştırma
 
 ```bash
-sudo renet docker --network-id {id} -- exec -it {container} bash
+rdc repo exec my-app -c {container} -i -- bash
 ```
 
 ### Yapılandırma değişikliğinden sonra servisleri yeniden oluşturma
 
-`docker-compose.yml` dosyasını içeren dizinden çalıştırın:
+İş istasyonundan `rdc repo up` komutunu yeniden çalıştırın:
 
 ```bash
-sudo renet compose -- up -d
+rdc repo up my-app
 ```
 
-Değişen konteynerler yeniden oluşturulur.
+Değişen konteynerler yeniden oluşturulur. Bir depo kabuğunda, `docker-compose.yml` dosyasını içeren dizinden çalıştırılan `renet compose -- up -d` aynı işi tek bir servis için yapar.
 
 ### Bir konteyneri hangi daemon'un çalıştırdığını bulma
 
 ```bash
-renet list containers
+rdc machine status server-1
 ```
 
-Aynı Docker soketine `DOCKER_HOST=unix:///run/rediacc/net-{id}/docker-{id}.sock docker ps` ile doğrudan da ulaşılabilir.
+Rapor her depoyu konteynerleriyle birlikte listeler. `rdc repo status my-app` raporu tek bir depoya daraltır.
 
 ### Depo oluşturma ve başlatma
 
 1. Oluşturun. Depolar varsayılan olarak şifrelidir:
 
    ```bash
-   sudo renet repository create --name {uuid} --network-id {id} --size 2G
+   rdc repo create my-app -m server-1 --size 2G
    ```
 
-2. Bağlama noktasına `docker-compose.yml`, `Rediaccfile` ve `.rediacc.json` ekleyin.
+2. Depoya `docker-compose.yml` ve bir `Rediaccfile` ekleyin.
 3. Başlatın:
 
    ```bash
-   sudo renet repository up --name {uuid} --network-id {id} --password-stdin
+   rdc repo up my-app
    ```
 
 ## İpuçları
 
 - Compose'u `docker-compose.yml` dosyasını tutan dizinden çalıştırın.
-- Dağıtımdan sonra `.rediacc.json` yuva atamalarını asla değiştirmeyin.
-- Eski `/var/run/` yolları değil, `/run/rediacc/...` soket yollarını kullanın.
-- Yetim ağları ve IP'leri bulmak için ara sıra `renet prune --dry-run` çalıştırın.
+- Dağıtımdan sonra bir servisin `.rediacc.json` içindeki adres yuvasını asla değiştirmeyin.
+- Artık kalan kaynakları bulmak için ara sıra `rdc machine prune server-1 --dry-run` çalıştırın.
 - Riskli değişikliklerden önce bir yedek anlık görüntüsü alın (`rdc backup snapshot`).
 - Bir deponun parolasını kaybetmek verisini kaybetmek demektir.
 

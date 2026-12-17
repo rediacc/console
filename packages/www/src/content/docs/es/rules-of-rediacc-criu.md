@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: es
-sourceHash: "74182c661afa2aca"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2ad4f41271fe5115"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Reglas de migración en vivo
@@ -39,7 +39,7 @@ No definas a mano las capacidades de CRIU. `renet compose` añade lo mínimo que
 
 `repo up` restaura automáticamente los datos del punto de control cuando existen. La restauración sigue el `depends_on` de compose: primero arrancan las bases de datos y pasan a estar sanas, y después se restauran los contenedores de aplicación etiquetados.
 
-Los procesos restaurados que tienen las direcciones de loopback del original se redirigen a las direcciones del propio fork, de modo que usan los datos del fork y nunca los del original.
+Los procesos restaurados que tienen las direcciones del original llegan en su lugar a los servicios del propio fork, de modo que usan los datos del fork y nunca los del original.
 
 ## Escribir aplicaciones que sobrevivan a una restauración
 

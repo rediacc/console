@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5
 language: ar
-sourceHash: "b1d1271ff998db6c"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "9b1472ff7a0bea8e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # التثبيت المحلي
 
-يستطيع Rediacc تشغيل خادم الحسابات وبوابة الويب وتوزيع CLI على بنية يتحكم بها العميل. ينجز `rdc server install` المهمة كلها على جهاز يمكن الوصول إليه عبر SSH: فحوص الجهاز وإعداد renet وDNS وTLS وتوليد المفاتيح والترخيص والبدء وحساب المالك. يلزم حساب مسجَّل (`rdc auth login`). ثم يدير الخادم تراخيصه بنفسه ضمن حدود الخطة.
+يستطيع Rediacc تشغيل خادم الحسابات وبوابة الويب وتوزيع CLI على بنية يتحكم بها العميل. ينجز `rdc server install` المهمة كلها على جهاز يمكن الوصول إليه عبر SSH: فحوص الجهاز وإعداد وكيل Rediacc وDNS وTLS وتوليد المفاتيح والترخيص والبدء وحساب المالك. يلزم حساب مسجَّل (`rdc auth login`). ثم يدير الخادم تراخيصه بنفسه ضمن حدود الخطة.
 
 لكل قيمة خيار. في الطرفية، تُسأل القيمة المفقودة. ومع `--yes` لا يُسأل شيء وتُرفض القيمة المفقودة. تُسجَّل كل خطوة، فيتخطى إعادة التشغيل ما أُنجز.
 
@@ -64,7 +64,7 @@ rdc server status accounts.example.com
 | المكوّن | الأمر |
 |---|---|
 | CLI | `rdc update` |
-| renet على الجهاز | `rdc machine setup <machine>` |
+| وكيل Rediacc على الجهاز | `rdc machine setup <machine>` |
 | صورة الخادم والقالب | `rdc server upgrade <domain>` |
 
 ينشئ `rdc server upgrade` نسخة متفرعة من المستودع كنقطة تراجع، ويضع الصورة الجديدة، ويعيد تطبيق القالب عندما يكون المضمَّن أحدث، ويعيد التشغيل. يقبل `--image` و`--image-file` و`--local-image` مثل التثبيت.

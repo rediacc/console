@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: es
-sourceHash: "3e97bdee827dc681"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "9dd1faa85628468d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Límites y cuota de las copias de seguridad
@@ -22,7 +22,7 @@ Las copias de seguridad están limitadas por reglas de concurrencia, por la pol�
 |---|---|
 | Instantáneas por repositorio | Sin límite más allá de la cuota de almacenamiento. Cada instantánea se restaura de forma independiente |
 | Instantáneas simultáneas de un repositorio | 1. Una segunda ejecución se omite, no se pone en cola. Vuelve a ejecutarla después |
-| Instantáneas en frío simultáneas | 1 por datastore. Un segundo `renet backup snapshot --cold` se rechaza de inmediato y no detiene nada |
+| Instantáneas en frío simultáneas | 1 por datastore. Un segundo `rdc backup snapshot --cold` se rechaza de inmediato y no detiene nada |
 | Frecuencia de copia | Sin intervalo mínimo. Limita la velocidad de subida con `rdc backup strategy set <name> --bwlimit "6M"` |
 | Copia entre máquinas | Compatible. El destino necesita espacio suficiente en el datastore |
 

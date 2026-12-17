@@ -1,6 +1,6 @@
 ---
 title: "Repositories"
-description: "LUKS-verschlüsselte Repositories auf Remote-Maschinen anlegen, einbinden, auflisten, forken und löschen."
+description: "Verschlüsselte Repositories auf Remote-Maschinen anlegen, einbinden, auflisten, forken und löschen."
 category: "Guides"
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4
 language: de
-sourceHash: "a55e02da7f8ec219"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "638549f464dcc243"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Repositories
 
-Ein Repository ist ein LUKS-verschlüsseltes Disk-Image auf einer Remote-Maschine. Nach dem Einbinden bietet es ein isoliertes Dateisystem für Anwendungsdaten, einen eigenen Docker-Daemon getrennt von dem des Hosts und einen privaten Bereich von Loopback-IPs für seine Dienste.
+Ein Repository ist eine verschlüsselte, isolierte Einheit auf einer Remote-Maschine, mit einem eigenen Schlüssel, der beim Kunden bleibt. Nach dem Einbinden bietet es ein isoliertes Dateisystem für Anwendungsdaten, einen eigenen Docker-Daemon getrennt von dem des Hosts und einen privaten Netzwerkbereich mit einer eigenen Adresse für jeden Dienst.
 
 ## Ein Repository anlegen
 
@@ -22,11 +22,10 @@ Ein Repository ist ein LUKS-verschlüsseltes Disk-Image auf einer Remote-Maschin
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-`-m, --machine` und `--size` (zum Beispiel `5G` oder `50G`) sind erforderlich. Der Befehl gibt drei erzeugte Werte aus:
+`-m, --machine` und `--size` (zum Beispiel `5G` oder `50G`) sind erforderlich. Der Befehl gibt die erzeugten Werte aus, darunter:
 
-- **Repository-GUID**: identifiziert das verschlüsselte Image auf der Maschine.
-- **Credential**: die Passphrase, die das Image entsperrt. Sie wird in der lokalen CLI-Config gehalten und nicht auf der Maschine gespeichert.
-- **Netzwerk-ID**: wählt das Loopback-Subnetz des Repositorys.
+- **Repository-GUID**: identifiziert das Repository auf der Maschine.
+- **Credential**: die Passphrase, die das Repository entsperrt. Sie wird in der lokalen CLI-Config gehalten und nicht auf der Maschine gespeichert.
 
 > **Bewahren Sie das Credential sicher auf.** Ein verlorenes Credential bedeutet, dass sich die Daten nicht wiederherstellen lassen.
 
@@ -39,7 +38,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` erstellt vor dem Aushängen einen CRIU-Checkpoint der Container mit dem Label `rediacc.checkpoint=true`. Zum Starten und Stoppen siehe [Dienste](/de/docs/services).
+`rdc repo down --checkpoint` sichert vor dem Aushängen den laufenden Zustand der Container mit dem Label `rediacc.checkpoint=true`. Zum Starten und Stoppen siehe [Dienste](/de/docs/services).
 
 ## Status prüfen und auflisten
 
@@ -53,14 +52,14 @@ Die Liste zeigt eine Spalte `Type`:
 | Typ | Bedeutung |
 |---|---|
 | `grand` | Ein Repository auf oberster Ebene |
-| `fork` | Ein Copy-on-Write-Fork eines anderen Repositorys |
+| `fork` | Ein Fork eines anderen Repositorys |
 | `unknown` | Die CLI kann das Repository nicht einordnen, meist ein Überbleibsel eines unterbrochenen Vorgangs |
 
 Bereinigen Sie unbekannte Einträge mit [`rdc machine prune --prune-unknown`](/de/docs/pruning#phase-3---prune-unknown-surgical).
 
 ## Fork
 
-Ein Fork ist ein neues Repository mit eigener GUID und Netzwerk-ID, das die Daten des Originals per Copy-on-Write teilt. Das Forken dauert bei jeder Größe etwa gleich lang.
+Ein Fork ist ein neues, unabhängiges Repository mit eigener GUID und eigenem Netzwerkbereich. Es teilt unveränderte Daten mit seinem Original, ist daher unabhängig von der Größe in Sekunden bereit und belegt zusätzlichen Platz erst, wenn es sich ändert.
 
 ```bash
 rdc repo fork my-app --tag staging         # creates my-app:staging
@@ -76,7 +75,7 @@ Wie man Forks wie Git-Commits einfriert, benennt und zusammenführt, steht unter
 
 ## Eigentümerschaft korrigieren
 
-Von einer Workstation hochgeladene Dateien kommen mit der lokalen UID an. Setzen Sie sie auf den universellen Benutzer (UID 7111):
+Von einer Workstation hochgeladene Dateien behalten die Eigentümerschaft des lokalen Benutzers. Übergeben Sie sie an den universellen Benutzer `rediacc`:
 
 ```bash
 rdc repo admin ownership my-app
@@ -99,7 +98,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Das Löschen zerstört das verschlüsselte Image und lässt sich nicht rückgängig machen. Der Config-Eintrag eines Forks wird archiviert und lässt sich mit `rdc repo admin archive restore` wiederherstellen. Bei einem Grand-Repository archiviert `--archive-config` den Eintrag ebenfalls. Fügen Sie `--dry-run` für eine Vorschau hinzu oder `--purge-backups`, um seine Cloud-Backups sofort zu löschen, statt sie ablaufen zu lassen.
+Das Löschen zerstört das Repository samt seinen Daten und lässt sich nicht rückgängig machen. Der Config-Eintrag eines Forks wird archiviert und lässt sich mit `rdc repo admin archive restore` wiederherstellen. Bei einem Grand-Repository archiviert `--archive-config` den Eintrag ebenfalls. Fügen Sie `--dry-run` für eine Vorschau hinzu oder `--purge-backups`, um seine Cloud-Backups sofort zu löschen, statt sie ablaufen zu lassen.
 
 ## Verwandte Themen
 

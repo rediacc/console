@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 6
 language: it
-sourceHash: "20ad6aa3bc16b585"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "38bb156159c7f48b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
 Un cluster Kubernetes segue lo stesso modello di un repository Docker. Un cluster è un insieme con nome di macchine, un repository è un namespace al suo interno, e i fork copiano i dati all'istante. Un cluster in esecuzione, dati compresi, può essere clonato o spostato su un'altra macchina o datacenter con un breve cutover. Sulla destinazione i carichi di lavoro si riavviano, quindi si tratta di un cutover misurato e non di zero downtime.
 
-Il cluster esegue [k3s](https://k3s.io/), installato e gestito da renet.
+Il cluster esegue [k3s](https://k3s.io/), installato e gestito da Rediacc.
 
 ## Concetti
 
@@ -67,7 +67,7 @@ Un repository privo dell'ambiente di esecuzione della destinazione viene rifiuta
 rdc repo fork shop --tag joseph
 ```
 
-Questo crea il namespace `shop-joseph` nello stesso cluster, clona ogni volume in copy-on-write e distribuisce i carichi di lavoro. L'URL del fork è attivo subito sotto il certificato wildcard del genitore. Un fork copia sempre i dati e richiede pochi secondi, qualunque sia la dimensione dei dati. Per gli URL vedi [Networking](/it/docs/networking).
+Questo crea il namespace `shop-joseph` nello stesso cluster, copia ogni volume e distribuisce i carichi di lavoro. L'URL del fork è attivo subito sotto il certificato wildcard del genitore. Un fork copia sempre i dati e richiede pochi secondi, qualunque sia la dimensione dei dati. Per gli URL vedi [Networking](/it/docs/networking).
 
 ## Clonare o spostare un intero cluster
 

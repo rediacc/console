@@ -1,6 +1,6 @@
 ---
 title: "مرجع الخادم: التخزين"
-description: "واجهات مخزن البيانات الخلفية على الخادم: BTRFS المحلي أو Ceph RBD، وكيف تعمل النسخ المتفرعة على كل منهما، وrenet kube لعقد العنقود."
+description: "واجهات مخزن البيانات الخلفية على الخادم: القرص المحلي أو Ceph، وكلفة النسخ المتفرعة على كل منهما، وأمر النشر لعقد العنقود."
 category: "Concepts"
 tags:
   - operations
@@ -8,36 +8,38 @@ tags:
 subcategory: architecture
 order: 3.2
 language: ar
-sourceHash: "ea0b21e091249d17"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "1cfef41a38f86091"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # مرجع الخادم: التخزين
 
-يحتفظ مخزن البيانات بمستودعات الجهاز. وهو إما محلي، نظام ملفات BTRFS على قرص الجهاز وهو الافتراضي، أو مدعوم بعنقود Ceph خارجي عبر صورة RBD. تُختار الواجهة الخلفية عند تهيئة مخزن البيانات. وتتصرف أوامر المستودعات بالطريقة نفسها على كليهما. ولنظرة عامة على الأوامر، راجع [مرجع الخادم: الأوامر](/ar/docs/server-reference-commands).
+يحتفظ مخزن البيانات بمستودعات الجهاز. وهو إما محلي، على قرص الجهاز نفسه وهو الافتراضي، أو مدعوم بعنقود Ceph خارجي. تُختار الواجهة الخلفية عند إنشاء مخزن البيانات. وتتصرف أوامر المستودعات بالطريقة نفسها على كليهما. ولنظرة عامة على الأوامر، راجع [مرجع الخادم: الأوامر](/ar/docs/server-reference-commands).
 
 ## تهيئة مخزن بيانات
 
 ```bash
 # Local backend (default)
-renet datastore init --size 50G
+rdc datastore create ds-server-1 -m server-1 --size 50G
 
-# Ceph backend: BTRFS on an RBD image from an external Ceph cluster
-renet datastore init --backend ceph --pool rbd --image {name} --cluster ceph
+# Ceph backend: the datastore lives on an image in an external Ceph cluster
+rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image {name} --size 50G
 ```
+
+الخيارات وأوامر النقل والإيقاف النهائي موجودة في [إعداد الجهاز: مخزن البيانات](/ar/docs/setup-datastore).
 
 ## كيف تختلف النسخ المتفرعة
 
-- **Local:** النسخة المتفرعة reflink في BTRFS لصورة المستودع.
-- **Ceph:** النسخة المتفرعة لقطة RBD، محمية ومستنسخة. أنشئ واحدة على مستوى مخزن البيانات بـ `renet datastore fork --parent {image} --tag {tag}`.
+- **Local:** يتفرع كل مستودع وحده بالأمر `rdc repo fork`.
+- **Ceph:** تتفرع المستودعات بالطريقة نفسها، ويمكن أيضاً تفريع مخزن بيانات كامل دفعة واحدة بالأمر `rdc datastore fork {datastore} --tag {tag}`.
 
-كلتاهما بنمط النسخ عند الكتابة وفي زمن ثابت بصرف النظر عن حجم البيانات. راجع [البنية](/ar/docs/architecture) للنموذج.
+في الحالتين، تتشارك النسخة المتفرعة البيانات غير المتغيرة مع مصدرها، فتكون جاهزة في ثوانٍ أياً كان الحجم، ولا تستهلك قرصاً إضافياً إلا بقدر ما تتغير. راجع [البنية](/ar/docs/architecture) للنموذج.
 
-في واجهة Ceph الخلفية لا توجد طبقة تشفير لكل صورة، فتتبع ذاكرة العقدة ضبط خدمة Ceph الخلفية. يستطيع عميل ثانٍ ربط الصورة نفسها للقراءة فقط مع طبقة نسخ عند الكتابة محلية، وهذا يلائم التوسّع الأفقي لأحمال القراءة الغالبة.
+في واجهة Ceph الخلفية، لا تحمل المستودعات تشفيراً خاصاً بكل مستودع، وتتبع ذاكرة العقدة ضبط عنقود Ceph نفسه. يستطيع جهاز ثانٍ إرفاق مخزن البيانات نفسه للقراءة فقط، وهذا يلائم التوسّع الأفقي لأحمال القراءة الغالبة.
 
 ## حزم Ceph على openSUSE Leap
 
-على openSUSE Leap 16.0، يثبّت `renet ceph install` بناءً مثبّتاً من `ceph-common` و`cephadm` من مستودع OBS الأصلي. يحتفظ OBS بأحدث بناء فقط، فيختفي المثبَّت عندما يعيد OBS البناء. للتثبيت من نسخة، ضع عنواناً واحداً في السطر الأول من `/etc/rediacc/ceph-zypper-mirror`:
+على openSUSE Leap 16.0، يثبّت Rediacc بناءً مثبّتاً من `ceph-common` و`cephadm` من مستودع OBS الأصلي. يحتفظ OBS بأحدث بناء فقط، فيختفي المثبَّت عندما يعيد OBS البناء. للتثبيت من نسخة، ضع عنواناً واحداً في السطر الأول من `/etc/rediacc/ceph-zypper-mirror`:
 
 ```bash
 echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-zypper-mirror

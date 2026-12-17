@@ -12163,35 +12163,35 @@
       "question": {
         "asks": "Fragt nach, bevor es etwas ändert",
         "status": "Liest das neueste Backup jedes Repositorys",
-        "snapshot": "Sichert Mail, nur geänderte Zellen",
+        "snapshot": "Sichert files, nur geänderte Zellen",
         "verify": "Liest Snapshots zur Prüfung zurück",
         "moveSnap": "Wiederherstellungspunkt vor dem Umzug behalten",
-        "moving": "Kopiert Daten, während Mail weiterläuft",
+        "moving": "Kopiert Daten, während files weiterläuft",
         "checkTarget": "Prüft die Zielmaschine, verschiebt nichts",
         "restoreTest": "Eine Testwiederherstellung belegt das Backup"
       },
       "osUpdate": {
-        "copy": "Updates an einer Mail-Kopie getestet",
-        "asks": "Fragt, wie die Live-Mail sie bekommt",
-        "snapshot": "Gesicherte Kopie, bevor sich die Live-Mail ändert",
-        "dataLoss": "Fragt erneut nach, bevor Mails verloren gehen",
+        "copy": "Updates an einer Kopie von website getestet",
+        "asks": "Fragt, wie die Website sie bekommt",
+        "snapshot": "Gesicherte Kopie, bevor sich die Website ändert",
+        "dataLoss": "Fragt erneut nach, bevor Änderungen verloren gehen",
         "waiting": "Wartet auf Ihren Passkey",
         "signs": "Der Passkey signiert genau einen Befehl",
-        "updated": "Live-Mail aktualisiert, jede Nachricht erhalten",
+        "updated": "Die Live-Website läuft mit den aktualisierten Paketen",
         "swapped": "Die getestete Kopie ist jetzt live",
-        "deleted": "Kopie gelöscht, Live-Mail unverändert",
-        "liveChecked": "Live-Mail geprüft: gesund"
+        "deleted": "Kopie gelöscht, Live-Website unverändert",
+        "liveChecked": "Live-Website geprüft: gesund"
       },
       "backupCheck": {
         "status": "Liest das neueste Backup jedes Repositorys",
-        "snapshot": "Sichert Mail, nur geänderte Zellen",
+        "snapshot": "Sichert files, nur geänderte Zellen",
         "verify": "Liest Snapshots zur Prüfung zurück"
       },
       "moveCheck": {
         "target": "Prüft zuerst die Zielmaschine",
         "waiting": "Der Umzug wartet auf Ihren Passkey",
         "signs": "Der Passkey signiert genau einen Befehl",
-        "moving": "Kopiert Daten, während Mail weiterläuft"
+        "moving": "Kopiert Daten, während files weiterläuft"
       }
     },
     "passkey": {
@@ -12259,7 +12259,7 @@
         "exposed": "War gefährdet: RDC-2026-0001 (aktiv ausgenutzt, kritisch)",
         "fixed": "Behoben: shop läuft mit der korrigierten Version (v2.4.1)",
         "recheck": "Erneute Prüfung: nicht gefährdet",
-        "promoted": "Behoben: Die Kopie mit v2.4.1 bedient jetzt als shop",
+        "promoted": "Behoben: Die Kopie mit v2.4.1 läuft jetzt als shop",
         "unchanged": "Geändert: nichts, wie gewünscht",
         "lostOrders": "Bestellungen nach 14:02: nur in der behaltenen alten Kopie"
       }

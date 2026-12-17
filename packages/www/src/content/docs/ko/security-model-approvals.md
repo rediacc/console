@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: ko
-sourceHash: "61d1dd9c4809cd9f"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "e7edd2c2420a3a13"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 보안 모델: 승인, 키 변경, 복구
@@ -34,9 +34,9 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## 키 변경
 
-조직 키(CEK)를 바꾸면 네 가지 효과가 있습니다.
+조직 키를 바꾸면 네 가지 효과가 있습니다.
 
-1. 새 키가 현재 모든 구성원에게 자동으로 봉인됩니다.
+1. 현재 모든 구성원이 새 키를 자동으로 받습니다.
 2. 모든 구성과 그 기록의 키가 교체됩니다.
 3. 서버 자체의 시크릿이 교체됩니다.
 4. 제거된 구성원은 아무것도 받지 못합니다.

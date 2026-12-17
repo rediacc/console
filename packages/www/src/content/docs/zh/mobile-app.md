@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 16
 language: zh
-sourceHash: "8ec4ce92333883e2"
-sourceCommit: "910deb4e3d0001d4d3a4c6641ed0cf525923f0ef"
+sourceHash: "3f0caea4971b12db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 移动应用
@@ -29,7 +29,7 @@ Rediacc 应用是包裹 Web 门户的轻量原生外壳。它打开账户所在�
 
 ## 手机解锁
 
-解锁配置使用手机上的通行密钥。应用通过 PRF 扩展调用平台的通行密钥服务，因此密钥在设备上派生，服务器永远看不到。在自定义服务器上，iOS 通过系统的网页认证面板，在服务器自己的页面上登录。
+解锁配置使用手机上的通行密钥。密钥在手机上解锁，服务器永远看不到它。在自定义服务器上，iOS 通过系统的网页认证面板，在服务器自己的页面上登录。
 
 ## 未签名构建
 

@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: ko
-sourceHash: "e48efb31c3dc2ea7"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "cf6f7b06bc6e5393"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 머신 설정
@@ -24,7 +24,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-`--renet-path <path>`는 원격 머신에서 renet 바이너리가 있는 위치를 재정의합니다. 나중에 키를 바꾸려면 `rdc config ssh set --key <path>`를 실행하세요.
+`--renet-path <path>`는 원격 머신에서 Rediacc 에이전트가 있는 위치를 재정의합니다. 나중에 키를 바꾸려면 `rdc config ssh set --key <path>`를 실행하세요.
 
 ## 머신 추가
 
@@ -46,7 +46,7 @@ rdc machine add server-1 --ip 203.0.113.50 --user deploy
 rdc machine setup server-1
 ```
 
-이 명령은 맞는 renet 바이너리, Docker, containerd, cryptsetup을 설치하고, `rediacc` 시스템 사용자를 만들고, 암호화된 리포지토리를 담는 데이터스토어를 준비합니다. 다시 실행해도 안전합니다.
+이 명령은 맞는 버전의 Rediacc 에이전트, Docker, containerd, 디스크 암호화 도구를 설치하고, `rediacc` 시스템 사용자를 만들고, 암호화된 리포지토리를 담는 데이터스토어를 준비합니다. 다시 실행해도 안전합니다.
 
 | 옵션 | 설명 |
 |--------|-------------|

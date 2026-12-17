@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.3
 language: pt
-sourceHash: "829b88a760068e9c"
-sourceCommit: "bfecdf5201825f81ba5c171883bc524c8df342f1"
+sourceHash: "73fb3f39497d7da9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Checkpoints e histórico
 
-Um **checkpoint** é um estado guardado de um repositório inteiro: a aplicação, a sua base de dados e os seus ficheiros, em conjunto. O `rdc repo commit` cria um num instante, qualquer que seja o tamanho do repositório, porque é um snapshot copy-on-write que partilha todos os blocos inalterados com a cópia de trabalho. Os checkpoints dão-lhe a si, ou a um agente de IA que trabalhe por si, um histórico para consultar, uma forma de ver o que mudou e uma forma segura de voltar atrás.
+Um **checkpoint** é um estado guardado de um repositório inteiro: a aplicação, a sua base de dados e os seus ficheiros, em conjunto. O `rdc repo commit` cria um num instante, qualquer que seja o tamanho do repositório, porque um checkpoint partilha todos os dados não alterados com a cópia de trabalho. Os checkpoints dão a um operador, ou a um agente de IA que trabalhe para ele, um histórico para consultar, uma forma de ver o que mudou e uma forma segura de voltar atrás.
 
 ## O que é um checkpoint
 
@@ -36,7 +36,7 @@ Um checkpoint de uma aplicação em execução é consistente face a falhas (cra
 rdc repo log my-app:work
 ```
 
-O `log` lista os checkpoints por trás de uma cópia de trabalho, do mais recente para o mais antigo, com a mensagem, o autor e a hora de cada um. Lê metadados guardados ao lado das imagens, por isso não desbloqueia nada e mantém-se rápido, independentemente do número de checkpoints.
+O `log` lista os checkpoints por trás de uma cópia de trabalho, do mais recente para o mais antigo, com a mensagem, o autor e a hora de cada um. Lê apenas os registos do histórico, por isso não desbloqueia nada e mantém-se rápido, independentemente do número de checkpoints.
 
 ## Ver o que mudou
 
@@ -44,7 +44,7 @@ O `log` lista os checkpoints por trás de uma cópia de trabalho, do mais recent
 rdc repo diff my-app:work --base 4f3c2a1b9d8e
 ```
 
-O `diff` lista os ficheiros adicionados, modificados, eliminados ou renomeados entre dois estados relacionados, como um checkpoint e a cópia de trabalho, ou dois checkpoints. Encontra os blocos alterados a partir dos metadados das imagens encriptadas, sem desencriptar nem ler os dados, pelo que o seu custo depende do tamanho da alteração e não do tamanho do repositório. O `--content <path>` mostra as diferenças linha a linha de um ficheiro de texto. Consulte [rdc repo diff](/pt/docs/repo-diff) para ver todas as opções.
+O `diff` lista os ficheiros adicionados, modificados, eliminados ou renomeados entre dois estados relacionados, como um checkpoint e a cópia de trabalho, ou dois checkpoints. Funciona sem ler os dados do repositório, pelo que o seu custo depende do tamanho da alteração e não do tamanho do repositório. O `--content <path>` mostra as diferenças linha a linha de um ficheiro de texto. Consulte [rdc repo diff](/pt/docs/repo-diff) para ver todas as opções.
 
 ## Voltar atrás
 
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Nada é removido automaticamente: não existe política de retenção. Um checkpoint usa apenas os blocos que mudaram depois dele, mas estes acumulam-se, pelo que o armazenamento cresce com cada checkpoint até o `gc` ser executado. O `gc` elimina os checkpoints que nenhum nome de ramo nem nenhum `HEAD` alcança, e só com `--apply`.
+Nada é removido automaticamente: não existe política de retenção. Um checkpoint só ocupa disco para os dados que mudaram depois dele, mas isso acumula-se, pelo que o armazenamento cresce com cada checkpoint até o `gc` ser executado. O `gc` elimina os checkpoints que nenhum nome de ramo nem nenhum `HEAD` alcança, e só com `--apply`.
 
 ## Nomes de ramos
 

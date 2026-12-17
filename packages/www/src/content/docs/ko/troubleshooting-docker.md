@@ -1,14 +1,14 @@
 ---
 title: "문제 해결: Docker"
-description: "엉뚱한 Docker 데몬에서 도는 컨테이너, 네트워크가 없는 컨테이너, renet 업그레이드 후 실패하는 리포지토리 데몬을 해결합니다."
+description: "엉뚱한 Docker 데몬에서 도는 컨테이너, 네트워크가 없는 컨테이너, Rediacc 에이전트 업그레이드 후 실패하는 리포지토리 데몬을 해결합니다."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.2
 language: ko
-sourceHash: "5e8d35334da1d780"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "3f094d0af9f90c95"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 문제 해결: Docker
@@ -27,7 +27,7 @@ rdc term connect my-app@server-1 -c "docker ps"
 
 ## `docker run` 안에 네트워크가 없음
 
-리포지토리 셸 안에서 평범한 `docker run`으로 시작한 컨테이너에는 라우팅 가능한 네트워크가 없어서 `apt update`, `pip install`, `curl`이 DNS 단계에서 실패합니다. 의도된 동작입니다. 리포지토리끼리는 서로 격리되어 있고, 서비스는 `renet compose`를 통해 호스트 네트워킹을 사용합니다. 일회성 컨테이너에는 `--network host`를 추가하세요.
+리포지토리 셸 안에서 평범한 `docker run`으로 시작한 컨테이너에는 라우팅 가능한 네트워크가 없어서 `apt update`, `pip install`, `curl`이 DNS 단계에서 실패합니다. 의도된 동작입니다. 리포지토리끼리는 서로 격리되어 있고, `renet compose`로 시작한 서비스는 각자 자체 주소를 받습니다. 일회성 컨테이너에는 `--network host`를 추가하세요.
 
 ```bash
 docker run --rm --network host -it ubuntu bash
@@ -37,14 +37,19 @@ docker run --rm --network host -it ubuntu bash
 
 ## renet 업그레이드 후 데몬이 실패함
 
-리포지토리의 Docker 설정은 시작할 때마다 다시 생성되므로 마이그레이션이 필요 없습니다. 머신에서 데몬 서비스를 재시작하고, 그래도 실패하면 저널을 확인하세요.
+리포지토리의 Docker 설정은 시작할 때마다 다시 만들어지므로 마이그레이션이 필요 없습니다. 리포지토리 데몬을 설치된 버전으로, 한 번에 리포지토리 하나씩 재시작하세요. 이 작업은 각 리포지토리의 컨테이너를 재시작합니다.
 
 ```bash
-sudo systemctl restart rediacc-docker-<network-id>
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
+rdc machine restart-services server-1 --include-docker
 ```
 
-네트워크 ID는 `rdc repo status my-app@server-1`에 나옵니다.
+그래도 리포지토리 하나가 계속 실패하면, 중지했다가 다시 시작한 뒤 머신의 진단 결과를 확인하세요.
+
+```bash
+rdc repo down my-app -m server-1
+rdc repo up my-app -m server-1
+rdc machine health server-1
+```
 
 ## 관련 문서
 

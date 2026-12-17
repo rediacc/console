@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.3
 language: tr
-sourceHash: "829b88a760068e9c"
-sourceCommit: "bfecdf5201825f81ba5c171883bc524c8df342f1"
+sourceHash: "73fb3f39497d7da9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kontrol noktaları ve geçmiş
 
-**Kontrol noktası**, bir deponun tamamının kaydedilmiş durumudur: uygulama, veritabanı ve dosyaları bir arada. `rdc repo commit`, depo boyutu ne olursa olsun bir kontrol noktasını bir anda alır; çünkü bu, değişmemiş her bloğu çalışma kopyasıyla paylaşan bir copy-on-write anlık görüntüsüdür. Kontrol noktaları size veya sizin için çalışan bir yapay zeka ajanına okunabilir bir geçmiş, neyin değiştiğini görmenin bir yolunu ve güvenli bir geri dönüş yolu sunar.
+**Kontrol noktası**, bir deponun tamamının kaydedilmiş durumudur: uygulama, veritabanı ve dosyaları bir arada. `rdc repo commit`, depo boyutu ne olursa olsun bir kontrol noktasını bir anda alır; çünkü kontrol noktası değişmemiş tüm veriyi çalışma kopyasıyla paylaşır. Kontrol noktaları bir operatöre veya onun için çalışan bir yapay zeka ajanına okunabilir bir geçmiş, neyin değiştiğini görmenin bir yolunu ve güvenli bir geri dönüş yolu sunar.
 
 ## Kontrol noktası nedir
 
@@ -36,7 +36,7 @@ Kontrol noktası salt okunurdur. Bağlanamaz veya başlatılamaz ve sonradan hi�
 rdc repo log my-app:work
 ```
 
-`log`, bir çalışma kopyasının arkasındaki kontrol noktalarını en yeniden başlayarak, her birinin mesajı, yazarı ve zamanıyla listeler. İmajların yanında tutulan meta verileri okur; bu yüzden hiçbir şeyin kilidini açmaz ve kaç kontrol noktası olursa olsun hızlı kalır.
+`log`, bir çalışma kopyasının arkasındaki kontrol noktalarını en yeniden başlayarak, her birinin mesajı, yazarı ve zamanıyla listeler. Yalnızca geçmiş kayıtlarını okur; bu yüzden hiçbir şeyin kilidini açmaz ve kaç kontrol noktası olursa olsun hızlı kalır.
 
 ## Neyin değiştiğini görme
 
@@ -44,7 +44,7 @@ rdc repo log my-app:work
 rdc repo diff my-app:work --base 4f3c2a1b9d8e
 ```
 
-`diff`, birbiriyle ilişkili iki durum arasında (örneğin bir kontrol noktası ile çalışma kopyası ya da iki kontrol noktası) eklenen, değiştirilen, silinen veya yeniden adlandırılan dosyaları listeler. Değişen blokları, veriyi çözmeden veya okumadan şifreli imajların meta verilerinden bulur; bu yüzden maliyeti deponun boyutunu değil, değişikliğin boyutunu izler. `--content <path>`, tek bir metin dosyasının satır farkını gösterir. Tüm seçenekler için [rdc repo diff](/en/docs/repo-diff) sayfasına bakın.
+`diff`, birbiriyle ilişkili iki durum arasında (örneğin bir kontrol noktası ile çalışma kopyası ya da iki kontrol noktası) eklenen, değiştirilen, silinen veya yeniden adlandırılan dosyaları listeler. Deponun verisini okumadan çalışır; bu yüzden maliyeti deponun boyutunu değil, değişikliğin boyutunu izler. `--content <path>`, tek bir metin dosyasının satır farkını gösterir. Tüm seçenekler için [rdc repo diff](/en/docs/repo-diff) sayfasına bakın.
 
 ## Geri dönme
 
@@ -64,7 +64,7 @@ rdc repo merge my-app:main --from my-app:work
 rdc repo merge my-app:main --from my-app:work --resolve theirs
 ```
 
-Birleştirme bilerek kaba tutulmuştur. `--resolve` olmadan hedef, kaynak imajın tamamını alır. `--resolve ours` veya `--resolve theirs` ile bir tarafta değişen dosyalar o taraftan gelir; her iki tarafta da değişen dosyalar ise bayrağın belirttiği taraftan bütün olarak alınır. Satır düzeyinde birleştirme ve çakışma işaretçileri yoktur. Bkz. [Birleştirme ve temizleme](/en/docs/repo-branching-merge).
+Birleştirme bilerek kaba tutulmuştur. `--resolve` olmadan hedef, kaynağın durumunu bütünüyle alır. `--resolve ours` veya `--resolve theirs` ile bir tarafta değişen dosyalar o taraftan gelir; her iki tarafta da değişen dosyalar ise bayrağın belirttiği taraftan bütün olarak alınır. Satır düzeyinde birleştirme ve çakışma işaretçileri yoktur. Bkz. [Birleştirme ve temizleme](/en/docs/repo-branching-merge).
 
 ## Temizleme
 
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Hiçbir şey otomatik olarak silinmez: saklama politikası yoktur. Bir kontrol noktası yalnızca kendisinden sonra değişen blokları kullanır, ancak bunlar birikir; bu yüzden `gc` çalışana kadar depolama her kontrol noktasıyla büyür. `gc`, hiçbir dal adının ve hiçbir `HEAD`'in ulaşmadığı kontrol noktalarını siler ve bunu yalnızca `--apply` ile yapar.
+Hiçbir şey otomatik olarak silinmez: saklama politikası yoktur. Bir kontrol noktası yalnızca kendisinden sonra değişen veri için disk kullanır, ancak bu birikir; bu yüzden `gc` çalışana kadar depolama her kontrol noktasıyla büyür. `gc`, hiçbir dal adının ve hiçbir `HEAD`'in ulaşmadığı kontrol noktalarını siler ve bunu yalnızca `--apply` ile yapar.
 
 ## Dal adları
 

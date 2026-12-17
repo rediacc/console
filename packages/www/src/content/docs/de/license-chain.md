@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "f24e2b569b9dca07"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1f2b8700cb4fa251"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Lizenzkette & Delegierung
@@ -20,7 +20,7 @@ Jede Lizenz, die ein Account-Server ausstellt, wird in einem Append-only-Ledger 
 
 - **Übersprungene oder umgeordnete Einträge.** Sequenznummern steigen pro Abonnement monoton.
 - **Veränderter Verlauf.** Jeder Eintrag ist an jeden vorherigen gebunden, sodass die Änderung einer vergangenen Lizenz alle folgenden ungültig macht.
-- **Server-Rollback.** Ein Renet Agent merkt sich pro Repository die höchste Sequenz, die er gesehen hat, sodass ein Server, der in der Zeit zurückgeht, abgelehnt wird.
+- **Server-Rollback.** Der Rediacc-Agent auf jedem Server merkt sich pro Repository die höchste Sequenz, die er gesehen hat, sodass ein Server, der in der Zeit zurückgeht, abgelehnt wird.
 
 Eine Maschine lehnt eine Lizenz ab, die eine dieser Prüfungen nicht besteht, und meldet den Grund. Die erneute Validierung der bereits installierten Lizenz wird akzeptiert, sodass Repositories jedes Mal normal starten.
 
@@ -53,7 +53,7 @@ Eine Erneuerung kann mit einem dieser Codes abgelehnt werden. Eine Ablehnung lä
 
 ## Delegierung bei On-Premise
 
-Ein On-Premise-Server signiert Lizenzen mit einem eigenen Schlüssel, berechtigt durch ein Delegierungszertifikat des Upstream-Account-Servers. Der Renet Agent verifiziert beide Ebenen: das Zertifikat gegen Rediacc, dann die Lizenz gegen das Zertifikat. Der On-Premise-Server kann nicht außerhalb seiner Plangrenzen signieren, die im Zertifikat festgelegte Gesamtzahl der Ausstellungen nicht überschreiten und nicht über seine Gültigkeit hinaus weiter signieren. Jedes Abonnement hat ein aktives Zertifikat, und Kunden verwalten es im Portal unter **/account/delegation-certs**.
+Ein On-Premise-Server signiert Lizenzen mit einem eigenen Schlüssel, berechtigt durch ein Delegierungszertifikat des Upstream-Account-Servers. Der Rediacc-Agent verifiziert beide Ebenen: das Zertifikat gegen Rediacc, dann die Lizenz gegen das Zertifikat. Der On-Premise-Server kann nicht außerhalb seiner Plangrenzen signieren, die im Zertifikat festgelegte Gesamtzahl der Ausstellungen nicht überschreiten und nicht über seine Gültigkeit hinaus weiter signieren. Jedes Abonnement hat ein aktives Zertifikat, und Kunden verwalten es im Portal unter **/account/delegation-certs**.
 
 Gültigkeit, Plan-Standards, die Durchsetzung eines einzigen aktiven Zertifikats und der Portal-Workflow stehen unter [Delegierungszertifikate](/de/docs/license-chain-delegation). Offline-Erneuerung, Fork-Erkennung und Audits stehen unter [Air-Gapped-Erneuerung und Audit](/de/docs/license-chain-air-gapped).
 

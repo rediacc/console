@@ -1,6 +1,6 @@
 ---
 title: "Netzwerkregeln"
-description: "Loopback-Adressen, Dienstnamen, Routen, Portweiterleitung und Speicher in einem Rediacc-Repository."
+description: "Dienstadressen, Dienstnamen, Routen, Portweiterleitung und Speicher in einem Rediacc-Repository."
 category: "Guides"
 tags:
   - containers
@@ -8,21 +8,21 @@ tags:
 subcategory: workloads
 order: 5.1
 language: de
-sourceHash: "a5bf5037c6c87a83"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "f17323e150d05bc6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Netzwerkregeln
 
-Jedes Repository hat einen eigenen Docker-Daemon und einen eigenen Block von Loopback-Adressen, und jeder Dienst erhält daraus eine Adresse. Diese Regeln beschreiben, wie Dienste einander finden, wie Datenverkehr sie von außen erreicht und wo ihre Daten liegen.
+Jedes Repository hat einen eigenen Docker-Daemon und einen eigenen privaten Adressbereich, und jeder Dienst erhält daraus eine Adresse. Diese Regeln beschreiben, wie Dienste einander finden, wie Datenverkehr sie von außen erreicht und wo ihre Daten liegen.
 
 ## Adressen und Isolation
 
-- **Eine Adresse pro Dienst.** Dienste binden an `0.0.0.0` oder `localhost`, und der Kernel leitet das Binden auf die eigene Adresse des Dienstes um. Das Binden an `${SERVICE_IP}` funktioniert weiterhin, ist aber nicht nötig.
+- **Eine Adresse pro Dienst.** Dienste binden an `0.0.0.0` oder `localhost`, und trotzdem landet jeder auf seiner eigenen Adresse. Das Binden an `${SERVICE_IP}` funktioniert weiterhin, ist aber nicht nötig.
 - **Healthchecks** dürfen `localhost` oder `${SERVICE_IP}` nutzen.
 - **Portkonflikte zwischen Repositories können nicht auftreten.**
-- **Repositories können einander nicht erreichen.** Der Kernel blockiert Verbindungen zu Adressen außerhalb des eigenen Bereichs des Repositorys. Die einzige Ausnahme ist ein Fork, dessen Verbindungen in den Bereich seines Originals auf die eigenen Dienste des Forks umgeleitet werden, sodass er seine eigene Kopie der Daten liest und nie die des Originals.
-- **Ein einfaches `docker run` hat kein Netzwerk.** Der Daemon des Repositorys deaktiviert Bridge-Netzwerke, sodass ein von Hand gestarteter Container nur Loopback hat. Nutzen Sie `renet compose` oder übergeben Sie `--network host` an einen einmaligen Container.
+- **Repositories können einander nicht erreichen.** Verbindungen zu Adressen außerhalb des eigenen Bereichs des Repositorys werden blockiert. Auch ein Fork ist abgedeckt: Seine Verbindungen zu den Adressen seines Originals erreichen die eigenen Dienste des Forks, sodass er seine eigene Kopie der Daten liest und nie die des Originals.
+- **Ein einfaches `docker run` hat kein Netzwerk.** Der Daemon des Repositorys deaktiviert Bridge-Netzwerke, sodass ein von Hand gestarteter Container keinen Netzwerkzugang hat. Nutzen Sie `renet compose` oder übergeben Sie `--network host` an einen einmaligen Container.
 
 ## Dienstnamen
 

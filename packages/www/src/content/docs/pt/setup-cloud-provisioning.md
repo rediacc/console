@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: pt
-sourceHash: "c58532bcaa383bb2"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b3fed9e851b36c99"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Aprovisionamento na Nuvem
@@ -58,7 +58,7 @@ O comando:
 1. Cria a máquina virtual.
 2. Espera pelo SSH.
 3. Regista a máquina na configuração.
-4. Instala o renet e as suas dependências.
+4. Instala o agente Rediacc e as suas dependências.
 5. Configura o proxy e o DNS, obtendo o domínio base das máquinas irmãs, a menos que se passe `--base-domain`.
 
 O `--region`, o `--type` e o `--image` substituem os valores predefinidos do fornecedor para uma máquina. O `--no-infra` salta o passo do proxy e do DNS, e o `--debug` imprime uma saída detalhada.

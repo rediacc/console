@@ -1,6 +1,6 @@
 ---
 title: "Backups Agendados"
-description: "Defina estratégias de backup com nome, associe-as a máquinas, implemente-as como temporizadores systemd e execute, inspecione ou cancele backups."
+description: "Defina estratégias de backup com nome, associe-as a máquinas, implemente-as como agendamentos na máquina e execute, inspecione ou cancele backups."
 category: "Guides"
 tags:
   - backup
@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: pt
-sourceHash: "e5e57c07c3643517"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "424c7db8ece886f9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Backups Agendados
 
-Uma estratégia é uma agenda com nome, com um modo de backup, um limite de largura de banda opcional, filtros de repositórios e uma política de retenção. As estratégias são associadas a máquinas, e uma implementação transforma as associadas em temporizadores systemd na máquina.
+Uma estratégia é uma agenda com nome, com um modo de backup, um limite de largura de banda opcional, filtros de repositórios e uma política de retenção. As estratégias são associadas a máquinas, e uma implementação transforma as associadas em temporizadores agendados na máquina.
 
 Uma configuração comum é uma estratégia a quente de hora a hora para todos os repositórios mais uma a frio semanal para os repositórios que precisam de [snapshots consistentes com a aplicação](/pt/docs/backup-restore-cold). As células partilhadas são guardadas uma só vez.
 
@@ -48,7 +48,7 @@ Uma estratégia associada a nenhuma máquina nunca é implementada. A associaç�
 2. Pré-visualize: `rdc backup schedule -m server-1 --dry-run`. Lista cada estratégia como `created`, `updated`, `unchanged` ou `removed`.
 3. Implemente: `rdc backup schedule -m server-1`. Repita depois de cada alteração de estratégia ou de associação.
 
-A implementação só toca nas unidades cujo conteúdo mudou, pelo que repeti-la não faz nada. Se estiver a correr um backup de uma estratégia prestes a mudar, a implementação pára com uma indicação para o cancelar ou passar `--force`, que aplica a alteração no ciclo seguinte sem terminar a execução. O `--reset-failed` limpa o estado de falha do systemd depois de uma implementação bem-sucedida e está desativado por omissão, para que as falhas anteriores continuem visíveis para os alertas.
+A implementação só toca nos agendamentos cujo conteúdo mudou, pelo que repeti-la não faz nada. Se estiver a correr um backup de uma estratégia prestes a mudar, a implementação pára com uma indicação para o cancelar ou passar `--force`, que aplica a alteração no ciclo seguinte sem terminar a execução. O `--reset-failed` limpa o registo da máquina de execuções falhadas anteriores depois de uma implementação bem-sucedida e está desativado por omissão, para que as falhas anteriores continuem visíveis para os alertas.
 
 ## Executar, inspecionar e cancelar
 

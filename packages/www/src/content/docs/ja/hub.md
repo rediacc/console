@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 14
 language: ja
-sourceHash: "330b5c275cd533f4"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "e6b810a3d351c5ba"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub
 
 Hubは、OAuth2サインインの背後で、ユーザーごとのコンテナー環境を提供します。ユーザーは1つのURLを開き、任意のOAuth2プロバイダーで認証して、自分専用のコンテナーに入ります。コンテナーは必要に応じて起動し、各ユーザーには分離されたDockerデーモンが割り当てられ、アイドル状態のセッションはCRIUでチェックポイントされるため、数秒で再開できます。
 
-Hubは、リポジトリの`docker-compose.yml`にある1つのサービスのラベルだけで設定します。ホストのsystemdサービスとして動作し、`renet hub install`でインストールします。
+Hubは、リポジトリの`docker-compose.yml`にある1つのサービスのラベルだけで設定します。ホスト上のサービスとして動作し、マシン上で`sudo renet hub install`を使ってインストールします。
 
 ## 仕組み
 

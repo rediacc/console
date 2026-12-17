@@ -1,6 +1,6 @@
 ---
 title: "Servis ağ iletişimi"
-description: "Servislerin loopback IP'lerini nasıl aldığı, konteynerlerin birbirine adla nasıl ulaştığı ve yeniden başlatma politikalarının nasıl davrandığı."
+description: "Servislerin kendi IP adreslerini nasıl aldığı, konteynerlerin birbirine adla nasıl ulaştığı ve yeniden başlatma politikalarının nasıl davrandığı."
 category: Guides
 tags:
   - containers
@@ -8,17 +8,17 @@ tags:
 subcategory: workloads
 order: 5.3
 language: tr
-sourceHash: "3e717c7f0501abc7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "3cc17f5ccb1ce400"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Servis ağ iletişimi
 
-Her depo, `127.x.x.x` aralığında 64 loopback adresinden oluşan kendi alt ağını alır ve her servis onun içinde benzersiz bir adrese bağlanır. Farklı depolardaki servisler çakışma olmadan aynı bağlantı noktalarını kullanabilir. Servislerin ters vekil sunucu üzerinden nasıl açıldığı için bkz. [Ağ İletişimi](/en/docs/networking).
+Her depo kendi özel adres aralığını alır ve her servis bu aralıkta kendi adresini alır. Farklı depolardaki servisler çakışma olmadan aynı bağlantı noktalarını kullanabilir ve birbirine ulaşamaz. Servislerin ters vekil sunucu üzerinden nasıl açıldığı için bkz. [Ağ İletişimi](/en/docs/networking).
 
 ## Servis haritası
 
-Depo kökündeki `.rediacc.json`, her servis adını bir **yuvaya** eşler ve her yuva alt ağdaki bir adrestir:
+Depo kökündeki `.rediacc.json`, her servis adını bir **yuvaya** eşler ve her yuva deponun aralığındaki bir adrestir:
 
 ```json
 {
@@ -32,19 +32,13 @@ Depo kökündeki `.rediacc.json`, her servis adını bir **yuvaya** eşler ve he
 
 Dosyanın elle yazılması gerekmez. `rdc repo up`, bir Rediaccfile içeren her dizini bir compose dosyası (`docker-compose.yml`, `docker-compose.yaml`, `compose.yml` veya `compose.yaml`) için tarar, yeni servisleri bir sonraki boş yuvaya ekler ve sonucu kaydeder.
 
-Bir servisin adresi, deponun alt ağı içinde `slot + 2`'dir. İlk iki adres ve sonuncusu ayrılmıştır; bu yüzden bir depo en fazla 61 servis tutar (0 ile 60 arası yuvalar). `2816` ağ kimliği için taban `127.0.11.0` adresidir:
-
-| Servis | Yuva | Adres |
-|---|---|---|
-| api | 0 | `127.0.11.2` |
-| postgres | 1 | `127.0.11.3` |
-| redis | 2 | `127.0.11.4` |
+Bir depo en fazla 61 servis tutar (0 ile 60 arası yuvalar). Bir yuva, depo var olduğu sürece adresini korur; bu yüzden dağıtımdan sonra yuva atamalarını değiştirmeyin.
 
 Her adres Rediaccfile'a `{SERVICE}_IP` olarak aktarılır; ad büyük harfle ve tireler alt çizgiye çevrilmiş olarak: `listmonk-app`, `LISTMONK_APP_IP` olur.
 
 ## Servisleri compose'da kullanma
 
-`renet compose` her servise ana makine ağını ayarlar. `network_mode: host` değerini elle eklemeyin. Bir servis `0.0.0.0` veya `localhost` adresine bağlanabilir ve yine de kendi adresinde yer alır. Başka bir servise bağlanmak için, fork'lar dahil doğru adrese çözülen **servis adını** kullanın.
+Bir Rediaccfile'ın servisleri başlatmak için kullandığı komut olan `renet compose`, her servise ana makine ağını ayarlar. `network_mode: host` değerini elle eklemeyin. Bir servis `0.0.0.0` veya `localhost` adresine bağlanabilir ve yine de kendi adresinde yer alır. Başka bir servise bağlanmak için, fork'lar dahil doğru adrese çözülen **servis adını** kullanın.
 
 ```yaml
 services:
@@ -73,7 +67,7 @@ Fork'lar, üst deponun alt alan adı altında `{service}-fork-{tag}.{repo}.{mach
 
 ## Köprü ağı kapalıdır
 
-Bir deponun Docker daemon'unun köprü ağı yoktur. Bir depo kabuğundaki düz bir `docker run <image>` başlar, ancak konteynerin yalnızca bir loopback arayüzü vardır; DNS ve giden erişim yoktur, çünkü aksi hâlde depolar arasındaki loopback yalıtımı atlanırdı. Servisler için `renet compose` kullanın. Anlık hata ayıklama için `--network host` verin:
+Bir deponun Docker daemon'unun köprü ağı yoktur. Bir depo kabuğundaki düz bir `docker run <image>` başlar, ancak konteynerin DNS'i ve giden erişimi yoktur, çünkü aksi hâlde depolar arasındaki yalıtımı atlamış olurdu. Servisler için `renet compose` kullanın. Anlık hata ayıklama için `--network host` verin:
 
 ```bash
 docker run --rm --network host -it ubuntu bash

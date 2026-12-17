@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: pt
-sourceHash: "3b26f09feb9baf44"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "83a0f5673162c5db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,7 +48,7 @@ Um comando. Clonou tudo (a aplicação, a base de dados, os ficheiros de configu
 
 ![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)
 
-A razão é btrfs reflinks. Um fork cria uma nova árvore de sistema de ficheiros apontando para os mesmos blocos de dados que o pai. Nenhum dado é copiado no momento do fork. É tudo metadados, por isso o tamanho do pai nunca influencia quanto tempo o fork demora.
+Um fork partilha com o pai os dados não alterados em vez de os copiar, por isso o tamanho do pai nunca influencia quanto tempo o fork demora. O fork só ocupa disco extra à medida que muda.
 
 ![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)
 
@@ -58,7 +58,7 @@ O fork funciona da mesma forma. 1 GB, 100 GB, 1 TB. O mesmo tempo, sempre.
 
 ![Many mirrors, one sun: shared base, your changes are yours](/img/tutorials/tutorial-forking/slide-4.svg)
 
-Pense no repositório pai como uma fonte fixa. O seu fork é uma vista copy-on-write sobre ele. Escreva no fork e as escritas ficam no fork. O pai não se move, independentemente de quantos forks apontem para ele.
+Pense no repositório pai como uma fonte fixa. O seu fork começa como uma vista idêntica sobre ele. Escreva no fork e as escritas ficam no fork. O pai não se move, independentemente de quantos forks apontem para ele.
 
 > Não pode segurar o sol, mas pode segurá-lo num espelho.
 

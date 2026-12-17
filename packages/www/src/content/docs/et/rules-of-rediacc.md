@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: et
-sourceHash: "4294ffd05604f176"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "ba9e962483efc2d7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Rediacci reeglid
@@ -25,9 +25,9 @@ Iga hoidla töötab eraldatud keskkonnas oma Dockeri deemoni, krüptitud köite 
 | Muutuja | Kirjeldus |
 |----------|-------------|
 | `REDIACC_WORKING_DIR` | Haagitud hoidla juur |
-| `REDIACC_NETWORK_ID` | Võrgu eraldatuse identifikaator |
+| `REDIACC_NETWORK_ID` | Hoidla eraldatud keskkonna identifikaator |
 | `REDIACC_REPOSITORY` | Hoidla GUID |
-| `{SVCNAME}_IP` | Teenuse loopback-aadress, teenuse nimi suurtähtedega |
+| `{SVCNAME}_IP` | Teenuse aadress, teenuse nimi suurtähtedega |
 
 Minimaalne näide:
 
@@ -45,14 +45,14 @@ down() {
 
 ## Compose
 
-- **Kasuta `renet compose`, mitte kunagi `docker compose`.** See rakendab võrgu eraldatuse, hostivõrgu, loopback-aadressid ja teenusesildid.
+- **Kasuta `renet compose`, mitte kunagi `docker compose`.** See rakendab võrgu eraldatuse, hostivõrgu, teenusepõhised aadressid ja teenusesildid.
 - **Ära sea `network_mode`.** Hostivõrk sunnitakse igale teenusele.
 - **Ära sea `rediacc.*` silte** peale allolevate portsiltide. Ülejäänud süstitakse.
 - **`ports:` vastendusi ignoreeritakse.** Lisa `rediacc.service_port` HTTP-marsruudi jaoks (teenus ilma selleta ei saa ühtki) ja `rediacc.tcp_ports` või `rediacc.udp_ports` muude portide edastamiseks.
 - **Taaskäivituspoliitikad on ohutud.** Neid hallatakse automaatselt ja peatatud konteinerid taastatakse.
 - **Ohtlikud seaded lükatakse tagasi.** `privileged: true`, `pid: host`, `ipc: host` ja hosti bind-haakimised süsteemiteedele ebaõnnestuvad nii compose'is kui Docker API-s.
 
-Iga konteineri sees hoiab `SERVICE_IP` selle enda loopback-aadressi ja `REDIACC_NETWORK_ID` eraldatuse ID-d.
+Iga konteineri sees hoiab `SERVICE_IP` selle enda aadressi ja `REDIACC_NETWORK_ID` hoidla keskkonna identifikaatorit.
 
 ## Juurutus
 
@@ -60,7 +60,7 @@ Iga konteineri sees hoiab `SERVICE_IP` selle enda loopback-aadressi ja `REDIACC_
 |---------|--------|
 | `rdc repo up` | Haagib köite vajaduse korral, seejärel käivitab `up()` |
 | `rdc repo down` | Käivitab `down()` ja peatab Dockeri deemoni; `--unmount` lukustab ka köite |
-| `rdc repo fork` | Loob kirjutamisel kopeeriva kloonimise uue GUID-i ja võrgu ID-ga, konstantse ajaga igal suurusel |
+| `rdc repo fork` | Loob eraldatud koopia oma GUID-i ja keskkonnaga, valmis sekunditega igal suurusel, sest see jagab muutmata andmeid originaaliga |
 | `rdc repo promote <fork>` | Asendab originaali andmed hargnemise omadega, säilitades selle identiteedi; vanad andmed jäävad varukoopia hargnemisena ja sellel käsk `promote` pöörab tagasi |
 
 Pärast juurutust prindivad `repo up` ja `repo fork --up` URL-i mustri iga teenuse kohta, millel on silt `rediacc.service_port`. Marsruudid aktiveeruvad mõni sekund hiljem. Hoiatus „Proxy is not running“ arenduskeskkondades on informatiivne.

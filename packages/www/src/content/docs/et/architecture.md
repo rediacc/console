@@ -1,6 +1,6 @@
 ---
 title: Arhitektuur
-description: "Kuidas Rediacc töötab: rdc ja renet'i jaotus, eraldatud Dockeri deemonid hoidla kohta ning kus olek asub"
+description: "Mida Rediacc igale hoidlale annab: CLI ja serveriagent, eraldatud Dockeri deemon ja krüptimine hoidla kohta ning kus konfiguratsioon asub"
 category: Concepts
 tags:
   - repositories
@@ -8,34 +8,34 @@ tags:
 subcategory: architecture
 order: 0
 language: et
-sourceHash: "1c3bbab113f92902"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "0b228020d30a317e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Arhitektuur
 
-Rediacc on kaks tööriista, mis räägivad SSH kaudu: `rdc` operaatori töökohas ja `renet` igas serveris. See leht katab, kuidas nad tööd jagavad, kuidas hoidlad on eraldatud ja kus konfiguratsioon asub.
+Rediaccil on kaks osa, mis räägivad SSH kaudu: CLI `rdc` operaatori töökohas ja Rediacci agent igas serveris. See leht katab, kuidas nad tööd jagavad, millise eraldatuse iga hoidla saab ja kus konfiguratsioon asub.
 
 ## Täielik virn
 
-Liiklus liigub internetist läbi pöördproksi eraldatud Dockeri deemonitesse, millest igaüht toetab krüptitud salvestus.
+Liiklus liigub internetist läbi pöördproksi serveris olevatesse hoidlatesse. Iga hoidla on omaette eraldatud üksus:
 
-![Täieliku virna arhitektuur](/img/arch-full-stack.svg)
+- **Oma Dockeri deemon.** Konteinerid, kujutised, võrgud ja köited kuuluvad ühele hoidlale.
+- **Oma privaatne võrguvahemik.** Iga teenus saab oma aadressi ja erinevate hoidlate konteinerid ei jõua üksteiseni.
+- **Oma krüptimisvõti.** Hoidla on puhkeolekus krüptitud ja võti jääb kliendi kätte.
 
-Iga hoidla saab oma Dockeri deemoni, loopback-IP alamvõrgu (/26, 64 aadressi) ja LUKS-iga krüptitud BTRFS-köite. Marsruutimisserver avastab töötavad konteinerid kõigis deemonites ja annab marsruutimise Traefikile.
+Pöördproksi (Traefik) avastab töötavad konteinerid kõigis hoidlates ja suunab avaliku liikluse nendeni ilma käsitsi proksi seadistuseta. Vaata [Võrgundus](/et/docs/networking).
 
 ## Kaks tööriista
 
-![Kahe tööriista arhitektuur](/img/arch-two-tool.svg)
+- **rdc** töötab macOS-is, Linuxis või Windowsis. See loeb kohalikku konfiguratsiooni, ühendub serveritega SSH kaudu ja juhib Rediacci agenti.
+- **Rediacci agent** töötab serveris juurõigustega. See haldab krüptitud hoidlaid, nende Dockeri deemoneid, teenuste orkestreerimist ja pöördproksit. `rdc` paigaldab selle ja hoiab seda ajakohasena.
 
-- **rdc** töötab macOS-is, Linuxis või Windowsis. See loeb kohalikku konfiguratsiooni, ühendub serveritega SSH kaudu ja kutsub renet'i.
-- **renet** töötab serveris juurõigustega. See haldab krüptitud kettatõmmiseid, Dockeri deemoneid, teenuste orkestreerimist ja pöördproksit.
-
-Iga `rdc` käsk muutub SSH-kutseks, mis käivitab serveris renet'i, seega pole vaja käsitsi SSH-ga sisse logida. Rusikareegli kohta, kumba tööriista kasutada, vaata [rdc vs renet](/et/docs/rdc-vs-renet). Kohaliku testklastri kohta vaata [Eksperimentaalsed VM-id](/et/docs/experimental-vms).
+Iga `rdc` käsk teeb oma töö SSH kaudu, seega pole vaja käsitsi SSH-ga sisse logida. Kahe osa rusikareegli kohta vaata [CLI ja serveriagent](/et/docs/rdc-vs-renet). Kohaliku testklastri kohta vaata [Eksperimentaalsed VM-id](/et/docs/experimental-vms).
 
 ## Kasutaja rediacc
 
-`rdc machine setup` loob süsteemikasutaja `rediacc` (UID 7111, kest `/sbin/nologin`), mis omab hoidla faile ja käivitab Rediaccfile'i funktsioone. Keegi ei logi selle all sisse. `rdc` ühendub seadistatud SSH-kasutajana (näiteks `deploy`) ja renet käivitab hoidlatöö kasutajana `rediacc` käsuga `sudo`.
+`rdc machine setup` loob süsteemikasutaja `rediacc`, mis omab hoidla faile ja käivitab Rediaccfile'i funktsioone. Keegi ei logi selle all sisse. `rdc` ühendub seadistatud SSH-kasutajana (näiteks `deploy`) ja hoidlatöö käib kasutajana `rediacc`.
 
 1. SSH-kasutaja vajab `sudo` õigusi.
 2. Kõik hoidla andmed kuuluvad kasutajale `rediacc`, olenemata sellest, milline SSH-kasutaja neid haldab.
@@ -43,19 +43,15 @@ Iga `rdc` käsk muutub SSH-kutseks, mis käivitab serveris renet'i, seega pole v
 
 ## Dockeri eraldatus
 
-Kui hoidla haagitakse, käivitab renet sellele pühendatud Dockeri deemoni, oma pesaga, mis on nimetatud hoidla võrgu ID järgi:
-
-```
-/var/run/rediacc/net-2816/docker-2816.sock
-```
+Kui hoidla käivitub, saab see endale pühendatud Dockeri deemoni:
 
 - Erinevate hoidlate konteinerid ei näe üksteist.
 - Igal hoidlal on oma tõmmisevahemälu, võrgud ja köited.
 - Hosti enda Dockeri deemon, kui see on olemas, jääb eraldi.
 
-Rediaccfile'i funktsioonid saavad `DOCKER_HOST` automaatselt õigele pesale seatud. Deemoni andmed asuvad hoidla krüptitud haakepunktis, seega on need hostist ja teistest hoidlatest eraldatud.
+Rediaccfile'i funktsioonid ja hoidla kestad jõuavad automaatselt õige deemonini, `DOCKER_HOST` on juba seatud. Deemoni andmed asuvad krüptitud hoidla sees, seega on need hostist ja teistest hoidlatest eraldatud.
 
-AI agent, mis siseneb hoidlasse käsuga `rdc term connect <repo>`, saab sama eraldatuse: privilegeerimata `rediacc` seanss oma haakenimeruumis, ulatatud sellele ühele deemonile. Hargnemise-esimene töövoog lisab ülesande kohta kirjutamisel kopeeriva hargnemise, nii et agent ei puuduta kunagi grand (tootmis)hoidlat. Vaata [AI agendi ohutus ja turvamehhanismid](/et/docs/ai-agents-safety).
+AI agent, mis siseneb hoidlasse käsuga `rdc term connect <repo>`, saab sama eraldatuse: privilegeerimata `rediacc` seanss, mis on piiratud selle hoidla ja selle ühe deemoniga. Hargnemise-esimene töövoog annab igale ülesandele oma hargnemise, nii et agent ei puuduta kunagi grand (tootmis)hoidlat. Vaata [AI agendi ohutus ja turvamehhanismid](/et/docs/ai-agents-safety).
 
 ## Konfiguratsiooni struktuur
 
@@ -63,11 +59,11 @@ Kogu CLI olek on üks JSON-fail kaustas `~/.config/rediacc/`, näiteks `rediacc.
 
 ## Lisateave
 
-- [Salvestus ja krüptimine](/et/docs/architecture-storage), LUKS-hoidlad, salvestuse taustaprogrammid ja Kubernetese hoidlad
+- [Salvestus ja krüptimine](/et/docs/architecture-storage), krüptitud hoidlad, salvestuse taustaprogrammid ja Kubernetese hoidlad
 - [Seadistuse struktuur](/et/docs/architecture-config), konfiguratsioonifail ja selle muutmine
 
 ## Seotud
 
-- [rdc vs renet](/et/docs/rdc-vs-renet)
+- [CLI ja serveriagent](/et/docs/rdc-vs-renet)
 - [Serveri viide](/et/docs/server-reference)
 - [Turvamudel](/et/docs/security-model)

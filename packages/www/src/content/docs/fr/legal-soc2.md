@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: fr
-sourceHash: "5a323eb500273464"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "4bcfe05f407bf004"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 SOC 2 est un cadre d'attestation de l'AICPA. Un auditeur vérifie si les contrôles d'une organisation fonctionnent selon cinq critères des services de confiance : sécurité, disponibilité, intégrité du traitement, confidentialité et vie privée. Référence : [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -19,7 +19,7 @@ Rediacc ne détient pas de rapport SOC 2 pour l'outillage auto-hébergé et ne p
 
 | Critères | Capacité de Rediacc |
 |----------|--------------------|
-| Sécurité (CC6) | Chiffrement LUKS2 au repos, accès aux machines par clé SSH, un daemon Docker et un réseau par dépôt. Les identifiants restent dans la configuration locale de l'opérateur. |
+| Sécurité (CC6) | Chiffrement au repos par dépôt, accès aux machines par clé SSH, un daemon Docker et un réseau par dépôt. Les identifiants restent dans la configuration locale de l'opérateur. |
 | Disponibilité (A1) | Sauvegardes chiffrées avec `rdc repo push` et `rdc repo pull`, et forks pour le retour arrière. Voir [Destinations de sauvegarde](/fr/docs/backup-destinations). |
 | Intégrité du traitement (PI1) | Les hooks `up` et `down` du Rediaccfile rendent les déploiements reproductibles. `rdc repo admin validate` vérifie l'intégrité des dépôts. |
 | Confidentialité (C1) | Chiffrement et isolation par dépôt. Le stockage de configuration est chiffré côté client, et le serveur ne détient que du texte chiffré. |

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: zh
-sourceHash: "bd6cf5ea3812b5fc"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f3e9734bfa9047cf"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub 运维
@@ -50,7 +50,7 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-若要每天运行，请用 systemd 定时器（`OnCalendar=daily`、`Persistent=true`）安排该命令，其服务运行第二条命令。
+若要每天运行，请用主机的调度程序（例如 cron）安排第二条命令。
 
 ## 停止用户的环境
 

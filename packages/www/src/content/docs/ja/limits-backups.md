@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: ja
-sourceHash: "3e97bdee827dc681"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "9dd1faa85628468d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # バックアップの制限とクォータ
@@ -22,7 +22,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 |---|---|
 | リポジトリあたりのスナップショット数 | ストレージクォータ以外の制限はありません。すべてのスナップショットは、独立してリストアできます |
 | 1つのリポジトリでの同時スナップショット | 1つです。2回目の実行はキューに入らず、スキップされます。終了後にもう一度実行してください |
-| 同時のコールドスナップショット | データストアごとに1つです。2回目の`renet backup snapshot --cold`は、ただちに拒否され、何も停止しません |
+| 同時のコールドスナップショット | データストアごとに1つです。2回目の`rdc backup snapshot --cold`は、ただちに拒否され、何も停止しません |
 | バックアップの頻度 | 最小の間隔はありません。アップロード速度の上限は、`rdc backup strategy set <name> --bwlimit "6M"`で設定します |
 | マシン間のバックアップ | サポートされています。宛先には、十分なデータストアの空き容量が必要です |
 

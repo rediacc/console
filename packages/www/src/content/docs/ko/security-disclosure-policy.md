@@ -8,8 +8,8 @@ tags:
 subcategory: foundations
 order: 9
 language: ko
-sourceHash: "a05083f327bd078d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "4f917e9649036bb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc는 자사 제품과 서비스의 보안 취약점 신고를 환영합니다. 이 정책은 무엇이 범위에 들어가는지, 어떻게 신고하는지, 신고자가 무엇을 기대할 수 있는지를 정합니다. 기계가 읽을 수 있는 연락처 파일은 `/.well-known/security.txt`(RFC 9116)에 있습니다.
@@ -18,7 +18,7 @@ Rediacc는 자사 제품과 서비스의 보안 취약점 신고를 환영합니
 
 범위에 포함되는 것:
 
-- `rdc` CLI와 `renet` 머신 오케스트레이터.
+- `rdc` CLI와 서버의 Rediacc 에이전트.
 - 계정 서버, 웹 포털, API.
 - `rediacc.com`과 `rediacc.cloud` 아래의 Rediacc 웹사이트.
 - 릴리스 산출물: 바이너리, 컨테이너 이미지, 설치 프로그램.

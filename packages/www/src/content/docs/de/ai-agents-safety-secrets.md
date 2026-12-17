@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: de
-sourceHash: "c7b3e95c9ebc0cb7"
-sourceCommit: "86ef0311574be59789d2ede486ca99270fa26282"
+sourceHash: "35bae2a95c1a320b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Sensible Änderungen folgen der Regel von `passwd(1)`: Um ein Secret zu ändern, muss man beweisen, dass man den aktuellen Wert kennt. Menschen und Agenten durchlaufen dieselbe Schranke, ohne Umweg über die Tastatur. Secrets werden außerdem beim Lesen geschwärzt, sodass ein Agent einen Wert verfolgen kann, ohne ihn zu sehen.
@@ -57,7 +57,7 @@ Der Chat benennt die Grenze selbst: Bekannte Secrets werden vor der KI verborgen
 
 ## Was Rediacc nicht isoliert
 
-Ein Fork ist ein Copy-on-Write-Klon der Platte des Originals. Code, Daten und `.env`-Dateien sind im Fork identisch. Langlebige Zugangsdaten für einen Drittdienst (ein Zahlungsschlüssel, ein Cloud-Zugriffsschlüssel) im Repository kann daher von einem Agenten gelesen werden, der im Fork arbeitet, und der Drittdienst kann den Fork nicht von der Produktion unterscheiden.
+Ein Fork beginnt als exakte Kopie des Original-Repositorys. Code, Daten und `.env`-Dateien sind im Fork identisch. Langlebige Zugangsdaten für einen Drittdienst (ein Zahlungsschlüssel, ein Cloud-Zugriffsschlüssel) im Repository kann daher von einem Agenten gelesen werden, der im Fork arbeitet, und der Drittdienst kann den Fork nicht von der Produktion unterscheiden.
 
 | Grenze | Zuständig |
 |---|---|

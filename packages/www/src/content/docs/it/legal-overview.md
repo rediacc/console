@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: it
-sourceHash: "7ffde01b9485581f"
-sourceCommit: "879f55282c54db448d05af356d2527a8995f861f"
+sourceHash: "b955c8d69e3eb6de"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc gira sulle macchine del cliente. Ogni dato dei repository resta su quelle macchine durante fork, backup e distribuzioni, e il cliente ne è sia titolare sia responsabile del trattamento. Le pagine di questa sezione associano le funzionalità tecniche di Rediacc a normative specifiche, con link al testo ufficiale.
@@ -32,9 +32,9 @@ Queste pagine descrivono come l'architettura supporta un requisito. Nessuna di e
 
 Ogni pagina di framework rimanda alle stesse funzionalità.
 
-- **Cifratura a riposo.** Ogni repository è un volume cifrato con LUKS2. Le credenziali dei repository sono conservate nella configurazione locale dell'operatore.
+- **Cifratura a riposo.** Ogni repository è cifrato a riposo con una propria chiave. Le credenziali dei repository sono conservate nella configurazione locale dell'operatore.
 - **Isolamento.** Ogni repository gira nel proprio daemon Docker con la propria rete, quindi i container di repository diversi non comunicano.
-- **Fork locali.** `rdc repo fork` crea una copia copy-on-write sulla stessa macchina, senza trasferimento di rete.
+- **Fork locali.** `rdc repo fork` crea in pochi secondi una copia sulla stessa macchina, senza trasferimento di rete.
 - **Backup cifrato.** `rdc repo push` e `rdc repo pull` spostano volumi cifrati via SSH. Vedi [Destinazioni di backup](/it/docs/backup-destinations).
 - **Registro di audit.** Vengono registrati autenticazione, token API, operazioni sull'archivio di configurazione, licenze e operazioni sulle macchine dalla CLI. Gli admin dell'organizzazione li leggono dalla pagina delle attività del portale; un'esportazione è disponibile su richiesta tramite il supporto.
 - **Archivio di configurazione facoltativo.** Le configurazioni vengono cifrate sul client prima del caricamento, e il server conserva solo testo cifrato. Vedi [Archivio di configurazione](/it/docs/config-storage).

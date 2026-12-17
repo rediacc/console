@@ -8,8 +8,8 @@ tags:
 subcategory: foundations
 order: 9
 language: tr
-sourceHash: "a05083f327bd078d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "4f917e9649036bb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc, ürünlerindeki ve hizmetlerindeki güvenlik açığı bildirimlerini memnuniyetle karşılar. Bu politika neyin kapsamda olduğunu, nasıl bildirileceğini ve bildirenin neler bekleyebileceğini belirtir. Makine tarafından okunabilir iletişim dosyası `/.well-known/security.txt` adresindedir (RFC 9116).
@@ -18,7 +18,7 @@ Rediacc, ürünlerindeki ve hizmetlerindeki güvenlik açığı bildirimlerini m
 
 Kapsam içinde:
 
-- `rdc` CLI'ı ve `renet` makine orkestratörü.
+- `rdc` CLI'ı ve sunucudaki Rediacc ajanı.
 - Hesap sunucusu, web portalı ve API'si.
 - `rediacc.com` ve `rediacc.cloud` altındaki Rediacc web siteleri.
 - Sürüm yapıtları: ikili dosyalar, konteyner imajları ve yükleyiciler.

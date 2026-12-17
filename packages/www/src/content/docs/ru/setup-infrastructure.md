@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.2
 language: ru
-sourceHash: "ce73e7fb6eaf3c10"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "7716071c86ec060a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Настройка публичного трафика
@@ -50,7 +50,7 @@ rdc machine infra show server-1
 rdc machine infra push server-1
 ```
 
-Push разворачивает подходящий бинарный файл renet, настраивает обратный прокси и его сервисы и, если задан токен DNS, создаёт DNS-записи машины в Cloudflare (`server-1.example.com` и `*.server-1.example.com`). Отсутствующие записи создаются, изменившиеся адреса обновляются, а верные записи остаются нетронутыми. Без токена DNS пропускается с предупреждением.
+Push разворачивает подходящий агент Rediacc, настраивает обратный прокси и его сервисы и, если задан токен DNS, создаёт DNS-записи машины в Cloudflare (`server-1.example.com` и `*.server-1.example.com`). Отсутствующие записи создаются, изменившиеся адреса обновляются, а верные записи остаются нетронутыми. Без токена DNS пропускается с предупреждением.
 
 Wildcard-записи для каждого репозитория создаёт `rdc repo up`.
 

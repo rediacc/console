@@ -1,8 +1,9 @@
 ---
-title: "Remote MCP: Ein Agent, der nur liest, was seine Person lesen darf"
-description: "Remote MCP läuft auf den drei regionalen Workern. Ein Grant enthält den Schlüssel einer Config und die Policy-Schlüssel seiner Person, nie den Hauptschlüssel, und Tokens überleben den Grant nicht."
+title: "Remote MCP: Ein Agent, der nur lesen kann, was seine Person lesen kann"
+description: "Geben Sie einem KI-Agenten eine URL statt eines Terminals, und er handelt mit denselben Rechten wie die Person, die ihn angelegt hat: eine Config, eine Region, kurzlebige Tokens."
 author: Rediacc
 publishedDate: 2026-11-25
+updatedDate: 2026-12-17
 category: announcement
 tags:
   - mcp
@@ -11,56 +12,71 @@ tags:
   - policy
 featured: false
 language: de
-sourceHash: "ce8dbe4241a2d7ab"
-sourceCommit: "dda643f43f9dadc19e08a84858e87f115d428f85"
+audience: "Teams, die einen KI-Agenten ihre Server bedienen lassen wollen, ohne ihm eine Shell oder Generalzugangsdaten zu geben"
+readerProblem: "Ein mit der Infrastruktur verbundener Agent erbt meist weit mehr Zugriff, als die Aufgabe braucht, und durchgesickerte Zugangsdaten eines Agenten können alles öffnen."
+benefit: "Ein Agent erreicht genau eine Config, mit den Rechten der Person, die ihn angelegt hat, und nicht mehr, und eine durchgesickerte URL läuft von selbst ab."
+proofSource:
+  - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
+  - packages/www/src/content/docs/en/ai-agents-safety.md
+  - packages/www/src/content/docs/en/security-model.md
+sourceHash: "a2f7c3dddedc7cd8"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
 ---
 
-> **Kurz gesagt.** Remote MCP gibt einem KI-Agenten eine URL statt eines Terminals. Die Designfrage war nie, wie sich der Agent verbindet, sondern was er nach der Verbindung sehen darf. Die Antwort: genau das, was die Person sieht, die den Grant angelegt hat, und nichts darüber hinaus.
+> **Kurzfassung.** Teams, die einen KI-Agenten auf ihren Servern arbeiten lassen wollen, haben eine einfache Sorge: Was kann der Agent sehen und ändern, sobald er verbunden ist? Mit Remote MCP bekommt der Agent eine URL, die genau eine Config erreicht, er handelt mit den Rechten der Person, die sie angelegt hat, und hält Tokens, die höchstens 1 Stunde gültig sind.
 >
-> - Ein Grant erreicht **eine Config** und lebt in **einer Region**.
-> - Tokens halten höchstens **1 Stunde** (Access) und **30 Tage** (Refresh) und nie länger als der Grant selbst.
-> - Der Grant trägt den Inhaltsschlüssel einer Config und zwei **Policy-Lesesschlüssel**, nie den Hauptschlüssel des Config-Stores.
-> - Das Format der Policy-Records hat sich geändert. Alte Records werden abgelehnt, einen Migrationspfad gibt es nicht.
+> - Ein Grant erreicht **eine Config** in **einer Region**.
+> - Access-Tokens gelten höchstens **1 Stunde**, Refresh-Tokens höchstens **30 Tage**, und keines überlebt den Grant.
+> - Eine Grant-URL gilt standardmäßig **7 Tage** und höchstens **30 Tage**.
 
-## Eine URL statt einer Login-Shell
+## Das Problem
 
-Der lokale MCP-Server (`rdc mcp serve`) läuft neben dem Agenten und erbt die Zugriffsrechte des Rechners, auf dem er läuft. Der Remote-Server funktioniert anders. Pro Region läuft ein MCP-Worker unter `mcp.<region>.rediacc.cloud`, und jeder Agent verbindet sich mit der URL genau eines Grants: `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Tool-Aufrufe laufen auf dem Executor der Organisation, nicht auf dem Laptop einer Entwicklerin oder eines Entwicklers.
+Ein KI-Agent, der Infrastruktur bedient, braucht irgendwelche Zugangsdaten. Die üblichen Optionen sind schlecht: ein Shell-Konto auf einem Server oder ein API-Token mit weit mehr Rechten, als die Aufgabe erfordert. So oder so kann der Agent lesen, was sein Betreiber nie teilen wollte, und kopierte Zugangsdaten funktionieren weiter, bis es jemandem auffällt.
 
-Interaktive Clients wie claude.ai melden sich über OAuth 2.1 mit PKCE an. Headless-Agenten senden ein Bearer-Token der Form `rmcp_<grantId>.<secret>`. Beide Formen identifizieren den Grant, die ID in der URL benennt ihn nur.
+Die Frage einer Sicherheitsverantwortlichen ist nicht, wie sich der Agent verbindet. Sie lautet: Was kann der Agent erreichen, sobald er verbunden ist, und was kostet ein Leck?
 
-## Der Grant ist die Grenze
+## Was sich ändert
 
-Ein Grant ist ein kleines, konkretes Objekt. Er nennt eine Config, ein Ablaufdatum und einen Scope: ein Read-only-Flag, eine Allowlist von Tools sowie Namensmuster für Maschinen und Repositories.
+Der Agent verbindet sich mit einer URL statt mit einer Maschine. MCP (Model Context Protocol, der Standardweg, über den KI-Clients Werkzeuge aufrufen) transportiert die Anfragen, und Werkzeugaufrufe laufen auf dem Executor der Organisation, nicht auf einem Laptop.
 
-Aus dieser Form ergeben sich drei Regeln:
+- **Der Agent wird wie seine Person behandelt.** Die Policy der Organisation, eingeschränkt durch die Policy des Teams, setzt die Obergrenze. Der Agent handelt nur dort, wo diese Obergrenze und die Freigabe durch einen Menschen es beide erlauben. Er kann keine Policy bearbeiten, keine Secret-Werte lesen und seinen eigenen Grant nicht erweitern.
+- **Die Reichweite ist eine Config.** Wer drei Configs hat, legt drei Grants an. Ein Aufruf, der eine andere Config nennt, wird abgelehnt, bevor irgendetwas läuft.
+- **Die Reichweite ist eine Region.** Ein Grant lebt in der Region, in der er angelegt wurde. Eine Anfrage, die in einer anderen Region ankommt, wird mit der richtigen URL beantwortet und nicht weitergeleitet.
+- **Der Zugang endet planmäßig.** Tokens laufen mit dem Grant ab, ein widerrufener Grant endet beim nächsten Token-Refresh, und wer ein Refresh-Token zweimal vorlegt, widerruft damit den Grant.
 
-- **Eine Config.** Ein `tools/call`, der eine andere Config nennt, wird mit `REDIACC_GRANT_SCOPE` abgelehnt, bevor irgendetwas läuft. Wer drei Configs hat, legt drei Grants an.
-- **Eine Region.** Grant-IDs beginnen mit ihrer Region. Eine Anfrage, die beim falschen Worker landet, wird mit HTTP 421 und der richtigen URL beantwortet und nie weitergeleitet.
-- **Eine Laufzeit.** Ein Access-Token gilt so lange wie das Minimum aus 1 Stunde und der Restlaufzeit des Grants. Ein Refresh-Token gilt so lange wie das Minimum aus 30 Tagen und der Restlaufzeit des Grants. Jeder Refresh schlägt den Grant erneut nach, ein widerrufener Grant hört also beim nächsten Austausch auf zu funktionieren. Wird ein Refresh-Token zweimal vorgelegt, ist der Grant widerrufen.
+Wie der Grant die Schlüssel der Config schützt, beschreibt das [Sicherheitsmodell](/de/docs/security-model).
 
-Eine Grant-URL gilt standardmäßig 7 Tage, höchstens 30.
+## So sieht es aus
 
-## Beurteilt wie die eigene Person
+1. Legen Sie im Kontoportal einen Grant für eine Config an. Wählen Sie Ablaufzeit, ob nur lesend oder nicht, die erlaubten Werkzeuge sowie die Namensmuster für Maschinen und Repositories.
+2. Fügen Sie die Grant-URL in den MCP-Client ein.
+3. Interaktive Clients wie claude.ai melden sich per OAuth an. Agenten ohne Oberfläche nutzen das Bearer-Token des Grants.
 
-Interessant ist das Schlüsselmaterial. Ein Grant ist ein geteiltes Geheimnis. Der Browser zieht einen Zufallswert und zeigt ihn genau einmal an. Der Account-Server speichert nur einen Hash eines daraus abgeleiteten Tags, und der Executor leitet den Slot-Schlüssel nur ab, solange er beide Hälften hält. Der Slot-Schlüssel öffnet den Inhaltsschlüssel der Config, nie den Hauptschlüssel der Organisation.
+Der lokale Server, `rdc mcp serve`, bleibt für einen Agenten verfügbar, der neben der CLI läuft. Er arbeitet mit dem Zugriff der Maschine, auf der er läuft, innerhalb derselben Policy-Obergrenze.
 
-Derselbe Slot-Schlüssel öffnet außerdem zwei **Policy-Schlüssel**. Die Policy, also die Autorisierungsregeln eines Config-Eintrags, liegt jetzt in einem eigenen Record, versiegelt unter einem Schlüssel, der aus dem Store-Schlüssel und dem Pointer des Records abgeleitet wird: Store, Config, Team und Schlüsselgeneration. Der Grant trägt den Schlüssel der Team-Config und den der Config auf Organisationsebene. Das sind genau die beiden Policy-Records, die seine Person liest, also liest sie der Executor ebenfalls.
+Läuft ein Grant ab oder wird ein Schlüssel rotiert, schlagen die Aufrufe des Agenten mit einer klaren Fehlermeldung und einem Link zur erneuten Autorisierung fehl. Ein veralteter Agent hält also an, statt halb zu funktionieren.
 
-Dadurch wird ein Agent wie seine Person beurteilt. Die Obergrenze ist die Organisations-Policy, eingeschränkt durch die Team-Policy. Der Agent handelt nur dort, wo ein menschliches Opt-in und diese Obergrenze es beide erlauben. Er kann keine Policy ändern, keine Secret-Werte lesen und seinen eigenen Grant nicht erweitern. Ein Schlüssel, den die Organisation sperrt, wird in einer Team-Policy ignoriert, und der Agent erlebt dieses Ergebnis genauso wie die Person.
+## Belege
 
-Die Bindung jedes Schlüssels an einen Pointer hat einen erwähnenswerten Nebeneffekt. Wer einen Policy-Schlüssel hält, öffnet die Records dieses Pointers unter dieser Schlüsselgeneration und keine anderen. Ein Blob, der für einen anderen Store, eine andere Config oder ein anderes Team ausgeliefert oder unter einer anderen Version erneut eingespielt wird, besteht den Integritäts-Tag nicht.
+Diese Grenzen setzt der Dienst durch, und sie sind in der [Referenz zu Remote MCP](/de/docs/ai-agents-mcp-remote) dokumentiert:
 
-## Was sich für bestehende Setups ändert
+| Grenze | Wert |
+|---|---|
+| Configs pro Grant | 1 |
+| Regionen pro Grant | 1 |
+| Gültigkeit des Access-Tokens | 1 Stunde oder die Restlaufzeit des Grants, je nachdem, was kürzer ist |
+| Gültigkeit des Refresh-Tokens | 30 Tage oder die Restlaufzeit des Grants, je nachdem, was kürzer ist |
+| Gültigkeit des Grants | Standardmäßig 7 Tage, höchstens 30 Tage |
+| Rate | 60 Aufrufe pro Minute, 5 gleichzeitig, pro Grant |
 
-- **Policy-Records sind Version 2.** Ein Version-1-Record, der direkt unter dem Store-Schlüssel versiegelt war, lässt sich nicht öffnen. Das ist ein bewusster harter Schnitt.
-- **Gehostete Schreibzugriffe unterliegen derselben Policy.** Config-Schreibzugriffe über den gehosteten Executor werden vor dem Speichern gegen die Policy-Obergrenze geprüft.
-- **Lokale Agenten behalten dieselbe Obergrenze.** `REDIACC_ALLOW_CONFIG_EDIT` schaltet einen Agenten weiterhin für Config-Änderungen an den genannten Pointern frei, aber nur innerhalb dessen, was die Policy erlaubt.
-- **Abgelaufene und rotierte Grants scheitern deutlich.** `initialize` und `tools/list` antworten weiterhin, und jeder Aufruf liefert `REDIACC_GRANT_EXPIRED`, `REDIACC_GRANT_REVOKED` oder `REDIACC_KEY_ROTATED` mit einer `reauthUrl`.
+## Grenzen
 
-Jeder Grant erlaubt 60 Aufrufe pro Minute und 5 gleichzeitig.
+- **Eine durchgesickerte URL handelt wie ihre Person.** Bis sie abläuft oder widerrufen wird, kann sie auf dieser einen Config alles tun, was ihr Ersteller tun konnte. Sie öffnet keine andere Config der Organisation und nichts außerhalb des Executors ihrer Region.
+- **Werkzeugausgaben gehen an den Modellanbieter.** Alles, was der Agent liest, geht an den KI-Anbieter, den der Nutzer verbindet. Rediacc wählt diesen Anbieter nicht aus.
+- **Vor diesem Release gespeicherte Policy wird abgelehnt.** Ein Owner oder Admin muss sie neu schreiben. Schreibvorgänge an Configs über den gehosteten Executor werden vor dem Speichern gegen die Policy-Obergrenze geprüft.
+- **Lokale Agenten behalten dieselbe Obergrenze.** `REDIACC_ALLOW_CONFIG_EDIT` schaltet einen lokalen Agenten weiterhin für Config-Änderungen an den genannten Einträgen frei, und zwar nur innerhalb dessen, was die Policy erlaubt.
 
-## Was eine geleakte URL bringt
+## Nächster Schritt
 
-Eine geleakte URL handelt als dieser Benutzer auf genau seiner einen Config, bis sie abläuft oder widerrufen wird. Sie öffnet keine andere Config der Organisation und nichts außerhalb des gehosteten Executors ihrer Region. Die Tool-Ausgabe erreicht allerdings den Modellanbieter, den der Benutzer anbindet. Rediacc wählt diesen Anbieter nicht aus.
-
-Die Einrichtung steht in [MCP Server Setup](/de/docs/ai-agents-mcp), die Schlüsselstruktur im [Sicherheitsmodell](/de/docs/security-model).
+Die Einrichtung dauert wenige Minuten und beginnt unter [MCP-Server einrichten](/de/docs/ai-agents-mcp).

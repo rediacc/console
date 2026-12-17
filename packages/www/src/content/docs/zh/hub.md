@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 14
 language: zh
-sourceHash: "330b5c275cd533f4"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "e6b810a3d351c5ba"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub
 
 Hub 在 OAuth2 登录之后，为每个用户提供容器化的环境。用户打开一个 URL，用任意 OAuth2 提供商完成认证，就进入属于自己的容器。容器按需启动，每个用户都有隔离的 Docker 守护进程，空闲会话会通过 CRIU 做检查点，几秒钟就能恢复。
 
-Hub 完全通过仓库 `docker-compose.yml` 中某个服务上的标签来配置。它作为主机 systemd 服务运行，用 `renet hub install` 安装。
+Hub 完全通过仓库 `docker-compose.yml` 中某个服务上的标签来配置。它作为主机上的服务运行，在机器上用 `sudo renet hub install` 安装。
 
 ## 工作原理
 

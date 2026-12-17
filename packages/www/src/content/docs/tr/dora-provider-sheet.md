@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: tr
-sourceHash: "a02f38a2317760af"
-sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
+sourceHash: "6c3781a985d93570"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Bu form, [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) kapsamındaki bir finansal kuruluşun, bir ICT üçüncü taraf hizmet sağlayıcısına ilişkin bilgi kaydına genellikle aktardığı bilgileri listeler (Implementing Regulation (EU) 2024/2956, B_02.02, B_05.01 ve B_05.02 şablonları). Rediacc'ın bugün sunduklarını belirtir. Planlanan ancak henüz yayına alınmayan öğeler planlandı olarak işaretlenmiştir. Hizmetin sınıflandırılması, kritiklik değerlendirmesi ve kaydın kendisi finansal kuruluşta kalır. Düzenleme eşlemesi için bkz. [NIS2 ve DORA](/tr/docs/legal-nis2-dora).
@@ -33,7 +33,7 @@ Bu form, [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554
 | Hizmet | Ne olduğu | Kayıt hizmet türü |
 |---|---|---|
 | Barındırılan hesap servisi | `<region>.rediacc.cloud` adresindeki hesap portalı ve API: oturum açma, organizasyonlar, abonelikler, lisans düzenleme, şifreli yapılandırma depolama, barındırılan yedek depolama ve olay kayıtları. | S19, barındırılan hizmet |
-| Şirket içi yazılım | Finansal kuruluşun kendi makinelerinde çalıştırdığı `rdc` CLI ve `renet` makine bileşeni. Depo verileri bu makinelerde kalır. | S13 (yazılım lisansı); destek satın alınıyorsa S03 (ICT proje yönetimi ve destek) ile birlikte |
+| Şirket içi yazılım | Finansal kuruluşun kendi makinelerinde çalıştırdığı `rdc` CLI ve sunucudaki Rediacc ajanı. Depo verileri bu makinelerde kalır. | S13 (yazılım lisansı); destek satın alınıyorsa S03 (ICT proje yönetimi ve destek) ile birlikte |
 
 Hangi satırların geçerli olduğu, finansal kuruluşun neyi kullandığına bağlıdır. Kayıt türleri önerilen bir eşlemedir. Nihai seçimi kuruluş, kendi kayıt kuralları çerçevesinde yapar.
 

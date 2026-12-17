@@ -1,6 +1,6 @@
 ---
 title: "Справочник по серверу: команды"
-description: "Команды renet для репозиториев, compose, daemon, прокси, статуса, контрольных точек и обслуживания на сервере."
+description: "Команды rdc для репозиториев, compose, daemon, прокси, статуса, контрольных точек и обслуживания на сервере, а также несколько команд, которые выполняются на самом сервере."
 category: "Concepts"
 tags:
   - operations
@@ -8,34 +8,41 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ru
-sourceHash: "c5377af213da0ba6"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "c6982185704fbcb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Справочник по серверу: команды
 
-`renet` это серверный бинарный файл, которому нужен root (`sudo`). У большинства задач есть эквивалент `rdc`, который сам обрабатывает учётные данные и определение машины, и с рабочей станции лучше использовать его. Запустите `renet <command> --help`, чтобы увидеть все флаги. О структуре и сценариях читайте в разделе [Справочник по серверу](/ru/docs/server-reference).
+У каждой серверной задачи есть команда `rdc`, которая запускается с рабочей станции, сама обрабатывает учётные данные и определяет машину. Несколько команд выполняются на самом сервере: внутри Rediaccfile или в оболочке root, открытой через `rdc term connect`. Запустите любую команду с `--help`, чтобы увидеть все флаги. О сценариях читайте в разделе [Справочник по серверу](/ru/docs/server-reference).
 
 ## Репозитории
 
 | Задача | Команда |
 |---|---|
-| Список | `renet repository list` |
-| Подробности | `renet repository status --name {uuid}` |
-| Создание | `renet repository create --name {uuid} --network-id {id} --size 2G` |
-| Запуск (монтирование, затем `up()`) | `renet repository up --name {uuid} --network-id {id} --password-stdin` |
-| Остановка (`down()`) | `renet repository down --name {uuid} --network-id {id}` |
-| Форк (мгновенный, с копированием при записи) | `renet repository fork --name {uuid} --tag {tag}` |
-| Рост во время работы | `renet repository expand --name {uuid} --size 4G` |
-| Удаление со всеми данными | `renet repository delete --name {uuid} --network-id {id}` |
+| Список | `rdc repo list -m server-1` |
+| Подробности | `rdc repo status my-app` |
+| Создание | `rdc repo create my-app -m server-1 --size 2G` |
+| Запуск (монтирование, затем `up()`) | `rdc repo up my-app` |
+| Остановка (`down()`) | `rdc repo down my-app` |
+| Форк (готов за секунды при любом размере) | `rdc repo fork my-app --tag {tag}` |
+| Рост во время работы | `rdc repo expand my-app --size 4G` |
+| Удаление со всеми данными | `rdc repo delete my-app` |
 
 ## Compose и Docker
 
+Внутри Rediaccfile функции `up()` и `down()` запускают и останавливают сервисы через `renet compose`, который выполняется на сервере:
+
 ```bash
-sudo renet compose -- up -d
-sudo renet compose -- logs -f
-sudo renet docker --network-id {id} -- ps
-sudo renet docker --network-id {id} -- logs -f {container}
+renet compose -- up -d
+renet compose -- down
+```
+
+С рабочей станции читайте журналы и выполняйте команды в контейнере через `rdc`:
+
+```bash
+rdc repo logs my-app -c {container}
+rdc repo exec my-app -c {container} -- ps aux
 ```
 
 Запускайте compose из каталога, содержащего `docker-compose.yml`.
@@ -43,70 +50,65 @@ sudo renet docker --network-id {id} -- logs -f {container}
 ## Статус
 
 ```bash
-renet ps                      # overall status
-renet list all                # system, containers and repositories
-renet list containers         # containers across all daemons
-renet list repositories       # status and disk usage
-renet ips --network-id {id}   # IP allocations of one network
+rdc machine status server-1        # system, repositories, containers and services
+rdc repo list -m server-1          # repositories with status and disk usage
+rdc repo status my-app             # one repository: mount, daemon, containers, disk
 ```
 
 ## Daemon
 
-У каждого репозитория свой Docker daemon:
+У каждого репозитория свой Docker daemon, который запускается и останавливается вместе с репозиторием:
 
 ```bash
-renet daemon status --network-id {id}
-renet daemon start  --network-id {id}
-renet daemon stop   --network-id {id}
-renet daemon logs   --network-id {id}
+rdc repo status my-app             # is the daemon running
+rdc repo health my-app             # run the repository's health checks
+rdc repo repair my-app             # run its repair steps, then check again
 ```
 
 ## Прокси
 
 ```bash
-renet proxy status      # proxy and router health
-renet proxy routes      # configured routes
-renet proxy refresh     # re-read routes from running containers
-renet proxy up          # start (and `down` to stop)
-renet proxy logs
+rdc machine infra show server-1    # proxy, DNS and certificate configuration
+rdc machine infra push server-1    # apply it to the machine
 ```
 
-Маршруты берутся из меток контейнеров. См. [Сеть](/ru/docs/networking).
+На сервере `renet proxy status`, `renet proxy routes` и `renet proxy health` показывают состояние прокси, его маршруты и их работоспособность. Маршруты берутся из меток контейнеров. См. [Сеть](/ru/docs/networking).
 
 ## Контрольные точки
 
-Контрольные точки сохраняют состояние работающих контейнеров (CRIU):
+Контрольная точка сохраняет состояние работающих контейнеров, чтобы форк или восстановление могли продолжить их с того же места. Создайте её при форке:
 
 ```bash
-renet checkpoint create   --network-id {id}
-renet checkpoint restore  --network-id {id}
-renet checkpoint validate --network-id {id}
+rdc repo fork my-app --tag {tag} --checkpoint
 ```
+
+Форк возобновляет сохранённые процессы при первом `rdc repo up`. См. [Правила живой миграции](/ru/docs/rules-of-rediacc-criu).
 
 ## Резервные копии
 
-Вместо команд `renet backup` используйте `rdc backup snapshot` и `rdc repo push` или `rdc repo pull`: они сами обрабатывают учётные данные и определение машины. См. [Резервное копирование и восстановление](/ru/docs/backup-restore).
+Используйте `rdc backup snapshot` и `rdc repo push` или `rdc repo pull`. Они сами обрабатывают учётные данные и определение машины. См. [Резервное копирование и восстановление](/ru/docs/backup-restore).
 
 ## Обслуживание
 
 ```bash
-renet prune --dry-run       # preview orphaned networks and IPs
-renet prune                 # remove them
-renet datastore status      # datastore health
-renet datastore validate    # filesystem integrity check
-renet datastore expand      # grow the datastore online
+rdc machine prune server-1 --dry-run   # preview leftover resources
+rdc machine prune server-1             # remove them
+rdc datastore list server-1            # datastores on the machine
+rdc datastore status <datastore>       # one datastore: usage, repositories, snapshots
+rdc repo trim -m server-1              # return freed space to the datastore
+rdc machine repair server-1            # run the safe fixes for health findings
 ```
 
 ## Песочница файловой системы
 
-Сессии SSH в репозиторий выполняются внутри песочницы файловой системы Landlock. `renet sandbox-exec --detect` сообщает, поддерживает ли её ядро.
+Сессии оболочки, открытые в репозитории через `rdc term connect my-app` или `rdc vscode connect my-app`, ограничены файлами этого репозитория. Ограничение применяет сервер, настраивать ничего не нужно.
 
 ## Hub
 
-`renet hub` устанавливает и обслуживает персональные среды. См. [Hub](/ru/docs/hub).
+`renet hub` устанавливает и обслуживает персональные среды на сервере. См. [Hub](/ru/docs/hub).
 
 ## Связанные материалы
 
 - [Справочник по серверу](/ru/docs/server-reference)
 - [Справочник по серверу: хранилище](/ru/docs/server-reference-storage)
-- [rdc и renet](/ru/docs/rdc-vs-renet)
+- [CLI и серверный агент](/ru/docs/rdc-vs-renet)

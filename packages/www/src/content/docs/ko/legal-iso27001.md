@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: ko
-sourceHash: "ea7c5ac14cd22d12"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "b908cd695dff320c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 ISO/IEC 27001:2022는 정보 보안 관리 체계(ISMS)에 대한 국제 표준입니다. 참고: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -23,7 +23,7 @@ Rediacc는 ISMS의 기술적 통제를 이루는 구성 요소 중 하나입니�
 | 통제 주제 | Rediacc 기능 |
 |---------------|--------------------|
 | 자산 목록 | 각 리포지토리에는 고유한 GUID가 있습니다. `rdc machine status <machine> --repositories`는 머신의 리포지토리를 나열합니다. |
-| 암호화 | 모든 리포지토리에 LUKS2 암호화. 원격 작업은 SSH로 실행됩니다. 구성 저장소는 클라이언트에서 암호화됩니다. |
+| 암호화 | 모든 리포지토리는 자체 키로 저장 시 암호화됩니다. 원격 작업은 SSH로 실행됩니다. 구성 저장소는 클라이언트에서 암호화됩니다. |
 | 접근 통제 | SSH 키, IP 바인딩과 팀 범위가 있는 API 토큰, 선택적 2단계 인증. |
 | 백업 | 암호화된 대상으로의 `rdc repo push`와 `rdc repo pull`. `rdc repo admin validate`가 무결성을 검사합니다. [백업 대상](/en/docs/backup-destinations)을 참고하세요. |
 | 로깅과 모니터링 | 감사 로그는 인증, API 토큰, 구성 저장소, 라이선스, 머신 작업을 기록합니다. `rdc machine status`는 머신 상태를 보여 줍니다. |

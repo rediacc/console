@@ -1,6 +1,6 @@
 ---
 title: 타임 트래블 복구
-description: "btrfs 스냅샷을 사용하여 일반 백업이 이미 지나쳐버린 몇 주 전에 삭제된 데이터를 복구합니다."
+description: "일반 백업이 이미 지나쳐 버린 몇 주 전에 삭제된 데이터를 리포지토리 스냅샷에서 복구합니다."
 category: Use Cases
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: resilience
 order: 2
 language: ko
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "c4382bcb5c49ba21"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **다른 곳에서는 데이터를 영원히 잃을 때, 여기서는 시간을 되돌릴 수 있습니다.**

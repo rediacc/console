@@ -8,22 +8,22 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: et
-sourceHash: "5855f1495a5b6d85"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "93eb3b20ceede45c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Varukoopia hetktõmmised
 
-Hetktõmmis lõikab hoidla tõmmise fikseeritud suurusega lahtriteks. Iga lahter on kas auk, mis tähendab, et sinna pole kunagi midagi kirjutatud, või salvestatud võtme all, milleks on selle krüptotekstist SHA-256. Allolevad omadused tulenevad sellest.
+Hetktõmmis on hoidla täielik krüpteeritud ajahetke koopia. Andmeid, mis varukoopiahoidlas juba on, ei laadita kunagi teist korda üles. Allolevad omadused tulenevad sellest.
 
 ## Omadused
 
-- **Maksma läheb ainult muudatus.** Esimene käivitus laeb üles iga kirjutatud lahtri. Hilisemad käivitused loevad ainult muutunud ulatusi ja laadivad üles lahtrid, mida hoidla ei sisalda.
-- **Identsed andmed salvestatakse ühe korra.** Hetktõmmised, mis jagavad lahtrit, jagavad objekti, nagu ka hoidla ja selle [hargnemised](/et/docs/tutorial-forking).
-- **Taastamine ei aeglustu vanusega.** Hetktõmmis lahendub täielikuks lahtriloendiks, mis tuuakse otse. Augud jäävad aukudeks, seega hõre tõmmis taastub hõredana.
+- **Maksma läheb ainult muudatus.** Esimene käivitus laeb üles kõik kirjutatud andmed. Hilisemad käivitused laadivad üles ainult andmed, mis on muutunud ja mida hoidla veel ei sisalda.
+- **Identsed andmed salvestatakse ühe korra.** Hetktõmmised jagavad oma muutmata andmeid, nagu ka hoidla ja selle [hargnemised](/et/docs/tutorial-forking).
+- **Taastamine ei aeglustu vanusega.** Iga hetktõmmis taastub otse, ilma juurdekasvude ahelat läbi mängimata. Ruum, kuhu pole kunagi kirjutatud, jääb tühjaks, seega võtab taastamine ainult nii palju ketast, kui andmed vajavad.
 - **Iga hetktõmmis on iseseisev.** Täielikku varukoopiat ei pea hoidma ja katkine juurdekasv ei muuda hilisemaid kehtetuks.
-- **Kontroll on uuesti räsimine.** Vaata [Kontrollimine ja parandamine](/et/docs/backup-restore-verify).
-- **Katkenud käivitus jätkub.** Juba kohale jõudnud lahtreid ei saadeta uuesti.
+- **Kontroll võrdleb iga salvestatud osa selle kontrollsummaga.** Vaata [Kontrollimine ja parandamine](/et/docs/backup-restore-verify).
+- **Katkenud käivitus jätkub.** Juba kohale jõudnud andmeid ei saadeta uuesti.
 
 ## Käsud
 
@@ -39,7 +39,7 @@ rdc backup snapshot my-app --reseed
 | `--dry-run` | Ainult plaan. Vajab siiski litsentsi ja kontoserverit |
 | `--cold` | Peata konteinerid külmutuse ümber. Vaata [Külmad hetktõmmised](/et/docs/backup-restore-cold). Ei kombineeru valikuga `--dry-run` |
 | `--reseed` | Ära usalda kohalikku ankrut ja lae üles kogu inventar. Maksustab kvooti uuesti |
-| `--accept-identity-change` | Võta tõmmis uueks alusjooneks pärast LUKS-i identiteedi muutust või kahanemist. Ajastatud käivitus ei kanna seda kunagi |
+| `--accept-identity-change` | Võta tõmmis uueks alusjooneks pärast seda, kui hoidla krüpteerimisidentiteet muutub või hoidla kahaneb. Ajastatud käivitus ei kanna seda kunagi |
 | `--bwlimit <rate>` | Üleslaadimise ülempiir, vaikimisi piiramatu |
 | `--read-bwlimit <rate>` | Tõmmise kettalt lugemise ülempiir (vaikimisi `50M`, `0` = piiramatu) |
 | `--parallelism <n>` | Korraga üleslaaditavad tükid (vaikimisi 4) |

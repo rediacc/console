@@ -8,8 +8,8 @@ tags:
 subcategory: foundations
 order: 9
 language: es
-sourceHash: "a05083f327bd078d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "4f917e9649036bb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc agradece los informes de vulnerabilidades de seguridad en sus productos y servicios. Esta política indica qué entra en el alcance, cómo informar y qué puede esperar quien informa. El archivo de contacto legible por máquinas está en `/.well-known/security.txt` (RFC 9116).
@@ -18,7 +18,7 @@ Rediacc agradece los informes de vulnerabilidades de seguridad en sus productos 
 
 Dentro del alcance:
 
-- La CLI `rdc` y el orquestador de máquinas `renet`.
+- La CLI `rdc` y el agente de Rediacc en el servidor.
 - El servidor de cuentas, su portal web y su API.
 - Los sitios web de Rediacc bajo `rediacc.com` y `rediacc.cloud`.
 - Los artefactos de versiones: binarios, imágenes de contenedores e instaladores.

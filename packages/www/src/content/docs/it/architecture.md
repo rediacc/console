@@ -1,6 +1,6 @@
 ---
 title: Architettura
-description: Come funziona Rediacc - la divisione tra rdc e renet, i daemon Docker isolati per repository e dove risiede lo stato
+description: Cosa offre Rediacc a ogni repository - la CLI e l'agente server, un daemon Docker isolato e la cifratura per repository, e dove risiede la configurazione
 category: Concepts
 tags:
   - repositories
@@ -8,34 +8,34 @@ tags:
 subcategory: architecture
 order: 0
 language: it
-sourceHash: "1c3bbab113f92902"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "0b228020d30a317e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Architettura
 
-Rediacc è composto da due strumenti che dialogano via SSH: `rdc` sulla workstation dell'operatore e `renet` su ogni server. Questa pagina spiega come si dividono il lavoro, come vengono isolati i repository e dove risiede la configurazione.
+Rediacc ha due parti che dialogano via SSH: la CLI `rdc` sulla workstation dell'operatore e l'agente Rediacc su ogni server. Questa pagina spiega come si dividono il lavoro, quale isolamento riceve ogni repository e dove risiede la configurazione.
 
 ## Stack completo
 
-Il traffico passa da internet a un reverse proxy e poi ai daemon Docker isolati, ciascuno supportato da storage cifrato.
+Il traffico passa da internet a un reverse proxy e poi ai repository di un server. Ogni repository è un'unità isolata a sé:
 
-![Architettura dello stack completo](/img/arch-full-stack.svg)
+- **Un proprio daemon Docker.** Container, immagini, reti e volumi appartengono a un solo repository.
+- **Un proprio intervallo di rete privato.** Ogni servizio riceve un indirizzo proprio, e i container di repository diversi non possono raggiungersi tra loro.
+- **Una propria chiave di cifratura.** Il repository è cifrato a riposo, e la chiave resta al cliente.
 
-Ogni repository ha il proprio daemon Docker, la propria sottorete di IP loopback (una /26, 64 indirizzi) e il proprio volume BTRFS cifrato con LUKS. Un route server individua i container in esecuzione su tutti i daemon e passa le regole di instradamento a Traefik.
+Il reverse proxy (Traefik) individua i container in esecuzione in tutti i repository e instrada verso di loro il traffico pubblico, senza alcuna configurazione manuale del proxy. Vedi [Networking](/it/docs/networking).
 
 ## Due strumenti
 
-![Architettura a due strumenti](/img/arch-two-tool.svg)
+- **rdc** gira su macOS, Linux o Windows. Legge la configurazione locale, si connette ai server via SSH e guida l'agente Rediacc.
+- **L'agente Rediacc** gira sul server con privilegi di root. Gestisce i repository cifrati, i loro daemon Docker, l'orchestrazione dei servizi e il reverse proxy. `rdc` lo installa e lo mantiene aggiornato.
 
-- **rdc** gira su macOS, Linux o Windows. Legge la configurazione locale, si connette ai server via SSH e invoca renet.
-- **renet** gira sul server con privilegi di root. Gestisce le immagini disco cifrate, i daemon Docker, l'orchestrazione dei servizi e il reverse proxy.
-
-Ogni comando `rdc` diventa una chiamata SSH che esegue renet sul server, quindi non serve collegarsi a mano via SSH. Per una regola pratica su quale strumento usare, vedi [rdc vs renet](/it/docs/rdc-vs-renet). Per un cluster di prova in locale, vedi [VM sperimentali](/it/docs/experimental-vms).
+Ogni comando `rdc` svolge il proprio lavoro via SSH, quindi non serve collegarsi a mano via SSH. Per una regola pratica sulle due parti, vedi [La CLI e l'agente server](/it/docs/rdc-vs-renet). Per un cluster di prova in locale, vedi [VM sperimentali](/it/docs/experimental-vms).
 
 ## L'utente rediacc
 
-`rdc machine setup` crea un utente di sistema `rediacc` (UID 7111, shell `/sbin/nologin`) che possiede i file dei repository ed esegue le funzioni del Rediaccfile. Nessuno accede con questo utente. `rdc` si connette con l'utente SSH configurato (per esempio `deploy`), e renet esegue il lavoro sui repository come `rediacc` tramite `sudo`.
+`rdc machine setup` crea un utente di sistema `rediacc` che possiede i file dei repository ed esegue le funzioni del Rediaccfile. Nessuno accede con questo utente. `rdc` si connette con l'utente SSH configurato (per esempio `deploy`), e il lavoro sui repository viene eseguito come `rediacc`.
 
 1. L'utente SSH deve avere privilegi `sudo`.
 2. Tutti i dati dei repository appartengono a `rediacc`, qualunque sia l'utente SSH che li gestisce.
@@ -43,19 +43,15 @@ Ogni comando `rdc` diventa una chiamata SSH che esegue renet sul server, quindi 
 
 ## Isolamento Docker
 
-Quando un repository viene montato, renet avvia per lui un daemon Docker dedicato, con un proprio socket il cui nome deriva dall'ID di rete del repository:
-
-```
-/var/run/rediacc/net-2816/docker-2816.sock
-```
+Quando un repository si avvia, riceve un daemon Docker dedicato:
 
 - Container di repository diversi non possono vedersi.
 - Ogni repository ha la propria cache di immagini, le proprie reti e i propri volumi.
 - L'eventuale daemon Docker dell'host resta separato.
 
-Alle funzioni del Rediaccfile viene impostato automaticamente `DOCKER_HOST` sul socket giusto. Anche i dati del daemon risiedono all'interno del mount cifrato del repository, quindi sono isolati dall'host e dagli altri repository.
+Le funzioni del Rediaccfile e le shell del repository raggiungono automaticamente il daemon giusto, con `DOCKER_HOST` già impostato. I dati del daemon risiedono all'interno del repository cifrato, quindi sono isolati dall'host e dagli altri repository.
 
-Un agente AI che entra in un repository con `rdc term connect <repo>` ottiene lo stesso isolamento: una sessione `rediacc` senza privilegi, in un proprio mount namespace, limitata a quel solo daemon. Il flusso fork-first aggiunge un fork copy-on-write per ogni attività, così l'agente non tocca mai un repository grand (di produzione). Vedi [Sicurezza degli AI Agent e guardrail](/it/docs/ai-agents-safety).
+Un agente AI che entra in un repository con `rdc term connect <repo>` ottiene lo stesso isolamento: una sessione `rediacc` senza privilegi, confinata a quel repository e al suo unico daemon. Il flusso fork-first dà a ogni attività un proprio fork, così l'agente non tocca mai un repository grand (di produzione). Vedi [Sicurezza degli AI Agent e guardrail](/it/docs/ai-agents-safety).
 
 ## Struttura della configurazione
 
@@ -63,11 +59,11 @@ Tutto lo stato della CLI è un unico file JSON sotto `~/.config/rediacc/`, come 
 
 ## Approfondimenti
 
-- [Storage e cifratura](/it/docs/architecture-storage), repository LUKS, backend di storage e repository Kubernetes
+- [Storage e cifratura](/it/docs/architecture-storage), repository cifrati, backend di storage e repository Kubernetes
 - [Struttura della configurazione](/it/docs/architecture-config), il file di configurazione e come modificarlo
 
 ## Correlati
 
-- [rdc vs renet](/it/docs/rdc-vs-renet)
+- [La CLI e l'agente server](/it/docs/rdc-vs-renet)
 - [Riferimento del server](/it/docs/server-reference)
 - [Modello di sicurezza](/it/docs/security-model)

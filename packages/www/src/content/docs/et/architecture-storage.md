@@ -1,6 +1,6 @@
 ---
 title: Salvestus ja krüptimine
-description: Kuidas hoidlaid LUKS-iga krüptitakse, kaks andmehoidla taustaprogrammi ja Kubernetese hoidlad
+description: Kuidas hoidlad krüptitakse puhkeolekus võtmega, mis jääb kliendi kätte, kaks andmehoidla taustaprogrammi ja Kubernetese hoidlad
 category: Concepts
 tags:
   - repositories
@@ -8,41 +8,39 @@ tags:
 subcategory: architecture
 order: 0.1
 language: et
-sourceHash: "ba59d5b5e6625120"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "907b43574406ecc7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Salvestus ja krüptimine
 
-Hoidlad on LUKS-iga krüptitud kettatõmmised, mida hoitakse masinapõhises andmehoidlas. See leht katab krüptimismudeli, kaks andmehoidla taustaprogrammi ja Kubernetese hoidlad. Üldise disaini kohta vaata [Arhitektuur](/et/docs/architecture).
-
-## LUKS-krüptimine
+Vaikimisi kohalikul taustaprogrammil on iga hoidla puhkeolekus krüptitud oma võtmega ja võti jääb kliendi kätte. Hoidlad asuvad masinapõhises andmehoidlas. See leht katab selle, mida krüptimine kaitseb, kaks andmehoidla taustaprogrammi ja Kubernetese hoidlad. Üldise disaini kohta vaata [Arhitektuur](/et/docs/architecture).
 
 Hoidlaid hoitakse serveri andmehoidlas (vaikimisi `/mnt/rediacc`). Iga hoidla:
 
 1. Omab juhuslikult genereeritud krüptimise salafraasi, mida nimetatakse mandaadiks.
-2. On üks tõmmisefail, `{datastore}/repos/{guid}.img`.
-3. Avatakse ligipääsul käsuga `cryptsetup`.
+2. On krüptitud tervikuna: nii rakenduse andmed kui ka Dockeri kujutised ja köited.
+3. On avatud ainult haagituna ja ainult oma mandaadiga.
 
-Mandaat salvestatakse CLI seadistusse ja **mitte kunagi** serverisse, nii et ilma selleta ei saa andmeid lugeda. Kui automaatkäivitus on lubatud, jääb serverisse teisene võtmefail, et hoidla haakuks alglaadimisel.
+Mandaat salvestatakse CLI seadistusse ja **mitte kunagi** serverisse, nii et ilma selleta ei saa andmeid lugeda, isegi mitte keegi, kellel on serveris juurõigused või koopia selle ketastest. Kui automaatkäivitus on lubatud, jääb serverisse teisene võti, et hoidla haakuks alglaadimisel. Vaata [Automaatkäivitus](/et/docs/services-autostart).
 
 ## Salvestuse taustaprogrammid
 
-Taustaprogramm valitakse üks kord, käsu `datastore init` ajal.
+Taustaprogramm valitakse üks kord, andmehoidla loomisel.
 
-| Taustaprogramm | Kus baidid asuvad | Kuidas hargnemine töötab |
+| Taustaprogramm | Kus andmed asuvad | Hargnemised |
 |---|---|---|
-| **Kohalik** (vaikimisi) | Silmuspõhine BTRFS-failisüsteem masina kettal, sees LUKS-tõmmised | Üks `cp --reflink=always` |
-| **Ceph RBD** | Välise Cephi klastri RBD-tõmmis, peal tavaline BTRFS | RBD hetktõmmis, kaitsmine ja kloonimine |
+| **Kohalik** (vaikimisi) | Andmehoidla masina enda kettal | Valmis sekunditega olenemata suurusest, lisaketta ruumi ainult siis, kui hargnemine muutub |
+| **Ceph RBD** | Tõmmis välises Cephi klastris | Sama ning terve andmehoidla saab korraga hargneda käsuga `rdc datastore fork` |
 
-Mõlemad taustaprogrammid pakuvad sama hoidlamudelit, nii et `repo` käsud, varukoopiad ja hargnemised käituvad identselt. Cephiga ei kasutata LUKS-i andmehoidla kihis ning rentnikupõhise eraldatuse annavad RADOS-i nimeruumid. Kummagi taustaprogrammi lähtestamise kohta vaata [Masina ülesseadmine](/et/docs/setup) ja andmehoidla käskude kohta [Serveri viide](/et/docs/server-reference).
+Mõlemad taustaprogrammid pakuvad sama hoidlamudelit, nii et `repo` käsud, varukoopiad ja hargnemised käituvad identselt. Cephiga on rentnikud Cephi klastri sees üksteisest eraldatud ning hoidlatel pole hoidlapõhist krüptimist: krüptimine puhkeolekus on see, mida Cephi klaster pakub. Kummagi taustaprogrammi lähtestamise kohta vaata [Masina ülesseadmine](/et/docs/setup) ja andmehoidla käskude kohta [Serveri viide](/et/docs/server-reference).
 
 ## Kubernetese hoidlad
 
 Masin võib majutada ka **klastreid**. Klaster on konteiner ja Kubernetese hoidla on selle sees olev nimeruum.
 
-- Iga sõlme klastri olek asub kirjutamisel kopeerivas tõmmisefailis, nii et klaster hargneb ja migreerub tõmmiste kogumina.
-- Kubernetese hoidla on nimeruum `<repo>` pluss selle köited. Püsiköited on eraldi kirjutamisel kopeerivad üksused, mis hoiab hoidlapõhised hargnemised sõltumatud.
+- Klaster koos oma oleku ja andmetega hargneb ja migreerub ühe üksusena.
+- Kubernetese hoidla on nimeruum `<repo>` pluss selle köited. Iga hoidla püsiköited hargnevad teistest sõltumatult.
 - `KUBECONFIG` süstitakse samamoodi nagu `DOCKER_HOST` Dockeri hoidlate puhul.
 
 `rdc cluster fork` kloonib terve klastri koos andmetega ja `rdc cluster migrate` viib selle lühikese ümberlülitusega teise masinasse või andmekeskusesse. Mudeli, käskude ja mõõdetud ümberlülitusaegade kohta vaata [Kubernetes](/et/docs/kubernetes).

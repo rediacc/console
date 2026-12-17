@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: zh
-sourceHash: "c7b3e95c9ebc0cb7"
-sourceCommit: "86ef0311574be59789d2ede486ca99270fa26282"
+sourceHash: "35bae2a95c1a320b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 敏感更改遵循 `passwd(1)` 规则：要更改密钥，必须证明知道当前的值。人和代理走同一道关卡，没有键盘绕过的办法。读取时密钥也会被脱敏，因此代理可以跟踪某个值，却看不到它。
@@ -57,7 +57,7 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 
 ## Rediacc 不隔离的内容
 
-分叉是父仓库磁盘的写时复制克隆。分叉中的代码、数据和 `.env` 文件与父仓库完全相同。因此，仓库内第三方服务的长期凭证（支付密钥、云访问密钥）可以被在分叉中工作的代理读取，而第三方服务无法区分分叉和生产环境。
+分叉一开始就是父仓库的精确副本。分叉中的代码、数据和 `.env` 文件与父仓库完全相同。因此，仓库内第三方服务的长期凭证（支付密钥、云访问密钥）可以被在分叉中工作的代理读取，而第三方服务无法区分分叉和生产环境。
 
 | 边界 | 责任方 |
 |---|---|

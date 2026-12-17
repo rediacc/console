@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: fr
-sourceHash: "bd6cf5ea3812b5fc"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f3e9734bfa9047cf"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Exploitation du Hub
@@ -50,7 +50,7 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-Pour l'exécuter chaque jour, planifiez la commande avec un minuteur systemd (`OnCalendar=daily`, `Persistent=true`) dont le service exécute la seconde commande.
+Pour l'exécuter chaque jour, planifiez la seconde commande avec le planificateur de l'hôte, par exemple cron.
 
 ## Arrêter l'environnement d'un utilisateur
 

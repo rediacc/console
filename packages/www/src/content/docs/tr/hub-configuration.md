@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: tr
-sourceHash: "04a64f2a1b7f01d3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "9f048aa92252b14f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub Yapılandırması
@@ -39,7 +39,7 @@ Her önek ayrıca Hub bağlantı noktasına işaret eden bir Traefik yönlendiri
 | `rediacc.hub.shm_size` | Bayt cinsinden paylaşılan bellek | 1 GB |
 | `rediacc.hub.docker` | `per-user`, her kullanıcıya özel bir Docker daemon'u verir | yok |
 
-Komut, konteynerin loopback IP'si için `__SERVICE_IP__` (veya `${SERVICE_IP}`) kullanabilir. `__` biçimi, compose tarafından erken genişletmeyi önler.
+Komut, konteynerin kendi adresi için `__SERVICE_IP__` (veya `${SERVICE_IP}`) kullanabilir. `__` biçimi, compose tarafından erken genişletmeyi önler.
 
 ## Kullanıcı başına Docker
 

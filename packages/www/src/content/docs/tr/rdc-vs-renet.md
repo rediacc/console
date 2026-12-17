@@ -1,6 +1,6 @@
 ---
-title: "rdc vs renet"
-description: "rdc ne zaman, renet ne zaman kullanılır."
+title: "CLI ve sunucu ajanı"
+description: "İş istasyonunda ne çalışır, sunucuda ne çalışır ve günlük işler için neden yalnızca rdc yeterlidir."
 category: "Concepts"
 tags:
   - cli
@@ -8,36 +8,38 @@ tags:
 subcategory: architecture
 order: 1
 language: tr
-sourceHash: "ac6dd16161829495"
-sourceCommit: "ff9c470edf8760f63f12baf681c04db51a0c202f"
+sourceHash: "4e82ae560a28f94a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
-# rdc vs renet
+# CLI ve sunucu ajanı
 
-Rediacc iki ikili dosyası ile gelir. İki iş, iki yer. Hangisini ne zaman kullanacağınız aşağıda açıklanmıştır.
+Rediacc iki parçadan oluşur. `rdc` CLI iş istasyonunda, Rediacc ajanı ise her sunucuda çalışır. Elle kurulan tek parça `rdc`'dir. Her görev `rdc` üzerinden başlatılır.
 
-| | rdc | renet |
+| | rdc | Rediacc ajanı |
 |---|-----|-------|
-| **Çalıştığı yer** | İş istasyonunuz | Uzak sunucu |
-| **Bağlantı şekli** | SSH | Root yetkileriyle yerel olarak çalışır |
-| **Kullanan** | Herkes | Yalnızca ileri düzey hata ayıklama |
-| **Kurulum** | Siz kurarsınız | `rdc` otomatik olarak kurar |
+| **Çalıştığı yer** | İş istasyonu | Her sunucu |
+| **Bağlantı şekli** | SSH | İşleri `rdc`'den alır |
+| **Kullanan** | Herkes | `rdc` tarafından yönetilir, elle işletilecek bir şey yoktur |
+| **Kurulum** | Elle kurulur | `rdc` tarafından kurulur ve güncel tutulur |
 
-> Günlük işler için `rdc` kullanın. `renet`'e doğrudan ihtiyaç duymanız nadirdir.
+> Günlük işlerin tamamı `rdc` içinde yapılır.
 
 ## Birlikte Nasıl Çalışırlar
 
-İş istasyonunuzda `rdc` çalıştırırsınız. Sunucunuza SSH bağlantısı açar ve eşleşen `renet` komutunu orada çalıştırır. Tek komut, tek yer:
+Her `rdc` komutu işin tamamını iş istasyonundan yürütür:
 
-1. Yerel yapılandırmanızı okur (`~/.config/rediacc/rediacc.json`)
+1. Yerel yapılandırmayı okur (`~/.config/rediacc/rediacc.json`)
 2. Sunucuya SSH üzerinden bağlanır
-3. Gerekirse `renet` ikili dosyasını günceller
-4. Sunucuda eşleşen `renet` işlemini çalıştırır
-5. Sonucu terminalinize döndürür
+3. Daha yeni bir sürüm gerekiyorsa sunucudaki Rediacc ajanını günceller
+4. İşlemi sunucuda çalıştırır
+5. Sonucu terminale döndürür
+
+İş akışında elle açılan bir SSH oturumu ya da sunucu tarafında bir kurulum adımı yoktur.
 
 ## Normal İşler İçin `rdc` Kullanın
 
-Tüm yaygın görevler iş istasyonunuzdaki `rdc` üzerinden gerçekleştirilir:
+Tüm yaygın görevler iş istasyonundaki `rdc` üzerinden yürütülür:
 
 ```bash
 # Yeni bir sunucu kur
@@ -54,21 +56,13 @@ rdc repo down my-app
 rdc machine health server-1
 ```
 
-Tam bir yol haritası için [Hızlı Başlangıç](/tr/docs/quick-start) sayfasına bakın.
+Adım adım tam bir anlatım için [Hızlı Başlangıç](/tr/docs/quick-start) sayfasına bakın.
 
-## Sunucu Tarafı Hata Ayıklama İçin `renet` Kullanın
-
-`renet`'e doğrudan yalnızca sunucuya SSH ile bağlandığınızda ihtiyaç duyarsınız:
-
-- `rdc` bağlanamadığında acil durum hata ayıklama
-- `rdc` üzerinden erişilemeyen sistem iç bilgilerini kontrol etme
-- Düşük seviye kurtarma işlemleri
-
-Tüm `renet` komutları root yetkisi (`sudo`) gerektirir. `rdc` `renet` alt komutlarının tamamını sarmalamaz; ele alınmayan herhangi bir şey için SSH ile bağlanın ve doğrudan `renet` çağırın. Tüm `renet` komutlarının listesi için [Sunucu Referansı](/tr/docs/server-reference) sayfasına bakın.
+Bir sunucuda etkileşimli kabuk için `rdc term connect server-1` komutu bir kabuk açar. İş istasyonu bağlanamadığında acil kurtarma gibi doğrudan sunucu üzerinde çalışmaya yönelik küçük bir komut kümesi [Sunucu Referansı](/tr/docs/server-reference) sayfasında listelenmiştir. Bu komutlar root yetkisi (`sudo`) gerektirir.
 
 ## Deneysel: `rdc ops` (Yerel VM'ler)
 
-`rdc ops`, iş istasyonunuzdaki yerel VM kümelerini yönetmek için `renet ops`'u sarar:
+`rdc ops`, iş istasyonunda yerel bir VM kümesini yönetir:
 
 ```bash
 rdc ops setup              # Ön koşulları kur (KVM veya QEMU)
@@ -81,10 +75,10 @@ rdc ops down               # Kümeyi yok et
 
 > Yerel adaptör üzerinden çalışır.
 
-Bu komutlar `renet`'i yerel olarak çalıştırır (SSH üzerinden değil). Tam belgeler için [Deneysel VM'ler](/tr/docs/experimental-vms) sayfasına bakın.
+Bu komutlar SSH üzerinden değil, yerel olarak çalışır. Tam belgeler için [Deneysel VM'ler](/tr/docs/experimental-vms) sayfasına bakın.
 
 ## Rediaccfile Notu
 
-Bir `Rediaccfile` içinde `renet compose -- ...` göreceksiniz. Endişelenmeyin. Rediaccfile fonksiyonları sunucuda çalışır; `renet` zaten orada kurulu.
+Bir `Rediaccfile`, servislerini `renet compose -- ...` ile başlatır ve durdurur. Rediaccfile fonksiyonları, komutun zaten kurulu olduğu sunucuda çalışır; böylece aynı dosya her makinede çalışır.
 
-İş istasyonunuzdan iş yüklerini `rdc repo up` ve `rdc repo down` ile başlatın ve durdurun.
+İş istasyonundan iş yüklerini `rdc repo up` ve `rdc repo down` ile başlatın ve durdurun.

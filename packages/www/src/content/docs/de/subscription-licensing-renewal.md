@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: de
-sourceHash: "035179eb3f99ad57"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "211091fb9ee3fb61"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Lizenzerneuerung auf Maschinen
@@ -19,7 +19,7 @@ Geplante Backups laufen ohne Aufsicht und brauchen eine Lizenz, die nicht abgela
 
 Jede Lizenz hält die Adresse des Account-Servers fest, der sie signiert hat. Die Maschine legt diesem Server ihre installierte Lizenz vor, der seine eigene Signatur verifiziert und eine frische Lizenz mit neuer Gültigkeit zurückgibt. Die Maschine installiert sie und validiert sie erneut. Eine Maschine, die zwei Account-Server bedient, erneuert gegenüber jedem. Die Erneuerung bindet die Lizenz nach einer VM-Migration auch wieder an die Maschine.
 
-Jedes geplante Backup versucht zuerst eine Erneuerung. Der Versuch erfolgt nach bestem Bemühen, sodass eine Ablehnung, ein Netzwerkproblem oder ein älterer Renet Agent das Backup selbst nie verhindert. Die Erneuerung lässt sich auch von Hand auf der Maschine ausführen:
+Jedes geplante Backup versucht zuerst eine Erneuerung. Der Versuch erfolgt nach bestem Bemühen, sodass eine Ablehnung, ein Netzwerkproblem oder ein älterer Rediacc-Agent das Backup selbst nie verhindert. Die Erneuerung lässt sich auch von Hand auf der Maschine ausführen:
 
 ```bash
 sudo renet license renew

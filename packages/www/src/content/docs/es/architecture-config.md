@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: es
-sourceHash: "5c4d7f034ce56b0a"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "8a92796f860b2bb5"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Estructura de la configuración
@@ -24,7 +24,7 @@ Cada configuración es un archivo JSON en `~/.config/rediacc/`. El predeterminad
   "credentials": { "ssh": { "privateKey": "...", "publicKey": "...", "knownHosts": "..." } },
   "resources": {
     "machines": { "prod-1": { "ip": "203.0.113.50", "user": "deploy", "port": 22 } },
-    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "...", "networkId": 2816 } }
+    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "..." } }
   },
   "encryption": { "mode": "plaintext" }
 }
@@ -38,7 +38,7 @@ Cada configuración es un archivo JSON en `~/.config/rediacc/`. El predeterminad
 | `defaults` | Valores predeterminados no sensibles, como `machine`, `language` y `universalUser` |
 | `credentials` | El par de claves SSH y los hosts conocidos, y el token de la API de DNS |
 | `resources.machines` | Los datos de conexión SSH de cada máquina |
-| `resources.repositories` | El GUID, la credencial de cifrado y el ID de red de cada repositorio |
+| `resources.repositories` | El GUID y la credencial de cifrado de cada repositorio |
 | `resources.backupStrategies` | Programación, modo, retención y destinos |
 | `infra` | Ajustes de certificados y DNS |
 | `encryption.mode` | `plaintext` (predeterminado) o `master-password` |

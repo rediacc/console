@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: ja
-sourceHash: "597336008fbf0cf9"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "155c44d3026e15c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetesクラスター
@@ -29,7 +29,7 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
    プールの指定は、`name:role:count[:size]`の形式です。ロールは、`ceph`、`k8s-server`、`k8s-agent`、`hyperconverged`です。hyperconvergedのノードは、ストレージとKubernetesを一緒に実行します。両者がメモリを奪い合うため、明示的にオプトインする必要があります。
 
-2. マシンをプロビジョニングし、それぞれにrenetをセットアップして、コンポーネントをインストールします。Cephが先です。
+2. マシンをプロビジョニングし、それぞれにRediaccエージェントをセットアップして、コンポーネントをインストールします。Cephが先です。
 
    ```bash
    rdc cluster create prod

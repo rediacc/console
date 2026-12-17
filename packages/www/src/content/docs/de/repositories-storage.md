@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.1
 language: de
-sourceHash: "f00aa6984e9c35ef"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f0b2e9c3b093913b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Repository-Speicher und Dimensionierung
 
-Die Größe eines Repositorys ist ein Maximum, keine Belegung: Das Image ist eine dünn besetzte Datei, die nur für geschriebene Daten Pool-Platz nutzt. Drei Werkzeuge verwalten sie: Größenänderung für das Maximum, Trim, um freigewordene Blöcke an den Pool zurückzugeben, und eine Größenrichtlinie, die beides automatisch erledigt.
+Die Größe eines Repositorys ist ein Maximum, keine Belegung: Das Repository belegt Datastore-Platz nur für tatsächlich geschriebene Daten. Drei Werkzeuge verwalten sie: Größenänderung für das Maximum, Trim, um freigewordene Blöcke an den Pool zurückzugeben, und eine Größenrichtlinie, die beides automatisch erledigt.
 
 ## Größe ändern
 

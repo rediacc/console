@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: es
-sourceHash: "2544eaea9bc25e0c"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "5e57054e217a547b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Guía de migración
@@ -40,13 +40,13 @@ Las sincronizaciones posteriores que deban coincidir exactamente con el director
 
 ## 3. Corregir la propiedad de los archivos
 
-Los archivos subidos llevan el UID del usuario local. Los repositorios usan un único propietario universal, el UID 7111, de modo que VS Code, las terminales y las herramientas tienen el mismo acceso.
+Los archivos subidos llevan la propiedad del usuario local. Los archivos del repositorio tienen un único propietario común, de modo que VS Code, las terminales y las herramientas tienen el mismo acceso. Este comando lo aplica:
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-Cuando existen contenedores de Docker, el comando detecta sus directorios de datos escribibles y los omite, porque servicios como MariaDB (UID 999) o Nextcloud (UID 33) son propietarios de sus archivos.
+Cuando existen contenedores de Docker, el comando detecta sus directorios de datos escribibles y los omite, porque servicios como MariaDB o Nextcloud son propietarios de sus archivos con sus propios usuarios.
 
 - Ejecútalo después de la subida.
 - Ejecútalo de nuevo tras el primer `repo up` cuando haya que excluir directorios de datos. Antes de que se hayan ejecutado los contenedores, no se excluye nada, y los contenedores recrean sus datos en el primer arranque.
@@ -68,7 +68,7 @@ down() {
 }
 ```
 
-Usa `renet compose --`, nunca `docker compose` ni `sudo docker`. El envoltorio añade la red del host, las direcciones de loopback y el descubrimiento de servicios en los que se apoyan los repositorios, y un `docker compose` a secas se rechaza durante la validación. Además, `sudo` descarta `DOCKER_HOST`, lo que envía los contenedores al daemon del sistema. Los detalles del ciclo de vida están en [Servicios](/es/docs/services).
+Usa `renet compose --`, nunca `docker compose` ni `sudo docker`. El envoltorio añade la red del host, las direcciones por servicio y el descubrimiento de servicios en los que se apoyan los repositorios, y un `docker compose` a secas se rechaza durante la validación. Además, `sudo` descarta `DOCKER_HOST`, lo que envía los contenedores al daemon del sistema. Los detalles del ciclo de vida están en [Servicios](/es/docs/services).
 
 ## 5. Adaptar el archivo compose
 

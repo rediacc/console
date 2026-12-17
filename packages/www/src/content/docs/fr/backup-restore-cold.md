@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: fr
-sourceHash: "5f1a4fc233271bc5"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "d92f7e2248e8f55a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Instantanés à froid
@@ -27,10 +27,10 @@ Pour chaque dépôt sélectionné :
 1. Arrêter ses conteneurs via le hook `down()` du Rediaccfile.
 2. Vider le dépôt sur le disque.
 3. Confirmer que les conteneurs se sont arrêtés.
-4. Prendre un reflink en copie sur écriture de l'image.
+4. Prendre une copie instantanée du dépôt à cet instant précis.
 5. Redémarrer les conteneurs.
 
-Le téléversement ne commence qu'une fois tous les dépôts remis en service. L'interruption correspond à l'arrêt et au redémarrage, et elle ne croît pas avec la taille du dépôt, car un reflink ne touche que les métadonnées. Un dépôt sans conteneur en cours d'exécution est capturé sans interruption.
+Le téléversement ne commence qu'une fois tous les dépôts remis en service. L'interruption correspond à l'arrêt et au redémarrage, et elle ne croît pas avec la taille du dépôt, car la copie prend le même instant quelle que soit la taille. Un dépôt sans conteneur en cours d'exécution est capturé sans interruption.
 
 Arrêt et redémarrage typiques par dépôt : 5 à 15 s pour un petit, 20 à 45 s pour une application web avec cache, 60 à 120 s pour une base de données avec files et messagerie. Les dépôts redémarrent simultanément, la durée réelle de l'exécution dépend donc de l'hôte.
 

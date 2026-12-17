@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 6
 language: es
-sourceHash: "587c6fcd155b0c18"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "ada48290802138bd"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 PCI DSS v4.0.1 se aplica a toda organización que almacene, trate o transmita datos de titulares de tarjetas. Referencia: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/).
@@ -22,7 +22,7 @@ Rediacc es una herramienta de infraestructura y no es un servicio certificado PC
 |-------------|--------------------|
 | Req. 1, controles de seguridad de red | Cada repositorio se ejecuta en su propio daemon de Docker y su propia red, y los contenedores de repositorios distintos no se comunican. |
 | Req. 2, configuraciones seguras | Los hooks del ciclo de vida del Rediaccfile hacen reproducible la configuración. Las credenciales de cifrado las genera el operador. |
-| Req. 3, proteger los datos de cuenta almacenados | Cifrado LUKS2 en cada volumen de repositorio. |
+| Req. 3, proteger los datos de cuenta almacenados | Cada repositorio está cifrado en reposo con su propia clave. |
 | Req. 4, proteger los datos en tránsito | Las operaciones remotas se ejecutan por SSH, y las copias de seguridad transfieren volúmenes cifrados. |
 | Req. 6, desarrollo seguro | Un fork ofrece un entorno de prueba sin conexión con producción. Un fork sigue conteniendo datos de producción, así que sanéalo o trátalo como incluido en el alcance. |
 | Req. 7, restringir el acceso | El acceso a un repositorio no concede acceso a otro. Autenticación con claves SSH. |

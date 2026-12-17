@@ -7,13 +7,13 @@ tags:
 subcategory: account
 order: 7
 language: tr
-sourceHash: "a4e208d74742c94e"
-sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
+sourceHash: "f148c0aa78b2e628"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Abonelik ve Lisanslama
 
-Lisanslama, bir aboneliğin kaç makineyi kapsadığına ve bir deponun oluşturulup oluşturulamayacağına, yeniden boyutlandırılıp boyutlandırılamayacağına veya yedeklenip yedeklenemeyeceğine karar verir. Üç parça iş birliği yapar. Hesap sunucusu lisansları imzalar ve kullanımı izler. İş istasyonundaki `rdc` lisansları ister ve SSH üzerinden makinelere kurar. Her makinedeki Renet Agent, kurulu lisansı hesap sunucusunu çağırmadan yerelde doğrular.
+Lisanslama, bir aboneliğin kaç makineyi kapsadığına ve bir deponun oluşturulup oluşturulamayacağına, yeniden boyutlandırılıp boyutlandırılamayacağına veya yedeklenip yedeklenemeyeceğine karar verir. Üç parça iş birliği yapar. Hesap sunucusu lisansları imzalar ve kullanımı izler. İş istasyonundaki `rdc` lisansları ister ve SSH üzerinden makinelere kurar. Her makinedeki Rediacc ajanı, kurulu lisansı hesap sunucusunu çağırmadan yerelde doğrular.
 
 ## İki tür limit
 
@@ -43,7 +43,7 @@ Lisans bulamayan ilk lisanslı işlem, etkileşimli bir terminalde bir yetkilend
 printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
-Ortamda `REDIACC_TOKEN` ve `REDIACC_ACCOUNT_SERVER` ayarlamak da çalışır. Token'ı otomasyonun ihtiyaç duyduğu işlemlerle kapsamlandırın. İş istasyonu ve sunucu ayrımı için bkz. [rdc vs renet](/en/docs/rdc-vs-renet).
+Ortamda `REDIACC_TOKEN` ve `REDIACC_ACCOUNT_SERVER` ayarlamak da çalışır. Token'ı otomasyonun ihtiyaç duyduğu işlemlerle kapsamlandırın. İş istasyonu ve sunucu ayrımı için bkz. [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet).
 
 ## Deneme ve Ücretsiz plan geri dönüşü
 

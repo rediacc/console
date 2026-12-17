@@ -1,6 +1,6 @@
 ---
 title: "Branches à la manière de Git"
-description: "Traitez les forks en copie sur écriture comme des commits git : figez un fork en commit immuable, nommez des branches, récupérez des commits dans des forks inscriptibles et parcourez l'historique."
+description: "Traitez les forks comme des commits git : figez un fork en commit immuable, nommez des branches, récupérez des commits dans des forks inscriptibles et parcourez l'historique."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 41
 language: fr
-sourceHash: "86a575ff11f050a7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "d2c791b3a7fdba66"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Branches à la manière de Git
 
-Rediacc transforme les forks en copie sur écriture en un historique à la manière de Git. Un **commit** est un fork figé, stable octet pour octet, qui refuse de se monter. Une **branche** est un nom qui pointe vers un commit. `rdc repo checkout` transforme de nouveau un commit en fork inscriptible, et `rdc repo merge` combine deux lignes d'historique.
+Rediacc transforme les forks instantanés en un historique à la manière de Git. Un **commit** est un fork figé, stable octet pour octet, qui refuse de se monter. Une **branche** est un nom qui pointe vers un commit. `rdc repo checkout` transforme de nouveau un commit en fork inscriptible, et `rdc repo merge` combine deux lignes d'historique.
 
 La machine détient les commits. La configuration locale de la CLI détient les noms de branches, `HEAD` et le reflog, ce qui est la même répartition que celle de git entre les objets et les références.
 

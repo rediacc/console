@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: et
-sourceHash: "f24e2b569b9dca07"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1f2b8700cb4fa251"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Litsentsiahelad ja delegeerimine
@@ -20,7 +20,7 @@ Iga litsents, mille kontoserver välja annab, salvestatakse ainult lisamise pear
 
 - **Vahelejäetud või ümberjärjestatud kirjed.** Järjenumbrid on tellimuse kohta monotoonsed.
 - **Muudetud ajalugu.** Iga kirje seotakse kõigi eelnevatega, seega muudab mineviku litsentsi muutmine kehtetuks kõik järgnevad.
-- **Serveri tagasipööramine.** Renet Agent jätab meelde kõrgeima järjenumbri, mida ta on iga hoidla kohta näinud, seega lükatakse server, mis läheb ajas tagasi, tagasi.
+- **Serveri tagasipööramine.** Iga serveri Rediacci agent jätab meelde kõrgeima järjenumbri, mida ta on iga hoidla kohta näinud, seega lükatakse server, mis läheb ajas tagasi, tagasi.
 
 Masin lükkab tagasi litsentsi, mis ebaõnnestub mis tahes kontrollil, ja teatab põhjuse. Juba paigaldatud litsentsi uuesti kontrollimine aktsepteeritakse, seega hoidlad käivituvad iga kord tavapäraselt.
 
@@ -53,7 +53,7 @@ Uuendusest saab keelduda ühe nende koodidega. Keeldumine jätab paigaldatud lit
 
 ## Delegeerimine kohapealsele
 
-Kohapealne server allkirjastab litsentse oma võtmega, mille volitab ülesvoolu kontoserveri delegeerimissertifikaat. Renet Agent kontrollib mõlemat taset: sertifikaati Rediacci vastu, seejärel litsentsi sertifikaadi vastu. Kohapealne server ei saa allkirjastada väljaspool oma plaanipiire, ei saa ületada sertifikaadis olevat väljastuste koguarvu ega jätkata allkirjastamist pärast kehtivuse lõppu. Igal tellimusel on üks aktiivne sertifikaat ja kliendid haldavad seda portaalis aadressil **/account/delegation-certs**.
+Kohapealne server allkirjastab litsentse oma võtmega, mille volitab ülesvoolu kontoserveri delegeerimissertifikaat. Rediacci agent kontrollib mõlemat taset: sertifikaati Rediacci vastu, seejärel litsentsi sertifikaadi vastu. Kohapealne server ei saa allkirjastada väljaspool oma plaanipiire, ei saa ületada sertifikaadis olevat väljastuste koguarvu ega jätkata allkirjastamist pärast kehtivuse lõppu. Igal tellimusel on üks aktiivne sertifikaat ja kliendid haldavad seda portaalis aadressil **/account/delegation-certs**.
 
 Kehtivus, plaani vaikeväärtused, ühe aktiivse jõustamine ja portaali töövoog on lehel [Delegeerimissertifikaadid](/et/docs/license-chain-delegation). Võrguühenduseta uuendus, hargnemise tuvastamine ja auditid on lehel [Õhkvaakumiga uuendamine ja audit](/et/docs/license-chain-air-gapped).
 

@@ -1,6 +1,6 @@
 ---
 title: "rdc repo diff"
-description: "Näita git-laadset failitaseme erinevust kahe kirjutamisel kopeeriva hargnenud hoidla vahel ilma mõlemat puud käsitsi haakimata või läbi käimata."
+description: "Näita git-laadset failitaseme erinevust kahe hargnenud hoidla vahel ilma mõlemat puud käsitsi haakimata või läbi käimata."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 40
 language: et
-sourceHash: "e9e14218b4e35ca9"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "32fe1604fed68367"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # rdc repo diff
 
-`rdc repo diff` loetleb failid, mis kahe seotud hoidla vahel muutusid: hargnemine ja selle lähtehoidla või mis tahes kaks hoidlat, mis jagavad kirjutamisel kopeerivat eellast. Käsk on ainult lugemiseks. See töötab masinas ja selle hind järgib muutunud plokkide arvu, mitte hoidla suurust, seega võtavad 1 GB ja 100 GB hoidla samade muudatustega sama aja.
+`rdc repo diff` loetleb failid, mis kahe seotud hoidla vahel muutusid: hargnemine ja selle lähtehoidla või mis tahes kaks hoidlat, mis on hargnenud ühisest eellasest. Käsk on ainult lugemiseks. See töötab masinas ja selle hind järgib muutunud andmete hulka, mitte hoidla suurust, seega võtavad 1 GB ja 100 GB hoidla samade muudatustega sama aja.
 
 ## Millal kasutada
 
@@ -22,7 +22,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 - Pärast taastamist kinnita, et oodatud failide hulk tuli tagasi ja midagi muud ei triivinud.
 - Uuri pikaealise hargnemise kogunenud lahknemist.
 
-Mõlemal poolel peab olema ühine kirjutamisel kopeeriv eellane, seega ei saa seostamata hoidlaid võrrelda.
+Mõlemal poolel peab olema ühine hargnemise eellane, seega ei saa seostamata hoidlaid võrrelda.
 
 ## Erinevuse käivitamine
 

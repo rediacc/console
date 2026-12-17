@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: ru
-sourceHash: "3b26f09feb9baf44"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "83a0f5673162c5db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,7 +48,7 @@ echo "Hello from production" > index.html
 
 ![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)
 
-Всё дело в btrfs reflinks. При форке создаётся новое дерево файловой системы, указывающее на те же блоки данных, что и родитель. При форке данные не копируются. Всё это просто метаданные, поэтому размер родителя никогда не влияет на скорость форка.
+Форк не копирует неизменённые данные родителя, а разделяет их с ним, поэтому размер родителя никогда не влияет на скорость форка. Дополнительный диск форк занимает только по мере изменений.
 
 ![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)
 
@@ -58,7 +58,7 @@ echo "Hello from production" > index.html
 
 ![Many mirrors, one sun: shared base, your changes are yours](/img/tutorials/tutorial-forking/slide-4.svg)
 
-Думайте о родительском репозитории как о неподвижном источнике. Ваш форк представляет собой copy-on-write-представление этого источника. Запишите что-то в форк, и эти записи останутся в форке. Родитель не меняется, сколько бы форков ни указывало на него.
+Думайте о родительском репозитории как о неподвижном источнике. Ваш форк начинается как идентичное представление этого источника. Запишите что-то в форк, и эти записи останутся в форке. Родитель не меняется, сколько бы форков ни указывало на него.
 
 > Солнце не удержать, но можно удержать его отражение в зеркале.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: et
-sourceHash: "ea7c5ac14cd22d12"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "b908cd695dff320c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 ISO/IEC 27001:2022 on infoturbe juhtimissüsteemide (ISMS) rahvusvaheline standard. Viide: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -23,7 +23,7 @@ Rediacc on üks ISMS-i tehniliste kontrollide komponent. See ei kata kõiki kont
 | Kontrolli teema | Rediacci võimekus |
 |---------------|--------------------|
 | Varade inventar | Igal hoidlal on unikaalne GUID. `rdc machine status <machine> --repositories` loetleb masina hoidlad. |
-| Krüptograafia | LUKS2 krüptimine igal hoidlal. Kaugtoimingud töötavad SSH kaudu. Konfiguratsioonisalv on kliendis krüptitud. |
+| Krüptograafia | Iga hoidla on puhkeolekus krüptitud oma võtmega. Kaugtoimingud töötavad SSH kaudu. Konfiguratsioonisalv on kliendis krüptitud. |
 | Ligipääsukontroll | SSH-võtmed, IP-ga seotud ja meeskonnale ulatatud API tokenid, valikuline kaheastmeline autentimine. |
 | Varundamine | `rdc repo push` ja `rdc repo pull` krüptitud sihtkohtadesse. `rdc repo admin validate` kontrollib terviklikkust. Vaata [Varunduse sihtkohad](/et/docs/backup-destinations). |
 | Logimine ja jälgimine | Auditilogi salvestab autentimise, API tokenid, konfiguratsioonisalve, litsentsimise ja masinatoimingud. `rdc machine status` näitab masina tervist. |

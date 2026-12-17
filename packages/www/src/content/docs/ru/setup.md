@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: ru
-sourceHash: "e48efb31c3dc2ea7"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "cf6f7b06bc6e5393"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Настройка машины
@@ -24,7 +24,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-`--renet-path <path>` переопределяет, где лежит бинарный файл renet на удалённых машинах. Чтобы позже сменить ключ, выполните `rdc config ssh set --key <path>`.
+`--renet-path <path>` переопределяет, где лежит агент Rediacc на удалённых машинах. Чтобы позже сменить ключ, выполните `rdc config ssh set --key <path>`.
 
 ## Добавление машины
 
@@ -46,7 +46,7 @@ rdc machine add server-1 --ip 203.0.113.50 --user deploy
 rdc machine setup server-1
 ```
 
-Команда устанавливает подходящий бинарный файл renet, Docker, containerd и cryptsetup, создаёт системного пользователя `rediacc` и готовит хранилище данных для зашифрованных репозиториев. Её безопасно запускать повторно.
+Команда устанавливает подходящий агент Rediacc, Docker, containerd и средства шифрования дисков, создаёт системного пользователя `rediacc` и готовит хранилище данных для зашифрованных репозиториев. Её безопасно запускать повторно.
 
 | Параметр | Описание |
 |--------|-------------|

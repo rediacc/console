@@ -7,13 +7,13 @@ tags:
 subcategory: operations
 order: 10
 language: ko
-sourceHash: "e8f2e2b0fc640f84"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "50e1db9d09ff69e3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 문제 해결
 
-대부분의 문제는 몇 군데에서 나타납니다. SSH 연결, 머신 설정, 리포지토리의 서비스, 또는 Docker 데몬입니다. CLI, renet, Docker, 활성 구성을 점검하고 `0`, `1`(경고), `2`(오류)로 종료하는 `rdc doctor`부터 시작하세요.
+대부분의 문제는 몇 군데에서 나타납니다. SSH 연결, 머신 설정, 리포지토리의 서비스, 또는 Docker 데몬입니다. CLI, Rediacc 에이전트, Docker, 활성 구성을 점검하고 `0`, `1`(경고), `2`(오류)로 종료하는 `rdc doctor`부터 시작하세요.
 
 ## SSH 연결 실패
 
@@ -36,13 +36,13 @@ rdc machine scan-keys server-1
 - 서버에 여유 디스크 공간이 필요합니다.
 - 자세한 출력을 보려면 `--debug`로 다시 실행하세요: `rdc machine setup server-1 --debug`.
 
-배포판별 원인(SELinux, AppArmor, 패키지 관리자, 누락된 btrfs 모듈)은 [문제 해결: 배포판](/en/docs/troubleshooting-distributions)에 있습니다.
+배포판별 원인(SELinux, AppArmor, 패키지 관리자, 누락된 커널 모듈)은 [문제 해결: 배포판](/en/docs/troubleshooting-distributions)에 있습니다.
 
 ## 리포지토리 생성 실패
 
 - 머신 설정이 끝나서 데이터스토어가 있는지 확인하세요.
 - 여유 디스크 공간을 확인하세요.
-- renet이 없다면 설정을 다시 실행해 설치하세요.
+- Rediacc 에이전트가 없다면 설정을 다시 실행해 설치하세요.
 
 ## 서비스가 시작되지 않음
 
@@ -63,11 +63,11 @@ rdc machine status server-1 --containers
 
 ## Docker 문제
 
-리포지토리가 아니라 호스트의 Docker에 있는 컨테이너, `docker run` 안의 네트워크 없음, renet 업그레이드 후 실패하는 데몬은 [문제 해결: Docker](/en/docs/troubleshooting-docker)에서 다룹니다.
+리포지토리가 아니라 호스트의 Docker에 있는 컨테이너, `docker run` 안의 네트워크 없음, Rediacc 에이전트 업그레이드 후 실패하는 데몬은 [문제 해결: Docker](/en/docs/troubleshooting-docker)에서 다룹니다.
 
 ## VS Code 권한 오류
 
-`rdc vscode connect`에서 `scp: ... Permission denied` 같은 오류는 이전 renet 버전의 세션이 남긴 파일 때문에 생깁니다. 현재 버전은 연결할 때 소유권을 바로잡습니다. 오류가 계속되면 위와 같이 리포지토리 데몬을 재시작하고 다시 연결하세요.
+`rdc vscode connect`에서 `scp: ... Permission denied` 같은 오류는 이전 Rediacc 에이전트 버전의 세션이 남긴 파일 때문에 생깁니다. 현재 버전은 연결할 때 소유권을 바로잡습니다. 오류가 계속되면 위와 같이 리포지토리 데몬을 재시작하고 다시 연결하세요.
 
 ## 터미널이 열리지 않음
 

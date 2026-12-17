@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 7
 language: pt
-sourceHash: "b391ed09ef912ef7"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "368ad40858af1a1b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Muitos países exigem que os dados pessoais sejam guardados e tratados dentro das fronteiras nacionais, ou restringem as transferências para o estrangeiro. Os dados dos repositórios no Rediacc ficam nas máquinas que o cliente escolhe, pelo que colocar essas máquinas na jurisdição exigida mantém esses dados lá. Os forks são feitos na mesma máquina, e os backups vão apenas para os destinos que o cliente configura.
@@ -47,7 +47,7 @@ Cada entrada indica a lei e o tipo de regra a que o autoalojamento responde. Ver
 | Singapura | [PDPA](https://sso.agc.gov.sg/Act/PDPA2012) | Segurança razoável e limites às transferências. |
 | Rússia | [Federal Law 242-FZ](https://pd.rkn.gov.ru/) | Os dados pessoais de cidadãos russos são guardados em servidores na Rússia. |
 
-Para as leis que exigem encriptação ou medidas de segurança, a encriptação LUKS2 em repouso e o isolamento por repositório são as medidas técnicas que o Rediacc oferece.
+Para as leis que exigem encriptação ou medidas de segurança, a encriptação em repouso por repositório e o isolamento por repositório são as medidas técnicas que o Rediacc oferece.
 
 ## Manter os dados dentro da jurisdição
 

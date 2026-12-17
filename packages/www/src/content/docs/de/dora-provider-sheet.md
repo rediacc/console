@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: de
-sourceHash: "a02f38a2317760af"
-sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
+sourceHash: "6c3781a985d93570"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Dieses Datenblatt führt auf, was ein Finanzunternehmen im Anwendungsbereich der [Verordnung (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) üblicherweise über einen IKT-Drittdienstleister in sein Informationsregister übernimmt (Durchführungsverordnung (EU) 2024/2956, Vorlagen B_02.02, B_05.01 und B_05.02). Es beschreibt, was Rediacc heute bereitstellt. Geplante, noch nicht ausgelieferte Punkte sind als geplant gekennzeichnet. Die Einstufung des Dienstes, die Kritikalitätsbewertung und das Register selbst liegen beim Finanzunternehmen. Die Zuordnung zu den Vorschriften steht unter [NIS2 und DORA](/de/docs/legal-nis2-dora).
@@ -33,7 +33,7 @@ Dieses Datenblatt führt auf, was ein Finanzunternehmen im Anwendungsbereich der
 | Dienst | Was es ist | Registertyp des Dienstes |
 |---|---|---|
 | Gehosteter Account-Dienst | Das Account-Portal und die API unter `<region>.rediacc.cloud`: Anmeldung, Organisationen, Abonnements, Lizenzausstellung, verschlüsselte Konfigurationsspeicherung, gehosteter Backup-Speicher und Vorfallprotokolle. | S19, gehosteter Dienst |
-| On-Premise-Software | Die `rdc`-CLI und die Maschinenkomponente `renet`, betrieben vom Finanzunternehmen auf eigenen Maschinen. Repository-Daten bleiben auf diesen Maschinen. | S13 (Softwarelizenz), bei zugekauftem Support zusätzlich S03 (IKT-Projektmanagement und Support) |
+| On-Premise-Software | Die `rdc`-CLI und der Rediacc-Agent auf dem Server, betrieben vom Finanzunternehmen auf eigenen Maschinen. Repository-Daten bleiben auf diesen Maschinen. | S13 (Softwarelizenz), bei zugekauftem Support zusätzlich S03 (IKT-Projektmanagement und Support) |
 
 Welche Zeilen zutreffen, hängt davon ab, was das Finanzunternehmen nutzt. Die Registertypen sind ein Zuordnungsvorschlag. Die endgültige Wahl trifft das Unternehmen nach seinen eigenen Registerregeln.
 

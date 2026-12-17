@@ -51,14 +51,14 @@
       "browse": {
         "atNeedsCredential": "Bu yapılandırmada {{name}} için kayıtlı kimlik bilgisi yok, bu yüzden anlık görüntüleri parça deposundan listelenemiyor.",
         "completed": "{{name}} listelendi",
-        "description": "Bir deponun içerdiği dosyaları listeler. Varsayılan olarak depo imajında yerel, salt okunur bir gezinti yapar: hesap sunucusu da ağ da gerekmez. Şifreli bir depo açılmadan önce bağlanmış olmalı ya da anahtar dosyası dağıtılmış olmalıdır; browse boş liste göstermek yerine bunu söyler. --at <zaman|anlık görüntü> ile bunun yerine, geri yüklemeden, parça deposundaki bir anlık görüntüyle saklanan dosya listesini gösterir.",
+        "description": "Bir deponun içerdiği dosyaları listeler. Varsayılan olarak depo imajında yerel, salt okunur bir gezinti yapar: hesap sunucusu da ağ da gerekmez. Şifreli bir depo açılmadan önce bağlanmış olmalı ya da anahtar dosyası dağıtılmış olmalıdır; browse boş liste göstermek yerine bunu söyler. --at <time|snapshot> ile bunun yerine, geri yüklemeden, bir yedek anlık görüntüsüyle saklanan dosya listesini gösterir.",
         "descriptionShort": "Bir deponun ya da --at ile saklanan bir anlık görüntünün dosyalarını listele",
         "empty": "{{name}} hiç dosya içermiyor.",
         "failed": "{{name}} listelenemedi",
         "fromNeedsAt": "--from, anlık görüntünün okunacağı yedek deposunu belirtir; bu yüzden --at gerekir.",
         "liveMountListing": "{{snapshot}} anlık görüntüsünün listesi, alındığı ana yakın bir zamanda canlı bağlama noktasından okundu; bu yüzden saklanan imajdan biraz farklı olabilir. Geri yükleme, saklanan imajı birebir getirir.",
         "noListing": "{{name}} deposunun {{snapshot}} anlık görüntüsü için kayıtlı dosya listesi yok, bu yüzden gezilemiyor. Dosyalarına bakmak için geri yükleyin.",
-        "optionAt": "Bu zamanda veya öncesinde alınan anlık görüntüyü ya da bu anlık görüntü kimliğini listele (parça deposunu okur)",
+        "optionAt": "Bu zamanda veya öncesinde alınan anlık görüntüyü ya da bu anlık görüntü kimliğini listele (yedek deposunu okur)",
         "optionFrom": "--at ile anlık görüntüyü en iyi sıralanan depo yerine bu yedek deposundan oku",
         "optionDepth": "İnişi N seviyeyle sınırla (sınırsız için 0)",
         "optionLimit": "Döndürülecek maksimum girdi sayısı (sınırsız için 0)",
@@ -115,7 +115,7 @@
         "failed": "{{name}} geri yüklemesi başarısız oldu",
         "optionAnyStream": "--at ile birlikte, başka makinelerin ve bu soyun fork'larının yazdığı anlık görüntüleri de dikkate alır (varsayılan: yalnızca bu depo, kaynak makinesinde)",
         "optionAs": "Geri yüklenen depo için ad (varsayılan: artefakt adı)",
-        "optionAt": "Belirli bir zamana geri yükle: bir anlık görüntü kimliği veya RFC3339 saati (parça depolamadan geri yükleme)",
+        "optionAt": "Belirli bir zamana geri yükle: bir anlık görüntü kimliği veya RFC3339 saati (yedek deposundan geri yükler)",
         "optionDatastore": "Bu adlandırılmış veri deposuna geri yükle (bağlı olduğu makine onu barındırır)",
         "optionFrom": "Anlık görüntüyü bu yedek deposundan oku (varsayılan: doğrulanmış en yeni anlık görüntüye sahip depo; depo hatasında bir sonrakine geçilir)",
         "noSeedNeedsSnapshot": "--no-seed, parça deposundaki bir anlık görüntüden geri yüklemelere uygulanır ve bu deponun hiç anlık görüntüsü yok.",
@@ -123,7 +123,7 @@
         "storeFallback": "Yedek deposu {{failed}} geri yüklemeyi sunamadı; {{next}} deneniyor.",
         "storeRankingUnreadable": "En yeni anlık görüntünün hangi yedek deposunda olduğu okunamadı ({{reason}}); ana depo okunuyor.",
         "storeServed": "Yedek deposu {{store}} üzerinden okundu.",
-        "optionNoSeed": "Yerel çapaları veya depo imajlarını yeniden kullanmak yerine her parçayı depodan getir (deponun okunabildiğini kanıtlar)",
+        "optionNoSeed": "Makinede zaten bulunan verileri yeniden kullanmak yerine tüm verileri yedek deposundan getir (yedek deposunun okunabildiğini kanıtlar)",
         "optionUp": "Aktarımdan sonra geri yüklenen depoyu dağıt",
         "placementExclusive": "Yalnızca bir yerleşim bayrağı geçirin: --machine veya --datastore.",
         "placementRequired": "Nereye geri yükleneceğini belirtin: --machine <m> (docker) veya --datastore <d> (adlandırılmış veri deposu).",
@@ -157,7 +157,7 @@
         "pathNoListingNoPositions": "{{name}} deposunun {{snapshot}} anlık görüntüsündeki listede dosya konumları yok (yol geri yüklemesinden önce alınmış). Yeni bir anlık görüntü alın ya da tüm depoyu rdc backup restore --at ile geri yükleyip yolu kopyalayın.",
         "snapshotIndexUnreadable": "{{name}} için anlık görüntü dizini okunamadı ({{reason}}), bu yüzden geri yükleme makinedeki yapıtı çekiyor. Parça deposundaki bir anlık görüntüyü geri yüklemek için --at verin.",
         "optionAllowUnopenable": "Depo parolası açmasa bile imajı yerleştir (parola değişiminden önceki bir anlık görüntü)",
-        "optionSalvage": "Kayıp veya bozuk parçaları aşıp devam et ve hücrelerini boşluk olarak bırak (--as gerekir)",
+        "optionSalvage": "Kayıp veya bozuk yedek verilerini aşıp devam et ve etkilenen aralıkları boş bırak (--as gerekir)",
         "passphraseNotChecked": "Geri yüklenen imaj deneme amaçlı açılmadı, bu yüzden kilidi açılmayabilir: {{reason}}",
         "passphraseOpened": "Geri yüklenen imaj depo parolasıyla açılıyor.",
         "passphraseRefusedPlaced": "Depo parolası geri yüklenen imajı açmadı: {{reason}}",
@@ -224,8 +224,8 @@
         "optionRepo": "Yalnızca bu deponun yedeğini al (ad veya ad:etiket)"
       },
       "schedule": {
-        "descriptionShort": "Yedekleme zamanlamasını uzak bir makineye dağıtır (systemd zamanlayıcıları)",
-        "description": "Uzak makineye yedekleme zamanlaması dağıt (systemd zamanlayıcıları)",
+        "descriptionShort": "Yedekleme zamanlamasını uzak bir makineye dağıtır",
+        "description": "Uzak bir makineye yedekleme zamanlaması dağıt",
         "optionDryRun": "Dağıtmadan oluşturulan birimleri önizle",
         "optionForce": "Şu anda bir yedekleme çalışıyor olsa bile devam et (yeni birim sonraki tetiklemede uygulanır; çalışan işlem eski birimini korur)",
         "optionResetFailed": "Başarılı dağıtım sonrası etkilenen servislerin failed durumunu temizle (varsayılan kapalı, hata sinyalini korur)",
@@ -233,18 +233,18 @@
         "success": "Yedekleme zamanlaması {{machine}} makinesine dağıtıldı"
       },
       "snapshot": {
-        "descriptionShort": "Parça deposu anlık görüntüsünü yükler: önce tam envanter, sonra yalnızca değişen hücreler",
+        "descriptionShort": "Bir yedek anlık görüntüsü yükler: ilk seferde her şeyi, sonrasında yalnızca değişenleri",
         "bwlimitInvalid": "--bwlimit 100Mbps veya 12.5M gibi bir hız olmalıdır, \"{{value}}\" verildi.",
         "completed": "{{name}} için anlık görüntü kaydedildi",
-        "description": "Parça depolamaya bir anlık görüntü yükle: önce tam envanter, sonra değişen hücreler",
+        "description": "Bir yedek anlık görüntüsü yükle: ilk seferde her şeyi, sonrasında yalnızca değişenleri",
         "failed": "{{name}} için anlık görüntü başarısız oldu",
         "hashParallelismInvalid": "--hash-parallelism 0 ile 16 arasında bir tam sayı olmalıdır (0 = CPU başına bir), \"{{value}}\" verildi.",
         "optionBwlimit": "Yükleme hızı sınırı: saniyede bayt, ondalık birimler (12.5M = 12,5 MB/s), ikili birimler (12Mi) ya da bit (100Mbps). Verilmezse sınır uygulanmaz",
         "optionCold": "Konteynerleri durdurur, dondurur, yeniden başlatır ve ancak ondan sonra yükler. Kısa ama gerçek bir kesinti karşılığında uygulama tutarlı bir anlık görüntü verir; --dry-run ile birlikte kullanılamaz",
         "optionDryRun": "Yalnızca planla: yükleme yapılmaz. Nelerin taşınacağını bildirir",
-        "optionHashParallelism": "Aynı anda karması alınacak hücre sayısı (varsayılan 1; 0 = CPU başına bir, en fazla 16)",
-        "optionParallelism": "Aynı anda yüklenecek parça sayısı (varsayılan 4)",
-        "optionReadBwlimit": "Karma ve hücre okuma hız sınırı: --bwlimit ile aynı birimler; varsayılan 50M, 0 = sınırsız",
+        "optionHashParallelism": "Paralel karma alma işçisi sayısı (varsayılan 1; 0 = CPU başına bir, en fazla 16)",
+        "optionParallelism": "Paralel yükleme sayısı (varsayılan 4)",
+        "optionReadBwlimit": "Anlık görüntü depoyu okurken uygulanan disk okuma sınırı: --bwlimit ile aynı birimler; varsayılan 50M, 0 = sınırsız",
         "optionReseed": "Yerel çıpaya güvenme ve tam envanteri yeniden yükle (her şeyi yeniden yükler ve kotayı yeniden düşer)",
         "parallelismInvalid": "--parallelism pozitif bir tam sayı olmalıdır, \"{{value}}\" verildi.",
         "quotaRefused": "{{name}} için anlık görüntü reddedildi: depolama kotası aşıldı. Eski anlık görüntüleri temizleyin veya kotayı artırın",
@@ -261,7 +261,7 @@
         "cpuLimit": "CPU sınırı: tüm çekirdeklerin %{{percent}} kadarı (CPUQuota={{quota}})",
         "cpuLimitUnenforced": "CPU sınırı: %{{percent}} istendi, bu makinede uygulanmadı",
         "identityChanged": "{{name}}, bu deponun yedeğinin alındığı imaj değil. Değişiklik isteniyorsa --accept-identity-change ile yeniden çalıştırın.",
-        "optionAcceptIdentityChange": "LUKS kimliği değiştiğinde veya imaj küçüldüğünde bu imajı yeni temel kabul et; tam bir anlık görüntü yükler"
+        "optionAcceptIdentityChange": "Şifreleme kimliği değiştiğinde veya imaj küçüldüğünde bu imajı yeni temel kabul et; tam bir anlık görüntü yükler"
       },
       "status": {
         "descriptionShort": "Uzak bir makinedeki yedekleme durumunu ve zamanlayıcı durumunu gösterir",
@@ -311,7 +311,7 @@
           },
           "optionBwlimit": "Saniye başına bayt cinsinden yükleme bant genişliği sınırı, isteğe bağlı K/M/G son ekiyle (ör. \"6M\", \"500K\")",
           "optionCron": "Cron zamanlaması (ör. \"0 * * * *\" saatlik için)",
-          "optionDestination": "Strateji içindeki hedef adı. Bir Rediacc parça depolama hedefi oluşturur",
+          "optionDestination": "Strateji içindeki hedef adı. Bir Rediacc yedek deposu hedefi oluşturur",
           "optionTarget": "Hedefin yazdığı kayıtlı depo kimliği (varsayılan: home). --destination ile birlikte kullanılır",
           "optionReplicateFrom": "Hedefi bir kopya yapar: hesap sunucusu bu depoyu hedefin depo kimliğine kopyalar, bu yüzden makine ona hiçbir şey yüklemez. --destination ve --target ile birlikte kullanılır",
           "replicateFromNeedsDestination": "--replicate-from tek bir hedefin kaynağını belirtir; --destination <name> ekleyin.",
@@ -368,8 +368,8 @@
       },
       "reconcile": {
         "checkSkipped": "Atlanan soy hatları denetlenmedi: {{lineages}}",
-        "descriptionShort": "Bir deponun saklanan bayt defterini deponun gerçekte tuttuğu miktara sıfırlar (hiçbir parçayı silmez)",
-        "description": "Bir deponun depolanan bayt kaydını mağazadaki gerçek duruma getirir (hiçbir parçayı silmez)",
+        "descriptionShort": "Bir deponun saklanan bayt defterini yedek deposunun tuttuğu miktara sıfırlar (yedek verilerini asla silmez)",
+        "description": "Bir deponun saklanan bayt defterini yedek deposunun tuttuğu miktara sıfırla (yedek verilerini asla silmez)",
         "argRepoRef": "Uzlaştırılacak depo (varsayılan: belirtecin kapsamındaki tüm depolar)",
         "optionDryRun": "Kaydı değiştirmeden rakamları göster",
         "optionCheck": "Kayıt mağazadan farklıysa 1 koduyla biten deneme çalıştırması",
@@ -408,12 +408,12 @@
         "throttled": "Bekleyen depolama {{cap}} değişim sınırının üzerinde: saatlikten hızlı bir yedek akışı boşalana kadar reddedilir."
       },
       "verify": {
-        "descriptionShort": "Bir deponun yedek çıpasını parça deposuna karşı doğrular",
+        "descriptionShort": "Bir deponun yedek çıpasını yedek deposuna karşı doğrular",
         "completed": "{{name}} için yedek doğrulandı",
-        "description": "Bir deponun yedek çıpasını parça depolamaya karşı doğrula",
+        "description": "Bir deponun yedek çıpasını yedek deposuna karşı doğrula",
         "failed": "{{name}} için yedek doğrulaması başarısız oldu",
-        "optionDeep": "Örneklemeli kontrol yerine kayıtlı her hücreyi yeniden özetle (tam doğrulama)",
-        "optionStore": "Sunucunun bu deponun saklanan her parçasını yeniden özetlemesini ve eksik ya da bozuk olanları adıyla bildirmesini sağla",
+        "optionDeep": "Örneklemeli kontrol yerine kayıtlı tüm verileri yeniden özetle (tam doğrulama)",
+        "optionStore": "Sunucunun bu deponun saklanan tüm verilerini yeniden özetlemesini ve eksik ya da bozuk her parçayı adıyla bildirmesini sağla",
         "starting": "{{name}} için yedek doğrulanıyor ({{level}})...",
         "storeEmpty": "Depoda {{name}} için hiç parça yok, bu yüzden hiçbir şey doğrulanmadı.",
         "deepStoreExclusive": "--deep makinedeki kopyayı, --store ise saklanan parçaları denetler; ikisini ayrı komutlar olarak çalıştırın.",
@@ -471,7 +471,7 @@
         "storeOfflineNote": "Kopya şifrelidir ve bu işletim sisteminde açılamaz; 'rdc backup upload' ile bir Linux makinesine gönderilebilir."
       },
       "upload": {
-        "description": "'rdc backup download' ile oluşturulmuş yerel bir depo imajını bir makineye gönderir ve yeni bir depo olarak kaydeder. Aktarım kesintiden sonra kaldığı yerden devam eder; makine imajı yerleştirmeden önce sha256 ve LUKS başlığını denetler.",
+        "description": "'rdc backup download' ile oluşturulmuş yerel bir depo imajını bir makineye gönderir ve yeni bir depo olarak kaydeder. Aktarım kesintiden sonra kaldığı yerden devam eder; makine imajı yerleştirmeden önce sha256 değerini ve dosyanın şifreli bir depo imajı olduğunu denetler.",
         "descriptionShort": "İndirilen bir depo imajını makineye gönder",
         "argImage": "Yanında .state.json dosyası bulunan yerel imaj dosyası (<name>.<tag>.img)",
         "optionTo": "İmajı alacak makine",
@@ -486,7 +486,7 @@
         "done": "{{name}}, {{machine}} makinesine {{guid}} olarak yüklendi"
       },
       "purge": {
-        "description": "Bir deponun depolanan tüm yedek anlık görüntülerini parça deposundan tek seferde siler. Deponun kendisi korunur.",
+        "description": "Bir deponun saklanan tüm yedek anlık görüntülerini yedek deposundan tek seferde siler. Deponun kendisi korunur.",
         "descriptionShort": "Bir deponun saklanan tüm yedek anlık görüntülerini sil",
         "notFound": "\"{{name}}\" deposu bu yapılandırmada yok.",
         "forkRefused": "\"{{name}}\" bir fork ve yedek soyunu ana depoyla paylaşıyor; temizlik ana deponun yedeklerini de silerdi. Bunun yerine ana depoyu belirtin.",
@@ -519,8 +519,8 @@
       },
       "repair": {
         "affected": "Bu parçaları içeren anlık görüntüler: {{snapshots}}",
-        "descriptionShort": "Deponun kaybettiği veya yanlış tuttuğu parçaları bu makinenin çıpasından yeniden yükler",
-        "description": "Depoda kaybolan veya yanlış olan parçaları bu makinenin çapasından yeniden yükler",
+        "descriptionShort": "Yedek deposunun kaybettiği veya yanlış tuttuğu yedek verilerini bu makinedeki kopyadan yeniden yükler",
+        "description": "Yedek deposunun kaybettiği veya yanlış tuttuğu yedek verilerini bu makinedeki kopyadan yeniden yükler",
         "dryRunDamage": "{{count}} hasarlı parça bulundu; deneme çalıştırması hiçbir şeyi değiştirmedi.",
         "optionDryRun": "Nelerin silinip yeniden yükleneceğini bildirir; hiçbir şeyi değiştirmez"
       },
@@ -534,7 +534,7 @@
         }
       },
       "churn": {
-        "description": "Bir deponun imajının çalıştırmalar arasında ne kadar değiştiğini ölçer, hücre boyutu başına yüklemeyi öngörür ve birini önerir. Çalışırken makinede bir reflink tabanı tutulur ve her zaman kaldırılır.",
+        "description": "Bir depo imajının çalıştırmalar arasında ne kadar değiştiğini ölçer, hücre boyutu başına yüklemeyi öngörür ve birini önerir. Çalışırken makinede geçici bir temel tutulur ve her zaman kaldırılır.",
         "descriptionShort": "Depo değişimini ölç ve bir hücre boyutu öner",
         "optionSamples": "Alınacak ölçüm sayısı (varsayılan 3)",
         "optionInterval": "Yoklamalar arası bekleme, örneğin 10m (varsayılan 10m)",
@@ -606,7 +606,7 @@
           "declareOnly": "Mevcut bir control node etrafında küme tanımla."
         },
         "netBaseOption": "KVM: ağ öneki, ilk üç oktet (ör. 192.168.112)",
-        "netNameOption": "KVM: bu küme için libvirt ağı (ör. renet12)",
+        "netNameOption": "KVM: bu küme için libvirt ağı (ör. lab-net12)",
         "netOffsetOption": "KVM: adresini türetirken her VM id'sine eklenen ofset",
         "poolOption": "Havuz belirtimi ad:rol:sayı[:boyut] (rol: ceph|k8s-server|k8s-agent|hyperconverged)",
         "primitiveOption": "Ağ ilkeli (ör. vlan, vpc, network)",
@@ -628,7 +628,7 @@
         "forceOption": "Düğüm zaten ölüyse boşaltmayı atla"
       },
       "fork": {
-        "description": "Depolarının verileri dahil olmak üzere tüm bir kümeyi yeni bir kümeye klonlar: küme ve PV imajlarının koordineli copy-on-write'ı, ardından fork'un yeni adreslerde ayağa kalkması için düğüm kimliğinin yeniden yazılması. Ebeveyn çalışmaya devam eder.",
+        "description": "Depolarının verileri dahil olmak üzere tüm bir kümeyi yeni bir kümeye klonlar. Fork'un düğümleri yeni kimlikler alır, böylece fork yeni adreslerde ayağa kalkar. Ebeveyn çalışmaya devam eder.",
         "descriptionShort": "Kümenin tamamını klonla (verilerle birlikte)",
         "examples": {
           "andStart": "Bir kümeyi çatalla ve hemen başlat.",
@@ -637,7 +637,7 @@
         "tagOption": "Fork etiketi",
         "toOption": "Fork'u barındıracak düğümlere sahip hedef küme (kontrol düğümü ve agent'ları; bir küme kendi makinelerine fork'lanamaz, çünkü iki k3s aynı ana bilgisayar ağ ad alanını paylaşamaz)",
         "upOption": "Fork'lanan depoları ayağa kaldır ve fork ayağa kalktıktan sonra küme sağlığını kontrol et",
-        "writesOption": "Fork yazma düzeni: local (geçici dm-COW overlay, Ceph üzerinde sıfır ayak izi) | ceph (kalıcı klon). Varsayılan local"
+        "writesOption": "Fork yazma düzeni: local (geçici yazmalar, Ceph alanı kullanılmaz) | ceph (kalıcı klon). Varsayılan local"
       },
       "join": {
         "clusterOption": "Makinenin katılacağı küme",
@@ -912,7 +912,7 @@
         "archivesOnlyOption": "Süresi dolmuş arşiv temizlemeyle sınırla. Sertifika önbelleği ve çapraz referans temizliğini atlar. --certs-only ve --refs-only ile dışlayıcıdır.",
         "certsOnlyOption": "ACME sertifika önbellek kovasına sınırla. Arşiv temizliğini ve çapraz referans temizliğini atlar. --archives-only ve --refs-only ile karşılıklı dışlayıcıdır.",
         "completed": "Yerel yapılandırmadan {{count}} eski giriş temizlendi.",
-        "description": "~/.config/rediacc/<config>.json dosyasındaki yerel yapılandırmadaki ölü ağırlığı kaldırır. Üç kategori temizlenir, hepsi yerel (SSH/renet çağrısı yok): (1) çapası GUID/repo/makine artık etkin yapılandırmada olmayan ACME sertifika önbellek girişleri; (2) erteleme süresi dolmuş arşivlenmiş depolar (varsayılan 7 gün, defaults.pruneGraceDays bakın); (3) askıdaki çapraz referanslar (machine→strategy, strategy→repo). Kullanımdaki kaynaklar, kimlik bilgileri, depolama belirteçleri ve known-hosts asla dokunulmaz. Varsayılan davranış değişiklikleri uygulamaktır; sadece önizleme için --dry-run kullanın.",
+        "description": "~/.config/rediacc/<config>.json dosyasındaki yerel yapılandırmadan gereksiz yükü kaldırır. Üç kategori temizlenir, hepsi tamamen yereldir (SSH veya sunucu çağrısı yok): (1) çapası olan GUID/repo/makine artık etkin yapılandırmada bulunmayan ACME sertifika önbelleği girişleri; (2) erteleme süresi dolmuş arşivlenmiş depolar (varsayılan 7 gün, bkz. defaults.pruneGraceDays); (3) askıda kalan çapraz referanslar (machine→strategy, strategy→repo). Kullanımdaki kaynaklara, kimlik bilgilerine, depolama belirteçlerine ve known-hosts girişlerine asla dokunulmaz. Varsayılan davranış değişiklikleri uygulamaktır; yalnızca önizlemek için --dry-run verin.",
         "descriptionShort": "Yerel yapılandırma dosyasındaki eski kalıntıları temizle",
         "droppedRefs": "{{count}} askıdaki çapraz referans {{verb}} kaldırıldı:",
         "droppedStateRepos": "{{count}} sahipsiz durum kaydı (eşleşen depo girişi yok) {{verb}} silindi:",
@@ -1052,7 +1052,7 @@
     },
     "credits": {
       "bundledTitle": "Çalışma zamanı ve paketlenmiş bağımlılıklar:",
-      "description": "rdc ile birlikte paketlenen üçüncü taraf bileşenleri yazdırır: renet'in gömdüğü ve taşıdığı ikili dosyalar (CRIU, rsync), gömülü Node.js çalışma zamanı ve paketlenmiş npm bağımlılıkları. Sürümleri, SPDX lisans tanımlayıcılarını ve GPL uyumluluğu için gereken tam sürüm kaynak arşivi URL'lerini gösterir. Sürüm derlemeleriyle paketlenen tam THIRD_PARTY_LICENSES metnini yazdırmak için --licenses kullanın.",
+      "description": "rdc ile birlikte paketlenen üçüncü taraf bileşenleri yazdırır: Rediacc sunucu ajanının gömdüğü ve taşıdığı ikili dosyalar (CRIU, rsync), gömülü Node.js çalışma zamanı ve paketlenmiş npm bağımlılıkları. Sürümleri, SPDX lisans tanımlayıcılarını ve GPL uyumluluğu için gereken tam sürüm kaynak arşivi URL'lerini gösterir. Sürüm derlemeleriyle paketlenen tam THIRD_PARTY_LICENSES metnini yazdırmak için --licenses kullanın.",
       "descriptionShort": "Üçüncü taraf atıflarını ve lisans uyumluluğu bilgilerini göster",
       "embeddedTitle": "Gömülü ikili dosyalar (renet tarafından taşınır):",
       "gplHeader": "GPL kaynak kodu erişilebilirliği:",
@@ -1062,7 +1062,7 @@
     "datastore": {
       "attach": {
         "attached": "\"{{ref}}\" veri deposu {{machine}} üzerine bağlandı.",
-        "cowSizeOption": "--writes local için overlay boyutu",
+        "cowSizeOption": "--writes local ile geçici yazmalar için ayrılan alan",
         "csiWorkerEnabled": "\"{{ref}}\" için CSI, {{machine}} üzerinde etkinleştirildi.",
         "csiWorkerLookupFailed": "\"{{ref}}\" veri deposunun kümesi sorgulanamadı ({{error}}), bu yüzden {{machine}} üzerine bağlama CSI etkinleştirilmeden devam ediyor. {{machine}} üzerindeki dinamik PVC'ler, CSI etkinleştirilene kadar Pending durumunda kalır.",
         "csiWorkerPending": "\"{{ref}}\" veri deposu hâlâ {{machine}} üzerine bağlanıyor, bu yüzden CSI etkinleştirilmedi. rdc job wait bağlamanın bitmesini bekler; {{machine}} üzerindeki dinamik PVC'ler, CSI etkinleştirilene kadar Pending durumunda kalır.",
@@ -1108,18 +1108,18 @@
       "detach": {
         "aborted": "Hiçbir şey atılmadı.",
         "confirmDiscard": "\"{{ref}}\" fork'u ve ona yazılan her şey atılsın mı?",
-        "description": "Bir veri deposunu makinesinden ayır. İçindeki depolar önce durdurulur. --writes local ile bağlanmış bir fork'un overlay'ini geri yazacağı bir yer yoktur, bu yüzden ayırmak overlay'i atar ve --discard gerektirir.",
+        "description": "Bir veri deposunu makinesinden ayır. İçindeki depolar önce durdurulur. --writes local ile bağlanmış bir fork yazmalarını yalnızca bağlı kaldığı sürece tutar, bu yüzden ayırmak bu yazmaları atar ve --discard gerektirir.",
         "descriptionShort": "Bir veri deposunu makinesinden ayır",
         "detached": "\"{{ref}}\" veri deposu {{machine}} üzerinden ayrıldı.",
         "discarded": "\"{{ref}}\" fork'u atıldı; overlay'i artık yok.",
-        "discardOption": "Local yazmalı bir fork'u ve overlay'ini at. Veriler kurtarılamaz.",
+        "discardOption": "Local yazmalı bir fork'u ve yazmalarını at. Veriler kurtarılamaz.",
         "noop": "\"{{ref}}\" veri deposu hiçbir yere bağlı değil. Yapılacak bir şey yok."
       },
       "fork": {
         "attachToOption": "Fork'u hemen bu makineye bağla (--writes gerektirir)",
-        "cowSizeOption": "--writes local için overlay boyutu",
-        "description": "Bir veri deposunu copy-on-write ile çatalla. Çatallama anında gerçekleşir ve maliyeti havuzun boyutuyla artmaz. rbd arka ucunu gerektirir: local bir veri deposunun blok düzeyinde klonu yoktur, bu yüzden içindeki depolar bunun yerine reflink ile teker teker çatallanır (rdc repo fork).",
-        "descriptionShort": "Bir veri deposunu copy-on-write ile çatalla",
+        "cowSizeOption": "--writes local ile geçici yazmalar için ayrılan alan",
+        "description": "Bir veri deposunu anında çatalla. Çatalın maliyeti havuzun boyutuyla artmaz. rbd arka ucunu gerektirir: local bir veri deposu bütün olarak çatallanamaz, bu yüzden içindeki depolar bunun yerine teker teker çatallanır (rdc repo fork).",
+        "descriptionShort": "Bir veri deposunu anında çatalla",
         "examples": {
           "andAttach": "Bir veri deposunu çatalla ve bir makineye bağla.",
           "basic": "Bir veri deposunu yeni bir etikete çatalla."
@@ -1187,8 +1187,8 @@
         "remoteSsh": "Remote-SSH eklentisi",
         "opensshClient": "OpenSSH istemcisi"
       },
-      "description": "CLI ortamını ve renet entegrasyonunu tanıla",
-      "descriptionShort": "CLI ortamını ve renet entegrasyonunu tanıla",
+      "description": "CLI ortamında tanılama denetimleri çalıştırır: Node.js sürümü, Rediacc sunucu ajanı ikili dosyasının erişilebilirliği, yapılandırma dosyasının geçerliliği, SSH anahtarı durumu ve ağ bağlantısı. Geçti/kaldı göstergeleriyle yapılandırılmış bir sağlık raporu üretir.",
+      "descriptionShort": "CLI ortamını ve Rediacc sunucu ajanı entegrasyonunu tanıla",
       "hasErrors": "{{count}} hata",
       "hasWarnings": "{{count}} uyarı",
       "notConfigured": "yapılandırılmamış",
@@ -1247,7 +1247,7 @@
         },
         "requested": "{{jobId}} görevi için iptal isteği gönderildi."
       },
-      "description": "Bir makinedeki bağımsız görevleri yönetin: listeleyin, durumlarını görüntüleyin, olay günlüklerini yeniden oynatın veya canlı izleyin, birini iptal edin ya da tamamlananları temizleyin. Bağımsız bir görev makinede systemd altında çalıştığı için bağlantı kesilse bile çalışmaya devam eder ve daha sonra yeniden bağlanılabilir.",
+      "description": "Bir makinedeki bağımsız görevleri yönetin: listeleyin, durumlarını görüntüleyin, olay günlüklerini yeniden oynatın veya canlı izleyin, birini iptal edin ya da tamamlananları temizleyin. Bağımsız bir görev makinede arka plan hizmeti olarak çalıştığı için bağlantı kesilse bile çalışmaya devam eder ve daha sonra yeniden bağlanılabilir.",
       "finished": {
         "other": "{{jobId}} görevi {{state}}. {{error}}",
         "succeeded": "{{jobId}} görevi başarıyla tamamlandı."
@@ -1472,7 +1472,7 @@
           "pull": {
             "description": "Bir makineden TLS sertifikalarını indir ve önbelleğe al",
             "descriptionShort": "Bir makineden TLS sertifikalarını indirir ve önbelleğe alır",
-            "optionNoPrune": "Eski ağ kimliği sertifikalarının temizliğini atla"
+            "optionNoPrune": "Artık var olmayan depoların sertifikalarının temizliğini atla"
           },
           "push": {
             "description": "Önbelleğe alınmış TLS sertifikalarını bir makineye yükle",
@@ -1526,7 +1526,7 @@
         "datastoreCompleted": "Veri deposu temizliği tamamlandı",
         "datastoreFailed": "Veri deposu temizliği başarısız oldu",
         "datastorePrunedSummary": "{{count}} artık veri deposu kaynağı temizlendi",
-        "description": "Bir makineden sahipsiz veri deposu kaynaklarını ve eski anlık görüntüleri kaldır",
+        "description": "Bir makineden sahipsiz veri deposu kaynaklarını ve eski anlık görüntüleri kaldırır. Temel çalıştırma, hiçbir deponun kullanmadığı artık veri deposu kalıntılarını temizler. Aşağıdaki isteğe bağlı bayraklar giderek daha dar kapsamlı depo temizliklerini etkinleştirir: --orphaned-repos tek sinyal olarak yerel CLI yapılandırmasını kullanır; --prune-unknown ise makineye hangi depoların fork olduğunu da sorar, böylece başka araçlarca oluşturulmuş meşru fork'lar yerel yapılandırmada olmasalar bile korunur. Her iki silme yolu da bir bağlama güvenliği ön denetimi çalıştırır; geçersiz kılmak için --force-delete-mounted verin.",
         "descriptionShort": "Sahipsiz kaynakları ve eski anlık görüntüleri temizle",
         "dryRunHint": "{{count}} kaynak kaldırılacak. Kaldırmak için --dry-run olmadan yeniden çalıştırın.",
         "dryRunOption": "Değişiklik yapmadan nelerin kaldırılacağını göster",
@@ -1534,10 +1534,10 @@
         "noReposFound": "Makinede depo bulunamadı",
         "noUnknownRepos": "Bilinmeyen depo bulunamadı, her makine deposu ya yerel yapılandırmada ya da bir renet aynasına sahip",
         "orphanedReposCompleted": "{{count}} sahipsiz depo temizlendi",
-        "orphanedReposOption": "Makinedeki, yerel CLI yapılandırmanızda bulunmayan her depo görüntüsünü sil. Kaba bir davranıştır: renet aynası onları fork olarak doğru şekilde tanısa bile, yerel yapılandırma girişi olmayan ve başka araçlarca oluşturulmuş forkları da kaldırır. Aynayı dikkate alan daha dar kapsamlı davranış için --prune-unknown kullanın.",
+        "orphanedReposOption": "Makinedeki, yerel CLI yapılandırmanızda bulunmayan her depo imajını sil. Kaba bir davranıştır: makine onları fork olarak kaydetmiş olsa bile, yerel yapılandırma girişi olmayan ve başka araçlarca oluşturulmuş fork'ları da kaldırır. Onları koruyan daha dar kapsamlı davranış için --prune-unknown kullanın.",
         "orphanedReposStarting": "{{machine}} üzerinde sahipsiz depolar taranıyor...",
         "previewEmpty": "Artık veri deposu kaynağı bulunamadı",
-        "pruneUnknownOption": "Sadece renet .interim/state aynasının sınıflandıramadığı depoları sil (yerel yapılandırmada yok VE fork işaretli ayna yok). --orphaned-repos seçeneğinden kesinlikle daha dardır: ayna onları tanımladığında yapılandırması olmayan fork'lar korunur. Pre-mirror eski yetimler ve yapılandırma girişi silinmiş eski grands ikisi de bu kovaya düşer.",
+        "pruneUnknownOption": "Yalnızca makinenin sınıflandıramadığı depoları sil (yerel yapılandırmada yok VE makinede fork olarak kayıtlı değil). --orphaned-repos seçeneğinden kesinlikle daha dardır: yapılandırma girişi olmayan fork'lar, makine onları fork olarak kaydetmişse korunur. Eski sahipsiz depolar ve yapılandırma girişi silinmiş eski grand depolar da bu kategoriye girer.",
         "startingDatastore": "{{machine}} üzerinde sahipsiz veri deposu kaynakları taranıyor...",
         "unitsCompleted": "Birim temizliği tamamlandı",
         "unknownCompleted": "{{count}} bilinmeyen depo temizlendi",
@@ -1551,7 +1551,7 @@
         "completed": "'{{machine}}' üzerinde runtime eşitlemesi tamamlandı",
         "continueOnErrorOption": "Bir depo başarısız olduğunda turu durdurmak yerine devam et",
         "denialLine": "    reddedildi: {{service}}, {{field}}: {{message}}",
-        "description": "Hâlâ eski runtime düzeniyle çalışan her depo daemon'unu, güncel düzene geçmesi için tek tek yeniden başlatır. CLI bunu renet yüklemesinden sonra kendiliğinden yapar; elle çalıştırmak planı önceden görmek, yarım kalan bir turu sürdürmek ya da --policy always ile renet ikili dosyasındaki herhangi bir değişiklikten sonra yeniden başlatmak için işe yarar.",
+        "description": "Hâlâ eski runtime düzeniyle çalışan her depo daemon'unu, güncel düzene geçmesi için depo depo yeniden başlatır. CLI bunu Rediacc sunucu ajanını güncelledikten sonra kendiliğinden yapar; elle çalıştırmak planı önceden görmek, yarım kalan bir turu sürdürmek ya da --policy always ile herhangi bir sunucu ajanı güncellemesinden sonra yeniden başlatmak için işe yarar.",
         "descriptionShort": "Eski kalmış depo daemon'larını güncel runtime düzenine taşı",
         "dryRunOption": "Hiçbir şeyi yeniden başlatmadan yalnızca planı göster",
         "failed": "'{{machine}}' üzerinde runtime eşitlemesi başarısız oldu",
@@ -1560,7 +1560,7 @@
         "nothingStale": "'{{machine}}' üzerindeki tüm depo daemon'ları zaten güncel runtime düzeniyle çalışıyor",
         "passError": "Converge geçişi erken durdu: {{error}}",
         "planLine": "Plan: {{total}} deponun {{stale}} tanesi eski (ilke {{policy}}, runtime dönemi {{epoch}})",
-        "policyOption": "Yeniden başlatma ilkesi: epoch (yalnızca düzen değişiklikleri) ya da always (renet ikili dosyasındaki her değişiklik de)",
+        "policyOption": "Yeniden başlatma ilkesi: epoch (yalnızca düzen değişiklikleri) ya da always (her sunucu ajanı güncellemesinde de)",
         "repoLine": "[{{index}}/{{count}}] {{name}} (ağ {{networkId}}): {{detail}}",
         "resume": "Kaldığı yerden sürdürmek için: {{command}}",
         "routerRefreshed": "rediacc-router, '{{machine}}' üzerinde güncel runtime düzeni için yeniden başlatıldı",
@@ -1595,8 +1595,8 @@
       },
       "restartServices": {
         "completed": "'{{machine}}' üzerindeki renet daemon'ları kurulu ikili dosyayla çalışıyor.",
-        "description": "Hâlâ değiştirilmiş bir ikili dosyayı çalıştıran renet daemon'larını teker teker kurulu sürümle yeniden başlatır; bir sonrakine geçmeden önce her birimin yeni ikili dosyayla etkin olduğunu doğrular. --include-docker ile her deponun rediacc-docker-N denetleyicisi de depo depo yeniden başlatılır, bu da o deponun konteynerlerini yeniden başlatır.",
-        "descriptionShort": "renet daemon'larını kurulu ikili dosyayla yeniden başlat",
+        "description": "Bir makinede hâlâ yerine yenisi kurulmuş bir sürümü çalıştıran Rediacc hizmetlerini teker teker yeniden başlatır; bir sonrakine geçmeden önce her birinin yeni sürümle çalıştığını doğrular. --include-docker ile her deponun Docker ortamı da depo depo yeniden başlatılır, bu da o deponun konteynerlerini yeniden başlatır.",
+        "descriptionShort": "Rediacc hizmetlerini kurulu sürümle yeniden başlat",
         "includeDockerOption": "Her deponun rediacc-docker-N denetleyicisini de yeniden başlat (deponun konteynerlerini yeniden başlatır)",
         "jsonOption": "Raporu JSON olarak yazdır",
         "nothingStale": "'{{machine}}' üzerinde değiştirilmiş bir ikili dosyayı çalıştıran renet daemon'ı yok.",
@@ -1618,7 +1618,7 @@
         "completed": "Makine \"{{machine}}\" başarıyla kuruldu",
         "datastoreOption": "Uzak makinedeki veri deposu yolu",
         "datastoreSizeOption": "Veri deposu boyutu (ör.: 95%, 100G)",
-        "description": "Uzak makineyi depolar için hazırla (renet kurar, Docker yapılandırır, BTRFS veri deposu). Tekrarlanabilir. config machine add sonrası ve repo create öncesi gereklidir",
+        "description": "Rediacc sunucu ajanını kurar ve kayıtlı bir makineyi depolar için hazırlar.",
         "descriptionShort": "Uzak makineyi depolar için hazırla",
         "failed": "Makine \"{{machine}}\" kurulumu başarısız: {{error}}",
         "noConvergeOption": "Hâlâ eski runtime düzeninde çalışan depo daemon'larını yeniden başlatma (REDIACC_SKIP_RUNTIME_CONVERGE=1 ile aynı)",
@@ -1630,7 +1630,7 @@
         "connection": "Bağlantı",
         "containersAllHealthy": "Tüm konteynerler sağlıklı",
         "containersUnhealthyFound": "{{count}} sağlıksız konteyner bulundu",
-        "description": "Tam makine durumunu göster (sistem, depolar, konteynerler, servisler). Salt okunur: makinedeki renet'i hiçbir zaman güncellemez; sürümü farklıysa uyarı verir.",
+        "description": "Bir makinenin sistemini, depolarını, konteynerlerini ve hizmetlerini gösterir. Salt okunur: makinedeki Rediacc sunucu ajanını hiçbir zaman güncellemez; sürümü farklıysa uyarı verir.",
         "descriptionShort": "Makinenin tam durumunu göster",
         "examples": {
           "basic": "Bir makinenin tam durumunu göster.",
@@ -1713,7 +1713,7 @@
       },
       "enrol": {
         "descriptionShort": "Makineyi kaydet: tek bir parola girişi güven satırını kurar",
-        "description": "Bir makineyle ilk temas. Parolayla bir kez oturum açar, kuruluşun SSH güven satırını renet üzerinden kurar, ana makine anahtarını sabitler ve parolayı unutur. Sahipler ve yöneticiler içindir; diğer üyeler için onay henüz kullanılamıyor.",
+        "description": "Bir makineyle ilk temas. Parolayla bir kez oturum açar, kuruluşun SSH güven satırını kurar, ana makine anahtarını sabitler ve parolayı unutur. Sahipler ve yöneticiler içindir; diğer üyeler için onay henüz kullanılamıyor.",
         "optionUser": "İlk temas oturum açma kullanıcısı",
         "optionRole": "Kaydolan kullanıcının kuruluştaki rolü (owner, admin veya member)",
         "optionNoticeFile": "Kurulacak imzalı SSH bildiriminin yolu",
@@ -1787,11 +1787,11 @@
       }
     },
     "preview": {
-      "description": "Bu yapılandırmayı bir çekme isteğinin önizlemesine geçirir: rdc ve rdc'nin dokunduğu her sunucudaki renet önizlemenin derlemelerine geçer, `rdc preview leave` ise yayımlanmış sürümlere döndürür. Size verilen adla `rdc preview use <name>` komutunu çalıştırın.",
+      "description": "Bu yapılandırmayı bir çekme isteğinin önizlemesine geçirir: rdc ve rdc'nin dokunduğu her sunucudaki Rediacc sunucu ajanı önizlemenin derlemelerine geçer, `rdc preview leave` ise yayımlanmış sürümlere döndürür. Size verilen adla `rdc preview use <name>` komutunu çalıştırın.",
       "descriptionShort": "Bir PR derlemesini kendi makinelerinizde deneyin ve geri dönün",
       "leave": {
-        "description": "Önizlemenin renet'ini çalıştıran sunucuları listeler, onay ister ve yalnızca bunları geri alır; ardından önceki rdc'yi geri yükler ve önizlemede oluşturulan depoları gerçek hesaptan yeniden lisanslar. Erişilemeyen bir sunucu listede kalır; daha sonra --machine ile tamamlayın.",
-        "descriptionShort": "Yayımlanmış rdc ve renet'e dön",
+        "description": "Önizlemenin sunucu ajanını çalıştıran sunucuları listeler, onay ister ve yalnızca bunları geri alır; ardından önceki rdc'yi geri yükler ve önizlemede oluşturulan depoları gerçek hesaptan yeniden lisanslar. Erişilemeyen bir sunucu listede kalır; daha sonra --machine ile tamamlayın.",
+        "descriptionShort": "Yayımlanmış rdc ve sunucu ajanına dön",
         "machine": "Yalnızca bu sunucuyu geri al"
       },
       "msg": {
@@ -1826,12 +1826,12 @@
         "useDone": "{{name}} önizlemesine geçildi (rdc v{{version}})."
       },
       "status": {
-        "description": "Etkin önizlemeyi, lisanslarının bitiş tarihini, renet'indeki sunucuları ve geri dönüş yolunu gösterir.",
+        "description": "Etkin önizlemeyi, lisansının bitiş tarihini, önizlemenin sunucu ajanını çalıştıran sunucuları ve geri dönüş yolunu gösterir.",
         "descriptionShort": "Etkin önizlemeyi göster"
       },
       "use": {
         "acceptFormatChange": "Bu önizlemenin diskteki bir biçimi değiştirdiği uyarısını sormadan kabul et",
-        "description": "Önizlemenin CLI derlemesini iki kaynağına karşı denetler, mevcut CLI'ı rdc.pre-preview olarak saklar, önizlemenin CLI'ını kurar ve bu yapılandırmayı önizleme sunucusuna yöneltir. Bir sunucu, önizlemenin renet'ini yalnızca CLI onu ilk kez hazırladığında alır.",
+        "description": "Önizlemenin CLI derlemesini iki kaynağına karşı denetler, mevcut CLI'ı rdc.pre-preview olarak saklar, önizlemenin CLI'ını kurar ve bu yapılandırmayı önizleme sunucusuna yöneltir. Bir sunucu, önizlemenin sunucu ajanını yalnızca CLI onu ilk kez hazırladığında alır.",
         "descriptionShort": "Bir önizlemeye geç",
         "nameArgument": "Önizleme adı, örneğin pv-amber-river-stone"
       }
@@ -1929,11 +1929,11 @@
         },
         "ownership": {
           "completed": "Sahiplik güncellendi",
-          "description": "Depo dizini sahipliğini değiştir",
+          "description": "Bağlı birimdeki depo dizininin sahiplik UID'sini değiştir (varsayılan: standart depo sahibi). Konteynerlerin depo dosyalarına erişmek için belirli bir UID'ye ihtiyacı olduğunda kullanın",
           "descriptionShort": "Depo dizininin sahiplik UID değerini değiştir",
           "failed": "Sahiplik güncelleme başarısız",
           "starting": "\"{{machine}}\" üzerinde \"{{repository}}\" sahipliği ayarlanıyor...",
-          "uidOption": "Sahip UID'si (varsayılan: 7111)",
+          "uidOption": "Sahip UID'si (varsayılan: standart depo sahibi)",
           "rootOwnedOption": "root'a ya da bu UID'ye ait dizinlerin altındaki root dosyalarını sahip UID'ye devret ve her birini geri alma manifestine kaydet",
           "dryRunOption": "--root-owned ile: değişecek dosyaları listele, hiçbir şeyi değiştirme",
           "undoOption": "--root-owned ile: geri alma manifestindeki, hâlâ sahip UID'ye ait dosyaları root'a geri ver",
@@ -1942,13 +1942,13 @@
         },
         "template": {
           "apply": {
-            "description": "Bir depoya şablon uygulayın. Yerleşik bir şablon adı (ör. app-postgres) veya özel bir JSON şablonu için --file kullanın. Rediaccfile yaşam döngüsü: up() konteynerleri başlatır (imajları çekin, yapılandırmaları burada oluşturun), down() durdurur. Minimal Rediaccfile: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. ÖNEMLİ: Rediaccfile 'renet compose' KULLANMALIDIR: 'docker compose' reddedilir. ORTAM DEĞİŞKENLERİ: iki seviye: (a) Rediaccfile shell: ${SVCNAME_IP} (ör. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Konteynerler içinde: renet otomatik olarak SERVICE_IP ve REDIACC_NETWORK_ID ortam değişkenlerini enjekte eder. eBPF bind yeniden yazımı IP izolasyonunu şeffaf biçimde yönetir, böylece uygulamalar 0.0.0.0'a bağlanabilir ve çekirdek bunu doğru loopback IP'sine yeniden yazar. Health check'ler localhost kullanabilir. network_mode:host enjekte edilir ve ports: yok sayılır. DEPOLAMA: Hem ${REDIACC_WORKING_DIR}/... bind mount'ları hem de adlandırılmış Docker birimleri güvenlidir: Docker data-root'u şifreli LUKS bağlama noktasının içindedir. YENİDEN BAŞLATMA POLİTİKASI: Yeniden başlatma politikaları güvenlidir: renet bunları CRIU uyumluluğu için otomatik olarak kaldırır ve watchdog kurtarmayı yönetir. Compose: network_mode veya rediacc.* etiketlerini EKLEMEYİN (renet bunları enjekte eder). Çoklu proje: her alt projeyi kendi Rediaccfile'ıyla birlikte kendi alt dizinine yerleştirin: renet bunları otomatik olarak keşfeder ve sırayla çalıştırır. HTTPS yönlendirme: (A) Otomatik rota (fork dostu, önerilen): traefik.enable EKLEMEYİN. Renet otomatik olarak https://{serviceName}.{repoName}.{machineName}.{baseDomain} üretir. 80 dışındaki portlar için rediacc.service_port=<port> etiketini ekleyin. Her fork benzersiz bir alan adı alır. (B) Traefik etiketleri (özel alan adı, fork dostu DEĞİL): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`alanadi`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. TCP/UDP için: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
+            "description": "Bir depoya şablon uygulayın. Yerleşik bir şablon adı (ör. app-postgres) veya özel bir JSON şablonu için --file kullanın. Rediaccfile yaşam döngüsü: up() konteynerleri başlatır (imajları çekin, yapılandırmaları burada oluşturun), down() durdurur. Minimal Rediaccfile: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. ÖNEMLİ: Rediaccfile 'renet compose' KULLANMALIDIR: 'docker compose' reddedilir. ORTAM DEĞİŞKENLERİ: iki seviye: (a) Rediaccfile kabuğu: ${SVCNAME_IP} (ör. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Konteynerler içinde: SERVICE_IP ve REDIACC_NETWORK_ID ortam değişkenleri otomatik olarak eklenir. Ağ yalıtımı otomatiktir, bu yüzden uygulamalar 0.0.0.0'a bağlanabilir. Health check'ler localhost kullanabilir. Compose ports: yok sayılır; aşağıdaki yönlendirme etiketlerini kullanın. DEPOLAMA: Hem ${REDIACC_WORKING_DIR}/... bind mount'ları hem de adlandırılmış Docker birimleri güvenlidir: Docker verileri şifreli deponun içinde durur. YENİDEN BAŞLATMA POLİTİKASI: Yeniden başlatma politikaları güvenlidir: CRIU uyumluluğu için yönetilirler ve Rediacc durmuş hizmetleri kurtarır. Compose: network_mode veya rediacc.* etiketlerini EKLEMEYİN (otomatik olarak eklenirler). Çoklu proje: her alt projeyi kendi Rediaccfile'ıyla birlikte kendi alt dizinine yerleştirin: bunlar bulunur ve sırayla çalıştırılır. HTTPS yönlendirme: (A) Otomatik rota (fork dostu, önerilen): traefik.enable EKLEMEYİN. Rediacc otomatik olarak https://{serviceName}.{repoName}.{machineName}.{baseDomain} üretir. 80 dışındaki portlar için rediacc.service_port=<port> etiketini ekleyin. Her fork benzersiz bir alan adı alır. (B) Traefik etiketleri (özel alan adı, fork dostu DEĞİL): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. TCP/UDP için: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
             "descriptionShort": "Bir depoya şablon uygula",
             "notFound": "\"{{name}}\" şablonu bulunamadı. Mevcut: {{available}}",
             "templateOption": "Uygulanacak şablon"
           },
           "completed": "\"{{machine}}\" üzerindeki \"{{repository}}\" deposuna şablon uygulandı. Dağıtmak için: rdc repo up {{repository}}",
-          "description": "Depoya şablon uygula",
+          "description": "Dağıtım şablonlarını yönet ve uygula (docker-compose.yml, Rediaccfile ve ek dosyaları yazar). Rediaccfile 'renet compose' kullanmalıdır ('docker compose' değil). Yeniden başlatma politikaları güvenlidir (Rediacc durmuş hizmetleri kurtarır). 'renet compose' her deponun ihtiyaç duyduğu ağ ayarlarını, CRIU yeteneklerini ve rediacc etiketlerini ekler. Tehlikeli ayarlar (privileged, pid:host) engellenir. Kullanılabilir yerleşik şablonları görmek için 'list', birini bir depoya dağıtmak için 'apply' kullanın",
           "descriptionShort": "Depoya şablon uygula (docker-compose.yml + Rediaccfile)",
           "failed": "Şablon uygulama başarısız",
           "fileNotFound": "Şablon dosyası bulunamadı: {{path}}",
@@ -1963,7 +1963,7 @@
         },
         "validate": {
           "completed": "Doğrulama tamamlandı",
-          "description": "Depo bütünlüğünü doğrula",
+          "description": "Depo bütünlüğünü doğrula (şifreli birim, dosya sistemi tutarlılığı, yapılandırma). Beklenmedik kapanmalardan sonra veya yedek sağlığını doğrulamak için kullanın",
           "descriptionShort": "Depo bütünlüğünü doğrula",
           "failed": "Doğrulama başarısız",
           "starting": "\"{{machine}}\" üzerinde \"{{repository}}\" doğrulanıyor..."
@@ -2025,8 +2025,8 @@
         "updated": "{{machine}} makinesinden ACME sertifika önbelleği güncellendi ({{count}} sertifika)"
       },
       "checkout": {
-        "description": "Değişmez bir commit'i (veya bir branch ucunu) yeni, yazılabilir bir çalışan fork'a reflink ile klonlayın ve HEAD'i ona yöneltin. Neredeyse anlık ve sabit zamanlı (BTRFS reflink).",
-        "descriptionShort": "Bir commit/branch'i yazılabilir bir çalışan fork'a reflink ile klonlayın",
+        "description": "Değişmez bir commit'i (veya bir branch ucunu) yeni, yazılabilir bir çalışan fork'a klonlayın ve HEAD'i ona yöneltin. Depo boyutu ne olursa olsun neredeyse anlık ve sabit zamanlıdır.",
+        "descriptionShort": "Bir commit/branch'i anında yazılabilir bir çalışan fork'a klonlayın",
         "fromOption": "Konumsal <commit-or-branch-ref> değerini bu çalışma çatalındaki bir dal adı olarak çöz",
         "tagOption": "Yeni yazılabilir çalışan fork için ad"
       },
@@ -2091,14 +2091,14 @@
         "confirmMachineGone": "\"{{repository}}\" deposunun \"{{machine}}\" makinesi artık bu yapılandırmada yok; hiçbir makinede değişiklik yapılmaz. \"{{repository}}\" yapılandırma kaydı arşivlensin mi?",
         "machineGoneArchived": "\"{{repository}}\" yapılandırma kaydı arşivlendi: makinesi \"{{machine}}\" artık bu yapılandırmada olmadığından hiçbir makineye bağlanılmadı"
       },
-      "description": "Makinelerde şifreli depoları dağıt ve yönet. Temel alt komutlar: create, up (dağıt), down (durdur), fork (anında CoW klonu), delete, push/pull (yedekleme), sync (dosya aktarımı). Yaşam döngüsü: repo create → repo up → repo down. Mimari, yönlendirme ve ortam değişkeni ayrıntıları için rdc --help çıktısındaki Temel Kavramlar bölümüne bakın.",
+      "description": "Makinelerde şifreli depoları dağıt ve yönet. Temel alt komutlar: create, up (dağıt), down (durdur), fork (anında klon), delete, push/pull (yedekleme), sync (dosya aktarımı). Yaşam döngüsü: repo create → repo up → repo down. Mimari, yönlendirme ve ortam değişkeni ayrıntıları için rdc --help çıktısındaki Temel Kavramlar bölümüne bakın.",
       "descriptionShort": "Makinelerde şifrelenmiş depoları dağıt ve yönet",
       "diff": {
         "baseOption": "Karşılaştırılacak depo (taban / eski taraf); varsayılan olarak <ref> ebeveyni",
         "conflictingFormat": "--name-only, --stat, --content seçeneklerinden yalnızca birini seçin. JSON için -o json kullanın.",
         "contentNeedsPath": "--content bir dosya yolu gerektirir, örn: --content app/config.toml",
         "contentOption": "Tek bir dosya için birleşik metin diffi göster (dosya yolu gerekir)",
-        "description": "Kopyala-yazma ile forklanmış iki depo arasında git tarzı dosya seviyesinde diff. Eklenen, değiştirilen, silinen ve yeniden adlandırılan dosyaları raporlar. konumsal <ref> ile verilen depoyu (hedef / yeni taraf) yerel yapılandırmadan çözülen ebeveyniyle veya açık bir --base deposu ile (taban / eski taraf) karşılaştırır. Yalnızca üst veri ve boyuttan bağımsız: şifreli LUKS imajlarını şifre çözmeden blok seviyesinde karşılaştırır; bu sayede 1 GB ve 100 GB depo aynı milisaniyelerde karşılaştırılır.",
+        "description": "Forklanmış iki depo arasında git tarzı dosya düzeyinde diff. Eklenen, değiştirilen, silinen ve yeniden adlandırılan dosyaları raporlar. Konumsal <ref> ile verilen depoyu (hedef / yeni taraf) yerel yapılandırmadan çözülen ebeveyniyle veya açıkça verilen bir --base deposuyla (taban / eski taraf) karşılaştırır. Hızlı ve boyuttan bağımsız: şifreli depoları şifrelerini çözmeden karşılaştırır; bu sayede 1 GB'lık ve 100 GB'lık bir depo yaklaşık aynı sürede karşılaştırılır.",
         "descriptionShort": "İki forklanmış depo arasında git tarzı dosya diffi (A/M/D/R)",
         "failed": "Diff başarısız",
         "fastOption": "Blok filtresine güven; içerik hash onayını atla (\"Değiştirildi\" sayısı abartılı olabilir)",
@@ -2118,7 +2118,7 @@
         "allStarting": "\"{{machine}}\" üzerindeki tüm depolar durduruluyor...",
         "checkpointOption": "Durdurmadan önce CRIU checkpoint oluştur (işlem bellek durumunu 'repo up' ile geri yüklemek üzere kaydet)",
         "completed": "Servisler durduruldu",
-        "description": "Depo Docker konteynerlerini durdur (renet compose aracılığıyla Rediaccfile down çalıştırır). Makine, referansın yerleşiminden belirlenir. Şifreli birimi AYIRMAZ: depo bağlı kalır ve 'repo up' ile yeniden başlatılabilir. Durdurduktan sonra LUKS konteynerini de kapatmak için --unmount kullanın (kullanımdan kaldırılan 'repo unmount' komutunu içerir). Durdurmadan önce CRIU süreç durumunu kaydetmek için --checkpoint kullanın (bir sonraki 'repo up' otomatik olarak geri yükler). Bir makinedeki tüm depoları durdurmak için --all --machine <m> kullanın.",
+        "description": "Depo Docker konteynerlerini durdur (renet compose aracılığıyla Rediaccfile down çalıştırır). Makine, referansın yerleşiminden belirlenir. Şifreli birimi AYIRMAZ. Depo bağlı kalır ve 'repo up' ile yeniden başlatılabilir. Durdurduktan sonra şifreli birimi de kilitlemek için --unmount kullanın (kullanımdan kaldırılan 'repo unmount' komutunu içerir). Durdurmadan önce CRIU süreç durumunu kaydetmek için --checkpoint kullanın (bir sonraki 'repo up' otomatik olarak geri yükler). Bir makinedeki tüm depoları durdurmak için --all --machine <m> kullanın.",
         "descriptionShort": "Deponun Docker konteynerlerini durdur",
         "examples": {
           "basic": "Bir deponun konteynerlerini durdur.",
@@ -2126,7 +2126,7 @@
         },
         "failed": "Servis durdurma başarısız",
         "starting": "\"{{repository}}\" için servisler \"{{machine}}\" üzerinde durduruluyor...",
-        "unmountOption": "Durdurduktan sonra ayrıca ayır (LUKS konteynerini kapat). 'repo resize' öncesinde veya birimi tamamen güvence altına almak için zorunludur"
+        "unmountOption": "Durdurduktan sonra şifreli birimi ayrıca ayır ve kilitle. 'repo resize' öncesinde veya birimi tamamen güvence altına almak için zorunludur"
       },
       "exec": {
         "cmdArgument": "Çalıştırılacak komut: --'dan sonraki her şey olduğu gibi konteynere gönderilir, bu yüzden CLI bayrakları (-c, -i, -u, --debug) --'dan önce gelmelidir",
@@ -2143,7 +2143,7 @@
       },
       "expand": {
         "completed": "Genişletme tamamlandı",
-        "description": "Bağlı depoyu çevrimiçi genişlet (sıfır kesinti)",
+        "description": "Bağlı bir depoyu çevrimiçi genişlet (sıfır kesinti, yalnızca büyütme). Konteynerler çalışmaya devam ederken şifreli birimi ve dosya sistemini büyütür. Küçültülemez. Bunun için 'repo resize' kullanın (ayırma gerektirir)",
         "descriptionShort": "Bağlı depoyu çevrimiçi genişlet (kesintisiz, yalnızca büyütme)",
         "failed": "Genişletme başarısız",
         "sizeOption": "Yeni depo boyutu (ör. 10G, 100G, 1T)",
@@ -2153,8 +2153,8 @@
         "alreadyExists": "\"{{name}}\" deposu bağlamda zaten mevcut",
         "checkpointOption": "fork öncesinde kaynakta CRIU checkpoint oluştur (fork üzerinde geri yükleme için işlem bellek durumunu yakala)",
         "completed": "Fork oluşturuldu. Dağıtın: repo up {{repository}}. Başka bir makineye kopyalamak için: repo push {{repository}} --to <target>, ardından orada backup restore {{repository}} --as {{repository}} -m <target> --up ile artefaktı önyükleyin",
-        "description": "Bir deponun CoW (Copy-on-Write) çatalını oluştur. ÇATALLAMA, depo boyutundan bağımsız olarak NEREDEYSE ANINDA VE SABİT SÜRELİDİR: BTRFS reflink alttaki imajı klonlar, bu yüzden 100 GB'lık bir depo ile 1 GB'lık bir depo aynı ~saniyelerde çatallanır. Çatal YENİ bir GUID, networkId, IP aralığı ve otomatik yönlendirme alan adı alır ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) ve tamamen bağımsız bir kopyadır. Çevrimiçi çatallama desteklenir, ebeveyn çalışmaya devam edebilir. Çatal, ebeveynin şifreleme kimlik bilgilerini otomatik olarak devralır. Çatallamadan önce CRIU süreç durumunu yakalamak için --checkpoint kullanın, çatal ilk 'repo up' sırasında otomatik olarak geri yüklenir (bellek içi durum korunur). MAKİNELER ARASI ÇATALLAMA: önce yerel olarak çatallayın, sonra aktarın: (1) rdc repo fork <parent-ref> --tag <ad>, (2) rdc repo push <fork-ref> --to <hedef-makine>, (3) rdc backup restore <fork-ref> --as <fork-adı> -m <hedef-makine> --up. UYARI: çatallamak için yalnızca \"repo push\" kullanmayın, bu AYNI GUID ile ham bir kopya oluşturur (bağımsız bir çatal değil). Yeni bir kimlik elde etmek için her zaman önce çatallayın. Otomatik yönlendirmeler depo adını kullanır, bu yüzden her çatal otomatik olarak benzersiz bir alan adı alır.",
-        "descriptionShort": "Deponun CoW çatalını oluştur (yeni GUID, networkId, IP aralığı)",
+        "description": "Bir deponun anında çatalını oluştur. ÇATALLAMA, depo boyutundan bağımsız olarak NEREDEYSE ANINDA VE SABİT SÜRELİDİR: 100 GB'lık bir depo ile 1 GB'lık bir depo aynı ~saniyelerde çatallanır. Çatal YENİ bir GUID, kendi yalıtılmış ağını ve kendi otomatik yönlendirme alan adını ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) alır ve tamamen bağımsız bir kopyadır. Çevrimiçi çatallama desteklenir, ebeveyn çalışmaya devam edebilir. Çatal, ebeveynin şifreleme kimlik bilgilerini otomatik olarak devralır. Çatallamadan önce CRIU süreç durumunu yakalamak için --checkpoint kullanın, çatal ilk 'repo up' sırasında otomatik olarak geri yüklenir (bellek içi durum korunur). MAKİNELER ARASI ÇATALLAMA: önce yerel olarak çatallayın, sonra aktarın: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. UYARI: çatallamak için yalnızca \"repo push\" kullanmayın, bu AYNI GUID ile ham bir kopya oluşturur (bağımsız bir çatal değil). Yeni bir kimlik elde etmek için her zaman önce çatallayın. Otomatik yönlendirmeler depo adını kullanır, bu yüzden her çatal otomatik olarak benzersiz bir alan adı alır.",
+        "descriptionShort": "Bir deponun neredeyse anlık çatalı (yeni GUID, kendi ağı ve alan adı)",
         "detachedHint": "Servisler arka planda başlıyor. Durumu kontrol edin: rdc machine status {{machine}} --containers",
         "detachOption": "--up ile: konteynerler başlar başlamaz döner; sağlık kontrolleri arka planda devam eder (kullan-at çatallar için ideal)",
         "examples": {
@@ -2173,7 +2173,7 @@
         "tagReservedLatest": "repo fork: \"latest\" etiketi ana (üretim) depo için ayrılmıştır. Farklı bir --tag seçin (örn. \"test\", \"staging\", \"<feature>\")",
         "upOption": "Fork sonrası bağlayıp servisleri başlat (fork + mount + up tek komutta)",
         "readOnlyOption": "Çatalın konteynerlerini verilerinin salt okunur bir görünümü üzerinde çalıştırır",
-        "writableOption": "--read-only ile: konteynerlerin, çatalın daemon'ı durunca atılan bir tmpfs overlay üzerinden yazabileceği, depo bağlama noktasına göreli bir yol ya da volume:<name> (tekrarlanabilir)",
+        "writableOption": "--read-only ile: konteynerlerin geçici olarak yazabileceği, depo bağlama noktasına göreli bir yol ya da volume:<name>; yazılanlar çatal durduğunda atılır (tekrarlanabilir)",
         "immutableReadOnlyConflict": "--immutable ve --read-only birlikte kullanılamaz: değişmez bir çatal hiç bağlanmaz, bu yüzden salt okunur çalıştırılacak konteyneri yoktur",
         "writableNeedsReadOnly": "--writable, --read-only gerektirir"
       },
@@ -2226,7 +2226,7 @@
       "merge": {
         "baseOption": "three-way (üç yönlü) merge için ortak ata commit GUID'i (--resolve ile kullanılır). Varsayılan olarak kaynak commit'in ebeveyni veya hedefin mevcut commit'idir.",
         "completed": "{{source}}, {{target}} içine merge edildi",
-        "description": "Bir kaynak commit veya fork'u hedef çalışma fork'una merge eder. Canlı hedef yerinde asla değiştirilmez: sonuç bir reflink klonunda oluşturulur ve atomik olarak yerine takılır. Bağlı (mounted) veya çalışan bir hedef, --force kullanılmadıkça reddedilir; --force ise hedefi önce temiz biçimde durdurur. --resolve olmadan, tüm imaj üzerinde take-theirs uygulanır (hedef, kaynağın aynısı olur); --resolve ours|theirs ile, ortak ataya karşı dosya başına üç yönlü (three-way) merge yapılır; her tarafın benzersiz değişiklikleri alınır ve iki taraflı çakışmalar bayrağa göre çözülür.",
+        "description": "Bir kaynak commit veya fork'u hedef çalışma fork'una merge eder. Canlı hedef yerinde asla değiştirilmez: sonuç ayrı bir kopyada oluşturulur ve atomik olarak yerine takılır. Bağlı (mounted) veya çalışan bir hedef, --force kullanılmadıkça reddedilir; --force ise hedefi önce temiz biçimde durdurur. --resolve olmadan, tüm imaj üzerinde take-theirs uygulanır (hedef, kaynağın aynısı olur); --resolve ours|theirs ile, ortak ataya karşı dosya başına üç yönlü (three-way) merge yapılır; her tarafın benzersiz değişiklikleri alınır ve iki taraflı çakışmalar bayrağa göre çözülür.",
         "descriptionShort": "Bir commit/fork'u bir çalışma fork'una yaşam döngüsü açısından güvenli şekilde merge eder",
         "failed": "Merge başarısız oldu",
         "forceOption": "Bağlı/çalışan hedefi önce durdurup ardından merge eder (canlı bir mount'u asla değiştirmez)",
@@ -2332,7 +2332,7 @@
         "completed": "Devralma tamamlandı. Grand depo artık çatalın verilerine sahip.",
         "configSaveFailed": "\"{{fork}}\" için \"{{grand}}\" üzerine promote işlemi \"{{machine}}\" makinesinde tamamlandı, ancak yapılandırma kaydedilemedi: {{reason}}. promote komutunu yeniden çalıştırmayın: verileri geri takas eder. Hiçbir şey kaybolmadı. Yapılandırmayı düzeltmek için yapılandırma dosyasında repositories altındaki \"{{fork}}\" girdisini \"{{backup}}\" olarak yeniden adlandırın (ikisi de varsa \"{{fork}}\" girdisini silin).",
         "confirm": "\"{{fork}}\" öğesini \"{{grand}}\" olarak üretime terfi ettir? Mevcut üretim verisi bir yedek fork olarak korunur.",
-        "description": "Grand deponun verilerini bir çatalın verileriyle değiştir. Grand, kimliğini (GUID, networkId, alan adları, otomatik başlatma, yedekleme zinciri) korur ancak çatalın güncellenmiş verilerini alır. Eski üretim verileri yedek çatal olarak saklanır. Kullanım: çatalda yükseltmeyi test et → doğrula → üretime devir.",
+        "description": "Doğrulanmış bir fork'u, ebeveyninin adı altında üretim deposu yap. Ebeveyn kimliğini (GUID, ağ, alan adları, otomatik başlatma, yedekleme zinciri) korur ve fork'un verilerini alır; eski üretim verileri yedek fork olarak saklanır. Bir yükseltmeyi fork üzerinde test etmek, doğrulamak ve ardından üretime almak için kullanın. Fork için açık bir <name>:<tag> verin; sade bir ref ebeveyne çözümlenir ve \"not a fork\" ile reddedilir. Promote hiçbir zaman bayt getirmez: bunun için 'repo push' veya 'backup restore' kullanın.",
         "descriptionShort": "Üretim verilerini çatal verileriyle değiştir",
         "examples": {
           "basic": "Bir çatalı ana depo yap.",
@@ -2350,7 +2350,7 @@
         "applyOption": "Alan kazan; bu seçenek olmadan çalıştırma yalnızca rapor verir",
         "offlineOption": "Deponun Docker daemon'unu durdur ve sahipsiz dizinleri karantinaya al (--apply gerekir)",
         "allImagesOption": "Hiçbir kapsayıcının kullanmadığı etiketli imajları da kaldır",
-        "noTrimOption": "Alan kazandıktan sonra fstrim adımını atla",
+        "noTrimOption": "Uygulamadan sonra boşalan alanı havuza geri verme adımını atla",
         "offlineNeedsApply": "--offline için --apply gerekir",
         "applyNeedsRef": "--apply için bir depo başvurusu gerekir; -m ile inceleme deneme çalıştırmasıdır",
         "offlineNeedsYes": "--offline deponun Docker daemon'unu durdurur; bir ajanın onaylamak için -y vermesi gerekir",
@@ -2423,7 +2423,7 @@
       },
       "refMachineConflict": "Bir depo referansı kendi makinesini kendisi belirler. -m/--machine'i yalnızca makine geneli biçim için kullanın: repo {{verb}} --all -m <machine>.",
       "replicate": {
-        "description": "Veritabanı boyutundan bağımsız olarak, saniyeler içinde bir deponun N okuma replikasını oluştur. TEK bir veri deposu anlık görüntüsü alır, ardından kümenin düğümlerine yayılmış N adet sabit zamanlı fork-attach (copy-on-write, atılabilir yerel yazmalar) yapar ve üretilmiş bir overlay uygular: replika başına sabitlenmiş bir PersistentVolume, bir StatefulSet ve iki Service ({repo}-rw birincile, {repo}-ro replikalara). Replikalar BELİRLİ BİR ZAMAN NOKTASININ kopyalarıdır: replikasyon akışı yoktur, kendi yazdığını okuma garantisi (read-your-writes) yoktur; her replika hizmet vermeye başlamadan önce bir çökme kurtarma (crash-recovery) turu çalıştırır. Bunları 'repo replicate refresh' ile tazeleyin. Replika kümeleri yönetilen bir durumdur: 'repo replicate status' ile görüntüleyin, 'repo replicate remove' ile kaldırın.",
+        "description": "Veritabanı boyutundan bağımsız olarak, saniyeler içinde bir deponun N okuma replikasını oluştur. TEK bir veri deposu anlık görüntüsü alır, ardından kümenin düğümlerine yayılmış N adet sabit zamanlı çatal (yerel yazmalar atılır) oluşturur ve üretilmiş bir overlay uygular: replika başına sabitlenmiş bir PersistentVolume, bir StatefulSet ve iki Service ({repo}-rw birincile, {repo}-ro replikalara). Replikalar BELİRLİ BİR ZAMAN NOKTASININ kopyalarıdır: replikasyon akışı yoktur, kendi yazdığını okuma garantisi (read-your-writes) yoktur; her replika hizmet vermeye başlamadan önce bir çökme kurtarma (crash-recovery) turu çalıştırır. Bunları 'repo replicate refresh' ile tazeleyin. Replika kümeleri yönetilen bir durumdur: 'repo replicate status' ile görüntüleyin, 'repo replicate remove' ile kaldırın.",
         "descriptionShort": "Veri deposu fork'larından anında okuma replikaları",
         "headlessOption": "-ro Service'ini headless yap: DNS, sürücü tarafı yük dengeleme için her replika pod'unun IP'sini döndürür (uzun ömürlü veritabanı bağlantıları, normal bir Service'in bağlantı başına yük dengelemesini bozar)",
         "imageOption": "Replikaların çalıştıracağı motor imajı (birincil ile aynı motor)",
@@ -2455,7 +2455,7 @@
       },
       "secret": {
         "currentOption": "Önceki açık metin değer (passwd tarzı önkoşul). Üzerine yazma ve kaldırma için gerekli; --rotate-secret ile birlikte kullanılamaz. Stdin'den okumak için `-` verin.",
-        "description": "Dağıtım sırasında enjekte edilen depo başına sırları yönet. İki mod: env (compose ${VAR} enterpolasyonu ile REDIACC_SECRET_<KEY>) ve file (ana bilgisayarda tmpfs, /var/run/rediacc/net-<networkId>/secrets/<KEY>, Docker compose `secrets:` bloğu ile bağlanır). Sırlar hiçbir zaman şifreli LUKS imajına girmez, bu yüzden fork'lar hiçbirini miras almaz. Dış sistemler fork'u farklı bir kimlik (principal) olarak görür.",
+        "description": "Dağıtım sırasında enjekte edilen depo başına sırları yönet. Yalnızca yazılabilir: get yalnızca özet döndürür (asla düz metin değil), set/unset için --current özet eşleşmesi veya --rotate-secret gerekir. İki teslim modu: env (REDIACC_SECRET_<KEY>) ve file (compose `secrets:` ile teslim edilen bellek içi bir dosya). Sırlar hiçbir zaman deponun içinde saklanmaz; fork'lar hiçbirini devralmaz.",
         "descriptionShort": "Depo başına dağıtım sırrı yönetimi (env / file)",
         "get": {
           "description": "Tek bir gizli anahtarı oku. Politikadan bağımsız olarak, aracı bağlamında redakte edilmiş bir stub döndürür (`<redacted:secret>:<digest8>`).",
@@ -2471,7 +2471,7 @@
           "descriptionShort": "Depo sırrı anahtarlarını ve modlarını listele",
           "empty": "\"{{repository}}\" üzerinde tanımlı gizli anahtar yok"
         },
-        "modeOption": "Teslim modu: 'env' (konteyner ortamında görünür, docker inspect) veya 'file' (tmpfs dosyası, asla env'de değil). Varsayılan: file.",
+        "modeOption": "Teslim modu: 'env' (konteyner ortamında görünür, docker inspect) veya 'file' (bellek içi dosya, asla env'de değil). Varsayılan: file.",
         "forkOption": "Bu anahtar için fork ilkesi: 'none' (fork değer almaz, varsayılan), 'placeholder' (fork yer tutucu bir değer alır) veya 'test-value' (fork --test-value değerini alır).",
         "testValueOption": "--fork test-value ile bir fork'un aldığı değer. Hiçbir zaman üst deponun değeri değildir. stdin'den okumak için `-` verin.",
         "rotateOption": "Döndürmeyi onayla; --current ön koşulunu atla (döndürme olarak denetlenir). Önceki değeri doğrulamadan kasıtlı olarak döndürürken kullanın.",
@@ -2553,7 +2553,7 @@
       },
       "trim": {
         "completed": "Trim tamamlandı: {{total}} geri kazanıldı",
-        "description": "Bağlı depolardan datastore havuzuna alan geri kazandırır (çevrimiçi, kesintisiz). Depo içinde silinen bloklar fstrim ile havuza geri döner. Referans verilmezse -m üzerindeki bağlı tüm depolar ve veri deposunun kendisi trimlenir. Aktif yedeklemesi olan depolarda fstrim atlanır; --docker geri kazanımı yine de çalışır",
+        "description": "Bağlı depolardan veri deposu havuzuna alan geri kazandırır (çevrimiçi, kesintisiz). Depoların içindeki silmelerle boşalan alanı havuza geri verir. Referans verilmezse -m üzerindeki bağlı tüm depolar ve veri deposunun kendisi trimlenir. Aktif yedeklemesi olan depolar havuz geri kazanımında atlanır; --docker geri kazanımı yine de çalışır",
         "descriptionShort": "Depolardaki boş alanı havuza geri kazandır",
         "dockerOption": "Docker alanını geri kazan (durmuş konteynerler, sahipsiz imajlar, derleme önbelleği); etkin bir yedek anlık görüntüsü sırasında bile çalışır",
         "dockerVolumesOption": "Ayrıca kullanılmayan Docker birimlerini temizle",
@@ -2594,7 +2594,7 @@
         },
         "failed": "Servis başlatma başarısız",
         "grandOption": "Ana depo adı (GUID'ye otomatik çözümlenir)",
-        "noStartOption": "up() adımlarını çalıştırmadan depoyu bağla ve hazırla (kullanımdan kaldırılan 'repo mount' komutunu içerir; LUKS açma ve küme depoları için PV üretimi).",
+        "noStartOption": "up() adımlarını çalıştırmadan depoyu bağla ve hazırla (kullanımdan kaldırılan 'repo mount' komutunu içerir; şifreli birimin kilidini açar ve küme depoları için kalıcı birimlerini hazırlar).",
         "noWaitOption": "Konteynerler başlar başlamaz dön; sağlık kontrolleri arka planda devam eder",
         "skipCheckpointOption": "Checkpoint verileri mevcut olsa bile CRIU checkpoint geri yüklemesini atla (temiz başlatmayı zorla)",
         "starting": "\"{{repository}}\" için servisler \"{{machine}}\" üzerinde başlatılıyor...",
@@ -2782,7 +2782,7 @@
       "optionRepo": "Sunucunun çalıştığı depo (varsayılan: elite)",
       "install": {
         "summary": "Hesap sunucusunu bir makineye kur",
-        "description": "Kendi sunucunuzda barındırılan hesap sunucusunu mevcut bir makineye kurar: makineyi denetler, eksikse renet'i kurar, makinedeki yapay zekâyı GPU'ya göre boyutlandırır, DNS'i bekler, TLS'i yapılandırır, depoyu oluşturur, anahtarları makinede üretir, lisanslar, sunucuyu başlatır ve sahip hesabını oluşturur. Her değerin bir bayrağı vardır; terminalde eksik değer sorulur. Yeniden çalıştırma, tamamlanmış adımları atlar.",
+        "description": "Kendi sunucunuzda barındırılan hesap sunucusunu mevcut bir makineye kurar: makineyi denetler, eksikse Rediacc sunucu ajanını kurar, makinedeki yapay zekâyı GPU'ya göre boyutlandırır, DNS'i bekler, TLS'i yapılandırır, depoyu oluşturur, anahtarları makinede üretir, lisanslar, sunucuyu başlatır ve sahip hesabını oluşturur. Her değerin bir bayrağı vardır; terminalde eksik değer sorulur. Yeniden çalıştırma, tamamlanmış adımları atlar.",
         "machineArgument": "Kurulum yapılacak yapılandırılmış makine (veya --ip ve --user ile bir tane kaydedin)",
         "optionIp": "Önce kaydedilecek mevcut bir sunucunun veya LAN cihazının adresi",
         "optionUser": "O makinedeki SSH kullanıcısı",
@@ -2813,7 +2813,7 @@
         "optionBwsProject": "Üretilen anahtarları ayrıca bu Bitwarden Secrets Manager projesine kopyala; bu olmadan hiçbir anahtar makineden çıkmaz",
         "optionRotate": "--bws-project ile, farklı olan kayıtlı bir değeri reddetmek yerine değiştir",
         "optionYes": "Hiçbir şey sorma: varsayılanları al ve eksik değeri reddet",
-        "help": "Adımlar, sırayla (her biri kaydedilir, bu yüzden yeniden çalıştırma tamamlananları atlar):\n  preflight  sudo -n, mimari, 80 ve 443 numaralı bağlantı noktaları, disk alanı ve saat kayması\n  setup      renet eksikse rdc machine setup\n  ai         makinedeki yapay zekâyı makinenin NVIDIA GPU'suna göre boyutlandırır (--ai auto|off|<model>:<quant>); GPU yoksa nedeni yazdırılarak kapatılır\n  dns        A ve AAAA kayıtlarını yazdırır, ardından her iki alan adı da makineye çözümlenene kadar bekler\n  tls        Let's Encrypt, Cloudflare DNS-01 veya mevcut bir sertifika\n  repo       depoyu oluşturur ve elite şablonunu uygular\n  keys       tüm anahtarları makinede, deponun secrets.env dosyasına üretir\n  licence    --cert, yoksa oturum açmış kayıtlı hesabın bir sertifikası\n  image      imajı makinede çeker veya --image-file gönderir\n  up         sunucuyu başlatır ve https://<domain>/health yanıtını bekler\n  owner      sahip hesabını oluşturur\n\nKurulum için kayıtlı bir hesap gerekir: çalıştırmadan önce oturum açın (rdc auth login ile, Ücretsiz plan veya üzeri) ya da --cert verin. Anonim ücretsiz lisans şirket içi bir sunucuyu çalıştıramaz; bu yüzden ikisi de olmayan bir kurulum makineye dokunulmadan reddedilir.\nDepoyu oluşturmak için Hizmet Şartları'nın kabul edilmiş olması gerekir: gözetimsiz bir çalıştırmada kök seçenek --accept-terms'i verin (veya RDC_ACCEPT_TERMS=1 ayarlayın).\nHenüz kaydedilmemiş bir makine --ip ve --user ile eklenir. Bulut VM'si önce rdc machine provision ile oluşturulur.\nDNS kayıtları yazdırılır, hiçbir zaman müşteri bölgesine yazılmaz.\nTerminalde kurulum, tek seferlik bir kurtarma paketiyle biter. Güvenli bir yerde saklayın: günlüğe hiç yazılmaz, --output json çıktısına girmez ve rdc server backup onu daha sonra yeniden yazdırır.",
+        "help": "Adımlar, sırayla (her biri kaydedilir, bu yüzden yeniden çalıştırma tamamlananları atlar):\n  preflight  sudo -n, mimari, 80 ve 443 numaralı bağlantı noktaları, disk alanı ve saat kayması\n  setup      Rediacc sunucu ajanı eksikse rdc machine setup\n  ai         makinedeki yapay zekâyı makinenin NVIDIA GPU'suna göre boyutlandırır (--ai auto|off|<model>:<quant>); GPU yoksa nedeni yazdırılarak kapatılır\n  dns        A ve AAAA kayıtlarını yazdırır, ardından her iki alan adı da makineye çözümlenene kadar bekler\n  tls        Let's Encrypt, Cloudflare DNS-01 veya mevcut bir sertifika\n  repo       depoyu oluşturur ve elite şablonunu uygular\n  keys       tüm anahtarları makinede, deponun secrets.env dosyasına üretir\n  licence    --cert, yoksa oturum açmış kayıtlı hesabın bir sertifikası\n  image      imajı makinede çeker veya --image-file gönderir\n  up         sunucuyu başlatır ve https://<domain>/health yanıtını bekler\n  owner      sahip hesabını oluşturur\n\nKurulum için kayıtlı bir hesap gerekir: çalıştırmadan önce oturum açın (rdc auth login ile, Ücretsiz plan veya üzeri) ya da --cert verin. Anonim ücretsiz lisans şirket içi bir sunucuyu çalıştıramaz; bu yüzden ikisi de olmayan bir kurulum makineye dokunulmadan reddedilir.\nDepoyu oluşturmak için Hizmet Şartları'nın kabul edilmiş olması gerekir: gözetimsiz bir çalıştırmada kök seçenek --accept-terms'i verin (veya RDC_ACCEPT_TERMS=1 ayarlayın).\nHenüz kaydedilmemiş bir makine --ip ve --user ile eklenir. Bulut VM'si önce rdc machine provision ile oluşturulur.\nDNS kayıtları yazdırılır, hiçbir zaman müşteri bölgesine yazılmaz.\nTerminalde kurulum, tek seferlik bir kurtarma paketiyle biter. Güvenli bir yerde saklayın: günlüğe hiç yazılmaz, --output json çıktısına girmez ve rdc server backup onu daha sonra yeniden yazdırır.",
         "step": "Adım: {{step}}",
         "skipped": "Adım {{step}}: daha önce tamamlandı, atlandı",
         "done": "Hesap sunucusu https://{{domain}} adresinde çalışıyor",
@@ -2895,7 +2895,7 @@
         "once": "Bu kurtarma paketi yalnızca bir kez gösterilir. Şimdi güvenli bir yerde saklayın:",
         "owner": "Sahip hesabı: {{email}}, ilk parola: {{password}}",
         "summary": "Çevrimdışı kurulum paketi oluştur",
-        "description": "Ağdan yalıtılmış bir kurulum için çevrimdışı paket (imajlar, renet, manifest, sağlama toplamları) oluşturur. İnternet erişimi olan bir makinede çalıştırın.",
+        "description": "Ağdan yalıtılmış bir kurulum için çevrimdışı paket (imajlar, Rediacc sunucu ajanı, manifest, sağlama toplamları) oluşturur. İnternet erişimi olan bir makinede çalıştırın.",
         "optionOut": "Paketin yazılacağı dizin",
         "optionArch": "Makinenin hedef mimarisi",
         "optionTag": "Pakete eklenecek sunucu imajı etiketi",
@@ -3079,8 +3079,8 @@
       },
       "run": {
         "completedLocal": "{{duration}}ms içinde tamamlandı",
-        "description": "UYARI: Yalnızca hata ayıklama ve deneme amaçlı düşük seviyeli bir komuttur, üretimde kullanılmamalıdır. Günlük işler için üst seviye komutlar (repo up, repo down vb.) vardır. Bir makinede ham bir renet fonksiyonu çalıştırır.",
-        "descriptionShort": "Bir makinede ham bir renet fonksiyonu çalıştır (yalnızca hata ayıklama)",
+        "description": "UYARI: Yalnızca hata ayıklama ve deneme amaçlı düşük seviyeli bir komuttur, üretimde kullanılmamalıdır. Bunun yerine üst seviye komutları (repo up, repo down vb.) kullanın. Bir makinede Rediacc sunucu ajanının ham bir fonksiyonunu çalıştırır.",
+        "descriptionShort": "Bir makinede ham bir sunucu ajanı fonksiyonu çalıştır (yalnızca hata ayıklama)",
         "executingLocal": "'{{function}}' işlevi {{machine}} üzerinde yürütülüyor...",
         "failedLocal": "Başarısız: {{error}}"
       },
@@ -4521,18 +4521,18 @@
       "setupMachine": "Uzak makinede kurulum çalıştır"
     },
     "examples": "Örnekler:",
-    "keyConcepts": "\nTemel Kavramlar:\n\n  Mimari\n    • Her depo = izole Docker ortamı (kendi daemon'u, loopback IP aralığı, şifreli LUKS depolama)\n    • renet compose kullanın (asla ham docker compose değil): network_mode:host ve rediacc.* etiketlerini otomatik olarak ekler\n    • Depolama: ${REDIACC_WORKING_DIR}/... altına bind-mount (asla adlandırılmış Docker birimleri değil, fork/yedeklerden hariç tutulurlar)\n    • eBPF bind yeniden yazma IP izolasyonunu sağlar: uygulamalar 0.0.0.0'a bağlanır ve çekirdek bunu doğru loopback IP'sine yeniden yazar\n\n  Yönlendirme\n    • Otomatik rota (fork dostu): https://{service}.{repo}.{machine}.{baseDomain}\n    • Özel alan adı: Traefik etiketleri (traefik.enable=true), fork dostu değildir\n    • 80 dışındaki portlar için rediacc.service_port etiketi. Rotalar dağıtımdan ~3 saniye sonra etkinleşir\n    • HTTPS: Cloudflare DNS-01 üzerinden otomatik Let's Encrypt wildcard sertifikaları, 'rdc machine infra set' ile yapılandırılan --cf-dns-token gerektirir. Bu olmadan HTTP çalışır ama HTTPS sertifikaları sağlanmaz\n    • Grand depolar *.{repo}.{machine}.{baseDomain} alır, ilk repo up sırasında Traefik tarafından otomatik olarak sağlanır\n    • Fork'lar üst deponun wildcard sertifikasını yeniden kullanır (zaten sağlanmıştır, oran sınırına etkisi yoktur)\n\n  Ortam Değişkenleri\n    • Rediaccfile kabuğu: ${SVCNAME_IP}, ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}\n    • Konteynerlerin içinde: SERVICE_IP, REDIACC_NETWORK_ID (renet tarafından otomatik olarak eklenir)\n\n  Fork Oluşturma\n    • rdc repo fork <parent-ref> --tag <tag>: yeni bir GUID, networkId, IP aralığı ve otomatik rota alan adıyla anlık CoW klonu\n    • Üst depo çalışmaya devam eder (çevrimiçi fork). Makineler arası: yerel olarak fork oluşturun, ardından rdc repo push <ref> --to <machine>\n    • repo delete bir fork'un yapılandırma girdisini arşivler (ad serbest kalır, GUID kurtarılabilir kalır); grand deponun veya başka makinelere gönderilmiş deponun girdisini korur (--archive-config bunu da arşivler)",
+    "keyConcepts": "\nTemel Kavramlar:\n\n  Mimari\n    • Her depo = yalıtılmış Docker ortamı (kendi Docker daemon'u, kendi yalıtılmış ağı, şifreli depolama)\n    • renet compose kullanın (asla ham docker compose değil): ağ ayarlarını ve rediacc.* etiketlerini ekler\n    • Depolama: ${REDIACC_WORKING_DIR}/... altına bind-mount (asla adlandırılmış Docker birimleri değil, fork/yedeklerden hariç tutulurlar)\n    • Ağ yalıtımı otomatiktir: uygulamalar 0.0.0.0'a bağlanabilir\n\n  Yönlendirme\n    • Otomatik rota (fork dostu): https://{service}.{repo}.{machine}.{baseDomain}\n    • Özel alan adı: Traefik etiketleri (traefik.enable=true), fork dostu değildir\n    • 80 dışındaki portlar için rediacc.service_port etiketi. Rotalar dağıtımdan ~3 saniye sonra etkinleşir\n    • HTTPS: Cloudflare DNS-01 üzerinden otomatik Let's Encrypt wildcard sertifikaları, 'rdc machine infra set' ile yapılandırılan --cf-dns-token gerektirir. Bu olmadan HTTP çalışır ama HTTPS sertifikaları sağlanmaz\n    • Grand depolar *.{repo}.{machine}.{baseDomain} alır, ilk repo up sırasında Traefik tarafından otomatik olarak sağlanır\n    • Fork'lar üst deponun wildcard sertifikasını yeniden kullanır (zaten sağlanmıştır, oran sınırına etkisi yoktur)\n\n  Ortam Değişkenleri\n    • Rediaccfile kabuğu: ${SVCNAME_IP}, ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}\n    • Konteynerlerin içinde: SERVICE_IP, REDIACC_NETWORK_ID (otomatik olarak eklenir)\n\n  Fork Oluşturma\n    • rdc repo fork <parent-ref> --tag <tag>: yeni bir GUID, kendi ağı ve otomatik rota alan adıyla anlık klon\n    • Üst depo çalışmaya devam eder (çevrimiçi fork). Makineler arası: yerel olarak fork oluşturun, ardından rdc repo push <ref> --to <machine>\n    • repo delete bir fork'un yapılandırma girdisini arşivler (ad serbest kalır, GUID kurtarılabilir kalır); grand deponun veya başka makinelere gönderilmiş deponun girdisini korur (--archive-config bunu da arşivler)",
     "machine": {
       "containers": "Yalnızca konteyner durumunu göster",
       "health": "CI/CD için sağlık kontrolü",
-      "keyConcepts": "\nTemel Kavramlar:\n\n  Sorgu Filtreleri\n    • rdc machine status <name> varsayılan olarak tüm bölümleri döndürür\n    • Filtrelemek için --system, --repositories, --containers, --services, --network, --block-devices kullanın\n    • JSON çıktısı konteynerleri şu bilgilerle zenginleştirir: repository (çözülmüş ad), domain, autoRoute\n\n  Sağlık ve İzleme\n    • machine health çıkış kodları: 0=sağlıklı, 1=uyarı, 2=hata. CI/CD kapıları için kullanın\n    • machine status <name> --containers --health-check herhangi bir konteyner sağlıksızsa 2 ile çıkar\n    • machine status <name> --services --stability-check herhangi bir hizmet başarısız, yeniden başlatılıyor veya >3 yeniden başlatma varsa 2 ile çıkar\n    • machine prune, silinmiş depolardan kalan başıboş loopback IP'lerini ve systemd birimlerini kaldırır\n\n  Veri Deposu Yapısı (/mnt/rediacc/)\n    • repositories/: şifreli LUKS imajları (depo GUID'si başına bir tane)\n    • mounts/: şifresi çözülmüş bağlama noktaları (depo bağlıyken erişilebilir)\n    • immovable/: depo başına Docker daemon verileri\n    • Veri deposu, sistem diskinde bir BTRFS havuz dosyasıdır. Etkin boş alan = min(disk boş alanı, veri deposu boş alanı). Genişletmek için: rdc datastore resize\n",
+      "keyConcepts": "\nTemel Kavramlar:\n\n  Sorgu Filtreleri\n    • rdc machine status <name> varsayılan olarak tüm bölümleri döndürür\n    • Filtrelemek için --system, --repositories, --containers, --services, --network, --block-devices kullanın\n    • JSON çıktısı konteynerleri şu bilgilerle zenginleştirir: repository (çözülmüş ad), domain, autoRoute\n\n  Sağlık ve İzleme\n    • machine health çıkış kodları: 0=sağlıklı, 1=uyarı, 2=hata. CI/CD kapıları için kullanın\n    • machine status <name> --containers --health-check herhangi bir konteyner sağlıksızsa 2 ile çıkar\n    • machine status <name> --services --stability-check herhangi bir hizmet başarısız, yeniden başlatılıyor veya >3 yeniden başlatma varsa 2 ile çıkar\n    • machine prune, silinmiş depolardan kalan artıkları kaldırır\n\n  Veri Deposu\n    • Her depo bekleme halinde şifreli olarak saklanır; makinede yalnızca bağlıyken okunabilir\n    • Etkin boş alan = min(disk boş alanı, veri deposu boş alanı). Genişletmek için: rdc datastore resize\n",
       "query": "Tam makine durumunu göster"
     },
     "repo": {
       "create": "Şifreli depo oluştur",
       "down": "Servisleri durdur",
-      "fork": "Test için CoW fork",
-      "keyConcepts": "\nTemel Kavramlar:\n\n  Compose ve Rediaccfile\n    • renet compose -- up -d (asla ham docker compose değil). -- ayırıcı zorunludur\n    • rdc repo exec <ref> [CLI bayrakları] -- <remote cmd>: --'dan sonraki her şey olduğu gibi konteynere gider, bu yüzden -c/-i/-u/--debug --'dan ÖNCE gelmelidir. --'dan sonra yazılan bir --debug, uzak komuta iletilir ve CLI hata ayıklama çıktısını asla etkinleştirmez\n    • Rediaccfile, up() ve down() fonksiyonlarını tanımlamalıdır. up() şunları yapmalıdır: dizinleri oluşturmak, yapılandırmaları üretmek, konteynerleri başlatmak\n    • compose ports: yok sayılır (network_mode:host). Dış erişim için rediacc.service_port etiketini kullanın\n    • restart: always/unless-stopped değerleri renet tarafından otomatik olarak kaldırılır ve .rediacc.json içine kaydedilir, router watchdog'u durmuş servisleri otomatik olarak kurtarır\n    • Her servis bir loopback IP alır. eBPF bind yeniden yazımı izolasyonu şeffaf biçimde yönetir, böylece uygulamalar 0.0.0.0'a bağlanabilir\n    • Kardeş servislere bağlanmak için servis adlarını kullanın (ör. \"db\", \"redis\"), renet tüm servis adlarını hostname olarak enjekte eder. Veritabanları içinde saklanan bağlantı dizelerine asla ${DB_IP} gömmeyin, çünkü bu IP'yi sabitler ve fork izolasyonunu bozar (doğrulama hatası)\n    • Health check'ler localhost kullanabilir. Örnek: [\"CMD\", \"curl\", \"-f\", \"http://localhost:8080/health\"]\n\n  Depolama\n    • ${REDIACC_WORKING_DIR}/data, ${REDIACC_WORKING_DIR}/config vb. için bind-mount yapın.\n    • Örnek: volumes: ['${REDIACC_WORKING_DIR}/data:/var/lib/postgresql/data']\n    • Adlandırılmış Docker birimleri forklardan ve yedeklerden hariç tutulur\n    • Konteyner varsayılan olmayan bir UID ile çalışıyorsa, konteynerlere bind-mount edilen yapılandırma dosyaları herkes tarafından okunabilir (644) olmalıdır\n\n  Yönlendirme\n    • Grand depo otomatik rota: https://{service}.{repo}.{machine}.{baseDomain} (joker sertifika *.{repo}.{machine}.{baseDomain} ilk repo up sırasında Traefik tarafından otomatik sağlanır)\n    • Fork otomatik rota: https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} (üst deponun joker sertifikasını kullanır, rate limit üzerinde etkisi yoktur)\n    • Özel alan adı: traefik.enable=true + traefik.http.routers.{name}.rule=Host(`domain.com`)\n    • TCP/UDP yönlendirme: rediacc.tcp_ports=5432 / rediacc.udp_ports=53\n    • Özel alan adları (rediacc.domain etiketi) forklarda yok sayılır: alan adı grand depoya aittir\n\n  Yaşam Döngüsü\n    • repo delete tamamen temizler: depolama, Docker daemon, loopback IP'leri, systemd birimleri\n    • repo down konteynerleri durdurur ancak Docker daemon'ı ve IP'leri korur (repo up ile hızlı yeniden başlatma)\n    • condition: service_healthy içeren depends_on, başlangıç sırasını yönetir ancak çalışma zamanı kurtarmasını yönetmez\n    • Bir veritabanı temiz şekilde durursa (exit 0), bağımlı servisler crash-loop'a girer. Çözüm: rdc repo up <repo-ref>\n    • Otomatik başlatma: rdc repo admin autostart enable <repo-ref>, makine önyüklemesinde depoyu otomatik olarak bağlar ve başlatır\n    • Zamanlanmış yedeklemeler fork depoları otomatik olarak atlar. Manuel fork yedeklemesi için rdc repo push <repo-ref> --to <remote> kullanın\n    • rdc repo promote <fork-ref>, üretim verisini fork verisiyle değiştirir (kimliği korur). Geri almak için: rdc repo promote <backup-fork-ref>\n\n  Adlandırma ve hedefleme\n    • Grand (üretim) depo: <repo> olarak, eşdeğer şekilde <repo>:latest olarak referans verin (latest varsayılan etikettir). Sade bir ref, tam yapılandırma anahtarına çözümlenir, aksi halde <repo>:latest'e geri döner.\n    • Fork: her zaman latest olmayan bir etiketle <repo>:<tag> (ör. app:test). up/down/delete/term/sync hepsi aynı <repo>:<tag>'i alır.\n    • Yani `app`, GRAND'ı hedefler; `app:test` ise o FORK'u hedefler. Bir fork üzerinde işlem yaparken etiketi her zaman ekleyin. Tek belirsiz durum, bir forkun yanlışlıkla sade/latest adı altında kaydedilmesidir.\n    • Ajanlar yalnızca forkları değiştirebilir; grand depolar korumalıdır (geçersiz kılma yalnızca oturumdan önce operatör tarafından ayarlanması gereken REDIACC_ALLOW_GRAND_REPO ile mümkündür). Forklar güvenli, tek kullanımlık birimdir.\n",
+      "fork": "Test için anında fork",
+      "keyConcepts": "\nTemel Kavramlar:\n\n  Compose ve Rediaccfile\n    • renet compose -- up -d (asla ham docker compose değil). -- ayırıcı zorunludur\n    • rdc repo exec <ref> [CLI bayrakları] -- <remote cmd>: --'dan sonraki her şey olduğu gibi konteynere gider, bu yüzden -c/-i/-u/--debug --'dan ÖNCE gelmelidir. --'dan sonra yazılan bir --debug, uzak komuta iletilir ve CLI hata ayıklama çıktısını asla etkinleştirmez\n    • Rediaccfile, up() ve down() fonksiyonlarını tanımlamalıdır. up() şunları yapmalıdır: dizinleri oluşturmak, yapılandırmaları üretmek, konteynerleri başlatmak\n    • compose ports: yok sayılır. Dış erişim için rediacc.service_port etiketini kullanın\n    • restart: always/unless-stopped değerleri Rediacc tarafından yönetilir; Rediacc durmuş servisleri kurtarır\n    • Her servis kendi IP'sini alır ve ağ yalıtımı otomatiktir, böylece uygulamalar 0.0.0.0'a bağlanabilir\n    • Kardeş servislere bağlanmak için servis adlarını kullanın (ör. \"db\", \"redis\"), çünkü tüm servis adları hostname olarak çözümlenir. Veritabanları içinde saklanan bağlantı dizelerine asla ${DB_IP} gömmeyin, çünkü bu IP'yi sabitler ve fork izolasyonunu bozar (doğrulama hatası)\n    • Health check'ler localhost kullanabilir. Örnek: [\"CMD\", \"curl\", \"-f\", \"http://localhost:8080/health\"]\n\n  Depolama\n    • ${REDIACC_WORKING_DIR}/data, ${REDIACC_WORKING_DIR}/config vb. için bind-mount yapın.\n    • Örnek: volumes: ['${REDIACC_WORKING_DIR}/data:/var/lib/postgresql/data']\n    • Adlandırılmış Docker birimleri forklardan ve yedeklerden hariç tutulur\n    • Konteyner varsayılan olmayan bir UID ile çalışıyorsa, konteynerlere bind-mount edilen yapılandırma dosyaları herkes tarafından okunabilir (644) olmalıdır\n\n  Yönlendirme\n    • Grand depo otomatik rota: https://{service}.{repo}.{machine}.{baseDomain} (joker sertifika *.{repo}.{machine}.{baseDomain} ilk repo up sırasında Traefik tarafından otomatik sağlanır)\n    • Fork otomatik rota: https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} (üst deponun joker sertifikasını kullanır, rate limit üzerinde etkisi yoktur)\n    • Özel alan adı: traefik.enable=true + traefik.http.routers.{name}.rule=Host(`domain.com`)\n    • TCP/UDP yönlendirme: rediacc.tcp_ports=5432 / rediacc.udp_ports=53\n    • Özel alan adları (rediacc.domain etiketi) forklarda yok sayılır: alan adı grand depoya aittir\n\n  Yaşam Döngüsü\n    • repo delete tamamen temizler: depolama, Docker daemon, ağ\n    • repo down konteynerleri durdurur ancak Docker daemon'ı ve IP'leri korur (repo up ile hızlı yeniden başlatma)\n    • condition: service_healthy içeren depends_on, başlangıç sırasını yönetir ancak çalışma zamanı kurtarmasını yönetmez\n    • Bir veritabanı temiz şekilde durursa (exit 0), bağımlı servisler crash-loop'a girer. Çözüm: rdc repo up <repo-ref>\n    • Otomatik başlatma: rdc repo admin autostart enable <repo-ref>, makine önyüklemesinde depoyu otomatik olarak bağlar ve başlatır\n    • Zamanlanmış yedeklemeler fork depoları otomatik olarak atlar. Manuel fork yedeklemesi için rdc repo push <repo-ref> --to <remote> kullanın\n    • rdc repo promote <fork-ref>, üretim verisini fork verisiyle değiştirir (kimliği korur). Geri almak için: rdc repo promote <backup-fork-ref>\n\n  Adlandırma ve hedefleme\n    • Grand (üretim) depo: <repo> olarak, eşdeğer şekilde <repo>:latest olarak referans verin (latest varsayılan etikettir). Sade bir ref, tam yapılandırma anahtarına çözümlenir, aksi halde <repo>:latest'e geri döner.\n    • Fork: her zaman latest olmayan bir etiketle <repo>:<tag> (ör. app:test). up/down/delete/term/sync hepsi aynı <repo>:<tag>'i alır.\n    • Yani `app`, GRAND'ı hedefler; `app:test` ise o FORK'u hedefler. Bir fork üzerinde işlem yaparken etiketi her zaman ekleyin. Tek belirsiz durum, bir forkun yanlışlıkla sade/latest adı altında kaydedilmesidir.\n    • Ajanlar yalnızca forkları değiştirebilir; grand depolar korumalıdır (geçersiz kılma yalnızca oturumdan önce operatör tarafından ayarlanması gereken REDIACC_ALLOW_GRAND_REPO ile mümkündür). Forklar güvenli, tek kullanımlık birimdir.\n",
       "up": "Otomatik bağlama ile dağıt"
     },
     "sync": {
@@ -4650,7 +4650,7 @@
     "queryNetwork": "Yalnızca ağ arayüzlerini dahil et",
     "queryRepositories": "Yalnızca depoları dahil et",
     "queryServices": "Yalnızca servisleri dahil et",
-    "queryStorageHealth": "Depo başına BTRFS parçalanma ve reflink tasarruflarını göster",
+    "queryStorageHealth": "Fork'ların veri paylaşarak kazandırdığı alanı ve depo başına (bilgi amaçlı) imaj parçalanmasını göster",
     "queryStrict": "Herhangi bir konteyner sağlık sapma eşiğini aştıysa sıfır olmayan kodla (kod 2) çık",
     "querySyncCerts": "Sorgu sonrasında makineden ACME sertifika önbelleğini de çek",
     "querySystem": "Yalnızca sistem bilgilerini dahil et",
@@ -4658,7 +4658,7 @@
     "remoteFile": "Depodaki uzak dosya yolu (tek dosya aktarımları için --remote yerine kullanılır)",
     "remoteFileUpload": "Yüklenecek tek uzak dosya yolu (depo köküne göre). --remote ile birlikte kullanılamaz.",
     "remotePath": "Depo içinde uzak alt dizin yolu",
-    "renetPath": "Renet ikili dosyasının yolu (varsayılan: PATH'te renet)",
+    "renetPath": "Rediacc sunucu ajanı ikili dosyasının yolu (varsayılan: PATH'te renet)",
     "repoRef": "Depo referansı: ad, veya ad:etiket, isteğe bağlı olarak @makine ile (örn. shop veya shop:test)",
     "resetHome": "Temiz bir başlangıç için repo bazlı home katmanını sıfırla",
     "searchInField": "{{field}} içinde ara",

@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 3.1
 language: ko
-sourceHash: "75374d867d8fc5a4"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "8b5c69a747065ee2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 데이터스토어
 
-데이터스토어는 리포지토리 이미지를 담는, 머신의 스토리지 풀입니다. `rdc machine setup`은 기본적으로 로컬 데이터스토어를 만듭니다. 서버 자체 디스크 위의 파일 기반 BTRFS 파일 시스템입니다. 이 백엔드는 단일 머신 배포 거의 전부에 적합하며 서버 외에는 아무것도 필요하지 않습니다.
+데이터스토어는 암호화된 리포지토리를 담는, 머신의 스토리지 풀입니다. `rdc machine setup`은 기본적으로 서버 자체 디스크에 로컬 데이터스토어를 만듭니다. 이 백엔드는 단일 머신 배포 거의 전부에 적합하며 서버 외에는 아무것도 필요하지 않습니다.
 
 ## 데이터스토어 크기 정하기
 
@@ -38,7 +38,7 @@ rdc datastore resize ds-server-1 --size 200G
 
 ## 공유 스토리지에 Ceph 사용
 
-공유 또는 스케일 아웃 스토리지가 필요하면 데이터스토어를 외부 Ceph 클러스터에 만드세요. 데이터스토어는 BTRFS가 위에 올라간 RBD 이미지에 있으며, 포크는 BTRFS reflink 대신 RBD 쓰기 시 복사 복제를 사용합니다.
+공유 또는 스케일 아웃 스토리지가 필요하면 데이터스토어를 외부 Ceph 클러스터에 만드세요. 데이터스토어는 Ceph 블록 이미지(RBD)에 있고, 머신 간에 옮길 수 있으며, 그 위의 포크도 로컬 데이터스토어에서만큼 빠릅니다.
 
 ```bash
 rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image datastore-server1 --size 100G
@@ -46,7 +46,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image da
 
 | 옵션 | 설명 |
 |--------|-------------|
-| `--backend <type>` | `local`(파일 기반, 머신에 머무름) 또는 `rbd`(Ceph, 머신 간 이동 가능) |
+| `--backend <type>` | `local`(머신 자체 디스크에 있으며 머신에 머무름) 또는 `rbd`(Ceph, 머신 간 이동 가능) |
 | `--pool <name>` | Ceph 풀, 기본값 `rbd` |
 | `--image <name>` | RBD 이미지 이름, 기본값은 데이터스토어 이름 |
 | `--cluster <name>` | 데이터스토어를 Kubernetes 클러스터에 묶습니다. 이후 Kubernetes 리포지토리만 담습니다 |

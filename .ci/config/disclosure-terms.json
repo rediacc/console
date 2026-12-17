@@ -416,690 +416,53 @@
   ],
   "exceptions": [],
   "file_baseline": {
-    "packages/www/src/content/blog/ar/fork-a-running-kubernetes-cluster.md": {
-      "copy-on-write": 3
-    },
-    "packages/www/src/content/blog/ar/git-diff-for-encrypted-disk-images.md": {
-      "aes-xts": 3,
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "dm-crypt": 2,
-      "ext4": 8,
-      "fiemap": 7,
-      "inode": 15,
-      "ioctl": 2,
-      "luks": 9,
-      "reflink": 3
-    },
     "packages/www/src/content/blog/ar/i-benchmarked-btrfs-fragmentation.mdx": {
-      "btrfs": 7,
-      "copy-on-write": 4,
-      "ext4": 2,
-      "luks": 2,
-      "reflink": 5
-    },
-    "packages/www/src/content/blog/ar/i-tested-rediacc-against-the-pocketos-incident.mdx": {
-      "btrfs": 3,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "proc-path": 2,
-      "reflink": 6,
-      "renet": 1,
-      "uid-number": 3,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/ar/java4shell-the-cpu-qualified-the-server-had-no-java.md": {
-      "proc-path": 1
-    },
-    "packages/www/src/content/blog/ar/nis2-effectiveness-without-theatre.md": {
-      "btrfs": 1,
-      "luks": 2,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/ar/nis2-supply-chain-self-hosted.md": {
-      "luks": 9,
-      "renet": 2
-    },
-    "packages/www/src/content/blog/ar/nis2-the-real-bill.md": {
-      "btrfs": 2,
-      "luks": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/blog/ar/patching-nginx2root-and-php-fork-first.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/blog/de/fork-a-running-kubernetes-cluster.md": {
-      "copy-on-write": 3
-    },
-    "packages/www/src/content/blog/de/git-diff-for-encrypted-disk-images.md": {
-      "aes-xts": 3,
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "dm-crypt": 2,
-      "ext4": 8,
-      "extent-map": 9,
-      "fiemap": 7,
-      "inode": 15,
-      "ioctl": 2,
-      "keyslot": 1,
-      "luks": 9,
-      "reflink": 5
+      "btrfs": 1
     },
     "packages/www/src/content/blog/de/i-benchmarked-btrfs-fragmentation.mdx": {
-      "btrfs": 7,
-      "copy-on-write": 4,
-      "ext4": 2,
-      "extent-map": 1,
-      "luks": 2,
-      "reflink": 3
-    },
-    "packages/www/src/content/blog/de/i-tested-rediacc-against-the-pocketos-incident.mdx": {
-      "btrfs": 3,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "mount-namespace": 4,
-      "proc-path": 2,
-      "reflink": 6,
-      "renet": 1,
-      "uid-number": 3,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/de/java4shell-the-cpu-qualified-the-server-had-no-java.md": {
-      "proc-path": 1
-    },
-    "packages/www/src/content/blog/de/nis2-effectiveness-without-theatre.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "luks": 2,
-      "mount-namespace": 2,
-      "reflink": 3,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/de/nis2-supply-chain-self-hosted.md": {
-      "luks": 9,
-      "renet": 2
-    },
-    "packages/www/src/content/blog/de/nis2-the-real-bill.md": {
-      "btrfs": 2,
-      "luks": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/blog/de/patching-nginx2root-and-php-fork-first.md": {
-      "copy-on-write": 1
+      "btrfs": 1
     },
     "packages/www/src/content/blog/en/i-benchmarked-btrfs-fragmentation.mdx": {
       "btrfs": 1
     },
-    "packages/www/src/content/blog/es/fork-a-running-kubernetes-cluster.md": {
-      "copy-on-write": 3
-    },
-    "packages/www/src/content/blog/es/git-diff-for-encrypted-disk-images.md": {
-      "aes-xts": 3,
-      "btrfs": 5,
-      "dm-crypt": 2,
-      "ext4": 8,
-      "fiemap": 7,
-      "ioctl": 2,
-      "luks": 9,
-      "reflink": 5
-    },
     "packages/www/src/content/blog/es/i-benchmarked-btrfs-fragmentation.mdx": {
-      "btrfs": 7,
-      "copy-on-write": 4,
-      "ext4": 2,
-      "luks": 2,
-      "reflink": 5
-    },
-    "packages/www/src/content/blog/es/i-tested-rediacc-against-the-pocketos-incident.mdx": {
-      "btrfs": 3,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "proc-path": 2,
-      "reflink": 6,
-      "renet": 1,
-      "uid-number": 3,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/es/java4shell-the-cpu-qualified-the-server-had-no-java.md": {
-      "proc-path": 1
-    },
-    "packages/www/src/content/blog/es/nis2-effectiveness-without-theatre.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "luks": 2,
-      "reflink": 3,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/es/nis2-supply-chain-self-hosted.md": {
-      "luks": 9,
-      "renet": 2
-    },
-    "packages/www/src/content/blog/es/nis2-the-real-bill.md": {
-      "btrfs": 2,
-      "luks": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/blog/es/patching-nginx2root-and-php-fork-first.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/blog/et/fork-a-running-kubernetes-cluster.md": {
-      "copy-on-write": 3
-    },
-    "packages/www/src/content/blog/et/git-diff-for-encrypted-disk-images.md": {
-      "aes-xts": 3,
-      "btrfs": 5,
-      "dm-crypt": 2,
-      "ext4": 8,
-      "fiemap": 7,
-      "ioctl": 2,
-      "luks": 9,
-      "reflink": 3
+      "btrfs": 1
     },
     "packages/www/src/content/blog/et/i-benchmarked-btrfs-fragmentation.mdx": {
-      "btrfs": 7,
-      "copy-on-write": 4,
-      "ext4": 2,
-      "luks": 2,
-      "reflink": 1
-    },
-    "packages/www/src/content/blog/et/i-tested-rediacc-against-the-pocketos-incident.mdx": {
-      "btrfs": 3,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "proc-path": 2,
-      "reflink": 6,
-      "renet": 1,
-      "uid-number": 3,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/et/java4shell-the-cpu-qualified-the-server-had-no-java.md": {
-      "proc-path": 1
-    },
-    "packages/www/src/content/blog/et/nis2-effectiveness-without-theatre.md": {
-      "btrfs": 1,
-      "luks": 2,
-      "reflink": 3,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/et/nis2-supply-chain-self-hosted.md": {
-      "luks": 9,
-      "renet": 2
-    },
-    "packages/www/src/content/blog/et/nis2-the-real-bill.md": {
-      "btrfs": 2,
-      "luks": 1
-    },
-    "packages/www/src/content/blog/et/patching-nginx2root-and-php-fork-first.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/blog/fr/fork-a-running-kubernetes-cluster.md": {
-      "copy-on-write": 3
-    },
-    "packages/www/src/content/blog/fr/git-diff-for-encrypted-disk-images.md": {
-      "aes-xts": 3,
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "dm-crypt": 2,
-      "ext4": 8,
-      "fiemap": 7,
-      "inode": 15,
-      "ioctl": 2,
-      "luks": 9,
-      "reflink": 5
+      "btrfs": 1
     },
     "packages/www/src/content/blog/fr/i-benchmarked-btrfs-fragmentation.mdx": {
-      "btrfs": 7,
-      "copy-on-write": 4,
-      "ext4": 2,
-      "luks": 2,
-      "reflink": 5
-    },
-    "packages/www/src/content/blog/fr/i-tested-rediacc-against-the-pocketos-incident.mdx": {
-      "btrfs": 3,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "proc-path": 2,
-      "reflink": 6,
-      "renet": 1,
-      "uid-number": 3,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/fr/java4shell-the-cpu-qualified-the-server-had-no-java.md": {
-      "proc-path": 1
-    },
-    "packages/www/src/content/blog/fr/nis2-effectiveness-without-theatre.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "luks": 2,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/fr/nis2-supply-chain-self-hosted.md": {
-      "luks": 9,
-      "renet": 2
-    },
-    "packages/www/src/content/blog/fr/nis2-the-real-bill.md": {
-      "btrfs": 2,
-      "luks": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/blog/fr/patching-nginx2root-and-php-fork-first.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/blog/it/fork-a-running-kubernetes-cluster.md": {
-      "copy-on-write": 3
-    },
-    "packages/www/src/content/blog/it/git-diff-for-encrypted-disk-images.md": {
-      "aes-xts": 3,
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "dm-crypt": 2,
-      "ext4": 8,
-      "fiemap": 7,
-      "inode": 15,
-      "ioctl": 2,
-      "keyslot": 1,
-      "luks": 9,
-      "reflink": 5
+      "btrfs": 1
     },
     "packages/www/src/content/blog/it/i-benchmarked-btrfs-fragmentation.mdx": {
-      "btrfs": 7,
-      "copy-on-write": 4,
-      "ext4": 2,
-      "luks": 2,
-      "reflink": 5
-    },
-    "packages/www/src/content/blog/it/i-tested-rediacc-against-the-pocketos-incident.mdx": {
-      "btrfs": 3,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "proc-path": 2,
-      "reflink": 6,
-      "renet": 1,
-      "uid-number": 3,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/it/java4shell-the-cpu-qualified-the-server-had-no-java.md": {
-      "proc-path": 1
-    },
-    "packages/www/src/content/blog/it/nis2-effectiveness-without-theatre.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "luks": 2,
-      "mount-namespace": 2,
-      "reflink": 3,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/it/nis2-supply-chain-self-hosted.md": {
-      "luks": 9,
-      "renet": 2
-    },
-    "packages/www/src/content/blog/it/nis2-the-real-bill.md": {
-      "btrfs": 2,
-      "luks": 1,
-      "reflink": 1,
-      "systemd-timer": 1
-    },
-    "packages/www/src/content/blog/it/patching-nginx2root-and-php-fork-first.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/blog/ja/git-diff-for-encrypted-disk-images.md": {
-      "aes-xts": 3,
-      "btrfs": 5,
-      "dm-crypt": 2,
-      "ext4": 8,
-      "fiemap": 7,
-      "luks": 9,
-      "reflink": 1
+      "btrfs": 1
     },
     "packages/www/src/content/blog/ja/i-benchmarked-btrfs-fragmentation.mdx": {
-      "btrfs": 7,
-      "ext4": 2,
-      "luks": 2,
-      "reflink": 5
-    },
-    "packages/www/src/content/blog/ja/i-tested-rediacc-against-the-pocketos-incident.mdx": {
-      "btrfs": 3,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "proc-path": 2,
-      "renet": 1,
-      "uid-number": 3,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/ja/java4shell-the-cpu-qualified-the-server-had-no-java.md": {
-      "proc-path": 1
-    },
-    "packages/www/src/content/blog/ja/nis2-effectiveness-without-theatre.md": {
-      "btrfs": 2,
-      "luks": 2,
-      "reflink": 3,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/ja/nis2-supply-chain-self-hosted.md": {
-      "luks": 9,
-      "renet": 2
-    },
-    "packages/www/src/content/blog/ja/nis2-the-real-bill.md": {
-      "btrfs": 2,
-      "luks": 2
-    },
-    "packages/www/src/content/blog/ko/git-diff-for-encrypted-disk-images.md": {
-      "aes-xts": 3,
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "dm-crypt": 2,
-      "ext4": 8,
-      "fiemap": 7,
-      "inode": 15,
-      "ioctl": 2,
-      "luks": 9,
-      "reflink": 5
+      "btrfs": 1
     },
     "packages/www/src/content/blog/ko/i-benchmarked-btrfs-fragmentation.mdx": {
-      "btrfs": 7,
-      "copy-on-write": 4,
-      "ext4": 2,
-      "luks": 2,
-      "reflink": 5
-    },
-    "packages/www/src/content/blog/ko/i-tested-rediacc-against-the-pocketos-incident.mdx": {
-      "btrfs": 3,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "proc-path": 2,
-      "reflink": 6,
-      "renet": 1,
-      "uid-number": 3,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/ko/java4shell-the-cpu-qualified-the-server-had-no-java.md": {
-      "proc-path": 1
-    },
-    "packages/www/src/content/blog/ko/nis2-effectiveness-without-theatre.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "luks": 2,
-      "reflink": 3,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/ko/nis2-supply-chain-self-hosted.md": {
-      "luks": 9,
-      "renet": 2
-    },
-    "packages/www/src/content/blog/ko/nis2-the-real-bill.md": {
-      "btrfs": 2,
-      "luks": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/blog/ko/patching-nginx2root-and-php-fork-first.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/blog/pt/fork-a-running-kubernetes-cluster.md": {
-      "copy-on-write": 3
-    },
-    "packages/www/src/content/blog/pt/git-diff-for-encrypted-disk-images.md": {
-      "aes-xts": 3,
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "dm-crypt": 2,
-      "ext4": 8,
-      "fiemap": 7,
-      "inode": 15,
-      "ioctl": 2,
-      "luks": 9,
-      "reflink": 5
+      "btrfs": 1
     },
     "packages/www/src/content/blog/pt/i-benchmarked-btrfs-fragmentation.mdx": {
-      "btrfs": 7,
-      "copy-on-write": 4,
-      "ext4": 2,
-      "luks": 2,
-      "reflink": 5
-    },
-    "packages/www/src/content/blog/pt/i-tested-rediacc-against-the-pocketos-incident.mdx": {
-      "btrfs": 3,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "proc-path": 2,
-      "reflink": 6,
-      "renet": 1,
-      "uid-number": 3,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/pt/java4shell-the-cpu-qualified-the-server-had-no-java.md": {
-      "proc-path": 1
-    },
-    "packages/www/src/content/blog/pt/nis2-effectiveness-without-theatre.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "luks": 2,
-      "reflink": 3,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/pt/nis2-supply-chain-self-hosted.md": {
-      "luks": 9,
-      "renet": 2
-    },
-    "packages/www/src/content/blog/pt/nis2-the-real-bill.md": {
-      "btrfs": 2,
-      "luks": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/blog/pt/patching-nginx2root-and-php-fork-first.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/blog/ru/fork-a-running-kubernetes-cluster.md": {
-      "copy-on-write": 3
-    },
-    "packages/www/src/content/blog/ru/git-diff-for-encrypted-disk-images.md": {
-      "aes-xts": 3,
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "dm-crypt": 2,
-      "ext4": 8,
-      "fiemap": 7,
-      "inode": 16,
-      "ioctl": 2,
-      "luks": 9,
-      "reflink": 5
+      "btrfs": 1
     },
     "packages/www/src/content/blog/ru/i-benchmarked-btrfs-fragmentation.mdx": {
-      "btrfs": 7,
-      "copy-on-write": 4,
-      "ext4": 2,
-      "luks": 2,
-      "reflink": 7
-    },
-    "packages/www/src/content/blog/ru/i-tested-rediacc-against-the-pocketos-incident.mdx": {
-      "btrfs": 3,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "mount-namespace": 4,
-      "proc-path": 2,
-      "reflink": 6,
-      "renet": 1,
-      "uid-number": 3,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/ru/java4shell-the-cpu-qualified-the-server-had-no-java.md": {
-      "proc-path": 1
-    },
-    "packages/www/src/content/blog/ru/nis2-effectiveness-without-theatre.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "luks": 2,
-      "reflink": 3,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/ru/nis2-supply-chain-self-hosted.md": {
-      "luks": 9,
-      "renet": 2
-    },
-    "packages/www/src/content/blog/ru/nis2-the-real-bill.md": {
-      "btrfs": 2,
-      "luks": 1,
-      "reflink": 1,
-      "systemd-timer": 1
-    },
-    "packages/www/src/content/blog/ru/patching-nginx2root-and-php-fork-first.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/blog/tr/fork-a-running-kubernetes-cluster.md": {
-      "copy-on-write": 3
-    },
-    "packages/www/src/content/blog/tr/git-diff-for-encrypted-disk-images.md": {
-      "aes-xts": 3,
-      "btrfs": 5,
-      "dm-crypt": 2,
-      "ext4": 8,
-      "fiemap": 7,
-      "inode": 13,
-      "ioctl": 2,
-      "luks": 9,
-      "reflink": 4
+      "btrfs": 1
     },
     "packages/www/src/content/blog/tr/i-benchmarked-btrfs-fragmentation.mdx": {
-      "btrfs": 7,
-      "copy-on-write": 4,
-      "ext4": 2,
-      "luks": 2,
-      "reflink": 5
-    },
-    "packages/www/src/content/blog/tr/i-tested-rediacc-against-the-pocketos-incident.mdx": {
-      "btrfs": 3,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "mount-namespace": 4,
-      "proc-path": 2,
-      "reflink": 6,
-      "renet": 1,
-      "uid-number": 3,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/tr/java4shell-the-cpu-qualified-the-server-had-no-java.md": {
-      "proc-path": 1
-    },
-    "packages/www/src/content/blog/tr/nis2-effectiveness-without-theatre.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "luks": 2,
-      "reflink": 3,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/tr/nis2-supply-chain-self-hosted.md": {
-      "luks": 9,
-      "renet": 2
-    },
-    "packages/www/src/content/blog/tr/nis2-the-real-bill.md": {
-      "btrfs": 2,
-      "luks": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/blog/tr/patching-nginx2root-and-php-fork-first.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/blog/zh/git-diff-for-encrypted-disk-images.md": {
-      "aes-xts": 3,
-      "btrfs": 5,
-      "dm-crypt": 2,
-      "ext4": 8,
-      "fiemap": 7,
-      "inode": 15,
-      "ioctl": 2,
-      "luks": 9,
-      "reflink": 5
+      "btrfs": 1
     },
     "packages/www/src/content/blog/zh/i-benchmarked-btrfs-fragmentation.mdx": {
-      "btrfs": 7,
-      "copy-on-write": 1,
-      "ext4": 2,
-      "luks": 2,
-      "reflink": 5
-    },
-    "packages/www/src/content/blog/zh/i-tested-rediacc-against-the-pocketos-incident.mdx": {
-      "btrfs": 3,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "proc-path": 2,
-      "reflink": 6,
-      "renet": 1,
-      "uid-number": 3,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/zh/java4shell-the-cpu-qualified-the-server-had-no-java.md": {
-      "proc-path": 1
-    },
-    "packages/www/src/content/blog/zh/nis2-effectiveness-without-theatre.md": {
-      "btrfs": 1,
-      "luks": 2,
-      "reflink": 3,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/blog/zh/nis2-supply-chain-self-hosted.md": {
-      "luks": 9,
-      "renet": 2
-    },
-    "packages/www/src/content/blog/zh/nis2-the-real-bill.md": {
-      "btrfs": 2,
-      "luks": 1,
-      "reflink": 1,
-      "systemd-timer": 1
-    },
-    "packages/www/src/content/blog/zh/patching-nginx2root-and-php-fork-first.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/ar/ai-agents-mcp-tools.md": {
-      "reflink": 1,
-      "renet": 4
-    },
-    "packages/www/src/content/docs/ar/architecture-storage.md": {
-      "btrfs": 2,
-      "luks": 5,
-      "reflink": 1
+      "btrfs": 1
     },
     "packages/www/src/content/docs/ar/architecture.md": {
-      "btrfs": 1,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "renet": 11,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/docs/ar/backup-download.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ar/backup-restore-cold.md": {
-      "reflink": 2
-    },
-    "packages/www/src/content/docs/ar/backup-restore-snapshots.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ar/backup-restore-verify.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ar/backup-restore.md": {
-      "luks": 1
+      "renet": 2
     },
     "packages/www/src/content/docs/ar/cli-application.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/ar/dora-provider-sheet.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/ar/experimental-vms.md": {
-      "renet": 5
+      "renet": 4
     },
     "packages/www/src/content/docs/ar/hub-operations.md": {
       "renet": 4
@@ -1107,74 +470,20 @@
     "packages/www/src/content/docs/ar/hub.md": {
       "renet": 7
     },
-    "packages/www/src/content/docs/ar/installation.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ar/kubernetes-clusters.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ar/kubernetes-platform.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/ar/kubernetes.md": {
-      "renet": 5
-    },
-    "packages/www/src/content/docs/ar/legal-ccpa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/ar/legal-data-sovereignty.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ar/legal-gdpr.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ar/legal-hipaa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/ar/legal-iso27001.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ar/legal-nis2-dora.md": {
-      "luks": 3
-    },
-    "packages/www/src/content/docs/ar/legal-overview.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ar/legal-pci-dss.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ar/legal-soc2.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ar/license-chain.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ar/limits-backups.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ar/limits-platform.md": {
-      "btrfs": 3
-    },
-    "packages/www/src/content/docs/ar/limits.md": {
-      "btrfs": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/ar/migration-compose.md": {
       "renet": 3
     },
     "packages/www/src/content/docs/ar/migration.md": {
-      "renet": 4,
-      "uid-number": 2
+      "renet": 4
     },
     "packages/www/src/content/docs/ar/monitoring-repair.md": {
       "renet": 1
     },
     "packages/www/src/content/docs/ar/monitoring-storage.md": {
-      "btrfs": 5,
-      "reflink": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ar/monitoring.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/ar/networking-labels.md": {
       "renet": 1
@@ -1183,31 +492,20 @@
       "renet": 1
     },
     "packages/www/src/content/docs/ar/networking.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/ar/on-premise.md": {
-      "renet": 2
+      "renet": 5
     },
     "packages/www/src/content/docs/ar/pruning.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/ar/quick-start.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/ar/rdc-vs-renet.md": {
-      "renet": 18
+      "renet": 1
     },
     "packages/www/src/content/docs/ar/repositories-secrets.md": {
       "renet": 1,
       "var-run-rediacc": 1
     },
-    "packages/www/src/content/docs/ar/repositories.md": {
-      "luks": 2,
-      "uid-number": 1
-    },
     "packages/www/src/content/docs/ar/requirements.md": {
-      "btrfs": 3,
-      "renet": 4
+      "renet": 1
     },
     "packages/www/src/content/docs/ar/rules-of-rediacc-criu.md": {
       "renet": 1
@@ -1218,20 +516,14 @@
     "packages/www/src/content/docs/ar/rules-of-rediacc.md": {
       "renet": 4
     },
-    "packages/www/src/content/docs/ar/security-disclosure-policy.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/ar/server-reference-commands.md": {
-      "renet": 42
+      "renet": 8
     },
     "packages/www/src/content/docs/ar/server-reference-storage.md": {
-      "btrfs": 4,
-      "reflink": 1,
-      "renet": 9
+      "renet": 4
     },
     "packages/www/src/content/docs/ar/server-reference.md": {
-      "luks": 1,
-      "renet": 12
+      "renet": 2
     },
     "packages/www/src/content/docs/ar/services-lifecycle.md": {
       "renet": 4
@@ -1243,203 +535,68 @@
       "renet": 1
     },
     "packages/www/src/content/docs/ar/services.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/ar/setup-cloud-provisioning.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ar/setup-datastore.md": {
-      "btrfs": 3,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/ar/setup-infrastructure.md": {
-      "renet": 1
+      "renet": 5
     },
     "packages/www/src/content/docs/ar/setup.md": {
-      "renet": 3
+      "renet": 1
     },
     "packages/www/src/content/docs/ar/subscription-licensing-renewal.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/ar/subscription-licensing.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/ar/time-travel-recovery.md": {
-      "btrfs": 1
+      "renet": 1
     },
     "packages/www/src/content/docs/ar/tools.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/ar/troubleshooting-distributions.md": {
-      "btrfs": 5
+      "btrfs": 2
     },
     "packages/www/src/content/docs/ar/troubleshooting-docker.md": {
-      "renet": 3
+      "renet": 2
     },
     "packages/www/src/content/docs/ar/troubleshooting.md": {
-      "btrfs": 1,
-      "renet": 6
-    },
-    "packages/www/src/content/docs/ar/tutorial-add-server.mdx": {
-      "renet": 5
+      "renet": 2
     },
     "packages/www/src/content/docs/ar/tutorial-deploy-app.mdx": {
       "renet": 1
-    },
-    "packages/www/src/content/docs/ar/tutorial-forking.mdx": {
-      "btrfs": 1
-    },
-    "packages/www/src/content/docs/ar/tutorial-installation.mdx": {
-      "renet": 3
     },
     "packages/www/src/content/docs/ar/tutorial-managing-secrets.mdx": {
       "renet": 1,
       "var-run-rediacc": 3
     },
-    "packages/www/src/content/docs/ar/tutorial-monitoring.mdx": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/ar/tutorial-production-mode.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/de/ai-agents-mcp-tools.md": {
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 4
-    },
-    "packages/www/src/content/docs/de/ai-agents-safety-secrets.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/de/architecture-storage.md": {
-      "btrfs": 2,
-      "copy-on-write": 2,
-      "luks": 5,
-      "reflink": 1
-    },
     "packages/www/src/content/docs/de/architecture.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "mount-namespace": 1,
-      "renet": 11,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/docs/de/backup-download.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/de/backup-restore-cold.md": {
-      "copy-on-write": 1,
-      "reflink": 2
-    },
-    "packages/www/src/content/docs/de/backup-restore-schedules.md": {
-      "systemd-timer": 2
-    },
-    "packages/www/src/content/docs/de/backup-restore-snapshots.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/de/backup-restore-verify.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/de/backup-restore.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/de/checkpoints-and-history.md": {
-      "copy-on-write": 1
+      "renet": 2
     },
     "packages/www/src/content/docs/de/cli-application.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/de/development-environments.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/de/dora-provider-sheet.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/de/experimental-vms.md": {
-      "renet": 5
+      "renet": 4
     },
     "packages/www/src/content/docs/de/hub-operations.md": {
-      "renet": 4,
-      "systemd-timer": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/de/hub.md": {
       "renet": 7
     },
-    "packages/www/src/content/docs/de/installation.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/de/kubernetes-clusters.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/de/kubernetes-platform.md": {
-      "copy-on-write": 2,
-      "renet": 2
-    },
     "packages/www/src/content/docs/de/kubernetes.md": {
-      "copy-on-write": 1,
-      "renet": 5
-    },
-    "packages/www/src/content/docs/de/legal-ccpa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/de/legal-data-sovereignty.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/de/legal-gdpr.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/de/legal-hipaa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/de/legal-iso27001.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/de/legal-nis2-dora.md": {
-      "luks": 3
-    },
-    "packages/www/src/content/docs/de/legal-overview.md": {
-      "copy-on-write": 1,
-      "luks": 1
-    },
-    "packages/www/src/content/docs/de/legal-pci-dss.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/de/legal-soc2.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/de/license-chain.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/de/limits-backups.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/de/limits-platform.md": {
-      "btrfs": 3
-    },
-    "packages/www/src/content/docs/de/limits.md": {
-      "btrfs": 1,
-      "copy-on-write": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/de/migration-compose.md": {
       "renet": 3
     },
     "packages/www/src/content/docs/de/migration.md": {
-      "renet": 4,
-      "uid-number": 2
+      "renet": 4
     },
     "packages/www/src/content/docs/de/monitoring-repair.md": {
       "renet": 1
     },
     "packages/www/src/content/docs/de/monitoring-storage.md": {
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/de/monitoring.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/de/networking-labels.md": {
       "renet": 1
@@ -1448,42 +605,20 @@
       "renet": 1
     },
     "packages/www/src/content/docs/de/networking.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/de/on-premise.md": {
-      "renet": 2
+      "renet": 5
     },
     "packages/www/src/content/docs/de/pruning.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/de/quick-start.md": {
-      "copy-on-write": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/de/rdc-cheat-sheet.md": {
-      "copy-on-write": 1
-    },
     "packages/www/src/content/docs/de/rdc-vs-renet.md": {
-      "renet": 18
-    },
-    "packages/www/src/content/docs/de/repo-branching.md": {
-      "copy-on-write": 2
-    },
-    "packages/www/src/content/docs/de/repo-diff.md": {
-      "copy-on-write": 3
+      "renet": 1
     },
     "packages/www/src/content/docs/de/repositories-secrets.md": {
       "renet": 1,
       "var-run-rediacc": 1
     },
-    "packages/www/src/content/docs/de/repositories.md": {
-      "copy-on-write": 2,
-      "luks": 2,
-      "uid-number": 1
-    },
     "packages/www/src/content/docs/de/requirements.md": {
-      "btrfs": 3,
-      "renet": 4
+      "renet": 1
     },
     "packages/www/src/content/docs/de/rules-of-rediacc-criu.md": {
       "renet": 1
@@ -1492,25 +627,16 @@
       "renet": 1
     },
     "packages/www/src/content/docs/de/rules-of-rediacc.md": {
-      "copy-on-write": 1,
       "renet": 4
     },
-    "packages/www/src/content/docs/de/security-disclosure-policy.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/de/server-reference-commands.md": {
-      "copy-on-write": 1,
-      "renet": 42
+      "renet": 8
     },
     "packages/www/src/content/docs/de/server-reference-storage.md": {
-      "btrfs": 4,
-      "copy-on-write": 2,
-      "reflink": 1,
-      "renet": 9
+      "renet": 4
     },
     "packages/www/src/content/docs/de/server-reference.md": {
-      "luks": 1,
-      "renet": 12
+      "renet": 2
     },
     "packages/www/src/content/docs/de/services-lifecycle.md": {
       "renet": 4
@@ -1522,76 +648,38 @@
       "renet": 1
     },
     "packages/www/src/content/docs/de/services.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/de/setup-cloud-provisioning.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/de/setup-datastore.md": {
-      "btrfs": 3,
-      "copy-on-write": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/de/setup-infrastructure.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/de/setup.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/de/subscription-licensing-renewal.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/de/subscription-licensing.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/de/time-travel-recovery.md": {
-      "btrfs": 1
-    },
-    "packages/www/src/content/docs/de/tools.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/de/troubleshooting-distributions.md": {
-      "btrfs": 5
-    },
-    "packages/www/src/content/docs/de/troubleshooting-docker.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/de/troubleshooting.md": {
-      "btrfs": 1,
-      "renet": 6
-    },
-    "packages/www/src/content/docs/de/tutorial-add-server.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/de/tutorial-branching.mdx": {
-      "reflink": 1
+    "packages/www/src/content/docs/de/setup.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/de/subscription-licensing-renewal.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/de/subscription-licensing.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/de/tools.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/de/troubleshooting-distributions.md": {
+      "btrfs": 2
+    },
+    "packages/www/src/content/docs/de/troubleshooting-docker.md": {
+      "renet": 2
+    },
+    "packages/www/src/content/docs/de/troubleshooting.md": {
+      "renet": 2
     },
     "packages/www/src/content/docs/de/tutorial-deploy-app.mdx": {
       "renet": 1
-    },
-    "packages/www/src/content/docs/de/tutorial-fork-isolation.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/de/tutorial-forking.mdx": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/de/tutorial-installation.mdx": {
-      "renet": 3
     },
     "packages/www/src/content/docs/de/tutorial-managing-secrets.mdx": {
       "renet": 1,
       "var-run-rediacc": 3
     },
-    "packages/www/src/content/docs/de/tutorial-monitoring.mdx": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/de/tutorial-production-mode.mdx": {
       "renet": 5
-    },
-    "packages/www/src/content/docs/de/tutorial-storage-management.mdx": {
-      "copy-on-write": 1
     },
     "packages/www/src/content/docs/en/architecture.md": {
       "renet": 2
@@ -1712,59 +800,14 @@
     "packages/www/src/content/docs/en/tutorial-production-mode.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/es/ai-agents-mcp-tools.md": {
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 4
-    },
-    "packages/www/src/content/docs/es/ai-agents-safety-secrets.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/es/architecture-storage.md": {
-      "btrfs": 2,
-      "copy-on-write": 2,
-      "luks": 5,
-      "reflink": 1
-    },
     "packages/www/src/content/docs/es/architecture.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "renet": 11,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/docs/es/backup-download.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/es/backup-restore-cold.md": {
-      "copy-on-write": 1,
-      "reflink": 2
-    },
-    "packages/www/src/content/docs/es/backup-restore-snapshots.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/es/backup-restore-verify.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/es/backup-restore.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/es/checkpoints-and-history.md": {
-      "copy-on-write": 1
+      "renet": 2
     },
     "packages/www/src/content/docs/es/cli-application.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/es/development-environments.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/es/dora-provider-sheet.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/es/experimental-vms.md": {
-      "renet": 5
+      "renet": 4
     },
     "packages/www/src/content/docs/es/hub-operations.md": {
       "renet": 4
@@ -1772,79 +815,20 @@
     "packages/www/src/content/docs/es/hub.md": {
       "renet": 7
     },
-    "packages/www/src/content/docs/es/installation.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/es/kubernetes-clusters.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/es/kubernetes-platform.md": {
-      "copy-on-write": 2,
-      "renet": 2
-    },
     "packages/www/src/content/docs/es/kubernetes.md": {
-      "copy-on-write": 1,
-      "renet": 5
-    },
-    "packages/www/src/content/docs/es/legal-ccpa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/es/legal-data-sovereignty.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/es/legal-gdpr.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/es/legal-hipaa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/es/legal-iso27001.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/es/legal-nis2-dora.md": {
-      "luks": 3
-    },
-    "packages/www/src/content/docs/es/legal-overview.md": {
-      "copy-on-write": 1,
-      "luks": 1
-    },
-    "packages/www/src/content/docs/es/legal-pci-dss.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/es/legal-soc2.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/es/license-chain.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/es/limits-backups.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/es/limits-platform.md": {
-      "btrfs": 3
-    },
-    "packages/www/src/content/docs/es/limits.md": {
-      "btrfs": 1,
-      "copy-on-write": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/es/migration-compose.md": {
       "renet": 3
     },
     "packages/www/src/content/docs/es/migration.md": {
-      "renet": 4,
-      "uid-number": 2
+      "renet": 4
     },
     "packages/www/src/content/docs/es/monitoring-repair.md": {
       "renet": 1
     },
     "packages/www/src/content/docs/es/monitoring-storage.md": {
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/es/monitoring.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/es/networking-labels.md": {
       "renet": 1
@@ -1853,42 +837,20 @@
       "renet": 1
     },
     "packages/www/src/content/docs/es/networking.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/es/on-premise.md": {
-      "renet": 2
+      "renet": 5
     },
     "packages/www/src/content/docs/es/pruning.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/es/quick-start.md": {
-      "copy-on-write": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/es/rdc-cheat-sheet.md": {
-      "copy-on-write": 1
-    },
     "packages/www/src/content/docs/es/rdc-vs-renet.md": {
-      "renet": 18
-    },
-    "packages/www/src/content/docs/es/repo-branching.md": {
-      "copy-on-write": 2
-    },
-    "packages/www/src/content/docs/es/repo-diff.md": {
-      "copy-on-write": 3
+      "renet": 1
     },
     "packages/www/src/content/docs/es/repositories-secrets.md": {
       "renet": 1,
       "var-run-rediacc": 1
     },
-    "packages/www/src/content/docs/es/repositories.md": {
-      "copy-on-write": 2,
-      "luks": 2,
-      "uid-number": 1
-    },
     "packages/www/src/content/docs/es/requirements.md": {
-      "btrfs": 3,
-      "renet": 4
+      "renet": 1
     },
     "packages/www/src/content/docs/es/rules-of-rediacc-criu.md": {
       "renet": 1
@@ -1897,25 +859,16 @@
       "renet": 1
     },
     "packages/www/src/content/docs/es/rules-of-rediacc.md": {
-      "copy-on-write": 1,
       "renet": 4
     },
-    "packages/www/src/content/docs/es/security-disclosure-policy.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/es/server-reference-commands.md": {
-      "copy-on-write": 1,
-      "renet": 42
+      "renet": 8
     },
     "packages/www/src/content/docs/es/server-reference-storage.md": {
-      "btrfs": 4,
-      "copy-on-write": 2,
-      "reflink": 1,
-      "renet": 9
+      "renet": 4
     },
     "packages/www/src/content/docs/es/server-reference.md": {
-      "luks": 1,
-      "renet": 12
+      "renet": 2
     },
     "packages/www/src/content/docs/es/services-lifecycle.md": {
       "renet": 4
@@ -1927,116 +880,47 @@
       "renet": 1
     },
     "packages/www/src/content/docs/es/services.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/es/setup-cloud-provisioning.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/es/setup-datastore.md": {
-      "btrfs": 3,
-      "copy-on-write": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/es/setup-infrastructure.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/es/setup.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/es/subscription-licensing-renewal.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/es/subscription-licensing.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/es/time-travel-recovery.md": {
-      "btrfs": 1
-    },
-    "packages/www/src/content/docs/es/tools.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/es/troubleshooting-distributions.md": {
-      "btrfs": 5
-    },
-    "packages/www/src/content/docs/es/troubleshooting-docker.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/es/troubleshooting.md": {
-      "btrfs": 1,
-      "renet": 6
-    },
-    "packages/www/src/content/docs/es/tutorial-add-server.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/es/tutorial-branching.mdx": {
-      "reflink": 1
+    "packages/www/src/content/docs/es/setup.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/es/subscription-licensing-renewal.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/es/subscription-licensing.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/es/tools.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/es/troubleshooting-distributions.md": {
+      "btrfs": 2
+    },
+    "packages/www/src/content/docs/es/troubleshooting-docker.md": {
+      "renet": 2
+    },
+    "packages/www/src/content/docs/es/troubleshooting.md": {
+      "renet": 2
     },
     "packages/www/src/content/docs/es/tutorial-deploy-app.mdx": {
       "renet": 1
-    },
-    "packages/www/src/content/docs/es/tutorial-fork-isolation.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/es/tutorial-forking.mdx": {
-      "btrfs": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/es/tutorial-installation.mdx": {
-      "renet": 3
     },
     "packages/www/src/content/docs/es/tutorial-managing-secrets.mdx": {
       "renet": 1,
       "var-run-rediacc": 3
     },
-    "packages/www/src/content/docs/es/tutorial-monitoring.mdx": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/es/tutorial-production-mode.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/es/tutorial-storage-management.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/et/ai-agents-mcp-tools.md": {
-      "reflink": 1,
-      "renet": 4
-    },
-    "packages/www/src/content/docs/et/architecture-storage.md": {
-      "btrfs": 2,
-      "luks": 5,
-      "reflink": 1
-    },
     "packages/www/src/content/docs/et/architecture.md": {
-      "btrfs": 1,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "renet": 11,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/docs/et/backup-download.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/et/backup-restore-cold.md": {
-      "reflink": 2
-    },
-    "packages/www/src/content/docs/et/backup-restore-snapshots.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/et/backup-restore-verify.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/et/backup-restore.md": {
-      "luks": 1
+      "renet": 2
     },
     "packages/www/src/content/docs/et/cli-application.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/et/dora-provider-sheet.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/et/experimental-vms.md": {
-      "renet": 5
+      "renet": 4
     },
     "packages/www/src/content/docs/et/hub-operations.md": {
       "renet": 4
@@ -2044,74 +928,20 @@
     "packages/www/src/content/docs/et/hub.md": {
       "renet": 7
     },
-    "packages/www/src/content/docs/et/installation.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/et/kubernetes-clusters.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/et/kubernetes-platform.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/et/kubernetes.md": {
-      "renet": 5
-    },
-    "packages/www/src/content/docs/et/legal-ccpa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/et/legal-data-sovereignty.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/et/legal-gdpr.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/et/legal-hipaa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/et/legal-iso27001.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/et/legal-nis2-dora.md": {
-      "luks": 3
-    },
-    "packages/www/src/content/docs/et/legal-overview.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/et/legal-pci-dss.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/et/legal-soc2.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/et/license-chain.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/et/limits-backups.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/et/limits-platform.md": {
-      "btrfs": 3
-    },
-    "packages/www/src/content/docs/et/limits.md": {
-      "btrfs": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/et/migration-compose.md": {
       "renet": 3
     },
     "packages/www/src/content/docs/et/migration.md": {
-      "renet": 4,
-      "uid-number": 2
+      "renet": 4
     },
     "packages/www/src/content/docs/et/monitoring-repair.md": {
       "renet": 1
     },
     "packages/www/src/content/docs/et/monitoring-storage.md": {
-      "btrfs": 5,
-      "reflink": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/et/monitoring.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/et/networking-labels.md": {
       "renet": 1
@@ -2120,31 +950,20 @@
       "renet": 1
     },
     "packages/www/src/content/docs/et/networking.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/et/on-premise.md": {
-      "renet": 2
+      "renet": 5
     },
     "packages/www/src/content/docs/et/pruning.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/et/quick-start.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/et/rdc-vs-renet.md": {
-      "renet": 18
+      "renet": 1
     },
     "packages/www/src/content/docs/et/repositories-secrets.md": {
       "renet": 1,
       "var-run-rediacc": 1
     },
-    "packages/www/src/content/docs/et/repositories.md": {
-      "luks": 2,
-      "uid-number": 1
-    },
     "packages/www/src/content/docs/et/requirements.md": {
-      "btrfs": 3,
-      "renet": 4
+      "renet": 1
     },
     "packages/www/src/content/docs/et/rules-of-rediacc-criu.md": {
       "renet": 1
@@ -2155,20 +974,14 @@
     "packages/www/src/content/docs/et/rules-of-rediacc.md": {
       "renet": 4
     },
-    "packages/www/src/content/docs/et/security-disclosure-policy.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/et/server-reference-commands.md": {
-      "renet": 42
+      "renet": 8
     },
     "packages/www/src/content/docs/et/server-reference-storage.md": {
-      "btrfs": 4,
-      "reflink": 1,
-      "renet": 9
+      "renet": 4
     },
     "packages/www/src/content/docs/et/server-reference.md": {
-      "luks": 1,
-      "renet": 12
+      "renet": 2
     },
     "packages/www/src/content/docs/et/services-lifecycle.md": {
       "renet": 4
@@ -2180,117 +993,47 @@
       "renet": 1
     },
     "packages/www/src/content/docs/et/services.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/et/setup-cloud-provisioning.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/et/setup-datastore.md": {
-      "btrfs": 3,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/et/setup-infrastructure.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/et/setup.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/et/subscription-licensing-renewal.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/et/subscription-licensing.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/et/time-travel-recovery.md": {
-      "btrfs": 1
-    },
-    "packages/www/src/content/docs/et/tools.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/et/troubleshooting-distributions.md": {
-      "btrfs": 5
-    },
-    "packages/www/src/content/docs/et/troubleshooting-docker.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/et/troubleshooting.md": {
-      "btrfs": 1,
-      "renet": 6
-    },
-    "packages/www/src/content/docs/et/tutorial-add-server.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/et/tutorial-branching.mdx": {
-      "reflink": 1
+    "packages/www/src/content/docs/et/setup.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/et/subscription-licensing-renewal.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/et/subscription-licensing.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/et/tools.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/et/troubleshooting-distributions.md": {
+      "btrfs": 2
+    },
+    "packages/www/src/content/docs/et/troubleshooting-docker.md": {
+      "renet": 2
+    },
+    "packages/www/src/content/docs/et/troubleshooting.md": {
+      "renet": 2
     },
     "packages/www/src/content/docs/et/tutorial-deploy-app.mdx": {
       "renet": 1
-    },
-    "packages/www/src/content/docs/et/tutorial-fork-isolation.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/et/tutorial-forking.mdx": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/et/tutorial-installation.mdx": {
-      "renet": 3
     },
     "packages/www/src/content/docs/et/tutorial-managing-secrets.mdx": {
       "renet": 1,
       "var-run-rediacc": 3
     },
-    "packages/www/src/content/docs/et/tutorial-monitoring.mdx": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/et/tutorial-production-mode.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/et/tutorial-storage-management.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/fr/ai-agents-mcp-tools.md": {
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 4
-    },
-    "packages/www/src/content/docs/fr/architecture-storage.md": {
-      "btrfs": 2,
-      "luks": 5,
-      "reflink": 1
-    },
     "packages/www/src/content/docs/fr/architecture.md": {
-      "btrfs": 1,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "renet": 11,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/docs/fr/backup-download.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/fr/backup-restore-cold.md": {
-      "reflink": 2
-    },
-    "packages/www/src/content/docs/fr/backup-restore-snapshots.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/fr/backup-restore-verify.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/fr/backup-restore.md": {
-      "luks": 1
+      "renet": 2
     },
     "packages/www/src/content/docs/fr/cli-application.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/fr/dora-provider-sheet.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/fr/experimental-vms.md": {
-      "renet": 5
+      "renet": 4
     },
     "packages/www/src/content/docs/fr/hub-operations.md": {
       "renet": 4
@@ -2298,74 +1041,20 @@
     "packages/www/src/content/docs/fr/hub.md": {
       "renet": 7
     },
-    "packages/www/src/content/docs/fr/installation.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/fr/kubernetes-clusters.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/fr/kubernetes-platform.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/fr/kubernetes.md": {
-      "renet": 5
-    },
-    "packages/www/src/content/docs/fr/legal-ccpa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/fr/legal-data-sovereignty.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/fr/legal-gdpr.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/fr/legal-hipaa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/fr/legal-iso27001.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/fr/legal-nis2-dora.md": {
-      "luks": 3
-    },
-    "packages/www/src/content/docs/fr/legal-overview.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/fr/legal-pci-dss.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/fr/legal-soc2.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/fr/license-chain.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/fr/limits-backups.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/fr/limits-platform.md": {
-      "btrfs": 3
-    },
-    "packages/www/src/content/docs/fr/limits.md": {
-      "btrfs": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/fr/migration-compose.md": {
       "renet": 3
     },
     "packages/www/src/content/docs/fr/migration.md": {
-      "renet": 4,
-      "uid-number": 2
+      "renet": 4
     },
     "packages/www/src/content/docs/fr/monitoring-repair.md": {
       "renet": 1
     },
     "packages/www/src/content/docs/fr/monitoring-storage.md": {
-      "btrfs": 5,
-      "reflink": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/fr/monitoring.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/fr/networking-labels.md": {
       "renet": 1
@@ -2374,31 +1063,20 @@
       "renet": 1
     },
     "packages/www/src/content/docs/fr/networking.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/fr/on-premise.md": {
-      "renet": 2
+      "renet": 5
     },
     "packages/www/src/content/docs/fr/pruning.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/fr/quick-start.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/fr/rdc-vs-renet.md": {
-      "renet": 18
+      "renet": 1
     },
     "packages/www/src/content/docs/fr/repositories-secrets.md": {
       "renet": 1,
       "var-run-rediacc": 1
     },
-    "packages/www/src/content/docs/fr/repositories.md": {
-      "luks": 2,
-      "uid-number": 1
-    },
     "packages/www/src/content/docs/fr/requirements.md": {
-      "btrfs": 3,
-      "renet": 4
+      "renet": 1
     },
     "packages/www/src/content/docs/fr/rules-of-rediacc-criu.md": {
       "renet": 1
@@ -2409,20 +1087,14 @@
     "packages/www/src/content/docs/fr/rules-of-rediacc.md": {
       "renet": 4
     },
-    "packages/www/src/content/docs/fr/security-disclosure-policy.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/fr/server-reference-commands.md": {
-      "renet": 42
+      "renet": 8
     },
     "packages/www/src/content/docs/fr/server-reference-storage.md": {
-      "btrfs": 4,
-      "reflink": 1,
-      "renet": 9
+      "renet": 4
     },
     "packages/www/src/content/docs/fr/server-reference.md": {
-      "luks": 1,
-      "renet": 12
+      "renet": 2
     },
     "packages/www/src/content/docs/fr/services-lifecycle.md": {
       "renet": 4
@@ -2434,130 +1106,47 @@
       "renet": 1
     },
     "packages/www/src/content/docs/fr/services.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/fr/setup-cloud-provisioning.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/fr/setup-datastore.md": {
-      "btrfs": 3,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/fr/setup-infrastructure.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/fr/setup.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/fr/subscription-licensing-renewal.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/fr/subscription-licensing.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/fr/time-travel-recovery.md": {
-      "btrfs": 1
-    },
-    "packages/www/src/content/docs/fr/tools.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/fr/troubleshooting-distributions.md": {
-      "btrfs": 5
-    },
-    "packages/www/src/content/docs/fr/troubleshooting-docker.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/fr/troubleshooting.md": {
-      "btrfs": 1,
-      "renet": 6
-    },
-    "packages/www/src/content/docs/fr/tutorial-add-server.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/fr/tutorial-branching.mdx": {
-      "reflink": 1
+    "packages/www/src/content/docs/fr/setup.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/fr/subscription-licensing-renewal.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/fr/subscription-licensing.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/fr/tools.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/fr/troubleshooting-distributions.md": {
+      "btrfs": 2
+    },
+    "packages/www/src/content/docs/fr/troubleshooting-docker.md": {
+      "renet": 2
+    },
+    "packages/www/src/content/docs/fr/troubleshooting.md": {
+      "renet": 2
     },
     "packages/www/src/content/docs/fr/tutorial-deploy-app.mdx": {
       "renet": 1
-    },
-    "packages/www/src/content/docs/fr/tutorial-fork-isolation.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/fr/tutorial-forking.mdx": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/fr/tutorial-installation.mdx": {
-      "renet": 3
     },
     "packages/www/src/content/docs/fr/tutorial-managing-secrets.mdx": {
       "renet": 1,
       "var-run-rediacc": 3
     },
-    "packages/www/src/content/docs/fr/tutorial-monitoring.mdx": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/fr/tutorial-production-mode.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/fr/tutorial-storage-management.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/it/ai-agents-mcp-tools.md": {
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 4
-    },
-    "packages/www/src/content/docs/it/ai-agents-safety-secrets.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/it/architecture-storage.md": {
-      "btrfs": 2,
-      "copy-on-write": 2,
-      "luks": 5,
-      "reflink": 1
-    },
     "packages/www/src/content/docs/it/architecture.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "mount-namespace": 1,
-      "renet": 11,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/docs/it/backup-download.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/it/backup-restore-cold.md": {
-      "copy-on-write": 1,
-      "reflink": 2
-    },
-    "packages/www/src/content/docs/it/backup-restore-snapshots.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/it/backup-restore-verify.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/it/backup-restore.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/it/checkpoints-and-history.md": {
-      "copy-on-write": 1
+      "renet": 2
     },
     "packages/www/src/content/docs/it/cli-application.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/it/development-environments.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/it/dora-provider-sheet.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/it/experimental-vms.md": {
-      "renet": 5
+      "renet": 4
     },
     "packages/www/src/content/docs/it/hub-operations.md": {
       "renet": 4
@@ -2565,79 +1154,20 @@
     "packages/www/src/content/docs/it/hub.md": {
       "renet": 7
     },
-    "packages/www/src/content/docs/it/installation.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/it/kubernetes-clusters.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/it/kubernetes-platform.md": {
-      "copy-on-write": 2,
-      "renet": 2
-    },
     "packages/www/src/content/docs/it/kubernetes.md": {
-      "copy-on-write": 1,
-      "renet": 5
-    },
-    "packages/www/src/content/docs/it/legal-ccpa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/it/legal-data-sovereignty.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/it/legal-gdpr.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/it/legal-hipaa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/it/legal-iso27001.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/it/legal-nis2-dora.md": {
-      "luks": 3
-    },
-    "packages/www/src/content/docs/it/legal-overview.md": {
-      "copy-on-write": 1,
-      "luks": 1
-    },
-    "packages/www/src/content/docs/it/legal-pci-dss.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/it/legal-soc2.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/it/license-chain.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/it/limits-backups.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/it/limits-platform.md": {
-      "btrfs": 3
-    },
-    "packages/www/src/content/docs/it/limits.md": {
-      "btrfs": 1,
-      "copy-on-write": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/it/migration-compose.md": {
       "renet": 3
     },
     "packages/www/src/content/docs/it/migration.md": {
-      "renet": 4,
-      "uid-number": 2
+      "renet": 4
     },
     "packages/www/src/content/docs/it/monitoring-repair.md": {
       "renet": 1
     },
     "packages/www/src/content/docs/it/monitoring-storage.md": {
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/it/monitoring.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/it/networking-labels.md": {
       "renet": 1
@@ -2646,42 +1176,20 @@
       "renet": 1
     },
     "packages/www/src/content/docs/it/networking.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/it/on-premise.md": {
-      "renet": 2
+      "renet": 5
     },
     "packages/www/src/content/docs/it/pruning.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/it/quick-start.md": {
-      "copy-on-write": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/it/rdc-cheat-sheet.md": {
-      "copy-on-write": 1
-    },
     "packages/www/src/content/docs/it/rdc-vs-renet.md": {
-      "renet": 18
-    },
-    "packages/www/src/content/docs/it/repo-branching.md": {
-      "copy-on-write": 2
-    },
-    "packages/www/src/content/docs/it/repo-diff.md": {
-      "copy-on-write": 3
+      "renet": 1
     },
     "packages/www/src/content/docs/it/repositories-secrets.md": {
       "renet": 1,
       "var-run-rediacc": 1
     },
-    "packages/www/src/content/docs/it/repositories.md": {
-      "copy-on-write": 2,
-      "luks": 2,
-      "uid-number": 1
-    },
     "packages/www/src/content/docs/it/requirements.md": {
-      "btrfs": 3,
-      "renet": 4
+      "renet": 1
     },
     "packages/www/src/content/docs/it/rules-of-rediacc-criu.md": {
       "renet": 1
@@ -2690,25 +1198,16 @@
       "renet": 1
     },
     "packages/www/src/content/docs/it/rules-of-rediacc.md": {
-      "copy-on-write": 1,
       "renet": 4
     },
-    "packages/www/src/content/docs/it/security-disclosure-policy.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/it/server-reference-commands.md": {
-      "copy-on-write": 1,
-      "renet": 42
+      "renet": 8
     },
     "packages/www/src/content/docs/it/server-reference-storage.md": {
-      "btrfs": 4,
-      "copy-on-write": 2,
-      "reflink": 1,
-      "renet": 9
+      "renet": 4
     },
     "packages/www/src/content/docs/it/server-reference.md": {
-      "luks": 1,
-      "renet": 12
+      "renet": 2
     },
     "packages/www/src/content/docs/it/services-lifecycle.md": {
       "renet": 4
@@ -2720,117 +1219,47 @@
       "renet": 1
     },
     "packages/www/src/content/docs/it/services.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/it/setup-cloud-provisioning.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/it/setup-datastore.md": {
-      "btrfs": 3,
-      "copy-on-write": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/it/setup-infrastructure.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/it/setup.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/it/subscription-licensing-renewal.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/it/subscription-licensing.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/it/time-travel-recovery.md": {
-      "btrfs": 1
-    },
-    "packages/www/src/content/docs/it/tools.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/it/troubleshooting-distributions.md": {
-      "btrfs": 5
-    },
-    "packages/www/src/content/docs/it/troubleshooting-docker.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/it/troubleshooting.md": {
-      "btrfs": 1,
-      "renet": 6
-    },
-    "packages/www/src/content/docs/it/tutorial-add-server.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/it/tutorial-branching.mdx": {
-      "reflink": 1
+    "packages/www/src/content/docs/it/setup.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/it/subscription-licensing-renewal.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/it/subscription-licensing.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/it/tools.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/it/troubleshooting-distributions.md": {
+      "btrfs": 2
+    },
+    "packages/www/src/content/docs/it/troubleshooting-docker.md": {
+      "renet": 2
+    },
+    "packages/www/src/content/docs/it/troubleshooting.md": {
+      "renet": 2
     },
     "packages/www/src/content/docs/it/tutorial-deploy-app.mdx": {
       "renet": 1
-    },
-    "packages/www/src/content/docs/it/tutorial-fork-isolation.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/it/tutorial-forking.mdx": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/it/tutorial-installation.mdx": {
-      "renet": 3
     },
     "packages/www/src/content/docs/it/tutorial-managing-secrets.mdx": {
       "renet": 1,
       "var-run-rediacc": 3
     },
-    "packages/www/src/content/docs/it/tutorial-monitoring.mdx": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/it/tutorial-production-mode.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/it/tutorial-storage-management.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/ja/ai-agents-mcp-tools.md": {
-      "reflink": 1,
-      "renet": 4
-    },
-    "packages/www/src/content/docs/ja/architecture-storage.md": {
-      "btrfs": 2,
-      "luks": 5,
-      "reflink": 1
-    },
     "packages/www/src/content/docs/ja/architecture.md": {
-      "btrfs": 1,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "renet": 11,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/docs/ja/backup-download.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ja/backup-restore-cold.md": {
-      "reflink": 2
-    },
-    "packages/www/src/content/docs/ja/backup-restore-snapshots.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ja/backup-restore-verify.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ja/backup-restore.md": {
-      "luks": 1
+      "renet": 2
     },
     "packages/www/src/content/docs/ja/cli-application.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/ja/dora-provider-sheet.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/ja/experimental-vms.md": {
-      "renet": 5
+      "renet": 4
     },
     "packages/www/src/content/docs/ja/hub-operations.md": {
       "renet": 4
@@ -2838,74 +1267,20 @@
     "packages/www/src/content/docs/ja/hub.md": {
       "renet": 7
     },
-    "packages/www/src/content/docs/ja/installation.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ja/kubernetes-clusters.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ja/kubernetes-platform.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/ja/kubernetes.md": {
-      "renet": 5
-    },
-    "packages/www/src/content/docs/ja/legal-ccpa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/ja/legal-data-sovereignty.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ja/legal-gdpr.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ja/legal-hipaa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/ja/legal-iso27001.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ja/legal-nis2-dora.md": {
-      "luks": 3
-    },
-    "packages/www/src/content/docs/ja/legal-overview.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ja/legal-pci-dss.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ja/legal-soc2.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ja/license-chain.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ja/limits-backups.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ja/limits-platform.md": {
-      "btrfs": 3
-    },
-    "packages/www/src/content/docs/ja/limits.md": {
-      "btrfs": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/ja/migration-compose.md": {
       "renet": 3
     },
     "packages/www/src/content/docs/ja/migration.md": {
-      "renet": 4,
-      "uid-number": 2
+      "renet": 4
     },
     "packages/www/src/content/docs/ja/monitoring-repair.md": {
       "renet": 1
     },
     "packages/www/src/content/docs/ja/monitoring-storage.md": {
-      "btrfs": 5,
-      "reflink": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ja/monitoring.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/ja/networking-labels.md": {
       "renet": 1
@@ -2914,31 +1289,20 @@
       "renet": 1
     },
     "packages/www/src/content/docs/ja/networking.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/ja/on-premise.md": {
-      "renet": 2
+      "renet": 5
     },
     "packages/www/src/content/docs/ja/pruning.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/ja/quick-start.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/ja/rdc-vs-renet.md": {
-      "renet": 18
+      "renet": 1
     },
     "packages/www/src/content/docs/ja/repositories-secrets.md": {
       "renet": 1,
       "var-run-rediacc": 1
     },
-    "packages/www/src/content/docs/ja/repositories.md": {
-      "luks": 2,
-      "uid-number": 1
-    },
     "packages/www/src/content/docs/ja/requirements.md": {
-      "btrfs": 3,
-      "renet": 4
+      "renet": 1
     },
     "packages/www/src/content/docs/ja/rules-of-rediacc-criu.md": {
       "renet": 1
@@ -2949,20 +1313,14 @@
     "packages/www/src/content/docs/ja/rules-of-rediacc.md": {
       "renet": 4
     },
-    "packages/www/src/content/docs/ja/security-disclosure-policy.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/ja/server-reference-commands.md": {
-      "renet": 42
+      "renet": 8
     },
     "packages/www/src/content/docs/ja/server-reference-storage.md": {
-      "btrfs": 4,
-      "reflink": 1,
-      "renet": 9
+      "renet": 4
     },
     "packages/www/src/content/docs/ja/server-reference.md": {
-      "luks": 1,
-      "renet": 12
+      "renet": 2
     },
     "packages/www/src/content/docs/ja/services-lifecycle.md": {
       "renet": 4
@@ -2974,106 +1332,47 @@
       "renet": 1
     },
     "packages/www/src/content/docs/ja/services.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/ja/setup-cloud-provisioning.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ja/setup-datastore.md": {
-      "btrfs": 3,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/ja/setup-infrastructure.md": {
-      "renet": 1
+      "renet": 5
     },
     "packages/www/src/content/docs/ja/setup.md": {
-      "renet": 3
+      "renet": 1
     },
     "packages/www/src/content/docs/ja/subscription-licensing-renewal.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/ja/subscription-licensing.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/ja/time-travel-recovery.md": {
-      "btrfs": 1
+      "renet": 1
     },
     "packages/www/src/content/docs/ja/tools.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/ja/troubleshooting-distributions.md": {
-      "btrfs": 5
+      "btrfs": 2
     },
     "packages/www/src/content/docs/ja/troubleshooting-docker.md": {
-      "renet": 3
+      "renet": 2
     },
     "packages/www/src/content/docs/ja/troubleshooting.md": {
-      "btrfs": 1,
-      "renet": 6
-    },
-    "packages/www/src/content/docs/ja/tutorial-add-server.mdx": {
-      "renet": 5
+      "renet": 2
     },
     "packages/www/src/content/docs/ja/tutorial-deploy-app.mdx": {
       "renet": 1
-    },
-    "packages/www/src/content/docs/ja/tutorial-installation.mdx": {
-      "renet": 3
     },
     "packages/www/src/content/docs/ja/tutorial-managing-secrets.mdx": {
       "renet": 1,
       "var-run-rediacc": 3
     },
-    "packages/www/src/content/docs/ja/tutorial-monitoring.mdx": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/ja/tutorial-production-mode.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/ko/ai-agents-mcp-tools.md": {
-      "reflink": 1,
-      "renet": 4
-    },
-    "packages/www/src/content/docs/ko/architecture-storage.md": {
-      "btrfs": 2,
-      "copy-on-write": 1,
-      "luks": 5,
-      "reflink": 1
-    },
     "packages/www/src/content/docs/ko/architecture.md": {
-      "btrfs": 1,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "renet": 11,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/docs/ko/backup-download.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ko/backup-restore-cold.md": {
-      "reflink": 2
-    },
-    "packages/www/src/content/docs/ko/backup-restore-snapshots.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ko/backup-restore-verify.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ko/backup-restore.md": {
-      "luks": 1
+      "renet": 2
     },
     "packages/www/src/content/docs/ko/cli-application.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/ko/development-environments.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/ko/dora-provider-sheet.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/ko/experimental-vms.md": {
-      "renet": 5
+      "renet": 4
     },
     "packages/www/src/content/docs/ko/hub-operations.md": {
       "renet": 4
@@ -3081,76 +1380,20 @@
     "packages/www/src/content/docs/ko/hub.md": {
       "renet": 7
     },
-    "packages/www/src/content/docs/ko/installation.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ko/kubernetes-clusters.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ko/kubernetes-platform.md": {
-      "copy-on-write": 1,
-      "renet": 2
-    },
     "packages/www/src/content/docs/ko/kubernetes.md": {
-      "renet": 5
-    },
-    "packages/www/src/content/docs/ko/legal-ccpa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/ko/legal-data-sovereignty.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ko/legal-gdpr.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ko/legal-hipaa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/ko/legal-iso27001.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ko/legal-nis2-dora.md": {
-      "luks": 3
-    },
-    "packages/www/src/content/docs/ko/legal-overview.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ko/legal-pci-dss.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ko/legal-soc2.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ko/license-chain.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ko/limits-backups.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ko/limits-platform.md": {
-      "btrfs": 3
-    },
-    "packages/www/src/content/docs/ko/limits.md": {
-      "btrfs": 1,
-      "copy-on-write": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/ko/migration-compose.md": {
       "renet": 3
     },
     "packages/www/src/content/docs/ko/migration.md": {
-      "renet": 4,
-      "uid-number": 2
+      "renet": 4
     },
     "packages/www/src/content/docs/ko/monitoring-repair.md": {
       "renet": 1
     },
     "packages/www/src/content/docs/ko/monitoring-storage.md": {
-      "btrfs": 5,
-      "reflink": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ko/monitoring.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/ko/networking-labels.md": {
       "renet": 1
@@ -3159,31 +1402,20 @@
       "renet": 1
     },
     "packages/www/src/content/docs/ko/networking.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/ko/on-premise.md": {
-      "renet": 2
+      "renet": 5
     },
     "packages/www/src/content/docs/ko/pruning.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/ko/quick-start.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/ko/rdc-vs-renet.md": {
-      "renet": 18
+      "renet": 1
     },
     "packages/www/src/content/docs/ko/repositories-secrets.md": {
       "renet": 1,
       "var-run-rediacc": 1
     },
-    "packages/www/src/content/docs/ko/repositories.md": {
-      "luks": 2,
-      "uid-number": 1
-    },
     "packages/www/src/content/docs/ko/requirements.md": {
-      "btrfs": 3,
-      "renet": 4
+      "renet": 1
     },
     "packages/www/src/content/docs/ko/rules-of-rediacc-criu.md": {
       "renet": 1
@@ -3194,21 +1426,14 @@
     "packages/www/src/content/docs/ko/rules-of-rediacc.md": {
       "renet": 4
     },
-    "packages/www/src/content/docs/ko/security-disclosure-policy.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/ko/server-reference-commands.md": {
-      "renet": 42
+      "renet": 8
     },
     "packages/www/src/content/docs/ko/server-reference-storage.md": {
-      "btrfs": 4,
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 9
+      "renet": 4
     },
     "packages/www/src/content/docs/ko/server-reference.md": {
-      "luks": 1,
-      "renet": 12
+      "renet": 2
     },
     "packages/www/src/content/docs/ko/services-lifecycle.md": {
       "renet": 4
@@ -3220,129 +1445,47 @@
       "renet": 1
     },
     "packages/www/src/content/docs/ko/services.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/ko/setup-cloud-provisioning.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ko/setup-datastore.md": {
-      "btrfs": 3,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/ko/setup-infrastructure.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ko/setup.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/ko/subscription-licensing-renewal.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ko/subscription-licensing.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/ko/time-travel-recovery.md": {
-      "btrfs": 1
-    },
-    "packages/www/src/content/docs/ko/tools.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ko/troubleshooting-distributions.md": {
-      "btrfs": 5
-    },
-    "packages/www/src/content/docs/ko/troubleshooting-docker.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/ko/troubleshooting.md": {
-      "btrfs": 1,
-      "renet": 6
-    },
-    "packages/www/src/content/docs/ko/tutorial-add-server.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/ko/tutorial-branching.mdx": {
-      "reflink": 1
+    "packages/www/src/content/docs/ko/setup.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/ko/subscription-licensing-renewal.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/ko/subscription-licensing.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/ko/tools.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/ko/troubleshooting-distributions.md": {
+      "btrfs": 2
+    },
+    "packages/www/src/content/docs/ko/troubleshooting-docker.md": {
+      "renet": 2
+    },
+    "packages/www/src/content/docs/ko/troubleshooting.md": {
+      "renet": 2
     },
     "packages/www/src/content/docs/ko/tutorial-deploy-app.mdx": {
       "renet": 1
-    },
-    "packages/www/src/content/docs/ko/tutorial-fork-isolation.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/ko/tutorial-forking.mdx": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/ko/tutorial-installation.mdx": {
-      "renet": 3
     },
     "packages/www/src/content/docs/ko/tutorial-managing-secrets.mdx": {
       "renet": 1,
       "var-run-rediacc": 3
     },
-    "packages/www/src/content/docs/ko/tutorial-monitoring.mdx": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/ko/tutorial-production-mode.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/ko/tutorial-storage-management.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/pt/ai-agents-mcp-tools.md": {
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 4
-    },
-    "packages/www/src/content/docs/pt/ai-agents-safety-secrets.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/pt/architecture-storage.md": {
-      "btrfs": 2,
-      "copy-on-write": 2,
-      "luks": 5,
-      "reflink": 1
-    },
     "packages/www/src/content/docs/pt/architecture.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "renet": 11,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/docs/pt/backup-download.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/pt/backup-restore-cold.md": {
-      "copy-on-write": 1,
-      "reflink": 2
-    },
-    "packages/www/src/content/docs/pt/backup-restore-snapshots.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/pt/backup-restore-verify.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/pt/backup-restore.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/pt/checkpoints-and-history.md": {
-      "copy-on-write": 1
+      "renet": 2
     },
     "packages/www/src/content/docs/pt/cli-application.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/pt/development-environments.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/pt/dora-provider-sheet.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/pt/experimental-vms.md": {
-      "renet": 5
+      "renet": 4
     },
     "packages/www/src/content/docs/pt/hub-operations.md": {
       "renet": 4
@@ -3350,79 +1493,20 @@
     "packages/www/src/content/docs/pt/hub.md": {
       "renet": 7
     },
-    "packages/www/src/content/docs/pt/installation.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/pt/kubernetes-clusters.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/pt/kubernetes-platform.md": {
-      "copy-on-write": 2,
-      "renet": 2
-    },
     "packages/www/src/content/docs/pt/kubernetes.md": {
-      "copy-on-write": 1,
-      "renet": 5
-    },
-    "packages/www/src/content/docs/pt/legal-ccpa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/pt/legal-data-sovereignty.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/pt/legal-gdpr.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/pt/legal-hipaa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/pt/legal-iso27001.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/pt/legal-nis2-dora.md": {
-      "luks": 3
-    },
-    "packages/www/src/content/docs/pt/legal-overview.md": {
-      "copy-on-write": 1,
-      "luks": 1
-    },
-    "packages/www/src/content/docs/pt/legal-pci-dss.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/pt/legal-soc2.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/pt/license-chain.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/pt/limits-backups.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/pt/limits-platform.md": {
-      "btrfs": 3
-    },
-    "packages/www/src/content/docs/pt/limits.md": {
-      "btrfs": 1,
-      "copy-on-write": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/pt/migration-compose.md": {
       "renet": 3
     },
     "packages/www/src/content/docs/pt/migration.md": {
-      "renet": 4,
-      "uid-number": 2
+      "renet": 4
     },
     "packages/www/src/content/docs/pt/monitoring-repair.md": {
       "renet": 1
     },
     "packages/www/src/content/docs/pt/monitoring-storage.md": {
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/pt/monitoring.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/pt/networking-labels.md": {
       "renet": 1
@@ -3431,42 +1515,20 @@
       "renet": 1
     },
     "packages/www/src/content/docs/pt/networking.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/pt/on-premise.md": {
-      "renet": 2
+      "renet": 5
     },
     "packages/www/src/content/docs/pt/pruning.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/pt/quick-start.md": {
-      "copy-on-write": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/pt/rdc-cheat-sheet.md": {
-      "copy-on-write": 1
-    },
     "packages/www/src/content/docs/pt/rdc-vs-renet.md": {
-      "renet": 18
-    },
-    "packages/www/src/content/docs/pt/repo-branching.md": {
-      "copy-on-write": 2
-    },
-    "packages/www/src/content/docs/pt/repo-diff.md": {
-      "copy-on-write": 3
+      "renet": 1
     },
     "packages/www/src/content/docs/pt/repositories-secrets.md": {
       "renet": 1,
       "var-run-rediacc": 1
     },
-    "packages/www/src/content/docs/pt/repositories.md": {
-      "copy-on-write": 2,
-      "luks": 2,
-      "uid-number": 1
-    },
     "packages/www/src/content/docs/pt/requirements.md": {
-      "btrfs": 3,
-      "renet": 4
+      "renet": 1
     },
     "packages/www/src/content/docs/pt/rules-of-rediacc-criu.md": {
       "renet": 1
@@ -3475,25 +1537,16 @@
       "renet": 1
     },
     "packages/www/src/content/docs/pt/rules-of-rediacc.md": {
-      "copy-on-write": 1,
       "renet": 4
     },
-    "packages/www/src/content/docs/pt/security-disclosure-policy.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/pt/server-reference-commands.md": {
-      "copy-on-write": 1,
-      "renet": 42
+      "renet": 8
     },
     "packages/www/src/content/docs/pt/server-reference-storage.md": {
-      "btrfs": 4,
-      "copy-on-write": 2,
-      "reflink": 1,
-      "renet": 9
+      "renet": 4
     },
     "packages/www/src/content/docs/pt/server-reference.md": {
-      "luks": 1,
-      "renet": 12
+      "renet": 2
     },
     "packages/www/src/content/docs/pt/services-lifecycle.md": {
       "renet": 4
@@ -3505,117 +1558,47 @@
       "renet": 1
     },
     "packages/www/src/content/docs/pt/services.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/pt/setup-cloud-provisioning.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/pt/setup-datastore.md": {
-      "btrfs": 3,
-      "copy-on-write": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/pt/setup-infrastructure.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/pt/setup.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/pt/subscription-licensing-renewal.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/pt/subscription-licensing.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/pt/time-travel-recovery.md": {
-      "btrfs": 1
-    },
-    "packages/www/src/content/docs/pt/tools.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/pt/troubleshooting-distributions.md": {
-      "btrfs": 5
-    },
-    "packages/www/src/content/docs/pt/troubleshooting-docker.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/pt/troubleshooting.md": {
-      "btrfs": 1,
-      "renet": 6
-    },
-    "packages/www/src/content/docs/pt/tutorial-add-server.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/pt/tutorial-branching.mdx": {
-      "reflink": 1
+    "packages/www/src/content/docs/pt/setup.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/pt/subscription-licensing-renewal.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/pt/subscription-licensing.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/pt/tools.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/pt/troubleshooting-distributions.md": {
+      "btrfs": 2
+    },
+    "packages/www/src/content/docs/pt/troubleshooting-docker.md": {
+      "renet": 2
+    },
+    "packages/www/src/content/docs/pt/troubleshooting.md": {
+      "renet": 2
     },
     "packages/www/src/content/docs/pt/tutorial-deploy-app.mdx": {
       "renet": 1
-    },
-    "packages/www/src/content/docs/pt/tutorial-fork-isolation.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/pt/tutorial-forking.mdx": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/pt/tutorial-installation.mdx": {
-      "renet": 3
     },
     "packages/www/src/content/docs/pt/tutorial-managing-secrets.mdx": {
       "renet": 1,
       "var-run-rediacc": 3
     },
-    "packages/www/src/content/docs/pt/tutorial-monitoring.mdx": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/pt/tutorial-production-mode.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/pt/tutorial-storage-management.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/ru/ai-agents-mcp-tools.md": {
-      "reflink": 1,
-      "renet": 4
-    },
-    "packages/www/src/content/docs/ru/architecture-storage.md": {
-      "btrfs": 2,
-      "luks": 5,
-      "reflink": 1
-    },
     "packages/www/src/content/docs/ru/architecture.md": {
-      "btrfs": 1,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "renet": 11,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/docs/ru/backup-download.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ru/backup-restore-cold.md": {
-      "reflink": 2
-    },
-    "packages/www/src/content/docs/ru/backup-restore-snapshots.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ru/backup-restore-verify.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ru/backup-restore.md": {
-      "luks": 1
+      "renet": 2
     },
     "packages/www/src/content/docs/ru/cli-application.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/ru/dora-provider-sheet.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/ru/experimental-vms.md": {
-      "renet": 5
+      "renet": 4
     },
     "packages/www/src/content/docs/ru/hub-operations.md": {
       "renet": 4
@@ -3623,75 +1606,20 @@
     "packages/www/src/content/docs/ru/hub.md": {
       "renet": 7
     },
-    "packages/www/src/content/docs/ru/installation.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ru/kubernetes-clusters.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ru/kubernetes-platform.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/ru/kubernetes.md": {
-      "renet": 5
-    },
-    "packages/www/src/content/docs/ru/legal-ccpa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/ru/legal-data-sovereignty.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ru/legal-gdpr.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ru/legal-hipaa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/ru/legal-iso27001.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ru/legal-nis2-dora.md": {
-      "luks": 3
-    },
-    "packages/www/src/content/docs/ru/legal-overview.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ru/legal-pci-dss.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ru/legal-soc2.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/ru/license-chain.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ru/limits-backups.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ru/limits-platform.md": {
-      "btrfs": 3
-    },
-    "packages/www/src/content/docs/ru/limits.md": {
-      "btrfs": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/ru/migration-compose.md": {
       "renet": 3
     },
     "packages/www/src/content/docs/ru/migration.md": {
-      "renet": 4,
-      "uid-number": 2
+      "renet": 4
     },
     "packages/www/src/content/docs/ru/monitoring-repair.md": {
       "renet": 1
     },
     "packages/www/src/content/docs/ru/monitoring-storage.md": {
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ru/monitoring.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/ru/networking-labels.md": {
       "renet": 1
@@ -3700,32 +1628,20 @@
       "renet": 1
     },
     "packages/www/src/content/docs/ru/networking.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/ru/on-premise.md": {
-      "renet": 2
+      "renet": 5
     },
     "packages/www/src/content/docs/ru/pruning.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/ru/quick-start.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/ru/rdc-vs-renet.md": {
-      "renet": 18
+      "renet": 1
     },
     "packages/www/src/content/docs/ru/repositories-secrets.md": {
       "renet": 1,
       "var-run-rediacc": 1
     },
-    "packages/www/src/content/docs/ru/repositories.md": {
-      "copy-on-write": 1,
-      "luks": 2,
-      "uid-number": 1
-    },
     "packages/www/src/content/docs/ru/requirements.md": {
-      "btrfs": 3,
-      "renet": 4
+      "renet": 1
     },
     "packages/www/src/content/docs/ru/rules-of-rediacc-criu.md": {
       "renet": 1
@@ -3736,20 +1652,14 @@
     "packages/www/src/content/docs/ru/rules-of-rediacc.md": {
       "renet": 4
     },
-    "packages/www/src/content/docs/ru/security-disclosure-policy.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/ru/server-reference-commands.md": {
-      "renet": 42
+      "renet": 8
     },
     "packages/www/src/content/docs/ru/server-reference-storage.md": {
-      "btrfs": 4,
-      "reflink": 1,
-      "renet": 9
+      "renet": 4
     },
     "packages/www/src/content/docs/ru/server-reference.md": {
-      "luks": 1,
-      "renet": 12
+      "renet": 2
     },
     "packages/www/src/content/docs/ru/services-lifecycle.md": {
       "renet": 4
@@ -3761,129 +1671,47 @@
       "renet": 1
     },
     "packages/www/src/content/docs/ru/services.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/ru/setup-cloud-provisioning.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ru/setup-datastore.md": {
-      "btrfs": 3,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/ru/setup-infrastructure.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/ru/setup.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/ru/subscription-licensing-renewal.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ru/subscription-licensing.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/ru/time-travel-recovery.md": {
-      "btrfs": 1
-    },
-    "packages/www/src/content/docs/ru/tools.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/ru/troubleshooting-distributions.md": {
-      "btrfs": 5
-    },
-    "packages/www/src/content/docs/ru/troubleshooting-docker.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/ru/troubleshooting.md": {
-      "btrfs": 1,
-      "renet": 6
-    },
-    "packages/www/src/content/docs/ru/tutorial-add-server.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/ru/tutorial-branching.mdx": {
-      "reflink": 1
+    "packages/www/src/content/docs/ru/setup.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/ru/subscription-licensing-renewal.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/ru/subscription-licensing.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/ru/tools.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/ru/troubleshooting-distributions.md": {
+      "btrfs": 2
+    },
+    "packages/www/src/content/docs/ru/troubleshooting-docker.md": {
+      "renet": 2
+    },
+    "packages/www/src/content/docs/ru/troubleshooting.md": {
+      "renet": 2
     },
     "packages/www/src/content/docs/ru/tutorial-deploy-app.mdx": {
       "renet": 1
-    },
-    "packages/www/src/content/docs/ru/tutorial-fork-isolation.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/ru/tutorial-forking.mdx": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/ru/tutorial-installation.mdx": {
-      "renet": 3
     },
     "packages/www/src/content/docs/ru/tutorial-managing-secrets.mdx": {
       "renet": 1,
       "var-run-rediacc": 3
     },
-    "packages/www/src/content/docs/ru/tutorial-monitoring.mdx": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/ru/tutorial-production-mode.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/ru/tutorial-storage-management.mdx": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/tr/ai-agents-mcp-tools.md": {
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 4
-    },
-    "packages/www/src/content/docs/tr/ai-agents-safety-secrets.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/tr/architecture-storage.md": {
-      "btrfs": 2,
-      "copy-on-write": 2,
-      "luks": 5,
-      "reflink": 1
-    },
     "packages/www/src/content/docs/tr/architecture.md": {
-      "btrfs": 1,
-      "copy-on-write": 1,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "renet": 11,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/docs/tr/backup-download.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/tr/backup-restore-cold.md": {
-      "copy-on-write": 1,
-      "reflink": 2
-    },
-    "packages/www/src/content/docs/tr/backup-restore-snapshots.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/tr/backup-restore-verify.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/tr/backup-restore.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/tr/checkpoints-and-history.md": {
-      "copy-on-write": 1
+      "renet": 2
     },
     "packages/www/src/content/docs/tr/cli-application.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/tr/development-environments.md": {
-      "copy-on-write": 1
-    },
-    "packages/www/src/content/docs/tr/dora-provider-sheet.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/tr/experimental-vms.md": {
-      "renet": 5
+      "renet": 4
     },
     "packages/www/src/content/docs/tr/hub-operations.md": {
       "renet": 4
@@ -3891,79 +1719,20 @@
     "packages/www/src/content/docs/tr/hub.md": {
       "renet": 7
     },
-    "packages/www/src/content/docs/tr/installation.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/tr/kubernetes-clusters.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/tr/kubernetes-platform.md": {
-      "copy-on-write": 2,
-      "renet": 2
-    },
     "packages/www/src/content/docs/tr/kubernetes.md": {
-      "copy-on-write": 1,
-      "renet": 5
-    },
-    "packages/www/src/content/docs/tr/legal-ccpa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/tr/legal-data-sovereignty.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/tr/legal-gdpr.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/tr/legal-hipaa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/tr/legal-iso27001.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/tr/legal-nis2-dora.md": {
-      "luks": 3
-    },
-    "packages/www/src/content/docs/tr/legal-overview.md": {
-      "copy-on-write": 1,
-      "luks": 1
-    },
-    "packages/www/src/content/docs/tr/legal-pci-dss.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/tr/legal-soc2.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/tr/license-chain.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/tr/limits-backups.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/tr/limits-platform.md": {
-      "btrfs": 3
-    },
-    "packages/www/src/content/docs/tr/limits.md": {
-      "btrfs": 1,
-      "copy-on-write": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/tr/migration-compose.md": {
       "renet": 3
     },
     "packages/www/src/content/docs/tr/migration.md": {
-      "renet": 4,
-      "uid-number": 2
+      "renet": 4
     },
     "packages/www/src/content/docs/tr/monitoring-repair.md": {
       "renet": 1
     },
     "packages/www/src/content/docs/tr/monitoring-storage.md": {
-      "btrfs": 5,
-      "copy-on-write": 1,
-      "reflink": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/tr/monitoring.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/tr/networking-labels.md": {
       "renet": 1
@@ -3972,42 +1741,20 @@
       "renet": 1
     },
     "packages/www/src/content/docs/tr/networking.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/tr/on-premise.md": {
-      "renet": 2
+      "renet": 5
     },
     "packages/www/src/content/docs/tr/pruning.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/tr/quick-start.md": {
-      "copy-on-write": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/tr/rdc-cheat-sheet.md": {
-      "copy-on-write": 1
-    },
     "packages/www/src/content/docs/tr/rdc-vs-renet.md": {
-      "renet": 18
-    },
-    "packages/www/src/content/docs/tr/repo-branching.md": {
-      "copy-on-write": 2
-    },
-    "packages/www/src/content/docs/tr/repo-diff.md": {
-      "copy-on-write": 3
+      "renet": 1
     },
     "packages/www/src/content/docs/tr/repositories-secrets.md": {
       "renet": 1,
       "var-run-rediacc": 1
     },
-    "packages/www/src/content/docs/tr/repositories.md": {
-      "copy-on-write": 2,
-      "luks": 2,
-      "uid-number": 1
-    },
     "packages/www/src/content/docs/tr/requirements.md": {
-      "btrfs": 3,
-      "renet": 4
+      "renet": 1
     },
     "packages/www/src/content/docs/tr/rules-of-rediacc-criu.md": {
       "renet": 1
@@ -4016,25 +1763,16 @@
       "renet": 1
     },
     "packages/www/src/content/docs/tr/rules-of-rediacc.md": {
-      "copy-on-write": 1,
       "renet": 4
     },
-    "packages/www/src/content/docs/tr/security-disclosure-policy.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/tr/server-reference-commands.md": {
-      "copy-on-write": 1,
-      "renet": 42
+      "renet": 8
     },
     "packages/www/src/content/docs/tr/server-reference-storage.md": {
-      "btrfs": 4,
-      "copy-on-write": 2,
-      "reflink": 1,
-      "renet": 9
+      "renet": 4
     },
     "packages/www/src/content/docs/tr/server-reference.md": {
-      "luks": 1,
-      "renet": 12
+      "renet": 2
     },
     "packages/www/src/content/docs/tr/services-lifecycle.md": {
       "renet": 4
@@ -4046,110 +1784,47 @@
       "renet": 1
     },
     "packages/www/src/content/docs/tr/services.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/tr/setup-cloud-provisioning.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/tr/setup-datastore.md": {
-      "btrfs": 3,
-      "copy-on-write": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/tr/setup-infrastructure.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/tr/setup.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/tr/subscription-licensing-renewal.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/tr/subscription-licensing.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/tr/time-travel-recovery.md": {
-      "btrfs": 1
-    },
-    "packages/www/src/content/docs/tr/tools.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/tr/troubleshooting-distributions.md": {
-      "btrfs": 5
-    },
-    "packages/www/src/content/docs/tr/troubleshooting-docker.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/tr/troubleshooting.md": {
-      "btrfs": 1,
-      "renet": 6
-    },
-    "packages/www/src/content/docs/tr/tutorial-add-server.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/tr/tutorial-branching.mdx": {
-      "reflink": 1
+    "packages/www/src/content/docs/tr/setup.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/tr/subscription-licensing-renewal.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/tr/subscription-licensing.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/tr/tools.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/tr/troubleshooting-distributions.md": {
+      "btrfs": 2
+    },
+    "packages/www/src/content/docs/tr/troubleshooting-docker.md": {
+      "renet": 2
+    },
+    "packages/www/src/content/docs/tr/troubleshooting.md": {
+      "renet": 2
     },
     "packages/www/src/content/docs/tr/tutorial-deploy-app.mdx": {
       "renet": 1
-    },
-    "packages/www/src/content/docs/tr/tutorial-forking.mdx": {
-      "btrfs": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/tr/tutorial-installation.mdx": {
-      "renet": 4
     },
     "packages/www/src/content/docs/tr/tutorial-managing-secrets.mdx": {
       "renet": 1,
       "var-run-rediacc": 3
     },
-    "packages/www/src/content/docs/tr/tutorial-monitoring.mdx": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/tr/tutorial-production-mode.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/zh/ai-agents-mcp-tools.md": {
-      "reflink": 1,
-      "renet": 4
-    },
-    "packages/www/src/content/docs/zh/architecture-storage.md": {
-      "btrfs": 2,
-      "luks": 5,
-      "reflink": 1
-    },
     "packages/www/src/content/docs/zh/architecture.md": {
-      "btrfs": 1,
-      "docker-socket-number": 1,
-      "luks": 2,
-      "renet": 11,
-      "uid-number": 1,
-      "var-run-rediacc": 1
-    },
-    "packages/www/src/content/docs/zh/backup-download.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/zh/backup-restore-cold.md": {
-      "reflink": 2
-    },
-    "packages/www/src/content/docs/zh/backup-restore-snapshots.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/zh/backup-restore-verify.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/zh/backup-restore.md": {
-      "luks": 1
+      "renet": 2
     },
     "packages/www/src/content/docs/zh/cli-application.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/zh/dora-provider-sheet.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/zh/experimental-vms.md": {
-      "renet": 5
+      "renet": 4
     },
     "packages/www/src/content/docs/zh/hub-operations.md": {
       "renet": 4
@@ -4157,74 +1832,20 @@
     "packages/www/src/content/docs/zh/hub.md": {
       "renet": 7
     },
-    "packages/www/src/content/docs/zh/installation.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/zh/kubernetes-clusters.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/zh/kubernetes-platform.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/zh/kubernetes.md": {
-      "renet": 5
-    },
-    "packages/www/src/content/docs/zh/legal-ccpa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/zh/legal-data-sovereignty.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/zh/legal-gdpr.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/zh/legal-hipaa.md": {
-      "luks": 2
-    },
-    "packages/www/src/content/docs/zh/legal-iso27001.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/zh/legal-nis2-dora.md": {
-      "luks": 3
-    },
-    "packages/www/src/content/docs/zh/legal-overview.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/zh/legal-pci-dss.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/zh/legal-soc2.md": {
-      "luks": 1
-    },
-    "packages/www/src/content/docs/zh/license-chain.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/zh/limits-backups.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/zh/limits-platform.md": {
-      "btrfs": 3
-    },
-    "packages/www/src/content/docs/zh/limits.md": {
-      "btrfs": 1
+      "renet": 4
     },
     "packages/www/src/content/docs/zh/migration-compose.md": {
       "renet": 3
     },
     "packages/www/src/content/docs/zh/migration.md": {
-      "renet": 4,
-      "uid-number": 2
+      "renet": 4
     },
     "packages/www/src/content/docs/zh/monitoring-repair.md": {
       "renet": 1
     },
     "packages/www/src/content/docs/zh/monitoring-storage.md": {
-      "btrfs": 5,
-      "reflink": 1,
-      "renet": 2
-    },
-    "packages/www/src/content/docs/zh/monitoring.md": {
-      "renet": 2
+      "renet": 1
     },
     "packages/www/src/content/docs/zh/networking-labels.md": {
       "renet": 1
@@ -4233,31 +1854,20 @@
       "renet": 1
     },
     "packages/www/src/content/docs/zh/networking.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/zh/on-premise.md": {
-      "renet": 2
+      "renet": 5
     },
     "packages/www/src/content/docs/zh/pruning.md": {
       "renet": 1
     },
-    "packages/www/src/content/docs/zh/quick-start.md": {
-      "renet": 2
-    },
     "packages/www/src/content/docs/zh/rdc-vs-renet.md": {
-      "renet": 18
+      "renet": 1
     },
     "packages/www/src/content/docs/zh/repositories-secrets.md": {
       "renet": 1,
       "var-run-rediacc": 1
     },
-    "packages/www/src/content/docs/zh/repositories.md": {
-      "luks": 2,
-      "uid-number": 1
-    },
     "packages/www/src/content/docs/zh/requirements.md": {
-      "btrfs": 3,
-      "renet": 4
+      "renet": 1
     },
     "packages/www/src/content/docs/zh/rules-of-rediacc-criu.md": {
       "renet": 1
@@ -4268,20 +1878,14 @@
     "packages/www/src/content/docs/zh/rules-of-rediacc.md": {
       "renet": 4
     },
-    "packages/www/src/content/docs/zh/security-disclosure-policy.md": {
-      "renet": 1
-    },
     "packages/www/src/content/docs/zh/server-reference-commands.md": {
-      "renet": 42
+      "renet": 8
     },
     "packages/www/src/content/docs/zh/server-reference-storage.md": {
-      "btrfs": 4,
-      "reflink": 1,
-      "renet": 9
+      "renet": 4
     },
     "packages/www/src/content/docs/zh/server-reference.md": {
-      "luks": 1,
-      "renet": 12
+      "renet": 2
     },
     "packages/www/src/content/docs/zh/services-lifecycle.md": {
       "renet": 4
@@ -4293,65 +1897,35 @@
       "renet": 1
     },
     "packages/www/src/content/docs/zh/services.md": {
-      "renet": 6
-    },
-    "packages/www/src/content/docs/zh/setup-cloud-provisioning.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/zh/setup-datastore.md": {
-      "btrfs": 3,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/zh/setup-infrastructure.md": {
-      "renet": 1
-    },
-    "packages/www/src/content/docs/zh/setup.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/zh/subscription-licensing-renewal.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/zh/subscription-licensing.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/zh/time-travel-recovery.md": {
-      "btrfs": 1
-    },
-    "packages/www/src/content/docs/zh/tools.md": {
-      "renet": 2
-    },
-    "packages/www/src/content/docs/zh/troubleshooting-distributions.md": {
-      "btrfs": 5
-    },
-    "packages/www/src/content/docs/zh/troubleshooting-docker.md": {
-      "renet": 3
-    },
-    "packages/www/src/content/docs/zh/troubleshooting.md": {
-      "btrfs": 1,
-      "renet": 6
-    },
-    "packages/www/src/content/docs/zh/tutorial-add-server.mdx": {
       "renet": 5
     },
-    "packages/www/src/content/docs/zh/tutorial-branching.mdx": {
-      "reflink": 1
+    "packages/www/src/content/docs/zh/setup.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/zh/subscription-licensing-renewal.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/zh/subscription-licensing.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/zh/tools.md": {
+      "renet": 1
+    },
+    "packages/www/src/content/docs/zh/troubleshooting-distributions.md": {
+      "btrfs": 2
+    },
+    "packages/www/src/content/docs/zh/troubleshooting-docker.md": {
+      "renet": 2
+    },
+    "packages/www/src/content/docs/zh/troubleshooting.md": {
+      "renet": 2
     },
     "packages/www/src/content/docs/zh/tutorial-deploy-app.mdx": {
       "renet": 1
     },
-    "packages/www/src/content/docs/zh/tutorial-forking.mdx": {
-      "btrfs": 1,
-      "reflink": 1
-    },
-    "packages/www/src/content/docs/zh/tutorial-installation.mdx": {
-      "renet": 3
-    },
     "packages/www/src/content/docs/zh/tutorial-managing-secrets.mdx": {
       "renet": 1,
       "var-run-rediacc": 3
-    },
-    "packages/www/src/content/docs/zh/tutorial-monitoring.mdx": {
-      "renet": 1
     },
     "packages/www/src/content/docs/zh/tutorial-production-mode.mdx": {
       "renet": 5

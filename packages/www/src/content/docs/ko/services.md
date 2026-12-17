@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ko
-sourceHash: "9d332f2d36253543"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f40d575c4e96116c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 서비스
@@ -53,9 +53,9 @@ down() {
 |---|---|
 | `REDIACC_WORKING_DIR` | 리포지토리의 마운트 경로 |
 | `REDIACC_REPOSITORY` | 리포지토리 GUID |
-| `REDIACC_NETWORK_ID` | 네트워크 ID |
+| `REDIACC_NETWORK_ID` | 리포지토리의 격리된 환경 식별자 |
 | `DOCKER_HOST` | 리포지토리 자체의 Docker 데몬 |
-| `{SERVICE}_IP` | `POSTGRES_IP`처럼 서비스별 루프백 IP |
+| `{SERVICE}_IP` | `POSTGRES_IP`처럼 각 서비스의 주소 |
 
 상태, 복구, 제한 시간, 종료 동작은 [Rediaccfile 수명 주기](/en/docs/services-lifecycle)에 있습니다.
 
@@ -73,7 +73,7 @@ rdc repo down my-app
 | `--no-start` | `up` | `up()`을 실행하지 않고 마운트와 준비만 |
 | `--no-wait` | `up` | 컨테이너가 시작되면 반환. 상태 점검은 백그라운드에서 끝남 |
 | `--unmount` | `down` | Docker 데몬도 멈추고 리포지토리를 언마운트 |
-| `--skip-router-restart` | 둘 다 | 라우트 서버를 재시작하지 않음 |
+| `--skip-router-restart` | 둘 다 | 프록시 라우트를 새로 고치지 않음 |
 
 `up()` 뒤에 각 HTTP 서비스는 연결을 받을 때까지 탐색되므로, 첫 요청이 프록시 502를 만나지 않습니다. 탐색은 15초 뒤에 포기하며 `--no-wait`는 이를 건너뜁니다.
 
@@ -101,4 +101,4 @@ rdc repo down --all -m server-1
 - [권한과 capability](/en/docs/services-privileges)
 - [서비스 네트워킹](/en/docs/services-networking)
 - [부팅 시 자동 시작](/en/docs/services-autostart)
-- [네트워킹](/en/docs/networking)과 [rdc와 renet 비교](/en/docs/rdc-vs-renet)
+- [네트워킹](/en/docs/networking)과 [CLI와 서버 에이전트](/en/docs/rdc-vs-renet)

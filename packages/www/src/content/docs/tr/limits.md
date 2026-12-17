@@ -10,8 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: tr
-sourceHash: "4a1b5b7646a2f200"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0dbf7a80fb931e9f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Sınırlar ve Kotalar
@@ -28,11 +28,11 @@ Makine başına depo sayısı için kesin bir üst sınır yoktur. Disk, RAM ve 
 
 | Kaynak | Etki |
 |---|---|
-| Disk | Her depo şifreli bir disk imajıdır ve tüm imajlar veri deposu havuzuna sığmalıdır |
+| Disk | Her depo şifrelenir ve veri deposu havuzunda saklanır; tüm depolar bu havuza sığmalıdır |
 | RAM | Çalışan her depo kendi Docker daemon'unu ve konteynerlerini başlatır |
 | CPU | Paralel başlatma, yedekleme ve fork işlemleri geçici yük ekler |
 
-32 GB RAM ve 500 GB depolamalı makineler yaygın olarak 100 veya daha fazla depo çalıştırır. Fork'larda da sınır yoktur. Fork, kendi depolaması, adresleri ve Docker daemon'u olan bir copy-on-write klondur ve diski yalnızca oluşturulduktan sonra yazılan veriler için kullanır.
+32 GB RAM ve 500 GB depolamalı makineler yaygın olarak 100 veya daha fazla depo çalıştırır. Fork'larda da sınır yoktur. Fork, değişmeyen veriyi kaynağıyla paylaşır, kendi adreslerine ve Docker daemon'una sahiptir ve diski yalnızca oluşturulduktan sonra yazılan veriler için kullanır.
 
 ## Veri deposu ve depo boyutu
 
@@ -40,9 +40,9 @@ Veri deposu, makine kurulumunda oluşturulan sabit boyutlu bir havuzdur. Kendili
 
 - Önerilen asgari değer 50 GB'tır ve üst sınır disktir.
 - Tüm depoların bağlantısını kestikten sonra havuzu `rdc datastore resize` ile yeniden boyutlandırın.
-- Havuz BTRFS kullanır ve **Linux çekirdeği 6.1 veya daha yenisini** gerektirir.
+- Havuz **Linux çekirdeği 6.1 veya daha yenisini** gerektirir.
 
-Her deponun oluşturulurken ayarlanan, varsayılan olarak 10 GB olan bir en büyük boyutu vardır. Elle `rdc repo resize` ile değiştirin ya da makinenin onu açıkça belirtilen bir tavana kadar çevrimiçi büyütmesi için [otomatik bir boyut politikası](/en/docs/repositories-storage#automatic-size-policy) ayarlayın. Yalnızca depolar kendiliğinden büyür, havuz asla büyümez. Seyrek imajlar yalnızca yazılanı kaplar ve [`repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim) boşalan alanı havuza geri verir. Kotalar toplamda havuzdan fazla olabilir; bu yüzden [depolama sağlığı raporunu](/en/docs/monitoring#storage-health) izleyin.
+Her deponun oluşturulurken ayarlanan, varsayılan olarak 10 GB olan bir en büyük boyutu vardır. Elle `rdc repo resize` ile değiştirin ya da makinenin onu açıkça belirtilen bir tavana kadar çevrimiçi büyütmesi için [otomatik bir boyut politikası](/en/docs/repositories-storage#automatic-size-policy) ayarlayın. Yalnızca depolar kendiliğinden büyür, havuz asla büyümez. Bir depo yalnızca yazılanı kaplar ve [`repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim) boşalan alanı havuza geri verir. Kotalar toplamda havuzdan fazla olabilir; bu yüzden [depolama sağlığı raporunu](/en/docs/monitoring#storage-health) izleyin.
 
 ## CLI
 

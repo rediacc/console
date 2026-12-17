@@ -8,15 +8,15 @@ tags:
 subcategory: setup
 order: -1
 language: ko
-sourceHash: "4f2aa69d749ca293"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "4291ab1fa67d8839"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 빠른 시작
 
 Rediacc는 고객이 소유한 서버에서 암호화되고 격리된 컨테이너 환경을 실행합니다. 리포지토리는 디스크의 암호화된 파일 하나이며, 마운트하면 자체 Docker 데몬과 앱 데이터가 있는 폴더가 됩니다. 이 페이지는 새 워크스테이션에서 시작해 실행 중인 서비스와 그 포크까지 갑니다.
 
-두 가지 도구가 쓰입니다. `rdc`는 워크스테이션의 CLI입니다. `renet`은 서버에서 실행되며 `rdc machine setup`이 설치하므로 서버에 직접 설치할 것은 없습니다.
+두 가지 도구가 쓰입니다. `rdc`는 워크스테이션의 CLI입니다. Rediacc 에이전트는 서버에서 실행되며 `rdc machine setup`이 설치하므로 서버에 직접 설치할 것은 없습니다.
 
 ## CLI 설치
 
@@ -44,7 +44,7 @@ rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
 ```
 
-설정은 호스트 키를 스캔하고, renet을 설치하고, 암호화된 데이터스토어를 만듭니다. 옵션은 [머신 설정](/en/docs/setup)에 있습니다.
+설정은 호스트 키를 스캔하고, Rediacc 에이전트를 설치하고, 암호화된 데이터스토어를 만듭니다. 옵션은 [머신 설정](/en/docs/setup)에 있습니다.
 
 ## 리포지토리 만들기와 시작
 
@@ -88,7 +88,7 @@ rdc repo list -m my-server
 rdc repo delete my-app:experiment
 ```
 
-포크는 리포지토리의 크기와 관계없이 일정한 시간에 만들어지는 쓰기 시 복사 복제본입니다. 마이그레이션이나 업그레이드를 시험하기에 안전한 곳입니다. 포크를 삭제해도 원본은 건드리지 않습니다.
+포크는 바뀌지 않은 데이터를 원본과 공유하는 격리된 사본이어서, 리포지토리가 아무리 커도 몇 초 만에 준비됩니다. 마이그레이션이나 업그레이드를 시험하기에 안전한 곳입니다. 포크를 삭제해도 원본은 건드리지 않습니다.
 
 ## 백업과 이동
 

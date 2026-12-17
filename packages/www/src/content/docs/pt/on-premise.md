@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5
 language: pt
-sourceHash: "b1d1271ff998db6c"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "9b1472ff7a0bea8e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Instalação On-Premise
 
-O Rediacc pode executar o servidor de contas, o portal web e a distribuição da CLI numa infraestrutura controlada pelo cliente. O `rdc server install` trata de tudo numa máquina acessível por SSH: verificações da máquina, configuração do renet, DNS, TLS, geração de chaves, licenciamento, arranque e a conta do proprietário. É necessária uma conta registada (`rdc auth login`). O servidor passa então a gerir as suas próprias licenças dentro dos limites do plano.
+O Rediacc pode executar o servidor de contas, o portal web e a distribuição da CLI numa infraestrutura controlada pelo cliente. O `rdc server install` trata de tudo numa máquina acessível por SSH: verificações da máquina, configuração do agente Rediacc, DNS, TLS, geração de chaves, licenciamento, arranque e a conta do proprietário. É necessária uma conta registada (`rdc auth login`). O servidor passa então a gerir as suas próprias licenças dentro dos limites do plano.
 
 Cada valor tem uma opção. Num terminal, um valor em falta é pedido. Com `--yes`, nada é pedido e um valor em falta é recusado. Cada passo fica registado, pelo que uma nova execução salta o que já está feito.
 
@@ -64,7 +64,7 @@ O estado mostra a saúde, o nível, o certificado e a imagem. O `--machine` e o 
 | Componente | Comando |
 |---|---|
 | CLI | `rdc update` |
-| renet na máquina | `rdc machine setup <machine>` |
+| O agente Rediacc na máquina | `rdc machine setup <machine>` |
 | Imagem e modelo do servidor | `rdc server upgrade <domain>` |
 
 O `rdc server upgrade` faz fork do repositório como ponto de reversão, coloca a nova imagem, reaplica o modelo quando o incorporado é mais recente e reinicia. Aceita `--image`, `--image-file` e `--local-image` como a instalação.

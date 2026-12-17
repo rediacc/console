@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: ko
-sourceHash: "c58532bcaa383bb2"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b3fed9e851b36c99"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 클라우드 프로비저닝
@@ -58,7 +58,7 @@ rdc machine provision prod-2 --provider my-linode
 1. 가상 머신을 만듭니다.
 2. SSH가 열릴 때까지 기다립니다.
 3. 구성에 머신을 등록합니다.
-4. renet과 그 의존성을 설치합니다.
+4. Rediacc 에이전트와 그 의존성을 설치합니다.
 5. 프록시와 DNS를 구성합니다. `--base-domain`을 주지 않으면 같은 계열 머신에서 기본 도메인을 가져옵니다.
 
 `--region`, `--type`, `--image`는 머신 하나에 한해 공급자 기본값을 덮어씁니다. `--no-infra`는 프록시와 DNS 단계를 건너뛰고, `--debug`는 자세한 출력을 보여 줍니다.

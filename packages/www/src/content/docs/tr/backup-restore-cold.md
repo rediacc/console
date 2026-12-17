@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: tr
-sourceHash: "5f1a4fc233271bc5"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "d92f7e2248e8f55a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Soğuk Anlık Görüntüler
@@ -27,10 +27,10 @@ Seçilen her depo için:
 1. Konteynerlerini Rediaccfile `down()` kancasıyla durdurur.
 2. Depoyu diske boşaltır.
 3. Konteynerlerin durduğunu doğrular.
-4. İmajın copy-on-write reflink'ini alır.
+4. Deponun anlık, belirli bir ana ait bir kopyasını alır.
 5. Konteynerleri yeniden başlatır.
 
-Yükleme, ancak her depo yeniden ayağa kalktıktan sonra başlar. Kesinti, durdurma ve başlatmadır ve depo boyutuyla büyümez; çünkü reflink yalnızca üst veridir. Çalışan konteyneri olmayan bir depo kesintisiz anlık görüntüye alınır.
+Yükleme, ancak her depo yeniden ayağa kalktıktan sonra başlar. Kesinti, durdurma ve başlatmadır ve depo boyutuyla büyümez; çünkü kopya, boyut ne olursa olsun aynı anda alınır. Çalışan konteyneri olmayan bir depo kesintisiz anlık görüntüye alınır.
 
 Depo başına tipik durdurma ve başlatma: küçük biri için 5-15 sn, önbellekli bir web uygulaması için 20-45 sn, kuyruklu ve posta servisli bir veritabanı için 60-120 sn. Depolar eşzamanlı yeniden başlar; bu yüzden çalıştırmanın duvar saati süresi ana makineye bağlıdır.
 

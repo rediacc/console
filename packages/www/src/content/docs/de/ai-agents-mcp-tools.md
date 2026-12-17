@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: de
-sourceHash: "d4e7987279ca0731"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "ca091fde68276390"
+sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 ---
 
 Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-Server bietet jedes Tool außer den rein lokalen an, der lokale Server bietet alle an. Ein destruktives Tool ändert oder löscht Daten und bittet bei einem Grand-Repository zuerst den Menschen um Bestätigung. Ein Nur-Lesen-Grant blendet destruktive Tools vollständig aus.
@@ -36,25 +36,25 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `backup_immutability_show` | nein | Das geltende Zeitfenster für verzögertes Löschen anzeigen. |
 | `backup_list` | nein | Backup-Artefakte auf einer Maschine auflisten. |
 | `backup_manifests` | nein | Die auf dem Server erfassten Backup-Snapshot-Manifeste auflisten. |
-| `backup_reconcile` | ja | Das Ledger der gespeicherten Bytes eines Repositorys auf den tatsächlichen Stand des Speichers zurücksetzen (löscht nie einen Chunk). |
-| `backup_repair` | ja | Chunks, die der Speicher verloren hat oder fehlerhaft vorhält, vom Anker dieser Maschine aus neu hochladen. |
+| `backup_reconcile` | ja | Das Ledger der gespeicherten Bytes eines Repositorys auf den Stand des Speichers zurücksetzen (löscht nie Backup-Daten). |
+| `backup_repair` | ja | Backup-Daten, die der Speicher verloren hat oder fehlerhaft vorhält, von der Kopie dieser Maschine aus neu hochladen. |
 | `backup_restore` | ja | Ein Backup-Artefakt in ein aktives Repository umwandeln. |
 | `backup_retention` | nein | Die Aufbewahrungsrichtlinie für Snapshots anzeigen, die der Server durchsetzt. |
 | `backup_retention_preview` | nein | Anzeigen, welche Snapshots der nächste Bereinigungslauf löschen würde und wie viel Speicherplatz dadurch frei wird. |
 | `backup_run` | nein | Ein Backup sofort ausführen. |
-| `backup_snapshot` | nein | Einen Chunk-Store-Snapshot hochladen: zuerst das vollständige Inventar, danach die geänderten Zellen. |
+| `backup_snapshot` | nein | Einen Backup-Snapshot hochladen: beim ersten Mal alles, danach nur das, was sich geändert hat. |
 | `backup_status` | nein | Backup-Status und Timer-Zustand auf einer Remote-Maschine anzeigen. |
 | `backup_strategy_list` | nein | Alle Backup-Strategien auflisten. |
 | `backup_strategy_show` | nein | Details einer Backup-Strategie anzeigen. |
 | `backup_toc-key_sync` | ja | Den Listing-Schlüssel des Repositorys auf dessen Maschine installieren oder einen abweichenden ersetzen. |
 | `backup_undelete` | nein | Das verzögerte Löschen eines Snapshots abbrechen, bevor es wirksam wird. |
 | `backup_usage` | nein | Backup-Speicherkontingent, gespeicherte Bytes und Nutzung pro Repository anzeigen. |
-| `backup_verify` | nein | Den Backup-Anker eines Repositorys gegen den Chunk-Store verifizieren. |
+| `backup_verify` | nein | Den Backup-Anker eines Repositorys gegen den Backup-Speicher verifizieren. |
 | `cluster_snapshot_list` | nein | Die Gruppen-Snapshots des Clusters auflisten. |
 | `cluster_status` | nein | Alle Cluster auflisten oder mit einem Clusternamen die vollständige Konfiguration dieses Clusters anzeigen. |
 | `config_access_list` | nein | Die Zugriffsschlüssel der Konfiguration auflisten. |
 | `config_prune` | ja | Ballast aus der lokalen Konfigurationsdatei `~/.config/rediacc/<config>.json` entfernen. |
-| `config_reconcile` | nein | Den lokalen Zustandsspeicher anhand des tatsächlichen Maschinenzustands neu aufbauen (renet list all). |
+| `config_reconcile` | nein | Den lokalen Zustandsspeicher anhand dessen neu aufbauen, was die Maschine meldet. |
 | `config_show` | nein | Details der aktuellen Konfiguration anzeigen. |
 | `datastore_list` | nein | Benannte Datastores auflisten, wo sie eingebunden sind und was sie enthalten. |
 | `datastore_snapshot_list` | nein | Die Snapshots eines Datastores auflisten. |
@@ -86,25 +86,25 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `machine_prune` | ja | Verwaiste Datastore-Ressourcen und veraltete Snapshots von einer Maschine entfernen. |
 | `machine_remove` | ja | Eine Maschine aus der Konfiguration entfernen. |
 | `machine_repos` | nein | Bereitgestellte Repositories auf einer Maschine auflisten. |
-| `machine_restart-services` | ja | Die renet-Daemons, die noch eine ersetzte Binärdatei ausführen, einheitenweise auf die installierte umstellen und jeweils bestätigen, dass sie aktiv ist, bevor die nächste folgt. |
+| `machine_restart-services` | ja | Die Rediacc-Dienste auf einer Maschine, die noch eine ersetzte Version ausführen, nacheinander neu starten und jeweils bestätigen, dass sie die neue Version ausführen, bevor der nächste folgt. |
 | `machine_scan-keys` | nein | Die SSH-Hostschlüssel der Maschine in der lokalen Konfiguration erfassen. |
-| `machine_services` | nein | Von Rediacc verwaltete systemd-Dienste auf einer Maschine auflisten (Name, Zustand, Unterzustand, Neustartanzahl, Speicher, Repository als Name aufgelöst, Original in repository_guid). |
-| `machine_setup` | nein | Die Einrichtung einer Maschine abschließen: renet installieren und sie für das Hosten von Repositories vorbereiten. |
+| `machine_services` | nein | Die von Rediacc verwalteten Dienste auf einer Maschine auflisten (Name, Zustand, Unterzustand, Neustartanzahl, Speicher, Repository als Name aufgelöst, Original in repository_guid). |
+| `machine_setup` | nein | Die Einrichtung einer Maschine abschließen: den Rediacc-Server-Agenten installieren und sie für das Hosten von Repositories vorbereiten. |
 | `machine_status` | nein | Verbindungsdetails (IP, Benutzer, Port, Datastore), Systeminformationen, Container (Repository als Name aufgelöst, Original in repository_guid, Domain, autoRoute), Dienste (Repository als Name aufgelöst), Repositories (Name aus GUID aufgelöst, Original in guid) und Ressourcennutzung einer Maschine abrufen. |
 | `provider_add` | nein | Einen Cloud-Anbieter hinzufügen. |
 | `provider_list` | nein | Konfigurierte Cloud-Anbieter für die Maschinenbereitstellung auflisten. |
 | `provider_remove` | ja | Die Konfiguration eines Cloud-Anbieters entfernen. |
 | `repo_admin_fsck` | nein | Konfigurationsreferenzen (Branches/HEAD) gegen die auf einer Maschine vorhandenen Objekte prüfen und hängende Referenzen sowie verwaiste Commits melden. |
 | `repo_cat` | nein | Einen begrenzten Ausschnitt einer Datei in einem Repository auf stdout lesen (Diagnosen gehen an stderr). |
-| `repo_checkout` | ja | Einen unveränderlichen Commit (oder Branch-Spitze) per Reflink in einen frischen beschreibbaren Arbeits-Fork klonen und HEAD darauf setzen. |
+| `repo_checkout` | ja | Einen unveränderlichen Commit (oder Branch-Spitze) sofort in einen frischen beschreibbaren Arbeits-Fork klonen und HEAD darauf setzen. |
 | `repo_commit` | ja | Einen eingebundenen Arbeits-Fork in einen neuen unveränderlichen Commit einfrieren (wie bei Git). |
 | `repo_create` | ja | Ein neues Repository erstellen. |
 | `repo_delete` | ja | Ein Repository samt Daten löschen. |
-| `repo_diff` | nein | Datei-Diff im Git-Stil zwischen zwei Copy-on-Write-Fork-Repositories. |
+| `repo_diff` | nein | Datei-Diff im Git-Stil zwischen zwei Fork-Repositories. |
 | `repo_down` | ja | Die Docker-Container eines Repositorys stoppen (führt Rediaccfile down aus). |
 | `repo_exec` | ja | Einen Befehl in einem Repository-Container ausführen. |
 | `repo_flows` | nein | Die für ein Repository in einem Zeitfenster aufgezeichneten Netzwerkflüsse auflisten: Zeit, Prozess, Ziel, ausgehende und eingehende Bytes sowie ASN und Land des Ziels, sofern bekannt. |
-| `repo_fork` | ja | Einen nahezu sofortigen CoW-Fork eines Repositorys mit NEUER GUID und networkId erstellen (vollständig unabhängige Kopie). |
+| `repo_fork` | ja | Einen nahezu sofortigen Fork eines Repositorys mit NEUER GUID und eigenem Netzwerk erstellen (vollständig unabhängige Kopie). |
 | `repo_gc` | ja | Garbage-Collection nach Erreichbarkeit: unveränderliche Commit-Objekte auf einer Maschine löschen, die kein Branch/HEAD erreicht. |
 | `repo_health` | nein | Die health()-Prüfungen des Rediaccfile eines Repositorys ausführen und mit 0 (ok), 1 (Warnung) oder 2 (Fehler) beenden. |
 | `repo_list` | nein | Repositories auf einer Maschine auflisten. |
@@ -122,7 +122,7 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `repo_secret_list` | nein | Secret-Schlüssel und -Modi auflisten (nie Werte, nie Digests). |
 | `repo_status` | nein | Repository-Status abrufen (Mount-Zustand, Docker-Daemon läuft, Container-Anzahl, Festplattennutzung). |
 | `repo_trim` | nein | Speicherplatz des Datastore-Pools aus eingebundenen Repositories freigeben (online, ohne Ausfallzeit). |
-| `repo_up` | ja | Ein Repository bereitstellen oder aktualisieren (führt Rediaccfile up über renet compose aus, startet Container). |
+| `repo_up` | ja | Ein Repository bereitstellen oder aktualisieren (führt die up()-Schritte des Rediaccfile aus, startet Container). |
 
 <!-- <<< translated-table -->
 

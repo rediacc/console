@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: et
-sourceHash: "597336008fbf0cf9"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "155c44d3026e15c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetese klastrid
@@ -29,7 +29,7 @@ Klaster on privaatvõrgus asuvate sõlmepoolide nimega hulk. See deklareeritakse
 
    Poolimääratlus on `name:role:count[:size]`. Rollid on `ceph`, `k8s-server`, `k8s-agent` ja `hyperconverged`. Hüperkonvergeeritud sõlmed käitavad salvestust ja Kubernetest koos ning on selge vabatahtlik valik, sest need konkureerivad mälu pärast.
 
-2. Loo masinad, seadista igaühes renet ja paigalda komponendid, Ceph esimesena:
+2. Loo masinad, seadista igaühes Rediacci agent ja paigalda komponendid, Ceph esimesena:
 
    ```bash
    rdc cluster create prod

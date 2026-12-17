@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5
 language: de
-sourceHash: "b1d1271ff998db6c"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "9b1472ff7a0bea8e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # On-Premise-Installation
 
-Rediacc kann den Account-Server, das Webportal und die CLI-Verteilung auf einer Infrastruktur betreiben, die der Kunde kontrolliert. `rdc server install` erledigt die ganze Arbeit auf einer über SSH erreichbaren Maschine: Maschinenprüfungen, renet-Einrichtung, DNS, TLS, Schlüsselerzeugung, Lizenzierung, Start und das Owner-Konto. Ein registriertes Konto ist erforderlich (`rdc auth login`). Der Server verwaltet seine Lizenzen danach innerhalb der Plangrenzen selbst.
+Rediacc kann den Account-Server, das Webportal und die CLI-Verteilung auf einer Infrastruktur betreiben, die der Kunde kontrolliert. `rdc server install` erledigt die ganze Arbeit auf einer über SSH erreichbaren Maschine: Maschinenprüfungen, Einrichtung des Rediacc-Agenten, DNS, TLS, Schlüsselerzeugung, Lizenzierung, Start und das Owner-Konto. Ein registriertes Konto ist erforderlich (`rdc auth login`). Der Server verwaltet seine Lizenzen danach innerhalb der Plangrenzen selbst.
 
 Jeder Wert hat ein Flag. In einem Terminal wird ein fehlender Wert abgefragt. Mit `--yes` wird nichts abgefragt, und ein fehlender Wert wird abgelehnt. Jeder Schritt wird festgehalten, sodass ein erneuter Lauf Erledigtes überspringt.
 
@@ -64,7 +64,7 @@ Der Status zeigt Zustand, Tarif, Zertifikat und Image. `--machine` und `--repo` 
 | Komponente | Befehl |
 |---|---|
 | CLI | `rdc update` |
-| renet auf der Maschine | `rdc machine setup <machine>` |
+| Der Rediacc-Agent auf der Maschine | `rdc machine setup <machine>` |
 | Server-Image und Vorlage | `rdc server upgrade <domain>` |
 
 `rdc server upgrade` forkt das Repository als Rückfallpunkt, legt das neue Image ab, wendet die Vorlage erneut an, wenn die eingebaute neuer ist, und startet neu. Es akzeptiert `--image`, `--image-file` und `--local-image` wie die Installation.

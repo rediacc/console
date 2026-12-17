@@ -8,13 +8,13 @@ tags:
 subcategory: development
 order: 10
 language: et
-sourceHash: "4cab811ba82b6bcb"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "18f994c9e44e7db7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Arenduskeskkonnad, mis käivituvad sekunditega
 
-Vaheetapi keskkonnad triivivad tootmisest käsitsi tehtud muudatuste, mittesobivate versioonide ja aegunud andmete tõttu. [Hargnemine](/et/docs/repositories) väldib seda: see on hoidla kirjutamisel kopeeriv koopia, nii et keskkond algab päris andmetest ja päris teenusemääratlustest ning maksab peaaegu mitte midagi lisaketta ruumi, kuni see lahkneb.
+Vaheetapi keskkonnad triivivad tootmisest käsitsi tehtud muudatuste, mittesobivate versioonide ja aegunud andmete tõttu. [Hargnemine](/et/docs/repositories) väldib seda: see on hoidla koopia, mis jagab muutmata andmeid oma allikaga, nii et keskkond käivitub sekunditega päris andmetest ja päris teenusemääratlustest ning ei võta peaaegu üldse lisaketta ruumi, kuni see lahkneb.
 
 > See leht kirjeldab kasutusjuhtu, mitte kliendijuhtumi uuringut.
 
@@ -22,7 +22,7 @@ Vaheetapi keskkonnad triivivad tootmisest käsitsi tehtud muudatuste, mittesobiv
 
 - **Tootmisega võrdsus.** Hargnemisel on lähtehoidla failid, andmebaasid ja compose'i määratlused hargnemise hetkest.
 - **Kiirus.** Hargnemine võtab 1 GB ja 100 GB hoidla puhul umbes sama aja. `--up` haagib ja käivitab teenused samas sammus.
-- **Eraldatus.** Hargnemisel on oma Dockeri deemon, loopback-aadressid ja võrgu ID. Selles töötamine ei saa lähtehoidlat puudutada.
+- **Eraldatus.** Hargnemisel on oma Dockeri deemon ja oma privaatsed aadressid. Selles töötamine ei saa lähtehoidlat puudutada.
 - **Madal hind.** Jagatud plokid salvestatakse ühe korra, seega võtavad ruumi ainult muudatused.
 - **Ohutud mandaadid.** [Hoidla saladusi](/et/docs/repositories-secrets) hargnemistesse ei kopeerita, seega ei saa arenduskoopia tegutseda välisteenuste vastu tootmise osapoolena.
 

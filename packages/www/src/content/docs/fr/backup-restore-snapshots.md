@@ -8,22 +8,22 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: fr
-sourceHash: "5855f1495a5b6d85"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "93eb3b20ceede45c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Instantanés de sauvegarde
 
-Un instantané découpe l'image du dépôt en cellules de taille fixe. Chaque cellule est soit un trou, c'est-à-dire que rien n'y a jamais été écrit, soit stockée sous une clé qui est le SHA-256 de son texte chiffré. Les propriétés ci-dessous en découlent.
+Un instantané est une copie complète et chiffrée d'un dépôt à un instant donné. Les données que le magasin de sauvegardes détient déjà ne sont jamais envoyées deux fois. Les propriétés ci-dessous en découlent.
 
 ## Propriétés
 
-- **Seules les modifications coûtent.** La première exécution envoie chaque cellule écrite. Les suivantes ne lisent que les étendues modifiées et envoient les cellules que le magasin ne détient pas.
-- **Les données identiques ne sont stockées qu'une fois.** Les instantanés qui partagent une cellule partagent l'objet, tout comme un dépôt et ses [forks](/fr/docs/tutorial-forking).
-- **Les restaurations ne ralentissent pas avec l'âge.** Un instantané correspond à une liste complète de cellules qui est récupérée directement. Les trous restent des trous : une image creuse se restaure creuse.
+- **Seules les modifications coûtent.** La première exécution envoie toutes les données écrites. Les suivantes n'envoient que les données modifiées que le magasin ne détient pas déjà.
+- **Les données identiques ne sont stockées qu'une fois.** Les instantanés partagent leurs données inchangées, tout comme un dépôt et ses [forks](/fr/docs/tutorial-forking).
+- **Les restaurations ne ralentissent pas avec l'âge.** Chaque instantané se restaure directement, sans rejouer une chaîne d'incréments. L'espace jamais écrit reste vide : une restauration n'occupe que le disque dont les données ont besoin.
 - **Chaque instantané est autonome.** Aucune sauvegarde complète n'est à conserver, et aucun incrément défectueux n'invalide les suivants.
-- **La vérification est un nouveau calcul de hachage.** Voir [Vérification et réparation](/fr/docs/backup-restore-verify).
-- **Une exécution interrompue reprend.** Les cellules déjà arrivées ne sont pas renvoyées.
+- **La vérification contrôle chaque élément stocké par rapport à sa somme de contrôle.** Voir [Vérification et réparation](/fr/docs/backup-restore-verify).
+- **Une exécution interrompue reprend.** Les données déjà arrivées ne sont pas renvoyées.
 
 ## Commandes
 
@@ -39,7 +39,7 @@ rdc backup snapshot my-app --reseed
 | `--dry-run` | Planification seule. Exige tout de même la licence et un serveur de comptes |
 | `--cold` | Arrêter les conteneurs autour du gel. Voir [Instantanés à froid](/fr/docs/backup-restore-cold). Non combinable avec `--dry-run` |
 | `--reseed` | Se méfier de l'ancre locale et envoyer l'inventaire complet. Refacture le quota |
-| `--accept-identity-change` | Prendre l'image comme nouvelle référence après un changement d'identité LUKS ou une réduction. Une exécution planifiée ne le porte jamais |
+| `--accept-identity-change` | Prendre l'image comme nouvelle référence après un changement de l'identité de chiffrement du dépôt ou une réduction du dépôt. Une exécution planifiée ne le porte jamais |
 | `--bwlimit <rate>` | Plafond d'envoi, illimité par défaut |
 | `--read-bwlimit <rate>` | Plafond de lecture de l'image sur le disque (`50M` par défaut, `0` = illimité) |
 | `--parallelism <n>` | Chunks envoyés simultanément (4 par défaut) |

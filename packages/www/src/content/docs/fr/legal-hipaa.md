@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: fr
-sourceHash: "a2529e689af45c6a"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "a1ff1efe4a4013c1"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 La loi Health Insurance Portability and Accountability Act (HIPAA) fixe les normes américaines de protection des informations de santé des patients (PHI) détenues par les entités couvertes et leurs associés. Texte complet : [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -22,8 +22,8 @@ Rediacc fournit des garanties techniques. La conformité HIPAA exige aussi des p
 |-------------|-----------|--------------------|
 | Contrôle d'accès | 45 CFR 164.312(a) | Authentification par clé SSH, tokens d'API limités avec liaison à l'IP, isolation entre les dépôts. |
 | Contrôles d'audit | 45 CFR 164.312(b) | Le journal d'audit couvre l'authentification, les tokens d'API, le stockage de configuration, les licences et les opérations sur les machines, avec revue par utilisateur et par équipe et export JSON. |
-| Intégrité | 45 CFR 164.312(c) | Les forks conservent une copie des données d'origine avant une modification. `rdc repo admin validate` vérifie le conteneur LUKS, le système de fichiers et la configuration. |
-| Chiffrement | 45 CFR 164.312(a)(2)(iv) | Chiffrement LUKS2 sur chaque volume de dépôt. Le stockage de configuration est chiffré côté client. |
+| Intégrité | 45 CFR 164.312(c) | Les forks conservent une copie des données d'origine avant une modification. `rdc repo admin validate` vérifie le dépôt chiffré, son système de fichiers et sa configuration. |
+| Chiffrement | 45 CFR 164.312(a)(2)(iv) | Chaque dépôt est chiffré au repos avec sa propre clé. Le stockage de configuration est chiffré côté client. |
 | Sécurité de la transmission | 45 CFR 164.312(e) | Les opérations distantes s'exécutent par SSH, et les sauvegardes transfèrent des volumes chiffrés. |
 
 ## Garanties administratives et physiques

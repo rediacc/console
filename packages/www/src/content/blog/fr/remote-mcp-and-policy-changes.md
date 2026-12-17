@@ -1,8 +1,9 @@
 ---
 title: "MCP distant : un agent qui ne lit que ce que sa personne peut lire"
-description: "Le MCP distant tourne sur les trois Workers régionaux. Un grant porte la clé d'une config et les clés de politique de sa personne, jamais la clé maître, et aucun jeton ne survit au grant."
+description: "Donnez à un agent IA une URL plutôt qu'un terminal : il agit avec les mêmes droits que la personne qui l'a créé. Une configuration, une région, des jetons de courte durée."
 author: Rediacc
 publishedDate: 2026-11-25
+updatedDate: 2026-12-17
 category: announcement
 tags:
   - mcp
@@ -11,56 +12,70 @@ tags:
   - policy
 featured: false
 language: fr
-sourceHash: "ce8dbe4241a2d7ab"
-sourceCommit: "dda643f43f9dadc19e08a84858e87f115d428f85"
+audience: "Les équipes qui veulent confier l'exploitation de leurs serveurs à un agent IA sans lui remettre un shell ou un identifiant maître"
+readerProblem: "Un agent connecté à l'infrastructure hérite généralement de bien plus d'accès que la tâche n'en demande, et un identifiant d'agent qui fuit peut tout ouvrir."
+benefit: "Un agent n'atteint qu'une configuration, avec les droits de son créateur et rien de plus, et une URL qui fuit expire d'elle-même."
+proofSource:
+  - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
+  - packages/www/src/content/docs/en/ai-agents-safety.md
+  - packages/www/src/content/docs/en/security-model.md
+sourceHash: "a2f7c3dddedc7cd8"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
-> **En bref.** Le MCP distant donne à un agent IA une URL plutôt qu'un terminal. La vraie question de conception n'était pas de connecter l'agent, mais de savoir ce qu'il a le droit de voir une fois connecté. La réponse : exactement ce que voit la personne qui a créé le grant, et rien de plus.
+> **En bref.** Pour les équipes qui veulent qu'un agent IA travaille sur leurs serveurs, l'inquiétude est simple : une fois connecté, que peut-il voir et modifier ? Avec le MCP distant, l'agent reçoit une URL qui donne accès à une seule configuration, il agit avec les droits de la personne qui l'a créée, et ses jetons durent au plus 1 heure.
 >
-> - Un grant atteint **une seule config** et vit dans **une seule région**.
-> - Les jetons durent au plus **1 heure** (accès) et **30 jours** (rafraîchissement), jamais plus longtemps que le grant.
-> - Le grant porte la clé de contenu d'une config et deux **clés de lecture de politique**, jamais la clé maître du config store.
-> - Le format des enregistrements de politique a changé. Les anciens sont refusés, sans chemin de migration.
+> - Une autorisation donne accès à **une configuration** dans **une région**.
+> - Les jetons d'accès durent **1 heure** au plus, les jetons de rafraîchissement **30 jours** au plus, et aucun ne survit à l'autorisation.
+> - Une URL d'autorisation vit **7 jours** par défaut et **30 jours** au plus.
 
-## Une URL, pas un shell de connexion
+## Le problème
 
-Le serveur MCP local (`rdc mcp serve`) tourne à côté de l'agent et hérite des accès de la machine qui l'héberge. Le serveur distant fonctionne autrement. Un Worker MCP tourne dans chaque région à l'adresse `mcp.<region>.rediacc.cloud`, et chaque agent se connecte à l'URL d'un grant : `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Les appels d'outils s'exécutent sur l'exécuteur de l'organisation, pas sur le portable d'un développeur.
+Un agent IA qui exploite une infrastructure a besoin d'un identifiant. Les choix habituels sont médiocres : un compte shell sur un serveur, ou un jeton d'API d'une portée bien plus large que la tâche. Dans les deux cas, l'agent peut lire ce que son opérateur n'a jamais voulu partager, et un identifiant copié continue de fonctionner jusqu'à ce que quelqu'un s'en aperçoive.
 
-Les clients interactifs comme claude.ai s'authentifient par OAuth 2.1 avec PKCE. Les agents sans interface envoient un jeton `rmcp_<grantId>.<secret>`. Les deux formes identifient le grant, et l'identifiant dans l'URL ne fait que le nommer.
+La question que pose un responsable sécurité n'est pas de savoir comment l'agent se connecte. C'est de savoir ce qu'il peut atteindre une fois connecté, et ce que coûte une fuite.
 
-## Le grant est la frontière
+## Ce qui change
 
-Un grant est un objet petit et précis. Il désigne une config, une échéance et un périmètre : un indicateur lecture seule, une liste d'outils autorisés, et des motifs de noms de machines et de dépôts.
+L'agent se connecte à une URL plutôt qu'à une machine. MCP (Model Context Protocol, la manière standard dont les clients IA appellent des outils) transporte les requêtes, et les appels d'outils s'exécutent sur l'exécuteur de l'organisation, pas sur un ordinateur portable.
 
-Trois règles en découlent :
+- **L'agent est jugé comme sa personne.** La politique de l'organisation, restreinte par celle de l'équipe, fixe le plafond. L'agent n'agit que là où ce plafond et l'accord explicite d'un humain l'autorisent tous deux. Il ne peut ni modifier la politique, ni lire la valeur des secrets, ni élargir sa propre autorisation.
+- **La portée est une seule configuration.** Un utilisateur qui a trois configurations crée trois autorisations. Un appel qui désigne une autre configuration est refusé avant toute exécution.
+- **La portée est une seule région.** Une autorisation vit dans la région qui l'a créée. Une requête qui arrive dans une autre région reçoit en réponse la bonne URL et n'est pas relayée.
+- **L'accès prend fin comme prévu.** Les jetons expirent avec l'autorisation, une autorisation révoquée s'arrête au prochain rafraîchissement de jeton, et présenter deux fois un jeton de rafraîchissement révoque l'autorisation.
 
-- **Une config.** Un `tools/call` qui nomme une autre config est refusé avec `REDIACC_GRANT_SCOPE` avant que quoi que ce soit ne s'exécute. Qui possède trois configs crée trois grants.
-- **Une région.** Les identifiants de grant commencent par leur région. Une requête arrivée sur le mauvais Worker reçoit une réponse HTTP 421 avec la bonne URL, sans jamais être transmise.
-- **Une durée.** Un jeton d'accès dure le plus court entre 1 heure et le temps restant au grant. Un jeton de rafraîchissement dure le plus court entre 30 jours et le temps restant au grant. Chaque rafraîchissement relit le grant, donc un grant révoqué cesse de fonctionner à l'échange suivant. Présenter deux fois un jeton de rafraîchissement révoque le grant.
+La façon dont l'autorisation protège les clés de la configuration est décrite dans le [modèle de sécurité](/fr/docs/security-model).
 
-Une URL de grant vit 7 jours par défaut, 30 jours au maximum.
+## À quoi cela ressemble
 
-## Jugé comme sa personne
+1. Créez une autorisation pour une configuration dans le portail du compte. Choisissez une expiration, la lecture seule ou non, les outils autorisés, et les motifs de noms de machines et de dépôts.
+2. Collez l'URL de l'autorisation dans le client MCP.
+3. Les clients interactifs comme claude.ai se connectent via OAuth. Les agents sans interface utilisent le jeton bearer de l'autorisation.
 
-Le point intéressant tient aux clés. Un grant est un secret partagé en deux. Le navigateur tire une valeur aléatoire et ne l'affiche qu'une fois. Le serveur de comptes ne conserve que l'empreinte d'une étiquette dérivée, et l'exécuteur ne dérive la clé de slot que tant qu'il détient les deux moitiés. Cette clé de slot ouvre la clé de contenu de la config, jamais la clé maître de l'organisation.
+Le serveur local, `rdc mcp serve`, reste disponible pour un agent qui tourne à côté de la CLI. Il fonctionne avec les accès de la machine sur laquelle il tourne, sous le même plafond de politique.
 
-La même clé de slot ouvre aussi deux **clés de politique**. La politique, c'est-à-dire les règles d'autorisation d'une entrée de config, vit désormais dans son propre enregistrement, scellé sous une clé dérivée de la clé du store et du pointeur de l'enregistrement : store, config, équipe et génération de clé. Le grant porte la clé de sa config d'équipe et celle de la config de niveau organisation. Ce sont les deux enregistrements de politique que sa personne lit, donc l'exécuteur lit les mêmes.
+Quand une autorisation expire ou qu'une clé est renouvelée, les appels de l'agent échouent avec une erreur claire et un lien pour autoriser à nouveau : un agent périmé s'arrête au lieu de fonctionner à moitié.
 
-Résultat : un agent est jugé comme sa personne. Le plafond est la politique de l'organisation, restreinte par celle de l'équipe. L'agent n'agit que là où un consentement humain et ce plafond l'autorisent tous deux. Il ne peut ni modifier la politique, ni lire les valeurs des secrets, ni élargir son propre grant. Une clé que l'organisation verrouille est ignorée dans une politique d'équipe, et l'agent subit ce résultat comme la personne.
+## Preuves
 
-Lier chaque clé à un pointeur a un effet de bord utile. Qui détient une clé de politique ouvre les enregistrements de ce pointeur sous cette génération de clé, et aucun autre. Un blob servi pour un autre store, une autre config ou une autre équipe, ou rejoué sous une autre version, échoue au contrôle d'intégrité.
+Ces limites sont appliquées par le service et documentées dans la [référence du MCP distant](/fr/docs/ai-agents-mcp-remote) :
 
-## Ce qui change pour les installations existantes
+| Limite | Valeur |
+|---|---|
+| Configurations par autorisation | 1 |
+| Régions par autorisation | 1 |
+| Durée de vie du jeton d'accès | 1 heure ou le temps restant sur l'autorisation, selon ce qui est le plus court |
+| Durée de vie du jeton de rafraîchissement | 30 jours ou le temps restant sur l'autorisation, selon ce qui est le plus court |
+| Durée de vie de l'autorisation | 7 jours par défaut, 30 jours au plus |
+| Débit | 60 appels par minute, 5 simultanés, par autorisation |
 
-- **Les enregistrements de politique passent en version 2.** Un enregistrement de version 1, scellé sous la clé du store elle-même, ne s'ouvre pas. C'est une rupture franche, voulue.
-- **Les écritures hébergées subissent la même politique.** Les écritures de config faites par l'exécuteur hébergé sont vérifiées contre le plafond de politique avant d'être enregistrées.
-- **Les agents locaux gardent le même plafond.** `REDIACC_ALLOW_CONFIG_EDIT` autorise toujours un agent à modifier la config pour les pointeurs qu'il nomme, mais seulement dans les limites de la politique.
-- **Un grant expiré ou une clé tournée échoue clairement.** `initialize` et `tools/list` répondent toujours, et chaque appel renvoie `REDIACC_GRANT_EXPIRED`, `REDIACC_GRANT_REVOKED` ou `REDIACC_KEY_ROTATED` avec une `reauthUrl`.
+## Limites
 
-Chaque grant autorise 60 appels par minute et 5 en parallèle.
+- **Une URL qui fuit agit comme sa personne.** Tant qu'elle n'a pas expiré ou n'a pas été révoquée, elle peut faire ce que son créateur pouvait faire sur cette configuration. Elle n'ouvre aucune autre configuration de l'organisation, ni rien en dehors de l'exécuteur de sa région.
+- **La sortie des outils parvient au fournisseur du modèle.** Tout ce que l'agent lit part chez le fournisseur d'IA que l'utilisateur connecte. Rediacc ne choisit pas ce fournisseur.
+- **Une politique enregistrée avant cette version est refusée.** Un propriétaire ou un administrateur doit la réécrire. Les écritures de configuration faites via l'exécuteur hébergé sont vérifiées par rapport au plafond de politique avant d'être enregistrées.
+- **Les agents locaux gardent le même plafond.** `REDIACC_ALLOW_CONFIG_EDIT` autorise toujours un agent local à modifier la configuration pour les entrées qu'il désigne, et seulement dans les limites de la politique.
 
-## Ce que rapporte une URL divulguée
+## Prochaine étape
 
-Une URL divulguée agit comme cet utilisateur sur sa seule config, jusqu'à son expiration ou sa révocation. Elle n'ouvre aucune autre config de l'organisation, ni rien en dehors de l'exécuteur hébergé de sa région. La sortie des outils parvient bien au fournisseur de modèle que l'utilisateur connecte. Rediacc ne choisit pas ce fournisseur.
-
-Le guide d'installation est [MCP Server Setup](/fr/docs/ai-agents-mcp), et l'organisation des clés est décrite dans le [modèle de sécurité](/fr/docs/security-model).
+La mise en place prend quelques minutes et commence par la [configuration du serveur MCP](/fr/docs/ai-agents-mcp).

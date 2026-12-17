@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: fr
-sourceHash: "61d1dd9c4809cd9f"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "e7edd2c2420a3a13"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Modèle de sécurité : approbations, changement de clé et récupération
@@ -34,9 +34,9 @@ Une même passkey remplit les deux rôles par défaut lorsqu'elle peut déverrou
 
 ## Changement de clé
 
-Changer la clé de l'organisation (la CEK) a quatre effets :
+Changer la clé de l'organisation a quatre effets :
 
-1. La nouvelle clé est scellée automatiquement pour chaque membre actuel.
+1. Chaque membre actuel reçoit automatiquement la nouvelle clé.
 2. Chaque configuration et son historique sont rechiffrés.
 3. Le secret propre du serveur est remplacé.
 4. Les membres retirés ne reçoivent rien.

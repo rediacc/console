@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: pt
-sourceHash: "626993e427e67b2a"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "2bd812efcdb5b4ff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Verificar e Reparar Backups
@@ -66,7 +66,7 @@ rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-sa
 
 O `repair` faz o servidor reler cada objeto danificado, eliminá-lo apenas se continuar errado e reenviar a célula a partir da âncora da máquina. Recusa-se enquanto um backup tiver a linhagem, marca os snapshots afetados como `failed` e termina com código diferente de zero quando a âncora não tem um chunk. O `--dry-run` não altera nada.
 
-O `--salvage` destina-se a snapshots que não podem ser reparados. Só restaura com um novo nome, escreve as células más como buracos, lista-as por intervalo de bytes e termina com código diferente de zero com `restored-damaged`. Um buraco no cabeçalho LUKS torna a imagem impossível de abrir, mas um ficheiro isolado longe de uma célula má continua a restaurar-se com `--path`.
+O `--salvage` destina-se a snapshots que não podem ser reparados. Só restaura com um novo nome, escreve as células más como buracos, lista-as por intervalo de bytes e termina com código diferente de zero com `restored-damaged`. Um buraco no cabeçalho de encriptação do repositório torna a imagem impossível de abrir, mas um ficheiro isolado longe de uma célula má continua a restaurar-se com `--path`.
 
 ## Chaves de listagem
 

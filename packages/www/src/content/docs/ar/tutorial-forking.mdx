@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: ar
-sourceHash: "3b26f09feb9baf44"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "83a0f5673162c5db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,7 +48,7 @@ echo "Hello from production" > index.html
 
 ![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)
 
-السبب هو الروابط الناسخة بـ btrfs. النسخة تنشئ شجرة نظام ملفات جديدة تشير إلى كتل البيانات ذاتها من المستودع الأصل. لا يتم نسخ أي بيانات عند إنشاء النسخة. كل شيء هو بيانات وصفية، لذا حجم المستودع الأصل لا يؤثر على المدة التي تستغرقها النسخة.
+تتشارك النسخة البيانات غير المتغيرة مع المستودع الأصل بدلًا من نسخها، لذا حجم المستودع الأصل لا يؤثر على المدة التي تستغرقها النسخة. ولا تستهلك النسخة قرصًا إضافيًا إلا بقدر ما تتغير.
 
 ![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)
 
@@ -58,7 +58,7 @@ echo "Hello from production" > index.html
 
 ![Many mirrors, one sun: shared base, your changes are yours](/img/tutorials/tutorial-forking/slide-4.svg)
 
-فكّر في المستودع الأصل كمصدر ثابت. نسختك هي عرض نسخ-عند-الكتابة منه. عندما تكتب في النسخة، تبقى الكتابة في النسخة. المستودع الأصل لا يتحرك، مهما كان عدد النسخ التي تشير إليه.
+فكّر في المستودع الأصل كمصدر ثابت. تبدأ نسختك عرضًا مطابقًا له. عندما تكتب في النسخة، تبقى الكتابة في النسخة. المستودع الأصل لا يتحرك، مهما كان عدد النسخ التي تشير إليه.
 
 > لا يمكنك الإمساك بالشمس، لكن يمكنك الإمساك بها في مرآة.
 

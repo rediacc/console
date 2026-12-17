@@ -6508,7 +6508,7 @@
           ]
         },
         "mechanism": {
-          "note": "gitlab'nin kopyası, şifrelenmiş disk imajının yazarken kopyalama (copy-on-write) yöntemiyle alınmış bir kopyasıdır: orijinalle aynı bloklara işaret eder ve yalnızca kopyanın değiştirdiği kısım yeni yer kaplar. Kaydedilen eğitimde 2 GB'lık bir repository'nin verisi 64 ms'de kopyalandı ve kopya, komuttan yaklaşık 12 sn sonra hizmet veriyordu; bunun büyük kısmı uygulamanın kendi başlatılmasıydı."
+          "note": "gitlab deposunun kopyası, şifrelenmiş disk imajının yazarken kopyalama (copy-on-write) yöntemiyle alınmış bir kopyasıdır: orijinalle aynı bloklara işaret eder ve yalnızca kopyanın değiştirdiği kısım yeni yer kaplar. Kaydedilen eğitimde 2 GB'lık bir deponun verisi 64 ms'de kopyalandı ve kopya, komuttan yaklaşık 12 sn sonra hizmet veriyordu; bunun büyük kısmı uygulamanın kendi başlatılmasıydı."
         },
         "rows": {
           "fork": {
@@ -12030,35 +12030,35 @@
       },
       "recents": {
         "backups": "Dün geceki yedekler sağlam mı?",
-        "fork": "Yükseltme testi için shop'yi kopyala",
-        "forkNextcloud": "Yükseltme testi için nextcloud'yi kopyala",
-        "forkGitlab": "Yükseltme testi için gitlab'yi kopyala",
-        "move": "files'i {targetCity} şehrine taşı",
+        "fork": "Yükseltme testi için shop deposunu kopyala",
+        "forkNextcloud": "Yükseltme testi için nextcloud deposunu kopyala",
+        "forkGitlab": "Yükseltme testi için gitlab deposunu kopyala",
+        "move": "files deposunu {targetCity} şehrine taşı",
         "cve": "Frankfurt'taki bilinen istismar edilen güvenlik açıkları",
-        "backupNow": "shop'yi şimdi yedekle",
-        "moveShop": "shop'yi {targetCity} şehrine taşı",
-        "debugCopy": "app'nin bir kopyasında hata ayıkla",
+        "backupNow": "shop deposunu şimdi yedekle",
+        "moveShop": "shop deposunu {targetCity} şehrine taşı",
+        "debugCopy": "app deposunun bir kopyasında hata ayıkla",
         "deleteLoadtest": "shop yük testi kopyasını sil",
         "attackCopy": "Saldırı denemesi için shop kopyası",
         "advisoryAll": "Her uygulamayı yeni güvenlik bültenine göre denetle",
         "immutableBackups": "Yedeklerin nasıl korunduğunu denetle",
         "rapidRecovery": "shop'u saldırıdan önceki haline geri yükle",
-        "safeUpdate": "Bir güncellemeyi website'in kopyasında test et",
-        "restoreApp": "accounting'yi yedekten geri yükle",
+        "safeUpdate": "Bir güncellemeyi website deposunun kopyasında test et",
+        "restoreApp": "accounting deposunu yedekten geri yükle",
         "retentionPreview": "Sonraki yedek temizliğini önizle",
         "verifyBackup": "Dün geceki yedeğin geri yüklendiğini kanıtla",
         "restoreElsewhere": "shop'u Paris'te ayağa kaldır",
         "failoverDrill": "Yedek makinede geri yükleme tatbikatı yap",
         "moveCluster": "Üretim kümesini Amsterdam'a taşı",
-        "migrateEncrypted": "accounting'yi Helsinki'ye taşı",
+        "migrateEncrypted": "accounting deposunu Helsinki'ye taşı",
         "auditVerify": "Denetim günlüğünün değiştirilmediğini kanıtla",
         "configWhere": "Yapılandırmamız nerede tutuluyor?",
         "restoreShop": "shop'u saldırıdan önceki haline geri yükle",
-        "pipelineCopy": "Her çekme isteğine app'un kendi kopyasını ver",
-        "keyHolders": "files'yi kimler açabilir?",
+        "pipelineCopy": "Her çekme isteğine app deposunun kendi kopyasını ver",
+        "keyHolders": "files deposunu kimler açabilir?",
         "agentFix": "Bir ajanın açıktaki uygulamayı kopya üzerinde düzeltmesine izin ver",
         "permitsTakeOver": "city-1 çöktüğünde permits çalışmaya devam etsin",
-        "patientsDrill": "patients'yi canlı sistemin yanına geri yükle",
+        "patientsDrill": "patients deposunu canlı sistemin yanına geri yükle",
         "financialServices": "payments için üç aylık kurtarma testini çalıştır"
       }
     },
@@ -12122,35 +12122,35 @@
       "question": {
         "asks": "Herhangi bir şeyi değiştirmeden önce sorar",
         "status": "Her repo'nun en yeni yedeğini okur",
-        "snapshot": "Postayı yedekler, yalnızca değişen hücreleri",
+        "snapshot": "files deposunu yedekler, yalnızca değişen hücreleri",
         "verify": "Anlık görüntüleri doğrulamak için geri okur",
         "moveSnap": "Taşımadan önce geri yükleme noktası korundu",
-        "moving": "Posta çalışmaya devam ederken veriyi kopyalar",
+        "moving": "files çalışmaya devam ederken veriyi kopyalar",
         "checkTarget": "Hedef makineyi denetler, hiçbir şeyi taşımaz",
         "restoreTest": "Test geri yüklemesi yedeği kanıtlar"
       },
       "osUpdate": {
-        "copy": "Güncellemeler bir posta kopyasında denendi",
-        "asks": "Canlı postanın onlara nasıl ulaşacağını sorar",
-        "snapshot": "Canlı posta değişmeden önce kayıtlı kopya",
-        "dataLoss": "Herhangi bir postayı kaybetmeden önce yeniden sorar",
+        "copy": "Güncellemeler bir website kopyasında denendi",
+        "asks": "website deposunun güncellemeleri nasıl alacağını sorar",
+        "snapshot": "website değişmeden önce kayıtlı kopya",
+        "dataLoss": "Herhangi bir değişikliği kaybetmeden önce yeniden sorar",
         "waiting": "Passkey'iniz bekleniyor",
         "signs": "Passkey tam olarak bir komutu imzalar",
-        "updated": "Canlı posta güncellendi, her ileti korundu",
+        "updated": "Canlı website güncellenmiş paketleri çalıştırıyor",
         "swapped": "Test edilen kopya artık yayında",
-        "deleted": "Kopya silindi, canlı posta değişmedi",
-        "liveChecked": "Canlı posta denetlendi: sağlıklı"
+        "deleted": "Kopya silindi, canlı website değişmedi",
+        "liveChecked": "Canlı website denetlendi: sağlıklı"
       },
       "backupCheck": {
         "status": "Her repo'nun en yeni yedeğini okur",
-        "snapshot": "Postayı yedekler, yalnızca değişen hücreleri",
+        "snapshot": "files deposunu yedekler, yalnızca değişen hücreleri",
         "verify": "Anlık görüntüleri doğrulamak için geri okur"
       },
       "moveCheck": {
         "target": "Önce hedef makineyi denetler",
         "waiting": "Taşıma passkey'inizi bekler",
         "signs": "Passkey tam olarak bir komutu imzalar",
-        "moving": "Posta çalışmaya devam ederken veriyi kopyalar"
+        "moving": "files çalışmaya devam ederken veriyi kopyalar"
       }
     },
     "passkey": {

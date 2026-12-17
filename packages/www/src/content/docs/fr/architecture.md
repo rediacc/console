@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: "Comment fonctionne Rediacc : la séparation entre rdc et renet, des daemons Docker isolés par dépôt, et où vit l'état"
+description: "Ce que Rediacc apporte à chaque dépôt : la CLI et l'agent serveur, un daemon Docker isolé et un chiffrement par dépôt, et où vit la configuration"
 category: Concepts
 tags:
   - repositories
@@ -8,34 +8,34 @@ tags:
 subcategory: architecture
 order: 0
 language: fr
-sourceHash: "1c3bbab113f92902"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "0b228020d30a317e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Architecture
 
-Rediacc est constitué de deux outils qui communiquent par SSH : `rdc` sur le poste de travail de l'opérateur et `renet` sur chaque serveur. Cette page explique comment ils se partagent le travail, comment les dépôts sont isolés et où vit la configuration.
+Rediacc se compose de deux parties qui communiquent par SSH : la CLI `rdc` sur le poste de travail de l'opérateur et l'agent Rediacc sur chaque serveur. Cette page explique comment elles se partagent le travail, quelle isolation reçoit chaque dépôt et où vit la configuration.
 
 ## Pile complète
 
-Le trafic passe d'Internet à des daemons Docker isolés par l'intermédiaire d'un proxy inverse, chacun reposant sur un stockage chiffré.
+Le trafic passe d'Internet aux dépôts d'un serveur par l'intermédiaire d'un proxy inverse. Chaque dépôt est une unité isolée à part entière :
 
-![Architecture de la pile complète](/img/arch-full-stack.svg)
+- **Son propre daemon Docker.** Les conteneurs, images, réseaux et volumes appartiennent à un seul dépôt.
+- **Sa propre plage réseau privée.** Chaque service reçoit sa propre adresse, et les conteneurs de dépôts différents ne peuvent pas se joindre.
+- **Sa propre clé de chiffrement.** Le dépôt est chiffré au repos, et la clé reste chez le client.
 
-Chaque dépôt reçoit son propre daemon Docker, son propre sous-réseau d'adresses de loopback (un /26, soit 64 adresses) et son propre volume BTRFS chiffré avec LUKS. Un serveur de routes découvre les conteneurs en cours d'exécution sur tous les daemons et alimente le routage de Traefik.
+Le proxy inverse (Traefik) découvre les conteneurs en cours d'exécution dans tous les dépôts et leur achemine le trafic public, sans configuration manuelle du proxy. Voir [Réseau](/fr/docs/networking).
 
 ## Deux outils
 
-![Architecture à deux outils](/img/arch-two-tool.svg)
+- **rdc** s'exécute sous macOS, Linux ou Windows. Il lit la configuration locale, se connecte aux serveurs par SSH et pilote l'agent Rediacc.
+- **L'agent Rediacc** s'exécute sur le serveur avec les privilèges root. Il gère les dépôts chiffrés, leurs daemons Docker, l'orchestration des services et le proxy inverse. `rdc` l'installe et le maintient à jour.
 
-- **rdc** s'exécute sous macOS, Linux ou Windows. Il lit la configuration locale, se connecte aux serveurs par SSH et invoque renet.
-- **renet** s'exécute sur le serveur avec les privilèges root. Il gère les images disque chiffrées, les daemons Docker, l'orchestration des services et le proxy inverse.
-
-Chaque commande `rdc` devient un appel SSH qui exécute renet sur le serveur, il n'est donc pas nécessaire de se connecter manuellement en SSH. Pour une règle simple sur l'outil à utiliser, voir [rdc et renet](/fr/docs/rdc-vs-renet). Pour un cluster de test local, voir [VM expérimentales](/fr/docs/experimental-vms).
+Chaque commande `rdc` fait son travail par SSH, il n'est donc pas nécessaire de se connecter manuellement en SSH. Pour une règle simple sur les deux parties, voir [La CLI et l'agent serveur](/fr/docs/rdc-vs-renet). Pour un cluster de test local, voir [VM expérimentales](/fr/docs/experimental-vms).
 
 ## L'utilisateur rediacc
 
-`rdc machine setup` crée un utilisateur système `rediacc` (UID 7111, shell `/sbin/nologin`) qui possède les fichiers des dépôts et exécute les fonctions du Rediaccfile. Personne ne se connecte avec ce compte. `rdc` se connecte avec l'utilisateur SSH configuré (par exemple `deploy`), et renet exécute le travail sur les dépôts en tant que `rediacc` via `sudo`.
+`rdc machine setup` crée un utilisateur système `rediacc` qui possède les fichiers des dépôts et exécute les fonctions du Rediaccfile. Personne ne se connecte avec ce compte. `rdc` se connecte avec l'utilisateur SSH configuré (par exemple `deploy`), et le travail sur les dépôts s'exécute en tant que `rediacc`.
 
 1. L'utilisateur SSH a besoin des privilèges `sudo`.
 2. Toutes les données des dépôts appartiennent à `rediacc`, quel que soit l'utilisateur SSH qui les gère.
@@ -43,19 +43,15 @@ Chaque commande `rdc` devient un appel SSH qui exécute renet sur le serveur, il
 
 ## Isolation Docker
 
-Lorsqu'un dépôt est monté, renet démarre pour lui un daemon Docker dédié, avec son propre socket nommé d'après l'ID réseau du dépôt :
-
-```
-/var/run/rediacc/net-2816/docker-2816.sock
-```
+Lorsqu'un dépôt démarre, il reçoit un daemon Docker dédié :
 
 - Les conteneurs de dépôts différents ne peuvent pas se voir.
 - Chaque dépôt a son propre cache d'images, ses propres réseaux et ses propres volumes.
 - Le daemon Docker de l'hôte, s'il y en a un, reste séparé.
 
-Les fonctions du Rediaccfile reçoivent automatiquement `DOCKER_HOST` positionné sur le bon socket. Les données du daemon vivent dans le montage chiffré du dépôt, elles sont donc isolées de l'hôte et des autres dépôts.
+Les fonctions du Rediaccfile et les shells de dépôt atteignent automatiquement le bon daemon, avec `DOCKER_HOST` déjà positionné. Les données du daemon vivent dans le dépôt chiffré, elles sont donc isolées de l'hôte et des autres dépôts.
 
-Un agent IA qui entre dans un dépôt avec `rdc term connect <repo>` bénéficie de la même isolation : une session `rediacc` sans privilèges dans son propre espace de noms de montage, limitée à ce seul daemon. Le flux de travail fork d'abord ajoute un fork en copie sur écriture par tâche, de sorte que l'agent ne touche jamais un dépôt grand (de production). Voir [Sécurité et garde-fous des agents IA](/fr/docs/ai-agents-safety).
+Un agent IA qui entre dans un dépôt avec `rdc term connect <repo>` bénéficie de la même isolation : une session `rediacc` sans privilèges, confinée à ce dépôt et à son unique daemon. Le flux de travail fork d'abord donne à chaque tâche son propre fork, de sorte que l'agent ne touche jamais un dépôt grand (de production). Voir [Sécurité et garde-fous des agents IA](/fr/docs/ai-agents-safety).
 
 ## Structure de la configuration
 
@@ -63,11 +59,11 @@ Tout l'état de la CLI tient dans un fichier JSON sous `~/.config/rediacc/`, com
 
 ## Pour aller plus loin
 
-- [Stockage et chiffrement](/fr/docs/architecture-storage), dépôts LUKS, backends de stockage et dépôts Kubernetes
+- [Stockage et chiffrement](/fr/docs/architecture-storage), dépôts chiffrés, backends de stockage et dépôts Kubernetes
 - [Structure de la configuration](/fr/docs/architecture-config), le fichier de configuration et la façon de le modifier
 
 ## Voir aussi
 
-- [rdc et renet](/fr/docs/rdc-vs-renet)
+- [La CLI et l'agent serveur](/fr/docs/rdc-vs-renet)
 - [Référence du serveur](/fr/docs/server-reference)
 - [Modèle de sécurité](/fr/docs/security-model)

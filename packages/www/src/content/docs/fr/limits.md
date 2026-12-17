@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99
 language: fr
-sourceHash: "4a1b5b7646a2f200"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0dbf7a80fb931e9f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Limites et quotas
@@ -26,11 +26,11 @@ Il n'y a pas de plafond strict de dépôts par machine. Le disque, la RAM et le 
 
 | Ressource | Effet |
 |---|---|
-| Disque | Chaque dépôt est une image disque chiffrée, et toutes les images doivent tenir dans le pool du datastore |
+| Disque | Chaque dépôt est chiffré et stocké dans le pool du datastore, et tous les dépôts doivent y tenir |
 | RAM | Chaque dépôt en marche démarre son propre daemon Docker et ses conteneurs |
 | CPU | Les démarrages, sauvegardes et forks en parallèle ajoutent une charge temporaire |
 
-Des machines de 32 Go de RAM et 500 Go de stockage exécutent couramment 100 dépôts ou plus. Les forks n'ont pas de limite non plus. Un fork est un clone en copie sur écriture avec son propre stockage, ses propres adresses et son propre daemon Docker, et il n'utilise du disque que pour les données écrites après sa création.
+Des machines de 32 Go de RAM et 500 Go de stockage exécutent couramment 100 dépôts ou plus. Les forks n'ont pas de limite non plus. Un fork partage les données inchangées avec sa source, a ses propres adresses et son propre daemon Docker, et n'utilise du disque que pour les données écrites après sa création.
 
 ## Datastore et taille des dépôts
 
@@ -38,9 +38,9 @@ Le datastore est un pool de taille fixe créé à la configuration de la machine
 
 - Le minimum recommandé est de 50 Go, et le maximum est le disque.
 - Redimensionnez le pool avec `rdc datastore resize` après avoir démonté tous les dépôts.
-- Le pool utilise BTRFS et exige un **noyau Linux 6.1 ou plus récent**.
+- Le pool exige un **noyau Linux 6.1 ou plus récent**.
 
-Chaque dépôt a une taille maximale définie à la création, 10 Go par défaut. Modifiez-la à la main avec `rdc repo resize`, ou définissez une [politique de taille automatique](/fr/docs/repositories-storage#automatic-size-policy) pour que la machine l'agrandisse en ligne jusqu'à un plafond explicite. Seuls les dépôts grandissent automatiquement, jamais le pool. Les images creuses n'occupent que ce qui a été écrit, et [`repo trim`](/fr/docs/repositories-storage#reclaim-space-with-trim) rend l'espace libéré au pool. Les quotas peuvent totaliser plus que le pool : surveillez donc le [rapport de santé du stockage](/fr/docs/monitoring#storage-health).
+Chaque dépôt a une taille maximale définie à la création, 10 Go par défaut. Modifiez-la à la main avec `rdc repo resize`, ou définissez une [politique de taille automatique](/fr/docs/repositories-storage#automatic-size-policy) pour que la machine l'agrandisse en ligne jusqu'à un plafond explicite. Seuls les dépôts grandissent automatiquement, jamais le pool. Un dépôt n'occupe que ce qui a été écrit, et [`repo trim`](/fr/docs/repositories-storage#reclaim-space-with-trim) rend l'espace libéré au pool. Les quotas peuvent totaliser plus que le pool : surveillez donc le [rapport de santé du stockage](/fr/docs/monitoring#storage-health).
 
 ## CLI
 

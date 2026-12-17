@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: es
-sourceHash: "b5bd1380f27f1002"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f627cf5ddfd57b24"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # VM experimentales
@@ -93,5 +93,5 @@ Añade `--debug` a cualquier comando para obtener una salida detallada.
 ## Relacionado
 
 - [Requisitos](/es/docs/requirements)
-- [rdc frente a renet](/es/docs/rdc-vs-renet)
+- [La CLI y el agente de servidor](/es/docs/rdc-vs-renet)
 - [Clústeres de Kubernetes](/es/docs/kubernetes-clusters)

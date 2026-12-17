@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: ja
-sourceHash: "22902f87fb5e30dd"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "b35215d4a1e09225"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # バックアップとリストア
 
-Rediaccは、暗号化されたリポジトリをバックアップし、同じマシンでも別のマシンでもリストアできます。マシンから出るのは暗号文だけで、リストアにはconfigにあるリポジトリのLUKS認証情報が必要です。
+Rediaccは、暗号化されたリポジトリをバックアップし、同じマシンでも別のマシンでもリストアできます。マシンから出るのは暗号文だけで、リストアにはconfigにあるリポジトリの認証情報が必要です。
 
 独立した2つの方法があります。一方の方法でバックアップされたリポジトリが、もう一方の方法でもバックアップされているとは限りません。
 

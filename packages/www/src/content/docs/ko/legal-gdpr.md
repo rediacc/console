@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: ko
-sourceHash: "cc72407f01ae06dd"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "349f06c21192b168"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 일반 개인정보 보호법(GDPR)은 EU 거주자의 개인정보를 수집, 처리, 저장하는 방식을 규율합니다. 전문: [Regulation (EU) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +19,7 @@ Rediacc는 셀프 호스팅이므로 리포지토리 데이터는 고객의 머�
 
 | 조항 | 요구 사항 | Rediacc 기능 |
 |---------|-------------|--------------------|
-| [제5조](https://gdpr-info.eu/art-5-gdpr/), 원칙 | 최소화, 무결성, 기밀성 | 포크는 네트워크 전송 없이 같은 머신에서 만들어집니다. 리포지토리는 저장 시 LUKS2로 암호화됩니다. |
+| [제5조](https://gdpr-info.eu/art-5-gdpr/), 원칙 | 최소화, 무결성, 기밀성 | 포크는 네트워크 전송 없이 같은 머신에서 만들어집니다. 각 리포지토리는 자체 키로 저장 시 암호화됩니다. |
 | [제17조](https://gdpr-info.eu/art-17-gdpr/), 삭제 | 요청 시 개인정보 삭제 | `rdc repo delete`는 머신에서 리포지토리와 그 데이터를 제거합니다. 백업은 아래 삭제를 참고하세요. |
 | [제25조](https://gdpr-info.eu/art-25-gdpr/), 설계 단계 | 기본값으로서의 개인정보 보호 | 암호화는 항상 켜져 있습니다. 리포지토리는 서로 격리됩니다. 구성 저장소는 클라이언트에서 암호화됩니다. |
 | [제28조](https://gdpr-info.eu/art-28-gdpr/), 처리자 | 제3자 처리 | 리포지토리 데이터는 Rediacc로 전송되지 않습니다. 포크, 복제, 백업 작업은 고객의 머신과 선택한 대상에서 실행됩니다. |

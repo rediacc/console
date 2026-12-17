@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: tr
-sourceHash: "fe55625706381a04"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "705bcaea18a029c6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Compose Dosyalarını Taşıma
 
-Her depo kendi Docker daemon'unu çalıştırır ve servisleri, her biri benzersiz bir loopback adresiyle ana makine ağ ad alanını paylaşır. Sıradan Docker için yazılmış bir compose dosyası, `renet compose` altında çalışmadan önce birkaç silme gerektirir. Hiçbir şey eklenmesi gerekmez.
+Her depo kendi Docker daemon'unu çalıştırır ve servislerinin her biri kendi adresini alır. Sıradan Docker için yazılmış bir compose dosyası, `renet compose` altında çalışmadan önce birkaç silme gerektirir. Hiçbir şey eklenmesi gerekmez.
 
 ## Öncesi ve sonrası
 
@@ -62,7 +62,7 @@ services:
 2. **`network_mode`'u kaldırın.** `renet compose` her servise ana makine ağını ayarlar.
 3. **Yeniden başlatma politikalarını koruyun.** Otomatik olarak işlenirler ve durmuş konteynerler bir bekçi tarafından kurtarılır.
 4. **Servis adıyla bağlanın.** Her servis adı, depo içinde doğru adrese çözülür; örneğin `postgres` veya `redis`. Bağlantı dizelerindeki, özellikle veritabanlarında veya yapılandırma dosyalarında saklananlardaki ham IP'ler fork yalıtımını bozar. Adlar her fork'ta doğru çözülür.
-5. **Bağlamaya dokunmayın.** Bir servis `0.0.0.0` veya `localhost` üzerinde dinleyebilir; çekirdek bağlamayı servisin kendi loopback adresine yönlendirir. Depolar arasında bağlantı noktası çakışmaları olmaz.
+5. **Bağlamaya dokunmayın.** Bir servis `0.0.0.0` veya `localhost` üzerinde dinleyebilir ve yine de kendi adresinde yer alır. Depolar arasında bağlantı noktası çakışmaları olmaz.
 
 Bir servisin adresi ayrıca `{SERVICE}_IP` olarak da bulunur: büyük harfli servis adı, tireler alt çizgiyle değiştirilmiş. `listmonk-app` servisi `LISTMONK_APP_IP` olur. Ona açıkça bağlanmak isteğe bağlıdır.
 

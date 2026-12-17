@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: tr
-sourceHash: "7ffde01b9485581f"
-sourceCommit: "879f55282c54db448d05af356d2527a8995f861f"
+sourceHash: "b955c8d69e3eb6de"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc müşterinin kendi makinelerinde çalışır. Depo verileri fork'lar, yedekler ve dağıtımlar sırasında bu makinelerde kalır ve müşteri hem veri sorumlusu hem veri işleyendir. Bu bölümdeki sayfalar Rediacc'ın teknik yeteneklerini, resmi metne bağlantılarla birlikte belirli düzenlemelerle eşleştirir.
@@ -32,9 +32,9 @@ Bu sayfalar mimarinin bir gereksinimi nasıl desteklediğini anlatır. Hiçbiri 
 
 Her çerçeve sayfası aynı yeteneklere geri eşlenir.
 
-- **Durağan şifreleme.** Her depo LUKS2 ile şifrelenmiş bir birimdir. Depo kimlik bilgileri operatörün yerel yapılandırmasında tutulur.
+- **Durağan şifreleme.** Her depo, kendi anahtarıyla bekleme sırasında şifrelenir. Depo kimlik bilgileri operatörün yerel yapılandırmasında tutulur.
 - **Yalıtım.** Her depo kendi ağına sahip kendi Docker daemon'unda çalışır; bu yüzden farklı depoların konteynerleri iletişim kurmaz.
-- **Yerel fork'lar.** `rdc repo fork`, ağ aktarımı olmadan aynı makinede copy-on-write bir kopya yapar.
+- **Yerel fork'lar.** `rdc repo fork`, ağ aktarımı olmadan aynı makinede saniyeler içinde bir kopya yapar.
 - **Şifreli yedek.** `rdc repo push` ve `rdc repo pull`, şifreli birimleri SSH üzerinden taşır. Bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations).
 - **Denetim günlüğü.** Kimlik doğrulama, API token'ları, yapılandırma deposu işlemleri, lisanslama ve CLI makine işlemleri kaydedilir. Organizasyon yöneticileri bunları portal etkinlik sayfasından okur; dışa aktarma, istek üzerine destek aracılığıyla sağlanır.
 - **İsteğe bağlı yapılandırma deposu.** Yapılandırmalar yüklenmeden önce istemcide şifrelenir ve sunucu yalnızca şifreli veri tutar. Bkz. [Yapılandırma Depolama](/en/docs/config-storage).

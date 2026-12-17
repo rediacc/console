@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: tr
-sourceHash: "ea7c5ac14cd22d12"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "b908cd695dff320c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 ISO/IEC 27001:2022, bilgi güvenliği yönetim sistemleri (ISMS) için uluslararası standarttır. Referans: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -23,7 +23,7 @@ Rediacc, bir ISMS'deki teknik kontrollerin yalnızca bir bileşenidir. Her kontr
 | Kontrol konusu | Rediacc yeteneği |
 |---------------|--------------------|
 | Varlık envanteri | Her deponun benzersiz bir GUID'i vardır. `rdc machine status <machine> --repositories` bir makinedeki depoları listeler. |
-| Kriptografi | Her depoda LUKS2 şifrelemesi. Uzak işlemler SSH üzerinden çalışır. Yapılandırma deposu istemcide şifrelenir. |
+| Kriptografi | Her depo durağan halde kendi anahtarıyla şifrelenir. Uzak işlemler SSH üzerinden çalışır. Yapılandırma deposu istemcide şifrelenir. |
 | Erişim denetimi | SSH anahtarları, IP bağlamalı ve ekip kapsamlı API token'ları, isteğe bağlı iki aşamalı doğrulama. |
 | Yedekleme | Şifreli hedeflere `rdc repo push` ve `rdc repo pull`. `rdc repo admin validate` bütünlüğü denetler. Bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations). |
 | Günlükleme ve izleme | Denetim günlüğü kimlik doğrulamayı, API token'larını, yapılandırma deposunu, lisanslamayı ve makine işlemlerini kaydeder. `rdc machine status` makine sağlığını gösterir. |

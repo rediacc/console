@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.3
 language: fr
-sourceHash: "829b88a760068e9c"
-sourceCommit: "bfecdf5201825f81ba5c171883bc524c8df342f1"
+sourceHash: "73fb3f39497d7da9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Points de contrôle et historique
 
-Un **point de contrôle** est un état enregistré d'un dépôt entier : l'application, sa base de données et ses fichiers, ensemble. `rdc repo commit` en crée un en un instant, quelle que soit la taille du dépôt, car il s'agit d'un instantané en copie sur écriture qui partage chaque bloc inchangé avec la copie de travail. Les points de contrôle vous donnent, à vous ou à un agent IA qui travaille pour vous, un historique à lire, un moyen de voir ce qui a changé et une façon sûre de revenir en arrière.
+Un **point de contrôle** est un état enregistré d'un dépôt entier : l'application, sa base de données et ses fichiers, ensemble. `rdc repo commit` en crée un en un instant, quelle que soit la taille du dépôt, car un point de contrôle partage toutes les données inchangées avec la copie de travail. Les points de contrôle donnent à un opérateur, ou à un agent IA qui travaille pour lui, un historique à lire, un moyen de voir ce qui a changé et une façon sûre de revenir en arrière.
 
 ## Ce qu'est un point de contrôle
 
@@ -36,7 +36,7 @@ Le point de contrôle d'une application en marche est cohérent après plantage 
 rdc repo log my-app:work
 ```
 
-`log` liste les points de contrôle qui précèdent une copie de travail, du plus récent au plus ancien, avec le message, l'auteur et l'heure de chacun. Il lit des métadonnées conservées à côté des images : il ne déverrouille donc rien et reste rapide, quel que soit le nombre de points de contrôle.
+`log` liste les points de contrôle qui précèdent une copie de travail, du plus récent au plus ancien, avec le message, l'auteur et l'heure de chacun. Il ne lit que les enregistrements d'historique : il ne déverrouille donc rien et reste rapide, quel que soit le nombre de points de contrôle.
 
 ## Voir ce qui a changé
 
@@ -44,7 +44,7 @@ rdc repo log my-app:work
 rdc repo diff my-app:work --base 4f3c2a1b9d8e
 ```
 
-`diff` liste les fichiers ajoutés, modifiés, supprimés ou renommés entre deux états liés, comme un point de contrôle et la copie de travail, ou deux points de contrôle. Il trouve les blocs modifiés à partir des métadonnées des images chiffrées, sans déchiffrer ni lire les données : son coût dépend donc de la taille du changement, et non de celle du dépôt. `--content <path>` affiche un diff ligne par ligne d'un fichier texte. Voir [rdc repo diff](/fr/docs/repo-diff) pour toutes les options.
+`diff` liste les fichiers ajoutés, modifiés, supprimés ou renommés entre deux états liés, comme un point de contrôle et la copie de travail, ou deux points de contrôle. Il fonctionne sans lire les données du dépôt : son coût dépend donc de la taille du changement, et non de celle du dépôt. `--content <path>` affiche un diff ligne par ligne d'un fichier texte. Voir [rdc repo diff](/fr/docs/repo-diff) pour toutes les options.
 
 ## Revenir en arrière
 
@@ -64,7 +64,7 @@ rdc repo merge my-app:main --from my-app:work
 rdc repo merge my-app:main --from my-app:work --resolve theirs
 ```
 
-La fusion est volontairement grossière. Sans `--resolve`, la cible reprend l'image source entière. Avec `--resolve ours` ou `--resolve theirs`, les fichiers modifiés d'un seul côté viennent de ce côté, et les fichiers modifiés des deux côtés sont repris en entier du côté désigné par l'option. Il n'y a ni fusion ligne par ligne ni marqueurs de conflit. Voir [Fusionner et nettoyer](/fr/docs/repo-branching-merge).
+La fusion est volontairement grossière. Sans `--resolve`, la cible reprend l'état source entier. Avec `--resolve ours` ou `--resolve theirs`, les fichiers modifiés d'un seul côté viennent de ce côté, et les fichiers modifiés des deux côtés sont repris en entier du côté désigné par l'option. Il n'y a ni fusion ligne par ligne ni marqueurs de conflit. Voir [Fusionner et nettoyer](/fr/docs/repo-branching-merge).
 
 ## Nettoyer
 
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Rien n'est supprimé automatiquement : il n'y a pas de politique de rétention. Un point de contrôle n'utilise que les blocs modifiés après lui, mais ils s'additionnent : le stockage augmente donc à chaque point de contrôle jusqu'à l'exécution de `gc`. `gc` supprime les points de contrôle qu'aucun nom de branche ni aucun `HEAD` n'atteint, et seulement avec `--apply`.
+Rien n'est supprimé automatiquement : il n'y a pas de politique de rétention. Un point de contrôle n'occupe du disque que pour les données modifiées après lui, mais cela s'additionne : le stockage augmente donc à chaque point de contrôle jusqu'à l'exécution de `gc`. `gc` supprime les points de contrôle qu'aucun nom de branche ni aucun `HEAD` n'atteint, et seulement avec `--apply`.
 
 ## Noms de branches
 

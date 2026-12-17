@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 6
 language: tr
-sourceHash: "20ad6aa3bc16b585"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "38bb156159c7f48b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
 Kubernetes kümeleri Docker depolarıyla aynı modeli izler. Küme adlandırılmış bir makine kümesidir, depo onun içindeki bir ad alanıdır ve fork'lar veriyi anında kopyalar. Çalışan bir küme, verisi dahil, kısa bir geçişle fork'lanabilir veya başka bir makineye ya da veri merkezine taşınabilir. İş yükleri hedefte yeniden başlar; bu yüzden bu ölçülmüş bir geçiştir, kesintisiz değildir.
 
-Küme, renet tarafından kurulan ve yönetilen [k3s](https://k3s.io/) çalıştırır.
+Küme, Rediacc tarafından kurulan ve yönetilen [k3s](https://k3s.io/) çalıştırır.
 
 ## Kavramlar
 
@@ -67,7 +67,7 @@ Hedefin çalışma ortamına sahip olmayan bir depo, veri aktarımından sonra e
 rdc repo fork shop --tag joseph
 ```
 
-Bu, aynı kümede `shop-joseph` ad alanını oluşturur, her birimi copy-on-write ile klonlar ve iş yüklerini dağıtır. Fork URL'si, üst deponun joker sertifikası altında hemen canlıdır. Fork'lar her zaman veriyi kopyalar ve veri boyutu ne olursa olsun saniyeler sürer. URL'ler için bkz. [Ağ İletişimi](/en/docs/networking).
+Bu, aynı kümede `shop-joseph` ad alanını oluşturur, her birimi kopyalar ve iş yüklerini dağıtır. Fork URL'si, üst deponun joker sertifikası altında hemen canlıdır. Fork'lar her zaman veriyi kopyalar ve veri boyutu ne olursa olsun saniyeler sürer. URL'ler için bkz. [Ağ İletişimi](/en/docs/networking).
 
 ## Tüm kümeyi fork'lama veya taşıma
 

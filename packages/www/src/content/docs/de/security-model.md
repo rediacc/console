@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: de
-sourceHash: "935e08f8b95bfc5d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "638ac64c9e89f4d0"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Sicherheitsmodell
@@ -18,7 +18,7 @@ Diese Seite legt dar, was Config Storage schützt, welcher Schlüssel was öffne
 
 ## Die Regel
 
-Ein Organisationsschlüssel (der CEK) verschlüsselt die Configs aller Teams. Der Server speichert nur Chiffretext. Er hält nie den CEK, das Entsperr-Secret eines Mitglieds oder den privaten Schlüssel eines Mitglieds, sodass er keine Config entschlüsseln kann.
+Ein Organisationsschlüssel verschlüsselt die Configs aller Teams. Der Server speichert nur Chiffretext. Er hält nie den Organisationsschlüssel, das Entsperr-Secret eines Mitglieds oder den privaten Schlüssel eines Mitglieds, sodass er keine Config entschlüsseln kann.
 
 ## Wer was sehen kann
 
@@ -30,7 +30,7 @@ Ein Organisationsschlüssel (der CEK) verschlüsselt die Configs aller Teams. De
 |---|---|---|
 | Nur eine Datenbankkopie | Nein | Config-Daten werden nicht in der Datenbank gespeichert |
 | Die Datenbank und den Objektspeicher | Nein | Die eigenen Schichten des Servers genügen ohne den Entsperrschlüssel eines Mitglieds nicht |
-| Eine vollständige Kompromittierung des Servers | Nein | Auf dem Server liegen weder CEK noch Entsperr-Secret noch privater Schlüssel |
+| Eine vollständige Kompromittierung des Servers | Nein | Auf dem Server liegen weder Organisationsschlüssel noch Entsperr-Secret noch privater Schlüssel |
 | Das Gerät eines entfernten Mitglieds | Was bereits abgerufen wurde | Der nächste Schlüsselwechsel gibt ihm nichts mehr |
 | Eine geleakte Agenten-URL | Eine Config, als dieser Benutzer | Siehe [Sicherheitsmodell: Agenten und Richtlinie](/de/docs/security-model-agents) |
 
@@ -40,8 +40,8 @@ Der Server sieht weiterhin Metadaten (Config-IDs, Teams, Versionen, Zeitstempel,
 
 ![Schlüsselbereich](/img/security-key-scope.svg)
 
-- Ein Config-Store und ein CEK pro Organisation. Teams sind serverseitige Zugriffskontrolle, keine getrennten Schlüssel.
-- Jedes Mitglied hat ein persönliches Schlüsselpaar. Der CEK wird dafür versiegelt, und jeder Entsperrschlüssel des Mitglieds (Passkeys mit PRF und der Recovery-Code) öffnet ihn.
+- Ein Config-Store und ein Organisationsschlüssel pro Organisation. Teams sind serverseitige Zugriffskontrolle, keine getrennten Schlüssel.
+- Jedes Mitglied hat einen persönlichen Schlüssel, der Zugang zum Organisationsschlüssel gibt, und jeder Entsperrschlüssel des Mitglieds (Passkeys und der Recovery-Code) öffnet ihn.
 - Jede Config hat einen eigenen Inhaltsschlüssel, sodass ein Grant für eine Config keine andere öffnet.
 - Ein Maschinen-Secret registriert eine Maschine ohne Bildschirm und handelt als das Mitglied, das es erzeugt hat.
 
@@ -51,7 +51,7 @@ Jeder gefährliche Befehl braucht einen Tipp mit einem Freigabeschlüssel, und d
 
 ## Richtlinie
 
-Eine Organisationsrichtlinie, eingeengt durch eine Teamrichtlinie, ist die Obergrenze dafür, was ein Agent tun darf. Sie ist ein eigener versiegelter Datensatz, den der Server nicht lesen kann. Nur Owner und Admins (und Team-Admins für ihr Team) schreiben sie, mit 2FA, einer Elevated-Sitzung und einer Genehmigung. Einzelheiten stehen unter [Sicherheitsmodell: Agenten und Richtlinie](/de/docs/security-model-agents#policy).
+Eine Organisationsrichtlinie, eingeengt durch eine Teamrichtlinie, ist die Obergrenze dafür, was ein Agent tun darf. Sie wird verschlüsselt gespeichert, sodass der Server sie nicht lesen kann. Nur Owner und Admins (und Team-Admins für ihr Team) schreiben sie, mit 2FA, einer Elevated-Sitzung und einer Genehmigung. Einzelheiten stehen unter [Sicherheitsmodell: Agenten und Richtlinie](/de/docs/security-model-agents#policy).
 
 ## Agenten und Remote-MCP
 

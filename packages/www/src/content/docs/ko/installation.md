@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 1
 language: ko
-sourceHash: "eb7deb7b51ab8f8d"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "0ec3bc74ac89589d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 설치
 
-`rdc`는 직접 설치하는 유일한 도구이며 워크스테이션에서 실행됩니다. 서버 측 바이너리인 `renet`은 `rdc machine setup`이 업로드합니다. 아래에서 설치 방법 하나를 고른 뒤 `rdc --version`으로 확인하세요.
+`rdc`는 직접 설치하는 유일한 도구이며 워크스테이션에서 실행됩니다. 서버의 Rediacc 에이전트는 `rdc machine setup`이 설치합니다. 아래에서 설치 방법 하나를 고른 뒤 `rdc --version`으로 확인하세요.
 
 ## 설치 스크립트
 
@@ -118,9 +118,9 @@ rdc update --channel stable
 
 ## 원격 바이너리 업데이트
 
-배포, 백업, `rdc machine setup`처럼 머신을 바꾸는 명령은 먼저 맞는 `renet`을 설치합니다. 바이너리가 바뀌면 라우트 서버는 1-2초 안에 재시작됩니다. 라우트는 마지막 구성으로 계속 서비스하고, 기존 연결은 영향을 받지 않으며, 애플리케이션 컨테이너는 건드리지 않습니다. 읽기 전용 명령은 바이너리를 교체하지 않으며 버전이 다르면 경고를 출력합니다.
+배포, 백업, `rdc machine setup`처럼 머신을 바꾸는 명령은 먼저 맞는 Rediacc 에이전트를 설치합니다. 업데이트는 트래픽을 중단하지 않습니다. 라우트는 마지막 구성으로 계속 서비스하고, 기존 연결은 영향을 받지 않으며, 애플리케이션 컨테이너는 건드리지 않습니다. 읽기 전용 명령은 에이전트를 교체하지 않으며 버전이 다르면 경고를 출력합니다.
 
-재시작을 건너뛰려면 `--skip-router-restart` 또는 `REDIACC_SKIP_ROUTER_RESTART=1`을 사용하세요.
+업데이트 후 프록시 라우트 새로 고침을 건너뛰려면 `--skip-router-restart` 또는 `REDIACC_SKIP_ROUTER_RESTART=1`을 사용하세요.
 
 ## 관련 문서
 

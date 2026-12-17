@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: zh
-sourceHash: "5a323eb500273464"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "4bcfe05f407bf004"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 SOC 2 是 AICPA 的鉴证框架。审计员会依据五项信任服务标准测试组织的控制措施是否有效：安全性、可用性、处理完整性、保密性和隐私。参考：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)。
@@ -19,7 +19,7 @@ Rediacc 对自托管工具没有 SOC 2 报告，也无法让组织合规。它�
 
 | 标准 | Rediacc 功能 |
 |----------|--------------------|
-| 安全性（CC6） | 静态的 LUKS2 加密、通过 SSH 密钥访问机器、每个仓库一个 Docker 守护进程和网络。凭证保留在运维人员的本地配置中。 |
+| 安全性（CC6） | 每个仓库的静态加密、通过 SSH 密钥访问机器、每个仓库一个 Docker 守护进程和网络。凭证保留在运维人员的本地配置中。 |
 | 可用性（A1） | 使用 `rdc repo push` 和 `rdc repo pull` 的加密备份，以及用于回滚的分叉。参见[备份目标位置](/zh/docs/backup-destinations)。 |
 | 处理完整性（PI1） | Rediaccfile 的 `up` 和 `down` 钩子使部署可重复。`rdc repo admin validate` 检查仓库完整性。 |
 | 保密性（C1） | 每个仓库的加密和隔离。配置存储在客户端加密，服务器只持有密文。 |

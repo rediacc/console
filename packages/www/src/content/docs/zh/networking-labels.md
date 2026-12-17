@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.1
 language: zh
-sourceHash: "fd369ce4f4876436"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "60c686ab124a4dff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 路由标签
@@ -23,8 +23,8 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 | 标签 | 含义 |
 |---|---|
 | `rediacc.service_name` | 服务标识 |
-| `rediacc.service_ip` | 分配的环回 IP |
-| `rediacc.network_id` | 仓库的守护进程 ID |
+| `rediacc.service_ip` | 分配的服务地址 |
+| `rediacc.network_id` | 仓库环境的标识符 |
 | `rediacc.repo_name` | 仓库名称 |
 | `rediacc.tcp_ports`、`rediacc.udp_ports` | 服务监听的端口 |
 
@@ -44,7 +44,7 @@ labels:
 
 ## Traefik 标签
 
-`traefik.enable=true` 告诉路由服务器使用容器自己的规则，而不是自动路由。语法是标准的 [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/)。
+`traefik.enable=true` 告诉代理使用容器自己的规则，而不是自动路由。语法是标准的 [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/)。
 
 | 标签 | 用途 |
 |---|---|

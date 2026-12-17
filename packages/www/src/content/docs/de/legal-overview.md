@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: de
-sourceHash: "7ffde01b9485581f"
-sourceCommit: "879f55282c54db448d05af356d2527a8995f861f"
+sourceHash: "b955c8d69e3eb6de"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc läuft auf den eigenen Maschinen des Kunden. Repository-Daten bleiben bei Forks, Backups und Deployments auf diesen Maschinen, und der Kunde ist dafür zugleich Verantwortlicher und Auftragsverarbeiter. Die Seiten in diesem Abschnitt ordnen die technischen Fähigkeiten von Rediacc bestimmten Vorschriften zu, mit Links zum offiziellen Text.
@@ -32,9 +32,9 @@ Diese Seiten beschreiben, wie die Architektur eine Anforderung unterstützt. Kei
 
 Jede Seite zu einem Rahmenwerk verweist auf dieselben Fähigkeiten zurück.
 
-- **Verschlüsselung im Ruhezustand.** Jedes Repository ist ein LUKS2-verschlüsseltes Volume. Repository-Credentials liegen in der lokalen Config des Operators.
+- **Verschlüsselung im Ruhezustand.** Jedes Repository ist im Ruhezustand mit einem eigenen Schlüssel verschlüsselt. Repository-Credentials liegen in der lokalen Config des Operators.
 - **Isolation.** Jedes Repository läuft in einem eigenen Docker-Daemon mit eigenem Netzwerk, sodass Container verschiedener Repositories nicht miteinander kommunizieren.
-- **Lokale Forks.** `rdc repo fork` erstellt auf derselben Maschine eine Copy-on-Write-Kopie, ohne Netzwerkübertragung.
+- **Lokale Forks.** `rdc repo fork` erstellt in Sekunden eine Kopie auf derselben Maschine, ohne Netzwerkübertragung.
 - **Verschlüsseltes Backup.** `rdc repo push` und `rdc repo pull` bewegen verschlüsselte Volumes über SSH. Siehe [Backup-Ziele](/de/docs/backup-destinations).
 - **Audit-Log.** Authentifizierung, API-Token, Config-Store-Vorgänge, Lizenzierung und CLI-Maschinenvorgänge werden festgehalten. Organisations-Admins lesen sie auf der Aktivitätsseite des Portals; ein Export wird auf Anfrage über den Support bereitgestellt.
 - **Optionaler Config-Store.** Configs werden vor dem Upload auf dem Client verschlüsselt, und der Server hält nur Chiffretext. Siehe [Config Storage](/de/docs/config-storage).

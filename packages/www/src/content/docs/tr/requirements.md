@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: tr
-sourceHash: "b8b4753d2bab81c4"
-sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
+sourceHash: "73c335819c2ec181"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Gereksinimler
@@ -27,7 +27,7 @@ sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 
 ## Sunucu
 
-Sunucu `renet`'i root olarak çalıştırır. Şifreli disk imajlarını ve depo başına bir yalıtılmış Docker daemon'unu yönetir. İki ikili dosya arasındaki seçim için bkz. [rdc vs renet](/en/docs/rdc-vs-renet).
+Sunucu, Rediacc ajanını root olarak çalıştırır. Ajan her depoyu şifreli tutar ve her birine kendi yalıtılmış Docker daemon'unu verir. Hangi aracın nerede çalıştığı için bkz. [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet).
 
 ### Desteklenen işletim sistemleri
 
@@ -41,9 +41,9 @@ Beş dağıtım her çekme isteğinde test edilir ve desteklenen tek dağıtıml
 | openSUSE Leap | 16.0 | 6.4+ | AppArmor |
 | Oracle Linux | 10, UEK ile | UEK | SELinux enforcing |
 
-Docker ve cryptsetup içeren diğer systemd dağıtımları çalışabilir, ancak bir yükseltmede haber verilmeden bozulabilir.
+Docker içeren diğer systemd dağıtımları çalışabilir, ancak bir yükseltmede haber verilmeden bozulabilir.
 
-Rediacc'ın şifreli depolaması `btrfs` çekirdek modülüne ihtiyaç duyar. Stok RHEL 10 çekirdeği onsuz gelir; bu yüzden Rocky Linux 10, AlmaLinux 10 ve RHEL 10 sunucu olamaz. Oracle Linux 10 olabilir; çünkü Unbreakable Enterprise Kernel'i (UEK) btrfs içerir.
+Rediacc'ın şifreli depolaması, stok RHEL 10 çekirdeğinin içermediği bir çekirdek depolama modülüne ihtiyaç duyar; bu yüzden Rocky Linux 10, AlmaLinux 10 ve RHEL 10 sunucu olamaz. Oracle Linux 10 olabilir; çünkü Unbreakable Enterprise Kernel'i (UEK) bu modülü içerir.
 
 ### Oracle Linux 10: Landlock'u etkinleştirme
 
@@ -66,11 +66,11 @@ Kurulum özel bir SELinux politikası veya AppArmor profili yüklemez. Depo kont
 
 ### Kurulum tarafından yüklenenler
 
-`rdc machine setup`, Docker'ı, containerd'yi, cryptsetup'ı ve `renet` ikili dosyasını yükler. Hiçbirinin elle kurulması gerekmez. `--offline` ile Docker ve araçları zaten mevcut olmalıdır.
+`rdc machine setup`, Docker'ı, containerd'yi, disk şifreleme araçlarını ve Rediacc ajanını yükler. Hiçbirinin elle kurulması gerekmez. `--offline` ile Docker ve araçları zaten mevcut olmalıdır.
 
 **Birden fazla makine.** Başlamak için tek sunucu yeterlidir. Bunun ötesine geçmek, her biri isteğe bağlı en fazla dört adım gerektirir:
 
-1. **Tek sunucu.** `rdc machine setup`, sunucunun kendi diskinde dosya tabanlı bir btrfs dosya sistemi olan yerel bir datastore oluşturur. Bkz. [Datastore'lar](/en/docs/setup-datastore).
+1. **Tek sunucu.** `rdc machine setup`, sunucunun kendi diskinde yerel bir datastore oluşturur. Bkz. [Datastore'lar](/en/docs/setup-datastore).
 2. **Birkaç sunucu.** `rdc repo push <repo> --to <machine>` bir depoyu başka bir sunucuya kopyalar, `rdc repo migrate <repo> --to <machine>` ise depoyu çalışmaya devam ederken oraya taşır. Bkz. [Makineden Makineye Kopyalar](/en/docs/backup-restore-machine-copy) ve [Bir depoyu taşıma](/en/docs/repositories-migrate).
 3. **Paylaşılan depolama.** Harici bir Ceph kümesindeki datastore, verisini birçok diske ve makineye yayar. Onu aynı anda tek makine tutar ve `rdc datastore attach <datastore> --to <machine>` onu başka bir makineye taşır; böylece arızalanan bir makinenin depolaması devralınabilir (`--force`, onu temiz biçimde bırakmayan bir tutucuyu devre dışı bırakır). Bkz. [Paylaşılan depolama için Ceph kullanma](/en/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **Kümeler.** `rdc cluster create` bir Kubernetes (k3s) kümesi oluşturur. Birimleri Ceph üzerindeyse `rdc cluster fork` ve `rdc cluster migrate`, çalışan bir kümenin tamamını aynı Ceph depolamasındaki başka makinelere kopyalar veya taşır. Bkz. [Kubernetes](/en/docs/kubernetes) ve [Kubernetes kümeleri](/en/docs/kubernetes-clusters).

@@ -8,15 +8,15 @@ tags:
 subcategory: setup
 order: -1
 language: et
-sourceHash: "4f2aa69d749ca293"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "4291ab1fa67d8839"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kiirjuhend
 
 Rediacc käitab krüptitud, eraldatud konteinerikeskkondi serverites, mis kuuluvad kliendile. Hoidla on üks krüptitud fail kettal; haagituna muutub see kaustaks oma Dockeri deemoni ja rakenduse andmetega. See leht viib värskest töökohast töötava teenuse ja selle hargnemiseni.
 
-Kasutusel on kaks tööriista. `rdc` on CLI töökohas. `renet` töötab serveris ja selle paigaldab `rdc machine setup`, seega serverisse ei paigaldata midagi käsitsi.
+Kasutusel on kaks tööriista. `rdc` on CLI töökohas. Rediacci agent töötab serveris ja selle paigaldab `rdc machine setup`, seega serverisse ei paigaldata midagi käsitsi.
 
 ## CLI paigaldamine
 
@@ -44,7 +44,7 @@ rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
 ```
 
-Seadistus skannib hostivõtmed, paigaldab renet'i ja loob krüptitud andmehoidla. Valikud on lehel [Masina ülesseadmine](/et/docs/setup).
+Seadistus skannib hostivõtmed, paigaldab Rediacci agendi ja loob krüptitud andmehoidla. Valikud on lehel [Masina ülesseadmine](/et/docs/setup).
 
 ## Hoidla loomine ja käivitamine
 
@@ -88,7 +88,7 @@ rdc repo list -m my-server
 rdc repo delete my-app:experiment
 ```
 
-Hargnemine on kirjutamisel kopeeriv kloon, mis luuakse konstantse ajaga, olenemata hoidla suurusest. See on ohutu koht migratsiooni või uuenduse testimiseks. Hargnemise kustutamine jätab originaali puutumata.
+Hargnemine on eraldatud koopia, mis jagab muutmata andmeid originaaliga, nii et see on valmis sekunditega, olenemata hoidla suurusest. See on ohutu koht migratsiooni või uuenduse testimiseks. Hargnemise kustutamine jätab originaali puutumata.
 
 ## Varundamine ja liigutamine
 

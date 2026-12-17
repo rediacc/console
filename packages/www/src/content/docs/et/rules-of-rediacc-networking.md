@@ -1,6 +1,6 @@
 ---
 title: "Võrgunduse reeglid"
-description: "Loopback-aadressid, teenuste nimed, marsruudid, portide edastus ja salvestus Rediacci hoidla sees."
+description: "Teenuste aadressid, teenuste nimed, marsruudid, portide edastus ja salvestus Rediacci hoidla sees."
 category: "Guides"
 tags:
   - containers
@@ -8,21 +8,21 @@ tags:
 subcategory: workloads
 order: 5.1
 language: et
-sourceHash: "a5bf5037c6c87a83"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "f17323e150d05bc6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Võrgunduse reeglid
 
-Igal hoidlal on oma Dockeri deemon ja oma loopback-aadresside plokk ning iga teenus saab sellest ühe aadressi. Need reeglid kirjeldavad, kuidas teenused üksteist leiavad, kuidas liiklus neile väljastpoolt jõuab ja kus nende andmed asuvad.
+Igal hoidlal on oma Dockeri deemon ja oma privaatne aadressivahemik ning iga teenus saab sellest ühe aadressi. Need reeglid kirjeldavad, kuidas teenused üksteist leiavad, kuidas liiklus neile väljastpoolt jõuab ja kus nende andmed asuvad.
 
 ## Aadressid ja eraldatus
 
-- **Üks aadress teenuse kohta.** Teenused seovad aadressile `0.0.0.0` või `localhost` ja tuum suunab sidumise teenuse enda aadressile. Sidumine aadressile `${SERVICE_IP}` töötab endiselt, kuid pole nõutav.
+- **Üks aadress teenuse kohta.** Teenused seovad aadressile `0.0.0.0` või `localhost` ja iga teenus jõuab ikkagi oma aadressile. Sidumine aadressile `${SERVICE_IP}` töötab endiselt, kuid pole nõutav.
 - **Tervisekontrollid** võivad kasutada `localhost` või `${SERVICE_IP}`.
 - **Pordikonflikte hoidlate vahel ei saa tekkida.**
-- **Hoidlad ei saa üksteiseni.** Tuum blokeerib ühendused aadressidele väljaspool hoidla enda vahemikku. Ainus erand on hargnemine, mille ühendused lähtehoidla vahemikku suunatakse hargnemise enda teenustele, nii et see loeb oma andmekoopiat ega kunagi lähtehoidla oma.
-- **Tavalisel `docker run` käsul pole võrku.** Hoidla deemon keelab sillavõrgu, seega käsitsi käivitatud konteineril on ainult loopback. Kasuta `renet compose` või anda ühekordsele konteinerile `--network host`.
+- **Hoidlad ei saa üksteiseni.** Ühendused aadressidele väljaspool hoidla enda vahemikku on blokeeritud. Ka hargnemisega on arvestatud: selle ühendused lähtehoidla aadressidele jõuavad hargnemise enda teenusteni, nii et see loeb oma andmekoopiat ega kunagi lähtehoidla oma.
+- **Tavalisel `docker run` käsul pole võrku.** Hoidla deemon keelab sillavõrgu, seega käsitsi käivitatud konteineril pole võrgule ligipääsu. Kasuta `renet compose` või anda ühekordsele konteinerile `--network host`.
 
 ## Teenuste nimed
 

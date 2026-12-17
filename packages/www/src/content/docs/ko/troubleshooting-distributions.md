@@ -1,14 +1,14 @@
 ---
 title: "문제 해결: 배포판"
-description: "지원되는 서버 운영 체제에서 SELinux와 AppArmor 거부, 패키지 관리자 오류, 누락된 btrfs 모듈을 해결합니다."
+description: "지원되는 서버 운영 체제에서 SELinux와 AppArmor 거부, 패키지 관리자 오류, 누락된 커널 모듈을 해결합니다."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.1
 language: ko
-sourceHash: "26191e73191bd3e8"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "5316d00ba4ff2e70"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 문제 해결: 배포판
@@ -52,7 +52,7 @@ RHEL 10, Rocky Linux 10, AlmaLinux 10에서는 `rdc machine setup`이 다음 오
 Module btrfs not found
 ```
 
-기본 RHEL 10 커널은 btrfs 없이 배포됩니다. 배포판의 결정이며 Rediacc의 결함이 아닙니다. 대신 Oracle Linux 10을 사용하세요. 기본 Unbreakable Enterprise Kernel이 btrfs를 유지합니다. [요구 사항](/en/docs/requirements)을 참고하세요.
+기본 RHEL 10 커널은 이 모듈 없이 배포됩니다. 배포판의 결정이며 Rediacc의 결함이 아닙니다. 대신 Oracle Linux 10을 사용하세요. 기본 Unbreakable Enterprise Kernel에 이 모듈이 포함되어 있습니다. [요구 사항](/en/docs/requirements)을 참고하세요.
 
 ## 관련 문서
 

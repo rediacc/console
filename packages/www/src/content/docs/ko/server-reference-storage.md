@@ -1,6 +1,6 @@
 ---
 title: "서버 레퍼런스: 스토리지"
-description: "서버의 데이터스토어 백엔드인 로컬 BTRFS와 Ceph RBD, 각각에서 포크가 동작하는 방식, 클러스터 노드용 renet kube."
+description: "서버의 데이터스토어 백엔드인 로컬 디스크와 Ceph, 각각에서 포크에 드는 비용, 클러스터 노드용 배포 명령."
 category: "Concepts"
 tags:
   - operations
@@ -8,36 +8,38 @@ tags:
 subcategory: architecture
 order: 3.2
 language: ko
-sourceHash: "ea0b21e091249d17"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "1cfef41a38f86091"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 서버 레퍼런스: 스토리지
 
-데이터스토어는 머신의 리포지토리를 담습니다. 기본값인 로컬(머신 디스크의 BTRFS 파일 시스템)이거나, RBD 이미지를 통해 외부 Ceph 클러스터가 뒷받침합니다. 백엔드는 데이터스토어를 초기화할 때 선택합니다. 리포지토리 명령은 두 백엔드에서 똑같이 동작합니다. 명령 개요는 [서버 레퍼런스: 명령](/en/docs/server-reference-commands)을 참고하세요.
+데이터스토어는 머신의 리포지토리를 담습니다. 기본값인 로컬(머신 자체 디스크)이거나, 외부 Ceph 클러스터가 뒷받침합니다. 백엔드는 데이터스토어를 만들 때 선택합니다. 리포지토리 명령은 두 백엔드에서 똑같이 동작합니다. 명령 개요는 [서버 레퍼런스: 명령](/en/docs/server-reference-commands)을 참고하세요.
 
 ## 데이터스토어 초기화
 
 ```bash
 # Local backend (default)
-renet datastore init --size 50G
+rdc datastore create ds-server-1 -m server-1 --size 50G
 
-# Ceph backend: BTRFS on an RBD image from an external Ceph cluster
-renet datastore init --backend ceph --pool rbd --image {name} --cluster ceph
+# Ceph backend: the datastore lives on an image in an external Ceph cluster
+rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image {name} --size 50G
 ```
+
+옵션과 이동 및 폐기 명령은 [머신 설정: 데이터스토어](/en/docs/setup-datastore)에 있습니다.
 
 ## 포크 방식의 차이
 
-- **로컬:** 포크는 리포지토리 이미지의 BTRFS reflink입니다.
-- **Ceph:** 포크는 보호 후 복제된 RBD 스냅샷입니다. 데이터스토어 수준에서는 `renet datastore fork --parent {image} --tag {tag}`로 만듭니다.
+- **로컬:** 각 리포지토리를 `rdc repo fork`로 개별적으로 포크합니다.
+- **Ceph:** 리포지토리는 같은 방식으로 포크하며, `rdc datastore fork {datastore} --tag {tag}`로 데이터스토어 전체를 한 번에 포크할 수도 있습니다.
 
-둘 다 쓰기 시 복사(copy-on-write)이며 데이터 크기와 관계없이 일정한 시간이 걸립니다. 모델은 [아키텍처](/en/docs/architecture)를 참고하세요.
+두 백엔드 모두에서 포크는 바뀌지 않은 데이터를 원본과 공유하므로, 크기와 관계없이 몇 초 만에 준비되고 변경이 생길 때만 추가 디스크를 사용합니다. 모델은 [아키텍처](/en/docs/architecture)를 참고하세요.
 
-Ceph 백엔드에는 이미지별 암호화 계층이 없으므로 노드 메모리는 Ceph 데몬 튜닝을 따릅니다. 두 번째 클라이언트가 같은 이미지를 로컬 쓰기 시 복사 오버레이와 함께 읽기 전용으로 매핑할 수 있어서, 읽기 위주의 스케일 아웃에 알맞습니다.
+Ceph 백엔드에서는 리포지토리별 암호화가 없으며, 노드 메모리는 Ceph 클러스터 자체의 튜닝을 따릅니다. 두 번째 머신이 같은 데이터스토어를 읽기 전용으로 연결할 수 있어서, 읽기 위주의 스케일 아웃에 알맞습니다.
 
 ## openSUSE Leap의 Ceph 패키지
 
-openSUSE Leap 16.0에서 `renet ceph install`은 업스트림 OBS 리포지토리에서 고정된 버전의 `ceph-common`과 `cephadm` 빌드를 설치합니다. OBS는 최신 빌드만 유지하므로 OBS가 다시 빌드하면 고정된 빌드는 사라집니다. 사본에서 설치하려면 `/etc/rediacc/ceph-zypper-mirror`의 첫 줄에 URL 하나를 넣으세요.
+openSUSE Leap 16.0에서 Rediacc는 업스트림 OBS 리포지토리에서 고정된 버전의 `ceph-common`과 `cephadm` 빌드를 설치합니다. OBS는 최신 빌드만 유지하므로 OBS가 다시 빌드하면 고정된 빌드는 사라집니다. 사본에서 설치하려면 `/etc/rediacc/ceph-zypper-mirror`의 첫 줄에 URL 하나를 넣으세요.
 
 ```bash
 echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-zypper-mirror

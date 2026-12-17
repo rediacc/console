@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: ja
-sourceHash: "5c4d7f034ce56b0a"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "8a92796f860b2bb5"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 設定ファイルの構造
@@ -24,7 +24,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
   "credentials": { "ssh": { "privateKey": "...", "publicKey": "...", "knownHosts": "..." } },
   "resources": {
     "machines": { "prod-1": { "ip": "203.0.113.50", "user": "deploy", "port": 22 } },
-    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "...", "networkId": 2816 } }
+    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "..." } }
   },
   "encryption": { "mode": "plaintext" }
 }
@@ -38,7 +38,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 | `defaults` | `machine`、`language`、`universalUser`などの、機密性のない既定値 |
 | `credentials` | SSHキーペアとknown hosts、DNS APIトークン |
 | `resources.machines` | マシンごとのSSH接続情報 |
-| `resources.repositories` | 各リポジトリのGUID、暗号化の認証情報、ネットワークID |
+| `resources.repositories` | 各リポジトリのGUIDと暗号化の認証情報 |
 | `resources.backupStrategies` | スケジュール、モード、保持期間、バックアップ先 |
 | `infra` | 証明書とDNSの設定 |
 | `encryption.mode` | `plaintext`（既定）または`master-password` |

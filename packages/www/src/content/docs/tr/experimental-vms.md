@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: tr
-sourceHash: "b5bd1380f27f1002"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f627cf5ddfd57b24"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Deneysel VM'ler
@@ -93,5 +93,5 @@ Ayrıntılı çıktı için herhangi bir komuta `--debug` ekleyin.
 ## İlgili sayfalar
 
 - [Gereksinimler](/en/docs/requirements)
-- [rdc vs renet](/en/docs/rdc-vs-renet)
+- [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet)
 - [Kubernetes kümeleri](/en/docs/kubernetes-clusters)

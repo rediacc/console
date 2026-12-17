@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: zh
-sourceHash: "e48efb31c3dc2ea7"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "cf6f7b06bc6e5393"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 机器设置
@@ -24,7 +24,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-`--renet-path <path>` 会覆盖 renet 二进制文件在远程机器上的位置。之后若要切换密钥，运行 `rdc config ssh set --key <path>`。
+`--renet-path <path>` 会覆盖 Rediacc 代理在远程机器上的位置。之后若要切换密钥，运行 `rdc config ssh set --key <path>`。
 
 ## 添加机器
 
@@ -46,7 +46,7 @@ rdc machine add server-1 --ip 203.0.113.50 --user deploy
 rdc machine setup server-1
 ```
 
-该命令会安装匹配的 renet 二进制文件、Docker、containerd 和 cryptsetup，创建 `rediacc` 系统用户，并准备保存加密仓库的数据存储。重复运行是安全的。
+该命令会安装匹配的 Rediacc 代理、Docker、containerd 和磁盘加密工具，创建 `rediacc` 系统用户，并准备保存加密仓库的数据存储。重复运行是安全的。
 
 | 选项 | 描述 |
 |--------|-------------|

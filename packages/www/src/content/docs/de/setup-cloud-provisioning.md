@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: de
-sourceHash: "c58532bcaa383bb2"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b3fed9e851b36c99"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Cloud-Bereitstellung
@@ -58,7 +58,7 @@ Der Befehl:
 1. Legt die virtuelle Maschine an.
 2. Wartet auf SSH.
 3. Registriert die Maschine in der Config.
-4. Installiert renet und seine Abhängigkeiten.
+4. Installiert den Rediacc-Agenten und seine Abhängigkeiten.
 5. Konfiguriert Proxy und DNS und übernimmt die Basis-Domain von Schwestermaschinen, außer `--base-domain` wird angegeben.
 
 `--region`, `--type` und `--image` überschreiben die Standardwerte des Anbieters für eine Maschine. `--no-infra` überspringt den Schritt für Proxy und DNS, und `--debug` gibt ausführliche Ausgaben aus.

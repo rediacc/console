@@ -1,6 +1,6 @@
 ---
 title: "rdc repo diff"
-description: "Affichez un diff au niveau des fichiers, à la manière de git, entre deux dépôts forkés en copie sur écriture, sans monter ni parcourir à la main les deux arborescences."
+description: "Affichez un diff au niveau des fichiers, à la manière de git, entre deux dépôts forkés, sans monter ni parcourir à la main les deux arborescences."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 40
 language: fr
-sourceHash: "e9e14218b4e35ca9"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "32fe1604fed68367"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # rdc repo diff
 
-`rdc repo diff` liste les fichiers qui ont changé entre deux dépôts liés : un fork et son parent, ou deux dépôts quelconques qui partagent un ancêtre en copie sur écriture. La commande est en lecture seule. Elle s'exécute sur la machine, et son coût suit le nombre de blocs modifiés plutôt que la taille du dépôt : un dépôt de 1 Go et un de 100 Go avec les mêmes modifications prennent donc le même temps.
+`rdc repo diff` liste les fichiers qui ont changé entre deux dépôts liés : un fork et son parent, ou deux dépôts quelconques forkés depuis un ancêtre commun. La commande est en lecture seule. Elle s'exécute sur la machine, et son coût suit la quantité de données modifiées plutôt que la taille du dépôt : un dépôt de 1 Go et un de 100 Go avec les mêmes modifications prennent donc le même temps.
 
 ## Quand l'utiliser
 
@@ -22,7 +22,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 - Après une restauration, confirmer que l'ensemble de fichiers attendu est revenu et que rien d'autre n'a dérivé.
 - Inspecter la divergence accumulée d'un fork de longue durée.
 
-Les deux côtés doivent partager un ancêtre en copie sur écriture : des dépôts sans lien ne peuvent donc pas être comparés.
+Les deux côtés doivent partager un ancêtre de fork : des dépôts sans lien ne peuvent donc pas être comparés.
 
 ## Lancer un diff
 

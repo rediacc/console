@@ -8,13 +8,13 @@ tags:
 subcategory: development
 order: 10
 language: es
-sourceHash: "4cab811ba82b6bcb"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "18f994c9e44e7db7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Entornos de desarrollo que arrancan en segundos
 
-Los entornos de staging se alejan de producción por cambios manuales, versiones que no coinciden y datos obsoletos. Un [fork](/es/docs/repositories) lo evita: es una copia copy-on-write de un repositorio, de modo que el entorno parte de los datos reales y de las definiciones de servicio reales, y apenas cuesta disco adicional hasta que diverge.
+Los entornos de staging se alejan de producción por cambios manuales, versiones que no coinciden y datos obsoletos. Un [fork](/es/docs/repositories) lo evita: es una copia de un repositorio que comparte con su origen los datos sin cambios, de modo que el entorno arranca en segundos a partir de los datos reales y de las definiciones de servicio reales, y apenas ocupa disco adicional hasta que diverge.
 
 > Esta página describe un caso de uso, no un caso de éxito de un cliente.
 
@@ -22,7 +22,7 @@ Los entornos de staging se alejan de producción por cambios manuales, versiones
 
 - **Paridad con producción.** El fork tiene los archivos, las bases de datos y las definiciones de compose del original en el momento de bifurcar.
 - **Velocidad.** Hacer un fork tarda más o menos lo mismo en un repositorio de 1 GB que en uno de 100 GB. `--up` monta e inicia los servicios en el mismo paso.
-- **Aislamiento.** El fork tiene su propio daemon de Docker, sus propias direcciones de loopback y su propio ID de red. Lo que se haga en él no puede tocar el original.
+- **Aislamiento.** El fork tiene su propio daemon de Docker y sus propias direcciones privadas. Lo que se haga en él no puede tocar el original.
 - **Bajo coste.** Los bloques compartidos se guardan una sola vez, así que solo ocupan espacio los cambios.
 - **Credenciales seguras.** Los [secretos del repositorio](/es/docs/repositories-secrets) no se copian a los forks, de modo que una copia de desarrollo no puede actuar como el principal de producción frente a servicios externos.
 

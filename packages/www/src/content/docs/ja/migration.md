@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: ja
-sourceHash: "2544eaea9bc25e0c"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "5e57054e217a547b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 移行ガイド
@@ -40,13 +40,13 @@ rdc repo sync upload my-project --local ./my-project
 
 ## 3. ファイルの所有者を修正する
 
-アップロードされたファイルには、ローカルユーザーのUIDが付いています。リポジトリは、VS Code、ターミナル、ツールのすべてが同じアクセス権を持つよう、1つの共通の所有者（UID 7111）を使います。
+アップロードされたファイルには、ローカルユーザーの所有権が付いています。リポジトリのファイルは、VS Code、ターミナル、ツールのすべてが同じアクセス権を持つよう、1つの共通の所有者を持ちます。次のコマンドでそれを適用します。
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-Dockerコンテナーが存在する場合、コマンドはその書き込み可能なデータディレクトリを検出してスキップします。MariaDB（UID 999）やNextcloud（UID 33）などのサービスが、自分のファイルを所有しているためです。
+Dockerコンテナーが存在する場合、コマンドはその書き込み可能なデータディレクトリを検出してスキップします。MariaDBやNextcloudなどのサービスが、自身のユーザーで自分のファイルを所有しているためです。
 
 - アップロードの後に実行します。
 - データディレクトリを除外したい場合は、最初の`repo up`の後で、もう一度実行します。コンテナーが一度も動いていない間は、何も除外されず、コンテナーは初回の起動時にデータを作り直します。
@@ -68,7 +68,7 @@ down() {
 }
 ```
 
-`docker compose`や`sudo docker`ではなく、必ず`renet compose --`を使ってください。このラッパーは、リポジトリが前提とするホストネットワーキング、ループバックアドレス、サービスディスカバリーを追加します。素の`docker compose`は、検証で拒否されます。また、`sudo`は`DOCKER_HOST`を落としてしまうため、コンテナーがシステムのデーモンに送られます。ライフサイクルの詳細は、[サービス](/ja/docs/services)にあります。
+`docker compose`や`sudo docker`ではなく、必ず`renet compose --`を使ってください。このラッパーは、リポジトリが前提とするホストネットワーキング、サービスごとのアドレス、サービスディスカバリーを追加します。素の`docker compose`は、検証で拒否されます。また、`sudo`は`DOCKER_HOST`を落としてしまうため、コンテナーがシステムのデーモンに送られます。ライフサイクルの詳細は、[サービス](/ja/docs/services)にあります。
 
 ## 5. composeファイルを調整する
 

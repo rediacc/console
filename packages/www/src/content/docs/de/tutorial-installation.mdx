@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 1
 language: de
-sourceHash: "c64a66a4ac73c751"
-sourceCommit: "b3a23cc367115224b37a5eb572f3cd011a334a87"
+sourceHash: "55f71ffce84785cb"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,11 +48,13 @@ Führen Sie `rdc doctor` aus, um Node, SSH und die übrigen Abhängigkeiten von 
 
 ## Warum `rdc` auf Ihrem Laptop liegt
 
-![rdc auf Ihrem Laptop, renet auf dem Server](/img/tutorials/tutorial-installation/slide-2.svg)
+![rdc auf Ihrem Laptop, der Rediacc-Agent auf dem Server](/img/tutorials/tutorial-installation/slide-2.svg)
 
-`rdc` ist die CLI auf Ihrem Laptop. Der Server betreibt eine separate Komponente namens `renet`, die `rdc` über SSH bereitstellt und steuert. Sie müssen sich niemals manuell per SSH in einen Server einloggen. `rdc` erledigt das für Sie. Das ist das Modell: ein Tool auf Ihrem Computer, nichts, das Sie direkt auf dem Server verwalten müssen.
+`rdc` ist die CLI auf Ihrem Laptop. Auf dem Server läuft der Rediacc-Agent, den `rdc` über SSH installiert und steuert. Sie müssen sich niemals manuell per SSH in einen Server einloggen. `rdc` erledigt das für Sie. Das ist das Modell: ein Tool auf Ihrem Computer, nichts, das Sie direkt auf dem Server verwalten müssen.
 
-Wir behandeln die renet-Konfiguration in den nächsten zwei Tutorials. Sie ist aufwendiger als die CLI-Installation, aber Sie müssen sie nur einmal pro Machine durchführen.
+Wir behandeln die Servereinrichtung in den nächsten zwei Tutorials. Sie ist aufwendiger als die CLI-Installation, aber Sie müssen sie nur einmal pro Machine durchführen.
+
+Jedes Tutorial steht für sich: Es richtet die Maschine, die Konfiguration und die Repositories ein, die es nutzt, und nichts, was ein Tutorial hinterlässt, wird in das nächste übernommen.
 
 Jedes Tutorial steht für sich: Es richtet die Maschine, Konfiguration und Repositories ein, die es benötigt, und nichts, was ein Tutorial hinterlässt, wird in das nächste übernommen.
 

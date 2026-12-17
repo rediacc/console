@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: tr
-sourceHash: "f24e2b569b9dca07"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1f2b8700cb4fa251"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Lisans Zinciri ve Yetki Devri
@@ -20,7 +20,7 @@ Bir hesap sunucusunun düzenlediği her lisans yalnızca eklenebilen bir deftere
 
 - **Atlanan veya yeniden sıralanan kayıtlar.** Sıra numaraları abonelik başına tekdüze artar.
 - **Değiştirilmiş geçmiş.** Her kayıt kendinden önceki her kayda bağlıdır; bu yüzden geçmiş bir lisansı değiştirmek sonrakilerin hepsini geçersiz kılar.
-- **Sunucu geri alma.** Bir Renet Agent, her depo için gördüğü en yüksek sırayı hatırlar; böylece zamanda geriye giden bir sunucu reddedilir.
+- **Sunucu geri alma.** Her sunucudaki Rediacc ajanı, her depo için gördüğü en yüksek sırayı hatırlar; böylece zamanda geriye giden bir sunucu reddedilir.
 
 Bir makine, bu denetimlerden herhangi birinde başarısız olan bir lisansı reddeder ve nedeni bildirir. Zaten kurulu lisansı yeniden doğrulamak kabul edilir; böylece depolar her seferinde normal şekilde başlar.
 
@@ -53,7 +53,7 @@ Bir yenileme şu kodlardan biriyle reddedilebilir. Reddetme kurulu lisansa dokun
 
 ## Şirket içi için yetki devri
 
-Şirket içi bir sunucu, üst akıştaki hesap sunucusundan alınan bir yetki devri sertifikasıyla yetkilendirilmiş kendi anahtarıyla lisans imzalar. Renet Agent her iki düzeyi doğrular: sertifikayı Rediacc'a karşı, ardından lisansı sertifikaya karşı. Şirket içi sunucu plan limitlerinin dışında imzalayamaz, sertifikadaki toplam düzenlemeyi aşamaz ve geçerliliğinin ötesinde imzalamaya devam edemez. Her aboneliğin bir etkin sertifikası vardır ve müşteriler onu portalda **/account/delegation-certs** adresinde yönetir.
+Şirket içi bir sunucu, üst akıştaki hesap sunucusundan alınan bir yetki devri sertifikasıyla yetkilendirilmiş kendi anahtarıyla lisans imzalar. Rediacc ajanı her iki düzeyi doğrular: sertifikayı Rediacc'a karşı, ardından lisansı sertifikaya karşı. Şirket içi sunucu plan limitlerinin dışında imzalayamaz, sertifikadaki toplam düzenlemeyi aşamaz ve geçerliliğinin ötesinde imzalamaya devam edemez. Her aboneliğin bir etkin sertifikası vardır ve müşteriler onu portalda **/account/delegation-certs** adresinde yönetir.
 
 Geçerlilik, plan varsayılanları, tek etkinlik zorunluluğu ve portal iş akışı [Yetki devri sertifikaları](/en/docs/license-chain-delegation) sayfasındadır. Çevrimdışı yenileme, çatallanma algılama ve denetimler [İnternete kapalı yenileme ve denetim](/en/docs/license-chain-air-gapped) sayfasındadır.
 

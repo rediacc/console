@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: it
-sourceHash: "74182c661afa2aca"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2ad4f41271fe5115"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Regole della migrazione live
@@ -39,7 +39,7 @@ Non impostare a mano le capability CRIU. `renet compose` aggiunge il minimo nece
 
 `repo up` ripristina automaticamente i dati del checkpoint quando esistono. Il ripristino segue il `depends_on` di compose: prima partono e diventano integri i database, poi vengono ripristinati i container applicativi con l'etichetta.
 
-Un processo ripristinato che mantiene gli indirizzi loopback del genitore viene reindirizzato a quelli propri del fork, quindi usa i dati del fork e mai quelli del genitore.
+Un processo ripristinato che mantiene gli indirizzi del genitore raggiunge invece i servizi propri del fork, quindi usa i dati del fork e mai quelli del genitore.
 
 ## Scrivere applicazioni che sopravvivono a un ripristino
 

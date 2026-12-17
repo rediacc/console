@@ -1,8 +1,9 @@
 ---
-title: "Uzak MCP: Yalnızca sahibinin okuyabildiğini okuyan bir ajan"
-description: "Uzak MCP üç bölgesel Worker üzerinde çalışır. Bir grant, bir config'in anahtarını ve sahibinin politika anahtarlarını taşır, ana anahtarı asla, ve hiçbir token grant'ten uzun yaşamaz."
+title: "Uzak MCP: Yalnızca Sahibinin Okuyabildiğini Okuyabilen Bir Ajan"
+description: "Bir yapay zeka ajanına terminal yerine bir URL verin; ajan onu oluşturan kişiyle aynı haklarla hareket eder: tek bir yapılandırma, tek bir bölge, kısa ömürlü token'lar."
 author: Rediacc
 publishedDate: 2026-11-25
+updatedDate: 2026-12-17
 category: announcement
 tags:
   - mcp
@@ -11,56 +12,71 @@ tags:
   - policy
 featured: false
 language: tr
-sourceHash: "ce8dbe4241a2d7ab"
-sourceCommit: "dda643f43f9dadc19e08a84858e87f115d428f85"
+audience: "Bir yapay zeka ajanına kabuk ya da ana kimlik bilgisi vermeden sunucularını yönettirmek isteyen ekipler"
+readerProblem: "Altyapıya bağlanan bir ajan genellikle işin gerektirdiğinden çok daha fazla erişim devralır ve sızan bir ajan kimlik bilgisi her şeyi açabilir."
+benefit: "Ajan tek bir yapılandırmaya, oluşturan kişinin haklarıyla ve fazlası olmadan ulaşır; sızan bir URL de kendiliğinden süresi dolarak geçersiz olur."
+proofSource:
+  - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
+  - packages/www/src/content/docs/en/ai-agents-safety.md
+  - packages/www/src/content/docs/en/security-model.md
+sourceHash: "a2f7c3dddedc7cd8"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
 ---
 
-> **Özet.** Uzak MCP, bir yapay zekâ ajanına terminal yerine bir URL verir. Tasarımın sorusu ajanın nasıl bağlanacağı değil, bağlandıktan sonra neyi görebileceğiydi. Cevap: grant'i oluşturan kişinin gördüğünün tam olarak kendisi, fazlası değil.
+> **Özet.** Bir yapay zeka ajanının sunucularında çalışmasını isteyen ekiplerin endişesi basittir: ajan bağlandıktan sonra neyi görebilir ve neyi değiştirebilir? Uzak MCP ile ajan, tek bir yapılandırmaya ulaşan bir URL alır, onu oluşturan kişinin haklarıyla hareket eder ve en fazla 1 saat geçerli token'lar taşır.
 >
-> - Bir grant **tek bir config**'e ulaşır ve **tek bir bölgede** yaşar.
-> - Token'lar en fazla **1 saat** (erişim) ve **30 gün** (yenileme) sürer, grant'in kendisinden uzun asla.
-> - Grant, bir config'in içerik anahtarını ve iki **politika okuma anahtarını** taşır, config deposunun ana anahtarını asla.
-> - Politika kayıtlarının biçimi değişti. Eskileri reddedilir, geçiş yolu yoktur.
+> - Bir grant **tek bir bölgede** **tek bir yapılandırmaya** ulaşır.
+> - Erişim token'ları en fazla **1 saat**, yenileme token'ları en fazla **30 gün** geçerlidir ve hiçbiri grant'ten uzun yaşamaz.
+> - Bir grant URL'si varsayılan olarak **7 gün**, en fazla **30 gün** yaşar.
 
-## Oturum kabuğu değil, bir URL
+## Sorun
 
-Yerel MCP sunucusu (`rdc mcp serve`) ajanın yanında çalışır ve üzerinde çalıştığı makinenin erişimini devralır. Uzak sunucu farklıdır. Her bölgede `mcp.<region>.rediacc.cloud` adresinde bir MCP Worker çalışır ve her ajan tek bir grant'in URL'sine bağlanır: `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Araç çağrıları bir geliştiricinin dizüstü bilgisayarında değil, kuruluşun yürütücüsünde (executor) çalışır.
+Altyapıyı yöneten bir yapay zeka ajanının bir kimlik bilgisine ihtiyacı vardır. Olağan seçenekler zayıftır: bir sunucuda kabuk hesabı ya da kapsamı işin gerektirdiğinden çok daha geniş bir API token'ı. Her iki durumda da ajan, operatörünün hiç paylaşmak istemediği şeyleri okuyabilir ve kopyalanan bir kimlik bilgisi biri fark edene kadar çalışmaya devam eder.
 
-claude.ai gibi etkileşimli istemciler PKCE'li OAuth 2.1 ile giriş yapar. Arayüzsüz ajanlar `rmcp_<grantId>.<secret>` biçiminde bir bearer gönderir. İki biçim de grant'i tanımlar, URL'deki kimlik ise yalnızca onu adlandırır.
+Bir güvenlik liderinin sorduğu soru ajanın nasıl bağlandığı değildir. Bağlandıktan sonra neye ulaşabildiği ve bir sızıntının neye mal olduğudur.
 
-## Sınır grant'in kendisidir
+## Ne değişir
 
-Grant küçük ve belirli bir nesnedir. Bir config'i, bir son kullanma tarihini ve bir kapsamı belirtir: salt okunur bayrağı, araç izin listesi, makine ve depo adı desenleri.
+Ajan bir makineye değil, bir URL'ye bağlanır. İstekleri MCP (Model Context Protocol, yapay zeka istemcilerinin araç çağırmasının standart yolu) taşır ve araç çağrıları bir dizüstü bilgisayarda değil, kuruluşun yürütücüsünde çalışır.
 
-Bu yapıdan üç kural çıkar:
+- **Ajan, sahibiymiş gibi değerlendirilir.** Takım politikasıyla daraltılan kuruluş politikası tavanı belirler. Ajan yalnızca hem o tavanın hem de bir insanın verdiği iznin olanak tanıdığı yerlerde hareket eder. Politikayı düzenleyemez, gizli anahtar değerlerini okuyamaz ya da kendi grant'ini genişletemez.
+- **Erişim tek bir yapılandırmayla sınırlıdır.** Üç yapılandırması olan bir kullanıcı üç grant oluşturur. Başka bir yapılandırmayı adlandıran bir çağrı, herhangi bir şey çalışmadan önce reddedilir.
+- **Erişim tek bir bölgeyle sınırlıdır.** Bir grant onu oluşturan bölgede yaşar. Başka bir bölgeye ulaşan bir istek doğru URL ile yanıtlanır ve iletilmez.
+- **Erişim zamanında sona erer.** Token'ların süresi grant ile birlikte dolar, iptal edilen bir grant bir sonraki token yenilemesinde durur ve bir yenileme token'ını iki kez sunmak grant'i iptal eder.
 
-- **Tek config.** Başka bir config'i adlandıran bir `tools/call`, hiçbir şey çalışmadan önce `REDIACC_GRANT_SCOPE` ile reddedilir. Üç config'i olan kullanıcı üç grant yetkilendirir.
-- **Tek bölge.** Grant kimlikleri bölgeleriyle başlar. Yanlış Worker'a ulaşan istek, doğru URL ile birlikte HTTP 421 yanıtı alır ve asla iletilmez.
-- **Tek ömür.** Erişim token'ı, 1 saat ile grant'te kalan sürenin kısası kadar yaşar. Yenileme token'ı, 30 gün ile grant'te kalan sürenin kısası kadar yaşar. Her yenileme grant'i yeniden sorgular, bu yüzden iptal edilmiş bir grant bir sonraki değişimde çalışmayı bırakır. Bir yenileme token'ını iki kez sunmak grant'i iptal eder.
+Grant'in yapılandırmanın anahtarlarını nasıl koruduğu [güvenlik modelinde](/tr/docs/security-model) anlatılıyor.
 
-Bir grant URL'si varsayılan olarak 7 gün, en fazla 30 gün geçerlidir.
+## Nasıl görünür
 
-## Sahibi gibi değerlendirilir
+1. Hesap portalında tek bir yapılandırma için bir grant oluşturun. Bir son kullanma süresi, salt okunur olup olmadığını, izin verilen araçları ve makine ile depo adı kalıplarını seçin.
+2. Grant URL'sini MCP istemcisine yapıştırın.
+3. claude.ai gibi etkileşimli istemciler OAuth ile oturum açar. Arayüzsüz ajanlar grant'in bearer token'ını kullanır.
 
-İlginç kısım anahtar malzemesidir. Grant bölünmüş bir sırdır. Tarayıcı rastgele bir değer üretir ve yalnızca bir kez gösterir. Hesap sunucusu bundan türetilen etiketin yalnızca özetini saklar, yürütücü ise slot anahtarını ancak iki yarıya da sahipken türetir. Bu slot anahtarının açtığı şey config'in kendi içerik anahtarıdır, kuruluşun ana anahtarı asla.
+Yerel sunucu `rdc mcp serve`, CLI'nın yanında çalışan bir ajan için kullanılabilir olmaya devam eder. Aynı politika tavanı içinde, üzerinde çalıştığı makinenin erişimiyle çalışır.
 
-Aynı slot anahtarı iki **politika anahtarı** da açar. Politika, yani bir config girdisinin yetkilendirme kuralları, artık kendi kaydında durur ve depo anahtarından ile kaydın işaretçisinden türetilen bir anahtarla mühürlenir: depo, config, ekip ve anahtar nesli. Grant, kendi ekip config'inin anahtarını ve kuruluş düzeyindeki config'in anahtarını taşır. Bunlar sahibinin okuduğu iki politika kaydıdır, dolayısıyla yürütücü de aynılarını okur.
+Bir grant'in süresi dolduğunda ya da bir anahtar döndürüldüğünde, ajanın çağrıları açık bir hata ve yeniden yetkilendirme bağlantısıyla başarısız olur; böylece eskimiş bir ajan yarım yamalak çalışmak yerine durur.
 
-Sonuç olarak ajan, sahibi gibi değerlendirilir. Tavan, ekip politikasıyla daraltılmış kuruluş politikasıdır. Ajan yalnızca bir insan onayının ve bu tavanın ikisinin de izin verdiği yerde işlem yapar. Politikayı düzenleyemez, secret değerlerini okuyamaz, kendi grant'ini genişletemez. Kuruluşun kilitlediği bir anahtar ekip politikasında yok sayılır ve ajan bu sonuçla kişiyle aynı şekilde karşılaşır.
+## Kanıt
 
-Her anahtarı bir işaretçiye bağlamanın belirtmeye değer bir yan etkisi vardır. Bir politika anahtarına sahip olan, o işaretçinin kayıtlarını yalnızca o anahtar neslinde açar. Başka bir depo, config veya ekip için sunulan ya da başka bir sürüm altında yeniden oynatılan bir blob, bütünlük etiketinden geçemez.
+Bu sınırlar servis tarafından uygulanır ve [uzak MCP başvurusunda](/tr/docs/ai-agents-mcp-remote) belgelenmiştir:
 
-## Mevcut kurulumlar için değişenler
+| Sınır | Değer |
+|---|---|
+| Grant başına yapılandırma | 1 |
+| Grant başına bölge | 1 |
+| Erişim token'ı ömrü | 1 saat ya da grant'in kalan süresi, hangisi kısaysa |
+| Yenileme token'ı ömrü | 30 gün ya da grant'in kalan süresi, hangisi kısaysa |
+| Grant ömrü | Varsayılan olarak 7 gün, en fazla 30 gün |
+| Hız | Grant başına dakikada 60 çağrı, aynı anda 5 |
 
-- **Politika kayıtları sürüm 2'dir.** Doğrudan depo anahtarıyla mühürlenmiş sürüm 1 kaydı açılmaz. Bu, bilerek yapılmış temiz bir kopuştur.
-- **Barındırılan yazmalar aynı politikaya tabidir.** Barındırılan yürütücü üzerinden yapılan config yazmaları, kaydedilmeden önce politika tavanına karşı denetlenir.
-- **Yerel ajanlar aynı tavanı korur.** `REDIACC_ALLOW_CONFIG_EDIT`, bir ajanı adlandırdığı işaretçiler için config düzenlemeye hâlâ açar, ancak yalnızca politikanın izin verdiği sınırlar içinde.
-- **Süresi dolmuş ve döndürülmüş grant'ler açıkça hata verir.** `initialize` ve `tools/list` yanıt vermeye devam eder, her çağrı ise bir `reauthUrl` ile `REDIACC_GRANT_EXPIRED`, `REDIACC_GRANT_REVOKED` veya `REDIACC_KEY_ROTATED` döndürür.
+## Sınırlar
 
-Her grant dakikada 60 çağrıya ve aynı anda 5 çağrıya izin verir.
+- **Sızan bir URL sahibi gibi hareket eder.** Süresi dolana ya da iptal edilene kadar, oluşturan kişinin o tek yapılandırmada yapabildiği her şeyi yapabilir. Kuruluşun başka hiçbir yapılandırmasını ve kendi bölgesinin yürütücüsü dışında hiçbir şeyi açmaz.
+- **Araç çıktısı model sağlayıcısına ulaşır.** Ajanın okuduğu her şey, kullanıcının bağladığı yapay zeka sağlayıcısına gider. O sağlayıcıyı Rediacc seçmez.
+- **Bu sürümden önce kaydedilen politika reddedilir.** Bir sahip ya da yönetici onu yeniden yazar. Barındırılan yürütücü üzerinden yapılan yapılandırma yazmaları, kaydedilmeden önce politika tavanına göre kontrol edilir.
+- **Yerel ajanlar aynı tavanı korur.** `REDIACC_ALLOW_CONFIG_EDIT`, yerel bir ajana adlandırdığı girdiler için ve yalnızca politikanın izin verdiği sınırlar içinde yapılandırma düzenleme izni vermeye devam eder.
 
-## Sızan bir URL ne sağlar
+## Sonraki adım
 
-Sızan bir URL, süresi dolana veya iptal edilene kadar o kullanıcı gibi, yalnızca tek config'i üzerinde işlem yapar. Kuruluşun başka hiçbir config'ini ve bölgesinin barındırılan yürütücüsü dışındaki hiçbir şeyi açmaz. Araç çıktısı ise kullanıcının bağladığı model sağlayıcısına ulaşır. Bu sağlayıcıyı Rediacc seçmez.
-
-Kurulum rehberi [MCP Server Setup](/tr/docs/ai-agents-mcp) sayfasındadır, anahtar düzeni ise [güvenlik modelinde](/tr/docs/security-model) anlatılır.
+Kurulum birkaç dakika sürer ve [MCP Sunucusu Kurulumu](/tr/docs/ai-agents-mcp) sayfasından başlar.

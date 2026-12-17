@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: ru
-sourceHash: "04a64f2a1b7f01d3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "9f048aa92252b14f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Конфигурация Hub
@@ -39,7 +39,7 @@ labels:
 | `rediacc.hub.shm_size` | Общая память в байтах | 1 ГБ |
 | `rediacc.hub.docker` | `per-user` выдаёт каждому пользователю отдельный Docker daemon | нет |
 
-В команде можно использовать `__SERVICE_IP__` (или `${SERVICE_IP}`) для loopback-адреса контейнера. Форма с `__` защищает от преждевременной подстановки в compose.
+В команде можно использовать `__SERVICE_IP__` (или `${SERVICE_IP}`) для собственного адреса контейнера. Форма с `__` защищает от преждевременной подстановки в compose.
 
 ## Персональный Docker
 

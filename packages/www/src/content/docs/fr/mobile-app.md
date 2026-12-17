@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 16
 language: fr
-sourceHash: "8ec4ce92333883e2"
-sourceCommit: "910deb4e3d0001d4d3a4c6641ed0cf525923f0ef"
+sourceHash: "3f0caea4971b12db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Application mobile
@@ -29,7 +29,7 @@ Le premier écran demande sur quel serveur Rediacc se trouve le compte. Le cloud
 
 ## Déverrouillage par le téléphone
 
-Le déverrouillage de la configuration passe par une passkey du téléphone. L'app appelle le service de passkeys de la plateforme avec l'extension PRF : la clé est dérivée sur l'appareil et le serveur ne la voit jamais. Sur un serveur personnalisé, iOS se connecte par la feuille d'authentification web du système, sur les pages du serveur lui-même.
+Le déverrouillage de la configuration passe par une passkey du téléphone. La clé est déverrouillée sur le téléphone, et le serveur ne la voit jamais. Sur un serveur personnalisé, iOS se connecte par la feuille d'authentification web du système, sur les pages du serveur lui-même.
 
 ## Builds non signés
 

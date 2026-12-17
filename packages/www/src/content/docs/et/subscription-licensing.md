@@ -7,13 +7,13 @@ tags:
 subcategory: account
 order: 7
 language: et
-sourceHash: "a4e208d74742c94e"
-sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
+sourceHash: "f148c0aa78b2e628"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Tellimus ja litsentsid
 
-Litsentsimine otsustab, mitu masinat tellimus katab ja kas hoidlat tohib luua, selle suurust muuta või sellest varukoopiat teha. Koostööd teeb kolm osa. Kontoserver allkirjastab litsentse ja jälgib kasutust. `rdc` töökohas taotleb litsentse ja paigaldab need SSH kaudu masinatesse. Iga masina Renet Agent kontrollib paigaldatud litsentsi kohapeal, kutsumata kontoserverit.
+Litsentsimine otsustab, mitu masinat tellimus katab ja kas hoidlat tohib luua, selle suurust muuta või sellest varukoopiat teha. Koostööd teeb kolm osa. Kontoserver allkirjastab litsentse ja jälgib kasutust. `rdc` töökohas taotleb litsentse ja paigaldab need SSH kaudu masinatesse. Iga masina Rediacci agent kontrollib paigaldatud litsentsi kohapeal, kutsumata kontoserverit.
 
 ## Kaks piirangu liiki
 
@@ -43,7 +43,7 @@ Esimene litsentsitud toiming, mis litsentsi ei leia, algatab interaktiivses term
 printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
-Töötab ka muutujate `REDIACC_TOKEN` ja `REDIACC_ACCOUNT_SERVER` seadmine keskkonnas. Ulata token toiminguteks, mida automatiseering vajab. Töökoha ja serveri jaotuse kohta vaata [rdc vs renet](/et/docs/rdc-vs-renet).
+Töötab ka muutujate `REDIACC_TOKEN` ja `REDIACC_ACCOUNT_SERVER` seadmine keskkonnas. Ulata token toiminguteks, mida automatiseering vajab. Töökoha ja serveri jaotuse kohta vaata [CLI ja serveriagent](/et/docs/rdc-vs-renet).
 
 ## Prooviperiood ja tasuta paketi tagavara
 

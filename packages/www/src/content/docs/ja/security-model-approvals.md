@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: ja
-sourceHash: "61d1dd9c4809cd9f"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "e7edd2c2420a3a13"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # セキュリティモデル：承認、キーの変更、リカバリー
@@ -34,9 +34,9 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## キーの変更
 
-組織キー（CEK）を変更すると、4つの効果があります。
+組織キーを変更すると、4つの効果があります。
 
-1. 新しいキーが、現在のすべてのメンバーに、自動的に封印されて渡されます。
+1. 現在のすべてのメンバーが、新しいキーを自動的に受け取ります。
 2. すべてのconfigとその履歴が、新しいキーで暗号化し直されます。
 3. サーバー自身のシークレットが置き換えられます。
 4. 削除されたメンバーには、何も渡されません。

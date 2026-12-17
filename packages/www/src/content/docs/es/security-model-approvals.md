@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: es
-sourceHash: "61d1dd9c4809cd9f"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "e7edd2c2420a3a13"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Modelo de seguridad: aprobaciones, cambio de clave y recuperación
@@ -34,9 +34,9 @@ Por defecto una passkey hace ambas cosas cuando puede desbloquear. Un miembro o 
 
 ## Cambio de clave
 
-Cambiar la clave de la organización (la CEK) tiene cuatro efectos:
+Cambiar la clave de la organización tiene cuatro efectos:
 
-1. La clave nueva se sella automáticamente para todos los miembros actuales.
+1. Todos los miembros actuales reciben la clave nueva automáticamente.
 2. Todas las configuraciones y su historial se vuelven a cifrar con la clave nueva.
 3. Se sustituye el secreto propio del servidor.
 4. Los miembros eliminados no reciben nada.

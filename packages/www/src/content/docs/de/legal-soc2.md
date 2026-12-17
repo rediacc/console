@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: de
-sourceHash: "5a323eb500273464"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "4bcfe05f407bf004"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 SOC 2 ist ein Attestierungs-Rahmenwerk des AICPA. Ein Prüfer testet, ob die Kontrollen einer Organisation gegenüber fünf Trust-Services-Kriterien wirken: Sicherheit, Verfügbarkeit, Verarbeitungsintegrität, Vertraulichkeit und Datenschutz. Referenz: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -19,7 +19,7 @@ Rediacc besitzt keinen SOC-2-Bericht für das selbst gehostete Tooling und kann 
 
 | Kriterien | Rediacc-Fähigkeit |
 |----------|--------------------|
-| Sicherheit (CC6) | LUKS2-Verschlüsselung im Ruhezustand, SSH-Schlüsselzugriff auf Maschinen, ein Docker-Daemon und ein Netzwerk pro Repository. Credentials bleiben in der lokalen Config des Operators. |
+| Sicherheit (CC6) | Verschlüsselung im Ruhezustand pro Repository, SSH-Schlüsselzugriff auf Maschinen, ein Docker-Daemon und ein Netzwerk pro Repository. Credentials bleiben in der lokalen Config des Operators. |
 | Verfügbarkeit (A1) | Verschlüsselte Backups mit `rdc repo push` und `rdc repo pull` sowie Forks für das Zurückrollen. Siehe [Backup-Ziele](/de/docs/backup-destinations). |
 | Verarbeitungsintegrität (PI1) | Die Rediaccfile-Hooks `up` und `down` machen Deployments wiederholbar. `rdc repo admin validate` prüft die Repository-Integrität. |
 | Vertraulichkeit (C1) | Verschlüsselung und Isolation pro Repository. Der Config-Store wird auf dem Client verschlüsselt, und der Server hält nur Chiffretext. |

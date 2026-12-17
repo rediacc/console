@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9
 language: zh
-sourceHash: "6e2cc43802506a07"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a9d0d8c631051be2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 监控
@@ -21,7 +21,7 @@ CLI 会报告机器、其仓库、容器和服务以及本地环境的健康状�
 rdc machine health server-1
 ```
 
-报告涵盖系统资源、容器、systemd 服务、磁盘健康、仓库挂载和用量、备份、许可证、过时的 renet 进程、仓库健康以及代理证书。每条发现都有一个代码、一个严重程度（`info`、`warning`、`error` 或 `critical`）、一个对象和详情。有安全修复办法的发现还带有一个 `fix`。
+报告涵盖系统资源、容器、systemd 服务、磁盘健康、仓库挂载和用量、备份、许可证、过时的 Rediacc 代理进程、仓库健康以及代理证书。每条发现都有一个代码、一个严重程度（`info`、`warning`、`error` 或 `critical`）、一个对象和详情。有安全修复办法的发现还带有一个 `fix`。
 
 | 退出码 | 含义 |
 |---|---|
@@ -71,7 +71,7 @@ rdc repo health my-app@server-1
 rdc doctor
 ```
 
-`rdc doctor` 会检查 CLI、Node.js、renet、Docker、当前配置、SSH 密钥以及本地虚拟机支持。每项检查报告 OK、Warning 或 Error，退出码相应地为 `0`、`1` 或 `2`。出现任何故障时，请先运行它。
+`rdc doctor` 会检查 CLI、Node.js、Rediacc 代理、Docker、当前配置、SSH 密钥以及本地虚拟机支持。每项检查报告 OK、Warning 或 Error，退出码相应地为 `0`、`1` 或 `2`。出现任何故障时，请先运行它。
 
 ## 部署期间的服务就绪状态
 

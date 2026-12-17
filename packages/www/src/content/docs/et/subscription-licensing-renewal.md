@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: et
-sourceHash: "035179eb3f99ad57"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "211091fb9ee3fb61"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Litsentsi uuendamine masinates
@@ -19,7 +19,7 @@ Ajastatud varukoopiad töötavad järelevalveta ja vajavad litsentsi, mis pole a
 
 Iga litsents salvestab selle allkirjastanud kontoserveri aadressi. Masin esitab oma paigaldatud litsentsi sellele serverile, mis kontrollib oma allkirja ja tagastab uue litsentsi uue kehtivusega. Masin paigaldab selle ja kontrollib uuesti. Kahte kontoserverit teenindav masin uuendab kummagi vastu. Uuendus seob litsentsi pärast VM-i migratsiooni masinaga uuesti.
 
-Iga ajastatud varukoopia proovib esmalt uuendust. Katse on parima jõupingutuse alusel, nii et keeldumine, võrguprobleem või vanem Renet Agent ei takista kunagi varukoopiat ennast. Uuendust saab masinas käivitada ka käsitsi:
+Iga ajastatud varukoopia proovib esmalt uuendust. Katse on parima jõupingutuse alusel, nii et keeldumine, võrguprobleem või vanem Rediacci agent ei takista kunagi varukoopiat ennast. Uuendust saab masinas käivitada ka käsitsi:
 
 ```bash
 sudo renet license renew

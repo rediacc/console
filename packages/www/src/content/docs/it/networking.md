@@ -8,28 +8,28 @@ tags:
 subcategory: workloads
 order: 6
 language: it
-sourceHash: "fc64105ce4d0a360"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "8ba1dbd9450b38c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Networking
 
-Ogni repository gira nel proprio daemon Docker isolato con un proprio intervallo di IP loopback. Un reverse proxy sulla macchina scopre i container in esecuzione dalle loro etichette e instrada verso di loro il traffico da internet, inclusi TLS e inoltro TCP/UDP. Questa pagina tratta il modello e una distribuzione completa. Per i dettagli vedi le pagine figlie.
+Ogni repository gira nel proprio daemon Docker isolato con un proprio intervallo di indirizzi privati. Un reverse proxy sulla macchina scopre i container in esecuzione dalle loro etichette e instrada verso di loro il traffico da internet, inclusi TLS e inoltro TCP/UDP. Questa pagina tratta il modello e una distribuzione completa. Per i dettagli vedi le pagine figlie.
 
-Per sapere come i servizi ottengono gli IP loopback e il sistema di slot `.rediacc.json`, vedi [Servizi](/it/docs/services-networking).
+Per sapere come i servizi ottengono i propri indirizzi e il sistema di slot `.rediacc.json`, vedi [Servizi](/it/docs/services-networking).
 
 ## Isolamento di rete
 
 L'isolamento è automatico e richiede un kernel Linux 6.1 o successivo.
 
-- Un servizio si lega a `0.0.0.0` o `127.0.0.1` come al solito. Il kernel riscrive l'indirizzo con l'IP loopback assegnato al servizio.
-- Una connessione a un IP loopback fuori dall'intervallo `/26` del repository viene bloccata, quindi un repository non può raggiungerne un altro. L'unica eccezione sono i fork: le loro connessioni verso l'intervallo del genitore vengono reindirizzate ai servizi propri del fork (vedi [Limiti](/it/docs/limits)).
+- Un servizio si lega a `0.0.0.0` o `127.0.0.1` come al solito. Ciascuno finisce comunque sul proprio indirizzo assegnato.
+- Un repository non può raggiungere i servizi di un altro repository. I fork sono gestiti allo stesso modo: una connessione che un fork apre verso gli indirizzi del genitore raggiunge i servizi propri del fork, quindi un fork non tocca mai il genitore (vedi [Limiti](/it/docs/limits)).
 
 ## Come funziona il routing
 
-Su ogni macchina girano due componenti. Il route server scopre i container in tutti i daemon dei repository e ne legge le etichette. Traefik interroga il route server ogni pochi secondi e applica il risultato: routing HTTP/HTTPS, terminazione TLS e inoltro TCP/UDP.
+Un reverse proxy Traefik su ogni macchina rileva in pochi secondi i container in esecuzione di tutti i repository, ne legge le etichette e applica il risultato: routing HTTP/HTTPS, terminazione TLS e inoltro TCP/UDP.
 
-Un container avviato con `renet compose` diventa instradabile senza alcuna configurazione manuale del proxy. L'aggiornamento di renet su una macchina riavvia brevemente il route server. Nel frattempo Traefik continua a servire l'ultima configurazione nota, quindi il traffico non viene interrotto e i container applicativi non vengono toccati.
+Un container avviato con `renet compose` diventa instradabile senza alcuna configurazione manuale del proxy. L'aggiornamento dell'agente Rediacc su una macchina non interrompe il traffico: il proxy continua a servire l'ultima configurazione nota e i container applicativi non vengono toccati.
 
 Due livelli di etichette controllano il routing:
 

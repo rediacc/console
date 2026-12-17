@@ -1,6 +1,6 @@
 ---
 title: "サーバーリファレンス：コマンド"
-description: "サーバー上の、リポジトリ、compose、デーモン、プロキシ、ステータス、チェックポイント、メンテナンスのためのrenetコマンド。"
+description: "サーバーのリポジトリ、compose、デーモン、プロキシ、ステータス、チェックポイント、メンテナンスを扱うrdcコマンドと、サーバー上で直接実行する少数のコマンド。"
 category: "Concepts"
 tags:
   - operations
@@ -8,34 +8,41 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ja
-sourceHash: "c5377af213da0ba6"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "c6982185704fbcb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # サーバーリファレンス：コマンド
 
-`renet`は、サーバー側のバイナリで、root（`sudo`）が必要です。ほとんどの作業には、認証情報とマシンの解決を処理する`rdc`の同等のコマンドがあり、ワークステーションからはそちらが推奨されます。すべてのフラグは、`renet <command> --help`で確認できます。構成とワークフローについては、[サーバーリファレンス](/ja/docs/server-reference)を参照してください。
+サーバーでのすべての作業には、ワークステーションから実行できる`rdc`コマンドがあり、認証情報の処理とマシンの解決を行ってくれます。一部のコマンドは、Rediaccfileの中や、`rdc term connect`で開いたrootシェルの中など、サーバー上で直接実行します。どのコマンドも、`--help`を付けて実行するとすべてのフラグを確認できます。ワークフローについては、[サーバーリファレンス](/ja/docs/server-reference)を参照してください。
 
 ## リポジトリ
 
 | 作業 | コマンド |
 |---|---|
-| 一覧表示 | `renet repository list` |
-| 詳細 | `renet repository status --name {uuid}` |
-| 作成 | `renet repository create --name {uuid} --network-id {id} --size 2G` |
-| 起動（マウントして、`up()`） | `renet repository up --name {uuid} --network-id {id} --password-stdin` |
-| 停止（`down()`） | `renet repository down --name {uuid} --network-id {id}` |
-| フォーク（瞬時、コピーオンライト） | `renet repository fork --name {uuid} --tag {tag}` |
-| 稼働中に拡張 | `renet repository expand --name {uuid} --size 4G` |
-| すべてのデータごと削除 | `renet repository delete --name {uuid} --network-id {id}` |
+| 一覧表示 | `rdc repo list -m server-1` |
+| 詳細 | `rdc repo status my-app` |
+| 作成 | `rdc repo create my-app -m server-1 --size 2G` |
+| 起動（マウントして、`up()`） | `rdc repo up my-app` |
+| 停止（`down()`） | `rdc repo down my-app` |
+| フォーク（サイズに関係なく数秒で準備完了） | `rdc repo fork my-app --tag {tag}` |
+| 稼働中に拡張 | `rdc repo expand my-app --size 4G` |
+| すべてのデータごと削除 | `rdc repo delete my-app` |
 
 ## ComposeとDocker
 
+Rediaccfileの中では、`up()`と`down()`が`renet compose`でサービスを起動、停止します。これはサーバー上で実行されます。
+
 ```bash
-sudo renet compose -- up -d
-sudo renet compose -- logs -f
-sudo renet docker --network-id {id} -- ps
-sudo renet docker --network-id {id} -- logs -f {container}
+renet compose -- up -d
+renet compose -- down
+```
+
+ワークステーションからは、`rdc`でログを読み、コンテナー内でコマンドを実行します。
+
+```bash
+rdc repo logs my-app -c {container}
+rdc repo exec my-app -c {container} -- ps aux
 ```
 
 composeは、`docker-compose.yml`があるディレクトリから実行します。
@@ -43,70 +50,65 @@ composeは、`docker-compose.yml`があるディレクトリから実行しま�
 ## ステータス
 
 ```bash
-renet ps                      # overall status
-renet list all                # system, containers and repositories
-renet list containers         # containers across all daemons
-renet list repositories       # status and disk usage
-renet ips --network-id {id}   # IP allocations of one network
+rdc machine status server-1        # system, repositories, containers and services
+rdc repo list -m server-1          # repositories with status and disk usage
+rdc repo status my-app             # one repository: mount, daemon, containers, disk
 ```
 
 ## デーモン
 
-各リポジトリには、独自のDockerデーモンがあります。
+各リポジトリには独自のDockerデーモンがあり、リポジトリと一緒に起動、停止します。
 
 ```bash
-renet daemon status --network-id {id}
-renet daemon start  --network-id {id}
-renet daemon stop   --network-id {id}
-renet daemon logs   --network-id {id}
+rdc repo status my-app             # is the daemon running
+rdc repo health my-app             # run the repository's health checks
+rdc repo repair my-app             # run its repair steps, then check again
 ```
 
 ## プロキシ
 
 ```bash
-renet proxy status      # proxy and router health
-renet proxy routes      # configured routes
-renet proxy refresh     # re-read routes from running containers
-renet proxy up          # start (and `down` to stop)
-renet proxy logs
+rdc machine infra show server-1    # proxy, DNS and certificate configuration
+rdc machine infra push server-1    # apply it to the machine
 ```
 
-ルートは、コンテナーのラベルから取得されます。[ネットワーク](/ja/docs/networking)を参照してください。
+サーバー上では、`renet proxy status`、`renet proxy routes`、`renet proxy health`が、プロキシ、そのルート、ルートの正常性を報告します。ルートは、コンテナーのラベルから取得されます。[ネットワーク](/ja/docs/networking)を参照してください。
 
 ## チェックポイント
 
-チェックポイントは、実行中のコンテナーの状態（CRIU）を保存します。
+チェックポイントは実行中のコンテナーの状態を保存し、フォークやリストアがその時点から処理を再開できるようにします。フォーク時に取得するには、次のようにします。
 
 ```bash
-renet checkpoint create   --network-id {id}
-renet checkpoint restore  --network-id {id}
-renet checkpoint validate --network-id {id}
+rdc repo fork my-app --tag {tag} --checkpoint
 ```
+
+フォークは、最初の`rdc repo up`で保存されたプロセスを再開します。[ライブマイグレーションのルール](/ja/docs/rules-of-rediacc-criu)を参照してください。
 
 ## バックアップ
 
-`renet backup`のコマンドの代わりに、`rdc backup snapshot`と`rdc repo push`または`rdc repo pull`を使ってください。認証情報とマシンの解決を管理してくれるためです。[バックアップとリストア](/ja/docs/backup-restore)を参照してください。
+`rdc backup snapshot`と`rdc repo push`または`rdc repo pull`を使ってください。認証情報とマシンの解決はこれらが管理します。[バックアップとリストア](/ja/docs/backup-restore)を参照してください。
 
 ## メンテナンス
 
 ```bash
-renet prune --dry-run       # preview orphaned networks and IPs
-renet prune                 # remove them
-renet datastore status      # datastore health
-renet datastore validate    # filesystem integrity check
-renet datastore expand      # grow the datastore online
+rdc machine prune server-1 --dry-run   # preview leftover resources
+rdc machine prune server-1             # remove them
+rdc datastore list server-1            # datastores on the machine
+rdc datastore status <datastore>       # one datastore: usage, repositories, snapshots
+rdc repo trim -m server-1              # return freed space to the datastore
+rdc machine repair server-1            # run the safe fixes for health findings
 ```
 
 ## ファイルシステムのサンドボックス
 
-リポジトリへのSSHセッションは、Landlockのファイルシステムサンドボックス内で実行されます。`renet sandbox-exec --detect`は、カーネルが対応しているかどうかを報告します。
+`rdc term connect my-app`や`rdc vscode connect my-app`でリポジトリに開いたシェルセッションは、そのリポジトリのファイルだけにアクセスが制限されます。この制限はサーバーが適用するため、設定は不要です。
 
 ## Hub
 
-`renet hub`は、ユーザーごとの環境をインストールして管理します。[Hub](/ja/docs/hub)を参照してください。
+`renet hub`は、サーバー上にユーザーごとの環境をインストールして管理します。[Hub](/ja/docs/hub)を参照してください。
 
 ## 関連ページ
 
 - [サーバーリファレンス](/ja/docs/server-reference)
 - [サーバーリファレンス：ストレージ](/ja/docs/server-reference-storage)
-- [rdcとrenetの違い](/ja/docs/rdc-vs-renet)
+- [CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)

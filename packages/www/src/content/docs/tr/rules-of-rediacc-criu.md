@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: tr
-sourceHash: "74182c661afa2aca"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2ad4f41271fe5115"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Canlı Taşıma Kuralları
@@ -39,7 +39,7 @@ CRIU yeteneklerini elle ayarlamayın. `renet compose`, etiketli bir konteynerin 
 
 `repo up`, kontrol noktası verisi varsa onu otomatik geri yükler. Geri yükleme compose `depends_on` sırasını izler: önce veritabanları başlar ve sağlıklı hâle gelir, ardından etiketli uygulama konteynerleri geri yüklenir.
 
-Üst deponun loopback adreslerini tutan geri yüklenmiş süreçler fork'un kendi adreslerine yönlendirilir; böylece fork'un verisini kullanır ve üst deponunkini asla kullanmaz.
+Üst deponun adreslerini tutan geri yüklenmiş süreçler bunun yerine fork'un kendi servislerine ulaşır; böylece fork'un verisini kullanır ve üst deponunkini asla kullanmaz.
 
 ## Geri yüklemeden sağ çıkan uygulamalar yazma
 

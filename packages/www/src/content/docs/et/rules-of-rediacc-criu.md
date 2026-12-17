@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: et
-sourceHash: "74182c661afa2aca"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2ad4f41271fe5115"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Reaalajas migratsiooni reeglid
@@ -39,7 +39,7 @@ labels:
 
 `repo up` taastab kontrollpunkti andmed automaatselt, kui need on olemas. Taastamine järgib compose'i `depends_on`: andmebaasid käivituvad ja muutuvad esmalt terveks ning seejärel taastatakse sildiga rakenduse konteinerid.
 
-Taastatud protsessid, mis hoiavad lähtehoidla loopback-aadresse, suunatakse hargnemise enda aadressidele, seega kasutavad need hargnemise andmeid ega kunagi lähtehoidla omi.
+Taastatud protsessid, mis hoiavad lähtehoidla aadresse, jõuavad selle asemel hargnemise enda teenusteni, seega kasutavad need hargnemise andmeid ega kunagi lähtehoidla omi.
 
 ## Kirjuta rakendused, mis taastamise üle elavad
 

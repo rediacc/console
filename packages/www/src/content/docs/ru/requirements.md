@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ru
-sourceHash: "b8b4753d2bab81c4"
-sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
+sourceHash: "73c335819c2ec181"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Требования
@@ -27,7 +27,7 @@ sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 
 ## Сервер
 
-Сервер запускает `renet` от имени root. Он управляет зашифрованными образами дисков и отдельным изолированным Docker daemon для каждого репозитория. О выборе между двумя бинарными файлами читайте в разделе [rdc и renet](/ru/docs/rdc-vs-renet).
+Сервер запускает агент Rediacc от имени root. Он хранит каждый репозиторий в зашифрованном виде и даёт каждому собственный изолированный Docker daemon. О том, что где работает, читайте в разделе [CLI и серверный агент](/ru/docs/rdc-vs-renet).
 
 ### Поддерживаемые операционные системы
 
@@ -41,9 +41,9 @@ sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 | openSUSE Leap | 16.0 | 6.4+ | AppArmor |
 | Oracle Linux | 10, с UEK | UEK | SELinux в принудительном режиме |
 
-Другие дистрибутивы с systemd, Docker и cryptsetup могут работать, но могут сломаться при обновлении без предупреждения.
+Другие дистрибутивы с systemd и Docker могут работать, но могут сломаться при обновлении без предупреждения.
 
-Зашифрованному хранилищу Rediacc нужен модуль ядра `btrfs`. Штатное ядро RHEL 10 поставляется без него, поэтому Rocky Linux 10, AlmaLinux 10 и RHEL 10 серверами быть не могут. Oracle Linux 10 может, потому что его ядро Unbreakable Enterprise Kernel (UEK) включает btrfs.
+Зашифрованному хранилищу Rediacc нужен модуль хранения в ядре, которого нет в штатном ядре RHEL 10, поэтому Rocky Linux 10, AlmaLinux 10 и RHEL 10 серверами быть не могут. Oracle Linux 10 может, потому что его ядро Unbreakable Enterprise Kernel (UEK) его включает.
 
 ### Oracle Linux 10: включение Landlock
 
@@ -66,11 +66,11 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Что устанавливает настройка
 
-`rdc machine setup` устанавливает Docker, containerd, cryptsetup и бинарный файл `renet`. Ничего из этого вручную устанавливать не нужно. С `--offline` Docker и его инструменты должны уже присутствовать.
+`rdc machine setup` устанавливает Docker, containerd, средства шифрования дисков и агент Rediacc. Ничего из этого вручную устанавливать не нужно. С `--offline` Docker и его инструменты должны уже присутствовать.
 
 **Больше одной машины.** Для начала достаточно одного сервера. Рост за его пределы занимает до четырёх шагов, каждый необязателен:
 
-1. **Один сервер.** `rdc machine setup` создаёт локальное хранилище данных: файловую систему btrfs на основе файла на собственном диске сервера. См. [Хранилища данных](/ru/docs/setup-datastore).
+1. **Один сервер.** `rdc machine setup` создаёт локальное хранилище данных на собственном диске сервера. См. [Хранилища данных](/ru/docs/setup-datastore).
 2. **Несколько серверов.** `rdc repo push <repo> --to <machine>` копирует репозиторий на другой сервер, а `rdc repo migrate <repo> --to <machine>` переносит его туда, пока он продолжает работать. См. [Копии между машинами](/ru/docs/backup-restore-machine-copy) и [Перенос репозитория](/ru/docs/repositories-migrate).
 3. **Общее хранилище.** Хранилище данных на внешнем кластере Ceph распределяет данные по многим дискам и машинам. В каждый момент его держит одна машина, а `rdc datastore attach <datastore> --to <machine>` передаёт его другой, поэтому хранилище вышедшей из строя машины можно перехватить (`--force` отсекает держателя, который не отдал его чисто). См. [Общее хранилище на Ceph](/ru/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **Кластеры.** `rdc cluster create` создаёт кластер Kubernetes (k3s). Если его тома лежат на Ceph, `rdc cluster fork` и `rdc cluster migrate` копируют или переносят весь работающий кластер на другие машины на том же хранилище Ceph. См. [Kubernetes](/ru/docs/kubernetes) и [Кластеры Kubernetes](/ru/docs/kubernetes-clusters).

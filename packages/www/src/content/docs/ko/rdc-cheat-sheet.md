@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ko
-sourceHash: "0860f65d8b07634d"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "050aa30f2802986a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # RDC CLI 치트 시트
@@ -24,7 +24,7 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `rdc repo up <repo>` | 리포지토리 마운트와 배포 |
 | `rdc repo down <repo>` | 리포지토리 중지. `--unmount`는 잠금까지 수행 |
 | `rdc repo list [-m <machine>]` | 리포지토리 나열 |
-| `rdc repo fork <repo> --tag <tag>` | 거의 즉시 만들어지는 쓰기 시 복사 포크. `--up`은 시작까지 수행 |
+| `rdc repo fork <repo> --tag <tag>` | 바뀌지 않은 데이터를 공유하며 거의 즉시 만들어지는 포크. `--up`은 시작까지 수행 |
 | `rdc repo promote <repo>:<tag>` | 검증된 포크를 프로덕션으로 승격 |
 | `rdc repo resize <repo> --size <size>` | 중지된 리포지토리의 크기 조정. 실행 중인 리포지토리는 `repo expand`로 확장 |
 | `rdc repo delete <repo>` | 리포지토리 삭제 |

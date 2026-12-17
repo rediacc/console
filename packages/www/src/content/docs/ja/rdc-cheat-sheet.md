@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ja
-sourceHash: "0860f65d8b07634d"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "050aa30f2802986a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # RDC CLIチートシート
@@ -24,7 +24,7 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | `rdc repo up <repo>` | リポジトリをマウントしてデプロイします |
 | `rdc repo down <repo>` | リポジトリを停止します。`--unmount`でロックもします |
 | `rdc repo list [-m <machine>]` | リポジトリを一覧表示します |
-| `rdc repo fork <repo> --tag <tag>` | ほぼ瞬時のコピーオンライトのフォーク。`--up`で起動します |
+| `rdc repo fork <repo> --tag <tag>` | 変更されていないデータを共有する、ほぼ瞬時のフォーク。`--up`で起動します |
 | `rdc repo promote <repo>:<tag>` | 検証済みのフォークを本番に昇格します |
 | `rdc repo resize <repo> --size <size>` | 停止中のリポジトリのサイズを変更します。`repo expand`は、稼働中のリポジトリを拡張します |
 | `rdc repo delete <repo>` | リポジトリを削除します |

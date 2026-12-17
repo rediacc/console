@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 6
 language: fr
-sourceHash: "587c6fcd155b0c18"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "ada48290802138bd"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 PCI DSS v4.0.1 s'applique à toute organisation qui stocke, traite ou transmet des données de titulaires de cartes. Référence : [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/).
@@ -22,7 +22,7 @@ Rediacc est un outillage d'infrastructure et n'est pas un service certifié PCI.
 |-------------|--------------------|
 | Exig. 1, contrôles de sécurité réseau | Chaque dépôt s'exécute dans son propre daemon Docker et son propre réseau, et les conteneurs de dépôts différents ne communiquent pas. |
 | Exig. 2, configurations sécurisées | Les hooks de cycle de vie du Rediaccfile rendent la configuration reproductible. Les identifiants de chiffrement sont générés par l'opérateur. |
-| Exig. 3, protéger les données de compte stockées | Chiffrement LUKS2 sur chaque volume de dépôt. |
+| Exig. 3, protéger les données de compte stockées | Chaque dépôt est chiffré au repos avec sa propre clé. |
 | Exig. 4, protéger les données en transit | Les opérations distantes s'exécutent par SSH, et les sauvegardes transfèrent des volumes chiffrés. |
 | Exig. 6, développement sécurisé | Un fork fournit un environnement de test sans connexion à la production. Un fork contient toujours des données de production : assainissez-le ou traitez-le comme dans le périmètre. |
 | Exig. 7, restreindre l'accès | L'accès à un dépôt n'accorde pas l'accès à un autre. Authentification par clé SSH. |

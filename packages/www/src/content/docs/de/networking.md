@@ -8,28 +8,28 @@ tags:
 subcategory: workloads
 order: 6
 language: de
-sourceHash: "fc64105ce4d0a360"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "8ba1dbd9450b38c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Netzwerk
 
-Jedes Repository läuft in einem eigenen isolierten Docker-Daemon mit einem eigenen Loopback-IP-Bereich. Ein Reverse-Proxy auf der Maschine erkennt laufende Container anhand ihrer Labels und routet Internetverkehr zu ihnen, einschließlich TLS und TCP/UDP-Weiterleitung. Diese Seite behandelt das Modell und ein vollständiges Deployment. Die Einzelheiten stehen auf den Unterseiten.
+Jedes Repository läuft in einem eigenen isolierten Docker-Daemon mit einem eigenen privaten Adressbereich. Ein Reverse-Proxy auf der Maschine erkennt laufende Container anhand ihrer Labels und routet Internetverkehr zu ihnen, einschließlich TLS und TCP/UDP-Weiterleitung. Diese Seite behandelt das Modell und ein vollständiges Deployment. Die Einzelheiten stehen auf den Unterseiten.
 
-Wie Dienste Loopback-IPs und das Slot-System `.rediacc.json` erhalten, beschreibt [Dienste](/de/docs/services-networking).
+Wie Dienste ihre Adressen erhalten und wie das Slot-System `.rediacc.json` funktioniert, beschreibt [Dienste](/de/docs/services-networking).
 
 ## Netzwerkisolation
 
 Die Isolation ist automatisch und braucht Linux-Kernel 6.1 oder neuer.
 
-- Dienste binden wie gewohnt an `0.0.0.0` oder `127.0.0.1`. Der Kernel schreibt die Adresse auf die zugewiesene Loopback-IP des Dienstes um.
-- Eine Verbindung zu einer Loopback-IP außerhalb des eigenen `/26`-Bereichs des Repositorys wird blockiert, sodass ein Repository ein anderes nicht erreichen kann. Forks sind die einzige Ausnahme: Ihre Verbindungen in den Bereich des Originals werden auf die eigenen Dienste des Forks umgeleitet (siehe [Limits](/de/docs/limits)).
+- Dienste binden wie gewohnt an `0.0.0.0` oder `127.0.0.1`. Jeder landet trotzdem auf seiner eigenen zugewiesenen Adresse.
+- Ein Repository kann die Dienste eines anderen Repositorys nicht erreichen. Forks werden genauso behandelt: Eine Verbindung, die ein Fork zu den Adressen seines Originals aufbaut, erreicht die eigenen Dienste des Forks, sodass ein Fork das Original nie berührt (siehe [Limits](/de/docs/limits)).
 
 ## Wie das Routing funktioniert
 
-Auf jeder Maschine laufen zwei Komponenten. Der Route-Server erkennt Container über alle Repository-Daemons hinweg und liest deren Labels. Traefik fragt den Route-Server alle paar Sekunden ab und wendet das Ergebnis an: HTTP/HTTPS-Routing, TLS-Terminierung und TCP/UDP-Weiterleitung.
+Ein Traefik-Reverse-Proxy auf jeder Maschine erkennt laufende Container aller Repositories innerhalb von Sekunden, liest deren Labels und wendet das Ergebnis an: HTTP/HTTPS-Routing, TLS-Terminierung und TCP/UDP-Weiterleitung.
 
-Ein mit `renet compose` gestarteter Container wird ohne manuelle Proxy-Konfiguration routbar. Ein Update von renet auf einer Maschine startet den Route-Server kurz neu. Traefik bedient in der Zwischenzeit weiter die zuletzt bekannte Konfiguration, sodass der Datenverkehr nicht unterbrochen wird und Anwendungs-Container unberührt bleiben.
+Ein mit `renet compose` gestarteter Container wird ohne manuelle Proxy-Konfiguration routbar. Ein Update des Rediacc-Agenten auf einer Maschine unterbricht den Datenverkehr nicht: Der Proxy bedient weiter die zuletzt bekannte Konfiguration, und Anwendungs-Container bleiben unberührt.
 
 Zwei Label-Ebenen steuern das Routing:
 

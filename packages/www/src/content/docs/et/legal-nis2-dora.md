@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 8
 language: et
-sourceHash: "118810b3b27615ba"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "1f1ec3b29c151131"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 NIS2 ja DORA seavad küberturvalisuse ja operatiivse vastupidavuse nõuded kriitilistele sektoritele ja EL-i finantssektorile. Rediacc pakub tehnilisi kontrolle ja intsidenditõendeid. Põhiüksusena klassifitseerimine, riskihindamised ja esitamised jäävad organisatsioonile.
@@ -19,12 +19,12 @@ NIS2 ja DORA seavad küberturvalisuse ja operatiivse vastupidavuse nõuded kriit
 
 | Nõue | Rediacci võimekus |
 |-------------|--------------------|
-| Riskijuhtimine (art. 21) | LUKS2 krüptimine puhkeolekus, hoidlapõhine eraldatus, ainult SSH-masinaligipääs, auditilogi. |
+| Riskijuhtimine (art. 21) | Hoidlapõhine krüptimine puhkeolekus, hoidlapõhine eraldatus, ainult SSH-masinaligipääs, auditilogi. |
 | Intsidentide käsitlemine (art. 21(2)(b)) | Tasulistel plaanidel hoidlapõhised võrguvoo kirjed hoidla kohta valitud tasemel ja uurimise ajajoon. Voogkirjed näitavad mahtu ja sihtkohta, mitte sisu. |
 | Tegevuse jätkuvus (art. 21(2)(c)) | `rdc repo push` ja `rdc repo pull` krüptitud varukoopia sihtkohtadesse ning hargnemised tagasipööramiseks. |
 | Tarneahel (art. 21(2)(d)) | Hoidla andmeid ei töötle Rediacc ega kolmanda osapoole pilv. Rediacci enda kontoteenus jääb tarnijaks. |
 | Võrguturvalisus (art. 21(2)(e)) | Üks Dockeri deemon ja võrk hoidla kohta. |
-| Krüptimine (art. 21(2)(h)) | LUKS2 igal hoidlal. Konfiguratsioonisalv on kliendis krüptitud. |
+| Krüptimine (art. 21(2)(h)) | Iga hoidla on puhkeolekus krüptitud oma võtmega. Konfiguratsioonisalv on kliendis krüptitud. |
 | Ligipääsukontroll (art. 21(2)(i)) | SSH-võtmed, IP-ga seotud ulatatud API tokenid, valikuline kaheastmeline autentimine. |
 | Intsidendist teatamine (art. 23) | Intsidendi deklareerimine käivitab 24-tunni, 72-tunni ja ühe kuu kellad. |
 
@@ -41,7 +41,7 @@ See, kas intsident on oluline ja mida CSIRT-ile või pädevale asutusele saadeta
 | Nõue | Rediacci võimekus |
 |-------------|--------------------|
 | IKT riskijuhtimine (art. 6) | Krüptimine, eraldatus, auditilogi ja varukoopia tehnilise kontrollikihina. |
-| Kaitse (art. 9) | LUKS2 krüptimine, hoidlapõhine eraldatus, ainult SSH-ligipääs. |
+| Kaitse (art. 9) | Hoidlapõhine krüptimine puhkeolekus, hoidlapõhine eraldatus, ainult SSH-ligipääs. |
 | Tuvastamine (art. 10) | Anomaaliatuvastajad tõstavad ebatavalise liikluse korral turvateate õpitud hoidlapõhise alusjoone vastu. Need ei tõesta rikkumist ja katavad ainult hoidlaid, millel on tasulisel plaanil voojäädvustus. Auditilogi toetab kasutaja- ja meeskonnapõhist ülevaatust. |
 | Reageerimine ja taaste (art. 11) | Hargnemised tagasipööramiseks ja taaste testimiseks ning mitme sihtkohaga varukoopia. |
 | Kolmanda osapoole IKT risk (art. 28-30) | Hoidla andmed jäävad asutuse infrastruktuurile. Rediacci kontoteenuse kasutamine võib siiski vajada registreerimist IKT-teenusena. |

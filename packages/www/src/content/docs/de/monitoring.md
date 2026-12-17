@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9
 language: de
-sourceHash: "6e2cc43802506a07"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a9d0d8c631051be2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Überwachung
@@ -21,7 +21,7 @@ Die CLI meldet den Zustand einer Maschine, ihrer Repositories, Container und Die
 rdc machine health server-1
 ```
 
-Der Bericht deckt Systemressourcen, Container, systemd-Dienste, Plattenzustand, Repository-Mounts und -Belegung, Backups, Lizenzen, veraltete renet-Prozesse, den Repository-Zustand und Proxy-Zertifikate ab. Jeder Befund hat einen Code, einen Schweregrad (`info`, `warning`, `error` oder `critical`), ein Subjekt und ein Detail. Befunde mit einer sicheren Lösung tragen zusätzlich ein `fix`.
+Der Bericht deckt Systemressourcen, Container, systemd-Dienste, Plattenzustand, Repository-Mounts und -Belegung, Backups, Lizenzen, veraltete Prozesse des Rediacc-Agenten, den Repository-Zustand und Proxy-Zertifikate ab. Jeder Befund hat einen Code, einen Schweregrad (`info`, `warning`, `error` oder `critical`), ein Subjekt und ein Detail. Befunde mit einer sicheren Lösung tragen zusätzlich ein `fix`.
 
 | Exit-Code | Bedeutung |
 |---|---|
@@ -71,7 +71,7 @@ Ein Repository ohne `health()`-Prüfung gibt **no check** aus und endet mit `0`,
 rdc doctor
 ```
 
-`rdc doctor` prüft die CLI, Node.js, renet, Docker, die aktive Config, den SSH-Schlüssel und die Unterstützung für lokale virtuelle Maschinen. Jede Prüfung meldet OK, Warning oder Error, und der Exit-Code ist entsprechend `0`, `1` oder `2`. Führen Sie es zuerst aus, wenn etwas fehlschlägt.
+`rdc doctor` prüft die CLI, Node.js, den Rediacc-Agenten, Docker, die aktive Config, den SSH-Schlüssel und die Unterstützung für lokale virtuelle Maschinen. Jede Prüfung meldet OK, Warning oder Error, und der Exit-Code ist entsprechend `0`, `1` oder `2`. Führen Sie es zuerst aus, wenn etwas fehlschlägt.
 
 ## Dienstbereitschaft bei Deployments
 

@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: pt
-sourceHash: "625953f7f6fd8c99"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1124f8ffe8c1acd4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Sistemas Suportados e Limites de Checkpoint
@@ -26,9 +26,9 @@ As máquinas remotas têm de correr um dos sistemas abaixo testados no CI e um k
 | openSUSE Leap | 16.0 | 6.4+ |
 | Oracle Linux | 10 (UEK) | UEK 7+ |
 
-O kernel 6.1 traz melhorias do BTRFS que importam para datastores grandes, e é necessário para o isolamento de rede que separa os repositórios. O Rocky Linux 10 e o RHEL 10 não são suportados, porque o seu kernel de origem é distribuído sem o módulo `btrfs`. O Oracle Linux 10 funciona porque o seu Unbreakable Enterprise Kernel o mantém.
+O kernel 6.1 traz melhorias de armazenamento que importam para datastores grandes, e é necessário para o isolamento de rede que separa os repositórios. O Rocky Linux 10 e o RHEL 10 não são suportados, porque o seu kernel de origem é distribuído sem um módulo de armazenamento de que o Rediacc precisa. O Oracle Linux 10 funciona porque o seu Unbreakable Enterprise Kernel o inclui.
 
-Os cinco sistemas oferecem BTRFS, cgroups v2 e hooks eBPF de cgroup. O Landlock é obrigatório: o Rediacc recusa shells e transferências com chave de repositório quando a verificação da sandbox não o indica como disponível. Quatro sistemas ativam o Landlock por omissão. O Oracle Linux 10 precisa que seja acrescentado à lista `lsm=` do arranque. Consulte [Requisitos](/pt/docs/requirements).
+Os cinco sistemas oferecem as funcionalidades do kernel de que o Rediacc precisa, incluindo cgroups v2. O Landlock é obrigatório: o Rediacc recusa shells e transferências com chave de repositório quando a verificação da sandbox não o indica como disponível. Quatro sistemas ativam o Landlock por omissão. O Oracle Linux 10 precisa que seja acrescentado à lista `lsm=` do arranque. Consulte [Requisitos](/pt/docs/requirements).
 
 ## Limites do checkpoint e do restauro
 

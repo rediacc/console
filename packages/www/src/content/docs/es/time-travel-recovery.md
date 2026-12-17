@@ -1,6 +1,6 @@
 ---
 title: Recuperación del viaje en el tiempo
-description: "Recupere datos borrados hace semanas usando instantáneas btrfs, incluso después de que sus copias de seguridad normales ya las hayan descartado."
+description: "Recupere datos borrados hace semanas a partir de instantáneas del repositorio, incluso después de que las copias de seguridad normales ya los hayan descartado."
 category: Use Cases
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: resilience
 order: 2
 language: es
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "c4382bcb5c49ba21"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Cuando otros pierden datos para siempre, tú puedes viajar en el tiempo.**

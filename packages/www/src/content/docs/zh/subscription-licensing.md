@@ -7,13 +7,13 @@ tags:
 subcategory: account
 order: 7
 language: zh
-sourceHash: "a4e208d74742c94e"
-sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
+sourceHash: "f148c0aa78b2e628"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 订阅与许可
 
-许可决定一个订阅涵盖多少台机器，以及是否可以创建、调整大小或备份某个仓库。三个部分相互配合。账户服务器签发许可证并跟踪用量。工作站上的 `rdc` 请求许可证，并通过 SSH 将其安装到机器上。每台机器上的 Renet Agent 在本地验证已安装的许可证，无需调用账户服务器。
+许可决定一个订阅涵盖多少台机器，以及是否可以创建、调整大小或备份某个仓库。三个部分相互配合。账户服务器签发许可证并跟踪用量。工作站上的 `rdc` 请求许可证，并通过 SSH 将其安装到机器上。每台机器上的 Rediacc 代理在本地验证已安装的许可证，无需调用账户服务器。
 
 ## 两种限制
 
@@ -43,7 +43,7 @@ sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
-在环境中设置 `REDIACC_TOKEN` 和 `REDIACC_ACCOUNT_SERVER` 同样可行。请把令牌的范围限定在自动化所需的操作上。工作站和服务器的划分见 [rdc 与 renet](/zh/docs/rdc-vs-renet)。
+在环境中设置 `REDIACC_TOKEN` 和 `REDIACC_ACCOUNT_SERVER` 同样可行。请把令牌的范围限定在自动化所需的操作上。工作站和服务器的划分见 [CLI 与服务器代理](/zh/docs/rdc-vs-renet)。
 
 ## 试用与免费套餐兜底
 

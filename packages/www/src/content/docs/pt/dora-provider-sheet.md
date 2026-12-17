@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: pt
-sourceHash: "a02f38a2317760af"
-sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
+sourceHash: "6c3781a985d93570"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Esta ficha reúne o que uma entidade financeira abrangida pelo [Regulamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) costuma copiar para o seu registo de informação sobre um prestador terceiro de serviços de TIC (Regulamento de Execução (UE) 2024/2956, modelos B_02.02, B_05.01 e B_05.02). Descreve o que o Rediacc fornece hoje. O que está previsto mas ainda não foi lançado aparece indicado como previsto. A classificação do serviço, a avaliação de criticidade e o próprio registo continuam a cargo da entidade financeira. Para o mapeamento regulamentar, consulte [NIS2 e DORA](/pt/docs/legal-nis2-dora).
@@ -33,7 +33,7 @@ Esta ficha reúne o que uma entidade financeira abrangida pelo [Regulamento (UE)
 | Serviço | O que é | Tipo de serviço no registo |
 |---|---|---|
 | Serviço de conta alojado | O portal de conta e a API em `<region>.rediacc.cloud`: início de sessão, organizações, subscrições, emissão de licenças, armazenamento de configuração encriptado, armazenamento de backups alojado e registos de incidentes. | S19, serviço alojado |
-| Software on-premise | A CLI `rdc` e o componente de máquina `renet`, executados pela entidade financeira nas suas próprias máquinas. Os dados dos repositórios permanecem nessas máquinas. | S13 (licença de software) com S03 (gestão e apoio de projetos de TIC) quando se contrata apoio |
+| Software on-premise | A CLI `rdc` e o agente Rediacc no servidor, executados pela entidade financeira nas suas próprias máquinas. Os dados dos repositórios permanecem nessas máquinas. | S13 (licença de software) com S03 (gestão e apoio de projetos de TIC) quando se contrata apoio |
 
 As linhas aplicáveis dependem do que a entidade financeira utiliza. Os tipos de registo são um mapeamento sugerido. A escolha final cabe à entidade, segundo as suas próprias regras de registo.
 

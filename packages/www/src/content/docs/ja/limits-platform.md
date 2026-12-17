@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: ja
-sourceHash: "625953f7f6fd8c99"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1124f8ffe8c1acd4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 対応システムとチェックポイントの制限
@@ -26,9 +26,9 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 | openSUSE Leap | 16.0 | 6.4以降 |
 | Oracle Linux | 10（UEK） | UEK 7以降 |
 
-カーネル6.1には、大きなデータストアで重要になるBTRFSの改善が含まれており、リポジトリを分離するネットワークの分離にも必要です。Rocky Linux 10とRHEL 10は、標準のカーネルに`btrfs`モジュールが含まれていないため、サポートされません。Oracle Linux 10は、Unbreakable Enterprise Kernelがそれを保持しているため、動作します。
+カーネル6.1には、大きなデータストアで重要になるストレージの改善が含まれており、リポジトリを分離するネットワークの分離にも必要です。Rocky Linux 10とRHEL 10は、標準のカーネルにRediaccが必要とするストレージモジュールが含まれていないため、サポートされません。Oracle Linux 10は、Unbreakable Enterprise Kernelにそれが含まれているため、動作します。
 
-5つのシステムはすべて、BTRFS、cgroups v2、eBPFのcgroupフックを提供します。Landlockは必須です。サンドボックスのチェックでLandlockが利用可能と報告されない場合、Rediaccは、リポジトリキーのシェルと転送を拒否します。4つのシステムでは、Landlockが既定で有効です。Oracle Linux 10では、ブート時の`lsm=`のリストに追加する必要があります。[要件](/ja/docs/requirements)を参照してください。
+5つのシステムはすべて、cgroups v2を含め、Rediaccが必要とするカーネル機能を提供します。Landlockは必須です。サンドボックスのチェックでLandlockが利用可能と報告されない場合、Rediaccは、リポジトリキーのシェルと転送を拒否します。4つのシステムでは、Landlockが既定で有効です。Oracle Linux 10では、ブート時の`lsm=`のリストに追加する必要があります。[要件](/ja/docs/requirements)を参照してください。
 
 ## チェックポイントとリストアの制限
 

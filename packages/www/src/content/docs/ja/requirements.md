@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ja
-sourceHash: "b8b4753d2bab81c4"
-sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
+sourceHash: "73c335819c2ec181"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 要件
@@ -27,7 +27,7 @@ sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 
 ## サーバー
 
-サーバーは、`renet`をrootとして実行します。暗号化されたディスクイメージと、リポジトリごとに分離された1つのDockerデーモンを管理します。2つのバイナリの使い分けは、[rdcとrenetの違い](/ja/docs/rdc-vs-renet)を参照してください。
+サーバーは、Rediaccエージェントをrootとして実行します。エージェントは、各リポジトリを暗号化された状態に保ち、それぞれに分離された専用のDockerデーモンを用意します。どのツールがどこで動くかは、[CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)を参照してください。
 
 ### 対応するオペレーティングシステム
 
@@ -41,9 +41,9 @@ sourceCommit: "c069840acb0ffb53e2cd02b1e09f1d7bfd502425"
 | openSUSE Leap | 16.0 | 6.4以降 | AppArmor |
 | Oracle Linux | 10（UEKを使用） | UEK | SELinux enforcing |
 
-Dockerとcryptsetupがあるそのほかのsystemdディストリビューションでも動作する場合がありますが、予告なく、アップグレード時に壊れる可能性があります。
+Dockerがあるそのほかのsystemdディストリビューションでも動作する場合がありますが、予告なく、アップグレード時に壊れる可能性があります。
 
-Rediaccの暗号化ストレージには、`btrfs`カーネルモジュールが必要です。標準のRHEL 10のカーネルには含まれていないため、Rocky Linux 10、AlmaLinux 10、RHEL 10はサーバーにできません。Oracle Linux 10は、Unbreakable Enterprise Kernel（UEK）にbtrfsが含まれているため、サーバーにできます。
+Rediaccの暗号化ストレージには、標準のRHEL 10のカーネルに含まれていないカーネルのストレージモジュールが必要です。そのため、Rocky Linux 10、AlmaLinux 10、RHEL 10はサーバーにできません。Oracle Linux 10は、Unbreakable Enterprise Kernel（UEK）にそれが含まれているため、サーバーにできます。
 
 ### Oracle Linux 10：Landlockを有効にする
 
@@ -66,11 +66,11 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### セットアップでインストールされるもの
 
-`rdc machine setup`は、Docker、containerd、cryptsetup、`renet`バイナリをインストールします。手動でインストールする必要があるものはありません。`--offline`を指定した場合は、Dockerとそのツールが、すでに存在している必要があります。
+`rdc machine setup`は、Docker、containerd、ディスク暗号化のツール、Rediaccエージェントをインストールします。手動でインストールする必要があるものはありません。`--offline`を指定した場合は、Dockerとそのツールが、すでに存在している必要があります。
 
 **複数のマシン。** まずは1台のサーバーで十分です。それを超えて広げるには、最大4つの手順があり、どれも任意です。
 
-1. **1台のサーバー。** `rdc machine setup`は、ローカルのデータストアを作成します。サーバー自身のディスク上にある、ファイルベースのbtrfsファイルシステムです。[データストア](/ja/docs/setup-datastore)を参照してください。
+1. **1台のサーバー。** `rdc machine setup`は、サーバー自身のディスク上に、ローカルのデータストアを作成します。[データストア](/ja/docs/setup-datastore)を参照してください。
 2. **複数のサーバー。** `rdc repo push <repo> --to <machine>`は、リポジトリを別のサーバーへコピーし、`rdc repo migrate <repo> --to <machine>`は、動かしたまま移します。[マシン間のコピー](/ja/docs/backup-restore-machine-copy)と[リポジトリを移行する](/ja/docs/repositories-migrate)を参照してください。
 3. **共有ストレージ。** 外部のCephクラスター上のデータストアは、データを多数のディスクとマシンに分散します。同時にデータストアを保持するのは1台のマシンで、`rdc datastore attach <datastore> --to <machine>`で別のマシンへ移せるため、故障したマシンのストレージを引き継げます(`--force`は、きれいに手放さなかった保持元を遮断します)。[Cephで共有ストレージを使う](/ja/docs/setup-datastore#use-ceph-for-shared-storage)を参照してください。
 4. **クラスター。** `rdc cluster create`は、Kubernetes(k3s)クラスターを構築します。ボリュームがCeph上にあれば、`rdc cluster fork`と`rdc cluster migrate`で、稼働中のクラスター全体を、同じCephストレージ上のほかのマシンへコピーまたは移動できます。[Kubernetes](/ja/docs/kubernetes)と[Kubernetesクラスター](/ja/docs/kubernetes-clusters)を参照してください。

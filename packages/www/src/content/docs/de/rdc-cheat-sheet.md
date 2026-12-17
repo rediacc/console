@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: de
-sourceHash: "0860f65d8b07634d"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "050aa30f2802986a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # RDC-CLI-Spickzettel
@@ -24,7 +24,7 @@ Die Befehle, die bei jedem Deployment vorkommen, nach Aufgaben gruppiert. Ein Re
 | `rdc repo up <repo>` | Ein Repository einbinden und bereitstellen |
 | `rdc repo down <repo>` | Ein Repository stoppen, `--unmount` sperrt es zusätzlich |
 | `rdc repo list [-m <machine>]` | Repositories auflisten |
-| `rdc repo fork <repo> --tag <tag>` | Fast sofortiger Copy-on-Write-Fork, `--up` startet ihn |
+| `rdc repo fork <repo> --tag <tag>` | Fast sofortiger Fork, der unveränderte Daten teilt, `--up` startet ihn |
 | `rdc repo promote <repo>:<tag>` | Einen validierten Fork in die Produktion übernehmen |
 | `rdc repo resize <repo> --size <size>` | Die Größe eines gestoppten Repositorys ändern, `repo expand` vergrößert ein laufendes |
 | `rdc repo delete <repo>` | Ein Repository löschen |

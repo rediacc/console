@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 16
 language: de
-sourceHash: "8ec4ce92333883e2"
-sourceCommit: "910deb4e3d0001d4d3a4c6641ed0cf525923f0ef"
+sourceHash: "3f0caea4971b12db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Mobile App
@@ -29,7 +29,7 @@ Der erste Bildschirm fragt, auf welchem Rediacc-Server das Konto liegt. Die Redi
 
 ## Entsperren per Smartphone
 
-Zum Entsperren der Konfiguration dient ein Passkey auf dem Smartphone. Die App ruft den Passkey-Dienst der Plattform mit der PRF-Erweiterung auf, sodass der Schlüssel auf dem Gerät entsteht und der Server ihn nie sieht. Bei einem eigenen Server meldet sich iOS über das System-Fenster für Web-Authentifizierung auf den eigenen Seiten des Servers an.
+Zum Entsperren der Konfiguration dient ein Passkey auf dem Smartphone. Der Schlüssel wird auf dem Smartphone entsperrt, und der Server sieht ihn nie. Bei einem eigenen Server meldet sich iOS über das System-Fenster für Web-Authentifizierung auf den eigenen Seiten des Servers an.
 
 ## Unsignierte Builds
 

@@ -8,8 +8,8 @@ tags:
 subcategory: foundations
 order: 9
 language: ar
-sourceHash: "a05083f327bd078d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "4f917e9649036bb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 يرحّب Rediacc بالإبلاغ عن الثغرات الأمنية في منتجاته وخدماته. تبيّن هذه السياسة ما هو ضمن النطاق وكيفية الإبلاغ وما يمكن للمبلِّغ توقعه. ملف الاتصال المقروء آلياً على `/.well-known/security.txt` (RFC 9116).
@@ -18,7 +18,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ضمن النطاق:
 
-- أداة `rdc` CLI ومنسّق الأجهزة `renet`.
+- أداة `rdc` CLI ووكيل Rediacc على الخادم.
 - خادم الحسابات وبوابة الويب وواجهة API الخاصة به.
 - مواقع Rediacc تحت `rediacc.com` و`rediacc.cloud`.
 - ملفات الإصدار: الملفات التنفيذية وصور الحاويات والمثبّتات.

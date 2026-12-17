@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: zh
-sourceHash: "74182c661afa2aca"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2ad4f41271fe5115"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 实时迁移规则
@@ -39,7 +39,7 @@ labels:
 
 当检查点数据存在时，`repo up` 会自动恢复它。恢复遵循 compose 的 `depends_on`：数据库先启动并变为健康，然后才恢复带标签的应用容器。
 
-持有父仓库环回地址的已恢复进程会被重定向到分叉自己的地址，所以它们使用分叉的数据，绝不会使用父仓库的数据。
+持有父仓库地址的已恢复进程会改为访问分叉自己的服务，所以它们使用分叉的数据，绝不会使用父仓库的数据。
 
 ## 编写能经受恢复的应用
 

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: et
-sourceHash: "a02f38a2317760af"
-sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
+sourceHash: "6c3781a985d93570"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Sellel lehel on kokku võetud andmed, mida [määruse (EL) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) alla kuuluv finantsüksus tavaliselt kopeerib oma inforegistrisse IKT kolmanda osapoole teenuse osutaja kohta (rakendusmäärus (EL) 2024/2956, mallid B_02.02, B_05.01 ja B_05.02). Leht kirjeldab, mida Rediacc pakub praegu. Kavandatud, kuid veel kasutusele võtmata funktsioonid on märgitud kavandatuks. Teenuse klassifitseerimine, kriitilisuse hindamine ja register ise jäävad finantsüksuse vastutusele. Regulatiivse vastenduse leiad lehelt [NIS2 ja DORA](/et/docs/legal-nis2-dora).
@@ -33,7 +33,7 @@ Sellel lehel on kokku võetud andmed, mida [määruse (EL) 2022/2554](https://eu
 | Teenus | Mis see on | Registri teenuseliik |
 |---|---|---|
 | Hostitud kontoteenus | Kontoportaal ja API aadressil `<region>.rediacc.cloud`: sisselogimine, organisatsioonid, tellimused, litsentside väljastamine, krüptitud konfiguratsioonisalv, hostitud varukoopiate salvestus ja intsidendikirjed. | S19, hostitud teenus |
-| Kohapealne tarkvara | CLI `rdc` ja masinakomponent `renet`, mida finantsüksus käitab oma masinatel. Hoidlaandmed jäävad nendele masinatele. | S13 (tarkvaralitsents) koos S03-ga (IKT projektijuhtimine ja tugi), kui tuge ostetakse |
+| Kohapealne tarkvara | CLI `rdc` ja serveris töötav Rediacci agent, mida finantsüksus käitab oma masinatel. Hoidlaandmed jäävad nendele masinatele. | S13 (tarkvaralitsents) koos S03-ga (IKT projektijuhtimine ja tugi), kui tuge ostetakse |
 
 Millised read kehtivad, sõltub sellest, mida finantsüksus kasutab. Registri liigid on soovituslik vastendus. Lõpliku valiku teeb üksus oma registrireeglite järgi.
 

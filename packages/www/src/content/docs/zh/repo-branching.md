@@ -1,6 +1,6 @@
 ---
 title: "类 Git 的分支"
-description: "把写时复制的分叉当作 git 提交：把分叉冻结为不可变的提交，为分支命名，把提交检出为可写的分叉，并遍历历史。"
+description: "把分叉当作 git 提交：把分叉冻结为不可变的提交，为分支命名，把提交检出为可写的分叉，并遍历历史。"
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 41
 language: zh
-sourceHash: "86a575ff11f050a7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "d2c791b3a7fdba66"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 类 Git 的分支
 
-Rediacc 把写时复制的分叉变成类似 git 的历史。**提交**是被冻结、字节稳定且拒绝挂载的分叉。**分支**是指向某个提交的名称。`rdc repo checkout` 会把提交变回可写的分叉，`rdc repo merge` 则合并两条历史线。
+Rediacc 把即时分叉变成类似 git 的历史。**提交**是被冻结、字节稳定且拒绝挂载的分叉。**分支**是指向某个提交的名称。`rdc repo checkout` 会把提交变回可写的分叉，`rdc repo merge` 则合并两条历史线。
 
 机器保存提交。本地 CLI 配置保存分支名称、`HEAD` 和 reflog，这与 git 对对象和引用所做的划分相同。
 

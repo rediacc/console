@@ -1,6 +1,6 @@
 ---
 title: "첫 번째 서버 추가하기"
-description: "rdc에 첫 번째 서버를 등록하고, 프로비저닝하고, rdc + renet 아키텍처를 이해합니다."
+description: "rdc에 첫 번째 서버를 등록하고, 프로비저닝하고, rdc가 서버의 Rediacc 에이전트와 함께 동작하는 방식을 이해합니다."
 category: "Tutorials"
 tags:
   - getting-started
@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 3
 language: ko
-sourceHash: "4d5a5d467f554d08"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "cf6a4a09fff9fa90"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,16 +18,16 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # 첫 번째 서버 추가하기
 
-두 가지 도구입니다: 노트북의 `rdc`, 서버의 `renet`. 이것이 전체 Rediacc 아키텍처입니다. 서버를 추가하기 전에, 이들이 어떻게 연결되는지 알아봅시다.
+두 가지 도구입니다: 노트북의 `rdc`, 서버의 Rediacc 에이전트. 이것이 전체 Rediacc 아키텍처입니다. 서버를 추가하기 전에, 이들이 어떻게 연결되는지 알아봅시다.
 
 ## 왜 두 가지 도구인가요?
 
-![rdc on laptop, renet on server, SSH between](/img/tutorials/tutorial-add-server/slide-1.svg)
+![rdc on laptop, the Rediacc agent on server, SSH between](/img/tutorials/tutorial-add-server/slide-1.svg)
 
 - **`rdc`**는 노트북의 CLI입니다. 여기서 명령을 입력합니다.
-- **`renet`**은 서버의 오케스트레이터입니다. 암호화, Docker, 격리를 관리합니다.
+- **Rediacc 에이전트**는 서버에서 실행됩니다. 암호화, Docker, 격리를 처리합니다.
 
-로컬에서 명령을 실행하면 `rdc`가 SSH를 통해 서버에 연결하고 서버에서 `renet`을 실행합니다. 서버에 직접 SSH로 접속할 필요가 없습니다. `rdc`가 대신 처리합니다.
+로컬에서 명령을 실행하면 `rdc`가 SSH를 통해 서버에 연결하고 서버에서 해당 작업을 실행합니다. 서버에 직접 SSH로 접속할 필요가 없습니다. `rdc`가 대신 처리합니다.
 
 ## 1단계: 서버 등록
 

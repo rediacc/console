@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: de
-sourceHash: "a2529e689af45c6a"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "a1ff1efe4a4013c1"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Der Health Insurance Portability and Accountability Act (HIPAA) legt US-Standards für den Schutz von Patientengesundheitsinformationen (PHI) fest, die von betroffenen Einrichtungen und deren Geschäftspartnern gehalten werden. Volltext: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -22,8 +22,8 @@ Rediacc liefert technische Schutzmaßnahmen. Für die HIPAA-Konformität braucht
 |-------------|-----------|--------------------|
 | Zugriffskontrolle | 45 CFR 164.312(a) | SSH-Schlüssel-Authentifizierung, API-Token mit Scope und IP-Bindung, Isolation zwischen Repositories. |
 | Audit-Kontrollen | 45 CFR 164.312(b) | Das Audit-Log deckt Authentifizierung, API-Token, Config-Store, Lizenzierung und Maschinenvorgänge ab, mit Prüfung pro Benutzer und Team und JSON-Export. |
-| Integrität | 45 CFR 164.312(c) | Forks bewahren vor einer Änderung eine Kopie der Originaldaten. `rdc repo admin validate` prüft den LUKS-Container, das Dateisystem und die Konfiguration. |
-| Verschlüsselung | 45 CFR 164.312(a)(2)(iv) | LUKS2-Verschlüsselung auf jedem Repository-Volume. Der Config-Store wird auf dem Client verschlüsselt. |
+| Integrität | 45 CFR 164.312(c) | Forks bewahren vor einer Änderung eine Kopie der Originaldaten. `rdc repo admin validate` prüft das verschlüsselte Repository, sein Dateisystem und seine Konfiguration. |
+| Verschlüsselung | 45 CFR 164.312(a)(2)(iv) | Jedes Repository ist im Ruhezustand mit einem eigenen Schlüssel verschlüsselt. Der Config-Store wird auf dem Client verschlüsselt. |
 | Übertragungssicherheit | 45 CFR 164.312(e) | Remote-Vorgänge laufen über SSH, und Backups übertragen verschlüsselte Volumes. |
 
 ## Administrative und physische Schutzmaßnahmen

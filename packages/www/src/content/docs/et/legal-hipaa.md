@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: et
-sourceHash: "a2529e689af45c6a"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "a1ff1efe4a4013c1"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Health Insurance Portability and Accountability Act (HIPAA) seab USA standardid patsientide terviseandmete (PHI) kaitseks, mida hoiavad hõlmatud üksused ja nende ärikaaslased. Täistekst: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -22,8 +22,8 @@ Rediacc pakub tehnilisi kaitsemeetmeid. HIPAA vastavus vajab ka poliitikaid, ris
 |-------------|-----------|--------------------|
 | Ligipääsukontroll | 45 CFR 164.312(a) | SSH-võtmega autentimine, IP-ga seotud ulatatud API tokenid, hoidlatevaheline eraldatus. |
 | Auditikontrollid | 45 CFR 164.312(b) | Auditilogi katab autentimise, API tokenid, konfiguratsioonisalve, litsentsimise ja masinatoimingud, kasutaja- ja meeskonnapõhise ülevaatuse ning JSON-ekspordiga. |
-| Terviklikkus | 45 CFR 164.312(c) | Hargnemised säilitavad enne muudatust originaalandmete koopia. `rdc repo admin validate` kontrollib LUKS-i konteinerit, failisüsteemi ja konfiguratsiooni. |
-| Krüptimine | 45 CFR 164.312(a)(2)(iv) | LUKS2 krüptimine igal hoidla köitel. Konfiguratsioonisalv on kliendis krüptitud. |
+| Terviklikkus | 45 CFR 164.312(c) | Hargnemised säilitavad enne muudatust originaalandmete koopia. `rdc repo admin validate` kontrollib krüpteeritud hoidlat, selle failisüsteemi ja konfiguratsiooni. |
+| Krüptimine | 45 CFR 164.312(a)(2)(iv) | Iga hoidla on puhkeolekus krüptitud oma võtmega. Konfiguratsioonisalv on kliendis krüptitud. |
 | Edastuse turvalisus | 45 CFR 164.312(e) | Kaugtoimingud töötavad SSH kaudu ja varukoopiad edastavad krüptitud köiteid. |
 
 ## Haldus- ja füüsilised kaitsemeetmed

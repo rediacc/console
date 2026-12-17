@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: pt
-sourceHash: "d4e7987279ca0731"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "ca091fde68276390"
+sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 ---
 
 Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O servidor remoto oferece todas as ferramentas, exceto as exclusivamente locais, e o servidor local oferece todas. Uma ferramenta destrutiva altera ou elimina dados e, num repositório grand, pede primeiro a confirmação de uma pessoa. Uma concessão só de leitura esconde por completo as ferramentas destrutivas.
@@ -35,25 +35,25 @@ Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O se
 | `backup_immutability_show` | não | Mostra a janela de exclusão adiada em vigor. |
 | `backup_list` | não | Lista os artefatos de backup de uma máquina. |
 | `backup_manifests` | não | Lista os manifestos de snapshots de backup registados no servidor. |
-| `backup_reconcile` | sim | Redefine o registro de bytes armazenados de um repositório para o que o armazenamento realmente contém (nunca exclui um chunk). |
-| `backup_repair` | sim | Reenvia, a partir da âncora desta máquina, os chunks que o armazenamento perdeu ou guarda com erro. |
+| `backup_reconcile` | sim | Redefine o registro de bytes armazenados de um repositório para o que o armazenamento contém (nunca exclui dados de backup). |
+| `backup_repair` | sim | Reenvia, a partir da cópia desta máquina, os dados de backup que o armazenamento perdeu ou guarda com erro. |
 | `backup_restore` | sim | Transforma um artefato de backup num repositório ativo. |
 | `backup_retention` | não | Mostra a política de retenção de snapshots que o servidor aplica. |
 | `backup_retention_preview` | não | Mostra quais snapshots a próxima limpeza excluiria e quanto espaço liberaria. |
 | `backup_run` | não | Executa um backup agora. |
-| `backup_snapshot` | não | Envia um snapshot do armazenamento de chunks: primeiro o inventário completo, depois as células alteradas. |
+| `backup_snapshot` | não | Envia um snapshot de backup: tudo na primeira vez e, depois, apenas o que mudou. |
 | `backup_status` | não | Mostra o status dos backups e do temporizador numa máquina remota. |
 | `backup_strategy_list` | não | Lista todas as estratégias de backup. |
 | `backup_strategy_show` | não | Mostra os detalhes de uma estratégia de backup. |
 | `backup_toc-key_sync` | sim | Instala a chave de listagem do repositório na máquina dele, ou substitui uma diferente. |
 | `backup_undelete` | não | Cancela a exclusão adiada de um snapshot antes que ela entre em vigor. |
 | `backup_usage` | não | Mostra a cota de armazenamento de backup, os bytes armazenados e o uso por repositório. |
-| `backup_verify` | não | Verifica a âncora de backup de um repositório em relação ao armazenamento de chunks. |
+| `backup_verify` | não | Verifica a âncora de backup de um repositório em relação ao armazenamento de backup. |
 | `cluster_snapshot_list` | não | Lista os snapshots de grupo do cluster. |
 | `cluster_status` | não | Lista todos os clusters ou, com o nome de um cluster, mostra a configuração completa dele. |
 | `config_access_list` | não | Lista as chaves de acesso da configuração. |
 | `config_prune` | sim | Remove o que sobra do ficheiro de configuração local `~/.config/rediacc/<config>.json`. |
-| `config_reconcile` | não | Reconstrói o repositório de estado local a partir do estado real das máquinas (renet list all). |
+| `config_reconcile` | não | Reconstrói o repositório de estado local a partir do que a máquina informa. |
 | `config_show` | não | Mostra os detalhes da configuração atual. |
 | `datastore_list` | não | Lista os datastores nomeados, onde estão anexados e o que contêm. |
 | `datastore_snapshot_list` | não | Lista os snapshots de um datastore. |
@@ -85,25 +85,25 @@ Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O se
 | `machine_prune` | sim | Remove de uma máquina os recursos órfãos do datastore e os snapshots obsoletos. |
 | `machine_remove` | sim | Remove uma máquina da configuração. |
 | `machine_repos` | não | Lista os repositórios implantados numa máquina. |
-| `machine_restart-services` | sim | Passa os daemons do renet que ainda executam um binário substituído para o binário instalado, uma unidade por vez, confirmando que cada uma está ativa antes de seguir para a próxima. |
+| `machine_restart-services` | sim | Reinicia os serviços do Rediacc numa máquina que ainda executam uma versão substituída, um de cada vez, confirmando que cada um executa a nova versão antes de seguir para o próximo. |
 | `machine_scan-keys` | não | Registra na configuração local as chaves de host SSH da máquina. |
-| `machine_services` | não | Lista os serviços systemd gerenciados pelo Rediacc numa máquina (nome, estado, subestado, número de reinicializações, memória, repositório resolvido para o nome com o original em repository_guid). |
-| `machine_setup` | não | Conclui a integração de uma máquina: instala o renet e a prepara para hospedar repositórios. |
+| `machine_services` | não | Lista os serviços gerenciados pelo Rediacc numa máquina (nome, estado, subestado, número de reinicializações, memória, repositório resolvido para o nome com o original em repository_guid). |
+| `machine_setup` | não | Conclui a integração de uma máquina: instala o agente de servidor do Rediacc e a prepara para hospedar repositórios. |
 | `machine_status` | não | Obtém os detalhes de conexão (IP, utilizador, porta, datastore), as informações do sistema, os contentores (repositório resolvido para o nome, original em repository_guid, domínio, autoRoute), os serviços (repositório resolvido para o nome), os repositórios (nome resolvido a partir do GUID, original em guid) e o uso de recursos de uma máquina. |
 | `provider_add` | não | Adiciona um provedor de nuvem. |
 | `provider_list` | não | Lista os provedores de nuvem configurados para o provisionamento de máquinas. |
 | `provider_remove` | sim | Remove a configuração de um provedor de nuvem. |
 | `repo_admin_fsck` | não | Valida as referências da configuração (branches/HEAD) em relação aos objetos presentes numa máquina e informa referências pendentes e commits órfãos. |
 | `repo_cat` | não | Lê em stdout uma janela limitada de um ficheiro de um repositório (os diagnósticos vão para stderr). |
-| `repo_checkout` | sim | Clona por reflink um commit imutável (ou a ponta de um branch) num novo fork de trabalho gravável e aponta o HEAD para ele. |
+| `repo_checkout` | sim | Clona instantaneamente um commit imutável (ou a ponta de um branch) num novo fork de trabalho gravável e aponta o HEAD para ele. |
 | `repo_commit` | sim | Congela um fork de trabalho montado num novo commit imutável (como no git). |
 | `repo_create` | sim | Cria um novo repositório. |
 | `repo_delete` | sim | Exclui um repositório e seus dados. |
-| `repo_diff` | não | Diff em nível de ficheiro no estilo git entre dois repositórios fork com copy-on-write. |
+| `repo_diff` | não | Diff em nível de ficheiro no estilo git entre dois repositórios fork. |
 | `repo_down` | sim | Interrompe os contentores Docker de um repositório (executa Rediaccfile down). |
 | `repo_exec` | sim | Executa um comando dentro de um contentor de um repositório. |
 | `repo_flows` | não | Lista os fluxos de rede registados para um repositório numa janela de tempo: hora, processo, destino, bytes enviados e recebidos, e o ASN e o país do destino quando conhecidos. |
-| `repo_fork` | sim | Cria um fork CoW quase instantâneo de um repositório com um GUID e um networkId NOVOS (cópia totalmente independente). |
+| `repo_fork` | sim | Cria um fork quase instantâneo de um repositório com um GUID NOVO e a sua própria rede (cópia totalmente independente). |
 | `repo_gc` | sim | Coleta de lixo por alcançabilidade: exclui os objetos de commit imutáveis de uma máquina que nenhum branch ou HEAD alcança. |
 | `repo_health` | não | Executa as verificações health() do Rediaccfile de um repositório e termina com 0 (ok), 1 (aviso) ou 2 (erro). |
 | `repo_list` | não | Lista os repositórios de uma máquina. |
@@ -121,7 +121,7 @@ Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O se
 | `repo_secret_list` | não | Lista as chaves e os modos dos segredos (nunca valores, nunca digests). |
 | `repo_status` | não | Obtém o status de um repositório (estado da montagem, daemon do Docker em execução, número de contentores, uso de disco). |
 | `repo_trim` | não | Recupera espaço do pool do datastore a partir de repositórios montados (online, sem indisponibilidade). |
-| `repo_up` | sim | Implanta ou atualiza um repositório (executa Rediaccfile up via renet compose e inicia os contentores). |
+| `repo_up` | sim | Implanta ou atualiza um repositório (executa os passos up() do Rediaccfile e inicia os contentores). |
 
 <!-- <<< translated-table -->
 

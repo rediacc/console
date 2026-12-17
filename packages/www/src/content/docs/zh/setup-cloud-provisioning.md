@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: zh
-sourceHash: "c58532bcaa383bb2"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b3fed9e851b36c99"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 云置备
@@ -58,7 +58,7 @@ rdc machine provision prod-2 --provider my-linode
 1. 创建虚拟机。
 2. 等待 SSH 可用。
 3. 在配置中注册该机器。
-4. 安装 renet 及其依赖。
+4. 安装 Rediacc 代理及其依赖。
 5. 配置代理和 DNS，除非给出 `--base-domain`，否则基础域名取自同级机器。
 
 `--region`、`--type` 和 `--image` 会为单台机器覆盖提供商的默认值。`--no-infra` 会跳过代理和 DNS 步骤，`--debug` 会打印详细输出。

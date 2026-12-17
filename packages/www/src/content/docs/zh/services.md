@@ -9,8 +9,8 @@ tags:
 subcategory: workloads
 order: 5
 language: zh
-sourceHash: "9d332f2d36253543"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f40d575c4e96116c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 服务
@@ -54,9 +54,9 @@ down() {
 |---|---|
 | `REDIACC_WORKING_DIR` | 仓库的挂载路径 |
 | `REDIACC_REPOSITORY` | 仓库 GUID |
-| `REDIACC_NETWORK_ID` | 网络 ID |
+| `REDIACC_NETWORK_ID` | 仓库隔离环境的标识符 |
 | `DOCKER_HOST` | 仓库自己的 Docker 守护进程 |
-| `{SERVICE}_IP` | 每个服务的环回 IP，例如 `POSTGRES_IP` |
+| `{SERVICE}_IP` | 每个服务的地址，例如 `POSTGRES_IP` |
 
 健康、修复、超时和关闭行为见 [Rediaccfile 生命周期](/zh/docs/services-lifecycle)。
 
@@ -74,7 +74,7 @@ rdc repo down my-app
 | `--no-start` | `up` | 挂载并准备，但不运行 `up()` |
 | `--no-wait` | `up` | 容器启动后即返回。健康检查在后台完成 |
 | `--unmount` | `down` | 同时停止 Docker 守护进程并卸载仓库 |
-| `--skip-router-restart` | 两者 | 不重启路由服务器 |
+| `--skip-router-restart` | 两者 | 不刷新代理路由 |
 
 `up()` 之后，每个 HTTP 服务都会被探测，直到它接受连接，所以第一个请求不会遇到代理的 502。探测在 15 秒后放弃，`--no-wait` 会跳过它。
 
@@ -102,4 +102,4 @@ rdc repo down --all -m server-1
 - [权限与能力](/zh/docs/services-privileges)
 - [服务网络](/zh/docs/services-networking)
 - [开机自动启动](/zh/docs/services-autostart)
-- [网络](/zh/docs/networking)和 [rdc 与 renet](/zh/docs/rdc-vs-renet)
+- [网络](/zh/docs/networking)和 [CLI 与服务器代理](/zh/docs/rdc-vs-renet)

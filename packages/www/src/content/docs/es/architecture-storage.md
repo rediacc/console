@@ -1,6 +1,6 @@
 ---
 title: Almacenamiento y cifrado
-description: Cómo se cifran los repositorios con LUKS, los dos backends de datastore y los repositorios de Kubernetes
+description: Cómo se cifran en reposo los repositorios con una clave que se queda con el cliente, los dos backends de datastore y los repositorios de Kubernetes
 category: Concepts
 tags:
   - repositories
@@ -8,41 +8,39 @@ tags:
 subcategory: architecture
 order: 0.1
 language: es
-sourceHash: "ba59d5b5e6625120"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "907b43574406ecc7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Almacenamiento y cifrado
 
-Los repositorios son imágenes de disco cifradas con LUKS que se guardan en un datastore por máquina. Esta página explica el modelo de cifrado, los dos backends de datastore y los repositorios de Kubernetes. Para el diseño general, consulta [Arquitectura](/es/docs/architecture).
-
-## Cifrado LUKS
+En el backend local predeterminado, cada repositorio se cifra en reposo con su propia clave, y la clave se queda con el cliente. Los repositorios viven en un datastore por máquina. Esta página explica qué protege el cifrado, los dos backends de datastore y los repositorios de Kubernetes. Para el diseño general, consulta [Arquitectura](/es/docs/architecture).
 
 Los repositorios se guardan en el datastore del servidor (por defecto `/mnt/rediacc`). Cada repositorio:
 
 1. Tiene una frase de contraseña de cifrado generada al azar, llamada credencial.
-2. Es un único archivo de imagen, `{datastore}/repos/{guid}.img`.
-3. Se abre con `cryptsetup` cuando se accede a él.
+2. Se cifra por completo: los datos de la aplicación, las imágenes y los volúmenes de Docker por igual.
+3. Solo se desbloquea mientras está montado, y solo con su credencial.
 
-La credencial se guarda en la configuración de la CLI y **nunca** en el servidor, así que sin ella no se pueden leer los datos. Con el inicio automático activado, en el servidor queda un archivo de clave secundario para que el repositorio se monte en el arranque.
+La credencial se guarda en la configuración de la CLI y **nunca** en el servidor, así que sin ella no se pueden leer los datos, ni siquiera alguien con root en el servidor o con una copia de sus discos. Con el inicio automático activado, en el servidor queda una clave secundaria para que el repositorio se monte en el arranque. Consulta [Inicio automático](/es/docs/services-autostart).
 
 ## Backends de almacenamiento
 
-El backend se elige una sola vez, al ejecutar `datastore init`.
+El backend se elige una sola vez, al crear el datastore.
 
-| Backend | Dónde viven los bytes | Cómo funciona un fork |
+| Backend | Dónde viven los datos | Forks |
 |---|---|---|
-| **Local** (predeterminado) | Un sistema de archivos BTRFS sobre un dispositivo loop en el disco de la máquina, con las imágenes LUKS dentro | Un único `cp --reflink=always` |
-| **Ceph RBD** | Una imagen RBD de un clúster Ceph externo con BTRFS simple encima | Instantánea RBD, protección y clon |
+| **Local** (predeterminado) | Un datastore en el propio disco de la máquina | Listos en segundos sea cual sea el tamaño, y solo ocupan disco extra a medida que el fork cambia |
+| **Ceph RBD** | Una imagen en un clúster Ceph externo | Igual, y además se puede bifurcar un datastore entero de una vez con `rdc datastore fork` |
 
-Ambos backends presentan el mismo modelo de repositorio, por lo que los comandos `repo`, las copias de seguridad y los forks se comportan igual. Con Ceph no se usa LUKS en la capa del datastore, y el aislamiento por inquilino procede de los espacios de nombres de RADOS. Consulta [Configuración de la máquina](/es/docs/setup) para inicializar cada backend y [Referencia del servidor](/es/docs/server-reference) para los comandos del datastore.
+Ambos backends presentan el mismo modelo de repositorio, por lo que los comandos `repo`, las copias de seguridad y los forks se comportan igual. Con Ceph, los inquilinos están aislados entre sí dentro del clúster Ceph, y los repositorios no llevan cifrado propio: el cifrado en reposo es el que proporcione el clúster Ceph. Consulta [Configuración de la máquina](/es/docs/setup) para inicializar cada backend y [Referencia del servidor](/es/docs/server-reference) para los comandos del datastore.
 
 ## Repositorios de Kubernetes
 
 Una máquina también puede alojar **clústeres**. El clúster es el contenedor, y un repositorio de Kubernetes es un espacio de nombres (namespace) dentro de él.
 
-- El estado del clúster de cada nodo vive en un archivo de imagen copy-on-write, de modo que un clúster se bifurca y migra como un conjunto de imágenes.
-- Un repositorio de Kubernetes es el namespace `<repo>` más sus volúmenes. Los volúmenes persistentes son unidades copy-on-write independientes, lo que mantiene independientes los forks de cada repositorio.
+- Un clúster, con su estado y sus datos, se bifurca y migra como una sola unidad.
+- Un repositorio de Kubernetes es el namespace `<repo>` más sus volúmenes. Los volúmenes persistentes de cada repositorio se bifurcan con independencia de los demás.
 - `KUBECONFIG` se inyecta igual que `DOCKER_HOST` en los repositorios Docker.
 
 `rdc cluster fork` clona un clúster entero, datos incluidos, y `rdc cluster migrate` lo traslada a otra máquina o centro de datos con un corte breve. Consulta [Kubernetes](/es/docs/kubernetes) para el modelo, los comandos y los tiempos de corte medidos.

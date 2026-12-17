@@ -1,6 +1,6 @@
 ---
 title: rdc repo diff
-description: "Muestra un diff a nivel de archivo al estilo git entre dos repositorios bifurcados con copy-on-write sin montar ni recorrer a mano los dos árboles."
+description: "Muestra un diff a nivel de archivo al estilo git entre dos repositorios bifurcados sin montar ni recorrer a mano los dos árboles."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 40
 language: es
-sourceHash: "e9e14218b4e35ca9"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "32fe1604fed68367"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # rdc repo diff
 
-`rdc repo diff` lista los archivos que cambiaron entre dos repositorios relacionados: un fork y su original, o dos repositorios cualesquiera que comparten un ancestro copy-on-write. El comando es de solo lectura. Se ejecuta en la máquina, y su coste depende del número de bloques modificados y no del tamaño del repositorio, así que un repositorio de 1 GB y uno de 100 GB con las mismas ediciones tardan lo mismo.
+`rdc repo diff` lista los archivos que cambiaron entre dos repositorios relacionados: un fork y su original, o dos repositorios cualesquiera bifurcados de un ancestro común. El comando es de solo lectura. Se ejecuta en la máquina, y su coste depende de la cantidad de datos modificados y no del tamaño del repositorio, así que un repositorio de 1 GB y uno de 100 GB con las mismas ediciones tardan lo mismo.
 
 ## Cuándo usarlo
 
@@ -22,7 +22,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 - Tras una restauración, confirmar que volvió el conjunto de archivos esperado y que nada más se ha desviado.
 - Inspeccionar la divergencia acumulada de un fork de larga duración.
 
-Ambos lados deben compartir un ancestro copy-on-write, así que no se pueden comparar repositorios sin relación.
+Ambos lados deben compartir un ancestro de fork, así que no se pueden comparar repositorios sin relación.
 
 ## Ejecutar un diff
 

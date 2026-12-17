@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.1
 language: tr
-sourceHash: "fd369ce4f4876436"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "60c686ab124a4dff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Yönlendirme Etiketleri
@@ -23,8 +23,8 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 | Etiket | Anlamı |
 |---|---|
 | `rediacc.service_name` | Servis kimliği |
-| `rediacc.service_ip` | Atanan loopback IP'si |
-| `rediacc.network_id` | Deponun daemon kimliği |
+| `rediacc.service_ip` | Atanan servis adresi |
+| `rediacc.network_id` | Deponun ortamının tanımlayıcısı |
 | `rediacc.repo_name` | Depo adı |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Servisin dinlediği bağlantı noktaları |
 
@@ -44,7 +44,7 @@ Bir makine adı yapılandırılmışsa servis iki rota alır: `cloud.example.com
 
 ## Traefik etiketleri
 
-`traefik.enable=true`, rota sunucusuna otomatik bir rota yerine konteynerin kendi kurallarını kullanmasını söyler. Sözdizimi standart [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/) sözdizimidir.
+`traefik.enable=true`, vekil sunucuya otomatik bir rota yerine konteynerin kendi kurallarını kullanmasını söyler. Sözdizimi standart [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/) sözdizimidir.
 
 | Etiket | Amaç |
 |---|---|

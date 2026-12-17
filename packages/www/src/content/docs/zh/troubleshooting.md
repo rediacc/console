@@ -7,13 +7,13 @@ tags:
 subcategory: operations
 order: 10
 language: zh
-sourceHash: "e8f2e2b0fc640f84"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "50e1db9d09ff69e3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 故障排除
 
-大多数问题会出现在少数几个地方：SSH 连接、机器设置、仓库的服务或其 Docker 守护进程。请先运行 `rdc doctor`，它会检查 CLI、renet、Docker 和当前配置，并以 `0`、`1`（警告）或 `2`（错误）退出。
+大多数问题会出现在少数几个地方：SSH 连接、机器设置、仓库的服务或其 Docker 守护进程。请先运行 `rdc doctor`，它会检查 CLI、Rediacc 代理、Docker 和当前配置，并以 `0`、`1`（警告）或 `2`（错误）退出。
 
 ## SSH 连接失败
 
@@ -36,13 +36,13 @@ rdc machine scan-keys server-1
 - 服务器需要有可用的磁盘空间。
 - 带 `--debug` 重新运行以获得详细输出：`rdc machine setup server-1 --debug`。
 
-与发行版相关的原因（SELinux、AppArmor、包管理器、缺少 btrfs 模块）见[故障排除：发行版](/zh/docs/troubleshooting-distributions)。
+与发行版相关的原因（SELinux、AppArmor、包管理器、缺少内核模块）见[故障排除：发行版](/zh/docs/troubleshooting-distributions)。
 
 ## 仓库创建失败
 
 - 确认机器设置已完成，使数据存储存在。
 - 检查可用的磁盘空间。
-- 如果缺少 renet，请再次运行设置以重新安装它。
+- 如果缺少 Rediacc 代理，请再次运行设置以重新安装它。
 
 ## 服务无法启动
 
@@ -63,11 +63,11 @@ rdc machine status server-1 --containers
 
 ## Docker 问题
 
-容器位于主机的 Docker 而不是仓库的 Docker 上、`docker run` 内部没有网络，以及 renet 升级之后守护进程失败，这些情况见[故障排除：Docker](/zh/docs/troubleshooting-docker)。
+容器位于主机的 Docker 而不是仓库的 Docker 上、`docker run` 内部没有网络，以及 Rediacc 代理升级之后守护进程失败，这些情况见[故障排除：Docker](/zh/docs/troubleshooting-docker)。
 
 ## VS Code 权限错误
 
-`rdc vscode connect` 上出现 `scp: ... Permission denied` 之类的错误，源于较旧的 renet 版本上的会话留下的文件。当前版本会在连接时修复所有权。如果错误仍然存在，请按上面的方法重启仓库守护进程，然后再次连接。
+`rdc vscode connect` 上出现 `scp: ... Permission denied` 之类的错误，源于较旧的 Rediacc 代理版本上的会话留下的文件。当前版本会在连接时修复所有权。如果错误仍然存在，请按上面的方法重启仓库守护进程，然后再次连接。
 
 ## 终端无法打开
 

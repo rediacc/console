@@ -1,6 +1,6 @@
 ---
 title: مرجع الخادم
-description: تخطيط المجلدات وخدمات systemd وسير العمل اليومي للعمل مباشرة على خادم Rediacc.
+description: أين توجد ملفات المستودعات، وأي خدمات الخلفية تُبقي المستودعات عاملة، والمهام اليومية على خادم Rediacc.
 category: "Concepts"
 tags:
   - operations
@@ -8,98 +8,83 @@ tags:
 subcategory: architecture
 order: 3
 language: ar
-sourceHash: "2c30e5a8e1477481"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "add772d68682c1c3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # مرجع الخادم
 
-تصف هذه الصفحة شكل خادم Rediacc عبر SSH: أين تعيش الملفات وأي الخدمات تعمل وكيف تُنجز المهام الشائعة. يُنجز معظم العمل من محطة عمل بـ `rdc`. والوصول المباشر إلى الخادم لتصحيح الأخطاء. للبنية، راجع [البنية](/ar/docs/architecture)، وللفرق بين الأداتين، [rdc مقابل renet](/ar/docs/rdc-vs-renet).
+تغطي هذه الصفحة ما يقدّمه خادم Rediacc عندما تحتاج مهمة إلى أكثر من أوامر `rdc` اليومية: أين توجد ملفات المستودعات، وما الذي يُبقي المستودعات عاملة، وكيف تُنجز المهام الشائعة. يُنجز معظم العمل من محطة عمل بـ `rdc`. للتصميم العام، راجع [البنية](/ar/docs/architecture)، ولجزأي Rediacc، [واجهة سطر الأوامر ووكيل الخادم](/ar/docs/rdc-vs-renet).
 
 ## تخطيط المجلدات
 
-```
-/mnt/rediacc/                          main datastore
-├── repositories/{uuid}                encrypted disk images (LUKS)
-├── mounts/{uuid}/                     decrypted repository
-│   ├── .rediacc.json                  service to IP slot mapping
-│   ├── .rediacc/docker/               Docker daemon data
-│   └── {service}/                     docker-compose.yml, Rediaccfile, data/
-└── immovable/                         read-only shared content
+يحتفظ مخزن البيانات بكل مستودع على الجهاز، في `/mnt/rediacc` افتراضياً. لا يمكن قراءة ملفات المستودع إلا وهو مُركَّب، والصدفة التي تُفتح بالأمر `rdc term connect my-app` تبدأ داخله. لكل خدمة مجلدها الخاص:
 
-/opt/rediacc/proxy/                    reverse proxy configuration and certificates
-/run/rediacc/net-{id}/docker-{id}.sock per-repository Docker socket
+```
+{service}/
+├── docker-compose.yml
+├── Rediaccfile
+└── data/
 ```
 
-`{id}` هو معرّف شبكة المستودع، يعرضه `renet list repositories`.
+تُخزَّن صور Docker ووحداته التخزينية وبيانات الحاويات داخل المستودع أيضاً، فتُشفَّر معه وتنتقل معه في النسخ الاحتياطية والنسخ المتفرعة.
 
 ## خدمات systemd
 
-لكل مستودع هذه الوحدات:
+يعمل وكيل Rediacc كخدمات في الخلفية على الجهاز ولا يحتاج إلى أي متابعة في التشغيل العادي. وهي:
 
-| الوحدة | الغرض |
-|---|---|
-| `rediacc-docker-{id}.service` و`.socket` | خدمة Docker المعزولة ومقبسها |
-| `rediacc-loopback-{id}.service` | أسماء مستعارة لعناوين loopback |
-| `rediacc-k3s-{id}.service` | عقدة عنقود (مضيفو العناقيد فقط) |
+- تشغّل خدمة Docker معزولة واحدة لكل مستودع مُركَّب.
+- تُبقي مسارات الوكيل العكسي متزامنة مع الحاويات العاملة.
+- تركّب مستودعات التشغيل التلقائي عند الإقلاع، وتعيد كل بضع دقائق تشغيل أي مستودع تشغيل تلقائي توقف.
 
-مشتركة بين كل المستودعات:
-
-| الوحدة | الغرض |
-|---|---|
-| `rediacc-router.service` | اكتشاف المسارات |
-| `rediacc-autostart.service` | يركّب المستودعات عند الإقلاع |
-| `rediacc-autostart-reconcile.timer` | كل بضع دقائق، يعيد تشغيل مستودعات التشغيل التلقائي التي توقفت |
+يعرضها `rdc machine status server-1`، ويبلّغ `rdc machine health server-1` عن أي خدمة لا تعمل. وبعد الترقية، ينقلها `rdc machine restart-services server-1` إلى الإصدار الجديد. راجع [التشغيل التلقائي](/ar/docs/services-autostart).
 
 ## المهام الشائعة
-
-تحتاج كل أوامر `renet` إلى صلاحيات الجذر. ويحتاج `renet compose` و`renet docker` إلى `--` قبل الوسائط الممرَّرة.
 
 ### تشغيل أمر في حاوية
 
 ```bash
-sudo renet docker --network-id {id} -- exec -it {container} bash
+rdc repo exec my-app -c {container} -i -- bash
 ```
 
 ### إعادة إنشاء الخدمات بعد تغيير في الإعدادات
 
-شغّل من المجلد الذي يحتوي على `docker-compose.yml`:
+شغّل `rdc repo up` مجدداً من محطة العمل:
 
 ```bash
-sudo renet compose -- up -d
+rdc repo up my-app
 ```
 
-تُعاد إنشاء الحاويات المتغيرة.
+تُعاد إنشاء الحاويات المتغيرة. وداخل صدفة مستودع، يفعل `renet compose -- up -d`، عند تشغيله من المجلد الذي يحتوي على `docker-compose.yml`، الشيء نفسه لخدمة واحدة.
 
 ### معرفة أي خدمة تشغّل حاوية
 
 ```bash
-renet list containers
+rdc machine status server-1
 ```
 
-يمكن الوصول إلى مقبس Docker نفسه مباشرة بالأمر `DOCKER_HOST=unix:///run/rediacc/net-{id}/docker-{id}.sock docker ps`.
+يسرد التقرير كل مستودع مع حاوياته. ويحصره `rdc repo status my-app` في مستودع واحد.
 
 ### إنشاء مستودع وتشغيله
 
 1. أنشئه. المستودعات مشفّرة افتراضياً:
 
    ```bash
-   sudo renet repository create --name {uuid} --network-id {id} --size 2G
+   rdc repo create my-app -m server-1 --size 2G
    ```
 
-2. أضف `docker-compose.yml` و`Rediaccfile` و`.rediacc.json` إلى التركيب.
+2. أضف `docker-compose.yml` و`Rediaccfile` إلى المستودع.
 3. شغّله:
 
    ```bash
-   sudo renet repository up --name {uuid} --network-id {id} --password-stdin
+   rdc repo up my-app
    ```
 
 ## نصائح
 
 - شغّل compose من المجلد الذي يحتوي `docker-compose.yml`.
-- لا تغيّر تعيينات خانات `.rediacc.json` بعد النشر أبداً.
-- استخدم مسارات المقابس `/run/rediacc/...`، لا مسارات `/var/run/` القديمة.
-- شغّل `renet prune --dry-run` بين حين وآخر للعثور على الشبكات وعناوين IP اليتيمة.
+- لا تغيّر خانة عنوان أي خدمة في `.rediacc.json` بعد النشر أبداً.
+- شغّل `rdc machine prune server-1 --dry-run` بين حين وآخر للعثور على الموارد المتبقية.
 - خذ لقطة نسخ احتياطي قبل التغييرات المحفوفة بالمخاطر (`rdc backup snapshot`).
 - فقدان كلمة مرور مستودع يعني فقدان بياناته.
 

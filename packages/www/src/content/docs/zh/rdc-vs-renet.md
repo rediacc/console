@@ -1,6 +1,6 @@
 ---
-title: "rdc vs renet"
-description: "何时使用 rdc，何时使用 renet。"
+title: "CLI 与服务器代理"
+description: "哪些在工作站上运行，哪些在服务器上运行，以及为什么日常工作只需要 rdc。"
 category: "Concepts"
 tags:
   - cli
@@ -8,32 +8,34 @@ tags:
 subcategory: architecture
 order: 1
 language: zh
-sourceHash: "ac6dd16161829495"
-sourceCommit: "ff9c470edf8760f63f12baf681c04db51a0c202f"
+sourceHash: "4e82ae560a28f94a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
-# rdc vs renet
+# CLI 与服务器代理
 
-Rediacc 有两个二进制文件。两个任务，两个地方。以下是各自的使用场景。
+Rediacc 由两个部分组成。`rdc` CLI 运行在工作站上，Rediacc 代理运行在每台服务器上。只有 `rdc` 需要手动安装。所有任务都从 `rdc` 发起。
 
-| | rdc | renet |
+| | rdc | Rediacc 代理 |
 |---|-----|-------|
-| **运行于** | 您的工作站 | 远程服务器 |
-| **连接方式** | SSH | 以 root 权限在本地运行 |
-| **使用者** | 所有人 | 仅用于高级调试 |
-| **安装方式** | 由您安装 | `rdc` 会自动配置 |
+| **运行于** | 工作站 | 每台服务器 |
+| **连接方式** | SSH | 接收来自 `rdc` 的工作 |
+| **使用者** | 所有人 | 由 `rdc` 驱动，无需手动操作 |
+| **安装方式** | 手动安装 | 由 `rdc` 安装并保持最新 |
 
-> 日常工作中请使用 `rdc`。您很少需要直接使用 `renet`。
+> 日常工作完全在 `rdc` 中完成。
 
 ## 它们如何协同工作
 
-在工作站上运行 `rdc`。它会打开一个到服务器的 SSH 连接，并在那里为你运行匹配的 `renet` 命令。一条命令，一处执行：
+每条 `rdc` 命令都在工作站上完成全部工作：
 
 1. 读取本地配置（`~/.config/rediacc/rediacc.json`）
 2. 通过 SSH 连接到服务器
-3. 如有需要，更新 `renet` 二进制文件
-4. 在服务器上运行对应的 `renet` 操作
-5. 将结果返回到您的终端
+3. 如果需要更新的版本，则更新服务器上的 Rediacc 代理
+4. 在服务器上运行该操作
+5. 将结果返回到终端
+
+工作流程中不需要手动 SSH 会话，也不需要在服务器端执行安装步骤。
 
 ## 日常工作使用 `rdc`
 
@@ -56,19 +58,11 @@ rdc machine health server-1
 
 完整操作流程请参阅[快速入门](/zh/docs/quick-start)。
 
-## 服务器端调试使用 `renet`
-
-只有在通过 SSH 登录服务器进行以下操作时，才需要直接使用 `renet`：
-
-- `rdc` 无法连接时的紧急调试
-- 检查通过 `rdc` 无法获取的系统内部信息
-- 底层恢复操作
-
-所有 `renet` 命令都需要 root 权限（`sudo`）。`rdc` 并不包装每个 `renet` 子命令；对于未涵盖的功能，请 SSH 登录并直接调用 `renet`。完整的 `renet` 命令列表请参阅[服务器参考](/zh/docs/server-reference)。
+如需服务器上的交互式 shell，可用 `rdc term connect server-1` 打开。少量直接在服务器上使用的命令（例如工作站无法连接时的紧急恢复）列在[服务器参考](/zh/docs/server-reference)中。这些命令需要 root 权限（`sudo`）。
 
 ## 实验性功能：`rdc ops`（本地虚拟机）
 
-`rdc ops` 封装了 `renet ops`，用于在工作站上管理本地 VM 集群：
+`rdc ops` 在工作站上管理本地 VM 集群：
 
 ```bash
 rdc ops setup              # 安装前置条件（KVM 或 QEMU）
@@ -81,10 +75,10 @@ rdc ops down               # 销毁集群
 
 > 通过本地适配器运行。
 
-这些命令在本地运行 `renet`（不通过 SSH）。完整文档请参阅[实验性虚拟机](/zh/docs/experimental-vms)。
+这些命令在本地运行，不通过 SSH。完整文档请参阅[实验性虚拟机](/zh/docs/experimental-vms)。
 
 ## Rediaccfile 说明
 
-你会在 `Rediaccfile` 中看到 `renet compose -- ...`。不必担心。Rediaccfile 函数在服务器上运行，而 `renet` 已经安装在那里。
+`Rediaccfile` 使用 `renet compose -- ...` 启动和停止其服务。Rediaccfile 函数在服务器上运行，该命令已经安装在那里，因此同一个文件可以在每台机器上使用。
 
 从工作站启动和停止工作负载请使用 `rdc repo up` 和 `rdc repo down`。

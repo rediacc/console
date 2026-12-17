@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: tr
-sourceHash: "597336008fbf0cf9"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "155c44d3026e15c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes Kümeleri
@@ -29,7 +29,7 @@ Küme, özel bir ağdaki adlandırılmış düğüm havuzları kümesidir. Önce
 
    Bir havuz tanımı `name:role:count[:size]` biçimindedir. Roller `ceph`, `k8s-server`, `k8s-agent` ve `hyperconverged`'dir. Hiper yakınsak düğümler depolamayı ve Kubernetes'i birlikte çalıştırır ve ikisi bellek için rekabet ettiğinden açıkça seçilmesi gereken bir tercihtir.
 
-2. Makineleri sağlayın, her birinde renet'i kurun ve bileşenleri, önce Ceph olmak üzere yükleyin:
+2. Makineleri sağlayın, her birinde Rediacc ajanını kurun ve bileşenleri, önce Ceph olmak üzere yükleyin:
 
    ```bash
    rdc cluster create prod

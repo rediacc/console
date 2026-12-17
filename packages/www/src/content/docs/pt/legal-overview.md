@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: pt
-sourceHash: "7ffde01b9485581f"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "b955c8d69e3eb6de"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 O Rediacc corre nas máquinas do próprio cliente. Os dados dos repositórios ficam nessas máquinas durante forks, backups e implementações, e o cliente é simultaneamente responsável pelo tratamento e subcontratante desses dados. As páginas desta secção relacionam as capacidades técnicas do Rediacc com regulamentos específicos, com ligações para o texto oficial.
@@ -32,9 +32,9 @@ Estas páginas descrevem como a arquitetura apoia um requisito. Nenhuma delas é
 
 Todas as páginas de quadros de referência remetem para as mesmas capacidades.
 
-- **Encriptação em repouso.** Cada repositório é um volume encriptado com LUKS2. As credenciais dos repositórios ficam na configuração local do operador.
+- **Encriptação em repouso.** Cada repositório é encriptado em repouso com a sua própria chave. As credenciais dos repositórios ficam na configuração local do operador.
 - **Isolamento.** Cada repositório corre no seu próprio daemon Docker com a sua própria rede, pelo que os contentores de repositórios diferentes não comunicam.
-- **Forks locais.** O `rdc repo fork` faz uma cópia copy-on-write na mesma máquina, sem transferência pela rede.
+- **Forks locais.** O `rdc repo fork` faz uma cópia na mesma máquina em segundos, sem transferência pela rede.
 - **Backup encriptado.** O `rdc repo push` e o `rdc repo pull` movem volumes encriptados por SSH. Consulte [Destinos de Backup](/pt/docs/backup-destinations).
 - **Registo de auditoria.** A autenticação, os tokens de API, as operações do armazenamento de configuração, o licenciamento e as operações de máquinas pela CLI ficam registados. Os administradores da organização leem-nos na página de atividade do portal; uma exportação é fornecida a pedido através do suporte.
 - **Armazenamento de configuração opcional.** As configurações são encriptadas no cliente antes do envio, e o servidor guarda apenas texto cifrado. Consulte [Armazenamento de Configuração](/pt/docs/config-storage).

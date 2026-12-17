@@ -1,6 +1,6 @@
 ---
 title: 时间旅行恢复
-description: "使用 btrfs 快照恢复数周前删除的数据，即使你的常规备份已经滚动过了。"
+description: "从仓库快照中恢复数周前删除的数据，即使常规备份已经滚动过了。"
 category: Use Cases
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: resilience
 order: 2
 language: zh
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "c4382bcb5c49ba21"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **当其他人永远丢失数据时，您可以回到过去。**

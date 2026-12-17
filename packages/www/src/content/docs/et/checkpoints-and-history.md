@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.3
 language: et
-sourceHash: "829b88a760068e9c"
-sourceCommit: "bfecdf5201825f81ba5c171883bc524c8df342f1"
+sourceHash: "73fb3f39497d7da9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kontrollpunktid ja ajalugu
 
-**Kontrollpunkt** on terve hoidla salvestatud olek: rakendus, selle andmebaas ja failid koos. `rdc repo commit` teeb selle hetkega igal hoidla suurusel, sest see on kirjutamisel kopeeriv hetktõmmis, mis jagab töökoopiaga iga muutmata plokki. Kontrollpunktid annavad sulle või sinu heaks töötavale AI-agendile ajaloo, mida lugeda, võimaluse näha, mis muutus, ja ohutu viisi tagasi minna.
+**Kontrollpunkt** on terve hoidla salvestatud olek: rakendus, selle andmebaas ja failid koos. `rdc repo commit` teeb selle hetkega igal hoidla suurusel, sest kontrollpunkt jagab töökoopiaga kõiki muutmata andmeid. Kontrollpunktid annavad operaatorile või tema heaks töötavale AI-agendile ajaloo, mida lugeda, võimaluse näha, mis muutus, ja ohutu viisi tagasi minna.
 
 ## Mis on kontrollpunkt
 
@@ -36,7 +36,7 @@ Töötava rakenduse kontrollpunkt on krahhikindel: see sisaldab seda, mis jääk
 rdc repo log my-app:work
 ```
 
-`log` loetleb töökoopia taga olevad kontrollpunktid, uusimad esimesena, koos iga sõnumi, autori ja ajaga. See loeb tõmmiste kõrval hoitavaid metaandmeid, nii et see ei ava midagi ja püsib kiire, ükskõik kui palju kontrollpunkte on.
+`log` loetleb töökoopia taga olevad kontrollpunktid, uusimad esimesena, koos iga sõnumi, autori ja ajaga. See loeb ainult ajaloo kirjeid, nii et see ei ava midagi ja püsib kiire, ükskõik kui palju kontrollpunkte on.
 
 ## Mis muutus
 
@@ -44,7 +44,7 @@ rdc repo log my-app:work
 rdc repo diff my-app:work --base 4f3c2a1b9d8e
 ```
 
-`diff` loetleb failid, mis lisati, muudeti, kustutati või nimetati ümber kahe seotud oleku vahel, näiteks kontrollpunkti ja töökoopia või kahe kontrollpunkti vahel. See leiab muutunud plokid krüptitud tõmmiste metaandmetest ilma andmeid dekrüptimata või lugemata, nii et selle kulu sõltub muudatuse, mitte hoidla suurusest. `--content <path>` näitab ühe tekstifaili reapõhist erinevust. Kõik valikud on lehel [rdc repo diff](/et/docs/repo-diff).
+`diff` loetleb failid, mis lisati, muudeti, kustutati või nimetati ümber kahe seotud oleku vahel, näiteks kontrollpunkti ja töökoopia või kahe kontrollpunkti vahel. See töötab hoidla andmeid lugemata, nii et selle kulu sõltub muudatuse, mitte hoidla suurusest. `--content <path>` näitab ühe tekstifaili reapõhist erinevust. Kõik valikud on lehel [rdc repo diff](/et/docs/repo-diff).
 
 ## Tagasi minek
 
@@ -64,7 +64,7 @@ rdc repo merge my-app:main --from my-app:work
 rdc repo merge my-app:main --from my-app:work --resolve theirs
 ```
 
-Liitmine on teadlikult jäme. Ilma liputa `--resolve` võtab sihtmärk kogu lähtetõmmise. Lipuga `--resolve ours` või `--resolve theirs` tulevad ühel poolel muudetud failid sellelt poolelt ning mõlemal poolel muudetud failid võetakse tervikuna lipuga nimetatud poolelt. Reapõhiseid liitmisi ega konfliktimärke ei ole. Vaata [Liitmine ja puhastamine](/et/docs/repo-branching-merge).
+Liitmine on teadlikult jäme. Ilma liputa `--resolve` võtab sihtmärk kogu lähteoleku. Lipuga `--resolve ours` või `--resolve theirs` tulevad ühel poolel muudetud failid sellelt poolelt ning mõlemal poolel muudetud failid võetakse tervikuna lipuga nimetatud poolelt. Reapõhiseid liitmisi ega konfliktimärke ei ole. Vaata [Liitmine ja puhastamine](/et/docs/repo-branching-merge).
 
 ## Puhastamine
 
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Midagi ei eemaldata automaatselt: säilituspoliitikat ei ole. Kontrollpunkt kasutab ainult plokke, mis muutusid pärast selle tegemist, kuid need kogunevad, nii et salvestusruum kasvab iga kontrollpunktiga, kuni käivitad `gc`. `gc` kustutab kontrollpunktid, milleni ei ulatu ükski harunimi ega `HEAD`, ja ainult koos lipuga `--apply`.
+Midagi ei eemaldata automaatselt: säilituspoliitikat ei ole. Kontrollpunkt võtab kettaruumi ainult andmete jaoks, mis muutusid pärast selle tegemist, kuid see koguneb, nii et salvestusruum kasvab iga kontrollpunktiga, kuni käivitad `gc`. `gc` kustutab kontrollpunktid, milleni ei ulatu ükski harunimi ega `HEAD`, ja ainult koos lipuga `--apply`.
 
 ## Harunimed
 

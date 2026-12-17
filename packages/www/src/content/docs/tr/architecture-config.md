@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: tr
-sourceHash: "5c4d7f034ce56b0a"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "8a92796f860b2bb5"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Yapılandırma yapısı
@@ -24,7 +24,7 @@ Her yapılandırma, `~/.config/rediacc/` içinde tek bir JSON dosyasıdır. Vars
   "credentials": { "ssh": { "privateKey": "...", "publicKey": "...", "knownHosts": "..." } },
   "resources": {
     "machines": { "prod-1": { "ip": "203.0.113.50", "user": "deploy", "port": 22 } },
-    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "...", "networkId": 2816 } }
+    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "..." } }
   },
   "encryption": { "mode": "plaintext" }
 }
@@ -38,7 +38,7 @@ Her yapılandırma, `~/.config/rediacc/` içinde tek bir JSON dosyasıdır. Vars
 | `defaults` | `machine`, `language` ve `universalUser` gibi hassas olmayan varsayılanlar |
 | `credentials` | SSH anahtar çifti ve bilinen ana makineler, ayrıca DNS API token'ı |
 | `resources.machines` | Makine başına SSH bağlantı ayrıntıları |
-| `resources.repositories` | Her deponun GUID'i, şifreleme kimlik bilgisi ve ağ kimliği |
+| `resources.repositories` | Her deponun GUID'i ve şifreleme kimlik bilgisi |
 | `resources.backupStrategies` | Zamanlama, mod, saklama ve hedefler |
 | `infra` | Sertifika ve DNS ayarları |
 | `encryption.mode` | `plaintext` (varsayılan) veya `master-password` |

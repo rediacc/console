@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 16
 language: it
-sourceHash: "8ec4ce92333883e2"
-sourceCommit: "910deb4e3d0001d4d3a4c6641ed0cf525923f0ef"
+sourceHash: "3f0caea4971b12db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # App mobile
@@ -29,7 +29,7 @@ La prima schermata chiede su quale server Rediacc si trova l'account. Il cloud R
 
 ## Sblocco con il telefono
 
-Per sbloccare la configurazione si usa una passkey del telefono. L'app chiama il servizio passkey della piattaforma con l'estensione PRF, quindi la chiave viene derivata sul dispositivo e il server non la vede mai. Su un server personalizzato, iOS accede tramite la finestra di autenticazione web del sistema, sulle pagine del server stesso.
+Per sbloccare la configurazione si usa una passkey del telefono. La chiave viene sbloccata sul telefono e il server non la vede mai. Su un server personalizzato, iOS accede tramite la finestra di autenticazione web del sistema, sulle pagine del server stesso.
 
 ## Build non firmate
 

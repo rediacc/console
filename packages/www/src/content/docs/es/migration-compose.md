@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: es
-sourceHash: "fe55625706381a04"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "705bcaea18a029c6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Migrar archivos compose
 
-Cada repositorio ejecuta su propio daemon de Docker, y sus servicios comparten el espacio de nombres de red del host, cada uno con una dirección de loopback única. Un archivo compose escrito para Docker normal necesita eliminar unas pocas cosas antes de ejecutarse con `renet compose`. No hace falta añadir nada.
+Cada repositorio ejecuta su propio daemon de Docker, y cada uno de sus servicios recibe su propia dirección. Un archivo compose escrito para Docker normal necesita eliminar unas pocas cosas antes de ejecutarse con `renet compose`. No hace falta añadir nada.
 
 ## Antes y después
 
@@ -62,7 +62,7 @@ services:
 2. **Elimina `network_mode`.** `renet compose` activa la red del host en todos los servicios.
 3. **Conserva las políticas de reinicio.** Se gestionan automáticamente, y un vigilante recupera los contenedores detenidos.
 4. **Conéctate por el nombre del servicio.** Cada nombre de servicio se resuelve a la dirección correcta dentro del repositorio, por ejemplo `postgres` o `redis`. Las IP en bruto en las cadenas de conexión, sobre todo las guardadas en bases de datos o archivos de configuración, rompen el aislamiento de los forks. Los nombres se resuelven correctamente en todos los forks.
-5. **No toques el enlace.** Un servicio puede escuchar en `0.0.0.0` o en `localhost`; el kernel redirige el enlace a la propia dirección de loopback del servicio. No pueden producirse conflictos de puertos entre repositorios.
+5. **No toques el enlace.** Un servicio puede escuchar en `0.0.0.0` o en `localhost` y aun así acaba en su propia dirección. No pueden producirse conflictos de puertos entre repositorios.
 
 La dirección de un servicio también está disponible como `{SERVICE}_IP`: el nombre del servicio en mayúsculas, con los guiones sustituidos por guiones bajos. El servicio `listmonk-app` pasa a ser `LISTMONK_APP_IP`. El enlace explícito a ella es opcional.
 

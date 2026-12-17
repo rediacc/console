@@ -8,13 +8,13 @@ tags:
 subcategory: development
 order: 10
 language: pt
-sourceHash: "4cab811ba82b6bcb"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "18f994c9e44e7db7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Ambientes de desenvolvimento que arrancam em segundos
 
-Os ambientes de staging afastam-se da produção por alterações manuais, versões desencontradas e dados desatualizados. Um [fork](/pt/docs/repositories) evita isso: é uma cópia copy-on-write de um repositório, pelo que o ambiente parte dos dados reais e das definições de serviços reais, e quase não custa disco extra até divergir.
+Os ambientes de staging afastam-se da produção por alterações manuais, versões desencontradas e dados desatualizados. Um [fork](/pt/docs/repositories) evita isso: é uma cópia de um repositório que partilha com a origem os dados não alterados, pelo que o ambiente arranca em segundos a partir dos dados reais e das definições de serviços reais, e quase não ocupa disco extra até divergir.
 
 > Esta página descreve um caso de utilização, não um estudo de caso de um cliente.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 9
 language: pt
-sourceHash: "8ac1a7987a44db74"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "bb3fdb758215a1a5"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Ferramentas
@@ -104,6 +104,6 @@ O servidor do editor é instalado na máquina uma vez e corre dentro da sandbox,
 ## Relacionado
 
 - [Repositórios](/pt/docs/repositories)
-- [rdc vs renet](/pt/docs/rdc-vs-renet)
+- [A CLI e o agente do servidor](/pt/docs/rdc-vs-renet)
 - [Guia Rápido](/pt/docs/rdc-cheat-sheet)
 - [Resolução de Problemas](/pt/docs/troubleshooting)

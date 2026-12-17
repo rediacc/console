@@ -1,6 +1,6 @@
 ---
 title: "Referência do Servidor: Armazenamento"
-description: "Os backends de datastore num servidor: BTRFS local ou Ceph RBD, como funcionam os forks em cada um e o renet kube para nós de cluster."
+description: "Os backends de datastore num servidor: disco local ou Ceph, quanto custam os forks em cada um e o comando de implementação para nós de cluster."
 category: "Concepts"
 tags:
   - operations
@@ -8,36 +8,38 @@ tags:
 subcategory: architecture
 order: 3.2
 language: pt
-sourceHash: "ea0b21e091249d17"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "1cfef41a38f86091"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Referência do Servidor: Armazenamento
 
-Um datastore contém os repositórios de uma máquina. É local, um sistema de ficheiros BTRFS no disco da máquina e o predefinido, ou assenta num cluster Ceph externo através de uma imagem RBD. O backend é escolhido quando o datastore é inicializado. Os comandos de repositório comportam-se da mesma forma nos dois. Para a visão geral dos comandos, consulte [Referência do Servidor: comandos](/pt/docs/server-reference-commands).
+Um datastore contém os repositórios de uma máquina. É local, no próprio disco da máquina e o predefinido, ou assenta num cluster Ceph externo. O backend é escolhido quando o datastore é criado. Os comandos de repositório comportam-se da mesma forma nos dois. Para a visão geral dos comandos, consulte [Referência do Servidor: comandos](/pt/docs/server-reference-commands).
 
 ## Inicializar um datastore
 
 ```bash
 # Local backend (default)
-renet datastore init --size 50G
+rdc datastore create ds-server-1 -m server-1 --size 50G
 
-# Ceph backend: BTRFS on an RBD image from an external Ceph cluster
-renet datastore init --backend ceph --pool rbd --image {name} --cluster ceph
+# Ceph backend: the datastore lives on an image in an external Ceph cluster
+rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image {name} --size 50G
 ```
+
+As opções e os comandos para mover e retirar estão em [Configuração da Máquina: datastore](/pt/docs/setup-datastore).
 
 ## Como diferem os forks
 
-- **Local:** um fork é um reflink BTRFS da imagem do repositório.
-- **Ceph:** um fork é um snapshot RBD, protegido e clonado. Crie um ao nível do datastore com `renet datastore fork --parent {image} --tag {tag}`.
+- **Local:** cada repositório faz fork individualmente com `rdc repo fork`.
+- **Ceph:** os repositórios fazem fork da mesma forma, e um datastore inteiro também pode ser copiado de uma só vez com `rdc datastore fork {datastore} --tag {tag}`.
 
-Ambos são copy-on-write e de tempo constante, qualquer que seja o tamanho dos dados. Consulte [Arquitetura](/pt/docs/architecture) para o modelo.
+Em ambos, um fork partilha com a origem os dados que não mudaram, pelo que fica pronto em segundos, seja qual for o tamanho, e só ocupa disco extra à medida que muda. Consulte [Arquitetura](/pt/docs/architecture) para o modelo.
 
-No backend Ceph não existe camada de encriptação por imagem, pelo que a memória do nó acompanha o ajuste do daemon Ceph. Um segundo cliente pode mapear a mesma imagem só de leitura com uma sobreposição copy-on-write local, o que serve para escalonamento horizontal com predominância de leituras.
+No backend Ceph, os repositórios não têm encriptação por repositório, e a memória do nó acompanha o ajuste do próprio cluster Ceph. Uma segunda máquina pode anexar o mesmo datastore só de leitura, o que serve para escalonamento horizontal com predominância de leituras.
 
 ## Pacotes Ceph no openSUSE Leap
 
-No openSUSE Leap 16.0, o `renet ceph install` instala uma compilação fixa de `ceph-common` e `cephadm` do repositório OBS de origem. O OBS só guarda a sua última compilação, pelo que a fixa desaparece quando o OBS recompila. Para instalar a partir de uma cópia, ponha um URL na primeira linha de `/etc/rediacc/ceph-zypper-mirror`:
+No openSUSE Leap 16.0, o Rediacc instala uma compilação fixa de `ceph-common` e `cephadm` do repositório OBS de origem. O OBS só guarda a sua última compilação, pelo que a fixa desaparece quando o OBS recompila. Para instalar a partir de uma cópia, ponha um URL na primeira linha de `/etc/rediacc/ceph-zypper-mirror`:
 
 ```bash
 echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-zypper-mirror

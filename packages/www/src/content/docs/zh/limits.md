@@ -9,8 +9,8 @@ tags:
 subcategory: platform
 order: 99
 language: zh
-sourceHash: "4a1b5b7646a2f200"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0dbf7a80fb931e9f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 限制与配额
@@ -27,11 +27,11 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 
 | 资源 | 影响 |
 |---|---|
-| 磁盘 | 每个仓库都是加密的磁盘镜像，所有镜像都必须能放进数据存储池 |
+| 磁盘 | 每个仓库都经过加密并存放在数据存储池中，所有仓库都必须能放进该存储池 |
 | 内存 | 每个运行中的仓库都会启动自己的 Docker 守护进程和容器 |
 | CPU | 并行的启动、备份和分叉操作会增加临时负载 |
 
-拥有 32 GB 内存和 500 GB 存储的机器通常可运行 100 个或更多仓库。分叉同样没有限制。分叉是写时复制的克隆，拥有自己的存储、地址和 Docker 守护进程，只有创建之后写入的数据才占用磁盘。
+拥有 32 GB 内存和 500 GB 存储的机器通常可运行 100 个或更多仓库。分叉同样没有限制。分叉与其来源共享未改动的数据，拥有自己的地址和 Docker 守护进程，只有创建之后写入的数据才占用磁盘。
 
 ## 数据存储与仓库大小
 
@@ -39,9 +39,9 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 
 - 建议的最小值为 50 GB，最大值是整块磁盘。
 - 卸载所有仓库后，用 `rdc datastore resize` 调整存储池的大小。
-- 该存储池使用 BTRFS，需要 **Linux 内核 6.1 或更高版本**。
+- 该存储池需要 **Linux 内核 6.1 或更高版本**。
 
-每个仓库在创建时都设定了最大大小，默认为 10 GB。可用 `rdc repo resize` 手动更改，或设置[自动大小策略](/zh/docs/repositories-storage#automatic-size-policy)，让机器在线增长，直到一个明确的上限。只有仓库会自动增长，存储池从不会。稀疏镜像只占用已写入的部分，[`repo trim`](/zh/docs/repositories-storage#reclaim-space-with-trim) 会把释放的空间归还给存储池。各配额之和可能超过存储池，所以请留意[存储健康报告](/zh/docs/monitoring#storage-health)。
+每个仓库在创建时都设定了最大大小，默认为 10 GB。可用 `rdc repo resize` 手动更改，或设置[自动大小策略](/zh/docs/repositories-storage#automatic-size-policy)，让机器在线增长，直到一个明确的上限。只有仓库会自动增长，存储池从不会。仓库只占用已写入的部分，[`repo trim`](/zh/docs/repositories-storage#reclaim-space-with-trim) 会把释放的空间归还给存储池。各配额之和可能超过存储池，所以请留意[存储健康报告](/zh/docs/monitoring#storage-health)。
 
 ## CLI
 

@@ -1,6 +1,6 @@
 ---
-title: "rdc vs renet"
-description: "Millal kasutada rdc-d ja millal renet'i."
+title: "CLI ja serveriagent"
+description: "Mis töötab töökohas, mis töötab serveris ja miks igapäevaseks tööks piisab ainult rdc-st."
 category: "Concepts"
 tags:
   - cli
@@ -8,36 +8,38 @@ tags:
 subcategory: architecture
 order: 1
 language: et
-sourceHash: "ac6dd16161829495"
-sourceCommit: "ff9c470edf8760f63f12baf681c04db51a0c202f"
+sourceHash: "4e82ae560a28f94a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
-# rdc vs renet
+# CLI ja serveriagent
 
-Rediacc'il on kaks binaari. Kaks erinevat ülesannet, kaks erinevat paika. Siin on selgitus.
+Rediaccil on kaks osa. CLI `rdc` töötab töökohas ja Rediacci agent töötab igas serveris. Käsitsi paigaldatakse ainult `rdc`. Iga ülesanne käivitatakse `rdc`-st.
 
-| | rdc | renet |
+| | rdc | Rediacci agent |
 |---|-----|-------|
-| **Töötab** | Sinu tööjaamast | Kaugserveris |
-| **Ühendub** | SSH kaudu | Käivitub lokaalselt root-õigustega |
-| **Kasutab** | Kõik | Ainult edasijõudnute silumisel |
-| **Paigaldamine** | Sa paigaldad selle | `rdc` provisioonib selle automaatselt |
+| **Töötab** | Töökohas | Igas serveris |
+| **Ühendub** | SSH kaudu | Saab töö `rdc`-lt |
+| **Kasutab** | Kõik | Seda juhib `rdc`, käsitsi pole midagi vaja hallata |
+| **Paigaldamine** | Paigaldatakse käsitsi | Paigaldab ja hoiab ajakohasena `rdc` |
 
-> Igapäevaseks tööks kasuta `rdc`-d. `renet`'i otse on harva vaja.
+> Igapäevane töö käib täielikult `rdc`-s.
 
 ## Kuidas need koos töötavad
 
-Tööjaamal käivitad `rdc`. See avab SSH-ühenduse sinu serveriga ja käivitab seal sinu eest vastava `renet`-käsu. Üks käsk, üks koht, kust seda käivitada:
+Iga `rdc` käsk teeb kogu töö töökohast:
 
-1. Loeb sinu kohaliku konfiguratsiooni (`~/.config/rediacc/rediacc.json`)
+1. Loeb kohaliku konfiguratsiooni (`~/.config/rediacc/rediacc.json`)
 2. Ühendub serveriga üle SSH
-3. Uuendab `renet`-binaari vajaduse korral
-4. Käivitab vastava `renet`-toimingu serveris
-5. Tagastab tulemuse sinu terminali
+3. Uuendab serveris Rediacci agenti, kui on vaja uuemat versiooni
+4. Käivitab toimingu serveris
+5. Tagastab tulemuse terminali
+
+Töövoog ei sisalda käsitsi SSH-seanssi ega serveripoolset paigaldussammu.
 
 ## Kasuta `rdc`-d tavaliseks tööks
 
-Kõik levinud ülesanded käivad `rdc` kaudu sinu tööjaamast:
+Kõik levinud ülesanded käivad `rdc` kaudu töökohast:
 
 ```bash
 # Seadista uus server
@@ -56,19 +58,11 @@ rdc machine health server-1
 
 Täieliku läbikäigu leiad [Kiirjuhendist](/et/docs/quick-start).
 
-## Kasuta `renet`'i serveripoolseks silumiseks
-
-`renet`'i on otseselt vaja ainult siis, kui SSH-d serverisse:
-
-- Hädaolukorra silumisel, kui `rdc` ei saa ühendust
-- Süsteemi sisekamise kontrollimisel, mis pole `rdc` kaudu saadaval
-- Madala taseme taasteoperatsioonidel
-
-Kõik `renet`-käsud vajavad root-õigusi (`sudo`). `rdc` ei mähegi kõiki `renet`-alamkäske; selleks, mis pole kaetud, SSH-d sisse ja käivita `renet` otse. Täieliku `renet`-käskude loendi leiad [Serveri viitest](/et/docs/server-reference).
+Serveris interaktiivse kesta avab `rdc term connect server-1`. Väike hulk käske otse serveris töötamiseks, näiteks hädaolukorra taastamiseks, kui töökoht ei saa ühendust, on loetletud lehel [Serveri viide](/et/docs/server-reference). Need vajavad root-õigusi (`sudo`).
 
 ## Eksperimentaalne: `rdc ops` (kohalikud VM-id)
 
-`rdc ops` mähib `renet ops` kohalike VM-klastrite haldamiseks sinu tööjaamast:
+`rdc ops` haldab kohalikku VM-klastrit töökohas:
 
 ```bash
 rdc ops setup              # Paigalda eeltingimused (KVM või QEMU)
@@ -81,10 +75,10 @@ rdc ops down               # Hävita klaster
 
 > Töötab lokaalse adapteri kaudu.
 
-Need käsud käivitavad `renet`'i lokaalselt (mitte üle SSH). Täieliku dokumentatsiooni leiad [Eksperimentaalsete VM-ide](/et/docs/experimental-vms) lehelt.
+Need käsud töötavad lokaalselt, mitte üle SSH. Täieliku dokumentatsiooni leiad [Eksperimentaalsete VM-ide](/et/docs/experimental-vms) lehelt.
 
 ## Rediaccfile märkus
 
-Näed `renet compose -- ...` `Rediaccfile`'is. Ära muretse. Rediaccfile funktsioonid käivituvad serveris, kus `renet` on juba installitud.
+`Rediaccfile` käivitab ja peatab oma teenused käsuga `renet compose -- ...`. Rediaccfile funktsioonid käivituvad serveris, kus käsk on juba paigaldatud, nii et sama fail töötab igas masinas.
 
-Oma tööjaamast käivita ja peata töökoormuseid käskudega `rdc repo up` ja `rdc repo down`.
+Töökohast käivita ja peata töökoormuseid käskudega `rdc repo up` ja `rdc repo down`.

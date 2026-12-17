@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 7
 language: it
-sourceHash: "b391ed09ef912ef7"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "368ad40858af1a1b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Molti Paesi richiedono che i dati personali siano archiviati ed elaborati entro i confini nazionali, oppure limitano i trasferimenti all'estero. Ogni dato dei repository in Rediacc resta sulle macchine scelte dal cliente, quindi collocare quelle macchine nella giurisdizione richiesta mantiene lì i dati. Un fork viene creato sulla stessa macchina, e un backup va solo verso le destinazioni configurate dal cliente.
@@ -47,7 +47,7 @@ Ogni voce indica la legge e il tipo di regola a cui risponde il self-hosting. Co
 | Singapore | [PDPA](https://sso.agc.gov.sg/Act/PDPA2012) | Sicurezza ragionevole e limiti ai trasferimenti. |
 | Russia | [Federal Law 242-FZ](https://pd.rkn.gov.ru/) | Dati personali dei cittadini russi da archiviare su server in Russia. |
 
-Per le leggi che richiedono cifratura o misure di sicurezza, la cifratura LUKS2 a riposo e l'isolamento per repository sono le misure tecniche offerte da Rediacc.
+Per le leggi che richiedono cifratura o misure di sicurezza, la cifratura a riposo per repository e l'isolamento per repository sono le misure tecniche offerte da Rediacc.
 
 ## Mantenere i dati nella giurisdizione
 

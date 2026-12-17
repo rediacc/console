@@ -1,6 +1,6 @@
 ---
 title: "예약 백업"
-description: "이름 있는 백업 전략을 정의하고, 머신에 묶고, systemd 타이머로 배포하고, 백업을 실행, 확인, 취소합니다."
+description: "이름 있는 백업 전략을 정의하고, 머신에 묶고, 머신의 일정으로 배포하고, 백업을 실행, 확인, 취소합니다."
 category: "Guides"
 tags:
   - backup
@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ko
-sourceHash: "e5e57c07c3643517"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "424c7db8ece886f9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 예약 백업
 
-전략은 백업 모드, 선택적 대역폭 제한, 리포지토리 필터, 보존 정책이 있는 이름 있는 일정입니다. 전략은 머신에 묶이며, 배포하면 묶인 전략이 머신의 systemd 타이머가 됩니다.
+전략은 백업 모드, 선택적 대역폭 제한, 리포지토리 필터, 보존 정책이 있는 이름 있는 일정입니다. 전략은 머신에 묶이며, 배포하면 묶인 전략이 머신의 예약 타이머가 됩니다.
 
 흔한 구성은 모든 리포지토리에 대한 매시간 핫 전략과, [애플리케이션 일관성 스냅샷](/en/docs/backup-restore-cold)이 필요한 리포지토리를 위한 매주 콜드 전략입니다. 공유되는 셀은 한 번만 저장됩니다.
 
@@ -48,7 +48,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 2. 미리 보기: `rdc backup schedule -m server-1 --dry-run`. 각 전략이 `created`, `updated`, `unchanged`, `removed`로 나열됩니다.
 3. 배포: `rdc backup schedule -m server-1`. 전략이나 묶기가 바뀔 때마다 다시 실행하세요.
 
-배포는 내용이 바뀐 유닛만 건드리므로 반복해도 아무 일도 일어나지 않습니다. 바뀔 전략의 백업이 실행 중이면 배포가 취소하거나 `--force`를 주라는 힌트와 함께 멈추며, `--force`는 실행을 죽이지 않고 다음 틱에 변경을 적용합니다. `--reset-failed`는 배포가 성공한 뒤 systemd의 실패 상태를 지우며 기본값은 꺼짐이므로 이전 실패가 알림에 계속 보입니다.
+배포는 내용이 바뀐 일정만 건드리므로 반복해도 아무 일도 일어나지 않습니다. 바뀔 전략의 백업이 실행 중이면 배포가 취소하거나 `--force`를 주라는 힌트와 함께 멈추며, `--force`는 실행을 죽이지 않고 다음 틱에 변경을 적용합니다. `--reset-failed`는 배포가 성공한 뒤 머신에 남은 이전 실패 실행 기록을 지우며 기본값은 꺼짐이므로 이전 실패가 알림에 계속 보입니다.
 
 ## 실행, 확인, 취소
 

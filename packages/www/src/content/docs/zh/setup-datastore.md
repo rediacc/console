@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 3.1
 language: zh
-sourceHash: "75374d867d8fc5a4"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "8b5c69a747065ee2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 数据存储
 
-数据存储是机器上保存仓库镜像的存储池。`rdc machine setup` 默认创建本地数据存储：服务器自身磁盘上由文件支撑的 BTRFS 文件系统。这种后端适合几乎所有单机部署，除了服务器本身不需要任何其他东西。
+数据存储是机器上保存其加密仓库的存储池。`rdc machine setup` 默认在服务器自身的磁盘上创建本地数据存储。这种后端适合几乎所有单机部署，除了服务器本身不需要任何其他东西。
 
 ## 确定数据存储的大小
 
@@ -38,7 +38,7 @@ rdc datastore resize ds-server-1 --size 200G
 
 ## 使用 Ceph 作为共享存储
 
-对于共享或横向扩展的存储，请改为在外部 Ceph 集群上创建数据存储。数据存储位于 RBD 镜像上，上面是 BTRFS，分叉使用 RBD 写时复制克隆，而不是 BTRFS reflink。
+对于共享或横向扩展的存储，请改为在外部 Ceph 集群上创建数据存储。数据存储位于 Ceph 块镜像（RBD）上，可以在机器之间移动，其上的分叉与本地数据存储上的一样快。
 
 ```bash
 rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image datastore-server1 --size 100G
@@ -46,7 +46,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image da
 
 | 选项 | 描述 |
 |--------|-------------|
-| `--backend <type>` | `local`（由文件支撑，留在机器上）或 `rbd`（Ceph，可在机器之间移动） |
+| `--backend <type>` | `local`（位于机器自身的磁盘上，留在机器上）或 `rbd`（Ceph，可在机器之间移动） |
 | `--pool <name>` | Ceph 存储池，默认为 `rbd` |
 | `--image <name>` | RBD 镜像名称，默认为数据存储名称 |
 | `--cluster <name>` | 把数据存储绑定到 Kubernetes 集群；之后它只保存 Kubernetes 仓库 |

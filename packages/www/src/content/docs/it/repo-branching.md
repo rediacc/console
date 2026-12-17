@@ -1,6 +1,6 @@
 ---
 title: "Branching in stile Git"
-description: "Tratta i fork copy-on-write come commit Git: congela un fork in un commit immutabile, assegna nomi ai branch, esegui il checkout dei commit in fork scrivibili e percorri la cronologia."
+description: "Tratta i fork come commit Git: congela un fork in un commit immutabile, assegna nomi ai branch, esegui il checkout dei commit in fork scrivibili e percorri la cronologia."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 41
 language: it
-sourceHash: "86a575ff11f050a7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "d2c791b3a7fdba66"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Branching in stile Git
 
-Rediacc trasforma i fork copy-on-write in una cronologia in stile Git. Un **commit** è un fork congelato e stabile byte per byte che rifiuta di essere montato. Un **branch** è un nome che punta a un commit. `rdc repo checkout` riporta un commit a un fork scrivibile, e `rdc repo merge` combina due linee di cronologia.
+Rediacc trasforma i fork istantanei in una cronologia in stile Git. Un **commit** è un fork congelato e stabile byte per byte che rifiuta di essere montato. Un **branch** è un nome che punta a un commit. `rdc repo checkout` riporta un commit a un fork scrivibile, e `rdc repo merge` combina due linee di cronologia.
 
 La macchina conserva i commit. La configurazione locale della CLI conserva i nomi dei branch, `HEAD` e il reflog, la stessa separazione che Git fa tra oggetti e riferimenti.
 

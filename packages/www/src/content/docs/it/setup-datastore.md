@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 3.1
 language: it
-sourceHash: "75374d867d8fc5a4"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "8b5c69a747065ee2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Datastore
 
-Un datastore è il pool di storage di una macchina che contiene le immagini dei repository. `rdc machine setup` crea per impostazione predefinita un datastore locale: un filesystem BTRFS basato su file sul disco del server. Questo backend si adatta a quasi ogni distribuzione su una sola macchina e non richiede nulla oltre al server.
+Un datastore è il pool di storage di una macchina che contiene i suoi repository cifrati. `rdc machine setup` crea per impostazione predefinita un datastore locale, sul disco del server stesso. Questo backend si adatta a quasi ogni distribuzione su una sola macchina e non richiede nulla oltre al server.
 
 ## Dimensionare il datastore
 
@@ -38,7 +38,7 @@ Ogni volume di repository dentro il datastore si ingrandisce a parte con `rdc re
 
 ## Usare Ceph per lo storage condiviso
 
-Per uno storage condiviso o scalabile in orizzontale, crea invece il datastore su un cluster Ceph esterno. Il datastore risiede su un'immagine RBD con BTRFS sopra, e i fork usano cloni copy-on-write RBD invece dei reflink BTRFS.
+Per uno storage condiviso o scalabile in orizzontale, crea invece il datastore su un cluster Ceph esterno. Il datastore risiede su un'immagine a blocchi Ceph (RBD), può spostarsi tra macchine, e i fork al suo interno sono veloci quanto su un datastore locale.
 
 ```bash
 rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image datastore-server1 --size 100G

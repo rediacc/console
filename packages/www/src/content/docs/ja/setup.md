@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: ja
-sourceHash: "e48efb31c3dc2ea7"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "cf6f7b06bc6e5393"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # マシンのセットアップ
@@ -24,7 +24,7 @@ configは、SSHの設定、マシン、リポジトリのマッピングを保�
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-`--renet-path <path>`は、リモートマシン上のrenetバイナリの場所を上書きします。後でキーを切り替えるには、`rdc config ssh set --key <path>`を実行します。
+`--renet-path <path>`は、リモートマシン上のRediaccエージェントの場所を上書きします。後でキーを切り替えるには、`rdc config ssh set --key <path>`を実行します。
 
 ## マシンを追加する
 
@@ -46,7 +46,7 @@ rdc machine add server-1 --ip 203.0.113.50 --user deploy
 rdc machine setup server-1
 ```
 
-このコマンドは、対応するrenetバイナリ、Docker、containerd、cryptsetupをインストールし、`rediacc`システムユーザーを作成して、暗号化されたリポジトリを保持するデータストアを準備します。再実行しても安全です。
+このコマンドは、対応するRediaccエージェント、Docker、containerd、ディスク暗号化ツールをインストールし、`rediacc`システムユーザーを作成して、暗号化されたリポジトリを保持するデータストアを準備します。再実行しても安全です。
 
 | オプション | 説明 |
 |--------|-------------|

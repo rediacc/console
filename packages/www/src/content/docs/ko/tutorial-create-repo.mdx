@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 4
 language: ko
-sourceHash: "d8c2595e726d6a02"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3f5fb1e0411fa389"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -26,11 +26,11 @@ Rediacc 저장소는 서버의 하나의 암호화 파일입니다. 마운트하
 
 ![Encrypted file mounts as an isolated folder](/img/tutorials/tutorial-create-repo/slide-1.svg)
 
-디스크에는 단일 암호화 이미지입니다. 마운트되면 다음을 얻습니다:
+디스크에서는 자체 키로 암호화되어 있습니다. 마운트되면 다음을 얻습니다:
 
 - 전용 Docker 데몬 (호스트의 것과 분리됨)
 - 암호화된 볼륨 내의 애플리케이션 데이터
-- 박스의 다른 어떤 것과도 충돌하지 않는 루프백 IP
+- 박스의 다른 어떤 것과도 충돌하지 않는 자체 IP 주소
 
 저장소는 이동할 수 있습니다. 머신 간에 복사하거나, 백업하거나, 포크할 수 있습니다(포크는 거의 즉각적이며 일정 시간이 걸립니다. 100 GB 저장소도 1 GB 저장소만큼 빠르게 포크됩니다). 각 저장소는 동일한 서버의 다른 모든 저장소와 격리됩니다. 그 격리가 전부입니다.
 

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: it
-sourceHash: "a02f38a2317760af"
-sourceCommit: "3b97225a890d96ad40b834abf78cb3763cdd1081"
+sourceHash: "6c3781a985d93570"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Questa scheda raccoglie ciò che un'entità finanziaria soggetta al [Regolamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) di norma riporta nel proprio registro delle informazioni su un fornitore terzo di servizi TIC (Regolamento di esecuzione (UE) 2024/2956, modelli B_02.02, B_05.01 e B_05.02). Descrive ciò che Rediacc offre oggi. Le funzionalità pianificate e non ancora rilasciate sono indicate come tali. La classificazione del servizio, la valutazione di criticità e il registro stesso restano in capo all'entità finanziaria. Per la corrispondenza normativa, vedi [NIS2 e DORA](/it/docs/legal-nis2-dora).
@@ -33,7 +33,7 @@ Questa scheda raccoglie ciò che un'entità finanziaria soggetta al [Regolamento
 | Servizio | Che cos'è | Tipo di servizio nel registro |
 |---|---|---|
 | Servizio account in hosting | Il portale account e l'API su `<region>.rediacc.cloud`: accesso, organizzazioni, abbonamenti, emissione delle licenze, archiviazione cifrata della configurazione, archiviazione dei backup in hosting e registri degli incidenti. | S19, servizio in hosting |
-| Software on-premise | La CLI `rdc` e il componente `renet` per le macchine, eseguiti dall'entità finanziaria sulle proprie macchine. Sulle stesse macchine restano i dati dei repository. | S13 (licenza software) con S03 (gestione e supporto di progetti TIC) quando si acquista il supporto |
+| Software on-premise | La CLI `rdc` e l'agente Rediacc sul server, eseguiti dall'entità finanziaria sulle proprie macchine. Sulle stesse macchine restano i dati dei repository. | S13 (licenza software) con S03 (gestione e supporto di progetti TIC) quando si acquista il supporto |
 
 Le righe pertinenti dipendono da ciò che l'entità finanziaria utilizza. Le tipologie di registro sono una corrispondenza suggerita. La scelta definitiva spetta all'entità, secondo le proprie regole di registro.
 

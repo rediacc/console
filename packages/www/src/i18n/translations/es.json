@@ -12072,7 +12072,7 @@
         "forkGitlab": "Copiar gitlab para una prueba de actualización",
         "move": "Mover files a {targetCity}",
         "cve": "Vulnerabilidades conocidas y explotadas en Fráncfort",
-        "backupNow": "Copia de seguridad de shop ahora",
+        "backupNow": "Hacer ahora una copia de seguridad de shop",
         "moveShop": "Mover shop a {targetCity}",
         "debugCopy": "Depurar un error en una copia de app",
         "deleteLoadtest": "Borrar la copia de pruebas de carga de shop",
@@ -12159,35 +12159,35 @@
       "question": {
         "asks": "Pregunta antes de cambiar nada",
         "status": "Lee la copia más reciente de cada repositorio",
-        "snapshot": "Copia el correo, solo las celdas modificadas",
+        "snapshot": "Copia files, solo las celdas modificadas",
         "verify": "Relee las instantáneas para verificarlas",
         "moveSnap": "Punto de restauración guardado antes del traslado",
-        "moving": "Copia los datos mientras el correo sigue funcionando",
+        "moving": "Copia los datos mientras files sigue funcionando",
         "checkTarget": "Comprueba la máquina de destino, no traslada nada",
         "restoreTest": "La restauración de prueba demuestra la copia"
       },
       "osUpdate": {
-        "copy": "Actualizaciones probadas en una copia del correo",
-        "asks": "Pregunta cómo las recibe el correo en producción",
-        "snapshot": "Copia guardada antes de que cambie el correo en producción",
-        "dataLoss": "Vuelve a preguntar antes de perder correo",
+        "copy": "Actualizaciones probadas en una copia de website",
+        "asks": "Pregunta cómo las recibe website",
+        "snapshot": "Copia guardada antes de que cambie website",
+        "dataLoss": "Vuelve a preguntar antes de perder cambios",
         "waiting": "Esperando tu passkey",
         "signs": "La passkey firma exactamente un comando",
-        "updated": "Correo en producción actualizado, todos los mensajes conservados",
+        "updated": "website en producción ejecuta los paquetes actualizados",
         "swapped": "La copia probada ya está en producción",
-        "deleted": "Copia eliminada, el correo en producción sin cambios",
-        "liveChecked": "Correo en producción comprobado: sano"
+        "deleted": "Copia eliminada, website en producción sin cambios",
+        "liveChecked": "website en producción comprobado: sano"
       },
       "backupCheck": {
         "status": "Lee la copia más reciente de cada repositorio",
-        "snapshot": "Copia el correo, solo las celdas modificadas",
+        "snapshot": "Copia files, solo las celdas modificadas",
         "verify": "Relee las instantáneas para verificarlas"
       },
       "moveCheck": {
         "target": "Primero comprueba la máquina de destino",
         "waiting": "El traslado espera tu passkey",
         "signs": "La passkey firma exactamente un comando",
-        "moving": "Copia los datos mientras el correo sigue funcionando"
+        "moving": "Copia los datos mientras files sigue funcionando"
       }
     },
     "passkey": {

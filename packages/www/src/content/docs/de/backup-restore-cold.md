@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: de
-sourceHash: "5f1a4fc233271bc5"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "d92f7e2248e8f55a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Cold-Snapshots
@@ -27,10 +27,10 @@ Für jedes ausgewählte Repository:
 1. Seine Container über den Rediaccfile-Hook `down()` stoppen.
 2. Das Repository auf die Platte schreiben.
 3. Bestätigen, dass die Container gestoppt sind.
-4. Einen Copy-on-Write-Reflink des Images anlegen.
+4. Eine sofortige Kopie des Repositorys zu diesem Zeitpunkt anlegen.
 5. Die Container wieder starten.
 
-Der Upload beginnt erst, wenn jedes Repository wieder läuft. Der Ausfall besteht aus Stoppen und Starten und wächst nicht mit der Größe des Repositorys, denn ein Reflink betrifft nur Metadaten. Ein Repository ohne laufende Container wird ohne Ausfall gesnapshottet.
+Der Upload beginnt erst, wenn jedes Repository wieder läuft. Der Ausfall besteht aus Stoppen und Starten und wächst nicht mit der Größe des Repositorys, denn die Kopie dauert unabhängig von der Größe gleich lang, nur einen Augenblick. Ein Repository ohne laufende Container wird ohne Ausfall gesnapshottet.
 
 Typisches Stoppen und Starten pro Repository: 5-15 s bei einem kleinen, 20-45 s bei einer Web-App mit Cache, 60-120 s bei einer Datenbank mit Queues und Mail. Repositories starten gleichzeitig neu, die Laufzeit des Laufs hängt daher vom Host ab.
 

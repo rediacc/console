@@ -1,6 +1,6 @@
 ---
 title: "Règles de réseau"
-description: "Adresses de loopback, noms de services, routes, redirection de ports et stockage dans un dépôt Rediacc."
+description: "Adresses des services, noms de services, routes, redirection de ports et stockage dans un dépôt Rediacc."
 category: "Guides"
 tags:
   - containers
@@ -8,21 +8,21 @@ tags:
 subcategory: workloads
 order: 5.1
 language: fr
-sourceHash: "a5bf5037c6c87a83"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "f17323e150d05bc6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Règles de réseau
 
-Chaque dépôt a son propre daemon Docker et son propre bloc d'adresses de loopback, et chaque service en obtient une. Ces règles décrivent comment les services se trouvent entre eux, comment le trafic les atteint de l'extérieur, et où vivent leurs données.
+Chaque dépôt a son propre daemon Docker et sa propre plage d'adresses privée, et chaque service en obtient une. Ces règles décrivent comment les services se trouvent entre eux, comment le trafic les atteint de l'extérieur, et où vivent leurs données.
 
 ## Adresses et isolation
 
-- **Une adresse par service.** Les services se lient à `0.0.0.0` ou `localhost`, et le noyau redirige la liaison vers l'adresse propre du service. Se lier à `${SERVICE_IP}` fonctionne toujours mais n'est pas obligatoire.
+- **Une adresse par service.** Les services se lient à `0.0.0.0` ou `localhost`, et chacun se retrouve quand même sur sa propre adresse. Se lier à `${SERVICE_IP}` fonctionne toujours mais n'est pas obligatoire.
 - **Les contrôles de santé** peuvent utiliser `localhost` ou `${SERVICE_IP}`.
 - **Les conflits de ports entre dépôts ne peuvent pas se produire.**
-- **Les dépôts ne peuvent pas se joindre.** Le noyau bloque les connexions vers des adresses hors de la plage propre au dépôt. La seule exception est un fork, dont les connexions vers la plage de son parent sont redirigées vers les services propres du fork : il lit donc sa propre copie des données et jamais celle du parent.
-- **Un simple `docker run` n'a aucun réseau.** Le daemon du dépôt désactive le réseau en pont : un conteneur démarré à la main n'a donc que le loopback. Utilisez `renet compose`, ou passez `--network host` à un conteneur ponctuel.
+- **Les dépôts ne peuvent pas se joindre.** Les connexions vers des adresses hors de la plage propre au dépôt sont bloquées. Un fork est aussi pris en charge : ses connexions vers les adresses de son parent atteignent les services propres du fork, il lit donc sa propre copie des données et jamais celle du parent.
+- **Un simple `docker run` n'a aucun réseau.** Le daemon du dépôt désactive le réseau en pont : un conteneur démarré à la main n'a donc aucun accès réseau. Utilisez `renet compose`, ou passez `--network host` à un conteneur ponctuel.
 
 ## Noms de services
 

@@ -51,14 +51,14 @@
       "browse": {
         "atNeedsCredential": "此配置中没有保存 {{name}} 的凭据，因此无法从块存储列出它的快照。",
         "completed": "已列出 {{name}}",
-        "description": "列出仓库包含的文件。默认在本地以只读方式遍历仓库镜像，不需要账户服务器，也不需要网络。加密仓库必须先挂载，或先部署其密钥文件才能打开；browse 会给出提示，而不是返回空列表。指定 --at <时间|快照> 时，改为列出块存储快照所保存的文件列表，无需恢复。",
+        "description": "列出仓库包含的文件。默认在本地以只读方式遍历仓库镜像，不需要账户服务器，也不需要网络。加密仓库必须先挂载，或先部署其密钥文件才能打开；browse 会给出提示，而不是返回空列表。指定 --at <time|snapshot> 时，改为列出随备份快照保存的文件列表，无需恢复。",
         "descriptionShort": "列出仓库的文件，使用 --at 时列出已保存快照的文件",
         "empty": "{{name}} 不包含任何文件。",
         "failed": "无法列出 {{name}}",
         "fromNeedsAt": "--from 指定读取快照的备份存储，因此需要同时使用 --at。",
         "liveMountListing": "快照 {{snapshot}} 的文件列表是在其创建前后从实时挂载中读取的，因此可能与存储的镜像略有差异。恢复操作会原样还原存储的镜像。",
         "noListing": "{{name}} 的快照 {{snapshot}} 没有已保存的文件列表，因此无法浏览。请先恢复它再查看文件。",
-        "optionAt": "列出在此时间或之前创建的快照，或指定快照 ID（读取块存储）",
+        "optionAt": "列出在此时间或之前创建的快照，或指定快照 ID（读取备份存储）",
         "optionFrom": "配合 --at 使用，从此备份存储而非排名最高的存储读取快照",
         "optionDepth": "将遍历深度限制为 N 层（0 表示不限）",
         "optionLimit": "返回的最大条目数（0 表示不限）",
@@ -115,7 +115,7 @@
         "failed": "{{name}} 恢复失败",
         "optionAnyStream": "与 --at 一起使用时，也会考虑其他机器和该谱系的分叉写入的快照（默认：仅限源机器上的此仓库）",
         "optionAs": "恢复后仓库的名称（默认使用产物名称）",
-        "optionAt": "恢复到某个时间点：快照 ID 或 RFC3339 时间（分块存储恢复）",
+        "optionAt": "恢复到某个时间点：快照 ID 或 RFC3339 时间（从备份存储恢复）",
         "optionDatastore": "恢复到此命名数据存储中（由其挂接的机器承载）",
         "optionFrom": "从此备份存储读取快照（默认：持有最新已验证快照的存储；存储出错时改用下一个）",
         "noSeedNeedsSnapshot": "--no-seed 适用于从块存储快照恢复，而此仓库没有快照。",
@@ -123,7 +123,7 @@
         "storeFallback": "备份存储 {{failed}} 无法完成此次恢复，正在尝试 {{next}}。",
         "storeRankingUnreadable": "无法读取哪个备份存储持有最新快照（{{reason}}），将读取主存储。",
         "storeServed": "已从备份存储 {{store}} 读取。",
-        "optionNoSeed": "从存储中获取每个数据块，而不是复用本地锚点或仓库镜像（可证明存储可读）",
+        "optionNoSeed": "从备份存储获取全部数据，而不是复用机器上已有的数据（可证明存储可读）",
         "optionUp": "传输完成后部署恢复的仓库",
         "placementExclusive": "只能传入一个放置标志：--machine 或 --datastore。",
         "placementRequired": "请指明恢复位置：--machine <m>（Docker）或 --datastore <d>（命名数据存储）。",
@@ -157,7 +157,7 @@
         "pathNoListingNoPositions": "{{name}} 的快照 {{snapshot}} 的列表不含文件位置（它早于路径恢复功能）。请重新创建快照，或先用 rdc backup restore --at 恢复整个仓库再复制该路径。",
         "snapshotIndexUnreadable": "无法读取 {{name}} 的快照索引（{{reason}}），因此将从机器上拉取制品进行恢复。如需从块存储恢复快照，请传入 --at。",
         "optionAllowUnopenable": "即使仓库口令无法打开镜像也照常放置(口令更改之前的快照)",
-        "optionSalvage": "跳过丢失或损坏的数据块继续,其单元保留为空洞(需要 --as)",
+        "optionSalvage": "遇到丢失或损坏的备份数据时继续，受影响的范围保留为空（需要 --as）",
         "passphraseNotChecked": "恢复的镜像未经试打开,可能无法解锁:{{reason}}",
         "passphraseOpened": "恢复的镜像可以用仓库口令打开。",
         "passphraseRefusedPlaced": "仓库口令未能打开恢复的镜像:{{reason}}",
@@ -224,8 +224,8 @@
         "optionRepo": "仅备份此仓库(名称或名称:标签)"
       },
       "schedule": {
-        "descriptionShort": "将备份计划 (systemd 定时器) 部署到远程机器",
-        "description": "将备份计划部署到远程机器（systemd 定时器）",
+        "descriptionShort": "将备份计划部署到远程机器",
+        "description": "将备份计划部署到远程机器",
         "optionDryRun": "预览生成的单元而不部署",
         "optionForce": "即使当前有备份正在运行也继续执行（新单元在下次定时器触发时生效；正在运行的调用保留其旧单元）",
         "optionResetFailed": "部署成功后清除已修改服务的 failed 状态（默认关闭，保留故障信号）",
@@ -233,18 +233,18 @@
         "success": "已将备份计划部署到 {{machine}}"
       },
       "snapshot": {
-        "descriptionShort": "上传块存储快照: 先上传完整清单，之后只上传有变化的单元",
+        "descriptionShort": "上传备份快照：首次上传全部内容，之后只上传有变化的部分",
         "bwlimitInvalid": "--bwlimit 必须是 100Mbps 或 12.5M 这样的速率，当前为 \"{{value}}\"。",
         "completed": "已保存 {{name}} 的快照",
-        "description": "上传分块存储快照：首次为完整清单，之后仅为变更单元",
+        "description": "上传备份快照：首次上传全部内容，之后只上传有变化的部分",
         "failed": "{{name}} 的快照失败",
         "hashParallelismInvalid": "--hash-parallelism 必须是 0 到 16 之间的整数（0 表示每个 CPU 一个），当前为 \"{{value}}\"。",
         "optionBwlimit": "上传速率上限：可用每秒字节数、十进制单位（12.5M = 12.5 MB/s）、二进制单位（12Mi）或比特（100Mbps）。不设置则不限速",
         "optionCold": "先停止容器并冻结，重启之后再上传。用一次短暂的真实停机换来应用一致的快照；不能与 --dry-run 同时使用",
         "optionDryRun": "仅规划：不上传。报告将会移动哪些内容",
-        "optionHashParallelism": "同时计算哈希的单元数量（默认 1；0 表示每个 CPU 一个，最多 16 个）",
-        "optionParallelism": "同时上传的分块数量（默认 4）",
-        "optionReadBwlimit": "哈希计算和单元读取的速率上限：单位与 --bwlimit 相同；默认 50M，0 表示不限速",
+        "optionHashParallelism": "并行哈希计算的工作进程数（默认 1；0 表示每个 CPU 一个，最多 16 个）",
+        "optionParallelism": "并行上传的数量（默认 4）",
+        "optionReadBwlimit": "快照读取仓库时的磁盘读取上限：单位与 --bwlimit 相同；默认 50M，0 表示不限速",
         "optionReseed": "不信任本地锚点，重新上传完整清单（会重新上传所有内容并重新计入配额）",
         "parallelismInvalid": "--parallelism 必须是正整数，当前为 \"{{value}}\"。",
         "quotaRefused": "{{name}} 的快照被拒绝：存储配额已超出。请清理旧快照或提高配额",
@@ -261,7 +261,7 @@
         "cpuLimit": "CPU 限制：占全部核心的 {{percent}}%（CPUQuota={{quota}}）",
         "cpuLimitUnenforced": "CPU 限制：已请求 {{percent}}%，但在此机器上未生效",
         "identityChanged": "{{name}} 不是此仓库备份所用的镜像。如果更改是有意的,请加上 --accept-identity-change 重新运行。",
-        "optionAcceptIdentityChange": "当镜像的 LUKS 标识变化或镜像缩小时,将其作为新基线;上传完整快照"
+        "optionAcceptIdentityChange": "当镜像的加密标识发生变化或镜像缩小时，将其作为新基线；上传完整快照"
       },
       "status": {
         "descriptionShort": "显示远程机器上的备份状态和定时器状态",
@@ -311,7 +311,7 @@
           },
           "optionBwlimit": "上传带宽限制，单位为字节/秒，可加 K/M/G 后缀（例如 \"6M\"、\"500K\"）",
           "optionCron": "Cron 调度（例如 \"0 * * * *\" 表示每小时）",
-          "optionDestination": "策略内的目标名称。会创建一个 Rediacc 分块存储目标",
+          "optionDestination": "策略内的目标名称。会创建一个 Rediacc 备份存储目标",
           "optionTarget": "目标写入的已注册存储库 ID(默认值:home)。与 --destination 配合使用",
           "optionReplicateFrom": "将目标设为副本：账户服务器会把此存储库复制到该目标的目标存储库，因此机器不会向其上传任何内容。与 --destination 和 --target 配合使用",
           "replicateFromNeedsDestination": "--replicate-from 指定单个目标的来源；请添加 --destination <name>。",
@@ -368,8 +368,8 @@
       },
       "reconcile": {
         "checkSkipped": "已跳过的谱系未检查：{{lineages}}",
-        "descriptionShort": "将仓库的已存字节账本重置为存储实际持有的量 (绝不删除任何块)",
-        "description": "将仓库的已存储字节台账重置为存储中的实际内容(绝不删除任何数据块)",
+        "descriptionShort": "将仓库的已存储字节台账重置为存储中的实际内容（绝不删除备份数据）",
+        "description": "将仓库的已存储字节台账重置为存储中的实际内容（绝不删除备份数据）",
         "argRepoRef": "要核对的仓库(默认:令牌范围内的所有仓库)",
         "optionDryRun": "只显示数据,不修改台账",
         "optionCheck": "试运行;台账与存储不一致时以退出码 1 结束",
@@ -408,12 +408,12 @@
         "throttled": "等待中的存储超过 {{cap}} 的变化上限:快于每小时一次的备份流会被拒绝,直到存储腾空。"
       },
       "verify": {
-        "descriptionShort": "对照块存储验证仓库的备份锚点",
+        "descriptionShort": "对照备份存储验证仓库的备份锚点",
         "completed": "已验证 {{name}} 的备份",
-        "description": "对照分块存储验证仓库的备份锚点",
+        "description": "对照备份存储验证仓库的备份锚点",
         "failed": "{{name}} 的备份验证失败",
-        "optionDeep": "对每个已记录的单元重新计算哈希（完整验证），而不是抽样检查",
-        "optionStore": "让服务器对此仓库已存储的每个块重新计算哈希，并指出缺失或损坏的块",
+        "optionDeep": "对所有已记录的数据重新计算哈希（完整验证），而不是抽样检查",
+        "optionStore": "让服务器对此仓库已存储的全部数据重新计算哈希，并指出任何缺失或损坏的部分",
         "starting": "正在验证 {{name}} 的备份（{{level}}）...",
         "storeEmpty": "存储中没有 {{name}} 的任何块，因此未验证任何内容。",
         "deepStoreExclusive": "--deep 检查机器上的副本,--store 检查已存储的数据块;请分成两条命令运行。",
@@ -471,7 +471,7 @@
         "storeOfflineNote": "该副本已加密，无法在此操作系统上打开；可用 'rdc backup upload' 发送到 Linux 机器。"
       },
       "upload": {
-        "description": "将 'rdc backup download' 生成的本地仓库镜像发送到机器，并注册为新仓库。传输中断后可续传，机器会在放置镜像之前校验 sha256 和 LUKS 头。",
+        "description": "将 'rdc backup download' 生成的本地仓库镜像发送到机器，并注册为新仓库。传输中断后可续传，机器会在放置镜像之前校验 sha256，并确认该文件是加密的仓库镜像。",
         "descriptionShort": "将已下载的仓库镜像发送到机器",
         "argImage": "本地镜像文件（<name>.<tag>.img），其旁边需有 .state.json",
         "optionTo": "接收镜像的机器",
@@ -486,7 +486,7 @@
         "done": "已将 {{name}} 作为 {{guid}} 上传到 {{machine}}"
       },
       "purge": {
-        "description": "一次性从分块存储中删除仓库所有已存储的备份快照,仓库本身保留。",
+        "description": "一次性从备份存储中删除仓库所有已存储的备份快照。仓库本身保留。",
         "descriptionShort": "删除仓库中存储的所有备份快照",
         "notFound": "此配置中没有仓库“{{name}}”。",
         "forkRefused": "“{{name}}”是一个 fork,与其父仓库共用备份谱系,因此清除会连父仓库的备份一起删除。请改为指定父仓库。",
@@ -519,8 +519,8 @@
       },
       "repair": {
         "affected": "引用这些数据块的快照:{{snapshots}}",
-        "descriptionShort": "从本机的锚点重新上传存储丢失或持有有误的块",
-        "description": "从本机的锚点重新上传存储丢失或有误的数据块",
+        "descriptionShort": "从本机的副本重新上传存储丢失或有误的备份数据",
+        "description": "从本机的副本重新上传存储丢失或有误的备份数据",
         "dryRunDamage": "发现 {{count}} 个损坏的数据块;试运行未更改任何内容。",
         "optionDryRun": "报告将被删除并重新上传的内容;不做任何更改"
       },
@@ -534,7 +534,7 @@
         }
       },
       "churn": {
-        "description": "测量仓库镜像在两次运行之间变化了多少,按单元大小预测上传量并给出推荐。运行期间机器上会保留一个 reflink 基线,结束时一定会删除。",
+        "description": "测量仓库镜像在两次运行之间变化了多少，按单元大小预测上传量并给出推荐。运行期间机器上会保留一个临时基线，结束时一定会删除。",
         "descriptionShort": "测量仓库变化量并推荐单元大小",
         "optionSamples": "要采集的测量样本数(默认 3)",
         "optionInterval": "探测之间的等待时间,例如 10m(默认 10m)",
@@ -606,7 +606,7 @@
           "declareOnly": "围绕现有控制节点声明一个集群。"
         },
         "netBaseOption": "KVM：网络前缀，即前三段（例如 192.168.112）",
-        "netNameOption": "KVM：此集群的 libvirt 网络（例如 renet12）",
+        "netNameOption": "KVM：此集群的 libvirt 网络（例如 lab-net12）",
         "netOffsetOption": "KVM：派生地址时加到每个 VM id 上的偏移量",
         "poolOption": "节点池规格 名称:角色:数量[:大小]（角色：ceph|k8s-server|k8s-agent|hyperconverged）",
         "primitiveOption": "网络基元（例如 vlan、vpc、network）",
@@ -628,7 +628,7 @@
         "forceOption": "节点已失效时跳过清空步骤"
       },
       "fork": {
-        "description": "将整个集群（包括其仓库的数据）克隆到一个新集群：协调对集群镜像和 PV 镜像的写时复制，然后重写节点身份，使 fork 能在新地址上启动。父集群保持运行。",
+        "description": "将整个集群（包括其仓库的数据）克隆到一个新集群。fork 的节点会获得新的身份，因此会在新地址上启动。父集群保持运行。",
         "descriptionShort": "克隆整个集群（含数据）",
         "examples": {
           "andStart": "fork 一个集群并立即启动它。",
@@ -637,7 +637,7 @@
         "tagOption": "fork 标签",
         "toOption": "承载 fork 的目标集群（其控制节点和 agent 节点）；集群不能 fork 到自身的机器上，因为两个 k3s 无法共享同一个主机网络命名空间",
         "upOption": "在 fork 启动后拉起其中的仓库，并以集群健康状况作为门禁检查",
-        "writesOption": "fork 的写入方式：local（临时性 dm-COW 覆盖层，不占用 Ceph 空间） | ceph（持久克隆）。默认 local"
+        "writesOption": "fork 的写入方式：local（临时写入，不占用 Ceph 空间） | ceph（持久克隆）。默认 local"
       },
       "join": {
         "clusterOption": "要加入的目标集群",
@@ -912,7 +912,7 @@
         "archivesOnlyOption": "限制为过期归档清除。跳过证书缓存和交叉引用清理。与 --certs-only 和 --refs-only 互斥。",
         "certsOnlyOption": "限制为 ACME 证书缓存桶。跳过归档清除和交叉引用清理。与 --archives-only 和 --refs-only 互斥。",
         "completed": "已从本地配置中清理 {{count}} 个过时条目。",
-        "description": "从 ~/.config/rediacc/<config>.json 中的本地配置文件中移除无用内容。清理三类内容，全部为纯本地操作（无 SSH/renet 调用）：（1）锚点 GUID/仓库/机器不再存在于活动配置中的 ACME 证书缓存条目；（2）宽限期已过期的归档仓库（默认 7 天，参见 defaults.pruneGraceDays）；（3）悬空的交叉引用（machine→strategy、strategy→repo）。在用资源、凭据、存储令牌和 known-hosts 永远不会被触及。默认行为是应用更改；使用 --dry-run 仅预览。",
+        "description": "从 ~/.config/rediacc/<config>.json 中的本地配置文件中移除无用内容。清理三类内容，全部为纯本地操作（不调用 SSH 或服务器）：（1）锚点 GUID/仓库/机器不再存在于活动配置中的 ACME 证书缓存条目；（2）宽限期已过期的归档仓库（默认 7 天，参见 defaults.pruneGraceDays）；（3）悬空的交叉引用（machine→strategy、strategy→repo）。在用资源、凭据、存储令牌和 known-hosts 永远不会被触及。默认行为是应用更改；使用 --dry-run 仅预览。",
         "descriptionShort": "清理本地配置文件中的过时残留",
         "droppedRefs": "{{count}} 个悬空交叉引用{{verb}}移除：",
         "droppedStateRepos": "{{count}} 条孤立状态记录（无匹配的仓库条目）{{verb}}丢弃：",
@@ -1052,7 +1052,7 @@
     },
     "credits": {
       "bundledTitle": "运行时及打包依赖项：",
-      "description": "打印随 rdc 一起分发的第三方组件：renet 内嵌并传递的二进制文件（CRIU、rsync）、内嵌的 Node.js 运行时，以及打包的 npm 依赖项。显示版本号、SPDX 许可证标识符，以及 GPL 合规所需的精确版本源码归档 URL。使用 --licenses 打印随发行版打包的完整 THIRD_PARTY_LICENSES 文本。",
+      "description": "打印随 rdc 一起分发的第三方组件：Rediacc 服务器代理内嵌并传递的二进制文件（CRIU、rsync）、内嵌的 Node.js 运行时，以及打包的 npm 依赖项。显示版本号、SPDX 许可证标识符，以及 GPL 合规所需的精确版本源码归档 URL。使用 --licenses 打印随发行版打包的完整 THIRD_PARTY_LICENSES 文本。",
       "descriptionShort": "显示第三方归属信息和许可证合规信息",
       "embeddedTitle": "内嵌二进制文件（由 renet 传递）：",
       "gplHeader": "GPL 源码可获取性：",
@@ -1062,7 +1062,7 @@
     "datastore": {
       "attach": {
         "attached": "数据存储 \"{{ref}}\" 已挂接到 {{machine}}。",
-        "cowSizeOption": "--writes local 时使用的覆盖层大小",
+        "cowSizeOption": "使用 --writes local 时为临时写入预留的空间",
         "csiWorkerEnabled": "已在 {{machine}} 上为 \"{{ref}}\" 启用 CSI。",
         "csiWorkerLookupFailed": "无法查询数据存储 \"{{ref}}\" 所属的集群 ({{error}})，因此挂接到 {{machine}} 将继续进行，但不会启用 CSI。在 CSI 启用之前，{{machine}} 上的动态 PVC 会一直处于 Pending 状态。",
         "csiWorkerPending": "数据存储 \"{{ref}}\" 仍在挂接到 {{machine}}，因此尚未为其启用 CSI。rdc job wait 会等待挂接完成；在 CSI 启用之前，{{machine}} 上的动态 PVC 会一直处于 Pending 状态。",
@@ -1108,18 +1108,18 @@
       "detach": {
         "aborted": "未丢弃任何内容。",
         "confirmDiscard": "丢弃 fork \"{{ref}}\" 及写入其中的所有内容？",
-        "description": "将数据存储从其所在机器分离。其中的仓库会先停止。以 --writes local 方式挂接的 fork 没有地方回写其覆盖层，因此分离时会丢弃该覆盖层，需要 --discard。",
+        "description": "将数据存储从其所在机器分离。其中的仓库会先停止。以 --writes local 方式挂接的 fork 只在挂接期间保留其写入，因此分离时会丢弃这些写入，需要 --discard。",
         "descriptionShort": "将数据存储从其所在机器分离",
         "detached": "数据存储 \"{{ref}}\" 已从 {{machine}} 分离。",
         "discarded": "fork \"{{ref}}\" 已丢弃；其覆盖层已消失。",
-        "discardOption": "丢弃本地写入（local-writes）fork 及其覆盖层。数据将无法恢复。",
+        "discardOption": "丢弃本地写入（local-writes）fork 及其写入。数据将无法恢复。",
         "noop": "数据存储 \"{{ref}}\" 未挂接到任何机器。无需操作。"
       },
       "fork": {
         "attachToOption": "立即将 fork 挂接到此机器（需要 --writes）",
-        "cowSizeOption": "--writes local 时使用的覆盖层大小",
-        "description": "以写时复制方式 fork 数据存储。fork 是即时完成的，其成本不会随存储池大小增长。需要 rbd 后端：local 数据存储没有块级克隆，因此其内部的仓库需改为通过 reflink 逐个 fork（rdc repo fork）。",
-        "descriptionShort": "以写时复制方式 fork 数据存储",
+        "cowSizeOption": "使用 --writes local 时为临时写入预留的空间",
+        "description": "即时 fork 数据存储。fork 的成本不会随存储池大小增长。需要 rbd 后端：local 数据存储无法整体 fork，因此其内部的仓库需改为逐个 fork（rdc repo fork）。",
+        "descriptionShort": "即时 fork 数据存储",
         "examples": {
           "andAttach": "fork 一个数据存储并将其挂载到机器上。",
           "basic": "将数据存储 fork 到一个新标签。"
@@ -1187,8 +1187,8 @@
         "remoteSsh": "Remote-SSH 扩展",
         "opensshClient": "OpenSSH 客户端"
       },
-      "description": "诊断CLI环境和renet集成",
-      "descriptionShort": "诊断CLI环境和renet集成",
+      "description": "对 CLI 环境运行诊断检查：Node.js 版本、Rediacc 服务器代理二进制文件是否可用、配置文件是否有效、SSH 密钥状态以及网络连通性。输出带有通过/失败标识的结构化健康报告。",
+      "descriptionShort": "诊断 CLI 环境以及与服务器代理的集成",
       "hasErrors": "{{count}}个错误",
       "hasWarnings": "{{count}}个警告",
       "notConfigured": "未配置",
@@ -1247,7 +1247,7 @@
         },
         "requested": "已请求取消任务 {{jobId}}。"
       },
-      "description": "管理机器上的分离任务:列出任务、查看状态、回放或跟踪任务的事件日志、取消任务,或清理已完成的任务。分离任务在机器上通过 systemd 运行,因此不会因连接断开而中断,之后可以重新连接查看。",
+      "description": "管理机器上的分离任务：列出任务、查看状态、回放或跟踪任务的事件日志、取消任务，或清理已完成的任务。分离任务在机器上作为后台服务运行，因此不会因连接断开而中断，之后可以重新连接查看。",
       "finished": {
         "other": "任务 {{jobId}} {{state}}。{{error}}",
         "succeeded": "任务 {{jobId}} 已成功完成。"
@@ -1472,7 +1472,7 @@
           "pull": {
             "description": "从机器下载并缓存 TLS 证书",
             "descriptionShort": "从机器下载 TLS 证书并缓存",
-            "optionNoPrune": "跳过清理过期的网络 ID 证书"
+            "optionNoPrune": "跳过清理已不存在的仓库的证书"
           },
           "push": {
             "description": "将缓存的 TLS 证书上传到机器",
@@ -1526,7 +1526,7 @@
         "datastoreCompleted": "数据存储清理完成",
         "datastoreFailed": "数据存储清理失败",
         "datastorePrunedSummary": "已清理 {{count}} 个孤立的数据存储资源",
-        "description": "从机器中移除孤立的数据存储资源和过期快照",
+        "description": "从机器中移除孤立的数据存储资源和过期快照。基础运行会清理没有任何仓库使用的数据存储残留物。下面的可选标志会启用范围逐步收窄的仓库清理：--orphaned-repos 仅以本地 CLI 配置为依据，而 --prune-unknown 还会询问机器哪些仓库是 fork，因此由其他工具创建的合法 fork 即使不在本地配置中也会被保留。两种删除方式都会先执行挂载安全预检；传入 --force-delete-mounted 可跳过该检查。",
         "descriptionShort": "清理孤立资源和过期快照",
         "dryRunHint": "将移除 {{count}} 个资源。不带 --dry-run 重新运行以移除它们。",
         "dryRunOption": "显示将被移除的内容，但不做实际更改",
@@ -1534,10 +1534,10 @@
         "noReposFound": "在机器上未找到仓库",
         "noUnknownRepos": "未找到未知仓库，每个机器仓库要么在本地配置中，要么有 renet 镜像",
         "orphanedReposCompleted": "已清理 {{count}} 个孤立仓库",
-        "orphanedReposOption": "删除机器上所有不在本地 CLI 配置中的仓库镜像。这是粗粒度操作：也会移除由其他工具创建、没有本地配置条目的 fork，即使其 renet 镜像已正确将其识别为 fork。如需遵循镜像的更精细行为，请使用 --prune-unknown。",
+        "orphanedReposOption": "删除机器上所有不在本地 CLI 配置中的仓库镜像。这是粗粒度操作：也会移除由其他工具创建、没有本地配置条目的 fork，即使机器已将其记录为 fork。如需保留它们的更精细行为，请使用 --prune-unknown。",
         "orphanedReposStarting": "正在扫描 {{machine}} 上的孤立仓库...",
         "previewEmpty": "未找到孤立的数据存储资源",
-        "pruneUnknownOption": "仅删除 renet .interim/state 镜像无法分类的仓库（不在本地配置中且没有标记为 fork 的镜像）。比 --orphaned-repos 严格更窄：镜像识别时保留没有配置的 fork。镜像前的遗留孤儿和配置条目已删除的过时 grands 都属于此类别。",
+        "pruneUnknownOption": "仅删除机器无法归类的仓库（既不在本地配置中，也没有在机器上记录为 fork）。比 --orphaned-repos 严格更窄：没有配置条目的 fork，只要机器将其记录为 fork 就会被保留。遗留的孤立仓库以及配置条目已删除的过时 grand 仓库都属于此类别。",
         "startingDatastore": "正在扫描 {{machine}} 上的孤立数据存储资源...",
         "unitsCompleted": "单元清理完成",
         "unknownCompleted": "已清理 {{count}} 个未知仓库",
@@ -1551,7 +1551,7 @@
         "completed": "'{{machine}}' 上的运行时收敛已完成",
         "continueOnErrorOption": "某个仓库失败后继续执行，而不是停止整轮处理",
         "denialLine": "    已拒绝：{{service}}，{{field}}：{{message}}",
-        "description": "逐个重启仍在使用旧运行时布局的仓库守护进程，让它们切换到当前布局。上传 renet 后 CLI 会自动执行；手动运行可用于预览计划、继续失败的处理，或配合 --policy always 在 renet 二进制文件变更后重启。",
+        "description": "逐个重启仍在使用旧运行时布局的仓库守护进程，让它们切换到当前布局。CLI 更新 Rediacc 服务器代理后会自动执行此操作；手动运行可用于预览计划、继续失败的处理，或配合 --policy always 在任何服务器代理更新后重启。",
         "descriptionShort": "将过时的仓库守护进程迁移到当前运行时布局",
         "dryRunOption": "只显示计划，不重启任何内容",
         "failed": "'{{machine}}' 上的运行时收敛失败",
@@ -1560,7 +1560,7 @@
         "nothingStale": "'{{machine}}' 上的所有仓库守护进程都已使用当前运行时布局",
         "passError": "converge 处理提前停止：{{error}}",
         "planLine": "计划：{{total}} 个仓库中有 {{stale}} 个已过时（策略 {{policy}}，运行时纪元 {{epoch}}）",
-        "policyOption": "重启策略：epoch（仅布局变更时） 或 always（renet 二进制文件变更时也重启）",
+        "policyOption": "重启策略：epoch（仅布局变更时）或 always（任何服务器代理更新时也重启）",
         "repoLine": "[{{index}}/{{count}}] {{name}}（网络 {{networkId}}）：{{detail}}",
         "resume": "继续执行：{{command}}",
         "routerRefreshed": "已在 '{{machine}}' 上按当前运行时布局重启 rediacc-router",
@@ -1595,8 +1595,8 @@
       },
       "restartServices": {
         "completed": "'{{machine}}' 上的 renet 守护进程已在使用已安装的二进制文件。",
-        "description": "逐个重启仍在运行已被替换的二进制文件的 renet 守护进程，使其切换到已安装的版本；每个单元确认在新二进制文件上正常运行后，才会处理下一个。使用 --include-docker 时，还会逐个仓库重启各仓库的 rediacc-docker-N 监管进程，这会重启该仓库的容器。",
-        "descriptionShort": "用已安装的二进制文件重启 renet 守护进程",
+        "description": "逐个重启机器上仍在运行已被替换版本的 Rediacc 服务，每个服务确认已在新版本上运行后，才会处理下一个。使用 --include-docker 时，还会逐个仓库重启各仓库的 Docker 环境，这会重启该仓库的容器。",
+        "descriptionShort": "将 Rediacc 服务重启到已安装的版本",
         "includeDockerOption": "同时重启每个仓库的 rediacc-docker-N 监管进程（会重启该仓库的容器）",
         "jsonOption": "以 JSON 格式输出报告",
         "nothingStale": "'{{machine}}' 上没有运行已替换二进制文件的 renet 守护进程。",
@@ -1618,7 +1618,7 @@
         "completed": "机器 \"{{machine}}\" 设置成功",
         "datastoreOption": "远程机器上的数据存储路径",
         "datastoreSizeOption": "数据存储大小（例如：95%、100G）",
-        "description": "为仓库配置远程机器（安装 renet、配置 Docker、BTRFS 数据存储）。幂等操作。在 config machine add 之后、repo create 之前需要执行",
+        "description": "安装 Rediacc 服务器代理，并为已注册的机器做好承载仓库的准备。",
         "descriptionShort": "为仓库准备远程机器",
         "failed": "机器 \"{{machine}}\" 设置失败：{{error}}",
         "noConvergeOption": "不重启仍使用旧运行时布局的仓库守护进程（等同于 REDIACC_SKIP_RUNTIME_CONVERGE=1）",
@@ -1630,7 +1630,7 @@
         "connection": "连接",
         "containersAllHealthy": "所有容器都健康",
         "containersUnhealthyFound": "找到 {{count}} 个不健康的容器",
-        "description": "显示完整机器状态（系统、仓库、容器、服务）。只读操作：绝不更新机器上的 renet；版本不一致时会发出警告。",
+        "description": "显示机器的系统、仓库、容器和服务。只读操作：绝不更新机器上的 Rediacc 服务器代理；版本不一致时会发出警告。",
         "descriptionShort": "显示机器的完整状态",
         "examples": {
           "basic": "显示一台机器的完整状态。",
@@ -1713,7 +1713,7 @@
       },
       "enrol": {
         "descriptionShort": "登记机器：一次密码登录即可安装信任行",
-        "description": "与机器的首次接触。用密码登录一次，通过 renet 安装组织的 SSH 信任行，固定主机密钥，然后忘记密码。适用于所有者和管理员；针对其他成员的审批尚不可用。",
+        "description": "与机器的首次接触。用密码登录一次，安装组织的 SSH 信任行，固定主机密钥，然后忘记密码。适用于所有者和管理员；针对其他成员的审批尚不可用。",
         "optionUser": "首次接触的登录用户",
         "optionRole": "注册用户在组织中的角色（owner、admin 或 member）",
         "optionNoticeFile": "要安装的已签名 SSH 通知的路径",
@@ -1787,11 +1787,11 @@
       }
     },
     "preview": {
-      "description": "将此配置切换到某个拉取请求的预览：rdc 以及 rdc 所操作的每台服务器上的 renet 都会换成预览的构建，`rdc preview leave` 则切回已发布版本。请用你拿到的名称运行 `rdc preview use <name>`。",
+      "description": "将此配置切换到某个拉取请求的预览：rdc 以及 rdc 所操作的每台服务器上的 Rediacc 服务器代理都会换成预览的构建，`rdc preview leave` 则切回已发布版本。请用你拿到的名称运行 `rdc preview use <name>`。",
       "descriptionShort": "在自己的机器上测试 PR 构建，并可随时切回",
       "leave": {
-        "description": "列出运行预览 renet 的服务器，询问确认后，只切回这些服务器；然后恢复之前的 rdc,并用真实账户为在预览中创建的仓库重新授权。无法连接的服务器会保留在列表中，之后可用 --machine 完成。",
-        "descriptionShort": "切回已发布的 rdc 和 renet",
+        "description": "列出运行预览服务器代理的服务器，询问确认后，只切回这些服务器；然后恢复之前的 rdc，并用真实账户为在预览中创建的仓库重新授权。无法连接的服务器会保留在列表中，之后可用 --machine 完成。",
+        "descriptionShort": "切回已发布的 rdc 和服务器代理",
         "machine": "只切回这台服务器"
       },
       "msg": {
@@ -1826,12 +1826,12 @@
         "useDone": "已切换到预览 {{name}}（rdc v{{version}}）。"
       },
       "status": {
-        "description": "显示当前预览、其许可证到期日期、使用其 renet 的服务器以及切回的方法。",
+        "description": "显示当前预览、其许可证到期日期、使用其服务器代理的服务器以及切回的方法。",
         "descriptionShort": "显示当前预览"
       },
       "use": {
         "acceptFormatChange": "不再询问，直接接受此预览会更改磁盘数据格式的警告",
-        "description": "用预览的两个来源核对其 CLI 构建，将当前 CLI 保留为 rdc.pre-preview,安装预览的 CLI,并让此配置指向预览服务器。服务器只有在 CLI 首次为其配置时，才会获得预览的 renet。",
+        "description": "用预览的两个来源核对其 CLI 构建，将当前 CLI 保留为 rdc.pre-preview，安装预览的 CLI，并让此配置指向预览服务器。服务器只有在 CLI 首次为其配置时，才会获得预览的服务器代理。",
         "descriptionShort": "切换到预览",
         "nameArgument": "预览名称，例如 pv-amber-river-stone"
       }
@@ -1929,11 +1929,11 @@
         },
         "ownership": {
           "completed": "所有权已更新",
-          "description": "更改仓库目录所有权",
+          "description": "更改已挂载卷上仓库目录的所有者 UID（默认：标准的仓库所有者）。当容器需要特定 UID 才能访问仓库文件时使用",
           "descriptionShort": "更改仓库目录的所有权 UID",
           "failed": "所有权更新失败",
           "starting": "正在 \"{{machine}}\" 上设置 \"{{repository}}\" 的所有权...",
-          "uidOption": "所有者 UID（默认: 7111）",
+          "uidOption": "所有者 UID（默认：标准的仓库所有者）",
           "rootOwnedOption": "将位于 root 或该 UID 所有目录下的 root 所有文件交给所有者 UID，并把每一项记录到撤销清单中",
           "dryRunOption": "与 --root-owned 一起使用：列出将会变更的文件，不做任何更改",
           "undoOption": "与 --root-owned 一起使用：把撤销清单中仍归所有者 UID 所有的文件交还给 root",
@@ -1942,13 +1942,13 @@
         },
         "template": {
           "apply": {
-            "description": "将模板应用到仓库。使用内置模板名称（例如 app-postgres），或使用 --file 指定自定义 JSON 模板。Rediaccfile 生命周期：up() 启动容器（在此拉取镜像、生成配置），down() 停止容器。最小 Rediaccfile 示例：up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }。重要：Rediaccfile 必须使用 'renet compose'，'docker compose' 会被拒绝。环境变量：分为两个层级：(a) Rediaccfile shell：${SVCNAME_IP}（例如 APP_IP）、${REDIACC_WORKING_DIR}、${REDIACC_NETWORK_ID}。(b) 容器内部：renet 会自动注入 SERVICE_IP 和 REDIACC_NETWORK_ID 环境变量。eBPF 绑定重写会透明地处理 IP 隔离，因此应用可以绑定到 0.0.0.0，内核会将其重写为正确的回环 IP。健康检查可以使用 localhost。network_mode:host 会被自动注入，ports: 会被忽略。存储：${REDIACC_WORKING_DIR}/... 绑定挂载和 Docker named volume 都是安全的：Docker 的 data-root 位于加密的 LUKS 挂载内部。重启策略：重启策略是安全的，renet 会为了 CRIU 兼容性自动剥离它们，watchdog 负责恢复。Compose：请勿添加 network_mode 或 rediacc.* 标签（renet 会自动注入）。多项目：将每个子项目放在各自独立的子目录中，并各自拥有自己的 Rediaccfile；renet 会自动发现并按顺序运行它们。HTTPS 路由：(A) 自动路由（fork 友好，推荐）：请勿添加 traefik.enable。Renet 会自动生成 https://{serviceName}.{repoName}.{machineName}.{baseDomain}。非 80 端口需添加 rediacc.service_port=<port> 标签。每个 fork 都会获得唯一的域名。(B) Traefik 标签（自定义域名，非 fork 友好）：traefik.enable=true、traefik.http.routers.<n>.rule=Host(`domain`)、traefik.http.routers.<n>.entrypoints=websecure,websecure-v6、traefik.http.routers.<n>.tls.certresolver=letsencrypt、traefik.http.services.<n>.loadbalancer.server.port=<port>。TCP/UDP 请使用：rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
+            "description": "将模板应用到仓库。使用内置模板名称（例如 app-postgres），或使用 --file 指定自定义 JSON 模板。Rediaccfile 生命周期：up() 启动容器（在此拉取镜像、生成配置），down() 停止容器。最小 Rediaccfile 示例：up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }。重要：Rediaccfile 必须使用 'renet compose'，'docker compose' 会被拒绝。环境变量：分为两个层级：(a) Rediaccfile shell：${SVCNAME_IP}（例如 APP_IP）、${REDIACC_WORKING_DIR}、${REDIACC_NETWORK_ID}。(b) 容器内部：会自动注入 SERVICE_IP 和 REDIACC_NETWORK_ID 环境变量。网络隔离是自动的，因此应用可以绑定到 0.0.0.0。健康检查可以使用 localhost。Compose 的 ports: 会被忽略，请改用下面的路由标签。存储：${REDIACC_WORKING_DIR}/... 绑定挂载和 Docker named volume 都是安全的：Docker 数据位于加密仓库内部。重启策略：重启策略是安全的，它们会为了 CRIU 兼容性而被托管，Rediacc 会恢复已停止的服务。Compose：请勿添加 network_mode 或 rediacc.* 标签（它们会被自动添加）。多项目：将每个子项目放在各自独立的子目录中，并各自拥有自己的 Rediaccfile，它们会被自动发现并按顺序运行。HTTPS 路由：(A) 自动路由（fork 友好，推荐）：请勿添加 traefik.enable。Rediacc 会自动生成 https://{serviceName}.{repoName}.{machineName}.{baseDomain}。非 80 端口需添加 rediacc.service_port=<port> 标签。每个 fork 都会获得唯一的域名。(B) Traefik 标签（自定义域名，非 fork 友好）：traefik.enable=true、traefik.http.routers.<n>.rule=Host(`domain`)、traefik.http.routers.<n>.entrypoints=websecure,websecure-v6、traefik.http.routers.<n>.tls.certresolver=letsencrypt、traefik.http.services.<n>.loadbalancer.server.port=<port>。TCP/UDP 请使用：rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
             "descriptionShort": "将模板应用到仓库",
             "notFound": "模板 \"{{name}}\" 未找到。可用: {{available}}",
             "templateOption": "要应用的模板"
           },
           "completed": "已在 \"{{machine}}\" 上将模板应用到 \"{{repository}}\"。部署命令: rdc repo up {{repository}}",
-          "description": "将模板应用到仓库",
+          "description": "管理并应用部署模板（写入 docker-compose.yml、Rediaccfile 及其他文件）。Rediaccfile 必须使用 'renet compose'（而不是 'docker compose'）。重启策略是安全的（Rediacc 会恢复已停止的服务）。'renet compose' 会添加每个仓库所需的网络、CRIU 能力和 rediacc 标签。危险设置（privileged、pid:host）会被阻止。使用 'list' 查看可用的内置模板，使用 'apply' 将模板部署到仓库",
           "descriptionShort": "将模板应用到仓库（docker-compose.yml + Rediaccfile）",
           "failed": "模板应用失败",
           "fileNotFound": "未找到模板文件: {{path}}",
@@ -1963,7 +1963,7 @@
         },
         "validate": {
           "completed": "验证完成",
-          "description": "验证仓库完整性",
+          "description": "验证仓库完整性（加密卷、文件系统一致性、配置）。可在意外关机后使用，或用于确认备份是否健康",
           "descriptionShort": "验证仓库完整性",
           "failed": "验证失败",
           "starting": "正在 \"{{machine}}\" 上验证 \"{{repository}}\"..."
@@ -2025,8 +2025,8 @@
         "updated": "已从 {{machine}} 更新 ACME 证书缓存（{{count}} 个证书）"
       },
       "checkout": {
-        "description": "通过 reflink 克隆将不可变的 commit（或 branch 顶端）克隆为一个全新的可写工作 fork，并将 HEAD 指向它。近乎即时且耗时与体积无关（BTRFS reflink）。",
-        "descriptionShort": "通过 reflink 克隆将 commit/branch 检出为可写的工作 fork",
+        "description": "将不可变的 commit（或 branch 顶端）克隆为一个全新的可写工作 fork，并将 HEAD 指向它。近乎即时且耗时恒定，与仓库大小无关。",
+        "descriptionShort": "将 commit/branch 即时克隆为可写的工作 fork",
         "fromOption": "将位置参数 <commit-or-branch-ref> 解析为此工作 fork 上的分支名称",
         "tagOption": "新的可写工作 fork 的名称"
       },
@@ -2091,14 +2091,14 @@
         "confirmMachineGone": "仓库“{{repository}}”的机器“{{machine}}”已不在此配置中，因此不会改动任何机器。要归档“{{repository}}”的配置条目吗？",
         "machineGoneArchived": "已归档“{{repository}}”的配置条目：其机器“{{machine}}”已不在此配置中，因此未联系任何机器"
       },
-      "description": "在机器上部署和管理加密仓库。关键子命令：create、up（部署）、down（停止）、fork（即时 CoW 克隆）、delete、push/pull（备份）、sync（文件传输）。生命周期：repo create → repo up → repo down。有关架构、路由和环境变量的详细信息，请参阅 rdc --help 中的关键概念。",
+      "description": "在机器上部署和管理加密仓库。关键子命令：create、up（部署）、down（停止）、fork（即时克隆）、delete、push/pull（备份）、sync（文件传输）。生命周期：repo create → repo up → repo down。有关架构、路由和环境变量的详细信息，请参阅 rdc --help 中的关键概念。",
       "descriptionShort": "在机器上部署和管理加密仓库",
       "diff": {
         "baseOption": "用于比较的仓库（基准/旧侧）；默认为 <ref> 的父级",
         "conflictingFormat": "只能从 --name-only、--stat、--content 中选择一个。如需 JSON，请使用 -o json。",
         "contentNeedsPath": "--content 需要文件路径，例如: --content app/config.toml",
         "contentOption": "为单个文件显示统一文本差异（需提供文件路径）",
-        "description": "在两个写时复制（CoW）分支仓库之间进行 git 风格的文件级差异比较。报告新增、修改、删除和重命名的文件。将由位置参数 <ref> 指定的仓库（目标/新侧）与从本地配置解析出的父级，或与显式的 --base 仓库（基准/旧侧）进行比较。仅使用元数据，与大小无关：在不解密的情况下以块级别对加密的 LUKS 镜像求差，因此 1 GB 与 100 GB 仓库在相同的毫秒内完成差分。",
+        "description": "在两个 fork 仓库之间进行 git 风格的文件级差异比较。报告新增、修改、删除和重命名的文件。将由位置参数 <ref> 指定的仓库（目标/新侧）与从本地配置解析出的父级，或与显式的 --base 仓库（基准/旧侧）进行比较。速度快且与大小无关：无需解密即可比较加密仓库，因此 1 GB 与 100 GB 仓库的差分耗时大致相同。",
         "descriptionShort": "两个分支仓库之间的 git 风格文件差异 (A/M/D/R)",
         "failed": "差分失败",
         "fastOption": "信任块过滤器；跳过内容哈希确认（可能过报 \"已修改\"）",
@@ -2118,7 +2118,7 @@
         "allStarting": "正在停止 \"{{machine}}\" 上的所有仓库...",
         "checkpointOption": "停止前创建 CRIU checkpoint（保存进程内存状态，以便后续通过 'repo up' 恢复）",
         "completed": "服务已停止",
-        "description": "停止仓库的 Docker 容器（通过 renet compose 运行 Rediaccfile 的 down）。机器由引用的放置位置推导得出。不会卸载加密卷，仓库仍保持挂载状态，可通过 'repo up' 重新启动。使用 --unmount 可在停止后同时关闭 LUKS 容器（合并了已弃用的 'repo unmount'）。使用 --checkpoint 可在停止前保存 CRIU 进程状态（下次 'repo up' 会自动恢复）。使用 --all --machine <m> 可停止某台机器上的所有仓库。",
+        "description": "停止仓库的 Docker 容器（通过 renet compose 运行 Rediaccfile 的 down）。机器由引用的放置位置推导得出。不会卸载加密卷，仓库仍保持挂载状态，可通过 'repo up' 重新启动。使用 --unmount 可在停止后同时锁定加密卷（合并了已弃用的 'repo unmount'）。使用 --checkpoint 可在停止前保存 CRIU 进程状态（下次 'repo up' 会自动恢复）。使用 --all --machine <m> 可停止某台机器上的所有仓库。",
         "descriptionShort": "停止仓库的 Docker 容器",
         "examples": {
           "basic": "停止一个仓库的容器。",
@@ -2126,7 +2126,7 @@
         },
         "failed": "服务停止失败",
         "starting": "正在 \"{{machine}}\" 上停止 \"{{repository}}\" 的服务...",
-        "unmountOption": "停止后同时卸载（关闭 LUKS 容器）。在 'repo resize' 之前或需要完全保护卷时为必需操作"
+        "unmountOption": "停止后同时卸载并锁定加密卷。在 'repo resize' 之前或需要完全保护卷时为必需操作"
       },
       "exec": {
         "cmdArgument": "要运行的命令：-- 之后的所有内容会原样发送给容器，因此 CLI 标志（-c、-i、-u、--debug）必须放在 -- 之前",
@@ -2143,7 +2143,7 @@
       },
       "expand": {
         "completed": "扩展完成",
-        "description": "在线扩展已挂载的仓库（零停机）",
+        "description": "在线扩展已挂载的仓库（零停机，只增不减）。在容器持续运行的同时扩大加密卷及其文件系统。无法缩小，如需缩小请使用 'repo resize'（需要先卸载）",
         "descriptionShort": "在线扩展已挂载的仓库（零停机，仅扩大）",
         "failed": "扩展失败",
         "sizeOption": "新的仓库大小（例如 10G、100G、1T）",
@@ -2153,8 +2153,8 @@
         "alreadyExists": "仓库 \"{{name}}\" 已存在于上下文中",
         "checkpointOption": "fork 前在源上创建 CRIU checkpoint（捕获进程内存状态以便在 fork 上恢复）",
         "completed": "Fork 已创建。部署它：repo up {{repository}}。要将其复制到另一台机器：repo push {{repository}} --to <target>，然后使用 backup restore {{repository}} --as {{repository}} -m <target> --up 在目标机器上启动该产物",
-        "description": "创建仓库的 CoW（写时复制）fork。无论仓库大小如何，FORK 都近乎即时且耗时恒定：BTRFS reflink 克隆底层镜像，因此 100 GB 与 1 GB 的仓库 fork 所需时间同样只有几秒。fork 会获得全新的 GUID、networkId、IP 范围和自动路由域名（{service}-fork-{tag}.{repo}.{machine}.{baseDomain}），是完全独立的副本。支持在线 fork，父仓库可以继续运行。fork 会自动继承父仓库的加密凭据。使用 --checkpoint 可在 fork 前捕获 CRIU 进程状态，fork 会在首次 'repo up' 时自动恢复（保留内存状态）。跨机器 FORK：请先在本地 fork，再进行传输：(1) rdc repo fork <parent-ref> --tag <name>，(2) rdc repo push <fork-ref> --to <target-machine>，(3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up。警告：不要仅使用 \"repo push\" 进行 fork，它会创建一个使用相同 GUID 的原始副本（而非独立的 fork）。请务必先 fork 以获得新的身份标识。自动路由使用仓库名称，因此每个 fork 都会自动获得唯一域名。",
-        "descriptionShort": "创建仓库的 CoW 分支（新 GUID、networkId、IP 范围）",
+        "description": "创建仓库的即时 fork。无论仓库大小如何，FORK 都近乎即时且耗时恒定：100 GB 与 1 GB 的仓库 fork 所需时间同样只有几秒。fork 会获得全新的 GUID、自己的隔离网络和自己的自动路由域名（{service}-fork-{tag}.{repo}.{machine}.{baseDomain}），是完全独立的副本。支持在线 fork，父仓库可以继续运行。fork 会自动继承父仓库的加密凭据。使用 --checkpoint 可在 fork 前捕获 CRIU 进程状态，fork 会在首次 'repo up' 时自动恢复（保留内存状态）。跨机器 FORK：请先在本地 fork，再进行传输：(1) rdc repo fork <parent-ref> --tag <name>，(2) rdc repo push <fork-ref> --to <target-machine>，(3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up。警告：不要仅使用 \"repo push\" 进行 fork，它会创建一个使用相同 GUID 的原始副本（而非独立的 fork）。请务必先 fork 以获得新的身份标识。自动路由使用仓库名称，因此每个 fork 都会自动获得唯一域名。",
+        "descriptionShort": "近乎即时地 fork 仓库（新 GUID、自己的网络和域名）",
         "detachedHint": "服务正在后台启动。使用以下命令检查状态：rdc machine status {{machine}} --containers",
         "detachOption": "与 --up 搭配：容器启动后立即返回；健康检查在后台继续（适合一次性分叉）",
         "examples": {
@@ -2173,7 +2173,7 @@
         "tagReservedLatest": "repo fork: 标签 \"latest\" 保留给主 (生产) 仓库。请选择其他 --tag (例如 \"test\"、\"staging\"、\"<feature>\")",
         "upOption": "fork后挂载并启动服务（fork + mount + up 一条命令完成）",
         "readOnlyOption": "在数据的只读视图上运行分叉的容器",
-        "writableOption": "与 --read-only 一起使用：容器可经 tmpfs 覆盖层写入的路径（相对于仓库挂载点的路径，或 volume:<name>），覆盖层在分叉的守护进程停止时丢弃（可重复）",
+        "writableOption": "与 --read-only 一起使用：容器可临时写入的路径（相对于仓库挂载点的路径，或 volume:<name>）；fork 停止时这些写入会被丢弃（可重复）",
         "immutableReadOnlyConflict": "--immutable 与 --read-only 不能同时使用：不可变分叉从不挂载，因此没有可以只读运行的容器",
         "writableNeedsReadOnly": "--writable 需要同时指定 --read-only"
       },
@@ -2226,7 +2226,7 @@
       "merge": {
         "baseOption": "三方合并的共同祖先 commit GUID（与 --resolve 配合使用）。默认为源 commit 的父级或目标的当前 commit。",
         "completed": "已将 {{source}} merge 到 {{target}}",
-        "description": "将源 commit 或 fork merge 到目标工作 fork 中。实时目标绝不会被就地修改：结果会在 reflink 克隆中构建，并以原子方式换入。已挂载或正在运行的目标会被拒绝，除非使用 --force，该选项会先将其干净地静默停止。不带 --resolve 时执行整镜像的 take-theirs（目标变为源）；带 --resolve ours|theirs 时，则针对共同祖先执行逐文件的三方合并，采用各方的独有更改，并按该标志解析双方冲突。",
+        "description": "将源 commit 或 fork merge 到目标工作 fork 中。实时目标绝不会被就地修改：结果会在单独的副本中构建，并以原子方式换入。已挂载或正在运行的目标会被拒绝，除非使用 --force，该选项会先将其干净地静默停止。不带 --resolve 时执行整镜像的 take-theirs（目标变为源）；带 --resolve ours|theirs 时，则针对共同祖先执行逐文件的三方合并，采用各方的独有更改，并按该标志解析双方冲突。",
         "descriptionShort": "以生命周期安全的方式将 commit/fork merge 到工作 fork 中",
         "failed": "merge 失败",
         "forceOption": "先静默停止已挂载/正在运行的目标，然后 merge（绝不修改实时挂载）",
@@ -2332,7 +2332,7 @@
         "completed": "接管完成。主仓库现在拥有分支的数据。",
         "configSaveFailed": "将 \"{{fork}}\" 提升为 \"{{grand}}\" 的操作已在 \"{{machine}}\" 上完成，但配置未能保存：{{reason}}。请勿重新运行 promote：它会把数据换回去。没有任何数据丢失。要完成配置，请在配置文件的 repositories 中把条目 \"{{fork}}\" 重命名为 \"{{backup}}\"（若两者都存在，则删除 \"{{fork}}\"）。",
         "confirm": "确定要将 \"{{fork}}\" 接管为生产环境 \"{{grand}}\" 吗？当前生产数据将作为备份分支保留。",
-        "description": "用分支的数据替换主仓库的数据。主仓库保留其身份（GUID、networkId、域名、自动启动、备份链），但获取分支的升级数据。旧的生产数据作为备份分支保留。用途：在分支上测试升级 → 验证 → 接管到生产环境。",
+        "description": "将经过验证的 fork 以其父仓库的名称设为生产仓库。父仓库保留其身份（GUID、网络、域名、自动启动、备份链）并接收 fork 的数据；旧的生产数据会作为备份 fork 保留。用途：在 fork 上测试升级，验证后再提升。请为 fork 显式传入 <name>:<tag>；裸引用会解析为父仓库，并以 \"not a fork\" 被拒绝。promote 从不拉取数据：如需拉取，请使用 'repo push' 或 'backup restore'。",
         "descriptionShort": "用分支数据替换生产数据",
         "examples": {
           "basic": "将 fork 提升为主仓库。",
@@ -2350,7 +2350,7 @@
         "applyOption": "执行回收；不加此选项则只报告",
         "offlineOption": "停止仓库的 Docker 守护进程并隔离孤立目录（需要 --apply）",
         "allImagesOption": "同时移除没有容器使用的带标签镜像",
-        "noTrimOption": "回收后跳过 fstrim",
+        "noTrimOption": "应用后跳过将释放的空间归还给存储池",
         "offlineNeedsApply": "--offline 需要 --apply",
         "applyNeedsRef": "--apply 需要仓库引用；使用 -m 的检查属于试运行",
         "offlineNeedsYes": "--offline 会停止仓库的 Docker 守护进程；代理必须传入 -y 才能确认",
@@ -2423,7 +2423,7 @@
       },
       "refMachineConflict": "仓库引用会自行推导出所在机器。-m/--machine 仅用于面向整机的形式：repo {{verb}} --all -m <machine>。",
       "replicate": {
-        "description": "无论数据库大小如何，都能在数秒内为仓库创建 N 个读副本。先对数据存储做一次快照，然后在集群各节点间分散执行 N 次常数时间的 fork-attach（写时复制，本地写入为一次性丢弃式），并应用生成的覆盖配置：每个副本各绑定一个 PersistentVolume、一个 StatefulSet，以及两个 Service（指向主库的 {repo}-rw，覆盖所有副本的 {repo}-ro）。副本是某一时间点的静态拷贝：没有复制流，也不保证 read-your-writes；每个副本在开始对外服务前都会先执行一次崩溃恢复。可以用 'repo replicate refresh' 刷新它们。副本集是受管理的状态：用 'repo replicate status' 查看，用 'repo replicate remove' 移除。",
+        "description": "无论数据库大小如何，都能在数秒内为仓库创建 N 个读副本。先对数据存储做一次快照，然后在集群各节点间分散创建 N 个耗时恒定的 fork（本地写入会被丢弃），并应用生成的覆盖配置：每个副本各绑定一个 PersistentVolume、一个 StatefulSet，以及两个 Service（指向主库的 {repo}-rw，覆盖所有副本的 {repo}-ro）。副本是某一时间点的静态拷贝：没有复制流，也不保证 read-your-writes；每个副本在开始对外服务前都会先执行一次崩溃恢复。可以用 'repo replicate refresh' 刷新它们。副本集是受管理的状态：用 'repo replicate status' 查看，用 'repo replicate remove' 移除。",
         "descriptionShort": "基于数据存储 fork 的即时读副本",
         "headlessOption": "将 -ro Service 设为 headless：DNS 会返回每个副本 Pod 的 IP，以便在客户端驱动侧做负载均衡（长连接的数据库连接会打乱普通 Service 按连接做负载均衡的方式）",
         "imageOption": "副本运行的引擎镜像（须与主库使用相同引擎）",
@@ -2455,7 +2455,7 @@
       },
       "secret": {
         "currentOption": "先前的明文值（passwd 风格前置条件）。覆盖或删除时必填；与 --rotate-secret 互斥。传入 `-` 可从标准输入读取。",
-        "description": "管理部署时注入的每仓库密钥。仅写入：get 仅返回摘要（永不返回明文），set/unset 需要 --current 摘要匹配或 --rotate-secret。两种传递模式：env（REDIACC_SECRET_<KEY>）和 file（通过 compose `secrets:` 挂载的 tmpfs，路径为 /var/run/rediacc/net-<networkId>/secrets/<KEY>）。密钥永远不会进入加密的 LUKS 镜像；fork 不会继承任何密钥。",
+        "description": "管理部署时注入的每仓库密钥。仅写入：get 仅返回摘要（永不返回明文），set/unset 需要 --current 摘要匹配或 --rotate-secret。两种传递模式：env（REDIACC_SECRET_<KEY>）和 file（通过 compose `secrets:` 传递的内存文件）。密钥永远不会存储在仓库内部；fork 不会继承任何密钥。",
         "descriptionShort": "管理每仓库部署时密钥 (env / file)",
         "get": {
           "description": "显示密钥的 SHA-256 摘要。明文值按设计永不返回（仅写入）。可在后续的 set/unset 中使用 --current 验证一个你已知的值，或通过 `set --rotate-secret` 进行轮换。",
@@ -2471,7 +2471,7 @@
           "descriptionShort": "列出仓库密钥及其模式",
           "empty": "在 \"{{repository}}\" 上未定义密钥"
         },
-        "modeOption": "传递模式：'env'（在容器环境中可见，docker inspect）或 'file'（tmpfs 文件，永不出现在 env 中）。默认：file。",
+        "modeOption": "传递模式：'env'（在容器环境中可见，docker inspect 可查看）或 'file'（内存文件，永不出现在 env 中）。默认：file。",
         "forkOption": "此密钥的分叉策略：'none'（分叉不获得任何值，默认）、'placeholder'（分叉获得占位值）或 'test-value'（分叉获得 --test-value 的值）。",
         "testValueOption": "使用 --fork test-value 时分叉获得的值，绝不会是父仓库的值。 传入 `-` 可从 stdin 读取。",
         "rotateOption": "确认轮换；跳过 --current 前置条件（作为轮换审计）。在不验证先前值的情况下故意轮换时使用。",
@@ -2553,7 +2553,7 @@
       },
       "trim": {
         "completed": "修剪完成：已回收 {{total}}",
-        "description": "从已挂载的仓库回收数据存储池空间（在线，零停机）。通过 fstrim 将仓库内已删除的块归还给存储池。不带引用时，会修剪 -m 上所有已挂载的仓库以及数据存储本身。正在备份的仓库会跳过 fstrim，但 --docker 回收仍会执行",
+        "description": "从已挂载的仓库回收数据存储池空间（在线，零停机）。将仓库内因删除而释放的空间归还给存储池。不带引用时，会修剪 -m 上所有已挂载的仓库以及数据存储本身。正在备份的仓库会跳过存储池回收，但 --docker 回收仍会执行",
         "descriptionShort": "将仓库中的可用空间归还给存储池",
         "dockerOption": "回收 Docker 空间（已停止的容器、悬空镜像、构建缓存）；即使在备份快照处于活动状态时也会执行",
         "dockerVolumesOption": "同时清理未使用的 Docker 卷",
@@ -2594,7 +2594,7 @@
         },
         "failed": "服务启动失败",
         "grandOption": "主仓库名称 (自动解析为 GUID)",
-        "noStartOption": "挂载并准备仓库，但不运行其 up() 步骤（合并了已弃用的 'repo mount'：LUKS 解锁，以及针对集群仓库的 PV 生成）。",
+        "noStartOption": "挂载并准备仓库，但不运行其 up() 步骤（合并了已弃用的 'repo mount'：解锁加密卷，对于集群仓库还会准备其持久卷）。",
         "noWaitOption": "容器启动后立即返回；健康检查在后台继续",
         "skipCheckpointOption": "即使存在 checkpoint 数据也跳过 CRIU checkpoint 恢复（强制全新启动）",
         "starting": "正在 \"{{machine}}\" 上启动 \"{{repository}}\" 的服务...",
@@ -2782,7 +2782,7 @@
       "optionRepo": "服务器运行所在的仓库（默认：elite）",
       "install": {
         "summary": "在机器上安装账户服务器",
-        "description": "在现有机器上安装自托管账户服务器：检查机器，缺少 renet 时进行设置，按 GPU 确定机器上 AI 的规模，等待 DNS，配置 TLS，创建仓库，在机器上生成密钥，授权，启动，并创建所有者账户。每个值都有对应的标志，在终端中缺失的值会被询问。重新运行会跳过已完成的步骤。",
+        "description": "在现有机器上安装自托管账户服务器：检查机器，缺少 Rediacc 服务器代理时进行设置，按 GPU 确定机器上 AI 的规模，等待 DNS，配置 TLS，创建仓库，在机器上生成密钥，授权，启动，并创建所有者账户。每个值都有对应的标志，在终端中缺失的值会被询问。重新运行会跳过已完成的步骤。",
         "machineArgument": "要安装的已配置机器（或使用 --ip 和 --user 注册一台）",
         "optionIp": "要先注册的现有服务器或 LAN 设备的地址",
         "optionUser": "该机器上的 SSH 用户",
@@ -2813,7 +2813,7 @@
         "optionBwsProject": "同时将生成的密钥复制到此 Bitwarden Secrets Manager 项目；不指定则密钥不会离开机器",
         "optionRotate": "配合 --bws-project，替换值不同的已存储项，而不是拒绝",
         "optionYes": "不询问任何内容：采用默认值，缺失的值直接拒绝",
-        "help": "步骤，按顺序（每一步都会被记录，重新运行时会跳过已完成的步骤）：\n  preflight  sudo -n、架构、80 和 443 端口、磁盘空间和时钟偏差\n  setup      缺少 renet 时执行 rdc machine setup\n  ai         按机器的 NVIDIA GPU 确定本机 AI 的规模（--ai auto|off|<model>:<quant>）；没有 GPU 时关闭并打印原因\n  dns        打印 A 和 AAAA 记录，然后等待两个域名都解析到该机器\n  tls        Let's Encrypt、Cloudflare DNS-01 或现有证书\n  repo       创建仓库并应用 elite 模板\n  keys       在机器上生成所有密钥，写入仓库的 secrets.env\n  licence    --cert，否则使用已登录注册账户的证书\n  image      在机器上拉取镜像，或传输 --image-file\n  up         启动服务器并等待 https://<domain>/health\n  owner      创建所有者账户\n\n安装需要注册账户：运行前请先用 rdc auth login 登录（免费套餐或更高版本），或传入 --cert。匿名免费许可无法运行本地部署的服务器，因此两者都没有的安装会在触及机器之前被拒绝。\n创建仓库需要已接受服务条款：无人值守运行时请传入根选项 --accept-terms（或设置 RDC_ACCEPT_TERMS=1）。\n尚未注册的机器可用 --ip 和 --user 添加。云 VM 需先用 rdc machine provision 创建。\nDNS 记录只会打印，绝不会写入客户的区域。\n在终端中，安装结束时会显示一次性的恢复包。请妥善保存：它不会被记录到日志，也不会出现在 --output json 中，之后可用 rdc server backup 再次打印。",
+        "help": "步骤，按顺序（每一步都会被记录，重新运行时会跳过已完成的步骤）：\n  preflight  sudo -n、架构、80 和 443 端口、磁盘空间和时钟偏差\n  setup      缺少 Rediacc 服务器代理时执行 rdc machine setup\n  ai         按机器的 NVIDIA GPU 确定本机 AI 的规模（--ai auto|off|<model>:<quant>）；没有 GPU 时关闭并打印原因\n  dns        打印 A 和 AAAA 记录，然后等待两个域名都解析到该机器\n  tls        Let's Encrypt、Cloudflare DNS-01 或现有证书\n  repo       创建仓库并应用 elite 模板\n  keys       在机器上生成所有密钥，写入仓库的 secrets.env\n  licence    --cert，否则使用已登录注册账户的证书\n  image      在机器上拉取镜像，或传输 --image-file\n  up         启动服务器并等待 https://<domain>/health\n  owner      创建所有者账户\n\n安装需要注册账户：运行前请先用 rdc auth login 登录（免费套餐或更高版本），或传入 --cert。匿名免费许可无法运行本地部署的服务器，因此两者都没有的安装会在触及机器之前被拒绝。\n创建仓库需要已接受服务条款：无人值守运行时请传入根选项 --accept-terms（或设置 RDC_ACCEPT_TERMS=1）。\n尚未注册的机器可用 --ip 和 --user 添加。云 VM 需先用 rdc machine provision 创建。\nDNS 记录只会打印，绝不会写入客户的区域。\n在终端中，安装结束时会显示一次性的恢复包。请妥善保存：它不会被记录到日志，也不会出现在 --output json 中，之后可用 rdc server backup 再次打印。",
         "step": "步骤：{{step}}",
         "skipped": "步骤 {{step}}：此前已完成，已跳过",
         "done": "账户服务器已在 https://{{domain}} 运行",
@@ -2895,7 +2895,7 @@
         "once": "此恢复包仅显示一次。请立即妥善保存：",
         "owner": "所有者账户：{{email}}，初始密码：{{password}}",
         "summary": "构建离线安装包",
-        "description": "构建用于隔离网络安装的离线包（镜像、renet、清单、校验和）。请在可联网的机器上运行。",
+        "description": "构建用于隔离网络安装的离线包（镜像、Rediacc 服务器代理、清单、校验和）。请在可联网的机器上运行。",
         "optionOut": "写入安装包的目录",
         "optionArch": "机器的目标架构",
         "optionTag": "要打包的服务器镜像标签",
@@ -3079,8 +3079,8 @@
       },
       "run": {
         "completedLocal": "在 {{duration}}ms 内完成",
-        "description": "警告：这是仅供调试和实验的底层命令，不适用于生产环境。日常操作请使用更高层的命令（repo up、repo down 等）。在机器上直接运行 renet 函数。",
-        "descriptionShort": "在机器上直接运行 renet 函数（仅限调试）",
+        "description": "警告：这是仅供调试和实验的底层命令，不适用于生产环境。日常操作请使用更高层的命令（repo up、repo down 等）。在机器上直接运行 Rediacc 服务器代理的原始函数。",
+        "descriptionShort": "在机器上直接运行服务器代理的原始函数（仅限调试）",
         "executingLocal": "在 {{machine}} 上执行 '{{function}}'...",
         "failedLocal": "失败：{{error}}"
       },
@@ -4521,18 +4521,18 @@
       "setupMachine": "在远程机器上运行安装"
     },
     "examples": "示例:",
-    "keyConcepts": "\n关键概念:\n\n  架构\n    • 每个仓库 = 隔离的 Docker 环境（独立 daemon、回环 IP 范围、LUKS 加密存储）\n    • 使用 renet compose（切勿使用原始 docker compose），自动注入 network_mode:host 和 rediacc.* 标签\n    • 存储：bind-mount 到 ${REDIACC_WORKING_DIR}/...，切勿使用 Docker named volume（会被排除在 fork/备份之外）\n    • eBPF 绑定重写处理 IP 隔离：应用绑定到 0.0.0.0，内核将其重写为正确的回环 IP\n\n  路由\n    • 自动路由（fork 友好）：https://{service}.{repo}.{machine}.{baseDomain}\n    • 自定义域名：Traefik 标签（traefik.enable=true），非 fork 友好\n    • 非 80 端口使用 rediacc.service_port 标签。路由在部署后约 3 秒生效\n    • HTTPS：通过 Cloudflare DNS-01 自动签发 Let's Encrypt 通配符证书，需要通过 'rdc machine infra set' 配置 --cf-dns-token。未配置时 HTTP 可用，但不会签发 HTTPS 证书\n    • Grand 仓库会获得 *.{repo}.{machine}.{baseDomain}，首次 repo up 时由 Traefik 自动签发\n    • fork 复用父仓库的通配符证书（已签发，不影响速率限制）\n\n  环境变量\n    • Rediaccfile shell：${SVCNAME_IP}, ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}\n    • 容器内部：SERVICE_IP, REDIACC_NETWORK_ID（由 renet 自动注入）\n\n  Fork\n    • rdc repo fork <parent-ref> --tag <tag>：即时 CoW 克隆，具有新的 GUID、networkId、IP 范围、自动路由域名\n    • 父仓库保持运行（在线 fork）。跨机器：先在本地 fork，再运行 rdc repo push <ref> --to <machine>\n    • repo delete 会归档 fork 的配置项（释放名称，GUID 仍可恢复），但会保留 grand 仓库或已推送到其他机器的仓库的配置项（--archive-config 也会将其归档）",
+    "keyConcepts": "\n关键概念:\n\n  架构\n    • 每个仓库 = 隔离的 Docker 环境（独立 Docker daemon、独立的隔离网络、加密存储）\n    • 使用 renet compose（切勿使用原始 docker compose），它会添加网络配置和 rediacc.* 标签\n    • 存储：bind-mount 到 ${REDIACC_WORKING_DIR}/...，切勿使用 Docker named volume（会被排除在 fork/备份之外）\n    • 网络隔离是自动的：应用可以绑定到 0.0.0.0\n\n  路由\n    • 自动路由（fork 友好）：https://{service}.{repo}.{machine}.{baseDomain}\n    • 自定义域名：Traefik 标签（traefik.enable=true），非 fork 友好\n    • 非 80 端口使用 rediacc.service_port 标签。路由在部署后约 3 秒生效\n    • HTTPS：通过 Cloudflare DNS-01 自动签发 Let's Encrypt 通配符证书，需要通过 'rdc machine infra set' 配置 --cf-dns-token。未配置时 HTTP 可用，但不会签发 HTTPS 证书\n    • Grand 仓库会获得 *.{repo}.{machine}.{baseDomain}，首次 repo up 时由 Traefik 自动签发\n    • fork 复用父仓库的通配符证书（已签发，不影响速率限制）\n\n  环境变量\n    • Rediaccfile shell：${SVCNAME_IP}, ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}\n    • 容器内部：SERVICE_IP, REDIACC_NETWORK_ID（自动注入）\n\n  Fork\n    • rdc repo fork <parent-ref> --tag <tag>：即时克隆，具有新的 GUID、自己的网络和自动路由域名\n    • 父仓库保持运行（在线 fork）。跨机器：先在本地 fork，再运行 rdc repo push <ref> --to <machine>\n    • repo delete 会归档 fork 的配置项（释放名称，GUID 仍可恢复），但会保留 grand 仓库或已推送到其他机器的仓库的配置项（--archive-config 也会将其归档）",
     "machine": {
       "containers": "仅显示容器状态",
       "health": "CI/CD 健康检查",
-      "keyConcepts": "\n关键概念:\n\n  查询过滤器\n    • rdc machine status <name> 默认返回所有部分\n    • 使用 --system、--repositories、--containers、--services、--network、--block-devices 进行过滤\n    • JSON 输出为容器补充: repository (解析后的名称)、domain、autoRoute\n\n  健康监控\n    • machine health 退出码: 0=健康、1=警告、2=错误。用于 CI/CD 门控\n    • machine status <name> --containers --health-check 如果任何容器不健康则退出码为 2\n    • machine status <name> --services --stability-check 如果任何服务失败、正在重启或重启超过 3 次则退出码为 2\n    • machine prune 会清理已删除仓库残留的孤立回环 IP 和 systemd 单元\n\n  数据存储结构 (/mnt/rediacc/)\n    • repositories/：加密的 LUKS 镜像 (每个仓库 GUID 一个)\n    • mounts/：解密的挂载点 (仓库挂载时可访问)\n    • immovable/：每个仓库的 Docker daemon 数据\n    • 数据存储是系统磁盘上的 BTRFS 池文件。有效可用空间 = min(磁盘可用空间, 数据存储可用空间)。使用以下命令扩容: rdc datastore resize\n",
+      "keyConcepts": "\n关键概念:\n\n  查询过滤器\n    • rdc machine status <name> 默认返回所有部分\n    • 使用 --system、--repositories、--containers、--services、--network、--block-devices 进行过滤\n    • JSON 输出为容器补充: repository (解析后的名称)、domain、autoRoute\n\n  健康监控\n    • machine health 退出码: 0=健康、1=警告、2=错误。用于 CI/CD 门控\n    • machine status <name> --containers --health-check 如果任何容器不健康则退出码为 2\n    • machine status <name> --services --stability-check 如果任何服务失败、正在重启或重启超过 3 次则退出码为 2\n    • machine prune 会清理已删除仓库的残留\n\n  数据存储\n    • 每个仓库都以加密形式静态存储；只有在挂载期间才能在机器上读取\n    • 有效可用空间 = min(磁盘可用空间, 数据存储可用空间)。使用以下命令扩容: rdc datastore resize\n",
       "query": "显示完整机器状态"
     },
     "repo": {
       "create": "创建加密仓库",
       "down": "停止服务",
-      "fork": "创建 CoW 测试分支",
-      "keyConcepts": "\n关键概念:\n\n  Compose 与 Rediaccfile\n    • 使用 renet compose -- up -d（切勿使用原始 docker compose）。-- 分隔符是必需的\n    • rdc repo exec <ref> [CLI 标志] -- <remote cmd>：-- 之后的所有内容会原样传给容器，因此 -c/-i/-u/--debug 必须放在 -- 之前。写在 -- 之后的 --debug 会被传给远程命令，永远不会启用 CLI 的调试输出\n    • Rediaccfile 必须定义 up() 和 down() 函数。up() 应该：创建目录、生成配置、启动容器\n    • compose 的 ports: 会被忽略（network_mode:host）。如需外部访问，请使用 rediacc.service_port 标签\n    • restart: always/unless-stopped 会被 renet 自动剥离并保存到 .rediacc.json，路由器 watchdog 会自动恢复已停止的服务\n    • 每个服务都会获得一个回环 IP。eBPF 绑定重写会透明地处理隔离，因此应用可以绑定到 0.0.0.0\n    • 如需连接相邻服务，请使用其服务名（例如 \"db\"、\"redis\"），renet 会将所有服务名注入为主机名。切勿在数据库内保存的连接字符串中嵌入 ${DB_IP}，因为这会固化该 IP 并破坏 fork 隔离（校验错误）\n    • 健康检查可以使用 localhost。例如：[\"CMD\", \"curl\", \"-f\", \"http://localhost:8080/health\"]\n\n  存储\n    • 绑定挂载到 ${REDIACC_WORKING_DIR}/data、${REDIACC_WORKING_DIR}/config 等\n    • 示例：volumes: ['${REDIACC_WORKING_DIR}/data:/var/lib/postgresql/data']\n    • Docker named volume 会被排除在 fork 和备份之外\n    • 绑定挂载到容器中的配置文件，如果容器以非默认 UID 运行，必须是 world-readable（644）\n\n  路由\n    • Grand 仓库自动路由：https://{service}.{repo}.{machine}.{baseDomain}（通配符证书 *.{repo}.{machine}.{baseDomain} 在首次 repo up 时由 Traefik 自动签发）\n    • fork 自动路由：https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}（复用父仓库的通配符证书，不影响速率限制）\n    • 自定义域名：traefik.enable=true + traefik.http.routers.{name}.rule=Host(`domain.com`)\n    • TCP/UDP 转发：rediacc.tcp_ports=5432 / rediacc.udp_ports=53\n    • 自定义域名（rediacc.domain 标签）在 fork 上会被忽略：该域名属于 grand 仓库\n\n  生命周期\n    • repo delete 会彻底清理：存储、Docker daemon、回环 IP、systemd 单元\n    • repo down 会停止容器，但保留 Docker daemon 和 IP（可用 repo up 快速重启）\n    • 带 condition: service_healthy 的 depends_on 会处理启动顺序，但不处理运行时恢复\n    • 如果数据库正常停止（exit 0），依赖它的服务会陷入崩溃循环。解决方法：rdc repo up <repo-ref>\n    • 自动启动：rdc repo admin autostart enable <repo-ref>，在机器启动时自动挂载并启动仓库\n    • 计划备份会自动跳过 fork 仓库。如需手动备份 fork，请使用 rdc repo push <repo-ref> --to <remote>\n    • rdc repo promote <fork-ref> 会用 fork 的数据替换生产数据（保留身份标识）。如需还原：rdc repo promote <backup-fork-ref>\n\n  命名与定位\n    • Grand（生产）仓库：引用为 <repo>，等价于 <repo>:latest（latest 是默认标签）。裸 ref 会优先解析为精确匹配的配置键，否则回退到 <repo>:latest\n    • fork：始终使用带非 latest 标签的 <repo>:<tag>（例如 app:test）。up/down/delete/term/sync 都接受相同的 <repo>:<tag>\n    • 因此 `app` 指向 GRAND，而 `app:test` 指向该 FORK。对 fork 操作时务必带上标签。唯一的歧义情形是某个 fork 被误注册在裸名/latest 名下\n    • 代理只能修改 fork；grand 仓库受保护（仅可通过 REDIACC_ALLOW_GRAND_REPO 覆盖，该变量必须由操作者在会话开始前设置）。fork 是安全、可随意丢弃的操作单元\n",
+      "fork": "创建用于测试的即时 fork",
+      "keyConcepts": "\n关键概念:\n\n  Compose 与 Rediaccfile\n    • 使用 renet compose -- up -d（切勿使用原始 docker compose）。-- 分隔符是必需的\n    • rdc repo exec <ref> [CLI 标志] -- <remote cmd>：-- 之后的所有内容会原样传给容器，因此 -c/-i/-u/--debug 必须放在 -- 之前。写在 -- 之后的 --debug 会被传给远程命令，永远不会启用 CLI 的调试输出\n    • Rediaccfile 必须定义 up() 和 down() 函数。up() 应该：创建目录、生成配置、启动容器\n    • compose 的 ports: 会被忽略。如需外部访问，请使用 rediacc.service_port 标签\n    • restart: always/unless-stopped 由 Rediacc 托管，它会恢复已停止的服务\n    • 每个服务都会获得自己的 IP，网络隔离是自动的，因此应用可以绑定到 0.0.0.0\n    • 如需连接相邻服务，请使用其服务名（例如 \"db\"、\"redis\"），所有服务名都可作为主机名解析。切勿在数据库内保存的连接字符串中嵌入 ${DB_IP}，因为这会固化该 IP 并破坏 fork 隔离（校验错误）\n    • 健康检查可以使用 localhost。例如：[\"CMD\", \"curl\", \"-f\", \"http://localhost:8080/health\"]\n\n  存储\n    • 绑定挂载到 ${REDIACC_WORKING_DIR}/data、${REDIACC_WORKING_DIR}/config 等\n    • 示例：volumes: ['${REDIACC_WORKING_DIR}/data:/var/lib/postgresql/data']\n    • Docker named volume 会被排除在 fork 和备份之外\n    • 绑定挂载到容器中的配置文件，如果容器以非默认 UID 运行，必须是 world-readable（644）\n\n  路由\n    • Grand 仓库自动路由：https://{service}.{repo}.{machine}.{baseDomain}（通配符证书 *.{repo}.{machine}.{baseDomain} 在首次 repo up 时由 Traefik 自动签发）\n    • fork 自动路由：https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}（复用父仓库的通配符证书，不影响速率限制）\n    • 自定义域名：traefik.enable=true + traefik.http.routers.{name}.rule=Host(`domain.com`)\n    • TCP/UDP 转发：rediacc.tcp_ports=5432 / rediacc.udp_ports=53\n    • 自定义域名（rediacc.domain 标签）在 fork 上会被忽略：该域名属于 grand 仓库\n\n  生命周期\n    • repo delete 会彻底清理：存储、Docker daemon、网络\n    • repo down 会停止容器，但保留 Docker daemon 和 IP（可用 repo up 快速重启）\n    • 带 condition: service_healthy 的 depends_on 会处理启动顺序，但不处理运行时恢复\n    • 如果数据库正常停止（exit 0），依赖它的服务会陷入崩溃循环。解决方法：rdc repo up <repo-ref>\n    • 自动启动：rdc repo admin autostart enable <repo-ref>，在机器启动时自动挂载并启动仓库\n    • 计划备份会自动跳过 fork 仓库。如需手动备份 fork，请使用 rdc repo push <repo-ref> --to <remote>\n    • rdc repo promote <fork-ref> 会用 fork 的数据替换生产数据（保留身份标识）。如需还原：rdc repo promote <backup-fork-ref>\n\n  命名与定位\n    • Grand（生产）仓库：引用为 <repo>，等价于 <repo>:latest（latest 是默认标签）。裸 ref 会优先解析为精确匹配的配置键，否则回退到 <repo>:latest\n    • fork：始终使用带非 latest 标签的 <repo>:<tag>（例如 app:test）。up/down/delete/term/sync 都接受相同的 <repo>:<tag>\n    • 因此 `app` 指向 GRAND，而 `app:test` 指向该 FORK。对 fork 操作时务必带上标签。唯一的歧义情形是某个 fork 被误注册在裸名/latest 名下\n    • 代理只能修改 fork；grand 仓库受保护（仅可通过 REDIACC_ALLOW_GRAND_REPO 覆盖，该变量必须由操作者在会话开始前设置）。fork 是安全、可随意丢弃的操作单元\n",
       "up": "自动挂载部署"
     },
     "sync": {
@@ -4650,7 +4650,7 @@
     "queryNetwork": "仅包含网络接口",
     "queryRepositories": "仅包含仓库",
     "queryServices": "仅包含服务",
-    "queryStorageHealth": "显示每个仓库的 BTRFS 碎片化和 reflink 节省量",
+    "queryStorageHealth": "显示每个仓库中 fork 通过共享数据节省的空间，以及（仅供参考的）镜像碎片化程度",
     "queryStrict": "如果任何容器超过健康漂移阈值，以非零（代码 2）退出",
     "querySyncCerts": "查询后也从机器拉取 ACME 证书缓存",
     "querySystem": "仅包含系统信息",
@@ -4658,7 +4658,7 @@
     "remoteFile": "仓库中的远程文件路径（用于单文件传输，作为 --remote 的替代项）",
     "remoteFileUpload": "要上传到的单个远程文件路径（相对于仓库根目录）。与 --remote 互斥。",
     "remotePath": "仓库内的远程子目录路径",
-    "renetPath": "renet 二进制文件的路径（默认：PATH 中的 renet）",
+    "renetPath": "Rediacc 服务器代理二进制文件的路径（默认：PATH 中的 renet）",
     "repoRef": "仓库引用：name，或 name:tag，可选带 @machine（例如 shop 或 shop:test）",
     "resetHome": "重置每个仓库的主目录覆盖层以全新开始",
     "searchInField": "在 {{field}} 中搜索",

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: et
-sourceHash: "04a64f2a1b7f01d3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "9f048aa92252b14f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hubi konfiguratsioon
@@ -39,7 +39,7 @@ Iga eesliide vajab ka Traefiki ruuterit, mis osutab Hubi pordile.
 | `rediacc.hub.shm_size` | Jagatud mälu baitides | 1 GB |
 | `rediacc.hub.docker` | `per-user` annab igale kasutajale oma Dockeri deemoni | puudub |
 
-Käsk võib kasutada `__SERVICE_IP__` (või `${SERVICE_IP}`) konteineri loopback-IP jaoks. Vorm `__` väldib compose'i enneaegset laiendamist.
+Käsk võib kasutada `__SERVICE_IP__` (või `${SERVICE_IP}`) konteineri enda aadressi jaoks. Vorm `__` väldib compose'i enneaegset laiendamist.
 
 ## Kasutajapõhine Docker
 

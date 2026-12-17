@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ko
-sourceHash: "5a323eb500273464"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "4bcfe05f407bf004"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 SOC 2는 AICPA의 인증(attestation) 프레임워크입니다. 감사인은 조직의 통제가 다섯 가지 신뢰 서비스 기준(보안, 가용성, 처리 무결성, 기밀성, 개인정보 보호)에 비추어 작동하는지 시험합니다. 참고: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -19,7 +19,7 @@ Rediacc는 셀프 호스팅 도구에 대한 SOC 2 보고서를 보유하고 있
 
 | 기준 | Rediacc 기능 |
 |----------|--------------------|
-| 보안(CC6) | 저장 시 LUKS2 암호화, 머신에 대한 SSH 키 접근, 리포지토리마다 Docker 데몬과 네트워크 하나. 자격 증명은 운영자의 로컬 구성에 남습니다. |
+| 보안(CC6) | 리포지토리별 저장 시 암호화, 머신에 대한 SSH 키 접근, 리포지토리마다 Docker 데몬과 네트워크 하나. 자격 증명은 운영자의 로컬 구성에 남습니다. |
 | 가용성(A1) | `rdc repo push`와 `rdc repo pull`을 통한 암호화된 백업, 롤백용 포크. [백업 대상](/en/docs/backup-destinations)을 참고하세요. |
 | 처리 무결성(PI1) | Rediaccfile의 `up`과 `down` 훅으로 배포를 반복 가능하게 합니다. `rdc repo admin validate`가 리포지토리 무결성을 검사합니다. |
 | 기밀성(C1) | 리포지토리별 암호화와 격리. 구성 저장소는 클라이언트에서 암호화되며 서버는 암호문만 보관합니다. |

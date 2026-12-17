@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 8
 language: fr
-sourceHash: "118810b3b27615ba"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "1f1ec3b29c151131"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 NIS2 et DORA fixent des exigences de cybersécurité et de résilience opérationnelle pour les secteurs critiques et le secteur financier de l'UE. Rediacc fournit des mesures techniques et des preuves d'incident. La classification en entité essentielle, les évaluations des risques et les déclarations restent à la charge de l'organisation.
@@ -19,12 +19,12 @@ La [Directive (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) co
 
 | Exigence | Capacité de Rediacc |
 |-------------|--------------------|
-| Gestion des risques (art. 21) | Chiffrement LUKS2 au repos, isolation par dépôt, accès aux machines uniquement par SSH, journal d'audit. |
+| Gestion des risques (art. 21) | Chiffrement au repos par dépôt, isolation par dépôt, accès aux machines uniquement par SSH, journal d'audit. |
 | Gestion des incidents (art. 21(2)(b)) | Sur les offres payantes, enregistrements de flux réseau par dépôt à un niveau choisi pour chaque dépôt, et chronologie d'investigation. Les enregistrements de flux montrent le volume et la destination, pas le contenu. |
 | Continuité des activités (art. 21(2)(c)) | `rdc repo push` et `rdc repo pull` vers des destinations de sauvegarde chiffrées, et forks pour le retour arrière. |
 | Chaîne d'approvisionnement (art. 21(2)(d)) | Les données des dépôts ne sont traitées ni par Rediacc ni par un cloud tiers. Le service de comptes de Rediacc reste un fournisseur. |
 | Sécurité réseau (art. 21(2)(e)) | Un daemon Docker et un réseau par dépôt. |
-| Chiffrement (art. 21(2)(h)) | LUKS2 sur chaque dépôt. Stockage de configuration chiffré côté client. |
+| Chiffrement (art. 21(2)(h)) | Chaque dépôt chiffré au repos avec sa propre clé. Stockage de configuration chiffré côté client. |
 | Contrôle d'accès (art. 21(2)(i)) | Clés SSH, tokens d'API limités avec liaison à l'IP, authentification à deux facteurs facultative. |
 | Notification des incidents (art. 23) | Déclarer un incident lance les horloges de 24 heures, 72 heures et un mois. |
 
@@ -41,7 +41,7 @@ Le [Règlement (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) c
 | Exigence | Capacité de Rediacc |
 |-------------|--------------------|
 | Gestion du risque lié aux TIC (art. 6) | Chiffrement, isolation, journal d'audit et sauvegarde comme couche de contrôle technique. |
-| Protection (art. 9) | Chiffrement LUKS2, isolation par dépôt, accès uniquement par SSH. |
+| Protection (art. 9) | Chiffrement au repos par dépôt, isolation par dépôt, accès uniquement par SSH. |
 | Détection (art. 10) | Les détecteurs d'anomalies émettent un avis de sécurité pour un trafic inhabituel par rapport à une référence apprise pour chaque dépôt. Ils ne prouvent pas une violation et ne couvrent que les dépôts dont la capture de flux est active sur une offre payante. Le journal d'audit permet une revue par utilisateur et par équipe. |
 | Réponse et rétablissement (art. 11) | Forks pour le retour arrière et les tests de reprise, plus sauvegarde vers plusieurs destinations. |
 | Risque lié aux tiers TIC (art. 28-30) | Les données des dépôts restent sur l'infrastructure de l'établissement. L'utilisation du service de comptes de Rediacc peut tout de même devoir être enregistrée comme service TIC. |

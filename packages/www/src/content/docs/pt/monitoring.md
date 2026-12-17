@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9
 language: pt
-sourceHash: "6e2cc43802506a07"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a9d0d8c631051be2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Monitorização
@@ -21,7 +21,7 @@ A CLI reporta a saúde de uma máquina, dos seus repositórios, contentores e se
 rdc machine health server-1
 ```
 
-O relatório abrange os recursos do sistema, os contentores, os serviços systemd, a saúde dos discos, as montagens e a utilização dos repositórios, os backups, as licenças, os processos renet desatualizados, a saúde dos repositórios e os certificados do proxy. Cada deteção tem um código, uma gravidade (`info`, `warning`, `error` ou `critical`), um assunto e um detalhe. As deteções com uma correção segura trazem também um `fix`.
+O relatório abrange os recursos do sistema, os contentores, os serviços systemd, a saúde dos discos, as montagens e a utilização dos repositórios, os backups, as licenças, os processos do agente Rediacc desatualizados, a saúde dos repositórios e os certificados do proxy. Cada deteção tem um código, uma gravidade (`info`, `warning`, `error` ou `critical`), um assunto e um detalhe. As deteções com uma correção segura trazem também um `fix`.
 
 | Código de saída | Significado |
 |---|---|
@@ -71,7 +71,7 @@ O `rdc machine repair` aplica as correções seguras das deteções de saúde e 
 rdc doctor
 ```
 
-O `rdc doctor` verifica a CLI, o Node.js, o renet, o Docker, a configuração ativa, a chave SSH e o suporte a máquinas virtuais locais. Cada verificação indica OK, Warning ou Error, e o código de saída é `0`, `1` ou `2` em conformidade. Execute-o primeiro quando algo falhar.
+O `rdc doctor` verifica a CLI, o Node.js, o agente Rediacc, o Docker, a configuração ativa, a chave SSH e o suporte a máquinas virtuais locais. Cada verificação indica OK, Warning ou Error, e o código de saída é `0`, `1` ou `2` em conformidade. Execute-o primeiro quando algo falhar.
 
 ## Prontidão dos serviços durante as implementações
 

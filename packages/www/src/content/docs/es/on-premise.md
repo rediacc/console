@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5
 language: es
-sourceHash: "b1d1271ff998db6c"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "9b1472ff7a0bea8e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Instalación on-premise
 
-Rediacc puede ejecutar el servidor de cuentas, el portal web y la distribución de la CLI en una infraestructura que controla el cliente. `rdc server install` se encarga de todo el trabajo en una máquina accesible por SSH: comprobaciones de la máquina, configuración de renet, DNS, TLS, generación de claves, licencias, arranque y la cuenta del propietario. Hace falta una cuenta registrada (`rdc auth login`). Después, el servidor gestiona sus propias licencias dentro de los límites del plan.
+Rediacc puede ejecutar el servidor de cuentas, el portal web y la distribución de la CLI en una infraestructura que controla el cliente. `rdc server install` se encarga de todo el trabajo en una máquina accesible por SSH: comprobaciones de la máquina, configuración del agente de Rediacc, DNS, TLS, generación de claves, licencias, arranque y la cuenta del propietario. Hace falta una cuenta registrada (`rdc auth login`). Después, el servidor gestiona sus propias licencias dentro de los límites del plan.
 
 Todos los valores tienen una opción. En una terminal, se pregunta por los valores que faltan. Con `--yes` no se pregunta nada y un valor que falta se rechaza. Cada paso se registra, así que una nueva ejecución omite lo que ya está hecho.
 
@@ -64,7 +64,7 @@ El estado muestra la salud, el nivel, el certificado y la imagen. `--machine` y 
 | Componente | Comando |
 |---|---|
 | CLI | `rdc update` |
-| renet en la máquina | `rdc machine setup <machine>` |
+| El agente de Rediacc en la máquina | `rdc machine setup <machine>` |
 | Imagen y plantilla del servidor | `rdc server upgrade <domain>` |
 
 `rdc server upgrade` hace un fork del repositorio como punto de reversión, coloca la imagen nueva, vuelve a aplicar la plantilla cuando la integrada es más reciente y reinicia. Acepta `--image`, `--image-file` y `--local-image` igual que la instalación.

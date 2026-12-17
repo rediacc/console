@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: es
-sourceHash: "597336008fbf0cf9"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "155c44d3026e15c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Clústeres de Kubernetes
@@ -29,7 +29,7 @@ Un clúster es un conjunto con nombre de grupos de nodos en una red privada. Se 
 
    La especificación de un grupo es `name:role:count[:size]`. Los roles son `ceph`, `k8s-server`, `k8s-agent` e `hyperconverged`. Los nodos hiperconvergentes ejecutan almacenamiento y Kubernetes a la vez y requieren una activación explícita, ya que ambos compiten por la memoria.
 
-2. Aprovisiona las máquinas, configura renet en cada una e instala los componentes, empezando por Ceph:
+2. Aprovisiona las máquinas, configura el agente de Rediacc en cada una e instala los componentes, empezando por Ceph:
 
    ```bash
    rdc cluster create prod

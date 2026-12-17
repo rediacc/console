@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 14
 language: ar
-sourceHash: "330b5c275cd533f4"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "e6b810a3d351c5ba"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hub
 
 يوفّر Hub بيئات حاويات لكل مستخدم خلف تسجيل دخول OAuth2. يفتح المستخدمون عنواناً واحداً، ويصادقون عبر أي مزوّد OAuth2، ويصلون إلى حاوية شخصية. تبدأ الحاويات عند الطلب، ويحصل كل مستخدم على خدمة Docker معزولة، وتؤخذ نقطة تفتيش للجلسات الخاملة بـ CRIU فتُستأنف في ثوانٍ.
 
-يُضبط Hub بالكامل عبر تسميات على خدمة واحدة في `docker-compose.yml` الخاص بالمستودع. ويعمل كخدمة systemd على المضيف، تُثبَّت بالأمر `renet hub install`.
+يُضبط Hub بالكامل عبر تسميات على خدمة واحدة في `docker-compose.yml` الخاص بالمستودع. ويعمل كخدمة على المضيف، تُثبَّت على الجهاز بالأمر `sudo renet hub install`.
 
 ## كيف يعمل
 

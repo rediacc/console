@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: fr
-sourceHash: "626993e427e67b2a"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "2bd812efcdb5b4ff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Vérifier et réparer les sauvegardes
@@ -66,7 +66,7 @@ rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-sa
 
 `repair` demande au serveur de relire chaque objet endommagé, de ne le supprimer que s'il est toujours incorrect, et de renvoyer la cellule depuis l'ancre de la machine. Elle refuse tant qu'une sauvegarde détient la lignée, marque les instantanés concernés comme `failed` et se termine avec un code non nul lorsque l'ancre manque d'un chunk. `--dry-run` ne change rien.
 
-`--salvage` s'adresse aux instantanés qui ne peuvent pas être réparés. Il ne restaure que sous un nouveau nom, écrit les cellules défectueuses comme des trous, les liste par plage d'octets et se termine avec un code non nul accompagné de `restored-damaged`. Un trou dans l'en-tête LUKS rend l'image impossible à ouvrir, mais un fichier unique éloigné d'une cellule défectueuse se restaure tout de même avec `--path`.
+`--salvage` s'adresse aux instantanés qui ne peuvent pas être réparés. Il ne restaure que sous un nouveau nom, écrit les cellules défectueuses comme des trous, les liste par plage d'octets et se termine avec un code non nul accompagné de `restored-damaged`. Un trou dans l'en-tête de chiffrement du dépôt rend l'image impossible à ouvrir, mais un fichier unique éloigné d'une cellule défectueuse se restaure tout de même avec `--path`.
 
 ## Clés de listage
 

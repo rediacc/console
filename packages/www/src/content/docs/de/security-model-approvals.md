@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: de
-sourceHash: "61d1dd9c4809cd9f"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "e7edd2c2420a3a13"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Sicherheitsmodell: Freigaben, Schlüsselwechsel und Wiederherstellung
@@ -34,9 +34,9 @@ Ein Passkey erledigt standardmäßig beides, wenn er entsperren kann. Ein Mitgli
 
 ## Schlüsselwechsel
 
-Der Wechsel des Organisationsschlüssels (des CEK) hat vier Wirkungen:
+Der Wechsel des Organisationsschlüssels hat vier Wirkungen:
 
-1. Der neue Schlüssel wird automatisch für jedes aktuelle Mitglied versiegelt.
+1. Jedes aktuelle Mitglied erhält den neuen Schlüssel automatisch.
 2. Jede Config und ihr Verlauf werden neu verschlüsselt.
 3. Das eigene Secret des Servers wird ersetzt.
 4. Entfernte Mitglieder erhalten nichts.

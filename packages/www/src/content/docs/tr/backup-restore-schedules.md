@@ -1,6 +1,6 @@
 ---
 title: "Zamanlanmış Yedekler"
-description: "Adlandırılmış yedekleme stratejileri tanımlayın, makinelere bağlayın, systemd zamanlayıcıları olarak dağıtın ve yedekleri çalıştırın, inceleyin veya iptal edin."
+description: "Adlandırılmış yedekleme stratejileri tanımlayın, makinelere bağlayın, makinede zamanlamalar olarak dağıtın ve yedekleri çalıştırın, inceleyin veya iptal edin."
 category: "Guides"
 tags:
   - backup
@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: tr
-sourceHash: "e5e57c07c3643517"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "424c7db8ece886f9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Zamanlanmış Yedekler
 
-Strateji; bir yedekleme modu, isteğe bağlı bir bant genişliği sınırı, depo filtreleri ve bir saklama politikası içeren adlandırılmış bir zamanlamadır. Stratejiler makinelere bağlanır ve bir dağıtım, bağlı olanları makinede systemd zamanlayıcılarına dönüştürür.
+Strateji; bir yedekleme modu, isteğe bağlı bir bant genişliği sınırı, depo filtreleri ve bir saklama politikası içeren adlandırılmış bir zamanlamadır. Stratejiler makinelere bağlanır ve bir dağıtım, bağlı olanları makinede zamanlayıcılara dönüştürür.
 
 Yaygın bir kurulum, her depo için saatlik bir sıcak strateji ile [uygulama tutarlı anlık görüntüler](/en/docs/backup-restore-cold) gerektiren depolar için haftalık bir soğuk stratejidir. Ortak hücreler bir kez saklanır.
 
@@ -48,7 +48,7 @@ Hiçbir makineye bağlı olmayan bir strateji asla dağıtılmaz. Bağlama yaln�
 2. Önizleyin: `rdc backup schedule -m server-1 --dry-run`. Her stratejiyi `created`, `updated`, `unchanged` veya `removed` olarak listeler.
 3. Dağıtın: `rdc backup schedule -m server-1`. Her strateji veya bağlama değişikliğinden sonra yeniden çalıştırın.
 
-Dağıtım yalnızca içeriği değişen birimlere dokunur; bu yüzden tekrarı hiçbir şey yapmaz. Değişmek üzere olan bir strateji için bir yedek çalışıyorsa dağıtım, onu iptal etmeyi ya da çalışmayı öldürmeden değişikliği bir sonraki tetiklenmede uygulayan `--force` vermeyi öneren bir ipucuyla durur. `--reset-failed`, başarılı bir dağıtımdan sonra systemd'nin başarısız durumunu temizler ve varsayılan olarak kapalıdır; böylece önceki hatalar uyarı sistemi için görünür kalır.
+Dağıtım yalnızca içeriği değişen zamanlamalara dokunur; bu yüzden tekrarı hiçbir şey yapmaz. Değişmek üzere olan bir strateji için bir yedek çalışıyorsa dağıtım, onu iptal etmeyi ya da çalışmayı öldürmeden değişikliği bir sonraki tetiklenmede uygulayan `--force` vermeyi öneren bir ipucuyla durur. `--reset-failed`, başarılı bir dağıtımdan sonra makinenin önceki başarısız çalıştırmalara ilişkin kaydını temizler ve varsayılan olarak kapalıdır; böylece önceki hatalar uyarı sistemi için görünür kalır.
 
 ## Çalıştırma, inceleme ve iptal
 

@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: de
-sourceHash: "e48efb31c3dc2ea7"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "cf6f7b06bc6e5393"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Maschineneinrichtung
@@ -24,7 +24,7 @@ Eine Config ist eine benannte Datei mit SSH-Einstellungen, Maschinen und Reposit
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-`--renet-path <path>` überschreibt, wo die renet-Binärdatei auf Remote-Maschinen liegt. Um den Schlüssel später zu wechseln, führen Sie `rdc config ssh set --key <path>` aus.
+`--renet-path <path>` überschreibt, wo der Rediacc-Agent auf Remote-Maschinen liegt. Um den Schlüssel später zu wechseln, führen Sie `rdc config ssh set --key <path>` aus.
 
 ## Eine Maschine hinzufügen
 
@@ -46,7 +46,7 @@ Der Befehl ruft die SSH-Host-Schlüssel des Servers ab. Nach einer Neuinstallati
 rdc machine setup server-1
 ```
 
-Der Befehl installiert die passende renet-Binärdatei, Docker, containerd und cryptsetup, legt den Systembenutzer `rediacc` an und bereitet den Datastore vor, der verschlüsselte Repositories hält. Er lässt sich gefahrlos erneut ausführen.
+Der Befehl installiert den passenden Rediacc-Agenten, Docker, containerd und die Werkzeuge für die Festplattenverschlüsselung, legt den Systembenutzer `rediacc` an und bereitet den Datastore vor, der verschlüsselte Repositories hält. Er lässt sich gefahrlos erneut ausführen.
 
 | Option | Beschreibung |
 |--------|-------------|

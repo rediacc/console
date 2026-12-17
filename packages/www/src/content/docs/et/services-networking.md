@@ -1,6 +1,6 @@
 ---
 title: "Teenuste võrgundus"
-description: "Kuidas teenused saavad loopback-IP-d, kuidas konteinerid üksteist nime järgi leiavad ja kuidas taaskäivituspoliitikad käituvad."
+description: "Kuidas teenused saavad oma IP-aadressid, kuidas konteinerid üksteist nime järgi leiavad ja kuidas taaskäivituspoliitikad käituvad."
 category: Guides
 tags:
   - containers
@@ -8,17 +8,17 @@ tags:
 subcategory: workloads
 order: 5.3
 language: et
-sourceHash: "3e717c7f0501abc7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "3cc17f5ccb1ce400"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Teenuste võrgundus
 
-Iga hoidla saab oma alamvõrgu 64 loopback-aadressiga vahemikus `127.x.x.x` ja iga teenus seob selles unikaalse aadressi. Erinevate hoidlate teenused võivad kasutada samu porte konfliktideta. Teenuste pöördproksi kaudu avamise kohta vaata [Võrgundus](/et/docs/networking).
+Iga hoidla saab oma privaatse aadressivahemiku ja iga teenus saab selles oma aadressi. Erinevate hoidlate teenused võivad kasutada samu porte konfliktideta ega jõua üksteiseni. Teenuste pöördproksi kaudu avamise kohta vaata [Võrgundus](/et/docs/networking).
 
 ## Teenuste kaart
 
-Hoidla juurkataloogi `.rediacc.json` vastendab iga teenuse nime **pesaga** ja iga pesa on üks aadress alamvõrgus:
+Hoidla juurkataloogi `.rediacc.json` vastendab iga teenuse nime **pesaga** ja iga pesa on üks aadress hoidla vahemikus:
 
 ```json
 {
@@ -32,19 +32,13 @@ Hoidla juurkataloogi `.rediacc.json` vastendab iga teenuse nime **pesaga** ja ig
 
 Faili ei pea käsitsi kirjutama. `rdc repo up` skannib iga kataloogi, kus on Rediaccfile, compose-faili (`docker-compose.yml`, `docker-compose.yaml`, `compose.yml` või `compose.yaml`) järele, lisab uued teenused järgmisse vabasse pessa ja salvestab tulemuse.
 
-Teenuse aadress on `slot + 2` hoidla alamvõrgus. Kaks esimest aadressi ja viimane on reserveeritud, seega mahub ühte hoidlasse kuni 61 teenust (pesad 0 kuni 60). Võrgu ID `2816` puhul on baas `127.0.11.0`:
-
-| Teenus | Pesa | Aadress |
-|---|---|---|
-| api | 0 | `127.0.11.2` |
-| postgres | 1 | `127.0.11.3` |
-| redis | 2 | `127.0.11.4` |
+Ühte hoidlasse mahub kuni 61 teenust (pesad 0 kuni 60). Pesa säilitab oma aadressi kogu hoidla eluea, seega ära muuda pesade määranguid pärast juurutamist.
 
 Iga aadress eksporditakse Rediaccfile'ile kui `{SERVICE}_IP`, nimi suurtähtedega ja sidekriipsud alakriipsudeks: `listmonk-app` saab `LISTMONK_APP_IP`.
 
 ## Teenuste kasutamine compose'is
 
-`renet compose` seab igale teenusele hostivõrgu. Ära lisa `network_mode: host` käsitsi. Teenus võib siduda `0.0.0.0` või `localhost` ja jõuab ikkagi oma aadressile. Teise teenusega ühendumiseks kasuta selle **teenuse nime**, mis lahendub õigele aadressile, hargnemised kaasa arvatud.
+`renet compose`, käsk, millega Rediaccfile teenused käivitab, seab igale teenusele hostivõrgu. Ära lisa `network_mode: host` käsitsi. Teenus võib siduda `0.0.0.0` või `localhost` ja jõuab ikkagi oma aadressile. Teise teenusega ühendumiseks kasuta selle **teenuse nime**, mis lahendub õigele aadressile, hargnemised kaasa arvatud.
 
 ```yaml
 services:
@@ -73,7 +67,7 @@ Hargnemised saavad marsruudid lähtehoidla alamdomeeni all, `{service}-fork-{tag
 
 ## Sillavõrk on väljas
 
-Hoidla Dockeri deemonil pole sillavõrku. Lihtne `docker run <image>` hoidla kestas käivitub, kuid konteineril on ainult loopback-liides, DNS-i ja väljuvat ligipääsu pole, sest muidu läheks hoidlatevaheline loopback-eraldatus mööda. Kasuta teenuste jaoks käsku `renet compose`. Ad hoc silumiseks anna `--network host`:
+Hoidla Dockeri deemonil pole sillavõrku. Lihtne `docker run <image>` hoidla kestas käivitub, kuid konteineril pole DNS-i ega väljuvat ligipääsu, sest muidu läheks see hoidlatevahelisest eraldatusest mööda. Kasuta teenuste jaoks käsku `renet compose`. Ad hoc silumiseks anna `--network host`:
 
 ```bash
 docker run --rm --network host -it ubuntu bash

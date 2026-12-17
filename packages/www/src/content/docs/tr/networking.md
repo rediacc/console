@@ -8,28 +8,28 @@ tags:
 subcategory: workloads
 order: 6
 language: tr
-sourceHash: "fc64105ce4d0a360"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "8ba1dbd9450b38c4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Ağ İletişimi
 
-Her depo, kendi loopback IP aralığına sahip kendi yalıtılmış Docker daemon'unda çalışır. Makinedeki bir ters vekil sunucu, çalışan konteynerleri etiketlerinden keşfeder ve TLS ile TCP/UDP yönlendirmesi dahil internet trafiğini onlara yönlendirir. Bu sayfa modeli ve eksiksiz bir dağıtımı kapsar. Ayrıntılar alt sayfalardadır.
+Her depo, kendi özel adres aralığına sahip kendi yalıtılmış Docker daemon'unda çalışır. Makinedeki bir ters vekil sunucu, çalışan konteynerleri etiketlerinden keşfeder ve TLS ile TCP/UDP yönlendirmesi dahil internet trafiğini onlara yönlendirir. Bu sayfa modeli ve eksiksiz bir dağıtımı kapsar. Ayrıntılar alt sayfalardadır.
 
-Servislerin loopback IP'lerini nasıl aldığı ve `.rediacc.json` yuva sistemi için bkz. [Servisler](/en/docs/services-networking).
+Servislerin adreslerini nasıl aldığı ve `.rediacc.json` yuva sistemi için bkz. [Servisler](/en/docs/services-networking).
 
 ## Ağ yalıtımı
 
 Yalıtım otomatiktir ve Linux çekirdeği 6.1 veya daha yenisini gerektirir.
 
-- Servisler her zamanki gibi `0.0.0.0` veya `127.0.0.1` adresine bağlanır. Çekirdek adresi servisin atanan loopback IP'sine yeniden yazar.
-- Deponun kendi `/26` aralığı dışındaki bir loopback IP'ye bağlantı engellenir; bu yüzden bir depo başkasına ulaşamaz. Tek istisna fork'lardır: üst deponun aralığına yönelik bağlantıları fork'un kendi servislerine yönlendirilir (bkz. [Sınırlar](/en/docs/limits)).
+- Servisler her zamanki gibi `0.0.0.0` veya `127.0.0.1` adresine bağlanır. Her biri yine de kendisine atanan adreste yer alır.
+- Bir depo başka bir deponun servislerine ulaşamaz. Fork'lar da aynı şekilde ele alınır: bir fork'un üst deponun adreslerine yaptığı bağlantı fork'un kendi servislerine ulaşır; böylece bir fork üst depoya asla dokunmaz (bkz. [Sınırlar](/en/docs/limits)).
 
 ## Yönlendirme nasıl çalışır
 
-Her makinede iki bileşen çalışır. Rota sunucusu tüm depo daemon'larındaki konteynerleri keşfeder ve etiketlerini okur. Traefik rota sunucusunu birkaç saniyede bir yoklar ve sonucu uygular: HTTP/HTTPS yönlendirmesi, TLS sonlandırma ve TCP/UDP yönlendirmesi.
+Her makinedeki bir Traefik ters vekil sunucusu, tüm depolardaki çalışan konteynerleri saniyeler içinde algılar, etiketlerini okur ve sonucu uygular: HTTP/HTTPS yönlendirmesi, TLS sonlandırma ve TCP/UDP yönlendirmesi.
 
-`renet compose` ile başlatılan bir konteyner, elle vekil sunucu yapılandırması olmadan yönlendirilebilir olur. Bir makinede renet'i güncellemek rota sunucusunu kısa süreliğine yeniden başlatır. Bu sırada Traefik bilinen son yapılandırmasıyla hizmet vermeyi sürdürür; bu yüzden trafik kesilmez ve uygulama konteynerlerine dokunulmaz.
+`renet compose` ile başlatılan bir konteyner, elle vekil sunucu yapılandırması olmadan yönlendirilebilir olur. Bir makinede Rediacc ajanını güncellemek trafiği kesmez: vekil sunucu bilinen son yapılandırmasıyla hizmet vermeyi sürdürür ve uygulama konteynerlerine dokunulmaz.
 
 İki etiket katmanı yönlendirmeyi denetler:
 

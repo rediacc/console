@@ -1,6 +1,6 @@
 ---
 title: "rdc repo diff"
-description: "Mostre um diff ao nível dos ficheiros, ao estilo git, entre dois repositórios com fork copy-on-write, sem montar nem percorrer à mão as duas árvores."
+description: "Mostre um diff ao nível dos ficheiros, ao estilo git, entre dois repositórios com fork, sem montar nem percorrer à mão as duas árvores."
 category: Reference
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 40
 language: pt
-sourceHash: "e9e14218b4e35ca9"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "32fe1604fed68367"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # rdc repo diff
 
-O `rdc repo diff` lista os ficheiros que mudaram entre dois repositórios relacionados: um fork e o seu original, ou quaisquer dois repositórios que partilhem um antepassado copy-on-write. O comando é só de leitura. Corre na máquina, e o seu custo acompanha o número de blocos alterados e não o tamanho do repositório, pelo que um repositório de 1 GB e um de 100 GB com as mesmas edições demoram o mesmo.
+O `rdc repo diff` lista os ficheiros que mudaram entre dois repositórios relacionados: um fork e o seu original, ou quaisquer dois repositórios criados por fork a partir de um antepassado comum. O comando é só de leitura. Corre na máquina, e o seu custo acompanha a quantidade de dados alterados e não o tamanho do repositório, pelo que um repositório de 1 GB e um de 100 GB com as mesmas edições demoram o mesmo.
 
 ## Quando usar
 
@@ -22,7 +22,7 @@ O `rdc repo diff` lista os ficheiros que mudaram entre dois repositórios relaci
 - Depois de um restauro, confirmar que o conjunto de ficheiros esperado voltou e que mais nada se desviou.
 - Inspecionar a divergência acumulada de um fork de longa duração.
 
-Os dois lados têm de partilhar um antepassado copy-on-write, pelo que repositórios sem relação não podem ser comparados.
+Os dois lados têm de partilhar um antepassado de fork, pelo que repositórios sem relação não podem ser comparados.
 
 ## Executar um diff
 

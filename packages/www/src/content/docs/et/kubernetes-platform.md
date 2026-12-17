@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: et
-sourceHash: "aadc7f5875e60126"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f8ee1ecee4d4011b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetese platvorm
@@ -18,10 +18,10 @@ See leht kirjeldab, mida Rediacci klaster töökoormuste all pakub: salvestus, K
 
 ## Salvestus
 
-Püsiköited on eraldi kirjutamisel kopeerivad üksused, seega hargneb iga hoidla teistest sõltumatult. Taustaprogramme on kaks:
+Iga hoidla püsiköited hargnevad teistest sõltumatult ja hargnemine jagab muutmata andmeid oma allikaga, nii et see on valmis sekunditega. Taustaprogramme on kaks:
 
-- **Ceph.** Köited on Cephi plokktõmmised. Cephi kogumi loob renet väljaspool Kubernetest ning iga klaster ja iga hargnemine saab eraldatuse jaoks oma nimeruumi. Ceph toetab ka tavalisi Dockeri hoidlaid ning klastri hargnemine kloonib tõmmiseid Kubernetese all.
-- **Kohalik.** Cephita on iga köide väike kirjutamisel kopeeriv tõmmisefail masina andmehoidlas, mis hargnemisel kloonitakse.
+- **Ceph.** Köited on Cephi plokktõmmised. Cephi kogumi loob Rediacc väljaspool Kubernetest ning iga klaster ja iga hargnemine saab eraldatuse jaoks oma nimeruumi. Ceph toetab ka tavalisi Dockeri hoidlaid.
+- **Kohalik.** Cephita asub iga köide masina andmehoidlas.
 
 Andmehoidla käskude kohta vaata [Serveri viide](/et/docs/server-reference-storage).
 
@@ -29,7 +29,7 @@ Andmehoidla käskude kohta vaata [Serveri viide](/et/docs/server-reference-stora
 
 | Distributsioon | Olek |
 |---|---|
-| k3s | Vaikimisi, sisseehitatud ja renet'i paigaldatud. Selle komplekteeritud Traefik ja koormusjaotur on Rediacci proksi kasuks keelatud. |
+| k3s | Vaikimisi, sisseehitatud ja Rediacci paigaldatud. Selle komplekteeritud Traefik ja koormusjaotur on Rediacci proksi kasuks keelatud. |
 | Väline | Too kubeconfig. Tervisekontrollid ja kubeconfigi ligipääs töötavad ning elutsükli käsud teatavad, et need ei kehti. |
 
 Klastri hargnemine ja migreerimine keelduvad töötamast distributsioonil, mis ei saa oma olekut sisse põimida, selge veaga.

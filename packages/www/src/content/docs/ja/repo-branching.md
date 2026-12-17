@@ -1,6 +1,6 @@
 ---
 title: "Git風のブランチ"
-description: "コピーオンライトのフォークをgitのコミットとして扱います。フォークを不変のコミットに固定し、ブランチに名前を付け、コミットを書き込み可能なフォークにチェックアウトし、履歴をたどります。"
+description: "フォークをgitのコミットとして扱います。フォークを不変のコミットに固定し、ブランチに名前を付け、コミットを書き込み可能なフォークにチェックアウトし、履歴をたどります。"
 category: "Reference"
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: commands
 order: 41
 language: ja
-sourceHash: "86a575ff11f050a7"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "d2c791b3a7fdba66"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Git風のブランチ
 
-Rediaccは、コピーオンライトのフォークを、git風の履歴に変えます。**コミット**は、固定された、バイト単位で変化しないフォークで、マウントできません。**ブランチ**は、コミットを指す名前です。`rdc repo checkout`は、コミットを書き込み可能なフォークに戻し、`rdc repo merge`は、2つの履歴の流れを統合します。
+Rediaccは、瞬時に作成されるフォークを、git風の履歴に変えます。**コミット**は、固定された、バイト単位で変化しないフォークで、マウントできません。**ブランチ**は、コミットを指す名前です。`rdc repo checkout`は、コミットを書き込み可能なフォークに戻し、`rdc repo merge`は、2つの履歴の流れを統合します。
 
 コミットはマシンが保持します。ブランチ名、`HEAD`、リフログは、ローカルのCLIのconfigが保持します。これは、gitがオブジェクトと参照を分けているのと同じ分担です。
 

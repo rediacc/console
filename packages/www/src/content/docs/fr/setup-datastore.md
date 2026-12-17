@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 3.1
 language: fr
-sourceHash: "75374d867d8fc5a4"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "8b5c69a747065ee2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Datastores
 
-Un datastore est le pool de stockage d'une machine qui contient les images des dépôts. `rdc machine setup` crée par défaut un datastore local : un système de fichiers BTRFS adossé à un fichier sur le disque propre du serveur. Ce backend convient à presque tous les déploiements sur une seule machine et n'exige rien de plus que le serveur.
+Un datastore est le pool de stockage d'une machine qui contient ses dépôts chiffrés. `rdc machine setup` crée par défaut un datastore local, sur le disque propre du serveur. Ce backend convient à presque tous les déploiements sur une seule machine et n'exige rien de plus que le serveur.
 
 ## Dimensionner le datastore
 
@@ -38,7 +38,7 @@ Les volumes des dépôts à l'intérieur du datastore sont agrandis séparément
 
 ## Utiliser Ceph pour un stockage partagé
 
-Pour un stockage partagé ou à montée en charge horizontale, créez plutôt le datastore sur un cluster Ceph externe. Le datastore vit sur une image RBD avec BTRFS par-dessus, et les forks utilisent des clones RBD en copie sur écriture au lieu de reflinks BTRFS.
+Pour un stockage partagé ou à montée en charge horizontale, créez plutôt le datastore sur un cluster Ceph externe. Le datastore vit sur une image de blocs Ceph (RBD), peut se déplacer entre machines, et les forks y sont tout aussi rapides que sur un datastore local.
 
 ```bash
 rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image datastore-server1 --size 100G
@@ -46,7 +46,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image da
 
 | Option | Description |
 |--------|-------------|
-| `--backend <type>` | `local` (adossé à un fichier, reste sur la machine) ou `rbd` (Ceph, déplaçable entre machines) |
+| `--backend <type>` | `local` (sur le disque propre de la machine, reste sur la machine) ou `rbd` (Ceph, déplaçable entre machines) |
 | `--pool <name>` | Pool Ceph, `rbd` par défaut |
 | `--image <name>` | Nom de l'image RBD, le nom du datastore par défaut |
 | `--cluster <name>` | Lier le datastore à un cluster Kubernetes ; il ne contient alors que des dépôts Kubernetes |

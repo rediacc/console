@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: zh
-sourceHash: "4294ffd05604f176"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "ba9e962483efc2d7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Rediacc 规则
@@ -25,9 +25,9 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 | 变量 | 描述 |
 |----------|-------------|
 | `REDIACC_WORKING_DIR` | 已挂载仓库的根目录 |
-| `REDIACC_NETWORK_ID` | 网络隔离标识符 |
+| `REDIACC_NETWORK_ID` | 仓库隔离环境的标识符 |
 | `REDIACC_REPOSITORY` | 仓库 GUID |
-| `{SVCNAME}_IP` | 服务的环回地址，服务名称为大写 |
+| `{SVCNAME}_IP` | 服务的地址，服务名称为大写 |
 
 最小示例：
 
@@ -45,14 +45,14 @@ down() {
 
 ## Compose
 
-- **请使用 `renet compose`，绝不要使用 `docker compose`。** 它会应用网络隔离、主机网络、环回地址和服务标签。
+- **请使用 `renet compose`，绝不要使用 `docker compose`。** 它会应用网络隔离、主机网络、每个服务的地址和服务标签。
 - **不要设置 `network_mode`。** 每个服务都会被强制使用主机网络。
 - **不要设置 `rediacc.*` 标签**，下面的端口标签除外。其余的会被自动注入。
 - **`ports:` 映射会被忽略。** 添加 `rediacc.service_port` 以获得 HTTP 路由（没有它的服务不会得到路由），用 `rediacc.tcp_ports` 或 `rediacc.udp_ports` 转发其他端口。
 - **重启策略是安全的。** 它们会被自动管理，已停止的容器会被恢复。
 - **危险的设置会被拒绝。** `privileged: true`、`pid: host`、`ipc: host` 以及指向系统路径的主机绑定挂载，无论在 compose 中还是在 Docker API 上都会失败。
 
-在每个容器内，`SERVICE_IP` 保存其自身的环回地址，`REDIACC_NETWORK_ID` 保存隔离 ID。
+在每个容器内，`SERVICE_IP` 保存其自身的地址，`REDIACC_NETWORK_ID` 保存仓库环境的标识符。
 
 ## 部署
 
@@ -60,7 +60,7 @@ down() {
 |---------|--------|
 | `rdc repo up` | 在需要时挂载卷，然后运行 `up()` |
 | `rdc repo down` | 运行 `down()` 并停止 Docker 守护进程；`--unmount` 还会锁定卷 |
-| `rdc repo fork` | 创建带有新 GUID 和网络 ID 的写时复制克隆，无论大小，耗时固定 |
+| `rdc repo fork` | 创建一个拥有自己 GUID 和环境的隔离副本，因为它与原仓库共享未改动的数据，所以无论大小，几秒内即可就绪 |
 | `rdc repo promote <fork>` | 用分叉的数据替换原仓库的数据，同时保留其标识；旧数据会作为备份分叉保留，对其执行 `promote` 可以还原 |
 
 部署之后，`repo up` 和 `repo fork --up` 会为每个带有 `rediacc.service_port` 标签的服务打印 URL 模式。路由会在几秒后生效。开发环境中出现的“Proxy is not running”警告仅供参考。

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.1
 language: fr
-sourceHash: "fd369ce4f4876436"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "60c686ab124a4dff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Labels de routage
@@ -23,8 +23,8 @@ Les labels Docker dans `docker-compose.yml` indiquent au proxy comment router ve
 | Label | Signification |
 |---|---|
 | `rediacc.service_name` | Identité du service |
-| `rediacc.service_ip` | IP de loopback attribuée |
-| `rediacc.network_id` | ID du daemon du dépôt |
+| `rediacc.service_ip` | Adresse de service attribuée |
+| `rediacc.network_id` | Identifiant de l'environnement du dépôt |
 | `rediacc.repo_name` | Nom du dépôt |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Ports sur lesquels le service écoute |
 
@@ -44,7 +44,7 @@ Avec un nom de machine configuré, le service obtient deux routes : `cloud.examp
 
 ## Labels Traefik
 
-`traefik.enable=true` indique au serveur de routes d'utiliser les règles propres du conteneur au lieu d'une route automatique. La syntaxe est celle, standard, de [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/).
+`traefik.enable=true` indique au proxy d'utiliser les règles propres du conteneur au lieu d'une route automatique. La syntaxe est celle, standard, de [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/).
 
 | Label | Rôle |
 |---|---|

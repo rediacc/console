@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: fr
-sourceHash: "cc72407f01ae06dd"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "349f06c21192b168"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Le Règlement général sur la protection des données (RGPD) encadre la collecte, le traitement et le stockage des données personnelles des personnes dans l'UE. Texte complet : [Règlement (UE) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +19,7 @@ Rediacc est auto-hébergé : les données des dépôts restent sur les machines 
 
 | Article | Exigence | Capacité de Rediacc |
 |---------|-------------|--------------------|
-| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principes | Minimisation, intégrité, confidentialité | Les forks sont faits sur la même machine sans transfert réseau. Les dépôts sont chiffrés au repos avec LUKS2. |
+| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principes | Minimisation, intégrité, confidentialité | Les forks sont faits sur la même machine sans transfert réseau. Chaque dépôt est chiffré au repos avec sa propre clé. |
 | [Art. 17](https://gdpr-info.eu/art-17-gdpr/), effacement | Supprimer les données personnelles sur demande | `rdc repo delete` supprime un dépôt et ses données de la machine. Voir Effacement ci-dessous pour les sauvegardes. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), dès la conception | Protection de la vie privée par défaut | Le chiffrement est toujours actif. Les dépôts sont isolés les uns des autres. Le stockage de configuration est chiffré côté client. |
 | [Art. 28](https://gdpr-info.eu/art-28-gdpr/), sous-traitant | Traitement par un tiers | Les données des dépôts ne sont pas envoyées à Rediacc. Les opérations de fork, de clonage et de sauvegarde s'exécutent sur les machines du client et vers les destinations choisies. |

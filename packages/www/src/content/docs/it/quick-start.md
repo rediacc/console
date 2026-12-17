@@ -8,15 +8,15 @@ tags:
 subcategory: setup
 order: -1
 language: it
-sourceHash: "4f2aa69d749ca293"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "4291ab1fa67d8839"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Quick Start
 
 Rediacc esegue ambienti container cifrati e isolati su server di proprietà del cliente. Un repository è un unico file cifrato su disco; una volta montato, diventa una cartella con un proprio daemon Docker e i propri dati applicativi. Questa pagina va da una workstation appena preparata a un servizio in esecuzione e a un suo fork.
 
-Sono coinvolti due strumenti. `rdc` è la CLI sulla workstation. `renet` gira sul server ed è installato da `rdc machine setup`, quindi sul server non si installa nulla a mano.
+Sono coinvolti due strumenti. `rdc` è la CLI sulla workstation. L'agente Rediacc gira sul server ed è installato da `rdc machine setup`, quindi sul server non si installa nulla a mano.
 
 ## Installare la CLI
 
@@ -44,7 +44,7 @@ rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
 ```
 
-La configurazione analizza le chiavi host, installa renet e crea il datastore cifrato. Le opzioni sono in [Configurazione della macchina](/it/docs/setup).
+La configurazione analizza le chiavi host, installa l'agente Rediacc e crea il datastore cifrato. Le opzioni sono in [Configurazione della macchina](/it/docs/setup).
 
 ## Creare e avviare un repository
 
@@ -88,7 +88,7 @@ rdc repo list -m my-server
 rdc repo delete my-app:experiment
 ```
 
-Un fork è un clone copy-on-write creato in tempo costante, per quanto grande sia il repository. È un posto sicuro per provare una migrazione o un aggiornamento. Eliminare il fork lascia intatto l'originale.
+Un fork è una copia isolata che condivide con l'originale i dati non modificati, quindi è pronta in pochi secondi per quanto grande sia il repository. È un posto sicuro per provare una migrazione o un aggiornamento. Eliminare il fork lascia intatto l'originale.
 
 ## Backup e spostamento
 

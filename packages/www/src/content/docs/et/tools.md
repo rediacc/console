@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 9
 language: et
-sourceHash: "8ac1a7987a44db74"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "bb3fdb758215a1a5"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Tööriistad
@@ -104,6 +104,6 @@ Redaktori server paigaldatakse masinasse üks kord ja see töötab liivakastis, 
 ## Seotud
 
 - [Repositooriumid](/et/docs/repositories)
-- [rdc vs renet](/et/docs/rdc-vs-renet)
+- [CLI ja serveriagent](/et/docs/rdc-vs-renet)
 - [Petuleht](/et/docs/rdc-cheat-sheet)
 - [Probleemide lahendamine](/et/docs/troubleshooting)

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ja
-sourceHash: "4294ffd05604f176"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "ba9e962483efc2d7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Rediaccのルール
@@ -25,9 +25,9 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 | 変数 | 説明 |
 |----------|-------------|
 | `REDIACC_WORKING_DIR` | マウントされたリポジトリのルート |
-| `REDIACC_NETWORK_ID` | ネットワークの分離の識別子 |
+| `REDIACC_NETWORK_ID` | リポジトリの分離された環境の識別子 |
 | `REDIACC_REPOSITORY` | リポジトリのGUID |
-| `{SVCNAME}_IP` | サービスのループバックアドレス。サービス名は大文字 |
+| `{SVCNAME}_IP` | サービスのアドレス。サービス名は大文字 |
 
 最小限の例：
 
@@ -45,14 +45,14 @@ down() {
 
 ## Compose
 
-- **`docker compose`ではなく、`renet compose`を使います。** ネットワークの分離、ホストネットワーキング、ループバックアドレス、サービスのラベルが適用されます。
+- **`docker compose`ではなく、`renet compose`を使います。** ネットワークの分離、ホストネットワーキング、サービスごとのアドレス、サービスのラベルが適用されます。
 - **`network_mode`を設定しないでください。** ホストネットワーキングが、すべてのサービスに強制されます。
 - **以下のポートのラベル以外の`rediacc.*`ラベルは、設定しないでください。** 残りは自動的に注入されます。
 - **`ports:`のマッピングは無視されます。** HTTPのルートには`rediacc.service_port`を追加し（ないサービスにはルートがありません）、そのほかのポートを転送するには、`rediacc.tcp_ports`または`rediacc.udp_ports`を追加します。
 - **再起動ポリシーは安全です。** 自動的に管理され、停止したコンテナーは復旧されます。
 - **危険な設定は拒否されます。** `privileged: true`、`pid: host`、`ipc: host`、システムパスへのホストのバインドマウントは、composeでもDocker APIでも失敗します。
 
-すべてのコンテナーの内側では、`SERVICE_IP`が自身のループバックアドレスを、`REDIACC_NETWORK_ID`が分離のIDを保持します。
+すべてのコンテナーの内側では、`SERVICE_IP`が自身のアドレスを、`REDIACC_NETWORK_ID`がリポジトリの環境の識別子を保持します。
 
 ## デプロイ
 
@@ -60,7 +60,7 @@ down() {
 |---------|--------|
 | `rdc repo up` | 必要に応じてボリュームをマウントし、`up()`を実行します |
 | `rdc repo down` | `down()`を実行し、Dockerデーモンを停止します。`--unmount`でボリュームもロックします |
-| `rdc repo fork` | 新しいGUIDとネットワークIDを持つ、コピーオンライトのクローンを、どんなサイズでも一定の時間で作成します |
+| `rdc repo fork` | 独自のGUIDと環境を持つ分離されたコピーを作成します。変更されていないデータを元のリポジトリと共有するため、どんなサイズでも数秒で準備できます |
 | `rdc repo promote <fork>` | オリジナルのデータを、フォークのデータに置き換え、IDは維持します。古いデータはバックアップのフォークとして残り、それに対する`promote`で元に戻せます |
 
 デプロイの後、`repo up`と`repo fork --up`は、`rediacc.service_port`のラベルが付いたすべてのサービスのURLのパターンを表示します。ルートは、数秒後に有効になります。開発環境での「Proxy is not running」という警告は、情報です。

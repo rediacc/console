@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: ar
-sourceHash: "c58532bcaa383bb2"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "b3fed9e851b36c99"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # التوفير السحابي
@@ -58,7 +58,7 @@ rdc machine provision prod-2 --provider my-linode
 1. ينشئ الجهاز الافتراضي.
 2. ينتظر SSH.
 3. يسجّل الجهاز في الإعدادات.
-4. يثبّت renet واعتمادياته.
+4. يثبّت وكيل Rediacc واعتمادياته.
 5. يضبط الوكيل وDNS، آخذاً نطاق القاعدة من الأجهزة الشقيقة ما لم يُمرَّر `--base-domain`.
 
 تتجاوز `--region` و`--type` و`--image` القيم الافتراضية للمزوّد لجهاز واحد. ويتخطى `--no-infra` خطوة الوكيل وDNS، ويطبع `--debug` مخرجات مفصّلة.

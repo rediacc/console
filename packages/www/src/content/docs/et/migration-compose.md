@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: et
-sourceHash: "fe55625706381a04"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "705bcaea18a029c6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Compose-failide migreerimine
 
-Iga hoidla käitab oma Dockeri deemonit ja selle teenused jagavad hosti võrgunimeruumi, igaühel oma unikaalne loopback-aadress. Tavalise Dockeri jaoks kirjutatud compose-fail vajab enne käsuga `renet compose` käivitamist mõnda kustutust. Midagi lisada pole vaja.
+Iga hoidla käitab oma Dockeri deemonit ja iga selle teenus saab oma aadressi. Tavalise Dockeri jaoks kirjutatud compose-fail vajab enne käsuga `renet compose` käivitamist mõnda kustutust. Midagi lisada pole vaja.
 
 ## Enne ja pärast
 
@@ -62,7 +62,7 @@ services:
 2. **Eemalda `network_mode`.** `renet compose` seab igale teenusele hostivõrgu.
 3. **Hoia taaskäivituspoliitikad.** Neid käsitletakse automaatselt ja peatatud konteinerid taastab valvur.
 4. **Ühendu teenuse nime järgi.** Iga teenuse nimi lahendub hoidla sees õigele aadressile, näiteks `postgres` või `redis`. Toored IP-d ühendusstringides, eriti andmebaasidesse või konfiguratsioonifailidesse salvestatud, rikuvad hargnemise eraldatuse. Nimed lahenduvad igas hargnemises õigesti.
-5. **Jäta sidumine rahule.** Teenus võib kuulata aadressil `0.0.0.0` või `localhost`; tuum suunab sidumise teenuse enda loopback-aadressile. Hoidlatevahelisi pordikonflikte ei saa tekkida.
+5. **Jäta sidumine rahule.** Teenus võib kuulata aadressil `0.0.0.0` või `localhost` ja jõuab ikkagi oma aadressile. Hoidlatevahelisi pordikonflikte ei saa tekkida.
 
 Teenuse aadress on saadaval ka kujul `{SERVICE}_IP`: teenuse nimi suurtähtedega, sidekriipsud alakriipsudeks asendatud. Teenusest `listmonk-app` saab `LISTMONK_APP_IP`. Selgesõnaline sidumine sellega on valikuline.
 

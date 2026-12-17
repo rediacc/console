@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5
 language: zh
-sourceHash: "b1d1271ff998db6c"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "9b1472ff7a0bea8e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 本地部署安装
 
-Rediacc 可以把账户服务器、Web 门户和 CLI 分发运行在客户控制的基础设施上。`rdc server install` 会在一台可通过 SSH 访问的机器上完成全部工作：机器检查、renet 设置、DNS、TLS、密钥生成、许可、启动以及所有者账户。需要已注册的账户（`rdc auth login`）。之后服务器会在套餐限额之内自行管理其许可证。
+Rediacc 可以把账户服务器、Web 门户和 CLI 分发运行在客户控制的基础设施上。`rdc server install` 会在一台可通过 SSH 访问的机器上完成全部工作：机器检查、Rediacc 代理设置、DNS、TLS、密钥生成、许可、启动以及所有者账户。需要已注册的账户（`rdc auth login`）。之后服务器会在套餐限额之内自行管理其许可证。
 
 每个值都有对应的参数。在终端上，缺少的值会被询问。带 `--yes` 时不会询问任何内容，缺少值会被拒绝。每一步都会被记录，所以重新运行会跳过已经完成的部分。
 
@@ -64,7 +64,7 @@ rdc server status accounts.example.com
 | 组件 | 命令 |
 |---|---|
 | CLI | `rdc update` |
-| 机器上的 renet | `rdc machine setup <machine>` |
+| 机器上的 Rediacc 代理 | `rdc machine setup <machine>` |
 | 服务器镜像和模板 | `rdc server upgrade <domain>` |
 
 `rdc server upgrade` 会把仓库分叉为回滚点，放入新的镜像，在内置模板更新时重新应用模板，然后重启。它和安装一样接受 `--image`、`--image-file` 和 `--local-image`。

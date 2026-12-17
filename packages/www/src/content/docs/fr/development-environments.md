@@ -8,13 +8,13 @@ tags:
 subcategory: development
 order: 10
 language: fr
-sourceHash: "4cab811ba82b6bcb"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "18f994c9e44e7db7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Des environnements de développement prêts en quelques secondes
 
-Les environnements de préproduction s'écartent de la production à cause de modifications manuelles, de versions qui ne correspondent pas et de données périmées. Un [fork](/fr/docs/repositories) évite cela : c'est une copie en copie sur écriture d'un dépôt, de sorte que l'environnement démarre avec les vraies données et les vraies définitions de services, et ne coûte presque aucun disque supplémentaire tant qu'il ne diverge pas.
+Les environnements de préproduction s'écartent de la production à cause de modifications manuelles, de versions qui ne correspondent pas et de données périmées. Un [fork](/fr/docs/repositories) évite cela : c'est une copie d'un dépôt qui partage les données inchangées avec sa source, de sorte que l'environnement démarre en quelques secondes avec les vraies données et les vraies définitions de services, et n'occupe presque aucun disque supplémentaire tant qu'il ne diverge pas.
 
 > Cette page décrit un cas d'usage, pas une étude de cas client.
 
@@ -22,7 +22,7 @@ Les environnements de préproduction s'écartent de la production à cause de mo
 
 - **Parité avec la production.** Le fork contient les fichiers, les bases de données et les définitions compose du parent au moment du fork.
 - **Rapidité.** Le fork prend à peu près le même temps pour un dépôt de 1 Go et de 100 Go. `--up` monte et démarre les services dans la même étape.
-- **Isolation.** Le fork a son propre daemon Docker, ses propres adresses de loopback et son propre ID réseau. Le travail qui y est fait ne peut pas toucher le parent.
+- **Isolation.** Le fork a son propre daemon Docker et ses propres adresses privées. Le travail qui y est fait ne peut pas toucher le parent.
 - **Faible coût.** Les blocs partagés ne sont stockés qu'une fois : seules les modifications prennent de la place.
 - **Identifiants à l'abri.** Les [secrets de dépôt](/fr/docs/repositories-secrets) ne sont pas copiés dans les forks : une copie de développement ne peut donc pas agir comme le principal de production auprès de services externes.
 

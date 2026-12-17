@@ -1,6 +1,6 @@
 ---
 title: "Sauvegardes planifiées"
-description: "Définissez des stratégies de sauvegarde nommées, liez-les à des machines, déployez-les sous forme de minuteurs systemd et lancez, inspectez ou annulez des sauvegardes."
+description: "Définissez des stratégies de sauvegarde nommées, liez-les à des machines, déployez-les sous forme de planifications sur la machine et lancez, inspectez ou annulez des sauvegardes."
 category: "Guides"
 tags:
   - backup
@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: fr
-sourceHash: "e5e57c07c3643517"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "424c7db8ece886f9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Sauvegardes planifiées
 
-Une stratégie est une planification nommée avec un mode de sauvegarde, une limite de bande passante facultative, des filtres de dépôts et une politique de rétention. Les stratégies sont liées à des machines, et un déploiement transforme celles qui sont liées en minuteurs systemd sur la machine.
+Une stratégie est une planification nommée avec un mode de sauvegarde, une limite de bande passante facultative, des filtres de dépôts et une politique de rétention. Les stratégies sont liées à des machines, et un déploiement transforme celles qui sont liées en minuteurs planifiés sur la machine.
 
 Une configuration courante est une stratégie à chaud horaire pour chaque dépôt, plus une stratégie à froid hebdomadaire pour les dépôts qui ont besoin d'[instantanés cohérents au niveau applicatif](/fr/docs/backup-restore-cold). Les cellules partagées ne sont stockées qu'une fois.
 
@@ -48,7 +48,7 @@ Une stratégie liée à aucune machine n'est jamais déployée. La liaison ne mo
 2. Prévisualisez : `rdc backup schedule -m server-1 --dry-run`. La commande liste chaque stratégie comme `created`, `updated`, `unchanged` ou `removed`.
 3. Déployez : `rdc backup schedule -m server-1`. Relancez après chaque modification de stratégie ou de liaison.
 
-Le déploiement ne touche que les unités dont le contenu a changé : une répétition ne fait donc rien. Si une sauvegarde est en cours pour une stratégie sur le point de changer, le déploiement s'arrête avec une indication pour l'annuler ou passer `--force`, qui applique la modification au prochain déclenchement sans tuer l'exécution. `--reset-failed` efface l'état d'échec de systemd après un déploiement réussi, et est désactivé par défaut afin que les échecs antérieurs restent visibles pour les alertes.
+Le déploiement ne touche que les planifications dont le contenu a changé : une répétition ne fait donc rien. Si une sauvegarde est en cours pour une stratégie sur le point de changer, le déploiement s'arrête avec une indication pour l'annuler ou passer `--force`, qui applique la modification au prochain déclenchement sans tuer l'exécution. `--reset-failed` efface la trace des exécutions échouées antérieures sur la machine après un déploiement réussi, et est désactivé par défaut afin que les échecs antérieurs restent visibles pour les alertes.
 
 ## Lancer, inspecter et annuler
 

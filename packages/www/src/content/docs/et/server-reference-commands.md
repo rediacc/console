@@ -1,6 +1,6 @@
 ---
 title: "Serveri viide: käsud"
-description: "Renet'i käsud hoidlate, compose'i, deemonite, proksi, oleku, kontrollpunktide ja hoolduse jaoks serveris."
+description: "rdc käsud hoidlate, compose'i, deemonite, proksi, oleku, kontrollpunktide ja hoolduse jaoks serveris ning need vähesed käsud, mis käivitatakse serveris endas."
 category: "Concepts"
 tags:
   - operations
@@ -8,34 +8,41 @@ tags:
 subcategory: architecture
 order: 3.1
 language: et
-sourceHash: "c5377af213da0ba6"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "c6982185704fbcb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Serveri viide: käsud
 
-`renet` on serveripoolne binaarfail ja vajab juurõigusi (`sudo`). Enamikul ülesannetel on `rdc` vaste, mis käsitleb mandaate ja masina lahendamist ning mida eelistatakse töökohast. Käivita `renet <command> --help`, et näha kõiki lippe. Paigutuse ja töövoogude kohta vaata [Serveri viide](/et/docs/server-reference).
+Igal serveriülesandel on `rdc` käsk, mis käivitatakse töökohast, käsitleb mandaate ja lahendab masina. Mõni käsk käivitatakse serveris endas, Rediaccfile'i sees või käsuga `rdc term connect` avatud root-kestas. Kõigi lippude nägemiseks käivita mis tahes käsk lipuga `--help`. Töövoogude kohta vaata [Serveri viide](/et/docs/server-reference).
 
 ## Hoidlad
 
 | Ülesanne | Käsk |
 |---|---|
-| Loetle | `renet repository list` |
-| Üksikasjad | `renet repository status --name {uuid}` |
-| Loo | `renet repository create --name {uuid} --network-id {id} --size 2G` |
-| Käivita (haagi, seejärel `up()`) | `renet repository up --name {uuid} --network-id {id} --password-stdin` |
-| Peata (`down()`) | `renet repository down --name {uuid} --network-id {id}` |
-| Hargnemine (kohene, kirjutamisel kopeeriv) | `renet repository fork --name {uuid} --tag {tag}` |
-| Kasvata töötades | `renet repository expand --name {uuid} --size 4G` |
-| Kustuta koos kõigi andmetega | `renet repository delete --name {uuid} --network-id {id}` |
+| Loetle | `rdc repo list -m server-1` |
+| Üksikasjad | `rdc repo status my-app` |
+| Loo | `rdc repo create my-app -m server-1 --size 2G` |
+| Käivita (haagi, seejärel `up()`) | `rdc repo up my-app` |
+| Peata (`down()`) | `rdc repo down my-app` |
+| Hargnemine (valmis sekunditega, olenemata suurusest) | `rdc repo fork my-app --tag {tag}` |
+| Kasvata töötades | `rdc repo expand my-app --size 4G` |
+| Kustuta koos kõigi andmetega | `rdc repo delete my-app` |
 
 ## Compose ja Docker
 
+Rediaccfile'i sees käivitavad ja peatavad `up()` ja `down()` teenused käsuga `renet compose`, mis töötab serveris:
+
 ```bash
-sudo renet compose -- up -d
-sudo renet compose -- logs -f
-sudo renet docker --network-id {id} -- ps
-sudo renet docker --network-id {id} -- logs -f {container}
+renet compose -- up -d
+renet compose -- down
+```
+
+Töökohast loe logisid ja käivita konteineris käske `rdc` abil:
+
+```bash
+rdc repo logs my-app -c {container}
+rdc repo exec my-app -c {container} -- ps aux
 ```
 
 Käivita compose kataloogist, mis sisaldab faili `docker-compose.yml`.
@@ -43,70 +50,65 @@ Käivita compose kataloogist, mis sisaldab faili `docker-compose.yml`.
 ## Olek
 
 ```bash
-renet ps                      # overall status
-renet list all                # system, containers and repositories
-renet list containers         # containers across all daemons
-renet list repositories       # status and disk usage
-renet ips --network-id {id}   # IP allocations of one network
+rdc machine status server-1        # system, repositories, containers and services
+rdc repo list -m server-1          # repositories with status and disk usage
+rdc repo status my-app             # one repository: mount, daemon, containers, disk
 ```
 
 ## Deemonid
 
-Igal hoidlal on oma Dockeri deemon:
+Igal hoidlal on oma Dockeri deemon, mis käivitub ja peatub koos hoidlaga:
 
 ```bash
-renet daemon status --network-id {id}
-renet daemon start  --network-id {id}
-renet daemon stop   --network-id {id}
-renet daemon logs   --network-id {id}
+rdc repo status my-app             # is the daemon running
+rdc repo health my-app             # run the repository's health checks
+rdc repo repair my-app             # run its repair steps, then check again
 ```
 
 ## Proksi
 
 ```bash
-renet proxy status      # proxy and router health
-renet proxy routes      # configured routes
-renet proxy refresh     # re-read routes from running containers
-renet proxy up          # start (and `down` to stop)
-renet proxy logs
+rdc machine infra show server-1    # proxy, DNS and certificate configuration
+rdc machine infra push server-1    # apply it to the machine
 ```
 
-Marsruudid tulevad konteineri siltidest. Vaata [Võrgundus](/et/docs/networking).
+Serveris teatavad `renet proxy status`, `renet proxy routes` ja `renet proxy health` proksi, selle marsruutide ja nende tervise kohta. Marsruudid tulevad konteineri siltidest. Vaata [Võrgundus](/et/docs/networking).
 
 ## Kontrollpunktid
 
-Kontrollpunktid salvestavad töötavate konteinerite oleku (CRIU):
+Kontrollpunkt salvestab töötavate konteinerite oleku, nii et hargnemine või taastamine saab need jätkata sealt, kus need olid. Jäädvusta see hargnemise ajal:
 
 ```bash
-renet checkpoint create   --network-id {id}
-renet checkpoint restore  --network-id {id}
-renet checkpoint validate --network-id {id}
+rdc repo fork my-app --tag {tag} --checkpoint
 ```
+
+Hargnemine jätkab salvestatud protsesse oma esimesel käsul `rdc repo up`. Vaata [Reaalajas migratsiooni reeglid](/et/docs/rules-of-rediacc-criu).
 
 ## Varukoopiad
 
-Kasuta käskude `renet backup` asemel käske `rdc backup snapshot` ja `rdc repo push` või `rdc repo pull`, sest need haldavad mandaate ja masina lahendamist. Vaata [Varundamine ja taastamine](/et/docs/backup-restore).
+Kasuta käske `rdc backup snapshot` ja `rdc repo push` või `rdc repo pull`. Need haldavad mandaate ja masina lahendamist. Vaata [Varundamine ja taastamine](/et/docs/backup-restore).
 
 ## Hooldus
 
 ```bash
-renet prune --dry-run       # preview orphaned networks and IPs
-renet prune                 # remove them
-renet datastore status      # datastore health
-renet datastore validate    # filesystem integrity check
-renet datastore expand      # grow the datastore online
+rdc machine prune server-1 --dry-run   # preview leftover resources
+rdc machine prune server-1             # remove them
+rdc datastore list server-1            # datastores on the machine
+rdc datastore status <datastore>       # one datastore: usage, repositories, snapshots
+rdc repo trim -m server-1              # return freed space to the datastore
+rdc machine repair server-1            # run the safe fixes for health findings
 ```
 
 ## Failisüsteemi liivakast
 
-SSH-seansid hoidlasse töötavad Landlocki failisüsteemi liivakastis. `renet sandbox-exec --detect` teatab, kas tuum seda toetab.
+Hoidlasse avatud kestaseansid, käsuga `rdc term connect my-app` või `rdc vscode connect my-app`, on piiratud selle hoidla failidega. Piirangu rakendab server ja midagi pole vaja seadistada.
 
 ## Hub
 
-`renet hub` paigaldab ja haldab kasutajapõhiseid keskkondi. Vaata [Hub](/et/docs/hub).
+`renet hub` paigaldab ja haldab serveris kasutajapõhiseid keskkondi. Vaata [Hub](/et/docs/hub).
 
 ## Seotud
 
 - [Serveri viide](/et/docs/server-reference)
 - [Serveri viide: salvestus](/et/docs/server-reference-storage)
-- [rdc vs renet](/et/docs/rdc-vs-renet)
+- [CLI ja serveriagent](/et/docs/rdc-vs-renet)

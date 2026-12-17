@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: ar
-sourceHash: "e1f0ec68f91cc8e6"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "0c0d33206843b836"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # تنزيل النسخ الاحتياطية
@@ -60,7 +60,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
 ```
 
-يرسل `rdc backup upload` صورة منزَّلة إلى جهاز ويسجّلها مستودعاً جديداً. يُستأنف النقل بعد الانقطاع، ويتحقق الجهاز من sha256 ورأس LUKS قبل وضع الصورة. يوفّر ملف الحالة بجانب الصورة بيانات الاعتماد، أو يسمّي `--from-repo <name>` المستودع الذي يوفّرها عند ضياع الملف. خيارات أخرى: يسمّي `--as <name>` المستودع، ويختار `--datastore <name>` مخزن البيانات، ويشغّله `--up`، ويطابق `--bwlimit` و`--retries` التنزيل، ويتخطى `--skip-verify` مقارنة sha256.
+يرسل `rdc backup upload` صورة منزَّلة إلى جهاز ويسجّلها مستودعاً جديداً. يُستأنف النقل بعد الانقطاع، ويتحقق الجهاز من sha256 ويتأكد من أن الصورة مستودع مشفّر صالح قبل وضعها. يوفّر ملف الحالة بجانب الصورة بيانات الاعتماد، أو يسمّي `--from-repo <name>` المستودع الذي يوفّرها عند ضياع الملف. خيارات أخرى: يسمّي `--as <name>` المستودع، ويختار `--datastore <name>` مخزن البيانات، ويشغّله `--up`، ويطابق `--bwlimit` و`--retries` التنزيل، ويتخطى `--skip-verify` مقارنة sha256.
 
 ## لقطات النقل القديمة
 

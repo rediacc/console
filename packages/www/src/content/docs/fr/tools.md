@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 9
 language: fr
-sourceHash: "8ac1a7987a44db74"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "bb3fdb758215a1a5"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Outils
@@ -104,6 +104,6 @@ Le serveur d'éditeur est installé une fois sur la machine et s'exécute dans l
 ## Voir aussi
 
 - [Dépôts](/fr/docs/repositories)
-- [rdc et renet](/fr/docs/rdc-vs-renet)
+- [La CLI et l'agent serveur](/fr/docs/rdc-vs-renet)
 - [Aide-mémoire](/fr/docs/rdc-cheat-sheet)
 - [Dépannage](/fr/docs/troubleshooting)

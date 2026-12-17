@@ -1,84 +1,82 @@
 ---
 title: "Çalışan Bir Kubernetes Kümesini Verisiyle Birlikte Fork'layın"
-description: "Rediacc artık çalışan bir Kubernetes kümesini verisiyle birlikte fork'layabiliyor veya başka bir makineye ya da veri merkezine kısa bir geçişle taşıyabiliyor. Ölçülen sayılar yazının içinde."
+description: "Çalışan bir Kubernetes kümesinin tamamını verisiyle birlikte prova için kopyalayın ya da kısa bir geçişle başka bir makineye taşıyın. Ölçülen sayılar yazının içinde."
 author: Rediacc
 publishedDate: 2026-07-07T00:00:00.000Z
+updatedDate: 2026-12-17
 category: announcement
 tags:
   - announcement
   - kubernetes
-  - ceph
-  - k3s
+  - migration
+  - disaster-recovery
 featured: true
 language: tr
-sourceHash: "5c93cc464bff1b4e"
-sourceCommit: 93783ca630fde28333ebf98e04f8cd52136233ce
+audience: "Kubernetes üzerinde durum tutan uygulamalar çalıştıran ve gerçekçi test kopyalarına ya da kümeleri taşımanın bir yoluna ihtiyaç duyan platform ekipleri"
+readerProblem: "Bir yükseltmeyi test etmek ya da bir kümeyi taşımak, onu yedeklerden yeniden kurmak demektir; bu saatler sürer ve yine de canlı veriyi kaçırır."
+benefit: "Çalışan kümenin verisi dahil tam bir kopyası, tek düğümde yaklaşık 85 saniyede; bu sırada asıl küme hizmet vermeyi sürdürür."
+proofSource:
+  - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
+  - packages/www/src/content/docs/en/kubernetes.md
+  - packages/www/src/content/docs/en/kubernetes-clusters.md
+sourceHash: "a063893ce169022a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
 
 > 2026-12-13 güncellemesi: sayılar güncel mimaride yeniden ölçüldü.
 
-> **Özet.** Rediacc artık çalışan bir Kubernetes kümesinin tamamını, verisi dahil, fork'layabilir veya başka bir makineye ya da veri merkezine taşıyabilir. KVM test laboratuvarımızda bir küme fork'u tek düğümde yaklaşık 85 saniye, birden çok düğümde 125 ila 161 saniye sürdü ve üst küme hizmet vermeyi sürdürdü: 4943 sağlık örneğinin 4941'i yanıt verdi (%99,96). Aynı Ceph içindeki bir taşımada geçiş süresi 21,6 saniyeydi, uçtan uca sayıldığında ise 53 ila 56 saniye. Bu sıfır kesinti değildir ve biz de öyle adlandırmayacağız. Kısa ve ölçülmüş bir geçiştir. Bunu başka kimse sunmuyor.
+> **Özet.** Kubernetes üzerinde durum tutan uygulamalar çalıştıran platform ekipleri, test için canlı ortamın gerçekçi bir kopyasına nadiren sahip olur; bir kümeyi taşımak da çoğu zaman uzun bir durdurma ve geri yükleme anlamına gelir. Rediacc çalışan bir kümenin tamamını, verisi dahil, tek düğümde yaklaşık 85 saniyede fork'lar. Test laboratuvarımızda asıl küme, kopyalanırken 4943 sağlık kontrolünün 4941'ine yanıt verdi (%99,96).
 
-## Şimdiye kadarki tek dosya hikâyesi
+## Sorun
 
-Rediacc'in hep tek bir temel hüneri oldu. Tüm sisteminiz tek bir dosyada yaşar: uygulamalar, veritabanları ve ayarlar bir arada. Dosyayı kopyalarsınız, ikinci bir sisteminiz olur. Dosyayı taşırsınız, sistem de onunla taşınır.
+Bir Kubernetes yükseltmesi, bir depolama değişikliği ya da riskli bir dağıtım, gerçek sistem üzerinde bir provayı hak eder. Pratikte prova, zamanla farklılaşmış bir staging kümesinde yapılır: farklı veri, farklı birimler, geçen çeyreğin yapılandırması. Yedeklerden birebir bir kopya kurmak saatler sürer ve kopya ayağa kalktığında çoktan eskimiş olur.
 
-Bugüne kadar bu hikâye tek bir makinede bitiyordu. Depo, tek bir sunucudaki Docker dağıtımıydı. İsterseniz dikey taşınabilirlik diyelim.
+Bir kümeyi başka bir makineye ya da veri merkezine taşımak da aynı biçimdedir. Olağan yol yedek almak, durdurmak, başka bir yerde geri yüklemek ve geride bir şey kalmamış olmasını ummaktır.
 
-## Neler çıktı
+## Ne değişir
 
-Bugün aynı hikâye bir kat yukarıda çalışıyor. Rediacc artık bir kümeyi dosyalar kümesi olarak tutabiliyor: düğüm imajları ve her kalıcı birim. Yani çalışan kümenin tamamı, tek bir deponun her zaman olduğu gibi, fork'lanabilir veya taşınabilir.
+- **Gerçek küme üzerinde prova.** Tek bir komut aynı uygulamalara, ayarlara ve birim verisine sahip ayrı bir küme oluşturur; asıl küme çalışmayı sürdürür.
+- **Kısa ve ölçülmüş bir geçişle taşıma.** İş yükleri kısa bir süre durur ve verileriyle birlikte hedefte yeniden başlar.
+- **Tek bir uygulamayla aynı model.** Bir Kubernetes uygulaması, küme içindeki bir ad alanıdır ve her depo gibi fork'lanır. Küme ad alanlarını barındırır; her ad alanı bir depodur.
 
-Kafamızdaki model değişmiyor. Bir Kubernetes uygulaması, kümenin içindeki bir ad alanından ibarettir. Onu da her depo gibi fork'larsınız. Küme kaptır, ad alanı depodur.
+Tek cümleyle: Rediacc kümenin düğüm disklerini ve tüm kalıcı birimlerini, kopyalayabildiği ya da taşıyabildiği tek bir bütün olarak tutar. Model [Kubernetes belgelerinde](/tr/docs/kubernetes) anlatılıyor.
 
-## Öne çıkan: tüm kümeyi fork'lamak veya taşımak
+## Nasıl görünür
 
 ```bash
-# Tüm bir kümeyi, depolarının verisiyle birlikte yeni bir kümeye klonla
+# Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Tüm bir kümeyi, depolarının verisiyle birlikte başka bir makineye veya veri merkezine taşı
+# Move an entire cluster, including its repos' data, to another machine or datacenter
 rdc cluster migrate prod --to spare
 ```
 
-KVM test laboratuvarında baştan sona ölçülen dürüst sayılar:
+Bu yeni bir Kubernetes değil. Rediacc ekip için k3s çalıştırır ya da kendi kubeconfig dosyasıyla mevcut bir kümeye bağlanır; manifestler değişmeden kalır. Ekibin kendi KVM sunucularında ya da özel VLAN'lı Linode gibi bulutlarda çalışır. Düğüm havuzları depolama ağırlıklı ve hesaplama ağırlıklı düğümleri ayrı tutar, böylece her taraf kendi başına ölçeklenir.
 
-| İşlem | Ne yapar | Ölçülen |
+## Kanıt
+
+KVM test laboratuvarımızda uçtan uca ölçüldü:
+
+| İşlem | Sonuç | Ölçülen |
 |---|---|---|
-| Ceph grup anlık görüntüsü | Kümenin birimlerinin copy-on-write anlık görüntüsü, üst küme hizmet vermeye devam eder | 1,2 ila 8,7 sn |
-| Veri deposu fork'u | Bir veri deposunun copy-on-write klonu | 0,3 ila 10,5 sn |
-| Tüm küme fork'u | Grup anlık görüntüsü, fork için yeni kimlik, üst küme dokunulmadan kalır | tek düğümde ~85 sn, çok düğümde 125 ila 161 sn |
-| Aynı Ceph içinde küme taşıma | Hiç bayt kopyalamadan çitlenmiş yeniden eşleme, ardından hedefte yeniden başlatma | 21,6 sn geçiş, uçtan uca 53 ila 56 sn |
+| Tüm kümenin fork'u, tek düğüm | Kendi kimliğine sahip ayrı bir küme; asıl küme hizmet vermeyi sürdürür | ~85 sn |
+| Tüm kümenin fork'u, birden çok düğüm | Aynısı, düğümler arasında | 125 ila 161 sn |
+| Fork sırasında asıl kümedeki sağlık kontrolleri | Yanıtlanan | 4943'te 4941 (%99,96) |
+| Aynı Ceph depolamasındaki başka bir makineye küme taşıma | Orkestratörün saydığı kesinti süresi | 21,6 sn |
+| Aynı taşıma, baştan sona sayıldığında | Kaynaktaki birimlerin serbest bırakılması dahil | 53 ila 56 sn |
 
-Fork, üst kümeyi çalışır ve dokunulmamış bırakır. Taşıma, küme hizmet vermeye devam ederken önceden kopyalar, sonra durdurur, son farkı gönderir ve hedefte yeniden başlatır. Aynı Ceph üzerinde geçiş süresi, orkestratörün saydığı biçimde 21,6 saniye ölçüldü; düğüm tarafındaki birimlerin geri sökülmesi de pencereye dahil edildiğinde 53 ila 56 saniye. Plan yaparken dürüst olan, uzun olan rakamdır.
+Plan yaparken esas alınması gereken, uzun olan taşıma süresidir.
 
-## Bunu neden başkası sunmuyor
+Velero ve Kasten K10 gibi yedekleme araçları bir kümeyi kopyalayıp başka bir yerde geri yükler; bu bir durdurma ve geri yüklemedir. Cluster API'nin `clusterctl move` komutu kümenin verisini değil, tanımını taşır. Ceph RBD yansıtma, birimleri felaket kurtarma için ikinci bir kümeye kopyalar; kümeyi taşımaz. Küme fork'u ise asıl kümeyi çalışır durumda tutar ve verisini de beraberinde getirir.
 
-İddiayı ortaya atmadan önce kontrol ettik.
+## Sınırlar
 
-- Velero ve Kasten K10 bir kümeyi yedekler ve başka bir yerde geri yükler. Bu durdurup geri yüklemedir. İyi araçlar, ama farklı bir iş.
-- Cluster API'nin `clusterctl move` komutu kümenin tanımını taşır. Şekil taşınır, veri taşınmaz.
-- Ceph RBD yansıtma, birimleri ikinci bir kümeye asenkron olarak kopyalar. Verinin felaket kurtarmasıdır, kümenin taşınması değil.
+- **Taşımanın kesintisi vardır.** Geçiş sırasında iş yükleri hedefte yeniden başlar. Bu canlı taşıma değildir ve yukarıdaki kesinti gerçektir.
+- **Kopyalar çökme tutarlıdır.** Bir fork ya da taşıma, elektrik kesintisinden sonraki durumun aynısını taşır. Veritabanları elektrik kesintisinden sonra nasıl toparlanıyorsa öyle toparlanır; bu yüzden temiz kapanma gerektiren bir uygulama önce durdurulmalı ya da yazmalarını diske boşaltmalıdır.
+- **Laboratuvar sayıları laboratuvar sayılarıdır.** Başka donanım ve küme boyutları bunları değiştirir. Kimseye bir zaman aralığı vaat etmeden önce ekibin kendi donanımında ölçün.
+- **Aynı depolamadaki taşımalar hızlı olan durumdur.** 21,6 sn değeri, aynı Ceph depolamasını paylaşan makineler arasındaki bir taşıma içindir.
 
-Hiçbiri çalışan bir kümeyi verisiyle fork'lamaz. Bu sürümün kapattığı boşluk tam olarak budur.
+## Sonraki adım
 
-## Kubernetes'iniz sizde kalsın
-
-Bu yeni bir Kubernetes değil. Rediacc sizin için k3s çalıştırır ya da kendi kubeconfig'inizle elinizdeki bir kümeye bağlanır. Birimler ceph-csi RBD üzerinde çalışır. Manifestleriniz sizin kalır.
-
-Sağlama, sağlayıcıdan bağımsızdır. Kendi KVM sunucularınızda ya da özel VLAN'lı Linode gibi bulutlarda çalışır. Düğüm havuzları, disk ağırlıklı Ceph düğümlerini işlemci ağırlıklı Kubernetes düğümlerinden ayırır; böylece her taraf kendi koşullarında ölçeklenir.
-
-## Kısıtlar, açıkça
-
-Kayda geçmesini istediğimiz üç şey var.
-
-Taşıma geçişi sırasında iş yükleri hedefte yeniden başlar. Bu canlı taşıma değildir ve öyle satmıyoruz.
-
-Varsayılan tutarlılık çökme tutarlılığıdır: elektrik kesintisiyle aynı anlambilim. İş yükünün dosya sistemleri kopyalama sırasında dondurulursa uygulama tutarlı kopyalar da mümkündür.
-
-Yukarıdaki sayılar KVM test laboratuvarımızdan geliyor. Başka donanım ve küme boyutları bunları değiştirir. Kopyalar copy-on-write olduğu için hikâyenin şekli korunur, ama her ekip bir söz vermeden önce kendi donanımında ölçmeli.
-
-## Deneyin
-
-Nesne modeli ve depolama düzeni dahil tam anlatım [Kubernetes belgelerinde](/tr/docs/kubernetes) yer alıyor. Zaten Rediacc kullanan ekipler CLI'yı güncelleyip bir ad alanı fork'uyla başlayabilir. En üst katmana kadar aynı mantıktır.
+Tam anlatım [Kubernetes belgelerinde](/tr/docs/kubernetes) yer alıyor. Zaten Rediacc kullanan ekipler CLI'yı güncelleyip bir ad alanı fork'uyla başlayabilir.

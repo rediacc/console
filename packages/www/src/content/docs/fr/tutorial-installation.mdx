@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 1
 language: fr
-sourceHash: "c64a66a4ac73c751"
-sourceCommit: "b3a23cc367115224b37a5eb572f3cd011a334a87"
+sourceHash: "55f71ffce84785cb"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,11 +48,11 @@ Exécutez `rdc doctor` pour vérifier Node, SSH et le reste des dépendances de 
 
 ## Pourquoi `rdc` réside sur votre ordinateur
 
-![rdc sur votre ordinateur, renet sur le serveur](/img/tutorials/tutorial-installation/slide-2.svg)
+![rdc sur votre ordinateur, l'agent Rediacc sur le serveur](/img/tutorials/tutorial-installation/slide-2.svg)
 
-`rdc` est le CLI sur votre ordinateur. Le serveur exécute un composant distinct appelé `renet`, que `rdc` provisionne et pilote via SSH. Vous n'avez jamais besoin de vous connecter manuellement à un serveur en SSH. `rdc` le fait pour vous. C'est le modèle : un seul outil sur votre machine, rien à gérer directement sur le serveur.
+`rdc` est le CLI sur votre ordinateur. Le serveur exécute l'agent Rediacc, que `rdc` installe et pilote via SSH. Vous n'avez jamais besoin de vous connecter manuellement à un serveur en SSH. `rdc` le fait pour vous. C'est le modèle : un seul outil sur votre machine, rien à gérer directement sur le serveur.
 
-Nous aborderons la configuration de renet dans les deux tutoriels suivants. C'est plus complexe que l'installation du CLI, mais vous ne le ferez qu'une seule fois par machine.
+Nous aborderons la configuration du serveur dans les deux tutoriels suivants. C'est plus complexe que l'installation du CLI, mais vous ne le ferez qu'une seule fois par machine.
 
 Chaque tutoriel est autonome : il met en place la machine, la configuration et les dépôts qu'il utilise, et rien de ce qu'un tutoriel laisse derrière lui ne se répercute sur le suivant.
 

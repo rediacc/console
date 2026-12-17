@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5
 language: it
-sourceHash: "b1d1271ff998db6c"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "9b1472ff7a0bea8e"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Installazione on-premise
 
-Rediacc può eseguire il server account, il portale web e la distribuzione della CLI su un'infrastruttura controllata dal cliente. `rdc server install` gestisce l'intero lavoro su una macchina raggiungibile via SSH: controlli della macchina, configurazione di renet, DNS, TLS, generazione delle chiavi, licenze, avvio e account del proprietario. È richiesto un account registrato (`rdc auth login`). Il server gestisce poi le proprie licenze entro i limiti del piano.
+Rediacc può eseguire il server account, il portale web e la distribuzione della CLI su un'infrastruttura controllata dal cliente. `rdc server install` gestisce l'intero lavoro su una macchina raggiungibile via SSH: controlli della macchina, configurazione dell'agente Rediacc, DNS, TLS, generazione delle chiavi, licenze, avvio e account del proprietario. È richiesto un account registrato (`rdc auth login`). Il server gestisce poi le proprie licenze entro i limiti del piano.
 
 Ogni valore ha un flag. Su un terminale, un valore mancante viene chiesto. Con `--yes`, non viene chiesto nulla e un valore mancante viene rifiutato. Ogni passaggio viene registrato, quindi una nuova esecuzione salta ciò che è già fatto.
 
@@ -64,7 +64,7 @@ Lo stato mostra salute, livello, certificato e immagine. `--machine` e `--repo` 
 | Componente | Comando |
 |---|---|
 | CLI | `rdc update` |
-| renet sulla macchina | `rdc machine setup <machine>` |
+| L'agente Rediacc sulla macchina | `rdc machine setup <machine>` |
 | Immagine e template del server | `rdc server upgrade <domain>` |
 
 `rdc server upgrade` clona il repository come punto di rollback, colloca la nuova immagine, riapplica il template quando quello integrato è più recente e riavvia. Accetta `--image`, `--image-file` e `--local-image` come l'installazione.

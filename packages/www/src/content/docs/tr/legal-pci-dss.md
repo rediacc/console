@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 6
 language: tr
-sourceHash: "587c6fcd155b0c18"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "ada48290802138bd"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 PCI DSS v4.0.1, kart sahibi verilerini saklayan, işleyen veya ileten her organizasyon için geçerlidir. Referans: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/).
@@ -22,7 +22,7 @@ Rediacc altyapı araçlarıdır ve PCI sertifikalı bir servis değildir. Depo y
 |-------------|--------------------|
 | Gereksinim 1, ağ güvenliği kontrolleri | Her depo kendi Docker daemon'unda ve ağında çalışır ve farklı depoların konteynerleri iletişim kurmaz. |
 | Gereksinim 2, güvenli yapılandırmalar | Rediaccfile yaşam döngüsü kancaları yapılandırmayı yeniden üretilebilir kılar. Şifreleme kimlik bilgilerini operatör üretir. |
-| Gereksinim 3, saklanan hesap verilerini koruma | Her depo biriminde LUKS2 şifrelemesi. |
+| Gereksinim 3, saklanan hesap verilerini koruma | Her depo durağan halde kendi anahtarıyla şifrelenir. |
 | Gereksinim 4, iletimdeki verileri koruma | Uzak işlemler SSH üzerinden çalışır ve yedekler şifreli birimleri aktarır. |
 | Gereksinim 6, güvenli geliştirme | Bir fork, üretimle bağlantısı olmayan bir test ortamı sağlar. Bir fork yine de üretim verisini tutar; bu yüzden temizleyin ya da kapsam içinde sayın. |
 | Gereksinim 7, erişimi kısıtlama | Bir depoya erişim başka birine erişim vermez. SSH anahtarıyla kimlik doğrulama. |

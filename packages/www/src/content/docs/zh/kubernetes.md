@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 6
 language: zh
-sourceHash: "20ad6aa3bc16b585"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "38bb156159c7f48b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
 Kubernetes 集群遵循与 Docker 仓库相同的模型。集群是一组命名的机器，仓库是其中的一个命名空间，分叉会即时复制数据。运行中的集群连同其数据，可以通过很短的切换时间被分叉或迁移到另一台机器或另一个数据中心。工作负载会在目标位置重新启动，所以这是有实测数据的切换，而不是零停机。
 
-集群运行 [k3s](https://k3s.io/)，由 renet 安装和管理。
+集群运行 [k3s](https://k3s.io/)，由 Rediacc 安装和管理。
 
 ## 概念
 
@@ -67,7 +67,7 @@ up() {
 rdc repo fork shop --tag joseph
 ```
 
-这会在同一个集群中创建命名空间 `shop-joseph`，以写时复制的方式克隆每个卷，并部署工作负载。分叉的 URL 会在父级的通配符证书下立即生效。无论数据多大，分叉总是复制数据，且只需几秒钟。URL 请参见[网络](/zh/docs/networking)。
+这会在同一个集群中创建命名空间 `shop-joseph`，复制每个卷，并部署工作负载。分叉的 URL 会在父级的通配符证书下立即生效。无论数据多大，分叉总是复制数据，且只需几秒钟。URL 请参见[网络](/zh/docs/networking)。
 
 ## 分叉或迁移整个集群
 

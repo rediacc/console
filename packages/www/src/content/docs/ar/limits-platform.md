@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: ar
-sourceHash: "625953f7f6fd8c99"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1124f8ffe8c1acd4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # الأنظمة المدعومة وحدود نقاط التفتيش
@@ -26,9 +26,9 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 | openSUSE Leap | 16.0 | 6.4+ |
 | Oracle Linux | 10 (UEK) | UEK 7+ |
 
-تقدّم النواة 6.1 تحسينات BTRFS المهمة لمخازن البيانات الكبيرة، وهي لازمة لعزل الشبكة الذي يفصل المستودعات. لا يُدعم Rocky Linux 10 وRHEL 10، لأن نواتهما الأصلية تُشحن دون الوحدة `btrfs`. ويعمل Oracle Linux 10 لأن نواة Unbreakable Enterprise Kernel الخاصة به تحتفظ بها.
+تقدّم النواة 6.1 تحسينات في التخزين مهمة لمخازن البيانات الكبيرة، وهي لازمة لعزل الشبكة الذي يفصل المستودعات. لا يُدعم Rocky Linux 10 وRHEL 10، لأن نواتهما الأصلية تُشحن دون وحدة تخزين يحتاجها Rediacc. ويعمل Oracle Linux 10 لأن نواة Unbreakable Enterprise Kernel الخاصة به تتضمنها.
 
-توفّر الأنظمة الخمسة كلها BTRFS وcgroups v2 وخطّافات eBPF لـ cgroup. Landlock مطلوب: يرفض Rediacc أصداف مفاتيح المستودعات وعمليات النقل عندما لا يبلّغ فحص صندوق الرمل بتوفره. تفعّل أربعة أنظمة Landlock افتراضياً. ويحتاج Oracle Linux 10 إلى إضافته إلى قائمة `lsm=` عند الإقلاع. راجع [المتطلبات](/ar/docs/requirements).
+توفّر الأنظمة الخمسة كلها ميزات النواة التي يحتاجها Rediacc، ومنها cgroups v2. Landlock مطلوب: يرفض Rediacc أصداف مفاتيح المستودعات وعمليات النقل عندما لا يبلّغ فحص صندوق الرمل بتوفره. تفعّل أربعة أنظمة Landlock افتراضياً. ويحتاج Oracle Linux 10 إلى إضافته إلى قائمة `lsm=` عند الإقلاع. راجع [المتطلبات](/ar/docs/requirements).
 
 ## حدود نقطة التفتيش والاستعادة
 

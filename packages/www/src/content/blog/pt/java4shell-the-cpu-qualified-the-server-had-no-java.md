@@ -1,8 +1,9 @@
 ---
-title: "Java4Shell: o nosso CPU qualificava, o nosso servidor não tinha Java e os nossos templates ensinaram-nos sobre pinning"
-description: "O CVE-2026-114938 exige um CPU com AVX-512 VBMI e um JDK afetado. O nosso servidor tinha o CPU, mas zero JVMs. O trabalho a sério estava nos templates de aplicações que distribuímos, onde uma tag fixada congelou um JDK de 2023."
+title: "Java4Shell: o CPU qualificava, o servidor não tinha Java. Avalie a exposição antes de corrigir."
+description: "O CVE-2026-114938 exige um CPU com AVX-512 VBMI e um JDK afetado. Verificar cada pré-condição transformou uma emergência à meia-noite numa verificação só de leitura, sem nada para corrigir e sem nada para fazer fork."
 author: Rediacc
 publishedDate: 2026-11-20
+updatedDate: 2026-12-17
 category: case-study
 tags:
   - security
@@ -12,47 +13,59 @@ tags:
   - case-study
 featured: true
 language: pt
-sourceHash: "df1e880f9d6ac549"
-sourceCommit: "fca7bdc04b65c873118e8b35ce56fdd0c7c46e1b"
+audience: "Equipas que executam contentores nos seus próprios servidores e fazem a triagem de CVE críticos sob pressão de tempo"
+readerProblem: "Um aviso crítico cuja primeira pré-condição se verifica parece uma emergência, e corrigir tudo durante a noite tem o seu próprio risco."
+benefit: "Verifique cada pré-condição antes de mudar o que quer que seja, para que a equipa corrija o que está exposto e deixe o resto em paz."
+proofSource:
+  - packages/www/src/content/blog/en/java4shell-the-cpu-qualified-the-server-had-no-java.md
+  - packages/www/src/content/docs/en/security-advisories.md
+sourceHash: "8669c8d4cf9a06e1"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
 ---
 
-> **Resumo.** O Java4Shell (CVE-2026-114938) é uma escrita fora dos limites no heap, no descodificador de Base64 compilado por JIT do OpenJDK. Só dispara em CPUs x86-64 com AVX-512 VBMI.
+> **Resumo.** Quando sai um CVE crítico, a primeira pré-condição que se verifica tende a decidir a resposta, e a equipa acaba a aplicar correções a meio da noite. No caso do Java4Shell, o CPU do nosso servidor qualificava, mas uma sondagem aos 43 contentores em execução não encontrou Java nenhum, por isso a resposta certa foi não mudar nada em produção.
 >
-> - O CPU do nosso servidor de produção **tem as quatro flags exigidas**. Só pelo CPU, parecia exposto.
-> - Uma sonda a **43 contentores**, ao host e aos repositórios parados encontrou **zero runtimes Java**. Uma execução de controlo da mesma sonda, à procura de `python3`, encontrou-o em todo o lado onde devia. Nada para corrigir no servidor.
-> - Os templates de aplicações que distribuímos eram outra história. **Quatro** deles arrancam uma JVM. **Três** usam tags flutuantes e já tinham sido reconstruídos a montante com JDKs corrigidos a 20 de novembro.
-> - **Um**, o Elasticsearch, estava fixado em `8.11.0`: uma imagem de novembro de 2023 com o JDK `21.0.1` incluído. A Elastic ainda não tem versão corrigida, por isso o template passa a arrancar o Elasticsearch com a flag de mitigação da própria Elastic, verificada num nó em execução.
+> - A verificação do CPU disse **exposto**.
+> - A verificação dos runtimes encontrou **0 runtimes Java em 43 contentores**, confirmado por uma sondagem de controlo que encontrou o que devia encontrar.
+> - Sem nada vulnerável no servidor, não havia **nada para corrigir e nada para fazer fork**.
 
-## O que foi divulgado
+## O problema
 
-A 17 de novembro, investigadores da Calif publicaram o **Java4Shell**, e a Oracle e o OpenJDK lançaram correções no mesmo dia. A falha está no descodificador de Base64 do HotSpot acelerado por hardware: o caminho AVX-512 VBMI trata mal os últimos caracteres e pode escrever para lá do fim de um buffer no heap. Um atacante remoto sem conta consegue transformar isso em corrupção de memória e, na aplicação certa, em execução de código. O artigo mostra cadeias pré-autenticação para vários produtos de servidor Java conhecidos.
+A 17 de novembro, investigadores publicaram o **Java4Shell** (CVE-2026-114938), e a Oracle e o OpenJDK lançaram correções no mesmo dia. A falha é uma escrita fora dos limites na heap, no descodificador Base64 compilado pelo JIT do OpenJDK. Um atacante remoto sem conta pode transformá-la em corrupção de memória e, na aplicação certa, em execução de código.
 
 Os detalhes que importam para a triagem:
 
-- **Afetados:** OpenJDK 17.0.6 e posteriores, 21, 25 e 27, anteriores às builds corrigidas. O Java 8 e o Java 11 standard não são afetados.
-- **Corrigidas:** 17.0.21.1, 21.0.13.1, 25.0.5.1 e 27.0.1.1 (as builds Temurin levam `+2`, ou `+4` no 27). Um runtime que reporte `17.0.21` sem o `.1` continua vulnerável.
-- **Pré-condições:** um CPU x86-64 com AVX-512 VBMI, um JIT que já tenha compilado o descodificador e um caminho da aplicação que descodifique Base64 a partir de input não confiável. ARM não é afetado.
-- **Pontuação:** 9,2 no CVSS 4.0, 8,1 no CVSS 3.1. Existe uma prova de conceito autónoma pública. Não havia exploração ativa reportada à data da escrita.
-- **Mitigação:** arrancar a JVM com `-XX:-UseBASE64Intrinsics`. A outra opção publicada, `-XX:UseAVX=2`, também funciona em x86-64, mas faz uma JVM ARM recusar-se a arrancar.
+- **Afetados:** OpenJDK 17.0.6 e posteriores, 21, 25 e 27, antes das builds com a correção. O Java 8 e o Java 11 padrão não são afetados.
+- **Corrigidos:** 17.0.21.1, 21.0.13.1, 25.0.5.1 e 27.0.1.1. Um runtime que reporte `17.0.21` sem o `.1` continua vulnerável.
+- **Pré-condições:** um CPU x86-64 com AVX-512 VBMI, um JIT que já tenha compilado o descodificador e um caminho na aplicação que descodifique Base64 a partir de input não confiável. ARM não é afetado.
+- **Pontuação:** 9,2 em CVSS 4.0. Existe uma prova de conceito pública.
+- **Mitigação:** arrancar a JVM com `-XX:-UseBASE64Intrinsics`.
 
-A nossa [ronda de correções anterior](/pt/blog/patching-nginx2root-and-php-fork-first) terminou com um rollout de quatro aplicações começando por um fork. Esta terminou muito mais cedo, e o interessante é perceber porquê.
+Uma pré-condição de hardware é a mais fácil de verificar e a mais tentadora para parar por aí. Se o CPU qualifica, o instinto é "corrigir tudo o que é Java esta noite", e uma atualização apressada durante a noite é um risco por si só.
 
-## Passo 1: o CPU qualifica?
+## O que muda
 
-A maioria dos CVEs tem uma pré-condição de software. Este tem também uma pré-condição de hardware, e é barata de verificar:
+- **Todas as pré-condições são verificadas.** A cadeia quebra no primeiro elo que falha, não no primeiro que se verifica.
+- **Um resultado vazio tem um controlo.** Uma sondagem que não encontra nada só merece confiança depois de a mesma sondagem encontrar algo que devia encontrar.
+- **A produção só muda quando algo está exposto.** Quando o componente vulnerável não existe, o trabalho fica só de leitura. Um fork é o passo de segurança antes de uma alteração; sem alteração, não há nada para fazer fork.
 
-```bash
-rdc term connect hostinger -c "grep -m1 '^flags' /proc/cpuinfo | tr ' ' '\n' | grep -E '^(avx512f|avx512bw|avx512vbmi|bmi2)$'"
-# avx512bw avx512f avx512vbmi bmi2
-```
-
-As quatro. A máquina corre um AMD EPYC 9354P, um CPU de servidor recente com suporte completo a AVX-512. Se a triagem tivesse parado aqui, a resposta seria "exposto, corrigir tudo o que for Java esta noite".
+## Como funciona na prática
 
 ![As três pré-condições: o CPU qualifica, a verificação do JDK falha, por isso o caminho de input nunca é alcançado](/img/blog-java4shell-preconditions.svg)
 
-## Passo 2: há algum Java para corrigir?
+### 1. O CPU qualifica?
 
-O CPU é apenas um elo da cadeia. O segundo elo é um JDK afetado, por isso a pergunta seguinte era simples: que contentores correm Java, afinal?
+```bash
+rdc term connect my-server -c "lscpu | grep -o -w -E 'avx512f|avx512bw|avx512vbmi|bmi2' | sort -u"
+# avx512bw avx512f avx512vbmi bmi2
+```
+
+As quatro flags. Só por esta verificação, o servidor parecia exposto.
+
+### 2. Há algum Java para corrigir?
+
+O segundo elo é um JDK afetado. Os contentores de cada repositório foram interrogados, um repositório de cada vez, através de `rdc term connect <repo>`:
 
 ```bash
 for c in $(docker ps --format '{{.Names}}'); do
@@ -61,103 +74,57 @@ for c in $(docker ps --format '{{.Names}}'); do
 done
 ```
 
-Executámo-lo através de `rdc term connect <repo>@hostinger` para cada repositório da máquina. O `find` por `libjvm.so` apanha JVMs incluídas dentro da pasta de uma aplicação e fora do `PATH`, que é como o Elasticsearch, por exemplo, distribui o seu JDK.
+A procura por `libjvm.so` apanha JVM incluídas dentro da pasta de uma aplicação e fora do `PATH`, que é a forma como alguns produtos distribuem o seu JDK. O resultado foi vazio nos 43 contentores em execução. O host também não tinha Java, e os repositórios parados não tinham imagens com Java.
 
-O resultado foi vazio. Nenhum `java`, nenhum `libjvm.so`, em nenhum dos 43 contentores em execução.
+### 3. Provar o resultado vazio
 
-Um resultado vazio de uma sonda não prova nada até a sonda ter mostrado que consegue encontrar alguma coisa. Por isso o mesmo loop correu outra vez, agora à procura de `python3`, que sabemos que existe nos contentores do ERPNext. Encontrou o Python 3.14 em todos eles. A sonda funciona; o servidor simplesmente não tem Java.
+O mesmo ciclo voltou a correr à procura de `python3`, que se sabia existir em alguns dos contentores. Encontrou Python em todos os sítios onde devia. A sondagem funciona; o servidor simplesmente não tinha Java.
 
-Verificaram-se mais dois sítios antes de fechar a questão. O próprio host não tinha Java nem `/usr/lib/jvm`. Os repositórios sem nada em execução não tinham imagens Java nos seus daemons Docker. Um deles guardava um checkout do nosso próprio monorepo, e os seus ficheiros compose mencionavam `cassandra:5.0` e `elasticsearch:8.11.0`. Isso apontava para o passo seguinte.
+### 4. Para as equipas que usam Java: tags fixadas versus tags flutuantes
 
-## Passo 3: os templates que distribuímos
+![Fixada versus flutuante: a imagem fixada do Elasticsearch manteve um JDK de 2023, as tags flutuantes foram reconstruídas com a correção](/img/blog-java4shell-pinned-vs-floating.svg)
 
-A Rediacc distribui templates de aplicações prontos a usar: um `docker-compose.yaml` mais um Rediaccfile por aplicação. Um servidor que não é nosso pode fazer deploy deles. Por isso, uma imagem Java num template é exposição para todos os clientes com o CPU certo, mesmo quando o nosso servidor está limpo.
+As imagens públicas mostram porque é que a tag importa. Três dias depois da correção, as imagens em tags flutuantes de versão principal (`cassandra:5.0`, `neo4j:5-community`, `solr:9-slim`) já tinham sido reconstruídas com JDK corrigidos. Uma fixação exata como `elasticsearch:8.11.0` continua a trazer o JDK 21.0.1 com que foi construída em novembro de 2023, e nenhuma reconstrução dessa tag o vai mudar.
 
-```bash
-git grep -nE "image:\s*(cassandra|neo4j|solr|elasticsearch|keycloak|kafka|jenkins|tomcat|openjdk|eclipse-temurin)"
-```
+As fixações exatas continuam a ser a escolha certa para aplicações que a equipa atualiza de propósito, porque tornam visível a versão em execução. A regra precisa de uma segunda metade: cada fixação precisa de um alarme que a assinale quando fica para trás.
 
-Quatro templates arrancam uma JVM. Em dois deles a configuração da imagem no registry já indica o JDK. Nos outros dois não, por isso corremos cada imagem uma vez e perguntámos:
-
-```bash
-docker run --rm --entrypoint sh cassandra:5.0 -c 'java -version 2>&1 | head -1'
-# openjdk version "17.0.21.1" 2026-11-17
-```
-
-| Template | Tag no template | JDK lá dentro hoje | Estado |
-|---|---|---|---|
-| Cassandra | `cassandra:5.0` | 17.0.21.1+2 | corrigido a montante, reconstruído a 20 nov |
-| Neo4j | `neo4j:5-community` | 21.0.13.1+2 | corrigido a montante, reconstruído a 20 nov |
-| Solr | `solr:9-slim` | 17.0.21.1+2 | corrigido a montante, reconstruído a 20 nov |
-| Elasticsearch | `elasticsearch:8.11.0` | 21.0.1 (incluído) | **vulnerável**, ainda sem versão corrigida da Elastic |
-
-![Fixado contra flutuante: a imagem fixada do Elasticsearch manteve um JDK de 2023, as tags flutuantes foram reconstruídas com a correção](/img/blog-java4shell-pinned-vs-floating.svg)
-
-## A lição do pinning, revista
-
-O post anterior terminava com "fixar tags exatas". Esta ronda acrescenta uma nota de rodapé a essa regra.
-
-Fixar é o certo para as aplicações que corremos e atualizamos de propósito. O pin torna visível a versão em execução, e uma tag flutuante pode apontar para uma correção enquanto o servidor continua a correr uma imagem antiga, porque o `docker compose up -d` não faz pull de uma imagem que já tem.
-
-Para templates que as pessoas implantam de raiz, o cenário inverte-se. As três tags de major flutuantes (`5.0`, `5-community`, `9-slim`) apanharam o JDK corrigido três dias depois da correção, sem qualquer alteração do nosso lado. O único pin exato, `8.11.0`, congelou o Elasticsearch numa imagem construída em novembro de 2023, com um JDK que nenhuma reconstrução dessa tag vai corrigir.
-
-Por isso a regra que mantemos tem duas metades. As aplicações de produção têm tags exatas e uma atualização deliberada. Os templates também têm pins, porque o Elasticsearch e o Kibana têm de correr a mesma versão, mas todos os pins de templates estão agora listados no nosso registo de pins, onde os gates de frescura assinalam um pin que fica para trás em vez de o deixar parado durante três anos.
-
-## Passo 4: a mitigação, provada num nó real
-
-A Elastic anunciou que a correção chega como atualização do JDK incluído nas próximas versões 8.19.26, 9.4.10, 9.5.7 e 9.6.0. Até existir uma delas, a orientação oficial é a flag da JVM. No template, isso é mais uma palavra em `ES_JAVA_OPTS`:
+Até existir uma versão corrigida para um produto fixado, a flag da JVM é a mitigação oficial. No Elasticsearch é mais uma palavra em `ES_JAVA_OPTS`:
 
 ```yaml
 environment:
   - "ES_JAVA_OPTS=-Xms${ES_HEAP_SIZE} -Xmx${ES_HEAP_SIZE} -XX:-UseBASE64Intrinsics"
 ```
 
-![O que a flag muda: o JIT mantém o descodificador Java simples em vez do intrinsic AVX-512](/img/blog-java4shell-intrinsic-flag.svg)
+![O que a flag muda: o JIT mantém o descodificador Java simples em vez do intrínseco AVX-512](/img/blog-java4shell-intrinsic-flag.svg)
 
-Uma flag num ficheiro compose é só uma afirmação até a JVM a confirmar. Verificámos duas vezes. Primeiro, o próprio JDK incluído, com e sem a flag:
-
-```bash
-J=/usr/share/elasticsearch/jdk/bin/java
-docker run --rm --entrypoint $J elasticsearch:8.11.0 -XX:+PrintFlagsFinal -version | grep ' UseBASE64Intrinsics '
-#  bool UseBASE64Intrinsics = true   {product} {default}
-docker run --rm --entrypoint $J elasticsearch:8.11.0 -XX:-UseBASE64Intrinsics -XX:+PrintFlagsFinal -version | grep ' UseBASE64Intrinsics '
-#  bool UseBASE64Intrinsics = false  {product} {command line}
-```
-
-Depois, um cluster real de um só nó arrancado com as opções do template. Ficou verde, e a sua própria API listou a flag entre os argumentos da JVM:
+Uma flag num ficheiro compose é uma afirmação até a JVM em execução a confirmar. Um nó arrancado com estas opções listou a flag entre os seus argumentos da JVM:
 
 ```bash
-curl -s localhost:19200/_nodes/jvm | jq '.nodes[].jvm.input_arguments | map(select(test("BASE64")))'
+curl -s localhost:9200/_nodes/jvm | jq '.nodes[].jvm.input_arguments | map(select(test("BASE64")))'
 # ["-XX:-UseBASE64Intrinsics"]
 ```
 
-## O que correu mal
+## Provas
 
-**A verificação do CPU quase decidiu a resposta.** É a pré-condição mais visível, custa um comando e dizia "exposto". Só a segunda verificação, à procura de uma JVM a sério, transformou uma emergência a meio da noite numa alteração de template.
+Medido no nosso próprio servidor de produção a 20 de novembro:
 
-**Uma suite de testes correu onde não devia.** Para validar a edição do template, corremos a suite de ciclo de vida do pacote de templates numa workstation. Essa suite destina-se a um repositório Rediacc licenciado, não a um host Docker simples, e gastou mais de dez minutos a arrancar outros templates. Mostrou também que um template sem relação com isto escrevia o seu segredo gerado na própria pasta de código-fonte, um ficheiro que ninguém quer num commit. Esse template passa a escrever o segredo fora da árvore de código-fonte, e a suite recusa arrancar sem o repositório de que precisa.
+| Verificação | Resultado |
+|---|---|
+| Flags de CPU exigidas pela falha | 4 de 4 presentes |
+| Contentores em execução sondados | 43 |
+| Runtimes Java encontrados | 0 |
+| Sondagem de controlo para `python3` | Encontrado onde era esperado |
+| Alterações feitas em produção | Nenhuma |
 
-**Não havia nada para fazer fork.** O nosso passo de segurança habitual, um fork do repositório de produção antes de qualquer alteração, não tinha alvo desta vez. A alteração vivia num ficheiro de template no git, por isso a rede de segurança foi um commit revisável e um teste de arranque real, não um snapshot.
+O trabalho foi conduzido por um agente de IA (Claude Code) através do `rdc`, com acesso concedido pelo operador antes de a sessão começar. Cada passo no servidor foi uma leitura.
 
-## As escolhas e porquê
+## Limites
 
-| Opção que tínhamos | O que escolhemos | Porquê |
-|---|---|---|
-| Tratar a verificação do CPU como a resposta | Procurar uma JVM a sério | O CPU dizia exposto; sem JVM não havia nada para explorar. |
-| Confiar numa sonda vazia | Correr um controlo que tem de encontrar algo | Um resultado vazio de uma sonda avariada é igual ao de um servidor limpo. |
-| Ler a versão do JDK no registry | Correr cada imagem uma vez | Duas das quatro imagens não registam a versão do JDK na configuração. |
-| `-XX:UseAVX=2` | `-XX:-UseBASE64Intrinsics` | Mais estreita: desliga uma rotina, não todas as acelerações AVX-512, e uma JVM ARM continua a arrancar. |
-| Subir o Elasticsearch já para o 8.19 mais recente | Manter o 8.11.0, adicionar a flag, subir quando a versão corrigida sair | As versões mais recentes hoje ainda incluem um JDK afetado, e o Kibana tem de mudar no mesmo passo. |
-| Pins exatos em todo o lado | Pins exatos mais um gate de frescura em cada pin de template | Um pin sem alarme congelou um JDK de 2023; o gate mantém o pin e acrescenta o alarme. |
+- **Este servidor não tinha Java; outros terão.** O resultado aplica-se ao servidor sondado. Uma equipa com cargas de trabalho Java precisa da correção ou da flag de mitigação.
+- **Uma sondagem só vê aquilo que procura.** As verificações acima cobrem o `java` no `PATH` e ficheiros `libjvm.so` incluídos. Um runtime com outro nome precisa da sua própria procura.
+- **A mitigação é temporária.** Retire a flag assim que a versão corrigida do fornecedor estiver instalada.
+- **A alternativa `-XX:UseAVX=2` é mais abrangente.** Desliga todas as acelerações AVX-512, e uma JVM em ARM recusa-se a arrancar com ela, e é por isso que a flag mais específica é a melhor opção por omissão.
 
-## A checklist que mantemos
+## Próximo passo
 
-1. Verificar todas as pré-condições, não só a primeira que coincide.
-2. Procurar o próprio runtime (`java`, `libjvm.so`), não só o nome de um produto.
-3. Provar cada sonda vazia com um controlo.
-4. Varrer o que distribuímos, não só o que corremos.
-5. Ler a versão dentro da imagem; correr a imagem quando a configuração é omissa.
-6. Preferir a mitigação mais estreita e confirmá-la no processo em execução.
-7. Acompanhar a versão corrigida do fornecedor e remover a mitigação quando ela chegar.
-
-Tal como na ronda anterior, um agente de IA (Claude Code) fez o trabalho através do `rdc`, com acesso à produção concedido pelo operador antes do início da sessão. Desta vez a produção não mudou de todo: cada passo no servidor foi uma leitura, e a única correção foi para um template, via git, com um teste real por trás.
+O Rediacc executa este tipo de verificação de exposição por equipa e por repositório; o [guia de avisos de segurança](/pt/docs/security-advisories) mostra como um caso passa de aviso a veredicto.

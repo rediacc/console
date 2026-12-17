@@ -1,6 +1,6 @@
 ---
 title: "计划备份"
-description: "定义命名的备份策略，把它们绑定到机器，部署为 systemd 定时器，并运行、检查或取消备份。"
+description: "定义命名的备份策略，把它们绑定到机器，部署为机器上的计划任务，并运行、检查或取消备份。"
 category: "Guides"
 tags:
   - backup
@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: zh
-sourceHash: "e5e57c07c3643517"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "424c7db8ece886f9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 计划备份
 
-策略是一个命名的计划，带有备份模式、可选的带宽限制、仓库过滤条件和保留策略。策略绑定到机器，部署时会把已绑定的策略变成机器上的 systemd 定时器。
+策略是一个命名的计划，带有备份模式、可选的带宽限制、仓库过滤条件和保留策略。策略绑定到机器，部署时会把已绑定的策略变成机器上的定时计划。
 
 常见的配置是：为所有仓库设置每小时的热策略，再为需要[应用一致性快照](/zh/docs/backup-restore-cold)的仓库设置每周的冷策略。共享的单元只存储一次。
 
@@ -48,7 +48,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 2. 预览：`rdc backup schedule -m server-1 --dry-run`。它把每个策略列为 `created`、`updated`、`unchanged` 或 `removed`。
 3. 部署：`rdc backup schedule -m server-1`。每次更改策略或绑定后都要重新运行。
 
-部署只会改动内容发生变化的单元，所以重复执行不会产生任何影响。如果某个即将更改的策略有备份正在运行，部署会停止，并提示取消它或传入 `--force`，后者会在下一个周期应用更改，而不会终止正在运行的任务。`--reset-failed` 会在部署成功后清除 systemd 的失败状态，默认关闭，以便之前的失败仍能被告警看到。
+部署只会改动内容发生变化的计划，所以重复执行不会产生任何影响。如果某个即将更改的策略有备份正在运行，部署会停止，并提示取消它或传入 `--force`，后者会在下一个周期应用更改，而不会终止正在运行的任务。`--reset-failed` 会在部署成功后清除机器上之前失败运行的记录，默认关闭，以便之前的失败仍能被告警看到。
 
 ## 运行、检查与取消
 

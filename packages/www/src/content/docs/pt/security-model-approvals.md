@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: pt
-sourceHash: "61d1dd9c4809cd9f"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "e7edd2c2420a3a13"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Modelo de segurança: aprovações, mudança de chave e recuperação
@@ -34,9 +34,9 @@ Por omissão, uma passkey faz as duas coisas quando consegue desbloquear. Um mem
 
 ## Mudança de chave
 
-Mudar a chave da organização (a CEK) tem quatro efeitos:
+Mudar a chave da organização tem quatro efeitos:
 
-1. A nova chave é selada automaticamente para todos os membros atuais.
+1. Todos os membros atuais recebem a nova chave automaticamente.
 2. Todas as configurações e o seu histórico recebem chaves novas.
 3. O segredo do próprio servidor é substituído.
 4. Os membros removidos não recebem nada.

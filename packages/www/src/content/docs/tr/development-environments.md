@@ -8,13 +8,13 @@ tags:
 subcategory: development
 order: 10
 language: tr
-sourceHash: "4cab811ba82b6bcb"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "18f994c9e44e7db7"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Saniyeler içinde ayağa kalkan geliştirme ortamları
 
-Staging ortamları elle yapılan değişiklikler, uyumsuz sürümler ve eski verilerle üretimden sapar. [Fork](/en/docs/repositories) bunu önler: bir deponun copy-on-write kopyasıdır; bu yüzden ortam gerçek veriden ve gerçek servis tanımlarından başlar ve ayrışana kadar neredeyse hiç ek disk tüketmez.
+Staging ortamları elle yapılan değişiklikler, uyumsuz sürümler ve eski verilerle üretimden sapar. [Fork](/en/docs/repositories) bunu önler: değişmeyen verileri kaynağıyla paylaşan bir depo kopyasıdır; bu yüzden ortam saniyeler içinde gerçek veriden ve gerçek servis tanımlarından başlar ve ayrışana kadar neredeyse hiç ek disk kaplamaz.
 
 > Bu sayfa bir kullanım senaryosunu anlatır, bir müşteri vaka çalışmasını değil.
 
@@ -22,7 +22,7 @@ Staging ortamları elle yapılan değişiklikler, uyumsuz sürümler ve eski ver
 
 - **Üretimle denklik.** Fork, fork'lama anındaki üst deponun dosyalarına, veritabanlarına ve compose tanımlarına sahiptir.
 - **Hız.** Fork'lama 1 GB'lık ve 100 GB'lık bir depo için yaklaşık aynı sürer. `--up` aynı adımda bağlar ve servisleri başlatır.
-- **Yalıtım.** Fork'un kendi Docker daemon'u, loopback adresleri ve ağ kimliği vardır. İçindeki çalışma üst depoya dokunamaz.
+- **Yalıtım.** Fork'un kendi Docker daemon'u ve kendi özel adresleri vardır. İçindeki çalışma üst depoya dokunamaz.
 - **Düşük maliyet.** Ortak bloklar bir kez saklanır; bu yüzden yalnızca değişiklikler yer kaplar.
 - **Güvenli kimlik bilgileri.** [Depo gizli değerleri](/en/docs/repositories-secrets) fork'lara kopyalanmaz; böylece bir geliştirme kopyası dış servislere karşı üretim kimliği olarak davranamaz.
 

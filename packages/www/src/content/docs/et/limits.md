@@ -10,8 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: et
-sourceHash: "4a1b5b7646a2f200"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "0dbf7a80fb931e9f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Piirangud ja kvoodid
@@ -28,11 +28,11 @@ Hoidlate arvul masina kohta kõva ülempiiri pole. Otsustavad ketas, RAM ja CPU:
 
 | Ressurss | Mõju |
 |---|---|
-| Ketas | Iga hoidla on krüptitud kettatõmmis ja kõik tõmmised peavad mahtuma andmehoidla kogumisse |
+| Ketas | Iga hoidla on krüptitud ja salvestatud andmehoidla kogumisse ning kõik hoidlad peavad sinna mahtuma |
 | RAM | Iga töötav hoidla käivitab oma Dockeri deemoni ja konteinerid |
 | CPU | Paralleelne käivitamine, varundamine ja hargnemine lisavad ajutist koormust |
 
-32 GB RAM-i ja 500 GB salvestusega masinad käitavad tavaliselt 100 või rohkem hoidlat. Hargnemistel pole samuti piirangut. Hargnemine on kirjutamisel kopeeriv kloon oma salvestuse, aadresside ja Dockeri deemoniga ning kasutab ketast ainult pärast loomist kirjutatud andmete jaoks.
+32 GB RAM-i ja 500 GB salvestusega masinad käitavad tavaliselt 100 või rohkem hoidlat. Hargnemistel pole samuti piirangut. Hargnemine jagab muutmata andmeid oma allikaga, sellel on oma aadressid ja Dockeri deemon ning see kasutab ketast ainult pärast loomist kirjutatud andmete jaoks.
 
 ## Andmehoidla ja hoidla suurus
 
@@ -40,9 +40,9 @@ Andmehoidla on masina seadistamisel loodud fikseeritud suurusega kogum. See ei k
 
 - Soovitatav miinimum on 50 GB ja maksimum on ketas.
 - Muuda kogumi suurust käsuga `rdc datastore resize` pärast kõigi hoidlate lahtihaakimist.
-- Kogum kasutab BTRFS-i ja vajab **Linuxi tuuma 6.1 või uuemat**.
+- Kogum vajab **Linuxi tuuma 6.1 või uuemat**.
 
-Igal hoidlal on loomisel seatud maksimaalne suurus, vaikimisi 10 GB. Muuda seda käsitsi käsuga `rdc repo resize` või sea [automaatne suuruspoliitika](/et/docs/repositories-storage#automatic-size-policy), et masin kasvataks seda võrgus kuni selge laeni. Automaatselt kasvavad ainult hoidlad, mitte kunagi kogum. Hõredad tõmmised hõivavad ainult kirjutatu ja [`repo trim`](/et/docs/repositories-storage#reclaim-space-with-trim) annab vabanenud ruumi kogumisse tagasi. Kvoodid võivad kokku anda rohkem kui kogum, seega jälgi [salvestuse tervise aruannet](/et/docs/monitoring#storage-health).
+Igal hoidlal on loomisel seatud maksimaalne suurus, vaikimisi 10 GB. Muuda seda käsitsi käsuga `rdc repo resize` või sea [automaatne suuruspoliitika](/et/docs/repositories-storage#automatic-size-policy), et masin kasvataks seda võrgus kuni selge laeni. Automaatselt kasvavad ainult hoidlad, mitte kunagi kogum. Hoidla hõivab ainult kirjutatu ja [`repo trim`](/et/docs/repositories-storage#reclaim-space-with-trim) annab vabanenud ruumi kogumisse tagasi. Kvoodid võivad kokku anda rohkem kui kogum, seega jälgi [salvestuse tervise aruannet](/et/docs/monitoring#storage-health).
 
 ## CLI
 

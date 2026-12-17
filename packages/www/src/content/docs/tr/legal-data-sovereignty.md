@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 7
 language: tr
-sourceHash: "b391ed09ef912ef7"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "368ad40858af1a1b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Birçok ülke kişisel verilerin ulusal sınırlar içinde saklanmasını ve işlenmesini ya da yurt dışına aktarımın kısıtlanmasını şart koşar. Rediacc'taki depo verileri müşterinin seçtiği makinelerde kalır; bu yüzden o makineleri gereken yargı bölgesine yerleştirmek veriyi orada tutar. Fork'lar aynı makinede yapılır ve yedekler yalnızca müşterinin yapılandırdığı hedeflere gider.
@@ -47,7 +47,7 @@ Her satır, yasayı ve kendi sunucunuzda barındırmanın ele aldığı kural t�
 | Singapur | [PDPA](https://sso.agc.gov.sg/Act/PDPA2012) | Makul güvenlik ve aktarım sınırları. |
 | Rusya | [Federal Law 242-FZ](https://pd.rkn.gov.ru/) | Rusya vatandaşlarının kişisel verileri Rusya'daki sunucularda saklanır. |
 
-Şifreleme veya güvenlik önlemleri gerektiren yasalar için, Rediacc'ın sağladığı teknik önlemler durağan LUKS2 şifrelemesi ve depo başına yalıtımdır.
+Şifreleme veya güvenlik önlemleri gerektiren yasalar için, Rediacc'ın sağladığı teknik önlemler depo başına durağan şifreleme ve depo başına yalıtımdır.
 
 ## Verileri Yargı Bölgesi İçinde Tutma
 

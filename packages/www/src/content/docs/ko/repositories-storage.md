@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.1
 language: ko
-sourceHash: "f00aa6984e9c35ef"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f0b2e9c3b093913b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 리포지토리 스토리지와 크기 조정
 
-리포지토리의 크기는 할당이 아니라 최댓값입니다. 이미지는 희소 파일이어서 기록된 데이터에 대해서만 풀 공간을 사용합니다. 세 가지 도구가 이를 관리합니다. 최댓값을 위한 resize, 해제된 블록을 풀에 돌려주는 trim, 둘을 모두 자동으로 하는 크기 정책입니다.
+리포지토리의 크기는 할당이 아니라 최댓값입니다. 리포지토리는 실제로 기록된 데이터만큼만 데이터스토어 공간을 사용합니다. 세 가지 도구가 이를 관리합니다. 최댓값을 위한 resize, 해제된 블록을 풀에 돌려주는 trim, 둘을 모두 자동으로 하는 크기 정책입니다.
 
 ## 크기 조정
 

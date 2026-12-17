@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9
 language: es
-sourceHash: "6e2cc43802506a07"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a9d0d8c631051be2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Monitorización
@@ -21,7 +21,7 @@ La CLI informa de la salud de una máquina, sus repositorios, contenedores y ser
 rdc machine health server-1
 ```
 
-El informe cubre los recursos del sistema, los contenedores, los servicios de systemd, la salud de los discos, los montajes y el uso de los repositorios, las copias de seguridad, las licencias, los procesos de renet desactualizados, la salud de los repositorios y los certificados del proxy. Cada hallazgo tiene un código, una gravedad (`info`, `warning`, `error` o `critical`), un sujeto y un detalle. Los hallazgos con una corrección segura llevan además un `fix`.
+El informe cubre los recursos del sistema, los contenedores, los servicios de systemd, la salud de los discos, los montajes y el uso de los repositorios, las copias de seguridad, las licencias, los procesos desactualizados del agente de Rediacc, la salud de los repositorios y los certificados del proxy. Cada hallazgo tiene un código, una gravedad (`info`, `warning`, `error` o `critical`), un sujeto y un detalle. Los hallazgos con una corrección segura llevan además un `fix`.
 
 | Código de salida | Significado |
 |---|---|
@@ -71,7 +71,7 @@ Un repositorio sin comprobación `health()` imprime **no check** y termina con `
 rdc doctor
 ```
 
-`rdc doctor` comprueba la CLI, Node.js, renet, Docker, la configuración activa, la clave SSH y la compatibilidad con máquinas virtuales locales. Cada comprobación informa de OK, Warning o Error, y el código de salida es `0`, `1` o `2` en consecuencia. Ejecútalo primero cuando algo falle.
+`rdc doctor` comprueba la CLI, Node.js, el agente de Rediacc, Docker, la configuración activa, la clave SSH y la compatibilidad con máquinas virtuales locales. Cada comprobación informa de OK, Warning o Error, y el código de salida es `0`, `1` o `2` en consecuencia. Ejecútalo primero cuando algo falle.
 
 ## Disponibilidad de los servicios durante los despliegues
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: es
-sourceHash: "035179eb3f99ad57"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "211091fb9ee3fb61"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Renovación de licencias en las máquinas
@@ -19,7 +19,7 @@ Las copias de seguridad programadas se ejecutan sin supervisión y necesitan una
 
 Cada licencia registra la dirección del servidor de cuentas que la firmó. La máquina presenta su licencia instalada a ese servidor, que verifica su propia firma y devuelve una licencia nueva con una validez renovada. La máquina la instala y la vuelve a validar. Una máquina que atiende a dos servidores de cuentas renueva con cada uno. La renovación también vuelve a vincular la licencia a la máquina tras una migración de VM.
 
-Cada copia de seguridad programada intenta antes una renovación. El intento es de mejor esfuerzo, así que un rechazo, un problema de red o un Renet Agent más antiguo nunca impiden la propia copia. La renovación también se puede ejecutar a mano en la máquina:
+Cada copia de seguridad programada intenta antes una renovación. El intento es de mejor esfuerzo, así que un rechazo, un problema de red o un agente de Rediacc más antiguo nunca impiden la propia copia. La renovación también se puede ejecutar a mano en la máquina:
 
 ```bash
 sudo renet license renew

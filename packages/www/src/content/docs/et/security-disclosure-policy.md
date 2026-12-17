@@ -8,8 +8,8 @@ tags:
 subcategory: foundations
 order: 9
 language: et
-sourceHash: "a05083f327bd078d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "4f917e9649036bb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc ootab teateid turvahaavatavustest oma toodetes ja teenustes. See poliitika ütleb, mis kuulub ulatusse, kuidas teatada ja mida teataja võib oodata. Masinloetav kontaktifail asub aadressil `/.well-known/security.txt` (RFC 9116).
@@ -18,7 +18,7 @@ Rediacc ootab teateid turvahaavatavustest oma toodetes ja teenustes. See poliiti
 
 Ulatuses:
 
-- CLI `rdc` ja masinaorkestraator `renet`.
+- CLI `rdc` ja serveris töötav Rediacci agent.
 - Kontoserver, selle veebiportaal ja selle API.
 - Rediacci veebisaidid domeenide `rediacc.com` ja `rediacc.cloud` all.
 - Väljalaske artefaktid: binaarfailid, konteinerite tõmmised ja paigaldajad.

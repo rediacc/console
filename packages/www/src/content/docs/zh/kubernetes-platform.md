@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: zh
-sourceHash: "aadc7f5875e60126"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f8ee1ecee4d4011b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes 平台
@@ -18,10 +18,10 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
 ## 存储
 
-持久卷是独立的写时复制单元，所以每个仓库的分叉互不影响。有两种后端：
+每个仓库的持久卷独立于其他仓库进行分叉，分叉与其来源共享未改动的数据，因此几秒内即可就绪。有两种后端：
 
-- **Ceph。** 卷是 Ceph 块镜像。Ceph 存储池由 renet 在 Kubernetes 之外置备，每个集群和每个分叉都有自己的命名空间以实现隔离。Ceph 也支撑普通的 Docker 仓库，集群分叉会在 Kubernetes 之下克隆镜像。
-- **本地。** 没有 Ceph 时，每个卷都是机器数据存储中的一个小型写时复制镜像文件，分叉时克隆。
+- **Ceph。** 卷是 Ceph 块镜像。Rediacc 在 Kubernetes 之外置备 Ceph 存储池，每个集群和每个分叉都有自己的命名空间以实现隔离。Ceph 也支撑普通的 Docker 仓库。
+- **本地。** 没有 Ceph 时，每个卷都存放在机器的数据存储中。
 
 数据存储命令请参见[服务器参考](/zh/docs/server-reference-storage)。
 
@@ -29,7 +29,7 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
 | 发行版 | 状态 |
 |---|---|
-| k3s | 默认，内嵌并由 renet 安装。其自带的 Traefik 和负载均衡器已被禁用，改用 Rediacc 代理。 |
+| k3s | 默认，内嵌并由 Rediacc 安装。其自带的 Traefik 和负载均衡器已被禁用，改用 Rediacc 代理。 |
 | 外部 | 自带 kubeconfig。健康检查和 kubeconfig 访问可用，生命周期命令会报告它们不适用。 |
 
 集群分叉和迁移会拒绝在无法内嵌其状态的发行版上运行，并给出明确的错误。

@@ -1,6 +1,6 @@
 ---
 title: "服务器参考：命令"
-description: "服务器上用于仓库、compose、守护进程、代理、状态、检查点和维护的 renet 命令。"
+description: "用于服务器上仓库、compose、守护进程、代理、状态、检查点和维护的 rdc 命令，以及少数在服务器本身上运行的命令。"
 category: "Concepts"
 tags:
   - operations
@@ -8,34 +8,41 @@ tags:
 subcategory: architecture
 order: 3.1
 language: zh
-sourceHash: "c5377af213da0ba6"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "c6982185704fbcb9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 服务器参考：命令
 
-`renet` 是服务器端的二进制文件，需要 root 权限（`sudo`）。大多数任务都有对应的 `rdc` 命令，它会处理凭证和机器解析，从工作站操作时更推荐使用。运行 `renet <command> --help` 可查看每个参数。布局和工作流程请参见[服务器参考](/zh/docs/server-reference)。
+每项服务器任务都有一个从工作站运行的 `rdc` 命令，它会处理凭证并解析目标机器。少数命令在服务器本身上运行，即在 Rediaccfile 中，或在用 `rdc term connect` 打开的 root shell 中。任何命令加上 `--help` 即可查看所有参数。工作流程请参见[服务器参考](/zh/docs/server-reference)。
 
 ## 仓库
 
 | 任务 | 命令 |
 |---|---|
-| 列出 | `renet repository list` |
-| 详情 | `renet repository status --name {uuid}` |
-| 创建 | `renet repository create --name {uuid} --network-id {id} --size 2G` |
-| 启动（挂载，然后 `up()`） | `renet repository up --name {uuid} --network-id {id} --password-stdin` |
-| 停止（`down()`） | `renet repository down --name {uuid} --network-id {id}` |
-| 分叉（即时、写时复制） | `renet repository fork --name {uuid} --tag {tag}` |
-| 运行时扩容 | `renet repository expand --name {uuid} --size 4G` |
-| 连同所有数据一起删除 | `renet repository delete --name {uuid} --network-id {id}` |
+| 列出 | `rdc repo list -m server-1` |
+| 详情 | `rdc repo status my-app` |
+| 创建 | `rdc repo create my-app -m server-1 --size 2G` |
+| 启动（挂载，然后 `up()`） | `rdc repo up my-app` |
+| 停止（`down()`） | `rdc repo down my-app` |
+| 分叉（无论大小，几秒内就绪） | `rdc repo fork my-app --tag {tag}` |
+| 运行时扩容 | `rdc repo expand my-app --size 4G` |
+| 连同所有数据一起删除 | `rdc repo delete my-app` |
 
 ## Compose 与 Docker
 
+在 Rediaccfile 中，`up()` 和 `down()` 使用在服务器上运行的 `renet compose` 启动和停止服务：
+
 ```bash
-sudo renet compose -- up -d
-sudo renet compose -- logs -f
-sudo renet docker --network-id {id} -- ps
-sudo renet docker --network-id {id} -- logs -f {container}
+renet compose -- up -d
+renet compose -- down
+```
+
+在工作站上，使用 `rdc` 读取日志并在容器中运行命令：
+
+```bash
+rdc repo logs my-app -c {container}
+rdc repo exec my-app -c {container} -- ps aux
 ```
 
 请在包含 `docker-compose.yml` 的目录中运行 compose。
@@ -43,70 +50,65 @@ sudo renet docker --network-id {id} -- logs -f {container}
 ## 状态
 
 ```bash
-renet ps                      # overall status
-renet list all                # system, containers and repositories
-renet list containers         # containers across all daemons
-renet list repositories       # status and disk usage
-renet ips --network-id {id}   # IP allocations of one network
+rdc machine status server-1        # system, repositories, containers and services
+rdc repo list -m server-1          # repositories with status and disk usage
+rdc repo status my-app             # one repository: mount, daemon, containers, disk
 ```
 
 ## 守护进程
 
-每个仓库都有自己的 Docker 守护进程：
+每个仓库都有自己的 Docker 守护进程，随仓库一起启动和停止：
 
 ```bash
-renet daemon status --network-id {id}
-renet daemon start  --network-id {id}
-renet daemon stop   --network-id {id}
-renet daemon logs   --network-id {id}
+rdc repo status my-app             # is the daemon running
+rdc repo health my-app             # run the repository's health checks
+rdc repo repair my-app             # run its repair steps, then check again
 ```
 
 ## 代理
 
 ```bash
-renet proxy status      # proxy and router health
-renet proxy routes      # configured routes
-renet proxy refresh     # re-read routes from running containers
-renet proxy up          # start (and `down` to stop)
-renet proxy logs
+rdc machine infra show server-1    # proxy, DNS and certificate configuration
+rdc machine infra push server-1    # apply it to the machine
 ```
 
-路由来自容器标签。参见[网络](/zh/docs/networking)。
+在服务器上，`renet proxy status`、`renet proxy routes` 和 `renet proxy health` 会报告代理、其路由以及路由的健康状况。路由来自容器标签。参见[网络](/zh/docs/networking)。
 
 ## 检查点
 
-检查点会保存运行中容器的状态（CRIU）：
+检查点会保存运行中容器的状态，让分叉或恢复后的仓库能从原处继续运行。可在分叉时捕获一个检查点：
 
 ```bash
-renet checkpoint create   --network-id {id}
-renet checkpoint restore  --network-id {id}
-renet checkpoint validate --network-id {id}
+rdc repo fork my-app --tag {tag} --checkpoint
 ```
+
+分叉会在首次 `rdc repo up` 时恢复已保存的进程。参见[实时迁移规则](/zh/docs/rules-of-rediacc-criu)。
 
 ## 备份
 
-请使用 `rdc backup snapshot` 以及 `rdc repo push` 或 `rdc repo pull`，而不是 `renet backup` 命令，因为它们会管理凭证和机器解析。参见[备份与恢复](/zh/docs/backup-restore)。
+请使用 `rdc backup snapshot` 以及 `rdc repo push` 或 `rdc repo pull`。它们会管理凭证和机器解析。参见[备份与恢复](/zh/docs/backup-restore)。
 
 ## 维护
 
 ```bash
-renet prune --dry-run       # preview orphaned networks and IPs
-renet prune                 # remove them
-renet datastore status      # datastore health
-renet datastore validate    # filesystem integrity check
-renet datastore expand      # grow the datastore online
+rdc machine prune server-1 --dry-run   # preview leftover resources
+rdc machine prune server-1             # remove them
+rdc datastore list server-1            # datastores on the machine
+rdc datastore status <datastore>       # one datastore: usage, repositories, snapshots
+rdc repo trim -m server-1              # return freed space to the datastore
+rdc machine repair server-1            # run the safe fixes for health findings
 ```
 
 ## 文件系统沙箱
 
-进入仓库的 SSH 会话运行在 Landlock 文件系统沙箱中。`renet sandbox-exec --detect` 会报告内核是否支持它。
+使用 `rdc term connect my-app` 或 `rdc vscode connect my-app` 进入仓库的 shell 会话只能访问该仓库的文件。这一限制由服务器施加，无需任何配置。
 
 ## Hub
 
-`renet hub` 用于安装和管理每个用户的环境。参见 [Hub](/zh/docs/hub)。
+`renet hub` 用于在服务器上安装和管理每个用户的环境。参见 [Hub](/zh/docs/hub)。
 
 ## 相关内容
 
 - [服务器参考](/zh/docs/server-reference)
 - [服务器参考：存储](/zh/docs/server-reference-storage)
-- [rdc 与 renet](/zh/docs/rdc-vs-renet)
+- [CLI 与服务器代理](/zh/docs/rdc-vs-renet)

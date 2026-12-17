@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: tr
-sourceHash: "e1f0ec68f91cc8e6"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "0c0d33206843b836"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Yedek İndirme
@@ -60,7 +60,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload`, indirilmiş bir imajı bir makineye gönderir ve onu yeni bir depo olarak kaydeder. Aktarım kesintiden sonra devam eder ve makine, imajı yerleştirmeden önce sha256'yı ve LUKS başlığını denetler. İmajın yanındaki durum dosyası kimlik bilgisini sağlar; dosya kaybolduysa kimlik bilgisini taşıyan depoyu `--from-repo <name>` adlandırır. Diğer bayraklar: `--as <name>` depoyu adlandırır, `--datastore <name>` veri deposunu seçer, `--up` depoyu başlatır, `--bwlimit` ve `--retries` indirmeyle aynıdır, `--skip-verify` sha256 karşılaştırmasını atlar.
+`rdc backup upload`, indirilmiş bir imajı bir makineye gönderir ve onu yeni bir depo olarak kaydeder. Aktarım kesintiden sonra devam eder ve makine, imajı yerleştirmeden önce sha256'yı denetler ve imajın geçerli bir şifreli depo olduğunu doğrular. İmajın yanındaki durum dosyası kimlik bilgisini sağlar; dosya kaybolduysa kimlik bilgisini taşıyan depoyu `--from-repo <name>` adlandırır. Diğer bayraklar: `--as <name>` depoyu adlandırır, `--datastore <name>` veri deposunu seçer, `--up` depoyu başlatır, `--bwlimit` ve `--retries` indirmeyle aynıdır, `--skip-verify` sha256 karşılaştırmasını atlar.
 
 ## Eski aktarım anlık görüntüleri
 

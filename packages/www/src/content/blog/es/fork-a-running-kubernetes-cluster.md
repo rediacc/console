@@ -1,84 +1,82 @@
 ---
 title: "Haz un fork de un clúster de Kubernetes en marcha, datos incluidos"
-description: "Rediacc ya puede hacer un fork o mover un clúster de Kubernetes completo en marcha, con sus datos, a otra máquina u otro centro de datos con un corte breve. Las cifras medidas están dentro."
+description: "Copia un clúster de Kubernetes completo y en marcha, con sus datos, para un ensayo, o muévelo a otra máquina con un corte breve. Las cifras medidas están dentro."
 author: Rediacc
 publishedDate: 2026-07-07T00:00:00.000Z
+updatedDate: 2026-12-17
 category: announcement
 tags:
   - announcement
   - kubernetes
-  - ceph
-  - k3s
+  - migration
+  - disaster-recovery
 featured: true
 language: es
-sourceHash: "5c93cc464bff1b4e"
-sourceCommit: 93783ca630fde28333ebf98e04f8cd52136233ce
+audience: "Equipos de plataforma que ejecutan aplicaciones con estado en Kubernetes y necesitan copias de prueba realistas o una forma de mover clústeres"
+readerProblem: "Probar una actualización o mover un clúster obliga a reconstruirlo desde copias de seguridad, lo que lleva horas y aun así no incluye los datos en vivo."
+benefit: "Una copia completa del clúster en marcha, datos incluidos, en unos 85 segundos en un solo nodo, mientras el original sigue atendiendo."
+proofSource:
+  - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
+  - packages/www/src/content/docs/en/kubernetes.md
+  - packages/www/src/content/docs/en/kubernetes-clusters.md
+sourceHash: "a063893ce169022a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
 
-> Actualizado el 2026-12-13: cifras medidas de nuevo con la arquitectura actual.
+> Actualizado el 2026-12-13: cifras medidas de nuevo sobre la arquitectura actual.
 
-> **Resumen.** Rediacc ya puede hacer un fork o mover un clúster de Kubernetes completo en marcha, datos incluidos, a otra máquina u otro centro de datos. En nuestro laboratorio de pruebas con KVM, el fork de un clúster tardó unos 85 segundos con un solo nodo y entre 125 y 161 segundos con varios, y el original siguió dando servicio: respondieron 4941 de 4943 comprobaciones de salud (99,96 %). Una migración dentro del mismo Ceph tuvo un corte de 21,6 segundos, o de 53 a 56 segundos contados de extremo a extremo. No es cero downtime y no lo vamos a llamar así. Es un corte breve y medido. Nadie más ofrece esto.
+> **En resumen.** Los equipos de plataforma que ejecutan aplicaciones con estado en Kubernetes rara vez tienen una copia realista de producción para hacer pruebas, y mover un clúster suele implicar una parada larga y una restauración. Rediacc hace un fork de un clúster completo en marcha, datos incluidos, en unos 85 segundos en un solo nodo, y en nuestro laboratorio de pruebas el original respondió 4941 de 4943 comprobaciones de salud (99,96 %) mientras se copiaba.
 
-## La historia del archivo único, hasta ahora
+## El problema
 
-Rediacc siempre ha tenido un truco central. Todo el sistema vive en un solo archivo: aplicaciones, bases de datos y ajustes juntos. Copias el archivo y tienes un segundo sistema. Mueves el archivo y el sistema se va con él.
+Una actualización de Kubernetes, un cambio de almacenamiento o un despliegue arriesgado merecen un ensayo sobre el sistema real. En la práctica, el ensayo se hace en un clúster de staging que se ha ido desviando: otros datos, otros volúmenes, la configuración del trimestre pasado. Montar una copia fiel desde copias de seguridad lleva horas, y cuando por fin está lista ya se ha quedado vieja.
 
-Hasta ahora, esa historia terminaba en una máquina. Un repositorio era un despliegue de Docker en un único host. Portabilidad vertical, si se quiere.
+Mover un clúster a otra máquina u otro centro de datos tiene la misma forma. El camino habitual es hacer una copia de seguridad, parar, restaurar en otro sitio y cruzar los dedos para que no se haya quedado nada atrás.
 
-## Qué se ha lanzado
+## Qué cambia
 
-Hoy la misma idea funciona un nivel más arriba. Rediacc ya puede tratar un clúster como un conjunto de archivos: las imágenes de los nodos más cada volumen persistente. Así, el clúster entero en marcha se puede forkear o mover igual que siempre se ha podido con un repositorio.
+- **Un ensayo sobre el clúster real.** Un solo comando crea un clúster aparte con las mismas aplicaciones, la misma configuración y los mismos datos de los volúmenes, y el original sigue funcionando.
+- **Un traslado con un corte breve y medido.** Las cargas de trabajo se detienen un momento y arrancan de nuevo en el destino, con sus datos.
+- **El mismo modelo que para una sola aplicación.** Una aplicación de Kubernetes es un espacio de nombres dentro del clúster y se le hace un fork como a cualquier repositorio. El clúster contiene los espacios de nombres; cada espacio de nombres es un repositorio.
 
-El modelo mental no cambia. Una aplicación de Kubernetes es simplemente un espacio de nombres dentro del clúster. Se forkea como cualquier repositorio. El clúster es el contenedor y el espacio de nombres es el repositorio.
+En una frase: Rediacc trata los discos de los nodos del clúster y cada volumen persistente como un único conjunto que puede copiar o mover. La [documentación de Kubernetes](/es/docs/kubernetes) explica el modelo.
 
-## Lo principal: forkear o mover el clúster entero
+## Cómo se ve
 
 ```bash
-# Clonar un clúster entero, con los datos de sus repositorios, en un clúster nuevo
+# Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Mover un clúster entero, con los datos de sus repositorios, a otra máquina u otro centro de datos
+# Move an entire cluster, including its repos' data, to another machine or datacenter
 rdc cluster migrate prod --to spare
 ```
 
-Las cifras reales, medidas de extremo a extremo en el laboratorio KVM:
+Esto no es un Kubernetes nuevo. Rediacc ejecuta k3s por el equipo, o se conecta a un clúster existente con su propio kubeconfig, y los manifiestos no cambian. Funciona en los hosts KVM del propio equipo o en nubes como Linode con VLAN privadas, y los grupos de nodos mantienen separados los nodos pesados en almacenamiento y los pesados en cómputo, para que cada lado escale por su cuenta.
 
-| Operación | Qué hace | Medido |
+## Pruebas
+
+Medido de principio a fin en nuestro laboratorio de pruebas KVM:
+
+| Operación | Resultado | Medido |
 |---|---|---|
-| Snapshot de grupo de Ceph | Snapshot copy-on-write de los volúmenes del clúster, el original sigue dando servicio | 1,2 a 8,7 s |
-| Fork de datastore | Clon copy-on-write de un datastore | 0,3 a 10,5 s |
-| Fork de un clúster completo | Snapshot de grupo, identidad nueva para el fork, el original intacto | ~85 s con un nodo, 125 a 161 s con varios |
-| Migración de clúster dentro del mismo Ceph | Remapeo con fencing sin copiar ni un byte y reinicio en el destino | 21,6 s de corte, 53 a 56 s de extremo a extremo |
+| Fork del clúster completo, un nodo | Un clúster aparte con su propia identidad; el original sigue atendiendo | ~85 s |
+| Fork del clúster completo, varios nodos | Lo mismo, repartido entre nodos | De 125 a 161 s |
+| Comprobaciones de salud del original durante el fork | Respondidas | 4941 de 4943 (99,96 %) |
+| Traslado del clúster a otra máquina sobre el mismo almacenamiento Ceph | Tiempo de inactividad según lo cuenta el orquestador | 21,6 s |
+| El mismo traslado, contado de principio a fin | Incluye liberar los volúmenes en el origen | De 53 a 56 s |
 
-El fork deja el original en marcha e intacto. La migración precopia mientras el clúster sigue dando servicio, luego se detiene, envía el delta final y reinicia en el destino. Con el mismo Ceph, el corte midió 21,6 segundos tal como lo cuenta el orquestador, y de 53 a 56 segundos si se cuenta dentro de la ventana el desmontaje de los volúmenes en los nodos. La cifra más larga es la honesta para planificar.
+La cifra más larga del traslado es la que conviene usar para planificar.
 
-## Por qué nadie más ofrece esto
+Las herramientas de copia de seguridad como Velero y Kasten K10 copian un clúster y lo restauran en otro sitio, es decir, paran y restauran. `clusterctl move` de Cluster API traslada la definición del clúster, no sus datos. La replicación RBD de Ceph copia volúmenes a un segundo clúster para recuperación ante desastres, no traslada el clúster. Un fork de clúster mantiene el original en marcha y se lleva sus datos.
 
-Lo comprobamos antes de afirmarlo.
+## Límites
 
-- Velero y Kasten K10 hacen copias de seguridad de un clúster y lo restauran en otro sitio. Eso es parar y restaurar. Buenas herramientas, otro trabajo.
-- `clusterctl move` de Cluster API traslada la definición del clúster. Se mueve la forma, no los datos.
-- La replicación RBD de Ceph copia los volúmenes a un segundo clúster de forma asíncrona. Es recuperación ante desastres para los datos, no un traslado del clúster.
+- **Un traslado tiene tiempo de inactividad.** Las cargas de trabajo se reinician en el destino durante el corte. No es migración en vivo, y el tiempo de inactividad indicado arriba es real.
+- **Las copias son consistentes ante fallos.** Un fork o un traslado conserva el mismo estado que tendría tras un corte de luz. Las bases de datos se recuperan igual que después de un corte de luz, así que una aplicación que necesite un apagado limpio debería detenerse antes o volcar sus escrituras.
+- **Las cifras de laboratorio son de laboratorio.** Otro hardware y otros tamaños de clúster las cambiarán. Mide en el equipo propio antes de prometerle una ventana a nadie.
+- **Los traslados sobre el mismo almacenamiento son el caso rápido.** La cifra de 21,6 s corresponde a un traslado entre máquinas que comparten el mismo almacenamiento Ceph.
 
-Ninguna hace un fork de un clúster en marcha con sus datos. Ese es el hueco que cubre esta versión.
+## Siguiente paso
 
-## Conserva tu Kubernetes
-
-Este no es un Kubernetes nuevo. Rediacc ejecuta k3s por ti o se conecta a un clúster que ya tienes con tu propio kubeconfig. Los volúmenes van sobre ceph-csi RBD. Tus manifiestos siguen siendo tuyos.
-
-El aprovisionamiento no depende del proveedor. Funciona en tus propios hosts KVM o en nubes como Linode con VLAN privadas. Los grupos de nodos separan los nodos Ceph, pesados en disco, de los nodos de Kubernetes, pesados en CPU, de modo que cada lado escala a su ritmo.
-
-## Las limitaciones, sin rodeos
-
-Hay tres cosas que conviene dejar claras.
-
-Durante el corte de una migración, las cargas de trabajo se reinician en el destino. No es migración en vivo y no se vende como tal.
-
-La consistencia por defecto es de tipo crash: la misma semántica que un corte de corriente. Hay copias consistentes con la aplicación cuando los sistemas de archivos de la carga se congelan durante la copia.
-
-Las cifras anteriores salen de nuestro laboratorio KVM. Otro hardware y otros tamaños de clúster las cambiarán. La forma de la historia se mantiene porque las copias son copy-on-write, pero cada equipo debería medir en su propio equipo antes de prometer nada.
-
-## Pruébalo
-
-La guía completa, con el modelo de objetos y la disposición del almacenamiento, está en la [documentación de Kubernetes](/es/docs/kubernetes). Quien ya usa Rediacc puede actualizar la CLI y empezar con un fork de espacio de nombres. Es la misma idea en todos los niveles.
+La guía completa está en la [documentación de Kubernetes](/es/docs/kubernetes). Los equipos que ya usan Rediacc pueden actualizar la CLI y empezar con un fork de un espacio de nombres.

@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 6
 language: de
-sourceHash: "20ad6aa3bc16b585"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "38bb156159c7f48b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
 Kubernetes-Cluster folgen demselben Modell wie Docker-Repositories. Ein Cluster ist ein benannter Satz von Maschinen, ein Repository ist ein Namespace darin, und Forks kopieren Daten sofort. Ein laufender Cluster lässt sich samt Daten forken oder mit kurzer Umschaltzeit auf eine andere Maschine oder in ein anderes Rechenzentrum verschieben. Die Workloads starten am Ziel neu, es handelt sich also um eine gemessene Umschaltung und nicht um null Ausfallzeit.
 
-Der Cluster betreibt [k3s](https://k3s.io/), das renet installiert und verwaltet.
+Der Cluster betreibt [k3s](https://k3s.io/), das Rediacc installiert und verwaltet.
 
 ## Konzepte
 
@@ -67,7 +67,7 @@ Ein Repository ohne die Laufzeit des Ziels wird nach der Datenübertragung abgel
 rdc repo fork shop --tag joseph
 ```
 
-Das legt den Namespace `shop-joseph` im selben Cluster an, klont jedes Volume per Copy-on-Write und stellt die Workloads bereit. Die Fork-URL ist sofort unter dem Wildcard-Zertifikat des Originals aktiv. Forks kopieren immer Daten und brauchen Sekunden, unabhängig von der Datenmenge. URLs beschreibt [Netzwerk](/de/docs/networking).
+Das legt den Namespace `shop-joseph` im selben Cluster an, kopiert jedes Volume und stellt die Workloads bereit. Die Fork-URL ist sofort unter dem Wildcard-Zertifikat des Originals aktiv. Forks kopieren immer Daten und brauchen Sekunden, unabhängig von der Datenmenge. URLs beschreibt [Netzwerk](/de/docs/networking).
 
 ## Einen ganzen Cluster forken oder verschieben
 

@@ -7,13 +7,13 @@ tags:
 subcategory: operations
 order: 10
 language: de
-sourceHash: "e8f2e2b0fc640f84"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "50e1db9d09ff69e3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Fehlerbehebung
 
-Die meisten Probleme zeigen sich an einigen wenigen Stellen: der SSH-Verbindung, der Maschineneinrichtung, den Diensten eines Repositorys oder seinem Docker-Daemon. Beginnen Sie mit `rdc doctor`, das die CLI, renet, Docker und die aktive Config prüft und mit `0`, `1` (Warnungen) oder `2` (Fehler) endet.
+Die meisten Probleme zeigen sich an einigen wenigen Stellen: der SSH-Verbindung, der Maschineneinrichtung, den Diensten eines Repositorys oder seinem Docker-Daemon. Beginnen Sie mit `rdc doctor`, das die CLI, den Rediacc-Agenten, Docker und die aktive Config prüft und mit `0`, `1` (Warnungen) oder `2` (Fehler) endet.
 
 ## Die SSH-Verbindung scheitert
 
@@ -36,13 +36,13 @@ rdc machine scan-keys server-1
 - Der Server braucht freien Plattenplatz.
 - Führen Sie es mit `--debug` für ausführliche Ausgabe erneut aus: `rdc machine setup server-1 --debug`.
 
-Distributionsspezifische Ursachen (SELinux, AppArmor, Paketmanager, ein fehlendes btrfs-Modul) stehen unter [Fehlerbehebung: Distributionen](/de/docs/troubleshooting-distributions).
+Distributionsspezifische Ursachen (SELinux, AppArmor, Paketmanager, ein fehlendes Kernel-Modul) stehen unter [Fehlerbehebung: Distributionen](/de/docs/troubleshooting-distributions).
 
 ## Die Repository-Erstellung scheitert
 
 - Bestätigen Sie, dass die Maschineneinrichtung abgeschlossen ist, sodass der Datastore existiert.
 - Prüfen Sie den freien Plattenplatz.
-- Führen Sie das Setup erneut aus, um renet neu zu installieren, falls es fehlt.
+- Führen Sie das Setup erneut aus, um den Rediacc-Agenten neu zu installieren, falls er fehlt.
 
 ## Dienste starten nicht
 
@@ -63,11 +63,11 @@ rdc machine status server-1 --containers
 
 ## Docker-Probleme
 
-Container im Docker des Hosts statt in dem des Repositorys, kein Netzwerk in `docker run` und ein Daemon, der nach einem renet-Upgrade scheitert, behandelt [Fehlerbehebung: Docker](/de/docs/troubleshooting-docker).
+Container im Docker des Hosts statt in dem des Repositorys, kein Netzwerk in `docker run` und ein Daemon, der nach einem Upgrade des Rediacc-Agenten scheitert, behandelt [Fehlerbehebung: Docker](/de/docs/troubleshooting-docker).
 
 ## Berechtigungsfehler bei VS Code
 
-Ein Fehler wie `scp: ... Permission denied` bei `rdc vscode connect` stammt von Dateien, die eine Sitzung mit einer älteren renet-Version hinterlassen hat. Aktuelle Versionen reparieren die Eigentümerschaft beim Verbinden. Besteht der Fehler weiter, starten Sie den Repository-Daemon wie oben neu und verbinden Sie sich erneut.
+Ein Fehler wie `scp: ... Permission denied` bei `rdc vscode connect` stammt von Dateien, die eine Sitzung mit einer älteren Version des Rediacc-Agenten hinterlassen hat. Aktuelle Versionen reparieren die Eigentümerschaft beim Verbinden. Besteht der Fehler weiter, starten Sie den Repository-Daemon wie oben neu und verbinden Sie sich erneut.
 
 ## Das Terminal öffnet sich nicht
 

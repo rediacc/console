@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: fr
-sourceHash: "035179eb3f99ad57"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "211091fb9ee3fb61"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Renouvellement des licences sur les machines
@@ -19,7 +19,7 @@ Les sauvegardes planifiées s'exécutent sans surveillance et ont besoin d'une l
 
 Chaque licence enregistre l'adresse du serveur de comptes qui l'a signée. La machine présente sa licence installée à ce serveur, qui vérifie sa propre signature et renvoie une licence neuve avec une nouvelle validité. La machine l'installe et la revalide. Une machine qui dépend de deux serveurs de comptes renouvelle auprès de chacun. Le renouvellement relie aussi de nouveau la licence à la machine après une migration de VM.
 
-Chaque sauvegarde planifiée tente d'abord un renouvellement. La tentative est faite au mieux : un refus, un problème réseau ou un Renet Agent plus ancien n'empêche donc jamais la sauvegarde elle-même. Le renouvellement peut aussi être lancé à la main sur la machine :
+Chaque sauvegarde planifiée tente d'abord un renouvellement. La tentative est faite au mieux : un refus, un problème réseau ou un agent Rediacc plus ancien n'empêche donc jamais la sauvegarde elle-même. Le renouvellement peut aussi être lancé à la main sur la machine :
 
 ```bash
 sudo renet license renew

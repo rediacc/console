@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: ja
-sourceHash: "bd6cf5ea3812b5fc"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "f3e9734bfa9047cf"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Hubの運用
@@ -50,7 +50,7 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-毎日実行するには、このコマンドをsystemdタイマー（`OnCalendar=daily`、`Persistent=true`）でスケジュールし、サービスが2つ目のコマンドを実行するようにします。
+毎日実行するには、2つ目のコマンドを、cronなどホストのスケジューラーでスケジュールします。
 
 ## ユーザーの環境を停止する
 

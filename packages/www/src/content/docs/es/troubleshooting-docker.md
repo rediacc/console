@@ -1,14 +1,14 @@
 ---
 title: "Solución de problemas: Docker"
-description: "Corrige contenedores en el daemon de Docker equivocado, contenedores sin red y un daemon de repositorio que falla tras una actualización de renet."
+description: "Corrige contenedores en el daemon de Docker equivocado, contenedores sin red y un daemon de repositorio que falla tras una actualización del agente de Rediacc."
 category: Guides
 tags:
   - operations
 subcategory: operations
 order: 10.2
 language: es
-sourceHash: "5e8d35334da1d780"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "3f094d0af9f90c95"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Solución de problemas: Docker
@@ -27,7 +27,7 @@ Los contenedores que aparecen en el Docker del propio host suelen proceder de un
 
 ## Sin red dentro de `docker run`
 
-Un contenedor iniciado con un `docker run` simple dentro de un shell de repositorio no tiene una red enrutable, así que `apt update`, `pip install` y `curl` fallan en el DNS. Es intencionado: los repositorios están aislados entre sí, y los servicios usan la red del host mediante `renet compose`. Para un contenedor puntual, añade `--network host`:
+Un contenedor iniciado con un `docker run` simple dentro de un shell de repositorio no tiene una red enrutable, así que `apt update`, `pip install` y `curl` fallan en el DNS. Es intencionado: los repositorios están aislados entre sí, y los servicios iniciados con `renet compose` reciben sus propias direcciones. Para un contenedor puntual, añade `--network host`:
 
 ```bash
 docker run --rm --network host -it ubuntu bash
@@ -37,14 +37,19 @@ Para los servicios de producción, usa un Rediaccfile ([Servicios](/es/docs/serv
 
 ## El daemon falla tras una actualización de renet
 
-La configuración de Docker del repositorio se regenera en cada arranque, así que no hace falta ninguna migración. Reinicia el servicio del daemon en la máquina y lee el diario si sigue fallando:
+La configuración de Docker del repositorio se reconstruye en cada arranque, así que no hace falta ninguna migración. Reinicia los daemons de los repositorios con la versión instalada, de un repositorio en uno. Esto reinicia los contenedores de cada repositorio:
 
 ```bash
-sudo systemctl restart rediacc-docker-<network-id>
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
+rdc machine restart-services server-1 --include-docker
 ```
 
-El ID de red aparece en `rdc repo status my-app@server-1`.
+Si un repositorio sigue fallando, detenlo e inícialo, y después lee los hallazgos de la máquina:
+
+```bash
+rdc repo down my-app -m server-1
+rdc repo up my-app -m server-1
+rdc machine health server-1
+```
 
 ## Relacionado
 

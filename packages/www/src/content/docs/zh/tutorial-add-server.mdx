@@ -1,6 +1,6 @@
 ---
 title: "添加您的第一个服务器"
-description: "使用 rdc 注册您的第一个服务器，完成配置，并理解 rdc 和 renet 的架构。"
+description: "使用 rdc 注册您的第一个服务器，完成配置，并了解 rdc 如何与服务器上的 Rediacc 代理协同工作。"
 category: "Tutorials"
 tags:
   - getting-started
@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 3
 language: zh
-sourceHash: "4d5a5d467f554d08"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "cf6a4a09fff9fa90"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,16 +18,16 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # 添加您的第一个服务器
 
-两个工具：您笔记本上的 `rdc`，服务器上的 `renet`。这就是整个 Rediacc 架构。现在让我们看看在添加服务器之前它们如何连接。
+两个工具：您笔记本上的 `rdc`，服务器上的 Rediacc 代理。这就是整个 Rediacc 架构。现在让我们看看在添加服务器之前它们如何连接。
 
 ## 为什么需要两个工具？
 
-![笔记本上的 rdc，服务器上的 renet，通过 SSH 连接](/img/tutorials/tutorial-add-server/slide-1.svg)
+![笔记本上的 rdc，服务器上的 Rediacc 代理，通过 SSH 连接](/img/tutorials/tutorial-add-server/slide-1.svg)
 
 - **`rdc`** 是您笔记本上的命令行界面。您在这里输入命令。
-- **`renet`** 是服务器上的编排工具。它管理加密、Docker 和隔离。
+- **Rediacc 代理**运行在服务器上。它负责加密、Docker 和隔离。
 
-当您在本地运行命令时，`rdc` 通过 SSH 连接并在服务器上执行 `renet`。您永远不需要手动 SSH 到您的服务器。`rdc` 为您完成这一切。
+当您在本地运行命令时，`rdc` 通过 SSH 连接并在服务器上运行相应的操作。您永远不需要手动 SSH 到您的服务器。`rdc` 为您完成这一切。
 
 ## 步骤 1: 注册服务器
 

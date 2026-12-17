@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 6
 language: zh
-sourceHash: "587c6fcd155b0c18"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "ada48290802138bd"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 PCI DSS v4.0.1 适用于任何存储、处理或传输持卡人数据的组织。参考：[PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/)。
@@ -22,7 +22,7 @@ Rediacc 是基础设施工具，并不是经过 PCI 认证的服务。它的仓�
 |-------------|--------------------|
 | 要求 1，网络安全控制 | 每个仓库运行在自己的 Docker 守护进程和网络中，不同仓库的容器之间不会通信。 |
 | 要求 2，安全配置 | Rediaccfile 生命周期钩子使配置可复现。加密凭证由运维人员生成。 |
-| 要求 3，保护存储的账户数据 | 每个仓库卷都使用 LUKS2 加密。 |
+| 要求 3，保护存储的账户数据 | 每个仓库都使用自己的密钥进行静态加密。 |
 | 要求 4，保护传输中的数据 | 远程操作通过 SSH 运行，备份传输的是加密卷。 |
 | 要求 6，安全开发 | 分叉提供与生产没有连接的测试环境。分叉仍包含生产数据，所以请对其脱敏，或将其视为在范围内。 |
 | 要求 7，限制访问 | 有权访问某个仓库并不意味着有权访问另一个仓库。SSH 密钥认证。 |

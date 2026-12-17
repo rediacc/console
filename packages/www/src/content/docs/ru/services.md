@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ru
-sourceHash: "9d332f2d36253543"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "f40d575c4e96116c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Сервисы
@@ -53,9 +53,9 @@ down() {
 |---|---|
 | `REDIACC_WORKING_DIR` | Путь монтирования репозитория |
 | `REDIACC_REPOSITORY` | GUID репозитория |
-| `REDIACC_NETWORK_ID` | Идентификатор сети |
+| `REDIACC_NETWORK_ID` | Идентификатор изолированного окружения репозитория |
 | `DOCKER_HOST` | Собственный Docker daemon репозитория |
-| `{SERVICE}_IP` | Loopback-адрес каждого сервиса, например `POSTGRES_IP` |
+| `{SERVICE}_IP` | Адрес каждого сервиса, например `POSTGRES_IP` |
 
 Проверки работоспособности, восстановление, тайм-ауты и поведение при остановке описаны в разделе [Жизненный цикл Rediaccfile](/ru/docs/services-lifecycle).
 
@@ -73,7 +73,7 @@ rdc repo down my-app
 | `--no-start` | `up` | Смонтировать и подготовить без запуска `up()` |
 | `--no-wait` | `up` | Вернуться, как только контейнеры запустятся. Проверки работоспособности завершатся в фоне |
 | `--unmount` | `down` | Также остановить Docker daemon и размонтировать репозиторий |
-| `--skip-router-restart` | обе | Не перезапускать сервер маршрутов |
+| `--skip-router-restart` | обе | Не обновлять маршруты прокси |
 
 После `up()` каждый HTTP-сервис опрашивается, пока не начнёт принимать соединения, поэтому первый запрос не встретит ошибку 502 прокси. Опрос прекращается через 15 секунд, а `--no-wait` его пропускает.
 
@@ -101,4 +101,4 @@ rdc repo down --all -m server-1
 - [Привилегии и capabilities](/ru/docs/services-privileges)
 - [Сеть сервисов](/ru/docs/services-networking)
 - [Автозапуск при загрузке](/ru/docs/services-autostart)
-- [Сеть](/ru/docs/networking) и [rdc и renet](/ru/docs/rdc-vs-renet)
+- [Сеть](/ru/docs/networking) и [CLI и серверный агент](/ru/docs/rdc-vs-renet)

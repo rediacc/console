@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: et
-sourceHash: "61d1dd9c4809cd9f"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "e7edd2c2420a3a13"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Turvamudel: kinnitused, võtmevahetus ja taaste
@@ -34,9 +34,9 @@ See leht katab passkey'd, mis avavad ja kinnitavad, ohtlike käskude kinnitusre�
 
 ## Võtmevahetus
 
-Organisatsiooni võtme (CEK) muutmisel on neli mõju:
+Organisatsiooni võtme muutmisel on neli mõju:
 
-1. Uus võti pitseeritakse automaatselt igale praegusele liikmele.
+1. Iga praegune liige saab uue võtme automaatselt.
 2. Iga konfiguratsioon ja selle ajalugu krüptitakse uue võtmega.
 3. Serveri enda saladus asendatakse.
 4. Eemaldatud liikmed ei saa midagi.

@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: tr
-sourceHash: "0860f65d8b07634d"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "050aa30f2802986a"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # RDC CLI Kopya Kağıdı
@@ -24,7 +24,7 @@ Her dağıtımda ortaya çıkan komutlar, göreve göre gruplanmış. Bir depo b
 | `rdc repo up <repo>` | Bir depoyu bağlar ve dağıtır |
 | `rdc repo down <repo>` | Bir depoyu durdurur; `--unmount` ayrıca kilitler |
 | `rdc repo list [-m <machine>]` | Depoları listeler |
-| `rdc repo fork <repo> --tag <tag>` | Neredeyse anlık copy-on-write fork; `--up` başlatır |
+| `rdc repo fork <repo> --tag <tag>` | Değişmeyen verileri paylaşan, neredeyse anlık fork; `--up` başlatır |
 | `rdc repo promote <repo>:<tag>` | Doğrulanmış bir fork'u üretime yükseltir |
 | `rdc repo resize <repo> --size <size>` | Durdurulmuş bir depoyu yeniden boyutlandırır; `repo expand` çalışan birini büyütür |
 | `rdc repo delete <repo>` | Bir depoyu siler |

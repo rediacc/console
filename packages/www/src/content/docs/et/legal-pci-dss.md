@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 6
 language: et
-sourceHash: "587c6fcd155b0c18"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "ada48290802138bd"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 PCI DSS v4.0.1 kehtib igale organisatsioonile, mis salvestab, töötleb või edastab kaardiomaniku andmeid. Viide: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/).
@@ -22,7 +22,7 @@ Rediacc on infrastruktuuritööriist ja pole PCI-sertifitseeritud teenus. Selle 
 |-------------|--------------------|
 | Nõue 1, võrguturvakontrollid | Iga hoidla töötab oma Dockeri deemonis ja võrgus ning erinevate hoidlate konteinerid omavahel ei suhtle. |
 | Nõue 2, turvalised konfiguratsioonid | Rediaccfile'i elutsükli konksud teevad konfiguratsiooni korratavaks. Krüptimismandaadid genereerib operaator. |
-| Nõue 3, salvestatud kontoandmete kaitse | LUKS2 krüptimine igal hoidla köitel. |
+| Nõue 3, salvestatud kontoandmete kaitse | Iga hoidla on puhkeolekus krüptitud oma võtmega. |
 | Nõue 4, edastatavate andmete kaitse | Kaugtoimingud töötavad SSH kaudu ja varukoopiad edastavad krüptitud köiteid. |
 | Nõue 6, turvaline arendus | Hargnemine annab testkeskkonna ilma ühenduseta tootmisega. Hargnemine hoiab endiselt tootmisandmeid, seega puhasta see või käsitle seda ulatusse kuuluvana. |
 | Nõue 7, ligipääsu piiramine | Ligipääs ühele hoidlale ei anna ligipääsu teisele. SSH-võtmega autentimine. |

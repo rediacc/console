@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: de
-sourceHash: "2544eaea9bc25e0c"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "5e57054e217a547b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Migrationsleitfaden
@@ -40,13 +40,13 @@ Spätere Synchronisierungen, die das lokale Verzeichnis exakt abbilden müssen, 
 
 ## 3. Die Dateieigentümerschaft korrigieren
 
-Hochgeladene Dateien tragen die UID des lokalen Benutzers. Repositories nutzen einen universellen Eigentümer, UID 7111, sodass VS Code, Terminals und Werkzeuge alle denselben Zugriff haben.
+Hochgeladene Dateien gehören dem lokalen Benutzer. Repository-Dateien haben einen gemeinsamen Eigentümer, sodass VS Code, Terminals und Werkzeuge alle denselben Zugriff haben. Dieser Befehl setzt ihn:
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-Existieren Docker-Container, erkennt der Befehl deren beschreibbare Datenverzeichnisse und überspringt sie, weil Dienste wie MariaDB (UID 999) oder Nextcloud (UID 33) ihre Dateien selbst besitzen.
+Existieren Docker-Container, erkennt der Befehl deren beschreibbare Datenverzeichnisse und überspringt sie, weil Dienste wie MariaDB oder Nextcloud ihre Dateien unter eigenen Benutzern besitzen.
 
 - Führen Sie ihn nach dem Upload aus.
 - Führen Sie ihn nach dem ersten `repo up` erneut aus, wenn Datenverzeichnisse ausgenommen werden sollen. Bevor Container gelaufen sind, wird nichts ausgenommen, und Container legen ihre Daten beim ersten Start neu an.
@@ -68,7 +68,7 @@ down() {
 }
 ```
 
-Nutzen Sie `renet compose --`, nie `docker compose` oder `sudo docker`. Der Wrapper ergänzt das Host-Netzwerk, die Loopback-Adressen und die Diensterkennung, auf die Repositories angewiesen sind, und ein bloßes `docker compose` wird bei der Validierung abgelehnt. `sudo` verwirft außerdem `DOCKER_HOST`, was Container an den System-Daemon schickt. Einzelheiten zum Lifecycle stehen unter [Dienste](/de/docs/services).
+Nutzen Sie `renet compose --`, nie `docker compose` oder `sudo docker`. Der Wrapper ergänzt das Host-Netzwerk, die Adressen pro Dienst und die Diensterkennung, auf die Repositories angewiesen sind, und ein bloßes `docker compose` wird bei der Validierung abgelehnt. `sudo` verwirft außerdem `DOCKER_HOST`, was Container an den System-Daemon schickt. Einzelheiten zum Lifecycle stehen unter [Dienste](/de/docs/services).
 
 ## 5. Die Compose-Datei anpassen
 

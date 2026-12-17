@@ -1,14 +1,14 @@
 ---
 title: "Risoluzione dei problemi: distribuzioni"
-description: "Correggi i rifiuti di SELinux e AppArmor, gli errori del gestore di pacchetti e un modulo btrfs mancante sui sistemi operativi server supportati."
+description: "Correggi i rifiuti di SELinux e AppArmor, gli errori del gestore di pacchetti e un modulo del kernel mancante sui sistemi operativi server supportati."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10.1
 language: it
-sourceHash: "26191e73191bd3e8"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "5316d00ba4ff2e70"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Risoluzione dei problemi: distribuzioni
@@ -52,7 +52,7 @@ Su RHEL 10, Rocky Linux 10 e AlmaLinux 10, `rdc machine setup` fallisce con:
 Module btrfs not found
 ```
 
-Il kernel standard di RHEL 10 è distribuito senza btrfs, il che è una scelta della distribuzione e non un difetto di Rediacc. Usa invece Oracle Linux 10: il suo Unbreakable Enterprise Kernel predefinito mantiene btrfs. Vedi [Requisiti](/it/docs/requirements).
+Il kernel standard di RHEL 10 è distribuito senza questo modulo, il che è una scelta della distribuzione e non un difetto di Rediacc. Usa invece Oracle Linux 10: il suo Unbreakable Enterprise Kernel predefinito lo include. Vedi [Requisiti](/it/docs/requirements).
 
 ## Correlati
 

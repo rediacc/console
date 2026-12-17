@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: es
-sourceHash: "626993e427e67b2a"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "2bd812efcdb5b4ff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Verificar y reparar copias de seguridad
@@ -66,7 +66,7 @@ rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-sa
 
 `repair` hace que el servidor vuelva a leer cada objeto dañado, lo elimine solo si sigue siendo incorrecto y vuelva a subir la celda desde el ancla de la máquina. Se rechaza mientras una copia retiene el linaje, marca como `failed` las instantáneas afectadas y termina con un código distinto de cero cuando el ancla no tiene un fragmento. `--dry-run` no cambia nada.
 
-`--salvage` es para instantáneas que no se pueden reparar. Restaura solo con un nombre nuevo, escribe las celdas dañadas como huecos, las lista por rango de bytes y termina con un código distinto de cero con `restored-damaged`. Un hueco en la cabecera LUKS deja la imagen sin poder abrirse, pero un archivo suelto alejado de una celda dañada se sigue restaurando con `--path`.
+`--salvage` es para instantáneas que no se pueden reparar. Restaura solo con un nombre nuevo, escribe las celdas dañadas como huecos, las lista por rango de bytes y termina con un código distinto de cero con `restored-damaged`. Un hueco en la cabecera de cifrado del repositorio deja la imagen sin poder abrirse, pero un archivo suelto alejado de una celda dañada se sigue restaurando con `--path`.
 
 ## Claves de listado
 

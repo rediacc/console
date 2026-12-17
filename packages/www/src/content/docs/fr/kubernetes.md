@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 6
 language: fr
-sourceHash: "20ad6aa3bc16b585"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "38bb156159c7f48b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
 Les clusters Kubernetes suivent le même modèle que les dépôts Docker. Un cluster est un ensemble nommé de machines, un dépôt est un espace de noms à l'intérieur, et les forks copient les données instantanément. Un cluster en marche, données comprises, peut être forké ou déplacé vers une autre machine ou un autre datacenter avec une courte bascule. Les charges de travail redémarrent sur la destination : c'est donc une bascule mesurée, pas un arrêt nul.
 
-Le cluster exécute [k3s](https://k3s.io/), installé et géré par renet.
+Le cluster exécute [k3s](https://k3s.io/), installé et géré par Rediacc.
 
 ## Concepts
 
@@ -67,7 +67,7 @@ Un dépôt sans l'environnement d'exécution de la destination est refusé aprè
 rdc repo fork shop --tag joseph
 ```
 
-Cela crée l'espace de noms `shop-joseph` dans le même cluster, clone chaque volume en copie sur écriture et déploie les charges de travail. L'URL du fork est active aussitôt sous le certificat générique du parent. Les forks copient toujours les données et prennent quelques secondes, quelle que soit la taille des données. Voir [Réseau](/fr/docs/networking) pour les URL.
+Cela crée l'espace de noms `shop-joseph` dans le même cluster, copie chaque volume et déploie les charges de travail. L'URL du fork est active aussitôt sous le certificat générique du parent. Les forks copient toujours les données et prennent quelques secondes, quelle que soit la taille des données. Voir [Réseau](/fr/docs/networking) pour les URL.
 
 ## Forker ou déplacer un cluster entier
 

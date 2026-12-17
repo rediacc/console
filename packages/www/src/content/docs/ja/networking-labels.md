@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.1
 language: ja
-sourceHash: "fd369ce4f4876436"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "60c686ab124a4dff"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # ルーティングラベル
@@ -23,8 +23,8 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 | ラベル | 意味 |
 |---|---|
 | `rediacc.service_name` | サービスのID |
-| `rediacc.service_ip` | 割り当てられたループバックIP |
-| `rediacc.network_id` | リポジトリのデーモンのID |
+| `rediacc.service_ip` | 割り当てられたサービスアドレス |
+| `rediacc.network_id` | リポジトリの環境の識別子 |
 | `rediacc.repo_name` | リポジトリ名 |
 | `rediacc.tcp_ports`、`rediacc.udp_ports` | サービスがリッスンしているポート |
 
@@ -44,7 +44,7 @@ labels:
 
 ## Traefikのラベル
 
-`traefik.enable=true`は、ルートサーバーに、自動のルートではなく、コンテナー自身のルールを使うよう指示します。構文は、標準的な[Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/)です。
+`traefik.enable=true`は、プロキシに、自動のルートではなく、コンテナー自身のルールを使うよう指示します。構文は、標準的な[Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/)です。
 
 | ラベル | 用途 |
 |---|---|

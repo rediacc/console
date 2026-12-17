@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 16
 language: tr
-sourceHash: "8ec4ce92333883e2"
-sourceCommit: "910deb4e3d0001d4d3a4c6641ed0cf525923f0ef"
+sourceHash: "3f0caea4971b12db"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Mobil Uygulama
@@ -29,7 +29,7 @@ Uyarılar yalnızca kimlik taşır, depo verisi asla taşımaz ve adını verdik
 
 ## Telefonla Kilit Açma
 
-Yapılandırmanın kilidi telefondaki bir passkey ile açılır. Uygulama, platformun passkey hizmetini PRF uzantısıyla çağırır; böylece anahtar cihazda türetilir ve sunucu onu hiçbir zaman görmez. Özel bir sunucuda iOS, sunucunun kendi sayfalarında sistemin web kimlik doğrulama sayfası üzerinden oturum açar.
+Yapılandırmanın kilidi telefondaki bir passkey ile açılır. Anahtarın kilidi telefonda açılır ve sunucu onu hiçbir zaman görmez. Özel bir sunucuda iOS, sunucunun kendi sayfalarında sistemin web kimlik doğrulama sayfası üzerinden oturum açar.
 
 ## İmzasız Sürümler
 

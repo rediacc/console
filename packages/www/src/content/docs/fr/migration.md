@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: fr
-sourceHash: "2544eaea9bc25e0c"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "5e57054e217a547b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Guide de migration
@@ -40,13 +40,13 @@ Les synchronisations ultérieures qui doivent correspondre exactement au répert
 
 ## 3. Corriger la propriété des fichiers
 
-Les fichiers envoyés portent l'UID de l'utilisateur local. Les dépôts utilisent un propriétaire universel, l'UID 7111, de sorte que VS Code, les terminaux et les outils aient tous le même accès.
+Les fichiers envoyés portent la propriété de l'utilisateur local. Les fichiers des dépôts ont un propriétaire commun, de sorte que VS Code, les terminaux et les outils aient tous le même accès. Cette commande l'applique :
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-Lorsque des conteneurs Docker existent, la commande détecte leurs répertoires de données accessibles en écriture et les saute, car des services comme MariaDB (UID 999) ou Nextcloud (UID 33) possèdent leurs fichiers.
+Lorsque des conteneurs Docker existent, la commande détecte leurs répertoires de données accessibles en écriture et les saute, car des services comme MariaDB ou Nextcloud possèdent leurs fichiers sous leurs propres utilisateurs.
 
 - Exécutez-la après l'envoi.
 - Exécutez-la de nouveau après le premier `repo up` lorsque des répertoires de données doivent être exclus. Avant que des conteneurs aient tourné, rien n'est exclu, et les conteneurs recréent leurs données au premier démarrage.
@@ -68,7 +68,7 @@ down() {
 }
 ```
 
-Utilisez `renet compose --`, jamais `docker compose` ni `sudo docker`. L'enveloppe ajoute le réseau de l'hôte, les adresses de loopback et la découverte de services dont les dépôts dépendent, et un `docker compose` nu est rejeté à la validation. `sudo` supprime aussi `DOCKER_HOST`, ce qui envoie les conteneurs vers le daemon du système. Le cycle de vie est détaillé dans [Services](/fr/docs/services).
+Utilisez `renet compose --`, jamais `docker compose` ni `sudo docker`. L'enveloppe ajoute le réseau de l'hôte, les adresses par service et la découverte de services dont les dépôts dépendent, et un `docker compose` nu est rejeté à la validation. `sudo` supprime aussi `DOCKER_HOST`, ce qui envoie les conteneurs vers le daemon du système. Le cycle de vie est détaillé dans [Services](/fr/docs/services).
 
 ## 5. Adapter le fichier compose
 

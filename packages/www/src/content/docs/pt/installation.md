@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 1
 language: pt
-sourceHash: "eb7deb7b51ab8f8d"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "0ec3bc74ac89589d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Instalação
 
-O `rdc` é a única ferramenta instalada manualmente e corre na estação de trabalho. O binário do lado do servidor, o `renet`, é enviado pelo `rdc machine setup`. Escolha um dos métodos de instalação abaixo e verifique-o depois com `rdc --version`.
+O `rdc` é a única ferramenta instalada manualmente e corre na estação de trabalho. O agente Rediacc no servidor é instalado pelo `rdc machine setup`. Escolha um dos métodos de instalação abaixo e verifique-o depois com `rdc --version`.
 
 ## Script de instalação
 
@@ -118,9 +118,9 @@ Uma CLI instalada a partir de um site de pré-visualização de pull request fic
 
 ## Atualizações do binário remoto
 
-Os comandos que alteram uma máquina, como as implementações, os backups e o `rdc machine setup`, instalam primeiro nela o `renet` correspondente. Quando o binário muda, o servidor de rotas reinicia em um a dois segundos. As rotas continuam a servir a partir da última configuração, as ligações existentes não são afetadas e os contentores das aplicações não são tocados. Os comandos só de leitura nunca substituem o binário e imprimem um aviso quando as versões diferem.
+Os comandos que alteram uma máquina, como as implementações, os backups e o `rdc machine setup`, instalam primeiro nela o agente Rediacc correspondente. A atualização não interrompe o tráfego: as rotas continuam a servir a partir da última configuração, as ligações existentes não são afetadas e os contentores das aplicações não são tocados. Os comandos só de leitura nunca substituem o agente e imprimem um aviso quando as versões diferem.
 
-Dispense o reinício com `--skip-router-restart` ou `REDIACC_SKIP_ROUTER_RESTART=1`.
+Dispense a atualização das rotas do proxy após uma atualização com `--skip-router-restart` ou `REDIACC_SKIP_ROUTER_RESTART=1`.
 
 ## Relacionado
 

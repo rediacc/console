@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: et
-sourceHash: "625953f7f6fd8c99"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "1124f8ffe8c1acd4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Toetatud süsteemid ja kontrollpunkti piirangud
@@ -26,9 +26,9 @@ Kaugmasinad peavad käitama üht allolevatest CI-s testitud süsteemidest ja tuu
 | openSUSE Leap | 16.0 | 6.4+ |
 | Oracle Linux | 10 (UEK) | UEK 7+ |
 
-Tuum 6.1 toob BTRFS-i parandused, mis on suurte andmehoidlate jaoks olulised, ja seda on vaja hoidlaid eraldava võrgueraldatuse jaoks. Rocky Linux 10 ja RHEL 10 ei ole toetatud, sest nende tavaline tuum tarnitakse ilma moodulita `btrfs`. Oracle Linux 10 töötab, sest selle Unbreakable Enterprise Kernel säilitab selle.
+Tuum 6.1 toob salvestuse parandused, mis on suurte andmehoidlate jaoks olulised, ja seda on vaja hoidlaid eraldava võrgueraldatuse jaoks. Rocky Linux 10 ja RHEL 10 ei ole toetatud, sest nende tavaline tuum tarnitakse ilma salvestusmoodulita, mida Rediacc vajab. Oracle Linux 10 töötab, sest selle Unbreakable Enterprise Kernel sisaldab seda.
 
-Kõik viis süsteemi pakuvad BTRFS-i, cgroups v2 ja eBPF cgroup konkse. Landlock on kohustuslik: Rediacc keeldub hoidlavõtmega kestadest ja ülekannetest, kui liivakasti kontroll ei teata selle saadavust. Neli süsteemi lubavad Landlocki vaikimisi. Oracle Linux 10 vajab selle lisamist alglaadimise `lsm=` loendisse. Vaata [Nõuded](/et/docs/requirements).
+Kõik viis süsteemi pakuvad tuuma funktsioone, mida Rediacc vajab, sealhulgas cgroups v2. Landlock on kohustuslik: Rediacc keeldub hoidlavõtmega kestadest ja ülekannetest, kui liivakasti kontroll ei teata selle saadavust. Neli süsteemi lubavad Landlocki vaikimisi. Oracle Linux 10 vajab selle lisamist alglaadimise `lsm=` loendisse. Vaata [Nõuded](/et/docs/requirements).
 
 ## Kontrollpunkti ja taastamise piirangud
 

@@ -1,6 +1,6 @@
 ---
 title: Time Travel Recovery
-description: Recupere dados apagados há semanas usando snapshots do btrfs, mesmo quando seus backups normais já não cobrem esse período.
+description: "Recupere dados apagados há semanas a partir de snapshots do repositório, mesmo quando os backups normais já não cobrem esse período."
 category: Use Cases
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: resilience
 order: 2
 language: pt
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "c4382bcb5c49ba21"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Quando os outros perdem dados para sempre, você pode viajar de volta no tempo.**

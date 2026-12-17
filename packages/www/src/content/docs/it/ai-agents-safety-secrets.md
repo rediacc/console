@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: it
-sourceHash: "c7b3e95c9ebc0cb7"
-sourceCommit: "86ef0311574be59789d2ede486ca99270fa26282"
+sourceHash: "35bae2a95c1a320b"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Le modifiche sensibili seguono la regola di `passwd(1)`: per cambiare un segreto bisogna dimostrare di conoscere il valore attuale. Persone e agenti passano dallo stesso controllo, senza scorciatoie da tastiera. Inoltre i segreti vengono oscurati in lettura, così un agente può seguire un valore senza vederlo.
@@ -57,7 +57,7 @@ La chat dichiara essa stessa il limite: i segreti noti sono nascosti all'IA, e q
 
 ## Cosa Rediacc non isola
 
-Un fork è un clone copy-on-write del disco del genitore. Codice, dati e file `.env` sono identici nel fork. Una credenziale di lunga durata per un servizio di terze parti (una chiave di pagamento, una chiave di accesso cloud) all'interno del repository è quindi leggibile da un agente che lavora nel fork, e il servizio di terze parti non distingue il fork dalla produzione.
+Un fork nasce come copia esatta del repository genitore. Codice, dati e file `.env` sono identici nel fork. Una credenziale di lunga durata per un servizio di terze parti (una chiave di pagamento, una chiave di accesso cloud) all'interno del repository è quindi leggibile da un agente che lavora nel fork, e il servizio di terze parti non distingue il fork dalla produzione.
 
 | Confine | Responsabile |
 |---|---|

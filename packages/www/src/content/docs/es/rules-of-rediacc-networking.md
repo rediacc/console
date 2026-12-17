@@ -1,6 +1,6 @@
 ---
 title: Reglas de red
-description: "Direcciones de loopback, nombres de servicio, rutas, reenvío de puertos y almacenamiento dentro de un repositorio de Rediacc."
+description: "Direcciones de servicio, nombres de servicio, rutas, reenvío de puertos y almacenamiento dentro de un repositorio de Rediacc."
 category: Guides
 tags:
   - containers
@@ -8,21 +8,21 @@ tags:
 subcategory: workloads
 order: 5.1
 language: es
-sourceHash: "a5bf5037c6c87a83"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "f17323e150d05bc6"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Reglas de red
 
-Cada repositorio tiene su propio daemon de Docker y su propio bloque de direcciones de loopback, y cada servicio recibe una dirección de él. Estas reglas describen cómo se encuentran los servicios entre sí, cómo les llega el tráfico desde fuera y dónde viven sus datos.
+Cada repositorio tiene su propio daemon de Docker y su propio rango de direcciones privadas, y cada servicio recibe una dirección de él. Estas reglas describen cómo se encuentran los servicios entre sí, cómo les llega el tráfico desde fuera y dónde viven sus datos.
 
 ## Direcciones y aislamiento
 
-- **Una dirección por servicio.** Los servicios se enlazan a `0.0.0.0` o `localhost`, y el kernel redirige el enlace a la dirección propia del servicio. Enlazar a `${SERVICE_IP}` sigue funcionando, pero no es necesario.
+- **Una dirección por servicio.** Los servicios se enlazan a `0.0.0.0` o `localhost`, y aun así cada uno acaba en su propia dirección. Enlazar a `${SERVICE_IP}` sigue funcionando, pero no es necesario.
 - **Los health checks** pueden usar `localhost` o `${SERVICE_IP}`.
 - **No pueden producirse conflictos de puertos entre repositorios.**
-- **Los repositorios no pueden alcanzarse entre sí.** El kernel bloquea las conexiones a direcciones fuera del rango del propio repositorio. La única excepción es un fork, cuyas conexiones al rango de su original se redirigen a los servicios del propio fork, de modo que lee su propia copia de los datos y nunca la del original.
-- **Un `docker run` simple no tiene red.** El daemon del repositorio desactiva la red en puente, así que un contenedor iniciado a mano solo tiene loopback. Usa `renet compose`, o pasa `--network host` a un contenedor puntual.
+- **Los repositorios no pueden alcanzarse entre sí.** Las conexiones a direcciones fuera del rango del propio repositorio se bloquean. Un fork también está cubierto: sus conexiones a las direcciones de su original llegan a los servicios del propio fork, de modo que lee su propia copia de los datos y nunca la del original.
+- **Un `docker run` simple no tiene red.** El daemon del repositorio desactiva la red en puente, así que un contenedor iniciado a mano no tiene acceso a la red. Usa `renet compose`, o pasa `--network host` a un contenedor puntual.
 
 ## Nombres de servicio
 

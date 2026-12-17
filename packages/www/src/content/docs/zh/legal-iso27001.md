@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: zh
-sourceHash: "ea7c5ac14cd22d12"
-sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
+sourceHash: "b908cd695dff320c"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 ISO/IEC 27001:2022 是信息安全管理体系（ISMS）的国际标准。参考：[ISO/IEC 27001:2022](https://www.iso.org/standard/27001)。
@@ -23,7 +23,7 @@ Rediacc 是 ISMS 技术控制措施中的一个组成部分。它并不涵盖所
 | 控制主题 | Rediacc 功能 |
 |---------------|--------------------|
 | 资产清单 | 每个仓库都有唯一的 GUID。`rdc machine status <machine> --repositories` 会列出机器上的仓库。 |
-| 密码学 | 每个仓库都使用 LUKS2 加密。远程操作通过 SSH 运行。配置存储在客户端加密。 |
+| 密码学 | 每个仓库都使用自己的密钥进行静态加密。远程操作通过 SSH 运行。配置存储在客户端加密。 |
 | 访问控制 | SSH 密钥、带 IP 绑定和团队范围的 API 令牌，以及可选的双因素认证。 |
 | 备份 | 使用 `rdc repo push` 和 `rdc repo pull` 备份到加密的目的地。`rdc repo admin validate` 检查完整性。参见[备份目标位置](/zh/docs/backup-destinations)。 |
 | 日志与监控 | 审计日志记录身份验证、API 令牌、配置存储、许可和机器操作。`rdc machine status` 显示机器健康状况。 |

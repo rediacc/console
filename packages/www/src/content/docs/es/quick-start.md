@@ -8,15 +8,15 @@ tags:
 subcategory: setup
 order: -1
 language: es
-sourceHash: "4f2aa69d749ca293"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "4291ab1fa67d8839"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Inicio rápido
 
 Rediacc ejecuta entornos de contenedores cifrados y aislados en servidores que son propiedad del cliente. Un repositorio es un archivo cifrado en disco; cuando se monta, se convierte en una carpeta con su propio daemon de Docker y los datos de la aplicación. Esta página va desde una estación de trabajo nueva hasta un servicio en marcha y un fork de él.
 
-Intervienen dos herramientas. `rdc` es la CLI de la estación de trabajo. `renet` se ejecuta en el servidor y lo instala `rdc machine setup`, así que no se instala nada a mano en el servidor.
+Intervienen dos herramientas. `rdc` es la CLI de la estación de trabajo. El agente de Rediacc se ejecuta en el servidor y lo instala `rdc machine setup`, así que no se instala nada a mano en el servidor.
 
 ## Instalar la CLI
 
@@ -44,7 +44,7 @@ rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
 ```
 
-La configuración analiza las claves de host, instala renet y crea el datastore cifrado. Las opciones están en [Configuración de la máquina](/es/docs/setup).
+La configuración analiza las claves de host, instala el agente de Rediacc y crea el datastore cifrado. Las opciones están en [Configuración de la máquina](/es/docs/setup).
 
 ## Crear e iniciar un repositorio
 
@@ -88,7 +88,7 @@ rdc repo list -m my-server
 rdc repo delete my-app:experiment
 ```
 
-Un fork es un clon copy-on-write creado en tiempo constante, sea cual sea el tamaño del repositorio. Es un lugar seguro para probar una migración o una actualización. Eliminar el fork deja intacto el original.
+Un fork es una copia aislada que comparte con el original los datos sin cambios, así que está lista en segundos sea cual sea el tamaño del repositorio. Es un lugar seguro para probar una migración o una actualización. Eliminar el fork deja intacto el original.
 
 ## Copia de seguridad y traslado
 

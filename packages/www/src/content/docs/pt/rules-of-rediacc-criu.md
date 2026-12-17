@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: pt
-sourceHash: "74182c661afa2aca"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2ad4f41271fe5115"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Regras de Migração em Direto
@@ -39,7 +39,7 @@ Não defina as capacidades do CRIU à mão. O `renet compose` acrescenta o míni
 
 O `repo up` restaura automaticamente os dados do checkpoint quando existem. O restauro segue o `depends_on` do compose: as bases de dados arrancam e ficam saudáveis primeiro, e só depois os contentores de aplicação etiquetados são restaurados.
 
-Os processos restaurados que detêm os endereços de loopback do original são redirecionados para os endereços do próprio fork, pelo que usam os dados do fork e nunca os do original.
+Os processos restaurados que detêm os endereços do original chegam, em vez disso, aos serviços do próprio fork, pelo que usam os dados do fork e nunca os do original.
 
 ## Escrever aplicações que sobrevivam a um restauro
 

@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: es
-sourceHash: "7ffde01b9485581f"
-sourceCommit: "879f55282c54db448d05af356d2527a8995f861f"
+sourceHash: "b955c8d69e3eb6de"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 Rediacc se ejecuta en las máquinas del propio cliente. Los datos de los repositorios permanecen en esas máquinas durante los forks, las copias de seguridad y los despliegues, y el cliente es a la vez responsable y encargado del tratamiento de esos datos. Las páginas de esta sección relacionan las capacidades técnicas de Rediacc con normativas concretas, con enlaces al texto oficial.
@@ -32,9 +32,9 @@ Estas páginas describen cómo la arquitectura apoya un requisito. Ninguna es as
 
 Todas las páginas de marcos remiten a las mismas capacidades.
 
-- **Cifrado en reposo.** Cada repositorio es un volumen cifrado con LUKS2. Las credenciales de los repositorios se guardan en la configuración local del operador.
+- **Cifrado en reposo.** Cada repositorio está cifrado en reposo con su propia clave. Las credenciales de los repositorios se guardan en la configuración local del operador.
 - **Aislamiento.** Cada repositorio se ejecuta en su propio daemon de Docker con su propia red, de modo que los contenedores de repositorios distintos no se comunican.
-- **Forks locales.** `rdc repo fork` hace una copia copy-on-write en la misma máquina, sin transferencia por red.
+- **Forks locales.** `rdc repo fork` hace una copia en la misma máquina en segundos, sin transferencia por red.
 - **Copia de seguridad cifrada.** `rdc repo push` y `rdc repo pull` mueven volúmenes cifrados por SSH. Consulta [Destinos de copia de seguridad](/es/docs/backup-destinations).
 - **Registro de auditoría.** Se registran la autenticación, los tokens de API, las operaciones del almacén de configuración, las licencias y las operaciones de máquinas de la CLI. Los administradores de la organización los leen en la página de actividad del portal; la exportación se facilita bajo petición a través de soporte.
 - **Almacén de configuración opcional.** Las configuraciones se cifran en el cliente antes de subirse, y el servidor guarda solo texto cifrado. Consulta [Almacenamiento de configuración](/es/docs/config-storage).
