@@ -1923,9 +1923,20 @@ try {
   check(
     'go step command: program go, the hostile dir is exactly one argv element, no shell',
     cmd.cmd === 'go' &&
-      cmd.args.join('\n') === `test\n--\n${HOSTILE}` &&
+      cmd.args.join('\n') === `test\n${HOSTILE}` &&
+      !cmd.args.includes('--') &&
       !['sh', 'bash', 'dash'].includes(path.basename(cmd.cmd)) &&
       !cmd.args.includes('-c')
+  );
+  // `go test -- ./pkg` tests the package `.` instead ("no Go files"), so the argv carries no `--` and every package is `./`-prefixed, which also keeps a name from reading as a flag.
+  const bare = goStepCommand(
+    { cwd: 'private/renet', pkgs: ['pkg/approval', '-run=x'] },
+    '/r',
+    () => true
+  );
+  check(
+    'go step command: no -- separator, and every package is ./-prefixed so none reads as a flag',
+    bare.args.join(' ') === 'test ./pkg/approval ./-run=x'
   );
   const gone = goStepCommand({ cwd: 'private/renet', pkgs: ['./pkg/gone'] }, '/r', () => false);
   check(
@@ -1956,7 +1967,7 @@ try {
     const seen = fs.existsSync(out) ? fs.readFileSync(out, 'utf8').split('\n').filter(Boolean) : [];
     check(
       'go step spawn: the stub go got the hostile dir as one argument',
-      r.rc === 0 && seen.join('|') === `test|--|${HOSTILE}`
+      r.rc === 0 && seen.join('|') === `test|${HOSTILE}`
     );
     check(
       'go step spawn: nothing ran the hostile name as shell (no pwned file)',

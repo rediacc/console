@@ -973,8 +973,11 @@ export function goStepCommand(
   exists: (p: string) => boolean = fs.existsSync
 ): { cmd: string; args: string[]; cwd: string } {
   const cwd = path.join(root, step.cwd);
-  const live = step.pkgs.filter((p) => exists(path.join(cwd, p)));
-  return { cmd: 'go', args: live.length > 0 ? ['test', '--', ...live] : ['build', './...'], cwd };
+  // Every package is spelled `./<dir>`, so none can be read as a flag; `go test -- <pkgs>` is NOT that guard: go then tests the package `.` and fails with "no Go files" (live 2026-12-17, renet floor of lease agent-a8a4c3c7a80349aaa).
+  const live = step.pkgs
+    .filter((p) => exists(path.join(cwd, p)))
+    .map((p) => (p.startsWith('./') ? p : `./${p}`));
+  return { cmd: 'go', args: live.length > 0 ? ['test', ...live] : ['build', './...'], cwd };
 }
 
 /** Runs a `go` step bounded by the deadline, through `goStepCommand`. `env` is the test's seam for a stub `go` on PATH. */
