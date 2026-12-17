@@ -22,7 +22,9 @@
  * and every locale's technicalSummary.values against PLAN_LIMITS. The free Professional user count
  * the English pricing copy types (operator decision 2026-12-17: 2 users, 10 for education and
  * open-source projects) is held to freeProfessionalUserCap, and its machine ceiling (3 machines active at once, operator
- * decision 2026-12-17) to FREE_PROFESSIONAL_MACHINES_AT_ONCE. Every run first
+ * decision 2026-12-17) to FREE_PROFESSIONAL_MACHINES_AT_ONCE. An Enterprise figure a quote may raise
+ * (ENTERPRISE_QUOTE_RAISABLE, operator decision 2026-12-17) reads "Set in your quote (default N)" with N its PLAN_LIMITS
+ * value, and Enterprise repositories read "No limit" (the account server enforces no cap). Every run first
  * proves each rule can fail: the planted controls below mutate an in-memory copy of
  * the sources and each must produce a finding, or the gate itself fails.
  *
@@ -45,6 +47,7 @@ import {
   FREE_PROFESSIONAL_LIMITS,
   FREE_PROFESSIONAL_MACHINES_AT_ONCE,
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
+  isEnterpriseQuoteRaisable,
   LARGE_MACHINE_PASS,
   PLAN_CAPS,
   PLAN_LIMITS,
@@ -76,6 +79,7 @@ const PRICED_PLAN_CODES = PLAN_ORDER.filter((code) => code !== 'FREE');
 /** The slice of a translation catalog this gate reads. */
 interface TechnicalSummaryCell {
   jobsPerMonth?: string;
+  repoSize?: string;
   floatingLicenses?: string;
   usersTeams?: string;
   repositories?: string;
@@ -196,7 +200,23 @@ function machinesDisplayMatches(code: PlanCode, raw: string): boolean {
 }
 
 function isUnlimitedText(raw: string): boolean {
-  return /^(unlimited|per quote|custom)$/i.test(raw.trim());
+  return /^(unlimited|no limit|per quote|custom)$/i.test(raw.trim());
+}
+
+/** "No limit", exactly: a cap the account server does not enforce (Enterprise repositories), never "Per quote". */
+function isNoLimitText(raw: string): boolean {
+  return /^no limit$/i.test(raw.trim());
+}
+
+/**
+ * The value of an Enterprise default a quote may raise, as the pricing page writes it: "Set in your quote (default 15,000)"
+ * is 15000, "Set in your quote (default 1 TB)" is 1024 (GB). Null when the cell is not in that form.
+ */
+function quoteDefaultValue(raw: string): number | null {
+  const m = /^Set in your quote \(default (\d[\d,]*(?:\.\d+)?)\s*(GB|TB)?\)$/i.exec(raw.trim());
+  if (!m) return null;
+  const n = Number(m[1].replace(/,/g, ''));
+  return m[2]?.toUpperCase() === 'TB' ? n * 1024 : n;
 }
 
 /** A displayed cap cell against a PLAN_CAPS value: null is "Unlimited" / "Per quote", a number is that number. */
@@ -223,8 +243,29 @@ function checkEnJson(src: Sources): Findings {
       fail(`en.json technicalSummary.values.${planId} missing`);
       continue;
     }
-    const jobsPerMonth = parseCount(entry.jobsPerMonth ?? '');
     const canonicalIssuances = PLAN_LIMITS[code].maxRepoLicenseIssuancesPerMonth;
+    // An Enterprise figure a quote may raise names its default in the quote form, and its default must be the constant.
+    if (isEnterpriseQuoteRaisable(code, 'maxRepoLicenseIssuancesPerMonth')) {
+      const shown = quoteDefaultValue(entry.jobsPerMonth ?? '');
+      if (shown !== canonicalIssuances) {
+        fail(
+          `en.json technicalSummary.values.${planId}.jobsPerMonth = "${entry.jobsPerMonth}" is not ` +
+            `"Set in your quote (default N)" with N = PLAN_LIMITS.${code}.maxRepoLicenseIssuancesPerMonth = ${canonicalIssuances}`
+        );
+      }
+    }
+    if (isEnterpriseQuoteRaisable(code, 'maxRepositorySizeGb')) {
+      const shown = quoteDefaultValue(String(entry.repoSize ?? ''));
+      if (shown !== PLAN_LIMITS[code].maxRepositorySizeGb) {
+        fail(
+          `en.json technicalSummary.values.${planId}.repoSize = "${entry.repoSize}" is not ` +
+            `"Set in your quote (default N)" with N = PLAN_LIMITS.${code}.maxRepositorySizeGb = ${PLAN_LIMITS[code].maxRepositorySizeGb} GB`
+        );
+      }
+    }
+    const jobsPerMonth = isEnterpriseQuoteRaisable(code, 'maxRepoLicenseIssuancesPerMonth')
+      ? canonicalIssuances
+      : parseCount(entry.jobsPerMonth ?? '');
     if (jobsPerMonth !== canonicalIssuances) {
       fail(
         `en.json technicalSummary.values.${planId}.jobsPerMonth = "${entry.jobsPerMonth}" ` +
@@ -236,6 +277,7 @@ function checkEnJson(src: Sources): Findings {
     // stops the narrow tuple type from rejecting the question.
     if (
       (PAID_PLAN_CODES as readonly PlanCode[]).includes(code) &&
+      !isEnterpriseQuoteRaisable(code, 'maxRepoLicenseIssuancesPerMonth') &&
       !hasPlusSuffix(entry.jobsPerMonth ?? '')
     ) {
       fail(
@@ -257,6 +299,11 @@ function checkEnJson(src: Sources): Findings {
       ['repositories', PLAN_CAPS[code].maxRepositories],
     ] as const) {
       const cell = String(entry[key] ?? '');
+      if (code === 'ENTERPRISE' && key === 'repositories' && !isNoLimitText(cell)) {
+        fail(
+          `en.json technicalSummary.values.${planId}.repositories = "${cell}" is not "No limit" (PLAN_CAPS.ENTERPRISE.maxRepositories is null, enforced nowhere)`
+        );
+      }
       if (!capCellMatches(cap, cell)) {
         fail(
           `en.json technicalSummary.values.${planId}.${key} = "${cell}" does not match ` +
@@ -522,6 +569,11 @@ function checkPlanLimitsRegion(src: Sources, fileName: string): Findings {
       entry.caps.maxRepositories,
       `PLAN_LIMIT_TABLE.${code}.caps.maxRepositories`
     );
+    if (code === 'ENTERPRISE' && !isNoLimitText(row.Repositories)) {
+      out.push(
+        `${fileName} row ${label}: "Repositories" = "${row.Repositories}" is not "No limit" (PLAN_CAPS.ENTERPRISE.maxRepositories is null, enforced nowhere)`
+      );
+    }
     expectCap(
       'CPUs per machine',
       entry.caps.maxCpusPerMachine,
@@ -800,6 +852,41 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
       (s.locales['de.json'].pages as { refundPolicy: unknown }).refundPolicy = {
         sections: { paidTiers: { content: ['Professional für 49 $ im Monat.'] } },
       };
+    },
+  },
+  {
+    rule: 'Enterprise setups quote default',
+    plant: (s) => {
+      pricingCopy(s.en).technicalSummary.values.enterprise.jobsPerMonth =
+        'Set in your quote (default 14,000)';
+    },
+  },
+  {
+    rule: 'Enterprise setups without the quote form',
+    plant: (s) => {
+      pricingCopy(s.en).technicalSummary.values.enterprise.jobsPerMonth = '15,000+';
+    },
+  },
+  {
+    rule: 'Enterprise repository size quote default',
+    plant: (s) => {
+      pricingCopy(s.en).technicalSummary.values.enterprise.repoSize =
+        'Set in your quote (default 2 TB)';
+    },
+  },
+  {
+    rule: 'Enterprise repositories no limit',
+    plant: (s) => {
+      pricingCopy(s.en).technicalSummary.values.enterprise.repositories = 'Per quote';
+    },
+  },
+  {
+    rule: 'docs Enterprise repositories no limit',
+    plant: (s) => {
+      s.docs['subscription-licensing.md'] = s.docs['subscription-licensing.md'].replace(
+        /(\| Enterprise \|(?: [^|]* \|){5}) No limit \|/,
+        '$1 Per quote |'
+      );
     },
   },
   {

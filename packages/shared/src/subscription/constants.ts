@@ -419,7 +419,7 @@ export const PLAN_PRICING: Record<PlanCode, PlanPricing> = {
 // Kept beside PLAN_LIMITS rather than inside it, for the reason PLAN_BACKUP_RETENTION is: PLAN_LIMITS is the flat number map the generated subscription schema hands renet's schema test as `map[string]map[string]int`, which takes neither a null (unlimited) nor a string (pricing basis) nor a key renet does not know.
 
 /**
- * User, repository and CPU caps by plan code, for the 'paid' pricing basis (R4, R5). FREE and COMMUNITY users are 1 (PLAN-pricing-seat-repo-caps.md R1). FREE repositories are 1, the one repository a Free License covers (documented only, see the FREE row). COMMUNITY repositories are 5 (ladder FREE < COMMUNITY < free Professional 25 < paid); an existing COMMUNITY organisation above 5 keeps its repositories running and only a new original is refused (seat-repo-caps SR2/R4). ENTERPRISE repositories are per quote (the subscription override).
+ * User, repository and CPU caps by plan code, for the 'paid' pricing basis (R4, R5). FREE and COMMUNITY users are 1 (PLAN-pricing-seat-repo-caps.md R1). FREE repositories are 1, the one repository a Free License covers (documented only, see the FREE row). COMMUNITY repositories are 5 (ladder FREE < COMMUNITY < free Professional 25 < paid); an existing COMMUNITY organisation above 5 keeps its repositories running and only a new original is refused (seat-repo-caps SR2/R4). ENTERPRISE has no repository limit (null, the account server enforces none), and no user or CPU limit.
  */
 export const PLAN_CAPS: Record<PlanCode, PlanCaps> = {
   // FREE has no subscription row, so the per-subscription repository cap (PLAN-pricing-seat-repo-caps.md SR2) never applies to it and this 1 is a documented value only. What is enforced is PLAN-free-license.md R8: at most 3 active FREE licences per machine, one per repository GUID. Do not wire SR2 to FREE.
@@ -535,6 +535,29 @@ export function getPerLicenceDimensions(
 
 /** The fewest floating licences an Enterprise subscription carries: the partner catalog's machine minimum (catalog.default.ts `enterpriseCapacity.machines.min`), R7. */
 export const ENTERPRISE_MIN_FLOATING_LICENCES = 40;
+
+/**
+ * The Enterprise plan figures a quote may raise (operator decision 2026-12-17): the PLAN_LIMITS value is the default, and
+ * the per-subscription override a root sets with PUT /admin/subscriptions/:id replaces it (resolveEffectiveLimits in
+ * private/account/src/services/effective-limits.ts applies each one). The pricing page reads these cells as
+ * "Set in your quote (default <value>)". Every other Enterprise figure is fixed. An account test holds each entry to an
+ * override the resolver applies and adminUpdateSubscriptionSchema accepts.
+ */
+export const ENTERPRISE_QUOTE_RAISABLE = [
+  'maxRepositorySizeGb',
+  'maxRepoLicenseIssuancesPerMonth',
+  'storageQuotaBytes',
+  'forensicsQuotaBytes',
+] as const satisfies readonly (keyof (typeof PLAN_LIMITS)[PlanCode])[];
+export type EnterpriseQuoteRaisable = (typeof ENTERPRISE_QUOTE_RAISABLE)[number];
+
+/** Whether a plan figure is an Enterprise default a quote may raise. */
+export function isEnterpriseQuoteRaisable(planCode: string, dimension: string): boolean {
+  return (
+    planCode === 'ENTERPRISE' &&
+    (ENTERPRISE_QUOTE_RAISABLE as readonly string[]).includes(dimension)
+  );
+}
 
 /** Floating licences per subscription (R7): Professional 1-5 and Business 1-39 self-serve, Enterprise 40 and up. Business stops one short of the Enterprise minimum. */
 export const PLAN_FLOATING_LICENCES: Record<

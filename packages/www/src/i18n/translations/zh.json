@@ -2442,7 +2442,6 @@
           "fairUse": "合理使用：每个网络每 {{hours}} 小时可获取 {{n}} 个新许可证",
           "size": "单个仓库上限",
           "sizeUpTo": "最多 {{gb}} GB",
-          "sizeQuoted": "按报价约定",
           "perLicense": "每个许可证 {{per}}（共 {{total}}）",
           "users": "用户数"
         },

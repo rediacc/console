@@ -2464,7 +2464,6 @@
           "fairUse": "공정 사용: 네트워크당 {{hours}}시간마다 새 라이선스 {{n}}개",
           "size": "최대 저장소 크기",
           "sizeUpTo": "최대 {{gb}} GB",
-          "sizeQuoted": "별도 견적",
           "perLicense": "라이선스당 {{per}}(총 {{total}})",
           "users": "사용자"
         },

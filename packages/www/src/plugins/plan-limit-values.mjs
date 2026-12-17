@@ -6,7 +6,8 @@ import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table'
  * markdown without Astro's remark pipeline and would otherwise index the raw placeholder.
  */
 
-const num = (n) => (n === null ? 'Unlimited' : String(n));
+/** A null limit reads "No limit", the wording of the generated plan-limits table and the pricing table. */
+const num = (n) => (n === null ? 'No limit' : String(n));
 
 /** Every field a placeholder may name, with the table value it reads. */
 export const PLAN_LIMIT_FIELDS = {

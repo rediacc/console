@@ -100,8 +100,9 @@ describe('remarkPlanLimits', () => {
     expect(() => render('Up to {{limit:BUSINESS.bogus}} licences.', 'en')).toThrow(/bogus/);
   });
 
-  it('prints a null cap as Unlimited, the wording of the generated table', () => {
-    expect(planLimitValue('ENTERPRISE', 'maxUsers')).toBe('Unlimited');
+  it('prints a null cap as No limit, the wording of the generated table', () => {
+    expect(planLimitValue('ENTERPRISE', 'maxUsers')).toBe('No limit');
+    expect(planLimitValue('ENTERPRISE', 'maxRepositories')).toBe('No limit');
   });
 
   // The plugin is locale-independent by design: it never reads the page language, so one table number

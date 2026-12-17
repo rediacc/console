@@ -2460,7 +2460,6 @@
           "fairUse": "Õiglane kasutus: {{n}} uut litsentsi võrgu kohta iga {{hours}} tunni järel",
           "size": "Suurim hoidla",
           "sizeUpTo": "kuni {{gb}} GB",
-          "sizeQuoted": "pakkumise järgi",
           "perLicense": "{{per}} litsentsi kohta (kokku {{total}})",
           "users": "Kasutajad"
         },

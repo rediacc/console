@@ -66,6 +66,8 @@ export interface Provider {
   scans: string;
   columns: string[];
   rows(root: string): ProviderRow[];
+  /** One sentence printed under the table, for what the cells cannot say themselves. */
+  note?: string;
   /** Paths the index claims but the worktree does not have. Reported, never thrown on. */
   missing?(root: string): string[];
   /**
@@ -2546,6 +2548,9 @@ const planName = (code: string): string => planDisplayName(code);
 
 const orUnlimited = (n: number | null): string => (n === null ? 'Unlimited' : String(n));
 
+/** A null cap in the docs table: "No limit", as the pricing table words it (operator decision 2026-12-17). */
+const orNoLimit = (n: number | null): string => (n === null ? 'No limit' : String(n));
+
 const licenceRange = (min: number, max: number | null): string => {
   if (max === null) return `${min} and up`;
   return min === max ? String(min) : `${min} to ${max}`;
@@ -2585,13 +2590,15 @@ export const planLimitsProvider: Provider = {
         String(r.machinesPerLicence),
         String(r.limits.maxRepositorySizeGb),
         String(r.limits.maxRepoLicenseIssuancesPerMonth),
-        orUnlimited(r.caps.maxUsers),
-        orUnlimited(r.caps.maxRepositories),
-        orUnlimited(r.caps.maxCpusPerMachine),
+        orNoLimit(r.caps.maxUsers),
+        orNoLimit(r.caps.maxRepositories),
+        orNoLimit(r.caps.maxCpusPerMachine),
         priceCell(r.pricing.monthlyPriceCents),
       ],
     }));
   },
+  // ENTERPRISE_QUOTE_RAISABLE (constants.ts): the Enterprise row's repository size and setups are defaults (operator decision 2026-12-17).
+  note: 'The Enterprise repository size and setups per month are defaults that an Enterprise quote can raise.',
   inputs: filesInput(...PLAN_LIMIT_SOURCES),
 };
 

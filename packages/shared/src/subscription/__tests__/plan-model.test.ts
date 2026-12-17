@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ENTERPRISE_MIN_FLOATING_LICENCES,
+  ENTERPRISE_QUOTE_RAISABLE,
   FREE_PROFESSIONAL_ELIGIBILITY_KINDS,
   FREE_PROFESSIONAL_LIMITS,
   FREE_PROFESSIONAL_MACHINES_AT_ONCE,
@@ -12,6 +13,7 @@ import {
   getPerLicenceDimensions,
   getPlanBaseLimits,
   getPlanPricing,
+  isEnterpriseQuoteRaisable,
   LARGE_MACHINE_PASS,
   MONTHLY_BILLING_MARKUP,
   PLAN_CAPS,
@@ -201,6 +203,30 @@ describe('R7: floating licences per subscription', () => {
     expect(free.maxRepositories).toBe(25);
     expect(free.maxRepoLicenseIssuancesPerMonth).toBe(500);
     expect(free.storageQuotaBytes).toBe(25 * GIB);
+  });
+});
+
+describe('Enterprise figures a quote may raise (operator decision 2026-12-17)', () => {
+  it('names repository size, setups a month, hosted backup storage and forensic capture, with their defaults', () => {
+    expect([...ENTERPRISE_QUOTE_RAISABLE]).toEqual([
+      'maxRepositorySizeGb',
+      'maxRepoLicenseIssuancesPerMonth',
+      'storageQuotaBytes',
+      'forensicsQuotaBytes',
+    ]);
+    expect(PLAN_LIMITS.ENTERPRISE).toEqual({
+      maxRepositorySizeGb: 1024,
+      maxRepoLicenseIssuancesPerMonth: 15000,
+      storageQuotaBytes: 2048 * GIB,
+      forensicsQuotaBytes: 512 * GIB,
+    });
+  });
+
+  it('answers raisable for Enterprise only, and never for a fixed figure (control)', () => {
+    expect(isEnterpriseQuoteRaisable('ENTERPRISE', 'maxRepositorySizeGb')).toBe(true);
+    expect(isEnterpriseQuoteRaisable('BUSINESS', 'maxRepositorySizeGb')).toBe(false);
+    expect(isEnterpriseQuoteRaisable('ENTERPRISE', 'maxRepositories')).toBe(false);
+    expect(isEnterpriseQuoteRaisable('ENTERPRISE', 'maxCpusPerMachine')).toBe(false);
   });
 });
 

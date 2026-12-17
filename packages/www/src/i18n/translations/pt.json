@@ -2470,7 +2470,6 @@
           "fairUse": "Utilização justa: {{n}} novas licenças por rede a cada {{hours}} horas",
           "size": "Maior repositório",
           "sizeUpTo": "até {{gb}} GB",
-          "sizeQuoted": "sob orçamento",
           "perLicense": "{{per}} por licença ({{total}} no total)",
           "users": "Utilizadores"
         },

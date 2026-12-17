@@ -21,6 +21,7 @@ import {
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
   getPerLicenceDimensions,
   getPlanBaseLimits,
+  isEnterpriseQuoteRaisable,
   LARGE_MACHINE_PASS,
   MACHINE_AUTO_RELEASE_HOURS,
   PLAN_BACKUP_KEEP_WITHIN,
@@ -205,14 +206,17 @@ export function firstTier(row: RowId): number {
   return i === -1 ? FOLD_COLUMNS.length : i;
 }
 
-/** A cell as a language-free fact. `lines` stacks several facts in one cell. */
+/**
+ * A cell as a language-free fact. `lines` stacks several facts in one cell. `raisable` marks an Enterprise
+ * default a quote may raise (ENTERPRISE_QUOTE_RAISABLE): the value reads "Set in your quote (default <value>)".
+ */
 export type Fact =
-  | { kind: 'count'; n: number; perLicense?: boolean }
+  | { kind: 'count'; n: number; perLicense?: boolean; raisable?: boolean }
   | { kind: 'freeProUsers'; n: number; special: number }
   | { kind: 'range'; min: number; max: number }
   | { kind: 'atLeast'; n: number }
-  | { kind: 'size'; gb: number; perLicense?: boolean }
-  | { kind: 'hosted'; gb: number; perLicense: boolean }
+  | { kind: 'size'; gb: number; perLicense?: boolean; raisable?: boolean }
+  | { kind: 'hosted'; gb: number; perLicense: boolean; raisable?: boolean }
   | { kind: 'unlimited' }
   | { kind: 'quoted' }
   | { kind: 'included' }
@@ -336,8 +340,8 @@ function repositoriesFact({ column, limits, isFree }: FactContext): Fact {
       repoSizeGb: ONPREM_FREE_TIER_LIMITS.maxRepositorySizeGb,
     };
   }
-  // A null repository cap is per quote (PLAN_CAPS, R5), not unlimited.
-  if (limits.maxRepositories === null) return { kind: 'quoted' };
+  // A null repository cap is no limit: the account server enforces none (PLAN_CAPS, operator decision 2026-12-17).
+  if (limits.maxRepositories === null) return { kind: 'unlimited' };
   return {
     kind: 'count',
     n: limits.maxRepositories,
@@ -345,14 +349,17 @@ function repositoriesFact({ column, limits, isFree }: FactContext): Fact {
   };
 }
 
-function setupsFact({ column, limits, isFree }: FactContext): Fact {
+function setupsFact({ code, column, limits, isFree }: FactContext): Fact {
   // A free licence is not counted against a monthly allowance; the fair-use network limit applies.
   if (isFree) return { kind: 'fairUse' };
-  return {
+  const fact: Fact = {
     kind: 'count',
     n: limits.maxRepoLicenseIssuancesPerMonth,
     perLicense: perLicence(column, 'maxRepoLicenseIssuancesPerMonth'),
   };
+  return isEnterpriseQuoteRaisable(code, 'maxRepoLicenseIssuancesPerMonth')
+    ? { ...fact, raisable: true }
+    : fact;
 }
 
 /**
@@ -386,18 +393,34 @@ function usersFact({ limits, isFree, isFreePro }: FactContext): Fact {
   return limits.maxUsers === null ? { kind: 'unlimited' } : { kind: 'count', n: limits.maxUsers };
 }
 
-function backupStorageFact({ column, limits, isFree }: FactContext): Fact {
+function backupStorageFact({ code, column, limits, isFree }: FactContext): Fact {
   if (isFree) return { kind: 'localOnly' };
   // Every account can register its own S3-compatible bucket (backup-store-registry.ts).
   if (limits.storageQuotaBytes === 0) return { kind: 'ownStorage' };
+  const hosted: Fact = {
+    kind: 'hosted',
+    gb: limits.storageQuotaBytes / GIB,
+    perLicense: perLicence(column, 'storageQuotaBytes'),
+  };
   return lines(
     { kind: 'ownStorage' },
-    {
-      kind: 'hosted',
-      gb: limits.storageQuotaBytes / GIB,
-      perLicense: perLicence(column, 'storageQuotaBytes'),
-    }
+    isEnterpriseQuoteRaisable(code, 'storageQuotaBytes') ? { ...hosted, raisable: true } : hosted
   );
+}
+
+function repoSizeFact({ code, limits }: FactContext): Fact {
+  const fact: Fact = { kind: 'size', gb: limits.maxRepositorySizeGb };
+  return isEnterpriseQuoteRaisable(code, 'maxRepositorySizeGb')
+    ? { ...fact, raisable: true }
+    : fact;
+}
+
+function forensicsFact({ code, limits }: FactContext): Fact {
+  if (limits.forensicsQuotaBytes === 0) return { kind: 'notIncluded' };
+  const fact: Fact = { kind: 'size', gb: limits.forensicsQuotaBytes / GIB };
+  return isEnterpriseQuoteRaisable(code, 'forensicsQuotaBytes')
+    ? { ...fact, raisable: true }
+    : fact;
 }
 
 function passesFact({ code, limits, isFreePro }: FactContext): Fact {
@@ -494,7 +517,7 @@ function byoAiKeyFact({ code }: FactContext): Fact {
 const FACTS: Readonly<Record<RowId, (ctx: FactContext) => Fact>> = {
   machines: machinesFact,
   repositories: repositoriesFact,
-  repoSize: ({ limits }) => ({ kind: 'size', gb: limits.maxRepositorySizeGb }),
+  repoSize: repoSizeFact,
   setups: setupsFact,
   checkpoints: checkpointsFact,
   users: usersFact,
@@ -504,10 +527,7 @@ const FACTS: Readonly<Record<RowId, (ctx: FactContext) => Fact>> = {
     code === 'FREE'
       ? { kind: 'localOnly' }
       : { kind: 'count', n: SERVICE_TERMS.backupStores[code] },
-  forensics: ({ limits }) =>
-    limits.forensicsQuotaBytes === 0
-      ? { kind: 'notIncluded' }
-      : { kind: 'size', gb: limits.forensicsQuotaBytes / GIB },
+  forensics: forensicsFact,
   cpus: ({ limits }) =>
     limits.maxCpusPerMachine === null
       ? { kind: 'unlimited' }
@@ -663,11 +683,20 @@ function perLicenseText(value: string, perLicense: boolean | undefined, t: Trans
   return perLicense ? t(`${V}.perLicense`, { value }) : value;
 }
 
+/** An Enterprise default a quote may raise: "Set in your quote (default <value>)". */
+function quoteDefaultText(value: string, isRaisable: boolean | undefined, t: Translate): string {
+  return isRaisable ? t(`${V}.quoteDefault`, { value }) : value;
+}
+
 /** A fact in words. Every key is spelled out so the key-usage gates can see it. */
 export function renderFact(fact: Fact, t: Translate, f: Formatters): string {
   switch (fact.kind) {
     case 'count':
-      return perLicenseText(f.number(fact.n), fact.perLicense, t);
+      return quoteDefaultText(
+        perLicenseText(f.number(fact.n), fact.perLicense, t),
+        fact.raisable,
+        t
+      );
     case 'freeProUsers':
       return t(`${V}.freeProUsers`, { n: f.number(fact.n), special: f.number(fact.special) });
     case 'range':
@@ -675,8 +704,13 @@ export function renderFact(fact: Fact, t: Translate, f: Formatters): string {
     case 'atLeast':
       return t(`${V}.atLeast`, { n: f.number(fact.n) });
     case 'size':
-      return perLicenseText(sizeText(fact.gb, t, f), fact.perLicense, t);
+      return quoteDefaultText(
+        perLicenseText(sizeText(fact.gb, t, f), fact.perLicense, t),
+        fact.raisable,
+        t
+      );
     case 'hosted':
+      if (fact.raisable) return t(`${V}.hostedQuoteDefault`, { size: sizeText(fact.gb, t, f) });
       return perLicenseText(
         t(`${V}.hosted`, { size: sizeText(fact.gb, t, f) }),
         fact.perLicense,

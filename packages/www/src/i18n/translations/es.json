@@ -2467,7 +2467,6 @@
           "fairUse": "Uso razonable: {{n}} licencias nuevas por red cada {{hours}} horas",
           "size": "Repositorio más grande",
           "sizeUpTo": "hasta {{gb}} GB",
-          "sizeQuoted": "bajo presupuesto",
           "perLicense": "{{per}} por licencia ({{total}} en total)",
           "users": "Usuarios"
         },

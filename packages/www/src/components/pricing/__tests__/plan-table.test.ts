@@ -55,6 +55,8 @@ const TEMPLATES: Record<string, string> = {
   hosted: '{{size}} Rediacc-hosted',
   unlimited: 'No limit',
   quoted: 'Set in your quote',
+  quoteDefault: 'Set in your quote (default {{value}})',
+  hostedQuoteDefault: 'Rediacc-hosted set in your quote (default {{size}})',
   included: 'Included',
   notIncluded: 'Not included',
   notApplicable: 'Not applicable',
@@ -153,17 +155,49 @@ describe('the visible rows', () => {
     expect(words('users', 'professional')).toBe(String(PLAN_CAPS.PROFESSIONAL.maxUsers));
   });
 
-  it('renders the null caps as words: Enterprise repositories quoted, unlimited users', () => {
+  it('renders the null caps as words: Enterprise repositories and Business users have no limit', () => {
+    // Operator decision 2026-12-17: the account server enforces no Enterprise repository cap.
     expect(PLAN_CAPS.ENTERPRISE.maxRepositories).toBeNull();
-    expect(words('repositories', 'enterprise')).toBe('Set in your quote');
+    expect(words('repositories', 'enterprise')).toBe('No limit');
     expect(words('users', 'business')).toBe('No limit');
   });
 
   it('shows the repository size in GB, and whole terabytes as TB', () => {
     expect(words('repoSize', 'free')).toBe(`${PLAN_LIMITS.FREE.maxRepositorySizeGb} GB`);
+    expect(words('repoSize', 'business')).toBe(`${PLAN_LIMITS.BUSINESS.maxRepositorySizeGb} GB`);
+  });
+
+  it('reads each Enterprise figure a quote may raise as its default (operator decision 2026-12-17)', () => {
+    const tb = (gb: number) => `${en.number(gb / 1024)} TB`;
     expect(words('repoSize', 'enterprise')).toBe(
-      `${PLAN_LIMITS.ENTERPRISE.maxRepositorySizeGb / 1024} TB`
+      `Set in your quote (default ${tb(PLAN_LIMITS.ENTERPRISE.maxRepositorySizeGb)})`
     );
+    expect(words('repoSize', 'enterprise')).toBe('Set in your quote (default 1 TB)');
+    expect(words('setups', 'enterprise')).toBe('Set in your quote (default 15,000)');
+    expect(words('setups', 'enterprise')).toBe(
+      `Set in your quote (default ${en.number(PLAN_LIMITS.ENTERPRISE.maxRepoLicenseIssuancesPerMonth)})`
+    );
+    expect(lines('backupStorage', 'enterprise')).toEqual([
+      'Your own storage',
+      'Rediacc-hosted set in your quote (default 2 TB)',
+    ]);
+    expect(words('backupStorage', 'enterprise')).toBe(
+      'Your own storage; Rediacc-hosted set in your quote (default 2 TB)'
+    );
+    expect(words('forensics', 'enterprise')).toBe('Set in your quote (default 512 GB)');
+    // The fixed Enterprise figures keep their plain values (control).
+    expect(words('machines', 'enterprise')).toBe('40 or more');
+    expect(words('destinations', 'enterprise')).toBe(String(SERVICE_TERMS.backupStores.ENTERPRISE));
+    expect(words('offline', 'enterprise')).not.toMatch(/quote/);
+    expect(words('retention', 'enterprise')).not.toMatch(/quote/);
+    expect(words('window', 'enterprise')).not.toMatch(/quote/);
+    expect(words('console', 'enterprise')).not.toMatch(/quote/);
+    // No other plan reads a quote default (control).
+    for (const col of FOLD_COLUMNS.filter((c) => c !== 'enterprise')) {
+      for (const row of ['repoSize', 'setups', 'backupStorage', 'forensics'] as const) {
+        expect(words(row, col), `${row}/${col}`).not.toMatch(/quote/);
+      }
+    }
   });
 
   it('gives the no-account column words: three repositories a machine, no account for users', () => {
@@ -204,6 +238,35 @@ describe('the visible rows', () => {
       expect(cell.text, where).not.toMatch(BARE_ZERO_OR_DASH);
       expect(cell.text, where).toBe(markWord[cell.type] ?? cell.text);
     }
+  });
+});
+
+describe("the calculator's Enterprise limits (operator decision 2026-12-17)", () => {
+  const calculator = readFileSync(
+    fileURLToPath(new URL('../PricingCalculator.astro', import.meta.url)),
+    'utf8'
+  );
+
+  it('reads every Enterprise limit from the table cells, so both say the same words', () => {
+    expect(calculator).toContain(
+      "renderCell(row, 'enterprise', tableText, formattersFor(lang)).text"
+    );
+    for (const [key, row] of [
+      ['maxUsers', 'users'],
+      ['maxRepositories', 'repositories'],
+      ['maxRepositorySizeGb', 'repoSize'],
+      ['maxCpusPerMachine', 'cpus'],
+      ['maxRepoLicenseIssuancesPerMonth', 'setups'],
+    ] as const) {
+      expect(calculator, key).toContain(`${key}: '${row}'`);
+    }
+    expect(calculator).toContain(
+      "resolution.tier === 'ENTERPRISE' && labels.enterpriseLimits[key]"
+    );
+  });
+
+  it('no longer says "quoted" for the Enterprise repository size (control)', () => {
+    expect(calculator).not.toContain('sizeQuoted');
   });
 });
 

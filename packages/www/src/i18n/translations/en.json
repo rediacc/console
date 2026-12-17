@@ -969,9 +969,9 @@
             "usersTeams": "Unlimited"
           },
           "enterprise": {
-            "jobsPerMonth": "15,000+",
-            "repoSize": "1 TB+",
-            "repositories": "Unlimited",
+            "jobsPerMonth": "Set in your quote (default 15,000)",
+            "repoSize": "Set in your quote (default 1 TB)",
+            "repositories": "No limit",
             "floatingLicenses": "Custom",
             "usersTeams": "Unlimited"
           }
@@ -1010,7 +1010,6 @@
           "fairUse": "Fair use: {{n}} new licenses per network every {{hours}} hours",
           "size": "Largest repository",
           "sizeUpTo": "up to {{gb}} GB",
-          "sizeQuoted": "quoted",
           "perLicense": "{{per}} per license ({{total}} total)"
         },
         "result": {
@@ -1402,7 +1401,9 @@
           "checkpointFreeLicense": "One free license each ({{perMachine}} per machine)",
           "checkpointSetup": "One server setup each",
           "freeProUsers": "{{n}} ({{special}} for education and open-source projects)",
-          "keyEverywhere": "Console, AI agents, local rdc and MCP"
+          "keyEverywhere": "Console, AI agents, local rdc and MCP",
+          "quoteDefault": "Set in your quote (default {{value}})",
+          "hostedQuoteDefault": "Rediacc-hosted set in your quote (default {{size}})"
         },
         "bestForTip": "Who each plan suits best. Anyone can choose any plan whose limits fit.",
         "trustLine": {
@@ -1894,14 +1895,14 @@
             "enterprise": {
               "title": "6.4 Enterprise",
               "content": [
-                "Enterprise Subscriptions are sold through Rediacc's partners, or directly, on an Order Form. An Enterprise Subscription is governed by these Terms, the Enterprise Software License and the Order Form. The Order Form sets the Machine activation ceiling; where no ceiling is negotiated, 25 Machine activations apply."
+                "Enterprise Subscriptions are sold through Rediacc's partners, or directly, on an Order Form. An Enterprise Subscription is governed by these Terms, the Enterprise Software License and the Order Form. The Order Form sets the Machine activation ceiling; where no ceiling is negotiated, forty (40) Machine activations apply."
               ]
             },
             "clusters": {
               "title": "6.5 Machine Activations, Clusters and Nodes",
               "content": [
                 "A <strong>\"Cluster\"</strong> means two or more Machines operated together as a single pool of storage or compute using the Services. A <strong>\"Node\"</strong> means one Machine that is a member of a Cluster. A Node is a Machine for all purposes under these Terms, and each Node consumes one Machine activation. Clusters are not pooled or discounted: a Cluster of five Nodes consumes five Machine activations.",
-                "The <strong>Machine activation ceiling</strong> is the maximum number of Machines that may hold an activation at one time. It is recorded on the Subscription. The published plan figures are the standard defaults; a ceiling agreed in an Order Form or partner agreement replaces the default for that Subscription. Clustering is available under Enterprise and partner agreements only.",
+                "The <strong>Machine activation ceiling</strong> is the maximum number of Machines that may hold an activation at one time. It is recorded on the Subscription. The published plan figures for the Machine activation ceiling, the largest Repository size, the server setups per month and the backup storage hosted by Rediacc are the standard defaults; a figure agreed in an Order Form or partner agreement replaces the default for that Subscription, and an Enterprise Order Form may set any of them higher. Clustering is available under Enterprise and partner agreements only.",
                 "A Machine activation is consumed when a Repository is created, copied or placed on a Machine, and is released automatically after a period of inactivity. Building infrastructure alone, including creating a Cluster and joining Nodes to it, does not consume an activation.",
                 "Where every activation is in use, Rediacc may refuse to activate an additional Machine. Machines that already hold an activation continue to operate and may renew their existing licenses, and Rediacc may record such renewals as exceeding the ceiling and contact you to reconcile the Subscription."
               ]

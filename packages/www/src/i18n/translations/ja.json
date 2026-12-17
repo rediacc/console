@@ -2462,7 +2462,6 @@
           "fairUse": "フェアユース：ネットワークごとに{{hours}}時間あたり新規ライセンス{{n}}件まで",
           "size": "リポジトリの最大サイズ",
           "sizeUpTo": "最大{{gb}} GB",
-          "sizeQuoted": "お見積もり",
           "perLicense": "ライセンスあたり{{per}}（合計{{total}}）",
           "users": "ユーザー数"
         },
