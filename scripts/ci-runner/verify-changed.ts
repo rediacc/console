@@ -764,6 +764,25 @@ export function missingRan(r: Pick<Result, 'required' | 'ran'>): string[] {
 /** The exit code of a run that passed its bound, the one coreutils `timeout` uses. */
 export const NOT_FINISHED_RC = 124;
 
+const DOC_RE = /\.(md|mdx)$/i;
+
+/**
+ * Why a prose-only change needs no step, or undefined. A change made only of `.md`/`.mdx` files that no step but the pytest selection reaches has nothing to run: the selection finds no test naming a doc, which is a verdict (nothing to verify), not a wrong selection. Any other file, or any non-pytest step, keeps the refusals.
+ */
+export function docOnlyReason(
+  changed: readonly string[],
+  steps: readonly Pick<Step, 'kind'>[]
+): string | undefined {
+  if (changed.length === 0 || !changed.every((f) => DOC_RE.test(f))) return undefined;
+  if (steps.some((s) => s.kind !== 'pytest')) return undefined;
+  return `doc-only change (${changed.length} prose file(s)); no step covers prose, and no test names them`;
+}
+
+/** The refusal line for a plan with no step: it names the files, so a wrong selection is traceable to what it left out. */
+export function vacuousLine(changed: readonly string[]): string {
+  return `verify: VACUOUS: ${changed.length === 0 ? 'no changed file' : `no step maps to the changed files (${changed.join(' ')})`}, so nothing would be verified; name the unit's own acceptance check instead.`;
+}
+
 /**
  * The closing line and exit code: OK only when every step ran and passed; a skipped step makes it PARTIAL, never OK.
  * A run in which every step was skipped ran nothing, so it is NOTHING RAN with rc 1: the writer's `FLOOR verify-changed rc=<n>` line (read by `wl_planbox.parse_floor` / `floor_missing`, which treats any rc other than 0 as missing floor evidence) then cannot read green.
@@ -774,7 +793,8 @@ export function summarize(
     Result,
     'rc' | 'skipped' | 'partial' | 'notFinished' | 'required' | 'ran'
   >[],
-  boundS?: number
+  boundS?: number,
+  ctx: { changed?: readonly string[]; docOnly?: string } = {}
 ): {
   line: string;
   rc: number;
@@ -801,9 +821,11 @@ export function summarize(
       line: `verify: PARTIAL (${partial} step(s) ran a bounded part of their selection, the rest SKIPPED past the cap; name the unit's own acceptance check)`,
       rc: 1,
     };
+  if (results.length > 0 && skipped === results.length && ctx.docOnly)
+    return { line: `verify: NOTHING TO VERIFY (${ctx.docOnly})`, rc: 0 };
   if (results.length > 0 && skipped === results.length)
     return {
-      line: `verify: NOTHING RAN (all ${skipped} step(s) skipped); name the unit's own acceptance check`,
+      line: `verify: NOTHING RAN (all ${skipped} step(s) skipped${ctx.changed?.length ? ` for ${ctx.changed.join(' ')}` : ''}); name the unit's own acceptance check`,
       rc: 1,
     };
   if (skipped > 0)
@@ -1864,11 +1886,14 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
     process.stdout.write(`verify: root ${root} (set by ${ROOT_ENV}), not this checkout\n`);
   process.stdout.write(`verify: ${changed.length} changed file(s), ${steps.length} step(s)\n`);
   for (const f of changed) process.stdout.write(`  changed ${f}\n`);
+  const docOnly = docOnlyReason(changed, steps);
+  if (steps.length === 0 && docOnly) {
+    process.stdout.write(`verify: NOTHING TO VERIFY (${docOnly})\n`);
+    return 0;
+  }
   // An OK over zero steps would read as a verified unit while nothing ran.
   if (steps.length === 0) {
-    process.stderr.write(
-      `verify: VACUOUS: ${changed.length === 0 ? 'no changed file' : 'no step maps to the changed files'}, so nothing would be verified; name the unit's own acceptance check instead.\n`
-    );
+    process.stderr.write(`${vacuousLine(changed)}\n`);
     return 1;
   }
   if (argv.includes('--dry-run')) {
@@ -1905,7 +1930,7 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
       ms: r.endMs - r.startMs,
     }));
     for (const r of results) process.stdout.write(`${resultLine(r)}\n`);
-    const sum = summarize(results, boundS);
+    const sum = summarize(results, boundS, { changed, docOnly });
     process.stdout.write(`${sum.line}\n`);
     return sum.rc;
   } finally {

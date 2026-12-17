@@ -15,6 +15,7 @@ import { cacheDirFor } from '../typecheck-cache-dir';
 import {
   changedFiles,
   classifyBound,
+  docOnlyReason,
   exactGateReaders,
   exactRunsFor,
   fileClass,
@@ -57,6 +58,7 @@ import {
   tsxTestsFor,
   unmappedFiles,
   unmappedReport,
+  vacuousLine,
   vitestPlan,
   vitestRanFiles,
   wrapperGateReaders,
@@ -1976,6 +1978,92 @@ try {
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+}
+
+// Regression-gate debt 1f24a3b8: the planned step set is compared with the changed-file set, so a selection that runs nothing is judged, not only its exit code.
+{
+  const fsAll = (): boolean => true;
+  const table: { name: string; files: string[]; kinds: string[] }[] = [
+    {
+      name: 'a .py change plans a pytest step',
+      files: ['.ci/rediacc_ci/x.py'],
+      kinds: ['pytest', 'ruff'],
+    },
+    {
+      name: 'a renet .go change plans one go step',
+      files: ['private/renet/pkg/a/a.go', 'private/renet/pkg/a/b.go'],
+      kinds: ['go'],
+    },
+  ];
+  for (const row of table) {
+    const got = planSteps(row.files, fsAll).map((s) => s.kind);
+    check(
+      `selection table: ${row.name}`,
+      JSON.stringify(got.sort()) === JSON.stringify([...row.kinds].sort())
+    );
+  }
+  const tsPlan = planSteps([`${CLI}/a.ts`], exists).map((s) => s.kind);
+  check(
+    'selection table: a .ts change plans a vitest and a typecheck step',
+    tsPlan.includes('vitest') && tsPlan.includes('typecheck')
+  );
+  const goPlans = planSteps(['private/renet/pkg/a/a.go', 'private/renet/pkg/a/b.go'], fsAll).filter(
+    (s) => s.kind === 'go'
+  );
+  check(
+    'selection table: two files of one renet package plan exactly one go step',
+    goPlans.length === 1
+  );
+
+  const docs = ['docs/agent-reference/cli.md'];
+  const docSteps = planSteps(docs, fsAll);
+  check(
+    'doc-only: the plan holds nothing but the pytest selection, so it has a doc verdict',
+    docOnlyReason(docs, docSteps) !== undefined
+  );
+  const docVerdict = summarize([{ rc: 0, skipped: true }], undefined, {
+    changed: docs,
+    docOnly: docOnlyReason(docs, docSteps),
+  });
+  check(
+    'doc-only: an empty pytest selection is NOTHING TO VERIFY rc 0, not NOTHING RAN rc 1',
+    docVerdict.rc === 0 && docVerdict.line.startsWith('verify: NOTHING TO VERIFY')
+  );
+  check(
+    'doc-only: a deleted doc (no step at all) also has the doc verdict',
+    docOnlyReason(
+      docs,
+      planSteps(docs, () => false)
+    ) !== undefined
+  );
+  check(
+    'doc-only control: a doc beside a .ts file has no doc verdict',
+    docOnlyReason([...docs, `${CLI}/a.ts`], planSteps([...docs, `${CLI}/a.ts`], exists)) ===
+      undefined
+  );
+  check(
+    'doc-only control: a .py file is not prose, so its empty selection stays NOTHING RAN rc 1',
+    (() => {
+      const f = ['.ci/rediacc_ci/x.py'];
+      const v = summarize([{ rc: 0, skipped: true }], undefined, {
+        changed: f,
+        docOnly: docOnlyReason(f, planSteps(f, fsAll)),
+      });
+      return v.rc === 1 && v.line.startsWith('verify: NOTHING RAN') && v.line.includes(f[0]);
+    })()
+  );
+  check(
+    'mapped file with an empty selection: the refusal is rc 1 and names the file',
+    (() => {
+      const v = summarize([{ rc: 0, skipped: true }], undefined, { changed: ['tools/x.txt'] });
+      return v.rc === 1 && v.line.includes('tools/x.txt');
+    })()
+  );
+  check(
+    'no step at all: the VACUOUS line names the changed file',
+    vacuousLine(['tools/x.txt']).includes('tools/x.txt') &&
+      vacuousLine([]).includes('no changed file')
+  );
 }
 
 process.exit(failed === 0 ? 0 : 1);
