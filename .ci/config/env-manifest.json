@@ -2742,7 +2742,9 @@
         "CROSSDC_SOURCE",
         "HOME",
         "NETWORK_CIDR",
-        "PROVIDER"
+        "PROVIDER",
+        "REDIACC_TOFU",
+        "XDG_STATE_HOME"
       ],
       ".ci/rediacc_ci/ops/live_proof.py": [
         "*n",
@@ -3967,6 +3969,9 @@
       ],
       ".ci/rediacc_ci/tests/test_deploy_write_release_sentinel.py": [
         "PATH"
+      ],
+      ".ci/rediacc_ci/tests/test_dev_bao_rotate.py": [
+        "BAO_ENV_ROOT"
       ],
       ".ci/rediacc_ci/tests/test_dev_capped_scope.py": [
         "XDG_RUNTIME_DIR"
