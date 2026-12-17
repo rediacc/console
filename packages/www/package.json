@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build:www": "npm run build",
-    "build": "PYTHONPATH=../../.ci python3 -m rediacc_ci.release.changelog_data && astro build",
+    "build": "node scripts/with-dist-lock.mjs -- sh -c 'PYTHONPATH=../../.ci python3 -m rediacc_ci.release.changelog_data && astro build'",
     "typecheck": "astro sync && tsc --noEmit",
     "check:cta-bolt": "node scripts/check-cta-bolt-uniqueness.js",
     "probe:region-picker": "tsx scripts/probe-region-picker.ts",
