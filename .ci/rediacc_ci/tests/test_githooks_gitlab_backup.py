@@ -181,3 +181,25 @@ def test_a_second_run_beside_a_live_one_does_nothing(tmp_path):
         fcntl.flock(held, fcntl.LOCK_EX)
         assert gb.run(repo) == 0
     assert not (repo / ".git" / gb.LAST).exists()
+
+
+def test_the_root_defaults_to_the_working_directory_repo(tmp_path, monkeypatch):
+    """Review da3ef980.1: without --root the run targets the repo the working directory sits in, not CLAUDE_PROJECT_DIR (the root conftest pops it)."""
+    repo, _a = _repo(tmp_path)
+    other = tmp_path / "other"
+    other.mkdir()
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(other))
+    seen: list[pathlib.Path] = []
+
+    def fake_run(root, **_):
+        seen.append(root)
+        return 0
+
+    monkeypatch.setattr(gb, "run", fake_run)
+    monkeypatch.chdir(repo)
+    assert gb.main(["--dry-run"]) == 0
+    assert seen == [repo.resolve()]
+    # CONTROL: an explicit --root wins over the working directory.
+    monkeypatch.chdir(tmp_path)
+    assert gb.main(["--dry-run", "--root", str(repo)]) == 0
+    assert seen[-1] == repo.resolve()
