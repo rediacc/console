@@ -2684,7 +2684,7 @@
           "line": "Uso corretto: {{n}} nuove licenze gratuite per rete ogni {{hours}} ore",
           "tip": "Una rete è un indirizzo IPv4 o un /64 IPv6. I rinnovi non contano, e una licenza gratuita si rinnova senza limiti."
         },
-        "allPlansInclude": "Ogni piano include repository cifrati, copie istantanee dei sistemi in esecuzione e ripristini dagli snapshot.",
+        "allPlansInclude": "Ogni piano include repository cifrati, copie dei sistemi in esecuzione in pochi secondi e ripristini da punti precedenti.",
         "qualify": {
           "body": "{{price}} per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi): {{machines}} macchine attive contemporaneamente, {{users}} utenti ({{specialUsers}} per progetti di istruzione e open source), {{repositories}} repository, {{setups}} setup al mese, {{storage}} di storage di backup ospitato da Rediacc; 12 mesi, rinnovabile.",
           "cta": "Verifica se hai i requisiti",
@@ -2797,7 +2797,7 @@
           },
           "ai": {
             "label": "Modelli IA per la console",
-            "tip": "La tua chiave del provider IA su ogni piano con console. Business ed Enterprise possono usare anche i modelli forniti da Rediacc senza chiave: crediti acquistati con fattura, 1 credito = {{usd}} USD, validi {{months}} mesi, credito inutilizzato rimborsabile; si applicano limiti giornalieri e per conversazione."
+            "tip": "La tua chiave del provider IA su ogni piano con console. Business ed Enterprise possono usare anche i modelli forniti da Rediacc senza chiave: crediti acquistati con fattura, {{credits}} crediti = {{usd}} USD, validi {{months}} mesi, credito inutilizzato rimborsabile; si applicano limiti giornalieri e per conversazione."
           },
           "sla": {
             "label": "Impegno di disponibilità",
@@ -2896,56 +2896,57 @@
         "byoLine": "Usa i tuoi server, il tuo storage di backup, la tua chiave IA, la tua GPU e il tuo identity provider: Rediacc non li conteggia né li fa mai pagare.",
         "freeAccounts": "Un'organizzazione gratuita per persona e un Professional gratuito per azienda. Un repository resta all'organizzazione che per prima ne ha ottenuto la licenza."
       },
+      "machinesBand": {
+        "heading": "Paghi le macchine al lavoro, non le macchine che possiedi.",
+        "body": "Una macchina conta mentre crea, copia, sposta o ripristina un server, o rinnova la licenza di un server in esecuzione, e per le {{hours}} ore successive. Nel frattempo i server in esecuzione non occupano licenze, così una licenza copre molte macchine nel tempo.",
+        "machine": "Macchina {{n}}",
+        "license": "= 1 licenza",
+        "figureLabel": "Tre macchine, ciascuna occupata in un momento diverso, condividono una licenza.",
+        "link": "Come si conteggiano le macchine"
+      },
       "faq": {
         "heading": "Domande frequenti",
         "items": [
           {
-            "answer": "Per iniziare non serve una prova. La Licenza gratuita non richiede un account, il piano Gratuito non richiede dati di pagamento e Professional è gratuito se hai i requisiti. Un partner Rediacc può anche attivare una prova Enterprise di 30 giorni.",
-            "question": "C'è una prova gratuita?"
-          },
-          {
-            "answer": "I piani a pagamento si fatturano ogni mese o ogni anno; la fatturazione mensile costa il 15% in più di quella annuale. Un upgrade ha effetto subito e viene fatturato: la fattura scade due settimane dopo l'emissione e, se resta non pagata per un'altra settimana, il piano torna al livello gratuito. I prezzi sono IVA esclusa, che viene aggiunta in base ai dati di fatturazione; un'azienda con partita IVA UE valida fuori dall'Estonia non la paga. I downgrade si applicano all'inizio del ciclo di fatturazione successivo, senza penali né costi. Enterprise viene fatturato dal partner.",
-            "question": "Come funziona la fatturazione?"
-          },
-          {
-            "answer": "Se disdici un piano a pagamento, le sue funzionalità restano fino alla fine del periodo di fatturazione, poi l'account passa al piano Gratuito, oppure a Professional gratuito finché i requisiti sono validi. I repository continuano a funzionare per tutto il tempo. I backup ospitati da Rediacc non creano nuove copie e restano ripristinabili e scaricabili per 30 giorni, con email di promemoria, prima di essere eliminati. Le macchine oltre il limite di macchine del nuovo piano continuano a rinnovare le loro licenze per 30 giorni dopo la fine del piano a pagamento, così c'è il tempo di ridurle o di scegliere di nuovo un piano a pagamento.",
-            "question": "Cosa succede se disdico?"
-          },
-          {
-            "answer": "Ogni server fisico o virtuale su cui è installato Rediacc conta come una macchina, e le copie istantanee fatte su di esso non si contano a parte. Una macchina occupa una licenza mentre crea, copia, sposta o ripristina un server, o rinnova la licenza di un server in esecuzione, e per le 5 ore successive: così una licenza copre molte macchine nel tempo. Al di fuori di quei momenti i server in esecuzione non ne occupano nessuna, e continuano a funzionare in ogni caso. Professional vende da 1 a 5 licenze e Business da 1 a 39; Professional, gratuito se hai i requisiti, consente 3 macchine attive contemporaneamente e il piano Gratuito 1. Far girare 40 o più macchine, compreso ogni nodo di un cluster, rientra in Enterprise, venduto tramite i nostri partner, e il numero di licenze si concorda all'ordine.",
+            "id": "machines",
+            "answer": "Contano solo le macchine che lavorano per Rediacc, non ogni server che fai girare. Una macchina occupa una licenza mentre crea, copia, sposta o ripristina un server, o rinnova la licenza di un server in esecuzione, e per le 5 ore successive; al di fuori di quei momenti i server in esecuzione non ne occupano nessuna e continuano a funzionare. Ogni macchina fisica o virtuale conta una volta, le copie istantanee fatte su di essa non si contano a parte, e ogni nodo di un cluster conta come una macchina singola dal momento in cui vi vengono messe la prima app e i suoi dati. Professional vende da 1 a 5 licenze e Business da 1 a 39; Professional, gratuito se hai i requisiti, consente 3 macchine attive contemporaneamente e il piano Gratuito 1. Far girare 40 o più macchine, compreso ogni nodo di un cluster, rientra in Enterprise, venduto tramite i nostri partner. Se un provider di hosting sposta una macchina su un altro hardware, le sue licenze continuano a funzionare per 40 giorni e il controllo successivo le trasferisce sulla nuova macchina.",
             "question": "Come si conteggiano le macchine?"
           },
           {
-            "answer": "Ogni macchina di un cluster usa una licenza, come un server singolo, dal momento in cui vi vengono messe la prima app e i suoi dati. Costruire il cluster non ne usa nessuna. I cluster non sono self-service: si vendono tramite i nostri partner con il piano Enterprise.",
-            "question": "Come si contano le macchine in un cluster?"
+            "id": "byo",
+            "answer": "Un piano paga ciò che Rediacc ospita e fornisce: il portale account e l'API, con un impegno di disponibilità sui piani a pagamento; la console ospitata da Rediacc e i suoi crediti IA; lo storage di backup ospitato da Rediacc; le licenze usate dalle tue macchine e i limiti che le accompagnano; e il supporto. Ciò che porti tu non viene mai misurato né addebitato: i tuoi server, il tuo storage di backup, la tua chiave IA, la tua GPU e il tuo provider di identità.",
+            "question": "Perché pagare se uso i miei server?"
           },
           {
-            "answer": "Enterprise è pensato su misura e si vende tramite i nostri partner. I termini sono negoziabili, i carichi di lavoro girano su più macchine e include spazio server dedicato, una promessa di ripristino personalizzata e supporto 24/7/365. In più, revisioni di sicurezza e simulazioni periodiche.",
-            "question": "Cosa include Enterprise?"
+            "id": "start",
+            "answer": "Sì, e senza alcun periodo preliminare. La Licenza gratuita non richiede un account, il piano Gratuito non chiede dati di pagamento e Professional è gratuito se hai i requisiti. Un partner Rediacc può anche rilasciare una licenza Enterprise valida 30 giorni per conoscerlo.",
+            "question": "Posso iniziare senza pagare?"
           },
           {
-            "question": "Che differenza c'è tra Professional gratuito e il programma Startup?",
-            "answer": "Professional gratuito non costa nulla. È pensato per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi). L'idoneità si richiede nell'account, Rediacc risponde entro 24 ore e il piano si rinnova ogni 12 mesi. Alcune candidature partono con una capacità limitata, che sale al piano completo entro 14 giorni. Il piano ha limiti propri: 3 macchine attive contemporaneamente, 2 utenti (10 per progetti di istruzione e open source), 25 repository, 500 setup al mese e 25 GB di storage di backup ospitato da Rediacc. Il programma Startup è per aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business a pagamento, con tutti i loro limiti, per 24 mesi, poi prezzo di listino. Ogni candidatura viene esaminata da una persona."
+            "id": "programmes",
+            "answer": "Professional gratuito non costa nulla. È pensato per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi). L'idoneità si richiede nell'account, Rediacc risponde entro 24 ore e il piano si rinnova ogni 12 mesi. Il piano ha limiti propri: 3 macchine attive contemporaneamente, 2 utenti (10 per progetti di istruzione e open source), 25 repository, 500 setup al mese e 25 GB di storage di backup ospitato da Rediacc. Il programma Startup è per aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business a pagamento, con tutti i loro limiti, per 24 mesi. Ogni candidatura viene esaminata da una persona. Dopo i 24 mesi il piano continua a prezzo di listino, con un avviso del nuovo prezzo prima della prima fattura, e fino ad allora puoi cambiarlo o disdirlo.",
+            "question": "Che differenza c'è tra Professional gratuito e il programma Startup?"
           },
           {
-            "question": "Cosa succede dopo i 24 mesi del programma Startup?",
-            "answer": "Lo sconto termina e il piano continua a prezzo di listino. L'avviso della modifica, con il nuovo prezzo, arriva prima della prima fattura a prezzo di listino, e fino ad allora puoi cambiare o disdire il piano."
+            "id": "billing",
+            "answer": "I piani a pagamento si fatturano mensilmente o annualmente. Con l'annuale risparmi il {{percent}}%. Un upgrade ha effetto subito e viene fatturato: la fattura scade due settimane dopo l'emissione e, se resta non pagata per un'altra settimana, il piano torna al livello gratuito. I prezzi sono IVA esclusa, che viene aggiunta in base ai dati di fatturazione; un'azienda con partita IVA UE valida fuori dall'Estonia non la paga. I downgrade si applicano all'inizio del ciclo di fatturazione successivo, senza penali né costi. Enterprise viene fatturato dal partner.",
+            "question": "Come funziona la fatturazione?"
           },
           {
-            "question": "Rediacc può funzionare senza connessione a internet?",
-            "answer": "Sì. Il server di account e licenze di Rediacc, che emette le licenze usate dalle tue macchine, può girare interamente nella tua sede senza connessione a internet. Si rinnova con un file di licenza firmato portato a mano. Un rinnovo dura fino a 180 giorni su Business e fino a 365 giorni su Enterprise, quindi una o due volte l'anno con fatturazione annuale; su Professional dura fino a 120 giorni."
+            "id": "cancel",
+            "answer": "Se disdici un piano a pagamento, le sue funzionalità restano fino alla fine del periodo di fatturazione, poi l'account passa al piano Gratuito, oppure a Professional gratuito finché i requisiti sono validi. Le tue app continuano a funzionare, e i backup ospitati da Rediacc e i rinnovi delle macchine hanno 30 giorni per chiudersi gradualmente.",
+            "linkLabel": "Cosa continua a funzionare se smetti di pagare",
+            "question": "Cosa succede se disdico?"
           },
           {
-            "question": "Rediacc funziona sui miei server?",
-            "answer": "Sì. Rediacc funziona su qualsiasi server Linux con supporto btrfs (un sistema di storage open-source integrato in Linux). Sono supportati server fisici, macchine virtuali e server cloud (AWS, Azure, GCP, Hetzner, OVH, ecc.)."
+            "id": "enterprise",
+            "question": "Cosa include Enterprise?",
+            "answer": "Enterprise è pensato su misura e si vende tramite i nostri partner. I termini sono negoziabili, i carichi di lavoro girano su più macchine e include spazio server dedicato, una promessa di ripristino personalizzata e supporto 24/7/365. In più, revisioni di sicurezza e simulazioni periodiche."
           },
           {
-            "question": "Quanti account gratuiti può avere una persona o un'azienda?",
-            "answer": "Un'organizzazione gratuita per persona e un Professional gratuito per azienda. I colleghi entrano nell'organizzazione dell'azienda invece di aprirne una propria; i progetti di istruzione e open source fanno domanda per singolo progetto. Per altre organizzazioni serve un piano a pagamento."
-          },
-          {
-            "question": "Un repository può passare a un altro account?",
-            "answer": "Un repository appartiene all'organizzazione che per prima ne ha ottenuto la licenza, e non può passare da un account gratuito all'altro. Un account a pagamento può rilevarlo dopo che il proprietario attuale ha approvato il trasferimento nel portale account."
+            "id": "servers",
+            "question": "Rediacc funziona sui miei server, anche offline?",
+            "answer": "Sì. Rediacc funziona su qualsiasi server Linux con supporto btrfs (un sistema di storage open source integrato in Linux): server fisici, macchine virtuali e server cloud (AWS, Azure, GCP, Hetzner, OVH, ecc.). Il server account e licenze di Rediacc può anche girare nella tua sede senza connessione a internet, rinnovato con un file di licenza firmato portato a mano; la riga Validità del file di licenza mostra quanto dura un rinnovo su ogni piano."
           }
         ]
       },
@@ -2958,7 +2959,7 @@
         "heading": "Proteggi l'infrastruttura"
       },
       "hero": {
-        "subtitle": "Due livelli gratuiti. Piani a pagamento da {{price}} per licenza al mese, IVA esclusa. Una licenza copre una macchina attiva alla volta, non ogni server in esecuzione: una macchina conta mentre crea, copia, sposta o ripristina un server o rinnova una licenza, e per le 5 ore successive.",
+        "subtitle": "Paghi per ogni macchina che lavora per Rediacc nello stesso momento, non per utente né per ogni server in esecuzione. Due livelli gratuiti; piani a pagamento da {{price}} al mese.",
         "title": "Prezzi di Rediacc"
       },
       "meta": {
@@ -3115,8 +3116,29 @@
       },
       "trustSection": {
         "corporateGuarantee": "Se Rediacc non fa per te, ti aiutiamo nella migrazione.",
-        "heading": "Cosa succede se smetti di pagare",
-        "subtitle": "Smettere di pagare non lascia mai a piedi un sistema in esecuzione. Ecco cosa continua a funzionare."
+        "points": [
+          {
+            "title": "Le tue app continuano a funzionare.",
+            "body": "L'avvio e l'esecuzione di un server esistente saltano il controllo di scadenza della licenza, quindi la fine di un piano non spegne nulla."
+          },
+          {
+            "title": "I tuoi dati restano tuoi.",
+            "body": "Restano sulle tue macchine, raggiungibili via SSH con le tue chiavi, qualunque sia il piano."
+          },
+          {
+            "title": "I backup restano ripristinabili per {{days}} giorni.",
+            "body": "I backup ospitati da Rediacc non creano nuove copie ma restano ripristinabili e scaricabili per {{days}} giorni, con email di promemoria. I backup nel tuo storage non sono interessati."
+          },
+          {
+            "title": "I rinnovi hanno un atterraggio morbido di {{days}} giorni.",
+            "body": "Le macchine oltre il limite del piano Gratuito continuano a rinnovare le loro licenze per {{days}} giorni, il tempo di ridurle o di scegliere di nuovo un piano a pagamento."
+          }
+        ],
+        "footer": "Solo creare o copiare server richiede un piano attivo.",
+        "resizeNote": "Ridimensionare o espandere un server richiede una licenza di repository valida, e una rilasciata su un piano a pagamento resta valida per {{days}} giorni dopo la fine del piano.",
+        "termsLink": "Come terminano i piani, nei Termini",
+        "heading": "Se smetti di pagare, le tue app continuano a funzionare",
+        "subtitle": "Un piano che termina sposta l'account sul piano Gratuito. Nulla di ciò che è in esecuzione viene spento."
       },
       "ui": {
         "billingToggle": {
@@ -9753,7 +9775,7 @@
               "title": "7.1 Corrispettivi e fatturazione",
               "content": [
                 "Gli Abbonamenti a pagamento si concordano con Rediacc o con un partner autorizzato e vengono fatturati. Non esiste una prova gratuita di un piano a pagamento; il piano Gratuito è disponibile senza alcun pagamento.",
-                "Gli Abbonamenti a pagamento sono fatturati in anticipo, su base mensile o annuale. La fatturazione annuale prevede uno sconto del 15% su dodici (12) mesi del prezzo mensile. Tutti i corrispettivi sono indicati in dollari statunitensi, salvo diversa indicazione in un Modulo d'Ordine o in un'offerta del partner. I corrispettivi Enterprise sono stabiliti nel Modulo d'Ordine.",
+                "Gli Abbonamenti a pagamento sono fatturati in anticipo, su base mensile o annuale. Gli Abbonamenti annuali sono fatturati al prezzo annuale pubblicato nella pagina dei prezzi, inferiore a dodici (12) pagamenti mensili. Tutti i corrispettivi sono indicati in dollari statunitensi, salvo diversa indicazione in un Modulo d'Ordine o in un'offerta del partner. I corrispettivi Enterprise sono stabiliti nel Modulo d'Ordine.",
                 "Rediacc può modificare i propri prezzi con un preavviso di trenta (30) giorni. Una modifica di prezzo ha effetto all'inizio del periodo di fatturazione successivo, mai durante quello in corso, e potete annullare prima che abbia effetto."
               ]
             },
@@ -12376,7 +12398,19 @@
     },
     "hero": {
       "line": "Rediacc copia l'intero sistema live in pochi secondi, sui server che possiedi.",
-      "stageLabel": "La console Rediacc risponde a una domanda su una macchina"
+      "stageLabel": "La console Rediacc risponde a una domanda su una macchina",
+      "jobs": {
+        "fork": "Prova l'upgrade senza rischi",
+        "backupNow": "Backup prima di una modifica",
+        "moveShop": "Sposta in un'altra regione",
+        "cve": "Correggi una CVE sfruttata",
+        "results": {
+          "fork": "Upgrade testato sulla copia. shop non è stato toccato.",
+          "backupNow": "Caricate solo le parti modificate, cifrate. Snapshot riletto e verificato.",
+          "moveShop": "shop gira a {targetCity} dopo una passkey e 20,5 s di inattività.",
+          "cve": "Fix testato su una copia, poi shop corretto dopo una passkey."
+        }
+      }
     },
     "stage": {
       "prompt": "Quali repository sono in esecuzione su eu-1?",

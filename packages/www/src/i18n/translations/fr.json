@@ -2678,7 +2678,7 @@
           "line": "Usage raisonnable : {{n}} nouvelles licences gratuites par réseau toutes les {{hours}} heures",
           "tip": "Un réseau correspond à une adresse IPv4 ou à un préfixe IPv6 /64. Les renouvellements ne comptent pas, et une licence gratuite se renouvelle sans limite."
         },
-        "allPlansInclude": "Tous les forfaits incluent des dépôts chiffrés, des copies instantanées des systèmes en marche et la restauration depuis des instantanés.",
+        "allPlansInclude": "Tous les forfaits incluent des dépôts chiffrés, des copies des systèmes en marche en quelques secondes et la restauration depuis des points antérieurs.",
         "qualify": {
           "body": "{{price}} pour les particuliers, l'enseignement, l'open source, les usages non commerciaux et les organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public) : {{machines}} machines actives simultanément, {{users}} utilisateurs ({{specialUsers}} pour les projets d'enseignement et open source), {{repositories}} dépôts, {{setups}} mises en place par mois, {{storage}} de stockage de sauvegarde hébergé par Rediacc ; 12 mois, renouvelable.",
           "cta": "Vérifier mon éligibilité",
@@ -2791,7 +2791,7 @@
           },
           "ai": {
             "label": "Modèles d'IA pour la console",
-            "tip": "Votre propre clé de fournisseur d'IA avec tous les forfaits dotés de la console. Business et Enterprise peuvent aussi utiliser, sans clé, des modèles fournis par Rediacc : crédits achetés sur facture, 1 crédit = {{usd}} USD, valables {{months}} mois, crédit inutilisé remboursable ; des plafonds quotidiens et par conversation s'appliquent."
+            "tip": "Votre propre clé de fournisseur IA sur chaque forfait avec la console. Business et Enterprise peuvent aussi utiliser des modèles fournis par Rediacc sans clé : crédits achetés sur facture, {{credits}} crédits = {{usd}} USD, valables {{months}} mois, crédit non utilisé remboursable ; des plafonds quotidiens et par conversation s'appliquent."
           },
           "sla": {
             "label": "Engagement de disponibilité",
@@ -2890,56 +2890,57 @@
         "byoLine": "Apportez vos propres serveurs, stockage de sauvegarde, clé d'IA, GPU et fournisseur d'identité : Rediacc ne les décompte ni ne les facture jamais.",
         "freeAccounts": "Une organisation gratuite par personne et un Professional gratuit par entreprise. Un dépôt reste rattaché à l'organisation qui l'a placé sous licence en premier."
       },
+      "machinesBand": {
+        "heading": "Vous payez les machines au travail, pas les machines que vous possédez.",
+        "body": "Une machine compte tant qu'elle crée, copie, déplace ou restaure un serveur, ou renouvelle la licence d'un serveur en marche, et pendant les {{hours}} heures qui suivent. Entre-temps, les serveurs en marche n'occupent aucune licence : une seule licence couvre donc de nombreuses machines au fil du temps.",
+        "machine": "Machine n° {{n}}",
+        "license": "= 1 licence",
+        "figureLabel": "Trois machines, chacune occupée à un moment différent, se partagent une licence.",
+        "link": "Comment les machines sont comptées"
+      },
       "faq": {
         "heading": "Foire aux questions",
         "items": [
           {
-            "answer": "Pas besoin d'essai pour commencer. La Licence gratuite ne demande aucun compte, le forfait Gratuit aucune coordonnée de paiement, et Professional est gratuit pour les personnes éligibles. Un partenaire Rediacc peut aussi vous ouvrir un essai Enterprise de 30 jours.",
-            "question": "Y a-t-il un essai gratuit ?"
-          },
-          {
-            "answer": "Les forfaits payants sont facturés au mois ou à l'année ; la facturation mensuelle coûte 15 % de plus que l'annuelle. Une montée en gamme prend effet immédiatement et donne lieu à une facture : celle-ci est payable deux semaines après son émission et, si elle reste impayée une semaine de plus, le compte repasse au forfait gratuit. Les prix s'entendent hors TVA, ajoutée selon les informations de facturation ; une entreprise disposant d'un numéro de TVA intracommunautaire valide hors d'Estonie n'en paie pas. Les rétrogradations s'appliquent au début du cycle de facturation suivant, sans pénalité ni frais. Enterprise est facturé par le partenaire.",
-            "question": "Comment fonctionne la facturation ?"
-          },
-          {
-            "answer": "Un forfait payant résilié conserve ses fonctions jusqu'à la fin de la période de facturation, puis le compte passe au forfait Gratuit, ou à Professional gratuit tant que son éligibilité est valide. Les dépôts continuent de tourner pendant tout ce temps. Les sauvegardes hébergées par Rediacc ne prennent plus de nouvelles copies et restent restaurables et téléchargeables pendant 30 jours, avec des e-mails de rappel, avant d'être supprimées. Les machines au-delà de la limite de machines du nouveau forfait continuent de renouveler leurs licences pendant 30 jours après la fin du forfait payant, ce qui laisse le temps d'en réduire le nombre ou de choisir à nouveau un forfait payant.",
-            "question": "Que se passe-t-il si j'annule ?"
-          },
-          {
-            "answer": "Chaque serveur physique ou virtuel où Rediacc est installé compte pour une machine, et les copies instantanées faites dessus ne comptent pas séparément. Une machine occupe une licence tant qu'elle crée, copie, déplace ou restaure un serveur, ou renouvelle la licence d'un serveur en marche, et pendant les 5 heures qui suivent : une seule licence couvre donc de nombreuses machines au fil du temps. Entre ces moments, les serveurs en marche n'en occupent aucune, et ils continuent de fonctionner dans tous les cas. Professional propose de 1 à 5 licences et Business de 1 à 39 ; Professional, gratuit si vous êtes éligible, permet 3 machines actives simultanément et le forfait Gratuit 1. Exploiter 40 machines ou plus, y compris chaque nœud d'un cluster, relève d'Enterprise, vendu via nos partenaires, et le nombre de licences est fixé à la commande.",
+            "id": "machines",
+            "answer": "Seules les machines qui travaillent pour Rediacc comptent, pas chaque serveur que vous faites tourner. Une machine occupe une licence tant qu'elle crée, copie, déplace ou restaure un serveur, ou renouvelle la licence d'un serveur en marche, et pendant les 5 heures qui suivent ; entre ces moments, les serveurs en marche n'en occupent aucune et continuent de fonctionner. Chaque machine physique ou virtuelle compte une fois, les copies instantanées faites dessus ne comptent pas séparément, et chaque nœud d'un cluster compte comme une machine autonome dès que la première application et ses données y sont placées. Professional propose de 1 à 5 licences et Business de 1 à 39 ; Professional, gratuit si vous êtes éligible, permet 3 machines actives simultanément et le forfait Gratuit 1. Exploiter 40 machines ou plus, y compris chaque nœud d'un cluster, relève d'Enterprise, vendu via nos partenaires. Si un hébergeur déplace une machine vers un autre matériel, ses licences continuent de fonctionner pendant 40 jours et la prochaine connexion de contrôle les transfère vers la nouvelle machine.",
             "question": "Comment les machines sont-elles comptées ?"
           },
           {
-            "answer": "Chaque machine d'un cluster utilise une licence, comme un serveur autonome, dès l'instant où la première application et ses données y sont placées. Construire le cluster n'en consomme aucune. Les clusters ne sont pas en libre-service : ils sont vendus par l'intermédiaire de nos partenaires avec le forfait Enterprise.",
-            "question": "Comment les machines sont-elles comptées dans un cluster ?"
+            "id": "byo",
+            "answer": "Un forfait paie ce que Rediacc héberge et fournit : le portail de compte et l'API, avec un engagement de disponibilité sur les forfaits payants ; la console hébergée par Rediacc et ses crédits IA ; le stockage de sauvegarde hébergé par Rediacc ; les licences qu'utilisent vos machines et les limites qui les accompagnent ; et le support. Ce que vous apportez n'est jamais mesuré ni facturé : vos serveurs, votre stockage de sauvegarde, votre clé IA, votre GPU et votre fournisseur d'identité.",
+            "question": "Pourquoi payer si j'apporte mes propres serveurs ?"
           },
           {
-            "answer": "Enterprise est conçu sur mesure et vendu par l'intermédiaire de nos partenaires. Les conditions sont négociables, les charges de travail s'exécutent sur plusieurs machines, et l'offre comprend un espace serveur dédié, un engagement de reprise sur mesure et un support 24 h/24, 7 j/7, 365 j/an. Plus des revues de sécurité et des exercices réguliers.",
-            "question": "Que comprend Enterprise ?"
+            "id": "start",
+            "answer": "Oui, et sans période préalable. La Licence gratuite ne demande aucun compte, le forfait Gratuit aucune coordonnée de paiement, et Professional est gratuit pour les personnes éligibles. Un partenaire Rediacc peut aussi vous délivrer une licence Enterprise valable 30 jours pour la découvrir.",
+            "question": "Puis-je commencer sans payer ?"
           },
           {
-            "question": "Quelle différence entre Professional gratuit et le programme Start-up ?",
-            "answer": "Professional gratuit ne coûte rien. Il s'adresse aux particuliers, à l'enseignement, à l'open source, aux usages non commerciaux et aux organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public). L'éligibilité fait l'objet d'une demande dans le compte, Rediacc répond sous 24 heures et le forfait est renouvelé tous les 12 mois. Certaines demandes commencent avec une capacité limitée, qui passe au forfait complet dans un délai de 14 jours. Le forfait a ses propres limites : 3 machines actives simultanément, 2 utilisateurs (10 pour les projets d'enseignement et open source), 25 dépôts, 500 mises en place par mois et 25 GB de stockage de sauvegarde hébergé par Rediacc. Le programme Start-up s'adresse aux entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de réduction sur Professional ou Business payant, avec toutes leurs limites, pendant 24 mois, puis le prix catalogue. Chaque demande est examinée par une personne."
+            "id": "programmes",
+            "answer": "Professional gratuit ne coûte rien. Il s'adresse aux particuliers, à l'enseignement, à l'open source, aux usages non commerciaux et aux organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public). L'éligibilité fait l'objet d'une demande dans le compte, Rediacc répond sous 24 heures et le forfait est renouvelé tous les 12 mois. Le forfait a ses propres limites : 3 machines actives simultanément, 2 utilisateurs (10 pour les projets d'enseignement et open source), 25 dépôts, 500 mises en place par mois et 25 GB de stockage de sauvegarde hébergé par Rediacc. Le programme Start-up s'adresse aux entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de remise sur Professional ou Business payant, avec toutes leurs limites, pendant 24 mois. Une personne examine chaque candidature. Après les 24 mois, le forfait continue au prix catalogue, avec un avis du nouveau prix avant sa première facture, et il peut être modifié ou résilié d'ici là.",
+            "question": "Quelle différence entre Professional gratuit et le programme Start-up ?"
           },
           {
-            "question": "Que se passe-t-il après les 24 mois du programme Start-up ?",
-            "answer": "La réduction prend fin et le forfait continue au prix catalogue. Vous êtes prévenu du changement, avec le nouveau prix, avant la première facture au prix catalogue, et vous pouvez changer de forfait ou le résilier d'ici là."
+            "id": "billing",
+            "answer": "Les forfaits payants sont facturés au mois ou à l'année. L'annuel fait économiser {{percent}} %. Une montée en gamme prend effet immédiatement et donne lieu à une facture : celle-ci est payable deux semaines après son émission et, si elle reste impayée une semaine de plus, le compte repasse à l'offre gratuite. Les prix s'entendent hors TVA, ajoutée selon les informations de facturation ; une entreprise disposant d'un numéro de TVA intracommunautaire valide hors d'Estonie n'en paie pas. Les rétrogradations s'appliquent au début du cycle de facturation suivant, sans pénalité ni frais. Enterprise est facturé par le partenaire.",
+            "question": "Comment fonctionne la facturation ?"
           },
           {
-            "question": "Rediacc peut-il fonctionner sans connexion Internet ?",
-            "answer": "Oui. Le serveur de comptes et de licences de Rediacc, qui émet les licences que vos machines utilisent, peut tourner entièrement sur vos sites, sans connexion Internet. Il se renouvelle avec un fichier de licence signé apporté à la main. Un renouvellement dure jusqu'à 180 jours avec Business et jusqu'à 365 jours avec Enterprise, soit une ou deux fois par an avec une facturation annuelle ; avec Professional, il dure jusqu'à 120 jours."
+            "id": "cancel",
+            "answer": "Un forfait payant résilié conserve ses fonctions jusqu'à la fin de la période de facturation, puis le compte passe au forfait Gratuit, ou à Professional gratuit tant que son éligibilité est valide. Vos applications continuent de tourner, et les sauvegardes hébergées par Rediacc comme les renouvellements de machines disposent de 30 jours pour s'arrêter en douceur.",
+            "linkLabel": "Ce qui continue de fonctionner si vous arrêtez de payer",
+            "question": "Que se passe-t-il si j'annule ?"
           },
           {
-            "question": "Rediacc fonctionne-t-il sur mes propres serveurs ?",
-            "answer": "Oui. Rediacc fonctionne sur tout serveur Linux compatible btrfs (un système de stockage open source intégré à Linux). Serveurs physiques, machines virtuelles et instances cloud (AWS, Azure, GCP, Hetzner, OVH, etc.) sont tous pris en charge."
+            "id": "enterprise",
+            "question": "Que comprend Enterprise ?",
+            "answer": "Enterprise est conçu sur mesure et vendu par l'intermédiaire de nos partenaires. Les conditions sont négociables, les charges de travail s'exécutent sur plusieurs machines, et l'offre comprend un espace serveur dédié, un engagement de reprise sur mesure et un support 24/7/365. Plus des revues de sécurité et des exercices réguliers."
           },
           {
-            "question": "Combien de comptes gratuits une personne ou une entreprise peut-elle avoir ?",
-            "answer": "Une organisation gratuite par personne, et un Professional gratuit par entreprise. Les collègues rejoignent l'organisation de l'entreprise au lieu d'ouvrir la leur ; les projets d'enseignement et open source font une demande par projet. Toute organisation supplémentaire nécessite un forfait payant."
-          },
-          {
-            "question": "Un dépôt peut-il passer à un autre compte ?",
-            "answer": "Un dépôt appartient à l'organisation qui l'a placé sous licence en premier, et il ne peut pas passer d'un compte gratuit à un autre. Un compte payant peut le reprendre une fois que le propriétaire actuel a approuvé le transfert dans le portail de compte."
+            "id": "servers",
+            "question": "Rediacc fonctionne-t-il sur mes propres serveurs, même hors ligne ?",
+            "answer": "Oui. Rediacc fonctionne sur tout serveur Linux prenant en charge btrfs (un système de stockage open source intégré à Linux) : serveurs physiques, machines virtuelles et serveurs cloud (AWS, Azure, GCP, Hetzner, OVH, etc.). Le serveur de comptes et de licences de Rediacc peut aussi fonctionner dans vos locaux sans connexion internet, renouvelé avec un fichier de licence signé apporté à la main ; la ligne Validité du fichier de licence indique la durée d'un renouvellement pour chaque forfait."
           }
         ]
       },
@@ -2952,7 +2953,7 @@
         "heading": "Protégez votre infrastructure"
       },
       "hero": {
-        "subtitle": "Deux offres gratuites. Forfaits payants à partir de {{price}} par licence et par mois, hors TVA. Une licence couvre une machine active à un instant donné, et non chaque serveur en marche : une machine compte tant qu'elle crée, copie, déplace ou restaure un serveur ou renouvelle une licence, et pendant les 5 heures qui suivent.",
+        "subtitle": "Vous payez par machine qui travaille pour Rediacc au même moment, ni par utilisateur ni par serveur en marche. Deux offres gratuites ; forfaits payants à partir de {{price}} par mois.",
         "title": "Tarifs Rediacc"
       },
       "meta": {
@@ -3109,8 +3110,29 @@
       },
       "trustSection": {
         "corporateGuarantee": "Si Rediacc ne convient pas, nous vous aidons à migrer ailleurs.",
-        "heading": "Que se passe-t-il si vous arrêtez de payer ?",
-        "subtitle": "Arrêter de payer ne bloque jamais un système en marche. Voici ce qui continue de fonctionner."
+        "points": [
+          {
+            "title": "Vos applications continuent de tourner.",
+            "body": "Le démarrage et l'exécution d'un serveur existant ignorent la vérification d'expiration de la licence : la fin d'un forfait n'arrête donc rien."
+          },
+          {
+            "title": "Vos données restent les vôtres.",
+            "body": "Elles restent sur vos propres machines, accessibles en SSH avec vos propres clés, quel que soit le forfait."
+          },
+          {
+            "title": "Les sauvegardes restent restaurables pendant {{days}} jours.",
+            "body": "Les sauvegardes hébergées par Rediacc ne prennent plus de nouvelles copies mais restent restaurables et téléchargeables pendant {{days}} jours, avec des e-mails de rappel. Les sauvegardes dans votre propre stockage ne sont pas concernées."
+          },
+          {
+            "title": "Les renouvellements s'arrêtent en douceur sur {{days}} jours.",
+            "body": "Les machines au-delà de la limite du forfait Gratuit continuent de renouveler leurs licences pendant {{days}} jours, le temps d'en réduire le nombre ou de choisir à nouveau un forfait payant."
+          }
+        ],
+        "footer": "Seule la création ou la copie de serveurs nécessite un forfait actif.",
+        "resizeNote": "Redimensionner ou agrandir un serveur nécessite une licence de dépôt en cours de validité, et une licence émise sur un forfait payant reste valable {{days}} jours après la fin du forfait.",
+        "termsLink": "Comment les forfaits prennent fin, dans les Conditions",
+        "heading": "Si vous arrêtez de payer, vos applications continuent de tourner",
+        "subtitle": "Un forfait qui prend fin fait passer le compte au forfait Gratuit. Rien de ce qui tourne n'est arrêté."
       },
       "ui": {
         "billingToggle": {
@@ -9735,7 +9757,7 @@
               "title": "7.1 Frais et facturation",
               "content": [
                 "Les Abonnements payants sont convenus avec Rediacc ou un partenaire agréé et sont facturés. Il n'existe pas d'essai gratuit d'un forfait payant ; le forfait Gratuit est disponible sans paiement.",
-                "Les Abonnements payants sont facturés à l'avance, mensuellement ou annuellement. La facturation annuelle bénéficie d'une remise de 15 % sur douze (12) mois du prix mensuel. Tous les frais sont indiqués en dollars américains, sauf indication contraire d'un Bon de commande ou d'une offre de partenaire. Les frais Enterprise sont fixés dans le Bon de commande.",
+                "Les Abonnements payants sont facturés à l'avance, mensuellement ou annuellement. Les Abonnements annuels sont facturés au prix annuel publié sur la page des tarifs, qui est inférieur à douze (12) paiements mensuels. Tous les frais sont indiqués en dollars américains, sauf indication contraire d'un Bon de commande ou d'une offre de partenaire. Les frais Enterprise sont fixés dans le Bon de commande.",
                 "Rediacc peut modifier ses prix moyennant un préavis de trente (30) jours. Une modification de prix prend effet au début de la période de facturation suivante, jamais pendant la période en cours, et vous pouvez annuler avant sa prise d'effet."
               ]
             },
@@ -12358,7 +12380,19 @@
     },
     "hero": {
       "line": "Rediacc copie tout votre système en production en quelques secondes, sur des serveurs qui vous appartiennent.",
-      "stageLabel": "La console Rediacc répond à une question sur une machine"
+      "stageLabel": "La console Rediacc répond à une question sur une machine",
+      "jobs": {
+        "fork": "Tester une mise à niveau",
+        "backupNow": "Sauvegarder avant de changer",
+        "moveShop": "Migrer vers une autre région",
+        "cve": "Corriger une CVE exploitée",
+        "results": {
+          "fork": "Mise à niveau testée sur la copie. shop n'a pas été touché.",
+          "backupNow": "Seules les parties modifiées envoyées, chiffrées. Snapshot relu et vérifié.",
+          "moveShop": "shop tourne à {targetCity} après une passkey et 20,5 s d'interruption.",
+          "cve": "Correctif testé sur une copie, puis shop corrigé après une passkey."
+        }
+      }
     },
     "stage": {
       "prompt": "Quels dépôts tournent sur eu-1 ?",

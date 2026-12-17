@@ -2676,7 +2676,7 @@
           "line": "Uso razonable: {{n}} licencias gratuitas nuevas por red cada {{hours}} horas",
           "tip": "Una red es una dirección IPv4 o un bloque /64 de IPv6. Las renovaciones no cuentan, y una licencia gratuita se renueva sin límite."
         },
-        "allPlansInclude": "Todos los planes incluyen repositorios cifrados, copias instantáneas de sistemas en marcha y restauraciones desde snapshots.",
+        "allPlansInclude": "Todos los planes incluyen repositorios cifrados, copias de sistemas en marcha en segundos y restauraciones desde puntos anteriores.",
         "qualify": {
           "body": "{{price}} para particulares, educación, código abierto, uso no comercial y organizaciones con menos de 50 empleados y menos de 500 mil USD entre ingresos y financiación en los últimos 12 meses (excepto administraciones públicas): {{machines}} máquinas activas a la vez, {{users}} usuarios ({{specialUsers}} para proyectos educativos y de código abierto), {{repositories}} repositorios, {{setups}} configuraciones al mes, {{storage}} de almacenamiento de copias alojado por Rediacc; 12 meses, renovable.",
           "cta": "Comprueba si cumples los requisitos",
@@ -2789,7 +2789,7 @@
           },
           "ai": {
             "label": "Modelos de IA para la consola",
-            "tip": "Tu propia clave de proveedor de IA en todos los planes con consola. Business y Enterprise también pueden usar modelos que proporciona Rediacc, sin clave: créditos comprados por factura, 1 crédito = {{usd}} USD, válidos {{months}} meses, con reembolso del crédito no usado; se aplican límites diarios y por conversación."
+            "tip": "Tu propia clave de proveedor de IA en todos los planes con consola. Business y Enterprise también pueden usar modelos que proporciona Rediacc, sin clave: créditos comprados por factura, {{credits}} créditos = {{usd}} USD, válidos {{months}} meses, con reembolso del crédito no usado; se aplican límites diarios y por conversación."
           },
           "sla": {
             "label": "Compromiso de disponibilidad",
@@ -2888,56 +2888,57 @@
         "byoLine": "Aporta tus propios servidores, almacenamiento de copias, clave de IA, GPU y proveedor de identidad: Rediacc nunca los mide ni los cobra.",
         "freeAccounts": "Una organización gratuita por persona y un Professional gratuito por empresa. Un repositorio se queda en la organización que lo licenció primero."
       },
+      "machinesBand": {
+        "heading": "Pagas por las máquinas que trabajan, no por las máquinas que tienes.",
+        "body": "Una máquina cuenta mientras crea, copia, mueve o restaura un servidor, o renueva la licencia de un servidor en marcha, y durante las {{hours}} horas siguientes. Entre medias, los servidores en marcha no ocupan licencia, así que una licencia cubre muchas máquinas con el tiempo.",
+        "machine": "Máquina {{n}}",
+        "license": "= 1 licencia",
+        "figureLabel": "Tres máquinas, cada una ocupada en un momento distinto, comparten una licencia.",
+        "link": "Cómo se cuentan las máquinas"
+      },
       "faq": {
         "heading": "Preguntas frecuentes",
         "items": [
           {
-            "answer": "No hace falta ninguna prueba para empezar. La Licencia gratuita no requiere cuenta, el plan Gratis no pide datos de pago y Professional es gratis si cumples los requisitos. Un partner de Rediacc también puede emitir una prueba de Enterprise de 30 días.",
-            "question": "¿Hay una prueba gratuita?"
-          },
-          {
-            "answer": "Los planes de pago se facturan mensual o anualmente; la facturación mensual cuesta un 15 % más que la anual. Una mejora surte efecto de inmediato y se factura: la factura vence dos semanas después de su emisión y, si sigue sin pagarse una semana más, el plan vuelve al nivel gratuito. Los precios no incluyen el IVA, que se añade según los datos de facturación; una empresa con un número de IVA de la UE válido fuera de Estonia no lo paga. Los cambios a un plan inferior se aplican al inicio del siguiente ciclo de facturación, sin penalizaciones ni cargos. Enterprise lo factura el partner.",
-            "question": "¿Cómo funciona la facturación?"
-          },
-          {
-            "answer": "Si cancelas un plan de pago, sus funciones siguen hasta el final del periodo de facturación y luego la cuenta pasa al plan Gratis, o a Professional gratuito mientras sigas cumpliendo los requisitos. Los repositorios siguen funcionando todo el tiempo. Las copias de seguridad alojadas por Rediacc dejan de hacer copias nuevas y se pueden restaurar y descargar durante 30 días, con correos de aviso, antes de eliminarse. Las máquinas que superan el límite de máquinas del nuevo plan siguen renovando sus licencias durante 30 días después de que termine el plan de pago, lo que deja tiempo para reducirlas o volver a elegir un plan de pago.",
-            "question": "¿Qué pasa si cancelo?"
-          },
-          {
-            "answer": "Cada servidor físico o virtual donde está instalado Rediacc cuenta como una máquina, y las copias instantáneas hechas en él no se cuentan aparte. Una máquina ocupa una licencia mientras crea, copia, mueve o restaura un servidor, o renueva la licencia de un servidor en marcha, y durante las 5 horas siguientes, así que una licencia cubre muchas máquinas con el tiempo. Entre esos momentos, los servidores en marcha no ocupan ninguna, y siguen funcionando en cualquier caso. Professional vende de 1 a 5 licencias y Business de 1 a 39; Professional, gratis si cumples los requisitos, permite 3 máquinas activas a la vez y el plan Gratis 1. Operar 40 o más máquinas, incluido cada nodo de un clúster, corresponde a Enterprise, que se vende a través de nuestros partners, y el número de licencias se acuerda al hacer el pedido.",
+            "id": "machines",
+            "answer": "Solo cuentan las máquinas que trabajan para Rediacc, no cada servidor que tienes en marcha. Una máquina ocupa una licencia mientras crea, copia, mueve o restaura un servidor, o renueva la licencia de un servidor en marcha, y durante las 5 horas siguientes; entre esos momentos, los servidores en marcha no ocupan ninguna y siguen funcionando. Cada máquina física o virtual cuenta una vez, las copias instantáneas hechas en ella no cuentan por separado, y cada nodo de un clúster cuenta como una máquina independiente desde que se colocan en él la primera app y sus datos. Professional ofrece de 1 a 5 licencias y Business de 1 a 39; Professional, gratis si cumples los requisitos, permite 3 máquinas activas a la vez y el plan Gratis 1. Operar 40 máquinas o más, incluido cada nodo de un clúster, corresponde a Enterprise, que se vende a través de nuestros partners. Si un proveedor de hosting traslada una máquina a otro hardware, sus licencias siguen funcionando durante 40 días y la siguiente comprobación las pasa a la nueva máquina.",
             "question": "¿Cómo se cuentan las máquinas?"
           },
           {
-            "answer": "Cada máquina de un clúster usa una licencia, igual que un servidor independiente, desde el momento en que se le asigna la primera aplicación con sus datos. Montar el clúster no consume ninguna. Los clústeres no son de autoservicio: se venden a través de nuestros socios en el plan Enterprise.",
-            "question": "¿Cómo se cuentan las máquinas en un clúster?"
+            "id": "byo",
+            "answer": "Un plan paga lo que Rediacc aloja y proporciona: el portal de cuentas y la API, con compromiso de disponibilidad en los planes de pago; la consola alojada por Rediacc y sus créditos de IA; el almacenamiento de copias de seguridad alojado por Rediacc; las licencias que usan tus máquinas y los límites que las acompañan; y el soporte. Lo que aportas tú nunca se mide ni se cobra: tus servidores, tu almacenamiento de copias, tu clave de IA, tu GPU y tu proveedor de identidad.",
+            "question": "¿Por qué pagar si uso mis propios servidores?"
           },
           {
-            "answer": "Enterprise se diseña a medida y se vende a través de nuestros socios. Las condiciones son negociables, las cargas de trabajo se reparten entre varias máquinas e incluye espacio de servidor dedicado, una promesa de recuperación personalizada y soporte 24/7/365. Además, revisiones de seguridad y simulacros periódicos.",
-            "question": "¿Qué incluye Enterprise?"
+            "id": "start",
+            "answer": "Sí, y sin ningún periodo previo. La Licencia gratuita no requiere cuenta, el plan Gratis no pide datos de pago y Professional es gratis si cumples los requisitos. Un partner de Rediacc también puede emitir una licencia Enterprise válida durante 30 días para conocerlo.",
+            "question": "¿Puedo empezar sin pagar?"
           },
           {
-            "question": "¿Qué diferencia hay entre Professional gratuito y el programa para startups?",
-            "answer": "Professional gratis no cuesta nada. Está pensado para particulares, educación, código abierto, uso no comercial y organizaciones con menos de 50 empleados y menos de 500 mil USD entre ingresos y financiación en los últimos 12 meses (excepto administraciones públicas). La elegibilidad se solicita en la cuenta, Rediacc responde en 24 horas y el plan se renueva cada 12 meses. Algunas solicitudes empiezan con una capacidad limitada que sube hasta el plan completo en 14 días. El plan tiene sus propios límites: 3 máquinas activas a la vez, 2 usuarios (10 para proyectos educativos y de código abierto), 25 repositorios, 500 configuraciones al mes y 25 GB de almacenamiento de copias alojado por Rediacc. El programa para startups es para empresas de menos de 5 años que han captado hasta 5 millones de USD: 50 % de descuento en Professional o Business de pago, con todos sus límites, durante 24 meses, y después a precio de lista. Una persona revisa cada solicitud."
+            "id": "programmes",
+            "answer": "Professional gratis no cuesta nada. Está pensado para particulares, educación, código abierto, uso no comercial y organizaciones con menos de 50 empleados y menos de 500 mil USD entre ingresos y financiación en los últimos 12 meses (excepto administraciones públicas). La elegibilidad se solicita en la cuenta, Rediacc responde en 24 horas y el plan se renueva cada 12 meses. El plan tiene sus propios límites: 3 máquinas activas a la vez, 2 usuarios (10 para proyectos educativos y de código abierto), 25 repositorios, 500 configuraciones al mes y 25 GB de almacenamiento de copias alojado por Rediacc. El programa para startups es para empresas de menos de 5 años que han captado hasta 5 millones de USD: 50 % de descuento en Professional o Business de pago, con todos sus límites, durante 24 meses. Una persona revisa cada solicitud. Tras los 24 meses, el plan continúa a precio de lista, con aviso del nuevo precio antes de su primera factura, y puedes cambiarlo o cancelarlo antes de ese momento.",
+            "question": "¿Qué diferencia hay entre Professional gratis y el programa para startups?"
           },
           {
-            "question": "¿Qué pasa al terminar los 24 meses del programa para startups?",
-            "answer": "El descuento termina y el plan continúa a precio de lista. Antes de la primera factura a precio de lista recibirás un aviso del cambio con el nuevo precio, y hasta entonces puedes cambiar o cancelar el plan."
+            "id": "billing",
+            "answer": "Los planes de pago se facturan mensual o anualmente. El pago anual ahorra un {{percent}} %. Una mejora de plan tiene efecto inmediato y se factura: la factura vence dos semanas después de emitirse y, si sigue impagada una semana más, el plan vuelve al nivel gratuito. Los precios no incluyen el IVA, que se añade según los datos de facturación; una empresa con un número de IVA de la UE válido fuera de Estonia no lo paga. Las bajadas de plan se aplican al inicio del siguiente ciclo de facturación, sin penalizaciones ni cargos. Enterprise lo factura el partner.",
+            "question": "¿Cómo funciona la facturación?"
           },
           {
-            "question": "¿Puede Rediacc funcionar sin conexión a internet?",
-            "answer": "Sí. El servidor de cuentas y licencias de Rediacc, que emite las licencias que usan tus máquinas, puede funcionar por completo en tus instalaciones sin conexión a internet. Se renueva con un archivo de licencia firmado que se introduce a mano. Una renovación dura hasta 180 días en Business y hasta 365 días en Enterprise, es decir, una o dos veces al año con facturación anual; en Professional dura hasta 120 días."
+            "id": "cancel",
+            "answer": "Un plan de pago cancelado conserva sus funciones hasta el final del periodo de facturación; después, la cuenta pasa al plan Gratis, o a Professional gratis mientras siga cumpliendo los requisitos. Tus apps siguen funcionando, y las copias de seguridad alojadas por Rediacc y las renovaciones de máquinas tienen 30 días para cerrarse de forma ordenada.",
+            "linkLabel": "Qué sigue funcionando si dejas de pagar",
+            "question": "¿Qué pasa si cancelo?"
           },
           {
-            "question": "¿Se ejecuta Rediacc en mis propios servidores?",
-            "answer": "Sí. Rediacc se ejecuta en cualquier servidor Linux con soporte para btrfs (un sistema de almacenamiento de código abierto integrado en Linux). Servidores físicos, máquinas virtuales y servidores en la nube (AWS, Azure, GCP, Hetzner, OVH, etc.) están todos soportados."
+            "id": "enterprise",
+            "question": "¿Qué incluye Enterprise?",
+            "answer": "Enterprise se construye a medida y se vende a través de nuestros partners. Las condiciones son negociables, las cargas de trabajo se ejecutan en varias máquinas e incluye espacio de servidor dedicado, una promesa de recuperación personalizada y soporte 24/7/365. Además, revisiones de seguridad y simulacros periódicos."
           },
           {
-            "question": "¿Cuántas cuentas gratuitas puede tener una persona o una empresa?",
-            "answer": "Una organización gratuita por persona y un Professional gratuito por empresa. Los compañeros se unen a la organización de la empresa en lugar de abrir la suya; los proyectos educativos y de código abierto lo solicitan por proyecto. Para tener más organizaciones se necesita un plan de pago."
-          },
-          {
-            "question": "¿Puede un repositorio pasar a otra cuenta?",
-            "answer": "Un repositorio pertenece a la organización que lo licenció primero y no puede pasar de una cuenta gratuita a otra. Una cuenta de pago puede quedarse con él cuando el propietario actual aprueba la transferencia en el portal de cuentas."
+            "id": "servers",
+            "question": "¿Rediacc funciona en mis propios servidores, incluso sin conexión?",
+            "answer": "Sí. Rediacc funciona en cualquier servidor Linux compatible con btrfs (un sistema de almacenamiento de código abierto integrado en Linux): servidores físicos, máquinas virtuales y servidores en la nube (AWS, Azure, GCP, Hetzner, OVH, etc.). El servidor de cuentas y licencias de Rediacc también puede funcionar en tus instalaciones sin conexión a internet, y se renueva con un archivo de licencia firmado que se lleva a mano; la fila Validez del archivo de licencia muestra cuánto dura una renovación en cada plan."
           }
         ]
       },
@@ -2950,7 +2951,7 @@
         "heading": "Protege tu infraestructura"
       },
       "hero": {
-        "subtitle": "Dos niveles gratuitos. Planes de pago desde {{price}} por licencia al mes, IVA no incluido. Una licencia cubre una máquina activa a la vez, no cada servidor en marcha: una máquina cuenta mientras crea, copia, mueve o restaura un servidor o renueva una licencia, y durante las 5 horas siguientes.",
+        "subtitle": "Pagas por cada máquina que trabaja para Rediacc al mismo tiempo, no por usuario ni por cada servidor en marcha. Dos niveles gratuitos; planes de pago desde {{price}} al mes.",
         "title": "Precios de Rediacc"
       },
       "meta": {
@@ -3107,8 +3108,29 @@
       },
       "trustSection": {
         "corporateGuarantee": "Si Rediacc no es lo que buscas, te ayudaremos con la migración de regreso.",
-        "heading": "Qué pasa si dejas de pagar",
-        "subtitle": "Dejar de pagar nunca deja tirado un sistema en marcha. Esto es lo que sigue funcionando."
+        "points": [
+          {
+            "title": "Tus apps siguen funcionando.",
+            "body": "Arrancar y ejecutar un servidor existente omite la comprobación de caducidad de la licencia, así que el fin de un plan no apaga nada."
+          },
+          {
+            "title": "Tus datos siguen siendo tuyos.",
+            "body": "Se quedan en tus propias máquinas, accesibles por SSH con tus propias claves, sea cual sea el plan."
+          },
+          {
+            "title": "Las copias de seguridad se pueden restaurar durante {{days}} días.",
+            "body": "Las copias de seguridad alojadas por Rediacc no hacen copias nuevas, pero se pueden restaurar y descargar durante {{days}} días, con correos de recordatorio. Las copias en tu propio almacenamiento no se ven afectadas."
+          },
+          {
+            "title": "Las renovaciones tienen un aterrizaje suave de {{days}} días.",
+            "body": "Las máquinas por encima del límite del plan Gratis siguen renovando sus licencias durante {{days}} días, tiempo para reducirlas o volver a elegir un plan de pago."
+          }
+        ],
+        "footer": "Solo crear o copiar servidores requiere un plan activo.",
+        "resizeNote": "Redimensionar o ampliar un servidor requiere una licencia de repositorio vigente, y una emitida con un plan de pago sigue siendo válida {{days}} días después de que termine el plan.",
+        "termsLink": "Cómo terminan los planes, en los Términos",
+        "heading": "Si dejas de pagar, tus apps siguen funcionando",
+        "subtitle": "Cuando un plan termina, la cuenta pasa al plan Gratis. No se apaga nada de lo que está en marcha."
       },
       "ui": {
         "billingToggle": {
@@ -9730,7 +9752,7 @@
               "title": "7.1 Tarifas y facturación",
               "content": [
                 "Las Suscripciones de pago se acuerdan con Rediacc o con un socio autorizado y se facturan. No existe una prueba gratuita de un plan de pago; el plan Gratis está disponible sin pago.",
-                "Las Suscripciones de pago se facturan por adelantado, de forma mensual o anual. La facturación anual se ofrece con un 15 % de descuento sobre doce (12) meses del precio mensual. Todas las tarifas se expresan en dólares estadounidenses, salvo que un Formulario de Pedido o una oferta de un socio indique otra cosa. Las tarifas Enterprise se fijan en el Formulario de Pedido.",
+                "Las Suscripciones de pago se facturan por adelantado, de forma mensual o anual. Las Suscripciones anuales se facturan al precio anual publicado en la página de precios, que es inferior a doce (12) pagos mensuales. Todas las tarifas se expresan en dólares estadounidenses, salvo que un Formulario de Pedido o una oferta de un socio indique otra cosa. Las tarifas Enterprise se fijan en el Formulario de Pedido.",
                 "Rediacc puede modificar sus precios con un preaviso de treinta (30) días. El cambio de precio surte efecto al comienzo del siguiente período de facturación, nunca durante el vigente, y usted puede cancelar antes de que surta efecto."
               ]
             },
@@ -12353,7 +12375,19 @@
     },
     "hero": {
       "line": "Rediacc copia todo tu sistema en vivo en segundos, en servidores que son tuyos.",
-      "stageLabel": "La consola de Rediacc respondiendo una pregunta sobre una máquina"
+      "stageLabel": "La consola de Rediacc respondiendo una pregunta sobre una máquina",
+      "jobs": {
+        "fork": "Probar una actualización",
+        "backupNow": "Hacer copia antes de cambiar",
+        "moveShop": "Mover a otra región",
+        "cve": "Parchear una CVE explotada",
+        "results": {
+          "fork": "Actualización probada en la copia. shop no se tocó.",
+          "backupNow": "Solo se subieron las partes cambiadas, cifradas. Snapshot releído y comprobado.",
+          "moveShop": "shop funciona en {targetCity} tras una passkey y 20,5 s de inactividad.",
+          "cve": "Corrección probada en una copia y luego shop corregido tras una passkey."
+        }
+      }
     },
     "stage": {
       "prompt": "¿Qué repositorios se están ejecutando en eu-1?",

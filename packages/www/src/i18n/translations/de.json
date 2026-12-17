@@ -2680,7 +2680,7 @@
           "line": "Faire Nutzung: {{n}} neue Kostenlose Lizenzen pro Netzwerk alle {{hours}} Stunden",
           "tip": "Ein Netzwerk ist eine IPv4-Adresse oder ein IPv6-/64-Präfix. Verlängerungen zählen nicht, und eine Kostenlose Lizenz lässt sich unbegrenzt verlängern."
         },
-        "allPlansInclude": "Jeder Tarif enthält verschlüsselte Repositories, Sofortkopien laufender Systeme und Wiederherstellungen aus Snapshots.",
+        "allPlansInclude": "Jeder Tarif enthält verschlüsselte Repositories, Kopien laufender Systeme in Sekunden und Wiederherstellungen von früheren Zeitpunkten.",
         "qualify": {
           "body": "{{price}} für Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden): {{machines}} gleichzeitig aktive Maschinen, {{users}} Benutzer ({{specialUsers}} für Bildungs- und Open-Source-Projekte), {{repositories}} Repositories, {{setups}} Setups pro Monat, {{storage}} von Rediacc gehosteter Backup-Speicher; 12 Monate, verlängerbar.",
           "cta": "Voraussetzungen prüfen",
@@ -2793,7 +2793,7 @@
           },
           "ai": {
             "label": "KI-Modelle für die Konsole",
-            "tip": "Ihr eigener Schlüssel eines KI-Anbieters in jedem Tarif mit Konsole. Business und Enterprise können außerdem von Rediacc bereitgestellte Modelle ohne Schlüssel nutzen: Guthaben wird per Rechnung gekauft, 1 Guthabeneinheit = {{usd}} USD, {{months}} Monate gültig, ungenutztes Guthaben wird erstattet; es gelten Limits pro Tag und pro Unterhaltung."
+            "tip": "Ihr eigener Schlüssel eines KI-Anbieters in jedem Tarif mit Konsole. Business und Enterprise können außerdem von Rediacc bereitgestellte Modelle ohne Schlüssel nutzen: Guthaben wird per Rechnung gekauft, {{credits}} Guthabeneinheiten = {{usd}} USD, {{months}} Monate gültig, ungenutztes Guthaben wird erstattet; es gelten Limits pro Tag und pro Unterhaltung."
           },
           "sla": {
             "label": "Verfügbarkeitszusage",
@@ -2892,56 +2892,57 @@
         "byoLine": "Bringen Sie eigene Server, eigenen Backup-Speicher, KI-Schlüssel, GPU und Identitätsanbieter mit: Rediacc misst ihre Nutzung nie und berechnet nichts dafür.",
         "freeAccounts": "Eine kostenlose Organisation pro Person und ein kostenloses Professional pro Unternehmen. Ein Repository bleibt bei der Organisation, die es zuerst lizenziert hat."
       },
+      "machinesBand": {
+        "heading": "Sie zahlen für Maschinen bei der Arbeit, nicht für Maschinen, die Sie besitzen.",
+        "body": "Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch {{hours}} Stunden danach. Laufende Server belegen dazwischen keine Lizenz, so deckt eine Lizenz mit der Zeit viele Maschinen ab.",
+        "machine": "Maschine {{n}}",
+        "license": "= 1 Lizenz",
+        "figureLabel": "Drei Maschinen, jede zu einer anderen Zeit beschäftigt, teilen sich eine Lizenz.",
+        "link": "Wie Maschinen gezählt werden"
+      },
       "faq": {
         "heading": "Häufig gestellte Fragen",
         "items": [
           {
-            "answer": "Zum Start brauchen Sie keine Testphase. Die Kostenlose Lizenz braucht kein Konto, der Gratis-Tarif keine Zahlungsdaten, und Professional ist kostenlos, wenn Sie die Voraussetzungen erfüllen. Ein Rediacc-Partner kann außerdem eine 30-tägige Enterprise-Testversion ausstellen.",
-            "question": "Gibt es eine kostenlose Testphase?"
-          },
-          {
-            "answer": "Kostenpflichtige Tarife werden monatlich oder jährlich abgerechnet; die monatliche Abrechnung kostet 15 % mehr als die jährliche. Ein Upgrade gilt sofort und wird in Rechnung gestellt: Die Rechnung ist zwei Wochen nach Ausstellung fällig, und bleibt sie eine weitere Woche unbezahlt, fällt der Tarif auf die Gratis-Stufe zurück. Die Preise verstehen sich ohne MwSt., die gemäß den Rechnungsangaben hinzukommt; Unternehmen mit gültiger EU-USt-IdNr. außerhalb Estlands zahlen keine. Downgrades gelten ab Beginn des nächsten Abrechnungszeitraums, ohne Strafen oder Gebühren. Enterprise wird vom Partner in Rechnung gestellt.",
-            "question": "Wie funktioniert die Abrechnung?"
-          },
-          {
-            "answer": "Ein gekündigter kostenpflichtiger Tarif behält seine Funktionen bis zum Ende des Abrechnungszeitraums, danach wechselt das Konto in den Gratis-Tarif oder, solange die Berechtigung gilt, in das kostenlose Professional. Repositories laufen die ganze Zeit weiter. Von Rediacc gehostete Backups erstellen keine neuen Kopien und bleiben 30 Tage lang wiederherstellbar und herunterladbar, mit Erinnerungs-E-Mails, bevor sie gelöscht werden. Maschinen über dem Maschinenlimit des neuen Tarifs verlängern ihre Lizenzen noch 30 Tage nach dem Ende des kostenpflichtigen Tarifs. So bleibt Zeit, ihre Zahl zu verringern oder wieder einen kostenpflichtigen Tarif zu wählen.",
-            "question": "Was passiert, wenn ich kündige?"
-          },
-          {
-            "answer": "Jeder physische oder virtuelle Server, auf dem Rediacc installiert ist, zählt als eine Maschine; Sofortkopien darauf zählen nicht separat. Eine Maschine belegt eine Lizenz, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch 5 Stunden danach. So deckt eine Lizenz mit der Zeit viele Maschinen ab. Zwischen diesen Zeitpunkten belegen laufende Server keine Lizenz, und sie laufen in jedem Fall weiter. Professional bietet 1 bis 5 Lizenzen, Business 1 bis 39; Professional, kostenlos bei Erfüllung der Voraussetzungen, erlaubt 3 gleichzeitig aktive Maschinen, der Gratis-Tarif 1. Der Betrieb von 40 oder mehr Maschinen, einschließlich jedes Knotens eines Clusters, läuft über Enterprise, das über unsere Partner verkauft wird; die Lizenzanzahl wird bei der Bestellung vereinbart.",
+            "id": "machines",
+            "answer": "Es zählen nur Maschinen, die für Rediacc arbeiten, nicht jeder Server, den Sie betreiben. Eine Maschine belegt eine Lizenz, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch 5 Stunden danach; zwischen diesen Zeitpunkten belegen laufende Server keine Lizenz und laufen weiter. Jede physische oder virtuelle Maschine zählt einmal, Sofortkopien darauf zählen nicht separat, und jeder Knoten eines Clusters zählt wie eine eigenständige Maschine, sobald die erste App und ihre Daten darauf liegen. Professional bietet 1 bis 5 Lizenzen und Business 1 bis 39; Professional, kostenlos bei Erfüllung der Voraussetzungen, erlaubt 3 gleichzeitig aktive Maschinen, der Gratis-Tarif 1. Der Betrieb von 40 oder mehr Maschinen, einschließlich jedes Knotens eines Clusters, läuft über Enterprise, das über unsere Partner verkauft wird. Verlegt ein Hosting-Anbieter eine Maschine auf andere Hardware, funktionieren ihre Lizenzen 40 Tage lang weiter, und die nächste Rückmeldung überträgt sie auf die neue Maschine.",
             "question": "Wie werden Maschinen gezählt?"
           },
           {
-            "answer": "Jede Maschine in einem Cluster nutzt eine Lizenz, genau wie ein eigenständiger Server, ab dem Moment, in dem die erste App und ihre Daten darauf liegen. Der Aufbau des Clusters verbraucht keine. Cluster gibt es nicht im Self-Service: Sie werden über unsere Partner im Enterprise-Tarif verkauft.",
-            "question": "Wie werden Maschinen in einem Cluster gezählt?"
+            "id": "byo",
+            "answer": "Ein Tarif bezahlt das, was Rediacc hostet und bereitstellt: das Kontoportal und die API, in kostenpflichtigen Tarifen mit Verfügbarkeitszusage; die von Rediacc gehostete Konsole und ihr KI-Guthaben; von Rediacc gehosteten Backup-Speicher; die Lizenzen, die Ihre Maschinen nutzen, und die dazugehörigen Limits; und Support. Was Sie selbst mitbringen, wird nie gemessen oder berechnet: Ihre Server, Ihr Backup-Speicher, Ihr KI-Schlüssel, Ihre GPU und Ihr Identitätsanbieter.",
+            "question": "Warum zahlen, wenn ich eigene Server mitbringe?"
           },
           {
-            "answer": "Enterprise wird passgenau aufgebaut und über unsere Partner verkauft. Die Konditionen sind verhandelbar, Workloads laufen über mehrere Maschinen, und es umfasst dedizierten Serverplatz, ein individuelles Wiederherstellungsversprechen und Support rund um die Uhr, an 365 Tagen. Dazu Sicherheitsprüfungen und regelmäßige Übungen.",
-            "question": "Was ist in Enterprise enthalten?"
+            "id": "start",
+            "answer": "Ja, und zwar ohne Vorlaufphase. Die Kostenlose Lizenz braucht kein Konto, der Gratis-Tarif keine Zahlungsdaten, und Professional ist kostenlos, wenn Sie die Voraussetzungen erfüllen. Ein Rediacc-Partner kann außerdem eine 30 Tage gültige Enterprise-Lizenz zum Kennenlernen ausstellen.",
+            "question": "Kann ich starten, ohne zu zahlen?"
           },
           {
-            "question": "Was ist der Unterschied zwischen dem kostenlosen Professional und dem Startup-Programm?",
-            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden). Die Berechtigung beantragen Sie in Ihrem Konto, Rediacc antwortet innerhalb von 24 Stunden, und der Tarif wird alle 12 Monate erneuert. Manche Anträge starten mit begrenzter Kapazität, die innerhalb von 14 Tagen auf den vollen Tarif steigt. Der Tarif hat eigene Limits: 3 gleichzeitig aktive Maschinen, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 500 Setups pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit vollen Limits, für 24 Monate, danach Listenpreis. Jeder Antrag wird von einem Menschen geprüft."
+            "id": "programmes",
+            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden). Die Berechtigung beantragen Sie in Ihrem Konto, Rediacc antwortet innerhalb von 24 Stunden, und der Tarif wird alle 12 Monate erneuert. Der Tarif hat eigene Limits: 3 gleichzeitig aktive Maschinen, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 500 Setups pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit deren vollen Limits, für 24 Monate. Jeder Antrag wird von einem Menschen geprüft. Nach den 24 Monaten läuft der Tarif zum Listenpreis weiter; vor der ersten Rechnung erhalten Sie eine Mitteilung mit dem neuen Preis und können den Tarif bis dahin wechseln oder kündigen.",
+            "question": "Was ist der Unterschied zwischen dem kostenlosen Professional und dem Startup-Programm?"
           },
           {
-            "question": "Was passiert nach den 24 Monaten des Startup-Programms?",
-            "answer": "Der Rabatt endet, und der Tarif läuft zum Listenpreis weiter. Vor der ersten Rechnung zum Listenpreis erhalten Sie eine Mitteilung über die Änderung mit dem neuen Preis und können den Tarif bis dahin wechseln oder kündigen."
+            "id": "billing",
+            "answer": "Kostenpflichtige Tarife werden monatlich oder jährlich abgerechnet. Jährlich sparen Sie {{percent}} %. Ein Upgrade gilt sofort und wird in Rechnung gestellt: Die Rechnung ist zwei Wochen nach Ausstellung fällig, und bleibt sie eine weitere Woche unbezahlt, fällt der Tarif auf die Gratis-Stufe zurück. Die Preise verstehen sich ohne MwSt., die gemäß den Rechnungsangaben hinzukommt; Unternehmen mit gültiger EU-USt-IdNr. außerhalb Estlands zahlen keine. Downgrades gelten ab Beginn des nächsten Abrechnungszeitraums, ohne Strafen oder Gebühren. Enterprise wird vom Partner in Rechnung gestellt.",
+            "question": "Wie funktioniert die Abrechnung?"
           },
           {
-            "question": "Kann Rediacc ohne Internetverbindung laufen?",
-            "answer": "Ja. Der Konto- und Lizenzserver von Rediacc, der die Lizenzen Ihrer Maschinen ausstellt, kann vollständig in Ihren Räumen ohne Internetverbindung laufen. Er wird mit einer signierten Lizenzdatei erneuert, die von Hand eingespielt wird. Eine Erneuerung gilt bis zu 180 Tage bei Business und bis zu 365 Tage bei Enterprise, also ein- oder zweimal im Jahr bei jährlicher Abrechnung; bei Professional gilt sie bis zu 120 Tage."
+            "id": "cancel",
+            "answer": "Ein gekündigter kostenpflichtiger Tarif behält seine Funktionen bis zum Ende des Abrechnungszeitraums, danach wechselt das Konto in den Gratis-Tarif oder, solange die Berechtigung gilt, in das kostenlose Professional. Ihre Apps laufen weiter, und von Rediacc gehostete Backups sowie Maschinenverlängerungen laufen über 30 Tage aus.",
+            "linkLabel": "Was weiterläuft, wenn Sie nicht mehr zahlen",
+            "question": "Was passiert, wenn ich kündige?"
           },
           {
-            "question": "Läuft Rediacc auf meinen eigenen Servern?",
-            "answer": "Ja. Rediacc läuft auf jedem Linux-Server mit btrfs-Unterstützung (einem quelloffenen Speichersystem, das fest in Linux integriert ist). Physische Server, virtuelle Maschinen und Cloud-Server (AWS, Azure, GCP, Hetzner, OVH usw.) werden alle unterstützt."
+            "id": "enterprise",
+            "question": "Was ist in Enterprise enthalten?",
+            "answer": "Enterprise wird passgenau aufgebaut und über unsere Partner verkauft. Die Konditionen sind verhandelbar, Workloads laufen über mehrere Maschinen, und es umfasst dedizierten Serverplatz, ein individuelles Wiederherstellungsversprechen und Support rund um die Uhr, 24/7/365. Dazu Sicherheitsprüfungen und regelmäßige Übungen."
           },
           {
-            "question": "Wie viele kostenlose Konten kann eine Person oder ein Unternehmen haben?",
-            "answer": "Eine kostenlose Organisation pro Person und ein kostenloses Professional pro Unternehmen. Kollegen treten der Organisation des Unternehmens bei, statt eine eigene zu eröffnen; Bildungs- und Open-Source-Projekte beantragen es pro Projekt. Weitere Organisationen benötigen einen kostenpflichtigen Tarif."
-          },
-          {
-            "question": "Kann ein Repository in ein anderes Konto wechseln?",
-            "answer": "Ein Repository gehört der Organisation, die es zuerst lizenziert hat, und kann nicht zwischen kostenlosen Konten wechseln. Ein kostenpflichtiges Konto kann es übernehmen, sobald der aktuelle Inhaber die Übertragung im Kontoportal genehmigt."
+            "id": "servers",
+            "question": "Läuft Rediacc auf meinen eigenen Servern, auch offline?",
+            "answer": "Ja. Rediacc läuft auf jedem Linux-Server mit btrfs-Unterstützung (ein in Linux eingebautes Open-Source-Speichersystem): physische Server, virtuelle Maschinen und Cloud-Server (AWS, Azure, GCP, Hetzner, OVH usw.). Der Konto- und Lizenzserver von Rediacc kann auch bei Ihnen vor Ort ohne Internetverbindung laufen und wird mit einer signierten Lizenzdatei verlängert, die von Hand eingespielt wird; die Zeile Gültigkeit der Lizenzdatei zeigt, wie lange eine Verlängerung in jedem Tarif gilt."
           }
         ]
       },
@@ -2954,7 +2955,7 @@
         "heading": "Infrastruktur schützen."
       },
       "hero": {
-        "subtitle": "Zwei kostenlose Stufen. Kostenpflichtige Tarife ab {{price}} pro Lizenz und Monat, zzgl. MwSt. Eine Lizenz deckt eine gleichzeitig aktive Maschine ab, nicht jeden laufenden Server: Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder eine Lizenz verlängert, und noch 5 Stunden danach.",
+        "subtitle": "Sie zahlen pro Maschine, die gleichzeitig für Rediacc arbeitet, nicht pro Benutzer und nicht pro laufendem Server. Zwei kostenlose Stufen; kostenpflichtige Tarife ab {{price}} pro Monat.",
         "title": "Rediacc-Preise"
       },
       "meta": {
@@ -3111,8 +3112,29 @@
       },
       "trustSection": {
         "corporateGuarantee": "Sollte Rediacc nicht passen – wir helfen bei der Rückmigration.",
-        "heading": "Was passiert, wenn Sie nicht mehr zahlen",
-        "subtitle": "Auch wenn Sie aufhören zu zahlen, bleibt kein laufendes System auf der Strecke. Das funktioniert weiterhin."
+        "points": [
+          {
+            "title": "Ihre Apps laufen weiter.",
+            "body": "Das Starten und Betreiben eines bestehenden Servers überspringt die Ablaufprüfung der Lizenz, daher schaltet ein endender Tarif nichts ab."
+          },
+          {
+            "title": "Ihre Daten bleiben Ihre.",
+            "body": "Sie bleiben auf Ihren eigenen Maschinen, per SSH mit Ihren eigenen Schlüsseln erreichbar, in jedem Tarif."
+          },
+          {
+            "title": "Backups bleiben {{days}} Tage wiederherstellbar.",
+            "body": "Von Rediacc gehostete Backups erstellen keine neuen Kopien, bleiben aber {{days}} Tage lang wiederherstellbar und herunterladbar, mit Erinnerungs-E-Mails. Backups in Ihrem eigenen Speicher sind nicht betroffen."
+          },
+          {
+            "title": "Verlängerungen laufen {{days}} Tage sanft aus.",
+            "body": "Maschinen über dem Limit des Gratis-Tarifs verlängern ihre Lizenzen noch {{days}} Tage lang. So bleibt Zeit, ihre Zahl zu verringern oder wieder einen kostenpflichtigen Tarif zu wählen."
+          }
+        ],
+        "footer": "Nur das Erstellen oder Kopieren von Servern erfordert einen aktiven Tarif.",
+        "resizeNote": "Das Vergrößern oder Erweitern eines Servers erfordert eine gültige Repository-Lizenz, und eine in einem kostenpflichtigen Tarif ausgestellte Lizenz bleibt nach dem Ende des Tarifs noch {{days}} Tage gültig.",
+        "termsLink": "Wie Tarife enden, in den AGB",
+        "heading": "Wenn Sie nicht mehr zahlen, laufen Ihre Apps weiter",
+        "subtitle": "Endet ein Tarif, wechselt das Konto in den Gratis-Tarif. Nichts, was läuft, wird abgeschaltet."
       },
       "ui": {
         "billingToggle": {
@@ -9734,7 +9756,7 @@
               "title": "7.1 Entgelte und Abrechnung",
               "content": [
                 "Kostenpflichtige Abonnements werden mit Rediacc oder einem autorisierten Partner vereinbart und in Rechnung gestellt. Eine kostenlose Testphase für einen kostenpflichtigen Tarif gibt es nicht; der Gratis-Tarif steht ohne Zahlung zur Verfügung.",
-                "Kostenpflichtige Abonnements werden monatlich oder jährlich im Voraus in Rechnung gestellt. Bei jährlicher Abrechnung gewähren wir 15 % Rabatt auf zwölf (12) Monate des Monatspreises. Alle Entgelte werden in US-Dollar angegeben, sofern ein Bestellformular oder ein Partnerangebot nichts anderes vorsieht. Enterprise-Entgelte werden im Bestellformular festgelegt.",
+                "Kostenpflichtige Abonnements werden monatlich oder jährlich im Voraus in Rechnung gestellt. Jährliche Abonnements werden zum auf der Preisseite veröffentlichten Jahrespreis abgerechnet, der niedriger ist als zwölf (12) monatliche Zahlungen. Alle Entgelte werden in US-Dollar angegeben, sofern ein Bestellformular oder ein Partnerangebot nichts anderes vorsieht. Enterprise-Entgelte werden im Bestellformular festgelegt.",
                 "Rediacc kann seine Preise mit einer Frist von dreißig (30) Tagen ändern. Eine Preisänderung gilt ab Beginn des nächsten Abrechnungszeitraums, nie während des laufenden, und Sie können vor ihrem Inkrafttreten kündigen."
               ]
             },
@@ -12357,7 +12379,19 @@
     },
     "hero": {
       "line": "Rediacc kopiert Ihr gesamtes Live-System in Sekunden, auf Servern, die Ihnen gehören.",
-      "stageLabel": "Die Rediacc-Konsole beantwortet eine Frage zu einer Maschine"
+      "stageLabel": "Die Rediacc-Konsole beantwortet eine Frage zu einer Maschine",
+      "jobs": {
+        "fork": "Upgrade sicher testen",
+        "backupNow": "Vor einer Änderung sichern",
+        "moveShop": "In andere Region umziehen",
+        "cve": "Ausgenutzte CVE patchen",
+        "results": {
+          "fork": "Upgrade an der Kopie getestet. shop wurde nicht angerührt.",
+          "backupNow": "Nur geänderte Teile verschlüsselt hochgeladen. Snapshot zurückgelesen und geprüft.",
+          "moveShop": "shop läuft in {targetCity}, nach einem Passkey und 20,5 s Ausfallzeit.",
+          "cve": "Fix an einer Kopie getestet, dann shop nach einem Passkey gepatcht."
+        }
+      }
     },
     "stage": {
       "prompt": "Welche Repositories laufen auf eu-1?",

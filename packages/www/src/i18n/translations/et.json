@@ -2669,7 +2669,7 @@
           "line": "Õiglane kasutus: {{n}} uut tasuta litsentsi võrgu kohta iga {{hours}} tunni järel",
           "tip": "Võrk on üks IPv4-aadress või üks IPv6 /64. Uuendused ei lähe arvesse ja tasuta litsentsi saab uuendada piiramatult."
         },
-        "allPlansInclude": "Igas paketis on krüpteeritud hoidlad, töötavate süsteemide kiirkoopiad ja taastamine hetktõmmistest.",
+        "allPlansInclude": "Igas paketis on krüpteeritud hoidlad, töötavate süsteemide koopiad sekunditega ja taastamine varasematest ajahetkedest.",
         "qualify": {
           "body": "{{price}} eraisikutele, haridusele, avatud lähtekoodile, mitteäriliseks kasutuseks ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor): {{machines}} korraga aktiivset masinat, {{users}} kasutajat (haridus- ja avatud lähtekoodiga projektidele {{specialUsers}}), {{repositories}} hoidlat, {{setups}} seadistust kuus, {{storage}} Rediacci majutatud varunduse salvestusruumi; 12 kuud, pikendatav.",
           "cta": "Kontrolli, kas vastad tingimustele",
@@ -2782,7 +2782,7 @@
           },
           "ai": {
             "label": "Konsooli AI-mudelid",
-            "tip": "Sinu enda AI-pakkuja võti igas konsooliga paketis. Business ja Enterprise saavad kasutada ka Rediacci pakutavaid mudeleid ilma võtmeta: krediit ostetakse arve alusel, 1 krediit = {{usd}} USD, kehtib {{months}} kuud, kasutamata krediidi eest saab raha tagasi; kehtivad päevased ja vestluspõhised piirangud."
+            "tip": "Sinu enda AI-pakkuja võti igas konsooliga paketis. Business ja Enterprise saavad kasutada ka Rediacci pakutavaid mudeleid ilma võtmeta: krediit ostetakse arve alusel, {{credits}} krediiti = {{usd}} USD, kehtib {{months}} kuud, kasutamata krediidi eest saab raha tagasi; kehtivad päevased ja vestluspõhised piirangud."
           },
           "sla": {
             "label": "Käideldavuse lubadus",
@@ -2881,56 +2881,57 @@
         "byoLine": "Kasuta oma servereid, varunduse salvestusruumi, AI-võtit, GPU-d ja identiteedipakkujat: Rediacc ei mõõda neid kunagi ega võta nende eest tasu.",
         "freeAccounts": "Üks tasuta organisatsioon inimese kohta ja üks tasuta Professional ettevõtte kohta. Hoidla jääb organisatsioonile, mis selle esimesena litsentsis."
       },
+      "machinesBand": {
+        "heading": "Maksad töötavate masinate eest, mitte masinate eest, mis sul on.",
+        "body": "Masin läheb arvesse, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning {{hours}} tundi pärast seda. Nende hetkede vahel ei hoia töötavad serverid ühtegi litsentsi, nii et aja jooksul katab üks litsents palju masinaid.",
+        "machine": "Masin {{n}}",
+        "license": "= 1 litsents",
+        "figureLabel": "Kolm masinat, igaüks hõivatud eri ajal, jagavad üht litsentsi.",
+        "link": "Kuidas masinaid loendatakse"
+      },
       "faq": {
         "heading": "Korduma kippuvad küsimused",
         "items": [
           {
-            "answer": "Alustamiseks pole prooviperioodi vaja. Tasuta litsents ei vaja kontot, Tasuta pakett ei vaja makseandmeid ning tingimustele vastajatele on Professional tasuta. Rediacci partner saab välja anda ka 30-päevase Enterprise prooviversiooni.",
-            "question": "Kas on tasuta prooviperiood?"
-          },
-          {
-            "answer": "Tasulised paketid arveldatakse kuu või aasta kaupa; kuupõhine arveldus on 15% kallim kui aastane. Kõrgemale paketile üleminek jõustub kohe ja selle eest esitatakse arve: arve tuleb tasuda kahe nädala jooksul pärast väljastamist ning kui see on veel nädal hiljem tasumata, naaseb pakett tasuta tasemele. Hinnad ei sisalda käibemaksu, mis lisatakse vastavalt arveldusandmetele; väljaspool Eestit asuv kehtiva ELi käibemaksukohustuslase numbriga ettevõte käibemaksu ei maksa. Madalamale paketile üleminek rakendub järgmise arveldusperioodi algusest, ilma trahvide ja tasudeta. Enterprise paketi eest esitab arve partner.",
-            "question": "Kuidas arveldamine toimib?"
-          },
-          {
-            "answer": "Tühistatud tasulise paketi funktsioonid jäävad kehtima arveldusperioodi lõpuni, seejärel läheb konto üle Tasuta paketile või, kui vastavus tingimustele kehtib, tasuta Professional paketile. Hoidlad töötavad kogu aeg edasi. Rediacci majutatud varundustesse uusi koopiaid enam ei lisandu, kuid olemasolevad jäävad enne kustutamist 30 päevaks taastatavaks ja allalaaditavaks ning selle kohta saadetakse meeldetuletusi e-postiga. Uue paketi masinapiirangut ületavad masinad uuendavad oma litsentse veel 30 päeva pärast tasulise paketi lõppu, mis jätab aega nende arvu vähendamiseks või uuesti tasulise paketi valimiseks.",
-            "question": "Mis juhtub, kui tühistan?"
-          },
-          {
-            "answer": "Iga füüsiline või virtuaalne server, kuhu Rediacc on paigaldatud, läheb arvesse ühe masinana ning sellel tehtud kohesed koopiad eraldi arvesse ei lähe. Masin hoiab litsentsi, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning 5 tundi pärast seda, nii et aja jooksul katab üks litsents palju masinaid. Nende hetkede vahel ei hoia töötavad serverid ühtegi litsentsi ja need töötavad igal juhul edasi. Professional paketti müüakse 1 kuni 5 litsentsiga ja Business paketti 1 kuni 39 litsentsiga; Professional, tingimustele vastajale tasuta, lubab 3 korraga aktiivset masinat ja Tasuta pakett 1. Kui käitad 40 või enamat masinat, sealhulgas klastri iga sõlme, vajad Enterprise paketti, mida müüvad meie partnerid, ja litsentside arv lepitakse kokku tellimisel.",
+            "id": "machines",
+            "answer": "Arvesse lähevad ainult Rediacci tööd tegevad masinad, mitte kõik sinu töötavad serverid. Masin hoiab litsentsi, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning 5 tundi pärast seda; nende hetkede vahel ei hoia töötavad serverid ühtegi litsentsi ja töötavad edasi. Iga füüsiline või virtuaalne masin läheb arvesse üks kord, sellel tehtud kohesed koopiad eraldi arvesse ei lähe ning iga klastri sõlm läheb arvesse nagu eraldiseisev masin alates hetkest, kui sellele paigutatakse esimene rakendus ja selle andmed. Professional müüakse 1 kuni 5 litsentsiga ja Business 1 kuni 39 litsentsiga; Professional, tingimustele vastajatele tasuta, lubab 3 korraga aktiivset masinat ja Tasuta pakett 1. Kui masinaid on 40 või rohkem, sh iga klastri sõlm, on see Enterprise, mida müüakse meie partnerite kaudu. Kui majutusteenuse pakkuja viib masina teisele riistvarale, töötavad selle litsentsid edasi 40 päeva ja järgmine kontroll viib need uuele masinale üle.",
             "question": "Kuidas masinaid loendatakse?"
           },
           {
-            "answer": "Iga klastri masin kasutab ühte litsentsi, nagu eraldiseisev server, alates hetkest, kui sellele paigutatakse esimene rakendus ja selle andmed. Klastri ehitamine litsentse ei kasuta. Klastreid iseteenindusena ei pakuta: neid müüvad meie partnerid Enterprise paketina.",
-            "question": "Kuidas masinaid klastris loetakse?"
+            "id": "byo",
+            "answer": "Pakett maksab selle eest, mida Rediacc majutab ja pakub: kontoportaal ja API, tasulistes pakettides koos käideldavuse lubadusega; Rediacci majutatud konsool ja selle AI-krediit; Rediacci majutatud varunduse salvestusruum; litsentsid, mida sinu masinad kasutavad, koos nendega kaasnevate piirangutega; ning tugi. Seda, mille tood ise, ei mõõdeta ega arveldata kunagi: sinu serverid, sinu varunduse salvestusruum, sinu AI-võti, sinu GPU ja sinu identiteedipakkuja.",
+            "question": "Miks maksta, kui mul on oma serverid?"
           },
           {
-            "answer": "Enterprise on mõeldud sobitamiseks ja seda müüakse meie partnerite kaudu. Tingimused on läbiräägitavad, töökoormused jooksevad mitmel masinal ning see sisaldab pühendatud serveriruumi, kohandatud taastamislubadust ja 24/7/365 tuge. Lisaks turvaülevaatused ja regulaarsed harjutused.",
-            "question": "Mida Enterprise sisaldab?"
+            "id": "start",
+            "answer": "Jah, ja ilma igasuguse ajapiiranguta. Tasuta litsents ei vaja kontot, Tasuta pakett ei vaja makseandmeid ning tingimustele vastajatele on Professional tasuta. Rediacci partner saab välja anda ka 30-päevase Enterprise litsentsi.",
+            "question": "Kas saan alustada maksmata?"
           },
           {
-            "question": "Mis vahe on tasuta Professional paketil ja idufirmade programmil?",
-            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele, haridusele, avatud lähtekoodile, mitteärilisele kasutusele ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor). Vastavust taotletakse kontol, Rediacc vastab 24 tunni jooksul ja paketti uuendatakse iga 12 kuu järel. Mõned taotlused algavad piiratud mahuga, mis tõuseb 14 päeva jooksul täispaketi tasemele. Paketil on omad piirangud: 3 korraga aktiivset masinat, 2 kasutajat (haridus- ja avatud lähtekoodiga projektidele 10), 25 hoidlat, 500 seadistust kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Idufirmade programm on alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustus tasulisest Professional või Business paketist koos täielike piirangutega 24 kuuks, seejärel kehtib hinnakirjajärgne hind. Iga taotluse vaatab läbi inimene."
+            "id": "programmes",
+            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele, haridusele, avatud lähtekoodile, mitteärilisele kasutusele ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor). Vastavust taotletakse kontol, Rediacc vastab 24 tunni jooksul ja paketti uuendatakse iga 12 kuu järel. Paketil on oma piirangud: 3 korraga aktiivset masinat, 2 kasutajat (haridus- ja avatud lähtekoodiga projektidel 10), 25 hoidlat, 500 serveri seadistust kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Idufirmade programm on mõeldud alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustust tasulisele Professional või Business paketile koos nende täielike piirangutega 24 kuuks. Iga taotluse vaatab läbi inimene. Pärast 24 kuud jätkub pakett hinnakirjajärgse hinnaga, uuest hinnast teatatakse enne selle esimest arvet ning enne seda saab paketti muuta või tühistada.",
+            "question": "Mis vahe on tasuta Professional paketil ja idufirmade programmil?"
           },
           {
-            "question": "Mis juhtub pärast idufirmade programmi 24 kuu möödumist?",
-            "answer": "Soodustus lõpeb ja pakett jätkub hinnakirjajärgse hinnaga. Teade muudatusest koos uue hinnaga saabub enne esimest hinnakirjajärgse hinnaga arvet ning paketti saab enne seda muuta või tühistada."
+            "id": "billing",
+            "answer": "Tasulised paketid arveldatakse kuu või aasta kaupa. Aastane arveldus säästab {{percent}}%. Kõrgemale paketile üleminek jõustub kohe ja selle eest esitatakse arve: arve tuleb tasuda kahe nädala jooksul pärast väljastamist ning kui see on veel nädal hiljem tasumata, naaseb pakett tasuta tasemele. Hinnad ei sisalda käibemaksu, mis lisatakse vastavalt arveldusandmetele; väljaspool Eestit asuv kehtiva ELi käibemaksukohustuslase numbriga ettevõte käibemaksu ei maksa. Madalamale paketile üleminek rakendub järgmise arveldustsükli algusest, ilma trahvide ja tasudeta. Enterprise paketi eest esitab arve partner.",
+            "question": "Kuidas arveldamine toimib?"
           },
           {
-            "question": "Kas Rediacc saab töötada ilma internetiühenduseta?",
-            "answer": "Jah. Rediacci konto- ja litsentsiserver, mis väljastab sinu masinate kasutatavad litsentsid, võib töötada täielikult sinu ruumides ilma internetiühenduseta. Seda uuendatakse käsitsi kohale toodud allkirjastatud litsentsifailiga. Uuendus kestab Business paketil kuni 180 päeva ja Enterprise paketil kuni 365 päeva, seega aastase arveldusega kord või kaks aastas; Professional paketil kestab see kuni 120 päeva."
+            "id": "cancel",
+            "answer": "Tühistatud tasulise paketi funktsioonid jäävad kehtima arveldusperioodi lõpuni, seejärel läheb konto üle Tasuta paketile või, kui vastavus tingimustele kehtib, tasuta Professional paketile. Sinu rakendused töötavad edasi ning Rediacci majutatud varundustel ja masinate uuendustel on sujuvaks lõpetamiseks 30 päeva.",
+            "linkLabel": "Mis töötab edasi, kui lõpetad maksmise",
+            "question": "Mis juhtub, kui tühistan?"
           },
           {
-            "question": "Kas Rediacc töötab minu enda serverites?",
-            "answer": "Jah. Rediacc töötab kõigil Linux-serveritel, millel on btrfs (avatud lähtekoodiga salvestussüsteem, mis on sisse ehitatud Linuxisse) tugi. Toetatud on füüsilised serverid, virtuaalmasinad ja pilveserverid (AWS, Azure, GCP, Hetzner, OVH jne)."
+            "id": "enterprise",
+            "question": "Mida Enterprise sisaldab?",
+            "answer": "Enterprise kohandatakse vajaduste järgi ja seda müüakse meie partnerite kaudu. Tingimused on läbiräägitavad, töökoormused jooksevad mitmel masinal ning see sisaldab pühendatud serveriruumi, kohandatud taastamislubadust ja 24/7/365 tuge. Lisaks turvaülevaatused ja regulaarsed harjutused."
           },
           {
-            "question": "Mitu tasuta kontot võib ühel inimesel või ettevõttel olla?",
-            "answer": "Üks tasuta organisatsioon inimese kohta ja üks tasuta Professional ettevõtte kohta. Kolleegid liituvad ettevõtte organisatsiooniga, selle asemel et luua oma; haridus- ja avatud lähtekoodiga projektid taotlevad projektipõhiselt. Rohkemate organisatsioonide jaoks on vaja tasulist paketti."
-          },
-          {
-            "question": "Kas hoidla saab teisele kontole üle viia?",
-            "answer": "Hoidla kuulub organisatsioonile, mis selle esimesena litsentsis, ja seda ei saa tasuta kontode vahel üle viia. Tasuline konto saab selle üle võtta, kui praegune omanik kinnitab üleandmise kontoportaalis."
+            "id": "servers",
+            "question": "Kas Rediacc töötab minu enda serverites, ka võrguühenduseta?",
+            "answer": "Jah. Rediacc töötab igas Linuxi serveris, mis toetab btrfs-i (Linuxisse sisseehitatud avatud lähtekoodiga salvestussüsteem): füüsilistes serverites, virtuaalmasinates ja pilveserverites (AWS, Azure, GCP, Hetzner, OVH jne). Rediacci konto- ja litsentsiserver saab töötada ka sinu enda ruumides ilma internetiühenduseta ning seda uuendatakse käsitsi kohale toodud allkirjastatud litsentsifailiga; rida Litsentsifaili kehtivus näitab, kui kaua uuendus igas paketis kestab."
           }
         ]
       },
@@ -2943,7 +2944,7 @@
         "heading": "Kaitse infrastruktuuri."
       },
       "hero": {
-        "subtitle": "Kaks tasuta võimalust. Tasuliste pakettide hind alates {{price}} litsentsi kohta kuus, käibemaksuta. Üks litsents katab ühe korraga aktiivse masina, mitte iga töötavat serverit: masin läheb arvesse, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab litsentsi, ning 5 tundi pärast seda.",
+        "subtitle": "Maksad masinate eest, mis teevad samal ajal Rediacci tööd, mitte kasutajate ega iga töötava serveri eest. Kaks tasuta võimalust; tasulised paketid alates {{price}} kuus.",
         "title": "Rediacci hinnad"
       },
       "meta": {
@@ -3100,8 +3101,29 @@
       },
       "trustSection": {
         "corporateGuarantee": "Kui Rediacc ei tööta, aitame migreerida tagasi.",
-        "heading": "Mis juhtub, kui lõpetad maksmise",
-        "subtitle": "Maksmise lõpetamine ei jäta töötavat süsteemi kunagi hätta. Siin on see, mis edasi töötab."
+        "points": [
+          {
+            "title": "Sinu rakendused töötavad edasi.",
+            "body": "Olemasoleva serveri käivitamine ja töös hoidmine jätavad litsentsi aegumise kontrolli vahele, nii et paketi lõppemine ei lülita midagi välja."
+          },
+          {
+            "title": "Sinu andmed jäävad sinu omaks.",
+            "body": "Need jäävad sinu enda masinatesse, kättesaadavaks SSH kaudu sinu enda võtmetega, olenemata paketist."
+          },
+          {
+            "title": "Varundused jäävad taastatavaks {{days}} päevaks.",
+            "body": "Rediacci majutatud varundustesse uusi koopiaid enam ei lisandu, kuid need jäävad {{days}} päevaks taastatavaks ja allalaaditavaks ning selle kohta saadetakse meeldetuletusi. Sinu enda salvestusruumis olevaid varundusi see ei mõjuta."
+          },
+          {
+            "title": "Uuendustel on {{days}} päeva sujuvat üleminekut.",
+            "body": "Tasuta paketi piiri ületavad masinad uuendavad oma litsentse edasi {{days}} päeva, mis annab aega nende arvu vähendada või taas tasuline pakett valida."
+          }
+        ],
+        "footer": "Aktiivset paketti on vaja ainult serverite loomiseks või kopeerimiseks.",
+        "resizeNote": "Serveri suuruse muutmiseks või laiendamiseks on vaja kehtivat hoidla litsentsi, ja tasulises paketis välja antud litsents jääb kehtima {{days}} päeva pärast paketi lõppu.",
+        "termsLink": "Kuidas paketid lõpevad, tingimustes",
+        "heading": "Kui lõpetad maksmise, töötavad sinu rakendused edasi",
+        "subtitle": "Lõppenud pakett viib konto üle Tasuta paketile. Midagi töötavat välja ei lülitata."
       },
       "ui": {
         "billingToggle": {
@@ -9697,7 +9719,7 @@
             "billing": {
               "content": [
                 "Tasulised tellimused lepitakse kokku Rediacci või volitatud partneriga ja neile esitatakse arve. Tasulisel paketil tasuta prooviperioodi pole; Tasuta pakett on saadaval ilma maksmata.",
-                "Tasulistele tellimustele esitatakse arve ette kuu või aasta kaupa. Aastaarvelduses on kaksteist (12) kuud kuuhinnast 15% soodsamad. Kõik tasud on märgitud USA dollarites, kui tellimusvorm või partneri pakkumine ei sätesta teisiti. Ettevõtte tasud määratakse tellimusvormis.",
+                "Tasulistele tellimustele esitatakse arve ette kuu või aasta kaupa. Aastaste tellimuste eest esitatakse arve hinnakirja lehel avaldatud aastahinna alusel, mis on väiksem kui kaksteist (12) kuumakset. Kõik tasud on märgitud USA dollarites, kui tellimusvorm või partneri pakkumine ei sätesta teisiti. Enterprise-tasud määratakse tellimusvormis.",
                 "Rediacc võib oma hindu muuta kolmekümne (30) päeva etteteatamisega. Hinnamuudatus jõustub järgmise arveldusperioodi alguses, mitte kunagi jooksva perioodi ajal, ning te võite enne selle jõustumist tühistada."
               ],
               "title": "7.1 Tasud ja arveldus"
@@ -12325,7 +12347,19 @@
     },
     "hero": {
       "line": "Rediacc kopeerib sinu kogu töötava süsteemi sekunditega, sinu enda serverites.",
-      "stageLabel": "Rediacc konsool vastab küsimusele masina kohta"
+      "stageLabel": "Rediacc konsool vastab küsimusele masina kohta",
+      "jobs": {
+        "fork": "Testi uuendust ohutult",
+        "backupNow": "Varunda enne muudatust",
+        "moveShop": "Koli teise piirkonda",
+        "cve": "Paika rünnakutes kasutatud CVE",
+        "results": {
+          "fork": "Uuendus testitud koopial. shop hoidlat ei puudutatud.",
+          "backupNow": "Üles laaditi ainult muutunud osad, krüptitult. Hetktõmmis loeti tagasi ja kontrolliti.",
+          "moveShop": "shop hoidla töötab asukohas {targetCity} pärast üht pääsuvõtit ja 20,5 s seisakut.",
+          "cve": "Parandus testiti koopial, seejärel parandati shop hoidla pärast üht pääsuvõtit."
+        }
+      }
     },
     "stage": {
       "prompt": "Millised hoidlad töötavad serveris eu-1?",

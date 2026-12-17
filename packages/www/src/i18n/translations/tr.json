@@ -2662,7 +2662,7 @@
           "line": "Adil kullanım: her ağ için {{hours}} saatte bir {{n}} yeni Ücretsiz Lisans",
           "tip": "Bir ağ, tek bir IPv4 adresi veya tek bir IPv6 /64 bloğudur. Yenilemeler sayılmaz; Ücretsiz Lisans sınırsız yenilenir."
         },
-        "allPlansInclude": "Her plan şifreli depoları, çalışan sistemlerin anlık kopyalarını ve anlık görüntülerden geri yüklemeyi içerir.",
+        "allPlansInclude": "Her plan şifreli depoları, çalışan sistemlerin saniyeler içinde kopyalarını ve önceki noktalardan geri yüklemeyi içerir.",
         "qualify": {
           "body": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) için {{price}}: aynı anda {{machines}} etkin makine, {{users}} kullanıcı (eğitim ve açık kaynak projeleri için {{specialUsers}}), {{repositories}} depo, ayda {{setups}} kurulum, Rediacc tarafından barındırılan {{storage}} yedekleme depolaması; 12 ay, yenilenebilir.",
           "cta": "Uygunluğunuzu kontrol edin",
@@ -2775,7 +2775,7 @@
           },
           "ai": {
             "label": "Konsol için yapay zeka modelleri",
-            "tip": "Konsol içeren her planda kendi yapay zeka sağlayıcı anahtarınız. Business ve Enterprise, anahtar olmadan Rediacc'ın sağladığı modelleri de kullanabilir: krediler faturayla satın alınır, 1 kredi = {{usd}} USD, {{months}} ay geçerlidir, kullanılmayan kredi iade edilir; günlük ve sohbet başına üst sınırlar uygulanır."
+            "tip": "Konsol içeren her planda kendi yapay zeka sağlayıcı anahtarınız. Business ve Enterprise, anahtar olmadan Rediacc'ın sağladığı modelleri de kullanabilir: krediler faturayla satın alınır, {{credits}} kredi = {{usd}} USD, {{months}} ay geçerlidir, kullanılmayan kredi iade edilir; günlük ve sohbet başına üst sınırlar uygulanır."
           },
           "sla": {
             "label": "Çalışma süresi taahhüdü",
@@ -2874,56 +2874,57 @@
         "byoLine": "Kendi sunucularınızı, yedekleme depolamanızı, yapay zeka anahtarınızı, GPU'nuzu ve kimlik sağlayıcınızı kullanın: Rediacc bunları asla ölçmez ve ücretlendirmez.",
         "freeAccounts": "Kişi başına bir ücretsiz kuruluş ve şirket başına bir ücretsiz Professional. Bir depo, onu ilk lisanslayan kuruluşta kalır."
       },
+      "machinesBand": {
+        "heading": "Sahip olduğunuz makineler için değil, çalışan makineler için ödersiniz.",
+        "body": "Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da çalışan bir sunucunun lisansını yenilerken ve sonrasındaki {{hours}} saat boyunca sayılır. Bu anların arasında çalışan sunucular lisans tutmaz; böylece tek lisans zamanla birçok makineye yeter.",
+        "machine": "Makine {{n}}",
+        "license": "= 1 lisans",
+        "figureLabel": "Her biri farklı bir zamanda meşgul olan üç makine tek bir lisansı paylaşır.",
+        "link": "Makineler nasıl sayılır"
+      },
       "faq": {
         "heading": "Sıkça Sorulan Sorular",
         "items": [
           {
-            "answer": "Başlamak için denemeye gerek yok. Ücretsiz Lisans hesap gerektirmez, Ücretsiz plan ödeme bilgisi gerektirmez ve Professional, koşulları karşılayanlar için ücretsizdir. Bir Rediacc iş ortağı ayrıca 30 günlük bir Enterprise denemesi de sağlayabilir.",
-            "question": "Ücretsiz deneme var mı?"
-          },
-          {
-            "answer": "Ücretli planlar aylık ya da yıllık faturalanır; aylık faturalama yıllığa göre %15 daha pahalıdır. Yükseltme hemen geçerli olur ve faturalandırılır: fatura, kesildikten iki hafta sonra ödenmelidir; bir hafta daha ödenmezse plan ücretsiz seviyeye döner. Fiyatlara KDV dahil değildir; KDV fatura bilgilerine göre eklenir. Estonya dışında geçerli bir AB KDV numarası olan işletmeler KDV ödemez. Plan düşürmeleri bir sonraki fatura döneminin başında uygulanır; ceza ya da ek ücret yoktur. Enterprise, iş ortağı tarafından faturalandırılır.",
-            "question": "Faturalama nasıl işler?"
-          },
-          {
-            "answer": "İptal edilen ücretli plan, özelliklerini fatura döneminin sonuna kadar korur; ardından hesap Ücretsiz plana ya da uygunluğu sürdüğü sürece ücretsiz Professional planına geçer. Depolar bu süre boyunca çalışmaya devam eder. Rediacc tarafından barındırılan yedekler yeni kopya almaz; silinmeden önce 30 gün boyunca geri yüklenebilir ve indirilebilir kalır, bu süreçte hatırlatma e-postaları gönderilir. Yeni planın makine limitini aşan makineler, ücretli plan sona erdikten sonra 30 gün boyunca lisanslarını yenilemeye devam eder; bu da makineleri azaltmak veya yeniden ücretli bir plan seçmek için zaman tanır.",
-            "question": "İptal edersem ne olur?"
-          },
-          {
-            "answer": "Rediacc'ın kurulu olduğu her fiziksel veya sanal sunucu bir makine sayılır; üzerinde alınan anlık kopyalar ayrıca sayılmaz. Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da çalışan bir sunucunun lisansını yenilerken ve sonrasındaki 5 saat boyunca bir lisans tutar; böylece tek lisans zamanla birçok makineye yeter. Bu anların dışında çalışan sunucular lisans tutmaz ve her durumda çalışmaya devam eder. Professional 1 ile 5, Business 1 ile 39 arasında lisansla satılır; koşulları karşılarsanız ücretsiz olan Professional aynı anda 3, Ücretsiz plan ise 1 etkin makineye izin verir. Bir kümenin tüm düğümleri dahil 40 veya daha fazla makine çalıştırıyorsanız Enterprise gerekir; Enterprise iş ortaklarımız üzerinden satılır ve lisans sayısı sipariş sırasında belirlenir.",
+            "id": "machines",
+            "answer": "Çalıştırdığınız her sunucu değil, yalnızca Rediacc işi yapan makineler sayılır. Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da çalışan bir sunucunun lisansını yenilerken ve sonrasındaki 5 saat boyunca bir lisans tutar; bu anların arasında çalışan sunucular lisans tutmaz ve çalışmaya devam eder. Her fiziksel veya sanal makine bir kez sayılır, üzerinde alınan anlık kopyalar ayrıca sayılmaz ve bir kümenin her düğümü, ilk uygulama ve verileri üzerine yerleştirildiği andan itibaren tek başına çalışan bir makine gibi sayılır. Professional 1 ila 5 lisansla, Business 1 ila 39 lisansla satılır; koşulları karşılayanlar için ücretsiz olan Professional aynı anda 3 etkin makineye, Ücretsiz plan ise 1 makineye izin verir. Bir kümenin her düğümü dahil 40 veya daha fazla makine çalıştırmak Enterprise kapsamındadır ve iş ortaklarımız aracılığıyla satılır. Bir barındırma sağlayıcısı bir makineyi farklı bir donanıma taşırsa, makinenin lisansları 40 gün boyunca çalışmaya devam eder ve bir sonraki denetim bunları yeni makineye aktarır.",
             "question": "Makineler nasıl sayılır?"
           },
           {
-            "answer": "Bir kümedeki her makine, ilk uygulama ve verileri üzerine yerleştirildiği andan itibaren tek başına çalışan bir sunucu gibi bir lisans kullanır. Kümeyi kurmak hiç lisans kullanmaz. Kümeler self servis olarak satın alınmaz: Enterprise planı kapsamında iş ortaklarımız aracılığıyla satılır.",
-            "question": "Bir kümede makineler nasıl sayılır?"
+            "id": "byo",
+            "answer": "Bir plan, Rediacc'ın barındırdığı ve sağladığı şeylerin karşılığıdır: ücretli planlarda erişilebilirlik taahhüdüyle birlikte hesap portalı ve API; Rediacc tarafından barındırılan konsol ve onun yapay zeka kredileri; Rediacc tarafından barındırılan yedekleme depolaması; makinelerinizin kullandığı lisanslar ve bunlarla gelen limitler; ve destek. Kendi getirdikleriniz hiçbir zaman ölçülmez ve ücretlendirilmez: sunucularınız, yedekleme depolamanız, yapay zeka anahtarınız, GPU'nuz ve kimlik sağlayıcınız.",
+            "question": "Kendi sunucularımı kullanıyorsam neden ödeyeyim?"
           },
           {
-            "answer": "Enterprise, ihtiyaca göre kurulur ve iş ortaklarımız aracılığıyla satılır. Koşullar pazarlığa açıktır, iş yükleri birden çok makinede çalışır ve özel sunucu alanı, özel bir kurtarma taahhüdü ve 7/24/365 destek içerir. Buna güvenlik incelemeleri ve düzenli tatbikatlar eklenir.",
-            "question": "Enterprise neleri içerir?"
+            "id": "start",
+            "answer": "Evet, hem de herhangi bir süre sınırı olmadan. Ücretsiz Lisans hesap gerektirmez, Ücretsiz plan ödeme bilgisi gerektirmez ve Professional, koşulları karşılayanlar için ücretsizdir. Bir Rediacc iş ortağı ayrıca 30 günlük bir Enterprise lisansı da sağlayabilir.",
+            "question": "Ödeme yapmadan başlayabilir miyim?"
           },
           {
-            "question": "Ücretsiz Professional ile Startup programı arasındaki fark nedir?",
-            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Uygunluk için hesabınızdan başvurulur, Rediacc 24 saat içinde yanıt verir ve plan her 12 ayda bir yenilenir. Bazı başvurular sınırlı kapasiteyle başlar; bu kapasite 14 gün içinde planın tamamına yükselir. Planın kendi limitleri vardır: aynı anda 3 etkin makine, 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, ayda 500 kurulum ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Startup programı ise 5 yaşından genç ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tüm limitleriyle birlikte 24 ay boyunca %50 indirim, ardından liste fiyatı. Her başvuruyu bir kişi inceler."
+            "id": "programmes",
+            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Uygunluk için hesabınızdan başvurulur, Rediacc 24 saat içinde yanıt verir ve plan her 12 ayda bir yenilenir. Planın kendi limitleri vardır: aynı anda 3 etkin makine, 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, ayda 500 sunucu kurulumu ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Startup programı, 5 yaşından küçük ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tam limitleriyle, 24 ay boyunca %50 indirim. Her başvuruyu bir kişi inceler. 24 ayın sonunda plan liste fiyatıyla devam eder; yeni fiyat ilk faturadan önce bildirilir ve plan o zamana kadar değiştirilebilir veya iptal edilebilir.",
+            "question": "Ücretsiz Professional ile Startup programı arasındaki fark nedir?"
           },
           {
-            "question": "Startup programının 24 ayı dolunca ne olur?",
-            "answer": "İndirim sona erer ve plan liste fiyatıyla devam eder. Değişiklik bildirimi, yeni fiyatla birlikte liste fiyatlı ilk faturadan önce gönderilir; plan o zamana kadar değiştirilebilir veya iptal edilebilir."
+            "id": "billing",
+            "answer": "Ücretli planlar aylık ya da yıllık faturalanır. Yıllık ödemede %{{percent}} tasarruf edersiniz. Yükseltme hemen geçerli olur ve faturalandırılır: fatura, kesildikten iki hafta sonra ödenmelidir; bir hafta daha ödenmezse plan ücretsiz seviyeye döner. Fiyatlara KDV dahil değildir; KDV fatura bilgilerine göre eklenir. Estonya dışında geçerli bir AB KDV numarası olan işletmeler KDV ödemez. Plan düşürmeleri bir sonraki fatura döneminin başında uygulanır; ceza veya ücret alınmaz. Enterprise, iş ortağı tarafından faturalandırılır.",
+            "question": "Faturalandırma nasıl işliyor?"
           },
           {
-            "question": "Rediacc internet bağlantısı olmadan çalışabilir mi?",
-            "answer": "Evet. Makinelerinizin kullandığı lisansları veren Rediacc hesap ve lisans sunucusu, internet bağlantısı olmadan tamamen kendi tesisinizde çalışabilir. Elle getirilen imzalı bir lisans dosyasıyla yenilenir. Bir yenileme Business planında en fazla 180 gün, Enterprise planında en fazla 365 gün geçerlidir; yani yıllık faturalamada yılda bir ya da iki kez yenilenir. Professional planında en fazla 120 gün geçerlidir."
+            "id": "cancel",
+            "answer": "İptal edilen ücretli plan, özelliklerini fatura döneminin sonuna kadar korur; ardından hesap Ücretsiz plana ya da uygunluğu sürdüğü sürece ücretsiz Professional planına geçer. Uygulamalarınız çalışmaya devam eder; Rediacc tarafından barındırılan yedekler ve makine yenilemeleri için kademeli kapanışa 30 gün tanınır.",
+            "linkLabel": "Ödemeyi bırakırsanız neler çalışmaya devam eder",
+            "question": "İptal edersem ne olur?"
           },
           {
-            "question": "Rediacc kendi sunucularımda çalışabilir mi?",
-            "answer": "Evet. Rediacc, btrfs (Linux'a yerleşik açık kaynaklı bir depolama sistemi) desteği olan herhangi bir Linux sunucusunda çalışır. Fiziksel sunucular, sanal makineler ve bulut sunucuları (AWS, Azure, GCP, Hetzner, OVH vb.) desteklenir."
+            "id": "enterprise",
+            "question": "Enterprise neleri içerir?",
+            "answer": "Enterprise, ihtiyaca göre kurulur ve iş ortaklarımız aracılığıyla satılır. Koşullar pazarlığa açıktır, iş yükleri birden çok makinede çalışır ve özel sunucu alanı, özel bir kurtarma taahhüdü ve 7/24/365 destek içerir. Buna güvenlik incelemeleri ve düzenli tatbikatlar eklenir."
           },
           {
-            "question": "Bir kişi veya şirket kaç ücretsiz hesaba sahip olabilir?",
-            "answer": "Kişi başına bir ücretsiz kuruluş ve şirket başına bir ücretsiz Professional. İş arkadaşları kendi kuruluşlarını açmak yerine şirketin kuruluşuna katılır; eğitim ve açık kaynak projeleri proje başına başvurur. Daha fazla kuruluş için ücretli bir plan gerekir."
-          },
-          {
-            "question": "Bir depo başka bir hesaba taşınabilir mi?",
-            "answer": "Bir depo, onu ilk lisanslayan kuruluşa aittir ve ücretsiz hesaplar arasında taşınamaz. Mevcut sahibi devri hesap portalında onayladığında ücretli bir hesap depoyu devralabilir."
+            "id": "servers",
+            "question": "Rediacc kendi sunucularımda, internet bağlantısı olmadan da çalışır mı?",
+            "answer": "Evet. Rediacc, btrfs (Linux'a yerleşik, açık kaynaklı bir depolama sistemi) desteği olan her Linux sunucusunda çalışır: fiziksel sunucular, sanal makineler ve bulut sunucuları (AWS, Azure, GCP, Hetzner, OVH vb.). Rediacc'ın hesap ve lisans sunucusu da internet bağlantısı olmadan kendi tesisinizde çalışabilir ve elle taşınan imzalı bir lisans dosyasıyla yenilenir; Lisans dosyası geçerliliği satırı, her planda bir yenilemenin ne kadar sürdüğünü gösterir."
           }
         ]
       },
@@ -2936,7 +2937,7 @@
         "heading": "Altyapıyı Koruma Zamanı"
       },
       "hero": {
-        "subtitle": "İki ücretsiz seçenek. Ücretli planlarda lisans başına aylık başlangıç fiyatı {{price}} (KDV hariç). Bir lisans, çalışan her sunucuyu değil, aynı anda etkin olan bir makineyi kapsar: bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da bir lisansı yenilerken ve sonrasındaki 5 saat boyunca sayılır.",
+        "subtitle": "Kullanıcı başına ya da çalıştırdığınız her sunucu için değil, aynı anda Rediacc işi yapan her makine için ödersiniz. İki ücretsiz seçenek; ücretli planlar aylık {{price}} fiyatından başlar.",
         "title": "Rediacc fiyatlandırması"
       },
       "meta": {
@@ -3093,8 +3094,29 @@
       },
       "trustSection": {
         "corporateGuarantee": "Rediacc işe yaramadıysa, geri göçüşte yardımcı oluruz.",
-        "heading": "Ödemeyi bırakırsanız ne olur",
-        "subtitle": "Ödemeyi bıraksanız da çalışan sisteminiz yarı yolda kalmaz. İşte çalışmaya devam edenler."
+        "points": [
+          {
+            "title": "Uygulamalarınız çalışmaya devam eder.",
+            "body": "Mevcut bir sunucuyu başlatmak ve çalıştırmak lisansın süre denetiminden geçmez; bu yüzden planın sona ermesi hiçbir şeyi kapatmaz."
+          },
+          {
+            "title": "Verileriniz sizin kalır.",
+            "body": "Plan ne olursa olsun kendi makinelerinizde kalır ve kendi anahtarlarınızla SSH üzerinden erişilebilir."
+          },
+          {
+            "title": "Yedekler {{days}} gün boyunca geri yüklenebilir kalır.",
+            "body": "Rediacc tarafından barındırılan yedekler yeni kopya almaz, ancak {{days}} gün boyunca geri yüklenebilir ve indirilebilir kalır; bu süreçte hatırlatma e-postaları gönderilir. Kendi depolamanızdaki yedekler bundan etkilenmez."
+          },
+          {
+            "title": "Yenilemeler {{days}} gün boyunca yumuşak geçişle sürer.",
+            "body": "Ücretsiz planın limitini aşan makineler, lisanslarını {{days}} gün boyunca yenilemeye devam eder; bu, sayılarını azaltmak ya da yeniden ücretli bir plan seçmek için zaman tanır."
+          }
+        ],
+        "footer": "Etkin bir plan yalnızca sunucu oluşturmak veya kopyalamak için gerekir.",
+        "resizeNote": "Bir sunucuyu yeniden boyutlandırmak veya genişletmek için geçerli bir depo lisansı gerekir; ücretli bir planda verilen lisans, plan sona erdikten sonra {{days}} gün boyunca geçerli kalır.",
+        "termsLink": "Planların nasıl sona erdiği, Koşullar'da",
+        "heading": "Ödemeyi bıraksanız da uygulamalarınız çalışmaya devam eder",
+        "subtitle": "Sona eren bir plan, hesabı Ücretsiz plana geçirir. Çalışan hiçbir şey kapatılmaz."
       },
       "ui": {
         "billingToggle": {
@@ -9688,7 +9710,7 @@
             "billing": {
               "content": [
                 "Ücretli Abonelikler Rediacc veya yetkili bir iş ortağı aracılığıyla düzenlenir ve faturalandırılır. Ücretli bir planın ücretsiz denemesi yoktur; Ücretsiz plan ödeme yapmadan kullanılabilir.",
-                "Ücretli Abonelikler aylık veya yıllık olarak peşin faturalandırılır. Yıllık faturalandırma, aylık fiyatın on iki (12) aylık tutarı üzerinden %15 indirimle sunulur. Bir Sipariş Formu veya iş ortağı teklifi aksini belirtmedikçe tüm ücretler ABD doları cinsindendir. Enterprise ücretleri Sipariş Formu'nda belirlenir.",
+                "Ücretli Abonelikler aylık veya yıllık olarak peşin faturalandırılır. Yıllık Abonelikler, fiyatlandırma sayfasında yayımlanan ve on iki (12) aylık ödemeden daha düşük olan yıllık fiyat üzerinden faturalandırılır. Bir Sipariş Formu veya iş ortağı teklifi aksini belirtmedikçe tüm ücretler ABD doları cinsindendir. Enterprise ücretleri Sipariş Formu'nda belirlenir.",
                 "Rediacc fiyatlarını otuz (30) gün önceden bildirerek değiştirebilir. Fiyat değişikliği, mevcut dönemde değil, bir sonraki faturalandırma döneminin başında yürürlüğe girer ve yürürlüğe girmeden önce iptal edebilirsiniz."
               ],
               "title": "7.1 Ücretler ve Faturalandırma"
@@ -12316,7 +12338,19 @@
     },
     "hero": {
       "line": "Rediacc, sahip olduğunuz sunucularda canlı sisteminizin tamamını saniyeler içinde kopyalar.",
-      "stageLabel": "Rediacc konsolu bir makineyle ilgili soruyu yanıtlıyor"
+      "stageLabel": "Rediacc konsolu bir makineyle ilgili soruyu yanıtlıyor",
+      "jobs": {
+        "fork": "Yükseltmeyi güvenle test et",
+        "backupNow": "Değişiklikten önce yedekle",
+        "moveShop": "Başka bir bölgeye taşı",
+        "cve": "İstismar edilen CVE'yi yamala",
+        "results": {
+          "fork": "Yükseltme kopyada test edildi. shop deposuna dokunulmadı.",
+          "backupNow": "Yalnızca değişen kısımlar şifreli olarak yüklendi. Anlık görüntü geri okunup doğrulandı.",
+          "moveShop": "shop deposu, tek passkey onayı ve 20,5 sn kesintiyle artık {targetCity} konumunda çalışıyor.",
+          "cve": "Düzeltme bir kopyada test edildi, ardından shop deposu tek passkey onayıyla düzeltildi."
+        }
+      }
     },
     "stage": {
       "prompt": "eu-1 üzerinde hangi depolar çalışıyor?",
