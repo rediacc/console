@@ -2505,7 +2505,9 @@
             "small": "11-49 人",
             "medium": "50-250 人",
             "large": "250 人以上"
-          }
+          },
+          "specialEducation": "教育或开源用途？Professional 免费。",
+          "specialNoncommercial": "非商业用途？Professional 免费。"
         },
         "size": {
           "legend": "你目前最大的应用连同数据库和文件有多大？",
@@ -2548,7 +2550,7 @@
         },
         "why": {
           "cheaper": "如果{{conditions}}，{{plan}} 就够用。",
-          "beyondFree": "你的数字超出了 Professional（符合条件可免费）的覆盖范围：1 台机器同时部署服务器、10 名用户、25 个仓库，每个应用 100 GB。",
+          "beyondFree": "你的数字超出了 Professional（符合条件可免费）的覆盖范围：1 台机器同时部署服务器、2 名用户（教育和开源项目为 10 名）、25 个仓库，每个应用 100 GB。",
           "headroom": "{{plan}} 可以覆盖以上全部。如果{{conditions}}，你就需要 {{next}}。",
           "and": "并且",
           "or": "或",
@@ -2571,10 +2573,10 @@
             "users": "需要访问的人超过 {{n}} 名",
             "repositories": "需要的仓库超过 {{n}} 个"
           },
-          "needMoreSolo": "需要更多？Professional 对个人免费：10 名用户、25 个仓库、100 GB。",
-          "needMoreOrg": "需要更多？Professional 对员工少于 50 人、营收加融资低于 500,000 美元的组织免费：10 名用户、25 个仓库、100 GB。",
-          "needMoreSpecial": "需要更多？Professional 对教育、开源和非商业用途免费：10 名用户、25 个仓库、100 GB。",
-          "freeProWouldNotFit": "免费 Professional 最多支持 10 个用户、25 个仓库、100 GB，以及一台同时部署服务器的机器，因此不适合这里的情况。"
+          "needMoreSolo": "需要更多？Professional 对个人免费：2 名用户、25 个仓库、100 GB。",
+          "needMoreOrg": "需要更多？Professional 对员工少于 50 人、营收加融资低于 500,000 美元的组织免费：2 名用户、25 个仓库、100 GB。",
+          "needMoreSpecial": "需要更多？Professional 对教育、开源和非商业用途免费：2 名用户（教育和开源项目为 10 名）、25 个仓库、100 GB。",
+          "freeProWouldNotFit": "免费 Professional 最多支持 2 名用户（教育和开源项目为 10 名）、25 个仓库、100 GB，以及一台同时部署服务器的机器，因此不适合这里的情况。"
         },
         "result": {
           "customEstimate": "按标价约每年 {{price}}",
@@ -2650,7 +2652,7 @@
         },
         "allPlansInclude": "所有方案都包含加密仓库、运行中系统的即时副本，以及从快照恢复。",
         "qualify": {
-          "body": "面向个人、教育、开源、非商业用途，以及员工少于 50 人、过去 12 个月收入与融资合计低于 500K 美元的组织（政府机构除外），价格 {{price}}：{{users}} 名用户、{{repositories}} 个仓库、每月 {{setups}} 次部署、{{storage}} Rediacc 托管的备份存储；有效期 12 个月，可续期。",
+          "body": "面向个人、教育、开源、非商业用途，以及员工少于 50 人、过去 12 个月收入与融资合计低于 500K 美元的组织（政府机构除外），价格 {{price}}：{{users}} 名用户（教育和开源项目为 {{specialUsers}} 名）、{{repositories}} 个仓库、每月 {{setups}} 次部署、{{storage}} Rediacc 托管的备份存储；有效期 12 个月，可续期。",
           "cta": "查看是否符合条件",
           "short": "符合条件可免费"
         },
@@ -2674,7 +2676,8 @@
             "access": "登录与访问",
             "console": "控制台与 AI",
             "service": "服务与许可",
-            "byo": "自备资源"
+            "byo": "自备资源",
+            "byoNote": "Rediacc 从不计量，也不收费"
           }
         },
         "rows": {
@@ -2754,8 +2757,8 @@
             "tip": "在浏览器中运行 rdc 命令和 AI 聊天，运行环境是 Rediacc 运营的容器。与免费网页账户相互独立。"
           },
           "agents": {
-            "label": "AI 代理（MCP）",
-            "tip": "让 AI 代理操作 Rediacc：所有方案都可使用本地 rdc mcp，Rediacc 托管的端点则跟随控制台方案。"
+            "label": "Rediacc 托管的 AI 代理（MCP）",
+            "tip": "让 AI 代理通过 Rediacc 托管的端点操作 Rediacc，计量方式与控制台相同。本地 rdc mcp 在所有方案中均可使用，无论是否有账户。"
           },
           "ai": {
             "label": "控制台 AI 模型",
@@ -2783,7 +2786,7 @@
           },
           "byoAiKey": {
             "label": "你的 AI 密钥",
-            "tip": "使用你自己的 Anthropic、OpenAI、Gemini、Mistral、DeepSeek、OpenRouter、AI 网关或 LiteLLM 密钥。Rediacc 永远看不到该密钥，也不对其使用收取任何费用。"
+            "tip": "使用你自己的 Anthropic、OpenAI、Gemini、Mistral、DeepSeek、OpenRouter、AI 网关或 LiteLLM 密钥。Rediacc 永远看不到该密钥，也不对其使用收取任何费用。没有账户时，该密钥仅可在本地 rdc CLI 和 MCP 中使用。"
           },
           "checkpoints": {
             "label": "检查点（rdc repo commit）",
@@ -2835,10 +2838,13 @@
           "unpaidGrace": "逾期未付 {{days}} 天后转为免费方案",
           "eligibilityEnds": "资格结束后转为免费方案",
           "restoreDays": "Rediacc 托管的备份可在 {{days}} 天内恢复",
-          "anyS3": "任意 S3 兼容存储桶，从不计量",
-          "keyLocal": "用于本地 rdc mcp 和 CLI",
-          "checkpointFreeLicense": "每个占用一个免费许可证（每台机器 {{perMachine}} 个）",
-          "checkpointSetup": "包含；每个占用一次服务器部署"
+          "anyS3": "任意 S3 兼容存储桶",
+          "keyLocal": "本地 rdc 和 MCP",
+          "checkpointFreeLicense": "每个一个免费许可证（每台机器 {{perMachine}} 个）",
+          "checkpointSetup": "每个一次服务器部署",
+          "freeProUsers": "{{n}}（教育和开源项目为 {{special}}）",
+          "everyPlan": "所有方案",
+          "keyEverywhere": "控制台、AI 代理、本地 rdc 和 MCP"
         },
         "bestForTip": "各方案最适合的用户。只要限制合适，任何人都可以选择任何方案。",
         "trustLine": {
@@ -2882,7 +2888,7 @@
           },
           {
             "question": "免费 Professional 和初创企业扶持计划有什么区别？",
-            "answer": "免费 Professional 完全免费，面向个人、教育、开源、非商业用途，以及员工少于 50 人、过去 12 个月收入与融资合计低于 500K 美元的组织（政府机构除外）。资格自行声明，立即生效，每 12 个月更新一次，并有专属限制：10 名用户、25 个仓库、每月 500 次部署和 25 GB Rediacc 托管的备份存储。初创企业扶持计划面向成立不满 5 年、融资不超过 5M 美元的公司：付费 Professional 或 Business 享 50% 折扣，并享有完整限制，为期 24 个月，之后按标价收费。每份申请都由专人审核。"
+            "answer": "免费 Professional 完全免费，面向个人、教育、开源、非商业用途，以及员工少于 50 人、过去 12 个月收入与融资合计低于 500K 美元的组织（政府机构除外）。资格自行声明，立即生效，每 12 个月更新一次，并有专属限制：2 名用户（教育和开源项目为 10 名）、25 个仓库、每月 500 次部署和 25 GB Rediacc 托管的备份存储。初创企业扶持计划面向成立不满 5 年、融资不超过 5M 美元的公司：付费 Professional 或 Business 享 50% 折扣，并享有完整限制，为期 24 个月，之后按标价收费。每份申请都由专人审核。"
           },
           {
             "question": "初创企业扶持计划的 24 个月结束后会怎样？",

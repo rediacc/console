@@ -2534,7 +2534,9 @@
             "small": "11 bis 49",
             "medium": "50 bis 250",
             "large": "Über 250"
-          }
+          },
+          "specialEducation": "Bildung oder Open Source? Professional ist kostenlos.",
+          "specialNoncommercial": "Nichtkommerzielle Nutzung? Professional ist kostenlos."
         },
         "size": {
           "legend": "Wie groß ist Ihre größte Anwendung heute, mit Datenbank und Dateien?",
@@ -2577,7 +2579,7 @@
         },
         "why": {
           "cheaper": "{{plan}} würde passen, wenn {{conditions}}.",
-          "beyondFree": "Ihre Werte gehen über das hinaus, was Professional abdeckt (kostenlos, wenn Sie die Voraussetzungen erfüllen): 1 Maschine, die gleichzeitig Server einrichtet, 10 Benutzer, 25 Repositories und 100 GB pro Anwendung.",
+          "beyondFree": "Ihre Werte gehen über das hinaus, was Professional abdeckt (kostenlos, wenn Sie die Voraussetzungen erfüllen): 1 Maschine, die gleichzeitig Server einrichtet, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories und 100 GB pro Anwendung.",
           "headroom": "{{plan}} deckt all das ab. {{next}} bräuchten Sie, wenn {{conditions}}.",
           "and": "und",
           "or": "oder",
@@ -2600,10 +2602,10 @@
             "users": "mehr als {{n}} Personen Zugriff brauchen",
             "repositories": "Sie mehr als {{n}} Repositories brauchen"
           },
-          "needMoreSolo": "Mehr nötig? Professional ist für Einzelpersonen kostenlos: 10 Benutzer, 25 Repositories, 100 GB.",
-          "needMoreOrg": "Mehr nötig? Professional ist kostenlos für Organisationen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung: 10 Benutzer, 25 Repositories, 100 GB.",
-          "needMoreSpecial": "Mehr nötig? Professional ist kostenlos für Bildung, Open Source und nichtkommerzielle Nutzung: 10 Benutzer, 25 Repositories, 100 GB.",
-          "freeProWouldNotFit": "Das kostenlose Professional umfasst bis zu 10 Benutzer, 25 Repositories, 100 GB und eine Maschine, die gleichzeitig Server einrichtet, und würde hier deshalb nicht ausreichen."
+          "needMoreSolo": "Mehr nötig? Professional ist für Einzelpersonen kostenlos: 2 Benutzer, 25 Repositories, 100 GB.",
+          "needMoreOrg": "Mehr nötig? Professional ist kostenlos für Organisationen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung: 2 Benutzer, 25 Repositories, 100 GB.",
+          "needMoreSpecial": "Mehr nötig? Professional ist kostenlos für Bildung, Open Source und nichtkommerzielle Nutzung: 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 100 GB.",
+          "freeProWouldNotFit": "Das kostenlose Professional umfasst bis zu 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 100 GB und eine Maschine, die gleichzeitig Server einrichtet, und würde hier deshalb nicht ausreichen."
         },
         "result": {
           "customEstimate": "Etwa {{price}} pro Jahr zum Listenpreis",
@@ -2679,7 +2681,7 @@
         },
         "allPlansInclude": "Jeder Tarif enthält verschlüsselte Repositories, Sofortkopien laufender Systeme und Wiederherstellungen aus Snapshots.",
         "qualify": {
-          "body": "{{price}} für Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden): {{users}} Benutzer, {{repositories}} Repositories, {{setups}} Setups pro Monat, {{storage}} von Rediacc gehosteter Backup-Speicher; 12 Monate, verlängerbar.",
+          "body": "{{price}} für Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden): {{users}} Benutzer ({{specialUsers}} für Bildungs- und Open-Source-Projekte), {{repositories}} Repositories, {{setups}} Setups pro Monat, {{storage}} von Rediacc gehosteter Backup-Speicher; 12 Monate, verlängerbar.",
           "cta": "Voraussetzungen prüfen",
           "short": "Kostenlos bei Berechtigung"
         },
@@ -2703,7 +2705,8 @@
             "access": "Anmeldung und Zugriff",
             "console": "Konsole und KI",
             "service": "Service und Lizenzierung",
-            "byo": "Eigene Ressourcen"
+            "byo": "Eigene Ressourcen",
+            "byoNote": "Wird von Rediacc nie gemessen oder berechnet"
           }
         },
         "rows": {
@@ -2783,8 +2786,8 @@
             "tip": "Führt rdc-Befehle und den KI-Chat im Browser aus, in einem Container, den Rediacc betreibt. Unabhängig vom kostenlosen Webkonto."
           },
           "agents": {
-            "label": "KI-Agenten (MCP)",
-            "tip": "Lässt KI-Agenten Rediacc bedienen: das lokale rdc mcp in jedem Tarif und ein von Rediacc gehosteter Endpunkt, der sich nach dem Konsolentarif richtet."
+            "label": "Von Rediacc gehostete KI-Agenten (MCP)",
+            "tip": "Lässt KI-Agenten Rediacc über einen von Rediacc gehosteten Endpunkt bedienen, abgerechnet wie die Konsole. Das lokale rdc mcp funktioniert in jedem Tarif, mit oder ohne Konto."
           },
           "ai": {
             "label": "KI-Modelle für die Konsole",
@@ -2812,7 +2815,7 @@
           },
           "byoAiKey": {
             "label": "Ihr KI-Schlüssel",
-            "tip": "Nutzen Sie Ihren eigenen Schlüssel von Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, einem KI-Gateway oder LiteLLM. Rediacc sieht den Schlüssel nie und berechnet nichts für seine Nutzung."
+            "tip": "Nutzen Sie Ihren eigenen Schlüssel von Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, einem KI-Gateway oder LiteLLM. Rediacc sieht den Schlüssel nie und berechnet nichts für seine Nutzung. Ohne Konto funktioniert der Schlüssel nur in der lokalen rdc CLI und im lokalen MCP."
           },
           "checkpoints": {
             "label": "Checkpoints (Befehl rdc repo commit)",
@@ -2864,10 +2867,13 @@
           "unpaidGrace": "Gratis-Tarif {{days}} Tage nach unbezahlter Fälligkeit",
           "eligibilityEnds": "Gratis-Tarif, wenn die Berechtigung endet",
           "restoreDays": "Von Rediacc gehostete Backups {{days}} Tage wiederherstellbar",
-          "anyS3": "Jeder S3-kompatible Bucket, nie abgerechnet",
-          "keyLocal": "Im lokalen rdc mcp und in der CLI",
-          "checkpointFreeLicense": "Jeder belegt eine Kostenlose Lizenz ({{perMachine}} pro Maschine)",
-          "checkpointSetup": "Inklusive; jeder belegt ein Server-Setup"
+          "anyS3": "Jeder S3-kompatible Bucket",
+          "keyLocal": "Lokales rdc und MCP",
+          "checkpointFreeLicense": "Je eine Kostenlose Lizenz ({{perMachine}} pro Maschine)",
+          "checkpointSetup": "Je ein Server-Setup",
+          "freeProUsers": "{{n}} ({{special}} für Bildungs- und Open-Source-Projekte)",
+          "everyPlan": "Jeder Tarif",
+          "keyEverywhere": "Konsole, KI-Agenten, lokales rdc und MCP"
         },
         "bestForTip": "Für wen sich welcher Tarif am besten eignet. Jeder kann jeden Tarif wählen, dessen Limits passen.",
         "trustLine": {
@@ -2911,7 +2917,7 @@
           },
           {
             "question": "Was ist der Unterschied zwischen dem kostenlosen Professional und dem Startup-Programm?",
-            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden). Die Berechtigung erklären Sie selbst, sie gilt sofort und wird alle 12 Monate erneuert; der Tarif hat eigene Limits: 10 Benutzer, 25 Repositories, 500 Setups pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit vollen Limits, für 24 Monate, danach Listenpreis. Jede Bewerbung wird von einem Menschen geprüft."
+            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden). Die Berechtigung erklären Sie selbst, sie gilt sofort und wird alle 12 Monate erneuert; der Tarif hat eigene Limits: 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 500 Setups pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit vollen Limits, für 24 Monate, danach Listenpreis. Jede Bewerbung wird von einem Menschen geprüft."
           },
           {
             "question": "Was passiert nach den 24 Monaten des Startup-Programms?",

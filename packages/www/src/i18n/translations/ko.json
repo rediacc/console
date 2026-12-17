@@ -2527,7 +2527,9 @@
             "small": "11~49명",
             "medium": "50~250명",
             "large": "250명 초과"
-          }
+          },
+          "specialEducation": "교육 또는 오픈 소스인가요? Professional은 무료예요.",
+          "specialNoncommercial": "비상업적 용도인가요? Professional은 무료예요."
         },
         "size": {
           "legend": "현재 가장 큰 애플리케이션은 데이터베이스와 파일을 포함해 어느 정도 크기인가요?",
@@ -2570,7 +2572,7 @@
         },
         "why": {
           "cheaper": "다음 조건이라면 {{plan}} 플랜으로 충분해요: {{conditions}}.",
-          "beyondFree": "입력한 수치가 자격 충족 시 무료인 Professional의 범위를 넘어요. Professional은 동시에 서버를 셋업하는 머신 1대, 사용자 10명, 리포지터리 25개, 애플리케이션당 100 GB까지예요.",
+          "beyondFree": "입력한 수치가 자격 충족 시 무료인 Professional의 범위를 넘어요. Professional은 동시에 서버를 셋업하는 머신 1대, 사용자 2명(교육 및 오픈 소스 프로젝트는 10명), 리포지터리 25개, 애플리케이션당 100 GB까지예요.",
           "headroom": "{{plan}} 플랜으로 모두 감당할 수 있어요. 다음과 같은 경우에는 {{next}} 플랜이 필요해요: {{conditions}}.",
           "and": "그리고",
           "or": "또는",
@@ -2593,10 +2595,10 @@
             "users": "접근이 필요한 인원이 {{n}}명을 넘는 경우",
             "repositories": "리포지터리가 {{n}}개보다 많이 필요한 경우"
           },
-          "needMoreSolo": "더 필요하신가요? 개인은 Professional을 무료로 쓸 수 있어요: 사용자 10명, 리포지터리 25개, 100 GB.",
-          "needMoreOrg": "더 필요하신가요? 직원 50명 미만이면서 매출과 투자금 합계가 USD 500,000 미만인 조직은 Professional을 무료로 쓸 수 있어요: 사용자 10명, 리포지터리 25개, 100 GB.",
-          "needMoreSpecial": "더 필요하신가요? 교육, 오픈소스, 비상업적 용도는 Professional을 무료로 쓸 수 있어요: 사용자 10명, 리포지터리 25개, 100 GB.",
-          "freeProWouldNotFit": "무료 Professional은 사용자 10명, 리포지터리 25개, 100 GB, 동시에 서버를 셋업하는 머신 한 대까지 지원하므로 여기에는 맞지 않아요."
+          "needMoreSolo": "더 필요하신가요? 개인은 Professional을 무료로 쓸 수 있어요: 사용자 2명, 리포지터리 25개, 100 GB.",
+          "needMoreOrg": "더 필요하신가요? 직원 50명 미만이면서 매출과 투자금 합계가 USD 500,000 미만인 조직은 Professional을 무료로 쓸 수 있어요: 사용자 2명, 리포지터리 25개, 100 GB.",
+          "needMoreSpecial": "더 필요하신가요? 교육, 오픈소스, 비상업적 용도는 Professional을 무료로 쓸 수 있어요: 사용자 2명(교육 및 오픈 소스 프로젝트는 10명), 리포지터리 25개, 100 GB.",
+          "freeProWouldNotFit": "무료 Professional은 사용자 2명(교육 및 오픈 소스 프로젝트는 10명), 리포지터리 25개, 100 GB, 동시에 서버를 셋업하는 머신 한 대까지 지원하므로 여기에는 맞지 않아요."
         },
         "result": {
           "customEstimate": "정가 기준 연 약 {{price}}",
@@ -2672,7 +2674,7 @@
         },
         "allPlansInclude": "모든 플랜에 암호화된 저장소, 실행 중인 시스템의 인스턴트 복사본, 스냅샷 복원이 포함돼요.",
         "qualify": {
-          "body": "개인, 교육, 오픈 소스, 비상업적 용도, 그리고 직원 50명 미만이면서 최근 12개월 매출과 투자 유치액이 USD 500K 미만인 조직(정부 기관 제외)은 {{price}}: 사용자 {{users}}명, 저장소 {{repositories}}개, 월 {{setups}}회 셋업, Rediacc 호스팅 백업 스토리지 {{storage}}. 12개월, 갱신 가능.",
+          "body": "개인, 교육, 오픈 소스, 비상업적 용도, 그리고 직원 50명 미만이면서 최근 12개월 매출과 투자 유치액이 USD 500K 미만인 조직(정부 기관 제외)은 {{price}}: 사용자 {{users}}명(교육 및 오픈 소스 프로젝트는 {{specialUsers}}명), 저장소 {{repositories}}개, 월 {{setups}}회 셋업, Rediacc 호스팅 백업 스토리지 {{storage}}. 12개월, 갱신 가능.",
           "cta": "자격 확인하기",
           "short": "자격 충족 시 무료"
         },
@@ -2696,7 +2698,8 @@
             "access": "로그인 및 접근",
             "console": "콘솔 및 AI",
             "service": "서비스 및 라이선스",
-            "byo": "직접 준비하는 항목"
+            "byo": "직접 준비하는 항목",
+            "byoNote": "Rediacc가 사용량을 측정하거나 요금을 청구하지 않아요"
           }
         },
         "rows": {
@@ -2776,8 +2779,8 @@
             "tip": "Rediacc가 운영하는 컨테이너에서 브라우저로 rdc 명령과 AI 채팅을 실행해요. 무료 웹 계정과는 별개예요."
           },
           "agents": {
-            "label": "AI 에이전트(MCP)",
-            "tip": "AI 에이전트가 Rediacc를 조작할 수 있게 해요. 로컬 rdc mcp는 모든 플랜에서 쓸 수 있고, Rediacc 호스팅 엔드포인트는 콘솔 플랜을 따라요."
+            "label": "Rediacc 호스팅 AI 에이전트(MCP)",
+            "tip": "Rediacc가 호스팅하는 엔드포인트를 통해 AI 에이전트가 Rediacc를 조작할 수 있게 해요. 사용량은 콘솔과 같은 방식으로 측정돼요. 로컬 rdc mcp는 계정 유무와 관계없이 모든 플랜에서 쓸 수 있어요."
           },
           "ai": {
             "label": "콘솔용 AI 모델",
@@ -2805,7 +2808,7 @@
           },
           "byoAiKey": {
             "label": "내 AI 키",
-            "tip": "Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, AI 게이트웨이 또는 LiteLLM의 내 키를 쓸 수 있어요. Rediacc는 키를 볼 수 없으며 사용 요금도 받지 않아요."
+            "tip": "Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, AI 게이트웨이 또는 LiteLLM의 내 키를 쓸 수 있어요. Rediacc는 키를 볼 수 없으며 사용 요금도 받지 않아요. 계정이 없으면 키는 로컬 rdc CLI와 MCP에서만 작동해요."
           },
           "checkpoints": {
             "label": "체크포인트(rdc repo commit)",
@@ -2857,10 +2860,13 @@
           "unpaidGrace": "납부 기한 경과 {{days}}일 후 무료 플랜",
           "eligibilityEnds": "자격 종료 시 무료 플랜",
           "restoreDays": "Rediacc 호스팅 백업 {{days}}일간 복원 가능",
-          "anyS3": "모든 S3 호환 버킷, 사용량 측정 없음",
-          "keyLocal": "로컬 rdc mcp와 CLI에서",
-          "checkpointFreeLicense": "체크포인트마다 무료 라이선스 하나 사용(머신당 {{perMachine}}개)",
-          "checkpointSetup": "포함, 체크포인트마다 서버 셋업 한 번 사용"
+          "anyS3": "모든 S3 호환 버킷",
+          "keyLocal": "로컬 rdc 및 MCP",
+          "checkpointFreeLicense": "체크포인트마다 무료 라이선스 하나(머신당 {{perMachine}}개)",
+          "checkpointSetup": "체크포인트마다 서버 셋업 한 번",
+          "freeProUsers": "{{n}}(교육 및 오픈 소스 프로젝트는 {{special}})",
+          "everyPlan": "모든 플랜",
+          "keyEverywhere": "콘솔, AI 에이전트, 로컬 rdc 및 MCP"
         },
         "bestForTip": "플랜별로 가장 잘 맞는 대상이에요. 한도만 맞으면 누구나 어떤 플랜이든 고를 수 있어요.",
         "trustLine": {
@@ -2904,7 +2910,7 @@
           },
           {
             "question": "무료 Professional과 스타트업 프로그램은 어떻게 다른가요?",
-            "answer": "무료 Professional은 비용이 전혀 들지 않아요. 개인, 교육, 오픈 소스, 비상업적 용도, 그리고 직원 50명 미만이면서 최근 12개월 매출과 투자 유치액이 USD 500K 미만인 조직(정부 기관 제외)이 대상이에요. 자격은 자체 신고 방식으로 즉시 적용되고 12개월마다 갱신하며, 이 플랜에는 별도 한도가 있어요: 사용자 10명, 저장소 25개, 월 500회 셋업, Rediacc 호스팅 백업 스토리지 25 GB. 스타트업 프로그램은 설립 5년 미만이고 투자 유치액이 USD 5M 이하인 회사가 대상이에요: 유료 Professional 또는 Business를 전체 한도 그대로 24개월 동안 50% 할인받고, 이후에는 정가로 이용해요. 모든 신청은 담당자가 직접 검토해요."
+            "answer": "무료 Professional은 비용이 전혀 들지 않아요. 개인, 교육, 오픈 소스, 비상업적 용도, 그리고 직원 50명 미만이면서 최근 12개월 매출과 투자 유치액이 USD 500K 미만인 조직(정부 기관 제외)이 대상이에요. 자격은 자체 신고 방식으로 즉시 적용되고 12개월마다 갱신하며, 이 플랜에는 별도 한도가 있어요: 사용자 2명(교육 및 오픈 소스 프로젝트는 10명), 저장소 25개, 월 500회 셋업, Rediacc 호스팅 백업 스토리지 25 GB. 스타트업 프로그램은 설립 5년 미만이고 투자 유치액이 USD 5M 이하인 회사가 대상이에요: 유료 Professional 또는 Business를 전체 한도 그대로 24개월 동안 50% 할인받고, 이후에는 정가로 이용해요. 모든 신청은 담당자가 직접 검토해요."
           },
           {
             "question": "스타트업 프로그램 24개월이 끝나면 어떻게 되나요?",

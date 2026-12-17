@@ -2516,7 +2516,9 @@
             "small": "11-49 kişi",
             "medium": "50-250 kişi",
             "large": "250'den fazla kişi"
-          }
+          },
+          "specialEducation": "Eğitim veya açık kaynak mı? Professional ücretsiz.",
+          "specialNoncommercial": "Ticari olmayan kullanım mı? Professional ücretsiz."
         },
         "size": {
           "legend": "Bugün en büyük uygulamanız, veritabanı ve dosyalarıyla birlikte ne büyüklükte?",
@@ -2559,7 +2561,7 @@
         },
         "why": {
           "cheaper": "{{plan}} şu koşulla yeterli olurdu: {{conditions}}.",
-          "beyondFree": "Rakamlarınız, koşulları karşılarsanız ücretsiz olan Professional planının kapsamını aşıyor: aynı anda sunucu kuran 1 makine, 10 kullanıcı, 25 depo ve uygulama başına 100 GB.",
+          "beyondFree": "Rakamlarınız, koşulları karşılarsanız ücretsiz olan Professional planının kapsamını aşıyor: aynı anda sunucu kuran 1 makine, 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo ve uygulama başına 100 GB.",
           "headroom": "{{plan}} bunların hepsini karşılar. Şu durumda {{next}} gerekir: {{conditions}}.",
           "and": "ve",
           "or": "veya",
@@ -2582,10 +2584,10 @@
             "users": "erişmesi gereken kişi sayısının {{n}} sınırını aşması",
             "repositories": "depo ihtiyacınızın {{n}} sınırını aşması"
           },
-          "needMoreSolo": "Daha fazlası mı gerekiyor? Professional bireyler için ücretsizdir: 10 kullanıcı, 25 depo, 100 GB.",
-          "needMoreOrg": "Daha fazlası mı gerekiyor? Professional, 50'den az çalışanı ve gelir artı finansman toplamı 500.000 USD'nin altında olan kuruluşlar için ücretsizdir: 10 kullanıcı, 25 depo, 100 GB.",
-          "needMoreSpecial": "Daha fazlası mı gerekiyor? Professional eğitim, açık kaynak ve ticari olmayan kullanım için ücretsizdir: 10 kullanıcı, 25 depo, 100 GB.",
-          "freeProWouldNotFit": "Ücretsiz Professional en fazla 10 kullanıcıyı, 25 depoyu, 100 GB alanı ve aynı anda sunucu kuran tek bir makineyi kapsar; bu yüzden burada yetmez."
+          "needMoreSolo": "Daha fazlası mı gerekiyor? Professional bireyler için ücretsizdir: 2 kullanıcı, 25 depo, 100 GB.",
+          "needMoreOrg": "Daha fazlası mı gerekiyor? Professional, 50'den az çalışanı ve gelir artı finansman toplamı 500.000 USD'nin altında olan kuruluşlar için ücretsizdir: 2 kullanıcı, 25 depo, 100 GB.",
+          "needMoreSpecial": "Daha fazlası mı gerekiyor? Professional eğitim, açık kaynak ve ticari olmayan kullanım için ücretsizdir: 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, 100 GB.",
+          "freeProWouldNotFit": "Ücretsiz Professional en fazla 2 kullanıcıyı (eğitim ve açık kaynak projeleri için 10), 25 depoyu, 100 GB alanı ve aynı anda sunucu kuran tek bir makineyi kapsar; bu yüzden burada yetmez."
         },
         "result": {
           "customEstimate": "Liste fiyatıyla yılda yaklaşık {{price}}",
@@ -2661,7 +2663,7 @@
         },
         "allPlansInclude": "Her plan şifreli depoları, çalışan sistemlerin anlık kopyalarını ve anlık görüntülerden geri yüklemeyi içerir.",
         "qualify": {
-          "body": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) için {{price}}: {{users}} kullanıcı, {{repositories}} depo, ayda {{setups}} kurulum, Rediacc tarafından barındırılan {{storage}} yedekleme depolaması; 12 ay, yenilenebilir.",
+          "body": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) için {{price}}: {{users}} kullanıcı (eğitim ve açık kaynak projeleri için {{specialUsers}}), {{repositories}} depo, ayda {{setups}} kurulum, Rediacc tarafından barındırılan {{storage}} yedekleme depolaması; 12 ay, yenilenebilir.",
           "cta": "Uygunluğunuzu kontrol edin",
           "short": "Koşullar karşılanırsa ücretsiz"
         },
@@ -2685,7 +2687,8 @@
             "access": "Oturum açma ve erişim",
             "console": "Konsol ve yapay zeka",
             "service": "Hizmet ve lisanslama",
-            "byo": "Kendi kaynaklarınız"
+            "byo": "Kendi kaynaklarınız",
+            "byoNote": "Rediacc hiçbir zaman ölçmez ve ücret almaz"
           }
         },
         "rows": {
@@ -2765,8 +2768,8 @@
             "tip": "rdc komutlarını ve yapay zeka sohbetini tarayıcıdan, Rediacc'ın işlettiği bir konteynerde çalıştırır. Ücretsiz web hesabından ayrıdır."
           },
           "agents": {
-            "label": "Yapay zeka ajanları (MCP)",
-            "tip": "Yapay zeka ajanlarının Rediacc'ı yönetmesini sağlar: her planda yerel rdc mcp, ayrıca konsol planını izleyen Rediacc tarafından barındırılan bir uç nokta."
+            "label": "Rediacc tarafından barındırılan yapay zeka ajanları (MCP)",
+            "tip": "Yapay zeka ajanlarının Rediacc'ı, Rediacc'ın barındırdığı bir uç nokta üzerinden yönetmesini sağlar; konsol gibi ölçülür. Yerel rdc mcp, hesapla veya hesapsız, her planda çalışır."
           },
           "ai": {
             "label": "Konsol için yapay zeka modelleri",
@@ -2794,7 +2797,7 @@
           },
           "byoAiKey": {
             "label": "Yapay zeka anahtarınız",
-            "tip": "Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, bir yapay zeka ağ geçidi veya LiteLLM'den aldığınız kendi anahtarınızı kullanın. Rediacc anahtarı asla görmez ve kullanımı için ücret almaz."
+            "tip": "Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, bir yapay zeka ağ geçidi veya LiteLLM'den aldığınız kendi anahtarınızı kullanın. Rediacc anahtarı asla görmez ve kullanımı için ücret almaz. Hesap olmadan anahtar yalnızca yerel rdc CLI ve MCP ile çalışır."
           },
           "checkpoints": {
             "label": "Kontrol noktaları (rdc repo commit)",
@@ -2846,10 +2849,13 @@
           "unpaidGrace": "Vade ödenmezse {{days}} gün sonra Ücretsiz plan",
           "eligibilityEnds": "Uygunluk sona erince Ücretsiz plan",
           "restoreDays": "Rediacc tarafından barındırılan yedekler {{days}} gün boyunca geri yüklenebilir",
-          "anyS3": "Herhangi bir S3 uyumlu bucket, hiç ölçülmez",
-          "keyLocal": "Yerel rdc mcp'de ve CLI'da",
-          "checkpointFreeLicense": "Her biri bir Ücretsiz Lisans kullanır (makine başına {{perMachine}})",
-          "checkpointSetup": "Dahil; her biri bir sunucu kurulumu kullanır"
+          "anyS3": "Herhangi bir S3 uyumlu bucket",
+          "keyLocal": "Yerel rdc ve MCP",
+          "checkpointFreeLicense": "Her biri için bir Ücretsiz Lisans (makine başına {{perMachine}})",
+          "checkpointSetup": "Her biri için bir sunucu kurulumu",
+          "freeProUsers": "{{n}} (eğitim ve açık kaynak projeleri için {{special}})",
+          "everyPlan": "Tüm planlar",
+          "keyEverywhere": "Konsol, yapay zeka ajanları, yerel rdc ve MCP"
         },
         "bestForTip": "Her planın en uygun olduğu kullanıcılar. Limitleri yeten her planı herkes seçebilir.",
         "trustLine": {
@@ -2893,7 +2899,7 @@
           },
           {
             "question": "Ücretsiz Professional ile Startup programı arasındaki fark nedir?",
-            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Uygunluk beyan esasına dayanır, hemen etkinleşir ve her 12 ayda bir yenilenir. Planın kendi limitleri vardır: 10 kullanıcı, 25 depo, ayda 500 kurulum ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Startup programı ise 5 yaşından genç ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tüm limitleriyle birlikte 24 ay boyunca %50 indirim, ardından liste fiyatı. Her başvuruyu bir kişi inceler."
+            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Uygunluk beyan esasına dayanır, hemen etkinleşir ve her 12 ayda bir yenilenir. Planın kendi limitleri vardır: 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, ayda 500 kurulum ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Startup programı ise 5 yaşından genç ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tüm limitleriyle birlikte 24 ay boyunca %50 indirim, ardından liste fiyatı. Her başvuruyu bir kişi inceler."
           },
           {
             "question": "Startup programının 24 ayı dolunca ne olur?",

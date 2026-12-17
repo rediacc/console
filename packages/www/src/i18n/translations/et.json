@@ -2523,7 +2523,9 @@
             "small": "11 kuni 49",
             "medium": "50 kuni 250",
             "large": "Üle 250"
-          }
+          },
+          "specialEducation": "Haridus või avatud lähtekood? Professional on tasuta.",
+          "specialNoncommercial": "Mitteäriline kasutus? Professional on tasuta."
         },
         "size": {
           "legend": "Kui suur on täna sinu suurim rakendus koos andmebaasi ja failidega?",
@@ -2566,7 +2568,7 @@
         },
         "why": {
           "cheaper": "{{plan}} sobiks, kui {{conditions}}.",
-          "beyondFree": "Sinu näitajad ületavad seda, mida katab Professional (tingimustele vastajale tasuta): 1 korraga servereid seadistav masin, 10 kasutajat, 25 hoidlat ja 100 GB rakenduse kohta.",
+          "beyondFree": "Sinu näitajad ületavad seda, mida katab Professional (tingimustele vastajale tasuta): 1 korraga servereid seadistav masin, 2 kasutajat (haridus- ja avatud lähtekoodiga projektidele 10), 25 hoidlat ja 100 GB rakenduse kohta.",
           "headroom": "{{plan}} katab selle kõik. {{next}} oleks vaja, kui {{conditions}}.",
           "and": "ja",
           "or": "või",
@@ -2589,10 +2591,10 @@
             "users": "juurdepääsu vajab rohkem inimesi kui {{n}}",
             "repositories": "vajad rohkem hoidlaid kui {{n}}"
           },
-          "needMoreSolo": "Vajad rohkem? Professional on eraisikutele tasuta: 10 kasutajat, 25 hoidlat, 100 GB.",
-          "needMoreOrg": "Vajad rohkem? Professional on tasuta organisatsioonidele, kus on alla 50 töötaja ja käive koos rahastusega jääb alla 500 000 USD: 10 kasutajat, 25 hoidlat, 100 GB.",
-          "needMoreSpecial": "Vajad rohkem? Professional on tasuta haridusele, avatud lähtekoodile ja mitteäriliseks kasutuseks: 10 kasutajat, 25 hoidlat, 100 GB.",
-          "freeProWouldNotFit": "Tasuta Professional katab kuni 10 kasutajat, 25 hoidlat, 100 GB ja ühe masina, mis korraga servereid seadistab, seega siin sellest ei piisa."
+          "needMoreSolo": "Vajad rohkem? Professional on eraisikutele tasuta: 2 kasutajat, 25 hoidlat, 100 GB.",
+          "needMoreOrg": "Vajad rohkem? Professional on tasuta organisatsioonidele, kus on alla 50 töötaja ja käive koos rahastusega jääb alla 500 000 USD: 2 kasutajat, 25 hoidlat, 100 GB.",
+          "needMoreSpecial": "Vajad rohkem? Professional on tasuta haridusele, avatud lähtekoodile ja mitteäriliseks kasutuseks: 2 kasutajat (haridus- ja avatud lähtekoodiga projektidele 10), 25 hoidlat, 100 GB.",
+          "freeProWouldNotFit": "Tasuta Professional katab kuni 2 kasutajat (haridus- ja avatud lähtekoodiga projektidele 10), 25 hoidlat, 100 GB ja ühe masina, mis korraga servereid seadistab, seega siin sellest ei piisa."
         },
         "result": {
           "customEstimate": "Umbes {{price}} aastas hinnakirja hinnaga",
@@ -2668,7 +2670,7 @@
         },
         "allPlansInclude": "Igas paketis on krüpteeritud hoidlad, töötavate süsteemide kiirkoopiad ja taastamine hetktõmmistest.",
         "qualify": {
-          "body": "{{price}} eraisikutele, haridusele, avatud lähtekoodile, mitteäriliseks kasutuseks ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor): {{users}} kasutajat, {{repositories}} hoidlat, {{setups}} seadistust kuus, {{storage}} Rediacci majutatud varunduse salvestusruumi; 12 kuud, pikendatav.",
+          "body": "{{price}} eraisikutele, haridusele, avatud lähtekoodile, mitteäriliseks kasutuseks ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor): {{users}} kasutajat (haridus- ja avatud lähtekoodiga projektidele {{specialUsers}}), {{repositories}} hoidlat, {{setups}} seadistust kuus, {{storage}} Rediacci majutatud varunduse salvestusruumi; 12 kuud, pikendatav.",
           "cta": "Kontrolli, kas vastad tingimustele",
           "short": "Tingimustele vastajale tasuta"
         },
@@ -2692,7 +2694,8 @@
             "access": "Sisselogimine ja juurdepääs",
             "console": "Konsool ja AI",
             "service": "Teenus ja litsentsimine",
-            "byo": "Sinu enda ressursid"
+            "byo": "Sinu enda ressursid",
+            "byoNote": "Rediacc ei mõõda ega võta kunagi tasu"
           }
         },
         "rows": {
@@ -2772,8 +2775,8 @@
             "tip": "Käivitab rdc käske ja AI-vestlust otse brauserist, Rediacci käitatavas konteineris. Eraldi tasuta veebikontost."
           },
           "agents": {
-            "label": "AI-agendid (MCP)",
-            "tip": "Laseb AI-agentidel Rediacci käitada: kohalik rdc mcp igas paketis ja Rediacci majutatud lõpp-punkt, mis järgib konsooli paketti."
+            "label": "Rediacci majutatud AI-agendid (MCP)",
+            "tip": "Laseb AI-agentidel Rediacci käitada Rediacci majutatud lõpp-punkti kaudu, mida mõõdetakse nagu konsooli. Kohalik rdc mcp töötab igas paketis, kontoga või ilma."
           },
           "ai": {
             "label": "Konsooli AI-mudelid",
@@ -2801,7 +2804,7 @@
           },
           "byoAiKey": {
             "label": "Sinu AI-võti",
-            "tip": "Kasuta oma võtit, mille oled saanud teenusest Anthropic, OpenAI, Gemini, Mistral, DeepSeek või OpenRouter, AI-lüüsist või LiteLLM-ist. Rediacc ei näe võtit kunagi ega võta selle kasutamise eest tasu."
+            "tip": "Kasuta oma võtit, mille oled saanud teenusest Anthropic, OpenAI, Gemini, Mistral, DeepSeek või OpenRouter, AI-lüüsist või LiteLLM-ist. Rediacc ei näe võtit kunagi ega võta selle kasutamise eest tasu. Ilma kontota töötab võti ainult kohalikus rdc CLI-s ja MCP-s."
           },
           "checkpoints": {
             "label": "Kontrollpunktid (rdc repo commit)",
@@ -2853,10 +2856,13 @@
           "unpaidGrace": "Tasuta pakett {{days}} päeva pärast möödunud maksetähtaega",
           "eligibilityEnds": "Tasuta pakett, kui tingimused enam ei kehti",
           "restoreDays": "Rediacci majutatud varundused taastatavad {{days}} päeva jooksul",
-          "anyS3": "Mis tahes S3-ühilduv bucket, mahtu ei mõõdeta",
-          "keyLocal": "Kohalikus rdc mcp serveris ja CLI-s",
-          "checkpointFreeLicense": "Igaüks kasutab ühte tasuta litsentsi ({{perMachine}} masina kohta)",
-          "checkpointSetup": "Sisaldub; igaüks kasutab ühe serveri seadistuse"
+          "anyS3": "Mis tahes S3-ühilduv bucket",
+          "keyLocal": "Kohalik rdc ja MCP",
+          "checkpointFreeLicense": "Igaühele üks tasuta litsents ({{perMachine}} masina kohta)",
+          "checkpointSetup": "Igaühele üks serveri seadistus",
+          "freeProUsers": "{{n}} (haridus- ja avatud lähtekoodiga projektidele {{special}})",
+          "everyPlan": "Igas paketis",
+          "keyEverywhere": "Konsool, AI-agendid, kohalik rdc ja MCP"
         },
         "bestForTip": "Kellele iga pakett kõige paremini sobib. Igaüks võib valida mis tahes paketi, mille piirangud sobivad.",
         "trustLine": {
@@ -2900,7 +2906,7 @@
           },
           {
             "question": "Mis vahe on tasuta Professional paketil ja idufirmade programmil?",
-            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele, haridusele, avatud lähtekoodile, mitteärilisele kasutusele ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor). Vastavuse kinnitad ise, see aktiveerub kohe ja seda uuendatakse iga 12 kuu järel ning paketil on omad piirangud: 10 kasutajat, 25 hoidlat, 500 seadistust kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Idufirmade programm on alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustus tasulisest Professional või Business paketist koos täielike piirangutega 24 kuuks, seejärel kehtib hinnakirjajärgne hind. Iga taotluse vaatab läbi inimene."
+            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele, haridusele, avatud lähtekoodile, mitteärilisele kasutusele ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor). Vastavuse kinnitad ise, see aktiveerub kohe ja seda uuendatakse iga 12 kuu järel ning paketil on omad piirangud: 2 kasutajat (haridus- ja avatud lähtekoodiga projektidele 10), 25 hoidlat, 500 seadistust kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Idufirmade programm on alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustus tasulisest Professional või Business paketist koos täielike piirangutega 24 kuuks, seejärel kehtib hinnakirjajärgne hind. Iga taotluse vaatab läbi inimene."
           },
           {
             "question": "Mis juhtub pärast idufirmade programmi 24 kuu möödumist?",

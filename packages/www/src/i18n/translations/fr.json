@@ -2532,7 +2532,9 @@
             "small": "11 à 49",
             "medium": "50 à 250",
             "large": "Plus de 250"
-          }
+          },
+          "specialEducation": "Enseignement ou open source ? Professional est gratuit.",
+          "specialNoncommercial": "Usage non commercial ? Professional est gratuit."
         },
         "size": {
           "legend": "Quelle taille fait aujourd’hui votre plus grosse application, avec sa base de données et ses fichiers ?",
@@ -2575,7 +2577,7 @@
         },
         "why": {
           "cheaper": "{{plan}} conviendrait si {{conditions}}.",
-          "beyondFree": "Vos valeurs dépassent ce que couvre Professional, gratuit si vous êtes éligible : 1 machine mettant en place des serveurs simultanément, 10 utilisateurs, 25 dépôts et 100 GB par application.",
+          "beyondFree": "Vos valeurs dépassent ce que couvre Professional, gratuit si vous êtes éligible : 1 machine mettant en place des serveurs simultanément, 2 utilisateurs (10 pour les projets d'enseignement et open source), 25 dépôts et 100 GB par application.",
           "headroom": "{{plan}} couvre tout cela. Il vous faudrait {{next}} si {{conditions}}.",
           "and": "et",
           "or": "ou",
@@ -2598,10 +2600,10 @@
             "users": "plus de {{n}} personnes ont besoin d’un accès",
             "repositories": "il vous faut plus de {{n}} dépôts"
           },
-          "needMoreSolo": "Besoin de plus ? Professional est gratuit pour les particuliers : 10 utilisateurs, 25 dépôts, 100 GB.",
-          "needMoreOrg": "Besoin de plus ? Professional est gratuit pour les organisations de moins de 50 personnes et de moins de 500 000 USD de chiffre d’affaires et de financements : 10 utilisateurs, 25 dépôts, 100 GB.",
-          "needMoreSpecial": "Besoin de plus ? Professional est gratuit pour l’enseignement, l’open source et l’usage non commercial : 10 utilisateurs, 25 dépôts, 100 GB.",
-          "freeProWouldNotFit": "Professional gratuit couvre jusqu'à 10 utilisateurs, 25 dépôts, 100 GB et une machine qui configure des serveurs à la fois : il ne suffirait donc pas ici."
+          "needMoreSolo": "Besoin de plus ? Professional est gratuit pour les particuliers : 2 utilisateurs, 25 dépôts, 100 GB.",
+          "needMoreOrg": "Besoin de plus ? Professional est gratuit pour les organisations de moins de 50 personnes et de moins de 500 000 USD de chiffre d’affaires et de financements : 2 utilisateurs, 25 dépôts, 100 GB.",
+          "needMoreSpecial": "Besoin de plus ? Professional est gratuit pour l’enseignement, l’open source et l’usage non commercial : 2 utilisateurs (10 pour les projets d’enseignement et open source), 25 dépôts, 100 GB.",
+          "freeProWouldNotFit": "Professional gratuit couvre jusqu'à 2 utilisateurs (10 pour les projets d'enseignement et open source), 25 dépôts, 100 GB et une machine qui configure des serveurs à la fois : il ne suffirait donc pas ici."
         },
         "result": {
           "customEstimate": "Environ {{price}} par an au tarif catalogue",
@@ -2677,7 +2679,7 @@
         },
         "allPlansInclude": "Tous les forfaits incluent des dépôts chiffrés, des copies instantanées des systèmes en marche et la restauration depuis des instantanés.",
         "qualify": {
-          "body": "{{price}} pour les particuliers, l'enseignement, l'open source, les usages non commerciaux et les organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public) : {{users}} utilisateurs, {{repositories}} dépôts, {{setups}} mises en place par mois, {{storage}} de stockage de sauvegarde hébergé par Rediacc ; 12 mois, renouvelable.",
+          "body": "{{price}} pour les particuliers, l'enseignement, l'open source, les usages non commerciaux et les organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public) : {{users}} utilisateurs ({{specialUsers}} pour les projets d'enseignement et open source), {{repositories}} dépôts, {{setups}} mises en place par mois, {{storage}} de stockage de sauvegarde hébergé par Rediacc ; 12 mois, renouvelable.",
           "cta": "Vérifier mon éligibilité",
           "short": "Gratuit si éligible"
         },
@@ -2701,7 +2703,8 @@
             "access": "Connexion et accès",
             "console": "Console et IA",
             "service": "Service et licences",
-            "byo": "Vos propres ressources"
+            "byo": "Vos propres ressources",
+            "byoNote": "Jamais décompté ni facturé par Rediacc"
           }
         },
         "rows": {
@@ -2781,8 +2784,8 @@
             "tip": "Exécute les commandes rdc et le chat IA depuis le navigateur, dans un conteneur exploité par Rediacc. Distinct du compte web gratuit."
           },
           "agents": {
-            "label": "Agents IA (MCP)",
-            "tip": "Permet à des agents IA de piloter Rediacc : rdc mcp en local avec tous les forfaits, et un point de terminaison hébergé par Rediacc qui suit le forfait de la console."
+            "label": "Agents IA hébergés par Rediacc (MCP)",
+            "tip": "Permet à des agents IA de piloter Rediacc via un point de terminaison hébergé par Rediacc, décompté comme la console. rdc mcp en local fonctionne avec tous les forfaits, avec ou sans compte."
           },
           "ai": {
             "label": "Modèles d'IA pour la console",
@@ -2810,7 +2813,7 @@
           },
           "byoAiKey": {
             "label": "Votre clé d'IA",
-            "tip": "Utilisez votre propre clé Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, d'une passerelle d'IA ou de LiteLLM. Rediacc ne voit jamais la clé et ne facture rien pour son utilisation."
+            "tip": "Utilisez votre propre clé Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, d'une passerelle d'IA ou de LiteLLM. Rediacc ne voit jamais la clé et ne facture rien pour son utilisation. Sans compte, la clé fonctionne uniquement dans la CLI rdc et le MCP en local."
           },
           "checkpoints": {
             "label": "Points de contrôle (rdc repo commit)",
@@ -2862,10 +2865,13 @@
           "unpaidGrace": "Forfait Gratuit {{days}} jours après une échéance impayée",
           "eligibilityEnds": "Forfait Gratuit à la fin de l'éligibilité",
           "restoreDays": "Sauvegardes hébergées par Rediacc restaurables pendant {{days}} jours",
-          "anyS3": "Tout bucket compatible S3, jamais décompté",
-          "keyLocal": "Dans rdc mcp en local et la CLI",
-          "checkpointFreeLicense": "Chacun utilise une licence gratuite ({{perMachine}} par machine)",
-          "checkpointSetup": "Inclus ; chacun utilise une mise en place de serveur"
+          "anyS3": "Tout bucket compatible S3",
+          "keyLocal": "rdc et MCP en local",
+          "checkpointFreeLicense": "Une licence gratuite chacun ({{perMachine}} par machine)",
+          "checkpointSetup": "Une mise en place de serveur chacun",
+          "freeProUsers": "{{n}} ({{special}} pour les projets d'enseignement et open source)",
+          "everyPlan": "Tous les forfaits",
+          "keyEverywhere": "Console, agents IA, rdc et MCP en local"
         },
         "bestForTip": "À qui chaque forfait convient le mieux. Chacun peut choisir n'importe quel forfait dont les limites lui conviennent.",
         "trustLine": {
@@ -2909,7 +2915,7 @@
           },
           {
             "question": "Quelle différence entre Professional gratuit et le programme Start-up ?",
-            "answer": "Professional gratuit ne coûte rien. Il s'adresse aux particuliers, à l'enseignement, à l'open source, aux usages non commerciaux et aux organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public). L'éligibilité est déclarée par vous-même, active immédiatement et renouvelée tous les 12 mois, et le forfait a ses propres limites : 10 utilisateurs, 25 dépôts, 500 mises en place par mois et 25 GB de stockage de sauvegarde hébergé par Rediacc. Le programme Start-up s'adresse aux entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de réduction sur Professional ou Business payant, avec toutes leurs limites, pendant 24 mois, puis le prix catalogue. Chaque candidature est examinée par une personne."
+            "answer": "Professional gratuit ne coûte rien. Il s'adresse aux particuliers, à l'enseignement, à l'open source, aux usages non commerciaux et aux organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public). L'éligibilité est déclarée par vous-même, active immédiatement et renouvelée tous les 12 mois, et le forfait a ses propres limites : 2 utilisateurs (10 pour les projets d'enseignement et open source), 25 dépôts, 500 mises en place par mois et 25 GB de stockage de sauvegarde hébergé par Rediacc. Le programme Start-up s'adresse aux entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de réduction sur Professional ou Business payant, avec toutes leurs limites, pendant 24 mois, puis le prix catalogue. Chaque candidature est examinée par une personne."
           },
           {
             "question": "Que se passe-t-il après les 24 mois du programme Start-up ?",
