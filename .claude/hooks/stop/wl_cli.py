@@ -4488,6 +4488,7 @@ def _writers_now_survey_cli(argv):
     # The armed brief drafts belong to a recorded round: a dry run writes the survey and the UNSURE file and nothing else (review dd8ff8db.1).
     drafts = 0
     path.write_text(SV.render(model, armed_dir=str(armed_dir)), encoding="utf-8")
+    SV.write_facts(model, path, dry, now)
     unsure = _survey_unsure_rows(SV, model, rejudge=capped)
     unsure_path = _survey_unsure_path(survey)
     unsure_path.write_text(

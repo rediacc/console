@@ -34,6 +34,7 @@ NO CLI HERE. The verb `--writers-now-survey` (writer W4) calls `compile_survey`,
 from __future__ import annotations
 
 import dataclasses
+import datetime
 import hashlib
 import json
 import os
@@ -1954,6 +1955,66 @@ def _render_leverage(model: Model, add) -> None:
             % (target, sum(needs.values()), counts)
         )
     add("")
+
+
+FACTS_VERSION = 1
+
+
+def facts_path_for(survey) -> pathlib.Path:
+    """`<survey stem>.facts.json` beside the survey and its `.sigs` sidecar."""
+    p = pathlib.Path(survey)
+    return p.with_name(p.stem + ".facts.json")
+
+
+def _facts_cluster(c: Cluster) -> dict:
+    return {
+        "id": c.id,
+        "boxes": [{"plan": plan, "sig": sig} for plan, sig, _id in c.boxes],
+        "files": list(c.files),
+    }
+
+
+def facts_doc(model: Model, dry_run: bool, now=None) -> dict:
+    """The machine-readable facts of a compiled survey (the reader is `scripts/dev/brief_facts.py`): `totals` equal the markdown `## Totals`, `clusters.startable` are the clusters in `Model.free` and `clusters.held` the held ones, `leverage` the `## Proof leverage` rows and `small_pieces` the `## Small pieces` buckets as {plan, sig, why}."""
+    when = now or datetime.datetime.now(datetime.UTC)
+    pieces = small_pieces(model.rows)
+    return {
+        "version": FACTS_VERSION,
+        "dry_run": bool(dry_run),
+        "written_at": when.astimezone(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "state_sig": model.state_sig,
+        "totals": dict(model.totals),
+        "targets": [
+            {
+                "target": t,
+                "startable": v["startable"],
+                "state": v["state"],
+                "item": v.get("note", ""),
+            }
+            for t, v in model.targets.items()
+        ],
+        "clusters": {
+            "startable": [_facts_cluster(c) for c in model.clusters if c.id in model.free],
+            "held": [_facts_cluster(c) for c in model.held],
+        },
+        "leverage": [dataclasses.asdict(lv) for lv in model.leverage],
+        "small_pieces": {
+            letter: [
+                {"plan": item.plan, "sig": item.sig, "why": why} for item, why in pieces[letter]
+            ]
+            for letter, _title in SMALL_BUCKETS
+        },
+    }
+
+
+def write_facts(model: Model, survey, dry_run: bool, now=None) -> pathlib.Path:
+    """Write `facts_doc` beside `survey` (`facts_path_for`) and return the path."""
+    path = facts_path_for(survey)
+    path.write_text(
+        json.dumps(facts_doc(model, dry_run, now), sort_keys=True, indent=1) + "\n",
+        encoding="utf-8",
+    )
+    return path
 
 
 def _piece_label(item) -> str:

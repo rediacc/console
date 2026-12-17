@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import datetime
 import importlib
+import json
 import pathlib
+import re
 
 import pytest
 from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN
@@ -1467,3 +1469,46 @@ def test_a_free_single_command_hand_drill_is_a_small_piece_and_a_quoted_word_is_
     assert drills["B1"] == "on bench: `./rdc.sh --config eu-bench license renew`"
     assert drills["B2"].startswith("on hostinger: `bash ")
     assert "B6" not in drills
+
+
+# ---- the facts sidecar (operator-ordered brief and writers-now shared facts, step A) ----------
+
+
+def test_the_facts_sidecar_carries_the_survey_facts_and_the_dry_run_flag(root, tmp_path):
+
+    model = _compile(root)
+    survey = tmp_path / "survey.md"
+    survey.write_text(S.render(model), encoding="utf-8")
+    path = S.write_facts(model, survey, True, NOW)
+    assert path == tmp_path / "survey.facts.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    assert set(doc) == {
+        "version",
+        "dry_run",
+        "written_at",
+        "state_sig",
+        "totals",
+        "targets",
+        "clusters",
+        "leverage",
+        "small_pieces",
+    }
+    assert doc["version"] == 1
+    assert doc["dry_run"] is True
+    assert doc["written_at"] == "2026-12-04T06:00:00Z"
+    assert doc["state_sig"] == model.state_sig
+    assert set(doc["clusters"]) == {"startable", "held"}
+    assert all(set(t) == {"target", "startable", "state", "item"} for t in doc["targets"])
+    assert set(doc["small_pieces"]) == {k for k, _t in S.SMALL_BUCKETS}
+    text = survey.read_text(encoding="utf-8")
+    md = {
+        m.group(1): int(m.group(2))
+        for m in re.finditer(
+            r"^\| (\S+) \| (\d+) \|$", text.split("## Totals")[1].split("##")[0], re.MULTILINE
+        )
+    }
+    assert md.pop("total") == len(model.rows)
+    assert md == doc["totals"]
+    assert sum(doc["totals"].values()) == len(model.rows)
+    assert S.write_facts(model, survey, False, NOW) == path
+    assert json.loads(path.read_text())["dry_run"] is False
