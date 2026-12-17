@@ -7,6 +7,7 @@
  * produces, so createCluster stays provider-agnostic downstream.
  */
 
+import { userInfo } from 'node:os';
 import { dirname } from 'node:path';
 import { buildGroupEnv, OpsManager } from '@rediacc/provisioning';
 import { DEFAULTS } from '@rediacc/shared/config';
@@ -65,6 +66,21 @@ async function opsManagerFor(topology: KvmTopology, cephPool?: string): Promise<
 export function clusterCephPool(config: ClusterConfig): string | undefined {
   if (!config.pools.some((p) => p.role === 'ceph')) return undefined;
   return config.ceph?.pool ?? DEFAULTS.CEPH.POOL;
+}
+
+/**
+ * The account renet's cloud-init creates on a KVM VM and authorizes the host's key for (renet `opsconfig.VMUser`):
+ * SUDO_USER, then USER, then the OS account, else root. A cloud image does not accept root over SSH, so the
+ * machines materialized for a KVM cluster log in as this account.
+ */
+export function kvmVmUser(env: NodeJS.ProcessEnv = process.env): string {
+  const named = env.SUDO_USER || env.USER;
+  if (named) return named;
+  try {
+    return userInfo().username || DEFAULTS.CLOUD.SSH_USER;
+  } catch {
+    return DEFAULTS.CLOUD.SSH_USER;
+  }
 }
 
 /**

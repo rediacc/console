@@ -34,7 +34,7 @@ import { isKvmProvider, resolveProviderMapping } from '../tofu/provider-resolver
 import { distributeCephClientConfig, installCeph } from './cluster-ceph-install.js';
 import type { ControlDatastoreOptions } from './cluster-kube.js';
 import { installK8s, scaleK8sPool } from './cluster-kube.js';
-import { provisionKvmCluster, teardownKvmCluster } from './kvm-provisioner.js';
+import { kvmVmUser, provisionKvmCluster, teardownKvmCluster } from './kvm-provisioner.js';
 
 const TOFU_CLUSTER_DIR = join(getConfigDir(), 'tofu', 'clusters');
 
@@ -101,7 +101,7 @@ async function growPool(
     clusterName,
     provisioned.members
       .filter((m) => m.pool === pool.name && m.index > currentCount)
-      .map((m) => ({ pool: m.pool, index: m.index, ip: m.ip, user: DEFAULTS.CLOUD.SSH_USER }))
+      .map((m) => ({ pool: m.pool, index: m.index, ip: m.ip, user: kvmVmUser() }))
   );
 }
 
@@ -295,7 +295,9 @@ export async function createCluster(
 ): Promise<void> {
   const startTime = Date.now();
   const cluster = await getCluster(clusterName);
-  const sshUser = options.sshUser ?? DEFAULTS.CLOUD.SSH_USER;
+  // A KVM VM has the account renet created for the host's key (never root); a cloud one has the cloud default.
+  const sshUser =
+    options.sshUser ?? (isKvmProvider(cluster.provider) ? kvmVmUser() : DEFAULTS.CLOUD.SSH_USER);
 
   // Slots are claimed per machine at the first repo issuance, so a cluster whose node count exceeds the ceiling provisions fine and then fails one repo at a time, after the VMs exist. Ask before spending anything.
   await assertMachineSlotsAvailable({
