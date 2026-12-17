@@ -26,6 +26,7 @@ import {
   openConfigLabel,
 } from '@rediacc/shared/config-crypto';
 import {
+  deviceHalfSlotValue,
   type RemoteConfigAdapter,
   type RemoteConfigEntry,
   RemoteConfigExistsForTeamError,
@@ -156,21 +157,30 @@ export type PendingRemoteConfig = Omit<RemoteConfig, 'configId'> & {
 };
 
 /**
- * The half the keyring keeps. A handoff that carries a split names its device half in `device_half`
- * and the PRF half stays with the approve page; a payload without one still holds the whole slot
- * secret in `passkey_secret`. The keyring never receives a PRF half.
+ * The keyring value of an enrollment. A split handoff names its device half in `device_half`: the
+ * keyring keeps that half, tagged as a device half (deviceHalfSlotValue), and never `passkey_secret`,
+ * so the key opens only once a PRF half refreshed on the approve page joins it. An unsplit handoff
+ * carries no `device_half`, and the keyring keeps its whole slot secret, `passkey_secret`. An empty
+ * device half is refused before anything is stored.
  */
-export function deviceHalfOf(payload: DeviceCredentials & { device_half?: string }): string {
-  return payload.device_half ?? payload.passkey_secret;
+function keyringValueOf(payload: DeviceCredentials & { device_half?: string }): string {
+  if (payload.device_half === undefined) return payload.passkey_secret;
+  if (payload.device_half === '') {
+    throw new ValidationError(
+      t('commands.vault.enable.handoffUnreadable', { cmd: rdcCommand('vault enable') })
+    );
+  }
+  return deviceHalfSlotValue(payload.device_half);
 }
 
 export async function storeHandoffCredentials(
-  payload: DeviceCredentials,
+  payload: DeviceCredentials & { device_half?: string },
   configName: string
 ): Promise<PendingRemoteConfig> {
+  const keyringValue = keyringValueOf(payload);
   const { getSecureStorage } = await import('../utils/secure-storage.js');
   const secureStorage = getSecureStorage();
-  await secureStorage.set(payload.storageKeyId, deviceHalfOf(payload));
+  await secureStorage.set(payload.storageKeyId, keyringValue);
 
   const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
   await remoteTokenStorage.set(configName, {

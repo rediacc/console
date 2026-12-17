@@ -124,7 +124,7 @@ export function holdPrfHalf(
   windowMs: number,
   now: number = Date.now()
 ): void {
-  prfWindows.delete(storageKeyId);
+  clearPrfHalf(storageKeyId);
   if (!(windowMs > 0)) return;
   prfWindows.set(storageKeyId, {
     half: fromBase64(prfHalfBase64),
@@ -147,6 +147,41 @@ function heldPrfHalf(storageKeyId: string, now: number): Uint8Array | undefined 
     return undefined;
   }
   return held.half;
+}
+
+/** The keyring value of a split enrollment names its device half with this tag; an untagged value is a whole slot secret. */
+const DEVICE_HALF_TAG = 'device-half:v1:';
+
+/** The keyring value that stores a device half (base64) as a device half, never as a whole slot secret. */
+export function deviceHalfSlotValue(deviceHalfBase64: string): string {
+  return `${DEVICE_HALF_TAG}${deviceHalfBase64}`;
+}
+
+/**
+ * The slot secret a keyring value opens the config key with. A whole slot secret (unsplit enrollment)
+ * stands as it is. A device half is joined with the PRF half held for the current window, and with
+ * none held (never refreshed, or the window ended) the call fails closed: the device half alone is
+ * never a slot secret.
+ */
+function slotSecretOf(
+  value: string | null,
+  storageKeyId: string,
+  configName: string,
+  now: number
+): string | null {
+  if (value === null || !value.startsWith(DEVICE_HALF_TAG)) return value;
+  const prf = heldPrfHalf(storageKeyId, now);
+  if (!prf) throw new RemotePrfRequiredError(configName);
+  const device = fromBase64(value.slice(DEVICE_HALF_TAG.length));
+  const joined = new Uint8Array(device.byteLength + prf.byteLength);
+  joined.set(device, 0);
+  joined.set(prf, device.byteLength);
+  try {
+    return toBase64(joined);
+  } finally {
+    joined.fill(0);
+    device.fill(0);
+  }
 }
 
 /** A list entry with the display name of whoever pushed its current version (null when unknown). */
@@ -670,59 +705,36 @@ export class RemoteConfigAdapter {
   }
 
   /**
-   * Derive CEK from passkey_secret + server_secret. The process's own secure storage (the one
-   * `getSecureStorage()` hands out, the only one that reads synchronously) is read through the
-   * per-process cache of config-seal-key.ts, which the token file's seal shares, so one operation
-   * reads the slot secret once (D9). A secret that fails to open the CEK is read again once,
+   * Derive CEK from the slot secret + server_secret. The slot secret is the keyring value as it is
+   * for an unsplit enrollment, and for a split one its device half joined with the PRF half held for
+   * the window (slotSecretOf), failing closed with RemotePrfRequiredError when none is held, so every
+   * opening of a split enrollment's key needs a refreshed PRF half. The process's own secure storage
+   * (the one `getSecureStorage()` hands out, the only one that reads synchronously) is read through
+   * the per-process cache of config-seal-key.ts, which the token file's seal shares, so one operation
+   * reads the keyring value once (D9). A secret that fails to open the CEK is read again once,
    * uncached: another step of this process may have replaced it since it was cached (an absence is
    * never cached, so a missing secret needs no second read). An injected storage is read directly.
+   * Key material is never logged.
    */
   private async deriveCek(serverSecret: Uint8Array, lease: TokenLease) {
-    const unwrap = (secret: string | null) =>
-      unwrapDeviceCek(secret, serverSecret, lease.data?.wrappedCek, this.configName, () =>
-        this.enrolledHere()
+    const { storageKeyId } = this.remote;
+    const unwrap = (value: string | null) =>
+      unwrapDeviceCek(
+        slotSecretOf(value, storageKeyId, this.configName, Date.now()),
+        serverSecret,
+        lease.data?.wrappedCek,
+        this.configName,
+        () => this.enrolledHere()
       );
     if (!isProcessStorage(this.secureStorage)) {
-      return unwrap(await this.secureStorage.get(this.remote.storageKeyId));
+      return unwrap(await this.secureStorage.get(storageKeyId));
     }
     try {
-      return await unwrap(await readCachedSecret(this.remote.storageKeyId));
+      return await unwrap(await readCachedSecret(storageKeyId));
     } catch (error) {
       if (!(error instanceof RemoteStaleSlotError)) throw error;
       clearSealKeyCache();
-      return unwrap(await readCachedSecret(this.remote.storageKeyId));
-    }
-  }
-
-  /**
-   * Open the config key for a gated command: the slot secret is the device half (keyring) joined
-   * with the PRF half the approve page refreshed for the current window. Without a fresh PRF half
-   * (never refreshed, or the window ended) nothing is derived and the call fails closed; the device
-   * half alone never opens `gatedWrappedCek`. Key material is never logged.
-   */
-  async deriveGatedCek(
-    serverSecret: Uint8Array,
-    gatedWrappedCek: string | undefined,
-    now: number = Date.now()
-  ) {
-    const prf = heldPrfHalf(this.remote.storageKeyId, now);
-    if (!prf) throw new RemotePrfRequiredError(this.configName);
-    const device = await this.secureStorage.get(this.remote.storageKeyId);
-    if (!device) throw new RemotePrfRequiredError(this.configName);
-    const deviceBytes = fromBase64(device);
-    const joined = new Uint8Array(deviceBytes.byteLength + prf.byteLength);
-    joined.set(deviceBytes, 0);
-    joined.set(prf, deviceBytes.byteLength);
-    try {
-      return await unwrapDeviceCek(
-        toBase64(joined),
-        serverSecret,
-        gatedWrappedCek,
-        this.configName
-      );
-    } finally {
-      joined.fill(0);
-      deviceBytes.fill(0);
+      return unwrap(await readCachedSecret(storageKeyId));
     }
   }
 

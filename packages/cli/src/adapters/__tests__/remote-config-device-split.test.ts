@@ -1,26 +1,68 @@
 /**
- * Device credential split (D8): the keyring holds only the device half; a gated command opens the
- * config key only with a PRF half refreshed through the approve page and held for the window.
- * Crypto is real; storage is an in-memory stub.
+ * Device credential split (D8): the keyring holds only the device half, and every opening of the
+ * config key of a split enrollment joins it with a PRF half refreshed through the approve page and
+ * held for the window. The device half alone never opens the key. Crypto is real; the HTTP boundary,
+ * secure storage and the token file are in-memory stubs.
  */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { mockConfigServerFetch, keyring, tokenWrites } = vi.hoisted(() => ({
+  mockConfigServerFetch: vi.fn(),
+  keyring: new Map<string, string>(),
+  tokenWrites: [] as unknown[],
+}));
+
+vi.mock('../../services/config/config-server-client.js', () => ({
+  configServerFetch: mockConfigServerFetch,
+  ConfigServerError: class ConfigServerError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+      super(message);
+      this.name = 'ConfigServerError';
+      this.status = status;
+    }
+  },
+}));
+
+vi.mock('../../utils/secure-storage.js', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getSecureStorage: () => ({
+    get: (k: string) => Promise.resolve(keyring.get(k) ?? null),
+    getSync: (k: string) => keyring.get(k) ?? null,
+    set: (k: string, v: string) => Promise.resolve(void keyring.set(k, v)),
+    delete: (k: string) => Promise.resolve(void keyring.delete(k)),
+  }),
+}));
+
+vi.mock('../remote-token-storage.js', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  remoteTokenStorage: {
+    set: (_name: string, data: unknown) => Promise.resolve(void tokenWrites.push(data)),
+    recordEnrollment: () => Promise.resolve(),
+  },
+}));
+
+import * as configCrypto from '@rediacc/shared/config-crypto';
 import {
-  cekWrap,
-  deriveWrappingKey,
   exportAesKey,
   generateCek,
   generateServerSecret,
+  importAesKey,
   randomBytes,
   toBase64,
+  wrapCekForSlot,
 } from '@rediacc/shared/config-crypto';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { deviceHalfOf } from '../../commands/config-remote-enable.js';
+import { storeHandoffCredentials } from '../../commands/config-remote-enable.js';
 import type { RemoteConfig } from '../../types/index.js';
 import {
   clearPrfHalf,
+  deviceHalfSlotValue,
   holdPrfHalf,
   RemoteConfigAdapter,
   RemotePrfRequiredError,
+  RemoteStaleSlotError,
 } from '../remote-config-adapter.js';
+import type { RemoteTokenStorage } from '../remote-token-storage.js';
 
 const KEY_ID = 'key-split-1';
 const remote = {
@@ -30,7 +72,16 @@ const remote = {
   storageKeyId: KEY_ID,
 } as RemoteConfig;
 
-async function fixture() {
+function tokenStorage(wrappedCek: string) {
+  const data = { token: 'rct_1', wrappedCek };
+  return {
+    withLease: <T>(_name: string, fn: (lease: unknown) => Promise<T>) =>
+      fn({ data, token: data.token, sync: undefined, update: () => Promise.resolve() }),
+  } as unknown as RemoteTokenStorage;
+}
+
+/** A split enrollment: the slot secret is device || prf, and the server's wrappedCek is wrapped under it. */
+async function fixture(opts: { slot?: string; wrapSecret?: 'joined' | 'device' } = {}) {
   const device = randomBytes(32);
   const prf = randomBytes(32);
   const serverSecret = generateServerSecret();
@@ -38,56 +89,157 @@ async function fixture() {
   const joined = new Uint8Array(64);
   joined.set(device, 0);
   joined.set(prf, 32);
-  const gatedWrappedCek = await cekWrap(cek, await deriveWrappingKey(joined, serverSecret));
-  const store = new Map<string, string>([[KEY_ID, toBase64(device)]]);
+  const wrappedCek = await wrapCekForSlot(
+    cek,
+    opts.wrapSecret === 'device' ? device : joined,
+    serverSecret
+  );
+  const rawSdk = randomBytes(32);
+  await importAesKey(rawSdk);
+  mockConfigServerFetch.mockResolvedValue({
+    data: { server_secret: toBase64(serverSecret), sdk_derived: toBase64(rawSdk), sdkEpoch: 1 },
+  });
+  const store = new Map<string, string>([
+    [KEY_ID, opts.slot ?? deviceHalfSlotValue(toBase64(device))],
+  ]);
   const secureStorage = {
     get: async (k: string) => store.get(k) ?? null,
     set: async (k: string, v: string) => void store.set(k, v),
     delete: async (k: string) => void store.delete(k),
   };
-  const adapter = new RemoteConfigAdapter(remote, 'cfg', {} as never, secureStorage as never);
-  return { adapter, prf: toBase64(prf), serverSecret, cek, gatedWrappedCek };
+  const adapter = new RemoteConfigAdapter(
+    remote,
+    'cfg',
+    tokenStorage(wrappedCek),
+    secureStorage as never
+  );
+  return { adapter, device, prf: toBase64(prf), joined, cek };
+}
+
+async function sameKey(a: CryptoKey, b: CryptoKey): Promise<boolean> {
+  return toBase64(await exportAesKey(a)) === toBase64(await exportAesKey(b));
 }
 
 describe('device credential split', () => {
-  beforeEach(() => clearPrfHalf(KEY_ID));
-
-  it('stores only the device half at enrollment', () => {
-    expect(deviceHalfOf({ passkey_secret: 'full', device_half: 'dev' } as never)).toBe('dev');
-    expect(deviceHalfOf({ passkey_secret: 'full' } as never)).toBe('full');
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    mockConfigServerFetch.mockReset();
+    clearPrfHalf(KEY_ID);
+    keyring.clear();
+    tokenWrites.length = 0;
   });
 
-  it('the keyring half alone fails to derive for a gated command', async () => {
-    const f = await fixture();
+  it('enrollment writes only the tagged device half to the keyring, never passkey_secret', async () => {
+    const payload = {
+      passkey_secret: 'V0hPTEVTRUNSRVQ=',
+      device_half: 'REVWSUNF',
+      token: 't',
+      storageKeyId: KEY_ID,
+      wrappedCek: 'w',
+      storeId: 's',
+      apiUrl: 'https://x.invalid',
+    };
+    await storeHandoffCredentials(payload, 'cfg');
+    expect(keyring.get(KEY_ID)).toBe(deviceHalfSlotValue('REVWSUNF'));
+    expect([...keyring.values()].join('|')).not.toContain(payload.passkey_secret);
+  });
+
+  it('an unsplit enrollment keeps the whole slot secret, untagged', async () => {
+    await storeHandoffCredentials(
+      {
+        passkey_secret: 'V0hPTEVTRUNSRVQ=',
+        token: 't',
+        storageKeyId: KEY_ID,
+        wrappedCek: 'w',
+        storeId: 's',
+        apiUrl: 'https://x.invalid',
+      },
+      'cfg'
+    );
+    expect(keyring.get(KEY_ID)).toBe('V0hPTEVTRUNSRVQ=');
+  });
+
+  it('an empty device half is refused before anything is stored', async () => {
     await expect(
-      f.adapter.deriveGatedCek(f.serverSecret, f.gatedWrappedCek)
-    ).rejects.toBeInstanceOf(RemotePrfRequiredError);
+      storeHandoffCredentials(
+        {
+          passkey_secret: 'V0hPTEVTRUNSRVQ=',
+          device_half: '',
+          token: 't',
+          storageKeyId: KEY_ID,
+          wrappedCek: 'w',
+          storeId: 's',
+          apiUrl: 'https://x.invalid',
+        } as never,
+        'cfg'
+      )
+    ).rejects.toThrow();
+    expect(keyring.size).toBe(0);
   });
 
-  it('a fresh PRF half derives the gated key', async () => {
+  it('the keyring half alone fails closed before any unwrap', async () => {
     const f = await fixture();
-    holdPrfHalf(KEY_ID, f.prf, 60_000, 1_000);
-    const key = await f.adapter.deriveGatedCek(f.serverSecret, f.gatedWrappedCek, 2_000);
-    expect(toBase64(await exportAesKey(key))).toBe(toBase64(await exportAesKey(f.cek)));
+    const unwrap = vi.spyOn(configCrypto, 'cekUnwrap');
+    await expect(f.adapter.unwrapCek()).rejects.toBeInstanceOf(RemotePrfRequiredError);
+    expect(unwrap).not.toHaveBeenCalled();
+  });
+
+  it('a server wrap under the device half alone never opens the key', async () => {
+    const f = await fixture({ wrapSecret: 'device' });
+    await expect(f.adapter.unwrapCek()).rejects.toBeInstanceOf(RemotePrfRequiredError);
+    holdPrfHalf(KEY_ID, f.prf, 60_000);
+    await expect(f.adapter.unwrapCek()).rejects.toBeInstanceOf(RemoteStaleSlotError);
+  });
+
+  it('a fresh PRF half joined with the device half opens the key', async () => {
+    const f = await fixture();
+    holdPrfHalf(KEY_ID, f.prf, 60_000);
+    expect(await sameKey(await f.adapter.unwrapCek(), f.cek)).toBe(true);
   });
 
   it('an expired window fails closed and drops the held half', async () => {
     const f = await fixture();
-    holdPrfHalf(KEY_ID, f.prf, 60_000, 1_000);
-    await expect(
-      f.adapter.deriveGatedCek(f.serverSecret, f.gatedWrappedCek, 61_000)
-    ).rejects.toBeInstanceOf(RemotePrfRequiredError);
-    // Even a clock that goes back finds nothing held.
-    await expect(
-      f.adapter.deriveGatedCek(f.serverSecret, f.gatedWrappedCek, 2_000)
-    ).rejects.toBeInstanceOf(RemotePrfRequiredError);
+    const start = Date.now();
+    holdPrfHalf(KEY_ID, f.prf, 60_000, start - 120_000);
+    await expect(f.adapter.unwrapCek()).rejects.toBeInstanceOf(RemotePrfRequiredError);
+    // The expired half was dropped, so a second opening finds nothing held either.
+    await expect(f.adapter.unwrapCek()).rejects.toBeInstanceOf(RemotePrfRequiredError);
   });
 
-  it('a wrong PRF half does not derive', async () => {
+  it('a wrong PRF half reaches the unwrap and fails it', async () => {
     const f = await fixture();
-    holdPrfHalf(KEY_ID, toBase64(randomBytes(32)), 60_000, 1_000);
-    await expect(
-      f.adapter.deriveGatedCek(f.serverSecret, f.gatedWrappedCek, 2_000)
-    ).rejects.toThrow();
+    const unwrap = vi.spyOn(configCrypto, 'cekUnwrap');
+    holdPrfHalf(KEY_ID, toBase64(randomBytes(32)), 60_000);
+    await expect(f.adapter.unwrapCek()).rejects.toBeInstanceOf(RemoteStaleSlotError);
+    expect(unwrap).toHaveBeenCalled();
+  });
+
+  it('an unsplit slot still opens with its whole secret and no PRF half', async () => {
+    const whole = randomBytes(64);
+    const f = await fixture({ slot: toBase64(whole) });
+    // The fixture wrapped under its own joined secret; re-wrap under this whole secret.
+    const serverSecret = generateServerSecret();
+    mockConfigServerFetch.mockResolvedValue({
+      data: {
+        server_secret: toBase64(serverSecret),
+        sdk_derived: toBase64(randomBytes(32)),
+        sdkEpoch: 1,
+      },
+    });
+    const adapter = new RemoteConfigAdapter(
+      remote,
+      'cfg',
+      tokenStorage(await wrapCekForSlot(f.cek, whole, serverSecret)),
+      { get: async () => toBase64(whole), set: async () => {}, delete: async () => {} } as never
+    );
+    expect(await sameKey(await adapter.unwrapCek(), f.cek)).toBe(true);
+  });
+
+  it('a refreshed PRF half zeroes the one it replaces', async () => {
+    const fill = vi.spyOn(Uint8Array.prototype, 'fill');
+    holdPrfHalf(KEY_ID, toBase64(randomBytes(32)), 60_000);
+    fill.mockClear();
+    holdPrfHalf(KEY_ID, toBase64(randomBytes(32)), 60_000);
+    expect(fill.mock.calls.some((call) => call[0] === 0)).toBe(true);
   });
 });
