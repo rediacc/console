@@ -2854,7 +2854,6 @@
           "checkpointFreeLicense": "Her biri için bir Ücretsiz Lisans (makine başına {{perMachine}})",
           "checkpointSetup": "Her biri için bir sunucu kurulumu",
           "freeProUsers": "{{n}} (eğitim ve açık kaynak projeleri için {{special}})",
-          "everyPlan": "Tüm planlar",
           "keyEverywhere": "Konsol, yapay zeka ajanları, yerel rdc ve MCP"
         },
         "bestForTip": "Her planın en uygun olduğu kullanıcılar. Limitleri yeten her planı herkes seçebilir.",

@@ -2843,7 +2843,6 @@
           "checkpointFreeLicense": "每个一个免费许可证（每台机器 {{perMachine}} 个）",
           "checkpointSetup": "每个一次服务器部署",
           "freeProUsers": "{{n}}（教育和开源项目为 {{special}}）",
-          "everyPlan": "所有方案",
           "keyEverywhere": "控制台、AI 代理、本地 rdc 和 MCP"
         },
         "bestForTip": "各方案最适合的用户。只要限制合适，任何人都可以选择任何方案。",

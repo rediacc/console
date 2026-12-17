@@ -329,7 +329,7 @@ const DEFAULT_B: ColumnId = 'professional';
               const { label: text, tip, example, caption } = label(row);
               const run = band(row);
               return (
-                <tr data-row data-merge={run?.kind} class:list={[isMarkRow(row) && 'pt-row-mark']}>
+                <tr data-row data-merge={run ? 'tail' : undefined} class:list={[isMarkRow(row) && 'pt-row-mark']}>
                   <th scope="row">
                     <RowLabel label={text} tip={tip} id={`pt-fold-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
                   </th>

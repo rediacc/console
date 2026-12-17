@@ -2865,7 +2865,6 @@
           "checkpointFreeLicense": "체크포인트마다 무료 라이선스 하나(머신당 {{perMachine}}개)",
           "checkpointSetup": "체크포인트마다 서버 셋업 한 번",
           "freeProUsers": "{{n}}(교육 및 오픈 소스 프로젝트는 {{special}})",
-          "everyPlan": "모든 플랜",
           "keyEverywhere": "콘솔, AI 에이전트, 로컬 rdc 및 MCP"
         },
         "bestForTip": "플랜별로 가장 잘 맞는 대상이에요. 한도만 맞으면 누구나 어떤 플랜이든 고를 수 있어요.",

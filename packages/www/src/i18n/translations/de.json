@@ -2872,7 +2872,6 @@
           "checkpointFreeLicense": "Je eine Kostenlose Lizenz ({{perMachine}} pro Maschine)",
           "checkpointSetup": "Je ein Server-Setup",
           "freeProUsers": "{{n}} ({{special}} für Bildungs- und Open-Source-Projekte)",
-          "everyPlan": "Jeder Tarif",
           "keyEverywhere": "Konsole, KI-Agenten, lokales rdc und MCP"
         },
         "bestForTip": "Für wen sich welcher Tarif am besten eignet. Jeder kann jeden Tarif wählen, dessen Limits passen.",

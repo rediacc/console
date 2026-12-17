@@ -562,16 +562,17 @@ export interface MergeRun {
 const MIN_TAIL_RUN = 4;
 
 /**
- * Where a fold row's cells may be drawn as one band: the whole row when every column has the
- * same fact, or every column but the first (No account) when those agree. Anything else (a
- * staircase that steps up by plan) is null and keeps its own cells. The facts are plain data,
- * so equal JSON is equal meaning; each cell keeps its own words (Cell.text, data-v), the band
- * is only how they are drawn.
+ * Where a fold row's cells may be drawn as one band: every column but the first (No account)
+ * when those agree and No account differs. A row where every plan agrees (your servers, your
+ * GPU) is not merged: its marks read at a glance cell by cell, like any other row. Anything
+ * else (a staircase that steps up by plan) is null and keeps its own cells. The facts are plain
+ * data, so equal JSON is equal meaning; each cell keeps its own words (Cell.text, data-v), the
+ * band is only how they are drawn.
  */
 export function mergeRun(row: RowId, columns: readonly ColumnId[]): MergeRun | null {
   const facts = columns.map((col) => factFor(row, col));
   if (facts.length < 2) return null;
-  if (facts.every((fact) => sameFact(fact, facts[0]))) return { from: 0, span: facts.length };
+  if (facts.every((fact) => sameFact(fact, facts[0]))) return null;
   const tail = facts.slice(1);
   if (tail.length >= MIN_TAIL_RUN && tail.every((fact) => sameFact(fact, tail[0]))) {
     return { from: 1, span: tail.length };
@@ -824,17 +825,15 @@ export function renderCell(row: RowId, col: ColumnId, t: Translate, f: Formatter
   return { type: 'text', text, lines: cellLines };
 }
 
-/** How a merged run is drawn: the band's words, and a check when every cell is Included. */
+/** How a merged run is drawn: the run's one value, with a check when the cells are Included. */
 export interface MergeBand extends MergeRun {
-  kind: 'all' | 'tail';
   mark: boolean;
   label: string;
 }
 
 /**
- * The band of a fold row, or null. A run of Included marks across every plan reads
- * "Every plan" beside one check; any other run shows its one value. The band is drawn
- * aria-hidden: the cells under it keep their own words for screen readers.
+ * The band of a fold row, or null: the run's one value, drawn once across its columns. The
+ * band is aria-hidden: the cells under it keep their own words for screen readers.
  */
 export function mergeBand(
   row: RowId,
@@ -845,10 +844,7 @@ export function mergeBand(
   const run = mergeRun(row, columns);
   if (!run) return null;
   const cell = renderCell(row, columns[run.from], t, f);
-  const kind = run.from === 0 && run.span === columns.length ? 'all' : 'tail';
-  const mark = cell.type === 'yes';
-  const label = mark && kind === 'all' ? t(`${V}.everyPlan`) : cell.text;
-  return { ...run, kind, mark, label };
+  return { ...run, mark: cell.type === 'yes', label: cell.text };
 }
 
 /** The row labels and their hints: every row has one. Each key literal. */

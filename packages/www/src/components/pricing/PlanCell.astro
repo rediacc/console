@@ -30,14 +30,12 @@ const { cell, col, class: className, merge, band } = Astro.props;
 <td data-col={col} data-v={cell.text} class={className} data-merge={merge} style={band ? `--span: ${band.span}` : undefined}>
   {band && (
     <span class="pt-band" aria-hidden="true">
-      <span class="pt-band-pill">
-        {band.mark && (
-          <svg class="pt-mark pt-mark-yes" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        )}
-        <span class="pt-band-label">{band.label}</span>
-      </span>
+      {band.mark && (
+        <svg class="pt-mark pt-mark-yes" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      )}
+      <span class="pt-band-label">{band.label}</span>
     </span>
   )}
   <span class="pt-cell-value">

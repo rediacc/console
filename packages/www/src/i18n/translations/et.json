@@ -2861,7 +2861,6 @@
           "checkpointFreeLicense": "Igaühele üks tasuta litsents ({{perMachine}} masina kohta)",
           "checkpointSetup": "Igaühele üks serveri seadistus",
           "freeProUsers": "{{n}} (haridus- ja avatud lähtekoodiga projektidele {{special}})",
-          "everyPlan": "Igas paketis",
           "keyEverywhere": "Konsool, AI-agendid, kohalik rdc ja MCP"
         },
         "bestForTip": "Kellele iga pakett kõige paremini sobib. Igaüks võib valida mis tahes paketi, mille piirangud sobivad.",

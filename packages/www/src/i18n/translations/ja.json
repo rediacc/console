@@ -2863,7 +2863,6 @@
           "checkpointFreeLicense": "一つにつき無料ライセンス一件（マシンあたり{{perMachine}}件）",
           "checkpointSetup": "一つにつきサーバーセットアップ一回",
           "freeProUsers": "{{n}}（教育およびオープンソースプロジェクトは{{special}}）",
-          "everyPlan": "すべてのプラン",
           "keyEverywhere": "コンソール、AIエージェント、ローカルのrdcとMCP"
         },
         "bestForTip": "各プランが特に適している利用者です。上限が合えば、どなたでもどのプランでも選べます。",

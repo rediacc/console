@@ -2868,7 +2868,6 @@
           "checkpointFreeLicense": "Una licencia gratuita cada uno ({{perMachine}} por máquina)",
           "checkpointSetup": "Una configuración de servidor cada uno",
           "freeProUsers": "{{n}} ({{special}} para proyectos educativos y de código abierto)",
-          "everyPlan": "Todos los planes",
           "keyEverywhere": "Consola, agentes de IA, rdc y MCP locales"
         },
         "bestForTip": "A quién se adapta mejor cada plan. Cualquiera puede elegir el plan cuyos límites le encajen.",

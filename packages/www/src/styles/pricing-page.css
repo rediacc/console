@@ -1212,21 +1212,6 @@
 }
 
 @media (min-width: 48.0625rem) {
-  /* Every plan column keeps a vertical line, merged rows included, and the seams between Free,
-     If you qualify and Paid are stronger, so a band always shows which plans it spans.
-     --pt-col-line is the cell's own start border, which the band's width calc reads. */
-  .pt-fold-table [data-col] {
-    --pt-col-line: 1px;
-    border-inline-start: var(--pt-col-line) solid
-      color-mix(in srgb, var(--color-border) 55%, transparent);
-  }
-
-  .pt-fold-table .pt-paid-start,
-  .pt-fold-table [data-col].pt-paid-start {
-    --pt-col-line: 2px;
-    border-inline-start: var(--pt-col-line) solid var(--color-border);
-  }
-
   .pt-fold-table td[data-merge] {
     position: relative;
   }
@@ -1248,10 +1233,13 @@
     border-width: 0;
   }
 
-  /* The band is a translucent tinted bar from the run's first column line to the line after
-     its last column (equal fixed columns: span widths plus the borders in between, less the
-     first cell's own line). The column lines under it stay visible through the tint; its
-     outlined, rounded ends mark where the run starts and stops. */
+  /* No group seam inside a run: no line crosses the band's words. */
+  .pt-fold-table td[data-merge='part'] {
+    border-inline-start: 0;
+  }
+
+  /* The band is one outlined cell exactly as wide as the run's columns (equal fixed columns,
+     no borders inside the run), so the outline shows which plans share the value. */
   .pt-band {
     position: absolute;
     inset-block: var(--space-1);
@@ -1260,27 +1248,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: var(--space-2);
     box-sizing: border-box;
-    inline-size: calc((100% + var(--pt-col-line)) * var(--span) - var(--pt-col-line));
-    padding-inline: var(--space-2);
+    inline-size: calc(100% * var(--span));
+    padding-inline: var(--space-4);
     text-align: center;
     pointer-events: none;
-    background: color-mix(in srgb, var(--color-brand-primary) 7%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-brand-primary) 40%, transparent);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
-  }
-
-  /* The words sit on an opaque pill, so a column line under the centre never runs through
-     them. */
-  .pt-band-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    max-inline-size: 100%;
-    padding: 2px var(--space-3);
-    background: var(--color-bg-alt);
-    border: 1px solid color-mix(in srgb, var(--color-brand-primary) 25%, transparent);
-    border-radius: var(--radius-full);
   }
 
   .pt-band .pt-mark {
@@ -1289,14 +1264,7 @@
 }
 
 @media (min-width: 48.0625rem) and (forced-colors: active) {
-  .pt-fold-table [data-col],
-  .pt-fold-table .pt-paid-start,
-  .pt-fold-table [data-col].pt-paid-start {
-    border-inline-start-color: CanvasText;
-  }
-
-  .pt-band,
-  .pt-band-pill {
+  .pt-band {
     border-color: CanvasText;
   }
 }

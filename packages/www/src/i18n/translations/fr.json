@@ -2870,7 +2870,6 @@
           "checkpointFreeLicense": "Une licence gratuite chacun ({{perMachine}} par machine)",
           "checkpointSetup": "Une mise en place de serveur chacun",
           "freeProUsers": "{{n}} ({{special}} pour les projets d'enseignement et open source)",
-          "everyPlan": "Tous les forfaits",
           "keyEverywhere": "Console, agents IA, rdc et MCP en local"
         },
         "bestForTip": "À qui chaque forfait convient le mieux. Chacun peut choisir n'importe quel forfait dont les limites lui conviennent.",

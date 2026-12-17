@@ -87,7 +87,6 @@ const TEMPLATES: Record<string, string> = {
   anyS3: 'Any S3-compatible bucket',
   keyLocal: 'Local rdc and MCP',
   keyEverywhere: 'Console, AI agents, local rdc and MCP',
-  everyPlan: 'Every plan',
   'retention.latest': 'latest',
   'retention.daily': 'daily',
   'retention.weekly': 'weekly',
@@ -446,17 +445,10 @@ describe('merged runs in the fold', () => {
   const fullRows = ['byoServers', 'byoGpu'] as const;
   const tailRows = ['byoAiKey', 'byoBackup', 'checkpoints'] as const;
 
-  it('merges the whole row where every plan has the same fact', () => {
+  it('never merges a row where every plan has the same fact: each cell shows its own check', () => {
     for (const row of fullRows) {
-      expect(mergeRun(row, FOLD_COLUMNS), row).toEqual({ from: 0, span: 6 });
-      expect(mergeBand(row, FOLD_COLUMNS, t, en), row).toEqual({
-        from: 0,
-        span: 6,
-        kind: 'all',
-        mark: true,
-        label: 'Every plan',
-      });
-      // The cells under the band still read Included, one by one.
+      expect(mergeRun(row, FOLD_COLUMNS), row).toBeNull();
+      expect(mergeBand(row, FOLD_COLUMNS, t, en), row).toBeNull();
       for (const col of FOLD_COLUMNS) expect(words(row, col), col).toBe('Included');
     }
   });
@@ -465,7 +457,6 @@ describe('merged runs in the fold', () => {
     for (const row of tailRows) {
       expect(mergeRun(row, FOLD_COLUMNS), row).toEqual({ from: 1, span: 5 });
       const band = mergeBand(row, FOLD_COLUMNS, t, en);
-      expect(band?.kind, row).toBe('tail');
       expect(band?.mark, row).toBe(false);
       expect(band?.label, row).toBe(words(row, 'community'));
     }
@@ -489,12 +480,12 @@ describe('merged runs in the fold', () => {
     }
   });
 
-  it('merges exactly the five bring-your-own and checkpoint rows of the fold', () => {
+  it('merges exactly the three tail rows of the fold (own AI key, backup storage, checkpoints)', () => {
     const merged = Object.values(FOLD_SECTIONS)
       .flat()
       .filter((row) => mergeRun(row, FOLD_COLUMNS) !== null);
     expect([...merged].sort((a, b) => a.localeCompare(b))).toEqual(
-      [...fullRows, ...tailRows].sort((a, b) => a.localeCompare(b))
+      [...tailRows].sort((a, b) => a.localeCompare(b))
     );
   });
 

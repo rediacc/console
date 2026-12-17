@@ -1402,7 +1402,6 @@
           "checkpointFreeLicense": "One free license each ({{perMachine}} per machine)",
           "checkpointSetup": "One server setup each",
           "freeProUsers": "{{n}} ({{special}} for education and open-source projects)",
-          "everyPlan": "Every plan",
           "keyEverywhere": "Console, AI agents, local rdc and MCP"
         },
         "bestForTip": "Who each plan suits best. Anyone can choose any plan whose limits fit.",

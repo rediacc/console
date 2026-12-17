@@ -2,7 +2,7 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6575,
+    "keyCount": 6574,
     "sourceCommit": "a901a449eb63f0ec3616b61dcc6d5e34b3c311c5"
   },
   "hashes": {
@@ -1740,7 +1740,6 @@
     "pages.pricing.table.values.days": "96046adc",
     "pages.pricing.table.values.defaultDays": "94ce20b0",
     "pages.pricing.table.values.eligibilityEnds": "36c9a542",
-    "pages.pricing.table.values.everyPlan": "eaae867c",
     "pages.pricing.table.values.fairUse": "a0f209e5",
     "pages.pricing.table.values.freeMachines": "f759134a",
     "pages.pricing.table.values.freeProUsers": "d2354e87",
