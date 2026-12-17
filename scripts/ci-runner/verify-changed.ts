@@ -56,6 +56,7 @@ export type Step =
   | { kind: 'tsx'; label: string; tests: string[] }
   | { kind: 'typecheck'; label: string; config: string }
   | { kind: 'gate'; label: string; run: string }
+  | { kind: 'go'; label: string; cwd: string; pkgs: string[] }
   | { kind: 'style'; label: string; files: string[] }
   | { kind: 'ruff'; label: string; files: string[] };
 
@@ -346,7 +347,7 @@ const RENET_DIR = 'private/renet';
 /** A Go source, test or testdata file of the renet module (`go.mod` and `go.sum` are not matched). */
 const RENET_GO_RE = /^private\/renet\/.+\.go$/;
 
-/** The plan for a change set: vitest steps per package, one pytest step when a `.py` or an otherwise uncovered file changed, one step for the hook control scripts it reaches, one typecheck per touched project, one gate per reader of a changed or deleted config, the gates that name an uncovered file exactly (`exact`), one style step over the changed JS/TS files that exist. */
+/** The plan for a change set: vitest steps per package, one pytest step when a `.py` or an otherwise uncovered file changed, one step for the hook control scripts it reaches, one typecheck per touched project, one gate per reader of a changed or deleted config, the gates that name an uncovered file exactly (`exact`), one style step over the changed JS/TS files that exist, and one `go` step (an argv, never a shell string) over the renet packages of the changed or deleted Go files. */
 export function planSteps(
   changed: readonly string[],
   exists: (p: string) => boolean,
@@ -374,7 +375,7 @@ export function planSteps(
         covered = true;
       }
     // A renet Go file runs `go test` on its own package: nothing else maps it, so a renet-only unit read as NOTHING RAN.
-    if (RENET_GO_RE.test(file) && exists(file)) {
+    if (RENET_GO_RE.test(file)) {
       goDirs.add(
         path.posix.dirname(file.replace(/\/testdata\/.*$/, '/x')).slice(RENET_DIR.length + 1) || '.'
       );
@@ -433,9 +434,10 @@ export function planSteps(
   if (goDirs.size > 0) {
     const pkgs = [...goDirs].sort((a, b) => a.localeCompare(b)).map((d) => `./${d}`);
     steps.push({
-      kind: 'gate',
+      kind: 'go',
       label: `go test private/renet (${pkgs.join(' ')})`,
-      run: `cd ${RENET_DIR} && go test ${pkgs.join(' ')}`,
+      cwd: RENET_DIR,
+      pkgs,
     });
   }
   const lint = ruffFiles(changed);
@@ -1598,7 +1600,17 @@ async function execute(
   if (step.kind === 'tsx') return runTsxTests(step.tests, deadline, undefined, root);
   if (step.kind === 'ruff') return runRuff(step.files, deadline, root);
   let r: Bounded;
-  if (step.kind === 'gate') r = await runBounded('bash', ['-c', step.run], root, deadline);
+  if (step.kind === 'go') {
+    // An argv, so a directory name is never read by a shell. A package whose directory is gone (every file deleted) is left out; with none left, `go build ./...` checks that its importers still build.
+    const cwd = path.join(root, step.cwd);
+    const live = step.pkgs.filter((p) => fs.existsSync(path.join(cwd, p)));
+    r = await runBounded(
+      'go',
+      live.length > 0 ? ['test', '--', ...live] : ['build', './...'],
+      cwd,
+      deadline
+    );
+  } else if (step.kind === 'gate') r = await runBounded('bash', ['-c', step.run], root, deadline);
   else if (step.kind === 'vitest') {
     const cwd = path.join(root, step.cwd);
     const { required, args } = vitestPlan(step.args);
