@@ -679,7 +679,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22385 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 336 | 3 | 16 | 37668 |
-| `agent/plans/PLAN-route-selftests-through-controls-lib.md` | executing | 31 | 5 | 0 | 5818 |
+| `agent/plans/PLAN-route-selftests-through-controls-lib.md` | executing | 32 | 4 | 1 | 5994 |
 | `agent/plans/PLAN-run-animations.md` | approved | 232 | 2 | 33 | 53055 |
 | `agent/plans/PLAN-run-result-store.md` | approved | 92 | 0 | 7 | 21524 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
