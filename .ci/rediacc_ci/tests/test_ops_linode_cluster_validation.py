@@ -1,4 +1,4 @@
-"""`rediacc_ci.ops.linode_cluster_validation` against its bash twin `scripts/ops/linode-cluster-validation.sh`, with fake `curl` (the Linode API), `terraform`, `npx` and `rdc.sh` on the sealed PATH of `ops_cf_harness`. Nothing billable is reachable.
+"""`rediacc_ci.ops.linode_cluster_validation` against its bash twin `scripts/ops/linode-cluster-validation.sh`, with fake `curl` (the Linode API), `tofu`, `npx` and `rdc.sh` on the sealed PATH of `ops_cf_harness`. Nothing billable is reachable.
 
 Differentials compare stdout, stderr (ANSI stripped) and the exit code. A `test_delta_*` case pins one Rule T difference, asserting the bash behaviour first as the control.
 """
@@ -23,10 +23,10 @@ if typing.TYPE_CHECKING:
 SUBJECT = "scripts/ops/linode-cluster-validation.sh"
 MODULE = "rediacc_ci.ops.linode_cluster_validation"
 
-FAKE_TERRAFORM = """#!{py}
+FAKE_TOFU = """#!{py}
 import json, os, sys
 with open(os.environ["FAKE_LOG"], "a") as fh:
-    fh.write(json.dumps({{"tool": "terraform", "argv": sys.argv[1:]}}) + "\\n")
+    fh.write(json.dumps({{"tool": "tofu", "argv": sys.argv[1:]}}) + "\\n")
 if sys.argv[1:3] == ["state", "list"]:
     sys.stdout.write(os.environ.get("FAKE_TF_STATE", ""))
 sys.exit(0)
@@ -65,7 +65,7 @@ def routes(instances: dict | None = None, extra: tuple[dict, ...] = ()) -> list[
 def world(tmp_path: pathlib.Path) -> h.World:
     w = h.World(tmp_path)
     py = sys.executable
-    h.World._write_exec(w.bin / "terraform", FAKE_TERRAFORM.format(py=py))
+    h.World._write_exec(w.bin / "tofu", FAKE_TOFU.format(py=py))
     for tool in ("mktemp", "rm", "wc", "tr", "ls", "sort"):
         real = shutil.which(tool)
         if real and not (w.bin / tool).exists():
@@ -276,7 +276,7 @@ def test_delta_cluster_add_is_not_swallowed_unless_the_cluster_exists(world: h.W
 
 
 def test_delta_the_plan_tempdir_is_removed_on_failure(world: h.World) -> None:
-    (world.bin / "terraform").unlink()
+    (world.bin / "tofu").unlink()
     b, p, _, _ = _both(world, ["plan"])
     left_b = list((world.root / "tmp").iterdir())
     assert b[0] == 127
@@ -286,18 +286,18 @@ def test_delta_the_plan_tempdir_is_removed_on_failure(world: h.World) -> None:
     world.reset_log()
     p = world.port(MODULE, ["plan"], world.env(TMPDIR=str(world.root / "tmp")))
     assert p[0] == 127
-    assert "terraform: command not found" in p[2]
+    assert "tofu: command not found" in p[2]
     assert list((world.root / "tmp").iterdir()) == []
 
 
-def test_plan_generates_with_a_json_spec_and_runs_terraform(world: h.World) -> None:
+def test_plan_generates_with_a_json_spec_and_runs_tofu(world: h.World) -> None:
     p = world.port(MODULE, ["plan"], world.env(TMPDIR=str(world.root / "tmp"), CLUSTER_NAME="it's"))
     assert p[0] == 0, p[2]
     calls = world.calls()
     npx = next(c for c in calls if c["tool"] == "npx")
     assert npx["argv"][:2] == ["--no-install", "tsx"]
     assert npx["argv"][2].endswith("gen.mts")
-    assert [c["argv"][:1] for c in calls if c["tool"] == "terraform"] == [["init"], ["plan"]]
+    assert [c["argv"][:1] for c in calls if c["tool"] == "tofu"] == [["init"], ["plan"]]
 
 
 # ---------------------------------------------------------------- canary phase (PLAN-canary-on-clusters C5)
@@ -861,3 +861,12 @@ def test_crossdc_needs_its_source_and_marker_settings(crossdc_world: h.World) ->
     p, rdc = _crossdc(crossdc_world, ["crossdc", "--yes"], CROSSDC_MARKER_VALUE="")
     assert p[0] == 1
     assert rdc == []
+
+
+def test_plan_needs_the_tofu_binary_and_never_calls_terraform(world: h.World) -> None:
+    """With only `terraform` on PATH the plan fails 127 naming tofu, and terraform is never run."""
+    (world.bin / "tofu").rename(world.bin / "terraform")
+    p = world.port(MODULE, ["plan"], world.env(TMPDIR=str(world.root / "tmp")))
+    assert p[0] == 127
+    assert "tofu: command not found" in p[2]
+    assert not [c for c in world.calls() if c["tool"] == "terraform"]

@@ -6,7 +6,7 @@ Validates the Linode VLAN cluster path against REAL Linode infrastructure and pr
 
 Phases (default `preflight plan`):
   preflight    inspect orphaned tofu state and query the live Linode API; exit 2 when live billable instances or volumes match a campaign prefix (never auto-destroys)
-  plan         generate the cluster `main.tf.json` with the real CLI generator and run `terraform plan` (creates nothing)
+  plan         generate the cluster `main.tf.json` with the real CLI generator and run `tofu plan` (creates nothing)
   provision    [--yes] `rdc cluster create --declare-only` + `rdc cluster create`. BILLABLE
   verify       assert zero survivors in `tofu state list` and in the Linode API; exit 4 on any
   canary       [--yes] prove `rdc repo canary` splits real traffic on the cluster (PLAN-canary-on-clusters D5): a cluster data datastore and repo on the control node, a stable fixture brought up with `rdc repo up`, `rdc repo canary create --weight 30`, 200 Host-header requests against the control node's public IP (canary share within 30 plus or minus 10 percent), `rdc repo canary weight --weight 100` (200 of 200 on the canary), then `rdc repo canary remove`; exit 5 when a split misses its window. BILLABLE (runs on provisioned instances)
@@ -84,6 +84,27 @@ class PhaseError(Exception):
         self.message = message
 
 
+def _tofu_binary(home: pathlib.Path) -> str:
+    """The OpenTofu binary the repo pins, resolved the way `scripts/gates/check-tofu-schema.ts` does.
+
+    `REDIACC_TOFU` wins, then the rdc-managed pinned install under the XDG state dir (`rdc tools install tofu`), then `tofu` on PATH. The repo pins OpenTofu, so `terraform` is never invoked.
+    """
+    override = os.environ.get("REDIACC_TOFU")
+    if override:
+        return override
+    pin_file = paths.repo_root() / "packages/cli/src/services/tools/opentofu-pin.generated.ts"
+    try:
+        found = re.search(r"version:\s*'([^']+)'", pin_file.read_text(encoding="utf-8"))
+    except OSError:
+        found = None
+    if found:
+        state = os.environ.get("XDG_STATE_HOME") or str(home / ".local" / "state")
+        pinned = pathlib.Path(state) / "rediacc" / "tools" / "opentofu" / found.group(1) / "tofu"
+        if pinned.is_file():
+            return str(pinned)
+    return "tofu"
+
+
 class Validation:
     def __init__(self, yes: bool) -> None:
         self.yes = yes
@@ -97,6 +118,7 @@ class Validation:
         self.config_json = home / ".config" / "rediacc" / "rediacc.json"
         self.tofu_dir = home / ".config" / "rediacc" / "tofu" / "clusters" / self.cluster
         self.home = home
+        self.tofu = _tofu_binary(home)
         self.token = ""
         self.canary_repo = os.environ.get("CANARY_REPO") or "%s-canaryapp" % self.cluster
         self.canary_datastore = os.environ.get("CANARY_DATASTORE") or "%s-canaryds" % self.cluster
@@ -326,7 +348,7 @@ class Validation:
             )
 
     def phase_plan(self) -> None:
-        log("Dry-run: generating tf.json via the real generator + terraform plan (free)")
+        log("Dry-run: generating tf.json via the real generator + tofu plan (free)")
         self.require_token()
         work = pathlib.Path(tempfile.mkdtemp())
         try:
@@ -346,12 +368,8 @@ class Validation:
                 cwd=self.root,
                 what="tf.json generation",
             )
-            self._run(
-                ["terraform", "init", "-input=false"], cwd=work, what="terraform init", quiet=True
-            )
-            self._run(
-                ["terraform", "plan", "-input=false", "-no-color"], cwd=work, what="terraform plan"
-            )
+            self._run([self.tofu, "init", "-input=false"], cwd=work, what="tofu init", quiet=True)
+            self._run([self.tofu, "plan", "-input=false", "-no-color"], cwd=work, what="tofu plan")
             log("Plan complete (nothing created). Review the '+ N to add' summary above.")
         finally:
             shutil.rmtree(work, ignore_errors=True)
@@ -419,7 +437,7 @@ class Validation:
         survivors = 0
         if (self.tofu_dir / "terraform.tfstate").is_file():
             listed = subprocess.run(
-                ["terraform", "state", "list"],
+                [self.tofu, "state", "list"],
                 cwd=str(self.tofu_dir),
                 capture_output=True,
                 text=True,
