@@ -966,6 +966,28 @@ export async function runBounded(
   };
 }
 
+/** The command a `go` step spawns: program `go` and an argv, never a shell string, so a package directory name with shell metacharacters stays one argument. A package whose directory is gone (every file deleted) is left out; with none left, `go build ./...` checks that its importers still build. */
+export function goStepCommand(
+  step: { cwd: string; pkgs: readonly string[] },
+  root: string,
+  exists: (p: string) => boolean = fs.existsSync
+): { cmd: string; args: string[]; cwd: string } {
+  const cwd = path.join(root, step.cwd);
+  const live = step.pkgs.filter((p) => exists(path.join(cwd, p)));
+  return { cmd: 'go', args: live.length > 0 ? ['test', '--', ...live] : ['build', './...'], cwd };
+}
+
+/** Runs a `go` step bounded by the deadline, through `goStepCommand`. `env` is the test's seam for a stub `go` on PATH. */
+export function runGoStep(
+  step: { cwd: string; pkgs: readonly string[] },
+  root: string,
+  deadline: number,
+  env?: NodeJS.ProcessEnv
+): Promise<Bounded> {
+  const c = goStepCommand(step, root);
+  return runBounded(c.cmd, c.args, c.cwd, deadline, env);
+}
+
 /**
  * The pytest command, or undefined when no repo pytest exists: the repo's own uv-tools pytest (this tree's cache, else the main checkout's), with the repo's addopts kept (`--dist loadgroup`, which XDIST_GROUP needs) and `-n <workers>`.
  * There is no `python3 -m pytest` fallback: the system python has no pytest (`No module named pytest`, lease d778be9d-1423).
@@ -1600,17 +1622,8 @@ async function execute(
   if (step.kind === 'tsx') return runTsxTests(step.tests, deadline, undefined, root);
   if (step.kind === 'ruff') return runRuff(step.files, deadline, root);
   let r: Bounded;
-  if (step.kind === 'go') {
-    // An argv, so a directory name is never read by a shell. A package whose directory is gone (every file deleted) is left out; with none left, `go build ./...` checks that its importers still build.
-    const cwd = path.join(root, step.cwd);
-    const live = step.pkgs.filter((p) => fs.existsSync(path.join(cwd, p)));
-    r = await runBounded(
-      'go',
-      live.length > 0 ? ['test', '--', ...live] : ['build', './...'],
-      cwd,
-      deadline
-    );
-  } else if (step.kind === 'gate') r = await runBounded('bash', ['-c', step.run], root, deadline);
+  if (step.kind === 'go') r = await runGoStep(step, root, deadline);
+  else if (step.kind === 'gate') r = await runBounded('bash', ['-c', step.run], root, deadline);
   else if (step.kind === 'vitest') {
     const cwd = path.join(root, step.cwd);
     const { required, args } = vitestPlan(step.args);
