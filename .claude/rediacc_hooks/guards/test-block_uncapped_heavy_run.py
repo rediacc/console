@@ -158,6 +158,53 @@ ROWS: list[Any] = [
         "python3 /ROOT/.ci/rediacc_ci/dev/lease_weight.py --heavy . pytest -q",
         False,
     ),
+    # 2026-12-17 (PR-TASK 9f92c43e): the wrapper named through a shell variable was refused while the literal path passed.
+    (
+        "the wrapper under a $VAR root",
+        "L=/ROOT; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L npm run build",
+        False,
+    ),
+    (
+        "the wrapper under a ${VAR} root",
+        "L=/ROOT; python3 ${L}/.ci/rediacc_ci/dev/lease_weight.py --heavy ${L} npm run build",
+        False,
+    ),
+    (
+        "the wrapper under a quoted $VAR root after a cd",
+        'L=/ROOT; cd packages/cli && python3 "$L/.ci/rediacc_ci/dev/lease_weight.py" --heavy "$L" pytest -q',
+        False,
+    ),
+    (
+        "the wrapper under a root from a substitution",
+        "L=$(git rev-parse --show-toplevel); python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L npm run build",
+        False,
+    ),
+    (
+        "the wrapper under an inherited $VAR root",
+        "python3 $ROOTDIR/.ci/rediacc_ci/dev/lease_weight.py --heavy . npm run build",
+        False,
+    ),
+    (
+        "the relative wrapper with npm run build",
+        "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npm run build",
+        False,
+    ),
+    (
+        "a $VAR naming a planted wrapper outside the tree",
+        "L=/ROOT/packages/cli; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy . pytest -q",
+        True,
+    ),
+    (
+        "an unknown $VAR with a climbing tail",
+        "python3 $L/../x/.ci/rediacc_ci/dev/lease_weight.py --heavy . pytest -q",
+        True,
+    ),
+    ("an unrelated mention of lease_weight", "echo lease_weight.py; npm run build", True),
+    (
+        "a $VAR wrapper without --heavy",
+        "L=/ROOT; python3 $L/.ci/rediacc_ci/dev/lease_weight.py $L pytest -q",
+        True,
+    ),
     ("tsc --version", "npx tsc --version", False),
     ("vitest --help", "npx vitest --help", False),
     ("gen-docs", "npx tsx scripts/gen/gen-docs.ts --write", False),

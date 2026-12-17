@@ -4,7 +4,7 @@ WHY (2026-12-09, PR-TASK a43284ad). Agent shells run inside the terminal pane's 
 
 WHAT IS READ. Every command bash would run (`shellscan.every_run`: behind prefixes such as `timeout`, `env`, `nice`, `sudo`, inside `bash -c`, `eval` and a substitution, and the command `npx` or `npm exec` starts) is asked `lease_weight.heavy_reason`, the predicate the wrapper shares. A heavy run is refused when this shell is not already inside a capped `run-*.scope` (`lease_weight.in_capped_scope`, from `/proc/self/cgroup`) and the wrapper could cap it here (`lease_weight.cap_blocker` is None: systemd-run, a delegated memory controller, a user bus and a known MemTotal). Where no cap can be made (CI, a container, a host without a user manager) the guard allows, since the wrapper would run the command unscoped anyway.
 
-WHAT PASSES. Light commands (git, grep, the worklist and land tools, a short python script, `--version` and `--help` asks), `npm run ci` and `npm run ci:quick` (their package.json body wraps itself), `vm` and `vm:check`, and any command already handed to the wrapper: `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <command>` is a launcher (`shellscan.Launch`, #eab6bd3f), so the walk lists the command it starts (and every run nested in it) with "lease_weight_heavy" in its `via`, and a run the wrapper starts is the capped run itself. A launch without `--heavy` caps a lease root's run alone and is judged as typed (review 4361b4ef.1), and a `lease_weight.py` other than the tree's own wrapper file voids the exemption for the whole command (4361b4ef.2).
+WHAT PASSES. Light commands (git, grep, the worklist and land tools, a short python script, `--version` and `--help` asks), `npm run ci` and `npm run ci:quick` (their package.json body wraps itself), `vm` and `vm:check`, and any command already handed to the wrapper: `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <command>` is a launcher (`shellscan.Launch`, #eab6bd3f), so the walk lists the command it starts (and every run nested in it) with "lease_weight_heavy" in its `via`, and a run the wrapper starts is the capped run itself. A launch without `--heavy` caps a lease root's run alone and is judged as typed (review 4361b4ef.1), and a `lease_weight.py` other than the tree's own wrapper file voids the exemption for the whole command (4361b4ef.2). A wrapper path rooted in one shell variable (`$L/.ci/...`, `${L}/.ci/...`) is expanded when the command gives the variable a value, and read as the tree's root when the walk cannot know it (`_script_path`, PR-TASK 9f92c43e).
 
 THE PROBE IS NEVER READ FROM THE ENVIRONMENT (51ecdb82.1). The test suites judge the guard in a fake cgroup world: a directory holding `proc-self-cgroup`, a `sys-fs-cgroup` tree, and an `available` file when a cap can be made. They name it in the event's own top-level `rediacc_cap_probe` key, which the Claude Code harness writes and a Bash call cannot: the command reaches the event only inside `tool_input`, and a key there is ignored. An environment variable was the seam before, and any process environment that set it pointed the live guard at a world that allowed every heavy run.
 
@@ -14,6 +14,7 @@ THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`); `test-block_uncapped_heavy_run
 """
 
 import os
+import re
 import shlex
 import shutil
 
@@ -89,6 +90,31 @@ def _where(one, cwd):
     return os.path.join(cwd, one.cwd) if getattr(one, "cwd", None) else cwd
 
 
+# A wrapper script word whose root is one shell variable (`$L/.ci/...`, `${L}/.ci/...`), the shape a lease path kept in a variable takes (2026-12-17, PR-TASK 9f92c43e).
+_VAR_ROOTED = re.compile(r"^\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))/(.*)$")
+
+
+def _script_path(script, shell_vars):
+    """The wrapper script word as bash hands it over, or None when it names this tree's wrapper by a root the walk cannot read.
+
+    The walk keeps the script word as typed, so `$L/.ci/rediacc_ci/dev/lease_weight.py` was resolved as a literal `$L` directory and refused while the same path spelled out passed. A root variable the command itself gives a known value (`L=/x; ...`) is expanded and then judged like any path, so a variable naming a planted copy is still refused. One whose value the walk cannot know (a substitution, the session's environment) is read as the tree's root when the rest of the word is exactly WRAPPER: the walk's `--heavy` launch, the tracked-file test and nothing else stand behind it. Any other word with a `$` left in it is not trusted.
+    """
+    m = _VAR_ROOTED.match(script)
+    if not m:
+        return script if "$" not in script else ""
+    name, rest = m.group(1) or m.group(2), m.group(3)
+    value = shell_vars.get(name, (shellscan._INHERITED, None))[0]
+    if (
+        isinstance(value, str)
+        and shellscan._UNRESOLVED not in value
+        and value != shellscan._INHERITED
+    ):
+        if "$" in rest:
+            return ""
+        return os.path.join(value, rest)
+    return None if rest == WRAPPER else ""
+
+
 def _wrappers_trusted(runs, cwd):
     """True unless some run launches a `lease_weight.py` that is not its tree's own wrapper file.
 
@@ -103,7 +129,12 @@ def _wrappers_trusted(runs, cwd):
         script = one.name if shellscan._is_lease_weight(one.name) else one.argv[0]
         where = _where(one, cwd)
         own = os.path.join(_tree_root(where, where), WRAPPER)
-        if os.path.realpath(os.path.join(where, script)) != os.path.realpath(own):
+        path = _script_path(script, getattr(one, "vars", None) or {})
+        if path == "":
+            return False
+        if path is not None and os.path.realpath(os.path.join(where, path)) != os.path.realpath(
+            own
+        ):
             return False
         try:
             if not shellscan._tracked_unchanged(own):
