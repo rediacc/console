@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: tr
-sourceHash: "f148c0aa78b2e628"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96f1e002bef721a3"
+sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 ---
 
 # Abonelik ve Lisanslama
@@ -17,7 +17,7 @@ Lisanslama, bir aboneliğin kaç makineyi kapsadığına ve bir deponun oluştur
 
 ## İki tür limit
 
-- **Kayan lisanslar** makineleri sayar. Her makine kullanımdayken bir yuva tutar. Bkz. [Makine yuvaları ve kümeler](/en/docs/subscription-licensing-slots).
+- **Kayan lisanslar** aynı anda etkin olan makineleri sayar. Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da bir lisansı yenilerken ve sonrasındaki 5 saat boyunca bir yuva tutar. Bkz. [Makine yuvaları ve kümeler](/en/docs/subscription-licensing-slots).
 - **Depo lisansları**, bir makinedeki bir depoya yetki veren imzalı dosyalardır. Plan limitlerini ve bir son kullanma tarihini taşırlar. Bkz. [Her işlemin ihtiyaç duyduğu](/en/docs/subscription-licensing-operations).
 
 Plan limitleri paylaşılan paketteki tek bir tablodan gelir ve [fiyatlandırma sayfasındaki](/en/pricing) değişken lisans ve ekip hücrelerinin aynı tabloyla uyumlu olduğunu bir test doğrular. Her değişken lisans bir makineyi etkinleştirir.
@@ -27,8 +27,10 @@ Plan limitleri paylaşılan paketteki tek bir tablodan gelir ve [fiyatlandırma 
 | Ücretsiz lisans | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Ücretsiz |
 | Ücretsiz | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Ücretsiz |
 | Professional | 1 ile {{limit:PROFESSIONAL.floatingMax}} arası | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | 1 ile {{limit:BUSINESS.floatingMax}} arası | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sınırsız | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} ve üzeri | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sınırsız | Sınırsız | Sınırsız | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Business | 1 ile {{limit:BUSINESS.floatingMax}} arası | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sınır yok | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ve üzeri | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sınır yok | Sınır yok | Sınır yok | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+
+Enterprise'ta depo boyutu ve aylık kurulum, bir Enterprise teklifinin yükseltebileceği varsayılan değerlerdir.
 
 ## Bir depo komutu nasıl lisanslanır
 

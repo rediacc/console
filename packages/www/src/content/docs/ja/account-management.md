@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: ja
-sourceHash: "fe7124a322f0980e"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "150ce8acedc1c59e"
+sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 ---
 
 # アカウント管理
@@ -32,6 +32,8 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 | Professional | 1～{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1～{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 無制限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}}以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 無制限 | 無制限 | 無制限 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+
+Enterpriseのリポジトリサイズと月あたりのセットアップ数はデフォルト値で、Enterpriseのお見積もりで引き上げることができます。
 
 ## メンバーとロール
 

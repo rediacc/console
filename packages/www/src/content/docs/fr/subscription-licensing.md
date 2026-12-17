@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: fr
-sourceHash: "f148c0aa78b2e628"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96f1e002bef721a3"
+sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 ---
 
 # Abonnement et licences
@@ -17,7 +17,7 @@ Les licences déterminent combien de machines un abonnement couvre et si un dép
 
 ## Deux types de limite
 
-- **Les licences flottantes** comptent les machines. Chaque machine détient un emplacement tant qu'elle est utilisée. Voir [Emplacements de machine et clusters](/fr/docs/subscription-licensing-slots).
+- **Les licences flottantes** comptent les machines actives simultanément. Une machine détient un emplacement tant qu'elle crée, copie, déplace ou restaure un serveur, ou renouvelle une licence, et pendant les 5 heures qui suivent. Voir [Emplacements de machine et clusters](/fr/docs/subscription-licensing-slots).
 - **Les licences de dépôt** sont des fichiers signés qui autorisent un dépôt sur une machine. Elles portent les limites de l'offre et une expiration. Voir [Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations).
 
 Les limites des offres proviennent d'une seule table du paquet partagé, et un test vérifie que les cellules des licences flottantes et des équipes de la [page des tarifs](/fr/pricing) correspondent à cette même table. Chaque licence flottante active une machine.
@@ -27,8 +27,10 @@ Les limites des offres proviennent d'une seule table du paquet partagé, et un t
 | Licence gratuite | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuit |
 | Gratuit | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuit |
 | Professional | De 1 à {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | De 1 à {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Illimité | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} et plus | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Illimité | Illimité | Illimité | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Business | De 1 à {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sans limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} et plus | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sans limite | Sans limite | Sans limite | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+
+La taille du dépôt et les configurations par mois d'Enterprise sont des valeurs par défaut qu'un devis Enterprise peut relever.
 
 ## Comment une commande de dépôt est placée sous licence
 

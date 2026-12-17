@@ -12,7 +12,7 @@ sourceHash: "c4382bcb5c49ba21"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
-> **Quando os outros perdem dados para sempre, você pode viajar de volta no tempo.**
+> **Quando os outros perdem dados para sempre, pode viajar de volta no tempo.**
 
 **Nota:** Este é um **exemplo de caso de uso** que mostra como o Rediacc lida com este tipo de problema. Somos uma startup. Estes são cenários realistas para os quais o produto foi construído, não estudos de caso de clientes que já concluímos.
 

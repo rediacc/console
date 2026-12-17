@@ -1,6 +1,6 @@
 ---
 title: Estratégia de Backup Cruzado
-description: "Seu backup falha no momento em que sua máquina falha. A Rediacc replica snapshots para uma máquina separada, portanto uma falha de disco não leva tudo consigo."
+description: "O seu backup falha no momento em que a sua máquina falha. A Rediacc replica snapshots para uma máquina separada, pelo que uma falha de disco não leva tudo consigo."
 category: Use Cases
 tags:
   - backup

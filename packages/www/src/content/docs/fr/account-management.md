@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: fr
-sourceHash: "fe7124a322f0980e"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "150ce8acedc1c59e"
+sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 ---
 
 # Gestion des comptes
@@ -30,8 +30,10 @@ Chaque offre définit les licences flottantes incluses dans un abonnement et les
 | Licence gratuite | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuit |
 | Gratuit | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuit |
 | Professional | De 1 à {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | De 1 à {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Illimité | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} et plus | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Illimité | Illimité | Illimité | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Business | De 1 à {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sans limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} et plus | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sans limite | Sans limite | Sans limite | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+
+La taille du dépôt et les configurations par mois d'Enterprise sont des valeurs par défaut qu'un devis Enterprise peut relever.
 
 ## Membres et rôles
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: ko
-sourceHash: "f148c0aa78b2e628"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96f1e002bef721a3"
+sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 ---
 
 # 구독 및 라이선스
@@ -17,7 +17,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 두 종류의 한도
 
-- **플로팅 라이선스**는 머신을 셉니다. 각 머신은 사용 중인 동안 슬롯을 쥡니다. [머신 슬롯과 클러스터](/en/docs/subscription-licensing-slots)를 참고하세요.
+- **플로팅 라이선스**는 동시에 활성 상태인 머신을 셉니다. 머신은 서버를 생성, 복사, 이동 또는 복원하거나 라이선스를 갱신하는 동안과 그 후 5시간 동안 슬롯을 쥡니다. [머신 슬롯과 클러스터](/en/docs/subscription-licensing-slots)를 참고하세요.
 - **리포지토리 라이선스**는 리포지토리 하나를 머신 하나에서 허가하는 서명된 파일입니다. 요금제 한도와 만료를 담고 있습니다. [각 작업에 필요한 것](/en/docs/subscription-licensing-operations)을 참고하세요.
 
 요금제 한도는 공유 패키지의 표 하나에서 나오며, [요금 페이지](/en/pricing)의 플로팅 라이선스와 팀 칸이 같은 표와 일치하는지는 테스트로 확인합니다. 플로팅 라이선스 하나로 머신 한 대를 활성화합니다.
@@ -27,8 +27,10 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | 무료 라이선스 | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 무료 |
 | 무료 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 무료 |
 | Professional | 1~{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | 1~{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 무제한 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} 이상 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 무제한 | 무제한 | 무제한 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Business | 1~{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 제한 없음 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} 이상 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 제한 없음 | 제한 없음 | 제한 없음 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+
+Enterprise의 리포지토리 크기와 월별 설정 횟수는 기본값이며, Enterprise 견적에서 늘릴 수 있습니다.
 
 ## 리포지토리 명령에 라이선스가 적용되는 방식
 

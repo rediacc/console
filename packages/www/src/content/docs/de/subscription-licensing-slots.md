@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: de
-sourceHash: "269718fb6a1bbdc9"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "3d270cd7686f5ccc"
+sourceCommit: "e3fe4aeea5dfda6e29051ba8458d1b52ad4ac872"
 ---
 
 # Maschinen-Slots und Cluster
@@ -17,9 +17,9 @@ Jede Floating-Lizenz deckt eine Maschine ab. Der Account-Server verfolgt, welche
 
 ## Wie ein Slot gehalten wird
 
-Eine Maschine belegt einen Slot, wenn für sie eine Repository-Lizenz ausgestellt wird. Der Slot wird 5 Stunden nach der letzten Ausstellung auf dieser Maschine gehalten und gibt sich dann von selbst frei. Ein einzelner Slot kann daher über einen Monat mehrere Maschinen abdecken, solange nicht alle gleichzeitig bereitgestellt werden.
+Eine Maschine hält einen Slot, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch 5 Stunden danach. Jeder dieser Vorgänge startet die 5 Stunden neu, danach gibt sich der Slot von selbst frei. Zwischen diesen Zeitpunkten hält ein laufender Server keinen Slot, und er läuft in jedem Fall weiter. Ein einzelner Slot kann daher über einen Monat mehrere Maschinen abdecken, solange nicht alle gleichzeitig aktiv sind.
 
-Die Obergrenze stammt aus dem Abonnement, sodass eine ausgehandelte Zahl wirkt, sobald sie gesetzt ist.
+Die Obergrenze stammt aus dem Abonnement, sodass eine ausgehandelte Zahl wirkt, sobald sie gesetzt ist. Der Gratis-Tarif hat 1 Slot, Professional, kostenlos bei Erfüllung der Voraussetzungen, hat 3, und ein kostenpflichtiger Tarif hat einen Slot pro Floating-Lizenz.
 
 ## Die Ausstellung blockiert, die Erneuerung nicht
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: es
-sourceHash: "269718fb6a1bbdc9"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "3d270cd7686f5ccc"
+sourceCommit: "e3fe4aeea5dfda6e29051ba8458d1b52ad4ac872"
 ---
 
 # Plazas de máquina y clústeres
@@ -17,9 +17,9 @@ Cada licencia flotante cubre una máquina. El servidor de cuentas sigue qué má
 
 ## Cómo se mantiene una plaza
 
-Una máquina reclama una plaza cuando se emite para ella una licencia de repositorio. La plaza se mantiene durante 5 horas tras la última emisión en esa máquina y después se libera sola. Una sola plaza puede cubrir por tanto varias máquinas a lo largo de un mes, siempre que no estén todas aprovisionándose a la vez.
+Una máquina ocupa una plaza mientras crea, copia, mueve o restaura un servidor, o renueva la licencia de un servidor en marcha, y durante las 5 horas siguientes. Cada una de esas acciones reinicia las 5 horas, y después la plaza se libera sola. Entre esos momentos, un servidor en marcha no ocupa ninguna plaza, y sigue funcionando en cualquier caso. Una sola plaza puede cubrir por tanto varias máquinas a lo largo de un mes, siempre que no estén todas activas a la vez.
 
-El tope procede de la suscripción, así que un número negociado surte efecto en cuanto se fija.
+El tope procede de la suscripción, así que un número negociado surte efecto en cuanto se fija. El plan Gratis tiene 1 plaza, Professional, gratis si cumples los requisitos, tiene 3, y un plan de pago tiene una plaza por cada licencia flotante.
 
 ## La emisión bloquea, la renovación no
 

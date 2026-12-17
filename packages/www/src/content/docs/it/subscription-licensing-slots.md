@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: it
-sourceHash: "269718fb6a1bbdc9"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "3d270cd7686f5ccc"
+sourceCommit: "e3fe4aeea5dfda6e29051ba8458d1b52ad4ac872"
 ---
 
 # Slot delle macchine e cluster
@@ -17,9 +17,9 @@ Ogni licenza flottante copre una macchina. Il server account tiene traccia di qu
 
 ## Come viene detenuto uno slot
 
-Una macchina rivendica uno slot quando per essa viene emessa una licenza di repository. Lo slot viene detenuto per 5 ore dopo l'ultima emissione su quella macchina e poi si rilascia da solo. Un solo slot può quindi coprire più macchine nell'arco di un mese, purché non facciano tutte il provisioning contemporaneamente.
+Una macchina detiene uno slot mentre crea, copia, sposta o ripristina un server, o rinnova la licenza di un server in esecuzione, e per le 5 ore successive. Ognuna di queste operazioni fa ripartire le 5 ore, dopodiché lo slot si rilascia da solo. Al di fuori di quei momenti un server in esecuzione non detiene alcuno slot, e continua a funzionare in ogni caso. Un solo slot può quindi coprire più macchine nell'arco di un mese, purché non siano tutte attive contemporaneamente.
 
-Il tetto deriva dall'abbonamento, quindi un numero negoziato ha effetto non appena viene impostato.
+Il tetto deriva dall'abbonamento, quindi un numero negoziato ha effetto non appena viene impostato. Il piano Gratuito ha 1 slot, Professional, gratuito se hai i requisiti, ne ha 3, e un piano a pagamento ha uno slot per ogni licenza flottante.
 
 ## L'emissione blocca, il rinnovo no
 

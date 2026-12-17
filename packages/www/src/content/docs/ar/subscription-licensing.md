@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: ar
-sourceHash: "f148c0aa78b2e628"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96f1e002bef721a3"
+sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 ---
 
 # الاشتراك والترخيص
@@ -17,7 +17,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## نوعان من الحدود
 
-- **التراخيص العائمة** تعدّ الأجهزة. يحمل كل جهاز خانة ما دام قيد الاستخدام. راجع [خانات الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots).
+- **التراخيص العائمة** تعدّ الأجهزة النشطة في وقت واحد. يحمل الجهاز خانة ما دام يُنشئ خادمًا أو ينسخه أو ينقله أو يستعيده أو يجدد ترخيصًا، ولمدة 5 ساعات بعد ذلك. راجع [خانات الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots).
 - **تراخيص المستودعات** ملفات موقّعة تخوّل مستودعاً واحداً على جهاز واحد. تحمل حدود الخطة وتاريخ انتهاء. راجع [ما تحتاجه كل عملية](/ar/docs/subscription-licensing-operations).
 
 تأتي حدود الخطط من جدول واحد في الحزمة المشتركة، ويضمن اختبارٌ أن خلايا التراخيص العائمة والفرق في [صفحة الأسعار](/ar/pricing) تطابق الجدول نفسه. كل ترخيص عائم يفعّل جهازاً واحداً.
@@ -27,8 +27,10 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | ترخيص مجاني | 1 | 1 | 3 | 0 | 1 | 1 | 16 | مجانًا |
 | مجاني | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | مجانًا |
 | Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | غير محدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | غير محدود | غير محدود | غير محدود | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | بلا حدود | بلا حدود | بلا حدود | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+
+حجم المستودع وعمليات الإعداد شهريًا في Enterprise قيم افتراضية يمكن أن يرفعها عرض سعر Enterprise.
 
 ## كيف يُرخَّص أمر مستودع
 

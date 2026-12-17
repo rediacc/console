@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: ja
-sourceHash: "f148c0aa78b2e628"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96f1e002bef721a3"
+sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 ---
 
 # サブスクリプションとライセンス
@@ -17,7 +17,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 2種類の制限
 
-- **フローティングライセンス**は、マシンを数えます。各マシンは、使用中の間、スロットを保持します。[マシンスロットとクラスター](/ja/docs/subscription-licensing-slots)を参照してください。
+- **フローティングライセンス**は、同時に有効なマシンを数えます。マシンは、サーバーを作成、コピー、移動、復元している間、またはライセンスを更新している間と、その後5時間にわたってスロットを保持します。[マシンスロットとクラスター](/ja/docs/subscription-licensing-slots)を参照してください。
 - **リポジトリのライセンス**は、1つのマシン上の1つのリポジトリを認可する、署名付きのファイルです。プランの上限と有効期限を持ちます。[各操作に必要なもの](/ja/docs/subscription-licensing-operations)を参照してください。
 
 プランの上限は共有パッケージの1つの表から決まり、[料金ページ](/ja/pricing)のフローティングライセンスとチームの欄が同じ表と一致していることはテストで保証されています。フローティングライセンス1つで、マシン1台を有効化できます。
@@ -29,6 +29,8 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | Professional | 1～{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | 1～{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 無制限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}}以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 無制限 | 無制限 | 無制限 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+
+Enterpriseのリポジトリサイズと月あたりのセットアップ数はデフォルト値で、Enterpriseのお見積もりで引き上げることができます。
 
 ## リポジトリのコマンドがライセンスされる仕組み
 

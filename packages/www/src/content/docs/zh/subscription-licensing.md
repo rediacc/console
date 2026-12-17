@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: zh
-sourceHash: "f148c0aa78b2e628"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96f1e002bef721a3"
+sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 ---
 
 # 订阅与许可
@@ -17,7 +17,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 两种限制
 
-- **浮动许可证**统计机器数量。每台机器在使用期间占用一个槽位。参见[机器槽位与集群](/zh/docs/subscription-licensing-slots)。
+- **浮动许可证**统计同时处于活动状态的机器数量。机器在创建、复制、迁移或恢复服务器，或续期许可证时占用一个槽位，并在之后 5 小时内继续占用。参见[机器槽位与集群](/zh/docs/subscription-licensing-slots)。
 - **仓库许可证**是签名的文件，授权某台机器上的某一个仓库。它们携带套餐限额和到期时间。参见[每种操作需要什么](/zh/docs/subscription-licensing-operations)。
 
 套餐限额来自共享包中的同一张表，并由测试确保[定价页面](/zh/pricing)上浮动许可证和团队的单元格与这张表一致。每个浮动许可证可激活一台机器。
@@ -27,8 +27,10 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | 免费许可证 | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 免费 |
 | 免费 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 免费 |
 | Professional | 1 至 {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | 1 至 {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 无限制 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} 及以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 无限制 | 无限制 | 无限制 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Business | 1 至 {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 不限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} 及以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 不限 | 不限 | 不限 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+
+Enterprise 的仓库大小和每月设置次数是默认值，Enterprise 报价可以提高这些值。
 
 ## 仓库命令如何获得许可
 

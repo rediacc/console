@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: ko
-sourceHash: "fe7124a322f0980e"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "150ce8acedc1c59e"
+sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 ---
 
 # 계정 관리
@@ -30,8 +30,10 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 | 무료 라이선스 | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 무료 |
 | 무료 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 무료 |
 | Professional | 1~{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | 1~{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 무제한 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} 이상 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 무제한 | 무제한 | 무제한 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Business | 1~{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 제한 없음 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} 이상 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 제한 없음 | 제한 없음 | 제한 없음 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+
+Enterprise의 리포지토리 크기와 월별 설정 횟수는 기본값이며, Enterprise 견적에서 늘릴 수 있습니다.
 
 ## 구성원과 역할
 
@@ -43,7 +45,7 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 | Admin | 구성원 초대 및 제거, 팀 관리, API 토큰 폐기 |
 | Member | 조직 데이터 열람, API 토큰 생성, 배정된 팀 사용 |
 
-결제는 소유자만 관리합니다. 요금제 시작, 결제 수단 변경, 업그레이드, 해지가 모두 해당합니다. 해지하면 계정은 무료 플랜로 내려갑니다.
+결제는 소유자만 관리합니다. 요금제 시작, 결제 수단 변경, 업그레이드, 해지가 모두 해당합니다. 해지하면 계정은 무료 플랜으로 내려갑니다.
 
 ### 구성원 초대
 

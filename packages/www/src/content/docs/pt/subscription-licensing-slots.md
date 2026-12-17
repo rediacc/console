@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: pt
-sourceHash: "269718fb6a1bbdc9"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "3d270cd7686f5ccc"
+sourceCommit: "e3fe4aeea5dfda6e29051ba8458d1b52ad4ac872"
 ---
 
 # Slots de Máquina e Clusters
@@ -17,9 +17,9 @@ Cada licença flutuante abrange uma máquina. O servidor de contas acompanha as 
 
 ## Como um slot é mantido
 
-Uma máquina reivindica um slot quando uma licença de repositório é emitida para ela. O slot é mantido durante 5 horas depois da última emissão nessa máquina e é então libertado por si. Um único slot pode, por isso, abranger várias máquinas ao longo de um mês, desde que nem todas estejam a ser aprovisionadas ao mesmo tempo.
+Uma máquina detém um slot enquanto cria, copia, move ou restaura um servidor, ou renova a licença de um servidor em execução, e durante as 5 horas seguintes. Cada uma dessas operações reinicia as 5 horas, e depois o slot é libertado por si. Fora desses momentos, um servidor em execução não detém nenhum slot, e continua a funcionar em qualquer caso. Um único slot pode, por isso, abranger várias máquinas ao longo de um mês, desde que nem todas estejam ativas ao mesmo tempo.
 
-O limite vem da subscrição, pelo que uma contagem negociada produz efeito assim que é definida.
+O limite vem da subscrição, pelo que uma contagem negociada produz efeito assim que é definida. O plano Gratuito tem 1 slot, o Professional, gratuito para quem cumpre os requisitos, tem 3, e um plano pago tem um slot por cada licença flutuante.
 
 ## A emissão bloqueia, a renovação não
 

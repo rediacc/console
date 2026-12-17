@@ -47,13 +47,13 @@ As leituras como `config show`, `config field get` e `config edit --dump --redac
 
 O sufixo de 8 carateres é um digest curto. Distingue dois valores e não pode ser invertido. O `--reveal` só funciona para uma pessoa num terminal interativo. Os agentes são recusados, e cada concessão ou recusa é auditada.
 
-O [chat do portal web](/pt/docs/ai-console) também oculta segredos na saída das ferramentas antes que o modelo a leia. O redator conhece os valores exatos dos segredos que a conversa abriu (campos de configuração do tipo `secret` ou `credential`, e segredos de repositório registrados), expandidos nas suas grafias mais comuns, e também oculta valores que correspondem a padrões de segredo conhecidos, como pares chave-valor, flags de linha de comando e credenciais dentro de URLs. O modelo lê um marcador no lugar de cada valor.
+O [chat do portal web](/pt/docs/ai-console) também oculta segredos na saída das ferramentas antes que o modelo a leia. O redator conhece os valores exatos dos segredos que a conversa abriu (campos de configuração do tipo `secret` ou `credential`, e segredos de repositório registados), expandidos nas suas grafias mais comuns, e também oculta valores que correspondem a padrões de segredo conhecidos, como pares chave-valor, flags de linha de comando e credenciais dentro de URLs. O modelo lê um marcador no lugar de cada valor.
 
-Uma segunda verificação examina todo o prompt de saída em busca de valores conhecidos. Um valor que escapou da primeira ocultação é substituído nesse ponto, e o evento é contabilizado como `secret_redacted_late`.
+Uma segunda verificação examina todo o prompt de saída em busca de valores conhecidos. Um valor que escapou à primeira ocultação é substituído nesse ponto, e o evento é contabilizado como `secret_redacted_late`.
 
-Quem lê o chat continua vendo a saída real. Cada valor oculto é exibido como um chip com o texto "Oculto da IA: " seguido do rótulo do segredo. Ao clicar no chip, o valor aparece naquele lugar. O valor vem da cópia da saída que a página já possui, e nenhuma requisição é feita para buscá-lo.
+Quem lê o chat continua a ver a saída real. Cada valor oculto é apresentado como um chip com o texto "Oculto da IA: " seguido do rótulo do segredo. Ao clicar no chip, o valor aparece nesse lugar. O valor vem da cópia da saída que a página já possui, e não é feito nenhum pedido para o obter.
 
-O próprio chat declara o limite: os segredos conhecidos são ocultados da IA, e isso não é uma promessa de que todos os segredos o sejam. Um segredo para o qual o redator não tem valor nem padrão chega ao modelo como texto simples, por isso convém manter as credenciais fora de arquivos e da saída de comandos sempre que possível ([segredos por repositório](/pt/docs/repositories-secrets)).
+O próprio chat declara o limite: os segredos conhecidos são ocultados da IA, e isso não é uma promessa de que todos os segredos o sejam. Um segredo para o qual o redator não tem valor nem padrão chega ao modelo como texto simples, por isso convém manter as credenciais fora de ficheiros e da saída de comandos sempre que possível ([segredos por repositório](/pt/docs/repositories-secrets)).
 
 ## O que o Rediacc não isola
 

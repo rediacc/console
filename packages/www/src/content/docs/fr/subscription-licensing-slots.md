@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: fr
-sourceHash: "269718fb6a1bbdc9"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "3d270cd7686f5ccc"
+sourceCommit: "e3fe4aeea5dfda6e29051ba8458d1b52ad4ac872"
 ---
 
 # Emplacements de machine et clusters
@@ -17,9 +17,9 @@ Chaque licence flottante couvre une machine. Le serveur de comptes suit quelles 
 
 ## Comment un emplacement est détenu
 
-Une machine réserve un emplacement lorsqu'une licence de dépôt est émise pour elle. L'emplacement est conservé pendant 5 heures après la dernière émission sur cette machine, puis se libère de lui-même. Un seul emplacement peut donc couvrir plusieurs machines sur un mois, tant qu'elles ne sont pas toutes en cours de provisionnement en même temps.
+Une machine détient un emplacement tant qu'elle crée, copie, déplace ou restaure un serveur, ou renouvelle la licence d'un serveur en marche, et pendant les 5 heures qui suivent. Chacune de ces opérations relance les 5 heures, puis l'emplacement se libère de lui-même. Entre ces moments, un serveur en marche ne détient aucun emplacement, et il continue de fonctionner dans tous les cas. Un seul emplacement peut donc couvrir plusieurs machines sur un mois, tant qu'elles ne sont pas toutes actives en même temps.
 
-Le plafond vient de l'abonnement : un nombre négocié prend donc effet dès qu'il est défini.
+Le plafond vient de l'abonnement : un nombre négocié prend donc effet dès qu'il est défini. L'offre Gratuit dispose de 1 emplacement, Professional, gratuit si vous êtes éligible, de 3, et une offre payante d'un emplacement par licence flottante.
 
 ## L'émission bloque, le renouvellement non
 

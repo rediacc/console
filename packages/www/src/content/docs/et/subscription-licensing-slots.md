@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: et
-sourceHash: "269718fb6a1bbdc9"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "3d270cd7686f5ccc"
+sourceCommit: "e3fe4aeea5dfda6e29051ba8458d1b52ad4ac872"
 ---
 
 # Masinapesad ja klastrid
@@ -17,9 +17,9 @@ Iga ujuvlitsents katab ühe masina. Kontoserver jälgib, millistel masinatel on 
 
 ## Kuidas pesa hoitakse
 
-Masin hõivab pesa, kui talle väljastatakse hoidla litsents. Pesa hoitakse 5 tundi pärast selle masina viimast väljastust ja vabaneb seejärel ise. Üks pesa võib seega kuu jooksul katta mitut masinat, kui need kõik korraga ei lähe käiku.
+Masin hoiab pesa, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning 5 tundi pärast seda. Iga selline toiming alustab 5 tunni arvestust uuesti ja seejärel vabaneb pesa ise. Nende hetkede vahel ei hoia töötav server ühtegi pesa ja see töötab igal juhul edasi. Üks pesa võib seega kuu jooksul katta mitut masinat, kui need kõik pole korraga aktiivsed.
 
-Lagi tuleb tellimusest, seega jõustub läbiräägitud arv kohe, kui see on seatud.
+Lagi tuleb tellimusest, seega jõustub läbiräägitud arv kohe, kui see on seatud. Tasuta paketil on 1 pesa, Professional paketil, mis on tingimustele vastajale tasuta, on 3 ja tasulisel paketil on üks pesa iga ujuvlitsentsi kohta.
 
 ## Väljastus blokeerib, uuendus mitte
 

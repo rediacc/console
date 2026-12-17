@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: tr
-sourceHash: "269718fb6a1bbdc9"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "3d270cd7686f5ccc"
+sourceCommit: "e3fe4aeea5dfda6e29051ba8458d1b52ad4ac872"
 ---
 
 # Makine Yuvaları ve Kümeler
@@ -17,9 +17,9 @@ Her kayan lisans bir makineyi kapsar. Hesap sunucusu hangi makinelerin bir yuva 
 
 ## Bir yuva nasıl tutulur
 
-Bir makine, onun için bir depo lisansı düzenlendiğinde bir yuva alır. Yuva, o makinedeki son düzenlemeden sonra 5 saat tutulur ve ardından kendiliğinden serbest kalır. Bu nedenle tek bir yuva, hepsi aynı anda sağlanmadıkça, bir ay boyunca birkaç makineyi kapsayabilir.
+Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da çalışan bir sunucunun lisansını yenilerken ve sonrasındaki 5 saat boyunca bir yuva tutar. Bu işlemlerin her biri 5 saati yeniden başlatır, ardından yuva kendiliğinden serbest kalır. Bu anların dışında çalışan bir sunucu yuva tutmaz ve her durumda çalışmaya devam eder. Bu nedenle tek bir yuva, hepsi aynı anda etkin olmadıkça, bir ay boyunca birkaç makineyi kapsayabilir.
 
-Üst sınır abonelikten gelir; bu yüzden müzakere edilmiş bir sayı ayarlandığı anda yürürlüğe girer.
+Üst sınır abonelikten gelir; bu yüzden müzakere edilmiş bir sayı ayarlandığı anda yürürlüğe girer. Ücretsiz planda 1 yuva, koşulları karşılayana ücretsiz Professional planda 3 yuva, ücretli bir planda ise her kayan lisans için bir yuva vardır.
 
 ## Düzenleme engeller, yenileme engellemez
 

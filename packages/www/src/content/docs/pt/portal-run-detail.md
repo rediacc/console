@@ -24,12 +24,12 @@ A saída de uma execução fica selada com a chave de configuração da organiza
 Depois de desbloqueada, um cartão lista:
 
 - **Estado**, como texto e como selo.
-- **Executada por**, o usuário conectado ou um colega de equipe.
-- **Início**, no horário local do navegador.
+- **Executada por**, o utilizador com sessão iniciada ou um colega de equipa.
+- **Início**, na hora local do navegador.
 - **Duração**, ou **Em andamento** enquanto a execução continua.
 - **Código de erro**, para uma execução que falhou.
 
-Uma execução que informou passos cronometrados ganha um cartão **Passos** com o tempo de cada um.
+Uma execução que reportou passos cronometrados ganha um cartão **Passos** com o tempo de cada um.
 
 ## Saída
 
@@ -37,14 +37,14 @@ O cartão **Saída** mostra os últimos 8 KB do que a execução imprimiu. Quand
 
 ## Tarefa em direto
 
-Uma execução desanexada que ainda está rodando ganha uma seção **Tarefa em direto**, que acompanha a tarefa na máquina dela, com os passos e o log. Uma execução terminada nunca consulta o executor, para que uma máquina que já não conhece a tarefa não transforme uma resposta guardada em erro.
+Uma execução desanexada que ainda está a decorrer ganha uma secção **Tarefa em direto**, que acompanha a tarefa na máquina dela, com os passos e o log. Uma execução terminada nunca consulta o executor, para que uma máquina que já não conhece a tarefa não transforme uma resposta guardada em erro.
 
 ## Executar novamente e Executar agora
 
-**Executar novamente** digita no Terminal a linha de comando guardada e não executa nada, então todas as verificações habituais continuam valendo quando se aperta Enter. As opções que o mascaramento de segredos removeu ficam vazias e aparecem em **Introduza novamente**, e as opções que esta versão já não tem são descartadas e também citadas. O botão espera a execução responder e fica desativado, com o motivo, quando o comando deixou de existir.
+**Executar novamente** escreve no Terminal a linha de comando guardada e não executa nada, por isso todas as verificações habituais continuam a valer quando se prime Enter. As opções que o mascaramento de segredos removeu ficam vazias e aparecem em **Introduza novamente**, e as opções que esta versão já não tem são descartadas e também citadas. O botão espera que a execução responda e fica desativado, com o motivo, quando o comando deixou de existir.
 
 **Executar agora** só aparece para o autor da execução, e apenas para um comando que não seja destrutivo e não tenha tido argumento mascarado. Um clique envia os argumentos guardados e abre a página da nova execução. Numa execução iniciada pelo assistente, aparece **Abrir a conversa** no lugar.
 
 ## Execuções indisponíveis
 
-Uma execução apagada após 30 dias, que nunca existiu ou que pertence a uma equipe que quem consulta não pode ver recebe uma única página neutra: **Esta execução não está disponível. As execuções são guardadas durante 30 dias.** com um link de volta para Execuções. A resposta é a mesma em cada caso, então não revela nada sobre as execuções de outra equipe. Uma leitura que falha por outro motivo mostra uma frase e **Recarregar**, que apenas lê de novo.
+Uma execução apagada após 30 dias, que nunca existiu ou que pertence a uma equipa que quem consulta não pode ver recebe uma única página neutra: **Esta execução não está disponível. As execuções são guardadas durante 30 dias.** com um link de volta para Execuções. A resposta é a mesma em cada caso, por isso não revela nada sobre as execuções de outra equipa. Uma leitura que falha por outro motivo mostra uma frase e **Recarregar**, que apenas lê de novo.

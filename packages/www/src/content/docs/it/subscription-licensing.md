@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: it
-sourceHash: "f148c0aa78b2e628"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96f1e002bef721a3"
+sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 ---
 
 # Abbonamento e licenze
@@ -17,7 +17,7 @@ Le licenze decidono quante macchine copre un abbonamento e se un repository può
 
 ## Due tipi di limite
 
-- **Le licenze flottanti** contano le macchine. Ogni macchina detiene uno slot finché è in uso. Vedi [Slot delle macchine e cluster](/it/docs/subscription-licensing-slots).
+- **Le licenze flottanti** contano le macchine attive contemporaneamente. Una macchina detiene uno slot mentre crea, copia, sposta o ripristina un server, o rinnova una licenza, e per le 5 ore successive. Vedi [Slot delle macchine e cluster](/it/docs/subscription-licensing-slots).
 - **Le licenze dei repository** sono file firmati che autorizzano un repository su una macchina. Portano i limiti del piano e una scadenza. Vedi [Cosa richiede ogni operazione](/it/docs/subscription-licensing-operations).
 
 I limiti dei piani derivano da un'unica tabella nel pacchetto condiviso, e un test verifica che le celle delle licenze flottanti e dei team nella [pagina dei prezzi](/it/pricing) coincidano con quella stessa tabella. Ogni licenza flottante attiva una macchina.
@@ -27,8 +27,10 @@ I limiti dei piani derivano da un'unica tabella nel pacchetto condiviso, e un te
 | Licenza gratuita | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
 | Gratuito | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuito |
 | Professional | Da 1 a {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | Da 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Illimitato | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} o più | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Illimitato | Illimitato | Illimitato | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Business | Da 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Nessun limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} o più | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Nessun limite | Nessun limite | Nessun limite | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+
+La dimensione del repository e le configurazioni al mese di Enterprise sono valori predefiniti che un preventivo Enterprise può aumentare.
 
 ## Come viene concessa la licenza a un comando di repository
 

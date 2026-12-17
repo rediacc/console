@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: ru
-sourceHash: "f148c0aa78b2e628"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96f1e002bef721a3"
+sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 ---
 
 # Подписка и лицензирование
@@ -17,7 +17,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## Два вида лимитов
 
-- **Плавающие лицензии** считают машины. Каждая машина занимает слот, пока используется. См. [Слоты машин и кластеры](/ru/docs/subscription-licensing-slots).
+- **Плавающие лицензии** считают одновременно активные машины. Машина занимает слот, пока создаёт, копирует, перемещает или восстанавливает сервер либо продлевает лицензию, и ещё 5 часов после этого. См. [Слоты машин и кластеры](/ru/docs/subscription-licensing-slots).
 - **Лицензии репозиториев** это подписанные файлы, разрешающие один репозиторий на одной машине. Они несут лимиты тарифа и срок действия. См. [Что нужно каждой операции](/ru/docs/subscription-licensing-operations).
 
 Лимиты тарифов берутся из одной таблицы в общем пакете, а тест следит, чтобы ячейки о плавающих лицензиях и командах на [странице цен](/ru/pricing) совпадали с этой же таблицей. Каждая плавающая лицензия активирует одну машину.
@@ -29,6 +29,8 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | Professional | От 1 до {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
 | Business | От 1 до {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Без ограничений | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
 | Enterprise | От {{limit:ENTERPRISE.floatingMin}} | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Без ограничений | Без ограничений | Без ограничений | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+
+Размер репозитория и число настроек в месяц для Enterprise заданы по умолчанию, и предложение Enterprise может их увеличить.
 
 ## Как лицензируется команда репозитория
 
