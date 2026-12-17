@@ -1478,6 +1478,11 @@ REWRITE_CONTROLS = [
         'python3 %s X --minutes 0.1 & python3 "$R"/%s X --minutes 1' % (WAKE, WAKE),
     ),
     (
+        "rewrite control: one script run twice, the harness-set variable spelling",
+        'python3 %s X --minutes 0.1 & python3 "$CLAUDE_PROJECT_DIR"/%s X --minutes 1'
+        % (WAKE, WAKE),
+    ),
+    (
         "rewrite control: one fixture script run twice, two spellings",
         'python3 %s/rw_sed.py; python3 "$R"/rw_sed.py' % RW,
     ),
