@@ -37,7 +37,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { GREEN, NC, RED } from '../lib/console.js';
-import { type ControlCase, runControls } from '../lib/controls.js';
+import { controlRecorder, runControls } from '../lib/controls.js';
 import { refuseFindings } from '../lib/findings-report.js';
 import {
   baselineAdditions,
@@ -205,10 +205,7 @@ function findDead(): string[] {
 }
 
 function selftest(): number {
-  const cases: ControlCase[] = [];
-  const check = (name: string, ok: boolean) => {
-    cases.push({ name, ok });
-  };
+  const { cases, check } = controlRecorder();
   const d = definedClasses(
     '.alpha { color: red } /* .commented {} */ .beta:hover, .gamma::after {}'
   );

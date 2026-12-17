@@ -34,7 +34,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { type ControlCase, runControls } from '../lib/controls.js';
+import { controlRecorder, runControls } from '../lib/controls.js';
 import {
   baselineAdditions,
   renderRefusal,
@@ -118,10 +118,7 @@ function collect(): { used: Map<string, string>; styled: Set<string> } {
 }
 
 function selftest(): number {
-  const cases: ControlCase[] = [];
-  const check = (name: string, ok: boolean) => {
-    cases.push({ name, ok });
-  };
+  const { cases, check } = controlRecorder();
   check('a static class literal is collected', usedClasses('<p class="alpha beta">').has('alpha'));
   check(
     'an interpolated literal is SKIPPED, not half-read',

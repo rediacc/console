@@ -70,7 +70,7 @@ import process from 'node:process';
 import { WK_IMAGE_REGISTRY } from '../../packages/shared/src/config/well-known.generated.js';
 import { emitFinding } from '../ci-runner/findings.js';
 import { errorLines, GREEN, NC, RED, YELLOW } from '../lib/console.js';
-import { type ControlCase, runControls } from '../lib/controls.js';
+import { controlRecorder, runControls } from '../lib/controls.js';
 import {
   HUB_DEFAULT_BASE,
   hubReader,
@@ -569,10 +569,7 @@ export function unclaimedPins(pins: Pin[], entries: PinEntry[]): string[] {
 }
 
 async function selftest(): Promise<{ bad: number; total: number }> {
-  const cases: ControlCase[] = [];
-  const check = (name: string, ok: boolean) => {
-    cases.push({ name, ok });
-  };
+  const { cases, check } = controlRecorder();
   const pins = parsePins(
     `FROM node:22-slim AS build\nFROM ${WK_IMAGE_REGISTRY}/renet:latest\n`,
     'X'

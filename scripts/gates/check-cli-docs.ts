@@ -46,7 +46,7 @@ import {
   loadBacklog,
   writeBacklog,
 } from '../../packages/www/scripts/lib/p7-backlog.js';
-import { type ControlCase, summarizeControls } from '../lib/controls.js';
+import { controlRecorder, controlsPass } from '../lib/controls.js';
 import { sharedSelftestCases } from '../lib/shrink-only-baseline.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -827,10 +827,7 @@ function assertRenameTargetsExist(): void {
  * in-process without killing this one.
  */
 function selftest(): boolean {
-  const cases: ControlCase[] = [];
-  const check = (name: string, ok: boolean, detail = ''): void => {
-    cases.push({ name, ok, detail });
-  };
+  const { cases, check } = controlRecorder();
 
   for (const c of sharedSelftestCases()) check(c.name, c.ok, c.detail ?? '');
 
@@ -878,7 +875,7 @@ function selftest(): boolean {
 
   fs.rmSync(tmp, { recursive: true, force: true });
 
-  return summarizeControls(cases) === 0;
+  return controlsPass(cases);
 }
 
 function main(): void {
