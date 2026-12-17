@@ -45,6 +45,7 @@ import {
   HandoffBindingError,
 } from '../handoff.js';
 import {
+  clearRunDigest,
   decodeRunDescriptor,
   describeRun,
   encodeRunDescriptor,
@@ -416,6 +417,8 @@ describe('sealed request payload', () => {
 });
 
 const BEARER = 'rdt_leg_token';
+/** The step key a run's descriptor is keyed under (AP17); its rotation is another version. */
+const STEP_KEY = { configId: 'cfg-1', configKeyVersion: 2, key: new Uint8Array(32).fill(5) };
 const DESTRUCTIVE = {
   pathKey: 'repo delete',
   params: { force: true },
@@ -426,7 +429,8 @@ async function approvedRun() {
   const digest = (
     await describeRun(
       { pathKey: 'repo delete', positionals: [], options: [] },
-      { ...DESTRUCTIVE, requestId: 'r-1' }
+      { ...DESTRUCTIVE, requestId: 'r-1' },
+      STEP_KEY
     )
   ).digest;
   const nonce = newApprovalNonce();
@@ -471,7 +475,8 @@ describe('approval binding (Design E3)', () => {
           params: { force: true },
           positionals: { ref: 'prod' },
           requestId: 'r-1',
-        }
+        },
+        STEP_KEY
       )
     ).digest;
     expect(
@@ -574,12 +579,14 @@ describe('run descriptor', () => {
       params: {},
       positionals: { ref: 'app' },
     };
-    const descriptor = await describeRun(entry, request);
+    const descriptor = await describeRun(entry, request, STEP_KEY);
     expect(descriptor.grand).toBe(true);
     // The run row's target travels in clear: the resource names, never a parameter value.
     expect(descriptor.target).toEqual({ ref: 'app' });
     expect(decodeRunDescriptor(encodeRunDescriptor(descriptor))).toEqual(descriptor);
-    await expect(verifyRunDescriptor(descriptor, entry, request)).resolves.toEqual(descriptor);
+    await expect(verifyRunDescriptor(descriptor, entry, request, STEP_KEY)).resolves.toEqual(
+      descriptor
+    );
   });
 
   it('refuses a descriptor that lies about its run', async () => {
@@ -590,7 +597,7 @@ describe('run descriptor', () => {
       params: {},
       positionals: { ref: 'app' },
     };
-    const honest = await describeRun(entry, request);
+    const honest = await describeRun(entry, request, STEP_KEY);
     for (const lie of [
       { ...honest, grand: false },
       { ...honest, preview: true },
@@ -600,11 +607,11 @@ describe('run descriptor', () => {
       { ...honest, target: {} },
       { ...honest, target: { ref: 'app', machine: 'm1' } },
     ]) {
-      expect(await refusal(verifyRunDescriptor(lie, entry, request))).toBe(
+      expect(await refusal(verifyRunDescriptor(lie, entry, request, STEP_KEY))).toBe(
         'EXEC_RUN_DESCRIPTOR_MISMATCH'
       );
     }
-    expect(await refusal(verifyRunDescriptor(null, entry, request))).toBe(
+    expect(await refusal(verifyRunDescriptor(null, entry, request, STEP_KEY))).toBe(
       'EXEC_RUN_DESCRIPTOR_MISMATCH'
     );
     expect(decodeRunDescriptor('garbage')).toBeNull();
@@ -612,16 +619,20 @@ describe('run descriptor', () => {
 
   it('keeps every parameter value out of the target, sensitive or not', async () => {
     if (!entry) throw new Error('repo delete is not in the contract');
-    const descriptor = await describeRun(entry, {
-      pathKey: 'repo delete',
-      requestId: 'r-9',
-      params: {
-        force: true,
-        password: 'hunter2-secret',
-        note: 'plain-note-value',
+    const descriptor = await describeRun(
+      entry,
+      {
+        pathKey: 'repo delete',
+        requestId: 'r-9',
+        params: {
+          force: true,
+          password: 'hunter2-secret',
+          note: 'plain-note-value',
+        },
+        positionals: { ref: 'app' },
       },
-      positionals: { ref: 'app' },
-    });
+      STEP_KEY
+    );
     expect(descriptor.target).toEqual({ ref: 'app' });
     const wire = JSON.stringify(descriptor);
     expect(wire).not.toContain('hunter2-secret');
@@ -633,7 +644,7 @@ describe('run descriptor', () => {
     const base =
       '"pathKey":"repo delete","requestId":"r-9","digest":"' +
       'a'.repeat(64) +
-      '","preview":false,"grand":true';
+      '","keyRef":{"configId":"cfg-1","configKeyVersion":2},"preview":false,"grand":true';
     expect(decodeRunDescriptor(header(`{${base},"target":{"ref":"app"}}`))).not.toBeNull();
     expect(decodeRunDescriptor(header(`{${base},"target":{"__proto__":"x"}}`))).toBeNull();
     expect(decodeRunDescriptor(header(`{${base},"target":{"__proto__":["x"]}}`))).toBeNull();
@@ -641,12 +652,16 @@ describe('run descriptor', () => {
 
   it('refuses a header whose target is missing, malformed or out of bounds', async () => {
     if (!entry) throw new Error('repo delete is not in the contract');
-    const honest = await describeRun(entry, {
-      pathKey: 'repo delete',
-      requestId: 'r-9',
-      params: {},
-      positionals: { ref: 'app' },
-    });
+    const honest = await describeRun(
+      entry,
+      {
+        pathKey: 'repo delete',
+        requestId: 'r-9',
+        params: {},
+        positionals: { ref: 'app' },
+      },
+      STEP_KEY
+    );
     const header = (value: unknown) => toBase64Url(new TextEncoder().encode(JSON.stringify(value)));
     const untargeted = omitKey(honest, 'target');
     expect(decodeRunDescriptor(header(untargeted))).toBeNull();
@@ -657,6 +672,52 @@ describe('run descriptor', () => {
       ...honest,
       target: { refs: ['a', 'b'] },
     });
+    expect(decodeRunDescriptor(header(omitKey(honest, 'keyRef')))).toBeNull();
+    expect(decodeRunDescriptor(header({ ...honest, keyRef: { configId: 'cfg-1' } }))).toBeNull();
+  });
+
+  it('keys its digest under the step key and refuses a descriptor of another key (AP17)', async () => {
+    if (!entry) throw new Error('repo delete is not in the contract');
+    const request = {
+      pathKey: 'repo delete',
+      requestId: 'r-9',
+      params: { note: 'weak-secret' },
+      positionals: { ref: 'app' },
+    };
+    const honest = await describeRun(entry, request, STEP_KEY);
+    expect(honest.keyRef).toEqual({ configId: 'cfg-1', configKeyVersion: 2 });
+    const otherKey = { ...STEP_KEY, key: new Uint8Array(32).fill(6) };
+    expect((await describeRun(entry, request, otherKey)).digest).not.toBe(honest.digest);
+    // A rotation of the content key since the approval: the slice names version 3, the descriptor 2.
+    const rotated = { ...STEP_KEY, configKeyVersion: 3 };
+    expect(await refusal(verifyRunDescriptor(honest, entry, request, rotated))).toBe(
+      'EXEC_RUN_DESCRIPTOR_MISMATCH'
+    );
+    // Same ref, another key: the recomputed digest differs.
+    expect(await refusal(verifyRunDescriptor(honest, entry, request, otherKey))).toBe(
+      'EXEC_RUN_DESCRIPTOR_MISMATCH'
+    );
+  });
+
+  it('answers a clear run digest only when every field the server can recompute matches', async () => {
+    if (!entry) throw new Error('repo delete is not in the contract');
+    const request = {
+      pathKey: 'repo delete',
+      requestId: 'r-9',
+      params: {},
+      positionals: { ref: 'app' },
+    };
+    const honest = await describeRun(entry, request, STEP_KEY);
+    expect(clearRunDigest(honest, entry, request)).toBe(honest.digest);
+    for (const lie of [
+      { ...honest, grand: false },
+      { ...honest, requestId: 'r-10' },
+      { ...honest, pathKey: 'repo up' },
+      { ...honest, target: { ref: 'other' } },
+    ]) {
+      expect(() => clearRunDigest(lie, entry, request)).toThrow(ExecChannelError);
+    }
+    expect(() => clearRunDigest(null, entry, request)).toThrow(ExecChannelError);
   });
 });
 

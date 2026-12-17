@@ -21,13 +21,17 @@ import {
   generateCek,
   HANDOFF_CHANNEL_VERSION,
   loadExecutorIdentity,
+  type RunSlice,
+  runSliceStepKey,
   SESSION_OFFER_TTL_MS,
+  stepKeyOfSlice,
   toBase64,
   verifyRunDescriptor,
 } from '@rediacc/shared/config-crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ProxyClient, resetProxySessions } from '../proxy-client.js';
 import { PROXY_SESSION_TTL_MS, ProxySessionCache } from '../proxy-session-cache.js';
+import type { ProxySlicer } from '../proxy-slice.js';
 import { sealedExecutorFake } from './sealed-executor-fake.js';
 
 const SESSION_UNKNOWN = {
@@ -66,6 +70,36 @@ interface Executor {
   /** Make the next job poll fail at the transport, before the executor sees it. */
   dropNextPoll(): void;
 }
+
+/** The step key the sealed runs are keyed under (AP17): a slice of no leaves carries it to the fake executor. */
+const STEP_KEY = { configId: 'cfg-1', configKeyVersion: 1, key: new Uint8Array(32).fill(9) };
+const STEP_KEY_SLICER: ProxySlicer = {
+  cut: () =>
+    Promise.resolve({
+      storeId: 'store-1',
+      configId: STEP_KEY.configId,
+      teamId: null,
+      slice: {
+        v: 1,
+        slice: {
+          v: 1,
+          storeId: 'store-1',
+          configId: STEP_KEY.configId,
+          teamId: null,
+          configKeyVersion: STEP_KEY.configKeyVersion,
+          leaves: [],
+        },
+        baseVersion: 1,
+        policy: [],
+        expiresAt: Date.now() + 60_000,
+        stepKey: runSliceStepKey(STEP_KEY),
+      },
+      pointers: new Set<string>(),
+      cut: {},
+      cekGeneration: 1,
+    }),
+  apply: () => Promise.resolve({ ok: true, version: 1 }),
+};
 
 interface SealedRun {
   requestId: string;
@@ -198,7 +232,7 @@ async function fakeContainerExecutor(
       return Response.json(SESSION_UNKNOWN, { status: 404 });
     }
     return sealed.serve(session, init, (request) =>
-      sealedCommand(session, headers['X-Console-Run'], request.body as SealedRun)
+      sealedCommand(session, headers['X-Console-Run'], request.body as SealedRun, request.slice)
     );
   }
 
@@ -206,13 +240,14 @@ async function fakeContainerExecutor(
   async function sealedCommand(
     session: string,
     descriptor: string | undefined,
-    run: SealedRun
+    run: SealedRun,
+    slice: RunSlice | undefined
   ): Promise<Response> {
     commands.push({ session, requestId: run.requestId });
     const entry = getCommand(run.pathKey);
     if (!entry) throw new Error(`${run.pathKey} is not in the contract`);
-    // The clear descriptor the executor checks against the request it opened.
-    await verifyRunDescriptor(decodeRunDescriptor(descriptor), entry, run);
+    // The clear descriptor the executor checks against the request it opened, under the slice's step key (AP17).
+    await verifyRunDescriptor(decodeRunDescriptor(descriptor), entry, run, stepKeyOfSlice(slice));
     return ndjsonResult();
   }
 
@@ -276,6 +311,7 @@ describe('ProxyClient re-grant and cross-run reuse', () => {
         return Promise.resolve(cek);
       },
       ...(sessionCache ? { sessionCache } : {}),
+      slicer: STEP_KEY_SLICER,
     });
   }
 

@@ -637,7 +637,7 @@ export class ProxyClient {
     extras: SealedExtras
   ): Promise<Response> {
     if (!session) return this.post(PROXY_ROUTES.command, request);
-    const descriptor = await runDescriptorHeaders(request);
+    const descriptor = await runDescriptorHeaders(request, extras.slice);
     return session.send({
       url: `${this.baseUrl}${PROXY_ROUTES.command}`,
       method: 'POST',

@@ -20,6 +20,7 @@
  * account); nothing binds it to the sealed body, so a hop could alter it.
  */
 
+import type { StepKey } from '@rediacc/shared/advisory';
 import {
   AI_RELAY_AUTHORED_ROUTES,
   parseRelayedBody,
@@ -44,6 +45,7 @@ import {
   SEALED_RESPONSE_CONTENT_TYPE,
   type SealedApproval,
   sealResponseStream,
+  stepKeyOfSlice,
   verifyRunDescriptor,
   verifySealedApproval,
 } from '@rediacc/shared/config-crypto';
@@ -347,6 +349,18 @@ export function sealedChannelMiddleware(
 }
 
 /**
+ * The step key a sealed run's slice carries (AP17): the descriptor's digest is recomputed under it. A run sealed
+ * without one cannot be bound to its descriptor, so it is refused as a mismatch (fail closed).
+ */
+function runStepKey(slice: RunSlice | undefined): StepKey {
+  try {
+    return stepKeyOfSlice(slice);
+  } catch (error) {
+    throw new ExecChannelError((error as Error).message, 'EXEC_RUN_DESCRIPTOR_MISMATCH');
+  }
+}
+
+/**
  * The command route's check of a sealed run (Design E2-E3): the clear descriptor the account
  * server decided on must be the one recomputed from the opened request, and an approval sealed
  * beside it must be for this exact run and vouched for by the account server's attestation. A
@@ -383,7 +397,8 @@ export async function refuseUnboundSealedRun(
         requestId: request.requestId ?? '',
         params: request.params,
         positionals: request.positionals ?? {},
-      }
+      },
+      runStepKey(sealed.slice)
     );
     await verifySealedApproval({
       approval: sealed.approval,

@@ -14,7 +14,8 @@
  * the executor judge "grand" with one function.
  */
 
-import { stepDigest } from '../advisory/step-digest.js';
+import { contractSlotReadable } from '../advisory/step-display.js';
+import { keyedStepDigest, type StepKey, type StepKeyRef } from '../advisory/step-digest.js';
 import { type ConsoleTarget, consoleTargetOf } from '../audit/console-events.js';
 import { targetsGrand } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
@@ -27,8 +28,13 @@ export const RUN_DESCRIPTOR_HEADER = 'X-Console-Run';
 export interface RunDescriptor {
   pathKey: string;
   requestId: string;
-  /** stepDigest of `{pathKey, params, positionals}`. */
+  /**
+   * The keyed step digest of `{pathKey, params, positionals}` under the config's step key (AP17), the readable slots
+   * of the contract row committed as tagged plain values: the digest the tap names.
+   */
   digest: string;
+  /** The config and content-key version the digest was keyed under; a rotation refuses a stale descriptor. */
+  keyRef: StepKeyRef;
   preview: boolean;
   grand: boolean;
   /** The resource names the run acts on (`consoleTargetOf`), which the run row records. */
@@ -64,19 +70,25 @@ export interface DescribedRequest {
  */
 export { targetsGrand };
 
-/** The descriptor of one run. */
+/** The descriptor of one run, its digest keyed under the config's step key. */
 export async function describeRun(
   entry: DescribedCommand,
-  request: DescribedRequest
+  request: DescribedRequest,
+  stepKey: StepKey
 ): Promise<RunDescriptor> {
   return {
     pathKey: request.pathKey,
     requestId: request.requestId,
-    digest: await stepDigest({
-      pathKey: request.pathKey,
-      params: request.params,
-      positionals: request.positionals ?? {},
-    }),
+    digest: await keyedStepDigest(
+      {
+        pathKey: request.pathKey,
+        params: request.params,
+        positionals: request.positionals ?? {},
+      },
+      stepKey,
+      contractSlotReadable(entry)
+    ),
+    keyRef: { configId: stepKey.configId, configKeyVersion: stepKey.configKeyVersion },
     preview: isPreviewRun(entry, request.params),
     grand: targetsGrand(entry, request),
     target: consoleTargetOf(entry, {
@@ -114,6 +126,16 @@ function parseTarget(raw: unknown): ConsoleTarget | null {
   return target;
 }
 
+/** A descriptor's key reference as read from the wire, or null when it is malformed. */
+function parseKeyRef(raw: unknown): StepKeyRef | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
+  const { configId, configKeyVersion } = raw as Record<string, unknown>;
+  if (typeof configId !== 'string' || configId.length === 0 || configId.length > 128) return null;
+  if (typeof configKeyVersion !== 'number' || !Number.isSafeInteger(configKeyVersion)) return null;
+  if (configKeyVersion < 0) return null;
+  return { configId, configKeyVersion };
+}
+
 /** The target in one canonical form (keys sorted), so two equal targets compare equal. */
 function canonicalTarget(target: ConsoleTarget): string {
   return JSON.stringify(
@@ -145,11 +167,13 @@ export function decodeRunDescriptor(value: string | undefined | null): RunDescri
       typeof d.grand === 'boolean'
     ) {
       const target = parseTarget(d.target);
-      if (!target) return null;
+      const keyRef = parseKeyRef(d.keyRef);
+      if (!target || !keyRef) return null;
       return {
         pathKey: d.pathKey,
         requestId: d.requestId,
         digest: d.digest,
+        keyRef,
         preview: d.preview,
         grand: d.grand,
         target,
@@ -163,12 +187,15 @@ export function decodeRunDescriptor(value: string | undefined | null): RunDescri
 
 /**
  * The executor's check: the clear descriptor must equal the one recomputed from the request it
- * opened, field by field. Throws EXEC_RUN_DESCRIPTOR_MISMATCH naming the first field that differs.
+ * opened under the step key its slice carries, field by field. Throws EXEC_RUN_DESCRIPTOR_MISMATCH
+ * naming the first field that differs; a descriptor keyed under another config or content-key
+ * version than that key (a rotation since the approval) is refused before any digest is compared.
  */
 export async function verifyRunDescriptor(
   clear: RunDescriptor | null,
   entry: DescribedCommand,
-  opened: DescribedRequest
+  opened: DescribedRequest,
+  stepKey: StepKey
 ): Promise<RunDescriptor> {
   if (!clear) {
     throw new ExecChannelError(
@@ -176,20 +203,78 @@ export async function verifyRunDescriptor(
       'EXEC_RUN_DESCRIPTOR_MISMATCH'
     );
   }
-  const actual = await describeRun(entry, opened);
-  for (const field of ['pathKey', 'requestId', 'digest', 'preview', 'grand'] as const) {
+  if (
+    clear.keyRef.configId !== stepKey.configId ||
+    clear.keyRef.configKeyVersion !== stepKey.configKeyVersion
+  ) {
+    throw new ExecChannelError(
+      "The run descriptor's keyRef names another config key than the run's slice.",
+      'EXEC_RUN_DESCRIPTOR_MISMATCH'
+    );
+  }
+  const actual = await describeRun(entry, opened, stepKey);
+  compareDescriptor(
+    clear,
+    actual,
+    ['pathKey', 'requestId', 'digest', 'preview', 'grand'],
+    'sealed request'
+  );
+  return actual;
+}
+
+function compareDescriptor(
+  clear: RunDescriptor,
+  actual: Omit<RunDescriptor, 'digest' | 'keyRef'> & Partial<Pick<RunDescriptor, 'digest'>>,
+  fields: ReadonlyArray<'pathKey' | 'requestId' | 'digest' | 'preview' | 'grand'>,
+  noun: string
+): void {
+  for (const field of fields) {
     if (clear[field] !== actual[field]) {
       throw new ExecChannelError(
-        `The run descriptor's ${field} does not match the sealed request.`,
+        `The run descriptor's ${field} does not match the ${noun}.`,
         'EXEC_RUN_DESCRIPTOR_MISMATCH'
       );
     }
   }
   if (canonicalTarget(clear.target) !== canonicalTarget(actual.target)) {
     throw new ExecChannelError(
-      "The run descriptor's target does not match the sealed request.",
+      `The run descriptor's target does not match the ${noun}.`,
       'EXEC_RUN_DESCRIPTOR_MISMATCH'
     );
   }
-  return actual;
+}
+
+/**
+ * The account server's check of a clear run's descriptor (AP17): every field it can recompute from the clear
+ * request (path key, request id, preview, grand, target) must match, and the keyed digest, which it cannot
+ * recompute without the config's step key, is answered for the admission to consume. Throws
+ * EXEC_RUN_DESCRIPTOR_MISMATCH naming the first field that differs, or when no descriptor is carried.
+ */
+export function clearRunDigest(
+  clear: RunDescriptor | null,
+  entry: DescribedCommand,
+  request: DescribedRequest
+): string {
+  if (!clear) {
+    throw new ExecChannelError(
+      'A run that needs an approval carries no descriptor.',
+      'EXEC_RUN_DESCRIPTOR_MISMATCH'
+    );
+  }
+  compareDescriptor(
+    clear,
+    {
+      pathKey: request.pathKey,
+      requestId: request.requestId,
+      preview: isPreviewRun(entry, request.params),
+      grand: targetsGrand(entry, request),
+      target: consoleTargetOf(entry, {
+        params: request.params,
+        positionals: request.positionals ?? {},
+      }),
+    },
+    ['pathKey', 'requestId', 'preview', 'grand'],
+    'clear request'
+  );
+  return clear.digest;
 }

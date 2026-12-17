@@ -316,6 +316,7 @@ export { buildRecoveryKit, checkRecoveryKitSaved, KIT_CHECK_LENGTH } from './rec
 // The clear descriptor of a sealed console run
 export type { DescribedCommand, DescribedRequest, RunDescriptor } from './run-descriptor.js';
 export {
+  clearRunDigest,
   decodeRunDescriptor,
   describeRun,
   encodeRunDescriptor,

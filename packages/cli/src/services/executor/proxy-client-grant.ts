@@ -20,6 +20,8 @@ import {
   executorTargetForHost,
   fromBase64,
   RUN_DESCRIPTOR_HEADER,
+  type RunSlice,
+  stepKeyOfSlice,
   verifyExecutorSessionOffer,
 } from '@rediacc/shared/config-crypto';
 import {
@@ -101,19 +103,25 @@ export async function grantExecutorSession(context: GrantContext): Promise<Seale
 
 /**
  * The clear run descriptor of a sealed command (X-Console-Run): the executor recomputes it from
- * the request it opens and refuses one that differs.
+ * the request it opens, under the step key the run's slice carries, and refuses one that differs.
+ * The digest is keyed under that same key (AP17), so it equals the one the tap raised.
  */
 export async function runDescriptorHeaders(
-  request: CommandRequest
+  request: CommandRequest,
+  slice: RunSlice | undefined
 ): Promise<Record<string, string>> {
   const entry = getCommand(request.pathKey);
   if (!entry) return {};
-  const run = await describeRun(entry, {
-    pathKey: request.pathKey,
-    requestId: request.requestId ?? '',
-    params: request.params,
-    positionals: request.positionals ?? {},
-  });
+  const run = await describeRun(
+    entry,
+    {
+      pathKey: request.pathKey,
+      requestId: request.requestId ?? '',
+      params: request.params,
+      positionals: request.positionals ?? {},
+    },
+    stepKeyOfSlice(slice)
+  );
   return { [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(run) };
 }
 
