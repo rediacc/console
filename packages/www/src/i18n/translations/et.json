@@ -2673,7 +2673,8 @@
         "qualify": {
           "body": "{{price}} eraisikutele, haridusele, avatud lähtekoodile, mitteäriliseks kasutuseks ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor): {{machines}} korraga aktiivset masinat, {{users}} kasutajat (haridus- ja avatud lähtekoodiga projektidele {{specialUsers}}), {{repositories}} hoidlat, {{setups}} seadistust kuus, {{storage}} Rediacci majutatud varunduse salvestusruumi; 12 kuud, pikendatav.",
           "cta": "Kontrolli, kas vastad tingimustele",
-          "short": "Tingimustele vastajale tasuta"
+          "short": "Tingimustele vastajale tasuta",
+          "perCompany": "Üks ettevõtte kohta: kolleegid liituvad ettevõtte organisatsiooniga, haridus- ja avatud lähtekoodiga projektid aga taotlevad projektipõhiselt. Mõned taotlused algavad piiratud mahuga, mis tõuseb 14 päeva jooksul täispaketi tasemele."
         },
         "startup": {
           "heading": "Idufirmade programm",
@@ -2877,7 +2878,8 @@
           "accountLink": "Või taotle oma kontol: vastus 24 tunni jooksul"
         },
         "hostedFootnote": "Rediacci majutatud = Rediacc käitab seda meie taristul. Sinu serverid töötavad alati sinu omal.",
-        "byoLine": "Kasuta oma servereid, varunduse salvestusruumi, AI-võtit, GPU-d ja identiteedipakkujat: Rediacc ei mõõda neid kunagi ega võta nende eest tasu."
+        "byoLine": "Kasuta oma servereid, varunduse salvestusruumi, AI-võtit, GPU-d ja identiteedipakkujat: Rediacc ei mõõda neid kunagi ega võta nende eest tasu.",
+        "freeAccounts": "Üks tasuta organisatsioon inimese kohta ja üks tasuta Professional ettevõtte kohta. Hoidla jääb organisatsioonile, mis selle esimesena litsentsis."
       },
       "faq": {
         "heading": "Korduma kippuvad küsimused",
@@ -2891,7 +2893,7 @@
             "question": "Kuidas arveldamine toimib?"
           },
           {
-            "answer": "Tühistatud tasulise paketi funktsioonid jäävad kehtima arveldusperioodi lõpuni, seejärel läheb konto üle Tasuta paketile või, kui vastavus tingimustele kehtib, tasuta Professional paketile. Hoidlad töötavad kogu aeg edasi. Rediacci majutatud varundustesse uusi koopiaid enam ei lisandu, kuid olemasolevad jäävad enne kustutamist 30 päevaks taastatavaks ja allalaaditavaks ning selle kohta saadetakse meeldetuletusi e-postiga.",
+            "answer": "Tühistatud tasulise paketi funktsioonid jäävad kehtima arveldusperioodi lõpuni, seejärel läheb konto üle Tasuta paketile või, kui vastavus tingimustele kehtib, tasuta Professional paketile. Hoidlad töötavad kogu aeg edasi. Rediacci majutatud varundustesse uusi koopiaid enam ei lisandu, kuid olemasolevad jäävad enne kustutamist 30 päevaks taastatavaks ja allalaaditavaks ning selle kohta saadetakse meeldetuletusi e-postiga. Uue paketi masinapiirangut ületavad masinad uuendavad oma litsentse veel 30 päeva pärast tasulise paketi lõppu, mis jätab aega nende arvu vähendamiseks või uuesti tasulise paketi valimiseks.",
             "question": "Mis juhtub, kui tühistan?"
           },
           {
@@ -2908,7 +2910,7 @@
           },
           {
             "question": "Mis vahe on tasuta Professional paketil ja idufirmade programmil?",
-            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele, haridusele, avatud lähtekoodile, mitteärilisele kasutusele ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor). Vastavust taotletakse kontol, Rediacc vastab 24 tunni jooksul ja paketti uuendatakse iga 12 kuu järel ning paketil on omad piirangud: 3 korraga aktiivset masinat, 2 kasutajat (haridus- ja avatud lähtekoodiga projektidele 10), 25 hoidlat, 500 seadistust kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Idufirmade programm on alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustus tasulisest Professional või Business paketist koos täielike piirangutega 24 kuuks, seejärel kehtib hinnakirjajärgne hind. Iga taotluse vaatab läbi inimene."
+            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele, haridusele, avatud lähtekoodile, mitteärilisele kasutusele ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor). Vastavust taotletakse kontol, Rediacc vastab 24 tunni jooksul ja paketti uuendatakse iga 12 kuu järel. Mõned taotlused algavad piiratud mahuga, mis tõuseb 14 päeva jooksul täispaketi tasemele. Paketil on omad piirangud: 3 korraga aktiivset masinat, 2 kasutajat (haridus- ja avatud lähtekoodiga projektidele 10), 25 hoidlat, 500 seadistust kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Idufirmade programm on alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustus tasulisest Professional või Business paketist koos täielike piirangutega 24 kuuks, seejärel kehtib hinnakirjajärgne hind. Iga taotluse vaatab läbi inimene."
           },
           {
             "question": "Mis juhtub pärast idufirmade programmi 24 kuu möödumist?",
@@ -2921,6 +2923,14 @@
           {
             "question": "Kas Rediacc töötab minu enda serverites?",
             "answer": "Jah. Rediacc töötab kõigil Linux-serveritel, millel on btrfs (avatud lähtekoodiga salvestussüsteem, mis on sisse ehitatud Linuxisse) tugi. Toetatud on füüsilised serverid, virtuaalmasinad ja pilveserverid (AWS, Azure, GCP, Hetzner, OVH jne)."
+          },
+          {
+            "question": "Mitu tasuta kontot võib ühel inimesel või ettevõttel olla?",
+            "answer": "Üks tasuta organisatsioon inimese kohta ja üks tasuta Professional ettevõtte kohta. Kolleegid liituvad ettevõtte organisatsiooniga, selle asemel et luua oma; haridus- ja avatud lähtekoodiga projektid taotlevad projektipõhiselt. Rohkemate organisatsioonide jaoks on vaja tasulist paketti."
+          },
+          {
+            "question": "Kas hoidla saab teisele kontole üle viia?",
+            "answer": "Hoidla kuulub organisatsioonile, mis selle esimesena litsentsis, ja seda ei saa tasuta kontode vahel üle viia. Tasuline konto saab selle üle võtta, kui praegune omanik kinnitab üleandmise kontoportaalis."
           }
         ]
       },
@@ -3139,7 +3149,7 @@
         "title": "Küsimused?"
       },
       "hero": {
-        "effectiveDate": "Jõustumiskuupäev: 3. jaanuar 2027",
+        "effectiveDate": "Jõustumiskuupäev: 16. jaanuar 2027",
         "title": "Meie privaatsuskohustus"
       },
       "meta": {
@@ -3173,7 +3183,9 @@
             "Konto nõustumiskirjeid säilitatakse konto kehtivuse ajal ja lisaks kolm (3) aastat, mis on Eesti õiguses lepinguliste nõuete üldine aegumistähtaeg. Tasuta litsentsi nõustumiskirjeid säilitatakse kolm (3) aastat alates nõustumisest. Mõlemad kustutatakse seejärel automaatselt.",
             "Kampaaniakoodide lunastuste juures hoitavad IP-aadresside võtmega räsid kustutatakse 12 kuud pärast kampaania lõppu.",
             "Hinnapakkumised koos nendega salvestatud kontaktandmete ja nõusolekukirjega kustutatakse 180 päeva pärast pakkumist. Partneri jaoks avatud registreeritud tehing jääb meie partnerikirjetesse selle tehingu kirjena ning me kustutame selles olevad kontaktandmed soovi korral.",
-            "Nõuetele vastavatele organisatsioonidele tasuta Professionali taotlused kustutatakse 12 kuud pärast otsust, kui taotlus lükatakse tagasi või võetakse tagasi. Rahuldatud taotlust säilitatakse koos selle alusel tekkinud deklaratsiooniga ning mõlemad kustutatakse 36 kuud pärast deklaratsiooni lõppemist."
+            "Nõuetele vastavatele organisatsioonidele tasuta Professionali taotlused kustutatakse 12 kuud pärast otsust, kui taotlus lükatakse tagasi või võetakse tagasi. Rahuldatud taotlust säilitatakse koos selle alusel tekkinud deklaratsiooniga ning mõlemad kustutatakse 36 kuud pärast deklaratsiooni lõppemist.",
+            "Tasuta paketiga konto, millel ei ole kahekümne nelja (24) kuu jooksul olnud tegevust, suletakse pärast vähemalt kolmkümmend (30) päeva varem e-posti teel antud teadet ja kustutatakse kolmkümmend (30) päeva pärast sulgemist. Kontod, mille e-posti aadressi ei kinnitatud kunagi, kustutatakse kolmkümmend (30) päeva pärast registreerumist. Arvelduskirjeid ja nõustumiskirjeid säilitatakse käesolevas jaotises nimetatud tähtaegade jooksul.",
+            "Konto kustutamisel säilitatakse selle hoidlate identifikaatorite, tasuta Professionali taotlustes kasutatud ettevõtte nime, ettevõtte domeeni ja e-posti aadressi ning selle kampaaniakoodide lunastuste ühesuunalisi räsisid kakskümmend neli (24) kuud ja seejärel need kustutatakse. Need ei sisalda väärtusi endid ja neid kasutatakse ainult selleks, et takistada kustutatud kontol tasuta pakkumist uuesti kasutamast või hoidlat tasuta kontode vahel üle viimast. Tasuta kontosid omavahel siduvate kontrollide tulemused, milles võrreldakse võrguaadresside, masinatunnuste ja e-posti aadresside võtmega räsisid, vaatab läbi inimene ning need kustutatakse kakskümmend neli (24) kuud pärast seda, kui neid viimati täheldati."
           ],
           "id": "data-retention",
           "title": "5. Andmete säilitamine"
@@ -3305,7 +3317,8 @@
             "Sõltuvalt teie jurisdiktsioonist võivad teil olla järgmised õigused seoses oma isikuandmetega:"
           ],
           "content2": [
-            "Nende õiguste kasutamiseks võtke meiega ühendust aadressil <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a>. Vastame 30 päeva jooksul."
+            "Nende õiguste kasutamiseks võtke meiega ühendust aadressil <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a>. Vastame 30 päeva jooksul.",
+            "Konto omanik saab konto ka ise sulgeda ja selle andmed kustutada kontoportaalis jaotises Seaded. Suletud kontot saab taastada kolmekümne (30) päeva jooksul ning seejärel see kustutatakse, välja arvatud arveldus- ja nõustumiskirjed, mida säilitatakse jaotises 5 nimetatud tähtaegade jooksul."
           ],
           "id": "your-rights",
           "items": [
@@ -9816,7 +9829,7 @@
                 "<strong>\"Klaster\"</strong> tähendab kahte või enamat masinat, mida teenuste abil käitatakse koos ühtse salvestus- või arvutusvaramuna. <strong>\"Sõlm\"</strong> tähendab ühte klastri liikmeks olevat masinat. Sõlm on käesolevate tingimuste tähenduses igas mõttes masin ja iga sõlm kulutab ühe masinaaktiveerimise. Klastreid ei koondata ega soodustata: viiest sõlmest koosnev klaster kulutab viis masinaaktiveerimist.",
                 "<strong>Masinaaktiveerimiste ülempiir</strong> tähendab masinate maksimaalset arvu, millel võib korraga olla aktiveerimine. See on tellimusele märgitud. Avaldatud paketinäitajad masinaaktiveerimiste ülempiiri, suurima hoidla mahu, kuus tehtavate serveriseadistuste ja Rediacci majutatud varunduse salvestusruumi kohta on standardsed vaikeväärtused; tellimusvormis või partnerilepingus kokku lepitud näitaja asendab selle tellimuse vaikeväärtuse ning Enterprise-tellimusvorm võib määrata ükskõik millise neist kõrgemaks. Klasterdamine on saadaval ainult Enterprise-lepingute ja partnerilepingute alusel.",
                 "Masinaaktiveerimine kulub, kui hoidla luuakse, kopeeritakse või paigutatakse masinale, ning vabastatakse automaatselt pärast tegevusetuse perioodi. Üksnes infrastruktuuri ehitamine, sealhulgas klastri loomine ja sellega sõlmede liitmine, aktiveerimist ei kuluta.",
-                "Kui kõik aktiveerimised on kasutusel, võib Rediacc keelduda täiendava masina aktiveerimisest. Masinad, millel juba on aktiveerimine, jätkavad tööd ja võivad oma olemasolevaid litsentse uuendada ning Rediacc võib sellised uuendused ülempiiri ületamisena registreerida ja teiega tellimuse korrastamiseks ühendust võtta."
+                "Kui kõik aktiveerimised on kasutusel, võib Rediacc keelduda täiendava masina aktiveerimisest. Masinad, millel juba on aktiveerimine, jätkavad tööd ja võivad oma olemasolevaid litsentse uuendada ning Rediacc võib sellised uuendused ülempiiri ületamisena registreerida ja teiega tellimuse korrastamiseks ühendust võtta. Tasuta paketiga konto puhul võidakse keelduda uuendamisest, mis ületaks ülempiiri, välja arvatud selle konto tasulise tellimuse lõppemisele järgneva kolmekümne (30) päeva jooksul."
               ],
               "title": "6.5 Masinaaktiveerimised, klastrid ja sõlmed"
             },
@@ -9824,14 +9837,16 @@
               "title": "6.6 Professional, tasuta nõuetele vastavatele organisatsioonidele",
               "content": [
                 "<strong>„Nõuetele vastav organisatsioon“</strong> on füüsiline isik, mittetulunduslik projekt, haridusasutus, avatud lähtekoodiga projekt või organisatsioon, mis ei ole avalik-õiguslik asutus ja millel on koos sidusettevõtetega vähem kui viiskümmend (50) töötajat (täistööajale taandatult, lepingupartnerid kaasa arvatud) ning viimase kaheteistkümne (12) kuu jooksul vähem kui 500 000 USD tulu koos kaasatud välisrahastusega.",
-                "Vastavust taotletakse ja see kinnitatakse deklaratsiooniga kontoportaalis. Rediacc vaatab iga taotluse läbi ja vastab kahekümne nelja (24) tunni jooksul. Rahuldamine ei kinnita, et klient on nõuetele vastav organisatsioon. Professional jääb tasuta seni, kuni klient on nõuetele vastav organisatsioon. Deklaratsiooni uuendatakse iga kaheteistkümne (12) kuu järel uue taotlusega. Kui klient lakkab olemast nõuetele vastav organisatsioon, teatab klient sellest Rediaccile aadressil <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> ja läheb üle tasulisele paketile. Ühele organisatsioonile koos sidusettevõtetega on saadaval üks tasuta Professional tellimus. Kui deklaratsioon aegub või tühistatakse, läheb konto tagasi Tasuta paketile ja töötavad hoidlad jätkavad tööd.",
+                "Vastavust taotletakse ja see kinnitatakse deklaratsiooniga kontoportaalis. Rediacc vaatab iga taotluse läbi ja vastab kahekümne nelja (24) tunni jooksul. Rahuldamine ei kinnita, et klient on nõuetele vastav organisatsioon. Professional jääb tasuta seni, kuni klient on nõuetele vastav organisatsioon. Deklaratsiooni uuendatakse iga kaheteistkümne (12) kuu järel uue taotlusega. Kui klient lakkab olemast nõuetele vastav organisatsioon, teatab klient sellest Rediaccile aadressil <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> ja läheb üle tasulisele paketile. Üks tasuta Professional tellimus on saadaval iga isiku kohta ning iga organisatsiooni kohta koos selle sidusettevõtetega; kolleegid liituvad organisatsiooni kontoga, haridus- ja avatud lähtekoodiga projektid võivad aga taotleda projektipõhiselt. Rahuldatud taotlus võib alata madalama masinaaktiveerimiste ülempiiriga, mis tõuseb neljateistkümne (14) päeva jooksul avaldatud näitajani. Kui deklaratsioon aegub või tühistatakse, läheb konto tagasi Tasuta paketile ja töötavad hoidlad jätkavad tööd.",
                 "Rediacc võib organisatsiooni deklaratsiooni auditeerida kõige rohkem üks kord kaheteistkümne (12) kuu jooksul, teatades sellest kirjalikult viisteist (15) päeva ette ja küsides seda toetavaid mõistlikke dokumente. Organisatsioon võib vastata enne, kui Rediacc järelduse fikseerib. See punkt ei pane kliendile tõendamiskoormust, mille seadus paneb Rediaccile.",
                 "Kui audit näitab, et organisatsioon ei olnud nõuetele vastav organisatsioon, võib Rediacc tasuta Professional tellimuse tühistada ja esitada arve Professionali hinnakirjajärgse hinna alusel ajavahemiku eest, mil organisatsioon ei vastanud nõuetele, kuid mitte rohkem kui auditi teatele eelnenud kahekümne nelja (24) kuu eest, millele lisandub seadusjärgne intress. Audit ja tagantjärele arveldamine kehtivad ainult organisatsioonidele ja mitte kunagi tarbijale. Eraisik, kellel on tasuta Professional tellimus eesmärkidel, mis ei ole seotud tema kaubandus-, ettevõtlus- või kutsetegevusega, on tarbija ning neid auditeid ja tagantjärele arveldamist tema suhtes kunagi ei kohaldata."
               ]
             },
             "community": {
               "content": [
-                "Tasuta pakett on registreeritud konto tasuta pakett. See sisaldab selle jaoks avaldatud funktsioone ja piiranguid, üksnes kogukonnatuge ega sisalda teenusetaseme lubadust. Konto naaseb Tasuta paketile, kui prooviperiood või tasuline tellimus lõpeb."
+                "Tasuta pakett on registreeritud konto tasuta pakett. See sisaldab selle jaoks avaldatud funktsioone ja piiranguid, üksnes kogukonnatuge ega sisalda teenusetaseme lubadust. Konto naaseb Tasuta paketile, kui prooviperiood või tasuline tellimus lõpeb.",
+                "Iga isik ning iga organisatsioon koos oma sidusettevõtetega võib omada ühte kontot Tasuta paketiga või punkti 6.6 kohase tasuta Professional tellimusega (edaspidi „tasuta konto“), kui Rediacc ei ole kirjalikult teisiti nõustunud. Organisatsiooni kolleegid liituvad selle organisatsiooni kontoga. Hoidla kuulub kontole, mis selle esimesena litsentsis, ning seda ei tohi ühelt tasuta kontolt teisele üle viia; tasulise tellimusega konto võib hoidla üle võtta üksnes seda hoidva konto nõusolekul.",
+                "Mitme tasuta konto avamine või kasutamine paketi piirangute ületamiseks on keelatud, samuti on keelatud masina tunnuse muutmine, kloonimine või jäljendamine piirangust kõrvalehoidmiseks. Kui Rediacc mõistlikult tuvastab sellise kasutuse, võib ta käsitleda asjaomaseid kontosid ühe kontona ühe piirangute kogumi alusel, peatada nende tasuta piirangud või esitada arve selle paketi hinnakirjajärgse hinna alusel, mille piiranguid kasutati, kuid mitte rohkem kui oma teatele eelnenud kahekümne nelja (24) kuu eest. Enne arve esitamist teatab Rediacc sellest e-posti teel ja klient võib vastata. Käesoleva lõike alusel arve esitamist ei kohaldata kunagi tarbija suhtes."
               ],
               "title": "6.2 Tasuta pakett"
             },
@@ -9859,7 +9874,7 @@
         "platform": {
           "content": [
             "Nende tingimuste kohaselt annab Rediacc teile piiratud, mitteainuõigusliku, üleantamatu õiguse platvormile ligi pääseda ja seda kasutada teie tellimuse ajal. Võite anda juurdepääsu volitatud kasutajatele ja vastutate nende käesolevate tingimuste täitmise eest.",
-            "Te vastutate konto mandaatide, API tokenite, pääsuvõtmete (passkey) ja taastekoodide turvalisuse, kogu teie kontol toimuva tegevuse ning kahtlustatavast loata juurdepääsust viivitamata aadressil <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> teavitamise eest. Rediacc võib peatada või kustutada kontod, mis on olnud mitteaktiivsed üle kaheteistkümne (12) kuu.",
+            "Te vastutate konto mandaatide, API tokenite, pääsuvõtmete (passkey) ja taastekoodide turvalisuse, kogu teie kontol toimuva tegevuse ning kahtlustatavast loata juurdepääsust viivitamata aadressil <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> teavitamise eest. Rediacc võib sulgeda Tasuta paketiga konto, millel ei ole kahekümne nelja (24) kuu jooksul olnud tegevust. Tegevus tähendab sisselogimist, API tokeni kasutamist, masina pöördumist platvormi poole, litsentsi väljastamist või uuendamist või varundamist. Rediacc teatab sellest esmalt konto omanikule e-posti teel vähemalt kolmkümmend (30) päeva ette ning kui selle aja jooksul toimub mis tahes tegevus või palutakse konto alles jätta, siis kontot ei suleta. Tasulise tellimuse, tasumata arve või Rediacci juures hoitavate varundusandmetega kontot tegevusetuse tõttu ei suleta. Suletud kontot saab taastada kolmekümne (30) päeva jooksul ning seejärel kustutatakse see punkti 21 kohaselt.",
             "Rediacc võib platvormi funktsioone muuta, uuendada või lõpetada. Kus see on otstarbekas, annab Rediacc olulistest muudatustest ette teada ning muudatus ei vähenda oluliselt tasulise tellimuse põhifunktsionaalsust tasutud arveldusperioodi ajal. Välja arvatud tasuliste tellimuste teenusetaseme leping, ei garanteeri Rediacc katkematut juurdepääsu."
           ],
           "id": "platform",

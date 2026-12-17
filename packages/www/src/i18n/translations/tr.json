@@ -2666,7 +2666,8 @@
         "qualify": {
           "body": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) için {{price}}: aynı anda {{machines}} etkin makine, {{users}} kullanıcı (eğitim ve açık kaynak projeleri için {{specialUsers}}), {{repositories}} depo, ayda {{setups}} kurulum, Rediacc tarafından barındırılan {{storage}} yedekleme depolaması; 12 ay, yenilenebilir.",
           "cta": "Uygunluğunuzu kontrol edin",
-          "short": "Koşullar karşılanırsa ücretsiz"
+          "short": "Koşullar karşılanırsa ücretsiz",
+          "perCompany": "Şirket başına bir tane: iş arkadaşları şirketin kuruluşuna katılır, eğitim ve açık kaynak projeleri ise proje başına başvurur. Bazı başvurular sınırlı kapasiteyle başlar; bu kapasite 14 gün içinde planın tamamına yükselir."
         },
         "startup": {
           "heading": "Startup programı",
@@ -2870,7 +2871,8 @@
           "accountLink": "Ya da hesabınızdan başvurun: 24 saat içinde yanıt"
         },
         "hostedFootnote": "Rediacc tarafından barındırılan = Rediacc tarafından kendi altyapımızda işletilir. Sunucularınız her zaman sizin altyapınızda çalışır.",
-        "byoLine": "Kendi sunucularınızı, yedekleme depolamanızı, yapay zeka anahtarınızı, GPU'nuzu ve kimlik sağlayıcınızı kullanın: Rediacc bunları asla ölçmez ve ücretlendirmez."
+        "byoLine": "Kendi sunucularınızı, yedekleme depolamanızı, yapay zeka anahtarınızı, GPU'nuzu ve kimlik sağlayıcınızı kullanın: Rediacc bunları asla ölçmez ve ücretlendirmez.",
+        "freeAccounts": "Kişi başına bir ücretsiz kuruluş ve şirket başına bir ücretsiz Professional. Bir depo, onu ilk lisanslayan kuruluşta kalır."
       },
       "faq": {
         "heading": "Sıkça Sorulan Sorular",
@@ -2884,7 +2886,7 @@
             "question": "Faturalama nasıl işler?"
           },
           {
-            "answer": "İptal edilen ücretli plan, özelliklerini fatura döneminin sonuna kadar korur; ardından hesap Ücretsiz plana ya da uygunluğu sürdüğü sürece ücretsiz Professional planına geçer. Depolar bu süre boyunca çalışmaya devam eder. Rediacc tarafından barındırılan yedekler yeni kopya almaz; silinmeden önce 30 gün boyunca geri yüklenebilir ve indirilebilir kalır, bu süreçte hatırlatma e-postaları gönderilir.",
+            "answer": "İptal edilen ücretli plan, özelliklerini fatura döneminin sonuna kadar korur; ardından hesap Ücretsiz plana ya da uygunluğu sürdüğü sürece ücretsiz Professional planına geçer. Depolar bu süre boyunca çalışmaya devam eder. Rediacc tarafından barındırılan yedekler yeni kopya almaz; silinmeden önce 30 gün boyunca geri yüklenebilir ve indirilebilir kalır, bu süreçte hatırlatma e-postaları gönderilir. Yeni planın makine limitini aşan makineler, ücretli plan sona erdikten sonra 30 gün boyunca lisanslarını yenilemeye devam eder; bu da makineleri azaltmak veya yeniden ücretli bir plan seçmek için zaman tanır.",
             "question": "İptal edersem ne olur?"
           },
           {
@@ -2901,7 +2903,7 @@
           },
           {
             "question": "Ücretsiz Professional ile Startup programı arasındaki fark nedir?",
-            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Uygunluk için hesabınızdan başvurulur, Rediacc 24 saat içinde yanıt verir ve plan her 12 ayda bir yenilenir. Planın kendi limitleri vardır: aynı anda 3 etkin makine, 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, ayda 500 kurulum ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Startup programı ise 5 yaşından genç ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tüm limitleriyle birlikte 24 ay boyunca %50 indirim, ardından liste fiyatı. Her başvuruyu bir kişi inceler."
+            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Uygunluk için hesabınızdan başvurulur, Rediacc 24 saat içinde yanıt verir ve plan her 12 ayda bir yenilenir. Bazı başvurular sınırlı kapasiteyle başlar; bu kapasite 14 gün içinde planın tamamına yükselir. Planın kendi limitleri vardır: aynı anda 3 etkin makine, 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, ayda 500 kurulum ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Startup programı ise 5 yaşından genç ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tüm limitleriyle birlikte 24 ay boyunca %50 indirim, ardından liste fiyatı. Her başvuruyu bir kişi inceler."
           },
           {
             "question": "Startup programının 24 ayı dolunca ne olur?",
@@ -2914,6 +2916,14 @@
           {
             "question": "Rediacc kendi sunucularımda çalışabilir mi?",
             "answer": "Evet. Rediacc, btrfs (Linux'a yerleşik açık kaynaklı bir depolama sistemi) desteği olan herhangi bir Linux sunucusunda çalışır. Fiziksel sunucular, sanal makineler ve bulut sunucuları (AWS, Azure, GCP, Hetzner, OVH vb.) desteklenir."
+          },
+          {
+            "question": "Bir kişi veya şirket kaç ücretsiz hesaba sahip olabilir?",
+            "answer": "Kişi başına bir ücretsiz kuruluş ve şirket başına bir ücretsiz Professional. İş arkadaşları kendi kuruluşlarını açmak yerine şirketin kuruluşuna katılır; eğitim ve açık kaynak projeleri proje başına başvurur. Daha fazla kuruluş için ücretli bir plan gerekir."
+          },
+          {
+            "question": "Bir depo başka bir hesaba taşınabilir mi?",
+            "answer": "Bir depo, onu ilk lisanslayan kuruluşa aittir ve ücretsiz hesaplar arasında taşınamaz. Mevcut sahibi devri hesap portalında onayladığında ücretli bir hesap depoyu devralabilir."
           }
         ]
       },
@@ -3132,7 +3142,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 3 Ocak 2027",
+        "effectiveDate": "Yürürlük Tarihi: 16 Ocak 2027",
         "title": "Gizlilik Taahhüdümüz"
       },
       "meta": {
@@ -3166,7 +3176,9 @@
             "Bir hesabın kabul kayıtları hesabın ömrü boyunca ve ek olarak üç (3) yıl saklanır; bu süre Estonya hukukunda sözleşmesel talepler için genel zamanaşımı süresidir. Bir Ücretsiz Lisansın kabul kayıtları kabulden itibaren üç (3) yıl saklanır. Her iki durumda da süre dolunca otomatik olarak silinir.",
             "Kampanya kodu kullanımlarıyla birlikte saklanan anahtarlı IP adresi özetleri, kampanyanın bitişinden 12 ay sonra silinir.",
             "Fiyat teklifleri, birlikte saklanan iletişim bilgileri ve onay kaydıyla birlikte, tekliften 180 gün sonra silinir. Bir iş ortağı için açılan kayıtlı fırsat, o fırsatın kaydı olarak iş ortağı kayıtlarımızda kalır ve talep üzerine içindeki iletişim bilgilerini sileriz.",
-            "Uygun Kuruluşlar için ücretsiz Professional başvuruları, reddedildiklerinde veya geri çekildiklerinde karardan 12 ay sonra silinir. Onaylanan bir başvuru, oluşturduğu beyanla birlikte saklanır ve her ikisi de beyanın sona ermesinden 36 ay sonra silinir."
+            "Uygun Kuruluşlar için ücretsiz Professional başvuruları, reddedildiklerinde veya geri çekildiklerinde karardan 12 ay sonra silinir. Onaylanan bir başvuru, oluşturduğu beyanla birlikte saklanır ve her ikisi de beyanın sona ermesinden 36 ay sonra silinir.",
+            "Ücretsiz planda olup yirmi dört (24) ay boyunca hiçbir faaliyet göstermeyen bir hesap, e-postayla en az otuz (30) gün önceden yapılan bildirimin ardından kapatılır ve kapatılmasından otuz (30) gün sonra silinir. E-posta adresi hiç doğrulanmamış hesaplar, kayıttan otuz (30) gün sonra silinir. Faturalandırma kayıtları ve kabul kayıtları bu bölümde belirtilen süreler boyunca saklanır.",
+            "Bir hesap silindiğinde; depo tanımlayıcılarının, ücretsiz Professional başvurularında kullanılan şirket adı, şirket alan adı ve e-posta adresinin ve kampanya kodu kullanımlarının tek yönlü özetleri yirmi dört (24) ay saklanır ve ardından silinir. Bu özetler değerlerin kendisini içermez ve yalnızca silinmiş bir hesabın ücretsiz bir teklifi yeniden kullanmasını veya bir depoyu ücretsiz hesaplar arasında taşımasını önlemek için kullanılır. Ücretsiz hesapları birbirine bağlayan ve ağ adreslerinin, makine tanımlayıcılarının ve e-posta adreslerinin anahtarlı özetlerini karşılaştıran kontrollerin bulguları bir kişi tarafından incelenir ve en son görüldükleri tarihten yirmi dört (24) ay sonra silinir."
           ],
           "id": "data-retention",
           "title": "5. Veri Saklama"
@@ -3292,7 +3304,8 @@
         "yourRights": {
           "content": ["Yargı yetki alanınıza bağlı olarak aşağıdaki haklara sahip olabilirsiniz:"],
           "content2": [
-            "Haklarınızı kullanmak için <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> adresinden bize ulaşın."
+            "Haklarınızı kullanmak için <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> adresinden bize ulaşın.",
+            "Bir hesabın sahibi, hesap portalında Ayarlar bölümünden hesabı kapatabilir ve verilerini silebilir. Kapatılan bir hesap otuz (30) gün boyunca geri yüklenebilir ve ardından silinir; Bölüm 5'te belirtilen süreler boyunca saklanan faturalandırma ve kabul kayıtları bunun dışındadır."
           ],
           "id": "your-rights",
           "items": [
@@ -9807,7 +9820,7 @@
                 "<strong>\"Küme\"</strong>, Hizmetler kullanılarak tek bir depolama veya işlem havuzu olarak birlikte çalıştırılan iki veya daha fazla Makine anlamına gelir. <strong>\"Düğüm\"</strong>, bir Kümenin üyesi olan tek bir Makine anlamına gelir. Düğüm, bu Koşullar bakımından her bakımdan bir Makinedir ve her Düğüm bir Makine etkinleştirmesi tüketir. Kümeler birleştirilmez veya indirim almaz: beş Düğümlü bir Küme beş Makine etkinleştirmesi tüketir.",
                 "<strong>Makine etkinleştirme üst sınırı</strong>, aynı anda etkinleştirmeye sahip olabilecek azami Makine sayısıdır. Abonelikte kayıtlıdır. Makine etkinleştirme üst sınırı, en büyük Depo boyutu, aylık sunucu kurulumu sayısı ve Rediacc tarafından barındırılan yedek depolama için yayımlanan plan rakamları standart varsayılanlardır; bir Sipariş Formunda veya iş ortağı sözleşmesinde kararlaştırılan rakam, o Abonelik için varsayılanın yerine geçer ve bir Enterprise Sipariş Formu bunlardan herhangi birini daha yüksek belirleyebilir. Kümeleme yalnızca Enterprise ve iş ortağı sözleşmeleri kapsamında sunulur.",
                 "Bir Makine etkinleştirmesi, bir Depo oluşturulduğunda, kopyalandığında veya bir Makineye yerleştirildiğinde tüketilir ve bir hareketsizlik süresinden sonra otomatik olarak serbest bırakılır. Yalnızca altyapı kurmak, bir Küme oluşturmak ve ona Düğümler katmak dahil, etkinleştirme tüketmez.",
-                "Tüm etkinleştirmeler kullanımdayken Rediacc ek bir Makinenin etkinleştirilmesini reddedebilir. Zaten etkinleştirilmiş Makineler çalışmaya devam eder ve mevcut lisanslarını yenileyebilir; Rediacc bu yenilemeleri üst sınırın aşılması olarak kaydedebilir ve Aboneliği düzenlemek için sizinle iletişime geçebilir."
+                "Tüm etkinleştirmeler kullanımdayken Rediacc ek bir Makinenin etkinleştirilmesini reddedebilir. Zaten etkinleştirilmiş Makineler çalışmaya devam eder ve mevcut lisanslarını yenileyebilir; Rediacc bu yenilemeleri üst sınırın aşılması olarak kaydedebilir ve Aboneliği düzenlemek için sizinle iletişime geçebilir. Ücretsiz plandaki bir Hesapta, üst sınırı aşacak bir yenileme reddedilebilir; o Hesabın ücretli bir Aboneliğinin sona ermesini izleyen otuz (30) gün bunun dışındadır."
               ],
               "title": "6.5 Makine Etkinleştirmeleri, Kümeler ve Düğümler"
             },
@@ -9815,14 +9828,16 @@
               "title": "6.6 Professional, Uygun Kuruluşlar için Ücretsiz",
               "content": [
                 "<strong>\"Uygun Kuruluş\"</strong>; bir birey, ticari olmayan bir proje, bir eğitim kurumu, açık kaynaklı bir proje ya da kamu kurumu olmayan ve bağlı şirketleriyle birlikte elliden (50) az çalışanı (tam zamanlı eşdeğer, yükleniciler dahil) bulunan ve son on iki (12) ayda gelir ile sağlanan dış finansman toplamı 500.000 ABD dolarının altında kalan bir kuruluştur.",
-                "Uygunluk için hesap portalında başvurulur ve beyan hesap portalında verilir. Rediacc her başvuruyu inceler ve yirmi dört (24) saat içinde yanıt verir. Kabul, Müşterinin Uygun Kuruluş olduğunu teyit etmez. Professional, Müşteri Uygun Kuruluş olmaya devam ettiği sürece ücretsiz kalır. Beyan, her on iki (12) ayda bir yeni bir başvuruyla yenilenir. Müşteri Uygun Kuruluş olmaktan çıktığında Rediacc'ı <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> adresinden bilgilendirir ve ücretli bir plana geçer. Her kuruluş ve bağlı şirketleri için bir ücretsiz Professional Abonelik verilir. Bir beyanın süresi dolduğunda veya beyan iptal edildiğinde Hesap Ücretsiz plana döner; çalışan Depolar çalışmaya devam eder.",
+                "Uygunluk için hesap portalında başvurulur ve beyan hesap portalında verilir. Rediacc her başvuruyu inceler ve yirmi dört (24) saat içinde yanıt verir. Kabul, Müşterinin Uygun Kuruluş olduğunu teyit etmez. Professional, Müşteri Uygun Kuruluş olmaya devam ettiği sürece ücretsiz kalır. Beyan, her on iki (12) ayda bir yeni bir başvuruyla yenilenir. Müşteri Uygun Kuruluş olmaktan çıktığında Rediacc'ı <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> adresinden bilgilendirir ve ücretli bir plana geçer. Kişi başına ve bağlı şirketleriyle birlikte kuruluş başına bir ücretsiz Professional Abonelik verilir; iş arkadaşları kuruluşun Hesabına katılır, eğitim ve açık kaynak projeleri ise proje başına başvurabilir. Kabul edilen bir başvuru daha düşük bir Makine etkinleştirme üst sınırıyla başlayabilir; bu üst sınır on dört (14) gün içinde yayımlanan rakama yükselir. Bir beyanın süresi dolduğunda veya beyan iptal edildiğinde Hesap Ücretsiz plana döner; çalışan Depolar çalışmaya devam eder.",
                 "Rediacc, bir kuruluşun beyanını herhangi bir on iki (12) aylık dönemde en fazla bir kez, on beş (15) gün önceden yazılı bildirimde bulunarak ve beyanı destekleyen makul belgeler isteyerek denetleyebilir. Kuruluş, Rediacc bir tespit kaydetmeden önce yanıt verebilir. Bu Bölüm, kanunun Rediacc'a yüklediği hiçbir ispat yükünü Müşteriye aktarmaz.",
                 "Bir denetim, kuruluşun Uygun Kuruluş olmadığını gösterirse Rediacc ücretsiz Professional Aboneliği iptal edebilir ve kuruluşun uygun olmadığı dönem için, denetim bildiriminden önceki yirmi dört (24) ayı aşmamak üzere, Professional liste fiyatını yasal faiziyle birlikte faturalandırabilir. Denetim ve geriye dönük faturalandırma yalnızca kuruluşlara uygulanır, hiçbir zaman bir tüketiciye uygulanmaz. Ücretsiz Professional Aboneliğe ticari, işletmesel veya mesleki faaliyeti dışındaki amaçlarla sahip olan bir birey tüketicidir ve bu denetimler ile geriye dönük faturalandırma o bireye hiçbir zaman uygulanmaz."
               ]
             },
             "community": {
               "content": [
-                "Ücretsiz plan, kayıtlı bir Hesabın ücret alınmayan planıdır. Kendisi için yayımlanan özellikleri ve limitleri, yalnızca topluluk desteğini sunar ve hizmet taahhüdü içermez. Deneme süresi veya ücretli Abonelik sona erdiğinde Hesap Ücretsiz plana döner."
+                "Ücretsiz plan, kayıtlı bir Hesabın ücret alınmayan planıdır. Kendisi için yayımlanan özellikleri ve limitleri, yalnızca topluluk desteğini sunar ve hizmet taahhüdü içermez. Deneme süresi veya ücretli Abonelik sona erdiğinde Hesap Ücretsiz plana döner.",
+                "Rediacc yazılı olarak aksini kabul etmedikçe, her kişi ve bağlı şirketleriyle birlikte her kuruluş, Ücretsiz planda veya Bölüm 6.6 uyarınca ücretsiz Professional Abonelikle yalnızca bir Hesaba (\"Ücret Alınmayan Hesap\") sahip olabilir. Bir kuruluştaki iş arkadaşları o kuruluşun Hesabına katılır. Bir Depo, onu ilk lisanslayan Hesaba aittir ve bir Ücret Alınmayan Hesaptan diğerine taşınamaz; ücretli Aboneliği olan bir Hesap, bir Depoyu ancak o Depoyu elinde bulunduran Hesabın onayıyla devralabilir.",
+                "Bir planın limitlerini aşmak amacıyla birden fazla Ücret Alınmayan Hesap açmak veya kullanmak yasaktır; bir limitten kaçınmak için bir Makine tanımlayıcısını değiştirmek, kopyalamak veya taklit etmek de yasaktır. Rediacc böyle bir kullanımı makul gerekçelerle tespit ettiğinde, ilgili Hesapları tek bir limit seti altında tek bir Hesap olarak değerlendirebilir, bu Hesapların ücretsiz kullanım limitlerini askıya alabilir veya limitleri kullanılan planın liste fiyatını, bildiriminden önceki yirmi dört (24) ayı aşmamak üzere faturalandırabilir. Rediacc faturalandırmadan önce e-postayla bildirimde bulunur ve Müşteri yanıt verebilir. Bu paragraf uyarınca faturalandırma hiçbir zaman bir tüketiciye uygulanmaz."
               ],
               "title": "6.2 Ücretsiz Plan"
             },
@@ -9830,7 +9845,7 @@
               "content": [
                 "Enterprise Abonelikleri, Rediacc'ın iş ortakları aracılığıyla veya doğrudan bir Sipariş Formu ile satılır. Enterprise Aboneliği bu Koşullara, Kurumsal Yazılım Lisansına ve Sipariş Formuna tabidir. Makine etkinleştirme üst sınırını Sipariş Formu belirler; üst sınır müzakere edilmemişse kırk (40) Makine etkinleştirmesi geçerlidir."
               ],
-              "title": "6.4 Kurumsal"
+              "title": "6.4 Enterprise Planı"
             },
             "freeLicense": {
               "content": [
@@ -9850,7 +9865,7 @@
         "platform": {
           "content": [
             "Bu Koşullara tabi olarak Rediacc size, Aboneliğiniz süresince Platforma erişmek ve onu kullanmak için sınırlı, münhasır olmayan, devredilemez bir hak verir. Yetkili Kullanıcılara erişim verebilirsiniz ve bunların bu Koşullara uyumundan sorumlusunuz.",
-            "Hesap kimlik bilgilerinin, API belirteçlerinin, geçiş anahtarlarının (passkey) ve kurtarma kodlarının güvenliğini sağlamaktan, Hesabınızdaki tüm faaliyetlerden ve şüphelendiğiniz yetkisiz erişimi derhal <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> adresine bildirmekten siz sorumlusunuz. Rediacc, on iki (12) aydan uzun süre etkin olmayan Hesapları askıya alabilir veya silebilir.",
+            "Hesap kimlik bilgilerinin, API belirteçlerinin, geçiş anahtarlarının (passkey) ve kurtarma kodlarının güvenliğini sağlamaktan, Hesabınızdaki tüm faaliyetlerden ve şüphelendiğiniz yetkisiz erişimi derhal <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> adresine bildirmekten siz sorumlusunuz. Rediacc, yirmi dört (24) ay boyunca hiçbir faaliyet göstermemiş, Ücretsiz plandaki bir Hesabı kapatabilir. Faaliyet; oturum açma, bir API belirtecinin kullanılması, bir Makinenin Platformla iletişime geçmesi, bir lisansın verilmesi veya yenilenmesi ya da bir yedekleme anlamına gelir. Rediacc önce Hesap sahibine e-postayla en az otuz (30) gün önceden bildirimde bulunur; bu süre içindeki herhangi bir faaliyet veya Hesabın korunması yönündeki bir talep kapatmayı durdurur. Ücretli bir Aboneliği, ödenmemiş bir faturası veya Rediacc'ta saklanan yedek verisi bulunan bir Hesap, faaliyetsizlik nedeniyle kapatılmaz. Kapatılan bir Hesap otuz (30) gün boyunca geri yüklenebilir ve ardından Bölüm 21 uyarınca silinir.",
             "Rediacc, Platformun özelliklerini değiştirebilir, güncelleyebilir veya kaldırabilir. Rediacc, uygulanabilir olduğunda esaslı değişiklikleri önceden bildirir ve bir değişiklik, ödenmiş bir faturalandırma döneminde ücretli bir Aboneliğin temel işlevselliğini önemli ölçüde azaltmaz. Ücretli Abonelikler için Hizmet Seviyesi Sözleşmesi dışında Rediacc kesintisiz erişimi garanti etmez."
           ],
           "id": "platform",

@@ -2684,7 +2684,8 @@
         "qualify": {
           "body": "{{price}} für Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden): {{machines}} gleichzeitig aktive Maschinen, {{users}} Benutzer ({{specialUsers}} für Bildungs- und Open-Source-Projekte), {{repositories}} Repositories, {{setups}} Setups pro Monat, {{storage}} von Rediacc gehosteter Backup-Speicher; 12 Monate, verlängerbar.",
           "cta": "Voraussetzungen prüfen",
-          "short": "Kostenlos bei Berechtigung"
+          "short": "Kostenlos bei Berechtigung",
+          "perCompany": "Eins pro Unternehmen: Kollegen treten der Organisation des Unternehmens bei, während Bildungs- und Open-Source-Projekte pro Projekt beantragen. Manche Anträge starten mit begrenzter Kapazität, die innerhalb von 14 Tagen auf den vollen Tarif steigt."
         },
         "startup": {
           "heading": "Startup-Programm",
@@ -2888,7 +2889,8 @@
           "accountLink": "Oder in Ihrem Konto beantragen: Antwort innerhalb von 24 Stunden"
         },
         "hostedFootnote": "Von Rediacc gehostet = von Rediacc auf unserer Infrastruktur betrieben. Ihre Server laufen immer auf Ihrer.",
-        "byoLine": "Bringen Sie eigene Server, eigenen Backup-Speicher, KI-Schlüssel, GPU und Identitätsanbieter mit: Rediacc misst ihre Nutzung nie und berechnet nichts dafür."
+        "byoLine": "Bringen Sie eigene Server, eigenen Backup-Speicher, KI-Schlüssel, GPU und Identitätsanbieter mit: Rediacc misst ihre Nutzung nie und berechnet nichts dafür.",
+        "freeAccounts": "Eine kostenlose Organisation pro Person und ein kostenloses Professional pro Unternehmen. Ein Repository bleibt bei der Organisation, die es zuerst lizenziert hat."
       },
       "faq": {
         "heading": "Häufig gestellte Fragen",
@@ -2902,7 +2904,7 @@
             "question": "Wie funktioniert die Abrechnung?"
           },
           {
-            "answer": "Ein gekündigter kostenpflichtiger Tarif behält seine Funktionen bis zum Ende des Abrechnungszeitraums, danach wechselt das Konto in den Gratis-Tarif oder, solange die Berechtigung gilt, in das kostenlose Professional. Repositories laufen die ganze Zeit weiter. Von Rediacc gehostete Backups erstellen keine neuen Kopien und bleiben 30 Tage lang wiederherstellbar und herunterladbar, mit Erinnerungs-E-Mails, bevor sie gelöscht werden.",
+            "answer": "Ein gekündigter kostenpflichtiger Tarif behält seine Funktionen bis zum Ende des Abrechnungszeitraums, danach wechselt das Konto in den Gratis-Tarif oder, solange die Berechtigung gilt, in das kostenlose Professional. Repositories laufen die ganze Zeit weiter. Von Rediacc gehostete Backups erstellen keine neuen Kopien und bleiben 30 Tage lang wiederherstellbar und herunterladbar, mit Erinnerungs-E-Mails, bevor sie gelöscht werden. Maschinen über dem Maschinenlimit des neuen Tarifs verlängern ihre Lizenzen noch 30 Tage nach dem Ende des kostenpflichtigen Tarifs. So bleibt Zeit, ihre Zahl zu verringern oder wieder einen kostenpflichtigen Tarif zu wählen.",
             "question": "Was passiert, wenn ich kündige?"
           },
           {
@@ -2919,7 +2921,7 @@
           },
           {
             "question": "Was ist der Unterschied zwischen dem kostenlosen Professional und dem Startup-Programm?",
-            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden). Die Berechtigung beantragen Sie in Ihrem Konto, Rediacc antwortet innerhalb von 24 Stunden, und der Tarif wird alle 12 Monate erneuert. Er hat eigene Limits: 3 gleichzeitig aktive Maschinen, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 500 Setups pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit vollen Limits, für 24 Monate, danach Listenpreis. Jede Bewerbung wird von einem Menschen geprüft."
+            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden). Die Berechtigung beantragen Sie in Ihrem Konto, Rediacc antwortet innerhalb von 24 Stunden, und der Tarif wird alle 12 Monate erneuert. Manche Anträge starten mit begrenzter Kapazität, die innerhalb von 14 Tagen auf den vollen Tarif steigt. Der Tarif hat eigene Limits: 3 gleichzeitig aktive Maschinen, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 500 Setups pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit vollen Limits, für 24 Monate, danach Listenpreis. Jeder Antrag wird von einem Menschen geprüft."
           },
           {
             "question": "Was passiert nach den 24 Monaten des Startup-Programms?",
@@ -2932,6 +2934,14 @@
           {
             "question": "Läuft Rediacc auf meinen eigenen Servern?",
             "answer": "Ja. Rediacc läuft auf jedem Linux-Server mit btrfs-Unterstützung (einem quelloffenen Speichersystem, das fest in Linux integriert ist). Physische Server, virtuelle Maschinen und Cloud-Server (AWS, Azure, GCP, Hetzner, OVH usw.) werden alle unterstützt."
+          },
+          {
+            "question": "Wie viele kostenlose Konten kann eine Person oder ein Unternehmen haben?",
+            "answer": "Eine kostenlose Organisation pro Person und ein kostenloses Professional pro Unternehmen. Kollegen treten der Organisation des Unternehmens bei, statt eine eigene zu eröffnen; Bildungs- und Open-Source-Projekte beantragen es pro Projekt. Weitere Organisationen benötigen einen kostenpflichtigen Tarif."
+          },
+          {
+            "question": "Kann ein Repository in ein anderes Konto wechseln?",
+            "answer": "Ein Repository gehört der Organisation, die es zuerst lizenziert hat, und kann nicht zwischen kostenlosen Konten wechseln. Ein kostenpflichtiges Konto kann es übernehmen, sobald der aktuelle Inhaber die Übertragung im Kontoportal genehmigt."
           }
         ]
       },
@@ -3150,7 +3160,7 @@
         "title": "Fragen?"
       },
       "hero": {
-        "effectiveDate": "Gültig ab: 3. Januar 2027",
+        "effectiveDate": "Gültig ab: 16. Januar 2027",
         "title": "Unser Datenschutzversprechen"
       },
       "meta": {
@@ -3184,7 +3194,9 @@
             "Nachweise über die Annahme eines Kontos werden für die Dauer des Kontos plus drei (3) Jahre aufbewahrt; das ist die allgemeine Verjährungsfrist für vertragliche Ansprüche nach estnischem Recht. Nachweise über die Annahme einer Kostenlosen Lizenz werden drei (3) Jahre ab der Annahme aufbewahrt. Danach werden beide automatisch gelöscht.",
             "Verschlüsselte Hashes von IP-Adressen, die zu eingelösten Aktionscodes gespeichert sind, werden 12 Monate nach dem Ende der Aktion gelöscht.",
             "Preisangebote werden samt den dazu gespeicherten Kontaktdaten und dem Einwilligungsnachweis 180 Tage nach dem Angebot gelöscht. Ein für einen Partner eröffneter registrierter Deal bleibt als Nachweis dieses Deals in unseren Partnerunterlagen; auf Anfrage löschen wir die darin enthaltenen Kontaktdaten.",
-            "Anträge auf Professional, kostenlos für Berechtigte Organisationen, werden 12 Monate nach der Entscheidung gelöscht, wenn sie abgelehnt oder zurückgezogen wurden. Ein genehmigter Antrag wird zusammen mit der daraus entstandenen Erklärung aufbewahrt; beide werden 36 Monate nach dem Ende der Erklärung gelöscht."
+            "Anträge auf Professional, kostenlos für Berechtigte Organisationen, werden 12 Monate nach der Entscheidung gelöscht, wenn sie abgelehnt oder zurückgezogen wurden. Ein genehmigter Antrag wird zusammen mit der daraus entstandenen Erklärung aufbewahrt; beide werden 36 Monate nach dem Ende der Erklärung gelöscht.",
+            "Ein Konto im Gratis-Tarif, das vierundzwanzig (24) Monate lang keine Aktivität hatte, wird nach einer Ankündigung per E-Mail mit einer Frist von mindestens dreißig (30) Tagen geschlossen und dreißig (30) Tage nach der Schließung gelöscht. Konten, deren E-Mail-Adresse nie bestätigt wurde, werden dreißig (30) Tage nach der Registrierung gelöscht. Abrechnungsunterlagen und Nachweise über die Annahme werden für die in diesem Abschnitt genannten Zeiträume aufbewahrt.",
+            "Wird ein Konto gelöscht, werden Einweg-Hashes seiner Repository-Kennungen, des Firmennamens, der Firmendomain und der E-Mail-Adresse, die für Anträge auf kostenloses Professional verwendet wurden, sowie seiner Einlösungen von Aktionscodes vierundzwanzig (24) Monate lang aufbewahrt und dann gelöscht. Sie enthalten nicht die Werte selbst und werden nur verwendet, um zu verhindern, dass ein gelöschtes Konto ein unentgeltliches Angebot erneut nutzt oder ein Repository zwischen unentgeltlichen Konten verschiebt. Ergebnisse der Prüfungen, die unentgeltliche Konten miteinander in Verbindung bringen und dazu verschlüsselte Hashes von Netzwerkadressen, Maschinenkennungen und E-Mail-Adressen vergleichen, werden von einem Menschen geprüft und vierundzwanzig (24) Monate nach ihrem letzten Auftreten gelöscht."
           ],
           "id": "data-retention",
           "title": "5. Datenspeicherung"
@@ -3314,7 +3326,8 @@
         "yourRights": {
           "content": ["Je nach Rechtsordnung haben Sie möglicherweise folgende Rechte:"],
           "content2": [
-            "Kontaktieren Sie uns unter <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a>, um Ihre Rechte auszuüben."
+            "Kontaktieren Sie uns unter <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a>, um Ihre Rechte auszuüben.",
+            "Der Inhaber eines Kontos kann das Konto außerdem im Kontoportal unter Einstellungen schließen und dessen Daten löschen. Ein geschlossenes Konto kann dreißig (30) Tage lang wiederhergestellt werden und wird danach gelöscht, ausgenommen die Abrechnungsunterlagen und Nachweise über die Annahme, die für die in Abschnitt 5 genannten Zeiträume aufbewahrt werden."
           ],
           "id": "your-rights",
           "items": [
@@ -9862,7 +9875,9 @@
             "community": {
               "title": "6.2 Gratis-Tarif",
               "content": [
-                "Der Gratis-Tarif ist der unentgeltliche Tarif eines registrierten Kontos. Er umfasst die dafür veröffentlichten Funktionen und Limits, ausschließlich Support durch die Nutzergemeinschaft und keine Servicezusage. Ein Konto fällt auf den Gratis-Tarif zurück, wenn ein Test- oder kostenpflichtiges Abonnement endet."
+                "Der Gratis-Tarif ist der unentgeltliche Tarif eines registrierten Kontos. Er umfasst die dafür veröffentlichten Funktionen und Limits, ausschließlich Support durch die Nutzergemeinschaft und keine Servicezusage. Ein Konto fällt auf den Gratis-Tarif zurück, wenn ein Test- oder kostenpflichtiges Abonnement endet.",
+                "Jede Person sowie jede Organisation zusammen mit ihren verbundenen Unternehmen darf ein Konto im Gratis-Tarif oder mit dem kostenlosen Professional-Abonnement nach Abschnitt 6.6 halten (ein „Unentgeltliches Konto“), sofern Rediacc nicht schriftlich etwas anderes zustimmt. Beschäftigte einer Organisation treten dem Konto dieser Organisation bei. Ein Repository gehört dem Konto, das es zuerst lizenziert hat, und darf nicht von einem Unentgeltlichen Konto in ein anderes verschoben werden; ein Konto mit einem kostenpflichtigen Abonnement darf ein Repository nur mit Zustimmung des Kontos übernehmen, das es hält.",
+                "Das Eröffnen oder Nutzen mehrerer Unentgeltlicher Konten, um die Limits eines Tarifs zu überschreiten, ist untersagt, ebenso das Verändern, Klonen oder Nachahmen einer Maschinenkennung, um ein Limit zu umgehen. Stellt Rediacc eine solche Nutzung mit hinreichenden Gründen fest, kann Rediacc die betroffenen Konten als ein Konto mit einem einzigen Satz von Limits behandeln, ihre unentgeltlichen Limits aussetzen oder den Listenpreis des Tarifs, dessen Limits genutzt wurden, in Rechnung stellen, höchstens für die vierundzwanzig (24) Monate vor der entsprechenden Mitteilung. Rediacc informiert vor der Rechnungsstellung per E-Mail, und der Kunde kann Stellung nehmen. Eine Rechnungsstellung nach diesem Absatz gilt niemals gegenüber einem Verbraucher."
               ]
             },
             "paid": {
@@ -9883,14 +9898,14 @@
                 "Ein <strong>„Cluster“</strong> sind zwei oder mehr Maschinen, die mithilfe der Dienste gemeinsam als ein Speicher- oder Rechenverbund betrieben werden. Ein <strong>„Knoten“</strong> ist eine Maschine, die Mitglied eines Clusters ist. Ein Knoten gilt im Sinne dieser Bedingungen in jeder Hinsicht als Maschine, und jeder Knoten verbraucht eine Maschinenaktivierung. Cluster werden weder gebündelt noch vergünstigt: Ein Cluster aus fünf Knoten verbraucht fünf Maschinenaktivierungen.",
                 "Die <strong>Obergrenze für Maschinenaktivierungen</strong> ist die Höchstzahl an Maschinen, die gleichzeitig eine Aktivierung halten dürfen. Sie ist im Abonnement hinterlegt. Die veröffentlichten Tarifwerte für die Obergrenze für Maschinenaktivierungen, die maximale Repository-Größe, die Server-Setups pro Monat und den von Rediacc gehosteten Backup-Speicher sind die Standardwerte; ein in einem Bestellformular oder Partnervertrag vereinbarter Wert ersetzt für dieses Abonnement den Standardwert, und ein Enterprise-Bestellformular kann jeden dieser Werte höher festlegen. Clustering ist nur im Rahmen von Enterprise- und Partnerverträgen verfügbar.",
                 "Eine Maschinenaktivierung wird verbraucht, wenn ein Repository auf einer Maschine erstellt, kopiert oder abgelegt wird, und nach einer Zeit der Inaktivität automatisch wieder freigegeben. Der bloße Aufbau von Infrastruktur, einschließlich des Anlegens eines Clusters und des Hinzufügens von Knoten, verbraucht keine Aktivierung.",
-                "Sind alle Aktivierungen belegt, kann Rediacc die Aktivierung einer weiteren Maschine verweigern. Maschinen, die bereits eine Aktivierung halten, laufen weiter und können ihre bestehenden Lizenzen erneuern. Rediacc kann solche Verlängerungen als Überschreitung der Obergrenze vermerken und Sie kontaktieren, um das Abonnement abzustimmen."
+                "Sind alle Aktivierungen belegt, kann Rediacc die Aktivierung einer weiteren Maschine verweigern. Maschinen, die bereits eine Aktivierung halten, laufen weiter und können ihre bestehenden Lizenzen erneuern. Rediacc kann solche Verlängerungen als Überschreitung der Obergrenze vermerken und Sie kontaktieren, um das Abonnement abzustimmen. Bei einem Konto im Gratis-Tarif kann eine Verlängerung, die die Obergrenze überschreiten würde, verweigert werden, außer in den dreißig (30) Tagen nach dem Ende eines kostenpflichtigen Abonnements dieses Kontos."
               ]
             },
             "eligibleOrganization": {
               "title": "6.6 Professional, kostenlos für Berechtigte Organisationen",
               "content": [
                 "Eine <strong>„Berechtigte Organisation“</strong> ist eine Einzelperson, ein nicht kommerzielles Projekt, eine Bildungseinrichtung, ein Open-Source-Projekt oder eine Organisation, die keine Behörde ist und die zusammen mit ihren verbundenen Unternehmen weniger als fünfzig (50) Beschäftigte (Vollzeitäquivalente, einschließlich Auftragnehmern) sowie in den letzten zwölf (12) Monaten weniger als 500.000 USD an Umsatz zuzüglich eingeworbener externer Finanzierung hat.",
-                "Die Berechtigung wird im Kontoportal beantragt und erklärt. Rediacc prüft jeden Antrag und antwortet innerhalb von vierundzwanzig (24) Stunden. Die Annahme bestätigt nicht, dass der Kunde eine Berechtigte Organisation ist. Professional bleibt kostenlos, solange der Kunde eine Berechtigte Organisation ist. Die Erklärung wird alle zwölf (12) Monate durch einen neuen Antrag erneuert. Ist der Kunde keine Berechtigte Organisation mehr, teilt er dies Rediacc unter <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> mit und wechselt zu einem kostenpflichtigen Tarif. Je Organisation und ihren verbundenen Unternehmen steht ein kostenloses Professional-Abonnement zur Verfügung. Läuft eine Erklärung ab oder wird sie widerrufen, kehrt das Konto zum Gratis-Tarif zurück, und laufende Repositories arbeiten weiter.",
+                "Die Berechtigung wird im Kontoportal beantragt und erklärt. Rediacc prüft jeden Antrag und antwortet innerhalb von vierundzwanzig (24) Stunden. Die Annahme bestätigt nicht, dass der Kunde eine Berechtigte Organisation ist. Professional bleibt kostenlos, solange der Kunde eine Berechtigte Organisation ist. Die Erklärung wird alle zwölf (12) Monate durch einen neuen Antrag erneuert. Ist der Kunde keine Berechtigte Organisation mehr, teilt er dies Rediacc unter <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> mit und wechselt zu einem kostenpflichtigen Tarif. Je Person und je Organisation zusammen mit ihren verbundenen Unternehmen steht ein kostenloses Professional-Abonnement zur Verfügung; Beschäftigte treten dem Konto der Organisation bei, während Bildungs- und Open-Source-Projekte pro Projekt einen Antrag stellen können. Ein angenommener Antrag kann mit einer niedrigeren Obergrenze für Maschinenaktivierungen beginnen, die innerhalb von vierzehn (14) Tagen auf den veröffentlichten Wert steigt. Läuft eine Erklärung ab oder wird sie widerrufen, kehrt das Konto zum Gratis-Tarif zurück, und laufende Repositories arbeiten weiter.",
                 "Rediacc darf die Erklärung einer Organisation höchstens einmal innerhalb von zwölf (12) Monaten mit einer schriftlichen Frist von fünfzehn (15) Tagen prüfen und dazu angemessene Nachweise anfordern. Die Organisation kann Stellung nehmen, bevor Rediacc ein Ergebnis festhält. Dieser Abschnitt verlagert keine Beweislast, die das Gesetz Rediacc auferlegt, auf den Kunden.",
                 "Ergibt eine Prüfung, dass eine Organisation keine Berechtigte Organisation war, darf Rediacc das kostenlose Professional-Abonnement widerrufen und den Listenpreis von Professional für den Zeitraum in Rechnung stellen, in dem die Organisation nicht berechtigt war, höchstens für die vierundzwanzig (24) Monate vor der Prüfungsankündigung, zuzüglich Zinsen in gesetzlicher Höhe. Prüfung und Nachberechnung gelten nur für Organisationen und niemals für Verbraucher. Eine Person, die das kostenlose Professional-Abonnement zu Zwecken außerhalb ihrer gewerblichen, geschäftlichen oder beruflichen Tätigkeit hält, ist Verbraucher, und diese Prüfungen und Nachberechnungen finden auf sie niemals Anwendung."
               ]
@@ -9902,7 +9917,7 @@
           "title": "9. Zugang zur Plattform",
           "content": [
             "Nach Maßgabe dieser Bedingungen räumt Rediacc Ihnen für die Dauer Ihres Abonnements ein beschränktes, nicht ausschließliches, nicht übertragbares Recht ein, auf die Plattform zuzugreifen und sie zu nutzen. Sie können Autorisierten Benutzern Zugang gewähren und sind dafür verantwortlich, dass diese sich an diese Bedingungen halten.",
-            "Sie sind dafür verantwortlich, Zugangsdaten des Kontos, API-Token, Passkeys und Wiederherstellungscodes sicher aufzubewahren, für alle Aktivitäten unter Ihrem Konto einzustehen und <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> bei dem Verdacht auf unbefugten Zugriff umgehend zu benachrichtigen. Rediacc kann Konten sperren oder löschen, die länger als zwölf (12) Monate inaktiv bleiben.",
+            "Sie sind dafür verantwortlich, Zugangsdaten des Kontos, API-Token, Passkeys und Wiederherstellungscodes sicher aufzubewahren, für alle Aktivitäten unter Ihrem Konto einzustehen und <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> bei dem Verdacht auf unbefugten Zugriff umgehend zu benachrichtigen. Rediacc kann ein Konto im Gratis-Tarif schließen, das vierundzwanzig (24) Monate lang keine Aktivität hatte. Aktivität ist eine Anmeldung, die Nutzung eines API-Tokens, eine Kontaktaufnahme einer Maschine mit der Plattform, die Ausstellung oder Verlängerung einer Lizenz oder ein Backup. Rediacc kündigt dies dem Inhaber des Kontos zuvor mindestens dreißig (30) Tage im Voraus per E-Mail an, und jede Aktivität oder eine Aufforderung, das Konto zu behalten, innerhalb dieser Frist verhindert die Schließung. Ein Konto mit einem kostenpflichtigen Abonnement, einer unbezahlten Rechnung oder bei Rediacc gespeicherten Backup-Daten wird nicht wegen Inaktivität geschlossen. Ein geschlossenes Konto kann dreißig (30) Tage lang wiederhergestellt werden und wird danach gemäß Abschnitt 21 gelöscht.",
             "Rediacc kann Funktionen der Plattform ändern, aktualisieren oder einstellen. Soweit praktikabel, kündigt Rediacc wesentliche Änderungen vorab an, und eine Änderung schränkt die Kernfunktionen eines kostenpflichtigen Abonnements während eines bezahlten Abrechnungszeitraums nicht wesentlich ein. Abgesehen von der Service-Level-Vereinbarung für kostenpflichtige Abonnements garantiert Rediacc keinen unterbrechungsfreien Zugang."
           ]
         },

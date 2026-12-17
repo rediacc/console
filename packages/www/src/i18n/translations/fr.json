@@ -2682,7 +2682,8 @@
         "qualify": {
           "body": "{{price}} pour les particuliers, l'enseignement, l'open source, les usages non commerciaux et les organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public) : {{machines}} machines actives simultanément, {{users}} utilisateurs ({{specialUsers}} pour les projets d'enseignement et open source), {{repositories}} dépôts, {{setups}} mises en place par mois, {{storage}} de stockage de sauvegarde hébergé par Rediacc ; 12 mois, renouvelable.",
           "cta": "Vérifier mon éligibilité",
-          "short": "Gratuit si éligible"
+          "short": "Gratuit si éligible",
+          "perCompany": "Un par entreprise : les collègues rejoignent l'organisation de l'entreprise, tandis que les projets d'enseignement et open source font une demande par projet. Certaines demandes commencent avec une capacité limitée, qui passe au forfait complet dans un délai de 14 jours."
         },
         "startup": {
           "heading": "Programme Start-up",
@@ -2886,7 +2887,8 @@
           "accountLink": "Ou faites la demande dans votre compte : réponse sous 24 heures"
         },
         "hostedFootnote": "Hébergé par Rediacc = exploité par Rediacc sur notre infrastructure. Vos serveurs tournent toujours sur la vôtre.",
-        "byoLine": "Apportez vos propres serveurs, stockage de sauvegarde, clé d'IA, GPU et fournisseur d'identité : Rediacc ne les décompte ni ne les facture jamais."
+        "byoLine": "Apportez vos propres serveurs, stockage de sauvegarde, clé d'IA, GPU et fournisseur d'identité : Rediacc ne les décompte ni ne les facture jamais.",
+        "freeAccounts": "Une organisation gratuite par personne et un Professional gratuit par entreprise. Un dépôt reste rattaché à l'organisation qui l'a placé sous licence en premier."
       },
       "faq": {
         "heading": "Foire aux questions",
@@ -2900,7 +2902,7 @@
             "question": "Comment fonctionne la facturation ?"
           },
           {
-            "answer": "Un forfait payant résilié conserve ses fonctions jusqu'à la fin de la période de facturation, puis le compte passe au forfait Gratuit, ou à Professional gratuit tant que son éligibilité est valide. Les dépôts continuent de tourner pendant tout ce temps. Les sauvegardes hébergées par Rediacc ne prennent plus de nouvelles copies et restent restaurables et téléchargeables pendant 30 jours, avec des e-mails de rappel, avant d'être supprimées.",
+            "answer": "Un forfait payant résilié conserve ses fonctions jusqu'à la fin de la période de facturation, puis le compte passe au forfait Gratuit, ou à Professional gratuit tant que son éligibilité est valide. Les dépôts continuent de tourner pendant tout ce temps. Les sauvegardes hébergées par Rediacc ne prennent plus de nouvelles copies et restent restaurables et téléchargeables pendant 30 jours, avec des e-mails de rappel, avant d'être supprimées. Les machines au-delà de la limite de machines du nouveau forfait continuent de renouveler leurs licences pendant 30 jours après la fin du forfait payant, ce qui laisse le temps d'en réduire le nombre ou de choisir à nouveau un forfait payant.",
             "question": "Que se passe-t-il si j'annule ?"
           },
           {
@@ -2917,7 +2919,7 @@
           },
           {
             "question": "Quelle différence entre Professional gratuit et le programme Start-up ?",
-            "answer": "Professional gratuit ne coûte rien. Il s'adresse aux particuliers, à l'enseignement, à l'open source, aux usages non commerciaux et aux organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public). L'éligibilité fait l'objet d'une demande dans le compte, Rediacc répond sous 24 heures, le forfait est renouvelé tous les 12 mois et il a ses propres limites : 3 machines actives simultanément, 2 utilisateurs (10 pour les projets d'enseignement et open source), 25 dépôts, 500 mises en place par mois et 25 GB de stockage de sauvegarde hébergé par Rediacc. Le programme Start-up s'adresse aux entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de réduction sur Professional ou Business payant, avec toutes leurs limites, pendant 24 mois, puis le prix catalogue. Chaque demande est examinée par une personne."
+            "answer": "Professional gratuit ne coûte rien. Il s'adresse aux particuliers, à l'enseignement, à l'open source, aux usages non commerciaux et aux organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public). L'éligibilité fait l'objet d'une demande dans le compte, Rediacc répond sous 24 heures et le forfait est renouvelé tous les 12 mois. Certaines demandes commencent avec une capacité limitée, qui passe au forfait complet dans un délai de 14 jours. Le forfait a ses propres limites : 3 machines actives simultanément, 2 utilisateurs (10 pour les projets d'enseignement et open source), 25 dépôts, 500 mises en place par mois et 25 GB de stockage de sauvegarde hébergé par Rediacc. Le programme Start-up s'adresse aux entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de réduction sur Professional ou Business payant, avec toutes leurs limites, pendant 24 mois, puis le prix catalogue. Chaque demande est examinée par une personne."
           },
           {
             "question": "Que se passe-t-il après les 24 mois du programme Start-up ?",
@@ -2930,6 +2932,14 @@
           {
             "question": "Rediacc fonctionne-t-il sur mes propres serveurs ?",
             "answer": "Oui. Rediacc fonctionne sur tout serveur Linux compatible btrfs (un système de stockage open source intégré à Linux). Serveurs physiques, machines virtuelles et instances cloud (AWS, Azure, GCP, Hetzner, OVH, etc.) sont tous pris en charge."
+          },
+          {
+            "question": "Combien de comptes gratuits une personne ou une entreprise peut-elle avoir ?",
+            "answer": "Une organisation gratuite par personne, et un Professional gratuit par entreprise. Les collègues rejoignent l'organisation de l'entreprise au lieu d'ouvrir la leur ; les projets d'enseignement et open source font une demande par projet. Toute organisation supplémentaire nécessite un forfait payant."
+          },
+          {
+            "question": "Un dépôt peut-il passer à un autre compte ?",
+            "answer": "Un dépôt appartient à l'organisation qui l'a placé sous licence en premier, et il ne peut pas passer d'un compte gratuit à un autre. Un compte payant peut le reprendre une fois que le propriétaire actuel a approuvé le transfert dans le portail de compte."
           }
         ]
       },
@@ -3148,7 +3158,7 @@
         "title": "Questions ?"
       },
       "hero": {
-        "effectiveDate": "Date d'entrée en vigueur : 3 janvier 2027",
+        "effectiveDate": "Date d'entrée en vigueur : 16 janvier 2027",
         "title": "Notre engagement en matière de confidentialité"
       },
       "meta": {
@@ -3182,7 +3192,9 @@
             "Les traces d'acceptation d'un compte sont conservées pendant la durée de vie du compte, plus trois (3) ans, soit le délai général de prescription des actions contractuelles en droit estonien. Les traces d'acceptation d'une Licence gratuite sont conservées trois (3) ans à compter de l'acceptation. Les deux sont ensuite supprimées automatiquement.",
             "Les hachages à clé d'adresses IP conservés avec les utilisations de codes de campagne sont supprimés 12 mois après la fin de la campagne.",
             "Les devis, avec les coordonnées éventuelles et la trace du consentement conservées avec eux, sont supprimés 180 jours après le devis. Une affaire enregistrée ouverte pour un partenaire reste dans nos dossiers partenaires comme trace de cette affaire ; sur demande, nous en supprimons les coordonnées.",
-            "Les demandes de Professional, gratuit pour les Organisations éligibles, sont supprimées 12 mois après la décision lorsqu'elles sont refusées ou retirées. Une demande approuvée est conservée avec la déclaration qu'elle a créée, et toutes deux sont supprimées 36 mois après la fin de la déclaration."
+            "Les demandes de Professional, gratuit pour les Organisations éligibles, sont supprimées 12 mois après la décision lorsqu'elles sont refusées ou retirées. Une demande approuvée est conservée avec la déclaration qu'elle a créée, et toutes deux sont supprimées 36 mois après la fin de la déclaration.",
+            "Un compte au forfait Gratuit sans aucune activité pendant vingt-quatre (24) mois est clôturé après un préavis d'au moins trente (30) jours par e-mail, puis supprimé trente (30) jours après sa clôture. Les comptes dont l'adresse e-mail n'a jamais été confirmée sont supprimés trente (30) jours après l'inscription. Les registres de facturation et les traces d'acceptation sont conservés pendant les durées indiquées dans la présente section.",
+            "Lorsqu'un compte est supprimé, des hachages à sens unique de ses identifiants de dépôts, du nom d'entreprise, du domaine d'entreprise et de l'adresse e-mail utilisés pour les demandes de Professional gratuit, ainsi que de ses utilisations de codes de campagne, sont conservés pendant vingt-quatre (24) mois, puis supprimés. Ils ne contiennent pas les valeurs elles-mêmes et servent uniquement à empêcher un compte supprimé de bénéficier à nouveau d'une offre sans frais ou de transférer un dépôt entre comptes sans frais. Les résultats des contrôles qui relient des comptes sans frais entre eux, lesquels comparent des hachages à clé d'adresses réseau, d'identifiants de machines et d'adresses e-mail, sont examinés par une personne et supprimés vingt-quatre (24) mois après leur dernière observation."
           ],
           "id": "data-retention",
           "title": "5. Conservation des données"
@@ -3310,7 +3322,8 @@
         "yourRights": {
           "content": ["Selon votre juridiction, vous pouvez avoir les droits suivants :"],
           "content2": [
-            "Contactez-nous à <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> pour exercer vos droits."
+            "Contactez-nous à <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> pour exercer vos droits.",
+            "Le propriétaire d'un compte peut également clôturer le compte et en supprimer les données dans le portail de compte, sous Paramètres. Un compte clôturé peut être restauré pendant trente (30) jours, puis il est supprimé, à l'exception des registres de facturation et des traces d'acceptation conservés pendant les durées indiquées à la Section 5."
           ],
           "id": "your-rights",
           "items": [
@@ -9863,7 +9876,9 @@
             "community": {
               "title": "6.2 Forfait Gratuit",
               "content": [
-                "Le forfait Gratuit est le forfait sans frais d'un Compte enregistré. Il offre les fonctionnalités et limites publiées pour lui, une assistance communautaire uniquement et aucun engagement de service. Un Compte revient au forfait Gratuit lorsqu'un essai ou un Abonnement payant prend fin."
+                "Le forfait Gratuit est le forfait sans frais d'un Compte enregistré. Il offre les fonctionnalités et limites publiées pour lui, une assistance communautaire uniquement et aucun engagement de service. Un Compte revient au forfait Gratuit lorsqu'un essai ou un Abonnement payant prend fin.",
+                "Chaque personne, et chaque organisation avec ses sociétés affiliées, ne peut détenir qu'un seul Compte au forfait Gratuit ou avec l'Abonnement Professional gratuit au titre de l'article 6.6 (un « Compte sans frais »), sauf accord écrit contraire de Rediacc. Les collègues au sein d'une organisation rejoignent le Compte de cette organisation. Un Dépôt appartient au Compte qui l'a placé sous licence en premier et ne peut pas être transféré d'un Compte sans frais à un autre ; un Compte disposant d'un Abonnement payant ne peut reprendre un Dépôt qu'avec l'approbation du Compte qui le détient.",
+                "Il est interdit d'ouvrir ou d'utiliser plusieurs Comptes sans frais pour dépasser les limites d'un forfait, ainsi que de modifier, cloner ou imiter un identifiant de Machine pour contourner une limite. Lorsque Rediacc constate raisonnablement un tel usage, Rediacc peut traiter les Comptes concernés comme un seul Compte soumis à un seul ensemble de limites, suspendre leurs limites sans frais, ou facturer le prix catalogue du forfait dont les limites ont été utilisées, dans la limite des vingt-quatre (24) mois précédant son avis. Rediacc adresse un avis par e-mail avant toute facturation, et le Client peut y répondre. La facturation au titre du présent alinéa ne s'applique jamais à un consommateur."
               ]
             },
             "paid": {
@@ -9884,14 +9899,14 @@
                 "Un <strong>« Cluster »</strong> désigne deux Machines ou plus exploitées ensemble comme un seul pool de stockage ou de calcul au moyen des Services. Un <strong>« Nœud »</strong> désigne une Machine membre d'un Cluster. Un Nœud est une Machine à toutes fins au titre des présentes Conditions, et chaque Nœud consomme une activation de Machine. Les Clusters ne sont ni mutualisés ni remisés : un Cluster de cinq Nœuds consomme cinq activations de Machine.",
                 "Le <strong>plafond d'activations de Machines</strong> est le nombre maximal de Machines pouvant détenir une activation en même temps. Il est inscrit dans l'Abonnement. Les chiffres publiés pour chaque forfait concernant le plafond d'activations de Machines, la taille maximale d'un Dépôt, les mises en place de serveurs par mois et le stockage de sauvegardes hébergé par Rediacc sont les valeurs standard par défaut ; un chiffre convenu dans un Bon de commande ou un accord de partenariat remplace la valeur par défaut pour cet Abonnement, et un Bon de commande Enterprise peut fixer chacun d'eux à un niveau supérieur. Le clustering n'est disponible que dans le cadre des accords Enterprise et partenaires.",
                 "Une activation de Machine est consommée lorsqu'un Dépôt est créé, copié ou placé sur une Machine, et elle est libérée automatiquement après une période d'inactivité. Le simple fait de construire une infrastructure, y compris créer un Cluster et y ajouter des Nœuds, ne consomme aucune activation.",
-                "Lorsque toutes les activations sont utilisées, Rediacc peut refuser d'activer une Machine supplémentaire. Les Machines qui détiennent déjà une activation continuent de fonctionner et peuvent renouveler leurs licences existantes ; Rediacc peut consigner ces renouvellements comme un dépassement du plafond et vous contacter pour régulariser l'Abonnement."
+                "Lorsque toutes les activations sont utilisées, Rediacc peut refuser d'activer une Machine supplémentaire. Les Machines qui détiennent déjà une activation continuent de fonctionner et peuvent renouveler leurs licences existantes ; Rediacc peut consigner ces renouvellements comme un dépassement du plafond et vous contacter pour régulariser l'Abonnement. Pour un Compte au forfait Gratuit, un renouvellement qui dépasserait le plafond peut être refusé, sauf pendant les trente (30) jours suivant la fin d'un Abonnement payant de ce Compte."
               ]
             },
             "eligibleOrganization": {
               "title": "6.6 Professional, gratuit pour les Organisations éligibles",
               "content": [
                 "Une <strong>« Organisation éligible »</strong> est une personne physique, un projet non commercial, un établissement d'enseignement, un projet open source ou une organisation qui n'est pas un organisme public et qui, avec ses sociétés affiliées, compte moins de cinquante (50) personnes (en équivalent temps plein, prestataires compris) et a réalisé moins de 500 000 USD de chiffre d'affaires et de financement externe levé au cours des douze (12) derniers mois.",
-                "L'éligibilité fait l'objet d'une demande et d'une déclaration dans le portail de compte. Rediacc examine chaque demande et y répond dans un délai de vingt-quatre (24) heures. L'acceptation ne confirme pas que le Client est une Organisation éligible. Professional reste gratuit tant que le Client demeure une Organisation éligible. La déclaration est renouvelée tous les douze (12) mois au moyen d'une nouvelle demande. Lorsque le Client cesse d'être une Organisation éligible, il en informe Rediacc à l'adresse <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> et passe à un forfait payant. Un seul Abonnement Professional gratuit est disponible par organisation et ses sociétés affiliées. Lorsqu'une déclaration expire ou est révoquée, le Compte revient au forfait Gratuit, et les Dépôts en cours continuent de fonctionner.",
+                "L'éligibilité fait l'objet d'une demande et d'une déclaration dans le portail de compte. Rediacc examine chaque demande et y répond dans un délai de vingt-quatre (24) heures. L'acceptation ne confirme pas que le Client est une Organisation éligible. Professional reste gratuit tant que le Client demeure une Organisation éligible. La déclaration est renouvelée tous les douze (12) mois au moyen d'une nouvelle demande. Lorsque le Client cesse d'être une Organisation éligible, il en informe Rediacc à l'adresse <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> et passe à un forfait payant. Un seul Abonnement Professional gratuit est disponible par personne et par organisation avec ses sociétés affiliées ; les collègues rejoignent le Compte de l'organisation, tandis que les projets d'enseignement et open source peuvent faire une demande par projet. Une demande acceptée peut commencer avec un plafond d'activations de Machines inférieur, qui atteint le chiffre publié dans un délai de quatorze (14) jours. Lorsqu'une déclaration expire ou est révoquée, le Compte revient au forfait Gratuit, et les Dépôts en cours continuent de fonctionner.",
                 "Rediacc peut contrôler la déclaration d'une organisation au plus une fois par période de douze (12) mois, moyennant un préavis écrit de quinze (15) jours, en demandant des documents raisonnables qui l'étayent. L'organisation peut répondre avant que Rediacc n'enregistre une conclusion. Le présent article ne transfère au Client aucune charge de la preuve que la loi fait peser sur Rediacc.",
                 "Si un contrôle établit qu'une organisation n'était pas une Organisation éligible, Rediacc peut révoquer l'Abonnement Professional gratuit et facturer le prix catalogue de Professional pour la période pendant laquelle l'organisation n'était pas éligible, dans la limite des vingt-quatre (24) mois précédant l'avis de contrôle, majoré des intérêts au taux légal. Les contrôles et la facturation rétroactive s'appliquent uniquement aux organisations et jamais à un consommateur. Une personne qui détient l'Abonnement Professional gratuit à des fins étrangères à son activité commerciale, industrielle, artisanale ou libérale est un consommateur, et ces contrôles et cette facturation rétroactive ne s'appliquent jamais à elle."
               ]
@@ -9903,7 +9918,7 @@
           "title": "9. Accès à la Plateforme",
           "content": [
             "Sous réserve des présentes Conditions, Rediacc vous concède un droit limité, non exclusif et non transférable d'accéder à la Plateforme et de l'utiliser pendant la durée de votre Abonnement. Vous pouvez donner accès à des Utilisateurs autorisés et vous êtes responsable du respect des présentes Conditions par ceux-ci.",
-            "Vous êtes responsable de la sécurité des identifiants du Compte, des jetons d'API, des clés d'accès (passkeys) et des codes de récupération, de toute l'activité réalisée sous votre Compte, et de la notification rapide à <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> de tout soupçon d'accès non autorisé. Rediacc peut suspendre ou supprimer les Comptes restés inactifs pendant plus de douze (12) mois.",
+            "Vous êtes responsable de la sécurité des identifiants du Compte, des jetons d'API, des clés d'accès (passkeys) et des codes de récupération, de toute l'activité réalisée sous votre Compte, et de la notification rapide à <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> de tout soupçon d'accès non autorisé. Rediacc peut clôturer un Compte au forfait Gratuit qui n'a enregistré aucune activité pendant vingt-quatre (24) mois. Constitue une activité une connexion, l'utilisation d'un jeton d'API, une Machine qui contacte la Plateforme, l'émission ou le renouvellement d'une licence, ou une sauvegarde. Rediacc adresse d'abord au propriétaire du Compte un préavis d'au moins trente (30) jours par e-mail, et toute activité ou toute demande de conservation du Compte pendant ce délai empêche la clôture. Un Compte disposant d'un Abonnement payant, d'une facture impayée ou de données de sauvegarde stockées chez Rediacc n'est pas clôturé pour inactivité. Un Compte clôturé peut être restauré pendant trente (30) jours, puis il est supprimé conformément à la Section 21.",
             "Rediacc peut modifier, mettre à jour ou interrompre des fonctionnalités de la Plateforme. Lorsque c'est possible, Rediacc prévient à l'avance des modifications importantes, et aucune modification ne réduira substantiellement les fonctionnalités essentielles d'un Abonnement payant pendant une période de facturation payée. Hormis l'Accord de niveau de service applicable aux Abonnements payants, Rediacc ne garantit pas un accès ininterrompu."
           ]
         },

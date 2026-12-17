@@ -57,12 +57,12 @@
       },
       "mobile": {
         "title": "Versões de teste não assinadas",
-        "description": "Versões de teste do app móvel da Rediacc, geradas a partir da branch main mais recente. Elas não são assinadas e ainda não estão na App Store nem no Google Play, então confira o checksum SHA-256 antes de instalar.",
+        "description": "Versões de teste da aplicação móvel da Rediacc, geradas a partir da branch main mais recente. Não são assinadas e ainda não estão na App Store nem no Google Play, por isso confirme o checksum SHA-256 antes de instalar.",
         "checksum": "Checksum SHA-256",
         "pending": "Ainda não publicado",
         "androidApk": {
           "name": "APK de depuração para Android",
-          "note": "Instala direto em um celular Android ou em um emulador."
+          "note": "Instala-se diretamente num telemóvel Android ou num emulador."
         },
         "androidAab": {
           "name": "Android App Bundle (não assinado)",
@@ -70,7 +70,7 @@
         },
         "iosSimulator": {
           "name": "Build para o Simulador do iOS",
-          "note": "Um .app compactado para o Simulador do Xcode. Não roda em iPhone."
+          "note": "Um .app comprimido para o Simulador do Xcode. Não corre em iPhone."
         }
       }
     },

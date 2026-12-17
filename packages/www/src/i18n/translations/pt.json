@@ -319,32 +319,32 @@
   },
   "newsletter": {
     "blogCta": {
-      "description": "Enviamos guias de self-hosting e notícias do produto todo mês. Quer receber?",
+      "description": "Enviamos guias de self-hosting e notícias do produto todos os meses. Quer receber?",
       "title": "Gostou deste artigo?"
     },
     "confirmed": "Está feito! Bem-vindo à comunidade.",
     "description": "Um e-mail curto por mês. Notícias do produto e dicas de self-hosting.",
-    "errorGeneric": "Algo deu errado. Tente novamente.",
+    "errorGeneric": "Algo correu mal. Tente novamente.",
     "pageDescription": "Um e-mail curto, uma vez por mês. Novas funcionalidades, dicas de self-hosting e tudo o que aprendemos pelo caminho.",
     "pageTitle": "Fique por Dentro",
-    "placeholder": "Seu e-mail",
-    "privacyNote": "Respeitamos sua privacidade. Cancele a inscrição a qualquer hora.",
+    "placeholder": "O seu e-mail",
+    "privacyNote": "Respeitamos a sua privacidade. Pode cancelar a subscrição a qualquer momento.",
     "returnPopup": {
       "close": "Fechar",
-      "cta": "Inscrever e Agendar",
-      "description": "Inscreva-se para notícias do produto e agende uma sessão de configuração com nosso time.",
-      "note": "Usamos seu e-mail para enviar notícias do produto. Pode cancelar a inscrição a qualquer hora.",
+      "cta": "Subscrever e Agendar",
+      "description": "Subscreva as notícias do produto e agende uma sessão de configuração com a nossa equipa.",
+      "note": "Usamos o seu e-mail para enviar notícias do produto. Pode cancelar a subscrição a qualquer momento.",
       "title": "Quer uma visita guiada?"
     },
     "roiGate": {
-      "description": "Insira seu e-mail para ver a análise completa de custos e economias.",
-      "title": "Seu relatório de ROI completo",
+      "description": "Introduza o seu e-mail para ver a análise completa de custos e poupanças.",
+      "title": "O seu relatório de ROI completo",
       "unlock": "Ver Relatório"
     },
-    "subscribe": "Inscrever",
-    "successMessage": "Verifique sua caixa de entrada para confirmar.",
+    "subscribe": "Subscrever",
+    "successMessage": "Verifique a sua caixa de entrada para confirmar.",
     "title": "Boletim",
-    "unsubscribed": "Sua inscrição foi cancelada. Fico triste em vê-lo partir.",
+    "unsubscribed": "A sua subscrição foi cancelada. Lamentamos vê-lo partir.",
     "errorRequiredEmail": "Por favor, introduza o seu e-mail."
   },
   "pages": {
@@ -465,16 +465,16 @@
         "home": "Início"
       },
       "meta": {
-        "description": "Veja o que foi lançado no Rediacc: novos recursos, melhorias e correções.",
+        "description": "Veja o que foi lançado no Rediacc: novas funcionalidades, melhorias e correções.",
         "keywords": "registo de alterações Rediacc, notas de versão, atualizações, novas funcionalidades",
         "title": "Changelog - Atualizações e Lançamentos | Rediacc"
       },
-      "subscribeDescription": "Você receberá um email quando lançarmos algo novo. Sem enrolação de marketing.",
+      "subscribeDescription": "Receberá um e-mail quando lançarmos algo novo. Sem palha de marketing.",
       "groupAdded": "Novidades",
       "groupFixed": "Corrigido",
       "groupImproved": "Melhorado",
       "stableSince": "No stable desde a v{{version}}",
-      "noNotes": "Nenhuma nota para clientes registrada nesta versão",
+      "noNotes": "Nenhuma nota para clientes registada nesta versão",
       "earlierHistory": "Histórico anterior",
       "viewRelease": "Ver a versão no GitHub",
       "subscribeTitle": "Receba notificações de novos lançamentos",
@@ -484,38 +484,38 @@
     "company": {
       "cta": {
         "buttons": {
-          "contact": "Fale Conosco",
+          "contact": "Fale Connosco",
           "learnMore": "Veja Como Funciona"
         },
         "subtitle": "Crie uma conta gratuita e instale a CLI.",
         "title": "Experimente Grátis"
       },
       "hero": {
-        "subtitle": "Criada para equipes que rodam produção 24/7 e não podem arriscar perdê-la.",
-        "title": "Software de Backup e Recuperação Que Você Controla"
+        "subtitle": "Criada para equipas que mantêm produção 24/7 e não podem arriscar perdê-la.",
+        "title": "Software de Backup e Recuperação Que Controla"
       },
       "meta": {
-        "description": "Rediacc é software self-hosted de backup que clona sua produção, testa com segurança e recupera em segundos.",
+        "description": "Rediacc é software self-hosted de backup que clona a sua produção, testa com segurança e recupera em segundos.",
         "keywords": "empresa Rediacc, backup self-hosted, software de recuperação de desastres, fiabilidade de infraestrutura",
         "title": "Empresa | Rediacc - Backups que Sobrevivem ao Ransomware"
       },
       "mission": {
         "belief": "O plano Gratuito faz tudo o que os planos pagos fazem. A mesma clonagem btrfs. A mesma encriptação LUKS. Os mesmos backups bloqueados e imutáveis. Apenas com limites menores. Sem funcionalidades bloqueadas. Sem ciladas.",
-        "description": "A cada 47 dias, IA apaga um banco em produção. Todo ano, 1,71% dos discos falham. 75% do ransomware ataca backups. Nós o trazemos online em 60 segundos.",
-        "title": "Nossa Missão: Desastres Impossíveis"
+        "description": "A cada 47 dias, uma IA apaga uma base de dados em produção. Todos os anos, 1,71% dos discos falham. 75% do ransomware ataca backups. Nós voltamos a pô-lo online em 60 segundos.",
+        "title": "A Nossa Missão: Desastres Impossíveis"
       },
       "overview": {
-        "description": "Rediacc é software self-hosted para backup, clonagem e recuperação. Roda no seu servidor, copia sistemas inteiros em segundos e traz você de volta online rapidamente.",
+        "description": "Rediacc é software self-hosted para backup, clonagem e recuperação. Corre no seu servidor, copia sistemas inteiros em segundos e volta a pô-lo online rapidamente.",
         "title": "O Que Fazemos"
       },
       "values": {
         "items": {
           "global": {
-            "description": "9 idiomas. Seus dados ficam na UE. Empresa estónia com GDPR integrado.",
+            "description": "9 idiomas. Os seus dados ficam na UE. Empresa estónia com GDPR integrado.",
             "title": "Visão Global"
           },
           "innovation": {
-            "description": "Lançamos toda semana. Cada release resolve um problema real de deploy que você reporta.",
+            "description": "Lançamos toda semana. Cada release resolve um problema real de deploy que nos reporta.",
             "title": "Inovação Contínua"
           },
           "security": {
@@ -523,11 +523,11 @@
             "title": "Segurança por Design"
           },
           "simplicity": {
-            "description": "Um comando copia 241 GB de dados em produção. É tudo o orçamento de complexidade que você tem.",
+            "description": "Um comando copia 241 GB de dados em produção. É tudo o orçamento de complexidade que tem.",
             "title": "Simplicidade em Primeiro Lugar"
           },
           "success": {
-            "description": "Nos medimos pelo seu tempo de recuperação, não pelo número de features.",
+            "description": "Medimo-nos pelo seu tempo de recuperação, não pelo número de features.",
             "title": "Sucesso do Cliente"
           },
           "transparency": {
@@ -535,7 +535,7 @@
             "title": "Transparência"
           }
         },
-        "title": "Nossos Valores"
+        "title": "Os Nossos Valores"
       }
     },
     "contact": {
@@ -546,16 +546,16 @@
             "title": "Dúvidas?"
           },
           "technicalSupport": {
-            "description": "Fale direto com seu time de suporte.",
+            "description": "Fale diretamente com a sua equipa de suporte.",
             "title": "Clientes Atuais"
           }
         },
-        "title": "O Que Você Recebe"
+        "title": "O Que Recebe"
       },
       "meta": {
         "description": "Contacte a equipa Rediacc sobre recuperação de desastres, parcerias ou dúvidas técnicas. Respondemos em 48 horas.",
         "keywords": "contacto Rediacc, plataforma de recuperação de desastres, cópias de segurança verificadas",
-        "title": "Contacte Rediacc | Fale com a gente"
+        "title": "Contacte Rediacc | Fale Connosco"
       }
     },
     "cookiePolicy": {
@@ -805,7 +805,7 @@
           "content2": [
             "A Rediacc avisa com, pelo menos, trinta (30) dias de antecedência antes de acrescentar ou substituir um Subcontratante Ulterior, atualizando esta página e notificando o correio eletrónico da Conta. O Cliente pode opor-se, por motivos razoáveis de proteção de dados, dentro desse prazo. Se as partes não conseguirem resolver a oposição, o Cliente pode pôr termo aos Serviços afetados e receber o reembolso dos preços pré-pagos relativos ao período posterior à cessação.",
             "A análise de tráfego do sítio web (Plausible) não trata Dados Pessoais do Cliente e é abrangida pela Política de Privacidade.",
-            "Um provedor de modelos que o Cliente conecta a um agente de IA não é um subprocessador, pois a Rediacc nem o escolhe nem lhe dá instruções. A saída das ferramentas enviada a esse provedor é regida pelo acordo próprio do Cliente com ele."
+            "Um fornecedor de modelos que o Cliente liga a um agente de IA não é um subprocessador, pois a Rediacc nem o escolhe nem lhe dá instruções. A saída das ferramentas enviada a esse fornecedor é regida pelo acordo próprio do Cliente com ele."
           ],
           "id": "subprocessors",
           "items": [
@@ -831,7 +831,7 @@
     "disasterRecovery": {
       "enterpriseCta": {
         "button": "Contactar Vendas",
-        "description": "Se nenhum dos planos encaixa, descreva a sua configuração. Encontramos o plano ideal para você.",
+        "description": "Se nenhum dos planos encaixa, descreva a sua configuração. Encontramos o plano ideal para si.",
         "heading": "Tem algo fora do padrão? Vamos conversar."
       },
       "faq": {
@@ -842,19 +842,19 @@
             "question": "Têm período de teste gratuito?"
           },
           {
-            "answer": "A Avaliação de Recuperação inclui suporte por e-mail e chat. O Programa de Recuperação acrescenta suporte por telefone e um gerente de conta dedicado. O Contrato de Recuperação traz suporte direto 24/7/365 com acesso a profissionais seniores.",
+            "answer": "A Avaliação de Recuperação inclui suporte por e-mail e chat. O Programa de Recuperação acrescenta suporte por telefone e um gestor de conta dedicado. O Contrato de Recuperação traz suporte direto 24/7/365 com acesso a profissionais seniores.",
             "question": "O que está incluído no suporte?"
           },
           {
-            "answer": "Varia conforme o plano. Avaliação: qualquer ponto das últimas 24 horas. Programa: 4 horas garantidas. Contrato: 15 a 60 minutos, sua escolha.",
+            "answer": "Varia conforme o plano. Avaliação: qualquer ponto das últimas 24 horas. Programa: 4 horas garantidas. Contrato: 15 a 60 minutos, à sua escolha.",
             "question": "Com que rapidez recupero de um desastre?"
           },
           {
-            "answer": "Sim, é importante para nós. Testamos cada backup com uma restauração real, então você sabe que funciona quando precisar.",
+            "answer": "Sim, é importante para nós. Testamos cada backup com uma restauração real, por isso sabe que funciona quando precisar.",
             "question": "As minhas cópias de segurança são mesmo testadas?"
           },
           {
-            "answer": "Os dados ficam encriptados no local que você escolhe. Você mantém controlo total e acessa os backups mesmo se o serviço cair.",
+            "answer": "Os dados ficam encriptados no local que escolher. Mantém controlo total e acede aos backups mesmo que o serviço caia.",
             "question": "O que acontece aos meus dados se o serviço ficar indisponível?"
           }
         ]
@@ -895,8 +895,8 @@
       "strategy": {
         "copy": "Comece com o plano que se encaixa hoje. A maioria das equipas fica nele bem mais tempo do que espera. Mude apenas quando uma recuperação lenta realmente custaria ao negócio. Sempre o mesmo produto. Usa Kubernetes? Clusters inteiros migram juntos, com transição curta e controlada.",
         "distribution": [
-          "Avaliação até Programa: backups num segundo local. Cada alteração é guardada na hora. Recuperação garantida em 4 horas. Suporte dedicado incluído.",
-          "Programa até Contrato: você define a velocidade de recuperação. Janela de 15 a 60 minutos. Recuperação em ambiente totalmente isolado dos seus sistemas de produção. Suporte direto quando mais importa."
+          "Avaliação até Programa: backups num segundo local. Cada alteração é guardada no momento. Recuperação garantida em 4 horas. Suporte dedicado incluído.",
+          "Programa até Contrato: define a velocidade de recuperação. Janela de 15 a 60 minutos. Recuperação em ambiente totalmente isolado dos seus sistemas de produção. Suporte direto quando mais importa."
         ],
         "heading": "Para Cada Fase"
       },
@@ -917,7 +917,7 @@
             "label": "Retenção de Registos de Auditoria"
           }
         ],
-        "recoveryNote": "RPO (Objetivo de Ponto de Recuperação): O tempo máximo em dados que você pode permitir perder. Exemplo: um RPO de 15 minutos significa que pode perder até 15 minutos de alterações recentes.\n\nRTO (Objetivo de Tempo de Recuperação): O tempo que você tem para recuperar após uma falha. Exemplo: um RTO de 4 horas quer dizer que precisa estar online em até 4 horas.",
+        "recoveryNote": "RPO (Objetivo de Ponto de Recuperação): O tempo máximo em dados que pode permitir-se perder. Exemplo: um RPO de 15 minutos significa que pode perder até 15 minutos de alterações recentes.\n\nRTO (Objetivo de Tempo de Recuperação): O tempo que tem para recuperar após uma falha. Exemplo: um RTO de 4 horas quer dizer que precisa de estar online em até 4 horas.",
         "values": {
           "assessment": {
             "auditLogs": "30 dias",
@@ -1014,12 +1014,12 @@
       },
       "mobile": {
         "title": "Versões de teste não assinadas",
-        "description": "Versões de teste do app móvel da Rediacc, geradas a partir da branch main mais recente. Elas não são assinadas e ainda não estão na App Store nem no Google Play, então confira o checksum SHA-256 antes de instalar.",
+        "description": "Versões de teste da aplicação móvel da Rediacc, geradas a partir da branch main mais recente. Não são assinadas e ainda não estão na App Store nem no Google Play, por isso confirme o checksum SHA-256 antes de instalar.",
         "checksum": "Checksum SHA-256",
         "pending": "Ainda não publicado",
         "androidApk": {
           "name": "APK de depuração para Android",
-          "note": "Instala direto em um celular Android ou em um emulador."
+          "note": "Instala-se diretamente num telemóvel Android ou num emulador."
         },
         "androidAab": {
           "name": "Android App Bundle (não assinado)",
@@ -1027,7 +1027,7 @@
         },
         "iosSimulator": {
           "name": "Build para o Simulador do iOS",
-          "note": "Um .app compactado para o Simulador do Xcode. Não roda em iPhone."
+          "note": "Um .app comprimido para o Simulador do Xcode. Não corre em iPhone."
         }
       }
     },
@@ -1375,12 +1375,12 @@
             "title": "Certifique a sua equipa gratuitamente"
           },
           {
-            "body": "Dê a um cliente um teste totalmente funcional sem esperar por nós. Você escolhe quem recebe e quando começa. Cada teste tem uma data de fim, por isso nada continua para sempre.",
+            "body": "Dê a um cliente um teste totalmente funcional sem esperar por nós. Escolhe quem recebe e quando começa. Cada teste tem uma data de fim, por isso nada continua para sempre.",
             "title": "Distribua licenças de teste sob o seu controlo"
           }
         ],
         "lede": "Três razões fazem o Programa Partner 1st valer a pena.",
-        "title": "Por que ser nosso parceiro"
+        "title": "Porquê ser nosso parceiro"
       },
       "certification": {
         "facts": [
@@ -1401,15 +1401,15 @@
         "items": [
           {
             "title": "Negócios que ninguém passa por cima",
-            "body": "Registre o negócio de um cliente e, depois de aprovado, nenhum outro parceiro poderá registrar o mesmo cliente durante o período de proteção."
+            "body": "Registe o negócio de um cliente e, depois de aprovado, nenhum outro parceiro poderá registar o mesmo cliente durante o período de proteção."
           },
           {
             "title": "Margem que cresce com o negócio",
-            "body": "Contratos de vários anos, pagamento antecipado e negócios maiores rendem margem extra, e equipes certificadas sobem na escada."
+            "body": "Contratos de vários anos, pagamento antecipado e negócios maiores rendem margem extra, e equipas certificadas sobem na escada."
           },
           {
             "title": "Certificação gratuita",
-            "body": "Trilhas comercial e técnica com prova gratuita. O estudo acontece no portal de parceiros."
+            "body": "Percursos comercial e técnico com exame gratuito. O estudo acontece no portal de parceiros."
           },
           {
             "title": "Testes Enterprise de 30 dias",
@@ -1419,26 +1419,26 @@
       },
       "leads": {
         "title": "Leads da nossa calculadora de preços",
-        "body": "Clientes que dimensionam a instalação na calculadora pública podem pedir uma oferta de parceiro. Esses contatos vão para os parceiros listados que atendem o país e o idioma do cliente."
+        "body": "Clientes que dimensionam a instalação na calculadora pública podem pedir uma oferta de parceiro. Esses contactos vão para os parceiros listados que servem o país e o idioma do cliente."
       },
-      "stance": "Não vendemos por cima dos nossos parceiros. A Rediacc só vende direto onde nenhum parceiro atende o cliente.",
+      "stance": "Não vendemos por cima dos nossos parceiros. A Rediacc só vende diretamente onde nenhum parceiro serve o cliente.",
       "directoryCta": {
         "title": "Apareça no diretório de parceiros",
-        "body": "Parceiros aprovados podem optar por um perfil público com seus países, idiomas e serviços, para que os clientes os encontrem primeiro.",
+        "body": "Parceiros aprovados podem optar por um perfil público com os seus países, idiomas e serviços, para que os clientes os encontrem primeiro.",
         "button": "Ver o diretório"
       },
       "directory": {
         "meta": {
           "title": "Diretório de parceiros Rediacc por país",
-          "description": "Encontre um parceiro Rediacc no seu país e no seu idioma para suporte local, faturamento em moeda local e ajuda com a migração."
+          "description": "Encontre um parceiro Rediacc no seu país e no seu idioma para suporte local, faturação em moeda local e ajuda com a migração."
         },
         "hero": {
           "eyebrow": "Diretório de parceiros",
-          "title": "Encontre um parceiro Rediacc perto de você",
+          "title": "Encontre um parceiro Rediacc perto de si",
           "subtitle": "Os parceiros dão suporte local no seu idioma, faturam na sua moeda e ajudam na migração. Muitos oferecem preço abaixo da tabela."
         },
         "benefits": {
-          "title": "Por que comprar por meio de um parceiro",
+          "title": "Porquê comprar através de um parceiro",
           "items": [
             "Suporte local no seu idioma",
             "Notas na sua moeda local",
@@ -1456,11 +1456,11 @@
         "services": {
           "resale": "Revenda",
           "migration": "Migração",
-          "managed": "Serviço gerenciado",
-          "training": "Treinamento"
+          "managed": "Serviço gerido",
+          "training": "Formação"
         },
         "tiers": {
-          "registered": "Registrado",
+          "registered": "Registado",
           "silver": "Prata",
           "gold": "Ouro",
           "platinum": "Platina"
@@ -1473,12 +1473,12 @@
           "services": "Serviços"
         },
         "status": {
-          "loading": "Carregando parceiros...",
-          "empty": "Nenhum parceiro corresponde a esses filtros ainda. Onde não há parceiro, a Rediacc atende os clientes diretamente.",
+          "loading": "A carregar parceiros...",
+          "empty": "Nenhum parceiro corresponde a esses filtros ainda. Onde não há parceiro, a Rediacc serve os clientes diretamente.",
           "error": "Não foi possível carregar o diretório. Tente de novo em instantes."
         },
         "becomePartner": {
-          "text": "Você tem um negócio de revenda ou de serviços?",
+          "text": "Tem um negócio de revenda ou de serviços?",
           "link": "Seja um parceiro"
         }
       },
@@ -1814,7 +1814,7 @@
               "rediacc": "rdc cluster fork: um comando, uma resposta JSON, o cluster inteiro"
             }
           ],
-          "title": "Por que rdc foi construído para agentes de IA",
+          "title": "Porque é que o rdc foi construído para agentes de IA",
           "traditionalLabel": "Plataformas tradicionais"
         },
         "worry": "Pode um agente resolver isto e deixar a produção comigo?"
@@ -2201,7 +2201,7 @@
         },
         "techDiff": {
           "description": "A Rediacc corre em hardware próprio. Os backups enviam apenas as partes que mudaram, cifradas, para o armazenamento alojado por defeito ou para um bucket que registar. As máquinas não conseguem eliminar os seus backups; uma eliminação espera uma janela imposta pelo servidor (7 dias por defeito) e pode ser desfeita.",
-          "rediaccLabel": "Rediacc (auto-hospedado)",
+          "rediaccLabel": "Rediacc (auto-alojado)",
           "rows": [
             {
               "traditional": "Licenciamento por utilizador: os custos crescem com a equipa",
@@ -2217,14 +2217,14 @@
             },
             {
               "traditional": "Conformidade: confiar na atestação do fornecedor",
-              "rediacc": "Conformidade: verifica na tua própria infraestrutura"
+              "rediacc": "Conformidade: verifique na sua própria infraestrutura"
             },
             {
               "traditional": "Clonar um cluster Kubernetes: reprovisionar, reimplantar, repovoar os dados",
               "rediacc": "rdc cluster fork copia um cluster em execução, dados incluídos. Cerca de 85 segundos no nosso laboratório de testes"
             }
           ],
-          "title": "Como Rediacc protege a tua infraestrutura",
+          "title": "Como a Rediacc protege a sua infraestrutura",
           "traditionalLabel": "Nuvem / DR legado"
         }
       },
@@ -2683,7 +2683,8 @@
         "qualify": {
           "body": "{{price}} para particulares, educação, código aberto, uso sem fins comerciais e organizações com menos de 50 pessoas e menos de 500 mil USD de receitas e financiamento nos últimos 12 meses (exceto organismos públicos): {{machines}} máquinas ativas em simultâneo, {{users}} utilizadores ({{specialUsers}} para projetos de educação e de código aberto), {{repositories}} repositórios, {{setups}} configurações por mês, {{storage}} de armazenamento de backups alojado pela Rediacc; 12 meses, renováveis.",
           "cta": "Verificar se cumpre os requisitos",
-          "short": "Gratuito se cumprir os requisitos"
+          "short": "Gratuito se cumprir os requisitos",
+          "perCompany": "Um por empresa: os colegas juntam-se à organização da empresa, enquanto os projetos de educação e de código aberto se candidatam por projeto. Algumas candidaturas começam com capacidade limitada, que sobe para o plano completo no prazo de 14 dias."
         },
         "startup": {
           "heading": "Programa para startups",
@@ -2887,7 +2888,8 @@
           "accountLink": "Ou candidate-se na sua conta: resposta no prazo de 24 horas"
         },
         "hostedFootnote": "Alojado pela Rediacc = operado pela Rediacc na nossa infraestrutura. Os seus servidores correm sempre na sua.",
-        "byoLine": "Use os seus próprios servidores, armazenamento de backups, chave de IA, GPU e fornecedor de identidade: a Rediacc nunca os contabiliza nem cobra por eles."
+        "byoLine": "Use os seus próprios servidores, armazenamento de backups, chave de IA, GPU e fornecedor de identidade: a Rediacc nunca os contabiliza nem cobra por eles.",
+        "freeAccounts": "Uma organização gratuita por pessoa e um Professional gratuito por empresa. Um repositório fica com a organização que o licenciou primeiro."
       },
       "faq": {
         "heading": "Perguntas Frequentes",
@@ -2901,7 +2903,7 @@
             "question": "Como funciona a faturação?"
           },
           {
-            "answer": "Um plano pago cancelado mantém as funcionalidades até ao fim do período de faturação e depois a conta passa para o plano Gratuito, ou para o Professional gratuito enquanto a elegibilidade estiver em vigor. Os repositórios continuam a funcionar o tempo todo. Os backups alojados pela Rediacc deixam de fazer novas cópias e continuam disponíveis para restauro e transferência durante 30 dias, com e-mails de lembrete, antes de serem eliminados.",
+            "answer": "Um plano pago cancelado mantém as funcionalidades até ao fim do período de faturação e depois a conta passa para o plano Gratuito, ou para o Professional gratuito enquanto a elegibilidade estiver em vigor. Os repositórios continuam a funcionar o tempo todo. Os backups alojados pela Rediacc deixam de fazer novas cópias e continuam disponíveis para restauro e transferência durante 30 dias, com e-mails de lembrete, antes de serem eliminados. As máquinas acima do limite de máquinas do novo plano continuam a renovar as suas licenças durante 30 dias após o fim do plano pago, o que dá tempo para as reduzir ou voltar a escolher um plano pago.",
             "question": "O que acontece se eu cancelar?"
           },
           {
@@ -2918,7 +2920,7 @@
           },
           {
             "question": "Qual é a diferença entre o Professional gratuito e o programa para startups?",
-            "answer": "O Professional gratuito não tem qualquer custo. Destina-se a particulares, educação, código aberto, uso sem fins comerciais e organizações com menos de 50 pessoas e menos de 500 mil USD de receitas e financiamento nos últimos 12 meses (exceto organismos públicos). A elegibilidade é pedida através de uma candidatura na conta, a Rediacc responde no prazo de 24 horas, o plano é renovado a cada 12 meses e tem limites próprios: 3 máquinas ativas em simultâneo, 2 utilizadores (10 para projetos de educação e de código aberto), 25 repositórios, 500 configurações de servidor por mês e 25 GB de armazenamento de backups alojado pela Rediacc. O programa para startups destina-se a empresas com menos de 5 anos e até 5 milhões de USD angariados: 50% de desconto no Professional ou no Business pagos, com todos os seus limites, durante 24 meses, e depois preço de tabela. Cada candidatura é analisada por uma pessoa."
+            "answer": "O Professional gratuito não tem qualquer custo. Destina-se a particulares, educação, código aberto, uso sem fins comerciais e organizações com menos de 50 pessoas e menos de 500 mil USD de receitas e financiamento nos últimos 12 meses (exceto organismos públicos). A elegibilidade é pedida através de uma candidatura na conta, a Rediacc responde no prazo de 24 horas e o plano é renovado a cada 12 meses. Algumas candidaturas começam com capacidade limitada, que sobe para o plano completo no prazo de 14 dias. O plano tem limites próprios: 3 máquinas ativas em simultâneo, 2 utilizadores (10 para projetos de educação e de código aberto), 25 repositórios, 500 configurações de servidor por mês e 25 GB de armazenamento de backups alojado pela Rediacc. O programa para startups destina-se a empresas com menos de 5 anos e até 5 milhões de USD angariados: 50% de desconto no Professional ou no Business pagos, com todos os seus limites, durante 24 meses, e depois preço de tabela. Cada candidatura é analisada por uma pessoa."
           },
           {
             "question": "O que acontece depois dos 24 meses do programa para startups?",
@@ -2931,6 +2933,14 @@
           {
             "question": "O Rediacc funciona nos meus próprios servidores?",
             "answer": "Sim. Rediacc funciona em qualquer servidor Linux com suporte a btrfs (um sistema de armazenamento open-source integrado em Linux). Servidores físicos, máquinas virtuais e servidores cloud (AWS, Azure, GCP, Hetzner, OVH, etc.) são todos suportados."
+          },
+          {
+            "question": "Quantas contas gratuitas pode ter uma pessoa ou uma empresa?",
+            "answer": "Uma organização gratuita por pessoa e um Professional gratuito por empresa. Os colegas juntam-se à organização da empresa em vez de abrirem a sua própria; os projetos de educação e de código aberto candidatam-se por projeto. Mais organizações exigem um plano pago."
+          },
+          {
+            "question": "Um repositório pode passar para outra conta?",
+            "answer": "Um repositório pertence à organização que o licenciou primeiro e não pode passar de uma conta gratuita para outra. Uma conta paga pode ficar com ele depois de o atual proprietário aprovar a transferência no portal de conta."
           }
         ]
       },
@@ -2940,7 +2950,7 @@
           "talkToSales": "Falar com Vendas"
         },
         "description": "Instale em 5 minutos. Crie uma conta gratuita para começar.",
-        "heading": "Protege a tua infraestrutura"
+        "heading": "Proteja a sua infraestrutura"
       },
       "hero": {
         "subtitle": "Dois níveis gratuitos. Planos pagos a partir de {{price}} por licença ao mês, sem IVA. Uma licença cobre uma máquina ativa de cada vez, não cada servidor em execução: uma máquina conta enquanto cria, copia, move ou restaura um servidor ou renova uma licença, e durante as 5 horas seguintes.",
@@ -2984,11 +2994,11 @@
       "professionalServices": {
         "benefits": {
           "description": "Engenheiros reais ao telefone quando os servidores caem. Sem filas de tickets. Pessoas de verdade, no mesmo dia.",
-          "heading": "Por Que Serviços Profissionais?",
+          "heading": "Porquê Serviços Profissionais?",
           "items": [
-            "Equipa de especialistas dedicada ao teu projeto",
-            "Tempos de resposta garantidos em escrito",
-            "Muda entre serviços conforme as tuas necessidades mudam",
+            "Equipa de especialistas dedicada ao seu projeto",
+            "Tempos de resposta garantidos por escrito",
+            "Mude de serviço à medida que as suas necessidades mudam",
             "Linha de emergência 24/7 para incidentes críticos"
           ],
           "statistics": [
@@ -2999,7 +3009,7 @@
         "categories": {
           "items": [
             {
-              "description": "Formação prática para a tua equipa, desde um guia de configuração até workshops de vários dias sobre workflows avançados e procedimentos de resposta a incidentes.",
+              "description": "Formação prática para a sua equipa, desde um guia de configuração até workshops de vários dias sobre workflows avançados e procedimentos de resposta a incidentes.",
               "icon": "team-training",
               "id": "training",
               "name": "Formação"
@@ -3011,7 +3021,7 @@
               "name": "Apoio"
             },
             {
-              "description": "Migração e integração personalizada, desde a validação completa dos teus dados até uma transição rápida no mesmo dia quando o tempo é curto.",
+              "description": "Migração e integração personalizada, desde a validação completa dos seus dados até uma transição rápida no mesmo dia quando o tempo é curto.",
               "icon": "data-migration",
               "id": "migration",
               "name": "Migração"
@@ -3023,7 +3033,7 @@
               "name": "Recuperação"
             },
             {
-              "description": "Revisões de segurança, checklists de hardening, manuais de conformidade e suporte contínuo para resposta a incidentes, ajustados ao teu ambiente e requisitos de auditoria.",
+              "description": "Revisões de segurança, checklists de hardening, manuais de conformidade e suporte contínuo para resposta a incidentes, ajustados ao seu ambiente e requisitos de auditoria.",
               "icon": "storage-hardening",
               "id": "security",
               "name": "Segurança e Conformidade"
@@ -3099,11 +3109,11 @@
         }
       },
       "trustSection": {
-        "corporateGuarantee": "Se Rediacc não funcionar para ti, ajudamos a migrar de volta.",
+        "corporateGuarantee": "Se a Rediacc não funcionar para si, ajudamo-lo a migrar de volta.",
         "heading": "O que acontece se deixar de pagar",
         "rows": [
           {
-            "description": "Iniciar, parar, eliminar - tudo funciona sempre, mesmo anos depois da assinatura acabar. Os teus dados ficam acessíveis nas máquinas que os mantêm.",
+            "description": "Iniciar, parar, eliminar - tudo funciona sempre, mesmo anos depois de a subscrição acabar. Os seus dados ficam acessíveis nas máquinas que os mantêm.",
             "title": "As apps continuam a correr para sempre"
           },
           {
@@ -3112,10 +3122,10 @@
           },
           {
             "description": "É necessário um plano ativo para criar servidores novos ou copiar os existentes. Redimensionar e expandir continuam a funcionar durante 60 dias após o fim do plano; iniciar, parar e eliminar funcionam sempre.",
-            "title": "Só servidores novos precisam de assinatura."
+            "title": "Só servidores novos precisam de subscrição."
           },
           {
-            "description": "Cada licença está vinculada à máquina onde foi configurada. Quando o teu provedor move a VM para hardware diferente, a identidade muda - mas as licenças funcionam por 40 dias. A próxima sincronização atualiza automaticamente. Sem downtime, sem passos manuais.",
+            "description": "Cada licença está vinculada à máquina onde foi configurada. Quando o seu fornecedor move a VM para hardware diferente, a identidade muda - mas as licenças funcionam durante 40 dias. A próxima sincronização atualiza automaticamente. Sem downtime, sem passos manuais.",
             "title": "40 dias de margem quando o hardware muda"
           }
         ],
@@ -3149,7 +3159,7 @@
         "title": "Tem dúvidas?"
       },
       "hero": {
-        "effectiveDate": "Data de entrada em vigor: 3 de janeiro de 2027",
+        "effectiveDate": "Data de entrada em vigor: 16 de janeiro de 2027",
         "title": "O Nosso Compromisso com a Privacidade"
       },
       "meta": {
@@ -3179,11 +3189,13 @@
           "content": [
             "As submissões do formulário de contacto são retidas no nosso sistema de correio eletrónico pelo tempo necessário para responder à sua solicitação e manter registos de correspondência. Os dados da conta são retidos durante o período da sua conta ativa mais 30 dias após a eliminação da conta, para permitir a recuperação. Os registos de faturação são retidos conforme exigido pela legislação fiscal e contabilística aplicável.",
             "Os dados de análise do Plausible são agregados e não contêm dados pessoais, pelo que as políticas de retenção de dados não lhes são aplicáveis.",
-            "Os dados de telemetria do produto são retidos como rastreamentos brutos por até 90 dias para fins de depuração. As métricas de telemetria agregadas são retidas por até 12 meses e depois eliminadas. Para mais detalhes, consulte a nossa <a href=\"telemetry-policy\">Política de Telemetria</a>.",
+            "Os dados de telemetria do produto são conservados como rastreios em bruto durante um máximo de 90 dias para fins de depuração. As métricas de telemetria agregadas são conservadas durante um máximo de 12 meses e depois eliminadas. Para mais detalhes, consulte a nossa <a href=\"telemetry-policy\">Política de Telemetria</a>.",
             "Os registos de aceitação de uma conta são conservados durante a vigência da conta e três (3) anos adicionais, que é o prazo geral de prescrição das ações contratuais no direito estónio. Os registos de aceitação de uma Licença Gratuita são conservados durante três (3) anos a contar da aceitação. Em ambos os casos, são depois eliminados automaticamente.",
             "Os hashes com chave de endereços IP guardados com as utilizações de códigos de campanha são eliminados 12 meses após o fim da campanha.",
             "Os orçamentos de preços, com os dados de contacto e o registo de consentimento guardados com eles, são eliminados 180 dias após o orçamento. Um negócio registado aberto para um parceiro permanece nos nossos registos de parceiros como registo desse negócio e, a pedido, eliminamos os dados de contacto que contém.",
-            "As candidaturas ao Professional, gratuito para Organizações Elegíveis, são eliminadas 12 meses após a decisão, quando recusadas ou retiradas. Uma candidatura aprovada é conservada juntamente com a declaração que originou, e ambas são eliminadas 36 meses após o fim dessa declaração."
+            "As candidaturas ao Professional, gratuito para Organizações Elegíveis, são eliminadas 12 meses após a decisão, quando recusadas ou retiradas. Uma candidatura aprovada é conservada juntamente com a declaração que originou, e ambas são eliminadas 36 meses após o fim dessa declaração.",
+            "Uma conta no plano Gratuito sem qualquer atividade durante vinte e quatro (24) meses é encerrada após um aviso por e-mail com pelo menos trinta (30) dias de antecedência e eliminada trinta (30) dias após o encerramento. As contas cujo endereço de e-mail nunca foi confirmado são eliminadas trinta (30) dias após o registo. Os registos de faturação e os registos de aceitação são conservados durante os prazos indicados nesta secção.",
+            "Quando uma conta é eliminada, os hashes unidirecionais dos identificadores dos seus repositórios, do nome da empresa, do domínio da empresa e do endereço de e-mail utilizados nas candidaturas ao Professional gratuito, bem como das suas utilizações de códigos de campanha, são conservados durante vinte e quatro (24) meses e depois eliminados. Não contêm os próprios valores e são utilizados apenas para impedir que uma conta eliminada volte a aceder a uma oferta sem encargos ou transfira um repositório entre contas sem encargos. Os resultados das verificações que relacionam contas sem encargos entre si, que comparam hashes com chave de endereços de rede, identificadores de máquinas e endereços de e-mail, são analisados por uma pessoa e eliminados vinte e quatro (24) meses após a última deteção."
           ],
           "id": "data-retention",
           "title": "5. Retenção de Dados"
@@ -3205,7 +3217,7 @@
             "<strong>Plausible Analytics</strong> para análise do sítio web sem cookies e anonimizada (não são partilhados dados pessoais)",
             "<strong>Processamento de telemetria</strong> de dados de utilização do produto anonimizados, que são enviados para o nosso próprio endpoint de telemetria na União Europeia para agregação e análise. O endpoint funciona em servidores virtuais fornecidos pela Hostinger, que aloja os dados por nossa conta na qualidade de nosso subcontratante, indicado no nosso <a href=\"data-processing-agreement\">Acordo de Tratamento de Dados</a>, e não os utiliza para fins próprios. Não vendemos dados de telemetria nem os partilhamos com mais ninguém (consulte a nossa <a href=\"telemetry-policy\">Política de Telemetria</a>)",
             "<strong>Autoridades policiais</strong> quando exigido por lei, regulamento ou processo legal válido",
-            "<strong>O provedor de modelos que o usuário conecta</strong>, por indicação do usuário, quando um agente de IA é usado por meio de MCP remoto: a saída das ferramentas devolvida ao agente é enviada a esse provedor, que a trata segundo o acordo próprio do usuário com ele. Esse provedor não é nosso subcontratante nem subcontratante ulterior, pois a Rediacc nem o escolhe nem lhe dá instruções. Alguns conectores, como o conector MCP da API do Claude, não são elegíveis para retenção zero de dados",
+            "<strong>O fornecedor de modelos que o utilizador liga</strong>, por indicação do utilizador, quando um agente de IA é utilizado através de MCP remoto: a saída das ferramentas devolvida ao agente é enviada a esse fornecedor, que a trata segundo o acordo próprio do utilizador com ele. Esse fornecedor não é nosso subcontratante nem subcontratante ulterior, pois a Rediacc nem o escolhe nem lhe dá instruções. Alguns conectores, como o conector MCP da API do Claude, não são elegíveis para retenção zero de dados",
             "<strong>Um parceiro certificado da Rediacc</strong>, apenas quando pede uma oferta de parceiro num orçamento de preços: o parceiro recebe o nome da sua empresa e o domínio do e-mail, e o seu nome e endereço de e-mail apenas com o seu consentimento de contacto separado (ver secção 2.9)"
           ],
           "title": "4. Partilha de Dados e Terceiros"
@@ -3315,7 +3327,8 @@
             "Dependendo da sua jurisdição, poderá ter os seguintes direitos relativamente aos seus dados pessoais:"
           ],
           "content2": [
-            "Para exercer qualquer um destes direitos, contacte-nos em <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a>. Responderemos no prazo de 30 dias."
+            "Para exercer qualquer um destes direitos, contacte-nos em <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a>. Responderemos no prazo de 30 dias.",
+            "O titular de uma conta pode também encerrar a conta e eliminar os respetivos dados no portal de conta, em Definições. Uma conta encerrada pode ser restaurada durante trinta (30) dias e é depois eliminada, exceto os registos de faturação e de aceitação conservados durante os prazos indicados na Secção 5."
           ],
           "id": "your-rights",
           "items": [
@@ -3343,7 +3356,7 @@
       },
       "hero": {
         "badge": "Disponível em todos os planos de subscrição",
-        "subtitle": "Você instala Rediacc nos seus próprios servidores. A gente ajuda você a fazer isso sem perder um fim de semana, migrar os dados sem quebrar nada, e atender quando a coisa arde.",
+        "subtitle": "Instala a Rediacc nos seus próprios servidores. Nós ajudamo-lo a fazê-lo sem perder um fim de semana, a migrar os dados sem partir nada e a responder quando a coisa arde.",
         "title": "Suporte Especializado Quando Mais Precisa"
       },
       "meta": {
@@ -3357,7 +3370,7 @@
       },
       "value": {
         "description": "Implementações 75% mais rápidas. 100% de sucesso em migrações. Resposta de emergência em 2 horas. Isso é o que a nossa equipa entrega.",
-        "heading": "Por Que Investir em Serviços Profissionais",
+        "heading": "Porquê Investir em Serviços Profissionais",
         "statistics": [
           "Tempo médio de implementação reduzido em 75% com o nosso suporte",
           "Equipa de resposta de emergência em até 2 horas para incidentes críticos",
@@ -3494,14 +3507,14 @@
         },
         "companions": {
           "heading": "Páginas relacionadas",
-          "intro": "A mesma abordagem, respondendo aos desafios que você vai encarar:",
+          "intro": "A mesma abordagem, aplicada aos desafios que vai enfrentar:",
           "readMore": "Saiba mais"
         },
         "faq": {
           "heading": "Perguntas dos leitores",
           "items": [
             {
-              "a": "Para CISO, CTO ou arquiteto sénior de infraestrutura. Pressupõe que você já conhece backups, armazenamento e as regulações que seu stack enfrenta.",
+              "a": "Para CISO, CTO ou arquiteto sénior de infraestrutura. Pressupõe que já conhece backups, armazenamento e as regulações a que o seu stack está sujeito.",
               "q": "Para quem é este briefing?"
             },
             {
@@ -3509,15 +3522,15 @@
               "q": "Existe uma versão não técnica?"
             },
             {
-              "a": "Um email de confirmação. Entra na nossa newsletter (um artigo breve por mês sobre todos os produtos). Cancelar em um clique. Seu email fica na UE por padrão, conforme a política de Rediacc.",
+              "a": "Um email de confirmação. Entra na nossa newsletter (um artigo breve por mês sobre todos os produtos). Cancelar num clique. O seu email fica na UE por predefinição, conforme a política da Rediacc.",
               "q": "O que acontece ao meu email?"
             },
             {
-              "a": "O guia explica isso em detalhes. Resumidamente: btrfs coloca cópias imutáveis e clones instantâneos na camada de armazenamento, não numa app acima. O send/receive envia essas cópias para fora. Resultado: um atacante com a sua senha root não consegue mudar nem apagar nada.",
-              "q": "Por que btrfs?"
+              "a": "O guia explica isso em detalhes. Resumidamente: btrfs coloca cópias imutáveis e clones instantâneos na camada de armazenamento, não numa app acima. O send/receive envia essas cópias para fora. Resultado: um atacante com a sua palavra-passe root não consegue mudar nem apagar nada.",
+              "q": "Porquê btrfs?"
             },
             {
-              "a": "Não diretamente. O design cobre seus próprios servidores com bases de dados em Docker sobre btrfs. Se seus dados críticos estão em RDS ou Aurora, o briefing marca isso. Mostra depois onde o modelo funciona e onde não.",
+              "a": "Não diretamente. O design cobre os seus próprios servidores com bases de dados em Docker sobre btrfs. Se os seus dados críticos estão em RDS ou Aurora, o briefing marca isso. Mostra depois onde o modelo funciona e onde não.",
               "q": "Aplica-se a serviços geridos como o AWS RDS?"
             }
           ]
@@ -3527,7 +3540,7 @@
           "downloadButton": "Descarregar o briefing técnico",
           "eyebrow": "Descarregue grátis · PDF A4 · Nível CISO / CTO",
           "openInBrowser": "Abrir no browser",
-          "subtitle": "Seus programadores escrevem código 4,5 horas por semana. O resto é espera por ambientes. Uma equipa de 50 engenheiros perde €720.000 a €1.200.000 anuais em setup.",
+          "subtitle": "Os seus programadores escrevem código 4,5 horas por semana. O resto é espera por ambientes. Uma equipa de 50 engenheiros perde €720.000 a €1.200.000 anuais em setup.",
           "title": "Ambientes de Desenvolvimento"
         },
         "meta": {
@@ -3539,8 +3552,8 @@
           "heading": "O que está incluído",
           "intro": "Conheça o que protege, como funciona, que regulações cumpre e as provas que o auditor vai pedir. Cerca de 10 a 14 páginas densas.",
           "items": [
-            "O que você está realmente a defender (sem complicações)",
-            "Como funciona e por que um atacante não consegue contorná-lo",
+            "O que está realmente a defender (sem complicações)",
+            "Como funciona e porque é que um atacante não consegue contorná-lo",
             "O que bloqueia, com exemplos do mundo real",
             "Que regras se aplicam: multas, prazos, redação exata",
             "As contas de custo, com números comprovados",
@@ -3552,21 +3565,21 @@
       },
       "encryptionControl": {
         "about": {
-          "body": "Rediacc é empresa de Tallinn. Fazemos backup e disaster recovery em btrfs sobre Linux comum. Este resumo foi escrito por nossa engenharia, editado com rigor, e verificado para precisão antes de publicar.",
+          "body": "Rediacc é empresa de Tallinn. Fazemos backup e disaster recovery em btrfs sobre Linux comum. Este resumo foi escrito pela nossa engenharia, editado com rigor, e verificado para precisão antes de publicar.",
           "cta": "Tem uma pergunta que devíamos adicionar? Avise-nos em hello@rediacc.com.",
           "downloadButton": "Descarregar",
           "heading": "Sobre este resumo"
         },
         "companions": {
           "heading": "Soluções relacionadas",
-          "intro": "A mesma abordagem, respondendo aos desafios que você vai encarar:",
+          "intro": "A mesma abordagem, aplicada aos desafios que vai enfrentar:",
           "readMore": "Ler mais"
         },
         "faq": {
           "heading": "Perguntas dos leitores",
           "items": [
             {
-              "a": "Para CISO, CTO ou arquiteto sénior de infraestrutura. Pressupõe que você já conhece backups, armazenamento e as regulações que seu stack enfrenta.",
+              "a": "Para CISO, CTO ou arquiteto sénior de infraestrutura. Pressupõe que já conhece backups, armazenamento e as regulações a que o seu stack está sujeito.",
               "q": "A quem se destina?"
             },
             {
@@ -3574,16 +3587,16 @@
               "q": "Existe uma versão não técnica?"
             },
             {
-              "a": "Um email de confirmação. Entra na nossa newsletter (um artigo breve por mês sobre todos os produtos). Cancelar em um clique. Seu email fica na UE por padrão, conforme a política de Rediacc.",
+              "a": "Um email de confirmação. Entra na nossa newsletter (um artigo breve por mês sobre todos os produtos). Cancelar num clique. O seu email fica na UE por predefinição, conforme a política da Rediacc.",
               "q": "O que acontece ao meu email?"
             },
             {
-              "a": "O guia explica isso em detalhes. Resumidamente: btrfs coloca cópias imutáveis e clones instantâneos na camada de armazenamento, não numa app acima. O send/receive envia essas cópias para fora. Resultado: um atacante com a sua senha root não consegue mudar nem apagar nada.",
-              "q": "Por que btrfs?"
+              "a": "O guia explica isso em detalhes. Resumidamente: btrfs coloca cópias imutáveis e clones instantâneos na camada de armazenamento, não numa app acima. O send/receive envia essas cópias para fora. Resultado: um atacante com a sua palavra-passe root não consegue mudar nem apagar nada.",
+              "q": "Porquê btrfs?"
             },
             {
-              "a": "Não diretamente. O design cobre seus próprios servidores com bases de dados em Docker sobre btrfs. Se seus dados críticos estão em RDS ou Aurora, o briefing marca isso. Mostra depois onde o modelo funciona e onde não.",
-              "q": "Funciona com serviços gerenciados como AWS RDS?"
+              "a": "Não diretamente. O design cobre os seus próprios servidores com bases de dados em Docker sobre btrfs. Se os seus dados críticos estão em RDS ou Aurora, o briefing marca isso. Mostra depois onde o modelo funciona e onde não.",
+              "q": "Funciona com serviços geridos como AWS RDS?"
             }
           ]
         },
@@ -3596,7 +3609,7 @@
           "title": "Controlo da Encriptação"
         },
         "meta": {
-          "description": "Você controla as chaves. Dados encriptados mesmo mudando de fornecedor. Schrems II garantido. Briefing CISO/CTO + versão executiva.",
+          "description": "Controla as chaves. Dados encriptados mesmo quando muda de fornecedor. Schrems II garantido. Briefing CISO/CTO + versão executiva.",
           "keywords": "controlo de encriptação, pdf, rediacc, btrfs backup, cópia de segurança imutável, briefing técnico",
           "title": "Controlo da Encriptação: Guia Técnico Grátis"
         },
@@ -3604,8 +3617,8 @@
           "heading": "O que encontra aqui",
           "intro": "Conheça o que protege, como funciona, que regulações cumpre e as provas que o auditor vai pedir. Cerca de 10 a 14 páginas densas.",
           "items": [
-            "O que você está realmente a defender (sem complicações)",
-            "Como funciona e por que um atacante não consegue contorná-lo",
+            "O que está realmente a defender (sem complicações)",
+            "Como funciona e porque é que um atacante não consegue contorná-lo",
             "O que bloqueia, com exemplos reais",
             "Regulações que se aplicam: normas, multas, prazos",
             "O cálculo financeiro baseado em números reais",
@@ -3617,21 +3630,21 @@
       },
       "multiCloudAlways": {
         "about": {
-          "body": "Rediacc é uma empresa sediada em Tallinn. Construímos backup e disaster recovery nativos em btrfs em armazenamento Linux. Nosso time de engenharia escreveu este guia. Revisamos contra um guia de estilo anti-AI. Depois checamos cada afirmação antes de publicar.",
+          "body": "Rediacc é uma empresa sediada em Tallinn. Construímos backup e disaster recovery nativos em btrfs em armazenamento Linux. A nossa equipa de engenharia escreveu este guia. Revimo-lo com um guia de estilo anti-AI. Depois verificámos cada afirmação antes de publicar.",
           "cta": "Tem uma pergunta para esta página? Diga-nos em hello@rediacc.com.",
-          "downloadButton": "Baixar o briefing",
+          "downloadButton": "Descarregar o briefing",
           "heading": "Sobre este guia"
         },
         "companions": {
           "heading": "Guias relacionados",
-          "intro": "A mesma abordagem, respondendo aos desafios que você vai encarar:",
+          "intro": "A mesma abordagem, aplicada aos desafios que vai enfrentar:",
           "readMore": "Saiba mais"
         },
         "faq": {
           "heading": "Perguntas frequentes",
           "items": [
             {
-              "a": "Para CISO, CTO ou arquiteto sénior de infraestrutura. Pressupõe que você já conhece backups, armazenamento e as regulações que seu stack enfrenta.",
+              "a": "Para CISO, CTO ou arquiteto sénior de infraestrutura. Pressupõe que já conhece backups, armazenamento e as regulações a que o seu stack está sujeito.",
               "q": "Para quem é este briefing?"
             },
             {
@@ -3639,38 +3652,38 @@
               "q": "Existe uma versão executiva?"
             },
             {
-              "a": "Um email de confirmação. Entra na nossa newsletter (um artigo breve por mês sobre todos os produtos). Cancelar em um clique. Seu email fica na UE por padrão, conforme a política de Rediacc.",
+              "a": "Um email de confirmação. Entra na nossa newsletter (um artigo breve por mês sobre todos os produtos). Cancelar num clique. O seu email fica na UE por predefinição, conforme a política da Rediacc.",
               "q": "O que acontece ao meu email?"
             },
             {
-              "a": "O guia explica isso em detalhes. Resumidamente: btrfs coloca cópias imutáveis e clones instantâneos na camada de armazenamento, não numa app acima. O send/receive envia essas cópias para fora. Resultado: um atacante com a sua senha root não consegue mudar nem apagar nada.",
-              "q": "Por que btrfs?"
+              "a": "O guia explica isso em detalhes. Resumidamente: btrfs coloca cópias imutáveis e clones instantâneos na camada de armazenamento, não numa app acima. O send/receive envia essas cópias para fora. Resultado: um atacante com a sua palavra-passe root não consegue mudar nem apagar nada.",
+              "q": "Porquê btrfs?"
             },
             {
-              "a": "Não diretamente. O design cobre seus próprios servidores com bases de dados em Docker sobre btrfs. Se seus dados críticos estão em RDS ou Aurora, o briefing marca isso. Mostra depois onde o modelo funciona e onde não.",
+              "a": "Não diretamente. O design cobre os seus próprios servidores com bases de dados em Docker sobre btrfs. Se os seus dados críticos estão em RDS ou Aurora, o briefing marca isso. Mostra depois onde o modelo funciona e onde não.",
               "q": "Funciona com serviços geridos como AWS RDS?"
             }
           ]
         },
         "hero": {
           "disclaimer": "Um email. Confirmação imediata. Cancela a qualquer momento.",
-          "downloadButton": "Descarga o briefing técnico",
-          "eyebrow": "Descarga grátis · PDF A4 · Para CISO/CTO",
+          "downloadButton": "Descarregar o briefing técnico",
+          "eyebrow": "Descarregue grátis · PDF A4 · Para CISO/CTO",
           "openInBrowser": "Abrir no navegador",
-          "subtitle": "AWS US-EAST-1 caiu por 15 horas em 20 de outubro de 2025. Snapchat, Robinhood, Uber, Delta. Trocar de cloud durante uma queda? Só funciona se planeou com antecedência.",
+          "subtitle": "AWS US-EAST-1 esteve em baixo durante 15 horas a 20 de outubro de 2025. Snapchat, Robinhood, Uber, Delta. Trocar de cloud durante uma queda? Só funciona se planeou com antecedência.",
           "title": "Multi-Cloud Sempre"
         },
         "meta": {
-          "description": "Backups portáteis e failover testado entre clouds. Seu negócio sobrevive a uma queda. Briefing CISO/CTO + versão executiva.",
+          "description": "Backups portáteis e failover testado entre clouds. O seu negócio sobrevive a uma falha. Briefing CISO/CTO + versão executiva.",
           "keywords": "multi-cloud always, pdf, rediacc, btrfs backup, cópia de segurança imutável, briefing técnico",
           "title": "Multi-Cloud Sempre: Guia Técnico Gratuito"
         },
         "toc": {
           "heading": "O que inclui",
-          "intro": "Conheça o que bloqueia, como funciona, que regulações cumpre e as provas que seu auditor vai pedir. Cerca de 10 a 14 páginas densas.",
+          "intro": "Conheça o que bloqueia, como funciona, que regulações cumpre e as provas que o seu auditor vai pedir. Cerca de 10 a 14 páginas densas.",
           "items": [
-            "O que você está realmente a defender (sem complicações)",
-            "Como o sistema funciona e por que o atacante não consegue vencer",
+            "O que está realmente a defender (sem complicações)",
+            "Como o sistema funciona e porque é que o atacante não consegue vencer",
             "O que bloqueia (com exemplos do mundo real)",
             "Conformidade: regras, multas, prazos e o texto exato",
             "O valor financeiro (com números publicados)",
@@ -3682,21 +3695,21 @@
       },
       "preemptiveDefense": {
         "about": {
-          "body": "Rediacc é uma empresa sediada em Talinn. Criamos backup e disaster recovery nativamente em btrfs sobre armazenamento Linux comum. Escrito pela equipa de engenharia. Editado contra um guia de estilo sem-detritos-AI. Validado tecnicamente antes de publicar.",
+          "body": "Rediacc é uma empresa sediada em Talinn. Criámos backup e disaster recovery nativamente em btrfs sobre armazenamento Linux comum. Escrito pela equipa de engenharia. Editado contra um guia de estilo sem-detritos-AI. Validado tecnicamente antes de publicar.",
           "cta": "Tem alguma pergunta que devíamos acrescentar? Diga-nos em hello@rediacc.com.",
           "downloadButton": "Descarregar o briefing",
           "heading": "Sobre este briefing"
         },
         "companions": {
           "heading": "Páginas de solução relacionadas",
-          "intro": "A mesma abordagem, respondendo aos desafios que você vai encarar:",
+          "intro": "A mesma abordagem, aplicada aos desafios que vai enfrentar:",
           "readMore": "Ler mais"
         },
         "faq": {
           "heading": "Perguntas dos leitores",
           "items": [
             {
-              "a": "Para CISO, CTO ou arquiteto sénior de infraestrutura. Pressupõe que você já conhece backups, armazenamento e as regulações que seu stack enfrenta.",
+              "a": "Para CISO, CTO ou arquiteto sénior de infraestrutura. Pressupõe que já conhece backups, armazenamento e as regulações a que o seu stack está sujeito.",
               "q": "Para quem está escrito este briefing?"
             },
             {
@@ -3704,15 +3717,15 @@
               "q": "Existe uma versão não técnica?"
             },
             {
-              "a": "Um email de confirmação. Entra na nossa newsletter (um artigo breve por mês sobre todos os produtos). Cancelar em um clique. Seu email fica na UE por padrão, conforme a política de Rediacc.",
+              "a": "Um email de confirmação. Entra na nossa newsletter (um artigo breve por mês sobre todos os produtos). Cancelar num clique. O seu email fica na UE por predefinição, conforme a política da Rediacc.",
               "q": "O que acontece ao meu email?"
             },
             {
-              "a": "O guia explica isso em detalhes. Resumidamente: btrfs coloca cópias imutáveis e clones instantâneos na camada de armazenamento, não numa app acima. O send/receive envia essas cópias para fora. Resultado: um atacante com a sua senha root não consegue mudar nem apagar nada.",
+              "a": "O guia explica isso em detalhes. Resumidamente: btrfs coloca cópias imutáveis e clones instantâneos na camada de armazenamento, não numa app acima. O send/receive envia essas cópias para fora. Resultado: um atacante com a sua palavra-passe root não consegue mudar nem apagar nada.",
               "q": "Porquê btrfs?"
             },
             {
-              "a": "Não diretamente. O design cobre seus próprios servidores com bases de dados em Docker sobre btrfs. Se seus dados críticos estão em RDS ou Aurora, o briefing marca isso. Mostra depois onde o modelo funciona e onde não.",
+              "a": "Não diretamente. O design cobre os seus próprios servidores com bases de dados em Docker sobre btrfs. Se os seus dados críticos estão em RDS ou Aurora, o briefing marca isso. Mostra depois onde o modelo funciona e onde não.",
               "q": "Aplica-se a serviços geridos como o AWS RDS?"
             }
           ]
@@ -3734,7 +3747,7 @@
           "heading": "O que está incluído",
           "intro": "Conheça o que protege, como funciona, que regulações cumpre e as provas que o auditor vai pedir. Cerca de 10 a 14 páginas densas.",
           "items": [
-            "O que você está realmente a defender (sem complicações)",
+            "O que está realmente a defender (sem complicações)",
             "Como funciona e porque nenhum atacante consegue contorná-lo",
             "Modos de falha bloqueados, com precedentes identificados",
             "Mapa de conformidade: regras específicas, coimas, janelas de comunicação",
@@ -3761,7 +3774,7 @@
           "heading": "Perguntas dos leitores",
           "items": [
             {
-              "a": "Para CISO, CTO ou arquiteto sénior de infraestrutura. Pressupõe que você já conhece backups, armazenamento e as regulações que seu stack enfrenta.",
+              "a": "Para CISO, CTO ou arquiteto sénior de infraestrutura. Pressupõe que já conhece backups, armazenamento e as regulações a que o seu stack está sujeito.",
               "q": "Para quem está escrito este briefing?"
             },
             {
@@ -3769,15 +3782,15 @@
               "q": "Existe uma versão não técnica?"
             },
             {
-              "a": "Um email de confirmação. Entra na nossa newsletter (um artigo breve por mês sobre todos os produtos). Cancelar em um clique. Seu email fica na UE por padrão, conforme a política de Rediacc.",
+              "a": "Um email de confirmação. Entra na nossa newsletter (um artigo breve por mês sobre todos os produtos). Cancelar num clique. O seu email fica na UE por predefinição, conforme a política da Rediacc.",
               "q": "O que acontece ao meu email?"
             },
             {
-              "a": "O guia explica isso em detalhes. Resumidamente: btrfs coloca cópias imutáveis e clones instantâneos na camada de armazenamento, não numa app acima. O send/receive envia essas cópias para fora. Resultado: um atacante com a sua senha root não consegue mudar nem apagar nada.",
+              "a": "O guia explica isso em detalhes. Resumidamente: btrfs coloca cópias imutáveis e clones instantâneos na camada de armazenamento, não numa app acima. O send/receive envia essas cópias para fora. Resultado: um atacante com a sua palavra-passe root não consegue mudar nem apagar nada.",
               "q": "Porquê btrfs?"
             },
             {
-              "a": "Não diretamente. O design cobre seus próprios servidores com bases de dados em Docker sobre btrfs. Se seus dados críticos estão em RDS ou Aurora, o briefing marca isso. Mostra depois onde o modelo funciona e onde não.",
+              "a": "Não diretamente. O design cobre os seus próprios servidores com bases de dados em Docker sobre btrfs. Se os seus dados críticos estão em RDS ou Aurora, o briefing marca isso. Mostra depois onde o modelo funciona e onde não.",
               "q": "Aplica-se a serviços geridos como o AWS RDS?"
             }
           ]
@@ -3797,10 +3810,10 @@
         },
         "toc": {
           "heading": "O que contém",
-          "intro": "Conheça o que protege, como funciona, que regulações cumpre e as provas que seu auditor vai pedir. Cerca de 10 a 14 páginas densas.",
+          "intro": "Conheça o que protege, como funciona, que regulações cumpre e as provas que o seu auditor vai pedir. Cerca de 10 a 14 páginas densas.",
           "items": [
-            "O que você está realmente a defender (sem complicações)",
-            "Como funciona o sistema e por que um atacante não consegue contorná-lo",
+            "O que está realmente a defender (sem complicações)",
+            "Como funciona o sistema e porque é que um atacante não consegue contorná-lo",
             "O que bloqueia, com exemplos do mundo real",
             "Que normas se aplicam: coimas, prazos, redação exata",
             "As contas do custo, baseadas em dados publicados",
@@ -3826,7 +3839,7 @@
           "heading": "Perguntas que fazem",
           "items": [
             {
-              "a": "Para CISO, CTO ou arquiteto sénior de infraestrutura. Pressupõe que você já conhece backups, armazenamento e as regulações que seu stack enfrenta.",
+              "a": "Para CISO, CTO ou arquiteto sénior de infraestrutura. Pressupõe que já conhece backups, armazenamento e as regulações a que o seu stack está sujeito.",
               "q": "Para quem é este briefing?"
             },
             {
@@ -3834,15 +3847,15 @@
               "q": "Existe uma versão não técnica?"
             },
             {
-              "a": "Um email de confirmação. Entra na nossa newsletter (um artigo breve por mês sobre todos os produtos). Cancelar em um clique. Seu email fica na UE por padrão, conforme a política de Rediacc.",
+              "a": "Um email de confirmação. Entra na nossa newsletter (um artigo breve por mês sobre todos os produtos). Cancelar num clique. O seu email fica na UE por predefinição, conforme a política da Rediacc.",
               "q": "O que acontece ao meu email?"
             },
             {
-              "a": "O guia explica isso em detalhes. Resumidamente: btrfs coloca cópias imutáveis e clones instantâneos na camada de armazenamento, não numa app acima. O send/receive envia essas cópias para fora. Resultado: um atacante com a sua senha root não consegue mudar nem apagar nada.",
+              "a": "O guia explica isso em detalhes. Resumidamente: btrfs coloca cópias imutáveis e clones instantâneos na camada de armazenamento, não numa app acima. O send/receive envia essas cópias para fora. Resultado: um atacante com a sua palavra-passe root não consegue mudar nem apagar nada.",
               "q": "Porquê btrfs?"
             },
             {
-              "a": "Não diretamente. O design cobre seus próprios servidores com bases de dados em Docker sobre btrfs. Se seus dados críticos estão em RDS ou Aurora, o briefing marca isso. Mostra depois onde o modelo funciona e onde não.",
+              "a": "Não diretamente. O design cobre os seus próprios servidores com bases de dados em Docker sobre btrfs. Se os seus dados críticos estão em RDS ou Aurora, o briefing marca isso. Mostra depois onde o modelo funciona e onde não.",
               "q": "Aplica-se a serviços geridos como o AWS RDS?"
             }
           ]
@@ -3852,7 +3865,7 @@
           "downloadButton": "Descarregar o briefing técnico",
           "eyebrow": "Download gratuito · PDF A4 · Nível CISO/CTO",
           "openInBrowser": "Abrir no browser",
-          "subtitle": "58% dos backups falham na restauração. Maioria das empresas só descobre durante o desastre.",
+          "subtitle": "58% dos backups falham na restauração. A maioria das empresas só o descobre durante o desastre.",
           "title": "Backups Verificados"
         },
         "meta": {
@@ -3865,7 +3878,7 @@
           "intro": "Conheça o que protege, como funciona, que regulações cumpre e as provas que o auditor vai pedir. Cerca de 10 a 14 páginas densas.",
           "items": [
             "O que está realmente em risco (em termos simples)",
-            "Como funciona o sistema e por que um atacante não consegue contorná-lo",
+            "Como funciona o sistema e porque é que um atacante não consegue contorná-lo",
             "O que bloqueia, com exemplos reais",
             "Que regulações se aplicam: multas, prazos, texto exato",
             "A matemática dos custos, com números publicados",
@@ -3888,7 +3901,7 @@
         "intro": "O PDF mapeia a diretiva. Os guias complementares traduzem as obrigações em decisões de compra e operação, focando cada audiência em sequência.",
         "items": [
           {
-            "blurb": "Por que a sua lista de fornecedores de terceiros encolhe quando o software roda nos seus servidores e não nos do fornecedor. Para CISOs e responsáveis de aquisição que renovam contratos de fornecedores em 2026.",
+            "blurb": "Porque é que a sua lista de fornecedores de terceiros encolhe quando o software corre nos seus servidores e não nos do fornecedor. Para CISOs e responsáveis de aquisição que renovam contratos de fornecedores em 2026.",
             "slug": "nis2-supply-chain-self-hosted",
             "title": "O Artigo 21(2)(d): uma pergunta para fornecedores"
           },
@@ -3898,7 +3911,7 @@
             "title": "Eficácia contínua sem teatro"
           },
           {
-            "blurb": "O stack de cinco ferramentas de conformidade que as entidades essenciais do mercado intermédio estão a montar discreetamente, quais delas uma solução self-hosted substitui, e quais permanecem suas de qualquer forma. Para CFOs e compradores prestes a renovar contratos.",
+            "blurb": "O stack de cinco ferramentas de conformidade que as entidades essenciais do mercado intermédio estão a montar discretamente, quais delas uma solução self-hosted substitui, e quais permanecem suas de qualquer forma. Para CFOs e compradores prestes a renovar contratos.",
             "slug": "nis2-the-real-bill",
             "title": "O que os compradores nos disseram no primeiro ciclo de auditoria NIS2"
           }
@@ -3953,7 +3966,7 @@
         "items": [
           "Sumário Executivo",
           "Objetivo e Base Jurídica",
-          "De NIS1 para NIS2: Por que uma Nova Regulação?",
+          "De NIS1 para NIS2: Porquê uma Nova Regulação?",
           "Âmbito e Áreas Excluídas",
           "Definições Fundamentais",
           "Categorias de Entidades: Entidades Essenciais e Importantes",
@@ -4013,13 +4026,13 @@
           "title": "Poupanças no TCO"
         }
       },
-      "description": "Escolha o tamanho da sua empresa e deslize os valores. Veja o TCO lado a lado, o tempo economizado pelos programadores e o período de retorno.",
+      "description": "Escolha o tamanho da sua empresa e deslize os valores. Veja o TCO lado a lado, o tempo poupado pelos programadores e o período de retorno.",
       "footnote": "Estimativas usam benchmarks do setor da ITIC, IBM/Ponemon, Sophos, Cortex e KPMG (2024). O TCO inclui infraestrutura, administração, testes de DR e manutenção. A produtividade dos programadores usa uma taxa conservadora de realização de 40%. As poupanças em DR vêm da recuperação mais rápida usando btrfs (um sistema de armazenamento de código aberto integrado ao Linux). As poupanças em armazenamento vêm de cópias instantâneas (reflinks/copy-on-write) que ocupam espaço mínimo, não de cadeias de backup completas. Os resultados reais variam conforme a carga de trabalho e a configuração.",
       "hero": {
         "title": "Calcule seu ROI de Infraestrutura"
       },
       "meta": {
-        "description": "Veja quanto a Rediacc pode economizar. Insira seus números e descubra o TCO, o período de retorno e o ROI a 3 anos da sua infraestrutura.",
+        "description": "Veja quanto a Rediacc pode poupar. Introduza os seus números e descubra o TCO, o período de retorno e o ROI a 3 anos da sua infraestrutura.",
         "keywords": "calculadora de ROI, comparação TCO, poupanças em infraestrutura, ROI self-hosted, período de retorno, redução de custos de cópia de segurança",
         "title": "Calculadora de ROI - Poupança em Infraestrutura | Rediacc"
       },
@@ -4389,7 +4402,7 @@
             },
             {
               "traditional": "Quem fez o quê está espalhado por muitos servidores",
-              "rediacc": "Um registo de atividade de inícios de sessão, tokens de API, licenciamento e operações de máquina, filtrado por equipa. Não regista quem abriu um processo clínico: isso fica na trilha de auditoria do próprio sistema clínico"
+              "rediacc": "Um registo de atividade de inícios de sessão, tokens de API, licenciamento e operações de máquina, filtrado por equipa. Não regista quem abriu um processo clínico: isso fica na pista de auditoria do próprio sistema clínico"
             }
           ]
         },
@@ -5943,7 +5956,7 @@
         },
         "meta": {
           "description": "Aloja os seus dados. Detém as chaves. Imunidade ao CLOUD Act por arquitectura, não por certificado. Chaves geridas pelo cliente.",
-          "keywords": "soberania de dados, imunidade CLOUD Act, chaves geridas pelo cliente, GDPR Schrems II, Data Act UE, auto-hospedado, backup soberano, SecNumCloud, DORA",
+          "keywords": "soberania de dados, imunidade CLOUD Act, chaves geridas pelo cliente, GDPR Schrems II, Data Act UE, auto-alojado, backup soberano, SecNumCloud, DORA",
           "title": "Soberania de Dados: Backup Soberano por Arquitectura"
         },
         "problem": {
@@ -6605,7 +6618,7 @@
         },
         "comparison": {
           "capabilityLabel": "Capacidade",
-          "description": "O Veeam e o Zerto testam a recuperação em cópias isoladas, de forma agendada, com relatórios. O Rediacc executa o ensaio como um comando que agenda você mesmo.",
+          "description": "O Veeam e o Zerto testam a recuperação em cópias isoladas, de forma agendada, com relatórios. O Rediacc executa o ensaio como um comando que o próprio cliente agenda.",
           "features": [
             {
               "name": "Testar a recuperação numa cópia isolada",
@@ -7224,7 +7237,7 @@
             },
             {
               "traditional": "Um cluster Kubernetes de staging: um segundo conjunto de nós, pago 24/7",
-              "rediacc": "Faça fork do cluster para o teste e apague depois. As cópias compartilham armazenamento."
+              "rediacc": "Faça fork do cluster para o teste e apague depois. As cópias partilham armazenamento."
             }
           ],
           "title": "Cópias completas vs. copy-on-write",
@@ -7447,7 +7460,7 @@
               "rediacc": "Snapshot de um momento exato. Sem desvios."
             }
           ],
-          "title": "Por que os restauros ao nível de ficheiros o deixam na mão",
+          "title": "Porque é que os restauros ao nível de ficheiros o deixam pendurado",
           "traditionalLabel": "Recuperação Tradicional"
         }
       },
@@ -9857,7 +9870,7 @@
                 "Um <strong>«Cluster»</strong> designa duas ou mais Máquinas operadas em conjunto como um único conjunto de armazenamento ou de computação através dos Serviços. Um <strong>«Nó»</strong> designa uma Máquina que integra um Cluster. Um Nó é uma Máquina para todos os efeitos destes Termos, e cada Nó consome uma ativação de Máquina. Os Clusters não são agrupados nem objeto de desconto: um Cluster de cinco Nós consome cinco ativações de Máquinas.",
                 "O <strong>limite de ativações de Máquinas</strong> é o número máximo de Máquinas que podem ter uma ativação em simultâneo. Está registado na Subscrição. Os valores publicados dos planos para o limite de ativações de Máquinas, o tamanho máximo de Repositório, as configurações de servidor por mês e o armazenamento de cópias de segurança alojado pela Rediacc são os valores predefinidos normais; um valor acordado num Formulário de Encomenda ou num acordo de parceiro substitui o valor predefinido dessa Subscrição, e um Formulário de Encomenda Enterprise pode fixar qualquer um deles num valor superior. O uso de Clusters está disponível apenas ao abrigo de acordos Enterprise e de parceiro.",
                 "Uma ativação de Máquina é consumida quando um Repositório é criado, copiado ou colocado numa Máquina, e é libertada automaticamente após um período de inatividade. A simples construção de infraestrutura, incluindo criar um Cluster e juntar-lhe Nós, não consome uma ativação.",
-                "Quando todas as ativações estiverem em uso, a Rediacc pode recusar a ativação de uma Máquina adicional. As Máquinas que já tenham uma ativação continuam a funcionar e podem renovar as suas licenças existentes, e a Rediacc pode registar essas renovações como excedendo o limite e contactar o Cliente para regularizar a Subscrição."
+                "Quando todas as ativações estiverem em uso, a Rediacc pode recusar a ativação de uma Máquina adicional. As Máquinas que já tenham uma ativação continuam a funcionar e podem renovar as suas licenças existentes, e a Rediacc pode registar essas renovações como excedendo o limite e contactar o Cliente para regularizar a Subscrição. Numa Conta no plano Gratuito, uma renovação que exceda o limite pode ser recusada, exceto durante os trinta (30) dias seguintes ao fim de uma Subscrição paga dessa Conta."
               ],
               "title": "6.5 Ativações de Máquinas, Clusters e Nós"
             },
@@ -9865,14 +9878,16 @@
               "title": "6.6 Professional, gratuito para Organizações Elegíveis",
               "content": [
                 "Uma <strong>«Organização Elegível»</strong> é uma pessoa singular, um projeto sem fins comerciais, uma instituição de ensino, um projeto de código aberto ou uma organização que não seja um organismo público e que, juntamente com as suas afiliadas, tenha menos de cinquenta (50) pessoas ao serviço (em equivalente a tempo inteiro, incluindo prestadores de serviços) e menos de 500 000 USD de receitas e financiamento externo angariado nos últimos doze (12) meses.",
-                "A elegibilidade é requerida e declarada no portal de conta. A Rediacc analisa cada candidatura e responde no prazo de vinte e quatro (24) horas. A aceitação não confirma que o Cliente seja uma Organização Elegível. O Professional mantém-se gratuito enquanto o Cliente for uma Organização Elegível. A declaração é renovada a cada doze (12) meses através de uma nova candidatura. Quando o Cliente deixa de ser uma Organização Elegível, notifica a Rediacc através de <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> e passa para um plano pago. Existe uma Subscrição Professional gratuita por organização e respetivas afiliadas. Quando uma declaração caduca ou é revogada, a Conta regressa ao plano Gratuito e os Repositórios em execução continuam a funcionar.",
+                "A elegibilidade é requerida e declarada no portal de conta. A Rediacc analisa cada candidatura e responde no prazo de vinte e quatro (24) horas. A aceitação não confirma que o Cliente seja uma Organização Elegível. O Professional mantém-se gratuito enquanto o Cliente for uma Organização Elegível. A declaração é renovada a cada doze (12) meses através de uma nova candidatura. Quando o Cliente deixa de ser uma Organização Elegível, notifica a Rediacc através de <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> e passa para um plano pago. Existe uma Subscrição Professional gratuita por pessoa e por organização juntamente com as respetivas afiliadas; os colegas juntam-se à Conta da organização, enquanto os projetos de educação e de código aberto se podem candidatar por projeto. Uma candidatura aceite pode começar com um limite de ativações de Máquinas inferior, que sobe para o valor publicado no prazo de catorze (14) dias. Quando uma declaração caduca ou é revogada, a Conta regressa ao plano Gratuito e os Repositórios em execução continuam a funcionar.",
                 "A Rediacc pode auditar a declaração de uma organização no máximo uma vez em cada doze (12) meses, mediante aviso escrito com quinze (15) dias de antecedência, pedindo documentos razoáveis que a comprovem. A organização pode responder antes de a Rediacc registar uma conclusão. A presente Secção não transfere para o Cliente qualquer ónus da prova que a lei atribua à Rediacc.",
                 "Se uma auditoria demonstrar que uma organização não era uma Organização Elegível, a Rediacc pode revogar a Subscrição Professional gratuita e faturar o preço de tabela do Professional relativo ao período em que a organização não era elegível, até ao máximo dos vinte e quatro (24) meses anteriores ao aviso de auditoria, acrescido de juros à taxa legal. As auditorias e a faturação retroativa aplicam-se apenas a organizações e nunca a um consumidor. Uma pessoa singular que detenha a Subscrição Professional gratuita para fins alheios à sua atividade comercial, empresarial ou profissional é um consumidor, e estas auditorias e a faturação retroativa nunca se aplicam a essa pessoa."
               ]
             },
             "community": {
               "content": [
-                "O plano Gratuito é o plano sem encargos de uma Conta registada. Oferece as funcionalidades e os limites publicados para o plano, apoio apenas da comunidade e nenhum compromisso de serviço. Uma Conta regressa ao plano Gratuito quando termina um período de teste ou uma Subscrição paga."
+                "O plano Gratuito é o plano sem encargos de uma Conta registada. Oferece as funcionalidades e os limites publicados para o plano, apoio apenas da comunidade e nenhum compromisso de serviço. Uma Conta regressa ao plano Gratuito quando termina um período de teste ou uma Subscrição paga.",
+                "Cada pessoa, e cada organização juntamente com as suas afiliadas, pode deter uma Conta no plano Gratuito ou com a Subscrição Professional gratuita nos termos da Secção 6.6 (uma «Conta Sem Encargos»), salvo acordo escrito em contrário da Rediacc. Os colegas de uma organização juntam-se à Conta dessa organização. Um Repositório pertence à Conta que o licenciou primeiro e não pode ser transferido de uma Conta Sem Encargos para outra; uma Conta com uma Subscrição paga só pode ficar com um Repositório com a aprovação da Conta que o detém.",
+                "É proibido abrir ou utilizar várias Contas Sem Encargos para exceder os limites de um plano, bem como alterar, clonar ou imitar um identificador de Máquina para contornar um limite. Quando a Rediacc constatar razoavelmente essa utilização, pode tratar as Contas em causa como uma única Conta sujeita a um único conjunto de limites, suspender os respetivos limites sem encargos ou faturar o preço de tabela do plano cujos limites foram utilizados, relativamente a não mais do que os vinte e quatro (24) meses anteriores ao seu aviso. A Rediacc avisa por e-mail antes de faturar, e o Cliente pode responder. A faturação ao abrigo do presente parágrafo nunca se aplica a um consumidor."
               ],
               "title": "6.2 Plano Gratuito"
             },
@@ -9900,7 +9915,7 @@
         "platform": {
           "content": [
             "Sujeito a estes Termos, a Rediacc concede ao Cliente um direito limitado, não exclusivo e intransmissível de aceder e utilizar a Plataforma durante a sua Subscrição. Pode conceder acesso a Utilizadores Autorizados e é responsável pelo cumprimento destes Termos por parte deles.",
-            "É responsável por manter seguras as credenciais da Conta, os tokens de API, as chaves de acesso e os códigos de recuperação, por toda a atividade realizada na sua Conta e por notificar prontamente <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> de qualquer suspeita de acesso não autorizado. A Rediacc pode suspender ou eliminar Contas que permaneçam inativas durante mais de doze (12) meses.",
+            "É responsável por manter seguras as credenciais da Conta, os tokens de API, as chaves de acesso e os códigos de recuperação, por toda a atividade realizada na sua Conta e por notificar prontamente <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> de qualquer suspeita de acesso não autorizado. A Rediacc pode encerrar uma Conta no plano Gratuito que não tenha tido qualquer atividade durante vinte e quatro (24) meses. Entende-se por atividade um início de sessão, a utilização de um token de API, o contacto de uma Máquina com a Plataforma, a emissão ou renovação de uma licença, ou um backup. A Rediacc avisa primeiro o titular da Conta por e-mail com pelo menos trinta (30) dias de antecedência, e qualquer atividade ou pedido para manter a Conta durante esse prazo impede o encerramento. Uma Conta com uma Subscrição paga, uma fatura por pagar ou dados de backup armazenados na Rediacc não é encerrada por inatividade. Uma Conta encerrada pode ser restaurada durante trinta (30) dias e é depois eliminada nos termos da Secção 21.",
             "A Rediacc pode modificar, atualizar ou descontinuar funcionalidades da Plataforma. Sempre que possível, a Rediacc avisa com antecedência das alterações materiais, e uma modificação não reduzirá substancialmente a funcionalidade essencial de uma Subscrição paga durante um período de faturação pago. Para além do Acordo de Nível de Serviço das Subscrições pagas, a Rediacc não garante um acesso ininterrupto."
           ],
           "id": "platform",
@@ -10138,7 +10153,7 @@
   "whyNow": {
     "cards": [
       {
-        "description": "IA escreve código em minutos. Você passa dias esperando a cópia pronta.",
+        "description": "A IA escreve código em minutos. E passa dias à espera de uma cópia pronta.",
         "title": "Devs 10× mais rápidos"
       },
       {
@@ -10146,13 +10161,13 @@
         "title": "Hackers 10× mais rápidos"
       },
       {
-        "description": "Você usa várias clouds. Seu teste não se adapta a nenhuma delas. Seu cluster Kubernetes está preso a apenas uma.",
-        "title": "Sua infraestrutura é fragmentada"
+        "description": "Usa várias clouds. Os seus testes não se adaptam a nenhuma delas. O seu cluster Kubernetes está preso a apenas uma.",
+        "title": "A sua infraestrutura está fragmentada"
       }
     ],
-    "footer": "Seu negócio roda em minutos. Seu teste ainda leva dias.",
-    "overline": "Por Que Agora",
-    "title": "Seu mundo se move rápido. Seu teste não."
+    "footer": "O seu negócio avança em minutos. Os seus testes ainda levam dias.",
+    "overline": "Porquê Agora",
+    "title": "O seu mundo move-se depressa. Os seus testes não."
   },
   "legal": {
     "consent": {
@@ -10174,7 +10189,7 @@
     "hiddenFromAi": "Oculto da IA",
     "outcome": {
       "failed": "Falhou",
-      "held": "Aguardando aprovação",
+      "held": "A aguardar aprovação",
       "ok": "Concluído",
       "refused": "Recusado antes de executar",
       "rejected": "Negado",
@@ -10189,7 +10204,7 @@
     "skipped": "Ignorada",
     "stepOf": "Passo {{current}} de {{total}}",
     "submitted": "Enviado",
-    "you": "Você"
+    "you": "Utilizador"
   },
   "visual": {
     "runCard": {
@@ -12321,7 +12336,7 @@
         "body": "Um filtro fica entre a saída das ferramentas e o modelo, e o pedido enviado é analisado de novo. Um selo mostra o que ficou oculto."
       },
       "approvals": {
-        "heading": "É você que aprova o que é arriscado",
+        "heading": "O que é arriscado passa pela sua aprovação",
         "body": "Uma aprovação assina exatamente um comando, uma só vez, com a sua passkey. Se o alvo mudou, a aprovação deixa de valer."
       },
       "guards": {

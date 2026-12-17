@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3695,
-    "sourceCommit": "c8dcae2e83793786649e3f56d5627dd7e2311e59"
+    "keyCount": 3701,
+    "sourceCommit": "7eb54eaf98887c49090b79d125f2d9e83ceeaed2"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -3369,9 +3369,12 @@
     "errors.ssh.noNetworkId": "bace4d88",
     "errors.ssh.noPrivateKey": "5ac83b14",
     "errors.subscription.activationFailed": "8de746b0",
+    "errors.subscription.boundElsewhereHint": "0975a26e",
+    "errors.subscription.boundElsewhereTransferHint": "000db523",
     "errors.subscription.cpuCeilingExceededHint": "b5cf144b",
     "errors.subscription.cpuCeilingGraceEnded": "e70a4096",
     "errors.subscription.cpuCeilingWarning": "aeb3f522",
+    "errors.subscription.freeLimitsSuspendedHint": "73fe261f",
     "errors.subscription.ipRebind.attemptsExhausted": "c2996797",
     "errors.subscription.ipRebind.codeCommandFailed": "a37c048b",
     "errors.subscription.ipRebind.codeCommandMalformed": "e028f93f",
@@ -3386,7 +3389,10 @@
     "errors.subscription.ipRebind.replayed": "23ee3fe6",
     "errors.subscription.ipRebind.stillMismatched": "1d8edf06",
     "errors.subscription.ipRebind.wrongCode": "0c171665",
+    "errors.subscription.licenseSupersededHint": "1687d989",
+    "errors.subscription.lineageMismatchHint": "cd92fdc2",
     "errors.subscription.notLoggedIn": "a900729c",
+    "errors.subscription.renewalOverMachineLimitHint": "bb3add90",
     "errors.subscription.repositoryLimitHint": "060a4228",
     "errors.subscription.tokenRequired": "2309dcef",
     "errors.subscription.tokenWarning": "f73c553b",

@@ -122,29 +122,29 @@
     "description": "Um e-mail curto por mês. Notícias do produto e dicas de self-hosting.",
     "pageTitle": "Fique por Dentro",
     "pageDescription": "Um e-mail curto, uma vez por mês. Novas funcionalidades, dicas de self-hosting e tudo o que aprendemos pelo caminho.",
-    "placeholder": "Seu e-mail",
-    "subscribe": "Inscrever",
-    "successMessage": "Verifique sua caixa de entrada para confirmar.",
-    "errorGeneric": "Algo deu errado. Tente novamente.",
+    "placeholder": "O seu e-mail",
+    "subscribe": "Subscrever",
+    "successMessage": "Verifique a sua caixa de entrada para confirmar.",
+    "errorGeneric": "Algo correu mal. Tente novamente.",
     "confirmed": "Está feito! Bem-vindo à comunidade.",
-    "unsubscribed": "Sua inscrição foi cancelada. Fico triste em vê-lo partir.",
+    "unsubscribed": "A sua subscrição foi cancelada. Lamentamos vê-lo partir.",
     "blogCta": {
       "title": "Gostou deste artigo?",
-      "description": "Enviamos guias de self-hosting e notícias do produto todo mês. Quer receber?"
+      "description": "Enviamos guias de self-hosting e notícias do produto todos os meses. Quer receber?"
     },
     "roiGate": {
-      "title": "Seu relatório de ROI completo",
-      "description": "Insira seu e-mail para ver a análise completa de custos e economias.",
+      "title": "O seu relatório de ROI completo",
+      "description": "Introduza o seu e-mail para ver a análise completa de custos e poupanças.",
       "unlock": "Ver Relatório"
     },
     "returnPopup": {
       "title": "Quer uma visita guiada?",
-      "description": "Inscreva-se para notícias do produto e agende uma sessão de configuração com nosso time.",
-      "cta": "Inscrever e Agendar",
+      "description": "Subscreva as notícias do produto e agende uma sessão de configuração com a nossa equipa.",
+      "cta": "Subscrever e Agendar",
       "close": "Fechar",
-      "note": "Usamos seu e-mail para enviar notícias do produto. Pode cancelar a inscrição a qualquer hora."
+      "note": "Usamos o seu e-mail para enviar notícias do produto. Pode cancelar a subscrição a qualquer momento."
     },
-    "privacyNote": "Respeitamos sua privacidade. Cancele a inscrição a qualquer hora.",
+    "privacyNote": "Respeitamos a sua privacidade. Pode cancelar a subscrição a qualquer momento.",
     "errorRequiredEmail": "Por favor, introduza o seu e-mail."
   },
   "pages": {

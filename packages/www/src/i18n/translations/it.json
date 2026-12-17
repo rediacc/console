@@ -2688,7 +2688,8 @@
         "qualify": {
           "body": "{{price}} per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi): {{machines}} macchine attive contemporaneamente, {{users}} utenti ({{specialUsers}} per progetti di istruzione e open source), {{repositories}} repository, {{setups}} setup al mese, {{storage}} di storage di backup ospitato da Rediacc; 12 mesi, rinnovabile.",
           "cta": "Verifica se hai i requisiti",
-          "short": "Gratuito se hai i requisiti"
+          "short": "Gratuito se hai i requisiti",
+          "perCompany": "Uno per azienda: i colleghi entrano nell'organizzazione dell'azienda, mentre i progetti di istruzione e open source fanno domanda per singolo progetto. Alcune candidature partono con una capacità limitata, che sale al piano completo entro 14 giorni."
         },
         "startup": {
           "heading": "Programma Startup",
@@ -2892,7 +2893,8 @@
           "accountLink": "Oppure fai domanda nel tuo account: risposta entro 24 ore"
         },
         "hostedFootnote": "Ospitato da Rediacc = eseguito da Rediacc sulla nostra infrastruttura. I tuoi server girano sempre sulla tua.",
-        "byoLine": "Usa i tuoi server, il tuo storage di backup, la tua chiave IA, la tua GPU e il tuo identity provider: Rediacc non li conteggia né li fa mai pagare."
+        "byoLine": "Usa i tuoi server, il tuo storage di backup, la tua chiave IA, la tua GPU e il tuo identity provider: Rediacc non li conteggia né li fa mai pagare.",
+        "freeAccounts": "Un'organizzazione gratuita per persona e un Professional gratuito per azienda. Un repository resta all'organizzazione che per prima ne ha ottenuto la licenza."
       },
       "faq": {
         "heading": "Domande frequenti",
@@ -2906,7 +2908,7 @@
             "question": "Come funziona la fatturazione?"
           },
           {
-            "answer": "Se disdici un piano a pagamento, le sue funzionalità restano fino alla fine del periodo di fatturazione, poi l'account passa al piano Gratuito, oppure a Professional gratuito finché i requisiti sono validi. I repository continuano a funzionare per tutto il tempo. I backup ospitati da Rediacc non creano nuove copie e restano ripristinabili e scaricabili per 30 giorni, con email di promemoria, prima di essere eliminati.",
+            "answer": "Se disdici un piano a pagamento, le sue funzionalità restano fino alla fine del periodo di fatturazione, poi l'account passa al piano Gratuito, oppure a Professional gratuito finché i requisiti sono validi. I repository continuano a funzionare per tutto il tempo. I backup ospitati da Rediacc non creano nuove copie e restano ripristinabili e scaricabili per 30 giorni, con email di promemoria, prima di essere eliminati. Le macchine oltre il limite di macchine del nuovo piano continuano a rinnovare le loro licenze per 30 giorni dopo la fine del piano a pagamento, così c'è il tempo di ridurle o di scegliere di nuovo un piano a pagamento.",
             "question": "Cosa succede se disdico?"
           },
           {
@@ -2923,7 +2925,7 @@
           },
           {
             "question": "Che differenza c'è tra Professional gratuito e il programma Startup?",
-            "answer": "Professional gratuito non costa nulla. È pensato per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi). L'idoneità si richiede nell'account, Rediacc risponde entro 24 ore e il piano si rinnova ogni 12 mesi; il piano ha limiti propri: 3 macchine attive contemporaneamente, 2 utenti (10 per progetti di istruzione e open source), 25 repository, 500 setup al mese e 25 GB di storage di backup ospitato da Rediacc. Il programma Startup è per aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business a pagamento, con tutti i loro limiti, per 24 mesi, poi prezzo di listino. Ogni candidatura viene esaminata da una persona."
+            "answer": "Professional gratuito non costa nulla. È pensato per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi). L'idoneità si richiede nell'account, Rediacc risponde entro 24 ore e il piano si rinnova ogni 12 mesi. Alcune candidature partono con una capacità limitata, che sale al piano completo entro 14 giorni. Il piano ha limiti propri: 3 macchine attive contemporaneamente, 2 utenti (10 per progetti di istruzione e open source), 25 repository, 500 setup al mese e 25 GB di storage di backup ospitato da Rediacc. Il programma Startup è per aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business a pagamento, con tutti i loro limiti, per 24 mesi, poi prezzo di listino. Ogni candidatura viene esaminata da una persona."
           },
           {
             "question": "Cosa succede dopo i 24 mesi del programma Startup?",
@@ -2936,6 +2938,14 @@
           {
             "question": "Rediacc funziona sui miei server?",
             "answer": "Sì. Rediacc funziona su qualsiasi server Linux con supporto btrfs (un sistema di storage open-source integrato in Linux). Sono supportati server fisici, macchine virtuali e server cloud (AWS, Azure, GCP, Hetzner, OVH, ecc.)."
+          },
+          {
+            "question": "Quanti account gratuiti può avere una persona o un'azienda?",
+            "answer": "Un'organizzazione gratuita per persona e un Professional gratuito per azienda. I colleghi entrano nell'organizzazione dell'azienda invece di aprirne una propria; i progetti di istruzione e open source fanno domanda per singolo progetto. Per altre organizzazioni serve un piano a pagamento."
+          },
+          {
+            "question": "Un repository può passare a un altro account?",
+            "answer": "Un repository appartiene all'organizzazione che per prima ne ha ottenuto la licenza, e non può passare da un account gratuito all'altro. Un account a pagamento può rilevarlo dopo che il proprietario attuale ha approvato il trasferimento nel portale account."
           }
         ]
       },
@@ -3154,7 +3164,7 @@
         "title": "Domande?"
       },
       "hero": {
-        "effectiveDate": "Data di efficacia: 3 gennaio 2027",
+        "effectiveDate": "Data di efficacia: 16 gennaio 2027",
         "title": "Il Nostro Impegno per la Privacy"
       },
       "meta": {
@@ -3188,7 +3198,9 @@
             "Le registrazioni di accettazione di un account sono conservate per tutta la durata dell'account più tre (3) anni, che è il termine generale di prescrizione per le azioni contrattuali secondo il diritto estone. Le registrazioni di accettazione di una Licenza gratuita sono conservate per tre (3) anni dall'accettazione. Entrambe vengono poi eliminate automaticamente.",
             "Gli hash con chiave degli indirizzi IP conservati con i riscatti dei codici promozionali vengono eliminati 12 mesi dopo la fine della campagna.",
             "I preventivi, con gli eventuali dati di contatto e la registrazione del consenso conservati con essi, vengono eliminati 180 giorni dopo il preventivo. Una trattativa registrata aperta per un partner resta nei nostri archivi dei partner come traccia di quella trattativa e, su richiesta, ne eliminiamo i dati di contatto.",
-            "Le domande per Professional, gratuito per le Organizzazioni Idonee, vengono eliminate 12 mesi dopo la decisione se respinte o ritirate. Una domanda approvata viene conservata insieme all'autocertificazione che ha generato, ed entrambe vengono eliminate 36 mesi dopo la fine dell'autocertificazione."
+            "Le domande per Professional, gratuito per le Organizzazioni Idonee, vengono eliminate 12 mesi dopo la decisione se respinte o ritirate. Una domanda approvata viene conservata insieme all'autocertificazione che ha generato, ed entrambe vengono eliminate 36 mesi dopo la fine dell'autocertificazione.",
+            "Un account sul piano Gratuito senza alcuna attività per ventiquattro (24) mesi viene chiuso dopo un preavviso di almeno trenta (30) giorni via e-mail ed eliminato trenta (30) giorni dopo la chiusura. Gli account il cui indirizzo e-mail non è mai stato confermato vengono eliminati trenta (30) giorni dopo la registrazione. I documenti di fatturazione e le registrazioni di accettazione sono conservati per i periodi indicati in questa sezione.",
+            "Quando un account viene eliminato, gli hash unidirezionali dei suoi identificativi di repository, del nome dell'azienda, del dominio aziendale e dell'indirizzo e-mail usati per le domande di Professional gratuito, e dei suoi riscatti di codici campagna vengono conservati per ventiquattro (24) mesi e poi eliminati. Non contengono i valori stessi e sono usati solo per impedire che un account eliminato riattivi un'offerta senza costi o sposti un repository tra account senza costi. Gli esiti dei controlli che collegano tra loro gli account senza costi, i quali confrontano hash con chiave di indirizzi di rete, identificativi di macchina e indirizzi e-mail, vengono esaminati da una persona ed eliminati ventiquattro (24) mesi dopo l'ultima rilevazione."
           ],
           "id": "data-retention",
           "title": "5. Conservazione dei Dati"
@@ -3320,7 +3332,8 @@
             "A seconda della vostra giurisdizione, potreste disporre dei seguenti diritti in relazione ai vostri dati personali:"
           ],
           "content2": [
-            "Per esercitare uno di questi diritti, contattateci all'indirizzo <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a>. Risponderemo entro 30 giorni."
+            "Per esercitare uno di questi diritti, contattateci all'indirizzo <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a>. Risponderemo entro 30 giorni.",
+            "Il titolare di un account può inoltre chiudere l'account ed eliminarne i dati nel portale account, alla voce Impostazioni. Un account chiuso può essere ripristinato per trenta (30) giorni e viene poi eliminato, ad eccezione dei documenti di fatturazione e delle registrazioni di accettazione conservati per i periodi indicati nella sezione 5."
           ],
           "id": "your-rights",
           "items": [
@@ -9881,7 +9894,9 @@
             "community": {
               "title": "6.2 Piano Gratuito",
               "content": [
-                "Gratuito è il piano senza costi di un Account registrato. Offre le funzionalità e i limiti pubblicati per esso, solo supporto della community e nessun impegno di servizio. Un Account torna al piano Gratuito quando termina una prova o un Abbonamento a pagamento."
+                "Gratuito è il piano senza costi di un Account registrato. Offre le funzionalità e i limiti pubblicati per esso, solo supporto della community e nessun impegno di servizio. Un Account torna al piano Gratuito quando termina una prova o un Abbonamento a pagamento.",
+                "Ogni persona, e ogni organizzazione insieme alle sue affiliate, può detenere un solo Account sul piano Gratuito o con l'Abbonamento Professional gratuito ai sensi della Sezione 6.6 (un \"Account Senza Costi\"), salvo diverso accordo scritto con Rediacc. I colleghi di un'organizzazione entrano nell'Account di quell'organizzazione. Un Repository appartiene all'Account che per primo ne ha ottenuto la licenza e non può essere spostato da un Account Senza Costi a un altro; un Account con un Abbonamento a pagamento può rilevare un Repository solo con l'approvazione dell'Account che lo detiene.",
+                "È vietato aprire o utilizzare più Account Senza Costi per superare i limiti di un piano, così come alterare, clonare o imitare un identificativo di Dispositivo per eludere un limite. Ove Rediacc accerti ragionevolmente un tale uso, può trattare gli Account interessati come un unico Account soggetto a un unico insieme di limiti, sospenderne i limiti senza costi oppure fatturare il prezzo di listino del piano i cui limiti sono stati utilizzati, per non più dei ventiquattro (24) mesi precedenti alla sua comunicazione. Rediacc invia una comunicazione via e-mail prima di fatturare, e il Cliente può rispondere. La fatturazione ai sensi del presente paragrafo non si applica mai a un consumatore."
               ]
             },
             "paid": {
@@ -9902,14 +9917,14 @@
                 "Un <strong>\"Cluster\"</strong> indica due o più Dispositivi gestiti insieme come un unico pool di storage o di calcolo tramite i Servizi. Un <strong>\"Nodo\"</strong> indica un Dispositivo che fa parte di un Cluster. Un Nodo è un Dispositivo a ogni effetto ai sensi dei presenti Termini, e ogni Nodo consuma un'attivazione di Dispositivo. I Cluster non sono cumulati né scontati: un Cluster di cinque Nodi consuma cinque attivazioni di Dispositivo.",
                 "Il <strong>limite massimo di attivazioni di Dispositivi</strong> è il numero massimo di Dispositivi che possono detenere un'attivazione contemporaneamente. È registrato nell'Abbonamento. Le cifre pubblicate per i piani relative al limite massimo di attivazioni di Dispositivi, alla dimensione massima di un Repository, ai setup di server al mese e allo storage di backup ospitato da Rediacc sono i valori predefiniti standard; una cifra concordata in un Modulo d'Ordine o in un accordo con un partner sostituisce il valore predefinito per quell'Abbonamento, e un Modulo d'Ordine Enterprise può fissarne una qualsiasi a un livello più alto. Il clustering è disponibile solo con gli accordi Enterprise e con i partner.",
                 "Un'attivazione di Dispositivo viene consumata quando un Repository è creato, copiato o collocato su un Dispositivo, e viene rilasciata automaticamente dopo un periodo di inattività. La sola costruzione dell'infrastruttura, compresa la creazione di un Cluster e l'aggiunta di Nodi, non consuma alcuna attivazione.",
-                "Quando tutte le attivazioni sono in uso, Rediacc può rifiutare di attivare un Dispositivo aggiuntivo. I Dispositivi che detengono già un'attivazione continuano a funzionare e possono rinnovare le licenze esistenti; Rediacc può registrare tali rinnovi come superamento del limite e contattarvi per riallineare l'Abbonamento."
+                "Quando tutte le attivazioni sono in uso, Rediacc può rifiutare di attivare un Dispositivo aggiuntivo. I Dispositivi che detengono già un'attivazione continuano a funzionare e possono rinnovare le licenze esistenti; Rediacc può registrare tali rinnovi come superamento del limite e contattarvi per riallineare l'Abbonamento. Su un Account sul piano Gratuito, un rinnovo che supererebbe il limite può essere rifiutato, salvo nei trenta (30) giorni successivi alla fine di un Abbonamento a pagamento di quell'Account."
               ]
             },
             "eligibleOrganization": {
               "title": "6.6 Professional, gratuito per le Organizzazioni Idonee",
               "content": [
                 "Un'<strong>\"Organizzazione Idonea\"</strong> è una persona fisica, un progetto non commerciale, un istituto di istruzione, un progetto open source oppure un'organizzazione che non è un ente pubblico e che, insieme alle sue affiliate, ha meno di cinquanta (50) addetti (equivalenti a tempo pieno, collaboratori esterni inclusi) e meno di 500.000 USD tra ricavi e finanziamenti esterni raccolti negli ultimi dodici (12) mesi.",
-                "L'idoneità si richiede e si autocertifica nel portale account. Rediacc esamina ogni domanda e risponde entro ventiquattro (24) ore. L'accettazione non conferma che il Cliente sia un'Organizzazione Idonea. Professional resta gratuito finché il Cliente rimane un'Organizzazione Idonea. L'autocertificazione si rinnova ogni dodici (12) mesi tramite una nuova domanda. Quando il Cliente cessa di essere un'Organizzazione Idonea, il Cliente ne informa Rediacc all'indirizzo <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> e passa a un piano a pagamento. È disponibile un solo Abbonamento Professional gratuito per organizzazione e sue affiliate. Quando un'autocertificazione scade o viene revocata, l'Account torna al piano Gratuito e i Repository in esecuzione continuano a funzionare.",
+                "L'idoneità si richiede e si autocertifica nel portale account. Rediacc esamina ogni domanda e risponde entro ventiquattro (24) ore. L'accettazione non conferma che il Cliente sia un'Organizzazione Idonea. Professional resta gratuito finché il Cliente rimane un'Organizzazione Idonea. L'autocertificazione si rinnova ogni dodici (12) mesi tramite una nuova domanda. Quando il Cliente cessa di essere un'Organizzazione Idonea, il Cliente ne informa Rediacc all'indirizzo <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> e passa a un piano a pagamento. È disponibile un solo Abbonamento Professional gratuito per persona e per organizzazione insieme alle sue affiliate; i colleghi entrano nell'Account dell'organizzazione, mentre i progetti di istruzione e open source possono fare domanda per singolo progetto. Una domanda accettata può partire con un limite massimo di attivazioni di Dispositivi più basso, che sale alla cifra pubblicata entro quattordici (14) giorni. Quando un'autocertificazione scade o viene revocata, l'Account torna al piano Gratuito e i Repository in esecuzione continuano a funzionare.",
                 "Rediacc può verificare l'autocertificazione di un'organizzazione al massimo una volta ogni dodici (12) mesi, con un preavviso scritto di quindici (15) giorni, chiedendo documenti ragionevoli a supporto. L'organizzazione può rispondere prima che Rediacc registri un esito. La presente Sezione non sposta sul Cliente alcun onere della prova che la legge pone a carico di Rediacc.",
                 "Se una verifica dimostra che un'organizzazione non era un'Organizzazione Idonea, Rediacc può revocare l'Abbonamento Professional gratuito e fatturare il prezzo di listino di Professional per il periodo in cui l'organizzazione non era idonea, per non più dei ventiquattro (24) mesi precedenti l'avviso di verifica, oltre agli interessi al tasso legale. Le verifiche e la fatturazione retroattiva si applicano solo alle organizzazioni e mai a un consumatore. Una persona che detiene l'Abbonamento Professional gratuito per scopi estranei alla propria attività commerciale, imprenditoriale o professionale è un consumatore, e queste verifiche e la fatturazione retroattiva non si applicano mai a tale persona."
               ]
@@ -9921,7 +9936,7 @@
           "title": "9. Accesso alla Piattaforma",
           "content": [
             "Ai sensi dei presenti Termini, Rediacc vi concede un diritto limitato, non esclusivo e non trasferibile di accedere alla Piattaforma e di utilizzarla per la durata del vostro Abbonamento. Potete concedere l'accesso a Utenti Autorizzati e siete responsabili del rispetto dei presenti Termini da parte loro.",
-            "Siete responsabili della sicurezza delle credenziali dell'Account, dei token API, delle passkey e dei codici di ripristino, di tutta l'attività svolta con il vostro Account e di comunicare tempestivamente a <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> qualsiasi sospetto di accesso non autorizzato. Rediacc può sospendere o eliminare gli Account che restano inattivi per più di dodici (12) mesi.",
+            "Siete responsabili della sicurezza delle credenziali dell'Account, dei token API, delle passkey e dei codici di ripristino, di tutta l'attività svolta con il vostro Account e di comunicare tempestivamente a <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> qualsiasi sospetto di accesso non autorizzato. Rediacc può chiudere un Account sul piano Gratuito che non ha registrato alcuna attività per ventiquattro (24) mesi. Per attività si intende un accesso, l'uso di un token API, un contatto di un Dispositivo con la Piattaforma, l'emissione o il rinnovo di una licenza, oppure un backup. Rediacc dà prima un preavviso di almeno trenta (30) giorni via e-mail al titolare dell'Account, e qualsiasi attività o richiesta di mantenere l'Account in tale periodo interrompe la chiusura. Un Account con un Abbonamento a pagamento, una fattura non pagata o dati di backup conservati presso Rediacc non viene chiuso per inattività. Un Account chiuso può essere ripristinato per trenta (30) giorni e viene poi eliminato ai sensi della Sezione 21.",
             "Rediacc può modificare, aggiornare o interrompere funzionalità della Piattaforma. Ove possibile, Rediacc dà un preavviso delle modifiche rilevanti, e nessuna modifica ridurrà in modo sostanziale le funzionalità di base di un Abbonamento a pagamento durante un periodo di fatturazione pagato. Fatto salvo l'Accordo sul livello di servizio per gli Abbonamenti a pagamento, Rediacc non garantisce un accesso ininterrotto."
           ]
         },
