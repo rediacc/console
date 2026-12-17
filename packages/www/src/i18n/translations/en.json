@@ -1610,7 +1610,7 @@
       },
       "hero": {
         "title": "Our Privacy Commitment",
-        "effectiveDate": "Effective Date: January 3, 2027"
+        "effectiveDate": "Effective Date: January 16, 2027"
       },
       "toc": {
         "title": "Table of Contents"
@@ -1734,7 +1734,8 @@
             "Acceptance records of an account are kept for the life of the account plus three (3) years, which is the general limitation period for contractual claims under Estonian law. Acceptance records of a Free license are kept for three (3) years from acceptance. Both are then deleted automatically.",
             "Keyed IP address hashes kept with campaign code redemptions are deleted 12 months after the campaign ends.",
             "Pricing quotes, with any contact details and the consent record stored with them, are deleted 180 days after the quote. A registered deal opened for a partner stays in our partner records as the record of that deal, and on request we delete the contact details in it.",
-            "Applications for Professional, free for Eligible Organizations, are deleted 12 months after the decision when rejected or withdrawn. An approved application is kept with the attestation it created, and both are deleted 36 months after the attestation ends."
+            "Applications for Professional, free for Eligible Organizations, are deleted 12 months after the decision when rejected or withdrawn. An approved application is kept with the attestation it created, and both are deleted 36 months after the attestation ends.",
+            "An account on a Free plan with no activity for twenty-four (24) months is closed after at least thirty (30) days' notice by email and deleted thirty (30) days after closure. Accounts whose email address was never confirmed are deleted thirty (30) days after sign-up. Billing records and acceptance records are kept for the periods stated in this section."
           ]
         },
         "yourRights": {
@@ -1753,7 +1754,8 @@
             "<strong>Opt-out of telemetry:</strong> Disable product telemetry at any time using the mechanisms described in our <a href=\"telemetry-policy\">Telemetry Policy</a>"
           ],
           "content2": [
-            "To exercise any of these rights, contact us at <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a>. We will respond within 30 days."
+            "To exercise any of these rights, contact us at <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a>. We will respond within 30 days.",
+            "The owner of an account can also close the account and delete its data in the account portal, under Settings. A closed account can be restored for thirty (30) days and is then deleted, except the billing and acceptance records kept for the periods stated in Section 5."
           ]
         },
         "dataSecurity": {
@@ -2003,7 +2005,7 @@
           "title": "9. Platform Access",
           "content": [
             "Subject to these Terms, Rediacc grants you a limited, non-exclusive, non-transferable right to access and use the Platform during your Subscription. You may grant access to Authorized Users and are responsible for their compliance with these Terms.",
-            "You are responsible for keeping Account credentials, API tokens, passkeys and recovery codes secure, for all activity under your Account, and for notifying <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> promptly of any suspected unauthorized access. Rediacc may suspend or delete Accounts that remain inactive for more than twelve (12) months.",
+            "You are responsible for keeping Account credentials, API tokens, passkeys and recovery codes secure, for all activity under your Account, and for notifying <a href=\"mailto:contact@rediacc.com\">contact@rediacc.com</a> promptly of any suspected unauthorized access. Rediacc may close an Account on a Free plan that has had no activity for twenty-four (24) months. Activity means a sign-in, the use of an API token, a Machine contacting the Platform, a license being issued or renewed, or a backup. Rediacc first gives at least thirty (30) days' notice by email to the Account owner, and any activity or a request to keep the Account in that time stops the closure. An Account with a paid Subscription, an unpaid invoice or backup data stored with Rediacc is not closed for inactivity. A closed Account can be restored for thirty (30) days and is then deleted under Section 21.",
             "Rediacc may modify, update or discontinue features of the Platform. Where practical, Rediacc gives advance notice of material changes, and a modification will not materially reduce the core functionality of a paid Subscription during a paid billing period. Apart from the Service Level Agreement for paid Subscriptions, Rediacc does not guarantee uninterrupted access."
           ]
         },

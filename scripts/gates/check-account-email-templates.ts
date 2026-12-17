@@ -56,6 +56,8 @@ const TEMPLATE_FILES = [
   'org-security-drift.ts',
   // Added 2026-12-17 (operator decision 2026-12-17): the monthly value statement of the Free plan and free Professional.
   'statement.ts',
+  // Added 2026-12-17 (operator decisions 2026-12-17): the dormant account notice, reminder and final notice.
+  'account-lifecycle.ts',
 ];
 
 /** The CLDR plural categories `Intl.PluralRules` can select. */

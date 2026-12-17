@@ -23,7 +23,7 @@ proofs:
     hash: 88c9a7f40d99
   - id: org-gate
     ref: private/account/src/middleware/org-gate.ts#orgGate
-    hash: 3cf64fdf3210
+    hash: 5383a32aadc6
 ---
 
 # Single Sign-On and Linked Accounts
