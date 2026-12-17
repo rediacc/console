@@ -112,6 +112,8 @@ export const SELFTESTS: Readonly<Record<string, Standalone>> = {
   'scripts/__tests__/entry-point.control.ts': { args: [] },
   // isEntryPoint's refusal of a module URL (scripts/lib/entry-point.ts): the throw that keeps a gate's main() from being skipped silently.
   'scripts/lib/entry-point-selftest.ts': { args: [] },
+  // flagValue (scripts/lib/gate-shapes.ts): present, absent, last-token, first-occurrence and empty-argv cases.
+  'scripts/lib/gate-shapes-selftest.ts': { args: [] },
   // foldedControl (scripts/gates/lib/run-control.ts): the rejected-import rc 1, the harness name in it, and a late-settling harness not cut off.
   'scripts/__tests__/run-control.control.ts': { args: [] },
   // verdictRc (scripts/lib/controls.ts): rc 1 with the failure line on stderr for failed above zero, rc 0 with the ok line on stdout otherwise.
