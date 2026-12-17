@@ -1809,3 +1809,18 @@ def test_a_prose_element_in_the_casing_findings_array_is_still_judged():
     lines, why = ps.extract(listed, text)
     assert why is None
     assert [ln.lineno for ln in lines] == [4]
+
+
+def test_an_id_prefixed_sentence_in_the_casing_findings_array_is_still_judged():
+    """Review 8f0bfc7e.1 and .2: the id pattern is anchored at both ends, so an element that starts like an id and runs on into a sentence is read as prose. Control: every real id of the baseline is still skipped."""
+    listed = ".ci/config/account-i18n-casing.json"
+    head = '{\n  "findings": [\n    "%s"\n  ]\n}\n'
+    sentence = "ns:key title-case:Verify. Did you run it? Then it is ready."
+    lines, why = ps.extract(listed, head % sentence)
+    assert why is None
+    assert [ln.lineno for ln in lines] == [3], "the id-prefixed sentence must be scanned"
+    real = json.loads((ROOT / listed).read_text(encoding="utf-8"))["findings"]
+    assert real, "the baseline holds no ids, so the control proves nothing"
+    for fid in real:
+        lines, why = ps.extract(listed, head % fid)
+        assert (why, lines) == (None, []), fid

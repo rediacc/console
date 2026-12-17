@@ -644,7 +644,9 @@ JSON_FILE_SKIP_KEYS = {
 
 # ARRAYS WHOSE ELEMENTS ARE SKIPPED ONLY WHEN THEY ARE IDENTIFIERS (review 8a627fd3.1). `findings` in the casing gate's baseline is an array of finding ids (`ns:key title-case:Verify Your Identity`), whose token is the product copy itself and never prose about the work. Skipping the key whole exempted every element, so a sentence written into the array was never judged; each element is now skipped only when it has the id shape, and any other element is read as prose.
 JSON_FILE_ID_ARRAYS = {
-    ".ci/config/account-i18n-casing.json": {"findings": re.compile(r"^\S+:\S+ [\w-]+:\S")},
+    ".ci/config/account-i18n-casing.json": {
+        "findings": re.compile(r"[\w.\[\]-]+:[\w.\[\]-]+ [\w-]+:[\w\s()&+{}#-]+")
+    },
 }
 
 
@@ -708,7 +710,7 @@ def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS, id
                 continue
             (value,) = arrayed.groups()
             id_shape = (id_arrays or {}).get(array_key)
-            if id_shape is not None and id_shape.match(value):
+            if id_shape is not None and id_shape.fullmatch(value):
                 continue
         if is_marked(raw, markers) or BAD_EXAMPLE.match(value):
             continue
