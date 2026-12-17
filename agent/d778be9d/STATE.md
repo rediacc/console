@@ -1,22 +1,21 @@
-## SESSION d778be9d 2026-12-17T03:17:09Z
+## SESSION d778be9d 2026-12-17T09:19:23Z
 
-Branch 1121-1, main checkout, draft PR #607 (not pushed since 11-29). Operator AFK since 2026-12-16T18:01Z.
+Branch 1121-1, main checkout, draft PR #607. Operator present (back since 04:09Z).
 
 ## Next action
-1. Acme company release then bench proofs (#d95f377b): last proof cycle proved 72 of 73 claims; the broken one is the acme signer binding missing hosts. Rerun the acme company release (rings_run --resume), then `./run.sh worktree proof cycle --me d778be9d --targets bench --protected-stop-asked ASKED:2026-12-16T08:40Z`; tick LP-bench e613a81c, e7bbd418, 04a463e2 only on VERIFIED rows. Entry 2353 (standing signer-stop ruling as data) removes the 24 h limit once it lands.
-2. Land queue entries 2312-2353: route each deferral to its author; direct-land agent-a7c4364d00564759e when the drainer is idle (#25c223d2).
-3. When the queue drains: `npm run ci:quick`, route reds, push 1121-1 if green (#110868d1).
-4. After the format lease (entry 2343) lands: re-trace 12 gates (#9ecf53c0), lint family (#aef39e9a).
+1. When the AP17 writer (ac9383b131bf97479) reports: if its floor is green and slices 3-4 are done, unhold lease agent-aab9edb68346fd701 and queue it (`./run.sh worktree land --queue agent-aab9edb68346fd701 --me d778be9d --repair all`); otherwise spawn the next writer Works-In-Lease from its HANDOVER (unhold, spawn, re-hold on #5377f650). Owed outside it: approve.json `action.digestMismatch` + 12 locales; deploy clear-out (operator: no customers, purge freely).
+2. When the test-cap writer (a581fc1035ba7dd7b) reports, spot-check and let entry land; it also reports where the 600 s timeout came from.
+3. Direct land of lease d778be9d-848 running in background (log /tmp/d778-848-land.out); read its rc; tick #208190cb #12a74e2b #6ed4b2fd with landed shas.
+4. Writers round every 20 min; judge UNSURE rows with a Plan/fable agent; record with --survey-judge --from.
+5. After the queue drains: npm run ci:quick, route reds, push 1121-1.
 
 ## Delegated
-- a19db3ba192608dc4 | #38fab05d | .claude/hooks/stop/wl_plandeps.py and its tests | narrow the fixture fallback (127fe2cf.1, security), tests rc0
+- ac9383b131bf97479 | #232850cf | lease agent-aab9edb68346fd701 (AP17 slice 3c/4: web cutRunSlice stepKey, serve/web/account tests, step-up+recipes, AI summary, delete legacy) | AP17 Accept + verify-changed rc0, do not queue
+- a581fc1035ba7dd7b | #97d93637 | verify-changed.ts, land_queue.py, wl_planbox.py (queue floor uncapped, defer >200 files to ci:quick) | verify-changed.test.ts rc0, queued
 
 ## Big pieces
-- none beyond the queue drain and the gate run before the push.
+- AP17 keyed fingerprint (option A; display ruling 06:54Z) lands as one from lease agent-aab9edb68346fd701, held until done.
+- Operator rulings today: AI gateway tokens minted (bench); Docker restarted; side session kept open (#b5a9f224, NOT-BEFORE 2026-12-18T09:00Z; holds 1436 1451 1601 1715 a7b9d8 af534 PQ0 on it); round gained leverage + small pieces + vm/prod staffing (entry 2370); post-quantum and approval-tap promoted; chat panel kept, hidden by default and docked right (entry 2361); brief/round facts file A then B (entries 2370, 2383; step B #b10396cf); test cap option D (200 files).
 
 ## Owed ticks
-- PLAN-ciquick-cpu.md#81e84eee, #b825470a; live-owed boxes per `worklist.py --box-audit d778be9d`.
-
-## Overnight
-- Parked for the operator: #6d5a4b74 (mint AI Gateway CF tokens, needs a yes), #bffaa5ea (close the side-session stretch or write CS8 now; also blocks the env-registry fix), #949624fc (docker0 missing; restart needs the video session ok).
-- Landed or queued today: verify-changed go step (argv), renet GPU grant, 11 renet review fixes, terms mismatch message, command-scanner nesting refusal + 962a95bf (2345), gc/tick deadlock fix, starving-hold deferral reading, standing signer-stop ruling (2353).
+- AC13 config rows #3681d788 (secret-supply held by 1451); AP5 entry 2371, AP11 2376, AP13 2378, AP14 2372, AP16 2374 tick after landing.
