@@ -20,6 +20,7 @@
 import { randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { serve } from '@hono/node-server';
+import { configStepKey, type StepKey } from '@rediacc/shared/advisory';
 import { CLI_CONTRACT_VERSION, getCommand } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
@@ -40,11 +41,13 @@ import {
   RUN_SLICE_TTL_MS,
   type RunSlice,
   runSlicePolicyKey,
+  runSliceStepKey,
   SEALED_REQUEST_CONTENT_TYPE,
   SEALED_REQUEST_HEADER,
   type SignedSessionOffer,
   sdkDerive,
   sealRequest,
+  stepKeyOfSlice,
   toBase64,
   unwrapEnvelopeConfigKey,
 } from '@rediacc/shared/config-crypto';
@@ -592,6 +595,38 @@ export function sendInOrder<T>(client: ExecChannelClient, work: () => Promise<T>
   return run;
 }
 
+/** The fixed test step key bytes a slice cut without its content key carries (any 32 bytes do for the executor). */
+const TEST_STEP_KEY_BYTES = new Uint8Array(32).fill(0x5a);
+
+/** The key a run sent with no slice is keyed under: no slice carries it, so the executor cannot check the digest. */
+const UNSENT_STEP_KEY: StepKey = {
+  configId: 'unsent',
+  configKeyVersion: 0,
+  key: TEST_STEP_KEY_BYTES,
+};
+
+/**
+ * The slice with its step key (AP17): a slice already carrying one is kept, else it is given the fixed test key bound
+ * to the config and content-key version of its leaf keys, as parseRunSlice requires.
+ */
+export function withStepKey(slice: RunSlice | null | undefined): RunSlice | undefined {
+  if (!slice) return undefined;
+  if (slice.stepKey) return slice;
+  return {
+    ...slice,
+    stepKey: runSliceStepKey({
+      configId: slice.slice.configId,
+      configKeyVersion: slice.slice.configKeyVersion,
+      key: TEST_STEP_KEY_BYTES,
+    }),
+  };
+}
+
+/** The step key a run's descriptor is keyed under: its slice's, else the {@link UNSENT_STEP_KEY}. */
+export function descriptorKeyOf(slice: RunSlice | undefined): StepKey {
+  return slice ? stepKeyOfSlice(slice) : UNSENT_STEP_KEY;
+}
+
 /**
  * POST one command to `baseUrl` as a sealed frame on `sessionId`'s channel, the way the console
  * does, and answer the opened response: the executor's status and its plain body. A refusal ahead
@@ -613,11 +648,14 @@ export async function postSealed(call: {
    */
   saveTo?: FakeConfigStore;
 }): Promise<Response> {
-  const { client, slice } = call;
+  const { client } = call;
+  const slice = withStepKey(call.slice);
   const body = { ...call.body, requestId: call.body.requestId ?? randomUUID() };
   const entry = getCommand(body.pathKey);
   if (!entry) throw new Error(`${body.pathKey} is not in the contract`);
-  const descriptor = encodeRunDescriptor(await describeRun(entry, body));
+  // AP17: the descriptor's digest is keyed under the step key the slice carries; a run sent with no slice is
+  // keyed under a key the executor never sees, so it is refused as the console's would be.
+  const descriptor = encodeRunDescriptor(await describeRun(entry, body, descriptorKeyOf(slice)));
   const { frame, response } = await sendInOrder(client, async () => {
     const sealed = await sealRequest(client, {
       method: 'POST',
@@ -940,6 +978,10 @@ export async function cutDocumentSlice(source: {
     { ...binding, configKeyVersion: envelope.configKeyVersion as number },
     leafPointersOf(wireSections(source.document))
   );
+  const stepKey = await configStepKey(contentKey, {
+    configId: source.configId,
+    configKeyVersion: envelope.configKeyVersion as number,
+  });
   const pointer = {
     configId: source.configId,
     teamId: source.teamId,
@@ -952,5 +994,6 @@ export async function cutDocumentSlice(source: {
     baseVersion: source.baseVersion,
     policy: [await runSlicePolicyKey(pointer, policyKey)],
     expiresAt: Date.now() + RUN_SLICE_TTL_MS,
+    stepKey: runSliceStepKey(stepKey),
   };
 }

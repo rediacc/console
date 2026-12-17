@@ -8,8 +8,10 @@
  * through. The real contract, policy code and repo resolver run; the account server is faked.
  */
 
+import { planHash, type StepKey } from '@rediacc/shared/advisory';
 import type { AiConfig, Profile } from '@rediacc/shared/ai';
 import { AiEventSchema } from '@rediacc/shared/cli-contract/wire';
+import { type RunSlice, runSliceStepKey } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { APICallError, simulateReadableStream } from 'ai';
@@ -73,6 +75,7 @@ import { serveCrypto } from '../crypto.js';
 import type { ServeDeps } from '../deps.js';
 import type { JobRouteHelpers } from '../job-routes.js';
 import { authorize } from '../policy.js';
+import { setSealedContext } from '../sealed-channel.js';
 import { SessionStore } from '../sessions.js';
 
 const OWNER_TOKEN = 'rdt_owner';
@@ -1425,34 +1428,37 @@ describe('the approval token, end to end', () => {
 
   it('wires the fix hold of the account-attached fix run into the chat gate', async () => {
     const { hono, started } = flow();
+    // AP17: the fix holds match a call against the plan under the step key the turn's sealed slice carries.
+    const key: StepKey = { configId: 'c1', configKeyVersion: 1, key: new Uint8Array(32).fill(3) };
+    const plan = {
+      advisoryId: 'RDC-2026-0001',
+      revision: 1,
+      strategy: 'S3' as const,
+      repos: ['shop'],
+      coverage: 'strategy-repo' as const,
+      steps: [{ ...UP_TRIAL, repo: 'shop', dataLoss: 'certain' as const }],
+    };
     const fix = {
       caseId: 'case-1',
-      plan: {
-        advisoryId: 'RDC-2026-0001',
-        revision: 1,
-        strategy: 'S3',
-        repos: ['shop'],
-        coverage: 'strategy-repo',
-        steps: [{ ...UP_TRIAL, repo: 'shop', dataLoss: 'certain' }],
-      },
-      planHash: 'b'.repeat(64),
+      plan,
+      planHash: await planHash(plan, key),
       dataLossAnswered: [],
       approval: null,
     };
-    const held = aiEvents(
-      await lines(
-        await chat(
-          hono,
-          { ...CHAT, fix },
-          {
-            headers: {
-              'content-type': 'application/json',
-              authorization: `Bearer ${LEG_TOKEN}`,
-            },
-          }
-        )
-      )
-    ).find((e) => e.type === 'approval_required');
+    clearTurnLedgers();
+    const turn = new Request(`http://executor${AI_ROUTES.chat}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${LEG_TOKEN}` },
+      body: JSON.stringify({ ...CHAT, fix }),
+    });
+    setSealedContext(turn, {
+      sessionId: 'console-session',
+      n: 1,
+      slice: { stepKey: runSliceStepKey(key) } as RunSlice,
+    });
+    const held = aiEvents(await lines(await hono.request(turn))).find(
+      (e) => e.type === 'approval_required'
+    );
     expect(held).toMatchObject({ code: 'AI_HOLD_TEAM_ADMIN' });
     expect(started()).toBe(0);
     // Control: the same call with no fix run is held for an ordinary approval, not the fix hold.

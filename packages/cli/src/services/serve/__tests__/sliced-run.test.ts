@@ -56,9 +56,11 @@ import {
   bootContainerExecutor,
   type ContainerExecutor,
   createFakeConfigStore,
+  descriptorKeyOf,
   fakeRenet,
   OPEN_POLICY,
   OWNER_TOKEN,
+  withStepKey,
 } from './writeback-harness.js';
 
 function storedConfig(): RdcConfig {
@@ -118,7 +120,9 @@ interface ResultLine {
   configIntents?: unknown;
 }
 
-async function sealedRun(s: Booted, run: RunRequest & { requestId: string }, slice?: RunSlice) {
+async function sealedRun(s: Booted, run: RunRequest & { requestId: string }, cut?: RunSlice) {
+  // AP17: the slice carries the step key the run's descriptor digest is keyed under.
+  const slice = withStepKey(cut);
   const entry = getCommand(run.pathKey);
   if (!entry) throw new Error(`${run.pathKey} is not in the contract`);
   const frame = await sealRequest(s.client, {
@@ -136,7 +140,9 @@ async function sealedRun(s: Booted, run: RunRequest & { requestId: string }, sli
       authorization: `Bearer ${OWNER_TOKEN}`,
       'content-type': SEALED_REQUEST_CONTENT_TYPE,
       'x-config-session': s.sessionId,
-      [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await describeRun(entry, run)),
+      [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(
+        await describeRun(entry, run, descriptorKeyOf(slice))
+      ),
     },
     body: JSON.stringify(frame),
   });
@@ -187,8 +193,10 @@ describe('a sealed run on a config slice (E12)', () => {
   it('refuses a run without a slice on a sealed session: the session holds no key, nothing is pushed', async () => {
     const s = await bootSealed();
     const run = await sealedRun(s, ADD);
-    expect(run.status).toBe(400);
-    expect(run.text).toMatch(/EXEC_SLICE_REQUIRED/);
+    // AP17: a slice carries the step key the run's descriptor digest is checked under, so a run without one is
+    // refused at the descriptor check, ahead of the slice requirement.
+    expect(run.status).toBe(403);
+    expect(run.text).toMatch(/EXEC_RUN_DESCRIPTOR_MISMATCH/);
     expect(s.store.puts).toHaveLength(0);
     expect((await s.store.current()).resources?.machines?.m2).toBeUndefined();
   });

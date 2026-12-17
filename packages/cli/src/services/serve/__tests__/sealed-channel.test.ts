@@ -32,6 +32,7 @@ import {
   type SignedSessionOffer,
   sealRequest,
   signApprovalAttestation,
+  stepKeyOfSlice,
   toBase64,
   toBase64Url,
 } from '@rediacc/shared/config-crypto';
@@ -64,6 +65,7 @@ import {
   fakeRenet,
   OPEN_POLICY,
   OWNER_TOKEN,
+  withStepKey,
 } from './writeback-harness.js';
 
 function storedConfig(): RdcConfig {
@@ -170,10 +172,17 @@ const DELETE: Run = {
   requestId: 'r-delete',
 };
 
-function descriptorOf(run: Run): Promise<RunDescriptor> {
+/** The slice of `run`, carrying the step key its descriptor digest is keyed under (AP17). */
+async function sliceOf(s: Sealed, run: Run): Promise<RunSlice> {
+  const slice = withStepKey(await cutRunSlice(s.store, run));
+  if (!slice) throw new Error('no slice');
+  return slice;
+}
+
+async function descriptorOf(s: Sealed, run: Run): Promise<RunDescriptor> {
   const entry = getCommand(run.pathKey);
   if (!entry) throw new Error(`${run.pathKey} is not in the contract`);
-  return describeRun(entry, run);
+  return describeRun(entry, run, stepKeyOfSlice(await sliceOf(s, run)));
 }
 
 function commandBody(run: Run): string {
@@ -239,10 +248,10 @@ async function sealedRun(
   approval?: SealedApproval
 ) {
   // A sealed session holds no key: every run carries its slice (PLAN-config-unlock-security E4).
-  const slice = await cutRunSlice(s.store, run);
+  const slice = await sliceOf(s, run);
   const frame = await sealCommand(s.client, run, approval, PROXY_ROUTES.command, slice);
   const response = await postFrame(s, frame, {
-    [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await descriptorOf(run)),
+    [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await descriptorOf(s, run)),
     ...extra,
   });
   return { frame, response, ...(await openAnswer(s, frame.n, response)) };
@@ -254,7 +263,7 @@ async function approve(
   run: Run,
   overrides: { bearer?: string; sessionId?: string } = {}
 ) {
-  const { digest } = await descriptorOf(run);
+  const { digest } = await descriptorOf(s, run);
   const nonce = newApprovalNonce();
   const challenge = toBase64Url(await approvalChallenge(digest, nonce));
   const attestation = await signApprovalAttestation(
@@ -304,14 +313,14 @@ describe('a sealed session (box E7)', () => {
     const first = await sealedRun(s, READ);
     expect(first.status).toBe(200);
     const replay = await postFrame(s, first.frame, {
-      [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await descriptorOf(READ)),
+      [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await descriptorOf(s, READ)),
     });
     expect(replay.status).toBe(400);
     expect(await replay.json()).toMatchObject({ code: 'EXEC_CHANNEL_REPLAY' });
     await sealCommand(s.client, READ); // request 2, never sent
     const third = await sealCommand(s.client, READ);
     const gap = await postFrame(s, third, {
-      [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await descriptorOf(READ)),
+      [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await descriptorOf(s, READ)),
     });
     expect(gap.status).toBe(400);
     expect(await gap.json()).toMatchObject({ code: 'EXEC_CHANNEL_GAP' });
@@ -330,8 +339,14 @@ describe('a sealed session (box E7)', () => {
 
   it('refuses a run whose descriptor does not match the sealed request', async () => {
     const s = await bootSealed();
-    const lie = { ...(await descriptorOf(DELETE)), grand: false, preview: true };
-    const frame = await sealCommand(s.client, DELETE);
+    const lie = { ...(await descriptorOf(s, DELETE)), grand: false, preview: true };
+    const frame = await sealCommand(
+      s.client,
+      DELETE,
+      undefined,
+      PROXY_ROUTES.command,
+      await sliceOf(s, DELETE)
+    );
     const response = await postFrame(s, frame, {
       [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(lie),
     });
@@ -339,7 +354,13 @@ describe('a sealed session (box E7)', () => {
     expect(status).toBe(403);
     expect(JSON.parse(text)).toMatchObject({ code: 'EXEC_RUN_DESCRIPTOR_MISMATCH' });
     // A sealed run with no descriptor at all is refused the same way.
-    const bare = await sealCommand(s.client, READ);
+    const bare = await sealCommand(
+      s.client,
+      READ,
+      undefined,
+      PROXY_ROUTES.command,
+      await sliceOf(s, READ)
+    );
     const answer = await openAnswer(s, bare.n, await postFrame(s, bare));
     expect(answer.status).toBe(403);
     expect(s.calls).toHaveLength(0);
