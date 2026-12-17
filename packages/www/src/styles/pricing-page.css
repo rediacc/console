@@ -1254,8 +1254,8 @@
     padding-inline: var(--space-4);
     text-align: center;
     pointer-events: none;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    /* Side lines only (operator): they mark where the shared value starts and ends. */
+    border-inline: 1px solid var(--color-border);
   }
 
   .pt-band .pt-mark {
@@ -1265,7 +1265,7 @@
 
 @media (min-width: 48.0625rem) and (forced-colors: active) {
   .pt-band {
-    border-color: CanvasText;
+    border-inline-color: CanvasText;
   }
 }
 
