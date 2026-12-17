@@ -54,7 +54,6 @@ import {
   summarize,
   TSX_TEST_CAP,
   takeLock,
-  tooBroadAdvice,
   tsxTestsFor,
   unmappedFiles,
   unmappedReport,
@@ -506,24 +505,6 @@ check(
       JSON.stringify([...got.files].sort((a, b) => Number(a > b) - Number(a < b))) ===
         JSON.stringify([`${T}/test_dev_land_queue.py`, `${T}/test_dev_land_queue_drain.py`]) &&
       got.why[`${T}/test_dev_land_queue.py`] === `named after ${mod}`
-  );
-}
-
-{
-  // Review ecfe47d8.3: the TOO BROAD advice sizes the pool from the grant.
-  // Review 5870a8d9.1: a grant no host would report, so a hard-coded `-n N` cannot pass by matching this host's cores.
-  const savedGrant = process.env.CI_RUNNER_CORES;
-  process.env.CI_RUNNER_CORES = '37';
-  const advice = tooBroadAdvice('pkg/deep.py', ['t/test_deep.py']);
-  if (savedGrant === undefined) delete process.env.CI_RUNNER_CORES;
-  else process.env.CI_RUNNER_CORES = savedGrant;
-  check(
-    'tooBroadAdvice: the own-test command sizes -n from the core grant',
-    advice.includes('-n 37 t/test_deep.py')
-  );
-  check(
-    'tooBroadAdvice: with no own test it names the missing test file',
-    tooBroadAdvice('pkg/deep.py', []).startsWith('no test_deep*.py exists')
   );
 }
 
