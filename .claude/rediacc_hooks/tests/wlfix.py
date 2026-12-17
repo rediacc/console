@@ -480,6 +480,11 @@ class Fixture:
         for rel in ("proj/.git", "tmp/claude-worklist", "tasks/session-deadbeef"):
             (self.base / rel).mkdir(parents=True, exist_ok=True)
 
+        # PINNED: unset, every stop starts the real `rediacc_ci.dev.gitlab_backup --run` detached (`wl_checks.gitlab_backup_tick`). Its failure reaches `last.json` after a timing-dependent delay, so a later stop spoke `GITLAB BACKUP FAILED` in some runs only, wrote agent/ledgers/ into the fixture repo and put it in the judge's fix-set (the `test_wl_judge_fixset_scope` flap of 2026-12-17). A fresh passing last run keeps the tick from starting a child and keeps it silent.
+        (self.base / "proj/.git/rediacc-gitlab-backup.last.json").write_text(
+            json.dumps({"ok": True, "ts": "2026-01-01T00:00:00Z", "errors": []}), encoding="utf-8"
+        )
+
         # THE STORE GOES OUTSIDE THE FIXTURE REPO, and AFTER the rmtree above: several cases build a real git repo at proj/ and assert on ITS state, and a store written inside it made those cases fail for a reason that had nothing to do with what they test.
         store = self.base / "store"
         store.mkdir(parents=True, exist_ok=True)

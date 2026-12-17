@@ -71,3 +71,14 @@ def test_a_live_run_is_never_started_twice(tmp_path, monkeypatch):
         fcntl.flock(held, fcntl.LOCK_EX)
         assert wl_checks.gitlab_backup_tick(root) is None
     assert started == []
+
+
+def test_a_fixture_stop_starts_no_real_backup_child(wl):
+    """CONTROL: a `wlfix` stop ran the real `rediacc_ci.dev.gitlab_backup --run` detached, whose failure landed in `last.json` after a timing-dependent delay; a later stop then spoke `GITLAB BACKUP FAILED`, wrote `agent/ledgers/effort-outcomes.jsonl` into the fixture repo and put it in the judge's fix-set, which flapped `test_wl_judge_fixset_scope`."""
+    wl.say("done for now\n\n## Remaining\n- #wr01 rides the writer")
+    wl.brief_now()
+    wl.hand_now()
+    wl.reg_repo()
+    wl.run()
+    out = wl.proj / ".git" / wl_checks.GITLAB_BACKUP_OUT
+    assert not out.exists(), "a fixture stop started the real GitLab backup"
