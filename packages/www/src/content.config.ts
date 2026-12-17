@@ -18,6 +18,11 @@ const blogCollection = defineCollection({
     image: z.string().optional(),
     language: z.enum(LANGUAGES).default('en'),
     sourceHash: z.string().optional(),
+    // The reader contract (operator 2026-12-17: posts must say what is in it for the reader). Optional HERE so a locale copy that has not caught up still builds; scripts/gates/check-blog-frontmatter.ts (check:ci-blog-frontmatter) requires the three strings on every English post and checks that each proofSource path exists in the repo.
+    audience: z.string().min(1).optional(),
+    readerProblem: z.string().min(1).optional(),
+    benefit: z.string().min(1).optional(),
+    proofSource: z.array(z.string().min(1)).optional(),
   }),
 });
 

@@ -117,7 +117,7 @@ When deleting a component, remove only ITS half of the selector list, never the 
 - **Icon buttons share one grouped rule set** (`.btn--icon, .search-btn, .hamburger-btn,
 .sidebar-close-btn, .language-trigger-icon` and formerly the theme toggle). Strip the selector, never delete the rule.
 - **`src/styles/sidebar-shared.css` is shared by docs AND blog.** `ContentLayout` also
-opens a `<style is:global>` that redefines `.toc-sidebar` with a conflicting model, so the blog's behaviour currently depends on emitted stylesheet order. Any change to `.sidebar-base` reaches every blog post.
+opens a `<style is:global>` that redefines `.toc-sidebar` with a conflicting model, so the blog's behaviour currently depends on emitted stylesheet order. Any change to `.sidebar-base` reaches every blog post. Blog post COPY (the never-publish list, the template, the reader-contract frontmatter and the two gates) is the subject of `.claude/agents/www-blog.md`.
 - **`src/styles/article-content.css`** is imported by both the docs and blog layouts.
 - **`.nav-translate` uses `top`, not `transform`, ON PURPOSE.** A transform there
 establishes a containing block and silently breaks the `position: fixed` mega-menu panels. There is exactly ONE header scroll listener; extend it rather than adding a second.

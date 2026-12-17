@@ -424,6 +424,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.1,
     seconds: 71.4,
   },
+  'check:ci-blog-frontmatter': {
+    tracedAt: '2026-12-17T09:15Z',
+    tree: 'c920f58314a6ad308e47ff7b78ad579dab739289',
+    verdict: 'paths',
+    reads: 48,
+    listed: 5,
+    coveragePct: 0.2,
+    seconds: 1.1,
+  },
   'check:ci-bootstrap-idempotency': {
     tracedAt: '2026-11-24T08:53Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
@@ -876,6 +885,17 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     listed: 5,
     coveragePct: 0.2,
     seconds: 4.3,
+  },
+  'check:ci-disclosure': {
+    tracedAt: '2026-12-17T09:15Z',
+    tree: 'c920f58314a6ad308e47ff7b78ad579dab739289',
+    verdict: 'whole-tree',
+    reason:
+      'exited 1 under the trace, so the read set may be partial; fix the gate or its environment and re-trace',
+    reads: 2389,
+    listed: 31,
+    coveragePct: 19.7,
+    seconds: 2.1,
   },
   'check:ci-dist-raw-translation-keys': {
     tracedAt: '2026-11-29T18:17Z',
