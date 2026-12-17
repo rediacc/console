@@ -678,9 +678,13 @@ def audit(root, items, session_id, reader=None):
     for rec in items or ():
         if rec.get("state") in OPEN_STATES:
             reopened.update(bound_leases(rec))
-            # A writer agent's lease is `agent-<its id>`: an open item leased to that live writer tracks the follow-up commit it is making there, so the tick it follows claimed nothing false.
+            # A writer agent's lease is `agent-<its id>`: an open item of this session leased to that writer tracks the follow-up commit it makes there, so the tick it follows claimed nothing false. Liveness is not read here: the open item's own liveness ladder chases a writer that died.
             worker = str(rec.get("worker") or "").removeprefix("worker:")
-            if worker and not worker.startswith(LAND_PREFIX):
+            if (
+                worker
+                and not worker.startswith(LAND_PREFIX)
+                and C.owned_by_me(rec.get("owner"), session_id)
+            ):
                 reopened.add("agent-" + worker)
             text = str(rec.get("text") or "")
             reopened.update(

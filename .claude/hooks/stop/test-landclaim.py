@@ -24,7 +24,7 @@ STOP = _REAL.parent
 _CI = _REAL.parents[3] / ".ci" / "rediacc_ci"
 ME = "cafe0000"
 SID = ME + "-0000-4000-8000-000000000000"
-FLOOR = 87
+FLOOR = 88
 
 
 def _by_file(name):
@@ -1205,6 +1205,14 @@ def case_audit():
         "audit: an open item leased to the writer working in that agent lease stands the row down",
         mod.audit(fx.root, [done, writer], SID),
         [],
+    )
+    check(
+        "audit: another session's open item leased to that writer does not stand the row down",
+        [
+            (r["item"], r["lease"])
+            for r in mod.audit(fx.root, [done, dict(writer, owner="babe0000")], SID)
+        ],
+        [("ee55", "agent-a1b2c3d4")],
     )
     check(
         "audit: without that writer item the follow-up commit still lists the ticked item",
