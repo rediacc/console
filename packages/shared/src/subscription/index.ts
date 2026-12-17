@@ -94,6 +94,18 @@ export {
   RENEWAL_MANIFEST_SCHEMA_VERSION,
   verifyManifestSignature,
 } from './renewal-manifest.js';
+// Repo licence payload schema, v2 and v3 (PLAN-free-tier-org-binding D1)
+export {
+  decodeRepoLicensePayload,
+  type ParsedRepoLicense,
+  parseRepoLicense,
+  REPO_LICENSE_BASES,
+  RepoLicenseBasisSchema,
+  RepoLicensePayloadSchema,
+  RepoLicenseV2Schema,
+  RepoLicenseV3Schema,
+  safeParseRepoLicense,
+} from './repo-license.js';
 export type { SigningKey } from './signing-keys.js';
 // Signing keys (Ed25519 public keys for signature verification)
 export { CURRENT_SIGNING_KEY, SIGNING_KEYS } from './signing-keys.js';
@@ -109,7 +121,9 @@ export type {
   PlanMetadata,
   PlanPricing,
   RepoLicense,
+  RepoLicenseBasis,
   RepoLicenseKind,
+  RepoLicenseVersion,
   SignedDelegationCert,
   SignedRepoLicense,
   SignedSubscriptionBlob,

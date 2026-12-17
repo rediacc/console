@@ -111,8 +111,21 @@ export interface SignedSubscriptionBlob {
 
 export type RepoLicenseKind = 'grand' | 'fork';
 
+/**
+ * The plan basis a v3 licence names (PLAN-free-tier-org-binding D1): `free` on the Free plan (and any no-charge
+ * subscription that is not free Professional), `free-eligible` on free Professional, `paid` on a paid plan.
+ */
+export type RepoLicenseBasis = 'free' | 'free-eligible' | 'paid';
+
+/** The licence blob versions a parser accepts: 2, and 3 with the organization claims of D1. */
+export type RepoLicenseVersion = 2 | 3;
+
 export interface RepoLicense {
-  version: 2;
+  /**
+   * 2, or 3 when the blob carries the organization claims below (PLAN-free-tier-org-binding D1). The claims are
+   * additive, so a reader that knows only v2 ignores them.
+   */
+  version: RepoLicenseVersion;
   subscriptionId: string;
   machineId: string;
   clientMachineId: string;
@@ -152,6 +165,17 @@ export interface RepoLicense {
    * which renet reads as disabled.
    */
   forensics?: ForensicsClaim;
+  /** v3: the organization the repository is licensed to (its binding org). Absent on v2. */
+  orgId?: string;
+  /** v3: the plan basis of that organization's subscription at issue. Absent on v2. */
+  basis?: RepoLicenseBasis;
+  /** v3: whether the organization ever paid; renet keeps the long machine grace when true. Absent on v2. */
+  everPaid?: boolean;
+  /**
+   * v3, optional: the organization the repository came from, set only on the first blob issued after an
+   * owner-approved transfer, so a renet that bound the repository to that organization admits the new one.
+   */
+  transferFrom?: string;
 }
 
 export interface SignedRepoLicense {
