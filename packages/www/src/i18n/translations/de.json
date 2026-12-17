@@ -2534,8 +2534,7 @@
             "small": "11 bis 49",
             "medium": "50 bis 250",
             "large": "Über 250"
-          },
-          "special": "Bildung, Open Source oder nichtkommerziell? Professional ist kostenlos."
+          }
         },
         "size": {
           "legend": "Wie groß ist Ihre größte Anwendung heute, mit Datenbank und Dateien?",
@@ -2856,8 +2855,6 @@
           "minutesPerDay": "{{n}} Minuten pro Tag",
           "noTimeLimit": "Ohne Zeitlimit",
           "container": "Container mit {{vcpu}} vCPU, {{gib}} GiB",
-          "hostedAgents": "Von Rediacc gehosteter Endpunkt: {{value}}",
-          "localMcp": "Lokal (rdc mcp auf Ihrer Maschine)",
           "ownKey": "Eigener KI-Schlüssel",
           "credits": "Rediacc-KI-Guthaben, im Voraus per Rechnung bezahlt",
           "uptime": "{{percent}} % Verfügbarkeit",
@@ -2868,9 +2865,7 @@
           "eligibilityEnds": "Gratis-Tarif, wenn die Berechtigung endet",
           "restoreDays": "Von Rediacc gehostete Backups {{days}} Tage wiederherstellbar",
           "anyS3": "Jeder S3-kompatible Bucket, nie abgerechnet",
-          "keyConsole": "In der Konsole und in KI-Agenten",
           "keyLocal": "Im lokalen rdc mcp und in der CLI",
-          "noRediaccCharge": "Keine Rediacc-Gebühr für die Nutzung",
           "checkpointFreeLicense": "Jeder belegt eine Kostenlose Lizenz ({{perMachine}} pro Maschine)",
           "checkpointSetup": "Inklusive; jeder belegt ein Server-Setup"
         },

@@ -434,17 +434,49 @@ export const PLAN_CAPS: Record<PlanCode, PlanCaps> = {
 export type PlanBaseLimits = (typeof PLAN_LIMITS)[PlanCode] & PlanCaps;
 
 /**
- * Free Professional: the PROFESSIONAL plan code on the 'free-eligible' basis. These values replace the PROFESSIONAL ones (R4: 16 CPUs; R5: 10 users, 25 repositories; R6: 500 setups a month, 25 GiB hosted R2). Every other dimension is the PROFESSIONAL one.
+ * Free Professional: the PROFESSIONAL plan code on the 'free-eligible' basis. These values replace the PROFESSIONAL ones (R4: 16 CPUs; R5 as superseded by the operator decision of 2026-12-17: 2 users, 25 repositories; R6: 500 setups a month, 25 GiB hosted R2). Every other dimension is the PROFESSIONAL one. `maxUsers` is the cap of every eligibility kind not listed in FREE_PROFESSIONAL_USER_CAP_BY_KIND; read it through freeProfessionalUserCap, never directly.
  */
 export const FREE_PROFESSIONAL_LIMITS = {
   maxRepoLicenseIssuancesPerMonth: 500,
   storageQuotaBytes: 25 * 1024 ** 3,
   // A quarter of the 25 GiB hosted storage: 6.25 GiB = 6710886400 bytes. maxRepositorySizeGb stays the PROFESSIONAL 100.
   forensicsQuotaBytes: (25 * 1024 ** 3) / 4,
-  maxUsers: 10,
+  maxUsers: 2,
   maxRepositories: 25,
   maxCpusPerMachine: 16,
 } as const satisfies Partial<PlanBaseLimits>;
+
+/** The answers free Professional is granted on (PLAN-pricing-free-professional.md R1); the account's org_eligibility.kind. */
+export const FREE_PROFESSIONAL_ELIGIBILITY_KINDS = [
+  'individual',
+  'noncommercial',
+  'education',
+  'oss',
+  'organization',
+] as const;
+export type FreeProfessionalEligibilityKind = (typeof FREE_PROFESSIONAL_ELIGIBILITY_KINDS)[number];
+
+/**
+ * The free Professional user caps that differ from FREE_PROFESSIONAL_LIMITS.maxUsers, by eligibility kind (operator decision 2026-12-17): education and open-source projects keep 10 users; individuals, non-commercial use and qualifying small organizations have 2.
+ */
+export const FREE_PROFESSIONAL_USER_CAP_BY_KIND: Readonly<
+  Partial<Record<FreeProfessionalEligibilityKind, number>>
+> = { education: 10, oss: 10 };
+
+/** The larger free Professional user cap the public copy names in parentheses: education and open-source projects. */
+export const FREE_PROFESSIONAL_SPECIAL_USER_CAP = Math.max(
+  ...Object.values(FREE_PROFESSIONAL_USER_CAP_BY_KIND)
+);
+
+/**
+ * The user cap of free Professional for an eligibility kind. An unknown or absent kind takes the general cap (FREE_PROFESSIONAL_LIMITS.maxUsers), the smaller one, so a missing attestation never grants the larger cap.
+ */
+export function freeProfessionalUserCap(kind?: string | null): number {
+  if (kind && Object.hasOwn(FREE_PROFESSIONAL_USER_CAP_BY_KIND, kind)) {
+    return FREE_PROFESSIONAL_USER_CAP_BY_KIND[kind as FreeProfessionalEligibilityKind] as number;
+  }
+  return FREE_PROFESSIONAL_LIMITS.maxUsers;
+}
 
 /** The dimensions that multiply by the subscription's floating-licence count. */
 export type PerLicenceDimension =
@@ -462,18 +494,24 @@ export const PLAN_PER_LICENCE_DIMENSIONS: Record<PlanCode, readonly PerLicenceDi
 } as const;
 
 /**
- * The base limits of a plan code on a pricing basis, before licence scaling, overrides and boosts (the account server's resolveEffectiveLimits applies those). An unknown plan code resolves to COMMUNITY, as every other getter here does; so does 'free-eligible' on any code but PROFESSIONAL, because that pairing does not exist and must not grant a paid plan's limits for free.
+ * The base limits of a plan code on a pricing basis, before licence scaling, overrides and boosts (the account server's resolveEffectiveLimits applies those). An unknown plan code resolves to COMMUNITY, as every other getter here does; so does 'free-eligible' on any code but PROFESSIONAL, because that pairing does not exist and must not grant a paid plan's limits for free. `eligibilityKind` matters on 'free-eligible' only: it picks the user cap (freeProfessionalUserCap).
  */
 export function getPlanBaseLimits(
   planCode: string,
-  pricingBasis: PricingBasis = 'paid'
+  pricingBasis: PricingBasis = 'paid',
+  eligibilityKind?: string | null
 ): PlanBaseLimits {
   const code: PlanCode = Object.hasOwn(PLAN_LIMITS, planCode)
     ? (planCode as PlanCode)
     : 'COMMUNITY';
   if (pricingBasis === 'free-eligible') {
     if (code !== 'PROFESSIONAL') return { ...PLAN_LIMITS.COMMUNITY, ...PLAN_CAPS.COMMUNITY };
-    return { ...PLAN_LIMITS.PROFESSIONAL, ...PLAN_CAPS.PROFESSIONAL, ...FREE_PROFESSIONAL_LIMITS };
+    return {
+      ...PLAN_LIMITS.PROFESSIONAL,
+      ...PLAN_CAPS.PROFESSIONAL,
+      ...FREE_PROFESSIONAL_LIMITS,
+      maxUsers: freeProfessionalUserCap(eligibilityKind),
+    };
   }
   return { ...PLAN_LIMITS[code], ...PLAN_CAPS[code] };
 }

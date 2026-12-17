@@ -2505,8 +2505,7 @@
             "small": "11-49 人",
             "medium": "50-250 人",
             "large": "250 人以上"
-          },
-          "special": "教育、开源或非商业用途？Professional 免费。"
+          }
         },
         "size": {
           "legend": "你目前最大的应用连同数据库和文件有多大？",
@@ -2827,8 +2826,6 @@
           "minutesPerDay": "每天 {{n}} 分钟",
           "noTimeLimit": "不限时长",
           "container": "{{vcpu}} vCPU、{{gib}} GiB 容器",
-          "hostedAgents": "Rediacc 托管的端点：{{value}}",
-          "localMcp": "本地（在你的机器上运行 rdc mcp）",
           "ownKey": "自有 AI 密钥",
           "credits": "Rediacc AI 额度，通过发票预付",
           "uptime": "{{percent}}% 可用性",
@@ -2839,9 +2836,7 @@
           "eligibilityEnds": "资格结束后转为免费方案",
           "restoreDays": "Rediacc 托管的备份可在 {{days}} 天内恢复",
           "anyS3": "任意 S3 兼容存储桶，从不计量",
-          "keyConsole": "用于控制台和 AI 代理",
           "keyLocal": "用于本地 rdc mcp 和 CLI",
-          "noRediaccCharge": "Rediacc 不收取使用费",
           "checkpointFreeLicense": "每个占用一个免费许可证（每台机器 {{perMachine}} 个）",
           "checkpointSetup": "包含；每个占用一次服务器部署"
         },

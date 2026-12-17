@@ -2538,8 +2538,7 @@
             "small": "Da 11 a 49",
             "medium": "Da 50 a 250",
             "large": "Oltre 250"
-          },
-          "special": "Istruzione, open source o uso non commerciale? Professional è gratuito."
+          }
         },
         "size": {
           "legend": "Quanto è grande oggi la tua applicazione più grande, con database e file?",
@@ -2860,8 +2859,6 @@
           "minutesPerDay": "{{n}} minuti al giorno",
           "noTimeLimit": "Nessun limite di tempo",
           "container": "Container da {{vcpu}} vCPU e {{gib}} GiB",
-          "hostedAgents": "Endpoint ospitato da Rediacc: {{value}}",
-          "localMcp": "In locale (rdc mcp sulla tua macchina)",
           "ownKey": "La tua chiave IA",
           "credits": "Crediti IA Rediacc, prepagati con fattura",
           "uptime": "Disponibilità del {{percent}}%",
@@ -2872,9 +2869,7 @@
           "eligibilityEnds": "Piano Gratuito quando perdi i requisiti",
           "restoreDays": "Backup ospitati da Rediacc ripristinabili per {{days}} giorni",
           "anyS3": "Qualsiasi bucket compatibile S3, mai conteggiato",
-          "keyConsole": "Nella console e negli agenti IA",
           "keyLocal": "In rdc mcp in locale e nella CLI",
-          "noRediaccCharge": "Nessun addebito Rediacc per l'uso",
           "checkpointFreeLicense": "Ognuno usa una licenza gratuita ({{perMachine}} per macchina)",
           "checkpointSetup": "Incluso; ognuno usa un setup di server"
         },

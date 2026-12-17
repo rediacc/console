@@ -36,6 +36,7 @@ import {
   PAID_GROUP,
   formattersFor,
   isMarkRow,
+  mergeBand,
   renderCell,
   rowLabel,
   workedExample,
@@ -122,8 +123,15 @@ const sectionTitles: Record<FoldSection, string> = {
   service: t(`${T}.fold.sections.service`),
 };
 
+/** A note under a section header: Bring your own says once what each of its rows would repeat. */
+const sectionNotes: Partial<Record<FoldSection, string>> = {
+  byo: t(`${T}.fold.sections.byoNote`),
+};
+
 const tr = (key: string, params?: Record<string, string | number>) => t(key, params);
 const cell = (row: RowId, col: ColumnId) => renderCell(row, col, tr, fmt);
+/** A fold row whose plans agree is drawn as one band across them (plan-table.ts mergeRun). */
+const band = (row: RowId) => mergeBand(row, FOLD_COLUMNS, tr, fmt);
 const label = (row: RowId) => rowLabel(row, tr, fmt);
 /** Hint pictures, rendered once on the server as static SVG from the visual kit (no client script). */
 const pictures: Partial<Record<RowId, string>> = {
@@ -291,6 +299,10 @@ const DEFAULT_B: ColumnId = 'professional';
     <div class="pt-fold-body">
       <table class="pt-fold-table">
         <caption class="sr-only">{t(`${T}.fold.caption`)}</caption>
+        <colgroup>
+          <col class="pt-col-label" />
+          {FOLD_COLUMNS.map((id) => <col class="pt-col-plan" data-col-def={id} />)}
+        </colgroup>
         <thead>
           <tr class="pt-groups">
             <td></td>
@@ -308,18 +320,31 @@ const DEFAULT_B: ColumnId = 'professional';
         {(Object.keys(FOLD_SECTIONS) as FoldSection[]).map((section) => (
           <tbody class="pt-section">
             <tr class="pt-fold-section">
-              <th scope="rowgroup" colspan={FOLD_COLUMNS.length + 1}>{sectionTitles[section]}</th>
+              <th scope="rowgroup" colspan={FOLD_COLUMNS.length + 1}>
+                {sectionTitles[section]}
+                {sectionNotes[section] && <span class="pt-section-note">{sectionNotes[section]}</span>}
+              </th>
             </tr>
             {FOLD_SECTIONS[section].map((row) => {
               const { label: text, tip, example, caption } = label(row);
+              const run = band(row);
               return (
-                <tr data-row class:list={[isMarkRow(row) && 'pt-row-mark']}>
+                <tr data-row data-merge={run?.kind} class:list={[isMarkRow(row) && 'pt-row-mark']}>
                   <th scope="row">
                     <RowLabel label={text} tip={tip} id={`pt-fold-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
                   </th>
-                  {FOLD_COLUMNS.map((id) => (
-                    <PlanCell cell={cell(row, id)} col={id} class={foldGroupStarts.has(id) ? 'pt-paid-start' : undefined} />
-                  ))}
+                  {FOLD_COLUMNS.map((id, i) => {
+                    const inRun = run !== null && i >= run.from && i < run.from + run.span;
+                    return (
+                      <PlanCell
+                        cell={cell(row, id)}
+                        col={id}
+                        class={foldGroupStarts.has(id) ? 'pt-paid-start' : undefined}
+                        merge={inRun ? (i === run.from ? 'start' : 'part') : undefined}
+                        band={inRun && i === run.from ? run : undefined}
+                      />
+                    );
+                  })}
                 </tr>
               );
             })}

@@ -19,7 +19,9 @@
  * prices (docs table and the pricing page copy) against PLAN_PRICING, the user /
  * repository / CPU / hosted-R2 dimensions against PLAN_CAPS, PLAN_LIMITS and
  * FREE_PROFESSIONAL_LIMITS, floating-licence ranges against PLAN_FLOATING_LICENCES,
- * and every locale's technicalSummary.values against PLAN_LIMITS. Every run first
+ * and every locale's technicalSummary.values against PLAN_LIMITS. The free Professional user count
+ * the English pricing copy types (operator decision 2026-12-17: 2 users, 10 for education and
+ * open-source projects) is held to freeProfessionalUserCap. Every run first
  * proves each rule can fail: the planted controls below mutate an in-memory copy of
  * the sources and each must produce a finding, or the gate itself fails.
  *
@@ -39,6 +41,8 @@ import { fileURLToPath } from 'node:url';
 import { type PlanCode, planDisplayName } from '@rediacc/shared/subscription';
 // The PM1 dimensions are not re-exported by the subscription index (packages/shared/src/subscription/index.ts, outside PM4's Owns, reported to the lead), so they come from the constants module directly.
 import {
+  FREE_PROFESSIONAL_LIMITS,
+  FREE_PROFESSIONAL_SPECIAL_USER_CAP,
   LARGE_MACHINE_PASS,
   PLAN_CAPS,
   PLAN_LIMITS,
@@ -97,6 +101,13 @@ function pricingCopy(catalog: Catalog): PricingCopy & {
     throw new Error('catalog has no pages.pricing.technicalSummary to plant into');
   }
   return catalog.pages.pricing as ReturnType<typeof pricingCopy>;
+}
+
+/** The pricing FAQ items of a catalog, for the planted controls that add one. */
+function faqItems(catalog: Catalog): { answer: string }[] {
+  const copy = pricingCopy(catalog) as { faq?: { items?: { answer: string }[] } };
+  if (!copy.faq?.items) throw new Error('catalog has no pages.pricing.faq.items to plant into');
+  return copy.faq.items;
 }
 
 /** Every file the gate reads, loaded once so the planted controls can mutate a copy. */
@@ -265,6 +276,45 @@ function checkEnJson(src: Sources): Findings {
             `(allowed: ${[...allowed].map((n) => `$${n}`).join(', ')})`
         );
       }
+    }
+  }
+  return out;
+}
+
+/** A pricing string about free Professional: these are the strings whose user count is free Professional's. */
+const FREE_PRO_TEXT = /free if you qualify|free Professional|Professional is free/i;
+/** The parenthetical that names the education and open-source cap beside the general one. */
+const SPECIAL_USERS = /\((\d+) for education and open-source projects\)/;
+
+/**
+ * The free Professional user count in the English pricing copy: in every string about free Professional,
+ * each "N users" is the general cap (FREE_PROFESSIONAL_LIMITS.maxUsers), the parenthetical names
+ * FREE_PROFESSIONAL_SPECIAL_USER_CAP, and a string that names education with a user count carries that
+ * parenthetical, so education is never told the general cap alone. Strings with {{users}} placeholders
+ * are filled from the constants and carry no digits to judge.
+ */
+function checkFreeProfessionalUsers(src: Sources): Findings {
+  const out: Findings = [];
+  for (const { where, text } of stringsOf(src.en.pages?.pricing, 'pages.pricing')) {
+    if (!FREE_PRO_TEXT.test(text)) continue;
+    const counts = [...text.matchAll(/\b(\d+) users\b/g)].map((m) => Number(m[1]));
+    for (const n of counts) {
+      if (n !== FREE_PROFESSIONAL_LIMITS.maxUsers) {
+        out.push(
+          `en.json ${where}: free Professional "${n} users" does not match FREE_PROFESSIONAL_LIMITS.maxUsers = ${FREE_PROFESSIONAL_LIMITS.maxUsers}`
+        );
+      }
+    }
+    const paren = SPECIAL_USERS.exec(text);
+    if (paren && Number(paren[1]) !== FREE_PROFESSIONAL_SPECIAL_USER_CAP) {
+      out.push(
+        `en.json ${where}: "${paren[0]}" does not match FREE_PROFESSIONAL_SPECIAL_USER_CAP = ${FREE_PROFESSIONAL_SPECIAL_USER_CAP}`
+      );
+    }
+    if (counts.length > 0 && /\beducation\b/i.test(text) && !paren) {
+      out.push(
+        `en.json ${where}: names education and ${FREE_PROFESSIONAL_LIMITS.maxUsers} users without "(${FREE_PROFESSIONAL_SPECIAL_USER_CAP} for education and open-source projects)"`
+      );
     }
   }
   return out;
@@ -558,6 +608,7 @@ function runChecks(src: Sources): Findings {
   return [
     ...new Set([
       ...checkEnJson(src),
+      ...checkFreeProfessionalUsers(src),
       ...checkRefundPolicyPrices(src),
       ...checkLocales(src),
       ...checkPlanLimitsRegion(src, 'subscription-licensing.md'),
@@ -655,6 +706,22 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
     rule: 'pricing page repository cap',
     plant: (s) => {
       pricingCopy(s.en).technicalSummary.values.professional.repositories = 'Unlimited';
+    },
+  },
+  {
+    rule: 'free Professional user count',
+    plant: (s) => {
+      faqItems(s.en).push({
+        answer: 'Professional is free if you qualify: 10 users, 25 repositories.',
+      });
+    },
+  },
+  {
+    rule: 'free Professional education users',
+    plant: (s) => {
+      faqItems(s.en).push({
+        answer: `Professional is free for education: ${FREE_PROFESSIONAL_LIMITS.maxUsers} users, 25 repositories.`,
+      });
     },
   },
   {

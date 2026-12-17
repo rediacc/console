@@ -2527,8 +2527,7 @@
             "small": "11~49명",
             "medium": "50~250명",
             "large": "250명 초과"
-          },
-          "special": "교육, 오픈소스 또는 비상업적 용도인가요? Professional이 무료예요."
+          }
         },
         "size": {
           "legend": "현재 가장 큰 애플리케이션은 데이터베이스와 파일을 포함해 어느 정도 크기인가요?",
@@ -2849,8 +2848,6 @@
           "minutesPerDay": "하루 {{n}}분",
           "noTimeLimit": "시간 제한 없음",
           "container": "{{vcpu}} vCPU, {{gib}} GiB 컨테이너",
-          "hostedAgents": "Rediacc 호스팅 엔드포인트: {{value}}",
-          "localMcp": "로컬(내 머신의 rdc mcp)",
           "ownKey": "내 AI 키",
           "credits": "Rediacc AI 크레딧(청구서 선불)",
           "uptime": "가동률 {{percent}}%",
@@ -2861,9 +2858,7 @@
           "eligibilityEnds": "자격 종료 시 무료 플랜",
           "restoreDays": "Rediacc 호스팅 백업 {{days}}일간 복원 가능",
           "anyS3": "모든 S3 호환 버킷, 사용량 측정 없음",
-          "keyConsole": "콘솔과 AI 에이전트에서",
           "keyLocal": "로컬 rdc mcp와 CLI에서",
-          "noRediaccCharge": "Rediacc 사용 요금 없음",
           "checkpointFreeLicense": "체크포인트마다 무료 라이선스 하나 사용(머신당 {{perMachine}}개)",
           "checkpointSetup": "포함, 체크포인트마다 서버 셋업 한 번 사용"
         },

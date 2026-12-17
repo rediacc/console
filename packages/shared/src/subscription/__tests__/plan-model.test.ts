@@ -4,7 +4,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   ENTERPRISE_MIN_FLOATING_LICENCES,
+  FREE_PROFESSIONAL_ELIGIBILITY_KINDS,
   FREE_PROFESSIONAL_LIMITS,
+  FREE_PROFESSIONAL_SPECIAL_USER_CAP,
+  freeProfessionalUserCap,
   getPerLicenceDimensions,
   getPlanBaseLimits,
   getPlanPricing,
@@ -91,10 +94,38 @@ describe('R5: users and original repositories', () => {
   it('states the user caps (FREE and COMMUNITY 1 per seat-repo-caps R1)', () => {
     expect(getPlanBaseLimits('FREE').maxUsers).toBe(1);
     expect(getPlanBaseLimits('COMMUNITY').maxUsers).toBe(1);
-    expect(getPlanBaseLimits('PROFESSIONAL', 'free-eligible').maxUsers).toBe(10);
+    expect(getPlanBaseLimits('PROFESSIONAL', 'free-eligible').maxUsers).toBe(2);
     expect(getPlanBaseLimits('PROFESSIONAL').maxUsers).toBe(25);
     expect(getPlanBaseLimits('BUSINESS').maxUsers).toBeNull();
     expect(getPlanBaseLimits('ENTERPRISE').maxUsers).toBeNull();
+  });
+
+  // Operator decision 2026-12-17 (supersedes R5's 10): 2 users, education and open source keep 10.
+  it('caps free Professional at 2 users, 10 for education and open-source projects', () => {
+    expect(FREE_PROFESSIONAL_LIMITS.maxUsers).toBe(2);
+    expect(FREE_PROFESSIONAL_SPECIAL_USER_CAP).toBe(10);
+    const caps = Object.fromEntries(
+      FREE_PROFESSIONAL_ELIGIBILITY_KINDS.map((kind) => [kind, freeProfessionalUserCap(kind)])
+    );
+    expect(caps).toEqual({
+      individual: 2,
+      noncommercial: 2,
+      education: 10,
+      oss: 10,
+      organization: 2,
+    });
+    for (const kind of FREE_PROFESSIONAL_ELIGIBILITY_KINDS) {
+      expect(getPlanBaseLimits('PROFESSIONAL', 'free-eligible', kind).maxUsers).toBe(caps[kind]);
+    }
+  });
+
+  it('gives an absent or unknown kind the smaller cap, and the kind no say on any other basis', () => {
+    expect(freeProfessionalUserCap()).toBe(2);
+    expect(freeProfessionalUserCap(null)).toBe(2);
+    expect(freeProfessionalUserCap('toString')).toBe(2);
+    expect(freeProfessionalUserCap('university')).toBe(2);
+    expect(getPlanBaseLimits('PROFESSIONAL', 'paid', 'education').maxUsers).toBe(25);
+    expect(getPlanBaseLimits('BUSINESS', 'free-eligible', 'oss').maxUsers).toBe(1);
   });
 
   it('states the repository caps, Professional and Business per licence, Enterprise per quote', () => {

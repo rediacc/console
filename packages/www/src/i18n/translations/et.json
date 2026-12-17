@@ -2523,8 +2523,7 @@
             "small": "11 kuni 49",
             "medium": "50 kuni 250",
             "large": "Üle 250"
-          },
-          "special": "Haridus, avatud lähtekood või mitteäriline kasutus? Professional on tasuta."
+          }
         },
         "size": {
           "legend": "Kui suur on täna sinu suurim rakendus koos andmebaasi ja failidega?",
@@ -2845,8 +2844,6 @@
           "minutesPerDay": "{{n}} minutit päevas",
           "noTimeLimit": "Ajapiiranguta",
           "container": "{{vcpu}} vCPU, {{gib}} GiB konteiner",
-          "hostedAgents": "Rediacci majutatud lõpp-punkt: {{value}}",
-          "localMcp": "Kohalik (rdc mcp sinu masinas)",
           "ownKey": "Sinu enda AI-võti",
           "credits": "Rediacci AI-krediit, ettemaks arve alusel",
           "uptime": "{{percent}}% käideldavus",
@@ -2857,9 +2854,7 @@
           "eligibilityEnds": "Tasuta pakett, kui tingimused enam ei kehti",
           "restoreDays": "Rediacci majutatud varundused taastatavad {{days}} päeva jooksul",
           "anyS3": "Mis tahes S3-ühilduv bucket, mahtu ei mõõdeta",
-          "keyConsole": "Konsoolis ja AI-agentides",
           "keyLocal": "Kohalikus rdc mcp serveris ja CLI-s",
-          "noRediaccCharge": "Rediacc ei võta kasutamise eest tasu",
           "checkpointFreeLicense": "Igaüks kasutab ühte tasuta litsentsi ({{perMachine}} masina kohta)",
           "checkpointSetup": "Sisaldub; igaüks kasutab ühe serveri seadistuse"
         },

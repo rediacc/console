@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { planDisplayName } from '@rediacc/shared/subscription';
 import {
   FREE_PROFESSIONAL_LIMITS,
+  FREE_PROFESSIONAL_SPECIAL_USER_CAP,
   LARGE_MACHINE_PASS,
   PLAN_BACKUP_KEEP_WITHIN,
   PLAN_CAPS,
@@ -32,6 +33,8 @@ import {
   isMarkRow,
   MAIN_COLUMNS,
   MAIN_ROWS,
+  mergeBand,
+  mergeRun,
   renderCell,
   rowLabel,
   SERVICE_TERMS,
@@ -61,8 +64,9 @@ const TEMPLATES: Record<string, string> = {
   freeRepositoriesTip: 'One free license per repository, {{gb}} GB each.',
   fairUse: 'Under fair use',
   noAccountNeeded: 'No account needed',
-  checkpointFreeLicense: 'Each uses a free license ({{perMachine}} per machine)',
-  checkpointSetup: 'Included; each uses one server setup',
+  freeProUsers: '{{n}} ({{special}} for education and open-source projects)',
+  checkpointFreeLicense: 'One free license each ({{perMachine}} per machine)',
+  checkpointSetup: 'One server setup each',
   notNeeded: 'Not needed',
   pass: '+{{cpus}} CPUs per pass',
   passPrice: '{{monthly}}/mo or {{annual}}/yr',
@@ -73,8 +77,6 @@ const TEMPLATES: Record<string, string> = {
   noTimeLimit: 'No time limit',
   container: '{{vcpu}} vCPU, {{gib}} GiB container',
   containerUpTo: 'Up to {{vcpu}} vCPU, {{gib}} GiB container',
-  hostedAgents: 'Rediacc-hosted endpoint: {{value}}',
-  localMcp: 'Local (rdc mcp on your machine)',
   ownKey: 'Your own AI key',
   credits: 'Rediacc AI credits, prepaid by invoice',
   uptime: '{{percent}}% uptime',
@@ -82,10 +84,10 @@ const TEMPLATES: Record<string, string> = {
   unpaidGrace: 'Free plan {{days}} days after an unpaid due date',
   eligibilityEnds: 'Free plan when eligibility ends',
   restoreDays: 'Rediacc-hosted backups restorable for {{days}} days',
-  anyS3: 'Any S3-compatible bucket, never metered',
-  keyConsole: 'In the console and AI agents',
-  keyLocal: 'In the local rdc mcp and CLI',
-  noRediaccCharge: 'No Rediacc charge for its use',
+  anyS3: 'Any S3-compatible bucket',
+  keyLocal: 'Local rdc and MCP',
+  keyEverywhere: 'Console, AI agents, local rdc and MCP',
+  everyPlan: 'Every plan',
   'retention.latest': 'latest',
   'retention.daily': 'daily',
   'retention.weekly': 'weekly',
@@ -212,15 +214,21 @@ describe('the fold', () => {
       FOLD_SECTIONS.usage.indexOf('setups') + 1
     );
     expect(words('checkpoints', 'free')).toBe(
-      `Each uses a free license (${ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine} per machine)`
+      `One free license each (${ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine} per machine)`
     );
     for (const col of FOLD_COLUMNS.filter((c) => c !== 'free')) {
-      expect(words('checkpoints', col), col).toBe('Included; each uses one server setup');
+      expect(words('checkpoints', col), col).toBe('One server setup each');
     }
   });
 
   it('gives free Professional its own column with the free-eligible limits', () => {
-    expect(words('users', 'professionalFree')).toBe(String(FREE_PROFESSIONAL_LIMITS.maxUsers));
+    // Operator decision 2026-12-17: 2 users, education and open-source projects 10.
+    expect(words('users', 'professionalFree')).toBe(
+      `${FREE_PROFESSIONAL_LIMITS.maxUsers} (${FREE_PROFESSIONAL_SPECIAL_USER_CAP} for education and open-source projects)`
+    );
+    expect(words('users', 'professionalFree')).toBe(
+      '2 (10 for education and open-source projects)'
+    );
     expect(words('repositories', 'professionalFree')).toBe(
       String(FREE_PROFESSIONAL_LIMITS.maxRepositories)
     );
@@ -347,11 +355,23 @@ describe('the fold', () => {
       'No time limit',
       'Up to 0.5 vCPU, 4 GiB container',
     ]);
-    expect(lines('agents', 'free')).toEqual(['Local (rdc mcp on your machine)']);
-    expect(lines('agents', 'community')).toEqual([
-      'Local (rdc mcp on your machine)',
-      'Rediacc-hosted endpoint: 15 minutes a day',
+    // The Rediacc-hosted AI agents follow the console's meter; the local rdc mcp is in the row tip.
+    expect(FOLD_COLUMNS.map((col) => words('agents', col))).toEqual([
+      'Not included',
+      '15 minutes a day',
+      '15 minutes a day',
+      'No time limit',
+      'No time limit',
+      'No time limit',
     ]);
+    for (const col of FOLD_COLUMNS) {
+      expect(lines('console', col)[0], col).toBe(
+        col === 'free' ? 'Not included' : words('agents', col)
+      );
+    }
+    // Hosted agents, console and AI all start on the Free plan, so the stable staircase keeps their order.
+    expect(FOLD_SECTIONS.console).toEqual(['agents', 'console', 'ai']);
+    expect(firstTier('agents')).toBe(FOLD_COLUMNS.indexOf('community'));
     expect(lines('ai', 'professional')).toEqual(['Your own AI key']);
     expect(lines('ai', 'business')).toEqual([
       'Your own AI key',
@@ -408,12 +428,84 @@ describe('bring your own', () => {
       Array(6).fill('yes')
     );
     expect(words('byoBackup', 'free')).toBe('Local storage only');
-    expect(words('byoBackup', 'community')).toBe('Any S3-compatible bucket, never metered');
-    expect(lines('byoAiKey', 'free')).toEqual([
-      'In the local rdc mcp and CLI',
-      'No Rediacc charge for its use',
-    ]);
-    expect(lines('byoAiKey', 'business')[0]).toBe('In the console and AI agents');
+    expect(words('byoBackup', 'community')).toBe('Any S3-compatible bucket');
+    expect(lines('byoAiKey', 'free')).toEqual(['Local rdc and MCP']);
+    for (const col of FOLD_COLUMNS.filter((c) => c !== 'free')) {
+      expect(lines('byoAiKey', col), col).toEqual(['Console, AI agents, local rdc and MCP']);
+    }
+    // "Never metered" and "no Rediacc charge" are said once, in the section note and the tips.
+    for (const row of FOLD_SECTIONS.byo) {
+      for (const col of FOLD_COLUMNS) {
+        expect(words(row, col), `${row}/${col}`).not.toMatch(/metered|charge/i);
+      }
+    }
+  });
+});
+
+describe('merged runs in the fold', () => {
+  const fullRows = ['byoServers', 'byoGpu'] as const;
+  const tailRows = ['byoAiKey', 'byoBackup', 'checkpoints'] as const;
+
+  it('merges the whole row where every plan has the same fact', () => {
+    for (const row of fullRows) {
+      expect(mergeRun(row, FOLD_COLUMNS), row).toEqual({ from: 0, span: 6 });
+      expect(mergeBand(row, FOLD_COLUMNS, t, en), row).toEqual({
+        from: 0,
+        span: 6,
+        kind: 'all',
+        mark: true,
+        label: 'Every plan',
+      });
+      // The cells under the band still read Included, one by one.
+      for (const col of FOLD_COLUMNS) expect(words(row, col), col).toBe('Included');
+    }
+  });
+
+  it('merges every column but No account where those agree, and shows the value only', () => {
+    for (const row of tailRows) {
+      expect(mergeRun(row, FOLD_COLUMNS), row).toEqual({ from: 1, span: 5 });
+      const band = mergeBand(row, FOLD_COLUMNS, t, en);
+      expect(band?.kind, row).toBe('tail');
+      expect(band?.mark, row).toBe(false);
+      expect(band?.label, row).toBe(words(row, 'community'));
+    }
+  });
+
+  it('never merges a staircase row, and the six visible rows never merge', () => {
+    // Snapshots kept, the lapse terms, the console size, backup storage, machines, hosted agents.
+    for (const row of [
+      'retention',
+      'grace',
+      'console',
+      'backupStorage',
+      'machines',
+      'agents',
+    ] as const) {
+      expect(mergeRun(row, FOLD_COLUMNS), row).toBeNull();
+    }
+    for (const row of MAIN_ROWS) {
+      expect(mergeRun(row, FOLD_COLUMNS), row).toBeNull();
+      expect(mergeRun(row, MAIN_COLUMNS), row).toBeNull();
+    }
+  });
+
+  it('merges exactly the five bring-your-own and checkpoint rows of the fold', () => {
+    const merged = Object.values(FOLD_SECTIONS)
+      .flat()
+      .filter((row) => mergeRun(row, FOLD_COLUMNS) !== null);
+    expect([...merged].sort((a, b) => a.localeCompare(b))).toEqual(
+      [...fullRows, ...tailRows].sort((a, b) => a.localeCompare(b))
+    );
+  });
+
+  it('gives every cell in a run the same non-empty words', () => {
+    for (const row of Object.values(FOLD_SECTIONS).flat()) {
+      const run = mergeRun(row, FOLD_COLUMNS);
+      if (!run) continue;
+      const texts = FOLD_COLUMNS.slice(run.from, run.from + run.span).map((col) => words(row, col));
+      expect(texts[0], row).not.toMatch(BARE_ZERO_OR_DASH);
+      expect(new Set(texts).size, row).toBe(1);
+    }
   });
 });
 
@@ -432,6 +524,7 @@ describe('the worked example and the strips', () => {
   it('states the free Professional limits from FREE_PROFESSIONAL_LIMITS', () => {
     expect(freeProfessionalFacts()).toEqual({
       users: FREE_PROFESSIONAL_LIMITS.maxUsers,
+      specialUsers: FREE_PROFESSIONAL_SPECIAL_USER_CAP,
       repositories: FREE_PROFESSIONAL_LIMITS.maxRepositories,
       setups: FREE_PROFESSIONAL_LIMITS.maxRepoLicenseIssuancesPerMonth,
       storageGb: FREE_PROFESSIONAL_LIMITS.storageQuotaBytes / GIB,

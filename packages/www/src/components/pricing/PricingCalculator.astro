@@ -7,7 +7,8 @@
  * CPUs) that the result card names as assumptions; "More details" shows them prefilled, and a
  * figure the visitor edits is marked "your figure" and never overwritten. Eligibility for free
  * Professional is folded in: "Just me" is an individual; 2-10 and 11-49 answer one revenue
- * question in the result; education, open source and non-commercial use is one toggle. The
+ * question in the result; education or open source is one toggle and non-commercial use another,
+ * because their free Professional user caps differ (freeProfessionalUserCap: 10 and 2). The
  * Startup programme is one line on a paid result. A paid result offers a partner offer inline
  * (Turnstile loads only then); free results link straight on.
  *
@@ -22,6 +23,7 @@
  */
 import {
   FREE_PROFESSIONAL_LIMITS,
+  freeProfessionalUserCap,
   PLAN_LIMITS,
 } from '@rediacc/shared/subscription/constants';
 import { ACCOUNT_PATH } from '../../config/constants';
@@ -83,9 +85,12 @@ const names = {
   ENTERPRISE: t('pages.pricing.plans.enterprise.name'),
 };
 
-/** What free Professional holds (one machine, R7): the revenue question is asked only when these fit. */
+/**
+ * What free Professional holds for a small organization (one machine, R7; 2 users, operator decision
+ * 2026-12-17): the revenue question is asked only when these fit.
+ */
 const FREE_PRO_FIT = {
-  users: FREE_PROFESSIONAL_LIMITS.maxUsers,
+  users: freeProfessionalUserCap('organization'),
   repositories: FREE_PROFESSIONAL_LIMITS.maxRepositories,
   cpus: FREE_PROFESSIONAL_LIMITS.maxCpusPerMachine,
   sizeGb: PLAN_LIMITS.PROFESSIONAL.maxRepositorySizeGb,
@@ -222,7 +227,10 @@ const captchaKey = ciMode ? '' : siteKey;
               </label>
             ))}
           </div>
-          <button type="button" class="pc-link-button pc-special" data-pc-special aria-pressed="false">{t(`${ns}.band.special`)}</button>
+          <div class="pc-specials">
+            <button type="button" class="pc-link-button pc-special" data-pc-special="education" aria-pressed="false">{t(`${ns}.band.specialEducation`)}</button>
+            <button type="button" class="pc-link-button pc-special" data-pc-special="noncommercial" aria-pressed="false">{t(`${ns}.band.specialNoncommercial`)}</button>
+          </div>
         </fieldset>
 
         <fieldset class="pc-group">
@@ -513,7 +521,7 @@ const captchaKey = ciMode ? '' : siteKey;
     const form = $<HTMLFormElement>('[data-pc-form]');
     const kindBox = $('[data-pc-kind]');
     const more = $<HTMLDetailsElement>('[data-pc-more]');
-    const special = $<HTMLButtonElement>('[data-pc-special]');
+    const specials = root.querySelectorAll<HTMLButtonElement>('[data-pc-special]');
     const emptyEl = $('[data-pc-empty]');
     const body = $('[data-pc-body]');
     const tierEl = $('[data-pc-tier]');
@@ -565,9 +573,10 @@ const captchaKey = ciMode ? '' : siteKey;
       n === 1 ? one : fill(many, { n: count.format(n) });
     const radio = (name: string) => (form.elements.namedItem(name) as RadioNodeList | null)?.value ?? '';
 
-    // ── State: the answers, the revenue answer, the special-use toggle, the visitor's own figures.
+    // ── State: the answers, the revenue answer, the special-use toggle (the eligibility kind it
+    // answers, or '' when off), the visitor's own figures.
     let revenue: boolean | null = null;
-    let specialUse = false;
+    let specialUse: '' | 'education' | 'noncommercial' = '';
     const own: Partial<Figures> = {};
     const input = (key: keyof Figures) =>
       form.elements.namedItem(FIGURE_INPUTS[key]) as HTMLInputElement;
@@ -599,7 +608,7 @@ const captchaKey = ciMode ? '' : siteKey;
 
     function eligibility(): Record<string, unknown> {
       const band = radio('band');
-      if (specialUse) return { kind: 'noncommercial' };
+      if (specialUse) return { kind: specialUse };
       if (band === 'solo') return { kind: 'individual' };
       if (SMALL_ORG_BANDS.has(band)) {
         if (revenue === null) return { kind: 'unspecified' };
@@ -982,11 +991,17 @@ const captchaKey = ciMode ? '' : siteKey;
       });
     });
 
-    special.addEventListener('click', () => {
-      specialUse = !specialUse;
-      special.setAttribute('aria-pressed', String(specialUse));
-      schedule();
-    });
+    // Two toggles, at most one on: education or open source, or non-commercial use.
+    specials.forEach((button) =>
+      button.addEventListener('click', () => {
+        const kind = button.dataset.pcSpecial === 'education' ? 'education' : 'noncommercial';
+        specialUse = specialUse === kind ? '' : kind;
+        specials.forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.dataset.pcSpecial === specialUse))
+        );
+        schedule();
+      })
+    );
     root.querySelectorAll<HTMLButtonElement>('[data-pc-revenue-answer]').forEach((b) =>
       b.addEventListener('click', () => {
         revenue = b.dataset.pcRevenueAnswer === 'yes';
@@ -1373,6 +1388,11 @@ const captchaKey = ciMode ? '' : siteKey;
     text-decoration: underline;
     cursor: pointer;
     text-align: start;
+  }
+  .pc-specials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
   }
   .pc-special[aria-pressed='true'] {
     font-weight: 600;

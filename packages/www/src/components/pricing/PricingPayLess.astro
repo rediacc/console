@@ -25,6 +25,7 @@ const freePro = freeProfessionalFacts();
 const qualifyBody = t(`${T}.qualify.body`, {
   price: fmt.money(0),
   users: fmt.number(freePro.users),
+  specialUsers: fmt.number(freePro.specialUsers),
   repositories: fmt.number(freePro.repositories),
   setups: fmt.number(freePro.setups),
   storage: t(`${T}.values.gb`, { n: fmt.number(freePro.storageGb) }),

@@ -2525,8 +2525,7 @@
             "small": "11〜49人",
             "medium": "50〜250人",
             "large": "250人超"
-          },
-          "special": "教育、オープンソース、非商用の用途ですか？ Professionalを無料で使えます。"
+          }
         },
         "size": {
           "legend": "現在いちばん大きなアプリケーションの容量は、データベースとファイルを含めてどのくらいですか？",
@@ -2847,8 +2846,6 @@
           "minutesPerDay": "毎日{{n}}分",
           "noTimeLimit": "時間制限なし",
           "container": "{{vcpu}} vCPU、{{gib}} GiBのコンテナ",
-          "hostedAgents": "Rediaccホスト型エンドポイント：{{value}}",
-          "localMcp": "ローカル（お使いのマシン上のrdc mcp）",
           "ownKey": "ご自身のAIキー",
           "credits": "RediaccのAIクレジット（請求書払いで前払い）",
           "uptime": "稼働率{{percent}}%",
@@ -2859,9 +2856,7 @@
           "eligibilityEnds": "対象外になると無料プラン",
           "restoreDays": "Rediaccホスト型バックアップは{{days}}日間復元可能",
           "anyS3": "任意のS3互換バケット、計量なし",
-          "keyConsole": "コンソールとAIエージェントで使用",
           "keyLocal": "ローカルのrdc mcpとCLIで使用",
-          "noRediaccCharge": "Rediaccによる利用料金なし",
           "checkpointFreeLicense": "一つにつき無料ライセンスを一件使用（マシンあたり{{perMachine}}件）",
           "checkpointSetup": "含まれます。一つにつきサーバーセットアップを一回使用"
         },

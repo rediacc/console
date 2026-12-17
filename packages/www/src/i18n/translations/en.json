@@ -845,7 +845,7 @@
           },
           {
             "question": "What is the difference between free Professional and the Startup programme?",
-            "answer": "Free Professional costs nothing. It is for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government). Eligibility is self-declared, active at once and renewed every 12 months, and the plan has its own limits: 10 users, 25 repositories, 500 setups a month and 25 GB of Rediacc-hosted backup storage. The Startup programme is for companies under 5 years old with up to USD 5M raised: 50% off paid Professional or Business, with their full limits, for 24 months, then list price. A person reviews each application."
+            "answer": "Free Professional costs nothing. It is for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government). Eligibility is self-declared, active at once and renewed every 12 months, and the plan has its own limits: 2 users (10 for education and open-source projects), 25 repositories, 500 setups a month and 25 GB of Rediacc-hosted backup storage. The Startup programme is for companies under 5 years old with up to USD 5M raised: 50% off paid Professional or Business, with their full limits, for 24 months, then list price. A person reviews each application."
           },
           {
             "question": "What happens after the 24 months of the Startup programme?",
@@ -1103,7 +1103,8 @@
             "medium": "50-250",
             "large": "Over 250"
           },
-          "special": "Education, open source or non-commercial? Professional is free."
+          "specialEducation": "Education or open source? Professional is free.",
+          "specialNoncommercial": "Non-commercial use? Professional is free."
         },
         "size": {
           "legend": "How big is your largest application today, with its database and files?",
@@ -1146,7 +1147,7 @@
         },
         "why": {
           "cheaper": "{{plan}} would fit if {{conditions}}.",
-          "beyondFree": "Your figures go beyond what Professional, free if you qualify, covers: 1 machine setting up servers at the same time, 10 users, 25 repositories and 100 GB per application.",
+          "beyondFree": "Your figures go beyond what Professional, free if you qualify, covers: 1 machine setting up servers at the same time, 2 users (10 for education and open-source projects), 25 repositories and 100 GB per application.",
           "headroom": "{{plan}} covers all of this. You'd need {{next}} if {{conditions}}.",
           "and": "and",
           "or": "or",
@@ -1169,10 +1170,10 @@
             "users": "more than {{n}} people need access",
             "repositories": "you need more than {{n}} repositories"
           },
-          "needMoreSolo": "Need more? Professional is free for individuals: 10 users, 25 repositories, 100 GB.",
-          "needMoreOrg": "Need more? Professional is free for organizations under 50 staff and USD 500,000 in revenue plus funding: 10 users, 25 repositories, 100 GB.",
-          "needMoreSpecial": "Need more? Professional is free for education, open source and non-commercial use: 10 users, 25 repositories, 100 GB.",
-          "freeProWouldNotFit": "Free Professional covers up to 10 users, 25 repositories, 100 GB and one machine setting up servers at the same time, so it would not fit here."
+          "needMoreSolo": "Need more? Professional is free for individuals: 2 users, 25 repositories, 100 GB.",
+          "needMoreOrg": "Need more? Professional is free for organizations under 50 staff and USD 500,000 in revenue plus funding: 2 users, 25 repositories, 100 GB.",
+          "needMoreSpecial": "Need more? Professional is free for education, open source and non-commercial use: 2 users (10 for education and open-source projects), 25 repositories, 100 GB.",
+          "freeProWouldNotFit": "Free Professional covers up to 2 users (10 for education and open-source projects), 25 repositories, 100 GB and one machine setting up servers at the same time, so it would not fit here."
         }
       },
       "table": {
@@ -1210,7 +1211,7 @@
         },
         "allPlansInclude": "Every plan includes encrypted repositories, instant copies of running systems, and restores from snapshots.",
         "qualify": {
-          "body": "{{price}} for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government): {{users}} users, {{repositories}} repositories, {{setups}} setups a month, {{storage}} of Rediacc-hosted backup storage; 12 months, renewable.",
+          "body": "{{price}} for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government): {{users}} users ({{specialUsers}} for education and open-source projects), {{repositories}} repositories, {{setups}} setups a month, {{storage}} of Rediacc-hosted backup storage; 12 months, renewable.",
           "cta": "Check if you qualify",
           "short": "Free if you qualify"
         },
@@ -1234,7 +1235,8 @@
             "access": "Sign-in and access",
             "console": "Console and AI",
             "service": "Service and licensing",
-            "byo": "Bring your own"
+            "byo": "Bring your own",
+            "byoNote": "Never metered or charged by Rediacc"
           }
         },
         "rows": {
@@ -1314,8 +1316,8 @@
             "tip": "Runs rdc commands and the AI chat from the browser, in a container Rediacc operates. Separate from the free web account."
           },
           "agents": {
-            "label": "AI agents (MCP)",
-            "tip": "Lets AI agents operate Rediacc: the local rdc mcp on every plan, and a Rediacc-hosted endpoint that follows the console plan."
+            "label": "Rediacc-hosted AI agents (MCP)",
+            "tip": "Lets AI agents operate Rediacc through an endpoint Rediacc hosts, metered like the console. The local rdc mcp works on every plan, with or without an account."
           },
           "ai": {
             "label": "AI models for the console",
@@ -1343,7 +1345,7 @@
           },
           "byoAiKey": {
             "label": "Your AI key",
-            "tip": "Use your own key from Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, an AI gateway or LiteLLM. Rediacc never sees the key and charges nothing for its use."
+            "tip": "Use your own key from Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, an AI gateway or LiteLLM. Rediacc never sees the key and charges nothing for its use. Without an account the key works in the local rdc CLI and MCP only."
           },
           "checkpoints": {
             "label": "Checkpoints (rdc repo commit)",
@@ -1386,8 +1388,6 @@
           "minutesPerDay": "{{n}} minutes a day",
           "noTimeLimit": "No time limit",
           "container": "{{vcpu}} vCPU, {{gib}} GiB container",
-          "hostedAgents": "Rediacc-hosted endpoint: {{value}}",
-          "localMcp": "Local (rdc mcp on your machine)",
           "ownKey": "Your own AI key",
           "credits": "Rediacc AI credits, prepaid by invoice",
           "uptime": "{{percent}}% uptime",
@@ -1397,12 +1397,13 @@
           "unpaidGrace": "Free plan {{days}} days after an unpaid due date",
           "eligibilityEnds": "Free plan when eligibility ends",
           "restoreDays": "Rediacc-hosted backups restorable for {{days}} days",
-          "anyS3": "Any S3-compatible bucket, never metered",
-          "keyConsole": "In the console and AI agents",
-          "keyLocal": "In the local rdc mcp and CLI",
-          "noRediaccCharge": "No Rediacc charge for its use",
-          "checkpointFreeLicense": "Each uses a free license ({{perMachine}} per machine)",
-          "checkpointSetup": "Included; each uses one server setup"
+          "anyS3": "Any S3-compatible bucket",
+          "keyLocal": "Local rdc and MCP",
+          "checkpointFreeLicense": "One free license each ({{perMachine}} per machine)",
+          "checkpointSetup": "One server setup each",
+          "freeProUsers": "{{n}} ({{special}} for education and open-source projects)",
+          "everyPlan": "Every plan",
+          "keyEverywhere": "Console, AI agents, local rdc and MCP"
         },
         "bestForTip": "Who each plan suits best. Anyone can choose any plan whose limits fit.",
         "trustLine": {

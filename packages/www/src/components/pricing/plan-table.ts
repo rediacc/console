@@ -18,6 +18,7 @@
 import { CREDIT_USD } from '@rediacc/shared/ai-credits';
 import type { FeatureFlags, PlanCode } from '@rediacc/shared/subscription';
 import {
+  FREE_PROFESSIONAL_SPECIAL_USER_CAP,
   getPerLicenceDimensions,
   getPlanBaseLimits,
   LARGE_MACHINE_PASS,
@@ -207,6 +208,7 @@ export function firstTier(row: RowId): number {
 /** A cell as a language-free fact. `lines` stacks several facts in one cell. */
 export type Fact =
   | { kind: 'count'; n: number; perLicense?: boolean }
+  | { kind: 'freeProUsers'; n: number; special: number }
   | { kind: 'range'; min: number; max: number }
   | { kind: 'atLeast'; n: number }
   | { kind: 'size'; gb: number; perLicense?: boolean }
@@ -235,8 +237,6 @@ export type Fact =
   | { kind: 'minutesPerDay'; n: number }
   | { kind: 'noTimeLimit' }
   | { kind: 'container'; vcpu: number; gib: number; upTo: boolean }
-  | { kind: 'hostedAgents'; minutes: number | null }
-  | { kind: 'localMcp' }
   | { kind: 'ownKey' }
   | { kind: 'credits' }
   | { kind: 'uptime'; percent: number }
@@ -245,9 +245,8 @@ export type Fact =
   | { kind: 'eligibilityEnds' }
   | { kind: 'restoreDays'; days: number }
   | { kind: 'anyS3' }
-  | { kind: 'keyConsole' }
   | { kind: 'keyLocal' }
-  | { kind: 'noRediaccCharge' }
+  | { kind: 'keyEverywhere' }
   | { kind: 'lines'; lines: Fact[] };
 
 export interface RetentionPart {
@@ -372,9 +371,17 @@ function checkpointsFact({ isFree }: FactContext): Fact {
   return { kind: 'checkpointSetup' };
 }
 
-function usersFact({ limits, isFree }: FactContext): Fact {
+function usersFact({ limits, isFree, isFreePro }: FactContext): Fact {
   // The Free license has no account, so it has no users to count.
   if (isFree) return { kind: 'noAccountNeeded' };
+  // Free Professional: the general cap, with the larger one of education and open source beside it.
+  if (isFreePro && limits.maxUsers !== null) {
+    return {
+      kind: 'freeProUsers',
+      n: limits.maxUsers,
+      special: FREE_PROFESSIONAL_SPECIAL_USER_CAP,
+    };
+  }
   return limits.maxUsers === null ? { kind: 'unlimited' } : { kind: 'count', n: limits.maxUsers };
 }
 
@@ -441,9 +448,11 @@ function consoleFact({ code, column }: FactContext): Fact {
 }
 
 function agentsFact({ code, column }: FactContext): Fact {
-  // Hosted MCP runs in the console's container and follows its plan; the local `rdc mcp` runs everywhere.
-  if (!hasConsole(code)) return { kind: 'localMcp' };
-  return lines({ kind: 'localMcp' }, { kind: 'hostedAgents', minutes: consoleMinutes(column) });
+  // Hosted MCP runs in the console's container and follows its plan, so it is metered like the
+  // console (consoleMinutes). The local `rdc mcp` runs on every plan; the row's tip says so.
+  if (!hasConsole(code)) return { kind: 'notIncluded' };
+  const minutes = consoleMinutes(column);
+  return minutes === null ? { kind: 'noTimeLimit' } : { kind: 'minutesPerDay', n: minutes };
 }
 
 function aiFact({ code }: FactContext): Fact {
@@ -474,9 +483,10 @@ function graceFact({ code, isFree, isFreePro }: FactContext): Fact {
 
 function byoAiKeyFact({ code }: FactContext): Fact {
   // PLAN-console-ai-providers.md D4: ten provider presets, the key a secret of the
-  // customer's config that the account Worker never sees, so Rediacc never charges for it.
-  if (!hasConsole(code)) return lines({ kind: 'keyLocal' }, { kind: 'noRediaccCharge' });
-  return lines({ kind: 'keyConsole' }, { kind: 'keyLocal' }, { kind: 'noRediaccCharge' });
+  // customer's config that the account Worker never sees, so Rediacc never charges for it
+  // (said once, in the section note and the row tip). Without an account there is no
+  // console, so the key works in the local rdc and MCP only.
+  return hasConsole(code) ? { kind: 'keyEverywhere' } : { kind: 'keyLocal' };
 }
 
 /** One function per row, each reading the constants for one column. */
@@ -537,6 +547,38 @@ export function factFor(row: RowId, column: ColumnId): Fact {
   });
 }
 
+function sameFact(a: Fact, b: Fact): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** A run of adjacent columns that say the same thing: drawn as one band across them. */
+export interface MergeRun {
+  /** Index into `columns` of the run's first cell. */
+  from: number;
+  span: number;
+}
+
+/** A tail run (every column but the first, No account) is drawn only when it is this long. */
+const MIN_TAIL_RUN = 4;
+
+/**
+ * Where a fold row's cells may be drawn as one band: the whole row when every column has the
+ * same fact, or every column but the first (No account) when those agree. Anything else (a
+ * staircase that steps up by plan) is null and keeps its own cells. The facts are plain data,
+ * so equal JSON is equal meaning; each cell keeps its own words (Cell.text, data-v), the band
+ * is only how they are drawn.
+ */
+export function mergeRun(row: RowId, columns: readonly ColumnId[]): MergeRun | null {
+  const facts = columns.map((col) => factFor(row, col));
+  if (facts.length < 2) return null;
+  if (facts.every((fact) => sameFact(fact, facts[0]))) return { from: 0, span: facts.length };
+  const tail = facts.slice(1);
+  if (tail.length >= MIN_TAIL_RUN && tail.every((fact) => sameFact(fact, tail[0]))) {
+    return { from: 1, span: tail.length };
+  }
+  return null;
+}
+
 /**
  * The fold's sections in staircase order: inside each section a row sorts by the first tier
  * that has it, so the marks step down and to the right. The sort is stable, so rows that start
@@ -573,11 +615,12 @@ export const FREE_LICENSE_FACTS = {
   repoSizeGb: ONPREM_FREE_TIER_LIMITS.maxRepositorySizeGb,
 } as const;
 
-/** The free Professional limits the qualify strip states. */
+/** The free Professional limits the qualify strip states: `users` for everyone, `specialUsers` for education and open source. */
 export function freeProfessionalFacts() {
   const base = getPlanBaseLimits('PROFESSIONAL', 'free-eligible');
   return {
     users: base.maxUsers ?? 0,
+    specialUsers: FREE_PROFESSIONAL_SPECIAL_USER_CAP,
     repositories: base.maxRepositories ?? 0,
     setups: base.maxRepoLicenseIssuancesPerMonth,
     storageGb: base.storageQuotaBytes / GIB,
@@ -622,6 +665,8 @@ export function renderFact(fact: Fact, t: Translate, f: Formatters): string {
   switch (fact.kind) {
     case 'count':
       return perLicenseText(f.number(fact.n), fact.perLicense, t);
+    case 'freeProUsers':
+      return t(`${V}.freeProUsers`, { n: f.number(fact.n), special: f.number(fact.special) });
     case 'range':
       return t(`${V}.range`, { min: f.number(fact.min), max: f.number(fact.max) });
     case 'atLeast':
@@ -689,15 +734,6 @@ export function renderFact(fact: Fact, t: Translate, f: Formatters): string {
       return fact.upTo
         ? t(`${V}.containerUpTo`, { vcpu: f.number(fact.vcpu), gib: f.number(fact.gib) })
         : t(`${V}.container`, { vcpu: f.number(fact.vcpu), gib: f.number(fact.gib) });
-    case 'hostedAgents':
-      return t(`${V}.hostedAgents`, {
-        value:
-          fact.minutes === null
-            ? t(`${V}.noTimeLimit`)
-            : t(`${V}.minutesPerDay`, { n: f.number(fact.minutes) }),
-      });
-    case 'localMcp':
-      return t(`${V}.localMcp`);
     case 'ownKey':
       return t(`${V}.ownKey`);
     case 'credits':
@@ -714,12 +750,10 @@ export function renderFact(fact: Fact, t: Translate, f: Formatters): string {
       return t(`${V}.restoreDays`, { days: f.number(fact.days) });
     case 'anyS3':
       return t(`${V}.anyS3`);
-    case 'keyConsole':
-      return t(`${V}.keyConsole`);
     case 'keyLocal':
       return t(`${V}.keyLocal`);
-    case 'noRediaccCharge':
-      return t(`${V}.noRediaccCharge`);
+    case 'keyEverywhere':
+      return t(`${V}.keyEverywhere`);
     case 'lines':
       return fact.lines.map((line) => renderFact(line, t, f)).join('; ');
   }
@@ -788,6 +822,33 @@ export function renderCell(row: RowId, col: ColumnId, t: Translate, f: Formatter
     };
   }
   return { type: 'text', text, lines: cellLines };
+}
+
+/** How a merged run is drawn: the band's words, and a check when every cell is Included. */
+export interface MergeBand extends MergeRun {
+  kind: 'all' | 'tail';
+  mark: boolean;
+  label: string;
+}
+
+/**
+ * The band of a fold row, or null. A run of Included marks across every plan reads
+ * "Every plan" beside one check; any other run shows its one value. The band is drawn
+ * aria-hidden: the cells under it keep their own words for screen readers.
+ */
+export function mergeBand(
+  row: RowId,
+  columns: readonly ColumnId[],
+  t: Translate,
+  f: Formatters
+): MergeBand | null {
+  const run = mergeRun(row, columns);
+  if (!run) return null;
+  const cell = renderCell(row, columns[run.from], t, f);
+  const kind = run.from === 0 && run.span === columns.length ? 'all' : 'tail';
+  const mark = cell.type === 'yes';
+  const label = mark && kind === 'all' ? t(`${V}.everyPlan`) : cell.text;
+  return { ...run, kind, mark, label };
 }
 
 /** The row labels and their hints: every row has one. Each key literal. */

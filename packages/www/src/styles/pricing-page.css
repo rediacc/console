@@ -1186,6 +1186,99 @@
   background: color-mix(in srgb, var(--color-text) 4%, transparent);
 }
 
+/* Equal plan columns, so a band drawn across a run covers whole columns. */
+.pt-fold-table {
+  table-layout: fixed;
+}
+
+.pt-fold-table .pt-col-label {
+  width: 20%;
+}
+
+/* A section's one-line note, said once instead of in every row. */
+.pt-section-note {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-secondary);
+}
+
+/* Merged runs (plan-table.ts mergeRun): every plan keeps its real cell and words; on wide
+   screens the cells' values are hidden visually (not from screen readers) and the run's first
+   cell draws one aria-hidden band across the run. Phones keep the two picked cells. */
+.pt-band {
+  display: none;
+}
+
+@media (min-width: 48.0625rem) {
+  .pt-fold-table td[data-merge] {
+    position: relative;
+  }
+
+  /* Tall enough for the band's one line, which is absolutely placed and adds no height. */
+  .pt-fold-table tr[data-merge] > * {
+    height: 2.75rem;
+  }
+
+  .pt-fold-table td[data-merge] > .pt-cell-value {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* No inner divider inside a run: the band reads as one cell. */
+  .pt-fold-table td[data-merge='part'] {
+    border-inline-start: 0;
+  }
+
+  .pt-band {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    inline-size: calc(100% * var(--span));
+    padding-inline: var(--space-4);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .pt-band .pt-mark {
+    flex: none;
+  }
+}
+
+/* Print draws the plain per-column cells: no band to misalign across a page break. */
+@media print {
+  .pt-band {
+    display: none;
+  }
+
+  .pt-fold-table td[data-merge] > .pt-cell-value {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .pt-fold-table tr[data-merge] > * {
+    height: auto;
+  }
+}
+
 @media (max-width: 64rem) {
   .pt-table th,
   .pt-table td,
@@ -1297,6 +1390,7 @@
 
   .pt-table tr.pt-groups,
   .pt-table .pt-head-corner,
+  .pt-fold-table colgroup,
   .pt-fold-table thead {
     display: none;
   }

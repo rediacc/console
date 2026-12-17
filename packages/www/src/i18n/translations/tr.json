@@ -2516,8 +2516,7 @@
             "small": "11-49 kişi",
             "medium": "50-250 kişi",
             "large": "250'den fazla kişi"
-          },
-          "special": "Eğitim, açık kaynak veya ticari olmayan kullanım mı? Professional ücretsiz."
+          }
         },
         "size": {
           "legend": "Bugün en büyük uygulamanız, veritabanı ve dosyalarıyla birlikte ne büyüklükte?",
@@ -2838,8 +2837,6 @@
           "minutesPerDay": "Günde {{n}} dakika",
           "noTimeLimit": "Süre sınırı yok",
           "container": "{{vcpu}} vCPU, {{gib}} GiB konteyner",
-          "hostedAgents": "Rediacc tarafından barındırılan uç nokta: {{value}}",
-          "localMcp": "Yerel (makinenizde rdc mcp)",
           "ownKey": "Kendi yapay zeka anahtarınız",
           "credits": "Rediacc yapay zeka kredisi, faturayla ön ödemeli",
           "uptime": "%{{percent}} çalışma süresi",
@@ -2850,9 +2847,7 @@
           "eligibilityEnds": "Uygunluk sona erince Ücretsiz plan",
           "restoreDays": "Rediacc tarafından barındırılan yedekler {{days}} gün boyunca geri yüklenebilir",
           "anyS3": "Herhangi bir S3 uyumlu bucket, hiç ölçülmez",
-          "keyConsole": "Konsolda ve yapay zeka ajanlarında",
           "keyLocal": "Yerel rdc mcp'de ve CLI'da",
-          "noRediaccCharge": "Kullanımı için Rediacc ücret almaz",
           "checkpointFreeLicense": "Her biri bir Ücretsiz Lisans kullanır (makine başına {{perMachine}})",
           "checkpointSetup": "Dahil; her biri bir sunucu kurulumu kullanır"
         },
