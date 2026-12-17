@@ -19,7 +19,10 @@ export interface PqEncapsulatedKey {
 type SharedKeyAlgorithm = AlgorithmIdentifier | HmacImportParams | AesKeyAlgorithm;
 
 export interface PqSubtleCrypto extends SubtleCrypto {
-  encapsulateBits(algorithm: AlgorithmIdentifier, encapsulationKey: CryptoKey): Promise<PqEncapsulatedBits>;
+  encapsulateBits(
+    algorithm: AlgorithmIdentifier,
+    encapsulationKey: CryptoKey
+  ): Promise<PqEncapsulatedBits>;
   decapsulateBits(
     algorithm: AlgorithmIdentifier,
     decapsulationKey: CryptoKey,

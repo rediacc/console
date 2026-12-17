@@ -4,7 +4,13 @@ import { pqSubtle, supportsPq } from '../pq-subtle.js';
 describe('pq-subtle shim', () => {
   it('types the ML-KEM methods on the runtime SubtleCrypto', () => {
     const subtle = pqSubtle();
-    for (const name of ['encapsulateBits', 'decapsulateBits', 'encapsulateKey', 'decapsulateKey', 'getPublicKey']) {
+    for (const name of [
+      'encapsulateBits',
+      'decapsulateBits',
+      'encapsulateKey',
+      'decapsulateKey',
+      'getPublicKey',
+    ]) {
       expect(name in subtle).toBe(true);
     }
   });
