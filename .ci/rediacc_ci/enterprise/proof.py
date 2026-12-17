@@ -455,7 +455,7 @@ def asked_proof_refusal(asked: str) -> str:
 
 
 def asked_refusal(signer: str, asked: str) -> str:
-    """Why the operator answer `asked` cannot admit stopping the protected signer `signer`, or "" when it can: `signer` must be a bench signer (`signer-bench-*`), `asked` well formed (`asked_shape_refusal`) and its minute proven an operator answer in this session's transcript (`asked_proof_refusal`); a production signer is never stopped, whatever the answer. It lifts only a declared-subscription refusal: the lab keeps an empty or unreadable declaration's refusal (`deploy_signer.stop_refusal`)."""
+    """Why the operator answer `asked` cannot admit stopping the protected signer `signer`, or "" when it can: `signer` must be a bench signer (`signer-bench-*`), `asked` well formed (`asked_shape_refusal`) and its minute either a standing ruling for that signer recorded in the bench-production declaration (`bench_production.standing_ruling`) or proven an operator answer in this session's transcript (`asked_proof_refusal`); an unreadable declaration refuses; a production signer is never stopped, whatever the answer. It lifts only a declared-subscription refusal: the lab keeps an empty or unreadable declaration's refusal (`deploy_signer.stop_refusal`)."""
     if not signer.startswith(BENCH_SIGNER_PREFIX):
         return f"the override admits only a bench signer ({BENCH_SIGNER_PREFIX}*), not {signer}"
     shape = asked_shape_refusal(asked)
