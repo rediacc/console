@@ -159,6 +159,12 @@ FLOOR_TIMEOUT = 3600
 FLOOR_DEADLINE = FLOOR_TIMEOUT - 60
 # How many leases' floors of one batch run at the same time (`floor_reds`). Each floor is its own `lease_weight --heavy` scope (MemoryMax 40% of RAM, no queueing lock) and, with verify-changed's bounded pytest, about four xdist workers; the grant divided by four floors at once fill the heavy core pool without leaving the pane's own work starved, where one at a time made a batch of seven leases wait over an hour on floors alone (batch 1407, 17:03-17:45Z on 2026-12-11).
 FLOOR_WORKERS = max(1, core_lease.granted_cores() // 4)
+# The xdist workers of one queued floor: the grant shared by the floors that run at once, never under the four a writer's own run gets (operator ruling 2026-12-17, "Uncap in queue, defer huge ones").
+FLOOR_PYTEST_WORKERS = max(4, core_lease.granted_cores() // max(1, FLOOR_WORKERS))
+# The record `verify-changed.ts --queue-floor` writes in the lease's git dir (its `DEFERRAL_FILE`): the test files the floor left to the batch gate, past its 200-file threshold or under a FULL verdict of the CI selector.
+DEFERRAL_FILE = "floor-deferred.json"
+# The deferrals of queued leases that no green batch gate (`npm run ci:quick`, which runs FULL) has covered yet, one row per lease, in the queue's log dir.
+DEFERRALS_PENDING = "floor-deferred.pending.json"
 CANARY_TIMEOUT = 1800
 FLOOR_TAIL = 600
 USAGE = "land --queue <lease id>... --me <prefix> [--keep] [--repair <area>|all] [--then proof-cycle[:vm,bench,hostinger] [--task <id>]] | land --queue --recheck <area>|all | land --queue --status"
@@ -1074,6 +1080,10 @@ def default_floor(tree):
             # The floor's own deadline, inside the subprocess bound: without it verify-changed applies its 600 s default and a 7 to 12 minute floor ends rc=124 (2026-12-15: leases 1536, 1702 and 1713 deferred on that alone).
             "--timeout",
             str(FLOOR_DEADLINE),
+            # The queue's floor lifts the writer's 60-file pytest cap: past 200 files (or under a FULL verdict) it runs the nearest 200 and defers the rest to the batch gate in DEFERRAL_FILE, with the grant's share of xdist workers.
+            "--queue-floor",
+            "--pytest-workers",
+            str(FLOOR_PYTEST_WORKERS),
         ],
         cwd=str(tree),
         capture_output=True,
@@ -1082,6 +1092,90 @@ def default_floor(tree):
         check=False,
     )
     return proc_.returncode, proc_.stdout + proc_.stderr
+
+
+def lease_deferral(tree):
+    """The deferral record `verify-changed.ts --queue-floor` wrote in the git dir of the lease tree `tree` (DEFERRAL_FILE), when it names the tree's HEAD; None when none is written, it cannot be read, or it names another commit (a stale run's)."""
+    out = git_bounded.run(
+        ["git", "-C", str(tree), "rev-parse", "--absolute-git-dir", "HEAD"],
+        capture_output=True,
+        text=True,
+    )
+    parts = out.stdout.split() if out.returncode == 0 else []
+    if len(parts) != 2:
+        return None
+    try:
+        doc = json.loads((pathlib.Path(parts[0]) / DEFERRAL_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(doc, dict) or not isinstance(doc.get("files"), list):
+        return None
+    return doc if doc.get("sha") == parts[1] else None
+
+
+def _deferrals_path(common):
+    return _log_dir(common) / DEFERRALS_PENDING
+
+
+def pending_deferrals(common):
+    """`{lease id: row}` of the deferrals no green batch gate has covered (DEFERRALS_PENDING); each row carries `n`, `sha`, `count`, `ci_full` and `landed`. Empty when none is written or it cannot be read."""
+    try:
+        doc = json.loads(_deferrals_path(common).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    rows = doc.get("leases") if isinstance(doc, dict) else None
+    return {k: v for k, v in rows.items() if isinstance(v, dict)} if isinstance(rows, dict) else {}
+
+
+def _write_deferrals(common, rows):
+    path = _deferrals_path(common)
+    if not rows:
+        path.unlink(missing_ok=True)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    scratch = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
+    scratch.write_text(json.dumps({"leases": rows}, indent=2, sort_keys=True), encoding="utf-8")
+    os.replace(scratch, path)
+
+
+def deferral_summary(rows):
+    """One phrase naming the deferred test files of `rows` and their leases, or "" for none."""
+    if not rows:
+        return ""
+    total = sum(int(r.get("count") or 0) for r in rows.values())
+    return "%d deferred test file(s) of lease(s) %s" % (total, " ".join(sorted(rows)))
+
+
+def settle_deferrals(common, landed, dropped):
+    """After a batch: the rows of `landed` leases are marked landed (the batch gate now owes them), the rows of `dropped` leases (deferred by the batch, their floor runs again when queued) are removed. Called holding the queue lock; returns the landed rows still uncovered."""
+    rows = pending_deferrals(common)
+    for lease_id in dropped:
+        rows.pop(lease_id, None)
+    for lease_id in landed:
+        if lease_id in rows:
+            rows[lease_id]["landed"] = True
+    _write_deferrals(common, rows)
+    return {k: v for k, v in rows.items() if v.get("landed")}
+
+
+def close_deferrals(common, leases, gate_rc):
+    """Close the deferrals of `leases` once the batch gate ran green over them: `gate_rc` is the exit code of the `npm run ci:quick` run with a receipt the push guard admits, or None when no gate ran. Returns `(closed rows, "")`, or `({}, why)` with every row kept when the gate did not run or was red: a deferral is green only through the gate that covers it."""
+    with _flock(pathlib.Path(common) / QUEUE_LOCK):
+        rows = pending_deferrals(common)
+        mine = {k: rows[k] for k in leases if k in rows}
+        if not mine:
+            return {}, ""
+        if gate_rc is None:
+            return {}, "the batch gate did not run, so %s stay uncovered" % deferral_summary(mine)
+        if gate_rc != 0:
+            return {}, "the batch gate exited %d, so %s stay uncovered" % (
+                gate_rc,
+                deferral_summary(mine),
+            )
+        for k in mine:
+            rows.pop(k, None)
+        _write_deferrals(common, rows)
+        return mine, ""
 
 
 def default_canary(entry):
@@ -1245,12 +1339,16 @@ def default_reseed(root, lease_id):
     return lease_slim.ensure_seeded(main, lease_id)
 
 
-def floor_reds(common, n, entry, run_floor, path, run_tip=None, run_reseed=None):
+def floor_reds(
+    common, n, entry, run_floor, path, run_tip=None, run_reseed=None, read_deferral=None
+):
     """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why.
     The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. Before its floor, each lease's dependencies are re-seeded when they need it (`run_reseed`, default `default_reseed`, which returns `[]` for a lease that needs nothing): a slimmed lease, or one without its root `node_modules`, would otherwise fail the floor on missing modules alone (2026-12-15, after `gc --slim`). A re-seed that raises defers the lease with the seed's own error, not as a floor red, and its floor does not run; a re-seed that ran is named in the entry's log and on the drainer's log. A lease with no record or no tree has no floor here (the batch refuses it by name); a record that cannot be read (`lease_tree_bases` raises) is a floor red naming that error, and a red of that kind names no test id, so it defers without a tip compare."""
     run_tip = default_tip_floor if run_tip is None else run_tip
     run_reseed = default_reseed if run_reseed is None else run_reseed
+    read_deferral = lease_deferral if read_deferral is None else read_deferral
     reds, known_lines, trees, unread, notes = {}, [], [], {}, []
+    deferrals = {}
     for lease_id in entry["ids"]:
         try:
             found = lease_tree_bases(common, lease_id)
@@ -1306,6 +1404,17 @@ def floor_reds(common, n, entry, run_floor, path, run_tip=None, run_reseed=None)
         (i, unread.get(i) or ran[i]) for i in entry["ids"] if i in unread or i in ran
     ):
         if rc == 0:
+            # A green queue floor may have left test files to the batch gate (`--queue-floor`, past 200 files or under a FULL verdict); the batch log names them and the pending ledger holds them until a green `npm run ci:quick` covers them.
+            tree = dict(trees).get(lease_id)
+            doc = read_deferral(tree) if tree is not None else None
+            if doc:
+                deferrals[lease_id] = {
+                    "n": n,
+                    "sha": str(doc.get("sha") or ""),
+                    "count": len(doc.get("files") or ()),
+                    "ci_full": bool(doc.get("ciFull")),
+                    "landed": False,
+                }
             continue
         vacuous = floor_vacuous(rc, out)
         if vacuous is not None:
@@ -1330,6 +1439,8 @@ def floor_reds(common, n, entry, run_floor, path, run_tip=None, run_reseed=None)
             else "no author agent is recorded",
         )
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
+        if deferrals:
+            _write_deferrals(common, {**pending_deferrals(common), **deferrals})
         for lease_id, why in reds.items():
             _append(
                 common,
@@ -1347,6 +1458,18 @@ def floor_reds(common, n, entry, run_floor, path, run_tip=None, run_reseed=None)
     with open(path, "a", encoding="utf-8") as out:
         out.writelines(notes)
         out.writelines(known_lines)
+        for lease_id, row in deferrals.items():
+            line = (
+                "floor-deferred: lease %s: %d test file(s) deferred to the batch gate (npm run ci:quick runs FULL)%s at %s"
+                % (
+                    lease_id,
+                    row["count"],
+                    ", the CI selector called the change FULL" if row["ci_full"] else "",
+                    row["sha"][:12],
+                )
+            )
+            out.write(line + "\n")
+            _drainer_log(common, "entry %d %s" % (n, line))
         for lease_id, why in reds.items():
             out.write("floor-red: lease %s %s\n" % (lease_id, why))
     return reds
@@ -2712,19 +2835,35 @@ def _ci_push_job(common, job, steps):
         _drainer_log(common, "%s (entry %d): %s" % (CI_PUSH, job["n"], text))
 
     say("green marker %s with nothing open: npm run ci:quick in %s" % (job["marker"][:12], root))
+    owed = list(job.get("deferrals") or ())
+    if owed:
+        say("this run is the batch gate for %s" % deferral_summary(pending_deferrals(common)))
+
+    def settle(gate_rc):
+        if not owed:
+            return
+        closed, why = close_deferrals(common, owed, gate_rc)
+        say(why or "the batch gate covered %s" % deferral_summary(closed))
+
+    gate_rc = None
     try:
         rc = steps.run_ci(job, path)
+        gate_rc = rc
         if rc != 0:
+            settle(rc)
             say("ci:quick exited %d, so nothing is pushed" % rc)
             return
         sha, tree = steps.head_commit(root)
         refusal = steps.receipt_refusal(root, tree)
         if refusal:
+            # An exit 0 without a receipt the push guard admits is no green gate either.
+            settle(1)
             say(
                 "no whole green receipt for HEAD^{tree} %s (%s), so nothing is pushed"
                 % (tree[:12], refusal)
             )
             return
+        settle(0)
         branch = steps.branch(root)
         if not branch or branch == MAIN_BRANCH:
             say("the checkout is on %s, so nothing is pushed" % (branch or "no branch"))
@@ -2736,6 +2875,8 @@ def _ci_push_job(common, job, steps):
         rc = steps.push(root, branch, sha, path)
         say("git push origin %s:refs/heads/%s rc=%d" % (sha[:12], branch, rc))
     except (OSError, subprocess.SubprocessError, RuntimeError, ImportError) as exc:
+        if gate_rc is None:
+            settle(None)
         say("the step could not run (%s: %s), so nothing is pushed" % (type(exc).__name__, exc))
 
 
@@ -2758,7 +2899,12 @@ def _dispatch_ci_push(common, n, entry, steps):
     """After batch `n`: when the green marker holds nothing open and its sha was not run before, write it to the `ci-quick-push` pending slot (a pending run of an older marker is superseded) and start a worker; returns the thread or None. Either way one drainer log line says whether the push step started and, when not, why (item #5fdb441a: 3,951 commits sat unpushed with no line naming what held the run); the line observes and the rule is unchanged."""
     marker, why = green_marker_state(common)
     if not marker:
-        _drainer_log(common, "push step after batch %d: not started: %s" % (n, why))
+        owed = {k: v for k, v in pending_deferrals(common).items() if v.get("landed")}
+        _drainer_log(
+            common,
+            "push step after batch %d: not started: %s%s"
+            % (n, why, "; %s stay uncovered" % deferral_summary(owed) if owed else ""),
+        )
         return None
     last_path = _log_dir(common) / ("%s.last.json" % CI_PUSH)
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
@@ -2787,6 +2933,8 @@ def _dispatch_ci_push(common, n, entry, steps):
             "root": entry["root"],
             "me": entry["me"],
             "env": list(entry.get("env") or ()),
+            # The landed leases whose floors deferred test files: this run is the batch gate that covers them.
+            "deferrals": sorted(k for k, v in pending_deferrals(common).items() if v.get("landed")),
         }
         _pending_path(common, CI_PUSH).write_text(json.dumps(job), encoding="utf-8")
         last_path.write_text(json.dumps({"marker": marker, "n": n}), encoding="utf-8")
@@ -3041,6 +3189,11 @@ def drain(
             last = thens[-1] if thens else None
             with _flock(common / QUEUE_LOCK):
                 deferred = _record_outcome(common, n, batch_entry["ids"], rc, path)
+                owed = settle_deferrals(
+                    common,
+                    [i for i in batch_entry["ids"] if i not in deferred],
+                    [*deferred, *reds],
+                )
                 for e in group:
                     _append(common, {"event": "batch", "n": e["n"], "rc": rc, "at": _now()})
                 for e in group:
@@ -3074,6 +3227,17 @@ def drain(
             pushed = _dispatch_ci_push(common, n, batch_entry, ci_push)
             if pushed is not None:
                 workers.append(pushed)
+            if owed:
+                with open(path, "a", encoding="utf-8") as out:
+                    out.write(
+                        "floor-deferred: %s wait on the batch gate (npm run ci:quick); %s\n"
+                        % (
+                            deferral_summary(owed),
+                            "it started for this batch's green marker"
+                            if pushed is not None
+                            else "it did not start for this batch (the drainer log's push step line says why), so they stay uncovered",
+                        )
+                    )
     for worker in workers:
         worker.join()
     return 0
@@ -3083,8 +3247,14 @@ def status_lines(common):
     common = pathlib.Path(common)
     live = [e for e in fold(common).values() if e["state"] != "done"]
     deferred = deferred_leases(common)
+    owed = pending_deferrals(common)
+    owed_line = (
+        ["  floor-deferred: %s wait on the batch gate (npm run ci:quick)" % deferral_summary(owed)]
+        if owed
+        else []
+    )
     if not live and not deferred:
-        return ["land queue: empty"]
+        return ["land queue: empty", *owed_line]
     lines = [
         "land queue: %d open, %d deferred, drainer: %s"
         % (len(live), len(deferred), "running" if _drainer_alive(common) else "not running")
@@ -3092,6 +3262,7 @@ def status_lines(common):
     note = drainer_note(common)
     if note:
         lines.append("  drainer %s" % note)
+    lines.extend(owed_line)
     for e in live:
         then = " then %s" % e["then"] if e.get("then") else ""
         repairs = " repairs %s" % ",".join(e["repairs"]) if e.get("repairs") else ""

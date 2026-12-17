@@ -546,3 +546,37 @@ def test_a_red_first_at_rc_zero_is_not_a_seen_red() -> None:
     assert P.parse_floor(body)["red_first"] == "passed"
     assert any("never red" in m for m in P.floor_missing(body))
     assert [r.state for r in P.parse_tick(body)] == ["partial"]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "FLOOR verify-changed rc=0 verify: OK (bounded: 30 files left to the landing floor)",
+        "FLOOR verify-changed rc=0 (verify: OK (bounded: 30 files left to the landing floor))",
+        "FLOOR verify-changed rc=0 -- verify: OK, 372 deferred to the batch gate",
+        "FLOOR verify-changed rc=0 verify: OK, 372 deferred to the batch gate",
+        "FLOOR verify-changed rc=0 verify: OK",
+    ],
+)
+def test_a_floor_line_quoting_the_bounded_or_deferred_closing_reads_green(line) -> None:
+    """Operator ruling 2026-12-17 ("Uncap in queue, defer huge ones"): both new closing lines are rc 0 and green."""
+    body = line + "\n" + _RED + _TICK_DONE
+    assert P.parse_floor(body)["floor_rc"] == 0
+    assert P.floor_verdict(body)[1] is False
+    assert P.floor_missing(body) == []
+    assert [r.state for r in P.parse_tick(body)] == ["done"]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "FLOOR verify-changed rc=0 verify: PARTIAL (1 step(s) ran a bounded part of their selection, the rest SKIPPED past the cap; name the unit's own acceptance check)",
+        "FLOOR verify-changed rc=0 verify: NOTHING RAN (all 1 step(s) skipped); name the unit's own acceptance check",
+        "FLOOR verify-changed rc=0 verify: FAILED (1 step(s))",
+    ],
+)
+def test_control_a_floor_line_quoting_a_red_closing_is_not_green(line) -> None:
+    body = line + "\n" + _RED + _TICK_DONE
+    assert P.floor_verdict(body)[1] is True
+    assert any("red closing line" in m for m in P.floor_missing(body))
+    assert [r.state for r in P.parse_tick(body)] == ["partial"]

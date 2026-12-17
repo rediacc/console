@@ -1,11 +1,11 @@
 #!/usr/bin/env tsx
 /**
- * `npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run]`, or `--list-unmapped [--verbose]`: the one verify command for a unit of work.
+ * `npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--queue-floor [--pytest-workers <n>]] [--dry-run]`, or `--list-unmapped [--verbose]`: the one verify command for a unit of work.
  *
  * WHY (agent/plans/PLAN-drain-throughput.md DT6, Design B). A writer used to assemble its own checks from three selectors and a typecheck, one command per step and several turns per unit. This maps the changed files to the six step kinds and runs them in lanes, one lane per kind, all lanes side by side and each lane's steps one after another (`runLanes`), one output block and one summary line per step, one exit code. Run one after another, a pytest selection that took the whole 1500 s bound left the hook scripts, typechecks and gates NOT FINISHED and never started (#99bb9b17, four leases on 2026-12-13).
  *
  *   1. vitest: a changed `.ts`/`.tsx` file under a vitest package runs its sibling test (`__tests__/<name>.test.ts` or `<name>.test.ts`); a changed test runs itself; a file with no sibling falls back to `vitest related`.
- *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step runs a bounded selection (own tests, then direct importers, then one-hop importers, the cap's worth) and reports how many it SKIPPED (the run then closes PARTIAL with rc 1, never green), and an empty selection fails with rc 1. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
+ *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step runs a bounded selection (own tests, then direct importers, then one-hop importers, the cap's worth) and reports how many it SKIPPED; the run then closes `verify: OK (bounded: N files left to the landing floor)` with rc 0, since the land queue's own floor runs the rest. Under `--queue-floor` (the land queue's floor, operator ruling 2026-12-17 "Uncap in queue, defer huge ones") the cap is QUEUE_DEFER_THRESHOLD: a selection above it, or one the CI selector calls FULL, runs the nearest tiers up to it, writes the rest to DEFERRAL_FILE in the tree's git dir, and closes `verify: OK, N deferred to the batch gate` with rc 0; the batch's `npm run ci:quick` runs FULL and covers them. An empty bounded selection for a mapped file (NOTHING SELECTED) still fails with rc 1. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
  *      The tests named after a changed module run too (`ownTests`: `test_<stem>.py`, `test_<stem>_*.py`, `test-<stem>` then `.`, `_` or `-`, and `test_<pkg>_<stem>.py`, `test_<pkg>_<stem>_*.py` for `.ci/rediacc_ci/<pkg>/<stem>.py`), since a test may reach its module only through a subprocess or a path the map cannot read.
  *   2b. hook scripts: the colocated `test-*.py` control scripts under `.claude/hooks/` and `.claude/rediacc_hooks/` (outside its `tests/` pytest root) are run as subprocesses by test_hooks_delegates.py and check:ci-guard-mutations, never imported, so the pytest-impact map never lists them and a hook-only change once planned a pytest step that selected nothing (NOTHING RAN, lease d778be9d-1536). A changed script runs itself; a changed hook module runs its `test-<stem>.py`, the scripts that import it, and the scripts that name it; a module none of them reaches runs its directory's first scripts (`hookScriptsFor`). Each runs once under the toolchain python with a private TMPDIR, as test_hooks_delegates.py runs it, several at a time (the xdist worker count), as that test and check:ci-guard-mutations run them.
  *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in the checkout's typecheck cache directory (typecheck-cache-dir.ts). A package-less file touches no project. In a project that is ESM under NodeNext (`type: module`), a relative import without its `.js` is a TS2835 here.
@@ -743,6 +743,12 @@ interface Result {
   /** The files the step had to run, and the ones it did run; a required file not in `ran` fails the floor. A cap-skip is a declared bound (counted in `note`), never in `required`. */
   required?: readonly string[];
   ran?: readonly string[];
+  /** Test files a bounded writer's run left to the landing floor (the cap's leftovers and the dropped one-hop importers). */
+  bounded?: number;
+  /** Under `--queue-floor`: the test files left to the batch gate, written to DEFERRAL_FILE. */
+  deferred?: readonly string[];
+  /** Under `--queue-floor`: the CI selector called the change FULL, so the whole suite beyond the run is deferred. */
+  ciFull?: boolean;
 }
 
 /**
@@ -814,6 +820,13 @@ export function summarize(
       rc: 1,
     };
   if (bad > 0) return { line: `verify: FAILED (${bad} step(s))`, rc: 1 };
+  // Deferred and bounded selections close green (operator ruling 2026-12-17): the queue's floor leaves the rest to the batch gate, a writer's run leaves it to the queue's floor. Both read rc 0, so `land_queue` and `wl_planbox.parse_floor` take them as green.
+  const extra = results as readonly Pick<Result, 'deferred' | 'bounded'>[];
+  const deferredN = extra.reduce((n, r) => n + (r.deferred?.length ?? 0), 0);
+  if (deferredN > 0) return { line: `verify: OK, ${deferredN} deferred to the batch gate`, rc: 0 };
+  const boundedN = extra.reduce((n, r) => n + (r.bounded ?? 0), 0);
+  if (boundedN > 0)
+    return { line: `verify: OK (bounded: ${boundedN} files left to the landing floor)`, rc: 0 };
   // A bounded selection ran part of its files, so its rc 0 is the part's: rc 1 here makes `land_queue`'s floor (it reads the exit code, then the `verify: rc=<n>` step lines, which this line is not) defer the lease, and `wl_planbox.parse_floor` read the writer's floor as missing, until the unit's own acceptance check runs.
   const partial = results.filter((r) => r.partial).length;
   if (partial > 0)
@@ -841,6 +854,33 @@ export const DEFAULT_TIMEOUT_S = 600;
 
 /** Above this many selected test files the one-hop importers are dropped; above it again the pytest step runs this many and reports the rest as SKIPPED. Measured 2026-12-11: hook tests run about 25 s each serially, so 60 files at 4 workers is about 6 minutes. */
 export const PYTEST_CAP = 60;
+
+/** The land queue's floor (`--queue-floor`) lifts PYTEST_CAP to this many test files; past it, or when the CI selector says FULL, the nearest tiers run up to it and the rest is deferred to the batch gate (operator ruling 2026-12-17: "200 files, or a full-suite verdict"). */
+export const QUEUE_DEFER_THRESHOLD = 200;
+
+/** The deferral record a `--queue-floor` run writes in the tree's git dir (`git rev-parse --absolute-git-dir`); `land_queue.DEFERRAL_FILE` reads it. */
+export const DEFERRAL_FILE = 'floor-deferred.json';
+
+/** What a `--queue-floor` run left to the batch gate: the lease id (the git dir's name), the HEAD it ran at, and the test files it did not run. */
+export interface DeferralRecord {
+  lease: string;
+  sha: string;
+  files: readonly string[];
+  ciFull: boolean;
+  at: string;
+}
+
+/** Writes RECORD to DEFERRAL_FILE in GIT_DIR; returns its path. */
+export function writeDeferral(gitDir: string, record: DeferralRecord): string {
+  const file = path.join(gitDir, DEFERRAL_FILE);
+  fs.writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
+  return file;
+}
+
+/** Removes a stale DEFERRAL_FILE from GIT_DIR, so a queue floor that defers nothing never leaves an older run's record for the land queue to read. */
+export function clearDeferral(gitDir: string): void {
+  fs.rmSync(path.join(gitDir, DEFERRAL_FILE), { force: true });
+}
 
 /** The least share of the bound a step is held back for, per step still to run after the current one in its lane. */
 export const MIN_STEP_S = 60;
@@ -1242,6 +1282,8 @@ export type Narrow =
       level: string;
       /** Test files the bounded selection left out; zero for a full level. */
       skipped?: number;
+      /** Every reached test file the selection did not take: the one-hop importers a direct-only level drops and the bounded level's leftovers. */
+      left?: string[];
     }
   | { kind: 'too-broad'; count: number; file: string; own: string[] }
   | { kind: 'none' };
@@ -1296,7 +1338,7 @@ export function narrowPytest(
     }
     perFile.set(file, reached.size);
   }
-  const pick = (m: Map<string, string>, level: string): Narrow => {
+  const pick = (m: Map<string, string>, level: string): Extract<Narrow, { kind: 'files' }> => {
     const files = [...m.keys()].sort((a, b) => a.localeCompare(b));
     return { kind: 'files', files, why: Object.fromEntries(m), level };
   };
@@ -1304,7 +1346,10 @@ export function narrowPytest(
   if (both.size === 0) return { kind: 'none' };
   if (both.size <= cap) return pick(both, 'importers and their importers');
   if (direct.size > 0 && direct.size <= cap)
-    return pick(direct, 'direct importers only (one-hop level above the cap)');
+    return {
+      ...pick(direct, 'direct importers only (one-hop level above the cap)'),
+      left: [...hop.keys()].filter((t) => !direct.has(t)).sort((a, b) => a.localeCompare(b)),
+    };
   const [file, count] = [...perFile].sort((a, b) => b[1] - a[1])[0] ?? ['', both.size];
   const stem = path.posix.basename(file).replace(/\.py$/, '');
   const own = ownTests(file, tests);
@@ -1328,6 +1373,7 @@ export function narrowPytest(
     why,
     level: `bounded to ${files.length} of ${candidates.length} own tests, direct importers and one-hop importers of ${file}`,
     skipped: candidates.length - files.length,
+    left: candidates.slice(cap),
   };
 }
 
@@ -1441,18 +1487,27 @@ export interface PytestIo {
   run: BoundedRun;
   /** Reads the junit XML pytest wrote; undefined when none exists. */
   readText?: (file: string) => string | undefined;
-  /** The selection cap; PYTEST_CAP when absent. A test seam. */
+  /** The selection cap; PYTEST_CAP when absent (QUEUE_DEFER_THRESHOLD under `queueFloor`). A test seam. */
   cap?: number;
+  /** The land queue's floor (`--queue-floor`): the cap is QUEUE_DEFER_THRESHOLD and what is left over is deferred to the batch gate, not bounded. */
+  queueFloor?: boolean;
+}
+
+/** The options `--queue-floor` and `--pytest-workers` set for one run. */
+export interface FloorOpts {
+  queueFloor?: boolean;
+  workers?: number;
 }
 
 /** The pytest outside world of one checkout: the selector, its cache and the command all read `root`. */
-export function pytestIoFor(root: string): PytestIo {
+export function pytestIoFor(root: string, opts: FloorOpts = {}): PytestIo {
   return {
     select: (args, left) => spawnBounded('python3', args, root, left, { PYTHONPATH: '.ci' }),
     cacheDir: path.join(root, '.ci', 'cache', 'pytest-impact'),
     readJson: (file) => readJson<unknown>(file),
-    command: (files) => pytestCommand(files, root),
+    command: (files) => pytestCommand(files, root, fs.existsSync, opts.workers ?? pytestWorkers()),
     run: runBounded,
+    queueFloor: opts.queueFloor,
   };
 }
 
@@ -1507,7 +1562,8 @@ export async function runPytest(
       note: `the pytest-impact cache cannot be read: ${(err as Error).message}`,
     };
   }
-  const cap = io.cap ?? PYTEST_CAP;
+  const queue = io.queueFloor === true;
+  const cap = io.cap ?? (queue ? QUEUE_DEFER_THRESHOLD : PYTEST_CAP);
   const narrow = narrowPytest(changed, tests, facts, cap);
   if (narrow.kind === 'none')
     return {
@@ -1546,14 +1602,34 @@ export async function runPytest(
   } finally {
     fs.rmSync(junitDir, { recursive: true, force: true });
   }
+  const leftOver = narrow.left ?? [];
+  if (queue) {
+    // The queue's floor: what the selection left, and under a FULL verdict every other test file, is the batch gate's (`npm run ci:quick` runs FULL).
+    const full = ci.pytestScope === 'full';
+    const taken = new Set(narrow.files);
+    const deferred = full
+      ? tests.filter((t) => !taken.has(t)).sort((a, b) => a.localeCompare(b))
+      : leftOver;
+    return {
+      rc: r.rc,
+      notFinished: r.timedOut,
+      required: narrow.files,
+      ran,
+      deferred,
+      ciFull: full,
+      output: `${picked}${r.output ?? ''}`,
+      note: `${narrow.files.length} file(s), ${narrow.level}${deferred.length ? `; DEFERRED ${deferred.length} test file(s) to the batch gate${full ? ' (CI selector FULL)' : ` past ${cap}`}` : ''}; ${ciNote}`,
+    };
+  }
   return {
     rc: r.rc,
     notFinished: r.timedOut,
     partial: (narrow.skipped ?? 0) > 0,
+    bounded: leftOver.length,
     required: narrow.files,
     ran,
     output: `${picked}${r.output ?? ''}`,
-    note: `${narrow.files.length} file(s), ${narrow.level}${narrow.skipped ? `; SKIPPED ${narrow.skipped} test file(s) past the cap ${cap}` : ''}; ${ciNote}`,
+    note: `${narrow.files.length} file(s), ${narrow.level}${narrow.skipped ? `; SKIPPED ${narrow.skipped} test file(s) past the cap ${cap}` : ''}${leftOver.length ? `; ${leftOver.length} test file(s) left to the landing floor` : ''}; ${ciNote}`,
   };
 }
 
@@ -1634,7 +1710,8 @@ async function execute(
   root: string,
   changed: readonly string[],
   deadline: number,
-  base?: string
+  base?: string,
+  opts: FloorOpts = {}
 ): Promise<Omit<Result, 'label' | 'ms'>> {
   if (Date.now() >= deadline)
     return {
@@ -1642,7 +1719,8 @@ async function execute(
       notFinished: true,
       note: 'not started: bound reached',
     };
-  if (step.kind === 'pytest') return runPytest(changed, deadline, base, undefined, root);
+  if (step.kind === 'pytest')
+    return runPytest(changed, deadline, base, pytestIoFor(root, opts), root);
   if (step.kind === 'script') return runHookScripts(step.scripts, deadline, root);
   if (step.kind === 'tsx') return runTsxTests(step.tests, deadline, undefined, root);
   if (step.kind === 'ruff') return runRuff(step.files, deadline, root);
@@ -1851,7 +1929,7 @@ async function listUnmapped(
 export async function main(argv: string[], root: string = REPO_ROOT): Promise<number> {
   if (!argv.includes('--changed') && !argv.includes('--list-unmapped')) {
     process.stderr.write(
-      'usage: npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run] | --list-unmapped [--verbose]\n'
+      'usage: npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--queue-floor [--pytest-workers <n>]] [--dry-run] | --list-unmapped [--verbose]\n'
     );
     return 2;
   }
@@ -1867,6 +1945,14 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
     process.stderr.write('--timeout needs a whole number of seconds above 0\n');
     return 2;
   }
+  const queueFloor = argv.includes('--queue-floor');
+  const wi = argv.indexOf('--pytest-workers');
+  const workers = wi >= 0 ? Number(argv[wi + 1]) : undefined;
+  if (workers !== undefined && (!Number.isInteger(workers) || workers <= 0)) {
+    process.stderr.write('--pytest-workers needs a whole number above 0\n');
+    return 2;
+  }
+  const opts: FloorOpts = { queueFloor, workers };
   const lockPath = path.join(root, 'scripts/ci-runner/gates.lock.json');
   const existsRel = (p: string): boolean => fs.existsSync(path.join(root, p));
   if (argv.includes('--list-unmapped'))
@@ -1911,13 +1997,26 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
   }
   try {
     const deadline = Date.now() + boundS * 1000;
+    if (queueFloor) clearDeferral(gitDir);
     const lanes = new Set(steps.map(laneOf)).size;
     process.stdout.write(`verify: ${steps.length} step(s) in ${lanes} lane(s), side by side\n`);
     const ran = await runLanes(
       steps,
       (step, after) =>
-        execute(step, root, changed, stepDeadline(Date.now(), deadline, after), base),
+        execute(step, root, changed, stepDeadline(Date.now(), deadline, after), base, opts),
       (step, r) => {
+        if (queueFloor && r.rc === 0 && !r.notFinished && r.deferred?.length) {
+          const file = writeDeferral(gitDir, {
+            lease: path.basename(gitDir),
+            sha: gitIn(root, ['rev-parse', 'HEAD']).trim(),
+            files: r.deferred,
+            ciFull: r.ciFull === true,
+            at: new Date().toISOString(),
+          });
+          process.stdout.write(
+            `verify: ${r.deferred.length} test file(s) deferred to the batch gate, recorded in ${file}\n`
+          );
+        }
         const out = r.output ?? '';
         process.stdout.write(
           `--- ${step.label.slice(0, 160)} (+${(r.startMs / 1000).toFixed(1)}s..+${(r.endMs / 1000).toFixed(1)}s rc=${r.rc})\n${out}${out && !out.endsWith('\n') ? '\n' : ''}`

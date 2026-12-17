@@ -35,6 +35,7 @@ import {
   pytestIoFor,
   pytestRanFiles,
   pytestReach,
+  QUEUE_DEFER_THRESHOLD,
   readVitestRan,
   releaseLock,
   resolveBase,
@@ -63,6 +64,7 @@ import {
   vitestRanFiles,
   wrapperGateReaders,
   wrapperModules,
+  writeDeferral,
 } from '../verify-changed';
 
 /** The repository root, from this file's own path, never the launch directory (review a0b74b14.2). */
@@ -272,6 +274,29 @@ check(
   check(
     'summary: a failed step still outranks a partial one',
     summarize([{ rc: 1 }, { rc: 0, partial: true }]).line === 'verify: FAILED (1 step(s))'
+  );
+}
+{
+  // Operator ruling 2026-12-17 ("Uncap in queue, defer huge ones"): a writer's bounded run and a queue floor's deferral both close green, and neither closing line has the step-line shape land_queue parses.
+  type Rows = Parameters<typeof summarize>[0];
+  const bounded = summarize([{ rc: 0 }, { rc: 0, partial: true, bounded: 30 }] as Rows);
+  check(
+    'summary: a bounded writer run closes OK (bounded: N files left to the landing floor) rc 0',
+    bounded.line === 'verify: OK (bounded: 30 files left to the landing floor)' && bounded.rc === 0
+  );
+  const deferred = summarize([{ rc: 0 }, { rc: 0, deferred: ['a.py', 'b.py'] }] as Rows);
+  check(
+    'summary: a queue floor with deferred files closes OK, N deferred to the batch gate rc 0',
+    deferred.line === 'verify: OK, 2 deferred to the batch gate' && deferred.rc === 0
+  );
+  check(
+    'summary: the bounded and deferred lines are no step lines',
+    !/^verify: rc=-?\d+ /.test(bounded.line) && !/^verify: rc=-?\d+ /.test(deferred.line)
+  );
+  check(
+    'summary: a failed step outranks a bounded or deferred one',
+    summarize([{ rc: 1 }, { rc: 0, partial: true, bounded: 5 }] as Rows).rc === 1 &&
+      summarize([{ rc: 1 }, { rc: 0, deferred: ['a.py'] }] as Rows).rc === 1
   );
 }
 check(
@@ -731,6 +756,107 @@ check(
       'runPytest: a failing named-after subset keeps its rc 1',
       hubBad.rc === 1 && !hubBad.skipped
     );
+    // Operator ruling 2026-12-17: the queue floor lifts the cap to QUEUE_DEFER_THRESHOLD and defers past it (or under a FULL verdict); a writer's bounded run closes rc 0.
+    const directIo = (n: number, over: Partial<PytestIo> = {}, extra: string[] = []) => {
+      const ts_ = Array.from(
+        { length: n },
+        (_, i) => `tests/test_q_${String(i).padStart(4, '0')}.py`
+      );
+      return mkIo({
+        readJson: (file) =>
+          file.endsWith('map.json')
+            ? { tests: Object.fromEntries([...ts_, ...extra].map((t) => [t, {}])) }
+            : {
+                entries: Object.fromEntries([
+                  ...ts_.map((t) => [t, { imports: [C], literals: [] }]),
+                  ...extra.map((t) => [t, { imports: [], literals: [] }]),
+                ]),
+              },
+        ...over,
+      });
+    };
+    ranWith.length = 0;
+    const q133 = await runPytest([C], soon(), 'HEAD', directIo(133, { queueFloor: true }));
+    const q133Sum = summarize([{ ...q133 }]);
+    check(
+      'queue floor: 133 selected test files all run, nothing deferred, OK rc 0 (no PARTIAL)',
+      q133.rc === 0 &&
+        ranWith.length === 1 &&
+        ranWith[0]?.length === 1 + 133 + 3 &&
+        (q133.deferred ?? []).length === 0 &&
+        q133Sum.line === 'verify: OK' &&
+        q133Sum.rc === 0
+    );
+    ranWith.length = 0;
+    const q572 = await runPytest([C], soon(), 'HEAD', directIo(572, { queueFloor: true }));
+    const q572Sum = summarize([{ ...q572 }]);
+    check(
+      'queue floor: 572 selected test files run the nearest 200 and defer 372, OK rc 0',
+      QUEUE_DEFER_THRESHOLD === 200 &&
+        q572.rc === 0 &&
+        ranWith[0]?.length === 1 + 200 + 3 &&
+        (q572.deferred ?? []).length === 372 &&
+        q572.ciFull === false &&
+        q572Sum.line === 'verify: OK, 372 deferred to the batch gate' &&
+        q572Sum.rc === 0
+    );
+    ranWith.length = 0;
+    const others = Array.from({ length: 50 }, (_, i) => `tests/test_far_${i}.py`);
+    const qFull = await runPytest(
+      [C],
+      soon(),
+      'HEAD',
+      directIo(
+        133,
+        {
+          queueFloor: true,
+          select: () => ({
+            status: 0,
+            stdout: JSON.stringify({ pytestScope: 'full', reason: 'conftest', selected: 183 }),
+          }),
+        },
+        others
+      )
+    );
+    check(
+      'queue floor: a FULL verdict runs the narrow selection and defers every other test file to the batch gate',
+      qFull.rc === 0 &&
+        ranWith[0]?.length === 1 + 133 + 3 &&
+        qFull.ciFull === true &&
+        JSON.stringify(qFull.deferred) === JSON.stringify([...others].sort()) &&
+        summarize([{ ...qFull }]).line === 'verify: OK, 50 deferred to the batch gate'
+    );
+    ranWith.length = 0;
+    const w90 = await runPytest([C], soon(), 'HEAD', directIo(90));
+    const w90Sum = summarize([{ ...w90 }]);
+    check(
+      "writer run: a 90-file selection runs the cap's 60 and closes OK (bounded: 30 files left to the landing floor) rc 0",
+      w90.rc === 0 &&
+        ranWith[0]?.length === 1 + 60 + 3 &&
+        w90.bounded === 30 &&
+        w90Sum.line === 'verify: OK (bounded: 30 files left to the landing floor)' &&
+        w90Sum.rc === 0
+    );
+    const deferDir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-defer-'));
+    try {
+      const file = writeDeferral(deferDir, {
+        lease: 'agent-x',
+        sha: 'abc123',
+        files: ['tests/test_a.py'],
+        ciFull: false,
+        at: '2026-12-17T00:00:00Z',
+      });
+      const doc = JSON.parse(fs.readFileSync(file, 'utf8')) as { lease: string; files: string[] };
+      check(
+        'queue floor: the deferral record lands in the git dir as floor-deferred.json with the lease and files',
+        path.basename(file) === 'floor-deferred.json' &&
+          path.dirname(file) === deferDir &&
+          doc.lease === 'agent-x' &&
+          doc.files[0] === 'tests/test_a.py'
+      );
+    } finally {
+      fs.rmSync(deferDir, { recursive: true, force: true });
+    }
     const noBin = await runPytest([C], soon(), 'HEAD', mkIo({ command: () => undefined }));
     check(
       'runPytest: no repo pytest is rc 1 naming the bootstrap',

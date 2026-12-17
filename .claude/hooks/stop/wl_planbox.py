@@ -311,7 +311,15 @@ def _legacy(lines, body):
     return rows
 
 
-_FLOOR_RE = re.compile(r"^\s*FLOOR\s+verify-changed\s+rc=(\d+)\s*$", re.MULTILINE)
+# The FLOOR line, optionally followed by the run's closing line as verify-changed printed it (`FLOOR verify-changed rc=0 verify: OK (bounded: 30 files left to the landing floor)`, or the same in parentheses or after `--`): the bounded and deferred closings are green at rc 0 (operator ruling 2026-12-17, "Uncap in queue, defer huge ones").
+_FLOOR_RE = re.compile(
+    r"^\s*FLOOR\s+verify-changed\s+rc=(\d+)(?:\s*(?:--|[(\[:])?\s*(verify:[^\n]*?)[)\]]?)?\s*$",
+    re.MULTILINE,
+)
+# A closing line that never reads green, whatever rc the report claims beside it.
+_FLOOR_RED_VERDICT_RE = re.compile(
+    r"^verify: (?:FAILED|NOT FINISHED|NOTHING RAN|VACUOUS|REFUSED|PARTIAL \(\d+ step\(s\) ran a bounded part)"
+)
 _RED_FIRST_RE = re.compile(
     r"^\s*RED-FIRST\s+(?:(?P<none>none)\s+--\s+(?P<why>\S.*)|(?P<test>\S+)\s+rc=(?P<rc>\d+)\s+at\s+(?P<sha>[0-9a-f]{7,40}))\s*$",
     re.MULTILINE,
@@ -333,7 +341,7 @@ def _red_class(red):
 def parse_floor(body):
     """The verification-floor lines of one writer report (`.claude/commands/writers-now.md`, the report section).
 
-    Returns a dict: `floor_rc` (int or None), `red_first` (`"none"`, `"seen"`, `"passed"` for a RED-FIRST at rc=0, or None), `green` (bool), `context` (tokens as an int, or None) and `next_ok` (`"yes"`, `"no"` or None). A template line with a placeholder (`rc=<n>`) matches nothing, so the brief's own example never counts as evidence.
+    Returns a dict: `floor_rc` (int or None; a FLOOR line may quote the run's closing line after the rc, and `verify: OK`, `verify: OK (bounded: N files left to the landing floor)` and `verify: OK, N deferred to the batch gate` read as the green rc 0 they are, `floor_verdict`), `red_first` (`"none"`, `"seen"`, `"passed"` for a RED-FIRST at rc=0, or None), `green` (bool), `context` (tokens as an int, or None) and `next_ok` (`"yes"`, `"no"` or None). A template line with a placeholder (`rc=<n>`) matches nothing, so the brief's own example never counts as evidence.
     """
     text = body or ""
     floor = _FLOOR_RE.search(text)
@@ -349,6 +357,13 @@ def parse_floor(body):
     }
 
 
+def floor_verdict(body):
+    """`(closing line, red)`: the closing line a report's FLOOR line quotes after its rc (None when it quotes none), and whether that line is one that never reads green (FAILED, NOT FINISHED, NOTHING RAN, VACUOUS, REFUSED, the bounded PARTIAL of old). The bounded and deferred OK lines are green."""
+    floor = _FLOOR_RE.search(body or "")
+    verdict = floor.group(2) if floor else None
+    return verdict, bool(verdict and _FLOOR_RED_VERDICT_RE.match(verdict))
+
+
 def floor_missing(body):
     """The reasons a report's floor evidence is short, else []: FLOOR absent or not rc=0, RED-FIRST absent, a RED-FIRST at rc=0 (`passed`: the test was never red), or a seen RED-FIRST with no `GREEN rc=0 at <sha>`."""
     f = parse_floor(body)
@@ -357,6 +372,10 @@ def floor_missing(body):
         out.append("no `FLOOR verify-changed rc=<n>` line")
     elif f["floor_rc"] != 0:
         out.append("FLOOR verify-changed rc=%d" % f["floor_rc"])
+    elif floor_verdict(body)[1]:
+        out.append(
+            "FLOOR verify-changed rc=0 quotes a red closing line (%s)" % floor_verdict(body)[0]
+        )
     if f["red_first"] is None:
         out.append("no `RED-FIRST` line")
     elif f["red_first"] == "passed":
