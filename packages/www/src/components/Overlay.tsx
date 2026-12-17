@@ -38,6 +38,13 @@ interface OverlayProps {
   closeTrackLabel?: string;
   /** Called instead of onClose when the backdrop is clicked. */
   onBackdropClose?: () => void;
+  /**
+   * Open but stepped aside: hidden (backdrop and panel), no scroll lock, no focus trap, no Escape, focus back on
+   * the element that opened it, while the content stays mounted. For a video playing in picture-in-picture
+   * (utils/picture-in-picture.ts), whose <video> must stay in the DOM to keep playing. Turning it off again locks,
+   * traps and moves focus into the panel as an opening does.
+   */
+  suspended?: boolean;
   children: React.ReactNode;
 }
 
@@ -54,6 +61,53 @@ function trapTab(e: KeyboardEvent, panel: HTMLElement): void {
     e.preventDefault();
     first.focus();
   }
+}
+
+export interface EngageOptions {
+  panel: () => HTMLElement | null;
+  /** Where focus goes on engaging; falls back to the panel's first focusable element. */
+  initialFocus?: () => HTMLElement | null | undefined;
+  /** Escape. */
+  dismiss: () => void;
+  /** Where focus returns on disengaging (the element that opened the overlay). */
+  restoreFocus: () => HTMLElement | null;
+}
+
+/**
+ * What an open, unsuspended overlay holds on the page: the scroll lock, the focus move into the panel, Escape and
+ * the focus trap. Returns the release, which also returns focus to the opener. Engaged on opening and on leaving
+ * a suspension, released on closing and on entering one.
+ */
+export function engageOverlay({
+  panel,
+  initialFocus,
+  dismiss,
+  restoreFocus,
+}: EngageOptions): () => void {
+  const releaseScroll = lockScroll();
+
+  const raf = requestAnimationFrame(() => {
+    const target = initialFocus?.() ?? panel()?.querySelector<HTMLElement>(FOCUSABLE);
+    target?.focus();
+  });
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      dismiss();
+      return;
+    }
+    const el = panel();
+    if (e.key !== 'Tab' || !el) return;
+    trapTab(e, el);
+  };
+
+  document.addEventListener('keydown', onKeyDown);
+  return () => {
+    cancelAnimationFrame(raf);
+    document.removeEventListener('keydown', onKeyDown);
+    releaseScroll();
+    restoreFocus()?.focus();
+  };
 }
 
 type OverlayHeaderProps = Pick<
@@ -116,6 +170,7 @@ const Overlay: React.FC<OverlayProps> = ({
   panelClassName,
   closeTrackLabel,
   onBackdropClose,
+  suspended = false,
   children,
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -125,41 +180,30 @@ const Overlay: React.FC<OverlayProps> = ({
     (onBackdropClose ?? onClose)();
   }, [onBackdropClose, onClose]);
 
+  // Once per opening, not per engagement: leaving a suspension must not make the opener whatever had focus then.
   useEffect(() => {
-    if (!open) return;
+    if (open) previousFocusRef.current = document.activeElement as HTMLElement | null;
+  }, [open]);
 
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
-    const releaseScroll = lockScroll();
-
-    const raf = requestAnimationFrame(() => {
-      const target =
-        initialFocusRef?.current ?? panelRef.current?.querySelector<HTMLElement>(FOCUSABLE);
-      target?.focus();
+  useEffect(() => {
+    if (!open || suspended) return;
+    return engageOverlay({
+      panel: () => panelRef.current,
+      initialFocus: () => initialFocusRef?.current,
+      dismiss,
+      restoreFocus: () => previousFocusRef.current,
     });
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        dismiss();
-        return;
-      }
-      if (e.key !== 'Tab' || !panelRef.current) return;
-      trapTab(e, panelRef.current);
-    };
-
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      cancelAnimationFrame(raf);
-      document.removeEventListener('keydown', onKeyDown);
-      releaseScroll();
-      previousFocusRef.current?.focus();
-    };
-  }, [open, dismiss, initialFocusRef]);
+  }, [open, suspended, dismiss, initialFocusRef]);
 
   if (!open) return null;
 
   return (
     <div
       className={`overlay-backdrop${align === 'center' ? ' overlay-backdrop--center' : ''}`}
+      // Suspended: `hidden` (display:none, main.css) takes the panel out of view and out of the tab order, and
+      // aria-hidden says so explicitly to assistive technology.
+      hidden={suspended || undefined}
+      aria-hidden={suspended || undefined}
       onClick={(e) => {
         if (e.target === e.currentTarget) dismiss();
       }}

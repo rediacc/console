@@ -14,10 +14,17 @@
  * Under the view, the map's blurb and the chat's "Also useful when" line, then "See it in the app" (or "Watch the
  * video" from the app) and "Read the full solution". A solution without a video opens on the app and offers no
  * video; one without a chat offers no app.
+ *
+ * Picture-in-picture (utils/picture-in-picture.ts): entering it suspends the modal (Overlay's `suspended`: hidden,
+ * page unlocked, focus on the node) while the video floats; "back to tab" reopens it, closing the floating window
+ * closes it for good (tracked as the close button is), and closing the modal any other way (the browser's Back,
+ * another node) exits picture-in-picture. In Firefox, which has no such API, the video is marked
+ * `disablepictureinpicture` instead, so Firefox offers no toggle in the modal.
  */
 import type { UiResources } from '@rediacc/account-ui/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { mountPlayers, whenVideoAppears } from '../../scripts/tutorial-video-mount';
+import { exitPip, type PipHandlers, watchPip } from '../../utils/picture-in-picture';
 import Overlay from '../Overlay';
 import type { ModalTarget, ModalView } from '../solution-pages/constellation-modal';
 import { ConstellationPlayer, type PlayerPageData, type PlayerVideo } from './ConstellationPlayer';
@@ -33,23 +40,34 @@ interface IntroVideoProps {
   /** The video view shows: leaving it pauses the video, coming back resumes it. */
   active: boolean;
   labels: PlayerPageData['labels'];
+  /** The modal's moves when the video enters or leaves picture-in-picture. */
+  pip: PipHandlers;
 }
 
-function IntroVideo({ video, title, lang, active, labels }: IntroVideoProps) {
+function IntroVideo({ video, title, lang, active, labels, pip }: IntroVideoProps) {
   const [ready, setReady] = useState(false);
   const [muted, setMuted] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   // Read when the player arrives, which can be after the visitor switched to the app.
   const activeRef = useRef<boolean>(active);
   const wasPlaying = useRef<boolean>(false);
+  // Read when the event comes, so the listener is bound once.
+  const pipRef = useRef<PipHandlers>(pip);
+  pipRef.current = pip;
 
   // The site's player (tutorial-video-mount.ts, the one the video theater builds), built on the stage from its
   // data attributes; its chunk and stylesheets load now. It starts on its own unless the visitor asked for
-  // reduced motion, where its own play control over the poster starts it. Closing pauses it.
+  // reduced motion, where its own play control over the poster starts it. Closing pauses it, and brings it back
+  // from picture-in-picture.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
     let live = true;
+    const unwatch = watchPip(stage, document, {
+      suspend: () => pipRef.current.suspend(),
+      reopen: () => pipRef.current.reopen(),
+      close: () => pipRef.current.close(),
+    });
     void mountPlayers([stage])
       .then(() => whenVideoAppears(stage))
       .then((el) => {
@@ -60,7 +78,9 @@ function IntroVideo({ video, title, lang, active, labels }: IntroVideoProps) {
       });
     return () => {
       live = false;
+      unwatch();
       videoIn(stage)?.pause();
+      void exitPip(document, stage);
     };
   }, []);
 
@@ -102,6 +122,9 @@ function IntroVideo({ video, title, lang, active, labels }: IntroVideoProps) {
     </div>
   );
 }
+
+/** The close button's analytics label, also sent when closing the picture-in-picture window closes the modal. */
+const CLOSE_TRACK_LABEL = 'constellation-modal-close';
 
 /** The view to switch to from `view`, when the solution has it. One button switches both ways. */
 const otherView = (view: ModalView, video: boolean, chat: boolean): ModalView | false =>
@@ -148,6 +171,25 @@ export function ConstellationModal({
   const video = data.videos[target.slug];
   const chat = data.chats[target.slug];
   const [view, setView] = useState<ModalView>(video ? first : 'app');
+  // The video floats in picture-in-picture and the modal steps aside.
+  const [suspended, setSuspended] = useState(false);
+  const suspendedRef = useRef<boolean>(false);
+  const suspend = (next: boolean) => {
+    suspendedRef.current = next;
+    setSuspended(next);
+  };
+  const pip: PipHandlers = {
+    suspend: () => suspend(true),
+    reopen: () => {
+      if (suspendedRef.current) suspend(false);
+    },
+    // The visitor closed the floating window: closed for good, and counted as the close button counts.
+    close: () => {
+      if (!suspendedRef.current) return;
+      window.plausible?.('cta_click', { props: { label: CLOSE_TRACK_LABEL } });
+      onClose();
+    },
+  };
   // One button switches both ways, so focus stays on it.
   const other = otherView(view, Boolean(video), Boolean(chat));
   const { labels } = data;
@@ -162,7 +204,8 @@ export function ConstellationModal({
       closeLabel={labels.close}
       align="center"
       panelClassName="cxm"
-      closeTrackLabel="constellation-modal-close"
+      closeTrackLabel={CLOSE_TRACK_LABEL}
+      suspended={suspended}
     >
       <div className="cxm__body" data-cxm-view={view}>
         {video && (
@@ -173,6 +216,7 @@ export function ConstellationModal({
               lang={data.lang}
               active={view === 'video'}
               labels={labels}
+              pip={pip}
             />
           </div>
         )}

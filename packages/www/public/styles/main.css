@@ -1474,6 +1474,11 @@ a[target='_blank']::after {
   align-items: center;
 }
 
+/* A suspended Overlay (a video in picture-in-picture): the display:flex above would beat the hidden attribute. */
+.overlay-backdrop[hidden] {
+  display: none;
+}
+
 .overlay-panel {
   display: flex;
   flex-direction: column;

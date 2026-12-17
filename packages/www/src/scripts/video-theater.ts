@@ -30,9 +30,17 @@
  * live `.tvp-shell` node instead would be the risky path: TutorialVideoPlayer's own
  * notes record that the caption and language overlays are children of the skin root,
  * so a moved shell would drag live player state with it.
+ *
+ * PICTURE-IN-PICTURE (utils/picture-in-picture.ts). Entering it from the player suspends the theater: hidden, page
+ * unlocked, focus back on the opener, the player left in the stage so the floating window keeps playing. "Back to
+ * tab" (the video still playing) shows the theater again with focus on its close button; closing the floating
+ * window (the video paused) closes the theater. Closing the theater while the video floats, or opening it again
+ * from the page, brings the video back out of picture-in-picture. Firefox has no such API: there the stage's
+ * video is marked `disablepictureinpicture`, so Firefox shows no picture-in-picture toggle in the theater.
  */
 
 import { FOCUSABLE, lockScroll } from '../utils/overlay-lock';
+import { exitPip, watchPip } from '../utils/picture-in-picture';
 import { mountPlayers, whenVideoAppears } from './tutorial-video-mount';
 
 let root: HTMLElement | null = null;
@@ -42,13 +50,17 @@ let stageOwner: HTMLElement | null = null;
 let releaseScroll: (() => void) | null = null;
 /** Restored on close, so a keyboard visitor lands back on the control they pressed. */
 let opener: HTMLElement | null = null;
+/** Hidden while its video plays in picture-in-picture, but still open: see the PICTURE-IN-PICTURE note. */
+let suspended = false;
 
 function currentVideo(): HTMLVideoElement | null {
   return stage?.querySelector('video') ?? null;
 }
 
 export function closeTheater(): void {
-  if (!root || root.hidden) return;
+  if (!root || (root.hidden && !suspended)) return;
+  suspended = false;
+  if (stage) void exitPip(document, stage);
   // Pause rather than stop: the player and its position survive a close, so re-opening resumes instead of starting the demo over.
   currentVideo()?.pause();
   root.hidden = true;
@@ -56,6 +68,25 @@ export function closeTheater(): void {
   releaseScroll = null;
   opener?.focus();
   opener = null;
+}
+
+/** The video entered picture-in-picture: the theater steps aside and lets the page go. */
+function suspendTheater(): void {
+  if (!root || root.hidden) return;
+  suspended = true;
+  root.hidden = true;
+  releaseScroll?.();
+  releaseScroll = null;
+  opener?.focus();
+}
+
+/** The visitor came back from picture-in-picture with the video playing: the theater again. */
+function resumeTheater(): void {
+  if (!root || !suspended) return;
+  suspended = false;
+  root.hidden = false;
+  releaseScroll ??= lockScroll();
+  root.querySelector<HTMLElement>('.video-theater-close')?.focus();
 }
 
 function onKeyDown(e: KeyboardEvent): void {
@@ -113,6 +144,14 @@ function build(): HTMLElement {
     if (e.target === el || e.target === frame) closeTheater();
   });
   document.addEventListener('keydown', onKeyDown);
+  // For the life of the page, as the keydown listener: the theater is built once and never removed.
+  watchPip(stage, document, {
+    suspend: suspendTheater,
+    reopen: resumeTheater,
+    close: () => {
+      if (suspended) closeTheater();
+    },
+  });
 
   document.body.appendChild(el);
   return el;
@@ -162,6 +201,11 @@ export function openTheater(mount: HTMLElement): void {
     }
   }
 
+  // Opened again from the page while the video floats: it comes back into the theater.
+  if (suspended) {
+    suspended = false;
+    void exitPip(document, stage);
+  }
   opener = mount.querySelector<HTMLElement>('.video-poster-play') ?? mount;
   root.hidden = false;
   releaseScroll ??= lockScroll();
