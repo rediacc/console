@@ -1331,6 +1331,7 @@ REWRITE_FIXTURES = {
     "rw_append.sh": "W=worktree\n",
     "rw_clean.sh": "echo hi\n",
     "rw_other.txt": "a\n",
+    "rw_printf.py": "print(1)\n",
 }
 for rw_name, rw_text in REWRITE_FIXTURES.items():
     pathlib.Path(FIXTURE_DIR, rw_name).write_text(rw_text, encoding="utf-8")
@@ -1432,6 +1433,21 @@ REWRITE_ROWS = [
         "rewrite: a script run with its own path as an argument, two spellings",
         'python3 %s %s & python3 "$R"/%s X' % (WAKE, WAKE, WAKE),
     ),
+    # #a2b0b46a: the writers the misfire fix below must keep. An unknown part before a literal tail still names the script, a tool write among a run's words still counts beside a redirect, and a wrapper path that resolves to no tracked lease_weight.py is not the wrapper.
+    (
+        "rewrite: printf of an unknown value",
+        'printf "$X" > %s/rw_printf.py; python3 %s/rw_printf.py' % (RW, RW),
+    ),
+    ("rewrite: sed -i of $F/<script>", "sed -i 's/hi/x/' $F/rw_sed.sh; bash %s/rw_sed.sh" % RW),
+    (
+        "rewrite: tee $F beside a redirect",
+        "tee $F < /etc/hostname > %s/rw_other.txt; bash %s/rw_tee.sh" % (RW, RW),
+    ),
+    (
+        "rewrite: a $L wrapper outside the repository",
+        "L=%s; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L python3 %s/rw_sed.py"
+        % (RW, RW),
+    ),
 ]
 REFUSED += REWRITE_ROWS
 REWRITE_CONTROLS = [
@@ -1489,6 +1505,24 @@ REWRITE_CONTROLS = [
     (
         "rewrite control: one shell script run twice, two spellings",
         'bash %s/rw_clean.sh; bash "$R"/rw_clean.sh' % RW,
+    ),
+    # #a2b0b46a: earlier clauses that cannot write the script's path. A redirect writes its own target, not the run's other words; an unknown part is one gap between literal pieces, so `$c:latest@hostinger` does not match every path; and the memory-cap wrapper by a `$L` path the command assigns is the wrapper.
+    (
+        "rewrite control: a logged loop of script runs",
+        (
+            "for c in a b; do ./rdc.sh repo down $c > $G/d-$c.log;"
+            " ./rdc.sh repo delete $c:latest@hostinger -y > $G/cdel-$c.log; done"
+        ),
+    ),
+    (
+        "rewrite control: a logged loop, then a script",
+        "G=%s; for c in a b; do ./rdc.sh repo delete $c:latest@hostinger -y > $G/cdel-$c.log;"
+        " done; bash $G/rw_clean.sh" % RW,
+    ),
+    (
+        "rewrite control: the wrapper by a $L path",
+        "L=%s; cd $L; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L"
+        " python3 %s/rw_sed.py > /tmp/o.out 2>&1; echo rc=$?" % (ROOT, RW),
     ),
 ]
 

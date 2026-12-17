@@ -1087,9 +1087,11 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
     clause = None
     # The base `shellscan._script_path` resolves the targets against when the event names no directory.
     records = shellscan.write_records(cmd, cwd or os.getcwd())
-    # A word the walk cannot expand is a possible landing only where the run writes at all: a redirect target (`word_index` None) or a word of a run with a write the tables name. A word of a command they do not list (`[[ -z "${X:-}" ]]`) is not one.
+    # A word the walk cannot expand is a possible landing only where the run writes at all: a redirect target (`word_index` None) or a word of a run with a write the tables name. A word of a command they do not list (`[[ -z "${X:-}" ]]`) is not one, and a redirect writes its own target only (#a2b0b46a: `./rdc.sh repo down $c > $G/d-$c.log; ./rdc.sh ...` read `$c` as a landing for rdc.sh).
     writers = {
-        id(rec.run) for rec in records if rec.how not in _NOT_REWRITES and rec.how != "unknown"
+        id(rec.run)
+        for rec in records
+        if rec.how not in _NOT_REWRITES and rec.how != "unknown" and rec.word_index is not None
     }
     open_only = _open_only(cmd)
     for rec in records:
@@ -1100,10 +1102,9 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
         if rec.how == "unknown":
             if not rec.word or (rec.word_index is not None and id(rec.run) not in writers):
                 continue
-            pattern = "".join(
-                ".*" if i % 2 else re.escape(piece)
-                for i, piece in enumerate(rec.word.split(shellscan._UNRESOLVED))
-            )
+            # Each marker is one unknown part between literal pieces (#a2b0b46a: alternating dropped the literal after it, so `$c:latest` matched every path).
+            word = rec.word.replace(shellscan._CLOBBERED, shellscan._UNRESOLVED)
+            pattern = ".*".join(re.escape(piece) for piece in word.split(shellscan._UNRESOLVED))
             if not any(
                 (re.fullmatch(pattern, t) or re.fullmatch(pattern, os.path.basename(t)))
                 and not _installed_program(t, rec)
@@ -1131,11 +1132,17 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
         if kind == "inline" and text and any(n in text for n in names):
             return _clause(prior), False
         own = shellscan.script_target(prior, cwd, cmd)
-        # The memory-cap wrapper names the command it launches in its own argv, which is that command's run to judge, not a rewrite of it.
-        if own is None or own in targets or _repo_lease_weight(own):
+        operand = shellscan.script_operand(prior, cmd, cwd)
+        # The memory-cap wrapper names the command it launches in its own argv, which is that command's run to judge, not a rewrite of it; a `$L/...` path to it is read with the value the command gives L (#a2b0b46a).
+        known = _with_session_values(cmd, _with_assigned_values(prior, operand or ""))
+        if (
+            own is None
+            or own in targets
+            or _repo_lease_weight(own)
+            or _repo_lease_weight(shellscan._script_path(known, prior.cwd, cwd))
+        ):
             continue
         # RUNNING A SCRIPT IS NOT WRITING IT (2026-12-17). The earlier run's own script operand is the program it runs, not a path it is handed, so it leaves `words`, once from the typed argv and once from the expanded one (`xargv` repeats it): `python3 .claude/hooks/stop/wl_wake.py X & python3 "$R"/.claude/hooks/stop/wl_wake.py Y` read the first run's operand as a path passed to a writer, since a spelling the hook cannot expand resolves apart from the literal one (`own` is the literal path, `targets` the unexpanded one; `$CLAUDE_PROJECT_DIR` does the same where the hook's environment lacks it). A second copy of the path among its arguments still counts, and the real writes (a redirect, `tee`, a copy, an in-place edit, an inline or stdin program naming the file) are refused above.
-        operand = shellscan.script_operand(prior, cmd, cwd)
         words = []
         for typed in (prior.argv, prior.xargv or ()):
             argv = list(typed)
