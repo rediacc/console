@@ -310,7 +310,10 @@ describe('a keyed raise (AP17, R7)', () => {
     const wire = JSON.stringify(RaiseActionRequestSchema.parse(body));
     expect(wire).not.toContain('hunter2');
     expect(wire).not.toContain('/db/password');
-    expect(Object.keys(step.params ?? {}).toSorted()).toEqual(['new', 'pointer']);
+    expect(Object.keys(step.params ?? {}).toSorted((a, b) => a.localeCompare(b))).toEqual([
+      'new',
+      'pointer',
+    ]);
     expect(body.summary.command).toBe(LINE);
   });
 

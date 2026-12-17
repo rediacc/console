@@ -191,7 +191,10 @@ describe('the keyed step digest (AP17, R7)', () => {
   it('a holder of the key and a holder of the hashed step compute the one digest', async () => {
     const hashed = await hashStep(ROTATE, KEY);
     expect(JSON.stringify(hashed)).not.toContain('hunter2');
-    expect(Object.keys(hashed.params ?? {}).toSorted()).toEqual(['new', 'pointer']);
+    expect(Object.keys(hashed.params ?? {}).toSorted((a, b) => a.localeCompare(b))).toEqual([
+      'new',
+      'pointer',
+    ]);
     expect(await hashedStepDigest(hashed)).toBe(await keyedStepDigest(ROTATE, KEY));
     expect(await keyedStepDigest(ROTATE, OTHER)).not.toBe(await keyedStepDigest(ROTATE, KEY));
   });

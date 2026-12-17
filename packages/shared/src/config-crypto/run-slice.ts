@@ -179,18 +179,35 @@ function parseStepKey(raw: unknown): RunSliceStepKey {
   return { configId, configKeyVersion, key };
 }
 
+/** Whether a run slice's absent list is absent or a bounded list of pointers. */
+function absentPointersOk(absent: unknown): boolean {
+  return (
+    absent === undefined ||
+    (Array.isArray(absent) &&
+      absent.length <= 1000 &&
+      absent.every((p) => typeof p === 'string' && p.startsWith('/')))
+  );
+}
+
+/** A slice's step key, refused when it names another config or content-key version than the leaf keys. */
+function sliceStepKeyOf(raw: unknown, slice: SliceKeys): RunSliceStepKey {
+  const parsed = parseStepKey(raw);
+  if (parsed.configId !== slice.configId || parsed.configKeyVersion !== slice.configKeyVersion) {
+    throw new RunSliceError(
+      'A run slice step key names another config or content-key version than its leaf keys.',
+      'RUN_SLICE_MALFORMED'
+    );
+  }
+  return parsed;
+}
+
 /** Parse a run slice from JSON input; RUN_SLICE_MALFORMED when it does not parse. */
 export function parseRunSlice(raw: unknown): RunSlice {
   if (!isPlainObject(raw) || raw.v !== 1) {
     throw new RunSliceError('A run slice must be a v1 object.', 'RUN_SLICE_MALFORMED');
   }
   const { slice, baseVersion, policy, expiresAt, absent, stepKey } = raw;
-  const absentOk =
-    absent === undefined ||
-    (Array.isArray(absent) &&
-      absent.length <= 1000 &&
-      absent.every((p) => typeof p === 'string' && p.startsWith('/')));
-  if (!absentOk) {
+  if (!absentPointersOk(absent)) {
     throw new RunSliceError(
       'A run slice names its absent pointers as a list of pointers.',
       'RUN_SLICE_MALFORMED'
@@ -216,17 +233,7 @@ export function parseRunSlice(raw: unknown): RunSlice {
       'RUN_SLICE_MALFORMED'
     );
   }
-  const parsedStepKey = stepKey === undefined ? undefined : parseStepKey(stepKey);
-  if (
-    parsedStepKey &&
-    (parsedStepKey.configId !== parsedSlice.configId ||
-      parsedStepKey.configKeyVersion !== parsedSlice.configKeyVersion)
-  ) {
-    throw new RunSliceError(
-      'A run slice step key names another config or content-key version than its leaf keys.',
-      'RUN_SLICE_MALFORMED'
-    );
-  }
+  const parsedStepKey = stepKey === undefined ? undefined : sliceStepKeyOf(stepKey, parsedSlice);
   return {
     v: 1,
     slice: parsedSlice,

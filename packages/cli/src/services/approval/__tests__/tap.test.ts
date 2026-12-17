@@ -262,7 +262,10 @@ describe('requestTap', () => {
     if (!body) throw new Error('nothing was raised');
     expect(JSON.stringify(body)).not.toContain('hunter2');
     expect(JSON.stringify(body)).not.toContain('/db/password');
-    expect(Object.keys(body.step.params ?? {}).toSorted()).toEqual(['new', 'pointer']);
+    expect(Object.keys(body.step.params ?? {}).toSorted((a, b) => a.localeCompare(b))).toEqual([
+      'new',
+      'pointer',
+    ]);
     // The digest the executor recomputes from the raw run is the one stated, and the server recomputes it from the
     // hashed step it holds.
     const executorDigest = await runStepDigest(

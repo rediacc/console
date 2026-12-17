@@ -14,8 +14,8 @@
  * the executor judge "grand" with one function.
  */
 
-import { contractSlotReadable } from '../advisory/step-display.js';
 import { keyedStepDigest, type StepKey, type StepKeyRef } from '../advisory/step-digest.js';
+import { contractSlotReadable } from '../advisory/step-display.js';
 import { type ConsoleTarget, consoleTargetOf } from '../audit/console-events.js';
 import { targetsGrand } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
