@@ -34,8 +34,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GATES } from '../ci-runner/manifest';
 import { refused, verdictRc } from '../lib/controls';
-import { baselineAdditions } from '../lib/shrink-only-baseline';
 import { shrinkOnlyRefusal } from '../lib/gate-shapes';
+import { baselineAdditions } from '../lib/shrink-only-baseline';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BASELINE = path.join(ROOT, 'scripts/data/package-key-budget-baseline.json');
