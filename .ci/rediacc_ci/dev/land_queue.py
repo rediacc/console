@@ -157,7 +157,7 @@ THEN_TARGETS = ("vm", "bench", "hostinger")
 FLOOR_TIMEOUT = 3600
 # The deadline handed to verify-changed itself, a minute under the subprocess bound so its own NOT FINISHED report (naming the step that ran out) arrives before the kill.
 FLOOR_DEADLINE = FLOOR_TIMEOUT - 60
-# How many leases' floors of one batch run at the same time (`floor_reds`). Each floor is its own `lease_weight --heavy` scope (MemoryMax 40% of RAM, no queueing lock) and, with verify-changed's bounded pytest, about four xdist workers; the grant divided by four floors at once fill the heavy core pool without leaving the pane's own work starved, where one at a time made a batch of seven leases wait over an hour on floors alone (batch 1407, 17:03-17:45Z on 2026-12-11).
+# How many leases' floors of one batch run at the same time (`floor_reds`). Each floor is its own `lease_weight --heavy` scope (MemoryMax 40% of RAM, no queueing lock) and, with its pytest on FLOOR_PYTEST_WORKERS xdist workers (at least four, the grant's share); the grant divided by four floors at once fill the heavy core pool without leaving the pane's own work starved, where one at a time made a batch of seven leases wait over an hour on floors alone (batch 1407, 17:03-17:45Z on 2026-12-11).
 FLOOR_WORKERS = max(1, core_lease.granted_cores() // 4)
 # The xdist workers of one queued floor: the grant shared by the floors that run at once, never under the four a writer's own run gets (operator ruling 2026-12-17, "Uncap in queue, defer huge ones").
 FLOOR_PYTEST_WORKERS = max(4, core_lease.granted_cores() // max(1, FLOOR_WORKERS))
@@ -1101,7 +1101,8 @@ def lease_deferral(tree):
         capture_output=True,
         text=True,
     )
-    parts = out.stdout.split() if out.returncode == 0 else []
+    # One path per line: a git dir whose path holds a space stays whole.
+    parts = out.stdout.splitlines() if out.returncode == 0 else []
     if len(parts) != 2:
         return None
     try:
@@ -1158,8 +1159,8 @@ def settle_deferrals(common, landed, dropped):
     return {k: v for k, v in rows.items() if v.get("landed")}
 
 
-def close_deferrals(common, leases, gate_rc):
-    """Close the deferrals of `leases` once the batch gate ran green over them: `gate_rc` is the exit code of the `npm run ci:quick` run with a receipt the push guard admits, or None when no gate ran. Returns `(closed rows, "")`, or `({}, why)` with every row kept when the gate did not run or was red: a deferral is green only through the gate that covers it."""
+def close_deferrals(common, leases, gate_rc, refused=None):
+    """Close the deferrals of `leases` once the batch gate ran green over them: `gate_rc` is the exit code of the `npm run ci:quick` run with a receipt the push guard admits, or None when no gate ran, and `refused` the push guard's reason when that run's receipt was not admitted (a green exit then covers nothing). Returns `(closed rows, "")`, or `({}, why)` with every row kept when the gate did not run or was red: a deferral is green only through the gate that covers it."""
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
         rows = pending_deferrals(common)
         mine = {k: rows[k] for k in leases if k in rows}
@@ -1167,6 +1168,11 @@ def close_deferrals(common, leases, gate_rc):
             return {}, ""
         if gate_rc is None:
             return {}, "the batch gate did not run, so %s stay uncovered" % deferral_summary(mine)
+        if refused:
+            return {}, "the batch gate's receipt was refused (%s), so %s stay uncovered" % (
+                refused,
+                deferral_summary(mine),
+            )
         if gate_rc != 0:
             return {}, "the batch gate exited %d, so %s stay uncovered" % (
                 gate_rc,
@@ -2839,10 +2845,10 @@ def _ci_push_job(common, job, steps):
     if owed:
         say("this run is the batch gate for %s" % deferral_summary(pending_deferrals(common)))
 
-    def settle(gate_rc):
+    def settle(gate_rc, refused=None):
         if not owed:
             return
-        closed, why = close_deferrals(common, owed, gate_rc)
+        closed, why = close_deferrals(common, owed, gate_rc, refused)
         say(why or "the batch gate covered %s" % deferral_summary(closed))
 
     gate_rc = None
@@ -2857,7 +2863,7 @@ def _ci_push_job(common, job, steps):
         refusal = steps.receipt_refusal(root, tree)
         if refusal:
             # An exit 0 without a receipt the push guard admits is no green gate either.
-            settle(1)
+            settle(0, refusal)
             say(
                 "no whole green receipt for HEAD^{tree} %s (%s), so nothing is pushed"
                 % (tree[:12], refusal)

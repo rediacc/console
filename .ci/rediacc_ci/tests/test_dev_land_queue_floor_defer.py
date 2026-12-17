@@ -284,3 +284,43 @@ def test_lease_deferral_reads_the_record_only_at_the_trees_head(tmp_path):
     assert lq.lease_deferral(tree)["files"] == ["tests/test_a.py"]
     record.write_text(json.dumps({"sha": "b" * 40, "files": ["x"]}), encoding="utf-8")
     assert lq.lease_deferral(tree) is None, "a record of another commit is a stale run's"
+
+
+def test_lease_deferral_reads_a_record_under_a_git_dir_with_a_space(tmp_path):
+    tree = tmp_path / "a tree with spaces"
+    subprocess.run(["git", "init", "-q", str(tree)], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(tree),
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "core.hooksPath=/dev/null",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "seed",
+        ],
+        check=True,
+    )
+    head = subprocess.run(
+        ["git", "-C", str(tree), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    (tree / ".git" / lq.DEFERRAL_FILE).write_text(
+        json.dumps({"sha": head, "files": ["tests/test_a.py"]}), encoding="utf-8"
+    )
+    assert lq.lease_deferral(tree)["files"] == ["tests/test_a.py"]
+
+
+def test_a_refused_receipt_after_gate_exit_0_does_not_claim_the_gate_exited_1(common):
+    lq._write_deferrals(common, {"a-1": {"n": 1, "sha": "s", "count": 3, "ci_full": False}})
+    closed, why = lq.close_deferrals(common, ["a-1"], 0, refused="red: check:x")
+    assert closed == {}
+    assert "exited 1" not in why
+    assert "red: check:x" in why
+    assert set(lq.pending_deferrals(common)) == {"a-1"}
