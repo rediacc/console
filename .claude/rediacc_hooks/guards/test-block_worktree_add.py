@@ -1430,7 +1430,7 @@ REWRITE_ROWS = [
     ),
     (
         "rewrite: a script run with its own path as an argument, two spellings",
-        'python3 %s %s & python3 "$CLAUDE_PROJECT_DIR"/%s X' % (WAKE, WAKE, WAKE),
+        'python3 %s %s & python3 "$R"/%s X' % (WAKE, WAKE, WAKE),
     ),
 ]
 REFUSED += REWRITE_ROWS
@@ -1468,19 +1468,22 @@ REWRITE_CONTROLS = [
         "rewrite control: a copy of a readable script",
         "cp %s/rw_clean.sh %s/rw_copy.sh && bash %s/rw_copy.sh" % (RW, RW, RW),
     ),
-    # 2026-12-17: running a script is not writing it. A lease writer's wake timer, one tracked script run twice in one command, was refused as "may write the script a later clause runs" when the two runs spelled the path apart.
+    # 2026-12-17: running a script is not writing it. A lease writer's wake timer, one tracked script run twice in one command, was refused as "may write the script a later clause runs" when the two runs spelled the path apart and one spelling holds a variable the hook cannot expand (`$R` here; `$CLAUDE_PROJECT_DIR` where the hook's environment lacks it): the first run's own script operand read as a path handed to a writer.
     (
         "rewrite control: one script run twice",
         "python3 %s X --minutes 0.1 & python3 %s X --minutes 1" % (WAKE, WAKE),
     ),
     (
         "rewrite control: one script run twice, two spellings",
-        'python3 %s X --minutes 0.1 & python3 "$CLAUDE_PROJECT_DIR"/%s X --minutes 1'
-        % (WAKE, WAKE),
+        'python3 %s X --minutes 0.1 & python3 "$R"/%s X --minutes 1' % (WAKE, WAKE),
     ),
     (
         "rewrite control: one fixture script run twice, two spellings",
-        "python3 %s/rw_sed.py; G=%s; python3 $G/rw_sed.py" % (RW, RW),
+        'python3 %s/rw_sed.py; python3 "$R"/rw_sed.py' % RW,
+    ),
+    (
+        "rewrite control: one shell script run twice, two spellings",
+        'bash %s/rw_clean.sh; bash "$R"/rw_clean.sh' % RW,
     ),
 ]
 
