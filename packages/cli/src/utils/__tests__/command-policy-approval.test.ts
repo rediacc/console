@@ -72,7 +72,7 @@ const REMOTE = {
 };
 
 let out = '';
-let restoreDeps: (() => ReturnType<Parameters<typeof policy.setTapDeps>[0]>) | null = null;
+let restoreDeps: ReturnType<typeof policy.setTapDeps> | null = null;
 const raised: RaiseActionRequest[] = [];
 let answer: (r: RaiseActionRequest) => Promise<ActionRequestPoll>;
 
