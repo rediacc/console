@@ -118,10 +118,6 @@ FRAGMENTS: dict[tuple[str, str], str] = {
         "BLOCKER: matched only against the text right after a `worktree` word _runs_git_phrase already found in program text, "
         "to tell a name use (`worktree = 1`, `worktree.add(`, `worktree: x`) from the subcommand; punctuation with no word a sentence could name."
     ),
-    ("block_worktree_add.py", "SOURCE_ESCAPE"): (
-        "BLOCKER: a lexer for a backslash escape (`\\x77`, `\\u0077`, `\\t`, octal) applied only to program text _mentions_worktree already holds, "
-        "so the escape is read as what it spells before the word test; it matches a backslash and the one escape character or code that follows it, no word a sentence could name."
-    ),
     ("block_worktree_add.py", "SPAWN_TAG"): (
         "BLOCKER: a `$` tagged template (`` $`...` ``) searched only in the comment-stripped text of a JS-family script run by path that _spawn_text already holds, "
         "to collect what a spawn is handed; a dollar and a backquote with no word a sentence could name, and a match only widens the text judged, never refuses by itself."
