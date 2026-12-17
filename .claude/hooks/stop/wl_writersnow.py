@@ -1214,6 +1214,9 @@ def _read_lease(root, session, ref) -> tuple[bool | None, str]:
         why = wl_handover.UNREADABLE.get(lease_id)
         if not why and _lease_collected(root, lease_id):
             return _not_while_landing(root, lease_id, _landed(root, lease_id))
+        # A harness lease (`agent-<hex>`) has no number for `_lease_collected` to compare, so once landed and collected it left no record at all; a landed commit naming it (`Lease: <id>`) is the landing record (2026-12-17: lease agent-a406bba01d6371011, landed as 2524b589c4, starved its bench hold as unreadable).
+        if not why and _lease_landed_sha(root, lease_id):
+            return _not_while_landing(root, lease_id, _landed(root, lease_id))
         why = why or "no such lease is known, or its state does not read"
         return None, "lease %s: %s" % (lease_id, why)
     # `lease_landed` answers "holds nothing to land", which a lease cut a minute ago also does.

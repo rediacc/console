@@ -2542,6 +2542,25 @@ def test_a_collected_lease_whose_landing_still_runs_is_not_landed(hold_repo, mon
     assert WN._read_lease(hold_repo["root"], ME8, "aaaa1111-340") == (True, "commit:abc")
 
 
+def test_a_collected_harness_lease_named_by_a_landed_commit_reads_landed(
+    hold_repo, monkeypatch
+) -> None:
+    """2026-12-17: lease agent-a406bba01d6371011 landed (2524b589c4) and was collected; with no record and no number, `_lease_collected` cannot vouch for it and the bench hold on it starved as unreadable. A landed commit naming the lease now reads as landed; control: with no such commit the clause stays unreadable."""
+    handover = wlfix.import_wl("wl_handover")
+    monkeypatch.setattr(handover, "lease_landed", lambda _root, _lid: None)
+    monkeypatch.setattr(WN, "_lease_collected", lambda _root, _lid: False)
+    monkeypatch.setattr(WN, "landing_entry", lambda _root, _lid: None)
+    monkeypatch.setattr(WN, "_lease_landed_sha", lambda _root, _lid: "2524b589c4ba")
+    assert WN._read_lease(hold_repo["root"], ME8, "agent-a406bba01d6371011") == (
+        True,
+        "commit:2524b589c4ba",
+    )
+    monkeypatch.setattr(WN, "_lease_landed_sha", lambda _root, _lid: "")
+    verdict, why = WN._read_lease(hold_repo["root"], ME8, "agent-a406bba01d6371011")
+    assert verdict is None
+    assert "no such lease is known" in why
+
+
 # ---- review findings on c072dbab and dd8ff8db -----------------------------------------------------
 
 CLI = wlfix.import_wl("wl_cli")
