@@ -775,7 +775,9 @@ def _check_waiver(req: Request, world: World) -> None:
 def _stop_asked_env(req: Request, world: World) -> dict[str, str] | None:
     """The environment of the check's steps under the protected-signer override (operator ruling ASKED:2026-12-13T08:02Z), or None to run them as before (inheriting this process's). RequestError before anything runs when the answer cannot admit a stop.
 
-    `--protected-stop-asked` must have the minute shape, be at most a day old (`bench_production.asked_age_refusal` at `world.now`) and match an AskUserQuestion answer in the transcript (`world.asked`, as `--vm-waived`); its steps then run with `bench_production.STOP_ASKED_ENV` set to it. Without the flag, an answer already in the environment (the proof cycle's `--protected-stop-asked` exports it) is checked for shape and age only, since the proof proves it against the session transcript itself, and the steps inherit it. With neither, nothing changes: the guard refuses the stop and the step is held."""
+    `--protected-stop-asked` must have the minute shape, be at most a day old (`bench_production.asked_age_refusal` at `world.now`) and match an AskUserQuestion answer in the transcript (`world.asked`, as `--vm-waived`); its steps then run with `bench_production.STOP_ASKED_ENV` set to it. Without the flag, an answer already in the environment (the proof cycle's `--protected-stop-asked` exports it) is checked for shape and age only, since the proof proves it against the session transcript itself, and the steps inherit it. With neither, nothing changes: the guard refuses the stop and the step is held.
+
+    An answer the declaration records as a standing ruling for the run's bench signer (`signer-bench-<region>`, the default region without `--region`; `bench_production.load_standing`, operator ruling ASKED:2026-12-16T08:40Z) skips the age limit and the transcript match; the future-minute check stays, and the stop itself is still judged by `deploy_signer.stop_refusal`."""
     token = req.protected_stop_asked
     inherited = world.environ.get(bench_production.STOP_ASKED_ENV, "").strip()
     if token is None and not inherited:
@@ -783,12 +785,18 @@ def _stop_asked_env(req: Request, world: World) -> dict[str, str] | None:
     given = token if token is not None else inherited
     flag = "--protected-stop-asked" if token is not None else f"${bench_production.STOP_ASKED_ENV}"
     now = datetime.strptime(world.now(), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC).timestamp()
-    why = bench_production.asked_age_refusal(given, now)
+    signer = bench_production.SIGNER_PREFIX + (req.region or login_bench.DEFAULT_REGION)
+    try:
+        standing = bench_production.load_standing()
+    except bench_production.ProductionRefusalError as exc:
+        raise RequestError(f"{flag}: {exc}") from None
+    why = bench_production.asked_age_refusal(given, now, signer=signer, standing=standing)
     if why:
         raise RequestError(f"{flag}: {why}")
     if token is None:
         return None
-    if not world.asked(token, world.transcript):
+    held = bench_production.standing_ruling(signer, token, standing) is not None
+    if not held and not world.asked(token, world.transcript):
         where = (
             f"the transcript {world.transcript}"
             if world.transcript

@@ -20,7 +20,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.deploy import deploy_proxy, deploy_www, proxy_configs
-from rediacc_ci.ops import deploy_bench
+from rediacc_ci.ops import bench_production, deploy_bench
 from rediacc_ci.ops import live_proof as LP
 from rediacc_ci.proof import live_tier as LT
 from rediacc_ci.proof import receipt as R
@@ -2385,3 +2385,85 @@ def test_target_vm_needs_a_box_that_accepts_a_machine_target_of_the_same_check(b
     req = dataclasses.replace(bed.request("cli-bench"), target=LT.VM_TARGET, check="renet-live")
     with pytest.raises(LP.RequestError, match="a vm run proves a box that accepts"):
         bed.record(req)
+
+
+# ------------------------------------------------------------------ a standing stop ruling recorded in the declaration (operator ruling ASKED:2026-12-16T08:40Z)
+
+STANDING_ASKED = "ASKED:2026-12-16T08:40Z"
+
+
+def _days_later_world(bed: Bed, asked: _Asked, **environ: str) -> LP.World:
+    """96 h after the standing minute; `asked` answers whether the transcript holds the token."""
+    return dataclasses.replace(
+        _stop_world(bed, asked, **environ), now=lambda: "2026-12-20T08:40:00Z"
+    )
+
+
+def test_a_recorded_standing_ruling_skips_the_age_and_transcript_checks(bed: Bed) -> None:
+    sigs = _enterprise_plan(bed)
+    asked = _Asked(False)
+    req = LP.Request(
+        PLAN_REL,
+        sigs["the enterprise proofs on bench"],
+        "bench",
+        "enterprise-proof",
+        protected_stop_asked=STANDING_ASKED,
+    )
+    out = bed.record(req, world=_days_later_world(bed, asked))
+    assert out.status == R.VERIFIED, out.message
+    assert asked.calls == [], "a recorded ruling is its own proof"
+    envs = [
+        e
+        for c, e in zip(bed.fake.calls, bed.fake.envs, strict=True)
+        if bed.fake.key(c) == "enterprise"
+    ]
+    assert envs
+    assert all(e is not None and e[STOP_ENV] == STANDING_ASKED for e in envs), envs
+
+
+def test_a_standing_ruling_inherited_from_the_proof_cycle_runs(bed: Bed) -> None:
+    sigs = _enterprise_plan(bed)
+    req = LP.Request(PLAN_REL, sigs["the enterprise proofs on bench"], "bench", "enterprise-proof")
+    out = bed.record(req, world=_days_later_world(bed, _Asked(False), **{STOP_ENV: STANDING_ASKED}))
+    assert out.status == R.VERIFIED, out.message
+
+
+def test_control_an_unrecorded_old_answer_still_refuses_in_the_recorder(bed: Bed) -> None:
+    sigs = _enterprise_plan(bed)
+    old = "ASKED:2026-12-13T08:02Z"
+    req = LP.Request(
+        PLAN_REL,
+        sigs["the enterprise proofs on bench"],
+        "bench",
+        "enterprise-proof",
+        protected_stop_asked=old,
+    )
+    with pytest.raises(LP.RequestError, match="ask again"):
+        bed.record(req, world=_days_later_world(bed, _Asked()))
+    inherited = LP.Request(
+        PLAN_REL, sigs["the enterprise proofs on bench"], "bench", "enterprise-proof"
+    )
+    with pytest.raises(LP.RequestError, match="ask again"):
+        bed.record(inherited, world=_days_later_world(bed, _Asked(), **{STOP_ENV: old}))
+    assert bed.fake.calls == []
+
+
+def test_a_standing_ruling_for_another_region_is_not_borrowed(bed: Bed, monkeypatch) -> None:
+    sigs = _enterprise_plan(bed)
+    monkeypatch.setattr(
+        bench_production,
+        "load_standing",
+        lambda _path=None: [
+            bench_production.StandingRuling(STANDING_ASKED, "signer-bench-us", "us only")
+        ],
+    )
+    req = LP.Request(
+        PLAN_REL,
+        sigs["the enterprise proofs on bench"],
+        "bench",
+        "enterprise-proof",
+        protected_stop_asked=STANDING_ASKED,
+    )
+    with pytest.raises(LP.RequestError, match="ask again"):
+        bed.record(req, world=_days_later_world(bed, _Asked()))
+    assert bed.fake.calls == []

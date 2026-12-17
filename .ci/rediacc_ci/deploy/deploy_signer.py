@@ -869,6 +869,7 @@ def stop_refusal(
     """Why `signer` must not be stopped or cut, or "" when it may. The declaration (`.ci/config/bench-production.json`, or `protected`) is read first, whatever the name: `bench_production.signer_stop_refusal` over it refuses a signer whose region holds a declared subscription and refuses every signer while the declaration is empty, and an unreadable declaration is a refusal too (the guard fails closed).
     The name prefix never short-circuits that read (review b7ad4251.1). A declared-subscription refusal is lifted only by `asked` (operator ruling ASKED:2026-12-08T13:33Z), an operator answer `proof.asked_refusal` accepts (well formed, a bench signer, and its minute proven against an AskUserQuestion answer in this session's transcript); it never lifts an empty or unreadable declaration's refusal.
     The answer lifts a stop or a region cut (operator rulings ASKED:2026-12-13T08:02Z and ASKED:2026-12-13T08:25Z) only while `bench_production.asked_age_refusal` finds it at most a day old at `now` (default the host clock) and `bench_production.backup_window_refusal` finds every declared machine of the region clear of its scheduled backups for a `STOP_BUDGET_S` stop (read through `timers`, default `bench_production.read_backup_timers`; a failed read refuses).
+    An answer the declaration records as a standing ruling for `signer` (`bench_production.load_standing`, operator ruling ASKED:2026-12-16T08:40Z) skips the transcript proof and the age limit only; `bench_production.override_refusal` makes the whole decision, and an unreadable standing list refuses.
     With no refusal declared, a bench signer (`signer-bench-*`) may be stopped briefly for enterprise fail-over checks (operator ruling ASKED:2026-12-08T11:36Z), and any other signer is a production signer and stays refused, whatever `asked` says."""
     try:
         entries = (protected or bench_production.load)()
@@ -876,11 +877,17 @@ def stop_refusal(
     except bench_production.ProductionRefusalError as exc:
         return str(exc)
     if reason and entries and asked:
-        why = (
-            proof.asked_refusal(signer, asked)
-            or bench_production.asked_age_refusal(asked, (now or bench_production.clock)())
-            or bench_production.backup_window_refusal(signer, entries, timers)
-        )
+        try:
+            why = bench_production.override_refusal(
+                signer,
+                asked,
+                entries,
+                now=(now or bench_production.clock)(),
+                prove=proof.asked_refusal,
+                timers=timers,
+            )
+        except bench_production.ProductionRefusalError as exc:
+            why = str(exc)
         if not why:
             return ""
         reason = "%s; %s" % (reason, why)

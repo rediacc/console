@@ -226,3 +226,56 @@ def test_a_restart_whose_readback_fails_does_not_claim_the_restart_failed(monkey
     text = str(err.value)
     assert "was restarted but its secrets could not be read back" in text
     assert "the restart failed" not in text
+
+
+# -- a standing ruling recorded in the declaration (operator ruling ASKED:2026-12-16T08:40Z) --
+
+STANDING = "ASKED:2026-12-16T08:40Z"
+
+
+def _days_later(monkeypatch) -> None:
+    """96 h after the standing minute, the nightly long past, and a transcript holding no answer of that day."""
+    later = at(20, 8, 40)
+    monkeypatch.setattr(bp, "clock", lambda: later)
+    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(later)))
+
+
+def test_a_recorded_standing_ruling_admits_a_days_old_stop_with_no_transcript_answer(monkeypatch):
+    _days_later(monkeypatch)
+    assert ds.stop_refusal("signer-bench-eu", asked=STANDING, protected=here) == ""
+    run = FakeRun()
+    ds.stop_signer("signer-bench-eu", asked=STANDING, run=run, env=KEYS, protected=here)
+    assert run.deletes() == 1
+
+
+def test_control_an_unrecorded_old_answer_still_refuses_the_stop(monkeypatch):
+    _days_later(monkeypatch)
+    reason = ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=here)
+    assert "ask again" in reason
+    run = FakeRun()
+    with pytest.raises(proof.LabError, match="ask again"):
+        ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    assert run.calls == []
+
+
+def test_a_standing_ruling_still_refuses_a_backup_inside_the_stop_window(monkeypatch):
+    _days_later(monkeypatch)
+    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(at(14, 1, 55))))
+    assert "scheduled backups" in ds.stop_refusal("signer-bench-eu", asked=STANDING, protected=here)
+
+
+def test_a_standing_ruling_never_admits_a_production_signer(monkeypatch):
+    _days_later(monkeypatch)
+    assert ds.stop_refusal("signer-eu", asked=STANDING, protected=here)
+
+
+def test_an_unreadable_standing_list_refuses(monkeypatch):
+    _days_later(monkeypatch)
+
+    def broken(_path=None):
+        raise bp.ProductionRefusalError("standing list unreadable")
+
+    monkeypatch.setattr(bp, "load_standing", broken)
+    assert "standing list unreadable" in ds.stop_refusal(
+        "signer-bench-eu", asked=STANDING, protected=here
+    )
