@@ -3,7 +3,7 @@
 
     scripts/dev/bao-rotate.py [--kind release|admin|pr]... [--remint] [--dry-run] [--period 768h]
 
-WHAT IT DOES. For each kind it first RENEWS the token with itself (`auth/token/renew-self`, which resets a periodic token's period). A token that is already expired or revoked answers 403, and only then is it RE-MINTED with the admin token: an orphan periodic token carrying the kind's policy is created, proved with `lookup-self` (the period and the policy must be the ones asked for), and only then written. `--remint` skips the renewal and mints a fresh token for every selected kind, revoking the old one once the new file is in place. `--dry-run` contacts nothing and writes nothing: it prints what each kind would do.
+WHAT IT DOES. For each kind it first RENEWS the token with itself (`auth/token/renew-self`, which resets a periodic token's period). A token that is already expired or revoked answers 403, and only then is it RE-MINTED with the admin token: an orphan periodic token carrying the policy the map's `local_tokens` names for the kind is created, proved with `lookup-self` (the period and the policy must be the ones asked for), and only then written. `--remint` skips the renewal and mints a fresh token for every selected kind, revoking the old one once the new file is in place. `--dry-run` contacts nothing and writes nothing: it prints what each kind would do.
 
 NOTHING IS PRINTED, NOTHING TRAVELS ON ARGV. The tokens come from the 0600 files (read through `rediacc_ci.core.bao_env.read_token`, which refuses a group- or world-readable file or directory) and go to OpenBao over HTTPS in the `X-Vault-Token` header; there is no token flag, no environment override and no stdin path, and any argument shaped like a token or named `--token`/`--value` is refused before anything runs. The output is one line per kind: `<kind> renewed|re-minted|would renew|would re-mint|REFUSED: <reason>`, with no token and no fragment of one.
 
@@ -38,9 +38,8 @@ bao_env = importlib.import_module("rediacc_ci.core.bao_env")
 TAG = "bao-rotate: "
 PERIOD_DEFAULT = "768h"
 PERIOD_RE = re.compile(r"^[1-9][0-9]*h$")
-#: The policy each local kind carries when it is re-minted (the policies the store holds, PLAN-openbao-migration.md Context).
-POLICIES = {"release": ("release",), "admin": ("admin",), "pr": ("pr-safe",)}
-KINDS = tuple(POLICIES)
+#: The local token kinds, in the order they are worked. The policy each one carries when it is re-minted is the map's `local_tokens.<kind>.policy` (`policies`), the same entry `bao_map` renders the policies from and `rediacc_ci.ops.bao_policies check` compares the live binding against.
+KINDS = ("release", "admin", "pr")
 
 
 class RefusedError(Exception):
@@ -110,11 +109,23 @@ def renew(doc: dict, token: str, period: str) -> bool:
     return True
 
 
+def policies(doc: dict, kind: str) -> tuple[str, ...]:
+    """The policies a re-minted `kind` token carries: the map's `local_tokens.<kind>.policy`. Raises RefusedError when the map names none."""
+    entry = (doc.get("local_tokens") or {}).get(kind)
+    policy = entry.get("policy") if isinstance(entry, dict) else None
+    if not isinstance(policy, str) or not policy:
+        raise RefusedError(
+            "%s names no local_tokens.%s.policy; nothing is minted" % (bao_env.MAP_REL, kind)
+        )
+    return (policy,)
+
+
 def mint(doc: dict, admin_token: str, kind: str, period: str) -> str:
     """A new orphan periodic token for `kind`, proved with lookup-self before it is returned."""
     bc = bao_env.client()
+    wanted = policies(doc, kind)
     body = {
-        "policies": list(POLICIES[kind]),
+        "policies": list(wanted),
         "period": period,
         "renewable": True,
         "display_name": "local-%s" % kind,
@@ -133,8 +144,8 @@ def mint(doc: dict, admin_token: str, kind: str, period: str) -> str:
         data = _call(doc, "GET", "auth/token/lookup-self", fresh).get("data") or {}
     except bc.BaoError as exc:
         raise RefusedError("the new token does not authenticate (%s)" % exc.kind) from None
-    if not set(POLICIES[kind]) <= set(data.get("policies") or []):
-        raise RefusedError("the new token lacks the %s policy" % "/".join(POLICIES[kind]))
+    if not set(wanted) <= set(data.get("policies") or []):
+        raise RefusedError("the new token lacks the %s policy" % "/".join(wanted))
     if int(data.get("period") or 0) != period_seconds(period):
         raise RefusedError("the new token is not periodic at %s" % period)
     return fresh

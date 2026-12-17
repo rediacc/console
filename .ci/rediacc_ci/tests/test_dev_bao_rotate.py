@@ -17,7 +17,10 @@ from rediacc_ci.core import bao_env
 
 SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "dev" / "bao-rotate.py"
 PERIOD = 768 * 3600
-POLICY = {"release": "release", "admin": "admin", "pr": "pr-safe"}
+POLICY = {"release": "local-release", "admin": "local-admin", "pr": "pr-safe"}
+LOCAL_TOKENS = {
+    kind: {"file": "bao-%s-token" % kind, "policy": policy} for kind, policy in POLICY.items()
+}
 
 
 def _tok(label: str) -> str:
@@ -74,7 +77,13 @@ def rig(tmp_path, monkeypatch):
     root = tmp_path / "root"
     (root / ".ci" / "config").mkdir(parents=True)
     (root / ".ci" / "config" / "bao-secret-map.json").write_text(
-        json.dumps({"addr": "http://127.0.0.1:9", "secrets": {"A": "ci/main/A"}})
+        json.dumps(
+            {
+                "addr": "http://127.0.0.1:9",
+                "secrets": {"A": "ci/main/A"},
+                "local_tokens": LOCAL_TOKENS,
+            }
+        )
     )
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
     monkeypatch.setenv("BAO_ENV_ROOT", str(root))
@@ -138,7 +147,7 @@ def test_an_expired_token_is_reminted_with_the_admin_token_and_written_atomicall
     assert capsys.readouterr().out == "release re-minted\n"
     new = _file(cfg, "release")
     assert new != _tok("r")
-    assert fake.live[new]["policies"] == ["release"]
+    assert fake.live[new]["policies"] == ["local-release"]
     assert stat.S_IMODE((cfg / "bao-release-token").stat().st_mode) == 0o600
     assert not list(cfg.glob("*.tmp"))
     mint = [c for c in fake.calls if c[1] == "auth/token/create-orphan"]
@@ -179,12 +188,39 @@ def test_a_mint_the_lookup_does_not_prove_is_never_written(rig, capsys):
     del fake.live[_tok("r")]
     fake.lookup_policies = ["default"]
     assert mod.main(["--kind", "release"]) == 1
-    assert "release REFUSED: the new token lacks the release policy" in capsys.readouterr().out
+    assert (
+        "release REFUSED: the new token lacks the local-release policy" in capsys.readouterr().out
+    )
     assert _file(cfg, "release") == _tok("r")
     fake.lookup_policies = None
     fake.lookup_period = 3600
     assert mod.main(["--kind", "release"]) == 1
     assert "not periodic at 768h" in capsys.readouterr().out
+    assert _file(cfg, "release") == _tok("r")
+
+
+def test_a_remint_carries_the_policy_the_map_names_for_each_kind(rig, capsys):
+    mod, fake, cfg = rig
+    assert mod.main(["--remint"]) == 0
+    capsys.readouterr()
+    carried = {kind: fake.live[_file(cfg, kind)]["policies"] for kind in POLICY}
+    assert carried == {
+        "release": ["local-release"],
+        "admin": ["local-admin"],
+        "pr": ["pr-safe"],
+    }
+
+
+def test_a_kind_the_map_names_no_policy_for_is_refused_and_nothing_is_minted(rig, capsys):
+    mod, fake, cfg = rig
+    root = Path(os.environ["BAO_ENV_ROOT"])
+    mp = root / ".ci" / "config" / "bao-secret-map.json"
+    doc = json.loads(mp.read_text())
+    del doc["local_tokens"]["release"]
+    mp.write_text(json.dumps(doc))
+    assert mod.main(["--remint", "--kind", "release"]) == 1
+    assert "release REFUSED:" in capsys.readouterr().out
+    assert fake.minted == 0
     assert _file(cfg, "release") == _tok("r")
 
 
