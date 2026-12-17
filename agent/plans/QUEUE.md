@@ -216,28 +216,28 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - agent/plans/PLAN-post-quantum.md -- 2 of 28 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-cli-approval-tap.md -- 8 of 19 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
 - Work outside the live plans (5 epic(s)):
-  - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 137 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
+  - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 143 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4436 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 2622 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 2628 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 2 live (session d778be9d): worker:a75e1a211139bf50b, worker:a1acab483d671b0a5.
-- Leased items: 146: #020d96b8 (worker:land:d778be9d-1555, d778be9d), #09f862cb (worker:land:agent-af534107275be8348, d778be9d), #0ce25571 (worker:land:agent-a15248ecd2c721d89, d778be9d), #0cfbb4d7 (worker:land:agent-af534107275be8348, d778be9d), #0f3f1afc (worker:land:d778be9d-1713, d778be9d), #158eb0f2 (worker:land:d778be9d-1713, d778be9d), #18524e49 (worker:land:d778be9d-1555, d778be9d), #19f2a466 (worker:land:d778be9d-1712, d778be9d), #1b064512 (worker:land:d778be9d-1555, d778be9d), #20c0e499 (worker:land:d778be9d-848, d778be9d), #20fc3068 (worker:land:agent-a090c60acb617b070, d778be9d), #225c2218 (worker:land:d778be9d-1566, d778be9d), and 134 more.
+- Writers: 7 live (session d778be9d): worker:adb6c31570f34ba18, worker:ae51bf59e91468655, worker:a10c8a70560d92b9c, worker:a7b034b2c8fd9de8c, worker:a5ea8f1c3e24941ed, worker:a8473310411ef3348, worker:a33f6249361dbe5d7.
+- Leased items: 157: #020d96b8 (worker:land:d778be9d-1555, d778be9d), #04f7af06 (worker:a7b034b2c8fd9de8c, d778be9d), #09f862cb (worker:land:agent-af534107275be8348, d778be9d), #0ce25571 (worker:land:agent-a15248ecd2c721d89, d778be9d), #0cfbb4d7 (worker:land:agent-af534107275be8348, d778be9d), #0f3f1afc (worker:a33f6249361dbe5d7, d778be9d), #134398ba (worker:a7b034b2c8fd9de8c, d778be9d), #14e6500c (worker:land:d778be9d-1759, d778be9d), #158eb0f2 (worker:a33f6249361dbe5d7, d778be9d), #18524e49 (worker:land:d778be9d-1555, d778be9d), #19f2a466 (worker:land:d778be9d-1712, d778be9d), #1b064512 (worker:land:d778be9d-1555, d778be9d), and 145 more.
 - Next plan: agent/plans/PLAN-console-private.md, Generated entry 1 (every Promoted plan is live work already); starts once it is promoted into ## Promoted, beside the live plans.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
-  - Open boxes wait on: code 425, live run 310, done but not ticked 0, time 18, operator 36, GitHub 43, unsure 6.
+  - Open boxes wait on: code 423, live run 310, done but not ticked 2, time 18, operator 36, GitHub 43, unsure 6.
   - Partly done: 7 open boxes with landed parts (7 parts landed), 0 of them waiting only on a live run (0 parts owed).
   - Pace, last 24 hours to the newest tick (2026-12-17T06:27Z): 8 ticked, 0 added.
   - Pace, last 7 days to the newest tick (2026-12-17T06:27Z): 118 ticked, 83 added.
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-17T06:27Z): 31 ticked/day, 27 added/day, net 3.9/day.
   - Estimated completion: 2027-07-20 (838 open boxes at a net 3.9 boxes/day).
-  - Leases open: 131 (1 with a live writer; gc reading as of 2026-12-17T11:47Z, 13m old).
+  - Leases open: 136 (2 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-17T13:22Z, 17m old).
   - Leases finished and waiting to land (not queued, deferred or held): 8.
-  - Leases in the landing queue: 69 (65 pending, 4 running).
-  - Leases deferred by a landing batch: 31 (other 15, needs hand resolution 6, held 4, waits on another lease 3, batch refused before picking 2, uncommitted work 1).
+  - Leases in the landing queue: 77 (73 pending, 4 running).
+  - Leases deferred by a landing batch: 28 (other 14, needs hand resolution 4, held 4, waits on another lease 3, batch refused before picking 2, uncommitted work 1).
   - Leases held, do not land: 30.
   - Leases collectable by gc: 0.
-  - Oldest finished lease waiting to land: d778be9d-661, 11d 6h since its writer finished.
+  - Oldest finished lease waiting to land: d778be9d-661, 11d 7h since its writer finished.
   - PLAN-ciquick-cpu.md: code 1, live run 5; est. done 2027-02-15 at 0.1 ticked/day.
   - PLAN-backup-program.md: code 1, GitHub 1; no recent ticks.
   - PLAN-sandbox-tenant-separation.md: operator 1; no recent ticks.
@@ -410,7 +410,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-fu-docs-translation.md: code 4; est. done 2027-01-26 at 0.1 ticked/day.
   - PLAN-openbao-migration.md: code 6, live run 1, operator 1; partly done 1 (0 waiting only on a live run); est. done 2027-01-26 at 0.2 ticked/day.
   - PLAN-local-load-github-feed.md: code 3, live run 1, GitHub 1; est. done 2026-12-25 at 0.7 ticked/day.
-  - PLAN-machine-access-approvals.md: code 17, live run 6; est. done 2027-01-25 at 0.6 ticked/day.
+  - PLAN-machine-access-approvals.md: code 15, live run 6, done but not ticked 2; est. done 2027-01-25 at 0.6 ticked/day.
   - PLAN-writer-chains-and-floor.md: code 4; est. done 2026-12-24 at 0.6 ticked/day.
   - PLAN-route-selftests-through-controls-lib.md: code 5; no recent ticks.
   - PLAN-dora-incident-reporting.md: code 24; est. done 2027-01-16 at 0.8 ticked/day.
@@ -422,9 +422,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 27 of 205.
-- Boxes done: 2616 of 3454 (75%).
-- Boxes open: 838.
+- Plans done: 27 of 206.
+- Boxes done: 2616 of 3461 (75%).
+- Boxes open: 845.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -633,6 +633,7 @@ Promoted, from the plan files:
 | 203 | PLAN-dora-incident-reporting.md | 8/32 | 24 open |
 | 204 | PLAN-post-quantum.md | 2/28 | 26 open |
 | 205 | PLAN-cli-approval-tap.md | 8/19 | 11 open |
+| 206 | PLAN-free-tier-org-binding.md | 0/7 | 7 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -840,6 +841,7 @@ Promoted, from the plan files:
 203. agent/plans/PLAN-dora-incident-reporting.md -- operator ruling ASKED:2026-12-14T15:40Z, promote it now: regime layer, DORA clocks and reports, the priced add-on
 204. agent/plans/PLAN-post-quantum.md -- operator ruling ASKED:2026-12-17T05:50Z: promote both, they hold the most blocked boxes (post-quantum PQ2 35, approval-tap AP7/AP6 26)
 205. agent/plans/PLAN-cli-approval-tap.md -- operator ruling ASKED:2026-12-17T05:50Z: promote both, they hold the most blocked boxes (post-quantum PQ2 35, approval-tap AP7/AP6 26)
+206. agent/plans/PLAN-free-tier-org-binding.md -- operator decisions 2026-12-17 on free-tier abuse, relayed by the cyber side session; phase 3 (renet and CLI)
 
 ## Generated
 

@@ -2773,6 +2773,24 @@
         "ea847388"
       ]
     },
+    "agent/plans/PLAN-free-tier-org-binding.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 7,
+      "done": 0,
+      "open_sigs": [
+        "3d3a45a1",
+        "4c8acd65",
+        "7fbc5ae7",
+        "8f35b935",
+        "c01fd2c1",
+        "da36afed",
+        "e052e907"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-fu-apply.md": {
       "status": "approved",
       "owner": "164e0358",
