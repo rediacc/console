@@ -1303,7 +1303,85 @@ def floor_vacuous(rc, out):
     return found.group(1)
 
 
-def floor_compare(root, rc, out, run_tip):
+# The `--- <label> (+<s>s..+<s>s rc=<n>)` header verify-changed prints above each step's output (the label cut at 160 characters).
+FLOOR_SECTION_RE = re.compile(r"^--- (.*) \(\+[\d.]+s\.\.\+[\d.]+s rc=(-?\d+)\)$")
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+# A lease or checkout root inside a finding line: the lease's tree and the tip's checkout name different roots for the same finding.
+WORKTREE_PREFIX_RE = re.compile(r"/\S*?/\.claude/worktrees/[^/\s]+/")
+
+
+def default_tip_step(root, label):
+    """`(rc, output)` of the red step `label` (`gate <command>` or `typecheck <tsconfig>`) run on the landing tip (the queue's checkout `root`) through the one-heavy-run wrapper, or None for a step kind with no plain rerun."""
+    if label.startswith("gate "):
+        argv = ["bash", "-c", label[len("gate ") :]]
+    elif label.startswith("typecheck "):
+        argv = ["npx", "tsc", "--noEmit", "--project", label[len("typecheck ") :]]
+    else:
+        return None
+    proc_ = subprocess.run(
+        [sys.executable, ".ci/rediacc_ci/dev/lease_weight.py", "--heavy", ".", *argv],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        timeout=FLOOR_TIMEOUT,
+        check=False,
+    )
+    return proc_.returncode, proc_.stdout + proc_.stderr
+
+
+def step_findings(root, body):
+    """The set of finding lines of one step's output: ANSI codes, trailing blanks, the checkout root and any lease tree root dropped, empty lines left out."""
+    prefix = str(root).rstrip("/") + "/"
+    found = set()
+    for line in (body or "").splitlines():
+        text = WORKTREE_PREFIX_RE.sub("", ANSI_RE.sub("", line)).replace(prefix, "").rstrip()
+        if text.strip() and not text.startswith("verify:"):
+            found.add(text)
+    return found
+
+
+def floor_step_bodies(out):
+    """`{label cut at 160: (rc, output text)}` of the step sections of a floor's output."""
+    sections: dict[str, tuple[int, list[str]]] = {}
+    current = None
+    for line in (out or "").splitlines():
+        m = FLOOR_SECTION_RE.match(line)
+        if m:
+            current = m.group(1)
+            sections[current] = (int(m.group(2)), [])
+        elif line.startswith("verify:"):
+            current = None
+        elif current is not None:
+            sections[current][1].append(line)
+    return {label: (rc, "\n".join(lines)) for label, (rc, lines) in sections.items()}
+
+
+def step_compare(root, out, labels, run_step):
+    """`(new findings, why)` of the red non-pytest steps `labels` against the landing tip: each step is rerun there (`run_step`, default `default_tip_step`) and the finding lines the lease's run has and the tip's lacks are new, the unit being the line as pytest's is the test id. `(None, why)` when a step has no rerun or no output to compare, or the tip run cannot start."""
+    bodies = floor_step_bodies(out)
+    new = []
+    for label in labels:
+        section = bodies.get(label[:160])
+        findings = step_findings(root, section[1]) if section else set()
+        if not findings:
+            return None, "a non-pytest step is red (%s)" % ", ".join(labels)
+        try:
+            tip = run_step(root, label)
+        except (OSError, subprocess.SubprocessError) as exc:
+            return None, "a non-pytest step is red (%s); the tip run could not start: %s" % (
+                ", ".join(labels),
+                exc,
+            )
+        if tip is None:
+            return None, "a non-pytest step is red (%s)" % ", ".join(labels)
+        tip_rc, tip_out = tip
+        if tip_rc != 0 and not step_findings(root, tip_out):
+            return None, "a non-pytest step is red (%s); the tip run gave no findings" % label
+        new.extend("%s: %s" % (label, f) for f in sorted(findings - step_findings(root, tip_out)))
+    return new, ""
+
+
+def floor_compare(root, rc, out, run_tip, run_step=None):
     """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name. `new` is None (defer as before) when the floor is not a finished pytest red with named ids, or the tip run cannot be read; `line` then says why. The unit is the test id, as `land_delta.judge` judges a gate: a test already red on the tip is the tip's red, whatever its message (review ea9351e2.2)."""
     matches = [m for line in (out or "").splitlines() if (m := FLOOR_STEP_RE.match(line))]
     steps = [(int(m.group(1)), m.group(2)) for m in matches]
@@ -1313,9 +1391,19 @@ def floor_compare(root, rc, out, run_tip):
         return None, "no tip compare: the floor gave rc=%d" % rc
     if cut:
         return None, "no tip compare: a step did not finish (%s)" % ", ".join(cut)
+    step_new: list[str] = []
     if other:
-        return None, "no tip compare: a non-pytest step is red (%s)" % ", ".join(other)
+        step_new, why = step_compare(
+            root, out, other, default_tip_step if run_step is None else run_step
+        )
+        if step_new is None:
+            return None, "no tip compare: %s" % why
     failing = floor_failing_ids(out)
+    if other and not failing:
+        count = len(step_new)
+        return step_new, "%d new finding(s) in %s" % (count, ", ".join(other)) + (
+            ": %s" % "; ".join(step_new[:5]) if step_new else ""
+        )
     if not failing or not any(code != 0 for code, _ in steps):
         return None, "no tip compare: the floor named no failing test id"
     try:
@@ -1325,7 +1413,7 @@ def floor_compare(root, rc, out, run_tip):
     if known is None:
         return None, "no tip compare: %s" % why
     cycle = land_delta.judge(failing, known, {}, dict.fromkeys(failing, "fail"))
-    new = list(cycle.new_red)
+    new = [*cycle.new_red, *step_new]
     line = "%d failing, %d also fail on the tip, %d new" % (
         len(failing),
         len(cycle.known_red),
@@ -1345,17 +1433,44 @@ def default_reseed(root, lease_id):
     return lease_slim.ensure_seeded(main, lease_id)
 
 
+def dependency_holds(common, entry):
+    """`{lease id: deferred line}` of the leases of `entry` that carry `Depends-On-Lease` on a lease outside the entry that still holds an unlanded commit: the line the picks would write (`land_delta.dependency_line`). A lease whose trailers cannot be read has none here, as in `lease_group_inputs`."""
+    _paths, links = lease_group_inputs(common, entry["ids"])
+    pending, _absent = worktree_land_run._outside_links(entry.get("root") or ".", links)
+    return {
+        lease_id: land_delta.dependency_line(lease_id, dep, pending[dep])
+        for lease_id, link in links.items()
+        for dep in link.depends
+        if dep in pending
+    }
+
+
 def floor_reds(
-    common, n, entry, run_floor, path, run_tip=None, run_reseed=None, read_deferral=None
+    common,
+    n,
+    entry,
+    run_floor,
+    path,
+    run_tip=None,
+    run_reseed=None,
+    read_deferral=None,
+    read_holds=None,
+    run_step=None,
 ):
     """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why.
     The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. Before its floor, each lease's dependencies are re-seeded when they need it (`run_reseed`, default `default_reseed`, which returns `[]` for a lease that needs nothing): a slimmed lease, or one without its root `node_modules`, would otherwise fail the floor on missing modules alone (2026-12-15, after `gc --slim`). A re-seed that raises defers the lease with the seed's own error, not as a floor red, and its floor does not run; a re-seed that ran is named in the entry's log and on the drainer's log. A lease with no record or no tree has no floor here (the batch refuses it by name); a record that cannot be read (`lease_tree_bases` raises) is a floor red naming that error, and a red of that kind names no test id, so it defers without a tip compare."""
     run_tip = default_tip_floor if run_tip is None else run_tip
     run_reseed = default_reseed if run_reseed is None else run_reseed
     read_deferral = lease_deferral if read_deferral is None else read_deferral
+    read_holds = dependency_holds if read_holds is None else read_holds
     reds, known_lines, trees, unread, notes = {}, [], [], {}, []
     deferrals = {}
+    # A lease that depends on an unlanded lease outside the batch is deferred as dependent before its floor, as the picks would: its floor would run against a tree missing that lease's work, and the red would be recorded against its author.
+    held = read_holds(common, entry)
+    reds.update(held)
     for lease_id in entry["ids"]:
+        if lease_id in held:
+            continue
         try:
             found = lease_tree_bases(common, lease_id)
         except RuntimeError as exc:
@@ -1431,7 +1546,7 @@ def floor_reds(
                 % (vacuous, "; resume author agent %s" % author if author else "")
             )
             continue
-        new, compared = floor_compare(entry.get("root") or ".", rc, out, run_tip)
+        new, compared = floor_compare(entry.get("root") or ".", rc, out, run_tip, run_step)
         if new == []:
             known_lines.append("floor-known: lease %s %s; not deferred\n" % (lease_id, compared))
             continue
@@ -1477,7 +1592,10 @@ def floor_reds(
             out.write(line + "\n")
             _drainer_log(common, "entry %d %s" % (n, line))
         for lease_id, why in reds.items():
-            out.write("floor-red: lease %s %s\n" % (lease_id, why))
+            if lease_id in held:
+                out.write("floor-held: %s\n" % why)
+            else:
+                out.write("floor-red: lease %s %s\n" % (lease_id, why))
     return reds
 
 

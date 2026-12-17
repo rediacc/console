@@ -324,3 +324,120 @@ def test_a_refused_receipt_after_gate_exit_0_does_not_claim_the_gate_exited_1(co
     assert "exited 1" not in why
     assert "red: check:x" in why
     assert set(lq.pending_deferrals(common)) == {"a-1"}
+
+
+def test_a_lease_depending_on_an_unlanded_lease_outside_the_batch_is_held_before_its_floor(
+    common, tmp_path
+):
+    _lease_record(common, tmp_path, "a-1")
+    _lease_record(common, tmp_path, "b-1")
+    ran = []
+
+    def floor(tree):
+        ran.append(tree.name)
+        return 0, "ok"
+
+    line = lq.land_delta.dependency_line("a-1", "dep-9", lq.land_delta.UNLANDED_ELSEWHERE)
+    path = tmp_path / "floor.log"
+    reds = lq.floor_reds(
+        common,
+        1,
+        {"ids": ["a-1", "b-1"]},
+        floor,
+        path,
+        run_reseed=lambda _root, _id: [],
+        read_deferral=lambda _tree: None,
+        read_holds=lambda _c, _e: {"a-1": line},
+    )
+    assert reds == {"a-1": line}
+    assert ran == ["b-1"], "the dependent's floor never runs"
+    text = path.read_text()
+    assert "floor-held: " + line in text
+    assert "floor-red" not in text
+    assert any(
+        row.get("id") == "a-1" and row.get("event") == "deferred" and row["why"] == line
+        for row in lq._events(common)
+    )
+
+
+def test_dependency_holds_names_only_the_leases_whose_dependency_is_unlanded(
+    common, tmp_path, monkeypatch
+):
+    links = {
+        "a-1": lq.land_delta.Link("a-1", ("dep-9", "gone-1"), ""),
+        "b-1": lq.land_delta.Link("b-1", (), ""),
+    }
+    monkeypatch.setattr(lq, "lease_group_inputs", lambda _c, _ids: ({}, links))
+    monkeypatch.setattr(
+        lq.worktree_land_run,
+        "_outside_links",
+        lambda _root, _links: ({"dep-9": lq.land_delta.UNLANDED_ELSEWHERE}, {}),
+    )
+    holds = lq.dependency_holds(common, {"ids": ["a-1", "b-1"], "root": str(tmp_path)})
+    assert list(holds) == ["a-1"]
+    assert "dep-9" in holds["a-1"]
+    assert "gone-1" not in holds["a-1"]
+
+
+GATE = "PYTHONPATH=.ci python3 -m rediacc_ci.quality.x"
+
+
+def _gate_red(*findings):
+    body = "".join("%s\n" % f for f in findings)
+    return (
+        "--- gate %s (+0.0s..+3.0s rc=1)\n%sverify: rc=1 3.0s gate %s\n"
+        "verify: FAILED (1 step(s))\n" % (GATE, body, GATE)
+    )
+
+
+def test_a_gate_red_the_tip_shares_is_admitted_without_a_new_finding():
+    out = _gate_red("x: finding A", "x: finding B")
+    seen = []
+
+    def run_step(_root, label):
+        seen.append(label)
+        return 1, "x: finding A\nx: finding B\n"
+
+    new, line = lq.floor_compare("/nonexistent", 1, out, lambda _r, _i: (0, ""), run_step)
+    assert seen == ["gate " + GATE]
+    assert new == []
+    assert "0 new" in line
+
+
+def test_control_a_gate_red_with_a_finding_the_tip_lacks_stays_deferred():
+    out = _gate_red("x: finding A", "x: finding NEW")
+    new, _line = lq.floor_compare(
+        "/nonexistent", 1, out, lambda _r, _i: (0, ""), lambda _r, _l: (1, "x: finding A\n")
+    )
+    assert new
+    assert new == ["gate %s: x: finding NEW" % GATE]
+
+
+def test_a_gate_red_that_is_green_on_the_tip_is_all_new():
+    out = _gate_red("x: finding A")
+    new, _line = lq.floor_compare(
+        "/nonexistent", 1, out, lambda _r, _i: (0, ""), lambda _r, _l: (0, "")
+    )
+    assert new == ["gate %s: x: finding A" % GATE]
+
+
+def test_a_tip_gate_run_with_no_output_cannot_be_compared():
+    out = _gate_red("x: finding A")
+    new, line = lq.floor_compare(
+        "/nonexistent", 1, out, lambda _r, _i: (0, ""), lambda _r, _l: (2, "")
+    )
+    assert new is None
+    assert "no tip compare" in line
+
+
+def test_lease_tree_roots_do_not_make_a_shared_finding_new():
+    lease = "/h/console/.claude/worktrees/agent-1/"
+    out = _gate_red("%sa.ts:1 bad" % lease)
+    new, _line = lq.floor_compare(
+        "/h/console",
+        1,
+        out,
+        lambda _r, _i: (0, ""),
+        lambda _r, _l: (1, "/h/console/a.ts:1 bad\n"),
+    )
+    assert new == []
