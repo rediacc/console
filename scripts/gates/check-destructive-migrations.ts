@@ -60,7 +60,7 @@ import path from 'node:path';
 import { validateBlockerQuality } from '../lib/blocker-validator.js';
 import { dispatchSelftest, selftestFailer } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
-import { baselineAdditions, renderRefusal, writeBaselineVerdict } from '../lib/gate-shapes.js';
+import { shrinkOnlyRefusal } from '../lib/gate-shapes.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIR = 'private/account/drizzle';
@@ -264,24 +264,12 @@ export function drainBaseline(v: BaselineVerdict, baseline: BaselineEntry[]): Ba
   }
   const stale = new Set(v.stale.map((e) => e.id));
   const next = baseline.filter((e) => !stale.has(e.id));
-  const verdictOfWrite = writeBaselineVerdict({
-    baselineExists: true,
-    firstSeedFlag: false,
-    additions: baselineAdditions(
-      baseline.map((e) => e.id),
-      next.map((e) => e.id)
-    ),
-  });
-  if (verdictOfWrite !== null) {
-    throw new Error(
-      renderRefusal(verdictOfWrite, {
-        baselineLabel: 'the destructive-migration baseline',
-        noun: 'entry',
-        previousCount: baseline.length,
-        newCount: next.length,
-      })
-    );
-  }
+  const refusalOfWrite = shrinkOnlyRefusal(
+    baseline.map((e) => e.id),
+    next.map((e) => e.id),
+    { baselineLabel: 'the destructive-migration baseline', noun: 'entry' }
+  );
+  if (refusalOfWrite !== null) throw new Error(refusalOfWrite);
   return next;
 }
 
@@ -575,23 +563,13 @@ function main(): void {
       console.error(`✗ ${(e as Error).message}`);
       process.exit(1);
     }
-    const refusal = writeBaselineVerdict({
-      baselineExists: true,
-      firstSeedFlag: false,
-      additions: baselineAdditions(
-        baseline.entries.map((e) => e.id),
-        next.map((e) => e.id)
-      ),
-    });
+    const refusal = shrinkOnlyRefusal(
+      baseline.entries.map((e) => e.id),
+      next.map((e) => e.id),
+      { baselineLabel: BASELINE, noun: 'entry' }
+    );
     if (refusal !== null) {
-      console.error(
-        `✗ ${renderRefusal(refusal, {
-          baselineLabel: BASELINE,
-          noun: 'entry',
-          previousCount: baseline.entries.length,
-          newCount: next.length,
-        })}`
-      );
+      console.error(`✗ ${refusal}`);
       process.exit(1);
     }
     writeBaseline({ ...baseline, entries: next });

@@ -52,7 +52,7 @@ import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { normalizeSource } from '../../packages/ai-knowledge/src/source-hash.js';
 import { verdictRc } from '../lib/controls.js';
-import { baselineAdditions, renderRefusal, writeBaselineVerdict } from '../lib/gate-shapes.js';
+import { shrinkOnlyRefusal } from '../lib/gate-shapes.js';
 
 type Severity = 'none' | 'caution' | 'destructive';
 const RANK: Record<Severity, number> = { none: 0, caution: 1, destructive: 2 };
@@ -348,24 +348,16 @@ function writeBaselines(root: string, v: Verdict, inp: Input): void {
     stale: inp.staleBaseline.filter((k) => !v.drainStale.includes(k)),
   };
   // The composition trap: the written sets may only be subsets of the read ones, decided by the shared guard.
-  const verdict = writeBaselineVerdict({
-    baselineExists: true,
-    firstSeedFlag: false,
-    additions: [
-      ...baselineAdditions(inp.missingBaseline, next.missing),
-      ...baselineAdditions(inp.staleBaseline, next.stale),
-    ],
-  });
-  if (verdict !== null) {
-    throw new Error(
-      renderRefusal(verdict, {
-        baselineLabel: `${MISSING_FILE} and ${STALE_FILE}`,
-        noun: 'entry',
-        previousCount: inp.missingBaseline.length + inp.staleBaseline.length,
-        newCount: next.missing.length + next.stale.length,
-      })
-    );
-  }
+  const tagged = (m: readonly string[], s: readonly string[]): string[] => [
+    ...m.map((k) => `missing:${k}`),
+    ...s.map((k) => `stale:${k}`),
+  ];
+  const refusal = shrinkOnlyRefusal(
+    tagged(inp.missingBaseline, inp.staleBaseline),
+    tagged(next.missing, next.stale),
+    { baselineLabel: `${MISSING_FILE} and ${STALE_FILE}`, noun: 'entry' }
+  );
+  if (refusal !== null) throw new Error(refusal);
   fs.writeFileSync(
     path.join(root, MISSING_FILE),
     `${JSON.stringify({ missing: next.missing }, null, 2)}\n`
