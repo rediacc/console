@@ -21,8 +21,9 @@
  *   6. The related solutions (`exploreSolutions`: the `related` constellation with the click-to-play
  *      player) and the closing band with the free account (`bottomCta`).
  *
- * Two named slots, filled only by a sector page (SectorPage.astro): `after-hero-line` (its plain "what it is"
- * line) and `after-rows` (its proof block, between the rows and the map). The closing band takes the contact-first
+ * Named slots: `after-hero-line` (a sector page's plain "what it is" line), `video-note` (a note under the film:
+ * the for-ai-agents terminal illustration) and `after-rows` (a sector page's proof block, or the for-ai-agents
+ * page's own sections, between the rows and the map). The closing band takes the contact-first
  * variant when `bottom.contact` is set.
  *
  * Persona pages can adopt it by passing their own subtree in `content` with the same shape (hero, proof,
@@ -196,6 +197,8 @@ const heroCtaLabel = content.bottomCta?.primaryCta ?? t('getStarted.cta.primary'
     <section class="spt-video">
       <div class="spt-video-inner sp-hero-media">
         <SPSolutionVideo lang={lang} slug={slug} />
+        {/* A page's note under its film (the for-ai-agents terminal illustration, PersonaPage.astro). */}
+        <slot name="video-note" />
       </div>
     </section>
   )

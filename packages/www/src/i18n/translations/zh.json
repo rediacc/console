@@ -1623,35 +1623,7 @@
         },
         "comparison": {
           "title": "智能体会遇到什么",
-          "description": "智能体会遇到的两类工具，与 rdc 对照。中间一列因厂商而异，所以单元格如实标注，不做猜测。Rediacc 一列来自「来源」下列出的文档。",
-          "capabilityLabel": "功能",
-          "features": [
-            {
-              "name": "无需浏览器登录即可工作",
-              "values": ["cross", "check", "rediacc"],
-              "refs": [0, 0, 0]
-            },
-            {
-              "name": "以 JSON 回复",
-              "values": ["cross", "通常是可选项", "rediacc"],
-              "refs": [0, 0, 1]
-            },
-            {
-              "name": "每条命令的回复格式一致",
-              "values": ["cross", "因工具而异", "rediacc"],
-              "refs": [0, 0, 0]
-            },
-            {
-              "name": "智能体可自行列出的工具 (MCP)",
-              "values": ["cross", "因厂商而异", "rediacc"],
-              "refs": [0, 0, 2]
-            },
-            {
-              "name": "有风险的步骤要等人确认",
-              "values": ["因配置而异", "因配置而异", "rediacc"],
-              "refs": [0, 0, 4]
-            }
-          ]
+          "description": "智能体会遇到的两类工具，与 rdc 对照。中间一列因厂商而异，所以单元格如实标注，不做猜测。Rediacc 一列来自「来源」下列出的文档。"
         },
         "hero": {
           "title": "AI 智能体可以通过命令行运行的基础设施。",
@@ -1689,34 +1661,6 @@
         },
         "problem": {
           "description": "AI 编程助手可以独立编写、测试和调试代码。但部署或检查基础设施时，它常常碰壁：需要浏览器的控制台、为人设计的登录流程，以及难以解析的回复。",
-          "statCallouts": [],
-          "timeline": {
-            "newLabel": "用 Rediacc",
-            "newSteps": ["rdc repo up", "JSON", "完成"],
-            "oldLabel": "传统基础设施",
-            "oldSteps": [
-              {
-                "day": "步骤 1",
-                "text": "打开仪表盘"
-              },
-              {
-                "day": "步骤 2",
-                "text": "浏览器登录"
-              },
-              {
-                "day": "步骤 3",
-                "text": "解析 HTML"
-              },
-              {
-                "day": "步骤 4",
-                "text": "自定义 API"
-              },
-              {
-                "day": "步骤 5",
-                "text": "智能体卡住"
-              }
-            ]
-          },
           "title": "AI Agent 功能强大，但大多数基础设施都在与之作对"
         },
         "references": {
@@ -1752,46 +1696,10 @@
             "heading": "智能体能找到工具，并以同样的方式读取每个回复",
             "body": "连接到 Rediacc 的工具服务器（MCP，AI 工具调用软件的标准方式）后，智能体可以列出工具并按名称调用。在没有终端时，每条命令都以同一种格式的 JSON（程序可读取的纯数据格式）回复。"
           },
-          "checkOnCopy": {
-            "heading": "智能体在副本上而不是生产环境上测试修复",
-            "body": "它先分叉出应用的副本，在副本上应用修复并运行健康检查，所以修错了也只是废掉一份副本。生产环境照常提供服务。"
-          },
           "copyReach": {
             "heading": "智能体的副本只能访问你允许的主机",
             "body": "新副本只能访问下载应用镜像的那些地址，通过一项设置可以彻底断开它的网络，或加入你列出的主机。其他访问会立刻被副本之外的规则拒绝，副本内部的任何东西都改不了这条规则；原应用的网络不受限制。"
-          },
-          "passkeyOnce": {
-            "heading": "智能体对生产环境的改动要等人用通行密钥确认",
-            "body": "一次通行密钥（设备登录方式）只批准一条命令，只能用一次。如果批准之前目标发生了变化，这次批准就不再适用。"
           }
-        },
-        "techDiff": {
-          "description": "智能体运行 rdc 时，每个回复都是同一结构的 JSON，所以用一种方式就能解析全部。API 令牌和机器密钥意味着不需要浏览器登录流程。",
-          "rediaccLabel": "Rediacc（rdc CLI）",
-          "rows": [
-            {
-              "traditional": "图形化控制台：需要浏览器自动化或截图",
-              "rediacc": "CLI 优先：所有操作都是 shell 命令"
-            },
-            {
-              "traditional": "浏览器登录：为人设计，而非为智能体",
-              "rediacc": "API 令牌和机器密钥：无需浏览器"
-            },
-            {
-              "traditional": "HTML 或无结构输出：解析脆弱",
-              "rediacc": "JSON 信封：每个回复结构一致"
-            },
-            {
-              "traditional": "无自动发现：Agent 需要文档或硬编码的 API 调用",
-              "rediacc": "MCP server：运行时发现带类型工具"
-            },
-            {
-              "traditional": "集群变更：网页控制台、配置向导、多步骤运维手册",
-              "rediacc": "rdc cluster fork：一条命令，一个 JSON 回复，整个集群"
-            }
-          ],
-          "title": "rdc 为何为 AI Agent 量身打造",
-          "traditionalLabel": "传统平台"
         },
         "worry": "智能体能修好这个问题，同时把生产环境留给我吗？"
       },

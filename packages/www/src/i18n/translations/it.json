@@ -1648,35 +1648,7 @@
         },
         "comparison": {
           "title": "Cosa incontra un agente",
-          "description": "Due tipi di strumenti che un agente incontra, messi a confronto con rdc. La colonna centrale cambia da fornitore a fornitore, quindi le sue celle lo dicono invece di tirare a indovinare. La colonna Rediacc deriva dalla documentazione elencata sotto Fonti.",
-          "capabilityLabel": "Funzionalità",
-          "features": [
-            {
-              "name": "Funziona senza login dal browser",
-              "values": ["cross", "check", "rediacc"],
-              "refs": [0, 0, 0]
-            },
-            {
-              "name": "Risponde in JSON",
-              "values": ["cross", "Di solito è un'opzione", "rediacc"],
-              "refs": [0, 0, 1]
-            },
-            {
-              "name": "Un unico formato di risposta per ogni comando",
-              "values": ["cross", "Dipende dallo strumento", "rediacc"],
-              "refs": [0, 0, 0]
-            },
-            {
-              "name": "Strumenti che l'agente può elencare da solo (MCP)",
-              "values": ["cross", "Dipende dal fornitore", "rediacc"],
-              "refs": [0, 0, 2]
-            },
-            {
-              "name": "Un passaggio rischioso aspetta una persona",
-              "values": ["Dipende dalla configurazione", "Dipende dalla configurazione", "rediacc"],
-              "refs": [0, 0, 4]
-            }
-          ]
+          "description": "Due tipi di strumenti che un agente incontra, messi a confronto con rdc. La colonna centrale cambia da fornitore a fornitore, quindi le sue celle lo dicono invece di tirare a indovinare. La colonna Rediacc deriva dalla documentazione elencata sotto Fonti."
         },
         "hero": {
           "title": "Un'infrastruttura che un agente AI può gestire dalla riga di comando.",
@@ -1714,34 +1686,6 @@
         },
         "problem": {
           "description": "Un assistente di programmazione AI sa scrivere, testare ed eseguire il debug del codice da solo. Per distribuire o controllare l'infrastruttura, però, spesso si scontra con un muro: dashboard che richiedono un browser, flussi di login pensati per le persone e risposte difficili da interpretare.",
-          "statCallouts": [],
-          "timeline": {
-            "newLabel": "Con Rediacc",
-            "newSteps": ["rdc repo up", "JSON", "Fatto"],
-            "oldLabel": "Infrastruttura tradizionale",
-            "oldSteps": [
-              {
-                "day": "Passo 1",
-                "text": "Apri dashboard"
-              },
-              {
-                "day": "Passo 2",
-                "text": "Login dal browser"
-              },
-              {
-                "day": "Passo 3",
-                "text": "Analizza HTML"
-              },
-              {
-                "day": "Passo 4",
-                "text": "API personalizzata"
-              },
-              {
-                "day": "Passo 5",
-                "text": "Agente bloccato"
-              }
-            ]
-          },
           "title": "Gli agenti AI sono potenti, ma l'infrastruttura tradizionale non li supporta"
         },
         "references": {
@@ -1777,46 +1721,10 @@
             "heading": "L'agente trova gli strumenti e legge ogni risposta allo stesso modo",
             "body": "Collegato al server di strumenti di Rediacc (MCP, un modo standard con cui gli strumenti AI richiamano il software), un agente elenca gli strumenti e li chiama per nome. Senza terminale, ogni comando risponde in JSON (un semplice formato di dati che i programmi leggono), sempre con la stessa struttura."
           },
-          "checkOnCopy": {
-            "heading": "L'agente prova la sua correzione su una copia, non sulla produzione",
-            "body": "Fa il fork dell'app, applica la correzione ed esegue l'health check sulla copia, così una correzione sbagliata costa una copia. La produzione continua a servire."
-          },
           "copyReach": {
             "heading": "La copia dell'agente raggiunge solo gli host che consenti",
             "body": "Una nuova copia raggiunge solo i luoghi da cui si scaricano le immagini delle app, e un'impostazione la isola del tutto oppure aggiunge gli host che indichi. Tutto il resto viene rifiutato subito da una regola tenuta fuori dalla copia, dove nulla al suo interno può modificarla; la rete dell'app originale non ha limiti."
-          },
-          "passkeyOnce": {
-            "heading": "La modifica dell'agente alla produzione aspetta la passkey di una persona",
-            "body": "Una passkey (un accesso dal dispositivo) approva un solo comando, una sola volta. Se la destinazione cambia prima dell'approvazione, l'approvazione non vale più."
           }
-        },
-        "techDiff": {
-          "description": "Quando un agente esegue rdc, ogni risposta è JSON con la stessa struttura, quindi un agente le interpreta tutte allo stesso modo. Token API e segreti di macchina significano nessun flusso di login dal browser.",
-          "rediaccLabel": "Rediacc (rdc CLI)",
-          "rows": [
-            {
-              "traditional": "Dashboard grafiche: richiedono automazione del browser o screenshot",
-              "rediacc": "CLI-first: le operazioni sono comandi di shell"
-            },
-            {
-              "traditional": "Login dal browser: pensato per le persone, non per gli agenti",
-              "rediacc": "Token API e segreti di macchina: nessun browser necessario"
-            },
-            {
-              "traditional": "HTML o output non strutturato: parsing fragile",
-              "rediacc": "Busta JSON: la stessa struttura in ogni risposta"
-            },
-            {
-              "traditional": "Nessuna discovery: gli agenti hanno bisogno di docs o API hardcoded",
-              "rediacc": "Server MCP: strumenti tipizzati rilevati a runtime"
-            },
-            {
-              "traditional": "Modifiche al cluster: console web, wizard, runbook a più fasi",
-              "rediacc": "rdc cluster fork: un comando, una risposta JSON, l'intero cluster"
-            }
-          ],
-          "title": "Perché rdc è progettato per gli agenti AI",
-          "traditionalLabel": "Piattaforme tradizionali"
         },
         "worry": "Un agente può sistemare questo problema lasciando a me la produzione?"
       },

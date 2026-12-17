@@ -1646,35 +1646,7 @@
         },
         "comparison": {
           "title": "Ce que rencontre un agent",
-          "description": "Deux types d'outils qu'un agent rencontre, comparés à rdc. La colonne du milieu varie selon l'éditeur, donc ses cellules le disent plutôt que de deviner. La colonne Rediacc provient de la documentation listée sous Sources.",
-          "capabilityLabel": "Capacité",
-          "features": [
-            {
-              "name": "Fonctionne sans connexion par navigateur",
-              "values": ["cross", "check", "rediacc"],
-              "refs": [0, 0, 0]
-            },
-            {
-              "name": "Répond en JSON",
-              "values": ["cross", "Souvent en option", "rediacc"],
-              "refs": [0, 0, 1]
-            },
-            {
-              "name": "Une seule forme de réponse pour chaque commande",
-              "values": ["cross", "Varie selon l'outil", "rediacc"],
-              "refs": [0, 0, 0]
-            },
-            {
-              "name": "Des outils que l'agent peut lister lui-même (MCP)",
-              "values": ["cross", "Varie selon l'éditeur", "rediacc"],
-              "refs": [0, 0, 2]
-            },
-            {
-              "name": "Une étape risquée attend une personne",
-              "values": ["Varie selon la configuration", "Varie selon la configuration", "rediacc"],
-              "refs": [0, 0, 4]
-            }
-          ]
+          "description": "Deux types d'outils qu'un agent rencontre, comparés à rdc. La colonne du milieu varie selon l'éditeur, donc ses cellules le disent plutôt que de deviner. La colonne Rediacc provient de la documentation listée sous Sources."
         },
         "hero": {
           "title": "Une infrastructure qu'un agent IA pilote en ligne de commande.",
@@ -1712,34 +1684,6 @@
         },
         "problem": {
           "description": "Un assistant de code IA sait écrire, tester et déboguer du code tout seul. Pour déployer ou vérifier une infrastructure, il se heurte souvent à un mur : des tableaux de bord qui exigent un navigateur, des connexions pensées pour des humains, et des réponses difficiles à analyser.",
-          "statCallouts": [],
-          "timeline": {
-            "newLabel": "Avec Rediacc",
-            "newSteps": ["rdc repo up", "JSON", "Voilà"],
-            "oldLabel": "Infrastructure traditionnelle",
-            "oldSteps": [
-              {
-                "day": "Étape 1",
-                "text": "Ouvrir le tableau de bord"
-              },
-              {
-                "day": "Étape 2",
-                "text": "Connexion par navigateur"
-              },
-              {
-                "day": "Étape 3",
-                "text": "Analyser le HTML"
-              },
-              {
-                "day": "Étape 4",
-                "text": "API sur mesure"
-              },
-              {
-                "day": "Étape 5",
-                "text": "Agent bloqué"
-              }
-            ]
-          },
           "title": "Les agents IA sont puissants. Mais la plupart des infrastructures les combattent."
         },
         "references": {
@@ -1775,46 +1719,10 @@
             "heading": "L'agent trouve les outils et lit chaque réponse de la même façon",
             "body": "Connecté au serveur d'outils de Rediacc (MCP, une façon standard pour les outils d'IA d'appeler des logiciels), un agent liste les outils et les appelle par leur nom. Sans terminal, chaque commande répond en JSON (un format de données simple que les programmes lisent), toujours sous la même forme."
           },
-          "checkOnCopy": {
-            "heading": "L'agent teste son correctif sur une copie, pas en production",
-            "body": "Il fork l'application, applique le correctif et lance le contrôle de santé sur la copie : un mauvais correctif ne coûte qu'une copie. La production continue de servir."
-          },
           "copyReach": {
             "heading": "La copie de l'agent n'atteint que les hôtes que vous autorisez",
             "body": "Une nouvelle copie n'atteint que les adresses d'où l'on télécharge les images d'application, et un réglage la coupe entièrement ou ajoute les hôtes que vous listez. Tout le reste est refusé aussitôt par une règle située hors de la copie, que rien de ce qui s'y trouve ne peut modifier ; le réseau de l'application d'origine n'est pas limité."
-          },
-          "passkeyOnce": {
-            "heading": "Le changement de l'agent en production attend la passkey d'une personne",
-            "body": "Une passkey (une connexion par appareil) approuve une commande, une seule fois. Si la cible change avant l'approbation, celle-ci ne s'applique plus."
           }
-        },
-        "techDiff": {
-          "description": "Quand un agent exécute rdc, chaque réponse est du JSON de même forme, donc l'agent les analyse toutes de la même manière. Les jetons d'API et les secrets de machine évitent les connexions par navigateur.",
-          "rediaccLabel": "Rediacc (rdc CLI)",
-          "rows": [
-            {
-              "traditional": "Tableaux de bord graphiques : il faut automatiser un navigateur ou lire des captures d'écran",
-              "rediacc": "CLI d'abord : les opérations sont des commandes shell"
-            },
-            {
-              "traditional": "Connexion par navigateur : pensée pour les humains, pas pour les agents",
-              "rediacc": "Jetons d'API et secrets de machine : aucun navigateur nécessaire"
-            },
-            {
-              "traditional": "HTML ou sortie non structurée : analyse fragile",
-              "rediacc": "Enveloppe JSON : la même forme pour chaque réponse"
-            },
-            {
-              "traditional": "Zéro découverte : les agents ont besoin de docs ou d'appels API codés en dur",
-              "rediacc": "Serveur MCP : outils typés découverts à l'exécution"
-            },
-            {
-              "traditional": "Changements de cluster : consoles web, assistants, runbooks à plusieurs étapes",
-              "rediacc": "rdc cluster fork : une commande, une réponse JSON, tout le cluster"
-            }
-          ],
-          "title": "Pourquoi rdc est pensé pour les agents IA",
-          "traditionalLabel": "Plateformes traditionnelles"
         },
         "worry": "Un agent peut-il corriger ça, mais me laisser la production ?"
       },

@@ -22,7 +22,7 @@ export interface PersonaPageConfig {
   /**
    * The comparison disclosure's competitor columns, in the order of `comparison.features[].values` in the page's
    * catalog subtree (the last value is Rediacc's). Every persona page carries the same three disclosures as a
-   * solution page, so this is required.
+   * solution page, so this is required; a page that draws its own comparison (`body`) passes none.
    */
   competitors: readonly string[];
   /** The hero's picture: the live product playing one sample chat. */
@@ -33,6 +33,12 @@ export interface PersonaPageConfig {
    * (at most WORRY_MAX characters, first person, no statistics: src/data/sample-chats/index.ts).
    */
   worry: { key: string; en: string };
+  /**
+   * The page's own sections between the film and the related solutions (PersonaPage.astro): `agent-guardrails` is
+   * the for-ai-agents page's problem, six limits, comparison, how it connects, limits and FAQ
+   * (AgentGuardrails.astro), with its rows drawn there instead of as the template's.
+   */
+  body?: 'agent-guardrails';
   /** The bottom band's second link, after the free account. Internal hrefs are relative to /{lang}. */
   secondary: { href: string; external?: boolean; labelKey: string; labelEn: string };
 }
@@ -133,16 +139,18 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     contentKey: 'forAiAgents',
     personaType: 'ai-agent',
     role: 'test',
-    sections: without('proof'),
-    // Two kinds of tool, not named vendors: the repo holds no vendor sources for agent tooling.
-    competitors: ['Web dashboard', 'Cloud CLI'],
+    // "AI agents, with guardrails" (operator-approved design 2026-12-17): the hero, the film, then the page's own
+    // sections (body) in place of the template's steps and disclosures; its comparison is drawn there, visible.
+    sections: ['hero', 'video', 'exploreSolutions', 'bottomCta'],
+    competitors: [],
+    body: 'agent-guardrails',
     // The agent's own run: it checks the advisory, tries the fix on a copy, and the production step waits for a
     // person's passkey (fix-a-cve). The recent names it from the agent's side.
     template: {
       hero: {
         kind: 'chat',
         chat: 'vulnerability-management',
-        recent: { key: 'agentFix', en: 'Let an agent fix the exposed app on a copy' },
+        recent: { key: 'agentFix', en: 'Let an agent fix it, inside limits' },
       },
     },
     worry: {
@@ -150,9 +158,9 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
       en: 'Can an agent fix this but leave production to me?',
     },
     secondary: {
-      href: '/docs/ai-agents-overview',
+      href: '/docs/ai-agents-safety',
       labelKey: 'pages.personaPages.forAiAgents.bottomCta.secondary',
-      labelEn: 'Read the agent docs',
+      labelEn: 'Read the agent safety docs',
     },
   },
 };

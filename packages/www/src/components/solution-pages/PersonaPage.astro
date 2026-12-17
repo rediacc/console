@@ -15,6 +15,8 @@ import { PERSONA_PAGES, PERSONA_PRIMARY_HREF } from '../../config/persona-pages'
 import { SITE_URL } from '../../config/constants';
 import Breadcrumb from '../Breadcrumb.astro';
 import { resolveShareVideo } from '../../utils/solution-video';
+import AgentGuardrails from './AgentGuardrails.astro';
+import AgentTerminalFigure from './AgentTerminalFigure.astro';
 import '../../styles/solution-pages.css';
 import '../../styles/persona-pages.css';
 
@@ -43,7 +45,9 @@ const secondaryHref =
   secondary.external || /^https?:\/\//.test(secondary.href) ? secondary.href : `/${lang}${secondary.href}`;
 const secondaryLabel = t(secondary.labelKey as any, secondary.labelEn);
 
-const pageTitle = content.hero?.title ?? slug;
+const guardrails = config.body === 'agent-guardrails';
+// The guardrails page's H1 is two sentences: its breadcrumb takes the page's name from the nav.
+const pageTitle = guardrails ? t('navigation.forAiAgents') : (content.hero?.title ?? slug);
 const breadcrumbItems = [
   { name: t('navigation.home'), url: `/${lang}` },
   { name: pageTitle, url: `/${lang}/${slug}` },
@@ -71,7 +75,16 @@ const breadcrumbItems = [
       competitors={config.competitors}
       worry={t(config.worry.key as any, config.worry.en)}
       bottom={{ primary: PERSONA_PRIMARY_HREF, secondaryHref, secondaryLabel }}
-    />
+      pageRows={guardrails ? [] : undefined}
+    >
+      {/* The guardrails page draws its rows inside its own sections (AgentGuardrails.astro), not as the template's. */}
+      {guardrails && content.terminal?.caption && (
+        <AgentTerminalFigure slot="video-note" caption={content.terminal.caption} />
+      )}
+      {guardrails && (
+        <AgentGuardrails slot="after-rows" lang={lang} content={content} contentPath={contentPath} />
+      )}
+    </SolutionTemplate>
   </div>
 
   <StructuredData

@@ -77,10 +77,10 @@
         "tagline": "Predictable costs. Zero vendor lock-in."
       },
       "ai-agent": {
-        "tagline": "CLI-first. JSON output. Agent-native."
+        "tagline": "Agents work on copies. Production waits for you."
       }
     },
-    "forAiAgents": "For AI Agents",
+    "forAiAgents": "AI agents, with guardrails",
     "browseAllDocs": "Browse all docs",
     "ai": "AI",
     "industries": {
@@ -8560,138 +8560,90 @@
       },
       "forAiAgents": {
         "meta": {
-          "title": "For AI Agents: A CLI With JSON Replies and an MCP Server | Rediacc",
-          "description": "Rediacc is operated from a command line that replies in JSON, with API tokens and machine secrets for sign-in and a built-in MCP server (Model Context Protocol) for tool use.",
-          "keywords": "AI agents, Claude Code, Cursor, Cline, infrastructure automation, CLI, JSON output, self-hosted, agent-native, MCP"
+          "title": "AI agents, with guardrails for your servers | Rediacc",
+          "description": "Let an AI agent work on your servers and keep the production decision. It tries changes on a copy, production waits for your approval, and known secrets come back masked.",
+          "keywords": "AI agent guardrails, AI agents, agent permissions, production approval, MCP, Claude Code, Cursor, infrastructure automation, self-hosted"
         },
         "hero": {
-          "title": "Infrastructure an AI agent can run from the command line.",
-          "line": "Every reply is JSON, and an MCP server (Model Context Protocol, a standard way for AI tools to call programs) lists the tools. The agent tries the fix on a copy, and the step that touches production waits for you."
+          "title": "Let an AI agent work on your servers. Keep the production decision.",
+          "line": "The agent tries its change on a copy that reaches only the hosts you allow. A change to production waits for your approval, and known secrets come back masked."
         },
         "problem": {
-          "title": "AI agents are powerful, but most infrastructure fights them",
-          "description": "An AI coding assistant can write, test, and debug code on its own. To deploy or check infrastructure it often hits a wall: dashboards that need a browser, login flows built for people, and replies that are hard to parse.",
-          "statCallouts": [],
-          "timeline": {
-            "oldLabel": "Traditional infrastructure",
-            "oldSteps": [
-              {
-                "day": "Step 1",
-                "text": "Open dashboard"
-              },
-              {
-                "day": "Step 2",
-                "text": "Browser login"
-              },
-              {
-                "day": "Step 3",
-                "text": "Parse HTML"
-              },
-              {
-                "day": "Step 4",
-                "text": "Custom API"
-              },
-              {
-                "day": "Step 5",
-                "text": "Agent stuck"
-              }
-            ],
-            "newLabel": "With Rediacc",
-            "newSteps": ["rdc repo up", "JSON", "Done"]
-          }
+          "title": "Your agent's guardrails stop at your machine.",
+          "description": "Once an agent holds your shell or an API key, production is open to whatever command gets approved. A quick yes to the wrong command, or a rule that allows too much, reaches the live app."
         },
         "howItWorks": {
-          "title": "Three steps to agent-managed infrastructure",
+          "title": "How it connects",
           "steps": [
             {
               "title": "Configure",
-              "description": "Drop an AGENTS.md template (a plain file of instructions that coding assistants read when they start) into the project root. It lists the rdc commands.",
+              "description": "Drop the AGENTS.md template (a plain file of instructions that coding assistants read when they start) into the project root. It lists the rdc commands.",
               "icon": "terminal"
             },
             {
               "title": "Discover",
-              "description": "Connect the assistant to the MCP server, and MCP (the Model Context Protocol) gives it typed tools for the operations. Or have it print the full command reference.",
+              "description": "Connect the assistant to the MCP server (Model Context Protocol, a standard way for AI tools to call programs), and it lists typed tools for the operations. Or have it print the full command reference.",
               "icon": "code",
               "command": "rdc mcp serve"
             },
             {
               "title": "Operate",
-              "description": "Check, fork and restore through commands with JSON output. A risky step, like changing production, waits for a person's passkey (a device sign-in that replaces a password).",
+              "description": "Check, fork and restore through commands that answer in JSON. A change to production waits for your approval.",
               "icon": "shield",
               "command": "rdc repo fork shop --tag fix --up -o json"
             }
           ]
         },
-        "techDiff": {
-          "title": "Why rdc is built for AI agents",
-          "description": "When an agent runs rdc, every reply is JSON in the same shape, so an agent parses all of them one way. API tokens and machine secrets mean no browser login flows.",
-          "traditionalLabel": "Traditional platforms",
-          "rediaccLabel": "Rediacc (rdc CLI)",
-          "rows": [
-            {
-              "traditional": "GUI dashboards: need browser automation or screenshots",
-              "rediacc": "CLI-first: the operations are shell commands"
-            },
-            {
-              "traditional": "Browser login: built for people, not agents",
-              "rediacc": "API tokens and machine secrets: no browser needed"
-            },
-            {
-              "traditional": "HTML or unstructured output: fragile parsing",
-              "rediacc": "JSON envelope: the same shape on every reply"
-            },
-            {
-              "traditional": "No discovery: agents need docs or hardcoded API calls",
-              "rediacc": "MCP server: typed tools discovered at runtime"
-            },
-            {
-              "traditional": "Cluster changes: web consoles, wizards, multi-step runbooks",
-              "rediacc": "rdc cluster fork: one command, one JSON reply, the whole cluster"
-            }
-          ]
-        },
         "bottomCta": {
           "title": "Let the AI agent try it on a copy",
-          "description": "Install the CLI and add the AGENTS.md template. Create a free account.",
+          "description": "Install the CLI, add the AGENTS.md template and create a free account.",
           "primaryCta": "Create free account",
           "command": "curl -fsSL https://www.rediacc.com/install.sh | bash",
-          "secondary": "Read the agent docs"
+          "secondary": "Read the agent safety docs"
         },
         "worry": "Can an agent fix this but leave production to me?",
         "mechanism": {
-          "note": "The agent tries the fix on a copy first. The command that changes production waits for a person's passkey (a device sign-in that replaces a password), which approves exactly that command, once, and is void if the target changed."
+          "note": "Rediacc applies these limits on its side, whatever the agent was told. The picture shows the order: the change goes to a copy first, and production waits for a person."
         },
         "comparison": {
-          "title": "What an agent runs into",
-          "description": "Two kinds of tools an agent meets, set against rdc. The middle column varies by vendor, so its cells say so instead of guessing. The Rediacc column comes from the docs listed under Sources.",
-          "capabilityLabel": "Capability",
-          "features": [
+          "title": "Your agent's guardrails, plus Rediacc's limits",
+          "description": "Your agent's guardrails decide what it may run on your machine. Rediacc's limits decide what that command can do once it arrives.",
+          "aspectLabel": "Aspect",
+          "agentLabel": "Your agent's guardrails",
+          "rediaccLabel": "Rediacc's limits",
+          "rows": [
             {
-              "name": "Works without a browser login",
-              "values": ["cross", "check", "rediacc"],
-              "refs": [0, 0, 0]
+              "name": "Where they run",
+              "agent": "In the agent's tool, on the machine where it runs",
+              "rediacc": "In rdc, in your Rediacc account and on your servers"
             },
             {
-              "name": "Replies in JSON",
-              "values": ["cross", "Usually an option", "rediacc"],
-              "refs": [0, 0, 1]
+              "name": "What they decide",
+              "agent": "Which commands and edits the agent may run, and when it asks you first",
+              "rediacc": "What a command may change once it arrives: which repository, which hosts, which secrets"
             },
             {
-              "name": "One reply shape on every command",
-              "values": ["cross", "Varies by tool", "rediacc"],
-              "refs": [0, 0, 0]
+              "name": "A change to production",
+              "agent": "Runs when a rule allows it or you approve it",
+              "rediacc": "Refused on the original and tried on a copy; production waits for your approval"
             },
             {
-              "name": "Tools the agent can list itself (MCP)",
-              "values": ["cross", "Varies by vendor", "rediacc"],
-              "refs": [0, 0, 2]
+              "name": "Network",
+              "agent": "Set by the agent's own sandbox, where it has one",
+              "rediacc": "A copy reaches only the hosts you allow, and not your other apps"
             },
             {
-              "name": "A risky step waits for a person",
-              "values": ["Varies by setup", "Varies by setup", "rediacc"],
-              "refs": [0, 0, 4]
+              "name": "Access",
+              "agent": "Whatever the shell or API key it holds can reach",
+              "rediacc": "One config, read-only if you choose, a tool list and an expiry, revoked when you say"
+            },
+            {
+              "name": "Depends on the agent or mode",
+              "agent": "Yes: each agent has its own rules and modes",
+              "rediacc": "No: the same limits in every mode, for every agent rdc recognises"
             }
-          ]
+          ],
+          "footnote": "For an agent on your own machine, rdc applies the copy-first rule and the confirm prompt itself. It recognises several common coding assistants on its own; mark any other agent with REDIACC_AGENT=1 before it starts."
         },
         "references": {
           "items": [
@@ -8712,6 +8664,22 @@
               "url": "https://www.rediacc.com/en/docs/ai-agents-safety"
             },
             {
+              "text": "Rediacc docs, Remote MCP Server: an agent's access names one config, an expiry and a scope, and allows 60 calls a minute.",
+              "url": "https://www.rediacc.com/en/docs/ai-agents-mcp-remote"
+            },
+            {
+              "text": "Rediacc docs, Secrets, Redaction and Forks for AI Agents: masked reads, the current-value check, and what a copy still inherits.",
+              "url": "https://www.rediacc.com/en/docs/ai-agents-safety-secrets"
+            },
+            {
+              "text": "Claude Code docs, Configure permissions: rules that allow, ask for or deny an agent's actions, and permission modes.",
+              "url": "https://code.claude.com/docs/en/permissions"
+            },
+            {
+              "text": "Codex docs, Agent approvals and security: sandbox modes, approval policies and network access.",
+              "url": "https://learn.chatgpt.com/docs/agent-approvals-security"
+            },
+            {
               "text": "Model Context Protocol, the open standard for connecting AI applications to tools and data.",
               "url": "https://modelcontextprotocol.io"
             },
@@ -8723,21 +8691,107 @@
         },
         "rows": {
           "listsTools": {
-            "heading": "The agent finds the tools and reads every answer the same way",
-            "body": "Connected to Rediacc's tool server (MCP, a standard way for AI tools to call software), an agent lists the tools and calls them by name. Without a terminal, every command answers in JSON (a plain data format programs read), in one shape."
-          },
-          "checkOnCopy": {
-            "heading": "The agent tests its fix on a copy, not on production",
-            "body": "It forks the app, applies the fix and runs the health check on the copy, so a wrong fix costs a copy. Production keeps serving."
+            "heading": "The agent finds the tools and calls them by name",
+            "body": "Connected to Rediacc's tool server, an agent lists the tools with their inputs and calls one by name. A remote agent sees only the tools its access allows."
           },
           "copyReach": {
-            "heading": "The agent's copy reaches only the hosts you allow",
-            "body": "A new copy can reach only the places app images are downloaded from, and one setting cuts it off entirely or adds the hosts you list. Anything else is refused at once by a rule kept outside the copy, where nothing inside can change it; the original app's network is not limited."
+            "heading": "The copy stays in its box",
+            "body": "A new copy reaches only the hosts you allow, at first just the places app images download from. It cannot reach your other apps, and the original's network is not limited."
           },
-          "passkeyOnce": {
-            "heading": "The agent's change to production waits for a person's passkey",
-            "body": "A passkey (a device sign-in) approves one command, once. If the target changes before the approval, the approval no longer applies."
+          "copyFirst": {
+            "heading": "It works on a copy first",
+            "body": "Originals are read-only to an agent: a command that changes one is refused unless a person allowed it before the agent started, so the agent forks a copy and works there. For an agent on your own machine, rdc applies this rule itself."
+          },
+          "approval": {
+            "heading": "Production waits for your approval",
+            "body": "In the portal chat, a change to production waits for a passkey tap (a device sign-in), and one approval covers one command, once. For your own agent, a destructive change to production asks you to confirm first."
+          },
+          "secretsMasked": {
+            "heading": "Known secrets come back masked",
+            "body": "Secrets come back as masked stubs, and revealing one is refused to an agent. A secret cannot be replaced without proof of its current value."
+          },
+          "scopedAccess": {
+            "heading": "Access you scope and switch off",
+            "body": "A remote agent gets one config, read-only if you choose, a list of tools, an expiry (7 days by default) and 60 calls a minute. You revoke one agent or all of them, and the server enforces it."
+          },
+          "checkpoint": {
+            "heading": "A checkpoint before, a way back after",
+            "body": "The agent saves the state of its copy before a change, and afterwards lists the files that changed. Going back starts a new copy from that checkpoint, and the copy it came from stays as it was."
           }
+        },
+        "terminal": {
+          "caption": "Illustration: an agent's command meets Rediacc's limit"
+        },
+        "guardrails": {
+          "title": "Six limits that do not depend on the prompt",
+          "proofLabel": "Read how it works"
+        },
+        "connect": {
+          "aiLink": {
+            "text": "Looking for the assistant built into Rediacc's portal?",
+            "label": "See the built-in AI"
+          },
+          "techTitle": "Built for agents, not for browsers",
+          "tech": [
+            {
+              "title": "Commands, not dashboards",
+              "body": "Every operation is a shell command, so an agent needs no browser and no screenshots."
+            },
+            {
+              "title": "Tokens, not browser logins",
+              "body": "API tokens and machine secrets sign an agent in without a login page."
+            },
+            {
+              "title": "One JSON shape",
+              "body": "Without a terminal, every command answers in the same JSON envelope, so an agent reads all of them one way."
+            },
+            {
+              "title": "Tools it can discover",
+              "body": "The MCP server lists typed tools at run time, so an agent needs no hardcoded calls."
+            }
+          ]
+        },
+        "notProtected": {
+          "title": "What this does not protect",
+          "items": [
+            {
+              "title": "Credentials in the app's own files",
+              "body": "A copy starts as an exact copy, so a payment key or cloud key in a .env file is in the copy too, and an agent there can read it. Keep them in per-app secrets, which a copy does not inherit."
+            },
+            {
+              "title": "An agent running as your user",
+              "body": "On your own machine, an agent running as the same user as a local config file can read that file directly. The encrypted config store closes this: its server refuses a change that does not prove the current value."
+            }
+          ]
+        },
+        "faq": {
+          "heading": "Questions about agents and production",
+          "items": [
+            {
+              "question": "Can the agent change production without me?",
+              "answer": "Not through Rediacc by default. A command that changes an original is refused to an agent unless you allowed that repository before the agent started (for a remote agent, in its access), and in the portal chat each change to production waits for your passkey. A destructive change still asks you to confirm."
+            },
+            {
+              "question": "Can it read my secrets?",
+              "answer": "Known secrets come back masked: config reads return stubs, and revealing a value is refused to an agent. A secret written into the app's own files is in a copy too, so keep those in per-app secrets."
+            },
+            {
+              "question": "Can I undo what it did?",
+              "answer": "Save a checkpoint before the change, and afterwards the agent can list the files that changed. Going back checks the checkpoint out into a new copy, and the copy it came from stays as it was."
+            },
+            {
+              "question": "What is recorded?",
+              "answer": "On your machine, rdc writes config changes, refusals and secret reveals to a tamper-evident log, where each line carries the hash of the one before it. Commands the portal runs are listed in its run history with who started them, for 30 days."
+            },
+            {
+              "question": "How do I cut an agent off?",
+              "answer": "Revoke its access in the account portal, and its next call is refused. An owner or admin can revoke every agent of a config at once, and access also ends by itself at its expiry, 7 days by default."
+            },
+            {
+              "question": "What does this not protect?",
+              "answer": "Credentials stored in the app's own files, which are copied with it, and a local config file read directly by an agent running as the same user. Per-app secrets and the encrypted config store close those two gaps."
+            }
+          ]
         }
       }
     },
@@ -12103,7 +12157,7 @@
         "restoreShop": "Restore shop from before the attack",
         "pipelineCopy": "Give every pull request its own copy of app",
         "keyHolders": "Who can open files?",
-        "agentFix": "Let an agent fix the exposed app on a copy",
+        "agentFix": "Let an agent fix it, inside limits",
         "permitsTakeOver": "Keep permits running when city-1 fails",
         "financialServices": "Run the quarterly recovery test on payments",
         "forkGitlab": "Copy gitlab for an upgrade test",
@@ -12303,17 +12357,17 @@
   "aiPage": {
     "meta": {
       "title": "AI for your servers, with limits | Rediacc",
-      "description": "The console AI never sees secrets, asks a person to approve anything risky, works inside guards, runs on your own model and watches for known exploited CVEs."
+      "description": "The console AI keeps known secrets hidden, asks a person to approve anything risky, works inside guards, runs on your own model and watches for known exploited CVEs."
     },
     "hero": {
       "title": "AI that runs your servers, safely",
-      "subtitle": "Ask in plain words. The AI never sees your secrets, and nothing risky runs without your approval.",
+      "subtitle": "Ask in plain words. Known secrets stay hidden from the AI, and nothing risky runs without your approval.",
       "stageLabel": "The console AI answering a question about a machine"
     },
     "rows": {
       "secrets": {
-        "heading": "The AI never sees your secrets",
-        "body": "One redactor sits between tool output and the model, and the outgoing prompt is scanned again. A chip shows what stayed hidden."
+        "heading": "Known secrets stay hidden from the AI",
+        "body": "One redactor masks the secrets it knows before tool output reaches the model, and the outgoing prompt is scanned again. A chip shows what stayed hidden."
       },
       "approvals": {
         "heading": "You approve anything risky",
@@ -12334,9 +12388,13 @@
     },
     "cta": {
       "title": "Put an AI you trust to work",
-      "description": "Your secrets stay hidden, risky steps wait for your passkey, and the model is yours to choose.",
+      "description": "Known secrets stay hidden, risky steps wait for your passkey, and the model is yours to choose.",
       "primaryCta": "Create free account",
       "secondaryLabel": "Read the AI docs"
+    },
+    "ownAgent": {
+      "text": "Running your own agent, such as a coding assistant?",
+      "label": "See AI agents, with guardrails"
     }
   },
   "home": {

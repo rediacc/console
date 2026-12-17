@@ -1630,35 +1630,7 @@
         },
         "comparison": {
           "title": "Bir ajanın karşılaştıkları",
-          "description": "Bir ajanın karşılaştığı iki tür araç, rdc ile yan yana. Ortadaki sütun üreticiye göre değişir; bu yüzden hücreleri tahmin yürütmek yerine bunu söyler. Rediacc sütunu Kaynaklar altında listelenen dokümanlardan gelir.",
-          "capabilityLabel": "Özellik",
-          "features": [
-            {
-              "name": "Tarayıcıdan giriş yapmadan çalışır",
-              "values": ["cross", "check", "rediacc"],
-              "refs": [0, 0, 0]
-            },
-            {
-              "name": "Yanıtları JSON olarak verir",
-              "values": ["cross", "Genelde bir seçenek olarak", "rediacc"],
-              "refs": [0, 0, 1]
-            },
-            {
-              "name": "Her komutta aynı yanıt biçimi",
-              "values": ["cross", "Araca göre değişir", "rediacc"],
-              "refs": [0, 0, 0]
-            },
-            {
-              "name": "Ajanın kendi listeleyebildiği araçlar (MCP)",
-              "values": ["cross", "Üreticiye göre değişir", "rediacc"],
-              "refs": [0, 0, 2]
-            },
-            {
-              "name": "Riskli bir adım bir kişiyi bekler",
-              "values": ["Kuruluma göre değişir", "Kuruluma göre değişir", "rediacc"],
-              "refs": [0, 0, 4]
-            }
-          ]
+          "description": "Bir ajanın karşılaştığı iki tür araç, rdc ile yan yana. Ortadaki sütun üreticiye göre değişir; bu yüzden hücreleri tahmin yürütmek yerine bunu söyler. Rediacc sütunu Kaynaklar altında listelenen dokümanlardan gelir."
         },
         "hero": {
           "title": "Bir AI ajanının komut satırından yönetebileceği altyapı.",
@@ -1696,34 +1668,6 @@
         },
         "problem": {
           "description": "Bir AI kodlama asistanı kodu kendi başına yazabilir, test edebilir ve hatalarını ayıklayabilir. Altyapıyı dağıtmaya ya da kontrol etmeye gelince çoğu zaman duvara toslar: tarayıcı gerektiren panolar, insanlar için kurulmuş giriş akışları ve ayrıştırması zor yanıtlar.",
-          "statCallouts": [],
-          "timeline": {
-            "newLabel": "Rediacc ile",
-            "newSteps": ["rdc repo up", "JSON", "Bitti"],
-            "oldLabel": "Geleneksel altyapı",
-            "oldSteps": [
-              {
-                "day": "Adım 1",
-                "text": "Gösterge panelini aç"
-              },
-              {
-                "day": "Adım 2",
-                "text": "Tarayıcıdan giriş"
-              },
-              {
-                "day": "Adım 3",
-                "text": "HTML ayrıştır"
-              },
-              {
-                "day": "Adım 4",
-                "text": "Özel API"
-              },
-              {
-                "day": "Adım 5",
-                "text": "Ajan takıldı"
-              }
-            ]
-          },
           "title": "Yapay zeka ajanları güçlü, ama altyapı onlara karşı duruyor"
         },
         "references": {
@@ -1759,46 +1703,10 @@
             "heading": "Ajan araçları kendisi bulur ve her yanıtı aynı şekilde okur",
             "body": "Rediacc'ın araç sunucusuna (MCP, AI araçlarının yazılımları çağırması için standart bir yol) bağlanan bir ajan araçları listeler ve adlarıyla çağırır. Terminal olmadan her komut JSON (programların okuduğu düz bir veri biçimi) ile ve tek bir biçimde yanıt verir."
           },
-          "checkOnCopy": {
-            "heading": "Ajan düzeltmesini canlı ortamda değil, bir kopyada dener",
-            "body": "Uygulamayı fork'lar, düzeltmeyi uygular ve sağlık kontrolünü kopyada çalıştırır; yanlış bir düzeltmenin bedeli bir kopya olur. Canlı ortam hizmet vermeye devam eder."
-          },
           "copyReach": {
             "heading": "Ajanın kopyası yalnızca izin verdiğiniz sunuculara erişir",
             "body": "Yeni bir kopya yalnızca uygulama imajlarının indirildiği yerlere erişebilir; tek bir ayar bu erişimi tümüyle keser ya da sizin listelediğiniz sunucuları ekler. Bunun dışındaki her şey, kopyanın dışında tutulan ve içeriden hiçbir şeyin değiştiremeyeceği bir kuralla anında reddedilir; asıl uygulamanın ağı kısıtlanmaz."
-          },
-          "passkeyOnce": {
-            "heading": "Ajanın canlı ortamdaki değişikliği bir kişinin passkey'ini bekler",
-            "body": "Bir passkey (cihazla giriş) tek bir komutu, tek seferlik onaylar. Hedef onaydan önce değişirse onay artık geçerli olmaz."
           }
-        },
-        "techDiff": {
-          "description": "Bir ajan rdc çalıştırdığında her yanıt aynı biçimde JSON'dır; ajan hepsini tek yoldan ayrıştırır. API belirteçleri ve makine sırları sayesinde tarayıcıdan giriş akışı gerekmez.",
-          "rediaccLabel": "Rediacc (rdc CLI)",
-          "rows": [
-            {
-              "traditional": "Grafik arayüzlü paneller: tarayıcı otomasyonu ya da ekran görüntüsü gerekir",
-              "rediacc": "Önce CLI: işlemler kabuk komutlarıdır"
-            },
-            {
-              "traditional": "Tarayıcıdan giriş: insanlar için yapılmış, ajanlar için değil",
-              "rediacc": "API belirteçleri ve makine sırları: tarayıcı gerekmez"
-            },
-            {
-              "traditional": "HTML ya da yapısız çıktı: kırılgan ayrıştırma",
-              "rediacc": "JSON zarfı: her yanıtta aynı biçim"
-            },
-            {
-              "traditional": "Keşif yok: ajanların belgelere veya sabit kodlanmış API çağrılarına ihtiyacı var",
-              "rediacc": "MCP sunucusu: çalışma zamanında keşfedilen tip tanımlı araçlar"
-            },
-            {
-              "traditional": "Cluster değişiklikleri: web konsolları, sihirbazlar, çok adımlı runbook'lar",
-              "rediacc": "rdc cluster fork: tek komut, tek JSON yanıtı, tüm küme"
-            }
-          ],
-          "title": "rdc neden yapay zeka ajanları için tasarlandı",
-          "traditionalLabel": "Geleneksel platformlar"
         },
         "worry": "Bir ajan bunu düzeltip canlı ortamı bana bırakabilir mi?"
       },

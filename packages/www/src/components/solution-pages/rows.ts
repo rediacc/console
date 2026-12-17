@@ -126,12 +126,12 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
     promote: diagram('promoteKeepsOld'),
   },
   [`${PP}forAiAgents`]: {
-    // MCP tools and the one JSON reply shape in one row; the copy, its reach and the passkey follow.
-    listsTools: diagram('agentMcpTools'),
-    checkOnCopy: diagram('agentFixOnCopy'),
+    // The six limits (agent-guardrails.ts): three drawn, three as cards; the tool list in "How it connects".
+    copyFirst: diagram('agentFixOnCopy'),
+    approval: diagram('agentTargetChanged'),
     // The agent's copy reaches only registries and listed hosts; the original is never restricted.
     copyReach: diagram('agentCopyReach'),
-    passkeyOnce: diagram('agentTargetChanged'),
+    listsTools: diagram('agentMcpTools'),
   },
   // Backups.
   [`${SP}immutableBackups`]: {

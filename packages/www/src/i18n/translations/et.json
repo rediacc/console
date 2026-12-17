@@ -1637,35 +1637,7 @@
         },
         "comparison": {
           "title": "Mida agent kohtab",
-          "description": "Kaks tööriistatüüpi, millega agent kokku puutub, rdc-ga võrreldes. Keskmine veerg erineb müüja järgi, seega selle lahtrid ütlevad seda, mitte ei oska arvata. Rediacci veerg pärineb allikate all loetletud dokumentidest.",
-          "capabilityLabel": "Omadus",
-          "features": [
-            {
-              "name": "Töötab ilma brauserisse sisselogimiseta",
-              "values": ["cross", "check", "rediacc"],
-              "refs": [0, 0, 0]
-            },
-            {
-              "name": "Vastab JSON-is",
-              "values": ["cross", "Tavaliselt valikuna", "rediacc"],
-              "refs": [0, 0, 1]
-            },
-            {
-              "name": "Üks vastuse kuju igal käsul",
-              "values": ["cross", "Erineb tööriistati", "rediacc"],
-              "refs": [0, 0, 0]
-            },
-            {
-              "name": "Tööriistad, mida agent saab ise loetleda (MCP)",
-              "values": ["cross", "Erineb müüjati", "rediacc"],
-              "refs": [0, 0, 2]
-            },
-            {
-              "name": "Riskantne samm ootab inimest",
-              "values": ["Erineb seadistuse järgi", "Erineb seadistuse järgi", "rediacc"],
-              "refs": [0, 0, 4]
-            }
-          ]
+          "description": "Kaks tööriistatüüpi, millega agent kokku puutub, rdc-ga võrreldes. Keskmine veerg erineb müüja järgi, seega selle lahtrid ütlevad seda, mitte ei oska arvata. Rediacci veerg pärineb allikate all loetletud dokumentidest."
         },
         "hero": {
           "title": "Infrastruktuur, mida tehisintellekti agent saab käsurealt hallata.",
@@ -1703,34 +1675,6 @@
         },
         "problem": {
           "description": "Tehisintellektil põhinev kodeerimisassistent oskab koodi ise kirjutada, testida ja siluda. Infrastruktuuri juurutamisel või kontrollimisel põrkub ta sageli vastu seina: brauserit nõudvad töölauad, inimestele mõeldud sisselogimisvood ja raskesti parsitavad vastused.",
-          "statCallouts": [],
-          "timeline": {
-            "newLabel": "Rediacc abil",
-            "newSteps": ["rdc repo up", "JSON", "Valmis"],
-            "oldLabel": "Traditsiooniline infrastruktuur",
-            "oldSteps": [
-              {
-                "day": "Samm 1",
-                "text": "Ava armatuurlaud"
-              },
-              {
-                "day": "Samm 2",
-                "text": "Sisselogimine brauseris"
-              },
-              {
-                "day": "Samm 3",
-                "text": "Parsi HTML"
-              },
-              {
-                "day": "Samm 4",
-                "text": "Kohandatud API"
-              },
-              {
-                "day": "Samm 5",
-                "text": "Agent on jänni jäänud"
-              }
-            ]
-          },
           "title": "Tehisintellekti agendid on võimsad, kuid enamik infrastruktuuridest neid ei toeta"
         },
         "references": {
@@ -1766,46 +1710,10 @@
             "heading": "Agent leiab tööriistad ja loeb iga vastust ühtemoodi",
             "body": "Rediacci tööriistaserveriga (MCP, standardne viis, kuidas tehisintellekti tööriistad tarkvara kutsuvad) ühendatud agent loetleb tööriistad ja kutsub neid nime järgi. Terminalita vastab iga käsk JSON-is (programmide loetav lihtne andmevorming) ühes ja samas kujus."
           },
-          "checkOnCopy": {
-            "heading": "Agent testib oma parendust koopial, mitte tootmises",
-            "body": "See forgib rakenduse, rakendab parenduse ja käivitab tervisekontrolli koopial, nii et vale parendus läheb maksma vaid ühe koopia. Tootmine teenindab edasi."
-          },
           "copyReach": {
             "heading": "Agendi koopia pääseb ainult sinu lubatud hostideni",
             "body": "Uus koopia pääseb ainult sinna, kust rakenduse kujutised alla laaditakse, ja üks säte lõikab selle täielikult ära või lisab sinu loetletud hostid. Kõik muu lükatakse kohe tagasi koopiast väljaspool hoitava reegliga, mida sees miski muuta ei saa; algse rakenduse võrku see ei piira."
-          },
-          "passkeyOnce": {
-            "heading": "Agendi muudatus tootmises ootab inimese pääsuvõtit",
-            "body": "Pääsuvõti (seadmepõhine sisselogimine) kiidab heaks ühe käsu, ühe korra. Kui siht muutub enne heakskiitu, ei kehti heakskiit enam."
           }
-        },
-        "techDiff": {
-          "description": "Kui agent käivitab rdc, on iga vastus JSON ühes ja samas kujus, nii et agent parsib neid kõiki ühtemoodi. API märgid ja masina saladused tähendavad, et brauseris sisselogimisvooge pole.",
-          "rediaccLabel": "Rediacc (rdc CLI)",
-          "rows": [
-            {
-              "traditional": "Graafilised töölauad: vajavad brauseri automatiseerimist või ekraanipilte",
-              "rediacc": "CLI esikohal: toimingud on kestakäsud"
-            },
-            {
-              "traditional": "Sisselogimine brauseris: loodud inimestele, mitte agentidele",
-              "rediacc": "API märgid ja masina saladused: brauserit pole vaja"
-            },
-            {
-              "traditional": "HTML või struktureerimata väljund: habras parsimine",
-              "rediacc": "JSON-ümbrik: sama kuju igal vastusel"
-            },
-            {
-              "traditional": "Avastust ei ole: agendid vajavad dokumentatsiooni või käsitsi kirjutatud API kutseid",
-              "rediacc": "MCP server: käitamisajal avastatud tüübitud tööriistad"
-            },
-            {
-              "traditional": "Klastri muudatused: veebikonsoolid, sammhaaval abistajad, mitmeetapilised juhendid",
-              "rediacc": "rdc cluster fork: üks käsk, üks JSON-vastus, kogu klaster"
-            }
-          ],
-          "title": "Miks rdc on ehitatud tehisintellekti agentidele",
-          "traditionalLabel": "Traditsioonilised platvormid"
         },
         "worry": "Kas agent saab selle parandada, jättes tootmise minule?"
       },

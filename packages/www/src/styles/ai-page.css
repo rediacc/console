@@ -40,3 +40,19 @@
     margin-bottom: 32px;
   }
 }
+
+/* The line to the page about a visitor's own agent (/for-ai-agents), between the rows and the closing band. */
+.ai-own-agent {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-16);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.ai-own-agent a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

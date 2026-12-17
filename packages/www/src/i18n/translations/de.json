@@ -1644,35 +1644,7 @@
         },
         "comparison": {
           "title": "Worauf ein Agent stößt",
-          "description": "Zwei Arten von Werkzeugen, denen ein Agent begegnet, im Vergleich zu rdc. Die mittlere Spalte unterscheidet sich je nach Anbieter, deshalb sagen ihre Zellen das offen, statt zu raten. Die Rediacc-Spalte stammt aus den unter Quellen aufgeführten Dokumenten.",
-          "capabilityLabel": "Fähigkeit",
-          "features": [
-            {
-              "name": "Funktioniert ohne Browser-Login",
-              "values": ["cross", "check", "rediacc"],
-              "refs": [0, 0, 0]
-            },
-            {
-              "name": "Antworten in JSON",
-              "values": ["cross", "Meist als Option", "rediacc"],
-              "refs": [0, 0, 1]
-            },
-            {
-              "name": "Eine einheitliche Antwortform bei jedem Befehl",
-              "values": ["cross", "Je nach Tool verschieden", "rediacc"],
-              "refs": [0, 0, 0]
-            },
-            {
-              "name": "Tools, die der Agent selbst auflisten kann (MCP)",
-              "values": ["cross", "Je nach Anbieter verschieden", "rediacc"],
-              "refs": [0, 0, 2]
-            },
-            {
-              "name": "Ein riskanter Schritt wartet auf einen Menschen",
-              "values": ["Je nach Setup verschieden", "Je nach Setup verschieden", "rediacc"],
-              "refs": [0, 0, 4]
-            }
-          ]
+          "description": "Zwei Arten von Werkzeugen, denen ein Agent begegnet, im Vergleich zu rdc. Die mittlere Spalte unterscheidet sich je nach Anbieter, deshalb sagen ihre Zellen das offen, statt zu raten. Die Rediacc-Spalte stammt aus den unter Quellen aufgeführten Dokumenten."
         },
         "hero": {
           "title": "Infrastruktur, die ein KI-Agent von der Kommandozeile aus betreiben kann.",
@@ -1710,34 +1682,6 @@
         },
         "problem": {
           "description": "Ein KI-Coding-Assistent kann Code selbstständig schreiben, testen und debuggen. Beim Bereitstellen oder Prüfen von Infrastruktur stößt er oft an eine Wand: Dashboards, die einen Browser brauchen, Anmeldeabläufe für Menschen und Antworten, die schwer zu parsen sind.",
-          "statCallouts": [],
-          "timeline": {
-            "newLabel": "Mit Rediacc",
-            "newSteps": ["rdc repo up", "JSON", "Fertig"],
-            "oldLabel": "Herkömmliche Infrastruktur",
-            "oldSteps": [
-              {
-                "day": "Schritt 1",
-                "text": "Dashboard öffnen"
-              },
-              {
-                "day": "Schritt 2",
-                "text": "Browser-Login"
-              },
-              {
-                "day": "Schritt 3",
-                "text": "HTML parsen"
-              },
-              {
-                "day": "Schritt 4",
-                "text": "Benutzerdefinierte API"
-              },
-              {
-                "day": "Schritt 5",
-                "text": "Agent hängt fest"
-              }
-            ]
-          },
           "title": "KI-Agenten sind leistungsstark, aber die meiste Infrastruktur läuft ihnen zuwider"
         },
         "references": {
@@ -1773,46 +1717,10 @@
             "heading": "Der Agent findet die Tools und liest jede Antwort auf dieselbe Weise",
             "body": "Mit dem Tool-Server von Rediacc verbunden (MCP, ein Standard, mit dem KI-Tools Software aufrufen), listet ein Agent die Tools auf und ruft sie per Namen auf. Ohne Terminal antwortet jeder Befehl in JSON (einem schlichten Datenformat, das Programme lesen), und zwar in einer einzigen Form."
           },
-          "checkOnCopy": {
-            "heading": "Der Agent testet seine Lösung an einer Kopie, nicht in der Produktion",
-            "body": "Er forkt die App, wendet die Lösung an und führt den Health-Check an der Kopie aus, sodass eine falsche Lösung nur eine Kopie kostet. Die Produktion läuft weiter."
-          },
           "copyReach": {
             "heading": "Die Kopie des Agenten erreicht nur die Hosts, die Sie erlauben",
             "body": "Eine neue Kopie erreicht nur die Stellen, von denen App-Images geladen werden, und eine Einstellung sperrt sie ganz oder fügt die Hosts hinzu, die Sie auflisten. Alles andere wird sofort von einer Regel abgelehnt, die außerhalb der Kopie liegt und von innen nicht geändert werden kann; das Netzwerk der Original-App ist nicht eingeschränkt."
-          },
-          "passkeyOnce": {
-            "heading": "Die Änderung des Agenten an der Produktion wartet auf den Passkey einer Person",
-            "body": "Ein Passkey (eine Geräteanmeldung) gibt einen Befehl frei, genau einmal. Ändert sich das Ziel vor der Freigabe, gilt die Freigabe nicht mehr."
           }
-        },
-        "techDiff": {
-          "description": "Wenn ein Agent rdc ausführt, ist jede Antwort JSON in derselben Form, sodass ein Agent alle auf eine Weise parst. API-Tokens und Maschinen-Secrets bedeuten: keine Browser-Anmeldeabläufe.",
-          "rediaccLabel": "Rediacc (rdc CLI)",
-          "rows": [
-            {
-              "traditional": "GUI-Dashboards: brauchen Browser-Automatisierung oder Screenshots",
-              "rediacc": "CLI-first: Die Operationen sind Shell-Befehle"
-            },
-            {
-              "traditional": "Browser-Login: für Menschen gebaut, nicht für Agenten",
-              "rediacc": "API-Tokens und Maschinen-Secrets: kein Browser nötig"
-            },
-            {
-              "traditional": "HTML oder unstrukturierte Ausgabe: fehleranfälliges Parsen",
-              "rediacc": "JSON-Envelope: bei jeder Antwort dieselbe Form"
-            },
-            {
-              "traditional": "Keine automatische Erkennung: Agenten brauchen Dokumentation oder hardcodierte API-Aufrufe",
-              "rediacc": "MCP-Server: typisierte Tools, zur Laufzeit ermittelt"
-            },
-            {
-              "traditional": "Cluster-Änderungen: Web-Konsolen, Assistenten, mehrstufige Runbooks",
-              "rediacc": "rdc cluster fork: ein Befehl, eine JSON-Antwort, der ganze Cluster"
-            }
-          ],
-          "title": "Warum rdc für KI-Agenten entwickelt wurde",
-          "traditionalLabel": "Herkömmliche Plattformen"
         },
         "worry": "Kann ein Agent das beheben und die Produktion mir überlassen?"
       },

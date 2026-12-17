@@ -76,6 +76,11 @@ const features = [
       ))
     }
 
+    {/* Rediacc's own assistant here; a visitor's own agent (Claude Code, an MCP client) has its page. */}
+    <p class="ai-own-agent">
+      {t('aiPage.ownAgent.text')} <a href={`/${lang}/for-ai-agents`}>{t('aiPage.ownAgent.label')}</a>
+    </p>
+
     <SPBottomCta
       lang={lang}
       ctaHref={ACCOUNT_PATH}
