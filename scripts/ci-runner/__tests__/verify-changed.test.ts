@@ -20,6 +20,8 @@ import {
   fileClass,
   floorGateReaders,
   gateReaders,
+  goStepCommand,
+  runGoStep,
   leaseBase,
   literalNames,
   lockDir,
@@ -1912,6 +1914,57 @@ try {
     'result line: the land queue reads NOT-FINISHED apart from the label',
     cut !== null && cut[2] === label && cut[3] === ' NOT-FINISHED'
   );
+}
+
+// Review 072c885a.1, behaviour: the go step spawns `go` with the hostile package directory as ONE argv element and no shell. First the command builder, then a real spawn against a stub `go` on PATH that writes its argv to a file.
+{
+  const HOSTILE = './pkg/$(touch pwned);x';
+  const cmd = goStepCommand({ cwd: 'private/renet', pkgs: [HOSTILE] }, '/r', () => true);
+  check(
+    'go step command: program go, the hostile dir is exactly one argv element, no shell',
+    cmd.cmd === 'go' &&
+      cmd.args.join('\n') === `test\n--\n${HOSTILE}` &&
+      !['sh', 'bash', 'dash'].includes(path.basename(cmd.cmd)) &&
+      !cmd.args.includes('-c')
+  );
+  const gone = goStepCommand({ cwd: 'private/renet', pkgs: ['./pkg/gone'] }, '/r', () => false);
+  check(
+    'go step command: with every package gone it builds ./...',
+    gone.args.join(' ') === 'build ./...'
+  );
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-gostep-'));
+  try {
+    const bin = path.join(tmp, 'bin');
+    const cwd = path.join(tmp, 'root', 'private', 'renet');
+    fs.mkdirSync(bin, { recursive: true });
+    fs.mkdirSync(path.join(cwd, 'pkg', '$(touch pwned);x'), { recursive: true });
+    const out = path.join(tmp, 'argv.txt');
+    fs.writeFileSync(
+      path.join(bin, 'go'),
+      `#!/bin/sh\nfor a in "$@"; do printf '%s\\n' "$a"; done > "${out}"\n`,
+      {
+        mode: 0o755,
+      }
+    );
+    const r = await runGoStep(
+      { cwd: 'private/renet', pkgs: [HOSTILE] },
+      path.join(tmp, 'root'),
+      Date.now() + 60_000,
+      { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` }
+    );
+    const seen = fs.existsSync(out) ? fs.readFileSync(out, 'utf8').split('\n').filter(Boolean) : [];
+    check(
+      'go step spawn: the stub go got the hostile dir as one argument',
+      r.rc === 0 && seen.join('|') === `test|--|${HOSTILE}`
+    );
+    check(
+      'go step spawn: nothing ran the hostile name as shell (no pwned file)',
+      !fs.existsSync(path.join(cwd, 'pwned')) && !fs.existsSync(path.join(tmp, 'pwned'))
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 }
 
 process.exit(failed === 0 ? 0 : 1);
