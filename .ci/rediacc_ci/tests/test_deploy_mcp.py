@@ -6,6 +6,7 @@ import io
 import json
 import pathlib
 import shutil
+import subprocess
 import tomllib
 
 import pytest
@@ -370,3 +371,27 @@ def test_reexec_runs_under_the_target_profile(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.delenv(dm.PROFILES_ENV)
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "x")
     assert dm.reexec_argv("stable", []) is None
+
+
+def test_main_re_executes_without_a_token_and_refuses_when_the_profile_is_bound_without_one(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The module docstring's credentials paragraph: no token re-executes under the profile; a bound profile that yields no token is the refusal."""
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+    monkeypatch.delenv(dm.PROFILES_ENV, raising=False)
+    seen: list[list[str]] = []
+
+    def fake_run(argv: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        seen.append(argv)
+        return subprocess.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(dm.subprocess, "run", fake_run)
+    assert dm.main(["--target", "stable", "--region", "eu"]) == 0
+    assert seen
+    assert seen[0][seen[0].index("--profile") + 1] == dm.STABLE_PROFILE
+    assert "CLOUDFLARE_API_TOKEN is required" not in capsys.readouterr().err
+    assert "CLOUDFLARE_API_TOKEN is required" in dm.__doc__
+    assert "re-executes itself" in dm.__doc__
+    monkeypatch.setenv(dm.PROFILES_ENV, dm.STABLE_PROFILE)
+    assert dm.main(["--target", "stable", "--region", "eu"]) == 1
+    assert len(seen) == 1

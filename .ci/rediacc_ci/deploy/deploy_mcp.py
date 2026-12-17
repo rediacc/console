@@ -23,7 +23,7 @@ A ROLLBACK (`--rollback <version-id>`) runs wrangler's rollback against the targ
 
 A DRY RUN (`--dry-run`) runs the refusals and `wrangler deploy --dry-run`, which bundles the Worker and needs no credential.
 
-Credentials: a run with no `CLOUDFLARE_API_TOKEN` re-executes itself under `bws_env exec --profile deploy-proxy-bench-eu` (bench) or `deploy-proxy` (stable), the profiles `deploy_proxy` uses; CD supplies the token from its own bws step. This module never reads a Bitwarden value itself.
+Credentials: a run with no `CLOUDFLARE_API_TOKEN` re-executes itself under `bws_env exec --profile deploy-proxy-bench-eu` (bench) or `deploy-proxy` (stable), the profiles `deploy_proxy` uses; CD supplies the token from its own bws step. A run whose profile is already bound (`REDIACC_BWS_PROFILES`) does not re-execute again, and one that still has no token refuses with `CLOUDFLARE_API_TOKEN is required`; a dry run never re-executes. This module never reads a Bitwarden value itself.
 """
 
 from __future__ import annotations
