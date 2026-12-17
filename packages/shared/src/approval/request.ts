@@ -12,8 +12,10 @@ import {
   type DigestStep,
   hashedStepDigest,
   hashStep,
+  hasStepKeyRef,
   isHashedStepValue,
   rawStepSlots,
+  type StepKey,
 } from '../advisory/step-digest.js';
 import { type GrandEntry, isDeleteCommand, targetsGrand } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
@@ -82,6 +84,13 @@ export const DigestStepSchema = z.object({
   pathKey: z.string().min(1).max(200),
   params: z.record(z.string(), z.unknown()).optional(),
   positionals: z.record(z.string(), z.unknown()).optional(),
+  /** The config and content-key version a keyed hashed step was hashed under (AP17). */
+  keyRef: z
+    .object({
+      configId: z.string().min(1).max(200),
+      configKeyVersion: z.number().int().nonnegative(),
+    })
+    .optional(),
 });
 
 /**
@@ -160,7 +169,7 @@ export function isSecretStepValue(
  * the structure (path key, parameter names, arity) readable. The account server recomputes the digest from it
  * without the key, and no value, secret or not, reaches it.
  */
-export function hashedRaiseStep(step: DigestStep, stepKey: Uint8Array): Promise<DigestStep> {
+export function hashedRaiseStep(step: DigestStep, stepKey: StepKey): Promise<DigestStep> {
   return hashStep(step, stepKey);
 }
 
@@ -194,6 +203,13 @@ export const RaiseActionRequestSchema = z
         code: 'custom',
         path: ['step', where, key],
         message: 'A step value travels only in its keyed hashed form',
+      });
+    }
+    if (!hasStepKeyRef(body.step)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['step', 'keyRef'],
+        message: 'A step names the config key its values were hashed under',
       });
     }
     if (body.summary.command !== summaryCommandLine(entry, body.step)) {
@@ -269,7 +285,7 @@ export type {
 /** Whether the digest a requester states is the one the server recomputes from the step it submitted. */
 export async function statedDigestMatches(step: DigestStep, stated: string): Promise<boolean> {
   // A step still holding a plain value is no digest-bearing step: refuse, never hash it unkeyed.
-  if (rawStepSlots(step).length > 0) return false;
+  if (rawStepSlots(step).length > 0 || !hasStepKeyRef(step)) return false;
   return (await hashedStepDigest(step)) === stated;
 }
 

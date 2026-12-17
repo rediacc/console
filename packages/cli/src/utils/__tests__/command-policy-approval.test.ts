@@ -63,7 +63,7 @@ class Exited extends Error {
   }
 }
 
-const STEP_KEY = new Uint8Array(32).fill(7);
+const STEP_KEY = { key: new Uint8Array(32).fill(7), configId: 'cfg-1', configKeyVersion: 1 };
 const REMOTE = {
   apiUrl: 'https://portal.example',
   storeId: '00000000-0000-4000-8000-000000000001',

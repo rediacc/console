@@ -20,7 +20,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ActionRequestPoll, ActionRequestServer } from '../action-request-client.js';
 import { requestTap, type TapDeps, TapRefusedError } from '../tap.js';
 
-const STEP_KEY = new Uint8Array(32).fill(7);
+const STEP_KEY = { key: new Uint8Array(32).fill(7), configId: 'cfg-1', configKeyVersion: 1 };
 const DELETE = getCommand('repo delete');
 const LIST = getCommand('repo list');
 if (!DELETE || !LIST) throw new Error('the contract lost repo delete or repo list');

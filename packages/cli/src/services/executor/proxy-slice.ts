@@ -14,6 +14,7 @@
  * `applyRunIntents`).
  */
 
+import { configStepKey, type StepKey } from '@rediacc/shared/advisory';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import {
   cutSliceKeys,
@@ -67,8 +68,7 @@ export interface PulledSliceConfig {
 
 /** The answer to a compare-and-swap push. */
 export type SlicePushResult =
-  | { ok: true; version: number }
-  | { ok: false; conflict: 'version' | 'other'; message: string };
+  { ok: true; version: number } | { ok: false; conflict: 'version' | 'other'; message: string };
 
 /** The config storage a slicer reads and writes: one config, pulled fresh on each call. */
 export interface SliceStore extends SliceTarget {
@@ -196,17 +196,7 @@ export function createProxySlicer(
       const entry = getCommand(request.pathKey);
       if (!entry) throw new Error(`"rdc ${request.pathKey}" is not in the contract.`);
       const pulled = await store.pull();
-      const wrap = pulled.wrap;
-      if (!wrap) {
-        throw new Error(
-          `Config ${target.configId} carries no content-key wrap, so no slice can be cut from it for the executor. Push the config once from this device, then retry.`
-        );
-      }
-      const contentKey = await unwrapConfigKey(wrap.wrappedConfigKey, cek, {
-        ...target,
-        configKeyVersion: wrap.configKeyVersion,
-        cekGeneration: wrap.cekGeneration,
-      });
+      const { wrap, contentKey } = await unwrapPulledKey(target, pulled, cek);
       const cut = wireSections(pulled.config);
       const pointers = resolveSlice(entry, request, cut).pointers;
       // A named resource the document does not hold is named absent, never cut: the executor refuses
@@ -251,6 +241,41 @@ export function createProxySlicer(
       }
     },
   };
+}
+
+/** The content key of a pulled config, unwrapped under the CEK at the version and generation its wrap names. */
+async function unwrapPulledKey(
+  target: SliceTarget,
+  pulled: PulledSliceConfig,
+  cek: CryptoKey
+): Promise<{ wrap: StoredConfigKeyWrap; contentKey: CryptoKey }> {
+  const wrap = pulled.wrap;
+  if (!wrap) {
+    throw new Error(
+      `Config ${target.configId} carries no content-key wrap, so no slice can be cut from it for the executor. Push the config once from this device, then retry.`
+    );
+  }
+  const contentKey = await unwrapConfigKey(wrap.wrappedConfigKey, cek, {
+    storeId: target.storeId,
+    configId: target.configId,
+    teamId: target.teamId,
+    configKeyVersion: wrap.configKeyVersion,
+    cekGeneration: wrap.cekGeneration,
+  });
+  return { wrap, contentKey };
+}
+
+/**
+ * The step key of the config this CLI holds (PLAN-cli-approval-tap AP17): HKDF of its content key under the fixed
+ * label, at the content-key version of the newest copy, so a rotation names a new version and a new key. Nothing
+ * new is stored and the key never leaves this process.
+ */
+export async function sliceStepKey(store: SliceStore, cek: CryptoKey): Promise<StepKey> {
+  const { wrap, contentKey } = await unwrapPulledKey(store, await store.pull(), cek);
+  return configStepKey(contentKey, {
+    configId: store.configId,
+    configKeyVersion: wrap.configKeyVersion,
+  });
 }
 
 /**

@@ -21,13 +21,23 @@
  * `hashStepValue`, `blindStep`, `stepDigest`) are the legacy path that the callers not yet moved still use; they
  * are deleted with the last such caller (PLAN-cli-approval-tap AP17 HANDOVER), leaving no dual path.
  */
+
+import { exportAesKey } from '../config-crypto/aes.js';
 import { canonicalize } from '../config-crypto/canonical.js';
 import { hkdfDeriveRaw } from '../config-crypto/hkdf.js';
+
+/** The config whose step key hashed a step's values: a rotation of its content key moves the version. */
+export interface StepKeyRef {
+  configId: string;
+  configKeyVersion: number;
+}
 
 export interface DigestStep {
   pathKey: string;
   params?: Record<string, unknown>;
   positionals?: Record<string, unknown>;
+  /** Set on a keyed hashed step (AP17): the config and content-key version its values were hashed under. */
+  keyRef?: StepKeyRef;
 }
 
 /** The key of the hashed form of a step value. */
@@ -145,17 +155,38 @@ export const STEP_VALUE_LABEL = 'rediacc-step-value-v1';
 /** A step carries a value that is not in its keyed hashed form, where a digest needs the key to hash it. */
 export class RawStepValueError extends Error {
   constructor(
-    readonly where: 'params' | 'positionals',
+    readonly where: 'params' | 'positionals' | 'keyRef',
     readonly key: string
   ) {
-    super(`The step value ${where}.${key} is not in its keyed hashed form`);
+    super(
+      where === 'keyRef'
+        ? 'The step names no config key it was hashed under'
+        : `The step value ${where}.${key} is not in its keyed hashed form`
+    );
     this.name = 'RawStepValueError';
   }
 }
 
-/** The fingerprint key of a config: HKDF-SHA256 of its content key's bytes under the fixed label, nothing stored. */
+/**
+ * The fingerprint key of one config at one content-key version (AP17): the HMAC key bytes, and the config and key
+ * version a keyed digest names, so a rotation of the content key refuses an approval taken under the old one.
+ */
+export interface StepKey extends StepKeyRef {
+  key: Uint8Array;
+}
+
+/** The fingerprint key bytes of a config: HKDF-SHA256 of its content key's bytes under the fixed label, nothing stored. */
 export function deriveStepKey(contentKeyBytes: Uint8Array): Promise<Uint8Array> {
   return hkdfDeriveRaw(contentKeyBytes, new Uint8Array(0), STEP_VALUE_LABEL);
+}
+
+/** The step key of a config from its unwrapped content key (an extractable AES key) and the version it was unwrapped at. */
+export async function configStepKey(contentKey: CryptoKey, ref: StepKeyRef): Promise<StepKey> {
+  return {
+    key: await deriveStepKey(await exportAesKey(contentKey)),
+    configId: ref.configId,
+    configKeyVersion: ref.configKeyVersion,
+  };
 }
 
 /**
@@ -163,7 +194,7 @@ export function deriveStepKey(contentKeyBytes: Uint8Array): Promise<Uint8Array> 
  * canonicalize(v)). A value already in its hashed form answers the hash it carries. A holder of a hashed step
  * without the key cannot confirm a guess at a weak secret.
  */
-export async function keyedValueHash(value: unknown, key: Uint8Array): Promise<string> {
+export async function keyedValueHash(value: unknown, stepKey: StepKey): Promise<string> {
   if (isHashedStepValue(value)) return value[HASHED_VALUE_KEY];
   const body = canonicalize(value);
   const bytes = new Uint8Array(VALUE_DOMAIN.length + body.length);
@@ -171,7 +202,7 @@ export async function keyedValueHash(value: unknown, key: Uint8Array): Promise<s
   bytes.set(body, VALUE_DOMAIN.length);
   const mac = await crypto.subtle.importKey(
     'raw',
-    key as Uint8Array<ArrayBuffer>,
+    stepKey.key as Uint8Array<ArrayBuffer>,
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign']
@@ -186,25 +217,29 @@ function isUnset(value: unknown): boolean {
 
 async function keyedSlots(
   slots: Record<string, unknown> | undefined,
-  key: Uint8Array
+  stepKey: StepKey
 ): Promise<Record<string, unknown> | undefined> {
   if (slots === undefined) return undefined;
   const entries = Object.entries(slots).filter(([, v]) => !isUnset(v));
   const hashed = await Promise.all(
     entries.map(
-      async ([k, v]) => [k, { [HASHED_VALUE_KEY]: await keyedValueHash(v, key) }] as const
+      async ([k, v]) => [k, { [HASHED_VALUE_KEY]: await keyedValueHash(v, stepKey) }] as const
     )
   );
   return Object.fromEntries(hashed);
 }
 
-/** A copy of the step with every value in its keyed hashed form: the structure readable, no value, the shape sent on the wire. */
-export async function hashStep(step: DigestStep, key: Uint8Array): Promise<DigestStep> {
+/**
+ * A copy of the step with every value in its keyed hashed form and the key it was hashed under named: the
+ * structure readable, no value, the shape sent on the wire.
+ */
+export async function hashStep(step: DigestStep, stepKey: StepKey): Promise<DigestStep> {
   const out: DigestStep = { pathKey: step.pathKey };
-  const params = await keyedSlots(step.params, key);
-  const positionals = await keyedSlots(step.positionals, key);
+  const params = await keyedSlots(step.params, stepKey);
+  const positionals = await keyedSlots(step.positionals, stepKey);
   if (params !== undefined) out.params = params;
   if (positionals !== undefined) out.positionals = positionals;
+  out.keyRef = { configId: stepKey.configId, configKeyVersion: stepKey.configKeyVersion };
   return out;
 }
 
@@ -221,6 +256,18 @@ export function rawStepSlots(
   return found;
 }
 
+/** Whether a step names a well-formed config key reference. */
+export function hasStepKeyRef(step: DigestStep): step is DigestStep & { keyRef: StepKeyRef } {
+  const ref = step.keyRef;
+  return (
+    ref !== undefined &&
+    typeof ref.configId === 'string' &&
+    ref.configId.length > 0 &&
+    Number.isSafeInteger(ref.configKeyVersion) &&
+    ref.configKeyVersion >= 0
+  );
+}
+
 function hashesOf(
   where: 'params' | 'positionals',
   slots: Record<string, unknown> | undefined
@@ -235,23 +282,25 @@ function hashesOf(
 }
 
 /**
- * The digest of a fully hashed step: lowercase hex SHA-256 of the canonical step over its keyed value hashes. The
- * account server calls this on what a client sent, and a plain value is a {@link RawStepValueError}, never hashed
- * unkeyed.
+ * The digest of a fully hashed step: lowercase hex SHA-256 of the canonical step over its keyed value hashes and
+ * the config key it names. The account server calls this on what a client sent; a plain value, or a step naming
+ * no key, is a {@link RawStepValueError}, never hashed unkeyed.
  */
 export function hashedStepDigest(step: DigestStep): Promise<string> {
-  return Promise.resolve().then(() =>
-    sha256Hex(
+  return Promise.resolve().then(() => {
+    if (!hasStepKeyRef(step)) throw new RawStepValueError('keyRef', 'keyRef');
+    return sha256Hex(
       canonicalize({
         pathKey: step.pathKey,
         params: hashesOf('params', step.params),
         positionals: hashesOf('positionals', step.positionals),
+        keyRef: { configId: step.keyRef.configId, configKeyVersion: step.keyRef.configKeyVersion },
       })
-    )
-  );
+    );
+  });
 }
 
 /** The digest of a raw step, for a holder of the step key (the CLI, the browser, the executor). */
-export async function keyedStepDigest(step: DigestStep, key: Uint8Array): Promise<string> {
-  return hashedStepDigest(await hashStep(step, key));
+export async function keyedStepDigest(step: DigestStep, stepKey: StepKey): Promise<string> {
+  return hashedStepDigest(await hashStep(step, stepKey));
 }

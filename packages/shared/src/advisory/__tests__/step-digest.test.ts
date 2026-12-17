@@ -149,8 +149,8 @@ describe('stepDigest (AP15)', () => {
 });
 
 describe('the keyed step digest (AP17, R7)', () => {
-  const KEY = new Uint8Array(32).fill(3);
-  const OTHER = new Uint8Array(32).fill(4);
+  const KEY = { key: new Uint8Array(32).fill(3), configId: 'cfg-1', configKeyVersion: 1 };
+  const OTHER = { key: new Uint8Array(32).fill(4), configId: 'cfg-1', configKeyVersion: 1 };
 
   async function hmacHex(key: Uint8Array, body: Uint8Array): Promise<string> {
     const mac = await crypto.subtle.importKey(
@@ -170,7 +170,7 @@ describe('the keyed step digest (AP17, R7)', () => {
     const bytes = new Uint8Array(domain.length + body.length);
     bytes.set(domain, 0);
     bytes.set(body, domain.length);
-    expect(await keyedValueHash('hunter2', KEY)).toBe(await hmacHex(KEY, bytes));
+    expect(await keyedValueHash('hunter2', KEY)).toBe(await hmacHex(KEY.key, bytes));
     expect(await keyedValueHash('hunter2', KEY)).not.toBe(await stepValueHash('hunter2'));
   });
 
@@ -200,6 +200,17 @@ describe('the keyed step digest (AP17, R7)', () => {
     await expect(hashedStepDigest(ROTATE)).rejects.toBeInstanceOf(RawStepValueError);
     // The pre-AP17 digest of a raw step is not the keyed digest.
     expect(await stepDigest(ROTATE)).not.toBe(await keyedStepDigest(ROTATE, KEY));
+  });
+
+  it('names the config and key version, so a rotated version refuses the old digest', async () => {
+    const hashed = await hashStep(ROTATE, KEY);
+    expect(hashed.keyRef).toEqual({ configId: 'cfg-1', configKeyVersion: 1 });
+    const rotated = { ...KEY, configKeyVersion: 2 };
+    expect(await keyedStepDigest(ROTATE, rotated)).not.toBe(await keyedStepDigest(ROTATE, KEY));
+    const otherConfig = { ...KEY, configId: 'cfg-2' };
+    expect(await keyedStepDigest(ROTATE, otherConfig)).not.toBe(await keyedStepDigest(ROTATE, KEY));
+    const { keyRef: _dropped, ...unnamed } = hashed;
+    await expect(hashedStepDigest(unnamed)).rejects.toBeInstanceOf(RawStepValueError);
   });
 
   it('an unset flag (undefined, null, false) digests as absent', async () => {

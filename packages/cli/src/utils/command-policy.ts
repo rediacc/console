@@ -8,6 +8,7 @@
  */
 import { hostname } from 'node:os';
 import path from 'node:path';
+import type { StepKey } from '@rediacc/shared/advisory';
 import {
   type GatedEntry,
   type GatedRun,
@@ -40,6 +41,8 @@ import { RemoteTokenRefreshError } from '../services/config/device-token-refresh
 import { localPolicyCeiling } from '../services/config/policy-record.js';
 import { currentRequestContext, writeStderr } from '../services/core/request-context.js';
 import { paramsFromCommand, positionalsFromCommand } from '../services/executor/proxy-command.js';
+import { sliceStepKey } from '../services/executor/proxy-slice.js';
+import { activeSliceStore, openActiveRemote } from '../services/executor/proxy-slice-store.js';
 import { DecisionError, enforce } from '../services/policy/enforce.js';
 import { readEnvOverrides } from '../services/policy/overrides-env.js';
 import { resolveTarget, type TargetRef } from '../services/policy/target.js';
@@ -499,16 +502,22 @@ export function currentTapReceipt(): TapReceipt | null {
   return tapReceipt;
 }
 
+/** The step key of the active config: its newest content key, unwrapped under this device's enrolled CEK. */
+async function activeStepKey(): Promise<StepKey> {
+  const store = await activeSliceStore();
+  const cek = await (await openActiveRemote()).adapter.unwrapCek();
+  return sliceStepKey(store, cek);
+}
+
 /** The seam the tap flow runs through; tests replace it. */
 let tapDeps: () => TapDeps = () => ({
   server: accountActionRequestServer(),
   write: (line) => writeStderr(`${line}\n`),
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   now: () => Date.now(),
-  // AP17 handover: the config's content key is reached only through an unlocked config slice; no source is wired
-  // here yet, so a tap is refused (fail closed) rather than raised under an unkeyed digest.
-  stepKey: () =>
-    Promise.reject(new Error('The config step key is not available to the approval tap yet.')),
+  // AP17: the fingerprint key derives from the content key of the config this device holds in config storage,
+  // unwrapped under its enrolled CEK; a device without one cannot raise, so the tap fails closed.
+  stepKey: activeStepKey,
 });
 
 /** Replace the tap seam (tests); answers the previous one. */

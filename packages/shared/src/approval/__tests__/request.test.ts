@@ -35,8 +35,8 @@ function entry(pathKey: string): ContractCommand {
   return found;
 }
 
-const KEY = new Uint8Array(32).fill(7);
-const OTHER_KEY = new Uint8Array(32).fill(9);
+const KEY = { key: new Uint8Array(32).fill(7), configId: 'cfg-1', configKeyVersion: 1 };
+const OTHER_KEY = { key: new Uint8Array(32).fill(9), configId: 'cfg-1', configKeyVersion: 1 };
 const STEP_A = { pathKey: 'repo delete', params: {}, positionals: { ref: 'app:t1' } };
 const STEP_B = { pathKey: 'repo delete', params: {}, positionals: { ref: 'app:t2' } };
 
@@ -247,6 +247,15 @@ describe('a keyed raise (AP17, R7)', () => {
     expect(body.summary.command).toBe(LINE);
   });
 
+  it('the schema refuses a hashed step that names no config key', async () => {
+    const { keyRef: _dropped, ...unnamed } = await hashedRaiseStep(RUN, KEY);
+    const parsed = RaiseActionRequestSchema.safeParse(
+      await wireBody(unnamed, await keyedStepDigest(RUN, KEY))
+    );
+    expect(parsed.error?.issues.map((i) => i.path.join('.'))).toContain('step.keyRef');
+    expect(await statedDigestMatches(unnamed, await keyedStepDigest(RUN, KEY))).toBe(false);
+  });
+
   it('the schema refuses a plain value, secret or not, even under a masked summary', async () => {
     const body = await wireBody(RUN, await keyedStepDigest(RUN, KEY));
     const parsed = RaiseActionRequestSchema.safeParse(body);
@@ -293,7 +302,11 @@ describe('a keyed raise (AP17, R7)', () => {
     // value it can hash itself (the unkeyed hash, and any key it can invent): none reproduces the stored digest.
     const stored = await keyedStepDigest(RUN, KEY);
     for (const guess of ['hunter1', 'hunter2', 'password', 'letmein']) {
-      for (const serverKey of [new Uint8Array(32), new Uint8Array(32).fill(1), OTHER_KEY]) {
+      for (const serverKey of [
+        { key: new Uint8Array(32).fill(0), configId: 'cfg-1', configKeyVersion: 1 },
+        { key: new Uint8Array(32).fill(1), configId: 'cfg-1', configKeyVersion: 1 },
+        OTHER_KEY,
+      ]) {
         expect(
           await keyedStepDigest({ ...RUN, params: { ...RUN.params, new: guess } }, serverKey)
         ).not.toBe(stored);

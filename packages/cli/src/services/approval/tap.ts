@@ -8,7 +8,7 @@
  * same pair an in-tab tap seals, so a sealed run can carry it as its approval.
  */
 
-import { keyedStepDigest } from '@rediacc/shared/advisory';
+import { keyedStepDigest, type StepKey } from '@rediacc/shared/advisory';
 import {
   type ActionReceipt,
   checkActionReceipt,
@@ -56,7 +56,7 @@ export interface TapDeps {
   sleep: (ms: number) => Promise<void>;
   now: () => number;
   /** The config's step key (`deriveStepKey` of its content key): every value is hashed under it before it leaves. */
-  stepKey: () => Promise<Uint8Array>;
+  stepKey: () => Promise<StepKey>;
 }
 
 /** A redeemed receipt that admits the command in hand, and the approval a sealed run carries. */
