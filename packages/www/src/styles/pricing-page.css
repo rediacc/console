@@ -1840,10 +1840,10 @@
 /* Reduced motion is handled once, in public/styles/main.css. A local copy of
    that block only ever covers the selectors that existed the day it was written. */
 
-/* ===== No Vendor Lock-In Trust Section ===== */
+/* ===== If you stop paying (#stop-paying) ===== */
 
 .pricing-trust-section {
-  padding: var(--section-padding);
+  padding: var(--space-12) 0 var(--space-6);
 }
 
 .pricing-trust-container {
@@ -1854,13 +1854,13 @@
 
 .pricing-trust-header {
   text-align: center;
-  margin-bottom: var(--space-16, 4rem);
+  margin-bottom: var(--space-8);
 }
 
 .pricing-trust-header h2 {
-  font-size: var(--font-size-3xl);
+  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
-  margin-bottom: var(--space-4);
+  margin: 0 0 var(--space-3);
   color: var(--color-text-primary);
 }
 
@@ -1872,14 +1872,201 @@
   line-height: var(--leading-relaxed);
 }
 
-.pricing-trust-rows {
-  /* The rows themselves now come from AlternatingRows.astro, which owns the
-     grid, the index-derived flip and the mobile stack. What stays here is this
-     page's rhythm, which is deliberately the one it already had: the deleted
-     `.trust-row` rule spaced rows with `margin-bottom: var(--space-12)` on
-     every row INCLUDING the last, so the same value as a gap plus a trailing
-     margin reproduces the old geometry exactly. Measured after: rows 280px at
-     113/733, identical to the pre-change measurement. */
-  --alt-rows-gap: var(--space-12);
-  margin-bottom: var(--space-12);
+/* Four compact points: an icon chip beside a title and one sentence, four across on desktop, two on tablets, one on phones. */
+.pricing-trust-points {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pricing-trust-point {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-alt);
+}
+
+.pricing-trust-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-brand-tint);
+}
+
+.pricing-trust-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-brand-on-band);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pricing-trust-point h3 {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-primary);
+}
+
+.pricing-trust-point p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+.pricing-trust-footer {
+  margin-top: var(--space-6);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.pricing-trust-footer p {
+  max-width: var(--container-lg);
+  margin: 0 auto var(--space-2);
+}
+
+.pricing-trust-footer strong {
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 64rem) {
+  .pricing-trust-points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .pricing-trust-points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===== Machines at work (#machines-at-work) ===== */
+
+.machines-band {
+  padding: var(--space-12) var(--space-6) var(--space-6);
+}
+
+.machines-band-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+  max-width: var(--container-xl);
+  margin: 0 auto;
+  padding: var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-alt);
+}
+
+.machines-band-text h2 {
+  font-size: var(--font-size-2xl);
+  line-height: var(--leading-tight);
+  margin: 0 0 var(--space-3);
+}
+
+.machines-band-text p {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+.machines-band-link {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The timeline: three tracks, one short busy bar each, never two at once; the bracket says they share one license. */
+.machines-band-figure {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.mb-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-inline-end: var(--space-4);
+  border-inline-end: 2px solid var(--color-brand-on-band);
+}
+
+.mb-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.mb-track {
+  position: relative;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+}
+
+.mb-bar {
+  position: absolute;
+  inset-block: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-on-band);
+}
+
+.mb-bar-1 {
+  inset-inline-start: 4%;
+  width: 24%;
+}
+
+.mb-bar-2 {
+  inset-inline-start: 36%;
+  width: 22%;
+}
+
+.mb-bar-3 {
+  inset-inline-start: 68%;
+  width: 26%;
+}
+
+.mb-license {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  max-width: 8rem;
+}
+
+@media (max-width: 48rem) {
+  .machines-band {
+    padding-inline: var(--space-4);
+  }
+
+  .machines-band-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .mb-row {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+}
+
+.faq-item-link {
+  display: block;
+  margin-top: var(--space-2);
+  font-weight: var(--font-weight-semibold);
 }

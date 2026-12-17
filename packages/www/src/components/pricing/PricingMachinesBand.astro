@@ -1,0 +1,44 @@
+---
+/**
+ * "You pay for machines at work, not machines you own." (#machines-at-work): the floating-license model in one
+ * sentence pair and a small CSS timeline. Three machine rows each carry one short busy bar (the work plus the
+ * MACHINE_AUTO_RELEASE_HOURS tail), placed so no two overlap, and a bracket reads "= 1 license": the bars never run at
+ * the same time, so one license covers all three. The drawing is an illustration, never a measurement; its label
+ * says what it shows. The link opens the FAQ's machine question (FAQSection gives each item an id).
+ */
+import { MACHINE_AUTO_RELEASE_HOURS } from '@rediacc/shared/subscription/constants';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { formattersFor } from './plan-table';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const fmt = formattersFor(lang);
+const ns = 'pages.pricing.machinesBand';
+const machines = [1, 2, 3].map((n) => t(`${ns}.machine`, { n: fmt.number(n) }));
+---
+
+<section class="machines-band section-light" id="machines-at-work">
+  <div class="machines-band-inner">
+    <div class="machines-band-text">
+      <h2>{t(`${ns}.heading`)}</h2>
+      <p>{t(`${ns}.body`, { hours: fmt.number(MACHINE_AUTO_RELEASE_HOURS) })}</p>
+      <a class="machines-band-link" href="#faq-machines">{t(`${ns}.link`)} <span aria-hidden="true">&rarr;</span></a>
+    </div>
+    <div class="machines-band-figure" role="img" aria-label={t(`${ns}.figureLabel`)}>
+      <div class="mb-rows">
+        {machines.map((name, i) => (
+          <div class="mb-row">
+            <span class="mb-name">{name}</span>
+            <span class="mb-track"><span class:list={['mb-bar', `mb-bar-${i + 1}`]} /></span>
+          </div>
+        ))}
+      </div>
+      <span class="mb-license">{t(`${ns}.license`)}</span>
+    </div>
+  </div>
+</section>

@@ -3112,24 +3112,6 @@
       "trustSection": {
         "corporateGuarantee": "Sollte Rediacc nicht passen – wir helfen bei der Rückmigration.",
         "heading": "Was passiert, wenn Sie nicht mehr zahlen",
-        "rows": [
-          {
-            "description": "Starten, Stoppen, Löschen – das funktioniert immer, auch Jahre nach Abo-Ende. Deine Daten bleiben auf deinen Maschinen zugänglich.",
-            "title": "Apps laufen ewig weiter."
-          },
-          {
-            "description": "Betriebswerkzeuge funktionieren ewig. SSH-Zugriff. Remote-Bearbeitung. Alle Verwaltungsbefehle. Keine Lizenz nötig.",
-            "title": "Vollständiger Zugriff auf alle Tools."
-          },
-          {
-            "description": "Um neue Server zu erstellen oder bestehende zu kopieren, ist ein aktiver Tarif nötig. Größe ändern und Erweitern funktionieren noch 60 Tage nach Tarifende; Starten, Stoppen und Löschen funktionieren immer.",
-            "title": "Nur neue Server brauchen ein Abonnement."
-          },
-          {
-            "description": "Jede Server-Lizenz ist an die Maschine gebunden, für die sie eingerichtet wurde. Verlegt ein Hosting-Anbieter einen Server auf andere Hardware, ändert sich die Maschinenkennung. Die Lizenzen funktionieren dann noch 40 Tage weiter, und der nächste Check-in ordnet sie automatisch der neuen Maschine zu. Keine Ausfallzeit, keine manuellen Schritte.",
-            "title": "40 Tage Puffer bei Hardware-Wechsel."
-          }
-        ],
         "subtitle": "Auch wenn Sie aufhören zu zahlen, bleibt kein laufendes System auf der Strecke. Das funktioniert weiterhin."
       },
       "ui": {
@@ -3146,7 +3128,6 @@
           }
         },
         "perLicense": "pro Lizenz",
-        "startTrial": "Jetzt 14 Tage kostenlos testen",
         "taxDisclaimer": "Alle Preise in USD, ohne Steuern, Abgaben und Zölle.",
         "vat": {
           "included": "Die Preise enthalten schätzungsweise {{rate}} % MwSt. für {{country}}. Unternehmen mit gültiger USt-IdNr. zahlen unter Umständen keine.",

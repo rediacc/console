@@ -3108,24 +3108,6 @@
       "trustSection": {
         "corporateGuarantee": "Si Rediacc no es lo que buscas, te ayudaremos con la migración de regreso.",
         "heading": "Qué pasa si dejas de pagar",
-        "rows": [
-          {
-            "description": "Iniciar, parar y eliminar siempre funcionan, incluso años después de que termines tu suscripción. Tus datos siempre serán accesibles en tus máquinas.",
-            "title": "Las apps funcionan para siempre."
-          },
-          {
-            "description": "Las herramientas operativas siempre funcionan. Acceso SSH, edición remota, todos los comandos de gestión. Sin licencias nunca.",
-            "title": "Acceso completo a todas tus herramientas"
-          },
-          {
-            "description": "Necesitas un plan activo para crear servidores nuevos o copiar los existentes. Redimensionar y ampliar siguen funcionando 60 días después de que termine un plan; iniciar, detener y eliminar funcionan siempre.",
-            "title": "Solo los nuevos repositorios necesitan suscripción"
-          },
-          {
-            "description": "Cada licencia está vinculada a la máquina para la que se configuró. Cuando tu proveedor migra tu VM a otro servidor, la identidad de la máquina cambia, pero tus licencias siguen funcionando 40 días. El siguiente check-in se vincula automáticamente a la nueva máquina. Sin inactividad, sin procedimientos manuales.",
-            "title": "40 días de margen si cambia tu hardware"
-          }
-        ],
         "subtitle": "Dejar de pagar nunca deja tirado un sistema en marcha. Esto es lo que sigue funcionando."
       },
       "ui": {
@@ -3142,7 +3124,6 @@
           }
         },
         "perLicense": "por licencia",
-        "startTrial": "Comienza prueba gratuita de 14 días",
         "taxDisclaimer": "Precios en USD, sin incluir impuestos aplicables.",
         "vat": {
           "included": "Los precios incluyen, como estimación, un IVA del {{rate}} % para {{country}}. Una empresa con un número de IVA válido puede no pagarlo.",

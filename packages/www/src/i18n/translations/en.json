@@ -734,7 +734,7 @@
       },
       "hero": {
         "title": "Rediacc pricing",
-        "subtitle": "Two free tiers. Paid plans from {{price}} per license a month, excluding VAT. A license covers one machine active at once, not every running server: a machine counts while it creates, copies, moves or restores a server or renews a license, and for 5 hours after."
+        "subtitle": "You pay per machine doing Rediacc work at the same time, not per user and not per server you run. Two free tiers; paid plans from {{price}} a month."
       },
       "plans": {
         "free": {
@@ -820,52 +820,45 @@
         "heading": "Frequently Asked Questions",
         "items": [
           {
-            "question": "Is there a free trial?",
-            "answer": "No trial is needed to start. The Free license needs no account, the Free plan needs no payment details, and Professional is free for those who qualify. A Rediacc partner can also issue a 30-day Enterprise trial."
-          },
-          {
-            "question": "How does billing work?",
-            "answer": "Paid plans bill monthly or annually; monthly billing costs 15% more than annual. An upgrade takes effect at once and is invoiced: the invoice is due two weeks after it is issued, and after one more week unpaid the plan returns to the free tier. Prices exclude VAT, which is added according to the billing details; a business with a valid EU VAT number outside Estonia pays none. Downgrades apply at the start of the next billing cycle, with no penalties or fees. Enterprise is invoiced by the partner."
-          },
-          {
-            "question": "What happens if I cancel?",
-            "answer": "A cancelled paid plan keeps its features until the end of the billing period, then the account moves to the Free plan, or to free Professional while its eligibility is current. Repositories keep running the whole time. Rediacc-hosted backups take no new copies and stay restorable and downloadable for 30 days, with reminder emails, before they are deleted. Machines beyond the new plan's machine limit keep renewing their licenses for 30 days after the paid plan ends, which leaves time to reduce them or choose a paid plan again."
-          },
-          {
+            "id": "machines",
             "question": "How are machines counted?",
-            "answer": "Each physical or virtual server where Rediacc is installed counts as one machine, and instant copies made on it don't count separately. A machine holds a license while it creates, copies, moves or restores a server, or renews a running server's license, and for 5 hours after, so one license covers many machines over time. Between those moments running servers hold none, and they keep running either way. Professional sells 1 to 5 licenses and Business 1 to 39; Professional, free if you qualify, allows 3 machines active at once and the Free plan 1. Running 40 or more machines, including every node of a cluster, is Enterprise, sold through our partners, and the license count is agreed at order time."
+            "answer": "Only machines doing Rediacc work count, not every server you run. A machine holds a license while it creates, copies, moves or restores a server, or renews a running server's license, and for 5 hours after; between those moments running servers hold none and keep running. Each physical or virtual machine counts once, instant copies made on it don't count separately, and each node of a cluster counts like a standalone machine from the moment the first app and its data are placed on it. Professional sells 1 to 5 licenses and Business 1 to 39; Professional, free if you qualify, allows 3 machines active at once and the Free plan 1. Running 40 or more machines, including every node of a cluster, is Enterprise, sold through our partners. If a hosting provider moves a machine to different hardware, its licenses keep working for 40 days and the next check-in moves them to the new machine."
           },
           {
-            "question": "How are machines counted in a cluster?",
-            "answer": "Each machine in a cluster uses one license, the same as a standalone server, from the moment the first app and its data are placed on it. Building the cluster uses none. Clusters are not self-serve: they are sold through our partners on the Enterprise plan."
+            "id": "byo",
+            "question": "Why pay if I bring my own servers?",
+            "answer": "A plan pays for what Rediacc hosts and provides: the account portal and API, with an uptime commitment on paid plans; the Rediacc-hosted console and its AI credits; Rediacc-hosted backup storage; the licenses your machines use and the limits that come with them; and support. What you bring is never metered or charged: your servers, your backup storage, your AI key, your GPU and your identity provider."
           },
           {
+            "id": "start",
+            "question": "Can I start without paying?",
+            "answer": "Yes, and no trial is needed. The Free license needs no account, the Free plan needs no payment details, and Professional is free for those who qualify. A Rediacc partner can also issue a 30-day Enterprise trial."
+          },
+          {
+            "id": "programmes",
+            "question": "What is the difference between free Professional and the Startup programme?",
+            "answer": "Free Professional costs nothing. It is for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government). Eligibility is applied for in the account, Rediacc answers within 24 hours, and the plan is renewed every 12 months. The plan has its own limits: 3 machines active at once, 2 users (10 for education and open-source projects), 25 repositories, 500 setups a month and 25 GB of Rediacc-hosted backup storage. The Startup programme is for companies under 5 years old with up to USD 5M raised: 50% off paid Professional or Business, with their full limits, for 24 months. A person reviews each application. After the 24 months the plan continues at list price, with notice of the new price before its first invoice, and it can be changed or cancelled before then."
+          },
+          {
+            "id": "billing",
+            "question": "How does billing work?",
+            "answer": "Paid plans bill monthly or annually. Annual saves {{percent}}%. An upgrade takes effect at once and is invoiced: the invoice is due two weeks after it is issued, and after one more week unpaid the plan returns to the free tier. Prices exclude VAT, which is added according to the billing details; a business with a valid EU VAT number outside Estonia pays none. Downgrades apply at the start of the next billing cycle, with no penalties or fees. Enterprise is invoiced by the partner."
+          },
+          {
+            "id": "cancel",
+            "question": "What happens if I cancel?",
+            "answer": "A cancelled paid plan keeps its features until the end of the billing period, then the account moves to the Free plan, or to free Professional while its eligibility is current. Your apps keep running, and Rediacc-hosted backups and machine renewals get 30 days to wind down.",
+            "linkLabel": "What keeps working if you stop paying"
+          },
+          {
+            "id": "enterprise",
             "question": "What does Enterprise include?",
             "answer": "Enterprise is built to fit and sold through our partners. Terms are negotiable, workloads run across multiple machines, and it includes dedicated server space, a custom recovery promise, and 24/7/365 support. Plus security reviews and regular drills."
           },
           {
-            "question": "What is the difference between free Professional and the Startup programme?",
-            "answer": "Free Professional costs nothing. It is for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government). Eligibility is applied for in the account, Rediacc answers within 24 hours, and the plan is renewed every 12 months. Some applications start with limited capacity that rises to the full plan within 14 days. The plan has its own limits: 3 machines active at once, 2 users (10 for education and open-source projects), 25 repositories, 500 setups a month and 25 GB of Rediacc-hosted backup storage. The Startup programme is for companies under 5 years old with up to USD 5M raised: 50% off paid Professional or Business, with their full limits, for 24 months, then list price. A person reviews each application."
-          },
-          {
-            "question": "What happens after the 24 months of the Startup programme?",
-            "answer": "The discount ends and the plan continues at list price. Notice of the change, with the new price, arrives before the first invoice at list price, and the plan can be changed or cancelled before then."
-          },
-          {
-            "question": "Can Rediacc run with no internet connection?",
-            "answer": "Yes. Rediacc's account and license server, which issues the licenses your machines use, can run fully on your premises with no internet connection. It is renewed with a signed license file carried in by hand. A renewal lasts up to 180 days on Business and up to 365 days on Enterprise, so once or twice a year with annual billing; on Professional it lasts up to 120 days."
-          },
-          {
-            "question": "Does Rediacc run on my own servers?",
-            "answer": "Yes. Rediacc runs on any Linux server with btrfs (an open-source storage system built into Linux) support. Physical servers, virtual machines, and cloud servers (AWS, Azure, GCP, Hetzner, OVH, etc.) are all supported."
-          },
-          {
-            "question": "How many free accounts can one person or company have?",
-            "answer": "One free organization per person, and one free Professional per company. Colleagues join the company's organization instead of opening their own; education and open-source projects apply per project. More organizations need a paid plan."
-          },
-          {
-            "question": "Can a repository move to another account?",
-            "answer": "A repository belongs to the organization that first licensed it, and it cannot move between free accounts. A paid account can take it over once the current owner approves the transfer in the account portal."
+            "id": "servers",
+            "question": "Does Rediacc run on my own servers, even offline?",
+            "answer": "Yes. Rediacc runs on any Linux server with btrfs (an open-source storage system built into Linux) support: physical servers, virtual machines, and cloud servers (AWS, Azure, GCP, Hetzner, OVH, etc.). Rediacc's account and license server can also run on your premises with no internet connection, renewed with a signed license file carried in by hand; the License file validity row shows how long a renewal lasts on each plan."
           }
         ]
       },
@@ -878,30 +871,32 @@
         }
       },
       "trustSection": {
-        "heading": "What happens if you stop paying",
-        "subtitle": "Stopping never strands a running system. Here is what keeps working.",
-        "rows": [
+        "heading": "If you stop paying, your apps keep running",
+        "subtitle": "A plan that ends moves the account to the Free plan. Nothing running is switched off.",
+        "corporateGuarantee": "If Rediacc doesn't work out, we'll help with the migration back.",
+        "points": [
           {
-            "title": "Apps keep running forever.",
-            "description": "Start, stop, and delete. These always work, even years after a subscription ends. Data stays reachable on the machines that hold it."
+            "title": "Your apps keep running.",
+            "body": "Starting and running an existing server skip the license's expiry check, so a plan ending switches nothing off."
           },
           {
-            "title": "Full access to every tool.",
-            "description": "Operating tools keep working. SSH access. Remote editing. Every management command. No license ever needed."
+            "title": "Your data stays yours.",
+            "body": "It stays on your own machines, reachable over SSH with your own keys, whatever the plan."
           },
           {
-            "title": "Only new servers need a subscription.",
-            "description": "An active plan is needed to create new servers or copy existing ones. Resizing and expanding keep working for 60 days after a plan ends; starting, stopping and deleting always work."
+            "title": "Backups stay restorable for {{days}} days.",
+            "body": "Rediacc-hosted backups take no new copies but stay restorable and downloadable for {{days}} days, with reminder emails. Backups in your own storage are not affected."
           },
           {
-            "title": "40-day buffer when server hardware changes.",
-            "description": "Every server license is tied to the machine it was set up for. When a hosting provider moves a server to different hardware, the machine identity changes. Licenses keep working for 40 days. The next check-in automatically updates to the new machine. No downtime, no manual steps."
+            "title": "Renewals get a {{days}}-day soft landing.",
+            "body": "Machines above the Free plan's limit keep renewing their licenses for {{days}} days, time to reduce them or choose a paid plan again."
           }
         ],
-        "corporateGuarantee": "If Rediacc doesn't work out, we'll help with the migration back."
+        "footer": "Only creating or copying servers needs an active plan.",
+        "resizeNote": "Resizing or expanding a server needs a current repository license, and one issued on a paid plan stays valid for {{days}} days after the plan ends.",
+        "termsLink": "How plans end, in the Terms"
       },
       "ui": {
-        "startTrial": "Start 14-day free trial",
         "taxDisclaimer": "All prices are in USD and exclude applicable taxes, levies, and duties.",
         "cta": {
           "enterprise": {
@@ -1331,7 +1326,7 @@
           },
           "ai": {
             "label": "AI models for the console",
-            "tip": "Your own AI provider key on every plan with the console. Business and Enterprise can also use Rediacc-provided models without a key: credits bought by invoice, 1 credit = {{usd}} USD, valid {{months}} months, unused credit refundable; daily and per-conversation caps apply."
+            "tip": "Your own AI provider key on every plan with the console. Business and Enterprise can also use Rediacc-provided models without a key: credits bought by invoice, {{credits}} credits = {{usd}} USD, valid {{months}} months, unused credit refundable; daily and per-conversation caps apply."
           },
           "sla": {
             "label": "Uptime commitment",
@@ -1429,6 +1424,14 @@
         "hostedFootnote": "Rediacc-hosted = operated by Rediacc on our infrastructure. Your servers always run on yours.",
         "byoLine": "Bring your own servers, backup storage, AI key, GPU and identity provider: Rediacc never meters or charges for them.",
         "freeAccounts": "One free organization per person and one free Professional per company. A repository stays with the organization that first licensed it."
+      },
+      "machinesBand": {
+        "heading": "You pay for machines at work, not machines you own.",
+        "body": "A machine counts while it creates, copies, moves or restores a server, or renews a running server's license, and for {{hours}} hours after. Running servers in between hold no license, so one license covers many machines over time.",
+        "machine": "Machine {{n}}",
+        "license": "= 1 license",
+        "figureLabel": "Three machines, each busy at a different time, share one license.",
+        "link": "How machines are counted"
       }
     },
     "blog": {

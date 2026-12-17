@@ -6,6 +6,10 @@ interface Props {
   faqs?: Array<{
     question: string;
     answer: string;
+    /** Anchor id of the item (`faq-<id>`), so a link elsewhere on the page can open it. */
+    id?: string;
+    /** A link after the answer, to the page section that says more. */
+    link?: { href: string; label: string };
   }>;
   heading?: string;
   lang?: Language;
@@ -15,7 +19,7 @@ const { lang = 'en', faqs, heading } = Astro.props;
 const { t, to } = createTranslator(lang);
 
 // Use provided FAQs or fall back to translations
-const faqData = faqs || to('pages.pricing.faq.items');
+const faqData: NonNullable<Props['faqs']> = faqs || to('pages.pricing.faq.items');
 const faqHeading = heading || t('pages.pricing.faq.heading');
 ---
 
@@ -25,11 +29,25 @@ const faqHeading = heading || t('pages.pricing.faq.heading');
 
     <div class="faq-grid">
       {faqData.map((faq) => (
-        <details class="faq-item">
+        <details class="faq-item" id={faq.id ? `faq-${faq.id}` : undefined}>
           <summary>{faq.question}</summary>
-          <p>{faq.answer}</p>
+          <p>
+            {faq.answer}
+            {faq.link && <a class="faq-item-link" href={faq.link.href}>{faq.link.label}</a>}
+          </p>
         </details>
       ))}
     </div>
   </div>
 </section>
+
+<script>
+  // A link to a question (#faq-machines) opens it: a closed <details> would scroll into view and hide its answer.
+  function openTarget() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+  openTarget();
+  window.addEventListener('hashchange', openTarget);
+</script>

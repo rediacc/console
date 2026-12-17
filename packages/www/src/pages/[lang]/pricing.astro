@@ -14,8 +14,9 @@ import PricingCalculator from '../../components/pricing/PricingCalculator.astro'
 import PricingVatToggle from '../../components/pricing/PricingVatToggle.astro';
 import PricingPlanTable from '../../components/pricing/PricingPlanTable.astro';
 import PricingPayLess from '../../components/pricing/PricingPayLess.astro';
+import PricingMachinesBand from '../../components/pricing/PricingMachinesBand.astro';
 import { formattersFor } from '../../components/pricing/plan-table';
-import { buildPlans, pricedPlans } from '../../components/pricing-plans';
+import { annualSavingsPercent, buildPlans, pricedPlans } from '../../components/pricing-plans';
 import '../../styles/pricing-page.css';
 
 export const getStaticPaths = getLanguagePaths;
@@ -30,8 +31,22 @@ const allPlans = buildPlans();
 const fromMonthly = Math.min(...pricedPlans(allPlans).map((p) => p.monthly));
 const heroSubtitle = t(`${ns}.hero.subtitle`, { price: formattersFor(lang).money(fromMonthly) });
 
-// FAQ schema markup for SEO
-const faqItems = to(`${ns}.faq.items`) as Array<{ question: string; answer: string }> | undefined;
+// FAQ items, read through t() so an answer can carry a figure from the constants: {{percent}} is the annual saving (PLAN_PRICING).
+// An item's `id` anchors it (#faq-machines, linked from the machines band); `linkLabel` adds a link to the section that says more.
+const faqRaw = to(`${ns}.faq.items`) as
+  | Array<{ id?: string; question: string; answer: string; linkLabel?: string }>
+  | undefined;
+const faqParams = { percent: annualSavingsPercent(allPlans) };
+const FAQ_LINKS: Record<string, string> = { cancel: '#stop-paying' };
+const faqItems = faqRaw?.map((item, i) => {
+  const href = item.id ? FAQ_LINKS[item.id] : undefined;
+  return {
+    id: item.id,
+    question: t(`${ns}.faq.items.${i}.question`),
+    answer: t(`${ns}.faq.items.${i}.answer`, faqParams),
+    link: href && item.linkLabel ? { href, label: item.linkLabel } : undefined,
+  };
+});
 const faqSchema = faqItems ? {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -96,17 +111,20 @@ const faqSchema = faqItems ? {
       </div>
     </section>
 
+    <!-- What happens if you stop paying (#stop-paying), next to the trust line that links to it -->
+    <PricingTrustSection lang={lang} />
+
+    <!-- How machines are counted: machines at work, not machines owned (#machines-at-work) -->
+    <PricingMachinesBand lang={lang} />
+
     <!-- Ways to pay less: free Professional and the Startup programme, side by side -->
     <PricingPayLess lang={lang} />
 
     <!-- The calculator and the quote panel (R2, R8): partner offer first, direct at list second -->
     <PricingCalculator lang={lang} />
 
-    <!-- What happens if you stop paying (#stop-paying) -->
-    <PricingTrustSection lang={lang} />
-
     <!-- FAQ Section -->
-    <FAQSection lang={lang} />
+    <FAQSection lang={lang} faqs={faqItems} />
 
     <!-- Final CTA -->
     <section id="get-started" class="pricing-cta section-dark">

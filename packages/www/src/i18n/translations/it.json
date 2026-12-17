@@ -3116,24 +3116,6 @@
       "trustSection": {
         "corporateGuarantee": "Se Rediacc non fa per te, ti aiutiamo nella migrazione.",
         "heading": "Cosa succede se smetti di pagare",
-        "rows": [
-          {
-            "description": "Avvia, ferma, cancella: tutto funziona sempre, anche anni dopo la fine dell'abbonamento. I dati restano raggiungibili sulle tue macchine.",
-            "title": "Le tue app girano per sempre."
-          },
-          {
-            "description": "I tuoi strumenti continuano a funzionare: SSH, editing remoto, tutti i comandi di gestione. Nessuna licenza richiesta, mai.",
-            "title": "Accesso completo a ogni tool."
-          },
-          {
-            "description": "Per creare nuovi server o copiare quelli esistenti serve un piano attivo. Ridimensionamento ed espansione continuano a funzionare per 60 giorni dopo la fine di un piano; avvio, arresto ed eliminazione funzionano sempre.",
-            "title": "Solo i nuovi repository hanno bisogno di un abbonamento."
-          },
-          {
-            "description": "Ogni licenza è legata alla macchina dove è stata emessa. Se il provider sposta la VM su hardware diverso, l'identità cambia ma la licenza continua per 40 giorni. Il prossimo check-in la aggiorna automaticamente. Zero downtime, nessun manuale.",
-            "title": "40 giorni di tolleranza se l'hardware cambia."
-          }
-        ],
         "subtitle": "Smettere di pagare non lascia mai a piedi un sistema in esecuzione. Ecco cosa continua a funzionare."
       },
       "ui": {
@@ -3150,7 +3132,6 @@
           }
         },
         "perLicense": "per licenza",
-        "startTrial": "Inizia la prova gratuita di 14 giorni",
         "taxDisclaimer": "I prezzi sono in USD e non includono imposte e tasse locali.",
         "vat": {
           "included": "I prezzi includono, a titolo di stima, l’IVA al {{rate}} % per {{country}}. Un’azienda con partita IVA valida può non doverla.",

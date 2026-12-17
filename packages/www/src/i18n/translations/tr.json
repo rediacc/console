@@ -3094,24 +3094,6 @@
       "trustSection": {
         "corporateGuarantee": "Rediacc işe yaramadıysa, geri göçüşte yardımcı oluruz.",
         "heading": "Ödemeyi bırakırsanız ne olur",
-        "rows": [
-          {
-            "description": "Başlat, durdur, sil – bunlar aboneliğin sona ermesinden yıllar sonra bile çalışır. Verileriniz kendi makinelerinizde sonsuza kadar erişilebilir.",
-            "title": "Uygulamalar Sonsuza Kadar Çalışır"
-          },
-          {
-            "description": "İşletim araçları çalışmaya devam eder: SSH, uzaktan düzenleme, tüm yönetim komutları. Lisans hiç gerekmez.",
-            "title": "Tüm Araçlara Tam Erişim"
-          },
-          {
-            "description": "Yeni sunucu oluşturmak veya mevcut sunucuları kopyalamak için etkin bir plan gerekir. Yeniden boyutlandırma ve genişletme, plan sona erdikten sonra 60 gün boyunca çalışmaya devam eder; başlatma, durdurma ve silme her zaman çalışır.",
-            "title": "Yalnızca Yeni Sunucular İçin Abonelik Gerekir"
-          },
-          {
-            "description": "Sunucu lisansı ayarlandığı makineye bağlı. Hosting sağlayıcı VM'yi başka donanıma taşırsa, makine kimliği değişir ama lisanslar 40 gün çalışmaya devam eder. Sonraki kontrol otomatik olarak yeni makineye güncellenir. Kapalı kalma yok, elle işlem yok.",
-            "title": "Donanım Değişirse 40 Günlük Buffer"
-          }
-        ],
         "subtitle": "Ödemeyi bıraksanız da çalışan sisteminiz yarı yolda kalmaz. İşte çalışmaya devam edenler."
       },
       "ui": {
@@ -3128,7 +3110,6 @@
           }
         },
         "perLicense": "lisans başına",
-        "startTrial": "14 günlük ücretsiz denemeyi başlatın",
         "taxDisclaimer": "Tüm fiyatlar USD cinsinden ve geçerli vergiler, harçlar ve gümrük vergileri hariçtir.",
         "vat": {
           "included": "Fiyatlara tahmini olarak %{{rate}} KDV dahildir, ülke: {{country}}. Geçerli KDV numarası olan bir şirket KDV ödemeyebilir.",

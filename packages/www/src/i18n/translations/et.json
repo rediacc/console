@@ -3101,24 +3101,6 @@
       "trustSection": {
         "corporateGuarantee": "Kui Rediacc ei tööta, aitame migreerida tagasi.",
         "heading": "Mis juhtub, kui lõpetad maksmise",
-        "rows": [
-          {
-            "description": "Käivitamine, peatamine, kustutamine - need töötavad alati, isegi aastaid pärast tellimuse lõppu. Andmed jäävad samadele masinatele kättesaadavaks.",
-            "title": "Rakendused töötavad igavesti."
-          },
-          {
-            "description": "Kõik töövahendid töötavad - SSH juurdepääs, kaugredigeerimine, kõik haldustoimingud. Litsentsi pole kunagi vaja.",
-            "title": "Täielik juurdepääs kõigile tööriistadele."
-          },
-          {
-            "description": "Uute serverite loomiseks või olemasolevate kopeerimiseks on vaja aktiivset paketti. Suuruse muutmine ja laiendamine töötavad veel 60 päeva pärast paketi lõppu; käivitamine, peatamine ja kustutamine töötavad alati.",
-            "title": "Ainult uued hoidlad vajavad tellimust."
-          },
-          {
-            "description": "Iga litsents on seotud masinaga, kuhu see paigaldati. Kui hostiteenuse pakkuja migreerib masinat teisele riistvarale, muutub masina ID - kuid litsentsid töötavad veel 40 päeva. Järgmine kontroll uuendab automaatselt. Seiskust ei ole, käsitsi samme pole.",
-            "title": "40-päevane puhver serveri riistvara muutumisel."
-          }
-        ],
         "subtitle": "Maksmise lõpetamine ei jäta töötavat süsteemi kunagi hätta. Siin on see, mis edasi töötab."
       },
       "ui": {
@@ -3135,7 +3117,6 @@
           }
         },
         "perLicense": "litsentsi kohta",
-        "startTrial": "Alusta 14-päevase tasuta prooviga",
         "taxDisclaimer": "Kõik hinnad on USA dollarites ja ei sisalda kohaldatavaid makse, tasusid ega tollimakse.",
         "vat": {
           "included": "Hindades on hinnanguliselt sees {{rate}}% käibemaks riigi {{country}} jaoks. Kehtiva käibemaksukohustuslase numbriga ettevõte ei pruugi seda maksta.",

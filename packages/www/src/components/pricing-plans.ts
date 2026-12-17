@@ -30,8 +30,8 @@ const GRID_PLANS: ReadonlySet<PlanCode> = new Set([
  * on the page (PLAN-pricing-public-calculator.md PC5). `monthly` and `annual` are USD per
  * floating licence per billing period.
  *
- * Annual prices come from the shared constants (an explicit 15%-off value, not
- * a 10x-monthly shortcut).
+ * Annual prices come from the shared constants (monthly is the annual rate x 1.15 / 12),
+ * never a 10x-monthly shortcut.
  *
  * No column is badged or outlined as the popular one. "Most popular" was a claim
  * about other customers, and there are none to count yet.
@@ -53,4 +53,16 @@ export function buildPlans(): PricingPlan[] {
 /** The plans that carry a published price: the only ones the structured data may list (Enterprise is quoted). */
 export function pricedPlans(plans: PricingPlan[]): PricingPlan[] {
   return plans.filter((plan) => !plan.contactOnly && !plan.free);
+}
+
+/**
+ * The one savings figure the page states for annual against monthly billing ("Save 13%", "Annual saves 13%"): the
+ * smallest whole-percent saving of twelve monthly payments among the priced plans, read from PLAN_PRICING. Monthly is
+ * rounded to whole dollars per plan, so the plans differ by a fraction of a percent; the page states
+ * the smallest, rounded, so every plan saves at least that to within half a percent.
+ */
+export function annualSavingsPercent(plans: PricingPlan[] = buildPlans()): number {
+  return Math.min(
+    ...pricedPlans(plans).map((plan) => Math.round((1 - plan.annual / (plan.monthly * 12)) * 100))
+  );
 }

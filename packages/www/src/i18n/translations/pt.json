@@ -3111,24 +3111,6 @@
       "trustSection": {
         "corporateGuarantee": "Se a Rediacc não funcionar para si, ajudamo-lo a migrar de volta.",
         "heading": "O que acontece se deixar de pagar",
-        "rows": [
-          {
-            "description": "Iniciar, parar, eliminar - tudo funciona sempre, mesmo anos depois de a subscrição acabar. Os seus dados ficam acessíveis nas máquinas que os mantêm.",
-            "title": "As apps continuam a correr para sempre"
-          },
-          {
-            "description": "As ferramentas operacionais continuam a funcionar. Acesso SSH. Edição remota. Todos os comandos de gestão. Sem necessidade de licença.",
-            "title": "Acesso completo a todas as ferramentas"
-          },
-          {
-            "description": "É necessário um plano ativo para criar servidores novos ou copiar os existentes. Redimensionar e expandir continuam a funcionar durante 60 dias após o fim do plano; iniciar, parar e eliminar funcionam sempre.",
-            "title": "Só servidores novos precisam de subscrição."
-          },
-          {
-            "description": "Cada licença está vinculada à máquina onde foi configurada. Quando o seu fornecedor move a VM para hardware diferente, a identidade muda - mas as licenças funcionam durante 40 dias. A próxima sincronização atualiza automaticamente. Sem downtime, sem passos manuais.",
-            "title": "40 dias de margem quando o hardware muda"
-          }
-        ],
         "subtitle": "Deixar de pagar nunca deixa um sistema em execução pendurado. Veja o que continua a funcionar."
       },
       "ui": {
@@ -3145,7 +3127,6 @@
           }
         },
         "perLicense": "por licença",
-        "startTrial": "Começar período de 14 dias grátis",
         "taxDisclaimer": "Preços em USD, sem impostos ou taxas aplicáveis.",
         "vat": {
           "included": "Os preços incluem, como estimativa, IVA de {{rate}} % para {{country}}. Uma empresa com número de IVA válido pode não pagar.",

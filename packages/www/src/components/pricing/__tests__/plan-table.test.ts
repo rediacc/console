@@ -3,8 +3,9 @@
  * row to the constant (or the mirrored service term) it reads, so a change in packages/shared
  * moves the page with it, and a hand-typed number on the page has nowhere to live.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { CREDIT_USD } from '@rediacc/shared/ai-credits';
 import { planDisplayName } from '@rediacc/shared/subscription';
 import {
   FREE_PROFESSIONAL_LIMITS,
@@ -22,8 +23,10 @@ import {
 } from '@rediacc/shared/subscription/constants';
 import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
 import { describe, expect, it } from 'vitest';
+import { annualSavingsPercent, buildPlans, pricedPlans } from '../../pricing-plans';
 import {
   COLUMN_DEFS,
+  creditsPerUsd,
   FOLD_COLUMNS,
   FOLD_PAID_GROUP,
   FOLD_QUALIFY_GROUP,
@@ -617,5 +620,72 @@ describe('the column names', () => {
     );
     expect(en.free.name).toBe(planDisplayName('FREE'));
     expect(en.community.name).toBe(planDisplayName('COMMUNITY'));
+  });
+});
+
+describe('the AI models tip (operator decision 2026-12-17)', () => {
+  // The tip once read "1 credit = 0 USD": f.number rounds CREDIT_USD (a tenth of a cent) to two decimals.
+  const tipParams = (lang: string) => {
+    let seen: Record<string, string | number> = {};
+    const capture: Translate = (_key, params = {}) => {
+      seen = params;
+      return '';
+    };
+    rowLabel('ai', capture, formattersFor(lang));
+    return seen;
+  };
+
+  it('states whole credits per dollar, derived from CREDIT_USD', () => {
+    expect(creditsPerUsd()).toBe(Math.round(1 / CREDIT_USD));
+    expect(creditsPerUsd()).toBeGreaterThan(1);
+    const params = tipParams('en');
+    expect(params.credits).toBe(new Intl.NumberFormat('en-US').format(1 / CREDIT_USD));
+    expect(params.usd).toBe('1');
+    expect(`${params.credits} credits = ${params.usd} USD`).toBe('1,000 credits = 1 USD');
+  });
+
+  it('formats the credit count for the locale and never prints a zero rate', () => {
+    expect(tipParams('de').credits).toBe(new Intl.NumberFormat('de').format(creditsPerUsd()));
+    for (const lang of ['en', 'de', 'fr', 'tr', 'ja', 'ar']) {
+      const { credits, usd } = tipParams(lang);
+      expect(String(usd), lang).not.toMatch(/^0([.,]0*)?$/);
+      expect(String(credits), lang).not.toMatch(/^0([.,]0*)?$/);
+    }
+  });
+});
+
+describe('the annual saving (operator decision 2026-12-17)', () => {
+  it('is one whole percent from PLAN_PRICING: the smallest saving among the priced plans', () => {
+    const savings = pricedPlans(buildPlans()).map((p) => (1 - p.annual / (p.monthly * 12)) * 100);
+    expect(savings.length).toBeGreaterThan(1);
+    expect(annualSavingsPercent()).toBe(Math.round(Math.min(...savings)));
+    expect(annualSavingsPercent()).toBe(13);
+  });
+
+  it('the toggle badge and the billing FAQ read it, and no one recomputes it from the markup', () => {
+    const read = (rel: string) =>
+      readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+    const toggle = read('../../BillingToggle.astro');
+    expect(toggle).toContain('annualSavingsPercent()');
+    expect(toggle).not.toContain('MONTHLY_BILLING_MARKUP');
+    expect(read('../../../pages/[lang]/pricing.astro')).toContain(
+      'percent: annualSavingsPercent(allPlans)'
+    );
+  });
+});
+
+describe('the plan-ending windows mirror the account server', () => {
+  // private/account is a submodule; a checkout without it has nothing to compare against.
+  const servicePath = fileURLToPath(
+    new URL(
+      '../../../../../../private/account/src/services/subscription.service.ts',
+      import.meta.url
+    )
+  );
+
+  it.skipIf(!existsSync(servicePath))('soft landing and the repository license tail', () => {
+    const service = readFileSync(servicePath, 'utf8');
+    expect(service).toContain(`SOFT_LANDING_DAYS = ${SERVICE_TERMS.lapse.softLandingDays};`);
+    expect(service).toContain(`+ ${SERVICE_TERMS.lapse.repoLicenseAfterEndDays} * day;`);
   });
 });

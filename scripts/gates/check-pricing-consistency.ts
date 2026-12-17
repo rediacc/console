@@ -24,7 +24,9 @@
  * open-source projects) is held to freeProfessionalUserCap, and its machine ceiling (3 machines active at once, operator
  * decision 2026-12-17) to FREE_PROFESSIONAL_MACHINES_AT_ONCE. An Enterprise figure a quote may raise
  * (ENTERPRISE_QUOTE_RAISABLE, operator decision 2026-12-17) reads "Set in your quote (default N)" with N its PLAN_LIMITS
- * value, and Enterprise repositories read "No limit" (the account server enforces no cap). Every run first
+ * value, and Enterprise repositories read "No limit" (the account server enforces no cap). The annual saving the page
+ * states is one figure computed from PLAN_PRICING ("Annual saves 13%", operator decision 2026-12-17), and the hero's
+ * "from" price is the {{price}} placeholder. Every run first
  * proves each rule can fail: the planted controls below mutate an in-memory copy of
  * the sources and each must produce a finding, or the gate itself fails.
  *
@@ -664,6 +666,78 @@ function checkLocaleDocDigits(src: Sources): Findings {
   return out;
 }
 
+/**
+ * The one annual saving the pricing page states (operator decision 2026-12-17, "Annual saves 13%"): the smallest
+ * whole-percent saving of the annual price against twelve monthly payments among the self-serve paid plans, from
+ * PLAN_PRICING, as packages/www/src/components/pricing-plans.ts annualSavingsPercent computes it for the toggle badge
+ * and the billing FAQ.
+ */
+function annualSavingPercent(): number {
+  return Math.min(
+    ...(['PROFESSIONAL', 'BUSINESS'] as const).map((code) => {
+      const { monthlyPriceCents, annualPriceCents } = PLAN_PRICING[code];
+      return Math.round((1 - annualPriceCents / (monthlyPriceCents * 12)) * 100);
+    })
+  );
+}
+
+/** A string that compares the billing periods: it names annual or yearly billing. */
+const ANNUAL_TEXT = /\bannual(?:ly)?\b|\byearly\b|\bper year\b/i;
+/** The old phrasing, a markup on monthly ("monthly billing costs 15% more than annual"): a second figure for one fact. */
+const MONTHLY_MARKUP_TEXT = /\d+(?:\.\d+)?\s?% more\b/i;
+/** The billing FAQ answer: the string that says how the two periods bill. */
+const BILLING_FAQ_TEXT = /bill monthly or annually/i;
+
+/**
+ * Every typed percentage in an English pricing string about annual billing is the one saving, the monthly markup
+ * phrasing is gone, and the billing FAQ states the saving (through {{percent}}, filled from PLAN_PRICING, or the
+ * number itself). The hero subtitle's "from" price is the {{price}} placeholder, never a typed amount.
+ */
+function checkAnnualSaving(src: Sources): Findings {
+  const out: Findings = [];
+  const expected = annualSavingPercent();
+  const pricing = src.en.pages?.pricing;
+  const scoped: Record<string, unknown> = { ...pricing };
+  delete scoped.professionalServices;
+  let billingFaqs = 0;
+  for (const { where, text } of stringsOf(scoped, 'pages.pricing')) {
+    if (!ANNUAL_TEXT.test(text)) continue;
+    const markup = MONTHLY_MARKUP_TEXT.exec(text);
+    if (markup) {
+      out.push(
+        `en.json ${where}: "${markup[0]}" states the monthly markup; the page states one figure, "Annual saves ${expected}%" (PLAN_PRICING)`
+      );
+    }
+    for (const m of text.matchAll(/(\d+(?:\.\d+)?)\s?%/g)) {
+      if (Number(m[1]) !== expected) {
+        out.push(
+          `en.json ${where}: "${m[0]}" next to annual billing does not match the annual saving ${expected}% (PLAN_PRICING)`
+        );
+      }
+    }
+    if (BILLING_FAQ_TEXT.test(text)) {
+      billingFaqs += 1;
+      if (!text.includes('{{percent}}%') && !text.includes(`${expected}%`)) {
+        out.push(
+          `en.json ${where}: the billing answer does not state the annual saving ({{percent}}%, ${expected}% from PLAN_PRICING)`
+        );
+      }
+    }
+  }
+  if (billingFaqs === 0) {
+    out.push(
+      'en.json pages.pricing: no billing answer ("bill monthly or annually") found to hold the annual saving'
+    );
+  }
+  const subtitle = (pricing as { hero?: { subtitle?: string } } | undefined)?.hero?.subtitle ?? '';
+  if (!subtitle.includes('{{price}}') || /[$€£]\s?\d|\d\s?USD/.test(subtitle)) {
+    out.push(
+      `en.json pages.pricing.hero.subtitle: the "from" price must be the {{price}} placeholder (filled from PLAN_PRICING), not typed: "${subtitle}"`
+    );
+  }
+  return out;
+}
+
 /** A currency symbol or code touching a digit, on either side ("$49", "349 $", "49 USD"), in any locale's spelling. */
 const LITERAL_PRICE = /(?:[$€£]|USD)\s?\d|\d\s?(?:[$€£]|USD)/;
 
@@ -693,6 +767,7 @@ function runChecks(src: Sources): Findings {
       ...checkFreeProfessionalUsers(src),
       ...checkFreeProfessionalMachines(src),
       ...checkRefundPolicyPrices(src),
+      ...checkAnnualSaving(src),
       ...checkLocales(src),
       ...checkPlanLimitsRegion(src, 'subscription-licensing.md'),
       ...checkPlanLimitsRegion(src, 'account-management.md'),
@@ -887,6 +962,40 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
         /(\| Enterprise \|(?: [^|]* \|){5}) No limit \|/,
         '$1 Per quote |'
       );
+    },
+  },
+  {
+    rule: 'annual saving as a monthly markup',
+    plant: (s) => {
+      faqItems(s.en).push({
+        answer: 'Paid plans bill monthly or annually; monthly billing costs 15% more than annual.',
+      });
+    },
+  },
+  {
+    rule: 'annual saving off by one',
+    plant: (s) => {
+      faqItems(s.en).push({
+        answer: `Paid plans bill monthly or annually. Annual saves ${annualSavingPercent() + 1}%.`,
+      });
+    },
+  },
+  {
+    rule: 'billing answer without the saving',
+    plant: (s) => {
+      for (const item of faqItems(s.en)) {
+        if (BILLING_FAQ_TEXT.test(item.answer)) {
+          item.answer = item.answer.replaceAll('{{percent}}%', 'less').replace(/\d+%/g, 'less');
+        }
+      }
+    },
+  },
+  {
+    rule: 'hero subtitle typed price',
+    plant: (s) => {
+      (pricingCopy(s.en) as { hero?: { subtitle?: string } }).hero = {
+        subtitle: 'Two free tiers; paid plans from $53 a month.',
+      };
     },
   },
   {

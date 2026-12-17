@@ -134,8 +134,19 @@ export const SERVICE_TERMS = {
    * its 12-month attestation ends (PLAN-pricing-free-professional.md Design 2). These plan
    * rulings win over SUBSCRIPTION_CONFIG.gracePeriodDays (3), which is the offline check-in
    * grace of a client, not a billing term.
+   *
+   * After a paid plan ends (private/account/src/services/subscription.service.ts): `softLandingDays` is
+   * SOFT_LANDING_DAYS, the days a machine renewal over the Free plan's limit still passes; `repoLicenseAfterEndDays` is
+   * the hard expiry of a repository license issued on the paid plan, the plan's end plus 60 days
+   * (computeRepoLicenseWindows), which is how long resizing and expanding keep working without a new license.
    */
-  lapse: { invoiceDueDays: 14, unpaidGraceDays: 7, hostedRestoreDays: 30 },
+  lapse: {
+    invoiceDueDays: 14,
+    unpaidGraceDays: 7,
+    hostedRestoreDays: 30,
+    softLandingDays: 30,
+    repoLicenseAfterEndDays: 60,
+  },
 } as const;
 
 /** Identity rows, from PLAN_FEATURES (PLAN-identity-sso.md R2: OIDC, domains and JIT from Professional; enforcement, SCIM and group mapping from Business). */
@@ -650,6 +661,11 @@ export function freeProfessionalFacts() {
   };
 }
 
+/** AI credits per US dollar, from CREDIT_USD (the price of one credit). */
+export function creditsPerUsd(): number {
+  return Math.round(1 / CREDIT_USD);
+}
+
 // ---------------------------------------------------------------------------
 // Words and marks
 // ---------------------------------------------------------------------------
@@ -940,8 +956,10 @@ export function rowLabel(row: RowId, t: Translate, f: Formatters): RowText {
     agents: () => ({ label: t(`${R}.agents.label`), tip: t(`${R}.agents.tip`) }),
     ai: () => ({
       label: t(`${R}.ai.label`),
+      // Whole credits per dollar ("1,000 credits = 1 USD"): one credit is a fraction of a cent, which a number formatter rounds to 0.
       tip: t(`${R}.ai.tip`, {
-        usd: f.number(CREDIT_USD),
+        credits: f.number(creditsPerUsd()),
+        usd: f.number(1),
         months: f.number(SERVICE_TERMS.aiCreditLotMonths),
       }),
     }),

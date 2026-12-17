@@ -3110,24 +3110,6 @@
       "trustSection": {
         "corporateGuarantee": "Si Rediacc ne convient pas, nous vous aidons à migrer ailleurs.",
         "heading": "Que se passe-t-il si vous arrêtez de payer ?",
-        "rows": [
-          {
-            "description": "Démarrer, arrêter, supprimer : ça marche toujours, même après la fin de l'abonnement. Vos données restent accessibles sur vos serveurs.",
-            "title": "Les apps tournent pour toujours"
-          },
-          {
-            "description": "Les outils d'exploitation fonctionnent toujours : SSH, édition distante, toutes les commandes. Aucune licence jamais.",
-            "title": "Accès total à tous les outils"
-          },
-          {
-            "description": "Un forfait actif est nécessaire pour créer de nouveaux serveurs ou copier des serveurs existants. Le redimensionnement et l'extension restent possibles pendant 60 jours après la fin d'un forfait ; démarrer, arrêter et supprimer fonctionnent toujours.",
-            "title": "Seuls les nouveaux serveurs demandent un abonnement."
-          },
-          {
-            "description": "Chaque licence est liée au serveur d'origine. Si le matériel change, vous avez 40 jours. Au prochain check-in, c'est automatique. Zéro downtime, aucune action manuelle.",
-            "title": "40 jours de grâce lors d'un changement de matériel"
-          }
-        ],
         "subtitle": "Arrêter de payer ne bloque jamais un système en marche. Voici ce qui continue de fonctionner."
       },
       "ui": {
@@ -3144,7 +3126,6 @@
           }
         },
         "perLicense": "par licence",
-        "startTrial": "Commencer l'essai gratuit de 14 jours",
         "taxDisclaimer": "Prix en USD, hors taxes et droits applicables.",
         "vat": {
           "included": "Les prix incluent, à titre indicatif, une TVA de {{rate}} % pour {{country}}. Une entreprise avec un numéro de TVA valide peut ne rien devoir.",

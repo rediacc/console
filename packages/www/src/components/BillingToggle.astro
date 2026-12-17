@@ -1,7 +1,7 @@
 ---
-import { MONTHLY_BILLING_MARKUP } from '@rediacc/shared/subscription/constants';
 import { createTranslator } from '../i18n/utils';
 import type { Language } from '../i18n/types';
+import { annualSavingsPercent } from './pricing-plans';
 
 interface Props {
   lang: Language;
@@ -12,8 +12,8 @@ interface Props {
 const { lang, class: className } = Astro.props;
 const { t } = createTranslator(lang);
 const ns = 'pages.pricing.ui.billingToggle';
-// Monthly is the annual price x 1.15 / 12, so annual saves 1 - 1/1.15 of the monthly total: 13%, not 15%.
-const annualSavingsPercent = Math.round((1 - 1 / MONTHLY_BILLING_MARKUP) * 100);
+// The page's one savings figure (pricing-plans.ts), the same number the billing FAQ states.
+const savingsPercent = annualSavingsPercent();
 ---
 
 <div class:list={['billing-toggle-wrapper', className]}>
@@ -37,7 +37,7 @@ const annualSavingsPercent = Math.round((1 - 1 / MONTHLY_BILLING_MARKUP) * 100);
       {t(`${ns}.annual`)}
     </button>
   </div>
-  <span class="billing-toggle-savings">{t(`${ns}.annualSavings`, { percent: annualSavingsPercent })}</span>
+  <span class="billing-toggle-savings">{t(`${ns}.annualSavings`, { percent: savingsPercent })}</span>
 </div>
 
 <script>
