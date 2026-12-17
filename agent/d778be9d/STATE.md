@@ -1,20 +1,25 @@
-## SESSION d778be9d 2026-12-17T19:43:02Z
+## SESSION d778be9d 2026-12-17T22:17:07Z
 
-PAUSED 2026-12-17T17:5xZ by /pause: the weekly model limit is reached (resets 2026-12-20 16:00Z, 5pm Berlin) and the operator restarted Claude Code. Effort is off; resume sets `--queue-set d778be9d effort=on`. No crons were scheduled. Branch 1121-1, main checkout, draft PR #607. Files that were under /tmp are copied to .ci/cache/pause/d778be9d/ (hand-drill evidence, round e80d12fe survey and its unsure file, the hostinger restore summary).
+2026-12-17 ~22:30Z. Branch 1121-1, main checkout, PR #607. Operator away; effort on since 21:00Z.
+
+## Overnight
+- Committed: dc74da6f33 (bench proof honours the recorded standing signer-stop ruling), 7ead0d593b (its docstring).
+- Queued: 2419 renet merge fixes, 2420 approval phone delivery, 2421 split config key fix, 2422 land queue findings, 2423 reap refuses a D1 a company still uses, 2424 review fixes, 2425-2431 refreshed leases.
+- Parked: #f24e79b8 split-key tap scope, DEFAULT Fable option (c) built by #9ff2a369.
 
 ## Next action
-1. On resume, RESUME the agents (operator: resume, never respawn) with SendMessage: a15248ecd2c721d89 (lease agent-a15248ecd2c721d89, renet rebase stopped on pick 2, 2709a7a8; conflicts in cmd/renet/repository_merge_guard.go, pkg/repomerge/merge_classified_test.go, pkg/repomerge/merge_plan.go; keep the tip's 6e01f14d, add 3e50ce88.3 and .1, the fail-closed read errors and the end-to-end test; stage, no rebase --continue). Then the lead runs `./run.sh worktree refresh agent-a15248ecd2c721d89 --resolve` and `land --queue agent-a15248ecd2c721d89 --me d778be9d --repair all` (#f9ed3bd4).
-2. Check the land queue (`./run.sh worktree land --queue --status`); the drainer kept running through the pause. After each entry lands, mark review findings fixed: 2db26722.1->2413, 02fbe8fa.2->2412, 9cfa34e9.1-.3->2398, 5409f545.1-.2->2402.
-3. Finish round e80d12fe: judge the one UNSURE seed (S-39793d0da3), rerun the survey on the same path (copy back from .ci/cache/pause/d778be9d/), staff cluster CL-AP11-0a809ae4.
-4. Review 2dce1991.1 (high): config-storage enrollment stores only the device half of the key, but `deriveCek` (packages/cli/src/adapters/remote-config-adapter.ts:689) still reads that slot as the whole secret; route to the writer of 2dce1991.
-5. After entry 2396 (account Worker build) lands: bench and VM hand-drill reruns, DJ1/DJ2, keyRef #213188d1, AP17 #b180e6fd, ci:quick, production release (dry run, rollback; ASKED:2026-12-17T15:06Z), NEEDS-RELEASE prod reruns #f7469ce1.
-6. After entry 2411 (repo gc fix) lands: read-only hostinger `repo gc` dry run lists nothing; no `--apply` before.
+1. Refresh lease agent-a8473310411ef3348 (64 behind; expect conflicts in wl_survey._targets and the Staffing render, keep both) and requeue (entry 2431).
+2. Land d778be9d-1762 (log .ci/cache/pause/d778be9d/land-1762.log), then 1758 directly; 1758 unblocks the account typecheck and every VM drill (hold #27dd9ba3).
+3. After landings mark reviews: e6a46e4b.1, 23fb237d.2, 67b1839d.1, 90879dd1.1, 17cffe56.1, 2d8ff733.1-.2, 2dce1991.1-.6, df3b9c84.1-.3 with the landed shas.
+4. 9cfa34e9.1-.4: fresh writer, Works-In-Lease agent-a16795fe912a4c49c, after 1758.
+5. a2b0b46a guard misfire: send to writer ac45ae3d9fe34e936 after it reports.
+6. Bench: rerun the proof cycle and the ring resume.
 
 ## Owed ticks
-`worklist.py --box-audit d778be9d --live-owed` lists about 45 boxes whose code landed and whose live half or tick is owed (e.g. PLAN-route-selftests-through-controls-lib.md#e90e4478).
+`worklist.py --box-audit d778be9d --live-owed` (about 45).
 
 ## Big pieces
-- Land queue: 63 open, drainer running; mine include 2392 2394 2396-2398 2401-2403 2405-2418 (2416 approval-tap renet, 2417 www build dist lock #895b5d76, 2418 account i18n hash repair #6b3723f3).
-- Cyber side session reopened in tmux window `1:cyber` with `--resume 89af23c5-25dd-4b51-8911-9f1485d47861`, in lease d778be9d-1566 (never touch the lease; FB2-FB4 wait for it).
-- Hostinger restore tests (pid 566427) still running; record the rest from the summary (#04f7af06).
-- Next /ask: CL3 host and MCP Worker (#4253de0c), email H4 password (#3a7c7db4), catalog USD/EUR (#d9c168f9).
+- Writers: a44b532140a7a14bc (land_queue.py: Depends-On-Lease, gate-red tip compare, PARTIAL floor), aab52630ab9a1e15f (python types), ac45ae3d9fe34e936 (budget, skip, guard sizes), af7e9b874076bf257 (review findings).
+- Load 21-34: no new writers until it drops.
+- Chain 2310 then 2341 then requeue agent-a1cb3ed74eee7f08c.
+- Cyber session: tmux 1:cyber, lease d778be9d-1566.
