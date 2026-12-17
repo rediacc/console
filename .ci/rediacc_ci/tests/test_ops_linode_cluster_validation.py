@@ -6,6 +6,7 @@ Differentials compare stdout, stderr (ANSI stripped) and the exit code. A `test_
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -26,7 +27,7 @@ MODULE = "rediacc_ci.ops.linode_cluster_validation"
 FAKE_TOFU = """#!{py}
 import json, os, sys
 with open(os.environ["FAKE_LOG"], "a") as fh:
-    fh.write(json.dumps({{"tool": "tofu", "argv": sys.argv[1:]}}) + "\\n")
+    fh.write(json.dumps({{"tool": os.path.basename(sys.argv[0]), "argv": sys.argv[1:]}}) + "\\n")
 if sys.argv[1:3] == ["state", "list"]:
     sys.stdout.write(os.environ.get("FAKE_TF_STATE", ""))
 sys.exit(0)
@@ -870,3 +871,41 @@ def test_plan_needs_the_tofu_binary_and_never_calls_terraform(world: h.World) ->
     assert p[0] == 127
     assert "tofu: command not found" in p[2]
     assert not [c for c in world.calls() if c["tool"] == "terraform"]
+
+
+def test_the_fake_tofu_logs_the_name_it_was_run_under(world: h.World) -> None:
+    """Control for the never-terraform assertion (review c6385092.1): the fake logs its own file name, so a terraform run is logged as terraform."""
+    (world.bin / "tofu").rename(world.bin / "terraform")
+    subprocess.run([str(world.bin / "terraform"), "plan"], env=world.env(), check=True)
+    assert [c["tool"] for c in world.calls()] == ["terraform"]
+
+
+def test_tofu_binary_resolution_order(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    """REDIACC_TOFU wins, then the rdc-managed pinned install under XDG_STATE_HOME, then `tofu` on PATH (review c6385092.2)."""
+    pin = re.search(
+        r"version:\s*'([^']+)'",
+        (paths.repo_root() / "packages/cli/src/services/tools/opentofu-pin.generated.ts").read_text(
+            encoding="utf-8"
+        ),
+    )
+    assert pin
+    state = tmp_path / "state"
+    monkeypatch.setenv("XDG_STATE_HOME", str(state))
+    monkeypatch.delenv("REDIACC_TOFU", raising=False)
+    home = tmp_path / "home"
+    assert m._tofu_binary(home) == "tofu"
+    installed = state / "rediacc/tools/opentofu" / pin.group(1) / "tofu"
+    installed.parent.mkdir(parents=True)
+    installed.write_text("#!/bin/sh\n")
+    assert m._tofu_binary(home) == str(installed)
+    monkeypatch.setenv("REDIACC_TOFU", "/opt/custom/tofu")
+    assert m._tofu_binary(home) == "/opt/custom/tofu"
+    # With XDG_STATE_HOME unset the install is looked up under HOME/.local/state.
+    monkeypatch.delenv("REDIACC_TOFU")
+    monkeypatch.delenv("XDG_STATE_HOME")
+    fallback = home / ".local/state/rediacc/tools/opentofu" / pin.group(1) / "tofu"
+    fallback.parent.mkdir(parents=True)
+    fallback.write_text("#!/bin/sh\n")
+    assert m._tofu_binary(home) == str(fallback)
