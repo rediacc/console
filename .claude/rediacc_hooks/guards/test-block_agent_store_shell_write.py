@@ -856,6 +856,41 @@ WORLD_CASES += [
     ),
 ]
 
+# Review d6727520.1: the path-component reading of a store piece admitted only `/`, a quote or an f-string field before it, so a store piece after a space, `=`, `(`, `,` or `>` (a shell line `x >> agent/...`, a flag `--out=agent/...`) went unread and a cut-fold write to the store was admitted. Any character but a name character before the piece counts; what follows it still decides, so the prose rows above stay admitted.
+_PIECE_SEPS = {
+    "space": "echo x agent/",
+    "equals": "--out=agent/",
+    "paren": "f(agent/",
+    "comma": "a,agent/",
+    "redirect": "echo x >agent/",
+}
+for _key, _head in _PIECE_SEPS.items():
+    (WORLD / ("tools/piece_after_%s.py" % _key)).write_text(
+        _PROSE_CUT
+        + "store = pathlib.Path(%r) / root\n(store / 'x.jsonl').write_text('x')\n" % _head,
+        encoding="utf-8",
+    )
+(WORLD / "tools/piece_prose_word.py").write_text(
+    _PROSE_CUT
+    + "store = pathlib.Path('the agent ran') / root\n(store / 'x.hold').write_text('x')\n",
+    encoding="utf-8",
+)
+WORLD_CASES += [
+    *(
+        (
+            "a cut fold writing an agent piece after the %s character" % k,
+            "python3 tools/piece_after_%s.py" % k,
+            True,
+        )
+        for k in _PIECE_SEPS
+    ),
+    (
+        "a cut fold writing under prose naming the agent as a word (control)",
+        "python3 tools/piece_prose_word.py",
+        False,
+    ),
+]
+
 SHELL_CASES = load_table(STEM, "SHELL_CASES")
 # A refused row must name a real store of the world: a fixture that drifted to paths nothing holds would judge nothing.
 if not all((WORLD / rel).exists() for rel in FILES):

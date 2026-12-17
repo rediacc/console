@@ -1437,6 +1437,20 @@ def test_a_free_vmcheck_suite_box_makes_the_vm_fleet_startable(root):
     assert "vm" in [t["target"] for t in WN.unstaffed({"targets": rows})]
 
 
+def test_the_live_vm_brief_names_the_vmcheck_suite_boxes_its_count_holds(root):
+    """Review 454f1002.3: the vm count holds each free VMCHECK-SUITE box, so the LIVE-VM run order names them as the vm:check run that settles them; a lane staffed for a count lists every box of it."""
+    sigs = _rewrite(root, {"V2": VM_BOXES["V2"]})
+    model = _compile(root, bindings={})
+    assert model.targets["vm"]["vmcheck_boxes"] == [(_row(model, "V2", sigs).plan, sigs["V2"])]
+    text = S.render(model)
+    live = text.split("## LIVE run order per target", 1)[1]
+    vm = live.split("### LIVE-VM", 1)[1].split("\n### ", 1)[0]
+    step = [ln for ln in vm.splitlines() if "vm:check run" in ln]
+    assert len(step) == 1, vm
+    assert sigs["V2"] in step[0], vm
+    assert "VMCHECK-SUITE boxes (1)" in step[0], step
+
+
 def test_a_prod_box_is_startable_without_a_runner_item(root):
     """All of production (ruling ASKED:2026-12-17T05:50Z): production is counted like every other live target, so a startable prod box with no `runner:prod` item leaves prod unstaffed, not held by default."""
     box = {

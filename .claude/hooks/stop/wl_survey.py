@@ -1339,18 +1339,20 @@ def _targets(rows, items, session, now, live_ids, resolve=None) -> dict[str, dic
             queue.append((r.order if can else len(ORDER_NAMES) - 1, r))
         # The VM fleet check counts as startable (operator ruling ASKED:2026-12-17T05:50Z): a free VMCHECK-SUITE box is settled by the VERIFIED receipt the vm lane writes, so it raises the vm demand; it stays out of the LIVE-VM queue, listed under its own heading.
         suite = [r for r in rows if r.cls == VMCHECK_SUITE] if target == "vm" else []
-        owed = 0
+        owed: list[tuple[str, str]] = []
         for r in suite:
             if not r.blockers and W.startable_for("vm", r.needs, None):
                 needs[r.needs] = needs.get(r.needs, 0) + 1
-                owed += 1
+                owed.append((r.plan, r.sig))
         # Production is counted like every other live target (operator ruling ASKED:2026-12-17T05:50Z, after ASKED:2026-12-08T05:52Z allowed every target): no held-by-default state.
         state, note = status.get(target, ("unstaffed", ""))
         out[target] = {
             "total": len(mine) + len(suite),
             "startable": sum(needs.values()),
             "needs": dict(sorted(needs.items())),
-            "vmcheck": owed,
+            "vmcheck": len(owed),
+            # The free VMCHECK-SUITE boxes the vm count holds, named in the LIVE-VM brief as the vm:check run that settles them (review 454f1002.3): a lane staffed for a count names every box of it.
+            "vmcheck_boxes": owed,
             "state": state,
             "note": note,
             "queue": [(o, r.plan, r.sig) for o, r in sorted(queue, key=lambda q: q[0])],
@@ -2142,6 +2144,13 @@ def _render_live(model: Model, add) -> None:
             add(
                 "%d. %s (%d): %s"
                 % (step, name, len(rows), "; ".join(_label(r.plan, r.sig, r.id) for r in rows))
+            )
+        owed = [by_key[k] for k in t.get("vmcheck_boxes", ())]
+        if owed:
+            step += 1
+            add(
+                "%d. the vm:check run whose VERIFIED receipt settles the VMCHECK-SUITE boxes (%d): %s"
+                % (step, len(owed), "; ".join(_label(r.plan, r.sig, r.id) for r in owed))
             )
         add("")
     for cls in OFF_RUNNER_CLASSES:
