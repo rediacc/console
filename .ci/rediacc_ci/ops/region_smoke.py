@@ -398,14 +398,14 @@ def main(
         region, record, override = parse_args(args)
         # Refusals that need no credential come first, so a wrong region never reads one.
         target = override or baseline_path(region)
-        if not record:
-            expected = read_baseline(target, region)
         if profile_for(region) not in declared_profiles():
             raise SmokeError(
                 "no profile %s in .ci/config/secret-supply.json: %s needs a probe account in the "
                 "vault and that profile before it can be smoked" % (profile_for(region), region),
                 rc=2,
             )
+        if not record:
+            expected = read_baseline(target, region)
         rebound = _reexec_under_profile(region, args, run)
         if rebound is not None:
             return rebound

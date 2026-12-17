@@ -228,6 +228,18 @@ def test_a_region_without_a_declared_profile_is_refused_naming_it(
     assert "region-smoke-eu" in capsys.readouterr().err
 
 
+def test_the_missing_profile_is_refused_before_the_missing_baseline(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A compare run of an undeclared region with no baseline names the profile, the docstring's step 1."""
+    fake = FakeRdc()
+    rc = _main(["--region", "eu", "--baseline", str(tmp_path / "none.json")], fake, monkeypatch)
+    err = capsys.readouterr().err
+    assert rc == 2
+    assert "region-smoke-eu" in err
+    assert "no readable baseline" not in err
+
+
 def test_the_bench_profile_is_declared_and_the_declared_set_is_read_from_the_supply_file() -> None:
     assert rs.profile_for("bench") in rs.declared_profiles()
     assert rs.profile_for("mars") not in rs.declared_profiles()
