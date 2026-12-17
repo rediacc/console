@@ -334,14 +334,17 @@ if (result.failures.length > 0) {
       `      ${f.message}`
   );
   console.error(
-    `✗ ${result.failures.length} of ${result.attempted} built modules cannot be imported by Node:\n` +
-      `${rows.join('\n')}\n\n` +
-      '  packages/shared declares "type": "module", so this is the package failing\n' +
-      '  exactly as it advertises itself. Every consumer bundles today, which is why\n' +
-      '  nothing else catches it. The err.url above names the unresolvable specifier.\n' +
-      '  Usual cause: a relative import without its .js extension, or a .json import\n' +
-      "  without `with { type: 'json' }`. A Workers-only module (the cloudflare: scheme) belongs in\n" +
-      '  WORKERS_RUNTIME with a BLOCKER reason, where it is still imported behind the Node shim.'
+    [
+      `✗ ${result.failures.length} of ${result.attempted} built modules cannot be imported by Node:`,
+      rows.join('\n'),
+      '',
+      '  packages/shared declares "type": "module", so this is the package failing',
+      '  exactly as it advertises itself. Every consumer bundles today, which is why',
+      '  nothing else catches it. The err.url above names the unresolvable specifier.',
+      '  Usual cause: a relative import without its .js extension, or a .json import',
+      "  without `with { type: 'json' }`. A Workers-only module (the cloudflare: scheme) belongs in",
+      '  WORKERS_RUNTIME with a BLOCKER reason, where it is still imported behind the Node shim.',
+    ].join('\n')
   );
   process.exit(1);
 }

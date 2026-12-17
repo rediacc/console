@@ -60,11 +60,7 @@ import path from 'node:path';
 import { validateBlockerQuality } from '../lib/blocker-validator.js';
 import { dispatchSelftest, selftestFailer } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
-import {
-  baselineAdditions,
-  renderRefusal,
-  writeBaselineVerdict,
-} from '../lib/shrink-only-baseline.js';
+import { baselineAdditions, renderRefusal, writeBaselineVerdict } from '../lib/gate-shapes.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIR = 'private/account/drizzle';

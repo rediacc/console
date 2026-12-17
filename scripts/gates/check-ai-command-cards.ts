@@ -52,11 +52,7 @@ import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { normalizeSource } from '../../packages/ai-knowledge/src/source-hash.js';
 import { verdictRc } from '../lib/controls.js';
-import {
-  baselineAdditions,
-  renderRefusal,
-  writeBaselineVerdict,
-} from '../lib/shrink-only-baseline.js';
+import { baselineAdditions, renderRefusal, writeBaselineVerdict } from '../lib/gate-shapes.js';
 
 type Severity = 'none' | 'caution' | 'destructive';
 const RANK: Record<Severity, number> = { none: 0, caution: 1, destructive: 2 };

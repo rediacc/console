@@ -410,12 +410,14 @@ function main(): number {
     if (left < 0) {
       overdue = true;
       problems.push(
-        `the pin is OVERDUE for review by ${-left} day(s) (review=${pin.review}).\n` +
-          `      This is not a formality: when Ubuntu's ceph-common leaves the ${pin.hostVersion?.split('.')[0] ?? '?'}.x\n` +
-          '      line, this pin must move with it or the skew returns reversed. The fix below\n' +
-          '      takes the newest dated quay tag of the same host-version and sets review= 90\n' +
-          '      days out; when no newer tag exists it refuses, and the pin file carries the\n' +
-          '      review procedure.'
+        [
+          `the pin is OVERDUE for review by ${-left} day(s) (review=${pin.review}).`,
+          `      This is not a formality: when Ubuntu's ceph-common leaves the ${pin.hostVersion?.split('.')[0] ?? '?'}.x`,
+          '      line, this pin must move with it or the skew returns reversed. The fix below',
+          '      takes the newest dated quay tag of the same host-version and sets review= 90',
+          '      days out; when no newer tag exists it refuses, and the pin file carries the',
+          '      review procedure.',
+        ].join('\n')
       );
     } else if (left <= 14) {
       console.log(`⚠ Ceph image pin is due for review in ${left} day(s) (${pin.review}).`);
