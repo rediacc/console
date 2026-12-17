@@ -37,7 +37,7 @@ Each prefix also needs a Traefik router that points at the Hub port.
 | `rediacc.hub.shm_size` | Shared memory in bytes | 1 GB |
 | `rediacc.hub.docker` | `per-user` gives each user a dedicated Docker daemon | none |
 
-The command may use `__SERVICE_IP__` (or `${SERVICE_IP}`) for the container's loopback IP. The `__` form avoids premature expansion by compose.
+The command may use `__SERVICE_IP__` (or `${SERVICE_IP}`) for the container's own address. The `__` form avoids premature expansion by compose.
 
 ## Per-user Docker
 

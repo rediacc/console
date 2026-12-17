@@ -37,7 +37,7 @@ Do not set CRIU capabilities by hand. `renet compose` adds the minimum a labelle
 
 `repo up` restores checkpoint data automatically when it exists. Restore follows compose `depends_on`: databases start and become healthy first, then labelled application containers are restored.
 
-Restored processes that hold the parent's loopback addresses are redirected to the fork's own addresses, so they use the fork's data and never the parent's.
+Restored processes that hold the parent's addresses reach the fork's own services instead, so they use the fork's data and never the parent's.
 
 ## Write applications that survive a restore
 

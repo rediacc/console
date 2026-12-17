@@ -26,11 +26,11 @@ There is no hard cap on repositories per machine. Disk, RAM and CPU decide:
 
 | Resource | Effect |
 |---|---|
-| Disk | Each repository is an encrypted disk image, and all images must fit in the datastore pool |
+| Disk | Each repository is encrypted and stored in the datastore pool, and all repositories must fit in it |
 | RAM | Each running repository starts its own Docker daemon and containers |
 | CPU | Parallel start, backup and fork operations add temporary load |
 
-Machines with 32 GB of RAM and 500 GB of storage commonly run 100 or more repositories. Forks have no limit either. A fork is a copy-on-write clone with its own storage, addresses and Docker daemon, and it uses disk only for data written after creation.
+Machines with 32 GB of RAM and 500 GB of storage commonly run 100 or more repositories. Forks have no limit either. A fork shares unchanged data with its source, has its own addresses and Docker daemon, and uses disk only for data written after creation.
 
 ## Datastore and repository size
 
@@ -38,9 +38,9 @@ The datastore is a fixed-size pool created at machine setup. It never grows by i
 
 - The recommended minimum is 50 GB, and the maximum is the disk.
 - Resize the pool with `rdc datastore resize` after unmounting all repositories.
-- The pool uses BTRFS and needs **Linux kernel 6.1 or later**.
+- The pool needs **Linux kernel 6.1 or later**.
 
-Each repository has a maximum size set at creation, 10 GB by default. Change it by hand with `rdc repo resize`, or set an [automatic size policy](/en/docs/repositories-storage#automatic-size-policy) so the machine grows it online up to an explicit ceiling. Only repositories grow automatically, never the pool. Sparse images occupy only what was written, and [`repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim) returns freed space to the pool. Quotas can add up to more than the pool, so watch the [storage health report](/en/docs/monitoring#storage-health).
+Each repository has a maximum size set at creation, 10 GB by default. Change it by hand with `rdc repo resize`, or set an [automatic size policy](/en/docs/repositories-storage#automatic-size-policy) so the machine grows it online up to an explicit ceiling. Only repositories grow automatically, never the pool. A repository occupies only what was written, and [`repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim) returns freed space to the pool. Quotas can add up to more than the pool, so watch the [storage health report](/en/docs/monitoring#storage-health).
 
 ## CLI
 

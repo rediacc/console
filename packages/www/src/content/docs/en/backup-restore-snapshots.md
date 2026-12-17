@@ -12,16 +12,16 @@ language: en
 
 # Backup Snapshots
 
-A snapshot cuts the repository image into fixed-size cells. Each cell is either a hole, meaning nothing was ever written there, or it is stored under a key that is the SHA-256 of its ciphertext. The properties below follow from that.
+A snapshot is a complete, encrypted point-in-time copy of a repository. Data the backup store already holds is never uploaded twice. The properties below follow from that.
 
 ## Properties
 
-- **Only changes cost anything.** The first run uploads every written cell. Later runs read only the extents that changed and upload cells the store does not hold.
-- **Identical data is stored once.** Snapshots that share a cell share the object, and so do a repository and its [forks](/en/docs/tutorial-forking).
-- **Restores do not slow down with age.** A snapshot resolves to a complete cell list that is fetched directly. Holes stay holes, so a sparse image restores sparse.
+- **Only changes cost anything.** The first run uploads all written data. Later runs upload only data that changed and that the store does not already hold.
+- **Identical data is stored once.** Snapshots share their unchanged data, and so do a repository and its [forks](/en/docs/tutorial-forking).
+- **Restores do not slow down with age.** Every snapshot restores directly, without replaying a chain of increments. Space that was never written stays empty, so a restore takes only the disk the data needs.
 - **Every snapshot stands alone.** No full backup must be kept, and no broken increment invalidates later ones.
-- **Verification is re-hashing.** See [Verify and repair](/en/docs/backup-restore-verify).
-- **An interrupted run resumes.** Cells that already landed are not sent again.
+- **Verification checks every stored piece against its checksum.** See [Verify and repair](/en/docs/backup-restore-verify).
+- **An interrupted run resumes.** Data that already landed is not sent again.
 
 ## Commands
 
@@ -37,7 +37,7 @@ rdc backup snapshot my-app --reseed
 | `--dry-run` | Plan only. Still needs the licence and an account server |
 | `--cold` | Stop containers around the freeze. See [Cold snapshots](/en/docs/backup-restore-cold). Not combinable with `--dry-run` |
 | `--reseed` | Distrust the local anchor and upload the full inventory. Re-charges quota |
-| `--accept-identity-change` | Take the image as the new baseline after a LUKS identity change or shrink. A scheduled run never carries it |
+| `--accept-identity-change` | Take the image as the new baseline after the repository's encryption identity changes or the repository shrinks. A scheduled run never carries it |
 | `--bwlimit <rate>` | Upload cap, unlimited by default |
 | `--read-bwlimit <rate>` | Cap on reading the image from disk (default `50M`, `0` = unlimited) |
 | `--parallelism <n>` | Chunks uploaded at once (default 4) |

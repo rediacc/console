@@ -14,7 +14,7 @@ language: en
 
 The Hub provides per-user containerized environments behind OAuth2 sign-in. Users open one URL, authenticate with any OAuth2 provider and land in a personal container. Containers start on demand, each user gets an isolated Docker daemon, and idle sessions are checkpointed with CRIU so they resume in seconds.
 
-The Hub is configured entirely through labels on one service in a repository's `docker-compose.yml`. It runs as a host systemd service, installed with `renet hub install`.
+The Hub is configured entirely through labels on one service in a repository's `docker-compose.yml`. It runs as a service on the host, installed on the machine with `sudo renet hub install`.
 
 ## How it works
 

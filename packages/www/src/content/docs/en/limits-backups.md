@@ -20,7 +20,7 @@ Backups are limited by concurrency rules, by retention policy and by a storage q
 |---|---|
 | Snapshots per repository | No limit beyond the storage quota. Every snapshot restores independently |
 | Simultaneous snapshots of one repository | 1. A second run is skipped, not queued. Run it again afterwards |
-| Simultaneous cold snapshots | 1 per datastore. A second `renet backup snapshot --cold` is refused immediately and stops nothing |
+| Simultaneous cold snapshots | 1 per datastore. A second `rdc backup snapshot --cold` is refused immediately and stops nothing |
 | Backup frequency | No minimum interval. Cap upload speed with `rdc backup strategy set <name> --bwlimit "6M"` |
 | Cross-machine backup | Supported. The destination needs enough datastore space |
 

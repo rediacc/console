@@ -64,7 +64,7 @@ rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-sa
 
 `repair` has the server re-read each damaged object, delete it only if still wrong, and re-upload the cell from the machine's anchor. It refuses while a backup holds the lineage, marks affected snapshots `failed`, and exits non-zero when the anchor lacks a chunk. `--dry-run` changes nothing.
 
-`--salvage` is for snapshots that cannot be repaired. It restores only under a new name, writes bad cells as holes, lists them by byte range and exits non-zero with `restored-damaged`. A hole in the LUKS header makes the image unopenable, but a single file away from a bad cell still restores with `--path`.
+`--salvage` is for snapshots that cannot be repaired. It restores only under a new name, writes bad cells as holes, lists them by byte range and exits non-zero with `restored-damaged`. A hole in the repository's encryption header makes the image unopenable, but a single file away from a bad cell still restores with `--path`.
 
 ## Listing keys
 

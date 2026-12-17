@@ -16,7 +16,7 @@ This page states what config storage protects, which key opens what, how dangero
 
 ## The rule
 
-One organization key (the CEK) encrypts every team's configs. The server stores only ciphertext. It never holds the CEK, a member's unlock secret or a member's private key, so it cannot decrypt a config.
+One organization key encrypts every team's configs. The server stores only ciphertext. It never holds the organization key, a member's unlock secret or a member's private key, so it cannot decrypt a config.
 
 ## Who can see what
 
@@ -28,7 +28,7 @@ One organization key (the CEK) encrypts every team's configs. The server stores 
 |---|---|---|
 | A database copy only | No | Config data is not stored in the database |
 | The database and the object storage | No | The server's own layers are not enough without a member's unlock key |
-| A full server compromise | No | No CEK, unlock secret or private key is on the server |
+| A full server compromise | No | No organization key, unlock secret or private key is on the server |
 | A removed member's device | What was already pulled | The next key change gives them nothing |
 | A leaked agent URL | One config, as that user | See [Security model: agents and policy](/en/docs/security-model-agents) |
 
@@ -38,8 +38,8 @@ The server still sees metadata (config ids, teams, versions, timestamps, sizes) 
 
 ![Key scope](/img/security-key-scope.svg)
 
-- One config store and one CEK per organization. Teams are server-side access control, not separate keys.
-- Each member has a personal key pair. The CEK is sealed to it, and each of the member's unlock keys (passkeys with PRF, and the recovery code) opens it.
+- One config store and one organization key per organization. Teams are server-side access control, not separate keys.
+- Each member has a personal key that gives access to the organization key, and each of the member's unlock keys (passkeys and the recovery code) opens it.
 - Each config has its own content key, so a grant for one config opens no other.
 - A machine secret enrolls one headless machine and acts as the member who minted it.
 
@@ -49,7 +49,7 @@ Each dangerous command needs one tap on an approval key, and the organization ca
 
 ## Policy
 
-An organization policy, narrowed by a team policy, is the ceiling for what an agent may do. It is a separate sealed record that the server cannot read. Only owners and admins (and team admins for their team) write it, with 2FA, an elevated session and an approval. Details are in [Security model: agents and policy](/en/docs/security-model-agents#policy).
+An organization policy, narrowed by a team policy, is the ceiling for what an agent may do. It is stored encrypted, so the server cannot read it. Only owners and admins (and team admins for their team) write it, with 2FA, an elevated session and an approval. Details are in [Security model: agents and policy](/en/docs/security-model-agents#policy).
 
 ## Agents and remote MCP
 

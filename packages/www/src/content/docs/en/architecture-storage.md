@@ -1,6 +1,6 @@
 ---
 title: Storage and Encryption
-description: How repositories are encrypted with LUKS, the two datastore backends and Kubernetes repositories
+description: How repositories are encrypted at rest with a key that stays with the customer, the two datastore backends and Kubernetes repositories
 category: Concepts
 tags:
   - repositories
@@ -12,35 +12,33 @@ language: en
 
 # Storage and encryption
 
-Repositories are LUKS-encrypted disk images held in a per-machine datastore. This page covers the encryption model, the two datastore backends and Kubernetes repositories. For the overall design, see [Architecture](/en/docs/architecture).
-
-## LUKS encryption
+On the default local backend, each repository is encrypted at rest with its own key, and the key stays with the customer. Repositories live in a per-machine datastore. This page covers what the encryption protects, the two datastore backends and Kubernetes repositories. For the overall design, see [Architecture](/en/docs/architecture).
 
 Repositories are stored on the server's datastore (default `/mnt/rediacc`). Each repository:
 
 1. Has a randomly generated encryption passphrase, called the credential.
-2. Is one image file, `{datastore}/repos/{guid}.img`.
-3. Is opened with `cryptsetup` when accessed.
+2. Is encrypted as a whole: application data, Docker images and volumes alike.
+3. Is unlocked only while it is mounted, and only with its credential.
 
-The credential is stored in the CLI config and **never** on the server, so without it the data cannot be read. With autostart enabled, a secondary keyfile stays on the server so the repository mounts on boot.
+The credential is stored in the CLI config and **never** on the server, so without it the data cannot be read, not even by someone with root on the server or a copy of its disks. With autostart enabled, a secondary key stays on the server so the repository mounts on boot. See [Autostart](/en/docs/services-autostart).
 
 ## Storage backends
 
-The backend is chosen once, at `datastore init` time.
+The backend is chosen once, when the datastore is created.
 
-| Backend | Where the bytes live | How a fork works |
+| Backend | Where the data lives | Forks |
 |---|---|---|
-| **Local** (default) | A loop-backed BTRFS filesystem on the machine's disk, with LUKS images inside | One `cp --reflink=always` |
-| **Ceph RBD** | An RBD image from an external Ceph cluster with plain BTRFS on top | RBD snapshot, protect and clone |
+| **Local** (default) | A datastore on the machine's own disk | Ready in seconds whatever the size, extra disk only as the fork changes |
+| **Ceph RBD** | An image on an external Ceph cluster | The same, and a whole datastore can be forked at once with `rdc datastore fork` |
 
-Both backends present the same repository model, so `repo` commands, backups and forks behave identically. With Ceph, LUKS is not used at the datastore layer and per-tenant isolation comes from RADOS namespaces. See [Machine Setup](/en/docs/setup) to initialize each backend and [Server Reference](/en/docs/server-reference) for the datastore commands.
+Both backends present the same repository model, so `repo` commands, backups and forks behave identically. With Ceph, tenants are isolated from each other inside the Ceph cluster, and repositories carry no per-repository encryption: encryption at rest is whatever the Ceph cluster provides. See [Machine Setup](/en/docs/setup) to initialize each backend and [Server Reference](/en/docs/server-reference) for the datastore commands.
 
 ## Kubernetes repositories
 
 A machine can also host **clusters**. The cluster is the container, and a Kubernetes repo is a namespace inside it.
 
-- Each node's cluster state lives in a copy-on-write image file, so a cluster forks and migrates as a set of images.
-- A Kubernetes repo is the namespace `<repo>` plus its volumes. Persistent volumes are separate copy-on-write units, which keeps per-repo forks independent.
+- A cluster, including its state and data, forks and migrates as one unit.
+- A Kubernetes repo is the namespace `<repo>` plus its volumes. Each repo's persistent volumes fork independently of the others.
 - `KUBECONFIG` is injected the way `DOCKER_HOST` is for Docker repositories.
 
 `rdc cluster fork` clones a whole cluster, including its data, and `rdc cluster migrate` moves it to another machine or datacenter with a short cutover. See [Kubernetes](/en/docs/kubernetes) for the model, commands and measured cutover times.

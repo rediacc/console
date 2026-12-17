@@ -56,7 +56,7 @@ The command:
 1. Creates the virtual machine.
 2. Waits for SSH.
 3. Registers the machine in the config.
-4. Installs renet and its dependencies.
+4. Installs the Rediacc agent and its dependencies.
 5. Configures the proxy and DNS, taking the base domain from sibling machines unless `--base-domain` is given.
 
 `--region`, `--type` and `--image` override the provider defaults for one machine. `--no-infra` skips the proxy and DNS step, and `--debug` prints detailed output.

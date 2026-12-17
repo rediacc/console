@@ -22,7 +22,7 @@ The commands that come up on every deployment, grouped by task. A repository is 
 | `rdc repo up <repo>` | Mount and deploy a repository |
 | `rdc repo down <repo>` | Stop a repository; `--unmount` also locks it |
 | `rdc repo list [-m <machine>]` | List repositories |
-| `rdc repo fork <repo> --tag <tag>` | Near-instant copy-on-write fork; `--up` starts it |
+| `rdc repo fork <repo> --tag <tag>` | Near-instant fork that shares unchanged data; `--up` starts it |
 | `rdc repo promote <repo>:<tag>` | Promote a validated fork to production |
 | `rdc repo resize <repo> --size <size>` | Resize a stopped repository; `repo expand` grows a running one |
 | `rdc repo delete <repo>` | Delete a repository |

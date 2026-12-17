@@ -53,9 +53,9 @@ Use `renet compose --` rather than `docker compose`: it applies host networking,
 |---|---|
 | `REDIACC_WORKING_DIR` | Mount path of the repository |
 | `REDIACC_REPOSITORY` | Repository GUID |
-| `REDIACC_NETWORK_ID` | Network ID |
+| `REDIACC_NETWORK_ID` | Identifier of the repository's isolated environment |
 | `DOCKER_HOST` | The repository's own Docker daemon |
-| `{SERVICE}_IP` | Loopback IP per service, such as `POSTGRES_IP` |
+| `{SERVICE}_IP` | Address of each service, such as `POSTGRES_IP` |
 
 Health, repair, timeouts and shutdown behaviour are in [Rediaccfile lifecycle](/en/docs/services-lifecycle).
 
@@ -73,7 +73,7 @@ rdc repo down my-app
 | `--no-start` | `up` | Mount and prepare without running `up()` |
 | `--no-wait` | `up` | Return once containers start. Health checks finish in the background |
 | `--unmount` | `down` | Also stop the Docker daemon and unmount the repository |
-| `--skip-router-restart` | both | Do not restart the route server |
+| `--skip-router-restart` | both | Do not refresh the proxy routes |
 
 After `up()`, each HTTP service is probed until it accepts connections, so the first request does not meet a proxy 502. The probe gives up after 15 seconds, and `--no-wait` skips it.
 
@@ -101,4 +101,4 @@ Keep real credentials out of compose files and `.env` files in the repository, b
 - [Privileges and capabilities](/en/docs/services-privileges)
 - [Service networking](/en/docs/services-networking)
 - [Autostart on boot](/en/docs/services-autostart)
-- [Networking](/en/docs/networking) and [rdc vs renet](/en/docs/rdc-vs-renet)
+- [Networking](/en/docs/networking) and [The CLI and the server agent](/en/docs/rdc-vs-renet)

@@ -21,7 +21,7 @@ The 2022 edition groups Annex A into organizational, people, physical and techno
 | Control topic | Rediacc capability |
 |---------------|--------------------|
 | Asset inventory | Each repository has a unique GUID. `rdc machine status <machine> --repositories` lists repositories on a machine. |
-| Cryptography | LUKS2 encryption on every repository. Remote operations run over SSH. The config store is encrypted on the client. |
+| Cryptography | Every repository is encrypted at rest with its own key. Remote operations run over SSH. The config store is encrypted on the client. |
 | Access control | SSH keys, API tokens with IP binding and team scoping, optional two-factor authentication. |
 | Backup | `rdc repo push` and `rdc repo pull` to encrypted destinations. `rdc repo admin validate` checks integrity. See [Backup Destinations](/en/docs/backup-destinations). |
 | Logging and monitoring | The audit log records authentication, API tokens, config store, licensing and machine operations. `rdc machine status` shows machine health. |

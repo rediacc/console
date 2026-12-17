@@ -11,7 +11,7 @@ language: en
 
 # Troubleshooting
 
-Most problems show up in one of a few places: the SSH connection, machine setup, a repository's services or its Docker daemon. Start with `rdc doctor`, which checks the CLI, renet, Docker and the active config and exits `0`, `1` (warnings) or `2` (errors).
+Most problems show up in one of a few places: the SSH connection, machine setup, a repository's services or its Docker daemon. Start with `rdc doctor`, which checks the CLI, the Rediacc agent, Docker and the active config and exits `0`, `1` (warnings) or `2` (errors).
 
 ## SSH connection fails
 
@@ -34,13 +34,13 @@ rdc machine scan-keys server-1
 - The server needs free disk space.
 - Rerun with `--debug` for verbose output: `rdc machine setup server-1 --debug`.
 
-Distribution-specific causes (SELinux, AppArmor, package managers, a missing btrfs module) are in [Troubleshooting: distributions](/en/docs/troubleshooting-distributions).
+Distribution-specific causes (SELinux, AppArmor, package managers, a missing kernel module) are in [Troubleshooting: distributions](/en/docs/troubleshooting-distributions).
 
 ## Repository creation fails
 
 - Confirm machine setup completed, so the datastore exists.
 - Check free disk space.
-- Run setup again to reinstall renet if it is missing.
+- Run setup again to reinstall the Rediacc agent if it is missing.
 
 ## Services fail to start
 
@@ -61,11 +61,11 @@ rdc machine status server-1 --containers
 
 ## Docker problems
 
-Containers on the host's Docker instead of the repository's, no network inside `docker run`, and a daemon that fails after a renet upgrade are covered in [Troubleshooting: Docker](/en/docs/troubleshooting-docker).
+Containers on the host's Docker instead of the repository's, no network inside `docker run`, and a daemon that fails after a Rediacc agent upgrade are covered in [Troubleshooting: Docker](/en/docs/troubleshooting-docker).
 
 ## VS Code permission errors
 
-An error such as `scp: ... Permission denied` on `rdc vscode connect` comes from files left by a session on an older renet version. Current versions repair ownership on connect. If the error persists, restart the repository daemon as above and connect again.
+An error such as `scp: ... Permission denied` on `rdc vscode connect` comes from files left by a session on an older Rediacc agent version. Current versions repair ownership on connect. If the error persists, restart the repository daemon as above and connect again.
 
 ## Terminal does not open
 

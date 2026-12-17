@@ -17,7 +17,7 @@ Scheduled backups run unattended and need a license that has not expired. A fork
 
 Every license records the address of the account server that signed it. The machine presents its installed license to that server, which verifies its own signature and returns a fresh license with new validity. The machine installs and re-validates it. A machine serving two account servers renews against each. Renewal also re-binds the license to the machine after a VM migration.
 
-Every scheduled backup tries a renewal first. The attempt is best effort, so a refusal, a network problem or an older Renet Agent never prevents the backup itself. Renewal can also be run by hand on the machine:
+Every scheduled backup tries a renewal first. The attempt is best effort, so a refusal, a network problem or an older Rediacc agent never prevents the backup itself. Renewal can also be run by hand on the machine:
 
 ```bash
 sudo renet license renew

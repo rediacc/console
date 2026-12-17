@@ -25,7 +25,7 @@ The workstation also needs an SSH key pair and network access to each server's S
 
 ## Server
 
-The server runs `renet` as root. It manages encrypted disk images and one isolated Docker daemon per repository. For the choice between the two binaries, see [rdc vs renet](/en/docs/rdc-vs-renet).
+The server runs the Rediacc agent as root. It keeps each repository encrypted and gives each one its own isolated Docker daemon. For which tool runs where, see [The CLI and the server agent](/en/docs/rdc-vs-renet).
 
 ### Supported operating systems
 
@@ -39,9 +39,9 @@ Five distributions are tested on every pull request and are the only ones suppor
 | openSUSE Leap | 16.0 | 6.4+ | AppArmor |
 | Oracle Linux | 10, with UEK | UEK | SELinux enforcing |
 
-Other systemd distributions with Docker and cryptsetup may work, but can break on upgrade without notice.
+Other systemd distributions with Docker may work, but can break on upgrade without notice.
 
-Rediacc's encrypted storage needs the `btrfs` kernel module. The stock RHEL 10 kernel ships without it, so Rocky Linux 10, AlmaLinux 10 and RHEL 10 cannot be servers. Oracle Linux 10 can, because its Unbreakable Enterprise Kernel (UEK) includes btrfs.
+Rediacc's encrypted storage needs a kernel storage module that the stock RHEL 10 kernel does not ship, so Rocky Linux 10, AlmaLinux 10 and RHEL 10 cannot be servers. Oracle Linux 10 can, because its Unbreakable Enterprise Kernel (UEK) includes it.
 
 ### Oracle Linux 10: enable Landlock
 
@@ -64,11 +64,11 @@ Setup installs no custom SELinux policy or AppArmor profile. Repository containe
 
 ### Installed by setup
 
-`rdc machine setup` installs Docker, containerd, cryptsetup and the `renet` binary. None of them needs manual installation. With `--offline`, Docker and its tools must already be present.
+`rdc machine setup` installs Docker, containerd, the disk encryption tools and the Rediacc agent. None of them needs manual installation. With `--offline`, Docker and its tools must already be present.
 
 **More than one machine.** One server is enough to start. Growing past it takes up to four steps, each optional:
 
-1. **One server.** `rdc machine setup` creates a local datastore, a file-backed btrfs filesystem on the server's own disk. See [Datastores](/en/docs/setup-datastore).
+1. **One server.** `rdc machine setup` creates a local datastore on the server's own disk. See [Datastores](/en/docs/setup-datastore).
 2. **Several servers.** `rdc repo push <repo> --to <machine>` copies a repository to another server, and `rdc repo migrate <repo> --to <machine>` moves it there while it keeps running. See [Machine-to-Machine Copies](/en/docs/backup-restore-machine-copy) and [Migrate a repository](/en/docs/repositories-migrate).
 3. **Shared storage.** A datastore on an external Ceph cluster spreads its data over many disks and machines. One machine holds it at a time, and `rdc datastore attach <datastore> --to <machine>` moves it to another, so a failed machine's storage can be taken over (`--force` fences a holder that did not give it up cleanly). See [Use Ceph for shared storage](/en/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **Clusters.** `rdc cluster create` builds a Kubernetes (k3s) cluster. With its volumes on Ceph, `rdc cluster fork` and `rdc cluster migrate` copy or move a whole running cluster to other machines on the same Ceph storage. See [Kubernetes](/en/docs/kubernetes) and [Kubernetes clusters](/en/docs/kubernetes-clusters).

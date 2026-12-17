@@ -16,10 +16,10 @@ This page describes what a Rediacc cluster provides beneath the workloads: stora
 
 ## Storage
 
-Persistent volumes are separate copy-on-write units, so each repository forks independently of the others. Two backends exist:
+Each repository's persistent volumes fork independently of the others, and a fork shares unchanged data with its source, so it is ready in seconds. Two backends exist:
 
-- **Ceph.** Volumes are Ceph block images. The Ceph pool is provisioned by renet outside Kubernetes, and each cluster and each fork gets its own namespace for isolation. Ceph also backs plain Docker repositories, and a cluster fork clones images beneath Kubernetes.
-- **Local.** Without Ceph, each volume is a small copy-on-write image file in the machine's datastore, cloned on fork.
+- **Ceph.** Volumes are Ceph block images. Rediacc provisions the Ceph pool outside Kubernetes, and each cluster and each fork gets its own namespace for isolation. Ceph also backs plain Docker repositories.
+- **Local.** Without Ceph, each volume lives in the machine's datastore.
 
 See [Server Reference](/en/docs/server-reference-storage) for the datastore commands.
 
@@ -27,7 +27,7 @@ See [Server Reference](/en/docs/server-reference-storage) for the datastore comm
 
 | Distribution | Status |
 |---|---|
-| k3s | Default, embedded and installed by renet. Its bundled Traefik and load balancer are disabled in favor of the Rediacc proxy. |
+| k3s | Default, embedded and installed by Rediacc. Its bundled Traefik and load balancer are disabled in favor of the Rediacc proxy. |
 | External | Bring a kubeconfig. Health checks and kubeconfig access work, and lifecycle commands report that they do not apply. |
 
 Cluster fork and migrate refuse to run on a distribution that cannot embed its state, with a clear error.

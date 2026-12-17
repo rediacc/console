@@ -18,7 +18,7 @@ Every license an account server issues is recorded in an append-only ledger, and
 
 - **Skipped or reordered entries.** Sequence numbers are monotonic per subscription.
 - **Modified history.** Each entry binds to every entry before it, so changing a past license invalidates all that follow.
-- **Server rollback.** A Renet Agent remembers the highest sequence it has seen for each repository, so a server that goes back in time is rejected.
+- **Server rollback.** The Rediacc agent on each server remembers the highest sequence it has seen for each repository, so a server that goes back in time is rejected.
 
 A machine rejects a license that fails any of these checks and reports the reason. Re-validating the license already installed is accepted, so repositories start normally every time.
 
@@ -51,7 +51,7 @@ A renewal can be refused with one of these codes. A refusal leaves the installed
 
 ## Delegation for on-premise
 
-An on-premise server signs licenses with its own key, authorized by a delegation certificate from the upstream account server. The Renet Agent verifies both levels: the certificate against Rediacc, then the license against the certificate. The on-premise server cannot sign outside its plan limits, cannot exceed the total issuances in the certificate and cannot keep signing past its validity. Each subscription has one active certificate, and customers manage it in the portal at **/account/delegation-certs**.
+An on-premise server signs licenses with its own key, authorized by a delegation certificate from the upstream account server. The Rediacc agent verifies both levels: the certificate against Rediacc, then the license against the certificate. The on-premise server cannot sign outside its plan limits, cannot exceed the total issuances in the certificate and cannot keep signing past its validity. Each subscription has one active certificate, and customers manage it in the portal at **/account/delegation-certs**.
 
 Validity, plan defaults, single-active enforcement and the portal workflow are in [Delegation certificates](/en/docs/license-chain-delegation). Offline renewal, fork detection and audits are in [Air-gapped renewal and audit](/en/docs/license-chain-air-gapped).
 

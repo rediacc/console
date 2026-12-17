@@ -72,7 +72,7 @@ Active resources, credentials, the account block and known hosts are never touch
 
 ## Migration: state-mirror backfill
 
-The mirror behind `--prune-unknown` is written at fork time and on every repository state save, so a legacy repository never remounted has none. Backfilling is an operator task on the machine, using renet's `repository backfill-state-mirror` command with `--mark-as-fork <guid>,...`.
+The mirror behind `--prune-unknown` is written at fork time and on every repository state save, so a legacy repository never remounted has none. Backfilling is an operator task on the machine: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Safety
 

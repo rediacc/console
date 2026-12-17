@@ -55,7 +55,7 @@ proofs:
 
 # Checkpoints and history
 
-A **checkpoint** is a saved state of a whole repository: the application, its database and its files, together. `rdc repo commit` takes one in a moment at any repository size, because it is a copy-on-write snapshot that shares every unchanged block with the working copy. Checkpoints give you, or an AI agent working for you, a history to read, a way to see what changed, and a safe way to go back.
+A **checkpoint** is a saved state of a whole repository: the application, its database and its files, together. `rdc repo commit` takes one in a moment at any repository size, because a checkpoint shares all unchanged data with the working copy. Checkpoints give an operator, or an AI agent working for one, a history to read, a way to see what changed, and a safe way to go back.
 
 ## What a checkpoint is
 
@@ -83,7 +83,7 @@ A checkpoint of a running application is crash-consistent: it holds what a sudde
 rdc repo log my-app:work
 ```
 
-`log` lists the checkpoints behind a working copy, newest first, with each message, author and time. It reads metadata kept beside the images, so it unlocks nothing and stays fast however many checkpoints there are.
+`log` lists the checkpoints behind a working copy, newest first, with each message, author and time. It reads only the history records, so it unlocks nothing and stays fast however many checkpoints there are.
 
 ## See what changed
 
@@ -93,7 +93,7 @@ rdc repo log my-app:work
 rdc repo diff my-app:work --base 4f3c2a1b9d8e
 ```
 
-`diff` lists the files that were added, modified, deleted or renamed between two related states, such as a checkpoint and the working copy, or two checkpoints. It finds the changed blocks from the encrypted images' metadata without decrypting or reading the data, so its cost follows the size of the change rather than the size of the repository. `--content <path>` shows a line diff of one text file. See [rdc repo diff](/en/docs/repo-diff) for every option.
+`diff` lists the files that were added, modified, deleted or renamed between two related states, such as a checkpoint and the working copy, or two checkpoints. It works without reading the repository's data, so its cost follows the size of the change rather than the size of the repository. `--content <path>` shows a line diff of one text file. See [rdc repo diff](/en/docs/repo-diff) for every option.
 
 ## Go back
 
@@ -117,7 +117,7 @@ rdc repo merge my-app:main --from my-app:work
 rdc repo merge my-app:main --from my-app:work --resolve theirs
 ```
 
-Merging is coarse by design. Without `--resolve`, the target takes the whole source image. With `--resolve ours` or `--resolve theirs`, files changed on one side come from that side, and files changed on both sides are taken whole from the side the flag names. There are no line-level merges and no conflict markers. See [Merge and clean up](/en/docs/repo-branching-merge).
+Merging is coarse by design. Without `--resolve`, the target takes the whole source state. With `--resolve ours` or `--resolve theirs`, files changed on one side come from that side, and files changed on both sides are taken whole from the side the flag names. There are no line-level merges and no conflict markers. See [Merge and clean up](/en/docs/repo-branching-merge).
 
 ## Clean up
 
@@ -128,7 +128,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Nothing is removed automatically: there is no retention policy. A checkpoint uses only the blocks that changed after it, but those add up, so storage grows with every checkpoint until `gc` runs. `gc` deletes the checkpoints that no branch name and no `HEAD` reach, and only with `--apply`.
+Nothing is removed automatically: there is no retention policy. A checkpoint takes disk only for the data that changed after it, but that adds up, so storage grows with every checkpoint until `gc` runs. `gc` deletes the checkpoints that no branch name and no `HEAD` reach, and only with `--apply`.
 
 ## Branch names
 

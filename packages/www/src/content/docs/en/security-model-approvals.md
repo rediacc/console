@@ -32,9 +32,9 @@ One passkey does both by default when it can unlock. A member or the organizatio
 
 ## Key change
 
-Changing the organization key (the CEK) has four effects:
+Changing the organization key has four effects:
 
-1. The new key is sealed to every current member automatically.
+1. Every current member receives the new key automatically.
 2. Every config and its history are re-keyed.
 3. The server's own secret is replaced.
 4. Removed members receive nothing.

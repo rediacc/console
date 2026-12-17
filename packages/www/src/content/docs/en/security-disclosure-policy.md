@@ -16,7 +16,7 @@ Rediacc welcomes reports of security vulnerabilities in its products and service
 
 In scope:
 
-- The `rdc` CLI and the `renet` machine orchestrator.
+- The `rdc` CLI and the Rediacc agent on the server.
 - The account server, its web portal and its API.
 - The Rediacc websites under `rediacc.com` and `rediacc.cloud`.
 - Release artifacts: binaries, container images and installers.

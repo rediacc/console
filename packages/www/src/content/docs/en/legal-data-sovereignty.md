@@ -45,7 +45,7 @@ Each entry names the law and the kind of rule that self-hosting addresses. Check
 | Singapore | [PDPA](https://sso.agc.gov.sg/Act/PDPA2012) | Reasonable security and transfer limits. |
 | Russia | [Federal Law 242-FZ](https://pd.rkn.gov.ru/) | Personal data of Russian citizens stored on servers in Russia. |
 
-For laws that require encryption or security measures, LUKS2 encryption at rest and per-repository isolation are the technical measures Rediacc provides.
+For laws that require encryption or security measures, per-repository encryption at rest and per-repository isolation are the technical measures Rediacc provides.
 
 ## Keeping Data In-Jurisdiction
 

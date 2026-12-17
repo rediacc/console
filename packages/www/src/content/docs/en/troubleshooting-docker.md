@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting: Docker"
-description: "Fix containers on the wrong Docker daemon, containers with no network, and a repository daemon that fails after a renet upgrade."
+description: "Fix containers on the wrong Docker daemon, containers with no network, and a repository daemon that fails after a Rediacc agent upgrade."
 category: "Guides"
 tags:
   - operations
@@ -25,7 +25,7 @@ Containers that appear on the host's own Docker usually come from `sudo docker` 
 
 ## No network inside `docker run`
 
-A container started with plain `docker run` inside a repository shell has no routable network, so `apt update`, `pip install` and `curl` fail on DNS. This is intentional: repositories are isolated from each other, and services use host networking through `renet compose`. For a one-off container, add `--network host`:
+A container started with plain `docker run` inside a repository shell has no routable network, so `apt update`, `pip install` and `curl` fail on DNS. This is intentional: repositories are isolated from each other, and services started with `renet compose` get their own addresses. For a one-off container, add `--network host`:
 
 ```bash
 docker run --rm --network host -it ubuntu bash
@@ -35,14 +35,19 @@ For production services, use a Rediaccfile ([Services](/en/docs/services)).
 
 ## Daemon fails after a renet upgrade
 
-The repository's Docker configuration is regenerated on every start, so no migration is needed. Restart the daemon service on the machine and read the journal if it still fails:
+The repository's Docker configuration is rebuilt on every start, so no migration is needed. Restart the repository daemons onto the installed version, one repository at a time. This restarts each repository's containers:
 
 ```bash
-sudo systemctl restart rediacc-docker-<network-id>
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
+rdc machine restart-services server-1 --include-docker
 ```
 
-The network ID appears in `rdc repo status my-app@server-1`.
+If one repository still fails, stop and start it, then read the machine's findings:
+
+```bash
+rdc repo down my-app -m server-1
+rdc repo up my-app -m server-1
+rdc machine health server-1
+```
 
 ## Related
 

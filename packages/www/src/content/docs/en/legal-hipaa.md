@@ -20,8 +20,8 @@ Rediacc supplies technical safeguards. HIPAA compliance also needs policies, ris
 |-------------|-----------|--------------------|
 | Access control | 45 CFR 164.312(a) | SSH key authentication, scoped API tokens with IP binding, isolation between repositories. |
 | Audit controls | 45 CFR 164.312(b) | The audit log covers authentication, API tokens, config store, licensing and machine operations, with per-user and per-team review and JSON export. |
-| Integrity | 45 CFR 164.312(c) | Forks keep a copy of the original data before a change. `rdc repo admin validate` checks the LUKS container, filesystem and configuration. |
-| Encryption | 45 CFR 164.312(a)(2)(iv) | LUKS2 encryption on every repository volume. The config store is encrypted on the client. |
+| Integrity | 45 CFR 164.312(c) | Forks keep a copy of the original data before a change. `rdc repo admin validate` checks the encrypted repository, its file system and its configuration. |
+| Encryption | 45 CFR 164.312(a)(2)(iv) | Every repository is encrypted at rest with its own key. The config store is encrypted on the client. |
 | Transmission security | 45 CFR 164.312(e) | Remote operations run over SSH, and backups transfer encrypted volumes. |
 
 ## Administrative and Physical Safeguards

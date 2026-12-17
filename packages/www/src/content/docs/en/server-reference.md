@@ -1,6 +1,6 @@
 ---
 title: "Server Reference"
-description: "Directory layout, systemd services and everyday workflows for working directly on a Rediacc server."
+description: "Where repository files are, which background services keep repositories running, and everyday tasks on a Rediacc server."
 category: "Concepts"
 tags:
   - operations
@@ -12,92 +12,77 @@ language: en
 
 # Server Reference
 
-This page describes what a Rediacc server looks like over SSH: where files live, which services run and how to do common tasks. Most work is done from a workstation with `rdc`. Direct server access is for debugging. For the architecture, see [Architecture](/en/docs/architecture), and for the difference between the two tools, [rdc vs renet](/en/docs/rdc-vs-renet).
+This page covers what a Rediacc server offers when a task needs more than the everyday `rdc` commands: where repository files are, what keeps repositories running and how to do common tasks. Most work is done from a workstation with `rdc`. For the overall design, see [Architecture](/en/docs/architecture), and for the two parts of Rediacc, [The CLI and the server agent](/en/docs/rdc-vs-renet).
 
 ## Directory layout
 
-```
-/mnt/rediacc/                          main datastore
-├── repositories/{uuid}                encrypted disk images (LUKS)
-├── mounts/{uuid}/                     decrypted repository
-│   ├── .rediacc.json                  service to IP slot mapping
-│   ├── .rediacc/docker/               Docker daemon data
-│   └── {service}/                     docker-compose.yml, Rediaccfile, data/
-└── immovable/                         read-only shared content
+The datastore holds every repository on the machine, at `/mnt/rediacc` by default. A repository's files are readable only while it is mounted, and a shell opened with `rdc term connect my-app` starts inside it. Each service has its own directory:
 
-/opt/rediacc/proxy/                    reverse proxy configuration and certificates
-/run/rediacc/net-{id}/docker-{id}.sock per-repository Docker socket
+```
+{service}/
+├── docker-compose.yml
+├── Rediaccfile
+└── data/
 ```
 
-`{id}` is the repository's network ID, shown by `renet list repositories`.
+Docker images, volumes and container data are stored inside the repository too, so they are encrypted with it and travel with it in backups and forks.
 
 ## Systemd services
 
-Each repository has these units:
+The Rediacc agent runs as background services on the machine and needs no attention in normal operation. They:
 
-| Unit | Purpose |
-|---|---|
-| `rediacc-docker-{id}.service` and `.socket` | Isolated Docker daemon and its socket |
-| `rediacc-loopback-{id}.service` | Loopback IP aliases |
-| `rediacc-k3s-{id}.service` | Cluster node (cluster hosts only) |
+- Run one isolated Docker daemon per mounted repository.
+- Keep the reverse proxy's routes in sync with running containers.
+- Mount autostart repositories at boot and, every few minutes, restart any autostart repository that went down.
 
-Shared by all repositories:
-
-| Unit | Purpose |
-|---|---|
-| `rediacc-router.service` | Route discovery |
-| `rediacc-autostart.service` | Mounts repositories at boot |
-| `rediacc-autostart-reconcile.timer` | Every few minutes, restarts autostart repositories that went down |
+`rdc machine status server-1` shows them, and `rdc machine health server-1` reports a service that is not running. After an upgrade, `rdc machine restart-services server-1` moves them onto the new version. See [Autostart](/en/docs/services-autostart).
 
 ## Common tasks
-
-All `renet` commands need root. `renet compose` and `renet docker` need `--` before the arguments passed through.
 
 ### Run a command in a container
 
 ```bash
-sudo renet docker --network-id {id} -- exec -it {container} bash
+rdc repo exec my-app -c {container} -i -- bash
 ```
 
 ### Recreate services after a configuration change
 
-Run from the directory containing `docker-compose.yml`:
+Run `rdc repo up` again from the workstation:
 
 ```bash
-sudo renet compose -- up -d
+rdc repo up my-app
 ```
 
-Changed containers are recreated.
+Changed containers are recreated. Inside a repository shell, `renet compose -- up -d`, run from the directory containing `docker-compose.yml`, does the same for one service.
 
 ### Find which daemon runs a container
 
 ```bash
-renet list containers
+rdc machine status server-1
 ```
 
-The same Docker socket is reachable directly with `DOCKER_HOST=unix:///run/rediacc/net-{id}/docker-{id}.sock docker ps`.
+The report lists each repository with its containers. `rdc repo status my-app` narrows it to one repository.
 
 ### Create and start a repository
 
 1. Create it. Repositories are encrypted by default:
 
    ```bash
-   sudo renet repository create --name {uuid} --network-id {id} --size 2G
+   rdc repo create my-app -m server-1 --size 2G
    ```
 
-2. Add `docker-compose.yml`, `Rediaccfile` and `.rediacc.json` to the mount.
+2. Add `docker-compose.yml` and a `Rediaccfile` to the repository.
 3. Start it:
 
    ```bash
-   sudo renet repository up --name {uuid} --network-id {id} --password-stdin
+   rdc repo up my-app
    ```
 
 ## Tips
 
 - Run compose from the directory that holds `docker-compose.yml`.
-- Never change `.rediacc.json` slot assignments after deployment.
-- Use the `/run/rediacc/...` socket paths, not legacy `/var/run/` ones.
-- Run `renet prune --dry-run` now and then to find orphaned networks and IPs.
+- Never change a service's address slot in `.rediacc.json` after deployment.
+- Run `rdc machine prune server-1 --dry-run` now and then to find leftover resources.
 - Take a backup snapshot before risky changes (`rdc backup snapshot`).
 - Losing a repository's password means losing its data.
 

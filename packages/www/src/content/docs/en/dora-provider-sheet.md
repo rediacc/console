@@ -51,7 +51,7 @@ This sheet lists what a financial entity under [Regulation (EU) 2022/2554](https
 | Service | What it is | Register service type |
 |---|---|---|
 | Hosted account service | The account portal and API at `<region>.rediacc.cloud`: sign-in, organizations, subscriptions, license issuance, encrypted configuration storage, hosted backup storage and incident records. | S19, hosted service |
-| On-premise software | The `rdc` CLI and the `renet` machine component, run by the financial entity on its own machines. Repository data stays on those machines. | S13 (software license) with S03 (ICT project management and support) where support is bought |
+| On-premise software | The `rdc` CLI and the Rediacc agent on the server, run by the financial entity on its own machines. Repository data stays on those machines. | S13 (software license) with S03 (ICT project management and support) where support is bought |
 
 Which rows apply depends on what the financial entity uses. The register types are a suggested mapping. The entity makes the final choice under its own register rules.
 

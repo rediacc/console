@@ -12,7 +12,7 @@ language: en
 
 # Migrating Compose Files
 
-Every repository runs its own Docker daemon, and its services share the host network namespace with a unique loopback address each. A compose file written for ordinary Docker needs a few deletions before it runs under `renet compose`. Nothing needs to be added.
+Every repository runs its own Docker daemon, and each of its services gets its own address. A compose file written for ordinary Docker needs a few deletions before it runs under `renet compose`. Nothing needs to be added.
 
 ## Before and after
 
@@ -60,7 +60,7 @@ services:
 2. **Remove `network_mode`.** `renet compose` sets host networking on every service.
 3. **Keep restart policies.** They are handled automatically, and stopped containers are recovered by a watchdog.
 4. **Connect by service name.** Each service name resolves to the right address inside the repository, for example `postgres` or `redis`. Raw IPs in connection strings, especially ones stored in databases or config files, break fork isolation. Names resolve correctly in every fork.
-5. **Leave binding alone.** A service can listen on `0.0.0.0` or `localhost`; the kernel redirects the bind to the service's own loopback address. Port conflicts between repositories cannot occur.
+5. **Leave binding alone.** A service can listen on `0.0.0.0` or `localhost` and still ends up on its own address. Port conflicts between repositories cannot occur.
 
 A service's address is also available as `{SERVICE}_IP`: the service name in uppercase, hyphens replaced with underscores. The service `listmonk-app` becomes `LISTMONK_APP_IP`. Explicit binding to it is optional.
 

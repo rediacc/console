@@ -12,7 +12,7 @@ language: en
 
 # Backup & Restore
 
-Rediacc backs up encrypted repositories and restores them on the same machine or a different one. What leaves the machine is ciphertext, and the repository's LUKS credential from the config is required to restore.
+Rediacc backs up encrypted repositories and restores them on the same machine or a different one. What leaves the machine is ciphertext, and the repository's credential from the config is required to restore.
 
 Two independent paths exist. A repository backed up one way is not backed up the other way.
 

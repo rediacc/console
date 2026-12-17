@@ -12,7 +12,7 @@ language: en
 
 # Repository storage and sizing
 
-A repository's size is a maximum, not an allocation: the image is a sparse file that uses pool space only for data written. Three tools manage it: resize for the maximum, trim to give freed blocks back to the pool, and a size policy that does both automatically.
+A repository's size is a maximum, not an allocation: the repository uses datastore space only for data actually written. Three tools manage it: resize for the maximum, trim to give freed blocks back to the pool, and a size policy that does both automatically.
 
 ## Resize
 

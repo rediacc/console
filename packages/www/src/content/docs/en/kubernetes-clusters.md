@@ -27,7 +27,7 @@ A cluster is a named set of node pools on a private network. It is declared in t
 
    A pool spec is `name:role:count[:size]`. Roles are `ceph`, `k8s-server`, `k8s-agent` and `hyperconverged`. Hyperconverged nodes run storage and Kubernetes together and are an explicit opt-in, since the two compete for memory.
 
-2. Provision the machines, set up renet on each and install the components, Ceph first:
+2. Provision the machines, set up the Rediacc agent on each and install the components, Ceph first:
 
    ```bash
    rdc cluster create prod

@@ -48,7 +48,7 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-To run it daily, schedule the command with a systemd timer (`OnCalendar=daily`, `Persistent=true`) whose service runs the second command.
+To run it daily, schedule the second command with the host's scheduler, such as cron.
 
 ## Stop a user's environment
 

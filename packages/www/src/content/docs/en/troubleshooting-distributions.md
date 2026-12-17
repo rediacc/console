@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting: Distributions"
-description: "Fix SELinux and AppArmor denials, package manager errors and a missing btrfs module on supported server operating systems."
+description: "Fix SELinux and AppArmor denials, package manager errors and a missing kernel module on supported server operating systems."
 category: "Guides"
 tags:
   - operations
@@ -50,7 +50,7 @@ On RHEL 10, Rocky Linux 10 and AlmaLinux 10, `rdc machine setup` fails with:
 Module btrfs not found
 ```
 
-The stock RHEL 10 kernel ships without btrfs, which is a distribution decision and not a Rediacc fault. Use Oracle Linux 10 instead: its default Unbreakable Enterprise Kernel keeps btrfs. See [Requirements](/en/docs/requirements).
+The stock RHEL 10 kernel ships without this module, which is a distribution decision and not a Rediacc fault. Use Oracle Linux 10 instead: its default Unbreakable Enterprise Kernel includes it. See [Requirements](/en/docs/requirements).
 
 ## Related
 

@@ -1,6 +1,6 @@
 ---
 title: "Git-like branching"
-description: "Treat copy-on-write forks as git commits: freeze a fork into an immutable commit, name branches, check commits out into writable forks and walk history."
+description: "Treat forks as git commits: freeze a fork into an immutable commit, name branches, check commits out into writable forks and walk history."
 category: Reference
 tags:
   - forking
@@ -12,7 +12,7 @@ language: en
 
 # Git-like branching
 
-Rediacc turns copy-on-write forks into a git-like history. A **commit** is a frozen, byte-stable fork that refuses to mount. A **branch** is a name that points at a commit. `rdc repo checkout` turns a commit back into a writable fork, and `rdc repo merge` combines two lines of history.
+Rediacc turns instant forks into a git-like history. A **commit** is a frozen, byte-stable fork that refuses to mount. A **branch** is a name that points at a commit. `rdc repo checkout` turns a commit back into a writable fork, and `rdc repo merge` combines two lines of history.
 
 The machine holds the commits. The local CLI config holds the branch names, `HEAD` and the reflog, which is the same split git makes between objects and refs.
 

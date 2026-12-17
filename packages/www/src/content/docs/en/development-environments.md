@@ -12,7 +12,7 @@ language: en
 
 # Development environments that spin up in seconds
 
-Staging environments drift from production through manual changes, mismatched versions and stale data. A [fork](/en/docs/repositories) avoids that: it is a copy-on-write copy of a repository, so the environment starts from the real data and the real service definitions, and costs almost no extra disk until it diverges.
+Staging environments drift from production through manual changes, mismatched versions and stale data. A [fork](/en/docs/repositories) avoids that: it is a copy of a repository that shares unchanged data with its source, so the environment starts in seconds from the real data and the real service definitions, and takes almost no extra disk until it diverges.
 
 > This page describes a use case, not a customer case study.
 
@@ -20,7 +20,7 @@ Staging environments drift from production through manual changes, mismatched ve
 
 - **Production parity.** The fork has the parent's files, databases and compose definitions at the moment of forking.
 - **Speed.** Forking takes about the same time for a 1 GB and a 100 GB repository. `--up` mounts and starts the services in the same step.
-- **Isolation.** The fork has its own Docker daemon, loopback addresses and network ID. Work in it cannot touch the parent.
+- **Isolation.** The fork has its own Docker daemon and its own private addresses. Work in it cannot touch the parent.
 - **Low cost.** Shared blocks are stored once, so only changes take space.
 - **Safe credentials.** [Repository secrets](/en/docs/repositories-secrets) are not copied to forks, so a development copy cannot act as the production principal against external services.
 

@@ -14,7 +14,7 @@ language: en
 
 Kubernetes clusters follow the same model as Docker repositories. A cluster is a named set of machines, a repository is a namespace inside it, and forks copy data instantly. A running cluster, including its data, can be forked or moved to another machine or datacenter with a short cutover. The workloads restart on the destination, so this is a measured cutover and not zero downtime.
 
-The cluster runs [k3s](https://k3s.io/), installed and managed by renet.
+The cluster runs [k3s](https://k3s.io/), installed and managed by Rediacc.
 
 ## Concepts
 
@@ -65,7 +65,7 @@ A repository without the destination's runtime is refused after the data transfe
 rdc repo fork shop --tag joseph
 ```
 
-This creates namespace `shop-joseph` in the same cluster, clones every volume copy-on-write and deploys the workloads. The fork URL is live at once under the parent's wildcard certificate. Forks always copy data and take seconds, whatever the data size. See [Networking](/en/docs/networking) for URLs.
+This creates namespace `shop-joseph` in the same cluster, copies every volume and deploys the workloads. The fork URL is live at once under the parent's wildcard certificate. Forks always copy data and take seconds, whatever the data size. See [Networking](/en/docs/networking) for URLs.
 
 ## Fork or move a whole cluster
 

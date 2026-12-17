@@ -1,6 +1,6 @@
 ---
 title: Time Travel Recovery
-description: "Recover data deleted weeks ago using btrfs snapshots, even after your normal backups have rolled past it."
+description: "Recover data deleted weeks ago from repository snapshots, even after normal backups have rolled past it."
 category: Use Cases
 tags:
   - backup

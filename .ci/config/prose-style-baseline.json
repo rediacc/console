@@ -15,10 +15,10 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2034,
- "files": 546,
+ "count": 2024,
+ "files": 545,
  "by_rule": {
-  "R1": 994,
+  "R1": 984,
   "R11": 96,
   "R18": 1,
   "R2": 557,
@@ -4357,20 +4357,6 @@
     "9bcc4ddeec16d9d9",
     "e6fb7f4c79b8a37a",
     "fefa43142649d4ec"
-   ]
-  },
-  "packages/www/src/content/docs/en/rdc-vs-renet.md": {
-   "R1": [
-    "162f5b549bbead60",
-    "29df6c9e21c58f78",
-    "42803b6848254c5e",
-    "55f1296d0e4164f3",
-    "733d7d5d2271f885",
-    "79cb0dde65bffeb1",
-    "823677cfdd8d77db",
-    "ae82fe50777b5c7f",
-    "b3211b3fc4d4f03d",
-    "dfc9a36e823b6c86"
    ]
   },
   "packages/www/src/content/docs/en/time-travel-recovery.md": {

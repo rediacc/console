@@ -14,7 +14,7 @@ language: en
 
 Rediacc runs encrypted, isolated container environments on servers the customer owns. A repository is one encrypted file on disk; when mounted, it becomes a folder with its own Docker daemon and app data. This page goes from a fresh workstation to a running service and a fork of it.
 
-Two tools are involved. `rdc` is the CLI on the workstation. `renet` runs on the server and is installed by `rdc machine setup`, so nothing is installed on the server by hand.
+Two tools are involved. `rdc` is the CLI on the workstation. The Rediacc agent runs on the server and is installed by `rdc machine setup`, so nothing is installed on the server by hand.
 
 ## Install the CLI
 
@@ -42,7 +42,7 @@ rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
 ```
 
-Setup scans the host keys, installs renet and creates the encrypted datastore. Options are in [Machine Setup](/en/docs/setup).
+Setup scans the host keys, installs the Rediacc agent and creates the encrypted datastore. Options are in [Machine Setup](/en/docs/setup).
 
 ## Create and start a repository
 
@@ -86,7 +86,7 @@ rdc repo list -m my-server
 rdc repo delete my-app:experiment
 ```
 
-A fork is a copy-on-write clone created in constant time, however large the repository is. It is a safe place to test a migration or an upgrade. Deleting the fork leaves the original untouched.
+A fork is an isolated copy that shares unchanged data with the original, so it is ready in seconds however large the repository is. It is a safe place to test a migration or an upgrade. Deleting the fork leaves the original untouched.
 
 ## Back up and move
 

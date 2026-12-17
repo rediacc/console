@@ -46,7 +46,7 @@ One command. It cloned everything (the app, the database, the config files) and 
 
 ![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)
 
-The reason is btrfs reflinks. A fork creates a new filesystem tree pointing at the same data blocks as the parent. No data is copied at fork time. It's all metadata, so the parent's size never factors into how long the fork takes.
+A fork shares unchanged data with its parent instead of copying it, so the parent's size never factors into how long the fork takes. The fork takes extra disk only as it changes.
 
 ![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)
 
@@ -56,7 +56,7 @@ Forking works the same way. 1 GB, 100 GB, 1 TB. Same time, every time.
 
 ![Many mirrors, one sun: shared base, your changes are yours](/img/tutorials/tutorial-forking/slide-4.svg)
 
-Think of the parent repo as a fixed source. Your fork is a copy-on-write view of it. Write to the fork and the writes stay in the fork. The parent doesn't move, no matter how many forks point at it.
+Think of the parent repo as a fixed source. Your fork starts as an identical view of it. Write to the fork and the writes stay in the fork. The parent doesn't move, no matter how many forks point at it.
 
 > You can't hold the sun, but you can hold it in a mirror.
 

@@ -12,7 +12,7 @@ language: en
 
 # Installation
 
-`rdc` is the only tool installed by hand, and it runs on the workstation. The server-side binary, `renet`, is uploaded by `rdc machine setup`. Pick one install method below, then verify it with `rdc --version`.
+`rdc` is the only tool installed by hand, and it runs on the workstation. The Rediacc agent on the server is installed by `rdc machine setup`. Pick one install method below, then verify it with `rdc --version`.
 
 ## Install script
 
@@ -116,9 +116,9 @@ A CLI installed from a pull-request preview site is configured for that preview 
 
 ## Remote binary updates
 
-Commands that change a machine, such as deploys, backups and `rdc machine setup`, install the matching `renet` on it first. When the binary changes, the route server restarts in one to two seconds. Routes keep serving from their last configuration, existing connections are unaffected and application containers are untouched. Read-only commands never replace the binary and print a warning when versions differ.
+Commands that change a machine, such as deploys, backups and `rdc machine setup`, install the matching Rediacc agent on it first. The update does not interrupt traffic: routes keep serving from their last configuration, existing connections are unaffected and application containers are untouched. Read-only commands never replace the agent and print a warning when versions differ.
 
-Skip the restart with `--skip-router-restart` or `REDIACC_SKIP_ROUTER_RESTART=1`.
+Skip the proxy route refresh after an update with `--skip-router-restart` or `REDIACC_SKIP_ROUTER_RESTART=1`.
 
 ## Related
 

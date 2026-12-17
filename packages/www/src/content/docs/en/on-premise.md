@@ -28,7 +28,7 @@ proofs:
 
 # On-Premise Installation
 
-Rediacc can run the account server, web portal and CLI distribution on infrastructure the customer controls. `rdc server install` handles the whole job on a machine reachable over SSH: machine checks, renet setup, DNS, TLS, key generation, licensing, startup and the owner account. A registered account is required (`rdc auth login`). The server then manages its own licenses within the plan's limits.
+Rediacc can run the account server, web portal and CLI distribution on infrastructure the customer controls. `rdc server install` handles the whole job on a machine reachable over SSH: machine checks, Rediacc agent setup, DNS, TLS, key generation, licensing, startup and the owner account. A registered account is required (`rdc auth login`). The server then manages its own licenses within the plan's limits.
 
 Every value has a flag. On a terminal, a missing value is asked for. With `--yes`, nothing is asked and a missing value is refused. Each step is recorded, so a rerun skips what is done.
 
@@ -78,7 +78,7 @@ Status shows health, tier, certificate and image. `--machine` and `--repo` name 
 | Component | Command |
 |---|---|
 | CLI | `rdc update` |
-| renet on the machine | `rdc machine setup <machine>` |
+| The Rediacc agent on the machine | `rdc machine setup <machine>` |
 | Server image and template | `rdc server upgrade <domain>` |
 
 `rdc server upgrade` forks the repository as a rollback point, places the new image, reapplies the template when the built-in one is newer, and restarts. It accepts `--image`, `--image-file` and `--local-image` like the install.

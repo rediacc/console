@@ -1,6 +1,6 @@
 ---
 title: "Service networking"
-description: "How services get loopback IPs, how containers reach each other by name, and how restart policies behave."
+description: "How services get their own IP addresses, how containers reach each other by name, and how restart policies behave."
 category: Guides
 tags:
   - containers
@@ -12,11 +12,11 @@ language: en
 
 # Service networking
 
-Each repository gets its own subnet of 64 loopback addresses in the `127.x.x.x` range, and each service binds to a unique address in it. Services in different repositories can use the same ports without conflicts. For how services are exposed through the reverse proxy, see [Networking](/en/docs/networking).
+Each repository gets its own private address range, and each service gets its own address in it. Services in different repositories can use the same ports without conflicts, and cannot reach each other. For how services are exposed through the reverse proxy, see [Networking](/en/docs/networking).
 
 ## The service map
 
-`.rediacc.json` in the repository root maps each service name to a **slot**, and each slot is one address in the subnet:
+`.rediacc.json` in the repository root maps each service name to a **slot**, and each slot is one address in the repository's range:
 
 ```json
 {
@@ -30,19 +30,13 @@ Each repository gets its own subnet of 64 loopback addresses in the `127.x.x.x` 
 
 The file does not need to be written by hand. `rdc repo up` scans every directory that has a Rediaccfile for a compose file (`docker-compose.yml`, `docker-compose.yaml`, `compose.yml` or `compose.yaml`), adds new services to the next free slot and saves the result.
 
-A service's address is `slot + 2` within the repository's subnet. The first two addresses and the last are reserved, so one repository holds up to 61 services (slots 0 to 60). For network ID `2816`, the base is `127.0.11.0`:
-
-| Service | Slot | Address |
-|---|---|---|
-| api | 0 | `127.0.11.2` |
-| postgres | 1 | `127.0.11.3` |
-| redis | 2 | `127.0.11.4` |
+One repository holds up to 61 services (slots 0 to 60). A slot keeps its address for the life of the repository, so do not change slot assignments after deployment.
 
 Each address is exported to the Rediaccfile as `{SERVICE}_IP`, with the name in uppercase and hyphens turned into underscores: `listmonk-app` becomes `LISTMONK_APP_IP`.
 
 ## Use the services in compose
 
-`renet compose` sets host networking on every service. Do not add `network_mode: host` by hand. A service can bind `0.0.0.0` or `localhost` and still ends up on its own address. To connect to another service, use its **service name**, which resolves to the right address, forks included.
+`renet compose`, the command a Rediaccfile uses to start services, sets host networking on every service. Do not add `network_mode: host` by hand. A service can bind `0.0.0.0` or `localhost` and still ends up on its own address. To connect to another service, use its **service name**, which resolves to the right address, forks included.
 
 ```yaml
 services:
@@ -71,7 +65,7 @@ Forks get routes under the parent's subdomain, `{service}-fork-{tag}.{repo}.{mac
 
 ## Bridge networking is off
 
-A repository's Docker daemon has no bridge network. A plain `docker run <image>` in a repository shell starts, but the container has only a loopback interface, no DNS and no outbound access, because loopback isolation between repositories would otherwise be bypassed. Use `renet compose` for services. For ad-hoc debugging, pass `--network host`:
+A repository's Docker daemon has no bridge network. A plain `docker run <image>` in a repository shell starts, but the container has no DNS and no outbound access, because it would otherwise bypass the isolation between repositories. Use `renet compose` for services. For ad-hoc debugging, pass `--network host`:
 
 ```bash
 docker run --rm --network host -it ubuntu bash

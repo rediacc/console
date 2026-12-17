@@ -12,22 +12,22 @@ language: en
 
 # Networking
 
-Every repository runs in its own isolated Docker daemon with its own loopback IP range. A reverse proxy on the machine discovers running containers from their labels and routes internet traffic to them, including TLS and TCP/UDP forwarding. This page covers the model and a complete deployment. The details live on the child pages.
+Every repository runs in its own isolated Docker daemon with its own private address range. A reverse proxy on the machine discovers running containers from their labels and routes internet traffic to them, including TLS and TCP/UDP forwarding. This page covers the model and a complete deployment. The details live on the child pages.
 
-For how services get loopback IPs and the `.rediacc.json` slot system, see [Services](/en/docs/services-networking).
+For how services get their addresses and the `.rediacc.json` slot system, see [Services](/en/docs/services-networking).
 
 ## Network isolation
 
 Isolation is automatic and needs Linux kernel 6.1 or later.
 
-- Services bind to `0.0.0.0` or `127.0.0.1` as usual. The kernel rewrites the address to the service's assigned loopback IP.
-- A connection to a loopback IP outside the repository's own `/26` range is blocked, so a repository cannot reach another one. Forks are the one exception: their connections into the parent's range are redirected to the fork's own services (see [Limits](/en/docs/limits)).
+- Services bind to `0.0.0.0` or `127.0.0.1` as usual. Each one still ends up on its own assigned address.
+- A repository cannot reach the services of another repository. Forks are handled the same way: a connection a fork makes to its parent's addresses reaches the fork's own services, so a fork never touches the parent (see [Limits](/en/docs/limits)).
 
 ## How routing works
 
-Two components run on each machine. The route server discovers containers across all repository daemons and reads their labels. Traefik polls the route server every few seconds and applies the result: HTTP/HTTPS routing, TLS termination and TCP/UDP forwarding.
+A Traefik reverse proxy on each machine picks up running containers from all repositories within seconds, reads their labels and applies the result: HTTP/HTTPS routing, TLS termination and TCP/UDP forwarding.
 
-A container started with `renet compose` becomes routable without manual proxy configuration. Updating renet on a machine restarts the route server briefly. Traefik keeps serving its last known configuration meanwhile, so traffic is not interrupted and application containers are untouched.
+A container started with `renet compose` becomes routable without manual proxy configuration. Updating the Rediacc agent on a machine does not interrupt traffic: the proxy keeps serving its last known configuration and application containers are untouched.
 
 Two label tiers control routing:
 

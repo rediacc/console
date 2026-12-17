@@ -20,7 +20,7 @@ Rediacc is infrastructure tooling and is not a PCI-certified service. Its reposi
 |-------------|--------------------|
 | Req 1, network security controls | Each repository runs in its own Docker daemon and network, and containers of different repositories do not communicate. |
 | Req 2, secure configurations | Rediaccfile lifecycle hooks make configuration reproducible. Encryption credentials are operator-generated. |
-| Req 3, protect stored account data | LUKS2 encryption on every repository volume. |
+| Req 3, protect stored account data | Every repository is encrypted at rest with its own key. |
 | Req 4, protect data in transit | Remote operations run over SSH, and backups transfer encrypted volumes. |
 | Req 6, secure development | A fork gives a test environment without a connection to production. A fork still holds production data, so sanitize it or treat it as in scope. |
 | Req 7, restrict access | Access to one repository does not grant access to another. SSH key authentication. |

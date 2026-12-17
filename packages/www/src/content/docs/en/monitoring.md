@@ -19,7 +19,7 @@ The CLI reports the health of a machine, its repositories, containers and servic
 rdc machine health server-1
 ```
 
-The report covers system resources, containers, systemd services, disk health, repository mounts and usage, backups, licences, outdated renet processes, repository health and proxy certificates. Each finding has a code, a severity (`info`, `warning`, `error` or `critical`), a subject and a detail. Findings with a safe fix also carry a `fix`.
+The report covers system resources, containers, systemd services, disk health, repository mounts and usage, backups, licences, outdated Rediacc agent processes, repository health and proxy certificates. Each finding has a code, a severity (`info`, `warning`, `error` or `critical`), a subject and a detail. Findings with a safe fix also carry a `fix`.
 
 | Exit code | Meaning |
 |---|---|
@@ -69,7 +69,7 @@ A repository without a `health()` check prints **no check** and exits `0`; it is
 rdc doctor
 ```
 
-`rdc doctor` checks the CLI, Node.js, renet, Docker, the active config, the SSH key and local virtual machine support. Each check reports OK, Warning or Error, and the exit code is `0`, `1` or `2` accordingly. Run it first when anything fails.
+`rdc doctor` checks the CLI, Node.js, the Rediacc agent, Docker, the active config, the SSH key and local virtual machine support. Each check reports OK, Warning or Error, and the exit code is `0`, `1` or `2` accordingly. Run it first when anything fails.
 
 ## Service readiness during deploys
 

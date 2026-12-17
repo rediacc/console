@@ -22,7 +22,7 @@ Each config is one JSON file in `~/.config/rediacc/`. The default is `rediacc.js
   "credentials": { "ssh": { "privateKey": "...", "publicKey": "...", "knownHosts": "..." } },
   "resources": {
     "machines": { "prod-1": { "ip": "203.0.113.50", "user": "deploy", "port": 22 } },
-    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "...", "networkId": 2816 } }
+    "repositories": { "webapp": { "repositoryGuid": "...", "credential": "..." } }
   },
   "encryption": { "mode": "plaintext" }
 }
@@ -36,7 +36,7 @@ Each config is one JSON file in `~/.config/rediacc/`. The default is `rediacc.js
 | `defaults` | Non-sensitive defaults such as `machine`, `language` and `universalUser` |
 | `credentials` | The SSH key pair and known hosts, and the DNS API token |
 | `resources.machines` | SSH connection details per machine |
-| `resources.repositories` | Each repository's GUID, encryption credential and network ID |
+| `resources.repositories` | Each repository's GUID and encryption credential |
 | `resources.backupStrategies` | Schedule, mode, retention and destinations |
 | `infra` | Certificate and DNS settings |
 | `encryption.mode` | `plaintext` (default) or `master-password` |

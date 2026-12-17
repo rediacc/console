@@ -1,81 +1,79 @@
 ---
-title: "Your Fragmentation Looks Terrifying. I Benchmarked the Cost."
-description: "Our storage-health report flags repos at nearly 20,000 extents/GB. I benchmarked both extremes: read penalty zero. Why Rediacc has no defrag command."
+title: "A High Fragmentation Score Does Not Mean Slow Reads. We Measured It."
+description: "Busy repositories and their long-lived copies show a high fragmentation score in the storage report. On SSDs it cost no read speed in our test, and forks keep sharing disk space."
 author: Rediacc
 publishedDate: 2026-05-25
+updatedDate: 2026-12-17
 category: guide
 tags:
   - storage
-  - btrfs
   - performance
   - benchmarks
+  - monitoring
 featured: false
 language: en
+audience: "Teams that run databases and busy containers in Rediacc repositories and read the storage report"
+readerProblem: "The storage report flags heavily written repositories with a high fragmentation score, and the instinct is a cleanup that could slow things down or fill the disk."
+benefit: "Long-lived, heavily written repositories and their copies stay fast on SSDs, and disk use stays predictable because nothing rewrites shared data."
+proofSource:
+  - packages/www/src/content/blog/en/i-benchmarked-btrfs-fragmentation.mdx
+  - packages/www/src/content/docs/en/monitoring-storage.md
 ---
 
-> **TL;DR.** Rediacc's `rdc machine status --storage-health` reports a fragmentation figure per repository. On one production machine it flags GitLab at roughly 19,650 extents per gigabyte. The instinct is to defragment. I measured it instead.
->
-> - A repository fragmented **16x more** than its neighbor read at **149 MB/s** versus 143 MB/s sequentially, and was **faster** on random 4K reads (719 vs 957 microseconds).
-> - The device is flash. Fragmentation hurts spinning disks through seek time. On an SSD there is almost no mechanism left for it to hurt.
-> - Running `btrfs filesystem defragment` here would unshare about 250 GB of reflinked forks and snapshots into a pool with 4.4 GB free. That is the real risk, and the benchmark says there is no benefit to weigh against it.
+> **TL;DR.** Teams running databases in Rediacc see a high fragmentation score on their busiest repositories and wonder whether reads are slowing down and whether to clean it up. In our test on SSD storage, a repository with a 16 times higher score read just as fast (149 MB/s versus 143 MB/s) and answered small random reads faster (719 versus 957 microseconds), so the score needs no action and forks keep sharing their disk space.
 
-Honestly, the storage-health report is there to answer one question: where is my disk going. It shows each repository's size, how much data it shares with its forks, and a fragmentation figure. That last number looks frightening. On the machine I run, GitLab's repository image reports 268,771 extents across 14.6 GB. That is about 19,650 extents per gigabyte, and the tool labels it "high".
+## The problem
 
-The reflex that follows is automatic. High fragmentation, so defragment. I have written that reflex into shell scripts on spinning disks for fifteen years. Before I added a defrag button to Rediacc, I wanted to know what the number actually costs on the hardware we run. So I benchmarked it on the live machine.
+`rdc machine status --storage-health` shows each repository's size, how much of it is unique, and a fragmentation score. Databases and container workloads write in small random pieces all day, so their repositories show a high score, often labelled "high".
 
-## What the number actually counts
+The reflex from years of spinning disks is to defragment. On a machine full of copies, that reflex has a cost: a cleanup that rewrites data would give every fork and snapshot its own private copy of data they currently share. Disk use would jump, and on a nearly full machine the cleanup would fail partway.
 
-A Rediacc repository is a single LUKS image file living on a btrfs pool. The fragmentation figure comes from running `filefrag` on that image file. It counts the extents of the encrypted container, not the files your application reads inside it.
+The real question is whether the score costs anything at all.
 
-This matters because of how the data is stacked. From the bottom up: a physical SSD, then the host ext4 root filesystem, then a loop-backed pool file, then loop0, then the btrfs pool, then the LUKS image, then a device-mapper crypt device, then the inner ext4 your containers see. btrfs is copy-on-write. Every random write inside a repository writes a fresh extent in the image. Databases and container overlay layers write randomly all day, so the image accumulates extents by design.
+## What changes
 
-The files inside the volume are unfragmented. I checked: GitLab's gitaly binary is in 10 extents, a git pack file in 17. The 19,650-per-gigabyte figure describes the copy-on-write container. That is exactly what it should look like, and it tells you nothing about whether reads are slow.
+- **No read penalty on SSDs.** A high score does not slow application reads on flash storage, so busy, long-lived repositories stay fast over time.
+- **Disk use stays predictable.** Rediacc ships no defragment command, so nothing rewrites shared data and forks and snapshots keep sharing space.
+- **A better number to watch.** The Divergence column shows how much of a repository is unique to it, which is the disk a cleanup would actually free.
 
-## The benchmark
+The [storage monitoring guide](/en/docs/monitoring-storage) explains each column.
 
-I picked two repositories at opposite ends of the scale. One barely fragmented, one heavily. I read from each with direct IO, which skips the page cache and forces a real disk read.
+## What it looks like
 
-| Repository | Average extent | Extents per GB | Sequential read |
-|---|---|---|---|
-| GitLab | 54 KB | ~19,650 | **149 MB/s** |
-| Stack Overflow demo | 880 KB | ~1,190 | **143 MB/s** |
+```bash
+rdc machine status --storage-health
+```
 
-A 16x difference in fragmentation produced no throughput penalty. The heavily fragmented file was marginally faster. Then the pattern that actually worries people, small random reads, the shape of database traffic:
+Read the columns in this order:
 
-| Repository | Random 4K latency | IOPS |
+1. **Allocated** and **Unique**: what the repository occupies in the pool, and the part only it owns.
+2. **Divergence**: the share unique to this repository. A fresh fork sits near 0% because it shares almost everything with its parent. A repository written heavily since it was forked climbs toward 100%.
+3. **Frag**: informational. High under database and container workloads, and not a predictor of read speed on SSDs.
+
+For cleanup, the bytes live where divergence is high. Deleting a low-divergence repository frees almost nothing, because its data is shared.
+
+## Proof
+
+Measured on a live production machine. Two repositories at opposite ends of the scale, one with a 16 times higher fragmentation score than the other. Reads went straight to disk, bypassing the cache.
+
+| Measure | High score | Low score |
 |---|---|---|
-| GitLab (fragmented) | **719 us** | **1,390** |
-| Stack Overflow demo (less fragmented) | 957 us | 1,045 |
+| Sequential read | **149 MB/s** | 143 MB/s |
+| Random 4K read latency | **719 µs** | 957 µs |
+| Random 4K reads per second | **1,390** | 1,045 |
+| Background scan of the whole repository | 3.19 s | 0.74 s |
 
-Again the more fragmented file is faster. The small gap tracks file size and backend caching, not extent layout. On flash, a random read is one lookup and one read regardless of where the surrounding extents sit. There is no head to move.
+The more fragmented repository was not slower; the small differences follow file size and caching. The one measurable cost is a few seconds of background scan time, which affects jobs such as the storage report, not the application.
 
-The throughput is modest in absolute terms, around 145 MB/s and 1,000 IOPS, because the device is a virtualized disk on a shared host and the data path is deep. That ceiling is set by the virtualization and crypt layers, above and below btrfs. Defragmenting the image cannot lift it.
+The machine was an SSD-backed virtual server on a shared host, which sets the absolute ceiling of about 145 MB/s and 1,000 reads per second for both repositories.
 
-## The one thing fragmentation does cost
+## Limits
 
-Honesty requires the other side. Fragmentation has exactly one measurable cost here, and it is not read speed. It is the time to enumerate the extent map:
+- **Flash storage only.** The result holds for SSDs. On spinning disks, fragmentation costs seek time, and the score deserves more weight.
+- **One machine, two repositories.** Other hardware gives other absolute numbers. The comparison between high and low score is the finding.
+- **Background scans grow with the score.** Jobs that walk a whole repository, such as the storage scan, take seconds longer on the most fragmented ones.
+- **No manual cleanup.** A team that wants a lower score has no Rediacc command for it, by design.
 
-- `filefrag` on GitLab (268,771 extents): **3.19 s**
-- `filefrag` on the Stack Overflow demo (152,364 extents): **0.74 s**
+## Next step
 
-Operations that walk every extent pay this. That includes the storage-health scan itself, backup synchronization, and delta tooling. It is seconds, it scales roughly with extent count, and it touches background jobs rather than your application. If extent-walk time ever becomes a real bottleneck, that is a narrow problem with narrow fixes. It is not a reason to rewrite live data.
-
-## Why Rediacc ships no defragment command
-
-`btrfs filesystem defragment` has not preserved reflinks since around kernel 3.9. The manual page says so plainly: defragmenting breaks up the reflinks of copy-on-write data and can cause a considerable increase in space usage. Rewriting a file contiguously copies every shared extent into a private one.
-
-On this machine almost everything is shared. Forks share their parent's data through reflinks, and the backup timer adds read-only snapshots that share too. The pool is 99% full with 4.4 GB free. GitLab is 97% shared, so defragmenting it would try to copy up roughly 14 GB into 4.4 GB and fail partway. The Stack Overflow demo is 137 GB with 26 MB of unique data, so defragmenting it would attempt to materialize 137 GB that does not physically exist. Across all repositories about 250 GB is reflinked. A defrag pass is a space bomb, not a tune-up.
-
-Even where it fit, it would not last. These images re-fragment within minutes under the same random-write workload. You would unshare your forks, briefly, for a read speed the benchmark says you already have.
-
-## What to read instead of fragmentation
-
-The column worth your attention in the same report is divergence. It is the percentage of a repository's image that is unique to it rather than shared with forks and snapshots. A fresh fork sits near 0%, because it shares almost everything. A repository that has been written heavily since it was forked climbs toward 100%.
-
-Divergence answers the question fragmentation cannot: how much real, reclaimable disk does this repo cost. On a tight pool, a low-divergence repo is a bad cleanup target. Its bytes are shared, so deleting it frees almost nothing. The bytes live where divergence is high.
-
-## The takeaway
-
-The fragmentation number is real, and on a copy-on-write image under random writes it will always look high. On flash it is informational. I measured a 16x spread and found no read penalty, a faster random profile on the more fragmented file, and a single small cost in background scan time. The tool that would "fix" the number would instead unshare a quarter of a terabyte of forks into a pool that has no room for them.
-
-So Rediacc reports fragmentation and explains it. It offers no button to act on it. The honest answer was to benchmark the assumption, not automate the reflex.
+Run `rdc machine status --storage-health` on a machine and read Divergence first, with the [storage monitoring guide](/en/docs/monitoring-storage) open.

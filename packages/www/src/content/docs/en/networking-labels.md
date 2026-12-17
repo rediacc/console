@@ -21,8 +21,8 @@ Docker labels in `docker-compose.yml` tell the proxy how to route to a container
 | Label | Meaning |
 |---|---|
 | `rediacc.service_name` | Service identity |
-| `rediacc.service_ip` | Assigned loopback IP |
-| `rediacc.network_id` | Repository's daemon ID |
+| `rediacc.service_ip` | Assigned service address |
+| `rediacc.network_id` | Identifier of the repository's environment |
 | `rediacc.repo_name` | Repository name |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Ports the service listens on |
 
@@ -42,7 +42,7 @@ With a machine name configured, the service gets two routes: `cloud.example.com`
 
 ## Traefik labels
 
-`traefik.enable=true` tells the route server to use the container's own rules instead of an automatic route. The syntax is standard [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/).
+`traefik.enable=true` tells the proxy to use the container's own rules instead of an automatic route. The syntax is standard [Traefik v3](https://doc.traefik.io/traefik/routing/providers/docker/).
 
 | Label | Purpose |
 |---|---|

@@ -1,6 +1,6 @@
 ---
 title: "Scheduled Backups"
-description: "Define named backup strategies, bind them to machines, deploy them as systemd timers and run, inspect or cancel backups."
+description: "Define named backup strategies, bind them to machines, deploy them as schedules on the machine and run, inspect or cancel backups."
 category: "Guides"
 tags:
   - backup
@@ -12,7 +12,7 @@ language: en
 
 # Scheduled Backups
 
-A strategy is a named schedule with a backup mode, an optional bandwidth limit, repository filters and a retention policy. Strategies are bound to machines, and a deploy turns the bound ones into systemd timers on the machine.
+A strategy is a named schedule with a backup mode, an optional bandwidth limit, repository filters and a retention policy. Strategies are bound to machines, and a deploy turns the bound ones into scheduled timers on the machine.
 
 A common setup is an hourly hot strategy for every repository plus a weekly cold one for repositories that need [application-consistent snapshots](/en/docs/backup-restore-cold). Shared cells are stored once.
 
@@ -46,7 +46,7 @@ A strategy bound to no machine is never deployed. Binding changes only the local
 2. Preview: `rdc backup schedule -m server-1 --dry-run`. It lists each strategy as `created`, `updated`, `unchanged` or `removed`.
 3. Deploy: `rdc backup schedule -m server-1`. Re-run after every strategy or binding change.
 
-The deploy only touches units whose content changed, so a repeat does nothing. If a backup is running for a strategy about to change, the deploy stops with a hint to cancel it or pass `--force`, which applies the change on the next tick without killing the run. `--reset-failed` clears systemd's failed state after a successful deploy, and is off by default so earlier failures stay visible to alerting.
+The deploy only touches schedules whose content changed, so a repeat does nothing. If a backup is running for a strategy about to change, the deploy stops with a hint to cancel it or pass `--force`, which applies the change on the next tick without killing the run. `--reset-failed` clears the machine's record of earlier failed runs after a successful deploy, and is off by default so earlier failures stay visible to alerting.
 
 ## Run, inspect and cancel
 

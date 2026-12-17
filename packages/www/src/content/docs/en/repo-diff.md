@@ -1,6 +1,6 @@
 ---
 title: "rdc repo diff"
-description: "Show a git-style, file-level diff between two copy-on-write forked repositories without mounting or walking both trees by hand."
+description: "Show a git-style, file-level diff between two forked repositories without mounting or walking both trees by hand."
 category: Reference
 tags:
   - forking
@@ -12,7 +12,7 @@ language: en
 
 # rdc repo diff
 
-`rdc repo diff` lists the files that changed between two related repositories: a fork and its parent, or any two repositories that share a copy-on-write ancestor. The command is read-only. It runs on the machine, and its cost follows the number of changed blocks rather than the repository size, so a 1 GB and a 100 GB repository with the same edits take the same time.
+`rdc repo diff` lists the files that changed between two related repositories: a fork and its parent, or any two repositories forked from a common ancestor. The command is read-only. It runs on the machine, and its cost follows the amount of changed data rather than the repository size, so a 1 GB and a 100 GB repository with the same edits take the same time.
 
 ## When to use it
 
@@ -20,7 +20,7 @@ language: en
 - After a restore, confirm that the expected file set came back and nothing else drifted.
 - Inspect the accumulated divergence of a long-lived fork.
 
-Both sides must share a copy-on-write ancestor, so unrelated repositories cannot be compared.
+Both sides must share a fork ancestor, so unrelated repositories cannot be compared.
 
 ## Run a diff
 

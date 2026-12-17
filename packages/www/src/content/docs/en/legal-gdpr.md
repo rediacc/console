@@ -17,7 +17,7 @@ Rediacc is self-hosted, so repository data stays on the customer's machines and 
 
 | Article | Requirement | Rediacc capability |
 |---------|-------------|--------------------|
-| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principles | Minimization, integrity, confidentiality | Forks are made on the same machine without network transfer. Repositories are LUKS2-encrypted at rest. |
+| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principles | Minimization, integrity, confidentiality | Forks are made on the same machine without network transfer. Each repository is encrypted at rest with its own key. |
 | [Art. 17](https://gdpr-info.eu/art-17-gdpr/), erasure | Delete personal data on request | `rdc repo delete` removes a repository and its data from the machine. See Erasure below for backups. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), by design | Privacy by default | Encryption is always on. Repositories are isolated from each other. The config store is encrypted on the client. |
 | [Art. 28](https://gdpr-info.eu/art-28-gdpr/), processor | Third-party processing | Repository data is not sent to Rediacc. Fork, clone and backup operations run on the customer's machines and chosen destinations. |

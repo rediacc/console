@@ -17,7 +17,7 @@ Rediacc does not hold a SOC 2 report for the self-hosted tooling and cannot make
 
 | Criteria | Rediacc capability |
 |----------|--------------------|
-| Security (CC6) | LUKS2 encryption at rest, SSH key access to machines, one Docker daemon and network per repository. Credentials stay in the operator's local config. |
+| Security (CC6) | Per-repository encryption at rest, SSH key access to machines, one Docker daemon and network per repository. Credentials stay in the operator's local config. |
 | Availability (A1) | Encrypted backups with `rdc repo push` and `rdc repo pull`, and forks for rollback. See [Backup Destinations](/en/docs/backup-destinations). |
 | Processing integrity (PI1) | Rediaccfile `up` and `down` hooks make deployments repeatable. `rdc repo admin validate` checks repository integrity. |
 | Confidentiality (C1) | Per-repository encryption and isolation. The config store is encrypted on the client, and the server holds only ciphertext. |

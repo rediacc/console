@@ -25,10 +25,10 @@ For each selected repository:
 1. Stop its containers through the Rediaccfile `down()` hook.
 2. Flush the repository to disk.
 3. Confirm the containers stopped.
-4. Take a copy-on-write reflink of the image.
+4. Take an instant point-in-time copy of the repository.
 5. Start the containers again.
 
-The upload begins only after every repository is back up. The outage is the stop and start, and it does not grow with repository size, because a reflink is metadata only. A repository with no running containers is snapshotted with no outage.
+The upload begins only after every repository is back up. The outage is the stop and start, and it does not grow with repository size, because the copy takes the same moment whatever the size. A repository with no running containers is snapshotted with no outage.
 
 Typical stop and start per repository: 5-15 s for a small one, 20-45 s for a web app with cache, 60-120 s for a database with queues and mail. Repositories restart concurrently, so the run's wall-clock time depends on the host.
 

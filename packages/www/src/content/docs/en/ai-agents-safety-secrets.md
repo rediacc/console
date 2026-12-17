@@ -55,7 +55,7 @@ The chat states the limit itself: known secrets are hidden from the AI, and that
 
 ## What Rediacc does not isolate
 
-A fork is a copy-on-write clone of the parent's disk. Code, data and `.env` files are identical in the fork. A long-lived credential for a third-party service (a payment key, a cloud access key) inside the repository is therefore readable by an agent working in the fork, and the third-party service cannot tell the fork from production.
+A fork starts as an exact copy of the parent repository. Code, data and `.env` files are identical in the fork. A long-lived credential for a third-party service (a payment key, a cloud access key) inside the repository is therefore readable by an agent working in the fork, and the third-party service cannot tell the fork from production.
 
 | Boundary | Owner |
 |---|---|

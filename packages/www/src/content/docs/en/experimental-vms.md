@@ -91,5 +91,5 @@ Add `--debug` to any command for verbose output.
 ## Related
 
 - [Requirements](/en/docs/requirements)
-- [rdc vs renet](/en/docs/rdc-vs-renet)
+- [The CLI and the server agent](/en/docs/rdc-vs-renet)
 - [Kubernetes clusters](/en/docs/kubernetes-clusters)

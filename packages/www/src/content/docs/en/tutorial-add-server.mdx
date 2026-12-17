@@ -1,6 +1,6 @@
 ---
 title: "Adding Your First Server"
-description: "Register your first server with rdc, provision it, and understand the rdc + renet architecture."
+description: "Register your first server with rdc, provision it, and understand how rdc works with the Rediacc agent on the server."
 category: "Tutorials"
 tags:
   - getting-started
@@ -16,16 +16,16 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Adding Your First Server
 
-Two tools: `rdc` on your laptop, `renet` on the server. That is the whole Rediacc architecture. So here is how they connect before you add a server.
+Two tools: `rdc` on your laptop, the Rediacc agent on the server. That is the whole Rediacc architecture. So here is how they connect before you add a server.
 
 ## Why two tools?
 
-![rdc on laptop, renet on server, SSH between](/img/tutorials/tutorial-add-server/slide-1.svg)
+![rdc on laptop, the Rediacc agent on server, SSH between](/img/tutorials/tutorial-add-server/slide-1.svg)
 
 - **`rdc`** is the CLI on your laptop. You type commands here.
-- **`renet`** is the orchestrator on the server. It manages encryption, Docker, and isolation.
+- **The Rediacc agent** runs on the server. It handles encryption, Docker, and isolation.
 
-When you run a command locally, `rdc` connects over SSH and executes `renet` on the server. You never SSH into your servers manually. `rdc` does it for you.
+When you run a command locally, `rdc` connects over SSH and runs the matching operation on the server. You never SSH into your servers manually. `rdc` does it for you.
 
 ## Step 1: Register the server
 

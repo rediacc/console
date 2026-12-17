@@ -12,7 +12,7 @@ language: en
 
 # Datastores
 
-A datastore is the storage pool on a machine that holds repository images. `rdc machine setup` creates a local datastore by default: a file-backed BTRFS filesystem on the server's own disk. That backend suits nearly every single-machine deployment and needs nothing beyond the server.
+A datastore is the storage pool on a machine that holds its encrypted repositories. `rdc machine setup` creates a local datastore by default, on the server's own disk. That backend suits nearly every single-machine deployment and needs nothing beyond the server.
 
 ## Size the datastore
 
@@ -36,7 +36,7 @@ Repository volumes inside the datastore are grown separately with `rdc repo expa
 
 ## Use Ceph for shared storage
 
-For shared or scale-out storage, create the datastore on an external Ceph cluster instead. The datastore lives on an RBD image with BTRFS on top, and forks use RBD copy-on-write clones instead of BTRFS reflinks.
+For shared or scale-out storage, create the datastore on an external Ceph cluster instead. The datastore lives on a Ceph block image (RBD), can move between machines, and forks on it are just as fast as on a local datastore.
 
 ```bash
 rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image datastore-server1 --size 100G
@@ -44,7 +44,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image da
 
 | Option | Description |
 |--------|-------------|
-| `--backend <type>` | `local` (file-backed, stays on the machine) or `rbd` (Ceph, movable between machines) |
+| `--backend <type>` | `local` (on the machine's own disk, stays on the machine) or `rbd` (Ceph, movable between machines) |
 | `--pool <name>` | Ceph pool, `rbd` by default |
 | `--image <name>` | RBD image name, the datastore name by default |
 | `--cluster <name>` | Bind the datastore to a Kubernetes cluster; it then holds Kubernetes repositories only |

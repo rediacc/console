@@ -102,6 +102,6 @@ The editor server is installed on the machine once and runs inside the sandbox, 
 ## Related
 
 - [Repositories](/en/docs/repositories)
-- [rdc vs renet](/en/docs/rdc-vs-renet)
+- [The CLI and the server agent](/en/docs/rdc-vs-renet)
 - [Cheat Sheet](/en/docs/rdc-cheat-sheet)
 - [Troubleshooting](/en/docs/troubleshooting)

@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: How Rediacc works - the rdc and renet split, isolated Docker daemons per repository, and where state lives
+description: What Rediacc gives each repository - the CLI and the server agent, an isolated Docker daemon and encryption per repository, and where configuration lives
 category: Concepts
 tags:
   - repositories
@@ -12,28 +12,28 @@ language: en
 
 # Architecture
 
-Rediacc is two tools that talk over SSH: `rdc` on the operator's workstation and `renet` on each server. This page covers how they divide the work, how repositories are isolated and where configuration lives.
+Rediacc has two parts that talk over SSH: the `rdc` CLI on the operator's workstation and the Rediacc agent on each server. This page covers how they divide the work, what isolation each repository gets and where configuration lives.
 
 ## Full stack
 
-Traffic flows from the internet through a reverse proxy into isolated Docker daemons, each backed by encrypted storage.
+Traffic flows from the internet through a reverse proxy into the repositories on a server. Each repository is its own isolated unit:
 
-![Full Stack Architecture](/img/arch-full-stack.svg)
+- **Its own Docker daemon.** Containers, images, networks and volumes belong to one repository.
+- **Its own private network range.** Each service gets its own address, and containers of different repositories cannot reach each other.
+- **Its own encryption key.** The repository is encrypted at rest, and the key stays with the customer.
 
-Each repository gets its own Docker daemon, loopback IP subnet (a /26, 64 addresses) and LUKS-encrypted BTRFS volume. A route server discovers running containers across all daemons and feeds routing to Traefik.
+The reverse proxy (Traefik) discovers running containers across all repositories and routes public traffic to them, with no manual proxy configuration. See [Networking](/en/docs/networking).
 
 ## Two tools
 
-![Two-Tool Architecture](/img/arch-two-tool.svg)
+- **rdc** runs on macOS, Linux or Windows. It reads the local config, connects to servers over SSH and drives the Rediacc agent.
+- **The Rediacc agent** runs on the server with root privileges. It manages encrypted repositories, their Docker daemons, service orchestration and the reverse proxy. `rdc` installs it and keeps it up to date.
 
-- **rdc** runs on macOS, Linux or Windows. It reads the local config, connects to servers over SSH and invokes renet.
-- **renet** runs on the server with root privileges. It manages encrypted disk images, Docker daemons, service orchestration and the reverse proxy.
-
-Every `rdc` command becomes an SSH call that runs renet on the server, so there is no need to SSH in manually. For a rule of thumb on which tool to use, see [rdc vs renet](/en/docs/rdc-vs-renet). For a local test cluster, see [Experimental VMs](/en/docs/experimental-vms).
+Every `rdc` command does its work over SSH, so there is no need to SSH in manually. For a rule of thumb on the two parts, see [The CLI and the server agent](/en/docs/rdc-vs-renet). For a local test cluster, see [Experimental VMs](/en/docs/experimental-vms).
 
 ## The rediacc user
 
-`rdc machine setup` creates a system user `rediacc` (UID 7111, shell `/sbin/nologin`) that owns repository files and runs Rediaccfile functions. Nobody logs in as it. `rdc` connects as the configured SSH user (for example `deploy`), and renet runs repository work as `rediacc` through `sudo`.
+`rdc machine setup` creates a system user `rediacc` that owns repository files and runs Rediaccfile functions. Nobody logs in as it. `rdc` connects as the configured SSH user (for example `deploy`), and repository work runs as `rediacc`.
 
 1. The SSH user needs `sudo` privileges.
 2. All repository data is owned by `rediacc`, whichever SSH user manages it.
@@ -41,19 +41,15 @@ Every `rdc` command becomes an SSH call that runs renet on the server, so there 
 
 ## Docker isolation
 
-When a repository mounts, renet starts a dedicated Docker daemon for it, with its own socket named by the repository's network ID:
-
-```
-/var/run/rediacc/net-2816/docker-2816.sock
-```
+When a repository starts, it gets a dedicated Docker daemon:
 
 - Containers of different repositories cannot see each other.
 - Each repository has its own image cache, networks and volumes.
 - The host's own Docker daemon, if any, stays separate.
 
-Rediaccfile functions get `DOCKER_HOST` set to the right socket automatically. The daemon's data lives inside the repository's encrypted mount, so it is isolated from the host and from other repositories.
+Rediaccfile functions and repository shells reach the right daemon automatically, with `DOCKER_HOST` already set. The daemon's data lives inside the encrypted repository, so it is isolated from the host and from other repositories.
 
-An AI agent that enters a repository with `rdc term connect <repo>` gets the same isolation: an unprivileged `rediacc` session in its own mount namespace, scoped to that one daemon. The fork-first workflow adds a per-task copy-on-write fork, so the agent never touches a grand (production) repository. See [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety).
+An AI agent that enters a repository with `rdc term connect <repo>` gets the same isolation: an unprivileged `rediacc` session confined to that repository and its one daemon. The fork-first workflow gives each task its own fork, so the agent never touches a grand (production) repository. See [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety).
 
 ## Configuration structure
 
@@ -61,11 +57,11 @@ All CLI state is one JSON file under `~/.config/rediacc/`, such as `rediacc.json
 
 ## More detail
 
-- [Storage and encryption](/en/docs/architecture-storage), LUKS repositories, storage backends and Kubernetes repositories
+- [Storage and encryption](/en/docs/architecture-storage), encrypted repositories, storage backends and Kubernetes repositories
 - [Configuration structure](/en/docs/architecture-config), the config file and how to edit it
 
 ## Related
 
-- [rdc vs renet](/en/docs/rdc-vs-renet)
+- [The CLI and the server agent](/en/docs/rdc-vs-renet)
 - [Server Reference](/en/docs/server-reference)
 - [Security Model](/en/docs/security-model)

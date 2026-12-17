@@ -24,9 +24,9 @@ Remote machines must run one of the CI-tested systems below and a kernel of **6.
 | openSUSE Leap | 16.0 | 6.4+ |
 | Oracle Linux | 10 (UEK) | UEK 7+ |
 
-Kernel 6.1 brings BTRFS improvements that matter for large datastores, and it is required for the network isolation that separates repositories. Rocky Linux 10 and RHEL 10 are not supported, because their stock kernel ships without the `btrfs` module. Oracle Linux 10 works because its Unbreakable Enterprise Kernel keeps it.
+Kernel 6.1 brings storage improvements that matter for large datastores, and it is required for the network isolation that separates repositories. Rocky Linux 10 and RHEL 10 are not supported, because their stock kernel ships without a storage module Rediacc needs. Oracle Linux 10 works because its Unbreakable Enterprise Kernel includes it.
 
-All five systems provide BTRFS, cgroups v2 and eBPF cgroup hooks. Landlock is required: Rediacc refuses repository-key shells and transfers when the sandbox check does not report it available. Four systems enable Landlock by default. Oracle Linux 10 needs it added to the boot `lsm=` list. See [Requirements](/en/docs/requirements).
+All five systems provide the kernel features Rediacc needs, including cgroups v2. Landlock is required: Rediacc refuses repository-key shells and transfers when the sandbox check does not report it available. Four systems enable Landlock by default. Oracle Linux 10 needs it added to the boot `lsm=` list. See [Requirements](/en/docs/requirements).
 
 ## Checkpoint and restore limits
 

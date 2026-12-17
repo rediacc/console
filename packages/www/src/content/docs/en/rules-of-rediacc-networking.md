@@ -1,6 +1,6 @@
 ---
 title: "Networking Rules"
-description: "Loopback addresses, service names, routes, port forwarding and storage inside a Rediacc repository."
+description: "Service addresses, service names, routes, port forwarding and storage inside a Rediacc repository."
 category: "Guides"
 tags:
   - containers
@@ -12,15 +12,15 @@ language: en
 
 # Networking Rules
 
-Each repository has its own Docker daemon and its own block of loopback addresses, and each service gets one address from it. These rules describe how services find each other, how traffic reaches them from outside, and where their data lives.
+Each repository has its own Docker daemon and its own private address range, and each service gets one address from it. These rules describe how services find each other, how traffic reaches them from outside, and where their data lives.
 
 ## Addresses and isolation
 
-- **One address per service.** Services bind to `0.0.0.0` or `localhost`, and the kernel redirects the bind to the service's own address. Binding to `${SERVICE_IP}` still works but is not required.
+- **One address per service.** Services bind to `0.0.0.0` or `localhost`, and each one still ends up on its own address. Binding to `${SERVICE_IP}` still works but is not required.
 - **Health checks** may use `localhost` or `${SERVICE_IP}`.
 - **Port conflicts between repositories cannot occur.**
-- **Repositories cannot reach each other.** The kernel blocks connections to addresses outside the repository's own range. The one exception is a fork, whose connections into its parent's range are redirected to the fork's own services, so it reads its own copy of the data and never the parent's.
-- **Plain `docker run` has no network.** The repository daemon disables bridge networking, so a container started by hand has only loopback. Use `renet compose`, or pass `--network host` to a one-off container.
+- **Repositories cannot reach each other.** Connections to addresses outside the repository's own range are blocked. A fork is handled too: its connections to its parent's addresses reach the fork's own services, so it reads its own copy of the data and never the parent's.
+- **Plain `docker run` has no network.** The repository daemon disables bridge networking, so a container started by hand has no network access. Use `renet compose`, or pass `--network host` to a one-off container.
 
 ## Service names
 

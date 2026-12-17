@@ -48,7 +48,7 @@ rdc machine infra show server-1
 rdc machine infra push server-1
 ```
 
-The push deploys the matching renet binary, configures the reverse proxy and its services, and creates Cloudflare DNS records for the machine (`server-1.example.com` and `*.server-1.example.com`) when a DNS token is set. Missing records are created, changed addresses are updated and correct records are left alone. Without a token, DNS is skipped with a warning.
+The push deploys the matching Rediacc agent, configures the reverse proxy and its services, and creates Cloudflare DNS records for the machine (`server-1.example.com` and `*.server-1.example.com`) when a DNS token is set. Missing records are created, changed addresses are updated and correct records are left alone. Without a token, DNS is skipped with a warning.
 
 Per-repository wildcard records are created by `rdc repo up`.
 

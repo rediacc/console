@@ -27,7 +27,7 @@ The first screen asks which Rediacc server the account lives on. Rediacc cloud o
 
 ## Phone Unlock
 
-Unlocking the config uses a passkey on the phone. The app calls the platform passkey service with the PRF extension, so the key derives on the device and the server never sees it. On a custom server, iOS signs in through the system web authentication sheet on the server's own pages.
+Unlocking the config uses a passkey on the phone. The key is unlocked on the phone, and the server never sees it. On a custom server, iOS signs in through the system web authentication sheet on the server's own pages.
 
 ## Unsigned Builds
 

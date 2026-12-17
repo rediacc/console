@@ -30,9 +30,9 @@ These pages describe how the architecture supports a requirement. None of them i
 
 Every framework page maps back to the same capabilities.
 
-- **Encryption at rest.** Every repository is a LUKS2-encrypted volume. Repository credentials are kept in the operator's local config.
+- **Encryption at rest.** Every repository is encrypted at rest with its own key. Repository credentials are kept in the operator's local config.
 - **Isolation.** Each repository runs in its own Docker daemon with its own network, so containers of different repositories do not communicate.
-- **Local forks.** `rdc repo fork` makes a copy-on-write copy on the same machine, with no network transfer.
+- **Local forks.** `rdc repo fork` makes a copy on the same machine in seconds, with no network transfer.
 - **Encrypted backup.** `rdc repo push` and `rdc repo pull` move encrypted volumes over SSH. See [Backup Destinations](/en/docs/backup-destinations).
 - **Audit log.** Authentication, API tokens, config store operations, licensing and CLI machine operations are recorded. Org admins read them on the portal activity page; an export is provided on request through support.
 - **Optional config store.** Configs are encrypted on the client before upload, and the server holds only ciphertext. See [Config Storage](/en/docs/config-storage).

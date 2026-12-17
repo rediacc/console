@@ -38,13 +38,13 @@ Later syncs that must match the local directory exactly add `--mirror`, which de
 
 ## 3. Fix file ownership
 
-Uploaded files carry the local user's UID. Repositories use one universal owner, UID 7111, so VS Code, terminals and tools all have the same access.
+Uploaded files carry the local user's ownership. Repository files have one common owner, so VS Code, terminals and tools all have the same access. This command applies it:
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-When Docker containers exist, the command detects their writable data directories and skips them, because services such as MariaDB (UID 999) or Nextcloud (UID 33) own their files.
+When Docker containers exist, the command detects their writable data directories and skips them, because services such as MariaDB or Nextcloud own their files under their own users.
 
 - Run it after the upload.
 - Run it again after the first `repo up` when data directories should be excluded. Before containers have run, nothing is excluded, and containers recreate their data on first start.
@@ -66,7 +66,7 @@ down() {
 }
 ```
 
-Use `renet compose --`, never `docker compose` or `sudo docker`. The wrapper adds the host networking, loopback addresses and service discovery that repositories rely on, and a bare `docker compose` is rejected during validation. `sudo` also drops `DOCKER_HOST`, which sends containers to the system daemon. Lifecycle details are in [Services](/en/docs/services).
+Use `renet compose --`, never `docker compose` or `sudo docker`. The wrapper adds the host networking, per-service addresses and service discovery that repositories rely on, and a bare `docker compose` is rejected during validation. `sudo` also drops `DOCKER_HOST`, which sends containers to the system daemon. Lifecycle details are in [Services](/en/docs/services).
 
 ## 5. Adapt the compose file
 

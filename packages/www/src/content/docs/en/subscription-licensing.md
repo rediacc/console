@@ -11,7 +11,7 @@ language: en
 
 # Subscription & Licensing
 
-Licensing decides how many machines a subscription covers and whether a repository may be created, resized or backed up. Three parts cooperate. The account server signs licenses and tracks usage. `rdc` on the workstation requests licenses and installs them on machines over SSH. The Renet Agent on each machine validates the installed license locally, without calling the account server.
+Licensing decides how many machines a subscription covers and whether a repository may be created, resized or backed up. Three parts cooperate. The account server signs licenses and tracks usage. `rdc` on the workstation requests licenses and installs them on machines over SSH. The Rediacc agent on each machine validates the installed license locally, without calling the account server.
 
 ## Two kinds of limit
 
@@ -50,7 +50,7 @@ A first licensed operation that finds no license starts an authorization handoff
 printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
-Setting `REDIACC_TOKEN` and `REDIACC_ACCOUNT_SERVER` in the environment works as well. Scope the token to the operations the automation needs. See [rdc vs renet](/en/docs/rdc-vs-renet) for the workstation and server split.
+Setting `REDIACC_TOKEN` and `REDIACC_ACCOUNT_SERVER` in the environment works as well. Scope the token to the operations the automation needs. See [The CLI and the server agent](/en/docs/rdc-vs-renet) for the workstation and server split.
 
 ## Trial and the Free plan fallback
 

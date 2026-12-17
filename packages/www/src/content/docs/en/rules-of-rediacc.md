@@ -23,9 +23,9 @@ Every repository runs in an isolated environment with its own Docker daemon, an 
 | Variable | Description |
 |----------|-------------|
 | `REDIACC_WORKING_DIR` | Root of the mounted repository |
-| `REDIACC_NETWORK_ID` | Network isolation identifier |
+| `REDIACC_NETWORK_ID` | Identifier of the repository's isolated environment |
 | `REDIACC_REPOSITORY` | Repository GUID |
-| `{SVCNAME}_IP` | Loopback address of a service, with the service name in uppercase |
+| `{SVCNAME}_IP` | Address of a service, with the service name in uppercase |
 
 Minimal example:
 
@@ -43,14 +43,14 @@ down() {
 
 ## Compose
 
-- **Use `renet compose`, never `docker compose`.** It applies network isolation, host networking, loopback addresses and service labels.
+- **Use `renet compose`, never `docker compose`.** It applies network isolation, host networking, per-service addresses and service labels.
 - **Do not set `network_mode`.** Host networking is forced on every service.
 - **Do not set `rediacc.*` labels** other than the port labels below. The rest are injected.
 - **`ports:` mappings are ignored.** Add `rediacc.service_port` for an HTTP route (a service without it gets none), and `rediacc.tcp_ports` or `rediacc.udp_ports` to forward other ports.
 - **Restart policies are safe.** They are managed automatically, and stopped containers are recovered.
 - **Dangerous settings are rejected.** `privileged: true`, `pid: host`, `ipc: host` and host bind mounts to system paths fail, in compose and on the Docker API.
 
-Inside every container, `SERVICE_IP` holds its own loopback address and `REDIACC_NETWORK_ID` the isolation ID.
+Inside every container, `SERVICE_IP` holds its own address and `REDIACC_NETWORK_ID` the identifier of the repository's environment.
 
 ## Deployment
 
@@ -58,7 +58,7 @@ Inside every container, `SERVICE_IP` holds its own loopback address and `REDIACC
 |---------|--------|
 | `rdc repo up` | Mounts the volume when needed, then runs `up()` |
 | `rdc repo down` | Runs `down()` and stops the Docker daemon; `--unmount` also locks the volume |
-| `rdc repo fork` | Creates a copy-on-write clone with a new GUID and network ID, in constant time for any size |
+| `rdc repo fork` | Creates an isolated copy with its own GUID and environment, ready in seconds for any size because it shares unchanged data with the original |
 | `rdc repo promote <fork>` | Replaces the original's data with the fork's, keeping its identity; the old data stays as a backup fork, and `promote` on it reverts |
 
 After a deploy, `repo up` and `repo fork --up` print the URL pattern for every service labelled with `rediacc.service_port`. Routes become active a few seconds later. A "Proxy is not running" warning in development environments is informational.

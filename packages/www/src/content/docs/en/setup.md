@@ -22,7 +22,7 @@ A config is a named file that holds SSH settings, machines and repository mappin
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-`--renet-path <path>` overrides where the renet binary lives on remote machines. To switch the key later, run `rdc config ssh set --key <path>`.
+`--renet-path <path>` overrides where the Rediacc agent lives on remote machines. To switch the key later, run `rdc config ssh set --key <path>`.
 
 ## Add a machine
 
@@ -44,7 +44,7 @@ The command fetches the server's SSH host keys. After a server is reinstalled, r
 rdc machine setup server-1
 ```
 
-The command installs the matching renet binary, Docker, containerd and cryptsetup, creates the `rediacc` system user, and prepares the datastore that holds encrypted repositories. It is safe to run again.
+The command installs the matching Rediacc agent, Docker, containerd and the disk encryption tools, creates the `rediacc` system user, and prepares the datastore that holds encrypted repositories. It is safe to run again.
 
 | Option | Description |
 |--------|-------------|

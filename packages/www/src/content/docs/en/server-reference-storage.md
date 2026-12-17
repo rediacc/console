@@ -1,6 +1,6 @@
 ---
 title: "Server Reference: Storage"
-description: "Datastore backends on a server: local BTRFS or Ceph RBD, how forks work on each, and renet kube for cluster nodes."
+description: "Datastore backends on a server: local disk or Ceph, what forks cost on each, and the deploy command for cluster nodes."
 category: "Concepts"
 tags:
   - operations
@@ -12,30 +12,32 @@ language: en
 
 # Server Reference: Storage
 
-A datastore holds a machine's repositories. It is either local, a BTRFS filesystem on the machine's disk and the default, or backed by an external Ceph cluster through an RBD image. The backend is chosen when the datastore is initialized. Repository commands behave the same on both. For the commands overview, see [Server Reference: commands](/en/docs/server-reference-commands).
+A datastore holds a machine's repositories. It is either local, on the machine's own disk and the default, or backed by an external Ceph cluster. The backend is chosen when the datastore is created. Repository commands behave the same on both. For the commands overview, see [Server Reference: commands](/en/docs/server-reference-commands).
 
 ## Initialize a datastore
 
 ```bash
 # Local backend (default)
-renet datastore init --size 50G
+rdc datastore create ds-server-1 -m server-1 --size 50G
 
-# Ceph backend: BTRFS on an RBD image from an external Ceph cluster
-renet datastore init --backend ceph --pool rbd --image {name} --cluster ceph
+# Ceph backend: the datastore lives on an image in an external Ceph cluster
+rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image {name} --size 50G
 ```
+
+Options and the move and retire commands are in [Machine Setup: datastore](/en/docs/setup-datastore).
 
 ## How forks differ
 
-- **Local:** a fork is a BTRFS reflink of the repository image.
-- **Ceph:** a fork is an RBD snapshot, protected and cloned. Create one at the datastore level with `renet datastore fork --parent {image} --tag {tag}`.
+- **Local:** each repository forks on its own with `rdc repo fork`.
+- **Ceph:** repositories fork the same way, and a whole datastore can also be forked at once with `rdc datastore fork {datastore} --tag {tag}`.
 
-Both are copy-on-write and constant-time regardless of data size. See [Architecture](/en/docs/architecture) for the model.
+On both, a fork shares unchanged data with its source, so it is ready in seconds whatever the size and takes extra disk only as it changes. See [Architecture](/en/docs/architecture) for the model.
 
-On the Ceph backend there is no per-image encryption layer, so node memory follows the Ceph daemon tuning. A second client can map the same image read-only with a local copy-on-write overlay, which suits read-mostly scale-out.
+On the Ceph backend, repositories carry no per-repository encryption, and node memory follows the Ceph cluster's own tuning. A second machine can attach the same datastore read-only, which suits read-mostly scale-out.
 
 ## Ceph packages on openSUSE Leap
 
-On openSUSE Leap 16.0, `renet ceph install` installs a pinned `ceph-common` and `cephadm` build from the upstream OBS repository. OBS keeps only its latest build, so the pinned one disappears when OBS rebuilds. To install from a copy, put one URL on the first line of `/etc/rediacc/ceph-zypper-mirror`:
+On openSUSE Leap 16.0, Rediacc installs a pinned `ceph-common` and `cephadm` build from the upstream OBS repository. OBS keeps only its latest build, so the pinned one disappears when OBS rebuilds. To install from a copy, put one URL on the first line of `/etc/rediacc/ceph-zypper-mirror`:
 
 ```bash
 echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-zypper-mirror
