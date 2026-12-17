@@ -286,7 +286,7 @@
     "docs": "Dokümanlar",
     "downloads": "İndirmeler",
     "footerNavigation": "Site gezintisi",
-    "forAiAgents": "Yapay Zeka Ajanları İçin",
+    "forAiAgents": "Yapay zeka ajanları, güvenlik önlemleriyle",
     "forCeos": "CEO'lar ve kurucular için",
     "forCtos": "CTO'lar için",
     "forDevops": "DevOps mühendisleri için",
@@ -297,7 +297,7 @@
     "partners": "Ortaklar",
     "personas": {
       "ai-agent": {
-        "tagline": "CLI öncelikli. JSON çıktısı. Agent uyumlu."
+        "tagline": "Ajanlar kopyalar üzerinde çalışır. Canlı ortam sizi bekler."
       },
       "ceo": {
         "tagline": "Öngörülebilir maliyetler. Sıfır tedarikçi bağımlılığı."
@@ -1623,52 +1623,88 @@
       "forAiAgents": {
         "bottomCta": {
           "command": "curl -fsSL https://www.rediacc.com/install.sh | bash",
-          "secondary": "Ajan dokümanlarını okuyun",
-          "description": "CLI'ı kurun ve AGENTS.md şablonunu ekleyin. Ücretsiz bir hesap oluşturun.",
+          "secondary": "Ajan güvenliği dokümanlarını okuyun",
+          "description": "CLI'ı kurun, AGENTS.md şablonunu ekleyin ve ücretsiz bir hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "AI ajanı bir kopya üzerinde denesin"
         },
         "comparison": {
-          "title": "Bir ajanın karşılaştıkları",
-          "description": "Bir ajanın karşılaştığı iki tür araç, rdc ile yan yana. Ortadaki sütun üreticiye göre değişir; bu yüzden hücreleri tahmin yürütmek yerine bunu söyler. Rediacc sütunu Kaynaklar altında listelenen dokümanlardan gelir."
+          "title": "Ajanınızın güvenlik önlemleri ve Rediacc'ın sınırları",
+          "description": "Ajanınızın güvenlik önlemleri, makinenizde neyi çalıştırabileceğine karar verir. Rediacc'ın sınırları ise o komut ulaştığında neler yapabileceğine karar verir.",
+          "aspectLabel": "Konu",
+          "agentLabel": "Ajanınızın güvenlik önlemleri",
+          "rediaccLabel": "Rediacc'ın sınırları",
+          "rows": [
+            {
+              "name": "Nerede çalışırlar",
+              "agent": "Ajanın aracında, çalıştığı makinede",
+              "rediacc": "rdc'de, Rediacc hesabınızda ve sunucularınızda"
+            },
+            {
+              "name": "Neye karar verirler",
+              "agent": "Ajanın hangi komutları ve düzenlemeleri çalıştırabileceğine ve ne zaman önce size soracağına",
+              "rediacc": "Bir komutun ulaştığında neyi değiştirebileceğine: hangi depoyu, hangi sunucuları, hangi sırları"
+            },
+            {
+              "name": "Canlı ortamdaki bir değişiklik",
+              "agent": "Bir kural izin verdiğinde ya da siz onayladığınızda çalışır",
+              "rediacc": "Asıl kopyada reddedilir ve bir kopya üzerinde denenir; canlı ortam onayınızı bekler"
+            },
+            {
+              "name": "Ağ",
+              "agent": "Varsa ajanın kendi korumalı alanı belirler",
+              "rediacc": "Bir kopya yalnızca izin verdiğiniz sunuculara erişir, diğer uygulamalarınıza erişmez"
+            },
+            {
+              "name": "Erişim",
+              "agent": "Elindeki kabuğun ya da API anahtarının erişebildiği her şey",
+              "rediacc": "Tek bir yapılandırma (isterseniz salt okunur), bir araç listesi ve bir son kullanma tarihi; siz dediğinizde iptal edilir"
+            },
+            {
+              "name": "Ajana veya moda bağlı mı",
+              "agent": "Evet: her ajanın kendi kuralları ve modları vardır",
+              "rediacc": "Hayır: rdc'nin tanıdığı her ajan için, her modda aynı sınırlar"
+            }
+          ],
+          "footnote": "Kendi makinenizdeki bir ajan için önce kopya kuralını ve onay istemini rdc kendisi uygular. Yaygın kodlama asistanlarının birçoğunu kendiliğinden tanır; başka bir ajanı başlamadan önce REDIACC_AGENT=1 ile işaretleyin."
         },
         "hero": {
-          "title": "Bir AI ajanının komut satırından yönetebileceği altyapı.",
-          "line": "Her yanıt JSON'dır ve bir MCP sunucusu (Model Context Protocol, AI araçlarının programları çağırması için standart bir yol) araçları listeler. Ajan çözümü bir kopya üzerinde dener, canlı ortama dokunan adım ise sizi bekler."
+          "title": "Bir yapay zeka ajanı sunucularınızda çalışsın. Canlı ortam kararı sizde kalsın.",
+          "line": "Ajan değişikliğini yalnızca izin verdiğiniz sunuculara erişebilen bir kopya üzerinde dener. Canlı ortamdaki bir değişiklik onayınızı bekler ve bilinen sırlar maskelenmiş olarak döner."
         },
         "howItWorks": {
           "steps": [
             {
               "title": "Yapılandır",
-              "description": "Proje köküne bir AGENTS.md şablonu (kodlama asistanlarının başlarken okuduğu düz bir talimat dosyası) bırakın. İçinde rdc komutları listelenir.",
+              "description": "AGENTS.md şablonunu (kodlama asistanlarının başlarken okuduğu düz bir talimat dosyası) proje köküne bırakın. İçinde rdc komutları listelenir.",
               "icon": "terminal"
             },
             {
               "title": "Keşfet",
-              "description": "Asistanı MCP sunucusuna bağlayın; MCP (Model Context Protocol) ona işlemler için türlü araçlar verir. Ya da tüm komut başvurusunu yazdırmasını sağlayın.",
+              "description": "Asistanı MCP sunucusuna (Model Context Protocol, yapay zeka araçlarının programları çağırması için standart bir yol) bağlayın; asistan işlemler için türlü araçları listeler. Ya da tüm komut başvurusunu yazdırmasını sağlayın.",
               "icon": "code",
               "command": "rdc mcp serve"
             },
             {
               "title": "İşlet",
-              "description": "JSON çıktılı komutlarla kontrol edin, fork'layın ve geri yükleyin. Canlı ortamı değiştirmek gibi riskli bir adım, bir kişinin passkey'ini (parolanın yerini alan cihazla giriş) bekler.",
+              "description": "JSON ile yanıt veren komutlarla kontrol edin, fork'layın ve geri yükleyin. Canlı ortamdaki bir değişiklik onayınızı bekler.",
               "icon": "shield",
               "command": "rdc repo fork shop --tag fix --up -o json"
             }
           ],
-          "title": "Ajan tarafından yönetilen altyapıya üç adım"
+          "title": "Nasıl bağlanır"
         },
         "mechanism": {
-          "note": "Ajan çözümü önce bir kopya üzerinde dener. Canlı ortamı değiştiren komut, bir kişinin passkey'ini (parolanın yerini alan cihazla giriş) bekler; passkey tam olarak o komutu, tek seferlik onaylar ve hedef değiştiyse geçersiz olur."
+          "note": "Rediacc bu sınırları, ajana ne söylenmiş olursa olsun, kendi tarafında uygular. Görsel sırayı gösterir: değişiklik önce bir kopyaya gider, canlı ortam ise bir kişiyi bekler."
         },
         "meta": {
-          "description": "Rediacc, JSON ile yanıt veren bir komut satırından yönetilir; oturum açmak için API belirteçleri ve makine sırları, araç kullanımı için de yerleşik bir MCP sunucusu (Model Context Protocol) vardır.",
-          "keywords": "Yapay zeka ajanları, Claude Code, Cursor, Cline, altyapı otomasyonu, CLI, JSON çıktısı, kendi sunucunuzda barındırma, ajan-doğal, MCP",
-          "title": "AI Ajanları İçin: JSON Yanıtlı Bir CLI ve MCP Sunucusu | Rediacc"
+          "description": "Bir yapay zeka ajanının sunucularınızda çalışmasına izin verin, canlı ortam kararı sizde kalsın. Ajan değişiklikleri bir kopya üzerinde dener, canlı ortam onayınızı bekler ve bilinen sırlar maskelenmiş olarak döner.",
+          "keywords": "yapay zeka ajanı güvenlik önlemleri, yapay zeka ajanları, ajan izinleri, canlı ortam onayı, MCP, Claude Code, Cursor, altyapı otomasyonu, kendi sunucunuzda barındırma",
+          "title": "Sunucularınız için güvenlik önlemleriyle yapay zeka ajanları | Rediacc"
         },
         "problem": {
-          "description": "Bir AI kodlama asistanı kodu kendi başına yazabilir, test edebilir ve hatalarını ayıklayabilir. Altyapıyı dağıtmaya ya da kontrol etmeye gelince çoğu zaman duvara toslar: tarayıcı gerektiren panolar, insanlar için kurulmuş giriş akışları ve ayrıştırması zor yanıtlar.",
-          "title": "Yapay zeka ajanları güçlü, ama altyapı onlara karşı duruyor"
+          "description": "Bir ajan kabuğunuzu ya da bir API anahtarınızı eline aldığında, canlı ortam onaylanan her komuta açıktır. Yanlış bir komuta hızlıca verilen bir evet ya da fazla izin veren bir kural, çalışan uygulamaya ulaşır.",
+          "title": "Ajanınızın güvenlik önlemleri makinenizde biter."
         },
         "references": {
           "items": [
@@ -1689,6 +1725,22 @@
               "url": "https://www.rediacc.com/en/docs/ai-agents-safety"
             },
             {
+              "text": "Rediacc dokümanları, Remote MCP Server: bir ajanın erişimi tek bir yapılandırmayı, bir son kullanma tarihini ve bir kapsamı belirtir ve dakikada 60 çağrıya izin verir.",
+              "url": "https://www.rediacc.com/en/docs/ai-agents-mcp-remote"
+            },
+            {
+              "text": "Rediacc dokümanları, Secrets, Redaction and Forks for AI Agents: maskelenmiş okumalar, mevcut değer kontrolü ve bir kopyanın hâlâ devraldıkları.",
+              "url": "https://www.rediacc.com/en/docs/ai-agents-safety-secrets"
+            },
+            {
+              "text": "Claude Code dokümanları, Configure permissions: bir ajanın eylemlerine izin veren, onay isteyen ya da onları reddeden kurallar ve izin modları.",
+              "url": "https://code.claude.com/docs/en/permissions"
+            },
+            {
+              "text": "Codex dokümanları, Agent approvals and security: korumalı alan modları, onay politikaları ve ağ erişimi.",
+              "url": "https://learn.chatgpt.com/docs/agent-approvals-security"
+            },
+            {
               "text": "Model Context Protocol, AI uygulamalarını araçlara ve verilere bağlamak için açık standart.",
               "url": "https://modelcontextprotocol.io"
             },
@@ -1700,13 +1752,107 @@
         },
         "rows": {
           "listsTools": {
-            "heading": "Ajan araçları kendisi bulur ve her yanıtı aynı şekilde okur",
-            "body": "Rediacc'ın araç sunucusuna (MCP, AI araçlarının yazılımları çağırması için standart bir yol) bağlanan bir ajan araçları listeler ve adlarıyla çağırır. Terminal olmadan her komut JSON (programların okuduğu düz bir veri biçimi) ile ve tek bir biçimde yanıt verir."
+            "heading": "Ajan araçları bulur ve adlarıyla çağırır",
+            "body": "Rediacc'ın araç sunucusuna bağlanan bir ajan, araçları girdileriyle birlikte listeler ve birini adıyla çağırır. Uzaktaki bir ajan yalnızca erişiminin izin verdiği araçları görür."
           },
           "copyReach": {
-            "heading": "Ajanın kopyası yalnızca izin verdiğiniz sunuculara erişir",
-            "body": "Yeni bir kopya yalnızca uygulama imajlarının indirildiği yerlere erişebilir; tek bir ayar bu erişimi tümüyle keser ya da sizin listelediğiniz sunucuları ekler. Bunun dışındaki her şey, kopyanın dışında tutulan ve içeriden hiçbir şeyin değiştiremeyeceği bir kuralla anında reddedilir; asıl uygulamanın ağı kısıtlanmaz."
+            "heading": "Kopya kendi kutusunda kalır",
+            "body": "Yeni bir kopya yalnızca izin verdiğiniz sunuculara erişir; başlangıçta bunlar yalnızca uygulama imajlarının indirildiği yerlerdir. Diğer uygulamalarınıza erişemez ve asıl uygulamanın ağı kısıtlanmaz."
+          },
+          "copyFirst": {
+            "heading": "Önce bir kopya üzerinde çalışır",
+            "body": "Asıl kopyalar bir ajan için salt okunurdur: birini değiştiren bir komut, ajan başlamadan önce bir kişi izin vermediyse reddedilir; bu yüzden ajan bir kopya fork'lar ve orada çalışır. Kendi makinenizdeki bir ajan için bu kuralı rdc kendisi uygular."
+          },
+          "approval": {
+            "heading": "Canlı ortam onayınızı bekler",
+            "body": "Portal sohbetinde canlı ortamdaki bir değişiklik bir passkey dokunuşunu (cihazla giriş) bekler ve bir onay tek bir komutu, tek seferlik kapsar. Kendi ajanınız için canlı ortamdaki yıkıcı bir değişiklik önce sizden onay ister."
+          },
+          "secretsMasked": {
+            "heading": "Bilinen sırlar maskelenmiş olarak döner",
+            "body": "Sırlar maskelenmiş yer tutucular olarak döner ve birini açığa çıkarma isteği bir ajan için reddedilir. Bir sır, mevcut değeri kanıtlanmadan değiştirilemez."
+          },
+          "scopedAccess": {
+            "heading": "Kapsamını belirlediğiniz ve kapatabildiğiniz erişim",
+            "body": "Uzaktaki bir ajan tek bir yapılandırma (isterseniz salt okunur), bir araç listesi, bir son kullanma tarihi (varsayılan olarak 7 gün) ve dakikada 60 çağrı alır. Tek bir ajanın ya da hepsinin erişimini iptal edersiniz ve sunucu bunu uygular."
+          },
+          "checkpoint": {
+            "heading": "Önce bir kontrol noktası, sonra bir dönüş yolu",
+            "body": "Ajan bir değişiklikten önce kopyasının durumunu kaydeder, sonrasında da değişen dosyaları listeler. Geri dönmek, o kontrol noktasından yeni bir kopya başlatır; kaynak alınan kopya olduğu gibi kalır."
           }
+        },
+        "terminal": {
+          "caption": "Görsel: bir ajanın komutu Rediacc'ın sınırına takılıyor"
+        },
+        "guardrails": {
+          "title": "İsteme bağlı olmayan altı sınır",
+          "proofLabel": "Nasıl çalıştığını okuyun"
+        },
+        "connect": {
+          "aiLink": {
+            "text": "Rediacc portalına yerleşik asistanı mı arıyorsunuz?",
+            "label": "Yerleşik AI'ı görün"
+          },
+          "techTitle": "Tarayıcılar için değil, ajanlar için yapıldı",
+          "tech": [
+            {
+              "title": "Paneller değil, komutlar",
+              "body": "Her işlem bir kabuk komutudur; bu yüzden bir ajanın tarayıcıya da ekran görüntüsüne de ihtiyacı yoktur."
+            },
+            {
+              "title": "Tarayıcı girişleri değil, belirteçler",
+              "body": "API belirteçleri ve makine sırları, bir ajanın giriş sayfası olmadan oturum açmasını sağlar."
+            },
+            {
+              "title": "Tek bir JSON biçimi",
+              "body": "Terminal olmadan her komut aynı JSON zarfıyla yanıt verir; böylece bir ajan hepsini tek bir şekilde okur."
+            },
+            {
+              "title": "Keşfedebileceği araçlar",
+              "body": "MCP sunucusu türlü araçları çalışma anında listeler; bu yüzden bir ajanın sabit kodlanmış çağrılara ihtiyacı yoktur."
+            }
+          ]
+        },
+        "notProtected": {
+          "title": "Bunun korumadıkları",
+          "items": [
+            {
+              "title": "Uygulamanın kendi dosyalarındaki kimlik bilgileri",
+              "body": "Bir kopya birebir aynı olarak başlar; bu yüzden bir .env dosyasındaki ödeme anahtarı ya da bulut anahtarı kopyada da bulunur ve oradaki bir ajan onu okuyabilir. Bunları, kopyanın devralmadığı uygulamaya özel sırlarda tutun."
+            },
+            {
+              "title": "Sizin kullanıcınızla çalışan bir ajan",
+              "body": "Kendi makinenizde, yerel bir yapılandırma dosyasıyla aynı kullanıcı olarak çalışan bir ajan o dosyayı doğrudan okuyabilir. Şifreli yapılandırma deposu bunu kapatır: sunucusu, mevcut değeri kanıtlamayan bir değişikliği reddeder."
+            }
+          ]
+        },
+        "faq": {
+          "heading": "Ajanlar ve canlı ortam hakkında sorular",
+          "items": [
+            {
+              "question": "Ajan canlı ortamı ben olmadan değiştirebilir mi?",
+              "answer": "Varsayılan olarak Rediacc üzerinden değiştiremez. Asıl kopyayı değiştiren bir komut, ajan başlamadan önce o depoya izin vermediyseniz (uzaktaki bir ajan için erişiminde) ajan için reddedilir ve portal sohbetinde canlı ortamdaki her değişiklik passkey'inizi bekler. Yıkıcı bir değişiklik yine de sizden onay ister."
+            },
+            {
+              "question": "Sırlarımı okuyabilir mi?",
+              "answer": "Bilinen sırlar maskelenmiş olarak döner: yapılandırma okumaları yer tutucular döndürür ve bir değeri açığa çıkarma isteği ajan için reddedilir. Uygulamanın kendi dosyalarına yazılmış bir sır kopyada da bulunur; bu yüzden bunları uygulamaya özel sırlarda tutun."
+            },
+            {
+              "question": "Yaptığını geri alabilir miyim?",
+              "answer": "Değişiklikten önce bir kontrol noktası kaydedin; sonrasında ajan değişen dosyaları listeleyebilir. Geri dönmek, kontrol noktasını yeni bir kopyaya çıkarır ve kaynak alınan kopya olduğu gibi kalır."
+            },
+            {
+              "question": "Neler kaydedilir?",
+              "answer": "Makinenizde rdc yapılandırma değişikliklerini, retleri ve sır açığa çıkarmalarını, her satırın bir öncekinin özetini taşıdığı, kurcalamanın fark edildiği bir günlüğe yazar. Portalın çalıştırdığı komutlar, onları kimin başlattığıyla birlikte 30 gün boyunca çalıştırma geçmişinde listelenir."
+            },
+            {
+              "question": "Bir ajanın erişimini nasıl keserim?",
+              "answer": "Hesap portalında erişimini iptal edin; sonraki çağrısı reddedilir. Bir sahip ya da yönetici bir yapılandırmanın tüm ajanlarının erişimini tek seferde iptal edebilir; erişim ayrıca son kullanma tarihinde (varsayılan olarak 7 gün) kendiliğinden sona erer."
+            },
+            {
+              "question": "Bu neyi korumaz?",
+              "answer": "Uygulamanın kendi dosyalarında saklanan ve uygulamayla birlikte kopyalanan kimlik bilgilerini ve aynı kullanıcı olarak çalışan bir ajanın doğrudan okuduğu yerel bir yapılandırma dosyasını. Uygulamaya özel sırlar ve şifreli yapılandırma deposu bu iki açığı kapatır."
+            }
+          ]
         },
         "worry": "Bir ajan bunu düzeltip canlı ortamı bana bırakabilir mi?"
       },
@@ -2572,12 +2718,30 @@
         },
         "allPlansInclude": "Her plan şifreli depoları, çalışan sistemlerin saniyeler içinde kopyalarını ve önceki noktalardan geri yüklemeyi içerir.",
         "qualify": {
-          "cta": "Uygunluğunuzu kontrol edin",
-          "short": "Koşullar karşılanırsa ücretsiz"
+          "cta": "Ücretsiz başvurun",
+          "short": "Koşullar karşılanırsa ücretsiz",
+          "heading": "Ücretsiz Professional",
+          "lead": "Bireyler, küçük şirketler, eğitim ve açık kaynak için.",
+          "points": {
+            "individuals": "Bireyler ve ticari olmayan kullanım",
+            "education": "Eğitim ve açık kaynak projeleri",
+            "companies": "50'den az çalışanı olan ve son 12 aydaki gelir ile finansmanı toplamı 500.000 USD'nin altında kalan şirketler",
+            "limits": "{{users}} kullanıcı (eğitim ve açık kaynak için {{specialUsers}}), {{machinesAtOnce}}",
+            "machinesAtOnce": "aynı anda {{machines}} etkin makine"
+          },
+          "machinesTip": "Bazı onaylar 1 makineyle başlar; toplam {{machines}} makine 14 gün içinde açılır.",
+          "note": "24 saat içinde yanıt. Her 12 ayda bir yenilenir."
         },
         "startup": {
-          "heading": "Startup programı",
-          "cta": "Başvurun"
+          "heading": "Startup'lar: %50 indirim",
+          "cta": "%50 indirim için başvurun",
+          "lead": "Hâlâ yatırım toplayan genç şirketler için.",
+          "points": {
+            "age": "5 yaşından küçük",
+            "raised": "En fazla 5 milyon USD yatırım almış",
+            "discount": "Professional veya Business planında %50 indirim",
+            "term": "24 ay, ardından liste fiyatı"
+          }
         },
         "picker": {
           "title": "İki planı karşılaştırın",
@@ -2772,7 +2936,18 @@
           "keepRunning": "Ödemeyi bıraksanız da uygulamalar çalışır"
         },
         "payLess": {
-          "heading": "Daha az ödemenin yolları"
+          "heading": "Daha az ödemenin yolları",
+          "yearly": {
+            "heading": "Yıllık ödeyin: %{{percent}} tasarruf edin",
+            "lead": "Tüm ücretli planlar için.",
+            "points": {
+              "plans": "Professional ve Business",
+              "same": "Aynı plan, aynı limitler",
+              "when": "Abone olurken yıllık seçeneği seçin"
+            },
+            "cta": "Yıllık fiyatları görün"
+          },
+          "rulesLink": "Ücretsiz Professional ve Startup programı kuralları"
         },
         "hostedFootnote": "Rediacc tarafından barındırılan = Rediacc tarafından kendi altyapımızda işletilir. Sunucularınız her zaman sizin altyapınızda çalışır.",
         "byoLine": "Kendi sunucularınızı, yedekleme depolamanızı, yapay zeka anahtarınızı, GPU'nuzu ve kimlik sağlayıcınızı kullanın: Rediacc bunları asla ölçmez ve ücretlendirmez.",
@@ -2806,7 +2981,7 @@
           },
           {
             "id": "programmes",
-            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Uygunluk için hesabınızdan başvurulur, Rediacc 24 saat içinde yanıt verir ve plan her 12 ayda bir yenilenir. Planın kendi limitleri vardır: aynı anda 3 etkin makine, 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, ayda 500 sunucu kurulumu ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Startup programı, 5 yaşından küçük ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tam limitleriyle, 24 ay boyunca %50 indirim. Her başvuruyu bir kişi inceler. 24 ayın sonunda plan liste fiyatıyla devam eder; yeni fiyat ilk faturadan önce bildirilir ve plan o zamana kadar değiştirilebilir veya iptal edilebilir.",
+            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Şirket başına bir tane: iş arkadaşları şirketin organizasyonuna katılır, eğitim ve açık kaynak projeleri ise proje başına başvurur. Uygunluk için hesabınızdan başvurulur, Rediacc 24 saat içinde yanıt verir ve plan her 12 ayda bir yenilenir. Planın kendi limitleri vardır: aynı anda 3 etkin makine, 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, ayda 500 sunucu kurulumu ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Bazı onaylar 1 makineyle başlar; 3 makinenin tamamı 14 gün içinde açılır. Startup programı, 5 yaşından küçük ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tam limitleriyle, 24 ay boyunca %50 indirim. Her başvuruyu bir kişi inceler. 24 ayın sonunda plan liste fiyatıyla devam eder; yeni fiyat ilk faturadan önce bildirilir ve plan o zamana kadar değiştirilebilir veya iptal edilebilir.",
             "question": "Ücretsiz Professional ile Startup programı arasındaki fark nedir?"
           },
           {
@@ -11983,7 +12158,7 @@
         "restoreShop": "shop'u saldırıdan önceki haline geri yükle",
         "pipelineCopy": "Her çekme isteğine app deposunun kendi kopyasını ver",
         "keyHolders": "files deposunu kimler açabilir?",
-        "agentFix": "Bir ajanın açıktaki uygulamayı kopya üzerinde düzeltmesine izin ver",
+        "agentFix": "Bir ajan sınırlar içinde düzeltsin",
         "permitsTakeOver": "city-1 çöktüğünde permits çalışmaya devam etsin",
         "patientsDrill": "patients deposunu canlı sistemin yanına geri yükle",
         "financialServices": "payments için üç aylık kurtarma testini çalıştır"
@@ -12180,17 +12355,17 @@
   "aiPage": {
     "meta": {
       "title": "Sunucularınız için sınırları olan AI | Rediacc",
-      "description": "Konsol AI'ı sırları asla görmez, riskli her şey için bir kişinin onayını ister, koruma kuralları içinde çalışır, kendi modelinizle çalışır ve bilinen, istismar edilen CVE'leri izler."
+      "description": "Konsol AI'ı bilinen sırları gizli tutar, riskli her şey için bir kişinin onayını ister, koruma kuralları içinde çalışır, kendi modelinizle çalışır ve bilinen, istismar edilen CVE'leri izler."
     },
     "hero": {
       "title": "Sunucularınızı güvenle yöneten AI",
-      "subtitle": "Sade bir dille sorun. AI sırlarınızı asla görmez, riskli hiçbir şey onayınız olmadan çalışmaz.",
+      "subtitle": "Sade bir dille sorun. Bilinen sırlar AI'dan gizli kalır, riskli hiçbir şey onayınız olmadan çalışmaz.",
       "stageLabel": "Konsol AI'ı bir makineyle ilgili soruyu yanıtlıyor"
     },
     "rows": {
       "secrets": {
-        "heading": "AI sırlarınızı asla görmez",
-        "body": "Araç çıktısı ile model arasında tek bir maskeleyici durur ve giden istem bir kez daha taranır. Bir rozet nelerin gizli kaldığını gösterir."
+        "heading": "Bilinen sırlar AI'dan gizli kalır",
+        "body": "Tek bir maskeleyici, araç çıktısı modele ulaşmadan önce bildiği sırları maskeler ve giden istem bir kez daha taranır. Bir rozet nelerin gizli kaldığını gösterir."
       },
       "approvals": {
         "heading": "Riskli her şeyi siz onaylarsınız",
@@ -12211,9 +12386,13 @@
     },
     "cta": {
       "title": "Güvendiğiniz bir AI'ı işe koşun",
-      "description": "Sırlarınız gizli kalır, riskli adımlar passkey'inizi bekler ve modeli siz seçersiniz.",
+      "description": "Bilinen sırlar gizli kalır, riskli adımlar passkey'inizi bekler ve modeli siz seçersiniz.",
       "primaryCta": "Ücretsiz hesap oluşturun",
       "secondaryLabel": "AI dokümanlarını okuyun"
+    },
+    "ownAgent": {
+      "text": "Kodlama asistanı gibi kendi ajanınızı mı çalıştırıyorsunuz?",
+      "label": "Güvenlik önlemleriyle yapay zeka ajanlarını görün"
     }
   },
   "home": {

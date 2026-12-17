@@ -295,7 +295,7 @@
     "docs": "Documentazione",
     "downloads": "Download",
     "footerNavigation": "Navigazione del sito",
-    "forAiAgents": "Per agenti AI",
+    "forAiAgents": "Agenti AI, con protezioni",
     "forCeos": "Per CEO e fondatori",
     "forCtos": "Per i CTO",
     "forDevops": "Per gli ingegneri DevOps",
@@ -306,7 +306,7 @@
     "partners": "Partner",
     "personas": {
       "ai-agent": {
-        "tagline": "Prima la CLI. Output JSON. Nativo per agenti AI."
+        "tagline": "Gli agenti lavorano su copie. La produzione aspetta te."
       },
       "ceo": {
         "tagline": "Costi prevedibili. Nessun vendor lock-in."
@@ -1641,52 +1641,88 @@
       "forAiAgents": {
         "bottomCta": {
           "command": "curl -fsSL https://www.rediacc.com/install.sh | bash",
-          "secondary": "Leggi la documentazione per gli agenti",
-          "description": "Installa la CLI e aggiungi il template AGENTS.md. Crea un account gratuito.",
+          "secondary": "Leggi la documentazione sulla sicurezza degli agenti",
+          "description": "Installa la CLI, aggiungi il template AGENTS.md e crea un account gratuito.",
           "primaryCta": "Crea un account gratuito",
           "title": "Lascia che l'agente AI provi su una copia"
         },
         "comparison": {
-          "title": "Cosa incontra un agente",
-          "description": "Due tipi di strumenti che un agente incontra, messi a confronto con rdc. La colonna centrale cambia da fornitore a fornitore, quindi le sue celle lo dicono invece di tirare a indovinare. La colonna Rediacc deriva dalla documentazione elencata sotto Fonti."
+          "title": "Le protezioni del tuo agente, più i limiti di Rediacc",
+          "description": "Le protezioni del tuo agente decidono cosa può eseguire sulla tua macchina. I limiti di Rediacc decidono cosa può fare quel comando una volta arrivato.",
+          "aspectLabel": "Aspetto",
+          "agentLabel": "Le protezioni del tuo agente",
+          "rediaccLabel": "I limiti di Rediacc",
+          "rows": [
+            {
+              "name": "Dove agiscono",
+              "agent": "Nello strumento dell'agente, sulla macchina dove gira",
+              "rediacc": "In rdc, nel tuo account Rediacc e sui tuoi server"
+            },
+            {
+              "name": "Cosa decidono",
+              "agent": "Quali comandi e modifiche l'agente può eseguire, e quando deve prima chiederti",
+              "rediacc": "Cosa può cambiare un comando una volta arrivato: quale repository, quali host, quali segreti"
+            },
+            {
+              "name": "Una modifica alla produzione",
+              "agent": "Viene eseguita quando una regola la consente o tu la approvi",
+              "rediacc": "Rifiutata sull'originale e provata su una copia; la produzione aspetta la tua approvazione"
+            },
+            {
+              "name": "Rete",
+              "agent": "Definita dalla sandbox dell'agente, se ne ha una",
+              "rediacc": "Una copia raggiunge solo gli host che consenti, e non le tue altre app"
+            },
+            {
+              "name": "Accesso",
+              "agent": "Tutto ciò che la shell o la chiave API in suo possesso può raggiungere",
+              "rediacc": "Una configurazione, in sola lettura se vuoi, un elenco di strumenti e una scadenza, revocato quando lo decidi tu"
+            },
+            {
+              "name": "Dipende dall'agente o dalla modalità",
+              "agent": "Sì: ogni agente ha le proprie regole e modalità",
+              "rediacc": "No: gli stessi limiti in ogni modalità, per ogni agente che rdc riconosce"
+            }
+          ],
+          "footnote": "Per un agente sulla tua macchina, è rdc stesso ad applicare la regola della copia prima di tutto e la richiesta di conferma. Riconosce da solo diversi assistenti di programmazione comuni; per qualsiasi altro agente imposta REDIACC_AGENT=1 prima che parta."
         },
         "hero": {
-          "title": "Un'infrastruttura che un agente AI può gestire dalla riga di comando.",
-          "line": "Ogni risposta è in JSON e un server MCP (Model Context Protocol, un modo standard con cui gli strumenti AI richiamano i programmi) elenca gli strumenti. L'agente prova la correzione su una copia e il passaggio che tocca la produzione aspetta te."
+          "title": "Lascia lavorare un agente AI sui tuoi server. La decisione sulla produzione resta tua.",
+          "line": "L'agente prova la sua modifica su una copia che raggiunge solo gli host che consenti. Una modifica alla produzione aspetta la tua approvazione e i segreti noti tornano mascherati."
         },
         "howItWorks": {
           "steps": [
             {
               "title": "Configura",
-              "description": "Metti un template AGENTS.md (un semplice file di istruzioni che gli assistenti di programmazione leggono all'avvio) nella radice del progetto. Elenca i comandi rdc.",
+              "description": "Metti il template AGENTS.md (un semplice file di istruzioni che gli assistenti di programmazione leggono all'avvio) nella radice del progetto. Elenca i comandi rdc.",
               "icon": "terminal"
             },
             {
               "title": "Scopri",
-              "description": "Collega l'assistente al server MCP, e MCP (il Model Context Protocol) gli mette a disposizione strumenti tipizzati per le operazioni. Oppure fagli stampare il riferimento completo dei comandi.",
+              "description": "Collega l'assistente al server MCP (Model Context Protocol, un modo standard con cui gli strumenti AI richiamano i programmi) ed elencherà strumenti tipizzati per le operazioni. Oppure fagli stampare il riferimento completo dei comandi.",
               "icon": "code",
               "command": "rdc mcp serve"
             },
             {
               "title": "Opera",
-              "description": "Controlla, fai fork e ripristina con comandi che restituiscono JSON. Un passaggio rischioso, come modificare la produzione, aspetta la passkey di una persona (un accesso dal dispositivo che sostituisce la password).",
+              "description": "Controlla, fai fork e ripristina con comandi che rispondono in JSON. Una modifica alla produzione aspetta la tua approvazione.",
               "icon": "shield",
               "command": "rdc repo fork shop --tag fix --up -o json"
             }
           ],
-          "title": "Tre step per gestire l'infrastruttura con gli agenti"
+          "title": "Come si collega"
         },
         "mechanism": {
-          "note": "L'agente prova prima la correzione su una copia. Il comando che modifica la produzione aspetta la passkey di una persona (un accesso dal dispositivo che sostituisce la password), che approva esattamente quel comando, una sola volta, e non vale più se la destinazione è cambiata."
+          "note": "Rediacc applica questi limiti dal proprio lato, qualunque cosa sia stata detta all'agente. L'immagine mostra l'ordine: la modifica va prima su una copia e la produzione aspetta una persona."
         },
         "meta": {
-          "description": "Rediacc si gestisce da una riga di comando che risponde in JSON, con token API e segreti di macchina per l'accesso e un server MCP (Model Context Protocol) integrato per l'uso degli strumenti.",
-          "keywords": "agenti AI, Claude Code, Cursor, Cline, automazione infrastruttura, CLI, output JSON, self-hosted, agent-native, MCP",
-          "title": "Per gli agenti AI: una CLI con risposte JSON e un server MCP | Rediacc"
+          "description": "Lascia lavorare un agente AI sui tuoi server e tieni per te la decisione sulla produzione. Prova le modifiche su una copia, la produzione aspetta la tua approvazione e i segreti noti tornano mascherati.",
+          "keywords": "protezioni per agenti AI, agenti AI, permessi degli agenti, approvazione della produzione, MCP, Claude Code, Cursor, automazione infrastruttura, self-hosted",
+          "title": "Agenti AI, con protezioni per i tuoi server | Rediacc"
         },
         "problem": {
-          "description": "Un assistente di programmazione AI sa scrivere, testare ed eseguire il debug del codice da solo. Per distribuire o controllare l'infrastruttura, però, spesso si scontra con un muro: dashboard che richiedono un browser, flussi di login pensati per le persone e risposte difficili da interpretare.",
-          "title": "Gli agenti AI sono potenti, ma l'infrastruttura tradizionale non li supporta"
+          "description": "Quando un agente ha in mano la tua shell o una chiave API, la produzione è aperta a qualunque comando venga approvato. Un sì frettoloso al comando sbagliato, o una regola che concede troppo, arriva fino all'app in esercizio.",
+          "title": "Le protezioni del tuo agente si fermano alla tua macchina."
         },
         "references": {
           "items": [
@@ -1707,6 +1743,22 @@
               "url": "https://www.rediacc.com/en/docs/ai-agents-safety"
             },
             {
+              "text": "Documentazione Rediacc, Remote MCP Server: l'accesso di un agente indica una configurazione, una scadenza e un ambito, e consente 60 chiamate al minuto.",
+              "url": "https://www.rediacc.com/en/docs/ai-agents-mcp-remote"
+            },
+            {
+              "text": "Documentazione Rediacc, Secrets, Redaction and Forks for AI Agents: letture mascherate, il controllo del valore attuale e cosa una copia eredita comunque.",
+              "url": "https://www.rediacc.com/en/docs/ai-agents-safety-secrets"
+            },
+            {
+              "text": "Documentazione Claude Code, Configure permissions: regole che consentono, chiedono conferma o negano le azioni di un agente, e modalità di autorizzazione.",
+              "url": "https://code.claude.com/docs/en/permissions"
+            },
+            {
+              "text": "Documentazione Codex, Agent approvals and security: modalità sandbox, criteri di approvazione e accesso alla rete.",
+              "url": "https://learn.chatgpt.com/docs/agent-approvals-security"
+            },
+            {
               "text": "Model Context Protocol, lo standard aperto per collegare le applicazioni AI a strumenti e dati.",
               "url": "https://modelcontextprotocol.io"
             },
@@ -1718,13 +1770,107 @@
         },
         "rows": {
           "listsTools": {
-            "heading": "L'agente trova gli strumenti e legge ogni risposta allo stesso modo",
-            "body": "Collegato al server di strumenti di Rediacc (MCP, un modo standard con cui gli strumenti AI richiamano il software), un agente elenca gli strumenti e li chiama per nome. Senza terminale, ogni comando risponde in JSON (un semplice formato di dati che i programmi leggono), sempre con la stessa struttura."
+            "heading": "L'agente trova gli strumenti e li chiama per nome",
+            "body": "Collegato al server di strumenti di Rediacc, un agente elenca gli strumenti con i loro input e ne chiama uno per nome. Un agente remoto vede solo gli strumenti che il suo accesso consente."
           },
           "copyReach": {
-            "heading": "La copia dell'agente raggiunge solo gli host che consenti",
-            "body": "Una nuova copia raggiunge solo i luoghi da cui si scaricano le immagini delle app, e un'impostazione la isola del tutto oppure aggiunge gli host che indichi. Tutto il resto viene rifiutato subito da una regola tenuta fuori dalla copia, dove nulla al suo interno può modificarla; la rete dell'app originale non ha limiti."
+            "heading": "La copia resta nel suo recinto",
+            "body": "Una nuova copia raggiunge solo gli host che consenti, all'inizio soltanto i luoghi da cui si scaricano le immagini delle app. Non può raggiungere le tue altre app, e la rete dell'originale non ha limiti."
+          },
+          "copyFirst": {
+            "heading": "Lavora prima su una copia",
+            "body": "Per un agente gli originali sono di sola lettura: un comando che ne modifica uno viene rifiutato, a meno che una persona non lo abbia consentito prima dell'avvio dell'agente, quindi l'agente fa il fork di una copia e lavora lì. Per un agente sulla tua macchina, è rdc stesso ad applicare questa regola."
+          },
+          "approval": {
+            "heading": "La produzione aspetta la tua approvazione",
+            "body": "Nella chat del portale, una modifica alla produzione aspetta un tocco sulla passkey (un accesso dal dispositivo), e un'approvazione vale per un solo comando, una sola volta. Per il tuo agente, una modifica distruttiva alla produzione ti chiede prima una conferma."
+          },
+          "secretsMasked": {
+            "heading": "I segreti noti tornano mascherati",
+            "body": "I segreti tornano come segnaposto mascherati, e a un agente viene rifiutato di rivelarne uno. Un segreto non può essere sostituito senza la prova del suo valore attuale."
+          },
+          "scopedAccess": {
+            "heading": "Un accesso che delimiti e disattivi tu",
+            "body": "Un agente remoto riceve una configurazione, in sola lettura se vuoi, un elenco di strumenti, una scadenza (7 giorni di default) e 60 chiamate al minuto. Revochi un agente o tutti, e il server lo fa rispettare."
+          },
+          "checkpoint": {
+            "heading": "Un checkpoint prima, una via di ritorno dopo",
+            "body": "L'agente salva lo stato della sua copia prima di una modifica, e dopo elenca i file cambiati. Tornare indietro avvia una nuova copia da quel checkpoint, e la copia di partenza resta com'era."
           }
+        },
+        "terminal": {
+          "caption": "Illustrazione: il comando di un agente incontra un limite di Rediacc"
+        },
+        "guardrails": {
+          "title": "Sei limiti che non dipendono dal prompt",
+          "proofLabel": "Scopri come funziona"
+        },
+        "connect": {
+          "aiLink": {
+            "text": "Cerchi l'assistente integrato nel portale di Rediacc?",
+            "label": "Scopri l'AI integrata"
+          },
+          "techTitle": "Pensato per gli agenti, non per i browser",
+          "tech": [
+            {
+              "title": "Comandi, non dashboard",
+              "body": "Ogni operazione è un comando shell, quindi un agente non ha bisogno di browser né di screenshot."
+            },
+            {
+              "title": "Token, non login dal browser",
+              "body": "Token API e segreti di macchina fanno accedere un agente senza pagina di login."
+            },
+            {
+              "title": "Una sola struttura JSON",
+              "body": "Senza terminale, ogni comando risponde con lo stesso involucro JSON, così un agente li legge tutti allo stesso modo."
+            },
+            {
+              "title": "Strumenti che può scoprire",
+              "body": "Il server MCP elenca strumenti tipizzati in fase di esecuzione, quindi un agente non ha bisogno di chiamate scritte nel codice."
+            }
+          ]
+        },
+        "notProtected": {
+          "title": "Cosa questo non protegge",
+          "items": [
+            {
+              "title": "Credenziali nei file dell'app",
+              "body": "Una copia nasce identica all'originale, quindi una chiave di pagamento o una chiave cloud in un file .env è anche nella copia, e un agente lì può leggerla. Tienile nei segreti per app, che una copia non eredita."
+            },
+            {
+              "title": "Un agente che gira con il tuo utente",
+              "body": "Sulla tua macchina, un agente che gira con lo stesso utente di un file di configurazione locale può leggere quel file direttamente. L'archivio cifrato delle configurazioni chiude questa falla: il suo server rifiuta una modifica che non dimostra il valore attuale."
+            }
+          ]
+        },
+        "faq": {
+          "heading": "Domande su agenti e produzione",
+          "items": [
+            {
+              "question": "L'agente può modificare la produzione senza di me?",
+              "answer": "Non tramite Rediacc, per impostazione predefinita. Un comando che modifica un originale viene rifiutato a un agente, a meno che tu non abbia consentito quel repository prima dell'avvio dell'agente (per un agente remoto, nel suo accesso), e nella chat del portale ogni modifica alla produzione aspetta la tua passkey. Una modifica distruttiva ti chiede comunque conferma."
+            },
+            {
+              "question": "Può leggere i miei segreti?",
+              "answer": "I segreti noti tornano mascherati: le letture della configurazione restituiscono segnaposto, e a un agente viene rifiutato di rivelare un valore. Un segreto scritto nei file dell'app è anche in una copia, quindi tieni quelli nei segreti per app."
+            },
+            {
+              "question": "Posso annullare quello che ha fatto?",
+              "answer": "Salva un checkpoint prima della modifica, e dopo l'agente può elencare i file cambiati. Tornare indietro estrae il checkpoint in una nuova copia, e la copia di partenza resta com'era."
+            },
+            {
+              "question": "Cosa viene registrato?",
+              "answer": "Sulla tua macchina, rdc scrive le modifiche alla configurazione, i rifiuti e le rivelazioni di segreti in un log a prova di manomissione, dove ogni riga porta l'hash di quella precedente. I comandi eseguiti dal portale compaiono nella sua cronologia delle esecuzioni, con chi li ha avviati, per 30 giorni."
+            },
+            {
+              "question": "Come tolgo l'accesso a un agente?",
+              "answer": "Revoca il suo accesso nel portale dell'account, e la sua chiamata successiva viene rifiutata. Un owner o un admin può revocare tutti gli agenti di una configurazione in una volta, e l'accesso termina comunque da solo alla scadenza, 7 giorni di default."
+            },
+            {
+              "question": "Cosa questo non protegge?",
+              "answer": "Le credenziali salvate nei file dell'app, che vengono copiate con essa, e un file di configurazione locale letto direttamente da un agente che gira con lo stesso utente. I segreti per app e l'archivio cifrato delle configurazioni chiudono queste due falle."
+            }
+          ]
         },
         "worry": "Un agente può sistemare questo problema lasciando a me la produzione?"
       },
@@ -2594,12 +2740,30 @@
         },
         "allPlansInclude": "Ogni piano include repository cifrati, copie dei sistemi in esecuzione in pochi secondi e ripristini da punti precedenti.",
         "qualify": {
-          "cta": "Verifica se hai i requisiti",
-          "short": "Gratuito se hai i requisiti"
+          "cta": "Richiedilo gratis",
+          "short": "Gratuito se hai i requisiti",
+          "heading": "Professional gratuito",
+          "lead": "Per privati, piccole aziende, istruzione e open source.",
+          "points": {
+            "individuals": "Privati e uso non commerciale",
+            "education": "Progetti di istruzione e open source",
+            "companies": "Aziende con meno di 50 addetti e meno di 500.000 USD tra ricavi e finanziamenti negli ultimi 12 mesi",
+            "limits": "{{users}} utenti ({{specialUsers}} per istruzione e open source), {{machinesAtOnce}}",
+            "machinesAtOnce": "{{machines}} macchine attive contemporaneamente"
+          },
+          "machinesTip": "Alcune approvazioni partono con 1 macchina; le {{machines}} complete arrivano entro 14 giorni.",
+          "note": "Risposta entro 24 ore. Si rinnova ogni 12 mesi."
         },
         "startup": {
-          "heading": "Programma Startup",
-          "cta": "Candidati"
+          "heading": "Startup: 50% di sconto",
+          "cta": "Richiedi il 50% di sconto",
+          "lead": "Per aziende giovani ancora in fase di raccolta fondi.",
+          "points": {
+            "age": "Meno di 5 anni di vita",
+            "raised": "Fino a 5M USD raccolti",
+            "discount": "50% di sconto su Professional o Business",
+            "term": "24 mesi, poi prezzo di listino"
+          }
         },
         "picker": {
           "title": "Confronta due piani",
@@ -2794,7 +2958,18 @@
           "keepRunning": "Le app restano attive se smetti di pagare"
         },
         "payLess": {
-          "heading": "Come pagare meno"
+          "heading": "Come pagare meno",
+          "yearly": {
+            "heading": "Paga annualmente: risparmi il {{percent}}%",
+            "lead": "Per ogni piano a pagamento.",
+            "points": {
+              "plans": "Professional e Business",
+              "same": "Stesso piano, stessi limiti",
+              "when": "Scegli l'annuale quando sottoscrivi"
+            },
+            "cta": "Vedi i prezzi annuali"
+          },
+          "rulesLink": "Regole per Professional gratuito e il programma Startup"
         },
         "hostedFootnote": "Ospitato da Rediacc = eseguito da Rediacc sulla nostra infrastruttura. I tuoi server girano sempre sulla tua.",
         "byoLine": "Usa i tuoi server, il tuo storage di backup, la tua chiave IA, la tua GPU e il tuo identity provider: Rediacc non li conteggia né li fa mai pagare.",
@@ -2823,12 +2998,12 @@
           },
           {
             "id": "start",
-            "answer": "Sì, e senza alcun periodo preliminare. La Licenza gratuita non richiede un account, il piano Gratuito non chiede dati di pagamento e Professional è gratuito se hai i requisiti. Un partner Rediacc può anche rilasciare una licenza Enterprise valida 30 giorni per conoscerlo.",
+            "answer": "Sì, senza limiti di tempo. La Licenza gratuita non richiede un account, il piano Gratuito non chiede dati di pagamento e Professional è gratuito se hai i requisiti. Un partner Rediacc può anche rilasciare una licenza Enterprise valida 30 giorni.",
             "question": "Posso iniziare senza pagare?"
           },
           {
             "id": "programmes",
-            "answer": "Professional gratuito non costa nulla. È pensato per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi). L'idoneità si richiede nell'account, Rediacc risponde entro 24 ore e il piano si rinnova ogni 12 mesi. Il piano ha limiti propri: 3 macchine attive contemporaneamente, 2 utenti (10 per progetti di istruzione e open source), 25 repository, 500 setup al mese e 25 GB di storage di backup ospitato da Rediacc. Il programma Startup è per aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business a pagamento, con tutti i loro limiti, per 24 mesi. Ogni candidatura viene esaminata da una persona. Dopo i 24 mesi il piano continua a prezzo di listino, con un avviso del nuovo prezzo prima della prima fattura, e fino ad allora puoi cambiarlo o disdirlo.",
+            "answer": "Professional gratuito non costa nulla. È pensato per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi). Uno per azienda: i colleghi entrano nell'organizzazione dell'azienda, mentre i progetti di istruzione e open source lo richiedono per singolo progetto. L'idoneità si richiede nell'account, Rediacc risponde entro 24 ore e il piano si rinnova ogni 12 mesi. Il piano ha limiti propri: 3 macchine attive contemporaneamente, 2 utenti (10 per progetti di istruzione e open source), 25 repository, 500 setup al mese e 25 GB di storage di backup ospitato da Rediacc. Alcune approvazioni partono con 1 macchina; le 3 complete arrivano entro 14 giorni. Il programma Startup è per aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business a pagamento, con tutti i loro limiti, per 24 mesi. Ogni candidatura viene esaminata da una persona. Dopo i 24 mesi il piano continua a prezzo di listino, con un avviso del nuovo prezzo prima della prima fattura, e fino ad allora puoi cambiarlo o disdirlo.",
             "question": "Che differenza c'è tra Professional gratuito e il programma Startup?"
           },
           {
@@ -12043,7 +12218,7 @@
         "restoreShop": "Ripristina shop a prima dell'attacco",
         "pipelineCopy": "Dai a ogni pull request la sua copia di app",
         "keyHolders": "Chi può aprire files?",
-        "agentFix": "Lascia che un agente corregga l'app esposta su una copia",
+        "agentFix": "Lascia che un agente lo corregga, entro dei limiti",
         "permitsTakeOver": "Mantieni permits attivo quando city-1 si guasta",
         "patientsDrill": "Ripristina patients accanto al sistema live",
         "financialServices": "Esegui il test di ripristino trimestrale su payments"
@@ -12240,17 +12415,17 @@
   "aiPage": {
     "meta": {
       "title": "AI per i tuoi server, con dei limiti | Rediacc",
-      "description": "L'AI della console non vede mai i segreti, chiede a una persona di approvare ogni azione rischiosa, lavora entro limiti di sicurezza, gira sul tuo modello e tiene d'occhio le CVE note e sfruttate."
+      "description": "L'AI della console tiene nascosti i segreti noti, chiede a una persona di approvare ogni azione rischiosa, lavora entro limiti di sicurezza, gira sul tuo modello e tiene d'occhio le CVE note e sfruttate."
     },
     "hero": {
       "title": "Un'AI che gestisce i tuoi server, in sicurezza",
-      "subtitle": "Chiedi con parole semplici. L'AI non vede mai i tuoi segreti e nulla di rischioso parte senza la tua approvazione.",
+      "subtitle": "Chiedi con parole semplici. I segreti noti restano nascosti all'AI e nulla di rischioso parte senza la tua approvazione.",
       "stageLabel": "L'AI della console risponde a una domanda su una macchina"
     },
     "rows": {
       "secrets": {
-        "heading": "L'AI non vede mai i tuoi segreti",
-        "body": "Un redattore si frappone tra l'output degli strumenti e il modello, e il prompt in uscita viene scansionato di nuovo. Un'etichetta mostra cosa è rimasto nascosto."
+        "heading": "I segreti noti restano nascosti all'AI",
+        "body": "Un unico redattore maschera i segreti che conosce prima che l'output degli strumenti raggiunga il modello, e il prompt in uscita viene scansionato di nuovo. Un'etichetta mostra cosa è rimasto nascosto."
       },
       "approvals": {
         "heading": "Approvi tu ogni azione rischiosa",
@@ -12271,9 +12446,13 @@
     },
     "cta": {
       "title": "Metti al lavoro un'AI di cui ti fidi",
-      "description": "I tuoi segreti restano nascosti, i passaggi rischiosi aspettano la tua passkey e il modello lo scegli tu.",
+      "description": "I segreti noti restano nascosti, i passaggi rischiosi aspettano la tua passkey e il modello lo scegli tu.",
       "primaryCta": "Crea un account gratuito",
       "secondaryLabel": "Leggi la documentazione sull'AI"
+    },
+    "ownAgent": {
+      "text": "Usi un tuo agente, come un assistente di programmazione?",
+      "label": "Vedi Agenti AI, con protezioni"
     }
   },
   "home": {

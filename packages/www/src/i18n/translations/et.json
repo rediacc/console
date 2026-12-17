@@ -286,7 +286,7 @@
     "docs": "Dokumendid",
     "downloads": "Allalaadimised",
     "footerNavigation": "Saidi navigatsioon",
-    "forAiAgents": "AI agentidele",
+    "forAiAgents": "AI-agendid kaitsepiiretega",
     "forCeos": "CEO-dele ja asutajatele",
     "forCtos": "CTO-dele",
     "forDevops": "DevOpsi inseneridele",
@@ -297,7 +297,7 @@
     "partners": "Partnerid",
     "personas": {
       "ai-agent": {
-        "tagline": "CLI-esmane. JSON väljund. Agendisõbralik."
+        "tagline": "Agendid töötavad koopiatel. Tootmine ootab sind."
       },
       "ceo": {
         "tagline": "Etteaimatavad kulud. Null tarnija lukustust."
@@ -1630,18 +1630,54 @@
       "forAiAgents": {
         "bottomCta": {
           "command": "curl -fsSL https://www.rediacc.com/install.sh | bash",
-          "secondary": "Loe agendi dokumentatsiooni",
-          "description": "Paigalda CLI ja lisa AGENTS.md mall. Loo tasuta konto.",
+          "secondary": "Loe agentide turvalisuse dokumentatsiooni",
+          "description": "Paigalda CLI, lisa AGENTS.md mall ja loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Lase tehisintellekti agendil seda koopial proovida"
         },
         "comparison": {
-          "title": "Mida agent kohtab",
-          "description": "Kaks tööriistatüüpi, millega agent kokku puutub, rdc-ga võrreldes. Keskmine veerg erineb müüja järgi, seega selle lahtrid ütlevad seda, mitte ei oska arvata. Rediacci veerg pärineb allikate all loetletud dokumentidest."
+          "title": "Sinu agendi kaitsepiirded pluss Rediacci piirangud",
+          "description": "Sinu agendi kaitsepiirded otsustavad, mida see sinu masinas käivitada võib. Rediacci piirangud otsustavad, mida see käsk kohale jõudes teha saab.",
+          "aspectLabel": "Aspekt",
+          "agentLabel": "Sinu agendi kaitsepiirded",
+          "rediaccLabel": "Rediacci piirangud",
+          "rows": [
+            {
+              "name": "Kus need töötavad",
+              "agent": "Agendi tööriistas, masinas, kus see töötab",
+              "rediacc": "rdc-s, sinu Rediacci kontol ja sinu serverites"
+            },
+            {
+              "name": "Mida need otsustavad",
+              "agent": "Milliseid käske ja muudatusi agent käivitada võib ning millal see sinult esmalt küsib",
+              "rediacc": "Mida käsk kohale jõudes muuta võib: millist hoidlat, milliseid hoste, milliseid saladusi"
+            },
+            {
+              "name": "Tootmise muudatus",
+              "agent": "Käivitub, kui reegel seda lubab või sina selle heaks kiidad",
+              "rediacc": "Originaalil lükatakse tagasi ja proovitakse koopial; tootmine ootab sinu heakskiitu"
+            },
+            {
+              "name": "Võrk",
+              "agent": "Määrab agendi enda liivakast, kui see on olemas",
+              "rediacc": "Koopia pääseb ainult sinu lubatud hostideni, mitte sinu teiste rakendusteni"
+            },
+            {
+              "name": "Juurdepääs",
+              "agent": "Kõik, milleni tema käes olev shell või API-võti ulatub",
+              "rediacc": "Üks konfiguratsioon, soovi korral kirjutuskaitstuna, tööriistade loend ja aegumine; tühistatakse, kui sa nii ütled"
+            },
+            {
+              "name": "Sõltub agendist või režiimist",
+              "agent": "Jah: igal agendil on oma reeglid ja režiimid",
+              "rediacc": "Ei: samad piirangud igas režiimis, iga agendi jaoks, mille rdc ära tunneb"
+            }
+          ],
+          "footnote": "Sinu enda masinas töötava agendi puhul rakendab rdc ise reeglit „kõigepealt koopia” ja kinnitusküsimust. See tunneb mitu levinud kodeerimisabilist ise ära; märgi iga muu agent enne selle käivitumist muutujaga REDIACC_AGENT=1."
         },
         "hero": {
-          "title": "Infrastruktuur, mida tehisintellekti agent saab käsurealt hallata.",
-          "line": "Iga vastus on JSON ja MCP server (Model Context Protocol, standardne viis, kuidas tehisintellekti tööriistad programme kutsuvad) loetleb tööriistad. Agent proovib parenduse koopial ning tootmist puudutav samm ootab sind."
+          "title": "Lase AI-agendil sinu serverites töötada. Tootmist puudutav otsus jääb sulle.",
+          "line": "Agent proovib muudatust koopial, mis pääseb ainult sinu lubatud hostideni. Tootmise muudatus ootab sinu heakskiitu ja teadaolevad saladused tulevad tagasi maskituna."
         },
         "howItWorks": {
           "steps": [
@@ -1652,30 +1688,30 @@
             },
             {
               "title": "Avastamine",
-              "description": "Ühenda assistent MCP serveriga ja MCP (Model Context Protocol) annab sellele toimingute jaoks tüübitud tööriistad. Või lase sellel trükkida kogu käskude viide.",
+              "description": "Ühenda assistent MCP serveriga (Model Context Protocol, standardne viis, kuidas AI-tööriistad programme kutsuvad) ja see loetleb toimingute jaoks tüübitud tööriistad. Või lase sellel trükkida kogu käskude viide.",
               "icon": "code",
               "command": "rdc mcp serve"
             },
             {
               "title": "Juhtimine",
-              "description": "Kontrolli, forgi ja taasta JSON-väljundiga käskude kaudu. Riskantne samm, näiteks tootmise muutmine, ootab inimese pääsuvõtit (seadmepõhine sisselogimine, mis asendab parooli).",
+              "description": "Kontrolli, forgi ja taasta käskudega, mis vastavad JSON-is. Tootmise muudatus ootab sinu heakskiitu.",
               "icon": "shield",
               "command": "rdc repo fork shop --tag fix --up -o json"
             }
           ],
-          "title": "Kolm sammu agendiga hallatud infrastruktuuri juurde"
+          "title": "Kuidas see ühendub"
         },
         "mechanism": {
-          "note": "Agent proovib parenduse esmalt koopial. Tootmist muutev käsk ootab inimese pääsuvõtit (seadmepõhine sisselogimine, mis asendab parooli), mis kiidab heaks täpselt selle käsu, ühe korra, ja kaotab kehtivuse, kui siht on muutunud."
+          "note": "Rediacc rakendab neid piiranguid enda poolel, ükskõik mida agendile öeldi. Pilt näitab järjekorda: muudatus läheb esmalt koopiale ja tootmine ootab inimest."
         },
         "meta": {
-          "description": "Rediaccu juhitakse käsurealt, mis vastab JSON-is, sisselogimiseks on API märgid ja masina saladused ning tööriistade kasutamiseks sisseehitatud MCP server (Model Context Protocol).",
-          "keywords": "tehisintellekti agendid, Claude Code, Cursor, Cline, infrastruktuuri automatiseerimine, CLI, JSON-väljund, omahosting, agendi-põhine, MCP",
-          "title": "Tehisintellekti agentidele: JSON-vastustega CLI ja MCP server | Rediacc"
+          "description": "Lase AI-agendil sinu serverites töötada ja jäta tootmist puudutav otsus endale. Agent proovib muudatusi koopial, tootmine ootab sinu heakskiitu ja teadaolevad saladused tulevad tagasi maskituna.",
+          "keywords": "AI-agentide kaitsepiirded, AI-agendid, agendi õigused, tootmise heakskiit, MCP, Claude Code, Cursor, infrastruktuuri automatiseerimine, omahosting",
+          "title": "AI-agendid kaitsepiiretega sinu serverite jaoks | Rediacc"
         },
         "problem": {
-          "description": "Tehisintellektil põhinev kodeerimisassistent oskab koodi ise kirjutada, testida ja siluda. Infrastruktuuri juurutamisel või kontrollimisel põrkub ta sageli vastu seina: brauserit nõudvad töölauad, inimestele mõeldud sisselogimisvood ja raskesti parsitavad vastused.",
-          "title": "Tehisintellekti agendid on võimsad, kuid enamik infrastruktuuridest neid ei toeta"
+          "description": "Kui agendil on sinu shell või API-võti, on tootmine avatud igale käsule, mis heaks kiidetakse. Kiire jah valele käsule või liiga palju lubav reegel jõuab töötava rakenduseni.",
+          "title": "Sinu agendi kaitsepiirded lõpevad sinu masinas."
         },
         "references": {
           "items": [
@@ -1696,6 +1732,22 @@
               "url": "https://www.rediacc.com/en/docs/ai-agents-safety"
             },
             {
+              "text": "Rediacci dokumentatsioon, Remote MCP Server: agendi juurdepääs määrab ühe konfiguratsiooni, aegumise ja ulatuse ning lubab 60 kutset minutis.",
+              "url": "https://www.rediacc.com/en/docs/ai-agents-mcp-remote"
+            },
+            {
+              "text": "Rediacci dokumentatsioon, Secrets, Redaction and Forks for AI Agents: maskitud lugemised, praeguse väärtuse kontroll ja see, mida koopia ikkagi pärib.",
+              "url": "https://www.rediacc.com/en/docs/ai-agents-safety-secrets"
+            },
+            {
+              "text": "Claude Code'i dokumentatsioon, Configure permissions: reeglid, mis lubavad, küsivad kinnitust või keelavad agendi tegevusi, ning õiguste režiimid.",
+              "url": "https://code.claude.com/docs/en/permissions"
+            },
+            {
+              "text": "Codexi dokumentatsioon, Agent approvals and security: liivakasti režiimid, heakskiidu poliitikad ja võrgujuurdepääs.",
+              "url": "https://learn.chatgpt.com/docs/agent-approvals-security"
+            },
+            {
               "text": "Model Context Protocol, avatud standard tehisintellektirakenduste ühendamiseks tööriistade ja andmetega.",
               "url": "https://modelcontextprotocol.io"
             },
@@ -1707,13 +1759,107 @@
         },
         "rows": {
           "listsTools": {
-            "heading": "Agent leiab tööriistad ja loeb iga vastust ühtemoodi",
-            "body": "Rediacci tööriistaserveriga (MCP, standardne viis, kuidas tehisintellekti tööriistad tarkvara kutsuvad) ühendatud agent loetleb tööriistad ja kutsub neid nime järgi. Terminalita vastab iga käsk JSON-is (programmide loetav lihtne andmevorming) ühes ja samas kujus."
+            "heading": "Agent leiab tööriistad ja kutsub neid nime järgi",
+            "body": "Rediacci tööriistaserveriga ühendatud agent loetleb tööriistad koos nende sisenditega ja kutsub ühe neist nime järgi. Kaugagent näeb ainult neid tööriistu, mida tema juurdepääs lubab."
           },
           "copyReach": {
-            "heading": "Agendi koopia pääseb ainult sinu lubatud hostideni",
-            "body": "Uus koopia pääseb ainult sinna, kust rakenduse kujutised alla laaditakse, ja üks säte lõikab selle täielikult ära või lisab sinu loetletud hostid. Kõik muu lükatakse kohe tagasi koopiast väljaspool hoitava reegliga, mida sees miski muuta ei saa; algse rakenduse võrku see ei piira."
+            "heading": "Koopia jääb oma kasti",
+            "body": "Uus koopia pääseb ainult sinu lubatud hostideni, alguses vaid sinna, kust rakenduse kujutised alla laaditakse. Sinu teiste rakendusteni see ei ulatu ja originaali võrku ei piirata."
+          },
+          "copyFirst": {
+            "heading": "Esmalt töötab see koopial",
+            "body": "Originaalid on agendile kirjutuskaitstud: käsk, mis mõnda neist muudab, lükatakse tagasi, kui inimene pole seda enne agendi käivitumist lubanud, seega agent forgib koopia ja töötab seal. Sinu enda masinas töötava agendi puhul rakendab seda reeglit rdc ise."
+          },
+          "approval": {
+            "heading": "Tootmine ootab sinu heakskiitu",
+            "body": "Portaali vestluses ootab tootmise muudatus pääsuvõtme puudutust (seadmepõhine sisselogimine) ja üks heakskiit katab ühe käsu, ühe korra. Sinu enda agendi puhul küsib tootmise hävitav muudatus sinult esmalt kinnitust."
+          },
+          "secretsMasked": {
+            "heading": "Teadaolevad saladused tulevad tagasi maskituna",
+            "body": "Saladused tulevad tagasi maskitud asendajatena ja agendil ei lubata ühtegi neist paljastada. Saladust ei saa asendada ilma selle praegust väärtust tõendamata."
+          },
+          "scopedAccess": {
+            "heading": "Juurdepääs, mille ulatuse määrad ja mille välja lülitad",
+            "body": "Kaugagent saab ühe konfiguratsiooni, soovi korral kirjutuskaitstuna, tööriistade loendi, aegumise (vaikimisi 7 päeva) ja 60 kutset minutis. Saad tühistada ühe agendi või kõigi juurdepääsu ning server jõustab selle."
+          },
+          "checkpoint": {
+            "heading": "Enne kontrollpunkt, pärast tee tagasi",
+            "body": "Agent salvestab enne muudatust oma koopia oleku ja loetleb pärast muutunud failid. Tagasi minek käivitab sellest kontrollpunktist uue koopia ning koopia, millest see pärineb, jääb samaks."
           }
+        },
+        "terminal": {
+          "caption": "Illustratsioon: agendi käsk põrkub Rediacci piiranguga"
+        },
+        "guardrails": {
+          "title": "Kuus piirangut, mis ei sõltu viibast",
+          "proofLabel": "Loe, kuidas see töötab"
+        },
+        "connect": {
+          "aiLink": {
+            "text": "Otsid Rediacci portaali sisseehitatud assistenti?",
+            "label": "Vaata sisseehitatud AI-d"
+          },
+          "techTitle": "Loodud agentidele, mitte brauseritele",
+          "tech": [
+            {
+              "title": "Käsud, mitte töölauad",
+              "body": "Iga toiming on shelli käsk, nii et agent ei vaja brauserit ega ekraanipilte."
+            },
+            {
+              "title": "Märgid, mitte brauseris sisselogimine",
+              "body": "API märgid ja masina saladused logivad agendi sisse ilma sisselogimislehe abita."
+            },
+            {
+              "title": "Üks JSON-kuju",
+              "body": "Terminalita vastab iga käsk samas JSON-ümbrikus, nii et agent loeb neid kõiki ühtmoodi."
+            },
+            {
+              "title": "Tööriistad, mida see suudab avastada",
+              "body": "MCP server loetleb tüübitud tööriistad käitusajal, nii et agent ei vaja koodi sisse kirjutatud kutseid."
+            }
+          ]
+        },
+        "notProtected": {
+          "title": "Mille eest see ei kaitse",
+          "items": [
+            {
+              "title": "Mandaadid rakenduse enda failides",
+              "body": "Koopia algab täpse koopiana, seega on .env-failis olev makse- või pilvevõti ka koopias ja seal töötav agent saab seda lugeda. Hoia neid rakendusepõhistes saladustes, mida koopia ei päri."
+            },
+            {
+              "title": "Sinu kasutajana töötav agent",
+              "body": "Sinu enda masinas saab agent, mis töötab sama kasutajana kui kohalik konfiguratsioonifail, seda faili otse lugeda. Krüpteeritud konfiguratsioonihoidla sulgeb selle: selle server lükkab tagasi muudatuse, mis ei tõenda praegust väärtust."
+            }
+          ]
+        },
+        "faq": {
+          "heading": "Küsimused agentide ja tootmise kohta",
+          "items": [
+            {
+              "question": "Kas agent saab tootmist ilma minuta muuta?",
+              "answer": "Vaikimisi Rediacci kaudu mitte. Originaali muutev käsk lükatakse agendi puhul tagasi, kui sa pole seda hoidlat enne agendi käivitumist lubanud (kaugagendi puhul selle juurdepääsus), ja portaali vestluses ootab iga tootmise muudatus sinu pääsuvõtit. Hävitav muudatus küsib sinult ikkagi kinnitust."
+            },
+            {
+              "question": "Kas see saab mu saladusi lugeda?",
+              "answer": "Teadaolevad saladused tulevad tagasi maskituna: konfiguratsiooni lugemised tagastavad asendajad ja agendil ei lubata väärtust paljastada. Rakenduse enda failidesse kirjutatud saladus on ka koopias, seega hoia neid rakendusepõhistes saladustes."
+            },
+            {
+              "question": "Kas ma saan selle tehtu tagasi võtta?",
+              "answer": "Salvesta enne muudatust kontrollpunkt ja pärast saab agent muutunud failid loetleda. Tagasi minek võtab kontrollpunkti välja uude koopiasse ning koopia, millest see pärineb, jääb samaks."
+            },
+            {
+              "question": "Mida salvestatakse?",
+              "answer": "Sinu masinas kirjutab rdc konfiguratsiooni muudatused, tagasilükkamised ja saladuste paljastamised logisse, kus iga muutmine jääb nähtavaks: iga rida kannab eelmise rea räsi. Portaali käivitatud käske näidatakse selle käivitusajaloos koos käivitajaga 30 päeva jooksul."
+            },
+            {
+              "question": "Kuidas ma agendi välja lülitan?",
+              "answer": "Tühista selle juurdepääs kontoportaalis ja selle järgmine kutse lükatakse tagasi. Omanik või administraator saab tühistada korraga kõigi konfiguratsiooni agentide juurdepääsu ning juurdepääs lõpeb ka aegumisel ise, vaikimisi 7 päeva pärast."
+            },
+            {
+              "question": "Mille eest see ei kaitse?",
+              "answer": "Rakenduse enda failidesse salvestatud mandaatide eest, mis kopeeritakse koos sellega, ja kohaliku konfiguratsioonifaili eest, mida sama kasutajana töötav agent otse loeb. Rakendusepõhised saladused ja krüpteeritud konfiguratsioonihoidla sulgevad need kaks lünka."
+            }
+          ]
         },
         "worry": "Kas agent saab selle parandada, jättes tootmise minule?"
       },
@@ -2579,12 +2725,30 @@
         },
         "allPlansInclude": "Igas paketis on krüpteeritud hoidlad, töötavate süsteemide koopiad sekunditega ja taastamine varasematest ajahetkedest.",
         "qualify": {
-          "cta": "Kontrolli, kas vastad tingimustele",
-          "short": "Tingimustele vastajale tasuta"
+          "cta": "Taotle tasuta",
+          "short": "Tingimustele vastajale tasuta",
+          "heading": "Tasuta Professional",
+          "lead": "Eraisikutele, väikeettevõtetele, haridusele ja avatud lähtekoodile.",
+          "points": {
+            "individuals": "Eraisikud ja mitteäriline kasutus",
+            "education": "Haridus- ja avatud lähtekoodiga projektid",
+            "companies": "Ettevõtted, kus on alla 50 töötaja ja viimase 12 kuu tulu pluss rahastus jääb alla 500 000 USD",
+            "limits": "{{users}} kasutajat (hariduse ja avatud lähtekoodi puhul {{specialUsers}}), {{machinesAtOnce}}",
+            "machinesAtOnce": "{{machines}} korraga aktiivset masinat"
+          },
+          "machinesTip": "Mõni heakskiit algab 1 masinaga; kõik {{machines}} lisanduvad 14 päeva jooksul.",
+          "note": "Vastus 24 tunni jooksul. Uuendatakse iga 12 kuu järel."
         },
         "startup": {
-          "heading": "Idufirmade programm",
-          "cta": "Kandideeri"
+          "heading": "Idufirmadele: 50% soodsamalt",
+          "cta": "Taotle 50% soodustust",
+          "lead": "Noortele ettevõtetele, kes alles kaasavad raha.",
+          "points": {
+            "age": "Alla 5 aasta vana",
+            "raised": "Kaasatud kuni 5M USD",
+            "discount": "50% soodustust Professional või Business paketile",
+            "term": "24 kuud, seejärel hinnakirja hind"
+          }
         },
         "picker": {
           "title": "Võrdle kahte paketti",
@@ -2779,7 +2943,18 @@
           "keepRunning": "Rakendused töötavad edasi ka siis, kui lõpetad maksmise"
         },
         "payLess": {
-          "heading": "Kuidas vähem maksta"
+          "heading": "Kuidas vähem maksta",
+          "yearly": {
+            "heading": "Maksa aasta kaupa: säästa {{percent}}%",
+            "lead": "Igale tasulisele paketile.",
+            "points": {
+              "plans": "Professional ja Business",
+              "same": "Sama pakett, samad piirangud",
+              "when": "Vali tellides aastane makse"
+            },
+            "cta": "Vaata aastahindu"
+          },
+          "rulesLink": "Tasuta Professional paketi ja idufirmade programmi reeglid"
         },
         "hostedFootnote": "Rediacci majutatud = Rediacc käitab seda meie taristul. Sinu serverid töötavad alati sinu omal.",
         "byoLine": "Kasuta oma servereid, varunduse salvestusruumi, AI-võtit, GPU-d ja identiteedipakkujat: Rediacc ei mõõda neid kunagi ega võta nende eest tasu.",
@@ -2813,7 +2988,7 @@
           },
           {
             "id": "programmes",
-            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele, haridusele, avatud lähtekoodile, mitteärilisele kasutusele ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor). Vastavust taotletakse kontol, Rediacc vastab 24 tunni jooksul ja paketti uuendatakse iga 12 kuu järel. Paketil on oma piirangud: 3 korraga aktiivset masinat, 2 kasutajat (haridus- ja avatud lähtekoodiga projektidel 10), 25 hoidlat, 500 serveri seadistust kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Idufirmade programm on mõeldud alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustust tasulisele Professional või Business paketile koos nende täielike piirangutega 24 kuuks. Iga taotluse vaatab läbi inimene. Pärast 24 kuud jätkub pakett hinnakirjajärgse hinnaga, uuest hinnast teatatakse enne selle esimest arvet ning enne seda saab paketti muuta või tühistada.",
+            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele, haridusele, avatud lähtekoodile, mitteärilisele kasutusele ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor). Üks ettevõtte kohta: kolleegid liituvad ettevõtte organisatsiooniga, haridus- ja avatud lähtekoodiga projektid aga taotlevad iga projekti jaoks eraldi. Vastavust taotletakse kontol, Rediacc vastab 24 tunni jooksul ja paketti uuendatakse iga 12 kuu järel. Paketil on oma piirangud: 3 korraga aktiivset masinat, 2 kasutajat (haridus- ja avatud lähtekoodiga projektidel 10), 25 hoidlat, 500 serveri seadistust kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Mõni heakskiit algab 1 masinaga; kõik 3 lisanduvad 14 päeva jooksul. Idufirmade programm on mõeldud alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustust tasulisele Professional või Business paketile koos nende täielike piirangutega 24 kuuks. Iga taotluse vaatab läbi inimene. Pärast 24 kuud jätkub pakett hinnakirjajärgse hinnaga, uuest hinnast teatatakse enne selle esimest arvet ning enne seda saab paketti muuta või tühistada.",
             "question": "Mis vahe on tasuta Professional paketil ja idufirmade programmil?"
           },
           {
@@ -11992,7 +12167,7 @@
         "restoreShop": "Taasta shop seisuga enne rünnakut",
         "pipelineCopy": "Anna igale pull requestile oma koopia hoidlast app",
         "keyHolders": "Kes saab files avada?",
-        "agentFix": "Lase agendil parandada avatud rakendus koopial",
+        "agentFix": "Lase agendil parandada, piirangute sees",
         "permitsTakeOver": "Hoia permits töös, kui city-1 kukub",
         "patientsDrill": "Taasta patients töötava süsteemi kõrvale",
         "financialServices": "Käivita kvartaalne taastetest payments-il"
@@ -12189,17 +12364,17 @@
   "aiPage": {
     "meta": {
       "title": "Tehisintellekt sinu serveritele, piirangutega | Rediacc",
-      "description": "Konsooli tehisintellekt ei näe saladusi, laseb inimesel kõik riskantse heaks kiita, töötab kaitsepiirete sees, kasutab sinu enda mudelit ja jälgib teadaolevalt ärakasutatavaid CVE-sid."
+      "description": "Konsooli tehisintellekt hoiab teadaolevad saladused peidus, laseb inimesel kõik riskantse heaks kiita, töötab kaitsepiirete sees, kasutab sinu enda mudelit ja jälgib teadaolevalt ärakasutatavaid CVE-sid."
     },
     "hero": {
       "title": "Tehisintellekt, mis haldab sinu servereid turvaliselt",
-      "subtitle": "Küsi lihtsate sõnadega. Tehisintellekt ei näe kunagi sinu saladusi ja miski riskantne ei käivitu ilma sinu heakskiiduta.",
+      "subtitle": "Küsi lihtsate sõnadega. Teadaolevad saladused jäävad tehisintellekti eest peidetuks ja miski riskantne ei käivitu ilma sinu heakskiiduta.",
       "stageLabel": "Konsooli tehisintellekt vastab küsimusele masina kohta"
     },
     "rows": {
       "secrets": {
-        "heading": "Tehisintellekt ei näe sinu saladusi",
-        "body": "Tööriista väljundi ja mudeli vahel on üks redaktor ning väljaminev viip skannitakse uuesti. Märk näitab, mis jäi peidetuks."
+        "heading": "Teadaolevad saladused jäävad tehisintellekti eest peidetuks",
+        "body": "Üks redaktor maskib talle teadaolevad saladused enne, kui tööriista väljund mudelini jõuab, ning väljaminev viip skannitakse uuesti. Märk näitab, mis jäi peidetuks."
       },
       "approvals": {
         "heading": "Kõik riskantse kiidad heaks sina",
@@ -12220,9 +12395,13 @@
     },
     "cta": {
       "title": "Pane usaldusväärne tehisintellekt tööle",
-      "description": "Sinu saladused jäävad peidetuks, riskantsed sammud ootavad sinu pääsuvõtit ja mudeli valid ise.",
+      "description": "Teadaolevad saladused jäävad peidetuks, riskantsed sammud ootavad sinu pääsuvõtit ja mudeli valid ise.",
       "primaryCta": "Loo tasuta konto",
       "secondaryLabel": "Loe tehisintellekti dokumentatsiooni"
+    },
+    "ownAgent": {
+      "text": "Kas käitad oma agenti, näiteks kodeerimisabilist?",
+      "label": "Vaata AI-agente kaitsepiiretega"
     }
   },
   "home": {
