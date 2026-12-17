@@ -124,7 +124,7 @@ def bring_forward(me: str, holder: dict, requested_until: float) -> dict:
     """The lock a live timer holds, with `until` lowered to `requested_until` when that is earlier: the earliest requested wake wins, and a re-arm never postpones a live timer.
     Measured 2026-12-17: the earlier rule (R20261117.5, raise `until` to a later request) turned an arm at 10:48Z for 11:18Z into 11:43Z at the 11:13Z re-arm and 11:48Z at the 11:18Z one, so a session that re-arms before each stop was never woken. A shorter re-arm brings the wake forward, since the sleeper re-reads `until` on each tick.
     The read-compare-replace runs under an exclusive flock on a sidecar file and re-reads the lock inside it, so two concurrent arms cannot let a stale read overwrite an earlier time another arm wrote (review c717e55c.2).
-    The lock is rewritten in place, atomically, from the lock as it stands then; the lock as it stands is returned unchanged when its own time is earlier or equal, and the holder as passed when the lock vanished meanwhile (a released lock is never recreated).
+    The lock is rewritten in place, atomically, from the lock as it stands then; the lock as it stands is returned unchanged when it holds a readable `until` that is earlier or equal (a lock with no readable `until` is rewritten with the requested time), and the holder as passed when the lock vanished meanwhile (a released lock is never recreated).
     A rewrite that fails returns the holder with `rearm_failed` set to the requested time, which `main` reports as an error (review c717e55c.3)."""
     path = lock_path(me)
     tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
@@ -154,7 +154,7 @@ def bring_forward(me: str, holder: dict, requested_until: float) -> dict:
 
 def join(me: str, holder: dict, limit: float | None = None) -> float:
     """Wait for the live timer `holder` to exit, so a duplicate start leaves when the timer does and not before (the harness wakes the session on any exit). Returns the epoch it stopped waiting.
-    The wait ends when the timer's pid is gone, or the lock no longer names it (released or replaced), or the lock's current `until` plus JOIN_GRACE_S has passed, or the epoch `limit` has (main passes the duplicate's own harness deadline less a 60 s margin: the harness kills a start that outlives its Bash timeout, and that exit would wake the session just as an early return does, so the duplicate leaves on its own terms, a minute before it). `until` is re-read each poll, so a re-arm that brings the timer forward shortens the wait with it, and every joined start ends at the same instant."""
+    The wait ends when the timer's pid is gone, or the lock no longer names it (released or replaced), or the lock's current `until` plus JOIN_GRACE_S has passed, or the epoch `limit` has (main passes the duplicate's own harness deadline less a 60 s margin: the harness kills a start that outlives its Bash timeout, and that exit would wake the session just as an early return does, so the duplicate leaves on its own terms, a minute before it). `until` is re-read each poll, so a re-arm that brings the timer forward shortens the wait with it, and every joined start ends at the same deadline, each noticing it on its own JOIN_POLL_S poll, so two joined starts can exit up to JOIN_POLL_S apart."""
     pid = holder.get("pid")
     until = float(holder.get("until") or 0)
     while True:

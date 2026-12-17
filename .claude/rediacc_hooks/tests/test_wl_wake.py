@@ -379,6 +379,27 @@ def test_bring_forward_returns_the_lock_as_it_stands_when_its_time_is_earlier(
     assert wake.bring_forward(ME, {"pid": os.getpid(), "until": now + 7200}, now + 1800) == disk
 
 
+def test_bring_forward_rewrites_a_lock_whose_until_is_unreadable(monkeypatch, tmp_path):
+    """Review 021f1403.2: only a lock with a readable earlier-or-equal `until` is returned unchanged; one without a readable `until` is rewritten with the requested time."""
+    wake = _wake(monkeypatch, tmp_path)
+    now = time.time()
+    holder = {"pid": os.getpid(), "start": now}
+    wake.lock_path(ME).write_text(json.dumps(dict(holder, until="soon")), encoding="utf-8")
+    assert wake.bring_forward(ME, holder, now + 300)["until"] == now + 300
+    assert json.loads(wake.lock_path(ME).read_text(encoding="utf-8"))["until"] == now + 300
+    # CONTROL: a readable earlier `until` is left alone.
+    wake.lock_path(ME).write_text(json.dumps(dict(holder, until=now + 60)), encoding="utf-8")
+    assert wake.bring_forward(ME, holder, now + 300)["until"] == now + 60
+
+
+def test_join_and_bring_forward_docstrings_match_the_code(monkeypatch, tmp_path):
+    """Reviews 021f1403.1 and .2: joined starts poll separately, so the docstring names the JOIN_POLL_S spread; the unchanged-lock rule names the readable `until`."""
+    wake = _wake(monkeypatch, tmp_path)
+    assert "same instant" not in wake.join.__doc__
+    assert "JOIN_POLL_S apart" in wake.join.__doc__
+    assert "no readable `until` is rewritten" in wake.bring_forward.__doc__
+
+
 def test_wk14_dead_lock_names_the_fire_time_of_a_gone_timer(monkeypatch, tmp_path):
     wake = _wake(monkeypatch, tmp_path)
     assert wake.dead_lock(ME) is None, "no lock file is not a dead timer"
