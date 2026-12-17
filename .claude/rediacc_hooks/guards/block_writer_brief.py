@@ -8,7 +8,7 @@ THE DECISION, for an Agent or Task call:
   3. it needs a file list (the prompt's `Owns:` line, else the row's Owns cell), one finishing command (an `Accept:` line, an accept command in backticks, else the row's accept cell) and commit tags (`PR-TASK:` with an epic id, plus `Plan-Box:` or `Fixes-Review:`, a row's plan and box sig counting as the Plan-Box); every missing one is listed in ONE refusal as a paste-ready template;
   4. the file list is matched (`wl_planconc.glob_regex`: `*` stays inside one segment, `**` spans them) against the changed and dirty paths of every lease in the snapshot `.ci/cache/leases-snapshot.json` (`.ci/rediacc_ci/dev/lease_snapshot.py`), minus the shared generated files of `.claude/config/shared-generated.json`.
   A lease still being written, or held, that shares a path REFUSES (a row the snapshot calls writing is first re-read from the live meta files, `lease_snapshot.recheck`, and refuses only when it still reads writing: the snapshot lags an agent's finished mark, #56adf601), naming lease and path; a finished or idle one ADMITS with `land-after: <lease>` on stderr, and the lease is recorded in the spawn claim `block_plan_concurrency` writes (`wl_planconc.note_depends`), so the brief's commits carry `Depends-On-Lease: <lease>`;
-  5. three exception lines the lead may type, each verified: `Owns: tbd -- <area>` (admitted with no file list; the lease's commit-msg hook then refuses a commit without `Owns-Reported:`, `lease_snapshot.owns_check`), `Supersedes-Lease: <id>` (admitted only for a lease held never-land: its hold reason starts `do not land`, or the hold has a `never` field; overlap with it is exempt), `Works-In-Lease: <id>` (admitted only for a lease with a record, a tree and no finished mark; no new lease is cut, its tags are inherited, and overlap with it is exempt);
+  5. three exception lines the lead may type, each verified: `Owns: tbd -- <area>` (admitted with no file list; the lease's commit-msg hook then refuses a commit without `Owns-Reported:`, `lease_snapshot.owns_check`), `Supersedes-Lease: <id>` (admitted only for a lease held never-land: its hold reason starts `do not land`, or the hold has a `never` field; overlap with it is exempt), `Works-In-Lease: <id>` (admitted only for a lease with a record and a tree, finished or not, since a lease's follow-ups go back into it; no new lease is cut, its tags are inherited, and overlap with it is exempt);
   5b. a `Works-In-Lease` brief whose Agent call sets `isolation: "worktree"` REFUSES and names the fix, a spawn without isolation: the harness confines an isolated agent to its own new worktree and refuses every write and git command in the named lease. A SendMessage resume of an isolated agent is `block_isolated_resume`'s, which reads the isolation record the spawn tracker writes;
   6. a `Works-In-Lease` lease whose seed is gone REFUSES with the ready `./run.sh worktree lease --reseed <id>`: its record carries `slimmed` (`./run.sh worktree gc --slim --write`), or its root `node_modules` is missing while the main checkout has one (the twin of `rediacc_ci.dev.lease_slim.needs_seed`). The guard refuses rather than re-seeds: the seed installs every package's dependencies with no bound on its run time, the whole pre-agent chain shares one hook timeout, a seed the harness kills half way leaves a tree that reads as seeded, and a guard that writes a lease tree would be the one writer of this chain. The lead runs the printed command and sends the same spawn again, which then admits.
 
@@ -271,6 +271,15 @@ def _hold(store, lease_id):
     return raw if isinstance(raw, dict) else None
 
 
+def _lease_tree_present(record):
+    """True when the lease record names a `path` that is a directory now; an unreadable record answers False."""
+    try:
+        raw = json.loads(pathlib.Path(record).read_text(encoding="utf-8"))
+        return bool(raw.get("path")) and pathlib.Path(str(raw["path"])).is_dir()
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def _never_land(hold):
     reason = str((hold or {}).get("reason") or "")
     return bool((hold or {}).get("never")) or reason.strip().lower().startswith(NEVER_LAND_PREFIX)
@@ -301,10 +310,10 @@ def exception_problems(root, core, supersedes, works_in):
         record = store / (works_in + ".json")
         if not record.is_file():
             out.append("`Works-In-Lease: %s` names no lease with a record" % works_in)
-        elif (store / (works_in + ".finished")).is_file():
+        elif not _lease_tree_present(record):
+            # A finished writer is the normal case: a lease's follow-ups go back into the same lease (writers-now.md, Slice); only a lease whose tree is gone has nowhere to work (2026-12-17, #ec0f6b02).
             out.append(
-                "`Works-In-Lease: %s` names a lease whose writer finished; cut a new lease"
-                % works_in
+                "`Works-In-Lease: %s` names a lease whose tree is gone; cut a new lease" % works_in
             )
         elif _hold(store, works_in) is not None:
             # A held lease is paused on purpose; the overlap check exempts the named lease, so the hold has to be checked here (review 35a72d00.1).

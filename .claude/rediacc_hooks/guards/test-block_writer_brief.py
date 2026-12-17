@@ -114,6 +114,13 @@ def world(name, snapshot="fresh", modules=False, released=False):
             (tree / "node_modules").mkdir()
         _write(store / (lease + ".json"), json.dumps(record))
     _write(store / "fx-finished.finished", json.dumps({"agent": "a2", "finished_at": 1}))
+    # A record whose tree was removed: nowhere for a Works-In-Lease writer to work.
+    _write(
+        store / "fx-gone.json",
+        json.dumps(
+            {"id": "fx-gone", "path": str(root / "leases" / "fx-gone"), "owner": "cafe0000"}
+        ),
+    )
     if not released:  # `released`: `worktree unhold` removed the file after the snapshot was built
         _write(
             store / "fx-held.hold",
@@ -597,11 +604,19 @@ CASES = [
         ["BLOCKED", "isolation"],
     ),
     (
-        "r13 Works-In-Lease on a finished lease refuses",
+        "c15b Works-In-Lease on a finished lease with its tree admits (follow-ups go into the same lease)",
         {},
         lambda _r: spawn("Owns: b/f.py" + ACCEPT + "\nWorks-In-Lease: fx-finished"),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
+        "r13 Works-In-Lease on a lease whose tree is gone refuses",
+        {},
+        lambda _r: spawn("Owns: b/f.py" + ACCEPT + "\nWorks-In-Lease: fx-gone"),
         2,
-        ["fx-finished", "finished"],
+        ["fx-gone", "tree is gone"],
         [],
     ),
     # ---- a survey row the brief names ----
