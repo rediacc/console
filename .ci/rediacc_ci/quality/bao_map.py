@@ -23,7 +23,7 @@ THE CLASS LISTS ARE THE HAND-EDITED PART. The map's `classes` block holds one pl
 
 "Requested" means a `secrets:` line of a `./.github/actions/bws-secrets` or `./.github/actions/bao-secrets` step in any workflow or action file (the `workflows.call_sites` corpus); the step's job's `environment:` decides main against deploy. "Consumer profile" means `.ci/config/secret-supply.json` `consumers`; only the STORE half of a `STORE > LOCAL` spec counts. Per-company enterprise roles are out of scope (the same ruling); `enterprise/<id>/*` is unchanged.
 
-ONE SOURCE, THREE RENDERINGS. The map's `scopes`, `grants`, `roles`, `token_roles` and `local_tokens` blocks are generated from the constants below; the HCL policies and the role JSON under `.ci/config/bao-policies/` are rendered from those blocks, never typed. Nothing here is applied to the live server: the files are what an operator applies.
+ONE SOURCE, THREE RENDERINGS. The map's `scopes`, `grants`, `roles`, `token_roles` and `local_tokens` blocks are generated from the constants below; the HCL policies and the role JSON under `.ci/config/bao-policies/` are rendered from those blocks, never typed. Nothing here is applied to the live server: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies apply --as root` writes the rendered policies there.
 
 WHAT THE GATE ASSERTS
   1. every NAME a bao-secrets step requests is mapped, and its env name is a legal shell identifier;
@@ -37,7 +37,7 @@ WHAT THE GATE ASSERTS
 
 PENDING IS REPORTED, NOT RED. A pending name has no bao path (the safe direction: nothing is copied), and the gate prints every one by name on every run until a class list takes it. The operator asked for that state while the per-name trace runs.
 
-DELIBERATELY NOT ASSERTED: that a path or a policy is live in OpenBao. That needs a token, and a gate that needs a token degrades to "passed" wherever the token is absent; liveness is proven at run time, where a missing path fails the step naming it.
+DELIBERATELY NOT ASSERTED: that a path or a policy is live in OpenBao. That needs a token, and a gate that needs a token degrades to "passed" wherever the token is absent; liveness is proven at run time, where a missing path fails the step naming it, and `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies check` reads the live policies and token bindings against this rendering.
 
 Control-first: `selftest()` plants each defect in memory and requires a finding for it, and requires the clean fixture to produce none, before any verdict on the tree.
 
