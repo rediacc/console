@@ -2061,13 +2061,13 @@ try {
   );
   // `go test -- ./pkg` tests the package `.` instead ("no Go files"), so the argv carries no `--` and every package is `./`-prefixed, which also keeps a name from reading as a flag.
   const bare = goStepCommand(
-    { cwd: 'private/renet', pkgs: ['pkg/approval', '-run=x'] },
+    { cwd: 'private/renet', pkgs: ['pkg/approval', '-count=1'] },
     '/r',
     () => true
   );
   check(
     'go step command: no -- separator, and every package is ./-prefixed so none reads as a flag',
-    bare.args.join(' ') === 'test ./pkg/approval ./-run=x'
+    bare.args.join(' ') === 'test ./pkg/approval ./-count=1'
   );
   const gone = goStepCommand({ cwd: 'private/renet', pkgs: ['./pkg/gone'] }, '/r', () => false);
   check(
