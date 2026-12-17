@@ -395,3 +395,35 @@ def test_main_re_executes_without_a_token_and_refuses_when_the_profile_is_bound_
     monkeypatch.setenv(dm.PROFILES_ENV, dm.STABLE_PROFILE)
     assert dm.main(["--target", "stable", "--region", "eu"]) == 1
     assert len(seen) == 1
+    # The refusal reason itself, on stderr, and not another exit-1 path (review 92c45c03.1, .2).
+    err = capsys.readouterr().err
+    assert "CLOUDFLARE_API_TOKEN is required" in err
+    assert dm.STABLE_PROFILE in err
+
+
+def test_a_dry_run_never_re_executes(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The module docstring says a dry run never re-executes, token or not (review 92c45c03.3): it goes straight to the deploy, which refuses on its own terms."""
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+    monkeypatch.delenv(dm.PROFILES_ENV, raising=False)
+    seen: list[list[str]] = []
+
+    def fake_run(argv: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        seen.append(argv)
+        return subprocess.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(dm.subprocess, "run", fake_run)
+    called: list[str] = []
+
+    def fake_deploy(_root: object, target: str, region: str, **_: object) -> None:
+        called.append("%s/%s" % (target, region))
+
+    monkeypatch.setattr(dm, "run_deploy", fake_deploy)
+    assert dm.main(["--target", "stable", "--region", "eu", "--dry-run"]) == 0
+    assert seen == []
+    assert called == ["stable/eu"]
+    # CONTROL: the same arguments without --dry-run do re-execute.
+    assert dm.main(["--target", "stable", "--region", "eu"]) == 0
+    assert len(seen) == 1
+    capsys.readouterr()
