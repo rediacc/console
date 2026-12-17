@@ -14,6 +14,7 @@
  * intents instead of pushing (config-slices/write-intents.ts).
  */
 
+import type { StepKey } from '../advisory/step-digest.js';
 import { exportAesKey, fromBase64, importAesKey, toBase64 } from './aes.js';
 import { parseSliceKeys, type SliceKeys } from './leaf-keys.js';
 import type { PolicyKey } from './policy-record.js';
@@ -26,6 +27,18 @@ export interface RunSlicePolicyKey {
   configId: string;
   teamId: string | null;
   cekGeneration: number;
+  /** base64 of the 32 key bytes. */
+  key: string;
+}
+
+/**
+ * The step key of a run slice (PLAN-cli-approval-tap AP17): the fingerprint key of the config the slice was cut from
+ * at the content-key version it was cut at, so the executor recomputes a run's keyed step digest from the request it
+ * opens. It rides sealed beside the run like the leaf keys; the account server never reads it.
+ */
+export interface RunSliceStepKey {
+  configId: string;
+  configKeyVersion: number;
   /** base64 of the 32 key bytes. */
   key: string;
 }
@@ -46,6 +59,36 @@ export interface RunSlice {
    * inside its slice. Absent when the request names nothing absent.
    */
   absent?: string[];
+  /** The step key of the config the slice was cut from (AP17); the executor checks a run's step digest under it. */
+  stepKey?: RunSliceStepKey;
+}
+
+/** The wire form of a step key. */
+export function runSliceStepKey(stepKey: StepKey): RunSliceStepKey {
+  return {
+    configId: stepKey.configId,
+    configKeyVersion: stepKey.configKeyVersion,
+    key: toBase64(stepKey.key),
+  };
+}
+
+/**
+ * The step key a run slice carries, or RUN_SLICE_MALFORMED when it carries none: a run whose step digest must be
+ * checked fails closed without it.
+ */
+export function stepKeyOfSlice(slice: RunSlice | undefined): StepKey {
+  const carried = slice?.stepKey;
+  if (!carried) {
+    throw new RunSliceError(
+      'The config slice of this run carries no step key, so its step digest cannot be checked.',
+      'RUN_SLICE_MALFORMED'
+    );
+  }
+  return {
+    configId: carried.configId,
+    configKeyVersion: carried.configKeyVersion,
+    key: fromBase64(carried.key),
+  };
 }
 
 /** Split a resolved slice's pointers into the leaves the document holds and those it does not. */
@@ -119,12 +162,29 @@ function parsePolicyEntry(raw: unknown): RunSlicePolicyKey {
   return { configId, teamId, cekGeneration, key };
 }
 
+function parseStepKey(raw: unknown): RunSliceStepKey {
+  const ok =
+    isPlainObject(raw) &&
+    typeof raw.configId === 'string' &&
+    raw.configId.length > 0 &&
+    typeof raw.configKeyVersion === 'number' &&
+    Number.isSafeInteger(raw.configKeyVersion) &&
+    raw.configKeyVersion >= 0 &&
+    typeof raw.key === 'string' &&
+    fromBase64(raw.key).byteLength === 32;
+  if (!ok) {
+    throw new RunSliceError('A run slice step key is malformed.', 'RUN_SLICE_MALFORMED');
+  }
+  const { configId, configKeyVersion, key } = raw as unknown as RunSliceStepKey;
+  return { configId, configKeyVersion, key };
+}
+
 /** Parse a run slice from JSON input; RUN_SLICE_MALFORMED when it does not parse. */
 export function parseRunSlice(raw: unknown): RunSlice {
   if (!isPlainObject(raw) || raw.v !== 1) {
     throw new RunSliceError('A run slice must be a v1 object.', 'RUN_SLICE_MALFORMED');
   }
-  const { slice, baseVersion, policy, expiresAt, absent } = raw;
+  const { slice, baseVersion, policy, expiresAt, absent, stepKey } = raw;
   const absentOk =
     absent === undefined ||
     (Array.isArray(absent) &&
@@ -156,6 +216,17 @@ export function parseRunSlice(raw: unknown): RunSlice {
       'RUN_SLICE_MALFORMED'
     );
   }
+  const parsedStepKey = stepKey === undefined ? undefined : parseStepKey(stepKey);
+  if (
+    parsedStepKey &&
+    (parsedStepKey.configId !== parsedSlice.configId ||
+      parsedStepKey.configKeyVersion !== parsedSlice.configKeyVersion)
+  ) {
+    throw new RunSliceError(
+      'A run slice step key names another config or content-key version than its leaf keys.',
+      'RUN_SLICE_MALFORMED'
+    );
+  }
   return {
     v: 1,
     slice: parsedSlice,
@@ -163,6 +234,7 @@ export function parseRunSlice(raw: unknown): RunSlice {
     policy: (policy as unknown[]).map(parsePolicyEntry),
     expiresAt: expiresAt as number,
     ...(absent === undefined ? {} : { absent: absent as string[] }),
+    ...(parsedStepKey === undefined ? {} : { stepKey: parsedStepKey }),
   };
 }
 

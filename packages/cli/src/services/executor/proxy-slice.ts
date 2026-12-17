@@ -28,6 +28,7 @@ import {
   type RunTailKeyGrant,
   runResultKeyGrant,
   runSlicePolicyKey,
+  runSliceStepKey,
   runTailKeyGrant,
   runTailScopeOf,
   unwrapConfigKey,
@@ -218,6 +219,13 @@ export function createProxySlicer(
           policy,
           expiresAt: now() + ttlMs,
           ...(absent.length > 0 ? { absent } : {}),
+          // AP17: the executor recomputes the run's keyed step digest under the key of the config it was cut from.
+          stepKey: runSliceStepKey(
+            await configStepKey(contentKey, {
+              configId: target.configId,
+              configKeyVersion: wrap.configKeyVersion,
+            })
+          ),
         },
         pointers: new Set(pointers),
         cut,

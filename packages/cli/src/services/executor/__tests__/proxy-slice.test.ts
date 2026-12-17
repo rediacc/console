@@ -4,6 +4,7 @@
  * with, the way the browser does (config-session.ts `cutRunSlice`, `applyRunIntents`).
  */
 
+import { configStepKey } from '@rediacc/shared/advisory';
 import {
   cutSliceKeys,
   derivePolicyKey,
@@ -13,6 +14,7 @@ import {
   generateConfigKey,
   RUN_SLICE_TTL_MS,
   runSlicePolicyKey,
+  runSliceStepKey,
   toBase64,
 } from '@rediacc/shared/config-crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -72,6 +74,12 @@ describe('the --proxy slicer', () => {
     expect(handle.slice.policy).toEqual([
       await runSlicePolicyKey(pointer, await derivePolicyKey(cek, { storeId: STORE, ...pointer })),
     ]);
+    // AP17: the step key of the config at the version cut rides beside the leaf keys.
+    expect(handle.slice.stepKey).toEqual(
+      runSliceStepKey(
+        await configStepKey(contentKey, { configId: CONFIG, configKeyVersion: KEY_VERSION })
+      )
+    );
     // Neither the CEK nor the content key is in what leaves.
     const wire = JSON.stringify(handle.slice);
     expect(wire).not.toContain(toBase64(await exportAesKey(cek)));

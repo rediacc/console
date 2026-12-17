@@ -339,7 +339,7 @@ export {
   sealRunResult,
   sealRunResultWithCek,
 } from './run-result.js';
-export type { RunSlice, RunSlicePolicyKey } from './run-slice.js';
+export type { RunSlice, RunSlicePolicyKey, RunSliceStepKey } from './run-slice.js';
 export {
   assertRunSliceLive,
   importRunSlicePolicyKey,
@@ -348,7 +348,9 @@ export {
   RunSliceError,
   runSlicePointers,
   runSlicePolicyKey,
+  runSliceStepKey,
   splitAbsent,
+  stepKeyOfSlice,
 } from './run-slice.js';
 // Scoped keys a hosted executor holds in place of the CEK (Design E4)
 export type {
