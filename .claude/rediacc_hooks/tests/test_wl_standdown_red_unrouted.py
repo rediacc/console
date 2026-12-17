@@ -189,6 +189,7 @@ def _stop_root(tmp_path, monkeypatch):
     (git / "rediacc-worktrees").mkdir(parents=True)
     (git / "HEAD").write_text("ref: refs/heads/b1\n")
     (git / "rediacc-worktrees" / ("%s.json" % LEASE)).write_text("{}")
+    (root / ".claude" / "worktrees" / LEASE).mkdir(parents=True)
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(root))
     monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
     return root, git
@@ -250,6 +251,15 @@ def test_control_the_same_deferral_without_a_hold_is_routed(tmp_path, monkeypatc
     event = {"cwd": str(root), "transcript_path": ""}
     rows = K.resume_author_stop_rows(event, SESSION, root, [WRITER_ITEM])
     assert [r["subject"] for r in rows] == ["lease:%s" % LEASE], rows
+
+
+def test_a_deferred_lease_whose_tree_was_collected_is_not_routed(tmp_path, monkeypatch) -> None:
+    """2026-12-17: agent-a32c2ab4235522f8d's one commit emptied on a rebase and GC collected its tree, yet its old deferral still asked for its author. GC collects only a tree holding nothing unlanded, so no work is owed; the control above, with the tree present, stays routed."""
+    root, git = _stop_root(tmp_path, monkeypatch)
+    _deferred_event(git, LEASE)
+    (root / ".claude" / "worktrees" / LEASE).rmdir()
+    event = {"cwd": str(root), "transcript_path": ""}
+    assert K.resume_author_stop_rows(event, SESSION, root, [WRITER_ITEM]) == []
 
 
 def test_a_report_fold_names_the_author_over_the_items_own_worker() -> None:

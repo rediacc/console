@@ -3719,6 +3719,9 @@ def resume_author_stop_rows(event, session_id, root, items):
 
         requeued = wl_landqueue.queued_alive_at(root)
         deferred = {k: v for k, v in deferred.items() if k not in requeued}
+        # A deferred lease whose tree is gone was collected, which GC does only when it holds nothing unlanded: no work is owed to its author (2026-12-17: agent-a32c2ab4235522f8d, its one commit emptied by a rebase and its tree collected, was still routed).
+        trees = pathlib.Path(root) / ".claude" / "worktrees"
+        deferred = {k: v for k, v in deferred.items() if (trees / k).is_dir()}
     if not deferred and not findings:
         return []
     metas = wl_roster.load_metas(
