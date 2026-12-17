@@ -156,6 +156,14 @@
   margin: 0;
 }
 
+/* Picture-in-picture OFF (TutorialVideoPlayer's `pictureInPicture="off"`: the video dialogs in Firefox, see
+ * utils/picture-in-picture.ts). The skin decides its PiP button from the API alone and ignores the <video>'s
+ * `disablepictureinpicture`, so in Firefox 162, which has the API, the button would stay and its request would be
+ * refused. Hidden here instead; the inline players never get the class. */
+.tvp-shell--no-pip .media-pip-button {
+  display: none;
+}
+
 .tvp-toolbar {
   display: flex;
   align-items: center;

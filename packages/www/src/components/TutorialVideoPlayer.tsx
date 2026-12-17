@@ -23,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getLanguageName, SUPPORTED_LANGUAGES } from '../i18n/language-utils';
 import { useTranslation } from '../i18n/react';
 import type { Language } from '../i18n/types';
+import type { PipMode } from '../utils/picture-in-picture';
 import LanguageMenu from './LanguageMenu';
 import { bindPreferences, subtitlesTrack } from './tutorial-video/preferences';
 // The player's stylesheets are NOT imported here. A module-scope import puts them in this chunk's importedCss, and Astro then links them on every page carrying the hydrator -- 794 pages with no player. They load at runtime instead; see ../scripts/tutorial-video-styles.ts, and check:ci-player-css-scope guards it.
@@ -62,6 +63,12 @@ interface TutorialVideoPlayerProps {
    * language picker and the player behaves exactly as it did before it existed.
    */
   sources?: Record<string, TutorialSourceSet | undefined>;
+  /**
+   * 'off' renders the <video> with `disablepictureinpicture` from creation and hides the skin's PiP button. Only the
+   * video dialogs ask for it, and only in a browser whose own picture-in-picture they cannot follow (Firefox; see
+   * utils/picture-in-picture.ts `dialogPipMode`). Absent means 'on': the inline players are untouched.
+   */
+  pictureInPicture?: PipMode;
 }
 
 // Shape mirrors the `.words.json` sidecar emitted by `packages/www/scripts/lib/vtt-emit.ts::emitWordTimingsJson`, so extending either side means updating the other.
@@ -456,6 +463,11 @@ const LanguagePicker: FC<{
   </div>
 );
 
+/** The shell class and <video> props for the `pictureInPicture` prop. Absent is 'on'. */
+const PIP_ON = { shell: 'tvp-shell', video: {} };
+const PIP_OFF = { shell: 'tvp-shell tvp-shell--no-pip', video: { disablePictureInPicture: true } };
+const pipParts = (mode: PipMode | undefined) => (mode === 'off' ? PIP_OFF : PIP_ON);
+
 const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
   src,
   posterSrc,
@@ -466,6 +478,7 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
   title,
   lang,
   sources,
+  pictureInPicture,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const captionRef = useRef<HTMLDivElement>(null);
@@ -582,8 +595,10 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
       />
     ) : null;
 
+  const pip = pipParts(pictureInPicture);
+
   return (
-    <div className="tvp-shell">
+    <div className={pip.shell}>
       {/*
         `key` builds a FRESH player on every language or orientation change. Video.js
         tears itself down on unmount, so this is no longer working around a destroy() that
@@ -607,6 +622,7 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
                 preload="metadata"
                 playsInline
                 crossOrigin="anonymous"
+                {...pip.video}
               >
                 {activeSubtitles && (
                   <track

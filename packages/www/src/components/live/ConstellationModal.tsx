@@ -18,13 +18,14 @@
  * Picture-in-picture (utils/picture-in-picture.ts): entering it suspends the modal (Overlay's `suspended`: hidden,
  * page unlocked, focus on the node) while the video floats; "back to tab" reopens it, closing the floating window
  * closes it for good (tracked as the close button is), and closing the modal any other way (the browser's Back,
- * another node) exits picture-in-picture. In Firefox, which has no such API, the video is marked
- * `disablepictureinpicture` instead, so Firefox offers no toggle in the modal.
+ * another node) exits picture-in-picture. Firefox opens picture-in-picture in ways the modal never hears about, so
+ * there the stage asks for the player with picture-in-picture off (`data-pip`): `disablepictureinpicture` on its
+ * <video> and no PiP button.
  */
 import type { UiResources } from '@rediacc/account-ui/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { mountPlayers, whenVideoAppears } from '../../scripts/tutorial-video-mount';
-import { exitPip, type PipHandlers, watchPip } from '../../utils/picture-in-picture';
+import { dialogPipMode, exitPip, type PipHandlers, watchPip } from '../../utils/picture-in-picture';
 import Overlay from '../Overlay';
 import type { ModalTarget, ModalView } from '../solution-pages/constellation-modal';
 import { ConstellationPlayer, type PlayerPageData, type PlayerVideo } from './ConstellationPlayer';
@@ -54,6 +55,8 @@ function IntroVideo({ video, title, lang, active, labels, pip }: IntroVideoProps
   // Read when the event comes, so the listener is bound once.
   const pipRef = useRef<PipHandlers>(pip);
   pipRef.current = pip;
+  // Off in Firefox, whose own picture-in-picture entries the modal cannot follow (utils/picture-in-picture.ts). Read once: the player is built from the stage's attributes on mount.
+  const [pipMode] = useState(() => dialogPipMode(document));
 
   // The site's player (tutorial-video-mount.ts, the one the video theater builds), built on the stage from its
   // data attributes; its chunk and stylesheets load now. It starts on its own unless the visitor asked for
@@ -104,6 +107,7 @@ function IntroVideo({ video, title, lang, active, labels, pip }: IntroVideoProps
         data-poster-src={video.poster}
         data-title={title}
         data-lang={lang}
+        data-pip={pipMode}
       />
       {!ready && <img className="cxm__poster" src={video.poster} alt="" decoding="async" />}
       {muted && (

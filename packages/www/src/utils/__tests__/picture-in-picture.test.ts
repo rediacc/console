@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  dialogPipMode,
   exitPip,
   LEAVE_SETTLE_MS,
   leaveOutcome,
@@ -33,6 +34,13 @@ function stageWith(video: FakeVideo) {
 
 const supported: PipDocument = { pictureInPictureEnabled: true };
 
+const CHROMIUM =
+  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36';
+const SAFARI =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Safari/605.1.15';
+const FIREFOX = 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0';
+const FIREFOX_ANDROID = 'Mozilla/5.0 (Android 15; Mobile; rv:162.0) Gecko/162.0 Firefox/162.0';
+
 function recorder() {
   const log: string[] = [];
   return {
@@ -49,8 +57,24 @@ describe('pipSupported', () => {
   it('needs the standard API turned on', () => {
     expect(pipSupported({ pictureInPictureEnabled: true })).toBe(true);
     expect(pipSupported({ pictureInPictureEnabled: false })).toBe(false);
-    // Firefox: no API at all.
+    // Older Firefox: no API at all.
     expect(pipSupported({})).toBe(false);
+  });
+});
+
+describe('dialogPipMode', () => {
+  it('on in Chromium and Safari, which have the API and no entry of their own that bypasses it', () => {
+    expect(dialogPipMode(supported, CHROMIUM)).toBe('on');
+    expect(dialogPipMode(supported, SAFARI)).toBe('on');
+  });
+  it('off in Firefox even with the API (Firefox 162): its own toggle, menu and shortcut fire no events', () => {
+    expect(dialogPipMode(supported, FIREFOX)).toBe('off');
+    expect(dialogPipMode(supported, FIREFOX_ANDROID)).toBe('off');
+  });
+  it('off wherever the API is missing or turned off', () => {
+    expect(dialogPipMode({}, CHROMIUM)).toBe('off');
+    expect(dialogPipMode({ pictureInPictureEnabled: false }, CHROMIUM)).toBe('off');
+    expect(dialogPipMode({}, FIREFOX)).toBe('off');
   });
 });
 
@@ -170,13 +194,27 @@ describe('watchPip', () => {
     expect(disconnect).toHaveBeenCalledOnce();
   });
 
-  it('leaves the videos alone where the API exists (Chromium, Safari)', () => {
+  it('marks the videos and binds no events in Firefox with the API (Firefox 162)', () => {
     const video = new FakeVideo();
-    const { stage } = stageWith(video);
-    const observe = vi.fn(() => () => undefined);
-    watchPip(stage, supported, recorder().handlers, { observe });
-    expect(video.attrs).toEqual({});
-    expect(observe).not.toHaveBeenCalled();
+    const { stage, fire } = stageWith(video);
+    const { log, handlers } = recorder();
+    const add = vi.spyOn(stage, 'addEventListener');
+    watchPip(stage, supported, handlers, { observe: () => () => undefined, userAgent: FIREFOX });
+    expect(video.attrs).toEqual({ disablepictureinpicture: '' });
+    fire('enterpictureinpicture');
+    expect(add).not.toHaveBeenCalled();
+    expect(log).toEqual([]);
+  });
+
+  it('leaves the videos alone where the API exists (Chromium, Safari)', () => {
+    for (const userAgent of [CHROMIUM, SAFARI]) {
+      const video = new FakeVideo();
+      const { stage } = stageWith(video);
+      const observe = vi.fn(() => () => undefined);
+      watchPip(stage, supported, recorder().handlers, { observe, userAgent });
+      expect(video.attrs).toEqual({});
+      expect(observe).not.toHaveBeenCalled();
+    }
   });
 });
 

@@ -35,12 +35,13 @@
  * unlocked, focus back on the opener, the player left in the stage so the floating window keeps playing. "Back to
  * tab" (the video still playing) shows the theater again with focus on its close button; closing the floating
  * window (the video paused) closes the theater. Closing the theater while the video floats, or opening it again
- * from the page, brings the video back out of picture-in-picture. Firefox has no such API: there the stage's
- * video is marked `disablepictureinpicture`, so Firefox shows no picture-in-picture toggle in the theater.
+ * from the page, brings the video back out of picture-in-picture. Firefox opens picture-in-picture in ways the
+ * theater never hears about, so there the stage asks for the player with picture-in-picture off (`data-pip`):
+ * its <video> carries `disablepictureinpicture` and the skin's PiP button is hidden.
  */
 
 import { FOCUSABLE, lockScroll } from '../utils/overlay-lock';
-import { exitPip, watchPip } from '../utils/picture-in-picture';
+import { dialogPipMode, exitPip, watchPip } from '../utils/picture-in-picture';
 import { mountPlayers, whenVideoAppears } from './tutorial-video-mount';
 
 let root: HTMLElement | null = null;
@@ -190,6 +191,8 @@ export function openTheater(mount: HTMLElement): void {
     delete stage.dataset.hydrated;
     delete stage.dataset.observed;
     delete stage.dataset.clickToLoad;
+    // Picture-in-picture off in Firefox, whose own entries the theater cannot follow (utils/picture-in-picture.ts): the player builds its <video> with the attribute and without the PiP button.
+    stage.dataset.pip = dialogPipMode(document);
 
     // A STAND-IN WHILE THE 122 KB CHUNK IS IN FLIGHT. The overlay opens in the same tick as the click, which is the whole point -- but the player is several hundred milliseconds behind it, and an empty black rectangle for that long reads as a broken click. The poster is already decoded in the page, so cloning it costs one element and paints immediately.
     const poster = mount.querySelector('.video-poster-preview');
