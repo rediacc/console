@@ -40,6 +40,8 @@ PERIOD_DEFAULT = "768h"
 PERIOD_RE = re.compile(r"^[1-9][0-9]*h$")
 #: The local token kinds, in the order they are worked. The policy each one carries when it is re-minted is the map's `local_tokens.<kind>.policy` (`policies`), the same entry `bao_map` renders the policies from and `rediacc_ci.ops.bao_policies check` compares the live binding against.
 KINDS = ("release", "admin", "pr")
+#: The only policy each kind may be minted with, whatever the map says. The map chooses, this allowlist bounds it: a map edit naming `root`, `default`, another kind's policy or an unknown name is refused before the admin token mints anything (review 5409f545.1).
+ALLOWED = {"release": "local-release", "admin": "local-admin", "pr": "pr-safe"}
 
 
 class RefusedError(Exception):
@@ -110,12 +112,18 @@ def renew(doc: dict, token: str, period: str) -> bool:
 
 
 def policies(doc: dict, kind: str) -> tuple[str, ...]:
-    """The policies a re-minted `kind` token carries: the map's `local_tokens.<kind>.policy`. Raises RefusedError when the map names none."""
-    entry = (doc.get("local_tokens") or {}).get(kind)
+    """The policies a re-minted `kind` token carries: the map's `local_tokens.<kind>.policy`. Raises RefusedError when the map names none, or a policy other than the kind's `ALLOWED` one."""
+    tokens = doc.get("local_tokens")
+    entry = tokens.get(kind) if isinstance(tokens, dict) else None
     policy = entry.get("policy") if isinstance(entry, dict) else None
     if not isinstance(policy, str) or not policy:
         raise RefusedError(
             "%s names no local_tokens.%s.policy; nothing is minted" % (bao_env.MAP_REL, kind)
+        )
+    if policy != ALLOWED.get(kind):
+        raise RefusedError(
+            "%s names local_tokens.%s.policy %r; a %s token is only ever minted with %s, nothing is minted"
+            % (bao_env.MAP_REL, kind, policy, kind, ALLOWED.get(kind, "nothing"))
         )
     return (policy,)
 

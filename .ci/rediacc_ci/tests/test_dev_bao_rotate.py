@@ -224,6 +224,48 @@ def test_a_kind_the_map_names_no_policy_for_is_refused_and_nothing_is_minted(rig
     assert _file(cfg, "release") == _tok("r")
 
 
+def _set_local_tokens(value) -> None:
+    mp = Path(os.environ["BAO_ENV_ROOT"]) / ".ci" / "config" / "bao-secret-map.json"
+    doc = json.loads(mp.read_text())
+    doc["local_tokens"] = value
+    mp.write_text(json.dumps(doc))
+
+
+@pytest.mark.parametrize(
+    ("kind", "policy"),
+    [
+        ("release", "root"),
+        ("admin", "root"),
+        ("release", "default"),
+        ("release", "admin"),
+        ("release", "local-admin"),
+        ("pr", "local-release"),
+        ("admin", "something-new"),
+    ],
+)
+def test_a_map_policy_outside_the_kinds_allowlist_is_refused_and_nothing_is_minted(
+    rig, capsys, kind, policy
+):
+    mod, fake, cfg = rig
+    _set_local_tokens({**LOCAL_TOKENS, kind: {"file": "bao-%s-token" % kind, "policy": policy}})
+    before = _file(cfg, kind)
+    assert mod.main(["--remint", "--kind", kind]) == 1
+    out = capsys.readouterr().out
+    assert out.startswith("%s REFUSED:" % kind)
+    assert policy in out
+    assert fake.minted == 0
+    assert _file(cfg, kind) == before
+
+
+@pytest.mark.parametrize("value", [["release"], "local-release", 7])
+def test_a_non_object_local_tokens_is_a_per_kind_refusal_not_a_traceback(rig, capsys, value):
+    mod, fake, _cfg = rig
+    _set_local_tokens(value)
+    assert mod.main(["--remint", "--kind", "release"]) == 1
+    assert capsys.readouterr().out.startswith("release REFUSED:")
+    assert fake.minted == 0
+
+
 def test_dry_run_contacts_nothing_and_writes_nothing(rig, capsys):
     mod, fake, _cfg = rig
     assert mod.main(["--dry-run"]) == 0
