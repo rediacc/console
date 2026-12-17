@@ -9,12 +9,15 @@ Bench signs with the production key, and once a production machine backs up thro
 
 THE ONE OVERRIDE (operator ruling ASKED:2026-12-13T08:02Z: the bench signer drills may stop signer-bench-eu briefly, between hostinger's scheduled backups, restarted at once). A declared-subscription refusal of a signer STOP is lifted only by an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z` (the flag `--protected-stop-asked`, or `STOP_ASKED_ENV` from the proof cycle) that `rediacc_ci.deploy.deploy_signer.stop_refusal` admits: the minute proven against this session's transcript, `asked_age_refusal` (no older than `STOP_ASKED_MAX_AGE_S`, not in the future), and `backup_window_refusal` (each declared machine of the signer's region read through `read_backup_timers`, with no backup running and no backup timer inside the `STOP_BUDGET_S` stop window, `drills.backup_window`'s own lead and tail around it; a read that fails refuses). Rolling per-repo backups (hostinger's 5 min mail) may fail during the stop and are ignored (`backup_window.is_rolling`, operator ruling ASKED:2026-12-13T08:25Z); the nightly, the openbao backup and the verify jobs still block. The same answer admits the region's cut (`cut_region`) under the same checks (ASKED:2026-12-13T08:25Z). It never lifts an empty or unreadable declaration or a production signer.
 
+STANDING RULINGS (operator ruling ASKED:2026-12-16T08:40Z: bench signer stops need no per-day approval, the backup-window check kept). The declaration's `standing_stop_rulings` list records an operator answer that holds until a reviewed commit removes it: each entry names its `asked` minute, a `signers` pattern (fnmatch, confined to `signer-bench-*`) and a `reason` quoting the ruling. An override naming a recorded ruling for the signer being stopped is admitted by `override_refusal` without the transcript proof and without the age check: the recorded entry is the proof, since a later session's transcript never holds the earlier answer. The future-minute check, `backup_window_refusal`, and every refusal outside the override (an empty or unreadable declaration, a production signer) still apply. An answer no ruling records keeps the transcript proof and the 24 h age check.
+
 Each entry names the `region` of the bench that holds it (`eu`, `us`, `asia`), and a refusal covers only that region: a us wipe is not stopped by an eu subscription. A refusal asked without a region (a drill's `refuse_ids`) covers every entry. There is no override flag. A file that cannot be read or parsed, or an entry without a UUID `subscription_id`, is a refusal too: the guard fails closed. `target_refusal` is reset_bench's third check, also before any credential: the database and buckets the region's bench config names must be bench-named and bound by no production region config (`workers/account/wrangler.<region>.toml`).
 """
 
 from __future__ import annotations
 
 import datetime
+import fnmatch
 import json
 import re
 import subprocess
@@ -59,6 +62,9 @@ BENCH_CONFIG = "%s-bench"
 TIMER_READ_TIMEOUT_S = 180
 
 
+STANDING_KEY = "standing_stop_rulings"
+
+
 class ProductionRefusalError(Exception):
     """A destructive bench step would touch a declared production subscription, or the declaration cannot be read."""
 
@@ -70,6 +76,15 @@ class Protected:
     reason: str
     # The bench that holds the subscription; "" (never produced by `load`, which requires one) stands for every region.
     region: str = ""
+
+
+@dataclass(frozen=True)
+class StandingRuling:
+    """An operator answer recorded as standing: `asked` admits a stop of any signer matching `signers` with no age limit."""
+
+    asked: str
+    signers: str
+    reason: str
 
 
 def config_path(root: pathlib.Path | None = None) -> pathlib.Path:
@@ -113,6 +128,65 @@ def load(path: pathlib.Path | None = None) -> list[Protected]:
             )
         )
     return out
+
+
+def _asked_minute(asked: str) -> datetime.datetime | None:
+    """The UTC minute of an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z`, or None when it is malformed or names no real minute."""
+    m = STOP_ASKED_RE.fullmatch(asked or "")
+    if not m:
+        return None
+    try:
+        return datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M").replace(tzinfo=datetime.UTC)
+    except ValueError:
+        return None
+
+
+def load_standing(path: pathlib.Path | None = None) -> list[StandingRuling]:
+    """The declaration's standing signer-stop rulings (`STANDING_KEY`); none when the key is absent. ProductionRefusalError when the file is unreadable, the key is not a list, or an entry lacks a real ASKED minute, a `signers` pattern under `signer-bench-` or a reason."""
+    target = path or config_path()
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ProductionRefusalError(
+            "cannot read %s (%s); the bench production guard fails closed" % (CONFIG_REL, exc)
+        ) from None
+    entries = data.get(STANDING_KEY, []) if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        raise ProductionRefusalError(
+            "%s `%s` is not a list; the guard fails closed" % (CONFIG_REL, STANDING_KEY)
+        )
+    out: list[StandingRuling] = []
+    for index, entry in enumerate(entries):
+        item = entry if isinstance(entry, dict) else {}
+        asked, signers, reason = (item.get(k) for k in ("asked", "signers", "reason"))
+        ok = (
+            isinstance(asked, str)
+            and _asked_minute(asked) is not None
+            and isinstance(signers, str)
+            and signers.startswith(SIGNER_PREFIX)
+            and len(signers) > len(SIGNER_PREFIX)
+            and isinstance(reason, str)
+            and reason.strip()
+        )
+        if not ok:
+            raise ProductionRefusalError(
+                "%s `%s` entry %d needs `asked` (ASKED:<YYYY-MM-DDTHH:MM>Z), `signers` (a %s* pattern) and a `reason`; the guard fails closed"
+                % (CONFIG_REL, STANDING_KEY, index, SIGNER_PREFIX)
+            )
+        out.append(StandingRuling(asked=asked, signers=signers, reason=reason))
+    return out
+
+
+def standing_ruling(
+    signer: str, asked: str, rulings: Sequence[StandingRuling]
+) -> StandingRuling | None:
+    """The recorded standing ruling that `asked` names for `signer`, or None. Only a bench signer is ever covered, whatever a pattern says."""
+    if not signer.startswith(SIGNER_PREFIX):
+        return None
+    for ruling in rulings:
+        if ruling.asked == asked and fnmatch.fnmatchcase(signer, ruling.signers):
+            return ruling
+    return None
 
 
 def _describe(entries: Iterable[Protected]) -> str:
@@ -252,21 +326,22 @@ def clock() -> float:
     return time.time()
 
 
-def asked_age_refusal(asked: str, now: float) -> str | None:
-    """Why the operator answer `asked` is too old or malformed to admit a stop at epoch `now`, or None: its minute must parse, be at most `STOP_ASKED_MAX_AGE_S` old and no more than `STOP_ASKED_SKEW_S` ahead."""
-    m = STOP_ASKED_RE.fullmatch(asked or "")
-    at = None
-    if m:
-        try:
-            at = datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M").replace(
-                tzinfo=datetime.UTC
-            )
-        except ValueError:
-            at = None
+def asked_age_refusal(
+    asked: str,
+    now: float,
+    *,
+    signer: str | None = None,
+    standing: Sequence[StandingRuling] = (),
+) -> str | None:
+    """Why the operator answer `asked` is too old or malformed to admit a stop at epoch `now`, or None: its minute must parse, be at most `STOP_ASKED_MAX_AGE_S` old and no more than `STOP_ASKED_SKEW_S` ahead. The age limit alone is skipped when `asked` names a ruling of `standing` that covers `signer` (`standing_ruling`); with no signer given it always applies."""
+    at = _asked_minute(asked)
     if at is None:
         return "the override %r is not an operator answer ASKED:<YYYY-MM-DDTHH:MM>Z" % (asked,)
     age = now - at.timestamp()
-    if age > STOP_ASKED_MAX_AGE_S:
+    if age < -STOP_ASKED_SKEW_S:
+        return "the override %s lies in the future of this host's clock" % asked
+    held = signer is not None and standing_ruling(signer, asked, standing) is not None
+    if age > STOP_ASKED_MAX_AGE_S and not held:
         return (
             "the override %s is %d h old; an answer admits a stop for %d h only, so ask again"
             % (
@@ -275,9 +350,27 @@ def asked_age_refusal(asked: str, now: float) -> str | None:
                 STOP_ASKED_MAX_AGE_S // 3600,
             )
         )
-    if age < -STOP_ASKED_SKEW_S:
-        return "the override %s lies in the future of this host's clock" % asked
     return None
+
+
+def override_refusal(
+    signer: str,
+    asked: str,
+    entries: Sequence[Protected],
+    *,
+    now: float,
+    prove: Callable[[str, str], str],
+    timers: Callable[[str, str], tuple[int, str]] | None = None,
+    standing: Sequence[StandingRuling] | None = None,
+) -> str | None:
+    """Why the operator answer `asked` cannot lift the declared-subscription refusal of stopping `signer`, or None when it lifts it. `prove(signer, asked)` (`enterprise.proof.asked_refusal`: a bench signer, the minute shape, the minute in this session's transcript) is skipped when `asked` names a recorded standing ruling for `signer` (`standing`, default `load_standing()`), and so is the age limit; the future-minute check and `backup_window_refusal` always run."""
+    rulings = load_standing() if standing is None else standing
+    held = standing_ruling(signer, asked, rulings) is not None
+    return (
+        (None if held else (prove(signer, asked) or None))
+        or asked_age_refusal(asked, now, signer=signer, standing=rulings)
+        or backup_window_refusal(signer, entries, timers)
+    )
 
 
 def read_backup_timers(region: str, machine: str) -> tuple[int, str]:
