@@ -218,6 +218,70 @@
   background: color-mix(in oklch, var(--primary) 12%, var(--card));
 }
 
+/* The home hero's job chips (ProductStage.astro `jobs`, operator decision 2026-12-17): the row shows at every width,
+   centred above the frame where it fits, and the current chip fills from its start as its chat plays. The fill is a
+   transform the stage's script animates (one per stage); under reduced motion it steps with no animation. */
+.st-stage[data-stage='home-hero'] .st-chips {
+  display: block;
+}
+
+.st-chips[data-jobs] .st-chips__chip {
+  position: relative;
+  isolation: isolate;
+}
+
+.st-chips__fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in oklch, var(--primary) 26%, var(--card));
+  transform: scaleX(0);
+  transform-origin: left center;
+  visibility: hidden;
+}
+
+[dir='rtl'] .st-chips__fill {
+  transform-origin: right center;
+}
+
+.st-chips__chip[aria-current='true'] .st-chips__fill {
+  visibility: visible;
+}
+
+/* The shown chat's result, one line under the chips (two reserved on a phone, so a longer one moves nothing). */
+.st-result {
+  margin: var(--space-1) 0 var(--space-3);
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-result__label {
+  margin-inline-end: var(--space-2);
+  color: var(--foreground);
+  font-weight: var(--font-weight-medium, 500);
+}
+
+@media (min-width: 900px) {
+  .st-stage[data-stage='home-hero'] .st-chips__list {
+    justify-content: center;
+    padding: 0 0 var(--space-2);
+    mask-image: none;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .st-result {
+    min-height: 2.8em;
+    text-align: start;
+    white-space: normal;
+  }
+}
+
 .st-shell__user {
   display: flex;
   align-items: center;
@@ -449,6 +513,10 @@
   padding: var(--space-2) var(--space-3) 0;
 }
 
+.st-stage[data-fullscreen] .st-result {
+  padding-inline: var(--space-3);
+}
+
 /* Touch-sized controls in full screen: at least 44px each. */
 .st-stage[data-fullscreen] .lv-nav__button,
 .st-stage[data-fullscreen] .lv-caption__dot,
@@ -468,9 +536,11 @@
   overflow: hidden;
 }
 
-/* A short screen (a phone in landscape) in full screen: the chat keeps the height; the chips and the small print go. */
+/* A short screen (a phone in landscape) in full screen: the chat keeps the height; the chips, the result line and the
+   small print go. */
 @media (max-height: 500px) {
   .st-stage[data-fullscreen] .st-chips,
+  .st-stage[data-fullscreen] .st-result,
   .st-stage[data-fullscreen] .lv-replay__caption {
     display: none;
   }

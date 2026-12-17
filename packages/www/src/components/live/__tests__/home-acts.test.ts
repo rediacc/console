@@ -6,7 +6,8 @@ import {
   homeChats,
   sampleChats,
 } from '../../../data/sample-chats';
-import { AI_RECENTS, HOME_RECENTS } from '../../stage/stage-data';
+import en from '../../../i18n/translations/en.json';
+import { AI_RECENTS, HOME_JOBS, HOME_RECENTS } from '../../stage/stage-data';
 import { afterEnd, FIRST_AT, PICTURE_ACTS, pastEdge, pickedAt } from '../home-acts';
 import { CAPTION_SETS, NAV_TEXT, STORY_CAPTIONS } from '../step-captions';
 
@@ -37,6 +38,25 @@ describe('the home player (one player in the hero)', () => {
     expect(new Set(keys).size).toBe(keys.length);
     for (const r of HOME_RECENTS) {
       expect(sampleChats.some((c) => c.id === r.chat)).toBe(true);
+    }
+  });
+
+  it('names one job chip per home chat, in the play order, in at most 24 English characters', () => {
+    expect(HOME_JOBS.map((j) => j.chat)).toEqual([...HOME_CHAT_IDS]);
+    const keys = HOME_JOBS.map((j) => j.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const job of HOME_JOBS) {
+      expect(job.en.length, job.key).toBeLessThanOrEqual(24);
+      expect(homeChats.find((c) => c.id === job.chat)?.intent?.result, job.chat).toBeTruthy();
+    }
+  });
+
+  it("keeps each job chip's English result key equal to its chat's result", () => {
+    const results = (en as { home?: { hero?: { jobs?: { results?: Record<string, string> } } } })
+      .home?.hero?.jobs?.results;
+    for (const job of HOME_JOBS) {
+      const chat = homeChats.find((c) => c.id === job.chat);
+      expect(results?.[job.key], `home.hero.jobs.results.${job.key}`).toBe(chat?.intent?.result);
     }
   });
 

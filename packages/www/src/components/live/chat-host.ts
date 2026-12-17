@@ -3,6 +3,7 @@
  * the chat count, where to start, and where it hands back (its loop's end, a step past either end, the machine
  * pair it drew for the recents' titles).
  */
+import type { ChatShare } from './scene-progress';
 import type { Autoplay } from './use-autoplay';
 
 export interface ChatHost {
@@ -18,4 +19,6 @@ export interface ChatHost {
   onEdge: (direction: -1 | 1) => void;
   /** The drawn machine pair's names, for the recents' titles. */
   onFill: (values: Readonly<Record<string, string>>) => void;
+  /** How far the chat has played (scene-progress.ts chatShareOf), for the home hero's job chips. */
+  onProgress?: (share: ChatShare) => void;
 }

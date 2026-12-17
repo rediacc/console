@@ -12340,7 +12340,19 @@
     },
     "hero": {
       "line": "Rediacc copies your whole live system in seconds, on servers you own.",
-      "stageLabel": "The Rediacc console answering a question about a machine"
+      "stageLabel": "The Rediacc console answering a question about a machine",
+      "jobs": {
+        "fork": "Test an upgrade safely",
+        "backupNow": "Back up before a change",
+        "moveShop": "Move to another region",
+        "cve": "Patch an exploited CVE",
+        "results": {
+          "fork": "Upgrade tested on the copy. shop was not touched.",
+          "backupNow": "Only changed parts uploaded, encrypted. Snapshot read back and checked.",
+          "moveShop": "shop runs in {targetCity} after one passkey and 20.5 s of downtime.",
+          "cve": "Fix tested on a copy, then shop fixed after one passkey."
+        }
+      }
     },
     "stage": {
       "prompt": "Which repos are running on eu-1?",

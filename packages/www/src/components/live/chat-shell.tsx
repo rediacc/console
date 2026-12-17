@@ -38,7 +38,7 @@ import { CLICK_REASON } from './hold-reasons';
 import { type PasskeyBeat, PasskeyMoment } from './PasskeyMoment';
 import { pairValues } from './regions';
 import { StepNav } from './StepNav';
-import type { SceneTimeline } from './scene-progress';
+import { chatShareOf, type SceneTimeline } from './scene-progress';
 import type { StepCaptions } from './step-captions';
 import { type ResultStep, stepTarget } from './use-autoplay';
 import { useRegionPair } from './use-region-pair';
@@ -146,9 +146,16 @@ export function ChatNav<S>({
   result?: ResultStep<S>;
   children?: ReactNode;
 }) {
-  const { play } = host;
+  const { play, onProgress } = host;
   const [manualState, setManualState] = useState<S | undefined>(undefined);
   const ring = useSceneRing(timeline, state, manualState, playing);
+  // The chat's progress for the home hero's job chips: the beat shown, filled by its ring (none under reduced motion).
+  const shown = reduced ? undefined : ring;
+  const total = captions.items.length;
+  const { key, from, to, ms, running } = chatShareOf(index, total, shown);
+  useEffect(() => {
+    onProgress?.({ key, from, to, ms, running });
+  }, [onProgress, key, from, to, ms, running]);
   const go = (next: S | null, delta: -1 | 1 = 1) => {
     play.interact();
     const target = stepTarget(next, delta, result);
@@ -167,7 +174,7 @@ export function ChatNav<S>({
         prefix={host.prefix}
         line={index < 0 ? (captions.intro ?? '') : undefined}
         lead={lead}
-        ring={reduced ? undefined : ring}
+        ring={shown}
         onSelect={(i) => go(seek(i))}
         onPrev={() => go(step(-1), -1)}
         onNext={() => go(step(1), 1)}

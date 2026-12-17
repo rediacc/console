@@ -19,18 +19,31 @@
  *     which showed only the word "SERVERS" at 390;
  *   - the secondary CTA, so one action reads as the action;
  *   - then, in round 6, the primary CTA too (operator decision n6: no CTA
- *     buttons in any hero). n6 still holds: the hero states the claim; the
- *     actions are the nav's "Get Started" and the closing band.
+ *     buttons in any hero). The operator changed n6 for this hero on
+ *     2026-12-17: one button, "Create free account", under the line, as the
+ *     solution pages' hero has had since 2026-12-16 (SolutionTemplate.astro,
+ *     the same `sp-btn-primary` and `cta_click` tracking, label `home-hero`).
  *
  * Phase 2 of the cyber redesign (2026-12-13, aikido.dev as the reference for
  * scale) leads with a ProductStage: H1, one line, then the product itself at
  * full content width. The two-sentence `hero.subtitle` gave way to the
  * one-line `home.hero.line`.
+ *
+ * Operator decisions 2026-12-17 (a comparison with slack.com): under the
+ * button, the stage's job chips at every width (`home.hero.jobs.*`, one per
+ * home chat, ProductStage.astro `jobs`), each filling as its chat plays, and
+ * the shown chat's result in one line under them. The results are catalog
+ * keys `home.hero.jobs.results.*`, equal in English to the sample chats' own
+ * `intent.result` (src/data/sample-chats; a test keeps them equal).
  */
 import type { Language } from '../../i18n/types';
 import { createTranslator } from '../../i18n/utils';
+import { homeChats } from '../../data/sample-chats';
+import AccountLink from '../AccountLink.astro';
 import ProductStage from '../stage/ProductStage.astro';
+import { HOME_JOBS } from '../stage/stage-data';
 import HomeChatStage from '../live/HomeChatStage.astro';
+import { INTENT_TEXT } from '../live/intent';
 
 interface Props {
   lang: Language;
@@ -38,15 +51,40 @@ interface Props {
 
 const { lang } = Astro.props as Props;
 const { t } = createTranslator(lang);
+// Each job chip's words and its chat's result (HOME_JOBS follows HOME_CHAT_IDS; a test keeps them equal).
+const jobs = HOME_JOBS.map((job) => ({
+  chat: job.chat,
+  label: t(`home.hero.jobs.${job.key}`, job.en),
+  // The result line's words: the catalog's (translatable), which a test holds equal to the chat's own result in
+  // English; the chat's result only while a key is missing.
+  result: t(
+    `home.hero.jobs.results.${job.key}`,
+    homeChats.find((chat) => chat.id === job.chat)?.intent?.result ?? ''
+  ),
+}));
 ---
 
 <section class="sp-home-hero">
   <div class="sp-home-hero-inner">
     <h1>{t('hero.title')}{t('hero.titleHighlight')}</h1>
     <p class="sp-home-hero-sub">{t('home.hero.line')}</p>
+    <AccountLink
+      label={t('getStarted.cta.primary')}
+      className="sp-btn-primary"
+      trackEvent="cta_click"
+      trackLabel="home-hero"
+      trackDest="account"
+    />
   </div>
   <div class="sp-home-hero-stage">
-    <ProductStage lang={lang} id="home-hero" label={t('home.hero.stageLabel')} recents="home">
+    <ProductStage
+      lang={lang}
+      id="home-hero"
+      label={t('home.hero.stageLabel')}
+      recents="home"
+      jobs={jobs}
+      resultLabel={t(...INTENT_TEXT.result)}
+    >
       <HomeChatStage lang={lang} />
     </ProductStage>
   </div>

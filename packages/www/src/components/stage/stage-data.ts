@@ -42,3 +42,15 @@ export const HOME_RECENTS = [
   { key: 'moveShop', en: 'Move shop to {targetCity}', chat: 'move-shop' },
   { key: 'cve', en: 'Known exploited vulnerabilities on Frankfurt', chat: 'fix-a-cve' },
 ] as const;
+
+/**
+ * The home hero's job chips (ProductStage.astro `jobs`, operator decision 2026-12-17): what a visitor wants done, one
+ * chip per home chat in HOME_CHAT_IDS order (a test keeps them equal). The chip plays its chat and fills as it plays;
+ * the sidebar keeps the chats' own titles (HOME_RECENTS). Keys `home.hero.jobs.<key>`; English at most 24 characters.
+ */
+export const HOME_JOBS = [
+  { key: 'fork', en: 'Test an upgrade safely', chat: 'fork-a-repo' },
+  { key: 'backupNow', en: 'Back up before a change', chat: 'back-up-now' },
+  { key: 'moveShop', en: 'Move to another region', chat: 'move-shop' },
+  { key: 'cve', en: 'Patch an exploited CVE', chat: 'fix-a-cve' },
+] as const;

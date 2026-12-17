@@ -12,6 +12,13 @@
  * event, live/chat-events.ts); the island reports the chat it shows (`lv:chat-shown`) and the recent is marked
  * current. Below 900px the sidebar is hidden; the same recents show as a row of chips above the frame.
  *
+ * With `jobs` (the home hero, operator decision 2026-12-17) the chip row names what a visitor wants done instead of
+ * the chats' titles and shows at every width. The current chip fills as its chat plays (the island's
+ * `lv:chat-progress`; a still fill per step under reduced motion), a click starts its chat again, and the pointer or
+ * keyboard focus on the row holds autoplay (`lv:hold-chat`) beside the player's pause button. Under the row, one line
+ * names the shown chat's result (a polite live region, changed once per chat). The sidebar keeps the chats' titles
+ * for the eye but leaves the accessibility tree and the tab order, so one "Sample chats" nav remains.
+ *
  * A small button in the frame's top-right corner opens the stage full screen (stage/fullscreen.ts): the browser's
  * own full screen, or a fixed overlay where that is missing or refused. The stage then lays out at the viewport
  * (the sidebar from 900px wide, a phone in landscape included), its step controls grow to 44px hit areas, and a
@@ -60,6 +67,20 @@ interface Props {
    * list (a solution page's hero lists its one chat, SolutionTemplate.astro).
    */
   recents?: 'ai' | 'home' | readonly StageRecent[];
+  /**
+   * The home hero's job chips, one per recent's chat: the chip's words and the chat's result (`{name}` region
+   * placeholders filled as the chat draws them). Without it the chips repeat the recents' titles below 900px.
+   */
+  jobs?: readonly StageJob[];
+  /** The result line's lead, "Result" (with `jobs`). */
+  resultLabel?: string;
+}
+
+/** A job chip: its chat, its words, and the chat's result line. */
+export interface StageJob {
+  chat: string;
+  label: string;
+  result: string;
 }
 
 const {
@@ -69,6 +90,8 @@ const {
   id,
   class: className,
   recents: recentsMode = 'ai',
+  jobs,
+  resultLabel,
 } = Astro.props;
 const { t } = createTranslator(lang);
 
@@ -119,6 +142,19 @@ const recentList = recents.map((r, i) => {
   };
 });
 const recentsLabel = t('visual.nav.chats', 'Sample chats');
+/** The chip row: the jobs, else the recents' titles. The first one is current, as the island starts there. */
+const chips = jobs
+  ? jobs.map((job, i) => ({
+      chat: job.chat,
+      title: job.label,
+      template: undefined,
+      result: fillRegions(job.result, FIXED_PAIR),
+      resultTemplate: hasRegions(job.result) ? job.result : undefined,
+      current: i === 0,
+    }))
+  : recentList.map((r) => ({ ...r, result: undefined, resultTemplate: undefined }));
+const firstResult = chips[0]?.result;
+const Recents = jobs ? 'div' : 'nav';
 const fullLabel = t('visual.stage.fullscreen', 'View full screen');
 const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
 ---
@@ -130,18 +166,21 @@ const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
   role={label ? 'group' : undefined}
   aria-label={label}
 >
-  <nav class="rdui st-chips" aria-label={recentsLabel} data-recents>
+  <nav class="rdui st-chips" aria-label={recentsLabel} data-recents data-jobs={jobs ? '' : undefined}>
     <ul class="st-chips__list">
       {
-        recentList.map((r) => (
+        chips.map((r) => (
           <li>
             <button
               type="button"
               class="st-chips__chip"
               data-recent-chat={r.chat}
               data-template={r.template}
+              data-result={r.result}
+              data-result-template={r.resultTemplate}
               aria-current={r.current ? 'true' : undefined}
             >
+              {jobs && <span class="st-chips__fill" aria-hidden="true" />}
               {r.title}
             </button>
           </li>
@@ -149,6 +188,17 @@ const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
       }
     </ul>
   </nav>
+  {
+    jobs && firstResult && (
+      <p class="rdui st-result" aria-live="polite" aria-atomic="true">
+        <span class="st-result__label">{resultLabel}</span>
+        {/* Isolated: the chats are English on every locale, so a right-to-left page keeps the full stop at its end. */}
+        <bdi data-result-text>
+          {firstResult}
+        </bdi>
+      </p>
+    )
+  }
   <div class="st-stage__frame">
     <button
       type="button"
@@ -202,14 +252,24 @@ const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
           ))
         }
       </div>
-      <nav class="st-shell__group st-shell__group--ruled st-shell__recents" aria-label={recentsLabel} data-recents>
-        <span class="st-shell__heading" aria-hidden="true">{t('visual.shell.recentsHeading', 'Recents')}</span>
+      {/* With jobs the chip row is the one "Sample chats" nav at every width: the sidebar's recents stay clickable for
+          the pointer but leave the accessibility tree and the tab order. */}
+      <Recents
+        class="st-shell__group st-shell__group--ruled st-shell__recents"
+        aria-label={jobs ? undefined : recentsLabel}
+        aria-hidden={jobs ? 'true' : undefined}
+        data-recents
+      >
+        <span class="st-shell__heading" aria-hidden={jobs ? undefined : 'true'}>
+          {t('visual.shell.recentsHeading', 'Recents')}
+        </span>
         <ul class="st-shell__list">
           {
             recentList.map((r) => (
               <li>
                 <button
                   type="button"
+                  tabindex={jobs ? '-1' : undefined}
                   class="st-shell__item st-shell__chat"
                   data-recent-chat={r.chat}
                   data-template={r.template}
@@ -221,7 +281,7 @@ const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
             ))
           }
         </ul>
-      </nav>
+      </Recents>
       <div class="st-shell__user" aria-hidden="true" inert>
         <span class="st-shell__avatar">AO</span>
         <span class="st-shell__user-name">acme ops</span>
@@ -264,7 +324,15 @@ const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
 </div>
 
 <script>
-  import { CHAT_SHOWN, type ChatSwitchDetail, SELECT_CHAT } from '../live/chat-events';
+  import {
+    CHAT_PROGRESS,
+    CHAT_SHOWN,
+    type ChatProgressDetail,
+    type ChatSwitchDetail,
+    HOLD_CHAT,
+    type HoldChatDetail,
+    SELECT_CHAT,
+  } from '../live/chat-events';
   import { chipScrollBy } from './chip-scroll';
   import { createFullscreen, fullscreenZoom, swipeStep } from './fullscreen';
 
@@ -380,12 +448,66 @@ const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
         row.scrollBy({ left, behavior: 'smooth' });
       }
       const template = button.dataset.template;
-      if (mine && template && fill) {
-        button.textContent = Object.entries(fill).reduce(
-          (text, [k, v]) => text.replaceAll(`{${k}}`, v),
-          template
-        );
+      if (mine && template && fill) button.textContent = filled(template, fill);
+      // A job chip's chat names its result in the line under the row; the line changes once per chat.
+      const line = root.querySelector<HTMLElement>('[data-result-text]');
+      const result = button.dataset.resultTemplate ?? button.dataset.result;
+      if (mine && line && result) {
+        const text = fill ? filled(result, fill) : (button.dataset.result ?? result);
+        if (line.textContent !== text) line.textContent = text;
       }
     }
   });
+
+  function filled(template: string, fill: Readonly<Record<string, string>> | undefined): string {
+    return Object.entries(fill ?? {}).reduce((text, [k, v]) => text.replaceAll(`{${k}}`, v), template);
+  }
+
+  // The current job chip fills as its chat plays: one animation per stage, played and paused with the chat's timer.
+  const fills = new Map<string, { key: string; animation: Animation }>();
+  window.addEventListener(CHAT_PROGRESS, (event) => {
+    const { stage, chat, key, from, to, ms, running } = (event as CustomEvent<ChatProgressDetail>).detail;
+    const bar = document.querySelector<HTMLElement>(
+      `[data-stage="${stage}"] .st-chips [data-recent-chat="${chat}"] .st-chips__fill`
+    );
+    if (!bar || typeof bar.animate !== 'function') return;
+    // One segment pauses and resumes in place; anything else (a new segment, a step without motion) draws anew.
+    const id = `${chat}:${key}:${from}:${to}`;
+    const shown = fills.get(stage);
+    if (shown?.key === id) {
+      if (running) shown.animation.play();
+      else shown.animation.pause();
+      return;
+    }
+    shown?.animation.cancel();
+    const animation = bar.animate([{ transform: `scaleX(${from})` }, { transform: `scaleX(${to})` }], {
+      duration: Math.max(0, ms),
+      easing: 'linear',
+      fill: 'both',
+    });
+    if (!running && ms > 0) animation.pause();
+    fills.set(stage, { key: id, animation });
+  });
+
+  // The pointer over the job chips, or keyboard focus on them, holds autoplay (WCAG 2.2.2); a pick plays at once, and
+  // the hold returns only when the pointer comes back or focus moves to another chip.
+  for (const row of document.querySelectorAll<HTMLElement>('.st-chips[data-jobs]')) {
+    const stage = row.closest<HTMLElement>('[data-stage]')?.dataset.stage;
+    if (!stage) continue;
+    let held = false;
+    const hold = (on: boolean) => {
+      if (on === held) return;
+      held = on;
+      window.dispatchEvent(new CustomEvent<HoldChatDetail>(HOLD_CHAT, { detail: { stage, held: on } }));
+    };
+    row.addEventListener('pointerenter', () => hold(true));
+    row.addEventListener('pointerleave', () => hold(row.matches(':has(:focus-visible)')));
+    row.addEventListener('focusin', () => {
+      if (row.matches(':has(:focus-visible)')) hold(true);
+    });
+    row.addEventListener('focusout', (event) => {
+      if (!row.contains(event.relatedTarget as Node | null) && !row.matches(':hover')) hold(false);
+    });
+    row.addEventListener('click', () => hold(false));
+  }
 </script>

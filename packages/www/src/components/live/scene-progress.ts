@@ -101,3 +101,39 @@ export function resumeDelay<S>(paused: PausedTimer<S> | undefined, state: S, ful
 export function leftAt(left: number, startedAt: number, now: number): number {
   return Math.max(0, left - Math.max(0, now - startedAt));
 }
+
+/** A share of the whole chat (0 to 1) from `from` to `to` over `ms`; `key` names the ring segment it follows. */
+export interface ChatShare {
+  key: number;
+  from: number;
+  to: number;
+  ms: number;
+  running: boolean;
+}
+
+/**
+ * How far a chat has played, for the home hero's job chips (ProductStage.astro): each of its `total` caption beats is
+ * an equal part, and the current beat's part fills with its scene ring. Before the first caption (`index` -1) nothing
+ * is filled; without a ring (reduced motion) the current beat counts as whole, so the fill steps without motion.
+ */
+export function chatShareOf(
+  index: number,
+  total: number,
+  ring: { key: number; from: number; to: number; ms: number; running: boolean } | undefined
+): ChatShare {
+  const key = ring?.key ?? 0;
+  if (total <= 0 || index < 0) return { key, from: 0, to: 0, ms: 0, running: false };
+  const at = Math.min(index, total - 1);
+  if (!ring) {
+    const whole = (at + 1) / total;
+    return { key, from: whole, to: whole, ms: 0, running: false };
+  }
+  const clamp = (n: number) => Math.min(1, Math.max(0, n));
+  return {
+    key,
+    from: clamp((at + ring.from) / total),
+    to: clamp((at + ring.to) / total),
+    ms: Math.max(0, ring.ms),
+    running: ring.running,
+  };
+}

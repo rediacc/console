@@ -7,6 +7,8 @@
  * stage is on screen, the chat shown and the sidebar's recents (chat-switch.ts: a recent starts its chat from the
  * question; the shown chat's recent is marked current). A chat hands back where it would loop (the next chat
  * starts) and when a step goes past its first caption (the previous chat, finished) or its last (the next chat).
+ * It reports how far the shown chat has played (`lv:chat-progress`, the home hero's job chips fill with it) and holds
+ * autoplay while the job chips ask it to (`lv:hold-chat`: the pointer or keyboard focus on them).
  *
  * A solution page's hero (SolutionChatStage.astro) plays one chat with it: the chat loops, and the step control
  * shows the step count instead of "Chat 1 of 1".
@@ -19,16 +21,23 @@
 import { UiI18nProvider, type UiResources } from '@rediacc/account-ui/i18n';
 import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
 import { UiRoot } from '@rediacc/account-ui/UiRoot';
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatRun } from './ChatRunReplay';
+import {
+  CHAT_PROGRESS,
+  type ChatProgressDetail,
+  HOLD_CHAT,
+  type HoldChatDetail,
+} from './chat-events';
 import type { ChatHost } from './chat-host';
-import { useChatSwitch } from './chat-switch';
+import { stageOf, useChatSwitch } from './chat-switch';
 import { afterEnd, FIRST_AT, type PlayerAt, pastEdge, pickedAt } from './home-acts';
 import type { IntentLabels } from './intent';
 import type { ChatNotes, LiveChat as LiveChatData } from './LiveChatDemo';
 import { liveChat, preloadLiveChat } from './live-chat-lazy';
 import { preloadQuestionChat, questionChat } from './question-chat-lazy';
 import { preloadFamilies } from './replay-families';
+import type { ChatShare } from './scene-progress';
 import { fill, type StepCaptions } from './step-captions';
 import { TabChat, type TabChatProps } from './TabChatDemo';
 import { useAutoplay } from './use-autoplay';
@@ -88,6 +97,20 @@ export interface PasskeyText {
   approve: string;
 }
 
+/** Whether the stage's job chips hold autoplay (ProductStage.astro's `lv:hold-chat`, from the pointer or focus). */
+function useHeld(rootRef: RefObject<HTMLElement | null>): boolean {
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    const listener = (event: Event) => {
+      const detail = (event as CustomEvent<HoldChatDetail>).detail;
+      if (detail.stage === stageOf(rootRef.current)) setHeld(detail.held);
+    };
+    window.addEventListener(HOLD_CHAT, listener);
+    return () => window.removeEventListener(HOLD_CHAT, listener);
+  }, [rootRef]);
+  return held;
+}
+
 export default function HomeChatPlayer({
   lang,
   resources,
@@ -100,7 +123,10 @@ export default function HomeChatPlayer({
 }: HomeChatPlayerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const play = useAutoplay(reduced);
+  const autoplay = useAutoplay(reduced);
+  const held = useHeld(rootRef);
+  // The job chips hold autoplay while the pointer or keyboard focus is on them (WCAG 2.2.2, beside the pause button).
+  const play = held ? { ...autoplay, auto: false } : autoplay;
   const onScreen = useOnScreen(rootRef);
   const [at, setAt] = useState<PlayerAt>(FIRST_AT);
   const [values, setValues] = useState<Readonly<Record<string, string>> | undefined>(undefined);
@@ -122,6 +148,23 @@ export default function HomeChatPlayer({
     (direction: -1 | 1) => setAt((current) => pastEdge(current, direction, total)),
     [total]
   );
+  const chat = chats[at.index];
+  const shownId = chat?.chatId;
+  const playKey = at.key;
+  const onProgress = useCallback(
+    (share: ChatShare) => {
+      const stage = stageOf(rootRef.current);
+      if (!stage || !shownId) return;
+      const detail: ChatProgressDetail = {
+        ...share,
+        stage,
+        chat: shownId,
+        key: `${playKey}:${share.key}`,
+      };
+      window.dispatchEvent(new CustomEvent<ChatProgressDetail>(CHAT_PROGRESS, { detail }));
+    },
+    [shownId, playKey]
+  );
   const host: ChatHost = {
     play,
     onScreen,
@@ -130,8 +173,8 @@ export default function HomeChatPlayer({
     onEnd,
     onEdge,
     onFill: setValues,
+    onProgress,
   };
-  const chat = chats[at.index];
   // The shown chat's families and the next one's: each family but the fork's is its own chunk (replay-families.ts).
   // A chat with a question card loads its player the same way.
   useEffect(() => {

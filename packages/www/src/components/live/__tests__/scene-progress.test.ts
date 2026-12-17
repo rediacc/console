@@ -45,6 +45,7 @@ const sceneStartOf = (
 ) => startOf(liveTimeline(plan, cues), start, previous, state, manual);
 
 import {
+  chatShareOf,
   leftAt,
   resumeDelay,
   sceneSegment as segmentOf,
@@ -209,5 +210,39 @@ describe('the home player picture chats (tab-sequence.ts)', () => {
       state = next;
     }
     expect(restarts).toBeGreaterThan(3);
+  });
+});
+
+describe('the job chips fill with the chat (chatShareOf)', () => {
+  const ring = { key: 3, from: 0.25, to: 0.75, ms: 400, running: true };
+
+  it('fills nothing before the first caption', () => {
+    expect(chatShareOf(-1, 4, ring)).toEqual({ key: 3, from: 0, to: 0, ms: 0, running: false });
+  });
+
+  it('counts each caption beat as an equal part, filled by its ring', () => {
+    expect(chatShareOf(1, 4, ring)).toEqual({
+      key: 3,
+      from: 1.25 / 4,
+      to: 1.75 / 4,
+      ms: 400,
+      running: true,
+    });
+    expect(chatShareOf(3, 4, { ...ring, to: 1 }).to).toBe(1);
+  });
+
+  it('steps without motion when there is no ring (reduced motion)', () => {
+    expect(chatShareOf(1, 4, undefined)).toEqual({
+      key: 0,
+      from: 0.5,
+      to: 0.5,
+      ms: 0,
+      running: false,
+    });
+  });
+
+  it('never passes the whole chat (the result step after the last caption)', () => {
+    expect(chatShareOf(9, 4, undefined).to).toBe(1);
+    expect(chatShareOf(0, 0, ring).to).toBe(0);
   });
 });
