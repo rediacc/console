@@ -460,11 +460,12 @@ What `--plan-why <path>` answers from. Each row is a path a compacted plan cited
 
 ## Plan census
 
-Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 388 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
+Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 389 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
 | `agent/plans/PLAN-account-api-health.md` | approved | 93 | 3 | 9 | 22232 |
+| `agent/plans/PLAN-account-deadline-jobs.md` | approved | 27 | 3 | 0 | 2696 |
 | `agent/plans/PLAN-account-notices.md` | approved | 161 | 0 | 17 | 44392 |
 | `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 441 | 2 | 13 | 65448 |
 | `agent/plans/PLAN-add-chunkstore-backup-verb.md` | compacted | 64 | 0 | 0 | 5651 |
@@ -853,7 +854,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-www-solution-video-gaps.md` | done | 65 | 0 | 0 | 6663 |
 | `agent/plans/_removed/PLAN-deletion-budget.md` | removed | 418 | 28 | 0 | 55796 |
 
-388 plan(s), 326 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
+389 plan(s), 327 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
 
 ## Expired plans
 

@@ -25,6 +25,20 @@
         "c9eb63a2"
       ]
     },
+    "agent/plans/PLAN-account-deadline-jobs.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 3,
+      "done": 0,
+      "open_sigs": [
+        "141bd9d8",
+        "48b556d8",
+        "b827918c"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-account-notices.md": {
       "status": "approved",
       "owner": "d778be9d",
