@@ -628,12 +628,12 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 91 | 5 | 8 | 22969 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 96 | 3 | 8 | 19493 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 359 | 8 | 29 | 76950 |
-| `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 64 | 1 | 7 | 11256 |
+| `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 68 | 1 | 7 | 12507 |
 | `agent/plans/PLAN-pricing-coupons.md` | approved | 56 | 1 | 4 | 8213 |
 | `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 60 | 1 | 6 | 9542 |
-| `agent/plans/PLAN-pricing-free-professional.md` | approved | 58 | 1 | 4 | 9013 |
+| `agent/plans/PLAN-pricing-free-professional.md` | approved | 60 | 1 | 4 | 11240 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 53 | 1 | 4 | 7017 |
-| `agent/plans/PLAN-pricing-plan-model.md` | approved | 64 | 0 | 4 | 10465 |
+| `agent/plans/PLAN-pricing-plan-model.md` | approved | 65 | 0 | 4 | 10861 |
 | `agent/plans/PLAN-pricing-public-calculator.md` | approved | 66 | 1 | 6 | 11058 |
 | `agent/plans/PLAN-pricing-seat-repo-caps.md` | approved | 51 | 1 | 4 | 7176 |
 | `agent/plans/PLAN-printf-echo-pipefail-sweep.md` | compacted | 103 | 0 | 33 | 10281 |
