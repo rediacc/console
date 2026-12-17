@@ -2436,10 +2436,10 @@
         "description": "İki soru yeter: plan, sınırları ve fiyatıyla bir tahmin görün. Teklif isteyene kadar hiçbir şey kaydedilmez.",
         "fields": {
           "cpus": "En büyük makinenin mantıksal CPU sayısı",
-          "licenses": "Aynı anda sunucu kuran makineler",
+          "licenses": "Aynı anda etkin makineler",
           "repositories": "Depolar",
           "term": "Süre",
-          "licensesTip": "Çoğu ekibe 1 ila 2 yeter; bu, toplam sunucu sayınız değildir. Bir sunucuyu kuran veya değiştiren her makine bir kayan lisans tutar ve lisans ardından kendiliğinden serbest kalır.",
+          "licensesTip": "Çoğu ekibe 1 ila 2 yeter; bu, toplam sunucu sayınız değildir. Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da çalışan bir sunucunun lisansını yenilerken ve sonrasındaki 5 saat boyunca sayılır.",
           "cpusTip": "Mantıksal CPU: çekirdek sayısı çarpı iş parçacığı; nproc komutu bunu gösterir. Tipik bir bulut sunucusunda 2 ila 16 bulunur.",
           "users": "Kullanıcılar"
         },
@@ -2486,7 +2486,8 @@
           "request": "İş ortağı teklifi isteyin",
           "buyDirect": "Doğrudan hesabınızdan satın alın",
           "createAccount": "Ücretsiz hesap oluştur",
-          "installCli": "CLI'ı kurun"
+          "installCli": "CLI'ı kurun",
+          "apply": "Başvurun"
         },
         "offer": {
           "recap": "{{plan}}, {{licenses}}, {{term}} için {{price}}",
@@ -2555,11 +2556,12 @@
           "yes": "Evet",
           "no": "Hayır",
           "startup": "5 yıldan kısa süre önce mi kuruldunuz ve en fazla 5 milyon USD yatırım mı aldınız? 24 ay boyunca %50 indirim.",
-          "apply": "Başvurun"
+          "apply": "Başvurun",
+          "review": "Tahminden sonra hesabınızdan başvurun. Rediacc 24 saat içinde yanıt verir."
         },
         "why": {
           "cheaper": "{{plan}} şu koşulla yeterli olurdu: {{conditions}}.",
-          "beyondFree": "Rakamlarınız, koşulları karşılarsanız ücretsiz olan Professional planının kapsamını aşıyor: aynı anda sunucu kuran 1 makine, 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo ve uygulama başına 100 GB.",
+          "beyondFree": "Rakamlarınız, koşulları karşılarsanız ücretsiz olan Professional planının kapsamını aşıyor: aynı anda 3 etkin makine, 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo ve uygulama başına 100 GB.",
           "headroom": "{{plan}} bunların hepsini karşılar. Şu durumda {{next}} gerekir: {{conditions}}.",
           "and": "ve",
           "or": "veya",
@@ -2571,11 +2573,11 @@
             "size": "en büyük uygulamanızın {{n}} GB içinde kalması",
             "users": "erişmesi gereken kişi sayısının en fazla {{n}} olması",
             "repositories": "depo sayınızın en fazla {{n}} olması",
-            "machines": "aynı anda sunucu kuran makine sayısının en fazla {{n}} olması",
+            "machines": "aynı anda etkin makine sayısının en fazla {{n}} olması",
             "cpus": "hiçbir makinedeki CPU sayısının {{n}} sınırını aşmaması",
             "setups": "aylık sunucu kurulumu sayınızın en fazla {{n}} olması",
             "usersOne": "erişime yalnızca bir kişinin ihtiyaç duyması",
-            "machinesOne": "aynı anda yalnızca bir makinenin sunucu kurması"
+            "machinesOne": "aynı anda yalnızca bir makinenin etkin olması"
           },
           "grow": {
             "size": "herhangi bir uygulamanın {{n}} GB sınırını aşması",
@@ -2585,7 +2587,7 @@
           "needMoreSolo": "Daha fazlası mı gerekiyor? Professional bireyler için ücretsizdir: 2 kullanıcı, 25 depo, 100 GB.",
           "needMoreOrg": "Daha fazlası mı gerekiyor? Professional, 50'den az çalışanı ve gelir artı finansman toplamı 500.000 USD'nin altında olan kuruluşlar için ücretsizdir: 2 kullanıcı, 25 depo, 100 GB.",
           "needMoreSpecial": "Daha fazlası mı gerekiyor? Professional eğitim, açık kaynak ve ticari olmayan kullanım için ücretsizdir: 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, 100 GB.",
-          "freeProWouldNotFit": "Ücretsiz Professional en fazla 2 kullanıcıyı (eğitim ve açık kaynak projeleri için 10), 25 depoyu, 100 GB alanı ve aynı anda sunucu kuran tek bir makineyi kapsar; bu yüzden burada yetmez."
+          "freeProWouldNotFit": "Ücretsiz Professional en fazla 2 kullanıcıyı (eğitim ve açık kaynak projeleri için 10), 25 depoyu, 100 GB alanı ve aynı anda 3 etkin makineyi kapsar; bu yüzden burada yetmez."
         },
         "result": {
           "customEstimate": "Liste fiyatıyla yılda yaklaşık {{price}}",
@@ -2603,7 +2605,7 @@
           "freeLicense": "{{price}}, kayıt gerekmez",
           "freeAccount": "{{price}}, ödeme bilgisi gerekmez",
           "freeProfessional": "{{price}}, koşulları karşıladığınız için Professional ücretsiz",
-          "freeProfessionalNote": "Koşulları karşıladığınız sürece ücretsiz; her seferinde 12 ay için, yenilenebilir. Yanıtlarınız kayıt sırasında doğrulanır.",
+          "freeProfessionalNote": "Koşulları karşıladığınız sürece ücretsiz; her seferinde 12 ay için, yenilenebilir. Hesabınızdan başvurun: Rediacc 24 saat içinde yanıt verir.",
           "includes": "Dahil olanlar",
           "why": "Neden bu plan",
           "edit": "Düzenle",
@@ -2613,7 +2615,7 @@
           "reposMany": "{{n}} depo",
           "empty": "Bir tahmin görmek için kuruluşunuzun büyüklüğünü seçin.",
           "estimate": "Tahminimiz: {{plan}}",
-          "assumed": "Varsayımlarımız: {{users}}, {{repositories}}, {{size}}, aynı anda sunucu kuran makine sayısı: {{machines}}, makine başına {{cpus}} CPU. Bunlar sizin büyüklüğünüzdeki bir ekip için tipik rakamlardır, sizin ölçümleriniz değildir.",
+          "assumed": "Varsayımlarımız: {{users}}, {{repositories}}, {{size}}, aynı anda etkin makine sayısı: {{machines}}, makine başına {{cpus}} CPU. Bunlar sizin büyüklüğünüzdeki bir ekip için tipik rakamlardır, sizin ölçümleriniz değildir.",
           "machinesOne": "1 makine",
           "machinesMany": "{{n}} makine",
           "loading": "Hesaplanıyor"
@@ -2646,14 +2648,15 @@
         "priceNote": {
           "free": "{{name}}, {{hours}} saatte bir yenilenir",
           "community": "{{name}} planı, ödeme bilgisi gerekmez",
-          "professionalFree": "Koşulları karşılıyorsanız: 12 ay, yenilenebilir"
+          "professionalFree": "Koşulları karşılıyorsanız: 24 saat içinde yanıt, 12 ay, yenilenebilir"
         },
         "enterprisePrice": "İş ortağı üzerinden teklif",
         "cta": {
           "free": "CLI'ı kurun",
-          "paid": "{{plan}} planını seçin"
+          "paid": "{{plan}} planını seçin",
+          "apply": "Başvurun"
         },
-        "licenseDefinition": "Lisanslar, bir makinenin son kurulumundan {{hours}} saat sonra serbest kalır; böylece tek lisans zamanla birçok makineye yeter.",
+        "licenseDefinition": "Bir lisans, makinesi en son bir sunucu oluşturduktan, kopyaladıktan, taşıdıktan veya geri yükledikten ya da bir lisansı yeniledikten {{hours}} saat sonra serbest kalır; böylece tek lisans zamanla birçok makineye yeter.",
         "example": "Örnek: {{licenses}} Professional lisansı = {{repositories}} depo, ayda {{setups}} kurulum.",
         "fairUse": {
           "line": "Adil kullanım: her ağ için {{hours}} saatte bir {{n}} yeni Ücretsiz Lisans",
@@ -2661,7 +2664,7 @@
         },
         "allPlansInclude": "Her plan şifreli depoları, çalışan sistemlerin anlık kopyalarını ve anlık görüntülerden geri yüklemeyi içerir.",
         "qualify": {
-          "body": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) için {{price}}: {{users}} kullanıcı (eğitim ve açık kaynak projeleri için {{specialUsers}}), {{repositories}} depo, ayda {{setups}} kurulum, Rediacc tarafından barındırılan {{storage}} yedekleme depolaması; 12 ay, yenilenebilir.",
+          "body": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) için {{price}}: aynı anda {{machines}} etkin makine, {{users}} kullanıcı (eğitim ve açık kaynak projeleri için {{specialUsers}}), {{repositories}} depo, ayda {{setups}} kurulum, Rediacc tarafından barındırılan {{storage}} yedekleme depolaması; 12 ay, yenilenebilir.",
           "cta": "Uygunluğunuzu kontrol edin",
           "short": "Koşullar karşılanırsa ücretsiz"
         },
@@ -2691,8 +2694,8 @@
         },
         "rows": {
           "machines": {
-            "label": "Aynı anda sunucu kuran makine",
-            "tip": "Bir lisans yalnızca makinesi bir sunucu oluştururken veya kopyalarken kullanımdadır ve {{hours}} saat sonra serbest kalır. Çalışan sunucular lisans tutmaz."
+            "label": "Aynı anda etkin makine",
+            "tip": "Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da çalışan bir sunucunun lisansını yenilerken ve sonrasındaki {{hours}} saat boyunca sayılır. Bu anların dışında çalışan sunucular sayılmaz ve her durumda çalışmaya devam eder."
           },
           "repositories": {
             "label": "Depolar",
@@ -2852,17 +2855,19 @@
           "checkpointFreeLicense": "Her biri için bir Ücretsiz Lisans (makine başına {{perMachine}})",
           "checkpointSetup": "Her biri için bir sunucu kurulumu",
           "freeProUsers": "{{n}} (eğitim ve açık kaynak projeleri için {{special}})",
-          "keyEverywhere": "Konsol, yapay zeka ajanları, yerel rdc ve MCP"
+          "keyEverywhere": "Konsol, yapay zeka ajanları, yerel rdc ve MCP",
+          "quoteDefault": "Teklifinizde belirlenir (varsayılan {{value}})",
+          "hostedQuoteDefault": "Rediacc tarafından barındırılan, teklifinizde belirlenir (varsayılan {{size}})"
         },
         "bestForTip": "Her planın en uygun olduğu kullanıcılar. Limitleri yeten her planı herkes seçebilir.",
         "trustLine": {
-          "noLicense": "Çalışan sunucular lisans gerektirmez",
+          "noLicense": "Lisanslar çalışan her sunucuyu değil, etkin makineleri sayar",
           "cancel": "Aylık planı istediğiniz zaman iptal edin",
           "keepRunning": "Ödemeyi bıraksanız da uygulamalar çalışır"
         },
         "payLess": {
           "heading": "Daha az ödemenin yolları",
-          "accountLink": "Ya da hesabınızdan kontrol edin"
+          "accountLink": "Ya da hesabınızdan başvurun: 24 saat içinde yanıt"
         },
         "hostedFootnote": "Rediacc tarafından barındırılan = Rediacc tarafından kendi altyapımızda işletilir. Sunucularınız her zaman sizin altyapınızda çalışır.",
         "byoLine": "Kendi sunucularınızı, yedekleme depolamanızı, yapay zeka anahtarınızı, GPU'nuzu ve kimlik sağlayıcınızı kullanın: Rediacc bunları asla ölçmez ve ücretlendirmez."
@@ -2883,7 +2888,7 @@
             "question": "İptal edersem ne olur?"
           },
           {
-            "answer": "Rediacc'ın kurulu olduğu her fiziksel veya sanal sunucu bir makine sayılır; üzerinde alınan anlık kopyalar ayrıca sayılmaz. Lisans yalnızca bir makine sunucu oluştururken veya kopyalarken kullanılır ve son kurulumdan 5 saat sonra serbest kalır; böylece tek lisans zamanla birçok makineye yeter. Çalışan sunucular hiçbir zaman lisans gerektirmez. Professional 1 ile 5, Business 1 ile 39 arasında lisansla satılır. Bir kümenin tüm düğümleri dahil 40 veya daha fazla makine çalıştırıyorsanız Enterprise gerekir; Enterprise iş ortaklarımız üzerinden satılır ve lisans sayısı sipariş sırasında belirlenir.",
+            "answer": "Rediacc'ın kurulu olduğu her fiziksel veya sanal sunucu bir makine sayılır; üzerinde alınan anlık kopyalar ayrıca sayılmaz. Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da çalışan bir sunucunun lisansını yenilerken ve sonrasındaki 5 saat boyunca bir lisans tutar; böylece tek lisans zamanla birçok makineye yeter. Bu anların dışında çalışan sunucular lisans tutmaz ve her durumda çalışmaya devam eder. Professional 1 ile 5, Business 1 ile 39 arasında lisansla satılır; koşulları karşılarsanız ücretsiz olan Professional aynı anda 3, Ücretsiz plan ise 1 etkin makineye izin verir. Bir kümenin tüm düğümleri dahil 40 veya daha fazla makine çalıştırıyorsanız Enterprise gerekir; Enterprise iş ortaklarımız üzerinden satılır ve lisans sayısı sipariş sırasında belirlenir.",
             "question": "Makineler nasıl sayılır?"
           },
           {
@@ -2896,7 +2901,7 @@
           },
           {
             "question": "Ücretsiz Professional ile Startup programı arasındaki fark nedir?",
-            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Uygunluk beyan esasına dayanır, hemen etkinleşir ve her 12 ayda bir yenilenir. Planın kendi limitleri vardır: 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, ayda 500 kurulum ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Startup programı ise 5 yaşından genç ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tüm limitleriyle birlikte 24 ay boyunca %50 indirim, ardından liste fiyatı. Her başvuruyu bir kişi inceler."
+            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) içindir. Uygunluk için hesabınızdan başvurulur, Rediacc 24 saat içinde yanıt verir ve plan her 12 ayda bir yenilenir. Planın kendi limitleri vardır: aynı anda 3 etkin makine, 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, ayda 500 kurulum ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Startup programı ise 5 yaşından genç ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tüm limitleriyle birlikte 24 ay boyunca %50 indirim, ardından liste fiyatı. Her başvuruyu bir kişi inceler."
           },
           {
             "question": "Startup programının 24 ayı dolunca ne olur?",
@@ -2921,7 +2926,7 @@
         "heading": "Altyapıyı Koruma Zamanı"
       },
       "hero": {
-        "subtitle": "İki ücretsiz seçenek. Ücretli planlarda lisans başına aylık başlangıç fiyatı {{price}} (KDV hariç). Bir lisans, aynı anda sunucu oluşturan veya kopyalayan bir makine demektir; çalışan sunucular hiçbir zaman lisans gerektirmez.",
+        "subtitle": "İki ücretsiz seçenek. Ücretli planlarda lisans başına aylık başlangıç fiyatı {{price}} (KDV hariç). Bir lisans, çalışan her sunucuyu değil, aynı anda etkin olan bir makineyi kapsar: bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da bir lisansı yenilerken ve sonrasındaki 5 saat boyunca sayılır.",
         "title": "Rediacc fiyatlandırması"
       },
       "meta": {
@@ -3026,7 +3031,7 @@
           {
             "key": "floatingLicenses",
             "label": "Kurulum Slotları",
-            "tooltip": "Aynı anda kaç makine sunucu oluşturabilir veya kopyalayabilir. Her slot bir makineyi kapsar. Professional 1 ile 5, Business 1 ile 39 slot satar."
+            "tooltip": "Aynı anda kaç makinenin etkin olabileceği. Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da çalışan bir sunucunun lisansını yenilerken ve sonrasındaki 5 saat boyunca sayılır. Her kayan lisans bir makineyi kapsar. Professional 1 ile 5, Business 1 ile 39 arasında lisansla satılır."
           },
           {
             "key": "jobsPerMonth",
@@ -3055,9 +3060,9 @@
           },
           "enterprise": {
             "floatingLicenses": "Özel",
-            "jobsPerMonth": "15.000+",
-            "repositories": "Sınırsız",
-            "repoSize": "1 TB+",
+            "jobsPerMonth": "Teklifinizde belirlenir (varsayılan 15.000)",
+            "repositories": "Sınır yok",
+            "repoSize": "Teklifinizde belirlenir (varsayılan 1 TB)",
             "usersTeams": "Sınırsız"
           },
           "free": {
@@ -3160,7 +3165,8 @@
             "Ürün telemetri verileri, hata ayıklama amacıyla ham izler olarak 90 güne kadar saklanır. Toplu telemetri metrikleri 12 aya kadar saklanır ve ardından silinir. Ayrıntılar için <a href=\"telemetry-policy\">Telemetri Politikamıza</a> bakın.",
             "Bir hesabın kabul kayıtları hesabın ömrü boyunca ve ek olarak üç (3) yıl saklanır; bu süre Estonya hukukunda sözleşmesel talepler için genel zamanaşımı süresidir. Bir Ücretsiz Lisansın kabul kayıtları kabulden itibaren üç (3) yıl saklanır. Her iki durumda da süre dolunca otomatik olarak silinir.",
             "Kampanya kodu kullanımlarıyla birlikte saklanan anahtarlı IP adresi özetleri, kampanyanın bitişinden 12 ay sonra silinir.",
-            "Fiyat teklifleri, birlikte saklanan iletişim bilgileri ve onay kaydıyla birlikte, tekliften 180 gün sonra silinir. Bir iş ortağı için açılan kayıtlı fırsat, o fırsatın kaydı olarak iş ortağı kayıtlarımızda kalır ve talep üzerine içindeki iletişim bilgilerini sileriz."
+            "Fiyat teklifleri, birlikte saklanan iletişim bilgileri ve onay kaydıyla birlikte, tekliften 180 gün sonra silinir. Bir iş ortağı için açılan kayıtlı fırsat, o fırsatın kaydı olarak iş ortağı kayıtlarımızda kalır ve talep üzerine içindeki iletişim bilgilerini sileriz.",
+            "Uygun Kuruluşlar için ücretsiz Professional başvuruları, reddedildiklerinde veya geri çekildiklerinde karardan 12 ay sonra silinir. Onaylanan bir başvuru, oluşturduğu beyanla birlikte saklanır ve her ikisi de beyanın sona ermesinden 36 ay sonra silinir."
           ],
           "id": "data-retention",
           "title": "5. Veri Saklama"
@@ -3196,7 +3202,8 @@
             "Web sitesi kullanım kalıplarını anlamak",
             "Anonimleştirilmiş kullanım telemetrisi aracılığıyla hataları teşhis etmek, ürün performansını artırmak ve ürün geliştirmeye rehberlik etmek (bkz. <a href=\"telemetry-policy\">Telemetri Politikamız</a>)",
             "Talep ettiğiniz fiyat teklifini hazırlamak, size e-postayla göndermek ve onayınızla talebi sertifikalı bir iş ortağına iletmek",
-            "Yasal yükümlülüklere uymak ve Hizmet Koşullarımızı uygulamak"
+            "Yasal yükümlülüklere uymak ve Hizmet Koşullarımızı uygulamak",
+            "Başvuruda verilen yanıtları, kanıtları ve beyanları, hesabın e-posta alan adını ve başvurunun gönderildiği IP adresinin özetini kullanarak, Uygun Kuruluşlar için ücretsiz Professional başvurularını bu fiyatın koşullarına göre değerlendirmek ve dolandırıcılığı önlemek"
           ],
           "title": "3. Bilgilerinizi Nasıl Kullanıyoruz"
         },
@@ -9544,7 +9551,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 2 Ocak 2027",
+        "effectiveDate": "Yürürlük Tarihi: 16 Ocak 2027",
         "title": "Hizmet Koşulları"
       },
       "meta": {
@@ -9798,7 +9805,7 @@
             "clusters": {
               "content": [
                 "<strong>\"Küme\"</strong>, Hizmetler kullanılarak tek bir depolama veya işlem havuzu olarak birlikte çalıştırılan iki veya daha fazla Makine anlamına gelir. <strong>\"Düğüm\"</strong>, bir Kümenin üyesi olan tek bir Makine anlamına gelir. Düğüm, bu Koşullar bakımından her bakımdan bir Makinedir ve her Düğüm bir Makine etkinleştirmesi tüketir. Kümeler birleştirilmez veya indirim almaz: beş Düğümlü bir Küme beş Makine etkinleştirmesi tüketir.",
-                "<strong>Makine etkinleştirme üst sınırı</strong>, aynı anda etkinleştirilmiş olabilecek azami Makine sayısıdır. Abonelikte kayıtlıdır. Yayımlanan plan rakamları standart varsayılanlardır; bir Sipariş Formunda veya iş ortağı sözleşmesinde kararlaştırılan üst sınır, o Abonelik için varsayılanın yerine geçer. Kümeleme yalnızca Kurumsal ve iş ortağı sözleşmeleri kapsamında sunulur.",
+                "<strong>Makine etkinleştirme üst sınırı</strong>, aynı anda etkinleştirmeye sahip olabilecek azami Makine sayısıdır. Abonelikte kayıtlıdır. Makine etkinleştirme üst sınırı, en büyük Depo boyutu, aylık sunucu kurulumu sayısı ve Rediacc tarafından barındırılan yedek depolama için yayımlanan plan rakamları standart varsayılanlardır; bir Sipariş Formunda veya iş ortağı sözleşmesinde kararlaştırılan rakam, o Abonelik için varsayılanın yerine geçer ve bir Enterprise Sipariş Formu bunlardan herhangi birini daha yüksek belirleyebilir. Kümeleme yalnızca Enterprise ve iş ortağı sözleşmeleri kapsamında sunulur.",
                 "Bir Makine etkinleştirmesi, bir Depo oluşturulduğunda, kopyalandığında veya bir Makineye yerleştirildiğinde tüketilir ve bir hareketsizlik süresinden sonra otomatik olarak serbest bırakılır. Yalnızca altyapı kurmak, bir Küme oluşturmak ve ona Düğümler katmak dahil, etkinleştirme tüketmez.",
                 "Tüm etkinleştirmeler kullanımdayken Rediacc ek bir Makinenin etkinleştirilmesini reddedebilir. Zaten etkinleştirilmiş Makineler çalışmaya devam eder ve mevcut lisanslarını yenileyebilir; Rediacc bu yenilemeleri üst sınırın aşılması olarak kaydedebilir ve Aboneliği düzenlemek için sizinle iletişime geçebilir."
               ],
@@ -9808,7 +9815,7 @@
               "title": "6.6 Professional, Uygun Kuruluşlar için Ücretsiz",
               "content": [
                 "<strong>\"Uygun Kuruluş\"</strong>; bir birey, ticari olmayan bir proje, bir eğitim kurumu, açık kaynaklı bir proje ya da kamu kurumu olmayan ve bağlı şirketleriyle birlikte elliden (50) az çalışanı (tam zamanlı eşdeğer, yükleniciler dahil) bulunan ve son on iki (12) ayda gelir ile sağlanan dış finansman toplamı 500.000 ABD dolarının altında kalan bir kuruluştur.",
-                "Uygunluk, hesap portalında beyan esasına göre bildirilir. Professional, beyan gönderilir gönderilmez etkinleştirilir ve Müşteri Uygun Kuruluş olmaya devam ettiği sürece ücretsiz kalır. Beyan her on iki (12) ayda bir yenilenir ve Müşteri uygunluğunu yitirdiğinde güncellenir. Her kuruluş ve bağlı şirketleri için bir ücretsiz Professional Abonelik verilir. Bir beyanın süresi dolduğunda veya beyan iptal edildiğinde Hesap Ücretsiz plana döner; çalışan Depolar çalışmaya devam eder.",
+                "Uygunluk için hesap portalında başvurulur ve beyan hesap portalında verilir. Rediacc her başvuruyu inceler ve yirmi dört (24) saat içinde yanıt verir; Rediacc'ın bu süre içinde karara bağlamadığı bir başvuru kabul edilmiş sayılır. Kabul, ister bir kararla ister bu sürenin geçmesiyle gerçekleşsin, Müşterinin Uygun Kuruluş olduğunu teyit etmez. Professional, Müşteri Uygun Kuruluş olmaya devam ettiği sürece ücretsiz kalır. Beyan, her on iki (12) ayda bir yeni bir başvuruyla yenilenir. Müşteri Uygun Kuruluş olmaktan çıktığında Rediacc'ı <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> adresinden bilgilendirir ve ücretli bir plana geçer. Her kuruluş ve bağlı şirketleri için bir ücretsiz Professional Abonelik verilir. Bir beyanın süresi dolduğunda veya beyan iptal edildiğinde Hesap Ücretsiz plana döner; çalışan Depolar çalışmaya devam eder.",
                 "Rediacc, bir kuruluşun beyanını herhangi bir on iki (12) aylık dönemde en fazla bir kez, on beş (15) gün önceden yazılı bildirimde bulunarak ve beyanı destekleyen makul belgeler isteyerek denetleyebilir. Kuruluş, Rediacc bir tespit kaydetmeden önce yanıt verebilir. Bu Bölüm, kanunun Rediacc'a yüklediği hiçbir ispat yükünü Müşteriye aktarmaz.",
                 "Bir denetim, kuruluşun Uygun Kuruluş olmadığını gösterirse Rediacc ücretsiz Professional Aboneliği iptal edebilir ve kuruluşun uygun olmadığı dönem için, denetim bildiriminden önceki yirmi dört (24) ayı aşmamak üzere, Professional liste fiyatını yasal faiziyle birlikte faturalandırabilir. Denetim ve geriye dönük faturalandırma yalnızca kuruluşlara uygulanır, hiçbir zaman bir tüketiciye uygulanmaz. Ücretsiz Professional Aboneliğe ticari, işletmesel veya mesleki faaliyeti dışındaki amaçlarla sahip olan bir birey tüketicidir ve bu denetimler ile geriye dönük faturalandırma o bireye hiçbir zaman uygulanmaz."
               ]
@@ -9821,7 +9828,7 @@
             },
             "enterprise": {
               "content": [
-                "Kurumsal Abonelikler, Rediacc'ın iş ortakları aracılığıyla veya doğrudan bir Sipariş Formu ile satılır. Kurumsal Abonelik bu Koşullara, Kurumsal Yazılım Lisansına ve Sipariş Formuna tabidir. Makine etkinleştirme üst sınırını Sipariş Formu belirler; üst sınır müzakere edilmemişse 25 Makine etkinleştirmesi geçerlidir."
+                "Enterprise Abonelikleri, Rediacc'ın iş ortakları aracılığıyla veya doğrudan bir Sipariş Formu ile satılır. Enterprise Aboneliği bu Koşullara, Kurumsal Yazılım Lisansına ve Sipariş Formuna tabidir. Makine etkinleştirme üst sınırını Sipariş Formu belirler; üst sınır müzakere edilmemişse kırk (40) Makine etkinleştirmesi geçerlidir."
               ],
               "title": "6.4 Kurumsal"
             },

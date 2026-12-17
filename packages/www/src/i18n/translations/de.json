@@ -2454,10 +2454,10 @@
         "description": "Zwei Fragen ergeben eine Schätzung mit Tarif, Limits und Preis. Gespeichert wird erst, wenn Sie ein Angebot anfordern.",
         "fields": {
           "cpus": "Logische CPUs der größten Maschine",
-          "licenses": "Maschinen, die gleichzeitig Server einrichten",
+          "licenses": "Gleichzeitig aktive Maschinen",
           "repositories": "Anzahl der Repositories",
           "term": "Laufzeit",
-          "licensesTip": "Die meisten Teams brauchen 1 bis 2; das ist nicht Ihre gesamte Serverzahl. Jede Maschine, die einen Server einrichtet oder ändert, belegt eine Floating-Lizenz, die danach wieder frei wird.",
+          "licensesTip": "Die meisten Teams brauchen 1 bis 2; das ist nicht Ihre gesamte Serverzahl. Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch 5 Stunden danach.",
           "cpusTip": "Logische CPUs: Kerne mal Threads; der Befehl nproc zeigt sie an. Ein typischer Cloud-Server hat 2 bis 16.",
           "users": "Benutzer"
         },
@@ -2504,7 +2504,8 @@
           "request": "Partnerangebot anfordern",
           "buyDirect": "Direkt in Ihrem Konto kaufen",
           "createAccount": "Kostenloses Konto erstellen",
-          "installCli": "CLI installieren"
+          "installCli": "CLI installieren",
+          "apply": "Bewerben"
         },
         "offer": {
           "recap": "{{plan}} mit {{licenses}}, {{term}}: {{price}}",
@@ -2573,11 +2574,12 @@
           "yes": "Ja",
           "no": "Nein",
           "startup": "Vor weniger als 5 Jahren gegründet und höchstens 5 Mio. USD eingeworben? 50 % Rabatt für 24 Monate.",
-          "apply": "Bewerben"
+          "apply": "Bewerben",
+          "review": "Beantragen Sie es nach der Schätzung in Ihrem Konto. Rediacc antwortet innerhalb von 24 Stunden."
         },
         "why": {
           "cheaper": "{{plan}} würde passen, wenn {{conditions}}.",
-          "beyondFree": "Ihre Werte gehen über das hinaus, was Professional abdeckt (kostenlos, wenn Sie die Voraussetzungen erfüllen): 1 Maschine, die gleichzeitig Server einrichtet, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories und 100 GB pro Anwendung.",
+          "beyondFree": "Ihre Werte gehen über das hinaus, was Professional, kostenlos bei Erfüllung der Voraussetzungen, abdeckt: 3 gleichzeitig aktive Maschinen, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories und 100 GB pro Anwendung.",
           "headroom": "{{plan}} deckt all das ab. {{next}} bräuchten Sie, wenn {{conditions}}.",
           "and": "und",
           "or": "oder",
@@ -2589,11 +2591,11 @@
             "size": "Ihre größte Anwendung höchstens {{n}} GB groß wäre",
             "users": "höchstens {{n}} Personen Zugriff bräuchten",
             "repositories": "Sie höchstens {{n}} Repositories hätten",
-            "machines": "höchstens {{n}} Maschinen gleichzeitig Server einrichten würden",
+            "machines": "höchstens {{n}} Maschinen gleichzeitig aktiv wären",
             "cpus": "keine Maschine mehr als {{n}} CPUs hätte",
             "setups": "Sie höchstens {{n}} Server-Setups pro Monat ausführen würden",
             "usersOne": "nur eine Person Zugriff bräuchte",
-            "machinesOne": "nur eine Maschine gleichzeitig Server einrichten würde"
+            "machinesOne": "nur eine Maschine gleichzeitig aktiv wäre"
           },
           "grow": {
             "size": "eine einzelne Anwendung über {{n}} GB wächst",
@@ -2603,7 +2605,7 @@
           "needMoreSolo": "Mehr nötig? Professional ist für Einzelpersonen kostenlos: 2 Benutzer, 25 Repositories, 100 GB.",
           "needMoreOrg": "Mehr nötig? Professional ist kostenlos für Organisationen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung: 2 Benutzer, 25 Repositories, 100 GB.",
           "needMoreSpecial": "Mehr nötig? Professional ist kostenlos für Bildung, Open Source und nichtkommerzielle Nutzung: 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 100 GB.",
-          "freeProWouldNotFit": "Das kostenlose Professional umfasst bis zu 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 100 GB und eine Maschine, die gleichzeitig Server einrichtet, und würde hier deshalb nicht ausreichen."
+          "freeProWouldNotFit": "Das kostenlose Professional umfasst bis zu 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 100 GB und 3 gleichzeitig aktive Maschinen und würde hier deshalb nicht ausreichen."
         },
         "result": {
           "customEstimate": "Etwa {{price}} pro Jahr zum Listenpreis",
@@ -2621,7 +2623,7 @@
           "freeLicense": "{{price}}, ohne Registrierung",
           "freeAccount": "{{price}}, ohne Zahlungsdaten",
           "freeProfessional": "{{price}}, Professional ist für Sie kostenlos",
-          "freeProfessionalNote": "Kostenlos, solange Sie die Voraussetzungen erfüllen, jeweils für 12 Monate, verlängerbar. Ihre Angaben werden bei der Registrierung bestätigt.",
+          "freeProfessionalNote": "Kostenlos, solange Sie die Voraussetzungen erfüllen, jeweils für 12 Monate, verlängerbar. Beantragen Sie es in Ihrem Konto: Rediacc antwortet innerhalb von 24 Stunden.",
           "includes": "Enthalten",
           "why": "Warum dieser Tarif",
           "edit": "Bearbeiten",
@@ -2631,7 +2633,7 @@
           "reposMany": "{{n}} Repositories",
           "empty": "Wählen Sie die Größe Ihrer Organisation, um eine Schätzung zu sehen.",
           "estimate": "Unsere Schätzung: {{plan}}",
-          "assumed": "Wir haben angenommen: {{users}}, {{repositories}}, {{size}}, {{machines}}, die gleichzeitig Server einrichten, {{cpus}} CPUs pro Maschine. Das sind typische Werte für ein Team Ihrer Größe, keine Messungen bei Ihnen.",
+          "assumed": "Wir haben angenommen: {{users}}, {{repositories}}, {{size}}, {{machines}} gleichzeitig aktiv, {{cpus}} CPUs pro Maschine. Das sind typische Werte für ein Team Ihrer Größe, keine Messungen bei Ihnen.",
           "machinesOne": "1 Maschine",
           "machinesMany": "{{n}} Maschinen",
           "loading": "Wird berechnet"
@@ -2664,14 +2666,15 @@
         "priceNote": {
           "free": "{{name}}, wird alle {{hours}} Stunden erneuert",
           "community": "Tarif {{name}}, ohne Zahlungsdaten",
-          "professionalFree": "Bei Erfüllung der Voraussetzungen: 12 Monate, verlängerbar"
+          "professionalFree": "Bei Erfüllung der Voraussetzungen: Antwort innerhalb von 24 Stunden, 12 Monate, verlängerbar"
         },
         "enterprisePrice": "Angebot über einen Partner",
         "cta": {
           "free": "CLI installieren",
-          "paid": "{{plan}} wählen"
+          "paid": "{{plan}} wählen",
+          "apply": "Bewerben"
         },
-        "licenseDefinition": "Lizenzen werden {{hours}} Stunden nach dem letzten Setup einer Maschine wieder frei, sodass eine Lizenz mit der Zeit viele Maschinen abdeckt.",
+        "licenseDefinition": "Eine Lizenz wird {{hours}} Stunden, nachdem ihre Maschine zuletzt einen Server erstellt, kopiert, verschoben oder wiederhergestellt oder eine Lizenz verlängert hat, wieder frei, sodass eine Lizenz mit der Zeit viele Maschinen abdeckt.",
         "example": "Beispiel: {{licenses}} Professional-Lizenzen = {{repositories}} Repositories, {{setups}} Setups pro Monat.",
         "fairUse": {
           "line": "Faire Nutzung: {{n}} neue Kostenlose Lizenzen pro Netzwerk alle {{hours}} Stunden",
@@ -2679,7 +2682,7 @@
         },
         "allPlansInclude": "Jeder Tarif enthält verschlüsselte Repositories, Sofortkopien laufender Systeme und Wiederherstellungen aus Snapshots.",
         "qualify": {
-          "body": "{{price}} für Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden): {{users}} Benutzer ({{specialUsers}} für Bildungs- und Open-Source-Projekte), {{repositories}} Repositories, {{setups}} Setups pro Monat, {{storage}} von Rediacc gehosteter Backup-Speicher; 12 Monate, verlängerbar.",
+          "body": "{{price}} für Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden): {{machines}} gleichzeitig aktive Maschinen, {{users}} Benutzer ({{specialUsers}} für Bildungs- und Open-Source-Projekte), {{repositories}} Repositories, {{setups}} Setups pro Monat, {{storage}} von Rediacc gehosteter Backup-Speicher; 12 Monate, verlängerbar.",
           "cta": "Voraussetzungen prüfen",
           "short": "Kostenlos bei Berechtigung"
         },
@@ -2709,8 +2712,8 @@
         },
         "rows": {
           "machines": {
-            "label": "Maschinen, die gleichzeitig Server einrichten",
-            "tip": "Eine Lizenz ist nur belegt, während ihre Maschine einen Server erstellt oder kopiert, und wird {{hours}} Stunden später wieder frei. Laufende Server belegen nie eine."
+            "label": "Gleichzeitig aktive Maschinen",
+            "tip": "Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch {{hours}} Stunden danach. Zwischen diesen Zeitpunkten zählen laufende Server nicht, und sie laufen in jedem Fall weiter."
           },
           "repositories": {
             "label": "Anzahl Repositories",
@@ -2870,17 +2873,19 @@
           "checkpointFreeLicense": "Je eine Kostenlose Lizenz ({{perMachine}} pro Maschine)",
           "checkpointSetup": "Je ein Server-Setup",
           "freeProUsers": "{{n}} ({{special}} für Bildungs- und Open-Source-Projekte)",
-          "keyEverywhere": "Konsole, KI-Agenten, lokales rdc und MCP"
+          "keyEverywhere": "Konsole, KI-Agenten, lokales rdc und MCP",
+          "quoteDefault": "Laut Ihrem Angebot (Standard {{value}})",
+          "hostedQuoteDefault": "Von Rediacc gehostet, laut Ihrem Angebot (Standard {{size}})"
         },
         "bestForTip": "Für wen sich welcher Tarif am besten eignet. Jeder kann jeden Tarif wählen, dessen Limits passen.",
         "trustLine": {
-          "noLicense": "Laufende Server brauchen nie eine Lizenz",
+          "noLicense": "Lizenzen zählen aktive Maschinen, nicht jeden laufenden Server",
           "cancel": "Monatlich jederzeit kündbar",
           "keepRunning": "Apps laufen weiter, auch wenn Sie nicht zahlen"
         },
         "payLess": {
           "heading": "So zahlen Sie weniger",
-          "accountLink": "Oder in Ihrem Konto prüfen"
+          "accountLink": "Oder in Ihrem Konto beantragen: Antwort innerhalb von 24 Stunden"
         },
         "hostedFootnote": "Von Rediacc gehostet = von Rediacc auf unserer Infrastruktur betrieben. Ihre Server laufen immer auf Ihrer.",
         "byoLine": "Bringen Sie eigene Server, eigenen Backup-Speicher, KI-Schlüssel, GPU und Identitätsanbieter mit: Rediacc misst ihre Nutzung nie und berechnet nichts dafür."
@@ -2901,7 +2906,7 @@
             "question": "Was passiert, wenn ich kündige?"
           },
           {
-            "answer": "Jeder physische oder virtuelle Server, auf dem Rediacc installiert ist, zählt als eine Maschine; Sofortkopien darauf zählen nicht separat. Eine Lizenz ist nur belegt, während eine Maschine einen Server erstellt oder kopiert, und wird 5 Stunden nach ihrem letzten Setup wieder frei. So deckt eine Lizenz mit der Zeit viele Maschinen ab; laufende Server brauchen nie eine. Professional bietet 1 bis 5 Lizenzen, Business 1 bis 39. Der Betrieb von 40 oder mehr Maschinen, einschließlich jedes Knotens eines Clusters, läuft über Enterprise, das über unsere Partner verkauft wird; die Lizenzanzahl wird bei der Bestellung vereinbart.",
+            "answer": "Jeder physische oder virtuelle Server, auf dem Rediacc installiert ist, zählt als eine Maschine; Sofortkopien darauf zählen nicht separat. Eine Maschine belegt eine Lizenz, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch 5 Stunden danach. So deckt eine Lizenz mit der Zeit viele Maschinen ab. Zwischen diesen Zeitpunkten belegen laufende Server keine Lizenz, und sie laufen in jedem Fall weiter. Professional bietet 1 bis 5 Lizenzen, Business 1 bis 39; Professional, kostenlos bei Erfüllung der Voraussetzungen, erlaubt 3 gleichzeitig aktive Maschinen, der Gratis-Tarif 1. Der Betrieb von 40 oder mehr Maschinen, einschließlich jedes Knotens eines Clusters, läuft über Enterprise, das über unsere Partner verkauft wird; die Lizenzanzahl wird bei der Bestellung vereinbart.",
             "question": "Wie werden Maschinen gezählt?"
           },
           {
@@ -2914,7 +2919,7 @@
           },
           {
             "question": "Was ist der Unterschied zwischen dem kostenlosen Professional und dem Startup-Programm?",
-            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden). Die Berechtigung erklären Sie selbst, sie gilt sofort und wird alle 12 Monate erneuert; der Tarif hat eigene Limits: 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 500 Setups pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit vollen Limits, für 24 Monate, danach Listenpreis. Jede Bewerbung wird von einem Menschen geprüft."
+            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden). Die Berechtigung beantragen Sie in Ihrem Konto, Rediacc antwortet innerhalb von 24 Stunden, und der Tarif wird alle 12 Monate erneuert. Er hat eigene Limits: 3 gleichzeitig aktive Maschinen, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 500 Setups pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit vollen Limits, für 24 Monate, danach Listenpreis. Jede Bewerbung wird von einem Menschen geprüft."
           },
           {
             "question": "Was passiert nach den 24 Monaten des Startup-Programms?",
@@ -2939,7 +2944,7 @@
         "heading": "Infrastruktur schützen."
       },
       "hero": {
-        "subtitle": "Zwei kostenlose Stufen. Kostenpflichtige Tarife ab {{price}} pro Lizenz und Monat, zzgl. MwSt. Eine Lizenz steht für eine Maschine, die gerade Server erstellt oder kopiert; laufende Server brauchen nie eine.",
+        "subtitle": "Zwei kostenlose Stufen. Kostenpflichtige Tarife ab {{price}} pro Lizenz und Monat, zzgl. MwSt. Eine Lizenz deckt eine gleichzeitig aktive Maschine ab, nicht jeden laufenden Server: Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder eine Lizenz verlängert, und noch 5 Stunden danach.",
         "title": "Rediacc-Preise"
       },
       "meta": {
@@ -3044,7 +3049,7 @@
           {
             "key": "floatingLicenses",
             "label": "Floating-Lizenzen",
-            "tooltip": "Wie viele Maschinen gleichzeitig Server erstellen oder kopieren können. Jede Floating-Lizenz deckt eine Maschine ab. Professional bietet 1 bis 5 Lizenzen, Business 1 bis 39."
+            "tooltip": "Wie viele Maschinen gleichzeitig aktiv sein können. Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch 5 Stunden danach. Jede Floating-Lizenz deckt eine Maschine ab. Professional bietet 1 bis 5 Lizenzen, Business 1 bis 39."
           },
           {
             "key": "jobsPerMonth",
@@ -3073,9 +3078,9 @@
           },
           "enterprise": {
             "floatingLicenses": "Individuell",
-            "jobsPerMonth": "15.000+",
-            "repositories": "Unbegrenzt",
-            "repoSize": "1 TB+",
+            "jobsPerMonth": "Laut Ihrem Angebot (Standard 15.000)",
+            "repositories": "Ohne Limit",
+            "repoSize": "Laut Ihrem Angebot (Standard 1 TB)",
             "usersTeams": "Unbegrenzt"
           },
           "free": {
@@ -3178,7 +3183,8 @@
             "Produkttelemetriedaten werden als Roh-Traces bis zu 90 Tage zu Debugging-Zwecken aufbewahrt. Aggregierte Telemetriemetriken werden bis zu 12 Monate aufbewahrt und dann gelöscht. Einzelheiten finden Sie in unserer <a href=\"telemetry-policy\">Telemetrie-Richtlinie</a>.",
             "Nachweise über die Annahme eines Kontos werden für die Dauer des Kontos plus drei (3) Jahre aufbewahrt; das ist die allgemeine Verjährungsfrist für vertragliche Ansprüche nach estnischem Recht. Nachweise über die Annahme einer Kostenlosen Lizenz werden drei (3) Jahre ab der Annahme aufbewahrt. Danach werden beide automatisch gelöscht.",
             "Verschlüsselte Hashes von IP-Adressen, die zu eingelösten Aktionscodes gespeichert sind, werden 12 Monate nach dem Ende der Aktion gelöscht.",
-            "Preisangebote werden samt den dazu gespeicherten Kontaktdaten und dem Einwilligungsnachweis 180 Tage nach dem Angebot gelöscht. Ein für einen Partner eröffneter registrierter Deal bleibt als Nachweis dieses Deals in unseren Partnerunterlagen; auf Anfrage löschen wir die darin enthaltenen Kontaktdaten."
+            "Preisangebote werden samt den dazu gespeicherten Kontaktdaten und dem Einwilligungsnachweis 180 Tage nach dem Angebot gelöscht. Ein für einen Partner eröffneter registrierter Deal bleibt als Nachweis dieses Deals in unseren Partnerunterlagen; auf Anfrage löschen wir die darin enthaltenen Kontaktdaten.",
+            "Anträge auf Professional, kostenlos für Berechtigte Organisationen, werden 12 Monate nach der Entscheidung gelöscht, wenn sie abgelehnt oder zurückgezogen wurden. Ein genehmigter Antrag wird zusammen mit der daraus entstandenen Erklärung aufbewahrt; beide werden 36 Monate nach dem Ende der Erklärung gelöscht."
           ],
           "id": "data-retention",
           "title": "5. Datenspeicherung"
@@ -3216,7 +3222,8 @@
             "Analyse der Website-Nutzung durch aggregierte, anonyme Statistiken",
             "Zur Diagnose von Fehlern, Verbesserung der Produktleistung und Steuerung der Produktentwicklung durch anonymisierte Nutzungstelemetrie (siehe unsere <a href=\"telemetry-policy\">Telemetrie-Richtlinie</a>)",
             "Erstellung eines von Ihnen angeforderten Preisangebots, Versand per E-Mail und, mit Ihrer Einwilligung, Weitergabe der Anfrage an einen zertifizierten Partner",
-            "Einhaltung gesetzlicher Verpflichtungen und Durchsetzung unserer Nutzungsbedingungen"
+            "Einhaltung gesetzlicher Verpflichtungen und Durchsetzung unserer Nutzungsbedingungen",
+            "Prüfung eines Antrags auf Professional, kostenlos für Berechtigte Organisationen, anhand der Bedingungen dieses Preises sowie Betrugsprävention, unter Verwendung der im Antrag gemachten Angaben, Nachweise und Erklärungen, der E-Mail-Domain des Kontos und eines Hashs der IP-Adresse, von der der Antrag gesendet wurde"
           ],
           "title": "3. Verwendung Ihrer Daten"
         },
@@ -9594,7 +9601,7 @@
         "title": "Fragen?"
       },
       "hero": {
-        "effectiveDate": "Gültig ab: 2. Januar 2027",
+        "effectiveDate": "Gültig ab: 16. Januar 2027",
         "title": "Nutzungsbedingungen"
       },
       "meta": {
@@ -9867,14 +9874,14 @@
             "enterprise": {
               "title": "6.4 Enterprise-Tarif",
               "content": [
-                "Enterprise-Abonnements werden über Partner von Rediacc oder direkt auf Grundlage eines Bestellformulars verkauft. Für ein Enterprise-Abonnement gelten diese Bedingungen, die Enterprise-Softwarelizenz und das Bestellformular. Das Bestellformular legt die Obergrenze für Maschinenaktivierungen fest; ist keine Obergrenze vereinbart, gelten 25 Maschinenaktivierungen."
+                "Enterprise-Abonnements werden über Partner von Rediacc oder direkt auf Grundlage eines Bestellformulars verkauft. Für ein Enterprise-Abonnement gelten diese Bedingungen, die Enterprise-Softwarelizenz und das Bestellformular. Das Bestellformular legt die Obergrenze für Maschinenaktivierungen fest; ist keine Obergrenze vereinbart, gelten vierzig (40) Maschinenaktivierungen."
               ]
             },
             "clusters": {
               "title": "6.5 Maschinenaktivierungen, Cluster und Knoten",
               "content": [
                 "Ein <strong>„Cluster“</strong> sind zwei oder mehr Maschinen, die mithilfe der Dienste gemeinsam als ein Speicher- oder Rechenverbund betrieben werden. Ein <strong>„Knoten“</strong> ist eine Maschine, die Mitglied eines Clusters ist. Ein Knoten gilt im Sinne dieser Bedingungen in jeder Hinsicht als Maschine, und jeder Knoten verbraucht eine Maschinenaktivierung. Cluster werden weder gebündelt noch vergünstigt: Ein Cluster aus fünf Knoten verbraucht fünf Maschinenaktivierungen.",
-                "Die <strong>Obergrenze für Maschinenaktivierungen</strong> ist die Höchstzahl an Maschinen, die gleichzeitig eine Aktivierung halten dürfen. Sie ist im Abonnement hinterlegt. Die veröffentlichten Tarifwerte sind die Standardwerte; eine in einem Bestellformular oder Partnervertrag vereinbarte Obergrenze ersetzt für dieses Abonnement den Standardwert. Clustering ist nur im Rahmen von Enterprise- und Partnerverträgen verfügbar.",
+                "Die <strong>Obergrenze für Maschinenaktivierungen</strong> ist die Höchstzahl an Maschinen, die gleichzeitig eine Aktivierung halten dürfen. Sie ist im Abonnement hinterlegt. Die veröffentlichten Tarifwerte für die Obergrenze für Maschinenaktivierungen, die maximale Repository-Größe, die Server-Setups pro Monat und den von Rediacc gehosteten Backup-Speicher sind die Standardwerte; ein in einem Bestellformular oder Partnervertrag vereinbarter Wert ersetzt für dieses Abonnement den Standardwert, und ein Enterprise-Bestellformular kann jeden dieser Werte höher festlegen. Clustering ist nur im Rahmen von Enterprise- und Partnerverträgen verfügbar.",
                 "Eine Maschinenaktivierung wird verbraucht, wenn ein Repository auf einer Maschine erstellt, kopiert oder abgelegt wird, und nach einer Zeit der Inaktivität automatisch wieder freigegeben. Der bloße Aufbau von Infrastruktur, einschließlich des Anlegens eines Clusters und des Hinzufügens von Knoten, verbraucht keine Aktivierung.",
                 "Sind alle Aktivierungen belegt, kann Rediacc die Aktivierung einer weiteren Maschine verweigern. Maschinen, die bereits eine Aktivierung halten, laufen weiter und können ihre bestehenden Lizenzen erneuern. Rediacc kann solche Verlängerungen als Überschreitung der Obergrenze vermerken und Sie kontaktieren, um das Abonnement abzustimmen."
               ]
@@ -9883,7 +9890,7 @@
               "title": "6.6 Professional, kostenlos für Berechtigte Organisationen",
               "content": [
                 "Eine <strong>„Berechtigte Organisation“</strong> ist eine Einzelperson, ein nicht kommerzielles Projekt, eine Bildungseinrichtung, ein Open-Source-Projekt oder eine Organisation, die keine Behörde ist und die zusammen mit ihren verbundenen Unternehmen weniger als fünfzig (50) Beschäftigte (Vollzeitäquivalente, einschließlich Auftragnehmern) sowie in den letzten zwölf (12) Monaten weniger als 500.000 USD an Umsatz zuzüglich eingeworbener externer Finanzierung hat.",
-                "Die Berechtigung wird im Kontoportal selbst erklärt. Professional wird mit dem Absenden der Erklärung sofort freigeschaltet und bleibt kostenlos, solange der Kunde eine Berechtigte Organisation ist. Die Erklärung wird alle zwölf (12) Monate erneuert und aktualisiert, sobald der Kunde nicht mehr berechtigt ist. Je Organisation und ihren verbundenen Unternehmen steht ein kostenloses Professional-Abonnement zur Verfügung. Läuft eine Erklärung ab oder wird sie widerrufen, kehrt das Konto zum Gratis-Tarif zurück, und laufende Repositories arbeiten weiter.",
+                "Die Berechtigung wird im Kontoportal beantragt und erklärt. Rediacc prüft jeden Antrag und antwortet innerhalb von vierundzwanzig (24) Stunden; ein Antrag, über den Rediacc innerhalb dieser Frist nicht entschieden hat, gilt als angenommen. Die Annahme, ob durch Entscheidung oder durch Ablauf dieser Frist, bestätigt nicht, dass der Kunde eine Berechtigte Organisation ist. Professional bleibt kostenlos, solange der Kunde eine Berechtigte Organisation ist. Die Erklärung wird alle zwölf (12) Monate durch einen neuen Antrag erneuert. Ist der Kunde keine Berechtigte Organisation mehr, teilt er dies Rediacc unter <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> mit und wechselt zu einem kostenpflichtigen Tarif. Je Organisation und ihren verbundenen Unternehmen steht ein kostenloses Professional-Abonnement zur Verfügung. Läuft eine Erklärung ab oder wird sie widerrufen, kehrt das Konto zum Gratis-Tarif zurück, und laufende Repositories arbeiten weiter.",
                 "Rediacc darf die Erklärung einer Organisation höchstens einmal innerhalb von zwölf (12) Monaten mit einer schriftlichen Frist von fünfzehn (15) Tagen prüfen und dazu angemessene Nachweise anfordern. Die Organisation kann Stellung nehmen, bevor Rediacc ein Ergebnis festhält. Dieser Abschnitt verlagert keine Beweislast, die das Gesetz Rediacc auferlegt, auf den Kunden.",
                 "Ergibt eine Prüfung, dass eine Organisation keine Berechtigte Organisation war, darf Rediacc das kostenlose Professional-Abonnement widerrufen und den Listenpreis von Professional für den Zeitraum in Rechnung stellen, in dem die Organisation nicht berechtigt war, höchstens für die vierundzwanzig (24) Monate vor der Prüfungsankündigung, zuzüglich Zinsen in gesetzlicher Höhe. Prüfung und Nachberechnung gelten nur für Organisationen und niemals für Verbraucher. Eine Person, die das kostenlose Professional-Abonnement zu Zwecken außerhalb ihrer gewerblichen, geschäftlichen oder beruflichen Tätigkeit hält, ist Verbraucher, und diese Prüfungen und Nachberechnungen finden auf sie niemals Anwendung."
               ]
