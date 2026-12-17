@@ -21,14 +21,14 @@ const RESOURCE_KINDS: ReadonlySet<string> = new Set(['machine', 'repo']);
 /** Positional kinds that bind a resource the approver must see. */
 const RESOURCE_POSITIONAL_KINDS: ReadonlySet<string> = new Set(['repo-ref', 'machine']);
 
-/** The explicit opt-in of a contract row, read structurally (the generated rows may not carry it yet). */
-function optsIn(row: { display?: unknown }): boolean {
+/** The explicit opt-in of a contract row. */
+function optsIn(row: { display?: 'readable' }): boolean {
   return row.display === 'readable';
 }
 
 function optionDisplay(option: ContractOption): SlotDisplay {
   if (option.sensitive === true) return 'hashed';
-  if (optsIn(option as { display?: unknown })) return 'readable';
+  if (optsIn(option)) return 'readable';
   if (!option.valueTaking) return 'readable';
   if (option.choices !== undefined && option.choices.length > 0) return 'readable';
   if (RESOURCE_OPTION_NAMES.has(option.long)) return 'readable';
@@ -39,7 +39,7 @@ function optionDisplay(option: ContractOption): SlotDisplay {
 
 function positionalDisplay(positional: ContractPositional): SlotDisplay {
   if (positional.sensitive === true) return 'hashed';
-  if (optsIn(positional as { display?: unknown })) return 'readable';
+  if (optsIn(positional)) return 'readable';
   return RESOURCE_POSITIONAL_KINDS.has(positional.kind) ? 'readable' : 'hashed';
 }
 

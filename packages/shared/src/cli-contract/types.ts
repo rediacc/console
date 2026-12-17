@@ -223,6 +223,12 @@ export interface ContractPositional {
    * by contract whatever its name. Absent means the name rule alone decides.
    */
   sensitive?: boolean;
+  /**
+   * The value travels readable on an action request so the approve page can draw it
+   * (`slotDisplay` in advisory/step-display.ts). Absent means the kind decides; a sensitive
+   * positional is never readable.
+   */
+  display?: 'readable';
 }
 
 export interface ContractOption {
@@ -270,6 +276,12 @@ export interface ContractOption {
    * history and masks the input. Absent means an ordinary value.
    */
   sensitive?: boolean;
+  /**
+   * The value travels readable on an action request so the approve page can draw it
+   * (`slotDisplay` in advisory/step-display.ts). Absent means the option's shape decides; a
+   * sensitive option is never readable.
+   */
+  display?: 'readable';
   /**
    * i18n key for the description, or null when the English string could not be
    * traced back to a key (a handful of factory-generated CRUD descriptions are
