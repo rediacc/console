@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-17T02:21:49.147Z",
+  "generatedAt": "2026-12-17T10:16:21.356Z",
   "legs": [
     {
       "index": 1,
@@ -351,6 +351,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_local_batch.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_land_holder_shared.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_lkg_failures.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_master.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_named_reads_stack.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_planconc_narrow.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_planfile_owner.py",
