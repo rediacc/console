@@ -7,7 +7,7 @@ First-Seen: 2026-12-17.
 Updated: 2026-12-17.
 Priority: P2 -- closes the free-tier loophole of moving a repository between free organizations; nothing is enforced until old agents are retired by the minimum-version policy.
 Concurrency: parallel -- FB1 (shared blob schema) first; FB2 and FB3 (renet) after FB1, in one lease because both edit the licence chain state; FB4 (CLI messages) after FB1; FB5 and FB6 are live and come last.
-Owns: agent/plans/PLAN-free-tier-org-binding.md, packages/shared/src/licen*/**, private/renet/pkg/licen*/**, private/renet/pkg/chain*/**, packages/cli/src/services/licen*/**, packages/cli/src/i18n/locales/*/licen*.json
+Owns: agent/plans/PLAN-free-tier-org-binding.md, packages/shared/src/subscription/**, private/renet/pkg/license/**, private/renet/pkg/subscription/**, packages/cli/src/services/license*/**, packages/cli/src/services/subscription*/**, packages/cli/src/i18n/locales/**
 Live-Proof: vm, bench -- the bound-org refusal and the transfer admit meet only between a deployed account Worker and a renet on a machine.
 
 ## Rulings
@@ -37,6 +37,7 @@ Phase 3 design (Fable, relayed):
 ## Boxes
 
 - [ ] FB1 [writer] Shared licence blob v3 per D1: the schema and its parser in packages/shared accept v2 and v3, with tests for both, for an unknown extra field, and for each basis value. Accept: the shared licence tests rc 0.
+  (corrected 2026-12-17) The blob lives in packages/shared/src/subscription; the renet side in private/renet/pkg/license and pkg/subscription.
 - [ ] FB2 [writer] renet bound-organization state per D2 and D5: a bound org stored per repository GUID beside chain state, the refusal of another organization's blob, the paid `transferFrom` admit, a v2 blob binding on the next renewal, and a test that the Go decoder ignores unknown fields. Accept: `cd private/renet && go test ./pkg/...` for the touched packages rc 0.
   Depends on: FB1.
 - [ ] FB3 [writer] renet grace and clock per D3 and D4: 72-hour grace for never-paid free bases, 40 days when `everPaid`, and a last-seen high-water mark refusing a clock rolled back below it, each with a test. Accept: the renet licence package tests rc 0.
