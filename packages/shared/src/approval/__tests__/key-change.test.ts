@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { hashedStepDigest, type StepKey } from '../../advisory/step-digest.js';
+import { keyChangeStep, keyChangeTargetMismatch, stepHeaderValue } from '../key-change.js';
+import { hashedRaiseStep, plainValueSlots, runStepDigest } from '../request.js';
+
+const KEY: StepKey = { key: new Uint8Array(32).fill(7), configId: 'cfg-1', configKeyVersion: 2 };
+
+describe('key-change steps carry their targets readable', () => {
+  it('a slot add travels with its store and method as tagged plain values', async () => {
+    const step = await keyChangeStep('vault slot add', { storeId: 's-a', method: 'recovery' }, KEY);
+    expect(step.params).toEqual({ storeId: { $plain: 's-a' }, method: { $plain: 'recovery' } });
+    expect(step.keyRef).toEqual({ configId: 'cfg-1', configKeyVersion: 2 });
+    expect(plainValueSlots(step)).toEqual([]);
+    expect(
+      keyChangeTargetMismatch(step, 'vault slot add', { storeId: 's-a', method: 'recovery' })
+    ).toBeNull();
+  });
+
+  it('the raise and run digests read the same readable targets as the builder', async () => {
+    const targets = { storeId: 's-a', id: 'sec-1' };
+    const step = await keyChangeStep('vault machine-secret remove', targets, KEY);
+    const raw = { pathKey: 'vault machine-secret remove', params: targets, positionals: {} };
+    expect(await hashedRaiseStep(raw, KEY)).toEqual(step);
+    expect(await runStepDigest(raw, KEY)).toBe(await hashedStepDigest(step));
+  });
+
+  it('a step for store A does not describe a change to store B', async () => {
+    const step = await keyChangeStep(
+      'vault slot remove',
+      { storeId: 's-a', method: 'passkey' },
+      KEY
+    );
+    expect(
+      keyChangeTargetMismatch(step, 'vault slot remove', { storeId: 's-b', method: 'passkey' })
+    ).toEqual({ slot: 'storeId', why: 'differs' });
+    expect(
+      keyChangeTargetMismatch(step, 'vault slot add', { storeId: 's-a', method: 'passkey' })
+    ).toEqual({ slot: 'pathKey', why: 'differs' });
+  });
+
+  it('a hashed or absent target is refused, and a plain value outside the targets is not wire-fit', () => {
+    const hashed = {
+      pathKey: 'vault rotate-key begin',
+      params: { storeId: { $sha256: 'a'.repeat(64) } },
+      keyRef: { configId: 'cfg-1', configKeyVersion: 2 },
+    };
+    expect(keyChangeTargetMismatch(hashed, 'vault rotate-key begin', { storeId: 's-a' })).toEqual({
+      slot: 'storeId',
+      why: 'hashed',
+    });
+    const absent = { ...hashed, params: {} };
+    expect(keyChangeTargetMismatch(absent, 'vault rotate-key begin', { storeId: 's-a' })).toEqual({
+      slot: 'storeId',
+      why: 'absent',
+    });
+    const extra = { ...hashed, params: { storeId: { $plain: 's-a' }, secret: { $plain: 'x' } } };
+    expect(plainValueSlots(extra)).toEqual([{ where: 'params', key: 'secret' }]);
+  });
+
+  it('the header value is base64url JSON of the step', async () => {
+    const step = await keyChangeStep('vault rotate-key begin', { storeId: 's-a' }, KEY);
+    const value = stepHeaderValue(step);
+    expect(value).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(JSON.parse(Buffer.from(value, 'base64url').toString())).toEqual(step);
+  });
+});

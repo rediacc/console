@@ -19,9 +19,10 @@ import {
   PLAIN_VALUE_KEY,
   plainTaggedSlots,
   rawStepSlots,
+  type SlotReadable,
   type StepKey,
 } from '../advisory/step-digest.js';
-import { contractSlotReadable, slotDisplay } from '../advisory/step-display.js';
+import { contractSlotReadable } from '../advisory/step-display.js';
 import { type GrandEntry, isDeleteCommand, targetsGrand } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
 import { getCommand } from '../cli-contract/index.js';
@@ -32,6 +33,7 @@ import { fromBase64Url, toBase64Url } from '../config-crypto/exec-channel.js';
 import type { SealedApproval } from '../config-crypto/exec-transport.js';
 import { handoffPollVerifier } from '../config-crypto/handoff.js';
 import { parseRef } from '../ref/index.js';
+import { isKeyChangePath, keyChangeSlotReadable } from './key-change.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -181,7 +183,17 @@ export function isSecretStepValue(
  * without the key, and no value, secret or not, reaches it.
  */
 export function hashedRaiseStep(step: DigestStep, stepKey: StepKey): Promise<DigestStep> {
-  return hashStep(step, stepKey, contractSlotReadable(getCommand(step.pathKey)));
+  return hashStep(step, stepKey, stepSlotReadable(step.pathKey));
+}
+
+/**
+ * The readable slots of a step path: the targets of one of the account's own key changes (`KEY_CHANGE_TARGETS`),
+ * otherwise the readable display class of its contract row. An unknown path reads nothing (fail closed).
+ */
+export function stepSlotReadable(pathKey: string): SlotReadable {
+  return isKeyChangePath(pathKey)
+    ? keyChangeSlotReadable(pathKey)
+    : contractSlotReadable(getCommand(pathKey));
 }
 
 /**
@@ -189,23 +201,21 @@ export function hashedRaiseStep(step: DigestStep, stepKey: StepKey): Promise<Dig
  * plain values: the one digest the requester states, the executor recomputes and the approve page checks.
  */
 export function runStepDigest(step: DigestStep, stepKey: StepKey): Promise<string> {
-  return keyedStepDigest(step, stepKey, contractSlotReadable(getCommand(step.pathKey)));
+  return keyedStepDigest(step, stepKey, stepSlotReadable(step.pathKey));
 }
 
 /**
  * The slots of a step that carry a value in plain where the contract does not allow it; empty for a step fit for
  * the wire. An absent value reveals nothing and passes; a tagged plain value passes only in a readable slot
- * (`slotDisplay`), and every other value must be hashed, secret or not (AP17).
+ * (`stepSlotReadable`), and every other value must be hashed, secret or not (AP17).
  */
 export function plainValueSlots(
   step: DigestStep
 ): Array<{ where: 'params' | 'positionals'; key: string }> {
-  const entry = getCommand(step.pathKey);
+  const readable = stepSlotReadable(step.pathKey);
   return [
     ...rawStepSlots(step),
-    ...plainTaggedSlots(step).filter(
-      ({ where, key }) => slotDisplay(entry, where, key) !== 'readable'
-    ),
+    ...plainTaggedSlots(step).filter(({ where, key }) => !readable(where, key)),
   ];
 }
 
